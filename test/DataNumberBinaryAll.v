@@ -465,3 +465,20 @@ Definition data_number_binary_all_delivers_signed_bin_maximum_left_distributivit
 Definition data_number_binary_all_delivers_signed_bin_minimum_duality
   : forall (x : SignedBin) (y : SignedBin) . (- SignedBin.min x y)%b_signed = SignedBin.max (- x)%b_signed (- y)%b_signed
   := SignedBin.minimum.duality.
+
+Definition data_number_binary_all_delivers_bin0_decimal_section
+  : forall (n : Bin0) . Bin0.from_decimal 0%b0 (Bin0.to_decimal n) = n
+  := Bin0.decimal.section.
+
+Definition data_number_binary_all_delivers_bin_decimal_leading_positivity
+  : forall (b : Bin) .
+      match Bin.to_decimal b with
+      | Numeral.Decimal.Digits.End    => Falsum
+      | Numeral.Decimal.Digits.Zero _ => Falsum
+      | _                             => Verum
+      end
+  := Bin.decimal.leading.positivity.
+
+Definition data_number_binary_all_computes_bin0_decimal_section
+  : Bin0.from_decimal 0%b0 (Bin0.to_decimal 1111101000%b0) = 1111101000%b0
+  := Identity.reflexivity _.
