@@ -21,16 +21,20 @@ Set Warnings "-extraction-default-directory".
 
 Extraction Language OCaml.
 
-(* Four types become their OCaml counterparts. Each mapping is trusted: the
+(* Five types become their OCaml counterparts. Each mapping is trusted: the
  * constructors are paired with the OCaml ones by position, in the order the
  * [Inductive] declares them, and nothing checks the pairing. [Option]
  * declares [None] first. A wrong order for [Option], [Product] or [List]
  * fails to compile, the arities differing; for [Bool] it would compile and
- * swap [true] and [false], which [extraction_test.ml] would catch.
+ * swap [true] and [false], and for [Result] it would compile wherever the
+ * value and the error share a type, both of which [extraction_test.ml] would
+ * catch. [Result] takes its value type first and its error type second, as
+ * OCaml's [('a, 'e) result] does.
  *)
 Extract Inductive JW.Data.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
 Extract Inductive JW.Data.Option.Option.T        => "option" [ "None" "Some" ].
 Extract Inductive JW.Data.Product.Product.T      => "( * )"  [ "(,)" ].
+Extract Inductive JW.Data.Result.Result.T        => "result" [ "Ok" "Error" ].
 Extract Inductive JW.Data.Collection.List.List.T => "list"   [ "[]" "(::)" ].
 
 (* Every module of [Data] that computes, into one file [JW.ml]: the proofs
@@ -51,6 +55,7 @@ Extraction "JW.ml"
   JW.Data.Discernible.Discernible
   JW.Data.Option.Option
   JW.Data.Product.Product
+  JW.Data.Result.Result
   JW.Data.Number.Nat.Nat
   JW.Data.Number.Nat0.Nat0
   JW.Data.Number.Integer.Integer
