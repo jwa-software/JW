@@ -1533,6 +1533,98 @@ Definition data_all_delivers_json_reading_string_inversion
       Json.read_string (Utf8Str.to_list (Json.quote s) ++ l)%list = Some (s, l)%product
   := Json.reading.string.inversion.
 
+Definition data_all_delivers_json_fuel_unfolding
+  : forall (f : Nat) (c : Utf8) (l : List Utf8) .
+      Json.fuel_for f (c :: l)%list = Nat.Successor (Nat.Successor (Json.fuel_for f l))
+  := Json.fuel.unfolding.
+
+Definition data_all_delivers_json_fuel_successor
+  : forall (f : Nat) (l : List Utf8) .
+      Json.fuel_for (Nat.Successor f) l = Nat.Successor (Json.fuel_for f l)
+  := Json.fuel.successor.
+
+Definition data_all_delivers_json_fuel_concatenation
+  : forall (f : Nat) (p : List Utf8) (r : List Utf8) .
+      Json.fuel_for f (p ++ r)%list = Json.fuel_for (Json.fuel_for f p) r
+  := Json.fuel.concatenation.
+
+Definition data_all_delivers_json_reading_whitespace_consumption
+  : forall (l : List Utf8) . forsome (p : List Utf8) . l = (p ++ Json.skip_whitespace l)%list
+  := Json.reading.whitespace.consumption.
+
+Definition data_all_delivers_json_reading_literal_consumption
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8) .
+      Json.read_literal w l = Some r -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.literal.consumption.
+
+Definition data_all_delivers_json_reading_digits_consumption
+  : forall (l : List Utf8) .
+      forsome (p : List Utf8) . l = (p ++ Product.second (Json.read_digits l))%list
+  := Json.reading.digits.consumption.
+
+Definition data_all_delivers_json_reading_integer_consumption
+  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8) .
+      Json.read_integer l = Some (i, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.integer.consumption.
+
+Definition data_all_delivers_json_reading_fraction_consumption
+  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8) .
+      Json.read_fraction l = Some (f, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.fraction.consumption.
+
+Definition data_all_delivers_json_reading_number_consumption
+  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8) .
+      Json.read_number l = Some (n, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.number.consumption.
+
+Definition data_all_delivers_json_reading_characters_consumption
+  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8) .
+      Json.read_characters l = Some (cs, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.characters.consumption.
+
+Definition data_all_delivers_json_reading_string_consumption
+  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8) .
+      Json.read_string l = Some (s, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.string.consumption.
+
+Definition data_all_delivers_json_reading_primitive_consumption
+  : forall (l : List Utf8) (v : Json) (r : List Utf8) .
+      Json.read_primitive l = Some (v, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.primitive.consumption.
+
+Definition data_all_delivers_json_reading_value_consumption
+  : forall (f : Nat) .
+      (forall (l : List Utf8) (v : Json) (r : List Utf8) .
+        Json.read_value_with_fuel f l = Some (v, r)%product ->
+        forsome (p : List Utf8) . l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8) .
+            Json.read_elements_with_fuel f l = Some (vs, r)%product ->
+            forsome (p : List Utf8) . l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8) .
+            Json.read_members_with_fuel f l = Some (ms, r)%product ->
+            forsome (p : List Utf8) . l = (p ++ r)%list)
+  := Json.reading.value.consumption.
+
+Definition data_all_delivers_json_reading_value_inversion
+  : forall (v : Json) (f : Nat) (l : List Utf8) .
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      Json.read_fraction l = Some (None, l)%product ->
+      Json.read_exponent l = Some (SignedBin.Zero, l)%product ->
+      Json.read_value_with_fuel (Json.fuel_for f (Utf8Str.to_list (Json.to_utf8_str v) ++ l)%list)
+        (Utf8Str.to_list (Json.to_utf8_str v) ++ l)%list
+      = Some (v, l)%product
+  := Json.reading.value.inversion.
+
+Definition data_all_delivers_json_reading_value_sufficiency
+  : forall (f : Nat) (l : List Utf8) .
+      Json.read_value_with_fuel (Json.fuel_for f l) l
+      = Json.read_value_with_fuel (Json.fuel_for Nat.One l) l
+  := Json.reading.value.sufficiency.
+
+Definition data_all_delivers_json_conversion_utf8_str_section
+  : forall (v : Json) . Json.from_utf8_str (Json.to_utf8_str v) = Some v
+  := Json.conversion.utf8_str.section.
+
 Definition data_all_computes_json_read_number_of_a_fraction
   : Json.read_number (Utf8Str.to_list "-1.50e3,"%u8)
     = Some
