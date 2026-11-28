@@ -7,6 +7,7 @@ From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Collection.List.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Discernible.
+From JW Require Import Data.JsonError.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
 From JW Require Import Data.Machine.UInt32.
@@ -14,9 +15,11 @@ From JW Require Import Data.Number.Binary.Bin.
 From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Data.Number.Binary.SignedBin.
 From JW Require Import Data.Number.Nat.
+From JW Require Import Data.Number.Nat0.
 From JW Require Import Data.Number.Numeral.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
+From JW Require Import Data.Result.
 From JW Require Import Data.Text.Utf8.
 From JW Require Import Data.Text.Utf8Str.
 From JW Require Import Tactics.Equation.
@@ -302,7 +305,8 @@ Fixpoint to_utf8_str (j : Json) : Utf8Str :=
   end.
 
 (* The parser reads a list of characters and hands back what follows the part
- * it read. It tests a character it looks for by [is_byte], and reads the
+ * it read, or a refusal: its reason and the rest of the list from the point it
+ * stopped at. It tests a character it looks for by [is_byte], and reads the
  * words [null], [true] and [false] by [read_literal].
  *)
 
@@ -345,20 +349,21 @@ Fixpoint skip_whitespace (l : List Utf8) : List Utf8 :=
       end
   end.
 
-(* What follows the characters of [w] at the front of [l], or [None] when [l]
- * does not open with them.
+(* What follows the characters of [w] at the front of [l], refused at the
+ * first character of [l] that differs from [w], or at the end of [l].
  *)
-(* [List Utf8 -> List Utf8 -> Option (List Utf8)] *)
-Fixpoint read_literal (w : List Utf8) (l : List Utf8) : Option (List Utf8) :=
+(* [List Utf8 -> List Utf8 -> Result (List Utf8) (JsonError * List Utf8)] *)
+Fixpoint read_literal (w : List Utf8) (l : List Utf8)
+  : Result (List Utf8) (JsonError * List Utf8) :=
   match w with
-  | []      => Some l
+  | []      => Result.Ok l
   | x :: w' =>
       match l with
-      | []      => None
+      | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
       | c :: l' =>
           match Utf8.eq c x with
           | true  => read_literal w' l'
-          | false => None
+          | false => Result.Error (JsonError.UnexpectedCharacter, c :: l')%product
           end
       end
   end.
@@ -399,43 +404,49 @@ Fixpoint read_digits (l : List Utf8) : Numeral.Decimal.Digits * List Utf8 :=
 (* The integer part of a number at the front of [l]: [0] alone, or digits
  * opening with one from 1.
  *)
-(* [List Utf8 -> Option (Numeral.Decimal.Digits * List Utf8)] *)
+(* [List Utf8 -> Result (Numeral.Decimal.Digits * List Utf8) (JsonError * List Utf8)] *)
 Definition read_integer := fun (l : List Utf8) .
   match l with
-  | []      => None
+  | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
   | c :: l' =>
       match is_byte c 0x30%byte with
-      | true  => Some (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End, l')%product
+      | true  => Result.Ok (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End, l')%product
       | false =>
           match read_digits l with
-          | Product.introduction Numeral.Decimal.Digits.End _ => None
-          | r                                                => Some r
+          | Product.introduction Numeral.Decimal.Digits.End _ =>
+              Result.Error (JsonError.UnexpectedCharacter, c :: l')%product
+          | r => Result.Ok r
           end
       end
   end.
 
 (* The digits after a [.] at the front of [l], or [None] when there is no
- * [.]; a [.] with no digit after it is refused.
+ * [.]; a [.] with no digit after it is refused where the digit should be.
  *)
-(* [List Utf8 -> Option (Option Numeral.Decimal.Digits * List Utf8)] *)
+(* [List Utf8 -> Result (Option Numeral.Decimal.Digits * List Utf8) (JsonError * List Utf8)] *)
 Definition read_fraction := fun (l : List Utf8) .
   match l with
-  | []      => Some (None, l)%product
+  | []      => Result.Ok (None, l)%product
   | c :: l' =>
       match is_byte c 0x2e%byte with
       | true  =>
           match read_digits l' with
-          | Product.introduction Numeral.Decimal.Digits.End _ => None
-          | Product.introduction f l''                     => Some (Some f, l'')%product
+          | Product.introduction Numeral.Decimal.Digits.End _ =>
+              match l' with
+              | []       => Result.Error (JsonError.UnexpectedEnd, [])%product
+              | d :: l'' => Result.Error (JsonError.UnexpectedCharacter, d :: l'')%product
+              end
+          | Product.introduction f l'' => Result.Ok (Some f, l'')%product
           end
-      | false => Some (None, l)%product
+      | false => Result.Ok (None, l)%product
       end
   end.
 
 (* The exponent after an [e] or [E] at the front of [l], a sign or nothing
- * and digits, or 0 when there is no [e] or [E].
+ * and digits, or 0 when there is no [e] or [E]; an exponent with no digit is
+ * refused where the digit should be.
  *)
-(* [List Utf8 -> Option (SignedBin * List Utf8)] *)
+(* [List Utf8 -> Result (SignedBin * List Utf8) (JsonError * List Utf8)] *)
 Definition read_exponent := fun (l : List Utf8) .
   let signed := fun (l' : List Utf8) .
     let sign := match l' with
@@ -451,9 +462,13 @@ Definition read_exponent := fun (l : List Utf8) .
           end
       end in
     match read_digits (Product.second sign) with
-    | Product.introduction Numeral.Decimal.Digits.End _ => None
+    | Product.introduction Numeral.Decimal.Digits.End _ =>
+        match Product.second sign with
+        | []        => Result.Error (JsonError.UnexpectedEnd, [])%product
+        | d :: l''' => Result.Error (JsonError.UnexpectedCharacter, d :: l''')%product
+        end
     | Product.introduction x l'' =>
-        Some
+        Result.Ok
           (match Product.first sign with
             | true  => SignedBin.negate (SignedBin.from_b0 (Bin0.from_decimal 0%b0 x))
             | false => SignedBin.from_b0 (Bin0.from_decimal 0%b0 x)
@@ -461,11 +476,11 @@ Definition read_exponent := fun (l : List Utf8) .
             l'')%product
     end in
   match l with
-  | []      => Some (SignedBin.Zero, l)%product
+  | []      => Result.Ok (SignedBin.Zero, l)%product
   | c :: l' =>
       match (is_byte c 0x65%byte || is_byte c 0x45%byte)%bool with
       | true  => signed l'
-      | false => Some (SignedBin.Zero, l)%product
+      | false => Result.Ok (SignedBin.Zero, l)%product
       end
   end.
 
@@ -473,7 +488,7 @@ Definition read_exponent := fun (l : List Utf8) .
  * an exponent. The magnitude is every digit read, and the exponent is the one
  * written less the digits after the point, so [1.50] is [150] and [-2].
  *)
-(* [List Utf8 -> Option ((Bin0 * SignedBin) * List Utf8)] *)
+(* [List Utf8 -> Result ((Bin0 * SignedBin) * List Utf8) (JsonError * List Utf8)] *)
 Definition read_unsigned := fun (l : List Utf8) .
   let count := fix count (d : Numeral.Decimal.Digits) : Bin0 :=
     match d with
@@ -490,18 +505,18 @@ Definition read_unsigned := fun (l : List Utf8) .
     | Numeral.Decimal.Digits.Nine d'  => (count d' + 1)%b0
     end in
   match read_integer l with
-  | None => None
-  | Some (Product.introduction i l1) =>
+  | Result.Error e => Result.Error e
+  | Result.Ok (Product.introduction i l1) =>
       match read_fraction l1 with
-      | None => None
-      | Some (Product.introduction f l2) =>
+      | Result.Error e => Result.Error e
+      | Result.Ok (Product.introduction f l2) =>
           match read_exponent l2 with
-          | None => None
-          | Some (Product.introduction x l3) =>
+          | Result.Error e => Result.Error e
+          | Result.Ok (Product.introduction x l3) =>
               match f with
-              | None => Some ((Bin0.from_decimal 0%b0 i, x), l3)%product
+              | None => Result.Ok ((Bin0.from_decimal 0%b0 i, x), l3)%product
               | Some f' =>
-                  Some
+                  Result.Ok
                     ((Bin0.from_decimal (Bin0.from_decimal 0%b0 i) f',
                         (x - SignedBin.from_b0 (count f'))%b_signed),
                       l3)%product
@@ -513,16 +528,16 @@ Definition read_unsigned := fun (l : List Utf8) .
 (* A number at the front of [l], as RFC 8259 writes one: a [-] or nothing,
  * then [read_unsigned].
  *)
-(* [List Utf8 -> Option ((SignedBin * SignedBin) * List Utf8)] *)
+(* [List Utf8 -> Result ((SignedBin * SignedBin) * List Utf8) (JsonError * List Utf8)] *)
 Definition read_number := fun (l : List Utf8) .
   let unsigned :=
-    Option.map (Product.map_first (Product.map_first SignedBin.from_b0)) (read_unsigned l) in
+    Result.map (Product.map_first (Product.map_first SignedBin.from_b0)) (read_unsigned l) in
   match l with
   | []      => unsigned
   | c :: l' =>
       match is_byte c 0x2d%byte with
       | true  =>
-          Option.map
+          Result.map
             (Product.map_first
               (Product.map_first (fun (n : Bin0) . SignedBin.negate (SignedBin.from_b0 n))))
             (read_unsigned l')
@@ -590,17 +605,19 @@ Definition unescape := fun (e : Utf8) .
 (* The characters of a string up to its closing quotation mark, and what
  * follows that mark: the escapes of RFC 8259 are read back, a [\u] escape of
  * U+D800 to U+DBFF only with a second one of U+DC00 to U+DFFF, the two
- * standing for one character past U+FFFF, and a control character written as
- * it is, or a lone surrogate, is refused.
+ * standing for one character past U+FFFF. A control character written as it
+ * is is refused where it stands, and a bad escape or a lone surrogate at its
+ * reverse solidus.
  *)
-(* [List Utf8 -> Option (List Utf8 * List Utf8)] *)
-Fixpoint read_characters (l : List Utf8) : Option (List Utf8 * List Utf8) :=
+(* [List Utf8 -> Result (List Utf8 * List Utf8) (JsonError * List Utf8)] *)
+Fixpoint read_characters (l : List Utf8)
+  : Result (List Utf8 * List Utf8) (JsonError * List Utf8) :=
   let prepend := fun (c : Utf8) (l' : List Utf8) .
-    Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
+    Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
   let unit := fun (u : Bin0) (l' : List Utf8) .
     match Utf8.from_code (UInt32.from_b0 u) with
     | Some c => prepend c l'
-    | None   => None
+    | None   => Result.Error (JsonError.LoneSurrogate, l)%product
     end in
   let pair := fun (high : Bin0) (l' : List Utf8) .
     match l' with
@@ -608,15 +625,15 @@ Fixpoint read_characters (l : List Utf8) : Option (List Utf8 * List Utf8) :=
         match
           (is_byte b 0x5c%byte && is_byte u 0x75%byte)%bool
         with
-        | false => None
+        | false => Result.Error (JsonError.LoneSurrogate, l)%product
         | true  =>
             match code_unit k3 k2 k1 k0 with
-            | None     => None
+            | None     => Result.Error (JsonError.LoneSurrogate, l)%product
             | Some low =>
                 match
                   (Bin0.le 1101110000000000%b0 low && Bin0.le low 1101111111111111%b0)%bool
                 with
-                | false => None
+                | false => Result.Error (JsonError.LoneSurrogate, l)%product
                 | true  =>
                     unit
                       (10000000000000000
@@ -626,34 +643,34 @@ Fixpoint read_characters (l : List Utf8) : Option (List Utf8 * List Utf8) :=
                 end
             end
         end
-    | _ => None
+    | _ => Result.Error (JsonError.LoneSurrogate, l)%product
     end in
   match l with
-  | []      => None
+  | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
   | c :: l' =>
       match is_byte c 0x22%byte with
-      | true  => Some ([], l')%product
+      | true  => Result.Ok ([], l')%product
       | false =>
           match is_byte c 0x5c%byte with
           | false =>
               match is_control c with
-              | true  => None
+              | true  => Result.Error (JsonError.ControlCharacter, c :: l')%product
               | false => prepend c l'
               end
           | true  =>
               match l' with
-              | []       => None
+              | []       => Result.Error (JsonError.UnexpectedEnd, [])%product
               | e :: l'' =>
                   match unescape e with
                   | Some c' => prepend c' l''
                   | None    =>
                       match is_byte e 0x75%byte with
-                      | false => None
+                      | false => Result.Error (JsonError.InvalidEscape, c :: l')%product
                       | true  =>
                           match l'' with
                           | h3 :: h2 :: h1 :: h0 :: l''' =>
                               match code_unit h3 h2 h1 h0 with
-                              | None      => None
+                              | None      => Result.Error (JsonError.InvalidEscape, c :: l')%product
                               | Some high =>
                                   match
                                     (Bin0.le 1101100000000000%b0 high
@@ -663,7 +680,7 @@ Fixpoint read_characters (l : List Utf8) : Option (List Utf8 * List Utf8) :=
                                   | true  => pair high l'''
                                   end
                               end
-                          | _ => None
+                          | _ => Result.Error (JsonError.InvalidEscape, c :: l')%product
                           end
                       end
                   end
@@ -675,38 +692,53 @@ Fixpoint read_characters (l : List Utf8) : Option (List Utf8 * List Utf8) :=
 (* A string at the front of [l]: its opening quotation mark, then
  * [read_characters].
  *)
-(* [List Utf8 -> Option (Utf8Str * List Utf8)] *)
+(* [List Utf8 -> Result (Utf8Str * List Utf8) (JsonError * List Utf8)] *)
 Definition read_string := fun (l : List Utf8) .
   match l with
-  | []      => None
+  | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
   | c :: l' =>
       match is_byte c 0x22%byte with
-      | true  => Option.map (Product.map_first Utf8Str.from_list) (read_characters l')
-      | false => None
+      | true  => Result.map (Product.map_first Utf8Str.from_list) (read_characters l')
+      | false => Result.Error (JsonError.UnexpectedCharacter, c :: l')%product
       end
   end.
 
 (* A string, a number, a boolean or null at the front of [l], the four
- * primitive types of RFC 8259, and what follows it.
+ * primitive types of RFC 8259, and what follows it. The first character
+ * chooses the reader, so a refusal is the chosen reader's own.
  *)
-(* [List Utf8 -> Option (Json * List Utf8)] *)
+(* [List Utf8 -> Result (Json * List Utf8) (JsonError * List Utf8)] *)
 Definition read_primitive := fun (l : List Utf8) .
-  match read_literal (Utf8Str.to_list "null"%u8) l with
-  | Some r => Some (Json.Null, r)%product
-  | None   =>
-      match read_literal (Utf8Str.to_list "true"%u8) l with
-      | Some r => Some (Json.Boolean true, r)%product
-      | None   =>
-          match read_literal (Utf8Str.to_list "false"%u8) l with
-          | Some r => Some (Json.Boolean false, r)%product
-          | None   =>
-              match read_string l with
-              | Some (Product.introduction s r) => Some (Json.String s, r)%product
-              | None                             =>
-                  match read_number l with
-                  | Some (Product.introduction (Product.introduction m x) r) =>
-                      Some (Json.Number m x, r)%product
-                  | None => None
+  match l with
+  | []     => Result.Error (JsonError.UnexpectedEnd, [])%product
+  | c :: _ =>
+      match is_byte c 0x22%byte with
+      | true  => Result.map (Product.map_first Json.String) (read_string l)
+      | false =>
+          match is_byte c 0x6e%byte with
+          | true  =>
+              Result.map (fun (r : List Utf8) . (Json.Null, r)%product)
+                (read_literal (Utf8Str.to_list "null"%u8) l)
+          | false =>
+              match is_byte c 0x74%byte with
+              | true  =>
+                  Result.map (fun (r : List Utf8) . (Json.Boolean true, r)%product)
+                    (read_literal (Utf8Str.to_list "true"%u8) l)
+              | false =>
+                  match is_byte c 0x66%byte with
+                  | true  =>
+                      Result.map (fun (r : List Utf8) . (Json.Boolean false, r)%product)
+                        (read_literal (Utf8Str.to_list "false"%u8) l)
+                  | false =>
+                      match decimal_digit c, is_byte c 0x2d%byte with
+                      | None, false => Result.Error (JsonError.UnexpectedCharacter, l)%product
+                      | _,    _     =>
+                          match read_number l with
+                          | Result.Error e => Result.Error e
+                          | Result.Ok (Product.introduction (Product.introduction m x) r) =>
+                              Result.Ok (Json.Number m x, r)%product
+                          end
+                      end
                   end
               end
           end
@@ -718,36 +750,37 @@ Definition read_primitive := fun (l : List Utf8) .
  * [Nat.One]. An empty array or object is read here; the elements and members
  * of the others are read by the two readers below, on the same fuel.
  *)
-(* [Nat -> List Utf8 -> Option (Json * List Utf8)] *)
-Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8) : Option (Json * List Utf8) :=
+(* [Nat -> List Utf8 -> Result (Json * List Utf8) (JsonError * List Utf8)] *)
+Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
+  : Result (Json * List Utf8) (JsonError * List Utf8) :=
   match fuel with
-  | Nat.One             => None
+  | Nat.One             => Result.Error (JsonError.OutOfFuel, l)%product
   | Nat.Successor fuel' =>
       let l' := skip_whitespace l in
       match l' with
-      | []     => None
+      | []     => Result.Error (JsonError.UnexpectedEnd, [])%product
       | c :: r =>
           match is_byte c 0x5b%byte with
           | true  =>
               match skip_whitespace r with
-              | []      => None
+              | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
               | d :: r' =>
                   match is_byte d 0x5d%byte with
-                  | true  => Some (Json.Array [], r')%product
+                  | true  => Result.Ok (Json.Array [], r')%product
                   | false =>
-                      Option.map (Product.map_first Json.Array) (read_elements_with_fuel fuel' r)
+                      Result.map (Product.map_first Json.Array) (read_elements_with_fuel fuel' r)
                   end
               end
           | false =>
               match is_byte c 0x7b%byte with
               | true  =>
                   match skip_whitespace r with
-                  | []      => None
+                  | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
                   | d :: r' =>
                       match is_byte d 0x7d%byte with
-                      | true  => Some (Json.Object [], r')%product
+                      | true  => Result.Ok (Json.Object [], r')%product
                       | false =>
-                          Option.map (Product.map_first Json.Object)
+                          Result.map (Product.map_first Json.Object)
                             (read_members_with_fuel fuel' r)
                       end
                   end
@@ -760,25 +793,26 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8) : Option (Json * List
 (* The elements of an array after its opening bracket, each followed by a
  * comma or by the closing bracket, and what follows that bracket.
  *)
-(* [Nat -> List Utf8 -> Option (List Json * List Utf8)] *)
-with read_elements_with_fuel (fuel : Nat) (l : List Utf8) : Option (List Json * List Utf8) :=
+(* [Nat -> List Utf8 -> Result (List Json * List Utf8) (JsonError * List Utf8)] *)
+with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
+  : Result (List Json * List Utf8) (JsonError * List Utf8) :=
   match fuel with
-  | Nat.One             => None
+  | Nat.One             => Result.Error (JsonError.OutOfFuel, l)%product
   | Nat.Successor fuel' =>
       match read_value_with_fuel fuel' l with
-      | None                             => None
-      | Some (Product.introduction v r) =>
+      | Result.Error e                       => Result.Error e
+      | Result.Ok (Product.introduction v r) =>
           match skip_whitespace r with
-          | []      => None
+          | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
           | c :: r' =>
               match is_byte c 0x2c%byte with
               | true  =>
-                  Option.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                  Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
                     (read_elements_with_fuel fuel' r')
               | false =>
                   match is_byte c 0x5d%byte with
-                  | true  => Some (v :: [], r')%product
-                  | false => None
+                  | true  => Result.Ok (v :: [], r')%product
+                  | false => Result.Error (JsonError.UnexpectedCharacter, c :: r')%product
                   end
               end
           end
@@ -789,37 +823,38 @@ with read_elements_with_fuel (fuel : Nat) (l : List Utf8) : Option (List Json * 
  * a value followed by a comma or by the closing brace, and what follows that
  * brace.
  *)
-(* [Nat -> List Utf8 -> Option (List (Utf8Str * Json) * List Utf8)] *)
+(* [Nat -> List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)] *)
 with read_members_with_fuel (fuel : Nat) (l : List Utf8)
-  : Option (List (Utf8Str * Json) * List Utf8) :=
+  : Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8) :=
   match fuel with
-  | Nat.One             => None
+  | Nat.One             => Result.Error (JsonError.OutOfFuel, l)%product
   | Nat.Successor fuel' =>
       match read_string (skip_whitespace l) with
-      | None                             => None
-      | Some (Product.introduction n r) =>
+      | Result.Error e                       => Result.Error e
+      | Result.Ok (Product.introduction n r) =>
           match skip_whitespace r with
-          | []      => None
+          | []      => Result.Error (JsonError.UnexpectedEnd, [])%product
           | c :: r' =>
               match is_byte c 0x3a%byte with
-              | false => None
+              | false => Result.Error (JsonError.UnexpectedCharacter, c :: r')%product
               | true  =>
                   match read_value_with_fuel fuel' r' with
-                  | None                               => None
-                  | Some (Product.introduction v r'') =>
+                  | Result.Error e                         => Result.Error e
+                  | Result.Ok (Product.introduction v r'') =>
                       match skip_whitespace r'' with
-                      | []        => None
+                      | []        => Result.Error (JsonError.UnexpectedEnd, [])%product
                       | d :: r''' =>
                           match is_byte d 0x2c%byte with
                           | true  =>
-                              Option.map
+                              Result.map
                                 (Product.map_first
                                   (fun (ms : List (Utf8Str * Json)) . (n, v)%product :: ms))
                                 (read_members_with_fuel fuel' r''')
                           | false =>
                               match is_byte d 0x7d%byte with
-                              | true  => Some ((n, v)%product :: [], r''')%product
-                              | false => None
+                              | true  => Result.Ok ((n, v)%product :: [], r''')%product
+                              | false =>
+                                  Result.Error (JsonError.UnexpectedCharacter, d :: r''')%product
                               end
                           end
                       end
@@ -837,17 +872,21 @@ Definition fuel_for := fun (base : Nat) (l : List Utf8) .
   List.fold_right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
 
 (* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
- * whitespace, on a fuel of two for each character of [s] and one more.
+ * whitespace, on a fuel of two for each character of [s] and two more, so
+ * that even the empty text is read far enough to be refused as cut short. A
+ * refusal holds its reason and the number of characters of [s] before the
+ * point it stopped at.
  *)
-(* [Utf8Str -> Option Json] *)
+(* [Utf8Str -> Result Json (JsonError * Nat0)] *)
 Definition from_utf8_str := fun (s : Utf8Str) .
   let l := Utf8Str.to_list s in
-  match read_value_with_fuel (fuel_for Nat.One l) l with
-  | None                             => None
-  | Some (Product.introduction v r) =>
+  let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
+  match read_value_with_fuel (fuel_for (Nat.Successor Nat.One) l) l with
+  | Result.Error (Product.introduction e r) => Result.Error (e, position r)%product
+  | Result.Ok (Product.introduction v r)    =>
       match skip_whitespace r with
-      | []     => Some v
-      | _ :: _ => None
+      | []      => Result.Ok v
+      | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%product
       end
   end.
 

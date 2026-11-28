@@ -1393,6 +1393,18 @@ Definition data_all_delivers_json_induction
       (forall (j : Json), P j)
   := Json.induction.
 
+Definition data_all_delivers_json_error_induction
+  : forall (P : JsonError -> Prop),
+      P JsonError.UnexpectedEnd ->
+      P JsonError.UnexpectedCharacter ->
+      P JsonError.InvalidEscape ->
+      P JsonError.LoneSurrogate ->
+      P JsonError.ControlCharacter ->
+      P JsonError.TrailingInput ->
+      P JsonError.OutOfFuel ->
+      forall (e : JsonError), P e
+  := JsonError.induction.
+
 Definition data_all_delivers_json_classification_null_specification
   : forall (j : Json), Json.is_null j = true <-> j = Json.Null
   := Json.classification.null.specification.
@@ -1771,33 +1783,35 @@ Definition data_all_delivers_json_conversion_utf8_str_section
 
 Definition data_all_computes_json_read_number_of_a_fraction
   : Json.read_number (Utf8Str.to_list "-1.50e3,"%u8)
-    = Some
+    = Result.Ok
         (((- 10010110%b0)%b_signed, 1%b_signed),
           (Utf8Str.to_list ","%u8))%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_number_of_a_leading_zero
   : Json.read_number (Utf8Str.to_list "01"%u8)
-    = Some ((0%b_signed, 0%b_signed), Utf8Str.to_list "1"%u8)%product
+    = Result.Ok ((0%b_signed, 0%b_signed), Utf8Str.to_list "1"%u8)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_number_of_a_bare_point
-  : Json.read_number (Utf8Str.to_list "1."%u8) = None
+  : Json.read_number (Utf8Str.to_list "1."%u8)
+    = Result.Error (JsonError.UnexpectedEnd, []%list)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_string_of_escapes
   : Json.read_string (Utf8Str.to_list """a\""b\\c\/A"""%u8)
-    = Some ("a""b\c/A"%u8, []%list)%product
+    = Result.Ok ("a""b\c/A"%u8, []%list)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_string_of_a_surrogate_pair
-  : Json.read_string (Utf8Str.to_list ("""\uD83D" ++ "\uDE00""")%u8)
+  : Result.to_option (Json.read_string (Utf8Str.to_list ("""\uD83D" ++ "\uDE00""")%u8))
     = Option.map (fun (c : Utf8) . (Utf8Str.from_list (c :: [])%list, []%list)%product)
         (Utf8.from_code (UInt32.from_b0 11111011000000000%b0))
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_string_of_a_lone_surrogate
-  : Json.read_string (Utf8Str.to_list """\uD83D"""%u8) = None
+  : Json.read_string (Utf8Str.to_list """\uD83D"""%u8)
+    = Result.Error (JsonError.LoneSurrogate, Utf8Str.to_list "\uD83D"""%u8)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_string_of_a_raw_control_character
@@ -1805,7 +1819,19 @@ Definition data_all_computes_json_read_string_of_a_raw_control_character
       (Utf8Str.to_list
         ("""" ++ Utf8Str.from_list (Utf8.from_ascii (Ascii.from_byte 0x0A%byte) :: [])%list
           ++ """")%u8)
-    = None
+    = Result.Error
+        (JsonError.ControlCharacter,
+          (Utf8.from_ascii (Ascii.from_byte 0x0A%byte) :: Utf8Str.to_list """"%u8)%list)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_string_of_an_invalid_escape
+  : Json.read_string (Utf8Str.to_list """a\x"""%u8)
+    = Result.Error (JsonError.InvalidEscape, Utf8Str.to_list "\x"""%u8)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_value_with_fuel_of_no_fuel
+  : Json.read_value_with_fuel Nat.One (Utf8Str.to_list "1"%u8)
+    = Result.Error (JsonError.OutOfFuel, Utf8Str.to_list "1"%u8)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_skip_whitespace
@@ -1816,17 +1842,17 @@ Definition data_all_computes_json_skip_whitespace
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str
-  : Json.from_utf8_str "{""a"":[null,true,15e-1,""b""]}"%u8 = Some data_all_delivers_json
+  : Json.from_utf8_str "{""a"":[null,true,15e-1,""b""]}"%u8 = Result.Ok data_all_delivers_json
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_whitespace
   : Json.from_utf8_str "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%u8
-    = Some data_all_delivers_json
+    = Result.Ok data_all_delivers_json
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_numbers
   : Json.from_utf8_str "[42,-7e3,0,-1.5E+3,2.50]"%u8
-    = Some
+    = Result.Ok
         (Json.Array
           (Json.Number 42%b_decimal 0%b_signed
             :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
@@ -1838,13 +1864,13 @@ Definition data_all_computes_json_from_utf8_str_of_numbers
 
 Definition data_all_computes_json_from_utf8_str_of_literals
   : Json.from_utf8_str "[true,false,null]"%u8
-    = Some
+    = Result.Ok
         (Json.Array (Json.Boolean true :: Json.Boolean false :: Json.Null :: [])%list)
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_empty_containers
   : Json.from_utf8_str "{""x"":[ ],""y"":{}}"%u8
-    = Some
+    = Result.Ok
         (Json.Object
           (("x"%u8, Json.Array []%list)%product
             :: ("y"%u8, Json.Object []%list)%product
@@ -1853,7 +1879,7 @@ Definition data_all_computes_json_from_utf8_str_of_empty_containers
 
 Definition data_all_computes_json_from_utf8_str_of_nested_arrays
   : Json.from_utf8_str "[[[1]],[]]"%u8
-    = Some
+    = Result.Ok
         (Json.Array
           (Json.Array (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list :: [])%list
             :: Json.Array []%list
@@ -1861,69 +1887,86 @@ Definition data_all_computes_json_from_utf8_str_of_nested_arrays
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_an_empty_text
-  : Json.from_utf8_str ""%u8 = None
+  : Json.from_utf8_str ""%u8 = Result.Error (JsonError.UnexpectedEnd, 0%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_whitespace_alone
-  : Json.from_utf8_str "  "%u8 = None
+  : Json.from_utf8_str "  "%u8 = Result.Error (JsonError.UnexpectedEnd, 2%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_array
-  : Json.from_utf8_str "[1,]"%u8 = None
+  : Json.from_utf8_str "[1,]"%u8 = Result.Error (JsonError.UnexpectedCharacter, 3%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_object
-  : Json.from_utf8_str "{""a"":1,}"%u8 = None
+  : Json.from_utf8_str "{""a"":1,}"%u8
+    = Result.Error (JsonError.UnexpectedCharacter, 7%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_leading_comma
-  : Json.from_utf8_str "[,1]"%u8 = None
+  : Json.from_utf8_str "[,1]"%u8 = Result.Error (JsonError.UnexpectedCharacter, 1%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_comma_alone
-  : Json.from_utf8_str "{,}"%u8 = None
+  : Json.from_utf8_str "{,}"%u8 = Result.Error (JsonError.UnexpectedCharacter, 1%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_leading_zero
-  : Json.from_utf8_str "01"%u8 = None
+  : Json.from_utf8_str "01"%u8 = Result.Error (JsonError.TrailingInput, 1%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_bare_point
-  : Json.from_utf8_str "1."%u8 = None
+  : Json.from_utf8_str "1."%u8 = Result.Error (JsonError.UnexpectedEnd, 2%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_leading_point
-  : Json.from_utf8_str ".5"%u8 = None
+  : Json.from_utf8_str ".5"%u8 = Result.Error (JsonError.UnexpectedCharacter, 0%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_plus_sign
-  : Json.from_utf8_str "+1"%u8 = None
+  : Json.from_utf8_str "+1"%u8 = Result.Error (JsonError.UnexpectedCharacter, 0%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_two_values
-  : Json.from_utf8_str "1 2"%u8 = None
+  : Json.from_utf8_str "1 2"%u8 = Result.Error (JsonError.TrailingInput, 2%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_single_quotes
-  : Json.from_utf8_str "'a'"%u8 = None
+  : Json.from_utf8_str "'a'"%u8 = Result.Error (JsonError.UnexpectedCharacter, 0%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_an_unclosed_array
-  : Json.from_utf8_str "[1"%u8 = None
+  : Json.from_utf8_str "[1"%u8 = Result.Error (JsonError.UnexpectedEnd, 2%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_missing_colon
-  : Json.from_utf8_str "{""a"" 1}"%u8 = None
+  : Json.from_utf8_str "{""a"" 1}"%u8
+    = Result.Error (JsonError.UnexpectedCharacter, 5%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_name_not_a_string
-  : Json.from_utf8_str "{1:2}"%u8 = None
+  : Json.from_utf8_str "{1:2}"%u8 = Result.Error (JsonError.UnexpectedCharacter, 1%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_cut_literal
-  : Json.from_utf8_str "nul"%u8 = None
+  : Json.from_utf8_str "nul"%u8 = Result.Error (JsonError.UnexpectedEnd, 3%n0)%product
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_from_utf8_str_of_a_literal_run_on
-  : Json.from_utf8_str "nullx"%u8 = None
+  : Json.from_utf8_str "nullx"%u8 = Result.Error (JsonError.TrailingInput, 4%n0)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_an_invalid_escape
+  : Json.from_utf8_str """a\x"""%u8 = Result.Error (JsonError.InvalidEscape, 2%n0)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_lone_surrogate
+  : Json.from_utf8_str """\uD83D"""%u8 = Result.Error (JsonError.LoneSurrogate, 1%n0)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_raw_control_character
+  : Json.from_utf8_str
+      ("""" ++ Utf8Str.from_list (Utf8.from_ascii (Ascii.from_byte 0x0A%byte) :: [])%list
+        ++ """")%u8
+    = Result.Error (JsonError.ControlCharacter, 1%n0)%product
   := Identity.reflexivity _.
