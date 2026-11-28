@@ -1486,7 +1486,7 @@ Proof.
   }
   ipso (Accessible.recursion &descent &b
           (@WellFounded.accessibility _ _ (WellFounded.induced Nat.LessThan to_nat _) &b)).
-Qed.
+Defined.
 
 End strict. (* order.strict *)
 
