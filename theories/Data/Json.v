@@ -13,6 +13,7 @@ From JW Require Import Data.Machine.UInt32.
 From JW Require Import Data.Number.Binary.Bin.
 From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Data.Number.Binary.SignedBin.
+From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Numeral.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
@@ -589,6 +590,130 @@ Definition read_string := fun (l : List Utf8) .
   | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ :: l' =>
       Option.map (Product.map_first Utf8Str.from_list) (read_characters l')
   | _ => None
+  end.
+
+(* A value at the front of [l] after its whitespace, and what follows the
+ * value. Each call takes one [Nat.Successor] off [fuel] and refuses at
+ * [Nat.One]. An empty array or object is read here; the elements and members
+ * of the others are read by the two readers below, on the same fuel.
+ *)
+(* [Nat -> List Utf8 -> Option (Json * List Utf8)] *)
+Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8) : Option (Json * List Utf8) :=
+  match fuel with
+  | Nat.One             => None
+  | Nat.Successor fuel' =>
+      let l' := skip_whitespace l in
+      match l' with
+      | Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 1 0) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 1) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 0 0) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 0 0) _ :: r =>
+          Some (Json.Null, r)%product
+      | Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 0) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 0) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 1) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 1) _ :: r =>
+          Some (Json.Boolean true, r)%product
+      | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 0 1) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 0 0) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 1) _
+          :: Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 1) _ :: r =>
+          Some (Json.Boolean false, r)%product
+      | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ :: _ =>
+          Option.map (Product.map_first Json.String) (read_string l')
+      | Utf8.OneByte (Byte.introduction 0 1 0 1 1 0 1 1) _ :: r =>
+          match skip_whitespace r with
+          | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 1) _ :: r' =>
+              Some (Json.Array [], r')%product
+          | _ => Option.map (Product.map_first Json.Array) (read_elements_with_fuel fuel' r)
+          end
+      | Utf8.OneByte (Byte.introduction 0 1 1 1 1 0 1 1) _ :: r =>
+          match skip_whitespace r with
+          | Utf8.OneByte (Byte.introduction 0 1 1 1 1 1 0 1) _ :: r' =>
+              Some (Json.Object [], r')%product
+          | _ => Option.map (Product.map_first Json.Object) (read_members_with_fuel fuel' r)
+          end
+      | _ =>
+          match read_number l' with
+          | None                                                      => None
+          | Some (Product.introduction (Product.introduction m x) r) =>
+              Some (Json.Number m x, r)%product
+          end
+      end
+  end
+
+(* The elements of an array after its opening bracket, each followed by a
+ * comma or by the closing bracket, and what follows that bracket.
+ *)
+(* [Nat -> List Utf8 -> Option (List Json * List Utf8)] *)
+with read_elements_with_fuel (fuel : Nat) (l : List Utf8) : Option (List Json * List Utf8) :=
+  match fuel with
+  | Nat.One             => None
+  | Nat.Successor fuel' =>
+      match read_value_with_fuel fuel' l with
+      | None                             => None
+      | Some (Product.introduction v r) =>
+          match skip_whitespace r with
+          | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 0 0) _ :: r' =>
+              Option.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                (read_elements_with_fuel fuel' r')
+          | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 1) _ :: r' =>
+              Some (v :: [], r')%product
+          | _ => None
+          end
+      end
+  end
+
+(* The members of an object after its opening brace, each a name, a colon and
+ * a value followed by a comma or by the closing brace, and what follows that
+ * brace.
+ *)
+(* [Nat -> List Utf8 -> Option (List (Utf8Str * Json) * List Utf8)] *)
+with read_members_with_fuel (fuel : Nat) (l : List Utf8)
+  : Option (List (Utf8Str * Json) * List Utf8) :=
+  match fuel with
+  | Nat.One             => None
+  | Nat.Successor fuel' =>
+      match read_string (skip_whitespace l) with
+      | None                             => None
+      | Some (Product.introduction n r) =>
+          match skip_whitespace r with
+          | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 1 0) _ :: r' =>
+              match read_value_with_fuel fuel' r' with
+              | None                               => None
+              | Some (Product.introduction v r'') =>
+                  match skip_whitespace r'' with
+                  | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 0 0) _ :: r''' =>
+                      Option.map
+                        (Product.map_first
+                          (fun (ms : List (Utf8Str * Json)) . (n, v)%product :: ms))
+                        (read_members_with_fuel fuel' r''')
+                  | Utf8.OneByte (Byte.introduction 0 1 1 1 1 1 0 1) _ :: r''' =>
+                      Some ((n, v)%product :: [], r''')%product
+                  | _ => None
+                  end
+              end
+          | _ => None
+          end
+      end
+  end.
+
+(* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
+ * whitespace, on a fuel of two for each character of [s] and one more.
+ *)
+(* [Utf8Str -> Option Json] *)
+Definition from_utf8_str := fun (s : Utf8Str) .
+  let l := Utf8Str.to_list s in
+  let fuel :=
+    List.fold_right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) Nat.One l in
+  match read_value_with_fuel fuel l with
+  | None                             => None
+  | Some (Product.introduction v r) =>
+      match skip_whitespace r with
+      | []     => Some v
+      | _ :: _ => None
+      end
   end.
 
 Module classification. (* classification *)

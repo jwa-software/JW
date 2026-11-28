@@ -1578,3 +1578,116 @@ Definition data_all_computes_json_skip_whitespace
         ++ Utf8.from_ascii (Ascii.from_byte 0x09%byte) :: Utf8Str.to_list "x"%u8)%list
     = Utf8Str.to_list "x"%u8
   := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str
+  : Json.from_utf8_str "{""a"":[null,true,15e-1,""b""]}"%u8 = Some data_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_whitespace
+  : Json.from_utf8_str "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%u8
+    = Some data_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_numbers
+  : Json.from_utf8_str "[42,-7e3,0,-1.5E+3,2.50]"%u8
+    = Some
+        (Json.Array
+          (Json.Number 42%b_decimal 0%b_signed
+            :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+            :: Json.Number 0%b_signed 0%b_signed
+            :: Json.Number (- 15%b0_decimal)%b_signed 2%b_decimal
+            :: Json.Number 250%b_decimal (- 2%b0_decimal)%b_signed
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_literals
+  : Json.from_utf8_str "[true,false,null]"%u8
+    = Some
+        (Json.Array (Json.Boolean true :: Json.Boolean false :: Json.Null :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_empty_containers
+  : Json.from_utf8_str "{""x"":[ ],""y"":{}}"%u8
+    = Some
+        (Json.Object
+          (("x"%u8, Json.Array []%list)%product
+            :: ("y"%u8, Json.Object []%list)%product
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_nested_arrays
+  : Json.from_utf8_str "[[[1]],[]]"%u8
+    = Some
+        (Json.Array
+          (Json.Array (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list :: [])%list
+            :: Json.Array []%list
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_an_empty_text
+  : Json.from_utf8_str ""%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_whitespace_alone
+  : Json.from_utf8_str "  "%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_array
+  : Json.from_utf8_str "[1,]"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_object
+  : Json.from_utf8_str "{""a"":1,}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_leading_comma
+  : Json.from_utf8_str "[,1]"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_comma_alone
+  : Json.from_utf8_str "{,}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_leading_zero
+  : Json.from_utf8_str "01"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_bare_point
+  : Json.from_utf8_str "1."%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_leading_point
+  : Json.from_utf8_str ".5"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_plus_sign
+  : Json.from_utf8_str "+1"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_two_values
+  : Json.from_utf8_str "1 2"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_single_quotes
+  : Json.from_utf8_str "'a'"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_an_unclosed_array
+  : Json.from_utf8_str "[1"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_missing_colon
+  : Json.from_utf8_str "{""a"" 1}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_name_not_a_string
+  : Json.from_utf8_str "{1:2}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_cut_literal
+  : Json.from_utf8_str "nul"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_literal_run_on
+  : Json.from_utf8_str "nullx"%u8 = None
+  := Identity.reflexivity _.
