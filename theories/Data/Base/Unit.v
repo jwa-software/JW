@@ -22,9 +22,9 @@ Abbreviation Unit := T.
 Definition induction
   : forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u
   := fun (P : Unit -> Prop) (base : P Unit.introduction) (u : Unit) .
-       match u with
-       | Unit.introduction => base
-       end.
+      match u with
+      | Unit.introduction => base
+      end.
 
 (* The one element is equal to itself, so the answer is always [true]. *)
 (* [Unit -> Unit -> Bool] *)

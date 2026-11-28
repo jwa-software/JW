@@ -57,12 +57,12 @@ Ltac2 de_morgan_refuse (t : constr) :=
   lazy_match! t with
   | ~ (_ /\ _) =>
       refuse (String.app "de morgan: ~ (A /\ B) does not split constructively,"
-                         " since it does not say which of A and B fails")
+                        " since it does not say which of A and B fails")
   | ~ (?_a -> ?_b) =>
       refuse "de morgan: expects a hypothesis of the shape ~ (A \/ B) or ~ (forsome x, P x)"
   | ~ (forall _, _) =>
       refuse (String.app "de morgan: ~ (forall x, P x) does not split constructively,"
-                         " since it does not say which x fails")
+                        " since it does not say which x fails")
   | _ =>
       refuse "de morgan: expects a hypothesis of the shape ~ (A \/ B) or ~ (forsome x, P x)"
   end.
@@ -130,12 +130,12 @@ Ltac2 de_morgan_in_goal () :=
           (_ : $after)))
   | [ |- ~ (_ /\ _) ] =>
       refuse (String.app "de morgan: a goal ~ (A /\ B) is left alone,"
-                         " since ~ A \/ ~ B may not be provable where it is")
+                        " since ~ A \/ ~ B may not be provable where it is")
   | [ |- ~ (?_a -> ?_b) ] =>
       refuse "de morgan: expects a goal of the shape ~ (A \/ B) or ~ (forsome x, P x)"
   | [ |- ~ (forall _, _) ] =>
       refuse (String.app "de morgan: a goal ~ (forall x, P x) is left alone,"
-                         " since forsome x, ~ P x may not be provable where it is")
+                        " since forsome x, ~ P x may not be provable where it is")
   | [ |- _ ] =>
       refuse "de morgan: expects a goal of the shape ~ (A \/ B) or ~ (forsome x, P x)"
   end.

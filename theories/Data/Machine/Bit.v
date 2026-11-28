@@ -1198,19 +1198,19 @@ Instance Bit_and_monoid
   : Monoid Bit.and 1%bit :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Bit.conjunction.associativity |}
-  ; Monoid.identity := Bit.conjunction.identity |}.
+   ; Monoid.identity := Bit.conjunction.identity |}.
 
 Instance Bit_or_monoid
   : Monoid Bit.or 0%bit :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Bit.disjunction.associativity |}
-  ; Monoid.identity := Bit.disjunction.identity |}.
+   ; Monoid.identity := Bit.disjunction.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid Bit.xor 0%bit :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Bit.sejunction.associativity |}
-  ; Monoid.identity := Bit.sejunction.identity |}.
+   ; Monoid.identity := Bit.sejunction.identity |}.
 
 Instance Bit_and_commutative
   : Commutative Bit.and :=
@@ -1227,15 +1227,15 @@ Instance Bit_xor_commutative
 Instance Bit_xor_group
   : Group Bit.xor 0%bit (fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
-  ; Group.inverse := Bit.sejunction.inverse |}.
+   ; Group.inverse := Bit.sejunction.inverse |}.
 
 Instance Bit_xor_abelian_group
   : AbelianGroup Bit.xor 0%bit (fun (b : Bit) . b) :=
   {| AbelianGroup.group := Bit_xor_group
-  ; AbelianGroup.commutative := Bit_xor_commutative |}.
+   ; AbelianGroup.commutative := Bit_xor_commutative |}.
 
 Instance Bit_ring
   : Ring Bit.xor 0%bit (fun (b : Bit) . b) Bit.and 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
-  ; Ring.monoid := Bit_and_monoid
-  ; Ring.distributivity := Bit.conjunction.distributivity.over.sejunction |}.
+   ; Ring.monoid := Bit_and_monoid
+   ; Ring.distributivity := Bit.conjunction.distributivity.over.sejunction |}.

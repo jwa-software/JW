@@ -30,7 +30,7 @@ Ltac2 join (who : string) (a : preterm) (b : preterm) (built : unit -> constr)
   (p : Std.intro_pattern) :=
   Control.enter (fun () =>
     (Local.check_preterms who [a; b];
-     Std.specialize (built (), Std.NoBindings) (Some p))).
+      Std.specialize (built (), Std.NoBindings) (Some p))).
 
 Ltac2 Notation "conjoin" a(preterm) "," b(preterm) "|-" p(intropattern) :=
   join "conjoin" a b
@@ -56,8 +56,8 @@ Ltac2 Notation "sejoin" a(preterm) "," b(preterm) "|-" p(intropattern) :=
             (fun _ =>
               Control.zero
                 (Tactic_failure
-                   (Some (Message.concat
-                           (Message.of_string
+                  (Some (Message.concat
+                          (Message.of_string
                               "sejoin: give a proof of one side and a refutation of the other,")
-                           (Message.of_string " as in sejoin a, nb or sejoin na, b")))))))
+                          (Message.of_string " as in sejoin a, nb or sejoin na, b")))))))
     p.

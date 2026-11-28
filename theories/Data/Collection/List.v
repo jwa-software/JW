@@ -71,13 +71,13 @@ Definition induction
       (forall (a : A) (l : List A), P l -> P (Cons a l)) ->
       forall (l : List A), P l
   := fun (A : Type) (P : List A -> Prop)
-       (base : P Nil)
-       (step : forall (a : A) (l : List A), P l -> P (Cons a l)) .
-       fix go (l : List A) : P l :=
-         match l with
-         | Nil       => base
-         | Cons a l' => step a l' (go l')
-         end.
+      (base : P Nil)
+      (step : forall (a : A) (l : List A), P l -> P (Cons a l)) .
+      fix go (l : List A) : P l :=
+        match l with
+        | Nil       => base
+        | Cons a l' => step a l' (go l')
+        end.
 
 (* Lengths and counts are [Nat0]s, so its scope is opened here too:
  * [length l1 + length l2], [i < length l]. [Nat]'s scope stays closed and
@@ -694,8 +694,8 @@ Theorem catamorphism
   : forall {A : Type} (l : List A),
       (|| l ||)
       = fold_right (fun (_ : A) (n : Nat0) . (++ n))
-                   Nat0.Zero
-                   l.
+                  Nat0.Zero
+                  l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
@@ -765,8 +765,8 @@ Theorem catamorphism
   : forall {A : Type} {B : Type} (f : A -> B) (l : List A),
       map f l
       = fold_right (fun (a : A) (mapped : List B) . f a :: mapped)
-                   []
-                   l.
+                  []
+                  l.
 Proof.
   intros A B f l.
   match l with | | a l' by IH end per List.induction.
@@ -1255,7 +1255,7 @@ Proof.
       * divide et impera.
         -- ipso (disjoin e, _).
         -- leibniz e in |- *.
-           ipso pb.
+          ipso pb.
       * match (IH h') with | hl pa end.
         divide et impera.
         -- ipso (disjoin _, hl).
@@ -2009,9 +2009,9 @@ Proof.
     + simpl in |- *.
       leibniz (IH l2') in |- *.
       leibniz (Nat0.increment.specification
-                 (Nat0.min (|| l1' ||) (|| l2' ||))) in |- *.
+                (Nat0.min (|| l1' ||) (|| l2' ||))) in |- *.
       leibniz (Nat0.minimum.left.distributivity.addition
-                 Nat.One (|| l1' ||) (|| l2' ||)) in |- *.
+                Nat.One (|| l1' ||) (|| l2' ||)) in |- *.
       leibniz (Nat0.increment.specification (|| l1' ||)) in |- *.
       leibniz (Nat0.increment.specification (|| l2' ||)) in |- *.
       quod idem est.
@@ -2137,7 +2137,7 @@ Proof.
         simpl in |- *.
         leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
         ipso (Nat0.addition.order.strict.monotonicity
-                 Nat.One i'' (|| l' ||) lt).
+                Nat.One i'' (|| l' ||) lt).
 Qed.
 
 End forward. (* indexing.forward *)
@@ -2398,7 +2398,7 @@ Proof.
         leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
         leibniz (Nat0.addition.commutativity Nat.One (|| l' ||)) in |- *.
         leibniz (Nat0.subtraction.saturating.inversion.addition
-                   (|| l' ||) Nat.One) in |- *.
+                  (|| l' ||) Nat.One) in |- *.
         quod idem est.
       * simpl in |- *.
         leibniz (IH n'') in |- *.
@@ -2406,10 +2406,10 @@ Proof.
         lemma facto
           : Nat0.saturating_sub (|| &l' ||) n''
             = Nat0.saturating_sub (Nat.One + (|| &l' ||))
-                                         (Nat.One + n'').
+                                        (Nat.One + n'').
         {
           leibniz (Nat0.subtraction.saturating.cancellation
-                     Nat.One (|| l' ||) n'') in |- *.
+                    Nat.One (|| l' ||) n'') in |- *.
           quod idem est.
         }
         ipso facto.
@@ -2479,7 +2479,7 @@ Proof.
   - simpl in |- *.
     leibniz IH in |- *.
     leibniz (Nat0.addition.associativity
-               a (fold_right Nat0.add Nat0.Zero l1') (fold_right Nat0.add Nat0.Zero l2))
+              a (fold_right Nat0.add Nat0.Zero l1') (fold_right Nat0.add Nat0.Zero l2))
       in |- *.
     quod idem est.
 Qed.
@@ -2511,7 +2511,7 @@ Proof.
           * fold_right Nat0.mul Nat.One &l2.
     {
       leibniz (Nat0.multiplication.left.identity
-                 (fold_right Nat0.mul Nat.One l2))
+                (fold_right Nat0.mul Nat.One l2))
         in |- *.
       quod idem est.
     }
@@ -2519,8 +2519,8 @@ Proof.
   - simpl in |- *.
     leibniz IH in |- *.
     leibniz (Nat0.multiplication.associativity
-               a (fold_right Nat0.mul Nat.One l1')
-               (fold_right Nat0.mul Nat.One l2)) in |- *.
+              a (fold_right Nat0.mul Nat.One l1')
+              (fold_right Nat0.mul Nat.One l2)) in |- *.
     quod idem est.
 Qed.
 
@@ -2622,7 +2622,7 @@ Lemma sortedness
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A),
-         le a b = true -> le b c = true -> le a c = true) ->
+        le a b = true -> le b c = true -> le a c = true) ->
       forall (a : A) (l : List A), Sorted le l -> Sorted le (insert le a l).
 Proof.
   intros A le total transitive a l.
@@ -2638,17 +2638,17 @@ Proof.
       let proof below_a := quantification.all.monotonicity
                     (fun (x : A) (h : le b x = true) . transitive a b x c h) below.
       ipso (conjoin
-               (conjoin c, below_a),
-               (conjoin below, sorted')).
+              (conjoin c, below_a),
+              (conjoin below, sorted')).
     + simpl in |- *.
       let proof t := total a b.
       match t with | ab | ba end.
       * leibniz c in ab.
         ex ab quodlibet.
       * ipso (conjoin
-                 (sorting.insertion.preservation.all
+                (sorting.insertion.preservation.all
                     le (fun (x : A) . le b x = true) a l' ba below),
-                 (IH sorted')).
+                (IH sorted')).
 Qed.
 
 (* [insert] adds exactly its element to the members. *)
@@ -2746,7 +2746,7 @@ Theorem sortedness
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A),
-         le a b = true -> le b c = true -> le a c = true) ->
+        le a b = true -> le b c = true -> le a c = true) ->
       forall (l : List A), Sorted le (insertion_sort le l).
 Proof.
   intros A le total transitive l.
@@ -2755,7 +2755,7 @@ Proof.
     ipso I.
   - simpl in |- *.
     ipso (sorting.insertion.sortedness
-             total transitive a (insertion_sort le l') IH).
+            total transitive a (insertion_sort le l') IH).
 Qed.
 
 Module forward. (* sorting.forward *)
@@ -2938,7 +2938,7 @@ Proof.
     modus aequans (Nat0.order.discreteness i p'), h |- h'.
     simpl in |- *.
     lemma side : range_positive p' contains_member i
-                   \/ (Nat0.Positive p' :: []) contains_member i.
+                  \/ (Nat0.Positive p' :: []) contains_member i.
     {
       simpl ( _ <= _ )%n0 in h'.
       match h' with | e | lt end.
@@ -2951,9 +2951,9 @@ Proof.
       + ipso (disjoin (IH i lt), _).
     }
     ipso (modus aequans
-             (membership.distributivity.over.concatenation
+            (membership.distributivity.over.concatenation
                 i (range_positive p') (Nat0.Positive p' :: [])),
-           side).
+          side).
 Qed.
 
 End backward. (* range.positive.backward *)
@@ -3030,23 +3030,23 @@ Proof.
           * Nat.Successor (Nat.Successor &p').
     {
       leibniz (appending.specification
-                 (range_from_zero (Nat.Successor p'))
-                 (Nat.Successor p')) in |- *.
+                (range_from_zero (Nat.Successor p'))
+                (Nat.Successor p')) in |- *.
       leibniz (sum.additivity.over.concatenation
-                 (range_from_zero (Nat.Successor p'))
-                 (Nat0.Positive (Nat.Successor p') :: []))
+                (range_from_zero (Nat.Successor p'))
+                (Nat0.Positive (Nat.Successor p') :: []))
         in |- *.
       lemma facto
         : Nat.Successor Nat.One
           * (sum (range_from_zero (Nat.Successor &p'))
-             + Nat.Successor &p')
+            + Nat.Successor &p')
           = Nat.Successor &p'
             * Nat.Successor (Nat.Successor &p').
       {
         leibniz (Nat0.multiplication.left.distributivity.over.addition
-                   (Nat.Successor Nat.One)
-                   (sum (range_from_zero (Nat.Successor p')))
-                   (Nat.Successor p')) in |- *.
+                  (Nat.Successor Nat.One)
+                  (sum (range_from_zero (Nat.Successor p')))
+                  (Nat.Successor p')) in |- *.
         leibniz IH in |- *.
         leibniz <- (Nat0.multiplication.right.distributivity.over.addition
                       (Nat.Successor p') p' (Nat.Successor Nat.One))
@@ -3065,7 +3065,7 @@ Proof.
                 * Nat.Successor (Nat.Successor &p').
           {
             leibniz (Nat0.multiplication.commutativity
-                       (Nat.Successor p') (Nat.Successor (Nat.Successor p'))) in |- *.
+                      (Nat.Successor p') (Nat.Successor (Nat.Successor p'))) in |- *.
             quod idem est.
           }
           ipso facto.
@@ -3089,8 +3089,8 @@ Proof.
   intros start stop.
   simpl range in |- *.
   leibniz (mapping.preservation.length
-             (Nat0.add start)
-             (range_from_zero (Nat0.saturating_sub stop start))) in |- *.
+            (Nat0.add start)
+            (range_from_zero (Nat0.saturating_sub stop start))) in |- *.
   ipso (range.from_zero.length (Nat0.saturating_sub stop start)).
 Qed.
 
@@ -3109,14 +3109,14 @@ Proof.
     + intro h.
       modus aequans
         (mapping.membership.specification
-           (Nat0.add start) i
-           (range_from_zero (Nat0.saturating_sub stop start))),
+          (Nat0.add start) i
+          (range_from_zero (Nat0.saturating_sub stop start))),
         h |- w.
       match w with | j c end.
       match c with | m e end.
       modus aequans
         (range.from_zero.membership.specification
-           (Nat0.saturating_sub stop start) j),
+          (Nat0.saturating_sub stop start) j),
         m |- lt.
       divide et impera.
       * leibniz e in |- *.
@@ -3125,12 +3125,12 @@ Proof.
       * leibniz e in |- *.
         leibniz <- reach in |- *.
         ipso (Nat0.addition.order.strict.monotonicity
-                 start j (Nat0.saturating_sub stop start) lt).
+                start j (Nat0.saturating_sub stop start) lt).
     + intro c.
       match c with | low high end.
       let proof step := Nat0.subtraction.saturating.specification low.
       lemma inside : Nat0.saturating_sub i start
-                       < Nat0.saturating_sub stop start.
+                      < Nat0.saturating_sub stop start.
       {
         lemma shifted : &start + Nat0.saturating_sub &i &start
                           < &start + Nat0.saturating_sub &stop &start.
@@ -3148,18 +3148,18 @@ Proof.
         exists (Nat0.saturating_sub i start).
         divide et impera.
         * ipso (modus aequans
-                   (range.from_zero.membership.specification
+                  (range.from_zero.membership.specification
                       (Nat0.saturating_sub stop start)
                       (Nat0.saturating_sub i start)),
-                 inside).
+                inside).
         * symm in step.
           ipso step.
       }
       ipso (modus aequans
-               (mapping.membership.specification
+              (mapping.membership.specification
                   (Nat0.add start) i
                   (range_from_zero (Nat0.saturating_sub stop start))),
-             witness).
+            witness).
   - let proof empty := Nat0.subtraction.saturating.truncation above.
     leibniz empty in |- *.
     simpl in |- *.
@@ -3201,12 +3201,12 @@ Proof.
   simpl range_inclusive in |- *.
   leibniz (Nat0.increment.specification stop) in |- *.
   leibniz (Nat0.addition.commutativity
-             Nat.One stop) in |- *.
+            Nat.One stop) in |- *.
   divide et impera.
   - intro h.
     modus aequans
       (range.membership.specification
-         start (stop + Nat.One) i),
+        start (stop + Nat.One) i),
       h |- c.
     match c with | low high end.
     divide et impera.
@@ -3221,9 +3221,9 @@ Proof.
       + ipso (modus aequans (Nat0.order.discreteness i stop), high).
     }
     ipso (modus aequans
-             (range.membership.specification
+            (range.membership.specification
                 start (stop + Nat.One) i),
-           bounds).
+          bounds).
 Qed.
 
 End membership. (* range.inclusive.membership *)
@@ -3292,32 +3292,32 @@ Proof.
       match (cmp &a &b) with | | | end |- c.
       * divide et impera.
         -- intro e.
-           ex e quodlibet.
+          ex e quodlibet.
         -- intro e.
-           match (cons.injectivity &e) with | ab _ end.
-           let proof r := @Comparable.comparison.reflexivity _ cmp lt &C &b.
-           leibniz &ab, &r in &c.
-           ex c quodlibet.
+          match (cons.injectivity &e) with | ab _ end.
+          let proof r := @Comparable.comparison.reflexivity _ cmp lt &C &b.
+          leibniz &ab, &r in &c.
+          ex c quodlibet.
       * let proof s := @Comparable.specification _ cmp lt &C &a &b.
         match &s with | _ equal end.
         let proof ab := modus aequans &equal, &c.
         let proof rest := IH &m'.
         divide et impera.
         -- intro e.
-           let proof lm := modus aequans &rest, &e.
-           leibniz &ab, &lm in |- *.
-           quod idem est.
+          let proof lm := modus aequans &rest, &e.
+          leibniz &ab, &lm in |- *.
+          quod idem est.
         -- intro e.
-           match (cons.injectivity &e) with | _ lm end.
-           ipso (modus aequans &rest, &lm).
+          match (cons.injectivity &e) with | _ lm end.
+          ipso (modus aequans &rest, &lm).
       * divide et impera.
         -- intro e.
-           ex e quodlibet.
+          ex e quodlibet.
         -- intro e.
-           match (cons.injectivity &e) with | ab _ end.
-           let proof r := @Comparable.comparison.reflexivity _ cmp lt &C &b.
-           leibniz &ab, &r in &c.
-           ex c quodlibet.
+          match (cons.injectivity &e) with | ab _ end.
+          let proof r := @Comparable.comparison.reflexivity _ cmp lt &C &b.
+          leibniz &ab, &r in &c.
+          ex c quodlibet.
 Qed.
 
 End equality. (* comparison.equality *)
@@ -3397,7 +3397,7 @@ Proof.
         simpl in &h1, &h2 |- *.
         match (cmp &a &b) with | | | end |- ab.
         -- match (cmp &b &c) with | | | end |- bc.
-           ++ let proof sab := @Comparable.specification _ cmp lt &C &a &b.
+          ++ let proof sab := @Comparable.specification _ cmp lt &C &a &b.
               match &sab with | lab _ end.
               let proof sbc := @Comparable.specification _ cmp lt &C &b &c.
               match &sbc with | lbc _ end.
@@ -3409,19 +3409,19 @@ Proof.
               leibniz (modus aequans &lac, &t) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ let proof sbc := @Comparable.specification _ cmp lt &C &b &c.
+          ++ let proof sbc := @Comparable.specification _ cmp lt &C &b &c.
               match &sbc with | _ ebc end.
               leibniz <- (modus aequans &ebc, &bc), &ab in |- *.
               simpl in |- *.
               quod idem est.
-           ++ ex h2 quodlibet.
+          ++ ex h2 quodlibet.
         -- let proof sab := @Comparable.specification _ cmp lt &C &a &b.
-           match &sab with | _ eab end.
-           leibniz (modus aequans &eab, &ab) in |- *.
-           match (cmp &b &c) with | | | end.
-           ++ quod idem est.
-           ++ ipso (IH &m' &n' &h1 &h2).
-           ++ ex h2 quodlibet.
+          match &sab with | _ eab end.
+          leibniz (modus aequans &eab, &ab) in |- *.
+          match (cmp &b &c) with | | | end.
+          ++ quod idem est.
+          ++ ipso (IH &m' &n' &h1 &h2).
+          ++ ex h2 quodlibet.
         -- ex h1 quodlibet.
 Qed.
 
@@ -3460,7 +3460,7 @@ Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A),
-         le a b = true -> le b c = true -> le a c = true) ->
+        le a b = true -> le b c = true -> le a c = true) ->
       forall {l : List A} {m : A},
         maximum_of le l = Some m -> All (fun (a : A) . le a m = true) l.
 Proof.
@@ -3559,7 +3559,7 @@ Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A),
-         le a b = true -> le b c = true -> le a c = true) ->
+        le a b = true -> le b c = true -> le a c = true) ->
       forall {l : List A} {m : A},
         minimum_of le l = Some m -> All (fun (a : A) . le m a = true) l.
 Proof.
@@ -3657,20 +3657,20 @@ Proof.
         let proof ab := modus aequans &first, (Identity.reflexivity true).
         divide et impera.
         -- intro e.
-           let proof lm := modus aequans &others, &e.
-           leibniz &ab, &lm in |- *.
-           quod idem est.
+          let proof lm := modus aequans &others, &e.
+          leibniz &ab, &lm in |- *.
+          quod idem est.
         -- intro e.
-           match (cons.injectivity &e) with | _ lm end.
-           ipso (modus aequans &others, &lm).
+          match (cons.injectivity &e) with | _ lm end.
+          ipso (modus aequans &others, &lm).
       * simpl in |- *.
         divide et impera.
         -- intro e.
-           ex &e quodlibet.
+          ex &e quodlibet.
         -- intro e.
-           match (cons.injectivity &e) with | ab _ end.
-           let proof t := modus aequans &first, &ab.
-           ex &t quodlibet.
+          match (cons.injectivity &e) with | ab _ end.
+          let proof t := modus aequans &first, &ab.
+          ex &t quodlibet.
 Qed.
 
 End local. (* test.local *)

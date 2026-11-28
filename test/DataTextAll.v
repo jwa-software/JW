@@ -197,8 +197,8 @@ Definition data_text_all_computes_ascii_classes
     /\ Ascii.is_whitespace " "%ac = true
     /\ Ascii.is_whitespace (Ascii.from_byte 0x0a%byte) = true
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _),
-         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition data_text_all_computes_ascii_latin1_letter
   : Ascii.is_letter (Ascii.from_byte 0xe9%byte) = false
@@ -211,8 +211,8 @@ Definition data_text_all_computes_ascii_case
     /\ Ascii.to_upper "1"%ac = "1"%ac
     /\ Ascii.to_lower "Q"%ac = "q"%ac
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _),
-         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition data_text_all_delivers_ascii_str
   : AsciiStr
@@ -323,9 +323,9 @@ Definition data_text_all_computes_ascii_str_compare
     /\ AsciiStr.compare "apple"%a "apple"%a = Comparison.Eq
     /\ AsciiStr.compare "b"%a "apple"%a = Comparison.Gt
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _),
-         (conjoin (Identity.reflexivity _),
-           (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _),
+          (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
 
 Definition data_text_all_computes_ascii_str_min
   : AsciiStr.min "pear"%a "peach"%a = "peach"%a
@@ -336,7 +336,7 @@ Definition data_text_all_computes_ascii_str_substring
     /\ AsciiStr.substring "abc"%a 2%n0 5%n0 = "c"%a
     /\ AsciiStr.substring "abc"%a 5%n0 1%n0 = ""%a
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition data_text_all_reads_ascii_str_literal
   : AsciiStr.to_list "ab"%a = ("a"%ac :: "b"%ac :: [])%list

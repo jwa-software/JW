@@ -47,15 +47,15 @@ Definition induction
       (forall (b : Bin), P b -> P (b1 b)) ->
       forall (b : Bin), P b
   := fun (P : Bin -> Prop)
-       (one : P One)
-       (append_zero : forall (b : Bin), P b -> P (b0 b))
-       (append_one : forall (b : Bin), P b -> P (b1 b)) .
-       fix go (b : Bin) : P b :=
-         match b with
-         | One   => one
-         | b0 b' => append_zero b' (go b')
-         | b1 b' => append_one b' (go b')
-         end.
+      (one : P One)
+      (append_zero : forall (b : Bin), P b -> P (b0 b))
+      (append_one : forall (b : Bin), P b -> P (b1 b)) .
+      fix go (b : Bin) : P b :=
+        match b with
+        | One   => one
+        | b0 b' => append_zero b' (go b')
+        | b1 b' => append_one b' (go b')
+        end.
 
 (* [Bin -> Bin] *)
 Fixpoint inc (b : Bin) : Bin :=
@@ -777,7 +777,7 @@ Proof.
     simpl in |- *.
     leibniz &IH in |- *.
     leibniz (Nat.multiplication.right.distributivity.over.addition
-               (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
+              (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
     quod idem est.
   -
     let proof e := conversion.addition &b (b0 (mul &a' &b)).
@@ -785,7 +785,7 @@ Proof.
     leibniz &e in |- *.
     leibniz &IH in |- *.
     leibniz (Nat.multiplication.right.distributivity.over.addition
-               (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
+              (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
     quod idem est.
 Qed.
 
@@ -1041,25 +1041,25 @@ Proof.
                 (difference_with_borrow false &a' One) (to_nat &a') Nat.One (&IH false One)).
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow false &a' One) (to_nat &a') Nat.One
-                         (&IH false One).
+                        (difference_with_borrow false &a' One) (to_nat &a') Nat.One
+                        (&IH false One).
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_one_difference (difference_with_borrow false &a' One))
-                   (to_nat &a' + to_nat &a')%n Nat.One),
+                  (append_one_difference (difference_with_borrow false &a' One))
+                  (to_nat &a' + to_nat &a')%n Nat.One),
                 &h).
     +
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_one_difference (difference_with_borrow true &a' &b'))
-                   (to_nat &a' + to_nat &a')%n
-                   (Nat.Successor (to_nat &b' + to_nat &b')%n)),
+                  (append_one_difference (difference_with_borrow true &a' &b'))
+                  (to_nat &a' + to_nat &a')%n
+                  (Nat.Successor (to_nat &b' + to_nat &b')%n)),
                 &h).
       *
         ipso (conversion.difference.doubling
@@ -1069,20 +1069,20 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_one_difference (difference_with_borrow true &a' &b'))
-                   (to_nat &a' + to_nat &a')%n
-                   (Nat.Successor (to_nat &b' + to_nat &b')%n)),
+                  (append_one_difference (difference_with_borrow true &a' &b'))
+                  (to_nat &a' + to_nat &a')%n
+                  (Nat.Successor (to_nat &b' + to_nat &b')%n)),
                 &h).
   -
     intros borrow b.
@@ -1099,12 +1099,12 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling
-                         (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
-                         (&IH false &b').
+                        (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
+                        (&IH false &b').
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_zero_difference (difference_with_borrow false &a' &b'))
-                   (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
+                  (append_zero_difference (difference_with_borrow false &a' &b'))
+                  (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
                 &h).
       *
         ipso (conversion.difference.doubling.successor
@@ -1114,18 +1114,18 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling
-                         (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
-                         (&IH false &b').
+                        (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
+                        (&IH false &b').
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_zero_difference (difference_with_borrow false &a' &b'))
-                   (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
+                  (append_zero_difference (difference_with_borrow false &a' &b'))
+                  (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
                 &h).
 Qed.
 
@@ -1450,8 +1450,8 @@ Theorem transitivity
 Proof.
   intros a b c h1 h2.
   let proof n := Nat.order.strict.transitivity
-                   (modus aequans (conversion.order &a &b), &h1)
-                   (modus aequans (conversion.order &b &c), &h2).
+                  (modus aequans (conversion.order &a &b), &h1)
+                  (modus aequans (conversion.order &b &c), &h2).
   ipso (modus aequans (conversion.order &a &c), &n).
 Qed.
 
@@ -1482,7 +1482,7 @@ Proof.
     intros x recurse.
     ipso (Accessible.introduction
             (fun (y : Bin) (h : y < &x) .
-               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
+              &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &b
           (@WellFounded.accessibility _ _ (WellFounded.induced Nat.LessThan to_nat _) &b)).
@@ -1682,7 +1682,7 @@ Instance Bin_mul_cancellative
 Instance Bin_mul_monoid
   : Monoid Bin.mul Bin.One :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Bin.multiplication.associativity |}
+      {| Semigroup.associativity := Bin.multiplication.associativity |}
    ; Monoid.identity := Bin.multiplication.identity |}.
 
 Instance Bin_add_commutative
@@ -1700,7 +1700,7 @@ Instance Bin_min_semigroup
 Instance Bin_max_monoid
   : Monoid Bin.max Bin.One :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Comparable.maximum.associativity |}
    ; Monoid.identity := Bin.comparison.maximum.identity |}.
 
 Instance Bin_min_commutative

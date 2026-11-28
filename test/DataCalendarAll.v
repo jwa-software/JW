@@ -235,14 +235,14 @@ Definition data_calendar_all_delivers_date_leap_periodicity
 Definition data_calendar_all_delivers_date_month_length_boundedness
   : forall (y : Bin) (m : Month),
       (28%b_decimal <= Date.days_in_month y m
-       /\ Date.days_in_month y m <= 31%b_decimal)%b
+        /\ Date.days_in_month y m <= 31%b_decimal)%b
   := Date.month.length.boundedness.
 
 Definition data_calendar_all_delivers_date_month_succession
   : forall (y : Bin) (m : Month),
       ~ (m = Month.December)
       -> Date.days_before_month y (Month.next m)
-         = (Date.days_before_month y m + Date.days_in_month y m)%b0
+        = (Date.days_before_month y m + Date.days_in_month y m)%b0
   := Date.month.succession.
 
 Definition data_calendar_all_delivers_date_month_completion
@@ -298,7 +298,7 @@ Definition data_calendar_all_delivers_date_year_succession
 Definition data_calendar_all_delivers_date_year_monotonicity
   : forall (y : Bin) (k : Bin),
       (Date.days_before_year y + Date.days_in_year y
-       <= Date.days_before_year (y + k)%b)%b0
+        <= Date.days_before_year (y + k)%b)%b0
   := Date.year.monotonicity.
 
 Definition data_calendar_all_delivers_date_month_monotonicity
@@ -350,23 +350,23 @@ Definition data_calendar_all_delivers_date_calendar_boundedness
   : forall (y : Bin) (days : Bin0),
       (days < Date.days_in_year y)%b0
       -> (Date.days_before_month y (Date.month_after_days y days) <= days)%b0
-         /\ (days
-             < Date.days_before_month y (Date.month_after_days y days)
-               + Date.days_in_month y (Date.month_after_days y days))%b0
+        /\ (days
+            < Date.days_before_month y (Date.month_after_days y days)
+              + Date.days_in_month y (Date.month_after_days y days))%b0
   := Date.calendar.boundedness.
 
 Definition data_calendar_all_delivers_date_calendar_validity
   : forall (y : Bin) (days : Bin0),
       (days < Date.days_in_year y)%b0
       -> Assert
-           (Date.is_valid y (Date.month_after_days y days) (Date.day_of_month_after_days y days))
+          (Date.is_valid y (Date.month_after_days y days) (Date.day_of_month_after_days y days))
   := Date.calendar.validity.
 
 Definition data_calendar_all_delivers_date_calendar_ordinal_validity
   : forall (y : Bin) (d : Bin),
       Assert (Comparable.le Bin.compare d (Date.days_in_year y))
       -> Assert
-           (Date.is_valid y
+          (Date.is_valid y
               (Date.month_after_days y (Bin0.saturating_sub d 1))
               (Date.day_of_month_after_days y (Bin0.saturating_sub d 1)))
   := Date.calendar.ordinal.validity.
@@ -375,8 +375,8 @@ Definition data_calendar_all_delivers_date_calendar_inversion
   : forall (y : Bin) (m : Month) (d : Bin),
       Assert (Date.is_valid y m d)
       -> Date.calendar_date_after_days y
-           (Date.days_before_month y m + Bin0.saturating_sub d 1)%b0
-         = (m, d)%product
+          (Date.days_before_month y m + Bin0.saturating_sub d 1)%b0
+        = (m, d)%product
   := Date.calendar.inversion.
 
 Definition data_calendar_all_delivers_date_calendar_reconstruction
@@ -384,19 +384,19 @@ Definition data_calendar_all_delivers_date_calendar_reconstruction
       (days < Date.days_in_year y)%b0
       -> (Date.days_before_month y (Date.month_after_days y days)
             + Bin0.saturating_sub (Date.day_of_month_after_days y days) 1)%b0
-         = days
+        = days
   := Date.calendar.reconstruction.
 
 Definition data_calendar_all_delivers_date_division_boundedness
   : forall (n : Bin0),
       (Product.second (Date.div_year n)
-       < Date.days_in_year (Bin0.successor (Product.first (Date.div_year n))))%b0
+        < Date.days_in_year (Bin0.successor (Product.first (Date.div_year n))))%b0
   := Date.division.boundedness.
 
 Definition data_calendar_all_delivers_date_division_reconstruction
   : forall (n : Bin0),
       (Date.days_before_year (Bin0.successor (Product.first (Date.div_year n)))
-         + Product.second (Date.div_year n))%b0
+        + Product.second (Date.div_year n))%b0
       = n
   := Date.division.reconstruction.
 
@@ -574,8 +574,8 @@ Definition data_calendar_all_delivers_date_last_month_specification
 Definition data_calendar_all_delivers_date_last_month_decomposition
   : forall (d : Date),
       (Date.day_number (Date.last_day_of_month d) + 1
-       = Date.days_before_year (Date.year d)
-         + (Date.days_before_month (Date.year d) (Date.month d)
+        = Date.days_before_year (Date.year d)
+          + (Date.days_before_month (Date.year d) (Date.month d)
             + Date.days_in_month (Date.year d) (Date.month d)))%b0
   := Date.last.month.decomposition.
 
@@ -593,7 +593,7 @@ Definition data_calendar_all_delivers_date_last_year_specification
 Definition data_calendar_all_delivers_date_last_year_decomposition
   : forall (d : Date),
       (Date.day_number (Date.last_day_of_year d) + 1
-       = Date.days_before_year (Date.year d) + Date.days_in_year (Date.year d))%b0
+        = Date.days_before_year (Date.year d) + Date.days_in_year (Date.year d))%b0
   := Date.last.year.decomposition.
 
 Definition data_calendar_all_delivers_date_last_year_order
@@ -618,14 +618,15 @@ Definition data_calendar_all_delivers_date_addition_month_specification
   : forall (d : Date) (k : Bin0),
       Date.month_number (Date.add_months d k) = (Date.month_number d + k)%b0
       /\ Date.day (Date.add_months d k)
-         = Bin.min (Date.day d)
-             (Date.days_in_month (Date.year (Date.add_months d k)) (Date.month (Date.add_months d k)))
+        = Bin.min (Date.day d)
+            (Date.days_in_month (Date.year (Date.add_months d k)) (Date.month (Date.add_months d k)))
   := Date.addition.month.specification.
 
 Definition data_calendar_all_delivers_date_addition_month_preservation
   : forall (d : Date) (k : Bin0),
       (Date.day d
-       <= Date.days_in_month (Date.year (Date.add_months d k)) (Date.month (Date.add_months d k)))%b
+        <= Date.days_in_month (Date.year (Date.add_months d k))
+          (Date.month (Date.add_months d k)))%b
       -> Date.day (Date.add_months d k) = Date.day d
   := Date.addition.month.preservation.
 
@@ -638,7 +639,7 @@ Definition data_calendar_all_delivers_date_addition_year_specification
       (Date.year (Date.add_years d k) : Bin0) = (Date.year d + k)%b0
       /\ Date.month (Date.add_years d k) = Date.month d
       /\ Date.day (Date.add_years d k)
-         = Bin.min (Date.day d) (Date.days_in_month (Date.year (Date.add_years d k)) (Date.month d))
+        = Bin.min (Date.day d) (Date.days_in_month (Date.year (Date.add_years d k)) (Date.month d))
   := Date.addition.year.specification.
 
 Definition data_calendar_all_delivers_date_addition_year_preservation
@@ -803,7 +804,7 @@ Definition data_calendar_all_computes_date_add_months_2024_03_15
 Definition data_calendar_all_computes_date_add_months_stepwise_2024_01_31
   : Date.compare
       (Date.add_months
-         (Date.add_months (Date.introduction 2024 Month.January 31 I) 1%b0_decimal) 1%b0_decimal)
+        (Date.add_months (Date.introduction 2024 Month.January 31 I) 1%b0_decimal) 1%b0_decimal)
       (Date.introduction 2024 Month.March 29 I)
     = Comparison.Eq
   := Identity.reflexivity _.
@@ -861,7 +862,7 @@ Definition data_calendar_all_delivers_date_weekday_specification
 Definition data_calendar_all_delivers_date_number_boundedness
   : forall (d : Date),
       (Date.days_before_year (Date.year d) <= Date.day_number d
-       /\ Date.day_number d < Date.days_before_year (Date.year d + 1)%b)%b0
+        /\ Date.day_number d < Date.days_before_year (Date.year d + 1)%b)%b0
   := Date.number.boundedness.
 
 Definition data_calendar_all_delivers_date_year_uniqueness
@@ -891,14 +892,14 @@ Definition data_calendar_all_delivers_iso_week_date_january_weekday
       (Date.day_number (IsoWeekDate.january_4th y) %. Weekday.days_in_week)%b0
       = Weekday.to_b0
           (Weekday.next (Weekday.next (Weekday.next
-             (Date.weekday_of_day_number (Date.days_before_year y)))))
+            (Date.weekday_of_day_number (Date.days_before_year y)))))
   := IsoWeekDate.january.weekday.
 
 Definition data_calendar_all_delivers_iso_week_date_start_decomposition
   : forall (y : Bin),
       IsoWeekDate.week_one_start y
       = (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week
-         * Weekday.days_in_week)%b0
+        * Weekday.days_in_week)%b0
   := IsoWeekDate.start.decomposition.
 
 Definition data_calendar_all_delivers_iso_week_date_start_weekday
@@ -908,7 +909,7 @@ Definition data_calendar_all_delivers_iso_week_date_start_weekday
 Definition data_calendar_all_delivers_iso_week_date_start_boundedness
   : forall (y : Bin),
       (IsoWeekDate.week_one_start y <= Date.day_number (IsoWeekDate.january_4th y)
-       /\ Date.day_number (IsoWeekDate.january_4th y)
+        /\ Date.day_number (IsoWeekDate.january_4th y)
           < IsoWeekDate.week_one_start y + Weekday.days_in_week)%b0
   := IsoWeekDate.start.boundedness.
 
@@ -921,15 +922,15 @@ Definition data_calendar_all_delivers_iso_week_date_year_length_specification
   : forall (y : Bin),
       IsoWeekDate.weeks_in_year y = 53%b0_decimal
       <-> (Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Thursday
-           \/ (Date.is_leap y = true
-               /\ Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Wednesday))
+          \/ (Date.is_leap y = true
+              /\ Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Wednesday))
   := IsoWeekDate.year.length.specification.
 
 Definition data_calendar_all_delivers_iso_week_date_year_length_carry
   : forall (y : Bin),
       (Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week
-       = Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week
-         + IsoWeekDate.weeks_in_year y)%b0
+        = Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week
+          + IsoWeekDate.weeks_in_year y)%b0
   := IsoWeekDate.year.length.carry.
 
 Definition data_calendar_all_delivers_iso_week_date_year_succession
@@ -951,18 +952,18 @@ Definition data_calendar_all_delivers_iso_week_date_week_boundedness
       let y :=
         Date.year
           (Date.from_day_number
-             (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)%b0) in
+            (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)%b0) in
       (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
-       /\ k < Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week)%b0
+        /\ k < Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week)%b0
   := IsoWeekDate.week.boundedness.
 
 Definition data_calendar_all_delivers_iso_week_date_week_location
   : forall (y : Bin) (k : Bin0),
       (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
-       -> k < Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week
-       -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
+        -> k < Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week
+        -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
           /\ k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
-             < Date.days_before_year (y + 1)%b)%b0
+            < Date.days_before_year (y + 1)%b)%b0
   := IsoWeekDate.week.location.
 
 Definition data_calendar_all_delivers_iso_week_date_conversion_date_retraction
@@ -1010,25 +1011,25 @@ Definition data_calendar_all_computes_iso_week_date_from_date_2024_12_30
   : IsoWeekDate.from_date (Date.introduction 2024 Month.December 30 I)
     = IsoWeekDate.introduction 2025 1 Weekday.Monday I
   := IsoWeekDate.extensionality
-       (IsoWeekDate.from_date (Date.introduction 2024 Month.December 30 I))
-       (IsoWeekDate.introduction 2025 1 Weekday.Monday I)
-       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
+      (IsoWeekDate.from_date (Date.introduction 2024 Month.December 30 I))
+      (IsoWeekDate.introduction 2025 1 Weekday.Monday I)
+      (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Definition data_calendar_all_computes_iso_week_date_from_date_2021_01_03
   : IsoWeekDate.from_date (Date.introduction 2021 Month.January 3 I)
     = IsoWeekDate.introduction 2020 53 Weekday.Sunday I
   := IsoWeekDate.extensionality
-       (IsoWeekDate.from_date (Date.introduction 2021 Month.January 3 I))
-       (IsoWeekDate.introduction 2020 53 Weekday.Sunday I)
-       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
+      (IsoWeekDate.from_date (Date.introduction 2021 Month.January 3 I))
+      (IsoWeekDate.introduction 2020 53 Weekday.Sunday I)
+      (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Definition data_calendar_all_computes_iso_week_date_from_date_2026_11_21
   : IsoWeekDate.from_date (Date.introduction 2026 Month.November 21 I)
     = IsoWeekDate.introduction 2026 47 Weekday.Saturday I
   := IsoWeekDate.extensionality
-       (IsoWeekDate.from_date (Date.introduction 2026 Month.November 21 I))
-       (IsoWeekDate.introduction 2026 47 Weekday.Saturday I)
-       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
+      (IsoWeekDate.from_date (Date.introduction 2026 Month.November 21 I))
+      (IsoWeekDate.introduction 2026 47 Weekday.Saturday I)
+      (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Definition data_calendar_all_computes_iso_week_date_to_date_2020_53_7
   : Date.compare

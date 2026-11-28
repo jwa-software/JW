@@ -47,15 +47,15 @@ Definition induction
       (forall (p : Nat), P (Positive p)) ->
       (forall (x : Integer), P x)
   := fun (P : Integer -> Prop)
-       (negative : forall (p : Nat), P (Negative p))
-       (zero : P Zero)
-       (positive : forall (p : Nat), P (Positive p))
-       (x : Integer) .
-       match x with
-       | Negative p => negative p
-       | Zero       => zero
-       | Positive p => positive p
-       end.
+      (negative : forall (p : Nat), P (Negative p))
+      (zero : P Zero)
+      (positive : forall (p : Nat), P (Positive p))
+      (x : Integer) .
+      match x with
+      | Negative p => negative p
+      | Zero       => zero
+      | Positive p => positive p
+      end.
 
 (* Short spellings for this module only: [Local] keeps them out of every
  * file that imports this one. [+ p] and [- p] are prefixes, apart from the
@@ -147,7 +147,7 @@ Definition nat0_difference := fun (a : Nat0) (b : Nat0) .
 (* [Integer -> Integer -> Integer] *)
 Definition add := fun (m : Integer) (n : Integer) .
   nat0_difference (ramp m + ramp n)%n0
-                           (ramp (negate m) + ramp (negate n))%n0.
+                          (ramp (negate m) + ramp (negate n))%n0.
 
 Notation "m + n" := (add m n) (only parsing)
   : jw_integer_scope.
@@ -833,9 +833,9 @@ Proof.
   simpl add in |- *.
   lemma facto
     : (ramp (nat0_difference &a &b) + ramp (nat0_difference &c &d)
-       + (&b + &d))%n0
+      + (&b + &d))%n0
       = (&a + &c
-         + (ramp (negate (nat0_difference &a &b))
+        + (ramp (negate (nat0_difference &a &b))
             + ramp (negate (nat0_difference &c &d))))%n0.
   {
     leibniz (Nat0.addition.interchange
@@ -845,18 +845,18 @@ Proof.
     leibniz (difference.nat0.specification a b) in |- *.
     leibniz (difference.nat0.specification c d) in |- *.
     leibniz (Nat0.addition.interchange
-               (ramp (negate (nat0_difference a b))) a
-               (ramp (negate (nat0_difference c d))) c) in |- *.
+              (ramp (negate (nat0_difference a b))) a
+              (ramp (negate (nat0_difference c d))) c) in |- *.
     leibniz (Nat0.addition.commutativity
               (ramp (negate (nat0_difference a b))
-               + ramp (negate (nat0_difference c d)))%n0
+                + ramp (negate (nat0_difference c d)))%n0
               (a + c)%n0) in |- *.
     quod idem est.
   }
   ipso (@difference.nat0.well_definedness
           (ramp (nat0_difference a b) + ramp (nat0_difference c d))%n0
           (ramp (negate (nat0_difference a b))
-           + ramp (negate (nat0_difference c d)))%n0
+            + ramp (negate (nat0_difference c d)))%n0
           (a + c)%n0
           (b + d)%n0
           facto).

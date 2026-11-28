@@ -57,7 +57,7 @@ Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
  *)
 Definition insert
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-       {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t p =>
       SortedSet.introduction
@@ -65,11 +65,11 @@ Definition insert
         (Biconditional.backward.elimination
           (AVL.validity.reflection C (AVL.insert cmp a t))
           (match Biconditional.forward.elimination (AVL.validity.reflection C t) p with
-           | Conjunction.introduction m (Conjunction.introduction b o) =>
-               conjoin (AVL.insertion.preservation.measurement cmp a t m),
-                 (conjoin (AVL.insertion.preservation.balance cmp a t m b),
-                   (AVL.insertion.preservation.order C a t o))
-           end))
+            | Conjunction.introduction m (Conjunction.introduction b o) =>
+              conjoin (AVL.insertion.preservation.measurement cmp a t m),
+                (conjoin (AVL.insertion.preservation.balance cmp a t m b),
+                  (AVL.insertion.preservation.order C a t o))
+            end))
   end.
 
 (* [AVL.remove], with the proof rebuilt from the three [preservation] laws
@@ -81,7 +81,7 @@ Definition insert
  *)
 Definition remove
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-       {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t p =>
       SortedSet.introduction
@@ -89,11 +89,11 @@ Definition remove
         (Biconditional.backward.elimination
           (AVL.validity.reflection C (AVL.remove cmp a t))
           (match Biconditional.forward.elimination (AVL.validity.reflection C t) p with
-           | Conjunction.introduction m (Conjunction.introduction b o) =>
-               conjoin (AVL.removal.preservation.measurement cmp a t m),
-                 (conjoin (AVL.removal.preservation.balance cmp a t m b),
-                   (AVL.removal.preservation.order C a t o))
-           end))
+            | Conjunction.introduction m (Conjunction.introduction b o) =>
+              conjoin (AVL.removal.preservation.measurement cmp a t m),
+                (conjoin (AVL.removal.preservation.balance cmp a t m b),
+                  (AVL.removal.preservation.order C a t o))
+            end))
   end.
 
 (* The search of [AVL.contains] on the tree inside; it needs no proof. *)
@@ -118,7 +118,7 @@ Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cm
  *    (A -> A -> Bool) -> SortedSet cmp -> SortedSet cmp -> Bool]
  *)
 Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
-                     (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
+                    (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
   AVL.test tester (to_avl s1) (to_avl s2).
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)

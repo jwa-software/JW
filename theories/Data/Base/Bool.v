@@ -381,19 +381,19 @@ Export (notations) Bool.
 Instance Bool_and_monoid
   : Monoid Bool.and true :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Bool.conjunction.associativity |}
+      {| Semigroup.associativity := Bool.conjunction.associativity |}
    ; Monoid.identity       := Bool.conjunction.identity |}.
 
 Instance Bool_or_monoid
   : Monoid Bool.or false :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Bool.disjunction.associativity |}
+      {| Semigroup.associativity := Bool.disjunction.associativity |}
    ; Monoid.identity       := Bool.disjunction.identity |}.
 
 Instance Bool_xor_monoid
   : Monoid Bool.xor false :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Bool.sejunction.associativity |}
+      {| Semigroup.associativity := Bool.sejunction.associativity |}
    ; Monoid.identity       := Bool.sejunction.identity |}.
 
 Instance Bool_and_commutative

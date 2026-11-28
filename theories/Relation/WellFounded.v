@@ -98,9 +98,9 @@ Theorem induced
 Proof.
   intros A B R f W.
   ipso {| accessibility :=
-             fun (x : A) .
-               Accessible.introduction
-                 (fun (y : A) (s : Induced R f y x) .
+            fun (x : A) .
+              Accessible.introduction
+                (fun (y : A) (s : Induced R f y x) .
                     induced.accessibility (accessibility (f x)) y
                                           (Induced.elimination s)) |}.
 Qed.

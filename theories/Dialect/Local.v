@@ -40,7 +40,7 @@ Ltac2 Notation x(ident) : context_name(0) := (false, x).
 Ltac2 local_refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 Ltac2 write_ampersand (who : string) (x : ident) :=
   local_refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;

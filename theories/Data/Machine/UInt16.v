@@ -293,12 +293,12 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [UInt16 -> UInt16 -> Product Bit UInt16] *)
 Definition mul_with_overflow := fun (x : UInt16) (y : UInt16) .
   (match Bin0.compare (to_b0 x * to_b0 y)%b0
-           (Bin0.Positive modulus) with
-   | Comparison.Lt => 0%bit
-   | Comparison.Eq => 1%bit
-   | Comparison.Gt => 1%bit
-   end,
-   mul x y)%product.
+          (Bin0.Positive modulus) with
+    | Comparison.Lt => 0%bit
+    | Comparison.Eq => 1%bit
+    | Comparison.Gt => 1%bit
+    end,
+    mul x y)%product.
 
 (* [p] modulo 65536, its bits appended from the most significant. *)
 (* [Bin -> UInt16] *)
@@ -1319,9 +1319,9 @@ Module addition. (* Width.flag.addition *)
 Theorem specification
   : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
-       = Bin0.Positive modulus
-           * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
-         + to_b0 (add x y))%b0.
+        = Bin0.Positive modulus
+          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+          + to_b0 (add x y))%b0.
 Proof.
   intros x y.
   ipso (UInt16.conversion.carry 0 &x &y).
@@ -1334,16 +1334,16 @@ Module subtraction. (* Width.flag.subtraction *)
 Theorem specification
   : forall (x : T) (y : T),
       (to_b0 x
-         + Bin0.Positive modulus
-             * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
-       = to_b0 y + to_b0 (sub x y))%b0.
+        + Bin0.Positive modulus
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
+        = to_b0 y + to_b0 (sub x y))%b0.
 Proof.
   intros x y.
   let proof b
     : (to_b0 &x
-         + Bin0.Positive modulus
-             * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product
-       = (to_b0 &y + 0) + to_b0 (sub &x &y))%b0
+        + Bin0.Positive modulus
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product
+      = (to_b0 &y + 0) + to_b0 (sub &x &y))%b0
     := UInt16.conversion.borrow 0 &x &y.
   match (Bin0.addition.identity (to_b0 &y)) with | _ r end.
   leibniz &r in &b.
@@ -1358,12 +1358,12 @@ Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match Bin0.compare (to_b0 x * to_b0 y)%b0
-                 (Bin0.Positive modulus) with
-         | Comparison.Lt => 0%bit
-         | Comparison.Eq => 1%bit
-         | Comparison.Gt => 1%bit
-         end,
-         mul x y)%product.
+                (Bin0.Positive modulus) with
+        | Comparison.Lt => 0%bit
+        | Comparison.Eq => 1%bit
+        | Comparison.Gt => 1%bit
+        end,
+        mul x y)%product.
 Proof.
   intros x y.
   ipso (refl (mul_with_overflow &x &y)).
@@ -1389,8 +1389,8 @@ Include Unsigned.Laws Width.
 Instance comparable
   : Comparable compare (<) :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End UInt16. (* UInt16 *)
 
@@ -1427,13 +1427,13 @@ Instance UInt16_add_monoid
   : Monoid UInt16.add UInt16.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := UInt16.addition.associativity |}
-  ; Monoid.identity := UInt16.addition.identity |}.
+   ; Monoid.identity := UInt16.addition.identity |}.
 
 Instance UInt16_mul_monoid
   : Monoid UInt16.mul UInt16.One :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := UInt16.multiplication.associativity |}
-  ; Monoid.identity := UInt16.multiplication.identity |}.
+   ; Monoid.identity := UInt16.multiplication.identity |}.
 
 Instance UInt16_add_commutative
   : Commutative UInt16.add :=
@@ -1446,15 +1446,15 @@ Instance UInt16_mul_commutative
 Instance UInt16_add_group
   : Group UInt16.add UInt16.Zero UInt16.negate :=
   {| Group.monoid := UInt16_add_monoid
-  ; Group.inverse := UInt16.addition.inverse |}.
+   ; Group.inverse := UInt16.addition.inverse |}.
 
 Instance UInt16_add_abelian_group
   : AbelianGroup UInt16.add UInt16.Zero UInt16.negate :=
   {| AbelianGroup.group := UInt16_add_group
-  ; AbelianGroup.commutative := UInt16_add_commutative |}.
+   ; AbelianGroup.commutative := UInt16_add_commutative |}.
 
 Instance UInt16_ring
   : Ring UInt16.add UInt16.Zero UInt16.negate UInt16.mul UInt16.One :=
   {| Ring.abelian_group := UInt16_add_abelian_group
-  ; Ring.monoid := UInt16_mul_monoid
-  ; Ring.distributivity := UInt16.multiplication.distributivity.over.addition |}.
+   ; Ring.monoid := UInt16_mul_monoid
+   ; Ring.distributivity := UInt16.multiplication.distributivity.over.addition |}.

@@ -18,7 +18,7 @@ From Ltac2 Require Constr Control List Message Std.
 Ltac2 refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 Ltac2 not_an_equation (who : string) (c : constr) :=
   refuse [Message.of_string who; Message.of_string ": "; Message.of_constr c;
@@ -37,7 +37,7 @@ Ltac2 must_be_new (who : string) (p : Std.intro_pattern) :=
   | Std.IntroNaming (Std.IntroIdentifier x) =>
       if Local.local_in_context x
       then refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;
-                   Message.of_string " is already in the context"]
+                  Message.of_string " is already in the context"]
       else ()
   | _ => ()
   end.
@@ -105,7 +105,7 @@ Ltac2 symm_in_hypothesis (h : ident) :=
     | _ => not_an_equation "symm" p
     end
   else refuse [Message.of_string "symm: "; Message.of_ident h;
-               Message.of_string " is not in the context"].
+              Message.of_string " is not in the context"].
 
 Ltac2 symm_in_goal () :=
   lazy_match! goal with
@@ -192,9 +192,9 @@ Ltac2 congru_as (f : preterm) (h : preterm) (p : Std.intro_pattern) :=
         let function :=
           Control.once_plus
             (fun () =>
-               let cf := Local.elaborate f in
-               Message.concat (Message.of_constr cf)
-                 (Message.concat (Message.of_string " has type ")
+              let cf := Local.elaborate f in
+              Message.concat (Message.of_constr cf)
+                (Message.concat (Message.of_string " has type ")
                     (Message.of_constr (Constr.type cf))))
             (fun _ => Message.of_string "the function") in
         refuse [Message.of_string "congru: "; function;

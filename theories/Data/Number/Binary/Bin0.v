@@ -240,18 +240,18 @@ Definition induction
       (forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n)) ->
       forall (n : Bin0), P n
   := fun (P : Bin0 -> Prop)
-       (zero : P 0)
-       (step : forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n))
-       (n : Bin0) .
-       match n with
-       | 0   => zero
-       | + p =>
-           Bin.induction (fun (q : Bin) . P (+ q))
-             (step true 0 zero)
-             (fun (q : Bin) (h : P (+ q)) . step false (+ q) h)
-             (fun (q : Bin) (h : P (+ q)) . step true (+ q) h)
-             p
-       end.
+      (zero : P 0)
+      (step : forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n))
+      (n : Bin0) .
+      match n with
+      | 0   => zero
+      | + p =>
+          Bin.induction (fun (q : Bin) . P (+ q))
+            (step true 0 zero)
+            (fun (q : Bin) (h : P (+ q)) . step false (+ q) h)
+            (fun (q : Bin) (h : P (+ q)) . step true (+ q) h)
+            p
+      end.
 
 (* [n] with its lowest bit dropped. *)
 (* [Bin0 -> Bin0] *)
@@ -764,7 +764,7 @@ Proof.
     }
     modus aequans
       (Nat0.subtraction.specification
-         Nat0.Zero Nat0.Zero Nat0.Zero),
+        Nat0.Zero Nat0.Zero Nat0.Zero),
       &sum
     |- e.
     leibniz &e in |- *.
@@ -792,8 +792,8 @@ Proof.
     }
     modus aequans
       (Nat0.subtraction.specification
-         (Nat0.Positive (Bin.to_nat &p)) Nat0.Zero
-         (Nat0.Positive (Bin.to_nat &p))),
+        (Nat0.Positive (Bin.to_nat &p)) Nat0.Zero
+        (Nat0.Positive (Bin.to_nat &p))),
       &sum
     |- e.
     leibniz &e in |- *.
@@ -808,7 +808,7 @@ Proof.
       simpl in |- *.
       lemma below
         : (Nat0.Positive (Bin.to_nat &p)
-           < Nat0.Positive (Bin.to_nat &q))%n0.
+          < Nat0.Positive (Bin.to_nat &q))%n0.
       {
         simpl Nat0.LessThan in |- *.
         simpl Nat.LessThan in &h.
@@ -833,8 +833,8 @@ Proof.
       }
       modus aequans
         (Nat0.subtraction.specification
-           (Nat0.Positive (Bin.to_nat &p))
-           (Nat0.Positive (Bin.to_nat &q)) Nat0.Zero),
+          (Nat0.Positive (Bin.to_nat &p))
+          (Nat0.Positive (Bin.to_nat &q)) Nat0.Zero),
         &sum
       |- e.
       leibniz &e in |- *.
@@ -844,7 +844,7 @@ Proof.
       simpl in |- *.
       lemma sum
         : (Nat0.Positive (Bin.to_nat &q)
-           + Nat0.Positive (Bin.to_nat &d))%n0
+          + Nat0.Positive (Bin.to_nat &d))%n0
           = Nat0.Positive (Bin.to_nat &p).
       {
         simpl in |- *.
@@ -853,9 +853,9 @@ Proof.
       }
       modus aequans
         (Nat0.subtraction.specification
-           (Nat0.Positive (Bin.to_nat &p))
-           (Nat0.Positive (Bin.to_nat &q))
-           (Nat0.Positive (Bin.to_nat &d))),
+          (Nat0.Positive (Bin.to_nat &p))
+          (Nat0.Positive (Bin.to_nat &q))
+          (Nat0.Positive (Bin.to_nat &d))),
         &sum
       |- e.
       leibniz &e in |- *.
@@ -1065,7 +1065,7 @@ Theorem shift
   : forall (n : Bin0) (k : Nat0),
       to_nat0 (shift_left n k)
       = (to_nat0 n
-         * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0.
+        * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0.
 Proof.
   intros n k.
   match k with | | k' end.
@@ -1096,7 +1096,7 @@ Proof.
       *
         simpl in |- *.
         leibniz (Nat.multiplication.commutativity
-                   (Bin.to_nat &p) (Nat.Successor Nat.One)) in |- *.
+                  (Bin.to_nat &p) (Nat.Successor Nat.One)) in |- *.
         simpl in |- *.
         quod idem est.
       *
@@ -1107,9 +1107,9 @@ Proof.
         leibniz &IH in |- *.
         simpl in |- *.
         leibniz (Nat.multiplication.left.distributivity.over.addition
-                   (Bin.to_nat &p)
-                   (Nat.power (Nat.Successor Nat.One) &k'')
-                   (Nat.power (Nat.Successor Nat.One) &k'')) in |- *.
+                  (Bin.to_nat &p)
+                  (Nat.power (Nat.Successor Nat.One) &k'')
+                  (Nat.power (Nat.Successor Nat.One) &k'')) in |- *.
         quod idem est.
 Qed.
 
@@ -1870,7 +1870,7 @@ Theorem cancellation
 Proof.
   intros m n k.
   let proof c := Nat0.addition.cancellation
-                   (to_nat0 &m) (to_nat0 &n) (to_nat0 &k).
+                  (to_nat0 &m) (to_nat0 &n) (to_nat0 &k).
   match &c with | l r end.
   divide et impera.
   -
@@ -2088,7 +2088,7 @@ Theorem addition
 Proof.
   intros x y z.
   let proof d := Nat0.multiplication.distributivity.over.addition
-                   (to_nat0 &x) (to_nat0 &y) (to_nat0 &z).
+                  (to_nat0 &x) (to_nat0 &y) (to_nat0 &z).
   match &d with | l r end.
   divide et impera.
   -
@@ -2195,8 +2195,8 @@ Theorem transitivity
 Proof.
   intros l m n h1 h2.
   let proof k := Nat0.order.strict.transitivity
-                   (modus aequans (conversion.order &l &m), &h1)
-                   (modus aequans (conversion.order &m &n), &h2).
+                  (modus aequans (conversion.order &l &m), &h1)
+                  (modus aequans (conversion.order &m &n), &h2).
   ipso (modus aequans (conversion.order &l &n), &k).
 Qed.
 
@@ -2211,7 +2211,7 @@ Proof.
     intros x recurse.
     ipso (Accessible.introduction
             (fun (y : Bin0) (h : y < &x) .
-               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
+              &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &n
           (@WellFounded.accessibility _ _ (WellFounded.induced Nat0.LessThan to_nat0 _) &n)).
@@ -2353,7 +2353,7 @@ Proof.
   intros m n.
   leibniz (conversion.comparison &m &n) in |- *.
   let proof s := Nat0.comparison.specification
-                   (to_nat0 &m) (to_nat0 &n).
+                  (to_nat0 &m) (to_nat0 &n).
   match &s with | strict equality end.
   divide et impera.
   -
@@ -2712,7 +2712,7 @@ Proof.
     quod idem est.
   }
   match (division.uniqueness (&n + (+ &d)) &d ((&n /. &d) + (+ Bin.One)) (&n %. &d)
-           (conjoin &sum, &lt))
+          (conjoin &sum, &lt))
     with | quotient _ end.
   ipso &quotient.
 Qed.
@@ -2725,7 +2725,7 @@ Theorem interior
   : forall (n : Bin0) (d : Bin),
       (n %. d) + (+ Bin.One) < + d
       -> ((n + (+ Bin.One)) /. d = n /. d)
-         /\ ((n + (+ Bin.One)) %. d = (n %. d) + (+ Bin.One)).
+        /\ ((n + (+ Bin.One)) %. d = (n %. d) + (+ Bin.One)).
 Proof.
   intros n d h.
   match (division.specification &n &d) with | e _ end.
@@ -2750,7 +2750,7 @@ Theorem carry
   : forall (n : Bin0) (d : Bin),
       (n %. d) + (+ Bin.One) = + d
       -> ((n + (+ Bin.One)) /. d = (n /. d) + (+ Bin.One))
-         /\ ((n + (+ Bin.One)) %. d = 0).
+        /\ ((n + (+ Bin.One)) %. d = 0).
 Proof.
   intros n d h.
   match (division.specification &n &d) with | e _ end.
@@ -2972,7 +2972,7 @@ Proof.
   {
     leibniz
       (addition.commutativity
-         ((&n /. (&d * &k)%b) * (+ (&d * &k)%b)) (&n %. (&d * &k)%b))
+        ((&n /. (&d * &k)%b) * (+ (&d * &k)%b)) (&n %. (&d * &k)%b))
       in |- *.
     ipso (modulo.sum.right.invariance (&n %. (&d * &k)%b)
             ((&n /. (&d * &k)%b) * (+ (&d * &k)%b)) &d &multiple).
@@ -4014,7 +4014,7 @@ Instance Bin0_min_semigroup
 Instance Bin0_max_monoid
   : Monoid Bin0.max Bin0.Zero :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Comparable.maximum.associativity |}
    ; Monoid.identity := Bin0.maximum.identity |}.
 
 Instance Bin0_min_commutative
@@ -4044,13 +4044,13 @@ Instance Bin0_and_semigroup
 Instance Bin0_or_monoid
   : Monoid Bin0.or Bin0.Zero :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Bin0.disjunction.associativity |}
+      {| Semigroup.associativity := Bin0.disjunction.associativity |}
    ; Monoid.identity       := Bin0.disjunction.identity |}.
 
 Instance Bin0_xor_monoid
   : Monoid Bin0.xor Bin0.Zero :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Bin0.sejunction.associativity |}
+      {| Semigroup.associativity := Bin0.sejunction.associativity |}
    ; Monoid.identity       := Bin0.sejunction.identity |}.
 
 Instance Bin0_and_commutative

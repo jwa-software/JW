@@ -72,13 +72,13 @@ Definition induction
       (forall (a : A) (x : NonEmptyList A), P x -> P (Cons a x)) ->
       (forall (x : NonEmptyList A), P x)
   := fun (A : Type) (P : NonEmptyList A -> Prop)
-       (base : forall (a : A), P (One a))
-       (step : forall (a : A) (x : NonEmptyList A), P x -> P (Cons a x)) .
-       fix go (x : NonEmptyList A) : P x :=
-         match x with
-         | One a     => base a
-         | Cons a x' => step a x' (go x')
-         end.
+      (base : forall (a : A), P (One a))
+      (step : forall (a : A) (x : NonEmptyList A), P x -> P (Cons a x)) .
+      fix go (x : NonEmptyList A) : P x :=
+        match x with
+        | One a     => base a
+        | Cons a x' => step a x' (go x')
+        end.
 
 (* [forall {A : Type}, NonEmptyList A -> A] *)
 Definition head := fun {A : Type} (x : NonEmptyList A) .
@@ -292,7 +292,7 @@ Proof.
       * match c with | e | m end.
         -- ipso (disjoin e, _).
         -- modus aequans IH, (disjoin m, _) |- h'.
-           ipso (disjoin _, h').
+          ipso (disjoin _, h').
       * modus aequans IH, (disjoin _, m) |- h'.
         ipso (disjoin _, h').
 Qed.
@@ -416,7 +416,7 @@ Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A),
-         le a b = true -> le b c = true -> le a c = true) ->
+        le a b = true -> le b c = true -> le a c = true) ->
       forall (x : NonEmptyList A) (a : A),
         x contains_member a -> le a (maximum_of le x) = true.
 Proof.
@@ -466,7 +466,7 @@ Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
       (forall (a : A) (b : A) (c : A),
-         le a b = true -> le b c = true -> le a c = true) ->
+        le a b = true -> le b c = true -> le a c = true) ->
       forall (x : NonEmptyList A) (a : A),
         x contains_member a -> le (minimum_of le x) a = true.
 Proof.
@@ -701,8 +701,8 @@ Instance NonEmptyList_functor
 Instance NonEmptyList_sized
   : Sized NonEmptyList :=
   {| Sized.cardinality :=
-       fun (A : Type) (x : NonEmptyList A) .
-         NonEmptyList.length x |}.
+      fun (A : Type) (x : NonEmptyList A) .
+        NonEmptyList.length x |}.
 
 Instance NonEmptyList_membership
   : Membership NonEmptyList :=

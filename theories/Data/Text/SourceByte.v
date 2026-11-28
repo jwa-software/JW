@@ -905,7 +905,7 @@ Proof.
     simpl test in |- *.
     ipso
       (modus aequans (Byte.test.reflection (to_byte &s1) (to_byte &s1)),
-         (Identity.reflexivity (to_byte &s1))).
+        (Identity.reflexivity (to_byte &s1))).
 Qed.
 
 End test. (* test *)

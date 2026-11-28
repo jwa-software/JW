@@ -785,19 +785,19 @@ Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Byte.conjunction.associativity |}
-  ; Monoid.identity := Byte.conjunction.identity |}.
+   ; Monoid.identity := Byte.conjunction.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Byte.disjunction.associativity |}
-  ; Monoid.identity := Byte.disjunction.identity |}.
+   ; Monoid.identity := Byte.disjunction.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Byte.sejunction.associativity |}
-  ; Monoid.identity := Byte.sejunction.identity |}.
+   ; Monoid.identity := Byte.sejunction.identity |}.
 
 Instance Byte_and_commutative
   : Commutative Byte.and :=
@@ -814,15 +814,15 @@ Instance Byte_xor_commutative
 Instance Byte_xor_group
   : Group Byte.xor Byte.Zero (fun (x : Byte) . x) :=
   {| Group.monoid := Byte_xor_monoid
-  ; Group.inverse := Byte.sejunction.inverse |}.
+   ; Group.inverse := Byte.sejunction.inverse |}.
 
 Instance Byte_xor_abelian_group
   : AbelianGroup Byte.xor Byte.Zero (fun (x : Byte) . x) :=
   {| AbelianGroup.group := Byte_xor_group
-  ; AbelianGroup.commutative := Byte_xor_commutative |}.
+   ; AbelianGroup.commutative := Byte_xor_commutative |}.
 
 Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.flip Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
-  ; Ring.monoid := Byte_and_monoid
-  ; Ring.distributivity := Byte.conjunction.distributivity.over.sejunction |}.
+   ; Ring.monoid := Byte_and_monoid
+   ; Ring.distributivity := Byte.conjunction.distributivity.over.sejunction |}.

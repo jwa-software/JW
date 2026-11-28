@@ -69,14 +69,14 @@ Definition data_number_all_delivers_rational_addition_computes
 Definition data_number_all_delivers_integer_subtraction_notation
   : (3 - 5)%z = (-2)%z /\ ((1 - 2) - 3)%z = (-4)%z /\ ((-3) - 2)%z = (-5)%z
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition data_number_all_delivers_rational_subtraction_notation
   : Rational.numerator ((Rational.make 1%z 2%n) - (Rational.make 1%z 3%n))%q = 1%z
     /\ Rational.denominator ((Rational.make 1%z 2%n) - (Rational.make 1%z 3%n))%q = 6%n
     /\ Rational.numerator (- (Rational.make 1%z 2%n))%q = (-1)%z
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition data_number_all_delivers_integer_subtraction_specification
   : forall (m : Integer) (n : Integer), (m - n)%z = (m + Integer.negate n)%z
@@ -129,8 +129,8 @@ Definition data_number_all_delivers_gcd_left_right_divisibility
       Nat0.Divides (Nat0.gcd a b) a
       /\ Nat0.Divides (Nat0.gcd a b) b
   := fun (a : Nat0) (b : Nat0) .
-       conjoin
-         (Nat0.gcd.left.divisibility a b), (Nat0.gcd.right.divisibility a b).
+      conjoin
+        (Nat0.gcd.left.divisibility a b), (Nat0.gcd.right.divisibility a b).
 
 Definition data_number_all_delivers_gcd_universality
   : forall (b : Nat0) (a : Nat0) (d : Nat0),
@@ -176,7 +176,7 @@ Definition data_number_all_delivers_gcd_nat_divisibility
   : forall (a : Nat0) (q : Nat),
       Nat0.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
       /\ Nat0.Divides
-           (Nat0.Positive (Nat0.gcd.nat a q)) (Nat0.Positive q)
+          (Nat0.Positive (Nat0.gcd.nat a q)) (Nat0.Positive q)
   := Nat0.gcd.nat.divisibility.
 
 Definition data_number_all_delivers_multiplication_right_order_extensivity
@@ -187,7 +187,7 @@ Definition data_number_all_delivers_multiplication_right_order_extensivity
 Definition data_number_all_delivers_division_uniqueness
   : forall (n : Nat0) (d : Nat) (m : Nat0) (r : Nat0),
       (Nat0.add (Nat0.mul m (Nat0.Positive d)) r = n
-       /\ Nat0.LessThan r (Nat0.Positive d))
+        /\ Nat0.LessThan r (Nat0.Positive d))
       -> Nat0.divide n d = m /\ Nat0.modulo n d = r
   := Nat0.division.uniqueness.
 
@@ -230,7 +230,7 @@ Definition data_number_all_delivers_divide_nat_safe_congruence
       Nat0.divide (Nat0.Positive d1) g1
       = Nat0.divide (Nat0.Positive d2) g2
       -> Nat0.divide.nat.safe d1 g1 h1
-         = Nat0.divide.nat.safe d2 g2 h2
+        = Nat0.divide.nat.safe d2 g2 h2
   := Nat0.divide.nat.safe.congruence.
 
 Definition data_number_all_delivers_division_exactness
@@ -244,7 +244,7 @@ Definition data_number_all_delivers_gcd_nat_exhaustiveness
       Nat0.gcd.nat
         (Nat0.divide a (Nat0.gcd.nat a q))
         (Nat0.divide.nat.safe q (Nat0.gcd.nat a q)
-           (Nat0.gcd.nat.right.divisibility a q))
+          (Nat0.gcd.nat.right.divisibility a q))
       = Nat.One
   := Nat0.gcd.nat.exhaustiveness.
 
@@ -282,10 +282,10 @@ Definition data_number_all_delivers_integer_division_exhaustiveness
   : forall (x : Integer) (d : Nat),
       Nat0.gcd.nat
         (Integer.abs
-           (Integer.divide x (Nat0.gcd.nat (Integer.abs x) d)))
+          (Integer.divide x (Nat0.gcd.nat (Integer.abs x) d)))
         (Nat0.divide.nat.safe d
-           (Nat0.gcd.nat (Integer.abs x) d)
-           (Nat0.gcd.nat.right.divisibility (Integer.abs x) d))
+          (Nat0.gcd.nat (Integer.abs x) d)
+          (Nat0.gcd.nat.right.divisibility (Integer.abs x) d))
       = Nat.One
   := Integer.division.exhaustiveness.
 
@@ -397,7 +397,7 @@ Definition data_number_all_delivers_rational_make_addition_homomorphism
       Rational.add (Rational.make a b) (Rational.make c d)
       = Rational.make
           (Integer.add (Integer.mul a (Integer.from_nat d))
-                       (Integer.mul c (Integer.from_nat b)))
+                      (Integer.mul c (Integer.from_nat b)))
           (Nat.mul b d)
   := Rational.make.addition.homomorphism.
 
@@ -466,7 +466,7 @@ Definition data_number_all_delivers_rational_multiplication_right_annihilation
 Definition data_number_all_delivers_rational_multiplication_distributivity
   : forall (x : Rational) (y : Rational) (z : Rational),
       (Rational.mul x (Rational.add y z)
-       = Rational.add (Rational.mul x y) (Rational.mul x z))
+        = Rational.add (Rational.mul x y) (Rational.mul x z))
       /\ (Rational.mul (Rational.add y z) x
           = Rational.add (Rational.mul y x) (Rational.mul z x))
   := Rational.multiplication.distributivity.over.addition.
@@ -500,7 +500,7 @@ Definition data_number_all_delivers_rational_make_order_strict_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.LessThan (Rational.make a b) (Rational.make c d)
       <-> Integer.LessThan (Integer.mul a (Integer.from_nat d))
-                           (Integer.mul c (Integer.from_nat b))
+                          (Integer.mul c (Integer.from_nat b))
   := Rational.make.order.strict.characterisation.
 
 Definition data_number_all_delivers_rational_addition_order_strict_monotonicity
@@ -801,7 +801,7 @@ Definition data_number_all_delivers_bin_multiplication_computes
 
 Definition data_number_all_delivers_bin_comparison_computes
   : Bin.compare (Bin.b1 Bin.One)
-                   (Bin.b0 (Bin.b1 Bin.One))
+                  (Bin.b0 (Bin.b1 Bin.One))
     = Comparison.Lt
   := Identity.reflexivity _.
 
@@ -845,24 +845,24 @@ Definition data_number_all_delivers_bin0_left_shift
   : forall (n : Bin0) (k : Nat0),
       Bin0.to_nat0 (Bin0.shift_left n k)
       = (Bin0.to_nat0 n
-         * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0
+        * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0
   := Bin0.conversion.left.shift.
 
 Definition data_number_all_delivers_bin0_conjunction_computes
   : (Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
-     && Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
+    && Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
     = Bin.b0 (Bin.b0 (Bin.b0 Bin.One))
   := Identity.reflexivity _.
 
 Definition data_number_all_delivers_bin0_disjunction_computes
   : (Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
-     || Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
+    || Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
     = Bin.b0 (Bin.b1 (Bin.b1 Bin.One))
   := Identity.reflexivity _.
 
 Definition data_number_all_delivers_bin0_sejunction_computes
   : (Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
-     ^^ Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
+    ^^ Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
     = Bin.b0 (Bin.b1 Bin.One)
   := Identity.reflexivity _.
 
@@ -970,7 +970,7 @@ Definition data_number_all_delivers_signed_bin_associativity
 Definition data_number_all_delivers_signed_bin_inverse
   : forall (x : SignedBin),
       ((SignedBin.negate x + x = SignedBin.Zero)
-       /\ (x + SignedBin.negate x = SignedBin.Zero))%b_signed
+        /\ (x + SignedBin.negate x = SignedBin.Zero))%b_signed
   := SignedBin.addition.inverse.
 
 Definition data_number_all_delivers_signed_bin_involution

@@ -68,7 +68,7 @@ Parameter comparison
 Parameter multiplication
   : forall (x : T) (y : T),
       (to_b0 (mul x y)
-       = (to_b0 x * to_b0 y) %. modulus)%b0.
+        = (to_b0 x * to_b0 y) %. modulus)%b0.
 
 End conversion. (* conversion *)
 
@@ -79,9 +79,9 @@ Module addition. (* flag.addition *)
 Parameter specification
   : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
-       = Bin0.Positive modulus
-           * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
-         + to_b0 (add x y))%b0.
+        = Bin0.Positive modulus
+          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+          + to_b0 (add x y))%b0.
 
 End addition. (* flag.addition *)
 
@@ -90,9 +90,9 @@ Module subtraction. (* flag.subtraction *)
 Parameter specification
   : forall (x : T) (y : T),
       (to_b0 x
-         + Bin0.Positive modulus
-             * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
-       = to_b0 y + to_b0 (sub x y))%b0.
+        + Bin0.Positive modulus
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
+        = to_b0 y + to_b0 (sub x y))%b0.
 
 End subtraction. (* flag.subtraction *)
 
@@ -102,12 +102,12 @@ Parameter specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match Bin0.compare (to_b0 x * to_b0 y)%b0
-                 (Bin0.Positive modulus) with
-         | Comparison.Lt => 0%bit
-         | Comparison.Eq => 1%bit
-         | Comparison.Gt => 1%bit
-         end,
-         mul x y)%product.
+                (Bin0.Positive modulus) with
+        | Comparison.Lt => 0%bit
+        | Comparison.Eq => 1%bit
+        | Comparison.Gt => 1%bit
+        end,
+        mul x y)%product.
 
 End multiplication. (* flag.multiplication *)
 
@@ -190,7 +190,7 @@ Proof.
   }
   ipso (modus aequans
           (Comparable.order.strict.negation
-             (W.to_b0 W.Max) (W.to_b0 &x)),
+            (W.to_b0 W.Max) (W.to_b0 &x)),
           &above).
 Qed.
 
@@ -235,7 +235,7 @@ Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
       <-> (W.to_b0 x + W.to_b0 y
-           < Bin0.Positive W.modulus)%b0.
+          < Bin0.Positive W.modulus)%b0.
 Proof.
   intros x y.
   let proof s := W.flag.addition.specification &x &y.
@@ -251,8 +251,8 @@ Proof.
       quod idem est.
   - let proof t
       : (W.to_b0 x + W.to_b0 y
-         = Bin0.Positive W.modulus * Bin0.Positive Bin.One
-           + W.to_b0 (x + y))%b0
+        = Bin0.Positive W.modulus * Bin0.Positive Bin.One
+          + W.to_b0 (x + y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
     leibniz &r in &t.
@@ -265,7 +265,7 @@ Proof.
           (W.to_b0 (&x + &y)) (Bin0.Positive W.modulus).
       leibniz
         (Bin0.addition.commutativity
-           (W.to_b0 (&x + &y)) (Bin0.Positive W.modulus)),
+          (W.to_b0 (&x + &y)) (Bin0.Positive W.modulus)),
         <- &t
         in &at_least.
       ex (Bin0.order.strict.irreflexivity (Bin0.Positive W.modulus)
@@ -341,7 +341,7 @@ Proof.
           (W.to_b0 (&x - &y)) (W.to_b0 &y).
       leibniz
         (Bin0.addition.commutativity
-           (W.to_b0 (&x - &y)) (W.to_b0 &y)),
+          (W.to_b0 (&x - &y)) (W.to_b0 &y)),
         <- &t
         in &g.
       ipso (reflection &y &x &g).
@@ -349,7 +349,7 @@ Proof.
       quod idem est.
   - let proof t
       : (W.to_b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.One
-         = W.to_b0 y + W.to_b0 (x - y))%b0
+        = W.to_b0 y + W.to_b0 (x - y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
     leibniz &r in &t.
@@ -397,7 +397,7 @@ Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       <-> (W.to_b0 x * W.to_b0 y
-           < Bin0.Positive W.modulus)%b0.
+          < Bin0.Positive W.modulus)%b0.
 Proof.
   intros x y.
   leibniz (W.flag.multiplication.specification &x &y) in |- *.
@@ -407,7 +407,7 @@ Proof.
       (Bin0.Positive W.modulus).
   match &s with | strict _ end.
   match (Bin0.compare (W.to_b0 &x * W.to_b0 &y)%b0
-           (Bin0.Positive W.modulus))
+          (Bin0.Positive W.modulus))
     with | Lt | Eq | Gt end |- c.
   - divide et impera.
     + intro e.
@@ -445,7 +445,7 @@ Proof.
   leibniz
     (W.conversion.multiplication &x &y),
     (Bin0.modulo.identity
-       (W.to_b0 &x * W.to_b0 &y)%b0 W.modulus &h)
+      (W.to_b0 &x * W.to_b0 &y)%b0 W.modulus &h)
     in |- *.
   quod idem est.
 Qed.
@@ -497,7 +497,7 @@ Proof.
     }
     lemma below
       : (W.to_b0 x + W.to_b0 W.One
-         < Bin0.Positive W.modulus)%b0.
+        < Bin0.Positive W.modulus)%b0.
     {
       leibniz W.conversion.one in |- *.
       let proof s :=

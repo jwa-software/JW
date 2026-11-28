@@ -135,7 +135,7 @@ Definition inverse := fun (x : Rational) .
 (* [Rational -> Rational -> Prop] *)
 Definition LessThan := fun (x : Rational) (y : Rational) .
   (numerator x * denominator y
-   < numerator y * denominator x)%z.
+    < numerator y * denominator x)%z.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_rational_scope.
@@ -232,7 +232,7 @@ Proof.
   match e1 with end.
   match e2 with end.
   leibniz (Nat.equality.uniqueness
-             (Nat0.gcd.nat (Integer.abs n1) d1) Nat.One h1 h2) in |- *.
+            (Nat0.gcd.nat (Integer.abs n1) d1) Nat.One h1 h2) in |- *.
   quod idem est.
 Qed.
 
@@ -348,7 +348,7 @@ Proof.
   {
     leibniz common in |- *.
     ipso (Integer.division.invariance
-             n (Nat0.gcd.nat (Integer.abs n) d) k).
+            n (Nat0.gcd.nat (Integer.abs n) d) k).
   }
 
   lemma bottom : Nat0.divide.nat.safe
@@ -366,7 +366,7 @@ Proof.
   {
     lemma quotients
       : ((&k * &d)%n
-         /. Nat0.gcd.nat (Integer.abs (k * &n)%z) (&k * &d)%n)%n0
+        /. Nat0.gcd.nat (Integer.abs (k * &n)%z) (&k * &d)%n)%n0
         = (d /. Nat0.gcd.nat (Integer.abs &n) &d)%n0.
     {
       leibniz common in |- *.
@@ -375,7 +375,7 @@ Proof.
                     (Nat0.gcd.nat (Integer.abs n) d) k.
       let proof inv
         : ((k * d)%n
-           /. (k * Nat0.gcd.nat (Integer.abs n) d)%n)%n0
+          /. (k * Nat0.gcd.nat (Integer.abs n) d)%n)%n0
           = (d /. Nat0.gcd.nat (Integer.abs n) d)%n0
         := &inv.
       ipso inv.
@@ -433,7 +433,7 @@ Proof.
   }
 
   lemma whole : ((a /. Nat0.gcd.nat (Integer.abs a) b)
-                 * Nat0.gcd.nat (Integer.abs a) b)%z
+                * Nat0.gcd.nat (Integer.abs a) b)%z
           = a.
   {
     ipso (Integer.division.exactness
@@ -517,14 +517,14 @@ Proof.
     leibniz hq in P1.
 
     lemma Q1 : (r * b * d)%z
-                 = (a * s * d)%z.
+                = (a * s * d)%z.
     {
       leibniz P1 in |- *.
       quod idem est.
     }
 
     lemma Q2 : (r * d * b)%z
-                 = (c * s * b)%z.
+                = (c * s * b)%z.
     {
       leibniz P2 in |- *.
       quod idem est.
@@ -614,7 +614,7 @@ Proof.
       let proof g := Nat0.gcd.nat.specification s (Integer.abs r).
       leibniz I2 in g.
       leibniz (Nat0.gcd.commutativity (Integer.abs r)
-                 s) in g.
+                s) in g.
       ipso g.
     }
 
@@ -640,11 +640,11 @@ Proof.
                     (Integer.abs p)
                     (Nat0.divisibility.reflexivity s).
       leibniz (Nat0.multiplication.commutativity
-                 s (Integer.abs p)) in h.
+                s (Integer.abs p)) in h.
       leibniz m in h.
       ipso (Nat0.gcd.multiplication.cancellation
-               s (Integer.abs r)
-               q h coprime2).
+              s (Integer.abs r)
+              q h coprime2).
     }
 
     let proof hq := Nat0.positive.injectivity (Nat0.divisibility.antisymmetry qs sq).
@@ -690,7 +690,7 @@ Theorem homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       (make a b) + (make c d)
       = make (a * d + c * b)%z
-             (b * d)%n.
+            (b * d)%n.
 Proof.
   intros a b c d.
   simpl add in |- *.
@@ -867,7 +867,7 @@ Proof.
   lemma scaling : forall (m : Integer) (n : Integer) (k : Nat),
               (m < n)%z
               <-> (m * k
-                   < n * k)%z.
+                  < n * k)%z.
   {
     intros m n k.
     divide et impera.
@@ -898,12 +898,12 @@ Proof.
     leibniz <- (Integer.multiplication.positive.homomorphism &b &d),
             <- (Integer.multiplication.positive.homomorphism &q &s) in |- *.
     leibniz (Integer.multiplication.interchange
-               &p s b d) in |- *.
+              &p s b d) in |- *.
     leibniz &P1 in |- *.
     leibniz (Integer.multiplication.commutativity s d)
       in |- *.
     leibniz (Integer.multiplication.interchange
-               &a q d s) in |- *.
+              &a q d s) in |- *.
     quod idem est.
   }
 
@@ -916,12 +916,12 @@ Proof.
     leibniz (Integer.multiplication.commutativity b d)
       in |- *.
     leibniz (Integer.multiplication.interchange
-               &r q d b) in |- *.
+              &r q d b) in |- *.
     leibniz &P2 in |- *.
     leibniz (Integer.multiplication.commutativity q b)
       in |- *.
     leibniz (Integer.multiplication.interchange
-               &c s b q) in |- *.
+              &c s b q) in |- *.
     leibniz (Integer.multiplication.commutativity s q)
       in |- *.
     quod idem est.
@@ -990,13 +990,13 @@ Proof.
     leibniz (make.addition.homomorphism a b c d) in |- *.
     leibniz (make.addition.homomorphism c d e f) in |- *.
     leibniz (make.addition.homomorphism
-               (a * d + c * b)%z
-               (b * d)%n
-               e f) in |- *.
+              (a * d + c * b)%z
+              (b * d)%n
+              e f) in |- *.
     leibniz (make.addition.homomorphism
-               a b
-               (c * f + e * d)%z
-               (d * f)%n) in |- *.
+              a b
+              (c * f + e * d)%z
+              (d * f)%n) in |- *.
 
     let b' : Integer := b in *.
     let d' : Integer := d in *.
@@ -1004,9 +1004,9 @@ Proof.
 
     lemma facto
       : make ((&a * &d' + &c * &b') * &f' + &e * (&b' * &d'))%z
-             (&b * &d * &f)%n
+            (&b * &d * &f)%n
         = make (&a * (&d' * &f') + (&c * &f' + &e * &d') * &b')%z
-               (&b * (&d * &f))%n.
+              (&b * (&d * &f))%n.
     {
       lemma tops : ((a * d' + c * b') * (f') + (e) * (b' * d'))%z
               = ((a) * (d' * f') + (c * f' + e * d') * (b'))%z.
@@ -1034,9 +1034,9 @@ Proof.
     }
     let proof facto
       : make ((&a * &d' + &c * &b') * &f' + &e * (&b' * &d'))%z
-             (&b * &d * &f)%n
+            (&b * &d * &f)%n
         = make (&a * (&d * &f)%n + (&c * &f' + &e * &d') * &b')%z
-               (&b * (&d * &f))%n
+              (&b * (&d * &f))%n
       := facto.
     ipso facto.
   }
@@ -1073,29 +1073,29 @@ Proof.
   simpl add in |- *.
   lemma facto
     : make (Integer.Zero * denominator &x + numerator &x * Nat.One)%z
-           (denominator &x)
+          (denominator &x)
       = &x.
   {
     leibniz (Integer.multiplication.left.annihilation
-               (denominator x)) in |- *.
+              (denominator x)) in |- *.
     leibniz (Integer.addition.left.identity
-               (numerator x * Nat.One)%z) in |- *.
+              (numerator x * Nat.One)%z) in |- *.
     leibniz (Integer.multiplication.right.identity (numerator x)) in |- *.
     ipso (make.retraction x).
   }
   let proof facto
     : make (Integer.Zero * denominator &x + numerator &x * Nat.One)%z
-           (Nat.One * denominator &x)%n
+          (Nat.One * denominator &x)%n
       = &x
     := facto.
   let proof facto
     : make (Integer.Zero * denominator &x + numerator &x * Nat.One)%z
-           (Nat.One * denominator &x)%n
+          (Nat.One * denominator &x)%n
       = &x
     := facto.
   let proof facto
     : make (Integer.Zero * denominator &x + numerator &x * denominator Zero)%z
-           (denominator Zero * denominator &x)%n
+          (denominator Zero * denominator &x)%n
       = &x
     := facto.
   ipso facto.
@@ -1154,7 +1154,7 @@ Proof.
   simpl add in |- *.
   lemma facto
     : make (numerator &x * Nat.One + Integer.Zero * denominator &x)%z
-           (denominator &x * Nat.One)%n
+          (denominator &x * Nat.One)%n
       = &x.
   {
     leibniz (Integer.multiplication.right.identity (numerator x)) in |- *.
@@ -1166,12 +1166,12 @@ Proof.
   }
   let proof facto
     : make (numerator &x * Nat.One + Integer.Zero * denominator &x)%z
-           (denominator &x * Nat.One)%n
+          (denominator &x * Nat.One)%n
       = &x
     := facto.
   let proof facto
     : make (numerator &x * denominator Zero + Integer.Zero * denominator &x)%z
-           (denominator &x * denominator Zero)%n
+          (denominator &x * denominator Zero)%n
       = &x
     := facto.
   ipso facto.
@@ -1189,9 +1189,9 @@ Proof.
     leibniz (make.negation.homomorphism a b) in |- *.
     leibniz (make.addition.homomorphism a b (Integer.negate a) b) in |- *.
     leibniz (Integer.multiplication.left.negation
-               a b) in |- *.
+              a b) in |- *.
     leibniz (Integer.addition.right.inverse
-               (a * b)%z) in |- *.
+              (a * b)%z) in |- *.
     ipso (make.annihilation (b * b)%n).
   }
 
@@ -1299,14 +1299,14 @@ Proof.
       = (&e * b * (&f * &d)%n + (&f * &f)%n * (&a * d))%z.
   {
     leibniz (Integer.multiplication.right.distributivity.over.addition
-               (&f * &d)%n
-               (&e * b)%z
-               (&a * f)%z) in |- *.
+              (&f * &d)%n
+              (&e * b)%z
+              (&a * f)%z) in |- *.
     leibniz <- (Integer.multiplication.positive.homomorphism &f &d),
             <- (Integer.multiplication.positive.homomorphism &f &f) in |- *.
     leibniz (Integer.multiplication.commutativity &a f) in |- *.
     leibniz (Integer.multiplication.interchange
-               f &a f d) in |- *.
+              f &a f d) in |- *.
     quod idem est.
   }
 
@@ -1315,19 +1315,19 @@ Proof.
       = (&e * b * (&f * &d)%n + (&f * &f)%n * (&c * b))%z.
   {
     leibniz (Integer.multiplication.right.distributivity.over.addition
-               (&f * &b)%n
-               (&e * d)%z
-               (&c * f)%z) in |- *.
+              (&f * &b)%n
+              (&e * d)%z
+              (&c * f)%z) in |- *.
     leibniz <- (Integer.multiplication.positive.homomorphism &f &b),
             <- (Integer.multiplication.positive.homomorphism &f &d),
             <- (Integer.multiplication.positive.homomorphism &f &f) in |- *.
     leibniz (Integer.multiplication.commutativity &c f) in |- *.
     leibniz (Integer.multiplication.interchange
-               f &c f b) in |- *.
+              f &c f b) in |- *.
     leibniz (Integer.multiplication.commutativity f b)
       in |- *.
     leibniz (Integer.multiplication.interchange
-               &e d b f) in |- *.
+              &e d b f) in |- *.
     leibniz (Integer.multiplication.commutativity d f)
       in |- *.
     quod idem est.
@@ -1335,7 +1335,7 @@ Proof.
 
   lemma cross
     : ((&e * b + &a * f) * (&f * &d)%n
-       < (&e * d + &c * f) * (&f * &b)%n)%z.
+      < (&e * d + &c * f) * (&f * &b)%n)%z.
   {
     let proof scaled := Integer.multiplication.left.order.strict.monotonicity
                           (&f * &f)%n
@@ -1343,8 +1343,8 @@ Proof.
                           (&c * b)%z
                           &h.
     let proof shifted := Integer.addition.order.strict.monotonicity
-                           (&e * b * (&f * &d)%n)%z
-                           _ _ &scaled.
+                          (&e * b * (&f * &d)%n)%z
+                          _ _ &scaled.
     leibniz <- &lower, <- &upper in &shifted.
     ipso &shifted.
   }
@@ -1471,12 +1471,12 @@ Proof.
   }
   let proof facto
     : make (Nat.One * numerator &x)%z
-           (Nat.One * denominator &x)%n
+          (Nat.One * denominator &x)%n
       = &x
     := facto.
   let proof facto
     : make (Nat.One * numerator &x)%z
-           (denominator One * denominator &x)%n
+          (denominator One * denominator &x)%n
       = &x
     := facto.
   ipso facto.
@@ -1498,7 +1498,7 @@ Proof.
     := facto.
   let proof facto
     : make (Integer.Zero * numerator &x)%z
-           (denominator Zero * denominator &x)%n
+          (denominator Zero * denominator &x)%n
       = Zero
     := facto.
   ipso facto.
@@ -1538,9 +1538,9 @@ Proof.
 
     lemma facto
       : make (&a * (&c * &f' + &e * &d'))%z
-             (&b * (&d * &f))%n
+            (&b * (&d * &f))%n
         = make (&a * &c * (&b' * &f') + &a * &e * (&b' * &d'))%z
-               (&b * &d * (&b * &f))%n.
+              (&b * &d * (&b * &f))%n.
     {
       lemma tops : (a * c * (b' * f') + a * e * (b' * d'))%z
               = (b' * ((a) * (c * f' + e * d')))%z.
@@ -1581,9 +1581,9 @@ Proof.
     }
     let proof facto
       : make (&a * (&c * &f' + &e * &d'))%z
-             (&b * (&d * &f))%n
+            (&b * (&d * &f))%n
         = make (&a * &c * (&b' * &f') + &a * &e * (&b * &d)%n)%z
-               (&b * &d * (&b * &f))%n
+              (&b * &d * (&b * &f))%n
       := facto.
     ipso facto.
   }
@@ -1640,7 +1640,7 @@ Proof.
       leibniz <- (Integer.multiplication.positive.homomorphism &f &d),
               <- (Integer.multiplication.positive.homomorphism &k &f) in |- *.
       leibniz (Integer.multiplication.interchange
-                 k &a f d) in |- *.
+                k &a f d) in |- *.
       quod idem est.
     }
 
@@ -1651,13 +1651,13 @@ Proof.
       leibniz <- (Integer.multiplication.positive.homomorphism &f &b),
               <- (Integer.multiplication.positive.homomorphism &k &f) in |- *.
       leibniz (Integer.multiplication.interchange
-                 k &c f b) in |- *.
+                k &c f b) in |- *.
       quod idem est.
     }
 
     lemma cross
       : (k * &a * (&f * &d)%n
-         < k * &c * (&f * &b)%n)%z.
+        < k * &c * (&f * &b)%n)%z.
     {
       let proof scaled := Integer.multiplication.left.order.strict.monotonicity
                             (&k * &f)%n
@@ -1883,10 +1883,10 @@ Proof.
                     f c b).
     leibniz h in |- *.
     leibniz (Integer.multiplication.commutativity
-               f c) in |- *.
+              f c) in |- *.
     leibniz (Integer.multiplication.commutativity
-               (c * f)%z
-               b) in |- *.
+              (c * f)%z
+              b) in |- *.
     quod idem est.
   }
 
@@ -1917,8 +1917,8 @@ Proof.
     leibniz h in |- *.
     leibniz (Integer.multiplication.commutativity b e) in |- *.
     leibniz (Integer.multiplication.commutativity
-               (e * b)%z
-               d) in |- *.
+              (e * b)%z
+              d) in |- *.
     quod idem est.
   }
 
@@ -1936,8 +1936,8 @@ Proof.
   let proof chain := Integer.order.strict.transitivity S1 S2.
 
   match (Comparable.order.strict.trichotomy
-           (a * f)%z
-           (e * b)%z)
+          (a * f)%z
+          (e * b)%z)
         with | lt | rest end.
 
   - ipso &lt.
@@ -2033,7 +2033,7 @@ Proof.
   lemma facto
     : make (&m + &n)%z Nat.One
       = make (&m * Nat.One + &n * Nat.One)%z
-             (Nat.One * Nat.One)%n.
+            (Nat.One * Nat.One)%n.
   {
     leibniz (Integer.multiplication.right.identity m) in |- *.
     leibniz (Integer.multiplication.right.identity n) in |- *.
@@ -2090,7 +2090,7 @@ Proof.
   simpl from_integer in |- *.
   ipso (make.retraction
           (Rational.introduction n Nat.One
-             (Nat0.gcd.nat.right.annihilation (Integer.abs n)))).
+            (Nat0.gcd.nat.right.annihilation (Integer.abs n)))).
 Qed.
 
 End embedding. (* embedding *)
@@ -2129,7 +2129,7 @@ Proof.
       ipso (extensionality
               (Rational.introduction m Nat.One h)
               (Rational.introduction n Nat.One
-                 (Nat0.gcd.nat.right.annihilation (Integer.abs n)))
+                (Nat0.gcd.nat.right.annihilation (Integer.abs n)))
               f (refl Nat.One)).
     + ex e quodlibet.
   - intro e.
@@ -2354,4 +2354,4 @@ Instance Rational_ring
   {| Ring.abelian_group  := Rational_add_abelian_group
    ; Ring.monoid         := Rational_mul_monoid
    ; Ring.distributivity :=
-       Rational.multiplication.distributivity.over.addition |}.
+      Rational.multiplication.distributivity.over.addition |}.

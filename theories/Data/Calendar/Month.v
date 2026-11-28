@@ -222,43 +222,43 @@ Proof.
         quod idem est.
       * match &n2 with | One | b0 n3 | b1 n3 end.
         -- simpl in &e.
-           leibniz <- (Option.some.injectivity &e) in |- *.
-           simpl in |- *.
-           quod idem est.
+          leibniz <- (Option.some.injectivity &e) in |- *.
+          simpl in |- *.
+          quod idem est.
         -- match &n3 with | One | b0 n4 | b1 n4 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
         -- match &n3 with | One | b0 n4 | b1 n4 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
       * match &n2 with | One | b0 n3 | b1 n3 end.
         -- simpl in &e.
-           leibniz <- (Option.some.injectivity &e) in |- *.
-           simpl in |- *.
-           quod idem est.
+          leibniz <- (Option.some.injectivity &e) in |- *.
+          simpl in |- *.
+          quod idem est.
         -- match &n3 with | One | b0 n4 | b1 n4 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
         -- simpl in &e.
-           ex &e quodlibet.
+          ex &e quodlibet.
     + match &n1 with | One | b0 n2 | b1 n2 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
@@ -266,36 +266,36 @@ Proof.
         quod idem est.
       * match &n2 with | One | b0 n3 | b1 n3 end.
         -- simpl in &e.
-           leibniz <- (Option.some.injectivity &e) in |- *.
-           simpl in |- *.
-           quod idem est.
+          leibniz <- (Option.some.injectivity &e) in |- *.
+          simpl in |- *.
+          quod idem est.
         -- match &n3 with | One | b0 n4 | b1 n4 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
         -- simpl in &e.
-           ex &e quodlibet.
+          ex &e quodlibet.
       * match &n2 with | One | b0 n3 | b1 n3 end.
         -- simpl in &e.
-           leibniz <- (Option.some.injectivity &e) in |- *.
-           simpl in |- *.
-           quod idem est.
+          leibniz <- (Option.some.injectivity &e) in |- *.
+          simpl in |- *.
+          quod idem est.
         -- match &n3 with | One | b0 n4 | b1 n4 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
-           ++ simpl in &e.
+          ++ simpl in &e.
               ex &e quodlibet.
         -- simpl in &e.
-           ex &e quodlibet.
+          ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
     ipso (conversion.bin.retraction &m).
@@ -347,77 +347,77 @@ Proof.
         quod idem est.
       * match &p1 with | One | b0 p2 | b1 p2 end.
         -- simpl in &e.
-           leibniz <- (Option.some.injectivity &e) in |- *.
-           simpl in |- *.
-           quod idem est.
+          leibniz <- (Option.some.injectivity &e) in |- *.
+          simpl in |- *.
+          quod idem est.
         -- match &p2 with | One | b0 p3 | b1 p3 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ match &p3 with | One | b0 p4 | b1 p4 end.
+          ++ match &p3 with | One | b0 p4 | b1 p4 end.
               ** simpl in &e.
-                 leibniz <- (Option.some.injectivity &e) in |- *.
-                 simpl in |- *.
-                 quod idem est.
+                leibniz <- (Option.some.injectivity &e) in |- *.
+                simpl in |- *.
+                quod idem est.
               ** simpl in &e.
-                 ex &e quodlibet.
+                ex &e quodlibet.
               ** simpl in &e.
-                 ex &e quodlibet.
-           ++ simpl in &e.
+                ex &e quodlibet.
+          ++ simpl in &e.
               ex &e quodlibet.
         -- match &p2 with | One | b0 p3 | b1 p3 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ match &p3 with | One | b0 p4 | b1 p4 end.
+          ++ match &p3 with | One | b0 p4 | b1 p4 end.
               ** simpl in &e.
-                 leibniz <- (Option.some.injectivity &e) in |- *.
-                 simpl in |- *.
-                 quod idem est.
+                leibniz <- (Option.some.injectivity &e) in |- *.
+                simpl in |- *.
+                quod idem est.
               ** simpl in &e.
-                 ex &e quodlibet.
+                ex &e quodlibet.
               ** simpl in &e.
-                 ex &e quodlibet.
-           ++ simpl in &e.
+                ex &e quodlibet.
+          ++ simpl in &e.
               ex &e quodlibet.
       * match &p1 with | One | b0 p2 | b1 p2 end.
         -- simpl in &e.
-           leibniz <- (Option.some.injectivity &e) in |- *.
-           simpl in |- *.
-           quod idem est.
+          leibniz <- (Option.some.injectivity &e) in |- *.
+          simpl in |- *.
+          quod idem est.
         -- match &p2 with | One | b0 p3 | b1 p3 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ match &p3 with | One | b0 p4 | b1 p4 end.
+          ++ match &p3 with | One | b0 p4 | b1 p4 end.
               ** simpl in &e.
-                 leibniz <- (Option.some.injectivity &e) in |- *.
-                 simpl in |- *.
-                 quod idem est.
+                leibniz <- (Option.some.injectivity &e) in |- *.
+                simpl in |- *.
+                quod idem est.
               ** simpl in &e.
-                 ex &e quodlibet.
+                ex &e quodlibet.
               ** simpl in &e.
-                 ex &e quodlibet.
-           ++ simpl in &e.
+                ex &e quodlibet.
+          ++ simpl in &e.
               ex &e quodlibet.
         -- match &p2 with | One | b0 p3 | b1 p3 end.
-           ++ simpl in &e.
+          ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
               quod idem est.
-           ++ match &p3 with | One | b0 p4 | b1 p4 end.
+          ++ match &p3 with | One | b0 p4 | b1 p4 end.
               ** simpl in &e.
-                 leibniz <- (Option.some.injectivity &e) in |- *.
-                 simpl in |- *.
-                 quod idem est.
+                leibniz <- (Option.some.injectivity &e) in |- *.
+                simpl in |- *.
+                quod idem est.
               ** simpl in &e.
-                 ex &e quodlibet.
+                ex &e quodlibet.
               ** simpl in &e.
-                 ex &e quodlibet.
-           ++ simpl in &e.
+                ex &e quodlibet.
+          ++ simpl in &e.
               ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
@@ -523,8 +523,8 @@ End comparison. (* comparison *)
 Instance comparable
   : Comparable compare LessThan :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End Month. (* Month *)
 

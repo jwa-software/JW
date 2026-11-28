@@ -43,7 +43,7 @@ Definition data_collection_all_delivers_non_empty_list_to_list
 Definition data_collection_all_delivers_non_empty_list_notations
   : forall (A : Type) (a : A) (x : NonEmptyList A), NonEmptyList A
   := fun (A : Type) (a : A) (x : NonEmptyList A) .
-       ((a :: x) ++ [a])%non_empty_list.
+      ((a :: x) ++ [a])%non_empty_list.
 
 Definition data_collection_all_delivers_non_empty_list_sized
   : forall (A : Type) (x : NonEmptyList A), Nat0
@@ -60,7 +60,7 @@ Definition data_collection_all_delivers_non_empty_list_functor
 Definition data_collection_all_delivers_non_empty_list_extrema
   : forall (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A), A
   := fun (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A) .
-       NonEmptyList.maximum_of le (NonEmptyList.One (NonEmptyList.minimum_of le x)).
+      NonEmptyList.maximum_of le (NonEmptyList.One (NonEmptyList.minimum_of le x)).
 
 Definition data_collection_all_delivers_non_empty_list_conversion
   : forall (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A),
@@ -869,8 +869,8 @@ Definition data_collection_all_computes_avl_is_valid
         (AVL.Node (AVL.Node AVL.Leaf 3%n0 AVL.Leaf 1%n0) 2%n0 AVL.Leaf 2%n0)
       = false
   := conjoin (Identity.reflexivity _),
-       (conjoin (Identity.reflexivity _),
-         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition data_collection_all_delivers_avl_measurement_reflection
   : forall (A : Type) (t : AVL A), Assert (AVL.is_measured t) <-> AVL.Measured t
@@ -952,9 +952,9 @@ Definition data_collection_all_computes_sorted_set_insert_present
   : SortedSet.insert 1%n0 (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare))
     = SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare)
   := SortedSet.conversion.injectivity
-       (SortedSet.insert 1%n0 (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare)))
-       (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare))
-       (Identity.reflexivity _).
+      (SortedSet.insert 1%n0 (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare)))
+      (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare))
+      (Identity.reflexivity _).
 
 Definition data_collection_all_delivers_sorted_set_conversion_injectivity
   : forall (A : Type) (cmp : A -> A -> Comparison) (s1 : SortedSet cmp) (s2 : SortedSet cmp),

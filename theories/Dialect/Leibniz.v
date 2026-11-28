@@ -46,7 +46,7 @@ Ltac2 mutable law : unit -> constr option := fun () => None.
 Ltac2 leibniz_refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 Ltac2 says (s : string) : message := Message.of_string s.
 
@@ -73,7 +73,7 @@ Ltac2 sides (e : constr) : constr * constr * constr :=
   | Constr.Unsafe.Prod _ _ =>
       refuse_with
         (Message.concat (says ", a law still waiting for arguments; write (")
-           (Message.concat (Message.of_constr e) (says " <arguments>)")))
+          (Message.concat (Message.of_constr e) (says " <arguments>)")))
   | _ => refuse_with (says ", which is not an equation")
   end.
 
@@ -164,9 +164,9 @@ Ltac2 in_goal (forward : bool) (ty : constr) (a : constr) (b : constr) (e : cons
       if well_typed motive
       then
         (Control.refine (fun () =>
-           let hole := open_constr:(_ : $after) in
-           carry (Bool.neg forward) ty a b e motive goal hole);
-         true)
+          let hole := open_constr:(_ : $after) in
+          carry (Bool.neg forward) ty a b e motive goal hole);
+          true)
       else ill_typed from to (says "the goal")
   | None => false
   end.
@@ -198,21 +198,21 @@ Ltac2 leibniz_named
     | (ty, a, b) =>
         let from := if forward then a else b in
         (List.iter
-           (fun h =>
-             check_hypothesis h;
-             if in_hypothesis forward ty a b e h
-             then ()
-             else does_not_occur from (Message.of_ident h))
-           hypotheses;
-         if goal
-         then
-           if is_proposition (Control.goal ())
-           then
-             if in_goal forward ty a b e
-             then ()
-             else does_not_occur from (says "the goal")
-           else leibniz_refuse [says "leibniz: the goal is not a proposition"]
-         else ())
+          (fun h =>
+            check_hypothesis h;
+            if in_hypothesis forward ty a b e h
+            then ()
+            else does_not_occur from (Message.of_ident h))
+          hypotheses;
+          if goal
+          then
+            if is_proposition (Control.goal ())
+            then
+              if in_goal forward ty a b e
+              then ()
+              else does_not_occur from (says "the goal")
+            else leibniz_refuse [says "leibniz: the goal is not a proposition"]
+          else ())
     end).
 
 (* Every hypothesis that is a proposition, other than <e> itself, and the

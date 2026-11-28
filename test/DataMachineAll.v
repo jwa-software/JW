@@ -435,7 +435,7 @@ Definition data_machine_all_delivers_int8_overflow_addition_wrap
   : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.add_with_overflow x y))%product = 1%bit
       -> Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y - 100000000)%b_signed
-         \/ Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y + 100000000)%b_signed
+        \/ Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y + 100000000)%b_signed
   := Int8.overflow.addition.wrap.
 
 Definition data_machine_all_delivers_int8_overflow_addition_monotonicity
@@ -449,7 +449,7 @@ Definition data_machine_all_delivers_int8_overflow_subtraction_specification
   : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
       <-> ((-10000000) <= (Int8.to_b_signed x - Int8.to_b_signed y)
-           /\ (Int8.to_b_signed x - Int8.to_b_signed y) <= 1111111)%b_signed
+          /\ (Int8.to_b_signed x - Int8.to_b_signed y) <= 1111111)%b_signed
   := Int8.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_exactness
@@ -535,8 +535,8 @@ Definition data_machine_all_delivers_int64_overflow_addition_specification
   : forall (x : Int64) (y : Int64),
       (pi_1 (Int64.add_with_overflow x y))%product = 0%bit
       <-> ((-1000000000000000000000000000000000000000000000000000000000000000)
-             <= (Int64.to_b_signed x + Int64.to_b_signed y)
-           /\ (Int64.to_b_signed x + Int64.to_b_signed y)
+            <= (Int64.to_b_signed x + Int64.to_b_signed y)
+          /\ (Int64.to_b_signed x + Int64.to_b_signed y)
                 <= 111111111111111111111111111111111111111111111111111111111111111)%b_signed
   := Int64.overflow.addition.specification.
 
@@ -573,7 +573,7 @@ Definition data_machine_all_delivers_uint8_overflow_addition_specification
   : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
       <-> (UInt8.to_b0 x + UInt8.to_b0 y
-           < Bin0.Positive UInt8.modulus)%b0
+          < Bin0.Positive UInt8.modulus)%b0
   := UInt8.overflow.addition.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_addition_exactness
@@ -681,7 +681,7 @@ Definition data_machine_all_delivers_uint64_overflow_addition_specification
   : forall (x : UInt64) (y : UInt64),
       (pi_1 (UInt64.add_with_carry 0 x y))%product = 0%bit
       <-> (UInt64.to_b0 x + UInt64.to_b0 y
-           < Bin0.Positive UInt64.modulus)%b0
+          < Bin0.Positive UInt64.modulus)%b0
   := UInt64.overflow.addition.specification.
 
 Definition data_machine_all_delivers_uint64_decrement_exactness
@@ -703,7 +703,7 @@ Definition data_machine_all_delivers_uint8_overflow_multiplication_specification
   : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
       <-> (UInt8.to_b0 x * UInt8.to_b0 y
-           < Bin0.Positive UInt8.modulus)%b0
+          < Bin0.Positive UInt8.modulus)%b0
   := UInt8.overflow.multiplication.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_exactness
@@ -743,7 +743,7 @@ Definition data_machine_all_delivers_int8_overflow_multiplication_specification
   : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
       <-> ((-10000000) <= Int8.to_b_signed x * Int8.to_b_signed y
-           /\ Int8.to_b_signed x * Int8.to_b_signed y <= 1111111)%b_signed
+          /\ Int8.to_b_signed x * Int8.to_b_signed y <= 1111111)%b_signed
   := Int8.overflow.multiplication.specification.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_exactness
@@ -813,7 +813,7 @@ Definition data_machine_all_delivers_int8_overflow_addition_specification
   : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.add_with_overflow x y))%product = 0%bit
       <-> ((-10000000) <= (Int8.to_b_signed x + Int8.to_b_signed y)
-           /\ (Int8.to_b_signed x + Int8.to_b_signed y) <= 1111111)%b_signed
+          /\ (Int8.to_b_signed x + Int8.to_b_signed y) <= 1111111)%b_signed
   := Int8.overflow.addition.specification.
 
 Definition data_machine_all_computes_int8_multiplication

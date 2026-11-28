@@ -53,9 +53,9 @@ Ltac2 rec first_branch (refusal : unit -> unit) (branches : (unit -> unit) list)
 Ltac2 premise (h : preterm) : message :=
   Control.once_plus
     (fun () =>
-       let t := Local.elaborate h in
-       Message.concat (Message.of_constr t)
-         (Message.concat (Message.of_string " proves ")
+      let t := Local.elaborate h in
+      Message.concat (Message.of_constr t)
+        (Message.concat (Message.of_string " proves ")
             (Message.of_constr (Constr.type t))))
     (fun _ => Message.of_string "a premise that does not type on its own").
 
@@ -63,12 +63,12 @@ Ltac2 premise (h : preterm) : message :=
 Ltac2 refuse_premises (who : string) (forms : string) (h1 : preterm) (h2 : preterm) :=
   Control.zero
     (Tactic_failure
-       (Some (Message.concat (Message.of_string who)
-             (Message.concat (Message.of_string ": ")
-             (Message.concat (premise h1)
-             (Message.concat (Message.of_string " and ")
-             (Message.concat (premise h2)
-             (Message.concat (Message.of_string "; the rule takes ")
+      (Some (Message.concat (Message.of_string who)
+            (Message.concat (Message.of_string ": ")
+            (Message.concat (premise h1)
+            (Message.concat (Message.of_string " and ")
+            (Message.concat (premise h2)
+            (Message.concat (Message.of_string "; the rule takes ")
                 (Message.of_string forms))))))))).
 
 Ltac2 tollendo_ponens_forms () := "A \/ B with ~ A, or A \/ B with ~ B".
@@ -88,12 +88,12 @@ Notation "'modus' 'ponens' H1 , H2" := (H1 H2)
 Ltac2 Notation "modus" "ponens" h1(preterm) "," h2(preterm) "as" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus ponens" [h1; h2];
-     Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
+      Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
 
 Ltac2 Notation "modus" "ponens" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus ponens" [h1; h2];
-     Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
+      Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
 
 Notation "'modus' 'ponendo' 'ponens' H1 , H2" := (H1 H2)
   (only parsing).
@@ -102,13 +102,13 @@ Ltac2 Notation "modus" "ponendo" "ponens" h1(preterm) "," h2(preterm)
     "as" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus ponendo ponens" [h1; h2];
-     Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
+      Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
 
 Ltac2 Notation "modus" "ponendo" "ponens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus ponendo ponens" [h1; h2];
-     Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
+      Std.specialize (Local.elaborate preterm:($preterm:h1 $preterm:h2), Std.NoBindings) (Some p))).
 
 Notation "'modus' 'tollens' H1 , H2" := (Negation.contraposition H1 H2)
   (only parsing).
@@ -116,16 +116,16 @@ Notation "'modus' 'tollens' H1 , H2" := (Negation.contraposition H1 H2)
 Ltac2 Notation "modus" "tollens" h1(preterm) "," h2(preterm) "as" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus tollens" [h1; h2];
-     Std.specialize
-       (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
-       (Some p))).
+      Std.specialize
+        (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
+        (Some p))).
 
 Ltac2 Notation "modus" "tollens" h1(preterm) "," h2(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus tollens" [h1; h2];
-     Std.specialize
-       (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
-       (Some p))).
+      Std.specialize
+        (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
+        (Some p))).
 
 Notation "'modus' 'tollendo' 'tollens' H1 , H2"
     := (Negation.contraposition H1 H2)
@@ -135,26 +135,26 @@ Ltac2 Notation "modus" "tollendo" "tollens" h1(preterm) "," h2(preterm)
     "as" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus tollendo tollens" [h1; h2];
-     Std.specialize
-       (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
-       (Some p))).
+      Std.specialize
+        (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
+        (Some p))).
 
 Ltac2 Notation "modus" "tollendo" "tollens" h1(preterm) "," h2(preterm)
     "|-" p(intropattern) :=
   Control.enter (fun () =>
     (Local.check_preterms "modus tollendo tollens" [h1; h2];
-     Std.specialize
-       (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
-       (Some p))).
+      Std.specialize
+        (Local.elaborate preterm:(Negation.contraposition $preterm:h1 $preterm:h2), Std.NoBindings)
+        (Some p))).
 
 Notation "'modus' 'tollendo' 'ponens' H1 , H2"
     := (ltac2:(first_branch
-                 (fun () => refuse_premises "modus tollendo ponens" (tollendo_ponens_forms ())
+                (fun () => refuse_premises "modus tollendo ponens" (tollendo_ponens_forms ())
                               preterm:($preterm:H1) preterm:($preterm:H2))
-                 [ (fun () => Control.refine (fun () =>
+                [ (fun () => Control.refine (fun () =>
                       constr:(Negation.elimination.left.disjunction
                                 $preterm:H1 $preterm:H2)));
-                   (fun () => Control.refine (fun () =>
+                  (fun () => Control.refine (fun () =>
                       constr:(Negation.elimination.right.disjunction
                                 $preterm:H1 $preterm:H2))) ]))
   (only parsing).
@@ -165,10 +165,10 @@ Ltac2 modus_tollendo_ponens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern
     first_branch
       (fun () => refuse_premises "modus tollendo ponens" (tollendo_ponens_forms ()) h1 h2)
       [ (fun () => Std.specialize
-           (Local.elaborate preterm:(Negation.elimination.left.disjunction
+          (Local.elaborate preterm:(Negation.elimination.left.disjunction
                       $preterm:h1 $preterm:h2), Std.NoBindings) (Some p));
         (fun () => Std.specialize
-           (Local.elaborate preterm:(Negation.elimination.right.disjunction
+          (Local.elaborate preterm:(Negation.elimination.right.disjunction
                       $preterm:h1 $preterm:h2), Std.NoBindings) (Some p)) ]).
 
 Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
@@ -181,19 +181,19 @@ Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
 
 Notation "'modus' 'ponendo' 'tollens' H1 , H2"
     := (ltac2:(first_branch
-                 (fun () => refuse_premises "modus ponendo tollens" (ponendo_tollens_forms ())
+                (fun () => refuse_premises "modus ponendo tollens" (ponendo_tollens_forms ())
                               preterm:($preterm:H1) preterm:($preterm:H2))
-                 [ (fun () => Control.refine (fun () =>
+                [ (fun () => Control.refine (fun () =>
                       constr:(Negation.exclusion.left.conjunction
                                 $preterm:H1 $preterm:H2)));
-                   (fun () => Control.refine (fun () =>
+                  (fun () => Control.refine (fun () =>
                       constr:(Negation.exclusion.right.conjunction
                                 $preterm:H1 $preterm:H2)));
-                   (fun () => Control.refine (fun () =>
+                  (fun () => Control.refine (fun () =>
                       constr:(Negation.exclusion.left.conjunction
                                 (Sejunction.exclusion.conjunction $preterm:H1)
                                 $preterm:H2)));
-                   (fun () => Control.refine (fun () =>
+                  (fun () => Control.refine (fun () =>
                       constr:(Negation.exclusion.right.conjunction
                                 (Sejunction.exclusion.conjunction $preterm:H1)
                                 $preterm:H2))) ]))
@@ -205,17 +205,17 @@ Ltac2 modus_ponendo_tollens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern
     first_branch
       (fun () => refuse_premises "modus ponendo tollens" (ponendo_tollens_forms ()) h1 h2)
       [ (fun () => Std.specialize
-           (Local.elaborate preterm:(Negation.exclusion.left.conjunction
+          (Local.elaborate preterm:(Negation.exclusion.left.conjunction
                       $preterm:h1 $preterm:h2), Std.NoBindings) (Some p));
         (fun () => Std.specialize
-           (Local.elaborate preterm:(Negation.exclusion.right.conjunction
+          (Local.elaborate preterm:(Negation.exclusion.right.conjunction
                       $preterm:h1 $preterm:h2), Std.NoBindings) (Some p));
         (fun () => Std.specialize
-           (Local.elaborate preterm:(Negation.exclusion.left.conjunction
+          (Local.elaborate preterm:(Negation.exclusion.left.conjunction
                       (Sejunction.exclusion.conjunction $preterm:h1)
                       $preterm:h2), Std.NoBindings) (Some p));
         (fun () => Std.specialize
-           (Local.elaborate preterm:(Negation.exclusion.right.conjunction
+          (Local.elaborate preterm:(Negation.exclusion.right.conjunction
                       (Sejunction.exclusion.conjunction $preterm:h1)
                       $preterm:h2), Std.NoBindings) (Some p)) ]).
 
@@ -229,12 +229,12 @@ Ltac2 Notation "modus" "ponendo" "tollens" h1(preterm) "," h2(preterm)
 
 Notation "'modus' 'aequans' H1 , H2"
     := (ltac2:(first_branch
-                 (fun () => refuse_premises "modus aequans" (aequans_forms ())
+                (fun () => refuse_premises "modus aequans" (aequans_forms ())
                               preterm:($preterm:H1) preterm:($preterm:H2))
-                 [ (fun () => Control.refine (fun () =>
+                [ (fun () => Control.refine (fun () =>
                       constr:(Biconditional.forward.elimination
                                 $preterm:H1 $preterm:H2)));
-                   (fun () => Control.refine (fun () =>
+                  (fun () => Control.refine (fun () =>
                       constr:(Biconditional.backward.elimination
                                 $preterm:H1 $preterm:H2))) ]))
   (only parsing).
@@ -245,10 +245,10 @@ Ltac2 modus_aequans (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern) :=
     first_branch
       (fun () => refuse_premises "modus aequans" (aequans_forms ()) h1 h2)
       [ (fun () => Std.specialize
-           (Local.elaborate preterm:(Biconditional.forward.elimination
+          (Local.elaborate preterm:(Biconditional.forward.elimination
                       $preterm:h1 $preterm:h2), Std.NoBindings) (Some p));
         (fun () => Std.specialize
-           (Local.elaborate preterm:(Biconditional.backward.elimination
+          (Local.elaborate preterm:(Biconditional.backward.elimination
                       $preterm:h1 $preterm:h2), Std.NoBindings) (Some p)) ]).
 
 Ltac2 Notation "modus" "aequans" h1(preterm) "," h2(preterm) "as" p(intropattern) :=

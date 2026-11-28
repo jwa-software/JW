@@ -23,8 +23,8 @@ Definition Step :=
 Definition Extensional :=
   fun {A : Type} {R : A -> A -> Prop} {P : A -> Type} (step : Step R P) .
     (forall (x : A)
-       (f : forall (y : A), R y x -> P y)
-       (g : forall (y : A), R y x -> P y),
-       (forall (y : A) (r : R y x), f y r = g y r) -> step x f = step x g).
+      (f : forall (y : A), R y x -> P y)
+      (g : forall (y : A), R y x -> P y),
+      (forall (y : A) (r : R y x), f y r = g y r) -> step x f = step x g).
 
 End Descent. (* Descent *)

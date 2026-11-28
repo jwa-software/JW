@@ -24,9 +24,9 @@ Ltac2 lemma_named (h : ident) (t : constr) :=
   then
     Control.zero
       (Tactic_failure
-         (Some (Message.concat (Message.of_string "lemma: ")
-               (Message.concat (Message.of_ident h)
-                               (Message.of_string " is already in the context")))))
+        (Some (Message.concat (Message.of_string "lemma: ")
+              (Message.concat (Message.of_ident h)
+                              (Message.of_string " is already in the context")))))
   else Std.assert (Std.AssertType (Some (Std.IntroNaming (Std.IntroIdentifier h))) t None).
 
 Ltac2 Notation "lemma" h(ident) ":" t(thunk(lconstr)) :=

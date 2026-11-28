@@ -28,15 +28,15 @@ Definition induction
       P Gt ->
       forall (c : Comparison), P c
   := fun (P : Comparison -> Prop)
-       (lt : P Lt)
-       (eq : P Eq)
-       (gt : P Gt)
-       (c : Comparison) .
-       match c with
-       | Lt => lt
-       | Eq => eq
-       | Gt => gt
-       end.
+      (lt : P Lt)
+      (eq : P Eq)
+      (gt : P Gt)
+      (c : Comparison) .
+      match c with
+      | Lt => lt
+      | Eq => eq
+      | Gt => gt
+      end.
 
 (* [Comparison -> Comparison] *)
 Definition transpose := fun (c : Comparison) .

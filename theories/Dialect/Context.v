@@ -35,7 +35,7 @@ From Ltac2 Require Constr Control Fresh Ident Int List Message Ref Std.
 Ltac2 refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 Ltac2 in_context (x : ident) : bool :=
   List.exist (fun h => match h with (y, _, _) => Ident.equal x y end) (Control.hyps ()).
@@ -50,7 +50,7 @@ Ltac2 rename (h : ident) (name : ident) :=
                 Message.of_string " is already in the context, and mv never overwrites"]
       else Std.rename [(h, name)]
     else refuse [Message.of_string "mv: "; Message.of_ident h;
-                 Message.of_string " is not in the context"]).
+                Message.of_string " is not in the context"]).
 
 Ltac2 all_in_context (hypotheses : ident list) :=
   List.iter
@@ -58,7 +58,7 @@ Ltac2 all_in_context (hypotheses : ident list) :=
       if in_context h
       then ()
       else refuse [Message.of_string "rm: "; Message.of_ident h;
-                   Message.of_string " is not in the context"])
+                  Message.of_string " is not in the context"])
     hypotheses.
 
 Ltac2 try_clear (h : ident) : bool :=
@@ -74,7 +74,7 @@ Ltac2 rec clear_what_can (hypotheses : ident list) :=
 Ltac2 remove_force (hypotheses : ident list) :=
   Control.enter (fun () =>
     (all_in_context hypotheses;
-     clear_what_can hypotheses)).
+      clear_what_can hypotheses)).
 
 Ltac2 rec mark (x : ident) (found : bool Ref.ref) (c : constr) :=
   match Constr.Unsafe.kind c with
@@ -111,44 +111,44 @@ Ltac2 with_dependents (hypotheses : ident list) : ident list :=
 Ltac2 names_message (xs : ident list) (prefix : string) : message :=
   List.fold_left
     (fun m x =>
-       Message.concat m
-         (Message.concat (Message.of_string " ")
+      Message.concat m
+        (Message.concat (Message.of_string " ")
             (Message.concat (Message.of_string prefix) (Message.of_ident x))))
     (Message.of_string "") xs.
 
 Ltac2 remove (hypotheses : ident list) :=
   Control.enter (fun () =>
     (all_in_context hypotheses;
-     let goal := Control.goal () in
-     match List.find_opt (fun x => occurs x goal) hypotheses with
-     | Some x =>
-         refuse [Message.of_string "rm: the goal depends on "; Message.of_ident x;
-                 Message.of_string ", so it cannot be cleared"]
-     | None =>
-         let left :=
-           List.filter (fun y => if List.exist (Ident.equal y) hypotheses then false else true)
-             (with_dependents hypotheses) in
-         match left with
-         | [] => Std.clear hypotheses
-         | _ =>
-             refuse [Message.of_string "rm:"; names_message left "";
-                     Message.of_string " would be left depending on what is cleared; write rm";
-                     names_message (with_dependents hypotheses) "&";
-                     Message.of_string ", or rm -r"; names_message hypotheses "&"]
-         end
-     end)).
+      let goal := Control.goal () in
+      match List.find_opt (fun x => occurs x goal) hypotheses with
+      | Some x =>
+        refuse [Message.of_string "rm: the goal depends on "; Message.of_ident x;
+                Message.of_string ", so it cannot be cleared"]
+      | None =>
+        let left :=
+          List.filter (fun y => if List.exist (Ident.equal y) hypotheses then false else true)
+            (with_dependents hypotheses) in
+        match left with
+        | [] => Std.clear hypotheses
+        | _ =>
+            refuse [Message.of_string "rm:"; names_message left "";
+                    Message.of_string " would be left depending on what is cleared; write rm";
+                    names_message (with_dependents hypotheses) "&";
+                    Message.of_string ", or rm -r"; names_message hypotheses "&"]
+        end
+      end)).
 
 Ltac2 remove_recursive (hypotheses : ident list) :=
   Control.enter (fun () =>
     (all_in_context hypotheses;
-     let gathered := with_dependents hypotheses in
-     let goal := Control.goal () in
-     match List.find_opt (fun x => occurs x goal) gathered with
-     | Some x =>
-         refuse [Message.of_string "rm -r: the goal depends on "; Message.of_ident x;
-                 Message.of_string ", so it cannot be cleared"]
-     | None => Std.clear gathered
-     end)).
+      let gathered := with_dependents hypotheses in
+      let goal := Control.goal () in
+      match List.find_opt (fun x => occurs x goal) gathered with
+      | Some x =>
+        refuse [Message.of_string "rm -r: the goal depends on "; Message.of_ident x;
+                Message.of_string ", so it cannot be cleared"]
+      | None => Std.clear gathered
+      end)).
 
 Ltac2 depends_on (h : ident) (x : ident) : bool :=
   match List.find_opt
@@ -178,8 +178,8 @@ Ltac2 extro_names (who : string) (xs : ident list) :=
   Control.enter (fun () =>
     List.iter
       (fun x =>
-         if in_context x then ()
-         else refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;
+        if in_context x then ()
+        else refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;
                       Message.of_string " is not in the context"])
       xs;
     check_order who xs;

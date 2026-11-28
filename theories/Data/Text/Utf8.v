@@ -449,15 +449,15 @@ Proof.
         quod idem est.
       * match &l3 with | Nil | Cons w l4 end.
         -- simpl from_bytes in &h.
-           let proof k :=
-             Assert.guarding.inversion
-               (is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
-           match &k with | p e end.
-           leibniz <- &e in |- *.
-           simpl to_bytes in |- *.
-           quod idem est.
+          let proof k :=
+            Assert.guarding.inversion
+              (is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
+          match &k with | p e end.
+          leibniz <- &e in |- *.
+          simpl to_bytes in |- *.
+          quod idem est.
         -- match &l4 with | Nil | Cons v l5 end.
-           ++ simpl from_bytes in &h.
+          ++ simpl from_bytes in &h.
               let proof k :=
                 Assert.guarding.inversion
                   (is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
@@ -465,7 +465,7 @@ Proof.
               leibniz <- &e in |- *.
               simpl to_bytes in |- *.
               quod idem est.
-           ++ simpl from_bytes in &h.
+          ++ simpl from_bytes in &h.
               ex &h quodlibet.
 Qed.
 
@@ -905,8 +905,8 @@ End comparison. (* comparison *)
 Instance comparable
   : Comparable compare (<) :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 Module classification. (* classification *)
 

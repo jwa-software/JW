@@ -49,11 +49,11 @@ Definition induction
     (forall (a : A) (b : B), P (a, b)) ->
     (forall (p : Product A B), P p)
   := fun (A : Type) (B : Type) (P : Product A B -> Prop)
-       (step : forall (a : A) (b : B),
-       P (a, b)) (p : Product A B) .
-       match p with
-       | (a, b) => step a b
-       end.
+      (step : forall (a : A) (b : B),
+      P (a, b)) (p : Product A B) .
+      match p with
+      | (a, b) => step a b
+      end.
 
 (* [forall {A : Type} {B : Type}, Product A B -> A] *)
 Definition first := fun {A : Type} {B : Type} (p : Product A B) .
@@ -86,7 +86,7 @@ Definition map_first := fun {A : Type} {B : Type} {C : Type}
  *    (B -> C) -> Product A B -> Product A C]
  *)
 Definition map_second := fun {A : Type} {B : Type} {C : Type}
-                           (f : B -> C) (p : Product A B) .
+                          (f : B -> C) (p : Product A B) .
   match p return Product A C with
   | (a, b) => (a, f b)
   end.
@@ -117,8 +117,8 @@ Definition uncurry := fun {A : Type} {B : Type} {C : Type}
  *    (A -> A -> A) -> (B -> B -> B) -> Product A B -> Product A B -> Product A B]
  *)
 Definition direct_product := fun {A : Type} {B : Type}
-                               (f1 : A -> A -> A) (f2 : B -> B -> B)
-                               (p1 : Product A B) (p2 : Product A B) .
+                              (f1 : A -> A -> A) (f2 : B -> B -> B)
+                              (p1 : Product A B) (p2 : Product A B) .
   match p1, p2 return Product A B with
   | (a1, b1), (a2, b2) => (f1 a1 a2, f2 b1 b2)
   end.
@@ -130,8 +130,8 @@ Definition direct_product := fun {A : Type} {B : Type}
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
 Definition test := fun {A : Type} {B : Type}
-                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
-                     (p : Product A B) (q : Product A B) .
+                    (tester : Product (A -> A -> Bool) (B -> B -> Bool))
+                    (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) && second tester (second p) (second q))%bool.
 
 (* [forall {A : Type} {B : Type}, Product A B -> Product A B -> Bool] *)
@@ -556,7 +556,7 @@ Instance Product_semigroup
     (SA : Semigroup opA)
     (SB : Semigroup opB) .
     ({| Semigroup.associativity :=
-         Product.direct.associativity SA SB |}).
+        Product.direct.associativity SA SB |}).
 
 Instance Product_monoid
   : forall (A : Type) (opA : A -> A -> A) (eA : A)
@@ -582,4 +582,4 @@ Instance Product_commutative
     (CA : Commutative opA)
     (CB : Commutative opB) .
     ({| Commutative.commutativity :=
-         Product.direct.commutativity CA CB |}).
+        Product.direct.commutativity CA CB |}).

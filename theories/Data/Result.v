@@ -98,8 +98,8 @@ Definition from_option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
  *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
 Definition test := fun {A : Type} {E : Type}
-                     (tester : (A -> A -> Bool) * (E -> E -> Bool))
-                     (r1 : Result A E) (r2 : Result A E) .
+                    (tester : (A -> A -> Bool) * (E -> E -> Bool))
+                    (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
   | Result.Ok a1,    Result.Ok a2    => Product.first tester a1 a2
   | Result.Error e1, Result.Error e2 => Product.second tester e1 e2

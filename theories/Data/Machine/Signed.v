@@ -132,7 +132,7 @@ Parameter injectivity
 Parameter multiplication
   : forall (x : T) (y : T),
       (unsigned_value (mul x y)
-       = (unsigned_value x * unsigned_value y) %. modulus)%b0.
+        = (unsigned_value x * unsigned_value y) %. modulus)%b0.
 Parameter reduction
   : forall (n : Bin0),
       (unsigned_value (from_b0 n) = n %. modulus)%b0.
@@ -218,16 +218,16 @@ Parameter specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
-         | Comparison.Lt => 1%bit
-         | Comparison.Eq => 0%bit
-         | Comparison.Gt =>
-             match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
-             | Comparison.Lt => 0%bit
-             | Comparison.Eq => 0%bit
-             | Comparison.Gt => 1%bit
-             end
-         end,
-         mul x y)%product.
+        | Comparison.Lt => 1%bit
+        | Comparison.Eq => 0%bit
+        | Comparison.Gt =>
+            match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
+            | Comparison.Lt => 0%bit
+            | Comparison.Eq => 0%bit
+            | Comparison.Gt => 1%bit
+            end
+        end,
+        mul x y)%product.
 
 End multiplication. (* flag.multiplication *)
 
@@ -314,7 +314,7 @@ Lemma ordered : (SignedBin.Negative W.half <= W.to_b_signed W.Max)%b_signed.
 Proof.
   ipso (disjoin _,
         (SignedBin.order.strict.transitivity
-           (SignedBin.order.sign.negativity W.half) W.maximum.positivity)).
+          (SignedBin.order.sign.negativity W.half) W.maximum.positivity)).
 Qed.
 
 (* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
@@ -383,7 +383,7 @@ Proof.
       * let proof lifted :=
           modus aequans
             (SignedBin.order.embedding.preservation
-               (Bin0.Positive &p) (Bin0.Positive W.half)),
+              (Bin0.Positive &p) (Bin0.Positive W.half)),
             &smaller.
         lemma facto : (SignedBin.Negative W.half < SignedBin.Negative p)%b_signed.
         {
@@ -394,7 +394,7 @@ Proof.
         ipso (disjoin _, &facto).
     + ipso (disjoin _,
             (SignedBin.order.strict.transitivity
-               (SignedBin.order.sign.negativity &p) W.maximum.positivity)).
+              (SignedBin.order.sign.negativity &p) W.maximum.positivity)).
   - divide et impera.
     + ipso (disjoin _, (SignedBin.order.sign.negativity W.half)).
     + ipso (disjoin _, W.maximum.positivity).
@@ -402,11 +402,11 @@ Proof.
     divide et impera.
     + ipso (disjoin _,
             (SignedBin.order.strict.transitivity
-               (SignedBin.order.sign.negativity W.half) (SignedBin.order.sign.positivity &p))).
+              (SignedBin.order.sign.negativity W.half) (SignedBin.order.sign.positivity &p))).
     + let proof lifted :=
         modus aequans
           (SignedBin.order.embedding.preservation
-             (Bin0.Positive &p) (Bin0.Positive W.half)),
+            (Bin0.Positive &p) (Bin0.Positive W.half)),
           &b.
       lemma facto : (SignedBin.Positive p < W.to_b_signed W.Max + 1)%b_signed.
       {
@@ -482,7 +482,7 @@ Proof.
   leibniz (W.conversion.forward.specification &x), &s in |- *.
   lemma whole
     : (Bin0.Positive W.modulus * Bit.to_b0 1
-       = Bin0.Positive W.modulus)%b0.
+      = Bin0.Positive W.modulus)%b0.
   {
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
     ipso &r.
@@ -507,8 +507,8 @@ Proof.
       (SignedBin.negate (SignedBin.from_b0 (Bin0.Positive W.modulus))) _ _ &lifted.
   leibniz
     (SignedBin.addition.commutativity
-       (SignedBin.negate (SignedBin.from_b0 (Bin0.Positive W.modulus)))
-       (SignedBin.from_b0 (W.unsigned_value &x))),
+      (SignedBin.negate (SignedBin.from_b0 (Bin0.Positive W.modulus)))
+      (SignedBin.from_b0 (W.unsigned_value &x))),
     (SignedBin.addition.left.inverse (SignedBin.from_b0 (Bin0.Positive W.modulus)))
     in &shifted.
   ipso &shifted.
@@ -554,15 +554,15 @@ Proof.
   simpl SignedBin.add in |- *.
   leibniz
     (W.conversion.difference
-       (SignedBin.ramp &a + SignedBin.ramp &b)%b0
-       (SignedBin.ramp (SignedBin.negate &a) + SignedBin.ramp (SignedBin.negate &b))%b0),
+      (SignedBin.ramp &a + SignedBin.ramp &b)%b0
+      (SignedBin.ramp (SignedBin.negate &a) + SignedBin.ramp (SignedBin.negate &b))%b0),
     (W.reinterpretation.reduction.additivity (SignedBin.ramp &a) (SignedBin.ramp &b)),
     (W.reinterpretation.reduction.additivity (SignedBin.ramp (SignedBin.negate &a)) (SignedBin.ramp (SignedBin.negate &b)))
     in |- *.
   leibniz
     (&inverted
-       (W.from_b0 (SignedBin.ramp (SignedBin.negate &a)))
-       (W.from_b0 (SignedBin.ramp (SignedBin.negate &b))))
+      (W.from_b0 (SignedBin.ramp (SignedBin.negate &a)))
+      (W.from_b0 (SignedBin.ramp (SignedBin.negate &b))))
     in |- *.
   leibniz
     (W.conversion.backward.specification &a),
@@ -731,13 +731,13 @@ Proof.
         (&negative &p),
         (&negative &q),
         (W.multiplication.left.negation
-           (W.from_b0 (Bin0.Positive &p))
-           (- W.from_b0 (Bin0.Positive &q))),
+          (W.from_b0 (Bin0.Positive &p))
+          (- W.from_b0 (Bin0.Positive &q))),
         (W.multiplication.right.negation
-           (W.from_b0 (Bin0.Positive &p))
-           (W.from_b0 (Bin0.Positive &q))),
+          (W.from_b0 (Bin0.Positive &p))
+          (W.from_b0 (Bin0.Positive &q))),
         (involution
-           (W.from_b0 (Bin0.Positive &p)
+          (W.from_b0 (Bin0.Positive &p)
             * W.from_b0 (Bin0.Positive &q))),
         (&product &p &q)
         in |- *.
@@ -756,8 +756,8 @@ Proof.
         (&negative &p),
         (&positive &q),
         (W.multiplication.left.negation
-           (W.from_b0 (Bin0.Positive &p))
-           (W.from_b0 (Bin0.Positive &q))),
+          (W.from_b0 (Bin0.Positive &p))
+          (W.from_b0 (Bin0.Positive &q))),
         (&product &p &q)
         in |- *.
       quod idem est.
@@ -775,8 +775,8 @@ Proof.
         (&positive &p),
         (&negative &q),
         (W.multiplication.right.negation
-           (W.from_b0 (Bin0.Positive &p))
-           (W.from_b0 (Bin0.Positive &q))),
+          (W.from_b0 (Bin0.Positive &p))
+          (W.from_b0 (Bin0.Positive &q))),
         (&product &p &q)
         in |- *.
       quod idem est.
@@ -824,9 +824,9 @@ Proof.
             &smaller.
         ipso (disjoin _,
                 (modus aequans
-                   (SignedBin.order.embedding.preservation
+                  (SignedBin.order.embedding.preservation
                       (Bin0.Positive &p) (Bin0.Positive W.half)),
-                   &reversed)).
+                  &reversed)).
     }
     ipso (W.conversion.retraction.negative &p &b).
   - lemma small : (0 < Bin0.Positive W.half)%b0.
@@ -846,7 +846,7 @@ Proof.
       }
       ipso (modus aequans
               (SignedBin.order.embedding.preservation
-                 (Bin0.Positive &p) (Bin0.Positive W.half)),
+                (Bin0.Positive &p) (Bin0.Positive W.half)),
               &lifted).
     }
     ipso (W.conversion.retraction.nonnegative (Bin0.Positive &p) &small).
@@ -889,7 +889,7 @@ Proof.
     leibniz
       W.modulus.specification,
       (SignedBin.subtraction.specification (SignedBin.Positive W.half)
-         (SignedBin.Positive W.half + SignedBin.Positive W.half)%b_signed),
+        (SignedBin.Positive W.half + SignedBin.Positive W.half)%b_signed),
       (SignedBin.negation.additivity (SignedBin.Positive W.half) (SignedBin.Positive W.half)),
       <- (SignedBin.addition.associativity (SignedBin.Positive W.half) (SignedBin.negate (SignedBin.Positive W.half))
             (SignedBin.negate (SignedBin.Positive W.half))),
@@ -956,9 +956,9 @@ Proof.
       W.beyond.specification,
       (SignedBin.negation.additivity (SignedBin.Positive W.modulus) (SignedBin.Positive W.half)),
       (SignedBin.addition.commutativity (SignedBin.negate (SignedBin.Positive W.modulus))
-         (SignedBin.negate (SignedBin.Positive W.half))),
+        (SignedBin.negate (SignedBin.Positive W.half))),
       (SignedBin.addition.associativity (SignedBin.negate (SignedBin.Positive W.half))
-         (SignedBin.negate (SignedBin.Positive W.modulus)) (SignedBin.Positive W.modulus)),
+        (SignedBin.negate (SignedBin.Positive W.modulus)) (SignedBin.Positive W.modulus)),
       (SignedBin.addition.left.inverse (SignedBin.Positive W.modulus)),
       (SignedBin.addition.right.identity (SignedBin.negate (SignedBin.Positive W.half)))
       in |- *.
@@ -968,9 +968,9 @@ Proof.
   {
     let proof raised
       : (SignedBin.Positive W.modulus + SignedBin.negate (SignedBin.Positive W.beyond)
-         < SignedBin.Positive W.modulus + s)%b_signed
+        < SignedBin.Positive W.modulus + s)%b_signed
       := SignedBin.addition.order.strict.monotonicity (SignedBin.Positive W.modulus) (SignedBin.Negative W.beyond)
-           &s &above.
+          &s &above.
     leibniz
       (SignedBin.addition.commutativity (SignedBin.Positive W.modulus) (SignedBin.negate (SignedBin.Positive W.beyond))),
       (SignedBin.addition.commutativity (SignedBin.Positive W.modulus) &s),
@@ -995,9 +995,9 @@ Proof.
   {
     let proof raised
       : (SignedBin.Positive W.modulus + s
-         < SignedBin.Positive W.modulus + SignedBin.negate (SignedBin.Positive W.half))%b_signed
+        < SignedBin.Positive W.modulus + SignedBin.negate (SignedBin.Positive W.half))%b_signed
       := SignedBin.addition.order.strict.monotonicity (SignedBin.Positive W.modulus) &s (SignedBin.Negative W.half)
-           &below.
+          &below.
     leibniz
       (SignedBin.addition.commutativity (SignedBin.Positive W.modulus) &s),
       (SignedBin.addition.commutativity (SignedBin.Positive W.modulus) (SignedBin.negate (SignedBin.Positive W.half))),
@@ -1027,7 +1027,7 @@ Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_overflow x y))%product = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x + W.to_b_signed y
-           /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+          /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
 Proof.
   intros x y.
   divide et impera.
@@ -1094,7 +1094,7 @@ Theorem wrap
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_overflow x y))%product = 1%bit
       -> W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y - SignedBin.Positive W.modulus)%b_signed
-         \/ W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y + SignedBin.Positive W.modulus)%b_signed.
+        \/ W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y + SignedBin.Positive W.modulus)%b_signed.
 Proof.
   intros x y f.
   lemma outside
@@ -1160,7 +1160,7 @@ Proof.
   - match &rest with | same | under end.
     + lemma inside
         : (SignedBin.Negative W.half <= W.to_b_signed x + W.to_b_signed y
-           /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+          /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
       {
         leibniz <- &same in |- *.
         ipso (conjoin ordered, (disjoin (refl (W.to_b_signed W.Max)), _)).
@@ -1172,7 +1172,7 @@ Proof.
         ipso (disjoin _, (wrapping.lower (W.to_b_signed &x + W.to_b_signed &y)%b_signed (conjoin &beneath, &above))).
       * lemma inside
           : (SignedBin.Negative W.half <= W.to_b_signed x + W.to_b_signed y
-             /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+            /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
         {
           lemma low : (SignedBin.Negative W.half <= W.to_b_signed x + W.to_b_signed y)%b_signed.
           {
@@ -1217,7 +1217,7 @@ Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub_with_overflow x y))%product = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y
-           /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+          /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
 Proof.
   intros x y.
   match (bound.range &x) with | low_x high_x end.
@@ -1319,7 +1319,7 @@ Proof.
         let proof under :=
           modus aequans
             (SignedBin.order.discreteness (W.to_b_signed &x - W.to_b_signed &y)%b_signed
-               (W.to_b_signed W.Max + SignedBin.Positive W.half)%b_signed),
+              (W.to_b_signed W.Max + SignedBin.Positive W.half)%b_signed),
             &top.
         leibniz &sum_successor in &under.
         leibniz &wrapped in |- *.
@@ -1335,11 +1335,11 @@ Proof.
       match (W.sign_bit (&x - &y)) with | Zero | One end |- sr.
       * ex (SignedBin.order.strict.irreflexivity 0%b_signed
               (Comparable.order.mixed.left.transitivity
-                 (sign.clear (&x - &y) &sr) &negative))
+                (sign.clear (&x - &y) &sr) &negative))
           quodlibet.
       * match (W.sign_bit &x) with | Zero | One end |- sx.
         -- match (W.sign_bit &y) with | Zero | One end |- sy.
-           ++ let proof shrunk :=
+          ++ let proof shrunk :=
                 SignedBin.addition.order.monotonicity (W.to_b_signed &x) (SignedBin.negate (W.to_b_signed &y)) 0%b_signed
                   (SignedBin.order.negation.reversal 0%b_signed (W.to_b_signed &y) (sign.clear &y &sy)).
               leibniz (SignedBin.addition.right.identity (W.to_b_signed &x)) in &shrunk.
@@ -1352,114 +1352,114 @@ Proof.
               ex (SignedBin.order.strict.irreflexivity (W.to_b_signed W.Max)
                     (Comparable.order.mixed.right.transitivity &above &small))
                 quodlibet.
-           ++ leibniz (W.flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
+          ++ leibniz (W.flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
               simpl in &f.
               ex &f quodlibet.
         -- let proof shrunk :=
-             SignedBin.addition.order.mixed.monotonicity
-               (SignedBin.negate (W.to_b_signed &y)) (W.to_b_signed &x) (SignedBin.Positive W.half) 0%b_signed
-               &below_y (sign.set &x &sx).
-           leibniz
-             (SignedBin.addition.commutativity (SignedBin.negate (W.to_b_signed &y)) (W.to_b_signed &x)),
-             (SignedBin.addition.right.identity (SignedBin.Positive W.half)),
-             <- W.maximum.specification
-             in &shrunk.
-           lemma small : (W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
-           {
-             ipso (modus aequans
-                     (SignedBin.order.discreteness (W.to_b_signed &x - W.to_b_signed &y)%b_signed (W.to_b_signed W.Max)),
-                     &shrunk).
-           }
-           ex (SignedBin.order.strict.irreflexivity (W.to_b_signed W.Max)
-                 (Comparable.order.mixed.right.transitivity &above &small))
-             quodlibet.
+            SignedBin.addition.order.mixed.monotonicity
+              (SignedBin.negate (W.to_b_signed &y)) (W.to_b_signed &x) (SignedBin.Positive W.half) 0%b_signed
+              &below_y (sign.set &x &sx).
+          leibniz
+            (SignedBin.addition.commutativity (SignedBin.negate (W.to_b_signed &y)) (W.to_b_signed &x)),
+            (SignedBin.addition.right.identity (SignedBin.Positive W.half)),
+            <- W.maximum.specification
+            in &shrunk.
+          lemma small : (W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+          {
+            ipso (modus aequans
+                    (SignedBin.order.discreteness (W.to_b_signed &x - W.to_b_signed &y)%b_signed (W.to_b_signed W.Max)),
+                    &shrunk).
+          }
+          ex (SignedBin.order.strict.irreflexivity (W.to_b_signed W.Max)
+                (Comparable.order.mixed.right.transitivity &above &small))
+            quodlibet.
     + match &rest with | same | under end.
       * lemma inside
           : (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y
-             /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+            /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
         {
           leibniz <- &same in |- *.
           ipso (conjoin ordered, (disjoin (refl (W.to_b_signed W.Max)), _)).
         }
         ipso &inside.
       * match (Comparable.order.strict.trichotomy (W.to_b_signed &x - W.to_b_signed &y)%b_signed
-                 (SignedBin.Negative W.half))
+                (SignedBin.Negative W.half))
           with | beneath | remainder end.
         -- (* Below the least: the result wraps above 0, [x] is negative, [y]
             * nonnegative.
             *)
-           let proof above := Comparable.order.mixed.right.transitivity &beyond_above &bottom.
-           lemma wrapped
-             : W.to_b_signed (x - y) = (W.to_b_signed x - W.to_b_signed y + SignedBin.Positive W.modulus)%b_signed.
-           {
-             leibniz (wrapping.difference &x &y) in |- *.
-             ipso (wrapping.lower (W.to_b_signed &x - W.to_b_signed &y)%b_signed (conjoin &beneath, &above)).
-           }
-           lemma nonnegative : (0 <= W.to_b_signed (x - y))%b_signed.
-           {
-             let proof over := Comparable.order.mixed.right.transitivity &halves_above &bottom.
-             leibniz &wrapped in |- *.
-             let proof raised :=
-               SignedBin.addition.order.strict.monotonicity (SignedBin.Positive W.modulus)
-                 (SignedBin.negate (SignedBin.Positive W.modulus)) (W.to_b_signed &x - W.to_b_signed &y)%b_signed &over.
-             leibniz
-               (SignedBin.addition.right.inverse (SignedBin.Positive W.modulus)),
-               (SignedBin.addition.commutativity (SignedBin.Positive W.modulus) (W.to_b_signed &x - W.to_b_signed &y)%b_signed)
-               in &raised.
-             ipso (disjoin _, &raised).
-           }
-           match (W.sign_bit (&x - &y)) with | Zero | One end |- sr.
-           ++ match (W.sign_bit &x) with | Zero | One end |- sx.
+          let proof above := Comparable.order.mixed.right.transitivity &beyond_above &bottom.
+          lemma wrapped
+            : W.to_b_signed (x - y) = (W.to_b_signed x - W.to_b_signed y + SignedBin.Positive W.modulus)%b_signed.
+          {
+            leibniz (wrapping.difference &x &y) in |- *.
+            ipso (wrapping.lower (W.to_b_signed &x - W.to_b_signed &y)%b_signed (conjoin &beneath, &above)).
+          }
+          lemma nonnegative : (0 <= W.to_b_signed (x - y))%b_signed.
+          {
+            let proof over := Comparable.order.mixed.right.transitivity &halves_above &bottom.
+            leibniz &wrapped in |- *.
+            let proof raised :=
+              SignedBin.addition.order.strict.monotonicity (SignedBin.Positive W.modulus)
+                (SignedBin.negate (SignedBin.Positive W.modulus)) (W.to_b_signed &x - W.to_b_signed &y)%b_signed &over.
+            leibniz
+              (SignedBin.addition.right.inverse (SignedBin.Positive W.modulus)),
+              (SignedBin.addition.commutativity (SignedBin.Positive W.modulus) (W.to_b_signed &x - W.to_b_signed &y)%b_signed)
+              in &raised.
+            ipso (disjoin _, &raised).
+          }
+          match (W.sign_bit (&x - &y)) with | Zero | One end |- sr.
+          ++ match (W.sign_bit &x) with | Zero | One end |- sx.
               ** let proof grown :=
-                   SignedBin.addition.order.accumulation 0%b_signed (SignedBin.negate (W.to_b_signed W.Max)) (W.to_b_signed &x)
-                     (SignedBin.negate (W.to_b_signed &y)) (sign.clear &x &sx) &above_y.
-                 leibniz (SignedBin.addition.left.identity (SignedBin.negate (W.to_b_signed W.Max))) in &grown.
-                 lemma large : (SignedBin.negate (W.to_b_signed W.Max) <= W.to_b_signed x - W.to_b_signed y)%b_signed.
-                 {
-                   ipso &grown.
-                 }
-                 ex (SignedBin.order.strict.irreflexivity (SignedBin.Negative W.half)
-                       (SignedBin.order.strict.transitivity &negated_below
+                  SignedBin.addition.order.accumulation 0%b_signed (SignedBin.negate (W.to_b_signed W.Max)) (W.to_b_signed &x)
+                    (SignedBin.negate (W.to_b_signed &y)) (sign.clear &x &sx) &above_y.
+                leibniz (SignedBin.addition.left.identity (SignedBin.negate (W.to_b_signed W.Max))) in &grown.
+                lemma large : (SignedBin.negate (W.to_b_signed W.Max) <= W.to_b_signed x - W.to_b_signed y)%b_signed.
+                {
+                  ipso &grown.
+                }
+                ex (SignedBin.order.strict.irreflexivity (SignedBin.Negative W.half)
+                      (SignedBin.order.strict.transitivity &negated_below
                           (Comparable.order.mixed.left.transitivity &large &beneath)))
-                   quodlibet.
+                  quodlibet.
               ** match (W.sign_bit &y) with | Zero | One end |- sy.
-                 --- leibniz (W.flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
-                     simpl in &f.
-                     ex &f quodlibet.
-                 --- lemma positive : (0 < SignedBin.negate (W.to_b_signed y))%b_signed.
-                     {
-                       ipso (modus aequans (SignedBin.order.negation.strict.reversal (W.to_b_signed &y) 0%b_signed),
-                             (sign.set &y &sy)).
-                     }
-                     let proof grown :=
-                       SignedBin.addition.order.strict.monotonicity (W.to_b_signed &x) 0%b_signed
-                         (SignedBin.negate (W.to_b_signed &y)) &positive.
-                     leibniz (SignedBin.addition.right.identity (W.to_b_signed &x)) in &grown.
-                     lemma large : (SignedBin.Negative W.half < W.to_b_signed x - W.to_b_signed y)%b_signed.
-                     {
-                       ipso (Comparable.order.mixed.left.transitivity &low_x &grown).
-                     }
-                     ex (SignedBin.order.strict.irreflexivity (SignedBin.Negative W.half)
-                           (SignedBin.order.strict.transitivity &large &beneath))
-                       quodlibet.
-           ++ ex (SignedBin.order.strict.irreflexivity 0%b_signed
-                   (Comparable.order.mixed.left.transitivity &nonnegative
+                --- leibniz (W.flag.subtraction.specification &x &y), &sx, &sy, &sr in &f.
+                    simpl in &f.
+                    ex &f quodlibet.
+                --- lemma positive : (0 < SignedBin.negate (W.to_b_signed y))%b_signed.
+                    {
+                      ipso (modus aequans (SignedBin.order.negation.strict.reversal (W.to_b_signed &y) 0%b_signed),
+                            (sign.set &y &sy)).
+                    }
+                    let proof grown :=
+                      SignedBin.addition.order.strict.monotonicity (W.to_b_signed &x) 0%b_signed
+                        (SignedBin.negate (W.to_b_signed &y)) &positive.
+                    leibniz (SignedBin.addition.right.identity (W.to_b_signed &x)) in &grown.
+                    lemma large : (SignedBin.Negative W.half < W.to_b_signed x - W.to_b_signed y)%b_signed.
+                    {
+                      ipso (Comparable.order.mixed.left.transitivity &low_x &grown).
+                    }
+                    ex (SignedBin.order.strict.irreflexivity (SignedBin.Negative W.half)
+                          (SignedBin.order.strict.transitivity &large &beneath))
+                      quodlibet.
+          ++ ex (SignedBin.order.strict.irreflexivity 0%b_signed
+                  (Comparable.order.mixed.left.transitivity &nonnegative
                       (sign.set (&x - &y) &sr)))
                 quodlibet.
         -- lemma inside
-             : (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y
+            : (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y
                 /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
-           {
-             lemma low : (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y)%b_signed.
-             {
-               match &remainder with | same | over end.
-               ++ leibniz &same in |- *.
+          {
+            lemma low : (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y)%b_signed.
+            {
+              match &remainder with | same | over end.
+              ++ leibniz &same in |- *.
                   ipso (disjoin (refl (SignedBin.Negative W.half)), _).
-               ++ ipso (disjoin _, &over).
-             }
-             ipso (conjoin &low, (disjoin _, &under)).
-           }
-           ipso &inside.
+              ++ ipso (disjoin _, &over).
+            }
+            ipso (conjoin &low, (disjoin _, &under)).
+          }
+          ipso &inside.
   - intro r.
     lemma same : W.to_b_signed (x - y) = (W.to_b_signed x - W.to_b_signed y)%b_signed.
     {
@@ -1585,7 +1585,7 @@ Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x * W.to_b_signed y
-           /\ W.to_b_signed x * W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
+          /\ W.to_b_signed x * W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
 Proof.
   intros x y.
   leibniz (W.flag.multiplication.specification &x &y), W.minimum.specification in |- *.

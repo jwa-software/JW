@@ -725,7 +725,7 @@ Proof.
   - ipso (disjoin (refl l), _).
   - ipso (disjoin (refl l), _).
   - ipso (disjoin _, (modus aequans
-                         (comparison.strict.transposition.specification l r), c)).
+                        (comparison.strict.transposition.specification l r), c)).
 Qed.
 
 End left. (* minimum.left *)
@@ -783,11 +783,11 @@ Proof.
   intros A c lt C m n.
   ipso (order.antisymmetry (min c m n) (min c n m)
           (minimum.universality
-             (min c m n) n m
-             (minimum.right.projection m n) (minimum.left.projection m n))
+            (min c m n) n m
+            (minimum.right.projection m n) (minimum.left.projection m n))
           (minimum.universality
-             (min c n m) m n
-             (minimum.right.projection n m) (minimum.left.projection n m))).
+            (min c n m) m n
+            (minimum.right.projection n m) (minimum.left.projection n m))).
 Qed.
 
 (* minimum.associativity *)
@@ -805,16 +805,16 @@ Proof.
     ipso (minimum.universality
             (min c (min c l m) n) l (min c m n)
             (order.transitivity
-               (min c (min c l m) n) (min c l m) l
-               (minimum.left.projection (min c l m) n)
-               (minimum.left.projection l m))
+              (min c (min c l m) n) (min c l m) l
+              (minimum.left.projection (min c l m) n)
+              (minimum.left.projection l m))
             (minimum.universality
-               (min c (min c l m) n) m n
-               (order.transitivity
+              (min c (min c l m) n) m n
+              (order.transitivity
                   (min c (min c l m) n) (min c l m) m
                   (minimum.left.projection (min c l m) n)
                   (minimum.right.projection l m))
-               (minimum.right.projection
+              (minimum.right.projection
                   (min c l m) n))).
   }
   lemma back : LessOrEqual &lt (min &c &l (min &c &m &n)) (min &c (min &c &l &m) &n).
@@ -824,18 +824,18 @@ Proof.
             (min c l m)
             n
             (minimum.universality
-               (min c l (min c m n)) l m
-               (minimum.left.projection
+              (min c l (min c m n)) l m
+              (minimum.left.projection
                   l
                   (min c m n))
-               (order.transitivity
+              (order.transitivity
                   (min c l (min c m n)) (min c m n) m
                   (minimum.right.projection l (min c m n))
                   (minimum.left.projection m n)))
             (order.transitivity
-               (min c l (min c m n)) (min c m n) n
-               (minimum.right.projection l (min c m n))
-               (minimum.right.projection m n))).
+              (min c l (min c m n)) (min c m n) n
+              (minimum.right.projection l (min c m n))
+              (minimum.right.projection m n))).
   }
   ipso (order.antisymmetry
           (min c (min c l m) n)
@@ -883,7 +883,7 @@ Proof.
       modus aequans s, c |- e'.
       ipso (disjoin (symm e'), _).
     + ipso (disjoin _, (modus aequans
-                           (comparison.strict.transposition.specification m n), c)).
+                          (comparison.strict.transposition.specification m n), c)).
   - intro h.
     match (compare m n) with | | | end |- c.
     + match h with | e | gt end.
@@ -938,7 +938,7 @@ Proof.
     modus aequans s, c |- e.
     ipso (disjoin (symm e), _).
   - ipso (disjoin _, (modus aequans
-                         (comparison.strict.transposition.specification l r), c)).
+                        (comparison.strict.transposition.specification l r), c)).
 Qed.
 
 End right. (* maximum.right *)
@@ -973,11 +973,11 @@ Proof.
   intros A c lt C m n.
   ipso (order.antisymmetry (max c m n) (max c n m)
           (maximum.universality
-             (max c n m) m n
-             (maximum.right.injection n m) (maximum.left.injection n m))
+            (max c n m) m n
+            (maximum.right.injection n m) (maximum.left.injection n m))
           (maximum.universality
-             (max c m n) n m
-             (maximum.right.injection m n) (maximum.left.injection m n))).
+            (max c m n) n m
+            (maximum.right.injection m n) (maximum.left.injection m n))).
 Qed.
 
 (* maximum.associativity *)
@@ -997,17 +997,17 @@ Proof.
             (max c l m)
             n
             (maximum.universality
-               (max c l (max c m n)) l m
-               (maximum.left.injection
+              (max c l (max c m n)) l m
+              (maximum.left.injection
                   l (max c m n))
-               (order.transitivity
+              (order.transitivity
                   m (max c m n) (max c l (max c m n))
                   (maximum.left.injection m n)
                   (maximum.right.injection l (max c m n))))
             (order.transitivity
-               n (max c m n) (max c l (max c m n))
-               (maximum.right.injection m n)
-               (maximum.right.injection l (max c m n)))).
+              n (max c m n) (max c l (max c m n))
+              (maximum.right.injection m n)
+              (maximum.right.injection l (max c m n)))).
   }
   lemma back : LessOrEqual &lt (max &c &l (max &c &m &n)) (max &c (max &c &l &m) &n).
   {
@@ -1015,17 +1015,17 @@ Proof.
             (max c (max c l m) n)
             l (max c m n)
             (order.transitivity
-               l (max c l m) (max c (max c l m) n)
-               (maximum.left.injection l m)
-               (maximum.left.injection (max c l m)
-               n))
+              l (max c l m) (max c (max c l m) n)
+              (maximum.left.injection l m)
+              (maximum.left.injection (max c l m)
+              n))
             (maximum.universality
-               (max c (max c l m) n) m n
-               (order.transitivity
+              (max c (max c l m) n) m n
+              (order.transitivity
                   m (max c l m) (max c (max c l m) n)
                   (maximum.right.injection l m)
                   (maximum.left.injection (max c l m) n))
-               (maximum.right.injection
+              (maximum.right.injection
                   (max c l m) n))).
   }
   ipso (order.antisymmetry
@@ -1067,27 +1067,27 @@ Context
 #[export] Instance strict_partial_order
   : StrictPartialOrder lt :=
   {| StrictPartialOrder.irreflexivity :=
-       {| Irreflexive.irreflexivity := Comparable.order.strict.irreflexivity |}
+      {| Irreflexive.irreflexivity := Comparable.order.strict.irreflexivity |}
    ; StrictPartialOrder.transitivity  :=
-       {| Transitive.transitivity   := Comparable.transitivity |} |}.
+      {| Transitive.transitivity   := Comparable.transitivity |} |}.
 
 #[export] Instance strict_total_order
   : StrictTotalOrder lt :=
   {| StrictTotalOrder.strict_partial_order := strict_partial_order
    ; StrictTotalOrder.trichotomy           :=
-       {| Trichotomous.trichotomy := Comparable.order.strict.trichotomy |} |}.
+      {| Trichotomous.trichotomy := Comparable.order.strict.trichotomy |} |}.
 
 #[export] Instance total_order
   : TotalOrder (Comparable.LessOrEqual lt) :=
   {| TotalOrder.partial_order :=
-       {| PartialOrder.reflexivity :=
+      {| PartialOrder.reflexivity :=
             {| Reflexive.reflexivity      := Comparable.order.reflexivity |}
-        ; PartialOrder.antisymmetry :=
+       ; PartialOrder.antisymmetry :=
             {| Antisymmetric.antisymmetry := Comparable.order.antisymmetry |}
-        ; PartialOrder.transitivity :=
+       ; PartialOrder.transitivity :=
             {| Transitive.transitivity    := Comparable.order.transitivity |} |}
    ; TotalOrder.totality :=
-       {| Total.totality := Comparable.order.totality |} |}.
+      {| Total.totality := Comparable.order.totality |} |}.
 
 (* An ordered type tells its values apart by [Comparable.eq]. *)
 #[export] Instance discernible

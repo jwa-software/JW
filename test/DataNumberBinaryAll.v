@@ -192,13 +192,13 @@ Definition data_number_binary_all_delivers_division_translation
 Definition data_number_binary_all_delivers_division_succession_interior
   : forall (n : Bin0) (d : Bin),
       ((n %. d) + 1 < Bin0.Positive d
-       -> ((n + 1) /. d = n /. d) /\ ((n + 1) %. d = (n %. d) + 1))%b0
+        -> ((n + 1) /. d = n /. d) /\ ((n + 1) %. d = (n %. d) + 1))%b0
   := Bin0.division.succession.interior.
 
 Definition data_number_binary_all_delivers_division_succession_carry
   : forall (n : Bin0) (d : Bin),
       ((n %. d) + 1 = Bin0.Positive d
-       -> ((n + 1) /. d = (n /. d) + 1) /\ ((n + 1) %. d = 0))%b0
+        -> ((n + 1) /. d = (n /. d) + 1) /\ ((n + 1) %. d = 0))%b0
   := Bin0.division.succession.carry.
 
 Definition data_number_binary_all_delivers_modulo_nesting

@@ -54,30 +54,30 @@ Definition induction
       (forall (d : Digits), P d -> P (Digits.Nine d)) ->
       (forall (d : Digits), P d)
   := fun (P : Digits -> Prop) (base : P Digits.End)
-       (zero : forall (d : Digits), P d -> P (Digits.Zero d))
-       (one : forall (d : Digits), P d -> P (Digits.One d))
-       (two : forall (d : Digits), P d -> P (Digits.Two d))
-       (three : forall (d : Digits), P d -> P (Digits.Three d))
-       (four : forall (d : Digits), P d -> P (Digits.Four d))
-       (five : forall (d : Digits), P d -> P (Digits.Five d))
-       (six : forall (d : Digits), P d -> P (Digits.Six d))
-       (seven : forall (d : Digits), P d -> P (Digits.Seven d))
-       (eight : forall (d : Digits), P d -> P (Digits.Eight d))
-       (nine : forall (d : Digits), P d -> P (Digits.Nine d)) .
-       fix go (d : Digits) : P d :=
-         match d with
-         | Digits.End      => base
-         | Digits.Zero d'  => zero d' (go d')
-         | Digits.One d'   => one d' (go d')
-         | Digits.Two d'   => two d' (go d')
-         | Digits.Three d' => three d' (go d')
-         | Digits.Four d'  => four d' (go d')
-         | Digits.Five d'  => five d' (go d')
-         | Digits.Six d'   => six d' (go d')
-         | Digits.Seven d' => seven d' (go d')
-         | Digits.Eight d' => eight d' (go d')
-         | Digits.Nine d'  => nine d' (go d')
-         end.
+      (zero : forall (d : Digits), P d -> P (Digits.Zero d))
+      (one : forall (d : Digits), P d -> P (Digits.One d))
+      (two : forall (d : Digits), P d -> P (Digits.Two d))
+      (three : forall (d : Digits), P d -> P (Digits.Three d))
+      (four : forall (d : Digits), P d -> P (Digits.Four d))
+      (five : forall (d : Digits), P d -> P (Digits.Five d))
+      (six : forall (d : Digits), P d -> P (Digits.Six d))
+      (seven : forall (d : Digits), P d -> P (Digits.Seven d))
+      (eight : forall (d : Digits), P d -> P (Digits.Eight d))
+      (nine : forall (d : Digits), P d -> P (Digits.Nine d)) .
+      fix go (d : Digits) : P d :=
+        match d with
+        | Digits.End      => base
+        | Digits.Zero d'  => zero d' (go d')
+        | Digits.One d'   => one d' (go d')
+        | Digits.Two d'   => two d' (go d')
+        | Digits.Three d' => three d' (go d')
+        | Digits.Four d'  => four d' (go d')
+        | Digits.Five d'  => five d' (go d')
+        | Digits.Six d'   => six d' (go d')
+        | Digits.Seven d' => seven d' (go d')
+        | Digits.Eight d' => eight d' (go d')
+        | Digits.Nine d'  => nine d' (go d')
+        end.
 
 (* The same digits in the same order: [007] and [7] differ. *)
 (* [Digits -> Digits -> Bool] *)
@@ -512,42 +512,42 @@ Definition induction
       (forall (d : Digits), P d -> P (Digits.Fifteen d)) ->
       (forall (d : Digits), P d)
   := fun (P : Digits -> Prop) (base : P Digits.End)
-       (zero : forall (d : Digits), P d -> P (Digits.Zero d))
-       (one : forall (d : Digits), P d -> P (Digits.One d))
-       (two : forall (d : Digits), P d -> P (Digits.Two d))
-       (three : forall (d : Digits), P d -> P (Digits.Three d))
-       (four : forall (d : Digits), P d -> P (Digits.Four d))
-       (five : forall (d : Digits), P d -> P (Digits.Five d))
-       (six : forall (d : Digits), P d -> P (Digits.Six d))
-       (seven : forall (d : Digits), P d -> P (Digits.Seven d))
-       (eight : forall (d : Digits), P d -> P (Digits.Eight d))
-       (nine : forall (d : Digits), P d -> P (Digits.Nine d))
-       (ten : forall (d : Digits), P d -> P (Digits.Ten d))
-       (eleven : forall (d : Digits), P d -> P (Digits.Eleven d))
-       (twelve : forall (d : Digits), P d -> P (Digits.Twelve d))
-       (thirteen : forall (d : Digits), P d -> P (Digits.Thirteen d))
-       (fourteen : forall (d : Digits), P d -> P (Digits.Fourteen d))
-       (fifteen : forall (d : Digits), P d -> P (Digits.Fifteen d)) .
-       fix go (d : Digits) : P d :=
-         match d with
-         | Digits.End         => base
-         | Digits.Zero d'     => zero d' (go d')
-         | Digits.One d'      => one d' (go d')
-         | Digits.Two d'      => two d' (go d')
-         | Digits.Three d'    => three d' (go d')
-         | Digits.Four d'     => four d' (go d')
-         | Digits.Five d'     => five d' (go d')
-         | Digits.Six d'      => six d' (go d')
-         | Digits.Seven d'    => seven d' (go d')
-         | Digits.Eight d'    => eight d' (go d')
-         | Digits.Nine d'     => nine d' (go d')
-         | Digits.Ten d'      => ten d' (go d')
-         | Digits.Eleven d'   => eleven d' (go d')
-         | Digits.Twelve d'   => twelve d' (go d')
-         | Digits.Thirteen d' => thirteen d' (go d')
-         | Digits.Fourteen d' => fourteen d' (go d')
-         | Digits.Fifteen d'  => fifteen d' (go d')
-         end.
+      (zero : forall (d : Digits), P d -> P (Digits.Zero d))
+      (one : forall (d : Digits), P d -> P (Digits.One d))
+      (two : forall (d : Digits), P d -> P (Digits.Two d))
+      (three : forall (d : Digits), P d -> P (Digits.Three d))
+      (four : forall (d : Digits), P d -> P (Digits.Four d))
+      (five : forall (d : Digits), P d -> P (Digits.Five d))
+      (six : forall (d : Digits), P d -> P (Digits.Six d))
+      (seven : forall (d : Digits), P d -> P (Digits.Seven d))
+      (eight : forall (d : Digits), P d -> P (Digits.Eight d))
+      (nine : forall (d : Digits), P d -> P (Digits.Nine d))
+      (ten : forall (d : Digits), P d -> P (Digits.Ten d))
+      (eleven : forall (d : Digits), P d -> P (Digits.Eleven d))
+      (twelve : forall (d : Digits), P d -> P (Digits.Twelve d))
+      (thirteen : forall (d : Digits), P d -> P (Digits.Thirteen d))
+      (fourteen : forall (d : Digits), P d -> P (Digits.Fourteen d))
+      (fifteen : forall (d : Digits), P d -> P (Digits.Fifteen d)) .
+      fix go (d : Digits) : P d :=
+        match d with
+        | Digits.End         => base
+        | Digits.Zero d'     => zero d' (go d')
+        | Digits.One d'      => one d' (go d')
+        | Digits.Two d'      => two d' (go d')
+        | Digits.Three d'    => three d' (go d')
+        | Digits.Four d'     => four d' (go d')
+        | Digits.Five d'     => five d' (go d')
+        | Digits.Six d'      => six d' (go d')
+        | Digits.Seven d'    => seven d' (go d')
+        | Digits.Eight d'    => eight d' (go d')
+        | Digits.Nine d'     => nine d' (go d')
+        | Digits.Ten d'      => ten d' (go d')
+        | Digits.Eleven d'   => eleven d' (go d')
+        | Digits.Twelve d'   => twelve d' (go d')
+        | Digits.Thirteen d' => thirteen d' (go d')
+        | Digits.Fourteen d' => fourteen d' (go d')
+        | Digits.Fifteen d'  => fifteen d' (go d')
+        end.
 
 (* The same digits in the same order: [0x0F] and [0xF] differ. *)
 (* [Digits -> Digits -> Bool] *)
@@ -1211,7 +1211,7 @@ Proof.
         (modus aequans (Decimal.Digits.test.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso
         (modus aequans (Hexadecimal.Digits.test.reflection &h1 &h1),
-           (Identity.reflexivity &h1)).
+          (Identity.reflexivity &h1)).
 Qed.
 
 End test. (* test *)
@@ -1271,7 +1271,7 @@ Proof.
         (modus aequans (Decimal.Signed.test.reflection &d1 &d1), (Identity.reflexivity &d1)).
     + ipso
         (modus aequans (Hexadecimal.Signed.test.reflection &h1 &h1),
-           (Identity.reflexivity &h1)).
+          (Identity.reflexivity &h1)).
 Qed.
 
 End test. (* test *)
@@ -1329,10 +1329,10 @@ Proof.
     match &f1 with | d1 | h1 end; simpl in |- *.
     + ipso
         (modus aequans (Decimal.Fractional.test.reflection &d1 &d1),
-           (Identity.reflexivity &d1)).
+          (Identity.reflexivity &d1)).
     + ipso
         (modus aequans (Hexadecimal.Fractional.test.reflection &h1 &h1),
-           (Identity.reflexivity &h1)).
+          (Identity.reflexivity &h1)).
 Qed.
 
 End test. (* test *)

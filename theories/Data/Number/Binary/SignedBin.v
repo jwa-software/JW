@@ -59,15 +59,15 @@ Definition induction
       (forall (p : Bin), P (Positive p)) ->
       (forall (x : SignedBin), P x)
   := fun (P : SignedBin -> Prop)
-       (negative : forall (p : Bin), P (Negative p))
-       (zero : P Zero)
-       (positive : forall (p : Bin), P (Positive p))
-       (x : SignedBin) .
-       match x with
-       | Negative p => negative p
-       | Zero       => zero
-       | Positive p => positive p
-       end.
+      (negative : forall (p : Bin), P (Negative p))
+      (zero : P Zero)
+      (positive : forall (p : Bin), P (Positive p))
+      (x : SignedBin) .
+      match x with
+      | Negative p => negative p
+      | Zero       => zero
+      | Positive p => positive p
+      end.
 
 (* Short spellings for this module only: [Local] keeps them out of every file
  * that imports this one. [+ p] and [- p] are prefixes, distinct from the
@@ -173,7 +173,7 @@ Definition b0_difference := fun (a : Bin0) (b : Bin0) .
 (* [SignedBin -> SignedBin -> SignedBin] *)
 Definition add := fun (x : SignedBin) (y : SignedBin) .
   b0_difference (ramp x + ramp y)%b0
-                           (ramp (negate x) + ramp (negate y))%b0.
+                          (ramp (negate x) + ramp (negate y))%b0.
 
 (* The prefix [+ p] above is a separate notation and coexists with this one. *)
 Notation "x + y" := (add x y) (only parsing)
@@ -362,7 +362,7 @@ Proof.
     +
       simpl to_integer in &e.
       leibniz (Bin.conversion.injectivity
-                 (Integer.magnitude.negative.injectivity &e)) in |- *.
+                (Integer.magnitude.negative.injectivity &e)) in |- *.
       quod idem est.
     +
       simpl to_integer in &e.
@@ -391,7 +391,7 @@ Proof.
     +
       simpl to_integer in &e.
       leibniz (Bin.conversion.injectivity
-                 (Integer.magnitude.positive.injectivity &e)) in |- *.
+                (Integer.magnitude.positive.injectivity &e)) in |- *.
       quod idem est.
 Qed.
 
@@ -459,7 +459,7 @@ Proof.
       symm in |- *.
       ipso (modus aequans
               (Integer.difference.nat.negative.specification
-                 (Bin.to_nat &p) (Bin.to_nat &q) (Bin.to_nat &d)), &backward).
+                (Bin.to_nat &p) (Bin.to_nat &q) (Bin.to_nat &d)), &backward).
   -
     intro forward.
     match (Bin.diff &q &p) with | | | d end.
@@ -472,7 +472,7 @@ Proof.
       symm in |- *.
       ipso (modus aequans
               (Integer.difference.nat.zero.specification
-                 (Bin.to_nat &p) (Bin.to_nat &q)), &forward).
+                (Bin.to_nat &p) (Bin.to_nat &q)), &forward).
     +
       intro backward.
       leibniz <- &forward in &backward.
@@ -484,7 +484,7 @@ Proof.
     symm in |- *.
     ipso (modus aequans
             (Integer.difference.nat.positive.specification
-               (Bin.to_nat &p) (Bin.to_nat &q) (Bin.to_nat &d)), &forward).
+              (Bin.to_nat &p) (Bin.to_nat &q) (Bin.to_nat &d)), &forward).
 Qed.
 
 (* conversion.negation *)
@@ -994,7 +994,7 @@ Proof.
   leibniz (conversion.addition &x &y), (conversion.addition &x &z) in &f.
   ipso (conversion.injectivity
           (@Integer.addition.left.cancellation
-             (to_integer &x) (to_integer &y) (to_integer &z) &f)).
+            (to_integer &x) (to_integer &y) (to_integer &z) &f)).
 Qed.
 
 End left. (* addition.left *)
@@ -1035,7 +1035,7 @@ Proof.
   leibniz (conversion.addition &x &y), (conversion.addition &z &y) in &f.
   ipso (conversion.injectivity
           (@Integer.addition.right.cancellation
-             (to_integer &x) (to_integer &z) (to_integer &y) &f)).
+            (to_integer &x) (to_integer &z) (to_integer &y) &f)).
 Qed.
 
 End right. (* addition.right *)
@@ -1146,8 +1146,8 @@ Proof.
     leibniz (addition.commutativity &d &a), (addition.commutativity &d &c) in &second.
     ipso (modus aequans (conversion.order (&a + &b) (&c + &d)),
           (Integer.order.strict.transitivity
-             (modus aequans (conversion.order (&a + &b) (&a + &d)), &first)
-             (modus aequans (conversion.order (&a + &d) (&c + &d)), &second))).
+            (modus aequans (conversion.order (&a + &b) (&a + &d)), &first)
+            (modus aequans (conversion.order (&a + &d) (&c + &d)), &second))).
 Qed.
 
 End mixed. (* addition.order.mixed *)
@@ -1244,8 +1244,8 @@ Proof.
   intros x y z h1 h2.
   ipso (modus aequans (conversion.order &x &z),
         (Integer.order.strict.transitivity
-           (modus aequans (conversion.order &x &y), &h1)
-           (modus aequans (conversion.order &y &z), &h2))).
+          (modus aequans (conversion.order &x &y), &h1)
+          (modus aequans (conversion.order &y &z), &h2))).
 Qed.
 
 End strict. (* order.strict *)
@@ -1647,7 +1647,7 @@ Theorem addition
 Proof.
   intros x y z.
   let proof d := Integer.multiplication.distributivity.over.addition
-                   (to_integer &x) (to_integer &y) (to_integer &z).
+                  (to_integer &x) (to_integer &y) (to_integer &z).
   match &d with | l r end.
   divide et impera.
   -
@@ -1690,7 +1690,7 @@ Proof.
   leibniz (conversion.multiplication &k &x), (conversion.multiplication &k &y) in &f.
   ipso (conversion.injectivity
           (Integer.multiplication.cancellation (to_integer &k) (to_integer &x) (to_integer &y)
-             &m &f)).
+            &m &f)).
 Qed.
 
 (* multiplication.magnitude *)
@@ -1997,7 +1997,7 @@ Proof.
     let proof below :=
       modus aequans &negated_reversed,
         (modus aequans (order.negation.strict.reversal &x &y),
-           (modus aequans &strict_reversed, &reversed)).
+          (modus aequans &strict_reversed, &reversed)).
     leibniz (comparison.antisymmetry (negate &x) (negate &y)), &below in |- *.
     simpl in |- *.
     quod idem est.

@@ -59,13 +59,13 @@ Definition induction
         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := fun (P : Json -> Prop) (null : P Json.Null)
-       (boolean : forall (b : Bool), P (Json.Boolean b))
-       (number : forall (mantissa : SignedBin) (exponent : SignedBin),
-         P (Json.Number mantissa exponent))
-       (string : forall (s : Utf8Str), P (Json.String s))
-       (array : forall (l : List Json), List.All P l -> P (Json.Array l))
-       (object : forall (l : List (Utf8Str * Json)),
-         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) .
+      (boolean : forall (b : Bool), P (Json.Boolean b))
+      (number : forall (mantissa : SignedBin) (exponent : SignedBin),
+        P (Json.Number mantissa exponent))
+      (string : forall (s : Utf8Str), P (Json.String s))
+      (array : forall (l : List Json), List.All P l -> P (Json.Array l))
+      (object : forall (l : List (Utf8Str * Json)),
+        List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) .
       fix go (j : Json) : P j :=
         match j with
         | Json.Null                     => null
@@ -88,8 +88,8 @@ Definition induction
                   | p :: l' =>
                       Conjunction.introduction
                         (match p as q return P (Product.second q) with
-                         | Product.introduction _ v => go v
-                         end)
+                          | Product.introduction _ v => go v
+                          end)
                         (all l')
                   end) l)
         end.
@@ -246,9 +246,9 @@ Definition escape := fun (c : Utf8) .
 (* [Utf8Str -> Utf8Str] *)
 Definition quote := fun (s : Utf8Str) .
   ("""" ++
-   List.fold_right (fun (c : Utf8) (rest : Utf8Str) . escape c ++ rest) Utf8Str.empty
-     (Utf8Str.to_list s)
-   ++ """")%u8.
+    List.fold_right (fun (c : Utf8) (rest : Utf8Str) . escape c ++ rest) Utf8Str.empty
+      (Utf8Str.to_list s)
+    ++ """")%u8.
 
 (* The JSON text of [j], with no whitespace: an array's elements and an
  * object's members in their order, a number as its mantissa followed, when
@@ -278,7 +278,7 @@ Fixpoint to_utf8_str (j : Json) : Utf8Str :=
   | Json.Array []       => "[]"%u8
   | Json.Array (a :: l) =>
       ("[" ++ to_utf8_str a ++
-       (fix others (l : List Json) : Utf8Str :=
+        (fix others (l : List Json) : Utf8Str :=
           match l with
           | []      => "]"%u8
           | b :: l' => ("," ++ to_utf8_str b ++ others l')%u8
@@ -286,18 +286,18 @@ Fixpoint to_utf8_str (j : Json) : Utf8Str :=
   | Json.Object []       => "{}"%u8
   | Json.Object (p :: l) =>
       ("{" ++
-       match p with
-       | Product.introduction n v => (quote n ++ ":" ++ to_utf8_str v)%u8
-       end ++
-       (fix others (l : List (Utf8Str * Json)) : Utf8Str :=
+        match p with
+        | Product.introduction n v => (quote n ++ ":" ++ to_utf8_str v)%u8
+        end ++
+        (fix others (l : List (Utf8Str * Json)) : Utf8Str :=
           match l with
           | []      => "}"%u8
           | q :: l' =>
               ("," ++
-               match q with
-               | Product.introduction n v => (quote n ++ ":" ++ to_utf8_str v)%u8
-               end ++
-               others l')%u8
+                match q with
+                | Product.introduction n v => (quote n ++ ":" ++ to_utf8_str v)%u8
+                end ++
+                others l')%u8
           end) l)%u8
   end.
 
@@ -1302,20 +1302,20 @@ Proof.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
         -- intro e.
-           let proof ee := modus aequans &rx, &e.
-           leibniz &em, &ee in |- *.
-           quod idem est.
+          let proof ee := modus aequans &rx, &e.
+          leibniz &em, &ee in |- *.
+          quod idem est.
         -- intro e.
-           match (number.injectivity &e) with | _ ee end.
-           ipso (modus aequans &rx, &ee).
+          match (number.injectivity &e) with | _ ee end.
+          ipso (modus aequans &rx, &ee).
       * simpl in |- *.
         divide et impera.
         -- intro e.
-           ex &e quodlibet.
+          ex &e quodlibet.
         -- intro e.
-           match (number.injectivity &e) with | em _ end.
-           let proof t := modus aequans &rm, &em.
-           ex &t quodlibet.
+          match (number.injectivity &e) with | em _ end.
+          let proof t := modus aequans &rm, &em.
+          ex &t quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1365,7 +1365,7 @@ Proof.
         ipso
           (List.quantification.all.monotonicity
             (fun (p : Utf8Str * Json)
-               (h : forall (k : Json),
+              (h : forall (k : Json),
                       test (Product.second p) k = true <-> Product.second p = k) .
               Product.test.local.reflection (Utf8Str.eq, test)%product p
                 (fun (n : Utf8Str) .
@@ -1879,18 +1879,18 @@ Proof.
         ex &e quodlibet.
       * match (is_byte &s 0x2d%byte) with | | end.
         -- match (reading.digits.nonempty.consumption _ &l'' _ _ &e) with | introduction p ep end.
-           exists (&c :: &s :: &p).
-           simpl in |- *.
-           leibniz <- &ep in |- *.
-           quod idem est.
+          exists (&c :: &s :: &p).
+          simpl in |- *.
+          leibniz <- &ep in |- *.
+          quod idem est.
         -- match (is_byte &s 0x2b%byte) with | | end.
-           ++ match (reading.digits.nonempty.consumption _ &l'' _ _ &e) with
+          ++ match (reading.digits.nonempty.consumption _ &l'' _ _ &e) with
               | introduction p ep end.
               exists (&c :: &s :: &p).
               simpl in |- *.
               leibniz <- &ep in |- *.
               quod idem est.
-           ++ match (reading.digits.nonempty.consumption _ (&s :: &l'') _ _ &e) with
+          ++ match (reading.digits.nonempty.consumption _ (&s :: &l'') _ _ &e) with
               | introduction p ep end.
               exists (&c :: &p).
               simpl in |- *.
@@ -2383,7 +2383,7 @@ Proof.
       * ex &e quodlibet.
       * match (unescape &x) with | | c' end.
         -- match (is_byte &x 0x75%byte) with | | end.
-           ++ match &l1 with | | h3 l2 end.
+          ++ match &l1 with | | h3 l2 end.
               { ex &e quodlibet. }
               match &l2 with | | h2 l3 end.
               { ex &e quodlibet. }
@@ -2396,66 +2396,66 @@ Proof.
               match ((Bin0.le 1101100000000000%b0 &high && Bin0.le &high 1101101111111111%b0)%bool)
               with | | end.
               ** match &l5 with | | b l6 end.
-                 { ex &e quodlibet. }
-                 match &l6 with | | u l7 end.
-                 { ex &e quodlibet. }
-                 match &l7 with | | k3 l8 end.
-                 { ex &e quodlibet. }
-                 match &l8 with | | k2 l9 end.
-                 { ex &e quodlibet. }
-                 match &l9 with | | k1 l10 end.
-                 { ex &e quodlibet. }
-                 match &l10 with | | k0 l11 end.
-                 { ex &e quodlibet. }
-                 match ((is_byte &b 0x5c%byte && is_byte &u 0x75%byte)%bool) with | | end.
-                 { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
-                   { ex &e quodlibet. }
-                   match
-                     ((Bin0.le 1101110000000000%b0 &low && Bin0.le &low 1101111111111111%b0)%bool)
-                   with | | end.
-                   { match
-                       (reading.characters.consumption.decoding _ &l11 &cs &r
-                         (fun (cs' : List Utf8) (r' : List Utf8) .
-                           &IH &l11
-                             (Exists.introduction
-                               (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
-                                 :: &k3 :: &k2 :: &k1 :: &k0 :: [])
-                               (Identity.reflexivity _))
-                             cs' r')
-                         &e)
-                     with | introduction p ep end.
-                     exists
-                       (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
-                         :: &k3 :: &k2 :: &k1 :: &k0 :: &p).
-                     simpl in |- *.
-                     leibniz <- &ep in |- *.
-                     quod idem est. }
-                   ex &e quodlibet. }
-                 ex &e quodlibet.
+                { ex &e quodlibet. }
+                match &l6 with | | u l7 end.
+                { ex &e quodlibet. }
+                match &l7 with | | k3 l8 end.
+                { ex &e quodlibet. }
+                match &l8 with | | k2 l9 end.
+                { ex &e quodlibet. }
+                match &l9 with | | k1 l10 end.
+                { ex &e quodlibet. }
+                match &l10 with | | k0 l11 end.
+                { ex &e quodlibet. }
+                match ((is_byte &b 0x5c%byte && is_byte &u 0x75%byte)%bool) with | | end.
+                { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
+                  { ex &e quodlibet. }
+                  match
+                    ((Bin0.le 1101110000000000%b0 &low && Bin0.le &low 1101111111111111%b0)%bool)
+                  with | | end.
+                  { match
+                      (reading.characters.consumption.decoding _ &l11 &cs &r
+                        (fun (cs' : List Utf8) (r' : List Utf8) .
+                          &IH &l11
+                            (Exists.introduction
+                              (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
+                                :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                              (Identity.reflexivity _))
+                            cs' r')
+                        &e)
+                    with | introduction p ep end.
+                    exists
+                      (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
+                        :: &k3 :: &k2 :: &k1 :: &k0 :: &p).
+                    simpl in |- *.
+                    leibniz <- &ep in |- *.
+                    quod idem est. }
+                  ex &e quodlibet. }
+                ex &e quodlibet.
               ** match
-                   (reading.characters.consumption.decoding _ &l5 &cs &r
-                     (fun (cs' : List Utf8) (r' : List Utf8) .
-                       &IH &l5
-                         (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
-                           (Identity.reflexivity _))
-                         cs' r')
-                     &e)
-                 with | introduction p ep end.
-                 exists (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &p).
-                 simpl in |- *.
-                 leibniz <- &ep in |- *.
-                 quod idem est.
-           ++ ex &e quodlibet.
+                  (reading.characters.consumption.decoding _ &l5 &cs &r
+                    (fun (cs' : List Utf8) (r' : List Utf8) .
+                      &IH &l5
+                        (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
+                          (Identity.reflexivity _))
+                        cs' r')
+                    &e)
+                with | introduction p ep end.
+                exists (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &p).
+                simpl in |- *.
+                leibniz <- &ep in |- *.
+                quod idem est.
+          ++ ex &e quodlibet.
         -- match
-             (reading.characters.consumption.prepending &c' &l1 &cs &r
-               (fun (cs' : List Utf8) (r' : List Utf8) .
-                 &IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) cs' r')
-               &e)
-           with | introduction p ep end.
-           exists (&c0 :: &x :: &p).
-           simpl in |- *.
-           leibniz <- &ep in |- *.
-           quod idem est.
+            (reading.characters.consumption.prepending &c' &l1 &cs &r
+              (fun (cs' : List Utf8) (r' : List Utf8) .
+                &IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) cs' r')
+              &e)
+          with | introduction p ep end.
+          exists (&c0 :: &x :: &p).
+          simpl in |- *.
+          leibniz <- &ep in |- *.
+          quod idem est.
     + match (is_control &c0) with | | end.
       * ex &e quodlibet.
       * match
@@ -2588,16 +2588,16 @@ Proof.
     + match (read_literal (Utf8Str.to_list "false"%u8) &l) with | | r' end |- E''.
       * match (read_string &l) with | | q end |- Es.
         -- match (read_number &l) with | | q end |- En.
-           ++ ex &e quodlibet.
-           ++ match &q with | n r' end.
+          ++ ex &e quodlibet.
+          ++ match &q with | n r' end.
               match &n with | m x end.
               match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso (reading.number.consumption &l (&m, &x)%product &r' &En).
         -- match &q with | s r' end.
-           match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
-           leibniz <- &er in |- *.
-           ipso (reading.string.consumption &l &s &r' &Es).
+          match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+          leibniz <- &er in |- *.
+          ipso (reading.string.consumption &l &s &r' &Es).
       * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
         leibniz <- &er in |- *.
         ipso (reading.literal.consumption _ &l &r' &E'').
@@ -2687,7 +2687,7 @@ Proof.
       in |- *.
     leibniz
       (&Pa &f ("]"%u8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
-         (Identity.reflexivity _))
+        (Identity.reflexivity _))
       in |- *.
     simpl in |- *.
     quod idem est.
@@ -2715,7 +2715,7 @@ Proof.
         in |- *.
       leibniz
         (&Pa &f (","%u8c :: &X') (Identity.reflexivity _) (Identity.reflexivity _)
-           (Identity.reflexivity _))
+          (Identity.reflexivity _))
         in |- *.
       leibniz
         (fuel.concatenation &f (Utf8Str.to_list (to_utf8_str &a)) (","%u8c :: &X')),
@@ -2725,7 +2725,7 @@ Proof.
       ipso
         (congru (Option.map (Product.map_first (fun (vs : List Json) . &a :: vs))),
           (&IH &all' &b &Pb (Nat.Successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))))
-             &l &X' &H0)).
+            &l &X' &H0)).
 Qed.
 
 End elements. (* reading.elements *)
@@ -2881,9 +2881,9 @@ Proof.
         (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
           (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
         <- (fuel.successor (fuel_for &f (Utf8Str.to_list (quote &n)))
-             (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
+            (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
         <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n))))
-             (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l))
+            (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l))
         in |- *.
       ipso
         (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n)))))
@@ -2930,9 +2930,9 @@ Proof.
           (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
             (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
           <- (fuel.successor (fuel_for &f (Utf8Str.to_list (quote &n)))
-               (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
+              (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
           <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n))))
-               (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))
+              (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))
           in |- *.
         ipso
           (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n)))))
@@ -3071,55 +3071,55 @@ Proof.
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (is_byte &c 0x5b%byte) with | | end.
         -- let proof w0 := reading.whitespace.consumption &r0.
-           match (skip_whitespace &r0) with | | d r1 end.
-           ++ ex &e quodlibet.
-           ++ match (is_byte &d 0x5d%byte) with | | end.
+          match (skip_whitespace &r0) with | | d r1 end.
+          ++ ex &e quodlibet.
+          ++ match (is_byte &d 0x5d%byte) with | | end.
               ** match (Product.introduction.injectivity (Option.some.injectivity &e)) with
-                 | _ er end.
-                 leibniz <- &er in |- *.
-                 ipso
-                   (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
-                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
-                       (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
-                         (Exists.introduction (&d :: []) (Identity.reflexivity _))))).
+                | _ er end.
+                leibniz <- &er in |- *.
+                ipso
+                  (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
+                    (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
+                      (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
+                        (Exists.introduction (&d :: []) (Identity.reflexivity _))))).
               ** match (read_elements_with_fuel &f' &r0) with | | q end |- E.
-                 { simpl in &e.
-                   ex &e quodlibet. }
-                 match &q with | vs r2 end.
-                 simpl in &e.
-                 match (Product.introduction.injectivity (Option.some.injectivity &e)) with
-                 | _ er end.
-                 leibniz <- &er in |- *.
-                 ipso
-                   (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
-                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
-                       (&IE &r0 &vs &r2 &E))).
+                { simpl in &e.
+                  ex &e quodlibet. }
+                match &q with | vs r2 end.
+                simpl in &e.
+                match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                | _ er end.
+                leibniz <- &er in |- *.
+                ipso
+                  (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
+                    (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
+                      (&IE &r0 &vs &r2 &E))).
         -- match (is_byte &c 0x7b%byte) with | | end.
-           ++ let proof w0 := reading.whitespace.consumption &r0.
+          ++ let proof w0 := reading.whitespace.consumption &r0.
               match (skip_whitespace &r0) with | | d r1 end.
               ** ex &e quodlibet.
               ** match (is_byte &d 0x7d%byte) with | | end.
-                 { match (Product.introduction.injectivity (Option.some.injectivity &e)) with
-                   | _ er end.
-                   leibniz <- &er in |- *.
-                   ipso
-                     (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
-                       (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
-                         (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
-                           (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
-                 match (read_members_with_fuel &f' &r0) with | | q end |- E.
-                 { simpl in &e.
-                   ex &e quodlibet. }
-                 match &q with | ms r2 end.
-                 simpl in &e.
-                 match (Product.introduction.injectivity (Option.some.injectivity &e)) with
-                 | _ er end.
-                 leibniz <- &er in |- *.
-                 ipso
-                   (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
-                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
-                       (&IM &r0 &ms &r2 &E))).
-           ++ ipso
+                { match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                  | _ er end.
+                  leibniz <- &er in |- *.
+                  ipso
+                    (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
+                      (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
+                        (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
+                          (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
+                match (read_members_with_fuel &f' &r0) with | | q end |- E.
+                { simpl in &e.
+                  ex &e quodlibet. }
+                match &q with | ms r2 end.
+                simpl in &e.
+                match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                | _ er end.
+                leibniz <- &er in |- *.
+                ipso
+                  (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
+                    (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
+                      (&IM &r0 &ms &r2 &E))).
+          ++ ipso
                 (List.concatenation.suffix.transitivity &l (&c :: &r0) &r &w
                   (reading.primitive.consumption (&c :: &r0) &v &r &e)).
     + divide et impera.
@@ -3136,24 +3136,24 @@ Proof.
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (is_byte &c 0x2c%byte) with | | end.
         -- match (read_elements_with_fuel &f' &r1) with | | q' end |- E'.
-           { simpl in &e.
-             ex &e quodlibet. }
-           match &q' with | vs' r2 end.
-           simpl in &e.
-           match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
-           leibniz <- &er in |- *.
-           ipso
-             (List.concatenation.suffix.transitivity &l &r0 &r2 &w
-               (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r2 &w0
-                 (List.concatenation.suffix.transitivity (&c :: &r1) &r1 &r2 &w1
-                   (&IE &r1 &vs' &r2 &E')))).
+          { simpl in &e.
+            ex &e quodlibet. }
+          match &q' with | vs' r2 end.
+          simpl in &e.
+          match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+          leibniz <- &er in |- *.
+          ipso
+            (List.concatenation.suffix.transitivity &l &r0 &r2 &w
+              (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r2 &w0
+                (List.concatenation.suffix.transitivity (&c :: &r1) &r1 &r2 &w1
+                  (&IE &r1 &vs' &r2 &E')))).
         -- match (is_byte &c 0x5d%byte) with | | end.
-           ++ match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+          ++ match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso
                 (List.concatenation.suffix.transitivity &l &r0 &r1 &w
                   (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1)).
-           ++ ex &e quodlibet.
+          ++ ex &e quodlibet.
       * intros l ms r e.
         simpl in &e.
         let proof w := reading.whitespace.consumption &l.
@@ -3162,7 +3162,7 @@ Proof.
         match &q with | n r0 end.
         let proof a0
           := List.concatenation.suffix.transitivity &l (skip_whitespace &l) &r0 &w
-               (reading.string.consumption (skip_whitespace &l) &n &r0 &Es).
+              (reading.string.consumption (skip_whitespace &l) &n &r0 &Es).
         let proof w0 := reading.whitespace.consumption &r0.
         match (skip_whitespace &r0) with | | c r1 end.
         { ex &e quodlibet. }
@@ -3170,23 +3170,23 @@ Proof.
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         let proof a1
           := List.concatenation.suffix.transitivity &l &r0 &r1 &a0
-               (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
+              (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
         match (is_byte &c 0x3a%byte) with | | end.
         -- match (read_value_with_fuel &f' &r1) with | | q' end |- Ev.
-           { ex &e quodlibet. }
-           match &q' with | v r2 end.
-           let proof a2
-             := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
-           let proof w2 := reading.whitespace.consumption &r2.
-           match (skip_whitespace &r2) with | | d r3 end.
-           { ex &e quodlibet. }
-           let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
-             := Exists.introduction (&d :: []) (Identity.reflexivity _).
-           let proof a3
-             := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
+          { ex &e quodlibet. }
+          match &q' with | v r2 end.
+          let proof a2
+            := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
+          let proof w2 := reading.whitespace.consumption &r2.
+          match (skip_whitespace &r2) with | | d r3 end.
+          { ex &e quodlibet. }
+          let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
+            := Exists.introduction (&d :: []) (Identity.reflexivity _).
+          let proof a3
+            := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
                   (List.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
-           match (is_byte &d 0x2c%byte) with | | end.
-           ++ match (read_members_with_fuel &f' &r3) with | | q'' end |- Em.
+          match (is_byte &d 0x2c%byte) with | | end.
+          ++ match (read_members_with_fuel &f' &r3) with | | q'' end |- Em.
               { simpl in &e.
                 ex &e quodlibet. }
               match &q'' with | ms' r4 end.
@@ -3194,11 +3194,11 @@ Proof.
               match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso (List.concatenation.suffix.transitivity &l &r3 &r4 &a3 (&IM &r3 &ms' &r4 &Em)).
-           ++ match (is_byte &d 0x7d%byte) with | | end.
+          ++ match (is_byte &d 0x7d%byte) with | | end.
               ** match (Product.introduction.injectivity (Option.some.injectivity &e)) with
-                 | _ er end.
-                 leibniz <- &er in |- *.
-                 ipso &a3.
+                | _ er end.
+                leibniz <- &er in |- *.
+                ipso &a3.
               ** ex &e quodlibet.
         -- ex &e quodlibet.
 Qed.
@@ -3417,15 +3417,15 @@ Proof.
         match &X with | | x X1 end.
         -- ex &eX quodlibet.
         -- match (List.cons.injectivity &eX) with | ex _ end.
-           leibniz <- &ex in &H0 |- *.
-           leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%u8c :: &X1)) in |- *.
-           leibniz
-             (reading.value.opening.object (Nat.Successor (fuel_for &f (""""%u8c :: &X1))) &X1)
-             in |- *.
-           leibniz
-             (reading.members.inversion &ms' &all' &n &w &Pw &f &l (""""%u8c :: &X1) &H0)
-             in |- *.
-           ipso (Identity.reflexivity _).
+          leibniz <- &ex in &H0 |- *.
+          leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%u8c :: &X1)) in |- *.
+          leibniz
+            (reading.value.opening.object (Nat.Successor (fuel_for &f (""""%u8c :: &X1))) &X1)
+            in |- *.
+          leibniz
+            (reading.members.inversion &ms' &all' &n &w &Pw &f &l (""""%u8c :: &X1) &H0)
+            in |- *.
+          ipso (Identity.reflexivity _).
 Qed.
 
 (* Each reader gives one answer on every fuel from [fuel_for Nat.One s] on;
@@ -3540,7 +3540,7 @@ Proof.
   - match &q with | n r end.
     let proof a0
       := List.concatenation.suffix.transitivity (&c0 :: &l0) (skip_whitespace (&c0 :: &l0)) &r
-           &w (reading.string.consumption (skip_whitespace (&c0 :: &l0)) &n &r &Es).
+          &w (reading.string.consumption (skip_whitespace (&c0 :: &l0)) &n &r &Es).
     let proof w0 := reading.whitespace.consumption &r.
     match (skip_whitespace &r) with | | c r' end.
     + quod idem est.
@@ -3557,7 +3557,7 @@ Proof.
       leibniz <- (fuel.successor (Nat.Successor (fuel_for &g &q0)) &r') in |- *.
       leibniz
         (&V (Nat.Successor (Nat.Successor (fuel_for &g &q0)))
-           (Nat.Successor (Nat.Successor (fuel_for &f &q0))))
+          (Nat.Successor (Nat.Successor (fuel_for &f &q0))))
         in |- *.
       match
         (read_value_with_fuel (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r')
@@ -3573,42 +3573,42 @@ Proof.
         match (skip_whitespace &r2) with | | d r3 end.
         -- quod idem est.
         -- match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
-           | introduction q1 e1 end.
-           let proof below
-             := List.concatenation.suffix.transitivity &l0 &r' &r3
+          | introduction q1 e1 end.
+          let proof below
+            := List.concatenation.suffix.transitivity &l0 &r' &r3
                   (Exists.introduction &q0 &e0)
                   (List.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
                     (Exists.introduction &q1 &e1)
                     (Exists.introduction (&d :: []) (Identity.reflexivity _))).
-           match (&IH &r3 &below) with | _ EM end.
-           match &EM with | _ M end.
-           leibniz &e1 in |- *.
-           leibniz
-             (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1
+          match (&IH &r3 &below) with | _ EM end.
+          match &EM with | _ M end.
+          leibniz &e1 in |- *.
+          leibniz
+            (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1
                 (&d :: &r3)),
-             (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1
+            (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1
                 (&d :: &r3))
-             in |- *.
-           leibniz
-             (fuel.unfolding (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1)
+            in |- *.
+          leibniz
+            (fuel.unfolding (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1)
                 &d &r3),
-             (fuel.unfolding (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1)
+            (fuel.unfolding (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1)
                 &d &r3)
-             in |- *.
-           leibniz
-             <- (fuel.successor
+            in |- *.
+          leibniz
+            <- (fuel.successor
                   (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1) &r3),
-             <- (fuel.successor
+            <- (fuel.successor
                   (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1) &r3)
-             in |- *.
-           leibniz
-             (&M
-               (Nat.Successor
-                 (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1))
-               (Nat.Successor
-                 (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1)))
-             in |- *.
-           quod idem est.
+            in |- *.
+          leibniz
+            (&M
+              (Nat.Successor
+                (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1))
+              (Nat.Successor
+                (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1)))
+            in |- *.
+          quod idem est.
 Qed.
 
 End invariance. (* reading.value.invariance *)
@@ -3637,10 +3637,10 @@ Proof.
         match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
       * divide et impera.
         -- intros f g.
-           match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
+          match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
         -- intros f g.
-           simpl in |- *.
-           quod idem est.
+          simpl in |- *.
+          quod idem est.
     + simpl in &e.
       ex &e quodlibet.
   - intros s h.
@@ -3702,7 +3702,7 @@ Proof.
   leibniz <- (List.concatenation.right.identity (Utf8Str.to_list (to_utf8_str &v))) in |- *.
   leibniz
     (reading.value.inversion &v Nat.One [] (Identity.reflexivity _) (Identity.reflexivity _)
-       (Identity.reflexivity _))
+      (Identity.reflexivity _))
     in |- *.
   ipso (Identity.reflexivity _).
 Qed.

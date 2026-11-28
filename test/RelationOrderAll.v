@@ -9,20 +9,20 @@ Definition relation_order_all_delivers
       StrictPartialOrder R -> StrictTotalOrder R -> PartialOrder R -> TotalOrder R
       -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
-       (_ : StrictPartialOrder R) (_ : StrictTotalOrder R) (_ : PartialOrder R)
-       (_ : TotalOrder R) (_ : ~ Falsum) . I.
+      (_ : StrictPartialOrder R) (_ : StrictTotalOrder R) (_ : PartialOrder R)
+      (_ : TotalOrder R) (_ : ~ Falsum) . I.
 
 Definition relation_order_all_delivers_trichotomy
   : forall (A : Type) (R : A -> A -> Prop) (s : StrictTotalOrder R) (x : A) (y : A),
       R x y \/ x = y \/ R y x
   := fun (A : Type) (R : A -> A -> Prop) (s : StrictTotalOrder R) (x : A) (y : A) .
-       Trichotomous.trichotomy x y.
+      Trichotomous.trichotomy x y.
 
 Definition relation_order_all_delivers_projections
   : forall (A : Type) (R : A -> A -> Prop) (t : TotalOrder R) (x : A) (y : A),
       R x y \/ R y x
   := fun (A : Type) (R : A -> A -> Prop) (t : TotalOrder R) (x : A) (y : A) .
-       Total.totality x y.
+      Total.totality x y.
 
 Definition relation_order_all_delivers_partial_order_reflexivity
   : forall (A : Type) (R : A -> A -> Prop) (p : PartialOrder R) (x : A), R x x

@@ -40,18 +40,18 @@ Parameter injectivity
 Parameter addition
   : forall (x : T) (y : T),
       (to_b0 (add x y)
-       = (to_b0 x + to_b0 y) %. modulus)%b0.
+        = (to_b0 x + to_b0 y) %. modulus)%b0.
 Parameter subtraction
   : forall (x : T) (y : T),
       ((to_b0 (sub x y) + to_b0 y) %. modulus
-       = to_b0 x)%b0.
+        = to_b0 x)%b0.
 Parameter negation
   : forall (x : T),
       ((to_b0 (negate x) + to_b0 x) %. modulus = 0)%b0.
 Parameter multiplication
   : forall (x : T) (y : T),
       (to_b0 (mul x y)
-       = (to_b0 x * to_b0 y) %. modulus)%b0.
+        = (to_b0 x * to_b0 y) %. modulus)%b0.
 
 End conversion. (* conversion *)
 

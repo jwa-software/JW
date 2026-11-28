@@ -26,7 +26,7 @@ Module Falsum.
 Definition induction
   : forall (P : Falsum -> Prop) (f : Falsum), P f
   := fun (P : Falsum -> Prop) (f : Falsum) .
-       match f with end.
+      match f with end.
 
 (* Ex falso: a proof of [Falsum] proves anything, since there is no case to
  * handle.

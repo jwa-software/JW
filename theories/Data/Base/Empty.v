@@ -26,7 +26,7 @@ Abbreviation Empty := T.
 Definition induction
   : forall (P : Empty -> Prop) (e : Empty), P e
   := fun (P : Empty -> Prop) (e : Empty) .
-       match e with | end.
+      match e with | end.
 
 (* From nothing, anything: the [Type]-level counterpart of [Falsum.elimination]. *)
 (* [forall (A : Type), Empty -> A] *)

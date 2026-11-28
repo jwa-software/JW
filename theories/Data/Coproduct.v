@@ -47,17 +47,17 @@ Definition induction
       (forall (b : B), P (Coproduct.introduction_right b)) ->
       forall (cp : Coproduct A B), P cp
   := fun (A : Type) (B : Type) (P : Coproduct A B -> Prop)
-       (left  : forall (a : A), P (Coproduct.introduction_left a))
-       (right : forall (b : B), P (Coproduct.introduction_right b))
-       (cp : Coproduct A B) .
-       match cp with
-       | Coproduct.introduction_left  a => left  a
-       | Coproduct.introduction_right b => right b
-       end.
+      (left  : forall (a : A), P (Coproduct.introduction_left a))
+      (right : forall (b : B), P (Coproduct.introduction_right b))
+      (cp : Coproduct A B) .
+      match cp with
+      | Coproduct.introduction_left  a => left  a
+      | Coproduct.introduction_right b => right b
+      end.
 
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> (B -> C) -> Coproduct A B -> C] *)
 Definition copair := fun {A : Type} {B : Type} {C : Type}
-                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
+                      (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
   match cp return C with
   | Coproduct.left  a => f a
   | Coproduct.right b => g b
@@ -72,7 +72,7 @@ Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
 
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> Coproduct A B -> Coproduct C B] *)
 Definition map_left := fun {A : Type} {B : Type} {C : Type}
-                         (f : A -> C) (cp : Coproduct A B) .
+                        (f : A -> C) (cp : Coproduct A B) .
   match cp return Coproduct C B with
   | Coproduct.left  a => Coproduct.left  (f a)
   | Coproduct.right b => Coproduct.right b
@@ -103,8 +103,8 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
  *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
 Definition test := fun {A : Type} {B : Type}
-                     (tester : (A -> A -> Bool) * (B -> B -> Bool))
-                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
+                    (tester : (A -> A -> Bool) * (B -> B -> Bool))
+                    (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
   | Coproduct.introduction_left a1,  Coproduct.introduction_left a2  =>
       Product.first tester a1 a2
@@ -158,7 +158,7 @@ Theorem injectivity
 Proof.
   intros A B b1 b2 e.
   let f := fun (cp : Coproduct A B) .
-             match cp with | Coproduct.left _ => b1 | Coproduct.right y => y end.
+            match cp with | Coproduct.left _ => b1 | Coproduct.right y => y end.
   congru f, e |- e'.
   simpl in e'.
   ipso e'.

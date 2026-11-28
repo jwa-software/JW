@@ -37,15 +37,15 @@ Notation "A _\/_ B" := (Sejunction A B)
  *)
 Notation "'sejoin' a , b"
     := (ltac2:(Control.once_plus
-                 (fun () => Control.refine (fun () =>
+                (fun () => Control.refine (fun () =>
                     constr:(Sejunction.introduction_left $preterm:a $preterm:b)))
-                 (fun _ => Control.once_plus
+                (fun _ => Control.once_plus
                     (fun () => Control.refine (fun () =>
-                       constr:(Sejunction.introduction_right $preterm:a $preterm:b)))
+                      constr:(Sejunction.introduction_right $preterm:a $preterm:b)))
                     (fun _ => Control.zero (Tactic_failure (Some (Message.concat
-                       (Message.of_string
+                      (Message.of_string
                           "sejoin: give a proof of one side and a refutation of the other,")
-                       (Message.of_string " as in sejoin a, nb or sejoin na, b"))))))))
+                      (Message.of_string " as in sejoin a, nb or sejoin na, b"))))))))
   (only parsing).
 
 Theorem commutativity

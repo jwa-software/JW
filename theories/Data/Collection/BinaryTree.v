@@ -52,8 +52,8 @@ Definition induction
         forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) ->
       (forall (t : BinaryTree A), P t)
   := fun (A : Type) (P : BinaryTree A -> Prop) (base : P Leaf)
-       (step : forall (l : BinaryTree A), P l ->
-         forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) .
+      (step : forall (l : BinaryTree A), P l ->
+        forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) .
       fix go (t : BinaryTree A) : P t :=
         match t with
         | Leaf       => base
@@ -360,7 +360,7 @@ Proof.
       * match &h' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
         -- modus aequans &IHl, &m |- m'.
-           ipso (disjoin &m', _).
+          ipso (disjoin &m', _).
     + intro h.
       match &h with | m | h' end.
       * modus aequans &IHl, &m |- m'.
@@ -368,7 +368,7 @@ Proof.
       * match &h' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
         -- modus aequans &IHr, &m |- m'.
-           ipso (disjoin &m', _).
+          ipso (disjoin &m', _).
 Qed.
 
 End preservation. (* mirroring.preservation *)
@@ -481,7 +481,7 @@ Proof.
       * match &d' with | e | m end.
         -- ipso (disjoin _, (disjoin &e, _)).
         -- modus aequans &IHr, &m |- m'.
-           ipso (disjoin _, (disjoin _, &m')).
+          ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
 (* conversion.all *)
@@ -560,7 +560,7 @@ Proof.
       * match &d' with | pa | m end.
         -- ipso (disjoin _, (disjoin &pa, _)).
         -- modus aequans &IHr, &m |- m'.
-           ipso (disjoin _, (disjoin _, &m')).
+          ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
 End conversion. (* conversion *)
@@ -745,8 +745,8 @@ Existing Instance BinaryTree.discernible.
 Instance BinaryTree_functor
   : Functor BinaryTree :=
   {| Functor.map := fun (A : Type) (B : Type) . BinaryTree.map
-  ; Functor.identity := BinaryTree.mapping.identity
-  ; Functor.composition := BinaryTree.mapping.composition |}.
+   ; Functor.identity := BinaryTree.mapping.identity
+   ; Functor.composition := BinaryTree.mapping.composition |}.
 
 Instance BinaryTree_sized
   : Sized BinaryTree :=

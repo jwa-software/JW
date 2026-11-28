@@ -221,7 +221,7 @@ Proof.
     let proof hx
       : SourceByte.to_byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
       := SourceByte.conversion.byte.retraction
-           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
+          (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
     simpl in |- *.
     leibniz &hx in |- *.
@@ -238,11 +238,11 @@ Proof.
       : SourceByte.to_byte &x1
         = Byte.introduction 1 1 0 0 0 0 1 &b6
       := SourceByte.conversion.byte.retraction
-           (Byte.introduction 1 1 0 0 0 0 1 &b6).
+          (Byte.introduction 1 1 0 0 0 0 1 &b6).
     let proof hx2
       : SourceByte.to_byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
       := SourceByte.conversion.byte.retraction
-           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
+          (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.
     simpl in |- *.
@@ -278,8 +278,8 @@ Proof.
             [] (&c :: &cs')
           = Ascii.to_source_bytes &c
             ++ List.fold_right
-                 (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
-                 [] &cs'.
+                (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
+                [] &cs'.
       {
         simpl in |- *.
         quod idem est.
@@ -572,8 +572,8 @@ End comparison. (* comparison *)
 Instance comparable
   : Comparable compare LessThan :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End AsciiStr. (* AsciiStr *)
 
@@ -604,4 +604,4 @@ Instance AsciiStr_concat_monoid
   : Monoid AsciiStr.concat AsciiStr.empty :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := AsciiStr.concatenation.associativity |}
-  ; Monoid.identity := AsciiStr.concatenation.identity |}.
+   ; Monoid.identity := AsciiStr.concatenation.identity |}.

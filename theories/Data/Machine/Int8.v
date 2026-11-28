@@ -257,16 +257,16 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [Int8 -> Int8 -> Product Bit Int8] *)
 Definition mul_with_overflow := fun (x : Int8) (y : Int8) .
   (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
-   | Comparison.Lt => 1%bit
-   | Comparison.Eq => 0%bit
-   | Comparison.Gt =>
-       match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
-       | Comparison.Lt => 0%bit
-       | Comparison.Eq => 0%bit
-       | Comparison.Gt => 1%bit
-       end
-   end,
-   mul x y)%product.
+    | Comparison.Lt => 1%bit
+    | Comparison.Eq => 0%bit
+    | Comparison.Gt =>
+      match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
+      | Comparison.Lt => 0%bit
+      | Comparison.Eq => 0%bit
+      | Comparison.Gt => 1%bit
+      end
+    end,
+    mul x y)%product.
 
 (* The bit pattern of [p] modulo 256, its bits appended from the most
  * significant.
@@ -2087,16 +2087,16 @@ Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
-         | Comparison.Lt => 1%bit
-         | Comparison.Eq => 0%bit
-         | Comparison.Gt =>
-             match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
-             | Comparison.Lt => 0%bit
-             | Comparison.Eq => 0%bit
-             | Comparison.Gt => 1%bit
-             end
-         end,
-         mul x y)%product.
+        | Comparison.Lt => 1%bit
+        | Comparison.Eq => 0%bit
+        | Comparison.Gt =>
+            match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
+            | Comparison.Lt => 0%bit
+            | Comparison.Eq => 0%bit
+            | Comparison.Gt => 1%bit
+            end
+        end,
+        mul x y)%product.
 Proof.
   intros x y.
   ipso (refl (mul_with_overflow &x &y)).
@@ -2175,8 +2175,8 @@ Include Signed.Laws Width.
 Instance comparable
   : Comparable compare (<) :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End Int8. (* Int8 *)
 
@@ -2214,13 +2214,13 @@ Instance Int8_add_monoid
   : Monoid Int8.add Int8.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Int8.addition.associativity |}
-  ; Monoid.identity := Int8.addition.identity |}.
+   ; Monoid.identity := Int8.addition.identity |}.
 
 Instance Int8_mul_monoid
   : Monoid Int8.mul Int8.One :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Int8.multiplication.associativity |}
-  ; Monoid.identity := Int8.multiplication.identity |}.
+   ; Monoid.identity := Int8.multiplication.identity |}.
 
 Instance Int8_add_commutative
   : Commutative Int8.add :=
@@ -2233,15 +2233,15 @@ Instance Int8_mul_commutative
 Instance Int8_add_group
   : Group Int8.add Int8.Zero Int8.negate :=
   {| Group.monoid := Int8_add_monoid
-  ; Group.inverse := Int8.addition.inverse |}.
+   ; Group.inverse := Int8.addition.inverse |}.
 
 Instance Int8_add_abelian_group
   : AbelianGroup Int8.add Int8.Zero Int8.negate :=
   {| AbelianGroup.group := Int8_add_group
-  ; AbelianGroup.commutative := Int8_add_commutative |}.
+   ; AbelianGroup.commutative := Int8_add_commutative |}.
 
 Instance Int8_ring
   : Ring Int8.add Int8.Zero Int8.negate Int8.mul Int8.One :=
   {| Ring.abelian_group := Int8_add_abelian_group
-  ; Ring.monoid := Int8_mul_monoid
-  ; Ring.distributivity := Int8.multiplication.distributivity.over.addition |}.
+   ; Ring.monoid := Int8_mul_monoid
+   ; Ring.distributivity := Int8.multiplication.distributivity.over.addition |}.

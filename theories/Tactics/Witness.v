@@ -21,7 +21,7 @@ From Ltac2 Require Array Constr Control Int List Message Std.
 Ltac2 witness_refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 (* <w> read as an [A]; when it is none, the refusal says what it is. *)
 Ltac2 witness_of (w : preterm) (a : constr) : constr :=
@@ -41,8 +41,8 @@ Ltac2 witness_of (w : preterm) (a : constr) : constr :=
       | Some alone =>
           witness_refuse
             [Message.of_string "exists: "; Message.of_constr alone;
-             Message.of_string " has type "; Message.of_constr (Constr.type alone);
-             Message.of_string ", but the goal quantifies over "; Message.of_constr a]
+              Message.of_string " has type "; Message.of_constr (Constr.type alone);
+              Message.of_string ", but the goal quantifies over "; Message.of_constr a]
       | None => Control.zero e
       end).
 
@@ -75,4 +75,4 @@ Ltac2 one_witness (w : preterm) :=
 Ltac2 Notation "exists" ws(list1(preterm, ",")) :=
   Control.enter (fun () =>
     (Local.check_preterms "exists" ws;
-     List.iter one_witness ws)).
+      List.iter one_witness ws)).

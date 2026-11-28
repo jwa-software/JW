@@ -1174,19 +1174,19 @@ Proof.
           ; simpl in e
           ; let proof e := Nat.successor.injectivity e.
           --
-             leibniz e in |- *.
-             ipso IH.
+            leibniz e in |- *.
+            ipso IH.
           --
-             lemma smaller : (+ &q) < (+ &p').
-             {
-               simpl ( _ < _ ) in |- *.
-               exists k'.
-               simpl in |- *.
-               leibniz (Nat.addition.commutativity q k') in |- *.
-               leibniz e in |- *.
-               quod idem est.
-             }
-             ipso (Accessible.descend &IH &smaller).
+            lemma smaller : (+ &q) < (+ &p').
+            {
+              simpl ( _ < _ ) in |- *.
+              exists k'.
+              simpl in |- *.
+              leibniz (Nat.addition.commutativity q k') in |- *.
+              leibniz e in |- *.
+              quod idem est.
+            }
+            ipso (Accessible.descend &IH &smaller).
       }
       ipso (Accessible.introduction &below).
 Qed.
@@ -2907,7 +2907,7 @@ Proof.
       leibniz &E in &B.
       ipso (fuel.sufficiency &q' &r (+ Nat.Successor &q') (+ &r)
               (fuel.bound (+ &r) (Nat.Successor &q') &q' &B
-                 (disjoin (refl _), _))
+                (disjoin (refl _), _))
               (disjoin (refl _), _)).
 Qed.
 
@@ -3611,7 +3611,7 @@ Instance Nat0_min_semigroup
 Instance Nat0_max_monoid
   : Monoid Nat0.max Nat0.Zero :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Comparable.maximum.associativity |}
    ; Monoid.identity := Nat0.maximum.identity |}.
 
 Instance Nat0_min_commutative
@@ -3633,8 +3633,8 @@ Instance Nat0_semiring
 Instance Nat0_divides_partial_order
   : PartialOrder Nat0.Divides :=
   {| PartialOrder.reflexivity :=
-       {| Reflexive.reflexivity := Nat0.divisibility.reflexivity |}
+      {| Reflexive.reflexivity := Nat0.divisibility.reflexivity |}
    ; PartialOrder.antisymmetry :=
-       {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |}
+      {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |}
    ; PartialOrder.transitivity :=
-       {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}.
+      {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}.

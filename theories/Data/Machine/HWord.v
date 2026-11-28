@@ -1084,7 +1084,7 @@ Proof.
       := modus aequans (Endian.test.reflection (endian &x) (endian &y)), &ee.
     let proof same_bytes
       := modus aequans
-           (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &y)), &eb.
+          (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &y)), &eb.
     let proof sx := conversion.bytes.section &x.
     let proof sy := conversion.bytes.section &y.
     leibniz &same_endian, &same_bytes in &sx.
@@ -1095,10 +1095,10 @@ Proof.
     simpl test in |- *.
     leibniz
       (modus aequans (Endian.test.reflection (endian &x) (endian &x)),
-         (Identity.reflexivity (endian &x))),
+        (Identity.reflexivity (endian &x))),
       (modus aequans
-         (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &x)),
-         (Identity.reflexivity (to_bytes &x)))
+        (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &x)),
+        (Identity.reflexivity (to_bytes &x)))
       in |- *.
     simpl in |- *.
     quod idem est.

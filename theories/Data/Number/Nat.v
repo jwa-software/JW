@@ -831,9 +831,9 @@ Proof.
     +
       symm in IH2.
       leibniz IH2
-           in |- *.
+          in |- *.
       leibniz (addition.left.commutativity n' m' (n' * m'))
-           in |- *.
+          in |- *.
       quod idem est.
 Qed.
 
@@ -1584,7 +1584,7 @@ Instance Nat_mul_cancellative
 Instance Nat_mul_monoid
   : Monoid Nat.mul Nat.One :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Nat.multiplication.associativity |}
+      {| Semigroup.associativity := Nat.multiplication.associativity |}
    ; Monoid.identity := Nat.multiplication.identity |}.
 
 Instance Nat_add_commutative
@@ -1602,7 +1602,7 @@ Instance Nat_min_semigroup
 Instance Nat_max_monoid
   : Monoid Nat.max Nat.One :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Comparable.maximum.associativity |}
    ; Monoid.identity := Nat.comparison.maximum.identity |}.
 
 Instance Nat_min_commutative

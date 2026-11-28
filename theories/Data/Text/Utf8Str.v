@@ -390,9 +390,9 @@ Proof.
             ex &p quodlibet.
           * match &b4 with | Zero | One end.
             -- simpl in &p.
-               ex &p quodlibet.
+              ex &p quodlibet.
             -- simpl in |- *.
-               quod idem est.
+              quod idem est.
     }
     let proof four
       : Assert.guard (Utf8.is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w)
@@ -846,8 +846,8 @@ End comparison. (* comparison *)
 Instance comparable
   : Comparable compare LessThan :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End Utf8Str. (* Utf8Str *)
 
@@ -878,4 +878,4 @@ Instance Utf8Str_concat_monoid
   : Monoid Utf8Str.concat Utf8Str.empty :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Utf8Str.concatenation.associativity |}
-  ; Monoid.identity := Utf8Str.concatenation.identity |}.
+   ; Monoid.identity := Utf8Str.concatenation.identity |}.

@@ -1138,8 +1138,8 @@ End comparison. (* comparison *)
 Instance comparable
   : Comparable compare (<) :=
   {| Comparable.transitivity := @truth.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 Module information. (* information *)
 
@@ -1292,13 +1292,13 @@ Existing Instance Kleene3.comparable.
 Instance Kleene3_and_monoid
   : Monoid Kleene3.and Kleene3.true :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Kleene3.conjunction.associativity |}
+      {| Semigroup.associativity := Kleene3.conjunction.associativity |}
    ; Monoid.identity       := Kleene3.conjunction.identity |}.
 
 Instance Kleene3_or_monoid
   : Monoid Kleene3.or Kleene3.false :=
   {| Monoid.semigroup      :=
-       {| Semigroup.associativity := Kleene3.disjunction.associativity |}
+      {| Semigroup.associativity := Kleene3.disjunction.associativity |}
    ; Monoid.identity       := Kleene3.disjunction.identity |}.
 
 Instance Kleene3_and_commutative
@@ -1312,8 +1312,8 @@ Instance Kleene3_or_commutative
 Instance Kleene3_information_partial_order
   : PartialOrder Kleene3.InformationLessOrEqual :=
   {| PartialOrder.reflexivity :=
-       {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
+      {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
    ; PartialOrder.antisymmetry :=
-       {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |}
+      {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |}
    ; PartialOrder.transitivity :=
-       {| Transitive.transitivity := @Kleene3.information.transitivity |} |}.
+      {| Transitive.transitivity := @Kleene3.information.transitivity |} |}.

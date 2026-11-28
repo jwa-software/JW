@@ -581,16 +581,16 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [Int64 -> Int64 -> Product Bit Int64] *)
 Definition mul_with_overflow := fun (x : Int64) (y : Int64) .
   (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
-   | Comparison.Lt => 1%bit
-   | Comparison.Eq => 0%bit
-   | Comparison.Gt =>
-       match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
-       | Comparison.Lt => 0%bit
-       | Comparison.Eq => 0%bit
-       | Comparison.Gt => 1%bit
-       end
-   end,
-   mul x y)%product.
+    | Comparison.Lt => 1%bit
+    | Comparison.Eq => 0%bit
+    | Comparison.Gt =>
+      match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
+      | Comparison.Lt => 0%bit
+      | Comparison.Eq => 0%bit
+      | Comparison.Gt => 1%bit
+      end
+    end,
+    mul x y)%product.
 
 (* The bit pattern of [p] modulo 18446744073709551616, its bits appended from
  * the most significant.
@@ -3249,16 +3249,16 @@ Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
-         | Comparison.Lt => 1%bit
-         | Comparison.Eq => 0%bit
-         | Comparison.Gt =>
-             match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
-             | Comparison.Lt => 0%bit
-             | Comparison.Eq => 0%bit
-             | Comparison.Gt => 1%bit
-             end
-         end,
-         mul x y)%product.
+        | Comparison.Lt => 1%bit
+        | Comparison.Eq => 0%bit
+        | Comparison.Gt =>
+            match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Max) with
+            | Comparison.Lt => 0%bit
+            | Comparison.Eq => 0%bit
+            | Comparison.Gt => 1%bit
+            end
+        end,
+        mul x y)%product.
 Proof.
   intros x y.
   ipso (refl (mul_with_overflow &x &y)).
@@ -3337,8 +3337,8 @@ Include Signed.Laws Width.
 Instance comparable
   : Comparable compare (<) :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End Int64. (* Int64 *)
 
@@ -3376,13 +3376,13 @@ Instance Int64_add_monoid
   : Monoid Int64.add Int64.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Int64.addition.associativity |}
-  ; Monoid.identity := Int64.addition.identity |}.
+   ; Monoid.identity := Int64.addition.identity |}.
 
 Instance Int64_mul_monoid
   : Monoid Int64.mul Int64.One :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Int64.multiplication.associativity |}
-  ; Monoid.identity := Int64.multiplication.identity |}.
+   ; Monoid.identity := Int64.multiplication.identity |}.
 
 Instance Int64_add_commutative
   : Commutative Int64.add :=
@@ -3395,15 +3395,15 @@ Instance Int64_mul_commutative
 Instance Int64_add_group
   : Group Int64.add Int64.Zero Int64.negate :=
   {| Group.monoid := Int64_add_monoid
-  ; Group.inverse := Int64.addition.inverse |}.
+   ; Group.inverse := Int64.addition.inverse |}.
 
 Instance Int64_add_abelian_group
   : AbelianGroup Int64.add Int64.Zero Int64.negate :=
   {| AbelianGroup.group := Int64_add_group
-  ; AbelianGroup.commutative := Int64_add_commutative |}.
+   ; AbelianGroup.commutative := Int64_add_commutative |}.
 
 Instance Int64_ring
   : Ring Int64.add Int64.Zero Int64.negate Int64.mul Int64.One :=
   {| Ring.abelian_group := Int64_add_abelian_group
-  ; Ring.monoid := Int64_mul_monoid
-  ; Ring.distributivity := Int64.multiplication.distributivity.over.addition |}.
+   ; Ring.monoid := Int64_mul_monoid
+   ; Ring.distributivity := Int64.multiplication.distributivity.over.addition |}.

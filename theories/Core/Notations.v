@@ -3,11 +3,11 @@
  *)
 
 (* [-noinit] keeps [Corelib.Init.Prelude] out, so every notation, [->]
-   included, is declared by this tree: the scope and the levels here, each
-   meaning beside the thing it denotes. *)
+  included, is declared by this tree: the scope and the levels here, each
+  meaning beside the thing it denotes. *)
 
 (* The scope name carries no mechanism; [Bind] below is what makes it apply
-   where a type is expected. *)
+  where a type is expected. *)
 Declare Scope jw_type_scope.
 Delimit Scope jw_type_scope with jw_type.
 
@@ -16,18 +16,18 @@ Bind Scope jw_type_scope with Sortclass.
 Open Scope jw_type_scope.
 
 (* The list notations, delimited but not opened: [[]] is
-   the empty list and [++] is [List.concat] only where a file opens the
-   scope or writes [(...)%list], so the same spellings stay free for other
-   containers in scopes of their own. *)
+  the empty list and [++] is [List.concat] only where a file opens the
+  scope or writes [(...)%list], so the same spellings stay free for other
+  containers in scopes of their own. *)
 Declare Scope jw_list_scope.
 Delimit Scope jw_list_scope with list.
 
 (* The same spellings again for the non-empty list, in a scope of its own:
-   [a :: x] and [x ++ y] read there as the ctor and the join of that type,
-   and a file picks which by opening one scope or by writing [(...)%list]
-   or [(...)%non_empty_list]. The level of each token is reserved once
-   below, so the two readings agree on how they parse and differ only in
-   what they mean. *)
+  [a :: x] and [x ++ y] read there as the ctor and the join of that type,
+  and a file picks which by opening one scope or by writing [(...)%list]
+  or [(...)%non_empty_list]. The level of each token is reserved once
+  below, so the two readings agree on how they parse and differ only in
+  what they mean. *)
 Declare Scope jw_non_empty_list_scope.
 Delimit Scope jw_non_empty_list_scope with non_empty_list.
 
@@ -191,13 +191,13 @@ Declare Scope jw_utf8_str_scope.
 Delimit Scope jw_utf8_str_scope with u8.
 
 (* One scope per numeral type, delimited but not opened, so that [+] and [*]
-   name that type's operations only under its delimiter: [(m + n)%n],
-   [(m + n)%n0]. Two types cannot share a scope, since one spelling would
-   then have two meanings.
+  name that type's operations only under its delimiter: [(m + n)%n],
+  [(m + n)%n0]. Two types cannot share a scope, since one spelling would
+  then have two meanings.
 
-   A key is short where it is written often: the scope name says which type
-   it is for, so the key only has to be unambiguous. The scope name itself
-   is never abbreviated, being named for the context it disambiguates. *)
+  A key is short where it is written often: the scope name says which type
+  it is for, so the key only has to be unambiguous. The scope name itself
+  is never abbreviated, being named for the context it disambiguates. *)
 Declare Scope jw_nat_scope.
 Delimit Scope jw_nat_scope with n.
 Declare Scope jw_nat0_scope.
@@ -216,23 +216,23 @@ Declare Scope jw_bin0_decimal_scope.
 Delimit Scope jw_bin0_decimal_scope with b0_decimal.
 
 (* [b] is the shortest key in the tree and it goes to the type whose literals
-   cover the most ground: [SignedBin] reads both [1011%b_signed] and [(-1011)%b_signed],
-   where [Bin0] could never spell the second. A key is worth its
-   brevity when literals are written under it, not when the type is named
-   briefly. *)
+  cover the most ground: [SignedBin] reads both [1011%b_signed] and [(-1011)%b_signed],
+  where [Bin0] could never spell the second. A key is worth its
+  brevity when literals are written under it, not when the type is named
+  briefly. *)
 Declare Scope jw_signed_bin_scope.
 Delimit Scope jw_signed_bin_scope with b_signed.
 
 (* The order of [Date], delimited but not opened, so that its [<] and the
-   numbers' [<] can share a file: [(x1 < x2)%date]. *)
+  numbers' [<] can share a file: [(x1 < x2)%date]. *)
 Declare Scope jw_date_scope.
 Delimit Scope jw_date_scope with date.
 
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
-   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
-   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to
-   that boolean row what [~] is to this one, below all of it. The quotes
-   make [contains_member] a keyword rather than a variable. *)
+  [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
+  between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to
+  that boolean row what [~] is to this one, below all of it. The quotes
+  make [contains_member] a keyword rather than a variable. *)
 Reserved Notation "x -> y"
   (at level 99, right associativity, y at level 200).
 Reserved Notation "x = y"
@@ -387,7 +387,7 @@ Reserved Notation "'abjoin' A , B"
   (at level 10, A at next level, B at next level).
 
 (* [x binder] is what lets [x] be written with or without its type, and the
-   [..] is what lets one [forsome] carry several of them. *)
+  [..] is what lets one [forsome] carry several of them. *)
 Reserved Notation "'forsome' x .. y , p"
   (at level 10, x binder, y binder, p at level 200).
 

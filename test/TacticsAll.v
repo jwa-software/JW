@@ -679,7 +679,7 @@ Theorem tactics_all_delivers_simpl_four_definitions
       Nat0.Even m /\ Nat0.Odd n
       /\ Nat0.Divides m n /\ Nat0.LessThan m n
       -> Nat0.Even m /\ Nat0.Odd n
-         /\ Nat0.Divides m n /\ Nat0.LessThan m n.
+        /\ Nat0.Divides m n /\ Nat0.LessThan m n.
 Proof.
   intros m n e.
   simpl Nat0.Even, Nat0.Odd, Nat0.Divides,
@@ -694,9 +694,9 @@ Theorem tactics_all_delivers_simpl_ten_definitions
       /\ Nat0.LessOrEqual m n /\ Nat0.add m n = Nat0.mul m n
       /\ Nat0.sub m n = None /\ Nat0.le m n = true /\ Nat0.min m n = m
       -> Nat0.Even m /\ Nat0.Odd n
-         /\ Nat0.Divides m n /\ Nat0.LessThan m n
-         /\ Nat0.LessOrEqual m n /\ Nat0.add m n = Nat0.mul m n
-         /\ Nat0.sub m n = None /\ Nat0.le m n = true /\ Nat0.min m n = m.
+        /\ Nat0.Divides m n /\ Nat0.LessThan m n
+        /\ Nat0.LessOrEqual m n /\ Nat0.add m n = Nat0.mul m n
+        /\ Nat0.sub m n = None /\ Nat0.le m n = true /\ Nat0.min m n = m.
 Proof.
   intros m n e.
   simpl Nat0.Even, Nat0.Odd, Nat0.Divides,
