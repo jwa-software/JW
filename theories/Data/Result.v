@@ -388,10 +388,10 @@ End test. (* test *)
 Instance discernible
   : forall {A : Type} {E : Type} {ok_tester : A -> A -> Bool} {error_tester : E -> E -> Bool},
       Discernible ok_tester -> Discernible error_tester ->
-      Discernible (test (ok_tester, error_tester)%product) :=
+      Discernible (test (ok_tester, error_tester)%prod) :=
   fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
     (DA : Discernible ok_tester) (DE : Discernible error_tester) .
-    ({| Discernible.reflection := test.reflection (ok_tester, error_tester)%product DA DE |}).
+    ({| Discernible.reflection := test.reflection (ok_tester, error_tester)%prod DA DE |}).
 
 End Result. (* Result *)
 

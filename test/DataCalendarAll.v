@@ -376,7 +376,7 @@ Definition data_calendar_all_delivers_date_calendar_inversion
       Assert (Date.is_valid y m d)
       -> Date.calendar_date_after_days y
           (Date.days_before_month y m + Bin0.saturating_sub d 1)%b0
-        = (m, d)%product
+        = (m, d)%prod
   := Date.calendar.inversion.
 
 Definition data_calendar_all_delivers_date_calendar_reconstruction

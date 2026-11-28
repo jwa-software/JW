@@ -34,7 +34,7 @@ Abbreviation Product := T.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs
  * here. It lives in [jw_product_scope], which [Core.Notations] declares
- * without opening, so a client writes [(a, b)%product] or opens the scope.
+ * without opening, so a client writes [(a, b)%prod] or opens the scope.
  * It prints as well as parses: a pair reads the same in a goal as in the
  * source that built it.
  *)
@@ -509,7 +509,7 @@ Abbreviation Product := Product.T.
 Existing Instance Product.discernible.
 
 (* Makes the pair notation declared in [Module Product] usable in every file
- * that imports this one, as [(a, b)%product] or under an opened
+ * that imports this one, as [(a, b)%prod] or under an opened
  * [jw_product_scope].
  *)
 Export (notations) Product.

@@ -336,11 +336,11 @@ Instance discernible
   : forall {A : Type} {B : Type}
       {left_tester : A -> A -> Bool} {right_tester : B -> B -> Bool},
       Discernible left_tester -> Discernible right_tester ->
-      Discernible (test (left_tester, right_tester)%product) :=
+      Discernible (test (left_tester, right_tester)%prod) :=
   fun (A : Type) (B : Type)
     (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
     (DA : Discernible left_tester) (DB : Discernible right_tester) .
-    ({| Discernible.reflection := test.reflection (left_tester, right_tester)%product DA DB |}).
+    ({| Discernible.reflection := test.reflection (left_tester, right_tester)%prod DA DB |}).
 
 End Coproduct. (* Coproduct *)
 

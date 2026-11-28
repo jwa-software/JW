@@ -284,10 +284,10 @@ Definition add_with_carry := fun (carry : Bit) (x : Int32) (y : Int32) .
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
-  end%product.
+  end%prod.
 
 (* [Int32 -> Int32 -> Int32] *)
-Definition add := fun (x : Int32) (y : Int32) . (pi_2 (add_with_carry 0 x y))%product.
+Definition add := fun (x : Int32) (y : Int32) . (pi_2 (add_with_carry 0 x y))%prod.
 
 (* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
@@ -355,10 +355,10 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : Int32) (y : Int32) .
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
-  end%product.
+  end%prod.
 
 (* [Int32 -> Int32 -> Int32] *)
-Definition sub := fun (x : Int32) (y : Int32) . (pi_2 (sub_with_borrow 0 x y))%product.
+Definition sub := fun (x : Int32) (y : Int32) . (pi_2 (sub_with_borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_int32_scope.
@@ -414,7 +414,7 @@ Definition mul_with_overflow := fun (x : Int32) (y : Int32) .
       | Comparison.Gt => 1%bit
       end
     end,
-    mul x y)%product.
+    mul x y)%prod.
 
 (* The bit pattern of [p] modulo 4294967296, its bits appended from the most
  * significant.
@@ -481,7 +481,7 @@ Definition add_with_overflow := fun (x : Int32) (y : Int32) .
     Bit.and
       (Bit.flip (Bit.xor (sign_bit x) (sign_bit y)))
       (Bit.xor (sign_bit (add x y)) (sign_bit x)) in
-  (flag, add x y)%product.
+  (flag, add x y)%prod.
 
 (* The overflow flag and the difference of [x - y]: the flag is set when [x]
  * and [y] have different signs and the difference has the sign of [y], the
@@ -493,7 +493,7 @@ Definition sub_with_overflow := fun (x : Int32) (y : Int32) .
     Bit.and
       (Bit.xor (sign_bit x) (sign_bit y))
       (Bit.xor (sign_bit (sub x y)) (sign_bit x)) in
-  (flag, sub x y)%product.
+  (flag, sub x y)%prod.
 
 (* [Int32 -> Int32 -> Prop] *)
 Definition LessThan := fun (x : Int32) (y : Int32) . (to_b_signed x < to_b_signed y)%b_signed.
@@ -717,8 +717,8 @@ Qed.
 Theorem carry
   : forall (carry : Bit) (x : Int32) (y : Int32),
       (Bit.to_b0 carry + unsigned_value x + unsigned_value y
-        = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%product
-          + unsigned_value (pi_2 (add_with_carry carry x y))%product)%b0.
+        = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%prod
+          + unsigned_value (pi_2 (add_with_carry carry x y))%prod)%b0.
 Proof.
   intros carry x y.
   match &x with | introduction xb3 xb2 xb1 xb0 end.
@@ -771,9 +771,9 @@ Qed.
 Theorem borrow
   : forall (borrow : Bit) (x : Int32) (y : Int32),
       (unsigned_value x
-        + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%product
+        + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%prod
         = unsigned_value y + Bit.to_b0 borrow
-          + unsigned_value (pi_2 (sub_with_borrow borrow x y))%product)%b0.
+          + unsigned_value (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
 Proof.
   intros borrow x y.
   match &x with | introduction xb3 xb2 xb1 xb0 end.
@@ -830,7 +830,7 @@ Theorem addition
 Proof.
   intros x y.
   lemma witness
-    : (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product * modulus
+    : (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
         + unsigned_value (&x + &y)%int32
         = unsigned_value &x + unsigned_value &y
       /\ unsigned_value (&x + &y)%int32 < modulus)%b0.
@@ -839,7 +839,7 @@ Proof.
     - simpl add in |- *.
       leibniz
         (Bin0.multiplication.commutativity
-          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           modulus),
         <- (reinterpretation.carry 0 &x &y)
         in |- *.
@@ -849,7 +849,7 @@ Proof.
   }
   match (Bin0.division.uniqueness
           (unsigned_value &x + unsigned_value &y)%b0 modulus
-          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           (unsigned_value (&x + &y)%int32)
           &witness)
   with | _ facto end.
@@ -864,7 +864,7 @@ Theorem subtraction
 Proof.
   intros x y.
   lemma witness
-    : (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product * modulus
+    : (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
         + unsigned_value &x
         = unsigned_value (sub &x &y) + unsigned_value &y
       /\ unsigned_value &x < modulus)%b0.
@@ -873,11 +873,11 @@ Proof.
     - simpl sub in |- *.
       leibniz
         (Bin0.multiplication.commutativity
-          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           modulus),
         (Bin0.addition.commutativity
           (modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product)%b0
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%b0
           (unsigned_value &x)),
         (reinterpretation.borrow 0 &x &y),
         (Bin0.addition.commutativity
@@ -887,14 +887,14 @@ Proof.
       leibniz
         (Bin0.addition.commutativity
           (unsigned_value &y)
-          (unsigned_value (pi_2 (sub_with_borrow 0 &x &y))%product))
+          (unsigned_value (pi_2 (sub_with_borrow 0 &x &y))%prod))
         in |- *.
       quod idem est.
     - ipso (reinterpretation.boundedness &x).
   }
   match (Bin0.division.uniqueness
           (unsigned_value (sub &x &y) + unsigned_value &y)%b0 modulus
-          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           (unsigned_value &x)
           &witness)
   with | _ facto end.
@@ -1567,9 +1567,9 @@ Qed.
 (* conversion.sign *)
 Lemma sign
   : forall (x : Int32) (y : Int32),
-      (pi_1 (add_with_overflow x y))%product = 0%bit ->
+      (pi_1 (add_with_overflow x y))%prod = 0%bit ->
       (Bit.to_b0 (sign_bit x) + Bit.to_b0 (sign_bit y)
-        = Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+        = Bit.to_b0 (pi_1 (add_with_carry 0 x y))%prod
           + Bit.to_b0 (sign_bit (x + y)%int32))%b0.
 Proof.
   intros x y o.
@@ -1590,14 +1590,14 @@ Qed.
 (* conversion.addition *)
 Theorem addition
   : forall (x : Int32) (y : Int32),
-      (pi_1 (add_with_overflow x y))%product = 0%bit ->
+      (pi_1 (add_with_overflow x y))%prod = 0%bit ->
       to_b_signed (x + y) = (x + y)%b_signed.
 Proof.
   intros x y o.
   let proof t := conversion.sign &x &y &o.
   let proof a
     : (unsigned_value &x + unsigned_value &y
-        = modulus * Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product
+        = modulus * Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod
           + unsigned_value (&x + &y)%int32)%b0
     := reinterpretation.carry 0 &x &y.
   lemma balance
@@ -1613,7 +1613,7 @@ Proof.
     with | signs _ end.
     match (Bin0.multiplication.distributivity.over.addition
             modulus
-            (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)
+            (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
             (Bit.to_b0 (sign_bit (&x + &y)%int32)))
     with | carries _ end.
     leibniz
@@ -1623,12 +1623,12 @@ Proof.
       <- (Bin0.addition.associativity
         (unsigned_value (&x + &y)%int32)
         (modulus
-          * Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)%b0
+          * Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)%b0
         (modulus * Bit.to_b0 (sign_bit (&x + &y)%int32))%b0),
       (Bin0.addition.commutativity
         (unsigned_value (&x + &y)%int32)
         (modulus
-          * Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)%b0),
+          * Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)%b0),
       &a
       in |- *.
     quod idem est.
@@ -2566,12 +2566,12 @@ Module addition. (* Width.flag.addition *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      (pi_1 (add_with_overflow x y))%product
+      (pi_1 (add_with_overflow x y))%prod
       = Bit.and (Bit.flip (Bit.xor (sign_bit x) (sign_bit y)))
           (Bit.xor (sign_bit (add x y)) (sign_bit x)).
 Proof.
   intros x y.
-  ipso (refl ((pi_1 (add_with_overflow &x &y))%product)).
+  ipso (refl ((pi_1 (add_with_overflow &x &y))%prod)).
 Qed.
 
 End addition. (* Width.flag.addition *)
@@ -2580,11 +2580,11 @@ Module subtraction. (* Width.flag.subtraction *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      (pi_1 (sub_with_overflow x y))%product
+      (pi_1 (sub_with_overflow x y))%prod
       = Bit.and (Bit.xor (sign_bit x) (sign_bit y)) (Bit.xor (sign_bit (sub x y)) (sign_bit x)).
 Proof.
   intros x y.
-  ipso (refl ((pi_1 (sub_with_overflow &x &y))%product)).
+  ipso (refl ((pi_1 (sub_with_overflow &x &y))%prod)).
 Qed.
 
 End subtraction. (* Width.flag.subtraction *)
@@ -2604,7 +2604,7 @@ Theorem specification
             | Comparison.Gt => 1%bit
             end
         end,
-        mul x y)%product.
+        mul x y)%prod.
 Proof.
   intros x y.
   ipso (refl (mul_with_overflow &x &y)).

@@ -449,7 +449,7 @@ Fixpoint double_decimal (carry : Bool) (d : Numeral.Decimal.Digits)
       let r := double_decimal carry d' in
       (true,
         select_digit (pi_1 r) Numeral.Decimal.Digits.Eight Numeral.Decimal.Digits.Nine (pi_2 r))
-  end%product.
+  end%prod.
 
 (* The decimal digits of [b], built bit by bit from the most significant: each
  * bit doubles the digits so far and adds itself, so no division is needed.
@@ -458,7 +458,7 @@ Fixpoint double_decimal (carry : Bool) (d : Numeral.Decimal.Digits)
 Fixpoint to_decimal (b : Bin) : Numeral.Decimal.Digits :=
   let grow := fun (r : Product Bool Numeral.Decimal.Digits) .
     (select_digit (pi_1 r) (fun (rest : Numeral.Decimal.Digits) . rest)
-      Numeral.Decimal.Digits.One (pi_2 r))%product in
+      Numeral.Decimal.Digits.One (pi_2 r))%prod in
   match b with
   | One   => Numeral.Decimal.Digits.One Numeral.Decimal.Digits.End
   | b0 b' => grow (double_decimal false (to_decimal b'))
