@@ -36,13 +36,13 @@ Abbreviation Nat := T.
 Local Open Scope jw_nat_scope.
 
 Definition induction
-  : forall (P : Nat -> Prop) .
+  : forall (P : Nat -> Prop),
       P One ->
-      (forall (n : Nat) . P n -> P (Successor n)) ->
-      forall (n : Nat) . P n
+      (forall (n : Nat), P n -> P (Successor n)) ->
+      forall (n : Nat), P n
   := fun (P : Nat -> Prop)
          (base : P One)
-         (step : forall (n : Nat) . P n -> P (Successor n)) .
+         (step : forall (n : Nat), P n -> P (Successor n)) .
        fix go (n : Nat) : P n :=
          match n with
          | One          => base
@@ -80,7 +80,7 @@ Notation "++ n" := (inc n) (only parsing)
   : jw_nat_scope.
 
 (* [Nat -> Nat -> Prop] *)
-Definition LessThan := fun (m : Nat) (n : Nat) . forsome (k : Nat) . m + k = n.
+Definition LessThan := fun (m : Nat) (n : Nat) . forsome (k : Nat), m + k = n.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_nat_scope.
@@ -377,7 +377,7 @@ Module successor. (* successor *)
 
 (* successor.injectivity *)
 Lemma injectivity
-  : forall {m : Nat} {n : Nat} . S m = S n -> m = n.
+  : forall {m : Nat} {n : Nat}, S m = S n -> m = n.
 Proof.
   intros m n e.
   let f := fun (x : Nat) . match x with | 1 => m | S y => y end.
@@ -395,7 +395,7 @@ Module order. (* successor.order *)
  *)
 (* successor.order.monotonicity *)
 Theorem monotonicity
-  : forall {m : Nat} {n : Nat} .
+  : forall {m : Nat} {n : Nat},
       m < n -> S m < S n.
 Proof.
   intros m n h.
@@ -412,7 +412,7 @@ Module monotonicity. (* successor.order.monotonicity *)
 
 (* successor.order.monotonicity.inversion *)
 Lemma inversion
-  : forall {m : Nat} {n : Nat} . S m < S n -> m < n.
+  : forall {m : Nat} {n : Nat}, S m < S n -> m < n.
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
@@ -434,7 +434,7 @@ Module addition. (* addition *)
 
 (* addition.associativity *)
 Theorem associativity
-  : forall (l : Nat) (m : Nat) (n : Nat) . (l + m) + n = l + (m + n).
+  : forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = l + (m + n).
 Proof.
   intros l m n.
   match l with | | l' by IH end per Nat.induction.
@@ -448,7 +448,7 @@ Proof.
 Qed.
 
 (* addition.commutativity *)
-Theorem commutativity : forall (m : Nat) (n : Nat) . m + n = n + m.
+Theorem commutativity : forall (m : Nat) (n : Nat), m + n = n + m.
 Proof.
   intros m n.
   match m with
@@ -488,7 +488,7 @@ Qed.
 Module identity. (* addition.identity *)
 
 (* addition.identity.absence *)
-Theorem absence : forall (k : Nat) (n : Nat) . ~ (k + n = n).
+Theorem absence : forall (k : Nat) (n : Nat), ~ (k + n = n).
 Proof.
   intros k n.
   match n with
@@ -518,7 +518,7 @@ Module left. (* addition.left *)
 
 (* addition.left.cancellation *)
 Theorem cancellation
-  : forall {m : Nat} {n : Nat} {k : Nat} . m + n = m + k -> n = k.
+  : forall {m : Nat} {n : Nat} {k : Nat}, m + n = m + k -> n = k.
 Proof.
   intros m n k.
   match m with
@@ -536,7 +536,7 @@ Qed.
 
 (* addition.left.commutativity *)
 Lemma commutativity
-  : forall (l : Nat) (m : Nat) (n : Nat) . l + (m + n) = m + (l + n).
+  : forall (l : Nat) (m : Nat) (n : Nat), l + (m + n) = m + (l + n).
 Proof.
   intros l m n.
   leibniz (addition.commutativity l (m + n)) in |- *.
@@ -551,7 +551,7 @@ Module right. (* addition.right *)
 
 (* addition.right.cancellation *)
 Theorem cancellation
-  : forall {m : Nat} {n : Nat} {k : Nat} . m + n = k + n -> m = k.
+  : forall {m : Nat} {n : Nat} {k : Nat}, m + n = k + n -> m = k.
 Proof.
   intros m n k e.
   leibniz (addition.commutativity k n) in e.
@@ -561,7 +561,7 @@ Qed.
 
 (* addition.right.commutativity *)
 Lemma commutativity
-  : forall (l : Nat) (m : Nat) (n : Nat) . (l + m) + n = (l + n) + m.
+  : forall (l : Nat) (m : Nat) (n : Nat), (l + m) + n = (l + n) + m.
 Proof.
   intros l m n.
   leibniz (addition.associativity l m n) in |- *.
@@ -575,7 +575,7 @@ Qed.
  *)
 (* addition.right.successor *)
 Theorem successor
-  : forall (m : Nat) (n : Nat) . m + S n = S (m + n).
+  : forall (m : Nat) (n : Nat), m + S n = S (m + n).
 Proof.
   intros m n.
   leibniz (addition.commutativity m (S n)) in |- *.
@@ -588,7 +588,7 @@ End right. (* addition.right *)
 
 (* addition.successor *)
 Theorem successor
-  : forall (m : Nat) (n : Nat) . S m + S n = S (S (m + n)).
+  : forall (m : Nat) (n : Nat), S m + S n = S (S (m + n)).
 Proof.
   intros m n.
   simpl in |- *.
@@ -598,7 +598,7 @@ Qed.
 
 (* addition.interchange *)
 Theorem interchange
-  : forall (a : Nat) (b : Nat) (c : Nat) (d : Nat) .
+  : forall (a : Nat) (b : Nat) (c : Nat) (d : Nat),
       (a + b) + (c + d) = (a + c) + (b + d).
 Proof.
   intros a b c d.
@@ -610,7 +610,7 @@ Qed.
 
 (* addition.cancellation *)
 Theorem cancellation
-  : forall (m : Nat) (n : Nat) (k : Nat) .
+  : forall (m : Nat) (n : Nat) (k : Nat),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
   intros m n k.
@@ -622,7 +622,7 @@ Qed.
 Module order. (* addition.order *)
 
 (* addition.order.extensivity *)
-Theorem extensivity : forall (m : Nat) (k : Nat) . m < m + k.
+Theorem extensivity : forall (m : Nat) (k : Nat), m < m + k.
 Proof.
   intros m k.
   simpl ( _ < _ ) in |- *.
@@ -632,7 +632,7 @@ Qed.
 
 (* addition.order.monotonicity *)
 Theorem monotonicity
-  : forall (k : Nat) (m : Nat) (n : Nat) . m < n -> k + m < k + n.
+  : forall (k : Nat) (m : Nat) (n : Nat), m < n -> k + m < k + n.
 Proof.
   intros k m n h.
   simpl ( _ < _ ) in h.
@@ -653,7 +653,7 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 (* order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Nat) . ~ (n < n).
+Theorem irreflexivity : forall (n : Nat), ~ (n < n).
 Proof.
   simpl (~ _) in |- *.
 
@@ -675,7 +675,7 @@ Qed.
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {l : Nat} {m : Nat} {n : Nat} .
+  : forall {l : Nat} {m : Nat} {n : Nat},
       l < m -> m < n -> l < n.
 Proof.
   intros l m n h1 h2.
@@ -707,7 +707,7 @@ Qed.
  *)
 (* order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (m : Nat) (n : Nat) . (m < n) \/ (m = n) \/ (n < m).
+  : forall (m : Nat) (n : Nat), (m < n) \/ (m = n) \/ (n < m).
 Proof.
   intro m.
   match m with | | m' by IH end per Nat.induction;
@@ -757,11 +757,11 @@ Qed.
  * it and each step down lands on a smaller [Nat].
  *)
 (* order.strict.wellfoundedness *)
-Theorem wellfoundedness : forall (n : Nat) . Accessible (<) n.
+Theorem wellfoundedness : forall (n : Nat), Accessible (<) n.
 Proof.
   intros n.
   match n with | | n' by IH end per Nat.induction.
-  - lemma below : forall (y : Nat) . y < 1 -> Accessible (<) y.
+  - lemma below : forall (y : Nat), y < 1 -> Accessible (<) y.
     {
       intros y h.
       match h with | k e end.
@@ -772,7 +772,7 @@ Proof.
         ex e quodlibet.
     }
     ipso (Accessible.introduction &below).
-  - lemma below : forall (y : Nat) . y < Successor &n' -> Accessible (<) y.
+  - lemma below : forall (y : Nat), y < Successor &n' -> Accessible (<) y.
     {
       intros y h.
       match h with | k e end.
@@ -803,7 +803,7 @@ End order. (* order *)
 Module multiplication. (* multiplication *)
 
 (* multiplication.commutativity *)
-Theorem commutativity : forall (m : Nat) (n : Nat) . m * n = n * m.
+Theorem commutativity : forall (m : Nat) (n : Nat), m * n = n * m.
 Proof.
   intros m n.
   match m with | | m' by IH end
@@ -845,7 +845,7 @@ Module over. (* multiplication.left.distributivity.over *)
 
 (* multiplication.left.distributivity.over.addition *)
 Theorem addition
-  : forall (l : Nat) (m : Nat) (n : Nat) .
+  : forall (l : Nat) (m : Nat) (n : Nat),
       l * (m + n) = (l * m) + (l * n).
 Proof.
   intros l m n.
@@ -866,7 +866,7 @@ End distributivity. (* multiplication.left.distributivity *)
 
 (* multiplication.left.commutativity *)
 Lemma commutativity
-  : forall (l : Nat) (m : Nat) (n : Nat) . l * (m * n) = m * (l * n).
+  : forall (l : Nat) (m : Nat) (n : Nat), l * (m * n) = m * (l * n).
 Proof.
   intros l m n.
   match l with | | l' by IH end per Nat.induction; simpl in |- *.
@@ -880,7 +880,7 @@ Module order. (* multiplication.left.order *)
 
 (* multiplication.left.order.monotonicity *)
 Theorem monotonicity
-  : forall (k : Nat) (m : Nat) (n : Nat) .
+  : forall (k : Nat) (m : Nat) (n : Nat),
       m < n -> k * m < k * n.
 Proof.
   intros k m n h.
@@ -899,7 +899,7 @@ End order. (* multiplication.left.order *)
 
 (* multiplication.left.cancellation *)
 Theorem cancellation
-  : forall {m : Nat} {n : Nat} {k : Nat} . m * n = m * k -> n = k.
+  : forall {m : Nat} {n : Nat} {k : Nat}, m * n = m * k -> n = k.
 Proof.
   intros m n k e.
   let proof t := order.strict.trichotomy n k.
@@ -932,7 +932,7 @@ Module over. (* multiplication.right.distributivity.over *)
 
 (* multiplication.right.distributivity.over.addition *)
 Theorem addition
-  : forall (l : Nat) (m : Nat) (n : Nat) .
+  : forall (l : Nat) (m : Nat) (n : Nat),
       (m + n) * l = (m * l) + (n * l).
 Proof.
   intros l m n.
@@ -949,7 +949,7 @@ End distributivity. (* multiplication.right.distributivity *)
 
 (* multiplication.right.cancellation *)
 Theorem cancellation
-  : forall {m : Nat} {n : Nat} {k : Nat} . m * n = k * n -> m = k.
+  : forall {m : Nat} {n : Nat} {k : Nat}, m * n = k * n -> m = k.
 Proof.
   intros m n k e.
   leibniz (multiplication.commutativity m n) in e.
@@ -959,7 +959,7 @@ Qed.
 
 (* multiplication.right.commutativity *)
 Lemma commutativity
-  : forall (l : Nat) (m : Nat) (n : Nat) . (l * m) * n = (l * n) * m.
+  : forall (l : Nat) (m : Nat) (n : Nat), (l * m) * n = (l * n) * m.
 Proof.
   intros l m n.
   leibniz (multiplication.commutativity (l * m) n)  in |- *.
@@ -974,7 +974,7 @@ End right. (* multiplication.right *)
 
 (* multiplication.associativity *)
 Theorem associativity
-  : forall (l : Nat) (m : Nat) (n : Nat) .
+  : forall (l : Nat) (m : Nat) (n : Nat),
     (l * m) * n = l * (m * n).
 Proof.
   intros l m n.
@@ -989,7 +989,7 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (n : Nat) . (1 * n = n) /\ (n * 1 = n).
+  : forall (n : Nat), (1 * n = n) /\ (n * 1 = n).
 Proof.
   intros n.
   divide et impera.
@@ -1004,7 +1004,7 @@ Module identity. (* multiplication.identity *)
 
 (* multiplication.identity.factorization *)
 Theorem factorization
-  : forall {k : Nat} {j : Nat} . k * j = 1 -> k = 1 /\ j = 1.
+  : forall {k : Nat} {j : Nat}, k * j = 1 -> k = 1 /\ j = 1.
 Proof.
   intros k j e.
   match k with | | k' end; simpl in e.
@@ -1028,7 +1028,7 @@ Module over. (* multiplication.distributivity.over *)
 
 (* multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (a : Nat) (b : Nat) (c : Nat) (d : Nat) .
+  : forall (a : Nat) (b : Nat) (c : Nat) (d : Nat),
       (a + b) * (c + d) = ((a * c) + (a * d)) + ((b * c) + (b * d)).
 Proof.
   intros a b c d.
@@ -1044,7 +1044,7 @@ End distributivity. (* multiplication.distributivity *)
 
 (* multiplication.cancellation *)
 Theorem cancellation
-  : forall (m : Nat) (n : Nat) (k : Nat) .
+  : forall (m : Nat) (n : Nat) (k : Nat),
       (m * n = m * k -> n = k)
     /\ (m * n = k * n -> m = k).
 Proof.
@@ -1059,13 +1059,13 @@ End multiplication. (* multiplication *)
 Module power. (* power *)
 
 (* power.identity *)
-Lemma identity : forall (m : Nat) . m ^ 1 = m.
+Lemma identity : forall (m : Nat), m ^ 1 = m.
 Proof.
   intros m. simpl in |- *. quod idem est.
 Qed.
 
 (* power.annihilation *)
-Lemma annihilation : forall (n : Nat) . 1 ^ n = 1.
+Lemma annihilation : forall (n : Nat), 1 ^ n = 1.
 Proof.
   intros n.
   match n with | | n' by IH end per Nat.induction; simpl in |- *.
@@ -1077,7 +1077,7 @@ Module exponent. (* power.exponent *)
 
 (* power.exponent.addition *)
 Theorem addition
-  : forall (m : Nat) (a : Nat) (b : Nat) .
+  : forall (m : Nat) (a : Nat) (b : Nat),
       m ^ a * m ^ b = m ^ (a + b).
 Proof.
   intros m a b.
@@ -1097,7 +1097,7 @@ Qed.
 
 (* power.exponent.multiplication *)
 Theorem multiplication
-  : forall (m : Nat) (a : Nat) (b : Nat) .
+  : forall (m : Nat) (a : Nat) (b : Nat),
       (m ^ a) ^ b = m ^ (a * b).
 Proof.
   intros m a b.
@@ -1127,7 +1127,7 @@ Module over. (* power.distributivity.over *)
 
 (* power.distributivity.over.multiplication *)
 Theorem multiplication
-  : forall (m : Nat) (n : Nat) (a : Nat) .
+  : forall (m : Nat) (n : Nat) (a : Nat),
       (m * n) ^ a = m ^ a * n ^ a.
 Proof.
   intros m n a.
@@ -1161,7 +1161,7 @@ Module forward. (* comparison.strict.forward *)
 
 (* comparison.strict.forward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat} . compare m n = Comparison.Lt -> m < n.
+  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Lt -> m < n.
 Proof.
   intros m.
   match m with
@@ -1191,7 +1191,7 @@ Module backward. (* comparison.strict.backward *)
 
 (* comparison.strict.backward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat} . m < n -> compare m n = Comparison.Lt.
+  : forall {m : Nat} {n : Nat}, m < n -> compare m n = Comparison.Lt.
 Proof.
   intros m.
   match m with | | m' by IH end per Nat.induction; intro n;
@@ -1222,7 +1222,7 @@ Module forward. (* comparison.equality.forward *)
 
 (* comparison.equality.forward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat} . compare m n = Comparison.Eq -> m = n.
+  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Eq -> m = n.
 Proof.
   intros m.
   match m with | | m' by IH end per Nat.induction; intro n;
@@ -1240,7 +1240,7 @@ Module backward. (* comparison.equality.backward *)
 
 (* comparison.equality.backward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat} . m = n -> compare m n = Comparison.Eq.
+  : forall {m : Nat} {n : Nat}, m = n -> compare m n = Comparison.Eq.
 Proof.
   intros m n e.
   leibniz e in |- *.
@@ -1260,7 +1260,7 @@ End equality. (* comparison.equality *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
 Proof.
   intros m n.
@@ -1273,7 +1273,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (m : Nat) (n : Nat) . compare m n = Comparison.transpose (compare n m).
+  : forall (m : Nat) (n : Nat), compare m n = Comparison.transpose (compare n m).
 Proof.
   intros m.
   match m with | | m' by IH end per Nat.induction;
@@ -1291,7 +1291,7 @@ Module maximum. (* comparison.maximum *)
 Module right. (* comparison.maximum.right *)
 
 (* comparison.maximum.right.identity *)
-Lemma identity : forall (n : Nat) . max n 1 = n.
+Lemma identity : forall (n : Nat), max n 1 = n.
 Proof.
   intros n.
   simpl Comparable.max in |- *.
@@ -1311,7 +1311,7 @@ End right. (* comparison.maximum.right *)
 Module left. (* comparison.maximum.left *)
 
 (* comparison.maximum.left.identity *)
-Lemma identity : forall (n : Nat) . max 1 n = n.
+Lemma identity : forall (n : Nat), max 1 n = n.
 Proof.
   intros n.
   simpl Comparable.max in |- *.
@@ -1322,7 +1322,7 @@ End left. (* comparison.maximum.left *)
 
 (* comparison.maximum.identity *)
 Theorem identity
-  : forall (n : Nat) . (max 1 n = n) /\ (max n 1 = n).
+  : forall (n : Nat), (max 1 n = n) /\ (max n 1 = n).
 Proof.
   intros n.
   divide et impera.
@@ -1338,7 +1338,7 @@ Module equality. (* equality *)
 
 (* equality.decidability *)
 Theorem decidability
-  : forall (m : Nat) (n : Nat) . m = n \/ ~ (m = n).
+  : forall (m : Nat) (n : Nat), m = n \/ ~ (m = n).
 Proof.
   intros m n.
   match (compare m n) with | | | end |- e.
@@ -1365,7 +1365,7 @@ Qed.
 
 (* equality.uniqueness *)
 Theorem uniqueness
-  : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n) . p = q.
+  : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n), p = q.
 Proof.
   intros m n p q.
   ipso (Identity.hedberg.uniqueness equality.decidability m n p q).
@@ -1377,7 +1377,7 @@ Module subtraction. (* subtraction *)
 
 (* subtraction.truncation *)
 Theorem truncation
-  : forall {m : Nat} {n : Nat} . m <= n -> sub m n = None.
+  : forall {m : Nat} {n : Nat}, m <= n -> sub m n = None.
 Proof.
   intros m n h.
   simpl ( _ <= _ ) in h.
@@ -1407,7 +1407,7 @@ Module inversion. (* subtraction.inversion *)
 
 (* subtraction.inversion.addition *)
 Theorem addition
-  : forall (m : Nat) (n : Nat) . sub (m + n) n = Some m.
+  : forall (m : Nat) (n : Nat), sub (m + n) n = Some m.
 Proof.
   intros m n.
   match n with | | n' by IH end per Nat.induction.
@@ -1424,7 +1424,7 @@ End inversion. (* subtraction.inversion *)
 
 (* subtraction.cancellation *)
 Theorem cancellation
-  : forall (k : Nat) (m : Nat) (n : Nat) . sub (k + m) (k + n) = sub m n.
+  : forall (k : Nat) (m : Nat) (n : Nat), sub (k + m) (k + n) = sub m n.
 Proof.
   intros k m n.
   match k with | | k' by IH end per Nat.induction; simpl in |- *.
@@ -1436,7 +1436,7 @@ Module forward. (* subtraction.forward *)
 
 (* subtraction.forward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat} {k : Nat} . sub m n = Some k -> n + k = m.
+  : forall {m : Nat} {n : Nat} {k : Nat}, sub m n = Some k -> n + k = m.
 Proof.
   intros m.
   match m with
@@ -1472,7 +1472,7 @@ Module backward. (* subtraction.backward *)
 
 (* subtraction.backward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat} {k : Nat} . n + k = m -> sub m n = Some k.
+  : forall {m : Nat} {n : Nat} {k : Nat}, n + k = m -> sub m n = Some k.
 Proof.
   intros m n k e.
   symm in e.
@@ -1485,7 +1485,7 @@ End backward. (* subtraction.backward *)
 
 (* subtraction.specification *)
 Theorem specification
-  : forall (m : Nat) (n : Nat) (k : Nat) . sub m n = Some k <-> n + k = m.
+  : forall (m : Nat) (n : Nat) (k : Nat), sub m n = Some k <-> n + k = m.
 Proof.
   intros m n k.
   divide et impera.
@@ -1497,7 +1497,7 @@ Module saturating. (* subtraction.saturating *)
 
 (* subtraction.saturating.truncation *)
 Theorem truncation
-  : forall {m : Nat} {n : Nat} . m <= n -> saturating_sub m n = 1.
+  : forall {m : Nat} {n : Nat}, m <= n -> saturating_sub m n = 1.
 Proof.
   intros m n h.
   simpl saturating_sub in |- *.
@@ -1510,7 +1510,7 @@ Module inversion. (* subtraction.saturating.inversion *)
 
 (* subtraction.saturating.inversion.addition *)
 Theorem addition
-  : forall (m : Nat) (n : Nat) . saturating_sub (m + n) n = m.
+  : forall (m : Nat) (n : Nat), saturating_sub (m + n) n = m.
 Proof.
   intros m n.
   simpl saturating_sub in |- *.
@@ -1523,7 +1523,7 @@ End inversion. (* subtraction.saturating.inversion *)
 
 (* subtraction.saturating.specification *)
 Theorem specification
-  : forall {m : Nat} {n : Nat} . n < m -> n + saturating_sub m n = m.
+  : forall {m : Nat} {n : Nat}, n < m -> n + saturating_sub m n = m.
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.

@@ -110,7 +110,7 @@ Qed.
 Module negation. (* negation *)
 
 (* negation.involution *)
-Theorem involution : forall (b : Bool) . ! ! b = b.
+Theorem involution : forall (b : Bool), ! ! b = b.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
@@ -123,7 +123,7 @@ Module de_morgan. (* negation.de_morgan *)
  *)
 (* negation.de_morgan.conjunction *)
 Theorem conjunction
-  : forall (b1 : Bool) (b2 : Bool) . ! (b1 && b2) = ! b1 || ! b2.
+  : forall (b1 : Bool) (b2 : Bool), ! (b1 && b2) = ! b1 || ! b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -131,7 +131,7 @@ Qed.
 
 (* negation.de_morgan.disjunction *)
 Theorem disjunction
-  : forall (b1 : Bool) (b2 : Bool) . ! (b1 || b2) = ! b1 && ! b2.
+  : forall (b1 : Bool) (b2 : Bool), ! (b1 || b2) = ! b1 && ! b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -145,7 +145,7 @@ Module conjunction. (* conjunction *)
 
 (* conjunction.associativity *)
 Theorem associativity
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 && b2) && b3 = b1 && (b2 && b3).
 Proof.
   intros b1 b2 b3.
@@ -154,7 +154,7 @@ Qed.
 
 (* conjunction.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bool) (b2 : Bool) . b1 && b2 = b2 && b1.
+  : forall (b1 : Bool) (b2 : Bool), b1 && b2 = b2 && b1.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -162,7 +162,7 @@ Qed.
 
 (* conjunction.identity *)
 Theorem identity
-  : forall (b : Bool) . (true && b = b) /\ (b && true = b).
+  : forall (b : Bool), (true && b = b) /\ (b && true = b).
 Proof.
   intros b.
   divide et impera.
@@ -177,7 +177,7 @@ Module truth. (* conjunction.truth *)
 
 (* conjunction.truth.specification *)
 Theorem specification
-  : forall (b1 : Bool) (b2 : Bool) . b1 && b2 = true <-> b1 = true /\ b2 = true.
+  : forall (b1 : Bool) (b2 : Bool), b1 && b2 = true <-> b1 = true /\ b2 = true.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -216,7 +216,7 @@ Module over. (* conjunction.left.distributivity.over *)
 
 (* conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 && (b2 ^^ b3) = (b1 && b2) ^^ (b1 && b3).
 Proof.
   intros b1 b2 b3.
@@ -237,7 +237,7 @@ Module over. (* conjunction.right.distributivity.over *)
 
 (* conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 ^^ b3) && b1 = (b2 && b1) ^^ (b3 && b1).
 Proof.
   intros b1 b2 b3.
@@ -256,7 +256,7 @@ Module over. (* conjunction.distributivity.over *)
 
 (* conjunction.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 && (b2 ^^ b3) = (b1 && b2) ^^ (b1 && b3))
     /\ ((b2 ^^ b3) && b1 = (b2 && b1) ^^ (b3 && b1)).
 Proof.
@@ -276,7 +276,7 @@ Module disjunction. (* disjunction *)
 
 (* disjunction.associativity *)
 Theorem associativity
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 || b2) || b3 = b1 || (b2 || b3).
 Proof.
   intros b1 b2 b3.
@@ -284,7 +284,7 @@ Proof.
 Qed.
 
 (* disjunction.commutativity *)
-Theorem commutativity : forall (b1 : Bool) (b2 : Bool) . b1 || b2 = b2 || b1.
+Theorem commutativity : forall (b1 : Bool) (b2 : Bool), b1 || b2 = b2 || b1.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -292,7 +292,7 @@ Qed.
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (b : Bool) . (false || b = b) /\ (b || false = b).
+  : forall (b : Bool), (false || b = b) /\ (b || false = b).
 Proof.
   intros b.
   divide et impera.
@@ -309,7 +309,7 @@ Module sejunction. (* sejunction *)
 
 (* sejunction.associativity *)
 Theorem associativity
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 ^^ b2) ^^ b3 = b1 ^^ (b2 ^^ b3).
 Proof.
   intros b1 b2 b3.
@@ -318,7 +318,7 @@ Qed.
 
 (* sejunction.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bool) (b2 : Bool) . b1 ^^ b2 = b2 ^^ b1.
+  : forall (b1 : Bool) (b2 : Bool), b1 ^^ b2 = b2 ^^ b1.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -326,7 +326,7 @@ Qed.
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (b : Bool) . (false ^^ b = b) /\ (b ^^ false = b).
+  : forall (b : Bool), (false ^^ b = b) /\ (b ^^ false = b).
 Proof.
   intros b.
   divide et impera.
@@ -338,7 +338,7 @@ Proof.
 Qed.
 
 (* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (b : Bool) . b ^^ b = false.
+Theorem irreflexivity : forall (b : Bool), b ^^ b = false.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
@@ -346,7 +346,7 @@ Qed.
 
 (* sejunction.inverse *)
 Theorem inverse
-  : forall (b : Bool) . (b ^^ b = false) /\ (b ^^ b = false).
+  : forall (b : Bool), (b ^^ b = false) /\ (b ^^ b = false).
 Proof.
   intros b.
   divide et impera; ipso (sejunction.irreflexivity b).
@@ -358,7 +358,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (b1 : Bool) (b2 : Bool) . test b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bool) (b2 : Bool), test b1 b2 = true <-> b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.

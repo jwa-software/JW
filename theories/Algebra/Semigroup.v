@@ -9,7 +9,7 @@ Module Semigroup. (* Semigroup *)
 
 Class T {A : Type} (op : A -> A -> A) : Prop :=
   { associativity
-    : forall (x : A) (y : A) (z : A) . op (op x y) z = op x (op y z) }.
+    : forall (x : A) (y : A) (z : A), op (op x y) z = op x (op y z) }.
 
 Abbreviation Semigroup := T.
 

@@ -523,7 +523,7 @@ Proof.
 Qed.
 
 (* reinterpretation.boundedness *)
-Theorem boundedness : forall (x : Int16) . (unsigned_value x < modulus)%b0.
+Theorem boundedness : forall (x : Int16), (unsigned_value x < modulus)%b0.
 Proof.
   intros x.
   match &x with | introduction xb1 xb0 end.
@@ -551,7 +551,7 @@ Qed.
 
 (* reinterpretation.injectivity *)
 Theorem injectivity
-  : forall {x : Int16} {y : Int16} . unsigned_value x = unsigned_value y -> x = y.
+  : forall {x : Int16} {y : Int16}, unsigned_value x = unsigned_value y -> x = y.
 Proof.
   intros x y e.
   match &x with | introduction xb1 xb0 end.
@@ -589,7 +589,7 @@ Qed.
  *)
 (* reinterpretation.carry *)
 Theorem carry
-  : forall (carry : Bit) (x : Int16) (y : Int16) .
+  : forall (carry : Bit) (x : Int16) (y : Int16),
       (Bit.to_b0 carry + unsigned_value x + unsigned_value y
         = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%product
           + unsigned_value (pi_2 (add_with_carry carry x y))%product)%b0.
@@ -623,7 +623,7 @@ Qed.
 
 (* reinterpretation.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (x : Int16) (y : Int16) .
+  : forall (borrow : Bit) (x : Int16) (y : Int16),
       (unsigned_value x
         + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%product
         = unsigned_value y + Bit.to_b0 borrow
@@ -658,7 +658,7 @@ Qed.
 
 (* reinterpretation.addition *)
 Theorem addition
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       (unsigned_value (x + y)%int16
         = (unsigned_value x + unsigned_value y) %. modulus)%b0.
 Proof.
@@ -692,7 +692,7 @@ Qed.
 
 (* reinterpretation.subtraction *)
 Theorem subtraction
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       ((unsigned_value (sub x y) + unsigned_value y) %. modulus
         = unsigned_value x)%b0.
 Proof.
@@ -737,7 +737,7 @@ Qed.
 
 (* reinterpretation.negation *)
 Theorem negation
-  : forall (x : Int16) .
+  : forall (x : Int16),
       ((unsigned_value (- x)%int16 + unsigned_value x) %. modulus
         = 0)%b0.
 Proof.
@@ -753,7 +753,7 @@ Qed.
  *)
 (* reinterpretation.appending *)
 Theorem appending
-  : forall (b : Bit) (x : Int16) .
+  : forall (b : Bit) (x : Int16),
       (unsigned_value (append_bit b x)
         = (10 * unsigned_value x + Bit.to_b0 b) %. modulus)%b0.
 Proof.
@@ -833,7 +833,7 @@ Qed.
 
 (* reinterpretation.reduction *)
 Theorem reduction
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       unsigned_value (from_b0 n) = (n %. modulus)%b0.
 Proof.
   intros n.
@@ -896,7 +896,7 @@ Module reduction. (* reinterpretation.reduction *)
 
 (* reinterpretation.reduction.additivity *)
 Theorem additivity
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       from_b0 (m + n)%b0 = from_b0 m + from_b0 n.
 Proof.
   intros m n.
@@ -921,7 +921,7 @@ Qed.
 End reduction. (* reinterpretation.reduction *)
 
 (* reinterpretation.section *)
-Theorem section : forall (x : Int16) . from_b0 (unsigned_value x) = x.
+Theorem section : forall (x : Int16), from_b0 (unsigned_value x) = x.
 Proof.
   intros x.
   lemma facto
@@ -941,7 +941,7 @@ Module left. (* reinterpretation.left *)
 
 (* reinterpretation.left.doubling *)
 Lemma doubling
-  : forall (x : Int16) .
+  : forall (x : Int16),
       (unsigned_value (shift_left x 1%n0)
         = (10 * unsigned_value x) %. modulus)%b0.
 Proof.
@@ -969,7 +969,7 @@ Module multiplication. (* reinterpretation.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* reinterpretation.multiplication.step *)
 Lemma step
-  : forall (x : Int16) (p : Int16) (h : Bin0) (b : Bit) .
+  : forall (x : Int16) (p : Int16) (h : Bin0) (b : Bit),
       (unsigned_value p = (unsigned_value x * h) %. modulus)%b0 ->
       unsigned_value
         (add (shift_left p 1%n0)
@@ -1053,7 +1053,7 @@ End multiplication. (* reinterpretation.multiplication *)
 
 (* reinterpretation.multiplication *)
 Theorem multiplication
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       (unsigned_value (x * y)%int16
         = (unsigned_value x * unsigned_value y) %. modulus)%b0.
 Proof.
@@ -1094,7 +1094,7 @@ Module sign. (* reinterpretation.sign *)
 
 (* reinterpretation.sign.clear *)
 Theorem clear
-  : forall (x : Int16) .
+  : forall (x : Int16),
       sign_bit x = 0%bit -> (unsigned_value x < 1000000000000000)%b0.
 Proof.
   intros x e.
@@ -1132,7 +1132,7 @@ Qed.
 
 (* reinterpretation.sign.set *)
 Theorem set
-  : forall (x : Int16) .
+  : forall (x : Int16),
       sign_bit x = 1%bit -> (1000000000000000 <= unsigned_value x)%b0.
 Proof.
   intros x e.
@@ -1208,7 +1208,7 @@ Module conversion. (* conversion *)
 (* The bit pattern of [a - b] is that of [a] less that of [b]. *)
 (* conversion.difference *)
 Lemma difference
-  : forall (a : Bin0) (b : Bin0) .
+  : forall (a : Bin0) (b : Bin0),
       from_b_signed (SignedBin.b0_difference a b)
       = from_b0 a + - from_b0 b.
 Proof.
@@ -1252,7 +1252,7 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : Int16) . from_b_signed (to_b_signed x) = x.
+Theorem section : forall (x : Int16), from_b_signed (to_b_signed x) = x.
 Proof.
   intros x.
   lemma vanishing
@@ -1299,7 +1299,7 @@ Proof.
 Qed.
 
 (* conversion.injectivity *)
-Theorem injectivity : forall {x : Int16} {y : Int16} . to_b_signed x = to_b_signed y -> x = y.
+Theorem injectivity : forall {x : Int16} {y : Int16}, to_b_signed x = to_b_signed y -> x = y.
 Proof.
   intros x y e.
   leibniz <- (conversion.section &x), <- (conversion.section &y), &e in |- *.
@@ -1311,7 +1311,7 @@ Qed.
  *)
 (* conversion.sign *)
 Lemma sign
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       (pi_1 (add_with_overflow x y))%product = 0%bit ->
       (Bit.to_b0 (sign_bit x) + Bit.to_b0 (sign_bit y)
         = Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
@@ -1330,7 +1330,7 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       (pi_1 (add_with_overflow x y))%product = 0%bit ->
       to_b_signed (x + y) = (x + y)%b_signed.
 Proof.
@@ -1393,7 +1393,7 @@ Theorem halving
   : forall (x15 : Bit) (x14 : Bit) (x13 : Bit) (x12 : Bit)
       (x11 : Bit) (x10 : Bit) (x9 : Bit) (x8 : Bit)
       (x7 : Bit) (x6 : Bit) (x5 : Bit) (x4 : Bit)
-      (x3 : Bit) (x2 : Bit) (x1 : Bit) (x0 : Bit) .
+      (x3 : Bit) (x2 : Bit) (x1 : Bit) (x0 : Bit),
       to_b_signed (Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
                 (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0))
       = (10
@@ -1454,7 +1454,7 @@ Proof.
       (Bit.conversion.binary.appending.propagation _ _ _ _ &x15
       &top)))))))))))))))).
   }
-  lemma twice : forall (z : SignedBin) . (10 * z = z + z)%b_signed.
+  lemma twice : forall (z : SignedBin), (10 * z = z + z)%b_signed.
   {
     intros z.
     lemma ten : (10 = 1 + 1)%b_signed.
@@ -1471,7 +1471,7 @@ Proof.
     quod idem est.
   }
   lemma doubled
-    : forall (n : Bin0) . (n + n = 10 * n)%b0.
+    : forall (n : Bin0), (n + n = 10 * n)%b0.
   {
     intros n.
     lemma ten : (10 = 1 + 1)%b0.
@@ -1489,7 +1489,7 @@ Proof.
     quod idem est.
   }
   lemma embedding
-    : forall (n : Bin0) .
+    : forall (n : Bin0),
         SignedBin.from_b0 n = SignedBin.b0_difference n 0%b0.
   {
     intros n.
@@ -1576,7 +1576,7 @@ Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.nonnegative *)
 Lemma nonnegative
-  : forall (n : Bin0) . from_b_signed (SignedBin.from_b0 n) = from_b0 n.
+  : forall (n : Bin0), from_b_signed (SignedBin.from_b0 n) = from_b0 n.
 Proof.
   intros n.
   lemma nothing : - from_b0 Bin0.Zero = Zero.
@@ -1601,7 +1601,7 @@ Proof.
 Qed.
 
 (* conversion.signed_bin.negative *)
-Lemma negative : forall (p : Bin) . from_b_signed (SignedBin.Negative p) = - from_b p.
+Lemma negative : forall (p : Bin), from_b_signed (SignedBin.Negative p) = - from_b p.
 Proof.
   intros p.
   simpl from_b_signed in |- *.
@@ -1627,7 +1627,7 @@ Module boundedness. (* conversion.boundedness *)
 
 (* conversion.boundedness.positive *)
 Theorem positive
-  : forall (x : Int16) (p : Bin) .
+  : forall (x : Int16) (p : Bin),
       to_b_signed x = SignedBin.Positive p -> (p < 1000000000000000)%b0.
 Proof.
   intros x p e.
@@ -1672,7 +1672,7 @@ Qed.
 
 (* conversion.boundedness.negative *)
 Theorem negative
-  : forall (x : Int16) (p : Bin) .
+  : forall (x : Int16) (p : Bin),
       to_b_signed x = SignedBin.Negative p -> (p <= 1000000000000000)%b0.
 Proof.
   intros x p e.
@@ -1735,7 +1735,7 @@ Module retraction. (* conversion.retraction *)
 
 (* conversion.retraction.nonnegative *)
 Theorem nonnegative
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (n < 1000000000000000)%b0
       -> to_b_signed (from_b_signed (SignedBin.from_b0 n)) = SignedBin.from_b0 n.
 Proof.
@@ -1780,7 +1780,7 @@ Qed.
 
 (* conversion.retraction.negative *)
 Theorem negative
-  : forall (p : Bin) .
+  : forall (p : Bin),
       (p <= 1000000000000000)%b0
       -> to_b_signed (from_b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
 Proof.
@@ -1908,7 +1908,7 @@ Module division. (* conversion.division *)
 
 (* conversion.division.positive *)
 Theorem positive
-  : forall (x : Int16) (y : Int16) (d : Bin) .
+  : forall (x : Int16) (y : Int16) (d : Bin),
       to_b_signed y = SignedBin.Positive d -> Option.map to_b_signed (x /. y)%int16 = Some (x /. d)%b_signed.
 Proof.
   intros x y d e.
@@ -1962,7 +1962,7 @@ Qed.
 
 (* conversion.division.negative *)
 Theorem negative
-  : forall (x : Int16) (y : Int16) (d : Bin) .
+  : forall (x : Int16) (y : Int16) (d : Bin),
       to_b_signed y = SignedBin.Negative d
       -> ~ (to_b_signed x = (-1000000000000000)%b_signed /\ d = Bin.One)
       -> Option.map to_b_signed (x /. y)%int16 = Some (SignedBin.negate (x /. d)%b_signed).
@@ -2048,7 +2048,7 @@ End division. (* conversion.division *)
 Module hword. (* conversion.hword *)
 
 (* conversion.hword.retraction *)
-Theorem retraction : forall (w : HWord) . to_hword (HWord.endian w) (from_hword w) = w.
+Theorem retraction : forall (w : HWord), to_hword (HWord.endian w) (from_hword w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 end.
@@ -2059,7 +2059,7 @@ Proof.
 Qed.
 
 (* conversion.hword.section *)
-Theorem section : forall (e : Endian) (x : Int16) . from_hword (to_hword e x) = x.
+Theorem section : forall (e : Endian) (x : Int16), from_hword (to_hword e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b1 b0 end.
@@ -2107,7 +2107,7 @@ Module order. (* Width.order *)
 
 Module strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T) . LessThan x y <-> (to_b_signed x < to_b_signed y)%b_signed.
+Theorem specification : forall (x : T) (y : T), LessThan x y <-> (to_b_signed x < to_b_signed y)%b_signed.
 Proof.
   intros x y.
   divide et impera.
@@ -2119,7 +2119,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T) . LessOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.
@@ -2136,7 +2136,7 @@ Module conversion. (* Width.conversion *)
 Definition section := Int16.conversion.section.
 
 Theorem comparison
-  : forall (x : T) (y : T) . compare x y = SignedBin.compare (to_b_signed x) (to_b_signed y).
+  : forall (x : T) (y : T), compare x y = SignedBin.compare (to_b_signed x) (to_b_signed y).
 Proof.
   intros x y.
   ipso (refl (compare &x &y)).
@@ -2148,7 +2148,7 @@ Definition difference := Int16.conversion.difference.
 Module forward. (* Width.conversion.forward *)
 
 Theorem specification
-  : forall (x : T) .
+  : forall (x : T),
       to_b_signed x
       = SignedBin.b0_difference (unsigned_value x)
           (Bin0.Positive modulus * Bit.to_b0 (sign_bit x))%b0.
@@ -2162,7 +2162,7 @@ End forward. (* Width.conversion.forward *)
 Module backward. (* Width.conversion.backward *)
 
 Theorem specification
-  : forall (z : SignedBin) .
+  : forall (z : SignedBin),
       from_b_signed z
       = add (from_b0 (SignedBin.ramp z))
           (negate (from_b0 (SignedBin.ramp (SignedBin.negate z)))).
@@ -2247,7 +2247,7 @@ Module flag. (* Width.flag *)
 Module addition. (* Width.flag.addition *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (pi_1 (add_with_overflow x y))%product
       = Bit.and (Bit.flip (Bit.xor (sign_bit x) (sign_bit y)))
           (Bit.xor (sign_bit (add x y)) (sign_bit x)).
@@ -2261,7 +2261,7 @@ End addition. (* Width.flag.addition *)
 Module subtraction. (* Width.flag.subtraction *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (pi_1 (sub_with_overflow x y))%product
       = Bit.and (Bit.xor (sign_bit x) (sign_bit y)) (Bit.xor (sign_bit (sub x y)) (sign_bit x)).
 Proof.
@@ -2274,7 +2274,7 @@ End subtraction. (* Width.flag.subtraction *)
 Module multiplication. (* Width.flag.multiplication *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
          | Comparison.Lt => 1%bit

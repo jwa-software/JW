@@ -388,7 +388,7 @@ Reserved Notation "'abjoin' A , B"
 
 (* [x binder] is what lets [x] be written with or without its type, and the
    [..] is what lets one [forsome] carry several of them. *)
-Reserved Notation "'forsome' x .. y '.' p"
+Reserved Notation "'forsome' x .. y , p"
   (at level 10, x binder, y binder, p at level 200).
 
 (* The lambda as it is written on paper, [fun x . body], beside the
@@ -400,10 +400,3 @@ Reserved Notation "'forsome' x .. y '.' p"
  *)
 Notation "'fun' x .. y '.' body" := (fun x => .. (fun y => body) ..)
   (at level 10, x binder, y binder, body at level 200).
-
-(* The quantifier written the same way, [forall x . p] beside the kernel's
- * [forall x, p]. [forsome] gets its dotted spelling in [Core.Logic.Exists],
- * where its meaning is.
- *)
-Notation "'forall' x .. y '.' p" := (forall x, .. (forall y, p) ..)
-  (at level 10, x binder, y binder, p at level 200).

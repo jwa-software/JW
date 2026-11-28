@@ -49,7 +49,7 @@ Notation "'sejoin' a , b"
   (only parsing).
 
 Theorem commutativity
-  : forall {A : Prop} {B : Prop} . A _\/_ B -> B _\/_ A.
+  : forall {A : Prop} {B : Prop}, A _\/_ B -> B _\/_ A.
 Proof.
   intros A B.
   intro h.
@@ -72,7 +72,7 @@ Module into. (* decomposition.into *)
  *)
 (* decomposition.into.abjunction *)
 Theorem abjunction
-  : forall (A : Prop) (B : Prop) . A _\/_ B <-> (A -/> B) \/ (B -/> A).
+  : forall (A : Prop) (B : Prop), A _\/_ B <-> (A -/> B) \/ (B -/> A).
 Proof.
   intros A B.
   divide et impera.
@@ -96,7 +96,7 @@ End decomposition. (* decomposition *)
  * the two holds, and not both.
  *)
 Theorem specification
-  : forall (A : Prop) (B : Prop) . A _\/_ B <-> (A \/ B) /\ ~ (A /\ B).
+  : forall (A : Prop) (B : Prop), A _\/_ B <-> (A \/ B) /\ ~ (A /\ B).
 Proof.
   intros A B.
   divide et impera.
@@ -123,7 +123,7 @@ Proof.
 Qed.
 
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop} .
+  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 _\/_ B1 <-> A2 _\/_ B2).
 Proof.
   intros A1 A2 B1 B2.
@@ -151,7 +151,7 @@ Module to. (* weakening.to *)
 (* A sejunction is a disjunction that has forgotten which side fails. *)
 (* weakening.to.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop} . A _\/_ B -> A \/ B.
+  : forall {A : Prop} {B : Prop}, A _\/_ B -> A \/ B.
 Proof.
   intros A B.
   intro h.
@@ -173,7 +173,7 @@ Module exclusion. (* exclusion *)
 
 (* exclusion.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop} . A _\/_ B -> ~ (A /\ B).
+  : forall {A : Prop} {B : Prop}, A _\/_ B -> ~ (A /\ B).
 Proof.
   intros A B.
   intro h.
@@ -187,7 +187,7 @@ Qed.
 
 (* exclusion.biconditional *)
 Theorem biconditional
-  : forall {A : Prop} {B : Prop} . A _\/_ B -> ~ (A <-> B).
+  : forall {A : Prop} {B : Prop}, A _\/_ B -> ~ (A <-> B).
 Proof.
   intros A B.
   intro h.
@@ -227,7 +227,7 @@ Module exclusion. (* exclusion *)
 
 (* exclusion.sejunction *)
 Theorem sejunction
-  : forall {A : Prop} {B : Prop} . (A <-> B) -> ~ (A _\/_ B).
+  : forall {A : Prop} {B : Prop}, (A <-> B) -> ~ (A _\/_ B).
 Proof.
   intros A B.
   intro e.

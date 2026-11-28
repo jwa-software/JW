@@ -304,7 +304,7 @@ Lemma congruence
   : forall {a7 : Bit} {a6 : Bit} {a5 : Bit} {a4 : Bit}
       {a3 : Bit} {a2 : Bit} {a1 : Bit} {a0 : Bit}
       {b7 : Bit} {b6 : Bit} {b5 : Bit} {b4 : Bit}
-      {b3 : Bit} {b2 : Bit} {b1 : Bit} {b0 : Bit} .
+      {b3 : Bit} {b2 : Bit} {b1 : Bit} {b0 : Bit},
       a7 = b7 -> a6 = b6 -> a5 = b5 -> a4 = b4 ->
       a3 = b3 -> a2 = b2 -> a1 = b1 -> a0 = b0 ->
       Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0
@@ -319,7 +319,7 @@ Qed.
 Module flipping. (* flipping *)
 
 (* flipping.involution *)
-Theorem involution : forall (x : Byte) . ~. ~. x = x.
+Theorem involution : forall (x : Byte), ~. ~. x = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -338,7 +338,7 @@ Module conjunction. (* conjunction *)
 
 (* conjunction.associativity *)
 Theorem associativity
-  : forall (x : Byte) (y : Byte) (z : Byte) .
+  : forall (x : Byte) (y : Byte) (z : Byte),
       (x &. y) &. z = x &. (y &. z).
 Proof.
   intros x y z.
@@ -360,7 +360,7 @@ Qed.
 
 (* conjunction.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte) . x &. y = y &. x.
+  : forall (x : Byte) (y : Byte), x &. y = y &. x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -380,7 +380,7 @@ Qed.
 
 (* conjunction.identity *)
 Theorem identity
-  : forall (x : Byte) . (~. Zero &. x = x) /\ (x &. ~. Zero = x).
+  : forall (x : Byte), (~. Zero &. x = x) /\ (x &. ~. Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -401,7 +401,7 @@ Module over. (* conjunction.left.distributivity.over *)
 
 (* conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : Byte) (y : Byte) (z : Byte) .
+  : forall (x : Byte) (y : Byte) (z : Byte),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
 Proof.
   intros x y z.
@@ -435,7 +435,7 @@ Module over. (* conjunction.right.distributivity.over *)
 
 (* conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : Byte) (y : Byte) (z : Byte) .
+  : forall (x : Byte) (y : Byte) (z : Byte),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
 Proof.
   intros x y z.
@@ -467,7 +467,7 @@ Module over. (* conjunction.distributivity.over *)
 
 (* conjunction.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : Byte) (y : Byte) (z : Byte) .
+  : forall (x : Byte) (y : Byte) (z : Byte),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
     /\ ((y ^. z) &. x = (y &. x) ^. (z &. x)).
 Proof.
@@ -487,7 +487,7 @@ Module disjunction. (* disjunction *)
 
 (* disjunction.associativity *)
 Theorem associativity
-  : forall (x : Byte) (y : Byte) (z : Byte) .
+  : forall (x : Byte) (y : Byte) (z : Byte),
       (x |. y) |. z = x |. (y |. z).
 Proof.
   intros x y z.
@@ -509,7 +509,7 @@ Qed.
 
 (* disjunction.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte) . x |. y = y |. x.
+  : forall (x : Byte) (y : Byte), x |. y = y |. x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -529,7 +529,7 @@ Qed.
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (x : Byte) . (Zero |. x = x) /\ (x |. Zero = x).
+  : forall (x : Byte), (Zero |. x = x) /\ (x |. Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -548,7 +548,7 @@ Module sejunction. (* sejunction *)
 
 (* sejunction.associativity *)
 Theorem associativity
-  : forall (x : Byte) (y : Byte) (z : Byte) .
+  : forall (x : Byte) (y : Byte) (z : Byte),
       (x ^. y) ^. z = x ^. (y ^. z).
 Proof.
   intros x y z.
@@ -570,7 +570,7 @@ Qed.
 
 (* sejunction.commutativity *)
 Theorem commutativity
-  : forall (x : Byte) (y : Byte) . x ^. y = y ^. x.
+  : forall (x : Byte) (y : Byte), x ^. y = y ^. x.
 Proof.
   intros x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -590,7 +590,7 @@ Qed.
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (x : Byte) . (Zero ^. x = x) /\ (x ^. Zero = x).
+  : forall (x : Byte), (Zero ^. x = x) /\ (x ^. Zero = x).
 Proof.
   intros x.
   divide et impera.
@@ -604,7 +604,7 @@ Proof.
 Qed.
 
 (* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (x : Byte) . x ^. x = Zero.
+Theorem irreflexivity : forall (x : Byte), x ^. x = Zero.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -620,7 +620,7 @@ Qed.
 
 (* sejunction.inverse *)
 Theorem inverse
-  : forall (x : Byte) . (x ^. x = Zero) /\ (x ^. x = Zero).
+  : forall (x : Byte), (x ^. x = Zero) /\ (x ^. x = Zero).
 Proof.
   intros x.
   divide et impera; ipso (sejunction.irreflexivity &x).
@@ -633,7 +633,7 @@ Module rotation. (* rotation *)
 Module left. (* rotation.left *)
 
 (* rotation.left.period *)
-Theorem period : forall (x : Byte) . rotate_left x 8%n0 = x.
+Theorem period : forall (x : Byte), rotate_left x 8%n0 = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -643,7 +643,7 @@ Qed.
 
 (* rotation.left.inverse *)
 Theorem inverse
-  : forall (x : Byte) (k : Nat0) . rotate_right (rotate_left x k) k = x.
+  : forall (x : Byte) (k : Nat0), rotate_right (rotate_left x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -669,7 +669,7 @@ End left. (* rotation.left *)
 Module right. (* rotation.right *)
 
 (* rotation.right.period *)
-Theorem period : forall (x : Byte) . rotate_right x 8%n0 = x.
+Theorem period : forall (x : Byte), rotate_right x 8%n0 = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -679,7 +679,7 @@ Qed.
 
 (* rotation.right.inverse *)
 Theorem inverse
-  : forall (x : Byte) (k : Nat0) . rotate_left (rotate_right x k) k = x.
+  : forall (x : Byte) (k : Nat0), rotate_left (rotate_right x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -705,7 +705,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (x : Byte) (y : Byte) . test x y = true <-> x = y.
+  : forall (x : Byte) (y : Byte), test x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.

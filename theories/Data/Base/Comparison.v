@@ -20,13 +20,13 @@ Inductive T : Type :=
 
 Abbreviation Comparison := T.
 
-(* [forall (P : Comparison -> Prop) . P Lt -> P Eq -> P Gt -> forall (c : Comparison) . P c] *)
+(* [forall (P : Comparison -> Prop), P Lt -> P Eq -> P Gt -> forall (c : Comparison), P c] *)
 Definition induction
-  : forall (P : Comparison -> Prop) .
+  : forall (P : Comparison -> Prop),
       P Lt ->
       P Eq ->
       P Gt ->
-      forall (c : Comparison) . P c
+      forall (c : Comparison), P c
   := fun (P : Comparison -> Prop)
          (lt : P Lt)
          (eq : P Eq)
@@ -65,7 +65,7 @@ Module transposition. (* transposition *)
 
 (* transposition.involution *)
 Theorem involution
-  : forall (c : Comparison) . transpose (transpose c) = c.
+  : forall (c : Comparison), transpose (transpose c) = c.
 Proof.
   intros c.
   match c with | | | end; simpl in |- *; quod idem est.
@@ -77,7 +77,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (c1 : Comparison) (c2 : Comparison) . test c1 c2 = true <-> c1 = c2.
+  : forall (c1 : Comparison) (c2 : Comparison), test c1 c2 = true <-> c1 = c2.
 Proof.
   intros c1 c2.
   match &c1 with | | | end; match &c2 with | | | end; simpl in |- *.

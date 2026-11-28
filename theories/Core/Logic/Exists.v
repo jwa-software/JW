@@ -9,11 +9,11 @@ Local Unset Elimination Schemes.
 
 Module Exists. (* Exists *)
 
-(* [P] is a predicate, not a binder: [forsome x . p] is [Exists (fun x . p)],
+(* [P] is a predicate, not a binder: [forsome x, p] is [Exists (fun x . p)],
  * so the [x] is bound by the [fun] and [Exists] never binds anything.
  *)
 Inductive T (A : Type) (P : A -> Prop) : Prop :=
-  | introduction : forall (x : A) . P x -> T A P.
+  | introduction : forall (x : A), P x -> T A P.
 
 Arguments Exists.T {A} P.
 Arguments Exists.introduction {A} {P} x _.
@@ -21,9 +21,9 @@ Arguments Exists.introduction {A} {P} x _.
 Abbreviation Exists := T.
 
 (* The [..] is what lets one [forsome] carry several binders, nesting into
- * one [Exists] each. The dot matches [fun x . body] and [forall x . p].
+ * one [Exists] each. The comma matches the kernel's [forall x, p].
  *)
-Notation "'forsome' x .. y '.' p" := (Exists (fun x . .. (Exists (fun y . p)) ..))
+Notation "'forsome' x .. y , p" := (Exists (fun x . .. (Exists (fun y . p)) ..))
   : jw_type_scope.
 
 (* A witness, then a proof of [P] at it. [false] cannot be the witness here:
@@ -34,7 +34,7 @@ Notation "'forsome' x .. y '.' p" := (Exists (fun x . .. (Exists (fun y . p)) ..
  *                       |     proof
  *                       witness
  *
- * has type [forsome (b : Bool) . b = true].
+ * has type [forsome (b : Bool), b = true].
  *)
 
 End Exists. (* Exists *)

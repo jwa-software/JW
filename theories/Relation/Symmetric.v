@@ -9,7 +9,7 @@ Module Symmetric. (* Symmetric *)
 
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { symmetry
-    : forall (x : A) (y : A) . R x y -> R y x }.
+    : forall (x : A) (y : A), R x y -> R y x }.
 
 Abbreviation Symmetric := T.
 

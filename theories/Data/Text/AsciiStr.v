@@ -182,7 +182,7 @@ Module list. (* conversion.list *)
  *   section      from_list (to_list s) = s   to_list is a section of from_list
  *)
 (* conversion.list.retraction *)
-Theorem retraction : forall (l : List Ascii) . to_list (from_list l) = l.
+Theorem retraction : forall (l : List Ascii), to_list (from_list l) = l.
 Proof.
   intros l.
   simpl to_list, from_list in |- *.
@@ -190,7 +190,7 @@ Proof.
 Qed.
 
 (* conversion.list.section *)
-Theorem section : forall (s : AsciiStr) . from_list (to_list s) = s.
+Theorem section : forall (s : AsciiStr), from_list (to_list s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -207,7 +207,7 @@ Module source_bytes. (* conversion.source_bytes *)
  *)
 (* conversion.source_bytes.prefix *)
 Lemma prefix
-  : forall (c : Ascii) (rest : List SourceByte) .
+  : forall (c : Ascii) (rest : List SourceByte),
       list_from_source_bytes (Ascii.to_source_bytes c ++ rest)
       = Option.map (List.Cons c) (list_from_source_bytes rest).
 Proof.
@@ -256,12 +256,12 @@ Qed.
  * reads back.
  *)
 (* conversion.source_bytes.section *)
-Theorem section : forall (s : AsciiStr) . from_source_bytes (to_source_bytes s) = Some s.
+Theorem section : forall (s : AsciiStr), from_source_bytes (to_source_bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : forall (cs : List Ascii) .
+    : forall (cs : List Ascii),
         list_from_source_bytes
           (List.fold_right
             (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
@@ -309,7 +309,7 @@ Module concatenation. (* concatenation *)
 
 (* concatenation.associativity *)
 Theorem associativity
-  : forall (s : AsciiStr) (t : AsciiStr) (u : AsciiStr) . ((s ++ t) ++ u = s ++ (t ++ u))%a.
+  : forall (s : AsciiStr) (t : AsciiStr) (u : AsciiStr), ((s ++ t) ++ u = s ++ (t ++ u))%a.
 Proof.
   intros s t u.
   match &s with | introduction l1 end.
@@ -322,7 +322,7 @@ Qed.
 
 (* concatenation.identity *)
 Theorem identity
-  : forall (s : AsciiStr) . ((empty ++ s = s) /\ (s ++ empty = s))%a.
+  : forall (s : AsciiStr), ((empty ++ s = s) /\ (s ++ empty = s))%a.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -346,7 +346,7 @@ Module over. (* length.additivity.over *)
 
 (* length.additivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       length (s ++ t)%a = (length s + length t)%n0.
 Proof.
   intros s t.
@@ -367,7 +367,7 @@ Module uppercasing. (* uppercasing *)
 Module preservation. (* uppercasing.preservation *)
 
 (* uppercasing.preservation.length *)
-Theorem length : forall (s : AsciiStr) . length (to_upper s) = length s.
+Theorem length : forall (s : AsciiStr), length (to_upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -383,7 +383,7 @@ Module over. (* uppercasing.distributivity.over *)
 
 (* uppercasing.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : AsciiStr) (t : AsciiStr) . (to_upper (s ++ t) = to_upper s ++ to_upper t)%a.
+  : forall (s : AsciiStr) (t : AsciiStr), (to_upper (s ++ t) = to_upper s ++ to_upper t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -405,7 +405,7 @@ Module lowercasing. (* lowercasing *)
 Module preservation. (* lowercasing.preservation *)
 
 (* lowercasing.preservation.length *)
-Theorem length : forall (s : AsciiStr) . length (to_lower s) = length s.
+Theorem length : forall (s : AsciiStr), length (to_lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -421,7 +421,7 @@ Module over. (* lowercasing.distributivity.over *)
 
 (* lowercasing.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : AsciiStr) (t : AsciiStr) . (to_lower (s ++ t) = to_lower s ++ to_lower t)%a.
+  : forall (s : AsciiStr) (t : AsciiStr), (to_lower (s ++ t) = to_lower s ++ to_lower t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -442,8 +442,8 @@ Module indexing. (* indexing *)
 
 (* indexing.specification *)
 Theorem specification
-  : forall (s : AsciiStr) (i : Nat0) .
-      (forsome (c : Ascii) . get s i = Some c) <-> (i < length s)%n0.
+  : forall (s : AsciiStr) (i : Nat0),
+      (forsome (c : Ascii), get s i = Some c) <-> (i < length s)%n0.
 Proof.
   intros s i.
   match &s with | introduction l end.
@@ -455,7 +455,7 @@ Module left. (* indexing.left *)
 
 (* indexing.left.invariance *)
 Theorem invariance
-  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0) .
+  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0),
       (i < length s)%n0 -> get (s ++ t)%a i = get s i.
 Proof.
   intros s t i h.
@@ -472,7 +472,7 @@ Module right. (* indexing.right *)
 
 (* indexing.right.translation *)
 Theorem translation
-  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0) .
+  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0),
       get (s ++ t)%a (length s + i)%n0 = get t i.
 Proof.
   intros s t i.
@@ -489,7 +489,7 @@ End indexing. (* indexing *)
 Module substring. (* substring *)
 
 (* substring.identity *)
-Theorem identity : forall (s : AsciiStr) . substring s Nat0.Zero (length s) = s.
+Theorem identity : forall (s : AsciiStr), substring s Nat0.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -500,7 +500,7 @@ Qed.
 
 (* substring.length *)
 Theorem length
-  : forall (s : AsciiStr) (start : Nat0) (len : Nat0) .
+  : forall (s : AsciiStr) (start : Nat0) (len : Nat0),
       length (substring s start len) = Nat0.min len (Nat0.saturating_sub (length s) start).
 Proof.
   intros s start len.
@@ -521,7 +521,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {s : AsciiStr} {t : AsciiStr} {u : AsciiStr} . (s < t -> t < u -> s < u)%a.
+  : forall {s : AsciiStr} {t : AsciiStr} {u : AsciiStr}, (s < t -> t < u -> s < u)%a.
 Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
@@ -538,7 +538,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       (compare s t = Comparison.Lt <-> (s < t)%a) /\ (compare s t = Comparison.Eq <-> s = t).
 Proof.
   intros s t.
@@ -560,7 +560,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (s : AsciiStr) (t : AsciiStr) . compare s t = Comparison.transpose (compare t s).
+  : forall (s : AsciiStr) (t : AsciiStr), compare s t = Comparison.transpose (compare t s).
 Proof.
   intros s t.
   simpl compare in |- *.

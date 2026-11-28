@@ -51,34 +51,34 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T) . LessThan x y <-> (to_b_signed x < to_b_signed y)%b_signed.
+  : forall (x : T) (y : T), LessThan x y <-> (to_b_signed x < to_b_signed y)%b_signed.
 
 End strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T) . LessOrEqual x y <-> x = y \/ LessThan x y.
+  : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
 
 End order. (* order *)
 
 Module conversion. (* conversion *)
 
 Parameter section
-  : forall (x : T) . from_b_signed (to_b_signed x) = x.
+  : forall (x : T), from_b_signed (to_b_signed x) = x.
 Parameter comparison
-  : forall (x : T) (y : T) . compare x y = SignedBin.compare (to_b_signed x) (to_b_signed y).
+  : forall (x : T) (y : T), compare x y = SignedBin.compare (to_b_signed x) (to_b_signed y).
 Parameter addition
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (pi_1 (add_with_overflow x y))%product = 0%bit
       -> to_b_signed (add x y) = (to_b_signed x + to_b_signed y)%b_signed.
 Parameter difference
-  : forall (a : Bin0) (b : Bin0) .
+  : forall (a : Bin0) (b : Bin0),
       from_b_signed (SignedBin.b0_difference a b)
       = add (from_b0 a) (negate (from_b0 b)).
 
 Module forward. (* conversion.forward *)
 
 Parameter specification
-  : forall (x : T) .
+  : forall (x : T),
       to_b_signed x
       = SignedBin.b0_difference (unsigned_value x)
           (Bin0.Positive modulus * Bit.to_b0 (sign_bit x))%b0.
@@ -88,7 +88,7 @@ End forward. (* conversion.forward *)
 Module backward. (* conversion.backward *)
 
 Parameter specification
-  : forall (z : SignedBin) .
+  : forall (z : SignedBin),
       from_b_signed z
       = add (from_b0 (SignedBin.ramp z))
           (negate (from_b0 (SignedBin.ramp (SignedBin.negate z)))).
@@ -98,11 +98,11 @@ End backward. (* conversion.backward *)
 Module boundedness. (* conversion.boundedness *)
 
 Parameter positive
-  : forall (x : T) (p : Bin) .
+  : forall (x : T) (p : Bin),
       to_b_signed x = SignedBin.Positive p
       -> (Bin0.Positive p < Bin0.Positive half)%b0.
 Parameter negative
-  : forall (x : T) (p : Bin) .
+  : forall (x : T) (p : Bin),
       to_b_signed x = SignedBin.Negative p
       -> (Bin0.Positive p <= Bin0.Positive half)%b0.
 
@@ -111,11 +111,11 @@ End boundedness. (* conversion.boundedness *)
 Module retraction. (* conversion.retraction *)
 
 Parameter nonnegative
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (n < Bin0.Positive half)%b0
       -> to_b_signed (from_b_signed (SignedBin.from_b0 n)) = SignedBin.from_b0 n.
 Parameter negative
-  : forall (p : Bin) .
+  : forall (p : Bin),
       (Bin0.Positive p <= Bin0.Positive half)%b0
       -> to_b_signed (from_b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
 
@@ -126,21 +126,21 @@ End conversion. (* conversion *)
 Module reinterpretation. (* reinterpretation *)
 
 Parameter boundedness
-  : forall (x : T) . (unsigned_value x < Bin0.Positive modulus)%b0.
+  : forall (x : T), (unsigned_value x < Bin0.Positive modulus)%b0.
 Parameter injectivity
-  : forall {x : T} {y : T} . unsigned_value x = unsigned_value y -> x = y.
+  : forall {x : T} {y : T}, unsigned_value x = unsigned_value y -> x = y.
 Parameter multiplication
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (unsigned_value (mul x y)
        = (unsigned_value x * unsigned_value y) %. modulus)%b0.
 Parameter reduction
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (unsigned_value (from_b0 n) = n %. modulus)%b0.
 
 Module reduction. (* reinterpretation.reduction *)
 
 Parameter additivity
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       from_b0 (m + n)%b0
       = add (from_b0 m) (from_b0 n).
 Parameter zero
@@ -153,32 +153,32 @@ End reinterpretation. (* reinterpretation *)
 Module addition. (* addition *)
 
 Parameter associativity
-  : forall (x : T) (y : T) (z : T) . add (add x y) z = add x (add y z).
+  : forall (x : T) (y : T) (z : T), add (add x y) z = add x (add y z).
 Parameter commutativity
-  : forall (x : T) (y : T) . add x y = add y x.
+  : forall (x : T) (y : T), add x y = add y x.
 Parameter identity
-  : forall (x : T) . (add Zero x = x) /\ (add x Zero = x).
+  : forall (x : T), (add Zero x = x) /\ (add x Zero = x).
 Parameter inverse
-  : forall (x : T) . (add (negate x) x = Zero) /\ (add x (negate x) = Zero).
+  : forall (x : T), (add (negate x) x = Zero) /\ (add x (negate x) = Zero).
 
 End addition. (* addition *)
 
 Module multiplication. (* multiplication *)
 
 Parameter annihilation
-  : forall (x : T) . (mul Zero x = Zero) /\ (mul x Zero = Zero).
+  : forall (x : T), (mul Zero x = Zero) /\ (mul x Zero = Zero).
 
 Module left. (* multiplication.left *)
 
 Parameter negation
-  : forall (x : T) (y : T) . mul (negate x) y = negate (mul x y).
+  : forall (x : T) (y : T), mul (negate x) y = negate (mul x y).
 
 End left. (* multiplication.left *)
 
 Module right. (* multiplication.right *)
 
 Parameter negation
-  : forall (x : T) (y : T) . mul x (negate y) = negate (mul x y).
+  : forall (x : T) (y : T), mul x (negate y) = negate (mul x y).
 
 End right. (* multiplication.right *)
 
@@ -187,7 +187,7 @@ End multiplication. (* multiplication *)
 Module subtraction. (* subtraction *)
 
 Parameter specification
-  : forall (x : T) (y : T) . sub x y = add x (negate y).
+  : forall (x : T) (y : T), sub x y = add x (negate y).
 
 End subtraction. (* subtraction *)
 
@@ -196,7 +196,7 @@ Module flag. (* flag *)
 Module addition. (* flag.addition *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (pi_1 (add_with_overflow x y))%product
       = Bit.and (Bit.flip (Bit.xor (sign_bit x) (sign_bit y)))
           (Bit.xor (sign_bit (add x y)) (sign_bit x)).
@@ -206,7 +206,7 @@ End addition. (* flag.addition *)
 Module subtraction. (* flag.subtraction *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (pi_1 (sub_with_overflow x y))%product
       = Bit.and (Bit.xor (sign_bit x) (sign_bit y)) (Bit.xor (sign_bit (sub x y)) (sign_bit x)).
 
@@ -215,7 +215,7 @@ End subtraction. (* flag.subtraction *)
 Module multiplication. (* flag.multiplication *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (to_b_signed x * to_b_signed y)%b_signed (to_b_signed Min) with
          | Comparison.Lt => 1%bit
@@ -302,7 +302,7 @@ Local Notation "x <= y" := (W.LessOrEqual x y) (only parsing)
 Local Open Scope jw_signed_scope.
 
 (* A value is fixed by its [SignedBin] reading. *)
-Lemma injectivity : forall {x : W.T} {y : W.T} . W.to_b_signed x = W.to_b_signed y -> x = y.
+Lemma injectivity : forall {x : W.T} {y : W.T}, W.to_b_signed x = W.to_b_signed y -> x = y.
 Proof.
   intros x y e.
   leibniz <- (W.conversion.section &x), <- (W.conversion.section &y), &e in |- *.
@@ -318,7 +318,7 @@ Proof.
 Qed.
 
 (* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
-Lemma involution : forall (x : W.T) . (- (- x)) = x.
+Lemma involution : forall (x : W.T), (- (- x)) = x.
 Proof.
   intro x.
   match (W.addition.identity (- (- &x))) with | _ i end.
@@ -334,7 +334,7 @@ Qed.
 
 (* Both sides have the unsigned reading [(m * n) %. W.modulus]. *)
 Lemma multiplicativity
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       W.from_b0 (m * n)%b0
       = W.from_b0 m * W.from_b0 n.
 Proof.
@@ -363,7 +363,7 @@ Module bound. (* bound *)
  *)
 (* bound.range *)
 Theorem range
-  : forall (x : W.T) . (SignedBin.Negative W.half <= W.to_b_signed x /\ W.to_b_signed x <= W.to_b_signed W.Max)%b_signed.
+  : forall (x : W.T), (SignedBin.Negative W.half <= W.to_b_signed x /\ W.to_b_signed x <= W.to_b_signed W.Max)%b_signed.
 Proof.
   intro x.
   match (W.to_b_signed &x) with | p | | p end |- e.
@@ -417,7 +417,7 @@ Proof.
 Qed.
 
 (* bound.lower *)
-Theorem lower : forall (x : W.T) . W.Min <= x.
+Theorem lower : forall (x : W.T), W.Min <= x.
 Proof.
   intro x.
   match (bound.range &x) with | low _ end.
@@ -437,7 +437,7 @@ Proof.
 Qed.
 
 (* bound.upper *)
-Theorem upper : forall (x : W.T) . x <= W.Max.
+Theorem upper : forall (x : W.T), x <= W.Max.
 Proof.
   intro x.
   match (bound.range &x) with | _ high end.
@@ -453,7 +453,7 @@ Module sign. (* sign *)
 
 (* A clear sign bit leaves the reading the unsigned value itself. *)
 (* sign.clear *)
-Theorem clear : forall (x : W.T) . W.sign_bit x = 0%bit -> (0 <= W.to_b_signed x)%b_signed.
+Theorem clear : forall (x : W.T), W.sign_bit x = 0%bit -> (0 <= W.to_b_signed x)%b_signed.
 Proof.
   intros x s.
   leibniz (W.conversion.forward.specification &x), &s in |- *.
@@ -476,7 +476,7 @@ Qed.
 
 (* A set sign bit takes the modulus from an unsigned value below it. *)
 (* sign.set *)
-Theorem set : forall (x : W.T) . W.sign_bit x = 1%bit -> (W.to_b_signed x < 0)%b_signed.
+Theorem set : forall (x : W.T), W.sign_bit x = 1%bit -> (W.to_b_signed x < 0)%b_signed.
 Proof.
   intros x s.
   leibniz (W.conversion.forward.specification &x), &s in |- *.
@@ -489,7 +489,7 @@ Proof.
   }
   leibniz &whole in |- *.
   lemma split
-    : forall (a : Bin0) (b : Bin0) .
+    : forall (a : Bin0) (b : Bin0),
         SignedBin.b0_difference a b
         = (SignedBin.from_b0 a + SignedBin.negate (SignedBin.from_b0 b))%b_signed.
   {
@@ -524,10 +524,10 @@ Module wrapping. (* wrapping *)
  *)
 (* wrapping.additivity *)
 Theorem additivity
-  : forall (a : SignedBin) (b : SignedBin) . W.from_b_signed (a + b)%b_signed = W.from_b_signed a + W.from_b_signed b.
+  : forall (a : SignedBin) (b : SignedBin), W.from_b_signed (a + b)%b_signed = W.from_b_signed a + W.from_b_signed b.
 Proof.
   intros a b.
-  lemma inverted : forall (c : W.T) (d : W.T) . (- (c + d)) = - c + - d.
+  lemma inverted : forall (c : W.T) (d : W.T), (- (c + d)) = - c + - d.
   {
     intros c d.
     lemma undone : (c + d) + (- c + - d) = W.Zero.
@@ -586,7 +586,7 @@ Qed.
  * inverse of the first.
  *)
 (* wrapping.negation *)
-Theorem negation : forall (a : SignedBin) . W.from_b_signed (SignedBin.negate a) = - W.from_b_signed a.
+Theorem negation : forall (a : SignedBin), W.from_b_signed (SignedBin.negate a) = - W.from_b_signed a.
 Proof.
   intro a.
   lemma zero : W.from_b_signed a + W.from_b_signed (SignedBin.negate a) = W.Zero.
@@ -621,7 +621,7 @@ Qed.
 
 (* wrapping.summation *)
 Theorem summation
-  : forall (x : W.T) (y : W.T) . x + y = W.from_b_signed (W.to_b_signed x + W.to_b_signed y)%b_signed.
+  : forall (x : W.T) (y : W.T), x + y = W.from_b_signed (W.to_b_signed x + W.to_b_signed y)%b_signed.
 Proof.
   intros x y.
   leibniz
@@ -634,7 +634,7 @@ Qed.
 
 (* wrapping.difference *)
 Theorem difference
-  : forall (x : W.T) (y : W.T) . x - y = W.from_b_signed (W.to_b_signed x - W.to_b_signed y)%b_signed.
+  : forall (x : W.T) (y : W.T), x - y = W.from_b_signed (W.to_b_signed x - W.to_b_signed y)%b_signed.
 Proof.
   intros x y.
   leibniz (W.subtraction.specification &x &y) in |- *.
@@ -655,7 +655,7 @@ Qed.
  *)
 (* wrapping.multiplicativity *)
 Theorem multiplicativity
-  : forall (a : SignedBin) (b : SignedBin) . W.from_b_signed (a * b)%b_signed = W.from_b_signed a * W.from_b_signed b.
+  : forall (a : SignedBin) (b : SignedBin), W.from_b_signed (a * b)%b_signed = W.from_b_signed a * W.from_b_signed b.
 Proof.
   intros a b.
   lemma negated : - W.Zero = W.Zero.
@@ -666,7 +666,7 @@ Proof.
     ipso &right_inverse.
   }
   lemma positive
-    : forall (p : Bin) .
+    : forall (p : Bin),
         W.from_b_signed (SignedBin.Positive p) = W.from_b0 (Bin0.Positive p).
   {
     intro p.
@@ -681,7 +681,7 @@ Proof.
     ipso (refl (W.from_b0 (Bin0.Positive &p))).
   }
   lemma negative
-    : forall (p : Bin) .
+    : forall (p : Bin),
         W.from_b_signed (SignedBin.Negative p) = - W.from_b0 (Bin0.Positive p).
   {
     intro p.
@@ -712,7 +712,7 @@ Proof.
     ipso &i.
   }
   lemma product
-    : forall (p : Bin) (q : Bin) .
+    : forall (p : Bin) (q : Bin),
         W.from_b0 (Bin0.Positive (p * q)%b)
         = W.from_b0 (Bin0.Positive p)
           * W.from_b0 (Bin0.Positive q).
@@ -798,7 +798,7 @@ Qed.
  *)
 (* wrapping.retraction *)
 Theorem retraction
-  : forall (z : SignedBin) .
+  : forall (z : SignedBin),
       (SignedBin.Negative W.half <= z /\ z <= W.to_b_signed W.Max)%b_signed -> W.to_b_signed (W.from_b_signed z) = z.
 Proof.
   intros z h.
@@ -858,7 +858,7 @@ Qed.
  *)
 (* wrapping.upper *)
 Theorem upper
-  : forall (s : SignedBin) .
+  : forall (s : SignedBin),
       (W.to_b_signed W.Max < s /\ s < SignedBin.Positive W.beyond)%b_signed
       -> W.to_b_signed (W.from_b_signed s) = (s - SignedBin.Positive W.modulus)%b_signed.
 Proof.
@@ -936,7 +936,7 @@ Qed.
 
 (* wrapping.lower *)
 Theorem lower
-  : forall (s : SignedBin) .
+  : forall (s : SignedBin),
       (s < SignedBin.Negative W.half /\ SignedBin.Negative W.beyond < s)%b_signed
       -> W.to_b_signed (W.from_b_signed s) = (s + SignedBin.Positive W.modulus)%b_signed.
 Proof.
@@ -1024,7 +1024,7 @@ Module addition. (* overflow.addition *)
  *)
 (* overflow.addition.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_overflow x y))%product = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x + W.to_b_signed y
            /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
@@ -1091,7 +1091,7 @@ Qed.
  *)
 (* overflow.addition.wrap *)
 Theorem wrap
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_overflow x y))%product = 1%bit
       -> W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y - SignedBin.Positive W.modulus)%b_signed
          \/ W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y + SignedBin.Positive W.modulus)%b_signed.
@@ -1189,7 +1189,7 @@ Qed.
 (* Two clear flags make both sums exact, and [SignedBin]'s addition keeps the order. *)
 (* overflow.addition.monotonicity *)
 Theorem monotonicity
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.add_with_overflow x y))%product = 0%bit
       -> (pi_1 (W.add_with_overflow x z))%product = 0%bit
       -> y < z -> x + y < x + z.
@@ -1214,7 +1214,7 @@ Module subtraction. (* overflow.subtraction *)
  *)
 (* overflow.subtraction.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub_with_overflow x y))%product = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y
            /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
@@ -1519,7 +1519,7 @@ Qed.
 (* A clear flag puts the difference in range, where it is exact. *)
 (* overflow.subtraction.exactness *)
 Theorem exactness
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub_with_overflow x y))%product = 0%bit
       -> W.to_b_signed (x - y) = (W.to_b_signed x - W.to_b_signed y)%b_signed.
 Proof.
@@ -1533,7 +1533,7 @@ Module left. (* overflow.subtraction.left *)
 
 (* overflow.subtraction.left.monotonicity *)
 Theorem monotonicity
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.sub_with_overflow y x))%product = 0%bit
       -> (pi_1 (W.sub_with_overflow z x))%product = 0%bit
       -> y < z -> y - x < z - x.
@@ -1555,7 +1555,7 @@ Module right. (* overflow.subtraction.right *)
 
 (* overflow.subtraction.right.antitonicity *)
 Theorem antitonicity
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.sub_with_overflow x z))%product = 0%bit
       -> (pi_1 (W.sub_with_overflow x y))%product = 0%bit
       -> y < z -> x - z < x - y.
@@ -1582,7 +1582,7 @@ Module multiplication. (* overflow.multiplication *)
  *)
 (* overflow.multiplication.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x * W.to_b_signed y
            /\ W.to_b_signed x * W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
@@ -1647,7 +1647,7 @@ Qed.
 (* A clear flag puts the product in range, where [W.from_b_signed] keeps it. *)
 (* overflow.multiplication.exactness *)
 Theorem exactness
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       -> W.to_b_signed (x * y) = (W.to_b_signed x * W.to_b_signed y)%b_signed.
 Proof.
@@ -1671,7 +1671,7 @@ Qed.
  *)
 (* overflow.multiplication.monotonicity *)
 Theorem monotonicity
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       -> (pi_1 (W.mul_with_overflow x z))%product = 0%bit
       -> (0 < W.to_b_signed x)%b_signed -> y < z -> x * y < x * z.
@@ -1699,7 +1699,7 @@ Module negation. (* negation *)
  *)
 (* negation.additivity *)
 Theorem additivity
-  : forall (x : W.T) (y : W.T) . (- (x + y)) = - x + - y.
+  : forall (x : W.T) (y : W.T), (- (x + y)) = - x + - y.
 Proof.
   intros x y.
   lemma undone : (x + y) + (- x + - y) = W.Zero.
@@ -1736,7 +1736,7 @@ Qed.
  *)
 (* negation.exactness *)
 Theorem exactness
-  : forall (x : W.T) . ~ (x = W.Min) -> W.to_b_signed (- x) = SignedBin.negate (W.to_b_signed x).
+  : forall (x : W.T), ~ (x = W.Min) -> W.to_b_signed (- x) = SignedBin.negate (W.to_b_signed x).
 Proof.
   intros x h.
   match (bound.range &x) with | low high end.
@@ -1787,7 +1787,7 @@ Qed.
 
 (* negation.reversal *)
 Theorem reversal
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       ~ (x = W.Min) -> ~ (y = W.Min)
       -> (x < y <-> - y < - x).
 Proof.
@@ -1815,7 +1815,7 @@ Module increment. (* increment *)
  *)
 (* increment.exactness *)
 Theorem exactness
-  : forall (x : W.T) . ~ (x = W.Max) -> W.to_b_signed (x + W.One) = (W.to_b_signed x + 1)%b_signed.
+  : forall (x : W.T), ~ (x = W.Max) -> W.to_b_signed (x + W.One) = (W.to_b_signed x + 1)%b_signed.
 Proof.
   intros x h.
   match (bound.range &x) with | low high end.
@@ -1844,7 +1844,7 @@ Proof.
 Qed.
 
 (* increment.extensivity *)
-Theorem extensivity : forall (x : W.T) . ~ (x = W.Max) -> x < x + W.One.
+Theorem extensivity : forall (x : W.T), ~ (x = W.Max) -> x < x + W.One.
 Proof.
   intros x h.
   let proof g := SignedBin.order.increment.extensivity (W.to_b_signed &x).
@@ -1855,7 +1855,7 @@ Qed.
 (* [x < y] keeps [x] below [W.Max], so [x + 1] is exact and at most [y]. *)
 (* increment.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) . x < y -> x + W.One <= y.
+  : forall (x : W.T) (y : W.T), x < y -> x + W.One <= y.
 Proof.
   intros x y h.
   let proof g := modus aequans (W.order.strict.specification &x &y), &h.
@@ -1884,7 +1884,7 @@ Qed.
 
 (* increment.sufficiency *)
 Theorem sufficiency
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       ~ (x = W.Max) -> x + W.One <= y -> x < y.
 Proof.
   intros x y h k.
@@ -1905,7 +1905,7 @@ Module decrement. (* decrement *)
 (* Away from [W.Min], the reading is above the least, so one less is in range. *)
 (* decrement.exactness *)
 Theorem exactness
-  : forall (x : W.T) . ~ (x = W.Min) -> W.to_b_signed (x - W.One) = (W.to_b_signed x - 1)%b_signed.
+  : forall (x : W.T), ~ (x = W.Min) -> W.to_b_signed (x - W.One) = (W.to_b_signed x - 1)%b_signed.
 Proof.
   intros x h.
   match (bound.range &x) with | low high end.
@@ -1958,7 +1958,7 @@ Proof.
 Qed.
 
 (* decrement.extensivity *)
-Theorem extensivity : forall (x : W.T) . ~ (x = W.Min) -> x - W.One < x.
+Theorem extensivity : forall (x : W.T), ~ (x = W.Min) -> x - W.One < x.
 Proof.
   intros x h.
   let proof g := SignedBin.order.decrement.extensivity (W.to_b_signed &x).
@@ -1974,7 +1974,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {x : W.T} {y : W.T} {z : W.T} . x < y -> y < z -> x < z.
+  : forall {x : W.T} {y : W.T} {z : W.T}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   let proof g1 := modus aequans (W.order.strict.specification &x &y), &h1.
@@ -1991,7 +1991,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (W.compare x y = Comparison.Lt <-> x < y) /\ (W.compare x y = Comparison.Eq <-> x = y).
 Proof.
   intros x y.
@@ -2013,7 +2013,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (x : W.T) (y : W.T) . W.compare x y = Comparison.transpose (W.compare y x).
+  : forall (x : W.T) (y : W.T), W.compare x y = Comparison.transpose (W.compare y x).
 Proof.
   intros x y.
   leibniz (W.conversion.comparison &x &y), (W.conversion.comparison &y &x) in |- *.

@@ -9,15 +9,15 @@ Definition data_text_all_delivers_source_byte
   := SourceByte.x41.
 
 Definition data_text_all_delivers_source_byte_conversion_retraction
-  : forall (b : Byte) . SourceByte.to_byte (SourceByte.from_byte b) = b
+  : forall (b : Byte), SourceByte.to_byte (SourceByte.from_byte b) = b
   := SourceByte.conversion.byte.retraction.
 
 Definition data_text_all_delivers_source_byte_conversion_section
-  : forall (s : SourceByte) . SourceByte.from_byte (SourceByte.to_byte s) = s
+  : forall (s : SourceByte), SourceByte.from_byte (SourceByte.to_byte s) = s
   := SourceByte.conversion.byte.section.
 
 Definition data_text_all_delivers_source_byte_bytes_retraction
-  : forall (l : List Byte) . List.map SourceByte.to_byte (List.map SourceByte.from_byte l) = l
+  : forall (l : List Byte), List.map SourceByte.to_byte (List.map SourceByte.from_byte l) = l
   := SourceByte.conversion.bytes.retraction.
 
 Definition data_text_all_computes_source_byte_to_byte
@@ -38,15 +38,15 @@ Definition data_text_all_delivers_ascii
   := "A"%ac.
 
 Definition data_text_all_delivers_ascii_conversion_retraction
-  : forall (b : Byte) . Ascii.to_byte (Ascii.from_byte b) = b
+  : forall (b : Byte), Ascii.to_byte (Ascii.from_byte b) = b
   := Ascii.conversion.byte.retraction.
 
 Definition data_text_all_delivers_ascii_conversion_section
-  : forall (c : Ascii) . Ascii.from_byte (Ascii.to_byte c) = c
+  : forall (c : Ascii), Ascii.from_byte (Ascii.to_byte c) = c
   := Ascii.conversion.byte.section.
 
 Definition data_text_all_delivers_ascii_source_bytes_section
-  : forall (c : Ascii) . Ascii.from_source_bytes (Ascii.to_source_bytes c) = Some c
+  : forall (c : Ascii), Ascii.from_source_bytes (Ascii.to_source_bytes c) = Some c
   := Ascii.conversion.source_bytes.section.
 
 Definition data_text_all_reads_ascii_literal
@@ -89,26 +89,26 @@ Definition data_text_all_refuses_ascii_malformed
   := Identity.reflexivity _.
 
 Definition data_text_all_delivers_ascii_code_injectivity
-  : forall (x : Ascii) (y : Ascii) . Ascii.code x = Ascii.code y -> x = y
+  : forall (x : Ascii) (y : Ascii), Ascii.code x = Ascii.code y -> x = y
   := @Ascii.conversion.code.injectivity.
 
 Definition data_text_all_delivers_ascii_order_transitivity
-  : forall (x : Ascii) (y : Ascii) (z : Ascii) . (x < y)%ac -> (y < z)%ac -> (x < z)%ac
+  : forall (x : Ascii) (y : Ascii) (z : Ascii), (x < y)%ac -> (y < z)%ac -> (x < z)%ac
   := @Ascii.order.strict.transitivity.
 
 Definition data_text_all_delivers_ascii_comparison_specification
-  : forall (x : Ascii) (y : Ascii) .
+  : forall (x : Ascii) (y : Ascii),
       (Ascii.compare x y = Comparison.Lt <-> (x < y)%ac)
       /\ (Ascii.compare x y = Comparison.Eq <-> x = y)
   := Ascii.comparison.specification.
 
 Definition data_text_all_delivers_ascii_comparison_antisymmetry
-  : forall (x : Ascii) (y : Ascii) .
+  : forall (x : Ascii) (y : Ascii),
       Ascii.compare x y = Comparison.transpose (Ascii.compare y x)
   := Ascii.comparison.antisymmetry.
 
 Definition data_text_all_delivers_ascii_comparable
-  : forall (x : Ascii) (y : Ascii) . (x < y)%ac \/ x = y \/ (y < x)%ac
+  : forall (x : Ascii) (y : Ascii), (x < y)%ac \/ x = y \/ (y < x)%ac
   := Comparable.order.strict.trichotomy.
 
 Definition data_text_all_computes_ascii_code
@@ -126,69 +126,69 @@ Definition data_text_all_computes_ascii_min
   := Identity.reflexivity _.
 
 Definition data_text_all_delivers_ascii_digit_specification
-  : forall (c : Ascii) .
+  : forall (c : Ascii),
       Ascii.is_digit c = true
       <-> (Ascii.from_byte 0x30%byte <= c /\ c <= Ascii.from_byte 0x39%byte)%ac
   := Ascii.classification.digit.specification.
 
 Definition data_text_all_delivers_ascii_upper_specification
-  : forall (c : Ascii) .
+  : forall (c : Ascii),
       Ascii.is_upper c = true
       <-> (Ascii.from_byte 0x41%byte <= c /\ c <= Ascii.from_byte 0x5a%byte)%ac
   := Ascii.classification.upper.specification.
 
 Definition data_text_all_delivers_ascii_lower_specification
-  : forall (c : Ascii) .
+  : forall (c : Ascii),
       Ascii.is_lower c = true
       <-> (Ascii.from_byte 0x61%byte <= c /\ c <= Ascii.from_byte 0x7a%byte)%ac
   := Ascii.classification.lower.specification.
 
 Definition data_text_all_delivers_ascii_letter_specification
-  : forall (c : Ascii) .
+  : forall (c : Ascii),
       Ascii.is_letter c = true <-> Ascii.is_upper c = true \/ Ascii.is_lower c = true
   := Ascii.classification.letter.specification.
 
 Definition data_text_all_delivers_ascii_whitespace_specification
-  : forall (c : Ascii) .
+  : forall (c : Ascii),
       Ascii.is_whitespace c = true
       <-> c = Ascii.from_byte 0x20%byte
           \/ (Ascii.from_byte 0x09%byte <= c /\ c <= Ascii.from_byte 0x0d%byte)%ac
   := Ascii.classification.whitespace.specification.
 
 Definition data_text_all_delivers_ascii_exclusion
-  : forall (c : Ascii) . Bool.and (Ascii.is_upper c) (Ascii.is_lower c) = false
+  : forall (c : Ascii), Bool.and (Ascii.is_upper c) (Ascii.is_lower c) = false
   := Ascii.classification.exclusion.
 
 Definition data_text_all_delivers_ascii_uppercasing_invariance
-  : forall (c : Ascii) . Ascii.is_lower c = false -> Ascii.to_upper c = c
+  : forall (c : Ascii), Ascii.is_lower c = false -> Ascii.to_upper c = c
   := Ascii.uppercasing.invariance.
 
 Definition data_text_all_delivers_ascii_uppercasing_idempotence
-  : forall (c : Ascii) . Ascii.to_upper (Ascii.to_upper c) = Ascii.to_upper c
+  : forall (c : Ascii), Ascii.to_upper (Ascii.to_upper c) = Ascii.to_upper c
   := Ascii.uppercasing.idempotence.
 
 Definition data_text_all_delivers_ascii_uppercasing_absorption
-  : forall (c : Ascii) . Ascii.to_upper (Ascii.to_lower c) = Ascii.to_upper c
+  : forall (c : Ascii), Ascii.to_upper (Ascii.to_lower c) = Ascii.to_upper c
   := Ascii.uppercasing.absorption.
 
 Definition data_text_all_delivers_ascii_uppercasing_inversion
-  : forall (c : Ascii) . Ascii.is_upper c = true -> Ascii.to_upper (Ascii.to_lower c) = c
+  : forall (c : Ascii), Ascii.is_upper c = true -> Ascii.to_upper (Ascii.to_lower c) = c
   := Ascii.uppercasing.inversion.lowercasing.
 
 Definition data_text_all_delivers_ascii_lowercasing_invariance
-  : forall (c : Ascii) . Ascii.is_upper c = false -> Ascii.to_lower c = c
+  : forall (c : Ascii), Ascii.is_upper c = false -> Ascii.to_lower c = c
   := Ascii.lowercasing.invariance.
 
 Definition data_text_all_delivers_ascii_lowercasing_idempotence
-  : forall (c : Ascii) . Ascii.to_lower (Ascii.to_lower c) = Ascii.to_lower c
+  : forall (c : Ascii), Ascii.to_lower (Ascii.to_lower c) = Ascii.to_lower c
   := Ascii.lowercasing.idempotence.
 
 Definition data_text_all_delivers_ascii_lowercasing_absorption
-  : forall (c : Ascii) . Ascii.to_lower (Ascii.to_upper c) = Ascii.to_lower c
+  : forall (c : Ascii), Ascii.to_lower (Ascii.to_upper c) = Ascii.to_lower c
   := Ascii.lowercasing.absorption.
 
 Definition data_text_all_delivers_ascii_lowercasing_inversion
-  : forall (c : Ascii) . Ascii.is_lower c = true -> Ascii.to_lower (Ascii.to_upper c) = c
+  : forall (c : Ascii), Ascii.is_lower c = true -> Ascii.to_lower (Ascii.to_upper c) = c
   := Ascii.lowercasing.inversion.uppercasing.
 
 Definition data_text_all_computes_ascii_classes
@@ -219,45 +219,45 @@ Definition data_text_all_delivers_ascii_str
   := "abc"%a.
 
 Definition data_text_all_delivers_ascii_str_conversion_retraction
-  : forall (l : List Ascii) . AsciiStr.to_list (AsciiStr.from_list l) = l
+  : forall (l : List Ascii), AsciiStr.to_list (AsciiStr.from_list l) = l
   := AsciiStr.conversion.list.retraction.
 
 Definition data_text_all_delivers_ascii_str_conversion_section
-  : forall (s : AsciiStr) . AsciiStr.from_list (AsciiStr.to_list s) = s
+  : forall (s : AsciiStr), AsciiStr.from_list (AsciiStr.to_list s) = s
   := AsciiStr.conversion.list.section.
 
 Definition data_text_all_delivers_ascii_str_source_bytes_section
-  : forall (s : AsciiStr) . AsciiStr.from_source_bytes (AsciiStr.to_source_bytes s) = Some s
+  : forall (s : AsciiStr), AsciiStr.from_source_bytes (AsciiStr.to_source_bytes s) = Some s
   := AsciiStr.conversion.source_bytes.section.
 
 Definition data_text_all_delivers_ascii_str_concatenation_associativity
-  : forall (s : AsciiStr) (t : AsciiStr) (u : AsciiStr) . ((s ++ t) ++ u = s ++ (t ++ u))%a
+  : forall (s : AsciiStr) (t : AsciiStr) (u : AsciiStr), ((s ++ t) ++ u = s ++ (t ++ u))%a
   := AsciiStr.concatenation.associativity.
 
 Definition data_text_all_delivers_ascii_str_concatenation_identity
-  : forall (s : AsciiStr) . ((AsciiStr.empty ++ s = s) /\ (s ++ AsciiStr.empty = s))%a
+  : forall (s : AsciiStr), ((AsciiStr.empty ++ s = s) /\ (s ++ AsciiStr.empty = s))%a
   := AsciiStr.concatenation.identity.
 
 Definition data_text_all_delivers_ascii_str_length_additivity
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       AsciiStr.length (s ++ t)%a = (AsciiStr.length s + AsciiStr.length t)%n0
   := AsciiStr.length.additivity.over.concatenation.
 
 Definition data_text_all_delivers_ascii_str_uppercasing_length
-  : forall (s : AsciiStr) . AsciiStr.length (AsciiStr.to_upper s) = AsciiStr.length s
+  : forall (s : AsciiStr), AsciiStr.length (AsciiStr.to_upper s) = AsciiStr.length s
   := AsciiStr.uppercasing.preservation.length.
 
 Definition data_text_all_delivers_ascii_str_uppercasing_distributivity
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       (AsciiStr.to_upper (s ++ t) = AsciiStr.to_upper s ++ AsciiStr.to_upper t)%a
   := AsciiStr.uppercasing.distributivity.over.concatenation.
 
 Definition data_text_all_delivers_ascii_str_lowercasing_length
-  : forall (s : AsciiStr) . AsciiStr.length (AsciiStr.to_lower s) = AsciiStr.length s
+  : forall (s : AsciiStr), AsciiStr.length (AsciiStr.to_lower s) = AsciiStr.length s
   := AsciiStr.lowercasing.preservation.length.
 
 Definition data_text_all_delivers_ascii_str_lowercasing_distributivity
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       (AsciiStr.to_lower (s ++ t) = AsciiStr.to_lower s ++ AsciiStr.to_lower t)%a
   := AsciiStr.lowercasing.distributivity.over.concatenation.
 
@@ -267,26 +267,26 @@ Definition data_text_all_computes_ascii_str_case
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_text_all_delivers_ascii_str_indexing_specification
-  : forall (s : AsciiStr) (i : Nat0) .
-      (forsome (c : Ascii) . AsciiStr.get s i = Some c) <-> (i < AsciiStr.length s)%n0
+  : forall (s : AsciiStr) (i : Nat0),
+      (forsome (c : Ascii), AsciiStr.get s i = Some c) <-> (i < AsciiStr.length s)%n0
   := AsciiStr.indexing.specification.
 
 Definition data_text_all_delivers_ascii_str_indexing_left
-  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0) .
+  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0),
       (i < AsciiStr.length s)%n0 -> AsciiStr.get (s ++ t)%a i = AsciiStr.get s i
   := AsciiStr.indexing.left.invariance.
 
 Definition data_text_all_delivers_ascii_str_indexing_right
-  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0) .
+  : forall (s : AsciiStr) (t : AsciiStr) (i : Nat0),
       AsciiStr.get (s ++ t)%a (AsciiStr.length s + i)%n0 = AsciiStr.get t i
   := AsciiStr.indexing.right.translation.
 
 Definition data_text_all_delivers_ascii_str_substring_identity
-  : forall (s : AsciiStr) . AsciiStr.substring s Nat0.Zero (AsciiStr.length s) = s
+  : forall (s : AsciiStr), AsciiStr.substring s Nat0.Zero (AsciiStr.length s) = s
   := AsciiStr.substring.identity.
 
 Definition data_text_all_delivers_ascii_str_substring_length
-  : forall (s : AsciiStr) (start : Nat0) (len : Nat0) .
+  : forall (s : AsciiStr) (start : Nat0) (len : Nat0),
       AsciiStr.length (AsciiStr.substring s start len)
       = Nat0.min len (Nat0.saturating_sub (AsciiStr.length s) start)
   := AsciiStr.substring.length.
@@ -297,22 +297,22 @@ Definition data_text_all_computes_ascii_str_get
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_text_all_delivers_ascii_str_order_transitivity
-  : forall (s : AsciiStr) (t : AsciiStr) (u : AsciiStr) . (s < t -> t < u -> s < u)%a
+  : forall (s : AsciiStr) (t : AsciiStr) (u : AsciiStr), (s < t -> t < u -> s < u)%a
   := @AsciiStr.order.strict.transitivity.
 
 Definition data_text_all_delivers_ascii_str_comparison_specification
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       (AsciiStr.compare s t = Comparison.Lt <-> (s < t)%a)
       /\ (AsciiStr.compare s t = Comparison.Eq <-> s = t)
   := AsciiStr.comparison.specification.
 
 Definition data_text_all_delivers_ascii_str_comparison_antisymmetry
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       AsciiStr.compare s t = Comparison.transpose (AsciiStr.compare t s)
   := AsciiStr.comparison.antisymmetry.
 
 Definition data_text_all_delivers_ascii_str_comparable
-  : forall (s : AsciiStr) (t : AsciiStr) .
+  : forall (s : AsciiStr) (t : AsciiStr),
       AsciiStr.LessThan s t \/ s = t \/ AsciiStr.LessThan t s
   := Comparable.order.strict.trichotomy.
 
@@ -384,19 +384,19 @@ Definition data_text_all_delivers_utf8
   := "A"%u8c.
 
 Definition data_text_all_delivers_utf8_bytes_section
-  : forall (c : Utf8) . Utf8.from_bytes (Utf8.to_bytes c) = Some c
+  : forall (c : Utf8), Utf8.from_bytes (Utf8.to_bytes c) = Some c
   := Utf8.conversion.bytes.section.
 
 Definition data_text_all_delivers_utf8_bytes_inversion
-  : forall (l : List Byte) (c : Utf8) . Utf8.from_bytes l = Some c -> Utf8.to_bytes c = l
+  : forall (l : List Byte) (c : Utf8), Utf8.from_bytes l = Some c -> Utf8.to_bytes c = l
   := Utf8.conversion.bytes.inversion.
 
 Definition data_text_all_delivers_utf8_bytes_injectivity
-  : forall (c : Utf8) (d : Utf8) . Utf8.to_bytes c = Utf8.to_bytes d -> c = d
+  : forall (c : Utf8) (d : Utf8), Utf8.to_bytes c = Utf8.to_bytes d -> c = d
   := @Utf8.conversion.bytes.injectivity.
 
 Definition data_text_all_delivers_utf8_source_bytes_section
-  : forall (c : Utf8) . Utf8.from_source_bytes (Utf8.to_source_bytes c) = Some c
+  : forall (c : Utf8), Utf8.from_source_bytes (Utf8.to_source_bytes c) = Some c
   := Utf8.conversion.source_bytes.section.
 
 Definition data_text_all_reads_utf8_literal
@@ -494,35 +494,35 @@ Definition data_text_all_delivers_utf8_str
   := "abc"%u8.
 
 Definition data_text_all_delivers_utf8_str_conversion_retraction
-  : forall (l : List Utf8) . Utf8Str.to_list (Utf8Str.from_list l) = l
+  : forall (l : List Utf8), Utf8Str.to_list (Utf8Str.from_list l) = l
   := Utf8Str.conversion.list.retraction.
 
 Definition data_text_all_delivers_utf8_str_conversion_section
-  : forall (s : Utf8Str) . Utf8Str.from_list (Utf8Str.to_list s) = s
+  : forall (s : Utf8Str), Utf8Str.from_list (Utf8Str.to_list s) = s
   := Utf8Str.conversion.list.section.
 
 Definition data_text_all_delivers_utf8_str_bytes_section
-  : forall (s : Utf8Str) . Utf8Str.from_bytes (Utf8Str.to_bytes s) = Some s
+  : forall (s : Utf8Str), Utf8Str.from_bytes (Utf8Str.to_bytes s) = Some s
   := Utf8Str.conversion.bytes.section.
 
 Definition data_text_all_delivers_utf8_str_bytes_injectivity
-  : forall (s : Utf8Str) (t : Utf8Str) . Utf8Str.to_bytes s = Utf8Str.to_bytes t -> s = t
+  : forall (s : Utf8Str) (t : Utf8Str), Utf8Str.to_bytes s = Utf8Str.to_bytes t -> s = t
   := @Utf8Str.conversion.bytes.injectivity.
 
 Definition data_text_all_delivers_utf8_str_source_bytes_section
-  : forall (s : Utf8Str) . Utf8Str.from_source_bytes (Utf8Str.to_source_bytes s) = Some s
+  : forall (s : Utf8Str), Utf8Str.from_source_bytes (Utf8Str.to_source_bytes s) = Some s
   := Utf8Str.conversion.source_bytes.section.
 
 Definition data_text_all_delivers_utf8_str_concatenation_associativity
-  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str) . ((s ++ t) ++ u = s ++ (t ++ u))%u8
+  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str), ((s ++ t) ++ u = s ++ (t ++ u))%u8
   := Utf8Str.concatenation.associativity.
 
 Definition data_text_all_delivers_utf8_str_concatenation_identity
-  : forall (s : Utf8Str) . ((Utf8Str.empty ++ s = s) /\ (s ++ Utf8Str.empty = s))%u8
+  : forall (s : Utf8Str), ((Utf8Str.empty ++ s = s) /\ (s ++ Utf8Str.empty = s))%u8
   := Utf8Str.concatenation.identity.
 
 Definition data_text_all_delivers_utf8_str_length_additivity
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       Utf8Str.length (s ++ t)%u8 = (Utf8Str.length s + Utf8Str.length t)%n0
   := Utf8Str.length.additivity.over.concatenation.
 
@@ -589,11 +589,11 @@ Definition data_text_all_refuses_utf8_str_overlong
   := Identity.reflexivity _.
 
 Definition data_text_all_delivers_utf8_ascii_retraction
-  : forall (a : Ascii) . Utf8.to_ascii (Utf8.from_ascii a) = Some a
+  : forall (a : Ascii), Utf8.to_ascii (Utf8.from_ascii a) = Some a
   := Utf8.conversion.ascii.retraction.
 
 Definition data_text_all_delivers_utf8_ascii_inversion
-  : forall (c : Utf8) (a : Ascii) . Utf8.to_ascii c = Some a -> Utf8.from_ascii a = c
+  : forall (c : Utf8) (a : Ascii), Utf8.to_ascii c = Some a -> Utf8.from_ascii a = c
   := Utf8.conversion.ascii.inversion.
 
 Definition data_text_all_computes_utf8_from_ascii
@@ -612,16 +612,16 @@ Definition data_text_all_refuses_utf8_to_ascii_beyond_latin1
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_text_all_delivers_utf8_str_ascii_retraction
-  : forall (s : AsciiStr) . Utf8Str.to_ascii_str (Utf8Str.from_ascii_str s) = Some s
+  : forall (s : AsciiStr), Utf8Str.to_ascii_str (Utf8Str.from_ascii_str s) = Some s
   := Utf8Str.conversion.ascii.retraction.
 
 Definition data_text_all_delivers_utf8_str_ascii_inversion
-  : forall (t : Utf8Str) (s : AsciiStr) .
+  : forall (t : Utf8Str) (s : AsciiStr),
       Utf8Str.to_ascii_str t = Some s -> Utf8Str.from_ascii_str s = t
   := Utf8Str.conversion.ascii.inversion.
 
 Definition data_text_all_delivers_utf8_str_ascii_length
-  : forall (s : AsciiStr) . Utf8Str.length (Utf8Str.from_ascii_str s) = AsciiStr.length s
+  : forall (s : AsciiStr), Utf8Str.length (Utf8Str.from_ascii_str s) = AsciiStr.length s
   := Utf8Str.conversion.ascii.preservation.length.
 
 Definition data_text_all_computes_utf8_str_from_ascii_str
@@ -643,23 +643,23 @@ Definition data_text_all_refuses_utf8_str_to_ascii_str_beyond_latin1
   := Identity.reflexivity _.
 
 Definition data_text_all_delivers_utf8_code_encoding
-  : forall (c : Utf8) . Utf8.encode (Utf8.code c) = Utf8.to_bytes c
+  : forall (c : Utf8), Utf8.encode (Utf8.code c) = Utf8.to_bytes c
   := Utf8.conversion.code.encoding.
 
 Definition data_text_all_delivers_utf8_code_decoding
-  : forall (u : UInt32) . ~ (Utf8.encode u = []%list) -> Utf8.decode (Utf8.encode u) = u
+  : forall (u : UInt32), ~ (Utf8.encode u = []%list) -> Utf8.decode (Utf8.encode u) = u
   := Utf8.conversion.code.decoding.
 
 Definition data_text_all_delivers_utf8_code_section
-  : forall (c : Utf8) . Utf8.from_code (Utf8.code c) = Some c
+  : forall (c : Utf8), Utf8.from_code (Utf8.code c) = Some c
   := Utf8.conversion.code.section.
 
 Definition data_text_all_delivers_utf8_code_inversion
-  : forall (u : UInt32) (c : Utf8) . Utf8.from_code u = Some c -> Utf8.code c = u
+  : forall (u : UInt32) (c : Utf8), Utf8.from_code u = Some c -> Utf8.code c = u
   := Utf8.conversion.code.inversion.
 
 Definition data_text_all_delivers_utf8_code_injectivity
-  : forall (c : Utf8) (d : Utf8) . Utf8.code c = Utf8.code d -> c = d
+  : forall (c : Utf8) (d : Utf8), Utf8.code c = Utf8.code d -> c = d
   := @Utf8.conversion.code.injectivity.
 
 Definition data_text_all_computes_utf8_code
@@ -689,21 +689,21 @@ Definition data_text_all_refuses_utf8_from_code_beyond_last
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_text_all_delivers_utf8_order_transitivity
-  : forall (x : Utf8) (y : Utf8) (z : Utf8) . (x < y)%u8c -> (y < z)%u8c -> (x < z)%u8c
+  : forall (x : Utf8) (y : Utf8) (z : Utf8), (x < y)%u8c -> (y < z)%u8c -> (x < z)%u8c
   := @Utf8.order.strict.transitivity.
 
 Definition data_text_all_delivers_utf8_comparison_specification
-  : forall (x : Utf8) (y : Utf8) .
+  : forall (x : Utf8) (y : Utf8),
       (Utf8.compare x y = Comparison.Lt <-> (x < y)%u8c)
       /\ (Utf8.compare x y = Comparison.Eq <-> x = y)
   := Utf8.comparison.specification.
 
 Definition data_text_all_delivers_utf8_comparison_antisymmetry
-  : forall (x : Utf8) (y : Utf8) . Utf8.compare x y = Comparison.transpose (Utf8.compare y x)
+  : forall (x : Utf8) (y : Utf8), Utf8.compare x y = Comparison.transpose (Utf8.compare y x)
   := Utf8.comparison.antisymmetry.
 
 Definition data_text_all_delivers_utf8_comparable
-  : forall (x : Utf8) (y : Utf8) . (x < y)%u8c \/ x = y \/ (y < x)%u8c
+  : forall (x : Utf8) (y : Utf8), (x < y)%u8c \/ x = y \/ (y < x)%u8c
   := Comparable.order.strict.trichotomy.
 
 Definition data_text_all_computes_utf8_compare
@@ -717,85 +717,85 @@ Definition data_text_all_computes_utf8_min
   := Identity.reflexivity _.
 
 Definition data_text_all_delivers_utf8_digit_specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       Utf8.is_digit c = true
       <-> (Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I)%u8c
   := Utf8.classification.digit.specification.
 
 Definition data_text_all_delivers_utf8_upper_specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       Utf8.is_upper c = true
       <-> (Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I)%u8c
   := Utf8.classification.upper.specification.
 
 Definition data_text_all_delivers_utf8_lower_specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       Utf8.is_lower c = true
       <-> (Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I)%u8c
   := Utf8.classification.lower.specification.
 
 Definition data_text_all_delivers_utf8_letter_specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       Utf8.is_letter c = true <-> Utf8.is_upper c = true \/ Utf8.is_lower c = true
   := Utf8.classification.letter.specification.
 
 Definition data_text_all_delivers_utf8_whitespace_specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       Utf8.is_whitespace c = true
       <-> c = Utf8.OneByte 0x20%byte I
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I)%u8c
   := Utf8.classification.whitespace.specification.
 
 Definition data_text_all_delivers_utf8_exclusion
-  : forall (c : Utf8) . Bool.and (Utf8.is_upper c) (Utf8.is_lower c) = false
+  : forall (c : Utf8), Bool.and (Utf8.is_upper c) (Utf8.is_lower c) = false
   := Utf8.classification.exclusion.
 
 Definition data_text_all_delivers_utf8_ascii_classification_upper
-  : forall (a : Ascii) . Utf8.is_upper (Utf8.from_ascii a) = Ascii.is_upper a
+  : forall (a : Ascii), Utf8.is_upper (Utf8.from_ascii a) = Ascii.is_upper a
   := Utf8.conversion.ascii.classification.upper.
 
 Definition data_text_all_delivers_utf8_ascii_classification_lower
-  : forall (a : Ascii) . Utf8.is_lower (Utf8.from_ascii a) = Ascii.is_lower a
+  : forall (a : Ascii), Utf8.is_lower (Utf8.from_ascii a) = Ascii.is_lower a
   := Utf8.conversion.ascii.classification.lower.
 
 Definition data_text_all_delivers_utf8_ascii_uppercasing
-  : forall (a : Ascii) . Utf8.to_upper (Utf8.from_ascii a) = Utf8.from_ascii (Ascii.to_upper a)
+  : forall (a : Ascii), Utf8.to_upper (Utf8.from_ascii a) = Utf8.from_ascii (Ascii.to_upper a)
   := Utf8.conversion.ascii.uppercasing.
 
 Definition data_text_all_delivers_utf8_ascii_lowercasing
-  : forall (a : Ascii) . Utf8.to_lower (Utf8.from_ascii a) = Utf8.from_ascii (Ascii.to_lower a)
+  : forall (a : Ascii), Utf8.to_lower (Utf8.from_ascii a) = Utf8.from_ascii (Ascii.to_lower a)
   := Utf8.conversion.ascii.lowercasing.
 
 Definition data_text_all_delivers_utf8_uppercasing_invariance
-  : forall (c : Utf8) . Utf8.is_lower c = false -> Utf8.to_upper c = c
+  : forall (c : Utf8), Utf8.is_lower c = false -> Utf8.to_upper c = c
   := Utf8.uppercasing.invariance.
 
 Definition data_text_all_delivers_utf8_uppercasing_idempotence
-  : forall (c : Utf8) . Utf8.to_upper (Utf8.to_upper c) = Utf8.to_upper c
+  : forall (c : Utf8), Utf8.to_upper (Utf8.to_upper c) = Utf8.to_upper c
   := Utf8.uppercasing.idempotence.
 
 Definition data_text_all_delivers_utf8_uppercasing_absorption
-  : forall (c : Utf8) . Utf8.to_upper (Utf8.to_lower c) = Utf8.to_upper c
+  : forall (c : Utf8), Utf8.to_upper (Utf8.to_lower c) = Utf8.to_upper c
   := Utf8.uppercasing.absorption.
 
 Definition data_text_all_delivers_utf8_uppercasing_inversion
-  : forall (c : Utf8) . Utf8.is_upper c = true -> Utf8.to_upper (Utf8.to_lower c) = c
+  : forall (c : Utf8), Utf8.is_upper c = true -> Utf8.to_upper (Utf8.to_lower c) = c
   := Utf8.uppercasing.inversion.lowercasing.
 
 Definition data_text_all_delivers_utf8_lowercasing_invariance
-  : forall (c : Utf8) . Utf8.is_upper c = false -> Utf8.to_lower c = c
+  : forall (c : Utf8), Utf8.is_upper c = false -> Utf8.to_lower c = c
   := Utf8.lowercasing.invariance.
 
 Definition data_text_all_delivers_utf8_lowercasing_idempotence
-  : forall (c : Utf8) . Utf8.to_lower (Utf8.to_lower c) = Utf8.to_lower c
+  : forall (c : Utf8), Utf8.to_lower (Utf8.to_lower c) = Utf8.to_lower c
   := Utf8.lowercasing.idempotence.
 
 Definition data_text_all_delivers_utf8_lowercasing_absorption
-  : forall (c : Utf8) . Utf8.to_lower (Utf8.to_upper c) = Utf8.to_lower c
+  : forall (c : Utf8), Utf8.to_lower (Utf8.to_upper c) = Utf8.to_lower c
   := Utf8.lowercasing.absorption.
 
 Definition data_text_all_delivers_utf8_lowercasing_inversion
-  : forall (c : Utf8) . Utf8.is_lower c = true -> Utf8.to_lower (Utf8.to_upper c) = c
+  : forall (c : Utf8), Utf8.is_lower c = true -> Utf8.to_lower (Utf8.to_upper c) = c
   := Utf8.lowercasing.inversion.uppercasing.
 
 Definition data_text_all_computes_utf8_classes
@@ -820,20 +820,20 @@ Definition data_text_all_computes_utf8_case_beyond_ascii
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_text_all_delivers_utf8_str_uppercasing_length
-  : forall (s : Utf8Str) . Utf8Str.length (Utf8Str.to_upper s) = Utf8Str.length s
+  : forall (s : Utf8Str), Utf8Str.length (Utf8Str.to_upper s) = Utf8Str.length s
   := Utf8Str.uppercasing.preservation.length.
 
 Definition data_text_all_delivers_utf8_str_uppercasing_distributivity
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       (Utf8Str.to_upper (s ++ t) = Utf8Str.to_upper s ++ Utf8Str.to_upper t)%u8
   := Utf8Str.uppercasing.distributivity.over.concatenation.
 
 Definition data_text_all_delivers_utf8_str_lowercasing_length
-  : forall (s : Utf8Str) . Utf8Str.length (Utf8Str.to_lower s) = Utf8Str.length s
+  : forall (s : Utf8Str), Utf8Str.length (Utf8Str.to_lower s) = Utf8Str.length s
   := Utf8Str.lowercasing.preservation.length.
 
 Definition data_text_all_delivers_utf8_str_lowercasing_distributivity
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       (Utf8Str.to_lower (s ++ t) = Utf8Str.to_lower s ++ Utf8Str.to_lower t)%u8
   := Utf8Str.lowercasing.distributivity.over.concatenation.
 
@@ -849,26 +849,26 @@ Definition data_text_all_computes_utf8_str_case_beyond_ascii
   := Identity.reflexivity _.
 
 Definition data_text_all_delivers_utf8_str_indexing_specification
-  : forall (s : Utf8Str) (i : Nat0) .
-      (forsome (c : Utf8) . Utf8Str.get s i = Some c) <-> (i < Utf8Str.length s)%n0
+  : forall (s : Utf8Str) (i : Nat0),
+      (forsome (c : Utf8), Utf8Str.get s i = Some c) <-> (i < Utf8Str.length s)%n0
   := Utf8Str.indexing.specification.
 
 Definition data_text_all_delivers_utf8_str_indexing_left
-  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0) .
+  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0),
       (i < Utf8Str.length s)%n0 -> Utf8Str.get (s ++ t)%u8 i = Utf8Str.get s i
   := Utf8Str.indexing.left.invariance.
 
 Definition data_text_all_delivers_utf8_str_indexing_right
-  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0) .
+  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0),
       Utf8Str.get (s ++ t)%u8 (Utf8Str.length s + i)%n0 = Utf8Str.get t i
   := Utf8Str.indexing.right.translation.
 
 Definition data_text_all_delivers_utf8_str_substring_identity
-  : forall (s : Utf8Str) . Utf8Str.substring s Nat0.Zero (Utf8Str.length s) = s
+  : forall (s : Utf8Str), Utf8Str.substring s Nat0.Zero (Utf8Str.length s) = s
   := Utf8Str.substring.identity.
 
 Definition data_text_all_delivers_utf8_str_substring_length
-  : forall (s : Utf8Str) (start : Nat0) (len : Nat0) .
+  : forall (s : Utf8Str) (start : Nat0) (len : Nat0),
       Utf8Str.length (Utf8Str.substring s start len)
       = Nat0.min len (Nat0.saturating_sub (Utf8Str.length s) start)
   := Utf8Str.substring.length.
@@ -892,22 +892,22 @@ Definition data_text_all_computes_utf8_str_substring
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_text_all_delivers_utf8_str_order_transitivity
-  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str) . (s < t -> t < u -> s < u)%u8
+  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str), (s < t -> t < u -> s < u)%u8
   := @Utf8Str.order.strict.transitivity.
 
 Definition data_text_all_delivers_utf8_str_comparison_specification
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       (Utf8Str.compare s t = Comparison.Lt <-> (s < t)%u8)
       /\ (Utf8Str.compare s t = Comparison.Eq <-> s = t)
   := Utf8Str.comparison.specification.
 
 Definition data_text_all_delivers_utf8_str_comparison_antisymmetry
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       Utf8Str.compare s t = Comparison.transpose (Utf8Str.compare t s)
   := Utf8Str.comparison.antisymmetry.
 
 Definition data_text_all_delivers_utf8_str_comparable
-  : forall (s : Utf8Str) (t : Utf8Str) . (s < t)%u8 \/ s = t \/ (t < s)%u8
+  : forall (s : Utf8Str) (t : Utf8Str), (s < t)%u8 \/ s = t \/ (t < s)%u8
   := Comparable.order.strict.trichotomy.
 
 Definition data_text_all_computes_utf8_str_compare

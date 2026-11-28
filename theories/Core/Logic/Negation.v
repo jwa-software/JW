@@ -27,7 +27,7 @@ Module de_morgan. (* de_morgan *)
  *)
 (* de_morgan.disjunction *)
 Theorem disjunction
-  : forall (A : Prop) (B : Prop) . ~ (A \/ B) <-> ~ A /\ ~ B.
+  : forall (A : Prop) (B : Prop), ~ (A \/ B) <-> ~ A /\ ~ B.
 Proof.
   intros A B.
   simpl (~ _) in |- *.
@@ -52,7 +52,7 @@ Qed.
  *)
 (* de_morgan.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop} . ~ A \/ ~ B -> ~ (A /\ B).
+  : forall {A : Prop} {B : Prop}, ~ A \/ ~ B -> ~ (A /\ B).
 Proof.
   intros A B.
   simpl (~ _) in |- *.
@@ -69,7 +69,7 @@ Qed.
  *)
 (* de_morgan.existential *)
 Theorem existential
-  : forall (A : Type) (P : A -> Prop) . ~ (forsome (x : A) . P x) <-> forall (x : A) . ~ P x.
+  : forall (A : Type) (P : A -> Prop), ~ (forsome (x : A), P x) <-> forall (x : A), ~ P x.
 Proof.
   intros A P.
   simpl (~ _) in |- *.
@@ -95,7 +95,7 @@ Module left. (* elimination.left *)
 
 (* elimination.left.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop} . A \/ B -> ~ A -> B.
+  : forall {A : Prop} {B : Prop}, A \/ B -> ~ A -> B.
 Proof.
   intro A.
   intro B.
@@ -119,7 +119,7 @@ Module right. (* elimination.right *)
 
 (* elimination.right.disjunction *)
 Theorem disjunction
-  : forall {A : Prop} {B : Prop} . A \/ B -> ~ B -> A.
+  : forall {A : Prop} {B : Prop}, A \/ B -> ~ B -> A.
 Proof.
   intro A.
   intro B.
@@ -146,7 +146,7 @@ Module left. (* exclusion.left *)
 
 (* exclusion.left.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop} . ~ (A /\ B) -> A -> ~ B.
+  : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> A -> ~ B.
 Proof.
   intro A.
   intro B.
@@ -167,7 +167,7 @@ Module right. (* exclusion.right *)
 
 (* exclusion.right.conjunction *)
 Theorem conjunction
-  : forall {A : Prop} {B : Prop} . ~ (A /\ B) -> B -> ~ A.
+  : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> B -> ~ A.
 Proof.
   intro A.
   intro B.
@@ -189,7 +189,7 @@ End exclusion. (* exclusion *)
 Module double. (* double *)
 
 (* double.introduction *)
-Theorem introduction : forall {A : Prop} . A -> ~ ~ A.
+Theorem introduction : forall {A : Prop}, A -> ~ ~ A.
 Proof.
   intro A.
   intro a.
@@ -203,7 +203,7 @@ End double. (* double *)
 Module triple. (* triple *)
 
 (* triple.reduction *)
-Theorem reduction : forall {A : Prop} . ~ ~ ~ A -> ~ A.
+Theorem reduction : forall {A : Prop}, ~ ~ ~ A -> ~ A.
 Proof.
   intro A.
   simpl (~ _) in |- *.
@@ -227,7 +227,7 @@ Qed.
 End triple. (* triple *)
 
 Theorem contraposition
-  : forall {A : Prop} {B : Prop} . (A -> B) -> ~ B -> ~ A.
+  : forall {A : Prop} {B : Prop}, (A -> B) -> ~ B -> ~ A.
 Proof.
   intros A B.
 
@@ -250,7 +250,7 @@ Proof.
 Qed.
 
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} . (A1 <-> A2) -> (~ A1 <-> ~ A2).
+  : forall {A1 : Prop} {A2 : Prop}, (A1 <-> A2) -> (~ A1 <-> ~ A2).
 Proof.
   intros A1 A2.
   intro ea.

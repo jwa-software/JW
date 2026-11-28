@@ -17,7 +17,7 @@ Module Membership. (* Membership *)
  * container carries that operation.
  *)
 Class T (F : Type -> Type) : Type :=
-  { Contains : forall {A : Type} . A -> F A -> Prop }.
+  { Contains : forall {A : Type}, A -> F A -> Prop }.
 
 Abbreviation Membership := T.
 

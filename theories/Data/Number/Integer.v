@@ -41,15 +41,15 @@ Abbreviation Integer := T.
  * ctor carries an [Integer].
  *)
 Definition induction
-  : forall (P : Integer -> Prop) .
-      (forall (p : Nat) . P (Negative p)) ->
+  : forall (P : Integer -> Prop),
+      (forall (p : Nat), P (Negative p)) ->
       P Zero ->
-      (forall (p : Nat) . P (Positive p)) ->
-      (forall (x : Integer) . P x)
+      (forall (p : Nat), P (Positive p)) ->
+      (forall (x : Integer), P x)
   := fun (P : Integer -> Prop)
-       (negative : forall (p : Nat) . P (Negative p))
+       (negative : forall (p : Nat), P (Negative p))
        (zero : P Zero)
-       (positive : forall (p : Nat) . P (Positive p))
+       (positive : forall (p : Nat), P (Positive p))
        (x : Integer) .
        match x with
        | Negative p => negative p
@@ -203,7 +203,7 @@ Notation "m /. n" := (divide m n) (only parsing)
 
 (* [Integer -> Integer -> Prop] *)
 Definition LessThan := fun (m : Integer) (n : Integer) .
-  forsome (k : Nat) . m + (+ k) = n.
+  forsome (k : Nat), m + (+ k) = n.
 
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_integer_scope.
@@ -278,14 +278,14 @@ Abbreviation equivalent := Discernible.equivalent.
 Abbreviation discern := Discernible.discern.
 
 (* [Integer -> Integer -> Prop] *)
-Definition Divides := fun (d : Integer) (n : Integer) . forsome (k : Integer) . d * k = n.
+Definition Divides := fun (d : Integer) (n : Integer) . forsome (k : Integer), d * k = n.
 
 (* [Integer -> Prop] *)
 Definition Even := fun (n : Integer) . Divides (+ (Nat.Successor Nat.One)) n.
 
 (* [Integer -> Prop] *)
 Definition Odd := fun (n : Integer) .
-  forsome (k : Integer) . ((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One) = n.
+  forsome (k : Integer), ((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One) = n.
 
 (* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
  * where [Nat] reads none, so [-0] is zero.
@@ -330,7 +330,7 @@ Module negative. (* magnitude.negative *)
 
 (* magnitude.negative.injectivity *)
 Lemma injectivity
-  : forall {p : Nat} {q : Nat} . (- p) = - q -> p = q.
+  : forall {p : Nat} {q : Nat}, (- p) = - q -> p = q.
 Proof.
   intros p q e.
   congru (fun (x : Integer) . match x with | - r => r | 0 => p | + _ => p end), e |- e'.
@@ -344,7 +344,7 @@ Module positive. (* magnitude.positive *)
 
 (* magnitude.positive.injectivity *)
 Lemma injectivity
-  : forall {p : Nat} {q : Nat} . (+ p) = + q -> p = q.
+  : forall {p : Nat} {q : Nat}, (+ p) = + q -> p = q.
 Proof.
   intros p q e.
   congru (fun (x : Integer) . match x with | - _ => p | 0 => p | + r => r end), e |- e'.
@@ -356,7 +356,7 @@ End positive. (* magnitude.positive *)
 
 (* magnitude.injectivity *)
 Theorem injectivity
-  : forall (p : Nat) (q : Nat) .
+  : forall (p : Nat) (q : Nat),
       (- p = - q -> p = q) /\ (+ p = + q -> p = q).
 Proof.
   intros p q.
@@ -371,7 +371,7 @@ Module embedding. (* embedding *)
 
 (* embedding.injectivity *)
 Theorem injectivity
-  : forall {m : Nat0} {n : Nat0} .
+  : forall {m : Nat0} {n : Nat0},
       from_nat0 m = from_nat0 n -> m = n.
 Proof.
   intros m n e.
@@ -394,7 +394,7 @@ Module difference. (* difference *)
 Module nat. (* difference.nat *)
 
 (* difference.nat.reflexivity *)
-Lemma reflexivity : forall (n : Nat) . nat_difference n n = 0.
+Lemma reflexivity : forall (n : Nat), nat_difference n n = 0.
 Proof.
   intros n.
   match n with | | n' by IH end per Nat.induction.
@@ -410,7 +410,7 @@ Module inversion. (* difference.nat.left.inversion *)
 
 (* difference.nat.left.inversion.addition *)
 Lemma addition
-  : forall (k : Nat) (p : Nat) . nat_difference (k + p)%n p = + k.
+  : forall (k : Nat) (p : Nat), nat_difference (k + p)%n p = + k.
 Proof.
   intros k p.
   match p with | | p' by IH end per Nat.induction.
@@ -433,7 +433,7 @@ Module inversion. (* difference.nat.right.inversion *)
 
 (* difference.nat.right.inversion.addition *)
 Lemma addition
-  : forall (k : Nat) (p : Nat) . nat_difference p (k + p)%n = - k.
+  : forall (k : Nat) (p : Nat), nat_difference p (k + p)%n = - k.
 Proof.
   intros k p.
   match p with | | p' by IH end per Nat.induction.
@@ -455,7 +455,7 @@ End right. (* difference.nat.right *)
  *)
 (* difference.nat.well_definedness *)
 Lemma well_definedness
-  : forall {p : Nat} {q : Nat} {r : Nat} {s : Nat} .
+  : forall {p : Nat} {q : Nat} {r : Nat} {s : Nat},
       (p + s)%n = (r + q)%n -> nat_difference p q = nat_difference r s.
 Proof.
   intros p q r s h.
@@ -498,7 +498,7 @@ Qed.
 
 (* difference.nat.negation *)
 Lemma negation
-  : forall (p : Nat) (q : Nat) . negate (nat_difference p q) = nat_difference q p.
+  : forall (p : Nat) (q : Nat), negate (nat_difference p q) = nat_difference q p.
 Proof.
   intros p q.
   let proof t := Nat.order.strict.trichotomy p q.
@@ -530,7 +530,7 @@ Qed.
 
 (* difference.nat.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) .
+  : forall (p : Nat) (q : Nat),
       (ramp (nat_difference p q) + q)%n0
     = (ramp (negate (nat_difference p q)) + p)%n0.
 Proof.
@@ -564,7 +564,7 @@ Module negative. (* difference.nat.negative *)
 
 (* difference.nat.negative.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) (k : Nat) . nat_difference p q = - k <-> (p + k)%n = q.
+  : forall (p : Nat) (q : Nat) (k : Nat), nat_difference p q = - k <-> (p + k)%n = q.
 Proof.
   intros p q k.
   divide et impera.
@@ -588,7 +588,7 @@ Module zero. (* difference.nat.zero *)
 
 (* difference.nat.zero.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) . nat_difference p q = 0 <-> p = q.
+  : forall (p : Nat) (q : Nat), nat_difference p q = 0 <-> p = q.
 Proof.
   intros p q.
   divide et impera.
@@ -609,7 +609,7 @@ Module positive. (* difference.nat.positive *)
 
 (* difference.nat.positive.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) (k : Nat) . nat_difference p q = + k <-> (q + k)%n = p.
+  : forall (p : Nat) (q : Nat) (k : Nat), nat_difference p q = + k <-> (q + k)%n = p.
 Proof.
   intros p q k.
   divide et impera.
@@ -631,7 +631,7 @@ End positive. (* difference.nat.positive *)
 
 (* difference.nat.scaling *)
 Lemma scaling
-  : forall (k : Nat) (p : Nat) (q : Nat) .
+  : forall (k : Nat) (p : Nat) (q : Nat),
       (+ k) * nat_difference p q = nat_difference (k * p)%n (k * q)%n.
 Proof.
   intros k p q.
@@ -673,7 +673,7 @@ Module nat0. (* difference.nat0 *)
 
 (* difference.nat0.canonicity *)
 Lemma canonicity
-  : forall (x : Integer) . nat0_difference (ramp x) (ramp (negate x)) = x.
+  : forall (x : Integer), nat0_difference (ramp x) (ramp (negate x)) = x.
 Proof.
   intros x.
   match x with | p | | p end; simpl in |- *; quod idem est.
@@ -681,7 +681,7 @@ Qed.
 
 (* difference.nat0.reflexivity *)
 Lemma reflexivity
-  : forall (n : Nat0) . nat0_difference n n = 0.
+  : forall (n : Nat0), nat0_difference n n = 0.
 Proof.
   intros n.
   match n with | | p end.
@@ -697,7 +697,7 @@ Module inversion. (* difference.nat0.left.inversion *)
 
 (* difference.nat0.left.inversion.addition *)
 Lemma addition
-  : forall (k : Nat) (a : Nat0) .
+  : forall (k : Nat) (a : Nat0),
       nat0_difference (k + a)%n0 a = + k.
 Proof.
   intros k a.
@@ -718,7 +718,7 @@ Module inversion. (* difference.nat0.right.inversion *)
 
 (* difference.nat0.right.inversion.addition *)
 Lemma addition
-  : forall (k : Nat) (a : Nat0) .
+  : forall (k : Nat) (a : Nat0),
       nat0_difference a (k + a)%n0 = - k.
 Proof.
   intros k a.
@@ -735,7 +735,7 @@ End right. (* difference.nat0.right *)
 
 (* difference.nat0.specification *)
 Lemma specification
-  : forall (a : Nat0) (b : Nat0) .
+  : forall (a : Nat0) (b : Nat0),
       (ramp (nat0_difference a b) + b)%n0
       = (ramp (negate (nat0_difference a b)) + a)%n0.
 Proof.
@@ -753,7 +753,7 @@ Qed.
 
 (* difference.nat0.well_definedness *)
 Lemma well_definedness
-  : forall {a : Nat0} {b : Nat0} {c : Nat0} {d : Nat0} .
+  : forall {a : Nat0} {b : Nat0} {c : Nat0} {d : Nat0},
       (a + d)%n0 = (c + b)%n0 ->
       nat0_difference a b = nat0_difference c d.
 Proof.
@@ -808,7 +808,7 @@ Qed.
 
 (* difference.nat0.negation *)
 Lemma negation
-  : forall (a : Nat0) (b : Nat0) .
+  : forall (a : Nat0) (b : Nat0),
       negate (nat0_difference a b) = nat0_difference b a.
 Proof.
   intros a b.
@@ -825,7 +825,7 @@ Qed.
 
 (* difference.nat0.additivity *)
 Theorem additivity
-  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0) .
+  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
       (nat0_difference a b) + (nat0_difference c d)
     = nat0_difference (a + c)%n0 (b + d)%n0.
 Proof.
@@ -864,7 +864,7 @@ Qed.
 
 (* difference.nat0.scaling *)
 Lemma scaling
-  : forall (k : Nat) (a : Nat0) (b : Nat0) .
+  : forall (k : Nat) (a : Nat0) (b : Nat0),
       (+ k) * nat0_difference a b
       = nat0_difference
           (k * a)%n0
@@ -898,7 +898,7 @@ Module ramp. (* ramp *)
 
 (* ramp.scaling *)
 Lemma scaling
-  : forall (k : Nat) (x : Integer) .
+  : forall (k : Nat) (x : Integer),
       ramp ((+ k) * x) = (k * ramp x)%n0.
 Proof.
   intros k x.
@@ -910,7 +910,7 @@ End ramp. (* ramp *)
 Module negation. (* negation *)
 
 (* negation.involution *)
-Theorem involution : forall (x : Integer) . negate (negate x) = x.
+Theorem involution : forall (x : Integer), negate (negate x) = x.
 Proof.
   intros x.
   match x with | p | | n end; simpl in |- *; quod idem est.
@@ -918,7 +918,7 @@ Qed.
 
 (* negation.additivity *)
 Theorem additivity
-  : forall (m : Integer) (n : Integer) . negate (m + n) = negate m + negate n.
+  : forall (m : Integer) (n : Integer), negate (m + n) = negate m + negate n.
 Proof.
   intros m n.
   simpl add in |- *.
@@ -936,7 +936,7 @@ Module addition. (* addition *)
 
 (* addition.associativity *)
 Theorem associativity
-  : forall (l : Integer) (m : Integer) (n : Integer) .
+  : forall (l : Integer) (m : Integer) (n : Integer),
       (l + m) + n = l + (m + n).
 Proof.
   intros l m n.
@@ -979,7 +979,7 @@ Qed.
 
 (* addition.commutativity *)
 Theorem commutativity
-  : forall (m : Integer) (n : Integer) . m + n = n + m.
+  : forall (m : Integer) (n : Integer), m + n = n + m.
 Proof.
   intros m n.
   simpl add in |- *.
@@ -995,7 +995,7 @@ Qed.
 Module left. (* addition.left *)
 
 (* addition.left.identity *)
-Theorem identity : forall (n : Integer) . 0 + n = n.
+Theorem identity : forall (n : Integer), 0 + n = n.
 Proof.
   intros n.
   match n with | n' | | n' end; simpl add in |- *; simpl in |- *; quod idem est.
@@ -1003,7 +1003,7 @@ Qed.
 
 (* addition.left.commutativity *)
 Lemma commutativity
-  : forall (l : Integer) (m : Integer) (n : Integer) . l + (m + n) = m + (l + n).
+  : forall (l : Integer) (m : Integer) (n : Integer), l + (m + n) = m + (l + n).
 Proof.
   intros l m n.
   leibniz (addition.commutativity l (m + n)) in |- *.
@@ -1013,7 +1013,7 @@ Proof.
 Qed.
 
 (* addition.left.inverse *)
-Theorem inverse : forall (n : Integer) . negate n + n = 0.
+Theorem inverse : forall (n : Integer), negate n + n = 0.
 Proof.
   intros n.
   match n with | p | | p end.
@@ -1030,7 +1030,7 @@ Qed.
 
 (* addition.left.cancellation *)
 Theorem cancellation
-  : forall {k : Integer} {m : Integer} {n : Integer} . k + m = k + n -> m = n.
+  : forall {k : Integer} {m : Integer} {n : Integer}, k + m = k + n -> m = n.
 Proof.
   intros k m n h.
   congru (add (negate k)), h |- h'.
@@ -1049,7 +1049,7 @@ End left. (* addition.left *)
 Module right. (* addition.right *)
 
 (* addition.right.identity *)
-Theorem identity : forall (n : Integer) . n + 0 = n.
+Theorem identity : forall (n : Integer), n + 0 = n.
 Proof.
   intros n.
   leibniz (addition.commutativity n 0) in |- *.
@@ -1057,7 +1057,7 @@ Proof.
 Qed.
 
 (* addition.right.inverse *)
-Theorem inverse : forall (n : Integer) . n + negate n = 0.
+Theorem inverse : forall (n : Integer), n + negate n = 0.
 Proof.
   intros n.
   leibniz (addition.commutativity n (negate n)) in |- *.
@@ -1066,7 +1066,7 @@ Qed.
 
 (* addition.right.cancellation *)
 Theorem cancellation
-  : forall {m : Integer} {n : Integer} {k : Integer} . m + k = n + k -> m = n.
+  : forall {m : Integer} {n : Integer} {k : Integer}, m + k = n + k -> m = n.
 Proof.
   intros m n k h.
   leibniz (addition.commutativity m k) in h.
@@ -1078,7 +1078,7 @@ End right. (* addition.right *)
 
 (* addition.interchange *)
 Theorem interchange
-  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer) .
+  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
       (a + b) + (c + d) = (a + c) + (b + d).
 Proof.
   intros a b c d.
@@ -1090,7 +1090,7 @@ Qed.
 
 (* addition.identity *)
 Theorem identity
-  : forall (n : Integer) . (0 + n = n) /\ (n + 0 = n).
+  : forall (n : Integer), (0 + n = n) /\ (n + 0 = n).
 Proof.
   intros n.
   divide et impera.
@@ -1100,7 +1100,7 @@ Qed.
 
 (* addition.inverse *)
 Theorem inverse
-  : forall (n : Integer) . (negate n + n = 0) /\ (n + negate n = 0).
+  : forall (n : Integer), (negate n + n = 0) /\ (n + negate n = 0).
 Proof.
   intros n.
   divide et impera.
@@ -1110,7 +1110,7 @@ Qed.
 
 (* addition.cancellation *)
 Theorem cancellation
-  : forall (m : Integer) (n : Integer) (k : Integer) .
+  : forall (m : Integer) (n : Integer) (k : Integer),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
   intros m n k.
@@ -1123,7 +1123,7 @@ Module inversion. (* addition.inversion *)
 
 (* addition.inversion.subtraction *)
 Theorem subtraction
-  : forall (m : Integer) (n : Integer) . (m - n) + n = m.
+  : forall (m : Integer) (n : Integer), (m - n) + n = m.
 Proof.
   intros m n.
   let proof s : &m - &n = &m + negate &n := refl _.
@@ -1141,7 +1141,7 @@ Module strict. (* addition.order.strict *)
 
 (* addition.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (k : Integer) (m : Integer) (n : Integer) .
+  : forall (k : Integer) (m : Integer) (n : Integer),
       m < n -> k + m < k + n.
 Proof.
   intros k m n h.
@@ -1164,7 +1164,7 @@ Module subtraction. (* subtraction *)
 
 (* subtraction.specification *)
 Theorem specification
-  : forall (m : Integer) (n : Integer) . m - n = m + negate n.
+  : forall (m : Integer) (n : Integer), m - n = m + negate n.
 Proof.
   intros m n.
   ipso (refl _).
@@ -1174,7 +1174,7 @@ Module inversion. (* subtraction.inversion *)
 
 (* subtraction.inversion.addition *)
 Theorem addition
-  : forall (m : Integer) (n : Integer) . (m + n) - n = m.
+  : forall (m : Integer) (n : Integer), (m + n) - n = m.
 Proof.
   intros m n.
   simpl sub in |- *.
@@ -1191,7 +1191,7 @@ Module right. (* subtraction.right *)
  * instead needs no fact about [negate 0].
  *)
 (* subtraction.right.identity *)
-Theorem identity : forall (n : Integer) . n - 0 = n.
+Theorem identity : forall (n : Integer), n - 0 = n.
 Proof.
   intros n.
   leibniz <- (addition.right.identity (&n - 0)) in |- *.
@@ -1201,7 +1201,7 @@ Qed.
 End right. (* subtraction.right *)
 
 (* subtraction.annihilation *)
-Theorem annihilation : forall (n : Integer) . n - n = 0.
+Theorem annihilation : forall (n : Integer), n - n = 0.
 Proof.
   intros n.
   leibniz (subtraction.specification &n &n) in |- *.
@@ -1214,7 +1214,7 @@ Module multiplication. (* multiplication *)
 
 (* multiplication.commutativity *)
 Theorem commutativity
-  : forall (m : Integer) (n : Integer) . m * n = n * m.
+  : forall (m : Integer) (n : Integer), m * n = n * m.
 Proof.
   intros m n.
   match m with | m' | | m' end; match n with | n' | | n' end.
@@ -1244,7 +1244,7 @@ Qed.
 
 (* multiplication.associativity *)
 Theorem associativity
-  : forall (l : Integer) (m : Integer) (n : Integer) . (l * m) * n = l * (m * n).
+  : forall (l : Integer) (m : Integer) (n : Integer), (l * m) * n = l * (m * n).
 Proof.
   intros l m n.
   match l with | l' | | l' end.
@@ -1303,14 +1303,14 @@ Qed.
 Module left. (* multiplication.left *)
 
 (* multiplication.left.identity *)
-Theorem identity : forall (n : Integer) . (+ Nat.One) * n = n.
+Theorem identity : forall (n : Integer), (+ Nat.One) * n = n.
 Proof.
   intros n.
   match n with | n' | | n' end; simpl in |- *; quod idem est.
 Qed.
 
 (* multiplication.left.annihilation *)
-Theorem annihilation : forall (n : Integer) . 0 * n = 0.
+Theorem annihilation : forall (n : Integer), 0 * n = 0.
 Proof.
   intros n.
   simpl in |- *.
@@ -1322,7 +1322,7 @@ Qed.
  *)
 (* multiplication.left.negation *)
 Theorem negation
-  : forall (m : Integer) (n : Integer) . negate m * n = negate (m * n).
+  : forall (m : Integer) (n : Integer), negate m * n = negate (m * n).
 Proof.
   intros m n.
   match m with | m' | | m' end.
@@ -1344,7 +1344,7 @@ Module over. (* multiplication.left.positive.distributivity.over *)
  *)
 (* multiplication.left.positive.distributivity.over.addition *)
 Lemma addition
-  : forall (k : Nat) (m : Integer) (n : Integer) .
+  : forall (k : Nat) (m : Integer) (n : Integer),
       (+ k) * (m + n) = ((+ k) * m) + ((+ k) * n).
 Proof.
   intros k m n.
@@ -1391,7 +1391,7 @@ Module over. (* multiplication.left.distributivity.over *)
 
 (* multiplication.left.distributivity.over.addition *)
 Theorem addition
-  : forall (l : Integer) (m : Integer) (n : Integer) .
+  : forall (l : Integer) (m : Integer) (n : Integer),
       l * (m + n) = (l * m) + (l * n).
 Proof.
   intros l m n.
@@ -1428,7 +1428,7 @@ Module strict. (* multiplication.left.order.strict *)
 
 (* multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (p : Nat) (m : Integer) (n : Integer) .
+  : forall (p : Nat) (m : Integer) (n : Integer),
       m < n -> (+ p) * m < (+ p) * n.
 Proof.
   intros p m n h.
@@ -1456,7 +1456,7 @@ End left. (* multiplication.left *)
 Module right. (* multiplication.right *)
 
 (* multiplication.right.identity *)
-Theorem identity : forall (n : Integer) . n * (+ Nat.One) = n.
+Theorem identity : forall (n : Integer), n * (+ Nat.One) = n.
 Proof.
   intros n.
   leibniz (multiplication.commutativity n (+ Nat.One)) in |- *.
@@ -1464,7 +1464,7 @@ Proof.
 Qed.
 
 (* multiplication.right.annihilation *)
-Theorem annihilation : forall (n : Integer) . n * 0 = 0.
+Theorem annihilation : forall (n : Integer), n * 0 = 0.
 Proof.
   intros n.
   leibniz (multiplication.commutativity n 0) in |- *.
@@ -1473,7 +1473,7 @@ Qed.
 
 (* multiplication.right.negation *)
 Theorem negation
-  : forall (m : Integer) (n : Integer) . m * negate n = negate (m * n).
+  : forall (m : Integer) (n : Integer), m * negate n = negate (m * n).
 Proof.
   intros m n.
   leibniz (multiplication.commutativity m (negate n)) in |- *.
@@ -1488,7 +1488,7 @@ Module over. (* multiplication.right.distributivity.over *)
 
 (* multiplication.right.distributivity.over.addition *)
 Theorem addition
-  : forall (l : Integer) (m : Integer) (n : Integer) .
+  : forall (l : Integer) (m : Integer) (n : Integer),
       (m + n) * l = (m * l) + (n * l).
 Proof.
   intros l m n.
@@ -1507,7 +1507,7 @@ End right. (* multiplication.right *)
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (n : Integer) . ((+ Nat.One) * n = n) /\ (n * (+ Nat.One) = n).
+  : forall (n : Integer), ((+ Nat.One) * n = n) /\ (n * (+ Nat.One) = n).
 Proof.
   intros n.
   divide et impera.
@@ -1521,7 +1521,7 @@ Module over. (* multiplication.distributivity.over *)
 
 (* multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : Integer) (y : Integer) (z : Integer) .
+  : forall (x : Integer) (y : Integer) (z : Integer),
       (x * (y + z) = (x * y) + (x * z))
     /\ ((y + z) * x = (y * x) + (z * x)).
 Proof.
@@ -1537,7 +1537,7 @@ End distributivity. (* multiplication.distributivity *)
 
 (* multiplication.interchange *)
 Theorem interchange
-  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer) .
+  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
       (a * b) * (c * d) = (a * c) * (b * d).
 Proof.
   intros a b c d.
@@ -1553,7 +1553,7 @@ Qed.
 
 (* multiplication.cancellation *)
 Theorem cancellation
-  : forall (k : Integer) (m : Integer) (n : Integer) .
+  : forall (k : Integer) (m : Integer) (n : Integer),
       ~ (k = 0) -> k * m = k * n -> m = n.
 Proof.
   intros k m n nonzero e.
@@ -1593,7 +1593,7 @@ Qed.
 
 (* multiplication.magnitude *)
 Theorem magnitude
-  : forall (m : Integer) (n : Integer) .
+  : forall (m : Integer) (n : Integer),
       (| m * n |) = ((| m |) * (| n |))%n0.
 Proof.
   intros m n.
@@ -1604,7 +1604,7 @@ Module positive. (* multiplication.positive *)
 
 (* multiplication.positive.homomorphism *)
 Theorem homomorphism
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       (+ m) * (+ n) = + (m * n)%n.
 Proof.
   intros m n.
@@ -1621,7 +1621,7 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 (* order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Integer) . ~ (n < n).
+Theorem irreflexivity : forall (n : Integer), ~ (n < n).
 Proof.
   intros n.
   simpl (~ _) in |- *.
@@ -1635,7 +1635,7 @@ Qed.
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {l : Integer} {m : Integer} {n : Integer} .
+  : forall {l : Integer} {m : Integer} {n : Integer},
       l < m -> m < n -> l < n.
 Proof.
   intros l m n h1 h2.
@@ -1661,7 +1661,7 @@ Module comparison. (* comparison *)
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (m : Integer) (n : Integer) . compare m n = Comparison.transpose (compare n m).
+  : forall (m : Integer) (n : Integer), compare m n = Comparison.transpose (compare n m).
 Proof.
   intros m n.
   match m with | m' | | m' end; match n with | n' | | n' end.
@@ -1689,7 +1689,7 @@ Module strict. (* comparison.strict *)
 
 (* comparison.strict.specification *)
 Lemma specification
-  : forall (m : Integer) (n : Integer) . compare m n = Comparison.Lt <-> m < n.
+  : forall (m : Integer) (n : Integer), compare m n = Comparison.Lt <-> m < n.
 Proof.
   intros m n.
   simpl ( _ < _ ) in |- *.
@@ -1773,7 +1773,7 @@ Module equality. (* comparison.equality *)
 
 (* comparison.equality.specification *)
 Lemma specification
-  : forall (m : Integer) (n : Integer) . compare m n = Comparison.Eq <-> m = n.
+  : forall (m : Integer) (n : Integer), compare m n = Comparison.Eq <-> m = n.
 Proof.
   intros m n.
   match m with | m' | | m' end; match n with | n' | | n' end; divide et impera; simpl in |- *.
@@ -1827,7 +1827,7 @@ End equality. (* comparison.equality *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (m : Integer) (n : Integer) .
+  : forall (m : Integer) (n : Integer),
       (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
 Proof.
   intros m n.
@@ -1842,7 +1842,7 @@ Module division. (* division *)
 
 (* division.magnitude *)
 Theorem magnitude
-  : forall (x : Integer) (d : Nat) .
+  : forall (x : Integer) (d : Nat),
       (| x /. d |) = ((| x |) /. d)%n0.
 Proof.
   intros x d.
@@ -1861,7 +1861,7 @@ Qed.
 
 (* division.exactness *)
 Theorem exactness
-  : forall (x : Integer) (d : Nat) .
+  : forall (x : Integer) (d : Nat),
       Nat0.Divides d (| x |)
       -> (x /. d) * (+ d) = x.
 Proof.
@@ -1891,7 +1891,7 @@ Qed.
 
 (* division.exhaustiveness *)
 Theorem exhaustiveness
-  : forall (x : Integer) (d : Nat) .
+  : forall (x : Integer) (d : Nat),
       Nat0.gcd.nat
         (| x /. (Nat0.gcd.nat (| x |) d) |)
         (Nat0.divide.nat.safe
@@ -1906,7 +1906,7 @@ Qed.
 
 (* division.invariance *)
 Theorem invariance
-  : forall (x : Integer) (d : Nat) (k : Nat) .
+  : forall (x : Integer) (d : Nat) (k : Nat),
       ((+ k) * x) /. (k * d)%n = x /. d.
 Proof.
   intros x d k.
@@ -1946,7 +1946,7 @@ End division. (* division *)
 Module divisibility. (* divisibility *)
 
 (* divisibility.reflexivity *)
-Theorem reflexivity : forall (n : Integer) . Divides n n.
+Theorem reflexivity : forall (n : Integer), Divides n n.
 Proof.
   intros n.
   simpl Divides in |- *.
@@ -1956,7 +1956,7 @@ Qed.
 
 (* divisibility.transitivity *)
 Theorem transitivity
-  : forall {l : Integer} {m : Integer} {n : Integer} .
+  : forall {l : Integer} {m : Integer} {n : Integer},
       Divides l m -> Divides m n -> Divides l n.
 Proof.
   intros l m n h1 h2.
@@ -1976,7 +1976,7 @@ Module addition. (* divisibility.addition *)
 
 (* divisibility.addition.closure *)
 Theorem closure
-  : forall {d : Integer} {m : Integer} {n : Integer} .
+  : forall {d : Integer} {m : Integer} {n : Integer},
       Divides d m -> Divides d n -> Divides d (m + n).
 Proof.
   intros d m n h1 h2.
@@ -1997,7 +1997,7 @@ Module multiplication. (* divisibility.multiplication *)
 
 (* divisibility.multiplication.closure *)
 Theorem closure
-  : forall (d : Integer) (m : Integer) (n : Integer) . Divides d m -> Divides d (m * n).
+  : forall (d : Integer) (m : Integer) (n : Integer), Divides d m -> Divides d (m * n).
 Proof.
   intros d m n h.
   simpl Divides in h.
@@ -2016,7 +2016,7 @@ End divisibility. (* divisibility *)
 Module parity. (* parity *)
 
 (* parity.totality *)
-Theorem totality : forall (n : Integer) . Even n \/ Odd n.
+Theorem totality : forall (n : Integer), Even n \/ Odd n.
 Proof.
   intros n.
   match n with | p | | p end.
@@ -2150,7 +2150,7 @@ Module addition. (* parity.even.addition *)
 
 (* parity.even.addition.closure *)
 Theorem closure
-  : forall {m : Integer} {n : Integer} . Even m -> Even n -> Even (m + n).
+  : forall {m : Integer} {n : Integer}, Even m -> Even n -> Even (m + n).
 Proof.
   intros m n h1 h2.
   simpl Even in h1.
@@ -2169,7 +2169,7 @@ Module addition. (* parity.odd.addition *)
 
 (* parity.odd.addition.evenness *)
 Theorem evenness
-  : forall {m : Integer} {n : Integer} . Odd m -> Odd n -> Even (m + n).
+  : forall {m : Integer} {n : Integer}, Odd m -> Odd n -> Even (m + n).
 Proof.
   intros m n h1 h2.
   simpl Odd in h1, h2.
@@ -2210,7 +2210,7 @@ Module nat0. (* narrowing.nat0 *)
 
 (* narrowing.nat0.retraction *)
 Theorem retraction
-  : forall (n : Nat0) . to_nat0 (from_nat0 n) = Some n.
+  : forall (n : Nat0), to_nat0 (from_nat0 n) = Some n.
 Proof.
   intro n.
   match n with | Zero | Positive p end.
@@ -2222,7 +2222,7 @@ Qed.
 
 (* narrowing.nat0.specification *)
 Theorem specification
-  : forall (x : Integer) (n : Nat0) .
+  : forall (x : Integer) (n : Nat0),
       to_nat0 x = Some n <-> x = from_nat0 n.
 Proof.
   intros x n.
@@ -2248,7 +2248,7 @@ Qed.
 
 (* narrowing.nat0.failure *)
 Theorem failure
-  : forall (x : Integer) . to_nat0 x = None <-> x < 0.
+  : forall (x : Integer), to_nat0 x = None <-> x < 0.
 Proof.
   intro x.
   divide et impera.
@@ -2281,7 +2281,7 @@ Module nat. (* narrowing.nat *)
 
 (* narrowing.nat.retraction *)
 Theorem retraction
-  : forall (p : Nat) . to_nat (+ p) = Some p.
+  : forall (p : Nat), to_nat (+ p) = Some p.
 Proof.
   intro p.
   simpl to_nat in |- *.
@@ -2290,7 +2290,7 @@ Qed.
 
 (* narrowing.nat.specification *)
 Theorem specification
-  : forall (x : Integer) (p : Nat) . to_nat x = Some p <-> x = + p.
+  : forall (x : Integer) (p : Nat), to_nat x = Some p <-> x = + p.
 Proof.
   intros x p.
   divide et impera.
@@ -2311,7 +2311,7 @@ Qed.
 
 (* narrowing.nat.failure *)
 Theorem failure
-  : forall (x : Integer) . to_nat x = None <-> x <= 0.
+  : forall (x : Integer), to_nat x = None <-> x <= 0.
 Proof.
   intro x.
   divide et impera.

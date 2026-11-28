@@ -29,14 +29,14 @@ Arguments Error {A} {E} e.
 
 Abbreviation Result := T.
 
-(* [forall {A : Type} {B : Type} {E : Type} . (A -> B) -> Result A E -> Result B E] *)
+(* [forall {A : Type} {B : Type} {E : Type}, (A -> B) -> Result A E -> Result B E] *)
 Definition map := fun {A : Type} {B : Type} {E : Type} (f : A -> B) (r : Result A E) .
   match r return Result B E with
   | Result.Ok a    => Result.Ok (f a)
   | Result.Error e => Result.Error e
   end.
 
-(* [forall {A : Type} {E : Type} {F : Type} . (E -> F) -> Result A E -> Result A F] *)
+(* [forall {A : Type} {E : Type} {F : Type}, (E -> F) -> Result A E -> Result A F] *)
 Definition map_error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : Result A E) .
   match r return Result A F with
   | Result.Ok a    => Result.Ok a
@@ -46,7 +46,7 @@ Definition map_error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : R
 (* The value handed on to [f], which may fail in turn; an error stays as it
  * is.
  *)
-(* [forall {A : Type} {B : Type} {E : Type} . Result A E -> (A -> Result B E) -> Result B E] *)
+(* [forall {A : Type} {B : Type} {E : Type}, Result A E -> (A -> Result B E) -> Result B E] *)
 Definition bind := fun {A : Type} {B : Type} {E : Type} (r : Result A E) (f : A -> Result B E) .
   match r with
   | Result.Ok a    => f a
@@ -54,21 +54,21 @@ Definition bind := fun {A : Type} {B : Type} {E : Type} (r : Result A E) (f : A 
   end.
 
 (* The value held, or [d] when there is an error. *)
-(* [forall {A : Type} {E : Type} . A -> Result A E -> A] *)
+(* [forall {A : Type} {E : Type}, A -> Result A E -> A] *)
 Definition unwrap_or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
   match r with
   | Result.Ok a    => a
   | Result.Error _ => d
   end.
 
-(* [forall {A : Type} {E : Type} . Result A E -> Bool] *)
+(* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
 Definition is_ok := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
   | Result.Ok _    => true
   | Result.Error _ => false
   end.
 
-(* [forall {A : Type} {E : Type} . Result A E -> Bool] *)
+(* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
 Definition is_error := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
   | Result.Ok _    => false
@@ -76,7 +76,7 @@ Definition is_error := fun {A : Type} {E : Type} (r : Result A E) .
   end.
 
 (* The value held, or [None] for an error, which is dropped. *)
-(* [forall {A : Type} {E : Type} . Result A E -> Option A] *)
+(* [forall {A : Type} {E : Type}, Result A E -> Option A] *)
 Definition to_option := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
   | Result.Ok a    => Some a
@@ -84,7 +84,7 @@ Definition to_option := fun {A : Type} {E : Type} (r : Result A E) .
   end.
 
 (* The value held, or the error [e] when there is none. *)
-(* [forall {A : Type} {E : Type} . E -> Option A -> Result A E] *)
+(* [forall {A : Type} {E : Type}, E -> Option A -> Result A E] *)
 Definition from_option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
   match o with
   | Some a => Result.Ok a
@@ -94,7 +94,7 @@ Definition from_option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
 (* Both hold values that the first of [tester] passes, or both hold errors
  * that the second passes.
  *)
-(* [forall {A : Type} {E : Type} .
+(* [forall {A : Type} {E : Type},
  *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
 Definition test := fun {A : Type} {E : Type}
@@ -105,15 +105,15 @@ Definition test := fun {A : Type} {E : Type}
   | _,               _               => false
   end.
 
-(* [forall {A : Type} {E : Type} . Result A E -> Result A E -> Bool] *)
+(* [forall {A : Type} {E : Type}, Result A E -> Result A E -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} {E : Type} . Result A E -> Result A E -> Bool] *)
+(* [forall {A : Type} {E : Type}, Result A E -> Result A E -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 (* distinctness *)
 Theorem distinctness
-  : forall {A : Type} {E : Type} (a : A) (e : E) . ~ (Result.Ok a = Result.Error e).
+  : forall {A : Type} {E : Type} (a : A) (e : E), ~ (Result.Ok a = Result.Error e).
 Proof.
   intros A E a e.
   simpl (~ _) in |- *.
@@ -125,7 +125,7 @@ Module ok. (* ok *)
 
 (* ok.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {E : Type} {a : A} {b : A} .
+  : forall {A : Type} {E : Type} {a : A} {b : A},
       @Result.Ok A E a = Result.Ok b -> a = b.
 Proof.
   intros A E a b h.
@@ -141,7 +141,7 @@ Module error. (* error *)
 
 (* error.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {E : Type} {e : E} {f : E} .
+  : forall {A : Type} {E : Type} {e : E} {f : E},
       @Result.Error A E e = Result.Error f -> e = f.
 Proof.
   intros A E e f h.
@@ -157,7 +157,7 @@ Module mapping. (* mapping *)
 
 (* mapping.identity *)
 Theorem identity
-  : forall {A : Type} {E : Type} (r : Result A E) . map (fun (a : A) . a) r = r.
+  : forall {A : Type} {E : Type} (r : Result A E), map (fun (a : A) . a) r = r.
 Proof.
   intros A E r.
   match &r with | a | e end; simpl map in |- *; quod idem est.
@@ -166,7 +166,7 @@ Qed.
 (* mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {E : Type} (f : A -> B) (g : B -> C)
-      (r : Result A E) .
+      (r : Result A E),
       map g (map f r) = map (fun (a : A) . g (f a)) r.
 Proof.
   intros A B C E f g r.
@@ -177,7 +177,7 @@ Module error. (* mapping.error *)
 
 (* mapping.error.identity *)
 Theorem identity
-  : forall {A : Type} {E : Type} (r : Result A E) . map_error (fun (e : E) . e) r = r.
+  : forall {A : Type} {E : Type} (r : Result A E), map_error (fun (e : E) . e) r = r.
 Proof.
   intros A E r.
   match &r with | a | e end; simpl map_error in |- *; quod idem est.
@@ -186,7 +186,7 @@ Qed.
 (* mapping.error.composition *)
 Theorem composition
   : forall {A : Type} {E : Type} {F : Type} {G : Type} (f : E -> F) (g : F -> G)
-      (r : Result A E) .
+      (r : Result A E),
       map_error g (map_error f r) = map_error (fun (e : E) . g (f e)) r.
 Proof.
   intros A E F G f g r.
@@ -203,7 +203,7 @@ Module left. (* binding.left *)
 
 (* binding.left.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} {E : Type} (a : A) (f : A -> Result B E) .
+  : forall {A : Type} {B : Type} {E : Type} (a : A) (f : A -> Result B E),
       bind (Result.Ok a) f = f a.
 Proof.
   intros A B E a f.
@@ -217,7 +217,7 @@ Module right. (* binding.right *)
 
 (* binding.right.identity *)
 Theorem identity
-  : forall {A : Type} {E : Type} (r : Result A E) . bind r (fun (a : A) . Result.Ok a) = r.
+  : forall {A : Type} {E : Type} (r : Result A E), bind r (fun (a : A) . Result.Ok a) = r.
 Proof.
   intros A E r.
   match &r with | a | e end; simpl bind in |- *; quod idem est.
@@ -228,7 +228,7 @@ End right. (* binding.right *)
 (* binding.associativity *)
 Theorem associativity
   : forall {A : Type} {B : Type} {C : Type} {E : Type} (r : Result A E)
-      (f : A -> Result B E) (g : B -> Result C E) .
+      (f : A -> Result B E) (g : B -> Result C E),
       bind (bind r f) g = bind r (fun (a : A) . bind (f a) g).
 Proof.
   intros A B C E r f g.
@@ -241,7 +241,7 @@ Module defaulting. (* defaulting *)
 
 (* defaulting.retraction *)
 Theorem retraction
-  : forall {A : Type} {E : Type} (d : A) (a : A) . unwrap_or d (@Result.Ok A E a) = a.
+  : forall {A : Type} {E : Type} (d : A) (a : A), unwrap_or d (@Result.Ok A E a) = a.
 Proof.
   intros A E d a.
   simpl unwrap_or in |- *.
@@ -250,7 +250,7 @@ Qed.
 
 (* defaulting.fallback *)
 Theorem fallback
-  : forall {A : Type} {E : Type} (d : A) (e : E) . unwrap_or d (@Result.Error A E e) = d.
+  : forall {A : Type} {E : Type} (d : A) (e : E), unwrap_or d (@Result.Error A E e) = d.
 Proof.
   intros A E d e.
   simpl unwrap_or in |- *.
@@ -265,8 +265,8 @@ Module ok. (* classification.ok *)
 
 (* classification.ok.specification *)
 Theorem specification
-  : forall {A : Type} {E : Type} (r : Result A E) .
-      is_ok r = true <-> forsome (a : A) . r = Result.Ok a.
+  : forall {A : Type} {E : Type} (r : Result A E),
+      is_ok r = true <-> forsome (a : A), r = Result.Ok a.
 Proof.
   intros A E r.
   divide et impera.
@@ -289,8 +289,8 @@ Module error. (* classification.error *)
 
 (* classification.error.specification *)
 Theorem specification
-  : forall {A : Type} {E : Type} (r : Result A E) .
-      is_error r = true <-> forsome (e : E) . r = Result.Error e.
+  : forall {A : Type} {E : Type} (r : Result A E),
+      is_error r = true <-> forsome (e : E), r = Result.Error e.
 Proof.
   intros A E r.
   divide et impera.
@@ -317,7 +317,7 @@ Module option. (* conversion.option *)
 
 (* conversion.option.retraction *)
 Theorem retraction
-  : forall {A : Type} {E : Type} (e : E) (o : Option A) . to_option (from_option e o) = o.
+  : forall {A : Type} {E : Type} (e : E) (o : Option A), to_option (from_option e o) = o.
 Proof.
   intros A E e o.
   match &o with | | a end; simpl in |- *; quod idem est.
@@ -325,7 +325,7 @@ Qed.
 
 (* conversion.option.specification *)
 Theorem specification
-  : forall {A : Type} {E : Type} (r : Result A E) (a : A) .
+  : forall {A : Type} {E : Type} (r : Result A E) (a : A),
       to_option r = Some a <-> r = Result.Ok a.
 Proof.
   intros A E r a.
@@ -351,9 +351,9 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Type} (tester : (A -> A -> Bool) * (E -> E -> Bool)) .
+  : forall {A : Type} {E : Type} (tester : (A -> A -> Bool) * (E -> E -> Bool)),
       Discernible (Product.first tester) -> Discernible (Product.second tester) ->
-      forall (r1 : Result A E) (r2 : Result A E) . test tester r1 r2 = true <-> r1 = r2.
+      forall (r1 : Result A E) (r2 : Result A E), test tester r1 r2 = true <-> r1 = r2.
 Proof.
   intros A E tester.
   match &tester with | ok_tester error_tester end.
@@ -385,7 +385,7 @@ End test. (* test *)
  * by its own instance.
  *)
 Instance discernible
-  : forall {A : Type} {E : Type} {ok_tester : A -> A -> Bool} {error_tester : E -> E -> Bool} .
+  : forall {A : Type} {E : Type} {ok_tester : A -> A -> Bool} {error_tester : E -> E -> Bool},
       Discernible ok_tester -> Discernible error_tester ->
       Discernible (test (ok_tester, error_tester)%product) :=
   fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
@@ -399,7 +399,7 @@ Abbreviation Result := Result.T.
 Existing Instance Result.discernible.
 
 Instance Result_functor
-  : forall (E : Type) . Functor (fun (A : Type) . Result A E) :=
+  : forall (E : Type), Functor (fun (A : Type) . Result A E) :=
   fun (E : Type) .
     ({| Functor.map         := fun (A : Type) (B : Type) . @Result.map A B E
       ; Functor.identity    := fun (A : Type) . @Result.mapping.identity A E

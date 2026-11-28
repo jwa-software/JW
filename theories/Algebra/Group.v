@@ -12,7 +12,7 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :
   { monoid
     :: Monoid op identity
   ; inverse
-    : forall (x : A) . op (inverse x) x = identity /\ op x (inverse x) = identity }.
+    : forall (x : A), op (inverse x) x = identity /\ op x (inverse x) = identity }.
 
 Abbreviation Group := T.
 

@@ -37,7 +37,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (e1 : Endian) (e2 : Endian) . test e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Endian) (e2 : Endian), test e1 e2 = true <-> e1 = e2.
 Proof.
   intros e1 e2.
   match &e1 with | | end; match &e2 with | | end; simpl in |- *.

@@ -48,14 +48,14 @@ Local Open Scope jw_nat0_scope.
  * stands right after the subtree it is about.
  *)
 Definition induction
-  : forall (A : Type) (P : AVL A -> Prop) .
+  : forall (A : Type) (P : AVL A -> Prop),
       P Leaf ->
-      (forall (l : AVL A) . P l ->
-        forall (a : A) (r : AVL A) . P r -> forall (h : Nat0) . P (Node l a r h)) ->
-      (forall (t : AVL A) . P t)
+      (forall (l : AVL A), P l ->
+        forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) ->
+      (forall (t : AVL A), P t)
   := fun (A : Type) (P : AVL A -> Prop) (base : P Leaf)
-      (step : forall (l : AVL A) . P l ->
-        forall (a : A) (r : AVL A) . P r -> forall (h : Nat0) . P (Node l a r h)) .
+      (step : forall (l : AVL A), P l ->
+        forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) .
       fix go (t : AVL A) : P t :=
         match t with
         | Leaf         => base
@@ -63,7 +63,7 @@ Definition induction
         end.
 
 (* The stored height, read in one step; a leaf has height zero. *)
-(* [forall {A : Type} . AVL A -> Nat0] *)
+(* [forall {A : Type}, AVL A -> Nat0] *)
 Definition height := fun {A : Type} (t : AVL A) .
   match t with
   | AVL.Leaf         => Nat0.Zero
@@ -73,12 +73,12 @@ Definition height := fun {A : Type} (t : AVL A) .
 (* A node over [l] and [r] whose stored height is one above the higher of
  * the two.
  *)
-(* [forall {A : Type} . AVL A -> A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
 Definition node := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
   AVL.Node l a r (++ (Nat0.max (height l) (height r))).
 
 (* The same tree without its heights. *)
-(* [forall {A : Type} . AVL A -> BinaryTree A] *)
+(* [forall {A : Type}, AVL A -> BinaryTree A] *)
 Fixpoint to_tree {A : Type} (t : AVL A) : BinaryTree A :=
   match t with
   | AVL.Leaf         => BinaryTree.Leaf
@@ -91,7 +91,7 @@ Fixpoint to_tree {A : Type} (t : AVL A) : BinaryTree A :=
  * it, the stored height is the height of [to_tree], by
  * [measurement.specification].
  *)
-(* [forall {A : Type} . AVL A -> Prop] *)
+(* [forall {A : Type}, AVL A -> Prop] *)
 Fixpoint Measured {A : Type} (t : AVL A) : Prop :=
   match t with
   | AVL.Leaf         => Verum
@@ -101,7 +101,7 @@ Fixpoint Measured {A : Type} (t : AVL A) : Prop :=
 (* At each node the heights of the two subtrees are equal or one apart. Each
  * case is an equation, so that a proof meets no inequality.
  *)
-(* [forall {A : Type} . AVL A -> Prop] *)
+(* [forall {A : Type}, AVL A -> Prop] *)
 Fixpoint Balanced {A : Type} (t : AVL A) : Prop :=
   match t with
   | AVL.Leaf         => Verum
@@ -115,12 +115,12 @@ Fixpoint Balanced {A : Type} (t : AVL A) : Prop :=
  * every node the left subtree holds what is below the node's element, and
  * the right subtree what is above it.
  *)
-(* [forall {A : Type} . (A -> A -> Prop) -> AVL A -> Prop] *)
+(* [forall {A : Type}, (A -> A -> Prop) -> AVL A -> Prop] *)
 Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : AVL A) .
   BST.Ordered lt (to_tree t).
 
 (* The test that a tree is [Measured], answered as a [Bool]. *)
-(* [forall {A : Type} . AVL A -> Bool] *)
+(* [forall {A : Type}, AVL A -> Bool] *)
 Fixpoint is_measured {A : Type} (t : AVL A) : Bool :=
   match t with
   | AVL.Leaf         => true
@@ -131,7 +131,7 @@ Fixpoint is_measured {A : Type} (t : AVL A) : Bool :=
   end.
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
-(* [forall {A : Type} . AVL A -> Bool] *)
+(* [forall {A : Type}, AVL A -> Bool] *)
 Fixpoint is_balanced {A : Type} (t : AVL A) : Bool :=
   match t with
   | AVL.Leaf         => true
@@ -146,14 +146,14 @@ Fixpoint is_balanced {A : Type} (t : AVL A) : Bool :=
 (* The test that a tree is ordered by [cmp], read on the tree without its
  * heights.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> AVL A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> AVL A -> Bool] *)
 Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : AVL A) .
   BST.is_ordered cmp (to_tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
  * [remove] keep in shape.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> AVL A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> AVL A -> Bool] *)
 Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : AVL A) .
   Bool.and (is_measured t) (Bool.and (is_balanced t) (is_ordered cmp t)).
 
@@ -161,7 +161,7 @@ Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : AVL A) .
  * elements at each node. [tester] is bound outside the [fix], so the
  * recursion carries the two trees only.
  *)
-(* [forall {A : Type} . (A -> A -> Bool) -> AVL A -> AVL A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> AVL A -> AVL A -> Bool] *)
 Definition test := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : AVL A) (u : AVL A) : Bool :=
     match t, u with
@@ -171,10 +171,10 @@ Definition test := fun {A : Type} (tester : A -> A -> Bool) .
     | _,                _                => false
     end.
 
-(* [forall {A : Type} . AVL A -> AVL A -> Bool] *)
+(* [forall {A : Type}, AVL A -> AVL A -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} . AVL A -> AVL A -> Bool] *)
+(* [forall {A : Type}, AVL A -> AVL A -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module rotate. (* rotate *)
@@ -184,7 +184,7 @@ Module rotate. (* rotate *)
  * higher, its root comes up to the top: a double rotation. Otherwise the
  * left subtree's root does: a single one.
  *)
-(* [forall {A : Type} . AVL A -> A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
 Definition right := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
   match l with
   | AVL.Leaf           => node l a r
@@ -200,7 +200,7 @@ Definition right := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
   end.
 
 (* The mirror of [rotate.right], for a right subtree two above the left. *)
-(* [forall {A : Type} . AVL A -> A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
 Definition left := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
   match r with
   | AVL.Leaf           => node l a r
@@ -220,7 +220,7 @@ End rotate. (* rotate *)
 (* A node over [l] and [r] whose heights may be two apart: the higher side is
  * rotated down, and otherwise the node is built as it stands.
  *)
-(* [forall {A : Type} . AVL A -> A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
 Definition balance := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
   match Nat0.eq (height l) (++ (++ (height r))) with
   | true  => rotate.right l a r
@@ -235,7 +235,7 @@ Definition balance := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
  * from the root down. Its answer is the tree's membership only where the
  * tree is [Ordered].
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> AVL A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> AVL A -> Bool] *)
 Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : Bool :=
   match t with
   | AVL.Leaf         => false
@@ -251,7 +251,7 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : 
  * it ends on, and rebalances each node on the way back up. An element the
  * tree already holds is not added again.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> AVL A -> AVL A] *)
 Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AVL A :=
   match t with
   | AVL.Leaf         => node AVL.Leaf a AVL.Leaf
@@ -268,7 +268,7 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AV
  * [Ordered] tree the first element is the smallest, by
  * [extraction.minimality].
  *)
-(* [forall {A : Type} . AVL A -> Option (Product A (AVL A))] *)
+(* [forall {A : Type}, AVL A -> Option (Product A (AVL A))] *)
 Fixpoint pop {A : Type} (t : AVL A) : Option (Product A (AVL A)) :=
   match t with
   | AVL.Leaf         => None
@@ -283,7 +283,7 @@ Fixpoint pop {A : Type} (t : AVL A) : Option (Product A (AVL A)) :=
  * element of [r] becomes the root, the one element that may stand between
  * the two.
  *)
-(* [forall {A : Type} . AVL A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, AVL A -> AVL A -> AVL A] *)
 Definition join := fun {A : Type} (l : AVL A) (r : AVL A) .
   match pop r with
   | None                             => l
@@ -294,7 +294,7 @@ Definition join := fun {A : Type} (l : AVL A) (r : AVL A) .
  * the node goes and its two subtrees are joined; each node on the way back
  * up is rebalanced.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> AVL A -> AVL A] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> AVL A -> AVL A] *)
 Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AVL A :=
   match t with
   | AVL.Leaf         => AVL.Leaf
@@ -310,7 +310,7 @@ Module construction. (* construction *)
 
 (* construction.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Measured r -> Measured (node l a r).
 Proof.
   intros A l a r ml mr.
@@ -325,7 +325,7 @@ Module measurement. (* measurement *)
 
 (* measurement.specification *)
 Theorem specification
-  : forall {A : Type} (t : AVL A) . Measured t -> height t = BinaryTree.height (to_tree t).
+  : forall {A : Type} (t : AVL A), Measured t -> height t = BinaryTree.height (to_tree t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
@@ -345,7 +345,7 @@ Qed.
 
 (* measurement.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : AVL A) . Assert (is_measured t) <-> Measured t.
+  : forall {A : Type} (t : AVL A), Assert (is_measured t) <-> Measured t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
@@ -385,11 +385,11 @@ Module equilibrium. (* equilibrium *)
 
 (* equilibrium.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : AVL A) . Assert (is_balanced t) <-> Balanced t.
+  : forall {A : Type} (t : AVL A), Assert (is_balanced t) <-> Balanced t.
 Proof.
   intros A t.
   lemma equation
-    : forall (m : Nat0) (n : Nat0) . Assert (Nat0.eq m n) <-> m = n.
+    : forall (m : Nat0) (n : Nat0), Assert (Nat0.eq m n) <-> m = n.
   {
     intros m n.
     ipso
@@ -471,9 +471,9 @@ Module order. (* order *)
 
 (* order.reflection *)
 Theorem reflection
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (t : AVL A) . Assert (is_ordered cmp t) <-> Ordered lt t.
+      forall (t : AVL A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
   ipso (BST.order.reflection &C (to_tree &t)).
@@ -485,9 +485,9 @@ Module validity. (* validity *)
 
 (* validity.reflection *)
 Theorem reflection
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (t : AVL A) .
+      forall (t : AVL A),
         Assert (is_valid cmp t) <-> Measured t /\ Balanced t /\ Ordered lt t.
 Proof.
   intros A cmp lt C t.
@@ -520,9 +520,9 @@ Module search. (* search *)
 
 (* search.specification *)
 Theorem specification
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : AVL A) .
+      forall (a : A) (t : AVL A),
         Ordered lt t -> (contains cmp a t = true <-> BinaryTree.Contains a (to_tree t)).
 Proof.
   intros A cmp lt C a t.
@@ -554,7 +554,7 @@ Module right. (* rotation.right *)
  *)
 (* rotation.right.sequence *)
 Lemma sequence
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       BinaryTree.to_list (to_tree (rotate.right l a r))
       = BinaryTree.to_list (to_tree (node l a r)).
 Proof.
@@ -610,7 +610,7 @@ Qed.
 
 (* rotation.right.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
       BinaryTree.Contains b (to_tree (rotate.right l a r))
       <-> BinaryTree.Contains b (to_tree (node l a r)).
 Proof.
@@ -623,7 +623,7 @@ Qed.
 
 (* rotation.right.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       BinaryTree.size (to_tree (rotate.right l a r)) = BinaryTree.size (to_tree (node l a r)).
 Proof.
   intros A l a r.
@@ -640,9 +640,9 @@ Qed.
  *)
 (* rotation.right.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : AVL A) (a : A) (r : AVL A),
         Ordered lt (node l a r) -> Ordered lt (rotate.right l a r).
 Proof.
   intros A lt tr l a r o.
@@ -700,7 +700,7 @@ Qed.
 
 (* rotation.right.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Measured r -> Measured (rotate.right l a r).
 Proof.
   intros A l a r ml mr.
@@ -729,7 +729,7 @@ Qed.
  *)
 (* rotation.right.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Balanced l -> Balanced r ->
       height l = ++ (++ (height r)) -> Balanced (rotate.right l a r).
 Proof.
@@ -898,7 +898,7 @@ Qed.
  *)
 (* rotation.right.growth *)
 Theorem growth
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Balanced l -> height l = ++ (++ (height r)) ->
       height (rotate.right l a r) = height l \/ height (rotate.right l a r) = ++ (height l).
 Proof.
@@ -1069,7 +1069,7 @@ Module left. (* rotation.left *)
 
 (* rotation.left.sequence *)
 Lemma sequence
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       BinaryTree.to_list (to_tree (rotate.left l a r))
       = BinaryTree.to_list (to_tree (node l a r)).
 Proof.
@@ -1115,7 +1115,7 @@ Qed.
 
 (* rotation.left.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
       BinaryTree.Contains b (to_tree (rotate.left l a r))
       <-> BinaryTree.Contains b (to_tree (node l a r)).
 Proof.
@@ -1128,7 +1128,7 @@ Qed.
 
 (* rotation.left.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       BinaryTree.size (to_tree (rotate.left l a r)) = BinaryTree.size (to_tree (node l a r)).
 Proof.
   intros A l a r.
@@ -1142,9 +1142,9 @@ Qed.
 
 (* rotation.left.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : AVL A) (a : A) (r : AVL A),
         Ordered lt (node l a r) -> Ordered lt (rotate.left l a r).
 Proof.
   intros A lt tr l a r o.
@@ -1202,7 +1202,7 @@ Qed.
 
 (* rotation.left.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Measured r -> Measured (rotate.left l a r).
 Proof.
   intros A l a r ml mr.
@@ -1227,7 +1227,7 @@ Qed.
 
 (* rotation.left.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured r -> Balanced l -> Balanced r ->
       height r = ++ (++ (height l)) -> Balanced (rotate.left l a r).
 Proof.
@@ -1396,7 +1396,7 @@ Qed.
 
 (* rotation.left.growth *)
 Theorem growth
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured r -> Balanced r -> height r = ++ (++ (height l)) ->
       height (rotate.left l a r) = height r \/ height (rotate.left l a r) = ++ (height r).
 Proof.
@@ -1569,7 +1569,7 @@ Module balancing. (* balancing *)
 
 (* balancing.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Measured r -> Measured (balance l a r).
 Proof.
   intros A l a r ml mr.
@@ -1586,7 +1586,7 @@ Qed.
  *)
 (* balancing.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r
         \/ height l = ++ (height r)
@@ -1639,7 +1639,7 @@ Qed.
 
 (* balancing.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
       BinaryTree.Contains b (to_tree (AVL.balance l a r))
       <-> BinaryTree.Contains b (to_tree (node l a r)).
 Proof.
@@ -1654,9 +1654,9 @@ Qed.
 
 (* balancing.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (l : AVL A) (a : A) (r : AVL A),
         Ordered lt (node l a r) -> Ordered lt (AVL.balance l a r).
 Proof.
   intros A lt tr l a r o.
@@ -1670,7 +1670,7 @@ Qed.
 
 (* balancing.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
       BinaryTree.size (to_tree (AVL.balance l a r)) = BinaryTree.size (to_tree (node l a r)).
 Proof.
   intros A l a r.
@@ -1690,7 +1690,7 @@ Module shrinkage. (* balancing.shrinkage *)
  *)
 (* balancing.shrinkage.left *)
 Lemma left
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (h : Nat0) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (h : Nat0),
       Measured r -> Balanced r ->
       h = height r \/ h = ++ (height r) \/ height r = ++ h ->
       height l = h \/ ++ (height l) = h ->
@@ -1857,7 +1857,7 @@ Qed.
 (* The mirror of [balancing.shrinkage.left], for the right subtree. *)
 (* balancing.shrinkage.right *)
 Lemma right
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (h : Nat0) .
+  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (h : Nat0),
       Measured l -> Balanced l ->
       height l = h \/ height l = ++ h \/ h = ++ (height l) ->
       height r = h \/ ++ (height r) = h ->
@@ -2029,9 +2029,9 @@ Module insertion. (* insertion *)
  *)
 (* insertion.membership *)
 Theorem membership
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (b : A) (t : AVL A) .
+      forall (a : A) (b : A) (t : AVL A),
         BinaryTree.Contains b (to_tree (insert cmp a t))
         <-> b = a \/ BinaryTree.Contains b (to_tree t).
 Proof.
@@ -2132,7 +2132,7 @@ Module preservation. (* insertion.preservation *)
 
 (* insertion.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Measured (insert cmp a t).
 Proof.
   intros A cmp a t.
@@ -2154,9 +2154,9 @@ Qed.
 
 (* insertion.preservation.order *)
 Theorem order
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : AVL A) . Ordered lt t -> Ordered lt (insert cmp a t).
+      forall (a : A) (t : AVL A), Ordered lt t -> Ordered lt (insert cmp a t).
 Proof.
   intros A cmp lt C a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
@@ -2177,7 +2177,7 @@ Proof.
     + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
       modus ponens &IHl, &ordl |- kept.
       lemma each
-        : forall (x : &A) . BinaryTree.Contains x (to_tree (insert &cmp &a &l)) -> &lt x &b.
+        : forall (x : &A), BinaryTree.Contains x (to_tree (insert &cmp &a &l)) -> &lt x &b.
       {
         intros x m.
         modus aequans (insertion.membership &C &a &x &l), &m |- w.
@@ -2211,7 +2211,7 @@ Proof.
         (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
       modus ponens &IHr, &ordr |- kept.
       lemma each
-        : forall (x : &A) . BinaryTree.Contains x (to_tree (insert &cmp &a &r)) -> &lt &b x.
+        : forall (x : &A), BinaryTree.Contains x (to_tree (insert &cmp &a &r)) -> &lt &b x.
       {
         intros x m.
         modus aequans (insertion.membership &C &a &x &r), &m |- w.
@@ -2248,7 +2248,7 @@ Qed.
  *)
 (* insertion.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Balanced t ->
         Balanced (insert cmp a t)
         /\ (height (insert cmp a t) = height t \/ height (insert cmp a t) = ++ (height t)).
@@ -2669,7 +2669,7 @@ Qed.
 
 (* insertion.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Balanced t -> Balanced (insert cmp a t).
 Proof.
   intros A cmp a t m bt.
@@ -2681,7 +2681,7 @@ End preservation. (* insertion.preservation *)
 
 (* insertion.growth *)
 Theorem growth
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Balanced t ->
       height (insert cmp a t) = height t \/ height (insert cmp a t) = ++ (height t).
 Proof.
@@ -2697,7 +2697,7 @@ Module size. (* insertion.size *)
 
 (* insertion.size.growth *)
 Theorem growth
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = false ->
       BinaryTree.size (to_tree (insert cmp a t)) = ++ (BinaryTree.size (to_tree t)).
 Proof.
@@ -2743,7 +2743,7 @@ Qed.
 
 (* insertion.size.invariance *)
 Theorem invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = true ->
       BinaryTree.size (to_tree (insert cmp a t)) = BinaryTree.size (to_tree t).
 Proof.
@@ -2780,7 +2780,7 @@ Module absence. (* extraction.absence *)
 
 (* extraction.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : AVL A) . pop t = None <-> t = AVL.Leaf.
+  : forall {A : Type} (t : AVL A), pop t = None <-> t = AVL.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -2807,9 +2807,9 @@ End absence. (* extraction.absence *)
  *)
 (* extraction.membership *)
 Theorem membership
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       pop t = Some (Product.introduction m rest) ->
-      forall (b : A) .
+      forall (b : A),
         BinaryTree.Contains b (to_tree t) <-> b = m \/ BinaryTree.Contains b (to_tree rest).
 Proof.
   intros A t.
@@ -2868,9 +2868,9 @@ Qed.
  *)
 (* extraction.minimality *)
 Theorem minimality
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (t : AVL A) (m : A) (rest : AVL A),
         Ordered lt t -> pop t = Some (Product.introduction m rest) ->
         BinaryTree.All (fun (b : A) . lt m b) (to_tree rest).
 Proof.
@@ -2930,7 +2930,7 @@ Proof.
         &whole
         |- every.
       lemma moved
-        : forall (x : &A) . BinaryTree.Contains x (to_tree (balance &l' &a &r)) -> &lt &m' x.
+        : forall (x : &A), BinaryTree.Contains x (to_tree (balance &l' &a &r)) -> &lt &m' x.
       {
         intros x member.
         modus aequans (balancing.membership &l' &a &r &x), &member |- there.
@@ -2949,9 +2949,9 @@ Module preservation. (* extraction.preservation *)
 (* What is left of the left subtree was in it, so it is still below [a]. *)
 (* extraction.preservation.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (t : AVL A) (m : A) (rest : AVL A),
         Ordered lt t -> pop t = Some (Product.introduction m rest) -> Ordered lt rest.
 Proof.
   intros A lt transitive t.
@@ -2981,7 +2981,7 @@ Proof.
         (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (to_tree &l)),
         &below
         |- each.
-      lemma every : forall (x : &A) . BinaryTree.Contains x (to_tree &l') -> &lt x &a.
+      lemma every : forall (x : &A), BinaryTree.Contains x (to_tree &l') -> &lt x &a.
       {
         intros x member.
         modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member)
@@ -3003,7 +3003,7 @@ Qed.
 
 (* extraction.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       Measured t -> pop t = Some (Product.introduction m rest) -> Measured rest.
 Proof.
   intros A t.
@@ -3036,7 +3036,7 @@ Qed.
  *)
 (* extraction.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
       Balanced rest /\ (height rest = height t \/ ++ (height rest) = height t).
 Proof.
@@ -3103,7 +3103,7 @@ Qed.
 
 (* extraction.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
       Balanced rest.
 Proof.
@@ -3116,7 +3116,7 @@ End preservation. (* extraction.preservation *)
 
 (* extraction.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
       height rest = height t \/ ++ (height rest) = height t.
 Proof.
@@ -3127,7 +3127,7 @@ Qed.
 
 (* extraction.size *)
 Theorem size
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A) .
+  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       pop t = Some (Product.introduction m rest) ->
       ++ (BinaryTree.size (to_tree rest)) = BinaryTree.size (to_tree t).
 Proof.
@@ -3172,7 +3172,7 @@ Module joining. (* joining *)
 
 (* joining.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (r : AVL A) (b : A) .
+  : forall {A : Type} (l : AVL A) (r : AVL A) (b : A),
       BinaryTree.Contains b (to_tree (join l r))
       <-> BinaryTree.Contains b (to_tree l) \/ BinaryTree.Contains b (to_tree r).
 Proof.
@@ -3211,7 +3211,7 @@ Qed.
 
 (* joining.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (r : AVL A),
       BinaryTree.size (to_tree (join l r))
       = BinaryTree.size (to_tree l) + BinaryTree.size (to_tree r).
 Proof.
@@ -3249,9 +3249,9 @@ Module preservation. (* joining.preservation *)
  *)
 (* joining.preservation.order *)
 Theorem order
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (b : A) (l : AVL A) (r : AVL A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (b : A) (l : AVL A) (r : AVL A),
         BinaryTree.All (fun (x : A) . lt x b) (to_tree l) ->
         BinaryTree.All (fun (x : A) . lt b x) (to_tree r) ->
         Ordered lt l -> Ordered lt r -> Ordered lt (join l r).
@@ -3292,7 +3292,7 @@ Qed.
 
 (* joining.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (r : AVL A),
       Measured l -> Measured r -> Measured (join l r).
 Proof.
   intros A l r ml mr.
@@ -3310,7 +3310,7 @@ Qed.
  *)
 (* joining.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (r : AVL A) .
+  : forall {A : Type} (l : AVL A) (r : AVL A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r \/ height l = ++ (height r) \/ height r = ++ (height l) ->
       Balanced (join l r).
@@ -3355,9 +3355,9 @@ Module removal. (* removal *)
 
 (* removal.membership *)
 Theorem membership
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (b : A) (t : AVL A) .
+      forall (a : A) (b : A) (t : AVL A),
         Ordered lt t ->
         (BinaryTree.Contains b (to_tree (remove cmp a t))
           <-> BinaryTree.Contains b (to_tree t) /\ ~ (b = a)).
@@ -3528,9 +3528,9 @@ Module preservation. (* removal.preservation *)
 
 (* removal.preservation.order *)
 Theorem order
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : AVL A) . Ordered lt t -> Ordered lt (remove cmp a t).
+      forall (a : A) (t : AVL A), Ordered lt t -> Ordered lt (remove cmp a t).
 Proof.
   intros A cmp lt C a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
@@ -3551,7 +3551,7 @@ Proof.
         &below
         |- under.
       lemma every
-        : forall (x : &A) . BinaryTree.Contains x (to_tree (remove &cmp &a &l)) -> &lt x &c.
+        : forall (x : &A), BinaryTree.Contains x (to_tree (remove &cmp &a &l)) -> &lt x &c.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &l &lower), &member |- both.
@@ -3584,7 +3584,7 @@ Proof.
         &above
         |- over.
       lemma every
-        : forall (x : &A) . BinaryTree.Contains x (to_tree (remove &cmp &a &r)) -> &lt &c x.
+        : forall (x : &A), BinaryTree.Contains x (to_tree (remove &cmp &a &r)) -> &lt &c x.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &r &upper), &member |- both.
@@ -3610,7 +3610,7 @@ Qed.
 
 (* removal.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Measured (remove cmp a t).
 Proof.
   intros A cmp a t.
@@ -3636,7 +3636,7 @@ Qed.
  *)
 (* removal.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Balanced t ->
         Balanced (remove cmp a t)
         /\ (height (remove cmp a t) = height t \/ ++ (height (remove cmp a t)) = height t).
@@ -3734,7 +3734,7 @@ Qed.
 
 (* removal.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Balanced t -> Balanced (remove cmp a t).
 Proof.
   intros A cmp a t m bt.
@@ -3746,7 +3746,7 @@ End preservation. (* removal.preservation *)
 
 (* removal.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       Measured t -> Balanced t ->
       height (remove cmp a t) = height t \/ ++ (height (remove cmp a t)) = height t.
 Proof.
@@ -3762,7 +3762,7 @@ Module size. (* removal.size *)
 
 (* removal.size.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = true ->
       ++ (BinaryTree.size (to_tree (remove cmp a t))) = BinaryTree.size (to_tree t).
 Proof.
@@ -3811,7 +3811,7 @@ Qed.
 
 (* removal.size.invariance *)
 Theorem invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) .
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = false ->
       BinaryTree.size (to_tree (remove cmp a t)) = BinaryTree.size (to_tree t).
 Proof.
@@ -3845,9 +3845,9 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool) .
+  : forall {A : Type} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (t : AVL A) (u : AVL A) . test tester t u = true <-> t = u.
+      forall (t : AVL A) (u : AVL A), test tester t u = true <-> t = u.
 Proof.
   intros A tester D t u.
   divide et impera.
@@ -3909,7 +3909,7 @@ End test. (* test *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool} .
+  : forall {A : Type} {tester : A -> A -> Bool},
       Discernible tester -> Discernible (test tester) :=
   fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).

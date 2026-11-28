@@ -53,15 +53,15 @@ Abbreviation SignedBin := T.
  * since no ctor carries a [SignedBin].
  *)
 Definition induction
-  : forall (P : SignedBin -> Prop) .
-      (forall (p : Bin) . P (Negative p)) ->
+  : forall (P : SignedBin -> Prop),
+      (forall (p : Bin), P (Negative p)) ->
       P Zero ->
-      (forall (p : Bin) . P (Positive p)) ->
-      (forall (x : SignedBin) . P x)
+      (forall (p : Bin), P (Positive p)) ->
+      (forall (x : SignedBin), P x)
   := fun (P : SignedBin -> Prop)
-       (negative : forall (p : Bin) . P (Negative p))
+       (negative : forall (p : Bin), P (Negative p))
        (zero : P Zero)
-       (positive : forall (p : Bin) . P (Positive p))
+       (positive : forall (p : Bin), P (Positive p))
        (x : SignedBin) .
        match x with
        | Negative p => negative p
@@ -232,7 +232,7 @@ Notation "x /. y" := (divide x y) (only parsing)
  *)
 (* [SignedBin -> SignedBin -> Prop] *)
 Definition LessThan := fun (x : SignedBin) (y : SignedBin) .
-  forsome (k : Bin) . x + (+ k) = y.
+  forsome (k : Bin), x + (+ k) = y.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_signed_bin_scope.
@@ -352,7 +352,7 @@ Module conversion. (* conversion *)
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {x : SignedBin} {y : SignedBin} .
+  : forall {x : SignedBin} {y : SignedBin},
       to_integer x = to_integer y -> x = y.
 Proof.
   intros x y e.
@@ -397,7 +397,7 @@ Qed.
 
 (* conversion.comparison *)
 Theorem comparison
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       compare x y = Integer.compare (to_integer x) (to_integer y).
 Proof.
   intros x y.
@@ -433,7 +433,7 @@ Qed.
  *)
 (* conversion.difference *)
 Theorem difference
-  : forall (p : Bin) (q : Bin) .
+  : forall (p : Bin) (q : Bin),
       to_integer (b_difference p q)
     = Integer.nat_difference (Bin.to_nat p) (Bin.to_nat q).
 Proof.
@@ -489,7 +489,7 @@ Qed.
 
 (* conversion.negation *)
 Theorem negation
-  : forall (x : SignedBin) .
+  : forall (x : SignedBin),
       to_integer (negate x) = Integer.negate (to_integer x).
 Proof.
   intro x.
@@ -507,7 +507,7 @@ Module difference. (* conversion.difference *)
 (* [difference] with the zero cases added. *)
 (* conversion.difference.extension *)
 Theorem extension
-  : forall (a : Bin0) (b : Bin0) .
+  : forall (a : Bin0) (b : Bin0),
       to_integer (b0_difference a b)
     = Integer.nat0_difference
         (Bin0.to_nat0 a) (Bin0.to_nat0 b).
@@ -529,7 +529,7 @@ End difference. (* conversion.difference *)
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       to_integer (x + y) = Integer.add (to_integer x) (to_integer y).
 Proof.
   intros x y.
@@ -572,7 +572,7 @@ Qed.
 
 (* conversion.order *)
 Theorem order
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       x < y <-> (to_integer x < to_integer y)%z.
 Proof.
   intros x y.
@@ -605,7 +605,7 @@ Qed.
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       to_integer (x * y) = Integer.mul (to_integer x) (to_integer y).
 Proof.
   intros x y.
@@ -636,12 +636,12 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : SignedBin) (d : Bin) .
+  : forall (x : SignedBin) (d : Bin),
       to_integer (x /. d) = (to_integer x /. Bin.to_nat d)%z.
 Proof.
   intros x d.
   lemma embedding
-    : forall (n : Bin0) .
+    : forall (n : Bin0),
         to_integer (from_b0 n)
         = Integer.from_nat0 (Bin0.to_nat0 n).
   {
@@ -683,7 +683,7 @@ Qed.
 
 (* conversion.ramp *)
 Theorem ramp
-  : forall (x : SignedBin) . Bin0.to_nat0 (ramp x) = Integer.ramp (to_integer x).
+  : forall (x : SignedBin), Bin0.to_nat0 (ramp x) = Integer.ramp (to_integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -699,7 +699,7 @@ Module difference. (* difference *)
 (* Two differences agree when their sides balance crosswise. *)
 (* difference.invariance *)
 Theorem invariance
-  : forall {a : Bin0} {b : Bin0} {c : Bin0} {d : Bin0} .
+  : forall {a : Bin0} {b : Bin0} {c : Bin0} {d : Bin0},
       (a + d = c + b)%b0 ->
       b0_difference a b = b0_difference c d.
 Proof.
@@ -723,7 +723,7 @@ Qed.
 
 (* difference.additivity *)
 Theorem additivity
-  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0) .
+  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0),
       b0_difference a b + b0_difference c d
       = b0_difference (a + c)%b0 (b + d)%b0.
 Proof.
@@ -752,7 +752,7 @@ Qed.
 (* The difference's positive part with [b] is its negative part with [a]. *)
 (* difference.specification *)
 Theorem specification
-  : forall (a : Bin0) (b : Bin0) .
+  : forall (a : Bin0) (b : Bin0),
       (ramp (b0_difference a b) + b
         = ramp (negate (b0_difference a b)) + a)%b0.
 Proof.
@@ -777,14 +777,14 @@ Proof.
 Qed.
 
 (* difference.identity *)
-Theorem identity : forall (a : Bin0) . b0_difference a 0%b0 = from_b0 a.
+Theorem identity : forall (a : Bin0), b0_difference a 0%b0 = from_b0 a.
 Proof.
   intro a.
   match &a with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* difference.negation *)
-Theorem negation : forall (b : Bin0) . b0_difference 0%b0 b = negate (from_b0 b).
+Theorem negation : forall (b : Bin0), b0_difference 0%b0 b = negate (from_b0 b).
 Proof.
   intro b.
   match &b with | | q end; simpl in |- *; quod idem est.
@@ -797,14 +797,14 @@ Module narrowing. (* narrowing *)
 Module bin0. (* narrowing.bin0 *)
 
 (* narrowing.bin0.retraction *)
-Theorem retraction : forall (n : Bin0) . to_b0 (from_b0 n) = Some n.
+Theorem retraction : forall (n : Bin0), to_b0 (from_b0 n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* narrowing.bin0.specification *)
-Theorem specification : forall (x : SignedBin) (n : Bin0) . to_b0 x = Some n <-> x = from_b0 n.
+Theorem specification : forall (x : SignedBin) (n : Bin0), to_b0 x = Some n <-> x = from_b0 n.
 Proof.
   intros x n.
   divide et impera.
@@ -835,7 +835,7 @@ Module negative. (* magnitude.negative *)
 
 (* magnitude.negative.injectivity *)
 Lemma injectivity
-  : forall {p : Bin} {q : Bin} . (- p) = - q -> p = q.
+  : forall {p : Bin} {q : Bin}, (- p) = - q -> p = q.
 Proof.
   intros p q e.
   congru (fun (x : SignedBin) . match x with | - r => r | 0 => p | + _ => p end), e |- e'.
@@ -849,7 +849,7 @@ Module positive. (* magnitude.positive *)
 
 (* magnitude.positive.injectivity *)
 Lemma injectivity
-  : forall {p : Bin} {q : Bin} . (+ p) = + q -> p = q.
+  : forall {p : Bin} {q : Bin}, (+ p) = + q -> p = q.
 Proof.
   intros p q e.
   congru (fun (x : SignedBin) . match x with | - _ => p | 0 => p | + r => r end), e |- e'.
@@ -861,7 +861,7 @@ End positive. (* magnitude.positive *)
 
 (* magnitude.injectivity *)
 Theorem injectivity
-  : forall (p : Bin) (q : Bin) .
+  : forall (p : Bin) (q : Bin),
       ((- p) = - q -> p = q) /\ ((+ p) = + q -> p = q).
 Proof.
   intros p q.
@@ -876,7 +876,7 @@ Module embedding. (* embedding *)
 
 (* embedding.injectivity *)
 Theorem injectivity
-  : forall {m : Bin0} {n : Bin0} .
+  : forall {m : Bin0} {n : Bin0},
       from_b0 m = from_b0 n -> m = n.
 Proof.
   intros m n e.
@@ -897,7 +897,7 @@ End embedding. (* embedding *)
 Module negation. (* negation *)
 
 (* negation.involution *)
-Theorem involution : forall (x : SignedBin) . negate (negate x) = x.
+Theorem involution : forall (x : SignedBin), negate (negate x) = x.
 Proof.
   intro x.
   match &x with | p | | p end.
@@ -911,7 +911,7 @@ Qed.
 
 (* negation.additivity *)
 Theorem additivity
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       negate (x + y) = negate x + negate y.
 Proof.
   intros x y.
@@ -931,7 +931,7 @@ Module addition. (* addition *)
 
 (* addition.associativity *)
 Theorem associativity
-  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
       (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
@@ -947,7 +947,7 @@ Qed.
 
 (* addition.commutativity *)
 Theorem commutativity
-  : forall (x : SignedBin) (y : SignedBin) . x + y = y + x.
+  : forall (x : SignedBin) (y : SignedBin), x + y = y + x.
 Proof.
   intros x y.
   lemma f : to_integer (&x + &y) = to_integer (&y + &x).
@@ -961,7 +961,7 @@ Qed.
 Module left. (* addition.left *)
 
 (* addition.left.identity *)
-Theorem identity : forall (x : SignedBin) . 0 + x = x.
+Theorem identity : forall (x : SignedBin), 0 + x = x.
 Proof.
   intro x.
   lemma f : to_integer (0 + &x) = to_integer &x.
@@ -973,7 +973,7 @@ Proof.
 Qed.
 
 (* addition.left.inverse *)
-Theorem inverse : forall (x : SignedBin) . negate x + x = 0.
+Theorem inverse : forall (x : SignedBin), negate x + x = 0.
 Proof.
   intro x.
   lemma f : to_integer (negate &x + &x) = to_integer 0.
@@ -986,7 +986,7 @@ Qed.
 
 (* addition.left.cancellation *)
 Theorem cancellation
-  : forall {x : SignedBin} {y : SignedBin} {z : SignedBin} .
+  : forall {x : SignedBin} {y : SignedBin} {z : SignedBin},
       x + y = x + z -> y = z.
 Proof.
   intros x y z e.
@@ -1002,7 +1002,7 @@ End left. (* addition.left *)
 Module right. (* addition.right *)
 
 (* addition.right.identity *)
-Theorem identity : forall (x : SignedBin) . x + 0 = x.
+Theorem identity : forall (x : SignedBin), x + 0 = x.
 Proof.
   intro x.
   lemma f : to_integer (&x + 0) = to_integer &x.
@@ -1014,7 +1014,7 @@ Proof.
 Qed.
 
 (* addition.right.inverse *)
-Theorem inverse : forall (x : SignedBin) . x + negate x = 0.
+Theorem inverse : forall (x : SignedBin), x + negate x = 0.
 Proof.
   intro x.
   lemma f : to_integer (&x + negate &x) = to_integer 0.
@@ -1027,7 +1027,7 @@ Qed.
 
 (* addition.right.cancellation *)
 Theorem cancellation
-  : forall {x : SignedBin} {y : SignedBin} {z : SignedBin} .
+  : forall {x : SignedBin} {y : SignedBin} {z : SignedBin},
       x + y = z + y -> x = z.
 Proof.
   intros x y z e.
@@ -1042,7 +1042,7 @@ End right. (* addition.right *)
 
 (* addition.identity *)
 Theorem identity
-  : forall (x : SignedBin) . (0 + x = x) /\ (x + 0 = x).
+  : forall (x : SignedBin), (0 + x = x) /\ (x + 0 = x).
 Proof.
   intro x.
   divide et impera.
@@ -1052,7 +1052,7 @@ Qed.
 
 (* addition.inverse *)
 Theorem inverse
-  : forall (x : SignedBin) . (negate x + x = 0) /\ (x + negate x = 0).
+  : forall (x : SignedBin), (negate x + x = 0) /\ (x + negate x = 0).
 Proof.
   intro x.
   divide et impera.
@@ -1062,7 +1062,7 @@ Qed.
 
 (* addition.cancellation *)
 Theorem cancellation
-  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
       (x + y = x + z -> y = z) /\ (x + y = z + y -> x = z).
 Proof.
   intros x y z.
@@ -1075,7 +1075,7 @@ Module inversion. (* addition.inversion *)
 
 (* addition.inversion.subtraction *)
 Theorem subtraction
-  : forall (x : SignedBin) (y : SignedBin) . (x - y) + y = x.
+  : forall (x : SignedBin) (y : SignedBin), (x - y) + y = x.
 Proof.
   intros x y.
   let proof s : &x - &y = &x + negate &y := refl _.
@@ -1092,7 +1092,7 @@ Module order. (* addition.order *)
 Module strict. (* addition.order.strict *)
 
 (* addition.order.strict.monotonicity *)
-Theorem monotonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) . y < z -> x + y < x + z.
+Theorem monotonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin), y < z -> x + y < x + z.
 Proof.
   intros x y z h.
   let proof g := modus aequans (conversion.order &y &z), &h.
@@ -1104,7 +1104,7 @@ Qed.
 
 (* Adding [negate x] to both sides takes [x] away again. *)
 (* addition.order.strict.cancellation *)
-Theorem cancellation : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) . x + y < x + z -> y < z.
+Theorem cancellation : forall (x : SignedBin) (y : SignedBin) (z : SignedBin), x + y < x + z -> y < z.
 Proof.
   intros x y z h.
   let proof s := addition.order.strict.monotonicity (negate &x) (&x + &y) (&x + &z) &h.
@@ -1121,7 +1121,7 @@ Qed.
 End strict. (* addition.order.strict *)
 
 (* addition.order.monotonicity *)
-Theorem monotonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) . y <= z -> x + y <= x + z.
+Theorem monotonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin), y <= z -> x + y <= x + z.
 Proof.
   intros x y z h.
   match &h with | e | smaller end.
@@ -1135,7 +1135,7 @@ Module mixed. (* addition.order.mixed *)
 (* [a + b < a + d], and [a + d] is [c + d] or below it. *)
 (* addition.order.mixed.monotonicity *)
 Theorem monotonicity
-  : forall (a : SignedBin) (b : SignedBin) (c : SignedBin) (d : SignedBin) . a <= c -> b < d -> a + b < c + d.
+  : forall (a : SignedBin) (b : SignedBin) (c : SignedBin) (d : SignedBin), a <= c -> b < d -> a + b < c + d.
 Proof.
   intros a b c d h k.
   let proof first := addition.order.strict.monotonicity &a &b &d &k.
@@ -1157,7 +1157,7 @@ End mixed. (* addition.order.mixed *)
  *)
 (* addition.order.accumulation *)
 Theorem accumulation
-  : forall (a : SignedBin) (b : SignedBin) (c : SignedBin) (d : SignedBin) . a <= c -> b <= d -> a + b <= c + d.
+  : forall (a : SignedBin) (b : SignedBin) (c : SignedBin) (d : SignedBin), a <= c -> b <= d -> a + b <= c + d.
 Proof.
   intros a b c d h k.
   match &k with | e | smaller end.
@@ -1176,7 +1176,7 @@ Module subtraction. (* subtraction *)
 
 (* subtraction.specification *)
 Theorem specification
-  : forall (x : SignedBin) (y : SignedBin) . x - y = x + negate y.
+  : forall (x : SignedBin) (y : SignedBin), x - y = x + negate y.
 Proof.
   intros x y.
   ipso (refl _).
@@ -1186,7 +1186,7 @@ Module inversion. (* subtraction.inversion *)
 
 (* subtraction.inversion.addition *)
 Theorem addition
-  : forall (x : SignedBin) (y : SignedBin) . (x + y) - y = x.
+  : forall (x : SignedBin) (y : SignedBin), (x + y) - y = x.
 Proof.
   intros x y.
   leibniz (subtraction.specification (&x + &y) &y) in |- *.
@@ -1203,7 +1203,7 @@ Module right. (* subtraction.right *)
  * instead needs no fact about [negate 0].
  *)
 (* subtraction.right.identity *)
-Theorem identity : forall (x : SignedBin) . x - 0 = x.
+Theorem identity : forall (x : SignedBin), x - 0 = x.
 Proof.
   intros x.
   leibniz <- (addition.right.identity (&x - 0)) in |- *.
@@ -1213,7 +1213,7 @@ Qed.
 End right. (* subtraction.right *)
 
 (* subtraction.annihilation *)
-Theorem annihilation : forall (x : SignedBin) . x - x = 0.
+Theorem annihilation : forall (x : SignedBin), x - x = 0.
 Proof.
   intros x.
   leibniz (subtraction.specification &x &x) in |- *.
@@ -1227,7 +1227,7 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 (* order.strict.irreflexivity *)
-Theorem irreflexivity : forall (x : SignedBin) . ~ (x < x).
+Theorem irreflexivity : forall (x : SignedBin), ~ (x < x).
 Proof.
   simpl (~ _) in |- *.
   intro x.
@@ -1238,7 +1238,7 @@ Qed.
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {x : SignedBin} {y : SignedBin} {z : SignedBin} .
+  : forall {x : SignedBin} {y : SignedBin} {z : SignedBin},
       x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
@@ -1254,7 +1254,7 @@ Module sign. (* order.sign *)
 
 (* [Negative p] plus [+ p] is 0. *)
 (* order.sign.negativity *)
-Theorem negativity : forall (p : Bin) . SignedBin.Negative p < 0.
+Theorem negativity : forall (p : Bin), SignedBin.Negative p < 0.
 Proof.
   intro p.
   simpl LessThan in |- *.
@@ -1263,7 +1263,7 @@ Proof.
 Qed.
 
 (* order.sign.positivity *)
-Theorem positivity : forall (p : Bin) . 0 < SignedBin.Positive p.
+Theorem positivity : forall (p : Bin), 0 < SignedBin.Positive p.
 Proof.
   intro p.
   simpl LessThan in |- *.
@@ -1283,10 +1283,10 @@ Module strict. (* order.negation.strict *)
  * [negate y < negate x].
  *)
 (* order.negation.strict.reversal *)
-Theorem reversal : forall (x : SignedBin) (y : SignedBin) . x < y <-> negate y < negate x.
+Theorem reversal : forall (x : SignedBin) (y : SignedBin), x < y <-> negate y < negate x.
 Proof.
   intros x y.
-  lemma forward : forall (a : SignedBin) (b : SignedBin) . a < b -> negate b < negate a.
+  lemma forward : forall (a : SignedBin) (b : SignedBin), a < b -> negate b < negate a.
   {
     intros a b h.
     let proof s := addition.order.strict.monotonicity (negate &a + negate &b) &a &b &h.
@@ -1316,7 +1316,7 @@ End strict. (* order.negation.strict *)
  * [order.negation.strict.reversal].
  *)
 (* order.negation.reversal *)
-Theorem reversal : forall (x : SignedBin) (y : SignedBin) . x <= y -> negate y <= negate x.
+Theorem reversal : forall (x : SignedBin) (y : SignedBin), x <= y -> negate y <= negate x.
 Proof.
   intros x y h.
   match &h with | e | smaller end.
@@ -1332,7 +1332,7 @@ Module subtraction. (* order.subtraction *)
 Module left. (* order.subtraction.left *)
 
 (* order.subtraction.left.monotonicity *)
-Theorem monotonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) . y < z -> y - x < z - x.
+Theorem monotonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin), y < z -> y - x < z - x.
 Proof.
   intros x y z h.
   leibniz (subtraction.specification &y &x), (subtraction.specification &z &x) in |- *.
@@ -1345,7 +1345,7 @@ End left. (* order.subtraction.left *)
 Module right. (* order.subtraction.right *)
 
 (* order.subtraction.right.antitonicity *)
-Theorem antitonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) . y < z -> x - z < x - y.
+Theorem antitonicity : forall (x : SignedBin) (y : SignedBin) (z : SignedBin), y < z -> x - z < x - y.
 Proof.
   intros x y z h.
   leibniz (subtraction.specification &x &z), (subtraction.specification &x &y) in |- *.
@@ -1356,7 +1356,7 @@ Qed.
 End right. (* order.subtraction.right *)
 
 (* order.subtraction.positivity *)
-Theorem positivity : forall (x : SignedBin) (y : SignedBin) . x < y <-> 0 < y - x.
+Theorem positivity : forall (x : SignedBin) (y : SignedBin), x < y <-> 0 < y - x.
 Proof.
   intros x y.
   leibniz (subtraction.specification &y &x) in |- *.
@@ -1382,7 +1382,7 @@ End subtraction. (* order.subtraction *)
 Module increment. (* order.increment *)
 
 (* order.increment.extensivity *)
-Theorem extensivity : forall (x : SignedBin) . x < x + (+ Bin.One).
+Theorem extensivity : forall (x : SignedBin), x < x + (+ Bin.One).
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -1394,7 +1394,7 @@ Qed.
  * [1] gives [x + 1 = y], [1 + j] gives [(x + 1) + j = y].
  *)
 (* order.increment.specification *)
-Theorem specification : forall (x : SignedBin) (y : SignedBin) . x < y <-> x + (+ Bin.One) <= y.
+Theorem specification : forall (x : SignedBin) (y : SignedBin), x < y <-> x + (+ Bin.One) <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -1402,7 +1402,7 @@ Proof.
     simpl LessThan in &h.
     match &h with | k e end.
     lemma split
-      : k = Bin.One \/ forsome (j : Bin) . k = (Bin.One + j)%b.
+      : k = Bin.One \/ forsome (j : Bin), k = (Bin.One + j)%b.
     {
       match (Bin.to_nat &k) with | One | Successor n end |- t.
       - lemma f : Bin.to_nat k = Bin.to_nat Bin.One.
@@ -1418,7 +1418,7 @@ Proof.
             in |- *.
           ipso &t.
         }
-        lemma witness : forsome (j : Bin) . k = (Bin.One + j)%b.
+        lemma witness : forsome (j : Bin), k = (Bin.One + j)%b.
         {
           exists (Bin.from_nat &n).
           ipso (Bin.conversion.injectivity &f).
@@ -1450,7 +1450,7 @@ Proof.
 Qed.
 
 (* order.increment.adjacency *)
-Theorem adjacency : forall (x : SignedBin) (y : SignedBin) . ~ (x < y /\ y < x + (+ Bin.One)).
+Theorem adjacency : forall (x : SignedBin) (y : SignedBin), ~ (x < y /\ y < x + (+ Bin.One)).
 Proof.
   intros x y.
   simpl (~ _) in |- *.
@@ -1467,7 +1467,7 @@ End increment. (* order.increment *)
 Module decrement. (* order.decrement *)
 
 (* order.decrement.extensivity *)
-Theorem extensivity : forall (x : SignedBin) . x - (+ Bin.One) < x.
+Theorem extensivity : forall (x : SignedBin), x - (+ Bin.One) < x.
 Proof.
   intro x.
   simpl LessThan in |- *.
@@ -1485,7 +1485,7 @@ End decrement. (* order.decrement *)
 
 (* [x < y + 1] is [x + 1 <= y + 1], and [1] cancels from both sides. *)
 (* order.discreteness *)
-Theorem discreteness : forall (x : SignedBin) (y : SignedBin) . x < y + (+ Bin.One) <-> x <= y.
+Theorem discreteness : forall (x : SignedBin) (y : SignedBin), x < y + (+ Bin.One) <-> x <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -1512,12 +1512,12 @@ Module embedding. (* order.embedding *)
  *)
 (* order.embedding.preservation *)
 Theorem preservation
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       (m < n)%b0 <-> from_b0 m < from_b0 n.
 Proof.
   intros m n.
   lemma additivity
-    : forall (a : Bin0) (k : Bin) .
+    : forall (a : Bin0) (k : Bin),
         from_b0 (a + Bin0.Positive k)%b0
         = from_b0 a + (+ k).
   {
@@ -1542,7 +1542,7 @@ Proof.
 Qed.
 
 (* order.embedding.nonnegativity *)
-Theorem nonnegativity : forall (n : Bin0) . 0 <= from_b0 n.
+Theorem nonnegativity : forall (n : Bin0), 0 <= from_b0 n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -1566,7 +1566,7 @@ Module multiplication. (* multiplication *)
 
 (* multiplication.commutativity *)
 Theorem commutativity
-  : forall (x : SignedBin) (y : SignedBin) . x * y = y * x.
+  : forall (x : SignedBin) (y : SignedBin), x * y = y * x.
 Proof.
   intros x y.
   lemma f : to_integer (&x * &y) = to_integer (&y * &x).
@@ -1579,7 +1579,7 @@ Qed.
 
 (* multiplication.associativity *)
 Theorem associativity
-  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
       (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
@@ -1596,7 +1596,7 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (x : SignedBin) . ((+ Bin.One) * x = x) /\ (x * (+ Bin.One) = x).
+  : forall (x : SignedBin), ((+ Bin.One) * x = x) /\ (x * (+ Bin.One) = x).
 Proof.
   intro x.
   lemma one : to_integer (+ Bin.One) = Nat.One.
@@ -1625,7 +1625,7 @@ Qed.
 
 (* multiplication.annihilation *)
 Theorem annihilation
-  : forall (x : SignedBin) . (0 * x = 0) /\ (x * 0 = 0).
+  : forall (x : SignedBin), (0 * x = 0) /\ (x * 0 = 0).
 Proof.
   intro x.
   divide et impera.
@@ -1642,7 +1642,7 @@ Module over. (* multiplication.distributivity.over *)
 
 (* multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
@@ -1676,7 +1676,7 @@ End distributivity. (* multiplication.distributivity *)
 
 (* multiplication.cancellation *)
 Theorem cancellation
-  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin) .
+  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin),
       ~ (k = 0) -> k * x = k * y -> x = y.
 Proof.
   intros k x y n e.
@@ -1695,7 +1695,7 @@ Qed.
 
 (* multiplication.magnitude *)
 Theorem magnitude
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       abs (x * y) = (abs x * abs y)%b0.
 Proof.
   intros x y.
@@ -1705,7 +1705,7 @@ Qed.
 Module left. (* multiplication.left *)
 
 (* multiplication.left.negation *)
-Theorem negation : forall (x : SignedBin) (y : SignedBin) . negate x * y = negate (x * y).
+Theorem negation : forall (x : SignedBin) (y : SignedBin), negate x * y = negate (x * y).
 Proof.
   intros x y.
   lemma facto : to_integer (negate x * y) = to_integer (negate (x * y)).
@@ -1728,7 +1728,7 @@ Module strict. (* multiplication.left.order.strict *)
 (* A positive [k] is [+ q], and [Integer]'s law takes [+ q] as [+ (to_nat q)]. *)
 (* multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin) . 0 < k -> x < y -> k * x < k * y.
+  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin), 0 < k -> x < y -> k * x < k * y.
 Proof.
   intros k x y hk h.
   simpl LessThan in &hk.
@@ -1751,7 +1751,7 @@ Qed.
 (* [negate k] is positive, and [negate k * x] is [negate (k * x)]. *)
 (* multiplication.left.order.strict.reversal *)
 Theorem reversal
-  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin) . k < 0 -> x < y -> k * y < k * x.
+  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin), k < 0 -> x < y -> k * y < k * x.
 Proof.
   intros k x y hk h.
   lemma positive : 0 < negate k.
@@ -1767,7 +1767,7 @@ End strict. (* multiplication.left.order.strict *)
 
 (* multiplication.left.order.monotonicity *)
 Theorem monotonicity
-  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin) . 0 <= k -> x <= y -> k * x <= k * y.
+  : forall (k : SignedBin) (x : SignedBin) (y : SignedBin), 0 <= k -> x <= y -> k * x <= k * y.
 Proof.
   intros k x y hk h.
   match &hk with | zero | positive end.
@@ -1793,7 +1793,7 @@ Module sign. (* multiplication.sign *)
  * [x * 0] to [0].
  *)
 (* multiplication.sign.positivity *)
-Theorem positivity : forall (x : SignedBin) (y : SignedBin) . 0 < x -> 0 < y -> 0 < x * y.
+Theorem positivity : forall (x : SignedBin) (y : SignedBin), 0 < x -> 0 < y -> 0 < x * y.
 Proof.
   intros x y hx hy.
   let proof s := multiplication.left.order.strict.monotonicity &x 0 &y &hx &hy.
@@ -1805,7 +1805,7 @@ Qed.
 Module negation. (* multiplication.sign.negation *)
 
 (* multiplication.sign.negation.positivity *)
-Theorem positivity : forall (x : SignedBin) (y : SignedBin) . x < 0 -> y < 0 -> 0 < x * y.
+Theorem positivity : forall (x : SignedBin) (y : SignedBin), x < 0 -> y < 0 -> 0 < x * y.
 Proof.
   intros x y hx hy.
   let proof s := multiplication.left.order.strict.reversal &x &y 0 &hx &hy.
@@ -1819,7 +1819,7 @@ End negation. (* multiplication.sign.negation *)
 Module left. (* multiplication.sign.left *)
 
 (* multiplication.sign.left.negativity *)
-Theorem negativity : forall (x : SignedBin) (y : SignedBin) . x < 0 -> 0 < y -> x * y < 0.
+Theorem negativity : forall (x : SignedBin) (y : SignedBin), x < 0 -> 0 < y -> x * y < 0.
 Proof.
   intros x y hx hy.
   let proof s := multiplication.left.order.strict.reversal &x 0 &y &hx &hy.
@@ -1833,7 +1833,7 @@ End left. (* multiplication.sign.left *)
 Module right. (* multiplication.sign.right *)
 
 (* multiplication.sign.right.negativity *)
-Theorem negativity : forall (x : SignedBin) (y : SignedBin) . 0 < x -> y < 0 -> x * y < 0.
+Theorem negativity : forall (x : SignedBin) (y : SignedBin), 0 < x -> y < 0 -> x * y < 0.
 Proof.
   intros x y hx hy.
   let proof s := multiplication.left.order.strict.monotonicity &x &y 0 &hx &hy.
@@ -1852,7 +1852,7 @@ Module division. (* division *)
 
 (* division.magnitude *)
 Theorem magnitude
-  : forall (x : SignedBin) (d : Bin) .
+  : forall (x : SignedBin) (d : Bin),
       abs (x /. d) = (abs x /. d)%b0.
 Proof.
   intros x d.
@@ -1874,7 +1874,7 @@ Qed.
 
 (* division.invariance *)
 Theorem invariance
-  : forall (x : SignedBin) (d : Bin) (k : Bin) .
+  : forall (x : SignedBin) (d : Bin) (k : Bin),
       ((+ k) * x) /. (k * d)%b = x /. d.
 Proof.
   intros x d k.
@@ -1899,7 +1899,7 @@ Module comparison. (* comparison *)
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
@@ -1909,7 +1909,7 @@ Qed.
 
 (* comparison.specification *)
 Theorem specification
-  : forall (x : SignedBin) (y : SignedBin) .
+  : forall (x : SignedBin) (y : SignedBin),
       (compare x y = Comparison.Lt <-> x < y) /\ (compare x y = Comparison.Eq <-> x = y).
 Proof.
   intros x y.
@@ -1941,7 +1941,7 @@ Qed.
  *)
 (* comparison.translation *)
 Theorem translation
-  : forall (z : SignedBin) (x : SignedBin) (y : SignedBin) . compare (z + x) (z + y) = compare x y.
+  : forall (z : SignedBin) (x : SignedBin) (y : SignedBin), compare (z + x) (z + y) = compare x y.
 Proof.
   intros z x y.
   match (compare &x &y) with | | | end |- c.
@@ -1973,7 +1973,7 @@ Qed.
  * [order.negation.strict.reversal].
  *)
 (* comparison.negation *)
-Theorem negation : forall (x : SignedBin) (y : SignedBin) . compare (negate x) (negate y) = compare y x.
+Theorem negation : forall (x : SignedBin) (y : SignedBin), compare (negate x) (negate y) = compare y x.
 Proof.
   intros x y.
   match (compare &y &x) with | | | end |- c.
@@ -2015,7 +2015,7 @@ Module distributivity. (* minimum.left.distributivity *)
  * [z] out of the right side's comparison.
  *)
 (* minimum.left.distributivity.addition *)
-Theorem addition : forall (z : SignedBin) (x : SignedBin) (y : SignedBin) . z + min x y = min (z + x) (z + y).
+Theorem addition : forall (z : SignedBin) (x : SignedBin) (y : SignedBin), z + min x y = min (z + x) (z + y).
 Proof.
   intros z x y.
   simpl Comparable.min in |- *.
@@ -2031,7 +2031,7 @@ End left. (* minimum.left *)
  * greater of their negations.
  *)
 (* minimum.duality *)
-Theorem duality : forall (x : SignedBin) (y : SignedBin) . negate (min x y) = max (negate x) (negate y).
+Theorem duality : forall (x : SignedBin) (y : SignedBin), negate (min x y) = max (negate x) (negate y).
 Proof.
   intros x y.
   simpl Comparable.min, Comparable.max in |- *.
@@ -2056,7 +2056,7 @@ Module left. (* maximum.left *)
 Module distributivity. (* maximum.left.distributivity *)
 
 (* maximum.left.distributivity.addition *)
-Theorem addition : forall (z : SignedBin) (x : SignedBin) (y : SignedBin) . z + max x y = max (z + x) (z + y).
+Theorem addition : forall (z : SignedBin) (x : SignedBin) (y : SignedBin), z + max x y = max (z + x) (z + y).
 Proof.
   intros z x y.
   simpl Comparable.max in |- *.

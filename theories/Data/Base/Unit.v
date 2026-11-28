@@ -18,9 +18,9 @@ Inductive T : Type :=
 
 Abbreviation Unit := T.
 
-(* [forall (P : Unit -> Prop) . P Unit.introduction -> forall (u : Unit) . P u] *)
+(* [forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u] *)
 Definition induction
-  : forall (P : Unit -> Prop) . P Unit.introduction -> forall (u : Unit) . P u
+  : forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u
   := fun (P : Unit -> Prop) (base : P Unit.introduction) (u : Unit) .
        match u with
        | Unit.introduction => base
@@ -40,7 +40,7 @@ Abbreviation discern := Discernible.discern.
  * the eta rule for [Unit], which an [Inductive] does not compute, so it is
  * proved.
  *)
-Theorem surjectivity : forall (u : Unit) . u = Unit.introduction.
+Theorem surjectivity : forall (u : Unit), u = Unit.introduction.
 Proof.
   intros u. match u with end. quod idem est.
 Qed.
@@ -49,7 +49,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (u1 : Unit) (u2 : Unit) . test u1 u2 = true <-> u1 = u2.
+  : forall (u1 : Unit) (u2 : Unit), test u1 u2 = true <-> u1 = u2.
 Proof.
   intros u1 u2.
   match &u1 with | end; match &u2 with | end; simpl test in |- *.

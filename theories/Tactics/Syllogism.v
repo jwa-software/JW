@@ -15,9 +15,9 @@ From Ltac2 Require Control Std.
  *
  *   hypothetical syllogism <Hab>, <Hbc>    the same rule, spelled out
  *
- *   barbara                <Hmp>, <Hsm>    forall x . M x -> P x,
- *                                          forall x . S x -> M x
- *                                          |- forall x . S x -> P x
+ *   barbara                <Hmp>, <Hsm>    forall x, M x -> P x,
+ *                                          forall x, S x -> M x
+ *                                          |- forall x, S x -> P x
  *
  * Each of the three splits into two shapes. Bare, none of them is a tactic:
  * each is a term, so it closes nothing and stands where its conclusion is

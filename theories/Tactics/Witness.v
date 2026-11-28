@@ -10,8 +10,8 @@ From Ltac2 Require Array Constr Control Int List Message Std.
 
 (* The introduction of [forsome], goal first:
  *
- *   exists <w>                 |- forsome x . P x     becomes   |- P w
- *   exists <w1>, ..., <wn>     |- forsome x1 .. xn . P    each in turn
+ *   exists <w>                 |- forsome x, P x     becomes   |- P w
+ *   exists <w1>, ..., <wn>     |- forsome x1 .. xn, P    each in turn
  *
  * The goal must be a [forsome] as written. The goal left is [P] with the
  * witness put for its variable, and nothing reduced beyond that; the
@@ -49,7 +49,7 @@ Ltac2 witness_of (w : preterm) (a : constr) : constr :=
 Ltac2 one_witness (w : preterm) :=
   let goal := Control.goal () in
   let not_forsome () :=
-    witness_refuse [Message.of_string "exists: the goal is not forsome x . P x: ";
+    witness_refuse [Message.of_string "exists: the goal is not forsome x, P x: ";
                     Message.of_constr goal] in
   match Constr.Unsafe.kind goal with
   | Constr.Unsafe.App head args =>

@@ -5,35 +5,35 @@
 From JW Require Import Data.All.
 
 Definition data_all_delivers_some
-  : forall (A : Type) (B : Type) (f : A -> B) (a : A) .
+  : forall (A : Type) (B : Type) (f : A -> B) (a : A),
       ~ (true = false) -> Option.map f (Some a) = Some (f a)
   := fun (A : Type) (B : Type) (f : A -> B) (a : A) (_ : ~ (true = false)) .
        Identity.reflexivity (Some (f a)).
 
 Definition data_all_delivers_none
-  : forall (A : Type) .
+  : forall (A : Type),
       Option.map (fun (a : A) . a) None = None
   := fun (A : Type) .
        Identity.reflexivity None.
 
 Definition data_all_delivers_option_defaulting_retraction
-  : forall (A : Type) (d : A) (a : A) . Option.unwrap_or d (Some a) = a
+  : forall (A : Type) (d : A) (a : A), Option.unwrap_or d (Some a) = a
   := @Option.defaulting.retraction.
 
 Definition data_all_delivers_option_defaulting_fallback
-  : forall (A : Type) (d : A) . Option.unwrap_or d None = d
+  : forall (A : Type) (d : A), Option.unwrap_or d None = d
   := @Option.defaulting.fallback.
 
 Definition data_all_delivers_option_unwrapping_retraction
-  : forall (A : Type) (a : A) (h : ~ (Some a = None)) . Option.unwrap (Some a) h = a
+  : forall (A : Type) (a : A) (h : ~ (Some a = None)), Option.unwrap (Some a) h = a
   := @Option.unwrapping.retraction.
 
 Definition data_all_delivers_option_unwrapping_restoration
-  : forall (A : Type) (o : Option A) (h : ~ (o = None)) . Some (Option.unwrap o h) = o
+  : forall (A : Type) (o : Option A) (h : ~ (o = None)), Some (Option.unwrap o h) = o
   := @Option.unwrapping.restoration.
 
 Definition data_all_delivers_option_unwrapping_irrelevance
-  : forall (A : Type) (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)) .
+  : forall (A : Type) (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
       Option.unwrap o h1 = Option.unwrap o h2
   := @Option.unwrapping.irrelevance.
 
@@ -54,91 +54,91 @@ Definition data_all_delivers_option_unwrap_of_a_value
   := Identity.reflexivity true.
 
 Definition data_all_delivers_result_distinctness
-  : forall (A : Type) (E : Type) (a : A) (e : E) . ~ (Result.Ok a = Result.Error e)
+  : forall (A : Type) (E : Type) (a : A) (e : E), ~ (Result.Ok a = Result.Error e)
   := @Result.distinctness.
 
 Definition data_all_delivers_result_ok_injectivity
-  : forall (A : Type) (E : Type) (a : A) (b : A) . @Result.Ok A E a = Result.Ok b -> a = b
+  : forall (A : Type) (E : Type) (a : A) (b : A), @Result.Ok A E a = Result.Ok b -> a = b
   := @Result.ok.injectivity.
 
 Definition data_all_delivers_result_error_injectivity
-  : forall (A : Type) (E : Type) (e : E) (f : E) . @Result.Error A E e = Result.Error f -> e = f
+  : forall (A : Type) (E : Type) (e : E) (f : E), @Result.Error A E e = Result.Error f -> e = f
   := @Result.error.injectivity.
 
 Definition data_all_delivers_result_mapping_identity
-  : forall (A : Type) (E : Type) (r : Result A E) . Result.map (fun (a : A) . a) r = r
+  : forall (A : Type) (E : Type) (r : Result A E), Result.map (fun (a : A) . a) r = r
   := @Result.mapping.identity.
 
 Definition data_all_delivers_result_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (E : Type) (f : A -> B) (g : B -> C)
-      (r : Result A E) .
+      (r : Result A E),
       Result.map g (Result.map f r) = Result.map (fun (a : A) . g (f a)) r
   := @Result.mapping.composition.
 
 Definition data_all_delivers_result_mapping_error_identity
-  : forall (A : Type) (E : Type) (r : Result A E) . Result.map_error (fun (e : E) . e) r = r
+  : forall (A : Type) (E : Type) (r : Result A E), Result.map_error (fun (e : E) . e) r = r
   := @Result.mapping.error.identity.
 
 Definition data_all_delivers_result_mapping_error_composition
   : forall (A : Type) (E : Type) (F : Type) (G : Type) (f : E -> F) (g : F -> G)
-      (r : Result A E) .
+      (r : Result A E),
       Result.map_error g (Result.map_error f r) = Result.map_error (fun (e : E) . g (f e)) r
   := @Result.mapping.error.composition.
 
 Definition data_all_delivers_result_binding_left_identity
-  : forall (A : Type) (B : Type) (E : Type) (a : A) (f : A -> Result B E) .
+  : forall (A : Type) (B : Type) (E : Type) (a : A) (f : A -> Result B E),
       Result.bind (Result.Ok a) f = f a
   := @Result.binding.left.identity.
 
 Definition data_all_delivers_result_binding_right_identity
-  : forall (A : Type) (E : Type) (r : Result A E) .
+  : forall (A : Type) (E : Type) (r : Result A E),
       Result.bind r (fun (a : A) . Result.Ok a) = r
   := @Result.binding.right.identity.
 
 Definition data_all_delivers_result_binding_associativity
   : forall (A : Type) (B : Type) (C : Type) (E : Type) (r : Result A E)
-      (f : A -> Result B E) (g : B -> Result C E) .
+      (f : A -> Result B E) (g : B -> Result C E),
       Result.bind (Result.bind r f) g = Result.bind r (fun (a : A) . Result.bind (f a) g)
   := @Result.binding.associativity.
 
 Definition data_all_delivers_result_defaulting_retraction
-  : forall (A : Type) (E : Type) (d : A) (a : A) . Result.unwrap_or d (@Result.Ok A E a) = a
+  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap_or d (@Result.Ok A E a) = a
   := @Result.defaulting.retraction.
 
 Definition data_all_delivers_result_defaulting_fallback
-  : forall (A : Type) (E : Type) (d : A) (e : E) . Result.unwrap_or d (@Result.Error A E e) = d
+  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap_or d (@Result.Error A E e) = d
   := @Result.defaulting.fallback.
 
 Definition data_all_delivers_result_classification_ok_specification
-  : forall (A : Type) (E : Type) (r : Result A E) .
-      Result.is_ok r = true <-> forsome (a : A) . r = Result.Ok a
+  : forall (A : Type) (E : Type) (r : Result A E),
+      Result.is_ok r = true <-> forsome (a : A), r = Result.Ok a
   := @Result.classification.ok.specification.
 
 Definition data_all_delivers_result_classification_error_specification
-  : forall (A : Type) (E : Type) (r : Result A E) .
-      Result.is_error r = true <-> forsome (e : E) . r = Result.Error e
+  : forall (A : Type) (E : Type) (r : Result A E),
+      Result.is_error r = true <-> forsome (e : E), r = Result.Error e
   := @Result.classification.error.specification.
 
 Definition data_all_delivers_result_conversion_option_retraction
-  : forall (A : Type) (E : Type) (e : E) (o : Option A) .
+  : forall (A : Type) (E : Type) (e : E) (o : Option A),
       Result.to_option (Result.from_option e o) = o
   := @Result.conversion.option.retraction.
 
 Definition data_all_delivers_result_conversion_option_specification
-  : forall (A : Type) (E : Type) (r : Result A E) (a : A) .
+  : forall (A : Type) (E : Type) (r : Result A E) (a : A),
       Result.to_option r = Some a <-> r = Result.Ok a
   := @Result.conversion.option.specification.
 
 Definition data_all_delivers_result_test_reflection
-  : forall (A : Type) (E : Type) (tester : (A -> A -> Bool) * (E -> E -> Bool)) .
+  : forall (A : Type) (E : Type) (tester : (A -> A -> Bool) * (E -> E -> Bool)),
       Discernible (Product.first tester) -> Discernible (Product.second tester) ->
-      forall (r1 : Result A E) (r2 : Result A E) . Result.test tester r1 r2 = true <-> r1 = r2
+      forall (r1 : Result A E) (r2 : Result A E), Result.test tester r1 r2 = true <-> r1 = r2
   := @Result.test.reflection.
 
 Definition data_all_delivers_result_discernible
   : forall (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
         (DA : Discernible ok_tester) (DE : Discernible error_tester)
-        (a : Result A E) (b : Result A E) .
+        (a : Result A E) (b : Result A E),
       (Result.equivalent a b = true <-> a = b) /\ (Result.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
         (DA : Discernible ok_tester) (DE : Discernible error_tester)
@@ -202,11 +202,11 @@ Definition data_all_delivers_product
   := (true , false)%product.
 
 Definition data_all_delivers_bit
-  : forall (b : Bit) . (b ^. b)%bit = 0%bit
+  : forall (b : Bit), (b ^. b)%bit = 0%bit
   := Bit.sejunction.irreflexivity.
 
 Definition data_all_delivers_first
-  : forall (A : Type) (a : A) (b : A) . Product.first (a , b)%product = a
+  : forall (A : Type) (a : A) (b : A), Product.first (a , b)%product = a
   := fun (A : Type) (a : A) (b : A) . Identity.reflexivity a.
 
 Definition data_all_delivers_projections
@@ -218,7 +218,7 @@ Definition data_all_delivers_product_functor
   := Functor.map (fun (b : Bool) . b) (true , false)%product.
 
 Definition data_all_delivers_product_monoid
-  : forall (p : Bool * Bool) .
+  : forall (p : Bool * Bool),
       Product.direct_product Bool.and Bool.or (true , false)%product p = p
       /\ Product.direct_product Bool.and Bool.or p (true , false)%product = p
   := Monoid.identity.
@@ -228,7 +228,7 @@ Definition data_all_delivers_coproduct
   := Coproduct.left true.
 
 Definition data_all_delivers_copair
-  : forall (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B) .
+  : forall (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B),
       Coproduct.copair f g (Coproduct.right b) = g b
   := fun (A : Type) (B : Type) (f : A -> Bool) (g : B -> Bool) (b : B) .
        Identity.reflexivity (g b).
@@ -238,7 +238,7 @@ Definition data_all_delivers_coproduct_functor
   := Functor.map (fun (b : Bool) . b) (Coproduct.right true).
 
 Definition data_all_delivers_unit
-  : forall (u : Unit) . u = Unit.introduction
+  : forall (u : Unit), u = Unit.introduction
   := Unit.surjectivity.
 
 Definition data_all_delivers_empty
@@ -262,23 +262,23 @@ Definition data_all_delivers_add
   := Nat0.add (Nat0.Positive (Nat.add Nat.One Nat.One)) Nat0.Zero.
 
 Definition data_all_delivers_instances
-  : forall (x : Nat) (y : Nat) (z : Nat) (w : Nat0) .
+  : forall (x : Nat) (y : Nat) (z : Nat) (w : Nat0),
       Nat.add (Nat.add x y) z = Nat.add x (Nat.add y z)
   := fun (x : Nat) (y : Nat) (z : Nat) (_ : Nat0) .
        Semigroup.associativity x y z.
 
 Definition data_all_delivers_monoid
-  : forall (w : Nat0) .
+  : forall (w : Nat0),
       Nat0.add Nat0.Zero w = w /\ Nat0.add w Nat0.Zero = w
   := Monoid.identity.
 
 Definition data_all_delivers_cancellative
-  : forall (x : Nat) (y : Nat) (z : Nat) .
+  : forall (x : Nat) (y : Nat) (z : Nat),
       (Nat.add x y = Nat.add x z -> y = z) /\ (Nat.add x y = Nat.add z y -> x = z)
   := Cancellative.cancellation.
 
 Definition data_all_delivers_cancellative_with_zero
-  : forall (x : Nat0) (y : Nat0) (z : Nat0) .
+  : forall (x : Nat0) (y : Nat0) (z : Nat0),
       (Nat0.add x y = Nat0.add x z -> y = z)
       /\ (Nat0.add x y = Nat0.add z y -> x = z)
   := Cancellative.cancellation.
@@ -308,11 +308,11 @@ Definition data_all_delivers_sub
   := Nat.sub (Nat.Successor Nat.One) Nat.One.
 
 Definition data_all_delivers_mul_monoid
-  : forall (n : Nat) . Nat.mul Nat.One n = n /\ Nat.mul n Nat.One = n
+  : forall (n : Nat), Nat.mul Nat.One n = n /\ Nat.mul n Nat.One = n
   := Monoid.identity.
 
 Definition data_all_delivers_commutative
-  : forall (p1 : Nat * Bool) (p2 : Nat * Bool) .
+  : forall (p1 : Nat * Bool) (p2 : Nat * Bool),
       Product.direct_product Nat.mul Bool.xor p1 p2
       = Product.direct_product Nat.mul Bool.xor p2 p1
   := Commutative.commutativity.
@@ -326,26 +326,26 @@ Definition data_all_delivers_bool_operations
   := ((true || false) && (! false ^^ true))%bool.
 
 Definition data_all_delivers_bool_monoids
-  : forall (b : Bool) . Bool.and true b = b /\ Bool.and b true = b
+  : forall (b : Bool), Bool.and true b = b /\ Bool.and b true = b
   := Monoid.identity.
 
 Definition data_all_delivers_bool_bridge
-  : forall (b1 : Bool) (b2 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool),
       Assert (Bool.and b1 b2) <-> Assert b1 /\ Assert b2
   := Assert.conjunction.
 
 Definition data_all_delivers_assert_uniqueness
-  : forall (b : Bool) (p : Assert b) (q : Assert b) . p = q
+  : forall (b : Bool) (p : Assert b) (q : Assert b), p = q
   := Assert.uniqueness.
 
 Definition data_all_delivers_assert_guarding_evaluation
-  : forall (X : Type) (b : Bool) (f : Assert b -> X) (p : Assert b) .
+  : forall (X : Type) (b : Bool) (f : Assert b -> X) (p : Assert b),
       Assert.guard b f = Some (f p)
   := @Assert.guarding.evaluation.
 
 Definition data_all_delivers_assert_guarding_inversion
-  : forall (X : Type) (b : Bool) (f : Assert b -> X) (x : X) .
-      Assert.guard b f = Some x -> forsome (p : Assert b) . f p = x
+  : forall (X : Type) (b : Bool) (f : Assert b -> X) (x : X),
+      Assert.guard b f = Some x -> forsome (p : Assert b), f p = x
   := @Assert.guarding.inversion.
 
 Definition data_all_computes_assert_guard
@@ -358,7 +358,7 @@ Definition data_all_delivers_list
   := (List.Cons true List.Nil ++ List.Cons false List.Nil)%list.
 
 Definition data_all_delivers_list_monoid
-  : forall (A : Type) (l : List A) .
+  : forall (A : Type) (l : List A),
       (List.Nil ++ l)%list = l /\ (l ++ List.Nil)%list = l
   := fun (A : Type) . Monoid.identity.
 
@@ -411,7 +411,7 @@ Definition data_all_delivers_eq
   := Nat0.eq Nat0.Zero Nat0.Zero.
 
 Definition data_all_delivers_comparable_specifications
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       (Nat.compare m n = Comparison.Lt <-> Nat.LessThan m n)
     /\ (Nat.compare m n = Comparison.Gt <-> Nat.LessThan n m)
   := fun (m : Nat) (n : Nat) .
@@ -420,37 +420,37 @@ Definition data_all_delivers_comparable_specifications
          (Comparable.comparison.strict.transposition.specification m n).
 
 Definition data_all_delivers_comparable
-  : forall (m : Nat) (n : Nat) . Nat.LessThan m n \/ m = n \/ Nat.LessThan n m
+  : forall (m : Nat) (n : Nat), Nat.LessThan m n \/ m = n \/ Nat.LessThan n m
   := Comparable.order.strict.trichotomy.
 
 Definition data_all_delivers_comparable_strict_weakening
-  : forall (m : Nat) (n : Nat) . Nat.LessThan m n -> Comparable.LessOrEqual Nat.LessThan m n
+  : forall (m : Nat) (n : Nat), Nat.LessThan m n -> Comparable.LessOrEqual Nat.LessThan m n
   := Comparable.order.strict.weakening.
 
 Definition data_all_delivers_comparable_strict_negation
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       ~ (Nat.LessThan m n) <-> Comparable.LessOrEqual Nat.LessThan n m
   := Comparable.order.strict.negation.
 
 Definition data_all_delivers_comparable_refutation
-  : forall (m : Nat) (n : Nat) . Comparable.le Nat.compare m n = false <-> Nat.LessThan n m
+  : forall (m : Nat) (n : Nat), Comparable.le Nat.compare m n = false <-> Nat.LessThan n m
   := Comparable.order.refutation.
 
 Definition data_all_delivers_comparable_equality_refutation
-  : forall (m : Nat) (n : Nat) . Comparable.eq Nat.compare m n = false <-> ~ (m = n)
+  : forall (m : Nat) (n : Nat), Comparable.eq Nat.compare m n = false <-> ~ (m = n)
   := Comparable.comparison.equality.refutation.
 
 Definition data_all_delivers_comparable_strict_reflection
-  : forall (m : Nat) (n : Nat) . Comparable.lt Nat.compare m n = true <-> Nat.LessThan m n
+  : forall (m : Nat) (n : Nat), Comparable.lt Nat.compare m n = true <-> Nat.LessThan m n
   := Comparable.order.strict.reflection.
 
 Definition data_all_delivers_comparable_strict_refutation
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       Comparable.lt Nat.compare m n = false <-> Comparable.LessOrEqual Nat.LessThan n m
   := Comparable.order.strict.refutation.
 
 Definition data_all_delivers_comparable_strict_complement
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       Comparable.lt Nat.compare m n = Bool.negate (Comparable.le Nat.compare n m)
   := Comparable.order.strict.complement.
 
@@ -463,40 +463,40 @@ Definition data_all_computes_comparable_lt_refusal
   := Identity.reflexivity _.
 
 Definition data_all_delivers_comparable_mixed_left_transitivity
-  : forall (l : Nat) (m : Nat) (n : Nat) .
+  : forall (l : Nat) (m : Nat) (n : Nat),
       Comparable.LessOrEqual Nat.LessThan l m -> Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Comparable.order.mixed.left.transitivity _ _ _ _ l m n.
 
 Definition data_all_delivers_comparable_mixed_right_transitivity
-  : forall (l : Nat) (m : Nat) (n : Nat) .
+  : forall (l : Nat) (m : Nat) (n : Nat),
       Nat.LessThan l m -> Comparable.LessOrEqual Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Comparable.order.mixed.right.transitivity _ _ _ _ l m n.
 
 Definition data_all_delivers_comparable_min
-  : forall (m : Nat0) (n : Nat0) .
+  : forall (m : Nat0) (n : Nat0),
       Nat0.min m n = Nat0.min n m
   := Comparable.minimum.commutativity.
 
 Definition data_all_delivers_total_order
-  : forall (m : Nat) (n : Nat) . Nat.LessOrEqual m n \/ Nat.LessOrEqual n m
+  : forall (m : Nat) (n : Nat), Nat.LessOrEqual m n \/ Nat.LessOrEqual n m
   := Total.totality.
 
 Definition data_all_delivers_strict_partial_order
-  : forall (n : Nat0) . ~ Nat0.LessThan n n
+  : forall (n : Nat0), ~ Nat0.LessThan n n
   := Irreflexive.irreflexivity.
 
 Definition data_all_delivers_strict_total_order
-  : forall (m : Integer) (n : Integer) .
+  : forall (m : Integer) (n : Integer),
       Integer.LessThan m n \/ m = n \/ Integer.LessThan n m
   := Trichotomous.trichotomy.
 
 Definition data_all_delivers_max_monoid
-  : forall (n : Nat0) .
+  : forall (n : Nat0),
       Nat0.max Nat0.Zero n = n /\ Nat0.max n Nat0.Zero = n
   := Monoid.identity.
 
 Definition data_all_delivers_nat_max_monoid
-  : forall (n : Nat) . Nat.max Nat.One n = n /\ Nat.max n Nat.One = n
+  : forall (n : Nat), Nat.max Nat.One n = n /\ Nat.max n Nat.One = n
   := Monoid.identity.
 
 Definition data_all_delivers_division
@@ -526,7 +526,7 @@ Definition data_all_delivers_count
   := List.count (fun (b : Bool) . b) (List.Cons true List.Nil).
 
 Definition data_all_delivers_sorting
-  : forall (l : List Nat0) .
+  : forall (l : List Nat0),
       List.Sorted Nat0.le (List.insertion_sort Nat0.le l)
   := List.sorting.sortedness
        (fun (m : Nat0) (n : Nat0) .
@@ -555,22 +555,22 @@ Definition data_all_delivers_integer_order
   := (Integer.Negative Nat.One < Integer.Zero)%z /\ (Integer.Positive Nat.One >= Integer.Zero)%z.
 
 Definition data_all_delivers_integer_monoid
-  : forall (x : Integer) . Integer.add Integer.Zero x = x /\ Integer.add x Integer.Zero = x
+  : forall (x : Integer), Integer.add Integer.Zero x = x /\ Integer.add x Integer.Zero = x
   := Monoid.identity.
 
 Definition data_all_delivers_integer_mul_monoid
-  : forall (x : Integer) .
+  : forall (x : Integer),
       Integer.mul (Integer.Positive Nat.One) x = x /\ Integer.mul x (Integer.Positive Nat.One) = x
   := Monoid.identity.
 
 Definition data_all_delivers_integer_cancellative
-  : forall (x : Integer) (y : Integer) (z : Integer) .
+  : forall (x : Integer) (y : Integer) (z : Integer),
       (Integer.add x y = Integer.add x z -> y = z)
       /\ (Integer.add x y = Integer.add z y -> x = z)
   := Cancellative.cancellation.
 
 Definition data_all_delivers_integer_total_order
-  : forall (m : Integer) (n : Integer) . Integer.LessOrEqual m n \/ Integer.LessOrEqual n m
+  : forall (m : Integer) (n : Integer), Integer.LessOrEqual m n \/ Integer.LessOrEqual n m
   := Total.totality.
 
 Definition data_all_delivers_integer_embedding
@@ -609,7 +609,7 @@ Definition data_all_delivers_divides
   := Nat0.Divides (Nat0.Positive Nat.One) Nat0.Zero.
 
 Definition data_all_delivers_divides_partial_order
-  : forall (m : Nat0) (n : Nat0) .
+  : forall (m : Nat0) (n : Nat0),
       Nat0.Divides m n -> Nat0.Divides n m -> m = n
   := Antisymmetric.antisymmetry.
 
@@ -618,48 +618,48 @@ Definition data_all_delivers_parity
   := Nat0.Even Nat0.Zero /\ Integer.Odd (Integer.Negative Nat.One).
 
 Definition data_all_delivers_semiring
-  : forall (n : Nat0) .
+  : forall (n : Nat0),
       Nat0.mul Nat0.Zero n = Nat0.Zero
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
   := Semiring.annihilation.
 
 Definition data_all_delivers_group
-  : forall (x : Integer) .
+  : forall (x : Integer),
       Integer.add (Integer.negate x) x = Integer.Zero
       /\ Integer.add x (Integer.negate x) = Integer.Zero
   := Group.inverse.
 
 Definition data_all_delivers_ring
-  : forall (x : Integer) (y : Integer) (z : Integer) .
+  : forall (x : Integer) (y : Integer) (z : Integer),
       Integer.mul x (Integer.add y z) = Integer.add (Integer.mul x y) (Integer.mul x z)
       /\ Integer.mul (Integer.add y z) x = Integer.add (Integer.mul y x) (Integer.mul z x)
   := Ring.distributivity.
 
 Definition data_all_delivers_boolean_ring
-  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool) .
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.xor b2 b3) = Bool.xor (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.xor b2 b3) b1 = Bool.xor (Bool.and b2 b1) (Bool.and b3 b1)
   := Ring.distributivity.
 
 Definition data_all_delivers_mul_cancellative
-  : forall (x : Nat) (y : Nat) (z : Nat) .
+  : forall (x : Nat) (y : Nat) (z : Nat),
       (Nat.mul x y = Nat.mul x z -> y = z) /\ (Nat.mul x y = Nat.mul z y -> x = z)
   := Cancellative.cancellation.
 
 Definition data_all_delivers_functor_identity
-  : forall (F : Type -> Type) (t : Functor F) (A : Type) (x : F A) .
+  : forall (F : Type -> Type) (t : Functor F) (A : Type) (x : F A),
       Functor.map (fun (a : A) . a) x = x
   := fun (F : Type -> Type) (t : Functor F) . Functor.identity.
 
 Definition data_all_delivers_functor_composition
   : forall (F : Type -> Type) (t : Functor F)
-        (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A) .
+        (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
       Functor.map g (Functor.map f x) = Functor.map (fun (a : A) . g (f a)) x
   := fun (F : Type -> Type) (t : Functor F) . Functor.composition.
 
 Definition data_all_delivers_comparable_transitivity
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) (l : A) (m : A) (n : A) .
+        (c : Comparable compare lt) (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
         (c : Comparable compare lt) .
@@ -667,7 +667,7 @@ Definition data_all_delivers_comparable_transitivity
 
 Definition data_all_delivers_comparable_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) (m : A) (n : A) .
+        (c : Comparable compare lt) (m : A) (n : A),
       (compare m n = Comparison.Lt <-> lt m n) /\ (compare m n = Comparison.Eq <-> m = n)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
         (c : Comparable compare lt) .
@@ -675,19 +675,19 @@ Definition data_all_delivers_comparable_specification
 
 Definition data_all_delivers_comparable_antisymmetry
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) (m : A) (n : A) .
+        (c : Comparable compare lt) (m : A) (n : A),
       compare m n = Comparison.transpose (compare n m)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
         (c : Comparable compare lt) .
       Comparable.antisymmetry.
 
 Definition data_all_delivers_comparable_strict_transposition
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       Comparable.gt Nat.compare m n = Comparable.lt Nat.compare n m
   := Comparable.order.strict.transposition.
 
 Definition data_all_delivers_comparable_transposition
-  : forall (m : Nat) (n : Nat) .
+  : forall (m : Nat) (n : Nat),
       Comparable.ge Nat.compare m n = Comparable.le Nat.compare n m
   := Comparable.order.transposition.
 
@@ -708,138 +708,138 @@ Definition data_all_computes_comparable_ge_refusal
   := Identity.reflexivity _.
 
 Definition data_all_delivers_nat_tests
-  : forall (m : Nat) (n : Nat) . Nat.gt m n = Nat.lt n m /\ Nat.ge m n = Nat.le n m
+  : forall (m : Nat) (n : Nat), Nat.gt m n = Nat.lt n m /\ Nat.ge m n = Nat.le n m
   := fun (m : Nat) (n : Nat) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_nat0_tests
-  : forall (m : Nat0) (n : Nat0) . Nat0.gt m n = Nat0.lt n m /\ Nat0.ge m n = Nat0.le n m
+  : forall (m : Nat0) (n : Nat0), Nat0.gt m n = Nat0.lt n m /\ Nat0.ge m n = Nat0.le n m
   := fun (m : Nat0) (n : Nat0) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_integer_tests
-  : forall (m : Integer) (n : Integer) .
+  : forall (m : Integer) (n : Integer),
       Integer.gt m n = Integer.lt n m /\ Integer.ge m n = Integer.le n m
   := fun (m : Integer) (n : Integer) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_rational_tests
-  : forall (m : Rational) (n : Rational) .
+  : forall (m : Rational) (n : Rational),
       Rational.gt m n = Rational.lt n m /\ Rational.ge m n = Rational.le n m
   := fun (m : Rational) (n : Rational) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_bin_tests
-  : forall (m : Bin) (n : Bin) . Bin.gt m n = Bin.lt n m /\ Bin.ge m n = Bin.le n m
+  : forall (m : Bin) (n : Bin), Bin.gt m n = Bin.lt n m /\ Bin.ge m n = Bin.le n m
   := fun (m : Bin) (n : Bin) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_bin0_tests
-  : forall (m : Bin0) (n : Bin0) . Bin0.gt m n = Bin0.lt n m /\ Bin0.ge m n = Bin0.le n m
+  : forall (m : Bin0) (n : Bin0), Bin0.gt m n = Bin0.lt n m /\ Bin0.ge m n = Bin0.le n m
   := fun (m : Bin0) (n : Bin0) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_signed_bin_tests
-  : forall (m : SignedBin) (n : SignedBin) .
+  : forall (m : SignedBin) (n : SignedBin),
       SignedBin.gt m n = SignedBin.lt n m /\ SignedBin.ge m n = SignedBin.le n m
   := fun (m : SignedBin) (n : SignedBin) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_uint8_tests
-  : forall (m : UInt8) (n : UInt8) . UInt8.gt m n = UInt8.lt n m /\ UInt8.ge m n = UInt8.le n m
+  : forall (m : UInt8) (n : UInt8), UInt8.gt m n = UInt8.lt n m /\ UInt8.ge m n = UInt8.le n m
   := fun (m : UInt8) (n : UInt8) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_uint16_tests
-  : forall (m : UInt16) (n : UInt16) .
+  : forall (m : UInt16) (n : UInt16),
       UInt16.gt m n = UInt16.lt n m /\ UInt16.ge m n = UInt16.le n m
   := fun (m : UInt16) (n : UInt16) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_uint32_tests
-  : forall (m : UInt32) (n : UInt32) .
+  : forall (m : UInt32) (n : UInt32),
       UInt32.gt m n = UInt32.lt n m /\ UInt32.ge m n = UInt32.le n m
   := fun (m : UInt32) (n : UInt32) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_uint64_tests
-  : forall (m : UInt64) (n : UInt64) .
+  : forall (m : UInt64) (n : UInt64),
       UInt64.gt m n = UInt64.lt n m /\ UInt64.ge m n = UInt64.le n m
   := fun (m : UInt64) (n : UInt64) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_int8_tests
-  : forall (m : Int8) (n : Int8) . Int8.gt m n = Int8.lt n m /\ Int8.ge m n = Int8.le n m
+  : forall (m : Int8) (n : Int8), Int8.gt m n = Int8.lt n m /\ Int8.ge m n = Int8.le n m
   := fun (m : Int8) (n : Int8) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_int16_tests
-  : forall (m : Int16) (n : Int16) . Int16.gt m n = Int16.lt n m /\ Int16.ge m n = Int16.le n m
+  : forall (m : Int16) (n : Int16), Int16.gt m n = Int16.lt n m /\ Int16.ge m n = Int16.le n m
   := fun (m : Int16) (n : Int16) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_int32_tests
-  : forall (m : Int32) (n : Int32) . Int32.gt m n = Int32.lt n m /\ Int32.ge m n = Int32.le n m
+  : forall (m : Int32) (n : Int32), Int32.gt m n = Int32.lt n m /\ Int32.ge m n = Int32.le n m
   := fun (m : Int32) (n : Int32) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_int64_tests
-  : forall (m : Int64) (n : Int64) . Int64.gt m n = Int64.lt n m /\ Int64.ge m n = Int64.le n m
+  : forall (m : Int64) (n : Int64), Int64.gt m n = Int64.lt n m /\ Int64.ge m n = Int64.le n m
   := fun (m : Int64) (n : Int64) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_ascii_tests
-  : forall (m : Ascii) (n : Ascii) . Ascii.gt m n = Ascii.lt n m /\ Ascii.ge m n = Ascii.le n m
+  : forall (m : Ascii) (n : Ascii), Ascii.gt m n = Ascii.lt n m /\ Ascii.ge m n = Ascii.le n m
   := fun (m : Ascii) (n : Ascii) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_ascii_str_tests
-  : forall (m : AsciiStr) (n : AsciiStr) .
+  : forall (m : AsciiStr) (n : AsciiStr),
       AsciiStr.gt m n = AsciiStr.lt n m /\ AsciiStr.ge m n = AsciiStr.le n m
   := fun (m : AsciiStr) (n : AsciiStr) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_utf8_tests
-  : forall (m : Utf8) (n : Utf8) . Utf8.gt m n = Utf8.lt n m /\ Utf8.ge m n = Utf8.le n m
+  : forall (m : Utf8) (n : Utf8), Utf8.gt m n = Utf8.lt n m /\ Utf8.ge m n = Utf8.le n m
   := fun (m : Utf8) (n : Utf8) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_utf8_str_tests
-  : forall (m : Utf8Str) (n : Utf8Str) .
+  : forall (m : Utf8Str) (n : Utf8Str),
       Utf8Str.gt m n = Utf8Str.lt n m /\ Utf8Str.ge m n = Utf8Str.le n m
   := fun (m : Utf8Str) (n : Utf8Str) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_kleene3_tests
-  : forall (m : Kleene3) (n : Kleene3) .
+  : forall (m : Kleene3) (n : Kleene3),
       Kleene3.gt m n = Kleene3.lt n m /\ Kleene3.ge m n = Kleene3.le n m
   := fun (m : Kleene3) (n : Kleene3) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_month_tests
-  : forall (m : Month) (n : Month) . Month.gt m n = Month.lt n m /\ Month.ge m n = Month.le n m
+  : forall (m : Month) (n : Month), Month.gt m n = Month.lt n m /\ Month.ge m n = Month.le n m
   := fun (m : Month) (n : Month) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_date_tests
-  : forall (m : Date) (n : Date) . Date.gt m n = Date.lt n m /\ Date.ge m n = Date.le n m
+  : forall (m : Date) (n : Date), Date.gt m n = Date.lt n m /\ Date.ge m n = Date.le n m
   := fun (m : Date) (n : Date) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_weekday_tests
-  : forall (m : Weekday) (n : Weekday) .
+  : forall (m : Weekday) (n : Weekday),
       Weekday.gt m n = Weekday.lt n m /\ Weekday.ge m n = Weekday.le n m
   := fun (m : Weekday) (n : Weekday) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_iso_week_date_tests
-  : forall (m : IsoWeekDate) (n : IsoWeekDate) .
+  : forall (m : IsoWeekDate) (n : IsoWeekDate),
       IsoWeekDate.gt m n = IsoWeekDate.lt n m /\ IsoWeekDate.ge m n = IsoWeekDate.le n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
        conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
 
 Definition data_all_delivers_rational_eq_min_max
-  : forall (m : Rational) (n : Rational) .
+  : forall (m : Rational) (n : Rational),
       (Rational.eq m n = true <-> m = n)
       /\ Rational.min m n = Rational.min n m /\ Rational.max m n = Rational.max n m
   := fun (m : Rational) (n : Rational) .
@@ -847,7 +847,7 @@ Definition data_all_delivers_rational_eq_min_max
          (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
 
 Definition data_all_delivers_kleene3_eq_min_max
-  : forall (m : Kleene3) (n : Kleene3) .
+  : forall (m : Kleene3) (n : Kleene3),
       (Kleene3.eq m n = true <-> m = n)
       /\ Kleene3.min m n = Kleene3.min n m /\ Kleene3.max m n = Kleene3.max n m
   := fun (m : Kleene3) (n : Kleene3) .
@@ -855,7 +855,7 @@ Definition data_all_delivers_kleene3_eq_min_max
          (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
 
 Definition data_all_delivers_month_eq_min_max
-  : forall (m : Month) (n : Month) .
+  : forall (m : Month) (n : Month),
       (Month.eq m n = true <-> m = n)
       /\ Month.min m n = Month.min n m /\ Month.max m n = Month.max n m
   := fun (m : Month) (n : Month) .
@@ -863,7 +863,7 @@ Definition data_all_delivers_month_eq_min_max
          (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
 
 Definition data_all_delivers_date_eq_min_max
-  : forall (m : Date) (n : Date) .
+  : forall (m : Date) (n : Date),
       (Date.eq m n = true <-> m = n)
       /\ Date.min m n = Date.min n m /\ Date.max m n = Date.max n m
   := fun (m : Date) (n : Date) .
@@ -871,7 +871,7 @@ Definition data_all_delivers_date_eq_min_max
          (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
 
 Definition data_all_delivers_weekday_eq_min_max
-  : forall (m : Weekday) (n : Weekday) .
+  : forall (m : Weekday) (n : Weekday),
       (Weekday.eq m n = true <-> m = n)
       /\ Weekday.min m n = Weekday.min n m /\ Weekday.max m n = Weekday.max n m
   := fun (m : Weekday) (n : Weekday) .
@@ -879,7 +879,7 @@ Definition data_all_delivers_weekday_eq_min_max
          (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
 
 Definition data_all_delivers_iso_week_date_eq_min_max
-  : forall (m : IsoWeekDate) (n : IsoWeekDate) .
+  : forall (m : IsoWeekDate) (n : IsoWeekDate),
       (IsoWeekDate.eq m n = true <-> m = n)
       /\ IsoWeekDate.min m n = IsoWeekDate.min n m
       /\ IsoWeekDate.max m n = IsoWeekDate.max n m
@@ -888,64 +888,64 @@ Definition data_all_delivers_iso_week_date_eq_min_max
          (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
 
 Definition data_all_delivers_discernible_equivalence_reflection
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
       Discernible.equivalent a b = true <-> a = b
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.equivalence.reflection.
 
 Definition data_all_delivers_discernible_equivalence_reflexivity
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A),
       Discernible.equivalent a a = true
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.equivalence.reflexivity.
 
 Definition data_all_delivers_discernible_equivalence_refutation
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
       Discernible.equivalent a b = false <-> ~ (a = b)
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.equivalence.refutation.
 
 Definition data_all_delivers_discernible_equivalence_symmetry
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
       Discernible.equivalent a b = Discernible.equivalent b a
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.equivalence.symmetry.
 
 Definition data_all_delivers_discernible_discernment_complement
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
       Discernible.discern a b = Bool.negate (Discernible.equivalent a b)
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.discernment.complement.
 
 Definition data_all_delivers_discernible_discernment_reflection
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
       Discernible.discern a b = true <-> ~ (a = b)
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.discernment.reflection.
 
 Definition data_all_delivers_discernible_discernment_refutation
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A) .
+  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
       Discernible.discern a b = false <-> a = b
   := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
        Discernible.discernment.refutation.
 
 Definition data_all_delivers_bool_conjunction_truth_specification
-  : forall (b1 : Bool) (b2 : Bool) . Bool.and b1 b2 = true <-> b1 = true /\ b2 = true
+  : forall (b1 : Bool) (b2 : Bool), Bool.and b1 b2 = true <-> b1 = true /\ b2 = true
   := Bool.conjunction.truth.specification.
 
 Definition data_all_delivers_list_test_local_reflection
-  : forall (A : Type) (tester : A -> A -> Bool) (l : List A) .
-      List.All (fun (a : A) . forall (b : A) . tester a b = true <-> a = b) l ->
-      forall (m : List A) . List.test tester l m = true <-> l = m
+  : forall (A : Type) (tester : A -> A -> Bool) (l : List A),
+      List.All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
+      forall (m : List A), List.test tester l m = true <-> l = m
   := @List.test.local.reflection.
 
 Definition data_all_delivers_product_test_local_reflection
-  : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) * (B -> B -> Bool)) (p : A * B) .
-      (forall (a : A) .
+  : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) * (B -> B -> Bool)) (p : A * B),
+      (forall (a : A),
         Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
-      (forall (b : B) .
+      (forall (b : B),
         Product.second tester (Product.second p) b = true <-> Product.second p = b) ->
-      forall (q : A * B) . Product.test tester p q = true <-> p = q
+      forall (q : A * B), Product.test tester p q = true <-> p = q
   := @Product.test.local.reflection.
 
 Definition data_all_computes_equivalent_of_two_numbers
@@ -977,219 +977,219 @@ Definition data_all_computes_equivalent_of_two_options
   := Identity.reflexivity _.
 
 Definition data_all_delivers_bool_discernible
-  : forall (a : Bool) (b : Bool) .
+  : forall (a : Bool) (b : Bool),
       (Bool.equivalent a b = true <-> a = b) /\ (Bool.discern a b = true <-> ~ (a = b))
   := fun (a : Bool) (b : Bool) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_comparison_discernible
-  : forall (a : Comparison) (b : Comparison) .
+  : forall (a : Comparison) (b : Comparison),
       (Comparison.equivalent a b = true <-> a = b)
       /\ (Comparison.discern a b = true <-> ~ (a = b))
   := fun (a : Comparison) (b : Comparison) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_unit_discernible
-  : forall (a : Unit) (b : Unit) .
+  : forall (a : Unit) (b : Unit),
       (Unit.equivalent a b = true <-> a = b) /\ (Unit.discern a b = true <-> ~ (a = b))
   := fun (a : Unit) (b : Unit) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_empty_discernible
-  : forall (a : Empty) (b : Empty) .
+  : forall (a : Empty) (b : Empty),
       (Empty.equivalent a b = true <-> a = b) /\ (Empty.discern a b = true <-> ~ (a = b))
   := fun (a : Empty) (b : Empty) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_endian_discernible
-  : forall (a : Endian) (b : Endian) .
+  : forall (a : Endian) (b : Endian),
       (Endian.equivalent a b = true <-> a = b) /\ (Endian.discern a b = true <-> ~ (a = b))
   := fun (a : Endian) (b : Endian) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_bit_discernible
-  : forall (a : Bit) (b : Bit) .
+  : forall (a : Bit) (b : Bit),
       (Bit.equivalent a b = true <-> a = b) /\ (Bit.discern a b = true <-> ~ (a = b))
   := fun (a : Bit) (b : Bit) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_byte_discernible
-  : forall (a : Byte) (b : Byte) .
+  : forall (a : Byte) (b : Byte),
       (Byte.equivalent a b = true <-> a = b) /\ (Byte.discern a b = true <-> ~ (a = b))
   := fun (a : Byte) (b : Byte) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_hword_discernible
-  : forall (a : HWord) (b : HWord) .
+  : forall (a : HWord) (b : HWord),
       (HWord.equivalent a b = true <-> a = b) /\ (HWord.discern a b = true <-> ~ (a = b))
   := fun (a : HWord) (b : HWord) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_word_discernible
-  : forall (a : Word) (b : Word) .
+  : forall (a : Word) (b : Word),
       (Word.equivalent a b = true <-> a = b) /\ (Word.discern a b = true <-> ~ (a = b))
   := fun (a : Word) (b : Word) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_dword_discernible
-  : forall (a : DWord) (b : DWord) .
+  : forall (a : DWord) (b : DWord),
       (DWord.equivalent a b = true <-> a = b) /\ (DWord.discern a b = true <-> ~ (a = b))
   := fun (a : DWord) (b : DWord) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_qword_discernible
-  : forall (a : QWord) (b : QWord) .
+  : forall (a : QWord) (b : QWord),
       (QWord.equivalent a b = true <-> a = b) /\ (QWord.discern a b = true <-> ~ (a = b))
   := fun (a : QWord) (b : QWord) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_source_byte_discernible
-  : forall (a : SourceByte) (b : SourceByte) .
+  : forall (a : SourceByte) (b : SourceByte),
       (SourceByte.equivalent a b = true <-> a = b)
       /\ (SourceByte.discern a b = true <-> ~ (a = b))
   := fun (a : SourceByte) (b : SourceByte) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_nat_discernible
-  : forall (a : Nat) (b : Nat) .
+  : forall (a : Nat) (b : Nat),
       (Nat.equivalent a b = true <-> a = b) /\ (Nat.discern a b = true <-> ~ (a = b))
   := fun (a : Nat) (b : Nat) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_nat0_discernible
-  : forall (a : Nat0) (b : Nat0) .
+  : forall (a : Nat0) (b : Nat0),
       (Nat0.equivalent a b = true <-> a = b) /\ (Nat0.discern a b = true <-> ~ (a = b))
   := fun (a : Nat0) (b : Nat0) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_integer_discernible
-  : forall (a : Integer) (b : Integer) .
+  : forall (a : Integer) (b : Integer),
       (Integer.equivalent a b = true <-> a = b) /\ (Integer.discern a b = true <-> ~ (a = b))
   := fun (a : Integer) (b : Integer) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_rational_discernible
-  : forall (a : Rational) (b : Rational) .
+  : forall (a : Rational) (b : Rational),
       (Rational.equivalent a b = true <-> a = b) /\ (Rational.discern a b = true <-> ~ (a = b))
   := fun (a : Rational) (b : Rational) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_bin_discernible
-  : forall (a : Bin) (b : Bin) .
+  : forall (a : Bin) (b : Bin),
       (Bin.equivalent a b = true <-> a = b) /\ (Bin.discern a b = true <-> ~ (a = b))
   := fun (a : Bin) (b : Bin) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_bin0_discernible
-  : forall (a : Bin0) (b : Bin0) .
+  : forall (a : Bin0) (b : Bin0),
       (Bin0.equivalent a b = true <-> a = b) /\ (Bin0.discern a b = true <-> ~ (a = b))
   := fun (a : Bin0) (b : Bin0) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_signed_bin_discernible
-  : forall (a : SignedBin) (b : SignedBin) .
+  : forall (a : SignedBin) (b : SignedBin),
       (SignedBin.equivalent a b = true <-> a = b) /\ (SignedBin.discern a b = true <-> ~ (a = b))
   := fun (a : SignedBin) (b : SignedBin) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_uint8_discernible
-  : forall (a : UInt8) (b : UInt8) .
+  : forall (a : UInt8) (b : UInt8),
       (UInt8.equivalent a b = true <-> a = b) /\ (UInt8.discern a b = true <-> ~ (a = b))
   := fun (a : UInt8) (b : UInt8) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_uint16_discernible
-  : forall (a : UInt16) (b : UInt16) .
+  : forall (a : UInt16) (b : UInt16),
       (UInt16.equivalent a b = true <-> a = b) /\ (UInt16.discern a b = true <-> ~ (a = b))
   := fun (a : UInt16) (b : UInt16) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_uint32_discernible
-  : forall (a : UInt32) (b : UInt32) .
+  : forall (a : UInt32) (b : UInt32),
       (UInt32.equivalent a b = true <-> a = b) /\ (UInt32.discern a b = true <-> ~ (a = b))
   := fun (a : UInt32) (b : UInt32) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_uint64_discernible
-  : forall (a : UInt64) (b : UInt64) .
+  : forall (a : UInt64) (b : UInt64),
       (UInt64.equivalent a b = true <-> a = b) /\ (UInt64.discern a b = true <-> ~ (a = b))
   := fun (a : UInt64) (b : UInt64) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_int8_discernible
-  : forall (a : Int8) (b : Int8) .
+  : forall (a : Int8) (b : Int8),
       (Int8.equivalent a b = true <-> a = b) /\ (Int8.discern a b = true <-> ~ (a = b))
   := fun (a : Int8) (b : Int8) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_int16_discernible
-  : forall (a : Int16) (b : Int16) .
+  : forall (a : Int16) (b : Int16),
       (Int16.equivalent a b = true <-> a = b) /\ (Int16.discern a b = true <-> ~ (a = b))
   := fun (a : Int16) (b : Int16) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_int32_discernible
-  : forall (a : Int32) (b : Int32) .
+  : forall (a : Int32) (b : Int32),
       (Int32.equivalent a b = true <-> a = b) /\ (Int32.discern a b = true <-> ~ (a = b))
   := fun (a : Int32) (b : Int32) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_int64_discernible
-  : forall (a : Int64) (b : Int64) .
+  : forall (a : Int64) (b : Int64),
       (Int64.equivalent a b = true <-> a = b) /\ (Int64.discern a b = true <-> ~ (a = b))
   := fun (a : Int64) (b : Int64) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_ascii_discernible
-  : forall (a : Ascii) (b : Ascii) .
+  : forall (a : Ascii) (b : Ascii),
       (Ascii.equivalent a b = true <-> a = b) /\ (Ascii.discern a b = true <-> ~ (a = b))
   := fun (a : Ascii) (b : Ascii) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_ascii_str_discernible
-  : forall (a : AsciiStr) (b : AsciiStr) .
+  : forall (a : AsciiStr) (b : AsciiStr),
       (AsciiStr.equivalent a b = true <-> a = b) /\ (AsciiStr.discern a b = true <-> ~ (a = b))
   := fun (a : AsciiStr) (b : AsciiStr) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_utf8_discernible
-  : forall (a : Utf8) (b : Utf8) .
+  : forall (a : Utf8) (b : Utf8),
       (Utf8.equivalent a b = true <-> a = b) /\ (Utf8.discern a b = true <-> ~ (a = b))
   := fun (a : Utf8) (b : Utf8) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_utf8_str_discernible
-  : forall (a : Utf8Str) (b : Utf8Str) .
+  : forall (a : Utf8Str) (b : Utf8Str),
       (Utf8Str.equivalent a b = true <-> a = b) /\ (Utf8Str.discern a b = true <-> ~ (a = b))
   := fun (a : Utf8Str) (b : Utf8Str) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_kleene3_discernible
-  : forall (a : Kleene3) (b : Kleene3) .
+  : forall (a : Kleene3) (b : Kleene3),
       (Kleene3.equivalent a b = true <-> a = b) /\ (Kleene3.discern a b = true <-> ~ (a = b))
   := fun (a : Kleene3) (b : Kleene3) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_month_discernible
-  : forall (a : Month) (b : Month) .
+  : forall (a : Month) (b : Month),
       (Month.equivalent a b = true <-> a = b) /\ (Month.discern a b = true <-> ~ (a = b))
   := fun (a : Month) (b : Month) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_weekday_discernible
-  : forall (a : Weekday) (b : Weekday) .
+  : forall (a : Weekday) (b : Weekday),
       (Weekday.equivalent a b = true <-> a = b) /\ (Weekday.discern a b = true <-> ~ (a = b))
   := fun (a : Weekday) (b : Weekday) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_date_discernible
-  : forall (a : Date) (b : Date) .
+  : forall (a : Date) (b : Date),
       (Date.equivalent a b = true <-> a = b) /\ (Date.discern a b = true <-> ~ (a = b))
   := fun (a : Date) (b : Date) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_iso_week_date_discernible
-  : forall (a : IsoWeekDate) (b : IsoWeekDate) .
+  : forall (a : IsoWeekDate) (b : IsoWeekDate),
       (IsoWeekDate.equivalent a b = true <-> a = b)
       /\ (IsoWeekDate.discern a b = true <-> ~ (a = b))
   := fun (a : IsoWeekDate) (b : IsoWeekDate) .
@@ -1197,7 +1197,7 @@ Definition data_all_delivers_iso_week_date_discernible
 
 Definition data_all_delivers_list_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : List A) (b : List A) .
+        (a : List A) (b : List A),
       (List.equivalent a b = true <-> a = b) /\ (List.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
         (a : List A) (b : List A) .
@@ -1205,7 +1205,7 @@ Definition data_all_delivers_list_discernible
 
 Definition data_all_delivers_non_empty_list_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : NonEmptyList A) (b : NonEmptyList A) .
+        (a : NonEmptyList A) (b : NonEmptyList A),
       (NonEmptyList.equivalent a b = true <-> a = b)
       /\ (NonEmptyList.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
@@ -1214,7 +1214,7 @@ Definition data_all_delivers_non_empty_list_discernible
 
 Definition data_all_delivers_option_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : Option A) (b : Option A) .
+        (a : Option A) (b : Option A),
       (Option.equivalent a b = true <-> a = b) /\ (Option.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
         (a : Option A) (b : Option A) .
@@ -1222,7 +1222,7 @@ Definition data_all_delivers_option_discernible
 
 Definition data_all_delivers_binary_tree_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : BinaryTree A) (b : BinaryTree A) .
+        (a : BinaryTree A) (b : BinaryTree A),
       (BinaryTree.equivalent a b = true <-> a = b)
       /\ (BinaryTree.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
@@ -1231,7 +1231,7 @@ Definition data_all_delivers_binary_tree_discernible
 
 Definition data_all_delivers_avl_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : AVL A) (b : AVL A) .
+        (a : AVL A) (b : AVL A),
       (AVL.equivalent a b = true <-> a = b) /\ (AVL.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
         (a : AVL A) (b : AVL A) .
@@ -1239,7 +1239,7 @@ Definition data_all_delivers_avl_discernible
 
 Definition data_all_delivers_sorted_set_discernible
   : forall (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-        (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp) .
+        (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp),
       (SortedSet.equivalent a b = true <-> a = b)
       /\ (SortedSet.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
@@ -1250,7 +1250,7 @@ Definition data_all_delivers_product_discernible
   : forall (A : Type) (B : Type)
         (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
         (DA : Discernible first_tester) (DB : Discernible second_tester)
-        (a : A * B) (b : A * B) .
+        (a : A * B) (b : A * B),
       (Product.equivalent a b = true <-> a = b) /\ (Product.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (B : Type)
         (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
@@ -1262,7 +1262,7 @@ Definition data_all_delivers_coproduct_discernible
   : forall (A : Type) (B : Type)
         (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
         (DA : Discernible left_tester) (DB : Discernible right_tester)
-        (a : Coproduct A B) (b : Coproduct A B) .
+        (a : Coproduct A B) (b : Coproduct A B),
       (Coproduct.equivalent a b = true <-> a = b)
       /\ (Coproduct.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (B : Type)
@@ -1272,23 +1272,23 @@ Definition data_all_delivers_coproduct_discernible
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_decimal_digits_induction
-  : forall (P : Numeral.Decimal.Digits -> Prop) .
+  : forall (P : Numeral.Decimal.Digits -> Prop),
       P Numeral.Decimal.Digits.End ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Zero d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.One d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Two d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Three d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Four d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Five d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Six d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Seven d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Eight d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d -> P (Numeral.Decimal.Digits.Nine d)) ->
-      (forall (d : Numeral.Decimal.Digits) . P d)
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Zero d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.One d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Two d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Three d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Four d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Five d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Six d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Seven d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Eight d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Nine d)) ->
+      (forall (d : Numeral.Decimal.Digits), P d)
   := Numeral.Decimal.Digits.induction.
 
 Definition data_all_delivers_numeral_hexadecimal_digits_test_reflection
-  : forall (d1 : Numeral.Hexadecimal.Digits) (d2 : Numeral.Hexadecimal.Digits) .
+  : forall (d1 : Numeral.Hexadecimal.Digits) (d2 : Numeral.Hexadecimal.Digits),
       Numeral.Hexadecimal.Digits.test d1 d2 = true <-> d1 = d2
   := Numeral.Hexadecimal.Digits.test.reflection.
 
@@ -1306,63 +1306,63 @@ Definition data_all_computes_numeral_discern_of_two_spellings
   := Identity.reflexivity _.
 
 Definition data_all_delivers_numeral_decimal_digits_discernible
-  : forall (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits) .
+  : forall (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits),
       (Numeral.Decimal.Digits.equivalent a b = true <-> a = b)
       /\ (Numeral.Decimal.Digits.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_decimal_signed_discernible
-  : forall (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed) .
+  : forall (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed),
       (Numeral.Decimal.Signed.equivalent a b = true <-> a = b)
       /\ (Numeral.Decimal.Signed.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_decimal_fractional_discernible
-  : forall (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional) .
+  : forall (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional),
       (Numeral.Decimal.Fractional.equivalent a b = true <-> a = b)
       /\ (Numeral.Decimal.Fractional.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_hexadecimal_digits_discernible
-  : forall (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits) .
+  : forall (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits),
       (Numeral.Hexadecimal.Digits.equivalent a b = true <-> a = b)
       /\ (Numeral.Hexadecimal.Digits.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_hexadecimal_signed_discernible
-  : forall (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed) .
+  : forall (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed),
       (Numeral.Hexadecimal.Signed.equivalent a b = true <-> a = b)
       /\ (Numeral.Hexadecimal.Signed.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_hexadecimal_fractional_discernible
-  : forall (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional) .
+  : forall (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional),
       (Numeral.Hexadecimal.Fractional.equivalent a b = true <-> a = b)
       /\ (Numeral.Hexadecimal.Fractional.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_unsigned_discernible
-  : forall (a : Numeral.Unsigned) (b : Numeral.Unsigned) .
+  : forall (a : Numeral.Unsigned) (b : Numeral.Unsigned),
       (Numeral.Unsigned.equivalent a b = true <-> a = b)
       /\ (Numeral.Unsigned.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Unsigned) (b : Numeral.Unsigned) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_signed_discernible
-  : forall (a : Numeral.Signed) (b : Numeral.Signed) .
+  : forall (a : Numeral.Signed) (b : Numeral.Signed),
       (Numeral.Signed.equivalent a b = true <-> a = b)
       /\ (Numeral.Signed.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Signed) (b : Numeral.Signed) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_fractional_discernible
-  : forall (a : Numeral.Fractional) (b : Numeral.Fractional) .
+  : forall (a : Numeral.Fractional) (b : Numeral.Fractional),
       (Numeral.Fractional.equivalent a b = true <-> a = b)
       /\ (Numeral.Fractional.discern a b = true <-> ~ (a = b))
   := fun (a : Numeral.Fractional) (b : Numeral.Fractional) .
@@ -1381,89 +1381,89 @@ Definition data_all_delivers_json
          :: [])%list.
 
 Definition data_all_delivers_json_induction
-  : forall (P : Json -> Prop) .
+  : forall (P : Json -> Prop),
       P Json.Null ->
-      (forall (b : Bool) . P (Json.Boolean b)) ->
-      (forall (mantissa : SignedBin) (exponent : SignedBin) .
+      (forall (b : Bool), P (Json.Boolean b)) ->
+      (forall (mantissa : SignedBin) (exponent : SignedBin),
         P (Json.Number mantissa exponent)) ->
-      (forall (s : Utf8Str) . P (Json.String s)) ->
-      (forall (l : List Json) . List.All P l -> P (Json.Array l)) ->
-      (forall (l : List (Utf8Str * Json)) .
+      (forall (s : Utf8Str), P (Json.String s)) ->
+      (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
+      (forall (l : List (Utf8Str * Json)),
         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) ->
-      (forall (j : Json) . P j)
+      (forall (j : Json), P j)
   := Json.induction.
 
 Definition data_all_delivers_json_classification_null_specification
-  : forall (j : Json) . Json.is_null j = true <-> j = Json.Null
+  : forall (j : Json), Json.is_null j = true <-> j = Json.Null
   := Json.classification.null.specification.
 
 Definition data_all_delivers_json_classification_boolean_specification
-  : forall (j : Json) . Json.is_boolean j = true <-> forsome (b : Bool) . j = Json.Boolean b
+  : forall (j : Json), Json.is_boolean j = true <-> forsome (b : Bool), j = Json.Boolean b
   := Json.classification.boolean.specification.
 
 Definition data_all_delivers_json_classification_number_specification
-  : forall (j : Json) .
+  : forall (j : Json),
       Json.is_number j = true
-      <-> forsome (mantissa : SignedBin) (exponent : SignedBin) .
+      <-> forsome (mantissa : SignedBin) (exponent : SignedBin),
             j = Json.Number mantissa exponent
   := Json.classification.number.specification.
 
 Definition data_all_delivers_json_classification_string_specification
-  : forall (j : Json) . Json.is_string j = true <-> forsome (s : Utf8Str) . j = Json.String s
+  : forall (j : Json), Json.is_string j = true <-> forsome (s : Utf8Str), j = Json.String s
   := Json.classification.string.specification.
 
 Definition data_all_delivers_json_classification_array_specification
-  : forall (j : Json) . Json.is_array j = true <-> forsome (l : List Json) . j = Json.Array l
+  : forall (j : Json), Json.is_array j = true <-> forsome (l : List Json), j = Json.Array l
   := Json.classification.array.specification.
 
 Definition data_all_delivers_json_classification_object_specification
-  : forall (j : Json) .
-      Json.is_object j = true <-> forsome (l : List (Utf8Str * Json)) . j = Json.Object l
+  : forall (j : Json),
+      Json.is_object j = true <-> forsome (l : List (Utf8Str * Json)), j = Json.Object l
   := Json.classification.object.specification.
 
 Definition data_all_delivers_json_boolean_injectivity
-  : forall (b1 : Bool) (b2 : Bool) . Json.Boolean b1 = Json.Boolean b2 -> b1 = b2
+  : forall (b1 : Bool) (b2 : Bool), Json.Boolean b1 = Json.Boolean b2 -> b1 = b2
   := @Json.boolean.injectivity.
 
 Definition data_all_delivers_json_boolean_specification
-  : forall (j : Json) (b : Bool) . Json.boolean j = Some b <-> j = Json.Boolean b
+  : forall (j : Json) (b : Bool), Json.boolean j = Some b <-> j = Json.Boolean b
   := Json.boolean.specification.
 
 Definition data_all_delivers_json_number_injectivity
   : forall (mantissa1 : SignedBin) (exponent1 : SignedBin)
-        (mantissa2 : SignedBin) (exponent2 : SignedBin) .
+        (mantissa2 : SignedBin) (exponent2 : SignedBin),
       Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2 ->
       mantissa1 = mantissa2 /\ exponent1 = exponent2
   := @Json.number.injectivity.
 
 Definition data_all_delivers_json_number_specification
-  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin) .
+  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin),
       Json.number j = Some (mantissa, exponent)%product <-> j = Json.Number mantissa exponent
   := Json.number.specification.
 
 Definition data_all_delivers_json_string_injectivity
-  : forall (s1 : Utf8Str) (s2 : Utf8Str) . Json.String s1 = Json.String s2 -> s1 = s2
+  : forall (s1 : Utf8Str) (s2 : Utf8Str), Json.String s1 = Json.String s2 -> s1 = s2
   := @Json.string.injectivity.
 
 Definition data_all_delivers_json_string_specification
-  : forall (j : Json) (s : Utf8Str) . Json.string j = Some s <-> j = Json.String s
+  : forall (j : Json) (s : Utf8Str), Json.string j = Some s <-> j = Json.String s
   := Json.string.specification.
 
 Definition data_all_delivers_json_array_injectivity
-  : forall (l1 : List Json) (l2 : List Json) . Json.Array l1 = Json.Array l2 -> l1 = l2
+  : forall (l1 : List Json) (l2 : List Json), Json.Array l1 = Json.Array l2 -> l1 = l2
   := @Json.array.injectivity.
 
 Definition data_all_delivers_json_array_specification
-  : forall (j : Json) (l : List Json) . Json.array j = Some l <-> j = Json.Array l
+  : forall (j : Json) (l : List Json), Json.array j = Some l <-> j = Json.Array l
   := Json.array.specification.
 
 Definition data_all_delivers_json_object_injectivity
-  : forall (l1 : List (Utf8Str * Json)) (l2 : List (Utf8Str * Json)) .
+  : forall (l1 : List (Utf8Str * Json)) (l2 : List (Utf8Str * Json)),
       Json.Object l1 = Json.Object l2 -> l1 = l2
   := @Json.object.injectivity.
 
 Definition data_all_delivers_json_object_specification
-  : forall (j : Json) (l : List (Utf8Str * Json)) .
+  : forall (j : Json) (l : List (Utf8Str * Json)),
       Json.object j = Some l <-> j = Json.Object l
   := Json.object.specification.
 
@@ -1546,11 +1546,11 @@ Definition data_all_delivers_json_object_of_an_object
   := Identity.reflexivity _.
 
 Definition data_all_delivers_json_test_reflection
-  : forall (j : Json) (k : Json) . Json.test j k = true <-> j = k
+  : forall (j : Json) (k : Json), Json.test j k = true <-> j = k
   := Json.test.reflection.
 
 Definition data_all_delivers_json_discernible
-  : forall (a : Json) (b : Json) .
+  : forall (a : Json) (b : Json),
       (Json.equivalent a b = true <-> a = b) /\ (Json.discern a b = true <-> ~ (a = b))
   := fun (a : Json) (b : Json) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
@@ -1634,20 +1634,20 @@ Definition data_all_computes_json_to_utf8_str_of_a_character_past_ascii
   := Identity.reflexivity _.
 
 Definition data_all_delivers_json_reading_digits_inversion
-  : forall (d : Numeral.Decimal.Digits) (l : List Utf8) .
+  : forall (d : Numeral.Decimal.Digits) (l : List Utf8),
       Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       Json.read_digits (Utf8Str.to_list (Utf8Str.from_decimal d) ++ l)%list = (d, l)%product
   := Json.reading.digits.inversion.
 
 Definition data_all_delivers_json_reading_integer_inversion
-  : forall (p : Bin) (l : List Utf8) .
+  : forall (p : Bin) (l : List Utf8),
       Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       Json.read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ l)%list
       = Some (Bin.to_decimal p, l)%product
   := Json.reading.integer.inversion.
 
 Definition data_all_delivers_json_reading_number_inversion
-  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8) .
+  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
       Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       Json.read_fraction l = Some (None, l)%product ->
       Json.read_exponent l = Some (SignedBin.Zero, l)%product ->
@@ -1656,14 +1656,14 @@ Definition data_all_delivers_json_reading_number_inversion
   := Json.reading.number.inversion.
 
 Definition data_all_delivers_json_reading_character_inversion
-  : forall (c : Utf8) (l : List Utf8) .
+  : forall (c : Utf8) (l : List Utf8),
       Json.read_characters (Utf8Str.to_list (Json.escape c) ++ l)%list
       = Option.map (Product.map_first (fun (s : List Utf8) . (c :: s)%list))
           (Json.read_characters l)
   := Json.reading.character.inversion.
 
 Definition data_all_delivers_json_reading_characters_inversion
-  : forall (cs : List Utf8) (l : List Utf8) .
+  : forall (cs : List Utf8) (l : List Utf8),
       Json.read_characters
         (Utf8Str.to_list
           (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (Json.escape c ++ rest)%u8)
@@ -1673,84 +1673,84 @@ Definition data_all_delivers_json_reading_characters_inversion
   := Json.reading.characters.inversion.
 
 Definition data_all_delivers_json_reading_string_inversion
-  : forall (s : Utf8Str) (l : List Utf8) .
+  : forall (s : Utf8Str) (l : List Utf8),
       Json.read_string (Utf8Str.to_list (Json.quote s) ++ l)%list = Some (s, l)%product
   := Json.reading.string.inversion.
 
 Definition data_all_delivers_json_fuel_unfolding
-  : forall (f : Nat) (c : Utf8) (l : List Utf8) .
+  : forall (f : Nat) (c : Utf8) (l : List Utf8),
       Json.fuel_for f (c :: l)%list = Nat.Successor (Nat.Successor (Json.fuel_for f l))
   := Json.fuel.unfolding.
 
 Definition data_all_delivers_json_fuel_successor
-  : forall (f : Nat) (l : List Utf8) .
+  : forall (f : Nat) (l : List Utf8),
       Json.fuel_for (Nat.Successor f) l = Nat.Successor (Json.fuel_for f l)
   := Json.fuel.successor.
 
 Definition data_all_delivers_json_fuel_concatenation
-  : forall (f : Nat) (p : List Utf8) (r : List Utf8) .
+  : forall (f : Nat) (p : List Utf8) (r : List Utf8),
       Json.fuel_for f (p ++ r)%list = Json.fuel_for (Json.fuel_for f p) r
   := Json.fuel.concatenation.
 
 Definition data_all_delivers_json_reading_whitespace_consumption
-  : forall (l : List Utf8) . forsome (p : List Utf8) . l = (p ++ Json.skip_whitespace l)%list
+  : forall (l : List Utf8), forsome (p : List Utf8), l = (p ++ Json.skip_whitespace l)%list
   := Json.reading.whitespace.consumption.
 
 Definition data_all_delivers_json_reading_literal_consumption
-  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8) .
-      Json.read_literal w l = Some r -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
+      Json.read_literal w l = Some r -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.literal.consumption.
 
 Definition data_all_delivers_json_reading_digits_consumption
-  : forall (l : List Utf8) .
-      forsome (p : List Utf8) . l = (p ++ Product.second (Json.read_digits l))%list
+  : forall (l : List Utf8),
+      forsome (p : List Utf8), l = (p ++ Product.second (Json.read_digits l))%list
   := Json.reading.digits.consumption.
 
 Definition data_all_delivers_json_reading_integer_consumption
-  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8) .
-      Json.read_integer l = Some (i, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8),
+      Json.read_integer l = Some (i, r)%product -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.integer.consumption.
 
 Definition data_all_delivers_json_reading_fraction_consumption
-  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8) .
-      Json.read_fraction l = Some (f, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8),
+      Json.read_fraction l = Some (f, r)%product -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.fraction.consumption.
 
 Definition data_all_delivers_json_reading_number_consumption
-  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8) .
-      Json.read_number l = Some (n, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8),
+      Json.read_number l = Some (n, r)%product -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.number.consumption.
 
 Definition data_all_delivers_json_reading_characters_consumption
-  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8) .
-      Json.read_characters l = Some (cs, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
+      Json.read_characters l = Some (cs, r)%product -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.characters.consumption.
 
 Definition data_all_delivers_json_reading_string_consumption
-  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8) .
-      Json.read_string l = Some (s, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8),
+      Json.read_string l = Some (s, r)%product -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.string.consumption.
 
 Definition data_all_delivers_json_reading_primitive_consumption
-  : forall (l : List Utf8) (v : Json) (r : List Utf8) .
-      Json.read_primitive l = Some (v, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  : forall (l : List Utf8) (v : Json) (r : List Utf8),
+      Json.read_primitive l = Some (v, r)%product -> forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.primitive.consumption.
 
 Definition data_all_delivers_json_reading_value_consumption
-  : forall (f : Nat) .
-      (forall (l : List Utf8) (v : Json) (r : List Utf8) .
+  : forall (f : Nat),
+      (forall (l : List Utf8) (v : Json) (r : List Utf8),
         Json.read_value_with_fuel f l = Some (v, r)%product ->
-        forsome (p : List Utf8) . l = (p ++ r)%list)
-      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8) .
+        forsome (p : List Utf8), l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
             Json.read_elements_with_fuel f l = Some (vs, r)%product ->
-            forsome (p : List Utf8) . l = (p ++ r)%list)
-      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8) .
+            forsome (p : List Utf8), l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8),
             Json.read_members_with_fuel f l = Some (ms, r)%product ->
-            forsome (p : List Utf8) . l = (p ++ r)%list)
+            forsome (p : List Utf8), l = (p ++ r)%list)
   := Json.reading.value.consumption.
 
 Definition data_all_delivers_json_reading_value_inversion
-  : forall (v : Json) (f : Nat) (l : List Utf8) .
+  : forall (v : Json) (f : Nat) (l : List Utf8),
       Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       Json.read_fraction l = Some (None, l)%product ->
       Json.read_exponent l = Some (SignedBin.Zero, l)%product ->
@@ -1760,13 +1760,13 @@ Definition data_all_delivers_json_reading_value_inversion
   := Json.reading.value.inversion.
 
 Definition data_all_delivers_json_reading_value_sufficiency
-  : forall (f : Nat) (l : List Utf8) .
+  : forall (f : Nat) (l : List Utf8),
       Json.read_value_with_fuel (Json.fuel_for f l) l
       = Json.read_value_with_fuel (Json.fuel_for Nat.One l) l
   := Json.reading.value.sufficiency.
 
 Definition data_all_delivers_json_conversion_utf8_str_section
-  : forall (v : Json) . Json.from_utf8_str (Json.to_utf8_str v) = Some v
+  : forall (v : Json), Json.from_utf8_str (Json.to_utf8_str v) = Some v
   := Json.conversion.utf8_str.section.
 
 Definition data_all_computes_json_read_number_of_a_fraction

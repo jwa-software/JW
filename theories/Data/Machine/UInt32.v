@@ -533,7 +533,7 @@ Proof.
 Qed.
 
 (* conversion.boundedness *)
-Theorem boundedness : forall (x : UInt32) . (x < modulus)%b0.
+Theorem boundedness : forall (x : UInt32), (x < modulus)%b0.
 Proof.
   intros x.
   match &x with | introduction xb3 xb2 xb1 xb0 end.
@@ -579,7 +579,7 @@ Qed.
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {x : UInt32} {y : UInt32} . to_b0 x = to_b0 y -> x = y.
+  : forall {x : UInt32} {y : UInt32}, to_b0 x = to_b0 y -> x = y.
 Proof.
   intros x y e.
   match &x with | introduction xb3 xb2 xb1 xb0 end.
@@ -638,7 +638,7 @@ Qed.
  *)
 (* conversion.carry *)
 Theorem carry
-  : forall (carry : Bit) (x : UInt32) (y : UInt32) .
+  : forall (carry : Bit) (x : UInt32) (y : UInt32),
       (Bit.to_b0 carry + x + y
         = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%product
           + (pi_2 (add_with_carry carry x y))%product)%b0.
@@ -692,7 +692,7 @@ Qed.
 
 (* conversion.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (x : UInt32) (y : UInt32) .
+  : forall (borrow : Bit) (x : UInt32) (y : UInt32),
       (x + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%product
         = y + Bit.to_b0 borrow
           + (pi_2 (sub_with_borrow borrow x y))%product)%b0.
@@ -746,7 +746,7 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : UInt32) (y : UInt32) .
+  : forall (x : UInt32) (y : UInt32),
       (to_b0 (x + y)%uint32 = (x + y) %. modulus)%b0.
 Proof.
   intros x y.
@@ -779,7 +779,7 @@ Qed.
 
 (* conversion.subtraction *)
 Theorem subtraction
-  : forall (x : UInt32) (y : UInt32) .
+  : forall (x : UInt32) (y : UInt32),
       ((sub x y + y) %. modulus = x)%b0.
 Proof.
   intros x y.
@@ -823,7 +823,7 @@ Qed.
 
 (* conversion.negation *)
 Theorem negation
-  : forall (x : UInt32) .
+  : forall (x : UInt32),
       (((- x)%uint32 + x) %. modulus = 0)%b0.
 Proof.
   intros x.
@@ -838,7 +838,7 @@ Qed.
  *)
 (* conversion.appending *)
 Theorem appending
-  : forall (b : Bit) (x : UInt32) .
+  : forall (b : Bit) (x : UInt32),
       (to_b0 (append_bit b x)
         = (10 * x + Bit.to_b0 b) %. modulus)%b0.
 Proof.
@@ -950,7 +950,7 @@ Qed.
 
 (* conversion.reduction *)
 Theorem reduction
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       to_b0 (from_b0 n) = (n %. modulus)%b0.
 Proof.
   intros n.
@@ -1010,7 +1010,7 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : UInt32) . from_b0 (to_b0 x) = x.
+Theorem section : forall (x : UInt32), from_b0 (to_b0 x) = x.
 Proof.
   intros x.
   lemma facto
@@ -1030,7 +1030,7 @@ Module left. (* conversion.left *)
 
 (* conversion.left.doubling *)
 Lemma doubling
-  : forall (x : UInt32) .
+  : forall (x : UInt32),
       (to_b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
@@ -1054,7 +1054,7 @@ Qed.
 
 (* conversion.left.shift *)
 Theorem shift
-  : forall (x : UInt32) (k : Nat0) .
+  : forall (x : UInt32) (k : Nat0),
       (to_b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
@@ -1113,7 +1113,7 @@ Module right. (* conversion.right *)
 
 (* conversion.right.halving *)
 Lemma halving
-  : forall (x : UInt32) .
+  : forall (x : UInt32),
       to_b0 (shift_right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
@@ -1137,7 +1137,7 @@ Qed.
 
 (* conversion.right.shift *)
 Theorem shift
-  : forall (x : UInt32) (k : Nat0) .
+  : forall (x : UInt32) (k : Nat0),
       to_b0 (shift_right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
@@ -1190,7 +1190,7 @@ Module multiplication. (* conversion.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* conversion.multiplication.step *)
 Lemma step
-  : forall (x : UInt32) (p : UInt32) (h : Bin0) (b : Bit) .
+  : forall (x : UInt32) (p : UInt32) (h : Bin0) (b : Bit),
       (to_b0 p = (x * h) %. modulus)%b0 ->
       to_b0
         (add (shift_left p 1%n0)
@@ -1273,7 +1273,7 @@ End multiplication. (* conversion.multiplication *)
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (x : UInt32) (y : UInt32) .
+  : forall (x : UInt32) (y : UInt32),
       (to_b0 (x * y)%uint32 = (x * y) %. modulus)%b0.
 Proof.
   intros x y.
@@ -1329,7 +1329,7 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : UInt32) (y : UInt32) (d : Bin) .
+  : forall (x : UInt32) (y : UInt32) (d : Bin),
       to_b0 y = Bin0.Positive d
       -> Option.map to_b0 (x /. y)%uint32 = Some (x /. d)%b0.
 Proof.
@@ -1353,7 +1353,7 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : UInt32) (y : UInt32) (d : Bin) .
+  : forall (x : UInt32) (y : UInt32) (d : Bin),
       to_b0 y = Bin0.Positive d
       -> Option.map to_b0 (x %. y)%uint32 = Some (x %. d)%b0.
 Proof.
@@ -1378,11 +1378,11 @@ Qed.
 Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.section *)
-Theorem section : forall (x : UInt32) . from_b_signed (to_b_signed x) = x.
+Theorem section : forall (x : UInt32), from_b_signed (to_b_signed x) = x.
 Proof.
   intros x.
   lemma through
-    : forall (n : Bin0) . from_b_signed (SignedBin.from_b0 n) = from_b0 n.
+    : forall (n : Bin0), from_b_signed (SignedBin.from_b0 n) = from_b0 n.
   {
     intros n.
     match &n with | Zero | Positive p end.
@@ -1401,7 +1401,7 @@ End signed_bin. (* conversion.signed_bin *)
 Module word. (* conversion.word *)
 
 (* conversion.word.retraction *)
-Theorem retraction : forall (w : Word) . to_word (Word.endian w) (from_word w) = w.
+Theorem retraction : forall (w : Word), to_word (Word.endian w) (from_word w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 b2 b3 end.
@@ -1412,7 +1412,7 @@ Proof.
 Qed.
 
 (* conversion.word.section *)
-Theorem section : forall (e : Endian) (x : UInt32) . from_word (to_word e x) = x.
+Theorem section : forall (e : Endian) (x : UInt32), from_word (to_word e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b3 b2 b1 b0 end.
@@ -1486,7 +1486,7 @@ Module order. (* Width.order *)
 Module strict. (* Width.order.strict *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       LessThan x y <-> (to_b0 x < to_b0 y)%b0.
 Proof.
   intros x y.
@@ -1499,7 +1499,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T) . LessOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.
@@ -1519,7 +1519,7 @@ Definition boundedness := UInt32.conversion.boundedness.
 Definition injectivity := @UInt32.conversion.injectivity.
 
 Theorem comparison
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       compare x y = Bin0.compare (to_b0 x) (to_b0 y).
 Proof.
   intros x y.
@@ -1535,7 +1535,7 @@ Module flag. (* Width.flag *)
 Module addition. (* Width.flag.addition *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
        = Bin0.Positive modulus
            * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
@@ -1550,7 +1550,7 @@ End addition. (* Width.flag.addition *)
 Module subtraction. (* Width.flag.subtraction *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 x
          + Bin0.Positive modulus
              * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
@@ -1573,7 +1573,7 @@ End subtraction. (* Width.flag.subtraction *)
 Module multiplication. (* Width.flag.multiplication *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match Bin0.compare (to_b0 x * to_b0 y)%b0
                  (Bin0.Positive modulus) with

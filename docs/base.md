@@ -36,7 +36,7 @@ A base type is built from no other type: every constructor takes no argument, so
 
 - **The problem.** Some results carry no information, such as an operation that only succeeds or a `Product` with nothing on one side. The type of such a result needs exactly one value.
 - **The type.** `Unit` has the one value `Unit.introduction`. It is to types what `Verum` is to propositions.
-- **Every value is the one value.** `Unit.surjectivity` states `forall (u : Unit) . u = Unit.introduction`. Rocq does not compute this for an inductive type, so it is a law.
+- **Every value is the one value.** `Unit.surjectivity` states `forall (u : Unit), u = Unit.introduction`. Rocq does not compute this for an inductive type, so it is a law.
 
 ---
 

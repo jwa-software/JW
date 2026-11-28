@@ -46,14 +46,14 @@ Local Open Scope jw_list_scope.
  * subtree it is about.
  *)
 Definition induction
-  : forall (A : Type) (P : BinaryTree A -> Prop) .
+  : forall (A : Type) (P : BinaryTree A -> Prop),
       P Leaf ->
-      (forall (l : BinaryTree A) . P l ->
-        forall (a : A) (r : BinaryTree A) . P r -> P (Node l a r)) ->
-      (forall (t : BinaryTree A) . P t)
+      (forall (l : BinaryTree A), P l ->
+        forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) ->
+      (forall (t : BinaryTree A), P t)
   := fun (A : Type) (P : BinaryTree A -> Prop) (base : P Leaf)
-      (step : forall (l : BinaryTree A) . P l ->
-        forall (a : A) (r : BinaryTree A) . P r -> P (Node l a r)) .
+      (step : forall (l : BinaryTree A), P l ->
+        forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) .
       fix go (t : BinaryTree A) : P t :=
         match t with
         | Leaf       => base
@@ -61,7 +61,7 @@ Definition induction
         end.
 
 (* [size] counts the elements, so a leaf counts for nothing. *)
-(* [forall {A : Type} . BinaryTree A -> Nat0] *)
+(* [forall {A : Type}, BinaryTree A -> Nat0] *)
 Fixpoint size {A : Type} (t : BinaryTree A) : Nat0 :=
   match t with
   | Leaf       => Nat0.Zero
@@ -69,7 +69,7 @@ Fixpoint size {A : Type} (t : BinaryTree A) : Nat0 :=
   end.
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
-(* [forall {A : Type} . BinaryTree A -> Nat0] *)
+(* [forall {A : Type}, BinaryTree A -> Nat0] *)
 Fixpoint height {A : Type} (t : BinaryTree A) : Nat0 :=
   match t with
   | Leaf       => Nat0.Zero
@@ -79,7 +79,7 @@ Fixpoint height {A : Type} (t : BinaryTree A) : Nat0 :=
 (* The elements in order: those of the left subtree, then the node's own,
  * then those of the right subtree.
  *)
-(* [forall {A : Type} . BinaryTree A -> List A] *)
+(* [forall {A : Type}, BinaryTree A -> List A] *)
 Fixpoint to_list {A : Type} (t : BinaryTree A) : List A :=
   match t with
   | Leaf       => []
@@ -87,7 +87,7 @@ Fixpoint to_list {A : Type} (t : BinaryTree A) : List A :=
   end.
 
 (* [map] applies [f] to every element and keeps the shape. *)
-(* [forall {A : Type} {B : Type} . (A -> B) -> BinaryTree A -> BinaryTree B] *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> BinaryTree A -> BinaryTree B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A)
   : BinaryTree B :=
   match t with
@@ -96,7 +96,7 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A)
   end.
 
 (* [mirror] exchanges the two subtrees of every node. *)
-(* [forall {A : Type} . BinaryTree A -> BinaryTree A] *)
+(* [forall {A : Type}, BinaryTree A -> BinaryTree A] *)
 Fixpoint mirror {A : Type} (t : BinaryTree A) : BinaryTree A :=
   match t with
   | Leaf       => Leaf
@@ -107,7 +107,7 @@ Fixpoint mirror {A : Type} (t : BinaryTree A) : BinaryTree A :=
  * a member of a node is one of the left subtree, the element itself, or
  * one of the right subtree, in the order [to_list] gives.
  *)
-(* [forall {A : Type} . A -> BinaryTree A -> Prop] *)
+(* [forall {A : Type}, A -> BinaryTree A -> Prop] *)
 Fixpoint Contains {A : Type} (a : A) (t : BinaryTree A) : Prop :=
   match t with
   | Leaf       => Falsum
@@ -119,14 +119,14 @@ Fixpoint Contains {A : Type} (a : A) (t : BinaryTree A) : Prop :=
  * the neutral proposition, a node a conjunction or a disjunction.
  *)
 
-(* [forall {A : Type} . (A -> Prop) -> BinaryTree A -> Prop] *)
+(* [forall {A : Type}, (A -> Prop) -> BinaryTree A -> Prop] *)
 Fixpoint All {A : Type} (P : A -> Prop) (t : BinaryTree A) : Prop :=
   match t with
   | Leaf       => Verum
   | Node l a r => All P l /\ P a /\ All P r
   end.
 
-(* [forall {A : Type} . (A -> Prop) -> BinaryTree A -> Prop] *)
+(* [forall {A : Type}, (A -> Prop) -> BinaryTree A -> Prop] *)
 Fixpoint Any {A : Type} (P : A -> Prop) (t : BinaryTree A) : Prop :=
   match t with
   | Leaf       => Falsum
@@ -134,7 +134,7 @@ Fixpoint Any {A : Type} (P : A -> Prop) (t : BinaryTree A) : Prop :=
   end.
 
 (* The test that every element passes [p], answered as a [Bool]. *)
-(* [forall {A : Type} . (A -> Bool) -> BinaryTree A -> Bool] *)
+(* [forall {A : Type}, (A -> Bool) -> BinaryTree A -> Bool] *)
 Fixpoint all {A : Type} (p : A -> Bool) (t : BinaryTree A) : Bool :=
   match t with
   | Leaf       => true
@@ -145,7 +145,7 @@ Fixpoint all {A : Type} (p : A -> Bool) (t : BinaryTree A) : Bool :=
  * [tester] is bound outside the [fix], so the recursion carries the two
  * trees only.
  *)
-(* [forall {A : Type} . (A -> A -> Bool) -> BinaryTree A -> BinaryTree A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> BinaryTree A -> BinaryTree A -> Bool] *)
 Definition test := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : BinaryTree A) (u : BinaryTree A) : Bool :=
     match t, u with
@@ -154,10 +154,10 @@ Definition test := fun {A : Type} (tester : A -> A -> Bool) .
     | _,            _            => false
     end.
 
-(* [forall {A : Type} . BinaryTree A -> BinaryTree A -> Bool] *)
+(* [forall {A : Type}, BinaryTree A -> BinaryTree A -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} . BinaryTree A -> BinaryTree A -> Bool] *)
+(* [forall {A : Type}, BinaryTree A -> BinaryTree A -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module height. (* height *)
@@ -167,7 +167,7 @@ Module height. (* height *)
  *)
 (* height.bound *)
 Theorem bound
-  : forall {A : Type} (t : BinaryTree A) . height t <= size t.
+  : forall {A : Type} (t : BinaryTree A), height t <= size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -204,7 +204,7 @@ Module mapping. (* mapping *)
 
 (* mapping.identity *)
 Theorem identity
-  : forall (A : Type) (t : BinaryTree A) . map (fun (a : A) . a) t = t.
+  : forall (A : Type) (t : BinaryTree A), map (fun (a : A) . a) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -218,7 +218,7 @@ Qed.
 (* mapping.composition *)
 Theorem composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
-      (t : BinaryTree A) .
+      (t : BinaryTree A),
       map g (map f t) = map (fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
@@ -234,7 +234,7 @@ Module preservation. (* mapping.preservation *)
 
 (* mapping.preservation.size *)
 Theorem size
-  : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A) .
+  : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A),
       size (map f t) = size t.
 Proof.
   intros A B f t.
@@ -248,7 +248,7 @@ Qed.
 
 (* mapping.preservation.height *)
 Theorem height
-  : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A) .
+  : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A),
       height (map f t) = height t.
 Proof.
   intros A B f t.
@@ -265,7 +265,7 @@ Qed.
  *)
 (* mapping.preservation.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : BinaryTree A) .
+  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : BinaryTree A),
       Contains a t -> Contains (f a) (map f t).
 Proof.
   intros A B f a t.
@@ -297,7 +297,7 @@ Module mirroring. (* mirroring *)
 
 (* mirroring.involution *)
 Theorem involution
-  : forall {A : Type} (t : BinaryTree A) . mirror (mirror t) = t.
+  : forall {A : Type} (t : BinaryTree A), mirror (mirror t) = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -312,7 +312,7 @@ Module preservation. (* mirroring.preservation *)
 
 (* mirroring.preservation.size *)
 Theorem size
-  : forall {A : Type} (t : BinaryTree A) . size (mirror t) = size t.
+  : forall {A : Type} (t : BinaryTree A), size (mirror t) = size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -326,7 +326,7 @@ Qed.
 
 (* mirroring.preservation.height *)
 Theorem height
-  : forall {A : Type} (t : BinaryTree A) . height (mirror t) = height t.
+  : forall {A : Type} (t : BinaryTree A), height (mirror t) = height t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -340,7 +340,7 @@ Qed.
 
 (* mirroring.preservation.membership *)
 Theorem membership
-  : forall {A : Type} (a : A) (t : BinaryTree A) .
+  : forall {A : Type} (a : A) (t : BinaryTree A),
       Contains a (mirror t) <-> Contains a t.
 Proof.
   intros A a t.
@@ -384,7 +384,7 @@ Module conversion. (* conversion *)
 
 (* conversion.size *)
 Theorem size
-  : forall {A : Type} (t : BinaryTree A) . (|| to_list t ||) = size t.
+  : forall {A : Type} (t : BinaryTree A), (|| to_list t ||) = size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -403,7 +403,7 @@ Qed.
 
 (* conversion.mapping *)
 Theorem mapping
-  : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A) .
+  : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A),
       to_list (map f t) = List.map f (to_list t).
 Proof.
   intros A B f t.
@@ -420,7 +420,7 @@ Qed.
 
 (* conversion.mirroring *)
 Theorem mirroring
-  : forall {A : Type} (t : BinaryTree A) .
+  : forall {A : Type} (t : BinaryTree A),
       to_list (mirror t) = List.reverse (to_list t).
 Proof.
   intros A t.
@@ -443,7 +443,7 @@ Qed.
 
 (* conversion.membership *)
 Theorem membership
-  : forall {A : Type} (a : A) (t : BinaryTree A) .
+  : forall {A : Type} (a : A) (t : BinaryTree A),
       Contains a t <-> List.Contains a (to_list t).
 Proof.
   intros A a t.
@@ -486,7 +486,7 @@ Qed.
 
 (* conversion.all *)
 Theorem all
-  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A) .
+  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A),
       All P t <-> List.All P (to_list t).
 Proof.
   intros A P t.
@@ -521,7 +521,7 @@ Qed.
 
 (* conversion.any *)
 Theorem any
-  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A) .
+  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A),
       Any P t <-> List.Any P (to_list t).
 Proof.
   intros A P t.
@@ -575,8 +575,8 @@ Module all. (* quantification.all *)
 
 (* quantification.all.specification *)
 Theorem specification
-  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A) .
-      All P t <-> (forall (a : A) . Contains a t -> P a).
+  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A),
+      All P t <-> (forall (a : A), Contains a t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
@@ -588,7 +588,7 @@ Proof.
     modus aequans (conversion.membership &a &t), &m |- m'.
     ipso (&every &a &m').
   - intro h.
-    lemma every : forall (a : &A) . List.Contains a (to_list &t) -> &P a.
+    lemma every : forall (a : &A), List.Contains a (to_list &t) -> &P a.
     {
       intros a m'.
       modus aequans (conversion.membership &a &t), &m' |- m.
@@ -600,12 +600,12 @@ Qed.
 
 (* quantification.all.monotonicity *)
 Theorem monotonicity
-  : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {t : BinaryTree A} .
-      (forall (a : A) . P a -> Q a) -> All P t -> All Q t.
+  : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {t : BinaryTree A},
+      (forall (a : A), P a -> Q a) -> All P t -> All Q t.
 Proof.
   intros A P Q t weaker h.
   modus aequans (quantification.all.specification &P &t), &h |- each.
-  lemma every : forall (a : &A) . Contains a &t -> &Q a.
+  lemma every : forall (a : &A), Contains a &t -> &Q a.
   {
     intros a m.
     ipso (&weaker &a (&each &a &m)).
@@ -615,7 +615,7 @@ Qed.
 
 (* quantification.all.reflection *)
 Theorem reflection
-  : forall {A : Type} (p : A -> Bool) (t : BinaryTree A) .
+  : forall {A : Type} (p : A -> Bool) (t : BinaryTree A),
       Assert (all p t) <-> All (fun (a : A) . Assert (p a)) t.
 Proof.
   intros A p t.
@@ -646,8 +646,8 @@ Module any. (* quantification.any *)
 
 (* quantification.any.specification *)
 Theorem specification
-  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A) .
-      Any P t <-> (forsome (a : A) . Contains a t /\ P a).
+  : forall {A : Type} (P : A -> Prop) (t : BinaryTree A),
+      Any P t <-> (forsome (a : A), Contains a t /\ P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
@@ -665,7 +665,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : forsome (b : &A) . List.Contains b (to_list &t) /\ &P b.
+    lemma found : forsome (b : &A), List.Contains b (to_list &t) /\ &P b.
     {
       exists &a.
       ipso (conjoin &m', &pa).
@@ -682,9 +682,9 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool) .
+  : forall {A : Type} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (t : BinaryTree A) (u : BinaryTree A) . test tester t u = true <-> t = u.
+      forall (t : BinaryTree A) (u : BinaryTree A), test tester t u = true <-> t = u.
 Proof.
   intros A tester D t u.
   divide et impera.
@@ -731,7 +731,7 @@ End test. (* test *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool} .
+  : forall {A : Type} {tester : A -> A -> Bool},
       Discernible tester -> Discernible (test tester) :=
   fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).

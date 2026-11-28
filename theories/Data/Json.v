@@ -48,23 +48,23 @@ Local Open Scope jw_list_scope.
  * value, each as one [List.All] stated right after the list.
  *)
 Definition induction
-  : forall (P : Json -> Prop) .
+  : forall (P : Json -> Prop),
       P Json.Null ->
-      (forall (b : Bool) . P (Json.Boolean b)) ->
-      (forall (mantissa : SignedBin) (exponent : SignedBin) .
+      (forall (b : Bool), P (Json.Boolean b)) ->
+      (forall (mantissa : SignedBin) (exponent : SignedBin),
         P (Json.Number mantissa exponent)) ->
-      (forall (s : Utf8Str) . P (Json.String s)) ->
-      (forall (l : List Json) . List.All P l -> P (Json.Array l)) ->
-      (forall (l : List (Utf8Str * Json)) .
+      (forall (s : Utf8Str), P (Json.String s)) ->
+      (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
+      (forall (l : List (Utf8Str * Json)),
         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) ->
-      (forall (j : Json) . P j)
+      (forall (j : Json), P j)
   := fun (P : Json -> Prop) (null : P Json.Null)
-      (boolean : forall (b : Bool) . P (Json.Boolean b))
-      (number : forall (mantissa : SignedBin) (exponent : SignedBin) .
+      (boolean : forall (b : Bool), P (Json.Boolean b))
+      (number : forall (mantissa : SignedBin) (exponent : SignedBin),
         P (Json.Number mantissa exponent))
-      (string : forall (s : Utf8Str) . P (Json.String s))
-      (array : forall (l : List Json) . List.All P l -> P (Json.Array l))
-      (object : forall (l : List (Utf8Str * Json)) .
+      (string : forall (s : Utf8Str), P (Json.String s))
+      (array : forall (l : List Json), List.All P l -> P (Json.Array l))
+      (object : forall (l : List (Utf8Str * Json)),
         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) .
       fix go (j : Json) : P j :=
         match j with
@@ -857,7 +857,7 @@ Module null. (* classification.null *)
 
 (* classification.null.specification *)
 Theorem specification
-  : forall (j : Json) . is_null j = true <-> j = Json.Null.
+  : forall (j : Json), is_null j = true <-> j = Json.Null.
 Proof.
   intro j.
   divide et impera.
@@ -886,7 +886,7 @@ Module boolean. (* classification.boolean *)
 
 (* classification.boolean.specification *)
 Theorem specification
-  : forall (j : Json) . is_boolean j = true <-> forsome (b : Bool) . j = Json.Boolean b.
+  : forall (j : Json), is_boolean j = true <-> forsome (b : Bool), j = Json.Boolean b.
 Proof.
   intro j.
   divide et impera.
@@ -917,9 +917,9 @@ Module number. (* classification.number *)
 
 (* classification.number.specification *)
 Theorem specification
-  : forall (j : Json) .
+  : forall (j : Json),
       is_number j = true
-      <-> forsome (mantissa : SignedBin) (exponent : SignedBin) .
+      <-> forsome (mantissa : SignedBin) (exponent : SignedBin),
             j = Json.Number mantissa exponent.
 Proof.
   intro j.
@@ -952,7 +952,7 @@ Module string. (* classification.string *)
 
 (* classification.string.specification *)
 Theorem specification
-  : forall (j : Json) . is_string j = true <-> forsome (s : Utf8Str) . j = Json.String s.
+  : forall (j : Json), is_string j = true <-> forsome (s : Utf8Str), j = Json.String s.
 Proof.
   intro j.
   divide et impera.
@@ -983,7 +983,7 @@ Module array. (* classification.array *)
 
 (* classification.array.specification *)
 Theorem specification
-  : forall (j : Json) . is_array j = true <-> forsome (l : List Json) . j = Json.Array l.
+  : forall (j : Json), is_array j = true <-> forsome (l : List Json), j = Json.Array l.
 Proof.
   intro j.
   divide et impera.
@@ -1014,8 +1014,8 @@ Module object. (* classification.object *)
 
 (* classification.object.specification *)
 Theorem specification
-  : forall (j : Json) .
-      is_object j = true <-> forsome (l : List (Utf8Str * Json)) . j = Json.Object l.
+  : forall (j : Json),
+      is_object j = true <-> forsome (l : List (Utf8Str * Json)), j = Json.Object l.
 Proof.
   intro j.
   divide et impera.
@@ -1048,7 +1048,7 @@ Module boolean. (* boolean *)
 
 (* boolean.injectivity *)
 Theorem injectivity
-  : forall {b1 : Bool} {b2 : Bool} . Json.Boolean b1 = Json.Boolean b2 -> b1 = b2.
+  : forall {b1 : Bool} {b2 : Bool}, Json.Boolean b1 = Json.Boolean b2 -> b1 = b2.
 Proof.
   intros b1 b2 e.
   congru boolean, e |- e'.
@@ -1058,7 +1058,7 @@ Qed.
 
 (* boolean.specification *)
 Theorem specification
-  : forall (j : Json) (b : Bool) . boolean j = Some b <-> j = Json.Boolean b.
+  : forall (j : Json) (b : Bool), boolean j = Some b <-> j = Json.Boolean b.
 Proof.
   intros j b.
   divide et impera.
@@ -1090,7 +1090,7 @@ Module number. (* number *)
 (* number.injectivity *)
 Theorem injectivity
   : forall {mantissa1 : SignedBin} {exponent1 : SignedBin}
-      {mantissa2 : SignedBin} {exponent2 : SignedBin} .
+      {mantissa2 : SignedBin} {exponent2 : SignedBin},
       Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2
       -> mantissa1 = mantissa2 /\ exponent1 = exponent2.
 Proof.
@@ -1102,7 +1102,7 @@ Qed.
 
 (* number.specification *)
 Theorem specification
-  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin) .
+  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin),
       number j = Some (mantissa, exponent)%product <-> j = Json.Number mantissa exponent.
 Proof.
   intros j mantissa exponent.
@@ -1137,7 +1137,7 @@ Module string. (* string *)
 
 (* string.injectivity *)
 Theorem injectivity
-  : forall {s1 : Utf8Str} {s2 : Utf8Str} . Json.String s1 = Json.String s2 -> s1 = s2.
+  : forall {s1 : Utf8Str} {s2 : Utf8Str}, Json.String s1 = Json.String s2 -> s1 = s2.
 Proof.
   intros s1 s2 e.
   congru string, e |- e'.
@@ -1147,7 +1147,7 @@ Qed.
 
 (* string.specification *)
 Theorem specification
-  : forall (j : Json) (s : Utf8Str) . string j = Some s <-> j = Json.String s.
+  : forall (j : Json) (s : Utf8Str), string j = Some s <-> j = Json.String s.
 Proof.
   intros j s.
   divide et impera.
@@ -1178,7 +1178,7 @@ Module array. (* array *)
 
 (* array.injectivity *)
 Theorem injectivity
-  : forall {l1 : List Json} {l2 : List Json} . Json.Array l1 = Json.Array l2 -> l1 = l2.
+  : forall {l1 : List Json} {l2 : List Json}, Json.Array l1 = Json.Array l2 -> l1 = l2.
 Proof.
   intros l1 l2 e.
   congru array, e |- e'.
@@ -1188,7 +1188,7 @@ Qed.
 
 (* array.specification *)
 Theorem specification
-  : forall (j : Json) (l : List Json) . array j = Some l <-> j = Json.Array l.
+  : forall (j : Json) (l : List Json), array j = Some l <-> j = Json.Array l.
 Proof.
   intros j l.
   divide et impera.
@@ -1219,7 +1219,7 @@ Module object. (* object *)
 
 (* object.injectivity *)
 Theorem injectivity
-  : forall {l1 : List (Utf8Str * Json)} {l2 : List (Utf8Str * Json)} .
+  : forall {l1 : List (Utf8Str * Json)} {l2 : List (Utf8Str * Json)},
       Json.Object l1 = Json.Object l2 -> l1 = l2.
 Proof.
   intros l1 l2 e.
@@ -1230,7 +1230,7 @@ Qed.
 
 (* object.specification *)
 Theorem specification
-  : forall (j : Json) (l : List (Utf8Str * Json)) . object j = Some l <-> j = Json.Object l.
+  : forall (j : Json) (l : List (Utf8Str * Json)), object j = Some l <-> j = Json.Object l.
 Proof.
   intros j l.
   divide et impera.
@@ -1261,7 +1261,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (j : Json) (k : Json) . test j k = true <-> j = k.
+  : forall (j : Json) (k : Json), test j k = true <-> j = k.
 Proof.
   intro j.
   match &j with
@@ -1358,14 +1358,14 @@ Proof.
     + lemma members
         : List.All
             (fun (p : Utf8Str * Json) .
-              forall (q : Utf8Str * Json) .
+              forall (q : Utf8Str * Json),
                 Product.test (Utf8Str.eq, test)%product p q = true <-> p = q)
             &l.
       {
         ipso
           (List.quantification.all.monotonicity
             (fun (p : Utf8Str * Json)
-                (h : forall (k : Json) .
+                (h : forall (k : Json),
                        test (Product.second p) k = true <-> Product.second p = k) .
               Product.test.local.reflection (Utf8Str.eq, test)%product p
                 (fun (n : Utf8Str) .
@@ -1389,7 +1389,7 @@ Module fuel. (* fuel *)
 
 (* fuel.unfolding *)
 Theorem unfolding
-  : forall (f : Nat) (c : Utf8) (l : List Utf8) .
+  : forall (f : Nat) (c : Utf8) (l : List Utf8),
       fuel_for f (c :: l) = Nat.Successor (Nat.Successor (fuel_for f l)).
 Proof.
   intros f c l.
@@ -1398,7 +1398,7 @@ Qed.
 
 (* fuel.successor *)
 Theorem successor
-  : forall (f : Nat) (l : List Utf8) .
+  : forall (f : Nat) (l : List Utf8),
       fuel_for (Nat.Successor f) l = Nat.Successor (fuel_for f l).
 Proof.
   intros f l.
@@ -1410,7 +1410,7 @@ Qed.
 
 (* fuel.concatenation *)
 Theorem concatenation
-  : forall (f : Nat) (p : List Utf8) (r : List Utf8) .
+  : forall (f : Nat) (p : List Utf8) (r : List Utf8),
       fuel_for f (p ++ r) = fuel_for (fuel_for f p) r.
 Proof.
   intros f p r.
@@ -1429,7 +1429,7 @@ Qed.
 End fuel. (* fuel *)
 
 (* A reader that does not refuse hands back a suffix of what it was given,
- * [forsome (p : List Utf8) . l = p ++ r]; the laws named [consumption] say
+ * [forsome (p : List Utf8), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
  *)
 Module reading. (* reading *)
@@ -1438,7 +1438,7 @@ Module whitespace. (* reading.whitespace *)
 
 (* reading.whitespace.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) . forsome (p : List Utf8) . l = p ++ skip_whitespace l.
+  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ skip_whitespace l.
 Proof.
   intro l.
   match &l with | | c l' by IH end per List.induction.
@@ -1463,8 +1463,8 @@ Module literal. (* reading.literal *)
 
 (* reading.literal.consumption *)
 Theorem consumption
-  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8) .
-      read_literal w l = Some r -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
+      read_literal w l = Some r -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intro w.
   match &w with | | x w' by IH end per List.induction.
@@ -1496,7 +1496,7 @@ Module digits. (* reading.digits *)
  *)
 (* reading.digits.inversion *)
 Theorem inversion
-  : forall (d : Numeral.Decimal.Digits) (l : List Utf8) .
+  : forall (d : Numeral.Decimal.Digits) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       read_digits (Utf8Str.to_list (Utf8Str.from_decimal d) ++ l) = (d, l)%product.
 Proof.
@@ -1521,7 +1521,7 @@ Qed.
 
 (* reading.digits.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) . forsome (p : List Utf8) . l = p ++ Product.second (read_digits l).
+  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ Product.second (read_digits l).
 Proof.
   intro l.
   match &l with | | c l' by IH end per List.induction.
@@ -1550,12 +1550,12 @@ Module nonempty. (* reading.digits.nonempty *)
 (* reading.digits.nonempty.consumption *)
 Lemma consumption
   : forall {A : Type} (F : Numeral.Decimal.Digits -> A) (m : List Utf8) (y : A)
-      (r : List Utf8) .
+      (r : List Utf8),
       match read_digits m with
       | Product.introduction Numeral.Decimal.Digits.End _ => None
       | Product.introduction x l'' => Some (F x, l'')%product
       end = Some (y, r)%product ->
-      forsome (p : List Utf8) . m = p ++ r.
+      forsome (p : List Utf8), m = p ++ r.
 Proof.
   intros A F m y r e.
   let proof d := reading.digits.consumption &m.
@@ -1606,7 +1606,7 @@ Module integer. (* reading.integer *)
  *)
 (* reading.integer.inversion *)
 Theorem inversion
-  : forall (p : Bin) (l : List Utf8) .
+  : forall (p : Bin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ l)
       = Some (Bin.to_decimal p, l)%product.
@@ -1632,8 +1632,8 @@ Qed.
 
 (* reading.integer.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8) .
-      read_integer l = Some (i, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8),
+      read_integer l = Some (i, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l i r e.
   match &l with | | c l' end.
@@ -1689,8 +1689,8 @@ Module fraction. (* reading.fraction *)
 
 (* reading.fraction.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8) .
-      read_fraction l = Some (f, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8),
+      read_fraction l = Some (f, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l f r e.
   match &l with | | c l' end.
@@ -1720,7 +1720,7 @@ Module number. (* reading.number *)
 
 (* reading.number.unsigned *)
 Lemma unsigned
-  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_digits r = (Numeral.Decimal.Digits.End, r)%product ->
       read_fraction r = Some (None, r)%product ->
       read_exponent r = Some (x, l)%product ->
@@ -1745,7 +1745,7 @@ Qed.
 (* A text that opens with a digit is read with no sign. *)
 (* reading.number.positivity *)
 Lemma positivity
-  : forall (p : Bin) (r : List Utf8) .
+  : forall (p : Bin) (r : List Utf8),
       read_number (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ r)
       = Option.map (Product.map_first (Product.map_first SignedBin.from_b0))
           (read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ r)).
@@ -1771,7 +1771,7 @@ Module exponent. (* reading.number.exponent *)
 (* An exponent [e] and the digits of a [Bin] is read as that [Bin]. *)
 (* reading.number.exponent.positive *)
 Lemma positive
-  : forall (q : Bin) (l : List Utf8) .
+  : forall (q : Bin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       read_exponent
         (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal q))%u8 ++ l)
@@ -1822,7 +1822,7 @@ Qed.
 (* An exponent [e-] and the digits of a [Bin] is read as its negation. *)
 (* reading.number.exponent.negative *)
 Lemma negative
-  : forall (q : Bin) (l : List Utf8) .
+  : forall (q : Bin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       read_exponent
         (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal q)))%u8 ++ l)
@@ -1861,8 +1861,8 @@ Qed.
 
 (* reading.number.exponent.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (x : SignedBin) (r : List Utf8) .
-      read_exponent l = Some (x, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (x : SignedBin) (r : List Utf8),
+      read_exponent l = Some (x, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l x r e.
   match &l with | | c l' end.
@@ -1908,7 +1908,7 @@ End exponent. (* reading.number.exponent *)
 (* A [0] is read as the magnitude 0. *)
 (* reading.number.zero *)
 Lemma zero
-  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_fraction r = Some (None, r)%product ->
       read_exponent r = Some (x, l)%product ->
       read_unsigned (Utf8Str.to_list "0"%u8 ++ r) = Some ((0%b0, x), l)%product.
@@ -1928,7 +1928,7 @@ Module mantissa. (* reading.number.mantissa *)
 (* A [-] and the digits of a [Bin] is read as its negation. *)
 (* reading.number.mantissa.negative *)
 Lemma negative
-  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_digits r = (Numeral.Decimal.Digits.End, r)%product ->
       read_fraction r = Some (None, r)%product ->
       read_exponent r = Some (x, l)%product ->
@@ -1953,7 +1953,7 @@ Qed.
 (* The digits of a [Bin] are read as that [Bin]. *)
 (* reading.number.mantissa.positive *)
 Lemma positive
-  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_digits r = (Numeral.Decimal.Digits.End, r)%product ->
       read_fraction r = Some (None, r)%product ->
       read_exponent r = Some (x, l)%product ->
@@ -1970,7 +1970,7 @@ Qed.
 (* A [0] is read as the mantissa 0. *)
 (* reading.number.mantissa.zero *)
 Lemma zero
-  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_fraction r = Some (None, r)%product ->
       read_exponent r = Some (x, l)%product ->
       read_number (Utf8Str.to_list "0"%u8 ++ r) = Some ((SignedBin.Zero, x), l)%product.
@@ -1995,7 +1995,7 @@ End mantissa. (* reading.number.mantissa *)
  *)
 (* reading.number.composition *)
 Lemma composition
-  : forall (s : Utf8Str) (t : Utf8Str) (l : List Utf8) .
+  : forall (s : Utf8Str) (t : Utf8Str) (l : List Utf8),
       Utf8Str.to_list (s ++ t)%u8 ++ l = Utf8Str.to_list s ++ (Utf8Str.to_list t ++ l).
 Proof.
   intros s t l.
@@ -2004,7 +2004,7 @@ Qed.
 
 (* reading.number.inversion *)
 Theorem inversion
-  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8) .
+  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       read_fraction l = Some (None, l)%product ->
       read_exponent l = Some (SignedBin.Zero, l)%product ->
@@ -2161,8 +2161,8 @@ Module unsigned. (* reading.number.unsigned *)
 
 (* reading.number.unsigned.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (n : Bin0 * SignedBin) (r : List Utf8) .
-      read_unsigned l = Some (n, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (n : Bin0 * SignedBin) (r : List Utf8),
+      read_unsigned l = Some (n, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
   simpl read_unsigned in &e.
@@ -2196,8 +2196,8 @@ End unsigned. (* reading.number.unsigned *)
 
 (* reading.number.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8) .
-      read_number l = Some (n, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8),
+      read_number l = Some (n, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
   simpl read_number in &e.
@@ -2242,7 +2242,7 @@ Module character. (* reading.character *)
  *)
 (* reading.character.inversion *)
 Theorem inversion
-  : forall (c : Utf8) (l : List Utf8) .
+  : forall (c : Utf8) (l : List Utf8),
       read_characters (Utf8Str.to_list (escape c) ++ l)
       = Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l).
 Proof.
@@ -2270,7 +2270,7 @@ Module characters. (* reading.characters *)
  *)
 (* reading.characters.inversion *)
 Theorem inversion
-  : forall (cs : List Utf8) (l : List Utf8) .
+  : forall (cs : List Utf8) (l : List Utf8),
       read_characters
         (Utf8Str.to_list
           (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
@@ -2321,12 +2321,12 @@ Module consumption. (* reading.characters.consumption *)
 
 (* reading.characters.consumption.prepending *)
 Lemma prepending
-  : forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8) .
-      (forall (cs' : List Utf8) (r' : List Utf8) .
-        read_characters m = Some (cs', r')%product -> forsome (p : List Utf8) . m = p ++ r') ->
+  : forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8),
+      (forall (cs' : List Utf8) (r' : List Utf8),
+        read_characters m = Some (cs', r')%product -> forsome (p : List Utf8), m = p ++ r') ->
       Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
       = Some (cs, r)%product ->
-      forsome (p : List Utf8) . m = p ++ r.
+      forsome (p : List Utf8), m = p ++ r.
 Proof.
   intros c m cs r h e.
   match (read_characters &m) with | | q end |- E.
@@ -2341,15 +2341,15 @@ Qed.
 
 (* reading.characters.consumption.decoding *)
 Lemma decoding
-  : forall (o : Option Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8) .
-      (forall (cs' : List Utf8) (r' : List Utf8) .
-        read_characters m = Some (cs', r')%product -> forsome (p : List Utf8) . m = p ++ r') ->
+  : forall (o : Option Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8),
+      (forall (cs' : List Utf8) (r' : List Utf8),
+        read_characters m = Some (cs', r')%product -> forsome (p : List Utf8), m = p ++ r') ->
       match o with
       | None   => None
       | Some c =>
           Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
       end = Some (cs, r)%product ->
-      forsome (p : List Utf8) . m = p ++ r.
+      forsome (p : List Utf8), m = p ++ r.
 Proof.
   intros o m cs r h e.
   match &o with | | c end.
@@ -2362,13 +2362,13 @@ Qed.
  *)
 (* reading.characters.consumption.step *)
 Lemma step
-  : forall (c0 : Utf8) (l0 : List Utf8) .
-      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
-        forall (cs : List Utf8) (r : List Utf8) .
-          read_characters s = Some (cs, r)%product -> forsome (p : List Utf8) . s = p ++ r) ->
-      forall (cs : List Utf8) (r : List Utf8) .
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        forall (cs : List Utf8) (r : List Utf8),
+          read_characters s = Some (cs, r)%product -> forsome (p : List Utf8), s = p ++ r) ->
+      forall (cs : List Utf8) (r : List Utf8),
         read_characters (c0 :: l0) = Some (cs, r)%product ->
-        forsome (p : List Utf8) . c0 :: l0 = p ++ r.
+        forsome (p : List Utf8), c0 :: l0 = p ++ r.
 Proof.
   intros c0 l0 IH cs r e.
   simpl in &e.
@@ -2477,13 +2477,13 @@ End consumption. (* reading.characters.consumption *)
  *)
 (* reading.characters.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8) .
-      read_characters l = Some (cs, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
+      read_characters l = Some (cs, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   lemma all
-    : forall (l : List Utf8) (s : List Utf8) . (forsome (q : List Utf8) . l = q ++ s) ->
-        forall (cs : List Utf8) (r : List Utf8) .
-          read_characters s = Some (cs, r)%product -> forsome (p : List Utf8) . s = p ++ r.
+    : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
+        forall (cs : List Utf8) (r : List Utf8),
+          read_characters s = Some (cs, r)%product -> forsome (p : List Utf8), s = p ++ r.
   {
     intro l.
     match &l with | | c0 l0 by IH end per List.induction.
@@ -2517,7 +2517,7 @@ Module string. (* reading.string *)
 (* [read_string] reads back a string as [quote] writes it. *)
 (* reading.string.inversion *)
 Theorem inversion
-  : forall (s : Utf8Str) (l : List Utf8) .
+  : forall (s : Utf8Str) (l : List Utf8),
       read_string (Utf8Str.to_list (quote s) ++ l) = Some (s, l)%product.
 Proof.
   intros s l.
@@ -2549,8 +2549,8 @@ Qed.
 
 (* reading.string.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8) .
-      read_string l = Some (s, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8),
+      read_string l = Some (s, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l s r e.
   match &l with | | c l' end.
@@ -2578,8 +2578,8 @@ Module primitive. (* reading.primitive *)
 
 (* reading.primitive.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (v : Json) (r : List Utf8) .
-      read_primitive l = Some (v, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+  : forall (l : List Utf8) (v : Json) (r : List Utf8),
+      read_primitive l = Some (v, r)%product -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l v r e.
   simpl read_primitive in &e.
@@ -2615,7 +2615,7 @@ Module elements. (* reading.elements *)
 
 (* reading.elements.unfolding *)
 Lemma unfolding
-  : forall (n : Nat) (l : List Utf8) .
+  : forall (n : Nat) (l : List Utf8),
       read_elements_with_fuel (Nat.Successor n) l
       = match read_value_with_fuel n l with
         | None                             => None
@@ -2645,10 +2645,10 @@ Qed.
  *)
 (* reading.elements.inversion *)
 Lemma inversion
-  : forall (vs : List Json) .
+  : forall (vs : List Json),
       List.All
         (fun (a : Json) .
-          forall (f : Nat) (l : List Utf8) .
+          forall (f : Nat) (l : List Utf8),
             read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
             read_fraction l = Some (None, l)%product ->
             read_exponent l = Some (SignedBin.Zero, l)%product ->
@@ -2656,15 +2656,15 @@ Lemma inversion
               (Utf8Str.to_list (to_utf8_str a) ++ l)
             = Some (a, l)%product)
         vs ->
-      forall (a : Json) .
-        (forall (f : Nat) (l : List Utf8) .
+      forall (a : Json),
+        (forall (f : Nat) (l : List Utf8),
           read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
           read_fraction l = Some (None, l)%product ->
           read_exponent l = Some (SignedBin.Zero, l)%product ->
           read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str a) ++ l))
             (Utf8Str.to_list (to_utf8_str a) ++ l)
           = Some (a, l)%product) ->
-        forall (f : Nat) (l : List Utf8) (X : List Utf8) .
+        forall (f : Nat) (l : List Utf8) (X : List Utf8),
           Utf8Str.to_list (to_utf8_str (Json.Array (a :: vs))) ++ l
           = Utf8.OneByte 0x5b%byte I :: X ->
           read_elements_with_fuel (Nat.Successor (fuel_for f X)) X = Some (a :: vs, l)%product.
@@ -2734,7 +2734,7 @@ Module members. (* reading.members *)
 
 (* reading.members.unfolding *)
 Lemma unfolding
-  : forall (n : Nat) (l : List Utf8) .
+  : forall (n : Nat) (l : List Utf8),
       read_members_with_fuel (Nat.Successor n) l
       = match read_string (skip_whitespace l) with
         | None                             => None
@@ -2778,7 +2778,7 @@ Qed.
  *)
 (* reading.members.step *)
 Lemma step
-  : forall (n : Utf8Str) (w : Json) (N : Nat) (R : List Utf8) .
+  : forall (n : Utf8Str) (w : Json) (N : Nat) (R : List Utf8),
       read_value_with_fuel N (Utf8Str.to_list (to_utf8_str w) ++ R) = Some (w, R)%product ->
       read_members_with_fuel (Nat.Successor N)
         (Utf8Str.to_list (quote n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str w) ++ R))
@@ -2824,10 +2824,10 @@ Qed.
  *)
 (* reading.members.inversion *)
 Lemma inversion
-  : forall (ms : List (Utf8Str * Json)) .
+  : forall (ms : List (Utf8Str * Json)),
       List.All
         (fun (p : Utf8Str * Json) .
-          forall (f : Nat) (l : List Utf8) .
+          forall (f : Nat) (l : List Utf8),
             read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
             read_fraction l = Some (None, l)%product ->
             read_exponent l = Some (SignedBin.Zero, l)%product ->
@@ -2836,15 +2836,15 @@ Lemma inversion
               (Utf8Str.to_list (to_utf8_str (Product.second p)) ++ l)
             = Some (Product.second p, l)%product)
         ms ->
-      forall (n : Utf8Str) (w : Json) .
-        (forall (f : Nat) (l : List Utf8) .
+      forall (n : Utf8Str) (w : Json),
+        (forall (f : Nat) (l : List Utf8),
           read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
           read_fraction l = Some (None, l)%product ->
           read_exponent l = Some (SignedBin.Zero, l)%product ->
           read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str w) ++ l))
             (Utf8Str.to_list (to_utf8_str w) ++ l)
           = Some (w, l)%product) ->
-        forall (f : Nat) (l : List Utf8) (X : List Utf8) .
+        forall (f : Nat) (l : List Utf8) (X : List Utf8),
           Utf8Str.to_list (to_utf8_str (Json.Object ((n, w)%product :: ms))) ++ l
           = Utf8.OneByte 0x7b%byte I :: X ->
           read_members_with_fuel (Nat.Successor (fuel_for f X)) X
@@ -2995,7 +2995,7 @@ Module value. (* reading.value *)
 
 (* reading.value.unfolding *)
 Lemma unfolding
-  : forall (n : Nat) (l : List Utf8) .
+  : forall (n : Nat) (l : List Utf8),
       read_value_with_fuel (Nat.Successor n) l
       = match skip_whitespace l with
         | []     => None
@@ -3036,15 +3036,15 @@ Qed.
 (* The three readers of a fuel at once, as each calls the others. *)
 (* reading.value.consumption *)
 Theorem consumption
-  : forall (f : Nat) .
-      (forall (l : List Utf8) (v : Json) (r : List Utf8) .
-        read_value_with_fuel f l = Some (v, r)%product -> forsome (p : List Utf8) . l = p ++ r)
-      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8) .
+  : forall (f : Nat),
+      (forall (l : List Utf8) (v : Json) (r : List Utf8),
+        read_value_with_fuel f l = Some (v, r)%product -> forsome (p : List Utf8), l = p ++ r)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
             read_elements_with_fuel f l = Some (vs, r)%product ->
-            forsome (p : List Utf8) . l = p ++ r)
-      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8) .
+            forsome (p : List Utf8), l = p ++ r)
+      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8),
             read_members_with_fuel f l = Some (ms, r)%product ->
-            forsome (p : List Utf8) . l = p ++ r).
+            forsome (p : List Utf8), l = p ++ r).
 Proof.
   intro f.
   match &f with | | f' by IH end per Nat.induction.
@@ -3067,7 +3067,7 @@ Proof.
       let proof w := reading.whitespace.consumption &l.
       match (skip_whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
-      * let proof w1 : forsome (q : List Utf8) . &c :: &r0 = q ++ &r0
+      * let proof w1 : forsome (q : List Utf8), &c :: &r0 = q ++ &r0
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (is_byte &c 0x5b%byte) with | | end.
         -- let proof w0 := reading.whitespace.consumption &r0.
@@ -3132,7 +3132,7 @@ Proof.
         let proof w0 := reading.whitespace.consumption &r0.
         match (skip_whitespace &r0) with | | c r1 end.
         { ex &e quodlibet. }
-        let proof w1 : forsome (q : List Utf8) . &c :: &r1 = q ++ &r1
+        let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (is_byte &c 0x2c%byte) with | | end.
         -- match (read_elements_with_fuel &f' &r1) with | | q' end |- E'.
@@ -3166,7 +3166,7 @@ Proof.
         let proof w0 := reading.whitespace.consumption &r0.
         match (skip_whitespace &r0) with | | c r1 end.
         { ex &e quodlibet. }
-        let proof w1 : forsome (q : List Utf8) . &c :: &r1 = q ++ &r1
+        let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         let proof a1
           := List.concatenation.suffix.transitivity &l &r0 &r1 &a0
@@ -3180,7 +3180,7 @@ Proof.
            let proof w2 := reading.whitespace.consumption &r2.
            match (skip_whitespace &r2) with | | d r3 end.
            { ex &e quodlibet. }
-           let proof w3 : forsome (q : List Utf8) . &d :: &r3 = q ++ &r3
+           let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
              := Exists.introduction (&d :: []) (Identity.reflexivity _).
            let proof a3
              := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
@@ -3210,7 +3210,7 @@ Module opening. (* reading.value.opening *)
  *)
 (* reading.value.opening.array *)
 Lemma array
-  : forall (v : Json) (Y : List Utf8) (n : Nat) .
+  : forall (v : Json) (Y : List Utf8) (n : Nat),
       read_value_with_fuel (Nat.Successor n)
         (Utf8.OneByte 0x5b%byte I :: (Utf8Str.to_list (to_utf8_str v) ++ Y))
       = Option.map (Product.map_first Json.Array)
@@ -3270,7 +3270,7 @@ Qed.
 
 (* reading.value.opening.object *)
 Lemma object
-  : forall (n : Nat) (X : List Utf8) .
+  : forall (n : Nat) (X : List Utf8),
       read_value_with_fuel (Nat.Successor n) (Utf8.OneByte 0x7b%byte I :: """"%u8c :: X)
       = Option.map (Product.map_first Json.Object) (read_members_with_fuel n (""""%u8c :: X)).
 Proof.
@@ -3283,7 +3283,7 @@ End opening. (* reading.value.opening *)
 (* A number is read by [read_number], whatever its first character. *)
 (* reading.value.number *)
 Lemma number
-  : forall (m : SignedBin) (x : SignedBin) (f : Nat) (l : List Utf8) .
+  : forall (m : SignedBin) (x : SignedBin) (f : Nat) (l : List Utf8),
       read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l))
         (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l)
       = match read_number (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l) with
@@ -3341,7 +3341,7 @@ Qed.
  *)
 (* reading.value.inversion *)
 Theorem inversion
-  : forall (v : Json) (f : Nat) (l : List Utf8) .
+  : forall (v : Json) (f : Nat) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
       read_fraction l = Some (None, l)%product ->
       read_exponent l = Some (SignedBin.Zero, l)%product ->
@@ -3390,7 +3390,7 @@ Proof.
         leibniz <- &ec in &H0 |- *.
         leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
         let proof eA
-          : forsome (Y : List Utf8) . &X = Utf8Str.to_list (to_utf8_str &a) ++ Y
+          : forsome (Y : List Utf8), &X = Utf8Str.to_list (to_utf8_str &a) ++ Y
           := Exists.introduction _ (trans (symm &eX), (List.concatenation.associativity _ _ _)).
         match &eA with | introduction Y eY end.
         leibniz &eY in |- *.
@@ -3435,17 +3435,17 @@ Module invariance. (* reading.value.invariance *)
 
 (* reading.value.invariance.value *)
 Lemma value
-  : forall (c0 : Utf8) (l0 : List Utf8) .
-      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
-        (forall (f : Nat) (g : Nat) .
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        (forall (f : Nat) (g : Nat),
           read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
-        /\ (forall (f : Nat) (g : Nat) .
+        /\ (forall (f : Nat) (g : Nat),
               read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
               = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
-        /\ (forall (f : Nat) (g : Nat) .
+        /\ (forall (f : Nat) (g : Nat),
               read_members_with_fuel (Nat.Successor (fuel_for f s)) s
               = read_members_with_fuel (Nat.Successor (fuel_for g s)) s)) ->
-      forall (f : Nat) (g : Nat) .
+      forall (f : Nat) (g : Nat),
         read_value_with_fuel (fuel_for f (c0 :: l0)) (c0 :: l0)
         = read_value_with_fuel (fuel_for g (c0 :: l0)) (c0 :: l0).
 Proof.
@@ -3470,17 +3470,17 @@ Qed.
 
 (* reading.value.invariance.elements *)
 Lemma elements
-  : forall (c0 : Utf8) (l0 : List Utf8) .
-      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
-        (forall (f : Nat) (g : Nat) .
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        (forall (f : Nat) (g : Nat),
           read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
-        /\ (forall (f : Nat) (g : Nat) .
+        /\ (forall (f : Nat) (g : Nat),
               read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
               = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
-        /\ (forall (f : Nat) (g : Nat) .
+        /\ (forall (f : Nat) (g : Nat),
               read_members_with_fuel (Nat.Successor (fuel_for f s)) s
               = read_members_with_fuel (Nat.Successor (fuel_for g s)) s)) ->
-      forall (f : Nat) (g : Nat) .
+      forall (f : Nat) (g : Nat),
         read_elements_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0)
         = read_elements_with_fuel (Nat.Successor (fuel_for g (c0 :: l0))) (c0 :: l0).
 Proof.
@@ -3515,17 +3515,17 @@ Qed.
 
 (* reading.value.invariance.members *)
 Lemma members
-  : forall (c0 : Utf8) (l0 : List Utf8) .
-      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
-        (forall (f : Nat) (g : Nat) .
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        (forall (f : Nat) (g : Nat),
           read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
-        /\ (forall (f : Nat) (g : Nat) .
+        /\ (forall (f : Nat) (g : Nat),
               read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
               = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
-        /\ (forall (f : Nat) (g : Nat) .
+        /\ (forall (f : Nat) (g : Nat),
               read_members_with_fuel (Nat.Successor (fuel_for f s)) s
               = read_members_with_fuel (Nat.Successor (fuel_for g s)) s)) ->
-      forall (f : Nat) (g : Nat) .
+      forall (f : Nat) (g : Nat),
         read_members_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0)
         = read_members_with_fuel (Nat.Successor (fuel_for g (c0 :: l0))) (c0 :: l0).
 Proof.
@@ -3615,13 +3615,13 @@ End invariance. (* reading.value.invariance *)
 
 (* reading.value.invariance *)
 Lemma invariance
-  : forall (l : List Utf8) (s : List Utf8) . (forsome (q : List Utf8) . l = q ++ s) ->
-      (forall (f : Nat) (g : Nat) .
+  : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
+      (forall (f : Nat) (g : Nat),
         read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
-      /\ (forall (f : Nat) (g : Nat) .
+      /\ (forall (f : Nat) (g : Nat),
             read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
             = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
-      /\ (forall (f : Nat) (g : Nat) .
+      /\ (forall (f : Nat) (g : Nat),
             read_members_with_fuel (Nat.Successor (fuel_for f s)) s
             = read_members_with_fuel (Nat.Successor (fuel_for g s)) s).
 Proof.
@@ -3663,7 +3663,7 @@ Qed.
  *)
 (* reading.value.sufficiency *)
 Theorem sufficiency
-  : forall (f : Nat) (l : List Utf8) .
+  : forall (f : Nat) (l : List Utf8),
       read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l.
 Proof.
   intros f l.
@@ -3681,7 +3681,7 @@ Module conversion. (* conversion *)
 Module utf8_str. (* conversion.utf8_str *)
 
 (* conversion.utf8_str.section *)
-Theorem section : forall (v : Json) . from_utf8_str (to_utf8_str v) = Some v.
+Theorem section : forall (v : Json), from_utf8_str (to_utf8_str v) = Some v.
 Proof.
   intro v.
   lemma unfolded

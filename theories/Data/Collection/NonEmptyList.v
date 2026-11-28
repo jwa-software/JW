@@ -67,27 +67,27 @@ Local Open Scope jw_non_empty_list_scope.
  * and following [x] down to [One] is what terminates.
  *)
 Definition induction
-  : forall (A : Type) (P : NonEmptyList A -> Prop) .
-      (forall (a : A) . P (One a)) ->
-      (forall (a : A) (x : NonEmptyList A) . P x -> P (Cons a x)) ->
-      (forall (x : NonEmptyList A) . P x)
+  : forall (A : Type) (P : NonEmptyList A -> Prop),
+      (forall (a : A), P (One a)) ->
+      (forall (a : A) (x : NonEmptyList A), P x -> P (Cons a x)) ->
+      (forall (x : NonEmptyList A), P x)
   := fun (A : Type) (P : NonEmptyList A -> Prop)
-       (base : forall (a : A) . P (One a))
-       (step : forall (a : A) (x : NonEmptyList A) . P x -> P (Cons a x)) .
+       (base : forall (a : A), P (One a))
+       (step : forall (a : A) (x : NonEmptyList A), P x -> P (Cons a x)) .
        fix go (x : NonEmptyList A) : P x :=
          match x with
          | One a     => base a
          | Cons a x' => step a x' (go x')
          end.
 
-(* [forall {A : Type} . NonEmptyList A -> A] *)
+(* [forall {A : Type}, NonEmptyList A -> A] *)
 Definition head := fun {A : Type} (x : NonEmptyList A) .
   match x with
   | One  a   => a
   | Cons a _ => a
   end.
 
-(* [forall {A : Type} . NonEmptyList A -> A] *)
+(* [forall {A : Type}, NonEmptyList A -> A] *)
 Fixpoint last {A : Type} (x : NonEmptyList A) : A :=
   match x with
   | One  a    => a
@@ -97,7 +97,7 @@ Fixpoint last {A : Type} (x : NonEmptyList A) : A :=
 (* The count is a [Nat] rather than a [Nat0]: no value of this type
  * holds nothing, so the zero would name a case that cannot arise.
  *)
-(* [forall {A : Type} . NonEmptyList A -> Nat] *)
+(* [forall {A : Type}, NonEmptyList A -> Nat] *)
 Fixpoint length {A : Type} (x : NonEmptyList A) : Nat :=
   match x with
   | One  _    => Nat.One
@@ -110,7 +110,7 @@ Notation "(|| x ||)" := (length x) (only parsing)
 (* The forgetful map into [List]: every operation of [List] is reachable
  * through it, and a law proved there transports along it.
  *)
-(* [forall {A : Type} . NonEmptyList A -> List A] *)
+(* [forall {A : Type}, NonEmptyList A -> List A] *)
 Fixpoint to_list {A : Type} (x : NonEmptyList A) : List A :=
   match x with
   | One  a    => (a :: [])%list
@@ -120,7 +120,7 @@ Fixpoint to_list {A : Type} (x : NonEmptyList A) : List A :=
 (* Joining two non-empty lists needs no empty case: the left one runs out
  * at an element, which is put in front of the right one.
  *)
-(* [forall {A : Type} . NonEmptyList A -> NonEmptyList A -> NonEmptyList A] *)
+(* [forall {A : Type}, NonEmptyList A -> NonEmptyList A -> NonEmptyList A] *)
 Fixpoint concat {A : Type} (x : NonEmptyList A) (y : NonEmptyList A)
   : NonEmptyList A :=
   match x with
@@ -131,7 +131,7 @@ Fixpoint concat {A : Type} (x : NonEmptyList A) (y : NonEmptyList A)
 Notation "x ++ y" := (concat x y)
   : jw_non_empty_list_scope.
 
-(* [forall {A : Type} . NonEmptyList A -> NonEmptyList A] *)
+(* [forall {A : Type}, NonEmptyList A -> NonEmptyList A] *)
 Fixpoint reverse {A : Type} (x : NonEmptyList A) : NonEmptyList A :=
   match x with
   | One  a    => One a
@@ -142,7 +142,7 @@ Fixpoint reverse {A : Type} (x : NonEmptyList A) : NonEmptyList A :=
  * element to be equal to, and at [Cons b x'] either that one or a member
  * of the rest.
  *)
-(* [forall {A : Type} . A -> NonEmptyList A -> Prop] *)
+(* [forall {A : Type}, A -> NonEmptyList A -> Prop] *)
 Fixpoint Contains {A : Type} (a : A) (x : NonEmptyList A) : Prop :=
   match x with
   | One  b    => a = b
@@ -161,7 +161,7 @@ Notation "x 'does_not_contain_member' a" := (~ (Contains a x))
 Notation "a 'does_not_belong_to' x" := (~ (Contains a x)) (only parsing)
   : jw_non_empty_list_scope.
 
-(* [forall {A : Type} {B : Type} . (A -> B) -> NonEmptyList A -> NonEmptyList B] *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> NonEmptyList A -> NonEmptyList B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : NonEmptyList A)
   : NonEmptyList B :=
   match x with
@@ -173,7 +173,7 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : NonEmptyList A)
  * of this type carries one. [le a b] answers whether [a] may precede [b],
  * as it does for [insert] and [insertion_sort].
  *)
-(* [forall {A : Type} . (A -> A -> Bool) -> NonEmptyList A -> A] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> NonEmptyList A -> A] *)
 Fixpoint maximum_of {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) : A :=
   match x with
   | One  a    => a
@@ -184,7 +184,7 @@ Fixpoint maximum_of {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) : A :=
       end
   end.
 
-(* [forall {A : Type} . (A -> A -> Bool) -> NonEmptyList A -> A] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> NonEmptyList A -> A] *)
 Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) : A :=
   match x with
   | One  a    => a
@@ -199,7 +199,7 @@ Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) : A :=
  * [x] with the element of [y] at its place. [tester] is bound outside the
  * [fix], so the recursion carries the two lists only.
  *)
-(* [forall {A : Type} . (A -> A -> Bool) -> NonEmptyList A -> NonEmptyList A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> NonEmptyList A -> NonEmptyList A -> Bool] *)
 Definition test := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (x : NonEmptyList A) (y : NonEmptyList A) : Bool :=
     match x, y with
@@ -208,10 +208,10 @@ Definition test := fun {A : Type} (tester : A -> A -> Bool) .
     | _,         _         => false
     end.
 
-(* [forall {A : Type} . NonEmptyList A -> NonEmptyList A -> Bool] *)
+(* [forall {A : Type}, NonEmptyList A -> NonEmptyList A -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} . NonEmptyList A -> NonEmptyList A -> Bool] *)
+(* [forall {A : Type}, NonEmptyList A -> NonEmptyList A -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module concatenation. (* concatenation *)
@@ -219,7 +219,7 @@ Module concatenation. (* concatenation *)
 (* concatenation.associativity *)
 Theorem associativity
   : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A)
-      (z : NonEmptyList A) .
+      (z : NonEmptyList A),
       (x ++ y) ++ z = x ++ (y ++ z).
 Proof.
   intros A x y z.
@@ -241,7 +241,7 @@ Module over. (* length.additivity.over *)
 
 (* length.additivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A) .
+  : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A),
       (|| x ++ y ||) = ((|| x ||) + (|| y ||))%n.
 Proof.
   intros A x y.
@@ -267,7 +267,7 @@ Module over. (* membership.distributivity.over *)
 
 (* membership.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (a : A) (x : NonEmptyList A) (y : NonEmptyList A) .
+  : forall {A : Type} (a : A) (x : NonEmptyList A) (y : NonEmptyList A),
       (x ++ y) contains_member a <-> x contains_member a \/ y contains_member a.
 Proof.
   intros A a x y.
@@ -311,7 +311,7 @@ Module over. (* reversal.antidistributivity.over *)
 
 (* reversal.antidistributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A) .
+  : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A),
       reverse (x ++ y) = reverse y ++ reverse x.
 Proof.
   intros A x y.
@@ -329,7 +329,7 @@ End antidistributivity. (* reversal.antidistributivity *)
 
 (* reversal.involution *)
 Theorem involution
-  : forall {A : Type} (x : NonEmptyList A) . reverse (reverse x) = x.
+  : forall {A : Type} (x : NonEmptyList A), reverse (reverse x) = x.
 Proof.
   intros A x.
   match x with | a | a x' by IH end per NonEmptyList.induction.
@@ -348,7 +348,7 @@ Module mapping. (* mapping *)
 
 (* mapping.identity *)
 Theorem identity
-  : forall (A : Type) (x : NonEmptyList A) . map (fun (a : A) . a) x = x.
+  : forall (A : Type) (x : NonEmptyList A), map (fun (a : A) . a) x = x.
 Proof.
   intros A x.
   match x with | a | a x' by IH end per NonEmptyList.induction.
@@ -362,7 +362,7 @@ Qed.
 (* mapping.composition *)
 Theorem composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
-      (x : NonEmptyList A) .
+      (x : NonEmptyList A),
       map g (map f x) = map (fun (a : A) . g (f a)) x.
 Proof.
   intros A B C f g x.
@@ -378,7 +378,7 @@ Module preservation. (* mapping.preservation *)
 
 (* mapping.preservation.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : NonEmptyList A) .
+  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : NonEmptyList A),
       x contains_member a -> (map f x) contains_member f a.
 Proof.
   intros A B f a x.
@@ -413,11 +413,11 @@ Module maximum. (* maximum *)
  *)
 (* maximum.bound *)
 Theorem bound
-  : forall {A : Type} {le : A -> A -> Bool} .
-      (forall (a : A) (b : A) . le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A) .
+  : forall {A : Type} {le : A -> A -> Bool},
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A),
          le a b = true -> le b c = true -> le a c = true) ->
-      forall (x : NonEmptyList A) (a : A) .
+      forall (x : NonEmptyList A) (a : A),
         x contains_member a -> le a (maximum_of le x) = true.
 Proof.
   intros A le total transitive x.
@@ -444,7 +444,7 @@ Qed.
 
 (* maximum.membership *)
 Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) .
+  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A),
       x contains_member maximum_of le x.
 Proof.
   intros A le x.
@@ -463,11 +463,11 @@ Module minimum. (* minimum *)
 
 (* minimum.bound *)
 Theorem bound
-  : forall {A : Type} {le : A -> A -> Bool} .
-      (forall (a : A) (b : A) . le a b = true \/ le b a = true) ->
-      (forall (a : A) (b : A) (c : A) .
+  : forall {A : Type} {le : A -> A -> Bool},
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A),
          le a b = true -> le b c = true -> le a c = true) ->
-      forall (x : NonEmptyList A) (a : A) .
+      forall (x : NonEmptyList A) (a : A),
         x contains_member a -> le (minimum_of le x) a = true.
 Proof.
   intros A le total transitive x.
@@ -494,7 +494,7 @@ Qed.
 
 (* minimum.membership *)
 Theorem membership
-  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) .
+  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A),
       x contains_member minimum_of le x.
 Proof.
   intros A le x.
@@ -522,7 +522,7 @@ Module over. (* conversion.distributivity.over *)
 
 (* conversion.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A) .
+  : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A),
       to_list (x ++ y) = List.concat (to_list x) (to_list y).
 Proof.
   intros A x y.
@@ -540,7 +540,7 @@ End distributivity. (* conversion.distributivity *)
 
 (* conversion.length *)
 Theorem length
-  : forall {A : Type} (x : NonEmptyList A) .
+  : forall {A : Type} (x : NonEmptyList A),
       List.length (to_list x) = (|| x ||).
 Proof.
   intros A x.
@@ -555,7 +555,7 @@ Qed.
 
 (* conversion.membership *)
 Theorem membership
-  : forall {A : Type} (a : A) (x : NonEmptyList A) .
+  : forall {A : Type} (a : A) (x : NonEmptyList A),
       x contains_member a <-> List.Contains a (to_list x).
 Proof.
   intros A a x.
@@ -588,7 +588,7 @@ Qed.
  *)
 (* conversion.maximum *)
 Theorem maximum
-  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) .
+  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A),
       List.maximum_of le (to_list x) = Some (maximum_of le x).
 Proof.
   intros A le x.
@@ -603,7 +603,7 @@ Qed.
 
 (* conversion.minimum *)
 Theorem minimum
-  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) .
+  : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A),
       List.minimum_of le (to_list x) = Some (minimum_of le x).
 Proof.
   intros A le x.
@@ -622,9 +622,9 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool) .
+  : forall {A : Type} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (x : NonEmptyList A) (y : NonEmptyList A) . test tester x y = true <-> x = y.
+      forall (x : NonEmptyList A) (y : NonEmptyList A), test tester x y = true <-> x = y.
 Proof.
   intros A tester D x y.
   divide et impera.
@@ -667,7 +667,7 @@ End test. (* test *)
 
 (* A list tells its values apart when its elements do. *)
 Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool} .
+  : forall {A : Type} {tester : A -> A -> Bool},
       Discernible tester -> Discernible (test tester) :=
   fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
@@ -684,7 +684,7 @@ Export (notations) NonEmptyList.
  * non-empty list.
  *)
 Instance NonEmptyList_concat_semigroup
-  : forall {A : Type} . Semigroup (@NonEmptyList.concat A) :=
+  : forall {A : Type}, Semigroup (@NonEmptyList.concat A) :=
   fun (A : Type) .
     ({| Semigroup.associativity := @NonEmptyList.concatenation.associativity A |}).
 

@@ -156,7 +156,7 @@ Module conversion. (* conversion *)
 Module bin. (* conversion.bin *)
 
 (* conversion.bin.retraction *)
-Theorem retraction : forall (w : Weekday) . from_b (to_b w) = Some w.
+Theorem retraction : forall (w : Weekday), from_b (to_b w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -169,7 +169,7 @@ Qed.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (w : Weekday) . from_b n = Some w <-> to_b w = n.
+  : forall (n : Bin) (w : Weekday), from_b n = Some w <-> to_b w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -232,7 +232,7 @@ Qed.
 
 (* conversion.bin.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday} . to_b w1 = to_b w2 -> w1 = w2.
+  : forall {w1 : Weekday} {w2 : Weekday}, to_b w1 = to_b w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru from_b, &e |- f.
@@ -245,7 +245,7 @@ End bin. (* conversion.bin *)
 Module bin0. (* conversion.bin0 *)
 
 (* conversion.bin0.retraction *)
-Theorem retraction : forall (w : Weekday) . from_b0 (to_b0 w) = Some w.
+Theorem retraction : forall (w : Weekday), from_b0 (to_b0 w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -258,7 +258,7 @@ Qed.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (w : Weekday) . from_b0 k = Some w <-> to_b0 w = k.
+  : forall (k : Bin0) (w : Weekday), from_b0 k = Some w <-> to_b0 w = k.
 Proof.
   intros k w.
   divide et impera.
@@ -319,7 +319,7 @@ Qed.
 
 (* conversion.bin0.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday} . to_b0 w1 = to_b0 w2 -> w1 = w2.
+  : forall {w1 : Weekday} {w2 : Weekday}, to_b0 w1 = to_b0 w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru from_b0, &e |- f.
@@ -336,7 +336,7 @@ Module succession. (* succession *)
 Module forward. (* succession.forward *)
 
 (* succession.forward.inverse *)
-Theorem inverse : forall (w : Weekday) . prev (next w) = w.
+Theorem inverse : forall (w : Weekday), prev (next w) = w.
 Proof.
   intro w.
   match &w with
@@ -349,7 +349,7 @@ End forward. (* succession.forward *)
 Module backward. (* succession.backward *)
 
 (* succession.backward.inverse *)
-Theorem inverse : forall (w : Weekday) . next (prev w) = w.
+Theorem inverse : forall (w : Weekday), next (prev w) = w.
 Proof.
   intro w.
   match &w with
@@ -367,7 +367,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday} .
+  : forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
       LessThan w1 w2 -> LessThan w2 w3 -> LessThan w1 w3.
 Proof.
   intros w1 w2 w3 h1 h2.
@@ -383,7 +383,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (w1 : Weekday) (w2 : Weekday) .
+  : forall (w1 : Weekday) (w2 : Weekday),
       (compare w1 w2 = Comparison.Lt <-> LessThan w1 w2)
       /\ (compare w1 w2 = Comparison.Eq <-> w1 = w2).
 Proof.
@@ -402,7 +402,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (w1 : Weekday) (w2 : Weekday) . compare w1 w2 = Comparison.transpose (compare w2 w1).
+  : forall (w1 : Weekday) (w2 : Weekday), compare w1 w2 = Comparison.transpose (compare w2 w1).
 Proof.
   intros w1 w2.
   simpl compare in |- *.

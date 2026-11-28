@@ -20,14 +20,14 @@ Abbreviation Biconditional := T.
 Notation "P <-> Q" := (Biconditional P Q)
   : jw_type_scope.
 
-Theorem reflexivity : forall (P : Prop) . P <-> P.
+Theorem reflexivity : forall (P : Prop), P <-> P.
 Proof.
   intro P.
   divide et impera; intro p; ipso p.
 Qed.
 
 Theorem symmetry
-  : forall {P : Prop} {Q : Prop} . (P <-> Q) -> (Q <-> P).
+  : forall {P : Prop} {Q : Prop}, (P <-> Q) -> (Q <-> P).
 Proof.
   intros P Q.
   intro h.
@@ -38,7 +38,7 @@ Proof.
 Qed.
 
 Theorem transitivity
-  : forall {P : Prop} {Q : Prop} {R : Prop} .
+  : forall {P : Prop} {Q : Prop} {R : Prop},
       (P <-> Q) -> (Q <-> R) -> (P <-> R).
 Proof.
   intros P Q R.
@@ -61,7 +61,7 @@ Module forward. (* forward *)
 
 (* forward.elimination *)
 Theorem elimination
-  : forall {P : Prop} {Q : Prop} . (P <-> Q) -> P -> Q.
+  : forall {P : Prop} {Q : Prop}, (P <-> Q) -> P -> Q.
 Proof.
   intros P Q.
   intro e.
@@ -75,7 +75,7 @@ Module backward. (* backward *)
 
 (* backward.elimination *)
 Theorem elimination
-  : forall {P : Prop} {Q : Prop} . (P <-> Q) -> Q -> P.
+  : forall {P : Prop} {Q : Prop}, (P <-> Q) -> Q -> P.
 Proof.
   intros P Q.
   intro e.
@@ -86,7 +86,7 @@ Qed.
 End backward. (* backward *)
 
 Theorem congruence
-  : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop} .
+  : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
       (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 <-> Q1) <-> (P2 <-> Q2)).
 Proof.
   intros P1 P2 Q1 Q2.
@@ -142,7 +142,7 @@ Export (notations) Biconditional.
 Module Conditional. (* Conditional *)
 
 Theorem congruence
-  : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop} .
+  : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
       (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 -> Q1) <-> (P2 -> Q2)).
 Proof.
   intros P1 P2 Q1 Q2.

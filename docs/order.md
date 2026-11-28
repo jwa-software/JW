@@ -120,7 +120,7 @@ From JW Require Import Relation.All.
 From JW Require Import Data.All.
 
 Theorem asymmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : StrictPartialOrder R} (x : A) (y : A) .
+  : forall {A : Type} {R : A -> A -> Prop} {S : StrictPartialOrder R} (x : A) (y : A),
       R x y -> ~ R y x.
 Proof.
   intros A R S x y forward.
@@ -131,11 +131,11 @@ Proof.
 Qed.
 
 Definition asymmetry_of_numbers
-  : forall (m : Nat0) (n : Nat0) . (m < n -> ~ (n < m))%n0
+  : forall (m : Nat0) (n : Nat0), (m < n -> ~ (n < m))%n0
   := fun (m : Nat0) (n : Nat0) . asymmetry m n.
 
 Definition asymmetry_of_strings
-  : forall (s : AsciiStr) (t : AsciiStr) . (s < t -> ~ (t < s))%a
+  : forall (s : AsciiStr) (t : AsciiStr), (s < t -> ~ (t < s))%a
   := fun (s : AsciiStr) (t : AsciiStr) . asymmetry s t.
 ```
 

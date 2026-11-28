@@ -9,7 +9,7 @@ Module Trichotomous. (* Trichotomous *)
 
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { trichotomy
-    : forall (x : A) (y : A) . R x y \/ x = y \/ R y x }.
+    : forall (x : A) (y : A), R x y \/ x = y \/ R y x }.
 
 Abbreviation Trichotomous := T.
 

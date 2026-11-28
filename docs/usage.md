@@ -40,7 +40,7 @@ A file of that theory imports the layers it needs. This one proves the commutati
 From JW Require Import Data.All.
 
 Theorem commutation
-  : forall (m : Nat0) (n : Nat0) . (m + n = n + m)%n0.
+  : forall (m : Nat0) (n : Nat0), (m + n = n + m)%n0.
 Proof.
   intros m n.
   ipso (Nat0.addition.commutativity &m &n).

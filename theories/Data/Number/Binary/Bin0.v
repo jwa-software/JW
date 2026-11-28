@@ -113,7 +113,7 @@ Notation "m ^ n" := (power m n) (only parsing)
 
 (* [Bin0 -> Bin0 -> Prop] *)
 Definition LessThan := fun (m : Bin0) (n : Bin0) .
-  forsome (k : Bin) . m + (+ k) = n.
+  forsome (k : Bin), m + (+ k) = n.
 
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_bin0_scope.
@@ -235,13 +235,13 @@ Definition append_bit := fun (bit : Bool) (n : Bin0) .
  * every number once it holds of [0] and survives the appending.
  *)
 Definition induction
-  : forall (P : Bin0 -> Prop) .
+  : forall (P : Bin0 -> Prop),
       P 0 ->
-      (forall (bit : Bool) (n : Bin0) . P n -> P (append_bit bit n)) ->
-      forall (n : Bin0) . P n
+      (forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n)) ->
+      forall (n : Bin0), P n
   := fun (P : Bin0 -> Prop)
          (zero : P 0)
-         (step : forall (bit : Bool) (n : Bin0) . P n -> P (append_bit bit n))
+         (step : forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n))
          (n : Bin0) .
        match n with
        | 0   => zero
@@ -316,7 +316,7 @@ Local Close Scope jw_product_scope.
 (* [d] divides [n] when some multiple of [d] is [n]. *)
 (* [Bin0 -> Bin0 -> Prop] *)
 Definition Divides := fun (d : Bin0) (n : Bin0) .
-  forsome (k : Bin0) . d * k = n.
+  forsome (k : Bin0), d * k = n.
 
 (* Euclid's algorithm on [a] and [b], two steps for each bit of [fuel] below
  * its leading one. Two steps at least halve [b], so while [b] is at most
@@ -610,7 +610,7 @@ Module conversion. (* conversion *)
 
 (* conversion.successor *)
 Theorem successor
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       to_nat0 (++ n) = Nat0.inc (to_nat0 n).
 Proof.
   intro n.
@@ -627,7 +627,7 @@ Qed.
 
 (* conversion.retraction *)
 Theorem retraction
-  : forall (n : Nat0) . to_nat0 (from_nat0 n) = n.
+  : forall (n : Nat0), to_nat0 (from_nat0 n) = n.
 Proof.
   intro n.
   match n with | | p end.
@@ -642,7 +642,7 @@ Qed.
 
 (* conversion.section *)
 Theorem section
-  : forall (n : Bin0) . from_nat0 (to_nat0 n) = n.
+  : forall (n : Bin0), from_nat0 (to_nat0 n) = n.
 Proof.
   intro n.
   match n with | | p end.
@@ -657,7 +657,7 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       to_nat0 (m + n)
       = (to_nat0 m + to_nat0 n)%n0.
 Proof.
@@ -681,7 +681,7 @@ Qed.
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       to_nat0 (m * n)
       = (to_nat0 m * to_nat0 n)%n0.
 Proof.
@@ -704,7 +704,7 @@ Qed.
 
 (* conversion.power *)
 Theorem power
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       to_nat0 (m ^ n)
       = (to_nat0 m ^ to_nat0 n)%n0.
 Proof.
@@ -727,7 +727,7 @@ Qed.
 
 (* conversion.comparison *)
 Theorem comparison
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       compare m n = Nat0.compare (to_nat0 m) (to_nat0 n).
 Proof.
   intros m n.
@@ -748,7 +748,7 @@ Qed.
 
 (* conversion.subtraction *)
 Theorem subtraction
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       Option.map to_nat0 (sub m n)
       = Nat0.sub (to_nat0 m) (to_nat0 n).
 Proof.
@@ -866,7 +866,7 @@ Module subtraction. (* conversion.subtraction *)
 
 (* conversion.subtraction.saturating *)
 Theorem saturating
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       to_nat0 (saturating_sub m n)
       = Nat0.saturating_sub (to_nat0 m) (to_nat0 n).
 Proof.
@@ -916,7 +916,7 @@ End subtraction. (* conversion.subtraction *)
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {m : Bin0} {n : Bin0} .
+  : forall {m : Bin0} {n : Bin0},
       to_nat0 m = to_nat0 n -> m = n.
 Proof.
   intros m n e.
@@ -927,7 +927,7 @@ Qed.
 
 (* conversion.order *)
 Theorem order
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       m < n <-> (to_nat0 m < to_nat0 n)%n0.
 Proof.
   intros m n.
@@ -960,7 +960,7 @@ Qed.
 
 (* conversion.appending *)
 Theorem appending
-  : forall (bit : Bool) (n : Bin0) .
+  : forall (bit : Bool) (n : Bin0),
       to_nat0 (append_bit bit n)
       = match bit with
         | true  => Nat0.inc (to_nat0 n + to_nat0 n)%n0
@@ -990,7 +990,7 @@ Qed.
 
 (* conversion.halving *)
 Theorem halving
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       to_nat0 (halve n) = (to_nat0 n /. Nat.Successor Nat.One)%n0.
 Proof.
   intro n.
@@ -1062,7 +1062,7 @@ Module left. (* conversion.left *)
 
 (* conversion.left.shift *)
 Theorem shift
-  : forall (n : Bin0) (k : Nat0) .
+  : forall (n : Bin0) (k : Nat0),
       to_nat0 (shift_left n k)
       = (to_nat0 n
          * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0.
@@ -1119,7 +1119,7 @@ Module right. (* conversion.right *)
 
 (* conversion.right.shift *)
 Theorem shift
-  : forall (n : Bin0) (k : Nat) .
+  : forall (n : Bin0) (k : Nat),
       to_nat0 (shift_right n k)
       = (to_nat0 n /. (Nat.Successor Nat.One ^ k)%n)%n0.
 Proof.
@@ -1157,7 +1157,7 @@ Module division. (* conversion.division *)
 
 (* conversion.division.step *)
 Lemma step
-  : forall (bit : Bool) (x : Product Bin0 Bin0) (d : Bin) (n : Bin0) .
+  : forall (bit : Bool) (x : Product Bin0 Bin0) (d : Bin) (n : Bin0),
       ((to_nat0 (pi_1 x) * Bin.to_nat d) + to_nat0 (pi_2 x)
         = to_nat0 n)%n0
       /\ (to_nat0 (pi_2 x) < Bin.to_nat d)%n0 ->
@@ -1330,7 +1330,7 @@ Qed.
 
 (* conversion.division.specification *)
 Lemma specification
-  : forall (n : Bin0) (d : Bin) .
+  : forall (n : Bin0) (d : Bin),
       ((to_nat0 (n /. d)%b0 * Bin.to_nat d)
         + to_nat0 (n %. d)%b0
         = to_nat0 n)%n0
@@ -1408,7 +1408,7 @@ Local Close Scope jw_product_scope.
 
 (* conversion.division *)
 Theorem division
-  : forall (n : Bin0) (d : Bin) .
+  : forall (n : Bin0) (d : Bin),
       to_nat0 (n /. d) = (to_nat0 n /. Bin.to_nat d)%n0.
 Proof.
   intros n d.
@@ -1422,7 +1422,7 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (n : Bin0) (d : Bin) .
+  : forall (n : Bin0) (d : Bin),
       to_nat0 (n %. d) = (to_nat0 n %. Bin.to_nat d)%n0.
 Proof.
   intros n d.
@@ -1436,7 +1436,7 @@ Qed.
 
 (* conversion.divisibility *)
 Theorem divisibility
-  : forall (d : Bin0) (n : Bin0) .
+  : forall (d : Bin0) (n : Bin0),
       Divides d n <-> Nat0.Divides (to_nat0 d) (to_nat0 n).
 Proof.
   intros d n.
@@ -1468,7 +1468,7 @@ Module gcd. (* conversion.gcd *)
 
 (* conversion.gcd.sufficiency *)
 Lemma sufficiency
-  : forall (fuel : Bin) (a : Bin0) (b : Bin0) .
+  : forall (fuel : Bin) (a : Bin0) (b : Bin0),
       (to_nat0 b <= Bin.to_nat fuel)%n0 ->
       to_nat0 (gcd_with_fuel fuel a b)
       = Nat0.gcd (to_nat0 a) (to_nat0 b).
@@ -1479,19 +1479,19 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  lemma magnitude : forall (p : Bin) . to_nat0 (+ p) = Bin.to_nat p.
+  lemma magnitude : forall (p : Bin), to_nat0 (+ p) = Bin.to_nat p.
   {
     intro p.
     simpl in |- *.
     quod idem est.
   }
   lemma odd
-    : forall (f : Bin) .
-        (forall (a : Bin0) (b : Bin0) .
+    : forall (f : Bin),
+        (forall (a : Bin0) (b : Bin0),
           (to_nat0 b <= Bin.to_nat f)%n0 ->
           to_nat0 (gcd_with_fuel f a b)
           = Nat0.gcd (to_nat0 a) (to_nat0 b)) ->
-        forall (a : Bin0) (b : Bin0) .
+        forall (a : Bin0) (b : Bin0),
           (to_nat0 b <= Bin.to_nat (Bin.b1 f))%n0 ->
           to_nat0 (gcd_with_fuel (Bin.b1 f) a b)
           = Nat0.gcd (to_nat0 a) (to_nat0 b).
@@ -1759,7 +1759,7 @@ End gcd. (* conversion.gcd *)
 
 (* conversion.gcd *)
 Theorem gcd
-  : forall (a : Bin0) (b : Bin0) .
+  : forall (a : Bin0) (b : Bin0),
       to_nat0 (gcd a b) = Nat0.gcd (to_nat0 a) (to_nat0 b).
 Proof.
   intros a b.
@@ -1797,7 +1797,7 @@ End conversion. (* conversion *)
 Module successor. (* successor *)
 
 (* successor.specification *)
-Theorem specification : forall (n : Bin0) . (+ (successor n)) = n + (+ Bin.One).
+Theorem specification : forall (n : Bin0), (+ (successor n)) = n + (+ Bin.One).
 Proof.
   intro n.
   lemma facto : to_nat0 (+ (successor n)) = to_nat0 (n + (+ Bin.One)).
@@ -1823,7 +1823,7 @@ Module addition. (* addition *)
 
 (* addition.associativity *)
 Theorem associativity
-  : forall (l : Bin0) (m : Bin0) (n : Bin0) .
+  : forall (l : Bin0) (m : Bin0) (n : Bin0),
       (l + m) + n = l + (m + n).
 Proof.
   intros l m n.
@@ -1839,7 +1839,7 @@ Qed.
 
 (* addition.commutativity *)
 Theorem commutativity
-  : forall (m : Bin0) (n : Bin0) . m + n = n + m.
+  : forall (m : Bin0) (n : Bin0), m + n = n + m.
 Proof.
   intros m n.
   lemma f : to_nat0 (&m + &n) = to_nat0 (&n + &m).
@@ -1852,7 +1852,7 @@ Qed.
 
 (* addition.identity *)
 Theorem identity
-  : forall (n : Bin0) . (0 + n = n) /\ (n + 0 = n).
+  : forall (n : Bin0), (0 + n = n) /\ (n + 0 = n).
 Proof.
   intro n.
   divide et impera.
@@ -1865,7 +1865,7 @@ Qed.
 
 (* addition.cancellation *)
 Theorem cancellation
-  : forall (m : Bin0) (n : Bin0) (k : Bin0) .
+  : forall (m : Bin0) (n : Bin0) (k : Bin0),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
   intros m n k.
@@ -1890,7 +1890,7 @@ Module right. (* addition.right *)
 Module order. (* addition.right.order *)
 
 (* addition.right.order.extensivity *)
-Theorem extensivity : forall (m : Bin0) (n : Bin0) . n <= m + n.
+Theorem extensivity : forall (m : Bin0) (n : Bin0), n <= m + n.
 Proof.
   intros m n.
   let proof g := Nat0.addition.right.order.extensivity (to_nat0 &m) (to_nat0 &n).
@@ -1914,7 +1914,7 @@ Module strict. (* addition.order.strict *)
  *)
 (* addition.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0) .
+  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0),
       a <= c -> b < d -> a + b < c + d.
 Proof.
   intros a b c d hac hbd.
@@ -1953,7 +1953,7 @@ End strict. (* addition.order.strict *)
 
 (* addition.order.monotonicity *)
 Theorem monotonicity
-  : forall (k : Bin0) (m : Bin0) (n : Bin0) . m <= n -> k + m <= k + n.
+  : forall (k : Bin0) (m : Bin0) (n : Bin0), m <= n -> k + m <= k + n.
 Proof.
   intros k m n h.
   lemma reflexive : k <= k.
@@ -1968,7 +1968,7 @@ Qed.
 
 (* addition.order.cancellation *)
 Theorem cancellation
-  : forall (k : Bin0) (m : Bin0) (n : Bin0) . k + m <= k + n -> m <= n.
+  : forall (k : Bin0) (m : Bin0) (n : Bin0), k + m <= k + n -> m <= n.
 Proof.
   intros k m n h.
   match (addition.cancellation &k &m &n) with | cancel _ end.
@@ -1992,7 +1992,7 @@ Qed.
  *)
 (* addition.order.accumulation *)
 Theorem accumulation
-  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0) . a <= c -> b <= d -> a + b <= c + d.
+  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0), a <= c -> b <= d -> a + b <= c + d.
 Proof.
   intros a b c d hac hbd.
   match &hbd with | same | smaller end.
@@ -2014,7 +2014,7 @@ Module multiplication. (* multiplication *)
 
 (* multiplication.associativity *)
 Theorem associativity
-  : forall (l : Bin0) (m : Bin0) (n : Bin0) .
+  : forall (l : Bin0) (m : Bin0) (n : Bin0),
       (l * m) * n = l * (m * n).
 Proof.
   intros l m n.
@@ -2031,7 +2031,7 @@ Qed.
 
 (* multiplication.commutativity *)
 Theorem commutativity
-  : forall (m : Bin0) (n : Bin0) . m * n = n * m.
+  : forall (m : Bin0) (n : Bin0), m * n = n * m.
 Proof.
   intros m n.
   lemma f : to_nat0 (&m * &n) = to_nat0 (&n * &m).
@@ -2045,7 +2045,7 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (n : Bin0) . ((+ Bin.One) * n = n) /\ (n * (+ Bin.One) = n).
+  : forall (n : Bin0), ((+ Bin.One) * n = n) /\ (n * (+ Bin.One) = n).
 Proof.
   intro n.
   divide et impera.
@@ -2066,7 +2066,7 @@ Qed.
 
 (* multiplication.annihilation *)
 Theorem annihilation
-  : forall (n : Bin0) . (0 * n = 0) /\ (n * 0 = 0).
+  : forall (n : Bin0), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
   intro n.
   divide et impera.
@@ -2083,7 +2083,7 @@ Module over. (* multiplication.distributivity.over *)
 
 (* multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : Bin0) (y : Bin0) (z : Bin0) .
+  : forall (x : Bin0) (y : Bin0) (z : Bin0),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.
@@ -2126,7 +2126,7 @@ Module strict. (* multiplication.left.order.strict *)
  *)
 (* multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (k : Bin0) (m : Bin0) (n : Bin0) . 0 < k -> m < n -> k * m < k * n.
+  : forall (k : Bin0) (m : Bin0) (n : Bin0), 0 < k -> m < n -> k * m < k * n.
 Proof.
   intros k m n hk h.
   match &k with | | c end.
@@ -2149,7 +2149,7 @@ End strict. (* multiplication.left.order.strict *)
  *)
 (* multiplication.left.order.monotonicity *)
 Theorem monotonicity
-  : forall (k : Bin0) (m : Bin0) (n : Bin0) . m <= n -> k * m <= k * n.
+  : forall (k : Bin0) (m : Bin0) (n : Bin0), m <= n -> k * m <= k * n.
 Proof.
   intros k m n h.
   match &h with | same | smaller end.
@@ -2181,7 +2181,7 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 (* order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Bin0) . ~ (n < n).
+Theorem irreflexivity : forall (n : Bin0), ~ (n < n).
 Proof.
   intros n h.
   ipso (Nat0.order.strict.irreflexivity (to_nat0 &n)
@@ -2190,7 +2190,7 @@ Qed.
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {l : Bin0} {m : Bin0} {n : Bin0} .
+  : forall {l : Bin0} {m : Bin0} {n : Bin0},
       l < m -> m < n -> l < n.
 Proof.
   intros l m n h1 h2.
@@ -2201,7 +2201,7 @@ Proof.
 Qed.
 
 (* order.strict.wellfoundedness *)
-Theorem wellfoundedness : forall (n : Bin0) . Accessible (<) n.
+Theorem wellfoundedness : forall (n : Bin0), Accessible (<) n.
 Proof.
   intro n.
   lemma descent
@@ -2224,7 +2224,7 @@ End strict. (* order.strict *)
  *)
 (* order.succession *)
 Theorem succession
-  : forall (m : Bin0) (n : Bin0) . m < n -> m + (+ Bin.One) <= n.
+  : forall (m : Bin0) (n : Bin0), m < n -> m + (+ Bin.One) <= n.
 Proof.
   intros m n h.
   let proof g := modus aequans (conversion.order &m &n), &h.
@@ -2266,7 +2266,7 @@ Qed.
  * contradicts [1 <= n + 1].
  *)
 (* order.discreteness *)
-Theorem discreteness : forall (n : Bin0) . n < (+ Bin.One) -> n = 0.
+Theorem discreteness : forall (n : Bin0), n < (+ Bin.One) -> n = 0.
 Proof.
   intros n h.
   let proof s := order.succession &n (+ Bin.One) &h.
@@ -2282,7 +2282,7 @@ Proof.
 Qed.
 
 (* order.minimum *)
-Theorem minimum : forall (n : Bin0) . 0 <= n.
+Theorem minimum : forall (n : Bin0), 0 <= n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -2303,7 +2303,7 @@ Module positional. (* order.positional *)
  *)
 (* order.positional.boundedness *)
 Theorem boundedness
-  : forall (k : Bin0) (q : Bin0) (b : Bin0) (r : Bin0) . q < b -> r < k -> k * q + r < k * b.
+  : forall (k : Bin0) (q : Bin0) (b : Bin0) (r : Bin0), q < b -> r < k -> k * q + r < k * b.
 Proof.
   intros k q b r hq hr.
   let proof step :=
@@ -2326,7 +2326,7 @@ Qed.
  *)
 (* order.positional.monotonicity *)
 Theorem monotonicity
-  : forall (k : Bin0) (q1 : Bin0) (r1 : Bin0) (q2 : Bin0) (r2 : Bin0) .
+  : forall (k : Bin0) (q1 : Bin0) (r1 : Bin0) (q2 : Bin0) (r2 : Bin0),
       q1 < q2 -> r1 < k -> k * q1 + r1 < k * q2 + r2.
 Proof.
   intros k q1 r1 q2 r2 hq hr.
@@ -2347,7 +2347,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
 Proof.
   intros m n.
@@ -2376,7 +2376,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (m : Bin0) (n : Bin0) .
+  : forall (m : Bin0) (n : Bin0),
       compare m n = Comparison.transpose (compare n m).
 Proof.
   intros m n.
@@ -2391,7 +2391,7 @@ Module subtraction. (* subtraction *)
 Module saturating. (* subtraction.saturating *)
 
 (* subtraction.saturating.specification *)
-Theorem specification : forall {m : Bin0} {n : Bin0} . n <= m -> n + saturating_sub m n = m.
+Theorem specification : forall {m : Bin0} {n : Bin0}, n <= m -> n + saturating_sub m n = m.
 Proof.
   intros m n h.
   lemma facto : to_nat0 (n + saturating_sub m n) = to_nat0 m.
@@ -2415,7 +2415,7 @@ Qed.
 Module inversion. (* subtraction.saturating.inversion *)
 
 (* subtraction.saturating.inversion.addition *)
-Theorem addition : forall (m : Bin0) (n : Bin0) . saturating_sub (m + n) n = m.
+Theorem addition : forall (m : Bin0) (n : Bin0), saturating_sub (m + n) n = m.
 Proof.
   intros m n.
   lemma facto : to_nat0 (saturating_sub (m + n) n) = to_nat0 m.
@@ -2442,7 +2442,7 @@ Module maximum. (* maximum *)
 
 (* maximum.identity *)
 Theorem identity
-  : forall (n : Bin0) . (max 0 n = n) /\ (max n 0 = n).
+  : forall (n : Bin0), (max 0 n = n) /\ (max n 0 = n).
 Proof.
   intro n.
   simpl Comparable.max in |- *.
@@ -2460,7 +2460,7 @@ Module division. (* division *)
 Module quotient. (* division.quotient *)
 
 (* division.quotient.boundedness *)
-Theorem boundedness : forall (n : Bin0) (d : Bin) . (n /. d) <= n.
+Theorem boundedness : forall (n : Bin0) (d : Bin), (n /. d) <= n.
 Proof.
   intros n d.
   let proof b := Nat0.division.quotient.boundedness (to_nat0 &n) (Bin.to_nat &d).
@@ -2475,7 +2475,7 @@ Module strict. (* division.quotient.strict *)
 
 (* division.quotient.strict.boundedness *)
 Theorem boundedness
-  : forall (p : Bin) (d : Bin) . ~ (d = Bin.One) -> ((+ p) /. d) < + p.
+  : forall (p : Bin) (d : Bin), ~ (d = Bin.One) -> ((+ p) /. d) < + p.
 Proof.
   intros p d h.
   lemma beyond : (1 < Bin.to_nat &d)%n.
@@ -2500,7 +2500,7 @@ Proof.
   let proof one
     := modus aequans (Nat0.positive.order.embedding Nat.One (Bin.to_nat &d)), &beyond.
   lemma shrinks
-    : forall (n : Nat0) . (0 < n)%n0 -> ((n /. Bin.to_nat &d) < n)%n0.
+    : forall (n : Nat0), (0 < n)%n0 -> ((n /. Bin.to_nat &d) < n)%n0.
   {
     intros n hn.
     let proof r := Nat0.division.dividend.reconstruction &n (Bin.to_nat &d).
@@ -2553,7 +2553,7 @@ End quotient. (* division.quotient *)
 
 (* division.specification *)
 Theorem specification
-  : forall (n : Bin0) (d : Bin) .
+  : forall (n : Bin0) (d : Bin),
       (((n /. d) * (+ d)) + (n %. d) = n) /\ (n %. d) < + d.
 Proof.
   intros n d.
@@ -2581,7 +2581,7 @@ Qed.
 
 (* division.uniqueness *)
 Theorem uniqueness
-  : forall (n : Bin0) (d : Bin) (m : Bin0) (r : Bin0) .
+  : forall (n : Bin0) (d : Bin) (m : Bin0) (r : Bin0),
       ((m * (+ d)) + r = n /\ r < (+ d)) -> ((n /. d) = m) /\ ((n %. d) = r).
 Proof.
   intros n d m r h.
@@ -2614,7 +2614,7 @@ Qed.
  *)
 (* division.characterization *)
 Theorem characterization
-  : forall (m : Bin0) (n : Bin0) (d : Bin) . m * (+ d) <= n <-> m <= n /. d.
+  : forall (m : Bin0) (n : Bin0) (d : Bin), m * (+ d) <= n <-> m <= n /. d.
 Proof.
   intros m n d.
   match (division.specification &n &d) with | e below end.
@@ -2626,7 +2626,7 @@ Proof.
     exists &d.
     ipso (Identity.reflexivity _).
   }
-  lemma raised : forall (a : Bin0) (b : Bin0) . a <= b -> a * (+ d) <= b * (+ d).
+  lemma raised : forall (a : Bin0) (b : Bin0), a <= b -> a * (+ d) <= b * (+ d).
   {
     intros a b h.
     match &h with | same | smaller end.
@@ -2639,7 +2639,7 @@ Proof.
       ipso (disjoin _,
               (multiplication.left.order.strict.monotonicity (+ &d) &a &b &positive &smaller)).
   }
-  lemma lowered : forall (a : Bin0) (b : Bin0) . a * (+ d) < b * (+ d) -> a < b.
+  lemma lowered : forall (a : Bin0) (b : Bin0), a * (+ d) < b * (+ d) -> a < b.
   {
     intros a b h.
     match (Comparable.order.strict.trichotomy &a &b) with | smaller | rest end.
@@ -2692,7 +2692,7 @@ Qed.
  *)
 (* division.translation *)
 Theorem translation
-  : forall (n : Bin0) (d : Bin) . (n + (+ d)) /. d = (n /. d) + (+ Bin.One).
+  : forall (n : Bin0) (d : Bin), (n + (+ d)) /. d = (n /. d) + (+ Bin.One).
 Proof.
   intros n d.
   match (division.specification &n &d) with | e lt end.
@@ -2722,7 +2722,7 @@ Module succession. (* division.succession *)
 (* Below the divisor, one more is one more remainder. *)
 (* division.succession.interior *)
 Theorem interior
-  : forall (n : Bin0) (d : Bin) .
+  : forall (n : Bin0) (d : Bin),
       (n %. d) + (+ Bin.One) < + d
       -> ((n + (+ Bin.One)) /. d = n /. d)
          /\ ((n + (+ Bin.One)) %. d = (n %. d) + (+ Bin.One)).
@@ -2747,7 +2747,7 @@ Qed.
  *)
 (* division.succession.carry *)
 Theorem carry
-  : forall (n : Bin0) (d : Bin) .
+  : forall (n : Bin0) (d : Bin),
       (n %. d) + (+ Bin.One) = + d
       -> ((n + (+ Bin.One)) /. d = (n /. d) + (+ Bin.One))
          /\ ((n + (+ Bin.One)) %. d = 0).
@@ -2792,7 +2792,7 @@ End division. (* division *)
 Module modulo. (* modulo *)
 
 (* modulo.identity *)
-Theorem identity : forall (n : Bin0) (d : Bin) . n < + d -> n %. d = n.
+Theorem identity : forall (n : Bin0) (d : Bin), n < + d -> n %. d = n.
 Proof.
   intros n d h.
   let proof g := modus aequans (conversion.order &n (+ &d)), &h.
@@ -2810,7 +2810,7 @@ Module left. (* modulo.sum.left *)
 
 (* modulo.sum.left.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin) .
+  : forall (a : Bin0) (b : Bin0) (d : Bin),
       ((a %. d) + b) %. d = (a + b) %. d.
 Proof.
   intros a b d.
@@ -2834,7 +2834,7 @@ Module right. (* modulo.sum.right *)
 
 (* modulo.sum.right.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin) .
+  : forall (a : Bin0) (b : Bin0) (d : Bin),
       (a + (b %. d)) %. d = (a + b) %. d.
 Proof.
   intros a b d.
@@ -2848,7 +2848,7 @@ Qed.
 
 (* modulo.sum.right.invariance *)
 Theorem invariance
-  : forall (a : Bin0) (b : Bin0) (d : Bin) .
+  : forall (a : Bin0) (b : Bin0) (d : Bin),
       b %. d = 0 -> (a + b) %. d = a %. d.
 Proof.
   intros a b d h.
@@ -2868,7 +2868,7 @@ Module left. (* modulo.product.left *)
 
 (* modulo.product.left.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin) .
+  : forall (a : Bin0) (b : Bin0) (d : Bin),
       ((a %. d) * b) %. d = (a * b) %. d.
 Proof.
   intros a b d.
@@ -2893,7 +2893,7 @@ Module right. (* modulo.product.right *)
 
 (* modulo.product.right.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin) .
+  : forall (a : Bin0) (b : Bin0) (d : Bin),
       (a * (b %. d)) %. d = (a * b) %. d.
 Proof.
   intros a b d.
@@ -2914,7 +2914,7 @@ End product. (* modulo.product *)
  *)
 (* modulo.nesting *)
 Theorem nesting
-  : forall (n : Bin0) (d : Bin) (k : Bin) .
+  : forall (n : Bin0) (d : Bin) (k : Bin),
       (n %. (d * k)%b) %. d = n %. d.
 Proof.
   intros n d k.
@@ -2986,7 +2986,7 @@ End modulo. (* modulo *)
 Module gcd. (* gcd *)
 
 (* gcd.zero *)
-Theorem zero : forall (a : Bin0) . gcd a 0 = a.
+Theorem zero : forall (a : Bin0), gcd a 0 = a.
 Proof.
   intro a.
   simpl gcd in |- *.
@@ -2995,7 +2995,7 @@ Qed.
 
 (* gcd.recurrence *)
 Theorem recurrence
-  : forall (a : Bin0) (q : Bin) . gcd a (+ q) = gcd (+ q) (a %. q).
+  : forall (a : Bin0) (q : Bin), gcd a (+ q) = gcd (+ q) (a %. q).
 Proof.
   intros a q.
   lemma f : to_nat0 (gcd &a (+ &q)) = to_nat0 (gcd (+ &q) (&a %. &q)).
@@ -3013,7 +3013,7 @@ Qed.
 
 (* gcd.divisibility *)
 Theorem divisibility
-  : forall (a : Bin0) (b : Bin0) . Divides (gcd a b) a /\ Divides (gcd a b) b.
+  : forall (a : Bin0) (b : Bin0), Divides (gcd a b) a /\ Divides (gcd a b) b.
 Proof.
   intros a b.
   let proof s := Nat0.gcd.divisibility (to_nat0 &b) (to_nat0 &a).
@@ -3028,7 +3028,7 @@ Qed.
 
 (* gcd.universality *)
 Theorem universality
-  : forall (a : Bin0) (b : Bin0) (d : Bin0) .
+  : forall (a : Bin0) (b : Bin0) (d : Bin0),
       Divides d a -> Divides d b -> Divides d (gcd a b).
 Proof.
   intros a b d ha hb.
@@ -3042,7 +3042,7 @@ Qed.
 
 (* gcd.commutativity *)
 Theorem commutativity
-  : forall (a : Bin0) (b : Bin0) . gcd a b = gcd b a.
+  : forall (a : Bin0) (b : Bin0), gcd a b = gcd b a.
 Proof.
   intros a b.
   lemma f : to_nat0 (gcd &a &b) = to_nat0 (gcd &b &a).
@@ -3061,7 +3061,7 @@ Module base. (* narrowing.base *)
 
 (* narrowing.base.retraction *)
 Theorem retraction
-  : forall (p : Bin) . to_b (+ p) = Some p.
+  : forall (p : Bin), to_b (+ p) = Some p.
 Proof.
   intro p.
   simpl to_b in |- *.
@@ -3070,7 +3070,7 @@ Qed.
 
 (* narrowing.base.specification *)
 Theorem specification
-  : forall (n : Bin0) (p : Bin) . to_b n = Some p <-> n = + p.
+  : forall (n : Bin0) (p : Bin), to_b n = Some p <-> n = + p.
 Proof.
   intros n p.
   divide et impera.
@@ -3093,7 +3093,7 @@ Qed.
 
 (* narrowing.base.failure *)
 Theorem failure
-  : forall (n : Bin0) . to_b n = None <-> n = 0.
+  : forall (n : Bin0), to_b n = None <-> n = 0.
 Proof.
   intro n.
   divide et impera.
@@ -3120,7 +3120,7 @@ Module halving. (* halving *)
 
 (* halving.retraction *)
 Theorem retraction
-  : forall (bit : Bool) (n : Bin0) . halve (append_bit bit n) = n.
+  : forall (bit : Bool) (n : Bin0), halve (append_bit bit n) = n.
 Proof.
   intros bit n.
   match n with | | p end; match bit with | | end; simpl in |- *; quod idem est.
@@ -3136,7 +3136,7 @@ Module over. (* appending.distributivity.over *)
 
 (* appending.distributivity.over.conjunction *)
 Theorem conjunction
-  : forall (b : Bool) (c : Bool) (m : Bin0) (n : Bin0) .
+  : forall (b : Bool) (c : Bool) (m : Bin0) (n : Bin0),
       append_bit (b && c)%bool (m && n) = append_bit b m && append_bit c n.
 Proof.
   intros b c m n.
@@ -3146,7 +3146,7 @@ Qed.
 
 (* appending.distributivity.over.disjunction *)
 Theorem disjunction
-  : forall (b : Bool) (c : Bool) (m : Bin0) (n : Bin0) .
+  : forall (b : Bool) (c : Bool) (m : Bin0) (n : Bin0),
       append_bit (b || c)%bool (m || n) = append_bit b m || append_bit c n.
 Proof.
   intros b c m n.
@@ -3156,7 +3156,7 @@ Qed.
 
 (* appending.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b : Bool) (c : Bool) (m : Bin0) (n : Bin0) .
+  : forall (b : Bool) (c : Bool) (m : Bin0) (n : Bin0),
       append_bit (b ^^ c)%bool (m ^^ n) = append_bit b m ^^ append_bit c n.
 Proof.
   intros b c m n.
@@ -3174,7 +3174,7 @@ Module conjunction. (* conjunction *)
 
 (* conjunction.annihilation *)
 Theorem annihilation
-  : forall (n : Bin0) . (0 && n = 0) /\ (n && 0 = 0).
+  : forall (n : Bin0), (0 && n = 0) /\ (n && 0 = 0).
 Proof.
   intro n.
   divide et impera.
@@ -3187,7 +3187,7 @@ Qed.
 
 (* conjunction.commutativity *)
 Theorem commutativity
-  : forall (m : Bin0) (n : Bin0) . m && n = n && m.
+  : forall (m : Bin0) (n : Bin0), m && n = n && m.
 Proof.
   intro m.
   match m with | | b m' by IH end per Bin0.induction.
@@ -3211,7 +3211,7 @@ Qed.
 
 (* conjunction.associativity *)
 Theorem associativity
-  : forall (m : Bin0) (n : Bin0) (o : Bin0) .
+  : forall (m : Bin0) (n : Bin0) (o : Bin0),
       (m && n) && o = m && (n && o).
 Proof.
   intro m.
@@ -3253,7 +3253,7 @@ Qed.
 
 (* conjunction.idempotence *)
 Theorem idempotence
-  : forall (n : Bin0) . n && n = n.
+  : forall (n : Bin0), n && n = n.
 Proof.
   intro n.
   match n with | | b n' by IH end per Bin0.induction.
@@ -3272,7 +3272,7 @@ Module disjunction. (* disjunction *)
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (n : Bin0) . (0 || n = n) /\ (n || 0 = n).
+  : forall (n : Bin0), (0 || n = n) /\ (n || 0 = n).
 Proof.
   intro n.
   divide et impera.
@@ -3285,7 +3285,7 @@ Qed.
 
 (* disjunction.commutativity *)
 Theorem commutativity
-  : forall (m : Bin0) (n : Bin0) . m || n = n || m.
+  : forall (m : Bin0) (n : Bin0), m || n = n || m.
 Proof.
   intro m.
   match m with | | b m' by IH end per Bin0.induction.
@@ -3309,7 +3309,7 @@ Qed.
 
 (* disjunction.associativity *)
 Theorem associativity
-  : forall (m : Bin0) (n : Bin0) (o : Bin0) .
+  : forall (m : Bin0) (n : Bin0) (o : Bin0),
       (m || n) || o = m || (n || o).
 Proof.
   intro m.
@@ -3348,7 +3348,7 @@ Qed.
 
 (* disjunction.idempotence *)
 Theorem idempotence
-  : forall (n : Bin0) . n || n = n.
+  : forall (n : Bin0), n || n = n.
 Proof.
   intro n.
   match n with | | b n' by IH end per Bin0.induction.
@@ -3367,7 +3367,7 @@ Module sejunction. (* sejunction *)
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (n : Bin0) . (0 ^^ n = n) /\ (n ^^ 0 = n).
+  : forall (n : Bin0), (0 ^^ n = n) /\ (n ^^ 0 = n).
 Proof.
   intro n.
   divide et impera.
@@ -3380,7 +3380,7 @@ Qed.
 
 (* sejunction.commutativity *)
 Theorem commutativity
-  : forall (m : Bin0) (n : Bin0) . m ^^ n = n ^^ m.
+  : forall (m : Bin0) (n : Bin0), m ^^ n = n ^^ m.
 Proof.
   intro m.
   match m with | | b m' by IH end per Bin0.induction.
@@ -3404,7 +3404,7 @@ Qed.
 
 (* sejunction.associativity *)
 Theorem associativity
-  : forall (m : Bin0) (n : Bin0) (o : Bin0) .
+  : forall (m : Bin0) (n : Bin0) (o : Bin0),
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
 Proof.
   intro m.
@@ -3443,7 +3443,7 @@ Qed.
 
 (* sejunction.irreflexivity *)
 Theorem irreflexivity
-  : forall (n : Bin0) . n ^^ n = 0.
+  : forall (n : Bin0), n ^^ n = 0.
 Proof.
   intro n.
   match n with | | b n' by IH end per Bin0.induction.
@@ -3462,7 +3462,7 @@ Qed.
  *)
 (* sejunction.inverse *)
 Theorem inverse
-  : forall (n : Bin0) . (n ^^ n = 0) /\ (n ^^ n = 0).
+  : forall (n : Bin0), (n ^^ n = 0) /\ (n ^^ n = 0).
 Proof.
   intros n.
   divide et impera; ipso (sejunction.irreflexivity n).
@@ -3474,7 +3474,7 @@ Module shift. (* shift *)
 
 (* shift.retraction *)
 Theorem retraction
-  : forall (n : Bin0) (k : Nat0) . shift_right (shift_left n k) k = n.
+  : forall (n : Bin0) (k : Nat0), shift_right (shift_left n k) k = n.
 Proof.
   intros n k.
   match k with | | k' end.
@@ -3497,7 +3497,7 @@ Qed.
 Module left. (* shift.left *)
 
 (* shift.left.doubling *)
-Theorem doubling : forall (n : Bin0) . shift_left n 1%n0 = (+ 10%b) * n.
+Theorem doubling : forall (n : Bin0), shift_left n 1%n0 = (+ 10%b) * n.
 Proof.
   intros n.
   match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -3505,7 +3505,7 @@ Qed.
 
 (* shift.left.successor *)
 Theorem successor
-  : forall (n : Bin0) (k : Nat) .
+  : forall (n : Bin0) (k : Nat),
       shift_left n (Nat0.Positive (Nat.Successor k))
       = shift_left ((+ 10%b) * n) (Nat0.Positive k).
 Proof.
@@ -3540,7 +3540,7 @@ Qed.
 
 (* shift.left.multiplication *)
 Theorem multiplication
-  : forall (n : Bin0) (k : Nat0) . shift_left n k = n * shift_left (+ Bin.One) k.
+  : forall (n : Bin0) (k : Nat0), shift_left n k = n * shift_left (+ Bin.One) k.
 Proof.
   intros n k.
   lemma facto : to_nat0 (shift_left &n &k) = to_nat0 (&n * shift_left (+ Bin.One) &k).
@@ -3570,7 +3570,7 @@ Module right. (* shift.right *)
 
 (* shift.right.successor *)
 Theorem successor
-  : forall (n : Bin0) (i : Nat0) .
+  : forall (n : Bin0) (i : Nat0),
       shift_right n (Nat0.inc i) = shift_right (halve n) i.
 Proof.
   intros n i.
@@ -3585,7 +3585,7 @@ Qed.
 
 (* shift.right.quotient *)
 Theorem quotient
-  : forall (n : Bin0) (k : Bin) .
+  : forall (n : Bin0) (k : Bin),
       shift_right n (Bin.to_nat k) = n /. (10 ^ k)%b.
 Proof.
   intros n k.
@@ -3614,7 +3614,7 @@ Module bit. (* bit *)
 
 (* bit.absence *)
 Theorem absence
-  : forall (i : Nat0) . test_bit 0 i = false.
+  : forall (i : Nat0), test_bit 0 i = false.
 Proof.
   intro i.
   simpl test_bit, shift_right in |- *.
@@ -3633,7 +3633,7 @@ Qed.
 
 (* bit.parity *)
 Theorem parity
-  : forall (bit : Bool) (n : Bin0) .
+  : forall (bit : Bool) (n : Bin0),
       test_bit (append_bit bit n) Nat0.Zero = bit.
 Proof.
   intros bit n.
@@ -3643,7 +3643,7 @@ Qed.
 
 (* bit.successor *)
 Theorem successor
-  : forall (bit : Bool) (n : Bin0) (i : Nat0) .
+  : forall (bit : Bool) (n : Bin0) (i : Nat0),
       test_bit (append_bit bit n) (Nat0.inc i) = test_bit n i.
 Proof.
   intros bit n i.
@@ -3665,7 +3665,7 @@ Module step. (* decimal.step *)
 
 (* decimal.step.both *)
 Lemma both
-  : forall (a : Bin0) (u : Bin0) (v : Bin0) (k : Bin0) (o : Bin0) .
+  : forall (a : Bin0) (u : Bin0) (v : Bin0) (k : Bin0) (o : Bin0),
       u * (+ 1010%b) + v = k * (+ 10%b) + o ->
       (a * (+ 10%b) + u) * (+ 1010%b) + v = (a * (+ 1010%b) + k) * (+ 10%b) + o.
 Proof.
@@ -3688,7 +3688,7 @@ Qed.
 
 (* decimal.step.read *)
 Lemma read
-  : forall (a : Bin0) (u : Bin0) (k : Bin0) (o : Bin0) .
+  : forall (a : Bin0) (u : Bin0) (k : Bin0) (o : Bin0),
       u * (+ 1010%b) = k * (+ 10%b) + o ->
       (a * (+ 10%b) + u) * (+ 1010%b) = (a * (+ 1010%b) + k) * (+ 10%b) + o.
 Proof.
@@ -3710,7 +3710,7 @@ Qed.
 
 (* decimal.step.written *)
 Lemma written
-  : forall (a : Bin0) (u : Bin0) (v : Bin0) (o : Bin0) .
+  : forall (a : Bin0) (u : Bin0) (v : Bin0) (o : Bin0),
       u * (+ 1010%b) + v = o ->
       (a * (+ 10%b) + u) * (+ 1010%b) + v = (a * (+ 1010%b)) * (+ 10%b) + o.
 Proof.
@@ -3729,7 +3729,7 @@ Qed.
 
 (* decimal.step.neither *)
 Lemma neither
-  : forall (a : Bin0) (u : Bin0) (o : Bin0) .
+  : forall (a : Bin0) (u : Bin0) (o : Bin0),
       u * (+ 1010%b) = o ->
       (a * (+ 10%b) + u) * (+ 1010%b) = (a * (+ 1010%b)) * (+ 10%b) + o.
 Proof.
@@ -3752,7 +3752,7 @@ End step. (* decimal.step *)
  *)
 (* decimal.doubling *)
 Lemma doubling
-  : forall (c : Bool) (d : Numeral.Decimal.Digits) (a : Bin0) .
+  : forall (c : Bool) (d : Numeral.Decimal.Digits) (a : Bin0),
       from_decimal
         (a * (+ 10%b)
           + match Product.first (Bin.double_decimal c d) with
@@ -3904,7 +3904,7 @@ Qed.
 
 (* Reading back the digits [to_decimal] writes gives the number. *)
 (* decimal.section *)
-Theorem section : forall (n : Bin0) . from_decimal 0 (to_decimal n) = n.
+Theorem section : forall (n : Bin0), from_decimal 0 (to_decimal n) = n.
 Proof.
   intro n.
   match &n with | | p end.

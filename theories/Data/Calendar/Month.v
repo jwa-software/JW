@@ -191,7 +191,7 @@ Module conversion. (* conversion *)
 Module bin. (* conversion.bin *)
 
 (* conversion.bin.retraction *)
-Theorem retraction : forall (m : Month) . from_b (to_b m) = Some m.
+Theorem retraction : forall (m : Month), from_b (to_b m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -205,7 +205,7 @@ Qed.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (m : Month) . from_b n = Some m <-> to_b m = n.
+  : forall (n : Bin) (m : Month), from_b n = Some m <-> to_b m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -303,7 +303,7 @@ Qed.
 
 (* conversion.bin.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month} . to_b m1 = to_b m2 -> m1 = m2.
+  : forall {m1 : Month} {m2 : Month}, to_b m1 = to_b m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru from_b, &e |- f.
@@ -316,7 +316,7 @@ End bin. (* conversion.bin *)
 Module bin0. (* conversion.bin0 *)
 
 (* conversion.bin0.retraction *)
-Theorem retraction : forall (m : Month) . from_b0 (to_b0 m) = Some m.
+Theorem retraction : forall (m : Month), from_b0 (to_b0 m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -330,7 +330,7 @@ Qed.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (m : Month) . from_b0 k = Some m <-> to_b0 m = k.
+  : forall (k : Bin0) (m : Month), from_b0 k = Some m <-> to_b0 m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -426,7 +426,7 @@ Qed.
 
 (* conversion.bin0.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month} . to_b0 m1 = to_b0 m2 -> m1 = m2.
+  : forall {m1 : Month} {m2 : Month}, to_b0 m1 = to_b0 m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru from_b0, &e |- f.
@@ -443,7 +443,7 @@ Module succession. (* succession *)
 Module forward. (* succession.forward *)
 
 (* succession.forward.inverse *)
-Theorem inverse : forall (m : Month) . prev (next m) = m.
+Theorem inverse : forall (m : Month), prev (next m) = m.
 Proof.
   intro m.
   match &m with
@@ -457,7 +457,7 @@ End forward. (* succession.forward *)
 Module backward. (* succession.backward *)
 
 (* succession.backward.inverse *)
-Theorem inverse : forall (m : Month) . next (prev m) = m.
+Theorem inverse : forall (m : Month), next (prev m) = m.
 Proof.
   intro m.
   match &m with
@@ -476,7 +476,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {m1 : Month} {m2 : Month} {m3 : Month} .
+  : forall {m1 : Month} {m2 : Month} {m3 : Month},
       LessThan m1 m2 -> LessThan m2 m3 -> LessThan m1 m3.
 Proof.
   intros m1 m2 m3 h1 h2.
@@ -492,7 +492,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (m1 : Month) (m2 : Month) .
+  : forall (m1 : Month) (m2 : Month),
       (compare m1 m2 = Comparison.Lt <-> LessThan m1 m2)
       /\ (compare m1 m2 = Comparison.Eq <-> m1 = m2).
 Proof.
@@ -511,7 +511,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (m1 : Month) (m2 : Month) . compare m1 m2 = Comparison.transpose (compare m2 m1).
+  : forall (m1 : Month) (m2 : Month), compare m1 m2 = Comparison.transpose (compare m2 m1).
 Proof.
   intros m1 m2.
   simpl compare in |- *.

@@ -65,7 +65,7 @@ Definition is_valid := fun (y : Year) (w : Week) . Bin0.le w (weeks_in_year y).
  *)
 Inductive T : Type :=
   | introduction
-    : forall (y : Year) (w : Week) (d : Weekday) . Assert (is_valid y w) -> T.
+    : forall (y : Year) (w : Week) (d : Weekday), Assert (is_valid y w) -> T.
 
 Abbreviation IsoWeekDate := T.
 
@@ -137,7 +137,7 @@ Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
  *)
 (* extensionality *)
 Theorem extensionality
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       year x1 = year x2 -> week x1 = week x2 -> weekday x1 = weekday x2 -> x1 = x2.
 Proof.
   intros x1 x2.
@@ -158,7 +158,7 @@ Module january. (* january *)
 
 (* january.decomposition *)
 Theorem decomposition
-  : forall (y : Year) . Date.day_number (january_4th y) = Date.days_before_year y + 3.
+  : forall (y : Year), Date.day_number (january_4th y) = Date.days_before_year y + 3.
 Proof.
   intro y.
   lemma facto
@@ -181,7 +181,7 @@ Qed.
 (* January 4 of the next year is a year's length later. *)
 (* january.succession *)
 Theorem succession
-  : forall (y : Year) .
+  : forall (y : Year),
       Date.day_number (january_4th (y + 1)%b) = Date.day_number (january_4th y) + Date.days_in_year y.
 Proof.
   intro y.
@@ -203,7 +203,7 @@ Qed.
  *)
 (* january.weekday *)
 Theorem weekday
-  : forall (y : Year) .
+  : forall (y : Year),
       Date.day_number (january_4th y) %. Weekday.days_in_week
       = Weekday.to_b0
           (Weekday.next (Weekday.next (Weekday.next
@@ -238,7 +238,7 @@ Module start. (* start *)
  *)
 (* start.decomposition *)
 Theorem decomposition
-  : forall (y : Year) .
+  : forall (y : Year),
       week_one_start y
       = (Date.day_number (january_4th y) /. Weekday.days_in_week) * Weekday.days_in_week.
 Proof.
@@ -262,7 +262,7 @@ Proof.
 Qed.
 
 (* start.weekday *)
-Theorem weekday : forall (y : Year) . Date.weekday_of_day_number (week_one_start y) = Weekday.Monday.
+Theorem weekday : forall (y : Year), Date.weekday_of_day_number (week_one_start y) = Weekday.Monday.
 Proof.
   intro y.
   leibniz (start.decomposition &y) in |- *.
@@ -284,7 +284,7 @@ Qed.
 (* January 4 lies in the week that week 1 starts. *)
 (* start.boundedness *)
 Theorem boundedness
-  : forall (y : Year) .
+  : forall (y : Year),
       week_one_start y <= Date.day_number (january_4th y)
       /\ Date.day_number (january_4th y) < week_one_start y + Weekday.days_in_week.
 Proof.
@@ -319,7 +319,7 @@ Module length. (* year.length *)
  *)
 (* year.length.quotient *)
 Lemma quotient
-  : forall (y : Year) (w : Bin0) (s : Bin0) {r : Bin0} {l : Bin} .
+  : forall (y : Year) (w : Bin0) (s : Bin0) {r : Bin0} {l : Bin},
       Date.day_number (january_4th y) %. Weekday.days_in_week = r
       -> Date.days_in_year y = l
       -> w * Weekday.days_in_week + s = r + l
@@ -359,7 +359,7 @@ Qed.
  *)
 (* year.length.count *)
 Lemma count
-  : forall (y : Year) (w : Bin0) .
+  : forall (y : Year) (w : Bin0),
       Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
       = Date.day_number (january_4th y) /. Weekday.days_in_week + w
       -> weeks_in_year y = w.
@@ -394,7 +394,7 @@ Qed.
  *)
 (* year.length.tabulation *)
 Lemma tabulation
-  : forall (y : Year) .
+  : forall (y : Year),
       Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
       = Date.day_number (january_4th y) /. Weekday.days_in_week + 52
       \/ Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
@@ -402,7 +402,7 @@ Lemma tabulation
 Proof.
   intro y.
   lemma below
-    : forall (s : Bin0) . Bin0.compare s Weekday.days_in_week = Comparison.Lt -> s < Weekday.days_in_week.
+    : forall (s : Bin0), Bin0.compare s Weekday.days_in_week = Comparison.Lt -> s < Weekday.days_in_week.
   {
     intros s c.
     match (Bin0.comparison.specification &s Weekday.days_in_week) with | strict _ end.
@@ -450,7 +450,7 @@ Proof.
 Qed.
 
 (* year.length.dichotomy *)
-Theorem dichotomy : forall (y : Year) . weeks_in_year y = 52 \/ weeks_in_year y = 53.
+Theorem dichotomy : forall (y : Year), weeks_in_year y = 52 \/ weeks_in_year y = 53.
 Proof.
   intro y.
   match (year.length.tabulation &y) with | short | long end.
@@ -464,7 +464,7 @@ Qed.
  *)
 (* year.length.specification *)
 Theorem specification
-  : forall (y : Year) .
+  : forall (y : Year),
       weeks_in_year y = 53
       <-> (Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Thursday
            \/ (Date.is_leap y = true
@@ -472,7 +472,7 @@ Theorem specification
 Proof.
   intro y.
   lemma below
-    : forall (s : Bin0) . Bin0.compare s Weekday.days_in_week = Comparison.Lt -> s < Weekday.days_in_week.
+    : forall (s : Bin0), Bin0.compare s Weekday.days_in_week = Comparison.Lt -> s < Weekday.days_in_week.
   {
     intros s c.
     match (Bin0.comparison.specification &s Weekday.days_in_week) with | strict _ end.
@@ -669,7 +669,7 @@ Qed.
 (* The whole weeks before January 4 grow by the weeks of the year. *)
 (* year.length.carry *)
 Theorem carry
-  : forall (y : Year) .
+  : forall (y : Year),
       Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
       = Date.day_number (january_4th y) /. Weekday.days_in_week + weeks_in_year y.
 Proof.
@@ -688,7 +688,7 @@ End length. (* year.length *)
  *)
 (* year.succession *)
 Theorem succession
-  : forall (y : Year) .
+  : forall (y : Year),
       week_one_start (y + 1)%b = week_one_start y + weeks_in_year y * Weekday.days_in_week.
 Proof.
   intro y.
@@ -712,7 +712,7 @@ Module week. (* week *)
  *)
 (* week.boundedness *)
 Theorem boundedness
-  : forall (k : Bin0) .
+  : forall (k : Bin0),
       let y :=
         Date.year
           (Date.from_day_number (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)) in
@@ -725,7 +725,7 @@ Proof.
     ipso (Identity.reflexivity _).
   }
   lemma whole
-    : forall (m : Bin0) .
+    : forall (m : Bin0),
         (m + 1) * Weekday.days_in_week = m * Weekday.days_in_week + Weekday.days_in_week.
   {
     intro m.
@@ -820,7 +820,7 @@ Qed.
  *)
 (* week.location *)
 Theorem location
-  : forall (y : Year) (k : Bin0) .
+  : forall (y : Year) (k : Bin0),
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
       -> k < Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
       -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
@@ -833,7 +833,7 @@ Proof.
     ipso (Identity.reflexivity _).
   }
   lemma whole
-    : forall (m : Bin0) .
+    : forall (m : Bin0),
         (m + 1) * Weekday.days_in_week = m * Weekday.days_in_week + Weekday.days_in_week.
   {
     intro m.
@@ -943,7 +943,7 @@ Qed.
  *)
 (* week.validity *)
 Theorem validity
-  : forall (k : Bin0) .
+  : forall (k : Bin0),
       let y :=
         Date.year
           (Date.from_day_number (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)) in
@@ -1005,7 +1005,7 @@ Module date. (* conversion.date *)
  * weeks of the day number, and the weekday its remainder by 7.
  *)
 (* conversion.date.retraction *)
-Theorem retraction : forall (d : Date) . to_date (from_date d) = d.
+Theorem retraction : forall (d : Date), to_date (from_date d) = d.
 Proof.
   intro d.
   lemma facto
@@ -1054,7 +1054,7 @@ Qed.
  * every part of [x] comes back.
  *)
 (* conversion.date.section *)
-Theorem section : forall (x : IsoWeekDate) . from_date (to_date x) = x.
+Theorem section : forall (x : IsoWeekDate), from_date (to_date x) = x.
 Proof.
   intro x.
   match &x with | introduction y w d p end.
@@ -1225,7 +1225,7 @@ Qed.
 
 (* conversion.date.injectivity *)
 Theorem injectivity
-  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} . to_date x1 = to_date x2 -> x1 = x2.
+  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, to_date x1 = to_date x2 -> x1 = x2.
 Proof.
   intros x1 x2 e.
   congru from_date, &e |- f.
@@ -1243,7 +1243,7 @@ Module agreement. (* weekday.agreement *)
 
 (* [from_date] takes the date's weekday as it is. *)
 (* weekday.agreement.forward *)
-Theorem forward : forall (d : Date) . weekday (from_date d) = Date.weekday d.
+Theorem forward : forall (d : Date), weekday (from_date d) = Date.weekday d.
 Proof.
   intro d.
   ipso (Identity.reflexivity (Date.weekday &d)).
@@ -1253,7 +1253,7 @@ Qed.
  * [to_date x] read back.
  *)
 (* weekday.agreement.backward *)
-Theorem backward : forall (x : IsoWeekDate) . Date.weekday (to_date x) = weekday x.
+Theorem backward : forall (x : IsoWeekDate), Date.weekday (to_date x) = weekday x.
 Proof.
   intro x.
   ipso (congru weekday, (conversion.date.section &x)).
@@ -1269,7 +1269,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate} .
+  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
       LessThan x1 x2 -> LessThan x2 x3 -> LessThan x1 x3.
 Proof.
   intros x1 x2 x3 h1 h2.
@@ -1285,7 +1285,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       (compare x1 x2 = Comparison.Lt <-> LessThan x1 x2)
       /\ (compare x1 x2 = Comparison.Eq <-> x1 = x2).
 Proof.
@@ -1304,7 +1304,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       compare x1 x2 = Comparison.transpose (compare x2 x1).
 Proof.
   intros x1 x2.

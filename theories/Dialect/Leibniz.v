@@ -38,7 +38,7 @@ From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
  * and handed over with [Ltac2 Set]; Rocq's [rewrite] is not used.
  *)
 
-(* [forall {A : Type} {x : A} {y : A} (P : A -> Prop) . x = y -> P x -> P y],
+(* [forall {A : Type} {x : A} {y : A} (P : A -> Prop), x = y -> P x -> P y],
  * set by the file that proves it; until then every step is refused.
  *)
 Ltac2 mutable law : unit -> constr option := fun () => None.

@@ -9,11 +9,11 @@ Definition data_machine_all_delivers_bit
   := 1.
 
 Definition data_machine_all_delivers_bit_notation
-  : forall (b1 : Bit) (b2 : Bit) . (b1 &. b2)%bit = (b2 &. b1)%bit
+  : forall (b1 : Bit) (b2 : Bit), (b1 &. b2)%bit = (b2 &. b1)%bit
   := Bit.conjunction.commutativity.
 
 Definition data_machine_all_binds_bit_scope
-  : forall (b : Bit) . Bit.flip (~. b) = b
+  : forall (b : Bit), Bit.flip (~. b) = b
   := Bit.flipping.involution.
 
 Definition data_machine_all_delivers_bit_distinctness
@@ -21,11 +21,11 @@ Definition data_machine_all_delivers_bit_distinctness
   := Bit.distinctness.
 
 Definition data_machine_all_delivers_bit_conversion_retraction
-  : forall (b : Bool) . Bit.to_bool (Bit.from_bool b) = b
+  : forall (b : Bool), Bit.to_bool (Bit.from_bool b) = b
   := Bit.conversion.retraction.
 
 Definition data_machine_all_delivers_bit_conversion_section
-  : forall (b : Bit) . Bit.from_bool (Bit.to_bool b) = b
+  : forall (b : Bit), Bit.from_bool (Bit.to_bool b) = b
   := Bit.conversion.section.
 
 Definition data_machine_all_computes_bit_xor
@@ -37,15 +37,15 @@ Definition data_machine_all_delivers_byte
   := Byte.Zero.
 
 Definition data_machine_all_delivers_byte_notation
-  : forall (x : Byte) (y : Byte) . (x &. y)%byte = (y &. x)%byte
+  : forall (x : Byte) (y : Byte), (x &. y)%byte = (y &. x)%byte
   := Byte.conjunction.commutativity.
 
 Definition data_machine_all_binds_byte_scope
-  : forall (x : Byte) . Byte.flip (~. x) = x
+  : forall (x : Byte), Byte.flip (~. x) = x
   := Byte.flipping.involution.
 
 Definition data_machine_all_delivers_byte_rotation_inverse
-  : forall (x : Byte) (k : Nat0) . Byte.rotate_right (Byte.rotate_left x k) k = x
+  : forall (x : Byte) (k : Nat0), Byte.rotate_right (Byte.rotate_left x k) k = x
   := Byte.rotation.left.inverse.
 
 Definition data_machine_all_computes_byte_shift_right
@@ -64,14 +64,14 @@ Definition data_machine_all_computes_byte_rotate_left
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_bit_carry
-  : forall (carry : Bit) (a : Bit) (b : Bit) .
+  : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.to_nat0 carry + Bit.to_nat0 a + Bit.to_nat0 b
         = 2 * Bit.to_nat0 (pi_1 (Bit.add_with_carry carry a b))%product
           + Bit.to_nat0 (pi_2 (Bit.add_with_carry carry a b))%product)%n0
   := Bit.conversion.carry.
 
 Definition data_machine_all_delivers_bit_binary_carry
-  : forall (carry : Bit) (a : Bit) (b : Bit) .
+  : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.to_b0 carry + Bit.to_b0 a + Bit.to_b0 b
         = 10 * Bit.to_b0 (pi_1 (Bit.add_with_carry carry a b))%product
           + Bit.to_b0 (pi_2 (Bit.add_with_carry carry a b))%product)%b0
@@ -86,40 +86,40 @@ Definition data_machine_all_computes_uint8_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_carry
-  : forall (carry : Bit) (x : UInt8) (y : UInt8) .
+  : forall (carry : Bit) (x : UInt8) (y : UInt8),
       (Bit.to_b0 carry + x + y
         = UInt8.modulus * Bit.to_b0 (pi_1 (UInt8.add_with_carry carry x y))%product
           + (pi_2 (UInt8.add_with_carry carry x y))%product)%b0
   := UInt8.conversion.carry.
 
 Definition data_machine_all_delivers_uint8_addition
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (UInt8.to_b0 (x + y)%uint8 = (x + y) %. UInt8.modulus)%b0
   := UInt8.conversion.addition.
 
 Definition data_machine_all_delivers_uint8_multiplication
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (UInt8.to_b0 (x * y)%uint8 = (x * y) %. UInt8.modulus)%b0
   := UInt8.conversion.multiplication.
 
 Definition data_machine_all_delivers_uint8_negation
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       (((- x)%uint8 + x) %. UInt8.modulus = 0)%b0
   := UInt8.conversion.negation.
 
 Definition data_machine_all_delivers_uint8_left_shift
-  : forall (x : UInt8) (k : Nat0) .
+  : forall (x : UInt8) (k : Nat0),
       (UInt8.to_b0 (UInt8.shift_left x k)
         = Bin0.shift_left x k %. UInt8.modulus)%b0
   := UInt8.conversion.left.shift.
 
 Definition data_machine_all_delivers_uint8_right_shift
-  : forall (x : UInt8) (k : Nat0) .
+  : forall (x : UInt8) (k : Nat0),
       UInt8.to_b0 (UInt8.shift_right x k) = Bin0.shift_right x k
   := UInt8.conversion.right.shift.
 
 Definition data_machine_all_delivers_uint8_section
-  : forall (x : UInt8) . UInt8.from_b0 (UInt8.to_b0 x) = x
+  : forall (x : UInt8), UInt8.from_b0 (UInt8.to_b0 x) = x
   := UInt8.conversion.section.
 
 Definition data_machine_all_computes_uint8_value
@@ -131,7 +131,7 @@ Definition data_machine_all_computes_uint8_to_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_distributivity
-  : forall (x : UInt8) (y : UInt8) (z : UInt8) .
+  : forall (x : UInt8) (y : UInt8) (z : UInt8),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%uint8
   := UInt8.multiplication.distributivity.over.addition.
 
@@ -156,19 +156,19 @@ Definition data_machine_all_computes_uint8_comparison
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_division
-  : forall (x : UInt8) (y : UInt8) (d : Bin) .
+  : forall (x : UInt8) (y : UInt8) (d : Bin),
       UInt8.to_b0 y = Bin0.Positive d
       -> Option.map UInt8.to_b0 (x /. y)%uint8 = Some (x /. d)%b0
   := UInt8.conversion.division.
 
 Definition data_machine_all_delivers_uint8_modulo
-  : forall (x : UInt8) (y : UInt8) (d : Bin) .
+  : forall (x : UInt8) (y : UInt8) (d : Bin),
       UInt8.to_b0 y = Bin0.Positive d
       -> Option.map UInt8.to_b0 (x %. y)%uint8 = Some (x %. d)%b0
   := UInt8.conversion.modulo.
 
 Definition data_machine_all_delivers_uint8_signed_bin_section
-  : forall (x : UInt8) . UInt8.from_b_signed (UInt8.to_b_signed x) = x
+  : forall (x : UInt8), UInt8.from_b_signed (UInt8.to_b_signed x) = x
   := UInt8.conversion.signed_bin.section.
 
 Definition data_machine_all_computes_uint8_division
@@ -236,15 +236,15 @@ Fail Definition data_machine_all_refuses_uint8_literal_long
   := 99999999999999999999%uint8.
 
 Definition data_machine_all_delivers_uint8_byte_retraction
-  : forall (b : Byte) . UInt8.to_byte (UInt8.from_byte b) = b
+  : forall (b : Byte), UInt8.to_byte (UInt8.from_byte b) = b
   := UInt8.conversion.byte.retraction.
 
 Definition data_machine_all_delivers_uint8_byte_section
-  : forall (x : UInt8) . UInt8.from_byte (UInt8.to_byte x) = x
+  : forall (x : UInt8), UInt8.from_byte (UInt8.to_byte x) = x
   := UInt8.conversion.byte.section.
 
 Theorem data_machine_all_delivers_coercion_uint8_to_bin0
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       Bin0.add x x = Bin0.add (UInt8.to_b0 x) (UInt8.to_b0 x).
 Proof.
   intro x.
@@ -252,14 +252,14 @@ Proof.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint8_to_nat0
-  : forall (x : UInt8) . Nat0.add x x = Nat0.add (UInt8.to_nat0 x) (UInt8.to_nat0 x).
+  : forall (x : UInt8), Nat0.add x x = Nat0.add (UInt8.to_nat0 x) (UInt8.to_nat0 x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint8_to_integer
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       Integer.negate x = Integer.negate (Integer.from_nat0 (UInt8.to_nat0 x)).
 Proof.
   intro x.
@@ -275,17 +275,17 @@ Definition data_machine_all_computes_int8_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int8_addition
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.add_with_overflow x y))%product = 0%bit ->
       Int8.to_b_signed (x + y)%int8 = (x + y)%b_signed
   := Int8.conversion.addition.
 
 Definition data_machine_all_delivers_int8_section
-  : forall (x : Int8) . Int8.from_b_signed (Int8.to_b_signed x) = x
+  : forall (x : Int8), Int8.from_b_signed (Int8.to_b_signed x) = x
   := Int8.conversion.section.
 
 Definition data_machine_all_delivers_int8_reinterpretation_section
-  : forall (x : Int8) . Int8.from_b0 (Int8.unsigned_value x) = x
+  : forall (x : Int8), Int8.from_b0 (Int8.unsigned_value x) = x
   := Int8.reinterpretation.section.
 
 Definition data_machine_all_computes_int8_value
@@ -297,25 +297,25 @@ Definition data_machine_all_computes_int8_from_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int8_division_positive
-  : forall (x : Int8) (y : Int8) (d : Bin) .
+  : forall (x : Int8) (y : Int8) (d : Bin),
       Int8.to_b_signed y = SignedBin.Positive d -> Option.map Int8.to_b_signed (x /. y)%int8 = Some (x /. d)%b_signed
   := Int8.conversion.division.positive.
 
 Definition data_machine_all_delivers_int8_division_negative
-  : forall (x : Int8) (y : Int8) (d : Bin) .
+  : forall (x : Int8) (y : Int8) (d : Bin),
       Int8.to_b_signed y = SignedBin.Negative d
       -> ~ (Int8.to_b_signed x = (-10000000)%b_signed /\ d = Bin.One)
       -> Option.map Int8.to_b_signed (x /. y)%int8 = Some (SignedBin.negate (x /. d)%b_signed)
   := Int8.conversion.division.negative.
 
 Definition data_machine_all_delivers_int8_retraction_nonnegative
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (n < 10000000)%b0
       -> Int8.to_b_signed (Int8.from_b_signed (SignedBin.from_b0 n)) = SignedBin.from_b0 n
   := Int8.conversion.retraction.nonnegative.
 
 Definition data_machine_all_delivers_int8_retraction_negative
-  : forall (p : Bin) .
+  : forall (p : Bin),
       (p <= 10000000)%b0
       -> Int8.to_b_signed (Int8.from_b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := Int8.conversion.retraction.negative.
@@ -337,7 +337,7 @@ Definition data_machine_all_computes_int8_division_by_zero
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int8_distributivity
-  : forall (x : Int8) (y : Int8) (z : Int8) .
+  : forall (x : Int8) (y : Int8) (z : Int8),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%int8
   := Int8.multiplication.distributivity.over.addition.
 
@@ -398,99 +398,99 @@ Definition data_machine_all_delivers_int8_negation_minimum
   := Int8.negation.minimum.
 
 Definition data_machine_all_delivers_int8_wrapping_negation
-  : forall (a : SignedBin) . Int8.from_b_signed (SignedBin.negate a) = (- Int8.from_b_signed a)%int8
+  : forall (a : SignedBin), Int8.from_b_signed (SignedBin.negate a) = (- Int8.from_b_signed a)%int8
   := Int8.wrapping.negation.
 
 Definition data_machine_all_delivers_int8_wrapping_summation
-  : forall (x : Int8) (y : Int8) . (x + y)%int8 = Int8.from_b_signed (Int8.to_b_signed x + Int8.to_b_signed y)%b_signed
+  : forall (x : Int8) (y : Int8), (x + y)%int8 = Int8.from_b_signed (Int8.to_b_signed x + Int8.to_b_signed y)%b_signed
   := Int8.wrapping.summation.
 
 Definition data_machine_all_delivers_int8_wrapping_difference
-  : forall (x : Int8) (y : Int8) . (x - y)%int8 = Int8.from_b_signed (Int8.to_b_signed x - Int8.to_b_signed y)%b_signed
+  : forall (x : Int8) (y : Int8), (x - y)%int8 = Int8.from_b_signed (Int8.to_b_signed x - Int8.to_b_signed y)%b_signed
   := Int8.wrapping.difference.
 
 Definition data_machine_all_delivers_int8_wrapping_upper
-  : forall (s : SignedBin) .
+  : forall (s : SignedBin),
       (1111111 < s /\ s < 110000000)%b_signed -> Int8.to_b_signed (Int8.from_b_signed s) = (s - 100000000)%b_signed
   := Int8.wrapping.upper.
 
 Definition data_machine_all_delivers_int8_wrapping_lower
-  : forall (s : SignedBin) .
+  : forall (s : SignedBin),
       (s < (-10000000) /\ (-110000000) < s)%b_signed -> Int8.to_b_signed (Int8.from_b_signed s) = (s + 100000000)%b_signed
   := Int8.wrapping.lower.
 
 Definition data_machine_all_delivers_int8_negation_exactness
-  : forall (x : Int8) . ~ (x = Int8.Min) -> Int8.to_b_signed (- x)%int8 = SignedBin.negate (Int8.to_b_signed x)
+  : forall (x : Int8), ~ (x = Int8.Min) -> Int8.to_b_signed (- x)%int8 = SignedBin.negate (Int8.to_b_signed x)
   := Int8.negation.exactness.
 
 Definition data_machine_all_delivers_int8_increment_exactness
-  : forall (x : Int8) . ~ (x = Int8.Max) -> Int8.to_b_signed (x + Int8.One)%int8 = (Int8.to_b_signed x + 1)%b_signed
+  : forall (x : Int8), ~ (x = Int8.Max) -> Int8.to_b_signed (x + Int8.One)%int8 = (Int8.to_b_signed x + 1)%b_signed
   := Int8.increment.exactness.
 
 Definition data_machine_all_delivers_int8_decrement_exactness
-  : forall (x : Int8) . ~ (x = Int8.Min) -> Int8.to_b_signed (x - Int8.One)%int8 = (Int8.to_b_signed x - 1)%b_signed
+  : forall (x : Int8), ~ (x = Int8.Min) -> Int8.to_b_signed (x - Int8.One)%int8 = (Int8.to_b_signed x - 1)%b_signed
   := Int8.decrement.exactness.
 
 Definition data_machine_all_delivers_int8_overflow_addition_wrap
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.add_with_overflow x y))%product = 1%bit
       -> Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y - 100000000)%b_signed
          \/ Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y + 100000000)%b_signed
   := Int8.overflow.addition.wrap.
 
 Definition data_machine_all_delivers_int8_overflow_addition_monotonicity
-  : forall (x : Int8) (y : Int8) (z : Int8) .
+  : forall (x : Int8) (y : Int8) (z : Int8),
       (pi_1 (Int8.add_with_overflow x y))%product = 0%bit
       -> (pi_1 (Int8.add_with_overflow x z))%product = 0%bit
       -> (y < z -> x + y < x + z)%int8
   := Int8.overflow.addition.monotonicity.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_specification
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
       <-> ((-10000000) <= (Int8.to_b_signed x - Int8.to_b_signed y)
            /\ (Int8.to_b_signed x - Int8.to_b_signed y) <= 1111111)%b_signed
   := Int8.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_exactness
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
       -> Int8.to_b_signed (x - y)%int8 = (Int8.to_b_signed x - Int8.to_b_signed y)%b_signed
   := Int8.overflow.subtraction.exactness.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_left_monotonicity
-  : forall (x : Int8) (y : Int8) (z : Int8) .
+  : forall (x : Int8) (y : Int8) (z : Int8),
       (pi_1 (Int8.sub_with_overflow y x))%product = 0%bit
       -> (pi_1 (Int8.sub_with_overflow z x))%product = 0%bit
       -> (y < z -> y - x < z - x)%int8
   := Int8.overflow.subtraction.left.monotonicity.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_right_antitonicity
-  : forall (x : Int8) (y : Int8) (z : Int8) .
+  : forall (x : Int8) (y : Int8) (z : Int8),
       (pi_1 (Int8.sub_with_overflow x z))%product = 0%bit
       -> (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
       -> (y < z -> x - z < x - y)%int8
   := Int8.overflow.subtraction.right.antitonicity.
 
 Definition data_machine_all_delivers_int8_negation_reversal
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       ~ (x = Int8.Min) -> ~ (y = Int8.Min) -> ((x < y <-> - y < - x)%int8)
   := Int8.negation.reversal.
 
 Definition data_machine_all_delivers_int8_increment_extensivity
-  : forall (x : Int8) . ~ (x = Int8.Max) -> (x < x + Int8.One)%int8
+  : forall (x : Int8), ~ (x = Int8.Max) -> (x < x + Int8.One)%int8
   := Int8.increment.extensivity.
 
 Definition data_machine_all_delivers_int8_increment_specification
-  : forall (x : Int8) (y : Int8) . (x < y -> x + Int8.One <= y)%int8
+  : forall (x : Int8) (y : Int8), (x < y -> x + Int8.One <= y)%int8
   := Int8.increment.specification.
 
 Definition data_machine_all_delivers_int8_increment_sufficiency
-  : forall (x : Int8) (y : Int8) . ~ (x = Int8.Max) -> (x + Int8.One <= y -> x < y)%int8
+  : forall (x : Int8) (y : Int8), ~ (x = Int8.Max) -> (x + Int8.One <= y -> x < y)%int8
   := Int8.increment.sufficiency.
 
 Definition data_machine_all_delivers_int8_decrement_extensivity
-  : forall (x : Int8) . ~ (x = Int8.Min) -> (x - Int8.One < x)%int8
+  : forall (x : Int8), ~ (x = Int8.Min) -> (x - Int8.One < x)%int8
   := Int8.decrement.extensivity.
 
 Definition data_machine_all_computes_int64_addition_past_maximum
@@ -503,25 +503,25 @@ Definition data_machine_all_computes_int64_addition_to_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int16_bound_lower
-  : forall (x : Int16) . (Int16.Min <= x)%int16
+  : forall (x : Int16), (Int16.Min <= x)%int16
   := Int16.bound.lower.
 
 Definition data_machine_all_delivers_int16_overflow_subtraction_exactness
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       (pi_1 (Int16.sub_with_overflow x y))%product = 0%bit
       -> Int16.to_b_signed (x - y)%int16 = (Int16.to_b_signed x - Int16.to_b_signed y)%b_signed
   := Int16.overflow.subtraction.exactness.
 
 Definition data_machine_all_delivers_int16_increment_specification
-  : forall (x : Int16) (y : Int16) . (x < y -> x + Int16.One <= y)%int16
+  : forall (x : Int16) (y : Int16), (x < y -> x + Int16.One <= y)%int16
   := Int16.increment.specification.
 
 Definition data_machine_all_delivers_int32_bound_upper
-  : forall (x : Int32) . (x <= Int32.Max)%int32
+  : forall (x : Int32), (x <= Int32.Max)%int32
   := Int32.bound.upper.
 
 Definition data_machine_all_delivers_int32_overflow_addition_monotonicity
-  : forall (x : Int32) (y : Int32) (z : Int32) .
+  : forall (x : Int32) (y : Int32) (z : Int32),
       (pi_1 (Int32.add_with_overflow x y))%product = 0%bit
       -> (pi_1 (Int32.add_with_overflow x z))%product = 0%bit
       -> (y < z -> x + y < x + z)%int32
@@ -532,7 +532,7 @@ Definition data_machine_all_delivers_int32_negation_minimum
   := Int32.negation.minimum.
 
 Definition data_machine_all_delivers_int64_overflow_addition_specification
-  : forall (x : Int64) (y : Int64) .
+  : forall (x : Int64) (y : Int64),
       (pi_1 (Int64.add_with_overflow x y))%product = 0%bit
       <-> ((-1000000000000000000000000000000000000000000000000000000000000000)
              <= (Int64.to_b_signed x + Int64.to_b_signed y)
@@ -541,7 +541,7 @@ Definition data_machine_all_delivers_int64_overflow_addition_specification
   := Int64.overflow.addition.specification.
 
 Definition data_machine_all_delivers_int64_negation_exactness
-  : forall (x : Int64) . ~ (x = Int64.Min) -> Int64.to_b_signed (- x)%int64 = SignedBin.negate (Int64.to_b_signed x)
+  : forall (x : Int64), ~ (x = Int64.Min) -> Int64.to_b_signed (- x)%int64 = SignedBin.negate (Int64.to_b_signed x)
   := Int64.negation.exactness.
 
 Definition data_machine_all_computes_uint8_maximum
@@ -557,81 +557,81 @@ Definition data_machine_all_computes_uint8_subtraction_below_zero
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_bound_range
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       (UInt8.to_b0 x <= UInt8.to_b0 UInt8.Max)%b0
   := UInt8.bound.range.
 
 Definition data_machine_all_delivers_uint8_bound_lower
-  : forall (x : UInt8) . (UInt8.Zero <= x)%uint8
+  : forall (x : UInt8), (UInt8.Zero <= x)%uint8
   := UInt8.bound.lower.
 
 Definition data_machine_all_delivers_uint8_bound_upper
-  : forall (x : UInt8) . (x <= UInt8.Max)%uint8
+  : forall (x : UInt8), (x <= UInt8.Max)%uint8
   := UInt8.bound.upper.
 
 Definition data_machine_all_delivers_uint8_overflow_addition_specification
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
       <-> (UInt8.to_b0 x + UInt8.to_b0 y
            < Bin0.Positive UInt8.modulus)%b0
   := UInt8.overflow.addition.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_addition_exactness
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
       -> (UInt8.to_b0 (x + y)%uint8
           = UInt8.to_b0 x + UInt8.to_b0 y)%b0
   := UInt8.overflow.addition.exactness.
 
 Definition data_machine_all_delivers_uint8_overflow_addition_monotonicity
-  : forall (x : UInt8) (y : UInt8) (z : UInt8) .
+  : forall (x : UInt8) (y : UInt8) (z : UInt8),
       (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
       -> (pi_1 (UInt8.add_with_carry 0 x z))%product = 0%bit
       -> (y < z -> x + y < x + z)%uint8
   := UInt8.overflow.addition.monotonicity.
 
 Definition data_machine_all_delivers_uint8_overflow_subtraction_specification
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.sub_with_borrow 0 x y))%product = 0%bit <-> (y <= x)%uint8
   := UInt8.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_subtraction_exactness
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.sub_with_borrow 0 x y))%product = 0%bit
       -> (UInt8.to_b0 y + UInt8.to_b0 (x - y)%uint8
           = UInt8.to_b0 x)%b0
   := UInt8.overflow.subtraction.exactness.
 
 Definition data_machine_all_delivers_uint8_increment_exactness
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       ~ (x = UInt8.Max)
       -> (UInt8.to_b0 (x + UInt8.One)%uint8 = UInt8.to_b0 x + 1)%b0
   := UInt8.increment.exactness.
 
 Definition data_machine_all_delivers_uint8_increment_extensivity
-  : forall (x : UInt8) . ~ (x = UInt8.Max) -> (x < x + UInt8.One)%uint8
+  : forall (x : UInt8), ~ (x = UInt8.Max) -> (x < x + UInt8.One)%uint8
   := UInt8.increment.extensivity.
 
 Definition data_machine_all_delivers_uint8_increment_specification
-  : forall (x : UInt8) (y : UInt8) . (x < y -> x + UInt8.One <= y)%uint8
+  : forall (x : UInt8) (y : UInt8), (x < y -> x + UInt8.One <= y)%uint8
   := UInt8.increment.specification.
 
 Definition data_machine_all_delivers_uint8_increment_sufficiency
-  : forall (x : UInt8) (y : UInt8) . ~ (x = UInt8.Max) -> (x + UInt8.One <= y -> x < y)%uint8
+  : forall (x : UInt8) (y : UInt8), ~ (x = UInt8.Max) -> (x + UInt8.One <= y -> x < y)%uint8
   := UInt8.increment.sufficiency.
 
 Definition data_machine_all_delivers_uint8_decrement_exactness
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       ~ (x = UInt8.Zero)
       -> (UInt8.to_b0 (x - UInt8.One)%uint8 + 1 = UInt8.to_b0 x)%b0
   := UInt8.decrement.exactness.
 
 Definition data_machine_all_delivers_uint8_decrement_extensivity
-  : forall (x : UInt8) . ~ (x = UInt8.Zero) -> (x - UInt8.One < x)%uint8
+  : forall (x : UInt8), ~ (x = UInt8.Zero) -> (x - UInt8.One < x)%uint8
   := UInt8.decrement.extensivity.
 
 Theorem data_machine_all_delivers_uint8_increment_exactness_rewriting
-  : forall (x : UInt8) .
+  : forall (x : UInt8),
       ~ (x = UInt8.Max)
       -> (UInt8.to_b0 (x + UInt8.One)%uint8 + 0
           = UInt8.to_b0 x + 1 + 0)%b0.
@@ -646,12 +646,12 @@ Definition data_machine_all_computes_uint16_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint16_overflow_subtraction_specification
-  : forall (x : UInt16) (y : UInt16) .
+  : forall (x : UInt16) (y : UInt16),
       (pi_1 (UInt16.sub_with_borrow 0 x y))%product = 0%bit <-> (y <= x)%uint16
   := UInt16.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_uint16_increment_specification
-  : forall (x : UInt16) (y : UInt16) . (x < y -> x + UInt16.One <= y)%uint16
+  : forall (x : UInt16) (y : UInt16), (x < y -> x + UInt16.One <= y)%uint16
   := UInt16.increment.specification.
 
 Definition data_machine_all_computes_uint32_maximum
@@ -659,11 +659,11 @@ Definition data_machine_all_computes_uint32_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint32_bound_upper
-  : forall (x : UInt32) . (x <= UInt32.Max)%uint32
+  : forall (x : UInt32), (x <= UInt32.Max)%uint32
   := UInt32.bound.upper.
 
 Definition data_machine_all_delivers_uint32_overflow_addition_monotonicity
-  : forall (x : UInt32) (y : UInt32) (z : UInt32) .
+  : forall (x : UInt32) (y : UInt32) (z : UInt32),
       (pi_1 (UInt32.add_with_carry 0 x y))%product = 0%bit
       -> (pi_1 (UInt32.add_with_carry 0 x z))%product = 0%bit
       -> (y < z -> x + y < x + z)%uint32
@@ -678,14 +678,14 @@ Definition data_machine_all_computes_uint64_addition_past_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint64_overflow_addition_specification
-  : forall (x : UInt64) (y : UInt64) .
+  : forall (x : UInt64) (y : UInt64),
       (pi_1 (UInt64.add_with_carry 0 x y))%product = 0%bit
       <-> (UInt64.to_b0 x + UInt64.to_b0 y
            < Bin0.Positive UInt64.modulus)%b0
   := UInt64.overflow.addition.specification.
 
 Definition data_machine_all_delivers_uint64_decrement_exactness
-  : forall (x : UInt64) .
+  : forall (x : UInt64),
       ~ (x = UInt64.Zero)
       -> (UInt64.to_b0 (x - UInt64.One)%uint64 + 1
           = UInt64.to_b0 x)%b0
@@ -700,28 +700,28 @@ Definition data_machine_all_computes_uint8_multiplication_to_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_specification
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
       <-> (UInt8.to_b0 x * UInt8.to_b0 y
            < Bin0.Positive UInt8.modulus)%b0
   := UInt8.overflow.multiplication.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_exactness
-  : forall (x : UInt8) (y : UInt8) .
+  : forall (x : UInt8) (y : UInt8),
       (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
       -> (UInt8.to_b0 (x * y)%uint8
           = UInt8.to_b0 x * UInt8.to_b0 y)%b0
   := UInt8.overflow.multiplication.exactness.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_monotonicity
-  : forall (x : UInt8) (y : UInt8) (z : UInt8) .
+  : forall (x : UInt8) (y : UInt8) (z : UInt8),
       (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
       -> (pi_1 (UInt8.mul_with_overflow x z))%product = 0%bit
       -> (UInt8.Zero < x -> y < z -> x * y < x * z)%uint8
   := UInt8.overflow.multiplication.monotonicity.
 
 Definition data_machine_all_delivers_uint64_overflow_multiplication_exactness
-  : forall (x : UInt64) (y : UInt64) .
+  : forall (x : UInt64) (y : UInt64),
       (pi_1 (UInt64.mul_with_overflow x y))%product = 0%bit
       -> (UInt64.to_b0 (x * y)%uint64
           = UInt64.to_b0 x * UInt64.to_b0 y)%b0
@@ -740,53 +740,53 @@ Definition data_machine_all_computes_int8_multiplication_minimum_by_minus_one
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_specification
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
       <-> ((-10000000) <= Int8.to_b_signed x * Int8.to_b_signed y
            /\ Int8.to_b_signed x * Int8.to_b_signed y <= 1111111)%b_signed
   := Int8.overflow.multiplication.specification.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_exactness
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
       -> Int8.to_b_signed (x * y)%int8 = (Int8.to_b_signed x * Int8.to_b_signed y)%b_signed
   := Int8.overflow.multiplication.exactness.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_monotonicity
-  : forall (x : Int8) (y : Int8) (z : Int8) .
+  : forall (x : Int8) (y : Int8) (z : Int8),
       (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
       -> (pi_1 (Int8.mul_with_overflow x z))%product = 0%bit
       -> (0 < Int8.to_b_signed x)%b_signed -> (y < z -> x * y < x * z)%int8
   := Int8.overflow.multiplication.monotonicity.
 
 Definition data_machine_all_delivers_int8_wrapping_multiplicativity
-  : forall (a : SignedBin) (b : SignedBin) . Int8.from_b_signed (a * b)%b_signed = (Int8.from_b_signed a * Int8.from_b_signed b)%int8
+  : forall (a : SignedBin) (b : SignedBin), Int8.from_b_signed (a * b)%b_signed = (Int8.from_b_signed a * Int8.from_b_signed b)%int8
   := Int8.wrapping.multiplicativity.
 
 Definition data_machine_all_delivers_int64_overflow_multiplication_exactness
-  : forall (x : Int64) (y : Int64) .
+  : forall (x : Int64) (y : Int64),
       (pi_1 (Int64.mul_with_overflow x y))%product = 0%bit
       -> Int64.to_b_signed (x * y)%int64 = (Int64.to_b_signed x * Int64.to_b_signed y)%b_signed
   := Int64.overflow.multiplication.exactness.
 
 Definition data_machine_all_delivers_int8_bound_range
-  : forall (x : Int8) . ((-10000000) <= Int8.to_b_signed x /\ Int8.to_b_signed x <= 1111111)%b_signed
+  : forall (x : Int8), ((-10000000) <= Int8.to_b_signed x /\ Int8.to_b_signed x <= 1111111)%b_signed
   := Int8.bound.range.
 
 Definition data_machine_all_delivers_int8_bound_lower
-  : forall (x : Int8) . (Int8.Min <= x)%int8
+  : forall (x : Int8), (Int8.Min <= x)%int8
   := Int8.bound.lower.
 
 Definition data_machine_all_delivers_int8_bound_upper
-  : forall (x : Int8) . (x <= Int8.Max)%int8
+  : forall (x : Int8), (x <= Int8.Max)%int8
   := Int8.bound.upper.
 
 Definition data_machine_all_delivers_int8_negation_additivity
-  : forall (x : Int8) (y : Int8) . (- (x + y) = - x + - y)%int8
+  : forall (x : Int8) (y : Int8), (- (x + y) = - x + - y)%int8
   := Int8.negation.additivity.
 
 Theorem data_machine_all_delivers_int8_negation_additivity_rewriting
-  : forall (x : Int8) (y : Int8) . (- (x + y) + y = - x + - y + y)%int8.
+  : forall (x : Int8) (y : Int8), (- (x + y) + y = - x + - y + y)%int8.
 Proof.
   intros x y.
   leibniz (Int8.negation.additivity &x &y) in |- *.
@@ -794,23 +794,23 @@ Proof.
 Qed.
 
 Definition data_machine_all_delivers_int8_wrapping_additivity
-  : forall (a : SignedBin) (b : SignedBin) . Int8.from_b_signed (a + b)%b_signed = (Int8.from_b_signed a + Int8.from_b_signed b)%int8
+  : forall (a : SignedBin) (b : SignedBin), Int8.from_b_signed (a + b)%b_signed = (Int8.from_b_signed a + Int8.from_b_signed b)%int8
   := Int8.wrapping.additivity.
 
 Definition data_machine_all_delivers_int8_sign_clear
-  : forall (x : Int8) . Int8.sign_bit x = 0%bit -> (0 <= Int8.to_b_signed x)%b_signed
+  : forall (x : Int8), Int8.sign_bit x = 0%bit -> (0 <= Int8.to_b_signed x)%b_signed
   := Int8.sign.clear.
 
 Definition data_machine_all_delivers_int8_sign_set
-  : forall (x : Int8) . Int8.sign_bit x = 1%bit -> (Int8.to_b_signed x < 0)%b_signed
+  : forall (x : Int8), Int8.sign_bit x = 1%bit -> (Int8.to_b_signed x < 0)%b_signed
   := Int8.sign.set.
 
 Definition data_machine_all_delivers_int8_wrapping_retraction
-  : forall (z : SignedBin) . ((-10000000) <= z /\ z <= 1111111)%b_signed -> Int8.to_b_signed (Int8.from_b_signed z) = z
+  : forall (z : SignedBin), ((-10000000) <= z /\ z <= 1111111)%b_signed -> Int8.to_b_signed (Int8.from_b_signed z) = z
   := Int8.wrapping.retraction.
 
 Definition data_machine_all_delivers_int8_overflow_addition_specification
-  : forall (x : Int8) (y : Int8) .
+  : forall (x : Int8) (y : Int8),
       (pi_1 (Int8.add_with_overflow x y))%product = 0%bit
       <-> ((-10000000) <= (Int8.to_b_signed x + Int8.to_b_signed y)
            /\ (Int8.to_b_signed x + Int8.to_b_signed y) <= 1111111)%b_signed
@@ -849,22 +849,22 @@ Fail Definition data_machine_all_refuses_int8_literal_small
   := (-129)%int8.
 
 Definition data_machine_all_delivers_int8_byte_retraction
-  : forall (b : Byte) . Int8.to_byte (Int8.from_byte b) = b
+  : forall (b : Byte), Int8.to_byte (Int8.from_byte b) = b
   := Int8.conversion.byte.retraction.
 
 Definition data_machine_all_delivers_int8_byte_section
-  : forall (x : Int8) . Int8.from_byte (Int8.to_byte x) = x
+  : forall (x : Int8), Int8.from_byte (Int8.to_byte x) = x
   := Int8.conversion.byte.section.
 
 Theorem data_machine_all_delivers_coercion_int8_to_bin
-  : forall (x : Int8) . SignedBin.negate x = SignedBin.negate (Int8.to_b_signed x).
+  : forall (x : Int8), SignedBin.negate x = SignedBin.negate (Int8.to_b_signed x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_int8_to_integer
-  : forall (x : Int8) . Integer.negate x = Integer.negate (Int8.to_integer x).
+  : forall (x : Int8), Integer.negate x = Integer.negate (Int8.to_integer x).
 Proof.
   intro x.
   quod idem est.
@@ -879,27 +879,27 @@ Definition data_machine_all_delivers_hword
   := HWord.Zero Endian.Little.
 
 Definition data_machine_all_delivers_hword_notation
-  : forall (x : HWord) (y : HWord) .
+  : forall (x : HWord) (y : HWord),
       HWord.endian x = Endian.Little ->
       HWord.endian y = Endian.Little ->
       (x &. y)%hword = (y &. x)%hword
   := HWord.conjunction.endian.little.commutativity.
 
 Definition data_machine_all_binds_hword_scope
-  : forall (x : HWord) . HWord.flip (~. x) = x
+  : forall (x : HWord), HWord.flip (~. x) = x
   := HWord.flipping.involution.
 
 Definition data_machine_all_delivers_hword_conversion
-  : forall (x : HWord) (y : HWord) .
+  : forall (x : HWord) (y : HWord),
       (x &. y)%hword = (x &. HWord.with_endian (HWord.endian x) y)%hword
   := HWord.conjunction.endian.conversion.
 
 Definition data_machine_all_delivers_hword_endianness_identity
-  : forall (x : HWord) . HWord.with_endian (HWord.endian x) x = x
+  : forall (x : HWord), HWord.with_endian (HWord.endian x) x = x
   := HWord.endianness.identity.
 
 Definition data_machine_all_delivers_hword_rotation_inverse
-  : forall (x : HWord) (k : Nat0) . HWord.rotate_right (HWord.rotate_left x k) k = x
+  : forall (x : HWord) (k : Nat0), HWord.rotate_right (HWord.rotate_left x k) k = x
   := HWord.rotation.left.inverse.
 
 Definition data_machine_all_reads_hword_literal_little_endian
@@ -944,7 +944,7 @@ Definition data_machine_all_computes_hword_to_bytes
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_hword_bytes_section
-  : forall (x : HWord) . HWord.from_bytes (HWord.endian x) (HWord.to_bytes x) = Some x
+  : forall (x : HWord), HWord.from_bytes (HWord.endian x) (HWord.to_bytes x) = Some x
   := HWord.conversion.bytes.section.
 
 Fail Definition data_machine_all_refuses_hword_literal_decimal
@@ -968,40 +968,40 @@ Definition data_machine_all_computes_uint16_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint16_carry
-  : forall (carry : Bit) (x : UInt16) (y : UInt16) .
+  : forall (carry : Bit) (x : UInt16) (y : UInt16),
       (Bit.to_b0 carry + x + y
         = UInt16.modulus * Bit.to_b0 (pi_1 (UInt16.add_with_carry carry x y))%product
           + (pi_2 (UInt16.add_with_carry carry x y))%product)%b0
   := UInt16.conversion.carry.
 
 Definition data_machine_all_delivers_uint16_addition
-  : forall (x : UInt16) (y : UInt16) .
+  : forall (x : UInt16) (y : UInt16),
       (UInt16.to_b0 (x + y)%uint16 = (x + y) %. UInt16.modulus)%b0
   := UInt16.conversion.addition.
 
 Definition data_machine_all_delivers_uint16_multiplication
-  : forall (x : UInt16) (y : UInt16) .
+  : forall (x : UInt16) (y : UInt16),
       (UInt16.to_b0 (x * y)%uint16 = (x * y) %. UInt16.modulus)%b0
   := UInt16.conversion.multiplication.
 
 Definition data_machine_all_delivers_uint16_negation
-  : forall (x : UInt16) .
+  : forall (x : UInt16),
       (((- x)%uint16 + x) %. UInt16.modulus = 0)%b0
   := UInt16.conversion.negation.
 
 Definition data_machine_all_delivers_uint16_left_shift
-  : forall (x : UInt16) (k : Nat0) .
+  : forall (x : UInt16) (k : Nat0),
       (UInt16.to_b0 (UInt16.shift_left x k)
         = Bin0.shift_left x k %. UInt16.modulus)%b0
   := UInt16.conversion.left.shift.
 
 Definition data_machine_all_delivers_uint16_right_shift
-  : forall (x : UInt16) (k : Nat0) .
+  : forall (x : UInt16) (k : Nat0),
       UInt16.to_b0 (UInt16.shift_right x k) = Bin0.shift_right x k
   := UInt16.conversion.right.shift.
 
 Definition data_machine_all_delivers_uint16_section
-  : forall (x : UInt16) . UInt16.from_b0 (UInt16.to_b0 x) = x
+  : forall (x : UInt16), UInt16.from_b0 (UInt16.to_b0 x) = x
   := UInt16.conversion.section.
 
 Definition data_machine_all_computes_uint16_value
@@ -1013,7 +1013,7 @@ Definition data_machine_all_computes_uint16_to_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint16_distributivity
-  : forall (x : UInt16) (y : UInt16) (z : UInt16) .
+  : forall (x : UInt16) (y : UInt16) (z : UInt16),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%uint16
   := UInt16.multiplication.distributivity.over.addition.
 
@@ -1038,19 +1038,19 @@ Definition data_machine_all_computes_uint16_comparison
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint16_division
-  : forall (x : UInt16) (y : UInt16) (d : Bin) .
+  : forall (x : UInt16) (y : UInt16) (d : Bin),
       UInt16.to_b0 y = Bin0.Positive d
       -> Option.map UInt16.to_b0 (x /. y)%uint16 = Some (x /. d)%b0
   := UInt16.conversion.division.
 
 Definition data_machine_all_delivers_uint16_modulo
-  : forall (x : UInt16) (y : UInt16) (d : Bin) .
+  : forall (x : UInt16) (y : UInt16) (d : Bin),
       UInt16.to_b0 y = Bin0.Positive d
       -> Option.map UInt16.to_b0 (x %. y)%uint16 = Some (x %. d)%b0
   := UInt16.conversion.modulo.
 
 Definition data_machine_all_delivers_uint16_signed_bin_section
-  : forall (x : UInt16) . UInt16.from_b_signed (UInt16.to_b_signed x) = x
+  : forall (x : UInt16), UInt16.from_b_signed (UInt16.to_b_signed x) = x
   := UInt16.conversion.signed_bin.section.
 
 Definition data_machine_all_computes_uint16_division
@@ -1095,15 +1095,15 @@ Definition data_machine_all_computes_uint16_from_hword
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint16_hword_retraction
-  : forall (w : HWord) . UInt16.to_hword (HWord.endian w) (UInt16.from_hword w) = w
+  : forall (w : HWord), UInt16.to_hword (HWord.endian w) (UInt16.from_hword w) = w
   := UInt16.conversion.hword.retraction.
 
 Definition data_machine_all_delivers_uint16_hword_section
-  : forall (e : Endian) (x : UInt16) . UInt16.from_hword (UInt16.to_hword e x) = x
+  : forall (e : Endian) (x : UInt16), UInt16.from_hword (UInt16.to_hword e x) = x
   := UInt16.conversion.hword.section.
 
 Theorem data_machine_all_delivers_coercion_uint16_to_bin0
-  : forall (x : UInt16) .
+  : forall (x : UInt16),
       Bin0.add x x = Bin0.add (UInt16.to_b0 x) (UInt16.to_b0 x).
 Proof.
   intro x.
@@ -1111,14 +1111,14 @@ Proof.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint16_to_nat0
-  : forall (x : UInt16) . Nat0.add x x = Nat0.add (UInt16.to_nat0 x) (UInt16.to_nat0 x).
+  : forall (x : UInt16), Nat0.add x x = Nat0.add (UInt16.to_nat0 x) (UInt16.to_nat0 x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint16_to_integer
-  : forall (x : UInt16) .
+  : forall (x : UInt16),
       Integer.negate x = Integer.negate (Integer.from_nat0 (UInt16.to_nat0 x)).
 Proof.
   intro x.
@@ -1134,17 +1134,17 @@ Definition data_machine_all_computes_int16_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int16_addition
-  : forall (x : Int16) (y : Int16) .
+  : forall (x : Int16) (y : Int16),
       (pi_1 (Int16.add_with_overflow x y))%product = 0%bit ->
       Int16.to_b_signed (x + y)%int16 = (x + y)%b_signed
   := Int16.conversion.addition.
 
 Definition data_machine_all_delivers_int16_section
-  : forall (x : Int16) . Int16.from_b_signed (Int16.to_b_signed x) = x
+  : forall (x : Int16), Int16.from_b_signed (Int16.to_b_signed x) = x
   := Int16.conversion.section.
 
 Definition data_machine_all_delivers_int16_reinterpretation_section
-  : forall (x : Int16) . Int16.from_b0 (Int16.unsigned_value x) = x
+  : forall (x : Int16), Int16.from_b0 (Int16.unsigned_value x) = x
   := Int16.reinterpretation.section.
 
 Definition data_machine_all_computes_int16_value
@@ -1156,25 +1156,25 @@ Definition data_machine_all_computes_int16_from_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int16_division_positive
-  : forall (x : Int16) (y : Int16) (d : Bin) .
+  : forall (x : Int16) (y : Int16) (d : Bin),
       Int16.to_b_signed y = SignedBin.Positive d -> Option.map Int16.to_b_signed (x /. y)%int16 = Some (x /. d)%b_signed
   := Int16.conversion.division.positive.
 
 Definition data_machine_all_delivers_int16_division_negative
-  : forall (x : Int16) (y : Int16) (d : Bin) .
+  : forall (x : Int16) (y : Int16) (d : Bin),
       Int16.to_b_signed y = SignedBin.Negative d
       -> ~ (Int16.to_b_signed x = (-1000000000000000)%b_signed /\ d = Bin.One)
       -> Option.map Int16.to_b_signed (x /. y)%int16 = Some (SignedBin.negate (x /. d)%b_signed)
   := Int16.conversion.division.negative.
 
 Definition data_machine_all_delivers_int16_retraction_nonnegative
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (n < 1000000000000000)%b0
       -> Int16.to_b_signed (Int16.from_b_signed (SignedBin.from_b0 n)) = SignedBin.from_b0 n
   := Int16.conversion.retraction.nonnegative.
 
 Definition data_machine_all_delivers_int16_retraction_negative
-  : forall (p : Bin) .
+  : forall (p : Bin),
       (p <= 1000000000000000)%b0
       -> Int16.to_b_signed (Int16.from_b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := Int16.conversion.retraction.negative.
@@ -1196,7 +1196,7 @@ Definition data_machine_all_computes_int16_division_by_zero
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int16_distributivity
-  : forall (x : Int16) (y : Int16) (z : Int16) .
+  : forall (x : Int16) (y : Int16) (z : Int16),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%int16
   := Int16.multiplication.distributivity.over.addition.
 
@@ -1250,22 +1250,22 @@ Fail Definition data_machine_all_refuses_int16_literal_small
   := (-32769)%int16.
 
 Definition data_machine_all_delivers_int16_hword_retraction
-  : forall (w : HWord) . Int16.to_hword (HWord.endian w) (Int16.from_hword w) = w
+  : forall (w : HWord), Int16.to_hword (HWord.endian w) (Int16.from_hword w) = w
   := Int16.conversion.hword.retraction.
 
 Definition data_machine_all_delivers_int16_hword_section
-  : forall (e : Endian) (x : Int16) . Int16.from_hword (Int16.to_hword e x) = x
+  : forall (e : Endian) (x : Int16), Int16.from_hword (Int16.to_hword e x) = x
   := Int16.conversion.hword.section.
 
 Theorem data_machine_all_delivers_coercion_int16_to_bin
-  : forall (x : Int16) . SignedBin.negate x = SignedBin.negate (Int16.to_b_signed x).
+  : forall (x : Int16), SignedBin.negate x = SignedBin.negate (Int16.to_b_signed x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_int16_to_integer
-  : forall (x : Int16) . Integer.negate x = Integer.negate (Int16.to_integer x).
+  : forall (x : Int16), Integer.negate x = Integer.negate (Int16.to_integer x).
 Proof.
   intro x.
   quod idem est.
@@ -1280,28 +1280,28 @@ Definition data_machine_all_delivers_word
   := Word.Zero Endian.Little.
 
 Definition data_machine_all_delivers_word_notation
-  : forall (x : Word) (y : Word) .
+  : forall (x : Word) (y : Word),
       Word.endian x = Endian.Big ->
       Word.endian y = Endian.Big ->
       (x |. y)%word = (y |. x)%word
   := Word.disjunction.endian.big.commutativity.
 
 Definition data_machine_all_binds_word_scope
-  : forall (x : Word) . Word.flip (~. x) = x
+  : forall (x : Word), Word.flip (~. x) = x
   := Word.flipping.involution.
 
 Definition data_machine_all_delivers_word_conversion
-  : forall (x : Word) (y : Word) .
+  : forall (x : Word) (y : Word),
       (x ^. y)%word = (x ^. Word.with_endian (Word.endian x) y)%word
   := Word.sejunction.endian.conversion.
 
 Definition data_machine_all_delivers_word_endianness_absorption
-  : forall (e : Endian) (f : Endian) (x : Word) .
+  : forall (e : Endian) (f : Endian) (x : Word),
       Word.with_endian e (Word.with_endian f x) = Word.with_endian e x
   := Word.endianness.absorption.
 
 Definition data_machine_all_delivers_word_rotation_inverse
-  : forall (x : Word) (k : Nat0) . Word.rotate_left (Word.rotate_right x k) k = x
+  : forall (x : Word) (k : Nat0), Word.rotate_left (Word.rotate_right x k) k = x
   := Word.rotation.right.inverse.
 
 Definition data_machine_all_reads_word_literal_little_endian
@@ -1349,7 +1349,7 @@ Definition data_machine_all_computes_word_to_bytes
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_word_bytes_section
-  : forall (x : Word) . Word.from_bytes (Word.endian x) (Word.to_bytes x) = Some x
+  : forall (x : Word), Word.from_bytes (Word.endian x) (Word.to_bytes x) = Some x
   := Word.conversion.bytes.section.
 
 Fail Definition data_machine_all_refuses_word_literal_decimal
@@ -1373,40 +1373,40 @@ Definition data_machine_all_computes_uint32_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint32_carry
-  : forall (carry : Bit) (x : UInt32) (y : UInt32) .
+  : forall (carry : Bit) (x : UInt32) (y : UInt32),
       (Bit.to_b0 carry + x + y
         = UInt32.modulus * Bit.to_b0 (pi_1 (UInt32.add_with_carry carry x y))%product
           + (pi_2 (UInt32.add_with_carry carry x y))%product)%b0
   := UInt32.conversion.carry.
 
 Definition data_machine_all_delivers_uint32_addition
-  : forall (x : UInt32) (y : UInt32) .
+  : forall (x : UInt32) (y : UInt32),
       (UInt32.to_b0 (x + y)%uint32 = (x + y) %. UInt32.modulus)%b0
   := UInt32.conversion.addition.
 
 Definition data_machine_all_delivers_uint32_multiplication
-  : forall (x : UInt32) (y : UInt32) .
+  : forall (x : UInt32) (y : UInt32),
       (UInt32.to_b0 (x * y)%uint32 = (x * y) %. UInt32.modulus)%b0
   := UInt32.conversion.multiplication.
 
 Definition data_machine_all_delivers_uint32_negation
-  : forall (x : UInt32) .
+  : forall (x : UInt32),
       (((- x)%uint32 + x) %. UInt32.modulus = 0)%b0
   := UInt32.conversion.negation.
 
 Definition data_machine_all_delivers_uint32_left_shift
-  : forall (x : UInt32) (k : Nat0) .
+  : forall (x : UInt32) (k : Nat0),
       (UInt32.to_b0 (UInt32.shift_left x k)
         = Bin0.shift_left x k %. UInt32.modulus)%b0
   := UInt32.conversion.left.shift.
 
 Definition data_machine_all_delivers_uint32_right_shift
-  : forall (x : UInt32) (k : Nat0) .
+  : forall (x : UInt32) (k : Nat0),
       UInt32.to_b0 (UInt32.shift_right x k) = Bin0.shift_right x k
   := UInt32.conversion.right.shift.
 
 Definition data_machine_all_delivers_uint32_section
-  : forall (x : UInt32) . UInt32.from_b0 (UInt32.to_b0 x) = x
+  : forall (x : UInt32), UInt32.from_b0 (UInt32.to_b0 x) = x
   := UInt32.conversion.section.
 
 Definition data_machine_all_computes_uint32_value
@@ -1418,7 +1418,7 @@ Definition data_machine_all_computes_uint32_to_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint32_distributivity
-  : forall (x : UInt32) (y : UInt32) (z : UInt32) .
+  : forall (x : UInt32) (y : UInt32) (z : UInt32),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%uint32
   := UInt32.multiplication.distributivity.over.addition.
 
@@ -1443,19 +1443,19 @@ Definition data_machine_all_computes_uint32_comparison
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint32_division
-  : forall (x : UInt32) (y : UInt32) (d : Bin) .
+  : forall (x : UInt32) (y : UInt32) (d : Bin),
       UInt32.to_b0 y = Bin0.Positive d
       -> Option.map UInt32.to_b0 (x /. y)%uint32 = Some (x /. d)%b0
   := UInt32.conversion.division.
 
 Definition data_machine_all_delivers_uint32_modulo
-  : forall (x : UInt32) (y : UInt32) (d : Bin) .
+  : forall (x : UInt32) (y : UInt32) (d : Bin),
       UInt32.to_b0 y = Bin0.Positive d
       -> Option.map UInt32.to_b0 (x %. y)%uint32 = Some (x %. d)%b0
   := UInt32.conversion.modulo.
 
 Definition data_machine_all_delivers_uint32_signed_bin_section
-  : forall (x : UInt32) . UInt32.from_b_signed (UInt32.to_b_signed x) = x
+  : forall (x : UInt32), UInt32.from_b_signed (UInt32.to_b_signed x) = x
   := UInt32.conversion.signed_bin.section.
 
 Definition data_machine_all_computes_uint32_division
@@ -1502,15 +1502,15 @@ Definition data_machine_all_computes_uint32_from_word
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint32_word_retraction
-  : forall (w : Word) . UInt32.to_word (Word.endian w) (UInt32.from_word w) = w
+  : forall (w : Word), UInt32.to_word (Word.endian w) (UInt32.from_word w) = w
   := UInt32.conversion.word.retraction.
 
 Definition data_machine_all_delivers_uint32_word_section
-  : forall (e : Endian) (x : UInt32) . UInt32.from_word (UInt32.to_word e x) = x
+  : forall (e : Endian) (x : UInt32), UInt32.from_word (UInt32.to_word e x) = x
   := UInt32.conversion.word.section.
 
 Theorem data_machine_all_delivers_coercion_uint32_to_bin0
-  : forall (x : UInt32) .
+  : forall (x : UInt32),
       Bin0.add x x = Bin0.add (UInt32.to_b0 x) (UInt32.to_b0 x).
 Proof.
   intro x.
@@ -1518,14 +1518,14 @@ Proof.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint32_to_nat0
-  : forall (x : UInt32) . Nat0.add x x = Nat0.add (UInt32.to_nat0 x) (UInt32.to_nat0 x).
+  : forall (x : UInt32), Nat0.add x x = Nat0.add (UInt32.to_nat0 x) (UInt32.to_nat0 x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint32_to_integer
-  : forall (x : UInt32) .
+  : forall (x : UInt32),
       Integer.negate x = Integer.negate (Integer.from_nat0 (UInt32.to_nat0 x)).
 Proof.
   intro x.
@@ -1541,17 +1541,17 @@ Definition data_machine_all_computes_int32_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int32_addition
-  : forall (x : Int32) (y : Int32) .
+  : forall (x : Int32) (y : Int32),
       (pi_1 (Int32.add_with_overflow x y))%product = 0%bit ->
       Int32.to_b_signed (x + y)%int32 = (x + y)%b_signed
   := Int32.conversion.addition.
 
 Definition data_machine_all_delivers_int32_section
-  : forall (x : Int32) . Int32.from_b_signed (Int32.to_b_signed x) = x
+  : forall (x : Int32), Int32.from_b_signed (Int32.to_b_signed x) = x
   := Int32.conversion.section.
 
 Definition data_machine_all_delivers_int32_reinterpretation_section
-  : forall (x : Int32) . Int32.from_b0 (Int32.unsigned_value x) = x
+  : forall (x : Int32), Int32.from_b0 (Int32.unsigned_value x) = x
   := Int32.reinterpretation.section.
 
 Definition data_machine_all_computes_int32_value
@@ -1563,25 +1563,25 @@ Definition data_machine_all_computes_int32_from_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int32_division_positive
-  : forall (x : Int32) (y : Int32) (d : Bin) .
+  : forall (x : Int32) (y : Int32) (d : Bin),
       Int32.to_b_signed y = SignedBin.Positive d -> Option.map Int32.to_b_signed (x /. y)%int32 = Some (x /. d)%b_signed
   := Int32.conversion.division.positive.
 
 Definition data_machine_all_delivers_int32_division_negative
-  : forall (x : Int32) (y : Int32) (d : Bin) .
+  : forall (x : Int32) (y : Int32) (d : Bin),
       Int32.to_b_signed y = SignedBin.Negative d
       -> ~ (Int32.to_b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.One)
       -> Option.map Int32.to_b_signed (x /. y)%int32 = Some (SignedBin.negate (x /. d)%b_signed)
   := Int32.conversion.division.negative.
 
 Definition data_machine_all_delivers_int32_retraction_nonnegative
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (n < 10000000000000000000000000000000)%b0
       -> Int32.to_b_signed (Int32.from_b_signed (SignedBin.from_b0 n)) = SignedBin.from_b0 n
   := Int32.conversion.retraction.nonnegative.
 
 Definition data_machine_all_delivers_int32_retraction_negative
-  : forall (p : Bin) .
+  : forall (p : Bin),
       (p <= 10000000000000000000000000000000)%b0
       -> Int32.to_b_signed (Int32.from_b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := Int32.conversion.retraction.negative.
@@ -1603,7 +1603,7 @@ Definition data_machine_all_computes_int32_division_by_zero
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int32_distributivity
-  : forall (x : Int32) (y : Int32) (z : Int32) .
+  : forall (x : Int32) (y : Int32) (z : Int32),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%int32
   := Int32.multiplication.distributivity.over.addition.
 
@@ -1657,22 +1657,22 @@ Fail Definition data_machine_all_refuses_int32_literal_small
   := (-2147483649)%int32.
 
 Definition data_machine_all_delivers_int32_word_retraction
-  : forall (w : Word) . Int32.to_word (Word.endian w) (Int32.from_word w) = w
+  : forall (w : Word), Int32.to_word (Word.endian w) (Int32.from_word w) = w
   := Int32.conversion.word.retraction.
 
 Definition data_machine_all_delivers_int32_word_section
-  : forall (e : Endian) (x : Int32) . Int32.from_word (Int32.to_word e x) = x
+  : forall (e : Endian) (x : Int32), Int32.from_word (Int32.to_word e x) = x
   := Int32.conversion.word.section.
 
 Theorem data_machine_all_delivers_coercion_int32_to_bin
-  : forall (x : Int32) . SignedBin.negate x = SignedBin.negate (Int32.to_b_signed x).
+  : forall (x : Int32), SignedBin.negate x = SignedBin.negate (Int32.to_b_signed x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_int32_to_integer
-  : forall (x : Int32) . Integer.negate x = Integer.negate (Int32.to_integer x).
+  : forall (x : Int32), Integer.negate x = Integer.negate (Int32.to_integer x).
 Proof.
   intro x.
   quod idem est.
@@ -1687,27 +1687,27 @@ Definition data_machine_all_delivers_dword
   := DWord.Zero Endian.Big.
 
 Definition data_machine_all_delivers_dword_notation
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       DWord.endian x = Endian.Little ->
       DWord.endian y = Endian.Little ->
       (x ^. y)%dword = (y ^. x)%dword
   := DWord.sejunction.endian.little.commutativity.
 
 Definition data_machine_all_binds_dword_scope
-  : forall (x : DWord) . DWord.flip (~. x) = x
+  : forall (x : DWord), DWord.flip (~. x) = x
   := DWord.flipping.involution.
 
 Definition data_machine_all_delivers_dword_conversion
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       (x &. y)%dword = (x &. DWord.with_endian (DWord.endian x) y)%dword
   := DWord.conjunction.endian.conversion.
 
 Definition data_machine_all_delivers_dword_endianness_specification
-  : forall (e : Endian) (x : DWord) . DWord.endian (DWord.with_endian e x) = e
+  : forall (e : Endian) (x : DWord), DWord.endian (DWord.with_endian e x) = e
   := DWord.endianness.specification.
 
 Definition data_machine_all_delivers_dword_rotation_inverse
-  : forall (x : DWord) (k : Nat0) . DWord.rotate_right (DWord.rotate_left x k) k = x
+  : forall (x : DWord) (k : Nat0), DWord.rotate_right (DWord.rotate_left x k) k = x
   := DWord.rotation.left.inverse.
 
 Definition data_machine_all_reads_dword_literal_little_endian
@@ -1749,7 +1749,7 @@ Definition data_machine_all_computes_dword_to_bytes_big_endian
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_dword_bytes_section
-  : forall (x : DWord) . DWord.from_bytes (DWord.endian x) (DWord.to_bytes x) = Some x
+  : forall (x : DWord), DWord.from_bytes (DWord.endian x) (DWord.to_bytes x) = Some x
   := DWord.conversion.bytes.section.
 
 Fail Definition data_machine_all_refuses_dword_literal_decimal
@@ -1769,40 +1769,40 @@ Definition data_machine_all_computes_uint64_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint64_carry
-  : forall (carry : Bit) (x : UInt64) (y : UInt64) .
+  : forall (carry : Bit) (x : UInt64) (y : UInt64),
       (Bit.to_b0 carry + x + y
         = UInt64.modulus * Bit.to_b0 (pi_1 (UInt64.add_with_carry carry x y))%product
           + (pi_2 (UInt64.add_with_carry carry x y))%product)%b0
   := UInt64.conversion.carry.
 
 Definition data_machine_all_delivers_uint64_addition
-  : forall (x : UInt64) (y : UInt64) .
+  : forall (x : UInt64) (y : UInt64),
       (UInt64.to_b0 (x + y)%uint64 = (x + y) %. UInt64.modulus)%b0
   := UInt64.conversion.addition.
 
 Definition data_machine_all_delivers_uint64_multiplication
-  : forall (x : UInt64) (y : UInt64) .
+  : forall (x : UInt64) (y : UInt64),
       (UInt64.to_b0 (x * y)%uint64 = (x * y) %. UInt64.modulus)%b0
   := UInt64.conversion.multiplication.
 
 Definition data_machine_all_delivers_uint64_negation
-  : forall (x : UInt64) .
+  : forall (x : UInt64),
       (((- x)%uint64 + x) %. UInt64.modulus = 0)%b0
   := UInt64.conversion.negation.
 
 Definition data_machine_all_delivers_uint64_left_shift
-  : forall (x : UInt64) (k : Nat0) .
+  : forall (x : UInt64) (k : Nat0),
       (UInt64.to_b0 (UInt64.shift_left x k)
         = Bin0.shift_left x k %. UInt64.modulus)%b0
   := UInt64.conversion.left.shift.
 
 Definition data_machine_all_delivers_uint64_right_shift
-  : forall (x : UInt64) (k : Nat0) .
+  : forall (x : UInt64) (k : Nat0),
       UInt64.to_b0 (UInt64.shift_right x k) = Bin0.shift_right x k
   := UInt64.conversion.right.shift.
 
 Definition data_machine_all_delivers_uint64_section
-  : forall (x : UInt64) . UInt64.from_b0 (UInt64.to_b0 x) = x
+  : forall (x : UInt64), UInt64.from_b0 (UInt64.to_b0 x) = x
   := UInt64.conversion.section.
 
 Definition data_machine_all_computes_uint64_value
@@ -1816,7 +1816,7 @@ Definition data_machine_all_computes_uint64_to_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint64_distributivity
-  : forall (x : UInt64) (y : UInt64) (z : UInt64) .
+  : forall (x : UInt64) (y : UInt64) (z : UInt64),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%uint64
   := UInt64.multiplication.distributivity.over.addition.
 
@@ -1843,19 +1843,19 @@ Definition data_machine_all_computes_uint64_comparison
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint64_division
-  : forall (x : UInt64) (y : UInt64) (d : Bin) .
+  : forall (x : UInt64) (y : UInt64) (d : Bin),
       UInt64.to_b0 y = Bin0.Positive d
       -> Option.map UInt64.to_b0 (x /. y)%uint64 = Some (x /. d)%b0
   := UInt64.conversion.division.
 
 Definition data_machine_all_delivers_uint64_modulo
-  : forall (x : UInt64) (y : UInt64) (d : Bin) .
+  : forall (x : UInt64) (y : UInt64) (d : Bin),
       UInt64.to_b0 y = Bin0.Positive d
       -> Option.map UInt64.to_b0 (x %. y)%uint64 = Some (x %. d)%b0
   := UInt64.conversion.modulo.
 
 Definition data_machine_all_delivers_uint64_signed_bin_section
-  : forall (x : UInt64) . UInt64.from_b_signed (UInt64.to_b_signed x) = x
+  : forall (x : UInt64), UInt64.from_b_signed (UInt64.to_b_signed x) = x
   := UInt64.conversion.signed_bin.section.
 
 Definition data_machine_all_computes_uint64_division
@@ -1903,15 +1903,15 @@ Definition data_machine_all_computes_uint64_from_dword
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint64_dword_retraction
-  : forall (w : DWord) . UInt64.to_dword (DWord.endian w) (UInt64.from_dword w) = w
+  : forall (w : DWord), UInt64.to_dword (DWord.endian w) (UInt64.from_dword w) = w
   := UInt64.conversion.dword.retraction.
 
 Definition data_machine_all_delivers_uint64_dword_section
-  : forall (e : Endian) (x : UInt64) . UInt64.from_dword (UInt64.to_dword e x) = x
+  : forall (e : Endian) (x : UInt64), UInt64.from_dword (UInt64.to_dword e x) = x
   := UInt64.conversion.dword.section.
 
 Theorem data_machine_all_delivers_coercion_uint64_to_bin0
-  : forall (x : UInt64) .
+  : forall (x : UInt64),
       Bin0.add x x = Bin0.add (UInt64.to_b0 x) (UInt64.to_b0 x).
 Proof.
   intro x.
@@ -1919,14 +1919,14 @@ Proof.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint64_to_nat0
-  : forall (x : UInt64) . Nat0.add x x = Nat0.add (UInt64.to_nat0 x) (UInt64.to_nat0 x).
+  : forall (x : UInt64), Nat0.add x x = Nat0.add (UInt64.to_nat0 x) (UInt64.to_nat0 x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_uint64_to_integer
-  : forall (x : UInt64) .
+  : forall (x : UInt64),
       Integer.negate x = Integer.negate (Integer.from_nat0 (UInt64.to_nat0 x)).
 Proof.
   intro x.
@@ -1942,17 +1942,17 @@ Definition data_machine_all_computes_int64_modulus
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int64_addition
-  : forall (x : Int64) (y : Int64) .
+  : forall (x : Int64) (y : Int64),
       (pi_1 (Int64.add_with_overflow x y))%product = 0%bit ->
       Int64.to_b_signed (x + y)%int64 = (x + y)%b_signed
   := Int64.conversion.addition.
 
 Definition data_machine_all_delivers_int64_section
-  : forall (x : Int64) . Int64.from_b_signed (Int64.to_b_signed x) = x
+  : forall (x : Int64), Int64.from_b_signed (Int64.to_b_signed x) = x
   := Int64.conversion.section.
 
 Definition data_machine_all_delivers_int64_reinterpretation_section
-  : forall (x : Int64) . Int64.from_b0 (Int64.unsigned_value x) = x
+  : forall (x : Int64), Int64.from_b0 (Int64.unsigned_value x) = x
   := Int64.reinterpretation.section.
 
 Definition data_machine_all_computes_int64_value
@@ -1965,12 +1965,12 @@ Definition data_machine_all_computes_int64_from_bin
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int64_division_positive
-  : forall (x : Int64) (y : Int64) (d : Bin) .
+  : forall (x : Int64) (y : Int64) (d : Bin),
       Int64.to_b_signed y = SignedBin.Positive d -> Option.map Int64.to_b_signed (x /. y)%int64 = Some (x /. d)%b_signed
   := Int64.conversion.division.positive.
 
 Definition data_machine_all_delivers_int64_division_negative
-  : forall (x : Int64) (y : Int64) (d : Bin) .
+  : forall (x : Int64) (y : Int64) (d : Bin),
       Int64.to_b_signed y = SignedBin.Negative d
       -> ~ (Int64.to_b_signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
             /\ d = Bin.One)
@@ -1978,13 +1978,13 @@ Definition data_machine_all_delivers_int64_division_negative
   := Int64.conversion.division.negative.
 
 Definition data_machine_all_delivers_int64_retraction_nonnegative
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       (n < 1000000000000000000000000000000000000000000000000000000000000000)%b0
       -> Int64.to_b_signed (Int64.from_b_signed (SignedBin.from_b0 n)) = SignedBin.from_b0 n
   := Int64.conversion.retraction.nonnegative.
 
 Definition data_machine_all_delivers_int64_retraction_negative
-  : forall (p : Bin) .
+  : forall (p : Bin),
       (p <= 1000000000000000000000000000000000000000000000000000000000000000)%b0
       -> Int64.to_b_signed (Int64.from_b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := Int64.conversion.retraction.negative.
@@ -2006,7 +2006,7 @@ Definition data_machine_all_computes_int64_division_by_zero
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int64_distributivity
-  : forall (x : Int64) (y : Int64) (z : Int64) .
+  : forall (x : Int64) (y : Int64) (z : Int64),
       (x * (y + z) = (x * y) + (x * z) /\ (y + z) * x = (y * x) + (z * x))%int64
   := Int64.multiplication.distributivity.over.addition.
 
@@ -2062,22 +2062,22 @@ Fail Definition data_machine_all_refuses_int64_literal_small
   := (-9223372036854775809)%int64.
 
 Definition data_machine_all_delivers_int64_dword_retraction
-  : forall (w : DWord) . Int64.to_dword (DWord.endian w) (Int64.from_dword w) = w
+  : forall (w : DWord), Int64.to_dword (DWord.endian w) (Int64.from_dword w) = w
   := Int64.conversion.dword.retraction.
 
 Definition data_machine_all_delivers_int64_dword_section
-  : forall (e : Endian) (x : Int64) . Int64.from_dword (Int64.to_dword e x) = x
+  : forall (e : Endian) (x : Int64), Int64.from_dword (Int64.to_dword e x) = x
   := Int64.conversion.dword.section.
 
 Theorem data_machine_all_delivers_coercion_int64_to_bin
-  : forall (x : Int64) . SignedBin.negate x = SignedBin.negate (Int64.to_b_signed x).
+  : forall (x : Int64), SignedBin.negate x = SignedBin.negate (Int64.to_b_signed x).
 Proof.
   intro x.
   quod idem est.
 Qed.
 
 Theorem data_machine_all_delivers_coercion_int64_to_integer
-  : forall (x : Int64) . Integer.negate x = Integer.negate (Int64.to_integer x).
+  : forall (x : Int64), Integer.negate x = Integer.negate (Int64.to_integer x).
 Proof.
   intro x.
   quod idem est.
@@ -2092,27 +2092,27 @@ Definition data_machine_all_delivers_qword
   := QWord.Zero Endian.Little.
 
 Definition data_machine_all_delivers_qword_notation
-  : forall (x : QWord) (y : QWord) .
+  : forall (x : QWord) (y : QWord),
       QWord.endian x = Endian.Big ->
       QWord.endian y = Endian.Big ->
       (x |. y)%qword = (y |. x)%qword
   := QWord.disjunction.endian.big.commutativity.
 
 Definition data_machine_all_binds_qword_scope
-  : forall (x : QWord) . QWord.flip (~. x) = x
+  : forall (x : QWord), QWord.flip (~. x) = x
   := QWord.flipping.involution.
 
 Definition data_machine_all_delivers_qword_conversion
-  : forall (x : QWord) (y : QWord) .
+  : forall (x : QWord) (y : QWord),
       (x |. y)%qword = (x |. QWord.with_endian (QWord.endian x) y)%qword
   := QWord.disjunction.endian.conversion.
 
 Definition data_machine_all_delivers_qword_endianness_identity
-  : forall (x : QWord) . QWord.with_endian (QWord.endian x) x = x
+  : forall (x : QWord), QWord.with_endian (QWord.endian x) x = x
   := QWord.endianness.identity.
 
 Definition data_machine_all_delivers_qword_rotation_inverse
-  : forall (x : QWord) (k : Nat0) . QWord.rotate_left (QWord.rotate_right x k) k = x
+  : forall (x : QWord) (k : Nat0), QWord.rotate_left (QWord.rotate_right x k) k = x
   := QWord.rotation.right.inverse.
 
 Definition data_machine_all_reads_qword_literal_little_endian
@@ -2152,7 +2152,7 @@ Definition data_machine_all_computes_qword_rotate_left
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_qword_bytes_section
-  : forall (x : QWord) . QWord.from_bytes (QWord.endian x) (QWord.to_bytes x) = Some x
+  : forall (x : QWord), QWord.from_bytes (QWord.endian x) (QWord.to_bytes x) = Some x
   := QWord.conversion.bytes.section.
 
 Fail Definition data_machine_all_refuses_qword_literal_decimal
@@ -2164,35 +2164,35 @@ Fail Definition data_machine_all_refuses_qword_literal_large
   := 0x100000000000000000000000000000000%qword.
 
 Definition data_machine_all_delivers_uint8_comparable
-  : forall (x : UInt8) (y : UInt8) . (x < y)%uint8 \/ x = y \/ (y < x)%uint8
+  : forall (x : UInt8) (y : UInt8), (x < y)%uint8 \/ x = y \/ (y < x)%uint8
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_uint16_comparable
-  : forall (x : UInt16) (y : UInt16) . (x < y)%uint16 \/ x = y \/ (y < x)%uint16
+  : forall (x : UInt16) (y : UInt16), (x < y)%uint16 \/ x = y \/ (y < x)%uint16
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_uint32_comparable
-  : forall (x : UInt32) (y : UInt32) . (x < y)%uint32 \/ x = y \/ (y < x)%uint32
+  : forall (x : UInt32) (y : UInt32), (x < y)%uint32 \/ x = y \/ (y < x)%uint32
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_uint64_comparable
-  : forall (x : UInt64) (y : UInt64) . (x < y)%uint64 \/ x = y \/ (y < x)%uint64
+  : forall (x : UInt64) (y : UInt64), (x < y)%uint64 \/ x = y \/ (y < x)%uint64
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_int8_comparable
-  : forall (x : Int8) (y : Int8) . (x < y)%int8 \/ x = y \/ (y < x)%int8
+  : forall (x : Int8) (y : Int8), (x < y)%int8 \/ x = y \/ (y < x)%int8
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_int16_comparable
-  : forall (x : Int16) (y : Int16) . (x < y)%int16 \/ x = y \/ (y < x)%int16
+  : forall (x : Int16) (y : Int16), (x < y)%int16 \/ x = y \/ (y < x)%int16
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_int32_comparable
-  : forall (x : Int32) (y : Int32) . (x < y)%int32 \/ x = y \/ (y < x)%int32
+  : forall (x : Int32) (y : Int32), (x < y)%int32 \/ x = y \/ (y < x)%int32
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_delivers_int64_comparable
-  : forall (x : Int64) (y : Int64) . (x < y)%int64 \/ x = y \/ (y < x)%int64
+  : forall (x : Int64) (y : Int64), (x < y)%int64 \/ x = y \/ (y < x)%int64
   := Comparable.order.strict.trichotomy.
 
 Definition data_machine_all_computes_uint8_subtraction
@@ -2200,23 +2200,23 @@ Definition data_machine_all_computes_uint8_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_uint8_subtraction_specification
-  : forall (x : UInt8) (y : UInt8) . (x - y = x + (- y))%uint8
+  : forall (x : UInt8) (y : UInt8), (x - y = x + (- y))%uint8
   := UInt8.subtraction.specification.
 
 Definition data_machine_all_delivers_uint8_subtraction_inversion_addition
-  : forall (x : UInt8) (y : UInt8) . ((x + y) - y = x)%uint8
+  : forall (x : UInt8) (y : UInt8), ((x + y) - y = x)%uint8
   := UInt8.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_uint8_addition_inversion_subtraction
-  : forall (x : UInt8) (y : UInt8) . ((x - y) + y = x)%uint8
+  : forall (x : UInt8) (y : UInt8), ((x - y) + y = x)%uint8
   := UInt8.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_uint8_subtraction_right_identity
-  : forall (x : UInt8) . (x - UInt8.Zero = x)%uint8
+  : forall (x : UInt8), (x - UInt8.Zero = x)%uint8
   := UInt8.subtraction.right.identity.
 
 Definition data_machine_all_delivers_uint8_subtraction_annihilation
-  : forall (x : UInt8) . (x - x = UInt8.Zero)%uint8
+  : forall (x : UInt8), (x - x = UInt8.Zero)%uint8
   := UInt8.subtraction.annihilation.
 
 Definition data_machine_all_computes_uint16_subtraction
@@ -2224,23 +2224,23 @@ Definition data_machine_all_computes_uint16_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_uint16_subtraction_specification
-  : forall (x : UInt16) (y : UInt16) . (x - y = x + (- y))%uint16
+  : forall (x : UInt16) (y : UInt16), (x - y = x + (- y))%uint16
   := UInt16.subtraction.specification.
 
 Definition data_machine_all_delivers_uint16_subtraction_inversion_addition
-  : forall (x : UInt16) (y : UInt16) . ((x + y) - y = x)%uint16
+  : forall (x : UInt16) (y : UInt16), ((x + y) - y = x)%uint16
   := UInt16.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_uint16_addition_inversion_subtraction
-  : forall (x : UInt16) (y : UInt16) . ((x - y) + y = x)%uint16
+  : forall (x : UInt16) (y : UInt16), ((x - y) + y = x)%uint16
   := UInt16.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_uint16_subtraction_right_identity
-  : forall (x : UInt16) . (x - UInt16.Zero = x)%uint16
+  : forall (x : UInt16), (x - UInt16.Zero = x)%uint16
   := UInt16.subtraction.right.identity.
 
 Definition data_machine_all_delivers_uint16_subtraction_annihilation
-  : forall (x : UInt16) . (x - x = UInt16.Zero)%uint16
+  : forall (x : UInt16), (x - x = UInt16.Zero)%uint16
   := UInt16.subtraction.annihilation.
 
 Definition data_machine_all_computes_uint32_subtraction
@@ -2248,23 +2248,23 @@ Definition data_machine_all_computes_uint32_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_uint32_subtraction_specification
-  : forall (x : UInt32) (y : UInt32) . (x - y = x + (- y))%uint32
+  : forall (x : UInt32) (y : UInt32), (x - y = x + (- y))%uint32
   := UInt32.subtraction.specification.
 
 Definition data_machine_all_delivers_uint32_subtraction_inversion_addition
-  : forall (x : UInt32) (y : UInt32) . ((x + y) - y = x)%uint32
+  : forall (x : UInt32) (y : UInt32), ((x + y) - y = x)%uint32
   := UInt32.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_uint32_addition_inversion_subtraction
-  : forall (x : UInt32) (y : UInt32) . ((x - y) + y = x)%uint32
+  : forall (x : UInt32) (y : UInt32), ((x - y) + y = x)%uint32
   := UInt32.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_uint32_subtraction_right_identity
-  : forall (x : UInt32) . (x - UInt32.Zero = x)%uint32
+  : forall (x : UInt32), (x - UInt32.Zero = x)%uint32
   := UInt32.subtraction.right.identity.
 
 Definition data_machine_all_delivers_uint32_subtraction_annihilation
-  : forall (x : UInt32) . (x - x = UInt32.Zero)%uint32
+  : forall (x : UInt32), (x - x = UInt32.Zero)%uint32
   := UInt32.subtraction.annihilation.
 
 Definition data_machine_all_computes_uint64_subtraction
@@ -2272,23 +2272,23 @@ Definition data_machine_all_computes_uint64_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_uint64_subtraction_specification
-  : forall (x : UInt64) (y : UInt64) . (x - y = x + (- y))%uint64
+  : forall (x : UInt64) (y : UInt64), (x - y = x + (- y))%uint64
   := UInt64.subtraction.specification.
 
 Definition data_machine_all_delivers_uint64_subtraction_inversion_addition
-  : forall (x : UInt64) (y : UInt64) . ((x + y) - y = x)%uint64
+  : forall (x : UInt64) (y : UInt64), ((x + y) - y = x)%uint64
   := UInt64.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_uint64_addition_inversion_subtraction
-  : forall (x : UInt64) (y : UInt64) . ((x - y) + y = x)%uint64
+  : forall (x : UInt64) (y : UInt64), ((x - y) + y = x)%uint64
   := UInt64.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_uint64_subtraction_right_identity
-  : forall (x : UInt64) . (x - UInt64.Zero = x)%uint64
+  : forall (x : UInt64), (x - UInt64.Zero = x)%uint64
   := UInt64.subtraction.right.identity.
 
 Definition data_machine_all_delivers_uint64_subtraction_annihilation
-  : forall (x : UInt64) . (x - x = UInt64.Zero)%uint64
+  : forall (x : UInt64), (x - x = UInt64.Zero)%uint64
   := UInt64.subtraction.annihilation.
 
 Definition data_machine_all_computes_int8_subtraction
@@ -2296,23 +2296,23 @@ Definition data_machine_all_computes_int8_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_int8_subtraction_specification
-  : forall (x : Int8) (y : Int8) . (x - y = x + (- y))%int8
+  : forall (x : Int8) (y : Int8), (x - y = x + (- y))%int8
   := Int8.subtraction.specification.
 
 Definition data_machine_all_delivers_int8_subtraction_inversion_addition
-  : forall (x : Int8) (y : Int8) . ((x + y) - y = x)%int8
+  : forall (x : Int8) (y : Int8), ((x + y) - y = x)%int8
   := Int8.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_int8_addition_inversion_subtraction
-  : forall (x : Int8) (y : Int8) . ((x - y) + y = x)%int8
+  : forall (x : Int8) (y : Int8), ((x - y) + y = x)%int8
   := Int8.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_int8_subtraction_right_identity
-  : forall (x : Int8) . (x - Int8.Zero = x)%int8
+  : forall (x : Int8), (x - Int8.Zero = x)%int8
   := Int8.subtraction.right.identity.
 
 Definition data_machine_all_delivers_int8_subtraction_annihilation
-  : forall (x : Int8) . (x - x = Int8.Zero)%int8
+  : forall (x : Int8), (x - x = Int8.Zero)%int8
   := Int8.subtraction.annihilation.
 
 Definition data_machine_all_computes_int16_subtraction
@@ -2320,23 +2320,23 @@ Definition data_machine_all_computes_int16_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_int16_subtraction_specification
-  : forall (x : Int16) (y : Int16) . (x - y = x + (- y))%int16
+  : forall (x : Int16) (y : Int16), (x - y = x + (- y))%int16
   := Int16.subtraction.specification.
 
 Definition data_machine_all_delivers_int16_subtraction_inversion_addition
-  : forall (x : Int16) (y : Int16) . ((x + y) - y = x)%int16
+  : forall (x : Int16) (y : Int16), ((x + y) - y = x)%int16
   := Int16.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_int16_addition_inversion_subtraction
-  : forall (x : Int16) (y : Int16) . ((x - y) + y = x)%int16
+  : forall (x : Int16) (y : Int16), ((x - y) + y = x)%int16
   := Int16.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_int16_subtraction_right_identity
-  : forall (x : Int16) . (x - Int16.Zero = x)%int16
+  : forall (x : Int16), (x - Int16.Zero = x)%int16
   := Int16.subtraction.right.identity.
 
 Definition data_machine_all_delivers_int16_subtraction_annihilation
-  : forall (x : Int16) . (x - x = Int16.Zero)%int16
+  : forall (x : Int16), (x - x = Int16.Zero)%int16
   := Int16.subtraction.annihilation.
 
 Definition data_machine_all_computes_int32_subtraction
@@ -2344,23 +2344,23 @@ Definition data_machine_all_computes_int32_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_int32_subtraction_specification
-  : forall (x : Int32) (y : Int32) . (x - y = x + (- y))%int32
+  : forall (x : Int32) (y : Int32), (x - y = x + (- y))%int32
   := Int32.subtraction.specification.
 
 Definition data_machine_all_delivers_int32_subtraction_inversion_addition
-  : forall (x : Int32) (y : Int32) . ((x + y) - y = x)%int32
+  : forall (x : Int32) (y : Int32), ((x + y) - y = x)%int32
   := Int32.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_int32_addition_inversion_subtraction
-  : forall (x : Int32) (y : Int32) . ((x - y) + y = x)%int32
+  : forall (x : Int32) (y : Int32), ((x - y) + y = x)%int32
   := Int32.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_int32_subtraction_right_identity
-  : forall (x : Int32) . (x - Int32.Zero = x)%int32
+  : forall (x : Int32), (x - Int32.Zero = x)%int32
   := Int32.subtraction.right.identity.
 
 Definition data_machine_all_delivers_int32_subtraction_annihilation
-  : forall (x : Int32) . (x - x = Int32.Zero)%int32
+  : forall (x : Int32), (x - x = Int32.Zero)%int32
   := Int32.subtraction.annihilation.
 
 Definition data_machine_all_computes_int64_subtraction
@@ -2368,21 +2368,21 @@ Definition data_machine_all_computes_int64_subtraction
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_machine_all_delivers_int64_subtraction_specification
-  : forall (x : Int64) (y : Int64) . (x - y = x + (- y))%int64
+  : forall (x : Int64) (y : Int64), (x - y = x + (- y))%int64
   := Int64.subtraction.specification.
 
 Definition data_machine_all_delivers_int64_subtraction_inversion_addition
-  : forall (x : Int64) (y : Int64) . ((x + y) - y = x)%int64
+  : forall (x : Int64) (y : Int64), ((x + y) - y = x)%int64
   := Int64.subtraction.inversion.addition.
 
 Definition data_machine_all_delivers_int64_addition_inversion_subtraction
-  : forall (x : Int64) (y : Int64) . ((x - y) + y = x)%int64
+  : forall (x : Int64) (y : Int64), ((x - y) + y = x)%int64
   := Int64.addition.inversion.subtraction.
 
 Definition data_machine_all_delivers_int64_subtraction_right_identity
-  : forall (x : Int64) . (x - Int64.Zero = x)%int64
+  : forall (x : Int64), (x - Int64.Zero = x)%int64
   := Int64.subtraction.right.identity.
 
 Definition data_machine_all_delivers_int64_subtraction_annihilation
-  : forall (x : Int64) . (x - x = Int64.Zero)%int64
+  : forall (x : Int64), (x - x = Int64.Zero)%int64
   := Int64.subtraction.annihilation.

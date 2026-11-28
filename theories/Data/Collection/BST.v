@@ -25,7 +25,7 @@ Module BST. (* BST *)
  * of its two children alone: a child below its parent may still have a
  * descendant above it.
  *)
-(* [forall {A : Type} . (A -> A -> Prop) -> BinaryTree A -> Prop] *)
+(* [forall {A : Type}, (A -> A -> Prop) -> BinaryTree A -> Prop] *)
 Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : BinaryTree A) : Prop :=
   match t with
   | BinaryTree.Leaf       => Verum
@@ -40,7 +40,7 @@ Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : BinaryTree A) : Prop :=
  * node each element of the left subtree compares [Lt] with the node's, and
  * the node's compares [Lt] with each element of the right subtree.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> BinaryTree A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> BinaryTree A -> Bool] *)
 Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : BinaryTree A) : Bool :=
   match t with
   | BinaryTree.Leaf       => true
@@ -70,7 +70,7 @@ Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : BinaryTree A) :
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> BinaryTree A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> BinaryTree A -> Bool] *)
 Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : BinaryTree A) : Bool :=
   match t with
   | BinaryTree.Leaf       => false
@@ -86,7 +86,7 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : BinaryTre
  * ends on. An element the tree already holds is not added again, so the
  * tree holds each element once.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> BinaryTree A -> BinaryTree A] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> BinaryTree A -> BinaryTree A] *)
 Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : BinaryTree A)
   : BinaryTree A :=
   match t with
@@ -108,7 +108,7 @@ Local Open Scope jw_product_scope.
  * [pop_minimum] answers with it and with the tree that is left, and with
  * [None] on a leaf.
  *)
-(* [forall {A : Type} . BinaryTree A -> Option (A * BinaryTree A)] *)
+(* [forall {A : Type}, BinaryTree A -> Option (A * BinaryTree A)] *)
 Fixpoint pop_minimum {A : Type} (t : BinaryTree A) : Option (A * BinaryTree A) :=
   match t with
   | BinaryTree.Leaf       => None
@@ -123,7 +123,7 @@ Fixpoint pop_minimum {A : Type} (t : BinaryTree A) : Option (A * BinaryTree A) :
  * element of [r] becomes the root, the one element that may stand between
  * the two.
  *)
-(* [forall {A : Type} . BinaryTree A -> BinaryTree A -> BinaryTree A] *)
+(* [forall {A : Type}, BinaryTree A -> BinaryTree A -> BinaryTree A] *)
 Definition join := fun {A : Type} (l : BinaryTree A) (r : BinaryTree A) .
   match pop_minimum r with
   | None         => l
@@ -133,7 +133,7 @@ Definition join := fun {A : Type} (l : BinaryTree A) (r : BinaryTree A) .
 (* [remove] walks the path [contains] walks. Where it finds [a], the node
  * goes and its two subtrees are joined.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> BinaryTree A -> BinaryTree A] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> BinaryTree A -> BinaryTree A] *)
 Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : BinaryTree A)
   : BinaryTree A :=
   match t with
@@ -150,14 +150,14 @@ Module order. (* order *)
 
 (* order.reflection *)
 Theorem reflection
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (t : BinaryTree A) . Assert (is_ordered cmp t) <-> Ordered lt t.
+      forall (t : BinaryTree A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
   (* The test at each node answers [true] exactly for [Lt], which is [lt]. *)
   lemma test
-    : forall (x : &A) (y : &A) .
+    : forall (x : &A) (y : &A),
         Assert
           (match &cmp x y with
            | Comparison.Lt => true
@@ -238,9 +238,9 @@ Module search. (* search *)
 
 (* search.specification *)
 Theorem specification
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : BinaryTree A) .
+      forall (a : A) (t : BinaryTree A),
         Ordered lt t -> (contains cmp a t = true <-> BinaryTree.Contains a t).
 Proof.
   intros A cmp lt C a t.
@@ -316,9 +316,9 @@ Module insertion. (* insertion *)
  *)
 (* insertion.all *)
 Theorem all
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (P : A -> Prop) (a : A) (t : BinaryTree A) .
+      forall (P : A -> Prop) (a : A) (t : BinaryTree A),
         BinaryTree.All P (insert cmp a t) <-> P a /\ BinaryTree.All P t.
 Proof.
   intros A cmp lt C P a t.
@@ -383,9 +383,9 @@ Qed.
  *)
 (* insertion.membership *)
 Theorem membership
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (b : A) (t : BinaryTree A) .
+      forall (a : A) (b : A) (t : BinaryTree A),
         BinaryTree.Contains b (insert cmp a t) <-> b = a \/ BinaryTree.Contains b t.
 Proof.
   intros A cmp lt C a b t.
@@ -457,9 +457,9 @@ Qed.
 
 (* insertion.preservation *)
 Theorem preservation
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : BinaryTree A) . Ordered lt t -> Ordered lt (insert cmp a t).
+      forall (a : A) (t : BinaryTree A), Ordered lt t -> Ordered lt (insert cmp a t).
 Proof.
   intros A cmp lt C a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per BinaryTree.induction.
@@ -506,7 +506,7 @@ Module absence. (* extraction.absence *)
 
 (* extraction.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : BinaryTree A) . pop_minimum t = None <-> t = BinaryTree.Leaf.
+  : forall {A : Type} (t : BinaryTree A), pop_minimum t = None <-> t = BinaryTree.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -533,9 +533,9 @@ End absence. (* extraction.absence *)
  *)
 (* extraction.membership *)
 Theorem membership
-  : forall {A : Type} (t : BinaryTree A) (m : A) (rest : BinaryTree A) .
+  : forall {A : Type} (t : BinaryTree A) (m : A) (rest : BinaryTree A),
       pop_minimum t = Some (m, rest) ->
-      forall (b : A) . BinaryTree.Contains b t <-> b = m \/ BinaryTree.Contains b rest.
+      forall (b : A), BinaryTree.Contains b t <-> b = m \/ BinaryTree.Contains b rest.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -587,9 +587,9 @@ Qed.
  *)
 (* extraction.minimality *)
 Theorem minimality
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (t : BinaryTree A) (m : A) (rest : BinaryTree A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (t : BinaryTree A) (m : A) (rest : BinaryTree A),
         Ordered lt t -> pop_minimum t = Some (m, rest) ->
         BinaryTree.All (fun (b : A) . lt m b) rest.
 Proof.
@@ -640,7 +640,7 @@ Qed.
 
 (* extraction.preservation *)
 Theorem preservation
-  : forall {A : Type} {lt : A -> A -> Prop} (t : BinaryTree A) (m : A) (rest : BinaryTree A) .
+  : forall {A : Type} {lt : A -> A -> Prop} (t : BinaryTree A) (m : A) (rest : BinaryTree A),
       Ordered lt t -> pop_minimum t = Some (m, rest) -> Ordered lt rest.
 Proof.
   intros A lt t.
@@ -669,7 +669,7 @@ Proof.
       modus aequans
         (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) &l), &below
         |- each.
-      lemma every : forall (x : &A) . BinaryTree.Contains x &l' -> &lt x &a.
+      lemma every : forall (x : &A), BinaryTree.Contains x &l' -> &lt x &a.
       {
         intros x member.
         modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member) |- inside.
@@ -677,7 +677,7 @@ Proof.
       }
       let proof after
         : BinaryTree.All (fun (b : &A) . &lt b &a) &l'
-          <-> (forall (x : &A) . BinaryTree.Contains x &l' -> &lt x &a)
+          <-> (forall (x : &A), BinaryTree.Contains x &l' -> &lt x &a)
         := BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) &l'.
       modus aequans &after, &every |- smaller.
       ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
@@ -689,7 +689,7 @@ Module joining. (* joining *)
 
 (* joining.membership *)
 Theorem membership
-  : forall {A : Type} (l : BinaryTree A) (r : BinaryTree A) (b : A) .
+  : forall {A : Type} (l : BinaryTree A) (r : BinaryTree A) (b : A),
       BinaryTree.Contains b (join l r) <-> BinaryTree.Contains b l \/ BinaryTree.Contains b r.
 Proof.
   intros A l r b.
@@ -725,9 +725,9 @@ Qed.
  *)
 (* joining.preservation *)
 Theorem preservation
-  : forall {A : Type} {lt : A -> A -> Prop} .
-      (forall (x : A) (y : A) (z : A) . lt x y -> lt y z -> lt x z) ->
-      forall (b : A) (l : BinaryTree A) (r : BinaryTree A) .
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (b : A) (l : BinaryTree A) (r : BinaryTree A),
         BinaryTree.All (fun (x : A) . lt x b) l ->
         BinaryTree.All (fun (x : A) . lt b x) r ->
         Ordered lt l -> Ordered lt r -> Ordered lt (join l r).
@@ -766,9 +766,9 @@ Module removal. (* removal *)
 
 (* removal.membership *)
 Theorem membership
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (b : A) (t : BinaryTree A) .
+      forall (a : A) (b : A) (t : BinaryTree A),
         Ordered lt t ->
         (BinaryTree.Contains b (remove cmp a t) <-> BinaryTree.Contains b t /\ ~ (b = a)).
 Proof.
@@ -907,9 +907,9 @@ Qed.
 
 (* removal.preservation *)
 Theorem preservation
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : BinaryTree A) . Ordered lt t -> Ordered lt (remove cmp a t).
+      forall (a : A) (t : BinaryTree A), Ordered lt t -> Ordered lt (remove cmp a t).
 Proof.
   intros A cmp lt C a t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end per BinaryTree.induction.
@@ -929,7 +929,7 @@ Proof.
       modus aequans
         (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) &l), &below
         |- under.
-      lemma every : forall (x : &A) . BinaryTree.Contains x (remove &cmp &a &l) -> &lt x &c.
+      lemma every : forall (x : &A), BinaryTree.Contains x (remove &cmp &a &l) -> &lt x &c.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &l &lower), &member |- both.
@@ -938,7 +938,7 @@ Proof.
       }
       let proof after
         : BinaryTree.All (fun (x : &A) . &lt x &c) (remove &cmp &a &l)
-          <-> (forall (x : &A) . BinaryTree.Contains x (remove &cmp &a &l) -> &lt x &c)
+          <-> (forall (x : &A), BinaryTree.Contains x (remove &cmp &a &l) -> &lt x &c)
         := BinaryTree.quantification.all.specification
           (fun (x : &A) . &lt x &c) (remove &cmp &a &l).
       modus aequans &after, &every |- smaller.
@@ -953,7 +953,7 @@ Proof.
       modus aequans
         (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) &r), &above
         |- over.
-      lemma every : forall (x : &A) . BinaryTree.Contains x (remove &cmp &a &r) -> &lt &c x.
+      lemma every : forall (x : &A), BinaryTree.Contains x (remove &cmp &a &r) -> &lt &c x.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &r &upper), &member |- both.
@@ -962,7 +962,7 @@ Proof.
       }
       let proof after
         : BinaryTree.All (fun (x : &A) . &lt &c x) (remove &cmp &a &r)
-          <-> (forall (x : &A) . BinaryTree.Contains x (remove &cmp &a &r) -> &lt &c x)
+          <-> (forall (x : &A), BinaryTree.Contains x (remove &cmp &a &r) -> &lt &c x)
         := BinaryTree.quantification.all.specification
           (fun (x : &A) . &lt &c x) (remove &cmp &a &r).
       modus aequans &after, &every |- larger.

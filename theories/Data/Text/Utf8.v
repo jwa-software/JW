@@ -125,10 +125,10 @@ Definition is_four_bytes := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
  * other value can be built.
  *)
 Inductive T : Type :=
-  | OneByte    : forall (x : Byte) . Assert (is_one_byte x) -> T
-  | TwoBytes   : forall (x : Byte) (y : Byte) . Assert (is_two_bytes x y) -> T
-  | ThreeBytes : forall (x : Byte) (y : Byte) (z : Byte) . Assert (is_three_bytes x y z) -> T
-  | FourBytes  : forall (x : Byte) (y : Byte) (z : Byte) (w : Byte) . Assert (is_four_bytes x y z w) -> T.
+  | OneByte    : forall (x : Byte), Assert (is_one_byte x) -> T
+  | TwoBytes   : forall (x : Byte) (y : Byte), Assert (is_two_bytes x y) -> T
+  | ThreeBytes : forall (x : Byte) (y : Byte) (z : Byte), Assert (is_three_bytes x y z) -> T
+  | FourBytes  : forall (x : Byte) (y : Byte) (z : Byte) (w : Byte), Assert (is_four_bytes x y z w) -> T.
 
 Abbreviation Utf8 := T.
 
@@ -405,7 +405,7 @@ Module bytes. (* conversion.bytes *)
  * [from_bytes], so a character's bytes read back as that character.
  *)
 (* conversion.bytes.section *)
-Theorem section : forall (c : Utf8) . from_bytes (to_bytes c) = Some c.
+Theorem section : forall (c : Utf8), from_bytes (to_bytes c) = Some c.
 Proof.
   intros c.
   match &c with
@@ -427,7 +427,7 @@ Qed.
  *)
 (* conversion.bytes.inversion *)
 Theorem inversion
-  : forall (l : List Byte) (c : Utf8) . from_bytes l = Some c -> to_bytes c = l.
+  : forall (l : List Byte) (c : Utf8), from_bytes l = Some c -> to_bytes c = l.
 Proof.
   intros l c h.
   match &l with | Nil | Cons x l1 end.
@@ -470,7 +470,7 @@ Proof.
 Qed.
 
 (* conversion.bytes.injectivity *)
-Theorem injectivity : forall {c : Utf8} {d : Utf8} . to_bytes c = to_bytes d -> c = d.
+Theorem injectivity : forall {c : Utf8} {d : Utf8}, to_bytes c = to_bytes d -> c = d.
 Proof.
   intros c d e.
   congru from_bytes, &e |- f.
@@ -487,7 +487,7 @@ Module source_bytes. (* conversion.source_bytes *)
  * that reads back.
  *)
 (* conversion.source_bytes.section *)
-Theorem section : forall (c : Utf8) . from_source_bytes (to_source_bytes c) = Some c.
+Theorem section : forall (c : Utf8), from_source_bytes (to_source_bytes c) = Some c.
 Proof.
   intros c.
   simpl from_source_bytes, to_source_bytes in |- *.
@@ -503,7 +503,7 @@ Module ascii. (* conversion.ascii *)
  * [from_ascii], so every [Ascii] character comes back from its [Utf8] form.
  *)
 (* conversion.ascii.retraction *)
-Theorem retraction : forall (a : Ascii) . to_ascii (from_ascii a) = Some a.
+Theorem retraction : forall (a : Ascii), to_ascii (from_ascii a) = Some a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -520,7 +520,7 @@ Qed.
  *)
 (* conversion.ascii.inversion *)
 Theorem inversion
-  : forall (c : Utf8) (a : Ascii) . to_ascii c = Some a -> from_ascii a = c.
+  : forall (c : Utf8) (a : Ascii), to_ascii c = Some a -> from_ascii a = c.
 Proof.
   intros c a h.
   (* Both sides are [None] where [to_ascii] answers [None], so one chain of
@@ -570,7 +570,7 @@ Module classification. (* conversion.ascii.classification *)
  * character is.
  *)
 (* conversion.ascii.classification.upper *)
-Theorem upper : forall (a : Ascii) . is_upper (from_ascii a) = Ascii.is_upper a.
+Theorem upper : forall (a : Ascii), is_upper (from_ascii a) = Ascii.is_upper a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -592,7 +592,7 @@ Qed.
  * character is.
  *)
 (* conversion.ascii.classification.lower *)
-Theorem lower : forall (a : Ascii) . is_lower (from_ascii a) = Ascii.is_lower a.
+Theorem lower : forall (a : Ascii), is_lower (from_ascii a) = Ascii.is_lower a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -614,7 +614,7 @@ End classification. (* conversion.ascii.classification *)
 
 (* conversion.ascii.uppercasing *)
 Theorem uppercasing
-  : forall (a : Ascii) . to_upper (from_ascii a) = from_ascii (Ascii.to_upper a).
+  : forall (a : Ascii), to_upper (from_ascii a) = from_ascii (Ascii.to_upper a).
 Proof.
   intros a.
   simpl to_upper in |- *.
@@ -625,7 +625,7 @@ Qed.
 
 (* conversion.ascii.lowercasing *)
 Theorem lowercasing
-  : forall (a : Ascii) . to_lower (from_ascii a) = from_ascii (Ascii.to_lower a).
+  : forall (a : Ascii), to_lower (from_ascii a) = from_ascii (Ascii.to_lower a).
 Proof.
   intros a.
   simpl to_lower in |- *.
@@ -644,7 +644,7 @@ Module code. (* conversion.code *)
  * the bits left free are split together.
  *)
 (* conversion.code.encoding *)
-Theorem encoding : forall (c : Utf8) . encode (code c) = to_bytes c.
+Theorem encoding : forall (c : Utf8), encode (code c) = to_bytes c.
 Proof.
   intros c.
   simpl code in |- *.
@@ -735,7 +735,7 @@ Qed.
  * once, the code read back or no byte written.
  *)
 (* conversion.code.decoding *)
-Theorem decoding : forall (u : UInt32) . ~ (encode u = []) -> decode (encode u) = u.
+Theorem decoding : forall (u : UInt32), ~ (encode u = []) -> decode (encode u) = u.
 Proof.
   intros u n.
   lemma all
@@ -811,7 +811,7 @@ Qed.
  * every character comes back from its code.
  *)
 (* conversion.code.section *)
-Theorem section : forall (c : Utf8) . from_code (code c) = Some c.
+Theorem section : forall (c : Utf8), from_code (code c) = Some c.
 Proof.
   intros c.
   simpl from_code in |- *.
@@ -824,7 +824,7 @@ Qed.
  *)
 (* conversion.code.inversion *)
 Theorem inversion
-  : forall (u : UInt32) (c : Utf8) . from_code u = Some c -> code c = u.
+  : forall (u : UInt32) (c : Utf8), from_code u = Some c -> code c = u.
 Proof.
   intros u c h.
   simpl from_code in &h.
@@ -842,7 +842,7 @@ Proof.
 Qed.
 
 (* conversion.code.injectivity *)
-Theorem injectivity : forall {c : Utf8} {d : Utf8} . code c = code d -> c = d.
+Theorem injectivity : forall {c : Utf8} {d : Utf8}, code c = code d -> c = d.
 Proof.
   intros c d e.
   congru from_code, &e |- f.
@@ -860,7 +860,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {x : Utf8} {y : Utf8} {z : Utf8} . x < y -> y < z -> x < z.
+  : forall {x : Utf8} {y : Utf8} {z : Utf8}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   simpl LessThan in &h1, &h2 |- *.
@@ -875,7 +875,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (x : Utf8) (y : Utf8) .
+  : forall (x : Utf8) (y : Utf8),
       (compare x y = Comparison.Lt <-> x < y) /\ (compare x y = Comparison.Eq <-> x = y).
 Proof.
   intros x y.
@@ -893,7 +893,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (x : Utf8) (y : Utf8) . compare x y = Comparison.transpose (compare y x).
+  : forall (x : Utf8) (y : Utf8), compare x y = Comparison.transpose (compare y x).
 Proof.
   intros x y.
   simpl compare in |- *.
@@ -915,7 +915,7 @@ Module range. (* classification.range *)
 (* The two comparisons a class makes, read as the two orders they decide. *)
 (* classification.range.specification *)
 Lemma specification
-  : forall (low : Utf8) (high : Utf8) (c : Utf8) .
+  : forall (low : Utf8) (high : Utf8) (c : Utf8),
       Bool.and (le low c) (le c high) = true <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
@@ -948,7 +948,7 @@ Module digit. (* classification.digit *)
 
 (* classification.digit.specification *)
 Theorem specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       is_digit c = true <-> Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I.
 Proof.
   intros c.
@@ -964,7 +964,7 @@ Module upper. (* classification.upper *)
 
 (* classification.upper.specification *)
 Theorem specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       is_upper c = true <-> Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I.
 Proof.
   intros c.
@@ -980,7 +980,7 @@ Module lower. (* classification.lower *)
 
 (* classification.lower.specification *)
 Theorem specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       is_lower c = true <-> Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I.
 Proof.
   intros c.
@@ -996,7 +996,7 @@ Module letter. (* classification.letter *)
 
 (* classification.letter.specification *)
 Theorem specification
-  : forall (c : Utf8) . is_letter c = true <-> is_upper c = true \/ is_lower c = true.
+  : forall (c : Utf8), is_letter c = true <-> is_upper c = true \/ is_lower c = true.
 Proof.
   intros c.
   simpl is_letter in |- *.
@@ -1022,7 +1022,7 @@ Module whitespace. (* classification.whitespace *)
 
 (* classification.whitespace.specification *)
 Theorem specification
-  : forall (c : Utf8) .
+  : forall (c : Utf8),
       is_whitespace c = true
       <-> c = Utf8.OneByte 0x20%byte I
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I).
@@ -1062,7 +1062,7 @@ End whitespace. (* classification.whitespace *)
  * between [a] and [Z], and [Z] comes before [a].
  *)
 (* classification.exclusion *)
-Theorem exclusion : forall (c : Utf8) . Bool.and (is_upper c) (is_lower c) = false.
+Theorem exclusion : forall (c : Utf8), Bool.and (is_upper c) (is_lower c) = false.
 Proof.
   intros c.
   match (is_upper &c) with | | end |- u.
@@ -1094,7 +1094,7 @@ End classification. (* classification *)
 Module uppercasing. (* uppercasing *)
 
 (* uppercasing.invariance *)
-Theorem invariance : forall (c : Utf8) . is_lower c = false -> to_upper c = c.
+Theorem invariance : forall (c : Utf8), is_lower c = false -> to_upper c = c.
 Proof.
   intros c h.
   match (to_ascii &c) with | | a end |- e.
@@ -1110,7 +1110,7 @@ Proof.
 Qed.
 
 (* uppercasing.idempotence *)
-Theorem idempotence : forall (c : Utf8) . to_upper (to_upper c) = to_upper c.
+Theorem idempotence : forall (c : Utf8), to_upper (to_upper c) = to_upper c.
 Proof.
   intros c.
   match (to_ascii &c) with | | a end |- e.
@@ -1135,7 +1135,7 @@ Qed.
 
 (* Turning a character lower case first changes nothing [to_upper] makes of it. *)
 (* uppercasing.absorption *)
-Theorem absorption : forall (c : Utf8) . to_upper (to_lower c) = to_upper c.
+Theorem absorption : forall (c : Utf8), to_upper (to_lower c) = to_upper c.
 Proof.
   intros c.
   match (to_ascii &c) with | | a end |- e.
@@ -1162,7 +1162,7 @@ Qed.
 Module inversion. (* uppercasing.inversion *)
 
 (* uppercasing.inversion.lowercasing *)
-Theorem lowercasing : forall (c : Utf8) . is_upper c = true -> to_upper (to_lower c) = c.
+Theorem lowercasing : forall (c : Utf8), is_upper c = true -> to_upper (to_lower c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
@@ -1180,7 +1180,7 @@ End uppercasing. (* uppercasing *)
 Module lowercasing. (* lowercasing *)
 
 (* lowercasing.invariance *)
-Theorem invariance : forall (c : Utf8) . is_upper c = false -> to_lower c = c.
+Theorem invariance : forall (c : Utf8), is_upper c = false -> to_lower c = c.
 Proof.
   intros c h.
   match (to_ascii &c) with | | a end |- e.
@@ -1196,7 +1196,7 @@ Proof.
 Qed.
 
 (* lowercasing.idempotence *)
-Theorem idempotence : forall (c : Utf8) . to_lower (to_lower c) = to_lower c.
+Theorem idempotence : forall (c : Utf8), to_lower (to_lower c) = to_lower c.
 Proof.
   intros c.
   match (to_ascii &c) with | | a end |- e.
@@ -1221,7 +1221,7 @@ Qed.
 
 (* Turning a character upper case first changes nothing [to_lower] makes of it. *)
 (* lowercasing.absorption *)
-Theorem absorption : forall (c : Utf8) . to_lower (to_upper c) = to_lower c.
+Theorem absorption : forall (c : Utf8), to_lower (to_upper c) = to_lower c.
 Proof.
   intros c.
   match (to_ascii &c) with | | a end |- e.
@@ -1248,7 +1248,7 @@ Qed.
 Module inversion. (* lowercasing.inversion *)
 
 (* lowercasing.inversion.uppercasing *)
-Theorem uppercasing : forall (c : Utf8) . is_lower c = true -> to_lower (to_upper c) = c.
+Theorem uppercasing : forall (c : Utf8), is_lower c = true -> to_lower (to_upper c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
