@@ -1222,6 +1222,18 @@ Definition data_all_computes_well_founded_recursion_on_the_length
     = 3%n0
   := Identity.reflexivity _.
 
+Definition data_all_delivers_sigma_induction
+  : forall (A : Type) (B : A -> Type) (P : Sigma A B -> Prop),
+      (forall (a : A) (b : B a), P (Sigma.introduction a b)) ->
+      forall (s : Sigma A B), P s
+  := Sigma.induction.
+
+Definition data_all_computes_sigma_witness
+  : Sigma.witness
+      (@Sigma.introduction Nat0 (fun (n : Nat0) . n = n) 3%n0 (Identity.reflexivity _))
+    = 3%n0
+  := Identity.reflexivity _.
+
 Definition data_all_delivers_non_empty_list_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
       (a : NonEmptyList A) (b : NonEmptyList A),
@@ -1802,9 +1814,9 @@ Definition data_all_delivers_json_reading_value_sufficiency
       = Json.read_value_with_fuel (Json.fuel_for Nat.One l) l
   := Json.reading.value.sufficiency.
 
-Definition data_all_delivers_json_conversion_utf8_str_section
-  : forall (v : Json), Json.from_utf8_str (Json.to_utf8_str v) = Result.Ok v
-  := Json.conversion.utf8_str.section.
+Definition data_all_delivers_json_conversion_utf8_str_fast_section
+  : forall (v : Json), Json.from_utf8_str_fast (Json.to_utf8_str v) = Result.Ok v
+  := Json.conversion.utf8_str.fast.section.
 
 Definition data_all_delivers_json_reading_literal_inexhaustibility
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
@@ -1841,10 +1853,10 @@ Definition data_all_delivers_json_reading_primitive_inexhaustibility
       ~ (Json.read_primitive l = Result.Error (JsonError.OutOfFuel, r)%product)
   := Json.reading.primitive.inexhaustibility.
 
-Definition data_all_delivers_json_conversion_utf8_str_inexhaustibility
+Definition data_all_delivers_json_conversion_utf8_str_fast_inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
-      ~ (Json.from_utf8_str s = Result.Error (JsonError.OutOfFuel, n)%product)
-  := Json.conversion.utf8_str.inexhaustibility.
+      ~ (Json.from_utf8_str_fast s = Result.Error (JsonError.OutOfFuel, n)%product)
+  := Json.conversion.utf8_str.fast.inexhaustibility.
 
 Definition data_all_computes_json_read_number_of_a_fraction
   : Json.read_number (Utf8Str.to_list "-1.50e3,"%u8)
@@ -2034,4 +2046,24 @@ Definition data_all_computes_json_from_utf8_str_of_a_raw_control_character
       ("""" ++ Utf8Str.from_list (Utf8.from_ascii (Ascii.from_byte 0x0A%byte) :: [])%list
         ++ """")%u8
     = Result.Error (JsonError.ControlCharacter, 1%n0)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_value
+  : Json.read_value (Utf8Str.to_list "[1] x"%u8)
+    = Result.Ok
+        (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list,
+          Utf8Str.to_list " x"%u8)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_fast
+  : Json.from_utf8_str_fast "{""a"":[null,true,15e-1,""b""]}"%u8 = Result.Ok data_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_fast_of_an_empty_text
+  : Json.from_utf8_str_fast ""%u8 = Result.Error (JsonError.UnexpectedEnd, 0%n0)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_fast_of_a_trailing_comma_in_an_array
+  : Json.from_utf8_str_fast "[1,]"%u8
+    = Result.Error (JsonError.UnexpectedCharacter, 3%n0)%product
   := Identity.reflexivity _.

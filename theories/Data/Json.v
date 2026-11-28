@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Collection.List.
 From JW Require Import Data.Comparable.
+From JW Require Import Data.Coproduct.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.JsonError.
 From JW Require Import Data.Machine.Bit.
@@ -20,8 +21,12 @@ From JW Require Import Data.Number.Numeral.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
 From JW Require Import Data.Result.
+From JW Require Import Data.Sigma.
 From JW Require Import Data.Text.Utf8.
 From JW Require Import Data.Text.Utf8Str.
+From JW Require Import Relation.Descent.
+From JW Require Import Relation.Induced.
+From JW Require Import Relation.WellFounded.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -876,10 +881,11 @@ Definition fuel_for := fun (base : Nat) (l : List Utf8) .
 (* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
  * whitespace, on a fuel of two for each character of [s] and one more. A
  * refusal holds its reason and the number of characters of [s] before the
- * point it stopped at.
+ * point it stopped at. The fuel makes it the faster to compute in Rocq;
+ * [from_utf8_str] reads the same text by descent, with no fuel.
  *)
 (* [Utf8Str -> Result Json (JsonError * Nat0)] *)
-Definition from_utf8_str := fun (s : Utf8Str) .
+Definition from_utf8_str_fast := fun (s : Utf8Str) .
   let l := Utf8Str.to_list s in
   let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
   match read_value_with_fuel (fuel_for Nat.One l) l with
@@ -4498,16 +4504,532 @@ End value. (* reading.value *)
 
 End reading. (* reading *)
 
+(* Reading without fuel. The three readers become one descent, on which of
+ * them runs and on what: [Coproduct.left l] reads a value of [l],
+ * [Coproduct.right (Coproduct.left l)] the elements after an opening bracket,
+ * [Coproduct.right (Coproduct.right l)] the members after an opening brace.
+ * A call is measured by twice the length of its list, and one more for the
+ * elements, which read their first value on the same list. Each answer comes
+ * with the evidence that what follows it is a suffix of [l], which is what
+ * lets the next call descend; the readers stand after the laws that evidence
+ * is taken from.
+ *)
+
+Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Utf8))).
+
+(* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
+(* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (JsonError * List Utf8) -> Prop] *)
+Definition Suffix := fun {A : Type} (l : List Utf8)
+    (q : Result (A * List Utf8) (JsonError * List Utf8)) .
+  forall (v : A) (r : List Utf8),
+    q = Result.Ok (v, r)%product -> forsome (p : List Utf8), l = p ++ r.
+
+(* [Key -> Nat0] *)
+Definition measure := fun (k : Key) .
+  match k with
+  | Coproduct.left l                    => (List.length l + List.length l)%n0
+  | Coproduct.right (Coproduct.left l)  => (++ (List.length l + List.length l))%n0
+  | Coproduct.right (Coproduct.right l) => (List.length l + List.length l)%n0
+  end.
+
+(* The answer of each reader with the evidence about what follows it. *)
+(* [Key -> Type] *)
+Definition Answer := fun (k : Key) .
+  match k return Type with
+  | Coproduct.left l =>
+      Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+  | Coproduct.right (Coproduct.left l) =>
+      Sigma (Result (List Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+  | Coproduct.right (Coproduct.right l) =>
+      Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)) (Suffix l)
+  end.
+
+Module suffix. (* suffix *)
+
+(* suffix.refusal *)
+Lemma refusal
+  : forall {A : Type} (l : List Utf8) (w : JsonError * List Utf8),
+      @Suffix A l (Result.Error w).
+Proof.
+  intros A l w.
+  simpl Suffix in |- *.
+  intros v r e.
+  ex &e quodlibet.
+Qed.
+
+(* suffix.acceptance *)
+Lemma acceptance
+  : forall {A : Type} (l : List Utf8) (v : A) (r : List Utf8),
+      (forsome (p : List Utf8), l = p ++ r) -> Suffix l (Result.Ok (v, r)%product).
+Proof.
+  intros A l v r h.
+  simpl Suffix in |- *.
+  intros v' r' e.
+  match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+  leibniz <- &er in |- *.
+  ipso &h.
+Qed.
+
+(* suffix.widening *)
+Lemma widening
+  : forall {A : Type} (l : List Utf8) (m : List Utf8)
+      (q : Result (A * List Utf8) (JsonError * List Utf8)),
+      (forsome (p : List Utf8), l = p ++ m) -> Suffix m q -> Suffix l q.
+Proof.
+  intros A l m q h s.
+  simpl Suffix in &s |- *.
+  intros v r e.
+  ipso (List.concatenation.suffix.transitivity &l &m &r &h (&s &v &r &e)).
+Qed.
+
+(* suffix.mapping *)
+Lemma mapping
+  : forall {A : Type} {B : Type} (f : A -> B) (l : List Utf8) (m : List Utf8)
+      (q : Result (A * List Utf8) (JsonError * List Utf8)),
+      (forsome (p : List Utf8), l = p ++ m) -> Suffix m q ->
+      Suffix l (Result.map (Product.map_first f) q).
+Proof.
+  intros A B f l m q h s.
+  simpl Suffix in &s |- *.
+  intros v r e.
+  match &q with | q' | g end.
+  - match &q' with | a r0 end.
+    simpl in &e.
+    match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso
+      (List.concatenation.suffix.transitivity &l &m &r0 &h
+        (&s &a &r0 (Identity.reflexivity _))).
+  - simpl in &e.
+    ex &e quodlibet.
+Qed.
+
+End suffix. (* suffix *)
+
+Module measure. (* measure *)
+
+Module value. (* measure.value *)
+
+(* measure.value.elements *)
+Lemma elements
+  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (forsome (p : List Utf8), l = p ++ c :: r) ->
+      Induced (<)%n0 measure (Coproduct.right (Coproduct.left r)) (Coproduct.left l).
+Proof.
+  intros l c r h.
+  ipso
+    (Induced.introduction
+      (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h))).
+Qed.
+
+(* measure.value.members *)
+Lemma members
+  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (forsome (p : List Utf8), l = p ++ c :: r) ->
+      Induced (<)%n0 measure (Coproduct.right (Coproduct.right r)) (Coproduct.left l).
+Proof.
+  intros l c r h.
+  ipso
+    (Induced.introduction
+      (Nat0.order.strict.transitivity
+        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
+Qed.
+
+End value. (* measure.value *)
+
+Module elements. (* measure.elements *)
+
+(* measure.elements.value *)
+Lemma value
+  : forall (l : List Utf8),
+      Induced (<)%n0 measure (Coproduct.left l) (Coproduct.right (Coproduct.left l)).
+Proof.
+  intros l.
+  ipso
+    (Induced.introduction
+      (Nat0.increment.order.extensivity (List.length &l + List.length &l)%n0)).
+Qed.
+
+(* measure.elements.elements *)
+Lemma elements
+  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (forsome (p : List Utf8), l = p ++ c :: r) ->
+      Induced (<)%n0 measure
+        (Coproduct.right (Coproduct.left r)) (Coproduct.right (Coproduct.left l)).
+Proof.
+  intros l c r h.
+  let proof double
+    := Nat0.order.strict.transitivity
+        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)).
+  let proof raised
+    := Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
+  leibniz
+    <- (Nat0.increment.specification (List.length &r + List.length &r)%n0),
+    <- (Nat0.increment.specification (List.length &l + List.length &l)%n0)
+    in &raised.
+  ipso (Induced.introduction &raised).
+Qed.
+
+End elements. (* measure.elements *)
+
+Module members. (* measure.members *)
+
+(* measure.members.value *)
+Lemma value
+  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (forsome (p : List Utf8), l = p ++ c :: r) ->
+      Induced (<)%n0 measure (Coproduct.left r) (Coproduct.right (Coproduct.right l)).
+Proof.
+  intros l c r h.
+  ipso
+    (Induced.introduction
+      (Nat0.order.strict.transitivity
+        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
+Qed.
+
+(* measure.members.members *)
+Lemma members
+  : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
+      (forsome (p : List Utf8), l = p ++ c :: r) ->
+      Induced (<)%n0 measure
+        (Coproduct.right (Coproduct.right r)) (Coproduct.right (Coproduct.right l)).
+Proof.
+  intros l c r h.
+  ipso
+    (Induced.introduction
+      (Nat0.order.strict.transitivity
+        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
+Qed.
+
+End members. (* measure.members *)
+
+End measure. (* measure *)
+
+(* [forall (l : List Utf8),
+ *    (forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) ->
+ *    Answer (Coproduct.left l)]
+ *)
+Definition descend_value := fun (l : List Utf8)
+    (recurse : forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) .
+  match skip_whitespace l as m
+    return
+      (forsome (p : List Utf8), l = p ++ m) ->
+      Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+  with
+  | [] =>
+      fun (_ : forsome (p : List Utf8), l = p ++ []) .
+        Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%product)
+          (suffix.refusal l _)
+  | c :: r =>
+      fun (w : forsome (p : List Utf8), l = p ++ c :: r) .
+        let below := List.concatenation.suffix.transitivity l (c :: r) r w
+                      (Exists.introduction (c :: []) (Identity.reflexivity _)) in
+        match is_byte c 0x5b%byte with
+        | true =>
+            match skip_whitespace r as m
+              return
+                (forsome (p : List Utf8), r = p ++ m) ->
+                Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+            with
+            | [] =>
+                fun (_ : forsome (p : List Utf8), r = p ++ []) .
+                  Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%product)
+                    (suffix.refusal l _)
+            | d :: r' =>
+                fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
+                  match is_byte d 0x5d%byte with
+                  | true =>
+                      Sigma.introduction (Result.Ok (Json.Array [], r')%product)
+                        (suffix.acceptance l (Json.Array []) r'
+                          (List.concatenation.suffix.transitivity l (d :: r') r'
+                            (List.concatenation.suffix.transitivity l r (d :: r') below w')
+                            (Exists.introduction (d :: []) (Identity.reflexivity _))))
+                  | false =>
+                      let s := recurse (Coproduct.right (Coproduct.left r))
+                                (measure.value.elements l c r w) in
+                      Sigma.introduction
+                        (Result.map (Product.map_first Json.Array) (Sigma.witness s))
+                        (suffix.mapping Json.Array l r (Sigma.witness s) below
+                          (Sigma.evidence s))
+                  end
+            end (reading.whitespace.consumption r)
+        | false =>
+            match is_byte c 0x7b%byte with
+            | true =>
+                match skip_whitespace r as m
+                  return
+                    (forsome (p : List Utf8), r = p ++ m) ->
+                    Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+                with
+                | [] =>
+                    fun (_ : forsome (p : List Utf8), r = p ++ []) .
+                      Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%product)
+                        (suffix.refusal l _)
+                | d :: r' =>
+                    fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
+                      match is_byte d 0x7d%byte with
+                      | true =>
+                          Sigma.introduction (Result.Ok (Json.Object [], r')%product)
+                            (suffix.acceptance l (Json.Object []) r'
+                              (List.concatenation.suffix.transitivity l (d :: r') r'
+                                (List.concatenation.suffix.transitivity l r (d :: r') below w')
+                                (Exists.introduction (d :: []) (Identity.reflexivity _))))
+                      | false =>
+                          let s := recurse (Coproduct.right (Coproduct.right r))
+                                    (measure.value.members l c r w) in
+                          Sigma.introduction
+                            (Result.map (Product.map_first Json.Object) (Sigma.witness s))
+                            (suffix.mapping Json.Object l r (Sigma.witness s) below
+                              (Sigma.evidence s))
+                      end
+                end (reading.whitespace.consumption r)
+            | false =>
+                Sigma.introduction (read_primitive (c :: r))
+                  (suffix.widening l (c :: r) (read_primitive (c :: r)) w
+                    (reading.primitive.consumption (c :: r)))
+            end
+        end
+  end (reading.whitespace.consumption l).
+
+(* [forall (l : List Utf8),
+ *    (forall (y : Key),
+ *      Induced (<)%n0 measure y (Coproduct.right (Coproduct.left l)) -> Answer y) ->
+ *    Answer (Coproduct.right (Coproduct.left l))]
+ *)
+Definition descend_elements := fun (l : List Utf8)
+    (recurse
+      : forall (y : Key),
+          Induced (<)%n0 measure y (Coproduct.right (Coproduct.left l)) -> Answer y) .
+  let s := recurse (Coproduct.left l) (measure.elements.value l) in
+  match Sigma.witness s as q
+    return
+      Suffix l q -> Sigma (Result (List Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+  with
+  | Result.Error e =>
+      fun (_ : Suffix l (Result.Error e)) . Sigma.introduction (Result.Error e) (suffix.refusal l e)
+  | Result.Ok (Product.introduction v r) =>
+      fun (h : Suffix l (Result.Ok (v, r)%product)) .
+        let hr := h v r (Identity.reflexivity _) in
+        match skip_whitespace r as m
+          return
+            (forsome (p : List Utf8), r = p ++ m) ->
+            Sigma (Result (List Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+        with
+        | [] =>
+            fun (_ : forsome (p : List Utf8), r = p ++ []) .
+              Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%product)
+                (suffix.refusal l _)
+        | c :: r' =>
+            fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
+              let hc := List.concatenation.suffix.transitivity l r (c :: r') hr w in
+              let below := List.concatenation.suffix.transitivity l (c :: r') r' hc
+                            (Exists.introduction (c :: []) (Identity.reflexivity _)) in
+              match is_byte c 0x2c%byte with
+              | true =>
+                  let s' := recurse (Coproduct.right (Coproduct.left r'))
+                              (measure.elements.elements l c r' hc) in
+                  Sigma.introduction
+                    (Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                      (Sigma.witness s'))
+                    (suffix.mapping (fun (vs : List Json) . v :: vs) l r' (Sigma.witness s')
+                      below (Sigma.evidence s'))
+              | false =>
+                  match is_byte c 0x5d%byte with
+                  | true =>
+                      Sigma.introduction (Result.Ok (v :: [], r')%product)
+                        (suffix.acceptance l (v :: []) r' below)
+                  | false =>
+                      Sigma.introduction
+                        (Result.Error (JsonError.UnexpectedCharacter, c :: r')%product)
+                        (suffix.refusal l _)
+                  end
+              end
+        end (reading.whitespace.consumption r)
+  end (Sigma.evidence s).
+
+(* [forall (l : List Utf8),
+ *    (forall (y : Key),
+ *      Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) ->
+ *    Answer (Coproduct.right (Coproduct.right l))]
+ *)
+Definition descend_members := fun (l : List Utf8)
+    (recurse
+      : forall (y : Key),
+          Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) .
+  match read_string (skip_whitespace l) as q
+    return
+      Suffix (skip_whitespace l) q ->
+      Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)) (Suffix l)
+  with
+  | Result.Error e =>
+      fun (_ : Suffix (skip_whitespace l) (Result.Error e)) .
+        Sigma.introduction (Result.Error e) (suffix.refusal l e)
+  | Result.Ok (Product.introduction n r) =>
+      fun (h : Suffix (skip_whitespace l) (Result.Ok (n, r)%product)) .
+        let hr := List.concatenation.suffix.transitivity l (skip_whitespace l) r
+                    (reading.whitespace.consumption l) (h n r (Identity.reflexivity _)) in
+        match skip_whitespace r as m
+          return
+            (forsome (p : List Utf8), r = p ++ m) ->
+            Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)) (Suffix l)
+        with
+        | [] =>
+            fun (_ : forsome (p : List Utf8), r = p ++ []) .
+              Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%product)
+                (suffix.refusal l _)
+        | c :: r' =>
+            fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
+              let hc := List.concatenation.suffix.transitivity l r (c :: r') hr w in
+              match is_byte c 0x3a%byte with
+              | false =>
+                  Sigma.introduction
+                    (Result.Error (JsonError.UnexpectedCharacter, c :: r')%product)
+                    (suffix.refusal l _)
+              | true =>
+                  let s := recurse (Coproduct.left r') (measure.members.value l c r' hc) in
+                  let below := List.concatenation.suffix.transitivity l (c :: r') r' hc
+                                (Exists.introduction (c :: []) (Identity.reflexivity _)) in
+                  match Sigma.witness s as q
+                    return
+                      Suffix r' q ->
+                      Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8))
+                        (Suffix l)
+                  with
+                  | Result.Error e =>
+                      fun (_ : Suffix r' (Result.Error e)) .
+                        Sigma.introduction (Result.Error e) (suffix.refusal l e)
+                  | Result.Ok (Product.introduction v r'') =>
+                      fun (h' : Suffix r' (Result.Ok (v, r'')%product)) .
+                        let hv := List.concatenation.suffix.transitivity l r' r'' below
+                                    (h' v r'' (Identity.reflexivity _)) in
+                        match skip_whitespace r'' as m
+                          return
+                            (forsome (p : List Utf8), r'' = p ++ m) ->
+                            Sigma
+                              (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8))
+                              (Suffix l)
+                        with
+                        | [] =>
+                            fun (_ : forsome (p : List Utf8), r'' = p ++ []) .
+                              Sigma.introduction
+                                (Result.Error (JsonError.UnexpectedEnd, [])%product)
+                                (suffix.refusal l _)
+                        | d :: r''' =>
+                            fun (w' : forsome (p : List Utf8), r'' = p ++ d :: r''') .
+                              let hd := List.concatenation.suffix.transitivity l r'' (d :: r''')
+                                          hv w' in
+                              let rest := List.concatenation.suffix.transitivity l (d :: r''')
+                                            r''' hd
+                                            (Exists.introduction (d :: [])
+                                              (Identity.reflexivity _)) in
+                              match is_byte d 0x2c%byte with
+                              | true =>
+                                  let s' := recurse (Coproduct.right (Coproduct.right r'''))
+                                              (measure.members.members l d r''' hd) in
+                                  Sigma.introduction
+                                    (Result.map
+                                      (Product.map_first
+                                        (fun (ms : List (Utf8Str * Json)) . (n, v)%product :: ms))
+                                      (Sigma.witness s'))
+                                    (suffix.mapping
+                                      (fun (ms : List (Utf8Str * Json)) . (n, v)%product :: ms)
+                                      l r''' (Sigma.witness s') rest (Sigma.evidence s'))
+                              | false =>
+                                  match is_byte d 0x7d%byte with
+                                  | true =>
+                                      Sigma.introduction
+                                        (Result.Ok ((n, v)%product :: [], r''')%product)
+                                        (suffix.acceptance l ((n, v)%product :: []) r''' rest)
+                                  | false =>
+                                      Sigma.introduction
+                                        (Result.Error
+                                          (JsonError.UnexpectedCharacter, d :: r''')%product)
+                                        (suffix.refusal l _)
+                                  end
+                              end
+                        end (reading.whitespace.consumption r'')
+                  end (Sigma.evidence s)
+              end
+        end (reading.whitespace.consumption r)
+  end (reading.string.consumption (skip_whitespace l)).
+
+(* [Descent.Step (Induced (<)%n0 measure) Answer] *)
+Definition descent := fun (k : Key)
+    (recurse : forall (y : Key), Induced (<)%n0 measure y k -> Answer y) .
+  match k as k0
+    return (forall (y : Key), Induced (<)%n0 measure y k0 -> Answer y) -> Answer k0
+  with
+  | Coproduct.left l =>
+      fun (recurse' : forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) .
+        descend_value l recurse'
+  | Coproduct.right (Coproduct.left l) =>
+      fun (recurse'
+        : forall (y : Key),
+            Induced (<)%n0 measure y (Coproduct.right (Coproduct.left l)) -> Answer y) .
+        descend_elements l recurse'
+  | Coproduct.right (Coproduct.right l) =>
+      fun (recurse'
+        : forall (y : Key),
+            Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) .
+        descend_members l recurse'
+  end recurse.
+
+(* A value at the front of [l] after its whitespace, and what follows it,
+ * read by descent: the answer of [read_value_with_fuel] with no fuel.
+ *)
+(* [List Utf8 -> Result (Json * List Utf8) (JsonError * List Utf8)] *)
+Definition read_value := fun (l : List Utf8) .
+  Sigma.witness
+    (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
+      (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+      descent (Coproduct.left l)).
+
+(* [List Utf8 -> Result (List Json * List Utf8) (JsonError * List Utf8)] *)
+Definition read_elements := fun (l : List Utf8) .
+  Sigma.witness
+    (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
+      (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+      descent (Coproduct.right (Coproduct.left l))).
+
+(* [List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)] *)
+Definition read_members := fun (l : List Utf8) .
+  Sigma.witness
+    (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
+      (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+      descent (Coproduct.right (Coproduct.right l))).
+
+(* The value of the text [s] as RFC 8259 reads one, as [from_utf8_str_fast]
+ * reads it, but by descent: no fuel, so no [JsonError.OutOfFuel].
+ *)
+(* [Utf8Str -> Result Json (JsonError * Nat0)] *)
+Definition from_utf8_str := fun (s : Utf8Str) .
+  let l := Utf8Str.to_list s in
+  let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
+  match read_value l with
+  | Result.Error (Product.introduction e r) => Result.Error (e, position r)%product
+  | Result.Ok (Product.introduction v r)    =>
+      match skip_whitespace r with
+      | []      => Result.Ok v
+      | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%product
+      end
+  end.
+
 Module conversion. (* conversion *)
 
 Module utf8_str. (* conversion.utf8_str *)
 
-(* conversion.utf8_str.section *)
-Theorem section : forall (v : Json), from_utf8_str (to_utf8_str v) = Result.Ok v.
+Module fast. (* conversion.utf8_str.fast *)
+
+(* conversion.utf8_str.fast.section *)
+Theorem section : forall (v : Json), from_utf8_str_fast (to_utf8_str v) = Result.Ok v.
 Proof.
   intro v.
   lemma unfolded
-    : from_utf8_str (to_utf8_str &v)
+    : from_utf8_str_fast (to_utf8_str &v)
       = match
           read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list (to_utf8_str &v)))
             (Utf8Str.to_list (to_utf8_str &v))
@@ -4537,17 +5059,17 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* The fuel [from_utf8_str] reads on is always enough: no text is refused for
- * want of it.
+(* The fuel [from_utf8_str_fast] reads on is always enough: no text is
+ * refused for want of it.
  *)
-(* conversion.utf8_str.inexhaustibility *)
+(* conversion.utf8_str.fast.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
-      ~ (from_utf8_str s = Result.Error (JsonError.OutOfFuel, n)%product).
+      ~ (from_utf8_str_fast s = Result.Error (JsonError.OutOfFuel, n)%product).
 Proof.
   intros s n e.
   lemma unfolded
-    : from_utf8_str &s
+    : from_utf8_str_fast &s
       = match
           read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list &s)) (Utf8Str.to_list &s)
         with
@@ -4582,6 +5104,8 @@ Proof.
     leibniz (refusal.reason &e) in &E.
     ipso (&V Nat.One &r &E).
 Qed.
+
+End fast. (* conversion.utf8_str.fast *)
 
 End utf8_str. (* conversion.utf8_str *)
 
