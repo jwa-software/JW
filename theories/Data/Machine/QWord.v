@@ -190,10 +190,10 @@ Definition byte15 := fun (x : QWord) .
  *)
 Definition make :=
   fun (e : Endian)
-      (b0 : Byte) (b1 : Byte) (b2 : Byte) (b3 : Byte)
-      (b4 : Byte) (b5 : Byte) (b6 : Byte) (b7 : Byte)
-      (b8 : Byte) (b9 : Byte) (b10 : Byte) (b11 : Byte)
-      (b12 : Byte) (b13 : Byte) (b14 : Byte) (b15 : Byte) .
+    (b0 : Byte) (b1 : Byte) (b2 : Byte) (b3 : Byte)
+    (b4 : Byte) (b5 : Byte) (b6 : Byte) (b7 : Byte)
+    (b8 : Byte) (b9 : Byte) (b10 : Byte) (b11 : Byte)
+    (b12 : Byte) (b13 : Byte) (b14 : Byte) (b15 : Byte) .
   match e with
   | Endian.Little =>
       QWord.introduction Endian.Little

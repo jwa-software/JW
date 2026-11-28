@@ -52,8 +52,8 @@ Definition induction
         forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) ->
       (forall (t : BinaryTree A), P t)
   := fun (A : Type) (P : BinaryTree A -> Prop) (base : P Leaf)
-      (step : forall (l : BinaryTree A), P l ->
-        forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) .
+       (step : forall (l : BinaryTree A), P l ->
+         forall (a : A) (r : BinaryTree A), P r -> P (Node l a r)) .
       fix go (t : BinaryTree A) : P t :=
         match t with
         | Leaf       => base

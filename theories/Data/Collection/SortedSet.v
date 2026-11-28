@@ -118,7 +118,7 @@ Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cm
  *    (A -> A -> Bool) -> SortedSet cmp -> SortedSet cmp -> Bool]
  *)
 Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
-    (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
+                     (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
   AVL.test tester (to_avl s1) (to_avl s2).
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
@@ -335,7 +335,7 @@ Instance discernible
   : forall {A : Type} {cmp : A -> A -> Comparison} {tester : A -> A -> Bool},
       Discernible tester -> Discernible (@test A cmp tester) :=
   fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-      (D : Discernible tester) .
+    (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
 
 End SortedSet. (* SortedSet *)

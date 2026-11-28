@@ -24,13 +24,13 @@ Abbreviation Discernible := T.
  *)
 (* [forall {A : Type} {test : A -> A -> Bool} {D : Discernible test}, A -> A -> Bool] *)
 Definition equivalent := fun {A : Type} {test : A -> A -> Bool} {D : Discernible test}
-  (a : A) (b : A) .
+                           (a : A) (b : A) .
   test a b.
 
 (* [true] when [a] and [b] differ, the opposite of [equivalent]. *)
 (* [forall {A : Type} {test : A -> A -> Bool} {D : Discernible test}, A -> A -> Bool] *)
 Definition discern := fun {A : Type} {test : A -> A -> Bool} {D : Discernible test}
-  (a : A) (b : A) .
+                        (a : A) (b : A) .
   Bool.negate (test a b).
 
 Module equivalence. (* equivalence *)

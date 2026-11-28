@@ -97,8 +97,8 @@ Definition byte7 := fun (x : DWord) .
 (* [Endian -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> DWord] *)
 Definition make :=
   fun (e : Endian)
-      (b0 : Byte) (b1 : Byte) (b2 : Byte) (b3 : Byte)
-      (b4 : Byte) (b5 : Byte) (b6 : Byte) (b7 : Byte) .
+    (b0 : Byte) (b1 : Byte) (b2 : Byte) (b3 : Byte)
+    (b4 : Byte) (b5 : Byte) (b6 : Byte) (b7 : Byte) .
   match e with
   | Endian.Little => DWord.introduction Endian.Little b0 b1 b2 b3 b4 b5 b6 b7
   | Endian.Big    => DWord.introduction Endian.Big    b7 b6 b5 b4 b3 b2 b1 b0

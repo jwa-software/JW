@@ -11,10 +11,10 @@ Definition relation_all_delivers
       -> Equivalence R -> StrictPartialOrder R -> StrictTotalOrder R
       -> PartialOrder R -> TotalOrder R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
-         (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
-         (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
-         (_ : Equivalence R) (_ : StrictPartialOrder R) (_ : StrictTotalOrder R)
-         (_ : PartialOrder R) (_ : TotalOrder R) (_ : ~ Falsum) . I.
+       (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
+       (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
+       (_ : Equivalence R) (_ : StrictPartialOrder R) (_ : StrictTotalOrder R)
+       (_ : PartialOrder R) (_ : TotalOrder R) (_ : ~ Falsum) . I.
 
 Definition relation_all_delivers_well_founded
   : forall (A : Type) (R : A -> A -> Prop), WellFounded R -> Verum

@@ -54,8 +54,8 @@ Definition induction
         forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) ->
       (forall (t : AVL A), P t)
   := fun (A : Type) (P : AVL A -> Prop) (base : P Leaf)
-      (step : forall (l : AVL A), P l ->
-        forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) .
+       (step : forall (l : AVL A), P l ->
+         forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) .
       fix go (t : AVL A) : P t :=
         match t with
         | Leaf         => base

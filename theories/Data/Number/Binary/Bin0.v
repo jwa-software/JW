@@ -240,9 +240,9 @@ Definition induction
       (forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n)) ->
       forall (n : Bin0), P n
   := fun (P : Bin0 -> Prop)
-         (zero : P 0)
-         (step : forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n))
-         (n : Bin0) .
+       (zero : P 0)
+       (step : forall (bit : Bool) (n : Bin0), P n -> P (append_bit bit n))
+       (n : Bin0) .
        match n with
        | 0   => zero
        | + p =>

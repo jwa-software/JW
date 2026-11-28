@@ -47,9 +47,9 @@ Definition induction
       (forall (b : Bin), P b -> P (b1 b)) ->
       forall (b : Bin), P b
   := fun (P : Bin -> Prop)
-         (one : P One)
-         (append_zero : forall (b : Bin), P b -> P (b0 b))
-         (append_one : forall (b : Bin), P b -> P (b1 b)) .
+       (one : P One)
+       (append_zero : forall (b : Bin), P b -> P (b0 b))
+       (append_one : forall (b : Bin), P b -> P (b1 b)) .
        fix go (b : Bin) : P b :=
          match b with
          | One   => one
@@ -392,9 +392,9 @@ Definition from_decimal_numeral := fun (u : Numeral.Unsigned) .
  *)
 Definition select_digit :=
   fun (carry : Bool)
-      (low : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-      (high : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-      (rest : Numeral.Decimal.Digits) .
+    (low : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
+    (high : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
+    (rest : Numeral.Decimal.Digits) .
     match carry with
     | true  => high rest
     | false => low rest

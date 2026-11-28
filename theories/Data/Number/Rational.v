@@ -1516,7 +1516,7 @@ Proof.
   intros x y z.
 
   lemma general : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat)
-              (e : Integer) (f : Nat),
+                    (e : Integer) (f : Nat),
               (make a b) * ((make c d) + (make e f))
             = ((make a b) * (make c d)) + ((make a b) * (make e f)).
   {

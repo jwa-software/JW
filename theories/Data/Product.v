@@ -130,7 +130,8 @@ Definition direct_product := fun {A : Type} {B : Type}
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
 Definition test := fun {A : Type} {B : Type}
-  (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B) (q : Product A B) .
+                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
+                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) && second tester (second p) (second q))%bool.
 
 (* [forall {A : Type} {B : Type}, Product A B -> Product A B -> Bool] *)
@@ -433,7 +434,7 @@ Module local. (* test.local *)
 (* test.local.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type}
-        (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
+      (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
       (forall (a : A), first tester (first p) a = true <-> first p = a) ->
       (forall (b : B), second tester (second p) b = true <-> second p = b) ->
       forall (q : Product A B), test tester p q = true <-> p = q.
@@ -493,12 +494,12 @@ End test. (* test *)
  *)
 Instance discernible
   : forall {A : Type} {B : Type}
-        {first_tester : A -> A -> Bool} {second_tester : B -> B -> Bool},
+      {first_tester : A -> A -> Bool} {second_tester : B -> B -> Bool},
       Discernible first_tester -> Discernible second_tester ->
       Discernible (test (first_tester, second_tester)) :=
   fun (A : Type) (B : Type)
-      (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-      (DA : Discernible first_tester) (DB : Discernible second_tester) .
+    (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
+    (DA : Discernible first_tester) (DB : Discernible second_tester) .
     ({| Discernible.reflection := test.reflection (first_tester, second_tester) DA DB |}).
 
 End Product. (* Product *)
@@ -551,9 +552,9 @@ Instance Product_semigroup
       Semigroup opB ->
       Semigroup (Product.direct_product opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B)
-      (SA : Semigroup opA)
-      (SB : Semigroup opB) .
+    (B : Type) (opB : B -> B -> B)
+    (SA : Semigroup opA)
+    (SB : Semigroup opB) .
     ({| Semigroup.associativity :=
          Product.direct.associativity SA SB |}).
 
@@ -564,9 +565,9 @@ Instance Product_monoid
       Monoid opB eB ->
       Monoid (Product.direct_product opA opB) (eA, eB) :=
   fun (A : Type) (opA : A -> A -> A) (eA : A)
-      (B : Type) (opB : B -> B -> B) (eB : B)
-      (MA : Monoid opA eA)
-      (MB : Monoid opB eB) .
+    (B : Type) (opB : B -> B -> B) (eB : B)
+    (MA : Monoid opA eA)
+    (MB : Monoid opB eB) .
     ({| Monoid.semigroup := Product_semigroup A opA B opB _ _
       ; Monoid.identity  := Product.direct.identity MA MB |}).
 
@@ -577,8 +578,8 @@ Instance Product_commutative
       Commutative opB ->
       Commutative (Product.direct_product opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B)
-      (CA : Commutative opA)
-      (CB : Commutative opB) .
+    (B : Type) (opB : B -> B -> B)
+    (CA : Commutative opA)
+    (CB : Commutative opB) .
     ({| Commutative.commutativity :=
          Product.direct.commutativity CA CB |}).

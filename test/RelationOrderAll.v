@@ -9,8 +9,8 @@ Definition relation_order_all_delivers
       StrictPartialOrder R -> StrictTotalOrder R -> PartialOrder R -> TotalOrder R
       -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
-         (_ : StrictPartialOrder R) (_ : StrictTotalOrder R) (_ : PartialOrder R)
-         (_ : TotalOrder R) (_ : ~ Falsum) . I.
+       (_ : StrictPartialOrder R) (_ : StrictTotalOrder R) (_ : PartialOrder R)
+       (_ : TotalOrder R) (_ : ~ Falsum) . I.
 
 Definition relation_order_all_delivers_trichotomy
   : forall (A : Type) (R : A -> A -> Prop) (s : StrictTotalOrder R) (x : A) (y : A),

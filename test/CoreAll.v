@@ -8,9 +8,9 @@ Definition core_all_delivers
   : forall (A : Prop) (B : Prop),
       A /\ B -> B \/ A -> (A <-> B) -> ~ Falsum -> Verum
   := fun (A : Prop) (B : Prop)
-         (_ : A /\ B) (_ : B \/ A)
-         (_ : A <-> B)
-         (_ : ~ Falsum) . I.
+       (_ : A /\ B) (_ : B \/ A)
+       (_ : A <-> B)
+       (_ : ~ Falsum) . I.
 
 Theorem core_all_delivers_proof_mode
   : forall (A : Type) (x : A), x = x.

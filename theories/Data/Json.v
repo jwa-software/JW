@@ -59,13 +59,13 @@ Definition induction
         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := fun (P : Json -> Prop) (null : P Json.Null)
-      (boolean : forall (b : Bool), P (Json.Boolean b))
-      (number : forall (mantissa : SignedBin) (exponent : SignedBin),
-        P (Json.Number mantissa exponent))
-      (string : forall (s : Utf8Str), P (Json.String s))
-      (array : forall (l : List Json), List.All P l -> P (Json.Array l))
-      (object : forall (l : List (Utf8Str * Json)),
-        List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) .
+       (boolean : forall (b : Bool), P (Json.Boolean b))
+       (number : forall (mantissa : SignedBin) (exponent : SignedBin),
+         P (Json.Number mantissa exponent))
+       (string : forall (s : Utf8Str), P (Json.String s))
+       (array : forall (l : List Json), List.All P l -> P (Json.Array l))
+       (object : forall (l : List (Utf8Str * Json)),
+         List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) .
       fix go (j : Json) : P j :=
         match j with
         | Json.Null                     => null
@@ -1365,8 +1365,8 @@ Proof.
         ipso
           (List.quantification.all.monotonicity
             (fun (p : Utf8Str * Json)
-                (h : forall (k : Json),
-                       test (Product.second p) k = true <-> Product.second p = k) .
+               (h : forall (k : Json),
+                      test (Product.second p) k = true <-> Product.second p = k) .
               Product.test.local.reflection (Utf8Str.eq, test)%product p
                 (fun (n : Utf8Str) .
                   Comparable.comparison.equality.reflection (Product.first p) n)

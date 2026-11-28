@@ -57,7 +57,7 @@ Definition induction
 
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> (B -> C) -> Coproduct A B -> C] *)
 Definition copair := fun {A : Type} {B : Type} {C : Type}
-                         (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
+                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
   match cp return C with
   | Coproduct.left  a => f a
   | Coproduct.right b => g b
@@ -103,7 +103,8 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
  *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
 Definition test := fun {A : Type} {B : Type}
-    (tester : (A -> A -> Bool) * (B -> B -> Bool)) (c1 : Coproduct A B) (c2 : Coproduct A B) .
+                     (tester : (A -> A -> Bool) * (B -> B -> Bool))
+                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
   | Coproduct.introduction_left a1,  Coproduct.introduction_left a2  =>
       Product.first tester a1 a2
@@ -333,12 +334,12 @@ End test. (* test *)
  *)
 Instance discernible
   : forall {A : Type} {B : Type}
-        {left_tester : A -> A -> Bool} {right_tester : B -> B -> Bool},
+      {left_tester : A -> A -> Bool} {right_tester : B -> B -> Bool},
       Discernible left_tester -> Discernible right_tester ->
       Discernible (test (left_tester, right_tester)%product) :=
   fun (A : Type) (B : Type)
-      (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
-      (DA : Discernible left_tester) (DB : Discernible right_tester) .
+    (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
+    (DA : Discernible left_tester) (DB : Discernible right_tester) .
     ({| Discernible.reflection := test.reflection (left_tester, right_tester)%product DA DB |}).
 
 End Coproduct. (* Coproduct *)

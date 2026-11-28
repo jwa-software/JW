@@ -137,12 +137,12 @@ Definition data_all_delivers_result_test_reflection
 
 Definition data_all_delivers_result_discernible
   : forall (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
-        (DA : Discernible ok_tester) (DE : Discernible error_tester)
-        (a : Result A E) (b : Result A E),
+      (DA : Discernible ok_tester) (DE : Discernible error_tester)
+      (a : Result A E) (b : Result A E),
       (Result.equivalent a b = true <-> a = b) /\ (Result.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
-        (DA : Discernible ok_tester) (DE : Discernible error_tester)
-        (a : Result A E) (b : Result A E) .
+       (DA : Discernible ok_tester) (DE : Discernible error_tester)
+       (a : Result A E) (b : Result A E) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_result_functor
@@ -535,7 +535,7 @@ Definition data_all_delivers_sorting
                (Comparable.order.reflection m n) (Comparable.order.reflection n m))
             (Comparable.order.totality m n))
        (fun (a : Nat0) (b : Nat0) (c : Nat0)
-            (h1 : Nat0.le a b = true) (h2 : Nat0.le b c = true) .
+          (h1 : Nat0.le a b = true) (h2 : Nat0.le b c = true) .
           Biconditional.backward.elimination
             (Comparable.order.reflection a c)
             (Comparable.order.transitivity a b c
@@ -653,32 +653,32 @@ Definition data_all_delivers_functor_identity
 
 Definition data_all_delivers_functor_composition
   : forall (F : Type -> Type) (t : Functor F)
-        (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
+      (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
       Functor.map g (Functor.map f x) = Functor.map (fun (a : A) . g (f a)) x
   := fun (F : Type -> Type) (t : Functor F) . Functor.composition.
 
 Definition data_all_delivers_comparable_transitivity
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) (l : A) (m : A) (n : A),
+      (c : Comparable compare lt) (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) .
+       (c : Comparable compare lt) .
       Comparable.transitivity.
 
 Definition data_all_delivers_comparable_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) (m : A) (n : A),
+      (c : Comparable compare lt) (m : A) (n : A),
       (compare m n = Comparison.Lt <-> lt m n) /\ (compare m n = Comparison.Eq <-> m = n)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) .
+       (c : Comparable compare lt) .
       Comparable.specification.
 
 Definition data_all_delivers_comparable_antisymmetry
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) (m : A) (n : A),
+      (c : Comparable compare lt) (m : A) (n : A),
       compare m n = Comparison.transpose (compare n m)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-        (c : Comparable compare lt) .
+       (c : Comparable compare lt) .
       Comparable.antisymmetry.
 
 Definition data_all_delivers_comparable_strict_transposition
@@ -1197,78 +1197,78 @@ Definition data_all_delivers_iso_week_date_discernible
 
 Definition data_all_delivers_list_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : List A) (b : List A),
+      (a : List A) (b : List A),
       (List.equivalent a b = true <-> a = b) /\ (List.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : List A) (b : List A) .
+       (a : List A) (b : List A) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_non_empty_list_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : NonEmptyList A) (b : NonEmptyList A),
+      (a : NonEmptyList A) (b : NonEmptyList A),
       (NonEmptyList.equivalent a b = true <-> a = b)
       /\ (NonEmptyList.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : NonEmptyList A) (b : NonEmptyList A) .
+       (a : NonEmptyList A) (b : NonEmptyList A) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_option_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : Option A) (b : Option A),
+      (a : Option A) (b : Option A),
       (Option.equivalent a b = true <-> a = b) /\ (Option.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : Option A) (b : Option A) .
+       (a : Option A) (b : Option A) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_binary_tree_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : BinaryTree A) (b : BinaryTree A),
+      (a : BinaryTree A) (b : BinaryTree A),
       (BinaryTree.equivalent a b = true <-> a = b)
       /\ (BinaryTree.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : BinaryTree A) (b : BinaryTree A) .
+       (a : BinaryTree A) (b : BinaryTree A) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_avl_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : AVL A) (b : AVL A),
+      (a : AVL A) (b : AVL A),
       (AVL.equivalent a b = true <-> a = b) /\ (AVL.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-        (a : AVL A) (b : AVL A) .
+       (a : AVL A) (b : AVL A) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_sorted_set_discernible
   : forall (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-        (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp),
+      (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp),
       (SortedSet.equivalent a b = true <-> a = b)
       /\ (SortedSet.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-        (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp) .
+       (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_product_discernible
   : forall (A : Type) (B : Type)
-        (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-        (DA : Discernible first_tester) (DB : Discernible second_tester)
-        (a : A * B) (b : A * B),
+      (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
+      (DA : Discernible first_tester) (DB : Discernible second_tester)
+      (a : A * B) (b : A * B),
       (Product.equivalent a b = true <-> a = b) /\ (Product.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (B : Type)
-        (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-        (DA : Discernible first_tester) (DB : Discernible second_tester)
-        (a : A * B) (b : A * B) .
+       (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
+       (DA : Discernible first_tester) (DB : Discernible second_tester)
+       (a : A * B) (b : A * B) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_coproduct_discernible
   : forall (A : Type) (B : Type)
-        (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
-        (DA : Discernible left_tester) (DB : Discernible right_tester)
-        (a : Coproduct A B) (b : Coproduct A B),
+      (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
+      (DA : Discernible left_tester) (DB : Discernible right_tester)
+      (a : Coproduct A B) (b : Coproduct A B),
       (Coproduct.equivalent a b = true <-> a = b)
       /\ (Coproduct.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (B : Type)
-        (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
-        (DA : Discernible left_tester) (DB : Discernible right_tester)
-        (a : Coproduct A B) (b : Coproduct A B) .
+       (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
+       (DA : Discernible left_tester) (DB : Discernible right_tester)
+       (a : Coproduct A B) (b : Coproduct A B) .
        conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_numeral_decimal_digits_induction
@@ -1431,7 +1431,7 @@ Definition data_all_delivers_json_boolean_specification
 
 Definition data_all_delivers_json_number_injectivity
   : forall (mantissa1 : SignedBin) (exponent1 : SignedBin)
-        (mantissa2 : SignedBin) (exponent2 : SignedBin),
+      (mantissa2 : SignedBin) (exponent2 : SignedBin),
       Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2 ->
       mantissa1 = mantissa2 /\ exponent1 = exponent2
   := @Json.number.injectivity.

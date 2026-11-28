@@ -41,13 +41,13 @@ Definition induction
       (forall (n : Nat), P n -> P (Successor n)) ->
       forall (n : Nat), P n
   := fun (P : Nat -> Prop)
-         (base : P One)
-         (step : forall (n : Nat), P n -> P (Successor n)) .
-       fix go (n : Nat) : P n :=
-         match n with
-         | One          => base
-         | Successor n' => step n' (go n')
-         end.
+      (base : P One)
+      (step : forall (n : Nat), P n -> P (Successor n)) .
+      fix go (n : Nat) : P n :=
+        match n with
+        | One          => base
+        | Successor n' => step n' (go n')
+        end.
 
 Local Notation "1" := One (only parsing).
 
@@ -314,9 +314,9 @@ Fixpoint zeros (d : Numeral.Decimal.Digits) : Numeral.Decimal.Digits :=
  *)
 Definition carry :=
   fun (keep : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-      (next : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-      (d' : Numeral.Decimal.Digits)
-      (r : Option Numeral.Decimal.Digits) .
+    (next : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
+    (d' : Numeral.Decimal.Digits)
+    (r : Option Numeral.Decimal.Digits) .
     match r with
     | Some e => keep e
     | None   => next (zeros d')

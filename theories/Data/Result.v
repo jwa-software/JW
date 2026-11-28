@@ -98,7 +98,8 @@ Definition from_option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
  *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
 Definition test := fun {A : Type} {E : Type}
-    (tester : (A -> A -> Bool) * (E -> E -> Bool)) (r1 : Result A E) (r2 : Result A E) .
+                     (tester : (A -> A -> Bool) * (E -> E -> Bool))
+                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
   | Result.Ok a1,    Result.Ok a2    => Product.first tester a1 a2
   | Result.Error e1, Result.Error e2 => Product.second tester e1 e2
@@ -389,7 +390,7 @@ Instance discernible
       Discernible ok_tester -> Discernible error_tester ->
       Discernible (test (ok_tester, error_tester)%product) :=
   fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
-      (DA : Discernible ok_tester) (DE : Discernible error_tester) .
+    (DA : Discernible ok_tester) (DE : Discernible error_tester) .
     ({| Discernible.reflection := test.reflection (ok_tester, error_tester)%product DA DE |}).
 
 End Result. (* Result *)
