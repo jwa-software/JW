@@ -1203,6 +1203,25 @@ Definition data_all_delivers_list_discernible
       (a : List A) (b : List A) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
+Definition data_all_computes_well_founded_recursion_on_the_length
+  : @WellFounded.recursion _ _ (fun (_ : List Nat) . Nat0)
+      (WellFounded.induced (<)%n0 (@List.length Nat) Nat0_less_than_well_founded)
+      (fun (l : List Nat)
+        (recurse : forall (y : List Nat), Induced (<)%n0 List.length y l -> Nat0) .
+        match l as l0
+          return (forall (y : List Nat), Induced (<)%n0 List.length y l0 -> Nat0) -> Nat0
+        with
+        | []%list =>
+            fun (_ : forall (y : List Nat), Induced (<)%n0 List.length y []%list -> Nat0) .
+              0%n0
+        | (c :: l')%list =>
+            fun (r : forall (y : List Nat), Induced (<)%n0 List.length y (c :: l')%list -> Nat0) .
+              Nat0.inc (r l' (Nat0.increment.order.extensivity (List.length l')))
+        end recurse)
+      (Nat.One :: Nat.One :: Nat.One :: [])%list
+    = 3%n0
+  := Identity.reflexivity _.
+
 Definition data_all_delivers_non_empty_list_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
       (a : NonEmptyList A) (b : NonEmptyList A),

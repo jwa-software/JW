@@ -64,7 +64,8 @@ End recursion. (* recursion *)
 Module induced. (* induced *)
 
 (* If [f x] is accessible under [R], then [x] is accessible under
- * [Induced R f].
+ * [Induced R f]. [Defined], as is [WellFounded.induced], so that a descent
+ * on an induced order reduces whenever one on [R] does.
  *)
 (* [forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
  *    (Accessible R b) ->
@@ -86,7 +87,7 @@ Proof.
             (fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.elimination s))).
   }
   ipso (Accessible.recursion &descent &b &a).
-Qed.
+Defined.
 
 End induced. (* induced *)
 
@@ -103,7 +104,7 @@ Proof.
                 (fun (y : A) (s : Induced R f y x) .
                     induced.accessibility (accessibility (f x)) y
                                           (Induced.elimination s)) |}.
-Qed.
+Defined.
 
 End WellFounded. (* WellFounded *)
 
