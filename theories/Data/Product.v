@@ -123,16 +123,15 @@ Definition direct_product := fun {A : Type} {B : Type}
   | (a1, b1), (a2, b2) => (f1 a1 a2, f2 b1 b2)
   end.
 
-(* Each component passes its own tester. *)
+(* Each component passes its own tester, the first of [tester] for the first
+ * components and the second for the second.
+ *)
 (* [forall {A : Type} {B : Type} .
- *    (A -> A -> Bool) -> (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
+ *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
 Definition test := fun {A : Type} {B : Type}
-    (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-    (p : Product A B) (q : Product A B) .
-  match p, q with
-  | (a1, b1), (a2, b2) => (first_tester a1 a2 && second_tester b1 b2)%bool
-  end.
+  (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B) (q : Product A B) .
+  (first tester (first p) (first q) && second tester (second p) (second q))%bool.
 
 (* [forall {A : Type} {B : Type} . Product A B -> Product A B -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -434,16 +433,19 @@ Module local. (* test.local *)
 (* test.local.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type}
-        (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool) (p : Product A B) .
-      (forall (a : A) . first_tester (first p) a = true <-> first p = a) ->
-      (forall (b : B) . second_tester (second p) b = true <-> second p = b) ->
-      forall (q : Product A B) . test first_tester second_tester p q = true <-> p = q.
+        (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B) .
+      (forall (a : A) . first tester (first p) a = true <-> first p = a) ->
+      (forall (b : B) . second tester (second p) b = true <-> second p = b) ->
+      forall (q : Product A B) . test tester p q = true <-> p = q.
 Proof.
-  intros A B first_tester second_tester p.
+  intros A B tester p.
+  match &tester with | first_tester second_tester end.
   match &p with | a1 b1 end.
   simpl in |- *.
   intros ha hb q.
   match &q with | a2 b2 end.
+  simpl test in |- *.
+  simpl in |- *.
   let proof ra := &ha &a2.
   let proof rb := &hb &b2.
   match (first_tester &a1 &a2) with | | end.
@@ -471,15 +473,13 @@ End local. (* test.local *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type}
-        (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool) .
-      Discernible first_tester -> Discernible second_tester ->
-      forall (p : Product A B) (q : Product A B) .
-        test first_tester second_tester p q = true <-> p = q.
+  : forall {A : Type} {B : Type} (tester : Product (A -> A -> Bool) (B -> B -> Bool)) .
+      Discernible (first tester) -> Discernible (second tester) ->
+      forall (p : Product A B) (q : Product A B) . test tester p q = true <-> p = q.
 Proof.
-  intros A B first_tester second_tester DA DB p q.
+  intros A B tester DA DB p q.
   ipso
-    (test.local.reflection &first_tester &second_tester &p
+    (test.local.reflection &tester &p
       (fun (a : A) . Discernible.reflection (first &p) a)
       (fun (b : B) . Discernible.reflection (second &p) b)
       &q).
@@ -487,16 +487,19 @@ Qed.
 
 End test. (* test *)
 
-(* A product tells its values apart when both components do. *)
+(* A product tells its values apart when both components do. The instance
+ * names the pair of testers, so that resolution finds each tester by its own
+ * instance.
+ *)
 Instance discernible
   : forall {A : Type} {B : Type}
         {first_tester : A -> A -> Bool} {second_tester : B -> B -> Bool} .
       Discernible first_tester -> Discernible second_tester ->
-      Discernible (test first_tester second_tester) :=
+      Discernible (test (first_tester, second_tester)) :=
   fun (A : Type) (B : Type)
       (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
       (DA : Discernible first_tester) (DB : Discernible second_tester) .
-    ({| Discernible.reflection := test.reflection first_tester second_tester DA DB |}).
+    ({| Discernible.reflection := test.reflection (first_tester, second_tester) DA DB |}).
 
 End Product. (* Product *)
 
