@@ -14,12 +14,12 @@ From JW Require Import Relation.Order.PartialOrder.
 From JW Require Import Relation.Order.StrictPartialOrder.
 From JW Require Import Relation.Order.StrictTotalOrder.
 From JW Require Import Relation.Order.TotalOrder.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Total.
 From JW Require Import Relation.Transitive.
 From JW Require Import Relation.Trichotomous.
+From JW Require Import Tactics.Equation.
+From JW Require Import Tactics.Modus.
 
 Module Comparable. (* Comparable *)
 
