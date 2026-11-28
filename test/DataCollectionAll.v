@@ -91,6 +91,18 @@ Definition data_collection_all_delivers_list_cons_injectivity
       (a :: l)%list = (b :: m)%list -> a = b /\ l = m
   := @List.cons.injectivity.
 
+Definition data_collection_all_delivers_list_concatenation_suffix_transitivity
+  : forall (A : Type) (l : List A) (m : List A) (r : List A) .
+      (forsome (p : List A) . l = (p ++ m)%list) -> (forsome (q : List A) . m = (q ++ r)%list) ->
+      forsome (s : List A) . l = (s ++ r)%list
+  := @List.concatenation.suffix.transitivity.
+
+Definition data_collection_all_delivers_list_concatenation_suffix_descent
+  : forall (A : Type) (a : A) (l : List A) (b : A) (r : List A) .
+      (forsome (q : List A) . (a :: l)%list = (q ++ b :: r)%list) ->
+      forsome (q' : List A) . l = (q' ++ r)%list
+  := @List.concatenation.suffix.descent.
+
 Definition data_collection_all_delivers_list_comparison_specification
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) .
       Comparable cmp lt ->

@@ -613,6 +613,49 @@ Proof.
     quod idem est.
 Qed.
 
+(* [r] is a suffix of [l] when [l] is [p ++ r] for some [p]. *)
+Module suffix. (* concatenation.suffix *)
+
+(* concatenation.suffix.transitivity *)
+Theorem transitivity
+  : forall {A : Type} (l : List A) (m : List A) (r : List A) .
+      (forsome (p : List A) . l = p ++ m) -> (forsome (q : List A) . m = q ++ r) ->
+      forsome (s : List A) . l = s ++ r.
+Proof.
+  intros A l m r h1 h2.
+  match &h1 with | introduction p e1 end.
+  match &h2 with | introduction q e2 end.
+  exists (&p ++ &q).
+  leibniz &e1, &e2 in |- *.
+  leibniz <- (concatenation.associativity &p &q &r) in |- *.
+  quod idem est.
+Qed.
+
+(* A suffix of [a :: l] that has a head of its own is behind [a], so what
+ * follows that head is a suffix of [l].
+ *)
+(* concatenation.suffix.descent *)
+Theorem descent
+  : forall {A : Type} (a : A) (l : List A) (b : A) (r : List A) .
+      (forsome (q : List A) . a :: l = q ++ b :: r) -> forsome (q' : List A) . l = q' ++ r.
+Proof.
+  intros A a l b r h.
+  match &h with | introduction q e end.
+  match &q with | | x q' end.
+  - simpl in &e.
+    match (cons.injectivity &e) with | _ e' end.
+    exists [].
+    ipso &e'.
+  - simpl in &e.
+    match (cons.injectivity &e) with | _ e' end.
+    exists (&q' ++ &b :: []).
+    leibniz &e', (concatenation.associativity &q' (&b :: []) &r) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End suffix. (* concatenation.suffix *)
+
 End concatenation. (* concatenation *)
 
 Module length. (* length *)
