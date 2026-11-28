@@ -53,6 +53,150 @@ Definition data_all_delivers_option_unwrap_of_a_value
   : Option.unwrap (Some true) data_all_delivers_some_is_not_none = true
   := Identity.reflexivity true.
 
+Definition data_all_delivers_result_distinctness
+  : forall (A : Type) (E : Type) (a : A) (e : E) . ~ (Result.Ok a = Result.Error e)
+  := @Result.distinctness.
+
+Definition data_all_delivers_result_ok_injectivity
+  : forall (A : Type) (E : Type) (a : A) (b : A) . @Result.Ok A E a = Result.Ok b -> a = b
+  := @Result.ok.injectivity.
+
+Definition data_all_delivers_result_error_injectivity
+  : forall (A : Type) (E : Type) (e : E) (f : E) . @Result.Error A E e = Result.Error f -> e = f
+  := @Result.error.injectivity.
+
+Definition data_all_delivers_result_mapping_identity
+  : forall (A : Type) (E : Type) (r : Result A E) . Result.map (fun (a : A) . a) r = r
+  := @Result.mapping.identity.
+
+Definition data_all_delivers_result_mapping_composition
+  : forall (A : Type) (B : Type) (C : Type) (E : Type) (f : A -> B) (g : B -> C)
+      (r : Result A E) .
+      Result.map g (Result.map f r) = Result.map (fun (a : A) . g (f a)) r
+  := @Result.mapping.composition.
+
+Definition data_all_delivers_result_mapping_error_identity
+  : forall (A : Type) (E : Type) (r : Result A E) . Result.map_error (fun (e : E) . e) r = r
+  := @Result.mapping.error.identity.
+
+Definition data_all_delivers_result_mapping_error_composition
+  : forall (A : Type) (E : Type) (F : Type) (G : Type) (f : E -> F) (g : F -> G)
+      (r : Result A E) .
+      Result.map_error g (Result.map_error f r) = Result.map_error (fun (e : E) . g (f e)) r
+  := @Result.mapping.error.composition.
+
+Definition data_all_delivers_result_binding_left_identity
+  : forall (A : Type) (B : Type) (E : Type) (a : A) (f : A -> Result B E) .
+      Result.bind (Result.Ok a) f = f a
+  := @Result.binding.left.identity.
+
+Definition data_all_delivers_result_binding_right_identity
+  : forall (A : Type) (E : Type) (r : Result A E) .
+      Result.bind r (fun (a : A) . Result.Ok a) = r
+  := @Result.binding.right.identity.
+
+Definition data_all_delivers_result_binding_associativity
+  : forall (A : Type) (B : Type) (C : Type) (E : Type) (r : Result A E)
+      (f : A -> Result B E) (g : B -> Result C E) .
+      Result.bind (Result.bind r f) g = Result.bind r (fun (a : A) . Result.bind (f a) g)
+  := @Result.binding.associativity.
+
+Definition data_all_delivers_result_defaulting_retraction
+  : forall (A : Type) (E : Type) (d : A) (a : A) . Result.unwrap_or d (@Result.Ok A E a) = a
+  := @Result.defaulting.retraction.
+
+Definition data_all_delivers_result_defaulting_fallback
+  : forall (A : Type) (E : Type) (d : A) (e : E) . Result.unwrap_or d (@Result.Error A E e) = d
+  := @Result.defaulting.fallback.
+
+Definition data_all_delivers_result_classification_ok_specification
+  : forall (A : Type) (E : Type) (r : Result A E) .
+      Result.is_ok r = true <-> forsome (a : A) . r = Result.Ok a
+  := @Result.classification.ok.specification.
+
+Definition data_all_delivers_result_classification_error_specification
+  : forall (A : Type) (E : Type) (r : Result A E) .
+      Result.is_error r = true <-> forsome (e : E) . r = Result.Error e
+  := @Result.classification.error.specification.
+
+Definition data_all_delivers_result_conversion_option_retraction
+  : forall (A : Type) (E : Type) (e : E) (o : Option A) .
+      Result.to_option (Result.from_option e o) = o
+  := @Result.conversion.option.retraction.
+
+Definition data_all_delivers_result_conversion_option_specification
+  : forall (A : Type) (E : Type) (r : Result A E) (a : A) .
+      Result.to_option r = Some a <-> r = Result.Ok a
+  := @Result.conversion.option.specification.
+
+Definition data_all_delivers_result_test_reflection
+  : forall (A : Type) (E : Type) (tester : (A -> A -> Bool) * (E -> E -> Bool)) .
+      Discernible (Product.first tester) -> Discernible (Product.second tester) ->
+      forall (r1 : Result A E) (r2 : Result A E) . Result.test tester r1 r2 = true <-> r1 = r2
+  := @Result.test.reflection.
+
+Definition data_all_delivers_result_discernible
+  : forall (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
+        (DA : Discernible ok_tester) (DE : Discernible error_tester)
+        (a : Result A E) (b : Result A E) .
+      (Result.equivalent a b = true <-> a = b) /\ (Result.discern a b = true <-> ~ (a = b))
+  := fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
+        (DA : Discernible ok_tester) (DE : Discernible error_tester)
+        (a : Result A E) (b : Result A E) .
+       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition data_all_delivers_result_functor
+  : Result Bool Nat0
+  := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Result.Ok true).
+
+Definition data_all_computes_result_map
+  : Result.map Bool.negate (@Result.Ok Bool Nat0 true) = Result.Ok false
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_map_of_an_error
+  : Result.map Bool.negate (@Result.Error Bool Nat0 Nat0.Zero) = Result.Error Nat0.Zero
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_map_error
+  : Result.map_error Nat0.inc (@Result.Error Bool Nat0 Nat0.Zero)
+    = Result.Error (Nat0.inc Nat0.Zero)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_bind
+  : Result.bind (@Result.Ok Bool Nat0 true)
+      (fun (b : Bool) . match b with | true => Result.Error Nat0.Zero | false => Result.Ok b end)
+    = Result.Error Nat0.Zero
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_bind_of_an_error
+  : Result.bind (@Result.Error Bool Nat0 Nat0.Zero) (fun (b : Bool) . Result.Ok (Bool.negate b))
+    = Result.Error Nat0.Zero
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_unwrap_or
+  : Result.unwrap_or false (@Result.Error Bool Nat0 Nat0.Zero) = false
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_is_ok
+  : Result.is_ok (@Result.Ok Bool Nat0 true) = true
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_is_error
+  : Result.is_error (@Result.Ok Bool Nat0 true) = false
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_to_option
+  : Result.to_option (@Result.Error Bool Nat0 Nat0.Zero) = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_from_option
+  : Result.from_option Nat0.Zero (@None Bool) = @Result.Error Bool Nat0 Nat0.Zero
+  := Identity.reflexivity _.
+
+Definition data_all_computes_result_equivalent
+  : Result.equivalent (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
+  := Identity.reflexivity _.
+
 Definition data_all_delivers_product
   : Bool * Bool
   := (true , false)%product.
