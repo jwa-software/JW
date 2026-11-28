@@ -256,7 +256,7 @@ Module list. (* conversion.list *)
  *   section      from_list (to_list s) = s   to_list is a section of from_list
  *)
 (* conversion.list.retraction *)
-Theorem retraction : forall (l : List Utf8) . to_list (from_list l) = l.
+Theorem retraction : forall (l : List Utf8), to_list (from_list l) = l.
 Proof.
   intros l.
   simpl to_list, from_list in |- *.
@@ -264,7 +264,7 @@ Proof.
 Qed.
 
 (* conversion.list.section *)
-Theorem section : forall (s : Utf8Str) . from_list (to_list s) = s.
+Theorem section : forall (s : Utf8Str), from_list (to_list s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -281,7 +281,7 @@ Module bytes. (* conversion.bytes *)
  *)
 (* conversion.bytes.prefix *)
 Lemma prefix
-  : forall (c : Utf8) (rest : List Byte) .
+  : forall (c : Utf8) (rest : List Byte),
       list_from_bytes (Utf8.to_bytes c ++ rest)
       = Option.map (List.Cons c) (list_from_bytes rest).
 Proof.
@@ -390,9 +390,9 @@ Proof.
             ex &p quodlibet.
           * match &b4 with | Zero | One end.
             -- simpl in &p.
-               ex &p quodlibet.
+              ex &p quodlibet.
             -- simpl in |- *.
-               quod idem est.
+              quod idem est.
     }
     let proof four
       : Assert.guard (Utf8.is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w)
@@ -409,12 +409,12 @@ Qed.
  * [from_bytes], so a string's bytes read back as that string.
  *)
 (* conversion.bytes.section *)
-Theorem section : forall (s : Utf8Str) . from_bytes (to_bytes s) = Some s.
+Theorem section : forall (s : Utf8Str), from_bytes (to_bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : forall (cs : List Utf8) .
+    : forall (cs : List Utf8),
         list_from_bytes
           (List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.to_bytes c ++ bytes) [] cs)
         = Some cs.
@@ -450,7 +450,7 @@ Proof.
 Qed.
 
 (* conversion.bytes.injectivity *)
-Theorem injectivity : forall {s : Utf8Str} {t : Utf8Str} . to_bytes s = to_bytes t -> s = t.
+Theorem injectivity : forall {s : Utf8Str} {t : Utf8Str}, to_bytes s = to_bytes t -> s = t.
 Proof.
   intros s t e.
   congru from_bytes, &e |- f.
@@ -467,7 +467,7 @@ Module source_bytes. (* conversion.source_bytes *)
  * reads back.
  *)
 (* conversion.source_bytes.section *)
-Theorem section : forall (s : Utf8Str) . from_source_bytes (to_source_bytes s) = Some s.
+Theorem section : forall (s : Utf8Str), from_source_bytes (to_source_bytes s) = Some s.
 Proof.
   intros s.
   simpl from_source_bytes, to_source_bytes in |- *.
@@ -484,12 +484,12 @@ Module ascii. (* conversion.ascii *)
  * [Utf8Str] form.
  *)
 (* conversion.ascii.retraction *)
-Theorem retraction : forall (s : AsciiStr) . to_ascii_str (from_ascii_str s) = Some s.
+Theorem retraction : forall (s : AsciiStr), to_ascii_str (from_ascii_str s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : forall (cs : List Ascii) . list_to_ascii (List.map Utf8.from_ascii cs) = Some cs.
+    : forall (cs : List Ascii), list_to_ascii (List.map Utf8.from_ascii cs) = Some cs.
   {
     intros cs.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
@@ -513,13 +513,13 @@ Qed.
  *)
 (* conversion.ascii.inversion *)
 Theorem inversion
-  : forall (t : Utf8Str) (s : AsciiStr) . to_ascii_str t = Some s -> from_ascii_str s = t.
+  : forall (t : Utf8Str) (s : AsciiStr), to_ascii_str t = Some s -> from_ascii_str s = t.
 Proof.
   intros t s h.
   match &t with | introduction l end.
   match &s with | introduction m end.
   lemma characters
-    : forall (cs : List Utf8) (bs : List Ascii) .
+    : forall (cs : List Utf8) (bs : List Ascii),
         list_to_ascii cs = Some bs -> List.map Utf8.from_ascii bs = cs.
   {
     intros cs.
@@ -566,7 +566,7 @@ Qed.
 Module preservation. (* conversion.ascii.preservation *)
 
 (* conversion.ascii.preservation.length *)
-Theorem length : forall (s : AsciiStr) . length (from_ascii_str s) = AsciiStr.length s.
+Theorem length : forall (s : AsciiStr), length (from_ascii_str s) = AsciiStr.length s.
 Proof.
   intros s.
   simpl length, from_ascii_str, to_list, AsciiStr.length in |- *.
@@ -583,7 +583,7 @@ Module concatenation. (* concatenation *)
 
 (* concatenation.associativity *)
 Theorem associativity
-  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str) . ((s ++ t) ++ u = s ++ (t ++ u))%u8.
+  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str), ((s ++ t) ++ u = s ++ (t ++ u))%u8.
 Proof.
   intros s t u.
   match &s with | introduction l1 end.
@@ -596,7 +596,7 @@ Qed.
 
 (* concatenation.identity *)
 Theorem identity
-  : forall (s : Utf8Str) . ((empty ++ s = s) /\ (s ++ empty = s))%u8.
+  : forall (s : Utf8Str), ((empty ++ s = s) /\ (s ++ empty = s))%u8.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -620,7 +620,7 @@ Module over. (* length.additivity.over *)
 
 (* length.additivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       length (s ++ t)%u8 = (length s + length t)%n0.
 Proof.
   intros s t.
@@ -641,7 +641,7 @@ Module uppercasing. (* uppercasing *)
 Module preservation. (* uppercasing.preservation *)
 
 (* uppercasing.preservation.length *)
-Theorem length : forall (s : Utf8Str) . length (to_upper s) = length s.
+Theorem length : forall (s : Utf8Str), length (to_upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -657,7 +657,7 @@ Module over. (* uppercasing.distributivity.over *)
 
 (* uppercasing.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : Utf8Str) (t : Utf8Str) . (to_upper (s ++ t) = to_upper s ++ to_upper t)%u8.
+  : forall (s : Utf8Str) (t : Utf8Str), (to_upper (s ++ t) = to_upper s ++ to_upper t)%u8.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -679,7 +679,7 @@ Module lowercasing. (* lowercasing *)
 Module preservation. (* lowercasing.preservation *)
 
 (* lowercasing.preservation.length *)
-Theorem length : forall (s : Utf8Str) . length (to_lower s) = length s.
+Theorem length : forall (s : Utf8Str), length (to_lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -695,7 +695,7 @@ Module over. (* lowercasing.distributivity.over *)
 
 (* lowercasing.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : Utf8Str) (t : Utf8Str) . (to_lower (s ++ t) = to_lower s ++ to_lower t)%u8.
+  : forall (s : Utf8Str) (t : Utf8Str), (to_lower (s ++ t) = to_lower s ++ to_lower t)%u8.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -716,8 +716,8 @@ Module indexing. (* indexing *)
 
 (* indexing.specification *)
 Theorem specification
-  : forall (s : Utf8Str) (i : Nat0) .
-      (forsome (c : Utf8) . get s i = Some c) <-> (i < length s)%n0.
+  : forall (s : Utf8Str) (i : Nat0),
+      (forsome (c : Utf8), get s i = Some c) <-> (i < length s)%n0.
 Proof.
   intros s i.
   match &s with | introduction l end.
@@ -729,7 +729,7 @@ Module left. (* indexing.left *)
 
 (* indexing.left.invariance *)
 Theorem invariance
-  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0) .
+  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0),
       (i < length s)%n0 -> get (s ++ t)%u8 i = get s i.
 Proof.
   intros s t i h.
@@ -746,7 +746,7 @@ Module right. (* indexing.right *)
 
 (* indexing.right.translation *)
 Theorem translation
-  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0) .
+  : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0),
       get (s ++ t)%u8 (length s + i)%n0 = get t i.
 Proof.
   intros s t i.
@@ -763,7 +763,7 @@ End indexing. (* indexing *)
 Module substring. (* substring *)
 
 (* substring.identity *)
-Theorem identity : forall (s : Utf8Str) . substring s Nat0.Zero (length s) = s.
+Theorem identity : forall (s : Utf8Str), substring s Nat0.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -774,7 +774,7 @@ Qed.
 
 (* substring.length *)
 Theorem length
-  : forall (s : Utf8Str) (start : Nat0) (len : Nat0) .
+  : forall (s : Utf8Str) (start : Nat0) (len : Nat0),
       length (substring s start len) = Nat0.min len (Nat0.saturating_sub (length s) start).
 Proof.
   intros s start len.
@@ -795,7 +795,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {s : Utf8Str} {t : Utf8Str} {u : Utf8Str} . (s < t -> t < u -> s < u)%u8.
+  : forall {s : Utf8Str} {t : Utf8Str} {u : Utf8Str}, (s < t -> t < u -> s < u)%u8.
 Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
@@ -812,7 +812,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (s : Utf8Str) (t : Utf8Str) .
+  : forall (s : Utf8Str) (t : Utf8Str),
       (compare s t = Comparison.Lt <-> (s < t)%u8) /\ (compare s t = Comparison.Eq <-> s = t).
 Proof.
   intros s t.
@@ -834,7 +834,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (s : Utf8Str) (t : Utf8Str) . compare s t = Comparison.transpose (compare t s).
+  : forall (s : Utf8Str) (t : Utf8Str), compare s t = Comparison.transpose (compare t s).
 Proof.
   intros s t.
   simpl compare in |- *.
@@ -846,8 +846,8 @@ End comparison. (* comparison *)
 Instance comparable
   : Comparable compare LessThan :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End Utf8Str. (* Utf8Str *)
 
@@ -878,4 +878,4 @@ Instance Utf8Str_concat_monoid
   : Monoid Utf8Str.concat Utf8Str.empty :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Utf8Str.concatenation.associativity |}
-  ; Monoid.identity := Utf8Str.concatenation.identity |}.
+   ; Monoid.identity := Utf8Str.concatenation.identity |}.

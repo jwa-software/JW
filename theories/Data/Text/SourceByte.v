@@ -823,7 +823,7 @@ Module byte. (* conversion.byte *)
  *   section      from_byte (to_byte s) = s   to_byte is a section of from_byte
  *)
 (* conversion.byte.retraction *)
-Theorem retraction : forall (b : Byte) . to_byte (from_byte b) = b.
+Theorem retraction : forall (b : Byte), to_byte (from_byte b) = b.
 Proof.
   intros b.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
@@ -840,7 +840,7 @@ Proof.
 Qed.
 
 (* conversion.byte.section *)
-Theorem section : forall (s : SourceByte) . from_byte (to_byte s) = s.
+Theorem section : forall (s : SourceByte), from_byte (to_byte s) = s.
 Proof.
   intros s.
   match &s with
@@ -871,7 +871,7 @@ Module bytes. (* conversion.bytes *)
 
 (* [conversion.byte.retraction] for every byte of a list. *)
 (* conversion.bytes.retraction *)
-Theorem retraction : forall (l : List Byte) . List.map to_byte (List.map from_byte l) = l.
+Theorem retraction : forall (l : List Byte), List.map to_byte (List.map from_byte l) = l.
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
@@ -890,7 +890,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (s1 : SourceByte) (s2 : SourceByte) . test s1 s2 = true <-> s1 = s2.
+  : forall (s1 : SourceByte) (s2 : SourceByte), test s1 s2 = true <-> s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -905,7 +905,7 @@ Proof.
     simpl test in |- *.
     ipso
       (modus aequans (Byte.test.reflection (to_byte &s1) (to_byte &s1)),
-         (Identity.reflexivity (to_byte &s1))).
+        (Identity.reflexivity (to_byte &s1))).
 Qed.
 
 End test. (* test *)

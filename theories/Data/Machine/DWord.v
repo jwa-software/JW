@@ -97,8 +97,8 @@ Definition byte7 := fun (x : DWord) .
 (* [Endian -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> DWord] *)
 Definition make :=
   fun (e : Endian)
-      (b0 : Byte) (b1 : Byte) (b2 : Byte) (b3 : Byte)
-      (b4 : Byte) (b5 : Byte) (b6 : Byte) (b7 : Byte) .
+    (b0 : Byte) (b1 : Byte) (b2 : Byte) (b3 : Byte)
+    (b4 : Byte) (b5 : Byte) (b6 : Byte) (b7 : Byte) .
   match e with
   | Endian.Little => DWord.introduction Endian.Little b0 b1 b2 b3 b4 b5 b6 b7
   | Endian.Big    => DWord.introduction Endian.Big    b7 b6 b5 b4 b3 b2 b1 b0
@@ -630,7 +630,7 @@ Lemma congruence
   : forall {e : Endian} {a0 : Byte} {a1 : Byte} {a2 : Byte} {a3 : Byte}
       {a4 : Byte} {a5 : Byte} {a6 : Byte} {a7 : Byte}
       {b0 : Byte} {b1 : Byte} {b2 : Byte} {b3 : Byte}
-      {b4 : Byte} {b5 : Byte} {b6 : Byte} {b7 : Byte} .
+      {b4 : Byte} {b5 : Byte} {b6 : Byte} {b7 : Byte},
       a0 = b0 -> a1 = b1 -> a2 = b2 -> a3 = b3 ->
       a4 = b4 -> a5 = b5 -> a6 = b6 -> a7 = b7 ->
       DWord.introduction e a0 a1 a2 a3 a4 a5 a6 a7 = DWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7.
@@ -643,14 +643,14 @@ Qed.
 Module endianness. (* endianness *)
 
 (* endianness.specification *)
-Theorem specification : forall (e : Endian) (x : DWord) . endian (with_endian e x) = e.
+Theorem specification : forall (e : Endian) (x : DWord), endian (with_endian e x) = e.
 Proof.
   intros e x.
   match &e with | Little | Big end; simpl in |- *; quod idem est.
 Qed.
 
 (* endianness.identity *)
-Theorem identity : forall (x : DWord) . with_endian (endian x) x = x.
+Theorem identity : forall (x : DWord), with_endian (endian x) x = x.
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -659,7 +659,7 @@ Qed.
 
 (* endianness.absorption *)
 Theorem absorption
-  : forall (e : Endian) (f : Endian) (x : DWord) .
+  : forall (e : Endian) (f : Endian) (x : DWord),
       with_endian e (with_endian f x) = with_endian e x.
 Proof.
   intros e f x.
@@ -674,7 +674,7 @@ End endianness. (* endianness *)
 Module flipping. (* flipping *)
 
 (* flipping.involution *)
-Theorem involution : forall (x : DWord) . ~. ~. x = x.
+Theorem involution : forall (x : DWord), ~. ~. x = x.
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -694,7 +694,7 @@ Module endian. (* flipping.endian *)
 Module little. (* flipping.endian.little *)
 
 (* flipping.endian.little.specification *)
-Theorem specification : forall (x : DWord) . endian (flip_little_endian x) = Endian.Little.
+Theorem specification : forall (x : DWord), endian (flip_little_endian x) = Endian.Little.
 Proof.
   intros x.
   simpl in |- *.
@@ -706,7 +706,7 @@ End little. (* flipping.endian.little *)
 Module big. (* flipping.endian.big *)
 
 (* flipping.endian.big.specification *)
-Theorem specification : forall (x : DWord) . endian (flip_big_endian x) = Endian.Big.
+Theorem specification : forall (x : DWord), endian (flip_big_endian x) = Endian.Big.
 Proof.
   intros x.
   simpl in |- *.
@@ -723,7 +723,7 @@ Module conjunction. (* conjunction *)
 
 (* conjunction.associativity *)
 Theorem associativity
-  : forall (x : DWord) (y : DWord) (z : DWord) .
+  : forall (x : DWord) (y : DWord) (z : DWord),
       (x &. y) &. z = x &. (y &. z).
 Proof.
   intros x y z.
@@ -749,7 +749,7 @@ Qed.
 
 (* conjunction.identity *)
 Theorem identity
-  : forall (x : DWord) . (~. Zero (endian x) &. x = x) /\ (x &. ~. Zero (endian x) = x).
+  : forall (x : DWord), (~. Zero (endian x) &. x = x) /\ (x &. ~. Zero (endian x) = x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -775,7 +775,7 @@ Module endian. (* conjunction.endian *)
 (* An operand of the other endianness is converted before the bytes meet. *)
 (* conjunction.endian.conversion *)
 Theorem conversion
-  : forall (x : DWord) (y : DWord) . x &. y = x &. with_endian (endian x) y.
+  : forall (x : DWord) (y : DWord), x &. y = x &. with_endian (endian x) y.
 Proof.
   intros x y.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -789,7 +789,7 @@ Module little. (* conjunction.endian.little *)
 
 (* conjunction.endian.little.commutativity *)
 Theorem commutativity
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       endian x = Endian.Little -> endian y = Endian.Little -> x &. y = y &. x.
 Proof.
   intros x y hx hy.
@@ -813,7 +813,7 @@ Qed.
 
 (* conjunction.endian.little.specification *)
 Theorem specification
-  : forall (x : DWord) (y : DWord) . endian (and_little_endian x y) = Endian.Little.
+  : forall (x : DWord) (y : DWord), endian (and_little_endian x y) = Endian.Little.
 Proof.
   intros x y.
   simpl in |- *.
@@ -826,7 +826,7 @@ Module big. (* conjunction.endian.big *)
 
 (* conjunction.endian.big.commutativity *)
 Theorem commutativity
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       endian x = Endian.Big -> endian y = Endian.Big -> x &. y = y &. x.
 Proof.
   intros x y hx hy.
@@ -850,7 +850,7 @@ Qed.
 
 (* conjunction.endian.big.specification *)
 Theorem specification
-  : forall (x : DWord) (y : DWord) . endian (and_big_endian x y) = Endian.Big.
+  : forall (x : DWord) (y : DWord), endian (and_big_endian x y) = Endian.Big.
 Proof.
   intros x y.
   simpl in |- *.
@@ -869,7 +869,7 @@ Module over. (* conjunction.left.distributivity.over *)
 
 (* conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : DWord) (y : DWord) (z : DWord) .
+  : forall (x : DWord) (y : DWord) (z : DWord),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
 Proof.
   intros x y z.
@@ -907,7 +907,7 @@ Module over. (* conjunction.right.distributivity.over *)
 
 (* conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : DWord) (y : DWord) (z : DWord) .
+  : forall (x : DWord) (y : DWord) (z : DWord),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
 Proof.
   intros x y z.
@@ -943,7 +943,7 @@ Module over. (* conjunction.distributivity.over *)
 
 (* conjunction.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : DWord) (y : DWord) (z : DWord) .
+  : forall (x : DWord) (y : DWord) (z : DWord),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
     /\ ((y ^. z) &. x = (y &. x) ^. (z &. x)).
 Proof.
@@ -963,7 +963,7 @@ Module disjunction. (* disjunction *)
 
 (* disjunction.associativity *)
 Theorem associativity
-  : forall (x : DWord) (y : DWord) (z : DWord) .
+  : forall (x : DWord) (y : DWord) (z : DWord),
       (x |. y) |. z = x |. (y |. z).
 Proof.
   intros x y z.
@@ -989,7 +989,7 @@ Qed.
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (x : DWord) . (Zero (endian x) |. x = x) /\ (x |. Zero (endian x) = x).
+  : forall (x : DWord), (Zero (endian x) |. x = x) /\ (x |. Zero (endian x) = x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -1015,7 +1015,7 @@ Module endian. (* disjunction.endian *)
 (* An operand of the other endianness is converted before the bytes meet. *)
 (* disjunction.endian.conversion *)
 Theorem conversion
-  : forall (x : DWord) (y : DWord) . x |. y = x |. with_endian (endian x) y.
+  : forall (x : DWord) (y : DWord), x |. y = x |. with_endian (endian x) y.
 Proof.
   intros x y.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -1029,7 +1029,7 @@ Module little. (* disjunction.endian.little *)
 
 (* disjunction.endian.little.commutativity *)
 Theorem commutativity
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       endian x = Endian.Little -> endian y = Endian.Little -> x |. y = y |. x.
 Proof.
   intros x y hx hy.
@@ -1053,7 +1053,7 @@ Qed.
 
 (* disjunction.endian.little.specification *)
 Theorem specification
-  : forall (x : DWord) (y : DWord) . endian (or_little_endian x y) = Endian.Little.
+  : forall (x : DWord) (y : DWord), endian (or_little_endian x y) = Endian.Little.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1066,7 +1066,7 @@ Module big. (* disjunction.endian.big *)
 
 (* disjunction.endian.big.commutativity *)
 Theorem commutativity
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       endian x = Endian.Big -> endian y = Endian.Big -> x |. y = y |. x.
 Proof.
   intros x y hx hy.
@@ -1090,7 +1090,7 @@ Qed.
 
 (* disjunction.endian.big.specification *)
 Theorem specification
-  : forall (x : DWord) (y : DWord) . endian (or_big_endian x y) = Endian.Big.
+  : forall (x : DWord) (y : DWord), endian (or_big_endian x y) = Endian.Big.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1107,7 +1107,7 @@ Module sejunction. (* sejunction *)
 
 (* sejunction.associativity *)
 Theorem associativity
-  : forall (x : DWord) (y : DWord) (z : DWord) .
+  : forall (x : DWord) (y : DWord) (z : DWord),
       (x ^. y) ^. z = x ^. (y ^. z).
 Proof.
   intros x y z.
@@ -1133,7 +1133,7 @@ Qed.
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (x : DWord) . (Zero (endian x) ^. x = x) /\ (x ^. Zero (endian x) = x).
+  : forall (x : DWord), (Zero (endian x) ^. x = x) /\ (x ^. Zero (endian x) = x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -1155,7 +1155,7 @@ Proof.
 Qed.
 
 (* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (x : DWord) . x ^. x = Zero (endian x).
+Theorem irreflexivity : forall (x : DWord), x ^. x = Zero (endian x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -1173,7 +1173,7 @@ Module endian. (* sejunction.endian *)
 (* An operand of the other endianness is converted before the bytes meet. *)
 (* sejunction.endian.conversion *)
 Theorem conversion
-  : forall (x : DWord) (y : DWord) . x ^. y = x ^. with_endian (endian x) y.
+  : forall (x : DWord) (y : DWord), x ^. y = x ^. with_endian (endian x) y.
 Proof.
   intros x y.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 end.
@@ -1187,7 +1187,7 @@ Module little. (* sejunction.endian.little *)
 
 (* sejunction.endian.little.commutativity *)
 Theorem commutativity
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       endian x = Endian.Little -> endian y = Endian.Little -> x ^. y = y ^. x.
 Proof.
   intros x y hx hy.
@@ -1211,7 +1211,7 @@ Qed.
 
 (* sejunction.endian.little.specification *)
 Theorem specification
-  : forall (x : DWord) (y : DWord) . endian (xor_little_endian x y) = Endian.Little.
+  : forall (x : DWord) (y : DWord), endian (xor_little_endian x y) = Endian.Little.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1224,7 +1224,7 @@ Module big. (* sejunction.endian.big *)
 
 (* sejunction.endian.big.commutativity *)
 Theorem commutativity
-  : forall (x : DWord) (y : DWord) .
+  : forall (x : DWord) (y : DWord),
       endian x = Endian.Big -> endian y = Endian.Big -> x ^. y = y ^. x.
 Proof.
   intros x y hx hy.
@@ -1248,7 +1248,7 @@ Qed.
 
 (* sejunction.endian.big.specification *)
 Theorem specification
-  : forall (x : DWord) (y : DWord) . endian (xor_big_endian x y) = Endian.Big.
+  : forall (x : DWord) (y : DWord), endian (xor_big_endian x y) = Endian.Big.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1266,7 +1266,7 @@ Module rotation. (* rotation *)
 Module left. (* rotation.left *)
 
 (* rotation.left.period *)
-Theorem period : forall (x : DWord) . rotate_left x 64%n0 = x.
+Theorem period : forall (x : DWord), rotate_left x 64%n0 = x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 end.
@@ -1283,7 +1283,7 @@ Qed.
 
 (* rotation.left.inverse *)
 Theorem inverse
-  : forall (x : DWord) (k : Nat0) . rotate_right (rotate_left x k) k = x.
+  : forall (x : DWord) (k : Nat0), rotate_right (rotate_left x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1359,7 +1359,7 @@ End left. (* rotation.left *)
 Module right. (* rotation.right *)
 
 (* rotation.right.period *)
-Theorem period : forall (x : DWord) . rotate_right x 64%n0 = x.
+Theorem period : forall (x : DWord), rotate_right x 64%n0 = x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 end.
@@ -1376,7 +1376,7 @@ Qed.
 
 (* rotation.right.inverse *)
 Theorem inverse
-  : forall (x : DWord) (k : Nat0) . rotate_left (rotate_right x k) k = x.
+  : forall (x : DWord) (k : Nat0), rotate_left (rotate_right x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1416,7 +1416,7 @@ Module conversion. (* conversion *)
 Module bytes. (* conversion.bytes *)
 
 (* conversion.bytes.section *)
-Theorem section : forall (x : DWord) . from_bytes (endian x) (to_bytes x) = Some x.
+Theorem section : forall (x : DWord), from_bytes (endian x) (to_bytes x) = Some x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 end.
@@ -1432,7 +1432,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (x : DWord) (y : DWord) . test x y = true <-> x = y.
+  : forall (x : DWord) (y : DWord), test x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.
@@ -1444,7 +1444,7 @@ Proof.
       := modus aequans (Endian.test.reflection (endian &x) (endian &y)), &ee.
     let proof same_bytes
       := modus aequans
-           (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &y)), &eb.
+          (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &y)), &eb.
     let proof sx := conversion.bytes.section &x.
     let proof sy := conversion.bytes.section &y.
     leibniz &same_endian, &same_bytes in &sx.
@@ -1455,10 +1455,10 @@ Proof.
     simpl test in |- *.
     leibniz
       (modus aequans (Endian.test.reflection (endian &x) (endian &x)),
-         (Identity.reflexivity (endian &x))),
+        (Identity.reflexivity (endian &x))),
       (modus aequans
-         (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &x)),
-         (Identity.reflexivity (to_bytes &x)))
+        (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &x)),
+        (Identity.reflexivity (to_bytes &x)))
       in |- *.
     simpl in |- *.
     quod idem est.

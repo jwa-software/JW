@@ -14,7 +14,7 @@ Proofs are written in **Ltac2, with Rocq's own tactic syntax hidden**. `theories
 
 ```
 Theorem commutativity
-  : forall {A : Prop} {B : Prop} . A \/ B -> B \/ A.
+  : forall {A : Prop} {B : Prop}, A \/ B -> B \/ A.
 Proof.
   intros A B h.
   match &h with | a | b end.

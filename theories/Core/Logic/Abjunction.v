@@ -35,7 +35,7 @@ Module exclusion. (* exclusion *)
  *)
 (* exclusion.conditional *)
 Theorem conditional
-  : forall {A : Prop} {B : Prop} . A -/> B -> ~ (A -> B).
+  : forall {A : Prop} {B : Prop}, A -/> B -> ~ (A -> B).
 Proof.
   intros A B.
   intro h.
@@ -53,7 +53,7 @@ Module negation. (* negation *)
 
 (* negation.specification *)
 Theorem specification
-  : forall (A : Prop) (B : Prop) . ~ (A -/> B) <-> (A -> ~ ~ B).
+  : forall (A : Prop) (B : Prop), ~ (A -/> B) <-> (A -> ~ ~ B).
 Proof.
   intros A B.
   divide et impera.
@@ -72,7 +72,7 @@ Qed.
 End negation. (* negation *)
 
 Theorem congruence
-  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop} .
+  : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 -/> B1 <-> A2 -/> B2).
 Proof.
   intros A1 A2 B1 B2.
@@ -119,7 +119,7 @@ Module exclusion. (* exclusion *)
 
 (* exclusion.abjunction *)
 Theorem abjunction
-  : forall {A : Prop} {B : Prop} . (A -> B) -> ~ (A -/> B).
+  : forall {A : Prop} {B : Prop}, (A -> B) -> ~ (A -/> B).
 Proof.
   intros A B.
   intro ab.

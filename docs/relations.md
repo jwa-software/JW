@@ -113,7 +113,7 @@ SPDX-License-Identifier: MIT
 - **The problem.** Rocq accepts a recursive function only when each call goes to a part of its argument. Euclid's algorithm goes from `(a, b)` to `(b, a %. b)`: the remainder is smaller than `b`, and is no part of it. "Smaller" has to be a reason to stop, and it is one exactly when no descent goes on for ever. From any `Nat0`, every descent `... < 2 < 5 < 9` ends at `0` or before; on `Integer`, `... < -3 < -2 < -1` never ends.
 - **The class.** `WellFounded R` has one field, `WellFounded.accessibility`: every `x` is `Accessible R x`. Here `R y x` reads "`y` is below `x`", and `x` is accessible when every `y` below it is, which a value with nothing below it is for free.
 - **Instances.** `Nat_less_than_well_founded`, `Nat0_less_than_well_founded`, `Bin_less_than_well_founded` and `Bin0_less_than_well_founded` for `<`. `Integer_magnitude_well_founded` and `Bin_magnitude_well_founded` for the order of magnitudes, `Induced (<)%n0 Integer.abs`, under which `2` is below `-3` since `2 < 3`.
-- **In a definition.** `WellFounded.recursion step x` builds a function from one step. The step, of type `Descent.Step R P`, answers at `x` from the answers below `x`: `forall x . (forall y . R y x -> P y) -> P x`. For Euclid's algorithm the step would answer `a` where `b` is `0`, and ask at `(b, a %. b)` otherwise.
+- **In a definition.** `WellFounded.recursion step x` builds a function from one step. The step, of type `Descent.Step R P`, answers at `x` from the answers below `x`: `forall x, (forall y, R y x -> P y) -> P x`. For Euclid's algorithm the step would answer `a` where `b` is `0`, and ask at `(b, a %. b)` otherwise.
 - **In a proof.** `WellFounded.recursion.unfolding` turns a recursion into one step and the recursion below it, for a step that is `Descent.Extensional`: one that gives the same answer whenever the answers below are the same. Induction runs the same way through `Accessible.recursion`, which is how `Nat0.gcd.nat.specification` is proved.
 - **A relation is carried along a function.** `Induced R f` puts `y` below `x` when `f y` is below `f x` under `R`, and `WellFounded.induced` makes it well founded when `R` is. That is how `Integer` descends by magnitude.
 - **What it does not say.** That the function computes. The recursion runs on the proof of accessibility, which is opaque, so a function built this way has its laws and no value under reduction. That is why no function of the library is built this way: `Nat0.gcd` and `Bin0.gcd` recurse on fuel, an argument that shrinks at every call, so `Nat0.gcd 12 18` reduces to `6`, and their laws rest on `gcd.zero` and `gcd.recurrence`.
@@ -129,12 +129,12 @@ From JW Require Import Relation.All.
 From JW Require Import Data.All.
 
 Definition chain
-  : forall (l : Nat0) (m : Nat0) (n : Nat0) . (l < m -> m < n -> l < n)%n0
+  : forall (l : Nat0) (m : Nat0) (n : Nat0), (l < m -> m < n -> l < n)%n0
   := fun (l : Nat0) (m : Nat0) (n : Nat0) . Transitive.transitivity l m n.
 
 Theorem meeting
   : forall {A : Type} {R : A -> A -> Prop} {S : Symmetric R} {T : Transitive R}
-      (x : A) (y : A) (z : A) .
+      (x : A) (y : A) (z : A),
       R x z -> R y z -> R x y.
 Proof.
   intros A R S T x y z h1 h2.
@@ -142,7 +142,7 @@ Proof.
 Qed.
 
 Definition meeting_of_propositions
-  : forall (P : Prop) (Q : Prop) (C : Prop) . (P <-> C) -> (Q <-> C) -> (P <-> Q)
+  : forall (P : Prop) (Q : Prop) (C : Prop), (P <-> C) -> (Q <-> C) -> (P <-> Q)
   := fun (P : Prop) (Q : Prop) (C : Prop) . meeting P Q C.
 ```
 

@@ -22,16 +22,16 @@ Module Falsum.
 (* The eliminator that [match ... per] takes, written out. With no ctor the
  * [match] has no branch, and that is the whole proof.
  *)
-(* [forall (P : Falsum -> Prop) (f : Falsum) . P f] *)
+(* [forall (P : Falsum -> Prop) (f : Falsum), P f] *)
 Definition induction
-  : forall (P : Falsum -> Prop) (f : Falsum) . P f
+  : forall (P : Falsum -> Prop) (f : Falsum), P f
   := fun (P : Falsum -> Prop) (f : Falsum) .
-       match f with end.
+      match f with end.
 
 (* Ex falso: a proof of [Falsum] proves anything, since there is no case to
  * handle.
  *)
-Theorem elimination : forall (A : Prop) . Falsum -> A.
+Theorem elimination : forall (A : Prop), Falsum -> A.
 Proof.
   intro A.
   intro f.

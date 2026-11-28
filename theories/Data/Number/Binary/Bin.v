@@ -41,21 +41,21 @@ Inductive T : Type :=
 Abbreviation Bin := T.
 
 Definition induction
-  : forall (P : Bin -> Prop) .
+  : forall (P : Bin -> Prop),
       P One ->
-      (forall (b : Bin) . P b -> P (b0 b)) ->
-      (forall (b : Bin) . P b -> P (b1 b)) ->
-      forall (b : Bin) . P b
+      (forall (b : Bin), P b -> P (b0 b)) ->
+      (forall (b : Bin), P b -> P (b1 b)) ->
+      forall (b : Bin), P b
   := fun (P : Bin -> Prop)
-         (one : P One)
-         (append_zero : forall (b : Bin) . P b -> P (b0 b))
-         (append_one : forall (b : Bin) . P b -> P (b1 b)) .
-       fix go (b : Bin) : P b :=
-         match b with
-         | One   => one
-         | b0 b' => append_zero b' (go b')
-         | b1 b' => append_one b' (go b')
-         end.
+      (one : P One)
+      (append_zero : forall (b : Bin), P b -> P (b0 b))
+      (append_one : forall (b : Bin), P b -> P (b1 b)) .
+      fix go (b : Bin) : P b :=
+        match b with
+        | One   => one
+        | b0 b' => append_zero b' (go b')
+        | b1 b' => append_one b' (go b')
+        end.
 
 (* [Bin -> Bin] *)
 Fixpoint inc (b : Bin) : Bin :=
@@ -231,7 +231,7 @@ Fixpoint difference_with_borrow (borrow : Bool) (a : Bin) (b : Bin) : Difference
 Definition diff := fun (a : Bin) (b : Bin) . difference_with_borrow false a b.
 
 (* [Bin -> Bin -> Prop] *)
-Definition LessThan := fun (a : Bin) (b : Bin) . forsome (k : Bin) . a + k = b.
+Definition LessThan := fun (a : Bin) (b : Bin) . forsome (k : Bin), a + k = b.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_bin_scope.
@@ -392,9 +392,9 @@ Definition from_decimal_numeral := fun (u : Numeral.Unsigned) .
  *)
 Definition select_digit :=
   fun (carry : Bool)
-      (low : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-      (high : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-      (rest : Numeral.Decimal.Digits) .
+    (low : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
+    (high : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
+    (rest : Numeral.Decimal.Digits) .
     match carry with
     | true  => high rest
     | false => low rest
@@ -491,7 +491,7 @@ Module conversion. (* conversion *)
 
 (* conversion.successor *)
 Theorem successor
-  : forall (b : Bin) . to_nat (++ b) = Nat.Successor (to_nat b).
+  : forall (b : Bin), to_nat (++ b) = Nat.Successor (to_nat b).
 Proof.
   intro b.
   match b with | | b' by IH | b' by IH end per Bin.induction.
@@ -511,7 +511,7 @@ Qed.
 
 (* conversion.retraction *)
 Theorem retraction
-  : forall (n : Nat) . to_nat (from_nat n) = n.
+  : forall (n : Nat), to_nat (from_nat n) = n.
 Proof.
   intro n.
   match n with | | n' by IH end per Nat.induction.
@@ -527,7 +527,7 @@ Qed.
 
 (* conversion.doubling *)
 Lemma doubling
-  : forall (n : Nat) . from_nat (n + n)%n = b0 (from_nat n).
+  : forall (n : Nat), from_nat (n + n)%n = b0 (from_nat n).
 Proof.
   intro n.
   match n with | | n' by IH end per Nat.induction.
@@ -545,7 +545,7 @@ Qed.
 
 (* conversion.section *)
 Theorem section
-  : forall (b : Bin) . from_nat (to_nat b) = b.
+  : forall (b : Bin), from_nat (to_nat b) = b.
 Proof.
   intro b.
   match b with | | b' by IH | b' by IH end per Bin.induction.
@@ -567,7 +567,7 @@ Qed.
 
 (* conversion.carry *)
 Lemma carry
-  : forall (carry : Bool) (a : Bin) (b : Bin) .
+  : forall (carry : Bool) (a : Bin) (b : Bin),
       to_nat (add_with_carry carry a b)
       = match carry with
         | true  => Nat.Successor (to_nat a + to_nat b)%n
@@ -757,7 +757,7 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (a : Bin) (b : Bin) . to_nat (a + b) = (to_nat a + to_nat b)%n.
+  : forall (a : Bin) (b : Bin), to_nat (a + b) = (to_nat a + to_nat b)%n.
 Proof.
   intros a b.
   simpl add in |- *.
@@ -766,7 +766,7 @@ Qed.
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (a : Bin) (b : Bin) . to_nat (a * b) = (to_nat a * to_nat b)%n.
+  : forall (a : Bin) (b : Bin), to_nat (a * b) = (to_nat a * to_nat b)%n.
 Proof.
   intros a b.
   match a with | | a' by IH | a' by IH end per Bin.induction.
@@ -777,7 +777,7 @@ Proof.
     simpl in |- *.
     leibniz &IH in |- *.
     leibniz (Nat.multiplication.right.distributivity.over.addition
-               (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
+              (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
     quod idem est.
   -
     let proof e := conversion.addition &b (b0 (mul &a' &b)).
@@ -785,13 +785,13 @@ Proof.
     leibniz &e in |- *.
     leibniz &IH in |- *.
     leibniz (Nat.multiplication.right.distributivity.over.addition
-               (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
+              (to_nat &b) (to_nat &a') (to_nat &a')) in |- *.
     quod idem est.
 Qed.
 
 (* conversion.power *)
 Theorem power
-  : forall (a : Bin) (n : Bin) . to_nat (a ^ n) = (to_nat a ^ to_nat n)%n.
+  : forall (a : Bin) (n : Bin), to_nat (a ^ n) = (to_nat a ^ to_nat n)%n.
 Proof.
   intros a n.
   match n with | | n' by IH | n' by IH end per Bin.induction.
@@ -823,7 +823,7 @@ Module difference. (* conversion.difference *)
  *)
 (* conversion.difference.doubling *)
 Lemma doubling
-  : forall (d : Difference) (m : Nat) (n : Nat) .
+  : forall (d : Difference) (m : Nat) (n : Nat),
       match d with
       | Lt   => (m < n)%n
       | Eq   => m = n
@@ -863,7 +863,7 @@ Module doubling. (* conversion.difference.doubling *)
 
 (* conversion.difference.doubling.successor *)
 Lemma successor
-  : forall (d : Difference) (m : Nat) (n : Nat) .
+  : forall (d : Difference) (m : Nat) (n : Nat),
       match d with
       | Lt   => (m < n)%n
       | Eq   => m = n
@@ -920,7 +920,7 @@ End doubling. (* conversion.difference.doubling *)
 
 (* conversion.difference.cancellation *)
 Lemma cancellation
-  : forall (d : Difference) (m : Nat) (n : Nat) .
+  : forall (d : Difference) (m : Nat) (n : Nat),
       match d with
       | Lt   => (Nat.Successor m < Nat.Successor n)%n
       | Eq   => Nat.Successor m = Nat.Successor n
@@ -965,7 +965,7 @@ End difference. (* conversion.difference *)
 
 (* conversion.borrow *)
 Lemma borrow
-  : forall (borrow : Bool) (a : Bin) (b : Bin) .
+  : forall (borrow : Bool) (a : Bin) (b : Bin),
       match borrow with
       | true  =>
           match difference_with_borrow true a b with
@@ -1041,25 +1041,25 @@ Proof.
                 (difference_with_borrow false &a' One) (to_nat &a') Nat.One (&IH false One)).
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow false &a' One) (to_nat &a') Nat.One
-                         (&IH false One).
+                        (difference_with_borrow false &a' One) (to_nat &a') Nat.One
+                        (&IH false One).
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_one_difference (difference_with_borrow false &a' One))
-                   (to_nat &a' + to_nat &a')%n Nat.One),
+                  (append_one_difference (difference_with_borrow false &a' One))
+                  (to_nat &a' + to_nat &a')%n Nat.One),
                 &h).
     +
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_one_difference (difference_with_borrow true &a' &b'))
-                   (to_nat &a' + to_nat &a')%n
-                   (Nat.Successor (to_nat &b' + to_nat &b')%n)),
+                  (append_one_difference (difference_with_borrow true &a' &b'))
+                  (to_nat &a' + to_nat &a')%n
+                  (Nat.Successor (to_nat &b' + to_nat &b')%n)),
                 &h).
       *
         ipso (conversion.difference.doubling
@@ -1069,20 +1069,20 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_one_difference (difference_with_borrow true &a' &b'))
-                   (to_nat &a' + to_nat &a')%n
-                   (Nat.Successor (to_nat &b' + to_nat &b')%n)),
+                  (append_one_difference (difference_with_borrow true &a' &b'))
+                  (to_nat &a' + to_nat &a')%n
+                  (Nat.Successor (to_nat &b' + to_nat &b')%n)),
                 &h).
   -
     intros borrow b.
@@ -1099,12 +1099,12 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling
-                         (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
-                         (&IH false &b').
+                        (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
+                        (&IH false &b').
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_zero_difference (difference_with_borrow false &a' &b'))
-                   (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
+                  (append_zero_difference (difference_with_borrow false &a' &b'))
+                  (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
                 &h).
       *
         ipso (conversion.difference.doubling.successor
@@ -1114,25 +1114,25 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling.successor
-                         (difference_with_borrow true &a' &b') (to_nat &a')
-                         (Nat.Successor (to_nat &b')) (&IH true &b').
+                        (difference_with_borrow true &a' &b') (to_nat &a')
+                        (Nat.Successor (to_nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (to_nat &b') (to_nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling
-                         (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
-                         (&IH false &b').
+                        (difference_with_borrow false &a' &b') (to_nat &a') (to_nat &b')
+                        (&IH false &b').
         ipso (modus aequans
                 (conversion.difference.cancellation
-                   (append_zero_difference (difference_with_borrow false &a' &b'))
-                   (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
+                  (append_zero_difference (difference_with_borrow false &a' &b'))
+                  (to_nat &a' + to_nat &a')%n (to_nat &b' + to_nat &b')%n),
                 &h).
 Qed.
 
 (* What each outcome of [diff] says of the two numbers. *)
 (* conversion.difference *)
 Lemma difference
-  : forall (a : Bin) (b : Bin) .
+  : forall (a : Bin) (b : Bin),
       match Bin.diff a b with
       | Lt   => (to_nat a < to_nat b)%n
       | Eq   => to_nat a = to_nat b
@@ -1145,7 +1145,7 @@ Qed.
 
 (* conversion.comparison *)
 Theorem comparison
-  : forall (a : Bin) (b : Bin) .
+  : forall (a : Bin) (b : Bin),
       compare a b = Nat.compare (to_nat a) (to_nat b).
 Proof.
   intros a b.
@@ -1175,7 +1175,7 @@ Qed.
 
 (* conversion.subtraction *)
 Theorem subtraction
-  : forall (a : Bin) (b : Bin) .
+  : forall (a : Bin) (b : Bin),
       Option.map to_nat (sub a b) = Nat.sub (to_nat a) (to_nat b).
 Proof.
   intros a b.
@@ -1208,7 +1208,7 @@ Module subtraction. (* conversion.subtraction *)
 
 (* conversion.subtraction.saturating *)
 Theorem saturating
-  : forall (a : Bin) (b : Bin) .
+  : forall (a : Bin) (b : Bin),
       to_nat (saturating_sub a b) = Nat.saturating_sub (to_nat a) (to_nat b).
 Proof.
   intros a b.
@@ -1234,7 +1234,7 @@ End subtraction. (* conversion.subtraction *)
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {a : Bin} {b : Bin} . to_nat a = to_nat b -> a = b.
+  : forall {a : Bin} {b : Bin}, to_nat a = to_nat b -> a = b.
 Proof.
   intros a b e.
   leibniz <- (conversion.section &a), <- (conversion.section &b) in |- *.
@@ -1244,7 +1244,7 @@ Qed.
 
 (* conversion.order *)
 Theorem order
-  : forall (a : Bin) (b : Bin) . a < b <-> (to_nat a < to_nat b)%n.
+  : forall (a : Bin) (b : Bin), a < b <-> (to_nat a < to_nat b)%n.
 Proof.
   intros a b.
   divide et impera.
@@ -1277,7 +1277,7 @@ Module addition. (* addition *)
 
 (* addition.associativity *)
 Theorem associativity
-  : forall (a : Bin) (b : Bin) (c : Bin) . (a + b) + c = a + (b + c).
+  : forall (a : Bin) (b : Bin) (c : Bin), (a + b) + c = a + (b + c).
 Proof.
   intros a b c.
   lemma f : to_nat ((&a + &b) + &c) = to_nat (&a + (&b + &c)).
@@ -1290,7 +1290,7 @@ Proof.
 Qed.
 
 (* addition.commutativity *)
-Theorem commutativity : forall (a : Bin) (b : Bin) . a + b = b + a.
+Theorem commutativity : forall (a : Bin) (b : Bin), a + b = b + a.
 Proof.
   intros a b.
   lemma f : to_nat (&a + &b) = to_nat (&b + &a).
@@ -1303,7 +1303,7 @@ Qed.
 
 (* addition.cancellation *)
 Theorem cancellation
-  : forall (a : Bin) (b : Bin) (c : Bin) .
+  : forall (a : Bin) (b : Bin) (c : Bin),
     (a + b = a + c -> b = c) /\ (a + b = c + b -> a = c).
 Proof.
   intros a b c.
@@ -1328,7 +1328,7 @@ Module multiplication. (* multiplication *)
 
 (* multiplication.associativity *)
 Theorem associativity
-  : forall (a : Bin) (b : Bin) (c : Bin) . (a * b) * c = a * (b * c).
+  : forall (a : Bin) (b : Bin) (c : Bin), (a * b) * c = a * (b * c).
 Proof.
   intros a b c.
   lemma f : to_nat ((&a * &b) * &c) = to_nat (&a * (&b * &c)).
@@ -1342,7 +1342,7 @@ Proof.
 Qed.
 
 (* multiplication.commutativity *)
-Theorem commutativity : forall (a : Bin) (b : Bin) . a * b = b * a.
+Theorem commutativity : forall (a : Bin) (b : Bin), a * b = b * a.
 Proof.
   intros a b.
   lemma f : to_nat (&a * &b) = to_nat (&b * &a).
@@ -1355,7 +1355,7 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (b : Bin) . (One * b = b) /\ (b * One = b).
+  : forall (b : Bin), (One * b = b) /\ (b * One = b).
 Proof.
   intro b.
   divide et impera.
@@ -1375,7 +1375,7 @@ Qed.
 
 (* multiplication.cancellation *)
 Theorem cancellation
-  : forall (a : Bin) (b : Bin) (c : Bin) .
+  : forall (a : Bin) (b : Bin) (c : Bin),
       (a * b = a * c -> b = c) /\ (a * b = c * b -> a = c).
 Proof.
   intros a b c.
@@ -1400,7 +1400,7 @@ Module over. (* multiplication.distributivity.over *)
 
 (* multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (a : Bin) (b : Bin) (c : Bin) .
+  : forall (a : Bin) (b : Bin) (c : Bin),
       (a * (b + c) = (a * b) + (a * c)) /\ ((b + c) * a = (b * a) + (c * a)).
 Proof.
   intros a b c.
@@ -1438,7 +1438,7 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 (* order.strict.irreflexivity *)
-Theorem irreflexivity : forall (b : Bin) . ~ (b < b).
+Theorem irreflexivity : forall (b : Bin), ~ (b < b).
 Proof.
   intros b h.
   ipso (Nat.order.strict.irreflexivity (to_nat &b) (modus aequans (conversion.order &b &b), &h)).
@@ -1446,18 +1446,18 @@ Qed.
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {a : Bin} {b : Bin} {c : Bin} . a < b -> b < c -> a < c.
+  : forall {a : Bin} {b : Bin} {c : Bin}, a < b -> b < c -> a < c.
 Proof.
   intros a b c h1 h2.
   let proof n := Nat.order.strict.transitivity
-                   (modus aequans (conversion.order &a &b), &h1)
-                   (modus aequans (conversion.order &b &c), &h2).
+                  (modus aequans (conversion.order &a &b), &h1)
+                  (modus aequans (conversion.order &b &c), &h2).
   ipso (modus aequans (conversion.order &a &c), &n).
 Qed.
 
 (* order.strict.trichotomy *)
 Theorem trichotomy
-  : forall (a : Bin) (b : Bin) . (a < b) \/ (a = b) \/ (b < a).
+  : forall (a : Bin) (b : Bin), (a < b) \/ (a = b) \/ (b < a).
 Proof.
   intros a b.
   let proof t := Nat.order.strict.trichotomy (to_nat &a) (to_nat &b).
@@ -1473,7 +1473,7 @@ Proof.
 Qed.
 
 (* order.strict.wellfoundedness *)
-Theorem wellfoundedness : forall (b : Bin) . Accessible (<) b.
+Theorem wellfoundedness : forall (b : Bin), Accessible (<) b.
 Proof.
   intro b.
   lemma descent
@@ -1482,7 +1482,7 @@ Proof.
     intros x recurse.
     ipso (Accessible.introduction
             (fun (y : Bin) (h : y < &x) .
-               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
+              &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &b
           (@WellFounded.accessibility _ _ (WellFounded.induced Nat.LessThan to_nat _) &b)).
@@ -1496,7 +1496,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (a : Bin) (b : Bin) .
+  : forall (a : Bin) (b : Bin),
       (compare a b = Comparison.Lt <-> a < b) /\ (compare a b = Comparison.Eq <-> a = b).
 Proof.
   intros a b.
@@ -1524,7 +1524,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (a : Bin) (b : Bin) . compare a b = Comparison.transpose (compare b a).
+  : forall (a : Bin) (b : Bin), compare a b = Comparison.transpose (compare b a).
 Proof.
   intros a b.
   leibniz (conversion.comparison &a &b), (conversion.comparison &b &a) in |- *.
@@ -1535,7 +1535,7 @@ Module maximum. (* comparison.maximum *)
 
 (* comparison.maximum.identity *)
 Theorem identity
-  : forall (b : Bin) . (max One b = b) /\ (max b One = b).
+  : forall (b : Bin), (max One b = b) /\ (max b One = b).
 Proof.
   intro b.
   divide et impera.
@@ -1576,7 +1576,7 @@ Module leading. (* decimal.leading *)
  *)
 (* decimal.leading.positivity *)
 Theorem positivity
-  : forall (b : Bin) .
+  : forall (b : Bin),
       match to_decimal b with
       | Numeral.Decimal.Digits.End    => Falsum
       | Numeral.Decimal.Digits.Zero _ => Falsum
@@ -1682,7 +1682,7 @@ Instance Bin_mul_cancellative
 Instance Bin_mul_monoid
   : Monoid Bin.mul Bin.One :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Bin.multiplication.associativity |}
+      {| Semigroup.associativity := Bin.multiplication.associativity |}
    ; Monoid.identity := Bin.multiplication.identity |}.
 
 Instance Bin_add_commutative
@@ -1700,7 +1700,7 @@ Instance Bin_min_semigroup
 Instance Bin_max_monoid
   : Monoid Bin.max Bin.One :=
   {| Monoid.semigroup :=
-       {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Comparable.maximum.associativity |}
    ; Monoid.identity := Bin.comparison.maximum.identity |}.
 
 Instance Bin_min_commutative

@@ -14,12 +14,12 @@ From JW Require Import Relation.Order.PartialOrder.
 From JW Require Import Relation.Order.StrictPartialOrder.
 From JW Require Import Relation.Order.StrictTotalOrder.
 From JW Require Import Relation.Order.TotalOrder.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Total.
 From JW Require Import Relation.Transitive.
 From JW Require Import Relation.Trichotomous.
+From JW Require Import Tactics.Equation.
+From JW Require Import Tactics.Modus.
 
 Module Comparable. (* Comparable *)
 
@@ -28,13 +28,13 @@ Module Comparable. (* Comparable *)
  *)
 Class T {A : Type} (compare : A -> A -> Comparison) (lt : A -> A -> Prop) : Prop :=
   { transitivity
-    : forall (l : A) (m : A) (n : A) .
+    : forall (l : A) (m : A) (n : A),
       lt l m -> lt m n -> lt l n
   ; specification
-    : forall (m : A) (n : A) .
+    : forall (m : A) (n : A),
       (compare m n = Comparison.Lt <-> lt m n) /\ (compare m n = Comparison.Eq <-> m = n)
   ; antisymmetry
-    : forall (m : A) (n : A) .
+    : forall (m : A) (n : A),
       compare m n = Comparison.transpose (compare n m) }.
 
 Abbreviation Comparable := T.
@@ -43,11 +43,11 @@ Abbreviation Comparable := T.
  * proves the three fields once and inherits the rest.
  *)
 
-(* [forall {A : Type} . (A -> A -> Prop) -> A -> A -> Prop] *)
+(* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
 Definition LessOrEqual := fun {A : Type} (lt : A -> A -> Prop) (m : A) (n : A) .
   m = n \/ lt m n.
 
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition eq := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
@@ -55,7 +55,7 @@ Definition eq := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   | Comparison.Gt => false
   end.
 
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition le := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => true
@@ -66,7 +66,7 @@ Definition le := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
 (* The test of the strict order. The laws bind the order itself as [lt], which
  * shadows this name in their statements, so they write it [Comparable.lt].
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition lt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => true
@@ -74,7 +74,7 @@ Definition lt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   | Comparison.Gt => false
   end.
 
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition ge := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
@@ -82,7 +82,7 @@ Definition ge := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   | Comparison.Gt => true
   end.
 
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition gt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
@@ -90,7 +90,7 @@ Definition gt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   | Comparison.Gt => true
   end.
 
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> A] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> A] *)
 Definition min := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => m
@@ -98,7 +98,7 @@ Definition min := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A
   | Comparison.Gt => n
   end.
 
-(* [forall {A : Type} . (A -> A -> Comparison) -> A -> A -> A] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> A] *)
 Definition max := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => n
@@ -114,7 +114,7 @@ Theorem reflexivity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (n : A) .
+      (n : A),
     compare n n = Comparison.Eq.
 Proof.
   intros A compare lt C n.
@@ -130,7 +130,7 @@ Theorem specification
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     compare m n = Comparison.Lt <-> lt m n.
 Proof.
   intros A compare lt C m n.
@@ -149,7 +149,7 @@ Theorem specification
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     compare m n = Comparison.Gt <-> lt n m.
 Proof.
   intros A compare lt C m n.
@@ -183,7 +183,7 @@ Theorem specification
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     compare m n = Comparison.Eq <-> m = n.
 Proof.
   intros A compare lt C m n.
@@ -197,7 +197,7 @@ Theorem reflection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     eq compare m n = true <-> m = n.
 Proof.
   intros A compare lt C m n.
@@ -222,7 +222,7 @@ Theorem refutation
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     eq compare m n = false <-> ~ (m = n).
 Proof.
   intros A compare lt C m n.
@@ -266,7 +266,7 @@ Theorem irreflexivity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (n : A) .
+      (n : A),
     ~ (lt n n).
 Proof.
   intros A compare lt C n.
@@ -283,7 +283,7 @@ Theorem asymmetry
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     lt m n -> ~ (lt n m).
 Proof.
   intros A compare lt C m n h1.
@@ -302,7 +302,7 @@ Theorem trichotomy
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     lt m n \/ m = n \/ lt n m.
 Proof.
   intros A compare lt C m n.
@@ -323,7 +323,7 @@ Theorem weakening
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     lt m n -> LessOrEqual lt m n.
 Proof.
   intros A compare lt C m n h.
@@ -340,7 +340,7 @@ Theorem negation
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     ~ (lt m n) <-> LessOrEqual lt n m.
 Proof.
   intros A compare lt C m n.
@@ -367,7 +367,7 @@ Theorem reflection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     Comparable.lt compare m n = true <-> lt m n.
 Proof.
   intros A compare lt C m n.
@@ -400,7 +400,7 @@ Theorem refutation
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     Comparable.lt compare m n = false <-> LessOrEqual lt n m.
 Proof.
   intros A compare lt C m n.
@@ -437,7 +437,7 @@ Theorem complement
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     Comparable.lt compare m n = Bool.negate (le compare n m).
 Proof.
   intros A compare lt C m n.
@@ -452,7 +452,7 @@ Theorem transposition
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     gt compare m n = Comparable.lt compare n m.
 Proof.
   intros A compare lt C m n.
@@ -469,7 +469,7 @@ Theorem reflexivity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (n : A) .
+      (n : A),
     LessOrEqual lt n n.
 Proof.
   intros A compare lt C n.
@@ -483,7 +483,7 @@ Theorem antisymmetry
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     LessOrEqual lt m n -> LessOrEqual lt n m -> m = n.
 Proof.
   intros A compare lt C m n h1 h2.
@@ -505,7 +505,7 @@ Theorem transitivity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (m : A) (n : A) .
+      (l : A) (m : A) (n : A),
     LessOrEqual lt l m -> LessOrEqual lt m n -> LessOrEqual lt l n.
 Proof.
   intros A compare lt C l m n h1 h2.
@@ -529,7 +529,7 @@ Theorem transitivity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      {l : A} {m : A} {n : A} .
+      {l : A} {m : A} {n : A},
     LessOrEqual lt l m -> lt m n -> lt l n.
 Proof.
   intros A compare lt C l m n h k.
@@ -550,7 +550,7 @@ Theorem transitivity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      {l : A} {m : A} {n : A} .
+      {l : A} {m : A} {n : A},
     lt l m -> LessOrEqual lt m n -> lt l n.
 Proof.
   intros A compare lt C l m n h k.
@@ -571,7 +571,7 @@ Theorem totality
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     LessOrEqual lt m n \/ LessOrEqual lt n m.
 Proof.
   intros A c lt C m n.
@@ -590,7 +590,7 @@ Theorem reflection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     le compare m n = true <-> LessOrEqual lt m n.
 Proof.
   intros A compare lt C m n.
@@ -630,7 +630,7 @@ Theorem refutation
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     le compare m n = false <-> lt n m.
 Proof.
   intros A compare lt C m n.
@@ -662,7 +662,7 @@ Theorem transposition
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     ge compare m n = le compare n m.
 Proof.
   intros A compare lt C m n.
@@ -681,7 +681,7 @@ Theorem specification
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     min compare m n = m <-> LessOrEqual lt m n.
 Proof.
   intros A compare lt C m n.
@@ -715,7 +715,7 @@ Lemma projection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (r : A) .
+      (l : A) (r : A),
     LessOrEqual lt (min compare l r) l.
 Proof.
   intros A compare lt C l r.
@@ -725,7 +725,7 @@ Proof.
   - ipso (disjoin (refl l), _).
   - ipso (disjoin (refl l), _).
   - ipso (disjoin _, (modus aequans
-                         (comparison.strict.transposition.specification l r), c)).
+                        (comparison.strict.transposition.specification l r), c)).
 Qed.
 
 End left. (* minimum.left *)
@@ -738,7 +738,7 @@ Lemma projection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (r : A) .
+      (l : A) (r : A),
     LessOrEqual lt (min compare l r) r.
 Proof.
   intros A compare lt C l r.
@@ -760,7 +760,7 @@ Theorem universality
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (k : A) (m : A) (n : A) .
+      (k : A) (m : A) (n : A),
     LessOrEqual lt k m -> LessOrEqual lt k n -> LessOrEqual lt k (min compare m n).
 Proof.
   intros A c lt C k m n h1 h2.
@@ -777,17 +777,17 @@ Theorem commutativity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     min compare m n = min compare n m.
 Proof.
   intros A c lt C m n.
   ipso (order.antisymmetry (min c m n) (min c n m)
           (minimum.universality
-             (min c m n) n m
-             (minimum.right.projection m n) (minimum.left.projection m n))
+            (min c m n) n m
+            (minimum.right.projection m n) (minimum.left.projection m n))
           (minimum.universality
-             (min c n m) m n
-             (minimum.right.projection n m) (minimum.left.projection n m))).
+            (min c n m) m n
+            (minimum.right.projection n m) (minimum.left.projection n m))).
 Qed.
 
 (* minimum.associativity *)
@@ -796,7 +796,7 @@ Theorem associativity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (m : A) (n : A) .
+      (l : A) (m : A) (n : A),
     min compare (min compare l m) n = min compare l (min compare m n).
 Proof.
   intros A c lt C l m n.
@@ -805,16 +805,16 @@ Proof.
     ipso (minimum.universality
             (min c (min c l m) n) l (min c m n)
             (order.transitivity
-               (min c (min c l m) n) (min c l m) l
-               (minimum.left.projection (min c l m) n)
-               (minimum.left.projection l m))
+              (min c (min c l m) n) (min c l m) l
+              (minimum.left.projection (min c l m) n)
+              (minimum.left.projection l m))
             (minimum.universality
-               (min c (min c l m) n) m n
-               (order.transitivity
+              (min c (min c l m) n) m n
+              (order.transitivity
                   (min c (min c l m) n) (min c l m) m
                   (minimum.left.projection (min c l m) n)
                   (minimum.right.projection l m))
-               (minimum.right.projection
+              (minimum.right.projection
                   (min c l m) n))).
   }
   lemma back : LessOrEqual &lt (min &c &l (min &c &m &n)) (min &c (min &c &l &m) &n).
@@ -824,18 +824,18 @@ Proof.
             (min c l m)
             n
             (minimum.universality
-               (min c l (min c m n)) l m
-               (minimum.left.projection
+              (min c l (min c m n)) l m
+              (minimum.left.projection
                   l
                   (min c m n))
-               (order.transitivity
+              (order.transitivity
                   (min c l (min c m n)) (min c m n) m
                   (minimum.right.projection l (min c m n))
                   (minimum.left.projection m n)))
             (order.transitivity
-               (min c l (min c m n)) (min c m n) n
-               (minimum.right.projection l (min c m n))
-               (minimum.right.projection m n))).
+              (min c l (min c m n)) (min c m n) n
+              (minimum.right.projection l (min c m n))
+              (minimum.right.projection m n))).
   }
   ipso (order.antisymmetry
           (min c (min c l m) n)
@@ -849,7 +849,7 @@ Theorem idempotence
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (n : A) .
+      (n : A),
     min compare n n = n.
 Proof.
   intros A c lt C n.
@@ -869,7 +869,7 @@ Theorem specification
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     max compare m n = m <-> LessOrEqual lt n m.
 Proof.
   intros A compare lt C m n.
@@ -883,7 +883,7 @@ Proof.
       modus aequans s, c |- e'.
       ipso (disjoin (symm e'), _).
     + ipso (disjoin _, (modus aequans
-                           (comparison.strict.transposition.specification m n), c)).
+                          (comparison.strict.transposition.specification m n), c)).
   - intro h.
     match (compare m n) with | | | end |- c.
     + match h with | e | gt end.
@@ -903,7 +903,7 @@ Lemma injection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (r : A) .
+      (l : A) (r : A),
     LessOrEqual lt l (max compare l r).
 Proof.
   intros A compare lt C l r.
@@ -926,7 +926,7 @@ Lemma injection
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (r : A) .
+      (l : A) (r : A),
     LessOrEqual lt r (max compare l r).
 Proof.
   intros A compare lt C l r.
@@ -938,7 +938,7 @@ Proof.
     modus aequans s, c |- e.
     ipso (disjoin (symm e), _).
   - ipso (disjoin _, (modus aequans
-                         (comparison.strict.transposition.specification l r), c)).
+                        (comparison.strict.transposition.specification l r), c)).
 Qed.
 
 End right. (* maximum.right *)
@@ -950,7 +950,7 @@ Theorem universality
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
       (k : A)
-      (m : A) (n : A) .
+      (m : A) (n : A),
     LessOrEqual lt m k -> LessOrEqual lt n k -> LessOrEqual lt (max compare m n) k.
 Proof.
   intros A c lt C k m n h1 h2.
@@ -967,17 +967,17 @@ Theorem commutativity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (m : A) (n : A) .
+      (m : A) (n : A),
     max compare m n = max compare n m.
 Proof.
   intros A c lt C m n.
   ipso (order.antisymmetry (max c m n) (max c n m)
           (maximum.universality
-             (max c n m) m n
-             (maximum.right.injection n m) (maximum.left.injection n m))
+            (max c n m) m n
+            (maximum.right.injection n m) (maximum.left.injection n m))
           (maximum.universality
-             (max c m n) n m
-             (maximum.right.injection m n) (maximum.left.injection m n))).
+            (max c m n) n m
+            (maximum.right.injection m n) (maximum.left.injection m n))).
 Qed.
 
 (* maximum.associativity *)
@@ -986,7 +986,7 @@ Theorem associativity
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (l : A) (m : A) (n : A) .
+      (l : A) (m : A) (n : A),
     max compare (max compare l m) n = max compare l (max compare m n).
 Proof.
   intros A c lt C l m n.
@@ -997,17 +997,17 @@ Proof.
             (max c l m)
             n
             (maximum.universality
-               (max c l (max c m n)) l m
-               (maximum.left.injection
+              (max c l (max c m n)) l m
+              (maximum.left.injection
                   l (max c m n))
-               (order.transitivity
+              (order.transitivity
                   m (max c m n) (max c l (max c m n))
                   (maximum.left.injection m n)
                   (maximum.right.injection l (max c m n))))
             (order.transitivity
-               n (max c m n) (max c l (max c m n))
-               (maximum.right.injection m n)
-               (maximum.right.injection l (max c m n)))).
+              n (max c m n) (max c l (max c m n))
+              (maximum.right.injection m n)
+              (maximum.right.injection l (max c m n)))).
   }
   lemma back : LessOrEqual &lt (max &c &l (max &c &m &n)) (max &c (max &c &l &m) &n).
   {
@@ -1015,17 +1015,17 @@ Proof.
             (max c (max c l m) n)
             l (max c m n)
             (order.transitivity
-               l (max c l m) (max c (max c l m) n)
-               (maximum.left.injection l m)
-               (maximum.left.injection (max c l m)
-               n))
+              l (max c l m) (max c (max c l m) n)
+              (maximum.left.injection l m)
+              (maximum.left.injection (max c l m)
+              n))
             (maximum.universality
-               (max c (max c l m) n) m n
-               (order.transitivity
+              (max c (max c l m) n) m n
+              (order.transitivity
                   m (max c l m) (max c (max c l m) n)
                   (maximum.right.injection l m)
                   (maximum.left.injection (max c l m) n))
-               (maximum.right.injection
+              (maximum.right.injection
                   (max c l m) n))).
   }
   ipso (order.antisymmetry
@@ -1040,7 +1040,7 @@ Theorem idempotence
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
       {C : Comparable compare lt}
-      (n : A) .
+      (n : A),
     max compare n n = n.
 Proof.
   intros A c lt C n.
@@ -1067,27 +1067,27 @@ Context
 #[export] Instance strict_partial_order
   : StrictPartialOrder lt :=
   {| StrictPartialOrder.irreflexivity :=
-       {| Irreflexive.irreflexivity := Comparable.order.strict.irreflexivity |}
+      {| Irreflexive.irreflexivity := Comparable.order.strict.irreflexivity |}
    ; StrictPartialOrder.transitivity  :=
-       {| Transitive.transitivity   := Comparable.transitivity |} |}.
+      {| Transitive.transitivity   := Comparable.transitivity |} |}.
 
 #[export] Instance strict_total_order
   : StrictTotalOrder lt :=
   {| StrictTotalOrder.strict_partial_order := strict_partial_order
    ; StrictTotalOrder.trichotomy           :=
-       {| Trichotomous.trichotomy := Comparable.order.strict.trichotomy |} |}.
+      {| Trichotomous.trichotomy := Comparable.order.strict.trichotomy |} |}.
 
 #[export] Instance total_order
   : TotalOrder (Comparable.LessOrEqual lt) :=
   {| TotalOrder.partial_order :=
-       {| PartialOrder.reflexivity :=
+      {| PartialOrder.reflexivity :=
             {| Reflexive.reflexivity      := Comparable.order.reflexivity |}
-        ; PartialOrder.antisymmetry :=
+       ; PartialOrder.antisymmetry :=
             {| Antisymmetric.antisymmetry := Comparable.order.antisymmetry |}
-        ; PartialOrder.transitivity :=
+       ; PartialOrder.transitivity :=
             {| Transitive.transitivity    := Comparable.order.transitivity |} |}
    ; TotalOrder.totality :=
-       {| Total.totality := Comparable.order.totality |} |}.
+      {| Total.totality := Comparable.order.totality |} |}.
 
 (* An ordered type tells its values apart by [Comparable.eq]. *)
 #[export] Instance discernible

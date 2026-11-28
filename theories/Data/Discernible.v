@@ -14,7 +14,7 @@ Module Discernible. (* Discernible *)
  *)
 Class T {A : Type} (test : A -> A -> Bool) : Prop :=
   { reflection
-    : forall (a : A) (b : A) .
+    : forall (a : A) (b : A),
       test a b = true <-> a = b }.
 
 Abbreviation Discernible := T.
@@ -22,22 +22,22 @@ Abbreviation Discernible := T.
 (* [true] when [a] and [b] are equal. [test] is found through its instance
  * when it is left out, and is written [(test := t)] when it is given.
  *)
-(* [forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} . A -> A -> Bool] *)
+(* [forall {A : Type} {test : A -> A -> Bool} {D : Discernible test}, A -> A -> Bool] *)
 Definition equivalent := fun {A : Type} {test : A -> A -> Bool} {D : Discernible test}
-  (a : A) (b : A) .
+                          (a : A) (b : A) .
   test a b.
 
 (* [true] when [a] and [b] differ, the opposite of [equivalent]. *)
-(* [forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} . A -> A -> Bool] *)
+(* [forall {A : Type} {test : A -> A -> Bool} {D : Discernible test}, A -> A -> Bool] *)
 Definition discern := fun {A : Type} {test : A -> A -> Bool} {D : Discernible test}
-  (a : A) (b : A) .
+                        (a : A) (b : A) .
   Bool.negate (test a b).
 
 Module equivalence. (* equivalence *)
 
 (* equivalence.reflection *)
 Theorem reflection
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A),
       equivalent a b = true <-> a = b.
 Proof.
   intros A test D a b.
@@ -47,7 +47,7 @@ Qed.
 
 (* equivalence.reflexivity *)
 Theorem reflexivity
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A),
       equivalent a a = true.
 Proof.
   intros A test D a.
@@ -56,7 +56,7 @@ Qed.
 
 (* equivalence.refutation *)
 Theorem refutation
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A),
       equivalent a b = false <-> ~ (a = b).
 Proof.
   intros A test D a b.
@@ -79,7 +79,7 @@ Qed.
 
 (* equivalence.symmetry *)
 Theorem symmetry
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A),
       equivalent a b = equivalent b a.
 Proof.
   intros A test D a b.
@@ -102,7 +102,7 @@ Module discernment. (* discernment *)
 
 (* discernment.complement *)
 Theorem complement
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A),
       discern a b = Bool.negate (equivalent a b).
 Proof.
   intros A test D a b.
@@ -112,7 +112,7 @@ Qed.
 
 (* discernment.reflection *)
 Theorem reflection
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A),
       discern a b = true <-> ~ (a = b).
 Proof.
   intros A test D a b.
@@ -134,7 +134,7 @@ Qed.
 
 (* discernment.refutation *)
 Theorem refutation
-  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A) .
+  : forall {A : Type} {test : A -> A -> Bool} {D : Discernible test} (a : A) (b : A),
       discern a b = false <-> a = b.
 Proof.
   intros A test D a b.

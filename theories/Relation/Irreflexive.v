@@ -9,7 +9,7 @@ Module Irreflexive. (* Irreflexive *)
 
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { irreflexivity
-    : forall (x : A) . ~ R x x }.
+    : forall (x : A), ~ R x x }.
 
 Abbreviation Irreflexive := T.
 

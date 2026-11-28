@@ -15,15 +15,15 @@ Module WellFounded. (* WellFounded *)
 
 (* [R] is well founded when every point is accessible. *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
-  { accessibility : forall (x : A) . Accessible R x }.
+  { accessibility : forall (x : A), Accessible R x }.
 
 Abbreviation WellFounded := T.
 
 (* What a definition by descent is written with: one step, answering at [x]
  * from the answers below [x], together with [R]'s well foundedness.
  *)
-(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R} .
- *    Descent.Step R P -> (forall (x : A) . P x)]
+(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R},
+ *    Descent.Step R P -> (forall (x : A), P x)]
  *)
 Definition recursion :=
   fun {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R}
@@ -35,9 +35,9 @@ Module recursion. (* recursion *)
 (* recursion.unfolding *)
 Theorem unfolding
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R}
-      {step : Descent.Step R P} .
+      {step : Descent.Step R P},
       Descent.Extensional step ->
-      forall (x : A) .
+      forall (x : A),
         recursion step x
       = step x (fun (y : A) (r : R y x) . recursion step y).
 Proof.
@@ -45,7 +45,7 @@ Proof.
   simpl recursion in |- *.
   leibniz (Accessible.recursion.unfolding step x (accessibility x)) in |- *.
   lemma pointwise
-    : forall (y : &A) (r : &R y &x) .
+    : forall (y : &A) (r : &R y &x),
         Accessible.recursion &step y (Accessible.descend (accessibility &x) r)
         = Accessible.recursion &step y (accessibility y).
   {
@@ -66,20 +66,20 @@ Module induced. (* induced *)
 (* If [f x] is accessible under [R], then [x] is accessible under
  * [Induced R f].
  *)
-(* [forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B} .
+(* [forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
  *    (Accessible R b) ->
- *    (forall (x : A) . R (f x) b -> Accessible (Induced R f) x)]
+ *    (forall (x : A), R (f x) b -> Accessible (Induced R f) x)]
  *)
 (* induced.accessibility *)
 Theorem accessibility
-  : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B} .
+  : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
       (Accessible R b) ->
-      (forall (x : A) . R (f x) b -> Accessible (Induced R f) x).
+      (forall (x : A), R (f x) b -> Accessible (Induced R f) x).
 Proof.
   intros A B R f b a.
   lemma descent
     : Descent.Step &R
-        (fun (c : &B) . forall (x : &A) . &R (&f x) c -> Accessible (Induced &R &f) x).
+        (fun (c : &B) . forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
   {
     intros c recurse x r.
     ipso (Accessible.introduction
@@ -93,14 +93,14 @@ End induced. (* induced *)
 (* Well foundedness follows, being accessibility at every point. *)
 (* WellFounded.induced *)
 Theorem induced
-  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B) .
+  : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       WellFounded R -> WellFounded (Induced R f).
 Proof.
   intros A B R f W.
   ipso {| accessibility :=
-             fun (x : A) .
-               Accessible.introduction
-                 (fun (y : A) (s : Induced R f y x) .
+            fun (x : A) .
+              Accessible.introduction
+                (fun (y : A) (s : Induced R f y x) .
                     induced.accessibility (accessibility (f x)) y
                                           (Induced.elimination s)) |}.
 Qed.

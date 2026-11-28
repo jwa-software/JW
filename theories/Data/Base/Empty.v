@@ -22,14 +22,14 @@ Abbreviation Empty := T.
  * has no branch, and that is the whole proof: there is no [e] to prove
  * anything about.
  *)
-(* [forall (P : Empty -> Prop) (e : Empty) . P e] *)
+(* [forall (P : Empty -> Prop) (e : Empty), P e] *)
 Definition induction
-  : forall (P : Empty -> Prop) (e : Empty) . P e
+  : forall (P : Empty -> Prop) (e : Empty), P e
   := fun (P : Empty -> Prop) (e : Empty) .
-       match e with | end.
+      match e with | end.
 
 (* From nothing, anything: the [Type]-level counterpart of [Falsum.elimination]. *)
-(* [forall (A : Type) . Empty -> A] *)
+(* [forall (A : Type), Empty -> A] *)
 Definition elimination := fun (A : Type) (e : Empty) .
   match e return A with | end.
 
@@ -47,7 +47,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (e1 : Empty) (e2 : Empty) . test e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Empty) (e2 : Empty), test e1 e2 = true <-> e1 = e2.
 Proof.
   intros e1 e2.
   ex &e1 quodlibet.

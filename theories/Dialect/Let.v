@@ -84,7 +84,7 @@ Ltac2 value_of (x : ident) : Std.clause :=
 Ltac2 let_refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 (* Rocq's own [Not convertible.] names neither the value nor the types, so
  * it is replaced. <e> is the value as the step wrote it; <x> holds it, under
@@ -286,7 +286,7 @@ Ltac2 set_definition
   (x : ident) (e : constr) (set_under : ident -> unit) (typed : constr option) :=
   let bind y :=
     (set_under y;
-     match typed with Some t => retype "let" e y t | None => () end) in
+      match typed with Some t => retype "let" e y t | None => () end) in
   if is_in_context x
   then (let y := Fresh.in_goal x in bind y; shadow_with x y)
   else bind x.
@@ -323,31 +323,31 @@ Ltac2 let_in
       if everywhere
       then
         (if Constr.equal goal_before (Control.goal ())
-         then
-           if List.for_all
+          then
+            if List.for_all
                 (fun h => match h with (y, body, type) => same_entry (Some (body, type)) (entry y) end)
                 context_before
-           then
-             let_refuse [Message.of_string "let: "; Message.of_constr e;
-                         Message.of_string " occurs nowhere, neither in the context nor in the goal"]
-           else ()
-         else ())
+            then
+              let_refuse [Message.of_string "let: "; Message.of_constr e;
+                        Message.of_string " occurs nowhere, neither in the context nor in the goal"]
+            else ()
+          else ())
       else
         (List.iter
-           (fun p =>
-             match p with
-             | (h, entry_before) =>
-                 if same_entry entry_before (entry h)
-                 then does_not_occur (Message.of_ident h)
-                 else ()
-             end)
-           before;
-         if goal
-         then
-           (if Constr.equal goal_before (Control.goal ())
-            then does_not_occur (Message.of_string "the goal")
-            else ())
-         else ()))
+          (fun p =>
+            match p with
+            | (h, entry_before) =>
+                if same_entry entry_before (entry h)
+                then does_not_occur (Message.of_ident h)
+                else ()
+            end)
+          before;
+          if goal
+          then
+            (if Constr.equal goal_before (Control.goal ())
+              then does_not_occur (Message.of_string "the goal")
+              else ())
+          else ()))
   end.
 
 Ltac2 hypothesis_at (h : ident) (n : int) : Std.clause :=
@@ -395,16 +395,16 @@ Ltac2 let_at
                                 Message.of_string " is not in the context"]
                 | Some before =>
                     (set_definition x e (set_at (hypothesis_at h n) (Message.of_ident h)) typed;
-                     if same_entry (Some before) (entry h)
-                     then no_occurrence (Message.of_ident h)
-                     else ())
+                      if same_entry (Some before) (entry h)
+                      then no_occurrence (Message.of_ident h)
+                      else ())
                 end
           | [] =>
               let before := Control.goal () in
               (set_definition x e (set_at (goal_at n) (Message.of_string "the goal")) typed;
-               if Constr.equal before (Control.goal ())
-               then no_occurrence (Message.of_string "the goal")
-               else ())
+                if Constr.equal before (Control.goal ())
+                then no_occurrence (Message.of_string "the goal")
+                else ())
           | _ => one_place ()
           end
     end.
@@ -504,29 +504,29 @@ Ltac2 let_fold (x : ident) (places : ident list * bool * bool) :=
                       Message.of_ident x]
       else
         (List.iter
-           (fun h =>
-             match entry h with
-             | None =>
-                 let_refuse [Message.of_string "let: "; Message.of_ident h;
-                             Message.of_string " is not in the context"]
-             | Some _ =>
-                 if Ident.equal h x
-                 then
-                   let_refuse [Message.of_string "let: "; Message.of_ident x;
-                               Message.of_string " cannot be folded into itself"]
-                 else if before h x
-                 then
-                   let_refuse [Message.of_string "let: "; Message.of_ident h;
-                               Message.of_string " stands before "; Message.of_ident x;
-                               Message.of_string " in the context, so it cannot name it"]
-                 else if fold_in_hypothesis x body h
-                 then ()
-                 else does_not_occur (Message.of_ident h)
-             end)
-           hs;
-         if goal
-         then (if fold_in_goal x body then () else does_not_occur (Message.of_string "the goal"))
-         else ())
+          (fun h =>
+            match entry h with
+            | None =>
+                let_refuse [Message.of_string "let: "; Message.of_ident h;
+                            Message.of_string " is not in the context"]
+            | Some _ =>
+                if Ident.equal h x
+                then
+                  let_refuse [Message.of_string "let: "; Message.of_ident x;
+                              Message.of_string " cannot be folded into itself"]
+                else if before h x
+                then
+                  let_refuse [Message.of_string "let: "; Message.of_ident h;
+                              Message.of_string " stands before "; Message.of_ident x;
+                              Message.of_string " in the context, so it cannot name it"]
+                else if fold_in_hypothesis x body h
+                then ()
+                else does_not_occur (Message.of_ident h)
+            end)
+          hs;
+          if goal
+          then (if fold_in_goal x body then () else does_not_occur (Message.of_string "the goal"))
+          else ())
   end.
 
 (* The typed forms read <T> first and <e> against it, through [read_as]. *)

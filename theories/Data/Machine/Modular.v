@@ -34,24 +34,24 @@ Parameter zero
 Parameter one
   : to_b0 One = 1%b0.
 Parameter boundedness
-  : forall (x : T) . (to_b0 x < Bin0.Positive modulus)%b0.
+  : forall (x : T), (to_b0 x < Bin0.Positive modulus)%b0.
 Parameter injectivity
-  : forall {x : T} {y : T} . to_b0 x = to_b0 y -> x = y.
+  : forall {x : T} {y : T}, to_b0 x = to_b0 y -> x = y.
 Parameter addition
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 (add x y)
-       = (to_b0 x + to_b0 y) %. modulus)%b0.
+        = (to_b0 x + to_b0 y) %. modulus)%b0.
 Parameter subtraction
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       ((to_b0 (sub x y) + to_b0 y) %. modulus
-       = to_b0 x)%b0.
+        = to_b0 x)%b0.
 Parameter negation
-  : forall (x : T) .
+  : forall (x : T),
       ((to_b0 (negate x) + to_b0 x) %. modulus = 0)%b0.
 Parameter multiplication
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 (mul x y)
-       = (to_b0 x * to_b0 y) %. modulus)%b0.
+        = (to_b0 x * to_b0 y) %. modulus)%b0.
 
 End conversion. (* conversion *)
 
@@ -82,7 +82,7 @@ Module addition. (* addition *)
 
 (* addition.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T) . (x + y) + z = x + (y + z).
+  : forall (x : W.T) (y : W.T) (z : W.T), (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
   lemma facto : W.to_b0 ((&x + &y) + &z) = W.to_b0 (&x + (&y + &z)).
@@ -107,7 +107,7 @@ Proof.
 Qed.
 
 (* addition.commutativity *)
-Theorem commutativity : forall (x : W.T) (y : W.T) . x + y = y + x.
+Theorem commutativity : forall (x : W.T) (y : W.T), x + y = y + x.
 Proof.
   intros x y.
   lemma facto : W.to_b0 (&x + &y) = W.to_b0 (&y + &x).
@@ -123,7 +123,7 @@ Proof.
 Qed.
 
 (* addition.identity *)
-Theorem identity : forall (x : W.T) . (W.Zero + x = x) /\ (x + W.Zero = x).
+Theorem identity : forall (x : W.T), (W.Zero + x = x) /\ (x + W.Zero = x).
 Proof.
   intros x.
   lemma left : W.Zero + &x = &x.
@@ -149,7 +149,7 @@ Proof.
 Qed.
 
 (* addition.inverse *)
-Theorem inverse : forall (x : W.T) . (- x + x = W.Zero) /\ (x + - x = W.Zero).
+Theorem inverse : forall (x : W.T), (- x + x = W.Zero) /\ (x + - x = W.Zero).
 Proof.
   intros x.
   lemma left : - &x + &x = W.Zero.
@@ -177,7 +177,7 @@ Module inversion. (* addition.inversion *)
  * modulo [W.modulus], as the other laws are.
  *)
 (* addition.inversion.subtraction *)
-Theorem subtraction : forall (x : W.T) (y : W.T) . (x - y) + y = x.
+Theorem subtraction : forall (x : W.T) (y : W.T), (x - y) + y = x.
 Proof.
   intros x y.
   lemma facto : W.to_b0 ((&x - &y) + &y) = W.to_b0 &x.
@@ -196,7 +196,7 @@ Module subtraction. (* subtraction *)
 
 (* Adding [- y] to both sides of [addition.inversion.subtraction]. *)
 (* subtraction.specification *)
-Theorem specification : forall (x : W.T) (y : W.T) . x - y = x + (- y).
+Theorem specification : forall (x : W.T) (y : W.T), x - y = x + (- y).
 Proof.
   intros x y.
   let proof shifted : ((&x - &y) + &y) + (- &y) = &x + (- &y)
@@ -210,7 +210,7 @@ Qed.
 Module inversion. (* subtraction.inversion *)
 
 (* subtraction.inversion.addition *)
-Theorem addition : forall (x : W.T) (y : W.T) . (x + y) - y = x.
+Theorem addition : forall (x : W.T) (y : W.T), (x + y) - y = x.
 Proof.
   intros x y.
   match (addition.inverse &y) with | _ r end.
@@ -229,7 +229,7 @@ End inversion. (* subtraction.inversion *)
 Module right. (* subtraction.right *)
 
 (* subtraction.right.identity *)
-Theorem identity : forall (x : W.T) . x - W.Zero = x.
+Theorem identity : forall (x : W.T), x - W.Zero = x.
 Proof.
   intros x.
   match (addition.identity (&x - W.Zero)) with | _ i end.
@@ -240,7 +240,7 @@ Qed.
 End right. (* subtraction.right *)
 
 (* subtraction.annihilation *)
-Theorem annihilation : forall (x : W.T) . x - x = W.Zero.
+Theorem annihilation : forall (x : W.T), x - x = W.Zero.
 Proof.
   intros x.
   match (addition.inverse &x) with | _ r end.
@@ -254,7 +254,7 @@ Module multiplication. (* multiplication *)
 
 (* multiplication.associativity *)
 Theorem associativity
-  : forall (x : W.T) (y : W.T) (z : W.T) . (x * y) * z = x * (y * z).
+  : forall (x : W.T) (y : W.T) (z : W.T), (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
   lemma facto : W.to_b0 ((&x * &y) * &z) = W.to_b0 (&x * (&y * &z)).
@@ -279,7 +279,7 @@ Proof.
 Qed.
 
 (* multiplication.commutativity *)
-Theorem commutativity : forall (x : W.T) (y : W.T) . x * y = y * x.
+Theorem commutativity : forall (x : W.T) (y : W.T), x * y = y * x.
 Proof.
   intros x y.
   lemma facto : W.to_b0 (&x * &y) = W.to_b0 (&y * &x).
@@ -295,7 +295,7 @@ Proof.
 Qed.
 
 (* multiplication.identity *)
-Theorem identity : forall (x : W.T) . (W.One * x = x) /\ (x * W.One = x).
+Theorem identity : forall (x : W.T), (W.One * x = x) /\ (x * W.One = x).
 Proof.
   intros x.
   lemma left : W.One * &x = &x.
@@ -321,7 +321,7 @@ Proof.
 Qed.
 
 (* multiplication.annihilation *)
-Theorem annihilation : forall (x : W.T) . (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
+Theorem annihilation : forall (x : W.T), (W.Zero * x = W.Zero) /\ (x * W.Zero = W.Zero).
 Proof.
   intros x.
   lemma right : &x * W.Zero = W.Zero.
@@ -359,7 +359,7 @@ Module over. (* multiplication.left.distributivity.over *)
 
 (* multiplication.left.distributivity.over.addition *)
 Theorem addition
-  : forall (x : W.T) (y : W.T) (z : W.T) . x * (y + z) = (x * y) + (x * z).
+  : forall (x : W.T) (y : W.T) (z : W.T), x * (y + z) = (x * y) + (x * z).
 Proof.
   intros x y z.
   lemma facto : W.to_b0 (&x * (&y + &z)) = W.to_b0 ((&x * &y) + (&x * &z)).
@@ -398,7 +398,7 @@ End distributivity. (* multiplication.left.distributivity *)
  * the inverse of [x * y].
  *)
 (* multiplication.left.negation *)
-Theorem negation : forall (x : W.T) (y : W.T) . (- x) * y = - (x * y).
+Theorem negation : forall (x : W.T) (y : W.T), (- x) * y = - (x * y).
 Proof.
   intros x y.
   lemma sum : (- &x) * &y + &x * &y = W.Zero.
@@ -432,7 +432,7 @@ Module over. (* multiplication.right.distributivity.over *)
 
 (* multiplication.right.distributivity.over.addition *)
 Theorem addition
-  : forall (x : W.T) (y : W.T) (z : W.T) . (y + z) * x = (y * x) + (z * x).
+  : forall (x : W.T) (y : W.T) (z : W.T), (y + z) * x = (y * x) + (z * x).
 Proof.
   intros x y z.
   leibniz
@@ -448,7 +448,7 @@ End over. (* multiplication.right.distributivity.over *)
 End distributivity. (* multiplication.right.distributivity *)
 
 (* multiplication.right.negation *)
-Theorem negation : forall (x : W.T) (y : W.T) . x * (- y) = - (x * y).
+Theorem negation : forall (x : W.T) (y : W.T), x * (- y) = - (x * y).
 Proof.
   intros x y.
   leibniz
@@ -467,7 +467,7 @@ Module over. (* multiplication.distributivity.over *)
 
 (* multiplication.distributivity.over.addition *)
 Theorem addition
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
 Proof.
   intros x y z.

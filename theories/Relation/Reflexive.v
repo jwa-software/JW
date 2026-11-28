@@ -9,7 +9,7 @@ Module Reflexive. (* Reflexive *)
 
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { reflexivity
-    : forall (x : A) . R x x }.
+    : forall (x : A), R x x }.
 
 Abbreviation Reflexive := T.
 

@@ -189,7 +189,7 @@ Qed.
 Module flipping. (* flipping *)
 
 (* flipping.involution *)
-Theorem involution : forall (b : Bit) . ~. ~. b = b.
+Theorem involution : forall (b : Bit), ~. ~. b = b.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
@@ -201,7 +201,7 @@ Module conjunction. (* conjunction *)
 
 (* conjunction.associativity *)
 Theorem associativity
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit) .
+  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 &. b2) &. b3 = b1 &. (b2 &. b3).
 Proof.
   intros b1 b2 b3.
@@ -214,7 +214,7 @@ Qed.
 
 (* conjunction.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bit) (b2 : Bit) . b1 &. b2 = b2 &. b1.
+  : forall (b1 : Bit) (b2 : Bit), b1 &. b2 = b2 &. b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -225,7 +225,7 @@ Qed.
 
 (* conjunction.identity *)
 Theorem identity
-  : forall (b : Bit) . (One &. b = b) /\ (b &. One = b).
+  : forall (b : Bit), (One &. b = b) /\ (b &. One = b).
 Proof.
   intros b.
   divide et impera.
@@ -244,7 +244,7 @@ Module over. (* conjunction.left.distributivity.over *)
 
 (* conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit) .
+  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       b1 &. (b2 ^. b3) = (b1 &. b2) ^. (b1 &. b3).
 Proof.
   intros b1 b2 b3.
@@ -269,7 +269,7 @@ Module over. (* conjunction.right.distributivity.over *)
 
 (* conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit) .
+  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b2 ^. b3) &. b1 = (b2 &. b1) ^. (b3 &. b1).
 Proof.
   intros b1 b2 b3.
@@ -292,7 +292,7 @@ Module over. (* conjunction.distributivity.over *)
 
 (* conjunction.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit) .
+  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 &. (b2 ^. b3) = (b1 &. b2) ^. (b1 &. b3))
     /\ ((b2 ^. b3) &. b1 = (b2 &. b1) ^. (b3 &. b1)).
 Proof.
@@ -312,7 +312,7 @@ Module disjunction. (* disjunction *)
 
 (* disjunction.associativity *)
 Theorem associativity
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit) .
+  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 |. b2) |. b3 = b1 |. (b2 |. b3).
 Proof.
   intros b1 b2 b3.
@@ -325,7 +325,7 @@ Qed.
 
 (* disjunction.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bit) (b2 : Bit) . b1 |. b2 = b2 |. b1.
+  : forall (b1 : Bit) (b2 : Bit), b1 |. b2 = b2 |. b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -336,7 +336,7 @@ Qed.
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (b : Bit) . (Zero |. b = b) /\ (b |. Zero = b).
+  : forall (b : Bit), (Zero |. b = b) /\ (b |. Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -353,7 +353,7 @@ Module sejunction. (* sejunction *)
 
 (* sejunction.associativity *)
 Theorem associativity
-  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit) .
+  : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 ^. b2) ^. b3 = b1 ^. (b2 ^. b3).
 Proof.
   intros b1 b2 b3.
@@ -366,7 +366,7 @@ Qed.
 
 (* sejunction.commutativity *)
 Theorem commutativity
-  : forall (b1 : Bit) (b2 : Bit) . b1 ^. b2 = b2 ^. b1.
+  : forall (b1 : Bit) (b2 : Bit), b1 ^. b2 = b2 ^. b1.
 Proof.
   intros b1 b2.
   match b1 with | Zero | One end;
@@ -377,7 +377,7 @@ Qed.
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (b : Bit) . (Zero ^. b = b) /\ (b ^. Zero = b).
+  : forall (b : Bit), (Zero ^. b = b) /\ (b ^. Zero = b).
 Proof.
   intros b.
   divide et impera.
@@ -389,7 +389,7 @@ Proof.
 Qed.
 
 (* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (b : Bit) . b ^. b = Zero.
+Theorem irreflexivity : forall (b : Bit), b ^. b = Zero.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
@@ -397,7 +397,7 @@ Qed.
 
 (* sejunction.inverse *)
 Theorem inverse
-  : forall (b : Bit) . (b ^. b = Zero) /\ (b ^. b = Zero).
+  : forall (b : Bit), (b ^. b = Zero) /\ (b ^. b = Zero).
 Proof.
   intros b.
   divide et impera; ipso (sejunction.irreflexivity b).
@@ -409,7 +409,7 @@ Module conversion. (* conversion *)
 
 (* conversion.retraction *)
 Theorem retraction
-  : forall (b : Bool) . to_bool (from_bool b) = b.
+  : forall (b : Bool), to_bool (from_bool b) = b.
 Proof.
   intros b.
   match b with | true | false end; simpl in |- *; quod idem est.
@@ -417,7 +417,7 @@ Qed.
 
 (* conversion.section *)
 Theorem section
-  : forall (b : Bit) . from_bool (to_bool b) = b.
+  : forall (b : Bit), from_bool (to_bool b) = b.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
@@ -425,7 +425,7 @@ Qed.
 
 (* conversion.carry *)
 Theorem carry
-  : forall (carry : Bit) (a : Bit) (b : Bit) .
+  : forall (carry : Bit) (a : Bit) (b : Bit),
       (to_nat0 carry + to_nat0 a + to_nat0 b
         = 2 * to_nat0 (pi_1 (add_with_carry carry a b))%product
           + to_nat0 (pi_2 (add_with_carry carry a b))%product)%n0.
@@ -447,7 +447,7 @@ Module carry. (* conversion.carry *)
 (* conversion.carry.propagation *)
 Theorem propagation
   : forall (carry : Bit) (a : Bit) (b : Bit)
-      (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0) .
+      (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
       (to_nat0 (pi_1 (add_with_carry carry a b))%product + x + y = m * o + s)%n0 ->
       (to_nat0 carry + (2 * x + to_nat0 a) + (2 * y + to_nat0 b)
         = (2 * m) * o + (2 * s + to_nat0 (pi_2 (add_with_carry carry a b))%product))%n0.
@@ -484,7 +484,7 @@ Qed.
  *)
 (* conversion.carry.conservation *)
 Theorem conservation
-  : forall (carry : Bit) (a : Bit) (b : Bit) .
+  : forall (carry : Bit) (a : Bit) (b : Bit),
       and (flip (xor a b)) (xor (pi_2 (add_with_carry carry a b))%product a) = Zero ->
       (to_nat0 a + to_nat0 b
         = to_nat0 (pi_1 (add_with_carry carry a b))%product
@@ -515,7 +515,7 @@ End carry. (* conversion.carry *)
 
 (* conversion.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (a : Bit) (b : Bit) .
+  : forall (borrow : Bit) (a : Bit) (b : Bit),
       (to_nat0 a + 2 * to_nat0 (pi_1 (sub_with_borrow borrow a b))%product
         = to_nat0 b + to_nat0 borrow
           + to_nat0 (pi_2 (sub_with_borrow borrow a b))%product)%n0.
@@ -538,7 +538,7 @@ Module borrow. (* conversion.borrow *)
 (* conversion.borrow.propagation *)
 Theorem propagation
   : forall (borrow : Bit) (a : Bit) (b : Bit)
-      (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0) .
+      (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
       (x + m * o = y + to_nat0 (pi_1 (sub_with_borrow borrow a b))%product + s)%n0 ->
       (2 * x + to_nat0 a + (2 * m) * o
         = 2 * y + to_nat0 b + to_nat0 borrow
@@ -584,7 +584,7 @@ End borrow. (* conversion.borrow *)
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {a : Bit} {b : Bit} . to_nat0 a = to_nat0 b -> a = b.
+  : forall {a : Bit} {b : Bit}, to_nat0 a = to_nat0 b -> a = b.
 Proof.
   intros a b e.
   match &a with | Zero | One end;
@@ -597,7 +597,7 @@ Proof.
 Qed.
 
 (* conversion.boundedness *)
-Theorem boundedness : forall (b : Bit) . (to_nat0 b < 2)%n0.
+Theorem boundedness : forall (b : Bit), (to_nat0 b < 2)%n0.
 Proof.
   intros b.
   simpl Nat0.LessThan in |- *.
@@ -617,7 +617,7 @@ Module boundedness. (* conversion.boundedness *)
  *)
 (* conversion.boundedness.propagation *)
 Theorem propagation
-  : forall (h : Nat0) (m : Nat0) (b : Bit) .
+  : forall (h : Nat0) (m : Nat0) (b : Bit),
       (h < m -> 2 * h + to_nat0 b < 2 * m)%n0.
 Proof.
   intros h m b e.
@@ -652,7 +652,7 @@ End boundedness. (* conversion.boundedness *)
 
 (* conversion.halving *)
 Theorem halving
-  : forall (h : Nat0) (b : Bit) .
+  : forall (h : Nat0) (b : Bit),
       (((2 * h + to_nat0 b) /. 2) = h /\ ((2 * h + to_nat0 b) %. 2) = to_nat0 b)%n0.
 Proof.
   intros h b.
@@ -673,7 +673,7 @@ Module halving. (* conversion.halving *)
 
 (* conversion.halving.injectivity *)
 Theorem injectivity
-  : forall {h : Nat0} {k : Nat0} {a : Bit} {b : Bit} .
+  : forall {h : Nat0} {k : Nat0} {a : Bit} {b : Bit},
       (2 * h + to_nat0 a = 2 * k + to_nat0 b)%n0 -> h = k /\ a = b.
 Proof.
   intros h k a b e.
@@ -707,7 +707,7 @@ Qed.
 
 (* conversion.binary.agreement *)
 Theorem agreement
-  : forall (b : Bit) . Bin0.to_nat0 (to_b0 b) = to_nat0 b.
+  : forall (b : Bit), Bin0.to_nat0 (to_b0 b) = to_nat0 b.
 Proof.
   intros b.
   match &b with | Zero | One end; simpl in |- *; quod idem est.
@@ -715,7 +715,7 @@ Qed.
 
 (* conversion.binary.injectivity *)
 Theorem injectivity
-  : forall {a : Bit} {b : Bit} . to_b0 a = to_b0 b -> a = b.
+  : forall {a : Bit} {b : Bit}, to_b0 a = to_b0 b -> a = b.
 Proof.
   intros a b e.
   match &a with | Zero | One end;
@@ -729,7 +729,7 @@ Qed.
 
 (* conversion.binary.carry *)
 Theorem carry
-  : forall (carry : Bit) (a : Bit) (b : Bit) .
+  : forall (carry : Bit) (a : Bit) (b : Bit),
       (to_b0 carry + to_b0 a + to_b0 b
         = 10 * to_b0 (pi_1 (add_with_carry carry a b))%product
           + to_b0 (pi_2 (add_with_carry carry a b))%product)%b0.
@@ -770,7 +770,7 @@ Module carry. (* conversion.binary.carry *)
 Theorem propagation
   : forall (carry : Bit) (a : Bit) (b : Bit)
       (x : Bin0) (y : Bin0) (m : Bin0) (o : Bin0)
-      (s : Bin0) .
+      (s : Bin0),
       (to_b0 (pi_1 (add_with_carry carry a b))%product + x + y
         = m * o + s)%b0 ->
       (to_b0 carry + (10 * x + to_b0 a) + (10 * y + to_b0 b)
@@ -832,7 +832,7 @@ Qed.
 (* [conversion.carry.conservation] for the value in [Bin0]. *)
 (* conversion.binary.carry.conservation *)
 Theorem conservation
-  : forall (carry : Bit) (a : Bit) (b : Bit) .
+  : forall (carry : Bit) (a : Bit) (b : Bit),
       and (flip (xor a b)) (xor (pi_2 (add_with_carry carry a b))%product a) = Zero ->
       (to_b0 a + to_b0 b
         = to_b0 (pi_1 (add_with_carry carry a b))%product
@@ -864,7 +864,7 @@ End carry. (* conversion.binary.carry *)
 
 (* conversion.binary.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (a : Bit) (b : Bit) .
+  : forall (borrow : Bit) (a : Bit) (b : Bit),
       (to_b0 a + 10 * to_b0 (pi_1 (sub_with_borrow borrow a b))%product
         = to_b0 b + to_b0 borrow
           + to_b0 (pi_2 (sub_with_borrow borrow a b))%product)%b0.
@@ -907,7 +907,7 @@ Module borrow. (* conversion.binary.borrow *)
 Theorem propagation
   : forall (borrow : Bit) (a : Bit) (b : Bit)
       (x : Bin0) (y : Bin0) (m : Bin0) (o : Bin0)
-      (s : Bin0) .
+      (s : Bin0),
       (x + m * o
         = y + to_b0 (pi_1 (sub_with_borrow borrow a b))%product + s)%b0 ->
       (10 * x + to_b0 a + (10 * m) * o
@@ -970,7 +970,7 @@ Qed.
 End borrow. (* conversion.binary.borrow *)
 
 (* conversion.binary.boundedness *)
-Theorem boundedness : forall (b : Bit) . (to_b0 b < 10)%b0.
+Theorem boundedness : forall (b : Bit), (to_b0 b < 10)%b0.
 Proof.
   intros b.
   lemma facto
@@ -989,7 +989,7 @@ Module boundedness. (* conversion.binary.boundedness *)
 (* [conversion.boundedness.propagation] for the value in [Bin0]. *)
 (* conversion.binary.boundedness.propagation *)
 Theorem propagation
-  : forall (h : Bin0) (m : Bin0) (b : Bit) .
+  : forall (h : Bin0) (m : Bin0) (b : Bit),
       (h < m -> 10 * h + to_b0 b < 10 * m)%b0.
 Proof.
   intros h m b e.
@@ -1021,7 +1021,7 @@ Module lower. (* conversion.binary.boundedness.lower *)
 (* A bit appended below a number at least [m] gives one at least [2 * m]. *)
 (* conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
-  : forall (h : Bin0) (m : Bin0) (b : Bit) .
+  : forall (h : Bin0) (m : Bin0) (b : Bit),
       (m <= h -> 10 * m <= 10 * h + to_b0 b)%b0.
 Proof.
   intros h m b e.
@@ -1075,7 +1075,7 @@ End boundedness. (* conversion.binary.boundedness *)
 (* [Bin0.halve] drops the bit appended last. *)
 (* conversion.binary.halving *)
 Theorem halving
-  : forall (h : Bin0) (b : Bit) .
+  : forall (h : Bin0) (b : Bit),
       Bin0.halve (10 * h + to_b0 b)%b0 = h.
 Proof.
   intros h b.
@@ -1100,7 +1100,7 @@ Module halving. (* conversion.binary.halving *)
 
 (* conversion.binary.halving.injectivity *)
 Theorem injectivity
-  : forall {h : Bin0} {k : Bin0} {a : Bit} {b : Bit} .
+  : forall {h : Bin0} {k : Bin0} {a : Bit} {b : Bit},
       (10 * h + to_b0 a = 10 * k + to_b0 b)%b0 ->
       h = k /\ a = b.
 Proof.
@@ -1131,7 +1131,7 @@ Module appending. (* conversion.binary.appending *)
  *)
 (* conversion.binary.appending.propagation *)
 Theorem propagation
-  : forall (v : Bin0) (c : Bin0) (p : Bin0) (t : Bin0) (a : Bit) .
+  : forall (v : Bin0) (c : Bin0) (p : Bin0) (t : Bin0) (a : Bit),
       v = (c * p + t)%b0 ->
       (10 * v + to_b0 a = c * (10 * p) + (10 * t + to_b0 a))%b0.
 Proof.
@@ -1161,7 +1161,7 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall (b1 : Bit) (b2 : Bit) . test b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bit) (b2 : Bit), test b1 b2 = true <-> b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1198,19 +1198,19 @@ Instance Bit_and_monoid
   : Monoid Bit.and 1%bit :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Bit.conjunction.associativity |}
-  ; Monoid.identity := Bit.conjunction.identity |}.
+   ; Monoid.identity := Bit.conjunction.identity |}.
 
 Instance Bit_or_monoid
   : Monoid Bit.or 0%bit :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Bit.disjunction.associativity |}
-  ; Monoid.identity := Bit.disjunction.identity |}.
+   ; Monoid.identity := Bit.disjunction.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid Bit.xor 0%bit :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := Bit.sejunction.associativity |}
-  ; Monoid.identity := Bit.sejunction.identity |}.
+   ; Monoid.identity := Bit.sejunction.identity |}.
 
 Instance Bit_and_commutative
   : Commutative Bit.and :=
@@ -1227,15 +1227,15 @@ Instance Bit_xor_commutative
 Instance Bit_xor_group
   : Group Bit.xor 0%bit (fun (b : Bit) . b) :=
   {| Group.monoid := Bit_xor_monoid
-  ; Group.inverse := Bit.sejunction.inverse |}.
+   ; Group.inverse := Bit.sejunction.inverse |}.
 
 Instance Bit_xor_abelian_group
   : AbelianGroup Bit.xor 0%bit (fun (b : Bit) . b) :=
   {| AbelianGroup.group := Bit_xor_group
-  ; AbelianGroup.commutative := Bit_xor_commutative |}.
+   ; AbelianGroup.commutative := Bit_xor_commutative |}.
 
 Instance Bit_ring
   : Ring Bit.xor 0%bit (fun (b : Bit) . b) Bit.and 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
-  ; Ring.monoid := Bit_and_monoid
-  ; Ring.distributivity := Bit.conjunction.distributivity.over.sejunction |}.
+   ; Ring.monoid := Bit_and_monoid
+   ; Ring.distributivity := Bit.conjunction.distributivity.over.sejunction |}.

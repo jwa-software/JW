@@ -20,21 +20,21 @@ Module Sized. (* Sized *)
  * to whichever class carries that operation, not here.
  *)
 Class T (F : Type -> Type) : Type :=
-  { cardinality : forall {A : Type} . F A -> Nat0 }.
+  { cardinality : forall {A : Type}, F A -> Nat0 }.
 
 Abbreviation Sized := T.
 
 (* [Bool]'s scope is opened for the [!] of [is_not_empty]. *)
 Local Open Scope jw_bool_scope.
 
-(* [forall {F : Type -> Type} {S : Sized F} {A : Type} . F A -> Bool] *)
+(* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
 Definition is_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) .
   match cardinality x with
   | Nat0.Zero       => true
   | Nat0.Positive _ => false
   end.
 
-(* [forall {F : Type -> Type} {S : Sized F} {A : Type} . F A -> Bool] *)
+(* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
 Definition is_not_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) . ! is_empty x.
 
 Module emptiness. (* emptiness *)
@@ -42,7 +42,7 @@ Module emptiness. (* emptiness *)
 (* emptiness.reflection *)
 Theorem reflection
   : forall {F : Type -> Type} {S : Sized F} {A : Type}
-      (x : F A) .
+      (x : F A),
       Assert (is_empty x) <-> cardinality x = Nat0.Zero.
 Proof.
   intros F S A x.
@@ -64,7 +64,7 @@ Module inhabitation. (* inhabitation *)
 
 (* inhabitation.reflection *)
 Theorem reflection
-  : forall {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) .
+  : forall {F : Type -> Type} {S : Sized F} {A : Type} (x : F A),
       Assert (is_not_empty x) <-> ~ (cardinality x = Nat0.Zero).
 Proof.
   intros F S A x.

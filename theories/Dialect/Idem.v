@@ -52,9 +52,9 @@ Ltac2 quod_idem_est () :=
           else
             idem_refuse
               (Message.concat (Message.of_string "the sides differ, ")
-                 (Message.concat (Message.of_constr a)
+                (Message.concat (Message.of_constr a)
                     (Message.concat (Message.of_string " and ")
-                       (Message.concat (Message.of_constr b)
+                      (Message.concat (Message.of_constr b)
                           (Message.of_string "; make them the same first")))))
         else not_an_equation ()
     | _ => not_an_equation ()

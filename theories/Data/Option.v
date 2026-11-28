@@ -22,7 +22,7 @@ Arguments Some {A} a.
 
 Abbreviation Option := T.
 
-(* [forall {A : Type} {B : Type} . (A -> B) -> Option A -> Option B] *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> Option A -> Option B] *)
 Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   match o return Option B with
   | None   => None
@@ -30,7 +30,7 @@ Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   end.
 
 (* The value held, or [d] when there is none. *)
-(* [forall {A : Type} . A -> Option A -> A] *)
+(* [forall {A : Type}, A -> Option A -> A] *)
 Definition unwrap_or := fun {A : Type} (d : A) (o : Option A) .
   match o with
   | None   => d
@@ -41,7 +41,7 @@ Definition unwrap_or := fun {A : Type} (d : A) (o : Option A) .
  * refutes [None = None], so no call reaches that branch and it answers by
  * eliminating [Falsum].
  *)
-(* [forall {A : Type} (o : Option A) . ~ (o = None) -> A] *)
+(* [forall {A : Type} (o : Option A), ~ (o = None) -> A] *)
 Definition unwrap := fun {A : Type} (o : Option A) .
   match o as p return ~ (p = None) -> A with
   | None   => fun (h : ~ (None = None)) .
@@ -50,7 +50,7 @@ Definition unwrap := fun {A : Type} (o : Option A) .
   end.
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
-(* [forall {A : Type} . (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
 Definition test := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with
   | None,   None   => true
@@ -58,17 +58,17 @@ Definition test := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 
   | _,      _      => false
   end.
 
-(* [forall {A : Type} . Option A -> Option A -> Bool] *)
+(* [forall {A : Type}, Option A -> Option A -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} . Option A -> Option A -> Bool] *)
+(* [forall {A : Type}, Option A -> Option A -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module some. (* some *)
 
 (* some.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {a : A} {b : A} . Some a = Some b -> a = b.
+  : forall {A : Type} {a : A} {b : A}, Some a = Some b -> a = b.
 Proof.
   intros A a b e.
   let f := fun (o : Option A) . match o with | Some x => x | None => a end.
@@ -83,7 +83,7 @@ Module mapping. (* mapping *)
 
 (* mapping.identity *)
 Theorem identity
-  : forall {A : Type} (o : Option A) . map (fun (a : A) . a) o = o.
+  : forall {A : Type} (o : Option A), map (fun (a : A) . a) o = o.
 Proof.
   intros A o.
   match o with | | a end; simpl map in |- *; quod idem est.
@@ -91,7 +91,7 @@ Qed.
 
 (* mapping.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (o : Option A) .
+  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (o : Option A),
       map g (map f o) = map (fun (a : A) . g (f a)) o.
 Proof.
   intros A B C f g o.
@@ -104,7 +104,7 @@ Module defaulting. (* defaulting *)
 
 (* defaulting.retraction *)
 Theorem retraction
-  : forall {A : Type} (d : A) (a : A) . unwrap_or d (Some a) = a.
+  : forall {A : Type} (d : A) (a : A), unwrap_or d (Some a) = a.
 Proof.
   intros A d a.
   simpl unwrap_or in |- *.
@@ -113,7 +113,7 @@ Qed.
 
 (* defaulting.fallback *)
 Theorem fallback
-  : forall {A : Type} (d : A) . unwrap_or d None = d.
+  : forall {A : Type} (d : A), unwrap_or d None = d.
 Proof.
   intros A d.
   simpl unwrap_or in |- *.
@@ -126,7 +126,7 @@ Module unwrapping. (* unwrapping *)
 
 (* unwrapping.retraction *)
 Theorem retraction
-  : forall {A : Type} (a : A) (h : ~ (Some a = None)) . unwrap (Some a) h = a.
+  : forall {A : Type} (a : A) (h : ~ (Some a = None)), unwrap (Some a) h = a.
 Proof.
   intros A a h.
   simpl unwrap in |- *.
@@ -135,7 +135,7 @@ Qed.
 
 (* unwrapping.restoration *)
 Theorem restoration
-  : forall {A : Type} (o : Option A) (h : ~ (o = None)) . Some (unwrap o h) = o.
+  : forall {A : Type} (o : Option A) (h : ~ (o = None)), Some (unwrap o h) = o.
 Proof.
   intros A o h.
   match o with | None | Some a end.
@@ -147,7 +147,7 @@ Qed.
 (* The value does not depend on which proof of [~ (o = None)] is given. *)
 (* unwrapping.irrelevance *)
 Theorem irrelevance
-  : forall {A : Type} (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)) .
+  : forall {A : Type} (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
       unwrap o h1 = unwrap o h2.
 Proof.
   intros A o h1 h2.
@@ -163,9 +163,9 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool) .
+  : forall {A : Type} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (o1 : Option A) (o2 : Option A) . test tester o1 o2 = true <-> o1 = o2.
+      forall (o1 : Option A) (o2 : Option A), test tester o1 o2 = true <-> o1 = o2.
 Proof.
   intros A tester D o1 o2.
   match &o1 with | | a end; match &o2 with | | b end; simpl in |- *.
@@ -185,7 +185,7 @@ End test. (* test *)
 
 (* An option tells its values apart when the values it holds do. *)
 Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool} .
+  : forall {A : Type} {tester : A -> A -> Bool},
       Discernible tester -> Discernible (test tester) :=
   fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).

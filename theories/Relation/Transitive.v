@@ -9,7 +9,7 @@ Module Transitive. (* Transitive *)
 
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { transitivity
-    : forall (x : A) (y : A) (z : A) . R x y -> R y z -> R x z }.
+    : forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z }.
 
 Abbreviation Transitive := T.
 

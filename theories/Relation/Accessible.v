@@ -20,7 +20,7 @@ Module Accessible. (* Accessible *)
  *)
 Inductive T {A : Type} (R : A -> A -> Prop) (x : A) : Prop :=
   | introduction
-    : (forall (y : A) . R y x -> T R y) -> T R x.
+    : (forall (y : A), R y x -> T R y) -> T R x.
 
 (* [A], [R] and [x] are all read off the proof, so none is written. *)
 Arguments Accessible.introduction {A} {R} {x} descend.
@@ -30,7 +30,7 @@ Abbreviation Accessible := T.
 (* [a] says [x] is accessible and [r] says [y] is below [x], so [y] is
  * accessible.
  *)
-(* [forall {A : Type} {R : A -> A -> Prop} {x : A} {y : A} .
+(* [forall {A : Type} {R : A -> A -> Prop} {x : A} {y : A},
  *    Accessible R x -> R y x -> Accessible R y]
  *)
 Definition descend :=
@@ -41,8 +41,8 @@ Definition descend :=
     end.
 
 (* This is where the recursion happens. *)
-(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} .
- * Descent.Step R P -> (forall (x : A) . Accessible R x -> P x)]
+(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type},
+ * Descent.Step R P -> (forall (x : A), Accessible R x -> P x)]
  *)
 Fixpoint recursion
   {A : Type} {R : A -> A -> Prop} {P : A -> Type}
@@ -60,7 +60,7 @@ Theorem unfolding
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type}
       (step : Descent.Step R P)
       (x : A)
-      (a : Accessible R x) .
+      (a : Accessible R x),
       recursion step x a
     = step x (fun (y : A) (r : R y x) . recursion step y (descend a r)).
 Proof.
@@ -76,7 +76,7 @@ Proof.
    *)
   intros A R P step x a.
 
-  (* [f : forall (y : A) . R y x -> Accessible R y]
+  (* [f : forall (y : A), R y x -> Accessible R y]
    * :
    * [|- recursion step x (introduction f)
    *  = step x (fun (y : A) (r : R y x)
@@ -95,9 +95,9 @@ Qed.
 
 (* recursion.independence *)
 Theorem independence
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Descent.Step R P} .
+  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Descent.Step R P},
       Descent.Extensional step ->
-      forall (x : A) (a : Accessible R x) (b : Accessible R x) .
+      forall (x : A) (a : Accessible R x) (b : Accessible R x),
       recursion step x a = recursion step x b.
 Proof.
   (* [A : Type]
@@ -114,23 +114,23 @@ Proof.
   intros A R _P step extensional x a b.
 
   (* [P := fun (x : A) .
-   *       forall (a : Accessible R x) (b : Accessible R x) .
+   *       forall (a : Accessible R x) (b : Accessible R x),
    *         recursion step x a = recursion step x b]
    *)
   let P := fun (x : A) .
-            forall (a : Accessible R x) (b : Accessible R x) .
+            forall (a : Accessible R x) (b : Accessible R x),
               recursion step x a = recursion step x b.
 
   (* The context gains
-   * [recursor : Descent.Step R P -> forall (x : A) . Accessible R x -> P x]
+   * [recursor : Descent.Step R P -> forall (x : A), Accessible R x -> P x]
    *)
   let proof recursor := recursion (R := R) (P := P).
 
   (* [at 2] is the occurrence of [P] in the conclusion; the one in the
    * premise stays folded.
    * [recursor : Descent.Step R P ->
-   *             forall (x : A) . Accessible R x ->
-   *             forall (a : Accessible R x) (b : Accessible R x) .
+   *             forall (x : A), Accessible R x ->
+   *             forall (a : Accessible R x) (b : Accessible R x),
    *               recursion step x a = recursion step x b]
    *)
   simpl &P at 2 in recursor.
@@ -139,17 +139,17 @@ Proof.
   {
     rm a b x.
 
-    (* [|- forall (x : A) . (forall (y : A) . R y x -> P y) -> P x] *)
+    (* [|- forall (x : A), (forall (y : A), R y x -> P y) -> P x] *)
     simpl Descent.Step in |- *.
 
     (* [x : A]
-     * [recurse : forall (y : A) . R y x -> P y]
+     * [recurse : forall (y : A), R y x -> P y]
      * :
      * [|- P x]
      *)
     intros x recurse.
 
-    (* [|- forall (a : Accessible R x) (b : Accessible R x) .
+    (* [|- forall (a : Accessible R x) (b : Accessible R x),
      *      recursion step x a = recursion step x b]
      *)
     simpl &P in |- *.
@@ -185,18 +185,18 @@ Proof.
     let g := fun (y : A) (r : R y x) . recursion step y (descend b r) in |- *.
 
     (* The context gains
-     * [H : forall (f : forall (y : A) . R y x -> _P y)
-     *             (g : forall (y : A) . R y x -> _P y) .
-     *        (forall (y : A) (r : R y x) . f y r = g y r) -> step x f = step x g]
+     * [H : forall (f : forall (y : A), R y x -> _P y)
+     *             (g : forall (y : A), R y x -> _P y) .
+     *        (forall (y : A) (r : R y x), f y r = g y r) -> step x f = step x g]
      *)
     let proof H := extensional x.
 
     (* The context gains
-     * [H' : (forall (y : A) (r : R y x) . f y r = g y r) -> step x f = step x g]
+     * [H' : (forall (y : A) (r : R y x), f y r = g y r) -> step x f = step x g]
      *)
     let proof H' := H f g.
 
-    lemma pointwise : forall (y : A) (r : R y x) . f y r = g y r.
+    lemma pointwise : forall (y : A) (r : R y x), f y r = g y r.
     {
       intros y r.
 
@@ -214,7 +214,7 @@ Proof.
       (* The context gains [h : P y] *)
       let proof h := recurse y r.
 
-      (* [h : forall (a : Accessible R y) (b : Accessible R y) .
+      (* [h : forall (a : Accessible R y) (b : Accessible R y),
        *      recursion step y a = recursion step y b]
        *)
       simpl &P in h.

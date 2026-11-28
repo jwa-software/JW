@@ -45,35 +45,35 @@ Notation "( a , b )" := (Product.introduction a b)
  * product holds no smaller product, so one [match] is the whole content.
  *)
 Definition induction
-  : forall (A : Type) (B : Type) (P : Product A B -> Prop) .
-    (forall (a : A) (b : B) . P (a, b)) ->
-    (forall (p : Product A B) . P p)
+  : forall (A : Type) (B : Type) (P : Product A B -> Prop),
+    (forall (a : A) (b : B), P (a, b)) ->
+    (forall (p : Product A B), P p)
   := fun (A : Type) (B : Type) (P : Product A B -> Prop)
-       (step : forall (a : A) (b : B) .
-       P (a, b)) (p : Product A B) .
-       match p with
-       | (a, b) => step a b
-       end.
+      (step : forall (a : A) (b : B),
+      P (a, b)) (p : Product A B) .
+      match p with
+      | (a, b) => step a b
+      end.
 
-(* [forall {A : Type} {B : Type} . Product A B -> A] *)
+(* [forall {A : Type} {B : Type}, Product A B -> A] *)
 Definition first := fun {A : Type} {B : Type} (p : Product A B) .
   match p return A with
   | (a, _) => a
   end.
 
-(* [forall {A : Type} {B : Type} . Product A B -> B] *)
+(* [forall {A : Type} {B : Type}, Product A B -> B] *)
 Definition second := fun {A : Type} {B : Type} (p : Product A B) .
   match p return B with
   | (_, b) => b
   end.
 
-(* [forall {A : Type} {B : Type} . Product A B -> Product B A] *)
+(* [forall {A : Type} {B : Type}, Product A B -> Product B A] *)
 Definition swap := fun {A : Type} {B : Type} (p : Product A B) .
   match p return Product B A with
   | (a, b) => (b, a)
   end.
 
-(* [forall {A : Type} {B : Type} {C : Type} .
+(* [forall {A : Type} {B : Type} {C : Type},
  *    (A -> C) -> Product A B -> Product C B]
  *)
 Definition map_first := fun {A : Type} {B : Type} {C : Type}
@@ -82,16 +82,16 @@ Definition map_first := fun {A : Type} {B : Type} {C : Type}
   | (a, b) => (f a, b)
   end.
 
-(* [forall {A : Type} {B : Type} {C : Type} .
+(* [forall {A : Type} {B : Type} {C : Type},
  *    (B -> C) -> Product A B -> Product A C]
  *)
 Definition map_second := fun {A : Type} {B : Type} {C : Type}
-                           (f : B -> C) (p : Product A B) .
+                          (f : B -> C) (p : Product A B) .
   match p return Product A C with
   | (a, b) => (a, f b)
   end.
 
-(* [forall {A : Type} {B : Type} {C : Type} {D : Type} .
+(* [forall {A : Type} {B : Type} {C : Type} {D : Type},
  *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
  *)
 Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
@@ -101,24 +101,24 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
   | (a, b) => (f a, g b)
   end.
 
-(* [forall {A : Type} {B : Type} {C : Type} . (Product A B -> C) -> A -> B -> C] *)
+(* [forall {A : Type} {B : Type} {C : Type}, (Product A B -> C) -> A -> B -> C] *)
 Definition curry := fun {A : Type} {B : Type} {C : Type}
                       (f : Product A B -> C) (a : A) (b : B) .
   f (a, b).
 
-(* [forall {A : Type} {B : Type} {C : Type} . (A -> B -> C) -> Product A B -> C] *)
+(* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> Product A B -> C] *)
 Definition uncurry := fun {A : Type} {B : Type} {C : Type}
                         (f : A -> B -> C) (p : Product A B) .
   match p return C with
   | (a, b) => f a b
   end.
 
-(* [forall {A : Type} {B : Type} .
+(* [forall {A : Type} {B : Type},
  *    (A -> A -> A) -> (B -> B -> B) -> Product A B -> Product A B -> Product A B]
  *)
 Definition direct_product := fun {A : Type} {B : Type}
-                               (f1 : A -> A -> A) (f2 : B -> B -> B)
-                               (p1 : Product A B) (p2 : Product A B) .
+                              (f1 : A -> A -> A) (f2 : B -> B -> B)
+                              (p1 : Product A B) (p2 : Product A B) .
   match p1, p2 return Product A B with
   | (a1, b1), (a2, b2) => (f1 a1 a2, f2 b1 b2)
   end.
@@ -126,24 +126,25 @@ Definition direct_product := fun {A : Type} {B : Type}
 (* Each component passes its own tester, the first of [tester] for the first
  * components and the second for the second.
  *)
-(* [forall {A : Type} {B : Type} .
+(* [forall {A : Type} {B : Type},
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
 Definition test := fun {A : Type} {B : Type}
-  (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B) (q : Product A B) .
+                    (tester : Product (A -> A -> Bool) (B -> B -> Bool))
+                    (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) && second tester (second p) (second q))%bool.
 
-(* [forall {A : Type} {B : Type} . Product A B -> Product A B -> Bool] *)
+(* [forall {A : Type} {B : Type}, Product A B -> Product A B -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} {B : Type} . Product A B -> Product A B -> Bool] *)
+(* [forall {A : Type} {B : Type}, Product A B -> Product A B -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module introduction. (* introduction *)
 
 (* introduction.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {B : Type} {a1 : A} {b1 : B} {a2 : A} {b2 : B} .
+  : forall {A : Type} {B : Type} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
       ((a1, b1) = (a2, b2)) -> (a1 = a2) /\ (b1 = b2).
 Proof.
   intros A B a1 b1 a2 b2 e.
@@ -154,7 +155,7 @@ Qed.
 
 (* introduction.surjectivity *)
 Theorem surjectivity
-  : forall {A : Type} {B : Type} (p : Product A B) .
+  : forall {A : Type} {B : Type} (p : Product A B),
       p = (first p, second p).
 Proof.
   intros A B p.
@@ -169,7 +170,7 @@ Module swap. (* swap *)
 
 (* swap.involution *)
 Theorem involution
-  : forall {A : Type} {B : Type} (p : Product A B) . swap (swap p) = p.
+  : forall {A : Type} {B : Type} (p : Product A B), swap (swap p) = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -185,7 +186,7 @@ Module first. (* mapping.first *)
 
 (* mapping.first.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B) . map_first (fun (a : A) . a) p = p.
+  : forall {A : Type} {B : Type} (p : Product A B), map_first (fun (a : A) . a) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -195,7 +196,7 @@ Qed.
 
 (* mapping.first.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : C -> D) (p : Product A B) .
+  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : C -> D) (p : Product A B),
       map_first g (map_first f p) = map_first (fun (a : A) . g (f a)) p.
 Proof.
   intros A B C D f g p.
@@ -210,7 +211,7 @@ Module second. (* mapping.second *)
 
 (* mapping.second.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B) . map_second (fun (b : B) . b) p = p.
+  : forall {A : Type} {B : Type} (p : Product A B), map_second (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -220,7 +221,7 @@ Qed.
 
 (* mapping.second.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : B -> C) (g : C -> D) (p : Product A B) .
+  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : B -> C) (g : C -> D) (p : Product A B),
       map_second g (map_second f p) = map_second (fun (b : B) . g (f b)) p.
 Proof.
   intros A B C D f g p.
@@ -233,7 +234,7 @@ End second. (* mapping.second *)
 
 (* mapping.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : B -> D) (p : Product A B) .
+  : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : B -> D) (p : Product A B),
       map_first f (map_second g p) = map_second g (map_first f p).
 Proof.
   intros A B C D f g p.
@@ -246,7 +247,7 @@ Module both. (* mapping.both *)
 
 (* mapping.both.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B) .
+  : forall {A : Type} {B : Type} (p : Product A B),
       bimap (fun (a : A) . a) (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
@@ -258,7 +259,7 @@ Qed.
 (* mapping.both.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
-      (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B) .
+      (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
       bimap g1 g2 (bimap f1 f2 p) = bimap (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
 Proof.
   intros A B C D E F f1 f2 g1 g2 p.
@@ -270,7 +271,7 @@ Qed.
 (* mapping.both.decomposition *)
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
-      (f : A -> C) (g : B -> D) (p : Product A B) .
+      (f : A -> C) (g : B -> D) (p : Product A B),
       bimap f g p = map_first f (map_second g p).
 Proof.
   intros A B C D f g p.
@@ -289,7 +290,7 @@ Module inversion. (* currying.inversion *)
 
 (* currying.inversion.uncurrying *)
 Theorem uncurrying
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (a : A) (b : B) .
+  : forall {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (a : A) (b : B),
       curry (uncurry f) a b = f a b.
 Proof.
   intros A B C f a b.
@@ -308,7 +309,7 @@ Module inversion. (* uncurrying.inversion *)
 
 (* uncurrying.inversion.currying *)
 Theorem currying
-  : forall {A : Type} {B : Type} {C : Type} (f : Product A B -> C) (p : Product A B) .
+  : forall {A : Type} {B : Type} {C : Type} (f : Product A B -> C) (p : Product A B),
       uncurry (curry f) p = f p.
 Proof.
   intros A B C f p.
@@ -327,10 +328,10 @@ Module direct. (* direct *)
 (* direct.associativity *)
 Theorem associativity
   : forall {A : Type} {B : Type}
-      {f1 : A -> A -> A} {f2 : B -> B -> B} .
+      {f1 : A -> A -> A} {f2 : B -> B -> B},
       Semigroup f1 ->
       Semigroup f2 ->
-      forall (p1 : Product A B) (p2 : Product A B) (p3 : Product A B) .
+      forall (p1 : Product A B) (p2 : Product A B) (p3 : Product A B),
         direct_product f1 f2 (direct_product f1 f2 p1 p2) p3
       = direct_product f1 f2 p1 (direct_product f1 f2 p2 p3).
 Proof.
@@ -349,10 +350,10 @@ Module left. (* direct.left *)
 (* direct.left.identity *)
 Lemma identity
   : forall {A : Type} {B : Type}
-      {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B} .
+      {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
       Monoid f1 eA ->
       Monoid f2 eB ->
-      forall (p : Product A B) .
+      forall (p : Product A B),
         direct_product f1 f2 (eA, eB) p = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
@@ -372,10 +373,10 @@ Module right. (* direct.right *)
 (* direct.right.identity *)
 Lemma identity
   : forall {A : Type} {B : Type}
-      {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B} .
+      {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
       Monoid f1 eA ->
       Monoid f2 eB ->
-      forall (p : Product A B) .
+      forall (p : Product A B),
       direct_product f1 f2 p (eA, eB) = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
@@ -393,10 +394,10 @@ End right. (* direct.right *)
 (* direct.identity *)
 Theorem identity
   : forall {A : Type} {B : Type}
-      {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B} .
+      {f1 : A -> A -> A} {eA : A} {f2 : B -> B -> B} {eB : B},
       Monoid f1 eA ->
       Monoid f2 eB ->
-      forall (p : Product A B) .
+      forall (p : Product A B),
         (direct_product f1 f2 (eA, eB) p = p)
       /\ (direct_product f1 f2 p (eA, eB) = p).
 Proof.
@@ -408,10 +409,10 @@ Qed.
 
 (* direct.commutativity *)
 Theorem commutativity
-  : forall {A : Type} {B : Type} {f1 : A -> A -> A} {f2 : B -> B -> B} .
+  : forall {A : Type} {B : Type} {f1 : A -> A -> A} {f2 : B -> B -> B},
       Commutative f1 ->
       Commutative f2 ->
-      forall (p1 : Product A B) (p2 : Product A B) .
+      forall (p1 : Product A B) (p2 : Product A B),
         direct_product f1 f2 p1 p2 = direct_product f1 f2 p2 p1.
 Proof.
   intros A B f1 f2 CA CB p1 p2.
@@ -433,10 +434,10 @@ Module local. (* test.local *)
 (* test.local.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type}
-        (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B) .
-      (forall (a : A) . first tester (first p) a = true <-> first p = a) ->
-      (forall (b : B) . second tester (second p) b = true <-> second p = b) ->
-      forall (q : Product A B) . test tester p q = true <-> p = q.
+      (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
+      (forall (a : A), first tester (first p) a = true <-> first p = a) ->
+      (forall (b : B), second tester (second p) b = true <-> second p = b) ->
+      forall (q : Product A B), test tester p q = true <-> p = q.
 Proof.
   intros A B tester p.
   match &tester with | first_tester second_tester end.
@@ -473,9 +474,9 @@ End local. (* test.local *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type} (tester : Product (A -> A -> Bool) (B -> B -> Bool)) .
+  : forall {A : Type} {B : Type} (tester : Product (A -> A -> Bool) (B -> B -> Bool)),
       Discernible (first tester) -> Discernible (second tester) ->
-      forall (p : Product A B) (q : Product A B) . test tester p q = true <-> p = q.
+      forall (p : Product A B) (q : Product A B), test tester p q = true <-> p = q.
 Proof.
   intros A B tester DA DB p q.
   ipso
@@ -493,12 +494,12 @@ End test. (* test *)
  *)
 Instance discernible
   : forall {A : Type} {B : Type}
-        {first_tester : A -> A -> Bool} {second_tester : B -> B -> Bool} .
+      {first_tester : A -> A -> Bool} {second_tester : B -> B -> Bool},
       Discernible first_tester -> Discernible second_tester ->
       Discernible (test (first_tester, second_tester)) :=
   fun (A : Type) (B : Type)
-      (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-      (DA : Discernible first_tester) (DB : Discernible second_tester) .
+    (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
+    (DA : Discernible first_tester) (DB : Discernible second_tester) .
     ({| Discernible.reflection := test.reflection (first_tester, second_tester) DA DB |}).
 
 End Product. (* Product *)
@@ -538,7 +539,7 @@ Notation "'pi_2'" := Product.second (only parsing)
  * what keeps it general enough for the field, as in [Data.Option].
  *)
 Instance Product_functor
-  : forall (A : Type) . Functor (Product A) :=
+  : forall (A : Type), Functor (Product A) :=
   fun (A : Type) .
     ({| Functor.map         := fun (B : Type) (C : Type) . Product.map_second
       ; Functor.identity    := @Product.mapping.second.identity A
@@ -546,39 +547,39 @@ Instance Product_functor
 
 Instance Product_semigroup
   : forall (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B) .
+      (B : Type) (opB : B -> B -> B),
       Semigroup opA ->
       Semigroup opB ->
       Semigroup (Product.direct_product opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B)
-      (SA : Semigroup opA)
-      (SB : Semigroup opB) .
+    (B : Type) (opB : B -> B -> B)
+    (SA : Semigroup opA)
+    (SB : Semigroup opB) .
     ({| Semigroup.associativity :=
-         Product.direct.associativity SA SB |}).
+        Product.direct.associativity SA SB |}).
 
 Instance Product_monoid
   : forall (A : Type) (opA : A -> A -> A) (eA : A)
-      (B : Type) (opB : B -> B -> B) (eB : B) .
+      (B : Type) (opB : B -> B -> B) (eB : B),
       Monoid opA eA ->
       Monoid opB eB ->
       Monoid (Product.direct_product opA opB) (eA, eB) :=
   fun (A : Type) (opA : A -> A -> A) (eA : A)
-      (B : Type) (opB : B -> B -> B) (eB : B)
-      (MA : Monoid opA eA)
-      (MB : Monoid opB eB) .
+    (B : Type) (opB : B -> B -> B) (eB : B)
+    (MA : Monoid opA eA)
+    (MB : Monoid opB eB) .
     ({| Monoid.semigroup := Product_semigroup A opA B opB _ _
       ; Monoid.identity  := Product.direct.identity MA MB |}).
 
 Instance Product_commutative
   : forall (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B) .
+      (B : Type) (opB : B -> B -> B),
       Commutative opA ->
       Commutative opB ->
       Commutative (Product.direct_product opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
-      (B : Type) (opB : B -> B -> B)
-      (CA : Commutative opA)
-      (CB : Commutative opB) .
+    (B : Type) (opB : B -> B -> B)
+    (CA : Commutative opA)
+    (CB : Commutative opB) .
     ({| Commutative.commutativity :=
-         Product.direct.commutativity CA CB |}).
+        Product.direct.commutativity CA CB |}).

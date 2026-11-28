@@ -68,16 +68,16 @@ Ltac2 is_constructor_clash (t : constr) : bool :=
 Ltac2 ex_refuse (h : constr) (t : constr) (rest : message) :=
   Control.zero
     (Tactic_failure
-       (Some (Message.concat (Message.of_string "ex quodlibet: ")
-             (Message.concat (Message.of_constr h)
-             (Message.concat (Message.of_string " proves ")
-             (Message.concat (Message.of_constr t) rest)))))).
+      (Some (Message.concat (Message.of_string "ex quodlibet: ")
+            (Message.concat (Message.of_constr h)
+            (Message.concat (Message.of_string " proves ")
+            (Message.concat (Message.of_constr t) rest)))))).
 
 Ltac2 not_as_written (h : constr) (t : constr) :=
   ex_refuse h t
     (Message.concat
-       (Message.of_string ", which as written is neither empty nor an equation")
-       (Message.concat
+      (Message.of_string ", which as written is neither empty nor an equation")
+      (Message.concat
           (Message.of_string " between different constructors;")
           (Message.of_string " if it computes to one, simplify it first"))).
 
@@ -102,7 +102,7 @@ Ltac2 ex_quodlibet (h : unit -> constr) :=
       | Constr.Unsafe.Prod _ _ =>
           ex_refuse h t
             (Message.concat (Message.of_string ", a function; apply it first: ex (")
-               (Message.concat (Message.of_constr h)
+              (Message.concat (Message.of_constr h)
                   (Message.of_string " <argument>) quodlibet")))
       | _ => not_as_written h t
       end).

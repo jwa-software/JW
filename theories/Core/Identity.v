@@ -47,11 +47,11 @@ Notation "'(=)'" := Identity (only parsing)
  * [y] after it -- is the order the registration needs.
  *)
 Theorem induction
-  : forall {A : Type} (x : A) (P : A -> Prop) . P x ->
-    forall (y : A) . x = y -> P y.
+  : forall {A : Type} (x : A) (P : A -> Prop), P x ->
+    forall (y : A), x = y -> P y.
 Proof.
   (* The context gains [A], [x], [P] and [p]:
-   * [|- forall (y : A) . x = y -> P y]
+   * [|- forall (y : A), x = y -> P y]
    *)
   intros A x P p.
   (* The context gains [y] and [e]: [|- P y] *)
@@ -68,14 +68,14 @@ Defined.
 
 (* Every term equals itself: the reflexivity law of [=]. *)
 Theorem reflexivity
-  : forall {A : Type} (x : A) . x = x.
+  : forall {A : Type} (x : A), x = x.
 Proof.
   intros A x.
   ipso (Identity.introduction x).
 Defined.
 
 Theorem symmetry
-  : forall {A : Type} {x : A} {y : A} . x = y -> y = x.
+  : forall {A : Type} {x : A} {y : A}, x = y -> y = x.
 Proof.
   intros A x y e.
   match e with end.
@@ -83,7 +83,7 @@ Proof.
 Defined.
 
 Theorem transitivity
-  : forall {A : Type} {x : A} {y : A} {z : A} . x = y -> y = z -> x = z.
+  : forall {A : Type} {x : A} {y : A} {z : A}, x = y -> y = z -> x = z.
 Proof.
   intros A x y z e1 e2.
   match e2 with end.
@@ -91,7 +91,7 @@ Proof.
 Defined.
 
 Theorem congruence
-  : forall {A : Type} {B : Type} {x : A} {y : A} (f : A -> B) . x = y -> f x = f y.
+  : forall {A : Type} {B : Type} {x : A} {y : A} (f : A -> B), x = y -> f x = f y.
 Proof.
   intros A B x y f e.
   match e with end.
@@ -102,7 +102,7 @@ Defined.
  * [x]. [Defined], so that a term the [leibniz] tactic builds still computes.
  *)
 Theorem Leibniz
-  : forall {A : Type} {x : A} {y : A} (P : A -> Prop) . x = y -> P x -> P y.
+  : forall {A : Type} {x : A} {y : A} (P : A -> Prop), x = y -> P x -> P y.
 Proof.
   intros A x y P e p.
   match e with end.
@@ -110,7 +110,7 @@ Proof.
 Defined.
 
 Local Theorem cancellation
-  : forall {A : Type} {x : A} {y : A} (r : x = y) .
+  : forall {A : Type} {x : A} {y : A} (r : x = y),
       transitivity (symmetry r) r = reflexivity y.
 Proof.
   intros A x y r.
@@ -149,15 +149,15 @@ Qed.
 
 Module hedberg. (* hedberg *)
 
-(* [forall {A : Type} .
- *    (forall (x : A) (y : A) . x = y \/ ~ (x = y)) ->
- *    forall (x : A) (y : A) . x = y -> x = y]
+(* [forall {A : Type},
+ *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
+ *    forall (x : A) (y : A), x = y -> x = y]
  *)
 (* hedberg.decided *)
 Local Definition decided
   :=
   fun {A : Type}
-    (decide : forall (x : A) (y : A) . x = y \/ ~ (x = y))
+    (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
     (x : A) (y : A) (e : x = y) .
     match decide x y with
     | disjoin l, _ => l
@@ -167,8 +167,8 @@ Local Definition decided
 (* hedberg.constancy *)
 Local Theorem constancy
   : forall {A : Type}
-      (decide : forall (x : A) (y : A) . x = y \/ ~ (x = y))
-      (x : A) (y : A) (p : x = y) (q : x = y) .
+      (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+      (x : A) (y : A) (p : x = y) (q : x = y),
       hedberg.decided decide x y p = hedberg.decided decide x y q.
 Proof.
   intros A decide x y p q.
@@ -183,8 +183,8 @@ Qed.
 (* hedberg.retraction *)
 Local Theorem retraction
   : forall {A : Type}
-      (decide : forall (x : A) (y : A) . x = y \/ ~ (x = y))
-      (x : A) (y : A) (e : x = y) .
+      (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
+      (x : A) (y : A) (e : x = y),
       transitivity
         (symmetry (hedberg.decided decide x x (reflexivity x)))
         (hedberg.decided decide x y e)
@@ -197,9 +197,9 @@ Qed.
 
 (* hedberg.uniqueness *)
 Theorem uniqueness
-  : forall {A : Type} .
-      (forall (x : A) (y : A) . x = y \/ ~ (x = y)) ->
-      forall (x : A) (y : A) (p : x = y) (q : x = y) . p = q.
+  : forall {A : Type},
+      (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
+      forall (x : A) (y : A) (p : x = y) (q : x = y), p = q.
 Proof.
   intros A decide x y p q.
 

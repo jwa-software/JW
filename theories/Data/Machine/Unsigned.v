@@ -42,13 +42,13 @@ Module order. (* order *)
 Module strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       LessThan x y <-> (to_b0 x < to_b0 y)%b0.
 
 End strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T) . LessOrEqual x y <-> x = y \/ LessThan x y.
+  : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
 
 End order. (* order *)
 
@@ -59,16 +59,16 @@ Parameter zero
 Parameter one
   : to_b0 One = 1%b0.
 Parameter boundedness
-  : forall (x : T) . (to_b0 x < Bin0.Positive modulus)%b0.
+  : forall (x : T), (to_b0 x < Bin0.Positive modulus)%b0.
 Parameter injectivity
-  : forall {x : T} {y : T} . to_b0 x = to_b0 y -> x = y.
+  : forall {x : T} {y : T}, to_b0 x = to_b0 y -> x = y.
 Parameter comparison
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       compare x y = Bin0.compare (to_b0 x) (to_b0 y).
 Parameter multiplication
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 (mul x y)
-       = (to_b0 x * to_b0 y) %. modulus)%b0.
+        = (to_b0 x * to_b0 y) %. modulus)%b0.
 
 End conversion. (* conversion *)
 
@@ -77,37 +77,37 @@ Module flag. (* flag *)
 Module addition. (* flag.addition *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
-       = Bin0.Positive modulus
-           * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
-         + to_b0 (add x y))%b0.
+        = Bin0.Positive modulus
+          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+          + to_b0 (add x y))%b0.
 
 End addition. (* flag.addition *)
 
 Module subtraction. (* flag.subtraction *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 x
-         + Bin0.Positive modulus
-             * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
-       = to_b0 y + to_b0 (sub x y))%b0.
+        + Bin0.Positive modulus
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
+        = to_b0 y + to_b0 (sub x y))%b0.
 
 End subtraction. (* flag.subtraction *)
 
 Module multiplication. (* flag.multiplication *)
 
 Parameter specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match Bin0.compare (to_b0 x * to_b0 y)%b0
-                 (Bin0.Positive modulus) with
-         | Comparison.Lt => 0%bit
-         | Comparison.Eq => 1%bit
-         | Comparison.Gt => 1%bit
-         end,
-         mul x y)%product.
+                (Bin0.Positive modulus) with
+        | Comparison.Lt => 0%bit
+        | Comparison.Eq => 1%bit
+        | Comparison.Gt => 1%bit
+        end,
+        mul x y)%product.
 
 End multiplication. (* flag.multiplication *)
 
@@ -146,7 +146,7 @@ Local Open Scope jw_unsigned_scope.
 
 (* The value keeps the order. *)
 Lemma preservation
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       x <= y -> (W.to_b0 x <= W.to_b0 y)%b0.
 Proof.
   intros x y h.
@@ -158,7 +158,7 @@ Qed.
 
 (* The order of the values is the order of the type. *)
 Lemma reflection
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (W.to_b0 x <= W.to_b0 y)%b0 -> x <= y.
 Proof.
   intros x y h.
@@ -174,7 +174,7 @@ Module bound. (* bound *)
 (* A value above [W.Max] would be at least [W.Max + 1], the modulus. *)
 (* bound.range *)
 Theorem range
-  : forall (x : W.T) . (W.to_b0 x <= W.to_b0 W.Max)%b0.
+  : forall (x : W.T), (W.to_b0 x <= W.to_b0 W.Max)%b0.
 Proof.
   intro x.
   lemma above : ~ (W.to_b0 W.Max < W.to_b0 x)%b0.
@@ -190,12 +190,12 @@ Proof.
   }
   ipso (modus aequans
           (Comparable.order.strict.negation
-             (W.to_b0 W.Max) (W.to_b0 &x)),
+            (W.to_b0 W.Max) (W.to_b0 &x)),
           &above).
 Qed.
 
 (* bound.lower *)
-Theorem lower : forall (x : W.T) . W.Zero <= x.
+Theorem lower : forall (x : W.T), W.Zero <= x.
 Proof.
   intro x.
   lemma low : (W.to_b0 W.Zero <= W.to_b0 x)%b0.
@@ -215,7 +215,7 @@ Proof.
 Qed.
 
 (* bound.upper *)
-Theorem upper : forall (x : W.T) . x <= W.Max.
+Theorem upper : forall (x : W.T), x <= W.Max.
 Proof.
   intro x.
   ipso (reflection &x W.Max (bound.range &x)).
@@ -232,10 +232,10 @@ Module addition. (* overflow.addition *)
  *)
 (* overflow.addition.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
       <-> (W.to_b0 x + W.to_b0 y
-           < Bin0.Positive W.modulus)%b0.
+          < Bin0.Positive W.modulus)%b0.
 Proof.
   intros x y.
   let proof s := W.flag.addition.specification &x &y.
@@ -251,8 +251,8 @@ Proof.
       quod idem est.
   - let proof t
       : (W.to_b0 x + W.to_b0 y
-         = Bin0.Positive W.modulus * Bin0.Positive Bin.One
-           + W.to_b0 (x + y))%b0
+        = Bin0.Positive W.modulus * Bin0.Positive Bin.One
+          + W.to_b0 (x + y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
     leibniz &r in &t.
@@ -265,7 +265,7 @@ Proof.
           (W.to_b0 (&x + &y)) (Bin0.Positive W.modulus).
       leibniz
         (Bin0.addition.commutativity
-           (W.to_b0 (&x + &y)) (Bin0.Positive W.modulus)),
+          (W.to_b0 (&x + &y)) (Bin0.Positive W.modulus)),
         <- &t
         in &at_least.
       ex (Bin0.order.strict.irreflexivity (Bin0.Positive W.modulus)
@@ -275,7 +275,7 @@ Qed.
 
 (* overflow.addition.exactness *)
 Theorem exactness
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
       -> (W.to_b0 (x + y) = W.to_b0 x + W.to_b0 y)%b0.
 Proof.
@@ -293,7 +293,7 @@ Qed.
  *)
 (* overflow.addition.monotonicity *)
 Theorem monotonicity
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
       -> (pi_1 (W.add_with_carry 0 x z))%product = 0%bit
       -> y < z -> x + y < x + z.
@@ -323,7 +323,7 @@ Module subtraction. (* overflow.subtraction *)
  *)
 (* overflow.subtraction.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub_with_borrow 0 x y))%product = 0%bit <-> y <= x.
 Proof.
   intros x y.
@@ -341,7 +341,7 @@ Proof.
           (W.to_b0 (&x - &y)) (W.to_b0 &y).
       leibniz
         (Bin0.addition.commutativity
-           (W.to_b0 (&x - &y)) (W.to_b0 &y)),
+          (W.to_b0 (&x - &y)) (W.to_b0 &y)),
         <- &t
         in &g.
       ipso (reflection &y &x &g).
@@ -349,7 +349,7 @@ Proof.
       quod idem est.
   - let proof t
       : (W.to_b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.One
-         = W.to_b0 y + W.to_b0 (x - y))%b0
+        = W.to_b0 y + W.to_b0 (x - y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
     leibniz &r in &t.
@@ -370,7 +370,7 @@ Qed.
 
 (* overflow.subtraction.exactness *)
 Theorem exactness
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub_with_borrow 0 x y))%product = 0%bit
       -> (W.to_b0 y + W.to_b0 (x - y) = W.to_b0 x)%b0.
 Proof.
@@ -394,10 +394,10 @@ Module multiplication. (* overflow.multiplication *)
  *)
 (* overflow.multiplication.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       <-> (W.to_b0 x * W.to_b0 y
-           < Bin0.Positive W.modulus)%b0.
+          < Bin0.Positive W.modulus)%b0.
 Proof.
   intros x y.
   leibniz (W.flag.multiplication.specification &x &y) in |- *.
@@ -407,7 +407,7 @@ Proof.
       (Bin0.Positive W.modulus).
   match &s with | strict _ end.
   match (Bin0.compare (W.to_b0 &x * W.to_b0 &y)%b0
-           (Bin0.Positive W.modulus))
+          (Bin0.Positive W.modulus))
     with | Lt | Eq | Gt end |- c.
   - divide et impera.
     + intro e.
@@ -435,7 +435,7 @@ Qed.
  *)
 (* overflow.multiplication.exactness *)
 Theorem exactness
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       -> (W.to_b0 (x * y)
           = W.to_b0 x * W.to_b0 y)%b0.
@@ -445,7 +445,7 @@ Proof.
   leibniz
     (W.conversion.multiplication &x &y),
     (Bin0.modulo.identity
-       (W.to_b0 &x * W.to_b0 &y)%b0 W.modulus &h)
+      (W.to_b0 &x * W.to_b0 &y)%b0 W.modulus &h)
     in |- *.
   quod idem est.
 Qed.
@@ -455,7 +455,7 @@ Qed.
  *)
 (* overflow.multiplication.monotonicity *)
 Theorem monotonicity
-  : forall (x : W.T) (y : W.T) (z : W.T) .
+  : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.mul_with_overflow x y))%product = 0%bit
       -> (pi_1 (W.mul_with_overflow x z))%product = 0%bit
       -> W.Zero < x -> y < z -> x * y < x * z.
@@ -485,7 +485,7 @@ Module increment. (* increment *)
  *)
 (* increment.exactness *)
 Theorem exactness
-  : forall (x : W.T) .
+  : forall (x : W.T),
       ~ (x = W.Max) -> (W.to_b0 (x + W.One) = W.to_b0 x + 1)%b0.
 Proof.
   intros x h.
@@ -497,7 +497,7 @@ Proof.
     }
     lemma below
       : (W.to_b0 x + W.to_b0 W.One
-         < Bin0.Positive W.modulus)%b0.
+        < Bin0.Positive W.modulus)%b0.
     {
       leibniz W.conversion.one in |- *.
       let proof s :=
@@ -518,7 +518,7 @@ Proof.
 Qed.
 
 (* increment.extensivity *)
-Theorem extensivity : forall (x : W.T) . ~ (x = W.Max) -> x < x + W.One.
+Theorem extensivity : forall (x : W.T), ~ (x = W.Max) -> x < x + W.One.
 Proof.
   intros x h.
   lemma g : (W.to_b0 x < W.to_b0 x + 1)%b0.
@@ -534,7 +534,7 @@ Qed.
 (* [x < y] keeps [x] below [W.Max], so [x + 1] is exact and at most [y]. *)
 (* increment.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) . x < y -> x + W.One <= y.
+  : forall (x : W.T) (y : W.T), x < y -> x + W.One <= y.
 Proof.
   intros x y h.
   let proof g := modus aequans (W.order.strict.specification &x &y), &h.
@@ -558,7 +558,7 @@ Qed.
 
 (* increment.sufficiency *)
 Theorem sufficiency
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       ~ (x = W.Max) -> x + W.One <= y -> x < y.
 Proof.
   intros x y h k.
@@ -581,7 +581,7 @@ Module decrement. (* decrement *)
  *)
 (* decrement.exactness *)
 Theorem exactness
-  : forall (x : W.T) .
+  : forall (x : W.T),
       ~ (x = W.Zero)
       -> (W.to_b0 (x - W.One) + 1 = W.to_b0 x)%b0.
 Proof.
@@ -611,7 +611,7 @@ Proof.
 Qed.
 
 (* decrement.extensivity *)
-Theorem extensivity : forall (x : W.T) . ~ (x = W.Zero) -> x - W.One < x.
+Theorem extensivity : forall (x : W.T), ~ (x = W.Zero) -> x - W.One < x.
 Proof.
   intros x h.
   lemma g
@@ -633,7 +633,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {x : W.T} {y : W.T} {z : W.T} . x < y -> y < z -> x < z.
+  : forall {x : W.T} {y : W.T} {z : W.T}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
   let proof g1 := modus aequans (W.order.strict.specification &x &y), &h1.
@@ -650,7 +650,7 @@ Module comparison. (* comparison *)
 
 (* comparison.specification *)
 Theorem specification
-  : forall (x : W.T) (y : W.T) .
+  : forall (x : W.T) (y : W.T),
       (W.compare x y = Comparison.Lt <-> x < y) /\ (W.compare x y = Comparison.Eq <-> x = y).
 Proof.
   intros x y.
@@ -673,7 +673,7 @@ Qed.
 
 (* comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall (x : W.T) (y : W.T) . W.compare x y = Comparison.transpose (W.compare y x).
+  : forall (x : W.T) (y : W.T), W.compare x y = Comparison.transpose (W.compare y x).
 Proof.
   intros x y.
   leibniz (W.conversion.comparison &x &y), (W.conversion.comparison &y &x) in |- *.

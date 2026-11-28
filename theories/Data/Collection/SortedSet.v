@@ -27,7 +27,7 @@ Module SortedSet. (* SortedSet *)
  * so two sets with the same tree are the same set.
  *)
 Inductive T {A : Type} (cmp : A -> A -> Comparison) : Type :=
-  | introduction : forall (t : AVL A) . Assert (AVL.is_valid cmp t) -> T cmp.
+  | introduction : forall (t : AVL A), Assert (AVL.is_valid cmp t) -> T cmp.
 
 (* [A] and [cmp] are read off the tree and the proof. *)
 Arguments introduction {A} {cmp} t p.
@@ -35,7 +35,7 @@ Arguments introduction {A} {cmp} t p.
 Abbreviation SortedSet := T.
 
 (* The tree inside. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} . SortedSet cmp -> AVL A] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> AVL A] *)
 Definition to_avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t _ => t
@@ -44,7 +44,7 @@ Definition to_avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet 
 (* The set with no element. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
-(* [forall {A : Type} . (A -> A -> Comparison) -> SortedSet cmp] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> SortedSet cmp] *)
 Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
   @SortedSet.introduction A cmp AVL.Leaf I.
 
@@ -52,12 +52,12 @@ Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
  * of [AVL.insertion]. Keeping the order needs [cmp] to decide a strict
  * order, so [insert] takes that fact as an instance.
  *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+(* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Comparable cmp lt -> A -> SortedSet cmp -> SortedSet cmp]
  *)
 Definition insert
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-       {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t p =>
       SortedSet.introduction
@@ -65,23 +65,23 @@ Definition insert
         (Biconditional.backward.elimination
           (AVL.validity.reflection C (AVL.insert cmp a t))
           (match Biconditional.forward.elimination (AVL.validity.reflection C t) p with
-           | Conjunction.introduction m (Conjunction.introduction b o) =>
-               conjoin (AVL.insertion.preservation.measurement cmp a t m),
-                 (conjoin (AVL.insertion.preservation.balance cmp a t m b),
-                   (AVL.insertion.preservation.order C a t o))
-           end))
+            | Conjunction.introduction m (Conjunction.introduction b o) =>
+              conjoin (AVL.insertion.preservation.measurement cmp a t m),
+                (conjoin (AVL.insertion.preservation.balance cmp a t m b),
+                  (AVL.insertion.preservation.order C a t o))
+            end))
   end.
 
 (* [AVL.remove], with the proof rebuilt from the three [preservation] laws
  * of [AVL.removal]; it takes the fact that [cmp] decides a strict order as
  * [insert] does.
  *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} .
+(* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Comparable cmp lt -> A -> SortedSet cmp -> SortedSet cmp]
  *)
 Definition remove
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-       {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t p =>
       SortedSet.introduction
@@ -89,49 +89,49 @@ Definition remove
         (Biconditional.backward.elimination
           (AVL.validity.reflection C (AVL.remove cmp a t))
           (match Biconditional.forward.elimination (AVL.validity.reflection C t) p with
-           | Conjunction.introduction m (Conjunction.introduction b o) =>
-               conjoin (AVL.removal.preservation.measurement cmp a t m),
-                 (conjoin (AVL.removal.preservation.balance cmp a t m b),
-                   (AVL.removal.preservation.order C a t o))
-           end))
+            | Conjunction.introduction m (Conjunction.introduction b o) =>
+              conjoin (AVL.removal.preservation.measurement cmp a t m),
+                (conjoin (AVL.removal.preservation.balance cmp a t m b),
+                  (AVL.removal.preservation.order C a t o))
+            end))
   end.
 
 (* The search of [AVL.contains] on the tree inside; it needs no proof. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} . A -> SortedSet cmp -> Bool] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> SortedSet cmp -> Bool] *)
 Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : SortedSet cmp) .
   AVL.contains cmp a (to_avl s).
 
 (* The elements in order. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} . SortedSet cmp -> List A] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
 Definition to_list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
   BinaryTree.to_list (AVL.to_tree (to_avl s)).
 
 (* The number of elements. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} . SortedSet cmp -> Nat0] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Nat0] *)
 Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
   BinaryTree.size (AVL.to_tree (to_avl s)).
 
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
  *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison} .
+(* [forall {A : Type} {cmp : A -> A -> Comparison},
  *    (A -> A -> Bool) -> SortedSet cmp -> SortedSet cmp -> Bool]
  *)
 Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
-    (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
+                    (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
   AVL.test tester (to_avl s1) (to_avl s2).
 
-(* [forall {A : Type} {cmp : A -> A -> Comparison} . SortedSet cmp -> SortedSet cmp -> Bool] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} {cmp : A -> A -> Comparison} . SortedSet cmp -> SortedSet cmp -> Bool] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module conversion. (* conversion *)
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : SortedSet cmp) (s2 : SortedSet cmp),
       to_avl s1 = to_avl s2 -> s1 = s2.
 Proof.
   intros A cmp s1 s2.
@@ -147,7 +147,7 @@ Qed.
 
 (* conversion.size *)
 Theorem size
-  : forall {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp),
       (|| to_list s ||)%list = size s.
 Proof.
   intros A cmp s.
@@ -159,7 +159,7 @@ End conversion. (* conversion *)
 
 (* emptiness *)
 Theorem emptiness
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) . contains a (empty cmp) = false.
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A), contains a (empty cmp) = false.
 Proof.
   intros A cmp a.
   simpl contains, to_avl, empty in |- *.
@@ -176,7 +176,7 @@ Module insertion. (* insertion *)
 (* insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (b : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (b : A) (s : SortedSet cmp),
       contains b (insert a s) = true <-> b = a \/ contains b s = true.
 Proof.
   intros A cmp lt C a b s.
@@ -215,7 +215,7 @@ Module size. (* insertion.size *)
 (* insertion.size.growth *)
 Theorem growth
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
       contains a s = false -> size (insert a s) = (++ (size s))%n0.
 Proof.
   intros A cmp lt C a s.
@@ -227,7 +227,7 @@ Qed.
 (* insertion.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
       contains a s = true -> size (insert a s) = size s.
 Proof.
   intros A cmp lt C a s.
@@ -249,7 +249,7 @@ Module removal. (* removal *)
 (* removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (b : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (b : A) (s : SortedSet cmp),
       contains b (remove a s) = true <-> contains b s = true /\ ~ (b = a).
 Proof.
   intros A cmp lt C a b s.
@@ -285,7 +285,7 @@ Module size. (* removal.size *)
 (* removal.size.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
       contains a s = true -> (++ (size (remove a s)))%n0 = size s.
 Proof.
   intros A cmp lt C a s.
@@ -297,7 +297,7 @@ Qed.
 (* removal.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
       contains a s = false -> size (remove a s) = size s.
 Proof.
   intros A cmp lt C a s.
@@ -314,9 +314,9 @@ Module test. (* test *)
 
 (* test.reflection *)
 Theorem reflection
-  : forall {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool) .
+  : forall {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (s1 : SortedSet cmp) (s2 : SortedSet cmp) . test tester s1 s2 = true <-> s1 = s2.
+      forall (s1 : SortedSet cmp) (s2 : SortedSet cmp), test tester s1 s2 = true <-> s1 = s2.
 Proof.
   intros A cmp tester D s1 s2.
   simpl test in |- *.
@@ -332,10 +332,10 @@ End test. (* test *)
 
 (* A set tells its values apart when its elements do. *)
 Instance discernible
-  : forall {A : Type} {cmp : A -> A -> Comparison} {tester : A -> A -> Bool} .
+  : forall {A : Type} {cmp : A -> A -> Comparison} {tester : A -> A -> Bool},
       Discernible tester -> Discernible (@test A cmp tester) :=
   fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-      (D : Discernible tester) .
+    (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
 
 End SortedSet. (* SortedSet *)

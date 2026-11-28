@@ -48,7 +48,7 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
 Ltac2 match_refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 (* A branch item: a name or [_], with the name given to its induction
  * hypothesis if [by] follows ([Some None] for [by _]); or a bracketed pattern,
@@ -119,42 +119,42 @@ Ltac2 strip_constructors (names : ident list) (branches : match_item list list)
     if Int.equal (List.length branches) (List.length names) then
       List.map
         (fun p =>
-           match p with
-           | (c, branch) =>
-               match branch with
-               | Named (Some x) None :: rest =>
-                   if Ident.equal x c then rest
-                   else
-                     match_refuse
-                       [Message.of_string "match: the branches follow the constructors in order, ";
+          match p with
+          | (c, branch) =>
+              match branch with
+              | Named (Some x) None :: rest =>
+                  if Ident.equal x c then rest
+                  else
+                    match_refuse
+                      [Message.of_string "match: the branches follow the constructors in order, ";
                         Message.of_string "so this one opens with ";
                         Message.of_ident c; Message.of_string ", not "; Message.of_ident x]
-               | _ =>
-                   match_refuse
-                     [Message.of_string "match: every branch opens with its constructor's name, ";
+              | _ =>
+                  match_refuse
+                    [Message.of_string "match: every branch opens with its constructor's name, ";
                       Message.of_string "or none does; this one needs "; Message.of_ident c]
-               end
-           end)
+              end
+          end)
         (List.combine names branches)
     else
       match_refuse
         [Message.of_string "match: one branch per constructor, ";
-         Message.of_int (List.length names);
-         Message.of_string " of them, not ";
-         Message.of_int (List.length branches)]
+          Message.of_int (List.length names);
+          Message.of_string " of them, not ";
+          Message.of_int (List.length branches)]
   else branches.
 
 Ltac2 destruct_pattern (branch : match_item list) : Std.intro_pattern list :=
   List.map
     (fun item =>
-       match item with
-       | Named x None => name_pattern x
-       | Named x (Some _) =>
-           match_refuse
-             [Message.of_string "match: "; name_message x;
+      match item with
+      | Named x None => name_pattern x
+      | Named x (Some _) =>
+          match_refuse
+            [Message.of_string "match: "; name_message x;
               Message.of_string " by names an induction hypothesis; add per <eliminator> after end"]
-       | Nested => refuse_nested ()
-       end)
+      | Nested => refuse_nested ()
+      end)
     branch.
 
 Ltac2 destruct_run (h : constr) (branches : match_item list list) (e : ident option) :=
@@ -170,9 +170,9 @@ Ltac2 destruct_run (h : constr) (branches : match_item list list) (e : ident opt
     end in
   Std.destruct false
     [{ Std.indcl_arg := Std.ElimOnConstr (fun () => (h, Std.NoBindings));
-       Std.indcl_eqn := equation;
-       Std.indcl_as := pattern;
-       Std.indcl_in := None }]
+      Std.indcl_eqn := equation;
+      Std.indcl_as := pattern;
+      Std.indcl_in := None }]
     None.
 
 Ltac2 rec ends_in_sort (t : constr) : bool :=
@@ -250,16 +250,16 @@ Ltac2 induction_item (item : match_item) (recursive : bool) : Std.intro_pattern 
       if recursive then
         match_refuse
           [Message.of_string "match: "; name_message x;
-           Message.of_string " is recursive; name its induction hypothesis, ";
-           name_message x; Message.of_string " by <IH>, or drop it, ";
-           name_message x; Message.of_string " by _"]
+            Message.of_string " is recursive; name its induction hypothesis, ";
+            name_message x; Message.of_string " by <IH>, or drop it, ";
+            name_message x; Message.of_string " by _"]
       else [name_pattern x]
   | Named x (Some ih) =>
       if recursive then [name_pattern x; name_pattern ih]
       else
         match_refuse
           [Message.of_string "match: "; name_message x;
-           Message.of_string " is not recursive, so it has no induction hypothesis to name"]
+            Message.of_string " is not recursive, so it has no induction hypothesis to name"]
   | Nested => refuse_nested ()
   end.
 
@@ -274,18 +274,18 @@ Ltac2 induction_run
     | None =>
         match_refuse
           [Message.of_string "match: "; Message.of_constr el;
-           Message.of_string " is no eliminator: none of its premises is a motive"]
+            Message.of_string " is no eliminator: none of its premises is a motive"]
     end in
   let shapes :=
     List.mapi
       (fun j p =>
-         match premise_arguments p (Int.add j 1) [] with
-         | Some s => s
-         | None =>
-             match_refuse
-               [Message.of_string "match: "; Message.of_constr el;
+        match premise_arguments p (Int.add j 1) [] with
+        | Some s => s
+        | None =>
+            match_refuse
+              [Message.of_string "match: "; Message.of_constr el;
                 Message.of_string " states an induction hypothesis away from its argument"]
-         end)
+        end)
       premises in
   let pattern :=
     match branches with
@@ -298,29 +298,29 @@ Ltac2 induction_run
         if Int.equal (List.length branches) n then
           Some
             (Std.IntroOrPattern
-               (List.map
+              (List.map
                   (fun p =>
-                     match p with
-                     | ((branch, shape), c) =>
-                         if Int.equal (List.length branch) (List.length shape) then
-                           List.flat_map
-                             (fun q => match q with (item, r) => induction_item item r end)
-                             (List.combine branch shape)
-                         else
-                           match_refuse
-                             [Message.of_string "match: the branch of "; Message.of_ident c;
+                    match p with
+                    | ((branch, shape), c) =>
+                        if Int.equal (List.length branch) (List.length shape) then
+                          List.flat_map
+                            (fun q => match q with (item, r) => induction_item item r end)
+                            (List.combine branch shape)
+                        else
+                          match_refuse
+                            [Message.of_string "match: the branch of "; Message.of_ident c;
                               Message.of_string " names ";
                               Message.of_int (List.length branch);
                               Message.of_string " where it takes ";
                               Message.of_int (List.length shape)]
-                     end)
+                    end)
                   (List.combine (List.combine branches shapes) names)))
         else
           match_refuse
             [Message.of_string "match: one branch per constructor, ";
-             Message.of_int n;
-             Message.of_string " of them, not ";
-             Message.of_int (List.length branches)]
+              Message.of_int n;
+              Message.of_string " of them, not ";
+              Message.of_int (List.length branches)]
     end in
   let bindings :=
     match motive with
@@ -338,19 +338,19 @@ Ltac2 induction_run
           | None =>
               match_refuse
                 [Message.of_string "match: the motive of "; Message.of_constr el;
-                 Message.of_string " has no name to bind"]
+                  Message.of_string " has no name to bind"]
           end
         else
           match_refuse
             [Message.of_string "match: the motive applied to "; Message.of_ident x;
-             Message.of_string " is "; Message.of_constr applied;
-             Message.of_string ", not the goal "; Message.of_constr (Control.goal ())]
+              Message.of_string " is "; Message.of_constr applied;
+              Message.of_string ", not the goal "; Message.of_constr (Control.goal ())]
     end in
   Std.induction false
     [{ Std.indcl_arg := Std.ElimOnIdent x;
-       Std.indcl_eqn := None;
-       Std.indcl_as := pattern;
-       Std.indcl_in := None }]
+      Std.indcl_eqn := None;
+      Std.indcl_as := pattern;
+      Std.indcl_in := None }]
     (Some (el, bindings)).
 
 Ltac2 match_run
@@ -367,7 +367,7 @@ Ltac2 match_run
         | Some e =>
             match_refuse
               [Message.of_string "match: an induction takes no equation; drop |- ";
-               Message.of_ident e]
+                Message.of_ident e]
         | None => ()
         end;
         match Constr.Unsafe.kind h with
@@ -375,8 +375,8 @@ Ltac2 match_run
         | _ =>
             match_refuse
               [Message.of_string "match: per takes apart a variable, and ";
-               Message.of_constr h;
-               Message.of_string " is not one; state the law for a variable, then apply it"]
+                Message.of_constr h;
+                Message.of_string " is not one; state the law for a variable, then apply it"]
         end
     end).
 

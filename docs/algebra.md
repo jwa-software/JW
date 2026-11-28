@@ -116,11 +116,11 @@ From JW Require Import Algebra.All.
 From JW Require Import Data.All.
 
 Definition zero_changes_nothing
-  : forall (n : Nat0) . (0 + n = n /\ n + 0 = n)%n0
+  : forall (n : Nat0), (0 + n = n /\ n + 0 = n)%n0
   := fun (n : Nat0) . Monoid.identity n.
 
 Theorem neutrality
-  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) .
+  : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A),
       op e (op x e) = x.
 Proof.
   intros A op e M x.
@@ -130,11 +130,11 @@ Proof.
 Qed.
 
 Definition neutrality_of_addition
-  : forall (n : Nat0) . (0 + (n + 0) = n)%n0
+  : forall (n : Nat0), (0 + (n + 0) = n)%n0
   := fun (n : Nat0) . neutrality n.
 
 Definition neutrality_of_strings
-  : forall (s : AsciiStr) . ("" ++ (s ++ ""))%a = s
+  : forall (s : AsciiStr), ("" ++ (s ++ ""))%a = s
   := fun (s : AsciiStr) . neutrality s.
 ```
 

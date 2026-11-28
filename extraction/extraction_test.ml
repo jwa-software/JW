@@ -195,6 +195,31 @@ let () =
   check "product, second" (int_of_nat0 (Product.second (nat0 1, nat0 2)) = 2);
   check "list" (ints (List.concat [ nat0 1 ] [ nat0 2; nat0 3 ]) = [ 1; 2; 3 ]);
   check
+    "result"
+    (Result.from_option true None = Error true
+     && Result.from_option true (Some false) = Ok false);
+  check "Stdlib.Result.is_ok" (Stdlib.Result.is_ok (Result.from_option 0 (Some true)));
+  check
+    "Result.map, Result.map_error"
+    (Result.map not (Ok true) = Ok false
+     && Result.map_error not (Error true : (bool, bool) result) = Error false);
+  check
+    "Result.bind"
+    (Result.bind (Ok true) (fun b -> if b then Error "refused" else Ok b)
+     = Error "refused");
+  check
+    "Result.to_option, Result.unwrap_or"
+    (Result.to_option (Error 1 : (bool, int) result) = None
+     && Result.unwrap_or false (Error 1) = false);
+  check
+    "Discernible.equivalent Result.test"
+    (Discernible.equivalent (Result.test (Bool.test, Bool.test)) (Ok true) (Ok true)
+     && not
+          (Discernible.equivalent
+             (Result.test (Bool.test, Bool.test))
+             (Ok true)
+             (Error true)));
+  check
     "Date.is_leap"
     ((not (Date.is_leap (bin 1900)))
      && Date.is_leap (bin 2000)

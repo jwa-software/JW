@@ -293,12 +293,12 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [UInt16 -> UInt16 -> Product Bit UInt16] *)
 Definition mul_with_overflow := fun (x : UInt16) (y : UInt16) .
   (match Bin0.compare (to_b0 x * to_b0 y)%b0
-           (Bin0.Positive modulus) with
-   | Comparison.Lt => 0%bit
-   | Comparison.Eq => 1%bit
-   | Comparison.Gt => 1%bit
-   end,
-   mul x y)%product.
+          (Bin0.Positive modulus) with
+    | Comparison.Lt => 0%bit
+    | Comparison.Eq => 1%bit
+    | Comparison.Gt => 1%bit
+    end,
+    mul x y)%product.
 
 (* [p] modulo 65536, its bits appended from the most significant. *)
 (* [Bin -> UInt16] *)
@@ -449,7 +449,7 @@ Proof.
 Qed.
 
 (* conversion.boundedness *)
-Theorem boundedness : forall (x : UInt16) . (x < modulus)%b0.
+Theorem boundedness : forall (x : UInt16), (x < modulus)%b0.
 Proof.
   intros x.
   match &x with | introduction xb1 xb0 end.
@@ -477,7 +477,7 @@ Qed.
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {x : UInt16} {y : UInt16} . to_b0 x = to_b0 y -> x = y.
+  : forall {x : UInt16} {y : UInt16}, to_b0 x = to_b0 y -> x = y.
 Proof.
   intros x y e.
   match &x with | introduction xb1 xb0 end.
@@ -515,7 +515,7 @@ Qed.
  *)
 (* conversion.carry *)
 Theorem carry
-  : forall (carry : Bit) (x : UInt16) (y : UInt16) .
+  : forall (carry : Bit) (x : UInt16) (y : UInt16),
       (Bit.to_b0 carry + x + y
         = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%product
           + (pi_2 (add_with_carry carry x y))%product)%b0.
@@ -549,7 +549,7 @@ Qed.
 
 (* conversion.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (x : UInt16) (y : UInt16) .
+  : forall (borrow : Bit) (x : UInt16) (y : UInt16),
       (x + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%product
         = y + Bit.to_b0 borrow
           + (pi_2 (sub_with_borrow borrow x y))%product)%b0.
@@ -583,7 +583,7 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : UInt16) (y : UInt16) .
+  : forall (x : UInt16) (y : UInt16),
       (to_b0 (x + y)%uint16 = (x + y) %. modulus)%b0.
 Proof.
   intros x y.
@@ -616,7 +616,7 @@ Qed.
 
 (* conversion.subtraction *)
 Theorem subtraction
-  : forall (x : UInt16) (y : UInt16) .
+  : forall (x : UInt16) (y : UInt16),
       ((sub x y + y) %. modulus = x)%b0.
 Proof.
   intros x y.
@@ -660,7 +660,7 @@ Qed.
 
 (* conversion.negation *)
 Theorem negation
-  : forall (x : UInt16) .
+  : forall (x : UInt16),
       (((- x)%uint16 + x) %. modulus = 0)%b0.
 Proof.
   intros x.
@@ -675,7 +675,7 @@ Qed.
  *)
 (* conversion.appending *)
 Theorem appending
-  : forall (b : Bit) (x : UInt16) .
+  : forall (b : Bit) (x : UInt16),
       (to_b0 (append_bit b x)
         = (10 * x + Bit.to_b0 b) %. modulus)%b0.
 Proof.
@@ -756,7 +756,7 @@ Qed.
 
 (* conversion.reduction *)
 Theorem reduction
-  : forall (n : Bin0) .
+  : forall (n : Bin0),
       to_b0 (from_b0 n) = (n %. modulus)%b0.
 Proof.
   intros n.
@@ -816,7 +816,7 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : UInt16) . from_b0 (to_b0 x) = x.
+Theorem section : forall (x : UInt16), from_b0 (to_b0 x) = x.
 Proof.
   intros x.
   lemma facto
@@ -836,7 +836,7 @@ Module left. (* conversion.left *)
 
 (* conversion.left.doubling *)
 Lemma doubling
-  : forall (x : UInt16) .
+  : forall (x : UInt16),
       (to_b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
@@ -858,7 +858,7 @@ Qed.
 
 (* conversion.left.shift *)
 Theorem shift
-  : forall (x : UInt16) (k : Nat0) .
+  : forall (x : UInt16) (k : Nat0),
       (to_b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
@@ -917,7 +917,7 @@ Module right. (* conversion.right *)
 
 (* conversion.right.halving *)
 Lemma halving
-  : forall (x : UInt16) .
+  : forall (x : UInt16),
       to_b0 (shift_right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
@@ -937,7 +937,7 @@ Qed.
 
 (* conversion.right.shift *)
 Theorem shift
-  : forall (x : UInt16) (k : Nat0) .
+  : forall (x : UInt16) (k : Nat0),
       to_b0 (shift_right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
@@ -990,7 +990,7 @@ Module multiplication. (* conversion.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* conversion.multiplication.step *)
 Lemma step
-  : forall (x : UInt16) (p : UInt16) (h : Bin0) (b : Bit) .
+  : forall (x : UInt16) (p : UInt16) (h : Bin0) (b : Bit),
       (to_b0 p = (x * h) %. modulus)%b0 ->
       to_b0
         (add (shift_left p 1%n0)
@@ -1073,7 +1073,7 @@ End multiplication. (* conversion.multiplication *)
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (x : UInt16) (y : UInt16) .
+  : forall (x : UInt16) (y : UInt16),
       (to_b0 (x * y)%uint16 = (x * y) %. modulus)%b0.
 Proof.
   intros x y.
@@ -1111,7 +1111,7 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : UInt16) (y : UInt16) (d : Bin) .
+  : forall (x : UInt16) (y : UInt16) (d : Bin),
       to_b0 y = Bin0.Positive d
       -> Option.map to_b0 (x /. y)%uint16 = Some (x /. d)%b0.
 Proof.
@@ -1135,7 +1135,7 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : UInt16) (y : UInt16) (d : Bin) .
+  : forall (x : UInt16) (y : UInt16) (d : Bin),
       to_b0 y = Bin0.Positive d
       -> Option.map to_b0 (x %. y)%uint16 = Some (x %. d)%b0.
 Proof.
@@ -1160,11 +1160,11 @@ Qed.
 Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.section *)
-Theorem section : forall (x : UInt16) . from_b_signed (to_b_signed x) = x.
+Theorem section : forall (x : UInt16), from_b_signed (to_b_signed x) = x.
 Proof.
   intros x.
   lemma through
-    : forall (n : Bin0) . from_b_signed (SignedBin.from_b0 n) = from_b0 n.
+    : forall (n : Bin0), from_b_signed (SignedBin.from_b0 n) = from_b0 n.
   {
     intros n.
     match &n with | Zero | Positive p end.
@@ -1183,7 +1183,7 @@ End signed_bin. (* conversion.signed_bin *)
 Module hword. (* conversion.hword *)
 
 (* conversion.hword.retraction *)
-Theorem retraction : forall (w : HWord) . to_hword (HWord.endian w) (from_hword w) = w.
+Theorem retraction : forall (w : HWord), to_hword (HWord.endian w) (from_hword w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 end.
@@ -1194,7 +1194,7 @@ Proof.
 Qed.
 
 (* conversion.hword.section *)
-Theorem section : forall (e : Endian) (x : UInt16) . from_hword (to_hword e x) = x.
+Theorem section : forall (e : Endian) (x : UInt16), from_hword (to_hword e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b1 b0 end.
@@ -1268,7 +1268,7 @@ Module order. (* Width.order *)
 Module strict. (* Width.order.strict *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       LessThan x y <-> (to_b0 x < to_b0 y)%b0.
 Proof.
   intros x y.
@@ -1281,7 +1281,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T) . LessOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.
@@ -1301,7 +1301,7 @@ Definition boundedness := UInt16.conversion.boundedness.
 Definition injectivity := @UInt16.conversion.injectivity.
 
 Theorem comparison
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       compare x y = Bin0.compare (to_b0 x) (to_b0 y).
 Proof.
   intros x y.
@@ -1317,11 +1317,11 @@ Module flag. (* Width.flag *)
 Module addition. (* Width.flag.addition *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
-       = Bin0.Positive modulus
-           * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
-         + to_b0 (add x y))%b0.
+        = Bin0.Positive modulus
+          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+          + to_b0 (add x y))%b0.
 Proof.
   intros x y.
   ipso (UInt16.conversion.carry 0 &x &y).
@@ -1332,18 +1332,18 @@ End addition. (* Width.flag.addition *)
 Module subtraction. (* Width.flag.subtraction *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       (to_b0 x
-         + Bin0.Positive modulus
-             * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
-       = to_b0 y + to_b0 (sub x y))%b0.
+        + Bin0.Positive modulus
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
+        = to_b0 y + to_b0 (sub x y))%b0.
 Proof.
   intros x y.
   let proof b
     : (to_b0 &x
-         + Bin0.Positive modulus
-             * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product
-       = (to_b0 &y + 0) + to_b0 (sub &x &y))%b0
+        + Bin0.Positive modulus
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product
+      = (to_b0 &y + 0) + to_b0 (sub &x &y))%b0
     := UInt16.conversion.borrow 0 &x &y.
   match (Bin0.addition.identity (to_b0 &y)) with | _ r end.
   leibniz &r in &b.
@@ -1355,15 +1355,15 @@ End subtraction. (* Width.flag.subtraction *)
 Module multiplication. (* Width.flag.multiplication *)
 
 Theorem specification
-  : forall (x : T) (y : T) .
+  : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match Bin0.compare (to_b0 x * to_b0 y)%b0
-                 (Bin0.Positive modulus) with
-         | Comparison.Lt => 0%bit
-         | Comparison.Eq => 1%bit
-         | Comparison.Gt => 1%bit
-         end,
-         mul x y)%product.
+                (Bin0.Positive modulus) with
+        | Comparison.Lt => 0%bit
+        | Comparison.Eq => 1%bit
+        | Comparison.Gt => 1%bit
+        end,
+        mul x y)%product.
 Proof.
   intros x y.
   ipso (refl (mul_with_overflow &x &y)).
@@ -1389,8 +1389,8 @@ Include Unsigned.Laws Width.
 Instance comparable
   : Comparable compare (<) :=
   {| Comparable.transitivity := @order.strict.transitivity
-  ; Comparable.specification := comparison.specification
-  ; Comparable.antisymmetry := comparison.antisymmetry |}.
+   ; Comparable.specification := comparison.specification
+   ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
 End UInt16. (* UInt16 *)
 
@@ -1427,13 +1427,13 @@ Instance UInt16_add_monoid
   : Monoid UInt16.add UInt16.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := UInt16.addition.associativity |}
-  ; Monoid.identity := UInt16.addition.identity |}.
+   ; Monoid.identity := UInt16.addition.identity |}.
 
 Instance UInt16_mul_monoid
   : Monoid UInt16.mul UInt16.One :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := UInt16.multiplication.associativity |}
-  ; Monoid.identity := UInt16.multiplication.identity |}.
+   ; Monoid.identity := UInt16.multiplication.identity |}.
 
 Instance UInt16_add_commutative
   : Commutative UInt16.add :=
@@ -1446,15 +1446,15 @@ Instance UInt16_mul_commutative
 Instance UInt16_add_group
   : Group UInt16.add UInt16.Zero UInt16.negate :=
   {| Group.monoid := UInt16_add_monoid
-  ; Group.inverse := UInt16.addition.inverse |}.
+   ; Group.inverse := UInt16.addition.inverse |}.
 
 Instance UInt16_add_abelian_group
   : AbelianGroup UInt16.add UInt16.Zero UInt16.negate :=
   {| AbelianGroup.group := UInt16_add_group
-  ; AbelianGroup.commutative := UInt16_add_commutative |}.
+   ; AbelianGroup.commutative := UInt16_add_commutative |}.
 
 Instance UInt16_ring
   : Ring UInt16.add UInt16.Zero UInt16.negate UInt16.mul UInt16.One :=
   {| Ring.abelian_group := UInt16_add_abelian_group
-  ; Ring.monoid := UInt16_mul_monoid
-  ; Ring.distributivity := UInt16.multiplication.distributivity.over.addition |}.
+   ; Ring.monoid := UInt16_mul_monoid
+   ; Ring.distributivity := UInt16.multiplication.distributivity.over.addition |}.

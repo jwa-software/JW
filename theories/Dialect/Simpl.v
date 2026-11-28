@@ -70,7 +70,7 @@ Ltac2 Type exn ::= [ Simpl_definition (Std.reference * message) ].
 Ltac2 refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
-       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
+      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 Ltac2 simpl_says (s : string) : message := Message.of_string s.
 
@@ -211,32 +211,32 @@ Ltac2 unfold_in (d : Std.reference * message) (occurrences : Std.occurrences) (t
                       simpl_says " is not in the context"]
           | Some before =>
               (unfold_one r occurrences (Place.hypotheses [h]) shown (Message.of_ident h);
-               match entry h with
-               | Some after =>
-                   if same_entry before after
-                   then does_not_occur shown (Message.of_ident h)
-                   else ()
-               | None => ()
-               end)
+                match entry h with
+                | Some after =>
+                  if same_entry before after
+                  then does_not_occur shown (Message.of_ident h)
+                  else ()
+                | None => ()
+                end)
           end
       | In_goal =>
           let before := Control.goal () in
           (unfold_one r occurrences Place.goal shown (simpl_says "the goal");
-           if Constr.equal before (Control.goal ())
-           then does_not_occur shown (simpl_says "the goal")
-           else ())
+            if Constr.equal before (Control.goal ())
+            then does_not_occur shown (simpl_says "the goal")
+            else ())
       | Everywhere =>
           let hypotheses_before := Control.hyps () in
           let goal_before := Control.goal () in
           (Std.unfold [(r, occurrences)] Place.everywhere;
-           if same_context hypotheses_before (Control.hyps ())
-           then
-             if Constr.equal goal_before (Control.goal ())
-             then
-               refuse [simpl_says "simpl: "; shown;
-                       simpl_says " occurs nowhere, neither in the context nor in the goal"]
-             else ()
-           else ())
+            if same_context hypotheses_before (Control.hyps ())
+            then
+              if Constr.equal goal_before (Control.goal ())
+              then
+                refuse [simpl_says "simpl: "; shown;
+                      simpl_says " occurs nowhere, neither in the context nor in the goal"]
+              else ()
+            else ())
       end
   end.
 
@@ -335,7 +335,7 @@ Ltac2 reduce (hypotheses : ident list) (goal : bool) :=
             | Some after =>
                 if same_entry e after
                 then refuse [simpl_says "simpl: "; Message.of_ident h;
-                             simpl_says " has nothing to reduce"]
+                            simpl_says " has nothing to reduce"]
                 else ()
             | None => ()
             end
@@ -344,8 +344,8 @@ Ltac2 reduce (hypotheses : ident list) (goal : bool) :=
     if goal
     then
       (if Constr.equal goal_before (Control.goal ())
-       then refuse [simpl_says "simpl: the goal has nothing to reduce"]
-       else ())
+        then refuse [simpl_says "simpl: the goal has nothing to reduce"]
+        else ())
     else ()).
 
 Ltac2 reduce_everywhere () :=
