@@ -706,6 +706,32 @@ Proof.
     quod idem est.
 Qed.
 
+Module suffix. (* length.suffix *)
+
+(* A suffix that leaves out at least the element before it is shorter. *)
+(* length.suffix.strictness *)
+Theorem strictness
+  : forall {A : Type} (l : List A) (a : A) (r : List A),
+      (forsome (q : List A), l = q ++ a :: r) -> (|| r ||) < (|| l ||).
+Proof.
+  intros A l a r h.
+  match &h with | introduction q e end.
+  leibniz &e in |- *.
+  leibniz (length.additivity.over.concatenation &q (&a :: &r)) in |- *.
+  lemma cons : (|| &a :: &r ||) = ++ (|| &r ||).
+  { ipso (Identity.reflexivity _). }
+  leibniz &cons in |- *.
+  let proof below := Nat0.increment.order.extensivity (|| &r ||).
+  let proof within := Nat0.addition.right.order.extensivity (|| &q ||) (++ (|| &r ||)).
+  simpl ( _ <= _ ) in &within.
+  match &within with | same | smaller end.
+  - leibniz <- &same in |- *.
+    ipso &below.
+  - ipso (Nat0.order.strict.transitivity &below &smaller).
+Qed.
+
+End suffix. (* length.suffix *)
+
 End length. (* length *)
 
 Module mapping. (* mapping *)

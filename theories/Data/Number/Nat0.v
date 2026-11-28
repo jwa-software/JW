@@ -1256,6 +1256,41 @@ Proof.
       ipso facto.
 Qed.
 
+(* Doubling keeps a strict order with one to spare: below [n + n] there is
+ * room for the successor of [m + m].
+ *)
+(* order.doubling *)
+Theorem doubling : forall (m : Nat0) (n : Nat0), m < n -> ++ (m + m) < n + n.
+Proof.
+  intros m n h.
+  lemma raised : (++ &m) < &n + (+ Nat.One).
+  {
+    leibniz (increment.specification &m), (addition.commutativity &n (+ Nat.One)) in |- *.
+    ipso (addition.order.strict.monotonicity (+ Nat.One) &m &n &h).
+  }
+  let proof step := modus aequans (order.discreteness (++ &m) &n), &raised.
+  lemma split : ++ (&m + &m) = &m + (++ &m).
+  {
+    leibniz
+      (increment.specification (&m + &m)),
+      (increment.specification &m),
+      <- (addition.associativity (+ Nat.One) &m &m)
+      in |- *.
+    ipso (addition.commutativity ((+ Nat.One) + &m) &m).
+  }
+  leibniz &split in |- *.
+  let proof upper := addition.order.strict.monotonicity &n &m &n &h.
+  leibniz (addition.commutativity &n &m) in &upper.
+  simpl ( _ <= _ ) in &step.
+  match &step with | same | smaller end.
+  - leibniz &same in |- *.
+    ipso &upper.
+  - ipso
+      (order.strict.transitivity
+        (addition.order.strict.monotonicity &m (++ &m) &n &smaller)
+        &upper).
+Qed.
+
 End order. (* order *)
 
 Module comparison. (* comparison *)
