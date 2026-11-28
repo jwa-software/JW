@@ -796,11 +796,12 @@ Definition data_all_delivers_list_test_local_reflection
   := @List.test.local.reflection.
 
 Definition data_all_delivers_product_test_local_reflection
-  : forall (A : Type) (B : Type)
-        (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool) (p : A * B) .
-      (forall (a : A) . first_tester (Product.first p) a = true <-> Product.first p = a) ->
-      (forall (b : B) . second_tester (Product.second p) b = true <-> Product.second p = b) ->
-      forall (q : A * B) . Product.test first_tester second_tester p q = true <-> p = q
+  : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) * (B -> B -> Bool)) (p : A * B) .
+      (forall (a : A) .
+        Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
+      (forall (b : B) .
+        Product.second tester (Product.second p) b = true <-> Product.second p = b) ->
+      forall (q : A * B) . Product.test tester p q = true <-> p = q
   := @Product.test.local.reflection.
 
 Definition data_all_computes_equivalent_of_two_numbers
@@ -1248,9 +1249,33 @@ Definition data_all_delivers_json_induction
       (forall (j : Json) . P j)
   := Json.induction.
 
-Definition data_all_delivers_json_null_specification
+Definition data_all_delivers_json_classification_null_specification
   : forall (j : Json) . Json.is_null j = true <-> j = Json.Null
-  := Json.null.specification.
+  := Json.classification.null.specification.
+
+Definition data_all_delivers_json_classification_boolean_specification
+  : forall (j : Json) . Json.is_boolean j = true <-> forsome (b : Bool) . j = Json.Boolean b
+  := Json.classification.boolean.specification.
+
+Definition data_all_delivers_json_classification_number_specification
+  : forall (j : Json) .
+      Json.is_number j = true
+      <-> forsome (mantissa : SignedBin) (exponent : SignedBin) .
+            j = Json.Number mantissa exponent
+  := Json.classification.number.specification.
+
+Definition data_all_delivers_json_classification_string_specification
+  : forall (j : Json) . Json.is_string j = true <-> forsome (s : Utf8Str) . j = Json.String s
+  := Json.classification.string.specification.
+
+Definition data_all_delivers_json_classification_array_specification
+  : forall (j : Json) . Json.is_array j = true <-> forsome (l : List Json) . j = Json.Array l
+  := Json.classification.array.specification.
+
+Definition data_all_delivers_json_classification_object_specification
+  : forall (j : Json) .
+      Json.is_object j = true <-> forsome (l : List (Utf8Str * Json)) . j = Json.Object l
+  := Json.classification.object.specification.
 
 Definition data_all_delivers_json_boolean_injectivity
   : forall (b1 : Bool) (b2 : Bool) . Json.Boolean b1 = Json.Boolean b2 -> b1 = b2
@@ -1304,6 +1329,46 @@ Definition data_all_delivers_json_is_null_of_null
 
 Definition data_all_delivers_json_is_null_of_a_boolean
   : Json.is_null (Json.Boolean false) = false
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_boolean_of_a_boolean
+  : Json.is_boolean (Json.Boolean false) = true
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_boolean_of_null
+  : Json.is_boolean Json.Null = false
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_number_of_a_number
+  : Json.is_number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed) = true
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_number_of_a_string
+  : Json.is_number (Json.String "1"%u8) = false
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_string_of_a_string
+  : Json.is_string (Json.String "b"%u8) = true
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_string_of_an_array
+  : Json.is_string (Json.Array []%list) = false
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_array_of_an_array
+  : Json.is_array (Json.Array []%list) = true
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_array_of_an_object
+  : Json.is_array (Json.Object []%list) = false
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_object_of_an_object
+  : Json.is_object (Json.Object []%list) = true
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_is_object_of_an_array
+  : Json.is_object (Json.Array []%list) = false
   := Identity.reflexivity _.
 
 Definition data_all_delivers_json_boolean_of_a_boolean
@@ -1422,4 +1487,299 @@ Definition data_all_computes_json_to_utf8_str_of_a_character_past_ascii
     = (""""
        ++ Utf8Str.from_list (Utf8.from_ascii (Ascii.from_byte 0xE9%byte) :: [])%list
        ++ """")%u8
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_json_reading_digits_inversion
+  : forall (d : Numeral.Decimal.Digits) (l : List Utf8) .
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      Json.read_digits (Utf8Str.to_list (Utf8Str.from_decimal d) ++ l)%list = (d, l)%product
+  := Json.reading.digits.inversion.
+
+Definition data_all_delivers_json_reading_integer_inversion
+  : forall (p : Bin) (l : List Utf8) .
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      Json.read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ l)%list
+      = Some (Bin.to_decimal p, l)%product
+  := Json.reading.integer.inversion.
+
+Definition data_all_delivers_json_reading_number_inversion
+  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8) .
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      Json.read_fraction l = Some (None, l)%product ->
+      Json.read_exponent l = Some (SignedBin.Zero, l)%product ->
+      Json.read_number (Utf8Str.to_list (Json.to_utf8_str (Json.Number m x)) ++ l)%list
+      = Some ((m, x), l)%product
+  := Json.reading.number.inversion.
+
+Definition data_all_delivers_json_reading_character_inversion
+  : forall (c : Utf8) (l : List Utf8) .
+      Json.read_characters (Utf8Str.to_list (Json.escape c) ++ l)%list
+      = Option.map (Product.map_first (fun (s : List Utf8) . (c :: s)%list))
+          (Json.read_characters l)
+  := Json.reading.character.inversion.
+
+Definition data_all_delivers_json_reading_characters_inversion
+  : forall (cs : List Utf8) (l : List Utf8) .
+      Json.read_characters
+        (Utf8Str.to_list
+          (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (Json.escape c ++ rest)%u8)
+            Utf8Str.empty cs)
+          ++ (Utf8Str.to_list """"%u8 ++ l))%list
+      = Some (cs, l)%product
+  := Json.reading.characters.inversion.
+
+Definition data_all_delivers_json_reading_string_inversion
+  : forall (s : Utf8Str) (l : List Utf8) .
+      Json.read_string (Utf8Str.to_list (Json.quote s) ++ l)%list = Some (s, l)%product
+  := Json.reading.string.inversion.
+
+Definition data_all_delivers_json_fuel_unfolding
+  : forall (f : Nat) (c : Utf8) (l : List Utf8) .
+      Json.fuel_for f (c :: l)%list = Nat.Successor (Nat.Successor (Json.fuel_for f l))
+  := Json.fuel.unfolding.
+
+Definition data_all_delivers_json_fuel_successor
+  : forall (f : Nat) (l : List Utf8) .
+      Json.fuel_for (Nat.Successor f) l = Nat.Successor (Json.fuel_for f l)
+  := Json.fuel.successor.
+
+Definition data_all_delivers_json_fuel_concatenation
+  : forall (f : Nat) (p : List Utf8) (r : List Utf8) .
+      Json.fuel_for f (p ++ r)%list = Json.fuel_for (Json.fuel_for f p) r
+  := Json.fuel.concatenation.
+
+Definition data_all_delivers_json_reading_whitespace_consumption
+  : forall (l : List Utf8) . forsome (p : List Utf8) . l = (p ++ Json.skip_whitespace l)%list
+  := Json.reading.whitespace.consumption.
+
+Definition data_all_delivers_json_reading_literal_consumption
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8) .
+      Json.read_literal w l = Some r -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.literal.consumption.
+
+Definition data_all_delivers_json_reading_digits_consumption
+  : forall (l : List Utf8) .
+      forsome (p : List Utf8) . l = (p ++ Product.second (Json.read_digits l))%list
+  := Json.reading.digits.consumption.
+
+Definition data_all_delivers_json_reading_integer_consumption
+  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8) .
+      Json.read_integer l = Some (i, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.integer.consumption.
+
+Definition data_all_delivers_json_reading_fraction_consumption
+  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8) .
+      Json.read_fraction l = Some (f, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.fraction.consumption.
+
+Definition data_all_delivers_json_reading_number_consumption
+  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8) .
+      Json.read_number l = Some (n, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.number.consumption.
+
+Definition data_all_delivers_json_reading_characters_consumption
+  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8) .
+      Json.read_characters l = Some (cs, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.characters.consumption.
+
+Definition data_all_delivers_json_reading_string_consumption
+  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8) .
+      Json.read_string l = Some (s, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.string.consumption.
+
+Definition data_all_delivers_json_reading_primitive_consumption
+  : forall (l : List Utf8) (v : Json) (r : List Utf8) .
+      Json.read_primitive l = Some (v, r)%product -> forsome (p : List Utf8) . l = (p ++ r)%list
+  := Json.reading.primitive.consumption.
+
+Definition data_all_delivers_json_reading_value_consumption
+  : forall (f : Nat) .
+      (forall (l : List Utf8) (v : Json) (r : List Utf8) .
+        Json.read_value_with_fuel f l = Some (v, r)%product ->
+        forsome (p : List Utf8) . l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8) .
+            Json.read_elements_with_fuel f l = Some (vs, r)%product ->
+            forsome (p : List Utf8) . l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8) .
+            Json.read_members_with_fuel f l = Some (ms, r)%product ->
+            forsome (p : List Utf8) . l = (p ++ r)%list)
+  := Json.reading.value.consumption.
+
+Definition data_all_delivers_json_reading_value_inversion
+  : forall (v : Json) (f : Nat) (l : List Utf8) .
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      Json.read_fraction l = Some (None, l)%product ->
+      Json.read_exponent l = Some (SignedBin.Zero, l)%product ->
+      Json.read_value_with_fuel (Json.fuel_for f (Utf8Str.to_list (Json.to_utf8_str v) ++ l)%list)
+        (Utf8Str.to_list (Json.to_utf8_str v) ++ l)%list
+      = Some (v, l)%product
+  := Json.reading.value.inversion.
+
+Definition data_all_delivers_json_reading_value_sufficiency
+  : forall (f : Nat) (l : List Utf8) .
+      Json.read_value_with_fuel (Json.fuel_for f l) l
+      = Json.read_value_with_fuel (Json.fuel_for Nat.One l) l
+  := Json.reading.value.sufficiency.
+
+Definition data_all_delivers_json_conversion_utf8_str_section
+  : forall (v : Json) . Json.from_utf8_str (Json.to_utf8_str v) = Some v
+  := Json.conversion.utf8_str.section.
+
+Definition data_all_computes_json_read_number_of_a_fraction
+  : Json.read_number (Utf8Str.to_list "-1.50e3,"%u8)
+    = Some
+        (((- 10010110%b0)%b_signed, 1%b_signed),
+          (Utf8Str.to_list ","%u8))%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_number_of_a_leading_zero
+  : Json.read_number (Utf8Str.to_list "01"%u8)
+    = Some ((0%b_signed, 0%b_signed), Utf8Str.to_list "1"%u8)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_number_of_a_bare_point
+  : Json.read_number (Utf8Str.to_list "1."%u8) = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_string_of_escapes
+  : Json.read_string (Utf8Str.to_list """a\""b\\c\/A"""%u8)
+    = Some ("a""b\c/A"%u8, []%list)%product
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_string_of_a_surrogate_pair
+  : Json.read_string (Utf8Str.to_list ("""\uD83D" ++ "\uDE00""")%u8)
+    = Option.map (fun (c : Utf8) . (Utf8Str.from_list (c :: [])%list, []%list)%product)
+        (Utf8.from_code (UInt32.from_b0 11111011000000000%b0))
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_string_of_a_lone_surrogate
+  : Json.read_string (Utf8Str.to_list """\uD83D"""%u8) = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_read_string_of_a_raw_control_character
+  : Json.read_string
+      (Utf8Str.to_list
+        ("""" ++ Utf8Str.from_list (Utf8.from_ascii (Ascii.from_byte 0x0A%byte) :: [])%list
+          ++ """")%u8)
+    = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_skip_whitespace
+  : Json.skip_whitespace
+      (Utf8Str.to_list " "%u8
+        ++ Utf8.from_ascii (Ascii.from_byte 0x09%byte) :: Utf8Str.to_list "x"%u8)%list
+    = Utf8Str.to_list "x"%u8
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str
+  : Json.from_utf8_str "{""a"":[null,true,15e-1,""b""]}"%u8 = Some data_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_whitespace
+  : Json.from_utf8_str "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%u8
+    = Some data_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_numbers
+  : Json.from_utf8_str "[42,-7e3,0,-1.5E+3,2.50]"%u8
+    = Some
+        (Json.Array
+          (Json.Number 42%b_decimal 0%b_signed
+            :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+            :: Json.Number 0%b_signed 0%b_signed
+            :: Json.Number (- 15%b0_decimal)%b_signed 2%b_decimal
+            :: Json.Number 250%b_decimal (- 2%b0_decimal)%b_signed
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_literals
+  : Json.from_utf8_str "[true,false,null]"%u8
+    = Some
+        (Json.Array (Json.Boolean true :: Json.Boolean false :: Json.Null :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_empty_containers
+  : Json.from_utf8_str "{""x"":[ ],""y"":{}}"%u8
+    = Some
+        (Json.Object
+          (("x"%u8, Json.Array []%list)%product
+            :: ("y"%u8, Json.Object []%list)%product
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_nested_arrays
+  : Json.from_utf8_str "[[[1]],[]]"%u8
+    = Some
+        (Json.Array
+          (Json.Array (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list :: [])%list
+            :: Json.Array []%list
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_an_empty_text
+  : Json.from_utf8_str ""%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_whitespace_alone
+  : Json.from_utf8_str "  "%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_array
+  : Json.from_utf8_str "[1,]"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_object
+  : Json.from_utf8_str "{""a"":1,}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_leading_comma
+  : Json.from_utf8_str "[,1]"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_comma_alone
+  : Json.from_utf8_str "{,}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_leading_zero
+  : Json.from_utf8_str "01"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_bare_point
+  : Json.from_utf8_str "1."%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_leading_point
+  : Json.from_utf8_str ".5"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_plus_sign
+  : Json.from_utf8_str "+1"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_two_values
+  : Json.from_utf8_str "1 2"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_single_quotes
+  : Json.from_utf8_str "'a'"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_an_unclosed_array
+  : Json.from_utf8_str "[1"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_missing_colon
+  : Json.from_utf8_str "{""a"" 1}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_name_not_a_string
+  : Json.from_utf8_str "{1:2}"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_cut_literal
+  : Json.from_utf8_str "nul"%u8 = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_json_from_utf8_str_of_a_literal_run_on
+  : Json.from_utf8_str "nullx"%u8 = None
   := Identity.reflexivity _.

@@ -198,21 +198,21 @@ Definition decimal_value := fun (d : Numeral.Decimal.Digits) .
   | Numeral.Decimal.Digits.Nine _  => Some (S (S (S (S (S (S (S (S 1))))))))
   end.
 
-(* [n] with the decimal digits [d] appended, most significant first. *)
+(* [acc] with the decimal digits [d] appended, most significant first. *)
 (* [Option Nat -> Numeral.Decimal.Digits -> Option Nat] *)
-Fixpoint from_decimal (n : Option Nat) (d : Numeral.Decimal.Digits) : Option Nat :=
+Fixpoint from_decimal (acc : Option Nat) (d : Numeral.Decimal.Digits) : Option Nat :=
   match d with
-  | Numeral.Decimal.Digits.End      => n
-  | Numeral.Decimal.Digits.Zero d'  => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.One d'   => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Two d'   => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Three d' => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Four d'  => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Five d'  => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Six d'   => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Seven d' => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Eight d' => from_decimal (append_digit ten n (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Nine d'  => from_decimal (append_digit ten n (decimal_value d)) d'
+  | Numeral.Decimal.Digits.End      => acc
+  | Numeral.Decimal.Digits.Zero d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.One d'   => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Two d'   => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Three d' => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Four d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Five d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Six d'   => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Seven d' => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Eight d' => from_decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Nine d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
   end.
 
 (* The value of the leading digit of [h], [None] for 0 and for no digit. *)

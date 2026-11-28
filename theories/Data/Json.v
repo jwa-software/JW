@@ -9,14 +9,19 @@ From JW Require Import Data.Comparable.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
+From JW Require Import Data.Machine.UInt32.
 From JW Require Import Data.Number.Binary.Bin.
+From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Data.Number.Binary.SignedBin.
+From JW Require Import Data.Number.Nat.
+From JW Require Import Data.Number.Numeral.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
 From JW Require Import Data.Text.Utf8.
 From JW Require Import Data.Text.Utf8Str.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Tactics.Witness.
 
 Local Unset Elimination Schemes.
 
@@ -96,6 +101,41 @@ Definition is_null := fun (j : Json) .
   | _         => false
   end.
 
+(* [Json -> Bool] *)
+Definition is_boolean := fun (j : Json) .
+  match j with
+  | Json.Boolean _ => true
+  | _              => false
+  end.
+
+(* [Json -> Bool] *)
+Definition is_number := fun (j : Json) .
+  match j with
+  | Json.Number _ _ => true
+  | _               => false
+  end.
+
+(* [Json -> Bool] *)
+Definition is_string := fun (j : Json) .
+  match j with
+  | Json.String _ => true
+  | _             => false
+  end.
+
+(* [Json -> Bool] *)
+Definition is_array := fun (j : Json) .
+  match j with
+  | Json.Array _ => true
+  | _            => false
+  end.
+
+(* [Json -> Bool] *)
+Definition is_object := fun (j : Json) .
+  match j with
+  | Json.Object _ => true
+  | _             => false
+  end.
+
 (* [Json -> Option Bool] *)
 Definition boolean := fun (j : Json) .
   match j with
@@ -143,7 +183,8 @@ Fixpoint test (j : Json) (k : Json) : Bool :=
   | Json.Number m1 x1, Json.Number m2 x2 => (SignedBin.eq m1 m2 && SignedBin.eq x1 x2)%bool
   | Json.String s1,    Json.String s2    => Utf8Str.eq s1 s2
   | Json.Array l1,     Json.Array l2     => List.test test l1 l2
-  | Json.Object l1,    Json.Object l2    => List.test (Product.test Utf8Str.eq test) l1 l2
+  | Json.Object l1,    Json.Object l2    =>
+      List.test (Product.test (Utf8Str.eq, test)%product) l1 l2
   | _,                 _                 => false
   end.
 
@@ -156,53 +197,56 @@ Abbreviation discern := Discernible.discern.
 (* A character is matched by its byte, so the bits are written as such. *)
 Local Open Scope jw_bit_scope.
 
-(* [s] between quotation marks, each character escaped as RFC 8259 asks: the
- * quotation mark, the reverse solidus and the control characters U+0000 to
- * U+001F, the five that have a short form by it and the others as [\u00xx].
+(* [c] as RFC 8259 asks a character of a string to be written: the quotation
+ * mark, the reverse solidus and the control characters U+0000 to U+001F
+ * escaped, the five that have a short form by it and the others as [\u00xx],
+ * and every other character as it is.
  *)
+(* [Utf8 -> Utf8Str] *)
+Definition escape := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => "\"""%u8
+  | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => "\\"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 0 0) _ => "\b"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 0 1) _ => "\t"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 1 0) _ => "\n"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 0 0) _ => "\f"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 0 1) _ => "\r"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 0 0) _ => "\u0000"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 0 1) _ => "\u0001"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 1 0) _ => "\u0002"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 1 1) _ => "\u0003"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 0 0) _ => "\u0004"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 0 1) _ => "\u0005"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 1 0) _ => "\u0006"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 1 1) _ => "\u0007"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 1 1) _ => "\u000b"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 1 0) _ => "\u000e"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 1 1) _ => "\u000f"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 0 0) _ => "\u0010"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 0 1) _ => "\u0011"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 1 0) _ => "\u0012"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 1 1) _ => "\u0013"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 0 0) _ => "\u0014"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 0 1) _ => "\u0015"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 1 0) _ => "\u0016"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 1 1) _ => "\u0017"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 0 0) _ => "\u0018"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 0 1) _ => "\u0019"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 1 0) _ => "\u001a"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 1 1) _ => "\u001b"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 0 0) _ => "\u001c"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 0 1) _ => "\u001d"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 1 0) _ => "\u001e"%u8
+  | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 1 1) _ => "\u001f"%u8
+  | _ => Utf8Str.from_list (c :: [])%list
+  end.
+
+(* [s] between quotation marks, each character as [escape] writes it. *)
 (* [Utf8Str -> Utf8Str] *)
 Definition quote := fun (s : Utf8Str) .
   ("""" ++
-   List.fold_right
-     (fun (c : Utf8) (rest : Utf8Str) .
-       (match c with
-        | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => "\"""
-        | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => "\\"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 0 0) _ => "\b"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 0 1) _ => "\t"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 1 0) _ => "\n"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 0 0) _ => "\f"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 0 1) _ => "\r"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 0 0) _ => "\u0000"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 0 1) _ => "\u0001"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 1 0) _ => "\u0002"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 0 1 1) _ => "\u0003"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 0 0) _ => "\u0004"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 0 1) _ => "\u0005"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 1 0) _ => "\u0006"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 0 1 1 1) _ => "\u0007"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 0 1 1) _ => "\u000b"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 1 0) _ => "\u000e"
-        | Utf8.OneByte (Byte.introduction 0 0 0 0 1 1 1 1) _ => "\u000f"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 0 0) _ => "\u0010"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 0 1) _ => "\u0011"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 1 0) _ => "\u0012"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 0 1 1) _ => "\u0013"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 0 0) _ => "\u0014"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 0 1) _ => "\u0015"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 1 0) _ => "\u0016"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 0 1 1 1) _ => "\u0017"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 0 0) _ => "\u0018"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 0 1) _ => "\u0019"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 1 0) _ => "\u001a"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 0 1 1) _ => "\u001b"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 0 0) _ => "\u001c"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 0 1) _ => "\u001d"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 1 0) _ => "\u001e"
-        | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 1 1) _ => "\u001f"
-        | _ => Utf8Str.from_list (c :: [])%list
-        end) ++ rest)
-     Utf8Str.empty
+   List.fold_right (fun (c : Utf8) (rest : Utf8Str) . escape c ++ rest) Utf8Str.empty
      (Utf8Str.to_list s)
    ++ """")%u8.
 
@@ -257,9 +301,561 @@ Fixpoint to_utf8_str (j : Json) : Utf8Str :=
           end) l)%u8
   end.
 
-Module null. (* null *)
+(* The parser reads a list of characters and hands back what follows the part
+ * it read. It tests a character it looks for by [is_byte], and reads the
+ * words [null], [true] and [false] by [read_literal].
+ *)
 
-(* null.specification *)
+(* [c] is the character of the one byte [b]. A character of more bytes is
+ * told apart by its ctor alone, whatever its bytes.
+ *)
+(* [Utf8 -> Byte -> Bool] *)
+Definition is_byte := fun (c : Utf8) (b : Byte) .
+  match c with
+  | Utf8.OneByte x _ => Byte.test x b
+  | _                => false
+  end.
+
+(* [c] is a control character, U+0000 to U+001F, which a string of RFC 8259
+ * holds only as an escape.
+ *)
+(* [Utf8 -> Bool] *)
+Definition is_control := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
+  | _                                                  => false
+  end.
+
+(* [c] is a space, a tab, a line feed or a carriage return, the whitespace
+ * RFC 8259 allows between the parts of a text.
+ *)
+(* [Utf8 -> Bool] *)
+Definition is_whitespace := fun (c : Utf8) .
+  (is_byte c 0x20%byte || is_byte c 0x09%byte || is_byte c 0x0a%byte || is_byte c 0x0d%byte)%bool.
+
+(* [l] without the whitespace at its front. *)
+(* [List Utf8 -> List Utf8] *)
+Fixpoint skip_whitespace (l : List Utf8) : List Utf8 :=
+  match l with
+  | []      => []
+  | c :: l' =>
+      match is_whitespace c with
+      | true  => skip_whitespace l'
+      | false => l
+      end
+  end.
+
+(* What follows the characters of [w] at the front of [l], or [None] when [l]
+ * does not open with them.
+ *)
+(* [List Utf8 -> List Utf8 -> Option (List Utf8)] *)
+Fixpoint read_literal (w : List Utf8) (l : List Utf8) : Option (List Utf8) :=
+  match w with
+  | []      => Some l
+  | x :: w' =>
+      match l with
+      | []      => None
+      | c :: l' =>
+          match Utf8.eq c x with
+          | true  => read_literal w' l'
+          | false => None
+          end
+      end
+  end.
+
+(* The ctor of the decimal digit [c], or [None] when [c] is no decimal
+ * digit.
+ *)
+(* [Utf8 -> Option (Numeral.Decimal.Digits -> Numeral.Decimal.Digits)] *)
+Definition decimal_digit := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Numeral.Decimal.Digits.Zero
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Numeral.Decimal.Digits.One
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some Numeral.Decimal.Digits.Two
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some Numeral.Decimal.Digits.Three
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some Numeral.Decimal.Digits.Four
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some Numeral.Decimal.Digits.Five
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some Numeral.Decimal.Digits.Six
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some Numeral.Decimal.Digits.Seven
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some Numeral.Decimal.Digits.Eight
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some Numeral.Decimal.Digits.Nine
+  | _                                                  => None
+  end.
+
+(* The digits at the front of [l], as many as there are, and what follows
+ * them.
+ *)
+(* [List Utf8 -> Numeral.Decimal.Digits * List Utf8] *)
+Fixpoint read_digits (l : List Utf8) : Numeral.Decimal.Digits * List Utf8 :=
+  match l with
+  | []      => (Numeral.Decimal.Digits.End, [])%product
+  | c :: l' =>
+      match decimal_digit c with
+      | Some digit => Product.map_first digit (read_digits l')
+      | None       => (Numeral.Decimal.Digits.End, l)%product
+      end
+  end.
+
+(* The integer part of a number at the front of [l]: [0] alone, or digits
+ * opening with one from 1.
+ *)
+(* [List Utf8 -> Option (Numeral.Decimal.Digits * List Utf8)] *)
+Definition read_integer := fun (l : List Utf8) .
+  match l with
+  | []      => None
+  | c :: l' =>
+      match is_byte c 0x30%byte with
+      | true  => Some (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End, l')%product
+      | false =>
+          match read_digits l with
+          | Product.introduction Numeral.Decimal.Digits.End _ => None
+          | r                                                => Some r
+          end
+      end
+  end.
+
+(* The digits after a [.] at the front of [l], or [None] when there is no
+ * [.]; a [.] with no digit after it is refused.
+ *)
+(* [List Utf8 -> Option (Option Numeral.Decimal.Digits * List Utf8)] *)
+Definition read_fraction := fun (l : List Utf8) .
+  match l with
+  | []      => Some (None, l)%product
+  | c :: l' =>
+      match is_byte c 0x2e%byte with
+      | true  =>
+          match read_digits l' with
+          | Product.introduction Numeral.Decimal.Digits.End _ => None
+          | Product.introduction f l''                     => Some (Some f, l'')%product
+          end
+      | false => Some (None, l)%product
+      end
+  end.
+
+(* The exponent after an [e] or [E] at the front of [l], a sign or nothing
+ * and digits, or 0 when there is no [e] or [E].
+ *)
+(* [List Utf8 -> Option (SignedBin * List Utf8)] *)
+Definition read_exponent := fun (l : List Utf8) .
+  let signed := fun (l' : List Utf8) .
+    let sign := match l' with
+      | []       => (false, l')%product
+      | c :: l'' =>
+          match is_byte c 0x2d%byte with
+          | true  => (true, l'')%product
+          | false =>
+              match is_byte c 0x2b%byte with
+              | true  => (false, l'')%product
+              | false => (false, l')%product
+              end
+          end
+      end in
+    match read_digits (Product.second sign) with
+    | Product.introduction Numeral.Decimal.Digits.End _ => None
+    | Product.introduction x l'' =>
+        Some
+          (match Product.first sign with
+            | true  => SignedBin.negate (SignedBin.from_b0 (Bin0.from_decimal 0%b0 x))
+            | false => SignedBin.from_b0 (Bin0.from_decimal 0%b0 x)
+            end,
+            l'')%product
+    end in
+  match l with
+  | []      => Some (SignedBin.Zero, l)%product
+  | c :: l' =>
+      match (is_byte c 0x65%byte || is_byte c 0x45%byte)%bool with
+      | true  => signed l'
+      | false => Some (SignedBin.Zero, l)%product
+      end
+  end.
+
+(* A number with no sign at the front of [l]: an integer part, a fraction and
+ * an exponent. The magnitude is every digit read, and the exponent is the one
+ * written less the digits after the point, so [1.50] is [150] and [-2].
+ *)
+(* [List Utf8 -> Option ((Bin0 * SignedBin) * List Utf8)] *)
+Definition read_unsigned := fun (l : List Utf8) .
+  let count := fix count (d : Numeral.Decimal.Digits) : Bin0 :=
+    match d with
+    | Numeral.Decimal.Digits.End      => 0%b0
+    | Numeral.Decimal.Digits.Zero d'  => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.One d'   => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Two d'   => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Three d' => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Four d'  => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Five d'  => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Six d'   => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Seven d' => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Eight d' => (count d' + 1)%b0
+    | Numeral.Decimal.Digits.Nine d'  => (count d' + 1)%b0
+    end in
+  match read_integer l with
+  | None => None
+  | Some (Product.introduction i l1) =>
+      match read_fraction l1 with
+      | None => None
+      | Some (Product.introduction f l2) =>
+          match read_exponent l2 with
+          | None => None
+          | Some (Product.introduction x l3) =>
+              match f with
+              | None => Some ((Bin0.from_decimal 0%b0 i, x), l3)%product
+              | Some f' =>
+                  Some
+                    ((Bin0.from_decimal (Bin0.from_decimal 0%b0 i) f',
+                        (x - SignedBin.from_b0 (count f'))%b_signed),
+                      l3)%product
+              end
+          end
+      end
+  end.
+
+(* A number at the front of [l], as RFC 8259 writes one: a [-] or nothing,
+ * then [read_unsigned].
+ *)
+(* [List Utf8 -> Option ((SignedBin * SignedBin) * List Utf8)] *)
+Definition read_number := fun (l : List Utf8) .
+  let unsigned :=
+    Option.map (Product.map_first (Product.map_first SignedBin.from_b0)) (read_unsigned l) in
+  match l with
+  | []      => unsigned
+  | c :: l' =>
+      match is_byte c 0x2d%byte with
+      | true  =>
+          Option.map
+            (Product.map_first
+              (Product.map_first (fun (n : Bin0) . SignedBin.negate (SignedBin.from_b0 n))))
+            (read_unsigned l')
+      | false => unsigned
+      end
+  end.
+
+(* The value of one hexadecimal digit, either case. *)
+(* [Utf8 -> Option Bin0] *)
+Definition hexadecimal_digit := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some 0%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some 1%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some 10%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some 11%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some 100%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some 101%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some 110%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some 111%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some 1000%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some 1001%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 0 1) _ => Some 1010%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 0) _ => Some 1011%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 1) _ => Some 1100%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 0) _ => Some 1101%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 1) _ => Some 1110%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 1 0) _ => Some 1111%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 0 1) _ => Some 1010%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some 1011%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 1) _ => Some 1100%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 0) _ => Some 1101%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 1) _ => Some 1110%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some 1111%b0
+  | _ => None
+  end.
+
+(* The code unit four hexadecimal digits spell, the most significant first. *)
+(* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option Bin0] *)
+Definition code_unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
+  match hexadecimal_digit h3, hexadecimal_digit h2, hexadecimal_digit h1, hexadecimal_digit h0
+  with
+  | Some d3, Some d2, Some d1, Some d0 =>
+      Some (((d3 * 10000 + d2) * 10000 + d1) * 10000 + d0)%b0
+  | _, _, _, _ => None
+  end.
+
+(* The character an escape stands for, by the character after its reverse
+ * solidus: a quotation mark, a reverse solidus, a solidus or one of the
+ * letters [b f n r t], or [None] for any other, [u] included.
+ *)
+(* [Utf8 -> Option Utf8] *)
+Definition unescape := fun (e : Utf8) .
+  match e with
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x22%byte I)
+  | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => Some (Utf8.OneByte 0x5c%byte I)
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 1 1) _ => Some (Utf8.OneByte 0x2f%byte I)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x08%byte I)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some (Utf8.OneByte 0x0c%byte I)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 1 0) _ => Some (Utf8.OneByte 0x0a%byte I)
+  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 0) _ => Some (Utf8.OneByte 0x0d%byte I)
+  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 0) _ => Some (Utf8.OneByte 0x09%byte I)
+  | _                                                  => None
+  end.
+
+(* The characters of a string up to its closing quotation mark, and what
+ * follows that mark: the escapes of RFC 8259 are read back, a [\u] escape of
+ * U+D800 to U+DBFF only with a second one of U+DC00 to U+DFFF, the two
+ * standing for one character past U+FFFF, and a control character written as
+ * it is, or a lone surrogate, is refused.
+ *)
+(* [List Utf8 -> Option (List Utf8 * List Utf8)] *)
+Fixpoint read_characters (l : List Utf8) : Option (List Utf8 * List Utf8) :=
+  let prepend := fun (c : Utf8) (l' : List Utf8) .
+    Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
+  let unit := fun (u : Bin0) (l' : List Utf8) .
+    match Utf8.from_code (UInt32.from_b0 u) with
+    | Some c => prepend c l'
+    | None   => None
+    end in
+  let pair := fun (high : Bin0) (l' : List Utf8) .
+    match l' with
+    | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
+        match
+          (is_byte b 0x5c%byte && is_byte u 0x75%byte)%bool
+        with
+        | false => None
+        | true  =>
+            match code_unit k3 k2 k1 k0 with
+            | None     => None
+            | Some low =>
+                match
+                  (Bin0.le 1101110000000000%b0 low && Bin0.le low 1101111111111111%b0)%bool
+                with
+                | false => None
+                | true  =>
+                    unit
+                      (10000000000000000
+                        + Bin0.saturating_sub high 1101100000000000 * 10000000000
+                        + Bin0.saturating_sub low 1101110000000000)%b0
+                      l''
+                end
+            end
+        end
+    | _ => None
+    end in
+  match l with
+  | []      => None
+  | c :: l' =>
+      match is_byte c 0x22%byte with
+      | true  => Some ([], l')%product
+      | false =>
+          match is_byte c 0x5c%byte with
+          | false =>
+              match is_control c with
+              | true  => None
+              | false => prepend c l'
+              end
+          | true  =>
+              match l' with
+              | []       => None
+              | e :: l'' =>
+                  match unescape e with
+                  | Some c' => prepend c' l''
+                  | None    =>
+                      match is_byte e 0x75%byte with
+                      | false => None
+                      | true  =>
+                          match l'' with
+                          | h3 :: h2 :: h1 :: h0 :: l''' =>
+                              match code_unit h3 h2 h1 h0 with
+                              | None      => None
+                              | Some high =>
+                                  match
+                                    (Bin0.le 1101100000000000%b0 high
+                                      && Bin0.le high 1101101111111111%b0)%bool
+                                  with
+                                  | false => unit high l'''
+                                  | true  => pair high l'''
+                                  end
+                              end
+                          | _ => None
+                          end
+                      end
+                  end
+              end
+          end
+      end
+  end.
+
+(* A string at the front of [l]: its opening quotation mark, then
+ * [read_characters].
+ *)
+(* [List Utf8 -> Option (Utf8Str * List Utf8)] *)
+Definition read_string := fun (l : List Utf8) .
+  match l with
+  | []      => None
+  | c :: l' =>
+      match is_byte c 0x22%byte with
+      | true  => Option.map (Product.map_first Utf8Str.from_list) (read_characters l')
+      | false => None
+      end
+  end.
+
+(* A string, a number, a boolean or null at the front of [l], the four
+ * primitive types of RFC 8259, and what follows it.
+ *)
+(* [List Utf8 -> Option (Json * List Utf8)] *)
+Definition read_primitive := fun (l : List Utf8) .
+  match read_literal (Utf8Str.to_list "null"%u8) l with
+  | Some r => Some (Json.Null, r)%product
+  | None   =>
+      match read_literal (Utf8Str.to_list "true"%u8) l with
+      | Some r => Some (Json.Boolean true, r)%product
+      | None   =>
+          match read_literal (Utf8Str.to_list "false"%u8) l with
+          | Some r => Some (Json.Boolean false, r)%product
+          | None   =>
+              match read_string l with
+              | Some (Product.introduction s r) => Some (Json.String s, r)%product
+              | None                             =>
+                  match read_number l with
+                  | Some (Product.introduction (Product.introduction m x) r) =>
+                      Some (Json.Number m x, r)%product
+                  | None => None
+                  end
+              end
+          end
+      end
+  end.
+
+(* A value at the front of [l] after its whitespace, and what follows the
+ * value. Each call takes one [Nat.Successor] off [fuel] and refuses at
+ * [Nat.One]. An empty array or object is read here; the elements and members
+ * of the others are read by the two readers below, on the same fuel.
+ *)
+(* [Nat -> List Utf8 -> Option (Json * List Utf8)] *)
+Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8) : Option (Json * List Utf8) :=
+  match fuel with
+  | Nat.One             => None
+  | Nat.Successor fuel' =>
+      let l' := skip_whitespace l in
+      match l' with
+      | []     => None
+      | c :: r =>
+          match is_byte c 0x5b%byte with
+          | true  =>
+              match skip_whitespace r with
+              | []      => None
+              | d :: r' =>
+                  match is_byte d 0x5d%byte with
+                  | true  => Some (Json.Array [], r')%product
+                  | false =>
+                      Option.map (Product.map_first Json.Array) (read_elements_with_fuel fuel' r)
+                  end
+              end
+          | false =>
+              match is_byte c 0x7b%byte with
+              | true  =>
+                  match skip_whitespace r with
+                  | []      => None
+                  | d :: r' =>
+                      match is_byte d 0x7d%byte with
+                      | true  => Some (Json.Object [], r')%product
+                      | false =>
+                          Option.map (Product.map_first Json.Object)
+                            (read_members_with_fuel fuel' r)
+                      end
+                  end
+              | false => read_primitive l'
+              end
+          end
+      end
+  end
+
+(* The elements of an array after its opening bracket, each followed by a
+ * comma or by the closing bracket, and what follows that bracket.
+ *)
+(* [Nat -> List Utf8 -> Option (List Json * List Utf8)] *)
+with read_elements_with_fuel (fuel : Nat) (l : List Utf8) : Option (List Json * List Utf8) :=
+  match fuel with
+  | Nat.One             => None
+  | Nat.Successor fuel' =>
+      match read_value_with_fuel fuel' l with
+      | None                             => None
+      | Some (Product.introduction v r) =>
+          match skip_whitespace r with
+          | []      => None
+          | c :: r' =>
+              match is_byte c 0x2c%byte with
+              | true  =>
+                  Option.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                    (read_elements_with_fuel fuel' r')
+              | false =>
+                  match is_byte c 0x5d%byte with
+                  | true  => Some (v :: [], r')%product
+                  | false => None
+                  end
+              end
+          end
+      end
+  end
+
+(* The members of an object after its opening brace, each a name, a colon and
+ * a value followed by a comma or by the closing brace, and what follows that
+ * brace.
+ *)
+(* [Nat -> List Utf8 -> Option (List (Utf8Str * Json) * List Utf8)] *)
+with read_members_with_fuel (fuel : Nat) (l : List Utf8)
+  : Option (List (Utf8Str * Json) * List Utf8) :=
+  match fuel with
+  | Nat.One             => None
+  | Nat.Successor fuel' =>
+      match read_string (skip_whitespace l) with
+      | None                             => None
+      | Some (Product.introduction n r) =>
+          match skip_whitespace r with
+          | []      => None
+          | c :: r' =>
+              match is_byte c 0x3a%byte with
+              | false => None
+              | true  =>
+                  match read_value_with_fuel fuel' r' with
+                  | None                               => None
+                  | Some (Product.introduction v r'') =>
+                      match skip_whitespace r'' with
+                      | []        => None
+                      | d :: r''' =>
+                          match is_byte d 0x2c%byte with
+                          | true  =>
+                              Option.map
+                                (Product.map_first
+                                  (fun (ms : List (Utf8Str * Json)) . (n, v)%product :: ms))
+                                (read_members_with_fuel fuel' r''')
+                          | false =>
+                              match is_byte d 0x7d%byte with
+                              | true  => Some ((n, v)%product :: [], r''')%product
+                              | false => None
+                              end
+                          end
+                      end
+                  end
+              end
+          end
+      end
+  end.
+
+(* [base] and two more for each character of [l]. Every fuel from
+ * [fuel_for Nat.One l] on is [fuel_for base l] for some [base].
+ *)
+(* [Nat -> List Utf8 -> Nat] *)
+Definition fuel_for := fun (base : Nat) (l : List Utf8) .
+  List.fold_right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
+
+(* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
+ * whitespace, on a fuel of two for each character of [s] and one more.
+ *)
+(* [Utf8Str -> Option Json] *)
+Definition from_utf8_str := fun (s : Utf8Str) .
+  let l := Utf8Str.to_list s in
+  match read_value_with_fuel (fuel_for Nat.One l) l with
+  | None                             => None
+  | Some (Product.introduction v r) =>
+      match skip_whitespace r with
+      | []     => Some v
+      | _ :: _ => None
+      end
+  end.
+
+Module classification. (* classification *)
+
+Module null. (* classification.null *)
+
+(* classification.null.specification *)
 Theorem specification
   : forall (j : Json) . is_null j = true <-> j = Json.Null.
 Proof.
@@ -284,7 +880,169 @@ Proof.
     quod idem est.
 Qed.
 
-End null. (* null *)
+End null. (* classification.null *)
+
+Module boolean. (* classification.boolean *)
+
+(* classification.boolean.specification *)
+Theorem specification
+  : forall (j : Json) . is_boolean j = true <-> forsome (b : Bool) . j = Json.Boolean b.
+Proof.
+  intro j.
+  divide et impera.
+  - intro e.
+    match &j with | | b | mantissa exponent | s | l | l end.
+    + simpl in &e.
+      ex &e quodlibet.
+    + exists &b.
+      quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+  - intro h.
+    match &h with | introduction b e end.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End boolean. (* classification.boolean *)
+
+Module number. (* classification.number *)
+
+(* classification.number.specification *)
+Theorem specification
+  : forall (j : Json) .
+      is_number j = true
+      <-> forsome (mantissa : SignedBin) (exponent : SignedBin) .
+            j = Json.Number mantissa exponent.
+Proof.
+  intro j.
+  divide et impera.
+  - intro e.
+    match &j with | | b | mantissa exponent | s | l | l end.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + exists &mantissa, &exponent.
+      quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+  - intro h.
+    match &h with | introduction mantissa h' end.
+    match &h' with | introduction exponent e end.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End number. (* classification.number *)
+
+Module string. (* classification.string *)
+
+(* classification.string.specification *)
+Theorem specification
+  : forall (j : Json) . is_string j = true <-> forsome (s : Utf8Str) . j = Json.String s.
+Proof.
+  intro j.
+  divide et impera.
+  - intro e.
+    match &j with | | b | mantissa exponent | s | l | l end.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + exists &s.
+      quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+  - intro h.
+    match &h with | introduction s e end.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End string. (* classification.string *)
+
+Module array. (* classification.array *)
+
+(* classification.array.specification *)
+Theorem specification
+  : forall (j : Json) . is_array j = true <-> forsome (l : List Json) . j = Json.Array l.
+Proof.
+  intro j.
+  divide et impera.
+  - intro e.
+    match &j with | | b | mantissa exponent | s | l | l end.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + exists &l.
+      quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+  - intro h.
+    match &h with | introduction l e end.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End array. (* classification.array *)
+
+Module object. (* classification.object *)
+
+(* classification.object.specification *)
+Theorem specification
+  : forall (j : Json) .
+      is_object j = true <-> forsome (l : List (Utf8Str * Json)) . j = Json.Object l.
+Proof.
+  intro j.
+  divide et impera.
+  - intro e.
+    match &j with | | b | mantissa exponent | s | l | l end.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + exists &l.
+      quod idem est.
+  - intro h.
+    match &h with | introduction l e end.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End object. (* classification.object *)
+
+End classification. (* classification *)
 
 Module boolean. (* boolean *)
 
@@ -600,7 +1358,8 @@ Proof.
     + lemma members
         : List.All
             (fun (p : Utf8Str * Json) .
-              forall (q : Utf8Str * Json) . Product.test Utf8Str.eq test p q = true <-> p = q)
+              forall (q : Utf8Str * Json) .
+                Product.test (Utf8Str.eq, test)%product p q = true <-> p = q)
             &l.
       {
         ipso
@@ -608,14 +1367,14 @@ Proof.
             (fun (p : Utf8Str * Json)
                 (h : forall (k : Json) .
                        test (Product.second p) k = true <-> Product.second p = k) .
-              Product.test.local.reflection Utf8Str.eq test p
+              Product.test.local.reflection (Utf8Str.eq, test)%product p
                 (fun (n : Utf8Str) .
                   Comparable.comparison.equality.reflection (Product.first p) n)
                 h)
             &all).
       }
       let proof r
-        := List.test.local.reflection (Product.test Utf8Str.eq test) &l &members &l'.
+        := List.test.local.reflection (Product.test (Utf8Str.eq, test)%product) &l &members &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -625,6 +1384,2332 @@ Proof.
 Qed.
 
 End test. (* test *)
+
+Module fuel. (* fuel *)
+
+(* fuel.unfolding *)
+Theorem unfolding
+  : forall (f : Nat) (c : Utf8) (l : List Utf8) .
+      fuel_for f (c :: l) = Nat.Successor (Nat.Successor (fuel_for f l)).
+Proof.
+  intros f c l.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* fuel.successor *)
+Theorem successor
+  : forall (f : Nat) (l : List Utf8) .
+      fuel_for (Nat.Successor f) l = Nat.Successor (fuel_for f l).
+Proof.
+  intros f l.
+  match &l with | | c l' by IH end per List.induction.
+  - ipso (Identity.reflexivity _).
+  - leibniz (fuel.unfolding (Nat.Successor &f) &c &l'), (fuel.unfolding &f &c &l'), &IH in |- *.
+    quod idem est.
+Qed.
+
+(* fuel.concatenation *)
+Theorem concatenation
+  : forall (f : Nat) (p : List Utf8) (r : List Utf8) .
+      fuel_for f (p ++ r) = fuel_for (fuel_for f p) r.
+Proof.
+  intros f p r.
+  match &p with | | c p' by IH end per List.induction.
+  - ipso (Identity.reflexivity _).
+  - lemma step
+      : fuel_for &f ((&c :: &p') ++ &r)
+        = Nat.Successor (Nat.Successor (fuel_for &f (&p' ++ &r))).
+    { ipso (Identity.reflexivity _). }
+    leibniz &step, &IH, (fuel.unfolding &f &c &p') in |- *.
+    leibniz (fuel.successor (Nat.Successor (fuel_for &f &p')) &r) in |- *.
+    leibniz (fuel.successor (fuel_for &f &p') &r) in |- *.
+    quod idem est.
+Qed.
+
+End fuel. (* fuel *)
+
+(* A reader that does not refuse hands back a suffix of what it was given,
+ * [forsome (p : List Utf8) . l = p ++ r]; the laws named [consumption] say
+ * so for each reader.
+ *)
+Module reading. (* reading *)
+
+Module whitespace. (* reading.whitespace *)
+
+(* reading.whitespace.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) . forsome (p : List Utf8) . l = p ++ skip_whitespace l.
+Proof.
+  intro l.
+  match &l with | | c l' by IH end per List.induction.
+  - exists [].
+    simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (is_whitespace &c) with | | end.
+    + match &IH with | introduction p e end.
+      exists (&c :: &p).
+      simpl in |- *.
+      leibniz <- &e in |- *.
+      quod idem est.
+    + exists [].
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+End whitespace. (* reading.whitespace *)
+
+Module literal. (* reading.literal *)
+
+(* reading.literal.consumption *)
+Theorem consumption
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8) .
+      read_literal w l = Some r -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intro w.
+  match &w with | | x w' by IH end per List.induction.
+  - intros l r e.
+    simpl in &e.
+    exists [].
+    simpl in |- *.
+    ipso (Option.some.injectivity &e).
+  - intros l r e.
+    match &l with | | c l' end.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      match (Utf8.eq &c &x) with | | end.
+      * match (&IH &l' &r &e) with | introduction p e' end.
+        exists (&c :: &p).
+        simpl in |- *.
+        leibniz <- &e' in |- *.
+        quod idem est.
+      * ex &e quodlibet.
+Qed.
+
+End literal. (* reading.literal *)
+
+Module digits. (* reading.digits *)
+
+(* [read_digits] reads back the digits [Utf8Str.from_decimal] writes, when
+ * no digit follows them.
+ *)
+(* reading.digits.inversion *)
+Theorem inversion
+  : forall (d : Numeral.Decimal.Digits) (l : List Utf8) .
+      read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      read_digits (Utf8Str.to_list (Utf8Str.from_decimal d) ++ l) = (d, l)%product.
+Proof.
+  intros d l h.
+  match &d with
+  | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+    | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  end per Numeral.Decimal.Digits.induction.
+  - simpl in |- *.
+    ipso &h.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+  - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
+Qed.
+
+(* reading.digits.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) . forsome (p : List Utf8) . l = p ++ Product.second (read_digits l).
+Proof.
+  intro l.
+  match &l with | | c l' by IH end per List.induction.
+  - exists [].
+    simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (decimal_digit &c) with | | digit end.
+    + exists [].
+      simpl in |- *.
+      quod idem est.
+    + match (read_digits &l') with | d r end.
+      simpl in &IH |- *.
+      match &IH with | introduction p e end.
+      exists (&c :: &p).
+      simpl in |- *.
+      leibniz <- &e in |- *.
+      quod idem est.
+Qed.
+
+(* A reader that refuses no digits and keeps what follows them otherwise
+ * hands back a suffix.
+ *)
+Module nonempty. (* reading.digits.nonempty *)
+
+(* reading.digits.nonempty.consumption *)
+Lemma consumption
+  : forall {A : Type} (F : Numeral.Decimal.Digits -> A) (m : List Utf8) (y : A)
+      (r : List Utf8) .
+      match read_digits m with
+      | Product.introduction Numeral.Decimal.Digits.End _ => None
+      | Product.introduction x l'' => Some (F x, l'')%product
+      end = Some (y, r)%product ->
+      forsome (p : List Utf8) . m = p ++ r.
+Proof.
+  intros A F m y r e.
+  let proof d := reading.digits.consumption &m.
+  match (read_digits &m) with | d' r' end.
+  simpl in &d.
+  match &d' with | | t | t | t | t | t | t | t | t | t | t end.
+  - ex &e quodlibet.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso &d.
+Qed.
+
+End nonempty. (* reading.digits.nonempty *)
+
+End digits. (* reading.digits *)
+
+Module integer. (* reading.integer *)
+
+(* [read_integer] reads back the digits of a [Bin], when no digit follows
+ * them: they open with a digit from 1, so they are not taken for a [0].
+ *)
+(* reading.integer.inversion *)
+Theorem inversion
+  : forall (p : Bin) (l : List Utf8) .
+      read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ l)
+      = Some (Bin.to_decimal p, l)%product.
+Proof.
+  intros p l h.
+  let proof positive := Bin.decimal.leading.positivity &p.
+  let proof digits := reading.digits.inversion (Bin.to_decimal &p) &l &h.
+  simpl read_integer in |- *.
+  leibniz &digits in |- *.
+  match (Bin.to_decimal &p) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex &positive quodlibet.
+  - ex &positive quodlibet.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+  - simpl in |- *. quod idem est.
+Qed.
+
+(* reading.integer.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8) .
+      read_integer l = Some (i, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l i r e.
+  match &l with | | c l' end.
+  - simpl in &e.
+    ex &e quodlibet.
+  - simpl read_integer in &e.
+    match (is_byte &c 0x30%byte) with | | end.
+    + match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+      exists (&c :: []).
+      simpl in |- *.
+      leibniz &er in |- *.
+      quod idem est.
+    + let proof d := reading.digits.consumption (&c :: &l').
+      match (read_digits (&c :: &l')) with | d' r' end.
+      simpl in &d.
+      match &d' with | | t | t | t | t | t | t | t | t | t | t end.
+      * ex &e quodlibet.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso &d.
+Qed.
+
+End integer. (* reading.integer *)
+
+Module fraction. (* reading.fraction *)
+
+(* reading.fraction.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8) .
+      read_fraction l = Some (f, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l f r e.
+  match &l with | | c l' end.
+  - simpl in &e.
+    match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    exists [].
+    leibniz <- &er in |- *.
+    simpl in |- *.
+    quod idem est.
+  - simpl read_fraction in &e.
+    match (is_byte &c 0x2e%byte) with | | end.
+    + match (reading.digits.nonempty.consumption Some &l' _ _ &e) with | introduction p ep end.
+      exists (&c :: &p).
+      simpl in |- *.
+      leibniz <- &ep in |- *.
+      quod idem est.
+    + match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+      exists [].
+      leibniz <- &er in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+End fraction. (* reading.fraction *)
+
+Module number. (* reading.number *)
+
+(* reading.number.unsigned *)
+Lemma unsigned
+  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+      read_digits r = (Numeral.Decimal.Digits.End, r)%product ->
+      read_fraction r = Some (None, r)%product ->
+      read_exponent r = Some (x, l)%product ->
+      read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ r)
+      = Some ((Bin0.Positive p, x), l)%product.
+Proof.
+  intros p r x l hd hf he.
+  let proof hi := reading.integer.inversion &p &r &hd.
+  let proof value := Bin0.decimal.section (Bin0.Positive &p).
+  simpl in &value.
+  simpl read_unsigned in |- *.
+  leibniz &hi in |- *.
+  simpl in |- *.
+  leibniz &hf in |- *.
+  simpl in |- *.
+  leibniz &he in |- *.
+  simpl in |- *.
+  leibniz &value in |- *.
+  quod idem est.
+Qed.
+
+(* A text that opens with a digit is read with no sign. *)
+(* reading.number.positivity *)
+Lemma positivity
+  : forall (p : Bin) (r : List Utf8) .
+      read_number (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ r)
+      = Option.map (Product.map_first (Product.map_first SignedBin.from_b0))
+          (read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ r)).
+Proof.
+  intros p r.
+  let proof positive := Bin.decimal.leading.positivity &p.
+  match (Bin.to_decimal &p) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex &positive quodlibet.
+  - ex &positive quodlibet.
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+Qed.
+
+Module exponent. (* reading.number.exponent *)
+
+(* An exponent [e] and the digits of a [Bin] is read as that [Bin]. *)
+(* reading.number.exponent.positive *)
+Lemma positive
+  : forall (q : Bin) (l : List Utf8) .
+      read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      read_exponent
+        (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal q))%u8 ++ l)
+      = Some (SignedBin.Positive q, l)%product.
+Proof.
+  intros q l hd.
+  let proof digits := reading.digits.inversion (Bin.to_decimal &q) &l &hd.
+  let proof value := Bin0.decimal.section (Bin0.Positive &q).
+  simpl in &value.
+  let proof positive := Bin.decimal.leading.positivity &q.
+  lemma unfolded
+    : read_exponent
+        (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l)
+      = match read_digits (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal &q)) ++ &l) with
+        | Product.introduction Numeral.Decimal.Digits.End _ => None
+        | Product.introduction y l' =>
+            Some (SignedBin.from_b0 (Bin0.from_decimal 0%b0 y), l')%product
+        end.
+  {
+    match (Bin.to_decimal &q) with | | d | d | d | d | d | d | d | d | d | d end.
+    - ex &positive quodlibet.
+    - ex &positive quodlibet.
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+    - ipso (Identity.reflexivity _).
+  }
+  leibniz &unfolded, &digits in |- *.
+  match (Bin.to_decimal &q) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex &positive quodlibet.
+  - ex &positive quodlibet.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+Qed.
+
+(* An exponent [e-] and the digits of a [Bin] is read as its negation. *)
+(* reading.number.exponent.negative *)
+Lemma negative
+  : forall (q : Bin) (l : List Utf8) .
+      read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      read_exponent
+        (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal q)))%u8 ++ l)
+      = Some (SignedBin.Negative q, l)%product.
+Proof.
+  intros q l hd.
+  let proof digits := reading.digits.inversion (Bin.to_decimal &q) &l &hd.
+  let proof value := Bin0.decimal.section (Bin0.Positive &q).
+  simpl in &value.
+  let proof positive := Bin.decimal.leading.positivity &q.
+  lemma unfolded
+    : read_exponent
+        (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8 ++ &l)
+      = match read_digits (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal &q)) ++ &l) with
+        | Product.introduction Numeral.Decimal.Digits.End _ => None
+        | Product.introduction y l' =>
+            Some (SignedBin.negate (SignedBin.from_b0 (Bin0.from_decimal 0%b0 y)), l')%product
+        end.
+  {
+    ipso (Identity.reflexivity _).
+  }
+  leibniz &unfolded, &digits in |- *.
+  match (Bin.to_decimal &q) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex &positive quodlibet.
+  - ex &positive quodlibet.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+  - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
+Qed.
+
+(* reading.number.exponent.consumption *)
+Lemma consumption
+  : forall (l : List Utf8) (x : SignedBin) (r : List Utf8) .
+      read_exponent l = Some (x, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l x r e.
+  match &l with | | c l' end.
+  - simpl in &e.
+    match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    exists [].
+    leibniz <- &er in |- *.
+    simpl in |- *.
+    quod idem est.
+  - simpl read_exponent in &e.
+    match ((is_byte &c 0x65%byte || is_byte &c 0x45%byte)%bool) with | | end.
+    + match &l' with | | s l'' end.
+      * simpl in &e.
+        ex &e quodlibet.
+      * match (is_byte &s 0x2d%byte) with | | end.
+        -- match (reading.digits.nonempty.consumption _ &l'' _ _ &e) with | introduction p ep end.
+           exists (&c :: &s :: &p).
+           simpl in |- *.
+           leibniz <- &ep in |- *.
+           quod idem est.
+        -- match (is_byte &s 0x2b%byte) with | | end.
+           ++ match (reading.digits.nonempty.consumption _ &l'' _ _ &e) with
+              | introduction p ep end.
+              exists (&c :: &s :: &p).
+              simpl in |- *.
+              leibniz <- &ep in |- *.
+              quod idem est.
+           ++ match (reading.digits.nonempty.consumption _ (&s :: &l'') _ _ &e) with
+              | introduction p ep end.
+              exists (&c :: &p).
+              simpl in |- *.
+              leibniz <- &ep in |- *.
+              quod idem est.
+    + match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+      exists [].
+      leibniz <- &er in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+End exponent. (* reading.number.exponent *)
+
+(* A [0] is read as the magnitude 0. *)
+(* reading.number.zero *)
+Lemma zero
+  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+      read_fraction r = Some (None, r)%product ->
+      read_exponent r = Some (x, l)%product ->
+      read_unsigned (Utf8Str.to_list "0"%u8 ++ r) = Some ((0%b0, x), l)%product.
+Proof.
+  intros r x l hf he.
+  simpl read_unsigned in |- *.
+  simpl in |- *.
+  leibniz &hf in |- *.
+  simpl in |- *.
+  leibniz &he in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+Module mantissa. (* reading.number.mantissa *)
+
+(* A [-] and the digits of a [Bin] is read as its negation. *)
+(* reading.number.mantissa.negative *)
+Lemma negative
+  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+      read_digits r = (Numeral.Decimal.Digits.End, r)%product ->
+      read_fraction r = Some (None, r)%product ->
+      read_exponent r = Some (x, l)%product ->
+      read_number (Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.to_decimal p))%u8 ++ r)
+      = Some ((SignedBin.Negative p, x), l)%product.
+Proof.
+  intros p r x l hd hf he.
+  lemma signed
+    : read_number (Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &p))%u8 ++ &r)
+      = Option.map
+          (Product.map_first
+            (Product.map_first (fun (n : Bin0) . SignedBin.negate (SignedBin.from_b0 n))))
+          (read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal &p)) ++ &r)).
+  {
+    ipso (Identity.reflexivity _).
+  }
+  leibniz &signed, (reading.number.unsigned &p &r &x &l &hd &hf &he) in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* The digits of a [Bin] are read as that [Bin]. *)
+(* reading.number.mantissa.positive *)
+Lemma positive
+  : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+      read_digits r = (Numeral.Decimal.Digits.End, r)%product ->
+      read_fraction r = Some (None, r)%product ->
+      read_exponent r = Some (x, l)%product ->
+      read_number (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ r)
+      = Some ((SignedBin.Positive p, x), l)%product.
+Proof.
+  intros p r x l hd hf he.
+  leibniz (reading.number.positivity &p &r), (reading.number.unsigned &p &r &x &l &hd &hf &he)
+    in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* A [0] is read as the mantissa 0. *)
+(* reading.number.mantissa.zero *)
+Lemma zero
+  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8) .
+      read_fraction r = Some (None, r)%product ->
+      read_exponent r = Some (x, l)%product ->
+      read_number (Utf8Str.to_list "0"%u8 ++ r) = Some ((SignedBin.Zero, x), l)%product.
+Proof.
+  intros r x l hf he.
+  lemma signed
+    : read_number (Utf8Str.to_list "0"%u8 ++ &r)
+      = Option.map (Product.map_first (Product.map_first SignedBin.from_b0))
+          (read_unsigned (Utf8Str.to_list "0"%u8 ++ &r)).
+  {
+    ipso (Identity.reflexivity _).
+  }
+  leibniz &signed, (reading.number.zero &r &x &l &hf &he) in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End mantissa. (* reading.number.mantissa *)
+
+(* The text of [concat s t] followed by [l] is that of [s] followed by that of
+ * [t] and [l].
+ *)
+(* reading.number.composition *)
+Lemma composition
+  : forall (s : Utf8Str) (t : Utf8Str) (l : List Utf8) .
+      Utf8Str.to_list (s ++ t)%u8 ++ l = Utf8Str.to_list s ++ (Utf8Str.to_list t ++ l).
+Proof.
+  intros s t l.
+  ipso (List.concatenation.associativity (Utf8Str.to_list &s) (Utf8Str.to_list &t) &l).
+Qed.
+
+(* reading.number.inversion *)
+Theorem inversion
+  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8) .
+      read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      read_fraction l = Some (None, l)%product ->
+      read_exponent l = Some (SignedBin.Zero, l)%product ->
+      read_number (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l)
+      = Some ((m, x), l)%product.
+Proof.
+  intros m x l hd hf he.
+  match &x with | q | | q end.
+  - let proof hdq
+      : read_digits
+          (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8 ++ &l)
+        = (Numeral.Decimal.Digits.End,
+            Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+              ++ &l)%product
+      := Identity.reflexivity _.
+    let proof hfq
+      : read_fraction
+          (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8 ++ &l)
+        = Some
+            (None,
+              Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+                ++ &l)%product
+      := Identity.reflexivity _.
+    let proof heq := reading.number.exponent.negative &q &l &hd.
+    match &m with | p | | p end.
+    + lemma text
+        : Utf8Str.to_list
+            (to_utf8_str (Json.Number (SignedBin.Negative &p) (SignedBin.Negative &q)))
+            ++ &l
+          = Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &p))%u8
+            ++ (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+                ++ &l).
+      {
+        ipso
+          (reading.number.composition
+            ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &p))%u8
+            ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+            &l).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.negative &p _ (SignedBin.Negative &q) &l &hdq &hfq &heq).
+    + lemma text
+        : Utf8Str.to_list (to_utf8_str (Json.Number SignedBin.Zero (SignedBin.Negative &q))) ++ &l
+          = Utf8Str.to_list "0"%u8
+            ++ (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+                ++ &l).
+      {
+        ipso
+          (reading.number.composition
+            "0"%u8 ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8 &l).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.zero _ (SignedBin.Negative &q) &l &hfq &heq).
+    + lemma text
+        : Utf8Str.to_list
+            (to_utf8_str (Json.Number (SignedBin.Positive &p) (SignedBin.Negative &q)))
+            ++ &l
+          = Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal &p))
+            ++ (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+                ++ &l).
+      {
+        ipso
+          (reading.number.composition
+            (Utf8Str.from_decimal (Bin.to_decimal &p))
+            ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &q)))%u8
+            &l).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.positive &p _ (SignedBin.Negative &q) &l &hdq &hfq &heq).
+  - match &m with | p | | p end.
+    + lemma text
+        : Utf8Str.to_list (to_utf8_str (Json.Number (SignedBin.Negative &p) SignedBin.Zero)) ++ &l
+          = Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &p))%u8 ++ &l.
+      {
+        ipso (Identity.reflexivity _).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.negative &p &l SignedBin.Zero &l &hd &hf &he).
+    + lemma text
+        : Utf8Str.to_list (to_utf8_str (Json.Number SignedBin.Zero SignedBin.Zero)) ++ &l
+          = Utf8Str.to_list "0"%u8 ++ &l.
+      {
+        ipso (Identity.reflexivity _).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.zero &l SignedBin.Zero &l &hf &he).
+    + lemma text
+        : Utf8Str.to_list (to_utf8_str (Json.Number (SignedBin.Positive &p) SignedBin.Zero)) ++ &l
+          = Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal &p)) ++ &l.
+      {
+        ipso (Identity.reflexivity _).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.positive &p &l SignedBin.Zero &l &hd &hf &he).
+  - let proof hdq
+      : read_digits
+          (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l)
+        = (Numeral.Decimal.Digits.End,
+            Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l)%product
+      := Identity.reflexivity _.
+    let proof hfq
+      : read_fraction
+          (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l)
+        = Some
+            (None,
+              Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l)%product
+      := Identity.reflexivity _.
+    let proof heq := reading.number.exponent.positive &q &l &hd.
+    match &m with | p | | p end.
+    + lemma text
+        : Utf8Str.to_list
+            (to_utf8_str (Json.Number (SignedBin.Negative &p) (SignedBin.Positive &q)))
+            ++ &l
+          = Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &p))%u8
+            ++ (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l).
+      {
+        ipso
+          (reading.number.composition
+            ("-" ++ Utf8Str.from_decimal (Bin.to_decimal &p))%u8
+            ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8
+            &l).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.negative &p _ (SignedBin.Positive &q) &l &hdq &hfq &heq).
+    + lemma text
+        : Utf8Str.to_list (to_utf8_str (Json.Number SignedBin.Zero (SignedBin.Positive &q))) ++ &l
+          = Utf8Str.to_list "0"%u8
+            ++ (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l).
+      {
+        ipso
+          (reading.number.composition
+            "0"%u8 ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 &l).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.zero _ (SignedBin.Positive &q) &l &hfq &heq).
+    + lemma text
+        : Utf8Str.to_list
+            (to_utf8_str (Json.Number (SignedBin.Positive &p) (SignedBin.Positive &q)))
+            ++ &l
+          = Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal &p))
+            ++ (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8 ++ &l).
+      {
+        ipso
+          (reading.number.composition
+            (Utf8Str.from_decimal (Bin.to_decimal &p))
+            ("e" ++ Utf8Str.from_decimal (Bin.to_decimal &q))%u8
+            &l).
+      }
+      leibniz &text in |- *.
+      ipso (reading.number.mantissa.positive &p _ (SignedBin.Positive &q) &l &hdq &hfq &heq).
+Qed.
+
+Module unsigned. (* reading.number.unsigned *)
+
+(* reading.number.unsigned.consumption *)
+Lemma consumption
+  : forall (l : List Utf8) (n : Bin0 * SignedBin) (r : List Utf8) .
+      read_unsigned l = Some (n, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l n r e.
+  simpl read_unsigned in &e.
+  match (read_integer &l) with | | q1 end |- E1.
+  - ex &e quodlibet.
+  - match &q1 with | i l1 end.
+    match (read_fraction &l1) with | | q2 end |- E2.
+    + ex &e quodlibet.
+    + match &q2 with | f l2 end.
+      match (read_exponent &l2) with | | q3 end |- E3.
+      * ex &e quodlibet.
+      * match &q3 with | x l3 end.
+        lemma er : &l3 = &r.
+        {
+          match &f with | | f' end.
+          - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+            ipso &er.
+          - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+            ipso &er.
+        }
+        leibniz <- &er in |- *.
+        ipso
+          (List.concatenation.suffix.transitivity &l &l1 &l3
+            (reading.integer.consumption &l &i &l1 &E1)
+            (List.concatenation.suffix.transitivity &l1 &l2 &l3
+              (reading.fraction.consumption &l1 &f &l2 &E2)
+              (reading.number.exponent.consumption &l2 &x &l3 &E3))).
+Qed.
+
+End unsigned. (* reading.number.unsigned *)
+
+(* reading.number.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8) .
+      read_number l = Some (n, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l n r e.
+  simpl read_number in &e.
+  match &l with | | c l' end.
+  - match (read_unsigned []) with | | q end |- E.
+    + simpl in &e.
+      ex &e quodlibet.
+    + match &q with | z r' end.
+      simpl in &e.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+      leibniz <- &er in |- *.
+      ipso (reading.number.unsigned.consumption [] &z &r' &E).
+  - match (is_byte &c 0x2d%byte) with | | end.
+    + match (read_unsigned &l') with | | q end |- E.
+      * simpl in &e.
+        ex &e quodlibet.
+      * match &q with | z r' end.
+        simpl in &e.
+        match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
+        exists (&c :: &p).
+        simpl in |- *.
+        leibniz <- &er, <- &ep in |- *.
+        quod idem est.
+    + match (read_unsigned (&c :: &l')) with | | q end |- E.
+      * simpl in &e.
+        ex &e quodlibet.
+      * match &q with | z r' end.
+        simpl in &e.
+        match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso (reading.number.unsigned.consumption (&c :: &l') &z &r' &E).
+Qed.
+
+End number. (* reading.number *)
+
+Module character. (* reading.character *)
+
+(* [read_characters] reads back one character as [escape] writes it. A
+ * character of one byte is split into its 128 values, every one of which
+ * both sides compute; a longer one is written as it is.
+ *)
+(* reading.character.inversion *)
+Theorem inversion
+  : forall (c : Utf8) (l : List Utf8) .
+      read_characters (Utf8Str.to_list (escape c) ++ l)
+      = Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l).
+Proof.
+  intros c l.
+  match &c with | x p | x y p | x y z p | x y z w p end.
+  - match &x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &b7 with | | end.
+    + match &p with end.
+      match &b6 with | | end; match &b5 with | | end; match &b4 with | | end;
+        match &b3 with | | end; match &b2 with | | end; match &b1 with | | end;
+        match &b0 with | | end; ipso (Identity.reflexivity _).
+    + simpl in &p.
+      ex &p quodlibet.
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+Qed.
+
+End character. (* reading.character *)
+
+Module characters. (* reading.characters *)
+
+(* [read_characters] reads back the characters [quote] writes, up to the
+ * closing quotation mark.
+ *)
+(* reading.characters.inversion *)
+Theorem inversion
+  : forall (cs : List Utf8) (l : List Utf8) .
+      read_characters
+        (Utf8Str.to_list
+          (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+            Utf8Str.empty cs)
+          ++ (Utf8Str.to_list """"%u8 ++ l))
+      = Some (cs, l)%product.
+Proof.
+  intros cs l.
+  match &cs with | | c cs' by IH end per List.induction.
+  - ipso (Identity.reflexivity _).
+  - lemma step
+      : read_characters
+          (Utf8Str.to_list
+            (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+              Utf8Str.empty (&c :: &cs'))
+            ++ (Utf8Str.to_list """"%u8 ++ &l))
+        = read_characters
+            (Utf8Str.to_list (escape &c)
+              ++ (Utf8Str.to_list
+                    (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+                      Utf8Str.empty &cs')
+                  ++ (Utf8Str.to_list """"%u8 ++ &l))).
+    {
+      leibniz
+        <- (reading.number.composition
+              (escape &c)
+              (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+                Utf8Str.empty &cs')
+              (Utf8Str.to_list """"%u8 ++ &l))
+        in |- *.
+      ipso (Identity.reflexivity _).
+    }
+    leibniz
+      &step,
+      (reading.character.inversion
+        &c
+        (Utf8Str.to_list
+          (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+            Utf8Str.empty &cs')
+          ++ (Utf8Str.to_list """"%u8 ++ &l))),
+      &IH
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+Module consumption. (* reading.characters.consumption *)
+
+(* reading.characters.consumption.prepending *)
+Lemma prepending
+  : forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8) .
+      (forall (cs' : List Utf8) (r' : List Utf8) .
+        read_characters m = Some (cs', r')%product -> forsome (p : List Utf8) . m = p ++ r') ->
+      Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
+      = Some (cs, r)%product ->
+      forsome (p : List Utf8) . m = p ++ r.
+Proof.
+  intros c m cs r h e.
+  match (read_characters &m) with | | q end |- E.
+  - simpl in &e.
+    ex &e quodlibet.
+  - match &q with | cs' r' end.
+    simpl in &e.
+    match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso (&h &cs' &r' (Identity.reflexivity _)).
+Qed.
+
+(* reading.characters.consumption.decoding *)
+Lemma decoding
+  : forall (o : Option Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8) .
+      (forall (cs' : List Utf8) (r' : List Utf8) .
+        read_characters m = Some (cs', r')%product -> forsome (p : List Utf8) . m = p ++ r') ->
+      match o with
+      | None   => None
+      | Some c =>
+          Option.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
+      end = Some (cs, r)%product ->
+      forsome (p : List Utf8) . m = p ++ r.
+Proof.
+  intros o m cs r h e.
+  match &o with | | c end.
+  - ex &e quodlibet.
+  - ipso (reading.characters.consumption.prepending &c &m &cs &r &h &e).
+Qed.
+
+(* Each way [read_characters] goes on reads on a suffix of [l0], so what it
+ * hands back is a suffix of [c0 :: l0] once it is one of that suffix.
+ *)
+(* reading.characters.consumption.step *)
+Lemma step
+  : forall (c0 : Utf8) (l0 : List Utf8) .
+      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
+        forall (cs : List Utf8) (r : List Utf8) .
+          read_characters s = Some (cs, r)%product -> forsome (p : List Utf8) . s = p ++ r) ->
+      forall (cs : List Utf8) (r : List Utf8) .
+        read_characters (c0 :: l0) = Some (cs, r)%product ->
+        forsome (p : List Utf8) . c0 :: l0 = p ++ r.
+Proof.
+  intros c0 l0 IH cs r e.
+  simpl in &e.
+  match (is_byte &c0 0x22%byte) with | | end.
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    exists (&c0 :: []).
+    simpl in |- *.
+    leibniz &er in |- *.
+    quod idem est.
+  - match (is_byte &c0 0x5c%byte) with | | end.
+    + match &l0 with | | x l1 end.
+      * ex &e quodlibet.
+      * match (unescape &x) with | | c' end.
+        -- match (is_byte &x 0x75%byte) with | | end.
+           ++ match &l1 with | | h3 l2 end.
+              { ex &e quodlibet. }
+              match &l2 with | | h2 l3 end.
+              { ex &e quodlibet. }
+              match &l3 with | | h1 l4 end.
+              { ex &e quodlibet. }
+              match &l4 with | | h0 l5 end.
+              { ex &e quodlibet. }
+              match (code_unit &h3 &h2 &h1 &h0) with | | high end.
+              { ex &e quodlibet. }
+              match ((Bin0.le 1101100000000000%b0 &high && Bin0.le &high 1101101111111111%b0)%bool)
+              with | | end.
+              ** match &l5 with | | b l6 end.
+                 { ex &e quodlibet. }
+                 match &l6 with | | u l7 end.
+                 { ex &e quodlibet. }
+                 match &l7 with | | k3 l8 end.
+                 { ex &e quodlibet. }
+                 match &l8 with | | k2 l9 end.
+                 { ex &e quodlibet. }
+                 match &l9 with | | k1 l10 end.
+                 { ex &e quodlibet. }
+                 match &l10 with | | k0 l11 end.
+                 { ex &e quodlibet. }
+                 match ((is_byte &b 0x5c%byte && is_byte &u 0x75%byte)%bool) with | | end.
+                 { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
+                   { ex &e quodlibet. }
+                   match
+                     ((Bin0.le 1101110000000000%b0 &low && Bin0.le &low 1101111111111111%b0)%bool)
+                   with | | end.
+                   { match
+                       (reading.characters.consumption.decoding _ &l11 &cs &r
+                         (fun (cs' : List Utf8) (r' : List Utf8) .
+                           &IH &l11
+                             (Exists.introduction
+                               (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
+                                 :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                               (Identity.reflexivity _))
+                             cs' r')
+                         &e)
+                     with | introduction p ep end.
+                     exists
+                       (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
+                         :: &k3 :: &k2 :: &k1 :: &k0 :: &p).
+                     simpl in |- *.
+                     leibniz <- &ep in |- *.
+                     quod idem est. }
+                   ex &e quodlibet. }
+                 ex &e quodlibet.
+              ** match
+                   (reading.characters.consumption.decoding _ &l5 &cs &r
+                     (fun (cs' : List Utf8) (r' : List Utf8) .
+                       &IH &l5
+                         (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
+                           (Identity.reflexivity _))
+                         cs' r')
+                     &e)
+                 with | introduction p ep end.
+                 exists (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &p).
+                 simpl in |- *.
+                 leibniz <- &ep in |- *.
+                 quod idem est.
+           ++ ex &e quodlibet.
+        -- match
+             (reading.characters.consumption.prepending &c' &l1 &cs &r
+               (fun (cs' : List Utf8) (r' : List Utf8) .
+                 &IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) cs' r')
+               &e)
+           with | introduction p ep end.
+           exists (&c0 :: &x :: &p).
+           simpl in |- *.
+           leibniz <- &ep in |- *.
+           quod idem est.
+    + match (is_control &c0) with | | end.
+      * ex &e quodlibet.
+      * match
+          (reading.characters.consumption.prepending &c0 &l0 &cs &r
+            (fun (cs' : List Utf8) (r' : List Utf8) .
+              &IH &l0 (Exists.introduction [] (Identity.reflexivity _)) cs' r')
+            &e)
+        with | introduction p ep end.
+        exists (&c0 :: &p).
+        simpl in |- *.
+        leibniz <- &ep in |- *.
+        quod idem est.
+Qed.
+
+End consumption. (* reading.characters.consumption *)
+
+(* [read_characters] goes on past more than one character at a time, so the
+ * induction runs over every suffix of [l] at once.
+ *)
+(* reading.characters.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8) .
+      read_characters l = Some (cs, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  lemma all
+    : forall (l : List Utf8) (s : List Utf8) . (forsome (q : List Utf8) . l = q ++ s) ->
+        forall (cs : List Utf8) (r : List Utf8) .
+          read_characters s = Some (cs, r)%product -> forsome (p : List Utf8) . s = p ++ r.
+  {
+    intro l.
+    match &l with | | c0 l0 by IH end per List.induction.
+    - intros s h cs r e.
+      match &h with | introduction q eq end.
+      match &q with | | x q' end.
+      + simpl in &eq.
+        leibniz <- &eq in &e.
+        simpl in &e.
+        ex &e quodlibet.
+      + simpl in &eq.
+        ex &eq quodlibet.
+    - intros s h cs r e.
+      match &h with | introduction q eq end.
+      match &q with | | x q' end.
+      + simpl in &eq.
+        leibniz <- &eq in &e |- *.
+        ipso (reading.characters.consumption.step &c0 &l0 &IH &cs &r &e).
+      + simpl in &eq.
+        match (List.cons.injectivity &eq) with | _ et end.
+        ipso (&IH &s (Exists.introduction &q' &et) &cs &r &e).
+  }
+  intros l cs r e.
+  ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &cs &r &e).
+Qed.
+
+End characters. (* reading.characters *)
+
+Module string. (* reading.string *)
+
+(* [read_string] reads back a string as [quote] writes it. *)
+(* reading.string.inversion *)
+Theorem inversion
+  : forall (s : Utf8Str) (l : List Utf8) .
+      read_string (Utf8Str.to_list (quote s) ++ l) = Some (s, l)%product.
+Proof.
+  intros s l.
+  match &s with | cs end.
+  lemma unfolded
+    : read_string (Utf8Str.to_list (quote (Utf8Str.introduction &cs)) ++ &l)
+      = Option.map (Product.map_first Utf8Str.from_list)
+          (read_characters
+            ((Utf8Str.to_list
+                (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+                  Utf8Str.empty &cs)
+                ++ Utf8Str.to_list """"%u8)
+              ++ &l)).
+  {
+    ipso (Identity.reflexivity _).
+  }
+  leibniz
+    &unfolded,
+    (List.concatenation.associativity
+      (Utf8Str.to_list
+        (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
+          Utf8Str.empty &cs))
+      (Utf8Str.to_list """"%u8)
+      &l),
+    (reading.characters.inversion &cs &l)
+    in |- *.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* reading.string.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8) .
+      read_string l = Some (s, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l s r e.
+  match &l with | | c l' end.
+  - simpl in &e.
+    ex &e quodlibet.
+  - simpl read_string in &e.
+    match (is_byte &c 0x22%byte) with | | end.
+    + match (read_characters &l') with | | q end |- E.
+      * simpl in &e.
+        ex &e quodlibet.
+      * match &q with | cs r' end.
+        simpl in &e.
+        match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
+        exists (&c :: &p).
+        simpl in |- *.
+        leibniz <- &er, <- &ep in |- *.
+        quod idem est.
+    + ex &e quodlibet.
+Qed.
+
+End string. (* reading.string *)
+
+Module primitive. (* reading.primitive *)
+
+(* reading.primitive.consumption *)
+Theorem consumption
+  : forall (l : List Utf8) (v : Json) (r : List Utf8) .
+      read_primitive l = Some (v, r)%product -> forsome (p : List Utf8) . l = p ++ r.
+Proof.
+  intros l v r e.
+  simpl read_primitive in &e.
+  match (read_literal (Utf8Str.to_list "null"%u8) &l) with | | r' end |- E.
+  - match (read_literal (Utf8Str.to_list "true"%u8) &l) with | | r' end |- E'.
+    + match (read_literal (Utf8Str.to_list "false"%u8) &l) with | | r' end |- E''.
+      * match (read_string &l) with | | q end |- Es.
+        -- match (read_number &l) with | | q end |- En.
+           ++ ex &e quodlibet.
+           ++ match &q with | n r' end.
+              match &n with | m x end.
+              match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+              leibniz <- &er in |- *.
+              ipso (reading.number.consumption &l (&m, &x)%product &r' &En).
+        -- match &q with | s r' end.
+           match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+           leibniz <- &er in |- *.
+           ipso (reading.string.consumption &l &s &r' &Es).
+      * match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+        leibniz <- &er in |- *.
+        ipso (reading.literal.consumption _ &l &r' &E'').
+    + match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+      leibniz <- &er in |- *.
+      ipso (reading.literal.consumption _ &l &r' &E').
+  - match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+    leibniz <- &er in |- *.
+    ipso (reading.literal.consumption _ &l &r' &E).
+Qed.
+
+End primitive. (* reading.primitive *)
+
+Module elements. (* reading.elements *)
+
+(* reading.elements.unfolding *)
+Lemma unfolding
+  : forall (n : Nat) (l : List Utf8) .
+      read_elements_with_fuel (Nat.Successor n) l
+      = match read_value_with_fuel n l with
+        | None                             => None
+        | Some (Product.introduction v r) =>
+            match skip_whitespace r with
+            | []      => None
+            | c :: r' =>
+                match is_byte c 0x2c%byte with
+                | true  =>
+                    Option.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                      (read_elements_with_fuel n r')
+                | false =>
+                    match is_byte c 0x5d%byte with
+                    | true  => Some (v :: [], r')%product
+                    | false => None
+                    end
+                end
+            end
+        end.
+Proof.
+  intros n l.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* The elements of an array read back, given that each element is: [X] is
+ * what follows the opening bracket of the array's text.
+ *)
+(* reading.elements.inversion *)
+Lemma inversion
+  : forall (vs : List Json) .
+      List.All
+        (fun (a : Json) .
+          forall (f : Nat) (l : List Utf8) .
+            read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+            read_fraction l = Some (None, l)%product ->
+            read_exponent l = Some (SignedBin.Zero, l)%product ->
+            read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str a) ++ l))
+              (Utf8Str.to_list (to_utf8_str a) ++ l)
+            = Some (a, l)%product)
+        vs ->
+      forall (a : Json) .
+        (forall (f : Nat) (l : List Utf8) .
+          read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+          read_fraction l = Some (None, l)%product ->
+          read_exponent l = Some (SignedBin.Zero, l)%product ->
+          read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str a) ++ l))
+            (Utf8Str.to_list (to_utf8_str a) ++ l)
+          = Some (a, l)%product) ->
+        forall (f : Nat) (l : List Utf8) (X : List Utf8) .
+          Utf8Str.to_list (to_utf8_str (Json.Array (a :: vs))) ++ l
+          = Utf8.OneByte 0x5b%byte I :: X ->
+          read_elements_with_fuel (Nat.Successor (fuel_for f X)) X = Some (a :: vs, l)%product.
+Proof.
+  intro vs.
+  match &vs with | | b vs' by IH end per List.induction.
+  - intros all a Pa f l X H.
+    simpl in &H.
+    match (List.cons.injectivity &H) with | _ eX end.
+    lemma eX' : &X = Utf8Str.to_list (to_utf8_str &a) ++ "]"%u8c :: &l.
+    {
+      leibniz <- &eX in |- *.
+      ipso (List.concatenation.associativity _ _ _).
+    }
+    leibniz &eX' in |- *.
+    leibniz
+      (reading.elements.unfolding
+        (fuel_for &f (Utf8Str.to_list (to_utf8_str &a) ++ "]"%u8c :: &l))
+        (Utf8Str.to_list (to_utf8_str &a) ++ "]"%u8c :: &l))
+      in |- *.
+    leibniz
+      (&Pa &f ("]"%u8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
+         (Identity.reflexivity _))
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+  - intros all a Pa f l X H.
+    match &all with | Pb all' end.
+    match (Utf8Str.to_list (to_utf8_str (Json.Array (&b :: &vs'))) ++ &l) with
+    | | c X' end |- H'.
+    + simpl in &H'.
+      ex &H' quodlibet.
+    + let proof H0 := &H'.
+      simpl in &H, &H'.
+      match (List.cons.injectivity &H) with | _ eX end.
+      match (List.cons.injectivity &H') with | ec e2 end.
+      leibniz <- &ec in &H0.
+      lemma eXa : &X = Utf8Str.to_list (to_utf8_str &a) ++ ","%u8c :: &X'.
+      {
+        leibniz <- &eX, <- &e2 in |- *.
+        ipso (List.concatenation.associativity _ _ _).
+      }
+      leibniz &eXa in |- *.
+      leibniz
+        (reading.elements.unfolding
+          (fuel_for &f (Utf8Str.to_list (to_utf8_str &a) ++ ","%u8c :: &X'))
+          (Utf8Str.to_list (to_utf8_str &a) ++ ","%u8c :: &X'))
+        in |- *.
+      leibniz
+        (&Pa &f (","%u8c :: &X') (Identity.reflexivity _) (Identity.reflexivity _)
+           (Identity.reflexivity _))
+        in |- *.
+      leibniz
+        (fuel.concatenation &f (Utf8Str.to_list (to_utf8_str &a)) (","%u8c :: &X')),
+        (fuel.unfolding (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))) ","%u8c &X'),
+        <- (fuel.successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))) &X')
+        in |- *.
+      ipso
+        (congru (Option.map (Product.map_first (fun (vs : List Json) . &a :: vs))),
+          (&IH &all' &b &Pb (Nat.Successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))))
+             &l &X' &H0)).
+Qed.
+
+End elements. (* reading.elements *)
+
+Module members. (* reading.members *)
+
+(* reading.members.unfolding *)
+Lemma unfolding
+  : forall (n : Nat) (l : List Utf8) .
+      read_members_with_fuel (Nat.Successor n) l
+      = match read_string (skip_whitespace l) with
+        | None                             => None
+        | Some (Product.introduction s r) =>
+            match skip_whitespace r with
+            | []      => None
+            | c :: r' =>
+                match is_byte c 0x3a%byte with
+                | false => None
+                | true  =>
+                    match read_value_with_fuel n r' with
+                    | None                               => None
+                    | Some (Product.introduction v r'') =>
+                        match skip_whitespace r'' with
+                        | []        => None
+                        | d :: r''' =>
+                            match is_byte d 0x2c%byte with
+                            | true  =>
+                                Option.map
+                                  (Product.map_first
+                                    (fun (ms : List (Utf8Str * Json)) . (s, v)%product :: ms))
+                                  (read_members_with_fuel n r''')
+                            | false =>
+                                match is_byte d 0x7d%byte with
+                                | true  => Some ((s, v)%product :: [], r''')%product
+                                | false => None
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end.
+Proof.
+  intros n l.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* One member read, its name and value as [quote] and [to_utf8_str] write
+ * them.
+ *)
+(* reading.members.step *)
+Lemma step
+  : forall (n : Utf8Str) (w : Json) (N : Nat) (R : List Utf8) .
+      read_value_with_fuel N (Utf8Str.to_list (to_utf8_str w) ++ R) = Some (w, R)%product ->
+      read_members_with_fuel (Nat.Successor N)
+        (Utf8Str.to_list (quote n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str w) ++ R))
+      = match skip_whitespace R with
+        | []        => None
+        | d :: r''' =>
+            match is_byte d 0x2c%byte with
+            | true  =>
+                Option.map
+                  (Product.map_first
+                    (fun (ms : List (Utf8Str * Json)) . (n, w)%product :: ms))
+                  (read_members_with_fuel N r''')
+            | false =>
+                match is_byte d 0x7d%byte with
+                | true  => Some ((n, w)%product :: [], r''')%product
+                | false => None
+                end
+            end
+        end.
+Proof.
+  intros n w N R h.
+  leibniz
+    (reading.members.unfolding &N
+      (Utf8Str.to_list (quote &n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R)))
+    in |- *.
+  lemma skipped
+    : skip_whitespace
+        (Utf8Str.to_list (quote &n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R))
+      = Utf8Str.to_list (quote &n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R).
+  { ipso (Identity.reflexivity _). }
+  leibniz &skipped in |- *.
+  leibniz
+    (reading.string.inversion &n (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R)))
+    in |- *.
+  simpl in |- *.
+  leibniz &h in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* The members of an object read back, given that each value is: [X] is what
+ * follows the opening brace of the object's text.
+ *)
+(* reading.members.inversion *)
+Lemma inversion
+  : forall (ms : List (Utf8Str * Json)) .
+      List.All
+        (fun (p : Utf8Str * Json) .
+          forall (f : Nat) (l : List Utf8) .
+            read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+            read_fraction l = Some (None, l)%product ->
+            read_exponent l = Some (SignedBin.Zero, l)%product ->
+            read_value_with_fuel
+              (fuel_for f (Utf8Str.to_list (to_utf8_str (Product.second p)) ++ l))
+              (Utf8Str.to_list (to_utf8_str (Product.second p)) ++ l)
+            = Some (Product.second p, l)%product)
+        ms ->
+      forall (n : Utf8Str) (w : Json) .
+        (forall (f : Nat) (l : List Utf8) .
+          read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+          read_fraction l = Some (None, l)%product ->
+          read_exponent l = Some (SignedBin.Zero, l)%product ->
+          read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str w) ++ l))
+            (Utf8Str.to_list (to_utf8_str w) ++ l)
+          = Some (w, l)%product) ->
+        forall (f : Nat) (l : List Utf8) (X : List Utf8) .
+          Utf8Str.to_list (to_utf8_str (Json.Object ((n, w)%product :: ms))) ++ l
+          = Utf8.OneByte 0x7b%byte I :: X ->
+          read_members_with_fuel (Nat.Successor (fuel_for f X)) X
+          = Some ((n, w)%product :: ms, l)%product.
+Proof.
+  intro ms.
+  match &ms with | | q ms' by IH end per List.induction.
+  - intros all n w Pw f l X H.
+    simpl in &H.
+    match (List.cons.injectivity &H) with | _ eX end.
+    lemma eX'
+      : &X
+        = Utf8Str.to_list (quote &n)
+            ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l).
+    {
+      leibniz <- &eX in |- *.
+      ipso
+        (congru (List.Cons """"%u8c),
+          (trans (List.concatenation.associativity _ _ _),
+            (List.concatenation.associativity _ _ _))).
+    }
+    leibniz &eX' in |- *.
+    lemma value
+      : read_value_with_fuel
+          (fuel_for &f
+            (Utf8Str.to_list (quote &n)
+              ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)))
+          (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)
+        = Some (&w, "}"%u8c :: &l)%product.
+    {
+      leibniz
+        (fuel.concatenation &f (Utf8Str.to_list (quote &n))
+          (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l))),
+        (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
+          (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
+        <- (fuel.successor (fuel_for &f (Utf8Str.to_list (quote &n)))
+             (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
+        <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n))))
+             (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l))
+        in |- *.
+      ipso
+        (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n)))))
+          ("}"%u8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
+          (Identity.reflexivity _)).
+    }
+    leibniz (reading.members.step &n &w _ ("}"%u8c :: &l) &value) in |- *.
+    ipso (Identity.reflexivity _).
+  - intros all n w Pw f l X H.
+    match &q with | k u end.
+    match &all with | Pu all' end.
+    match (Utf8Str.to_list (to_utf8_str (Json.Object ((&k, &u)%product :: &ms'))) ++ &l) with
+    | | c X'' end |- H'.
+    + simpl in &H'.
+      ex &H' quodlibet.
+    + let proof H0 := &H'.
+      simpl in &H, &H'.
+      match (List.cons.injectivity &H) with | _ eX end.
+      match (List.cons.injectivity &H') with | ec e2 end.
+      leibniz <- &ec in &H0.
+      lemma eXa
+        : &X
+          = Utf8Str.to_list (quote &n)
+              ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'').
+      {
+        leibniz <- &eX, <- &e2 in |- *.
+        ipso
+          (congru (List.Cons """"%u8c),
+            (trans (List.concatenation.associativity _ _ _),
+              (List.concatenation.associativity _ _ _))).
+      }
+      leibniz &eXa in |- *.
+      lemma value
+        : read_value_with_fuel
+            (fuel_for &f
+              (Utf8Str.to_list (quote &n)
+                ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')))
+            (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')
+          = Some (&w, ","%u8c :: &X'')%product.
+      {
+        leibniz
+          (fuel.concatenation &f (Utf8Str.to_list (quote &n))
+            (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))),
+          (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
+            (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
+          <- (fuel.successor (fuel_for &f (Utf8Str.to_list (quote &n)))
+               (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
+          <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n))))
+               (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))
+          in |- *.
+        ipso
+          (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n)))))
+            (","%u8c :: &X'') (Identity.reflexivity _) (Identity.reflexivity _)
+            (Identity.reflexivity _)).
+      }
+      lemma remaining
+        : fuel_for &f
+            (Utf8Str.to_list (quote &n)
+              ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))
+          = Nat.Successor
+              (fuel_for
+                (Nat.Successor (Nat.Successor (Nat.Successor
+                  (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n)))
+                    (Utf8Str.to_list (to_utf8_str &w))))))
+                &X'').
+      {
+        leibniz
+          (fuel.concatenation &f (Utf8Str.to_list (quote &n))
+            (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))),
+          (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
+            (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
+          (fuel.concatenation (fuel_for &f (Utf8Str.to_list (quote &n)))
+            (Utf8Str.to_list (to_utf8_str &w)) (","%u8c :: &X'')),
+          (fuel.unfolding
+            (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n))) (Utf8Str.to_list (to_utf8_str &w)))
+            ","%u8c &X'')
+          in |- *.
+        leibniz
+          (fuel.successor
+            (Nat.Successor (Nat.Successor
+              (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n)))
+                (Utf8Str.to_list (to_utf8_str &w)))))
+            &X''),
+          (fuel.successor
+            (Nat.Successor
+              (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n)))
+                (Utf8Str.to_list (to_utf8_str &w))))
+            &X''),
+          (fuel.successor
+            (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n))) (Utf8Str.to_list (to_utf8_str &w)))
+            &X'')
+          in |- *.
+        quod idem est.
+      }
+      leibniz (reading.members.step &n &w _ (","%u8c :: &X'') &value) in |- *.
+      ipso
+        (congru
+          (Option.map
+            (Product.map_first
+              (fun (ms : List (Utf8Str * Json)) . (&n, &w)%product :: ms))),
+          (trans
+            (congru (fun (N : Nat) . read_members_with_fuel N &X''), &remaining),
+            (&IH &all' &k &u &Pu _ &l &X'' &H0))).
+Qed.
+
+End members. (* reading.members *)
+
+Module value. (* reading.value *)
+
+(* reading.value.unfolding *)
+Lemma unfolding
+  : forall (n : Nat) (l : List Utf8) .
+      read_value_with_fuel (Nat.Successor n) l
+      = match skip_whitespace l with
+        | []     => None
+        | c :: r =>
+            match is_byte c 0x5b%byte with
+            | true  =>
+                match skip_whitespace r with
+                | []      => None
+                | d :: r' =>
+                    match is_byte d 0x5d%byte with
+                    | true  => Some (Json.Array [], r')%product
+                    | false =>
+                        Option.map (Product.map_first Json.Array) (read_elements_with_fuel n r)
+                    end
+                end
+            | false =>
+                match is_byte c 0x7b%byte with
+                | true  =>
+                    match skip_whitespace r with
+                    | []      => None
+                    | d :: r' =>
+                        match is_byte d 0x7d%byte with
+                        | true  => Some (Json.Object [], r')%product
+                        | false =>
+                            Option.map (Product.map_first Json.Object)
+                              (read_members_with_fuel n r)
+                        end
+                    end
+                | false => read_primitive (skip_whitespace l)
+                end
+            end
+        end.
+Proof.
+  intros n l.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* The three readers of a fuel at once, as each calls the others. *)
+(* reading.value.consumption *)
+Theorem consumption
+  : forall (f : Nat) .
+      (forall (l : List Utf8) (v : Json) (r : List Utf8) .
+        read_value_with_fuel f l = Some (v, r)%product -> forsome (p : List Utf8) . l = p ++ r)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8) .
+            read_elements_with_fuel f l = Some (vs, r)%product ->
+            forsome (p : List Utf8) . l = p ++ r)
+      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8) .
+            read_members_with_fuel f l = Some (ms, r)%product ->
+            forsome (p : List Utf8) . l = p ++ r).
+Proof.
+  intro f.
+  match &f with | | f' by IH end per Nat.induction.
+  - divide et impera.
+    + intros l v r e.
+      simpl in &e.
+      ex &e quodlibet.
+    + divide et impera.
+      * intros l vs r e.
+        simpl in &e.
+        ex &e quodlibet.
+      * intros l ms r e.
+        simpl in &e.
+        ex &e quodlibet.
+  - match &IH with | IV IEM end.
+    match &IEM with | IE IM end.
+    divide et impera.
+    + intros l v r e.
+      simpl in &e.
+      let proof w := reading.whitespace.consumption &l.
+      match (skip_whitespace &l) with | | c r0 end.
+      * ex &e quodlibet.
+      * let proof w1 : forsome (q : List Utf8) . &c :: &r0 = q ++ &r0
+          := Exists.introduction (&c :: []) (Identity.reflexivity _).
+        match (is_byte &c 0x5b%byte) with | | end.
+        -- let proof w0 := reading.whitespace.consumption &r0.
+           match (skip_whitespace &r0) with | | d r1 end.
+           ++ ex &e quodlibet.
+           ++ match (is_byte &d 0x5d%byte) with | | end.
+              ** match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                 | _ er end.
+                 leibniz <- &er in |- *.
+                 ipso
+                   (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
+                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
+                       (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
+                         (Exists.introduction (&d :: []) (Identity.reflexivity _))))).
+              ** match (read_elements_with_fuel &f' &r0) with | | q end |- E.
+                 { simpl in &e.
+                   ex &e quodlibet. }
+                 match &q with | vs r2 end.
+                 simpl in &e.
+                 match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                 | _ er end.
+                 leibniz <- &er in |- *.
+                 ipso
+                   (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
+                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
+                       (&IE &r0 &vs &r2 &E))).
+        -- match (is_byte &c 0x7b%byte) with | | end.
+           ++ let proof w0 := reading.whitespace.consumption &r0.
+              match (skip_whitespace &r0) with | | d r1 end.
+              ** ex &e quodlibet.
+              ** match (is_byte &d 0x7d%byte) with | | end.
+                 { match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                   | _ er end.
+                   leibniz <- &er in |- *.
+                   ipso
+                     (List.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
+                       (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
+                         (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
+                           (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
+                 match (read_members_with_fuel &f' &r0) with | | q end |- E.
+                 { simpl in &e.
+                   ex &e quodlibet. }
+                 match &q with | ms r2 end.
+                 simpl in &e.
+                 match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                 | _ er end.
+                 leibniz <- &er in |- *.
+                 ipso
+                   (List.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
+                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
+                       (&IM &r0 &ms &r2 &E))).
+           ++ ipso
+                (List.concatenation.suffix.transitivity &l (&c :: &r0) &r &w
+                  (reading.primitive.consumption (&c :: &r0) &v &r &e)).
+    + divide et impera.
+      * intros l vs r e.
+        simpl in &e.
+        match (read_value_with_fuel &f' &l) with | | q end |- E.
+        { ex &e quodlibet. }
+        match &q with | v r0 end.
+        let proof w := &IV &l &v &r0 &E.
+        let proof w0 := reading.whitespace.consumption &r0.
+        match (skip_whitespace &r0) with | | c r1 end.
+        { ex &e quodlibet. }
+        let proof w1 : forsome (q : List Utf8) . &c :: &r1 = q ++ &r1
+          := Exists.introduction (&c :: []) (Identity.reflexivity _).
+        match (is_byte &c 0x2c%byte) with | | end.
+        -- match (read_elements_with_fuel &f' &r1) with | | q' end |- E'.
+           { simpl in &e.
+             ex &e quodlibet. }
+           match &q' with | vs' r2 end.
+           simpl in &e.
+           match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+           leibniz <- &er in |- *.
+           ipso
+             (List.concatenation.suffix.transitivity &l &r0 &r2 &w
+               (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r2 &w0
+                 (List.concatenation.suffix.transitivity (&c :: &r1) &r1 &r2 &w1
+                   (&IE &r1 &vs' &r2 &E')))).
+        -- match (is_byte &c 0x5d%byte) with | | end.
+           ++ match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+              leibniz <- &er in |- *.
+              ipso
+                (List.concatenation.suffix.transitivity &l &r0 &r1 &w
+                  (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1)).
+           ++ ex &e quodlibet.
+      * intros l ms r e.
+        simpl in &e.
+        let proof w := reading.whitespace.consumption &l.
+        match (read_string (skip_whitespace &l)) with | | q end |- Es.
+        { ex &e quodlibet. }
+        match &q with | n r0 end.
+        let proof a0
+          := List.concatenation.suffix.transitivity &l (skip_whitespace &l) &r0 &w
+               (reading.string.consumption (skip_whitespace &l) &n &r0 &Es).
+        let proof w0 := reading.whitespace.consumption &r0.
+        match (skip_whitespace &r0) with | | c r1 end.
+        { ex &e quodlibet. }
+        let proof w1 : forsome (q : List Utf8) . &c :: &r1 = q ++ &r1
+          := Exists.introduction (&c :: []) (Identity.reflexivity _).
+        let proof a1
+          := List.concatenation.suffix.transitivity &l &r0 &r1 &a0
+               (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
+        match (is_byte &c 0x3a%byte) with | | end.
+        -- match (read_value_with_fuel &f' &r1) with | | q' end |- Ev.
+           { ex &e quodlibet. }
+           match &q' with | v r2 end.
+           let proof a2
+             := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
+           let proof w2 := reading.whitespace.consumption &r2.
+           match (skip_whitespace &r2) with | | d r3 end.
+           { ex &e quodlibet. }
+           let proof w3 : forsome (q : List Utf8) . &d :: &r3 = q ++ &r3
+             := Exists.introduction (&d :: []) (Identity.reflexivity _).
+           let proof a3
+             := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
+                  (List.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
+           match (is_byte &d 0x2c%byte) with | | end.
+           ++ match (read_members_with_fuel &f' &r3) with | | q'' end |- Em.
+              { simpl in &e.
+                ex &e quodlibet. }
+              match &q'' with | ms' r4 end.
+              simpl in &e.
+              match (Product.introduction.injectivity (Option.some.injectivity &e)) with | _ er end.
+              leibniz <- &er in |- *.
+              ipso (List.concatenation.suffix.transitivity &l &r3 &r4 &a3 (&IM &r3 &ms' &r4 &Em)).
+           ++ match (is_byte &d 0x7d%byte) with | | end.
+              ** match (Product.introduction.injectivity (Option.some.injectivity &e)) with
+                 | _ er end.
+                 leibniz <- &er in |- *.
+                 ipso &a3.
+              ** ex &e quodlibet.
+        -- ex &e quodlibet.
+Qed.
+
+Module opening. (* reading.value.opening *)
+
+(* After the opening bracket of an array that holds [v] first, nothing but
+ * its elements is left to read, whatever [v] is.
+ *)
+(* reading.value.opening.array *)
+Lemma array
+  : forall (v : Json) (Y : List Utf8) (n : Nat) .
+      read_value_with_fuel (Nat.Successor n)
+        (Utf8.OneByte 0x5b%byte I :: (Utf8Str.to_list (to_utf8_str v) ++ Y))
+      = Option.map (Product.map_first Json.Array)
+          (read_elements_with_fuel n (Utf8Str.to_list (to_utf8_str v) ++ Y)).
+Proof.
+  intros v Y n.
+  match &v with | | b | m x | s | l | l end.
+  - ipso (Identity.reflexivity _).
+  - match &b with | | end; ipso (Identity.reflexivity _).
+  - match &m with | p | | p end.
+    + match &x with | q | | q end; ipso (Identity.reflexivity _).
+    + match &x with | q | | q end; ipso (Identity.reflexivity _).
+    + let proof positive := Bin.decimal.leading.positivity &p.
+      match &x with | q | | q end;
+        simpl in |- *;
+        match (Bin.to_decimal &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      * ex &positive quodlibet.
+      * ex &positive quodlibet.
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ex &positive quodlibet.
+      * ex &positive quodlibet.
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ex &positive quodlibet.
+      * ex &positive quodlibet.
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+      * ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - match &l with | | a l' end; ipso (Identity.reflexivity _).
+  - match &l with | | a l' end.
+    + ipso (Identity.reflexivity _).
+    + match &a with | k w end.
+      ipso (Identity.reflexivity _).
+Qed.
+
+(* reading.value.opening.object *)
+Lemma object
+  : forall (n : Nat) (X : List Utf8) .
+      read_value_with_fuel (Nat.Successor n) (Utf8.OneByte 0x7b%byte I :: """"%u8c :: X)
+      = Option.map (Product.map_first Json.Object) (read_members_with_fuel n (""""%u8c :: X)).
+Proof.
+  intros n X.
+  ipso (Identity.reflexivity _).
+Qed.
+
+End opening. (* reading.value.opening *)
+
+(* A number is read by [read_number], whatever its first character. *)
+(* reading.value.number *)
+Lemma number
+  : forall (m : SignedBin) (x : SignedBin) (f : Nat) (l : List Utf8) .
+      read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l))
+        (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l)
+      = match read_number (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l) with
+        | Some (Product.introduction (Product.introduction m' x') r) =>
+            Some (Json.Number m' x', r)%product
+        | None => None
+        end.
+Proof.
+  intros m x f l.
+  match &m with | p | | p end.
+  - match &x with | q | | q end; ipso (Identity.reflexivity _).
+  - match &x with | q | | q end; ipso (Identity.reflexivity _).
+  - let proof positive := Bin.decimal.leading.positivity &p.
+    match &x with | q | | q end;
+      simpl in |- *;
+      match (Bin.to_decimal &p) with | | d | d | d | d | d | d | d | d | d | d end.
+    + ex &positive quodlibet.
+    + ex &positive quodlibet.
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ex &positive quodlibet.
+    + ex &positive quodlibet.
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ex &positive quodlibet.
+    + ex &positive quodlibet.
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+Qed.
+
+(* [read_value_with_fuel] reads back every value [to_utf8_str] writes, on
+ * any fuel from [fuel_for Nat.One] on, when no digit, point or exponent
+ * follows the text.
+ *)
+(* reading.value.inversion *)
+Theorem inversion
+  : forall (v : Json) (f : Nat) (l : List Utf8) .
+      read_digits l = (Numeral.Decimal.Digits.End, l)%product ->
+      read_fraction l = Some (None, l)%product ->
+      read_exponent l = Some (SignedBin.Zero, l)%product ->
+      read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str v) ++ l))
+        (Utf8Str.to_list (to_utf8_str v) ++ l)
+      = Some (v, l)%product.
+Proof.
+  intro v.
+  match &v with | | b | m x | s | vs all | ms all end per Json.induction.
+  - intros f l hd hf he.
+    ipso (Identity.reflexivity _).
+  - intros f l hd hf he.
+    match &b with | | end; ipso (Identity.reflexivity _).
+  - intros f l hd hf he.
+    leibniz (reading.value.number &m &x &f &l), (reading.number.inversion &m &x &l &hd &hf &he)
+      in |- *.
+    ipso (Identity.reflexivity _).
+  - intros f l hd hf he.
+    lemma string
+      : read_value_with_fuel
+          (fuel_for &f (Utf8Str.to_list (to_utf8_str (Json.String &s)) ++ &l))
+          (Utf8Str.to_list (to_utf8_str (Json.String &s)) ++ &l)
+        = match read_string (Utf8Str.to_list (quote &s) ++ &l) with
+          | Some (Product.introduction s' r) => Some (Json.String s', r)%product
+          | None                             =>
+              match read_number (Utf8Str.to_list (quote &s) ++ &l) with
+              | Some (Product.introduction (Product.introduction m x) r) =>
+                  Some (Json.Number m x, r)%product
+              | None => None
+              end
+          end.
+    { ipso (Identity.reflexivity _). }
+    leibniz &string, (reading.string.inversion &s &l) in |- *.
+    ipso (Identity.reflexivity _).
+  - intros f l hd hf he.
+    match &vs with | | a vs' end.
+    + ipso (Identity.reflexivity _).
+    + match &all with | Pa all' end.
+      match (Utf8Str.to_list (to_utf8_str (Json.Array (&a :: &vs'))) ++ &l) with
+      | | c X end |- H.
+      * simpl in &H.
+        ex &H quodlibet.
+      * let proof H0 := &H.
+        simpl in &H.
+        match (List.cons.injectivity &H) with | ec eX end.
+        leibniz <- &ec in &H0 |- *.
+        leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
+        let proof eA
+          : forsome (Y : List Utf8) . &X = Utf8Str.to_list (to_utf8_str &a) ++ Y
+          := Exists.introduction _ (trans (symm &eX), (List.concatenation.associativity _ _ _)).
+        match &eA with | introduction Y eY end.
+        leibniz &eY in |- *.
+        leibniz
+          (reading.value.opening.array &a &Y
+            (Nat.Successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a) ++ &Y))))
+          in |- *.
+        leibniz <- &eY in |- *.
+        leibniz (reading.elements.inversion &vs' &all' &a &Pa &f &l &X &H0) in |- *.
+        ipso (Identity.reflexivity _).
+  - intros f l hd hf he.
+    match &ms with | | p ms' end.
+    + ipso (Identity.reflexivity _).
+    + match &p with | n w end.
+      match &all with | Pw all' end.
+      match (Utf8Str.to_list (to_utf8_str (Json.Object ((&n, &w)%product :: &ms'))) ++ &l)
+      with | | c X end |- H.
+      * simpl in &H.
+        ex &H quodlibet.
+      * let proof H0 := &H.
+        simpl in &H.
+        match (List.cons.injectivity &H) with | ec eX end.
+        leibniz <- &ec in &H0 |- *.
+        match &X with | | x X1 end.
+        -- ex &eX quodlibet.
+        -- match (List.cons.injectivity &eX) with | ex _ end.
+           leibniz <- &ex in &H0 |- *.
+           leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%u8c :: &X1)) in |- *.
+           leibniz
+             (reading.value.opening.object (Nat.Successor (fuel_for &f (""""%u8c :: &X1))) &X1)
+             in |- *.
+           leibniz
+             (reading.members.inversion &ms' &all' &n &w &Pw &f &l (""""%u8c :: &X1) &H0)
+             in |- *.
+           ipso (Identity.reflexivity _).
+Qed.
+
+(* Each reader gives one answer on every fuel from [fuel_for Nat.One s] on;
+ * the three hold together, each reader calling the others on a suffix.
+ *)
+Module invariance. (* reading.value.invariance *)
+
+(* reading.value.invariance.value *)
+Lemma value
+  : forall (c0 : Utf8) (l0 : List Utf8) .
+      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
+        (forall (f : Nat) (g : Nat) .
+          read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
+        /\ (forall (f : Nat) (g : Nat) .
+              read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
+              = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
+        /\ (forall (f : Nat) (g : Nat) .
+              read_members_with_fuel (Nat.Successor (fuel_for f s)) s
+              = read_members_with_fuel (Nat.Successor (fuel_for g s)) s)) ->
+      forall (f : Nat) (g : Nat) .
+        read_value_with_fuel (fuel_for f (c0 :: l0)) (c0 :: l0)
+        = read_value_with_fuel (fuel_for g (c0 :: l0)) (c0 :: l0).
+Proof.
+  intros c0 l0 IH f g.
+  leibniz (fuel.unfolding &f &c0 &l0), (fuel.unfolding &g &c0 &l0) in |- *.
+  leibniz
+    (reading.value.unfolding (Nat.Successor (fuel_for &f &l0)) (&c0 :: &l0)),
+    (reading.value.unfolding (Nat.Successor (fuel_for &g &l0)) (&c0 :: &l0))
+    in |- *.
+  let proof w := reading.whitespace.consumption (&c0 :: &l0).
+  match (skip_whitespace (&c0 :: &l0)) with | | c r end.
+  - quod idem est.
+  - match (List.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
+    match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
+    match &EM with | E M end.
+    leibniz &e0 in |- *.
+    leibniz (fuel.concatenation &f &q0 &r), (fuel.concatenation &g &q0 &r) in |- *.
+    leibniz (&E (fuel_for &f &q0) (fuel_for &g &q0)) in |- *.
+    leibniz (&M (fuel_for &f &q0) (fuel_for &g &q0)) in |- *.
+    quod idem est.
+Qed.
+
+(* reading.value.invariance.elements *)
+Lemma elements
+  : forall (c0 : Utf8) (l0 : List Utf8) .
+      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
+        (forall (f : Nat) (g : Nat) .
+          read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
+        /\ (forall (f : Nat) (g : Nat) .
+              read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
+              = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
+        /\ (forall (f : Nat) (g : Nat) .
+              read_members_with_fuel (Nat.Successor (fuel_for f s)) s
+              = read_members_with_fuel (Nat.Successor (fuel_for g s)) s)) ->
+      forall (f : Nat) (g : Nat) .
+        read_elements_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0)
+        = read_elements_with_fuel (Nat.Successor (fuel_for g (c0 :: l0))) (c0 :: l0).
+Proof.
+  intros c0 l0 IH f g.
+  leibniz
+    (reading.elements.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)),
+    (reading.elements.unfolding (fuel_for &g (&c0 :: &l0)) (&c0 :: &l0))
+    in |- *.
+  leibniz (reading.value.invariance.value &c0 &l0 &IH &g &f) in |- *.
+  match (read_value_with_fuel (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) with
+  | | q end |- Ev.
+  - quod idem est.
+  - match &q with | v r end.
+    match (reading.value.consumption (fuel_for &f (&c0 :: &l0))) with | CV _ end.
+    let proof cv := &CV (&c0 :: &l0) &v &r &Ev.
+    let proof w := reading.whitespace.consumption &r.
+    match (skip_whitespace &r) with | | c r' end.
+    + quod idem est.
+    + match
+        (List.concatenation.suffix.descent &c0 &l0 &c &r'
+          (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &cv &w))
+      with | introduction q0 e0 end.
+      match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
+      match &EM with | E _ end.
+      leibniz (fuel.unfolding &f &c0 &l0), (fuel.unfolding &g &c0 &l0), &e0 in |- *.
+      leibniz (fuel.concatenation &f &q0 &r'), (fuel.concatenation &g &q0 &r') in |- *.
+      leibniz <- (fuel.successor (fuel_for &f &q0) &r') in |- *.
+      leibniz <- (fuel.successor (fuel_for &g &q0) &r') in |- *.
+      leibniz (&E (Nat.Successor (fuel_for &f &q0)) (Nat.Successor (fuel_for &g &q0))) in |- *.
+      quod idem est.
+Qed.
+
+(* reading.value.invariance.members *)
+Lemma members
+  : forall (c0 : Utf8) (l0 : List Utf8) .
+      (forall (s : List Utf8) . (forsome (q : List Utf8) . l0 = q ++ s) ->
+        (forall (f : Nat) (g : Nat) .
+          read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
+        /\ (forall (f : Nat) (g : Nat) .
+              read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
+              = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
+        /\ (forall (f : Nat) (g : Nat) .
+              read_members_with_fuel (Nat.Successor (fuel_for f s)) s
+              = read_members_with_fuel (Nat.Successor (fuel_for g s)) s)) ->
+      forall (f : Nat) (g : Nat) .
+        read_members_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0)
+        = read_members_with_fuel (Nat.Successor (fuel_for g (c0 :: l0))) (c0 :: l0).
+Proof.
+  intros c0 l0 IH f g.
+  leibniz
+    (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)),
+    (reading.members.unfolding (fuel_for &g (&c0 :: &l0)) (&c0 :: &l0))
+    in |- *.
+  let proof w := reading.whitespace.consumption (&c0 :: &l0).
+  match (read_string (skip_whitespace (&c0 :: &l0))) with | | q end |- Es.
+  - quod idem est.
+  - match &q with | n r end.
+    let proof a0
+      := List.concatenation.suffix.transitivity (&c0 :: &l0) (skip_whitespace (&c0 :: &l0)) &r
+           &w (reading.string.consumption (skip_whitespace (&c0 :: &l0)) &n &r &Es).
+    let proof w0 := reading.whitespace.consumption &r.
+    match (skip_whitespace &r) with | | c r' end.
+    + quod idem est.
+    + match
+        (List.concatenation.suffix.descent &c0 &l0 &c &r'
+          (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &a0 &w0))
+      with | introduction q0 e0 end.
+      match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
+      leibniz (fuel.unfolding &f &c0 &l0), (fuel.unfolding &g &c0 &l0), &e0 in |- *.
+      leibniz (fuel.concatenation &f &q0 &r'), (fuel.concatenation &g &q0 &r') in |- *.
+      leibniz <- (fuel.successor (fuel_for &f &q0) &r') in |- *.
+      leibniz <- (fuel.successor (fuel_for &g &q0) &r') in |- *.
+      leibniz <- (fuel.successor (Nat.Successor (fuel_for &f &q0)) &r') in |- *.
+      leibniz <- (fuel.successor (Nat.Successor (fuel_for &g &q0)) &r') in |- *.
+      leibniz
+        (&V (Nat.Successor (Nat.Successor (fuel_for &g &q0)))
+           (Nat.Successor (Nat.Successor (fuel_for &f &q0))))
+        in |- *.
+      match
+        (read_value_with_fuel (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r')
+          &r')
+      with | | q' end |- Ev.
+      * quod idem est.
+      * match &q' with | v r2 end.
+        match (reading.value.consumption
+                (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r'))
+        with | CV _ end.
+        let proof cv := &CV &r' &v &r2 &Ev.
+        let proof w2 := reading.whitespace.consumption &r2.
+        match (skip_whitespace &r2) with | | d r3 end.
+        -- quod idem est.
+        -- match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
+           | introduction q1 e1 end.
+           let proof below
+             := List.concatenation.suffix.transitivity &l0 &r' &r3
+                  (Exists.introduction &q0 &e0)
+                  (List.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
+                    (Exists.introduction &q1 &e1)
+                    (Exists.introduction (&d :: []) (Identity.reflexivity _))).
+           match (&IH &r3 &below) with | _ EM end.
+           match &EM with | _ M end.
+           leibniz &e1 in |- *.
+           leibniz
+             (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1
+                (&d :: &r3)),
+             (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1
+                (&d :: &r3))
+             in |- *.
+           leibniz
+             (fuel.unfolding (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1)
+                &d &r3),
+             (fuel.unfolding (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1)
+                &d &r3)
+             in |- *.
+           leibniz
+             <- (fuel.successor
+                  (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1) &r3),
+             <- (fuel.successor
+                  (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1) &r3)
+             in |- *.
+           leibniz
+             (&M
+               (Nat.Successor
+                 (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1))
+               (Nat.Successor
+                 (fuel_for (Nat.Successor (Nat.Successor (fuel_for &g &q0))) &q1)))
+             in |- *.
+           quod idem est.
+Qed.
+
+End invariance. (* reading.value.invariance *)
+
+(* reading.value.invariance *)
+Lemma invariance
+  : forall (l : List Utf8) (s : List Utf8) . (forsome (q : List Utf8) . l = q ++ s) ->
+      (forall (f : Nat) (g : Nat) .
+        read_value_with_fuel (fuel_for f s) s = read_value_with_fuel (fuel_for g s) s)
+      /\ (forall (f : Nat) (g : Nat) .
+            read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
+            = read_elements_with_fuel (Nat.Successor (fuel_for g s)) s)
+      /\ (forall (f : Nat) (g : Nat) .
+            read_members_with_fuel (Nat.Successor (fuel_for f s)) s
+            = read_members_with_fuel (Nat.Successor (fuel_for g s)) s).
+Proof.
+  intro l.
+  match &l with | | c0 l0 by IH end per List.induction.
+  - intros s h.
+    match &h with | introduction q e end.
+    match &q with | | x q' end.
+    + simpl in &e.
+      leibniz <- &e in |- *.
+      divide et impera.
+      * intros f g.
+        match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
+      * divide et impera.
+        -- intros f g.
+           match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
+        -- intros f g.
+           simpl in |- *.
+           quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+  - intros s h.
+    match &h with | introduction q e end.
+    match &q with | | x q' end.
+    + simpl in &e.
+      leibniz <- &e in |- *.
+      divide et impera.
+      * ipso (reading.value.invariance.value &c0 &l0 &IH).
+      * divide et impera.
+        -- ipso (reading.value.invariance.elements &c0 &l0 &IH).
+        -- ipso (reading.value.invariance.members &c0 &l0 &IH).
+    + simpl in &e.
+      match (List.cons.injectivity &e) with | _ e' end.
+      ipso (&IH &s (Exists.introduction &q' &e')).
+Qed.
+
+(* Every fuel from [fuel_for Nat.One l] on gives the answer that one gives,
+ * so a text it refuses is refused on any fuel.
+ *)
+(* reading.value.sufficiency *)
+Theorem sufficiency
+  : forall (f : Nat) (l : List Utf8) .
+      read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l.
+Proof.
+  intros f l.
+  match (reading.value.invariance &l &l (Exists.introduction [] (Identity.reflexivity _))) with
+  | V _ end.
+  ipso (&V &f Nat.One).
+Qed.
+
+End value. (* reading.value *)
+
+End reading. (* reading *)
+
+Module conversion. (* conversion *)
+
+Module utf8_str. (* conversion.utf8_str *)
+
+(* conversion.utf8_str.section *)
+Theorem section : forall (v : Json) . from_utf8_str (to_utf8_str v) = Some v.
+Proof.
+  intro v.
+  lemma unfolded
+    : from_utf8_str (to_utf8_str &v)
+      = match
+          read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list (to_utf8_str &v)))
+            (Utf8Str.to_list (to_utf8_str &v))
+        with
+        | None                             => None
+        | Some (Product.introduction w r) =>
+            match skip_whitespace r with
+            | []     => Some w
+            | _ :: _ => None
+            end
+        end.
+  { ipso (Identity.reflexivity _). }
+  leibniz &unfolded in |- *.
+  leibniz <- (List.concatenation.right.identity (Utf8Str.to_list (to_utf8_str &v))) in |- *.
+  leibniz
+    (reading.value.inversion &v Nat.One [] (Identity.reflexivity _) (Identity.reflexivity _)
+       (Identity.reflexivity _))
+    in |- *.
+  ipso (Identity.reflexivity _).
+Qed.
+
+End utf8_str. (* conversion.utf8_str *)
+
+End conversion. (* conversion *)
 
 Instance discernible
   : Discernible test :=

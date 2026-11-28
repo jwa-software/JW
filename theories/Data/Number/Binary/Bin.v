@@ -305,13 +305,13 @@ Definition saturating_sub := fun (a : Bin) (b : Bin) .
   | None   => One
   end.
 
-(* [b] with the digits [d] appended, [None] once a digit is neither 0 nor 1. *)
+(* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor 1. *)
 (* [Bin -> Numeral.Decimal.Digits -> Option Bin] *)
-Fixpoint from_digits (b : Bin) (d : Numeral.Decimal.Digits) : Option Bin :=
+Fixpoint from_digits (acc : Bin) (d : Numeral.Decimal.Digits) : Option Bin :=
   match d with
-  | Numeral.Decimal.Digits.End     => Some b
-  | Numeral.Decimal.Digits.Zero d' => from_digits (b0 b) d'
-  | Numeral.Decimal.Digits.One d'  => from_digits (b1 b) d'
+  | Numeral.Decimal.Digits.End     => Some acc
+  | Numeral.Decimal.Digits.Zero d' => from_digits (b0 acc) d'
+  | Numeral.Decimal.Digits.One d'  => from_digits (b1 acc) d'
   | _                              => None
   end.
 
@@ -342,25 +342,25 @@ Fixpoint to_digits (b : Bin) (rest : Numeral.Decimal.Digits) : Numeral.Decimal.D
 Definition to_numeral := fun (b : Bin) .
   Numeral.Unsigned.Decimal (to_digits b Numeral.Decimal.Digits.End).
 
-(* [b] with the decimal digits [d] appended, the most significant first, each
- * step [b * ten + d]; a digit 0 only multiplies. The literals are declared at
+(* [acc] with the decimal digits [d] appended, the most significant first, each
+ * step [acc * ten + d]; a digit 0 only multiplies. The literals are declared at
  * the end of this file, so ten and the digits are written as ctors.
  *)
 (* [Bin -> Numeral.Decimal.Digits -> Bin] *)
-Fixpoint from_decimal (b : Bin) (d : Numeral.Decimal.Digits) : Bin :=
+Fixpoint from_decimal (acc : Bin) (d : Numeral.Decimal.Digits) : Bin :=
   let ten := b0 (b1 (b0 One)) in
   match d with
-  | Numeral.Decimal.Digits.End      => b
-  | Numeral.Decimal.Digits.Zero d'  => from_decimal (b * ten) d'
-  | Numeral.Decimal.Digits.One d'   => from_decimal (b * ten + One) d'
-  | Numeral.Decimal.Digits.Two d'   => from_decimal (b * ten + b0 One) d'
-  | Numeral.Decimal.Digits.Three d' => from_decimal (b * ten + b1 One) d'
-  | Numeral.Decimal.Digits.Four d'  => from_decimal (b * ten + b0 (b0 One)) d'
-  | Numeral.Decimal.Digits.Five d'  => from_decimal (b * ten + b1 (b0 One)) d'
-  | Numeral.Decimal.Digits.Six d'   => from_decimal (b * ten + b0 (b1 One)) d'
-  | Numeral.Decimal.Digits.Seven d' => from_decimal (b * ten + b1 (b1 One)) d'
-  | Numeral.Decimal.Digits.Eight d' => from_decimal (b * ten + b0 (b0 (b0 One))) d'
-  | Numeral.Decimal.Digits.Nine d'  => from_decimal (b * ten + b1 (b0 (b0 One))) d'
+  | Numeral.Decimal.Digits.End      => acc
+  | Numeral.Decimal.Digits.Zero d'  => from_decimal (acc * ten) d'
+  | Numeral.Decimal.Digits.One d'   => from_decimal (acc * ten + One) d'
+  | Numeral.Decimal.Digits.Two d'   => from_decimal (acc * ten + b0 One) d'
+  | Numeral.Decimal.Digits.Three d' => from_decimal (acc * ten + b1 One) d'
+  | Numeral.Decimal.Digits.Four d'  => from_decimal (acc * ten + b0 (b0 One)) d'
+  | Numeral.Decimal.Digits.Five d'  => from_decimal (acc * ten + b1 (b0 One)) d'
+  | Numeral.Decimal.Digits.Six d'   => from_decimal (acc * ten + b0 (b1 One)) d'
+  | Numeral.Decimal.Digits.Seven d' => from_decimal (acc * ten + b1 (b1 One)) d'
+  | Numeral.Decimal.Digits.Eight d' => from_decimal (acc * ten + b0 (b0 (b0 One))) d'
+  | Numeral.Decimal.Digits.Nine d'  => from_decimal (acc * ten + b1 (b0 (b0 One))) d'
   end.
 
 (* The number a literal's digits spell in decimal. A [Bin] is never 0, so
@@ -1565,6 +1565,77 @@ Qed.
 End maximum. (* comparison.maximum *)
 
 End comparison. (* comparison *)
+
+Module decimal. (* decimal *)
+
+Module leading. (* decimal.leading *)
+
+(* The digits of a [Bin] open with a digit from 1 to 9: there is a first
+ * digit, since [b] is not 0, and doubling keeps it from being 0, as a carry
+ * out of it becomes a new first digit 1.
+ *)
+(* decimal.leading.positivity *)
+Theorem positivity
+  : forall (b : Bin) .
+      match to_decimal b with
+      | Numeral.Decimal.Digits.End    => Falsum
+      | Numeral.Decimal.Digits.Zero _ => Falsum
+      | _                             => Verum
+      end.
+Proof.
+  intro b.
+  match &b with | | b' by IH | b' by IH end per Bin.induction.
+  - simpl in |- *.
+    ipso I.
+  - simpl in |- *.
+    match (to_decimal &b') with | | d | d | d | d | d | d | d | d | d | d end.
+    + ex &IH quodlibet.
+    + ex &IH quodlibet.
+    + simpl in |- *. match (double_decimal false &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *. match (double_decimal false &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *. match (double_decimal false &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *. match (double_decimal false &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+  - simpl in |- *.
+    match (to_decimal &b') with | | d | d | d | d | d | d | d | d | d | d end.
+    + ex &IH quodlibet.
+    + ex &IH quodlibet.
+    + simpl in |- *. match (double_decimal true &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *. match (double_decimal true &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *. match (double_decimal true &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *. match (double_decimal true &d) with | o e end.
+      match &o with | | end; simpl in |- *; ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+    + simpl in |- *.
+      ipso I.
+Qed.
+
+End leading. (* decimal.leading *)
+
+End decimal. (* decimal *)
 
 End Bin. (* Bin *)
 

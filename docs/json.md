@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 
 # JSON
 
-`Data/Json.v` holds `Json`, a value of JSON as [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) describes it, and the generator that writes it as JSON text.
+`Data/Json.v` holds `Json`, a value of JSON as [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) describes it, the generator that writes it as JSON text, and the parser that reads it back.
 
 ---
 
@@ -22,7 +22,8 @@ SPDX-License-Identifier: MIT
 
 - **A number is an exact decimal.** `Json.Number m x` is `m` times ten to the power `x`, so every number the grammar can write is held without loss: `1.5` is `Json.Number 15 (-1)`. One value has many terms: `Json.Number 150 (-2)` is the same number.
 - **An object keeps what its text says.** Its members are a list, in their order, and a name may occur twice, as the RFC allows. A lookup by name is left to the client.
-- **One accessor per constructor.** `Json.is_null`, `Json.boolean`, `Json.number`, `Json.string`, `Json.array` and `Json.object` answer `Some` of what the constructor holds, or `None`; `number` answers the pair of mantissa and exponent. Each has a `specification` and an `injectivity` law in a topic of its name.
+- **One test per constructor.** `Json.is_null`, `Json.is_boolean`, `Json.is_number`, `Json.is_string`, `Json.is_array` and `Json.is_object` answer `true` exactly on the values of their constructor, by the laws `Json.classification.null.specification`, `Json.classification.boolean.specification` and so on.
+- **One accessor per constructor that holds a value.** `Json.boolean`, `Json.number`, `Json.string`, `Json.array` and `Json.object` answer `Some` of what the constructor holds, or `None`; `number` answers the pair of mantissa and exponent. Each has a `specification` and an `injectivity` law in a topic of its name.
 - **Induction reaches inside the lists.** `Json.induction` gives the hypothesis for every element of an array and every value of an object, as `List.All`: `match j with | Null | Boolean b | Number m x | String s | Array l all | Object l all end per Json.induction`.
 
 ---
@@ -42,4 +43,22 @@ RFC 8259 calls a program that writes JSON text a generator.
 - **A string** stands between quotation marks. The quotation mark and the reverse solidus are escaped as `\"` and `\\`; the control characters U+0000 to U+001F take the short forms `\b`, `\t`, `\n`, `\f` and `\r` where they have one, and `\u00xx` otherwise. Every other character is written as it is, so text past ASCII stays UTF-8.
 - **An array and an object** list their elements and members in order, separated by `,`, a member as its quoted name, `:` and its value.
 
-The text that the generator writes is what a parser of `Json` is to read back.
+---
+
+## The parser
+
+RFC 8259 calls a program that reads JSON text a parser.
+
+- **The value of a text.** `Json.from_utf8_str s` is `Some` of the value the JSON text `s` holds, or `None` when `s` is no JSON text: the text `{"a":[null,true,15e-1,"b"]}` gives `Some` of the value the generator wrote it from. Whitespace, that is spaces, tabs, line feeds and carriage returns, may stand around the value and between its parts.
+- **Strict to the grammar.** A text that the grammar of RFC 8259 does not produce is refused: an empty text, a comma before a closing bracket or brace (`[1,]`), a leading zero (`01`), a point with no digit after it (`1.`), a number opening with a point or a `+` (`.5`, `+1`), a second value after the first (`1 2`), single quotes, a control character written as it is inside a string, and a reverse solidus before anything but `"`, `\`, `/`, `b`, `f`, `n`, `r`, `t` or `u` and four hexadecimal digits.
+- **A lone surrogate is refused.** The grammar allows `"\uD800"`, which encodes no character, and section 8.2 of the RFC leaves such a text to the parser; a `Utf8` cannot hold it, so `Json.from_utf8_str` refuses it. A surrogate pair, `\uD83D` followed by `\uDE00`, is read as the one character past U+FFFF it stands for.
+- **A number is read exactly as written.** Its digits are the mantissa, and the exponent is the one written less the digits after the point: `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
+- **An object keeps its members as written**, in their order and with a repeated name kept twice.
+- **The readers run on fuel.** `Json.read_value_with_fuel`, `Json.read_elements_with_fuel` and `Json.read_members_with_fuel` call each other on what is left of the text, which is no part of their argument, so each call takes one `Nat.Successor` off a fuel and refuses when none is left. `Json.from_utf8_str` gives them `Json.fuel_for Nat.One l`, two for each character and one more.
+
+The laws:
+
+- **`Json.conversion.utf8_str.section`**: `from_utf8_str (to_utf8_str v) = Some v` for every value `v`.
+- **`Json.reading.value.sufficiency`**: `read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l` for every `f`. Every larger fuel is `fuel_for f l` for some `f`, so more fuel never changes the answer, and a text that `from_utf8_str` refuses is refused on any fuel.
+- **`Json.reading.value.inversion`**: the text the generator writes is read back on any fuel from `fuel_for Nat.One` on, followed by anything that does not go on with a number.
+- **`Json.reading.<reader>.consumption`**: each reader that does not refuse hands back a suffix of what it was given.
