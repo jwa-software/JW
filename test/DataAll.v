@@ -1228,6 +1228,17 @@ Definition data_all_delivers_sigma_induction
       forall (s : Sigma A B), P s
   := Sigma.induction.
 
+Definition data_all_delivers_sigma_introduction_injectivity
+  : forall (A : Type) (B : A -> Type) (a1 : A) (b1 : B a1) (a2 : A) (b2 : B a2),
+      Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2
+  := fun (A : Type) (B : A -> Type) (a1 : A) (b1 : B a1) (a2 : A) (b2 : B a2) .
+      @Sigma.introduction.injectivity A B a1 b1 a2 b2.
+
+Definition data_all_delivers_sigma_introduction_surjectivity
+  : forall (A : Type) (B : A -> Type) (s : Sigma A B),
+      s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s)
+  := fun (A : Type) (B : A -> Type) . @Sigma.introduction.surjectivity A B.
+
 Definition data_all_computes_sigma_witness
   : Sigma.witness
       (@Sigma.introduction Nat0 (fun (n : Nat0) . n = n) 3%n0 (Identity.reflexivity _))
@@ -1857,6 +1868,19 @@ Definition data_all_delivers_json_conversion_utf8_str_fast_inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
       ~ (Json.from_utf8_str_fast s = Result.Error (JsonError.OutOfFuel, n)%product)
   := Json.conversion.utf8_str.fast.inexhaustibility.
+
+Definition data_all_delivers_json_conversion_utf8_str_agreement
+  : forall (s : Utf8Str), Json.from_utf8_str s = Json.from_utf8_str_fast s
+  := Json.conversion.utf8_str.agreement.
+
+Definition data_all_delivers_json_conversion_utf8_str_section
+  : forall (v : Json), Json.from_utf8_str (Json.to_utf8_str v) = Result.Ok v
+  := Json.conversion.utf8_str.section.
+
+Definition data_all_delivers_json_conversion_utf8_str_inexhaustibility
+  : forall (s : Utf8Str) (n : Nat0),
+      ~ (Json.from_utf8_str s = Result.Error (JsonError.OutOfFuel, n)%product)
+  := Json.conversion.utf8_str.inexhaustibility.
 
 Definition data_all_computes_json_read_number_of_a_fraction
   : Json.read_number (Utf8Str.to_list "-1.50e3,"%u8)

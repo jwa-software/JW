@@ -24,6 +24,7 @@ From JW Require Import Data.Result.
 From JW Require Import Data.Sigma.
 From JW Require Import Data.Text.Utf8.
 From JW Require Import Data.Text.Utf8Str.
+From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Descent.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.WellFounded.
@@ -5018,6 +5019,415 @@ Definition from_utf8_str := fun (s : Utf8Str) .
       end
   end.
 
+Module descent. (* descent *)
+
+(* The descent gives what the readers on fuel give, on every accessibility
+ * proof and every fuel of [fuel_for]: the three at once, each calling the
+ * others on a suffix, as [reading.value.invariance] runs.
+ *)
+Module agreement. (* descent.agreement *)
+
+(* descent.agreement.value *)
+Lemma value
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+          Sigma.witness (Accessible.recursion descent (Coproduct.left s) a)
+          = read_value_with_fuel (fuel_for f s) s)
+        /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
+              (f : Nat),
+              Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.left s)) a)
+              = read_elements_with_fuel (Nat.Successor (fuel_for f s)) s)
+        /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
+              (f : Nat),
+              Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.right s)) a)
+              = read_members_with_fuel (Nat.Successor (fuel_for f s)) s)) ->
+      forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left (c0 :: l0))) (f : Nat),
+        Sigma.witness (Accessible.recursion descent (Coproduct.left (c0 :: l0)) a)
+        = read_value_with_fuel (fuel_for f (c0 :: l0)) (c0 :: l0).
+Proof.
+  intros c0 l0 IH a f.
+  leibniz (Accessible.recursion.unfolding descent (Coproduct.left (&c0 :: &l0)) &a) in |- *.
+  leibniz (fuel.unfolding &f &c0 &l0) in |- *.
+  leibniz (reading.value.unfolding (Nat.Successor (fuel_for &f &l0)) (&c0 :: &l0)) in |- *.
+  simpl descent at 1 in |- *.
+  simpl descend_value in |- *.
+  let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
+  let proof w := &w.
+  extro &w.
+  match (skip_whitespace (&c0 :: &l0)) with | | c r end.
+  - intro w.
+    simpl Sigma.witness at 1 in |- *.
+    quod idem est.
+  - intro w.
+    match (List.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
+    match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
+    match &EM with | E M end.
+    lemma fuel : fuel_for &f &l0 = fuel_for (fuel_for &f &q0) &r.
+    {
+      leibniz &e0 in |- *.
+      ipso (fuel.concatenation &f &q0 &r).
+    }
+    leibniz &fuel in |- *.
+    match (is_byte &c 0x5b%byte) with | | end.
+    + let w' := reading.whitespace.consumption &r in |- *.
+      let proof w' := &w'.
+      extro &w'.
+      match (skip_whitespace &r) with | | d r' end.
+      * intro w'.
+        simpl Sigma.witness at 1 in |- *.
+        quod idem est.
+      * intro w'.
+        match (is_byte &d 0x5d%byte) with | | end.
+        -- simpl Sigma.witness at 1 in |- *.
+          quod idem est.
+        -- simpl Sigma.witness at 1 in |- *.
+          leibniz
+            (&E (Accessible.descend &a (measure.value.elements (&c0 :: &l0) &c &r &w))
+              (fuel_for &f &q0))
+            in |- *.
+          quod idem est.
+    + match (is_byte &c 0x7b%byte) with | | end.
+      * let w' := reading.whitespace.consumption &r in |- *.
+        let proof w' := &w'.
+        extro &w'.
+        match (skip_whitespace &r) with | | d r' end.
+        -- intro w'.
+          simpl Sigma.witness at 1 in |- *.
+          quod idem est.
+        -- intro w'.
+          match (is_byte &d 0x7d%byte) with | | end.
+          ++ simpl Sigma.witness at 1 in |- *.
+            quod idem est.
+          ++ simpl Sigma.witness at 1 in |- *.
+            leibniz
+              (&M (Accessible.descend &a (measure.value.members (&c0 :: &l0) &c &r &w))
+                (fuel_for &f &q0))
+              in |- *.
+            quod idem est.
+      * simpl Sigma.witness at 1 in |- *.
+        quod idem est.
+Qed.
+
+(* descent.agreement.elements *)
+Lemma elements
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+          Sigma.witness (Accessible.recursion descent (Coproduct.left s) a)
+          = read_value_with_fuel (fuel_for f s) s)
+        /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
+              (f : Nat),
+              Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.left s)) a)
+              = read_elements_with_fuel (Nat.Successor (fuel_for f s)) s)
+        /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
+              (f : Nat),
+              Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.right s)) a)
+              = read_members_with_fuel (Nat.Successor (fuel_for f s)) s)) ->
+      forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left (c0 :: l0))))
+        (f : Nat),
+        Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.left (c0 :: l0))) a)
+        = read_elements_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0).
+Proof.
+  intros c0 l0 IH a f.
+  let proof V := descent.agreement.value &c0 &l0 &IH.
+  leibniz
+    (Accessible.recursion.unfolding descent (Coproduct.right (Coproduct.left (&c0 :: &l0))) &a)
+    in |- *.
+  leibniz (reading.elements.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
+  simpl descent at 1 in |- *.
+  simpl descend_elements in |- *.
+  leibniz <- (&V (Accessible.descend &a (measure.elements.value (&c0 :: &l0))) &f) in |- *.
+  match
+    (Accessible.recursion descent (Coproduct.left (&c0 :: &l0))
+      (Accessible.descend &a (measure.elements.value (&c0 :: &l0))))
+  with
+  | q e
+  end.
+  match &q with | q' | g end.
+  - match &q' with | v r end.
+    symm in |- *.
+    simpl Sigma.witness at 1 in |- *.
+    symm in |- *.
+    simpl Sigma.witness at 2 in |- *.
+    let w := reading.whitespace.consumption &r in |- *.
+    let proof w := &w.
+    extro &w.
+    match (skip_whitespace &r) with | | c r' end.
+    + intro w.
+      simpl Sigma.witness at 1 in |- *.
+      quod idem est.
+    + intro w.
+      let hr
+        := Sigma.evidence
+            (@Sigma.introduction _ (Suffix (&c0 :: &l0)) (Result.Ok (&v, &r)%product) &e)
+            &v &r (Identity.reflexivity (Result.Ok (&v, &r)%product))
+        in |- *.
+      match (is_byte &c 0x2c%byte) with | | end.
+      * let proof hc := List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w.
+        match (List.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
+        | introduction q0 e0
+        end.
+        match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
+        match &EM with | E _ end.
+        lemma fuel
+          : fuel_for &f (&c0 :: &l0)
+            = Nat.Successor (fuel_for (Nat.Successor (fuel_for &f &q0)) &r').
+        {
+          leibniz (fuel.unfolding &f &c0 &l0), &e0 in |- *.
+          leibniz (fuel.concatenation &f &q0 &r') in |- *.
+          leibniz <- (fuel.successor (fuel_for &f &q0) &r') in |- *.
+          quod idem est.
+        }
+        simpl Sigma.witness at 1 in |- *.
+        leibniz &fuel in |- *.
+        leibniz
+          (&E
+            (Accessible.descend &a
+              (measure.elements.elements (&c0 :: &l0) &c &r'
+                (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w)))
+            (Nat.Successor (fuel_for &f &q0)))
+          in |- *.
+        quod idem est.
+      * match (is_byte &c 0x5d%byte) with | | end.
+        -- simpl Sigma.witness at 1 in |- *.
+          quod idem est.
+        -- simpl Sigma.witness at 1 in |- *.
+          quod idem est.
+  - symm in |- *.
+    simpl Sigma.witness at 1 in |- *.
+    symm in |- *.
+    simpl Sigma.witness at 2 in |- *.
+    simpl Sigma.witness at 1 in |- *.
+    quod idem est.
+Qed.
+
+(* descent.agreement.members *)
+Lemma members
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
+        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+          Sigma.witness (Accessible.recursion descent (Coproduct.left s) a)
+          = read_value_with_fuel (fuel_for f s) s)
+        /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
+              (f : Nat),
+              Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.left s)) a)
+              = read_elements_with_fuel (Nat.Successor (fuel_for f s)) s)
+        /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
+              (f : Nat),
+              Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.right s)) a)
+              = read_members_with_fuel (Nat.Successor (fuel_for f s)) s)) ->
+      forall
+        (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right (c0 :: l0))))
+        (f : Nat),
+        Sigma.witness
+          (Accessible.recursion descent (Coproduct.right (Coproduct.right (c0 :: l0))) a)
+        = read_members_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0).
+Proof.
+  intros c0 l0 IH a f.
+  leibniz
+    (Accessible.recursion.unfolding descent (Coproduct.right (Coproduct.right (&c0 :: &l0))) &a)
+    in |- *.
+  leibniz (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
+  simpl descent at 1 in |- *.
+  simpl descend_members in |- *.
+  let w := reading.string.consumption (skip_whitespace (&c0 :: &l0)) in |- *.
+  let proof w := &w.
+  extro &w.
+  match (read_string (skip_whitespace (&c0 :: &l0))) with | q | g end.
+  - match &q with | n r end.
+    intro w.
+    let w' := reading.whitespace.consumption &r in |- *.
+    let proof w' := &w'.
+    extro &w'.
+    match (skip_whitespace &r) with | | c r' end.
+    + intro w'.
+      simpl Sigma.witness at 1 in |- *.
+      quod idem est.
+    + intro w'.
+      let hr
+        := List.concatenation.suffix.transitivity (&c0 :: &l0) (skip_whitespace (&c0 :: &l0)) &r
+            (reading.whitespace.consumption (&c0 :: &l0))
+            (&w &n &r (Identity.reflexivity (Result.Ok (&n, &r)%product)))
+        in |- *.
+      let hc := List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w' in |- *.
+      match (is_byte &c 0x3a%byte) with | | end.
+      * match (List.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
+        | introduction q0 e0
+        end.
+        match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
+        lemma fuel
+          : fuel_for &f (&c0 :: &l0)
+            = fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r'.
+        {
+          leibniz (fuel.unfolding &f &c0 &l0), &e0 in |- *.
+          leibniz (fuel.concatenation &f &q0 &r') in |- *.
+          leibniz <- (fuel.successor (fuel_for &f &q0) &r') in |- *.
+          leibniz <- (fuel.successor (Nat.Successor (fuel_for &f &q0)) &r') in |- *.
+          quod idem est.
+        }
+        leibniz &fuel in |- *.
+        leibniz
+          <- (&V (Accessible.descend &a (measure.members.value (&c0 :: &l0) &c &r' &hc))
+              (Nat.Successor (Nat.Successor (fuel_for &f &q0))))
+          in |- *.
+        match
+          (Accessible.recursion descent (Coproduct.left &r')
+            (Accessible.descend &a (measure.members.value (&c0 :: &l0) &c &r' &hc)))
+        with
+        | s e
+        end.
+        match &s with | s' | g end.
+        -- match &s' with | v r'' end.
+          symm in |- *.
+          simpl Sigma.witness at 1 in |- *.
+          symm in |- *.
+          simpl Sigma.witness at 2 in |- *.
+          let w2 := reading.whitespace.consumption &r'' in |- *.
+          let proof w2 := &w2.
+          extro &w2.
+          match (skip_whitespace &r'') with | | d r''' end.
+          ++ intro w2.
+            simpl Sigma.witness at 1 in |- *.
+            quod idem est.
+          ++ intro w2.
+            let below
+              := List.concatenation.suffix.transitivity (&c0 :: &l0) (&c :: &r') &r' &hc
+                  (Exists.introduction (&c :: []) (Identity.reflexivity (&c :: &r')))
+              in |- *.
+            let hv
+              := List.concatenation.suffix.transitivity (&c0 :: &l0) &r' &r'' &below
+                  (Sigma.evidence
+                    (@Sigma.introduction _ (Suffix &r') (Result.Ok (&v, &r'')%product) &e)
+                    &v &r'' (Identity.reflexivity (Result.Ok (&v, &r'')%product)))
+              in |- *.
+            let hd
+              := List.concatenation.suffix.transitivity (&c0 :: &l0) &r'' (&d :: &r''') &hv &w2
+              in |- *.
+            match (is_byte &d 0x2c%byte) with | | end.
+            ** match (List.concatenation.suffix.descent &c0 &l0 &d &r''' &hd) with
+              | introduction q1 e1
+              end.
+              match (&IH &r''' (Exists.introduction &q1 &e1)) with | _ EM end.
+              match &EM with | _ M end.
+              let proof hp
+                := List.concatenation.suffix.transitivity &r' &r'' (&d :: &r''')
+                    (&e &v &r'' (Identity.reflexivity _)) &w2.
+              match &hp with | introduction p3 e3 end.
+              lemma fuel'
+                : fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r'
+                  = Nat.Successor
+                      (fuel_for
+                        (Nat.Successor
+                          (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &p3))
+                        &r''').
+              {
+                leibniz &e3 in |- *.
+                leibniz
+                  (fuel.concatenation (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &p3
+                    (&d :: &r'''))
+                  in |- *.
+                leibniz
+                  (fuel.unfolding
+                    (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &p3) &d &r''')
+                  in |- *.
+                leibniz
+                  <- (fuel.successor
+                      (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &p3) &r''')
+                  in |- *.
+                quod idem est.
+              }
+              simpl Sigma.witness at 1 in |- *.
+              leibniz &fuel' in |- *.
+              leibniz
+                (&M (Accessible.descend &a (measure.members.members (&c0 :: &l0) &d &r''' &hd))
+                  (Nat.Successor
+                    (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &p3)))
+                in |- *.
+              quod idem est.
+            ** match (is_byte &d 0x7d%byte) with | | end.
+              --- simpl Sigma.witness at 1 in |- *.
+                quod idem est.
+              --- simpl Sigma.witness at 1 in |- *.
+                quod idem est.
+        -- symm in |- *.
+          simpl Sigma.witness at 1 in |- *.
+          symm in |- *.
+          simpl Sigma.witness at 2 in |- *.
+          simpl Sigma.witness at 1 in |- *.
+          quod idem est.
+      * simpl Sigma.witness at 1 in |- *.
+        quod idem est.
+  - intro w.
+    simpl Sigma.witness at 1 in |- *.
+    quod idem est.
+Qed.
+
+End agreement. (* descent.agreement *)
+
+(* descent.agreement *)
+Lemma agreement
+  : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
+      (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+        Sigma.witness (Accessible.recursion descent (Coproduct.left s) a)
+        = read_value_with_fuel (fuel_for f s) s)
+      /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
+            (f : Nat),
+            Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.left s)) a)
+            = read_elements_with_fuel (Nat.Successor (fuel_for f s)) s)
+      /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
+            (f : Nat),
+            Sigma.witness (Accessible.recursion descent (Coproduct.right (Coproduct.right s)) a)
+            = read_members_with_fuel (Nat.Successor (fuel_for f s)) s).
+Proof.
+  intro l.
+  match &l with | | c0 l0 by IH end per List.induction.
+  - intros s h.
+    match &h with | introduction q e end.
+    match &q with | | x q' end.
+    + simpl in &e.
+      leibniz <- &e in |- *.
+      divide et impera.
+      * intros a f.
+        leibniz (Accessible.recursion.unfolding descent (Coproduct.left []) &a) in |- *.
+        match &f with | | f' end; simpl in |- *; quod idem est.
+      * divide et impera.
+        -- intros a f.
+          leibniz
+            (Accessible.recursion.unfolding descent (Coproduct.right (Coproduct.left [])) &a)
+            in |- *.
+          simpl descent at 1 in |- *.
+          simpl descend_elements in |- *.
+          leibniz
+            (Accessible.recursion.unfolding descent (Coproduct.left [])
+              (Accessible.descend &a (measure.elements.value [])))
+            in |- *.
+          match &f with | | f' end; simpl in |- *; quod idem est.
+        -- intros a f.
+          leibniz
+            (Accessible.recursion.unfolding descent (Coproduct.right (Coproduct.right [])) &a)
+            in |- *.
+          simpl in |- *.
+          quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+  - intros s h.
+    match &h with | introduction q e end.
+    match &q with | | x q' end.
+    + simpl in &e.
+      leibniz <- &e in |- *.
+      divide et impera.
+      * ipso (descent.agreement.value &c0 &l0 &IH).
+      * divide et impera.
+        -- ipso (descent.agreement.elements &c0 &l0 &IH).
+        -- ipso (descent.agreement.members &c0 &l0 &IH).
+    + simpl in &e.
+      match (List.cons.injectivity &e) with | _ e' end.
+      ipso (&IH &s (Exists.introduction &q' &e')).
+Qed.
+
+End descent. (* descent *)
+
 Module conversion. (* conversion *)
 
 Module utf8_str. (* conversion.utf8_str *)
@@ -5106,6 +5516,53 @@ Proof.
 Qed.
 
 End fast. (* conversion.utf8_str.fast *)
+
+(* The descent and the fuel read every text alike. *)
+(* conversion.utf8_str.agreement *)
+Theorem agreement : forall (s : Utf8Str), from_utf8_str s = from_utf8_str_fast s.
+Proof.
+  intro s.
+  match
+    (descent.agreement (Utf8Str.to_list &s) (Utf8Str.to_list &s)
+      (Exists.introduction [] (Identity.reflexivity _)))
+  with
+  | V _
+  end.
+  lemma value
+    : read_value (Utf8Str.to_list &s)
+      = read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list &s)) (Utf8Str.to_list &s).
+  {
+    ipso
+      (&V
+        (@WellFounded.accessibility _ _
+          (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+          (Coproduct.left (Utf8Str.to_list &s)))
+        Nat.One).
+  }
+  simpl from_utf8_str, from_utf8_str_fast in |- *.
+  leibniz &value in |- *.
+  quod idem est.
+Qed.
+
+(* conversion.utf8_str.section *)
+Theorem section : forall (v : Json), from_utf8_str (to_utf8_str v) = Result.Ok v.
+Proof.
+  intro v.
+  ipso
+    (trans (conversion.utf8_str.agreement (to_utf8_str &v)),
+      (conversion.utf8_str.fast.section &v)).
+Qed.
+
+(* The descent runs on no fuel, so no text is refused for want of it. *)
+(* conversion.utf8_str.inexhaustibility *)
+Theorem inexhaustibility
+  : forall (s : Utf8Str) (n : Nat0),
+      ~ (from_utf8_str s = Result.Error (JsonError.OutOfFuel, n)%product).
+Proof.
+  intros s n e.
+  leibniz (conversion.utf8_str.agreement &s) in &e.
+  ipso (conversion.utf8_str.fast.inexhaustibility &s &n &e).
+Qed.
 
 End utf8_str. (* conversion.utf8_str *)
 

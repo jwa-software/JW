@@ -3,6 +3,7 @@
  *)
 
 From JW Require Import Core.All.
+From JW Require Import Tactics.Equation.
 
 Local Unset Elimination Schemes.
 
@@ -45,6 +46,37 @@ Definition evidence := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
   match s return B (witness s) with
   | Sigma.introduction _ b => b
   end.
+
+(* The constructor is injective in the witness only. The evidence of two
+ * equal pairs lies in [B a1] and [B a2], two types, so equal evidence can be
+ * stated only along the equation of the witnesses, and even with one witness
+ * its proof needs Streicher's axiom K, which this library does not assume.
+ *)
+Module introduction. (* introduction *)
+
+(* introduction.injectivity *)
+Theorem injectivity
+  : forall {A : Type} {B : A -> Type} {a1 : A} {b1 : B a1} {a2 : A} {b2 : B a2},
+      Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2.
+Proof.
+  intros A B a1 b1 a2 b2 e.
+  congru Sigma.witness, e |- a.
+  simpl in &a.
+  ipso &a.
+Qed.
+
+(* introduction.surjectivity *)
+Theorem surjectivity
+  : forall {A : Type} {B : A -> Type} (s : Sigma A B),
+      s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s).
+Proof.
+  intros A B s.
+  match &s with | a b end.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End introduction. (* introduction *)
 
 End Sigma. (* Sigma *)
 
