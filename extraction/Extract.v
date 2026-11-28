@@ -56,6 +56,7 @@ Extraction "JW.ml"
   JW.Data.Option.Option
   JW.Data.Product.Product
   JW.Data.Result.Result
+  JW.Data.Sigma.Sigma
   JW.Data.Number.Nat.Nat
   JW.Data.Number.Nat0.Nat0
   JW.Data.Number.Integer.Integer
