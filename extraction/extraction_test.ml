@@ -351,5 +351,39 @@ let () =
     (string_of_utf8_str (Json.to_utf8_str (Json.String (utf8_str "\xc3\xa9")))
      = "\"\xc3\xa9\"");
   check "Discernible.equivalent Json.test" (Discernible.equivalent Json.test value value);
-  check "Discernible.discern Json.test" (Discernible.discern Json.test value Json.Null)
+  check "Discernible.discern Json.test" (Discernible.discern Json.test value Json.Null);
+  let parsed s = Json.from_utf8_str (utf8_str s) in
+  let reads s v =
+    match parsed s with
+    | Some w -> Discernible.equivalent Json.test w v
+    | None -> false
+  in
+  check "Json.from_utf8_str" (reads {|{"a":[null,true,15e-1,"b"]}|} value);
+  check
+    "Json.from_utf8_str, whitespace"
+    (reads " {\t\"a\" :\n[ null , true , 15e-1 , \"b\" ]\r} " value);
+  check
+    "Json.from_utf8_str of Json.to_utf8_str"
+    (match Json.from_utf8_str (Json.to_utf8_str value) with
+     | Some w -> Discernible.equivalent Json.test w value
+     | None -> false);
+  check
+    "Json.from_utf8_str, a surrogate pair"
+    (reads ({|"\uD83D|} ^ {|\uDE00"|}) (Json.String (utf8_str "\xf0\x9f\x98\x80")));
+  check "Json.from_utf8_str, a trailing comma" (parsed "[1,]" = None);
+  check "Json.from_utf8_str, a leading zero" (parsed "01" = None);
+  check "Json.from_utf8_str, a lone surrogate" (parsed {|"\uD800"|} = None);
+  check "Json.from_utf8_str, an unclosed array" (parsed "[1" = None);
+  check
+    "Json.from_utf8_str, 1000 numbers"
+    (match
+       parsed ("[" ^ String.concat "," (Stdlib.List.init 1000 string_of_int) ^ "]")
+     with
+     | Some (Json.Array l) -> Stdlib.List.length l = 1000
+     | _ -> false);
+  check
+    "Json.from_utf8_str, 50 nested arrays"
+    (match parsed (String.make 50 '[' ^ String.make 50 ']') with
+     | Some (Json.Array _) -> true
+     | _ -> false)
 ;;
