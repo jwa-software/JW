@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+SPDX-License-Identifier: MIT
+-->
+
+# Result
+
+`Data/Result.v` holds `Result A E`, the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none.
+
+---
+
+## The type
+
+| Constructor | Holds | Example |
+|:---|:---|:---|
+| `Result.Ok a` | the value, an `A` | `Result.Ok true` |
+| `Result.Error e` | the error, an `E` | `Result.Error Nat0.Zero` |
+
+- **The value type comes first.** `Result A E` puts the type of the value before the type of the error, as OCaml's `('a, 'e) result` does, so the type extracts to OCaml's own.
+- **A type of its own.** `Coproduct E A` holds the same values, but `Ok` and `Error` say which side is the answer, and `map` acts on the value alone.
+
+---
+
+## Operations
+
+- **`Result.map f r`** applies `f` to the value and leaves an error as it is: `Result.map Bool.negate (Result.Ok true)` is `Result.Ok false`.
+- **`Result.map_error g r`** applies `g` to the error and leaves a value as it is.
+- **`Result.bind r f`** hands the value on to `f`, which may fail in turn; an error stays as it is, so a chain of `bind` stops at its first error.
+- **`Result.unwrap_or d r`** is the value, or `d` when there is an error.
+- **`Result.is_ok r` and `Result.is_error r`** tell the two constructors apart.
+- **`Result.to_option r`** is `Some` of the value, or `None` for an error, which is dropped; **`Result.from_option e o`** is `Ok` of the value `o` holds, or `Error e` when it holds none.
+
+---
+
+## Laws
+
+- **The constructors.** `Result.distinctness` states `~ (Ok a = Error e)`; `Result.ok.injectivity` and `Result.error.injectivity` state that each constructor is injective.
+- **Mapping.** `Result.mapping.identity` and `Result.mapping.composition`, and the same two for `map_error` under `Result.mapping.error`. With them, `Result_functor` makes `fun A . Result A E` a `Functor` for every `E`.
+- **Binding.** `Result.binding.left.identity` (`bind (Ok a) f = f a`), `Result.binding.right.identity` (`bind r Ok = r`) and `Result.binding.associativity` (`bind (bind r f) g = bind r (fun a . bind (f a) g)`).
+- **Defaulting.** `Result.defaulting.retraction` (`unwrap_or d (Ok a) = a`) and `Result.defaulting.fallback` (`unwrap_or d (Error e) = d`).
+- **Classification.** `Result.classification.ok.specification` states `is_ok r = true <-> forsome a, r = Ok a`, and `Result.classification.error.specification` the same for `is_error`.
+- **Conversion.** `Result.conversion.option.retraction` states `to_option (from_option e o) = o`, and `Result.conversion.option.specification` states `to_option r = Some a <-> r = Ok a`. The other direction does not hold: `from_option e (to_option r)` replaces the error of `r` with `e`.
+
+---
+
+## Equality
+
+`Result.test` takes a pair of testers, one for the values and one for the errors, as `Product.test` and `Coproduct.test` do: `Result.test (Bool.test, Nat0.eq)`. `Result.test.reflection` makes it decide equality when both testers do, and the instance `Result.discernible` gives `Result.equivalent` and `Result.discern` (see [Order](order.md)).
