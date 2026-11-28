@@ -22,7 +22,8 @@ SPDX-License-Identifier: MIT
 
 - **A number is an exact decimal.** `Json.Number m x` is `m` times ten to the power `x`, so every number the grammar can write is held without loss: `1.5` is `Json.Number 15 (-1)`. One value has many terms: `Json.Number 150 (-2)` is the same number.
 - **An object keeps what its text says.** Its members are a list, in their order, and a name may occur twice, as the RFC allows. A lookup by name is left to the client.
-- **One accessor per constructor.** `Json.is_null`, `Json.boolean`, `Json.number`, `Json.string`, `Json.array` and `Json.object` answer `Some` of what the constructor holds, or `None`; `number` answers the pair of mantissa and exponent. Each has a `specification` and an `injectivity` law in a topic of its name.
+- **One test per constructor.** `Json.is_null`, `Json.is_boolean`, `Json.is_number`, `Json.is_string`, `Json.is_array` and `Json.is_object` answer `true` exactly on the values of their constructor, by the laws `Json.classification.null.specification`, `Json.classification.boolean.specification` and so on.
+- **One accessor per constructor that holds a value.** `Json.boolean`, `Json.number`, `Json.string`, `Json.array` and `Json.object` answer `Some` of what the constructor holds, or `None`; `number` answers the pair of mantissa and exponent. Each has a `specification` and an `injectivity` law in a topic of its name.
 - **Induction reaches inside the lists.** `Json.induction` gives the hypothesis for every element of an array and every value of an object, as `List.All`: `match j with | Null | Boolean b | Number m x | String s | Array l all | Object l all end per Json.induction`.
 
 ---
