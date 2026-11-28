@@ -72,7 +72,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 - [Calendar](docs/calendar.md): the months, the weekdays, the proleptic Gregorian `Date` that can only hold a real date, the leap rule, the day number counted from 0001-01-01 and back, the weekday of a date, the order of dates, day, month and year arithmetic, the Unix day, and the ISO 8601 week date.
 - [Collections](docs/collections.md): the containers `List`, `NonEmptyList` and `BinaryTree`, their operations and laws, the conversions to `List`, the search tree `BST`, the balanced search tree `AVL`, the set `SortedSet`, and the interfaces `Functor`, `Sized` and `Membership`.
 - [Result](docs/result.md): `Result`, a value or an error, with `map`, `map_error`, `bind` and the conversions to and from `Option`, their laws, its equality and its `Functor` instance.
-- [JSON](docs/json.md): `Json`, a JSON value with numbers as exact decimals and objects as ordered lists of members, its accessors and induction, its equality, the generator that writes it as JSON text, and the parser that reads it back, with the law that it reads back every text the generator writes.
+- [JSON](docs/json.md): `Json`, a JSON value with numbers as exact decimals and objects as ordered lists of members, its accessors and induction, its equality, the generator that writes it as JSON text, and the parser that reads it back or says why and where it refuses, with the laws that it reads back every text the generator writes and never runs out of fuel.
 - [Extraction](docs/extraction.md): the library extracted to OCaml, what the extracted code looks like, and the test that runs it.
 - [Layout](docs/layout.md): the layers, their directories and what each depends on.
 
