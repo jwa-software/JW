@@ -90,4 +90,5 @@ Extraction "JW.ml"
   JW.Data.Text.AsciiStr.AsciiStr
   JW.Data.Text.Utf8.Utf8
   JW.Data.Text.Utf8Str.Utf8Str
+  JW.Data.JsonError.JsonError
   JW.Data.Json.Json.

@@ -380,8 +380,13 @@ let () =
   let parsed s = Json.from_utf8_str (utf8_str s) in
   let reads s v =
     match parsed s with
-    | Some w -> Discernible.equivalent Json.test w v
-    | None -> false
+    | Ok w -> Discernible.equivalent Json.test w v
+    | Error _ -> false
+  in
+  let refused s =
+    match parsed s with
+    | Ok _ -> None
+    | Error (reason, position) -> Some (reason, int_of_nat0 position)
   in
   check "Json.from_utf8_str" (reads {|{"a":[null,true,15e-1,"b"]}|} value);
   check
@@ -390,25 +395,42 @@ let () =
   check
     "Json.from_utf8_str of Json.to_utf8_str"
     (match Json.from_utf8_str (Json.to_utf8_str value) with
-     | Some w -> Discernible.equivalent Json.test w value
-     | None -> false);
+     | Ok w -> Discernible.equivalent Json.test w value
+     | Error _ -> false);
   check
     "Json.from_utf8_str, a surrogate pair"
     (reads ({|"\uD83D|} ^ {|\uDE00"|}) (Json.String (utf8_str "\xf0\x9f\x98\x80")));
-  check "Json.from_utf8_str, a trailing comma" (parsed "[1,]" = None);
-  check "Json.from_utf8_str, a leading zero" (parsed "01" = None);
-  check "Json.from_utf8_str, a lone surrogate" (parsed {|"\uD800"|} = None);
-  check "Json.from_utf8_str, an unclosed array" (parsed "[1" = None);
+  check
+    "Json.from_utf8_str, an empty text"
+    (refused "" = Some (JsonError.UnexpectedEnd, 0));
+  check
+    "Json.from_utf8_str, a trailing comma"
+    (refused "[1,]" = Some (JsonError.UnexpectedCharacter, 3));
+  check
+    "Json.from_utf8_str, a leading zero"
+    (refused "01" = Some (JsonError.TrailingInput, 1));
+  check
+    "Json.from_utf8_str, a lone surrogate"
+    (refused {|"\uD800"|} = Some (JsonError.LoneSurrogate, 1));
+  check
+    "Json.from_utf8_str, an unclosed array"
+    (refused "[1" = Some (JsonError.UnexpectedEnd, 2));
+  check
+    "Json.from_utf8_str, an invalid escape"
+    (refused {|"a\x"|} = Some (JsonError.InvalidEscape, 2));
+  check
+    "Json.from_utf8_str, a raw control character"
+    (refused "\"\n\"" = Some (JsonError.ControlCharacter, 1));
   check
     "Json.from_utf8_str, 1000 numbers"
     (match
        parsed ("[" ^ String.concat "," (Stdlib.List.init 1000 string_of_int) ^ "]")
      with
-     | Some (Json.Array l) -> Stdlib.List.length l = 1000
+     | Ok (Json.Array l) -> Stdlib.List.length l = 1000
      | _ -> false);
   check
     "Json.from_utf8_str, 50 nested arrays"
     (match parsed (String.make 50 '[' ^ String.make 50 ']') with
-     | Some (Json.Array _) -> true
+     | Ok (Json.Array _) -> true
      | _ -> false)
 ;;
