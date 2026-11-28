@@ -55,7 +55,7 @@ RFC 8259 calls a program that reads JSON text a parser.
 - **A number is read exactly as written.** Its digits are the mantissa, and the exponent is the one written less the digits after the point: `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
 - **An object keeps its members as written**, in their order and with a repeated name kept twice.
 - **The readers run on fuel.** `Json.read_value_with_fuel`, `Json.read_elements_with_fuel` and `Json.read_members_with_fuel` call each other on what is left of the text, which is no part of their argument, so each call takes one `Nat.Successor` off a fuel and refuses with `OutOfFuel` when none is left. `Json.read_value_with_fuel` looks for the end of the text first, so a text that ends before its value is refused as `UnexpectedEnd` on every fuel. `Json.from_utf8_str_fast` gives them `Json.fuel_for Nat.One l`, two for each character and one more, which is always enough.
-- **`Json.from_utf8_str` reads by descent, with no fuel.** `Json.read_value`, `Json.read_elements` and `Json.read_members` are one well-founded recursion, each call on a shorter rest, and each answer carries the evidence that its rest is a suffix of the text, as a `Sigma`. Its steps are those of the readers on fuel; the fuel makes `Json.from_utf8_str_fast` the faster to compute in Rocq.
+- **`Json.from_utf8_str` reads by descent, with no fuel.** `Json.read_value`, `Json.read_elements` and `Json.read_members` are one well-founded recursion, each call on a shorter rest, and each answer carries the evidence that its rest is a suffix of the text, as a `Sigma`. It gives every text the answer `Json.from_utf8_str_fast` gives, by `Json.conversion.utf8_str.agreement`; the fuel makes the latter the faster to compute in Rocq.
 
 ---
 
@@ -80,6 +80,8 @@ RFC 8259 calls a program that reads JSON text a parser.
 
 ## The laws of the parser
 
+- **`Json.conversion.utf8_str.agreement`**: `from_utf8_str s = from_utf8_str_fast s` for every text `s`, from `Json.descent.agreement`, which shows the three readers by descent giving what the readers on fuel give, on every fuel `fuel_for f l`.
+- **`Json.conversion.utf8_str.section`** and **`Json.conversion.utf8_str.inexhaustibility`**: the two laws below, for `from_utf8_str`, by the agreement.
 - **`Json.conversion.utf8_str.fast.section`**: `from_utf8_str_fast (to_utf8_str v) = Result.Ok v` for every value `v`.
 - **`Json.conversion.utf8_str.fast.inexhaustibility`**: `from_utf8_str_fast s` is never `Result.Error (JsonError.OutOfFuel, n)`. Each reader has its own `inexhaustibility` law under `Json.reading`, and the three readers on fuel are covered together on every fuel `fuel_for f l`.
 - **`Json.reading.value.sufficiency`**: `read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l` for every `f`. Every larger fuel is `fuel_for f l` for some `f`, so more fuel never changes the answer, and a text that `from_utf8_str_fast` refuses is refused on any fuel.
