@@ -754,47 +754,56 @@ Proof.
 Qed.
 
 (* Descending from [n] cannot go on for ever, since [One] has nothing below
- * it and each step down lands on a smaller [Nat].
+ * it and each step down lands on a smaller [Nat]. Every
+ * [Accessible.introduction] is built outright, never carried along an
+ * equation that a lemma proves, and the proof ends in [Defined]: a descent on
+ * [<] then reduces in Rocq, the facts about [<] it passes on being only ever
+ * handed along, never taken apart.
  *)
 (* order.strict.wellfoundedness *)
 Theorem wellfoundedness : forall (n : Nat), Accessible (<) n.
 Proof.
+  lemma empty : forall (y : Nat), y < 1 -> Falsum.
+  {
+    intros y h.
+    match &h with | k e end.
+    match &y with | | y' end; simpl in &e; ex &e quodlibet.
+  }
+  lemma narrowing : forall (z : Nat) (y : Nat) (n : Nat), z < y -> y < Successor n -> z < n.
+  {
+    intros z y n s h.
+    match &h with | k e end.
+    leibniz (addition.commutativity &y &k) in &e.
+    match &k with | | k' end.
+    - simpl in &e.
+      let proof e' := successor.injectivity &e.
+      leibniz &e' in &s.
+      ipso &s.
+    - simpl in &e.
+      let proof e' := successor.injectivity &e.
+      lemma smaller : &y < &n.
+      {
+        simpl ( _ < _ ) in |- *.
+        exists &k'.
+        leibniz (addition.commutativity &y &k') in |- *.
+        ipso &e'.
+      }
+      ipso (order.strict.transitivity &s &smaller).
+  }
+  lemma below : forall (n : Nat) (y : Nat), y < n -> Accessible (<) y.
+  {
+    intro n.
+    match &n with | | n' by IH end per Nat.induction.
+    - intros y h.
+      ipso (match &empty &y &h return Accessible (<) &y with end).
+    - intros y h.
+      ipso
+        (Accessible.introduction
+          (fun (z : Nat) (s : z < &y) . &IH z (&narrowing z &y &n' s &h))).
+  }
   intros n.
-  match n with | | n' by IH end per Nat.induction.
-  - lemma below : forall (y : Nat), y < 1 -> Accessible (<) y.
-    {
-      intros y h.
-      match h with | k e end.
-      match y with | | y' end.
-      + simpl in e.
-        ex e quodlibet.
-      + simpl in e.
-        ex e quodlibet.
-    }
-    ipso (Accessible.introduction &below).
-  - lemma below : forall (y : Nat), y < Successor &n' -> Accessible (<) y.
-    {
-      intros y h.
-      match h with | k e end.
-      leibniz (addition.commutativity y k) in e.
-      match k with | | k' end.
-      + simpl in e.
-        let proof e' := successor.injectivity e.
-        leibniz e' in |- *.
-        ipso IH.
-      + simpl in e.
-        let proof e' := successor.injectivity e.
-        lemma smaller : &y < &n'.
-        {
-          simpl ( _ < _ ) in |- *.
-          exists k'.
-          leibniz (addition.commutativity y k') in |- *.
-          ipso e'.
-        }
-        ipso (Accessible.descend &IH &smaller).
-    }
-    ipso (Accessible.introduction &below).
-Qed.
+  ipso (Accessible.introduction (fun (z : Nat) (s : z < &n) . &below &n z s)).
+Defined.
 
 End strict. (* order.strict *)
 

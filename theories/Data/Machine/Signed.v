@@ -68,7 +68,7 @@ Parameter comparison
   : forall (x : T) (y : T), compare x y = SignedBin.compare (to_b_signed x) (to_b_signed y).
 Parameter addition
   : forall (x : T) (y : T),
-      (pi_1 (add_with_overflow x y))%product = 0%bit
+      (pi_1 (add_with_overflow x y))%prod = 0%bit
       -> to_b_signed (add x y) = (to_b_signed x + to_b_signed y)%b_signed.
 Parameter difference
   : forall (a : Bin0) (b : Bin0),
@@ -197,7 +197,7 @@ Module addition. (* flag.addition *)
 
 Parameter specification
   : forall (x : T) (y : T),
-      (pi_1 (add_with_overflow x y))%product
+      (pi_1 (add_with_overflow x y))%prod
       = Bit.and (Bit.flip (Bit.xor (sign_bit x) (sign_bit y)))
           (Bit.xor (sign_bit (add x y)) (sign_bit x)).
 
@@ -207,7 +207,7 @@ Module subtraction. (* flag.subtraction *)
 
 Parameter specification
   : forall (x : T) (y : T),
-      (pi_1 (sub_with_overflow x y))%product
+      (pi_1 (sub_with_overflow x y))%prod
       = Bit.and (Bit.xor (sign_bit x) (sign_bit y)) (Bit.xor (sign_bit (sub x y)) (sign_bit x)).
 
 End subtraction. (* flag.subtraction *)
@@ -227,7 +227,7 @@ Parameter specification
             | Comparison.Gt => 1%bit
             end
         end,
-        mul x y)%product.
+        mul x y)%prod.
 
 End multiplication. (* flag.multiplication *)
 
@@ -1025,7 +1025,7 @@ Module addition. (* overflow.addition *)
 (* overflow.addition.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.add_with_overflow x y))%product = 0%bit
+      (pi_1 (W.add_with_overflow x y))%prod = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x + W.to_b_signed y
           /\ W.to_b_signed x + W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
 Proof.
@@ -1040,7 +1040,7 @@ Proof.
       leibniz (wrapping.summation &x &y) in |- *.
       ipso (wrapping.retraction (W.to_b_signed &x + W.to_b_signed &y)%b_signed &r).
     }
-    match ((pi_1 (W.add_with_overflow &x &y))%product) with | Zero | One end |- f.
+    match ((pi_1 (W.add_with_overflow &x &y))%prod) with | Zero | One end |- f.
     + quod idem est.
     + leibniz (W.flag.addition.specification &x &y) in &f.
       match (W.sign_bit &x) with | Zero | One end |- sx;
@@ -1092,7 +1092,7 @@ Qed.
 (* overflow.addition.wrap *)
 Theorem wrap
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.add_with_overflow x y))%product = 1%bit
+      (pi_1 (W.add_with_overflow x y))%prod = 1%bit
       -> W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y - SignedBin.Positive W.modulus)%b_signed
         \/ W.to_b_signed (x + y) = (W.to_b_signed x + W.to_b_signed y + SignedBin.Positive W.modulus)%b_signed.
 Proof.
@@ -1190,8 +1190,8 @@ Qed.
 (* overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (pi_1 (W.add_with_overflow x y))%product = 0%bit
-      -> (pi_1 (W.add_with_overflow x z))%product = 0%bit
+      (pi_1 (W.add_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (W.add_with_overflow x z))%prod = 0%bit
       -> y < z -> x + y < x + z.
 Proof.
   intros x y z fy fz h.
@@ -1215,7 +1215,7 @@ Module subtraction. (* overflow.subtraction *)
 (* overflow.subtraction.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (W.sub_with_overflow x y))%prod = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x - W.to_b_signed y
           /\ W.to_b_signed x - W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
 Proof.
@@ -1466,7 +1466,7 @@ Proof.
       leibniz (wrapping.difference &x &y) in |- *.
       ipso (wrapping.retraction (W.to_b_signed &x - W.to_b_signed &y)%b_signed &r).
     }
-    match ((pi_1 (W.sub_with_overflow &x &y))%product) with | Zero | One end |- f.
+    match ((pi_1 (W.sub_with_overflow &x &y))%prod) with | Zero | One end |- f.
     + quod idem est.
     + leibniz (W.flag.subtraction.specification &x &y) in &f.
       match (W.sign_bit &x) with | Zero | One end |- sx;
@@ -1520,7 +1520,7 @@ Qed.
 (* overflow.subtraction.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (W.sub_with_overflow x y))%prod = 0%bit
       -> W.to_b_signed (x - y) = (W.to_b_signed x - W.to_b_signed y)%b_signed.
 Proof.
   intros x y f.
@@ -1534,8 +1534,8 @@ Module left. (* overflow.subtraction.left *)
 (* overflow.subtraction.left.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (pi_1 (W.sub_with_overflow y x))%product = 0%bit
-      -> (pi_1 (W.sub_with_overflow z x))%product = 0%bit
+      (pi_1 (W.sub_with_overflow y x))%prod = 0%bit
+      -> (pi_1 (W.sub_with_overflow z x))%prod = 0%bit
       -> y < z -> y - x < z - x.
 Proof.
   intros x y z fy fz h.
@@ -1556,8 +1556,8 @@ Module right. (* overflow.subtraction.right *)
 (* overflow.subtraction.right.antitonicity *)
 Theorem antitonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (pi_1 (W.sub_with_overflow x z))%product = 0%bit
-      -> (pi_1 (W.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (W.sub_with_overflow x z))%prod = 0%bit
+      -> (pi_1 (W.sub_with_overflow x y))%prod = 0%bit
       -> y < z -> x - z < x - y.
 Proof.
   intros x y z fz fy h.
@@ -1583,7 +1583,7 @@ Module multiplication. (* overflow.multiplication *)
 (* overflow.multiplication.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (W.mul_with_overflow x y))%prod = 0%bit
       <-> (SignedBin.Negative W.half <= W.to_b_signed x * W.to_b_signed y
           /\ W.to_b_signed x * W.to_b_signed y <= W.to_b_signed W.Max)%b_signed.
 Proof.
@@ -1648,7 +1648,7 @@ Qed.
 (* overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (W.mul_with_overflow x y))%prod = 0%bit
       -> W.to_b_signed (x * y) = (W.to_b_signed x * W.to_b_signed y)%b_signed.
 Proof.
   intros x y f.
@@ -1672,8 +1672,8 @@ Qed.
 (* overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (pi_1 (W.mul_with_overflow x y))%product = 0%bit
-      -> (pi_1 (W.mul_with_overflow x z))%product = 0%bit
+      (pi_1 (W.mul_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (W.mul_with_overflow x z))%prod = 0%bit
       -> (0 < W.to_b_signed x)%b_signed -> y < z -> x * y < x * z.
 Proof.
   intros x y z fy fz hx h.

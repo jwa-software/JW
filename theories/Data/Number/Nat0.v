@@ -1123,73 +1123,80 @@ Proof.
     end; simpl in e; ex e quodlibet.
   }
   ipso (Accessible.introduction &below).
-Qed.
+Defined.
 
 End zero. (* order.strict.zero *)
 
+(* Every [Accessible.introduction] below is built outright, never carried
+ * along an equation that a lemma proves, and the proof ends in [Defined]:
+ * a descent on [<] then reduces in Rocq, the facts about [<] it passes on
+ * being only ever handed along, never taken apart.
+ *)
 (* order.strict.wellfoundedness *)
 Theorem wellfoundedness : forall (n : Nat0), Accessible (<) n.
 Proof.
+  lemma empty : forall (z : Nat0) (y : Nat0), z < y -> y < (+ Nat.One) -> Falsum.
+  {
+    intros z y s h.
+    simpl ( _ < _ ) in &s, &h.
+    match &s with | k1 e1 end.
+    match &h with | k2 e2 end.
+    match &y with | | q end.
+    - match &z with | | z' end; simpl in &e1; ex &e1 quodlibet.
+    - simpl in &e2.
+      let proof falso := positive.injectivity &e2.
+      match &q with | | q' end; simpl in &falso; ex &falso quodlibet.
+  }
+  lemma narrowing
+    : forall (z : Nat0) (y : Nat0) (p : Nat), z < y -> y < (+ Nat.Successor p) -> z < (+ p).
+  {
+    intros z y p s h.
+    simpl ( _ < _ ) in &h.
+    match &h with | k e end.
+    match &y with | | q end.
+    - simpl ( _ < _ ) in &s.
+      match &s with | k' e' end.
+      match &z with | | z' end; simpl in &e'; ex &e' quodlibet.
+    - simpl in &e.
+      let proof e := positive.injectivity &e.
+      leibniz (Nat.addition.commutativity &q &k) in &e.
+      match &k with | | k' end.
+      + simpl in &e.
+        let proof e := Nat.successor.injectivity &e.
+        leibniz &e in &s.
+        ipso &s.
+      + simpl in &e.
+        let proof e := Nat.successor.injectivity &e.
+        lemma smaller : (+ &q) < (+ &p).
+        {
+          simpl ( _ < _ ) in |- *.
+          exists &k'.
+          simpl in |- *.
+          leibniz (Nat.addition.commutativity &q &k') in |- *.
+          leibniz &e in |- *.
+          quod idem est.
+        }
+        ipso (order.strict.transitivity &s &smaller).
+  }
+  lemma below : forall (p : Nat) (y : Nat0), y < (+ p) -> Accessible (<) y.
+  {
+    intro p.
+    match &p with | | p' by IH end per Nat.induction.
+    - intros y h.
+      ipso
+        (Accessible.introduction
+          (fun (z : Nat0) (s : z < &y) .
+            match &empty z &y s &h return Accessible (<) z with end)).
+    - intros y h.
+      ipso
+        (Accessible.introduction
+          (fun (z : Nat0) (s : z < &y) . &IH z (&narrowing z &y &p' s &h))).
+  }
   intros n.
-  match n with
-  |
-  | p
-  end.
+  match &n with | | p end.
   - ipso order.strict.zero.accessibility.
-  - match p with
-    |
-    | p' by IH
-    end per Nat.induction.
-    + lemma below
-      : forall (y : Nat0), (y < (+ Nat.One)) -> Accessible (<) y.
-      {
-        intros y h.
-        match h with | k e end.
-        match y with
-        |
-        | q end.
-        * ipso order.strict.zero.accessibility.
-        * simpl in e.
-          let proof falso := positive.injectivity e.
-          match q with
-          |
-          | q' end
-          ; simpl in falso
-          ; ex falso quodlibet.
-      }
-      ipso (Accessible.introduction &below).
-    + lemma below
-        : forall (y : Nat0), y < (+ Nat.Successor &p') -> Accessible (<) y.
-      {
-        intros y h.
-        match h with | k e end.
-        match y with | | q end.
-        * ipso order.strict.zero.accessibility.
-        * simpl in e.
-          let proof e := positive.injectivity e.
-          leibniz (Nat.addition.commutativity q k) in e.
-          match k with
-          |
-          | k' end
-          ; simpl in e
-          ; let proof e := Nat.successor.injectivity e.
-          --
-            leibniz e in |- *.
-            ipso IH.
-          --
-            lemma smaller : (+ &q) < (+ &p').
-            {
-              simpl ( _ < _ ) in |- *.
-              exists k'.
-              simpl in |- *.
-              leibniz (Nat.addition.commutativity q k') in |- *.
-              leibniz e in |- *.
-              quod idem est.
-            }
-            ipso (Accessible.descend &IH &smaller).
-      }
-      ipso (Accessible.introduction &below).
-Qed.
+  - ipso (Accessible.introduction (fun (z : Nat0) (s : z < (+ &p)) . &below &p z s)).
+Defined.
 
 End strict. (* order.strict *)
 
@@ -1247,6 +1254,41 @@ Proof.
         quod idem est.
       }
       ipso facto.
+Qed.
+
+(* Doubling keeps a strict order with one to spare: below [n + n] there is
+ * room for the successor of [m + m].
+ *)
+(* order.doubling *)
+Theorem doubling : forall (m : Nat0) (n : Nat0), m < n -> ++ (m + m) < n + n.
+Proof.
+  intros m n h.
+  lemma raised : (++ &m) < &n + (+ Nat.One).
+  {
+    leibniz (increment.specification &m), (addition.commutativity &n (+ Nat.One)) in |- *.
+    ipso (addition.order.strict.monotonicity (+ Nat.One) &m &n &h).
+  }
+  let proof step := modus aequans (order.discreteness (++ &m) &n), &raised.
+  lemma split : ++ (&m + &m) = &m + (++ &m).
+  {
+    leibniz
+      (increment.specification (&m + &m)),
+      (increment.specification &m),
+      <- (addition.associativity (+ Nat.One) &m &m)
+      in |- *.
+    ipso (addition.commutativity ((+ Nat.One) + &m) &m).
+  }
+  leibniz &split in |- *.
+  let proof upper := addition.order.strict.monotonicity &n &m &n &h.
+  leibniz (addition.commutativity &n &m) in &upper.
+  simpl ( _ <= _ ) in &step.
+  match &step with | same | smaller end.
+  - leibniz &same in |- *.
+    ipso &upper.
+  - ipso
+      (order.strict.transitivity
+        (addition.order.strict.monotonicity &m (++ &m) &n &smaller)
+        &upper).
 Qed.
 
 End order. (* order *)

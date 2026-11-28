@@ -66,15 +66,15 @@ Definition data_machine_all_computes_byte_rotate_left
 Definition data_machine_all_delivers_bit_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.to_nat0 carry + Bit.to_nat0 a + Bit.to_nat0 b
-        = 2 * Bit.to_nat0 (pi_1 (Bit.add_with_carry carry a b))%product
-          + Bit.to_nat0 (pi_2 (Bit.add_with_carry carry a b))%product)%n0
+        = 2 * Bit.to_nat0 (pi_1 (Bit.add_with_carry carry a b))%prod
+          + Bit.to_nat0 (pi_2 (Bit.add_with_carry carry a b))%prod)%n0
   := Bit.conversion.carry.
 
 Definition data_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (Bit.to_b0 carry + Bit.to_b0 a + Bit.to_b0 b
-        = 10 * Bit.to_b0 (pi_1 (Bit.add_with_carry carry a b))%product
-          + Bit.to_b0 (pi_2 (Bit.add_with_carry carry a b))%product)%b0
+        = 10 * Bit.to_b0 (pi_1 (Bit.add_with_carry carry a b))%prod
+          + Bit.to_b0 (pi_2 (Bit.add_with_carry carry a b))%prod)%b0
   := Bit.conversion.binary.carry.
 
 Definition data_machine_all_delivers_uint8
@@ -88,8 +88,8 @@ Definition data_machine_all_computes_uint8_modulus
 Definition data_machine_all_delivers_uint8_carry
   : forall (carry : Bit) (x : UInt8) (y : UInt8),
       (Bit.to_b0 carry + x + y
-        = UInt8.modulus * Bit.to_b0 (pi_1 (UInt8.add_with_carry carry x y))%product
-          + (pi_2 (UInt8.add_with_carry carry x y))%product)%b0
+        = UInt8.modulus * Bit.to_b0 (pi_1 (UInt8.add_with_carry carry x y))%prod
+          + (pi_2 (UInt8.add_with_carry carry x y))%prod)%b0
   := UInt8.conversion.carry.
 
 Definition data_machine_all_delivers_uint8_addition
@@ -148,7 +148,7 @@ Definition data_machine_all_computes_uint8_negation
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint8_carry_out
-  : (pi_1 (UInt8.add_with_carry 0 255 1))%product = 1%bit
+  : (pi_1 (UInt8.add_with_carry 0 255 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint8_comparison
@@ -276,7 +276,7 @@ Definition data_machine_all_computes_int8_modulus
 
 Definition data_machine_all_delivers_int8_addition
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.add_with_overflow x y))%product = 0%bit ->
+      (pi_1 (Int8.add_with_overflow x y))%prod = 0%bit ->
       Int8.to_b_signed (x + y)%int8 = (x + y)%b_signed
   := Int8.conversion.addition.
 
@@ -350,11 +350,11 @@ Definition data_machine_all_computes_int8_wrap
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_overflow
-  : (pi_1 (Int8.add_with_overflow 127 1))%product = 1%bit
+  : (pi_1 (Int8.add_with_overflow 127 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_no_overflow
-  : (pi_1 (Int8.add_with_overflow 100 (-50)))%product = 0%bit
+  : (pi_1 (Int8.add_with_overflow 100 (-50)))%prod = 0%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_minimum
@@ -366,15 +366,15 @@ Definition data_machine_all_computes_int8_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_addition_clear
-  : Int8.add_with_overflow 100 27 = (0%bit, 127%int8)%product
+  : Int8.add_with_overflow 100 27 = (0%bit, 127%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_addition_past_maximum
-  : Int8.add_with_overflow 127 1 = (1%bit, (-128)%int8)%product
+  : Int8.add_with_overflow 127 1 = (1%bit, (-128)%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_addition_past_minimum
-  : Int8.add_with_overflow (-128) (-1) = (1%bit, 127%int8)%product
+  : Int8.add_with_overflow (-128) (-1) = (1%bit, 127%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_negation_minimum
@@ -382,15 +382,15 @@ Definition data_machine_all_computes_int8_negation_minimum
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_subtraction_past_maximum
-  : Int8.sub_with_overflow (-128) 1 = (1%bit, 127%int8)%product
+  : Int8.sub_with_overflow (-128) 1 = (1%bit, 127%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_subtraction_past_minimum
-  : Int8.sub_with_overflow 0 (-128) = (1%bit, (-128)%int8)%product
+  : Int8.sub_with_overflow 0 (-128) = (1%bit, (-128)%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_subtraction_clear
-  : Int8.sub_with_overflow 100 27 = (0%bit, 73%int8)%product
+  : Int8.sub_with_overflow 100 27 = (0%bit, 73%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int8_negation_minimum
@@ -433,42 +433,42 @@ Definition data_machine_all_delivers_int8_decrement_exactness
 
 Definition data_machine_all_delivers_int8_overflow_addition_wrap
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.add_with_overflow x y))%product = 1%bit
+      (pi_1 (Int8.add_with_overflow x y))%prod = 1%bit
       -> Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y - 100000000)%b_signed
         \/ Int8.to_b_signed (x + y)%int8 = (Int8.to_b_signed x + Int8.to_b_signed y + 100000000)%b_signed
   := Int8.overflow.addition.wrap.
 
 Definition data_machine_all_delivers_int8_overflow_addition_monotonicity
   : forall (x : Int8) (y : Int8) (z : Int8),
-      (pi_1 (Int8.add_with_overflow x y))%product = 0%bit
-      -> (pi_1 (Int8.add_with_overflow x z))%product = 0%bit
+      (pi_1 (Int8.add_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (Int8.add_with_overflow x z))%prod = 0%bit
       -> (y < z -> x + y < x + z)%int8
   := Int8.overflow.addition.monotonicity.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_specification
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (Int8.sub_with_overflow x y))%prod = 0%bit
       <-> ((-10000000) <= (Int8.to_b_signed x - Int8.to_b_signed y)
           /\ (Int8.to_b_signed x - Int8.to_b_signed y) <= 1111111)%b_signed
   := Int8.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_exactness
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (Int8.sub_with_overflow x y))%prod = 0%bit
       -> Int8.to_b_signed (x - y)%int8 = (Int8.to_b_signed x - Int8.to_b_signed y)%b_signed
   := Int8.overflow.subtraction.exactness.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_left_monotonicity
   : forall (x : Int8) (y : Int8) (z : Int8),
-      (pi_1 (Int8.sub_with_overflow y x))%product = 0%bit
-      -> (pi_1 (Int8.sub_with_overflow z x))%product = 0%bit
+      (pi_1 (Int8.sub_with_overflow y x))%prod = 0%bit
+      -> (pi_1 (Int8.sub_with_overflow z x))%prod = 0%bit
       -> (y < z -> y - x < z - x)%int8
   := Int8.overflow.subtraction.left.monotonicity.
 
 Definition data_machine_all_delivers_int8_overflow_subtraction_right_antitonicity
   : forall (x : Int8) (y : Int8) (z : Int8),
-      (pi_1 (Int8.sub_with_overflow x z))%product = 0%bit
-      -> (pi_1 (Int8.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (Int8.sub_with_overflow x z))%prod = 0%bit
+      -> (pi_1 (Int8.sub_with_overflow x y))%prod = 0%bit
       -> (y < z -> x - z < x - y)%int8
   := Int8.overflow.subtraction.right.antitonicity.
 
@@ -495,11 +495,11 @@ Definition data_machine_all_delivers_int8_decrement_extensivity
 
 Definition data_machine_all_computes_int64_addition_past_maximum
   : Int64.add_with_overflow 9223372036854775807 1
-    = (1%bit, (-9223372036854775808)%int64)%product
+    = (1%bit, (-9223372036854775808)%int64)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int64_addition_to_maximum
-  : Int64.add_with_overflow 9223372036854775806 1 = (0%bit, 9223372036854775807%int64)%product
+  : Int64.add_with_overflow 9223372036854775806 1 = (0%bit, 9223372036854775807%int64)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int16_bound_lower
@@ -508,7 +508,7 @@ Definition data_machine_all_delivers_int16_bound_lower
 
 Definition data_machine_all_delivers_int16_overflow_subtraction_exactness
   : forall (x : Int16) (y : Int16),
-      (pi_1 (Int16.sub_with_overflow x y))%product = 0%bit
+      (pi_1 (Int16.sub_with_overflow x y))%prod = 0%bit
       -> Int16.to_b_signed (x - y)%int16 = (Int16.to_b_signed x - Int16.to_b_signed y)%b_signed
   := Int16.overflow.subtraction.exactness.
 
@@ -522,8 +522,8 @@ Definition data_machine_all_delivers_int32_bound_upper
 
 Definition data_machine_all_delivers_int32_overflow_addition_monotonicity
   : forall (x : Int32) (y : Int32) (z : Int32),
-      (pi_1 (Int32.add_with_overflow x y))%product = 0%bit
-      -> (pi_1 (Int32.add_with_overflow x z))%product = 0%bit
+      (pi_1 (Int32.add_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (Int32.add_with_overflow x z))%prod = 0%bit
       -> (y < z -> x + y < x + z)%int32
   := Int32.overflow.addition.monotonicity.
 
@@ -533,7 +533,7 @@ Definition data_machine_all_delivers_int32_negation_minimum
 
 Definition data_machine_all_delivers_int64_overflow_addition_specification
   : forall (x : Int64) (y : Int64),
-      (pi_1 (Int64.add_with_overflow x y))%product = 0%bit
+      (pi_1 (Int64.add_with_overflow x y))%prod = 0%bit
       <-> ((-1000000000000000000000000000000000000000000000000000000000000000)
             <= (Int64.to_b_signed x + Int64.to_b_signed y)
           /\ (Int64.to_b_signed x + Int64.to_b_signed y)
@@ -549,11 +549,11 @@ Definition data_machine_all_computes_uint8_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint8_addition_past_maximum
-  : UInt8.add_with_carry 0 200 100 = (1%bit, 44%uint8)%product
+  : UInt8.add_with_carry 0 200 100 = (1%bit, 44%uint8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint8_subtraction_below_zero
-  : UInt8.sub_with_borrow 0 3 5 = (1%bit, 254%uint8)%product
+  : UInt8.sub_with_borrow 0 3 5 = (1%bit, 254%uint8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_bound_range
@@ -571,33 +571,33 @@ Definition data_machine_all_delivers_uint8_bound_upper
 
 Definition data_machine_all_delivers_uint8_overflow_addition_specification
   : forall (x : UInt8) (y : UInt8),
-      (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
+      (pi_1 (UInt8.add_with_carry 0 x y))%prod = 0%bit
       <-> (UInt8.to_b0 x + UInt8.to_b0 y
           < Bin0.Positive UInt8.modulus)%b0
   := UInt8.overflow.addition.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_addition_exactness
   : forall (x : UInt8) (y : UInt8),
-      (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
+      (pi_1 (UInt8.add_with_carry 0 x y))%prod = 0%bit
       -> (UInt8.to_b0 (x + y)%uint8
           = UInt8.to_b0 x + UInt8.to_b0 y)%b0
   := UInt8.overflow.addition.exactness.
 
 Definition data_machine_all_delivers_uint8_overflow_addition_monotonicity
   : forall (x : UInt8) (y : UInt8) (z : UInt8),
-      (pi_1 (UInt8.add_with_carry 0 x y))%product = 0%bit
-      -> (pi_1 (UInt8.add_with_carry 0 x z))%product = 0%bit
+      (pi_1 (UInt8.add_with_carry 0 x y))%prod = 0%bit
+      -> (pi_1 (UInt8.add_with_carry 0 x z))%prod = 0%bit
       -> (y < z -> x + y < x + z)%uint8
   := UInt8.overflow.addition.monotonicity.
 
 Definition data_machine_all_delivers_uint8_overflow_subtraction_specification
   : forall (x : UInt8) (y : UInt8),
-      (pi_1 (UInt8.sub_with_borrow 0 x y))%product = 0%bit <-> (y <= x)%uint8
+      (pi_1 (UInt8.sub_with_borrow 0 x y))%prod = 0%bit <-> (y <= x)%uint8
   := UInt8.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_subtraction_exactness
   : forall (x : UInt8) (y : UInt8),
-      (pi_1 (UInt8.sub_with_borrow 0 x y))%product = 0%bit
+      (pi_1 (UInt8.sub_with_borrow 0 x y))%prod = 0%bit
       -> (UInt8.to_b0 y + UInt8.to_b0 (x - y)%uint8
           = UInt8.to_b0 x)%b0
   := UInt8.overflow.subtraction.exactness.
@@ -647,7 +647,7 @@ Definition data_machine_all_computes_uint16_maximum
 
 Definition data_machine_all_delivers_uint16_overflow_subtraction_specification
   : forall (x : UInt16) (y : UInt16),
-      (pi_1 (UInt16.sub_with_borrow 0 x y))%product = 0%bit <-> (y <= x)%uint16
+      (pi_1 (UInt16.sub_with_borrow 0 x y))%prod = 0%bit <-> (y <= x)%uint16
   := UInt16.overflow.subtraction.specification.
 
 Definition data_machine_all_delivers_uint16_increment_specification
@@ -664,8 +664,8 @@ Definition data_machine_all_delivers_uint32_bound_upper
 
 Definition data_machine_all_delivers_uint32_overflow_addition_monotonicity
   : forall (x : UInt32) (y : UInt32) (z : UInt32),
-      (pi_1 (UInt32.add_with_carry 0 x y))%product = 0%bit
-      -> (pi_1 (UInt32.add_with_carry 0 x z))%product = 0%bit
+      (pi_1 (UInt32.add_with_carry 0 x y))%prod = 0%bit
+      -> (pi_1 (UInt32.add_with_carry 0 x z))%prod = 0%bit
       -> (y < z -> x + y < x + z)%uint32
   := UInt32.overflow.addition.monotonicity.
 
@@ -674,12 +674,12 @@ Definition data_machine_all_computes_uint64_maximum
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint64_addition_past_maximum
-  : UInt64.add_with_carry 0 18446744073709551615 1 = (1%bit, 0%uint64)%product
+  : UInt64.add_with_carry 0 18446744073709551615 1 = (1%bit, 0%uint64)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint64_overflow_addition_specification
   : forall (x : UInt64) (y : UInt64),
-      (pi_1 (UInt64.add_with_carry 0 x y))%product = 0%bit
+      (pi_1 (UInt64.add_with_carry 0 x y))%prod = 0%bit
       <-> (UInt64.to_b0 x + UInt64.to_b0 y
           < Bin0.Positive UInt64.modulus)%b0
   := UInt64.overflow.addition.specification.
@@ -692,70 +692,70 @@ Definition data_machine_all_delivers_uint64_decrement_exactness
   := UInt64.decrement.exactness.
 
 Definition data_machine_all_computes_uint8_multiplication_past_maximum
-  : UInt8.mul_with_overflow 16 16 = (1%bit, 0%uint8)%product
+  : UInt8.mul_with_overflow 16 16 = (1%bit, 0%uint8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint8_multiplication_to_maximum
-  : UInt8.mul_with_overflow 15 17 = (0%bit, 255%uint8)%product
+  : UInt8.mul_with_overflow 15 17 = (0%bit, 255%uint8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_specification
   : forall (x : UInt8) (y : UInt8),
-      (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (UInt8.mul_with_overflow x y))%prod = 0%bit
       <-> (UInt8.to_b0 x * UInt8.to_b0 y
           < Bin0.Positive UInt8.modulus)%b0
   := UInt8.overflow.multiplication.specification.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_exactness
   : forall (x : UInt8) (y : UInt8),
-      (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (UInt8.mul_with_overflow x y))%prod = 0%bit
       -> (UInt8.to_b0 (x * y)%uint8
           = UInt8.to_b0 x * UInt8.to_b0 y)%b0
   := UInt8.overflow.multiplication.exactness.
 
 Definition data_machine_all_delivers_uint8_overflow_multiplication_monotonicity
   : forall (x : UInt8) (y : UInt8) (z : UInt8),
-      (pi_1 (UInt8.mul_with_overflow x y))%product = 0%bit
-      -> (pi_1 (UInt8.mul_with_overflow x z))%product = 0%bit
+      (pi_1 (UInt8.mul_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (UInt8.mul_with_overflow x z))%prod = 0%bit
       -> (UInt8.Zero < x -> y < z -> x * y < x * z)%uint8
   := UInt8.overflow.multiplication.monotonicity.
 
 Definition data_machine_all_delivers_uint64_overflow_multiplication_exactness
   : forall (x : UInt64) (y : UInt64),
-      (pi_1 (UInt64.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (UInt64.mul_with_overflow x y))%prod = 0%bit
       -> (UInt64.to_b0 (x * y)%uint64
           = UInt64.to_b0 x * UInt64.to_b0 y)%b0
   := UInt64.overflow.multiplication.exactness.
 
 Definition data_machine_all_computes_int8_multiplication_past_maximum
-  : Int8.mul_with_overflow 16 8 = (1%bit, (-128)%int8)%product
+  : Int8.mul_with_overflow 16 8 = (1%bit, (-128)%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_multiplication_to_minimum
-  : Int8.mul_with_overflow (-16) 8 = (0%bit, (-128)%int8)%product
+  : Int8.mul_with_overflow (-16) 8 = (0%bit, (-128)%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int8_multiplication_minimum_by_minus_one
-  : Int8.mul_with_overflow (-128) (-1) = (1%bit, (-128)%int8)%product
+  : Int8.mul_with_overflow (-128) (-1) = (1%bit, (-128)%int8)%prod
   := Identity.reflexivity _.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_specification
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (Int8.mul_with_overflow x y))%prod = 0%bit
       <-> ((-10000000) <= Int8.to_b_signed x * Int8.to_b_signed y
           /\ Int8.to_b_signed x * Int8.to_b_signed y <= 1111111)%b_signed
   := Int8.overflow.multiplication.specification.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_exactness
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (Int8.mul_with_overflow x y))%prod = 0%bit
       -> Int8.to_b_signed (x * y)%int8 = (Int8.to_b_signed x * Int8.to_b_signed y)%b_signed
   := Int8.overflow.multiplication.exactness.
 
 Definition data_machine_all_delivers_int8_overflow_multiplication_monotonicity
   : forall (x : Int8) (y : Int8) (z : Int8),
-      (pi_1 (Int8.mul_with_overflow x y))%product = 0%bit
-      -> (pi_1 (Int8.mul_with_overflow x z))%product = 0%bit
+      (pi_1 (Int8.mul_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (Int8.mul_with_overflow x z))%prod = 0%bit
       -> (0 < Int8.to_b_signed x)%b_signed -> (y < z -> x * y < x * z)%int8
   := Int8.overflow.multiplication.monotonicity.
 
@@ -765,7 +765,7 @@ Definition data_machine_all_delivers_int8_wrapping_multiplicativity
 
 Definition data_machine_all_delivers_int64_overflow_multiplication_exactness
   : forall (x : Int64) (y : Int64),
-      (pi_1 (Int64.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (Int64.mul_with_overflow x y))%prod = 0%bit
       -> Int64.to_b_signed (x * y)%int64 = (Int64.to_b_signed x * Int64.to_b_signed y)%b_signed
   := Int64.overflow.multiplication.exactness.
 
@@ -811,7 +811,7 @@ Definition data_machine_all_delivers_int8_wrapping_retraction
 
 Definition data_machine_all_delivers_int8_overflow_addition_specification
   : forall (x : Int8) (y : Int8),
-      (pi_1 (Int8.add_with_overflow x y))%product = 0%bit
+      (pi_1 (Int8.add_with_overflow x y))%prod = 0%bit
       <-> ((-10000000) <= (Int8.to_b_signed x + Int8.to_b_signed y)
           /\ (Int8.to_b_signed x + Int8.to_b_signed y) <= 1111111)%b_signed
   := Int8.overflow.addition.specification.
@@ -970,8 +970,8 @@ Definition data_machine_all_computes_uint16_modulus
 Definition data_machine_all_delivers_uint16_carry
   : forall (carry : Bit) (x : UInt16) (y : UInt16),
       (Bit.to_b0 carry + x + y
-        = UInt16.modulus * Bit.to_b0 (pi_1 (UInt16.add_with_carry carry x y))%product
-          + (pi_2 (UInt16.add_with_carry carry x y))%product)%b0
+        = UInt16.modulus * Bit.to_b0 (pi_1 (UInt16.add_with_carry carry x y))%prod
+          + (pi_2 (UInt16.add_with_carry carry x y))%prod)%b0
   := UInt16.conversion.carry.
 
 Definition data_machine_all_delivers_uint16_addition
@@ -1030,7 +1030,7 @@ Definition data_machine_all_computes_uint16_negation
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint16_carry_out
-  : (pi_1 (UInt16.add_with_carry 0 65535 1))%product = 1%bit
+  : (pi_1 (UInt16.add_with_carry 0 65535 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint16_comparison
@@ -1135,7 +1135,7 @@ Definition data_machine_all_computes_int16_modulus
 
 Definition data_machine_all_delivers_int16_addition
   : forall (x : Int16) (y : Int16),
-      (pi_1 (Int16.add_with_overflow x y))%product = 0%bit ->
+      (pi_1 (Int16.add_with_overflow x y))%prod = 0%bit ->
       Int16.to_b_signed (x + y)%int16 = (x + y)%b_signed
   := Int16.conversion.addition.
 
@@ -1210,11 +1210,11 @@ Definition data_machine_all_computes_int16_wrap
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int16_overflow
-  : (pi_1 (Int16.add_with_overflow 32767 1))%product = 1%bit
+  : (pi_1 (Int16.add_with_overflow 32767 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int16_no_overflow
-  : (pi_1 (Int16.add_with_overflow 1000 (-500)))%product = 0%bit
+  : (pi_1 (Int16.add_with_overflow 1000 (-500)))%prod = 0%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int16_multiplication
@@ -1375,8 +1375,8 @@ Definition data_machine_all_computes_uint32_modulus
 Definition data_machine_all_delivers_uint32_carry
   : forall (carry : Bit) (x : UInt32) (y : UInt32),
       (Bit.to_b0 carry + x + y
-        = UInt32.modulus * Bit.to_b0 (pi_1 (UInt32.add_with_carry carry x y))%product
-          + (pi_2 (UInt32.add_with_carry carry x y))%product)%b0
+        = UInt32.modulus * Bit.to_b0 (pi_1 (UInt32.add_with_carry carry x y))%prod
+          + (pi_2 (UInt32.add_with_carry carry x y))%prod)%b0
   := UInt32.conversion.carry.
 
 Definition data_machine_all_delivers_uint32_addition
@@ -1435,7 +1435,7 @@ Definition data_machine_all_computes_uint32_negation
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint32_carry_out
-  : (pi_1 (UInt32.add_with_carry 0 4294967295 1))%product = 1%bit
+  : (pi_1 (UInt32.add_with_carry 0 4294967295 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint32_comparison
@@ -1542,7 +1542,7 @@ Definition data_machine_all_computes_int32_modulus
 
 Definition data_machine_all_delivers_int32_addition
   : forall (x : Int32) (y : Int32),
-      (pi_1 (Int32.add_with_overflow x y))%product = 0%bit ->
+      (pi_1 (Int32.add_with_overflow x y))%prod = 0%bit ->
       Int32.to_b_signed (x + y)%int32 = (x + y)%b_signed
   := Int32.conversion.addition.
 
@@ -1617,11 +1617,11 @@ Definition data_machine_all_computes_int32_wrap
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int32_overflow
-  : (pi_1 (Int32.add_with_overflow 2147483647 1))%product = 1%bit
+  : (pi_1 (Int32.add_with_overflow 2147483647 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int32_no_overflow
-  : (pi_1 (Int32.add_with_overflow 1000000 (-500000)))%product = 0%bit
+  : (pi_1 (Int32.add_with_overflow 1000000 (-500000)))%prod = 0%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int32_multiplication
@@ -1771,8 +1771,8 @@ Definition data_machine_all_computes_uint64_modulus
 Definition data_machine_all_delivers_uint64_carry
   : forall (carry : Bit) (x : UInt64) (y : UInt64),
       (Bit.to_b0 carry + x + y
-        = UInt64.modulus * Bit.to_b0 (pi_1 (UInt64.add_with_carry carry x y))%product
-          + (pi_2 (UInt64.add_with_carry carry x y))%product)%b0
+        = UInt64.modulus * Bit.to_b0 (pi_1 (UInt64.add_with_carry carry x y))%prod
+          + (pi_2 (UInt64.add_with_carry carry x y))%prod)%b0
   := UInt64.conversion.carry.
 
 Definition data_machine_all_delivers_uint64_addition
@@ -1835,7 +1835,7 @@ Definition data_machine_all_computes_uint64_negation
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint64_carry_out
-  : (pi_1 (UInt64.add_with_carry 0 18446744073709551615 1))%product = 1%bit
+  : (pi_1 (UInt64.add_with_carry 0 18446744073709551615 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_uint64_comparison
@@ -1943,7 +1943,7 @@ Definition data_machine_all_computes_int64_modulus
 
 Definition data_machine_all_delivers_int64_addition
   : forall (x : Int64) (y : Int64),
-      (pi_1 (Int64.add_with_overflow x y))%product = 0%bit ->
+      (pi_1 (Int64.add_with_overflow x y))%prod = 0%bit ->
       Int64.to_b_signed (x + y)%int64 = (x + y)%b_signed
   := Int64.conversion.addition.
 
@@ -2022,11 +2022,11 @@ Definition data_machine_all_computes_int64_wrap
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int64_overflow
-  : (pi_1 (Int64.add_with_overflow 9223372036854775807 1))%product = 1%bit
+  : (pi_1 (Int64.add_with_overflow 9223372036854775807 1))%prod = 1%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int64_no_overflow
-  : (pi_1 (Int64.add_with_overflow 1000000000000 (-500000000000)))%product = 0%bit
+  : (pi_1 (Int64.add_with_overflow 1000000000000 (-500000000000)))%prod = 0%bit
   := Identity.reflexivity _.
 
 Definition data_machine_all_computes_int64_multiplication

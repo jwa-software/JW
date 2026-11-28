@@ -35,7 +35,7 @@ Delimit Scope jw_non_empty_list_scope with non_empty_list.
  * type former belongs in [jw_type_scope] beside [->].
  *)
 Declare Scope jw_product_scope.
-Delimit Scope jw_product_scope with product.
+Delimit Scope jw_product_scope with prod.
 
 (* The [Bool] operations, delimited but not opened. The spellings are
  * contested: [&&] and [||] are what a closed notation elsewhere would take

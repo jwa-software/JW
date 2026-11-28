@@ -352,21 +352,22 @@ let () =
     (flag = Bit.Zero && Int64.to_b_signed sum = SignedBin.Positive (ones 63))
 ;;
 
+let json_value =
+  Json.Object
+    [ ( utf8_str "a"
+      , Json.Array
+          [ Json.Null
+          ; Json.Boolean true
+          ; Json.Number (signed_bin 15, signed_bin (-1))
+          ; Json.String (utf8_str "b")
+          ] )
+    ]
+;;
+
 let () =
-  let value =
-    Json.Object
-      [ ( utf8_str "a"
-        , Json.Array
-            [ Json.Null
-            ; Json.Boolean true
-            ; Json.Number (signed_bin 15, signed_bin (-1))
-            ; Json.String (utf8_str "b")
-            ] )
-      ]
-  in
   check
     "Json.to_utf8_str"
-    (string_of_utf8_str (Json.to_utf8_str value) = {|{"a":[null,true,15e-1,"b"]}|});
+    (string_of_utf8_str (Json.to_utf8_str json_value) = {|{"a":[null,true,15e-1,"b"]}|});
   check
     "Json.to_utf8_str, escapes"
     (string_of_utf8_str (Json.to_utf8_str (Json.String (utf8_str "a\"b\\c\n")))
@@ -375,9 +376,19 @@ let () =
     "Json.to_utf8_str, a character past ASCII"
     (string_of_utf8_str (Json.to_utf8_str (Json.String (utf8_str "\xc3\xa9")))
      = "\"\xc3\xa9\"");
-  check "Discernible.equivalent Json.test" (Discernible.equivalent Json.test value value);
-  check "Discernible.discern Json.test" (Discernible.discern Json.test value Json.Null);
-  let parsed s = Json.from_utf8_str (utf8_str s) in
+  check
+    "Discernible.equivalent Json.test"
+    (Discernible.equivalent Json.test json_value json_value);
+  check
+    "Discernible.discern Json.test"
+    (Discernible.discern Json.test json_value Json.Null)
+;;
+
+(* The checks of a reader of JSON text, each named after the reader [name];
+   [Json.from_utf8_str] and [Json.from_utf8_str_fast] answer every text alike,
+   so both pass the same ones. *)
+let check_json_reader name read =
+  let parsed s = read (utf8_str s) in
   let reads s v =
     match parsed s with
     | Ok w -> Discernible.equivalent Json.test w v
@@ -388,49 +399,48 @@ let () =
     | Ok _ -> None
     | Error (reason, position) -> Some (reason, int_of_nat0 position)
   in
-  check "Json.from_utf8_str" (reads {|{"a":[null,true,15e-1,"b"]}|} value);
+  check name (reads {|{"a":[null,true,15e-1,"b"]}|} json_value);
   check
-    "Json.from_utf8_str, whitespace"
-    (reads " {\t\"a\" :\n[ null , true , 15e-1 , \"b\" ]\r} " value);
+    (name ^ ", whitespace")
+    (reads " {\t\"a\" :\n[ null , true , 15e-1 , \"b\" ]\r} " json_value);
   check
-    "Json.from_utf8_str of Json.to_utf8_str"
-    (match Json.from_utf8_str (Json.to_utf8_str value) with
-     | Ok w -> Discernible.equivalent Json.test w value
+    (name ^ " of Json.to_utf8_str")
+    (match read (Json.to_utf8_str json_value) with
+     | Ok w -> Discernible.equivalent Json.test w json_value
      | Error _ -> false);
   check
-    "Json.from_utf8_str, a surrogate pair"
+    (name ^ ", a surrogate pair")
     (reads ({|"\uD83D|} ^ {|\uDE00"|}) (Json.String (utf8_str "\xf0\x9f\x98\x80")));
+  check (name ^ ", an empty text") (refused "" = Some (JsonError.UnexpectedEnd, 0));
   check
-    "Json.from_utf8_str, an empty text"
-    (refused "" = Some (JsonError.UnexpectedEnd, 0));
-  check
-    "Json.from_utf8_str, a trailing comma"
+    (name ^ ", a trailing comma")
     (refused "[1,]" = Some (JsonError.UnexpectedCharacter, 3));
+  check (name ^ ", a leading zero") (refused "01" = Some (JsonError.TrailingInput, 1));
   check
-    "Json.from_utf8_str, a leading zero"
-    (refused "01" = Some (JsonError.TrailingInput, 1));
-  check
-    "Json.from_utf8_str, a lone surrogate"
+    (name ^ ", a lone surrogate")
     (refused {|"\uD800"|} = Some (JsonError.LoneSurrogate, 1));
+  check (name ^ ", an unclosed array") (refused "[1" = Some (JsonError.UnexpectedEnd, 2));
   check
-    "Json.from_utf8_str, an unclosed array"
-    (refused "[1" = Some (JsonError.UnexpectedEnd, 2));
-  check
-    "Json.from_utf8_str, an invalid escape"
+    (name ^ ", an invalid escape")
     (refused {|"a\x"|} = Some (JsonError.InvalidEscape, 2));
   check
-    "Json.from_utf8_str, a raw control character"
+    (name ^ ", a raw control character")
     (refused "\"\n\"" = Some (JsonError.ControlCharacter, 1));
   check
-    "Json.from_utf8_str, 1000 numbers"
+    (name ^ ", 1000 numbers")
     (match
        parsed ("[" ^ String.concat "," (Stdlib.List.init 1000 string_of_int) ^ "]")
      with
      | Ok (Json.Array l) -> Stdlib.List.length l = 1000
      | _ -> false);
   check
-    "Json.from_utf8_str, 50 nested arrays"
+    (name ^ ", 50 nested arrays")
     (match parsed (String.make 50 '[' ^ String.make 50 ']') with
      | Ok (Json.Array _) -> true
      | _ -> false)
+;;
+
+let () =
+  check_json_reader "Json.from_utf8_str" Json.from_utf8_str;
+  check_json_reader "Json.from_utf8_str_fast" Json.from_utf8_str_fast
 ;;

@@ -1,0 +1,83 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: MIT
+ *)
+
+From JW Require Import Core.All.
+From JW Require Import Tactics.Equation.
+
+Local Unset Elimination Schemes.
+
+Module Sigma. (* Sigma *)
+
+(* A dependent sum: a [witness] of [A] together with [evidence] of [B] at that
+ * witness, so the type of the second component depends on the value of the
+ * first. With [B] a predicate it is a value of [A] with a proof about it.
+ *)
+Inductive T (A : Type) (B : A -> Type) : Type :=
+  | introduction : forall (a : A), B a -> T A B.
+
+(* [A] and [B] are read off the components and the expected type. *)
+Arguments Sigma.introduction {A} {B} a b.
+
+Abbreviation Sigma := T.
+
+(* [forall (A : Type) (B : A -> Type) (P : Sigma A B -> Prop),
+ *    (forall (a : A) (b : B a), P (introduction a b)) -> forall (s : Sigma A B), P s]
+ *)
+Definition induction
+  : forall (A : Type) (B : A -> Type) (P : Sigma A B -> Prop),
+      (forall (a : A) (b : B a), P (Sigma.introduction a b)) ->
+      forall (s : Sigma A B), P s
+  := fun (A : Type) (B : A -> Type) (P : Sigma A B -> Prop)
+      (step : forall (a : A) (b : B a), P (Sigma.introduction a b))
+      (s : Sigma A B) .
+      match s with
+      | Sigma.introduction a b => step a b
+      end.
+
+(* [forall {A : Type} {B : A -> Type}, Sigma A B -> A] *)
+Definition witness := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
+  match s return A with
+  | Sigma.introduction a _ => a
+  end.
+
+(* [forall {A : Type} {B : A -> Type} (s : Sigma A B), B (witness s)] *)
+Definition evidence := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
+  match s return B (witness s) with
+  | Sigma.introduction _ b => b
+  end.
+
+(* The constructor is injective in the witness only. The evidence of two
+ * equal pairs lies in [B a1] and [B a2], two types, so equal evidence can be
+ * stated only along the equation of the witnesses, and even with one witness
+ * its proof needs Streicher's axiom K, which this library does not assume.
+ *)
+Module introduction. (* introduction *)
+
+(* introduction.injectivity *)
+Theorem injectivity
+  : forall {A : Type} {B : A -> Type} {a1 : A} {b1 : B a1} {a2 : A} {b2 : B a2},
+      Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2.
+Proof.
+  intros A B a1 b1 a2 b2 e.
+  congru Sigma.witness, e |- a.
+  simpl in &a.
+  ipso &a.
+Qed.
+
+(* introduction.surjectivity *)
+Theorem surjectivity
+  : forall {A : Type} {B : A -> Type} (s : Sigma A B),
+      s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s).
+Proof.
+  intros A B s.
+  match &s with | a b end.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End introduction. (* introduction *)
+
+End Sigma. (* Sigma *)
+
+Abbreviation Sigma := Sigma.T.

@@ -80,7 +80,7 @@ Parameter specification
   : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
         = Bin0.Positive modulus
-          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%prod
           + to_b0 (add x y))%b0.
 
 End addition. (* flag.addition *)
@@ -91,7 +91,7 @@ Parameter specification
   : forall (x : T) (y : T),
       (to_b0 x
         + Bin0.Positive modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%prod
         = to_b0 y + to_b0 (sub x y))%b0.
 
 End subtraction. (* flag.subtraction *)
@@ -107,7 +107,7 @@ Parameter specification
         | Comparison.Eq => 1%bit
         | Comparison.Gt => 1%bit
         end,
-        mul x y)%product.
+        mul x y)%prod.
 
 End multiplication. (* flag.multiplication *)
 
@@ -233,13 +233,13 @@ Module addition. (* overflow.addition *)
 (* overflow.addition.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
+      (pi_1 (W.add_with_carry 0 x y))%prod = 0%bit
       <-> (W.to_b0 x + W.to_b0 y
           < Bin0.Positive W.modulus)%b0.
 Proof.
   intros x y.
   let proof s := W.flag.addition.specification &x &y.
-  match ((pi_1 (W.add_with_carry 0 &x &y))%product) with | Zero | One end |- f.
+  match ((pi_1 (W.add_with_carry 0 &x &y))%prod) with | Zero | One end |- f.
   - let proof t
       : (W.to_b0 x + W.to_b0 y = W.to_b0 (x + y))%b0
       := &s.
@@ -276,7 +276,7 @@ Qed.
 (* overflow.addition.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
+      (pi_1 (W.add_with_carry 0 x y))%prod = 0%bit
       -> (W.to_b0 (x + y) = W.to_b0 x + W.to_b0 y)%b0.
 Proof.
   intros x y f.
@@ -294,8 +294,8 @@ Qed.
 (* overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (pi_1 (W.add_with_carry 0 x y))%product = 0%bit
-      -> (pi_1 (W.add_with_carry 0 x z))%product = 0%bit
+      (pi_1 (W.add_with_carry 0 x y))%prod = 0%bit
+      -> (pi_1 (W.add_with_carry 0 x z))%prod = 0%bit
       -> y < z -> x + y < x + z.
 Proof.
   intros x y z fy fz h.
@@ -324,11 +324,11 @@ Module subtraction. (* overflow.subtraction *)
 (* overflow.subtraction.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.sub_with_borrow 0 x y))%product = 0%bit <-> y <= x.
+      (pi_1 (W.sub_with_borrow 0 x y))%prod = 0%bit <-> y <= x.
 Proof.
   intros x y.
   let proof s := W.flag.subtraction.specification &x &y.
-  match ((pi_1 (W.sub_with_borrow 0 &x &y))%product) with | Zero | One end |- f.
+  match ((pi_1 (W.sub_with_borrow 0 &x &y))%prod) with | Zero | One end |- f.
   - let proof t
       : (W.to_b0 x + 0 = W.to_b0 y + W.to_b0 (x - y))%b0
       := &s.
@@ -371,7 +371,7 @@ Qed.
 (* overflow.subtraction.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.sub_with_borrow 0 x y))%product = 0%bit
+      (pi_1 (W.sub_with_borrow 0 x y))%prod = 0%bit
       -> (W.to_b0 y + W.to_b0 (x - y) = W.to_b0 x)%b0.
 Proof.
   intros x y f.
@@ -395,7 +395,7 @@ Module multiplication. (* overflow.multiplication *)
 (* overflow.multiplication.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (W.mul_with_overflow x y))%prod = 0%bit
       <-> (W.to_b0 x * W.to_b0 y
           < Bin0.Positive W.modulus)%b0.
 Proof.
@@ -436,7 +436,7 @@ Qed.
 (* overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
-      (pi_1 (W.mul_with_overflow x y))%product = 0%bit
+      (pi_1 (W.mul_with_overflow x y))%prod = 0%bit
       -> (W.to_b0 (x * y)
           = W.to_b0 x * W.to_b0 y)%b0.
 Proof.
@@ -456,8 +456,8 @@ Qed.
 (* overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
-      (pi_1 (W.mul_with_overflow x y))%product = 0%bit
-      -> (pi_1 (W.mul_with_overflow x z))%product = 0%bit
+      (pi_1 (W.mul_with_overflow x y))%prod = 0%bit
+      -> (pi_1 (W.mul_with_overflow x z))%prod = 0%bit
       -> W.Zero < x -> y < z -> x * y < x * z.
 Proof.
   intros x y z fy fz hx h.

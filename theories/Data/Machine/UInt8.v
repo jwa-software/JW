@@ -142,10 +142,10 @@ Definition add_with_carry := fun (carry : Bit) (x : UInt8) (y : UInt8) .
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
-  end%product.
+  end%prod.
 
 (* [UInt8 -> UInt8 -> UInt8] *)
-Definition add := fun (x : UInt8) (y : UInt8) . (pi_2 (add_with_carry 0 x y))%product.
+Definition add := fun (x : UInt8) (y : UInt8) . (pi_2 (add_with_carry 0 x y))%prod.
 
 (* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
@@ -174,10 +174,10 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : UInt8) (y : UInt8) .
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
-  end%product.
+  end%prod.
 
 (* [UInt8 -> UInt8 -> UInt8] *)
-Definition sub := fun (x : UInt8) (y : UInt8) . (pi_2 (sub_with_borrow 0 x y))%product.
+Definition sub := fun (x : UInt8) (y : UInt8) . (pi_2 (sub_with_borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_uint8_scope.
@@ -221,7 +221,7 @@ Definition mul_with_overflow := fun (x : UInt8) (y : UInt8) .
     | Comparison.Eq => 1%bit
     | Comparison.Gt => 1%bit
     end,
-    mul x y)%product.
+    mul x y)%prod.
 
 (* [p] modulo 256, its bits appended from the most significant. *)
 (* [Bin -> UInt8] *)
@@ -420,8 +420,8 @@ Qed.
 Theorem carry
   : forall (carry : Bit) (x : UInt8) (y : UInt8),
       (Bit.to_b0 carry + x + y
-        = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%product
-          + (pi_2 (add_with_carry carry x y))%product)%b0.
+        = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%prod
+          + (pi_2 (add_with_carry carry x y))%prod)%b0.
 Proof.
   intros carry x y.
   match &x with | introduction xb end.
@@ -443,9 +443,9 @@ Qed.
 (* conversion.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : UInt8) (y : UInt8),
-      (x + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%product
+      (x + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%prod
         = y + Bit.to_b0 borrow
-          + (pi_2 (sub_with_borrow borrow x y))%product)%b0.
+          + (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
 Proof.
   intros borrow x y.
   match &x with | introduction xb end.
@@ -471,7 +471,7 @@ Theorem addition
 Proof.
   intros x y.
   lemma witness
-    : (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product * modulus
+    : (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
         + to_b0 (&x + &y)%uint8
         = to_b0 &x + to_b0 &y
       /\ to_b0 (&x + &y)%uint8 < modulus)%b0.
@@ -480,7 +480,7 @@ Proof.
     - simpl add in |- *.
       leibniz
         (Bin0.multiplication.commutativity
-          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           modulus),
         <- (conversion.carry 0 &x &y)
         in |- *.
@@ -490,7 +490,7 @@ Proof.
   }
   match (Bin0.division.uniqueness
           (to_b0 &x + to_b0 &y)%b0 modulus
-          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           (to_b0 (&x + &y)%uint8)
           &witness)
   with | _ facto end.
@@ -504,7 +504,7 @@ Theorem subtraction
 Proof.
   intros x y.
   lemma witness
-    : (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product * modulus
+    : (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
         + to_b0 &x
         = to_b0 (sub &x &y) + to_b0 &y
       /\ to_b0 &x < modulus)%b0.
@@ -513,11 +513,11 @@ Proof.
     - simpl sub in |- *.
       leibniz
         (Bin0.multiplication.commutativity
-          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           modulus),
         (Bin0.addition.commutativity
           (modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product)%b0
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%b0
           (to_b0 &x)),
         (conversion.borrow 0 &x &y),
         (Bin0.addition.commutativity
@@ -527,14 +527,14 @@ Proof.
       leibniz
         (Bin0.addition.commutativity
           (to_b0 &y)
-          (to_b0 (pi_2 (sub_with_borrow 0 &x &y))%product))
+          (to_b0 (pi_2 (sub_with_borrow 0 &x &y))%prod))
         in |- *.
       quod idem est.
     - ipso (conversion.boundedness &x).
   }
   match (Bin0.division.uniqueness
           (to_b0 (sub &x &y) + to_b0 &y)%b0 modulus
-          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product)
+          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           (to_b0 &x)
           &witness)
   with | _ facto end.
@@ -1169,7 +1169,7 @@ Theorem specification
   : forall (x : T) (y : T),
       (to_b0 x + to_b0 y
         = Bin0.Positive modulus
-          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%product
+          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%prod
           + to_b0 (add x y))%b0.
 Proof.
   intros x y.
@@ -1184,14 +1184,14 @@ Theorem specification
   : forall (x : T) (y : T),
       (to_b0 x
         + Bin0.Positive modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%product
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%prod
         = to_b0 y + to_b0 (sub x y))%b0.
 Proof.
   intros x y.
   let proof b
     : (to_b0 &x
         + Bin0.Positive modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%product
+            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod
       = (to_b0 &y + 0) + to_b0 (sub &x &y))%b0
     := UInt8.conversion.borrow 0 &x &y.
   match (Bin0.addition.identity (to_b0 &y)) with | _ r end.
@@ -1212,7 +1212,7 @@ Theorem specification
         | Comparison.Eq => 1%bit
         | Comparison.Gt => 1%bit
         end,
-        mul x y)%product.
+        mul x y)%prod.
 Proof.
   intros x y.
   ipso (refl (mul_with_overflow &x &y)).
