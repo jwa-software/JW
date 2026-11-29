@@ -18,7 +18,7 @@ From JW Require Import Tactics.Witness.
  * operations, its constants, and facts about them. Each [Parameter] is a field
  * that every width defines or proves, not an axiom. The operations and
  * constants are [Inline]: a width that includes [Laws] gets laws stated with
- * its own operations, such as [Int8.add], so [leibniz] can rewrite with them.
+ * its own operations, such as [I8.add], so [leibniz] can rewrite with them.
  *)
 Module Type Width.
 

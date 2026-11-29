@@ -34,62 +34,62 @@ Local Unset Elimination Schemes.
  * [100000000] is 2^8, written in binary digits.
  *)
 
-Module UInt8. (* UInt8 *)
+Module U8. (* U8 *)
 
 Inductive T : Type :=
   | introduction : Byte -> T.
 
-Abbreviation UInt8 := T.
+Abbreviation U8 := T.
 
 (* The number of values, 256 (2^8), the arithmetic wrapping modulo it. *)
 (* [Bin] *)
 Definition modulus := 100000000%b.
 
-(* [UInt8] *)
-Definition Zero := UInt8.introduction Byte.Zero.
+(* [U8] *)
+Definition Zero := U8.introduction Byte.Zero.
 
-(* [UInt8] *)
+(* [U8] *)
 Definition One :=
-  UInt8.introduction
+  U8.introduction
     (Byte.introduction
       0 0 0 0 0 0 0 1).
 
 (* The greatest value, 255: every bit set. *)
-(* [UInt8] *)
+(* [U8] *)
 Definition Max :=
-  UInt8.introduction
+  U8.introduction
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
-(* [UInt8 -> Nat0 -> UInt8] *)
-Definition shift_left := fun (x : UInt8) (k : Nat0) .
+(* [U8 -> Nat0 -> U8] *)
+Definition shift_left := fun (x : U8) (k : Nat0) .
   match x with
-  | UInt8.introduction b => UInt8.introduction (Byte.shift_left b k)
+  | U8.introduction b => U8.introduction (Byte.shift_left b k)
   end.
 
-(* [UInt8 -> Nat0 -> UInt8] *)
-Definition shift_right := fun (x : UInt8) (k : Nat0) .
+(* [U8 -> Nat0 -> U8] *)
+Definition shift_right := fun (x : U8) (k : Nat0) .
   match x with
-  | UInt8.introduction b => UInt8.introduction (Byte.shift_right b k)
+  | U8.introduction b => U8.introduction (Byte.shift_right b k)
   end.
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* [Bit -> UInt8 -> UInt8] *)
-Definition append_bit := fun (b : Bit) (x : UInt8) .
+(* [Bit -> U8 -> U8] *)
+Definition append_bit := fun (b : Bit) (x : U8) .
   match x with
-  | UInt8.introduction (Byte.introduction _ x6 x5 x4 x3 x2 x1 x0) =>
-      UInt8.introduction (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
+  | U8.introduction (Byte.introduction _ x6 x5 x4 x3 x2 x1 x0) =>
+      U8.introduction (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
 (* The carry out and the sum of [carry + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* [Bit -> UInt8 -> UInt8 -> Product Bit UInt8] *)
-Definition add_with_carry := fun (carry : Bit) (x : UInt8) (y : UInt8) .
+(* [Bit -> U8 -> U8 -> Product Bit U8] *)
+Definition add_with_carry := fun (carry : Bit) (x : U8) (y : U8) .
   match x with
-  | UInt8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+  | U8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
-      | UInt8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      | U8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
           let r0 := Bit.add_with_carry carry x0 y0 in
           let r1 := Bit.add_with_carry (pi_1 r0) x1 y1 in
           let r2 := Bit.add_with_carry (pi_1 r1) x2 y2 in
@@ -99,29 +99,29 @@ Definition add_with_carry := fun (carry : Bit) (x : UInt8) (y : UInt8) .
           let r6 := Bit.add_with_carry (pi_1 r5) x6 y6 in
           let r7 := Bit.add_with_carry (pi_1 r6) x7 y7 in
           (pi_1 r7,
-            UInt8.introduction
+            U8.introduction
               (Byte.introduction
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
   end%prod.
 
-(* [UInt8 -> UInt8 -> UInt8] *)
-Definition add := fun (x : UInt8) (y : UInt8) . (pi_2 (add_with_carry 0 x y))%prod.
+(* [U8 -> U8 -> U8] *)
+Definition add := fun (x : U8) (y : U8) . (pi_2 (add_with_carry 0 x y))%prod.
 
 (* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 (* The borrow out and the difference of [x - y - borrow], the borrow
  * rippling up as the carry does in [add_with_carry].
  *)
-(* [Bit -> UInt8 -> UInt8 -> Product Bit UInt8] *)
-Definition sub_with_borrow := fun (borrow : Bit) (x : UInt8) (y : UInt8) .
+(* [Bit -> U8 -> U8 -> Product Bit U8] *)
+Definition sub_with_borrow := fun (borrow : Bit) (x : U8) (y : U8) .
   match x with
-  | UInt8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+  | U8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
-      | UInt8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      | U8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
           let r0 := Bit.sub_with_borrow borrow x0 y0 in
           let r1 := Bit.sub_with_borrow (pi_1 r0) x1 y1 in
           let r2 := Bit.sub_with_borrow (pi_1 r1) x2 y2 in
@@ -131,63 +131,63 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : UInt8) (y : UInt8) .
           let r6 := Bit.sub_with_borrow (pi_1 r5) x6 y6 in
           let r7 := Bit.sub_with_borrow (pi_1 r6) x7 y7 in
           (pi_1 r7,
-            UInt8.introduction
+            U8.introduction
               (Byte.introduction
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
   end%prod.
 
-(* [UInt8 -> UInt8 -> UInt8] *)
-Definition sub := fun (x : UInt8) (y : UInt8) . (pi_2 (sub_with_borrow 0 x y))%prod.
+(* [U8 -> U8 -> U8] *)
+Definition sub := fun (x : U8) (y : U8) . (pi_2 (sub_with_borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
-(* [UInt8 -> UInt8] *)
-Definition negate := fun (x : UInt8) . sub Zero x.
+(* [U8 -> U8] *)
+Definition negate := fun (x : U8) . sub Zero x.
 
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 256.
  *)
-(* [UInt8 -> UInt8 -> UInt8] *)
-Definition mul := fun (x : UInt8) (y : UInt8) .
-  let step := fun (p : UInt8) (b : Bit) .
+(* [U8 -> U8 -> U8] *)
+Definition mul := fun (x : U8) (y : U8) .
+  let step := fun (p : U8) (b : Bit) .
     add (shift_left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
       end in
   match y with
-  | UInt8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+  | U8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
       step (step (step (step (step (step (step (step Zero y7) y6) y5) y4) y3) y2) y1) y0
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [UInt8 -> Byte] *)
-Definition byte := fun (x : UInt8) .
+(* [U8 -> Byte] *)
+Definition byte := fun (x : U8) .
   match x with
-  | UInt8.introduction b => b
+  | U8.introduction b => b
   end.
 
 (* The bits read as a number in base two, the most significant first; [10]
  * is two in binary digits.
  *)
-(* [UInt8 -> Bin0] *)
-Definition b0 := fun (x : UInt8) .
+(* [U8 -> Bin0] *)
+Definition b0 := fun (x : U8) .
   match x with
-  | UInt8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+  | U8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       (10 * (10 * (10 * (10 * (10 * (10 * (10 * Bit.convert.into.b0 x7
         + Bit.convert.into.b0 x6) + Bit.convert.into.b0 x5) + Bit.convert.into.b0 x4)
         + Bit.convert.into.b0 x3) + Bit.convert.into.b0 x2) + Bit.convert.into.b0 x1)
@@ -195,51 +195,51 @@ Definition b0 := fun (x : UInt8) .
   end.
 
 (* The value as a [SignedBin], through [convert.into.b0]. *)
-(* [UInt8 -> SignedBin] *)
-Definition b_signed := fun (x : UInt8) . SignedBin.convert.from.b0 (convert.into.b0 x).
+(* [U8 -> SignedBin] *)
+Definition b_signed := fun (x : U8) . SignedBin.convert.from.b0 (convert.into.b0 x).
 
 (* The value in [Nat0], through [convert.into.b0]; [Nat0] is unary, so it is
  * for stating and proving, and computing goes through [convert.into.b0].
  *)
-(* [UInt8 -> Nat0] *)
-Definition nat0 := fun (x : UInt8) . Bin0.convert.into.nat0 (convert.into.b0 x).
+(* [U8 -> Nat0] *)
+Definition nat0 := fun (x : U8) . Bin0.convert.into.nat0 (convert.into.b0 x).
 
 (* [x] as a literal, in decimal. *)
-(* [UInt8 -> Numeral.Unsigned] *)
-Definition numeral := fun (x : UInt8) .
+(* [U8 -> Numeral.Unsigned] *)
+Definition numeral := fun (x : U8) .
   Numeral.Unsigned.Decimal (Bin0.convert.into.decimal (convert.into.b0 x)).
 
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* [Byte -> UInt8] *)
-Definition byte := fun (b : Byte) . UInt8.introduction b.
+(* [Byte -> U8] *)
+Definition byte := fun (b : Byte) . U8.introduction b.
 
 (* [p] modulo 256, its bits appended from the most significant. *)
-(* [Bin -> UInt8] *)
-Fixpoint b (p : Bin) : UInt8 :=
+(* [Bin -> U8] *)
+Fixpoint b (p : Bin) : U8 :=
   match p with
   | Bin.One   => One
   | Bin.b0 p' => append_bit 0 (b p')
   | Bin.b1 p' => append_bit 1 (b p')
   end.
 
-(* [Bin0 -> UInt8] *)
+(* [Bin0 -> U8] *)
 Definition b0 := fun (n : Bin0) .
   match n with
   | Bin0.Zero       => Zero
   | Bin0.Positive p => convert.from.b p
   end.
 
-(* [Nat -> UInt8] *)
+(* [Nat -> U8] *)
 Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
 
-(* [Nat0 -> UInt8] *)
+(* [Nat0 -> U8] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
 
 (* [z] modulo 256 (2^8), a negative [z] counted down from 256. *)
-(* [SignedBin -> UInt8] *)
+(* [SignedBin -> U8] *)
 Definition b_signed := fun (z : SignedBin) .
   match z with
   | SignedBin.Negative p => negate (convert.from.b p)
@@ -250,7 +250,7 @@ Definition b_signed := fun (z : SignedBin) .
 (* A literal of 0 to 255, in decimal or hexadecimal, read in binary; any
  * larger is refused.
  *)
-(* [Numeral.Unsigned -> Option UInt8] *)
+(* [Numeral.Unsigned -> Option U8] *)
 Definition numeral := fun (u : Numeral.Unsigned) .
   let value :=
     match u with
@@ -267,7 +267,7 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* From here to the end of the module a [UInt8] stands where a [Bin0] is
+(* From here to the end of the module a [U8] stands where a [Bin0] is
  * expected, read as its value; the conversion is printed.
  *)
 Local Coercion convert.into.b0 : T >-> Bin0.
@@ -277,8 +277,8 @@ Add Printing Coercion convert.into.b0.
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* [UInt8 -> UInt8 -> Product Bit UInt8] *)
-Definition mul_with_overflow := fun (x : UInt8) (y : UInt8) .
+(* [U8 -> U8 -> Product Bit U8] *)
+Definition mul_with_overflow := fun (x : U8) (y : U8) .
   (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
           (Bin0.Positive modulus) with
     | Comparison.Lt => 0%bit
@@ -290,82 +290,82 @@ Definition mul_with_overflow := fun (x : UInt8) (y : UInt8) .
 (* The quotient through [Bin0], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
-(* [UInt8 -> UInt8 -> Option UInt8] *)
-Definition divide := fun (x : UInt8) (y : UInt8) .
+(* [U8 -> U8 -> Option U8] *)
+Definition divide := fun (x : U8) (y : U8) .
   match convert.into.b0 y with
   | Bin0.Zero       => None
   | Bin0.Positive d => Some (convert.from.b0 (x /. d)%b0)
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 (* The remainder through [Bin0], [None] when [y] is zero. *)
-(* [UInt8 -> UInt8 -> Option UInt8] *)
-Definition modulo := fun (x : UInt8) (y : UInt8) .
+(* [U8 -> U8 -> Option U8] *)
+Definition modulo := fun (x : U8) (y : U8) .
   match convert.into.b0 y with
   | Bin0.Zero       => None
   | Bin0.Positive d => Some (convert.from.b0 (x %. d)%b0)
   end.
 
 Notation "x %. y" := (modulo x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
-(* [UInt8 -> UInt8 -> Prop] *)
-Definition LessThan := fun (x : UInt8) (y : UInt8) .
+(* [U8 -> U8 -> Prop] *)
+Definition LessThan := fun (x : U8) (y : U8) .
   (convert.into.b0 x < convert.into.b0 y)%b0.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
-(* [UInt8 -> UInt8 -> Prop] *)
-Definition LessOrEqual := fun (x : UInt8) (y : UInt8) . x = y \/ LessThan x y.
+(* [U8 -> U8 -> Prop] *)
+Definition LessOrEqual := fun (x : U8) (y : U8) . x = y \/ LessThan x y.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 Notation "x >= y" := (LessOrEqual y x) (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 Notation "'(<=)'" := LessOrEqual (only parsing)
-  : jw_uint8_scope.
+  : jw_u8_scope.
 
-(* [UInt8 -> UInt8 -> Comparison] *)
-Definition compare := fun (x : UInt8) (y : UInt8) .
+(* [U8 -> U8 -> Comparison] *)
+Definition compare := fun (x : U8) (y : U8) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation le := (Comparable.le compare).
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation lt := (Comparable.lt compare).
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation ge := (Comparable.ge compare).
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation gt := (Comparable.gt compare).
 
-(* [UInt8 -> UInt8 -> UInt8] *)
+(* [U8 -> U8 -> U8] *)
 Abbreviation min := (Comparable.min compare).
 
-(* [UInt8 -> UInt8 -> UInt8] *)
+(* [U8 -> U8 -> U8] *)
 Abbreviation max := (Comparable.max compare).
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [UInt8 -> UInt8 -> Bool] *)
+(* [U8 -> U8 -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-Local Open Scope jw_uint8_scope.
+Local Open Scope jw_u8_scope.
 
 Module conversion. (* conversion *)
 
@@ -384,7 +384,7 @@ Proof.
 Qed.
 
 (* conversion.boundedness *)
-Theorem boundedness : forall (x : UInt8), (x < modulus)%b0.
+Theorem boundedness : forall (x : U8), (x < modulus)%b0.
 Proof.
   intros x.
   match &x with | introduction xb end.
@@ -403,7 +403,7 @@ Qed.
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {x : UInt8} {y : UInt8}, convert.into.b0 x = convert.into.b0 y -> x = y.
+  : forall {x : U8} {y : U8}, convert.into.b0 x = convert.into.b0 y -> x = y.
 Proof.
   intros x y e.
   match &x with | introduction xb end.
@@ -430,7 +430,7 @@ Qed.
  *)
 (* conversion.carry *)
 Theorem carry
-  : forall (carry : Bit) (x : UInt8) (y : UInt8),
+  : forall (carry : Bit) (x : U8) (y : U8),
       (Bit.convert.into.b0 carry + x + y
         = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry carry x y))%prod
           + (pi_2 (add_with_carry carry x y))%prod)%b0.
@@ -454,7 +454,7 @@ Qed.
 
 (* conversion.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (x : UInt8) (y : UInt8),
+  : forall (borrow : Bit) (x : U8) (y : U8),
       (x + modulus * Bit.convert.into.b0 (pi_1 (sub_with_borrow borrow x y))%prod
         = y + Bit.convert.into.b0 borrow
           + (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
@@ -478,15 +478,15 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : UInt8) (y : UInt8),
-      (convert.into.b0 (x + y)%uint8 = (x + y) %. modulus)%b0.
+  : forall (x : U8) (y : U8),
+      (convert.into.b0 (x + y)%u8 = (x + y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma witness
     : (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
-        + convert.into.b0 (&x + &y)%uint8
+        + convert.into.b0 (&x + &y)%u8
         = convert.into.b0 &x + convert.into.b0 &y
-      /\ convert.into.b0 (&x + &y)%uint8 < modulus)%b0.
+      /\ convert.into.b0 (&x + &y)%u8 < modulus)%b0.
   {
     divide et impera.
     - simpl add in |- *.
@@ -503,7 +503,7 @@ Proof.
   match (Bin0.division.uniqueness
           (convert.into.b0 &x + convert.into.b0 &y)%b0 modulus
           (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
-          (convert.into.b0 (&x + &y)%uint8)
+          (convert.into.b0 (&x + &y)%u8)
           &witness)
   with | _ facto end.
   ipso (symm &facto).
@@ -511,7 +511,7 @@ Qed.
 
 (* conversion.subtraction *)
 Theorem subtraction
-  : forall (x : UInt8) (y : UInt8),
+  : forall (x : U8) (y : U8),
       ((sub x y + y) %. modulus = x)%b0.
 Proof.
   intros x y.
@@ -555,8 +555,8 @@ Qed.
 
 (* conversion.negation *)
 Theorem negation
-  : forall (x : UInt8),
-      (((- x)%uint8 + x) %. modulus = 0)%b0.
+  : forall (x : U8),
+      (((- x)%u8 + x) %. modulus = 0)%b0.
 Proof.
   intros x.
   simpl negate in |- *.
@@ -570,7 +570,7 @@ Qed.
  *)
 (* conversion.appending *)
 Theorem appending
-  : forall (b : Bit) (x : UInt8),
+  : forall (b : Bit) (x : U8),
       (convert.into.b0 (append_bit b x)
         = (10 * x + Bit.convert.into.b0 b) %. modulus)%b0.
 Proof.
@@ -581,14 +581,14 @@ Proof.
     : (Bit.convert.into.b0 &x7 * modulus
         + convert.into.b0
             (append_bit &b
-              (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+              (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         = 10
             * convert.into.b0
-                (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
+                (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
           + Bit.convert.into.b0 &b
       /\ convert.into.b0
           (append_bit &b
-            (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+            (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         < modulus)%b0.
   {
     divide et impera.
@@ -617,17 +617,17 @@ Proof.
     - ipso
         (conversion.boundedness
           (append_bit &b
-            (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
+            (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
   }
   match (Bin0.division.uniqueness
           (10 * convert.into.b0
-                  (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
+                  (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
             + Bit.convert.into.b0 &b)%b0
           modulus
           (Bit.convert.into.b0 &x7)
           (convert.into.b0
             (append_bit &b
-              (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
+              (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
           &witness)
   with | _ facto end.
   ipso (symm &facto).
@@ -695,7 +695,7 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : UInt8), convert.from.b0 (convert.into.b0 x) = x.
+Theorem section : forall (x : U8), convert.from.b0 (convert.into.b0 x) = x.
 Proof.
   intros x.
   lemma facto
@@ -715,7 +715,7 @@ Module left. (* conversion.left *)
 
 (* conversion.left.doubling *)
 Lemma doubling
-  : forall (x : UInt8),
+  : forall (x : U8),
       (convert.into.b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
@@ -736,7 +736,7 @@ Qed.
 
 (* conversion.left.shift *)
 Theorem shift
-  : forall (x : UInt8) (k : Nat0),
+  : forall (x : U8) (k : Nat0),
       (convert.into.b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
@@ -795,7 +795,7 @@ Module right. (* conversion.right *)
 
 (* conversion.right.halving *)
 Lemma halving
-  : forall (x : UInt8),
+  : forall (x : U8),
       convert.into.b0 (shift_right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
@@ -806,14 +806,14 @@ Proof.
       (Bit.conversion.binary.halving
         (convert.into.b0
           (shift_right
-            (UInt8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
+            (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
             1%n0))
         &x0)).
 Qed.
 
 (* conversion.right.shift *)
 Theorem shift
-  : forall (x : UInt8) (k : Nat0),
+  : forall (x : U8) (k : Nat0),
       convert.into.b0 (shift_right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
@@ -866,7 +866,7 @@ Module multiplication. (* conversion.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* conversion.multiplication.step *)
 Lemma step
-  : forall (x : UInt8) (p : UInt8) (h : Bin0) (b : Bit),
+  : forall (x : U8) (p : U8) (h : Bin0) (b : Bit),
       (convert.into.b0 p = (x * h) %. modulus)%b0 ->
       convert.into.b0
         (add (shift_left p 1%n0)
@@ -949,8 +949,8 @@ End multiplication. (* conversion.multiplication *)
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (x : UInt8) (y : UInt8),
-      (convert.into.b0 (x * y)%uint8 = (x * y) %. modulus)%b0.
+  : forall (x : U8) (y : U8),
+      (convert.into.b0 (x * y)%u8 = (x * y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma base
@@ -978,9 +978,9 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : UInt8) (y : UInt8) (d : Bin),
+  : forall (x : U8) (y : U8) (d : Bin),
       convert.into.b0 y = Bin0.Positive d
-      -> Option.map convert.into.b0 (x /. y)%uint8 = Some (x /. d)%b0.
+      -> Option.map convert.into.b0 (x /. y)%u8 = Some (x /. d)%b0.
 Proof.
   intros x y d e.
   lemma below : ((x /. &d) < modulus)%b0.
@@ -1002,9 +1002,9 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : UInt8) (y : UInt8) (d : Bin),
+  : forall (x : U8) (y : U8) (d : Bin),
       convert.into.b0 y = Bin0.Positive d
-      -> Option.map convert.into.b0 (x %. y)%uint8 = Some (x %. d)%b0.
+      -> Option.map convert.into.b0 (x %. y)%u8 = Some (x %. d)%b0.
 Proof.
   intros x y d e.
   lemma below : ((x %. &d) < modulus)%b0.
@@ -1027,7 +1027,7 @@ Qed.
 Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.section *)
-Theorem section : forall (x : UInt8), convert.from.b_signed (convert.into.b_signed x) = x.
+Theorem section : forall (x : U8), convert.from.b_signed (convert.into.b_signed x) = x.
 Proof.
   intros x.
   lemma through
@@ -1058,7 +1058,7 @@ Proof.
 Qed.
 
 (* conversion.byte.section *)
-Theorem section : forall (x : UInt8), convert.from.byte (convert.into.byte x) = x.
+Theorem section : forall (x : U8), convert.from.byte (convert.into.byte x) = x.
 Proof.
   intros x.
   match &x with | introduction b end.
@@ -1070,7 +1070,7 @@ End byte. (* conversion.byte *)
 
 End conversion. (* conversion *)
 
-(* [UInt8] as a [Modular.Width]: its values are the residues modulo 256, and
+(* [U8] as a [Modular.Width]: its values are the residues modulo 256, and
  * the laws of addition, subtraction and multiplication are read through them.
  *)
 Module Residue <: Modular.Width.
@@ -1097,14 +1097,14 @@ Definition modulus := modulus.
 
 Module conversion. (* Residue.conversion *)
 
-Definition zero := UInt8.conversion.zero.
-Definition one := UInt8.conversion.one.
-Definition boundedness := UInt8.conversion.boundedness.
-Definition injectivity := @UInt8.conversion.injectivity.
-Definition addition := UInt8.conversion.addition.
-Definition subtraction := UInt8.conversion.subtraction.
-Definition negation := UInt8.conversion.negation.
-Definition multiplication := UInt8.conversion.multiplication.
+Definition zero := U8.conversion.zero.
+Definition one := U8.conversion.one.
+Definition boundedness := U8.conversion.boundedness.
+Definition injectivity := @U8.conversion.injectivity.
+Definition addition := U8.conversion.addition.
+Definition subtraction := U8.conversion.subtraction.
+Definition negation := U8.conversion.negation.
+Definition multiplication := U8.conversion.multiplication.
 
 End conversion. (* Residue.conversion *)
 
@@ -1112,7 +1112,7 @@ End Residue.
 
 Include Modular.Laws Residue.
 
-(* [UInt8] as an [Unsigned.Width]: its operations, the laws above, and its
+(* [U8] as an [Unsigned.Width]: its operations, the laws above, and its
  * modulus, 256. The facts about fixed values are closed computations,
  * checked by the kernel.
  *)
@@ -1176,10 +1176,10 @@ End order. (* Width.order *)
 
 Module conversion. (* Width.conversion *)
 
-Definition zero := UInt8.conversion.zero.
-Definition one := UInt8.conversion.one.
-Definition boundedness := UInt8.conversion.boundedness.
-Definition injectivity := @UInt8.conversion.injectivity.
+Definition zero := U8.conversion.zero.
+Definition one := U8.conversion.one.
+Definition boundedness := U8.conversion.boundedness.
+Definition injectivity := @U8.conversion.injectivity.
 
 Theorem comparison
   : forall (x : T) (y : T),
@@ -1189,7 +1189,7 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
-Definition multiplication := UInt8.conversion.multiplication.
+Definition multiplication := U8.conversion.multiplication.
 
 End conversion. (* Width.conversion *)
 
@@ -1205,7 +1205,7 @@ Theorem specification
           + convert.into.b0 (add x y))%b0.
 Proof.
   intros x y.
-  ipso (UInt8.conversion.carry 0 &x &y).
+  ipso (U8.conversion.carry 0 &x &y).
 Qed.
 
 End addition. (* Width.flag.addition *)
@@ -1225,7 +1225,7 @@ Proof.
         + Bin0.Positive modulus
             * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod
       = (convert.into.b0 &y + 0) + convert.into.b0 (sub &x &y))%b0
-    := UInt8.conversion.borrow 0 &x &y.
+    := U8.conversion.borrow 0 &x &y.
   match (Bin0.addition.identity (convert.into.b0 &y)) with | _ r end.
   leibniz &r in &b.
   ipso &b.
@@ -1273,69 +1273,69 @@ Instance comparable
    ; Comparable.specification := comparison.specification
    ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
-End UInt8. (* UInt8 *)
+End U8. (* U8 *)
 
-Abbreviation UInt8 := UInt8.T.
+Abbreviation U8 := U8.T.
 
-Export (notations) UInt8.
+Export (notations) U8.
 
 (* A number of the type is written in decimal or hexadecimal under its
- * scope, [200%uint8] or [0xFF%uint8], and a closed one prints in decimal.
+ * scope, [200%u8] or [0xFF%u8], and a closed one prints in decimal.
  *)
-Number Notation UInt8.T UInt8.convert.from.numeral UInt8.convert.into.numeral
-  : jw_uint8_scope.
+Number Notation U8.T U8.convert.from.numeral U8.convert.into.numeral
+  : jw_u8_scope.
 
-(* Where a [UInt8] is expected, a literal or a notation reads in this scope
- * without its [%uint8].
+(* Where a [U8] is expected, a literal or a notation reads in this scope
+ * without its [%u8].
  *)
-Bind Scope jw_uint8_scope with UInt8.T.
+Bind Scope jw_u8_scope with U8.T.
 
-(* A [UInt8] stands wherever a [Bin0] is expected, read as its value,
+(* A [U8] stands wherever a [Bin0] is expected, read as its value,
  * and wherever a [Nat0] is, through that value; each conversion is printed
  * where it happened.
  *)
-Coercion UInt8.convert.into.b0 : UInt8 >-> Bin0.
-Add Printing Coercion UInt8.convert.into.b0.
-Coercion UInt8.convert.into.nat0 : UInt8 >-> Nat0.
-Add Printing Coercion UInt8.convert.into.nat0.
+Coercion U8.convert.into.b0 : U8 >-> Bin0.
+Add Printing Coercion U8.convert.into.b0.
+Coercion U8.convert.into.nat0 : U8 >-> Nat0.
+Add Printing Coercion U8.convert.into.nat0.
 
-(* Declared inside [Module UInt8]; an instance declared there is dropped at
+(* Declared inside [Module U8]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance UInt8.comparable.
+Existing Instance U8.comparable.
 
-Instance UInt8_add_monoid
-  : Monoid UInt8.add UInt8.Zero :=
+Instance U8_add_monoid
+  : Monoid U8.add U8.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := UInt8.addition.associativity |}
-   ; Monoid.identity := UInt8.addition.identity |}.
+      {| Semigroup.associativity := U8.addition.associativity |}
+   ; Monoid.identity := U8.addition.identity |}.
 
-Instance UInt8_mul_monoid
-  : Monoid UInt8.mul UInt8.One :=
+Instance U8_mul_monoid
+  : Monoid U8.mul U8.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := UInt8.multiplication.associativity |}
-   ; Monoid.identity := UInt8.multiplication.identity |}.
+      {| Semigroup.associativity := U8.multiplication.associativity |}
+   ; Monoid.identity := U8.multiplication.identity |}.
 
-Instance UInt8_add_commutative
-  : Commutative UInt8.add :=
-  {| Commutative.commutativity := UInt8.addition.commutativity |}.
+Instance U8_add_commutative
+  : Commutative U8.add :=
+  {| Commutative.commutativity := U8.addition.commutativity |}.
 
-Instance UInt8_mul_commutative
-  : Commutative UInt8.mul :=
-  {| Commutative.commutativity := UInt8.multiplication.commutativity |}.
+Instance U8_mul_commutative
+  : Commutative U8.mul :=
+  {| Commutative.commutativity := U8.multiplication.commutativity |}.
 
-Instance UInt8_add_group
-  : Group UInt8.add UInt8.Zero UInt8.negate :=
-  {| Group.monoid := UInt8_add_monoid
-   ; Group.inverse := UInt8.addition.inverse |}.
+Instance U8_add_group
+  : Group U8.add U8.Zero U8.negate :=
+  {| Group.monoid := U8_add_monoid
+   ; Group.inverse := U8.addition.inverse |}.
 
-Instance UInt8_add_abelian_group
-  : AbelianGroup UInt8.add UInt8.Zero UInt8.negate :=
-  {| AbelianGroup.group := UInt8_add_group
-   ; AbelianGroup.commutative := UInt8_add_commutative |}.
+Instance U8_add_abelian_group
+  : AbelianGroup U8.add U8.Zero U8.negate :=
+  {| AbelianGroup.group := U8_add_group
+   ; AbelianGroup.commutative := U8_add_commutative |}.
 
-Instance UInt8_ring
-  : Ring UInt8.add UInt8.Zero UInt8.negate UInt8.mul UInt8.One :=
-  {| Ring.abelian_group := UInt8_add_abelian_group
-   ; Ring.monoid := UInt8_mul_monoid
-   ; Ring.distributivity := UInt8.multiplication.distributivity.over.addition |}.
+Instance U8_ring
+  : Ring U8.add U8.Zero U8.negate U8.mul U8.One :=
+  {| Ring.abelian_group := U8_add_abelian_group
+   ; Ring.monoid := U8_mul_monoid
+   ; Ring.distributivity := U8.multiplication.distributivity.over.addition |}.

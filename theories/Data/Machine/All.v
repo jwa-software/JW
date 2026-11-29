@@ -7,14 +7,14 @@
  *
  * A machine unit is a value of fixed width, the shape a machine stores and
  * moves. [Bit] is one binary digit, [Byte] eight, [HWord] sixteen, [Word]
- * thirty-two, [DWord] sixty-four, [QWord] a hundred and twenty-eight, [UInt8]
- * a [Byte] read as a number from 0 to 255, [Int8] a [Byte] read in two's
- * complement, from -128 to 127, [UInt16] two [Byte]s read as a number from 0
- * to 65535, [Int16] two [Byte]s read in two's complement, from -32768 to
- * 32767, [UInt32] four [Byte]s read as a number from 0 to 4294967295,
- * [Int32] four [Byte]s read in two's complement, from -2147483648 to
- * 2147483647, [UInt64] eight [Byte]s read as a number from 0 to
- * 18446744073709551615, and [Int64] eight [Byte]s read in two's complement,
+ * thirty-two, [DWord] sixty-four, [QWord] a hundred and twenty-eight, [U8]
+ * a [Byte] read as a number from 0 to 255, [I8] a [Byte] read in two's
+ * complement, from -128 to 127, [U16] two [Byte]s read as a number from 0
+ * to 65535, [I16] two [Byte]s read in two's complement, from -32768 to
+ * 32767, [U32] four [Byte]s read as a number from 0 to 4294967295,
+ * [I32] four [Byte]s read in two's complement, from -2147483648 to
+ * 2147483647, [U64] eight [Byte]s read as a number from 0 to
+ * 18446744073709551615, and [I64] eight [Byte]s read in two's complement,
  * from -9223372036854775808 to 9223372036854775807.
  *)
 (* The modules below only [Import] [Core.All], so the open scope reaches a
@@ -53,13 +53,13 @@ From JW Require Export Data.Machine.HWord.
 From JW Require Export Data.Machine.Modular.
 From JW Require Export Data.Machine.QWord.
 From JW Require Export Data.Machine.Signed.
-From JW Require Export Data.Machine.Signed.Int16.
-From JW Require Export Data.Machine.Signed.Int32.
-From JW Require Export Data.Machine.Signed.Int64.
-From JW Require Export Data.Machine.Signed.Int8.
+From JW Require Export Data.Machine.Signed.I16.
+From JW Require Export Data.Machine.Signed.I32.
+From JW Require Export Data.Machine.Signed.I64.
+From JW Require Export Data.Machine.Signed.I8.
 From JW Require Export Data.Machine.Unsigned.
-From JW Require Export Data.Machine.Unsigned.UInt16.
-From JW Require Export Data.Machine.Unsigned.UInt32.
-From JW Require Export Data.Machine.Unsigned.UInt64.
-From JW Require Export Data.Machine.Unsigned.UInt8.
+From JW Require Export Data.Machine.Unsigned.U16.
+From JW Require Export Data.Machine.Unsigned.U32.
+From JW Require Export Data.Machine.Unsigned.U64.
+From JW Require Export Data.Machine.Unsigned.U8.
 From JW Require Export Data.Machine.Word.

@@ -14,8 +14,6 @@ From JW Require Import Data.Comparable.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.Endian.
-From JW Require Import Data.Machine.HWord.
 From JW Require Import Data.Machine.Modular.
 From JW Require Import Data.Machine.Signed.
 From JW Require Import Data.Number.Binary.SignedBin.
@@ -33,144 +31,113 @@ From JW Require Import Tactics.Witness.
 
 Local Unset Elimination Schemes.
 
-(* A signed integer of sixteen bits: two [Byte]s read in two's complement, from
- * -32768 (-2^15) to 32767 (2^15 - 1), its arithmetic wrapping modulo 65536
- * (2^16). In this file [10000000000000000] is 2^16, [1000000000000000] is 2^15
- * and [111111111111111] is 2^15 - 1, written in binary digits.
+(* A signed integer of eight bits: a [Byte] read in two's complement, from
+ * -128 (-2^7) to 127 (2^7 - 1), its arithmetic wrapping modulo 256 (2^8). In
+ * this file [100000000] is 2^8, [10000000] is 2^7 and [1111111] is 2^7 - 1,
+ * written in binary digits.
  *)
 
-Module Int16. (* Int16 *)
+Module I8. (* I8 *)
 
 Inductive T : Type :=
-  | introduction : Byte -> Byte -> T.
+  | introduction : Byte -> T.
 
-Abbreviation Int16 := T.
+Abbreviation I8 := T.
 
-(* The number of values, 65536 (2^16), the arithmetic wrapping modulo it. *)
+(* The number of values, 256 (2^8), the arithmetic wrapping modulo it. *)
 (* [Bin] *)
-Definition modulus := 10000000000000000%b.
+Definition modulus := 100000000%b.
 
-(* The bits read as a number in base two, the most significant first, from 0 to
- * 65535: the value of the bit pattern, through which the arithmetic is proved
- * and from which [convert.into.b_signed] takes the signed value; [10] is two in binary digits.
+(* The bits read as a number in base two, the most significant first, from 0
+ * to 255: the value of the bit pattern, through which the arithmetic is
+ * proved and from which [convert.into.b_signed] takes the signed value; [10] is two in
+ * binary digits.
  *)
-(* [Int16 -> Bin0] *)
-Definition unsigned_value := fun (x : Int16) .
+(* [I8 -> Bin0] *)
+Definition unsigned_value := fun (x : I8) .
   match x with
-  | Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-      (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (
-        10 * Bit.convert.into.b0 x15 + Bit.convert.into.b0 x14) + Bit.convert.into.b0 x13)
-        + Bit.convert.into.b0 x12) + Bit.convert.into.b0 x11) + Bit.convert.into.b0 x10)
-        + Bit.convert.into.b0 x9) + Bit.convert.into.b0 x8) + Bit.convert.into.b0 x7)
+  | I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+      (10 * (10 * (10 * (10 * (10 * (10 * (10 * Bit.convert.into.b0 x7
         + Bit.convert.into.b0 x6) + Bit.convert.into.b0 x5) + Bit.convert.into.b0 x4)
         + Bit.convert.into.b0 x3) + Bit.convert.into.b0 x2) + Bit.convert.into.b0 x1)
         + Bit.convert.into.b0 x0)%b0
   end.
 
 (* The top bit, [1] for a negative value. *)
-(* [Int16 -> Bit] *)
-Definition sign_bit := fun (x : Int16) .
+(* [I8 -> Bit] *)
+Definition sign_bit := fun (x : I8) .
   match x with
-  | Int16.introduction (Byte.introduction x15 _ _ _ _ _ _ _) _ => x15
+  | I8.introduction (Byte.introduction x7 _ _ _ _ _ _ _) => x7
   end.
 
-(* [Int16] *)
-Definition Zero := Int16.introduction Byte.Zero Byte.Zero.
+(* [I8] *)
+Definition Zero := I8.introduction Byte.Zero.
 
-(* [Int16] *)
+(* [I8] *)
 Definition One :=
-  Int16.introduction
-    Byte.Zero
+  I8.introduction
     (Byte.introduction
       0 0 0 0 0 0 0 1).
 
-(* The least value, -32768: only the sign bit set. *)
-(* [Int16] *)
+(* The least value, -128: only the sign bit set. *)
+(* [I8] *)
 Definition Min :=
-  Int16.introduction
+  I8.introduction
     (Byte.introduction
-      1 0 0 0 0 0 0 0)
-    Byte.Zero.
+      1 0 0 0 0 0 0 0).
 
-(* The greatest value, 32767: every bit but the sign bit set. *)
-(* [Int16] *)
+(* The greatest value, 127: every bit but the sign bit set. *)
+(* [I8] *)
 Definition Max :=
-  Int16.introduction
+  I8.introduction
     (Byte.introduction
-      0 1 1 1 1 1 1 1)
-    (Byte.introduction
-      1 1 1 1 1 1 1 1).
+      0 1 1 1 1 1 1 1).
 
-(* [k] places toward the most significant end, a 0 coming in at the
- * other; one place first, then [k - 1].
- *)
-(* [Int16 -> Nat -> Int16] *)
-Fixpoint shift_left_nat (x : Int16) (k : Nat) : Int16 :=
-  let y :=
-    match x with
-    | Int16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        Int16.introduction (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
-    end in
-  match k with
-  | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
-  end.
-
-(* [Int16 -> Nat0 -> Int16] *)
-Definition shift_left := fun (x : Int16) (k : Nat0) .
-  match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+(* [I8 -> Nat0 -> I8] *)
+Definition shift_left := fun (x : I8) (k : Nat0) .
+  match x with
+  | I8.introduction b => I8.introduction (Byte.shift_left b k)
   end.
 
 (* [k] places toward the least significant end, the sign bit copied in at
  * the other; one place first, then [k - 1].
  *)
-(* [Int16 -> Nat -> Int16] *)
-Fixpoint shift_right_nat (x : Int16) (k : Nat) : Int16 :=
+(* [I8 -> Nat -> I8] *)
+Fixpoint shift_right_nat (x : I8) (k : Nat) : I8 :=
   let y :=
     match x with
-    | Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        Int16.introduction (Byte.introduction x15 x15 x14 x13 x12 x11 x10 x9)
-          (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
+    | I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        I8.introduction (Byte.introduction x7 x7 x6 x5 x4 x3 x2 x1)
     end in
   match k with
   | Nat.One          => y
   | Nat.Successor k' => shift_right_nat y k'
   end.
 
-(* [Int16 -> Nat0 -> Int16] *)
-Definition shift_right := fun (x : Int16) (k : Nat0) .
+(* [I8 -> Nat0 -> I8] *)
+Definition shift_right := fun (x : I8) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => shift_right_nat x n
   end.
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* [Bit -> Int16 -> Int16] *)
-Definition append_bit := fun (b : Bit) (x : Int16) .
+(* [Bit -> I8 -> I8] *)
+Definition append_bit := fun (b : Bit) (x : I8) .
   match x with
-  | Int16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
-      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-      Int16.introduction (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-        (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
+  | I8.introduction (Byte.introduction _ x6 x5 x4 x3 x2 x1 x0) =>
+      I8.introduction (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
 (* The carry out and the sum of [carry + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* [Bit -> Int16 -> Int16 -> Product Bit Int16] *)
-Definition add_with_carry := fun (carry : Bit) (x : Int16) (y : Int16) .
+(* [Bit -> I8 -> I8 -> Product Bit I8] *)
+Definition add_with_carry := fun (carry : Bit) (x : I8) (y : I8) .
   match x with
-  | Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+  | I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
-      | Int16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-          (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      | I8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
           let r0 := Bit.add_with_carry carry x0 y0 in
           let r1 := Bit.add_with_carry (pi_1 r0) x1 y1 in
           let r2 := Bit.add_with_carry (pi_1 r1) x2 y2 in
@@ -179,43 +146,30 @@ Definition add_with_carry := fun (carry : Bit) (x : Int16) (y : Int16) .
           let r5 := Bit.add_with_carry (pi_1 r4) x5 y5 in
           let r6 := Bit.add_with_carry (pi_1 r5) x6 y6 in
           let r7 := Bit.add_with_carry (pi_1 r6) x7 y7 in
-          let r8 := Bit.add_with_carry (pi_1 r7) x8 y8 in
-          let r9 := Bit.add_with_carry (pi_1 r8) x9 y9 in
-          let r10 := Bit.add_with_carry (pi_1 r9) x10 y10 in
-          let r11 := Bit.add_with_carry (pi_1 r10) x11 y11 in
-          let r12 := Bit.add_with_carry (pi_1 r11) x12 y12 in
-          let r13 := Bit.add_with_carry (pi_1 r12) x13 y13 in
-          let r14 := Bit.add_with_carry (pi_1 r13) x14 y14 in
-          let r15 := Bit.add_with_carry (pi_1 r14) x15 y15 in
-          (pi_1 r15,
-            Int16.introduction
-              (Byte.introduction
-                (pi_2 r15) (pi_2 r14) (pi_2 r13) (pi_2 r12)
-                (pi_2 r11) (pi_2 r10) (pi_2 r9) (pi_2 r8))
+          (pi_1 r7,
+            I8.introduction
               (Byte.introduction
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
   end%prod.
 
-(* [Int16 -> Int16 -> Int16] *)
-Definition add := fun (x : Int16) (y : Int16) . (pi_2 (add_with_carry 0 x y))%prod.
+(* [I8 -> I8 -> I8] *)
+Definition add := fun (x : I8) (y : I8) . (pi_2 (add_with_carry 0 x y))%prod.
 
 (* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 (* The borrow out and the difference of [x - y - borrow], the borrow
  * rippling up as the carry does in [add_with_carry].
  *)
-(* [Bit -> Int16 -> Int16 -> Product Bit Int16] *)
-Definition sub_with_borrow := fun (borrow : Bit) (x : Int16) (y : Int16) .
+(* [Bit -> I8 -> I8 -> Product Bit I8] *)
+Definition sub_with_borrow := fun (borrow : Bit) (x : I8) (y : I8) .
   match x with
-  | Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+  | I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
-      | Int16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-          (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      | I8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
           let r0 := Bit.sub_with_borrow borrow x0 y0 in
           let r1 := Bit.sub_with_borrow (pi_1 r0) x1 y1 in
           let r2 := Bit.sub_with_borrow (pi_1 r1) x2 y2 in
@@ -224,91 +178,77 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : Int16) (y : Int16) .
           let r5 := Bit.sub_with_borrow (pi_1 r4) x5 y5 in
           let r6 := Bit.sub_with_borrow (pi_1 r5) x6 y6 in
           let r7 := Bit.sub_with_borrow (pi_1 r6) x7 y7 in
-          let r8 := Bit.sub_with_borrow (pi_1 r7) x8 y8 in
-          let r9 := Bit.sub_with_borrow (pi_1 r8) x9 y9 in
-          let r10 := Bit.sub_with_borrow (pi_1 r9) x10 y10 in
-          let r11 := Bit.sub_with_borrow (pi_1 r10) x11 y11 in
-          let r12 := Bit.sub_with_borrow (pi_1 r11) x12 y12 in
-          let r13 := Bit.sub_with_borrow (pi_1 r12) x13 y13 in
-          let r14 := Bit.sub_with_borrow (pi_1 r13) x14 y14 in
-          let r15 := Bit.sub_with_borrow (pi_1 r14) x15 y15 in
-          (pi_1 r15,
-            Int16.introduction
-              (Byte.introduction
-                (pi_2 r15) (pi_2 r14) (pi_2 r13) (pi_2 r12)
-                (pi_2 r11) (pi_2 r10) (pi_2 r9) (pi_2 r8))
+          (pi_1 r7,
+            I8.introduction
               (Byte.introduction
                 (pi_2 r7) (pi_2 r6) (pi_2 r5) (pi_2 r4)
                 (pi_2 r3) (pi_2 r2) (pi_2 r1) (pi_2 r0)))
       end
   end%prod.
 
-(* [Int16 -> Int16 -> Int16] *)
-Definition sub := fun (x : Int16) (y : Int16) . (pi_2 (sub_with_borrow 0 x y))%prod.
+(* [I8 -> I8 -> I8] *)
+Definition sub := fun (x : I8) (y : I8) . (pi_2 (sub_with_borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 (* [x] taken from [Zero], wrapping. *)
-(* [Int16 -> Int16] *)
-Definition negate := fun (x : Int16) . sub Zero x.
+(* [I8 -> I8] *)
+Definition negate := fun (x : I8) . sub Zero x.
 
 (* Also what makes the minus of a negative literal parse: [Numeral.Signed]
  * lets [convert.from.numeral] receive a sign but puts none in the grammar.
  *)
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
- * far and adding [x] for a 1, all modulo 65536.
+ * far and adding [x] for a 1, all modulo 256.
  *)
-(* [Int16 -> Int16 -> Int16] *)
-Definition mul := fun (x : Int16) (y : Int16) .
-  let step := fun (p : Int16) (b : Bit) .
+(* [I8 -> I8 -> I8] *)
+Definition mul := fun (x : I8) (y : I8) .
+  let step := fun (p : I8) (b : Bit) .
     add (shift_left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
       end in
   match y with
-  | Int16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-      step (step (step (step (step (step (step (step (step (step (step (step (step (step (step (step
-        Zero y15) y14) y13) y12) y11) y10) y9) y8) y7) y6) y5) y4) y3) y2) y1) y0
+  | I8.introduction (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      step (step (step (step (step (step (step (step Zero y7) y6) y5) y4) y3) y2) y1) y0
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [HWord] in the order [e] names. *)
-(* [Endian -> Int16 -> HWord] *)
-Definition hword := fun (e : Endian) (x : Int16) .
+(* [I8 -> Byte] *)
+Definition byte := fun (x : I8) .
   match x with
-  | Int16.introduction b1 b0 => HWord.make e b0 b1
+  | I8.introduction b => b
   end.
 
-(* The value in two's complement: the unsigned value, less 65536 when the sign
+(* The value in two's complement: the unsigned value, less 256 when the sign
  * bit is set.
  *)
-(* [Int16 -> SignedBin] *)
-Definition b_signed := fun (x : Int16) .
+(* [I8 -> SignedBin] *)
+Definition b_signed := fun (x : I8) .
   SignedBin.b0_difference
     (unsigned_value x) (modulus * Bit.convert.into.b0 (sign_bit x))%b0.
 
 (* The value in [Integer], through [convert.into.b_signed]; [Integer] is unary, so it is for
  * stating and proving, and computing goes through [convert.into.b_signed].
  *)
-(* [Int16 -> Integer] *)
-Definition integer := fun (x : Int16) . SignedBin.convert.into.integer (convert.into.b_signed x).
+(* [I8 -> Integer] *)
+Definition integer := fun (x : I8) . SignedBin.convert.into.integer (convert.into.b_signed x).
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* [Int16 -> Numeral.Signed] *)
-Definition numeral := fun (x : Int16) .
+(* [I8 -> Numeral.Signed] *)
+Definition numeral := fun (x : I8) .
   match convert.into.b_signed x with
   | SignedBin.Negative p =>
       Numeral.Signed.Decimal
@@ -326,43 +266,42 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [HWord -> Int16] *)
-Definition hword := fun (w : HWord) . Int16.introduction (HWord.high w) (HWord.low w).
+(* [Byte -> I8] *)
+Definition byte := fun (b : Byte) . I8.introduction b.
 
-(* The bit pattern of [p] modulo 65536, its bits appended from the most
+(* The bit pattern of [p] modulo 256, its bits appended from the most
  * significant.
  *)
-(* [Bin -> Int16] *)
-Fixpoint b (p : Bin) : Int16 :=
+(* [Bin -> I8] *)
+Fixpoint b (p : Bin) : I8 :=
   match p with
   | Bin.One   => One
   | Bin.b0 p' => append_bit 0 (b p')
   | Bin.b1 p' => append_bit 1 (b p')
   end.
 
-(* [Bin0 -> Int16] *)
+(* [Bin0 -> I8] *)
 Definition b0 := fun (n : Bin0) .
   match n with
   | Bin0.Zero       => Zero
   | Bin0.Positive p => convert.from.b p
   end.
 
-(* [Nat -> Int16] *)
+(* [Nat -> I8] *)
 Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
 
-(* [Nat0 -> Int16] *)
+(* [Nat0 -> I8] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
 
-(* [z] modulo 65536 into the range -32768 to 32767: its positive part less its
+(* [z] modulo 256 into the range -128 to 127: its positive part less its
  * negative part, wrapping.
  *)
-(* [SignedBin -> Int16] *)
+(* [SignedBin -> I8] *)
 Definition b_signed := fun (z : SignedBin) .
   add (convert.from.b0 (SignedBin.ramp z)) (negate (convert.from.b0 (SignedBin.ramp (SignedBin.negate z)))).
 
-(* [x] modulo 65536 into the range -32768 to 32767. *)
-(* [Integer -> Int16] *)
+(* [x] modulo 256 into the range -128 to 127. *)
+(* [Integer -> I8] *)
 Definition integer := fun (x : Integer) .
   match x with
   | Integer.Negative p => negate (convert.from.nat p)
@@ -370,19 +309,19 @@ Definition integer := fun (x : Integer) .
   | Integer.Positive p => convert.from.nat p
   end.
 
-(* A literal of -32768 to 32767, in decimal or hexadecimal, read in binary; any
+(* A literal of -128 to 127, in decimal or hexadecimal, read in binary; any
  * wider is refused.
  *)
-(* [Numeral.Signed -> Option Int16] *)
+(* [Numeral.Signed -> Option I8] *)
 Definition numeral := fun (s : Numeral.Signed) .
   let positive := fun (v : Bin0) .
-    match Bin0.compare v 111111111111111%b0 with
+    match Bin0.compare v 1111111%b0 with
     | Comparison.Lt => Some (convert.from.b0 v)
     | Comparison.Eq => Some (convert.from.b0 v)
     | Comparison.Gt => None
     end in
   let negative := fun (v : Bin0) .
-    match Bin0.compare v 1000000000000000%b0 with
+    match Bin0.compare v 10000000%b0 with
     | Comparison.Lt => Some (negate (convert.from.b0 v))
     | Comparison.Eq => Some (negate (convert.from.b0 v))
     | Comparison.Gt => None
@@ -402,7 +341,7 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* From here to the end of the module an [Int16] stands where a [SignedBin] is expected,
+(* From here to the end of the module an [I8] stands where a [SignedBin] is expected,
  * read as its value; the conversion is printed.
  *)
 Local Coercion convert.into.b_signed : T >-> SignedBin.
@@ -411,8 +350,8 @@ Add Printing Coercion convert.into.b_signed.
 (* The flag and the wrapped product: the flag is set when the product of the
  * signed values lies outside the range, below [Min] or above [Max].
  *)
-(* [Int16 -> Int16 -> Product Bit Int16] *)
-Definition mul_with_overflow := fun (x : Int16) (y : Int16) .
+(* [I8 -> I8 -> Product Bit I8] *)
+Definition mul_with_overflow := fun (x : I8) (y : I8) .
   (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
     | Comparison.Lt => 1%bit
     | Comparison.Eq => 0%bit
@@ -426,11 +365,11 @@ Definition mul_with_overflow := fun (x : Int16) (y : Int16) .
     mul x y)%prod.
 
 (* The quotient through [SignedBin], toward zero, [None] when [y] is zero. [SignedBin.divide]
- * takes a positive divisor, so the divisor's sign is matched here; -32768
- * (-2^15) over -1 wraps to itself.
+ * takes a positive divisor, so the divisor's sign is matched here; -128 (-2^7)
+ * over -1 wraps to itself.
  *)
-(* [Int16 -> Int16 -> Option Int16] *)
-Definition divide := fun (x : Int16) (y : Int16) .
+(* [I8 -> I8 -> Option I8] *)
+Definition divide := fun (x : I8) (y : I8) .
   match convert.into.b_signed y with
   | SignedBin.Negative d => Some (convert.from.b_signed (SignedBin.negate (x /. d)%b_signed))
   | SignedBin.Zero       => None
@@ -438,14 +377,14 @@ Definition divide := fun (x : Int16) (y : Int16) .
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 (* The overflow flag and the sum of [x + y]: the flag is set when [x] and [y]
- * have the same sign and the sum the other, the true sum lying past -32768 or
- * 32767.
+ * have the same sign and the sum the other, the true sum lying past -128 or
+ * 127.
  *)
-(* [Int16 -> Int16 -> Product Bit Int16] *)
-Definition add_with_overflow := fun (x : Int16) (y : Int16) .
+(* [I8 -> I8 -> Product Bit I8] *)
+Definition add_with_overflow := fun (x : I8) (y : I8) .
   let flag :=
     Bit.and
       (Bit.flip (Bit.xor (sign_bit x) (sign_bit y)))
@@ -454,69 +393,69 @@ Definition add_with_overflow := fun (x : Int16) (y : Int16) .
 
 (* The overflow flag and the difference of [x - y]: the flag is set when [x]
  * and [y] have different signs and the difference has the sign of [y], the
- * true difference lying past -32768 or 32767.
+ * true difference lying past -128 or 127.
  *)
-(* [Int16 -> Int16 -> Product Bit Int16] *)
-Definition sub_with_overflow := fun (x : Int16) (y : Int16) .
+(* [I8 -> I8 -> Product Bit I8] *)
+Definition sub_with_overflow := fun (x : I8) (y : I8) .
   let flag :=
     Bit.and
       (Bit.xor (sign_bit x) (sign_bit y))
       (Bit.xor (sign_bit (sub x y)) (sign_bit x)) in
   (flag, sub x y)%prod.
 
-(* [Int16 -> Int16 -> Prop] *)
-Definition LessThan := fun (x : Int16) (y : Int16) . (convert.into.b_signed x < convert.into.b_signed y)%b_signed.
+(* [I8 -> I8 -> Prop] *)
+Definition LessThan := fun (x : I8) (y : I8) . (convert.into.b_signed x < convert.into.b_signed y)%b_signed.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
-(* [Int16 -> Int16 -> Prop] *)
-Definition LessOrEqual := fun (x : Int16) (y : Int16) . x = y \/ LessThan x y.
+(* [I8 -> I8 -> Prop] *)
+Definition LessOrEqual := fun (x : I8) (y : I8) . x = y \/ LessThan x y.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 Notation "x >= y" := (LessOrEqual y x) (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 Notation "'(<=)'" := LessOrEqual (only parsing)
-  : jw_int16_scope.
+  : jw_i8_scope.
 
-(* [Int16 -> Int16 -> Comparison] *)
-Definition compare := fun (x : Int16) (y : Int16) . SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
+(* [I8 -> I8 -> Comparison] *)
+Definition compare := fun (x : I8) (y : I8) . SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation le := (Comparable.le compare).
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation lt := (Comparable.lt compare).
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation ge := (Comparable.ge compare).
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation gt := (Comparable.gt compare).
 
-(* [Int16 -> Int16 -> Int16] *)
+(* [I8 -> I8 -> I8] *)
 Abbreviation min := (Comparable.min compare).
 
-(* [Int16 -> Int16 -> Int16] *)
+(* [I8 -> I8 -> I8] *)
 Abbreviation max := (Comparable.max compare).
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [Int16 -> Int16 -> Bool] *)
+(* [I8 -> I8 -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-Local Open Scope jw_int16_scope.
+Local Open Scope jw_i8_scope.
 
 Module reinterpretation. (* reinterpretation *)
 
@@ -535,43 +474,32 @@ Proof.
 Qed.
 
 (* reinterpretation.boundedness *)
-Theorem boundedness : forall (x : Int16), (unsigned_value x < modulus)%b0.
+Theorem boundedness : forall (x : I8), (unsigned_value x < modulus)%b0.
 Proof.
   intros x.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   simpl unsigned_value in |- *.
   ipso
     (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness &x15)))))))))))))))).
+      (Bit.conversion.binary.boundedness.propagation _ _ _
+        (Bit.conversion.binary.boundedness.propagation _ _ _
+          (Bit.conversion.binary.boundedness.propagation _ _ _
+            (Bit.conversion.binary.boundedness.propagation _ _ _
+              (Bit.conversion.binary.boundedness.propagation _ _ _
+                (Bit.conversion.binary.boundedness.propagation _ _ _
+                  (Bit.conversion.binary.boundedness &x7)))))))).
 Qed.
 
 (* reinterpretation.injectivity *)
 Theorem injectivity
-  : forall {x : Int16} {y : Int16}, unsigned_value x = unsigned_value y -> x = y.
+  : forall {x : I8} {y : I8}, unsigned_value x = unsigned_value y -> x = y.
 Proof.
   intros x y e.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction yb1 yb0 end.
-  match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
-  match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &y with | introduction yb end.
+  match &yb with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   simpl unsigned_value in &e.
   match (Bit.conversion.binary.halving.injectivity &e) with | e1 b0 end.
   match (Bit.conversion.binary.halving.injectivity &e1) with | e2 b1 end.
@@ -580,17 +508,8 @@ Proof.
   match (Bit.conversion.binary.halving.injectivity &e4) with | e5 b4 end.
   match (Bit.conversion.binary.halving.injectivity &e5) with | e6 b5 end.
   match (Bit.conversion.binary.halving.injectivity &e6) with | e7 b6 end.
-  match (Bit.conversion.binary.halving.injectivity &e7) with | e8 b7 end.
-  match (Bit.conversion.binary.halving.injectivity &e8) with | e9 b8 end.
-  match (Bit.conversion.binary.halving.injectivity &e9) with | e10 b9 end.
-  match (Bit.conversion.binary.halving.injectivity &e10) with | e11 b10 end.
-  match (Bit.conversion.binary.halving.injectivity &e11) with | e12 b11 end.
-  match (Bit.conversion.binary.halving.injectivity &e12) with | e13 b12 end.
-  match (Bit.conversion.binary.halving.injectivity &e13) with | e14 b13 end.
-  match (Bit.conversion.binary.halving.injectivity &e14) with | e15 b14 end.
   leibniz
-    &b0, &b1, &b2, &b3, &b4, &b5, &b6, &b7, &b8, &b9, &b10, &b11, &b12, &b13, &b14,
-    (Bit.conversion.binary.injectivity &e15)
+    &b0, &b1, &b2, &b3, &b4, &b5, &b6, (Bit.conversion.binary.injectivity &e7)
     in |- *.
   quod idem est.
 Qed.
@@ -601,85 +520,65 @@ Qed.
  *)
 (* reinterpretation.carry *)
 Theorem carry
-  : forall (carry : Bit) (x : Int16) (y : Int16),
+  : forall (carry : Bit) (x : I8) (y : I8),
       (Bit.convert.into.b0 carry + unsigned_value x + unsigned_value y
         = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry carry x y))%prod
           + unsigned_value (pi_2 (add_with_carry carry x y))%prod)%b0.
 Proof.
   intros carry x y.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction yb1 yb0 end.
-  match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
-  match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &y with | introduction yb end.
+  match &yb with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   simpl unsigned_value, add_with_carry in |- *.
   ipso
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.carry _ &x15 &y15)))))))))))))))).
+      (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
+        (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
+          (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
+            (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
+              (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
+                (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
+                  (Bit.conversion.binary.carry _ &x7 &y7)))))))).
 Qed.
 
 (* reinterpretation.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (x : Int16) (y : Int16),
+  : forall (borrow : Bit) (x : I8) (y : I8),
       (unsigned_value x
         + modulus * Bit.convert.into.b0 (pi_1 (sub_with_borrow borrow x y))%prod
         = unsigned_value y + Bit.convert.into.b0 borrow
           + unsigned_value (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
 Proof.
   intros borrow x y.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction yb1 yb0 end.
-  match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
-  match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &y with | introduction yb end.
+  match &yb with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   simpl unsigned_value, sub_with_borrow in |- *.
   ipso
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
-    (Bit.conversion.binary.borrow _ &x15 &y15)))))))))))))))).
+      (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
+        (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
+          (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
+            (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
+              (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
+                (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
+                  (Bit.conversion.binary.borrow _ &x7 &y7)))))))).
 Qed.
 
 (* reinterpretation.addition *)
 Theorem addition
-  : forall (x : Int16) (y : Int16),
-      (unsigned_value (x + y)%int16
+  : forall (x : I8) (y : I8),
+      (unsigned_value (x + y)%i8
         = (unsigned_value x + unsigned_value y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma witness
     : (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
-        + unsigned_value (&x + &y)%int16
+        + unsigned_value (&x + &y)%i8
         = unsigned_value &x + unsigned_value &y
-      /\ unsigned_value (&x + &y)%int16 < modulus)%b0.
+      /\ unsigned_value (&x + &y)%i8 < modulus)%b0.
   {
     divide et impera.
     - simpl add in |- *.
@@ -696,7 +595,7 @@ Proof.
   match (Bin0.division.uniqueness
           (unsigned_value &x + unsigned_value &y)%b0 modulus
           (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
-          (unsigned_value (&x + &y)%int16)
+          (unsigned_value (&x + &y)%i8)
           &witness)
   with | _ facto end.
   ipso (symm &facto).
@@ -704,7 +603,7 @@ Qed.
 
 (* reinterpretation.subtraction *)
 Theorem subtraction
-  : forall (x : Int16) (y : Int16),
+  : forall (x : I8) (y : I8),
       ((unsigned_value (sub x y) + unsigned_value y) %. modulus
         = unsigned_value x)%b0.
 Proof.
@@ -749,8 +648,8 @@ Qed.
 
 (* reinterpretation.negation *)
 Theorem negation
-  : forall (x : Int16),
-      ((unsigned_value (- x)%int16 + unsigned_value x) %. modulus
+  : forall (x : I8),
+      ((unsigned_value (- x)%i8 + unsigned_value x) %. modulus
         = 0)%b0.
 Proof.
   intros x.
@@ -765,38 +664,34 @@ Qed.
  *)
 (* reinterpretation.appending *)
 Theorem appending
-  : forall (b : Bit) (x : Int16),
+  : forall (b : Bit) (x : I8),
       (unsigned_value (append_bit b x)
         = (10 * unsigned_value x + Bit.convert.into.b0 b) %. modulus)%b0.
 Proof.
   intros b x.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma witness
-    : (Bit.convert.into.b0 &x15 * modulus
+    : (Bit.convert.into.b0 &x7 * modulus
         + unsigned_value
             (append_bit &b
-              (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-                (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+              (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         = 10
             * unsigned_value
-                (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-                  (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
+                (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
           + Bit.convert.into.b0 &b
       /\ unsigned_value
           (append_bit &b
-            (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-              (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+            (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         < modulus)%b0.
   {
     divide et impera.
     - lemma top
-        : (Bit.convert.into.b0 &x15 = Bit.convert.into.b0 &x15 * 1 + 0)%b0.
+        : (Bit.convert.into.b0 &x7 = Bit.convert.into.b0 &x7 * 1 + 0)%b0.
       {
-        match (Bin0.addition.identity (Bit.convert.into.b0 &x15 * 1)%b0)
+        match (Bin0.addition.identity (Bit.convert.into.b0 &x7 * 1)%b0)
         with | _ sum end.
-        match (Bin0.multiplication.identity (Bit.convert.into.b0 &x15))
+        match (Bin0.multiplication.identity (Bit.convert.into.b0 &x7))
         with | _ product end.
         leibniz &sum, &product in |- *.
         quod idem est.
@@ -805,39 +700,28 @@ Proof.
       ipso
         (symm
           (Bit.conversion.binary.appending.propagation _ _ _ _ &b
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x0
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x1
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x2
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x3
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x4
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x5
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x6
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x7
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x8
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x9
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x10
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x11
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x12
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x13
-          (Bit.conversion.binary.appending.propagation _ _ _ _ &x14
-          &top))))))))))))))))).
+            (Bit.conversion.binary.appending.propagation _ _ _ _ &x0
+              (Bit.conversion.binary.appending.propagation _ _ _ _ &x1
+                (Bit.conversion.binary.appending.propagation _ _ _ _ &x2
+                  (Bit.conversion.binary.appending.propagation _ _ _ _ &x3
+                    (Bit.conversion.binary.appending.propagation _ _ _ _ &x4
+                      (Bit.conversion.binary.appending.propagation _ _ _ _ &x5
+                        (Bit.conversion.binary.appending.propagation _ _ _ _ &x6
+                          &top))))))))).
     - ipso
         (reinterpretation.boundedness
           (append_bit &b
-            (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-              (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
+            (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
   }
   match (Bin0.division.uniqueness
           (10 * unsigned_value
-                  (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-                    (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
+                  (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
             + Bit.convert.into.b0 &b)%b0
           modulus
-          (Bit.convert.into.b0 &x15)
+          (Bit.convert.into.b0 &x7)
           (unsigned_value
             (append_bit &b
-              (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-                (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
+              (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
           &witness)
   with | _ facto end.
   ipso (symm &facto).
@@ -933,7 +817,7 @@ Qed.
 End reduction. (* reinterpretation.reduction *)
 
 (* reinterpretation.section *)
-Theorem section : forall (x : Int16), convert.from.b0 (unsigned_value x) = x.
+Theorem section : forall (x : I8), convert.from.b0 (unsigned_value x) = x.
 Proof.
   intros x.
   lemma facto
@@ -953,16 +837,15 @@ Module left. (* reinterpretation.left *)
 
 (* reinterpretation.left.doubling *)
 Lemma doubling
-  : forall (x : Int16),
+  : forall (x : I8),
       (unsigned_value (shift_left x 1%n0)
         = (10 * unsigned_value x) %. modulus)%b0.
 Proof.
   intros x.
   lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
   {
-    match &x with | introduction xb1 xb0 end.
-    match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-    match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match &x with | introduction xb end.
+    match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     simpl in |- *.
     quod idem est.
   }
@@ -981,7 +864,7 @@ Module multiplication. (* reinterpretation.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* reinterpretation.multiplication.step *)
 Lemma step
-  : forall (x : Int16) (p : Int16) (h : Bin0) (b : Bit),
+  : forall (x : I8) (p : I8) (h : Bin0) (b : Bit),
       (unsigned_value p = (unsigned_value x * h) %. modulus)%b0 ->
       unsigned_value
         (add (shift_left p 1%n0)
@@ -1065,8 +948,8 @@ End multiplication. (* reinterpretation.multiplication *)
 
 (* reinterpretation.multiplication *)
 Theorem multiplication
-  : forall (x : Int16) (y : Int16),
-      (unsigned_value (x * y)%int16
+  : forall (x : I8) (y : I8),
+      (unsigned_value (x * y)%i8
         = (unsigned_value x * unsigned_value y) %. modulus)%b0.
 Proof.
   intros x y.
@@ -1079,40 +962,29 @@ Proof.
     simpl Bin0.modulo, Bin0.div, Product.second in |- *.
     quod idem est.
   }
-  match &y with | introduction yb1 yb0 end.
-  match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
-  match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match &y with | introduction yb end.
+  match &yb with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   simpl mul in |- *.
   ipso
     (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _
-    (reinterpretation.multiplication.step _ _ _ _ &base)))))))))))))))).
+      (reinterpretation.multiplication.step _ _ _ _
+        (reinterpretation.multiplication.step _ _ _ _
+          (reinterpretation.multiplication.step _ _ _ _
+            (reinterpretation.multiplication.step _ _ _ _
+              (reinterpretation.multiplication.step _ _ _ _
+                (reinterpretation.multiplication.step _ _ _ _
+                  (reinterpretation.multiplication.step _ _ _ _ &base)))))))).
 Qed.
 
 Module sign. (* reinterpretation.sign *)
 
 (* reinterpretation.sign.clear *)
 Theorem clear
-  : forall (x : Int16),
-      sign_bit x = 0%bit -> (unsigned_value x < 1000000000000000)%b0.
+  : forall (x : I8), sign_bit x = 0%bit -> (unsigned_value x < 10000000)%b0.
 Proof.
   intros x e.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   simpl sign_bit in &e.
   simpl unsigned_value in |- *.
   leibniz &e in |- *.
@@ -1125,32 +997,21 @@ Proof.
   }
   ipso
     (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    (Bit.conversion.binary.boundedness.propagation _ _ _
-    &base))))))))))))))).
+      (Bit.conversion.binary.boundedness.propagation _ _ _
+        (Bit.conversion.binary.boundedness.propagation _ _ _
+          (Bit.conversion.binary.boundedness.propagation _ _ _
+            (Bit.conversion.binary.boundedness.propagation _ _ _
+              (Bit.conversion.binary.boundedness.propagation _ _ _
+                (Bit.conversion.binary.boundedness.propagation _ _ _ &base))))))).
 Qed.
 
 (* reinterpretation.sign.set *)
 Theorem set
-  : forall (x : Int16),
-      sign_bit x = 1%bit -> (1000000000000000 <= unsigned_value x)%b0.
+  : forall (x : I8), sign_bit x = 1%bit -> (10000000 <= unsigned_value x)%b0.
 Proof.
   intros x e.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   simpl sign_bit in &e.
   simpl unsigned_value in |- *.
   leibniz &e in |- *.
@@ -1161,29 +1022,20 @@ Proof.
   }
   ipso
     (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    (Bit.conversion.binary.boundedness.lower.propagation _ _ _
-    &base))))))))))))))).
+      (Bit.conversion.binary.boundedness.lower.propagation _ _ _
+        (Bit.conversion.binary.boundedness.lower.propagation _ _ _
+          (Bit.conversion.binary.boundedness.lower.propagation _ _ _
+            (Bit.conversion.binary.boundedness.lower.propagation _ _ _
+              (Bit.conversion.binary.boundedness.lower.propagation _ _ _
+                (Bit.conversion.binary.boundedness.lower.propagation _ _ _ &base))))))).
 Qed.
 
 End sign. (* reinterpretation.sign *)
 
 End reinterpretation. (* reinterpretation *)
 
-(* [Int16] as a [Modular.Width]: its unsigned values are the residues modulo
- * 65536, and the laws of addition, subtraction and multiplication are read
+(* [I8] as a [Modular.Width]: its unsigned values are the residues modulo
+ * 256, and the laws of addition, subtraction and multiplication are read
  * through them.
  *)
 Module Residue <: Modular.Width.
@@ -1210,14 +1062,14 @@ Definition modulus := modulus.
 
 Module conversion. (* Residue.conversion *)
 
-Definition zero := Int16.reinterpretation.zero.
-Definition one := Int16.reinterpretation.one.
-Definition boundedness := Int16.reinterpretation.boundedness.
-Definition injectivity := @Int16.reinterpretation.injectivity.
-Definition addition := Int16.reinterpretation.addition.
-Definition subtraction := Int16.reinterpretation.subtraction.
-Definition negation := Int16.reinterpretation.negation.
-Definition multiplication := Int16.reinterpretation.multiplication.
+Definition zero := I8.reinterpretation.zero.
+Definition one := I8.reinterpretation.one.
+Definition boundedness := I8.reinterpretation.boundedness.
+Definition injectivity := @I8.reinterpretation.injectivity.
+Definition addition := I8.reinterpretation.addition.
+Definition subtraction := I8.reinterpretation.subtraction.
+Definition negation := I8.reinterpretation.negation.
+Definition multiplication := I8.reinterpretation.multiplication.
 
 End conversion. (* Residue.conversion *)
 
@@ -1274,7 +1126,7 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : Int16), convert.from.b_signed (convert.into.b_signed x) = x.
+Theorem section : forall (x : I8), convert.from.b_signed (convert.into.b_signed x) = x.
 Proof.
   intros x.
   lemma vanishing
@@ -1321,7 +1173,7 @@ Proof.
 Qed.
 
 (* conversion.injectivity *)
-Theorem injectivity : forall {x : Int16} {y : Int16}, convert.into.b_signed x = convert.into.b_signed y -> x = y.
+Theorem injectivity : forall {x : I8} {y : I8}, convert.into.b_signed x = convert.into.b_signed y -> x = y.
 Proof.
   intros x y e.
   leibniz <- (conversion.section &x), <- (conversion.section &y), &e in |- *.
@@ -1333,26 +1185,24 @@ Qed.
  *)
 (* conversion.sign *)
 Lemma sign
-  : forall (x : Int16) (y : Int16),
+  : forall (x : I8) (y : I8),
       (pi_1 (add_with_overflow x y))%prod = 0%bit ->
       (Bit.convert.into.b0 (sign_bit x) + Bit.convert.into.b0 (sign_bit y)
         = Bit.convert.into.b0 (pi_1 (add_with_carry 0 x y))%prod
-          + Bit.convert.into.b0 (sign_bit (x + y)%int16))%b0.
+          + Bit.convert.into.b0 (sign_bit (x + y)%i8))%b0.
 Proof.
   intros x y o.
-  match &x with | introduction xb1 xb0 end.
-  match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction yb1 yb0 end.
-  match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
-  match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match &x with | introduction xb end.
+  match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &y with | introduction yb end.
+  match &yb with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   simpl in &o |- *.
-  ipso (Bit.conversion.binary.carry.conservation _ &x15 &y15 &o).
+  ipso (Bit.conversion.binary.carry.conservation _ &x7 &y7 &o).
 Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : Int16) (y : Int16),
+  : forall (x : I8) (y : I8),
       (pi_1 (add_with_overflow x y))%prod = 0%bit ->
       convert.into.b_signed (x + y) = (x + y)%b_signed.
 Proof.
@@ -1361,14 +1211,14 @@ Proof.
   let proof a
     : (unsigned_value &x + unsigned_value &y
         = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod
-          + unsigned_value (&x + &y)%int16)%b0
+          + unsigned_value (&x + &y)%i8)%b0
     := reinterpretation.carry 0 &x &y.
   lemma balance
-    : (unsigned_value (&x + &y)%int16
+    : (unsigned_value (&x + &y)%i8
         + (modulus * Bit.convert.into.b0 (sign_bit &x)
           + modulus * Bit.convert.into.b0 (sign_bit &y))
         = (unsigned_value &x + unsigned_value &y)
-          + modulus * Bit.convert.into.b0 (sign_bit (&x + &y)%int16))%b0.
+          + modulus * Bit.convert.into.b0 (sign_bit (&x + &y)%i8))%b0.
   {
     match (Bin0.multiplication.distributivity.over.addition
             modulus
@@ -1377,19 +1227,19 @@ Proof.
     match (Bin0.multiplication.distributivity.over.addition
             modulus
             (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
-            (Bit.convert.into.b0 (sign_bit (&x + &y)%int16)))
+            (Bit.convert.into.b0 (sign_bit (&x + &y)%i8)))
     with | carries _ end.
     leibniz
       <- &signs,
       &t,
       &carries,
       <- (Bin0.addition.associativity
-        (unsigned_value (&x + &y)%int16)
+        (unsigned_value (&x + &y)%i8)
         (modulus
           * Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)%b0
-        (modulus * Bit.convert.into.b0 (sign_bit (&x + &y)%int16))%b0),
+        (modulus * Bit.convert.into.b0 (sign_bit (&x + &y)%i8))%b0),
       (Bin0.addition.commutativity
-        (unsigned_value (&x + &y)%int16)
+        (unsigned_value (&x + &y)%i8)
         (modulus
           * Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)%b0),
       &a
@@ -1412,46 +1262,37 @@ Module right. (* conversion.right *)
  *)
 (* conversion.right.halving *)
 Theorem halving
-  : forall (x15 : Bit) (x14 : Bit) (x13 : Bit) (x12 : Bit)
-      (x11 : Bit) (x10 : Bit) (x9 : Bit) (x8 : Bit)
-      (x7 : Bit) (x6 : Bit) (x5 : Bit) (x4 : Bit)
+  : forall (x7 : Bit) (x6 : Bit) (x5 : Bit) (x4 : Bit)
       (x3 : Bit) (x2 : Bit) (x1 : Bit) (x0 : Bit),
-      convert.into.b_signed (Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-                (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0))
+      convert.into.b_signed (I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0))
       = (10
-          * shift_right
-            (Int16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-              (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
+          * shift_right (I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
           + Bit.convert.into.b0 x0)%b_signed.
 Proof.
-  intros x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0.
+  intros x7 x6 x5 x4 x3 x2 x1 x0.
   lemma shifted
     : shift_right
-        (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-          (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%n0
-      = Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-        (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1).
+        (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%n0
+      = I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1).
   {
     simpl in |- *.
     quod idem est.
   }
   lemma split
     : (10 * unsigned_value
-              (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-                (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
+              (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
         + Bit.convert.into.b0 &x0
-        = Bit.convert.into.b0 &x15 * modulus
+        = Bit.convert.into.b0 &x7 * modulus
           + unsigned_value
-              (Int16.introduction
-                (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-                  (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))%b0.
+              (I8.introduction
+                (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))%b0.
   {
     lemma top
-      : (Bit.convert.into.b0 &x15 = Bit.convert.into.b0 &x15 * 1 + 0)%b0.
+      : (Bit.convert.into.b0 &x7 = Bit.convert.into.b0 &x7 * 1 + 0)%b0.
     {
-      match (Bin0.addition.identity (Bit.convert.into.b0 &x15 * 1)%b0)
+      match (Bin0.addition.identity (Bit.convert.into.b0 &x7 * 1)%b0)
       with | _ sum end.
-      match (Bin0.multiplication.identity (Bit.convert.into.b0 &x15))
+      match (Bin0.multiplication.identity (Bit.convert.into.b0 &x7))
       with | _ product end.
       leibniz &sum, &product in |- *.
       quod idem est.
@@ -1459,22 +1300,14 @@ Proof.
     simpl unsigned_value in |- *.
     ipso
       (Bit.conversion.binary.appending.propagation _ _ _ _ &x0
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x1
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x2
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x3
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x4
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x5
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x6
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x7
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x8
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x9
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x10
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x11
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x12
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x13
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x14
-      (Bit.conversion.binary.appending.propagation _ _ _ _ &x15
-      &top)))))))))))))))).
+        (Bit.conversion.binary.appending.propagation _ _ _ _ &x1
+          (Bit.conversion.binary.appending.propagation _ _ _ _ &x2
+            (Bit.conversion.binary.appending.propagation _ _ _ _ &x3
+              (Bit.conversion.binary.appending.propagation _ _ _ _ &x4
+                (Bit.conversion.binary.appending.propagation _ _ _ _ &x5
+                  (Bit.conversion.binary.appending.propagation _ _ _ _ &x6
+                    (Bit.conversion.binary.appending.propagation _ _ _ _ &x7
+                      &top)))))))).
   }
   lemma twice : forall (z : SignedBin), (10 * z = z + z)%b_signed.
   {
@@ -1518,43 +1351,36 @@ Proof.
     match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
   }
   lemma balance
-    : (unsigned_value
-        (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-          (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-        + (modulus * Bit.convert.into.b0 &x15 + modulus * Bit.convert.into.b0 &x15 + 0)
+    : (unsigned_value (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
+        + (modulus * Bit.convert.into.b0 &x7 + modulus * Bit.convert.into.b0 &x7 + 0)
         = (unsigned_value
-            (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-              (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
+            (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
           + unsigned_value
-              (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-                (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
+              (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
           + Bit.convert.into.b0 &x0)
-          + modulus * Bit.convert.into.b0 &x15)%b0.
+          + modulus * Bit.convert.into.b0 &x7)%b0.
   {
     match (Bin0.addition.identity
-            (modulus * Bit.convert.into.b0 &x15
-              + modulus * Bit.convert.into.b0 &x15)%b0)
+            (modulus * Bit.convert.into.b0 &x7
+              + modulus * Bit.convert.into.b0 &x7)%b0)
     with | _ unit end.
     leibniz
       &unit,
       (&doubled
         (unsigned_value
-          (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-            (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))),
+          (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))),
       &split,
       (Bin0.multiplication.commutativity
-        (Bit.convert.into.b0 &x15) modulus),
+        (Bit.convert.into.b0 &x7) modulus),
       (Bin0.addition.commutativity
-        (modulus * Bit.convert.into.b0 &x15)%b0
+        (modulus * Bit.convert.into.b0 &x7)%b0
         (unsigned_value
-          (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-            (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))),
+          (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))),
       (Bin0.addition.associativity
         (unsigned_value
-          (Int16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-            (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
-        (modulus * Bit.convert.into.b0 &x15)%b0
-        (modulus * Bit.convert.into.b0 &x15)%b0)
+          (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+        (modulus * Bit.convert.into.b0 &x7)%b0
+        (modulus * Bit.convert.into.b0 &x7)%b0)
       in |- *.
     quod idem est.
   }
@@ -1564,29 +1390,24 @@ Proof.
     (&twice
       (SignedBin.b0_difference
         (unsigned_value
-          (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-            (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
-        (modulus * Bit.convert.into.b0 &x15)%b0)),
+          (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
+        (modulus * Bit.convert.into.b0 &x7)%b0)),
     (SignedBin.difference.additivity
       (unsigned_value
-        (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-          (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
-      (modulus * Bit.convert.into.b0 &x15)%b0
+        (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
+      (modulus * Bit.convert.into.b0 &x7)%b0
       (unsigned_value
-        (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-          (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
-      (modulus * Bit.convert.into.b0 &x15)%b0),
+        (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
+      (modulus * Bit.convert.into.b0 &x7)%b0),
     (&embedding (Bit.convert.into.b0 &x0)),
     (SignedBin.difference.additivity
       (unsigned_value
-        (Int16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-          (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
+        (I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
         + unsigned_value
-            (Int16.introduction
-              (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
-                (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))%b0
-      (modulus * Bit.convert.into.b0 &x15
-        + modulus * Bit.convert.into.b0 &x15)%b0
+            (I8.introduction
+              (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))%b0
+      (modulus * Bit.convert.into.b0 &x7
+        + modulus * Bit.convert.into.b0 &x7)%b0
       (Bit.convert.into.b0 &x0) 0%b0)
     in |- *.
   ipso (SignedBin.difference.invariance &balance).
@@ -1649,8 +1470,7 @@ Module boundedness. (* conversion.boundedness *)
 
 (* conversion.boundedness.positive *)
 Theorem positive
-  : forall (x : Int16) (p : Bin),
-      convert.into.b_signed x = SignedBin.Positive p -> (p < 1000000000000000)%b0.
+  : forall (x : I8) (p : Bin), convert.into.b_signed x = SignedBin.Positive p -> (p < 10000000)%b0.
 Proof.
   intros x p e.
   simpl convert.into.b_signed in &e.
@@ -1694,8 +1514,7 @@ Qed.
 
 (* conversion.boundedness.negative *)
 Theorem negative
-  : forall (x : Int16) (p : Bin),
-      convert.into.b_signed x = SignedBin.Negative p -> (p <= 1000000000000000)%b0.
+  : forall (x : I8) (p : Bin), convert.into.b_signed x = SignedBin.Negative p -> (p <= 10000000)%b0.
 Proof.
   intros x p e.
   simpl convert.into.b_signed in &e.
@@ -1725,17 +1544,14 @@ Proof.
     simpl SignedBin.ramp, SignedBin.negate in &sp.
     match (Bin0.addition.identity modulus) with | left _ end.
     leibniz &left in &sp.
-    match
-      (Comparable.order.strict.trichotomy
-        (Bin0.Positive p) 1000000000000000%b0)
-    with
+    match (Comparable.order.strict.trichotomy (Bin0.Positive p) 10000000%b0) with
     | below | rest end.
     + simpl Bin0.LessOrEqual in |- *.
       ipso (disjoin _, &below).
     + match &rest with | same | above end.
       * simpl Bin0.LessOrEqual in |- *.
         ipso (disjoin &same, _).
-      * lemma double : (1000000000000000 + 1000000000000000 = modulus)%b0.
+      * lemma double : (10000000 + 10000000 = modulus)%b0.
         {
           simpl modulus, Bin0.add in |- *.
           simpl Bin.add in |- *.
@@ -1758,14 +1574,14 @@ Module retraction. (* conversion.retraction *)
 (* conversion.retraction.nonnegative *)
 Theorem nonnegative
   : forall (n : Bin0),
-      (n < 1000000000000000)%b0
+      (n < 10000000)%b0
       -> convert.into.b_signed (convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n.
 Proof.
   intros n h.
-  lemma half : (1000000000000000 < modulus)%b0.
+  lemma half : (10000000 < modulus)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists 1000000000000000%b.
+    exists 10000000%b.
     simpl modulus, Bin0.add in |- *.
     simpl Bin.add in |- *.
     simpl in |- *.
@@ -1803,15 +1619,14 @@ Qed.
 (* conversion.retraction.negative *)
 Theorem negative
   : forall (p : Bin),
-      (p <= 1000000000000000)%b0
-      -> convert.into.b_signed (convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
+      (p <= 10000000)%b0 -> convert.into.b_signed (convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
 Proof.
   intros p h.
   leibniz (conversion.signed_bin.negative &p) in |- *.
-  lemma half : (1000000000000000 < modulus)%b0.
+  lemma half : (10000000 < modulus)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists 1000000000000000%b.
+    exists 10000000%b.
     simpl modulus, Bin0.add in |- *.
     simpl Bin.add in |- *.
     simpl in |- *.
@@ -1889,7 +1704,7 @@ Proof.
     quod idem est.
   }
   leibniz &complement in |- *.
-  lemma double : (1000000000000000 + 1000000000000000 = modulus)%b0.
+  lemma double : (10000000 + 10000000 = modulus)%b0.
   {
     simpl modulus, Bin0.add in |- *.
     simpl Bin.add in |- *.
@@ -1930,16 +1745,16 @@ Module division. (* conversion.division *)
 
 (* conversion.division.positive *)
 Theorem positive
-  : forall (x : Int16) (y : Int16) (d : Bin),
-      convert.into.b_signed y = SignedBin.Positive d -> Option.map convert.into.b_signed (x /. y)%int16 = Some (x /. d)%b_signed.
+  : forall (x : I8) (y : I8) (d : Bin),
+      convert.into.b_signed y = SignedBin.Positive d -> Option.map convert.into.b_signed (x /. y)%i8 = Some (x /. d)%b_signed.
 Proof.
   intros x y d e.
   lemma origin : convert.into.b_signed (convert.from.b_signed 0%b_signed) = 0%b_signed.
   {
-    lemma nothing : (0 < 1000000000000000)%b0.
+    lemma nothing : (0 < 10000000)%b0.
     {
       simpl Bin0.LessThan in |- *.
-      exists 1000000000000000%b.
+      exists 10000000%b.
       simpl Bin0.add in |- *.
       quod idem est.
     }
@@ -1957,7 +1772,7 @@ Proof.
       + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
         ipso &origin.
       + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
-        lemma bounded : (q <= 1000000000000000)%b0.
+        lemma bounded : (q <= 10000000)%b0.
         {
           match &r with | same | smaller end.
           - leibniz &same in &b.
@@ -1984,18 +1799,18 @@ Qed.
 
 (* conversion.division.negative *)
 Theorem negative
-  : forall (x : Int16) (y : Int16) (d : Bin),
+  : forall (x : I8) (y : I8) (d : Bin),
       convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Bin.One)
-      -> Option.map convert.into.b_signed (x /. y)%int16 = Some (SignedBin.negate (x /. d)%b_signed).
+      -> ~ (convert.into.b_signed x = (-10000000)%b_signed /\ d = Bin.One)
+      -> Option.map convert.into.b_signed (x /. y)%i8 = Some (SignedBin.negate (x /. d)%b_signed).
 Proof.
   intros x y d e h.
   lemma origin : convert.into.b_signed (convert.from.b_signed 0%b_signed) = 0%b_signed.
   {
-    lemma nothing : (0 < 1000000000000000)%b0.
+    lemma nothing : (0 < 10000000)%b0.
     {
       simpl Bin0.LessThan in |- *.
-      exists 1000000000000000%b.
+      exists 10000000%b.
       simpl Bin0.add in |- *.
       quod idem est.
     }
@@ -2007,7 +1822,7 @@ Proof.
   {
     match (convert.into.b_signed &x) with | Negative p | Zero | Positive p end |- t.
     - let proof r := conversion.boundedness.negative &x &p &t.
-      lemma below : ((p /. &d) < 1000000000000000)%b0.
+      lemma below : ((p /. &d) < 10000000)%b0.
       {
         match &r with | same | smaller end.
         - match &d with | One | b0 d' | b1 d' end.
@@ -2018,7 +1833,7 @@ Proof.
             ex
               (&h
                 (conjoin
-                  (refl (-1000000000000000)%b_signed),
+                  (refl (-10000000)%b_signed),
                   (refl Bin.One)))
               quodlibet.
           + lemma differ : ~ (Bin.b0 &d' = Bin.One).
@@ -2051,7 +1866,7 @@ Proof.
       + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
         ipso &origin.
       + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
-        lemma bounded : (q <= 1000000000000000)%b0.
+        lemma bounded : (q <= 10000000)%b0.
         {
           simpl Bin0.LessOrEqual in |- *.
           ipso (disjoin _, (Comparable.order.mixed.left.transitivity &b &r)).
@@ -2067,36 +1882,31 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module hword. (* conversion.hword *)
+Module byte. (* conversion.byte *)
 
-(* conversion.hword.retraction *)
-Theorem retraction : forall (w : HWord), convert.into.hword (HWord.endian w) (convert.from.hword w) = w.
+(* conversion.byte.retraction *)
+Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
-  intros w.
-  match &w with | introduction e b0 b1 end.
-  match &e with | Little | Big end;
-    simpl convert.from.hword, convert.into.hword in |- *;
-    simpl in |- *;
-    quod idem est.
+  intros b.
+  simpl convert.into.byte, convert.from.byte in |- *.
+  quod idem est.
 Qed.
 
-(* conversion.hword.section *)
-Theorem section : forall (e : Endian) (x : Int16), convert.from.hword (convert.into.hword e x) = x.
+(* conversion.byte.section *)
+Theorem section : forall (x : I8), convert.from.byte (convert.into.byte x) = x.
 Proof.
-  intros e x.
-  match &x with | introduction b1 b0 end.
-  match &e with | Little | Big end;
-    simpl convert.from.hword, convert.into.hword in |- *;
-    simpl in |- *;
-    quod idem est.
+  intros x.
+  match &x with | introduction b end.
+  simpl convert.into.byte, convert.from.byte in |- *.
+  quod idem est.
 Qed.
 
-End hword. (* conversion.hword *)
+End byte. (* conversion.byte *)
 
 End conversion. (* conversion *)
 
-(* [Int16] as a [Signed.Width]: its operations, the laws above, and its
- * constants, 2^15, 2^16 and 3 * 2^15. The facts about fixed values are closed
+(* [I8] as a [Signed.Width]: its operations, the laws above, and its
+ * constants, 128, 256 and 384. The facts about fixed values are closed
  * computations, checked by the kernel.
  *)
 Module Width <: Signed.Width.
@@ -2136,9 +1946,9 @@ Definition sub_with_overflow := sub_with_overflow.
 Definition compare := compare.
 Definition mul := mul.
 Definition mul_with_overflow := mul_with_overflow.
-Definition half := 1000000000000000%b.
+Definition half := 10000000%b.
 Definition modulus := modulus.
-Definition beyond := 11000000000000000%b.
+Definition beyond := 110000000%b.
 
 Module order. (* Width.order *)
 
@@ -2170,7 +1980,7 @@ End order. (* Width.order *)
 
 Module conversion. (* Width.conversion *)
 
-Definition section := Int16.conversion.section.
+Definition section := I8.conversion.section.
 
 Theorem comparison
   : forall (x : T) (y : T), compare x y = SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
@@ -2179,8 +1989,8 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
-Definition addition := Int16.conversion.addition.
-Definition difference := Int16.conversion.difference.
+Definition addition := I8.conversion.addition.
+Definition difference := I8.conversion.difference.
 
 Module forward. (* Width.conversion.forward *)
 
@@ -2212,15 +2022,15 @@ End backward. (* Width.conversion.backward *)
 
 Module boundedness. (* Width.conversion.boundedness *)
 
-Definition positive := Int16.conversion.boundedness.positive.
-Definition negative := Int16.conversion.boundedness.negative.
+Definition positive := I8.conversion.boundedness.positive.
+Definition negative := I8.conversion.boundedness.negative.
 
 End boundedness. (* Width.conversion.boundedness *)
 
 Module retraction. (* Width.conversion.retraction *)
 
-Definition nonnegative := Int16.conversion.retraction.nonnegative.
-Definition negative := Int16.conversion.retraction.negative.
+Definition nonnegative := I8.conversion.retraction.nonnegative.
+Definition negative := I8.conversion.retraction.negative.
 
 End retraction. (* Width.conversion.retraction *)
 
@@ -2228,14 +2038,14 @@ End conversion. (* Width.conversion *)
 
 Module reinterpretation. (* Width.reinterpretation *)
 
-Definition boundedness := Int16.reinterpretation.boundedness.
-Definition injectivity := @Int16.reinterpretation.injectivity.
-Definition multiplication := Int16.reinterpretation.multiplication.
-Definition reduction := Int16.reinterpretation.reduction.
+Definition boundedness := I8.reinterpretation.boundedness.
+Definition injectivity := @I8.reinterpretation.injectivity.
+Definition multiplication := I8.reinterpretation.multiplication.
+Definition reduction := I8.reinterpretation.reduction.
 
 Module reduction. (* Width.reinterpretation.reduction *)
 
-Definition additivity := Int16.reinterpretation.reduction.additivity.
+Definition additivity := I8.reinterpretation.reduction.additivity.
 
 Theorem zero : convert.from.b0 Bin0.Zero = Zero.
 Proof.
@@ -2248,26 +2058,26 @@ End reinterpretation. (* Width.reinterpretation *)
 
 Module addition. (* Width.addition *)
 
-Definition associativity := Int16.addition.associativity.
-Definition commutativity := Int16.addition.commutativity.
-Definition identity := Int16.addition.identity.
-Definition inverse := Int16.addition.inverse.
+Definition associativity := I8.addition.associativity.
+Definition commutativity := I8.addition.commutativity.
+Definition identity := I8.addition.identity.
+Definition inverse := I8.addition.inverse.
 
 End addition. (* Width.addition *)
 
 Module multiplication. (* Width.multiplication *)
 
-Definition annihilation := Int16.multiplication.annihilation.
+Definition annihilation := I8.multiplication.annihilation.
 
 Module left. (* Width.multiplication.left *)
 
-Definition negation := Int16.multiplication.left.negation.
+Definition negation := I8.multiplication.left.negation.
 
 End left. (* Width.multiplication.left *)
 
 Module right. (* Width.multiplication.right *)
 
-Definition negation := Int16.multiplication.right.negation.
+Definition negation := I8.multiplication.right.negation.
 
 End right. (* Width.multiplication.right *)
 
@@ -2275,7 +2085,7 @@ End multiplication. (* Width.multiplication *)
 
 Module subtraction. (* Width.subtraction *)
 
-Definition specification := Int16.subtraction.specification.
+Definition specification := I8.subtraction.specification.
 
 End subtraction. (* Width.subtraction *)
 
@@ -2357,7 +2167,7 @@ Qed.
 Theorem positivity : (0 < convert.into.b_signed Max)%b_signed.
 Proof.
   simpl SignedBin.LessThan in |- *.
-  exists 111111111111111%b.
+  exists 1111111%b.
   ipso (refl (convert.into.b_signed Max)).
 Qed.
 
@@ -2405,70 +2215,70 @@ Instance comparable
    ; Comparable.specification := comparison.specification
    ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
-End Int16. (* Int16 *)
+End I8. (* I8 *)
 
-Abbreviation Int16 := Int16.T.
+Abbreviation I8 := I8.T.
 
-Export (notations) Int16.
+Export (notations) I8.
 
 (* A number of the type is written in decimal or hexadecimal under its
- * scope, [100%int16], [(-100)%int16] or [0x7F%int16], and a closed one prints
+ * scope, [100%i8], [(-100)%i8] or [0x7F%i8], and a closed one prints
  * in decimal.
  *)
-Number Notation Int16.T Int16.convert.from.numeral Int16.convert.into.numeral
-  : jw_int16_scope.
+Number Notation I8.T I8.convert.from.numeral I8.convert.into.numeral
+  : jw_i8_scope.
 
-(* Where an [Int16] is expected, a literal or a notation reads in this scope
- * without its [%int16].
+(* Where an [I8] is expected, a literal or a notation reads in this scope
+ * without its [%i8].
  *)
-Bind Scope jw_int16_scope with Int16.T.
+Bind Scope jw_i8_scope with I8.T.
 
-(* An [Int16] stands wherever a [SignedBin] is expected, read as its value in two's
+(* An [I8] stands wherever a [SignedBin] is expected, read as its value in two's
  * complement, and wherever an [Integer] is, through that value; each
  * conversion is printed where it happened.
  *)
-Coercion Int16.convert.into.b_signed : Int16 >-> SignedBin.
-Add Printing Coercion Int16.convert.into.b_signed.
-Coercion Int16.convert.into.integer : Int16 >-> Integer.
-Add Printing Coercion Int16.convert.into.integer.
+Coercion I8.convert.into.b_signed : I8 >-> SignedBin.
+Add Printing Coercion I8.convert.into.b_signed.
+Coercion I8.convert.into.integer : I8 >-> Integer.
+Add Printing Coercion I8.convert.into.integer.
 
-(* Declared inside [Module Int16]; an instance declared there is dropped at
+(* Declared inside [Module I8]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance Int16.comparable.
+Existing Instance I8.comparable.
 
-Instance Int16_add_monoid
-  : Monoid Int16.add Int16.Zero :=
+Instance I8_add_monoid
+  : Monoid I8.add I8.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Int16.addition.associativity |}
-   ; Monoid.identity := Int16.addition.identity |}.
+      {| Semigroup.associativity := I8.addition.associativity |}
+   ; Monoid.identity := I8.addition.identity |}.
 
-Instance Int16_mul_monoid
-  : Monoid Int16.mul Int16.One :=
+Instance I8_mul_monoid
+  : Monoid I8.mul I8.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Int16.multiplication.associativity |}
-   ; Monoid.identity := Int16.multiplication.identity |}.
+      {| Semigroup.associativity := I8.multiplication.associativity |}
+   ; Monoid.identity := I8.multiplication.identity |}.
 
-Instance Int16_add_commutative
-  : Commutative Int16.add :=
-  {| Commutative.commutativity := Int16.addition.commutativity |}.
+Instance I8_add_commutative
+  : Commutative I8.add :=
+  {| Commutative.commutativity := I8.addition.commutativity |}.
 
-Instance Int16_mul_commutative
-  : Commutative Int16.mul :=
-  {| Commutative.commutativity := Int16.multiplication.commutativity |}.
+Instance I8_mul_commutative
+  : Commutative I8.mul :=
+  {| Commutative.commutativity := I8.multiplication.commutativity |}.
 
-Instance Int16_add_group
-  : Group Int16.add Int16.Zero Int16.negate :=
-  {| Group.monoid := Int16_add_monoid
-   ; Group.inverse := Int16.addition.inverse |}.
+Instance I8_add_group
+  : Group I8.add I8.Zero I8.negate :=
+  {| Group.monoid := I8_add_monoid
+   ; Group.inverse := I8.addition.inverse |}.
 
-Instance Int16_add_abelian_group
-  : AbelianGroup Int16.add Int16.Zero Int16.negate :=
-  {| AbelianGroup.group := Int16_add_group
-   ; AbelianGroup.commutative := Int16_add_commutative |}.
+Instance I8_add_abelian_group
+  : AbelianGroup I8.add I8.Zero I8.negate :=
+  {| AbelianGroup.group := I8_add_group
+   ; AbelianGroup.commutative := I8_add_commutative |}.
 
-Instance Int16_ring
-  : Ring Int16.add Int16.Zero Int16.negate Int16.mul Int16.One :=
-  {| Ring.abelian_group := Int16_add_abelian_group
-   ; Ring.monoid := Int16_mul_monoid
-   ; Ring.distributivity := Int16.multiplication.distributivity.over.addition |}.
+Instance I8_ring
+  : Ring I8.add I8.Zero I8.negate I8.mul I8.One :=
+  {| Ring.abelian_group := I8_add_abelian_group
+   ; Ring.monoid := I8_mul_monoid
+   ; Ring.distributivity := I8.multiplication.distributivity.over.addition |}.

@@ -64,37 +64,37 @@ Delimit Scope jw_bit_scope with bit.
 Declare Scope jw_byte_scope.
 Delimit Scope jw_byte_scope with byte.
 
-(* The [UInt8] arithmetic, delimited but not opened. *)
-Declare Scope jw_uint8_scope.
-Delimit Scope jw_uint8_scope with uint8.
+(* The [U8] arithmetic, delimited but not opened. *)
+Declare Scope jw_u8_scope.
+Delimit Scope jw_u8_scope with u8.
 
-(* The [Int8] arithmetic, delimited but not opened. *)
-Declare Scope jw_int8_scope.
-Delimit Scope jw_int8_scope with int8.
+(* The [I8] arithmetic, delimited but not opened. *)
+Declare Scope jw_i8_scope.
+Delimit Scope jw_i8_scope with i8.
 
-(* The [UInt16] arithmetic, delimited but not opened. *)
-Declare Scope jw_uint16_scope.
-Delimit Scope jw_uint16_scope with uint16.
+(* The [U16] arithmetic, delimited but not opened. *)
+Declare Scope jw_u16_scope.
+Delimit Scope jw_u16_scope with u16.
 
-(* The [Int16] arithmetic, delimited but not opened. *)
-Declare Scope jw_int16_scope.
-Delimit Scope jw_int16_scope with int16.
+(* The [I16] arithmetic, delimited but not opened. *)
+Declare Scope jw_i16_scope.
+Delimit Scope jw_i16_scope with i16.
 
-(* The [UInt32] arithmetic, delimited but not opened. *)
-Declare Scope jw_uint32_scope.
-Delimit Scope jw_uint32_scope with uint32.
+(* The [U32] arithmetic, delimited but not opened. *)
+Declare Scope jw_u32_scope.
+Delimit Scope jw_u32_scope with u32.
 
-(* The [Int32] arithmetic, delimited but not opened. *)
-Declare Scope jw_int32_scope.
-Delimit Scope jw_int32_scope with int32.
+(* The [I32] arithmetic, delimited but not opened. *)
+Declare Scope jw_i32_scope.
+Delimit Scope jw_i32_scope with i32.
 
-(* The [UInt64] arithmetic, delimited but not opened. *)
-Declare Scope jw_uint64_scope.
-Delimit Scope jw_uint64_scope with uint64.
+(* The [U64] arithmetic, delimited but not opened. *)
+Declare Scope jw_u64_scope.
+Delimit Scope jw_u64_scope with u64.
 
-(* The [Int64] arithmetic, delimited but not opened. *)
-Declare Scope jw_int64_scope.
-Delimit Scope jw_int64_scope with int64.
+(* The [I64] arithmetic, delimited but not opened. *)
+Declare Scope jw_i64_scope.
+Delimit Scope jw_i64_scope with i64.
 
 (* The arithmetic of the width that [Signed.Laws] takes, delimited but not
  * opened.
@@ -180,15 +180,15 @@ Delimit Scope jw_ascii_scope with ac.
 Declare Scope jw_ascii_str_scope.
 Delimit Scope jw_ascii_str_scope with a.
 
-(* [Utf8] characters, delimited but not opened: ["A"%u8c]. *)
+(* [Utf8] characters, delimited but not opened: ["A"%utf8c]. *)
 Declare Scope jw_utf8_scope.
-Delimit Scope jw_utf8_scope with u8c.
+Delimit Scope jw_utf8_scope with utf8c.
 
 (* [Utf8Str] strings and their operations, delimited but not opened:
- * [("ab" ++ "c")%u8].
+ * [("ab" ++ "c")%utf8].
  *)
 Declare Scope jw_utf8_str_scope.
-Delimit Scope jw_utf8_str_scope with u8.
+Delimit Scope jw_utf8_str_scope with utf8.
 
 (* One scope per numeral type, delimited but not opened, so that [+] and [*]
   name that type's operations only under its delimiter: [(m + n)%n],

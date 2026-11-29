@@ -12,7 +12,7 @@ From JW Require Import Tactics.Witness.
  * [convert.into.b0], a value below it: its operations, and the facts about
  * that value that every width proves. Each [Parameter] is a field, not an
  * axiom. The operations are [Inline]: a width that includes [Laws] gets laws
- * stated with its own operations, such as [UInt8.add], so [leibniz] can
+ * stated with its own operations, such as [U8.add], so [leibniz] can
  * rewrite with them.
  *)
 Module Type Width.

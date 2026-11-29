@@ -12,7 +12,7 @@ From JW Require Import Data.Discernible.
 From JW Require Import Data.Literal.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.Unsigned.UInt32.
+From JW Require Import Data.Machine.Unsigned.U32.
 From JW Require Import Data.Option.
 From JW Require Import Data.Text.Ascii.
 From JW Require Import Data.Text.SourceByte.
@@ -138,11 +138,11 @@ Local Open Scope jw_list_scope.
  * past: 0xxxxxxx gives xxxxxxx, 110xxxxx 10yyyyyy gives xxxxxyyyyyy, and so on
  * to four bytes; any other number of bytes gives 0.
  *)
-(* [List Byte -> UInt32] *)
+(* [List Byte -> U32] *)
 Definition decode := fun (l : List Byte) .
   match l with
   | Byte.introduction _ a6 a5 a4 a3 a2 a1 a0 :: [] =>
-      UInt32.introduction
+      U32.introduction
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction 0 0 0 0 0 0 0 0)
@@ -150,7 +150,7 @@ Definition decode := fun (l : List Byte) .
   | Byte.introduction _ _ _ a10 a9 a8 a7 a6
     :: Byte.introduction _ _ a5 a4 a3 a2 a1 a0
     :: [] =>
-      UInt32.introduction
+      U32.introduction
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction 0 0 0 0 0 a10 a9 a8)
@@ -159,7 +159,7 @@ Definition decode := fun (l : List Byte) .
     :: Byte.introduction _ _ a11 a10 a9 a8 a7 a6
     :: Byte.introduction _ _ a5 a4 a3 a2 a1 a0
     :: [] =>
-      UInt32.introduction
+      U32.introduction
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
@@ -169,28 +169,28 @@ Definition decode := fun (l : List Byte) .
     :: Byte.introduction _ _ a11 a10 a9 a8 a7 a6
     :: Byte.introduction _ _ a5 a4 a3 a2 a1 a0
     :: [] =>
-      UInt32.introduction
+      U32.introduction
         (Byte.introduction 0 0 0 0 0 0 0 0)
         (Byte.introduction 0 0 0 a20 a19 a18 a17 a16)
         (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
         (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)
-  | _ => UInt32.Zero
+  | _ => U32.Zero
   end.
 
 (* The UTF-8 bytes of a code, as few as its bits allow: one byte below 2^7,
  * two below 2^11, three below 2^16, four below 2^21, and none from 2^21 on.
  * No other rule of UTF-8 is applied, so a surrogate is written all the same.
  *)
-(* [UInt32 -> List Byte] *)
-Definition encode := fun (u : UInt32) .
+(* [U32 -> List Byte] *)
+Definition encode := fun (u : U32) .
   match u with
-  | UInt32.introduction
+  | U32.introduction
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0) =>
       Byte.introduction 0 a6 a5 a4 a3 a2 a1 a0 :: []
-  | UInt32.introduction
+  | U32.introduction
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 0 0 0 0 a10 a9 a8)
@@ -198,7 +198,7 @@ Definition encode := fun (u : UInt32) .
       Byte.introduction 1 1 0 a10 a9 a8 a7 a6
       :: Byte.introduction 1 0 a5 a4 a3 a2 a1 a0
       :: []
-  | UInt32.introduction
+  | U32.introduction
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
@@ -207,7 +207,7 @@ Definition encode := fun (u : UInt32) .
       :: Byte.introduction 1 0 a11 a10 a9 a8 a7 a6
       :: Byte.introduction 1 0 a5 a4 a3 a2 a1 a0
       :: []
-  | UInt32.introduction
+  | U32.introduction
       (Byte.introduction 0 0 0 0 0 0 0 0)
       (Byte.introduction 0 0 0 a20 a19 a18 a17 a16)
       (Byte.introduction a15 a14 a13 a12 a11 a10 a9 a8)
@@ -295,20 +295,20 @@ Definition ascii := fun (a : Ascii) .
  * U+D800 to U+DFFF, or a code past U+10FFFF, whose bytes from [encode] are
  * refused by [convert.from.bytes].
  *)
-(* [UInt32 -> Option Utf8] *)
-Definition code := fun (u : UInt32) . convert.from.bytes (encode u).
+(* [U32 -> Option Utf8] *)
+Definition code := fun (u : U32) . convert.from.bytes (encode u).
 
 End from. (* convert.from *)
 
 End convert. (* convert *)
 
 (* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
-(* [Utf8 -> UInt32] *)
+(* [Utf8 -> U32] *)
 Definition code := fun (c : Utf8) . decode (convert.into.bytes c).
 
 (* Characters are ordered by their codes. *)
 (* [Utf8 -> Utf8 -> Prop] *)
-Definition LessThan := fun (x : Utf8) (y : Utf8) . (code x < code y)%uint32.
+Definition LessThan := fun (x : Utf8) (y : Utf8) . (code x < code y)%u32.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_utf8_scope.
@@ -330,7 +330,7 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
   : jw_utf8_scope.
 
 (* [Utf8 -> Utf8 -> Comparison] *)
-Definition compare := fun (x : Utf8) (y : Utf8) . UInt32.compare (code x) (code y).
+Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (code x) (code y).
 
 (* [Utf8 -> Utf8 -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
@@ -747,7 +747,7 @@ Qed.
  * once, the code read back or no byte written.
  *)
 (* conversion.code.decoding *)
-Theorem decoding : forall (u : UInt32), ~ (encode u = []) -> decode (encode u) = u.
+Theorem decoding : forall (u : U32), ~ (encode u = []) -> decode (encode u) = u.
 Proof.
   intros u n.
   lemma all
@@ -836,7 +836,7 @@ Qed.
  *)
 (* conversion.code.inversion *)
 Theorem inversion
-  : forall (u : UInt32) (c : Utf8), convert.from.code u = Some c -> code c = u.
+  : forall (u : U32) (c : Utf8), convert.from.code u = Some c -> code c = u.
 Proof.
   intros u c h.
   simpl convert.from.code in &h.
@@ -876,7 +876,7 @@ Theorem transitivity
 Proof.
   intros x y z h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (UInt32.order.strict.transitivity &h1 &h2).
+  ipso (U32.order.strict.transitivity &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -892,7 +892,7 @@ Theorem specification
 Proof.
   intros x y.
   simpl compare, LessThan in |- *.
-  let proof s := UInt32.comparison.specification (code &x) (code &y).
+  let proof s := U32.comparison.specification (code &x) (code &y).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -909,7 +909,7 @@ Theorem antisymmetry
 Proof.
   intros x y.
   simpl compare in |- *.
-  ipso (UInt32.comparison.antisymmetry (code &x) (code &y)).
+  ipso (U32.comparison.antisymmetry (code &x) (code &y)).
 Qed.
 
 End comparison. (* comparison *)
@@ -1282,13 +1282,13 @@ Abbreviation Utf8 := Utf8.T.
 Export (notations) Utf8.
 
 (* A character is written as a string of one character under its key,
- * ["A"%u8c], and a closed one prints back so.
+ * ["A"%utf8c], and a closed one prints back so.
  *)
 String Notation Utf8.T Utf8.convert.from.source_bytes Utf8.convert.into.source_bytes
   : jw_utf8_scope.
 
 (* Where a [Utf8] is expected, a literal reads in this scope without its
- * [%u8c].
+ * [%utf8c].
  *)
 Bind Scope jw_utf8_scope with Utf8.T.
 
