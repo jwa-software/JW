@@ -20,15 +20,15 @@ Abbreviation AbelianGroup := T.
 
 Module inversion. (* inversion *)
 
-(* inversion.additivity *)
-Theorem additivity
+(* inversion.homomorphism *)
+Theorem homomorphism
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : AbelianGroup op e inv}
       (x : A) (y : A),
       inv (op x y) = op (inv x) (inv y).
 Proof.
   intros A op e inv G x y.
   leibniz
-    (Group.inversion.antidistributivity &x &y),
+    (Group.inversion.antihomomorphism &x &y),
     (Commutative.commutativity (&inv &y) (&inv &x))
     in |- *.
   quod idem est.

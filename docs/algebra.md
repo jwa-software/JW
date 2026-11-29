@@ -64,7 +64,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
   - **An equation has one solution.** `Group.solution.left a x b`: `op a x = b <-> x = op (inv a) b`. `Group.solution.right a x b`: `op x a = b <-> x = op b (inv a)`. In `Integer`, `3 + x = 5` holds exactly when `x` is `-3 + 5`, which is `2`.
   - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
   - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
-  - **The inverse of a product reverses its factors.** `Group.inversion.antidistributivity x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
+  - **The inverse of a product reverses its factors.** `Group.inversion.antihomomorphism x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
 - **What it does not say.** That the operands change places; that is `AbelianGroup`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
 
 ---
@@ -89,7 +89,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `AbelianMonoid op e` holds `Monoid op e` and `Commutative op`, and `AbelianGroup op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
 - **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`.
 - **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `AbelianGroup_abelian_monoid` gives an `AbelianMonoid op e` from every `AbelianGroup op e inv`.
-- **Laws.** `AbelianGroup.inversion.additivity x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
+- **Laws.** `AbelianGroup.inversion.homomorphism x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
 - **What it does not say.** That a second operation exists; that is `Semiring` and `Ring`.
 
 ---
