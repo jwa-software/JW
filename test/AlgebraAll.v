@@ -273,11 +273,11 @@ Definition algebra_all_delivers_group_inversion_triviality
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
       Group.inversion.triviality.
 
-Definition algebra_all_delivers_group_inversion_antihomomorphism
+Definition algebra_all_delivers_group_inversion_reversal
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       i (op x y) = op (i y) (i x)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.inversion.antihomomorphism.
+      Group.inversion.reversal.
 
 Definition algebra_all_delivers_abelian_group_inversion_homomorphism
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i)

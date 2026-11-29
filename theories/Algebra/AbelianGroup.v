@@ -28,7 +28,7 @@ Theorem homomorphism
 Proof.
   intros A op e inv G x y.
   leibniz
-    (Group.inversion.antihomomorphism &x &y),
+    (Group.inversion.reversal &x &y),
     (Commutative.commutativity (&inv &y) (&inv &x))
     in |- *.
   quod idem est.

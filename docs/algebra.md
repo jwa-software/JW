@@ -64,7 +64,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
   - **An equation has one solution.** `Group.solution.left a x b`: `op a x = b <-> x = op (inv a) b`. `Group.solution.right a x b`: `op x a = b <-> x = op b (inv a)`. In `Integer`, `3 + x = 5` holds exactly when `x` is `-3 + 5`, which is `2`.
   - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
   - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
-  - **The inverse of a product reverses its factors.** `Group.inversion.antihomomorphism x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
+  - **The inverse of a product reverses its factors.** `Group.inversion.reversal x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
 - **What it does not say.** That the operands change places; that is `AbelianGroup`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
 
 ---

@@ -183,8 +183,8 @@ Qed.
 (* [op (op x y) (op (inv y) (inv x))] is [e], so the second factor is the
  * inverse of the first.
  *)
-(* inversion.antihomomorphism *)
-Theorem antihomomorphism
+(* inversion.reversal *)
+Theorem reversal
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
       inv (op x y) = op (inv y) (inv x).
