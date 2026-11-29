@@ -11,10 +11,10 @@ The opam package is **`rocq-jw`**; its logical root is `JW`. Numbered releases a
 
 ```
 opam repository add jwa-software git+https://github.com/jwa-software/opam-repository.git
-opam install rocq-jw.0.2.0
+opam install rocq-jw.0.2.1
 ```
 
-- **An opam package of your own** depends on a version with `depends: [ "rocq-jw" {= "0.2.0"} ]`.
+- **An opam package of your own** depends on a version with `depends: [ "rocq-jw" {= "0.2.1"} ]`.
 - **The versions**, each with its commit and license, are listed in the repository's README.
 - **To follow `main`** instead of a release, pin it: `opam pin add rocq-jw git+https://github.com/jwa-software/JW.git`.
 
