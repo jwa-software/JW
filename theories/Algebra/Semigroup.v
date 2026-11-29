@@ -13,6 +13,19 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
 
 Abbreviation Semigroup := T.
 
+(* reassociation *)
+Theorem reassociation
+  : forall {A : Type} {op : A -> A -> A} {S : Semigroup op} (w : A) (x : A) (y : A) (z : A),
+      op (op w x) (op y z) = op w (op (op x y) z).
+Proof.
+  intros A op S w x y z.
+  leibniz
+    (associativity &w &x (&op &y &z)),
+    <- (associativity &x &y &z)
+    in |- *.
+  quod idem est.
+Qed.
+
 End Semigroup. (* Semigroup *)
 
 Abbreviation Semigroup := Semigroup.T.

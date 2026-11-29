@@ -919,7 +919,7 @@ Proof.
     simpl Bin0.LessThan in &upper |- *.
     match &upper with | j e end.
     leibniz (Bin0.addition.associativity &a (Bin0.saturating_sub &k &a) (Bin0.Positive &j)) in &e.
-    match (Bin0.addition.cancellation
+    match (Bin0.addition.cancellativity
             &a (Bin0.saturating_sub &k &a + Bin0.Positive &j) (weeks_in_year &y))
       with | cancel _ end.
     exists &j.

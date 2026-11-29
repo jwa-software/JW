@@ -1072,8 +1072,8 @@ Proof.
   - ipso (addition.right.inverse &x).
 Qed.
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
       (x + y = x + z -> y = z) /\ (x + y = z + y -> x = z).
 Proof.
@@ -2140,7 +2140,7 @@ Instance Bin_add_monoid
    ; Monoid.identity := SignedBin.addition.identity |}.
 
 Instance Bin_add_cancellative : Cancellative SignedBin.add :=
-  {| Cancellative.cancellation := SignedBin.addition.cancellation |}.
+  {| Cancellative.cancellativity := SignedBin.addition.cancellativity |}.
 
 Instance Bin_add_commutative : Commutative SignedBin.add :=
   {| Commutative.commutativity := SignedBin.addition.commutativity |}.

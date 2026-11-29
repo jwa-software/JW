@@ -27,6 +27,20 @@ Class T {A : Type}
 
 Abbreviation Semiring := T.
 
+(* expansion *)
+Theorem expansion
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {S : Semiring add zero mul one} (w : A) (x : A) (y : A) (z : A),
+      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z)).
+Proof.
+  intros A add zero mul one S w x y z.
+  match (distributivity (&add &y &z) &w &x) with | _ r end.
+  match (distributivity &w &y &z) with | v _ end.
+  match (distributivity &x &y &z) with | u _ end.
+  leibniz &r, &v, &u in |- *.
+  quod idem est.
+Qed.
+
 End Semiring. (* Semiring *)
 
 Abbreviation Semiring := Semiring.T.

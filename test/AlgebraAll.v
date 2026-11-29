@@ -111,3 +111,273 @@ Definition algebra_all_delivers_semiring_distributivity
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (s : Semiring add zero mul one) .
       Semiring.distributivity.
+
+Definition algebra_all_delivers_semigroup_reassociation
+  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (w : A) (x : A) (y : A) (z : A),
+      op (op w x) (op y z) = op w (op (op x y) z)
+  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) . Semigroup.reassociation.
+
+Definition algebra_all_delivers_commutative_exchange_left
+  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
+      (x : A) (y : A) (z : A),
+      op x (op y z) = op y (op x z)
+  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
+      Commutative.exchange.left.
+
+Definition algebra_all_delivers_commutative_exchange_right
+  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
+      (x : A) (y : A) (z : A),
+      op (op x y) z = op (op x z) y
+  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
+      Commutative.exchange.right.
+
+Definition algebra_all_delivers_commutative_interchange
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e)
+      (w : A) (x : A) (y : A) (z : A),
+      op (op w x) (op y z) = op (op w y) (op x z)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e) .
+      Commutative.interchange.
+
+Definition algebra_all_delivers_monoid_identity_uniqueness_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
+      (forall (x : A), op e' x = x) -> e' = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) .
+      Monoid.identity.uniqueness.left.
+
+Definition algebra_all_delivers_monoid_identity_uniqueness_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
+      (forall (x : A), op x e' = x) -> e' = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) .
+      Monoid.identity.uniqueness.right.
+
+Definition algebra_all_delivers_monoid_identity_criterion_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A),
+      op y x = x -> y = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A) .
+      Monoid.identity.criterion.left.
+
+Definition algebra_all_delivers_monoid_identity_criterion_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A),
+      op x y = x -> y = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A) .
+      Monoid.identity.criterion.right.
+
+Definition algebra_all_delivers_monoid_identity_criterion_idempotence
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A),
+      op x x = x -> x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) .
+      Monoid.identity.criterion.idempotence.
+
+Definition algebra_all_delivers_monoid_inverse_agreement
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A),
+      op y x = e -> op x z = e -> y = z
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A) .
+      Monoid.inverse.agreement.
+
+Definition algebra_all_delivers_group_inversion_left_outer
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op (i x) (op x y) = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.left.outer.
+
+Definition algebra_all_delivers_group_inversion_left_inner
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x (op (i x) y) = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.left.inner.
+
+Definition algebra_all_delivers_group_inversion_right_outer
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op (op y x) (i x) = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.right.outer.
+
+Definition algebra_all_delivers_group_inversion_right_inner
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op (op y (i x)) x = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.right.inner.
+
+Definition algebra_all_delivers_group_cancellativity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
+      (x : A) (y : A) (z : A),
+      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.cancellativity.
+
+Definition algebra_all_delivers_group_cancellative
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
+      op x x = x -> x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) .
+      Monoid.identity.criterion.idempotence.
+
+Definition algebra_all_delivers_group_solution_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
+      (a : A) (x : A) (b : A),
+      op a x = b <-> x = op (i a) b
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.solution.left.
+
+Definition algebra_all_delivers_group_solution_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
+      (a : A) (x : A) (b : A),
+      op x a = b <-> x = op b (i a)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.solution.right.
+
+Definition algebra_all_delivers_group_inversion_uniqueness_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x y = e -> x = i y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
+      Group.inversion.uniqueness.left.
+
+Definition algebra_all_delivers_group_inversion_uniqueness_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x y = e -> y = i x
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
+      Group.inversion.uniqueness.right.
+
+Definition algebra_all_delivers_group_inversion_symmetry
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x y = e <-> op y x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.symmetry.
+
+Definition algebra_all_delivers_group_inversion_involution
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
+      i (i x) = x
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.involution.
+
+Definition algebra_all_delivers_group_inversion_identity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i),
+      i e = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.identity.
+
+Definition algebra_all_delivers_group_inversion_injectivity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      i x = i y -> x = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
+      Group.inversion.injectivity.
+
+Definition algebra_all_delivers_group_inversion_triviality
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
+      i x = e <-> x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.triviality.
+
+Definition algebra_all_delivers_group_inversion_reversal
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      i (op x y) = op (i y) (i x)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.reversal.
+
+Definition algebra_all_delivers_abelian_group_inversion_homomorphism
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i)
+      (x : A) (y : A),
+      i (op x y) = op (i x) (i y)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i) .
+      AbelianGroup.inversion.homomorphism.
+
+Definition algebra_all_delivers_abelian_group_abelian_monoid
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i),
+      AbelianMonoid op e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i) . _.
+
+Definition algebra_all_delivers_semiring_expansion
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (s : Semiring add zero mul one) (w : A) (x : A) (y : A) (z : A),
+      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (s : Semiring add zero mul one) .
+      Semiring.expansion.
+
+Definition algebra_all_delivers_ring_semiring
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one)
+      (w : A) (x : A) (y : A) (z : A),
+      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Semiring.expansion.
+
+Definition algebra_all_delivers_ring_annihilation
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      mul zero x = zero /\ mul x zero = zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.annihilation.
+
+Definition algebra_all_delivers_ring_triviality
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      one = zero -> x = zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.triviality.
+
+Definition algebra_all_delivers_ring_multiplication_left_negation
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A) (y : A),
+      mul (negate x) y = negate (mul x y)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.left.negation.
+
+Definition algebra_all_delivers_ring_multiplication_right_negation
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A) (y : A),
+      mul x (negate y) = negate (mul x y)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.right.negation.
+
+Definition algebra_all_delivers_ring_multiplication_distributivity_over_difference
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one)
+      (x : A) (y : A) (z : A),
+      mul x (add y (negate z)) = add (mul x y) (negate (mul x z))
+      /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x))
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.distributivity.over.difference.
+
+Definition algebra_all_delivers_ring_multiplication_negation_double
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A) (y : A),
+      mul (negate x) (negate y) = mul x y
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.negation.double.
+
+Definition algebra_all_delivers_ring_multiplication_negation_identity
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one),
+      mul (negate one) (negate one) = one
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.negation.identity.
+
+Definition algebra_all_delivers_ring_negation_specification_left
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      negate x = mul (negate one) x
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.negation.specification.left.
+
+Definition algebra_all_delivers_ring_negation_specification_right
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      negate x = mul x (negate one)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.negation.specification.right.

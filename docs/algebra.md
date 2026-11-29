@@ -15,7 +15,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Commutative op` | -- | `commutativity` |
 | `AbelianMonoid op e` | `Monoid op e` and `Commutative op` | -- |
 | `AbelianGroup op e inv` | `Group op e inv` and `Commutative op` | -- |
-| `Cancellative op` | -- | `cancellation` |
+| `Cancellative op` | -- | `cancellativity` |
 | `Semiring add zero mul one` | `AbelianMonoid add zero` and `Monoid mul one` | `distributivity`, `annihilation` |
 | `Ring add zero negate mul one` | `AbelianGroup add zero negate` and `Monoid mul one` | `distributivity` |
 
@@ -33,6 +33,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Semigroup op` has one field, `Semigroup.associativity`: `op (op x y) z = op x (op y z)`.
 - **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well.
 - **In a proof.** `Semigroup.associativity x y z` is that equation for the operation of the goal.
+- **Laws.** `Semigroup.reassociation w x y z` regroups four operands around the middle two: `op (op w x) (op y z) = op w (op (op x y) z)`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`; and a value that `Nat0.min` leaves every number unchanged with would have to be at least every number. These two operations are semigroups and not monoids.
 
 ---
@@ -43,6 +44,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Monoid op e` holds `Semigroup op` and adds `Monoid.identity`: `op e x = x /\ op x e = x`, both sides in one field.
 - **Instances.** One type has several. `Nat0_add_monoid` is `+` with `0`, `Nat0_mul_monoid` is `*` with `1`, and `Nat0_max_monoid` is `Nat0.max` with `0`. `Bool_and_monoid` is `Bool.and` with `true`, and `Bool_or_monoid` is `Bool.or` with `false`; `Kleene3_and_monoid` and `Kleene3_or_monoid` are the same on `Kleene3`, with `Kleene3.true` and `Kleene3.false`. `List_concat_monoid` is `++` with `[]`, and `AsciiStr_concat_monoid` and `Utf8Str_concat_monoid` are `++` with `""`.
 - **In a proof.** `Monoid.identity x` gives the two equations as a conjunction.
+- **Laws.**
+  - **The identity is unique.** `Monoid.identity.uniqueness.left`: a value `e'` with `op e' x = x` for every `x` is `e`; `Monoid.identity.uniqueness.right` is the same for `op x e' = x`.
+  - **Under cancellation, one operand is enough.** With a `Cancellative op` instance as well, `Monoid.identity.criterion.left` turns `op y x = x` for a single `x` into `y = e`, and `Monoid.identity.criterion.right` does the same for `op x y = x`. `Monoid.identity.criterion.idempotence` turns `op x x = x` into `x = e`: `0` is the only `Nat0` with `0 + 0 = 0`.
+  - **Inverses agree.** `Monoid.inverse.agreement`: from `op y x = e` and `op x z = e`, `y = z`. A value that undoes `x` from the left and one that undoes it from the right are the same value.
 - **What it does not say.** That the operands change places: `("ab" ++ "c")%a` is `"abc"` and `("c" ++ "ab")%a` is `"cab"`. Nor that an operation can be undone: no `Nat0` added to `3` gives `0`.
 
 ---
@@ -53,6 +58,13 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Group op e inv` holds `Monoid op e` and adds `Group.inverse`: `op (inv x) x = e /\ op x (inv x) = e`.
 - **Instances.** `Integer_add_group` and `Rational_add_group`, with `negate`. `UInt8_add_group` and the other fixed-width integers, whose sum wraps: `UInt8.negate 1` is `255`. `Bool_xor_group`, where each value undoes itself: `Bool.xor true true` is `false`.
 - **In a proof.** `Group.inverse x` gives the two equations as a conjunction.
+- **Laws.**
+  - **An operand and its inverse side by side undo each other.** `Group.inversion.left.outer x y` is `op (inv x) (op x y) = y` and `Group.inversion.left.inner x y` is `op x (op (inv x) y) = y`; `Group.inversion.right.outer x y` is `op (op y x) (inv x) = y` and `Group.inversion.right.inner x y` is `op (op y (inv x)) x = y`. The last word says where the inverse stands.
+  - **Every group is cancellative.** `Group.cancellativity` is the field of `Cancellative`, and the instance `Group_cancellative` gives a `Cancellative op` from every `Group op e inv`.
+  - **An equation has one solution.** `Group.solution.left a x b`: `op a x = b <-> x = op (inv a) b`. `Group.solution.right a x b`: `op x a = b <-> x = op b (inv a)`. In `Integer`, `3 + x = 5` holds exactly when `x` is `-3 + 5`, which is `2`.
+  - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
+  - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
+  - **The inverse of a product reverses its factors.** `Group.inversion.reversal x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
 - **What it does not say.** That the operands change places; that is `AbelianGroup`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
 
 ---
@@ -63,6 +75,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Commutative op` has one field, `Commutative.commutativity`: `op x y = op y x`.
 - **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; and the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`.
 - **In a proof.** `Commutative.commutativity x y` is that equation for the operation of the goal.
+- **Laws.** Each one asks for a `Semigroup op` instance as well, which every `AbelianMonoid` and `AbelianGroup` gives.
+  - `Commutative.exchange.left x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
+  - `Commutative.exchange.right x y z`: `op (op x y) z = op (op x z) y`.
+  - `Commutative.interchange w x y z`: `op (op w x) (op y z) = op (op w y) (op x z)`, the medial law: `(1 + 2) + (3 + 4)` and `(1 + 3) + (2 + 4)` are both `10`.
 - **What it does not say.** Anything else. It holds no other class, so it gives neither associativity nor an identity.
 
 ---
@@ -72,18 +88,19 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The problem.** To reorder a sum of several numbers, a proof regroups and swaps, so it needs associativity and commutativity together. "Abelian" is the name for a monoid or a group whose operands change places.
 - **The class.** `AbelianMonoid op e` holds `Monoid op e` and `Commutative op`, and `AbelianGroup op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
 - **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`.
-- **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group.
-- **What it does not say.** An `AbelianGroup` instance gives no `AbelianMonoid` instance. The two classes stand side by side, and each gives `Monoid` and `Commutative` directly.
+- **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `AbelianGroup_abelian_monoid` gives an `AbelianMonoid op e` from every `AbelianGroup op e inv`.
+- **Laws.** `AbelianGroup.inversion.homomorphism x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
+- **What it does not say.** That a second operation exists; that is `Semiring` and `Ring`.
 
 ---
 
 ## Cancellative
 
 - **The problem.** From `3 + y = 3 + z`, a proof concludes `y = z`. That step is not free: `0 * 1` and `0 * 2` are both `0`, and `1` is not `2`.
-- **The class.** `Cancellative op` has one field, `Cancellative.cancellation`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
-- **Instances.** `Nat0_add_cancellative` and `Integer_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`.
-- **In a proof.** `Cancellative.cancellation x y z` gives the two implications as a conjunction.
-- **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers. A `Group` instance gives no `Cancellative` instance either; the fixed-width integers have none.
+- **The class.** `Cancellative op` has one field, `Cancellative.cancellativity`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
+- **Instances.** `Nat0_add_cancellative` and `Integer_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `UInt8` and on the other fixed-width integers cancels too.
+- **In a proof.** `Cancellative.cancellativity x y z` gives the two implications as a conjunction.
+- **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers.
 
 ---
 
@@ -93,6 +110,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Semiring add zero mul one` holds `AbelianMonoid add zero` and `Monoid mul one`. It adds `Semiring.distributivity`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Semiring.annihilation`, `mul zero x = zero /\ mul x zero = zero`.
 - **Instances.** `Nat0_semiring` and `Bin0_semiring`, the two number types that start at `0`.
 - **In a proof.** `Semiring.distributivity x y z` and `Semiring.annihilation x`. `Monoid.identity` serves both operations: the goal decides whether it is `0 + n = n` or `1 * n = n`.
+- **Laws.** `Semiring.expansion w x y z` multiplies out a product of two sums: `mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))`, so `(1 + 2) * (3 + 4)` is `3 + 4 + 6 + 8`, which is `21`.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 
 ---
@@ -102,8 +120,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `AbelianGroup add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Semiring.distributivity`.
 - **Instances.** `Integer_ring`, `Rational_ring` and `Bin_ring`. `UInt8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%uint8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
-- **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations.
-- **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places. And a `Ring` instance gives no `Semiring` instance: `Ring` has no `annihilation` field.
+- **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Semiring add zero mul one` from every `Ring`, so the laws of `Semiring` hold in every ring.
+- **Laws.**
+  - **Zero annihilates.** `Ring.annihilation x`: `mul zero x = zero /\ mul x zero = zero`. A ring does not assume it: `0 * x` is `(0 + 0) * x`, which is `0 * x + 0 * x`, and the only value equal to twice itself is `0`.
+  - **Negation passes through a product.** `Ring.multiplication.left.negation x y`: `mul (negate x) y = negate (mul x y)`, and `Ring.multiplication.right.negation x y`: `mul x (negate y) = negate (mul x y)`. `Ring.multiplication.negation.double x y`: `mul (negate x) (negate y) = mul x y`, so `-2 * -3` is `6`; `Ring.multiplication.negation.identity`: `mul (negate one) (negate one) = one`.
+  - **Negation is a product with `negate one`.** `Ring.negation.specification.left x`: `negate x = mul (negate one) x`, and `Ring.negation.specification.right x`: `negate x = mul x (negate one)`.
+  - **Distributivity over a difference.** `Ring.multiplication.distributivity.over.difference x y z`: `mul x (add y (negate z)) = add (mul x y) (negate (mul x z))`, and the same on the right, both sides in one conjunction as in `Ring.distributivity`.
+  - **A ring with `one = zero` has one value.** `Ring.triviality x` turns `one = zero` into `x = zero`.
+- **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
 
 ---
 

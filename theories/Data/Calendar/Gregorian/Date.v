@@ -1087,7 +1087,7 @@ Proof.
       {
         ipso &carry400.
       }
-      match (Bin0.addition.cancellation (n %. 400) 1 399) with | _ right end.
+      match (Bin0.addition.cancellativity (n %. 400) 1 399) with | _ right end.
       ipso (&right &shifted).
     }
     lemma y400 : y %. 400 = 0%b0.
@@ -1173,7 +1173,7 @@ Proof.
         {
           ipso &carry100.
         }
-        match (Bin0.addition.cancellation ((n %. 400) %. 100) 1 99) with | _ right end.
+        match (Bin0.addition.cancellativity ((n %. 400) %. 100) 1 99) with | _ right end.
         ipso (&right &shifted).
       }
       lemma carry100n : (n %. 100) + 1 = 100.
@@ -1262,7 +1262,7 @@ Proof.
           {
             ipso &carry4.
           }
-          match (Bin0.addition.cancellation (((n %. 400) %. 100) %. 4) 1 3)
+          match (Bin0.addition.cancellativity (((n %. 400) %. 100) %. 4) 1 3)
             with | _ right end.
           ipso (&right &shifted).
         }
@@ -1602,7 +1602,7 @@ Proof.
       simpl Bin0.LessThan in |- *.
       exists &j.
       leibniz (Bin0.addition.associativity &c &s (Bin0.Positive &j)) in &e.
-      match (Bin0.addition.cancellation &c (&s + Bin0.Positive &j) (Bin0.Positive &k))
+      match (Bin0.addition.cancellativity &c (&s + Bin0.Positive &j) (Bin0.Positive &k))
         with | left _ end.
       ipso (&left &e).
     }
@@ -2847,7 +2847,7 @@ Proof.
       (Bin0.addition.commutativity 1 k),
       <- (Bin0.addition.associativity &a k 1)
       in &e.
-    match (Bin0.addition.cancellation (&a + k) 1 &b) with | _ right end.
+    match (Bin0.addition.cancellativity (&a + k) 1 &b) with | _ right end.
     ipso (&right &e).
   }
   lemma widened
@@ -3206,7 +3206,7 @@ Proof.
       {
         ipso &carry.
       }
-      match (Bin0.addition.cancellation (n %. Weekday.days_in_week) 1 6) with | _ right end.
+      match (Bin0.addition.cancellativity (n %. Weekday.days_in_week) 1 6) with | _ right end.
       ipso (&right &shifted).
     }
     leibniz &last in |- *.
