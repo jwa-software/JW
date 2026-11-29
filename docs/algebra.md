@@ -60,7 +60,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **In a proof.** `Group.inverse x` gives the two equations as a conjunction.
 - **Laws.**
   - **An operand and its inverse side by side cancel.** `Group.cancellation.left.outer x y` is `op (inv x) (op x y) = y` and `Group.cancellation.left.inner x y` is `op x (op (inv x) y) = y`; `Group.cancellation.right.outer x y` is `op (op y x) (inv x) = y` and `Group.cancellation.right.inner x y` is `op (op y (inv x)) x = y`. The last word says where the inverse stands.
-  - **Every group is cancellative.** `Group.cancellativity` is the field of `Cancellative`, and the instance `Group_cancellative` gives a `Cancellative op` from every `Group op e inv`.
+  - **Every group is cancellative.** `Group.cancellation` is the field of `Cancellative`, and the instance `Group_cancellative` gives a `Cancellative op` from every `Group op e inv`.
   - **An equation has one solution.** `Group.solution.left a x b`: `op a x = b <-> x = op (inv a) b`. `Group.solution.right a x b`: `op x a = b <-> x = op b (inv a)`. In `Integer`, `3 + x = 5` holds exactly when `x` is `-3 + 5`, which is `2`.
   - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
   - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
@@ -78,7 +78,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **Laws.** Each one asks for a `Semigroup op` instance as well, which every `AbelianMonoid` and `AbelianGroup` gives.
   - `Commutative.exchange.left x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
   - `Commutative.exchange.right x y z`: `op (op x y) z = op (op x z) y`.
-  - `Commutative.mediality w x y z`: `op (op w x) (op y z) = op (op w y) (op x z)`, the medial law: `(1 + 2) + (3 + 4)` and `(1 + 3) + (2 + 4)` are both `10`.
+  - `Commutative.interchange w x y z`: `op (op w x) (op y z) = op (op w y) (op x z)`, the medial law: `(1 + 2) + (3 + 4)` and `(1 + 3) + (2 + 4)` are both `10`.
 - **What it does not say.** Anything else. It holds no other class, so it gives neither associativity nor an identity.
 
 ---
@@ -89,7 +89,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `AbelianMonoid op e` holds `Monoid op e` and `Commutative op`, and `AbelianGroup op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
 - **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`.
 - **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `AbelianGroup_abelian_monoid` gives an `AbelianMonoid op e` from every `AbelianGroup op e inv`.
-- **Laws.** `AbelianGroup.inversion.distributivity x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
+- **Laws.** `AbelianGroup.inversion.additivity x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
 - **What it does not say.** That a second operation exists; that is `Semiring` and `Ring`.
 
 ---

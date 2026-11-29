@@ -20,8 +20,8 @@ Abbreviation AbelianGroup := T.
 
 Module inversion. (* inversion *)
 
-(* inversion.distributivity *)
-Theorem distributivity
+(* inversion.additivity *)
+Theorem additivity
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : AbelianGroup op e inv}
       (x : A) (y : A),
       inv (op x y) = op (inv x) (inv y).

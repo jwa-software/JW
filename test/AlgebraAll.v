@@ -131,12 +131,12 @@ Definition algebra_all_delivers_commutative_exchange_right
   := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
       Commutative.exchange.right.
 
-Definition algebra_all_delivers_commutative_mediality
+Definition algebra_all_delivers_commutative_interchange
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e)
       (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op (op w y) (op x z)
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e) .
-      Commutative.mediality.
+      Commutative.interchange.
 
 Definition algebra_all_delivers_monoid_identity_uniqueness_left
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
@@ -204,12 +204,12 @@ Definition algebra_all_delivers_group_cancellation_right_inner
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
       Group.cancellation.right.inner.
 
-Definition algebra_all_delivers_group_cancellativity
+Definition algebra_all_delivers_group_cancellation
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
       (x : A) (y : A) (z : A),
       (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellativity.
+      Group.cancellation.
 
 Definition algebra_all_delivers_group_cancellative
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
@@ -279,12 +279,12 @@ Definition algebra_all_delivers_group_inversion_antidistributivity
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
       Group.inversion.antidistributivity.
 
-Definition algebra_all_delivers_abelian_group_inversion_distributivity
+Definition algebra_all_delivers_abelian_group_inversion_additivity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i)
       (x : A) (y : A),
       i (op x y) = op (i x) (i y)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i) .
-      AbelianGroup.inversion.distributivity.
+      AbelianGroup.inversion.additivity.
 
 Definition algebra_all_delivers_abelian_group_abelian_monoid
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i),

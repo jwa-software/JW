@@ -49,8 +49,8 @@ Qed.
 End exchange. (* exchange *)
 
 (* Four operands in two pairs trade their inner members: the medial law. *)
-(* mediality *)
-Theorem mediality
+(* interchange *)
+Theorem interchange
   : forall {A : Type} {op : A -> A -> A} {S : Semigroup op} {C : Commutative op}
       (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op (op w y) (op x z).
