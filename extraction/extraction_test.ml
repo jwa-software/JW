@@ -191,6 +191,34 @@ let () =
   let t = SortedSet.remove cmp (nat0 2) s in
   check "SortedSet.remove" (ints (SortedSet.Coq_convert.Coq_into.list cmp t) = [ 1; 3 ]);
   check "SortedSet.size" (int_of_nat0 (SortedSet.size cmp t) = 2);
+  let m =
+    SortedMap.insert
+      cmp
+      (nat0 2)
+      false
+      (SortedMap.insert
+         cmp
+         (nat0 3)
+         true
+         (SortedMap.insert
+            cmp
+            (nat0 1)
+            true
+            (SortedMap.insert cmp (nat0 2) true (SortedMap.empty cmp))))
+  in
+  let pairs m =
+    Stdlib.List.map
+      (fun (k, v) -> int_of_nat0 k, v)
+      (SortedMap.Coq_convert.Coq_into.list cmp m)
+  in
+  check "SortedMap.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
+  check "SortedMap.find" (SortedMap.find cmp (nat0 2) m = Some false);
+  check "SortedMap.find, absent" (SortedMap.find cmp (nat0 4) m = None);
+  check "SortedMap.contains" (SortedMap.contains cmp (nat0 3) m);
+  check "SortedMap.contains, absent" (not (SortedMap.contains cmp (nat0 4) m));
+  let n = SortedMap.remove cmp (nat0 2) m in
+  check "SortedMap.remove" (pairs n = [ 1, true; 3, true ]);
+  check "SortedMap.size" (int_of_nat0 (SortedMap.size cmp n) = 2);
   let sum =
     UInt8.add
       (UInt8.Coq_convert.Coq_from.nat0 (nat0 200))
