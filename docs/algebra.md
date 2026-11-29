@@ -58,6 +58,13 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Group op e inv` holds `Monoid op e` and adds `Group.inverse`: `op (inv x) x = e /\ op x (inv x) = e`.
 - **Instances.** `Integer_add_group` and `Rational_add_group`, with `negate`. `UInt8_add_group` and the other fixed-width integers, whose sum wraps: `UInt8.negate 1` is `255`. `Bool_xor_group`, where each value undoes itself: `Bool.xor true true` is `false`.
 - **In a proof.** `Group.inverse x` gives the two equations as a conjunction.
+- **Laws.**
+  - **An operand and its inverse side by side cancel.** `Group.cancellation.left.outer x y` is `op (inv x) (op x y) = y` and `Group.cancellation.left.inner x y` is `op x (op (inv x) y) = y`; `Group.cancellation.right.outer x y` is `op (op y x) (inv x) = y` and `Group.cancellation.right.inner x y` is `op (op y (inv x)) x = y`. The last word says where the inverse stands.
+  - **Every group is cancellative.** `Group.cancellativity` is the field of `Cancellative`, and the instance `Group_cancellative` gives a `Cancellative op` from every `Group op e inv`.
+  - **An equation has one solution.** `Group.solution.left a x b`: `op a x = b <-> x = op (inv a) b`. `Group.solution.right a x b`: `op x a = b <-> x = op b (inv a)`. In `Integer`, `3 + x = 5` holds exactly when `x` is `-3 + 5`, which is `2`.
+  - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
+  - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
+  - **The inverse of a product reverses its factors.** `Group.inversion.antidistributivity x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
 - **What it does not say.** That the operands change places; that is `AbelianGroup`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
 
 ---
@@ -81,8 +88,9 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The problem.** To reorder a sum of several numbers, a proof regroups and swaps, so it needs associativity and commutativity together. "Abelian" is the name for a monoid or a group whose operands change places.
 - **The class.** `AbelianMonoid op e` holds `Monoid op e` and `Commutative op`, and `AbelianGroup op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
 - **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`.
-- **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group.
-- **What it does not say.** An `AbelianGroup` instance gives no `AbelianMonoid` instance. The two classes stand side by side, and each gives `Monoid` and `Commutative` directly.
+- **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `AbelianGroup_abelian_monoid` gives an `AbelianMonoid op e` from every `AbelianGroup op e inv`.
+- **Laws.** `AbelianGroup.inversion.distributivity x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
+- **What it does not say.** That a second operation exists; that is `Semiring` and `Ring`.
 
 ---
 
@@ -90,9 +98,9 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** From `3 + y = 3 + z`, a proof concludes `y = z`. That step is not free: `0 * 1` and `0 * 2` are both `0`, and `1` is not `2`.
 - **The class.** `Cancellative op` has one field, `Cancellative.cancellation`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
-- **Instances.** `Nat0_add_cancellative` and `Integer_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`.
+- **Instances.** `Nat0_add_cancellative` and `Integer_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `UInt8` and on the other fixed-width integers cancels too.
 - **In a proof.** `Cancellative.cancellation x y z` gives the two implications as a conjunction.
-- **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers. A `Group` instance gives no `Cancellative` instance either; the fixed-width integers have none.
+- **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers.
 
 ---
 
