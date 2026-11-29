@@ -7,11 +7,16 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## 1. Install
 
-The package is not in the default opam repository. Pin it into your switch from GitHub:
+The opam package is **`rocq-jw`**; its logical root is `JW`. Numbered releases are in the opam repository [`jwa-software/opam-repository`](https://github.com/jwa-software/opam-repository), not in the default one. Add it to your switch once, then install a version by its number:
 
 ```
-opam pin add JW git+https://github.com/jwa-software/JW.git
+opam repository add jwa-software git+https://github.com/jwa-software/opam-repository.git
+opam install rocq-jw.0.2.0
 ```
+
+- **An opam package of your own** depends on a version with `depends: [ "rocq-jw" {= "0.2.0"} ]`.
+- **The versions**, each with its commit and license, are listed in the repository's README.
+- **To follow `main`** instead of a release, pin it: `opam pin add rocq-jw git+https://github.com/jwa-software/JW.git`.
 
 ## 2. Declare the dependency
 
