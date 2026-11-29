@@ -14,10 +14,13 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
 
 Abbreviation Commutative := T.
 
-Module exchange. (* exchange *)
+(* Inside [left] and [right] the field is written [Commutative.commutativity],
+ * so that it never reads as the law being proved.
+ *)
+Module left. (* left *)
 
-(* exchange.left *)
-Theorem left
+(* left.commutativity *)
+Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {S : Semigroup op} {C : Commutative op}
       (x : A) (y : A) (z : A),
       op x (op y z) = op y (op x z).
@@ -25,14 +28,18 @@ Proof.
   intros A op S C x y z.
   leibniz
     <- (Semigroup.associativity &x &y &z),
-    (commutativity &x &y),
+    (Commutative.commutativity &x &y),
     (Semigroup.associativity &y &x &z)
     in |- *.
   quod idem est.
 Qed.
 
-(* exchange.right *)
-Theorem right
+End left. (* left *)
+
+Module right. (* right *)
+
+(* right.commutativity *)
+Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {S : Semigroup op} {C : Commutative op}
       (x : A) (y : A) (z : A),
       op (op x y) z = op (op x z) y.
@@ -40,13 +47,13 @@ Proof.
   intros A op S C x y z.
   leibniz
     (Semigroup.associativity &x &y &z),
-    (commutativity &y &z),
+    (Commutative.commutativity &y &z),
     <- (Semigroup.associativity &x &z &y)
     in |- *.
   quod idem est.
 Qed.
 
-End exchange. (* exchange *)
+End right. (* right *)
 
 (* Four operands in two pairs trade their inner members: the medial law. *)
 (* interchange *)
@@ -58,7 +65,7 @@ Proof.
   intros A op S C w x y z.
   leibniz
     (Semigroup.associativity &w &x (&op &y &z)),
-    (exchange.left &x &y &z),
+    (left.commutativity &x &y &z),
     <- (Semigroup.associativity &w &y (&op &x &z))
     in |- *.
   quod idem est.
