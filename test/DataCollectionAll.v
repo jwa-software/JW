@@ -1129,6 +1129,34 @@ Definition data_collection_all_delivers_sorted_set_removal_size_invariance
       SortedSet.contains a s = false -> SortedSet.size (SortedSet.remove a s) = SortedSet.size s
   := @SortedSet.removal.size.invariance.
 
+Definition data_collection_all_computes_sorted_set_convert_from_list_fold
+  : SortedSet.convert.into.list
+      (SortedSet.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ SortedSet.fold
+        (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0
+        (SortedSet.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+      = 6%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_delivers_sorted_set_conversion_list_emptiness
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Comparable cmp lt),
+      @SortedSet.convert.from.list A cmp lt C []%list = SortedSet.empty cmp
+  := @SortedSet.conversion.list.emptiness.
+
+Definition data_collection_all_delivers_sorted_set_conversion_list_appending
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (l : List A) (a : A),
+      SortedSet.convert.from.list cmp (List.append l a)
+      = SortedSet.insert a (SortedSet.convert.from.list cmp l)
+  := @SortedSet.conversion.list.appending.
+
+Definition data_collection_all_delivers_sorted_set_conversion_list_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (a : A) (l : List A),
+      SortedSet.contains a (SortedSet.convert.from.list cmp l) = true <-> (l contains_member a)%list
+  := @SortedSet.conversion.list.membership.
+
 Definition data_collection_all_delivers_sorted_map
   : SortedMap Nat0.compare Bool
   := SortedMap.empty Nat0.compare.
@@ -1475,3 +1503,15 @@ Definition data_collection_all_delivers_sorted_map_mapping_keys
       (f : V -> W) (m : SortedMap cmp V),
       SortedMap.keys (SortedMap.map f m) = SortedMap.keys m
   := @SortedMap.mapping.keys.
+
+Definition data_collection_all_delivers_sorted_map_mapping_values
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (W : Type)
+      (f : V -> W) (m : SortedMap cmp V),
+      SortedMap.values (SortedMap.map f m) = List.map f (SortedMap.values m)
+  := @SortedMap.mapping.values.
+
+Definition data_collection_all_delivers_sorted_map_mapping_size
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (W : Type)
+      (f : V -> W) (m : SortedMap cmp V),
+      SortedMap.size (SortedMap.map f m) = SortedMap.size m
+  := @SortedMap.mapping.size.

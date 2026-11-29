@@ -34,26 +34,6 @@ Arguments introduction {A} {cmp} t p.
 
 Abbreviation SortedSet := T.
 
-Module convert. (* convert *)
-
-Module into. (* convert.into *)
-
-(* The tree inside. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> AVL A] *)
-Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
-  match s with
-  | SortedSet.introduction t _ => t
-  end.
-
-(* The elements in order. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
-Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
-  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl s)).
-
-End into. (* convert.into *)
-
-End convert. (* convert *)
-
 (* The set with no element. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
@@ -109,6 +89,41 @@ Definition remove
             end))
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The tree inside. *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> AVL A] *)
+Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+  match s with
+  | SortedSet.introduction t _ => t
+  end.
+
+(* The elements in order. *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
+Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl s)).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The elements of [l] inserted from the left; an element that occurs twice
+ * is held once.
+ *)
+(* [forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop},
+ *   Comparable cmp lt -> List A -> SortedSet cmp]
+ *)
+Definition list
+  := fun {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
+      {C : Comparable cmp lt} (l : List A) .
+  List.fold_left (fun (s : SortedSet cmp) (a : A) . insert a s) (empty cmp) l.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
 (* The search of [AVL.contains] on the tree inside; it needs no proof. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> SortedSet cmp -> Bool] *)
 Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : SortedSet cmp) .
@@ -118,6 +133,16 @@ Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : 
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Nat0] *)
 Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
   BinaryTree.size (AVL.convert.into.tree (convert.into.avl s)).
+
+(* [f] applied to the elements in order, the accumulator first, as
+ * [List.fold_left] takes it.
+ *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison} {B : Type},
+ *   (B -> A -> B) -> B -> SortedSet cmp -> B]
+ *)
+Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B -> A -> B)
+                    (z : B) (s : SortedSet cmp) .
+  List.fold_left f z (convert.into.list s).
 
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
@@ -134,36 +159,6 @@ Abbreviation equivalent := Discernible.equivalent.
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
 Abbreviation discern := Discernible.discern.
-
-Module conversion. (* conversion *)
-
-(* conversion.injectivity *)
-Theorem injectivity
-  : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : SortedSet cmp) (s2 : SortedSet cmp),
-      convert.into.avl s1 = convert.into.avl s2 -> s1 = s2.
-Proof.
-  intros A cmp s1 s2.
-  match &s1 with | introduction t1 p1 end.
-  match &s2 with | introduction t2 p2 end.
-  simpl convert.into.avl in |- *.
-  intro e.
-  extro &p2.
-  match &e with end.
-  intro p2.
-  ipso (congru (SortedSet.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
-Qed.
-
-(* conversion.size *)
-Theorem size
-  : forall {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp),
-      (|| convert.into.list s ||)%list = size s.
-Proof.
-  intros A cmp s.
-  match &s with | introduction t p end.
-  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
-Qed.
-
-End conversion. (* conversion *)
 
 (* emptiness *)
 Theorem emptiness
@@ -317,6 +312,141 @@ Qed.
 End size. (* removal.size *)
 
 End removal. (* removal *)
+
+Module conversion. (* conversion *)
+
+(* conversion.injectivity *)
+Theorem injectivity
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : SortedSet cmp) (s2 : SortedSet cmp),
+      convert.into.avl s1 = convert.into.avl s2 -> s1 = s2.
+Proof.
+  intros A cmp s1 s2.
+  match &s1 with | introduction t1 p1 end.
+  match &s2 with | introduction t2 p2 end.
+  simpl convert.into.avl in |- *.
+  intro e.
+  extro &p2.
+  match &e with end.
+  intro p2.
+  ipso (congru (SortedSet.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
+Qed.
+
+(* conversion.size *)
+Theorem size
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp),
+      (|| convert.into.list s ||)%list = size s.
+Proof.
+  intros A cmp s.
+  match &s with | introduction t p end.
+  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
+Qed.
+
+Module list. (* conversion.list *)
+
+(* conversion.list.emptiness *)
+Theorem emptiness
+  : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
+      {C : Comparable cmp lt},
+      @convert.from.list A cmp lt C []%list = empty cmp.
+Proof.
+  intros A cmp lt C.
+  simpl convert.from.list in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* The last element of the list is inserted last. *)
+(* conversion.list.appending *)
+Theorem appending
+  : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
+      {C : Comparable cmp lt} (l : List A) (a : A),
+      convert.from.list cmp (List.append l a) = insert a (convert.from.list cmp l).
+Proof.
+  intros A cmp lt C l a.
+  simpl convert.from.list in |- *.
+  leibniz
+    (List.appending.specification &l &a),
+    (List.folding.left.composition.over.concatenation
+      (fun (s : SortedSet &cmp) (b : &A) . insert b s) (empty &cmp) &l (&a :: [])%list)
+    in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* The fold runs over a set [s0] that stands for the elements already
+ * inserted: an element is in the end exactly when it was in [s0] or is in
+ * the rest of the list.
+ *)
+(* conversion.list.membership *)
+Theorem membership
+  : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
+      {C : Comparable cmp lt} (a : A) (l : List A),
+      contains a (convert.from.list cmp l) = true <-> (l contains_member a)%list.
+Proof.
+  intros A cmp lt C a l.
+  let ins := fun (s : SortedSet &cmp) (b : &A) . insert b s.
+  lemma general
+    : forall (k : List &A) (s0 : SortedSet &cmp),
+        contains &a (List.fold_left &ins s0 k) = true
+        <-> contains &a s0 = true \/ (k contains_member &a)%list.
+  {
+    intro k.
+    match &k with | | b k' by IH end per List.induction.
+    - intro s0.
+      simpl in |- *.
+      divide et impera.
+      + intro c.
+        ipso (disjoin &c, _).
+      + intro d.
+        match &d with | c | f end.
+        * ipso &c.
+        * ex &f quodlibet.
+    - intro s0.
+      lemma step
+        : List.fold_left &ins &s0 (&b :: &k')%list = List.fold_left &ins (&ins &s0 &b) &k'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz &step in |- *.
+      let proof i := &IH (&ins &s0 &b).
+      let proof m := insertion.membership &b &a &s0.
+      divide et impera.
+      + intro c.
+        modus aequans &i, &c |- d.
+        match &d with | c1 | c2 end.
+        * modus aequans &m, &c1 |- e.
+          match &e with | e1 | e2 end.
+          -- ipso (disjoin _, (disjoin &e1, _)).
+          -- ipso (disjoin &e2, _).
+        * ipso (disjoin _, (disjoin _, &c2)).
+      + intro d.
+        match &d with | c0 | d' end.
+        * modus aequans &m, (disjoin _, &c0) |- c1.
+          ipso (modus aequans &i, (disjoin &c1, _)).
+        * match &d' with | e | ck end.
+          -- modus aequans &m, (disjoin &e, _) |- c1.
+            ipso (modus aequans &i, (disjoin &c1, _)).
+          -- ipso (modus aequans &i, (disjoin _, &ck)).
+  }
+  simpl convert.from.list in |- *.
+  let &ins in |- *.
+  let proof g := &general &l (empty &cmp).
+  let proof ce := SortedSet.emptiness &cmp &a.
+  divide et impera.
+  - intro c.
+    modus aequans &g, &c |- d.
+    match &d with | c0 | cl end.
+    + leibniz &ce in &c0.
+      ex &c0 quodlibet.
+    + ipso &cl.
+  - intro cl.
+    ipso (modus aequans &g, (disjoin _, &cl)).
+Qed.
+
+End list. (* conversion.list *)
+
+End conversion. (* conversion *)
 
 Module test. (* test *)
 
