@@ -191,6 +191,11 @@ let () =
   let t = SortedSet.remove cmp (nat0 2) s in
   check "SortedSet.remove" (ints (SortedSet.Coq_convert.Coq_into.list cmp t) = [ 1; 3 ]);
   check "SortedSet.size" (int_of_nat0 (SortedSet.size cmp t) = 2);
+  let u = SortedSet.Coq_convert.Coq_from.list cmp [ nat0 3; nat0 1; nat0 3; nat0 2 ] in
+  check
+    "SortedSet.convert.from.list"
+    (ints (SortedSet.Coq_convert.Coq_into.list cmp u) = [ 1; 2; 3 ]);
+  check "SortedSet.fold" (int_of_nat0 (SortedSet.fold cmp Nat0.add (nat0 0) u) = 6);
   let m =
     SortedMap.insert
       cmp
@@ -227,6 +232,8 @@ let () =
   let negated = SortedMap.map cmp not m in
   check "SortedMap.map" (SortedMap.find cmp (nat0 2) negated = Some true);
   check "SortedMap.map, the keys" (ints (SortedMap.keys cmp negated) = [ 1; 2; 3 ]);
+  check "SortedMap.map, the values" (SortedMap.values cmp negated = [ false; true; false ]);
+  check "SortedMap.map, the size" (int_of_nat0 (SortedMap.size cmp negated) = 3);
   let sum =
     UInt8.add
       (UInt8.Coq_convert.Coq_from.nat0 (nat0 200))
