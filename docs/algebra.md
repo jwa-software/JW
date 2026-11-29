@@ -110,6 +110,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Semiring add zero mul one` holds `AbelianMonoid add zero` and `Monoid mul one`. It adds `Semiring.distributivity`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Semiring.annihilation`, `mul zero x = zero /\ mul x zero = zero`.
 - **Instances.** `Nat0_semiring` and `Bin0_semiring`, the two number types that start at `0`.
 - **In a proof.** `Semiring.distributivity x y z` and `Semiring.annihilation x`. `Monoid.identity` serves both operations: the goal decides whether it is `0 + n = n` or `1 * n = n`.
+- **Laws.** `Semiring.expansion w x y z` multiplies out a product of two sums: `mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))`, so `(1 + 2) * (3 + 4)` is `3 + 4 + 6 + 8`, which is `21`.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 
 ---
@@ -119,8 +120,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `AbelianGroup add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Semiring.distributivity`.
 - **Instances.** `Integer_ring`, `Rational_ring` and `Bin_ring`. `UInt8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%uint8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
-- **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations.
-- **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places. And a `Ring` instance gives no `Semiring` instance: `Ring` has no `annihilation` field.
+- **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Semiring add zero mul one` from every `Ring`, so the laws of `Semiring` hold in every ring.
+- **Laws.**
+  - **Zero annihilates.** `Ring.annihilation x`: `mul zero x = zero /\ mul x zero = zero`. A ring does not assume it: `0 * x` is `(0 + 0) * x`, which is `0 * x + 0 * x`, and the only value equal to twice itself is `0`.
+  - **Negation passes through a product.** `Ring.multiplication.left.negation x y`: `mul (negate x) y = negate (mul x y)`, and `Ring.multiplication.right.negation x y`: `mul x (negate y) = negate (mul x y)`. `Ring.multiplication.negation.double x y`: `mul (negate x) (negate y) = mul x y`, so `-2 * -3` is `6`; `Ring.multiplication.negation.identity`: `mul (negate one) (negate one) = one`.
+  - **Negation is a product with `negate one`.** `Ring.negation.specification.left x`: `negate x = mul (negate one) x`, and `Ring.negation.specification.right x`: `negate x = mul x (negate one)`.
+  - **Distributivity over a difference.** `Ring.multiplication.distributivity.over.difference x y z`: `mul x (add y (negate z)) = add (mul x y) (negate (mul x z))`, and the same on the right, both sides in one conjunction as in `Ring.distributivity`.
+  - **A ring with `one = zero` has one value.** `Ring.triviality x` turns `one = zero` into `x = zero`.
+- **What it does not say.** That a product can be undone: no `Integer` is half of `1`. That the factors change places.
 
 ---
 
