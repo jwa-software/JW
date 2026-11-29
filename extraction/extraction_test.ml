@@ -175,65 +175,69 @@ let check name ok = if not ok then failwith ("extraction test failed: " ^ name)
 let () =
   let cmp = Nat0.compare in
   let s =
-    SortedSet.insert
+    Menge.Sorted.insert
       cmp
       (nat0 2)
-      (SortedSet.insert
+      (Menge.Sorted.insert
          cmp
          (nat0 3)
-         (SortedSet.insert cmp (nat0 1) (SortedSet.empty cmp)))
+         (Menge.Sorted.insert cmp (nat0 1) (Menge.Sorted.empty cmp)))
   in
   check
-    "SortedSet.convert.into.list"
-    (ints (SortedSet.Coq_convert.Coq_into.list cmp s) = [ 1; 2; 3 ]);
-  check "SortedSet.contains" (SortedSet.contains cmp (nat0 2) s);
-  check "SortedSet.contains, absent" (not (SortedSet.contains cmp (nat0 4) s));
-  let t = SortedSet.remove cmp (nat0 2) s in
-  check "SortedSet.remove" (ints (SortedSet.Coq_convert.Coq_into.list cmp t) = [ 1; 3 ]);
-  check "SortedSet.size" (int_of_nat0 (SortedSet.size cmp t) = 2);
-  let u = SortedSet.Coq_convert.Coq_from.list cmp [ nat0 3; nat0 1; nat0 3; nat0 2 ] in
+    "Menge.Sorted.convert.into.list"
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp s) = [ 1; 2; 3 ]);
+  check "Menge.Sorted.contains" (Menge.Sorted.contains cmp (nat0 2) s);
+  check "Menge.Sorted.contains, absent" (not (Menge.Sorted.contains cmp (nat0 4) s));
+  let t = Menge.Sorted.remove cmp (nat0 2) s in
   check
-    "SortedSet.convert.from.list"
-    (ints (SortedSet.Coq_convert.Coq_into.list cmp u) = [ 1; 2; 3 ]);
-  check "SortedSet.fold" (int_of_nat0 (SortedSet.fold cmp Nat0.add (nat0 0) u) = 6);
+    "Menge.Sorted.remove"
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp t) = [ 1; 3 ]);
+  check "Menge.Sorted.size" (int_of_nat0 (Menge.Sorted.size cmp t) = 2);
+  let u = Menge.Sorted.Coq_convert.Coq_from.list cmp [ nat0 3; nat0 1; nat0 3; nat0 2 ] in
+  check
+    "Menge.Sorted.convert.from.list"
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp u) = [ 1; 2; 3 ]);
+  check "Menge.Sorted.fold" (int_of_nat0 (Menge.Sorted.fold cmp Nat0.add (nat0 0) u) = 6);
   let m =
-    SortedMap.insert
+    Map.Sorted.insert
       cmp
       (nat0 2)
       false
-      (SortedMap.insert
+      (Map.Sorted.insert
          cmp
          (nat0 3)
          true
-         (SortedMap.insert
+         (Map.Sorted.insert
             cmp
             (nat0 1)
             true
-            (SortedMap.insert cmp (nat0 2) true (SortedMap.empty cmp))))
+            (Map.Sorted.insert cmp (nat0 2) true (Map.Sorted.empty cmp))))
   in
   let pairs m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, v)
-      (SortedMap.Coq_convert.Coq_into.list cmp m)
+      (Map.Sorted.Coq_convert.Coq_into.list cmp m)
   in
-  check "SortedMap.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
-  check "SortedMap.find" (SortedMap.find cmp (nat0 2) m = Some false);
-  check "SortedMap.find, absent" (SortedMap.find cmp (nat0 4) m = None);
-  check "SortedMap.contains" (SortedMap.contains cmp (nat0 3) m);
-  check "SortedMap.contains, absent" (not (SortedMap.contains cmp (nat0 4) m));
-  let n = SortedMap.remove cmp (nat0 2) m in
-  check "SortedMap.remove" (pairs n = [ 1, true; 3, true ]);
-  check "SortedMap.size" (int_of_nat0 (SortedMap.size cmp n) = 2);
-  check "SortedMap.keys" (ints (SortedMap.keys cmp m) = [ 1; 2; 3 ]);
-  check "SortedMap.values" (SortedMap.values cmp m = [ true; false; true ]);
+  check "Map.Sorted.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
+  check "Map.Sorted.find" (Map.Sorted.find cmp (nat0 2) m = Some false);
+  check "Map.Sorted.find, absent" (Map.Sorted.find cmp (nat0 4) m = None);
+  check "Map.Sorted.contains" (Map.Sorted.contains cmp (nat0 3) m);
+  check "Map.Sorted.contains, absent" (not (Map.Sorted.contains cmp (nat0 4) m));
+  let n = Map.Sorted.remove cmp (nat0 2) m in
+  check "Map.Sorted.remove" (pairs n = [ 1, true; 3, true ]);
+  check "Map.Sorted.size" (int_of_nat0 (Map.Sorted.size cmp n) = 2);
+  check "Map.Sorted.keys" (ints (Map.Sorted.keys cmp m) = [ 1; 2; 3 ]);
+  check "Map.Sorted.values" (Map.Sorted.values cmp m = [ true; false; true ]);
   check
-    "SortedMap.fold"
-    (int_of_nat0 (SortedMap.fold cmp (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
-  let negated = SortedMap.map cmp not m in
-  check "SortedMap.map" (SortedMap.find cmp (nat0 2) negated = Some true);
-  check "SortedMap.map, the keys" (ints (SortedMap.keys cmp negated) = [ 1; 2; 3 ]);
-  check "SortedMap.map, the values" (SortedMap.values cmp negated = [ false; true; false ]);
-  check "SortedMap.map, the size" (int_of_nat0 (SortedMap.size cmp negated) = 3);
+    "Map.Sorted.fold"
+    (int_of_nat0 (Map.Sorted.fold cmp (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
+  let negated = Map.Sorted.map cmp not m in
+  check "Map.Sorted.map" (Map.Sorted.find cmp (nat0 2) negated = Some true);
+  check "Map.Sorted.map, the keys" (ints (Map.Sorted.keys cmp negated) = [ 1; 2; 3 ]);
+  check
+    "Map.Sorted.map, the values"
+    (Map.Sorted.values cmp negated = [ false; true; false ]);
+  check "Map.Sorted.map, the size" (int_of_nat0 (Map.Sorted.size cmp negated) = 3);
   let sum =
     UInt8.add
       (UInt8.Coq_convert.Coq_from.nat0 (nat0 200))
@@ -486,16 +490,16 @@ let () =
     (match Json.coq_object j with
      | None -> check "Json.object" false
      | Some l ->
-       let m = SortedMap.Coq_convert.Coq_from.list Utf8Str.compare l in
+       let m = Map.Sorted.Coq_convert.Coq_from.list Utf8Str.compare l in
        check
-         "SortedMap.convert.from.list"
+         "Map.Sorted.convert.from.list"
          (Stdlib.List.map
             (fun (k, _) -> string_of_utf8_str k)
-            (SortedMap.Coq_convert.Coq_into.list Utf8Str.compare m)
+            (Map.Sorted.Coq_convert.Coq_into.list Utf8Str.compare m)
           = [ "a"; "b" ]);
        check
-         "SortedMap.convert.from.list, the later value"
-         (SortedMap.find Utf8Str.compare (utf8_str "b") m = Some (Json.Boolean false)))
+         "Map.Sorted.convert.from.list, the later value"
+         (Map.Sorted.find Utf8Str.compare (utf8_str "b") m = Some (Json.Boolean false)))
 ;;
 
 (* The checks of a reader of JSON text, each named after the reader [name];
