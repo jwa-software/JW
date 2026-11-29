@@ -117,19 +117,19 @@ Definition algebra_all_delivers_semigroup_reassociation
       op (op w x) (op y z) = op w (op (op x y) z)
   := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) . Semigroup.reassociation.
 
-Definition algebra_all_delivers_commutative_exchange_left
+Definition algebra_all_delivers_commutative_left_commutativity
   : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
       (x : A) (y : A) (z : A),
       op x (op y z) = op y (op x z)
   := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
-      Commutative.exchange.left.
+      Commutative.left.commutativity.
 
-Definition algebra_all_delivers_commutative_exchange_right
+Definition algebra_all_delivers_commutative_right_commutativity
   : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
       (x : A) (y : A) (z : A),
       op (op x y) z = op (op x z) y
   := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
-      Commutative.exchange.right.
+      Commutative.right.commutativity.
 
 Definition algebra_all_delivers_commutative_interchange
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e)
