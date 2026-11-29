@@ -926,6 +926,62 @@ Definition data_collection_all_computes_avl_insert_present_size
     = 1%n0
   := Identity.reflexivity _.
 
+Definition data_collection_all_computes_avl_map
+  : AVL.map (fun (n : Nat0) . (n + 1)%n0)
+      (AVL.insert Nat0.compare 2%n0 (AVL.insert Nat0.compare 1%n0 AVL.Leaf))
+    = AVL.Node AVL.Leaf 2%n0 (AVL.Node AVL.Leaf 3%n0 AVL.Leaf 1%n0) 2%n0
+  := Identity.reflexivity _.
+
+Definition data_collection_all_delivers_avl_mapping_invariance_height
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.height (AVL.map f t) = AVL.height t
+  := @AVL.mapping.invariance.height.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_construction
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.node l a r) = AVL.node (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.construction.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_rotation_right
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.rotate.right l a r) = AVL.rotate.right (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.rotation.right.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_rotation_left
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.rotate.left l a r) = AVL.rotate.left (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.rotation.left.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_balancing
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.balance l a r) = AVL.balance (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.balancing.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_extraction
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.pop (AVL.map f t) = Option.map (Product.bimap f (AVL.map f)) (AVL.pop t)
+  := @AVL.mapping.commutation.extraction.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_joining
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (r : AVL A),
+      AVL.map f (AVL.join l r) = AVL.join (AVL.map f l) (AVL.map f r)
+  := @AVL.mapping.commutation.joining.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_conversion_tree
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.convert.into.tree (AVL.map f t) = BinaryTree.map f (AVL.convert.into.tree t)
+  := @AVL.mapping.commutation.conversion.tree.
+
+Definition data_collection_all_delivers_avl_mapping_preservation_measurement
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.Measured t -> AVL.Measured (AVL.map f t)
+  := @AVL.mapping.preservation.measurement.
+
+Definition data_collection_all_delivers_avl_mapping_preservation_balance
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.Balanced t -> AVL.Balanced (AVL.map f t)
+  := @AVL.mapping.preservation.balance.
+
 Definition data_collection_all_delivers_sorted_set
   : SortedSet Nat0.compare
   := SortedSet.empty Nat0.compare.

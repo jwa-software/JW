@@ -314,6 +314,16 @@ Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AV
       end
   end.
 
+(* [map] applies [f] to every element and keeps the shape and the stored
+ * heights.
+ *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> AVL A -> AVL B] *)
+Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : AVL A) : AVL B :=
+  match t with
+  | AVL.Leaf         => AVL.Leaf
+  | AVL.Node l a r h => AVL.Node (map f l) (f a) (map f r) h
+  end.
+
 Module construction. (* construction *)
 
 (* construction.measurement *)
@@ -3848,6 +3858,239 @@ Qed.
 End size. (* removal.size *)
 
 End removal. (* removal *)
+
+(* [map] keeps every stored height, and the operations below choose their
+ * branch by heights alone, so each of them takes the same branch on a tree
+ * and on its image.
+ *)
+Module mapping. (* mapping *)
+
+Module invariance. (* mapping.invariance *)
+
+(* mapping.invariance.height *)
+Theorem height
+  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A), height (map f t) = height t.
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node l a r h end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+End invariance. (* mapping.invariance *)
+
+Module commutation. (* mapping.commutation *)
+
+(* mapping.commutation.construction *)
+Theorem construction
+  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      map f (node l a r) = node (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  simpl node in |- *.
+  simpl in |- *.
+  leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+  quod idem est.
+Qed.
+
+Module rotation. (* mapping.commutation.rotation *)
+
+(* mapping.commutation.rotation.right *)
+Theorem right
+  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      map f (rotate.right l a r) = rotate.right (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  simpl rotate.right in |- *.
+  match &l with | Leaf | Node ll b lr hl end.
+  - simpl in |- *.
+    simpl node in |- *.
+    simpl in |- *.
+    leibniz (mapping.invariance.height &f &r) in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (mapping.invariance.height &f &lr), (mapping.invariance.height &f &ll) in |- *.
+    match (Nat0.eq (height &lr) (++ (height &ll))) with | | end.
+    + match &lr with | Leaf | Node lrl c lrr hlr end.
+      * simpl in |- *.
+        simpl node in |- *.
+        simpl in |- *.
+        leibniz (mapping.invariance.height &f &r) in |- *.
+        quod idem est.
+      * simpl in |- *.
+        simpl node in |- *.
+        simpl in |- *.
+        leibniz
+          (mapping.invariance.height &f &ll), (mapping.invariance.height &f &lrl),
+          (mapping.invariance.height &f &lrr), (mapping.invariance.height &f &r)
+          in |- *.
+        quod idem est.
+    + simpl in |- *.
+      simpl node in |- *.
+      simpl in |- *.
+      leibniz
+        (mapping.invariance.height &f &ll), (mapping.invariance.height &f &lr),
+        (mapping.invariance.height &f &r)
+        in |- *.
+      quod idem est.
+Qed.
+
+(* mapping.commutation.rotation.left *)
+Theorem left
+  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      map f (rotate.left l a r) = rotate.left (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  simpl rotate.left in |- *.
+  match &r with | Leaf | Node rl b rr hr end.
+  - simpl in |- *.
+    simpl node in |- *.
+    simpl in |- *.
+    leibniz (mapping.invariance.height &f &l) in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (mapping.invariance.height &f &rl), (mapping.invariance.height &f &rr) in |- *.
+    match (Nat0.eq (height &rl) (++ (height &rr))) with | | end.
+    + match &rl with | Leaf | Node rll c rlr hrl end.
+      * simpl in |- *.
+        simpl node in |- *.
+        simpl in |- *.
+        leibniz (mapping.invariance.height &f &l) in |- *.
+        quod idem est.
+      * simpl in |- *.
+        simpl node in |- *.
+        simpl in |- *.
+        leibniz
+          (mapping.invariance.height &f &l), (mapping.invariance.height &f &rll),
+          (mapping.invariance.height &f &rlr), (mapping.invariance.height &f &rr)
+          in |- *.
+        quod idem est.
+    + simpl in |- *.
+      simpl node in |- *.
+      simpl in |- *.
+      leibniz
+        (mapping.invariance.height &f &l), (mapping.invariance.height &f &rl),
+        (mapping.invariance.height &f &rr)
+        in |- *.
+      quod idem est.
+Qed.
+
+End rotation. (* mapping.commutation.rotation *)
+
+(* mapping.commutation.balancing *)
+Theorem balancing
+  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      map f (balance l a r) = balance (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  simpl balance in |- *.
+  leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end.
+  - ipso (mapping.commutation.rotation.right &f &l &a &r).
+  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end.
+    + ipso (mapping.commutation.rotation.left &f &l &a &r).
+    + ipso (mapping.commutation.construction &f &l &a &r).
+Qed.
+
+(* mapping.commutation.extraction *)
+Theorem extraction
+  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A),
+      pop (map f t) = Option.map (Product.bimap f (map f)) (pop t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl in |- *.
+    match (pop &l) with | | p end.
+    + simpl in |- *.
+      quod idem est.
+    + match &p with | introduction m l' end.
+      simpl in |- *.
+      leibniz (mapping.commutation.balancing &f &l' &a &r) in |- *.
+      quod idem est.
+Qed.
+
+(* mapping.commutation.joining *)
+Theorem joining
+  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (r : AVL A),
+      map f (join l r) = join (map f l) (map f r).
+Proof.
+  intros A B f l r.
+  simpl join in |- *.
+  leibniz (mapping.commutation.extraction &f &r) in |- *.
+  match (pop &r) with | | p end.
+  - simpl in |- *.
+    quod idem est.
+  - match &p with | introduction m r' end.
+    simpl in |- *.
+    ipso (mapping.commutation.balancing &f &l &m &r').
+Qed.
+
+Module conversion. (* mapping.commutation.conversion *)
+
+(* mapping.commutation.conversion.tree *)
+Theorem tree
+  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A),
+      convert.into.tree (map f t) = BinaryTree.map f (convert.into.tree t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+End conversion. (* mapping.commutation.conversion *)
+
+End commutation. (* mapping.commutation *)
+
+Module preservation. (* mapping.preservation *)
+
+(* mapping.preservation.measurement *)
+Theorem measurement
+  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A), Measured t -> Measured (map f t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  - intro m.
+    simpl in |- *.
+    ipso I.
+  - intro m.
+    let proof m0 := simpl &m.
+    match &m0 with | e m' end.
+    match &m' with | ml mr end.
+    simpl in |- *.
+    leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+    ipso (conjoin &e, (conjoin (&IHl &ml), (&IHr &mr))).
+Qed.
+
+(* mapping.preservation.balance *)
+Theorem balance
+  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A), Balanced t -> Balanced (map f t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  - intro b.
+    simpl in |- *.
+    ipso I.
+  - intro b.
+    let proof b0 := simpl &b.
+    match &b0 with | e b' end.
+    match &b' with | bl br end.
+    simpl in |- *.
+    leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
+    ipso (conjoin &e, (conjoin (&IHl &bl), (&IHr &br))).
+Qed.
+
+End preservation. (* mapping.preservation *)
+
+End mapping. (* mapping *)
 
 Module test. (* test *)
 
