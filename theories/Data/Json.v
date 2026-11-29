@@ -1355,9 +1355,9 @@ Proof.
 Qed.
 
 (* The scan of the members answers what [SortedMap.find] answers in the map
- * the members make. [SortedMap.convert.from.list] inserts the members of
- * the reversed list from the right, so the proof runs over a map [m0] that
- * stands for the members already inserted.
+ * the members make. [SortedMap.convert.from.list] folds the members into a
+ * map from the left, so the proof runs over a map [m0] that stands for the
+ * members already inserted.
  *)
 (* member.projection *)
 Theorem projection
@@ -1367,11 +1367,11 @@ Theorem projection
 Proof.
   intros name l.
   let ins
-    := fun (p : Utf8Str * Json) (m : SortedMap Utf8Str.compare Json) .
+    := fun (m : SortedMap Utf8Str.compare Json) (p : Utf8Str * Json) .
         SortedMap.insert (Product.first p) (Product.second p) m.
   lemma general
     : forall (k : List (Utf8Str * Json)) (m0 : SortedMap Utf8Str.compare Json),
-        SortedMap.find &name (List.fold_right &ins m0 (List.reverse k))
+        SortedMap.find &name (List.fold_left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
           | None   => SortedMap.find &name m0
@@ -1383,16 +1383,13 @@ Proof.
       simpl in |- *.
       quod idem est.
     - intro m0.
-      lemma r : List.reverse (&p :: &k')%list = List.append (List.reverse &k') &p.
+      lemma step
+        : List.fold_left &ins &m0 (&p :: &k')%list = List.fold_left &ins (&ins &m0 &p) &k'.
       {
         simpl in |- *.
         quod idem est.
       }
-      leibniz
-        &r, (List.appending.specification (List.reverse &k') &p),
-        (List.folding.composition.over.concatenation &ins &m0 (List.reverse &k') (&p :: [])%list),
-        (&IH (List.fold_right &ins &m0 (&p :: [])%list))
-        in |- *.
+      leibniz &step, (&IH (&ins &m0 &p)) in |- *.
       lemma cons
         : member &name (Json.Object (&p :: &k')%list)
           = match member &name (Json.Object &k') with

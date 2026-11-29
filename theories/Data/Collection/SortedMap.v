@@ -694,8 +694,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The pairs of [l] inserted from the left, so that of two pairs with one
- * key the later one stands. [List.fold_right] inserts from the right, hence
- * the reversal.
+ * key the later one stands.
  *)
 (* [forall {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop},
  *   Comparable cmp lt -> List (Product K V) -> SortedMap cmp V]
@@ -703,9 +702,9 @@ Module from. (* convert.from *)
 Definition list
   := fun {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Comparable cmp lt} (l : List (Product K V)) .
-  List.fold_right
-    (fun (p : Product K V) (m : SortedMap cmp V) . insert (Product.first p) (Product.second p) m)
-    (empty cmp) (List.reverse l).
+  List.fold_left
+    (fun (m : SortedMap cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+    (empty cmp) l.
 
 End from. (* convert.from *)
 
@@ -1109,7 +1108,10 @@ Proof.
   simpl convert.from.list in |- *.
   leibniz
     (List.appending.specification &l &p),
-    (List.reversal.antidistributivity.over.concatenation &l (&p :: [])%list)
+    (List.folding.left.composition.over.concatenation
+      (fun (m : SortedMap &cmp &V) (q : Product &K &V) .
+        insert (Product.first q) (Product.second q) m)
+      (empty &cmp) &l (&p :: [])%list)
     in |- *.
   simpl in |- *.
   quod idem est.
