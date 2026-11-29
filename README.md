@@ -32,8 +32,9 @@ An opam switch holding these packages, all from the default opam repository:
 | `rocq-core` | 9.3 | The prover, and Ltac2, the language the tactics are written in |
 | `dune` | 3.21 or later | The build |
 | `ocaml` | whatever `rocq-core` asks for | The compiler both are built with |
+| `ocamlformat` | 0.30.0 | The formatting of the OCaml files, which `make fmt-check` checks |
 
-The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From a fresh opam installation:
+and opam 2.2 or later, for `make deps`. The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From a fresh opam installation:
 
 ```
 opam switch create JW ocaml-base-compiler.5.4.1
@@ -54,11 +55,11 @@ make
 | `make test` | Runs the tests that execute: the extracted OCaml on known values. CI runs it after the build. | After `make`, before committing. |
 | `opam exec -- dune build theories/Data` | Compiles one layer and the layers it depends on. | Iterating on a single layer. |
 | `make opam` | Regenerates `opam/rocq-jw.opam` from `dune-project`, rewriting it in place. | After changing a field of `dune-project` that ends up in the opam file: version, depends, synopsis, description, authors, maintainers, license, source, tags. |
-| `make fmt-check` | Prints the formatting diff of the `dune` and OCaml files without touching them; CI runs it. The OCaml files need `ocamlformat` 0.30.0, the version `.ocamlformat` pins, which `make deps` does not install. | Before committing, to see what `make fmt` would change. |
+| `make fmt-check` | Prints the formatting diff of the `dune` and OCaml files without touching them; CI runs it. The OCaml files need `ocamlformat` 0.30.0, the version `.ocamlformat` pins, which `make deps` installs. | Before committing, to see what `make fmt` would change. |
 | `make fmt` | Reformats the `dune` and OCaml files in place. `.v` files are never touched. | When `make fmt-check` reports a diff you agree with. |
 | `opam exec -- dune build @install` | Builds exactly what an opam installation of the package would build. | Before a release, as a self-check. |
 | `make clean` | Deletes `_build/`. | When a build result looks stale or inconsistent. |
-| `make deps` | Installs the dependencies declared in `opam/rocq-jw.opam` into the active switch. | Once, on a new switch. |
+| `make deps` | Installs the dependencies declared in `opam/rocq-jw.opam` into the active switch, `ocamlformat` among them. Needs opam 2.2 or later. | Once, on a new switch, and again whenever another project has changed the version of one of them. |
 
 ---
 

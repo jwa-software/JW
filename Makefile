@@ -9,7 +9,8 @@
 #   make fmt-check  report the dune files that are not formatted, changing none
 #   make clean      remove the build directory
 #   make opam       regenerate opam/rocq-jw.opam from dune-project
-#   make deps       install the build dependencies into the current opam switch
+#   make deps       install the build dependencies and ocamlformat into the
+#                   current opam switch
 #
 # Each command runs under `opam exec`, so that the dune and Rocq of the
 # active switch are used whether or not the shell has been initialised with
@@ -37,7 +38,9 @@ clean:
 opam:
 	$(OPAM_EXEC) dune build opam/rocq-jw.opam
 
-# The dependencies are those declared in the generated opam file: dune, and
-# rocq-core, which also provides Ltac2.
+# The dependencies are those declared in the generated opam file: dune,
+# rocq-core, which also provides Ltac2, and ocamlformat at the version that
+# .ocamlformat pins. ocamlformat is a development dependency, so only
+# --with-dev-setup installs it, and that flag needs opam 2.2 or later.
 deps:
-	opam install --deps-only --yes ./opam/rocq-jw.opam
+	opam install --deps-only --with-dev-setup --yes ./opam/rocq-jw.opam
