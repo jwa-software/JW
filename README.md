@@ -1,6 +1,6 @@
 <!--
 SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
-SPDX-License-Identifier: MIT
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 
 # JW
@@ -85,3 +85,12 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 - **One file per umbrella** (`DataAll.v`, `DataMachineAll.v`, ...), each importing that umbrella alone. An umbrella defines nothing, so only an import in isolation shows whether it forwards everything it should.
 - **The laws of `=` are named in full**, as `Identity.reflexivity` and `Identity.transitivity`, not as `refl` and `trans`. Those come from `Tactics.Equation`, which a data umbrella does not forward, and a notation would find the law even where the umbrella fails to.
 - **`TacticsAll.v`** checks every form of every tactic, and every refusal with `Fail`.
+
+---
+
+## License
+
+JW is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)), and is available under a **commercial license** ([`COMMERCIAL.md`](COMMERCIAL.md)).
+
+- **Free for any noncommercial purpose:** research, teaching, study and personal projects, and any use by an educational institution or a public research organization, whatever its funding. You may change JW and build on it, and your own work may take any license; the part of JW in it keeps these terms and the `Required Notice:` line at the top of [`LICENSE`](LICENSE).
+- **Commercial use needs a commercial license.** Write to [licensing@junzhewang.de](mailto:licensing@junzhewang.de).

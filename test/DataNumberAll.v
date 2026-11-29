@@ -1,5 +1,5 @@
 (* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
 (* The umbrella under guard, and nothing else that it owes a client. The one

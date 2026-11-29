@@ -1,6 +1,6 @@
 <!--
 SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
-SPDX-License-Identifier: MIT
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 
 <!-- State what changes and why. Give a change that spans several subjects one section per subject. -->

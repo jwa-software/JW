@@ -1,5 +1,5 @@
 (* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
 (* The extraction plugin ships with Rocq in [Corelib], apart from its

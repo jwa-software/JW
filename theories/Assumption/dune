@@ -1,5 +1,5 @@
 ; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
-; SPDX-License-Identifier: MIT
+; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; Axioms live only in this theory and no other theory depends on it, so
 ; Print Assumptions stays clean wherever a client does not import it. The

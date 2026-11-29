@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # NOTE: this pin is deliberate. ocamlformat refuses to run when it disagrees
 # with the installed binary, and a bump reformats the whole tree -- raise it

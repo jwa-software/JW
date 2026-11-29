@@ -7,7 +7,7 @@ description:
   "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Dialect, Core, Tactics, Algebra, Relation, Data and Assumption. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All."
 maintainer: ["Junzhe Wang <research@junzhewang.de>"]
 authors: ["Junzhe Wang"]
-license: "MIT"
+license: "PolyForm-Noncommercial-1.0.0"
 tags: ["rocq" "logpath:JW"]
 homepage: "https://github.com/jwa-software/JW"
 bug-reports: "https://github.com/jwa-software/JW/issues"

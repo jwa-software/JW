@@ -1,5 +1,5 @@
 (* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
 (* Umbrella for [JW.Data.Collection]: re-exports every collection type and

@@ -8,7 +8,7 @@
 (formatting (enabled_for dune ocaml))
 
 (source (github jwa-software/JW))
-(license MIT)
+(license PolyForm-Noncommercial-1.0.0)
 (authors "Junzhe Wang")
 (maintainers "Junzhe Wang <research@junzhewang.de>")
 
