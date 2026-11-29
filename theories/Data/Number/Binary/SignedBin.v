@@ -2139,9 +2139,6 @@ Instance Bin_add_monoid
       {| Semigroup.associativity := SignedBin.addition.associativity |}
    ; Monoid.identity := SignedBin.addition.identity |}.
 
-Instance Bin_add_cancellative : Cancellative SignedBin.add :=
-  {| Cancellative.cancellativity := SignedBin.addition.cancellativity |}.
-
 Instance Bin_add_commutative : Commutative SignedBin.add :=
   {| Commutative.commutativity := SignedBin.addition.commutativity |}.
 
