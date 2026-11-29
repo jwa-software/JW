@@ -38,8 +38,8 @@ Extract Inductive JW.Data.Result.Result.T        => "result" [ "Ok" "Error" ].
 Extract Inductive JW.Data.Collection.List.List.T => "list"   [ "[]" "(::)" ].
 
 (* Every module of [Data] that computes, into one file [JW.ml]: the proofs
- * are erased, so [SortedSet.T] and [SortedMap.T] become the [AVL.T] each
- * holds.
+ * are erased, so [SortedSet.T] and [SortedMap.T] become the [Tree.Avl.T]
+ * each holds.
  *)
 Extraction "JW.ml"
   JW.Data.Base.Bool.Bool
@@ -83,9 +83,7 @@ Extraction "JW.ml"
   JW.Data.Machine.Int64.Int64
   JW.Data.Collection.List.List
   JW.Data.Collection.NonEmptyList.NonEmptyList
-  JW.Data.Collection.BinaryTree.BinaryTree
-  JW.Data.Collection.BST.BST
-  JW.Data.Collection.AVL.AVL
+  JW.Data.Collection.Tree.Tree
   JW.Data.Collection.SortedSet.SortedSet
   JW.Data.Collection.SortedMap.SortedMap
   JW.Data.Text.SourceByte.SourceByte
