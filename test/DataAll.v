@@ -1279,21 +1279,21 @@ Definition data_all_delivers_option_discernible
       (a : Option A) (b : Option A) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
-Definition data_all_delivers_binary_tree_discernible
+Definition data_all_delivers_tree_binary_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-      (a : BinaryTree A) (b : BinaryTree A),
-      (BinaryTree.equivalent a b = true <-> a = b)
-      /\ (BinaryTree.discern a b = true <-> ~ (a = b))
+      (a : Tree.Binary A) (b : Tree.Binary A),
+      (Tree.Binary.equivalent a b = true <-> a = b)
+      /\ (Tree.Binary.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-      (a : BinaryTree A) (b : BinaryTree A) .
+      (a : Tree.Binary A) (b : Tree.Binary A) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
-Definition data_all_delivers_avl_discernible
+Definition data_all_delivers_tree_avl_discernible
   : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-      (a : AVL A) (b : AVL A),
-      (AVL.equivalent a b = true <-> a = b) /\ (AVL.discern a b = true <-> ~ (a = b))
+      (a : Tree.Avl A) (b : Tree.Avl A),
+      (Tree.Avl.equivalent a b = true <-> a = b) /\ (Tree.Avl.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
-      (a : AVL A) (b : AVL A) .
+      (a : Tree.Avl A) (b : Tree.Avl A) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
 Definition data_all_delivers_sorted_set_discernible
