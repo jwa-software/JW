@@ -8,7 +8,7 @@ From JW Require Import Core.Class.
 Module Cancellative. (* Cancellative *)
 
 Class T {A : Type} (op : A -> A -> A) : Prop :=
-  { cancellation
+  { cancellativity
     : forall (x : A) (y : A) (z : A),
       (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z) }.
 

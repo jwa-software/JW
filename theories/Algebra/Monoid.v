@@ -62,7 +62,7 @@ Proof.
     leibniz &l in |- *.
     ipso &h.
   }
-  match (Cancellative.cancellation &y &x &e) with | _ c end.
+  match (Cancellative.cancellativity &y &x &e) with | _ c end.
   ipso (&c &fact).
 Qed.
 
@@ -79,7 +79,7 @@ Proof.
     leibniz &r in |- *.
     ipso &h.
   }
-  match (Cancellative.cancellation &x &y &e) with | c _ end.
+  match (Cancellative.cancellativity &x &y &e) with | c _ end.
   ipso (&c &fact).
 Qed.
 

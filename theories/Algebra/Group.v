@@ -86,8 +86,8 @@ End right. (* cancellation.right *)
 End cancellation. (* cancellation *)
 
 (* The field of [Cancellative], so that every group is an instance of it. *)
-(* cancellation *)
-Theorem cancellation
+(* cancellativity *)
+Theorem cancellativity
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A) (z : A),
       (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z).
@@ -281,4 +281,4 @@ Instance Group_cancellative
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group op e inv -> Cancellative op :=
   fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
-    ({| Cancellative.cancellation := Group.cancellation |}).
+    ({| Cancellative.cancellativity := Group.cancellativity |}).
