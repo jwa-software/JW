@@ -180,29 +180,29 @@ Definition algebra_all_delivers_monoid_inverse_agreement
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A) .
       Monoid.inverse.agreement.
 
-Definition algebra_all_delivers_group_cancellation_left_outer
+Definition algebra_all_delivers_group_inversion_left_outer
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op (i x) (op x y) = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellation.left.outer.
+      Group.inversion.left.outer.
 
-Definition algebra_all_delivers_group_cancellation_left_inner
+Definition algebra_all_delivers_group_inversion_left_inner
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op x (op (i x) y) = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellation.left.inner.
+      Group.inversion.left.inner.
 
-Definition algebra_all_delivers_group_cancellation_right_outer
+Definition algebra_all_delivers_group_inversion_right_outer
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op (op y x) (i x) = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellation.right.outer.
+      Group.inversion.right.outer.
 
-Definition algebra_all_delivers_group_cancellation_right_inner
+Definition algebra_all_delivers_group_inversion_right_inner
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
       op (op y (i x)) x = y
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellation.right.inner.
+      Group.inversion.right.inner.
 
 Definition algebra_all_delivers_group_cancellativity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)

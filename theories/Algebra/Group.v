@@ -18,14 +18,14 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :
 
 Abbreviation Group := T.
 
+Module inversion. (* inversion *)
+
 (* An operand and its inverse, side by side, leave the other operand alone;
  * [outer] and [inner] say where the inverse stands.
  *)
-Module cancellation. (* cancellation *)
+Module left. (* inversion.left *)
 
-Module left. (* cancellation.left *)
-
-(* cancellation.left.outer *)
+(* inversion.left.outer *)
 Theorem outer
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -38,7 +38,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* cancellation.left.inner *)
+(* inversion.left.inner *)
 Theorem inner
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -51,11 +51,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* cancellation.left *)
+End left. (* inversion.left *)
 
-Module right. (* cancellation.right *)
+Module right. (* inversion.right *)
 
-(* cancellation.right.outer *)
+(* inversion.right.outer *)
 Theorem outer
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -68,7 +68,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* cancellation.right.inner *)
+(* inversion.right.inner *)
 Theorem inner
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -81,72 +81,7 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* cancellation.right *)
-
-End cancellation. (* cancellation *)
-
-(* The field of [Cancellative], so that every group is an instance of it. *)
-(* cancellativity *)
-Theorem cancellativity
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
-      (x : A) (y : A) (z : A),
-      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z).
-Proof.
-  intros A op e inv G x y z.
-  divide et impera.
-  - intro h.
-    leibniz
-      <- (cancellation.left.outer &x &y),
-      &h,
-      (cancellation.left.outer &x &z)
-      in |- *.
-    quod idem est.
-  - intro h.
-    leibniz
-      <- (cancellation.right.outer &y &x),
-      &h,
-      (cancellation.right.outer &y &z)
-      in |- *.
-    quod idem est.
-Qed.
-
-Module solution. (* solution *)
-
-(* solution.left *)
-Theorem left
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
-      (a : A) (x : A) (b : A),
-      op a x = b <-> x = op (inv a) b.
-Proof.
-  intros A op e inv G a x b.
-  divide et impera.
-  - intro h.
-    leibniz <- &h, (cancellation.left.outer &a &x) in |- *.
-    quod idem est.
-  - intro h.
-    leibniz &h in |- *.
-    ipso (cancellation.left.inner &a &b).
-Qed.
-
-(* solution.right *)
-Theorem right
-  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
-      (a : A) (x : A) (b : A),
-      op x a = b <-> x = op b (inv a).
-Proof.
-  intros A op e inv G a x b.
-  divide et impera.
-  - intro h.
-    leibniz <- &h, (cancellation.right.outer &a &x) in |- *.
-    quod idem est.
-  - intro h.
-    leibniz &h in |- *.
-    ipso (cancellation.right.inner &a &b).
-Qed.
-
-End solution. (* solution *)
-
-Module inversion. (* inversion *)
+End right. (* inversion.right *)
 
 Module uniqueness. (* inversion.uniqueness *)
 
@@ -158,7 +93,7 @@ Theorem left
       op x y = e -> x = inv y.
 Proof.
   intros A op e inv G x y h.
-  leibniz <- (cancellation.right.outer &y &x), &h in |- *.
+  leibniz <- (inversion.right.outer &y &x), &h in |- *.
   match (Monoid.identity (&inv &y)) with | i _ end.
   ipso &i.
 Qed.
@@ -171,7 +106,7 @@ Theorem right
       op x y = e -> y = inv x.
 Proof.
   intros A op e inv G x y h.
-  leibniz <- (cancellation.left.outer &x &y), &h in |- *.
+  leibniz <- (inversion.left.outer &x &y), &h in |- *.
   match (Monoid.identity (&inv &x)) with | _ i end.
   ipso &i.
 Qed.
@@ -267,6 +202,67 @@ Proof.
 Qed.
 
 End inversion. (* inversion *)
+
+(* The field of [Cancellative], so that every group is an instance of it. *)
+(* cancellativity *)
+Theorem cancellativity
+  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+      (x : A) (y : A) (z : A),
+      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z).
+Proof.
+  intros A op e inv G x y z.
+  divide et impera.
+  - intro h.
+    leibniz
+      <- (inversion.left.outer &x &y),
+      &h,
+      (inversion.left.outer &x &z)
+      in |- *.
+    quod idem est.
+  - intro h.
+    leibniz
+      <- (inversion.right.outer &y &x),
+      &h,
+      (inversion.right.outer &y &z)
+      in |- *.
+    quod idem est.
+Qed.
+
+Module solution. (* solution *)
+
+(* solution.left *)
+Theorem left
+  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+      (a : A) (x : A) (b : A),
+      op a x = b <-> x = op (inv a) b.
+Proof.
+  intros A op e inv G a x b.
+  divide et impera.
+  - intro h.
+    leibniz <- &h, (inversion.left.outer &a &x) in |- *.
+    quod idem est.
+  - intro h.
+    leibniz &h in |- *.
+    ipso (inversion.left.inner &a &b).
+Qed.
+
+(* solution.right *)
+Theorem right
+  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
+      (a : A) (x : A) (b : A),
+      op x a = b <-> x = op b (inv a).
+Proof.
+  intros A op e inv G a x b.
+  divide et impera.
+  - intro h.
+    leibniz <- &h, (inversion.right.outer &a &x) in |- *.
+    quod idem est.
+  - intro h.
+    leibniz &h in |- *.
+    ipso (inversion.right.inner &a &b).
+Qed.
+
+End solution. (* solution *)
 
 End Group. (* Group *)
 
