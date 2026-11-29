@@ -1381,3 +1381,46 @@ Definition data_collection_all_delivers_sorted_map_conversion_list_independence
       SortedMap.find j (SortedMap.convert.from.list cmp (List.append l p))
       = SortedMap.find j (SortedMap.convert.from.list cmp l)
   := @SortedMap.conversion.list.independence.
+
+Definition data_collection_all_computes_sorted_map_keys_values_fold
+  : SortedMap.keys
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ SortedMap.values
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = (true :: false :: true :: [])%list
+    /\ SortedMap.fold
+        (fun (acc : Nat0) (k : Nat0) (v : Bool) . (acc + k)%n0) 0%n0
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = 6%n0
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition data_collection_all_delivers_sorted_map_keys_order
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (m : SortedMap cmp V),
+      List.Sorted (Comparable.lt cmp) (SortedMap.keys m)
+  := @SortedMap.keys.order.
+
+Definition data_collection_all_delivers_sorted_map_keys_length
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : SortedMap cmp V),
+      (|| SortedMap.keys m ||)%list = SortedMap.size m
+  := @SortedMap.keys.length.
+
+Definition data_collection_all_delivers_sorted_map_keys_membership
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (m : SortedMap cmp V),
+      SortedMap.contains k m = true <-> (SortedMap.keys m contains_member k)%list
+  := @SortedMap.keys.membership.
+
+Definition data_collection_all_delivers_sorted_map_values_length
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : SortedMap cmp V),
+      (|| SortedMap.values m ||)%list = SortedMap.size m
+  := @SortedMap.values.length.

@@ -730,6 +730,28 @@ Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k
 Definition size := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
   BinaryTree.size (AVL.convert.into.tree (convert.into.avl m)).
 
+(* The keys in increasing order. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, SortedMap cmp V -> List K] *)
+Definition keys := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  List.map Product.first (convert.into.list m).
+
+(* The values in the order of their keys. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, SortedMap cmp V -> List V] *)
+Definition values := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  List.map Product.second (convert.into.list m).
+
+(* [f] applied to each key and its value in the order of the keys, the
+ * accumulator first, as [List.fold_left] takes it.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : Type},
+ *   (B -> K -> V -> B) -> B -> SortedMap cmp V -> B]
+ *)
+Definition fold := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : Type}
+                    (f : B -> K -> V -> B) (z : B) (m : SortedMap cmp V) .
+  List.fold_left
+    (fun (acc : B) (p : Product K V) . f acc (Product.first p) (Product.second p))
+    z (convert.into.list m).
+
 (* The same tree inside: two maps of the same pairs in trees of two shapes
  * are two values.
  *)
@@ -1145,6 +1167,97 @@ Qed.
 End list. (* conversion.list *)
 
 End conversion. (* conversion *)
+
+Module keys. (* keys *)
+
+(* keys.order *)
+Theorem order
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      List.Sorted (Comparable.lt cmp) (keys m).
+Proof.
+  intros K cmp V lt C m.
+  simpl keys in |- *.
+  ipso
+    (modus aequans
+      (List.sortedness.mapping (Comparable.lt &cmp) Product.first (convert.into.list &m)),
+      (conversion.order &m)).
+Qed.
+
+(* keys.length *)
+Theorem length
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+      (|| keys m ||)%list = size m.
+Proof.
+  intros K cmp V m.
+  simpl keys in |- *.
+  leibniz (List.mapping.preservation.length Product.first (convert.into.list &m)) in |- *.
+  ipso (conversion.size &m).
+Qed.
+
+(* A key is in the list exactly when the map holds a value at it: the pair
+ * found by [find] is a member of the tree, and a member's key is found.
+ *)
+(* keys.membership *)
+Theorem membership
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      contains k m = true <-> (keys m contains_member k)%list.
+Proof.
+  intros K cmp V lt C k m.
+  let proof o
+    : AVL.Ordered &lt (AVL.map Product.first (convert.into.avl &m)) := SortedMap.order &m.
+  let proof cs := membership.specification &k &m.
+  let proof ks := List.mapping.membership.specification Product.first &k (convert.into.list &m).
+  simpl keys in |- *.
+  divide et impera.
+  - intro c.
+    modus aequans &cs, &c |- x.
+    match &x with | introduction v e end.
+    let proof ct
+      := modus aequans (tree.search.specification &C &k &v (convert.into.avl &m) &o), &e.
+    let proof cl
+      := modus aequans
+          (BinaryTree.conversion.membership
+            (Product.introduction &k &v) (AVL.convert.into.tree (convert.into.avl &m))),
+          &ct.
+    ipso
+      (modus aequans &ks,
+        (Exists.introduction
+          (Product.introduction &k &v) (conjoin &cl, (Identity.reflexivity &k)))).
+  - intro c.
+    modus aequans &ks, &c |- x.
+    match &x with | introduction p w end.
+    match &w with | cp e end.
+    match &p with | introduction pk pv end.
+    simpl in &e.
+    leibniz <- &e in &cp.
+    let proof ct
+      := modus aequans
+          (BinaryTree.conversion.membership
+            (Product.introduction &k &pv) (AVL.convert.into.tree (convert.into.avl &m))),
+          &cp.
+    let proof f
+      := modus aequans (tree.search.specification &C &k &pv (convert.into.avl &m) &o), &ct.
+    ipso (modus aequans &cs, (Exists.introduction &pv &f)).
+Qed.
+
+End keys. (* keys *)
+
+Module values. (* values *)
+
+(* values.length *)
+Theorem length
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+      (|| values m ||)%list = size m.
+Proof.
+  intros K cmp V m.
+  simpl values in |- *.
+  leibniz (List.mapping.preservation.length Product.second (convert.into.list &m)) in |- *.
+  ipso (conversion.size &m).
+Qed.
+
+End values. (* values *)
 
 Module test. (* test *)
 
