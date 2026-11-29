@@ -5,6 +5,7 @@
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Collection.List.
+From JW Require Import Data.Collection.SortedMap.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Coproduct.
 From JW Require Import Data.Discernible.
@@ -178,6 +179,28 @@ Definition array := fun (j : Json) .
 Definition object := fun (j : Json) .
   match j with
   | Json.Object l => Some l
+  | _             => None
+  end.
+
+(* The value of the member named [name], [None] when no member has the name
+ * or [j] is no object. The members are read from the right, so that of two
+ * members with one name the later one stands.
+ *)
+(* [Utf8Str -> Json -> Option Json] *)
+Definition member := fun (name : Utf8Str) (j : Json) .
+  match j with
+  | Json.Object l =>
+      List.fold_right
+        (fun (p : Utf8Str * Json) (later : Option Json) .
+          match later with
+          | Some _ => later
+          | None   =>
+              match Utf8Str.eq name (Product.first p) with
+              | true  => Some (Product.second p)
+              | false => None
+              end
+          end)
+        None l
   | _             => None
   end.
 
@@ -1308,6 +1331,140 @@ Proof.
 Qed.
 
 End object. (* object *)
+
+Module member. (* member *)
+
+(* member.absence *)
+Theorem absence
+  : forall (name : Utf8Str) (j : Json), is_object j = false -> member name j = None.
+Proof.
+  intros name j e.
+  match &j with | | b | mantissa exponent | s | l | l end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in &e.
+    ex &e quodlibet.
+Qed.
+
+(* The scan of the members answers what [SortedMap.find] answers in the map
+ * the members make. [SortedMap.convert.from.list] inserts the members of
+ * the reversed list from the right, so the proof runs over a map [m0] that
+ * stands for the members already inserted.
+ *)
+(* member.projection *)
+Theorem projection
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)),
+      member name (Json.Object l)
+      = SortedMap.find name (SortedMap.convert.from.list Utf8Str.compare l).
+Proof.
+  intros name l.
+  let ins
+    := fun (p : Utf8Str * Json) (m : SortedMap Utf8Str.compare Json) .
+        SortedMap.insert (Product.first p) (Product.second p) m.
+  lemma general
+    : forall (k : List (Utf8Str * Json)) (m0 : SortedMap Utf8Str.compare Json),
+        SortedMap.find &name (List.fold_right &ins m0 (List.reverse k))
+        = match member &name (Json.Object k) with
+          | Some v => Some v
+          | None   => SortedMap.find &name m0
+          end.
+  {
+    intro k.
+    match &k with | | p k' by IH end per List.induction.
+    - intro m0.
+      simpl in |- *.
+      quod idem est.
+    - intro m0.
+      lemma r : List.reverse (&p :: &k')%list = List.append (List.reverse &k') &p.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &r, (List.appending.specification (List.reverse &k') &p),
+        (List.folding.composition.over.concatenation &ins &m0 (List.reverse &k') (&p :: [])%list),
+        (&IH (List.fold_right &ins &m0 (&p :: [])%list))
+        in |- *.
+      lemma cons
+        : member &name (Json.Object (&p :: &k')%list)
+          = match member &name (Json.Object &k') with
+            | Some v => Some v
+            | None   =>
+                match Utf8Str.eq &name (Product.first &p) with
+                | true  => Some (Product.second &p)
+                | false => None
+                end
+            end.
+      {
+        match (member &name (Json.Object &k')) with | | v end |- e.
+        + simpl member in &e |- *.
+          simpl in |- *.
+          leibniz &e in |- *.
+          simpl in |- *.
+          quod idem est.
+        + simpl member in &e |- *.
+          simpl in |- *.
+          leibniz &e in |- *.
+          simpl in |- *.
+          quod idem est.
+      }
+      leibniz &cons in |- *.
+      match (member &name (Json.Object &k')) with | | v end.
+      + match (Utf8Str.eq &name (Product.first &p)) with | | end |- q.
+        * let proof q'
+            := modus aequans
+                (Comparable.comparison.equality.reflection &name (Product.first &p)), &q.
+          leibniz &q' in |- *.
+          ipso (SortedMap.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
+        * let proof ne
+            := modus aequans
+                (Comparable.comparison.equality.refutation &name (Product.first &p)), &q.
+          ipso
+            (SortedMap.insertion.independence
+              &name (Product.first &p) (Product.second &p) &m0 &ne).
+      + quod idem est.
+  }
+  simpl SortedMap.convert.from.list in |- *.
+  let &ins in |- *.
+  leibniz
+    (&general &l (SortedMap.empty Utf8Str.compare)),
+    (SortedMap.emptiness Utf8Str.compare Json &name)
+    in |- *.
+  match (member &name (Json.Object &l)) with | | v end.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+(* member.retrieval *)
+Theorem retrieval
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)) (v : Json),
+      member name (Json.Object (List.append l (name, v)%prod)) = Some v.
+Proof.
+  intros name l v.
+  leibniz (member.projection &name (List.append &l (&name, &v)%prod)) in |- *.
+  ipso (SortedMap.conversion.list.retrieval Utf8Str.compare &l &name &v).
+Qed.
+
+(* member.independence *)
+Theorem independence
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)) (p : Utf8Str * Json),
+      ~ (name = Product.first p) ->
+      member name (Json.Object (List.append l p)) = member name (Json.Object l).
+Proof.
+  intros name l p ne.
+  leibniz (member.projection &name (List.append &l &p)), (member.projection &name &l) in |- *.
+  ipso (SortedMap.conversion.list.independence Utf8Str.compare &l &p &name &ne).
+Qed.
+
+End member. (* member *)
 
 Module test. (* test *)
 

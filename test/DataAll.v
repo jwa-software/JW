@@ -1545,6 +1545,39 @@ Definition data_all_delivers_json_object_specification
       Json.object j = Some l <-> j = Json.Object l
   := Json.object.specification.
 
+Definition data_all_computes_json_member
+  : Json.member "b"%u8
+      (Json.Object
+        (("a"%u8, Json.Null)%prod
+          :: ("b"%u8, Json.Boolean true)%prod
+          :: ("b"%u8, Json.Boolean false)%prod
+          :: [])%list)
+    = Some (Json.Boolean false)
+    /\ Json.member "c"%u8 data_all_delivers_json = None
+    /\ Json.member "a"%u8 (Json.Boolean true) = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition data_all_delivers_json_member_absence
+  : forall (name : Utf8Str) (j : Json), Json.is_object j = false -> Json.member name j = None
+  := Json.member.absence.
+
+Definition data_all_delivers_json_member_projection
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)),
+      Json.member name (Json.Object l)
+      = SortedMap.find name (SortedMap.convert.from.list Utf8Str.compare l)
+  := Json.member.projection.
+
+Definition data_all_delivers_json_member_retrieval
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)) (v : Json),
+      Json.member name (Json.Object (List.append l (name, v)%prod)) = Some v
+  := Json.member.retrieval.
+
+Definition data_all_delivers_json_member_independence
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)) (p : Utf8Str * Json),
+      ~ (name = Product.first p) ->
+      Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
+  := Json.member.independence.
+
 Definition data_all_delivers_json_is_null_of_null
   : Json.is_null Json.Null = true
   := Identity.reflexivity _.
