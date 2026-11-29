@@ -896,11 +896,13 @@ End mapping. (* mapping *)
 
 Module folding. (* folding *)
 
-Module composition. (* folding.composition *)
+Module right. (* folding.right *)
 
-Module over. (* folding.composition.over *)
+Module composition. (* folding.right.composition *)
 
-(* folding.composition.over.concatenation *)
+Module over. (* folding.right.composition.over *)
+
+(* folding.right.composition.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} {B : Type} (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
       fold_right f z (l1 ++ l2) = fold_right f (fold_right f z l2) l1.
@@ -914,9 +916,11 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* folding.composition.over *)
+End over. (* folding.right.composition.over *)
 
-End composition. (* folding.composition *)
+End composition. (* folding.right.composition *)
+
+End right. (* folding.right *)
 
 Module left. (* folding.left *)
 
@@ -962,7 +966,7 @@ Proof.
     simpl in |- *.
     simpl append in |- *.
     leibniz
-      (folding.composition.over.concatenation
+      (folding.right.composition.over.concatenation
         (fun (b : &A) (c : &B) . &f c b) &z (reverse &l') (&a :: []))
       in |- *.
     simpl in |- *.
