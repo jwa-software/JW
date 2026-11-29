@@ -4114,6 +4114,34 @@ Qed.
 
 End preservation. (* mapping.preservation *)
 
+(* mapping.composition *)
+Theorem composition
+  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (t : AVL A),
+      map g (map f t) = map (fun (a : A) . g (f a)) t.
+Proof.
+  intros A B C f g t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+(* mapping.extensionality *)
+Theorem extensionality
+  : forall {A : Type} {B : Type} (f : A -> B) (g : A -> B) (t : AVL A),
+      (forall (a : A), f a = g a) -> map f t = map g t.
+Proof.
+  intros A B f g t e.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr, (&e &a) in |- *.
+    quod idem est.
+Qed.
+
 End mapping. (* mapping *)
 
 Module test. (* test *)
