@@ -482,7 +482,7 @@ Proof.
   {
     simpl (~ _) in |- *.
     intro e.
-    let proof f := Option.some.injectivity (congru Bin0.to_b, &e).
+    let proof f := Option.some.injectivity (congru Bin0.convert.into.b, &e).
     ex &f quodlibet.
   }
   let proof weekday := january.weekday &y.

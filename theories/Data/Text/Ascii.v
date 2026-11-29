@@ -40,7 +40,7 @@ Definition from_byte := fun (b : Byte) . Ascii.introduction b.
 
 (* The character's code, from 0 to 255, as an unsigned byte. *)
 (* [Ascii -> UInt8] *)
-Definition code := fun (c : Ascii) . UInt8.from_byte (to_byte c).
+Definition code := fun (c : Ascii) . UInt8.convert.from.byte (to_byte c).
 
 Local Open Scope jw_list_scope.
 
@@ -227,7 +227,7 @@ Theorem injectivity : forall {x : Ascii} {y : Ascii}, code x = code y -> x = y.
 Proof.
   intros x y e.
   simpl code in &e.
-  congru UInt8.to_byte, &e |- f.
+  congru UInt8.convert.into.byte, &e |- f.
   leibniz
     (UInt8.conversion.byte.retraction (to_byte &x)),
     (UInt8.conversion.byte.retraction (to_byte &y))

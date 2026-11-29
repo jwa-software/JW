@@ -112,7 +112,7 @@ Definition data_text_all_delivers_ascii_comparable
   := Comparable.order.strict.trichotomy.
 
 Definition data_text_all_computes_ascii_code
-  : Ascii.code "A"%ac = UInt8.from_byte 0x41%byte
+  : Ascii.code "A"%ac = UInt8.convert.from.byte 0x41%byte
   := Identity.reflexivity _.
 
 Definition data_text_all_computes_ascii_compare

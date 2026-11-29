@@ -575,7 +575,7 @@ Definition data_all_delivers_integer_total_order
 
 Definition data_all_delivers_integer_embedding
   : Integer
-  := Integer.from_nat0 (Nat0.Positive Nat.One).
+  := Integer.convert.from.nat0 (Nat0.Positive Nat.One).
 
 Definition data_all_delivers_integer_eq
   : Bool
@@ -1335,7 +1335,7 @@ Definition data_all_delivers_numeral_hexadecimal_digits_test_reflection
   := Numeral.Hexadecimal.Digits.test.reflection.
 
 Definition data_all_computes_numeral_equivalent_of_one_number
-  : Numeral.Unsigned.equivalent (Bin0.to_numeral 111%b0) (Bin0.to_numeral 111%b0) = true
+  : Numeral.Unsigned.equivalent (Bin0.convert.into.numeral 111%b0) (Bin0.convert.into.numeral 111%b0) = true
   := Identity.reflexivity _.
 
 Definition data_all_computes_numeral_discern_of_two_spellings
@@ -1638,7 +1638,7 @@ Definition data_all_computes_json_equivalent_in_a_list
   := Identity.reflexivity _.
 
 Definition data_all_computes_utf8_str_from_decimal
-  : Utf8Str.from_decimal (Bin.to_decimal 1111%b) = "15"%u8
+  : Utf8Str.from_decimal (Bin.convert.into.decimal 1111%b) = "15"%u8
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_to_utf8_str
@@ -1696,8 +1696,8 @@ Definition data_all_delivers_json_reading_digits_inversion
 Definition data_all_delivers_json_reading_integer_inversion
   : forall (p : Bin) (l : List Utf8),
       Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
-      Json.read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.to_decimal p)) ++ l)%list
-      = Result.Ok (Bin.to_decimal p, l)%prod
+      Json.read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal p)) ++ l)%list
+      = Result.Ok (Bin.convert.into.decimal p, l)%prod
   := Json.reading.integer.inversion.
 
 Definition data_all_delivers_json_reading_number_inversion
@@ -1907,7 +1907,7 @@ Definition data_all_computes_json_read_string_of_escapes
 Definition data_all_computes_json_read_string_of_a_surrogate_pair
   : Result.to_option (Json.read_string (Utf8Str.to_list ("""\uD83D" ++ "\uDE00""")%u8))
     = Option.map (fun (c : Utf8) . (Utf8Str.from_list (c :: [])%list, []%list)%prod)
-        (Utf8.from_code (UInt32.from_b0 11111011000000000%b0))
+        (Utf8.from_code (UInt32.convert.from.b0 11111011000000000%b0))
   := Identity.reflexivity _.
 
 Definition data_all_computes_json_read_string_of_a_lone_surrogate

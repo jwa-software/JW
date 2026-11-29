@@ -348,9 +348,9 @@ Definition data_number_all_delivers_rational_make_invariance
 
 Definition data_number_all_delivers_rational_make_proportionality
   : forall (a : Integer) (b : Nat),
-      Integer.mul (Rational.numerator (Rational.make a b)) (Integer.from_nat b)
+      Integer.mul (Rational.numerator (Rational.make a b)) (Integer.convert.from.nat b)
       = Integer.mul a
-          (Integer.from_nat (Rational.denominator (Rational.make a b)))
+          (Integer.convert.from.nat (Rational.denominator (Rational.make a b)))
   := Rational.make.proportionality.
 
 Definition data_number_all_delivers_rational_irreducibility
@@ -371,8 +371,8 @@ Definition data_number_all_delivers_rational_extensionality
 Definition data_number_all_delivers_rational_make_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.make a b = Rational.make c d
-      <-> Integer.mul a (Integer.from_nat d)
-          = Integer.mul c (Integer.from_nat b)
+      <-> Integer.mul a (Integer.convert.from.nat d)
+          = Integer.mul c (Integer.convert.from.nat b)
   := Rational.make.characterisation.
 
 Definition data_number_all_delivers_rational_zero
@@ -396,8 +396,8 @@ Definition data_number_all_delivers_rational_make_addition_homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.add (Rational.make a b) (Rational.make c d)
       = Rational.make
-          (Integer.add (Integer.mul a (Integer.from_nat d))
-                      (Integer.mul c (Integer.from_nat b)))
+          (Integer.add (Integer.mul a (Integer.convert.from.nat d))
+                      (Integer.mul c (Integer.convert.from.nat b)))
           (Nat.mul b d)
   := Rational.make.addition.homomorphism.
 
@@ -484,9 +484,9 @@ Definition data_number_all_delivers_rational_characterisation
   : forall (x : Rational) (y : Rational),
       x = y
       <-> Integer.mul (Rational.numerator x)
-                      (Integer.from_nat (Rational.denominator y))
+                      (Integer.convert.from.nat (Rational.denominator y))
           = Integer.mul (Rational.numerator y)
-                        (Integer.from_nat (Rational.denominator x))
+                        (Integer.convert.from.nat (Rational.denominator x))
   := Rational.characterisation.
 
 Definition data_number_all_delivers_rational_order_strict_transitivity
@@ -499,8 +499,8 @@ Definition data_number_all_delivers_rational_order_strict_transitivity
 Definition data_number_all_delivers_rational_make_order_strict_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.LessThan (Rational.make a b) (Rational.make c d)
-      <-> Integer.LessThan (Integer.mul a (Integer.from_nat d))
-                          (Integer.mul c (Integer.from_nat b))
+      <-> Integer.LessThan (Integer.mul a (Integer.convert.from.nat d))
+                          (Integer.mul c (Integer.convert.from.nat b))
   := Rational.make.order.strict.characterisation.
 
 Definition data_number_all_delivers_rational_addition_order_strict_monotonicity
@@ -529,26 +529,26 @@ Definition data_number_all_delivers_rational_comparison_antisymmetry
 
 Definition data_number_all_delivers_rational_embedding_injectivity
   : forall (m : Integer) (n : Integer),
-      Rational.from_integer m = Rational.from_integer n -> m = n
+      Rational.convert.from.integer m = Rational.convert.from.integer n -> m = n
   := fun (m : Integer) (n : Integer) . @Rational.embedding.injectivity m n.
 
 Definition data_number_all_delivers_rational_embedding_addition
   : forall (m : Integer) (n : Integer),
-      Rational.from_integer (Integer.add m n)
-      = Rational.add (Rational.from_integer m) (Rational.from_integer n)
+      Rational.convert.from.integer (Integer.add m n)
+      = Rational.add (Rational.convert.from.integer m) (Rational.convert.from.integer n)
   := Rational.embedding.addition.
 
 Definition data_number_all_delivers_rational_embedding_multiplication
   : forall (m : Integer) (n : Integer),
-      Rational.from_integer (Integer.mul m n)
-      = Rational.mul (Rational.from_integer m) (Rational.from_integer n)
+      Rational.convert.from.integer (Integer.mul m n)
+      = Rational.mul (Rational.convert.from.integer m) (Rational.convert.from.integer n)
   := Rational.embedding.multiplication.
 
 Definition data_number_all_delivers_rational_embedding_order
   : forall (m : Integer) (n : Integer),
       Integer.LessThan m n
-      <-> Rational.LessThan (Rational.from_integer m)
-                            (Rational.from_integer n)
+      <-> Rational.LessThan (Rational.convert.from.integer m)
+                            (Rational.convert.from.integer n)
   := Rational.embedding.order.
 
 Definition data_number_all_delivers_gcd_nat_right_annihilation
@@ -556,39 +556,39 @@ Definition data_number_all_delivers_gcd_nat_right_annihilation
   := Nat0.gcd.nat.right.annihilation.
 
 Definition data_number_all_delivers_nat0_narrowing_nat_retraction
-  : forall (p : Nat), Nat0.to_nat p = Some p
+  : forall (p : Nat), Nat0.convert.into.nat p = Some p
   := Nat0.narrowing.nat.retraction.
 
 Definition data_number_all_delivers_nat0_narrowing_nat_specification
-  : forall (n : Nat0) (p : Nat), Nat0.to_nat n = Some p <-> n = p
+  : forall (n : Nat0) (p : Nat), Nat0.convert.into.nat n = Some p <-> n = p
   := Nat0.narrowing.nat.specification.
 
 Definition data_number_all_delivers_nat0_narrowing_nat_failure
-  : forall (n : Nat0), Nat0.to_nat n = None <-> n = Nat0.Zero
+  : forall (n : Nat0), Nat0.convert.into.nat n = None <-> n = Nat0.Zero
   := Nat0.narrowing.nat.failure.
 
 Definition data_number_all_delivers_integer_narrowing_nat0_retraction
-  : forall (n : Nat0), Integer.to_nat0 n = Some n
+  : forall (n : Nat0), Integer.convert.into.nat0 n = Some n
   := Integer.narrowing.nat0.retraction.
 
 Definition data_number_all_delivers_integer_narrowing_nat0_specification
-  : forall (x : Integer) (n : Nat0), Integer.to_nat0 x = Some n <-> x = n
+  : forall (x : Integer) (n : Nat0), Integer.convert.into.nat0 x = Some n <-> x = n
   := Integer.narrowing.nat0.specification.
 
 Definition data_number_all_delivers_integer_narrowing_nat0_failure
-  : forall (x : Integer), Integer.to_nat0 x = None <-> (x < Integer.Zero)%z
+  : forall (x : Integer), Integer.convert.into.nat0 x = None <-> (x < Integer.Zero)%z
   := Integer.narrowing.nat0.failure.
 
 Definition data_number_all_delivers_integer_narrowing_nat_retraction
-  : forall (p : Nat), Integer.to_nat p = Some p
+  : forall (p : Nat), Integer.convert.into.nat p = Some p
   := Integer.narrowing.nat.retraction.
 
 Definition data_number_all_delivers_integer_narrowing_nat_specification
-  : forall (x : Integer) (p : Nat), Integer.to_nat x = Some p <-> x = p
+  : forall (x : Integer) (p : Nat), Integer.convert.into.nat x = Some p <-> x = p
   := Integer.narrowing.nat.specification.
 
 Definition data_number_all_delivers_integer_narrowing_nat_failure
-  : forall (x : Integer), Integer.to_nat x = None <-> (x <= Integer.Zero)%z
+  : forall (x : Integer), Integer.convert.into.nat x = None <-> (x <= Integer.Zero)%z
   := Integer.narrowing.nat.failure.
 
 Definition data_number_all_delivers_nat_literal
@@ -653,54 +653,54 @@ Definition data_number_all_delivers_numeral_expected_type
   := Identity.reflexivity _.
 
 Definition data_number_all_delivers_rational_narrowing_integer_retraction
-  : forall (n : Integer), Rational.to_integer n = Some n
+  : forall (n : Integer), Rational.convert.into.integer n = Some n
   := Rational.narrowing.integer.retraction.
 
 Definition data_number_all_delivers_rational_narrowing_integer_specification
-  : forall (x : Rational) (n : Integer), Rational.to_integer x = Some n <-> x = n
+  : forall (x : Rational) (n : Integer), Rational.convert.into.integer x = Some n <-> x = n
   := Rational.narrowing.integer.specification.
 
 Definition data_number_all_delivers_rational_narrowing_integer_failure
   : forall (x : Rational),
-      Rational.to_integer x = None <-> ~ (Rational.denominator x = Nat.One)
+      Rational.convert.into.integer x = None <-> ~ (Rational.denominator x = Nat.One)
   := Rational.narrowing.integer.failure.
 
 Definition data_number_all_delivers_rational_narrowing_nat0_retraction
-  : forall (n : Nat0), Rational.to_nat0 n = Some n
+  : forall (n : Nat0), Rational.convert.into.nat0 n = Some n
   := Rational.narrowing.nat0.retraction.
 
 Definition data_number_all_delivers_rational_narrowing_nat0_specification
-  : forall (x : Rational) (n : Nat0), Rational.to_nat0 x = Some n <-> x = n
+  : forall (x : Rational) (n : Nat0), Rational.convert.into.nat0 x = Some n <-> x = n
   := Rational.narrowing.nat0.specification.
 
 Definition data_number_all_delivers_rational_narrowing_nat0_failure
   : forall (x : Rational),
-      Rational.to_nat0 x = None
+      Rational.convert.into.nat0 x = None
       <-> ~ (Rational.denominator x = Nat.One)
           \/ (Rational.numerator x < Integer.Zero)%z
   := Rational.narrowing.nat0.failure.
 
 Definition data_number_all_delivers_rational_narrowing_nat_retraction
-  : forall (p : Nat), Rational.to_nat p = Some p
+  : forall (p : Nat), Rational.convert.into.nat p = Some p
   := Rational.narrowing.nat.retraction.
 
 Definition data_number_all_delivers_rational_narrowing_nat_specification
-  : forall (x : Rational) (p : Nat), Rational.to_nat x = Some p <-> x = p
+  : forall (x : Rational) (p : Nat), Rational.convert.into.nat x = Some p <-> x = p
   := Rational.narrowing.nat.specification.
 
 Definition data_number_all_delivers_rational_narrowing_nat_failure
   : forall (x : Rational),
-      Rational.to_nat x = None
+      Rational.convert.into.nat x = None
       <-> ~ (Rational.denominator x = Nat.One)
           \/ (Rational.numerator x <= Integer.Zero)%z
   := Rational.narrowing.nat.failure.
 
 Theorem data_number_all_delivers_unwrap_of_a_narrowing
-  : forall (n : Integer) (h : ~ (Rational.to_integer n = None)),
-      Option.unwrap (Rational.to_integer n) h = n.
+  : forall (n : Integer) (h : ~ (Rational.convert.into.integer n = None)),
+      Option.unwrap (Rational.convert.into.integer n) h = n.
 Proof.
   intros n h.
-  let proof r := Option.unwrapping.restoration (Rational.to_integer n) h.
+  let proof r := Option.unwrapping.restoration (Rational.convert.into.integer n) h.
   ipso
     (Option.some.injectivity
       (Identity.transitivity r (Rational.narrowing.integer.retraction n))).
@@ -722,14 +722,14 @@ Proof.
 Qed.
 
 Theorem data_number_all_delivers_coercion_nat0_to_integer
-  : forall (w : Nat0), Integer.negate w = Integer.negate (Integer.from_nat0 w).
+  : forall (w : Nat0), Integer.negate w = Integer.negate (Integer.convert.from.nat0 w).
 Proof.
   intro w.
   quod idem est.
 Qed.
 
 Theorem data_number_all_delivers_coercion_integer_to_rational
-  : forall (z : Integer), Rational.negate z = Rational.negate (Rational.from_integer z).
+  : forall (z : Integer), Rational.negate z = Rational.negate (Rational.convert.from.integer z).
 Proof.
   intro z.
   quod idem est.
@@ -737,7 +737,7 @@ Qed.
 
 Theorem data_number_all_delivers_coercion_nat_to_rational
   : forall (n : Nat),
-      Rational.negate n = Rational.negate (Rational.from_integer (Integer.Positive n)).
+      Rational.negate n = Rational.negate (Rational.convert.from.integer (Integer.Positive n)).
 Proof.
   intro n.
   quod idem est.
@@ -745,53 +745,53 @@ Qed.
 
 Theorem data_number_all_delivers_coercion_nat0_to_rational
   : forall (w : Nat0),
-      Rational.negate w = Rational.negate (Rational.from_integer (Integer.from_nat0 w)).
+      Rational.negate w = Rational.negate (Rational.convert.from.integer (Integer.convert.from.nat0 w)).
 Proof.
   intro w.
   quod idem est.
 Qed.
 
 Definition data_number_all_delivers_bin_retraction
-  : forall (n : Nat), Bin.to_nat (Bin.from_nat n) = n
+  : forall (n : Nat), Bin.convert.into.nat (Bin.convert.from.nat n) = n
   := Bin.conversion.retraction.
 
 Definition data_number_all_delivers_bin_section
-  : forall (b : Bin), Bin.from_nat (Bin.to_nat b) = b
+  : forall (b : Bin), Bin.convert.from.nat (Bin.convert.into.nat b) = b
   := Bin.conversion.section.
 
 Definition data_number_all_delivers_bin_successor
-  : forall (b : Bin), Bin.to_nat (++ b)%b = Nat.Successor (Bin.to_nat b)
+  : forall (b : Bin), Bin.convert.into.nat (++ b)%b = Nat.Successor (Bin.convert.into.nat b)
   := Bin.conversion.successor.
 
 Definition data_number_all_delivers_bin_addition
   : forall (a : Bin) (b : Bin),
-      Bin.to_nat (a + b)%b = (Bin.to_nat a + Bin.to_nat b)%n
+      Bin.convert.into.nat (a + b)%b = (Bin.convert.into.nat a + Bin.convert.into.nat b)%n
   := Bin.conversion.addition.
 
 Definition data_number_all_delivers_bin_multiplication
   : forall (a : Bin) (b : Bin),
-      Bin.to_nat (a * b)%b = (Bin.to_nat a * Bin.to_nat b)%n
+      Bin.convert.into.nat (a * b)%b = (Bin.convert.into.nat a * Bin.convert.into.nat b)%n
   := Bin.conversion.multiplication.
 
 Definition data_number_all_delivers_bin_power
   : forall (a : Bin) (n : Bin),
-      Bin.to_nat (a ^ n)%b = (Bin.to_nat a ^ Bin.to_nat n)%n
+      Bin.convert.into.nat (a ^ n)%b = (Bin.convert.into.nat a ^ Bin.convert.into.nat n)%n
   := Bin.conversion.power.
 
 Definition data_number_all_delivers_bin_comparison
   : forall (a : Bin) (b : Bin),
-      Bin.compare a b = Nat.compare (Bin.to_nat a) (Bin.to_nat b)
+      Bin.compare a b = Nat.compare (Bin.convert.into.nat a) (Bin.convert.into.nat b)
   := Bin.conversion.comparison.
 
 Definition data_number_all_delivers_bin_subtraction
   : forall (a : Bin) (b : Bin),
-      Option.map Bin.to_nat (Bin.sub a b) = Nat.sub (Bin.to_nat a) (Bin.to_nat b)
+      Option.map Bin.convert.into.nat (Bin.sub a b) = Nat.sub (Bin.convert.into.nat a) (Bin.convert.into.nat b)
   := Bin.conversion.subtraction.
 
 Definition data_number_all_delivers_bin_saturating_subtraction
   : forall (a : Bin) (b : Bin),
-      Bin.to_nat (Bin.saturating_sub a b)
-      = Nat.saturating_sub (Bin.to_nat a) (Bin.to_nat b)
+      Bin.convert.into.nat (Bin.saturating_sub a b)
+      = Nat.saturating_sub (Bin.convert.into.nat a) (Bin.convert.into.nat b)
   := Bin.conversion.subtraction.saturating.
 
 Definition data_number_all_delivers_bin_multiplication_computes
@@ -807,19 +807,19 @@ Definition data_number_all_delivers_bin_comparison_computes
 
 Definition data_number_all_delivers_bin0_retraction
   : forall (n : Nat0),
-      Bin0.to_nat0 (Bin0.from_nat0 n) = n
+      Bin0.convert.into.nat0 (Bin0.convert.from.nat0 n) = n
   := Bin0.conversion.retraction.
 
 Definition data_number_all_delivers_bin0_addition
   : forall (m : Bin0) (n : Bin0),
-      Bin0.to_nat0 (m + n)%b0
-      = (Bin0.to_nat0 m + Bin0.to_nat0 n)%n0
+      Bin0.convert.into.nat0 (m + n)%b0
+      = (Bin0.convert.into.nat0 m + Bin0.convert.into.nat0 n)%n0
   := Bin0.conversion.addition.
 
 Definition data_number_all_delivers_bin0_subtraction
   : forall (m : Bin0) (n : Bin0),
-      Option.map Bin0.to_nat0 (Bin0.sub m n)
-      = Nat0.sub (Bin0.to_nat0 m) (Bin0.to_nat0 n)
+      Option.map Bin0.convert.into.nat0 (Bin0.sub m n)
+      = Nat0.sub (Bin0.convert.into.nat0 m) (Bin0.convert.into.nat0 n)
   := Bin0.conversion.subtraction.
 
 Definition data_number_all_delivers_bin0_subtraction_computes
@@ -843,8 +843,8 @@ Definition data_number_all_delivers_bin0_shift_retraction
 
 Definition data_number_all_delivers_bin0_left_shift
   : forall (n : Bin0) (k : Nat0),
-      Bin0.to_nat0 (Bin0.shift_left n k)
-      = (Bin0.to_nat0 n
+      Bin0.convert.into.nat0 (Bin0.shift_left n k)
+      = (Bin0.convert.into.nat0 n
         * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0
   := Bin0.conversion.left.shift.
 
@@ -883,7 +883,7 @@ Definition data_number_all_delivers_bin_addition_commutativity
 
 Definition data_number_all_delivers_bin_order
   : forall (a : Bin) (b : Bin),
-      (a < b)%b <-> (Bin.to_nat a < Bin.to_nat b)%n
+      (a < b)%b <-> (Bin.convert.into.nat a < Bin.convert.into.nat b)%n
   := Bin.conversion.order.
 
 Definition data_number_all_delivers_bin_well_founded
@@ -905,12 +905,12 @@ Definition data_number_all_delivers_bin0_well_founded
   := fun (n : Bin0) . WellFounded.accessibility n.
 
 Definition data_number_all_delivers_bin0_narrowing_base_specification
-  : forall (n : Bin0) (p : Bin), Bin0.to_b n = Some p <-> n = p
+  : forall (n : Bin0) (p : Bin), Bin0.convert.into.b n = Some p <-> n = p
   := Bin0.narrowing.base.specification.
 
 Definition data_number_all_delivers_bin0_narrowing_base_failure
   : forall (n : Bin0),
-      Bin0.to_b n = None <-> n = Bin0.Zero
+      Bin0.convert.into.b n = None <-> n = Bin0.Zero
   := Bin0.narrowing.base.failure.
 
 Definition data_number_all_delivers_bin0_literal
@@ -947,19 +947,19 @@ Definition data_number_all_delivers_bin
 
 Definition data_number_all_delivers_signed_bin_addition
   : forall (x : SignedBin) (y : SignedBin),
-      SignedBin.to_integer (x + y)%b_signed
-      = (SignedBin.to_integer x + SignedBin.to_integer y)%z
+      SignedBin.convert.into.integer (x + y)%b_signed
+      = (SignedBin.convert.into.integer x + SignedBin.convert.into.integer y)%z
   := SignedBin.conversion.addition.
 
 Definition data_number_all_delivers_signed_bin_difference
   : forall (p : Bin) (q : Bin),
-      SignedBin.to_integer (SignedBin.b_difference p q)
-      = Integer.nat_difference (Bin.to_nat p) (Bin.to_nat q)
+      SignedBin.convert.into.integer (SignedBin.b_difference p q)
+      = Integer.nat_difference (Bin.convert.into.nat p) (Bin.convert.into.nat q)
   := SignedBin.conversion.difference.
 
 Definition data_number_all_delivers_signed_bin_order
   : forall (x : SignedBin) (y : SignedBin),
-      (x < y)%b_signed <-> (SignedBin.to_integer x < SignedBin.to_integer y)%z
+      (x < y)%b_signed <-> (SignedBin.convert.into.integer x < SignedBin.convert.into.integer y)%z
   := SignedBin.conversion.order.
 
 Definition data_number_all_delivers_signed_bin_associativity
@@ -1035,4 +1035,4 @@ Definition data_number_all_delivers_option
 
 Definition data_number_all_delivers_numeral
   : Numeral.Unsigned
-  := Bin0.to_numeral 1011%b0.
+  := Bin0.convert.into.numeral 1011%b0.
