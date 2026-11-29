@@ -134,69 +134,6 @@ Abbreviation Utf8 := T.
 
 Local Open Scope jw_list_scope.
 
-(* [Utf8 -> List Byte] *)
-Definition to_bytes := fun (c : Utf8) .
-  match c with
-  | Utf8.OneByte x _ => x :: []
-  | Utf8.TwoBytes x y _ => x :: y :: []
-  | Utf8.ThreeBytes x y z _ => x :: y :: z :: []
-  | Utf8.FourBytes x y z w _ => x :: y :: z :: w :: []
-  end.
-
-(* [Some c] when the bytes spell exactly one character [c], [None] otherwise. *)
-(* [List Byte -> Option Utf8] *)
-Definition from_bytes := fun (l : List Byte) .
-  match l with
-  | x :: [] => Assert.guard (is_one_byte x) (Utf8.OneByte x)
-  | x :: y :: [] => Assert.guard (is_two_bytes x y) (Utf8.TwoBytes x y)
-  | x :: y :: z :: [] => Assert.guard (is_three_bytes x y z) (Utf8.ThreeBytes x y z)
-  | x :: y :: z :: w :: [] => Assert.guard (is_four_bytes x y z w) (Utf8.FourBytes x y z w)
-  | _ => None
-  end.
-
-(* Reads the UTF-8 bytes of a string literal as one character, by
- * [from_bytes].
- *)
-(* [List SourceByte -> Option Utf8] *)
-Definition from_source_bytes := fun (l : List SourceByte) .
-  from_bytes (List.map SourceByte.to_byte l).
-
-(* The UTF-8 bytes of [c], which are its own bytes. *)
-(* [Utf8 -> List SourceByte] *)
-Definition to_source_bytes := fun (c : Utf8) .
-  List.map SourceByte.from_byte (to_bytes c).
-
-(* An [Ascii] character read as Latin-1, whose 256 codes are U+0000 to
- * U+00FF: a code below 128 takes one byte, 0xxxxxxx, and one from 128 two,
- * 1100001x 10xxxxxx.
- *)
-(* [Ascii -> Utf8] *)
-Definition from_ascii := fun (a : Ascii) .
-  match a with
-  | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-      Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) I
-  | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
-      Utf8.TwoBytes
-        (Byte.introduction 1 1 0 0 0 0 1 b6)
-        (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
-        I
-  end.
-
-(* [Some a] for U+0000 to U+00FF, the characters [from_ascii] gives, and
- * [None] from U+0100 on.
- *)
-(* [Utf8 -> Option Ascii] *)
-Definition to_ascii := fun (c : Utf8) .
-  match c with
-  | Utf8.OneByte x _ => Some (Ascii.introduction x)
-  | Utf8.TwoBytes
-      (Byte.introduction 1 1 0 0 0 0 1 b6)
-      (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
-      _ =>
-      Some (Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0))
-  | _ => None
-  end.
-
 (* The code the bits of one to four UTF-8 bytes spell, their marker bits read
  * past: 0xxxxxxx gives xxxxxxx, 110xxxxx 10yyyyyy gives xxxxxyyyyyy, and so on
  * to four bytes; any other number of bytes gives 0.
@@ -239,10 +176,6 @@ Definition decode := fun (l : List Byte) .
         (Byte.introduction a7 a6 a5 a4 a3 a2 a1 a0)
   | _ => UInt32.Zero
   end.
-
-(* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
-(* [Utf8 -> UInt32] *)
-Definition code := fun (c : Utf8) . decode (to_bytes c).
 
 (* The UTF-8 bytes of a code, as few as its bits allow: one byte below 2^7,
  * two below 2^11, three below 2^16, four below 2^21, and none from 2^21 on.
@@ -287,12 +220,91 @@ Definition encode := fun (u : UInt32) .
   | _ => []
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* [Utf8 -> List Byte] *)
+Definition bytes := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte x _ => x :: []
+  | Utf8.TwoBytes x y _ => x :: y :: []
+  | Utf8.ThreeBytes x y z _ => x :: y :: z :: []
+  | Utf8.FourBytes x y z w _ => x :: y :: z :: w :: []
+  end.
+
+(* The UTF-8 bytes of [c], which are its own bytes. *)
+(* [Utf8 -> List SourceByte] *)
+Definition source_bytes := fun (c : Utf8) .
+  List.map SourceByte.convert.from.byte (convert.into.bytes c).
+
+(* [Some a] for U+0000 to U+00FF, the characters [convert.from.ascii] gives, and
+ * [None] from U+0100 on.
+ *)
+(* [Utf8 -> Option Ascii] *)
+Definition ascii := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte x _ => Some (Ascii.introduction x)
+  | Utf8.TwoBytes
+      (Byte.introduction 1 1 0 0 0 0 1 b6)
+      (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
+      _ =>
+      Some (Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0))
+  | _ => None
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [Some c] when the bytes spell exactly one character [c], [None] otherwise. *)
+(* [List Byte -> Option Utf8] *)
+Definition bytes := fun (l : List Byte) .
+  match l with
+  | x :: [] => Assert.guard (is_one_byte x) (Utf8.OneByte x)
+  | x :: y :: [] => Assert.guard (is_two_bytes x y) (Utf8.TwoBytes x y)
+  | x :: y :: z :: [] => Assert.guard (is_three_bytes x y z) (Utf8.ThreeBytes x y z)
+  | x :: y :: z :: w :: [] => Assert.guard (is_four_bytes x y z w) (Utf8.FourBytes x y z w)
+  | _ => None
+  end.
+
+(* Reads the UTF-8 bytes of a string literal as one character, by
+ * [convert.from.bytes].
+ *)
+(* [List SourceByte -> Option Utf8] *)
+Definition source_bytes := fun (l : List SourceByte) .
+  convert.from.bytes (List.map SourceByte.convert.into.byte l).
+
+(* An [Ascii] character read as Latin-1, whose 256 codes are U+0000 to
+ * U+00FF: a code below 128 takes one byte, 0xxxxxxx, and one from 128 two,
+ * 1100001x 10xxxxxx.
+ *)
+(* [Ascii -> Utf8] *)
+Definition ascii := fun (a : Ascii) .
+  match a with
+  | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
+      Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) I
+  | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
+      Utf8.TwoBytes
+        (Byte.introduction 1 1 0 0 0 0 1 b6)
+        (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
+        I
+  end.
+
 (* [Some c] for the code of a character [c], and [None] for a surrogate,
  * U+D800 to U+DFFF, or a code past U+10FFFF, whose bytes from [encode] are
- * refused by [from_bytes].
+ * refused by [convert.from.bytes].
  *)
 (* [UInt32 -> Option Utf8] *)
-Definition from_code := fun (u : UInt32) . from_bytes (encode u).
+Definition code := fun (u : UInt32) . convert.from.bytes (encode u).
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
+(* [Utf8 -> UInt32] *)
+Definition code := fun (c : Utf8) . decode (convert.into.bytes c).
 
 (* Characters are ordered by their codes. *)
 (* [Utf8 -> Utf8 -> Prop] *)
@@ -380,9 +392,9 @@ Definition is_whitespace := fun (c : Utf8) .
  *)
 (* [Utf8 -> Utf8] *)
 Definition to_upper := fun (c : Utf8) .
-  match to_ascii c with
+  match convert.into.ascii c with
   | None   => c
-  | Some a => from_ascii (Ascii.to_upper a)
+  | Some a => convert.from.ascii (Ascii.to_upper a)
   end.
 
 (* A character up to U+00FF turned lower case by [Ascii.to_lower], which
@@ -390,9 +402,9 @@ Definition to_upper := fun (c : Utf8) .
  *)
 (* [Utf8 -> Utf8] *)
 Definition to_lower := fun (c : Utf8) .
-  match to_ascii c with
+  match convert.into.ascii c with
   | None   => c
-  | Some a => from_ascii (Ascii.to_lower a)
+  | Some a => convert.from.ascii (Ascii.to_lower a)
   end.
 
 Local Open Scope jw_utf8_scope.
@@ -401,79 +413,79 @@ Module conversion. (* conversion *)
 
 Module bytes. (* conversion.bytes *)
 
-(* [from_bytes (to_bytes c) = Some c]: [to_bytes] is a section of
- * [from_bytes], so a character's bytes read back as that character.
+(* [convert.from.bytes (convert.into.bytes c) = Some c]: [convert.into.bytes] is a section of
+ * [convert.from.bytes], so a character's bytes read back as that character.
  *)
 (* conversion.bytes.section *)
-Theorem section : forall (c : Utf8), from_bytes (to_bytes c) = Some c.
+Theorem section : forall (c : Utf8), convert.from.bytes (convert.into.bytes c) = Some c.
 Proof.
   intros c.
   match &c with
   | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
   end.
-  - simpl to_bytes, from_bytes in |- *.
+  - simpl convert.into.bytes, convert.from.bytes in |- *.
     ipso (Assert.guarding.evaluation (is_one_byte &x) (Utf8.OneByte &x) &p).
-  - simpl to_bytes, from_bytes in |- *.
+  - simpl convert.into.bytes, convert.from.bytes in |- *.
     ipso (Assert.guarding.evaluation (is_two_bytes &x &y) (Utf8.TwoBytes &x &y) &p).
-  - simpl to_bytes, from_bytes in |- *.
+  - simpl convert.into.bytes, convert.from.bytes in |- *.
     ipso (Assert.guarding.evaluation (is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &p).
-  - simpl to_bytes, from_bytes in |- *.
+  - simpl convert.into.bytes, convert.from.bytes in |- *.
     ipso
       (Assert.guarding.evaluation (is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p).
 Qed.
 
-(* [from_bytes l = Some c] only for [l = to_bytes c]: the bytes a character
+(* [convert.from.bytes l = Some c] only for [l = convert.into.bytes c]: the bytes a character
  * reads from are its own.
  *)
 (* conversion.bytes.inversion *)
 Theorem inversion
-  : forall (l : List Byte) (c : Utf8), from_bytes l = Some c -> to_bytes c = l.
+  : forall (l : List Byte) (c : Utf8), convert.from.bytes l = Some c -> convert.into.bytes c = l.
 Proof.
   intros l c h.
   match &l with | Nil | Cons x l1 end.
-  - simpl from_bytes in &h.
+  - simpl convert.from.bytes in &h.
     ex &h quodlibet.
   - match &l1 with | Nil | Cons y l2 end.
-    + simpl from_bytes in &h.
+    + simpl convert.from.bytes in &h.
       let proof k := Assert.guarding.inversion (is_one_byte &x) (Utf8.OneByte &x) &c &h.
       match &k with | p e end.
       leibniz <- &e in |- *.
-      simpl to_bytes in |- *.
+      simpl convert.into.bytes in |- *.
       quod idem est.
     + match &l2 with | Nil | Cons z l3 end.
-      * simpl from_bytes in &h.
+      * simpl convert.from.bytes in &h.
         let proof k := Assert.guarding.inversion (is_two_bytes &x &y) (Utf8.TwoBytes &x &y) &c &h.
         match &k with | p e end.
         leibniz <- &e in |- *.
-        simpl to_bytes in |- *.
+        simpl convert.into.bytes in |- *.
         quod idem est.
       * match &l3 with | Nil | Cons w l4 end.
-        -- simpl from_bytes in &h.
+        -- simpl convert.from.bytes in &h.
           let proof k :=
             Assert.guarding.inversion
               (is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
           leibniz <- &e in |- *.
-          simpl to_bytes in |- *.
+          simpl convert.into.bytes in |- *.
           quod idem est.
         -- match &l4 with | Nil | Cons v l5 end.
-          ++ simpl from_bytes in &h.
+          ++ simpl convert.from.bytes in &h.
               let proof k :=
                 Assert.guarding.inversion
                   (is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
               match &k with | p e end.
               leibniz <- &e in |- *.
-              simpl to_bytes in |- *.
+              simpl convert.into.bytes in |- *.
               quod idem est.
-          ++ simpl from_bytes in &h.
+          ++ simpl convert.from.bytes in &h.
               ex &h quodlibet.
 Qed.
 
 (* conversion.bytes.injectivity *)
-Theorem injectivity : forall {c : Utf8} {d : Utf8}, to_bytes c = to_bytes d -> c = d.
+Theorem injectivity : forall {c : Utf8} {d : Utf8}, convert.into.bytes c = convert.into.bytes d -> c = d.
 Proof.
   intros c d e.
-  congru from_bytes, &e |- f.
+  congru convert.from.bytes, &e |- f.
   leibniz (conversion.bytes.section &c), (conversion.bytes.section &d) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -482,16 +494,16 @@ End bytes. (* conversion.bytes *)
 
 Module source_bytes. (* conversion.source_bytes *)
 
-(* [from_source_bytes (to_source_bytes c) = Some c]: [to_source_bytes] is a
- * section of [from_source_bytes], so every character prints as a literal
+(* [convert.from.source_bytes (convert.into.source_bytes c) = Some c]: [convert.into.source_bytes] is a
+ * section of [convert.from.source_bytes], so every character prints as a literal
  * that reads back.
  *)
 (* conversion.source_bytes.section *)
-Theorem section : forall (c : Utf8), from_source_bytes (to_source_bytes c) = Some c.
+Theorem section : forall (c : Utf8), convert.from.source_bytes (convert.into.source_bytes c) = Some c.
 Proof.
   intros c.
-  simpl from_source_bytes, to_source_bytes in |- *.
-  leibniz (SourceByte.conversion.bytes.retraction (to_bytes &c)) in |- *.
+  simpl convert.from.source_bytes, convert.into.source_bytes in |- *.
+  leibniz (SourceByte.conversion.bytes.retraction (convert.into.bytes &c)) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
 
@@ -499,35 +511,35 @@ End source_bytes. (* conversion.source_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
-(* [to_ascii (from_ascii a) = Some a]: [to_ascii] is a retraction of
- * [from_ascii], so every [Ascii] character comes back from its [Utf8] form.
+(* [convert.into.ascii (convert.from.ascii a) = Some a]: [convert.into.ascii] is a retraction of
+ * [convert.from.ascii], so every [Ascii] character comes back from its [Utf8] form.
  *)
 (* conversion.ascii.retraction *)
-Theorem retraction : forall (a : Ascii), to_ascii (from_ascii a) = Some a.
+Theorem retraction : forall (a : Ascii), convert.into.ascii (convert.from.ascii a) = Some a.
 Proof.
   intros a.
   match &a with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl from_ascii, to_ascii in |- *.
+  - simpl convert.from.ascii, convert.into.ascii in |- *.
     quod idem est.
-  - simpl from_ascii, to_ascii in |- *.
+  - simpl convert.from.ascii, convert.into.ascii in |- *.
     quod idem est.
 Qed.
 
-(* [to_ascii c = Some a] only for [c = from_ascii a]: the [Utf8] characters
- * that read as [Ascii] are those [from_ascii] gives.
+(* [convert.into.ascii c = Some a] only for [c = convert.from.ascii a]: the [Utf8] characters
+ * that read as [Ascii] are those [convert.from.ascii] gives.
  *)
 (* conversion.ascii.inversion *)
 Theorem inversion
-  : forall (c : Utf8) (a : Ascii), to_ascii c = Some a -> from_ascii a = c.
+  : forall (c : Utf8) (a : Ascii), convert.into.ascii c = Some a -> convert.from.ascii a = c.
 Proof.
   intros c a h.
-  (* Both sides are [None] where [to_ascii] answers [None], so one chain of
-   * steps closes every case of the bits [to_ascii] and the proof in [c] read.
+  (* Both sides are [None] where [convert.into.ascii] answers [None], so one chain of
+   * steps closes every case of the bits [convert.into.ascii] and the proof in [c] read.
    *)
   lemma agreement
-    : Option.map from_ascii (to_ascii &c) = Option.map (fun (_ : Ascii) . &c) (to_ascii &c).
+    : Option.map convert.from.ascii (convert.into.ascii &c) = Option.map (fun (_ : Ascii) . &c) (convert.into.ascii &c).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -570,7 +582,7 @@ Module classification. (* conversion.ascii.classification *)
  * character is.
  *)
 (* conversion.ascii.classification.upper *)
-Theorem upper : forall (a : Ascii), is_upper (from_ascii a) = Ascii.is_upper a.
+Theorem upper : forall (a : Ascii), is_upper (convert.from.ascii a) = Ascii.is_upper a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -592,7 +604,7 @@ Qed.
  * character is.
  *)
 (* conversion.ascii.classification.lower *)
-Theorem lower : forall (a : Ascii), is_lower (from_ascii a) = Ascii.is_lower a.
+Theorem lower : forall (a : Ascii), is_lower (convert.from.ascii a) = Ascii.is_lower a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -614,7 +626,7 @@ End classification. (* conversion.ascii.classification *)
 
 (* conversion.ascii.uppercasing *)
 Theorem uppercasing
-  : forall (a : Ascii), to_upper (from_ascii a) = from_ascii (Ascii.to_upper a).
+  : forall (a : Ascii), to_upper (convert.from.ascii a) = convert.from.ascii (Ascii.to_upper a).
 Proof.
   intros a.
   simpl to_upper in |- *.
@@ -625,7 +637,7 @@ Qed.
 
 (* conversion.ascii.lowercasing *)
 Theorem lowercasing
-  : forall (a : Ascii), to_lower (from_ascii a) = from_ascii (Ascii.to_lower a).
+  : forall (a : Ascii), to_lower (convert.from.ascii a) = convert.from.ascii (Ascii.to_lower a).
 Proof.
   intros a.
   simpl to_lower in |- *.
@@ -638,13 +650,13 @@ End ascii. (* conversion.ascii *)
 
 Module code. (* conversion.code *)
 
-(* [encode (code c) = to_bytes c]: a character's code is written back as its
+(* [encode (code c) = convert.into.bytes c]: a character's code is written back as its
  * own bytes, UTF-8 spelling each code one way. Each bit a ctor's proof fixes
  * is settled first, the case its proof refutes closed at once, so that only
  * the bits left free are split together.
  *)
 (* conversion.code.encoding *)
-Theorem encoding : forall (c : Utf8), encode (code c) = to_bytes c.
+Theorem encoding : forall (c : Utf8), encode (code c) = convert.into.bytes c.
 Proof.
   intros c.
   simpl code in |- *.
@@ -807,27 +819,27 @@ Proof.
     ipso &all.
 Qed.
 
-(* [from_code (code c) = Some c]: [code] is a section of [from_code], so
+(* [convert.from.code (code c) = Some c]: [code] is a section of [convert.from.code], so
  * every character comes back from its code.
  *)
 (* conversion.code.section *)
-Theorem section : forall (c : Utf8), from_code (code c) = Some c.
+Theorem section : forall (c : Utf8), convert.from.code (code c) = Some c.
 Proof.
   intros c.
-  simpl from_code in |- *.
+  simpl convert.from.code in |- *.
   leibniz (conversion.code.encoding &c) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
 
-(* [from_code u = Some c] only for [u = code c]: the character a code reads
+(* [convert.from.code u = Some c] only for [u = code c]: the character a code reads
  * as has that code.
  *)
 (* conversion.code.inversion *)
 Theorem inversion
-  : forall (u : UInt32) (c : Utf8), from_code u = Some c -> code c = u.
+  : forall (u : UInt32) (c : Utf8), convert.from.code u = Some c -> code c = u.
 Proof.
   intros u c h.
-  simpl from_code in &h.
+  simpl convert.from.code in &h.
   let proof b := conversion.bytes.inversion (encode &u) &c &h.
   lemma n : ~ (encode &u = []).
   {
@@ -845,7 +857,7 @@ Qed.
 Theorem injectivity : forall {c : Utf8} {d : Utf8}, code c = code d -> c = d.
 Proof.
   intros c d e.
-  congru from_code, &e |- f.
+  congru convert.from.code, &e |- f.
   leibniz (conversion.code.section &c), (conversion.code.section &d) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -1097,7 +1109,7 @@ Module uppercasing. (* uppercasing *)
 Theorem invariance : forall (c : Utf8), is_lower c = false -> to_upper c = c.
 Proof.
   intros c h.
-  match (to_ascii &c) with | | a end |- e.
+  match (convert.into.ascii &c) with | | a end |- e.
   - simpl to_upper in |- *.
     leibniz &e in |- *.
     simpl in |- *.
@@ -1113,7 +1125,7 @@ Qed.
 Theorem idempotence : forall (c : Utf8), to_upper (to_upper c) = to_upper c.
 Proof.
   intros c.
-  match (to_ascii &c) with | | a end |- e.
+  match (convert.into.ascii &c) with | | a end |- e.
   - lemma u : to_upper &c = &c.
     {
       simpl to_upper in |- *.
@@ -1138,7 +1150,7 @@ Qed.
 Theorem absorption : forall (c : Utf8), to_upper (to_lower c) = to_upper c.
 Proof.
   intros c.
-  match (to_ascii &c) with | | a end |- e.
+  match (convert.into.ascii &c) with | | a end |- e.
   - lemma l : to_lower &c = &c.
     {
       simpl to_lower in |- *.
@@ -1183,7 +1195,7 @@ Module lowercasing. (* lowercasing *)
 Theorem invariance : forall (c : Utf8), is_upper c = false -> to_lower c = c.
 Proof.
   intros c h.
-  match (to_ascii &c) with | | a end |- e.
+  match (convert.into.ascii &c) with | | a end |- e.
   - simpl to_lower in |- *.
     leibniz &e in |- *.
     simpl in |- *.
@@ -1199,7 +1211,7 @@ Qed.
 Theorem idempotence : forall (c : Utf8), to_lower (to_lower c) = to_lower c.
 Proof.
   intros c.
-  match (to_ascii &c) with | | a end |- e.
+  match (convert.into.ascii &c) with | | a end |- e.
   - lemma l : to_lower &c = &c.
     {
       simpl to_lower in |- *.
@@ -1224,7 +1236,7 @@ Qed.
 Theorem absorption : forall (c : Utf8), to_lower (to_upper c) = to_lower c.
 Proof.
   intros c.
-  match (to_ascii &c) with | | a end |- e.
+  match (convert.into.ascii &c) with | | a end |- e.
   - lemma u : to_upper &c = &c.
     {
       simpl to_upper in |- *.
@@ -1272,7 +1284,7 @@ Export (notations) Utf8.
 (* A character is written as a string of one character under its key,
  * ["A"%u8c], and a closed one prints back so.
  *)
-String Notation Utf8.T Utf8.from_source_bytes Utf8.to_source_bytes
+String Notation Utf8.T Utf8.convert.from.source_bytes Utf8.convert.into.source_bytes
   : jw_utf8_scope.
 
 (* Where a [Utf8] is expected, a literal reads in this scope without its

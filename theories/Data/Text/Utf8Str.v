@@ -34,37 +34,8 @@ Abbreviation Utf8Str := T.
 
 Local Open Scope jw_list_scope.
 
-(* [Utf8Str -> List Utf8] *)
-Definition to_list := fun (s : Utf8Str) .
-  match s with
-  | Utf8Str.introduction l => l
-  end.
-
-(* [List Utf8 -> Utf8Str] *)
-Definition from_list := fun (l : List Utf8) . Utf8Str.introduction l.
-
-(* [Utf8Str] *)
-Definition empty := Utf8Str.introduction [].
-
-(* [Utf8Str -> Utf8Str -> Utf8Str] *)
-Definition concat := fun (s : Utf8Str) (t : Utf8Str) .
-  Utf8Str.introduction (to_list s ++ to_list t).
-
-(* [only parsing] keeps goals printing the operation by name. *)
-Notation "s ++ t" := (concat s t) (only parsing)
-  : jw_utf8_str_scope.
-
-(* The number of characters, which is not the number of bytes. *)
-(* [Utf8Str -> Nat0] *)
-Definition length := fun (s : Utf8Str) . List.length (to_list s).
-
-(* The UTF-8 bytes of [s], each character's bytes in turn. *)
-(* [Utf8Str -> List Byte] *)
-Definition to_bytes := fun (s : Utf8Str) .
-  List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.to_bytes c ++ bytes) [] (to_list s).
-
 (* Reads bytes as characters, one at a time, each from the fewest bytes
- * [Utf8.from_bytes] reads one from:
+ * [Utf8.convert.from.bytes] reads one from:
  *
  *   Some cs   every character reads
  *   None      otherwise
@@ -76,25 +47,25 @@ Fixpoint list_from_bytes (l : List Byte) : Option (List Utf8) :=
   match l with
   | [] => Some []
   | x :: l1 =>
-      match Utf8.from_bytes (x :: []) with
+      match Utf8.convert.from.bytes (x :: []) with
       | Some c => Option.map (List.Cons c) (list_from_bytes l1)
       | None =>
           match l1 with
           | [] => None
           | y :: l2 =>
-              match Utf8.from_bytes (x :: y :: []) with
+              match Utf8.convert.from.bytes (x :: y :: []) with
               | Some c => Option.map (List.Cons c) (list_from_bytes l2)
               | None =>
                   match l2 with
                   | [] => None
                   | z :: l3 =>
-                      match Utf8.from_bytes (x :: y :: z :: []) with
+                      match Utf8.convert.from.bytes (x :: y :: z :: []) with
                       | Some c => Option.map (List.Cons c) (list_from_bytes l3)
                       | None =>
                           match l3 with
                           | [] => None
                           | w :: l4 =>
-                              match Utf8.from_bytes (x :: y :: z :: w :: []) with
+                              match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
                               | Some c => Option.map (List.Cons c) (list_from_bytes l4)
                               | None => None
                               end
@@ -106,26 +77,7 @@ Fixpoint list_from_bytes (l : List Byte) : Option (List Utf8) :=
       end
   end.
 
-(* [List Byte -> Option Utf8Str] *)
-Definition from_bytes := fun (l : List Byte) .
-  Option.map Utf8Str.introduction (list_from_bytes l).
-
-(* Reads the UTF-8 bytes of a string literal, by [from_bytes]. *)
-(* [List SourceByte -> Option Utf8Str] *)
-Definition from_source_bytes := fun (l : List SourceByte) .
-  from_bytes (List.map SourceByte.to_byte l).
-
-(* The UTF-8 bytes of [s], which are its own bytes. *)
-(* [Utf8Str -> List SourceByte] *)
-Definition to_source_bytes := fun (s : Utf8Str) .
-  List.map SourceByte.from_byte (to_bytes s).
-
-(* Every character of [s] by [Utf8.from_ascii], read as Latin-1. *)
-(* [AsciiStr -> Utf8Str] *)
-Definition from_ascii_str := fun (s : AsciiStr) .
-  Utf8Str.introduction (List.map Utf8.from_ascii (AsciiStr.to_list s)).
-
-(* Every character by [Utf8.to_ascii]: [Some] of them all, or [None] when one
+(* Every character by [Utf8.convert.into.ascii]: [Some] of them all, or [None] when one
  * is past U+00FF.
  *)
 (* [List Utf8 -> Option (List Ascii)] *)
@@ -133,22 +85,63 @@ Fixpoint list_to_ascii (l : List Utf8) : Option (List Ascii) :=
   match l with
   | [] => Some []
   | c :: rest =>
-      match Utf8.to_ascii c with
+      match Utf8.convert.into.ascii c with
       | Some a => Option.map (List.Cons a) (list_to_ascii rest)
       | None => None
       end
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* [Utf8Str -> List Utf8] *)
+Definition list := fun (s : Utf8Str) .
+  match s with
+  | Utf8Str.introduction l => l
+  end.
+
+(* The UTF-8 bytes of [s], each character's bytes in turn. *)
+(* [Utf8Str -> List Byte] *)
+Definition bytes := fun (s : Utf8Str) .
+  List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
+
+(* The UTF-8 bytes of [s], which are its own bytes. *)
+(* [Utf8Str -> List SourceByte] *)
+Definition source_bytes := fun (s : Utf8Str) .
+  List.map SourceByte.convert.from.byte (convert.into.bytes s).
+
 (* [Some] of the same characters as an [AsciiStr] when each is U+0000 to
  * U+00FF, [None] otherwise.
  *)
 (* [Utf8Str -> Option AsciiStr] *)
-Definition to_ascii_str := fun (s : Utf8Str) .
-  Option.map AsciiStr.introduction (list_to_ascii (to_list s)).
+Definition ascii_str := fun (s : Utf8Str) .
+  Option.map AsciiStr.introduction (list_to_ascii (convert.into.list s)).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [List Utf8 -> Utf8Str] *)
+Definition list := fun (l : List Utf8) . Utf8Str.introduction l.
+
+(* [List Byte -> Option Utf8Str] *)
+Definition bytes := fun (l : List Byte) .
+  Option.map Utf8Str.introduction (list_from_bytes l).
+
+(* Reads the UTF-8 bytes of a string literal, by [convert.from.bytes]. *)
+(* [List SourceByte -> Option Utf8Str] *)
+Definition source_bytes := fun (l : List SourceByte) .
+  convert.from.bytes (List.map SourceByte.convert.into.byte l).
+
+(* Every character of [s] by [Utf8.convert.from.ascii], read as Latin-1. *)
+(* [AsciiStr -> Utf8Str] *)
+Definition ascii_str := fun (s : AsciiStr) .
+  Utf8Str.introduction (List.map Utf8.convert.from.ascii (AsciiStr.convert.into.list s)).
 
 (* The digits as the characters [0] to [9], the most significant first. *)
 (* [Numeral.Decimal.Digits -> Utf8Str] *)
-Definition from_decimal := fun (d : Numeral.Decimal.Digits) .
+Definition decimal := fun (d : Numeral.Decimal.Digits) .
   Utf8Str.introduction
     ((fix go (d : Numeral.Decimal.Digits) : List Utf8 :=
         match d with
@@ -165,39 +158,58 @@ Definition from_decimal := fun (d : Numeral.Decimal.Digits) .
         | Numeral.Decimal.Digits.Nine d'  => "9"%u8c :: go d'
         end) d).
 
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* [Utf8Str] *)
+Definition empty := Utf8Str.introduction [].
+
+(* [Utf8Str -> Utf8Str -> Utf8Str] *)
+Definition concat := fun (s : Utf8Str) (t : Utf8Str) .
+  Utf8Str.introduction (convert.into.list s ++ convert.into.list t).
+
+(* [only parsing] keeps goals printing the operation by name. *)
+Notation "s ++ t" := (concat s t) (only parsing)
+  : jw_utf8_str_scope.
+
+(* The number of characters, which is not the number of bytes. *)
+(* [Utf8Str -> Nat0] *)
+Definition length := fun (s : Utf8Str) . List.length (convert.into.list s).
+
 (* Every character of [s] by [Utf8.to_upper]. *)
 (* [Utf8Str -> Utf8Str] *)
 Definition to_upper := fun (s : Utf8Str) .
-  Utf8Str.introduction (List.map Utf8.to_upper (to_list s)).
+  Utf8Str.introduction (List.map Utf8.to_upper (convert.into.list s)).
 
 (* Every character of [s] by [Utf8.to_lower]. *)
 (* [Utf8Str -> Utf8Str] *)
 Definition to_lower := fun (s : Utf8Str) .
-  Utf8Str.introduction (List.map Utf8.to_lower (to_list s)).
+  Utf8Str.introduction (List.map Utf8.to_lower (convert.into.list s)).
 
 (* The character at position [i], counting characters from 0, and [None] from
  * [length s] on.
  *)
 (* [Utf8Str -> Nat0 -> Option Utf8] *)
-Definition get := fun (s : Utf8Str) (i : Nat0) . List.nth (to_list s) i.
+Definition get := fun (s : Utf8Str) (i : Nat0) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], both counted in
  * characters, fewer where [s] ends sooner.
  *)
 (* [Utf8Str -> Nat0 -> Nat0 -> Utf8Str] *)
 Definition substring := fun (s : Utf8Str) (start : Nat0) (len : Nat0) .
-  Utf8Str.introduction (List.take len (List.drop start (to_list s))).
+  Utf8Str.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
 (* [Utf8Str -> Utf8Str -> Comparison] *)
 Definition compare := fun (s : Utf8Str) (t : Utf8Str) .
-  List.compare Utf8.compare (to_list s) (to_list t).
+  List.compare Utf8.compare (convert.into.list s) (convert.into.list t).
 
 (* [Utf8Str -> Utf8Str -> Prop] *)
 Definition LessThan := fun (s : Utf8Str) (t : Utf8Str) .
-  List.LessThan Utf8.compare (to_list s) (to_list t).
+  List.LessThan Utf8.compare (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
   : jw_utf8_str_scope.
@@ -250,25 +262,25 @@ Module conversion. (* conversion *)
 Module list. (* conversion.list *)
 
 (* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [to_list] is:
+ * below is named by what [convert.into.list] is:
  *
- *   retraction   to_list (from_list l) = l   to_list is a retraction of from_list
- *   section      from_list (to_list s) = s   to_list is a section of from_list
+ *   retraction   convert.into.list (convert.from.list l) = l   convert.into.list is a retraction of convert.from.list
+ *   section      convert.from.list (convert.into.list s) = s   convert.into.list is a section of convert.from.list
  *)
 (* conversion.list.retraction *)
-Theorem retraction : forall (l : List Utf8), to_list (from_list l) = l.
+Theorem retraction : forall (l : List Utf8), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
-  simpl to_list, from_list in |- *.
+  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
 (* conversion.list.section *)
-Theorem section : forall (s : Utf8Str), from_list (to_list s) = s.
+Theorem section : forall (s : Utf8Str), convert.from.list (convert.into.list s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl to_list, from_list in |- *.
+  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
@@ -282,7 +294,7 @@ Module bytes. (* conversion.bytes *)
 (* conversion.bytes.prefix *)
 Lemma prefix
   : forall (c : Utf8) (rest : List Byte),
-      list_from_bytes (Utf8.to_bytes c ++ rest)
+      list_from_bytes (Utf8.convert.into.bytes c ++ rest)
       = Option.map (List.Cons c) (list_from_bytes rest).
 Proof.
   intros c rest.
@@ -405,18 +417,18 @@ Proof.
     quod idem est.
 Qed.
 
-(* [from_bytes (to_bytes s) = Some s]: [to_bytes] is a section of
- * [from_bytes], so a string's bytes read back as that string.
+(* [convert.from.bytes (convert.into.bytes s) = Some s]: [convert.into.bytes] is a section of
+ * [convert.from.bytes], so a string's bytes read back as that string.
  *)
 (* conversion.bytes.section *)
-Theorem section : forall (s : Utf8Str), from_bytes (to_bytes s) = Some s.
+Theorem section : forall (s : Utf8Str), convert.from.bytes (convert.into.bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
     : forall (cs : List Utf8),
         list_from_bytes
-          (List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.to_bytes c ++ bytes) [] cs)
+          (List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] cs)
         = Some cs.
   {
     intros cs.
@@ -425,10 +437,10 @@ Proof.
       quod idem est.
     - lemma unfolding
         : List.fold_right
-            (fun (c : Utf8) (bytes : List Byte) . Utf8.to_bytes c ++ bytes) [] (&c :: &cs')
-          = Utf8.to_bytes &c
+            (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
+          = Utf8.convert.into.bytes &c
             ++ List.fold_right
-              (fun (c : Utf8) (bytes : List Byte) . Utf8.to_bytes c ++ bytes) [] &cs'.
+              (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
       {
         simpl in |- *.
         quod idem est.
@@ -437,23 +449,23 @@ Proof.
         &unfolding,
         (conversion.bytes.prefix &c
           (List.fold_right
-            (fun (c : Utf8) (bytes : List Byte) . Utf8.to_bytes c ++ bytes) [] &cs')),
+            (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
         &IH
         in |- *.
       simpl in |- *.
       quod idem est.
   }
-  simpl from_bytes, to_bytes, to_list in |- *.
+  simpl convert.from.bytes, convert.into.bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
 (* conversion.bytes.injectivity *)
-Theorem injectivity : forall {s : Utf8Str} {t : Utf8Str}, to_bytes s = to_bytes t -> s = t.
+Theorem injectivity : forall {s : Utf8Str} {t : Utf8Str}, convert.into.bytes s = convert.into.bytes t -> s = t.
 Proof.
   intros s t e.
-  congru from_bytes, &e |- f.
+  congru convert.from.bytes, &e |- f.
   leibniz (conversion.bytes.section &s), (conversion.bytes.section &t) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -462,16 +474,16 @@ End bytes. (* conversion.bytes *)
 
 Module source_bytes. (* conversion.source_bytes *)
 
-(* [from_source_bytes (to_source_bytes s) = Some s]: [to_source_bytes] is a
- * section of [from_source_bytes], so every string prints as a literal that
+(* [convert.from.source_bytes (convert.into.source_bytes s) = Some s]: [convert.into.source_bytes] is a
+ * section of [convert.from.source_bytes], so every string prints as a literal that
  * reads back.
  *)
 (* conversion.source_bytes.section *)
-Theorem section : forall (s : Utf8Str), from_source_bytes (to_source_bytes s) = Some s.
+Theorem section : forall (s : Utf8Str), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
 Proof.
   intros s.
-  simpl from_source_bytes, to_source_bytes in |- *.
-  leibniz (SourceByte.conversion.bytes.retraction (to_bytes &s)) in |- *.
+  simpl convert.from.source_bytes, convert.into.source_bytes in |- *.
+  leibniz (SourceByte.conversion.bytes.retraction (convert.into.bytes &s)) in |- *.
   ipso (conversion.bytes.section &s).
 Qed.
 
@@ -479,17 +491,17 @@ End source_bytes. (* conversion.source_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
-(* [to_ascii_str (from_ascii_str s) = Some s]: [to_ascii_str] is a
- * retraction of [from_ascii_str], so every [AsciiStr] comes back from its
+(* [convert.into.ascii_str (convert.from.ascii_str s) = Some s]: [convert.into.ascii_str] is a
+ * retraction of [convert.from.ascii_str], so every [AsciiStr] comes back from its
  * [Utf8Str] form.
  *)
 (* conversion.ascii.retraction *)
-Theorem retraction : forall (s : AsciiStr), to_ascii_str (from_ascii_str s) = Some s.
+Theorem retraction : forall (s : AsciiStr), convert.into.ascii_str (convert.from.ascii_str s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
-    : forall (cs : List Ascii), list_to_ascii (List.map Utf8.from_ascii cs) = Some cs.
+    : forall (cs : List Ascii), list_to_ascii (List.map Utf8.convert.from.ascii cs) = Some cs.
   {
     intros cs.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
@@ -502,25 +514,25 @@ Proof.
       simpl in |- *.
       quod idem est.
   }
-  simpl to_ascii_str, from_ascii_str, to_list, AsciiStr.to_list in |- *.
+  simpl convert.into.ascii_str, convert.from.ascii_str, convert.into.list, AsciiStr.convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* [to_ascii_str t = Some s] only for [t = from_ascii_str s]: the strings
- * that read as [AsciiStr] are those [from_ascii_str] gives.
+(* [convert.into.ascii_str t = Some s] only for [t = convert.from.ascii_str s]: the strings
+ * that read as [AsciiStr] are those [convert.from.ascii_str] gives.
  *)
 (* conversion.ascii.inversion *)
 Theorem inversion
-  : forall (t : Utf8Str) (s : AsciiStr), to_ascii_str t = Some s -> from_ascii_str s = t.
+  : forall (t : Utf8Str) (s : AsciiStr), convert.into.ascii_str t = Some s -> convert.from.ascii_str s = t.
 Proof.
   intros t s h.
   match &t with | introduction l end.
   match &s with | introduction m end.
   lemma characters
     : forall (cs : List Utf8) (bs : List Ascii),
-        list_to_ascii cs = Some bs -> List.map Utf8.from_ascii bs = cs.
+        list_to_ascii cs = Some bs -> List.map Utf8.convert.from.ascii bs = cs.
   {
     intros cs.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
@@ -532,7 +544,7 @@ Proof.
       quod idem est.
     - intros bs k.
       simpl in &k.
-      match (Utf8.to_ascii &c) with | | a end |- ec.
+      match (Utf8.convert.into.ascii &c) with | | a end |- ec.
       + ex &k quodlibet.
       + match (list_to_ascii &cs') with | | bs' end |- ek.
         * simpl in &k.
@@ -550,15 +562,15 @@ Proof.
             in |- *.
           quod idem est.
   }
-  simpl to_ascii_str, to_list in &h.
+  simpl convert.into.ascii_str, convert.into.list in &h.
   match (list_to_ascii &l) with | | bs end |- e.
   - simpl in &h.
     ex &h quodlibet.
   - simpl in &h.
     let proof f := Option.some.injectivity &h.
-    congru AsciiStr.to_list, &f |- g.
-    simpl AsciiStr.to_list in &g.
-    simpl from_ascii_str, AsciiStr.to_list in |- *.
+    congru AsciiStr.convert.into.list, &f |- g.
+    simpl AsciiStr.convert.into.list in &g.
+    simpl convert.from.ascii_str, AsciiStr.convert.into.list in |- *.
     leibniz <- &g, <- (&characters &l &bs &e) in |- *.
     quod idem est.
 Qed.
@@ -566,11 +578,11 @@ Qed.
 Module preservation. (* conversion.ascii.preservation *)
 
 (* conversion.ascii.preservation.length *)
-Theorem length : forall (s : AsciiStr), length (from_ascii_str s) = AsciiStr.length s.
+Theorem length : forall (s : AsciiStr), length (convert.from.ascii_str s) = AsciiStr.length s.
 Proof.
   intros s.
-  simpl length, from_ascii_str, to_list, AsciiStr.length in |- *.
-  ipso (List.mapping.preservation.length Utf8.from_ascii (AsciiStr.to_list &s)).
+  simpl length, convert.from.ascii_str, convert.into.list, AsciiStr.length in |- *.
+  ipso (List.mapping.preservation.length Utf8.convert.from.ascii (AsciiStr.convert.into.list &s)).
 Qed.
 
 End preservation. (* conversion.ascii.preservation *)
@@ -589,7 +601,7 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   match &u with | introduction l3 end.
-  simpl concat, to_list in |- *.
+  simpl concat, convert.into.list in |- *.
   leibniz (List.concatenation.associativity &l1 &l2 &l3) in |- *.
   quod idem est.
 Qed.
@@ -602,10 +614,10 @@ Proof.
   match &s with | introduction l end.
   match (List.concatenation.identity &l) with | left right end.
   divide et impera.
-  - simpl concat, to_list, empty in |- *.
+  - simpl concat, convert.into.list, empty in |- *.
     leibniz &left in |- *.
     quod idem est.
-  - simpl concat, to_list, empty in |- *.
+  - simpl concat, convert.into.list, empty in |- *.
     leibniz &right in |- *.
     quod idem est.
 Qed.
@@ -626,7 +638,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, concat, to_list in |- *.
+  simpl length, concat, convert.into.list in |- *.
   ipso (List.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -645,7 +657,7 @@ Theorem length : forall (s : Utf8Str), length (to_upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, to_upper, to_list in |- *.
+  simpl length, to_upper, convert.into.list in |- *.
   ipso (List.mapping.preservation.length Utf8.to_upper &l).
 Qed.
 
@@ -662,7 +674,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl to_upper, concat, to_list in |- *.
+  simpl to_upper, concat, convert.into.list in |- *.
   ipso
     (congru Utf8Str.introduction,
       (List.mapping.distributivity.over.concatenation Utf8.to_upper &l1 &l2)).
@@ -683,7 +695,7 @@ Theorem length : forall (s : Utf8Str), length (to_lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, to_lower, to_list in |- *.
+  simpl length, to_lower, convert.into.list in |- *.
   ipso (List.mapping.preservation.length Utf8.to_lower &l).
 Qed.
 
@@ -700,7 +712,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl to_lower, concat, to_list in |- *.
+  simpl to_lower, concat, convert.into.list in |- *.
   ipso
     (congru Utf8Str.introduction,
       (List.mapping.distributivity.over.concatenation Utf8.to_lower &l1 &l2)).
@@ -721,7 +733,7 @@ Theorem specification
 Proof.
   intros s i.
   match &s with | introduction l end.
-  simpl get, length, to_list in |- *.
+  simpl get, length, convert.into.list in |- *.
   ipso (List.indexing.specification &l &i).
 Qed.
 
@@ -735,8 +747,8 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, to_list in &h.
-  simpl get, concat, to_list in |- *.
+  simpl length, convert.into.list in &h.
+  simpl get, concat, convert.into.list in |- *.
   ipso (List.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
@@ -752,7 +764,7 @@ Proof.
   intros s t i.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl get, length, concat, to_list in |- *.
+  simpl get, length, concat, convert.into.list in |- *.
   ipso (List.indexing.right.translation &l1 &l2 &i).
 Qed.
 
@@ -767,7 +779,7 @@ Theorem identity : forall (s : Utf8Str), substring s Nat0.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, to_list in |- *.
+  simpl substring, length, convert.into.list in |- *.
   leibniz (List.dropping.identity &l), (List.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -779,7 +791,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, to_list in |- *.
+  simpl length, substring, convert.into.list in |- *.
   leibniz
     (List.taking.length (List.drop &start &l) &len),
     (List.dropping.length &l &start)
@@ -801,7 +813,7 @@ Proof.
   simpl LessThan in &h1, &h2 |- *.
   ipso
     (List.comparison.transitivity Utf8.comparable
-      (to_list &s) (to_list &t) (to_list &u) &h1 &h2).
+      (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -818,7 +830,7 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl compare, LessThan, to_list in |- *.
+  simpl compare, LessThan, convert.into.list in |- *.
   let proof x := List.comparison.specification Utf8.comparable &l &m.
   match &x with | strict equality end.
   divide et impera.
@@ -827,7 +839,7 @@ Proof.
     + intro e.
       ipso (congru Utf8Str.introduction, (modus aequans &equality, &e)).
     + intro e.
-      congru to_list, &e |- e'.
+      congru convert.into.list, &e |- e'.
       simpl in &e'.
       ipso (modus aequans &equality, &e').
 Qed.
@@ -838,7 +850,7 @@ Theorem antisymmetry
 Proof.
   intros s t.
   simpl compare in |- *.
-  ipso (List.comparison.antisymmetry Utf8.comparable (to_list &s) (to_list &t)).
+  ipso (List.comparison.antisymmetry Utf8.comparable (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
 End comparison. (* comparison *)
@@ -861,7 +873,7 @@ Export (notations) Utf8Str.
 (* A string is written as a string literal under its key, ["abc"%u8], and a
  * closed one prints back so.
  *)
-String Notation Utf8Str.T Utf8Str.from_source_bytes Utf8Str.to_source_bytes
+String Notation Utf8Str.T Utf8Str.convert.from.source_bytes Utf8Str.convert.into.source_bytes
   : jw_utf8_str_scope.
 
 (* Where a [Utf8Str] is expected, a literal reads in this scope without its

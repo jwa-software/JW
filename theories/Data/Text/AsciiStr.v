@@ -31,62 +31,111 @@ Abbreviation AsciiStr := T.
 
 Local Open Scope jw_list_scope.
 
+(* Reads the UTF-8 bytes of a string literal as characters, one at a time, by
+ * [Ascii.convert.from.source_bytes]:
+ *
+ *   Some cs   every character reads, from one byte or else from two
+ *   None      otherwise
+ *)
+(* [List SourceByte -> Option (List Ascii)] *)
+Fixpoint list_from_source_bytes (l : List SourceByte) : Option (List Ascii) :=
+  match l with
+  | [] => Some []
+  | s :: rest =>
+      match Ascii.convert.from.source_bytes (s :: []) with
+      | Some c => Option.map (List.Cons c) (list_from_source_bytes rest)
+      | None =>
+          match rest with
+          | [] => None
+          | s2 :: rest' =>
+              match Ascii.convert.from.source_bytes (s :: s2 :: []) with
+              | Some c => Option.map (List.Cons c) (list_from_source_bytes rest')
+              | None => None
+              end
+          end
+      end
+  end.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* [AsciiStr -> List Ascii] *)
-Definition to_list := fun (s : AsciiStr) .
+Definition list := fun (s : AsciiStr) .
   match s with
   | AsciiStr.introduction l => l
   end.
 
+(* The UTF-8 bytes of [s], each character's bytes by [Ascii.convert.into.source_bytes]. *)
+(* [AsciiStr -> List SourceByte] *)
+Definition source_bytes := fun (s : AsciiStr) .
+  List.fold_right
+    (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
+    []
+    (convert.into.list s).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* [List Ascii -> AsciiStr] *)
-Definition from_list := fun (l : List Ascii) . AsciiStr.introduction l.
+Definition list := fun (l : List Ascii) . AsciiStr.introduction l.
+
+(* [List SourceByte -> Option AsciiStr] *)
+Definition source_bytes := fun (l : List SourceByte) .
+  Option.map AsciiStr.introduction (list_from_source_bytes l).
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* [AsciiStr] *)
 Definition empty := AsciiStr.introduction [].
 
 (* [AsciiStr -> AsciiStr -> AsciiStr] *)
 Definition concat := fun (s : AsciiStr) (t : AsciiStr) .
-  AsciiStr.introduction (to_list s ++ to_list t).
+  AsciiStr.introduction (convert.into.list s ++ convert.into.list t).
 
 (* [only parsing] keeps goals printing the operation by name. *)
 Notation "s ++ t" := (concat s t) (only parsing)
   : jw_ascii_str_scope.
 
 (* [AsciiStr -> Nat0] *)
-Definition length := fun (s : AsciiStr) . List.length (to_list s).
+Definition length := fun (s : AsciiStr) . List.length (convert.into.list s).
 
 (* Every character of [s] by [Ascii.to_upper]. *)
 (* [AsciiStr -> AsciiStr] *)
 Definition to_upper := fun (s : AsciiStr) .
-  AsciiStr.introduction (List.map Ascii.to_upper (to_list s)).
+  AsciiStr.introduction (List.map Ascii.to_upper (convert.into.list s)).
 
 (* Every character of [s] by [Ascii.to_lower]. *)
 (* [AsciiStr -> AsciiStr] *)
 Definition to_lower := fun (s : AsciiStr) .
-  AsciiStr.introduction (List.map Ascii.to_lower (to_list s)).
+  AsciiStr.introduction (List.map Ascii.to_lower (convert.into.list s)).
 
 (* The character at position [i], counting from 0, and [None] from [length s]
  * on.
  *)
 (* [AsciiStr -> Nat0 -> Option Ascii] *)
-Definition get := fun (s : AsciiStr) (i : Nat0) . List.nth (to_list s) i.
+Definition get := fun (s : AsciiStr) (i : Nat0) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
  *)
 (* [AsciiStr -> Nat0 -> Nat0 -> AsciiStr] *)
 Definition substring := fun (s : AsciiStr) (start : Nat0) (len : Nat0) .
-  AsciiStr.introduction (List.take len (List.drop start (to_list s))).
+  AsciiStr.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
 (* [AsciiStr -> AsciiStr -> Comparison] *)
 Definition compare := fun (s : AsciiStr) (t : AsciiStr) .
-  List.compare Ascii.compare (to_list s) (to_list t).
+  List.compare Ascii.compare (convert.into.list s) (convert.into.list t).
 
 (* [AsciiStr -> AsciiStr -> Prop] *)
 Definition LessThan := fun (s : AsciiStr) (t : AsciiStr) .
-  List.LessThan Ascii.compare (to_list s) (to_list t).
+  List.LessThan Ascii.compare (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
   : jw_ascii_str_scope.
@@ -134,67 +183,30 @@ Abbreviation equivalent := Discernible.equivalent.
 (* [AsciiStr -> AsciiStr -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-(* Reads the UTF-8 bytes of a string literal as characters, one at a time, by
- * [Ascii.from_source_bytes]:
- *
- *   Some cs   every character reads, from one byte or else from two
- *   None      otherwise
- *)
-(* [List SourceByte -> Option (List Ascii)] *)
-Fixpoint list_from_source_bytes (l : List SourceByte) : Option (List Ascii) :=
-  match l with
-  | [] => Some []
-  | s :: rest =>
-      match Ascii.from_source_bytes (s :: []) with
-      | Some c => Option.map (List.Cons c) (list_from_source_bytes rest)
-      | None =>
-          match rest with
-          | [] => None
-          | s2 :: rest' =>
-              match Ascii.from_source_bytes (s :: s2 :: []) with
-              | Some c => Option.map (List.Cons c) (list_from_source_bytes rest')
-              | None => None
-              end
-          end
-      end
-  end.
-
-(* [List SourceByte -> Option AsciiStr] *)
-Definition from_source_bytes := fun (l : List SourceByte) .
-  Option.map AsciiStr.introduction (list_from_source_bytes l).
-
-(* The UTF-8 bytes of [s], each character's bytes by [Ascii.to_source_bytes]. *)
-(* [AsciiStr -> List SourceByte] *)
-Definition to_source_bytes := fun (s : AsciiStr) .
-  List.fold_right
-    (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
-    []
-    (to_list s).
-
 Module conversion. (* conversion *)
 
 Module list. (* conversion.list *)
 
 (* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [to_list] is:
+ * below is named by what [convert.into.list] is:
  *
- *   retraction   to_list (from_list l) = l   to_list is a retraction of from_list
- *   section      from_list (to_list s) = s   to_list is a section of from_list
+ *   retraction   convert.into.list (convert.from.list l) = l   convert.into.list is a retraction of convert.from.list
+ *   section      convert.from.list (convert.into.list s) = s   convert.into.list is a section of convert.from.list
  *)
 (* conversion.list.retraction *)
-Theorem retraction : forall (l : List Ascii), to_list (from_list l) = l.
+Theorem retraction : forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
-  simpl to_list, from_list in |- *.
+  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
 (* conversion.list.section *)
-Theorem section : forall (s : AsciiStr), from_list (to_list s) = s.
+Theorem section : forall (s : AsciiStr), convert.from.list (convert.into.list s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl to_list, from_list in |- *.
+  simpl convert.into.list, convert.from.list in |- *.
   quod idem est.
 Qed.
 
@@ -208,18 +220,18 @@ Module source_bytes. (* conversion.source_bytes *)
 (* conversion.source_bytes.prefix *)
 Lemma prefix
   : forall (c : Ascii) (rest : List SourceByte),
-      list_from_source_bytes (Ascii.to_source_bytes c ++ rest)
+      list_from_source_bytes (Ascii.convert.into.source_bytes c ++ rest)
       = Option.map (List.Cons c) (list_from_source_bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl Ascii.to_source_bytes in |- *.
-    let x := SourceByte.from_byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
+  - simpl Ascii.convert.into.source_bytes in |- *.
+    let x := SourceByte.convert.from.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
-      : SourceByte.to_byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
+      : SourceByte.convert.into.byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
       := SourceByte.conversion.byte.retraction
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
@@ -227,20 +239,20 @@ Proof.
     leibniz &hx in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl Ascii.to_source_bytes in |- *.
+  - simpl Ascii.convert.into.source_bytes in |- *.
     let x1 :=
-      SourceByte.from_byte
+      SourceByte.convert.from.byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
       in |- *.
-    let x2 := SourceByte.from_byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
+    let x2 := SourceByte.convert.from.byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx1
-      : SourceByte.to_byte &x1
+      : SourceByte.convert.into.byte &x1
         = Byte.introduction 1 1 0 0 0 0 1 &b6
       := SourceByte.conversion.byte.retraction
           (Byte.introduction 1 1 0 0 0 0 1 &b6).
     let proof hx2
-      : SourceByte.to_byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
+      : SourceByte.convert.into.byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
       := SourceByte.conversion.byte.retraction
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
@@ -251,12 +263,12 @@ Proof.
     quod idem est.
 Qed.
 
-(* [from_source_bytes (to_source_bytes s) = Some s]: [to_source_bytes] is a
- * section of [from_source_bytes], so every string prints as a literal that
+(* [convert.from.source_bytes (convert.into.source_bytes s) = Some s]: [convert.into.source_bytes] is a
+ * section of [convert.from.source_bytes], so every string prints as a literal that
  * reads back.
  *)
 (* conversion.source_bytes.section *)
-Theorem section : forall (s : AsciiStr), from_source_bytes (to_source_bytes s) = Some s.
+Theorem section : forall (s : AsciiStr), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -264,7 +276,7 @@ Proof.
     : forall (cs : List Ascii),
         list_from_source_bytes
           (List.fold_right
-            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
             [] cs)
         = Some cs.
   {
@@ -274,11 +286,11 @@ Proof.
       quod idem est.
     - lemma unfolding
         : List.fold_right
-            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
             [] (&c :: &cs')
-          = Ascii.to_source_bytes &c
+          = Ascii.convert.into.source_bytes &c
             ++ List.fold_right
-                (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
+                (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
                 [] &cs'.
       {
         simpl in |- *.
@@ -288,14 +300,14 @@ Proof.
         &unfolding,
         (conversion.source_bytes.prefix &c
           (List.fold_right
-            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.to_source_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
             [] &cs')),
         &IH
         in |- *.
       simpl in |- *.
       quod idem est.
   }
-  simpl from_source_bytes, to_source_bytes, to_list in |- *.
+  simpl convert.from.source_bytes, convert.into.source_bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   simpl in |- *.
   quod idem est.
@@ -315,7 +327,7 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   match &u with | introduction l3 end.
-  simpl concat, to_list in |- *.
+  simpl concat, convert.into.list in |- *.
   leibniz (List.concatenation.associativity &l1 &l2 &l3) in |- *.
   quod idem est.
 Qed.
@@ -328,10 +340,10 @@ Proof.
   match &s with | introduction l end.
   match (List.concatenation.identity &l) with | left right end.
   divide et impera.
-  - simpl concat, to_list, empty in |- *.
+  - simpl concat, convert.into.list, empty in |- *.
     leibniz &left in |- *.
     quod idem est.
-  - simpl concat, to_list, empty in |- *.
+  - simpl concat, convert.into.list, empty in |- *.
     leibniz &right in |- *.
     quod idem est.
 Qed.
@@ -352,7 +364,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, concat, to_list in |- *.
+  simpl length, concat, convert.into.list in |- *.
   ipso (List.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -371,7 +383,7 @@ Theorem length : forall (s : AsciiStr), length (to_upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, to_upper, to_list in |- *.
+  simpl length, to_upper, convert.into.list in |- *.
   ipso (List.mapping.preservation.length Ascii.to_upper &l).
 Qed.
 
@@ -388,7 +400,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl to_upper, concat, to_list in |- *.
+  simpl to_upper, concat, convert.into.list in |- *.
   ipso
     (congru AsciiStr.introduction,
       (List.mapping.distributivity.over.concatenation Ascii.to_upper &l1 &l2)).
@@ -409,7 +421,7 @@ Theorem length : forall (s : AsciiStr), length (to_lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, to_lower, to_list in |- *.
+  simpl length, to_lower, convert.into.list in |- *.
   ipso (List.mapping.preservation.length Ascii.to_lower &l).
 Qed.
 
@@ -426,7 +438,7 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl to_lower, concat, to_list in |- *.
+  simpl to_lower, concat, convert.into.list in |- *.
   ipso
     (congru AsciiStr.introduction,
       (List.mapping.distributivity.over.concatenation Ascii.to_lower &l1 &l2)).
@@ -447,7 +459,7 @@ Theorem specification
 Proof.
   intros s i.
   match &s with | introduction l end.
-  simpl get, length, to_list in |- *.
+  simpl get, length, convert.into.list in |- *.
   ipso (List.indexing.specification &l &i).
 Qed.
 
@@ -461,8 +473,8 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl length, to_list in &h.
-  simpl get, concat, to_list in |- *.
+  simpl length, convert.into.list in &h.
+  simpl get, concat, convert.into.list in |- *.
   ipso (List.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
@@ -478,7 +490,7 @@ Proof.
   intros s t i.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl get, length, concat, to_list in |- *.
+  simpl get, length, concat, convert.into.list in |- *.
   ipso (List.indexing.right.translation &l1 &l2 &i).
 Qed.
 
@@ -493,7 +505,7 @@ Theorem identity : forall (s : AsciiStr), substring s Nat0.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl substring, length, to_list in |- *.
+  simpl substring, length, convert.into.list in |- *.
   leibniz (List.dropping.identity &l), (List.taking.identity &l) in |- *.
   quod idem est.
 Qed.
@@ -505,7 +517,7 @@ Theorem length
 Proof.
   intros s start len.
   match &s with | introduction l end.
-  simpl length, substring, to_list in |- *.
+  simpl length, substring, convert.into.list in |- *.
   leibniz
     (List.taking.length (List.drop &start &l) &len),
     (List.dropping.length &l &start)
@@ -527,7 +539,7 @@ Proof.
   simpl LessThan in &h1, &h2 |- *.
   ipso
     (List.comparison.transitivity Ascii.comparable
-      (to_list &s) (to_list &t) (to_list &u) &h1 &h2).
+      (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -544,7 +556,7 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  simpl compare, LessThan, to_list in |- *.
+  simpl compare, LessThan, convert.into.list in |- *.
   let proof x := List.comparison.specification Ascii.comparable &l &m.
   match &x with | strict equality end.
   divide et impera.
@@ -553,7 +565,7 @@ Proof.
     + intro e.
       ipso (congru AsciiStr.introduction, (modus aequans &equality, &e)).
     + intro e.
-      congru to_list, &e |- e'.
+      congru convert.into.list, &e |- e'.
       simpl in &e'.
       ipso (modus aequans &equality, &e').
 Qed.
@@ -564,7 +576,7 @@ Theorem antisymmetry
 Proof.
   intros s t.
   simpl compare in |- *.
-  ipso (List.comparison.antisymmetry Ascii.comparable (to_list &s) (to_list &t)).
+  ipso (List.comparison.antisymmetry Ascii.comparable (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
 End comparison. (* comparison *)
@@ -587,7 +599,7 @@ Export (notations) AsciiStr.
 (* A string is written as a string literal under its key, ["abc"%a], and a
  * closed one prints back so.
  *)
-String Notation AsciiStr.T AsciiStr.from_source_bytes AsciiStr.to_source_bytes
+String Notation AsciiStr.T AsciiStr.convert.from.source_bytes AsciiStr.convert.into.source_bytes
   : jw_ascii_str_scope.
 
 (* Where an [AsciiStr] is expected, a literal reads in this scope without its
