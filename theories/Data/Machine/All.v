@@ -23,7 +23,7 @@
 From JW Require Export Core.All.
 
 (* An umbrella exports every type the interfaces under it name: [Bool] for
- * [Bit.from_bool] and [Bit.to_bool], [Nat] and [Nat0] for the counts of the
+ * [Bit.convert.from.bool] and [Bit.convert.into.bool], [Nat] and [Nat0] for the counts of the
  * shifts and rotations, [Bin], [Bin0] and [SignedBin] for the values,
  * [Nat0] and [Integer] for the values read in unary, [Product] for the
  * carry, the borrow and the overflow, [Comparison] for [compare], [Numeral]

@@ -47,50 +47,6 @@ Abbreviation UInt16 := T.
 (* [Bin] *)
 Definition modulus := 10000000000000000%b.
 
-(* [x] laid out as a [HWord] in the order [e] names. *)
-(* [Endian -> UInt16 -> HWord] *)
-Definition to_hword := fun (e : Endian) (x : UInt16) .
-  match x with
-  | UInt16.introduction b1 b0 => HWord.make e b0 b1
-  end.
-
-(* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [HWord -> UInt16] *)
-Definition from_hword := fun (w : HWord) . UInt16.introduction (HWord.high w) (HWord.low w).
-
-(* The bits read as a number in base two, the most significant first; [10]
- * is two in binary digits.
- *)
-(* [UInt16 -> Bin0] *)
-Definition to_b0 := fun (x : UInt16) .
-  match x with
-  | UInt16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-      (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (
-        10 * Bit.to_b0 x15 + Bit.to_b0 x14) + Bit.to_b0 x13)
-        + Bit.to_b0 x12) + Bit.to_b0 x11) + Bit.to_b0 x10)
-        + Bit.to_b0 x9) + Bit.to_b0 x8) + Bit.to_b0 x7)
-        + Bit.to_b0 x6) + Bit.to_b0 x5) + Bit.to_b0 x4)
-        + Bit.to_b0 x3) + Bit.to_b0 x2) + Bit.to_b0 x1)
-        + Bit.to_b0 x0)%b0
-  end.
-
-(* From here to the end of the module a [UInt16] stands where a [Bin0] is
- * expected, read as its value; the conversion is printed.
- *)
-Local Coercion to_b0 : T >-> Bin0.
-Add Printing Coercion to_b0.
-
-(* The value as a [SignedBin], through [to_b0]. *)
-(* [UInt16 -> SignedBin] *)
-Definition to_b_signed := fun (x : UInt16) . SignedBin.from_b0 (to_b0 x).
-
-(* The value in [Nat0], through [to_b0]; [Nat0] is unary, so it is
- * for stating and proving, and computing goes through [to_b0].
- *)
-(* [UInt16 -> Nat0] *)
-Definition to_nat0 := fun (x : UInt16) . Bin0.to_nat0 (to_b0 x).
-
 (* [UInt16] *)
 Definition Zero := UInt16.introduction Byte.Zero Byte.Zero.
 
@@ -286,13 +242,121 @@ Definition mul := fun (x : UInt16) (y : UInt16) .
 Notation "x * y" := (mul x y) (only parsing)
   : jw_uint16_scope.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* [x] laid out as a [HWord] in the order [e] names. *)
+(* [Endian -> UInt16 -> HWord] *)
+Definition hword := fun (e : Endian) (x : UInt16) .
+  match x with
+  | UInt16.introduction b1 b0 => HWord.make e b0 b1
+  end.
+
+(* The bits read as a number in base two, the most significant first; [10]
+ * is two in binary digits.
+ *)
+(* [UInt16 -> Bin0] *)
+Definition b0 := fun (x : UInt16) .
+  match x with
+  | UInt16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+      (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (
+        10 * Bit.convert.into.b0 x15 + Bit.convert.into.b0 x14) + Bit.convert.into.b0 x13)
+        + Bit.convert.into.b0 x12) + Bit.convert.into.b0 x11) + Bit.convert.into.b0 x10)
+        + Bit.convert.into.b0 x9) + Bit.convert.into.b0 x8) + Bit.convert.into.b0 x7)
+        + Bit.convert.into.b0 x6) + Bit.convert.into.b0 x5) + Bit.convert.into.b0 x4)
+        + Bit.convert.into.b0 x3) + Bit.convert.into.b0 x2) + Bit.convert.into.b0 x1)
+        + Bit.convert.into.b0 x0)%b0
+  end.
+
+(* The value as a [SignedBin], through [convert.into.b0]. *)
+(* [UInt16 -> SignedBin] *)
+Definition b_signed := fun (x : UInt16) . SignedBin.convert.from.b0 (convert.into.b0 x).
+
+(* The value in [Nat0], through [convert.into.b0]; [Nat0] is unary, so it is
+ * for stating and proving, and computing goes through [convert.into.b0].
+ *)
+(* [UInt16 -> Nat0] *)
+Definition nat0 := fun (x : UInt16) . Bin0.convert.into.nat0 (convert.into.b0 x).
+
+(* [x] as a literal, in decimal. *)
+(* [UInt16 -> Numeral.Unsigned] *)
+Definition numeral := fun (x : UInt16) .
+  Numeral.Unsigned.Decimal (Bin0.convert.into.decimal (convert.into.b0 x)).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The value of the bytes of [w], whatever the order they are laid out in. *)
+(* [HWord -> UInt16] *)
+Definition hword := fun (w : HWord) . UInt16.introduction (HWord.high w) (HWord.low w).
+
+(* [p] modulo 65536, its bits appended from the most significant. *)
+(* [Bin -> UInt16] *)
+Fixpoint b (p : Bin) : UInt16 :=
+  match p with
+  | Bin.One   => One
+  | Bin.b0 p' => append_bit 0 (b p')
+  | Bin.b1 p' => append_bit 1 (b p')
+  end.
+
+(* [Bin0 -> UInt16] *)
+Definition b0 := fun (n : Bin0) .
+  match n with
+  | Bin0.Zero       => Zero
+  | Bin0.Positive p => convert.from.b p
+  end.
+
+(* [Nat -> UInt16] *)
+Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
+
+(* [Nat0 -> UInt16] *)
+Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
+
+(* [z] modulo 65536 (2^16), a negative [z] counted down from 65536. *)
+(* [SignedBin -> UInt16] *)
+Definition b_signed := fun (z : SignedBin) .
+  match z with
+  | SignedBin.Negative p => negate (convert.from.b p)
+  | SignedBin.Zero       => Zero
+  | SignedBin.Positive p => convert.from.b p
+  end.
+
+(* A literal of 0 to 65535, in decimal or hexadecimal, read in binary; any
+ * larger is refused.
+ *)
+(* [Numeral.Unsigned -> Option UInt16] *)
+Definition numeral := fun (u : Numeral.Unsigned) .
+  let value :=
+    match u with
+    | Numeral.Unsigned.Decimal d     => Bin0.convert.from.decimal 0%b0 d
+    | Numeral.Unsigned.Hexadecimal h => Bin0.convert.from.hexadecimal 0%b0 h
+    end in
+  match Bin0.compare value modulus with
+  | Comparison.Lt => Some (convert.from.b0 value)
+  | Comparison.Eq => None
+  | Comparison.Gt => None
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* From here to the end of the module a [UInt16] stands where a [Bin0] is
+ * expected, read as its value; the conversion is printed.
+ *)
+Local Coercion convert.into.b0 : T >-> Bin0.
+Add Printing Coercion convert.into.b0.
+
 (* The flag and the wrapped product: the flag is set when the product of the
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
 (* [UInt16 -> UInt16 -> Product Bit UInt16] *)
 Definition mul_with_overflow := fun (x : UInt16) (y : UInt16) .
-  (match Bin0.compare (to_b0 x * to_b0 y)%b0
+  (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
           (Bin0.Positive modulus) with
     | Comparison.Lt => 0%bit
     | Comparison.Eq => 1%bit
@@ -300,45 +364,14 @@ Definition mul_with_overflow := fun (x : UInt16) (y : UInt16) .
     end,
     mul x y)%prod.
 
-(* [p] modulo 65536, its bits appended from the most significant. *)
-(* [Bin -> UInt16] *)
-Fixpoint from_b (p : Bin) : UInt16 :=
-  match p with
-  | Bin.One   => One
-  | Bin.b0 p' => append_bit 0 (from_b p')
-  | Bin.b1 p' => append_bit 1 (from_b p')
-  end.
-
-(* [Bin0 -> UInt16] *)
-Definition from_b0 := fun (n : Bin0) .
-  match n with
-  | Bin0.Zero       => Zero
-  | Bin0.Positive p => from_b p
-  end.
-
-(* [Nat -> UInt16] *)
-Definition from_nat := fun (n : Nat) . from_b (Bin.from_nat n).
-
-(* [Nat0 -> UInt16] *)
-Definition from_nat0 := fun (n : Nat0) . from_b0 (Bin0.from_nat0 n).
-
-(* [z] modulo 65536 (2^16), a negative [z] counted down from 65536. *)
-(* [SignedBin -> UInt16] *)
-Definition from_b_signed := fun (z : SignedBin) .
-  match z with
-  | SignedBin.Negative p => negate (from_b p)
-  | SignedBin.Zero       => Zero
-  | SignedBin.Positive p => from_b p
-  end.
-
 (* The quotient through [Bin0], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
 (* [UInt16 -> UInt16 -> Option UInt16] *)
 Definition divide := fun (x : UInt16) (y : UInt16) .
-  match to_b0 y with
+  match convert.into.b0 y with
   | Bin0.Zero       => None
-  | Bin0.Positive d => Some (from_b0 (x /. d)%b0)
+  | Bin0.Positive d => Some (convert.from.b0 (x /. d)%b0)
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
@@ -347,9 +380,9 @@ Notation "x /. y" := (divide x y) (only parsing)
 (* The remainder through [Bin0], [None] when [y] is zero. *)
 (* [UInt16 -> UInt16 -> Option UInt16] *)
 Definition modulo := fun (x : UInt16) (y : UInt16) .
-  match to_b0 y with
+  match convert.into.b0 y with
   | Bin0.Zero       => None
-  | Bin0.Positive d => Some (from_b0 (x %. d)%b0)
+  | Bin0.Positive d => Some (convert.from.b0 (x %. d)%b0)
   end.
 
 Notation "x %. y" := (modulo x y) (only parsing)
@@ -357,7 +390,7 @@ Notation "x %. y" := (modulo x y) (only parsing)
 
 (* [UInt16 -> UInt16 -> Prop] *)
 Definition LessThan := fun (x : UInt16) (y : UInt16) .
-  (to_b0 x < to_b0 y)%b0.
+  (convert.into.b0 x < convert.into.b0 y)%b0.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_uint16_scope.
@@ -380,7 +413,7 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
 
 (* [UInt16 -> UInt16 -> Comparison] *)
 Definition compare := fun (x : UInt16) (y : UInt16) .
-  Bin0.compare (to_b0 x) (to_b0 y).
+  Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [UInt16 -> UInt16 -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
@@ -409,40 +442,19 @@ Abbreviation equivalent := Discernible.equivalent.
 (* [UInt16 -> UInt16 -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-(* A literal of 0 to 65535, in decimal or hexadecimal, read in binary; any
- * larger is refused.
- *)
-(* [Numeral.Unsigned -> Option UInt16] *)
-Definition from_numeral := fun (u : Numeral.Unsigned) .
-  let value :=
-    match u with
-    | Numeral.Unsigned.Decimal d     => Bin0.from_decimal 0%b0 d
-    | Numeral.Unsigned.Hexadecimal h => Bin0.from_hexadecimal 0%b0 h
-    end in
-  match Bin0.compare value modulus with
-  | Comparison.Lt => Some (from_b0 value)
-  | Comparison.Eq => None
-  | Comparison.Gt => None
-  end.
-
-(* [x] as a literal, in decimal. *)
-(* [UInt16 -> Numeral.Unsigned] *)
-Definition to_numeral := fun (x : UInt16) .
-  Numeral.Unsigned.Decimal (Bin0.to_decimal (to_b0 x)).
-
 Local Open Scope jw_uint16_scope.
 
 Module conversion. (* conversion *)
 
 (* conversion.zero *)
-Theorem zero : to_b0 Zero = 0%b0.
+Theorem zero : convert.into.b0 Zero = 0%b0.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
 (* conversion.one *)
-Theorem one : to_b0 One = 1%b0.
+Theorem one : convert.into.b0 One = 1%b0.
 Proof.
   simpl in |- *.
   quod idem est.
@@ -455,7 +467,7 @@ Proof.
   match &x with | introduction xb1 xb0 end.
   match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
   match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  simpl to_b0 in |- *.
+  simpl convert.into.b0 in |- *.
   ipso
     (Bit.conversion.binary.boundedness.propagation _ _ _
     (Bit.conversion.binary.boundedness.propagation _ _ _
@@ -477,7 +489,7 @@ Qed.
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {x : UInt16} {y : UInt16}, to_b0 x = to_b0 y -> x = y.
+  : forall {x : UInt16} {y : UInt16}, convert.into.b0 x = convert.into.b0 y -> x = y.
 Proof.
   intros x y e.
   match &x with | introduction xb1 xb0 end.
@@ -486,7 +498,7 @@ Proof.
   match &y with | introduction yb1 yb0 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl to_b0 in &e.
+  simpl convert.into.b0 in &e.
   match (Bit.conversion.binary.halving.injectivity &e) with | e1 b0 end.
   match (Bit.conversion.binary.halving.injectivity &e1) with | e2 b1 end.
   match (Bit.conversion.binary.halving.injectivity &e2) with | e3 b2 end.
@@ -516,8 +528,8 @@ Qed.
 (* conversion.carry *)
 Theorem carry
   : forall (carry : Bit) (x : UInt16) (y : UInt16),
-      (Bit.to_b0 carry + x + y
-        = modulus * Bit.to_b0 (pi_1 (add_with_carry carry x y))%prod
+      (Bit.convert.into.b0 carry + x + y
+        = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry carry x y))%prod
           + (pi_2 (add_with_carry carry x y))%prod)%b0.
 Proof.
   intros carry x y.
@@ -527,7 +539,7 @@ Proof.
   match &y with | introduction yb1 yb0 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl to_b0, add_with_carry in |- *.
+  simpl convert.into.b0, add_with_carry in |- *.
   ipso
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
@@ -550,8 +562,8 @@ Qed.
 (* conversion.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : UInt16) (y : UInt16),
-      (x + modulus * Bit.to_b0 (pi_1 (sub_with_borrow borrow x y))%prod
-        = y + Bit.to_b0 borrow
+      (x + modulus * Bit.convert.into.b0 (pi_1 (sub_with_borrow borrow x y))%prod
+        = y + Bit.convert.into.b0 borrow
           + (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
 Proof.
   intros borrow x y.
@@ -561,7 +573,7 @@ Proof.
   match &y with | introduction yb1 yb0 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl to_b0, sub_with_borrow in |- *.
+  simpl convert.into.b0, sub_with_borrow in |- *.
   ipso
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
@@ -584,20 +596,20 @@ Qed.
 (* conversion.addition *)
 Theorem addition
   : forall (x : UInt16) (y : UInt16),
-      (to_b0 (x + y)%uint16 = (x + y) %. modulus)%b0.
+      (convert.into.b0 (x + y)%uint16 = (x + y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma witness
-    : (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
-        + to_b0 (&x + &y)%uint16
-        = to_b0 &x + to_b0 &y
-      /\ to_b0 (&x + &y)%uint16 < modulus)%b0.
+    : (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
+        + convert.into.b0 (&x + &y)%uint16
+        = convert.into.b0 &x + convert.into.b0 &y
+      /\ convert.into.b0 (&x + &y)%uint16 < modulus)%b0.
   {
     divide et impera.
     - simpl add in |- *.
       leibniz
         (Bin0.multiplication.commutativity
-          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           modulus),
         <- (conversion.carry 0 &x &y)
         in |- *.
@@ -606,9 +618,9 @@ Proof.
     - ipso (conversion.boundedness (&x + &y)).
   }
   match (Bin0.division.uniqueness
-          (to_b0 &x + to_b0 &y)%b0 modulus
-          (Bit.to_b0 (pi_1 (add_with_carry 0 &x &y))%prod)
-          (to_b0 (&x + &y)%uint16)
+          (convert.into.b0 &x + convert.into.b0 &y)%b0 modulus
+          (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
+          (convert.into.b0 (&x + &y)%uint16)
           &witness)
   with | _ facto end.
   ipso (symm &facto).
@@ -621,38 +633,38 @@ Theorem subtraction
 Proof.
   intros x y.
   lemma witness
-    : (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
-        + to_b0 &x
-        = to_b0 (sub &x &y) + to_b0 &y
-      /\ to_b0 &x < modulus)%b0.
+    : (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
+        + convert.into.b0 &x
+        = convert.into.b0 (sub &x &y) + convert.into.b0 &y
+      /\ convert.into.b0 &x < modulus)%b0.
   {
     divide et impera.
     - simpl sub in |- *.
       leibniz
         (Bin0.multiplication.commutativity
-          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           modulus),
         (Bin0.addition.commutativity
           (modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%b0
-          (to_b0 &x)),
+            * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%b0
+          (convert.into.b0 &x)),
         (conversion.borrow 0 &x &y),
         (Bin0.addition.commutativity
-          (to_b0 &y) (Bit.to_b0 0))
+          (convert.into.b0 &y) (Bit.convert.into.b0 0))
         in |- *.
       simpl in |- *.
       leibniz
         (Bin0.addition.commutativity
-          (to_b0 &y)
-          (to_b0 (pi_2 (sub_with_borrow 0 &x &y))%prod))
+          (convert.into.b0 &y)
+          (convert.into.b0 (pi_2 (sub_with_borrow 0 &x &y))%prod))
         in |- *.
       quod idem est.
     - ipso (conversion.boundedness &x).
   }
   match (Bin0.division.uniqueness
-          (to_b0 (sub &x &y) + to_b0 &y)%b0 modulus
-          (Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
-          (to_b0 &x)
+          (convert.into.b0 (sub &x &y) + convert.into.b0 &y)%b0 modulus
+          (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (convert.into.b0 &x)
           &witness)
   with | _ facto end.
   ipso facto.
@@ -676,25 +688,25 @@ Qed.
 (* conversion.appending *)
 Theorem appending
   : forall (b : Bit) (x : UInt16),
-      (to_b0 (append_bit b x)
-        = (10 * x + Bit.to_b0 b) %. modulus)%b0.
+      (convert.into.b0 (append_bit b x)
+        = (10 * x + Bit.convert.into.b0 b) %. modulus)%b0.
 Proof.
   intros b x.
   match &x with | introduction xb1 xb0 end.
   match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
   match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma witness
-    : (Bit.to_b0 &x15 * modulus
-        + to_b0
+    : (Bit.convert.into.b0 &x15 * modulus
+        + convert.into.b0
             (append_bit &b
               (UInt16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         = 10
-            * to_b0
+            * convert.into.b0
                 (UInt16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                   (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-          + Bit.to_b0 &b
-      /\ to_b0
+          + Bit.convert.into.b0 &b
+      /\ convert.into.b0
           (append_bit &b
             (UInt16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
@@ -702,16 +714,16 @@ Proof.
   {
     divide et impera.
     - lemma top
-        : (Bit.to_b0 &x15 = Bit.to_b0 &x15 * 1 + 0)%b0.
+        : (Bit.convert.into.b0 &x15 = Bit.convert.into.b0 &x15 * 1 + 0)%b0.
       {
-        match (Bin0.addition.identity (Bit.to_b0 &x15 * 1)%b0)
+        match (Bin0.addition.identity (Bit.convert.into.b0 &x15 * 1)%b0)
         with | _ sum end.
-        match (Bin0.multiplication.identity (Bit.to_b0 &x15))
+        match (Bin0.multiplication.identity (Bit.convert.into.b0 &x15))
         with | _ product end.
         leibniz &sum, &product in |- *.
         quod idem est.
       }
-      simpl to_b0, append_bit in |- *.
+      simpl convert.into.b0, append_bit in |- *.
       ipso
         (symm
           (Bit.conversion.binary.appending.propagation _ _ _ _ &b
@@ -738,14 +750,14 @@ Proof.
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
   }
   match (Bin0.division.uniqueness
-          (10 * to_b0
+          (10 * convert.into.b0
                   (UInt16.introduction
                     (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                     (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-            + Bit.to_b0 &b)%b0
+            + Bit.convert.into.b0 &b)%b0
           modulus
-          (Bit.to_b0 &x15)
-          (to_b0
+          (Bit.convert.into.b0 &x15)
+          (convert.into.b0
             (append_bit &b
               (UInt16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
@@ -757,57 +769,57 @@ Qed.
 (* conversion.reduction *)
 Theorem reduction
   : forall (n : Bin0),
-      to_b0 (from_b0 n) = (n %. modulus)%b0.
+      convert.into.b0 (convert.from.b0 n) = (n %. modulus)%b0.
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
-  - simpl from_b0, Bin0.modulo, Bin0.div, Product.second in |- *.
+  - simpl convert.from.b0, Bin0.modulo, Bin0.div, Product.second in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl from_b0 in |- *.
+  - simpl convert.from.b0 in |- *.
     match p with | One | b0 (p' by IH) | b1 (p' by IH) end per Bin.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : from_b (Bin.b0 &p') = append_bit 0 (from_b &p').
+        : convert.from.b (Bin.b0 &p') = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
       }
       leibniz
         &unfolding,
-        (conversion.appending 0 (from_b &p')),
+        (conversion.appending 0 (convert.from.b &p')),
         &IH,
         <- (Bin0.modulo.sum.left.absorption
           (10 * (Bin0.Positive &p' %. modulus))%b0
-          (Bit.to_b0 0) modulus),
+          (Bit.convert.into.b0 0) modulus),
         (Bin0.modulo.product.right.absorption
           10%b0 (Bin0.Positive &p') modulus),
         (Bin0.modulo.sum.left.absorption
           (10 * Bin0.Positive &p')%b0
-          (Bit.to_b0 0) modulus)
+          (Bit.convert.into.b0 0) modulus)
         in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : from_b (Bin.b1 &p') = append_bit 1 (from_b &p').
+        : convert.from.b (Bin.b1 &p') = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
       }
       leibniz
         &unfolding,
-        (conversion.appending 1 (from_b &p')),
+        (conversion.appending 1 (convert.from.b &p')),
         &IH,
         <- (Bin0.modulo.sum.left.absorption
           (10 * (Bin0.Positive &p' %. modulus))%b0
-          (Bit.to_b0 1) modulus),
+          (Bit.convert.into.b0 1) modulus),
         (Bin0.modulo.product.right.absorption
           10%b0 (Bin0.Positive &p') modulus),
         (Bin0.modulo.sum.left.absorption
           (10 * Bin0.Positive &p')%b0
-          (Bit.to_b0 1) modulus)
+          (Bit.convert.into.b0 1) modulus)
         in |- *.
       simpl in |- *.
       simpl Bin.add in |- *.
@@ -816,16 +828,16 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : UInt16), from_b0 (to_b0 x) = x.
+Theorem section : forall (x : UInt16), convert.from.b0 (convert.into.b0 x) = x.
 Proof.
   intros x.
   lemma facto
-    : to_b0 (from_b0 (to_b0 &x)) = to_b0 &x.
+    : convert.into.b0 (convert.from.b0 (convert.into.b0 &x)) = convert.into.b0 &x.
   {
     leibniz
-      (conversion.reduction (to_b0 &x)),
+      (conversion.reduction (convert.into.b0 &x)),
       (Bin0.modulo.identity
-        (to_b0 &x) modulus (conversion.boundedness &x))
+        (convert.into.b0 &x) modulus (conversion.boundedness &x))
       in |- *.
     quod idem est.
   }
@@ -837,7 +849,7 @@ Module left. (* conversion.left *)
 (* conversion.left.doubling *)
 Lemma doubling
   : forall (x : UInt16),
-      (to_b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
+      (convert.into.b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
   lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
@@ -848,10 +860,10 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  match (Bin0.addition.identity (10 * to_b0 &x)%b0)
+  match (Bin0.addition.identity (10 * convert.into.b0 &x)%b0)
   with | _ sum end.
   leibniz &appended, (conversion.appending 0 &x) in |- *.
-  simpl Bit.to_b0 in |- *.
+  simpl Bit.convert.into.b0 in |- *.
   leibniz &sum in |- *.
   quod idem est.
 Qed.
@@ -859,7 +871,7 @@ Qed.
 (* conversion.left.shift *)
 Theorem shift
   : forall (x : UInt16) (k : Nat0),
-      (to_b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
+      (convert.into.b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -873,7 +885,7 @@ Proof.
     simpl Bin0.shift_left in |- *.
     leibniz
       (Bin0.modulo.identity
-        (to_b0 &x) modulus (conversion.boundedness &x))
+        (convert.into.b0 &x) modulus (conversion.boundedness &x))
       in |- *.
     quod idem est.
   - extro &x.
@@ -881,7 +893,7 @@ Proof.
     + intros x.
       leibniz
         (conversion.left.doubling &x),
-        (Bin0.shift.left.doubling (to_b0 &x))
+        (Bin0.shift.left.doubling (convert.into.b0 &x))
         in |- *.
       quod idem est.
     + intros x.
@@ -898,15 +910,15 @@ Proof.
         (&IH (shift_left &x 1%n0)),
         (conversion.left.doubling &x),
         (Bin0.shift.left.multiplication
-          ((10 * to_b0 &x) %. modulus)%b0
+          ((10 * convert.into.b0 &x) %. modulus)%b0
           (Nat0.Positive &n')),
         (Bin0.modulo.product.left.absorption
-          (10 * to_b0 &x)%b0
+          (10 * convert.into.b0 &x)%b0
           (Bin0.shift_left 1%b0 (Nat0.Positive &n'))
           modulus),
         <- (Bin0.shift.left.multiplication
-          (10 * to_b0 &x)%b0 (Nat0.Positive &n')),
-        <- (Bin0.shift.left.successor (to_b0 &x) &n')
+          (10 * convert.into.b0 &x)%b0 (Nat0.Positive &n')),
+        <- (Bin0.shift.left.successor (convert.into.b0 &x) &n')
         in |- *.
       quod idem est.
 Qed.
@@ -918,7 +930,7 @@ Module right. (* conversion.right *)
 (* conversion.right.halving *)
 Lemma halving
   : forall (x : UInt16),
-      to_b0 (shift_right x 1%n0) = Bin0.halve x.
+      convert.into.b0 (shift_right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
   match &x with | introduction xb1 xb0 end.
@@ -927,7 +939,7 @@ Proof.
   ipso
     (symm
       (Bit.conversion.binary.halving
-        (to_b0
+        (convert.into.b0
           (shift_right
             (UInt16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
@@ -938,7 +950,7 @@ Qed.
 (* conversion.right.shift *)
 Theorem shift
   : forall (x : UInt16) (k : Nat0),
-      to_b0 (shift_right x k) = Bin0.shift_right x k.
+      convert.into.b0 (shift_right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -968,11 +980,11 @@ Proof.
         quod idem est.
       }
       lemma step
-        : Bin0.shift_right (to_b0 &x) (Nat0.Positive (Nat.Successor &n'))
+        : Bin0.shift_right (convert.into.b0 &x) (Nat0.Positive (Nat.Successor &n'))
           = Bin0.shift_right
-              (Bin0.halve (to_b0 &x)) (Nat0.Positive &n').
+              (Bin0.halve (convert.into.b0 &x)) (Nat0.Positive &n').
       {
-        ipso (Bin0.shift.right.successor (to_b0 &x) (Nat0.Positive &n')).
+        ipso (Bin0.shift.right.successor (convert.into.b0 &x) (Nat0.Positive &n')).
       }
       leibniz
         &unfolding,
@@ -991,44 +1003,44 @@ Module multiplication. (* conversion.multiplication *)
 (* conversion.multiplication.step *)
 Lemma step
   : forall (x : UInt16) (p : UInt16) (h : Bin0) (b : Bit),
-      (to_b0 p = (x * h) %. modulus)%b0 ->
-      to_b0
+      (convert.into.b0 p = (x * h) %. modulus)%b0 ->
+      convert.into.b0
         (add (shift_left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
           end)
-      = ((x * (10 * h + Bit.to_b0 b)) %. modulus)%b0.
+      = ((x * (10 * h + Bit.convert.into.b0 b)) %. modulus)%b0.
 Proof.
   intros x p h b e.
   lemma doubled
-    : ((10 * to_b0 &p) %. modulus
-        = (10 * (to_b0 &x * &h)) %. modulus)%b0.
+    : ((10 * convert.into.b0 &p) %. modulus
+        = (10 * (convert.into.b0 &x * &h)) %. modulus)%b0.
   {
     leibniz
       &e,
       (Bin0.modulo.product.right.absorption
-        10%b0 (to_b0 &x * &h)%b0 modulus)
+        10%b0 (convert.into.b0 &x * &h)%b0 modulus)
       in |- *.
     quod idem est.
   }
   lemma regrouped
-    : (to_b0 &x * (10 * &h) = 10 * (to_b0 &x * &h))%b0.
+    : (convert.into.b0 &x * (10 * &h) = 10 * (convert.into.b0 &x * &h))%b0.
   {
     leibniz
-      <- (Bin0.multiplication.associativity (to_b0 &x) 10%b0 &h),
-      (Bin0.multiplication.commutativity (to_b0 &x) 10%b0),
-      (Bin0.multiplication.associativity 10%b0 (to_b0 &x) &h)
+      <- (Bin0.multiplication.associativity (convert.into.b0 &x) 10%b0 &h),
+      (Bin0.multiplication.commutativity (convert.into.b0 &x) 10%b0),
+      (Bin0.multiplication.associativity 10%b0 (convert.into.b0 &x) &h)
       in |- *.
     quod idem est.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : to_b0 (add (shift_left &p 1%n0) Zero)
-        = ((to_b0 &x * (10 * &h + Bit.to_b0 0))
+      : convert.into.b0 (add (shift_left &p 1%n0) Zero)
+        = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 0))
             %. modulus)%b0.
     {
-      match (Bin0.addition.identity (10 * to_b0 &p)%b0)
+      match (Bin0.addition.identity (10 * convert.into.b0 &p)%b0)
       with | _ right end.
       match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
       leibniz
@@ -1036,33 +1048,33 @@ Proof.
         (conversion.left.doubling &p),
         conversion.zero,
         (Bin0.modulo.sum.left.absorption
-          (10 * to_b0 &p)%b0 0%b0 modulus),
+          (10 * convert.into.b0 &p)%b0 0%b0 modulus),
         &right,
         &doubled
         in |- *.
-      simpl Bit.to_b0 in |- *.
+      simpl Bit.convert.into.b0 in |- *.
       leibniz &right', &regrouped in |- *.
       quod idem est.
     }
     ipso facto.
   - lemma facto
-      : to_b0 (add (shift_left &p 1%n0) &x)
-        = ((to_b0 &x * (10 * &h + Bit.to_b0 1))
+      : convert.into.b0 (add (shift_left &p 1%n0) &x)
+        = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 1))
             %. modulus)%b0.
     {
-      match (Bin0.multiplication.identity (to_b0 &x)) with | _ right end.
+      match (Bin0.multiplication.identity (convert.into.b0 &x)) with | _ right end.
       match (Bin0.multiplication.distributivity.over.addition
-              (to_b0 &x) (10 * &h)%b0 1%b0)
+              (convert.into.b0 &x) (10 * &h)%b0 1%b0)
       with | spread _ end.
       leibniz
         (conversion.addition (shift_left &p 1%n0) &x),
         (conversion.left.doubling &p),
         &doubled,
         (Bin0.modulo.sum.left.absorption
-          (10 * (to_b0 &x * &h))%b0 (to_b0 &x)
+          (10 * (convert.into.b0 &x * &h))%b0 (convert.into.b0 &x)
           modulus)
         in |- *.
-      simpl Bit.to_b0 in |- *.
+      simpl Bit.convert.into.b0 in |- *.
       leibniz &spread, &right, &regrouped in |- *.
       quod idem est.
     }
@@ -1074,14 +1086,14 @@ End multiplication. (* conversion.multiplication *)
 (* conversion.multiplication *)
 Theorem multiplication
   : forall (x : UInt16) (y : UInt16),
-      (to_b0 (x * y)%uint16 = (x * y) %. modulus)%b0.
+      (convert.into.b0 (x * y)%uint16 = (x * y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma base
-    : (to_b0 Zero
-        = (to_b0 &x * 0) %. modulus)%b0.
+    : (convert.into.b0 Zero
+        = (convert.into.b0 &x * 0) %. modulus)%b0.
   {
-    match (Bin0.multiplication.annihilation (to_b0 &x)) with | _ right end.
+    match (Bin0.multiplication.annihilation (convert.into.b0 &x)) with | _ right end.
     leibniz &right, conversion.zero in |- *.
     simpl Bin0.modulo, Bin0.div, Product.second in |- *.
     quod idem est.
@@ -1112,8 +1124,8 @@ Qed.
 (* conversion.division *)
 Theorem division
   : forall (x : UInt16) (y : UInt16) (d : Bin),
-      to_b0 y = Bin0.Positive d
-      -> Option.map to_b0 (x /. y)%uint16 = Some (x /. d)%b0.
+      convert.into.b0 y = Bin0.Positive d
+      -> Option.map convert.into.b0 (x /. y)%uint16 = Some (x /. d)%b0.
 Proof.
   intros x y d e.
   lemma below : ((x /. &d) < modulus)%b0.
@@ -1136,8 +1148,8 @@ Qed.
 (* conversion.modulo *)
 Theorem modulo
   : forall (x : UInt16) (y : UInt16) (d : Bin),
-      to_b0 y = Bin0.Positive d
-      -> Option.map to_b0 (x %. y)%uint16 = Some (x %. d)%b0.
+      convert.into.b0 y = Bin0.Positive d
+      -> Option.map convert.into.b0 (x %. y)%uint16 = Some (x %. d)%b0.
 Proof.
   intros x y d e.
   lemma below : ((x %. &d) < modulus)%b0.
@@ -1160,21 +1172,21 @@ Qed.
 Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.section *)
-Theorem section : forall (x : UInt16), from_b_signed (to_b_signed x) = x.
+Theorem section : forall (x : UInt16), convert.from.b_signed (convert.into.b_signed x) = x.
 Proof.
   intros x.
   lemma through
-    : forall (n : Bin0), from_b_signed (SignedBin.from_b0 n) = from_b0 n.
+    : forall (n : Bin0), convert.from.b_signed (SignedBin.convert.from.b0 n) = convert.from.b0 n.
   {
     intros n.
     match &n with | Zero | Positive p end.
-    - simpl SignedBin.from_b0, from_b_signed, from_b0 in |- *.
+    - simpl SignedBin.convert.from.b0, convert.from.b_signed, convert.from.b0 in |- *.
       quod idem est.
-    - simpl SignedBin.from_b0, from_b_signed, from_b0 in |- *.
+    - simpl SignedBin.convert.from.b0, convert.from.b_signed, convert.from.b0 in |- *.
       quod idem est.
   }
-  simpl to_b_signed in |- *.
-  leibniz (&through (to_b0 &x)), (conversion.section &x) in |- *.
+  simpl convert.into.b_signed in |- *.
+  leibniz (&through (convert.into.b0 &x)), (conversion.section &x) in |- *.
   quod idem est.
 Qed.
 
@@ -1183,23 +1195,23 @@ End signed_bin. (* conversion.signed_bin *)
 Module hword. (* conversion.hword *)
 
 (* conversion.hword.retraction *)
-Theorem retraction : forall (w : HWord), to_hword (HWord.endian w) (from_hword w) = w.
+Theorem retraction : forall (w : HWord), convert.into.hword (HWord.endian w) (convert.from.hword w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 end.
   match &e with | Little | Big end;
-    simpl from_hword, to_hword in |- *;
+    simpl convert.from.hword, convert.into.hword in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
 (* conversion.hword.section *)
-Theorem section : forall (e : Endian) (x : UInt16), from_hword (to_hword e x) = x.
+Theorem section : forall (e : Endian) (x : UInt16), convert.from.hword (convert.into.hword e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b1 b0 end.
   match &e with | Little | Big end;
-    simpl from_hword, to_hword in |- *;
+    simpl convert.from.hword, convert.into.hword in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -1217,7 +1229,17 @@ Module Residue <: Modular.Width.
 Definition T := T.
 Definition Zero := Zero.
 Definition One := One.
-Definition to_b0 := to_b0.
+
+Module convert. (* Residue.convert *)
+
+Module into. (* Residue.convert.into *)
+
+Definition b0 := convert.into.b0.
+
+End into. (* Residue.convert.into *)
+
+End convert. (* Residue.convert *)
+
 Definition add := add.
 Definition sub := sub.
 Definition negate := negate.
@@ -1251,7 +1273,17 @@ Definition T := T.
 Definition Zero := Zero.
 Definition One := One.
 Definition Max := Max.
-Definition to_b0 := to_b0.
+
+Module convert. (* Width.convert *)
+
+Module into. (* Width.convert.into *)
+
+Definition b0 := convert.into.b0.
+
+End into. (* Width.convert.into *)
+
+End convert. (* Width.convert *)
+
 Definition add := add.
 Definition sub := sub.
 Definition LessThan := LessThan.
@@ -1269,7 +1301,7 @@ Module strict. (* Width.order.strict *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      LessThan x y <-> (to_b0 x < to_b0 y)%b0.
+      LessThan x y <-> (convert.into.b0 x < convert.into.b0 y)%b0.
 Proof.
   intros x y.
   divide et impera.
@@ -1302,7 +1334,7 @@ Definition injectivity := @UInt16.conversion.injectivity.
 
 Theorem comparison
   : forall (x : T) (y : T),
-      compare x y = Bin0.compare (to_b0 x) (to_b0 y).
+      compare x y = Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 Proof.
   intros x y.
   ipso (refl (compare &x &y)).
@@ -1318,10 +1350,10 @@ Module addition. (* Width.flag.addition *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      (to_b0 x + to_b0 y
+      (convert.into.b0 x + convert.into.b0 y
         = Bin0.Positive modulus
-          * Bit.to_b0 (pi_1 (add_with_carry 0 x y))%prod
-          + to_b0 (add x y))%b0.
+          * Bit.convert.into.b0 (pi_1 (add_with_carry 0 x y))%prod
+          + convert.into.b0 (add x y))%b0.
 Proof.
   intros x y.
   ipso (UInt16.conversion.carry 0 &x &y).
@@ -1333,19 +1365,19 @@ Module subtraction. (* Width.flag.subtraction *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      (to_b0 x
+      (convert.into.b0 x
         + Bin0.Positive modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 x y))%prod
-        = to_b0 y + to_b0 (sub x y))%b0.
+            * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 x y))%prod
+        = convert.into.b0 y + convert.into.b0 (sub x y))%b0.
 Proof.
   intros x y.
   let proof b
-    : (to_b0 &x
+    : (convert.into.b0 &x
         + Bin0.Positive modulus
-            * Bit.to_b0 (pi_1 (sub_with_borrow 0 &x &y))%prod
-      = (to_b0 &y + 0) + to_b0 (sub &x &y))%b0
+            * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod
+      = (convert.into.b0 &y + 0) + convert.into.b0 (sub &x &y))%b0
     := UInt16.conversion.borrow 0 &x &y.
-  match (Bin0.addition.identity (to_b0 &y)) with | _ r end.
+  match (Bin0.addition.identity (convert.into.b0 &y)) with | _ r end.
   leibniz &r in &b.
   ipso &b.
 Qed.
@@ -1357,7 +1389,7 @@ Module multiplication. (* Width.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
-      = (match Bin0.compare (to_b0 x * to_b0 y)%b0
+      = (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
                 (Bin0.Positive modulus) with
         | Comparison.Lt => 0%bit
         | Comparison.Eq => 1%bit
@@ -1375,7 +1407,7 @@ End flag. (* Width.flag *)
 
 Module maximum. (* Width.maximum *)
 
-Theorem specification : (to_b0 Max + 1 = Bin0.Positive modulus)%b0.
+Theorem specification : (convert.into.b0 Max + 1 = Bin0.Positive modulus)%b0.
 Proof.
   ipso (refl (Bin0.Positive modulus)).
 Qed.
@@ -1401,7 +1433,7 @@ Export (notations) UInt16.
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [200%uint16] or [0xFF%uint16], and a closed one prints in decimal.
  *)
-Number Notation UInt16.T UInt16.from_numeral UInt16.to_numeral
+Number Notation UInt16.T UInt16.convert.from.numeral UInt16.convert.into.numeral
   : jw_uint16_scope.
 
 (* Where a [UInt16] is expected, a literal or a notation reads in this scope
@@ -1413,10 +1445,10 @@ Bind Scope jw_uint16_scope with UInt16.T.
  * and wherever a [Nat0] is, through that value; each conversion is printed
  * where it happened.
  *)
-Coercion UInt16.to_b0 : UInt16 >-> Bin0.
-Add Printing Coercion UInt16.to_b0.
-Coercion UInt16.to_nat0 : UInt16 >-> Nat0.
-Add Printing Coercion UInt16.to_nat0.
+Coercion UInt16.convert.into.b0 : UInt16 >-> Bin0.
+Add Printing Coercion UInt16.convert.into.b0.
+Coercion UInt16.convert.into.nat0 : UInt16 >-> Nat0.
+Add Printing Coercion UInt16.convert.into.nat0.
 
 (* Declared inside [Module UInt16]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.

@@ -432,39 +432,6 @@ Definition shift_right := fun (x : DWord) (k : Nat0) .
   | Nat0.Positive n => shift_right_nat x n
   end.
 
-(* The eight bytes in the order they are laid out. *)
-(* [DWord -> List Byte] *)
-Definition to_bytes := fun (x : DWord) .
-  match x with
-  | DWord.introduction _ b0 b1 b2 b3 b4 b5 b6 b7 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil)))))))
-  end.
-
-(* The same endianness and the same bytes in layout order. *)
-(* [DWord -> DWord -> Bool] *)
-Definition test := fun (x : DWord) (y : DWord) .
-  (Endian.test (endian x) (endian y) && List.test Byte.test (to_bytes x) (to_bytes y))%bool.
-
-(* [DWord -> DWord -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [DWord -> DWord -> Bool] *)
-Abbreviation discern := Discernible.discern.
-
-(* The double word of endianness [e] laid out as the bytes of [l], or [None] for a
- * list of any length but eight.
- *)
-(* [Endian -> List Byte -> Option DWord] *)
-Definition from_bytes := fun (e : Endian) (l : List Byte) .
-  match l with
-  | List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-      (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil))))))) =>
-      Some (DWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7)
-  | _ =>
-      None
-  end.
-
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past sixteen significant digits is refused; one branch per
@@ -516,69 +483,25 @@ Definition append_digit := fun (x : Option DWord) (d3 : Bit) (d2 : Bit) (d1 : Bi
   | _ => None
   end.
 
-(* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* [Option DWord -> Numeral.Hexadecimal.Digits -> Option DWord] *)
-Fixpoint from_hexadecimal (x : Option DWord) (h : Numeral.Hexadecimal.Digits) : Option DWord :=
-  match h with
-  | Numeral.Hexadecimal.Digits.End         =>
-      x
-  | Numeral.Hexadecimal.Digits.Zero h'     =>
-      from_hexadecimal (append_digit x 0 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.One h'      =>
-      from_hexadecimal (append_digit x 0 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Two h'      =>
-      from_hexadecimal (append_digit x 0 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Three h'    =>
-      from_hexadecimal (append_digit x 0 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Four h'     =>
-      from_hexadecimal (append_digit x 0 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Five h'     =>
-      from_hexadecimal (append_digit x 0 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Six h'      =>
-      from_hexadecimal (append_digit x 0 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Seven h'    =>
-      from_hexadecimal (append_digit x 0 1 1 1) h'
-  | Numeral.Hexadecimal.Digits.Eight h'    =>
-      from_hexadecimal (append_digit x 1 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.Nine h'     =>
-      from_hexadecimal (append_digit x 1 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Ten h'      =>
-      from_hexadecimal (append_digit x 1 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Eleven h'   =>
-      from_hexadecimal (append_digit x 1 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Twelve h'   =>
-      from_hexadecimal (append_digit x 1 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Thirteen h' =>
-      from_hexadecimal (append_digit x 1 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Fourteen h' =>
-      from_hexadecimal (append_digit x 1 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
-      from_hexadecimal (append_digit x 1 1 1 1) h'
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The eight bytes in the order they are laid out. *)
+(* [DWord -> List Byte] *)
+Definition bytes := fun (x : DWord) .
+  match x with
+  | DWord.introduction _ b0 b1 b2 b3 b4 b5 b6 b7 =>
+      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
+        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil)))))))
   end.
-
-(* A literal in hexadecimal, read as the bits it spells and laid out in the
- * order [e] names; a decimal one is refused, since a double word is bits and not a
- * number.
- *)
-(* [Endian -> Numeral.Unsigned -> Option DWord] *)
-Definition from_numeral := fun (e : Endian) (u : Numeral.Unsigned) .
-  match u with
-  | Numeral.Unsigned.Decimal _     => None
-  | Numeral.Unsigned.Hexadecimal h => from_hexadecimal (Some (Zero e)) h
-  end.
-
-(* [Numeral.Unsigned -> Option DWord] *)
-Definition from_little_numeral := fun (u : Numeral.Unsigned) . from_numeral Endian.Little u.
-
-(* [Numeral.Unsigned -> Option DWord] *)
-Definition from_big_numeral := fun (u : Numeral.Unsigned) . from_numeral Endian.Big u.
 
 (* [x] as a literal of sixteen hexadecimal digits, the most significant byte's
  * first, when its endianness is [e], and [None] otherwise, so that a
  * literal scope prints only the double words it reads back.
  *)
 (* [Endian -> DWord -> Option Numeral.Unsigned] *)
-Definition to_numeral := fun (e : Endian) (x : DWord) .
+Definition numeral := fun (e : Endian) (x : DWord) .
   let digits :=
     match byte0 x, byte1 x, byte2 x, byte3 x, byte4 x, byte5 x, byte6 x, byte7 x with
     | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0,
@@ -615,10 +538,99 @@ Definition to_numeral := fun (e : Endian) (x : DWord) .
   end.
 
 (* [DWord -> Option Numeral.Unsigned] *)
-Definition to_little_numeral := fun (x : DWord) . to_numeral Endian.Little x.
+Definition little_numeral := fun (x : DWord) . convert.into.numeral Endian.Little x.
 
 (* [DWord -> Option Numeral.Unsigned] *)
-Definition to_big_numeral := fun (x : DWord) . to_numeral Endian.Big x.
+Definition big_numeral := fun (x : DWord) . convert.into.numeral Endian.Big x.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The double word of endianness [e] laid out as the bytes of [l], or [None] for a
+ * list of any length but eight.
+ *)
+(* [Endian -> List Byte -> Option DWord] *)
+Definition bytes := fun (e : Endian) (l : List Byte) .
+  match l with
+  | List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
+      (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil))))))) =>
+      Some (DWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7)
+  | _ =>
+      None
+  end.
+
+(* [x] with the hexadecimal digits [h] appended, most significant first. *)
+(* [Option DWord -> Numeral.Hexadecimal.Digits -> Option DWord] *)
+Fixpoint hexadecimal (x : Option DWord) (h : Numeral.Hexadecimal.Digits) : Option DWord :=
+  match h with
+  | Numeral.Hexadecimal.Digits.End         =>
+      x
+  | Numeral.Hexadecimal.Digits.Zero h'     =>
+      hexadecimal (append_digit x 0 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.One h'      =>
+      hexadecimal (append_digit x 0 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Two h'      =>
+      hexadecimal (append_digit x 0 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Three h'    =>
+      hexadecimal (append_digit x 0 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Four h'     =>
+      hexadecimal (append_digit x 0 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Five h'     =>
+      hexadecimal (append_digit x 0 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Six h'      =>
+      hexadecimal (append_digit x 0 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Seven h'    =>
+      hexadecimal (append_digit x 0 1 1 1) h'
+  | Numeral.Hexadecimal.Digits.Eight h'    =>
+      hexadecimal (append_digit x 1 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.Nine h'     =>
+      hexadecimal (append_digit x 1 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Ten h'      =>
+      hexadecimal (append_digit x 1 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+      hexadecimal (append_digit x 1 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+      hexadecimal (append_digit x 1 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+      hexadecimal (append_digit x 1 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+      hexadecimal (append_digit x 1 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+      hexadecimal (append_digit x 1 1 1 1) h'
+  end.
+
+(* A literal in hexadecimal, read as the bits it spells and laid out in the
+ * order [e] names; a decimal one is refused, since a double word is bits and not a
+ * number.
+ *)
+(* [Endian -> Numeral.Unsigned -> Option DWord] *)
+Definition numeral := fun (e : Endian) (u : Numeral.Unsigned) .
+  match u with
+  | Numeral.Unsigned.Decimal _     => None
+  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some (Zero e)) h
+  end.
+
+(* [Numeral.Unsigned -> Option DWord] *)
+Definition little_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Little u.
+
+(* [Numeral.Unsigned -> Option DWord] *)
+Definition big_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Big u.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* The same endianness and the same bytes in layout order. *)
+(* [DWord -> DWord -> Bool] *)
+Definition test := fun (x : DWord) (y : DWord) .
+  (Endian.test (endian x) (endian y) && List.test Byte.test (convert.into.bytes x) (convert.into.bytes y))%bool.
+
+(* [DWord -> DWord -> Bool] *)
+Abbreviation equivalent := Discernible.equivalent.
+
+(* [DWord -> DWord -> Bool] *)
+Abbreviation discern := Discernible.discern.
 
 Local Open Scope jw_dword_scope.
 
@@ -1416,11 +1428,11 @@ Module conversion. (* conversion *)
 Module bytes. (* conversion.bytes *)
 
 (* conversion.bytes.section *)
-Theorem section : forall (x : DWord), from_bytes (endian x) (to_bytes x) = Some x.
+Theorem section : forall (x : DWord), convert.from.bytes (endian x) (convert.into.bytes x) = Some x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 end.
-  simpl from_bytes, to_bytes, endian in |- *.
+  simpl convert.from.bytes, convert.into.bytes, endian in |- *.
   quod idem est.
 Qed.
 
@@ -1444,7 +1456,7 @@ Proof.
       := modus aequans (Endian.test.reflection (endian &x) (endian &y)), &ee.
     let proof same_bytes
       := modus aequans
-          (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &y)), &eb.
+          (List.test.reflection Byte.test Byte.discernible (convert.into.bytes &x) (convert.into.bytes &y)), &eb.
     let proof sx := conversion.bytes.section &x.
     let proof sy := conversion.bytes.section &y.
     leibniz &same_endian, &same_bytes in &sx.
@@ -1457,8 +1469,8 @@ Proof.
       (modus aequans (Endian.test.reflection (endian &x) (endian &x)),
         (Identity.reflexivity (endian &x))),
       (modus aequans
-        (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &x)),
-        (Identity.reflexivity (to_bytes &x)))
+        (List.test.reflection Byte.test Byte.discernible (convert.into.bytes &x) (convert.into.bytes &x)),
+        (Identity.reflexivity (convert.into.bytes &x)))
       in |- *.
     simpl in |- *.
     quod idem est.
@@ -1484,11 +1496,11 @@ Export (notations) DWord.
  * The plain key reads little-endian and is declared last, so a
  * little-endian double word prints as [0x0123456789abcdef%dword].
  *)
-Number Notation DWord.T DWord.from_little_numeral DWord.to_little_numeral
+Number Notation DWord.T DWord.convert.from.little_numeral DWord.convert.into.little_numeral
   : jw_dword_little_scope.
-Number Notation DWord.T DWord.from_big_numeral DWord.to_big_numeral
+Number Notation DWord.T DWord.convert.from.big_numeral DWord.convert.into.big_numeral
   : jw_dword_big_scope.
-Number Notation DWord.T DWord.from_little_numeral DWord.to_little_numeral
+Number Notation DWord.T DWord.convert.from.little_numeral DWord.convert.into.little_numeral
   : jw_dword_scope.
 
 (* Where a [DWord] is expected, a literal or a notation reads in this scope

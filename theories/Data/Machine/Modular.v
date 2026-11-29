@@ -9,7 +9,7 @@ From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Witness.
 
 (* A fixed-width integer whose arithmetic wraps modulo [modulus], read through
- * [to_b0], a value below it: its operations, and the facts about
+ * [convert.into.b0], a value below it: its operations, and the facts about
  * that value that every width proves. Each [Parameter] is a field, not an
  * axiom. The operations are [Inline]: a width that includes [Laws] gets laws
  * stated with its own operations, such as [UInt8.add], so [leibniz] can
@@ -20,7 +20,17 @@ Module Type Width.
 Parameter Inline T : Type.
 Parameter Inline Zero : T.
 Parameter Inline One : T.
-Parameter Inline to_b0 : T -> Bin0.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+Parameter Inline b0 : T -> Bin0.
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
+
 Parameter Inline add : T -> T -> T.
 Parameter Inline sub : T -> T -> T.
 Parameter Inline negate : T -> T.
@@ -30,35 +40,35 @@ Parameter Inline modulus : Bin.
 Module conversion. (* conversion *)
 
 Parameter zero
-  : to_b0 Zero = 0%b0.
+  : convert.into.b0 Zero = 0%b0.
 Parameter one
-  : to_b0 One = 1%b0.
+  : convert.into.b0 One = 1%b0.
 Parameter boundedness
-  : forall (x : T), (to_b0 x < Bin0.Positive modulus)%b0.
+  : forall (x : T), (convert.into.b0 x < Bin0.Positive modulus)%b0.
 Parameter injectivity
-  : forall {x : T} {y : T}, to_b0 x = to_b0 y -> x = y.
+  : forall {x : T} {y : T}, convert.into.b0 x = convert.into.b0 y -> x = y.
 Parameter addition
   : forall (x : T) (y : T),
-      (to_b0 (add x y)
-        = (to_b0 x + to_b0 y) %. modulus)%b0.
+      (convert.into.b0 (add x y)
+        = (convert.into.b0 x + convert.into.b0 y) %. modulus)%b0.
 Parameter subtraction
   : forall (x : T) (y : T),
-      ((to_b0 (sub x y) + to_b0 y) %. modulus
-        = to_b0 x)%b0.
+      ((convert.into.b0 (sub x y) + convert.into.b0 y) %. modulus
+        = convert.into.b0 x)%b0.
 Parameter negation
   : forall (x : T),
-      ((to_b0 (negate x) + to_b0 x) %. modulus = 0)%b0.
+      ((convert.into.b0 (negate x) + convert.into.b0 x) %. modulus = 0)%b0.
 Parameter multiplication
   : forall (x : T) (y : T),
-      (to_b0 (mul x y)
-        = (to_b0 x * to_b0 y) %. modulus)%b0.
+      (convert.into.b0 (mul x y)
+        = (convert.into.b0 x * convert.into.b0 y) %. modulus)%b0.
 
 End conversion. (* conversion *)
 
 End Width.
 
 (* The laws of addition, subtraction and multiplication, each read through
- * [to_b0] modulo [modulus].
+ * [convert.into.b0] modulo [modulus].
  *)
 Module Laws (W : Width).
 
@@ -85,21 +95,21 @@ Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T), (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
-  lemma facto : W.to_b0 ((&x + &y) + &z) = W.to_b0 (&x + (&y + &z)).
+  lemma facto : W.convert.into.b0 ((&x + &y) + &z) = W.convert.into.b0 (&x + (&y + &z)).
   {
     leibniz
       (W.conversion.addition (&x + &y) &z),
       (W.conversion.addition &x &y),
       (Bin0.modulo.sum.left.absorption
-        (W.to_b0 &x + W.to_b0 &y)%b0 (W.to_b0 &z)
+        (W.convert.into.b0 &x + W.convert.into.b0 &y)%b0 (W.convert.into.b0 &z)
         W.modulus),
       (W.conversion.addition &x (&y + &z)),
       (W.conversion.addition &y &z),
       (Bin0.modulo.sum.right.absorption
-        (W.to_b0 &x) (W.to_b0 &y + W.to_b0 &z)%b0
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y + W.convert.into.b0 &z)%b0
         W.modulus),
       (Bin0.addition.associativity
-        (W.to_b0 &x) (W.to_b0 &y) (W.to_b0 &z))
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y) (W.convert.into.b0 &z))
       in |- *.
     quod idem est.
   }
@@ -110,12 +120,12 @@ Qed.
 Theorem commutativity : forall (x : W.T) (y : W.T), x + y = y + x.
 Proof.
   intros x y.
-  lemma facto : W.to_b0 (&x + &y) = W.to_b0 (&y + &x).
+  lemma facto : W.convert.into.b0 (&x + &y) = W.convert.into.b0 (&y + &x).
   {
     leibniz
       (W.conversion.addition &x &y),
       (W.conversion.addition &y &x),
-      (Bin0.addition.commutativity (W.to_b0 &x) (W.to_b0 &y))
+      (Bin0.addition.commutativity (W.convert.into.b0 &x) (W.convert.into.b0 &y))
       in |- *.
     quod idem est.
   }
@@ -128,15 +138,15 @@ Proof.
   intros x.
   lemma left : W.Zero + &x = &x.
   {
-    lemma facto : W.to_b0 (W.Zero + &x) = W.to_b0 &x.
+    lemma facto : W.convert.into.b0 (W.Zero + &x) = W.convert.into.b0 &x.
     {
-      match (Bin0.addition.identity (W.to_b0 &x)) with | left _ end.
+      match (Bin0.addition.identity (W.convert.into.b0 &x)) with | left _ end.
       leibniz
         (W.conversion.addition W.Zero &x),
         W.conversion.zero,
         &left,
         (Bin0.modulo.identity
-          (W.to_b0 &x) W.modulus (W.conversion.boundedness &x))
+          (W.convert.into.b0 &x) W.modulus (W.conversion.boundedness &x))
         in |- *.
       quod idem est.
     }
@@ -154,7 +164,7 @@ Proof.
   intros x.
   lemma left : - &x + &x = W.Zero.
   {
-    lemma facto : W.to_b0 (- &x + &x) = W.to_b0 W.Zero.
+    lemma facto : W.convert.into.b0 (- &x + &x) = W.convert.into.b0 W.Zero.
     {
       leibniz
         (W.conversion.addition (- &x) &x),
@@ -180,7 +190,7 @@ Module inversion. (* addition.inversion *)
 Theorem subtraction : forall (x : W.T) (y : W.T), (x - y) + y = x.
 Proof.
   intros x y.
-  lemma facto : W.to_b0 ((&x - &y) + &y) = W.to_b0 &x.
+  lemma facto : W.convert.into.b0 ((&x - &y) + &y) = W.convert.into.b0 &x.
   {
     leibniz (W.conversion.addition (&x - &y) &y) in |- *.
     ipso (W.conversion.subtraction &x &y).
@@ -257,21 +267,21 @@ Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T), (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
-  lemma facto : W.to_b0 ((&x * &y) * &z) = W.to_b0 (&x * (&y * &z)).
+  lemma facto : W.convert.into.b0 ((&x * &y) * &z) = W.convert.into.b0 (&x * (&y * &z)).
   {
     leibniz
       (W.conversion.multiplication (&x * &y) &z),
       (W.conversion.multiplication &x &y),
       (Bin0.modulo.product.left.absorption
-        (W.to_b0 &x * W.to_b0 &y)%b0 (W.to_b0 &z)
+        (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0 (W.convert.into.b0 &z)
         W.modulus),
       (W.conversion.multiplication &x (&y * &z)),
       (W.conversion.multiplication &y &z),
       (Bin0.modulo.product.right.absorption
-        (W.to_b0 &x) (W.to_b0 &y * W.to_b0 &z)%b0
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y * W.convert.into.b0 &z)%b0
         W.modulus),
       (Bin0.multiplication.associativity
-        (W.to_b0 &x) (W.to_b0 &y) (W.to_b0 &z))
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y) (W.convert.into.b0 &z))
       in |- *.
     quod idem est.
   }
@@ -282,12 +292,12 @@ Qed.
 Theorem commutativity : forall (x : W.T) (y : W.T), x * y = y * x.
 Proof.
   intros x y.
-  lemma facto : W.to_b0 (&x * &y) = W.to_b0 (&y * &x).
+  lemma facto : W.convert.into.b0 (&x * &y) = W.convert.into.b0 (&y * &x).
   {
     leibniz
       (W.conversion.multiplication &x &y),
       (W.conversion.multiplication &y &x),
-      (Bin0.multiplication.commutativity (W.to_b0 &x) (W.to_b0 &y))
+      (Bin0.multiplication.commutativity (W.convert.into.b0 &x) (W.convert.into.b0 &y))
       in |- *.
     quod idem est.
   }
@@ -300,15 +310,15 @@ Proof.
   intros x.
   lemma left : W.One * &x = &x.
   {
-    lemma facto : W.to_b0 (W.One * &x) = W.to_b0 &x.
+    lemma facto : W.convert.into.b0 (W.One * &x) = W.convert.into.b0 &x.
     {
-      match (Bin0.multiplication.identity (W.to_b0 &x)) with | left _ end.
+      match (Bin0.multiplication.identity (W.convert.into.b0 &x)) with | left _ end.
       leibniz
         (W.conversion.multiplication W.One &x),
         W.conversion.one,
         &left,
         (Bin0.modulo.identity
-          (W.to_b0 &x) W.modulus (W.conversion.boundedness &x))
+          (W.convert.into.b0 &x) W.modulus (W.conversion.boundedness &x))
         in |- *.
       quod idem est.
     }
@@ -326,9 +336,9 @@ Proof.
   intros x.
   lemma right : &x * W.Zero = W.Zero.
   {
-    lemma facto : W.to_b0 (&x * W.Zero) = W.to_b0 W.Zero.
+    lemma facto : W.convert.into.b0 (&x * W.Zero) = W.convert.into.b0 W.Zero.
     {
-      match (Bin0.multiplication.annihilation (W.to_b0 &x)) with | _ r end.
+      match (Bin0.multiplication.annihilation (W.convert.into.b0 &x)) with | _ r end.
       lemma positive : (0 < Bin0.Positive W.modulus)%b0.
       {
         simpl Bin0.LessThan in |- *.
@@ -362,28 +372,28 @@ Theorem addition
   : forall (x : W.T) (y : W.T) (z : W.T), x * (y + z) = (x * y) + (x * z).
 Proof.
   intros x y z.
-  lemma facto : W.to_b0 (&x * (&y + &z)) = W.to_b0 ((&x * &y) + (&x * &z)).
+  lemma facto : W.convert.into.b0 (&x * (&y + &z)) = W.convert.into.b0 ((&x * &y) + (&x * &z)).
   {
     match (Bin0.multiplication.distributivity.over.addition
-            (W.to_b0 &x) (W.to_b0 &y) (W.to_b0 &z))
+            (W.convert.into.b0 &x) (W.convert.into.b0 &y) (W.convert.into.b0 &z))
     with | spread _ end.
     leibniz
       (W.conversion.multiplication &x (&y + &z)),
       (W.conversion.addition &y &z),
       (Bin0.modulo.product.right.absorption
-        (W.to_b0 &x) (W.to_b0 &y + W.to_b0 &z)%b0
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y + W.convert.into.b0 &z)%b0
         W.modulus),
       &spread,
       (W.conversion.addition (&x * &y) (&x * &z)),
       (W.conversion.multiplication &x &y),
       (W.conversion.multiplication &x &z),
       (Bin0.modulo.sum.left.absorption
-        (W.to_b0 &x * W.to_b0 &y)%b0
-        ((W.to_b0 &x * W.to_b0 &z) %. W.modulus)%b0
+        (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0
+        ((W.convert.into.b0 &x * W.convert.into.b0 &z) %. W.modulus)%b0
         W.modulus),
       (Bin0.modulo.sum.right.absorption
-        (W.to_b0 &x * W.to_b0 &y)%b0
-        (W.to_b0 &x * W.to_b0 &z)%b0 W.modulus)
+        (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0
+        (W.convert.into.b0 &x * W.convert.into.b0 &z)%b0 W.modulus)
       in |- *.
     quod idem est.
   }

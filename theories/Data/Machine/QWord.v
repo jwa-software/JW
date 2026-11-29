@@ -676,43 +676,6 @@ Definition shift_right := fun (x : QWord) (k : Nat0) .
   | Nat0.Positive n => shift_right_nat x n
   end.
 
-(* The sixteen bytes in the order they are laid out. *)
-(* [QWord -> List Byte] *)
-Definition to_bytes := fun (x : QWord) .
-  match x with
-  | QWord.introduction _ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
-        (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
-        (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15 List.Nil)))))))))))))))
-  end.
-
-(* The same endianness and the same bytes in layout order. *)
-(* [QWord -> QWord -> Bool] *)
-Definition test := fun (x : QWord) (y : QWord) .
-  (Endian.test (endian x) (endian y) && List.test Byte.test (to_bytes x) (to_bytes y))%bool.
-
-(* [QWord -> QWord -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [QWord -> QWord -> Bool] *)
-Abbreviation discern := Discernible.discern.
-
-(* The quadruple word of endianness [e] laid out as the bytes of [l], or [None] for a
- * list of any length but sixteen.
- *)
-(* [Endian -> List Byte -> Option QWord] *)
-Definition from_bytes := fun (e : Endian) (l : List Byte) .
-  match l with
-  | List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-      (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
-      (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
-      (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15 List.Nil))))))))))))))) =>
-      Some (QWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15)
-  | _ =>
-      None
-  end.
-
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past thirty-two significant digits is refused; one branch per
@@ -796,69 +759,27 @@ Definition append_digit := fun (x : Option QWord) (d3 : Bit) (d2 : Bit) (d1 : Bi
   | _ => None
   end.
 
-(* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* [Option QWord -> Numeral.Hexadecimal.Digits -> Option QWord] *)
-Fixpoint from_hexadecimal (x : Option QWord) (h : Numeral.Hexadecimal.Digits) : Option QWord :=
-  match h with
-  | Numeral.Hexadecimal.Digits.End         =>
-      x
-  | Numeral.Hexadecimal.Digits.Zero h'     =>
-      from_hexadecimal (append_digit x 0 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.One h'      =>
-      from_hexadecimal (append_digit x 0 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Two h'      =>
-      from_hexadecimal (append_digit x 0 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Three h'    =>
-      from_hexadecimal (append_digit x 0 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Four h'     =>
-      from_hexadecimal (append_digit x 0 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Five h'     =>
-      from_hexadecimal (append_digit x 0 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Six h'      =>
-      from_hexadecimal (append_digit x 0 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Seven h'    =>
-      from_hexadecimal (append_digit x 0 1 1 1) h'
-  | Numeral.Hexadecimal.Digits.Eight h'    =>
-      from_hexadecimal (append_digit x 1 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.Nine h'     =>
-      from_hexadecimal (append_digit x 1 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Ten h'      =>
-      from_hexadecimal (append_digit x 1 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Eleven h'   =>
-      from_hexadecimal (append_digit x 1 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Twelve h'   =>
-      from_hexadecimal (append_digit x 1 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Thirteen h' =>
-      from_hexadecimal (append_digit x 1 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Fourteen h' =>
-      from_hexadecimal (append_digit x 1 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
-      from_hexadecimal (append_digit x 1 1 1 1) h'
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The sixteen bytes in the order they are laid out. *)
+(* [QWord -> List Byte] *)
+Definition bytes := fun (x : QWord) .
+  match x with
+  | QWord.introduction _ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 =>
+      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
+        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
+        (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
+        (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15 List.Nil)))))))))))))))
   end.
-
-(* A literal in hexadecimal, read as the bits it spells and laid out in the
- * order [e] names; a decimal one is refused, since a quadruple word is bits and not a
- * number.
- *)
-(* [Endian -> Numeral.Unsigned -> Option QWord] *)
-Definition from_numeral := fun (e : Endian) (u : Numeral.Unsigned) .
-  match u with
-  | Numeral.Unsigned.Decimal _     => None
-  | Numeral.Unsigned.Hexadecimal h => from_hexadecimal (Some (Zero e)) h
-  end.
-
-(* [Numeral.Unsigned -> Option QWord] *)
-Definition from_little_numeral := fun (u : Numeral.Unsigned) . from_numeral Endian.Little u.
-
-(* [Numeral.Unsigned -> Option QWord] *)
-Definition from_big_numeral := fun (u : Numeral.Unsigned) . from_numeral Endian.Big u.
 
 (* [x] as a literal of thirty-two hexadecimal digits, the most significant byte's
  * first, when its endianness is [e], and [None] otherwise, so that a
  * literal scope prints only the quadruple words it reads back.
  *)
 (* [Endian -> QWord -> Option Numeral.Unsigned] *)
-Definition to_numeral := fun (e : Endian) (x : QWord) .
+Definition numeral := fun (e : Endian) (x : QWord) .
   let digits :=
     match byte0 x, byte1 x, byte2 x, byte3 x,
           byte4 x, byte5 x, byte6 x, byte7 x,
@@ -922,10 +843,101 @@ Definition to_numeral := fun (e : Endian) (x : QWord) .
   end.
 
 (* [QWord -> Option Numeral.Unsigned] *)
-Definition to_little_numeral := fun (x : QWord) . to_numeral Endian.Little x.
+Definition little_numeral := fun (x : QWord) . convert.into.numeral Endian.Little x.
 
 (* [QWord -> Option Numeral.Unsigned] *)
-Definition to_big_numeral := fun (x : QWord) . to_numeral Endian.Big x.
+Definition big_numeral := fun (x : QWord) . convert.into.numeral Endian.Big x.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The quadruple word of endianness [e] laid out as the bytes of [l], or [None] for a
+ * list of any length but sixteen.
+ *)
+(* [Endian -> List Byte -> Option QWord] *)
+Definition bytes := fun (e : Endian) (l : List Byte) .
+  match l with
+  | List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
+      (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
+      (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
+      (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15 List.Nil))))))))))))))) =>
+      Some (QWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15)
+  | _ =>
+      None
+  end.
+
+(* [x] with the hexadecimal digits [h] appended, most significant first. *)
+(* [Option QWord -> Numeral.Hexadecimal.Digits -> Option QWord] *)
+Fixpoint hexadecimal (x : Option QWord) (h : Numeral.Hexadecimal.Digits) : Option QWord :=
+  match h with
+  | Numeral.Hexadecimal.Digits.End         =>
+      x
+  | Numeral.Hexadecimal.Digits.Zero h'     =>
+      hexadecimal (append_digit x 0 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.One h'      =>
+      hexadecimal (append_digit x 0 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Two h'      =>
+      hexadecimal (append_digit x 0 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Three h'    =>
+      hexadecimal (append_digit x 0 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Four h'     =>
+      hexadecimal (append_digit x 0 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Five h'     =>
+      hexadecimal (append_digit x 0 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Six h'      =>
+      hexadecimal (append_digit x 0 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Seven h'    =>
+      hexadecimal (append_digit x 0 1 1 1) h'
+  | Numeral.Hexadecimal.Digits.Eight h'    =>
+      hexadecimal (append_digit x 1 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.Nine h'     =>
+      hexadecimal (append_digit x 1 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Ten h'      =>
+      hexadecimal (append_digit x 1 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+      hexadecimal (append_digit x 1 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+      hexadecimal (append_digit x 1 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+      hexadecimal (append_digit x 1 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+      hexadecimal (append_digit x 1 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+      hexadecimal (append_digit x 1 1 1 1) h'
+  end.
+
+(* A literal in hexadecimal, read as the bits it spells and laid out in the
+ * order [e] names; a decimal one is refused, since a quadruple word is bits and not a
+ * number.
+ *)
+(* [Endian -> Numeral.Unsigned -> Option QWord] *)
+Definition numeral := fun (e : Endian) (u : Numeral.Unsigned) .
+  match u with
+  | Numeral.Unsigned.Decimal _     => None
+  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some (Zero e)) h
+  end.
+
+(* [Numeral.Unsigned -> Option QWord] *)
+Definition little_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Little u.
+
+(* [Numeral.Unsigned -> Option QWord] *)
+Definition big_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Big u.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* The same endianness and the same bytes in layout order. *)
+(* [QWord -> QWord -> Bool] *)
+Definition test := fun (x : QWord) (y : QWord) .
+  (Endian.test (endian x) (endian y) && List.test Byte.test (convert.into.bytes x) (convert.into.bytes y))%bool.
+
+(* [QWord -> QWord -> Bool] *)
+Abbreviation equivalent := Discernible.equivalent.
+
+(* [QWord -> QWord -> Bool] *)
+Abbreviation discern := Discernible.discern.
 
 Local Open Scope jw_qword_scope.
 
@@ -1968,11 +1980,11 @@ Module conversion. (* conversion *)
 Module bytes. (* conversion.bytes *)
 
 (* conversion.bytes.section *)
-Theorem section : forall (x : QWord), from_bytes (endian x) (to_bytes x) = Some x.
+Theorem section : forall (x : QWord), convert.from.bytes (endian x) (convert.into.bytes x) = Some x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 end.
-  simpl from_bytes, to_bytes, endian in |- *.
+  simpl convert.from.bytes, convert.into.bytes, endian in |- *.
   quod idem est.
 Qed.
 
@@ -1996,7 +2008,7 @@ Proof.
       := modus aequans (Endian.test.reflection (endian &x) (endian &y)), &ee.
     let proof same_bytes
       := modus aequans
-          (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &y)), &eb.
+          (List.test.reflection Byte.test Byte.discernible (convert.into.bytes &x) (convert.into.bytes &y)), &eb.
     let proof sx := conversion.bytes.section &x.
     let proof sy := conversion.bytes.section &y.
     leibniz &same_endian, &same_bytes in &sx.
@@ -2009,8 +2021,8 @@ Proof.
       (modus aequans (Endian.test.reflection (endian &x) (endian &x)),
         (Identity.reflexivity (endian &x))),
       (modus aequans
-        (List.test.reflection Byte.test Byte.discernible (to_bytes &x) (to_bytes &x)),
-        (Identity.reflexivity (to_bytes &x)))
+        (List.test.reflection Byte.test Byte.discernible (convert.into.bytes &x) (convert.into.bytes &x)),
+        (Identity.reflexivity (convert.into.bytes &x)))
       in |- *.
     simpl in |- *.
     quod idem est.
@@ -2036,11 +2048,11 @@ Export (notations) QWord.
  * little-endian and is declared last, so a little-endian quadruple word
  * prints under [%qword].
  *)
-Number Notation QWord.T QWord.from_little_numeral QWord.to_little_numeral
+Number Notation QWord.T QWord.convert.from.little_numeral QWord.convert.into.little_numeral
   : jw_qword_little_scope.
-Number Notation QWord.T QWord.from_big_numeral QWord.to_big_numeral
+Number Notation QWord.T QWord.convert.from.big_numeral QWord.convert.into.big_numeral
   : jw_qword_big_scope.
-Number Notation QWord.T QWord.from_little_numeral QWord.to_little_numeral
+Number Notation QWord.T QWord.convert.from.little_numeral QWord.convert.into.little_numeral
   : jw_qword_scope.
 
 (* Where a [QWord] is expected, a literal or a notation reads in this scope
