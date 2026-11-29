@@ -169,6 +169,16 @@ Fixpoint fold_right {A : Type} {B : Type} (f : A -> B -> B) (z : B)
   | a :: l' => f a (fold_right f z l')
   end.
 
+(* [fold_left f z] works from the left, the accumulator first: [Cons a (Cons
+ * b Nil)] becomes [f (f z a) b].
+ *)
+(* [forall {A : Type} {B : Type}, (B -> A -> B) -> B -> List A -> B] *)
+Fixpoint fold_left {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A) : B :=
+  match l with
+  | []      => z
+  | a :: l' => fold_left f (f z a) l'
+  end.
+
 (* Membership, defined by recursion into [Prop]: [Contains a Nil] computes
  * to [Falsum] and [Contains a (Cons b l)] to [a = b \/ Contains a l], so
  * [simpl] exposes the cases and every proof below is a case analysis.
@@ -907,6 +917,59 @@ Qed.
 End over. (* folding.composition.over *)
 
 End composition. (* folding.composition *)
+
+Module left. (* folding.left *)
+
+Module composition. (* folding.left.composition *)
+
+Module over. (* folding.left.composition.over *)
+
+(* folding.left.composition.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
+      fold_left f z (l1 ++ l2) = fold_left f (fold_left f z l1) l2.
+Proof.
+  intros A B f z l1 l2.
+  extro &z.
+  match &l1 with | | a l1' by IH end per List.induction.
+  - intro z.
+    simpl in |- *.
+    quod idem est.
+  - intro z.
+    simpl in |- *.
+    ipso (&IH (&f &z &a)).
+Qed.
+
+End over. (* folding.left.composition.over *)
+
+End composition. (* folding.left.composition *)
+
+(* Folding from the left is folding the reversed list from the right, with
+ * the arguments of [f] swapped.
+ *)
+(* folding.left.reversal *)
+Theorem reversal
+  : forall {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A),
+      fold_left f z l = fold_right (fun (a : A) (b : B) . f b a) z (reverse l).
+Proof.
+  intros A B f z l.
+  extro &z.
+  match &l with | | a l' by IH end per List.induction.
+  - intro z.
+    simpl in |- *.
+    quod idem est.
+  - intro z.
+    simpl in |- *.
+    simpl append in |- *.
+    leibniz
+      (folding.composition.over.concatenation
+        (fun (b : &A) (c : &B) . &f c b) &z (reverse &l') (&a :: []))
+      in |- *.
+    simpl in |- *.
+    ipso (&IH (&f &z &a)).
+Qed.
+
+End left. (* folding.left *)
 
 End folding. (* folding *)
 

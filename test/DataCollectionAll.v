@@ -372,6 +372,22 @@ Definition data_collection_all_delivers_list_sortedness_mapping
       List.Sorted le (List.map f l) <-> List.Sorted (fun (a : A) (b : A) . le (f a) (f b)) l
   := @List.sortedness.mapping.
 
+Definition data_collection_all_computes_list_fold_left
+  : List.fold_left
+      (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_delivers_list_folding_left_composition_over_concatenation
+  : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
+      List.fold_left f z (l1 ++ l2)%list = List.fold_left f (List.fold_left f z l1) l2
+  := @List.folding.left.composition.over.concatenation.
+
+Definition data_collection_all_delivers_list_folding_left_reversal
+  : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l : List A),
+      List.fold_left f z l = List.fold_right (fun (a : A) (b : B) . f b a) z (List.reverse l)
+  := @List.folding.left.reversal.
+
 Definition data_collection_all_computes_bst_insert
   : BST.insert Nat0.compare 3%n0
       (BinaryTree.Node
