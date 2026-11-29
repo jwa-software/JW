@@ -283,6 +283,12 @@ Definition data_all_delivers_cancellative_with_zero
       /\ (Nat0.add x y = Nat0.add z y -> x = z)
   := Cancellative.cancellation.
 
+Definition data_all_delivers_cancellative_from_group
+  : forall (x : UInt8) (y : UInt8) (z : UInt8),
+      (UInt8.add x y = UInt8.add x z -> y = z)
+      /\ (UInt8.add x y = UInt8.add z y -> x = z)
+  := Cancellative.cancellation.
+
 Definition data_all_delivers_nat_operations
   : Nat
   := (Nat.One + Nat.One * Nat.Successor Nat.One)%n.

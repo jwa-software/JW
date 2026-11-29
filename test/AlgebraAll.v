@@ -179,3 +179,114 @@ Definition algebra_all_delivers_monoid_inverse_agreement
       op y x = e -> op x z = e -> y = z
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A) .
       Monoid.inverse.agreement.
+
+Definition algebra_all_delivers_group_cancellation_left_outer
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op (i x) (op x y) = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.cancellation.left.outer.
+
+Definition algebra_all_delivers_group_cancellation_left_inner
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x (op (i x) y) = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.cancellation.left.inner.
+
+Definition algebra_all_delivers_group_cancellation_right_outer
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op (op y x) (i x) = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.cancellation.right.outer.
+
+Definition algebra_all_delivers_group_cancellation_right_inner
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op (op y (i x)) x = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.cancellation.right.inner.
+
+Definition algebra_all_delivers_group_cancellativity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
+      (x : A) (y : A) (z : A),
+      (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.cancellativity.
+
+Definition algebra_all_delivers_group_cancellative
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
+      op x x = x -> x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) .
+      Monoid.identity.criterion.idempotence.
+
+Definition algebra_all_delivers_group_solution_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
+      (a : A) (x : A) (b : A),
+      op a x = b <-> x = op (i a) b
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.solution.left.
+
+Definition algebra_all_delivers_group_solution_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
+      (a : A) (x : A) (b : A),
+      op x a = b <-> x = op b (i a)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.solution.right.
+
+Definition algebra_all_delivers_group_inversion_uniqueness_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x y = e -> x = i y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
+      Group.inversion.uniqueness.left.
+
+Definition algebra_all_delivers_group_inversion_uniqueness_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x y = e -> y = i x
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
+      Group.inversion.uniqueness.right.
+
+Definition algebra_all_delivers_group_inversion_symmetry
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      op x y = e <-> op y x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.symmetry.
+
+Definition algebra_all_delivers_group_inversion_involution
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
+      i (i x) = x
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.involution.
+
+Definition algebra_all_delivers_group_inversion_identity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i),
+      i e = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.identity.
+
+Definition algebra_all_delivers_group_inversion_injectivity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      i x = i y -> x = y
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A) .
+      Group.inversion.injectivity.
+
+Definition algebra_all_delivers_group_inversion_triviality
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
+      i x = e <-> x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.triviality.
+
+Definition algebra_all_delivers_group_inversion_antidistributivity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A) (y : A),
+      i (op x y) = op (i y) (i x)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
+      Group.inversion.antidistributivity.
+
+Definition algebra_all_delivers_abelian_group_inversion_distributivity
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i)
+      (x : A) (y : A),
+      i (op x y) = op (i x) (i y)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i) .
+      AbelianGroup.inversion.distributivity.
+
+Definition algebra_all_delivers_abelian_group_abelian_monoid
+  : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i),
+      AbelianMonoid op e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i) . _.
