@@ -111,3 +111,71 @@ Definition algebra_all_delivers_semiring_distributivity
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (s : Semiring add zero mul one) .
       Semiring.distributivity.
+
+Definition algebra_all_delivers_semigroup_reassociation
+  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (w : A) (x : A) (y : A) (z : A),
+      op (op w x) (op y z) = op w (op (op x y) z)
+  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) . Semigroup.reassociation.
+
+Definition algebra_all_delivers_commutative_exchange_left
+  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
+      (x : A) (y : A) (z : A),
+      op x (op y z) = op y (op x z)
+  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
+      Commutative.exchange.left.
+
+Definition algebra_all_delivers_commutative_exchange_right
+  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
+      (x : A) (y : A) (z : A),
+      op (op x y) z = op (op x z) y
+  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
+      Commutative.exchange.right.
+
+Definition algebra_all_delivers_commutative_mediality
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e)
+      (w : A) (x : A) (y : A) (z : A),
+      op (op w x) (op y z) = op (op w y) (op x z)
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : AbelianMonoid op e) .
+      Commutative.mediality.
+
+Definition algebra_all_delivers_monoid_identity_uniqueness_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
+      (forall (x : A), op e' x = x) -> e' = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) .
+      Monoid.identity.uniqueness.left.
+
+Definition algebra_all_delivers_monoid_identity_uniqueness_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (e' : A),
+      (forall (x : A), op x e' = x) -> e' = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) .
+      Monoid.identity.uniqueness.right.
+
+Definition algebra_all_delivers_monoid_identity_criterion_left
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A),
+      op y x = x -> y = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A) .
+      Monoid.identity.criterion.left.
+
+Definition algebra_all_delivers_monoid_identity_criterion_right
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A),
+      op x y = x -> y = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) (y : A) .
+      Monoid.identity.criterion.right.
+
+Definition algebra_all_delivers_monoid_identity_criterion_idempotence
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A),
+      op x x = x -> x = e
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (c : Cancellative op)
+      (x : A) .
+      Monoid.identity.criterion.idempotence.
+
+Definition algebra_all_delivers_monoid_inverse_agreement
+  : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A),
+      op y x = e -> op x z = e -> y = z
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A) .
+      Monoid.inverse.agreement.
