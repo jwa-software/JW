@@ -2412,9 +2412,6 @@ Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
       {| Semigroup.associativity := Integer.addition.associativity |}
    ; Monoid.identity := Integer.addition.identity |}.
 
-Instance Integer_add_cancellative : Cancellative Integer.add :=
-  {| Cancellative.cancellativity := Integer.addition.cancellativity |}.
-
 Instance Integer_add_commutative : Commutative Integer.add :=
   {| Commutative.commutativity := Integer.addition.commutativity |}.
 

@@ -76,8 +76,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; and the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`.
 - **In a proof.** `Commutative.commutativity x y` is that equation for the operation of the goal.
 - **Laws.** Each one asks for a `Semigroup op` instance as well, which every `AbelianMonoid` and `AbelianGroup` gives.
-  - `Commutative.exchange.left x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
-  - `Commutative.exchange.right x y z`: `op (op x y) z = op (op x z) y`.
+  - `Commutative.left.commutativity x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
+  - `Commutative.right.commutativity x y z`: `op (op x y) z = op (op x z) y`.
   - `Commutative.interchange w x y z`: `op (op w x) (op y z) = op (op w y) (op x z)`, the medial law: `(1 + 2) + (3 + 4)` and `(1 + 3) + (2 + 4)` are both `10`.
 - **What it does not say.** Anything else. It holds no other class, so it gives neither associativity nor an identity.
 
@@ -98,7 +98,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** From `3 + y = 3 + z`, a proof concludes `y = z`. That step is not free: `0 * 1` and `0 * 2` are both `0`, and `1` is not `2`.
 - **The class.** `Cancellative op` has one field, `Cancellative.cancellativity`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
-- **Instances.** `Nat0_add_cancellative` and `Integer_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `UInt8` and on the other fixed-width integers cancels too.
+- **Instances.** `Nat0_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `Integer`, `Rational`, `UInt8` and the other fixed-width integers cancels too.
 - **In a proof.** `Cancellative.cancellativity x y z` gives the two implications as a conjunction.
 - **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers.
 

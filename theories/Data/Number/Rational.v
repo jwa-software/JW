@@ -2336,9 +2336,6 @@ Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
       {| Semigroup.associativity := Rational.addition.associativity |}
    ; Monoid.identity := Rational.addition.identity |}.
 
-Instance Rational_add_cancellative : Cancellative Rational.add :=
-  {| Cancellative.cancellativity := Rational.addition.cancellativity |}.
-
 Instance Rational_add_commutative : Commutative Rational.add :=
   {| Commutative.commutativity := Rational.addition.commutativity |}.
 
