@@ -53,7 +53,9 @@ In `Core`, `Relation` and `Data`, whose `dune` files carry `(include_subdirs qua
 | `Data/Calendar/` | `Month`, the twelve months, and `Weekday`, the seven days of the week, kept with the calendars rather than in `Data/Base/` |
 | `Data/Calendar/Gregorian/` | `Date`, a date of the proleptic Gregorian calendar, and `IsoWeekDate`, the same day as an ISO 8601 week date |
 | `Data/Collection/` | `List`, `NonEmptyList`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, and `Tree.Avl`, the balanced search tree; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs |
-| `Data/Machine/` | The fixed-width units a machine stores: `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, the integers `UInt8` to `UInt64` and `Int8` to `Int64`, `Modular`, `Signed` and `Unsigned`, the laws those integers share, and `Endian`, the byte order of a word |
+| `Data/Machine/` | The fixed-width units a machine stores: `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Modular`, `Signed` and `Unsigned`, the laws the integers below share, and `Endian`, the byte order of a word |
+| `Data/Machine/Signed/` | The signed integers `Int8` to `Int64`, each an instance of `Signed` |
+| `Data/Machine/Unsigned/` | The unsigned integers `UInt8` to `UInt64`, each an instance of `Unsigned` |
 | `Data/Number/` | `Nat`, `Nat0`, `Integer`, `Rational`, and `Numeral`, the digit types a literal is read into |
 | `Data/Number/Binary/` | `Bin`, `Bin0`, `SignedBin`, also forwarded by `Data.Number.All` |
 | `Data/Text/` | The text types: `SourceByte`, the byte a string literal arrives in, `Ascii` and `AsciiStr`, `Utf8` and `Utf8Str` |
