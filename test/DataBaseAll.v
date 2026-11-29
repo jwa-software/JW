@@ -30,7 +30,7 @@ Definition data_base_all_delivers_kleene3_de_morgan
   := Kleene3.negation.de_morgan.conjunction.
 
 Definition data_base_all_delivers_kleene3_from_bool
-  : Kleene3.from_bool true = Kleene3.true
+  : Kleene3.convert.from.bool true = Kleene3.true
   := Identity.reflexivity Kleene3.true.
 
 Definition data_base_all_delivers_kleene3_implication_unknown
@@ -38,7 +38,7 @@ Definition data_base_all_delivers_kleene3_implication_unknown
   := Identity.reflexivity Kleene3.unknown.
 
 Definition data_base_all_delivers_kleene3_conversion_exclusion
-  : forall (b : Bool), ~ (Kleene3.from_bool b = Kleene3.unknown)
+  : forall (b : Bool), ~ (Kleene3.convert.from.bool b = Kleene3.unknown)
   := Kleene3.conversion.exclusion.
 
 Definition data_base_all_delivers_kleene3_compare
@@ -110,24 +110,24 @@ Definition data_base_all_delivers_kleene3_negation_unknown_specification
   := Kleene3.negation.unknown.specification.
 
 Definition data_base_all_delivers_kleene3_conversion_truth_specification
-  : forall (b : Bool), Kleene3.from_bool b = Kleene3.true <-> b = true
+  : forall (b : Bool), Kleene3.convert.from.bool b = Kleene3.true <-> b = true
   := Kleene3.conversion.truth.specification.
 
 Definition data_base_all_delivers_kleene3_conversion_falsity_specification
-  : forall (b : Bool), Kleene3.from_bool b = Kleene3.false <-> b = false
+  : forall (b : Bool), Kleene3.convert.from.bool b = Kleene3.false <-> b = false
   := Kleene3.conversion.falsity.specification.
 
 Definition data_base_all_delivers_kleene3_conversion_retraction
-  : forall (b : Bool), Kleene3.to_bool (Kleene3.from_bool b) = Option.Some b
+  : forall (b : Bool), Kleene3.convert.into.bool (Kleene3.convert.from.bool b) = Option.Some b
   := Kleene3.conversion.retraction.
 
 Definition data_base_all_delivers_kleene3_conversion_inversion
   : forall (v : Kleene3) (b : Bool),
-      Kleene3.to_bool v = Option.Some b <-> v = Kleene3.from_bool b
+      Kleene3.convert.into.bool v = Option.Some b <-> v = Kleene3.convert.from.bool b
   := Kleene3.conversion.inversion.
 
 Definition data_base_all_delivers_kleene3_conversion_unknown_specification
-  : forall (v : Kleene3), Kleene3.to_bool v = Option.None <-> v = Kleene3.unknown
+  : forall (v : Kleene3), Kleene3.convert.into.bool v = Option.None <-> v = Kleene3.unknown
   := Kleene3.conversion.unknown.specification.
 
 Definition data_base_all_delivers_kleene3_test_truth_specification
@@ -148,11 +148,11 @@ Definition data_base_all_delivers_kleene3_test_absorption
   := Kleene3.test.absorption.
 
 Definition data_base_all_delivers_kleene3_test_truth_conversion
-  : forall (b : Bool), Kleene3.is_true (Kleene3.from_bool b) = b
+  : forall (b : Bool), Kleene3.is_true (Kleene3.convert.from.bool b) = b
   := Kleene3.test.truth.conversion.
 
 Definition data_base_all_delivers_kleene3_test_falsity_conversion
-  : forall (b : Bool), Kleene3.is_not_false (Kleene3.from_bool b) = b
+  : forall (b : Bool), Kleene3.is_not_false (Kleene3.convert.from.bool b) = b
   := Kleene3.test.falsity.conversion.
 
 Definition data_base_all_delivers_kleene3_test_truth_conjunction
@@ -188,7 +188,7 @@ Definition data_base_all_delivers_kleene3_test_falsity_negation
   := Kleene3.test.falsity.negation.
 
 Definition data_base_all_computes_kleene3_to_bool_unknown
-  : Kleene3.to_bool Kleene3.unknown = Option.None
+  : Kleene3.convert.into.bool Kleene3.unknown = Option.None
   := Identity.reflexivity _.
 
 Definition data_base_all_computes_kleene3_is_true_unknown

@@ -11,19 +11,19 @@ Definition data_calendar_all_delivers_month
   := Month.January.
 
 Definition data_calendar_all_delivers_month_conversion_bin_retraction
-  : forall (m : Month), Month.from_b (Month.to_b m) = Some m
+  : forall (m : Month), Month.convert.from.b (Month.convert.into.b m) = Some m
   := Month.conversion.bin.retraction.
 
 Definition data_calendar_all_delivers_month_conversion_bin_specification
-  : forall (n : Bin) (m : Month), Month.from_b n = Some m <-> Month.to_b m = n
+  : forall (n : Bin) (m : Month), Month.convert.from.b n = Some m <-> Month.convert.into.b m = n
   := Month.conversion.bin.specification.
 
 Definition data_calendar_all_delivers_month_conversion_bin0_retraction
-  : forall (m : Month), Month.from_b0 (Month.to_b0 m) = Some m
+  : forall (m : Month), Month.convert.from.b0 (Month.convert.into.b0 m) = Some m
   := Month.conversion.bin0.retraction.
 
 Definition data_calendar_all_delivers_month_conversion_bin0_specification
-  : forall (k : Bin0) (m : Month), Month.from_b0 k = Some m <-> Month.to_b0 m = k
+  : forall (k : Bin0) (m : Month), Month.convert.from.b0 k = Some m <-> Month.convert.into.b0 m = k
   := Month.conversion.bin0.specification.
 
 Definition data_calendar_all_delivers_month_succession_forward_inverse
@@ -39,27 +39,27 @@ Definition data_calendar_all_delivers_month_comparable
   := _.
 
 Definition data_calendar_all_computes_month_to_b
-  : Month.to_b Month.December = 12
+  : Month.convert.into.b Month.December = 12
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_month_from_b
-  : Month.from_b 9 = Some Month.September
+  : Month.convert.from.b 9 = Some Month.September
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_month_from_b_refusal
-  : Month.from_b 13 = None
+  : Month.convert.from.b 13 = None
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_month_to_b0
-  : Month.to_b0 Month.December = 11%b0_decimal
+  : Month.convert.into.b0 Month.December = 11%b0_decimal
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_month_from_b0
-  : Month.from_b0 0%b0_decimal = Some Month.January
+  : Month.convert.from.b0 0%b0_decimal = Some Month.January
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_month_from_b0_refusal
-  : Month.from_b0 12%b0_decimal = None
+  : Month.convert.from.b0 12%b0_decimal = None
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_month_next
@@ -79,19 +79,19 @@ Definition data_calendar_all_delivers_weekday
   := Weekday.Monday.
 
 Definition data_calendar_all_delivers_weekday_conversion_bin_retraction
-  : forall (w : Weekday), Weekday.from_b (Weekday.to_b w) = Some w
+  : forall (w : Weekday), Weekday.convert.from.b (Weekday.convert.into.b w) = Some w
   := Weekday.conversion.bin.retraction.
 
 Definition data_calendar_all_delivers_weekday_conversion_bin_specification
-  : forall (n : Bin) (w : Weekday), Weekday.from_b n = Some w <-> Weekday.to_b w = n
+  : forall (n : Bin) (w : Weekday), Weekday.convert.from.b n = Some w <-> Weekday.convert.into.b w = n
   := Weekday.conversion.bin.specification.
 
 Definition data_calendar_all_delivers_weekday_conversion_bin0_retraction
-  : forall (w : Weekday), Weekday.from_b0 (Weekday.to_b0 w) = Some w
+  : forall (w : Weekday), Weekday.convert.from.b0 (Weekday.convert.into.b0 w) = Some w
   := Weekday.conversion.bin0.retraction.
 
 Definition data_calendar_all_delivers_weekday_conversion_bin0_specification
-  : forall (k : Bin0) (w : Weekday), Weekday.from_b0 k = Some w <-> Weekday.to_b0 w = k
+  : forall (k : Bin0) (w : Weekday), Weekday.convert.from.b0 k = Some w <-> Weekday.convert.into.b0 w = k
   := Weekday.conversion.bin0.specification.
 
 Definition data_calendar_all_delivers_weekday_succession_forward_inverse
@@ -103,19 +103,19 @@ Definition data_calendar_all_delivers_weekday_succession_backward_inverse
   := Weekday.succession.backward.inverse.
 
 Definition data_calendar_all_computes_weekday_to_b
-  : Weekday.to_b Weekday.Sunday = 7
+  : Weekday.convert.into.b Weekday.Sunday = 7
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_weekday_from_b_refusal
-  : Weekday.from_b 8 = None
+  : Weekday.convert.from.b 8 = None
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_weekday_to_b0
-  : Weekday.to_b0 Weekday.Sunday = 6%b0_decimal
+  : Weekday.convert.into.b0 Weekday.Sunday = 6%b0_decimal
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_weekday_from_b0_refusal
-  : Weekday.from_b0 7%b0_decimal = None
+  : Weekday.convert.from.b0 7%b0_decimal = None
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_weekday_next
@@ -401,19 +401,19 @@ Definition data_calendar_all_delivers_date_division_reconstruction
   := Date.division.reconstruction.
 
 Definition data_calendar_all_delivers_date_ordinal_section
-  : forall (x : Date), Date.from_day_of_year (Date.year x) (Date.day_of_year x) = Some x
+  : forall (x : Date), Date.convert.from.day_of_year (Date.year x) (Date.day_of_year x) = Some x
   := Date.ordinal.section.
 
 Definition data_calendar_all_delivers_date_number_retraction
-  : forall (n : Bin0), Date.day_number (Date.from_day_number n) = n
+  : forall (n : Bin0), Date.day_number (Date.convert.from.day_number n) = n
   := Date.number.retraction.
 
 Definition data_calendar_all_delivers_date_number_section
-  : forall (x : Date), Date.from_day_number (Date.day_number x) = x
+  : forall (x : Date), Date.convert.from.day_number (Date.day_number x) = x
   := Date.number.section.
 
 Definition data_calendar_all_delivers_date_weekday_totality
-  : forall (n : Bin0), ~ (Weekday.from_b0 (Bin0.modulo n Weekday.days_in_week) = None)
+  : forall (n : Bin0), ~ (Weekday.convert.from.b0 (Bin0.modulo n Weekday.days_in_week) = None)
   := Date.weekday.totality.
 
 Definition data_calendar_all_delivers_date_weekday_succession
@@ -434,55 +434,55 @@ Definition data_calendar_all_delivers_date_weekday_quadricentennium_periodicity
   := Date.weekday.quadricentennium.periodicity.
 
 Definition data_calendar_all_computes_date_from_day_number_0
-  : Date.compare (Date.from_day_number 0%b0_decimal) (Date.introduction 1 Month.January 1 I)
+  : Date.compare (Date.convert.from.day_number 0%b0_decimal) (Date.introduction 1 Month.January 1 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_number_1460
-  : Date.compare (Date.from_day_number 1460%b0_decimal) (Date.introduction 4 Month.December 31 I)
+  : Date.compare (Date.convert.from.day_number 1460%b0_decimal) (Date.introduction 4 Month.December 31 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_number_36523
   : Date.compare
-      (Date.from_day_number 36523%b0_decimal) (Date.introduction 100 Month.December 31 I)
+      (Date.convert.from.day_number 36523%b0_decimal) (Date.introduction 100 Month.December 31 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_number_146096
   : Date.compare
-      (Date.from_day_number 146096%b0_decimal) (Date.introduction 400 Month.December 31 I)
+      (Date.convert.from.day_number 146096%b0_decimal) (Date.introduction 400 Month.December 31 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_number_738944
   : Date.compare
-      (Date.from_day_number 738944%b0_decimal) (Date.introduction 2024 Month.February 29 I)
+      (Date.convert.from.day_number 738944%b0_decimal) (Date.introduction 2024 Month.February 29 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_number_739940
   : Date.compare
-      (Date.from_day_number 739940%b0_decimal) (Date.introduction 2026 Month.November 21 I)
+      (Date.convert.from.day_number 739940%b0_decimal) (Date.introduction 2026 Month.November 21 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_number_3652058
   : Date.compare
-      (Date.from_day_number 3652058%b0_decimal) (Date.introduction 9999 Month.December 31 I)
+      (Date.convert.from.day_number 3652058%b0_decimal) (Date.introduction 9999 Month.December 31 I)
     = Comparison.Eq
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_of_year_2024_60
-  : Option.map Date.day_number (Date.from_day_of_year 2024 60) = Some 738944%b0_decimal
+  : Option.map Date.day_number (Date.convert.from.day_of_year 2024 60) = Some 738944%b0_decimal
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_of_year_2024_366
-  : Option.map Date.day_number (Date.from_day_of_year 2024 366) = Some 739250%b0_decimal
+  : Option.map Date.day_number (Date.convert.from.day_of_year 2024 366) = Some 739250%b0_decimal
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_day_of_year_refusal_2023_366
-  : Option.map Date.day_number (Date.from_day_of_year 2023 366) = None
+  : Option.map Date.day_number (Date.convert.from.day_of_year 2023 366) = None
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_weekday_0001_01_01
@@ -529,7 +529,7 @@ Definition data_calendar_all_delivers_date_month_validity_clamping
   := Date.month.validity.clamping.
 
 Definition data_calendar_all_delivers_date_month_totality
-  : forall (n : Bin0), ~ (Month.from_b0 (n %. Month.months_in_year)%b0 = None)
+  : forall (n : Bin0), ~ (Month.convert.from.b0 (n %. Month.months_in_year)%b0 = None)
   := Date.month.totality.
 
 Definition data_calendar_all_delivers_date_first_month_specification
@@ -694,11 +694,11 @@ Definition data_calendar_all_delivers_date_unix_addition
   := Date.unix.addition.
 
 Definition data_calendar_all_delivers_date_unix_section
-  : forall (d : Date), Date.from_unix_day (Date.unix_day d) = Some d
+  : forall (d : Date), Date.convert.from.unix_day (Date.unix_day d) = Some d
   := Date.unix.section.
 
 Definition data_calendar_all_delivers_date_unix_specification
-  : forall (u : SignedBin) (d : Date), Date.from_unix_day u = Some d <-> Date.unix_day d = u
+  : forall (u : SignedBin) (d : Date), Date.convert.from.unix_day u = Some d <-> Date.unix_day d = u
   := Date.unix.specification.
 
 Definition data_calendar_all_computes_date_less_or_equal
@@ -847,16 +847,16 @@ Definition data_calendar_all_computes_date_unix_day_0001_01_01
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_unix_day_0
-  : Option.map Date.day_number (Date.from_unix_day 0%b_signed) = Some 719162%b0_decimal
+  : Option.map Date.day_number (Date.convert.from.unix_day 0%b_signed) = Some 719162%b0_decimal
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_date_from_unix_day_refusal
-  : Date.from_unix_day (- 719163%b0_decimal)%b_signed = None
+  : Date.convert.from.unix_day (- 719163%b0_decimal)%b_signed = None
   := Identity.reflexivity _.
 
 Definition data_calendar_all_delivers_date_weekday_specification
   : forall (n : Bin0),
-      Weekday.to_b0 (Date.weekday_of_day_number n) = (n %. Weekday.days_in_week)%b0
+      Weekday.convert.into.b0 (Date.weekday_of_day_number n) = (n %. Weekday.days_in_week)%b0
   := Date.weekday.specification.
 
 Definition data_calendar_all_delivers_date_number_boundedness
@@ -890,7 +890,7 @@ Definition data_calendar_all_delivers_iso_week_date_january_succession
 Definition data_calendar_all_delivers_iso_week_date_january_weekday
   : forall (y : Bin),
       (Date.day_number (IsoWeekDate.january_4th y) %. Weekday.days_in_week)%b0
-      = Weekday.to_b0
+      = Weekday.convert.into.b0
           (Weekday.next (Weekday.next (Weekday.next
             (Date.weekday_of_day_number (Date.days_before_year y)))))
   := IsoWeekDate.january.weekday.
@@ -951,8 +951,8 @@ Definition data_calendar_all_delivers_iso_week_date_week_boundedness
   : forall (k : Bin0),
       let y :=
         Date.year
-          (Date.from_day_number
-            (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)%b0) in
+          (Date.convert.from.day_number
+            (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)%b0) in
       (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
         /\ k < Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week)%b0
   := IsoWeekDate.week.boundedness.
@@ -961,25 +961,25 @@ Definition data_calendar_all_delivers_iso_week_date_week_location
   : forall (y : Bin) (k : Bin0),
       (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
         -> k < Date.day_number (IsoWeekDate.january_4th (y + 1)%b) /. Weekday.days_in_week
-        -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
-          /\ k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
+        -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
+          /\ k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
             < Date.days_before_year (y + 1)%b)%b0
   := IsoWeekDate.week.location.
 
 Definition data_calendar_all_delivers_iso_week_date_conversion_date_retraction
-  : forall (d : Date), IsoWeekDate.to_date (IsoWeekDate.from_date d) = d
+  : forall (d : Date), IsoWeekDate.convert.into.date (IsoWeekDate.convert.from.date d) = d
   := IsoWeekDate.conversion.date.retraction.
 
 Definition data_calendar_all_delivers_iso_week_date_conversion_date_section
-  : forall (x : IsoWeekDate), IsoWeekDate.from_date (IsoWeekDate.to_date x) = x
+  : forall (x : IsoWeekDate), IsoWeekDate.convert.from.date (IsoWeekDate.convert.into.date x) = x
   := IsoWeekDate.conversion.date.section.
 
 Definition data_calendar_all_delivers_iso_week_date_weekday_agreement_forward
-  : forall (d : Date), IsoWeekDate.weekday (IsoWeekDate.from_date d) = Date.weekday d
+  : forall (d : Date), IsoWeekDate.weekday (IsoWeekDate.convert.from.date d) = Date.weekday d
   := IsoWeekDate.weekday.agreement.forward.
 
 Definition data_calendar_all_delivers_iso_week_date_weekday_agreement_backward
-  : forall (x : IsoWeekDate), Date.weekday (IsoWeekDate.to_date x) = IsoWeekDate.weekday x
+  : forall (x : IsoWeekDate), Date.weekday (IsoWeekDate.convert.into.date x) = IsoWeekDate.weekday x
   := IsoWeekDate.weekday.agreement.backward.
 
 Definition data_calendar_all_computes_iso_week_date_week_one_start_2025
@@ -1008,32 +1008,32 @@ Definition data_calendar_all_computes_iso_week_date_is_valid_refusal_2024_53
   := Identity.reflexivity _.
 
 Definition data_calendar_all_computes_iso_week_date_from_date_2024_12_30
-  : IsoWeekDate.from_date (Date.introduction 2024 Month.December 30 I)
+  : IsoWeekDate.convert.from.date (Date.introduction 2024 Month.December 30 I)
     = IsoWeekDate.introduction 2025 1 Weekday.Monday I
   := IsoWeekDate.extensionality
-      (IsoWeekDate.from_date (Date.introduction 2024 Month.December 30 I))
+      (IsoWeekDate.convert.from.date (Date.introduction 2024 Month.December 30 I))
       (IsoWeekDate.introduction 2025 1 Weekday.Monday I)
       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Definition data_calendar_all_computes_iso_week_date_from_date_2021_01_03
-  : IsoWeekDate.from_date (Date.introduction 2021 Month.January 3 I)
+  : IsoWeekDate.convert.from.date (Date.introduction 2021 Month.January 3 I)
     = IsoWeekDate.introduction 2020 53 Weekday.Sunday I
   := IsoWeekDate.extensionality
-      (IsoWeekDate.from_date (Date.introduction 2021 Month.January 3 I))
+      (IsoWeekDate.convert.from.date (Date.introduction 2021 Month.January 3 I))
       (IsoWeekDate.introduction 2020 53 Weekday.Sunday I)
       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Definition data_calendar_all_computes_iso_week_date_from_date_2026_11_21
-  : IsoWeekDate.from_date (Date.introduction 2026 Month.November 21 I)
+  : IsoWeekDate.convert.from.date (Date.introduction 2026 Month.November 21 I)
     = IsoWeekDate.introduction 2026 47 Weekday.Saturday I
   := IsoWeekDate.extensionality
-      (IsoWeekDate.from_date (Date.introduction 2026 Month.November 21 I))
+      (IsoWeekDate.convert.from.date (Date.introduction 2026 Month.November 21 I))
       (IsoWeekDate.introduction 2026 47 Weekday.Saturday I)
       (Identity.reflexivity _) (Identity.reflexivity _) (Identity.reflexivity _).
 
 Definition data_calendar_all_computes_iso_week_date_to_date_2020_53_7
   : Date.compare
-      (IsoWeekDate.to_date (IsoWeekDate.introduction 2020 53 Weekday.Sunday I))
+      (IsoWeekDate.convert.into.date (IsoWeekDate.introduction 2020 53 Weekday.Sunday I))
       (Date.introduction 2021 Month.January 3 I)
     = Comparison.Eq
   := Identity.reflexivity _.
@@ -1072,7 +1072,7 @@ Definition data_calendar_all_delivers_iso_week_date_comparable
 
 Definition data_calendar_all_delivers_iso_week_date_conversion_date_injectivity
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      IsoWeekDate.to_date x1 = IsoWeekDate.to_date x2 -> x1 = x2
+      IsoWeekDate.convert.into.date x1 = IsoWeekDate.convert.into.date x2 -> x1 = x2
   := @IsoWeekDate.conversion.date.injectivity.
 
 Definition data_calendar_all_delivers_iso_week_date_order_strict_transitivity
