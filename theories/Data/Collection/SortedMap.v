@@ -1355,6 +1355,58 @@ Proof.
   quod idem est.
 Qed.
 
+(* Both sides are carried to the tree, where taking the values after [f]
+ * and applying [f] after taking the values are one map, by composition and
+ * extensionality.
+ *)
+(* mapping.values *)
+Theorem values
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (m : SortedMap cmp V),
+      values (map f m) = List.map f (values m).
+Proof.
+  intros K cmp V W f m.
+  match &m with | introduction t p end.
+  simpl values, map, convert.into.list, convert.into.avl in |- *.
+  lemma same
+    : forall (q : Product &K &V), Product.second (Product.map_second &f q) = &f (Product.second q).
+  {
+    intro q.
+    match &q with | introduction a b end.
+    simpl in |- *.
+    quod idem est.
+  }
+  leibniz
+    <- (BinaryTree.conversion.mapping
+        Product.second (AVL.convert.into.tree (AVL.map (Product.map_second &f) &t))),
+    <- (BinaryTree.conversion.mapping Product.second (AVL.convert.into.tree &t)),
+    <- (BinaryTree.conversion.mapping
+        &f (BinaryTree.map Product.second (AVL.convert.into.tree &t))),
+    <- (AVL.mapping.commutation.conversion.tree
+        Product.second (AVL.map (Product.map_second &f) &t)),
+    <- (AVL.mapping.commutation.conversion.tree Product.second &t),
+    <- (AVL.mapping.commutation.conversion.tree &f (AVL.map Product.second &t)),
+    (AVL.mapping.composition (Product.map_second &f) Product.second &t),
+    (AVL.mapping.composition Product.second &f &t),
+    (AVL.mapping.extensionality
+      (fun (q : Product &K &V) . Product.second (Product.map_second &f q))
+      (fun (q : Product &K &V) . &f (Product.second q)) &t &same)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* mapping.size *)
+Theorem size
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (m : SortedMap cmp V),
+      size (map f m) = size m.
+Proof.
+  intros K cmp V W f m.
+  match &m with | introduction t p end.
+  simpl size, map, convert.into.avl in |- *.
+  ipso (AVL.mapping.preservation.size (Product.map_second &f) &t).
+Qed.
+
 End mapping. (* mapping *)
 
 Module test. (* test *)
