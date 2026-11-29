@@ -1296,36 +1296,36 @@ Definition data_all_delivers_tree_avl_discernible
       (a : Tree.Avl A) (b : Tree.Avl A) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
-Definition data_all_delivers_sorted_set_discernible
+Definition data_all_delivers_menge_sorted_discernible
   : forall (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-      (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp),
-      (SortedSet.equivalent a b = true <-> a = b)
-      /\ (SortedSet.discern a b = true <-> ~ (a = b))
+      (D : Discernible tester) (a : Menge.Sorted cmp) (b : Menge.Sorted cmp),
+      (Menge.Sorted.equivalent a b = true <-> a = b)
+      /\ (Menge.Sorted.discern a b = true <-> ~ (a = b))
   := fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-      (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp) .
+      (D : Discernible tester) (a : Menge.Sorted cmp) (b : Menge.Sorted cmp) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
-Definition data_all_delivers_sorted_map_discernible
+Definition data_all_delivers_map_sorted_discernible
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type)
       (key_tester : K -> K -> Bool) (value_tester : V -> V -> Bool)
       (DK : Discernible key_tester) (DV : Discernible value_tester)
-      (a : SortedMap cmp V) (b : SortedMap cmp V),
-      (SortedMap.equivalent a b = true <-> a = b)
-      /\ (SortedMap.discern a b = true <-> ~ (a = b))
+      (a : Map.Sorted cmp V) (b : Map.Sorted cmp V),
+      (Map.Sorted.equivalent a b = true <-> a = b)
+      /\ (Map.Sorted.discern a b = true <-> ~ (a = b))
   := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type)
       (key_tester : K -> K -> Bool) (value_tester : V -> V -> Bool)
       (DK : Discernible key_tester) (DV : Discernible value_tester)
-      (a : SortedMap cmp V) (b : SortedMap cmp V) .
+      (a : Map.Sorted cmp V) (b : Map.Sorted cmp V) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
-Definition data_all_computes_sorted_map_equivalent
-  : SortedMap.equivalent
-      (SortedMap.insert 2%n0 true (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
-      (SortedMap.insert 2%n0 true (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
+Definition data_all_computes_map_sorted_equivalent
+  : Map.Sorted.equivalent
+      (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
+      (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
     = true
-    /\ SortedMap.equivalent
-        (SortedMap.insert 2%n0 true (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
-        (SortedMap.insert 2%n0 false (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
+    /\ Map.Sorted.equivalent
+        (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
+        (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
       = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
@@ -1581,7 +1581,7 @@ Definition data_all_delivers_json_member_absence
 Definition data_all_delivers_json_member_projection
   : forall (name : Utf8Str) (l : List (Utf8Str * Json)),
       Json.member name (Json.Object l)
-      = SortedMap.find name (SortedMap.convert.from.list Utf8Str.compare l)
+      = Map.Sorted.find name (Map.Sorted.convert.from.list Utf8Str.compare l)
   := Json.member.projection.
 
 Definition data_all_delivers_json_member_retrieval
