@@ -21,9 +21,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Json.Object l` | a `List (Utf8Str * Json)`, the members | `{"a":null}` |
 
 - **A number is an exact decimal.** `Json.Number m x` is `m` times ten to the power `x`, so every number the grammar can write is held without loss: `1.5` is `Json.Number 15 (-1)`. One value has many terms: `Json.Number 150 (-2)` is the same number.
-- **An object keeps what its text says.** Its members are a list, in their order, and a name may occur twice, as the RFC allows. A lookup by name is left to the client.
+- **An object keeps what its text says.** Its members are a list, in their order, and a name may occur twice, as the RFC allows.
 - **One test per constructor.** `Json.is_null`, `Json.is_boolean`, `Json.is_number`, `Json.is_string`, `Json.is_array` and `Json.is_object` answer `true` exactly on the values of their constructor, by the laws `Json.classification.null.specification`, `Json.classification.boolean.specification` and so on.
 - **One accessor per constructor that holds a value.** `Json.boolean`, `Json.number`, `Json.string`, `Json.array` and `Json.object` answer `Some` of what the constructor holds, or `None`; `number` answers the pair of mantissa and exponent. Each has a `specification` and an `injectivity` law in a topic of its name.
+- **A member is looked up by name.** `Json.member name j` is `Some` of the value of the member named `name` when `j` is an object, and `None` when no member has the name or `j` is no object. Of two members with one name the later one stands: in the object read from `{"b":true,"a":null,"b":false}`, `Json.member "b"` is `Some (Json.Boolean false)`. `Json.member.projection` states that the answer is what `SortedMap.find` answers in `SortedMap.convert.from.list Utf8Str.compare l`, the map of the members `l`, so `Option.map (SortedMap.convert.from.list Utf8Str.compare) (Json.object j)` is the map of an object for many lookups. `Json.member.retrieval` and `Json.member.independence` state what a last member does to the answer, and `Json.member.absence` the answer on a value that is no object.
 - **Induction reaches inside the lists.** `Json.induction` gives the hypothesis for every element of an array and every value of an object, as `List.All`: `match j with | Null | Boolean b | Number m x | String s | Array l all | Object l all end per Json.induction`.
 
 ---

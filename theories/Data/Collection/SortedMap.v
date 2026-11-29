@@ -633,30 +633,6 @@ End search. (* tree.search *)
 
 End tree. (* tree *)
 
-Module convert. (* convert *)
-
-Module into. (* convert.into *)
-
-(* The tree inside. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   SortedMap cmp V -> AVL (Product K V)]
- *)
-Definition avl := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
-  match m with
-  | SortedMap.introduction t _ => t
-  end.
-
-(* The pairs in the order of their keys. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   SortedMap cmp V -> List (Product K V)]
- *)
-Definition list := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
-  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl m)).
-
-End into. (* convert.into *)
-
-End convert. (* convert *)
-
 (* The map with no key. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
@@ -692,6 +668,48 @@ Definition remove
   | SortedMap.introduction t p =>
       SortedMap.introduction (tree.remove cmp k t) (tree.removal.validity C k t p)
   end.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The tree inside. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   SortedMap cmp V -> AVL (Product K V)]
+ *)
+Definition avl := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  match m with
+  | SortedMap.introduction t _ => t
+  end.
+
+(* The pairs in the order of their keys. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   SortedMap cmp V -> List (Product K V)]
+ *)
+Definition list := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl m)).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The pairs of [l] inserted from the left, so that of two pairs with one
+ * key the later one stands. [List.fold_right] inserts from the right, hence
+ * the reversal.
+ *)
+(* [forall {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop},
+ *   Comparable cmp lt -> List (Product K V) -> SortedMap cmp V]
+ *)
+Definition list
+  := fun {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (l : List (Product K V)) .
+  List.fold_right
+    (fun (p : Product K V) (m : SortedMap cmp V) . insert (Product.first p) (Product.second p) m)
+    (empty cmp) (List.reverse l).
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* The search of [tree.find] on the tree inside; it needs no proof. *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> SortedMap cmp V -> Option V] *)
@@ -750,66 +768,6 @@ Proof.
   match &rest with | _ o end.
   ipso &o.
 Qed.
-
-Module conversion. (* conversion *)
-
-(* conversion.injectivity *)
-Theorem injectivity
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
-      (m1 : SortedMap cmp V) (m2 : SortedMap cmp V),
-      convert.into.avl m1 = convert.into.avl m2 -> m1 = m2.
-Proof.
-  intros K cmp V m1 m2.
-  match &m1 with | introduction t1 p1 end.
-  match &m2 with | introduction t2 p2 end.
-  simpl convert.into.avl in |- *.
-  intro e.
-  extro &p2.
-  match &e with end.
-  intro p2.
-  ipso (congru (SortedMap.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
-Qed.
-
-(* conversion.size *)
-Theorem size
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
-      (|| convert.into.list m ||)%list = size m.
-Proof.
-  intros K cmp V m.
-  match &m with | introduction t p end.
-  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
-Qed.
-
-(* The pairs come in increasing order of their keys, the order of the tree
- * of the keys carried over by [Product.first].
- *)
-(* conversion.order *)
-Theorem order
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (m : SortedMap cmp V),
-      List.Sorted
-        (fun (p : Product K V) (q : Product K V) .
-          Comparable.lt cmp (Product.first p) (Product.first q))
-        (convert.into.list m).
-Proof.
-  intros K cmp V lt C m.
-  match &m with | introduction t p end.
-  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
-  simpl AVL.Ordered in &o.
-  leibniz (AVL.mapping.commutation.conversion.tree Product.first &t) in &o.
-  let proof s
-    := BST.order.sortedness &C (BinaryTree.map Product.first (AVL.convert.into.tree &t)) &o.
-  leibniz (BinaryTree.conversion.mapping Product.first (AVL.convert.into.tree &t)) in &s.
-  simpl convert.into.list, convert.into.avl in |- *.
-  ipso
-    (modus aequans
-      (List.sortedness.mapping
-        (Comparable.lt &cmp) Product.first
-        (BinaryTree.convert.into.list (AVL.convert.into.tree &t))),
-      &s).
-Qed.
-
-End conversion. (* conversion *)
 
 (* emptiness *)
 Theorem emptiness
@@ -1066,6 +1024,125 @@ Qed.
 End size. (* removal.size *)
 
 End removal. (* removal *)
+
+Module conversion. (* conversion *)
+
+(* conversion.injectivity *)
+Theorem injectivity
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
+      (m1 : SortedMap cmp V) (m2 : SortedMap cmp V),
+      convert.into.avl m1 = convert.into.avl m2 -> m1 = m2.
+Proof.
+  intros K cmp V m1 m2.
+  match &m1 with | introduction t1 p1 end.
+  match &m2 with | introduction t2 p2 end.
+  simpl convert.into.avl in |- *.
+  intro e.
+  extro &p2.
+  match &e with end.
+  intro p2.
+  ipso (congru (SortedMap.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
+Qed.
+
+(* conversion.size *)
+Theorem size
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+      (|| convert.into.list m ||)%list = size m.
+Proof.
+  intros K cmp V m.
+  match &m with | introduction t p end.
+  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
+Qed.
+
+(* The pairs come in increasing order of their keys, the order of the tree
+ * of the keys carried over by [Product.first].
+ *)
+(* conversion.order *)
+Theorem order
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      List.Sorted
+        (fun (p : Product K V) (q : Product K V) .
+          Comparable.lt cmp (Product.first p) (Product.first q))
+        (convert.into.list m).
+Proof.
+  intros K cmp V lt C m.
+  match &m with | introduction t p end.
+  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
+  simpl AVL.Ordered in &o.
+  leibniz (AVL.mapping.commutation.conversion.tree Product.first &t) in &o.
+  let proof s
+    := BST.order.sortedness &C (BinaryTree.map Product.first (AVL.convert.into.tree &t)) &o.
+  leibniz (BinaryTree.conversion.mapping Product.first (AVL.convert.into.tree &t)) in &s.
+  simpl convert.into.list, convert.into.avl in |- *.
+  ipso
+    (modus aequans
+      (List.sortedness.mapping
+        (Comparable.lt &cmp) Product.first
+        (BinaryTree.convert.into.list (AVL.convert.into.tree &t))),
+      &s).
+Qed.
+
+Module list. (* conversion.list *)
+
+(* conversion.list.emptiness *)
+Theorem emptiness
+  : forall {K : Type} (cmp : K -> K -> Comparison) (V : Type) {lt : K -> K -> Prop}
+      {C : Comparable cmp lt},
+      @convert.from.list K cmp V lt C []%list = empty cmp.
+Proof.
+  intros K cmp V lt C.
+  simpl convert.from.list in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* The last pair of the list is inserted last. *)
+(* conversion.list.appending *)
+Theorem appending
+  : forall {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (l : List (Product K V)) (p : Product K V),
+      convert.from.list cmp (List.append l p)
+      = insert (Product.first p) (Product.second p) (convert.from.list cmp l).
+Proof.
+  intros K cmp V lt C l p.
+  simpl convert.from.list in |- *.
+  leibniz
+    (List.appending.specification &l &p),
+    (List.reversal.antidistributivity.over.concatenation &l (&p :: [])%list)
+    in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* conversion.list.retrieval *)
+Theorem retrieval
+  : forall {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (l : List (Product K V)) (k : K) (v : V),
+      find k (convert.from.list cmp (List.append l (Product.introduction k v))) = Some v.
+Proof.
+  intros K cmp V lt C l k v.
+  leibniz (conversion.list.appending &cmp &l (Product.introduction &k &v)) in |- *.
+  ipso (insertion.retrieval &k &v (convert.from.list &cmp &l)).
+Qed.
+
+(* conversion.list.independence *)
+Theorem independence
+  : forall {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (l : List (Product K V)) (p : Product K V) (j : K),
+      ~ (j = Product.first p) ->
+      find j (convert.from.list cmp (List.append l p)) = find j (convert.from.list cmp l).
+Proof.
+  intros K cmp V lt C l p j ne.
+  leibniz (conversion.list.appending &cmp &l &p) in |- *.
+  ipso
+    (insertion.independence
+      &j (Product.first &p) (Product.second &p) (convert.from.list &cmp &l) &ne).
+Qed.
+
+End list. (* conversion.list *)
+
+End conversion. (* conversion *)
 
 Module test. (* test *)
 

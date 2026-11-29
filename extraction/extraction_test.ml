@@ -445,6 +445,32 @@ let () =
     (Discernible.discern Json.test json_value Json.Null)
 ;;
 
+(* An object read from text, looked up by name: of the two members named
+   "b" the later stands, in [Json.member] and in the map of the members. *)
+let () =
+  match
+    Json.Coq_convert.Coq_from.utf8_str (utf8_str {|{"b":true,"a":null,"b":false}|})
+  with
+  | Error _ -> check "Json.member, the text read" false
+  | Ok j ->
+    check "Json.member" (Json.member (utf8_str "b") j = Some (Json.Boolean false));
+    check "Json.member, absent" (Json.member (utf8_str "c") j = None);
+    check "Json.member, no object" (Json.member (utf8_str "a") Json.Null = None);
+    (match Json.coq_object j with
+     | None -> check "Json.object" false
+     | Some l ->
+       let m = SortedMap.Coq_convert.Coq_from.list Utf8Str.compare l in
+       check
+         "SortedMap.convert.from.list"
+         (Stdlib.List.map
+            (fun (k, _) -> string_of_utf8_str k)
+            (SortedMap.Coq_convert.Coq_into.list Utf8Str.compare m)
+          = [ "a"; "b" ]);
+       check
+         "SortedMap.convert.from.list, the later value"
+         (SortedMap.find Utf8Str.compare (utf8_str "b") m = Some (Json.Boolean false)))
+;;
+
 (* The checks of a reader of JSON text, each named after the reader [name];
    [Json.convert.from.utf8_str] and [Json.convert.from.utf8_str.fast] answer
    every text alike, so both pass the same ones. *)
