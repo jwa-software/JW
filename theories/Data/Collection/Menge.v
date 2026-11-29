@@ -16,11 +16,16 @@ From JW Require Import Tactics.Modus.
 
 Local Unset Elimination Schemes.
 
+(* [Menge] is the word Georg Cantor used for a set; [Set] is a keyword of
+ * Rocq and names no module.
+ *)
+Module Menge. (* Menge *)
+
 (* A set of elements kept in the order [cmp] decides: an AVL tree together
  * with the proof that it passes [Tree.Avl.is_valid], so that every value of the
  * type is measured, balanced and ordered, and no law needs those premises.
  *)
-Module SortedSet. (* SortedSet *)
+Module Sorted. (* Menge.Sorted *)
 
 (* The proof is a [Bool] check under [Assert], whose proofs are all equal,
  * so two sets with the same tree are the same set.
@@ -31,28 +36,28 @@ Inductive T {A : Type} (cmp : A -> A -> Comparison) : Type :=
 (* [A] and [cmp] are read off the tree and the proof. *)
 Arguments introduction {A} {cmp} t p.
 
-Abbreviation SortedSet := T.
+Abbreviation Sorted := T.
 
 (* The set with no element. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> SortedSet cmp] *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> Sorted cmp] *)
 Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
-  @SortedSet.introduction A cmp Tree.Avl.Leaf I.
+  @Menge.Sorted.introduction A cmp Tree.Avl.Leaf I.
 
 (* [Tree.Avl.insert], with the proof rebuilt from the three [preservation] laws
  * of [Tree.Avl.insertion]. Keeping the order needs [cmp] to decide a strict
  * order, so [insert] takes that fact as an instance.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> A -> SortedSet cmp -> SortedSet cmp]
+ *   Comparable cmp lt -> A -> Sorted cmp -> Sorted cmp]
  *)
 Definition insert
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : Sorted cmp) .
   match s with
-  | SortedSet.introduction t p =>
-      SortedSet.introduction
+  | Menge.Sorted.introduction t p =>
+      Menge.Sorted.introduction
         (Tree.Avl.insert cmp a t)
         (Biconditional.backward.elimination
           (Tree.Avl.validity.reflection C (Tree.Avl.insert cmp a t))
@@ -69,14 +74,14 @@ Definition insert
  * [insert] does.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> A -> SortedSet cmp -> SortedSet cmp]
+ *   Comparable cmp lt -> A -> Sorted cmp -> Sorted cmp]
  *)
 Definition remove
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp) .
+      {C : Comparable cmp lt} (a : A) (s : Sorted cmp) .
   match s with
-  | SortedSet.introduction t p =>
-      SortedSet.introduction
+  | Menge.Sorted.introduction t p =>
+      Menge.Sorted.introduction
         (Tree.Avl.remove cmp a t)
         (Biconditional.backward.elimination
           (Tree.Avl.validity.reflection C (Tree.Avl.remove cmp a t))
@@ -93,15 +98,15 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The tree inside. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Tree.Avl A] *)
-Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Tree.Avl A] *)
+Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   match s with
-  | SortedSet.introduction t _ => t
+  | Menge.Sorted.introduction t _ => t
   end.
 
 (* The elements in order. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
-Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> List A] *)
+Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
 End into. (* convert.into *)
@@ -112,51 +117,51 @@ Module from. (* convert.from *)
  * is held once.
  *)
 (* [forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop},
- *   Comparable cmp lt -> List A -> SortedSet cmp]
+ *   Comparable cmp lt -> List A -> Sorted cmp]
  *)
 Definition list
   := fun {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Comparable cmp lt} (l : List A) .
-  List.fold_left (fun (s : SortedSet cmp) (a : A) . insert a s) (empty cmp) l.
+  List.fold_left (fun (s : Sorted cmp) (a : A) . insert a s) (empty cmp) l.
 
 End from. (* convert.from *)
 
 End convert. (* convert *)
 
 (* The search of [Tree.Avl.contains] on the tree inside; it needs no proof. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> SortedSet cmp -> Bool] *)
-Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : SortedSet cmp) .
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Sorted cmp -> Bool] *)
+Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : Sorted cmp) .
   Tree.Avl.contains cmp a (convert.into.avl s).
 
 (* The number of elements. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Nat0] *)
-Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Nat0] *)
+Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
 (* [f] applied to the elements in order, the accumulator first, as
  * [List.fold_left] takes it.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {B : Type},
- *   (B -> A -> B) -> B -> SortedSet cmp -> B]
+ *   (B -> A -> B) -> B -> Sorted cmp -> B]
  *)
 Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B -> A -> B)
-                    (z : B) (s : SortedSet cmp) .
+                    (z : B) (s : Sorted cmp) .
   List.fold_left f z (convert.into.list s).
 
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison},
- *    (A -> A -> Bool) -> SortedSet cmp -> SortedSet cmp -> Bool]
+ *    (A -> A -> Bool) -> Sorted cmp -> Sorted cmp -> Bool]
  *)
 Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
-                    (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
+                    (s1 : Sorted cmp) (s2 : Sorted cmp) .
   Tree.Avl.test tester (convert.into.avl s1) (convert.into.avl s2).
 
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 (* emptiness *)
@@ -178,7 +183,7 @@ Module insertion. (* insertion *)
 (* insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (b : A) (s : SortedSet cmp),
+      {C : Comparable cmp lt} (a : A) (b : A) (s : Sorted cmp),
       contains b (insert a s) = true <-> b = a \/ contains b s = true.
 Proof.
   intros A cmp lt C a b s.
@@ -217,7 +222,7 @@ Module size. (* insertion.size *)
 (* insertion.size.growth *)
 Theorem growth
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
+      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
       contains a s = false -> size (insert a s) = (++ (size s))%n0.
 Proof.
   intros A cmp lt C a s.
@@ -229,7 +234,7 @@ Qed.
 (* insertion.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
+      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
       contains a s = true -> size (insert a s) = size s.
 Proof.
   intros A cmp lt C a s.
@@ -251,7 +256,7 @@ Module removal. (* removal *)
 (* removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (b : A) (s : SortedSet cmp),
+      {C : Comparable cmp lt} (a : A) (b : A) (s : Sorted cmp),
       contains b (remove a s) = true <-> contains b s = true /\ ~ (b = a).
 Proof.
   intros A cmp lt C a b s.
@@ -287,7 +292,7 @@ Module size. (* removal.size *)
 (* removal.size.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
+      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
       contains a s = true -> (++ (size (remove a s)))%n0 = size s.
 Proof.
   intros A cmp lt C a s.
@@ -299,7 +304,7 @@ Qed.
 (* removal.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : SortedSet cmp),
+      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
       contains a s = false -> size (remove a s) = size s.
 Proof.
   intros A cmp lt C a s.
@@ -316,7 +321,7 @@ Module conversion. (* conversion *)
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : SortedSet cmp) (s2 : SortedSet cmp),
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : Sorted cmp) (s2 : Sorted cmp),
       convert.into.avl s1 = convert.into.avl s2 -> s1 = s2.
 Proof.
   intros A cmp s1 s2.
@@ -327,12 +332,12 @@ Proof.
   extro &p2.
   match &e with end.
   intro p2.
-  ipso (congru (SortedSet.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
+  ipso (congru (Menge.Sorted.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
 Qed.
 
 (* conversion.size *)
 Theorem size
-  : forall {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp),
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp),
       (|| convert.into.list s ||)%list = size s.
 Proof.
   intros A cmp s.
@@ -366,7 +371,7 @@ Proof.
   leibniz
     (List.appending.specification &l &a),
     (List.folding.left.composition.over.concatenation
-      (fun (s : SortedSet &cmp) (b : &A) . insert b s) (empty &cmp) &l (&a :: [])%list)
+      (fun (s : Sorted &cmp) (b : &A) . insert b s) (empty &cmp) &l (&a :: [])%list)
     in |- *.
   simpl in |- *.
   quod idem est.
@@ -383,9 +388,9 @@ Theorem membership
       contains a (convert.from.list cmp l) = true <-> (l contains_member a)%list.
 Proof.
   intros A cmp lt C a l.
-  let ins := fun (s : SortedSet &cmp) (b : &A) . insert b s.
+  let ins := fun (s : Sorted &cmp) (b : &A) . insert b s.
   lemma general
-    : forall (k : List &A) (s0 : SortedSet &cmp),
+    : forall (k : List &A) (s0 : Sorted &cmp),
         contains &a (List.fold_left &ins s0 k) = true
         <-> contains &a s0 = true \/ (k contains_member &a)%list.
   {
@@ -431,7 +436,7 @@ Proof.
   simpl convert.from.list in |- *.
   let &ins in |- *.
   let proof g := &general &l (empty &cmp).
-  let proof ce := SortedSet.emptiness &cmp &a.
+  let proof ce := Menge.Sorted.emptiness &cmp &a.
   divide et impera.
   - intro c.
     modus aequans &g, &c |- d.
@@ -453,7 +458,7 @@ Module test. (* test *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (s1 : SortedSet cmp) (s2 : SortedSet cmp), test tester s1 s2 = true <-> s1 = s2.
+      forall (s1 : Sorted cmp) (s2 : Sorted cmp), test tester s1 s2 = true <-> s1 = s2.
 Proof.
   intros A cmp tester D s1 s2.
   simpl test in |- *.
@@ -475,8 +480,10 @@ Instance discernible
     (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
 
-End SortedSet. (* SortedSet *)
+End Sorted. (* Menge.Sorted *)
 
-Abbreviation SortedSet := SortedSet.T.
+Abbreviation Sorted := Sorted.T.
 
-Existing Instance SortedSet.discernible.
+End Menge. (* Menge *)
+
+Existing Instance Menge.Sorted.discernible.

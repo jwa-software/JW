@@ -5,7 +5,7 @@
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Collection.List.
-From JW Require Import Data.Collection.SortedMap.
+From JW Require Import Data.Collection.Map.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Coproduct.
 From JW Require Import Data.Discernible.
@@ -1472,8 +1472,8 @@ Proof.
     ex &e quodlibet.
 Qed.
 
-(* The scan of the members answers what [SortedMap.find] answers in the map
- * the members make. [SortedMap.convert.from.list] folds the members into a
+(* The scan of the members answers what [Map.Sorted.find] answers in the map
+ * the members make. [Map.Sorted.convert.from.list] folds the members into a
  * map from the left, so the proof runs over a map [m0] that stands for the
  * members already inserted.
  *)
@@ -1481,18 +1481,18 @@ Qed.
 Theorem projection
   : forall (name : Utf8Str) (l : List (Utf8Str * Json)),
       member name (Json.Object l)
-      = SortedMap.find name (SortedMap.convert.from.list Utf8Str.compare l).
+      = Map.Sorted.find name (Map.Sorted.convert.from.list Utf8Str.compare l).
 Proof.
   intros name l.
   let ins
-    := fun (m : SortedMap Utf8Str.compare Json) (p : Utf8Str * Json) .
-        SortedMap.insert (Product.first p) (Product.second p) m.
+    := fun (m : Map.Sorted Utf8Str.compare Json) (p : Utf8Str * Json) .
+        Map.Sorted.insert (Product.first p) (Product.second p) m.
   lemma general
-    : forall (k : List (Utf8Str * Json)) (m0 : SortedMap Utf8Str.compare Json),
-        SortedMap.find &name (List.fold_left &ins m0 k)
+    : forall (k : List (Utf8Str * Json)) (m0 : Map.Sorted Utf8Str.compare Json),
+        Map.Sorted.find &name (List.fold_left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
-          | None   => SortedMap.find &name m0
+          | None   => Map.Sorted.find &name m0
           end.
   {
     intro k.
@@ -1538,20 +1538,20 @@ Proof.
             := modus aequans
                 (Comparable.comparison.equality.reflection &name (Product.first &p)), &q.
           leibniz &q' in |- *.
-          ipso (SortedMap.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
+          ipso (Map.Sorted.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
         * let proof ne
             := modus aequans
                 (Comparable.comparison.equality.refutation &name (Product.first &p)), &q.
           ipso
-            (SortedMap.insertion.independence
+            (Map.Sorted.insertion.independence
               &name (Product.first &p) (Product.second &p) &m0 &ne).
       + quod idem est.
   }
-  simpl SortedMap.convert.from.list in |- *.
+  simpl Map.Sorted.convert.from.list in |- *.
   let &ins in |- *.
   leibniz
-    (&general &l (SortedMap.empty Utf8Str.compare)),
-    (SortedMap.emptiness Utf8Str.compare Json &name)
+    (&general &l (Map.Sorted.empty Utf8Str.compare)),
+    (Map.Sorted.emptiness Utf8Str.compare Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end.
   - quod idem est.
@@ -1565,7 +1565,7 @@ Theorem retrieval
 Proof.
   intros name l v.
   leibniz (member.projection &name (List.append &l (&name, &v)%prod)) in |- *.
-  ipso (SortedMap.conversion.list.retrieval Utf8Str.compare &l &name &v).
+  ipso (Map.Sorted.conversion.list.retrieval Utf8Str.compare &l &name &v).
 Qed.
 
 (* member.independence *)
@@ -1576,7 +1576,7 @@ Theorem independence
 Proof.
   intros name l p ne.
   leibniz (member.projection &name (List.append &l &p)), (member.projection &name &l) in |- *.
-  ipso (SortedMap.conversion.list.independence Utf8Str.compare &l &p &name &ne).
+  ipso (Map.Sorted.conversion.list.independence Utf8Str.compare &l &p &name &ne).
 Qed.
 
 End member. (* member *)

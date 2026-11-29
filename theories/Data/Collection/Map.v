@@ -19,11 +19,13 @@ From JW Require Import Tactics.Witness.
 
 Local Unset Elimination Schemes.
 
+Module Map. (* Map *)
+
 (* A map from keys to values kept in the order [cmp] decides on the keys: an
  * AVL tree of pairs of a key and its value, together with the proof that
  * the tree of its keys passes [Tree.Avl.is_valid], so that no key occurs twice.
  *)
-Module SortedMap. (* SortedMap *)
+Module Sorted. (* Map.Sorted *)
 
 (* The proof is a [Bool] check under [Assert], whose proofs are all equal,
  * so two maps with the same tree are the same map.
@@ -36,11 +38,11 @@ Inductive T {K : Type} (cmp : K -> K -> Comparison) (V : Type) : Type :=
 (* [K] and [cmp] are read off the proof, [V] off the tree. *)
 Arguments introduction {K} {cmp} {V} t p.
 
-Abbreviation SortedMap := T.
+Abbreviation Sorted := T.
 
 (* The walks on a tree of pairs, each comparing a key with the first
  * component at every node. Their laws come with them, since the operations
- * of [SortedMap] build their proofs from those laws.
+ * of [Map.Sorted] build their proofs from those laws.
  *)
 Module tree. (* tree *)
 
@@ -672,37 +674,37 @@ End tree. (* tree *)
 (* The map with no key. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
-(* [forall {K : Type} (cmp : K -> K -> Comparison) {V : Type}, SortedMap cmp V] *)
+(* [forall {K : Type} (cmp : K -> K -> Comparison) {V : Type}, Sorted cmp V] *)
 Definition empty := fun {K : Type} (cmp : K -> K -> Comparison) {V : Type} .
-  @SortedMap.introduction K cmp V Tree.Avl.Leaf I.
+  @Map.Sorted.introduction K cmp V Tree.Avl.Leaf I.
 
 (* [tree.insert], with the proof from [tree.insertion.validity]. Keeping the
  * order needs [cmp] to decide a strict order, so [insert] takes that fact as
  * an instance.
  *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
- *   Comparable cmp lt -> K -> V -> SortedMap cmp V -> SortedMap cmp V]
+ *   Comparable cmp lt -> K -> V -> Sorted cmp V -> Sorted cmp V]
  *)
 Definition insert
   := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V) .
+      {C : Comparable cmp lt} (k : K) (v : V) (m : Sorted cmp V) .
   match m with
-  | SortedMap.introduction t p =>
-      SortedMap.introduction (tree.insert cmp k v t) (tree.insertion.validity C k v t p)
+  | Map.Sorted.introduction t p =>
+      Map.Sorted.introduction (tree.insert cmp k v t) (tree.insertion.validity C k v t p)
   end.
 
 (* [tree.remove], with the proof from [tree.removal.validity]; it takes the
  * fact that [cmp] decides a strict order as [insert] does.
  *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
- *   Comparable cmp lt -> K -> SortedMap cmp V -> SortedMap cmp V]
+ *   Comparable cmp lt -> K -> Sorted cmp V -> Sorted cmp V]
  *)
 Definition remove
   := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V) .
+      {C : Comparable cmp lt} (k : K) (m : Sorted cmp V) .
   match m with
-  | SortedMap.introduction t p =>
-      SortedMap.introduction (tree.remove cmp k t) (tree.removal.validity C k t p)
+  | Map.Sorted.introduction t p =>
+      Map.Sorted.introduction (tree.remove cmp k t) (tree.removal.validity C k t p)
   end.
 
 Module convert. (* convert *)
@@ -711,18 +713,18 @@ Module into. (* convert.into *)
 
 (* The tree inside. *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   SortedMap cmp V -> Tree.Avl (Product K V)]
+ *   Sorted cmp V -> Tree.Avl (Product K V)]
  *)
-Definition avl := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+Definition avl := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V) .
   match m with
-  | SortedMap.introduction t _ => t
+  | Map.Sorted.introduction t _ => t
   end.
 
 (* The pairs in the order of their keys. *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   SortedMap cmp V -> List (Product K V)]
+ *   Sorted cmp V -> List (Product K V)]
  *)
-Definition list := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+Definition list := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V) .
   Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
 End into. (* convert.into *)
@@ -733,13 +735,13 @@ Module from. (* convert.from *)
  * key the later one stands.
  *)
 (* [forall {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop},
- *   Comparable cmp lt -> List (Product K V) -> SortedMap cmp V]
+ *   Comparable cmp lt -> List (Product K V) -> Sorted cmp V]
  *)
 Definition list
   := fun {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Comparable cmp lt} (l : List (Product K V)) .
   List.fold_left
-    (fun (m : SortedMap cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+    (fun (m : Sorted cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
     (empty cmp) l.
 
 End from. (* convert.from *)
@@ -747,43 +749,43 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The search of [tree.find] on the tree inside; it needs no proof. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> SortedMap cmp V -> Option V] *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> Sorted cmp V -> Option V] *)
 Definition find := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
-                    (m : SortedMap cmp V) .
+                    (m : Sorted cmp V) .
   tree.find cmp k (convert.into.avl m).
 
 (* Whether [find] finds a value at the key. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> SortedMap cmp V -> Bool] *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> Sorted cmp V -> Bool] *)
 Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
-                        (m : SortedMap cmp V) .
+                        (m : Sorted cmp V) .
   match find k m with
   | None   => false
   | Some _ => true
   end.
 
 (* The number of keys. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, SortedMap cmp V -> Nat0] *)
-Definition size := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sorted cmp V -> Nat0] *)
+Definition size := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V) .
   Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
 (* The keys in increasing order. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, SortedMap cmp V -> List K] *)
-Definition keys := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sorted cmp V -> List K] *)
+Definition keys := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V) .
   List.map Product.first (convert.into.list m).
 
 (* The values in the order of their keys. *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, SortedMap cmp V -> List V] *)
-Definition values := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sorted cmp V -> List V] *)
+Definition values := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V) .
   List.map Product.second (convert.into.list m).
 
 (* [f] applied to each key and its value in the order of the keys, the
  * accumulator first, as [List.fold_left] takes it.
  *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : Type},
- *   (B -> K -> V -> B) -> B -> SortedMap cmp V -> B]
+ *   (B -> K -> V -> B) -> B -> Sorted cmp V -> B]
  *)
 Definition fold := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : Type}
-                    (f : B -> K -> V -> B) (z : B) (m : SortedMap cmp V) .
+                    (f : B -> K -> V -> B) (z : B) (m : Sorted cmp V) .
   List.fold_left
     (fun (acc : B) (p : Product K V) . f acc (Product.first p) (Product.second p))
     z (convert.into.list m).
@@ -792,33 +794,33 @@ Definition fold := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : T
  * from [tree.mapping.validity].
  *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type},
- *   (V -> W) -> SortedMap cmp V -> SortedMap cmp W]
+ *   (V -> W) -> Sorted cmp V -> Sorted cmp W]
  *)
 Definition map := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
-                    (f : V -> W) (m : SortedMap cmp V) .
+                    (f : V -> W) (m : Sorted cmp V) .
   match m with
-  | SortedMap.introduction t p =>
-      SortedMap.introduction (Tree.Avl.map (Product.map_second f) t) (tree.mapping.validity cmp f t p)
+  | Map.Sorted.introduction t p =>
+      Map.Sorted.introduction (Tree.Avl.map (Product.map_second f) t) (tree.mapping.validity cmp f t p)
   end.
 
 (* The same tree inside: two maps of the same pairs in trees of two shapes
  * are two values.
  *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   (Product K V -> Product K V -> Bool) -> SortedMap cmp V -> SortedMap cmp V -> Bool]
+ *   (Product K V -> Product K V -> Bool) -> Sorted cmp V -> Sorted cmp V -> Bool]
  *)
 Definition test := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type}
                     (tester : Product K V -> Product K V -> Bool)
-                    (m1 : SortedMap cmp V) (m2 : SortedMap cmp V) .
+                    (m1 : Sorted cmp V) (m2 : Sorted cmp V) .
   Tree.Avl.test tester (convert.into.avl m1) (convert.into.avl m2).
 
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   SortedMap cmp V -> SortedMap cmp V -> Bool]
+ *   Sorted cmp V -> Sorted cmp V -> Bool]
  *)
 Abbreviation equivalent := Discernible.equivalent.
 
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   SortedMap cmp V -> SortedMap cmp V -> Bool]
+ *   Sorted cmp V -> Sorted cmp V -> Bool]
  *)
 Abbreviation discern := Discernible.discern.
 
@@ -826,7 +828,7 @@ Abbreviation discern := Discernible.discern.
 (* order *)
 Theorem order
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (m : Sorted cmp V),
       Tree.Avl.Ordered lt (Tree.Avl.map Product.first (convert.into.avl m)).
 Proof.
   intros K cmp V lt C m.
@@ -857,7 +859,7 @@ Module membership. (* membership *)
  *)
 (* membership.projection *)
 Theorem projection
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : SortedMap cmp V),
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : Sorted cmp V),
       contains k m = Tree.Avl.contains cmp k (Tree.Avl.map Product.first (convert.into.avl m)).
 Proof.
   intros K cmp V k m.
@@ -876,7 +878,7 @@ Qed.
 
 (* membership.specification *)
 Theorem specification
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : SortedMap cmp V),
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : Sorted cmp V),
       contains k m = true <-> (forsome (v : V), find k m = Some v).
 Proof.
   intros K cmp V k m.
@@ -903,15 +905,15 @@ Module insertion. (* insertion *)
 (* insertion.retrieval *)
 Theorem retrieval
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (v : V) (m : Sorted cmp V),
       find k (insert k v m) = Some v.
 Proof.
   intros K cmp V lt C k v m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.insert &cmp &k &v &t))
-    := order (insert &k &v (SortedMap.introduction &t &p)).
+    := order (insert &k &v (Map.Sorted.introduction &t &p)).
   simpl find, insert, convert.into.avl in |- *.
   modus aequans
     (tree.insertion.membership &C &k &v &t (Product.introduction &k &v) &o),
@@ -923,15 +925,15 @@ Qed.
 (* insertion.independence *)
 Theorem independence
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (j : K) (k : K) (v : V) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (j : K) (k : K) (v : V) (m : Sorted cmp V),
       ~ (j = k) -> find j (insert k v m) = find j m.
 Proof.
   intros K cmp V lt C j k v m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.insert &cmp &k &v &t))
-    := order (insert &k &v (SortedMap.introduction &t &p)).
+    := order (insert &k &v (Map.Sorted.introduction &t &p)).
   simpl find, insert, convert.into.avl in |- *.
   match (tree.find &cmp &j &t) with | | w end |- e.
   - match (tree.find &cmp &j (tree.insert &cmp &k &v &t)) with | | w end |- e'.
@@ -958,7 +960,7 @@ Module size. (* insertion.size *)
 (* insertion.size.growth *)
 Theorem growth
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (v : V) (m : Sorted cmp V),
       contains k m = false -> size (insert k v m) = (++ (size m))%n0.
 Proof.
   intros K cmp V lt C k v m e.
@@ -977,7 +979,7 @@ Qed.
 (* insertion.size.invariance *)
 Theorem invariance
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (v : V) (m : Sorted cmp V),
       contains k m = true -> size (insert k v m) = size m.
 Proof.
   intros K cmp V lt C k v m e.
@@ -1002,15 +1004,15 @@ Module removal. (* removal *)
 (* removal.absence *)
 Theorem absence
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (m : Sorted cmp V),
       find k (remove k m) = None.
 Proof.
   intros K cmp V lt C k m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.remove &cmp &k &t))
-    := order (remove &k (SortedMap.introduction &t &p)).
+    := order (remove &k (Map.Sorted.introduction &t &p)).
   simpl find, remove, convert.into.avl in |- *.
   match (tree.find &cmp &k (tree.remove &cmp &k &t)) with | | w end |- e.
   - quod idem est.
@@ -1023,15 +1025,15 @@ Qed.
 (* removal.independence *)
 Theorem independence
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (j : K) (k : K) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (j : K) (k : K) (m : Sorted cmp V),
       ~ (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K cmp V lt C j k m ne.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
   let proof o'
     : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (tree.remove &cmp &k &t))
-    := order (remove &k (SortedMap.introduction &t &p)).
+    := order (remove &k (Map.Sorted.introduction &t &p)).
   simpl find, remove, convert.into.avl in |- *.
   match (tree.find &cmp &j &t) with | | w end |- e.
   - match (tree.find &cmp &j (tree.remove &cmp &k &t)) with | | w end |- e'.
@@ -1056,7 +1058,7 @@ Module size. (* removal.size *)
 (* removal.size.shrinkage *)
 Theorem shrinkage
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (m : Sorted cmp V),
       contains k m = true -> (++ (size (remove k m)))%n0 = size m.
 Proof.
   intros K cmp V lt C k m e.
@@ -1075,7 +1077,7 @@ Qed.
 (* removal.size.invariance *)
 Theorem invariance
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (m : Sorted cmp V),
       contains k m = false -> size (remove k m) = size m.
 Proof.
   intros K cmp V lt C k m e.
@@ -1100,7 +1102,7 @@ Module conversion. (* conversion *)
 (* conversion.injectivity *)
 Theorem injectivity
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
-      (m1 : SortedMap cmp V) (m2 : SortedMap cmp V),
+      (m1 : Sorted cmp V) (m2 : Sorted cmp V),
       convert.into.avl m1 = convert.into.avl m2 -> m1 = m2.
 Proof.
   intros K cmp V m1 m2.
@@ -1111,12 +1113,12 @@ Proof.
   extro &p2.
   match &e with end.
   intro p2.
-  ipso (congru (SortedMap.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
+  ipso (congru (Map.Sorted.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
 Qed.
 
 (* conversion.size *)
 Theorem size
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
       (|| convert.into.list m ||)%list = size m.
 Proof.
   intros K cmp V m.
@@ -1130,7 +1132,7 @@ Qed.
 (* conversion.order *)
 Theorem order
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (m : Sorted cmp V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           Comparable.lt cmp (Product.first p) (Product.first q))
@@ -1138,7 +1140,7 @@ Theorem order
 Proof.
   intros K cmp V lt C m.
   match &m with | introduction t p end.
-  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first &t) := order (Map.Sorted.introduction &t &p).
   simpl Tree.Avl.Ordered in &o.
   leibniz (Tree.Avl.mapping.commutation.conversion.tree Product.first &t) in &o.
   let proof s
@@ -1180,7 +1182,7 @@ Proof.
   leibniz
     (List.appending.specification &l &p),
     (List.folding.left.composition.over.concatenation
-      (fun (m : SortedMap &cmp &V) (q : Product &K &V) .
+      (fun (m : Sorted &cmp &V) (q : Product &K &V) .
         insert (Product.first q) (Product.second q) m)
       (empty &cmp) &l (&p :: [])%list)
     in |- *.
@@ -1222,7 +1224,7 @@ Module keys. (* keys *)
 (* keys.order *)
 Theorem order
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (m : Sorted cmp V),
       List.Sorted (Comparable.lt cmp) (keys m).
 Proof.
   intros K cmp V lt C m.
@@ -1235,7 +1237,7 @@ Qed.
 
 (* keys.length *)
 Theorem length
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
       (|| keys m ||)%list = size m.
 Proof.
   intros K cmp V m.
@@ -1250,12 +1252,12 @@ Qed.
 (* keys.membership *)
 Theorem membership
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      {C : Comparable cmp lt} (k : K) (m : Sorted cmp V),
       contains k m = true <-> (keys m contains_member k)%list.
 Proof.
   intros K cmp V lt C k m.
   let proof o
-    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := SortedMap.order &m.
+    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Map.Sorted.order &m.
   let proof cs := membership.specification &k &m.
   let proof ks := List.mapping.membership.specification Product.first &k (convert.into.list &m).
   simpl keys in |- *.
@@ -1297,7 +1299,7 @@ Module values. (* values *)
 
 (* values.length *)
 Theorem length
-  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
       (|| values m ||)%list = size m.
 Proof.
   intros K cmp V m.
@@ -1313,7 +1315,7 @@ Module mapping. (* mapping *)
 (* mapping.search *)
 Theorem search
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
-      (f : V -> W) (k : K) (m : SortedMap cmp V),
+      (f : V -> W) (k : K) (m : Sorted cmp V),
       find k (map f m) = Option.map f (find k m).
 Proof.
   intros K cmp V W f k m.
@@ -1335,7 +1337,7 @@ Qed.
 (* mapping.keys *)
 Theorem keys
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
-      (f : V -> W) (m : SortedMap cmp V),
+      (f : V -> W) (m : Sorted cmp V),
       keys (map f m) = keys m.
 Proof.
   intros K cmp V W f m.
@@ -1360,7 +1362,7 @@ Qed.
 (* mapping.values *)
 Theorem values
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
-      (f : V -> W) (m : SortedMap cmp V),
+      (f : V -> W) (m : Sorted cmp V),
       values (map f m) = List.map f (values m).
 Proof.
   intros K cmp V W f m.
@@ -1396,7 +1398,7 @@ Qed.
 (* mapping.size *)
 Theorem size
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
-      (f : V -> W) (m : SortedMap cmp V),
+      (f : V -> W) (m : Sorted cmp V),
       size (map f m) = size m.
 Proof.
   intros K cmp V W f m.
@@ -1414,7 +1416,7 @@ Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
       (tester : Product K V -> Product K V -> Bool),
       Discernible tester ->
-      forall (m1 : SortedMap cmp V) (m2 : SortedMap cmp V), test tester m1 m2 = true <-> m1 = m2.
+      forall (m1 : Sorted cmp V) (m2 : Sorted cmp V), test tester m1 m2 = true <-> m1 = m2.
 Proof.
   intros K cmp V tester D m1 m2.
   simpl test in |- *.
@@ -1437,8 +1439,10 @@ Instance discernible
     (tester : Product K V -> Product K V -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
 
-End SortedMap. (* SortedMap *)
+End Sorted. (* Map.Sorted *)
 
-Abbreviation SortedMap := SortedMap.T.
+Abbreviation Sorted := Sorted.T.
 
-Existing Instance SortedMap.discernible.
+End Map. (* Map *)
+
+Existing Instance Map.Sorted.discernible.
