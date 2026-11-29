@@ -33,6 +33,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Semigroup op` has one field, `Semigroup.associativity`: `op (op x y) z = op x (op y z)`.
 - **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well.
 - **In a proof.** `Semigroup.associativity x y z` is that equation for the operation of the goal.
+- **Laws.** `Semigroup.reassociation w x y z` regroups four operands around the middle two: `op (op w x) (op y z) = op w (op (op x y) z)`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`; and a value that `Nat0.min` leaves every number unchanged with would have to be at least every number. These two operations are semigroups and not monoids.
 
 ---
@@ -43,6 +44,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Monoid op e` holds `Semigroup op` and adds `Monoid.identity`: `op e x = x /\ op x e = x`, both sides in one field.
 - **Instances.** One type has several. `Nat0_add_monoid` is `+` with `0`, `Nat0_mul_monoid` is `*` with `1`, and `Nat0_max_monoid` is `Nat0.max` with `0`. `Bool_and_monoid` is `Bool.and` with `true`, and `Bool_or_monoid` is `Bool.or` with `false`; `Kleene3_and_monoid` and `Kleene3_or_monoid` are the same on `Kleene3`, with `Kleene3.true` and `Kleene3.false`. `List_concat_monoid` is `++` with `[]`, and `AsciiStr_concat_monoid` and `Utf8Str_concat_monoid` are `++` with `""`.
 - **In a proof.** `Monoid.identity x` gives the two equations as a conjunction.
+- **Laws.**
+  - **The identity is unique.** `Monoid.identity.uniqueness.left`: a value `e'` with `op e' x = x` for every `x` is `e`; `Monoid.identity.uniqueness.right` is the same for `op x e' = x`.
+  - **Under cancellation, one operand is enough.** With a `Cancellative op` instance as well, `Monoid.identity.criterion.left` turns `op y x = x` for a single `x` into `y = e`, and `Monoid.identity.criterion.right` does the same for `op x y = x`. `Monoid.identity.criterion.idempotence` turns `op x x = x` into `x = e`: `0` is the only `Nat0` with `0 + 0 = 0`.
+  - **Inverses agree.** `Monoid.inverse.agreement`: from `op y x = e` and `op x z = e`, `y = z`. A value that undoes `x` from the left and one that undoes it from the right are the same value.
 - **What it does not say.** That the operands change places: `("ab" ++ "c")%a` is `"abc"` and `("c" ++ "ab")%a` is `"cab"`. Nor that an operation can be undone: no `Nat0` added to `3` gives `0`.
 
 ---
@@ -63,6 +68,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Commutative op` has one field, `Commutative.commutativity`: `op x y = op y x`.
 - **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; and the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`.
 - **In a proof.** `Commutative.commutativity x y` is that equation for the operation of the goal.
+- **Laws.** Each one asks for a `Semigroup op` instance as well, which every `AbelianMonoid` and `AbelianGroup` gives.
+  - `Commutative.exchange.left x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
+  - `Commutative.exchange.right x y z`: `op (op x y) z = op (op x z) y`.
+  - `Commutative.mediality w x y z`: `op (op w x) (op y z) = op (op w y) (op x z)`, the medial law: `(1 + 2) + (3 + 4)` and `(1 + 3) + (2 + 4)` are both `10`.
 - **What it does not say.** Anything else. It holds no other class, so it gives neither associativity nor an identity.
 
 ---
