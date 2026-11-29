@@ -94,7 +94,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **An ordered type is discernible already.** Every `Comparable compare lt` gives `Discernible (Comparable.eq compare)`, so a type with an order has `equivalent` beside its `eq`, and the two always agree.
 - **A type with no order supplies its tester.** `Bool`, `Comparison`, `Unit`, `Empty`, `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Endian`, `SourceByte` and `Json` each have a `test`, the law `test.reflection`, and an instance `discernible`. `Json.test` compares terms: `15e-1` and `150e-2`, or an object's members in two orders, are two values.
 - **A numeral literal is compared as it is written.** The nine types of `Numeral`, which a literal is read into before it becomes a number, are discernible too, digit by digit: `Numeral.Decimal.Digits.discern` tells `007` from `7`, while the numbers they are read into are equal.
-- **A container asks its elements.** `List.test tester`, `NonEmptyList.test tester`, `Option.test tester`, `Tree.Binary.test tester`, `Tree.Avl.test tester` and `SortedSet.test tester` take the tester of the elements, and `Product.test`, `Coproduct.test` and `Result.test` take a pair of testers, one for each side: `Product.test (Bool.test, Utf8Str.eq)`. Each is discernible when its elements are, so `List.equivalent l m` works on a list of lists of numbers with nothing more written.
+- **A container asks its elements.** `List.test tester`, `NonEmptyList.test tester`, `Option.test tester`, `Tree.Binary.test tester`, `Tree.Avl.test tester` and `Menge.Sorted.test tester` take the tester of the elements, and `Product.test`, `Coproduct.test` and `Result.test` take a pair of testers, one for each side: `Product.test (Bool.test, Utf8Str.eq)`. Each is discernible when its elements are, so `List.equivalent l m` works on a list of lists of numbers with nothing more written.
 
 | Law | States |
 |:---|:---|
@@ -107,7 +107,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 | `Discernible.discernment.refutation` | `discern a b = false <-> a = b` |
 
 - **A type nested under a container.** `List.test.local.reflection` and `Product.test.local.reflection` ask the tester to decide equality only for the elements of the one list, or the components of the one pair. An induction over a type that holds a list of itself has exactly that much to give.
-- **A sorted set is compared as its tree.** `SortedSet.test` compares the trees inside, so two sets of the same elements in trees of two shapes are two values.
+- **A sorted set is compared as its tree.** `Menge.Sorted.test` compares the trees inside, so two sets of the same elements in trees of two shapes are two values.
 
 ---
 
