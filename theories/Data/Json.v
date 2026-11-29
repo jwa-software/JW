@@ -248,7 +248,7 @@ Definition escape := fun (c : Utf8) .
   | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 0 1) _ => "\u001d"%u8
   | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 1 0) _ => "\u001e"%u8
   | Utf8.OneByte (Byte.introduction 0 0 0 1 1 1 1 1) _ => "\u001f"%u8
-  | _ => Utf8Str.from_list (c :: [])%list
+  | _ => Utf8Str.convert.from.list (c :: [])%list
   end.
 
 (* [s] between quotation marks, each character as [escape] writes it. *)
@@ -256,20 +256,25 @@ Definition escape := fun (c : Utf8) .
 Definition quote := fun (s : Utf8Str) .
   ("""" ++
     List.fold_right (fun (c : Utf8) (rest : Utf8Str) . escape c ++ rest) Utf8Str.empty
-      (Utf8Str.to_list s)
+      (Utf8Str.convert.into.list s)
     ++ """")%u8.
+
+(* The generator stands here, before the laws of reading that read its text
+ * back; [convert.into] names it again once the readers are defined.
+ *)
+Module generator. (* generator *)
 
 (* The JSON text of [j], with no whitespace: an array's elements and an
  * object's members in their order, a number as its mantissa followed, when
  * the exponent is not zero, by [e] and the exponent.
  *)
 (* [Json -> Utf8Str] *)
-Fixpoint to_utf8_str (j : Json) : Utf8Str :=
+Fixpoint utf8_str (j : Json) : Utf8Str :=
   let signed := fun (n : SignedBin) .
     match n with
-    | SignedBin.Negative p => ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal p))%u8
+    | SignedBin.Negative p => ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal p))%u8
     | SignedBin.Zero       => "0"%u8
-    | SignedBin.Positive p => Utf8Str.from_decimal (Bin.convert.into.decimal p)
+    | SignedBin.Positive p => Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)
     end in
   match j with
   | Json.Null           => "null"%u8
@@ -286,17 +291,17 @@ Fixpoint to_utf8_str (j : Json) : Utf8Str :=
   | Json.String s       => quote s
   | Json.Array []       => "[]"%u8
   | Json.Array (a :: l) =>
-      ("[" ++ to_utf8_str a ++
+      ("[" ++ utf8_str a ++
         (fix others (l : List Json) : Utf8Str :=
           match l with
           | []      => "]"%u8
-          | b :: l' => ("," ++ to_utf8_str b ++ others l')%u8
+          | b :: l' => ("," ++ utf8_str b ++ others l')%u8
           end) l)%u8
   | Json.Object []       => "{}"%u8
   | Json.Object (p :: l) =>
       ("{" ++
         match p with
-        | Product.introduction n v => (quote n ++ ":" ++ to_utf8_str v)%u8
+        | Product.introduction n v => (quote n ++ ":" ++ utf8_str v)%u8
         end ++
         (fix others (l : List (Utf8Str * Json)) : Utf8Str :=
           match l with
@@ -304,11 +309,13 @@ Fixpoint to_utf8_str (j : Json) : Utf8Str :=
           | q :: l' =>
               ("," ++
                 match q with
-                | Product.introduction n v => (quote n ++ ":" ++ to_utf8_str v)%u8
+                | Product.introduction n v => (quote n ++ ":" ++ utf8_str v)%u8
                 end ++
                 others l')%u8
           end) l)%u8
   end.
+
+End generator. (* generator *)
 
 (* The parser reads a list of characters and hands back what follows the part
  * it read, or a refusal: its reason and the rest of the list from the point it
@@ -621,7 +628,7 @@ Fixpoint read_characters (l : List Utf8)
   let prepend := fun (c : Utf8) (l' : List Utf8) .
     Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
   let unit := fun (u : Bin0) (l' : List Utf8) .
-    match Utf8.from_code (UInt32.convert.from.b0 u) with
+    match Utf8.convert.from.code (UInt32.convert.from.b0 u) with
     | Some c => prepend c l'
     | None   => Result.Error (JsonError.LoneSurrogate, l)%prod
     end in
@@ -704,7 +711,7 @@ Definition read_string := fun (l : List Utf8) .
   | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
   | c :: l' =>
       match is_byte c 0x22%byte with
-      | true  => Result.map (Product.map_first Utf8Str.from_list) (read_characters l')
+      | true  => Result.map (Product.map_first Utf8Str.convert.from.list) (read_characters l')
       | false => Result.Error (JsonError.UnexpectedCharacter, c :: l')%prod
       end
   end.
@@ -724,17 +731,17 @@ Definition read_primitive := fun (l : List Utf8) .
           match is_byte c 0x6e%byte with
           | true  =>
               Result.map (fun (r : List Utf8) . (Json.Null, r)%prod)
-                (read_literal (Utf8Str.to_list "null"%u8) l)
+                (read_literal (Utf8Str.convert.into.list "null"%u8) l)
           | false =>
               match is_byte c 0x74%byte with
               | true  =>
                   Result.map (fun (r : List Utf8) . (Json.Boolean true, r)%prod)
-                    (read_literal (Utf8Str.to_list "true"%u8) l)
+                    (read_literal (Utf8Str.convert.into.list "true"%u8) l)
               | false =>
                   match is_byte c 0x66%byte with
                   | true  =>
                       Result.map (fun (r : List Utf8) . (Json.Boolean false, r)%prod)
-                        (read_literal (Utf8Str.to_list "false"%u8) l)
+                        (read_literal (Utf8Str.convert.into.list "false"%u8) l)
                   | false =>
                       match decimal_digit c, is_byte c 0x2d%byte with
                       | None, false => Result.Error (JsonError.UnexpectedCharacter, l)%prod
@@ -878,25 +885,6 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
 (* [Nat -> List Utf8 -> Nat] *)
 Definition fuel_for := fun (base : Nat) (l : List Utf8) .
   List.fold_right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
-
-(* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
- * whitespace, on a fuel of two for each character of [s] and one more. A
- * refusal holds its reason and the number of characters of [s] before the
- * point it stopped at. The fuel makes it the faster to compute in Rocq;
- * [from_utf8_str] reads the same text by descent, with no fuel.
- *)
-(* [Utf8Str -> Result Json (JsonError * Nat0)] *)
-Definition from_utf8_str_fast := fun (s : Utf8Str) .
-  let l := Utf8Str.to_list s in
-  let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
-  match read_value_with_fuel (fuel_for Nat.One l) l with
-  | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
-  | Result.Ok (Product.introduction v r)    =>
-      match skip_whitespace r with
-      | []      => Result.Ok v
-      | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%prod
-      end
-  end.
 
 Module refusal. (* refusal *)
 
@@ -1575,14 +1563,14 @@ End literal. (* reading.literal *)
 
 Module digits. (* reading.digits *)
 
-(* [read_digits] reads back the digits [Utf8Str.from_decimal] writes, when
+(* [read_digits] reads back the digits [Utf8Str.convert.from.decimal] writes, when
  * no digit follows them.
  *)
 (* reading.digits.inversion *)
 Theorem inversion
   : forall (d : Numeral.Decimal.Digits) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
-      read_digits (Utf8Str.to_list (Utf8Str.from_decimal d) ++ l) = (d, l)%prod.
+      read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal d) ++ l) = (d, l)%prod.
 Proof.
   intros d l h.
   match &d with
@@ -1743,7 +1731,7 @@ Module integer. (* reading.integer *)
 Theorem inversion
   : forall (p : Bin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
-      read_integer (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal p)) ++ l)
+      read_integer (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ l)
       = Result.Ok (Bin.convert.into.decimal p, l)%prod.
 Proof.
   intros p l h.
@@ -1920,7 +1908,7 @@ Lemma unsigned
       read_digits r = (Numeral.Decimal.Digits.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal p)) ++ r)
+      read_unsigned (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ r)
       = Result.Ok ((Bin0.Positive p, x), l)%prod.
 Proof.
   intros p r x l hd hf he.
@@ -1942,9 +1930,9 @@ Qed.
 (* reading.number.positivity *)
 Lemma positivity
   : forall (p : Bin) (r : List Utf8),
-      read_number (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal p)) ++ r)
+      read_number (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ r)
       = Result.map (Product.map_first (Product.map_first SignedBin.convert.from.b0))
-          (read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal p)) ++ r)).
+          (read_unsigned (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ r)).
 Proof.
   intros p r.
   let proof positive := Bin.decimal.leading.positivity &p.
@@ -1970,7 +1958,7 @@ Lemma positive
   : forall (q : Bin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
       read_exponent
-        (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal q))%u8 ++ l)
+        (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal q))%u8 ++ l)
       = Result.Ok (SignedBin.Positive q, l)%prod.
 Proof.
   intros q l hd.
@@ -1980,10 +1968,10 @@ Proof.
   let proof positive := Bin.decimal.leading.positivity &q.
   lemma unfolded
     : read_exponent
-        (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l)
-      = match read_digits (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &q)) ++ &l) with
+        (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l)
+      = match read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l) with
         | Product.introduction Numeral.Decimal.Digits.End _ =>
-            match Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &q)) ++ &l with
+            match Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l with
             | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
             | d :: l' => Result.Error (JsonError.UnexpectedCharacter, d :: l')%prod
             end
@@ -2025,7 +2013,7 @@ Lemma negative
   : forall (q : Bin) (l : List Utf8),
       read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
       read_exponent
-        (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal q)))%u8 ++ l)
+        (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal q)))%u8 ++ l)
       = Result.Ok (SignedBin.Negative q, l)%prod.
 Proof.
   intros q l hd.
@@ -2035,10 +2023,10 @@ Proof.
   let proof positive := Bin.decimal.leading.positivity &q.
   lemma unfolded
     : read_exponent
-        (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8 ++ &l)
-      = match read_digits (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &q)) ++ &l) with
+        (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8 ++ &l)
+      = match read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l) with
         | Product.introduction Numeral.Decimal.Digits.End _ =>
-            match Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &q)) ++ &l with
+            match Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l with
             | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
             | d :: l' => Result.Error (JsonError.UnexpectedCharacter, d :: l')%prod
             end
@@ -2150,7 +2138,7 @@ Lemma zero
   : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_unsigned (Utf8Str.to_list "0"%u8 ++ r) = Result.Ok ((0%b0, x), l)%prod.
+      read_unsigned (Utf8Str.convert.into.list "0"%u8 ++ r) = Result.Ok ((0%b0, x), l)%prod.
 Proof.
   intros r x l hf he.
   simpl read_unsigned in |- *.
@@ -2171,16 +2159,16 @@ Lemma negative
       read_digits r = (Numeral.Decimal.Digits.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_number (Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal p))%u8 ++ r)
+      read_number (Utf8Str.convert.into.list ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal p))%u8 ++ r)
       = Result.Ok ((SignedBin.Negative p, x), l)%prod.
 Proof.
   intros p r x l hd hf he.
   lemma signed
-    : read_number (Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &p))%u8 ++ &r)
+    : read_number (Utf8Str.convert.into.list ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))%u8 ++ &r)
       = Result.map
           (Product.map_first
             (Product.map_first (fun (n : Bin0) . SignedBin.negate (SignedBin.convert.from.b0 n))))
-          (read_unsigned (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &p)) ++ &r)).
+          (read_unsigned (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p)) ++ &r)).
   {
     ipso (Identity.reflexivity _).
   }
@@ -2196,7 +2184,7 @@ Lemma positive
       read_digits r = (Numeral.Decimal.Digits.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_number (Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal p)) ++ r)
+      read_number (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ r)
       = Result.Ok ((SignedBin.Positive p, x), l)%prod.
 Proof.
   intros p r x l hd hf he.
@@ -2212,13 +2200,13 @@ Lemma zero
   : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_number (Utf8Str.to_list "0"%u8 ++ r) = Result.Ok ((SignedBin.Zero, x), l)%prod.
+      read_number (Utf8Str.convert.into.list "0"%u8 ++ r) = Result.Ok ((SignedBin.Zero, x), l)%prod.
 Proof.
   intros r x l hf he.
   lemma signed
-    : read_number (Utf8Str.to_list "0"%u8 ++ &r)
+    : read_number (Utf8Str.convert.into.list "0"%u8 ++ &r)
       = Result.map (Product.map_first (Product.map_first SignedBin.convert.from.b0))
-          (read_unsigned (Utf8Str.to_list "0"%u8 ++ &r)).
+          (read_unsigned (Utf8Str.convert.into.list "0"%u8 ++ &r)).
   {
     ipso (Identity.reflexivity _).
   }
@@ -2235,10 +2223,10 @@ End mantissa. (* reading.number.mantissa *)
 (* reading.number.composition *)
 Lemma composition
   : forall (s : Utf8Str) (t : Utf8Str) (l : List Utf8),
-      Utf8Str.to_list (s ++ t)%u8 ++ l = Utf8Str.to_list s ++ (Utf8Str.to_list t ++ l).
+      Utf8Str.convert.into.list (s ++ t)%u8 ++ l = Utf8Str.convert.into.list s ++ (Utf8Str.convert.into.list t ++ l).
 Proof.
   intros s t l.
-  ipso (List.concatenation.associativity (Utf8Str.to_list &s) (Utf8Str.to_list &t) &l).
+  ipso (List.concatenation.associativity (Utf8Str.convert.into.list &s) (Utf8Str.convert.into.list &t) &l).
 Qed.
 
 (* reading.number.inversion *)
@@ -2247,92 +2235,92 @@ Theorem inversion
       read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
       read_fraction l = Result.Ok (None, l)%prod ->
       read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
-      read_number (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l)
+      read_number (Utf8Str.convert.into.list (generator.utf8_str (Json.Number m x)) ++ l)
       = Result.Ok ((m, x), l)%prod.
 Proof.
   intros m x l hd hf he.
   match &x with | q | | q end.
   - let proof hdq
       : read_digits
-          (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8 ++ &l)
+          (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8 ++ &l)
         = (Numeral.Decimal.Digits.End,
-            Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+            Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
               ++ &l)%prod
       := Identity.reflexivity _.
     let proof hfq
       : read_fraction
-          (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8 ++ &l)
+          (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8 ++ &l)
         = Result.Ok
             (None,
-              Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+              Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
                 ++ &l)%prod
       := Identity.reflexivity _.
     let proof heq := reading.number.exponent.negative &q &l &hd.
     match &m with | p | | p end.
     + lemma text
-        : Utf8Str.to_list
-            (to_utf8_str (Json.Number (SignedBin.Negative &p) (SignedBin.Negative &q)))
+        : Utf8Str.convert.into.list
+            (generator.utf8_str (Json.Number (SignedBin.Negative &p) (SignedBin.Negative &q)))
             ++ &l
-          = Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &p))%u8
-            ++ (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+          = Utf8Str.convert.into.list ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))%u8
+            ++ (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
                 ++ &l).
       {
         ipso
           (reading.number.composition
-            ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &p))%u8
-            ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+            ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))%u8
+            ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
             &l).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.negative &p _ (SignedBin.Negative &q) &l &hdq &hfq &heq).
     + lemma text
-        : Utf8Str.to_list (to_utf8_str (Json.Number SignedBin.Zero (SignedBin.Negative &q))) ++ &l
-          = Utf8Str.to_list "0"%u8
-            ++ (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+        : Utf8Str.convert.into.list (generator.utf8_str (Json.Number SignedBin.Zero (SignedBin.Negative &q))) ++ &l
+          = Utf8Str.convert.into.list "0"%u8
+            ++ (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
                 ++ &l).
       {
         ipso
           (reading.number.composition
-            "0"%u8 ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8 &l).
+            "0"%u8 ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8 &l).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.zero _ (SignedBin.Negative &q) &l &hfq &heq).
     + lemma text
-        : Utf8Str.to_list
-            (to_utf8_str (Json.Number (SignedBin.Positive &p) (SignedBin.Negative &q)))
+        : Utf8Str.convert.into.list
+            (generator.utf8_str (Json.Number (SignedBin.Positive &p) (SignedBin.Negative &q)))
             ++ &l
-          = Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &p))
-            ++ (Utf8Str.to_list ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+          = Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))
+            ++ (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
                 ++ &l).
       {
         ipso
           (reading.number.composition
-            (Utf8Str.from_decimal (Bin.convert.into.decimal &p))
-            ("e" ++ ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q)))%u8
+            (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))
+            ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%u8
             &l).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.positive &p _ (SignedBin.Negative &q) &l &hdq &hfq &heq).
   - match &m with | p | | p end.
     + lemma text
-        : Utf8Str.to_list (to_utf8_str (Json.Number (SignedBin.Negative &p) SignedBin.Zero)) ++ &l
-          = Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &p))%u8 ++ &l.
+        : Utf8Str.convert.into.list (generator.utf8_str (Json.Number (SignedBin.Negative &p) SignedBin.Zero)) ++ &l
+          = Utf8Str.convert.into.list ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))%u8 ++ &l.
       {
         ipso (Identity.reflexivity _).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.negative &p &l SignedBin.Zero &l &hd &hf &he).
     + lemma text
-        : Utf8Str.to_list (to_utf8_str (Json.Number SignedBin.Zero SignedBin.Zero)) ++ &l
-          = Utf8Str.to_list "0"%u8 ++ &l.
+        : Utf8Str.convert.into.list (generator.utf8_str (Json.Number SignedBin.Zero SignedBin.Zero)) ++ &l
+          = Utf8Str.convert.into.list "0"%u8 ++ &l.
       {
         ipso (Identity.reflexivity _).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.zero &l SignedBin.Zero &l &hf &he).
     + lemma text
-        : Utf8Str.to_list (to_utf8_str (Json.Number (SignedBin.Positive &p) SignedBin.Zero)) ++ &l
-          = Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &p)) ++ &l.
+        : Utf8Str.convert.into.list (generator.utf8_str (Json.Number (SignedBin.Positive &p) SignedBin.Zero)) ++ &l
+          = Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p)) ++ &l.
       {
         ipso (Identity.reflexivity _).
       }
@@ -2340,56 +2328,56 @@ Proof.
       ipso (reading.number.mantissa.positive &p &l SignedBin.Zero &l &hd &hf &he).
   - let proof hdq
       : read_digits
-          (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l)
+          (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l)
         = (Numeral.Decimal.Digits.End,
-            Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l)%prod
+            Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l)%prod
       := Identity.reflexivity _.
     let proof hfq
       : read_fraction
-          (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l)
+          (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l)
         = Result.Ok
             (None,
-              Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l)%prod
+              Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l)%prod
       := Identity.reflexivity _.
     let proof heq := reading.number.exponent.positive &q &l &hd.
     match &m with | p | | p end.
     + lemma text
-        : Utf8Str.to_list
-            (to_utf8_str (Json.Number (SignedBin.Negative &p) (SignedBin.Positive &q)))
+        : Utf8Str.convert.into.list
+            (generator.utf8_str (Json.Number (SignedBin.Negative &p) (SignedBin.Positive &q)))
             ++ &l
-          = Utf8Str.to_list ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &p))%u8
-            ++ (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l).
+          = Utf8Str.convert.into.list ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))%u8
+            ++ (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l).
       {
         ipso
           (reading.number.composition
-            ("-" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &p))%u8
-            ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8
+            ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))%u8
+            ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8
             &l).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.negative &p _ (SignedBin.Positive &q) &l &hdq &hfq &heq).
     + lemma text
-        : Utf8Str.to_list (to_utf8_str (Json.Number SignedBin.Zero (SignedBin.Positive &q))) ++ &l
-          = Utf8Str.to_list "0"%u8
-            ++ (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l).
+        : Utf8Str.convert.into.list (generator.utf8_str (Json.Number SignedBin.Zero (SignedBin.Positive &q))) ++ &l
+          = Utf8Str.convert.into.list "0"%u8
+            ++ (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l).
       {
         ipso
           (reading.number.composition
-            "0"%u8 ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 &l).
+            "0"%u8 ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 &l).
       }
       leibniz &text in |- *.
       ipso (reading.number.mantissa.zero _ (SignedBin.Positive &q) &l &hfq &heq).
     + lemma text
-        : Utf8Str.to_list
-            (to_utf8_str (Json.Number (SignedBin.Positive &p) (SignedBin.Positive &q)))
+        : Utf8Str.convert.into.list
+            (generator.utf8_str (Json.Number (SignedBin.Positive &p) (SignedBin.Positive &q)))
             ++ &l
-          = Utf8Str.to_list (Utf8Str.from_decimal (Bin.convert.into.decimal &p))
-            ++ (Utf8Str.to_list ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8 ++ &l).
+          = Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))
+            ++ (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8 ++ &l).
       {
         ipso
           (reading.number.composition
-            (Utf8Str.from_decimal (Bin.convert.into.decimal &p))
-            ("e" ++ Utf8Str.from_decimal (Bin.convert.into.decimal &q))%u8
+            (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &p))
+            ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%u8
             &l).
       }
       leibniz &text in |- *.
@@ -2535,7 +2523,7 @@ Module character. (* reading.character *)
 (* reading.character.inversion *)
 Theorem inversion
   : forall (c : Utf8) (l : List Utf8),
-      read_characters (Utf8Str.to_list (escape c) ++ l)
+      read_characters (Utf8Str.convert.into.list (escape c) ++ l)
       = Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l).
 Proof.
   intros c l.
@@ -2564,10 +2552,10 @@ Module characters. (* reading.characters *)
 Theorem inversion
   : forall (cs : List Utf8) (l : List Utf8),
       read_characters
-        (Utf8Str.to_list
+        (Utf8Str.convert.into.list
           (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
             Utf8Str.empty cs)
-          ++ (Utf8Str.to_list """"%u8 ++ l))
+          ++ (Utf8Str.convert.into.list """"%u8 ++ l))
       = Result.Ok (cs, l)%prod.
 Proof.
   intros cs l.
@@ -2575,23 +2563,23 @@ Proof.
   - ipso (Identity.reflexivity _).
   - lemma step
       : read_characters
-          (Utf8Str.to_list
+          (Utf8Str.convert.into.list
             (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
               Utf8Str.empty (&c :: &cs'))
-            ++ (Utf8Str.to_list """"%u8 ++ &l))
+            ++ (Utf8Str.convert.into.list """"%u8 ++ &l))
         = read_characters
-            (Utf8Str.to_list (escape &c)
-              ++ (Utf8Str.to_list
+            (Utf8Str.convert.into.list (escape &c)
+              ++ (Utf8Str.convert.into.list
                     (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
                       Utf8Str.empty &cs')
-                  ++ (Utf8Str.to_list """"%u8 ++ &l))).
+                  ++ (Utf8Str.convert.into.list """"%u8 ++ &l))).
     {
       leibniz
         <- (reading.number.composition
               (escape &c)
               (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
                 Utf8Str.empty &cs')
-              (Utf8Str.to_list """"%u8 ++ &l))
+              (Utf8Str.convert.into.list """"%u8 ++ &l))
         in |- *.
       ipso (Identity.reflexivity _).
     }
@@ -2599,10 +2587,10 @@ Proof.
       &step,
       (reading.character.inversion
         &c
-        (Utf8Str.to_list
+        (Utf8Str.convert.into.list
           (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
             Utf8Str.empty &cs')
-          ++ (Utf8Str.to_list """"%u8 ++ &l))),
+          ++ (Utf8Str.convert.into.list """"%u8 ++ &l))),
       &IH
       in |- *.
     simpl in |- *.
@@ -2966,18 +2954,18 @@ Module string. (* reading.string *)
 (* reading.string.inversion *)
 Theorem inversion
   : forall (s : Utf8Str) (l : List Utf8),
-      read_string (Utf8Str.to_list (quote s) ++ l) = Result.Ok (s, l)%prod.
+      read_string (Utf8Str.convert.into.list (quote s) ++ l) = Result.Ok (s, l)%prod.
 Proof.
   intros s l.
   match &s with | cs end.
   lemma unfolded
-    : read_string (Utf8Str.to_list (quote (Utf8Str.introduction &cs)) ++ &l)
-      = Result.map (Product.map_first Utf8Str.from_list)
+    : read_string (Utf8Str.convert.into.list (quote (Utf8Str.introduction &cs)) ++ &l)
+      = Result.map (Product.map_first Utf8Str.convert.from.list)
           (read_characters
-            ((Utf8Str.to_list
+            ((Utf8Str.convert.into.list
                 (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
                   Utf8Str.empty &cs)
-                ++ Utf8Str.to_list """"%u8)
+                ++ Utf8Str.convert.into.list """"%u8)
               ++ &l)).
   {
     ipso (Identity.reflexivity _).
@@ -2985,10 +2973,10 @@ Proof.
   leibniz
     &unfolded,
     (List.concatenation.associativity
-      (Utf8Str.to_list
+      (Utf8Str.convert.into.list
         (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (escape c ++ rest)%u8)
           Utf8Str.empty &cs))
-      (Utf8Str.to_list """"%u8)
+      (Utf8Str.convert.into.list """"%u8)
       &l),
     (reading.characters.inversion &cs &l)
     in |- *.
@@ -3064,7 +3052,7 @@ Proof.
       * simpl in &e.
         ex &e quodlibet.
     + match (is_byte &c 0x6e%byte) with | | end.
-      * match (read_literal (Utf8Str.to_list "null"%u8) (&c :: &l')) with | r' | f end |- E.
+      * match (read_literal (Utf8Str.convert.into.list "null"%u8) (&c :: &l')) with | r' | f end |- E.
         -- simpl in &e.
           match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
           leibniz <- &er in |- *.
@@ -3072,7 +3060,7 @@ Proof.
         -- simpl in &e.
           ex &e quodlibet.
       * match (is_byte &c 0x74%byte) with | | end.
-        -- match (read_literal (Utf8Str.to_list "true"%u8) (&c :: &l')) with | r' | f end |- E.
+        -- match (read_literal (Utf8Str.convert.into.list "true"%u8) (&c :: &l')) with | r' | f end |- E.
           ++ simpl in &e.
             match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
             leibniz <- &er in |- *.
@@ -3080,7 +3068,7 @@ Proof.
           ++ simpl in &e.
             ex &e quodlibet.
         -- match (is_byte &c 0x66%byte) with | | end.
-          ++ match (read_literal (Utf8Str.to_list "false"%u8) (&c :: &l')) with | r' | f end |- E.
+          ++ match (read_literal (Utf8Str.convert.into.list "false"%u8) (&c :: &l')) with | r' | f end |- E.
             ** simpl in &e.
               match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
@@ -3131,21 +3119,21 @@ Proof.
         leibniz (Result.error.injectivity &e) in &Es.
         ipso (reading.string.inexhaustibility (&c :: &l') &r &Es).
     + match (is_byte &c 0x6e%byte) with | | end.
-      * match (read_literal (Utf8Str.to_list "null"%u8) (&c :: &l')) with | r' | f end |- E.
+      * match (read_literal (Utf8Str.convert.into.list "null"%u8) (&c :: &l')) with | r' | f end |- E.
         -- simpl in &e.
           ex &e quodlibet.
         -- simpl in &e.
           leibniz (Result.error.injectivity &e) in &E.
           ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
       * match (is_byte &c 0x74%byte) with | | end.
-        -- match (read_literal (Utf8Str.to_list "true"%u8) (&c :: &l')) with | r' | f end |- E.
+        -- match (read_literal (Utf8Str.convert.into.list "true"%u8) (&c :: &l')) with | r' | f end |- E.
           ++ simpl in &e.
             ex &e quodlibet.
           ++ simpl in &e.
             leibniz (Result.error.injectivity &e) in &E.
             ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
         -- match (is_byte &c 0x66%byte) with | | end.
-          ++ match (read_literal (Utf8Str.to_list "false"%u8) (&c :: &l')) with | r' | f end |- E.
+          ++ match (read_literal (Utf8Str.convert.into.list "false"%u8) (&c :: &l')) with | r' | f end |- E.
             ** simpl in &e.
               ex &e quodlibet.
             ** simpl in &e.
@@ -3216,8 +3204,8 @@ Lemma inversion
             read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
             read_fraction l = Result.Ok (None, l)%prod ->
             read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
-            read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str a) ++ l))
-              (Utf8Str.to_list (to_utf8_str a) ++ l)
+            read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str a) ++ l))
+              (Utf8Str.convert.into.list (generator.utf8_str a) ++ l)
             = Result.Ok (a, l)%prod)
         vs ->
       forall (a : Json),
@@ -3225,11 +3213,11 @@ Lemma inversion
           read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
           read_fraction l = Result.Ok (None, l)%prod ->
           read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
-          read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str a) ++ l))
-            (Utf8Str.to_list (to_utf8_str a) ++ l)
+          read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str a) ++ l))
+            (Utf8Str.convert.into.list (generator.utf8_str a) ++ l)
           = Result.Ok (a, l)%prod) ->
         forall (f : Nat) (l : List Utf8) (X : List Utf8),
-          Utf8Str.to_list (to_utf8_str (Json.Array (a :: vs))) ++ l
+          Utf8Str.convert.into.list (generator.utf8_str (Json.Array (a :: vs))) ++ l
           = Utf8.OneByte 0x5b%byte I :: X ->
           read_elements_with_fuel (Nat.Successor (fuel_for f X)) X
           = Result.Ok (a :: vs, l)%prod.
@@ -3239,7 +3227,7 @@ Proof.
   - intros all a Pa f l X H.
     simpl in &H.
     match (List.cons.injectivity &H) with | _ eX end.
-    lemma eX' : &X = Utf8Str.to_list (to_utf8_str &a) ++ "]"%u8c :: &l.
+    lemma eX' : &X = Utf8Str.convert.into.list (generator.utf8_str &a) ++ "]"%u8c :: &l.
     {
       leibniz <- &eX in |- *.
       ipso (List.concatenation.associativity _ _ _).
@@ -3247,8 +3235,8 @@ Proof.
     leibniz &eX' in |- *.
     leibniz
       (reading.elements.unfolding
-        (fuel_for &f (Utf8Str.to_list (to_utf8_str &a) ++ "]"%u8c :: &l))
-        (Utf8Str.to_list (to_utf8_str &a) ++ "]"%u8c :: &l))
+        (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str &a) ++ "]"%u8c :: &l))
+        (Utf8Str.convert.into.list (generator.utf8_str &a) ++ "]"%u8c :: &l))
       in |- *.
     leibniz
       (&Pa &f ("]"%u8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
@@ -3258,7 +3246,7 @@ Proof.
     quod idem est.
   - intros all a Pa f l X H.
     match &all with | Pb all' end.
-    match (Utf8Str.to_list (to_utf8_str (Json.Array (&b :: &vs'))) ++ &l) with
+    match (Utf8Str.convert.into.list (generator.utf8_str (Json.Array (&b :: &vs'))) ++ &l) with
     | | c X' end |- H'.
     + simpl in &H'.
       ex &H' quodlibet.
@@ -3267,7 +3255,7 @@ Proof.
       match (List.cons.injectivity &H) with | _ eX end.
       match (List.cons.injectivity &H') with | ec e2 end.
       leibniz <- &ec in &H0.
-      lemma eXa : &X = Utf8Str.to_list (to_utf8_str &a) ++ ","%u8c :: &X'.
+      lemma eXa : &X = Utf8Str.convert.into.list (generator.utf8_str &a) ++ ","%u8c :: &X'.
       {
         leibniz <- &eX, <- &e2 in |- *.
         ipso (List.concatenation.associativity _ _ _).
@@ -3275,21 +3263,21 @@ Proof.
       leibniz &eXa in |- *.
       leibniz
         (reading.elements.unfolding
-          (fuel_for &f (Utf8Str.to_list (to_utf8_str &a) ++ ","%u8c :: &X'))
-          (Utf8Str.to_list (to_utf8_str &a) ++ ","%u8c :: &X'))
+          (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str &a) ++ ","%u8c :: &X'))
+          (Utf8Str.convert.into.list (generator.utf8_str &a) ++ ","%u8c :: &X'))
         in |- *.
       leibniz
         (&Pa &f (","%u8c :: &X') (Identity.reflexivity _) (Identity.reflexivity _)
           (Identity.reflexivity _))
         in |- *.
       leibniz
-        (fuel.concatenation &f (Utf8Str.to_list (to_utf8_str &a)) (","%u8c :: &X')),
-        (fuel.unfolding (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))) ","%u8c &X'),
-        <- (fuel.successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))) &X')
+        (fuel.concatenation &f (Utf8Str.convert.into.list (generator.utf8_str &a)) (","%u8c :: &X')),
+        (fuel.unfolding (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str &a))) ","%u8c &X'),
+        <- (fuel.successor (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str &a))) &X')
         in |- *.
       ipso
         (congru (Result.map (Product.map_first (fun (vs : List Json) . &a :: vs))),
-          (&IH &all' &b &Pb (Nat.Successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a))))
+          (&IH &all' &b &Pb (Nat.Successor (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str &a))))
             &l &X' &H0)).
 Qed.
 
@@ -3340,15 +3328,15 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* One member read, its name and value as [quote] and [to_utf8_str] write
+(* One member read, its name and value as [quote] and [generator.utf8_str] write
  * them.
  *)
 (* reading.members.step *)
 Lemma step
   : forall (n : Utf8Str) (w : Json) (N : Nat) (R : List Utf8),
-      read_value_with_fuel N (Utf8Str.to_list (to_utf8_str w) ++ R) = Result.Ok (w, R)%prod ->
+      read_value_with_fuel N (Utf8Str.convert.into.list (generator.utf8_str w) ++ R) = Result.Ok (w, R)%prod ->
       read_members_with_fuel (Nat.Successor N)
-        (Utf8Str.to_list (quote n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str w) ++ R))
+        (Utf8Str.convert.into.list (quote n) ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str w) ++ R))
       = match skip_whitespace R with
         | []        => Result.Error (JsonError.UnexpectedEnd, [])%prod
         | d :: r''' =>
@@ -3369,16 +3357,16 @@ Proof.
   intros n w N R h.
   leibniz
     (reading.members.unfolding &N
-      (Utf8Str.to_list (quote &n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R)))
+      (Utf8Str.convert.into.list (quote &n) ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ &R)))
     in |- *.
   lemma skipped
     : skip_whitespace
-        (Utf8Str.to_list (quote &n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R))
-      = Utf8Str.to_list (quote &n) ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R).
+        (Utf8Str.convert.into.list (quote &n) ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ &R))
+      = Utf8Str.convert.into.list (quote &n) ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ &R).
   { ipso (Identity.reflexivity _). }
   leibniz &skipped in |- *.
   leibniz
-    (reading.string.inversion &n (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ &R)))
+    (reading.string.inversion &n (":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ &R)))
     in |- *.
   simpl in |- *.
   leibniz &h in |- *.
@@ -3399,8 +3387,8 @@ Lemma inversion
             read_fraction l = Result.Ok (None, l)%prod ->
             read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
             read_value_with_fuel
-              (fuel_for f (Utf8Str.to_list (to_utf8_str (Product.second p)) ++ l))
-              (Utf8Str.to_list (to_utf8_str (Product.second p)) ++ l)
+              (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str (Product.second p)) ++ l))
+              (Utf8Str.convert.into.list (generator.utf8_str (Product.second p)) ++ l)
             = Result.Ok (Product.second p, l)%prod)
         ms ->
       forall (n : Utf8Str) (w : Json),
@@ -3408,11 +3396,11 @@ Lemma inversion
           read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
           read_fraction l = Result.Ok (None, l)%prod ->
           read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
-          read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str w) ++ l))
-            (Utf8Str.to_list (to_utf8_str w) ++ l)
+          read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str w) ++ l))
+            (Utf8Str.convert.into.list (generator.utf8_str w) ++ l)
           = Result.Ok (w, l)%prod) ->
         forall (f : Nat) (l : List Utf8) (X : List Utf8),
-          Utf8Str.to_list (to_utf8_str (Json.Object ((n, w)%prod :: ms))) ++ l
+          Utf8Str.convert.into.list (generator.utf8_str (Json.Object ((n, w)%prod :: ms))) ++ l
           = Utf8.OneByte 0x7b%byte I :: X ->
           read_members_with_fuel (Nat.Successor (fuel_for f X)) X
           = Result.Ok ((n, w)%prod :: ms, l)%prod.
@@ -3424,8 +3412,8 @@ Proof.
     match (List.cons.injectivity &H) with | _ eX end.
     lemma eX'
       : &X
-        = Utf8Str.to_list (quote &n)
-            ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l).
+        = Utf8Str.convert.into.list (quote &n)
+            ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l).
     {
       leibniz <- &eX in |- *.
       ipso
@@ -3437,23 +3425,23 @@ Proof.
     lemma value
       : read_value_with_fuel
           (fuel_for &f
-            (Utf8Str.to_list (quote &n)
-              ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)))
-          (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)
+            (Utf8Str.convert.into.list (quote &n)
+              ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l)))
+          (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l)
         = Result.Ok (&w, "}"%u8c :: &l)%prod.
     {
       leibniz
-        (fuel.concatenation &f (Utf8Str.to_list (quote &n))
-          (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l))),
-        (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
-          (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
-        <- (fuel.successor (fuel_for &f (Utf8Str.to_list (quote &n)))
-            (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l)),
-        <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n))))
-            (Utf8Str.to_list (to_utf8_str &w) ++ "}"%u8c :: &l))
+        (fuel.concatenation &f (Utf8Str.convert.into.list (quote &n))
+          (":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l))),
+        (fuel.unfolding (fuel_for &f (Utf8Str.convert.into.list (quote &n))) ":"%u8c
+          (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l)),
+        <- (fuel.successor (fuel_for &f (Utf8Str.convert.into.list (quote &n)))
+            (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l)),
+        <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.convert.into.list (quote &n))))
+            (Utf8Str.convert.into.list (generator.utf8_str &w) ++ "}"%u8c :: &l))
         in |- *.
       ipso
-        (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n)))))
+        (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.convert.into.list (quote &n)))))
           ("}"%u8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
           (Identity.reflexivity _)).
     }
@@ -3462,7 +3450,7 @@ Proof.
   - intros all n w Pw f l X H.
     match &q with | k u end.
     match &all with | Pu all' end.
-    match (Utf8Str.to_list (to_utf8_str (Json.Object ((&k, &u)%prod :: &ms'))) ++ &l) with
+    match (Utf8Str.convert.into.list (generator.utf8_str (Json.Object ((&k, &u)%prod :: &ms'))) ++ &l) with
     | | c X'' end |- H'.
     + simpl in &H'.
       ex &H' quodlibet.
@@ -3473,8 +3461,8 @@ Proof.
       leibniz <- &ec in &H0.
       lemma eXa
         : &X
-          = Utf8Str.to_list (quote &n)
-              ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'').
+          = Utf8Str.convert.into.list (quote &n)
+              ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X'').
       {
         leibniz <- &eX, <- &e2 in |- *.
         ipso
@@ -3486,61 +3474,61 @@ Proof.
       lemma value
         : read_value_with_fuel
             (fuel_for &f
-              (Utf8Str.to_list (quote &n)
-                ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')))
-            (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')
+              (Utf8Str.convert.into.list (quote &n)
+                ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X'')))
+            (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X'')
           = Result.Ok (&w, ","%u8c :: &X'')%prod.
       {
         leibniz
-          (fuel.concatenation &f (Utf8Str.to_list (quote &n))
-            (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))),
-          (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
-            (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
-          <- (fuel.successor (fuel_for &f (Utf8Str.to_list (quote &n)))
-              (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
-          <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n))))
-              (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))
+          (fuel.concatenation &f (Utf8Str.convert.into.list (quote &n))
+            (":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X''))),
+          (fuel.unfolding (fuel_for &f (Utf8Str.convert.into.list (quote &n))) ":"%u8c
+            (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X'')),
+          <- (fuel.successor (fuel_for &f (Utf8Str.convert.into.list (quote &n)))
+              (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X'')),
+          <- (fuel.successor (Nat.Successor (fuel_for &f (Utf8Str.convert.into.list (quote &n))))
+              (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X''))
           in |- *.
         ipso
-          (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.to_list (quote &n)))))
+          (&Pw (Nat.Successor (Nat.Successor (fuel_for &f (Utf8Str.convert.into.list (quote &n)))))
             (","%u8c :: &X'') (Identity.reflexivity _) (Identity.reflexivity _)
             (Identity.reflexivity _)).
       }
       lemma remaining
         : fuel_for &f
-            (Utf8Str.to_list (quote &n)
-              ++ ":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))
+            (Utf8Str.convert.into.list (quote &n)
+              ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X''))
           = Nat.Successor
               (fuel_for
                 (Nat.Successor (Nat.Successor (Nat.Successor
-                  (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n)))
-                    (Utf8Str.to_list (to_utf8_str &w))))))
+                  (fuel_for (fuel_for &f (Utf8Str.convert.into.list (quote &n)))
+                    (Utf8Str.convert.into.list (generator.utf8_str &w))))))
                 &X'').
       {
         leibniz
-          (fuel.concatenation &f (Utf8Str.to_list (quote &n))
-            (":"%u8c :: (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X''))),
-          (fuel.unfolding (fuel_for &f (Utf8Str.to_list (quote &n))) ":"%u8c
-            (Utf8Str.to_list (to_utf8_str &w) ++ ","%u8c :: &X'')),
-          (fuel.concatenation (fuel_for &f (Utf8Str.to_list (quote &n)))
-            (Utf8Str.to_list (to_utf8_str &w)) (","%u8c :: &X'')),
+          (fuel.concatenation &f (Utf8Str.convert.into.list (quote &n))
+            (":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X''))),
+          (fuel.unfolding (fuel_for &f (Utf8Str.convert.into.list (quote &n))) ":"%u8c
+            (Utf8Str.convert.into.list (generator.utf8_str &w) ++ ","%u8c :: &X'')),
+          (fuel.concatenation (fuel_for &f (Utf8Str.convert.into.list (quote &n)))
+            (Utf8Str.convert.into.list (generator.utf8_str &w)) (","%u8c :: &X'')),
           (fuel.unfolding
-            (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n))) (Utf8Str.to_list (to_utf8_str &w)))
+            (fuel_for (fuel_for &f (Utf8Str.convert.into.list (quote &n))) (Utf8Str.convert.into.list (generator.utf8_str &w)))
             ","%u8c &X'')
           in |- *.
         leibniz
           (fuel.successor
             (Nat.Successor (Nat.Successor
-              (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n)))
-                (Utf8Str.to_list (to_utf8_str &w)))))
+              (fuel_for (fuel_for &f (Utf8Str.convert.into.list (quote &n)))
+                (Utf8Str.convert.into.list (generator.utf8_str &w)))))
             &X''),
           (fuel.successor
             (Nat.Successor
-              (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n)))
-                (Utf8Str.to_list (to_utf8_str &w))))
+              (fuel_for (fuel_for &f (Utf8Str.convert.into.list (quote &n)))
+                (Utf8Str.convert.into.list (generator.utf8_str &w))))
             &X''),
           (fuel.successor
-            (fuel_for (fuel_for &f (Utf8Str.to_list (quote &n))) (Utf8Str.to_list (to_utf8_str &w)))
+            (fuel_for (fuel_for &f (Utf8Str.convert.into.list (quote &n))) (Utf8Str.convert.into.list (generator.utf8_str &w)))
             &X'')
           in |- *.
         quod idem est.
@@ -3785,9 +3773,9 @@ Module opening. (* reading.value.opening *)
 Lemma array
   : forall (v : Json) (Y : List Utf8) (n : Nat),
       read_value_with_fuel (Nat.Successor n)
-        (Utf8.OneByte 0x5b%byte I :: (Utf8Str.to_list (to_utf8_str v) ++ Y))
+        (Utf8.OneByte 0x5b%byte I :: (Utf8Str.convert.into.list (generator.utf8_str v) ++ Y))
       = Result.map (Product.map_first Json.Array)
-          (read_elements_with_fuel n (Utf8Str.to_list (to_utf8_str v) ++ Y)).
+          (read_elements_with_fuel n (Utf8Str.convert.into.list (generator.utf8_str v) ++ Y)).
 Proof.
   intros v Y n.
   match &v with | | b | m x | s | l | l end.
@@ -3857,9 +3845,9 @@ End opening. (* reading.value.opening *)
 (* reading.value.number *)
 Lemma number
   : forall (m : SignedBin) (x : SignedBin) (f : Nat) (l : List Utf8),
-      read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l))
-        (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l)
-      = match read_number (Utf8Str.to_list (to_utf8_str (Json.Number m x)) ++ l) with
+      read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str (Json.Number m x)) ++ l))
+        (Utf8Str.convert.into.list (generator.utf8_str (Json.Number m x)) ++ l)
+      = match read_number (Utf8Str.convert.into.list (generator.utf8_str (Json.Number m x)) ++ l) with
         | Result.Error e => Result.Error e
         | Result.Ok (Product.introduction (Product.introduction m' x') r) =>
             Result.Ok (Json.Number m' x', r)%prod
@@ -3908,7 +3896,7 @@ Proof.
     + ipso (Identity.reflexivity _).
 Qed.
 
-(* [read_value_with_fuel] reads back every value [to_utf8_str] writes, on
+(* [read_value_with_fuel] reads back every value [generator.utf8_str] writes, on
  * any fuel from [fuel_for Nat.One] on, when no digit, point or exponent
  * follows the text.
  *)
@@ -3918,8 +3906,8 @@ Theorem inversion
       read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
       read_fraction l = Result.Ok (None, l)%prod ->
       read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
-      read_value_with_fuel (fuel_for f (Utf8Str.to_list (to_utf8_str v) ++ l))
-        (Utf8Str.to_list (to_utf8_str v) ++ l)
+      read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str v) ++ l))
+        (Utf8Str.convert.into.list (generator.utf8_str v) ++ l)
       = Result.Ok (v, l)%prod.
 Proof.
   intro v.
@@ -3935,10 +3923,10 @@ Proof.
   - intros f l hd hf he.
     lemma string
       : read_value_with_fuel
-          (fuel_for &f (Utf8Str.to_list (to_utf8_str (Json.String &s)) ++ &l))
-          (Utf8Str.to_list (to_utf8_str (Json.String &s)) ++ &l)
+          (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str (Json.String &s)) ++ &l))
+          (Utf8Str.convert.into.list (generator.utf8_str (Json.String &s)) ++ &l)
         = Result.map (Product.map_first Json.String)
-            (read_string (Utf8Str.to_list (quote &s) ++ &l)).
+            (read_string (Utf8Str.convert.into.list (quote &s) ++ &l)).
     { ipso (Identity.reflexivity _). }
     leibniz &string, (reading.string.inversion &s &l) in |- *.
     ipso (Identity.reflexivity _).
@@ -3946,7 +3934,7 @@ Proof.
     match &vs with | | a vs' end.
     + ipso (Identity.reflexivity _).
     + match &all with | Pa all' end.
-      match (Utf8Str.to_list (to_utf8_str (Json.Array (&a :: &vs'))) ++ &l) with
+      match (Utf8Str.convert.into.list (generator.utf8_str (Json.Array (&a :: &vs'))) ++ &l) with
       | | c X end |- H.
       * simpl in &H.
         ex &H quodlibet.
@@ -3956,13 +3944,13 @@ Proof.
         leibniz <- &ec in &H0 |- *.
         leibniz (fuel.unfolding &f (Utf8.OneByte 0x5b%byte I) &X) in |- *.
         let proof eA
-          : forsome (Y : List Utf8), &X = Utf8Str.to_list (to_utf8_str &a) ++ Y
+          : forsome (Y : List Utf8), &X = Utf8Str.convert.into.list (generator.utf8_str &a) ++ Y
           := Exists.introduction _ (trans (symm &eX), (List.concatenation.associativity _ _ _)).
         match &eA with | introduction Y eY end.
         leibniz &eY in |- *.
         leibniz
           (reading.value.opening.array &a &Y
-            (Nat.Successor (fuel_for &f (Utf8Str.to_list (to_utf8_str &a) ++ &Y))))
+            (Nat.Successor (fuel_for &f (Utf8Str.convert.into.list (generator.utf8_str &a) ++ &Y))))
           in |- *.
         leibniz <- &eY in |- *.
         leibniz (reading.elements.inversion &vs' &all' &a &Pa &f &l &X &H0) in |- *.
@@ -3972,7 +3960,7 @@ Proof.
     + ipso (Identity.reflexivity _).
     + match &p with | n w end.
       match &all with | Pw all' end.
-      match (Utf8Str.to_list (to_utf8_str (Json.Object ((&n, &w)%prod :: &ms'))) ++ &l)
+      match (Utf8Str.convert.into.list (generator.utf8_str (Json.Object ((&n, &w)%prod :: &ms'))) ++ &l)
       with | | c X end |- H.
       * simpl in &H.
         ex &H quodlibet.
@@ -5003,12 +4991,41 @@ Definition read_members := fun (l : List Utf8) .
       (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.right (Coproduct.right l))).
 
-(* The value of the text [s] as RFC 8259 reads one, as [from_utf8_str_fast]
+Module convert. (* convert *)
+
+Module into := generator. (* convert.into *)
+
+Module from. (* convert.from *)
+
+Module utf8_str. (* convert.from.utf8_str *)
+
+(* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
+ * whitespace, on a fuel of two for each character of [s] and one more. A
+ * refusal holds its reason and the number of characters of [s] before the
+ * point it stopped at. The fuel makes it the faster to compute in Rocq;
+ * [convert.from.utf8_str] reads the same text by descent, with no fuel.
+ *)
+(* [Utf8Str -> Result Json (JsonError * Nat0)] *)
+Definition fast := fun (s : Utf8Str) .
+  let l := Utf8Str.convert.into.list s in
+  let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
+  match read_value_with_fuel (fuel_for Nat.One l) l with
+  | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
+  | Result.Ok (Product.introduction v r)    =>
+      match skip_whitespace r with
+      | []      => Result.Ok v
+      | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%prod
+      end
+  end.
+
+End utf8_str. (* convert.from.utf8_str *)
+
+(* The value of the text [s] as RFC 8259 reads one, as [convert.from.utf8_str.fast]
  * reads it, but by descent: no fuel, so no [JsonError.OutOfFuel].
  *)
 (* [Utf8Str -> Result Json (JsonError * Nat0)] *)
-Definition from_utf8_str := fun (s : Utf8Str) .
-  let l := Utf8Str.to_list s in
+Definition utf8_str := fun (s : Utf8Str) .
+  let l := Utf8Str.convert.into.list s in
   let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
   match read_value l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
@@ -5018,6 +5035,10 @@ Definition from_utf8_str := fun (s : Utf8Str) .
       | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%prod
       end
   end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 Module descent. (* descent *)
 
@@ -5435,19 +5456,19 @@ Module utf8_str. (* conversion.utf8_str *)
 Module fast. (* conversion.utf8_str.fast *)
 
 (* conversion.utf8_str.fast.section *)
-Theorem section : forall (v : Json), from_utf8_str_fast (to_utf8_str v) = Result.Ok v.
+Theorem section : forall (v : Json), convert.from.utf8_str.fast (convert.into.utf8_str v) = Result.Ok v.
 Proof.
   intro v.
   lemma unfolded
-    : from_utf8_str_fast (to_utf8_str &v)
+    : convert.from.utf8_str.fast (convert.into.utf8_str &v)
       = match
-          read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list (to_utf8_str &v)))
-            (Utf8Str.to_list (to_utf8_str &v))
+          read_value_with_fuel (fuel_for Nat.One (Utf8Str.convert.into.list (convert.into.utf8_str &v)))
+            (Utf8Str.convert.into.list (convert.into.utf8_str &v))
         with
         | Result.Error (Product.introduction e r) =>
             Result.Error
               (e,
-                Nat0.saturating_sub (List.length (Utf8Str.to_list (to_utf8_str &v)))
+                Nat0.saturating_sub (List.length (Utf8Str.convert.into.list (convert.into.utf8_str &v)))
                   (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
             match skip_whitespace r with
@@ -5455,13 +5476,13 @@ Proof.
             | c :: r' =>
                 Result.Error
                   (JsonError.TrailingInput,
-                    Nat0.saturating_sub (List.length (Utf8Str.to_list (to_utf8_str &v)))
+                    Nat0.saturating_sub (List.length (Utf8Str.convert.into.list (convert.into.utf8_str &v)))
                       (List.length (c :: r')))%prod
             end
         end.
   { ipso (Identity.reflexivity _). }
   leibniz &unfolded in |- *.
-  leibniz <- (List.concatenation.right.identity (Utf8Str.to_list (to_utf8_str &v))) in |- *.
+  leibniz <- (List.concatenation.right.identity (Utf8Str.convert.into.list (convert.into.utf8_str &v))) in |- *.
   leibniz
     (reading.value.inversion &v Nat.One [] (Identity.reflexivity _) (Identity.reflexivity _)
       (Identity.reflexivity _))
@@ -5469,42 +5490,42 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* The fuel [from_utf8_str_fast] reads on is always enough: no text is
+(* The fuel [convert.from.utf8_str.fast] reads on is always enough: no text is
  * refused for want of it.
  *)
 (* conversion.utf8_str.fast.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
-      ~ (from_utf8_str_fast s = Result.Error (JsonError.OutOfFuel, n)%prod).
+      ~ (convert.from.utf8_str.fast s = Result.Error (JsonError.OutOfFuel, n)%prod).
 Proof.
   intros s n e.
   lemma unfolded
-    : from_utf8_str_fast &s
+    : convert.from.utf8_str.fast &s
       = match
-          read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list &s)) (Utf8Str.to_list &s)
+          read_value_with_fuel (fuel_for Nat.One (Utf8Str.convert.into.list &s)) (Utf8Str.convert.into.list &s)
         with
         | Result.Error (Product.introduction e r) =>
             Result.Error
-              (e, Nat0.saturating_sub (List.length (Utf8Str.to_list &s)) (List.length r))%prod
+              (e, Nat0.saturating_sub (List.length (Utf8Str.convert.into.list &s)) (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
             match skip_whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
                   (JsonError.TrailingInput,
-                    Nat0.saturating_sub (List.length (Utf8Str.to_list &s))
+                    Nat0.saturating_sub (List.length (Utf8Str.convert.into.list &s))
                       (List.length (c :: r')))%prod
             end
         end.
   { ipso (Identity.reflexivity _). }
   leibniz &unfolded in &e.
   match
-    (reading.value.inexhaustibility (Utf8Str.to_list &s) (Utf8Str.to_list &s)
+    (reading.value.inexhaustibility (Utf8Str.convert.into.list &s) (Utf8Str.convert.into.list &s)
       (Exists.introduction [] (Identity.reflexivity _)))
   with
   | V _
   end.
-  match (read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list &s)) (Utf8Str.to_list &s))
+  match (read_value_with_fuel (fuel_for Nat.One (Utf8Str.convert.into.list &s)) (Utf8Str.convert.into.list &s))
   with | q | g end |- E.
   - match &q with | w r end.
     match (skip_whitespace &r) with | | c r' end.
@@ -5519,37 +5540,37 @@ End fast. (* conversion.utf8_str.fast *)
 
 (* The descent and the fuel read every text alike. *)
 (* conversion.utf8_str.agreement *)
-Theorem agreement : forall (s : Utf8Str), from_utf8_str s = from_utf8_str_fast s.
+Theorem agreement : forall (s : Utf8Str), convert.from.utf8_str s = convert.from.utf8_str.fast s.
 Proof.
   intro s.
   match
-    (descent.agreement (Utf8Str.to_list &s) (Utf8Str.to_list &s)
+    (descent.agreement (Utf8Str.convert.into.list &s) (Utf8Str.convert.into.list &s)
       (Exists.introduction [] (Identity.reflexivity _)))
   with
   | V _
   end.
   lemma value
-    : read_value (Utf8Str.to_list &s)
-      = read_value_with_fuel (fuel_for Nat.One (Utf8Str.to_list &s)) (Utf8Str.to_list &s).
+    : read_value (Utf8Str.convert.into.list &s)
+      = read_value_with_fuel (fuel_for Nat.One (Utf8Str.convert.into.list &s)) (Utf8Str.convert.into.list &s).
   {
     ipso
       (&V
         (@WellFounded.accessibility _ _
           (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
-          (Coproduct.left (Utf8Str.to_list &s)))
+          (Coproduct.left (Utf8Str.convert.into.list &s)))
         Nat.One).
   }
-  simpl from_utf8_str, from_utf8_str_fast in |- *.
+  simpl convert.from.utf8_str, convert.from.utf8_str.fast in |- *.
   leibniz &value in |- *.
   quod idem est.
 Qed.
 
 (* conversion.utf8_str.section *)
-Theorem section : forall (v : Json), from_utf8_str (to_utf8_str v) = Result.Ok v.
+Theorem section : forall (v : Json), convert.from.utf8_str (convert.into.utf8_str v) = Result.Ok v.
 Proof.
   intro v.
   ipso
-    (trans (conversion.utf8_str.agreement (to_utf8_str &v)),
+    (trans (conversion.utf8_str.agreement (convert.into.utf8_str &v)),
       (conversion.utf8_str.fast.section &v)).
 Qed.
 
@@ -5557,7 +5578,7 @@ Qed.
 (* conversion.utf8_str.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
-      ~ (from_utf8_str s = Result.Error (JsonError.OutOfFuel, n)%prod).
+      ~ (convert.from.utf8_str s = Result.Error (JsonError.OutOfFuel, n)%prod).
 Proof.
   intros s n e.
   leibniz (conversion.utf8_str.agreement &s) in &e.
