@@ -1327,3 +1327,41 @@ Definition data_collection_all_delivers_sorted_map_removal_size_invariance
       (C : Comparable cmp lt) (k : K) (m : SortedMap cmp V),
       SortedMap.contains k m = false -> SortedMap.size (SortedMap.remove k m) = SortedMap.size m
   := @SortedMap.removal.size.invariance.
+
+Definition data_collection_all_computes_sorted_map_convert_from_list
+  : SortedMap.convert.into.list
+      (SortedMap.convert.from.list Nat0.compare
+        (Product.introduction 2%n0 true
+          :: Product.introduction 1%n0 false
+          :: Product.introduction 2%n0 false
+          :: [])%list)
+    = (Product.introduction 1%n0 false :: Product.introduction 2%n0 false :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_delivers_sorted_map_conversion_list_emptiness
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt),
+      @SortedMap.convert.from.list K cmp V lt C []%list = SortedMap.empty cmp
+  := @SortedMap.conversion.list.emptiness.
+
+Definition data_collection_all_delivers_sorted_map_conversion_list_appending
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (l : List (Product K V)) (p : Product K V),
+      SortedMap.convert.from.list cmp (List.append l p)
+      = SortedMap.insert (Product.first p) (Product.second p) (SortedMap.convert.from.list cmp l)
+  := @SortedMap.conversion.list.appending.
+
+Definition data_collection_all_delivers_sorted_map_conversion_list_retrieval
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (l : List (Product K V)) (k : K) (v : V),
+      SortedMap.find k (SortedMap.convert.from.list cmp (List.append l (Product.introduction k v)))
+      = Some v
+  := @SortedMap.conversion.list.retrieval.
+
+Definition data_collection_all_delivers_sorted_map_conversion_list_independence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (l : List (Product K V)) (p : Product K V) (j : K),
+      ~ (j = Product.first p) ->
+      SortedMap.find j (SortedMap.convert.from.list cmp (List.append l p))
+      = SortedMap.find j (SortedMap.convert.from.list cmp l)
+  := @SortedMap.conversion.list.independence.
