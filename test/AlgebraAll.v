@@ -204,12 +204,12 @@ Definition algebra_all_delivers_group_cancellation_right_inner
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
       Group.cancellation.right.inner.
 
-Definition algebra_all_delivers_group_cancellation
+Definition algebra_all_delivers_group_cancellativity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i)
       (x : A) (y : A) (z : A),
       (op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) .
-      Group.cancellation.
+      Group.cancellativity.
 
 Definition algebra_all_delivers_group_cancellative
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),

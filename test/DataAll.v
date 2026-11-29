@@ -275,19 +275,19 @@ Definition data_all_delivers_monoid
 Definition data_all_delivers_cancellative
   : forall (x : Nat) (y : Nat) (z : Nat),
       (Nat.add x y = Nat.add x z -> y = z) /\ (Nat.add x y = Nat.add z y -> x = z)
-  := Cancellative.cancellation.
+  := Cancellative.cancellativity.
 
 Definition data_all_delivers_cancellative_with_zero
   : forall (x : Nat0) (y : Nat0) (z : Nat0),
       (Nat0.add x y = Nat0.add x z -> y = z)
       /\ (Nat0.add x y = Nat0.add z y -> x = z)
-  := Cancellative.cancellation.
+  := Cancellative.cancellativity.
 
 Definition data_all_delivers_cancellative_from_group
   : forall (x : UInt8) (y : UInt8) (z : UInt8),
       (UInt8.add x y = UInt8.add x z -> y = z)
       /\ (UInt8.add x y = UInt8.add z y -> x = z)
-  := Cancellative.cancellation.
+  := Cancellative.cancellativity.
 
 Definition data_all_delivers_nat_operations
   : Nat
@@ -573,7 +573,7 @@ Definition data_all_delivers_integer_cancellative
   : forall (x : Integer) (y : Integer) (z : Integer),
       (Integer.add x y = Integer.add x z -> y = z)
       /\ (Integer.add x y = Integer.add z y -> x = z)
-  := Cancellative.cancellation.
+  := Cancellative.cancellativity.
 
 Definition data_all_delivers_integer_total_order
   : forall (m : Integer) (n : Integer), Integer.LessOrEqual m n \/ Integer.LessOrEqual n m
@@ -661,7 +661,7 @@ Definition data_all_delivers_boolean_ring
 Definition data_all_delivers_mul_cancellative
   : forall (x : Nat) (y : Nat) (z : Nat),
       (Nat.mul x y = Nat.mul x z -> y = z) /\ (Nat.mul x y = Nat.mul z y -> x = z)
-  := Cancellative.cancellation.
+  := Cancellative.cancellativity.
 
 Definition data_all_delivers_functor_identity
   : forall (F : Type -> Type) (t : Functor F) (A : Type) (x : F A),

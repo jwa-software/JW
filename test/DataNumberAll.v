@@ -434,11 +434,11 @@ Definition data_number_all_delivers_rational_addition_inverse
       /\ (Rational.add x (Rational.negate x) = Rational.Zero)
   := Rational.addition.inverse.
 
-Definition data_number_all_delivers_rational_addition_cancellation
+Definition data_number_all_delivers_rational_addition_cancellativity
   : forall (m : Rational) (n : Rational) (k : Rational),
       (Rational.add m n = Rational.add m k -> n = k)
       /\ (Rational.add m n = Rational.add k n -> m = k)
-  := Rational.addition.cancellation.
+  := Rational.addition.cancellativity.
 
 Definition data_number_all_delivers_rational_multiplication_associativity
   : forall (x : Rational) (y : Rational) (z : Rational),
