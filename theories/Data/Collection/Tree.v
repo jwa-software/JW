@@ -6,25 +6,1776 @@ From JW Require Import Core.All.
 From JW Require Import Data.Assert.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Collection.BST.
-From JW Require Import Data.Collection.BinaryTree.
 From JW Require Import Data.Collection.List.
+From JW Require Import Data.Collection.Membership.
+From JW Require Import Data.Collection.Sized.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Discernible.
+From JW Require Import Data.Functor.
+From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Nat0.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Tactics.Witness.
 
 Local Unset Elimination Schemes.
+
+Module Tree. (* Tree *)
+
+Module Binary. (* Tree.Binary *)
+
+(* A binary tree is a leaf, which holds nothing, or a node: one element
+ * between a left and a right subtree.
+ *)
+Inductive T (A : Type) : Type :=
+  | Leaf : T A
+  | Node : T A -> A -> T A -> T A.
+
+(* [A] is inferred from the element or, for [Leaf], from the expected type;
+ * a use that has neither needs [@Leaf A].
+ *)
+Arguments Leaf {A}.
+Arguments Node {A} l a r.
+
+Abbreviation Binary := T.
+
+(* [Nat0]'s scope is opened for the [++] and [+] of [size] and [height],
+ * [List]'s for the [[]], [::] and [++] of [convert.into.list].
+ *)
+Local Open Scope jw_nat0_scope.
+Local Open Scope jw_list_scope.
+
+(* The eliminator that [match ... per] takes, written out. A node has two
+ * subtrees, so its step takes two hypotheses, each stated right after the
+ * subtree it is about.
+ *)
+Definition induction
+  : forall (A : Type) (P : Binary A -> Prop),
+      P Leaf ->
+      (forall (l : Binary A), P l ->
+        forall (a : A) (r : Binary A), P r -> P (Node l a r)) ->
+      (forall (t : Binary A), P t)
+  := fun (A : Type) (P : Binary A -> Prop) (base : P Leaf)
+      (step : forall (l : Binary A), P l ->
+        forall (a : A) (r : Binary A), P r -> P (Node l a r)) .
+      fix go (t : Binary A) : P t :=
+        match t with
+        | Leaf       => base
+        | Node l a r => step l (go l) a r (go r)
+        end.
+
+(* [size] counts the elements, so a leaf counts for nothing. *)
+(* [forall {A : Type}, Binary A -> Nat0] *)
+Fixpoint size {A : Type} (t : Binary A) : Nat0 :=
+  match t with
+  | Leaf       => Nat0.Zero
+  | Node l _ r => ++ (size l + size r)
+  end.
+
+(* The height of a leaf is zero, so a tree of one element has height one. *)
+(* [forall {A : Type}, Binary A -> Nat0] *)
+Fixpoint height {A : Type} (t : Binary A) : Nat0 :=
+  match t with
+  | Leaf       => Nat0.Zero
+  | Node l _ r => ++ (Nat0.max (height l) (height r))
+  end.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The elements in order: those of the left subtree, then the node's own,
+ * then those of the right subtree.
+ *)
+(* [forall {A : Type}, Binary A -> List A] *)
+Fixpoint list {A : Type} (t : Binary A) : List A :=
+  match t with
+  | Leaf       => []
+  | Node l a r => list l ++ a :: list r
+  end.
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
+
+(* [map] applies [f] to every element and keeps the shape. *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> Binary A -> Binary B] *)
+Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Binary A)
+  : Binary B :=
+  match t with
+  | Leaf       => Leaf
+  | Node l a r => Node (map f l) (f a) (map f r)
+  end.
+
+(* [mirror] exchanges the two subtrees of every node. *)
+(* [forall {A : Type}, Binary A -> Binary A] *)
+Fixpoint mirror {A : Type} (t : Binary A) : Binary A :=
+  match t with
+  | Leaf       => Leaf
+  | Node l a r => Node (mirror r) a (mirror l)
+  end.
+
+(* Membership, defined by recursion into [Prop]: a leaf has no member, and
+ * a member of a node is one of the left subtree, the element itself, or
+ * one of the right subtree, in the order [convert.into.list] gives.
+ *)
+(* [forall {A : Type}, A -> Binary A -> Prop] *)
+Fixpoint Contains {A : Type} (a : A) (t : Binary A) : Prop :=
+  match t with
+  | Leaf       => Falsum
+  | Node l b r => Contains a l \/ a = b \/ Contains a r
+  end.
+
+(* [All P] holds when every element satisfies [P], [Any P] when some
+ * element does. Both recurse into [Prop] as [Contains] does: a leaf gives
+ * the neutral proposition, a node a conjunction or a disjunction.
+ *)
+
+(* [forall {A : Type}, (A -> Prop) -> Binary A -> Prop] *)
+Fixpoint All {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
+  match t with
+  | Leaf       => Verum
+  | Node l a r => All P l /\ P a /\ All P r
+  end.
+
+(* [forall {A : Type}, (A -> Prop) -> Binary A -> Prop] *)
+Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
+  match t with
+  | Leaf       => Falsum
+  | Node l a r => Any P l \/ P a \/ Any P r
+  end.
+
+(* The test that every element passes [p], answered as a [Bool]. *)
+(* [forall {A : Type}, (A -> Bool) -> Binary A -> Bool] *)
+Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
+  match t with
+  | Leaf       => true
+  | Node l a r => Bool.and (all p l) (Bool.and (p a) (all p r))
+  end.
+
+(* The same shape, and [tester] passes the two elements at each node.
+ * [tester] is bound outside the [fix], so the recursion carries the two
+ * trees only.
+ *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
+Definition test := fun {A : Type} (tester : A -> A -> Bool) .
+  fix go (t : Binary A) (u : Binary A) : Bool :=
+    match t, u with
+    | Leaf,         Leaf         => true
+    | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 && (tester a1 a2 && go r1 r2))%bool
+    | _,            _            => false
+    end.
+
+(* [forall {A : Type}, Binary A -> Binary A -> Bool] *)
+Abbreviation equivalent := Discernible.equivalent.
+
+(* [forall {A : Type}, Binary A -> Binary A -> Bool] *)
+Abbreviation discern := Discernible.discern.
+
+Module height. (* height *)
+
+(* A path from the root passes one element at each level, so no tree is
+ * taller than it has elements.
+ *)
+(* height.bound *)
+Theorem bound
+  : forall {A : Type} (t : Binary A), height t <= size t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    ipso (Comparable.order.reflexivity Nat0.Zero).
+  - simpl in |- *.
+    lemma leftward : height &l <= size &l + size &r.
+    {
+      lemma summand : size &l <= size &l + size &r.
+      {
+        leibniz (Nat0.addition.commutativity (size &l) (size &r)) in |- *.
+        ipso (Nat0.addition.right.order.extensivity (size &r) (size &l)).
+      }
+      ipso (Comparable.order.transitivity (height &l) (size &l) (size &l + size &r) &IHl &summand).
+    }
+    lemma rightward : height &r <= size &l + size &r.
+    {
+      let proof summand := Nat0.addition.right.order.extensivity (size &l) (size &r).
+      ipso (Comparable.order.transitivity (height &r) (size &r) (size &l + size &r) &IHr &summand).
+    }
+    let proof together :=
+      Comparable.maximum.universality
+        (size &l + size &r) (height &l) (height &r) &leftward &rightward.
+    leibniz (Nat0.increment.specification (Nat0.max (height &l) (height &r))) in |- *.
+    leibniz (Nat0.increment.specification (size &l + size &r)) in |- *.
+    ipso
+      (Nat0.addition.order.monotonicity
+        Nat.One (Nat0.max (height &l) (height &r)) (size &l + size &r) &together).
+Qed.
+
+End height. (* height *)
+
+Module mapping. (* mapping *)
+
+(* mapping.identity *)
+Theorem identity
+  : forall (A : Type) (t : Binary A), map (fun (a : A) . a) t = t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+(* mapping.composition *)
+Theorem composition
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
+      (t : Binary A),
+      map g (map f t) = map (fun (a : A) . g (f a)) t.
+Proof.
+  intros A B C f g t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+Module preservation. (* mapping.preservation *)
+
+(* mapping.preservation.size *)
+Theorem size
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
+      size (map f t) = size t.
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+(* mapping.preservation.height *)
+Theorem height
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
+      height (map f t) = height t.
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+(* One direction only: where [f] sends two elements to one, [f a] is a
+ * member of [map f t] through either of them.
+ *)
+(* mapping.preservation.membership *)
+Theorem membership
+  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Binary A),
+      Contains a t -> Contains (f a) (map f t).
+Proof.
+  intros A B f a t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    intro h.
+    ipso &h.
+  - simpl in |- *.
+    intro h.
+    match &h with | m | h' end.
+    + modus ponens &IHl, &m |- m'.
+      ipso (disjoin &m', _).
+    + match &h' with | e | m end.
+      * lemma facto : &f &a = &f &b.
+        {
+          leibniz &e in |- *.
+          quod idem est.
+        }
+        ipso (disjoin _, (disjoin &facto, _)).
+      * modus ponens &IHr, &m |- m'.
+        ipso (disjoin _, (disjoin _, &m')).
+Qed.
+
+End preservation. (* mapping.preservation *)
+
+End mapping. (* mapping *)
+
+Module mirroring. (* mirroring *)
+
+(* mirroring.involution *)
+Theorem involution
+  : forall {A : Type} (t : Binary A), mirror (mirror t) = t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    quod idem est.
+Qed.
+
+Module preservation. (* mirroring.preservation *)
+
+(* mirroring.preservation.size *)
+Theorem size
+  : forall {A : Type} (t : Binary A), size (mirror t) = size t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    leibniz (Nat0.addition.commutativity (size &r) (size &l)) in |- *.
+    quod idem est.
+Qed.
+
+(* mirroring.preservation.height *)
+Theorem height
+  : forall {A : Type} (t : Binary A), height (mirror t) = height t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    leibniz (Comparable.maximum.commutativity (height &r) (height &l)) in |- *.
+    quod idem est.
+Qed.
+
+(* mirroring.preservation.membership *)
+Theorem membership
+  : forall {A : Type} (a : A) (t : Binary A),
+      Contains a (mirror t) <-> Contains a t.
+Proof.
+  intros A a t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ipso &h.
+    + intro h.
+      ipso &h.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      match &h with | m | h' end.
+      * modus aequans &IHr, &m |- m'.
+        ipso (disjoin _, (disjoin _, &m')).
+      * match &h' with | e | m end.
+        -- ipso (disjoin _, (disjoin &e, _)).
+        -- modus aequans &IHl, &m |- m'.
+          ipso (disjoin &m', _).
+    + intro h.
+      match &h with | m | h' end.
+      * modus aequans &IHl, &m |- m'.
+        ipso (disjoin _, (disjoin _, &m')).
+      * match &h' with | e | m end.
+        -- ipso (disjoin _, (disjoin &e, _)).
+        -- modus aequans &IHr, &m |- m'.
+          ipso (disjoin &m', _).
+Qed.
+
+End preservation. (* mirroring.preservation *)
+
+End mirroring. (* mirroring *)
+
+Module conversion. (* conversion *)
+
+(* [convert.into.list] carries the tree's operations to [List]'s, and the laws below
+ * say so one operation at a time: along them a statement about a tree
+ * moves to the list of its elements, and a [List] law comes back.
+ *)
+
+(* conversion.size *)
+Theorem size
+  : forall {A : Type} (t : Binary A), (|| convert.into.list t ||) = size t.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (List.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+      in |- *.
+    simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    leibniz (Nat0.increment.specification (size &r)) in |- *.
+    leibniz (Nat0.increment.specification (size &l + size &r)) in |- *.
+    leibniz (Nat0.addition.left.commutativity (size &l) Nat.One (size &r)) in |- *.
+    quod idem est.
+Qed.
+
+(* conversion.mapping *)
+Theorem mapping
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
+      convert.into.list (map f t) = List.map f (convert.into.list t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    leibniz (List.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+(* conversion.mirroring *)
+Theorem mirroring
+  : forall {A : Type} (t : Binary A),
+      convert.into.list (mirror t) = List.reverse (convert.into.list t).
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IHl, &IHr in |- *.
+    leibniz (List.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
+      in |- *.
+    simpl in |- *.
+    simpl List.append in |- *.
+    leibniz
+      (List.concatenation.associativity
+        (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+(* conversion.membership *)
+Theorem membership
+  : forall {A : Type} (a : A) (t : Binary A),
+      Contains a t <-> List.Contains a (convert.into.list t).
+Proof.
+  intros A a t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ipso &h.
+    + intro h.
+      ipso &h.
+  - simpl in |- *.
+    let proof split
+      : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
+        <-> List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r)
+      := List.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
+    divide et impera.
+    + intro h.
+      lemma facto
+        : List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r).
+      {
+        match &h with | m | h' end.
+        - modus aequans &IHl, &m |- m'.
+          ipso (disjoin &m', _).
+        - match &h' with | e | m end.
+          + ipso (disjoin _, (disjoin &e, _)).
+          + modus aequans &IHr, &m |- m'.
+            ipso (disjoin _, (disjoin _, &m')).
+      }
+      ipso (modus aequans &split, &facto).
+    + intro h.
+      modus aequans &split, &h |- d.
+      match &d with | m | d' end.
+      * modus aequans &IHl, &m |- m'.
+        ipso (disjoin &m', _).
+      * match &d' with | e | m end.
+        -- ipso (disjoin _, (disjoin &e, _)).
+        -- modus aequans &IHr, &m |- m'.
+          ipso (disjoin _, (disjoin _, &m')).
+Qed.
+
+(* conversion.all *)
+Theorem all
+  : forall {A : Type} (P : A -> Prop) (t : Binary A),
+      All P t <-> List.All P (convert.into.list t).
+Proof.
+  intros A P t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ipso &h.
+    + intro h.
+      ipso &h.
+  - simpl in |- *.
+    let proof split
+      : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
+        <-> List.All &P (convert.into.list &l) /\ &P &a /\ List.All &P (convert.into.list &r)
+      := List.quantification.all.distributivity.over.concatenation
+        &P (convert.into.list &l) (&a :: convert.into.list &r).
+    divide et impera.
+    + intro h.
+      match &h with | hl h' end.
+      match &h' with | pa hr end.
+      modus aequans &IHl, &hl |- hl'.
+      modus aequans &IHr, &hr |- hr'.
+      ipso (modus aequans &split, (conjoin &hl', (conjoin &pa, &hr'))).
+    + intro h.
+      modus aequans &split, &h |- c.
+      match &c with | hl c' end.
+      match &c' with | pa hr end.
+      modus aequans &IHl, &hl |- hl'.
+      modus aequans &IHr, &hr |- hr'.
+      ipso (conjoin &hl', (conjoin &pa, &hr')).
+Qed.
+
+(* conversion.any *)
+Theorem any
+  : forall {A : Type} (P : A -> Prop) (t : Binary A),
+      Any P t <-> List.Any P (convert.into.list t).
+Proof.
+  intros A P t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ipso &h.
+    + intro h.
+      ipso &h.
+  - simpl in |- *.
+    let proof split
+      : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
+        <-> List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r)
+      := List.quantification.any.distributivity.over.concatenation
+        &P (convert.into.list &l) (&a :: convert.into.list &r).
+    divide et impera.
+    + intro h.
+      lemma facto
+        : List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r).
+      {
+        match &h with | m | h' end.
+        - modus aequans &IHl, &m |- m'.
+          ipso (disjoin &m', _).
+        - match &h' with | pa | m end.
+          + ipso (disjoin _, (disjoin &pa, _)).
+          + modus aequans &IHr, &m |- m'.
+            ipso (disjoin _, (disjoin _, &m')).
+      }
+      ipso (modus aequans &split, &facto).
+    + intro h.
+      modus aequans &split, &h |- d.
+      match &d with | m | d' end.
+      * modus aequans &IHl, &m |- m'.
+        ipso (disjoin &m', _).
+      * match &d' with | pa | m end.
+        -- ipso (disjoin _, (disjoin &pa, _)).
+        -- modus aequans &IHr, &m |- m'.
+          ipso (disjoin _, (disjoin _, &m')).
+Qed.
+
+End conversion. (* conversion *)
+
+Module quantification. (* quantification *)
+
+(* Each quantifier, stated through membership. Both laws come back from
+ * [List]'s along [conversion], so neither is an induction of its own.
+ *)
+
+Module all. (* quantification.all *)
+
+(* quantification.all.specification *)
+Theorem specification
+  : forall {A : Type} (P : A -> Prop) (t : Binary A),
+      All P t <-> (forall (a : A), Contains a t -> P a).
+Proof.
+  intros A P t.
+  let proof listed := conversion.all &P &t.
+  let proof each := List.quantification.all.specification &P (convert.into.list &t).
+  divide et impera.
+  - intros h a m.
+    modus aequans &listed, &h |- h'.
+    modus aequans &each, &h' |- every.
+    modus aequans (conversion.membership &a &t), &m |- m'.
+    ipso (&every &a &m').
+  - intro h.
+    lemma every : forall (a : &A), List.Contains a (convert.into.list &t) -> &P a.
+    {
+      intros a m'.
+      modus aequans (conversion.membership &a &t), &m' |- m.
+      ipso (&h &a &m).
+    }
+    modus aequans &each, &every |- h'.
+    ipso (modus aequans &listed, &h').
+Qed.
+
+(* quantification.all.monotonicity *)
+Theorem monotonicity
+  : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {t : Binary A},
+      (forall (a : A), P a -> Q a) -> All P t -> All Q t.
+Proof.
+  intros A P Q t weaker h.
+  modus aequans (quantification.all.specification &P &t), &h |- each.
+  lemma every : forall (a : &A), Contains a &t -> &Q a.
+  {
+    intros a m.
+    ipso (&weaker &a (&each &a &m)).
+  }
+  ipso (modus aequans (quantification.all.specification &Q &t), &every).
+Qed.
+
+(* quantification.all.reflection *)
+Theorem reflection
+  : forall {A : Type} (p : A -> Bool) (t : Binary A),
+      Assert (all p t) <-> All (fun (a : A) . Assert (p a)) t.
+Proof.
+  intros A p t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    ipso (Biconditional.reflexivity _).
+  - let proof c1 := Assert.conjunction (all &p &l) (Bool.and (&p &a) (all &p &r)).
+    let proof c2 := Assert.conjunction (&p &a) (all &p &r).
+    divide et impera.
+    + intro h.
+      modus aequans &c1, &h |- h1.
+      match &h1 with | hl h' end.
+      modus aequans &c2, &h' |- h2.
+      match &h2 with | ha hr end.
+      ipso (conjoin (modus aequans &IHl, &hl), (conjoin &ha, (modus aequans &IHr, &hr))).
+    + intro h.
+      match &h with | hl h' end.
+      match &h' with | ha hr end.
+      modus aequans &IHl, &hl |- al.
+      modus aequans &IHr, &hr |- ar.
+      modus aequans &c2, (conjoin &ha, &ar) |- h2.
+      ipso (modus aequans &c1, (conjoin &al, &h2)).
+Qed.
+
+End all. (* quantification.all *)
+
+Module any. (* quantification.any *)
+
+(* quantification.any.specification *)
+Theorem specification
+  : forall {A : Type} (P : A -> Prop) (t : Binary A),
+      Any P t <-> (forsome (a : A), Contains a t /\ P a).
+Proof.
+  intros A P t.
+  let proof listed := conversion.any &P &t.
+  let proof one := List.quantification.any.specification &P (convert.into.list &t).
+  divide et impera.
+  - intro h.
+    modus aequans &listed, &h |- h'.
+    modus aequans &one, &h' |- found.
+    match &found with | a both end.
+    match &both with | m' pa end.
+    modus aequans (conversion.membership &a &t), &m' |- m.
+    exists &a.
+    ipso (conjoin &m, &pa).
+  - intro h.
+    match &h with | a both end.
+    match &both with | m pa end.
+    modus aequans (conversion.membership &a &t), &m |- m'.
+    lemma found : forsome (b : &A), List.Contains b (convert.into.list &t) /\ &P b.
+    {
+      exists &a.
+      ipso (conjoin &m', &pa).
+    }
+    modus aequans &one, &found |- h'.
+    ipso (modus aequans &listed, &h').
+Qed.
+
+End any. (* quantification.any *)
+
+End quantification. (* quantification *)
+
+Module test. (* test *)
+
+(* test.reflection *)
+Theorem reflection
+  : forall {A : Type} (tester : A -> A -> Bool),
+      Discernible tester ->
+      forall (t : Binary A) (u : Binary A), test tester t u = true <-> t = u.
+Proof.
+  intros A tester D t u.
+  divide et impera.
+  - extro &u.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+    + intros u e.
+      match &u with | | l2 a2 r2 end.
+      * quod idem est.
+      * simpl in &e.
+        ex &e quodlibet.
+    + intros u e.
+      match &u with | | l2 a2 r2 end.
+      * simpl in &e.
+        ex &e quodlibet.
+      * simpl in &e.
+        modus aequans (Bool.conjunction.truth.specification _ _), &e |- s1.
+        match &s1 with | el rest end.
+        modus aequans (Bool.conjunction.truth.specification _ _), &rest |- s2.
+        match &s2 with | ea er end.
+        let proof ra : tester &a &a2 = true <-> &a = &a2 := Discernible.reflection &a &a2.
+        leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
+        quod idem est.
+  - intro e.
+    leibniz <- &e in |- *.
+    rm &e.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+    + simpl in |- *.
+      quod idem est.
+    + let proof ra : tester &a &a = true <-> &a = &a := Discernible.reflection &a &a.
+      let proof ta := modus aequans &ra, (Identity.reflexivity &a).
+      let proof right_part := conjoin &ta, &IHr.
+      modus aequans
+        (Bool.conjunction.truth.specification (&tester &a &a) (test &tester &r &r)),
+        &right_part |- right_test.
+      let proof both_parts := conjoin &IHl, &right_test.
+      modus aequans
+        (Bool.conjunction.truth.specification
+          (test &tester &l &l) (Bool.and (&tester &a &a) (test &tester &r &r))),
+        &both_parts |- whole.
+      ipso &whole.
+Qed.
+
+End test. (* test *)
+
+(* A tree tells its values apart when its elements do. *)
+Instance discernible
+  : forall {A : Type} {tester : A -> A -> Bool},
+      Discernible tester -> Discernible (test tester) :=
+  fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
+    ({| Discernible.reflection := test.reflection tester D |}).
+
+End Binary. (* Tree.Binary *)
+
+Abbreviation Binary := Binary.T.
+
+(* A search tree is a [Tree.Binary] whose elements stand in order: at every
+ * node the left subtree holds what is below the node's element, and the
+ * right subtree what is above it. The module adds no type: it holds that
+ * rule as a proposition, and the operations that rely on it.
+ *)
+Module Bst. (* Tree.Bst *)
+
+(* A node speaks of its whole subtrees, through [Tree.Binary.All], and not
+ * of its two children alone: a child below its parent may still have a
+ * descendant above it.
+ *)
+(* [forall {A : Type}, (A -> A -> Prop) -> Tree.Binary A -> Prop] *)
+Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
+  match t with
+  | Tree.Binary.Leaf       => Verum
+  | Tree.Binary.Node l a r =>
+      Tree.Binary.All (fun (b : A) . lt b a) l
+      /\ Tree.Binary.All (fun (b : A) . lt a b) r
+      /\ Ordered lt l
+      /\ Ordered lt r
+  end.
+
+(* The test that a tree is ordered by [cmp], answered as a [Bool]: at every
+ * node each element of the left subtree compares [Lt] with the node's, and
+ * the node's compares [Lt] with each element of the right subtree.
+ *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> Tree.Binary A -> Bool] *)
+Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) : Bool :=
+  match t with
+  | Tree.Binary.Leaf       => true
+  | Tree.Binary.Node l a r =>
+      Bool.and
+        (Tree.Binary.all
+          (fun (b : A) .
+            match cmp b a with
+            | Comparison.Lt => true
+            | Comparison.Eq => false
+            | Comparison.Gt => false
+            end)
+          l)
+        (Bool.and
+          (Tree.Binary.all
+            (fun (b : A) .
+              match cmp a b with
+              | Comparison.Lt => true
+              | Comparison.Eq => false
+              | Comparison.Gt => false
+              end)
+            r)
+          (Bool.and (is_ordered cmp l) (is_ordered cmp r)))
+  end.
+
+(* [cmp a b] picks one subtree at each node, so the search follows one path
+ * and never reads the other subtree. Its answer is the tree's membership
+ * only where the tree is [Ordered].
+ *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Bool] *)
+Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A) : Bool :=
+  match t with
+  | Tree.Binary.Leaf       => false
+  | Tree.Binary.Node l b r =>
+      match cmp a b with
+      | Comparison.Lt => contains cmp a l
+      | Comparison.Eq => true
+      | Comparison.Gt => contains cmp a r
+      end
+  end.
+
+(* [insert] walks the path [contains] walks and puts [a] at the leaf it
+ * ends on. An element the tree already holds is not added again, so the
+ * tree holds each element once.
+ *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Tree.Binary A] *)
+Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A)
+  : Tree.Binary A :=
+  match t with
+  | Tree.Binary.Leaf       => Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf
+  | Tree.Binary.Node l b r =>
+      match cmp a b with
+      | Comparison.Lt => Tree.Binary.Node (insert cmp a l) b r
+      | Comparison.Eq => Tree.Binary.Node l b r
+      | Comparison.Gt => Tree.Binary.Node l b (insert cmp a r)
+      end
+  end.
+
+(* [Product]'s scope is opened for the [(m, rest)] that [pop_minimum]
+ * answers with.
+ *)
+Local Open Scope jw_product_scope.
+
+(* The smallest element of an ordered tree is its leftmost one.
+ * [pop_minimum] answers with it and with the tree that is left, and with
+ * [None] on a leaf.
+ *)
+(* [forall {A : Type}, Tree.Binary A -> Option (A * Tree.Binary A)] *)
+Fixpoint pop_minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A) :=
+  match t with
+  | Tree.Binary.Leaf       => None
+  | Tree.Binary.Node l a r =>
+      match pop_minimum l with
+      | None         => Some (a, r)
+      | Some (m, l') => Some (m, Tree.Binary.Node l' a r)
+      end
+  end.
+
+(* One tree out of two, for an [l] that lies wholly below [r]: the smallest
+ * element of [r] becomes the root, the one element that may stand between
+ * the two.
+ *)
+(* [forall {A : Type}, Tree.Binary A -> Tree.Binary A -> Tree.Binary A] *)
+Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
+  match pop_minimum r with
+  | None         => l
+  | Some (m, r') => Tree.Binary.Node l m r'
+  end.
+
+(* [remove] walks the path [contains] walks. Where it finds [a], the node
+ * goes and its two subtrees are joined.
+ *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Tree.Binary A] *)
+Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A)
+  : Tree.Binary A :=
+  match t with
+  | Tree.Binary.Leaf       => Tree.Binary.Leaf
+  | Tree.Binary.Node l b r =>
+      match cmp a b with
+      | Comparison.Lt => Tree.Binary.Node (remove cmp a l) b r
+      | Comparison.Eq => join l r
+      | Comparison.Gt => Tree.Binary.Node l b (remove cmp a r)
+      end
+  end.
+
+Module order. (* order *)
+
+(* order.reflection *)
+Theorem reflection
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (t : Tree.Binary A), Assert (is_ordered cmp t) <-> Ordered lt t.
+Proof.
+  intros A cmp lt C t.
+  (* The test at each node answers [true] exactly for [Lt], which is [lt]. *)
+  lemma test
+    : forall (x : &A) (y : &A),
+        Assert
+          (match &cmp x y with
+            | Comparison.Lt => true
+            | Comparison.Eq => false
+            | Comparison.Gt => false
+            end)
+        <-> &lt x y.
+  {
+    intros x y.
+    match (&cmp &x &y) with | | | end |- c.
+    - simpl in |- *.
+      divide et impera.
+      + intro v.
+        ipso (modus aequans (Comparable.comparison.strict.specification &x &y), &c).
+      + intro h.
+        ipso I.
+    - simpl in |- *.
+      divide et impera.
+      + intro f.
+        ex &f quodlibet.
+      + intro h.
+        modus aequans (Comparable.comparison.equality.specification &x &y), &c |- e.
+        leibniz &e in &h.
+        ex (Comparable.order.strict.irreflexivity &y &h) quodlibet.
+    - simpl in |- *.
+      divide et impera.
+      + intro f.
+        ex &f quodlibet.
+      + intro h.
+        modus aequans
+          (Comparable.comparison.strict.transposition.specification &x &y), &c |- yx.
+        ex (Comparable.order.strict.asymmetry &x &y &h &yx) quodlibet.
+  }
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    ipso (Biconditional.reflexivity _).
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      modus aequans (Assert.conjunction _ _), &h |- h1.
+      match &h1 with | hb h2 end.
+      modus aequans (Assert.conjunction _ _), &h2 |- h3.
+      match &h3 with | ha h4 end.
+      modus aequans (Assert.conjunction _ _), &h4 |- h5.
+      match &h5 with | ol or end.
+      modus aequans (Tree.Binary.quantification.all.reflection _ &l), &hb |- bl.
+      modus aequans (Tree.Binary.quantification.all.reflection _ &r), &ha |- ar.
+      ipso
+        (conjoin
+          (Tree.Binary.quantification.all.monotonicity
+            (fun (x : &A) . Biconditional.forward.elimination (&test x &a)) &bl),
+          (conjoin
+            (Tree.Binary.quantification.all.monotonicity
+              (fun (x : &A) . Biconditional.forward.elimination (&test &a x)) &ar),
+            (conjoin (modus aequans &IHl, &ol), (modus aequans &IHr, &or)))).
+    + intro h.
+      match &h with | bl h2 end.
+      match &h2 with | ar h3 end.
+      match &h3 with | ol or end.
+      let proof bl'
+        := Tree.Binary.quantification.all.monotonicity
+            (fun (x : &A) . Biconditional.backward.elimination (&test x &a)) &bl.
+      let proof ar'
+        := Tree.Binary.quantification.all.monotonicity
+            (fun (x : &A) . Biconditional.backward.elimination (&test &a x)) &ar.
+      modus aequans (Tree.Binary.quantification.all.reflection _ &l), &bl' |- hb.
+      modus aequans (Tree.Binary.quantification.all.reflection _ &r), &ar' |- ha.
+      modus aequans &IHl, &ol |- il.
+      modus aequans &IHr, &or |- ir.
+      modus aequans (Assert.conjunction _ _), (conjoin &il, &ir) |- h5.
+      modus aequans (Assert.conjunction _ _), (conjoin &ha, &h5) |- h4.
+      ipso (modus aequans (Assert.conjunction _ _), (conjoin &hb, &h4)).
+Qed.
+
+(* An ordered tree lists its elements in increasing order. *)
+(* order.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (t : Tree.Binary A),
+        Ordered lt t -> List.Sorted (Comparable.lt cmp) (Tree.Binary.convert.into.list t).
+Proof.
+  intros A cmp lt C t.
+  lemma transitive
+    : forall (a : &A) (b : &A) (c : &A),
+        Comparable.lt &cmp a b = true -> Comparable.lt &cmp b c = true ->
+        Comparable.lt &cmp a c = true.
+  {
+    intros a b c ab bc.
+    modus aequans (Comparable.order.strict.reflection &a &b), &ab |- ab'.
+    modus aequans (Comparable.order.strict.reflection &b &c), &bc |- bc'.
+    ipso
+      (modus aequans
+        (Comparable.order.strict.reflection &a &c), (Comparable.transitivity &a &b &c &ab' &bc')).
+  }
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - intro o.
+    simpl in |- *.
+    ipso I.
+  - intro o.
+    let proof o0 := simpl &o.
+    match &o0 with | al rest end.
+    match &rest with | ar rest' end.
+    match &rest' with | ol or end.
+    modus aequans (Tree.Binary.conversion.all _ _), &al |- al'.
+    modus aequans (Tree.Binary.conversion.all _ _), &ar |- ar'.
+    lemma below
+      : List.All
+          (fun (x : &A) . Comparable.lt &cmp x &a = true) (Tree.Binary.convert.into.list &l).
+    {
+      ipso
+        (List.quantification.all.monotonicity
+          (fun (x : &A) (h : &lt x &a) . modus aequans (Comparable.order.strict.reflection x &a), h)
+          &al').
+    }
+    lemma above
+      : List.All
+          (fun (x : &A) . Comparable.lt &cmp &a x = true) (Tree.Binary.convert.into.list &r).
+    {
+      ipso
+        (List.quantification.all.monotonicity
+          (fun (x : &A) (h : &lt &a x) . modus aequans (Comparable.order.strict.reflection &a x), h)
+          &ar').
+    }
+    simpl in |- *.
+    ipso
+      (List.sortedness.concatenation
+        (Comparable.lt &cmp) &transitive (Tree.Binary.convert.into.list &l) &a
+        (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above).
+Qed.
+
+End order. (* order *)
+
+Module search. (* search *)
+
+(* search.specification *)
+Theorem specification
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (a : A) (t : Tree.Binary A),
+        Ordered lt t -> (contains cmp a t = true <-> Tree.Binary.Contains a t).
+Proof.
+  intros A cmp lt C a t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - intro o.
+    simpl in |- *.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro f.
+      ex &f quodlibet.
+  - intro o.
+    simpl in &o.
+    match &o with | below o1 end.
+    match &o1 with | above o2 end.
+    match &o2 with | lower upper end.
+    modus ponens &IHl, &lower |- left.
+    modus ponens &IHr, &upper |- right.
+    simpl in |- *.
+    match (&cmp &a &b) with | | | end |- c.
+    (* [a] is below [b]: it is in the left subtree or nowhere. *)
+    + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
+      divide et impera.
+      * intro e.
+        modus aequans &left, &e |- m.
+        ipso (disjoin &m, _).
+      * intro h.
+        match &h with | m | h' end.
+        -- ipso (modus aequans &left, &m).
+        -- match &h' with | e | m end.
+          ++ leibniz &e in &ab.
+              ex (Comparable.order.strict.irreflexivity &b &ab) quodlibet.
+          ++ modus aequans
+                (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
+                &above
+                |- each.
+              let proof ba : &lt &b &a := &each &a &m.
+              ex (Comparable.order.strict.asymmetry &a &b &ab &ba) quodlibet.
+    (* [a] is [b]: it is found at this node. *)
+    + modus aequans (Comparable.comparison.equality.specification &a &b), &c |- e.
+      divide et impera.
+      * intro h.
+        ipso (disjoin _, (disjoin &e, _)).
+      * intro h.
+        quod idem est.
+    (* [a] is above [b]: it is in the right subtree or nowhere. *)
+    + modus aequans
+        (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
+      divide et impera.
+      * intro e.
+        modus aequans &right, &e |- m.
+        ipso (disjoin _, (disjoin _, &m)).
+      * intro h.
+        match &h with | m | h' end.
+        -- modus aequans
+            (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt x &b) &l),
+            &below
+            |- each.
+          let proof ab : &lt &a &b := &each &a &m.
+          ex (Comparable.order.strict.asymmetry &a &b &ab &ba) quodlibet.
+        -- match &h' with | e | m end.
+          ++ leibniz &e in &ba.
+              ex (Comparable.order.strict.irreflexivity &b &ba) quodlibet.
+          ++ ipso (modus aequans &right, &m).
+Qed.
+
+End search. (* search *)
+
+Module insertion. (* insertion *)
+
+(* A predicate holds of every element after [insert] exactly when it holds
+ * of the new element and of every element before.
+ *)
+(* insertion.all *)
+Theorem all
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (P : A -> Prop) (a : A) (t : Tree.Binary A),
+        Tree.Binary.All P (insert cmp a t) <-> P a /\ Tree.Binary.All P t.
+Proof.
+  intros A cmp lt C P a t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      match &h with | v h' end.
+      match &h' with | pa v' end.
+      ipso (conjoin &pa, I).
+    + intro h.
+      match &h with | pa v end.
+      ipso (conjoin I, (conjoin &pa, I)).
+  - simpl in |- *.
+    match (&cmp &a &b) with | | | end |- c.
+    + simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | inserted rest end.
+        modus aequans &IHl, &inserted |- both.
+        match &both with | pa pl end.
+        ipso (conjoin &pa, (conjoin &pl, &rest)).
+      * intro h.
+        match &h with | pa h' end.
+        match &h' with | pl rest end.
+        modus aequans &IHl, (conjoin &pa, &pl) |- inserted.
+        ipso (conjoin &inserted, &rest).
+    (* [a] is [b], already in the tree: [P a] is [P b]. *)
+    + modus aequans (Comparable.comparison.equality.specification &a &b), &c |- e.
+      simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | pl h' end.
+        match &h' with | pb pr end.
+        lemma pa : &P &a.
+        {
+          leibniz &e in |- *.
+          ipso &pb.
+        }
+        ipso (conjoin &pa, (conjoin &pl, (conjoin &pb, &pr))).
+      * intro h.
+        match &h with | pa rest end.
+        ipso &rest.
+    + simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | pl h' end.
+        match &h' with | pb inserted end.
+        modus aequans &IHr, &inserted |- both.
+        match &both with | pa pr end.
+        ipso (conjoin &pa, (conjoin &pl, (conjoin &pb, &pr))).
+      * intro h.
+        match &h with | pa h1 end.
+        match &h1 with | pl h2 end.
+        match &h2 with | pb pr end.
+        modus aequans &IHr, (conjoin &pa, &pr) |- inserted.
+        ipso (conjoin &pl, (conjoin &pb, &inserted)).
+Qed.
+
+(* This law asks for no ordered tree: [insert] adds [a] and loses nothing
+ * on any tree.
+ *)
+(* insertion.membership *)
+Theorem membership
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (a : A) (b : A) (t : Tree.Binary A),
+        Tree.Binary.Contains b (insert cmp a t) <-> b = a \/ Tree.Binary.Contains b t.
+Proof.
+  intros A cmp lt C a b t.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      match &h with | f | h' end.
+      * ex &f quodlibet.
+      * match &h' with | e | f end.
+        -- ipso (disjoin &e, _).
+        -- ex &f quodlibet.
+    + intro h.
+      match &h with | e | f end.
+      * ipso (disjoin _, (disjoin &e, _)).
+      * ex &f quodlibet.
+  - simpl in |- *.
+    match (&cmp &a &c) with | | | end |- k.
+    + simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | m | rest end.
+        -- modus aequans &IHl, &m |- found.
+          match &found with | e | m' end.
+          ++ ipso (disjoin &e, _).
+          ++ ipso (disjoin _, (disjoin &m', _)).
+        -- ipso (disjoin _, (disjoin _, &rest)).
+      * intro h.
+        match &h with | e | h' end.
+        -- modus aequans &IHl, (disjoin &e, _) |- m.
+          ipso (disjoin &m, _).
+        -- match &h' with | m | rest end.
+          ++ modus aequans &IHl, (disjoin _, &m) |- m'.
+              ipso (disjoin &m', _).
+          ++ ipso (disjoin _, &rest).
+    (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
+    + modus aequans (Comparable.comparison.equality.specification &a &c), &k |- ac.
+      simpl in |- *.
+      divide et impera.
+      * intro h.
+        ipso (disjoin _, &h).
+      * intro h.
+        match &h with | e | present end.
+        -- trans &e, &ac |- bc.
+          ipso (disjoin _, (disjoin &bc, _)).
+        -- ipso &present.
+    + simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | m | h' end.
+        -- ipso (disjoin _, (disjoin &m, _)).
+        -- match &h' with | e | m end.
+          ++ ipso (disjoin _, (disjoin _, (disjoin &e, _))).
+          ++ modus aequans &IHr, &m |- found.
+              match &found with | e | m' end.
+              ** ipso (disjoin &e, _).
+              ** ipso (disjoin _, (disjoin _, (disjoin _, &m'))).
+      * intro h.
+        match &h with | e | h1 end.
+        -- modus aequans &IHr, (disjoin &e, _) |- m.
+          ipso (disjoin _, (disjoin _, &m)).
+        -- match &h1 with | m | h2 end.
+          ++ ipso (disjoin &m, _).
+          ++ match &h2 with | e | m end.
+              ** ipso (disjoin _, (disjoin &e, _)).
+              ** modus aequans &IHr, (disjoin _, &m) |- m'.
+                ipso (disjoin _, (disjoin _, &m')).
+Qed.
+
+(* insertion.preservation *)
+Theorem preservation
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (insert cmp a t).
+Proof.
+  intros A cmp lt C a t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - intro o.
+    simpl in |- *.
+    ipso (conjoin I, (conjoin I, (conjoin I, I))).
+  - intro o.
+    simpl in &o.
+    match &o with | below o1 end.
+    match &o1 with | above o2 end.
+    match &o2 with | lower upper end.
+    simpl in |- *.
+    match (&cmp &a &b) with | | | end |- c.
+    (* [a] goes into the left subtree, and is below [b] as all of it is. *)
+    + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
+      simpl in |- *.
+      let proof spec
+        : Tree.Binary.All (fun (x : &A) . &lt x &b) (insert &cmp &a &l)
+          <-> &lt &a &b /\ Tree.Binary.All (fun (x : &A) . &lt x &b) &l
+        := insertion.all &C (fun (x : &A) . &lt x &b) &a &l.
+      modus aequans &spec, (conjoin &ab, &below) |- inserted.
+      modus ponens &IHl, &lower |- kept.
+      ipso (conjoin &inserted, (conjoin &above, (conjoin &kept, &upper))).
+    + simpl in |- *.
+      ipso (conjoin &below, (conjoin &above, (conjoin &lower, &upper))).
+    (* [a] goes into the right subtree, and is above [b] as all of it is. *)
+    + modus aequans
+        (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
+      simpl in |- *.
+      let proof spec
+        : Tree.Binary.All (fun (x : &A) . &lt &b x) (insert &cmp &a &r)
+          <-> &lt &b &a /\ Tree.Binary.All (fun (x : &A) . &lt &b x) &r
+        := insertion.all &C (fun (x : &A) . &lt &b x) &a &r.
+      modus aequans &spec, (conjoin &ba, &above) |- inserted.
+      modus ponens &IHr, &upper |- kept.
+      ipso (conjoin &below, (conjoin &inserted, (conjoin &lower, &kept))).
+Qed.
+
+End insertion. (* insertion *)
+
+Module extraction. (* extraction *)
+
+Module absence. (* extraction.absence *)
+
+(* extraction.absence.specification *)
+Theorem specification
+  : forall {A : Type} (t : Tree.Binary A), pop_minimum t = None <-> t = Tree.Binary.Leaf.
+Proof.
+  intros A t.
+  divide et impera.
+  - match &t with | Leaf | Node l a r end.
+    + intro e.
+      quod idem est.
+    + simpl in |- *.
+      match (pop_minimum &l) with | None | Some p end |- found.
+      * intro e.
+        ex &e quodlibet.
+      * match &p with | m l' end.
+        intro e.
+        ex &e quodlibet.
+  - intro e.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End absence. (* extraction.absence *)
+
+(* This law asks for no ordered tree: on any tree, the element taken out
+ * and the tree that is left hold what the tree held.
+ *)
+(* extraction.membership *)
+Theorem membership
+  : forall {A : Type} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
+      pop_minimum t = Some (m, rest) ->
+      forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest.
+Proof.
+  intros A t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - intros m rest e b.
+    simpl in &e.
+    ex &e quodlibet.
+  - intros m rest.
+    simpl in |- *.
+    match (pop_minimum &l) with | None | Some p end |- found.
+    + intros e b.
+      modus aequans (extraction.absence.specification &l), &found |- empty.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
+      leibniz &empty in |- *.
+      leibniz <- &am, <- &rr in |- *.
+      simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | f | h' end.
+        -- ex &f quodlibet.
+        -- ipso &h'.
+      * intro h.
+        ipso (disjoin _, &h).
+    + match &p with | m' l' end.
+      intros e b.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | mm nr end.
+      leibniz <- &mm, <- &nr in |- *.
+      simpl in |- *.
+      let proof spec := &IHl &m' &l' (refl (Some (&m', &l'))) &b.
+      divide et impera.
+      * intro h.
+        match &h with | inside | others end.
+        -- modus aequans &spec, &inside |- d.
+          match &d with | least | kept end.
+          ++ ipso (disjoin &least, _).
+          ++ ipso (disjoin _, (disjoin &kept, _)).
+        -- ipso (disjoin _, (disjoin _, &others)).
+      * intro h.
+        match &h with | least | h' end.
+        -- modus aequans &spec, (disjoin &least, _) |- inside.
+          ipso (disjoin &inside, _).
+        -- match &h' with | kept | others end.
+          ++ modus aequans &spec, (disjoin _, &kept) |- inside.
+              ipso (disjoin &inside, _).
+          ++ ipso (disjoin _, &others).
+Qed.
+
+(* Transitivity is the one property of [lt] this law reads, so it takes
+ * that alone and no comparison.
+ *)
+(* extraction.minimality *)
+Theorem minimality
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
+        Ordered lt t -> pop_minimum t = Some (m, rest) ->
+        Tree.Binary.All (fun (b : A) . lt m b) rest.
+Proof.
+  intros A lt transitive t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - intros m rest o e.
+    simpl in &e.
+    ex &e quodlibet.
+  - intros m rest o.
+    simpl in &o.
+    match &o with | below o1 end.
+    match &o1 with | above o2 end.
+    match &o2 with | lower upper end.
+    simpl in |- *.
+    match (pop_minimum &l) with | None | Some p end |- found.
+    + intro e.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
+      leibniz <- &am, <- &rr in |- *.
+      ipso &above.
+    (* The element taken out is in the left subtree, so it is below [a],
+     * and through [a] below all of the right subtree.
+     *)
+    + match &p with | m' l' end.
+      intro e.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | mm nr end.
+      leibniz <- &mm, <- &nr in |- *.
+      simpl in |- *.
+      let proof smaller := &IHl &m' &l' &lower (refl (Some (&m', &l'))).
+      lemma inside : Tree.Binary.Contains &m' &l.
+      {
+        modus aequans
+          (extraction.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
+          |- member.
+        ipso &member.
+      }
+      modus aequans
+        (Tree.Binary.quantification.all.specification (fun (b : &A) . &lt b &a) &l), &below
+        |- each.
+      let proof ma : &lt &m' &a := &each &m' &inside.
+      lemma beyond : Tree.Binary.All (fun (b : &A) . &lt &m' b) &r.
+      {
+        ipso
+          (Tree.Binary.quantification.all.monotonicity
+            (fun (b : &A) (ab : &lt &a b) . &transitive &m' &a b &ma ab) &above).
+      }
+      ipso (conjoin &smaller, (conjoin &ma, &beyond)).
+Qed.
+
+(* extraction.preservation *)
+Theorem preservation
+  : forall {A : Type} {lt : A -> A -> Prop} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
+      Ordered lt t -> pop_minimum t = Some (m, rest) -> Ordered lt rest.
+Proof.
+  intros A lt t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
+  - intros m rest o e.
+    simpl in &e.
+    ex &e quodlibet.
+  - intros m rest o.
+    simpl in &o.
+    match &o with | below o1 end.
+    match &o1 with | above o2 end.
+    match &o2 with | lower upper end.
+    simpl in |- *.
+    match (pop_minimum &l) with | None | Some p end |- found.
+    + intro e.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
+      leibniz <- &rr in |- *.
+      ipso &upper.
+    (* What is left of the left subtree was in it, so it is still below [a]. *)
+    + match &p with | m' l' end.
+      intro e.
+      match (Product.introduction.injectivity (Option.some.injectivity &e)) with | mm nr end.
+      leibniz <- &nr in |- *.
+      simpl in |- *.
+      let proof kept := &IHl &m' &l' &lower (refl (Some (&m', &l'))).
+      modus aequans
+        (Tree.Binary.quantification.all.specification (fun (b : &A) . &lt b &a) &l), &below
+        |- each.
+      lemma every : forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a.
+      {
+        intros x member.
+        modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member) |- inside.
+        ipso (&each &x &inside).
+      }
+      let proof after
+        : Tree.Binary.All (fun (b : &A) . &lt b &a) &l'
+          <-> (forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a)
+        := Tree.Binary.quantification.all.specification (fun (b : &A) . &lt b &a) &l'.
+      modus aequans &after, &every |- smaller.
+      ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
+Qed.
+
+End extraction. (* extraction *)
+
+Module joining. (* joining *)
+
+(* joining.membership *)
+Theorem membership
+  : forall {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
+      Tree.Binary.Contains b (join l r) <-> Tree.Binary.Contains b l \/ Tree.Binary.Contains b r.
+Proof.
+  intros A l r b.
+  simpl join in |- *.
+  match (pop_minimum &r) with | None | Some p end |- found.
+  - modus aequans (extraction.absence.specification &r), &found |- empty.
+    leibniz &empty in |- *.
+    simpl in |- *.
+    divide et impera.
+    + intro h.
+      ipso (disjoin &h, _).
+    + intro h.
+      match &h with | m | f end.
+      * ipso &m.
+      * ex &f quodlibet.
+  - match &p with | m r' end.
+    simpl in |- *.
+    let proof spec := extraction.membership &r &m &r' &found &b.
+    divide et impera.
+    + intro h.
+      match &h with | inside | rest end.
+      * ipso (disjoin &inside, _).
+      * ipso (disjoin _, (modus aequans &spec, &rest)).
+    + intro h.
+      match &h with | inside | beyond end.
+      * ipso (disjoin &inside, _).
+      * modus aequans &spec, &beyond |- rest.
+        ipso (disjoin _, &rest).
+Qed.
+
+(* [b] stands between the two trees: every element of [l] is below it, and
+ * every element of [r] above it.
+ *)
+(* joining.preservation *)
+Theorem preservation
+  : forall {A : Type} {lt : A -> A -> Prop},
+      (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
+      forall (b : A) (l : Tree.Binary A) (r : Tree.Binary A),
+        Tree.Binary.All (fun (x : A) . lt x b) l ->
+        Tree.Binary.All (fun (x : A) . lt b x) r ->
+        Ordered lt l -> Ordered lt r -> Ordered lt (join l r).
+Proof.
+  intros A lt transitive b l r below above lower upper.
+  simpl join in |- *.
+  match (pop_minimum &r) with | None | Some p end |- found.
+  - ipso &lower.
+  - match &p with | m r' end.
+    simpl in |- *.
+    lemma inside : Tree.Binary.Contains &m &r.
+    {
+      modus aequans
+        (extraction.membership &r &m &r' &found &m), (disjoin (refl &m), _)
+        |- member.
+      ipso &member.
+    }
+    modus aequans
+      (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &b x) &r), &above
+      |- each.
+    let proof bm : &lt &b &m := &each &m &inside.
+    lemma smaller : Tree.Binary.All (fun (x : &A) . &lt x &m) &l.
+    {
+      ipso
+        (Tree.Binary.quantification.all.monotonicity
+          (fun (x : &A) (xb : &lt x &b) . &transitive x &b &m xb &bm) &below).
+    }
+    let proof larger := extraction.minimality &transitive &r &m &r' &upper &found.
+    let proof kept := extraction.preservation &r &m &r' &upper &found.
+    ipso (conjoin &smaller, (conjoin &larger, (conjoin &lower, &kept))).
+Qed.
+
+End joining. (* joining *)
+
+Module removal. (* removal *)
+
+(* removal.membership *)
+Theorem membership
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (a : A) (b : A) (t : Tree.Binary A),
+        Ordered lt t ->
+        (Tree.Binary.Contains b (remove cmp a t) <-> Tree.Binary.Contains b t /\ ~ (b = a)).
+Proof.
+  intros A cmp lt C a b t.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
+  - intro o.
+    simpl in |- *.
+    divide et impera.
+    + intro f.
+      ex &f quodlibet.
+    + intro h.
+      match &h with | f differs end.
+      ex &f quodlibet.
+  - intro o.
+    simpl in &o.
+    match &o with | below o1 end.
+    match &o1 with | above o2 end.
+    match &o2 with | lower upper end.
+    modus ponens &IHl, &lower |- left.
+    modus ponens &IHr, &upper |- right.
+    modus aequans
+      (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt x &c) &l), &below
+      |- under.
+    modus aequans
+      (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &c x) &r), &above
+      |- over.
+    simpl in |- *.
+    match (&cmp &a &c) with | | | end |- k.
+    (* [a] is below [c]: it is removed from the left subtree. *)
+    + modus aequans (Comparable.comparison.strict.specification &a &c), &k |- ac.
+      simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | m | h' end.
+        -- modus aequans &left, &m |- both.
+          match &both with | inside differs end.
+          ipso (conjoin (disjoin &inside, _), &differs).
+        -- match &h' with | e | m end.
+          ++ lemma differs : ~ (&b = &a).
+              {
+                simpl (~ _) in |- *.
+                intro ba.
+                leibniz <- &ba in &ac.
+                leibniz &e in &ac.
+                ex (Comparable.order.strict.irreflexivity &c &ac) quodlibet.
+              }
+              ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
+          ++ lemma differs : ~ (&b = &a).
+              {
+                simpl (~ _) in |- *.
+                intro ba.
+                let proof cb : &lt &c &b := &over &b &m.
+                leibniz &ba in &cb.
+                ex (Comparable.order.strict.asymmetry &a &c &ac &cb) quodlibet.
+              }
+              ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
+      * intro h.
+        match &h with | present differs end.
+        match &present with | m | rest end.
+        -- modus aequans &left, (conjoin &m, &differs) |- kept.
+          ipso (disjoin &kept, _).
+        -- ipso (disjoin _, &rest).
+    (* [a] is [c]: the node goes, and its two subtrees are joined. *)
+    + modus aequans (Comparable.comparison.equality.specification &a &c), &k |- ac.
+      let proof joined := joining.membership &l &r &b.
+      divide et impera.
+      * intro h.
+        modus aequans &joined, &h |- either.
+        match &either with | m | m end.
+        -- lemma differs : ~ (&b = &a).
+          {
+            simpl (~ _) in |- *.
+            intro ba.
+            let proof bc : &lt &b &c := &under &b &m.
+            leibniz &ba in &bc.
+            leibniz &ac in &bc.
+            ex (Comparable.order.strict.irreflexivity &c &bc) quodlibet.
+          }
+          ipso (conjoin (disjoin &m, _), &differs).
+        -- lemma differs : ~ (&b = &a).
+          {
+            simpl (~ _) in |- *.
+            intro ba.
+            let proof cb : &lt &c &b := &over &b &m.
+            leibniz &ba in &cb.
+            leibniz &ac in &cb.
+            ex (Comparable.order.strict.irreflexivity &c &cb) quodlibet.
+          }
+          ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
+      * intro h.
+        match &h with | present differs end.
+        match &present with | m | rest end.
+        -- ipso (modus aequans &joined, (disjoin &m, _)).
+        -- match &rest with | e | m end.
+          ++ trans &e, (symm &ac) |- ba.
+              ex (&differs &ba) quodlibet.
+          ++ ipso (modus aequans &joined, (disjoin _, &m)).
+    (* [a] is above [c]: it is removed from the right subtree. *)
+    + modus aequans
+        (Comparable.comparison.strict.transposition.specification &a &c), &k |- ca.
+      simpl in |- *.
+      divide et impera.
+      * intro h.
+        match &h with | m | h' end.
+        -- lemma differs : ~ (&b = &a).
+          {
+            simpl (~ _) in |- *.
+            intro ba.
+            let proof bc : &lt &b &c := &under &b &m.
+            leibniz &ba in &bc.
+            ex (Comparable.order.strict.asymmetry &a &c &bc &ca) quodlibet.
+          }
+          ipso (conjoin (disjoin &m, _), &differs).
+        -- match &h' with | e | m end.
+          ++ lemma differs : ~ (&b = &a).
+              {
+                simpl (~ _) in |- *.
+                intro ba.
+                leibniz <- &ba in &ca.
+                leibniz &e in &ca.
+                ex (Comparable.order.strict.irreflexivity &c &ca) quodlibet.
+              }
+              ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
+          ++ modus aequans &right, &m |- both.
+              match &both with | inside differs end.
+              ipso (conjoin (disjoin _, (disjoin _, &inside)), &differs).
+      * intro h.
+        match &h with | present differs end.
+        match &present with | m | rest end.
+        -- ipso (disjoin &m, _).
+        -- match &rest with | e | m end.
+          ++ ipso (disjoin _, (disjoin &e, _)).
+          ++ modus aequans &right, (conjoin &m, &differs) |- kept.
+              ipso (disjoin _, (disjoin _, &kept)).
+Qed.
+
+(* removal.preservation *)
+Theorem preservation
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (remove cmp a t).
+Proof.
+  intros A cmp lt C a t.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) end per Tree.Binary.induction.
+  - intro o.
+    simpl in |- *.
+    ipso I.
+  - intro o.
+    simpl in &o.
+    match &o with | below o1 end.
+    match &o1 with | above o2 end.
+    match &o2 with | lower upper end.
+    simpl in |- *.
+    match (&cmp &a &c) with | | | end |- k.
+    (* What is left of the left subtree was in it, so it is still below [c]. *)
+    + simpl in |- *.
+      modus ponens &IHl, &lower |- kept.
+      modus aequans
+        (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt x &c) &l), &below
+        |- under.
+      lemma every : forall (x : &A), Tree.Binary.Contains x (remove &cmp &a &l) -> &lt x &c.
+      {
+        intros x member.
+        modus aequans (removal.membership &C &a &x &l &lower), &member |- both.
+        match &both with | inside differs end.
+        ipso (&under &x &inside).
+      }
+      let proof after
+        : Tree.Binary.All (fun (x : &A) . &lt x &c) (remove &cmp &a &l)
+          <-> (forall (x : &A), Tree.Binary.Contains x (remove &cmp &a &l) -> &lt x &c)
+        := Tree.Binary.quantification.all.specification
+          (fun (x : &A) . &lt x &c) (remove &cmp &a &l).
+      modus aequans &after, &every |- smaller.
+      ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
+    + ipso
+        (joining.preservation
+          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          &c &l &r &below &above &lower &upper).
+    (* What is left of the right subtree was in it, so it is still above [c]. *)
+    + simpl in |- *.
+      modus ponens &IHr, &upper |- kept.
+      modus aequans
+        (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &c x) &r), &above
+        |- over.
+      lemma every : forall (x : &A), Tree.Binary.Contains x (remove &cmp &a &r) -> &lt &c x.
+      {
+        intros x member.
+        modus aequans (removal.membership &C &a &x &r &upper), &member |- both.
+        match &both with | inside differs end.
+        ipso (&over &x &inside).
+      }
+      let proof after
+        : Tree.Binary.All (fun (x : &A) . &lt &c x) (remove &cmp &a &r)
+          <-> (forall (x : &A), Tree.Binary.Contains x (remove &cmp &a &r) -> &lt &c x)
+        := Tree.Binary.quantification.all.specification
+          (fun (x : &A) . &lt &c x) (remove &cmp &a &r).
+      modus aequans &after, &every |- larger.
+      ipso (conjoin &below, (conjoin &larger, (conjoin &lower, &kept))).
+Qed.
+
+End removal. (* removal *)
+
+End Bst. (* Tree.Bst *)
 
 (* An AVL tree is a binary tree that stores at each node the height of the
  * subtree there, and keeps the heights of every node's two subtrees within
  * one of each other, so that a path from the root is short.
  *)
-Module AVL. (* AVL *)
+Module Avl. (* Tree.Avl *)
 
 (* A node holds its left subtree, its element, its right subtree, and last
  * the height of the subtree it roots.
@@ -39,7 +1790,7 @@ Inductive T (A : Type) : Type :=
 Arguments Leaf {A}.
 Arguments Node {A} l a r h.
 
-Abbreviation AVL := T.
+Abbreviation Avl := T.
 
 (* [Nat0]'s scope is opened for the [++] of the heights. *)
 Local Open Scope jw_nat0_scope.
@@ -48,45 +1799,45 @@ Local Open Scope jw_nat0_scope.
  * stands right after the subtree it is about.
  *)
 Definition induction
-  : forall (A : Type) (P : AVL A -> Prop),
+  : forall (A : Type) (P : Avl A -> Prop),
       P Leaf ->
-      (forall (l : AVL A), P l ->
-        forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) ->
-      (forall (t : AVL A), P t)
-  := fun (A : Type) (P : AVL A -> Prop) (base : P Leaf)
-      (step : forall (l : AVL A), P l ->
-        forall (a : A) (r : AVL A), P r -> forall (h : Nat0), P (Node l a r h)) .
-      fix go (t : AVL A) : P t :=
+      (forall (l : Avl A), P l ->
+        forall (a : A) (r : Avl A), P r -> forall (h : Nat0), P (Node l a r h)) ->
+      (forall (t : Avl A), P t)
+  := fun (A : Type) (P : Avl A -> Prop) (base : P Leaf)
+      (step : forall (l : Avl A), P l ->
+        forall (a : A) (r : Avl A), P r -> forall (h : Nat0), P (Node l a r h)) .
+      fix go (t : Avl A) : P t :=
         match t with
         | Leaf         => base
         | Node l a r h => step l (go l) a r (go r) h
         end.
 
 (* The stored height, read in one step; a leaf has height zero. *)
-(* [forall {A : Type}, AVL A -> Nat0] *)
-Definition height := fun {A : Type} (t : AVL A) .
+(* [forall {A : Type}, Avl A -> Nat0] *)
+Definition height := fun {A : Type} (t : Avl A) .
   match t with
-  | AVL.Leaf         => Nat0.Zero
-  | AVL.Node _ _ _ h => h
+  | Tree.Avl.Leaf         => Nat0.Zero
+  | Tree.Avl.Node _ _ _ h => h
   end.
 
 (* A node over [l] and [r] whose stored height is one above the higher of
  * the two.
  *)
-(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
-Definition node := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
-  AVL.Node l a r (++ (Nat0.max (height l) (height r))).
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Definition node := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
+  Tree.Avl.Node l a r (++ (Nat0.max (height l) (height r))).
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
 (* The same tree without its heights. *)
-(* [forall {A : Type}, AVL A -> BinaryTree A] *)
-Fixpoint tree {A : Type} (t : AVL A) : BinaryTree A :=
+(* [forall {A : Type}, Avl A -> Tree.Binary A] *)
+Fixpoint tree {A : Type} (t : Avl A) : Tree.Binary A :=
   match t with
-  | AVL.Leaf         => BinaryTree.Leaf
-  | AVL.Node l a r _ => BinaryTree.Node (tree l) a (tree r)
+  | Tree.Avl.Leaf         => Tree.Binary.Leaf
+  | Tree.Avl.Node l a r _ => Tree.Binary.Node (tree l) a (tree r)
   end.
 
 End into. (* convert.into *)
@@ -99,21 +1850,21 @@ End convert. (* convert *)
  * it, the stored height is the height of [convert.into.tree], by
  * [measurement.specification].
  *)
-(* [forall {A : Type}, AVL A -> Prop] *)
-Fixpoint Measured {A : Type} (t : AVL A) : Prop :=
+(* [forall {A : Type}, Avl A -> Prop] *)
+Fixpoint Measured {A : Type} (t : Avl A) : Prop :=
   match t with
-  | AVL.Leaf         => Verum
-  | AVL.Node l _ r h => h = ++ (Nat0.max (height l) (height r)) /\ Measured l /\ Measured r
+  | Tree.Avl.Leaf         => Verum
+  | Tree.Avl.Node l _ r h => h = ++ (Nat0.max (height l) (height r)) /\ Measured l /\ Measured r
   end.
 
 (* At each node the heights of the two subtrees are equal or one apart. Each
  * case is an equation, so that a proof meets no inequality.
  *)
-(* [forall {A : Type}, AVL A -> Prop] *)
-Fixpoint Balanced {A : Type} (t : AVL A) : Prop :=
+(* [forall {A : Type}, Avl A -> Prop] *)
+Fixpoint Balanced {A : Type} (t : Avl A) : Prop :=
   match t with
-  | AVL.Leaf         => Verum
-  | AVL.Node l _ r _ =>
+  | Tree.Avl.Leaf         => Verum
+  | Tree.Avl.Node l _ r _ =>
       (height l = height r \/ height l = ++ (height r) \/ height r = ++ (height l))
       /\ Balanced l
       /\ Balanced r
@@ -123,27 +1874,27 @@ Fixpoint Balanced {A : Type} (t : AVL A) : Prop :=
  * every node the left subtree holds what is below the node's element, and
  * the right subtree what is above it.
  *)
-(* [forall {A : Type}, (A -> A -> Prop) -> AVL A -> Prop] *)
-Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : AVL A) .
-  BST.Ordered lt (convert.into.tree t).
+(* [forall {A : Type}, (A -> A -> Prop) -> Avl A -> Prop] *)
+Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : Avl A) .
+  Tree.Bst.Ordered lt (convert.into.tree t).
 
 (* The test that a tree is [Measured], answered as a [Bool]. *)
-(* [forall {A : Type}, AVL A -> Bool] *)
-Fixpoint is_measured {A : Type} (t : AVL A) : Bool :=
+(* [forall {A : Type}, Avl A -> Bool] *)
+Fixpoint is_measured {A : Type} (t : Avl A) : Bool :=
   match t with
-  | AVL.Leaf         => true
-  | AVL.Node l _ r h =>
+  | Tree.Avl.Leaf         => true
+  | Tree.Avl.Node l _ r h =>
       Bool.and
         (Nat0.eq h (++ (Nat0.max (height l) (height r))))
         (Bool.and (is_measured l) (is_measured r))
   end.
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
-(* [forall {A : Type}, AVL A -> Bool] *)
-Fixpoint is_balanced {A : Type} (t : AVL A) : Bool :=
+(* [forall {A : Type}, Avl A -> Bool] *)
+Fixpoint is_balanced {A : Type} (t : Avl A) : Bool :=
   match t with
-  | AVL.Leaf         => true
-  | AVL.Node l _ r _ =>
+  | Tree.Avl.Leaf         => true
+  | Tree.Avl.Node l _ r _ =>
       Bool.and
         (Bool.or
           (Nat0.eq (height l) (height r))
@@ -154,24 +1905,24 @@ Fixpoint is_balanced {A : Type} (t : AVL A) : Bool :=
 (* The test that a tree is ordered by [cmp], read on the tree without its
  * heights.
  *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> AVL A -> Bool] *)
-Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : AVL A) .
-  BST.is_ordered cmp (convert.into.tree t).
+(* [forall {A : Type}, (A -> A -> Comparison) -> Avl A -> Bool] *)
+Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
+  Tree.Bst.is_ordered cmp (convert.into.tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
  * [remove] keep in shape.
  *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> AVL A -> Bool] *)
-Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : AVL A) .
+(* [forall {A : Type}, (A -> A -> Comparison) -> Avl A -> Bool] *)
+Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
   Bool.and (is_measured t) (Bool.and (is_balanced t) (is_ordered cmp t)).
 
 (* The same shape and the same stored heights, and [tester] passes the two
  * elements at each node. [tester] is bound outside the [fix], so the
  * recursion carries the two trees only.
  *)
-(* [forall {A : Type}, (A -> A -> Bool) -> AVL A -> AVL A -> Bool] *)
+(* [forall {A : Type}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
 Definition test := fun {A : Type} (tester : A -> A -> Bool) .
-  fix go (t : AVL A) (u : AVL A) : Bool :=
+  fix go (t : Avl A) (u : Avl A) : Bool :=
     match t, u with
     | Leaf,             Leaf             => true
     | Node l1 a1 r1 h1, Node l2 a2 r2 h2 =>
@@ -179,10 +1930,10 @@ Definition test := fun {A : Type} (tester : A -> A -> Bool) .
     | _,                _                => false
     end.
 
-(* [forall {A : Type}, AVL A -> AVL A -> Bool] *)
+(* [forall {A : Type}, Avl A -> Avl A -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [forall {A : Type}, AVL A -> AVL A -> Bool] *)
+(* [forall {A : Type}, Avl A -> Avl A -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
 Module rotate. (* rotate *)
@@ -192,32 +1943,32 @@ Module rotate. (* rotate *)
  * higher, its root comes up to the top: a double rotation. Otherwise the
  * left subtree's root does: a single one.
  *)
-(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
-Definition right := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match l with
-  | AVL.Leaf           => node l a r
-  | AVL.Node ll b lr _ =>
+  | Tree.Avl.Leaf           => node l a r
+  | Tree.Avl.Node ll b lr _ =>
       match Nat0.eq (height lr) (++ (height ll)) with
       | true  =>
           match lr with
-          | AVL.Leaf             => node l a r
-          | AVL.Node lrl c lrr _ => node (node ll b lrl) c (node lrr a r)
+          | Tree.Avl.Leaf             => node l a r
+          | Tree.Avl.Node lrl c lrr _ => node (node ll b lrl) c (node lrr a r)
           end
       | false => node ll b (node lr a r)
       end
   end.
 
 (* The mirror of [rotate.right], for a right subtree two above the left. *)
-(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
-Definition left := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Definition left := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match r with
-  | AVL.Leaf           => node l a r
-  | AVL.Node rl b rr _ =>
+  | Tree.Avl.Leaf           => node l a r
+  | Tree.Avl.Node rl b rr _ =>
       match Nat0.eq (height rl) (++ (height rr)) with
       | true  =>
           match rl with
-          | AVL.Leaf             => node l a r
-          | AVL.Node rll c rlr _ => node (node l a rll) c (node rlr b rr)
+          | Tree.Avl.Leaf             => node l a r
+          | Tree.Avl.Node rll c rlr _ => node (node l a rll) c (node rlr b rr)
           end
       | false => node (node l a rl) b rr
       end
@@ -228,8 +1979,8 @@ End rotate. (* rotate *)
 (* A node over [l] and [r] whose heights may be two apart: the higher side is
  * rotated down, and otherwise the node is built as it stands.
  *)
-(* [forall {A : Type}, AVL A -> A -> AVL A -> AVL A] *)
-Definition balance := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
+(* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
+Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match Nat0.eq (height l) (++ (++ (height r))) with
   | true  => rotate.right l a r
   | false =>
@@ -243,11 +1994,11 @@ Definition balance := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
  * from the root down. Its answer is the tree's membership only where the
  * tree is [Ordered].
  *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> AVL A -> Bool] *)
-Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : Bool :=
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Bool] *)
+Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Bool :=
   match t with
-  | AVL.Leaf         => false
-  | AVL.Node l b r _ =>
+  | Tree.Avl.Leaf         => false
+  | Tree.Avl.Node l b r _ =>
       match cmp a b with
       | Comparison.Lt => contains cmp a l
       | Comparison.Eq => true
@@ -259,14 +2010,14 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : 
  * it ends on, and rebalances each node on the way back up. An element the
  * tree already holds is not added again.
  *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> AVL A -> AVL A] *)
-Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AVL A :=
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Avl A] *)
+Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Avl A :=
   match t with
-  | AVL.Leaf         => node AVL.Leaf a AVL.Leaf
-  | AVL.Node l b r h =>
+  | Tree.Avl.Leaf         => node Tree.Avl.Leaf a Tree.Avl.Leaf
+  | Tree.Avl.Node l b r h =>
       match cmp a b with
       | Comparison.Lt => balance (insert cmp a l) b r
-      | Comparison.Eq => AVL.Node l b r h
+      | Comparison.Eq => Tree.Avl.Node l b r h
       | Comparison.Gt => balance l b (insert cmp a r)
       end
   end.
@@ -276,11 +2027,11 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AV
  * [Ordered] tree the first element is the smallest, by
  * [extraction.minimality].
  *)
-(* [forall {A : Type}, AVL A -> Option (Product A (AVL A))] *)
-Fixpoint pop {A : Type} (t : AVL A) : Option (Product A (AVL A)) :=
+(* [forall {A : Type}, Avl A -> Option (Product A (Avl A))] *)
+Fixpoint pop {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
   match t with
-  | AVL.Leaf         => None
-  | AVL.Node l a r _ =>
+  | Tree.Avl.Leaf         => None
+  | Tree.Avl.Node l a r _ =>
       match pop l with
       | None                             => Some (Product.introduction a r)
       | Some (Product.introduction m l') => Some (Product.introduction m (balance l' a r))
@@ -291,8 +2042,8 @@ Fixpoint pop {A : Type} (t : AVL A) : Option (Product A (AVL A)) :=
  * element of [r] becomes the root, the one element that may stand between
  * the two.
  *)
-(* [forall {A : Type}, AVL A -> AVL A -> AVL A] *)
-Definition join := fun {A : Type} (l : AVL A) (r : AVL A) .
+(* [forall {A : Type}, Avl A -> Avl A -> Avl A] *)
+Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
   match pop r with
   | None                             => l
   | Some (Product.introduction m r') => balance l m r'
@@ -302,11 +2053,11 @@ Definition join := fun {A : Type} (l : AVL A) (r : AVL A) .
  * the node goes and its two subtrees are joined; each node on the way back
  * up is rebalanced.
  *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> AVL A -> AVL A] *)
-Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AVL A :=
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Avl A] *)
+Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Avl A :=
   match t with
-  | AVL.Leaf         => AVL.Leaf
-  | AVL.Node l b r _ =>
+  | Tree.Avl.Leaf         => Tree.Avl.Leaf
+  | Tree.Avl.Node l b r _ =>
       match cmp a b with
       | Comparison.Lt => balance (remove cmp a l) b r
       | Comparison.Eq => join l r
@@ -317,18 +2068,18 @@ Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A) : AV
 (* [map] applies [f] to every element and keeps the shape and the stored
  * heights.
  *)
-(* [forall {A : Type} {B : Type}, (A -> B) -> AVL A -> AVL B] *)
-Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : AVL A) : AVL B :=
+(* [forall {A : Type} {B : Type}, (A -> B) -> Avl A -> Avl B] *)
+Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Avl A) : Avl B :=
   match t with
-  | AVL.Leaf         => AVL.Leaf
-  | AVL.Node l a r h => AVL.Node (map f l) (f a) (map f r) h
+  | Tree.Avl.Leaf         => Tree.Avl.Leaf
+  | Tree.Avl.Node l a r h => Tree.Avl.Node (map f l) (f a) (map f r) h
   end.
 
 Module construction. (* construction *)
 
 (* construction.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (node l a r).
 Proof.
   intros A l a r ml mr.
@@ -343,10 +2094,10 @@ Module measurement. (* measurement *)
 
 (* measurement.specification *)
 Theorem specification
-  : forall {A : Type} (t : AVL A), Measured t -> height t = BinaryTree.height (convert.into.tree t).
+  : forall {A : Type} (t : Avl A), Measured t -> height t = Tree.Binary.height (convert.into.tree t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intro m.
     simpl in |- *.
     quod idem est.
@@ -363,10 +2114,10 @@ Qed.
 
 (* measurement.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : AVL A), Assert (is_measured t) <-> Measured t.
+  : forall {A : Type} (t : Avl A), Assert (is_measured t) <-> Measured t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
     ipso (Biconditional.reflexivity _).
   - simpl in |- *.
@@ -403,7 +2154,7 @@ Module equilibrium. (* equilibrium *)
 
 (* equilibrium.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : AVL A), Assert (is_balanced t) <-> Balanced t.
+  : forall {A : Type} (t : Avl A), Assert (is_balanced t) <-> Balanced t.
 Proof.
   intros A t.
   lemma equation
@@ -415,7 +2166,7 @@ Proof.
         (Assert.specification (Nat0.eq &m &n))
         (Comparable.comparison.equality.reflection &m &n)).
   }
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
     ipso (Biconditional.reflexivity _).
   - simpl in |- *.
@@ -491,10 +2242,10 @@ Module order. (* order *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (t : AVL A), Assert (is_ordered cmp t) <-> Ordered lt t.
+      forall (t : Avl A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
-  ipso (BST.order.reflection &C (convert.into.tree &t)).
+  ipso (Tree.Bst.order.reflection &C (convert.into.tree &t)).
 Qed.
 
 End order. (* order *)
@@ -505,7 +2256,7 @@ Module validity. (* validity *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (t : AVL A),
+      forall (t : Avl A),
         Assert (is_valid cmp t) <-> Measured t /\ Balanced t /\ Ordered lt t.
 Proof.
   intros A cmp lt C t.
@@ -540,13 +2291,13 @@ Module search. (* search *)
 Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : AVL A),
-        Ordered lt t -> (contains cmp a t = true <-> BinaryTree.Contains a (convert.into.tree t)).
+      forall (a : A) (t : Avl A),
+        Ordered lt t -> (contains cmp a t = true <-> Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A cmp lt C a t.
-  lemma same : contains &cmp &a &t = BST.contains &cmp &a (convert.into.tree &t).
+  lemma same : contains &cmp &a &t = Tree.Bst.contains &cmp &a (convert.into.tree &t).
   {
-    match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+    match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
     - simpl in |- *.
       quod idem est.
     - simpl in |- *.
@@ -557,7 +2308,7 @@ Proof.
   }
   intro o.
   leibniz &same in |- *.
-  ipso (BST.search.specification &C &a (convert.into.tree &t) &o).
+  ipso (Tree.Bst.search.specification &C &a (convert.into.tree &t) &o).
 Qed.
 
 End search. (* search *)
@@ -567,14 +2318,14 @@ Module rotation. (* rotation *)
 Module right. (* rotation.right *)
 
 (* A rotation keeps the elements in their order from left to right, so the
- * two lists [BinaryTree.convert.into.list] reads are the same; [membership] and [size]
+ * two lists [Tree.Binary.convert.into.list] reads are the same; [membership] and [size]
  * both go through them.
  *)
 (* rotation.right.sequence *)
 Lemma sequence
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.convert.into.list (convert.into.tree (rotate.right l a r))
-      = BinaryTree.convert.into.list (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Tree.Binary.convert.into.list (convert.into.tree (rotate.right l a r))
+      = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   simpl rotate.right in |- *.
@@ -589,28 +2340,28 @@ Proof.
         simpl in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.convert.into.list (convert.into.tree &ll))
-            (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &lrl)))
+            (Tree.Binary.convert.into.list (convert.into.tree &ll))
+            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lrl)))
             (List.Cons &d
               (List.concat
-                (BinaryTree.convert.into.list (convert.into.tree &lrr))
-                (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))))
+                (Tree.Binary.convert.into.list (convert.into.tree &lrr))
+                (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))))
           in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.convert.into.list (convert.into.tree &ll))
+            (Tree.Binary.convert.into.list (convert.into.tree &ll))
             (List.Cons &c
               (List.concat
-                (BinaryTree.convert.into.list (convert.into.tree &lrl))
-                (List.Cons &d (BinaryTree.convert.into.list (convert.into.tree &lrr)))))
-            (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))
+                (Tree.Binary.convert.into.list (convert.into.tree &lrl))
+                (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))))
+            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
           in |- *.
         simpl in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.convert.into.list (convert.into.tree &lrl))
-            (List.Cons &d (BinaryTree.convert.into.list (convert.into.tree &lrr)))
-            (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))
+            (Tree.Binary.convert.into.list (convert.into.tree &lrl))
+            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
+            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
           in |- *.
         simpl in |- *.
         quod idem est.
@@ -618,9 +2369,9 @@ Proof.
       simpl in |- *.
       leibniz
         (List.concatenation.associativity
-          (BinaryTree.convert.into.list (convert.into.tree &ll))
-          (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &lr)))
-          (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))
+          (Tree.Binary.convert.into.list (convert.into.tree &ll))
+          (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
+          (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -628,26 +2379,26 @@ Qed.
 
 (* rotation.right.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (convert.into.tree (rotate.right l a r))
-      <-> BinaryTree.Contains b (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
+      Tree.Binary.Contains b (convert.into.tree (rotate.right l a r))
+      <-> Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  let proof here := BinaryTree.conversion.membership &b (convert.into.tree (rotate.right &l &a &r)).
-  let proof there := BinaryTree.conversion.membership &b (convert.into.tree (node &l &a &r)).
+  let proof here := Tree.Binary.conversion.membership &b (convert.into.tree (rotate.right &l &a &r)).
+  let proof there := Tree.Binary.conversion.membership &b (convert.into.tree (node &l &a &r)).
   leibniz (rotation.right.sequence &l &a &r) in &here.
   ipso (Biconditional.transitivity &here (Biconditional.symmetry &there)).
 Qed.
 
 (* rotation.right.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (convert.into.tree (rotate.right l a r)) = BinaryTree.size (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Tree.Binary.size (convert.into.tree (rotate.right l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   leibniz
-    <- (BinaryTree.conversion.size (convert.into.tree (rotate.right &l &a &r))),
-    <- (BinaryTree.conversion.size (convert.into.tree (node &l &a &r)))
+    <- (Tree.Binary.conversion.size (convert.into.tree (rotate.right &l &a &r))),
+    <- (Tree.Binary.conversion.size (convert.into.tree (node &l &a &r)))
     in |- *.
   leibniz (rotation.right.sequence &l &a &r) in |- *.
   quod idem est.
@@ -660,7 +2411,7 @@ Qed.
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : AVL A) (a : A) (r : AVL A),
+      forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (rotate.right l a r).
 Proof.
   intros A lt tr l a r o.
@@ -693,10 +2444,10 @@ Proof.
         match &d1 with | dlrr d2 end.
         match &d2 with | olrl olrr end.
         let proof dll
-          := BinaryTree.quantification.all.monotonicity
+          := Tree.Binary.quantification.all.monotonicity
               (fun (x : &A) (h : &lt x &c) . &tr x &c &d h &cd) &cll.
         let proof dr
-          := BinaryTree.quantification.all.monotonicity
+          := Tree.Binary.quantification.all.monotonicity
               (fun (x : &A) (h : &lt &a x) . &tr &d &a x &da h) &above.
         simpl node in |- *.
         simpl in |- *.
@@ -706,7 +2457,7 @@ Proof.
               (conjoin (conjoin &cll, (conjoin &clrl, (conjoin &oll, &olrl))),
                 (conjoin &blrr, (conjoin &above, (conjoin &olrr, &ordr)))))).
     + let proof cr
-        := BinaryTree.quantification.all.monotonicity
+        := Tree.Binary.quantification.all.monotonicity
             (fun (x : &A) (h : &lt &a x) . &tr &c &a x &ca h) &above.
       simpl node in |- *.
       simpl in |- *.
@@ -718,7 +2469,7 @@ Qed.
 
 (* rotation.right.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (rotate.right l a r).
 Proof.
   intros A l a r ml mr.
@@ -747,7 +2498,7 @@ Qed.
  *)
 (* rotation.right.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> Balanced r ->
       height l = ++ (++ (height r)) -> Balanced (rotate.right l a r).
 Proof.
@@ -916,7 +2667,7 @@ Qed.
  *)
 (* rotation.right.growth *)
 Theorem growth
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> height l = ++ (++ (height r)) ->
       height (rotate.right l a r) = height l \/ height (rotate.right l a r) = ++ (height l).
 Proof.
@@ -1087,9 +2838,9 @@ Module left. (* rotation.left *)
 
 (* rotation.left.sequence *)
 Lemma sequence
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.convert.into.list (convert.into.tree (rotate.left l a r))
-      = BinaryTree.convert.into.list (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Tree.Binary.convert.into.list (convert.into.tree (rotate.left l a r))
+      = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   simpl rotate.left in |- *.
@@ -1104,18 +2855,18 @@ Proof.
         simpl in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.convert.into.list (convert.into.tree &l))
-            (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &rll)))
+            (Tree.Binary.convert.into.list (convert.into.tree &l))
+            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rll)))
             (List.Cons &d
               (List.concat
-                (BinaryTree.convert.into.list (convert.into.tree &rlr))
-                (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &rr))))))
+                (Tree.Binary.convert.into.list (convert.into.tree &rlr))
+                (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))))
           in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.convert.into.list (convert.into.tree &rll))
-            (List.Cons &d (BinaryTree.convert.into.list (convert.into.tree &rlr)))
-            (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &rr))))
+            (Tree.Binary.convert.into.list (convert.into.tree &rll))
+            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
+            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
           in |- *.
         simpl in |- *.
         quod idem est.
@@ -1123,9 +2874,9 @@ Proof.
       simpl in |- *.
       leibniz
         (List.concatenation.associativity
-          (BinaryTree.convert.into.list (convert.into.tree &l))
-          (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &rl)))
-          (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &rr))))
+          (Tree.Binary.convert.into.list (convert.into.tree &l))
+          (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
+          (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -1133,26 +2884,26 @@ Qed.
 
 (* rotation.left.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (convert.into.tree (rotate.left l a r))
-      <-> BinaryTree.Contains b (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
+      Tree.Binary.Contains b (convert.into.tree (rotate.left l a r))
+      <-> Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  let proof here := BinaryTree.conversion.membership &b (convert.into.tree (rotate.left &l &a &r)).
-  let proof there := BinaryTree.conversion.membership &b (convert.into.tree (node &l &a &r)).
+  let proof here := Tree.Binary.conversion.membership &b (convert.into.tree (rotate.left &l &a &r)).
+  let proof there := Tree.Binary.conversion.membership &b (convert.into.tree (node &l &a &r)).
   leibniz (rotation.left.sequence &l &a &r) in &here.
   ipso (Biconditional.transitivity &here (Biconditional.symmetry &there)).
 Qed.
 
 (* rotation.left.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (convert.into.tree (rotate.left l a r)) = BinaryTree.size (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Tree.Binary.size (convert.into.tree (rotate.left l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   leibniz
-    <- (BinaryTree.conversion.size (convert.into.tree (rotate.left &l &a &r))),
-    <- (BinaryTree.conversion.size (convert.into.tree (node &l &a &r)))
+    <- (Tree.Binary.conversion.size (convert.into.tree (rotate.left &l &a &r))),
+    <- (Tree.Binary.conversion.size (convert.into.tree (node &l &a &r)))
     in |- *.
   leibniz (rotation.left.sequence &l &a &r) in |- *.
   quod idem est.
@@ -1162,7 +2913,7 @@ Qed.
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : AVL A) (a : A) (r : AVL A),
+      forall (l : Avl A) (a : A) (r : Avl A),
         Ordered lt (node l a r) -> Ordered lt (rotate.left l a r).
 Proof.
   intros A lt tr l a r o.
@@ -1195,10 +2946,10 @@ Proof.
         match &d1 with | drlr d2 end.
         match &d2 with | orll orlr end.
         let proof dl
-          := BinaryTree.quantification.all.monotonicity
+          := Tree.Binary.quantification.all.monotonicity
               (fun (x : &A) (h : &lt x &a) . &tr x &a &d h &ad) &below.
         let proof drr
-          := BinaryTree.quantification.all.monotonicity
+          := Tree.Binary.quantification.all.monotonicity
               (fun (x : &A) (h : &lt &c x) . &tr &d &c x &dc h) &crr.
         simpl node in |- *.
         simpl in |- *.
@@ -1208,7 +2959,7 @@ Proof.
               (conjoin (conjoin &below, (conjoin &arll, (conjoin &ordl, &orll))),
                 (conjoin &crlr, (conjoin &crr, (conjoin &orlr, &orr)))))).
     + let proof cl
-        := BinaryTree.quantification.all.monotonicity
+        := Tree.Binary.quantification.all.monotonicity
             (fun (x : &A) (h : &lt x &a) . &tr x &a &c h &ac) &below.
       simpl node in |- *.
       simpl in |- *.
@@ -1220,7 +2971,7 @@ Qed.
 
 (* rotation.left.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (rotate.left l a r).
 Proof.
   intros A l a r ml mr.
@@ -1245,7 +2996,7 @@ Qed.
 
 (* rotation.left.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced l -> Balanced r ->
       height r = ++ (++ (height l)) -> Balanced (rotate.left l a r).
 Proof.
@@ -1414,7 +3165,7 @@ Qed.
 
 (* rotation.left.growth *)
 Theorem growth
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced r -> height r = ++ (++ (height l)) ->
       height (rotate.left l a r) = height r \/ height (rotate.left l a r) = ++ (height r).
 Proof.
@@ -1587,7 +3338,7 @@ Module balancing. (* balancing *)
 
 (* balancing.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (balance l a r).
 Proof.
   intros A l a r ml mr.
@@ -1604,7 +3355,7 @@ Qed.
  *)
 (* balancing.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r
         \/ height l = ++ (height r)
@@ -1657,12 +3408,12 @@ Qed.
 
 (* balancing.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (convert.into.tree (AVL.balance l a r))
-      <-> BinaryTree.Contains b (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
+      Tree.Binary.Contains b (convert.into.tree (Tree.Avl.balance l a r))
+      <-> Tree.Binary.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  simpl AVL.balance in |- *.
+  simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.membership &l &a &r &b).
   - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
@@ -1674,11 +3425,11 @@ Qed.
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (l : AVL A) (a : A) (r : AVL A),
-        Ordered lt (node l a r) -> Ordered lt (AVL.balance l a r).
+      forall (l : Avl A) (a : A) (r : Avl A),
+        Ordered lt (node l a r) -> Ordered lt (Tree.Avl.balance l a r).
 Proof.
   intros A lt tr l a r o.
-  simpl AVL.balance in |- *.
+  simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.order &tr &l &a &r &o).
   - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
@@ -1688,11 +3439,11 @@ Qed.
 
 (* balancing.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (convert.into.tree (AVL.balance l a r)) = BinaryTree.size (convert.into.tree (node l a r)).
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
+      Tree.Binary.size (convert.into.tree (Tree.Avl.balance l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  simpl AVL.balance in |- *.
+  simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.size &l &a &r).
   - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
@@ -1708,15 +3459,15 @@ Module shrinkage. (* balancing.shrinkage *)
  *)
 (* balancing.shrinkage.left *)
 Lemma left
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (h : Nat0),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (h : Nat0),
       Measured r -> Balanced r ->
       h = height r \/ h = ++ (height r) \/ height r = ++ h ->
       height l = h \/ ++ (height l) = h ->
-      height (AVL.balance l a r) = ++ (Nat0.max h (height r))
-      \/ ++ (height (AVL.balance l a r)) = ++ (Nat0.max h (height r)).
+      height (Tree.Avl.balance l a r) = ++ (Nat0.max h (height r))
+      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Nat0.max h (height r)).
 Proof.
   intros A l a r h mr br rel g.
-  simpl AVL.balance in |- *.
+  simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
       (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
@@ -1875,15 +3626,15 @@ Qed.
 (* The mirror of [balancing.shrinkage.left], for the right subtree. *)
 (* balancing.shrinkage.right *)
 Lemma right
-  : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (h : Nat0),
+  : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (h : Nat0),
       Measured l -> Balanced l ->
       height l = h \/ height l = ++ h \/ h = ++ (height l) ->
       height r = h \/ ++ (height r) = h ->
-      height (AVL.balance l a r) = ++ (Nat0.max (height l) h)
-      \/ ++ (height (AVL.balance l a r)) = ++ (Nat0.max (height l) h).
+      height (Tree.Avl.balance l a r) = ++ (Nat0.max (height l) h)
+      \/ ++ (height (Tree.Avl.balance l a r)) = ++ (Nat0.max (height l) h).
 Proof.
   intros A l a r h ml bl rel g.
-  simpl AVL.balance in |- *.
+  simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
       (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
@@ -2049,12 +3800,12 @@ Module insertion. (* insertion *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (b : A) (t : AVL A),
-        BinaryTree.Contains b (convert.into.tree (insert cmp a t))
-        <-> b = a \/ BinaryTree.Contains b (convert.into.tree t).
+      forall (a : A) (b : A) (t : Avl A),
+        Tree.Binary.Contains b (convert.into.tree (insert cmp a t))
+        <-> b = a \/ Tree.Binary.Contains b (convert.into.tree t).
 Proof.
   intros A cmp lt C a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
   - simpl in |- *.
     divide et impera.
     + intro h.
@@ -2073,13 +3824,13 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (convert.into.tree (insert &cmp &a &l))
+        : (Tree.Binary.Contains &b (convert.into.tree (insert &cmp &a &l))
             \/ &b = &c
-            \/ BinaryTree.Contains &b (convert.into.tree &r))
+            \/ Tree.Binary.Contains &b (convert.into.tree &r))
           <-> &b = &a
-            \/ BinaryTree.Contains &b (convert.into.tree &l)
+            \/ Tree.Binary.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (convert.into.tree &r).
+            \/ Tree.Binary.Contains &b (convert.into.tree &r).
       {
         divide et impera.
         - intro h.
@@ -2114,13 +3865,13 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (convert.into.tree &l)
+        : (Tree.Binary.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (convert.into.tree (insert &cmp &a &r)))
+            \/ Tree.Binary.Contains &b (convert.into.tree (insert &cmp &a &r)))
           <-> &b = &a
-            \/ BinaryTree.Contains &b (convert.into.tree &l)
+            \/ Tree.Binary.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (convert.into.tree &r).
+            \/ Tree.Binary.Contains &b (convert.into.tree &r).
       {
         divide et impera.
         - intro h.
@@ -2150,13 +3901,13 @@ Module preservation. (* insertion.preservation *)
 
 (* insertion.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Measured (insert cmp a t).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro m.
-    ipso (construction.measurement AVL.Leaf &a AVL.Leaf I I).
+    ipso (construction.measurement Tree.Avl.Leaf &a Tree.Avl.Leaf I I).
   - intro m.
     let proof m0 := simpl &m.
     match &m0 with | _ m' end.
@@ -2174,10 +3925,10 @@ Qed.
 Theorem order
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : AVL A), Ordered lt t -> Ordered lt (insert cmp a t).
+      forall (a : A) (t : Avl A), Ordered lt t -> Ordered lt (insert cmp a t).
 Proof.
   intros A cmp lt C a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intro o.
     simpl Ordered in |- *.
     simpl in |- *.
@@ -2195,7 +3946,7 @@ Proof.
     + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
       modus ponens &IHl, &ordl |- kept.
       lemma each
-        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (insert &cmp &a &l)) -> &lt x &b.
+        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &cmp &a &l)) -> &lt x &b.
       {
         intros x m.
         modus aequans (insertion.membership &C &a &x &l), &m |- w.
@@ -2203,13 +3954,13 @@ Proof.
         - leibniz &e in |- *.
           ipso &ab.
         - modus aequans
-            (BinaryTree.quantification.all.specification (fun (y : &A) . &lt y &b) (convert.into.tree &l)),
+            (Tree.Binary.quantification.all.specification (fun (y : &A) . &lt y &b) (convert.into.tree &l)),
             &below
             |- under.
           ipso (&under &x &m').
       }
       modus aequans
-        (BinaryTree.quantification.all.specification
+        (Tree.Binary.quantification.all.specification
           (fun (y : &A) . &lt y &b) (convert.into.tree (insert &cmp &a &l))),
         &each
         |- inserted.
@@ -2229,7 +3980,7 @@ Proof.
         (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
       modus ponens &IHr, &ordr |- kept.
       lemma each
-        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (insert &cmp &a &r)) -> &lt &b x.
+        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &cmp &a &r)) -> &lt &b x.
       {
         intros x m.
         modus aequans (insertion.membership &C &a &x &r), &m |- w.
@@ -2237,13 +3988,13 @@ Proof.
         - leibniz &e in |- *.
           ipso &ba.
         - modus aequans
-            (BinaryTree.quantification.all.specification (fun (y : &A) . &lt &b y) (convert.into.tree &r)),
+            (Tree.Binary.quantification.all.specification (fun (y : &A) . &lt &b y) (convert.into.tree &r)),
             &above
             |- over.
           ipso (&over &x &m').
       }
       modus aequans
-        (BinaryTree.quantification.all.specification
+        (Tree.Binary.quantification.all.specification
           (fun (y : &A) . &lt &b y) (convert.into.tree (insert &cmp &a &r))),
         &each
         |- inserted.
@@ -2266,13 +4017,13 @@ Qed.
  *)
 (* insertion.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (insert cmp a t)
         /\ (height (insert cmp a t) = height t \/ height (insert cmp a t) = ++ (height t)).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - intros m bt.
     simpl in |- *.
     ipso
@@ -2687,7 +4438,7 @@ Qed.
 
 (* insertion.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t -> Balanced (insert cmp a t).
 Proof.
   intros A cmp a t m bt.
@@ -2699,7 +4450,7 @@ End preservation. (* insertion.preservation *)
 
 (* insertion.growth *)
 Theorem growth
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
       height (insert cmp a t) = height t \/ height (insert cmp a t) = ++ (height t).
 Proof.
@@ -2715,12 +4466,12 @@ Module size. (* insertion.size *)
 
 (* insertion.size.growth *)
 Theorem growth
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = false ->
-      BinaryTree.size (convert.into.tree (insert cmp a t)) = ++ (BinaryTree.size (convert.into.tree t)).
+      Tree.Binary.size (convert.into.tree (insert cmp a t)) = ++ (Tree.Binary.size (convert.into.tree t)).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     simpl in |- *.
     quod idem est.
@@ -2732,14 +4483,14 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &l))) in |- *.
+      leibniz (Nat0.increment.specification (Tree.Binary.size (convert.into.tree &l))) in |- *.
       leibniz
         (Nat0.addition.associativity
-          1 (BinaryTree.size (convert.into.tree &l)) (BinaryTree.size (convert.into.tree &r)))
+          1 (Tree.Binary.size (convert.into.tree &l)) (Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree &r)))
+            (Tree.Binary.size (convert.into.tree &l) + Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -2747,26 +4498,26 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHr &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &r))) in |- *.
+      leibniz (Nat0.increment.specification (Tree.Binary.size (convert.into.tree &r))) in |- *.
       leibniz
         (Nat0.addition.left.commutativity
-          (BinaryTree.size (convert.into.tree &l)) 1 (BinaryTree.size (convert.into.tree &r)))
+          (Tree.Binary.size (convert.into.tree &l)) 1 (Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree &r)))
+            (Tree.Binary.size (convert.into.tree &l) + Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
 Qed.
 
 (* insertion.size.invariance *)
 Theorem invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = true ->
-      BinaryTree.size (convert.into.tree (insert cmp a t)) = BinaryTree.size (convert.into.tree t).
+      Tree.Binary.size (convert.into.tree (insert cmp a t)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     simpl in &e.
     ex &e quodlibet.
@@ -2798,7 +4549,7 @@ Module absence. (* extraction.absence *)
 
 (* extraction.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : AVL A), pop t = None <-> t = AVL.Leaf.
+  : forall {A : Type} (t : Avl A), pop t = None <-> t = Tree.Avl.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -2825,13 +4576,13 @@ End absence. (* extraction.absence *)
  *)
 (* extraction.membership *)
 Theorem membership
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
+  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       pop t = Some (Product.introduction m rest) ->
       forall (b : A),
-        BinaryTree.Contains b (convert.into.tree t) <-> b = m \/ BinaryTree.Contains b (convert.into.tree rest).
+        Tree.Binary.Contains b (convert.into.tree t) <-> b = m \/ Tree.Binary.Contains b (convert.into.tree rest).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
   - intros m rest e b.
     simpl in &e.
     ex &e quodlibet.
@@ -2888,12 +4639,12 @@ Qed.
 Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (t : AVL A) (m : A) (rest : AVL A),
+      forall (t : Avl A) (m : A) (rest : Avl A),
         Ordered lt t -> pop t = Some (Product.introduction m rest) ->
-        BinaryTree.All (fun (b : A) . lt m b) (convert.into.tree rest).
+        Tree.Binary.All (fun (b : A) . lt m b) (convert.into.tree rest).
 Proof.
   intros A lt transitive t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest o e.
     simpl in &e.
     ex &e quodlibet.
@@ -2918,7 +4669,7 @@ Proof.
       leibniz <- &mm, <- &nr in |- *.
       let proof smaller
         := &IHl &m' &l' &lower (refl (Some (Product.introduction &m' &l'))).
-      lemma inside : BinaryTree.Contains &m' (convert.into.tree &l).
+      lemma inside : Tree.Binary.Contains &m' (convert.into.tree &l).
       {
         modus aequans
           (extraction.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
@@ -2926,36 +4677,36 @@ Proof.
         ipso &member.
       }
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
+        (Tree.Binary.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
         |- each.
       let proof ma : &lt &m' &a := &each &m' &inside.
-      lemma beyond : BinaryTree.All (fun (b : &A) . &lt &m' b) (convert.into.tree &r).
+      lemma beyond : Tree.Binary.All (fun (b : &A) . &lt &m' b) (convert.into.tree &r).
       {
         ipso
-          (BinaryTree.quantification.all.monotonicity
+          (Tree.Binary.quantification.all.monotonicity
             (fun (b : &A) (ab : &lt &a b) . &transitive &m' &a b &ma ab) &above).
       }
-      lemma whole : BinaryTree.All (fun (b : &A) . &lt &m' b) (convert.into.tree (node &l' &a &r)).
+      lemma whole : Tree.Binary.All (fun (b : &A) . &lt &m' b) (convert.into.tree (node &l' &a &r)).
       {
         simpl node in |- *.
         simpl in |- *.
         ipso (conjoin &smaller, (conjoin &ma, &beyond)).
       }
       modus aequans
-        (BinaryTree.quantification.all.specification
+        (Tree.Binary.quantification.all.specification
           (fun (b : &A) . &lt &m' b) (convert.into.tree (node &l' &a &r))),
         &whole
         |- every.
       lemma moved
-        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (balance &l' &a &r)) -> &lt &m' x.
+        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (balance &l' &a &r)) -> &lt &m' x.
       {
         intros x member.
         modus aequans (balancing.membership &l' &a &r &x), &member |- there.
         ipso (&every &x &there).
       }
       modus aequans
-        (BinaryTree.quantification.all.specification
+        (Tree.Binary.quantification.all.specification
           (fun (b : &A) . &lt &m' b) (convert.into.tree (balance &l' &a &r))),
         &moved
         |- done.
@@ -2969,11 +4720,11 @@ Module preservation. (* extraction.preservation *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (t : AVL A) (m : A) (rest : AVL A),
+      forall (t : Avl A) (m : A) (rest : Avl A),
         Ordered lt t -> pop t = Some (Product.introduction m rest) -> Ordered lt rest.
 Proof.
   intros A lt transitive t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest o e.
     simpl in &e.
     ex &e quodlibet.
@@ -2996,10 +4747,10 @@ Proof.
       let proof kept
         := &IHl &m' &l' &lower (refl (Some (Product.introduction &m' &l'))).
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
+        (Tree.Binary.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
         |- each.
-      lemma every : forall (x : &A), BinaryTree.Contains x (convert.into.tree &l') -> &lt x &a.
+      lemma every : forall (x : &A), Tree.Binary.Contains x (convert.into.tree &l') -> &lt x &a.
       {
         intros x member.
         modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member)
@@ -3007,7 +4758,7 @@ Proof.
         ipso (&each &x &inside).
       }
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l')),
+        (Tree.Binary.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l')),
         &every
         |- smaller.
       lemma on : Ordered &lt (node &l' &a &r).
@@ -3021,11 +4772,11 @@ Qed.
 
 (* extraction.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
+  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> pop t = Some (Product.introduction m rest) -> Measured rest.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest mt e.
     simpl in &e.
     ex &e quodlibet.
@@ -3054,12 +4805,12 @@ Qed.
  *)
 (* extraction.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
+  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
       Balanced rest /\ (height rest = height t \/ ++ (height rest) = height t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intros m rest mt bt e.
     simpl in &e.
     ex &e quodlibet.
@@ -3080,7 +4831,7 @@ Proof.
       * ipso &br.
       * leibniz &e in |- *.
         leibniz &empty in |- *.
-        let proof z : height (@AVL.Leaf &A) = Nat0.Zero := refl _.
+        let proof z : height (@Tree.Avl.Leaf &A) = Nat0.Zero := refl _.
         leibniz &z in |- *.
         leibniz (Nat0.maximum.left.identity (height &r)) in |- *.
         ipso (disjoin _, (refl _)).
@@ -3121,7 +4872,7 @@ Qed.
 
 (* extraction.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
+  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
       Balanced rest.
 Proof.
@@ -3134,7 +4885,7 @@ End preservation. (* extraction.preservation *)
 
 (* extraction.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
+  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
       height rest = height t \/ ++ (height rest) = height t.
 Proof.
@@ -3145,12 +4896,12 @@ Qed.
 
 (* extraction.size *)
 Theorem size
-  : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
+  : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       pop t = Some (Product.introduction m rest) ->
-      ++ (BinaryTree.size (convert.into.tree rest)) = BinaryTree.size (convert.into.tree t).
+      ++ (Tree.Binary.size (convert.into.tree rest)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
   - intros m rest e.
     simpl in &e.
     ex &e quodlibet.
@@ -3172,14 +4923,14 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- &spec in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &l'))) in |- *.
+      leibniz (Nat0.increment.specification (Tree.Binary.size (convert.into.tree &l'))) in |- *.
       leibniz
         (Nat0.addition.associativity
-          1 (BinaryTree.size (convert.into.tree &l')) (BinaryTree.size (convert.into.tree &r)))
+          1 (Tree.Binary.size (convert.into.tree &l')) (Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (convert.into.tree &l') + BinaryTree.size (convert.into.tree &r)))
+            (Tree.Binary.size (convert.into.tree &l') + Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
 Qed.
@@ -3190,9 +4941,9 @@ Module joining. (* joining *)
 
 (* joining.membership *)
 Theorem membership
-  : forall {A : Type} (l : AVL A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (convert.into.tree (join l r))
-      <-> BinaryTree.Contains b (convert.into.tree l) \/ BinaryTree.Contains b (convert.into.tree r).
+  : forall {A : Type} (l : Avl A) (r : Avl A) (b : A),
+      Tree.Binary.Contains b (convert.into.tree (join l r))
+      <-> Tree.Binary.Contains b (convert.into.tree l) \/ Tree.Binary.Contains b (convert.into.tree r).
 Proof.
   intros A l r b.
   simpl join in |- *.
@@ -3229,9 +4980,9 @@ Qed.
 
 (* joining.size *)
 Theorem size
-  : forall {A : Type} (l : AVL A) (r : AVL A),
-      BinaryTree.size (convert.into.tree (join l r))
-      = BinaryTree.size (convert.into.tree l) + BinaryTree.size (convert.into.tree r).
+  : forall {A : Type} (l : Avl A) (r : Avl A),
+      Tree.Binary.size (convert.into.tree (join l r))
+      = Tree.Binary.size (convert.into.tree l) + Tree.Binary.size (convert.into.tree r).
 Proof.
   intros A l r.
   simpl join in |- *.
@@ -3239,7 +4990,7 @@ Proof.
   - modus aequans (extraction.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
     simpl in |- *.
-    match (Nat0.addition.identity (BinaryTree.size (convert.into.tree &l))) with | _ ri end.
+    match (Nat0.addition.identity (Tree.Binary.size (convert.into.tree &l))) with | _ ri end.
     leibniz &ri in |- *.
     quod idem est.
   - match &p with | m r' end.
@@ -3248,14 +4999,14 @@ Proof.
     simpl node in |- *.
     simpl in |- *.
     leibniz <- &spec in |- *.
-    leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &r'))) in |- *.
+    leibniz (Nat0.increment.specification (Tree.Binary.size (convert.into.tree &r'))) in |- *.
     leibniz
       (Nat0.addition.left.commutativity
-        (BinaryTree.size (convert.into.tree &l)) 1 (BinaryTree.size (convert.into.tree &r')))
+        (Tree.Binary.size (convert.into.tree &l)) 1 (Tree.Binary.size (convert.into.tree &r')))
       in |- *.
     leibniz
       <- (Nat0.increment.specification
-          (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree &r')))
+          (Tree.Binary.size (convert.into.tree &l) + Tree.Binary.size (convert.into.tree &r')))
       in |- *.
     quod idem est.
 Qed.
@@ -3269,9 +5020,9 @@ Module preservation. (* joining.preservation *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
-      forall (b : A) (l : AVL A) (r : AVL A),
-        BinaryTree.All (fun (x : A) . lt x b) (convert.into.tree l) ->
-        BinaryTree.All (fun (x : A) . lt b x) (convert.into.tree r) ->
+      forall (b : A) (l : Avl A) (r : Avl A),
+        Tree.Binary.All (fun (x : A) . lt x b) (convert.into.tree l) ->
+        Tree.Binary.All (fun (x : A) . lt b x) (convert.into.tree r) ->
         Ordered lt l -> Ordered lt r -> Ordered lt (join l r).
 Proof.
   intros A lt transitive b l r below above lower upper.
@@ -3279,7 +5030,7 @@ Proof.
   match (pop &r) with | None | Some p end |- found.
   - ipso &lower.
   - match &p with | m r' end.
-    lemma inside : BinaryTree.Contains &m (convert.into.tree &r).
+    lemma inside : Tree.Binary.Contains &m (convert.into.tree &r).
     {
       modus aequans
         (extraction.membership &r &m &r' &found &m), (disjoin (refl &m), _)
@@ -3287,14 +5038,14 @@ Proof.
       ipso &member.
     }
     modus aequans
-      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &b x) (convert.into.tree &r)),
+      (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &b x) (convert.into.tree &r)),
       &above
       |- each.
     let proof bm : &lt &b &m := &each &m &inside.
-    lemma smaller : BinaryTree.All (fun (x : &A) . &lt x &m) (convert.into.tree &l).
+    lemma smaller : Tree.Binary.All (fun (x : &A) . &lt x &m) (convert.into.tree &l).
     {
       ipso
-        (BinaryTree.quantification.all.monotonicity
+        (Tree.Binary.quantification.all.monotonicity
           (fun (x : &A) (xb : &lt x &b) . &transitive x &b &m xb &bm) &below).
     }
     let proof larger := extraction.minimality &transitive &r &m &r' &upper &found.
@@ -3310,7 +5061,7 @@ Qed.
 
 (* joining.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (l : AVL A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Measured (join l r).
 Proof.
   intros A l r ml mr.
@@ -3328,7 +5079,7 @@ Qed.
  *)
 (* joining.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (l : AVL A) (r : AVL A),
+  : forall {A : Type} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r \/ height l = ++ (height r) \/ height r = ++ (height l) ->
       Balanced (join l r).
@@ -3375,13 +5126,13 @@ Module removal. (* removal *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (b : A) (t : AVL A),
+      forall (a : A) (b : A) (t : Avl A),
         Ordered lt t ->
-        (BinaryTree.Contains b (convert.into.tree (remove cmp a t))
-          <-> BinaryTree.Contains b (convert.into.tree t) /\ ~ (b = a)).
+        (Tree.Binary.Contains b (convert.into.tree (remove cmp a t))
+          <-> Tree.Binary.Contains b (convert.into.tree t) /\ ~ (b = a)).
 Proof.
   intros A cmp lt C a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
   - intro o.
     simpl in |- *.
     divide et impera.
@@ -3399,11 +5150,11 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     modus aequans
-      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) (convert.into.tree &l)),
+      (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt x &c) (convert.into.tree &l)),
       &below
       |- under.
     modus aequans
-      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) (convert.into.tree &r)),
+      (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &c x) (convert.into.tree &r)),
       &above
       |- over.
     simpl in |- *.
@@ -3414,12 +5165,12 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (convert.into.tree (remove &cmp &a &l))
+        : (Tree.Binary.Contains &b (convert.into.tree (remove &cmp &a &l))
             \/ &b = &c
-            \/ BinaryTree.Contains &b (convert.into.tree &r))
-          <-> (BinaryTree.Contains &b (convert.into.tree &l)
+            \/ Tree.Binary.Contains &b (convert.into.tree &r))
+          <-> (Tree.Binary.Contains &b (convert.into.tree &l)
                 \/ &b = &c
-                \/ BinaryTree.Contains &b (convert.into.tree &r))
+                \/ Tree.Binary.Contains &b (convert.into.tree &r))
               /\ ~ (&b = &a).
       {
         divide et impera.
@@ -3497,12 +5248,12 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (convert.into.tree &l)
+        : (Tree.Binary.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (convert.into.tree (remove &cmp &a &r)))
-          <-> (BinaryTree.Contains &b (convert.into.tree &l)
+            \/ Tree.Binary.Contains &b (convert.into.tree (remove &cmp &a &r)))
+          <-> (Tree.Binary.Contains &b (convert.into.tree &l)
                 \/ &b = &c
-                \/ BinaryTree.Contains &b (convert.into.tree &r))
+                \/ Tree.Binary.Contains &b (convert.into.tree &r))
               /\ ~ (&b = &a).
       {
         divide et impera.
@@ -3548,10 +5299,10 @@ Module preservation. (* removal.preservation *)
 Theorem order
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
-      forall (a : A) (t : AVL A), Ordered lt t -> Ordered lt (remove cmp a t).
+      forall (a : A) (t : Avl A), Ordered lt t -> Ordered lt (remove cmp a t).
 Proof.
   intros A cmp lt C a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
   - intro o.
     ipso I.
   - intro o.
@@ -3565,11 +5316,11 @@ Proof.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + modus ponens &IHl, &lower |- kept.
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) (convert.into.tree &l)),
+        (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt x &c) (convert.into.tree &l)),
         &below
         |- under.
       lemma every
-        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (remove &cmp &a &l)) -> &lt x &c.
+        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (remove &cmp &a &l)) -> &lt x &c.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &l &lower), &member |- both.
@@ -3577,7 +5328,7 @@ Proof.
         ipso (&under &x &inside).
       }
       modus aequans
-        (BinaryTree.quantification.all.specification
+        (Tree.Binary.quantification.all.specification
           (fun (x : &A) . &lt x &c) (convert.into.tree (remove &cmp &a &l))),
         &every
         |- smaller.
@@ -3598,11 +5349,11 @@ Proof.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + modus ponens &IHr, &upper |- kept.
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) (convert.into.tree &r)),
+        (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &c x) (convert.into.tree &r)),
         &above
         |- over.
       lemma every
-        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (remove &cmp &a &r)) -> &lt &c x.
+        : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (remove &cmp &a &r)) -> &lt &c x.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &r &upper), &member |- both.
@@ -3610,7 +5361,7 @@ Proof.
         ipso (&over &x &inside).
       }
       modus aequans
-        (BinaryTree.quantification.all.specification
+        (Tree.Binary.quantification.all.specification
           (fun (x : &A) . &lt &c x) (convert.into.tree (remove &cmp &a &r))),
         &every
         |- larger.
@@ -3628,11 +5379,11 @@ Qed.
 
 (* removal.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Measured (remove cmp a t).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
   - intro m.
     ipso I.
   - intro m.
@@ -3654,13 +5405,13 @@ Qed.
  *)
 (* removal.preservation.invariance *)
 Lemma invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
         Balanced (remove cmp a t)
         /\ (height (remove cmp a t) = height t \/ ++ (height (remove cmp a t)) = height t).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per Tree.Avl.induction.
   - intros mt bt.
     ipso (conjoin I, (disjoin (refl _), _)).
   - intros mt bt.
@@ -3710,7 +5461,7 @@ Proof.
         match (pop &r) with | None | Some p end |- found.
         -- modus aequans (extraction.absence.specification &r), &found |- empty.
           leibniz &empty in |- *.
-          let proof z : height (@AVL.Leaf &A) = Nat0.Zero := refl _.
+          let proof z : height (@Tree.Avl.Leaf &A) = Nat0.Zero := refl _.
           leibniz &z in |- *.
           leibniz (Nat0.maximum.right.identity (height &l)) in |- *.
           ipso (disjoin _, (refl _)).
@@ -3752,7 +5503,7 @@ Qed.
 
 (* removal.preservation.balance *)
 Theorem balance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t -> Balanced (remove cmp a t).
 Proof.
   intros A cmp a t m bt.
@@ -3764,7 +5515,7 @@ End preservation. (* removal.preservation *)
 
 (* removal.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
       height (remove cmp a t) = height t \/ ++ (height (remove cmp a t)) = height t.
 Proof.
@@ -3780,12 +5531,12 @@ Module size. (* removal.size *)
 
 (* removal.size.shrinkage *)
 Theorem shrinkage
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = true ->
-      ++ (BinaryTree.size (convert.into.tree (remove cmp a t))) = BinaryTree.size (convert.into.tree t).
+      ++ (Tree.Binary.size (convert.into.tree (remove cmp a t))) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     simpl in &e.
     ex &e quodlibet.
@@ -3797,15 +5548,15 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHl &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree (remove &cmp &a &l))))
+      leibniz (Nat0.increment.specification (Tree.Binary.size (convert.into.tree (remove &cmp &a &l))))
         in |- *.
       leibniz
         (Nat0.addition.associativity
-          1 (BinaryTree.size (convert.into.tree (remove &cmp &a &l))) (BinaryTree.size (convert.into.tree &r)))
+          1 (Tree.Binary.size (convert.into.tree (remove &cmp &a &l))) (Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (convert.into.tree (remove &cmp &a &l)) + BinaryTree.size (convert.into.tree &r)))
+            (Tree.Binary.size (convert.into.tree (remove &cmp &a &l)) + Tree.Binary.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
     + leibniz (joining.size &l &r) in |- *.
@@ -3814,27 +5565,27 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHr &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree (remove &cmp &a &r))))
+      leibniz (Nat0.increment.specification (Tree.Binary.size (convert.into.tree (remove &cmp &a &r))))
         in |- *.
       leibniz
         (Nat0.addition.left.commutativity
-          (BinaryTree.size (convert.into.tree &l)) 1 (BinaryTree.size (convert.into.tree (remove &cmp &a &r))))
+          (Tree.Binary.size (convert.into.tree &l)) 1 (Tree.Binary.size (convert.into.tree (remove &cmp &a &r))))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree (remove &cmp &a &r))))
+            (Tree.Binary.size (convert.into.tree &l) + Tree.Binary.size (convert.into.tree (remove &cmp &a &r))))
         in |- *.
       quod idem est.
 Qed.
 
 (* removal.size.invariance *)
 Theorem invariance
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = false ->
-      BinaryTree.size (convert.into.tree (remove cmp a t)) = BinaryTree.size (convert.into.tree t).
+      Tree.Binary.size (convert.into.tree (remove cmp a t)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
   - intro e.
     simpl in |- *.
     quod idem est.
@@ -3869,7 +5620,7 @@ Module invariance. (* mapping.invariance *)
 
 (* mapping.invariance.height *)
 Theorem height
-  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A), height (map f t) = height t.
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), height (map f t) = height t.
 Proof.
   intros A B f t.
   match &t with | Leaf | Node l a r h end.
@@ -3885,7 +5636,7 @@ Module commutation. (* mapping.commutation *)
 
 (* mapping.commutation.construction *)
 Theorem construction
-  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (node l a r) = node (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -3899,7 +5650,7 @@ Module rotation. (* mapping.commutation.rotation *)
 
 (* mapping.commutation.rotation.right *)
 Theorem right
-  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (rotate.right l a r) = rotate.right (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -3939,7 +5690,7 @@ Qed.
 
 (* mapping.commutation.rotation.left *)
 Theorem left
-  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (rotate.left l a r) = rotate.left (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -3981,7 +5732,7 @@ End rotation. (* mapping.commutation.rotation *)
 
 (* mapping.commutation.balancing *)
 Theorem balancing
-  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (balance l a r) = balance (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
@@ -3996,11 +5747,11 @@ Qed.
 
 (* mapping.commutation.extraction *)
 Theorem extraction
-  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
       pop (map f t) = Option.map (Product.bimap f (map f)) (pop t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
@@ -4016,7 +5767,7 @@ Qed.
 
 (* mapping.commutation.joining *)
 Theorem joining
-  : forall {A : Type} {B : Type} (f : A -> B) (l : AVL A) (r : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (r : Avl A),
       map f (join l r) = join (map f l) (map f r).
 Proof.
   intros A B f l r.
@@ -4034,11 +5785,11 @@ Module conversion. (* mapping.commutation.conversion *)
 
 (* mapping.commutation.conversion.tree *)
 Theorem tree
-  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A),
-      convert.into.tree (map f t) = BinaryTree.map f (convert.into.tree t).
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
+      convert.into.tree (map f t) = Tree.Binary.map f (convert.into.tree t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
@@ -4054,10 +5805,10 @@ Module preservation. (* mapping.preservation *)
 
 (* mapping.preservation.measurement *)
 Theorem measurement
-  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A), Measured t -> Measured (map f t).
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), Measured t -> Measured (map f t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intro m.
     simpl in |- *.
     ipso I.
@@ -4072,10 +5823,10 @@ Qed.
 
 (* mapping.preservation.balance *)
 Theorem balance
-  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A), Balanced t -> Balanced (map f t).
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), Balanced t -> Balanced (map f t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - intro b.
     simpl in |- *.
     ipso I.
@@ -4090,37 +5841,37 @@ Qed.
 
 (* mapping.preservation.size *)
 Theorem size
-  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A),
-      BinaryTree.size (convert.into.tree (map f t)) = BinaryTree.size (convert.into.tree t).
+  : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
+      Tree.Binary.size (convert.into.tree (map f t)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A B f t.
   leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
-  ipso (BinaryTree.mapping.preservation.size &f (convert.into.tree &t)).
+  ipso (Tree.Binary.mapping.preservation.size &f (convert.into.tree &t)).
 Qed.
 
-(* One direction only, as for [BinaryTree.map]: where [f] sends two
+(* One direction only, as for [Tree.Binary.map]: where [f] sends two
  * elements to one, [f a] is a member through either of them.
  *)
 (* mapping.preservation.membership *)
 Theorem membership
-  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : AVL A),
-      BinaryTree.Contains a (convert.into.tree t)
-      -> BinaryTree.Contains (f a) (convert.into.tree (map f t)).
+  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Avl A),
+      Tree.Binary.Contains a (convert.into.tree t)
+      -> Tree.Binary.Contains (f a) (convert.into.tree (map f t)).
 Proof.
   intros A B f a t c.
   leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
-  ipso (BinaryTree.mapping.preservation.membership &f &a (convert.into.tree &t) &c).
+  ipso (Tree.Binary.mapping.preservation.membership &f &a (convert.into.tree &t) &c).
 Qed.
 
 End preservation. (* mapping.preservation *)
 
 (* mapping.composition *)
 Theorem composition
-  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (t : AVL A),
+  : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (t : Avl A),
       map g (map f t) = map (fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
@@ -4130,11 +5881,11 @@ Qed.
 
 (* mapping.extensionality *)
 Theorem extensionality
-  : forall {A : Type} {B : Type} (f : A -> B) (g : A -> B) (t : AVL A),
+  : forall {A : Type} {B : Type} (f : A -> B) (g : A -> B) (t : Avl A),
       (forall (a : A), f a = g a) -> map f t = map g t.
 Proof.
   intros A B f g t e.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
@@ -4150,12 +5901,12 @@ Module test. (* test *)
 Theorem reflection
   : forall {A : Type} (tester : A -> A -> Bool),
       Discernible tester ->
-      forall (t : AVL A) (u : AVL A), test tester t u = true <-> t = u.
+      forall (t : Avl A) (u : Avl A), test tester t u = true <-> t = u.
 Proof.
   intros A tester D t u.
   divide et impera.
   - extro &u.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
     + intros u e.
       match &u with | | l2 a2 r2 h2 end.
       * quod idem est.
@@ -4182,7 +5933,7 @@ Proof.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
     + simpl in |- *.
       quod idem est.
     + let proof ra : tester &a &a = true <-> &a = &a := Discernible.reflection &a &a.
@@ -4217,8 +5968,26 @@ Instance discernible
   fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
 
-End AVL. (* AVL *)
+End Avl. (* Tree.Avl *)
 
-Abbreviation AVL := AVL.T.
+Abbreviation Avl := Avl.T.
 
-Existing Instance AVL.discernible.
+End Tree. (* Tree *)
+
+Existing Instance Tree.Binary.discernible.
+
+Existing Instance Tree.Avl.discernible.
+
+Instance Tree_Binary_functor
+  : Functor Tree.Binary :=
+  {| Functor.map := fun (A : Type) (B : Type) . Tree.Binary.map
+   ; Functor.identity := Tree.Binary.mapping.identity
+   ; Functor.composition := Tree.Binary.mapping.composition |}.
+
+Instance Tree_Binary_sized
+  : Sized Tree.Binary :=
+  {| Sized.cardinality := @Tree.Binary.size |}.
+
+Instance Tree_Binary_membership
+  : Membership Tree.Binary :=
+  {| Membership.Contains := @Tree.Binary.Contains |}.
