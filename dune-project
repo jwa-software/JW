@@ -1,8 +1,8 @@
 (lang dune 3.21)
 (using rocq 0.11)
 
-(name JW)
-(version 0.1.0)
+(name rocq-jw)
+(version 0.2.0)
 (generate_opam_files true)
 (opam_file_location inside_opam_directory)
 (formatting (enabled_for dune ocaml))
@@ -13,10 +13,10 @@
 (maintainers "Junzhe Wang <research@junzhewang.de>")
 
 (package
- (name JW)
+ (name rocq-jw)
  (synopsis "A layered Rocq library of data structures, algebra, relations and tactics")
  (description
   "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Dialect, Core, Tactics, Algebra, Relation, Data and Assumption. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All.")
  (depends
-  (rocq-core (and (>= 9.3) (< 9.4))))
+  (rocq-core (and (>= 9.3) (< 9.4~))))
  (tags (rocq "logpath:JW")))

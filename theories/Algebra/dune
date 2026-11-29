@@ -6,5 +6,5 @@
 
 (rocq.theory
  (name JW.Algebra)
- (package JW)
+ (package rocq-jw)
  (theories Ltac2 JW.Dialect JW.Core))
