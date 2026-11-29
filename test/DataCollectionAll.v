@@ -1079,3 +1079,98 @@ Definition data_collection_all_delivers_sorted_set_removal_size_invariance
       (C : Comparable cmp lt) (a : A) (s : SortedSet cmp),
       SortedSet.contains a s = false -> SortedSet.size (SortedSet.remove a s) = SortedSet.size s
   := @SortedSet.removal.size.invariance.
+
+Definition data_collection_all_delivers_sorted_map
+  : SortedMap Nat0.compare Bool
+  := SortedMap.empty Nat0.compare.
+
+Definition data_collection_all_computes_sorted_map_convert_into_list
+  : SortedMap.convert.into.list
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = (Product.introduction 1%n0 true
+        :: Product.introduction 2%n0 false
+        :: Product.introduction 3%n0 true
+        :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_computes_sorted_map_find
+  : SortedMap.find 2%n0
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = Some false
+    /\ SortedMap.find 4%n0
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_computes_sorted_map_contains
+  : SortedMap.contains 3%n0
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = true
+    /\ SortedMap.contains 4%n0
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_computes_sorted_map_size
+  : SortedMap.size
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = 3%n0
+  := Identity.reflexivity _.
+
+Definition data_collection_all_computes_sorted_map_remove
+  : SortedMap.convert.into.list
+      (SortedMap.remove 2%n0
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = (Product.introduction 1%n0 true :: Product.introduction 3%n0 true :: [])%list
+    /\ SortedMap.find 2%n0
+        (SortedMap.remove 2%n0
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_delivers_sorted_map_tree_insertion_projection
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        AVL.map Product.first (SortedMap.tree.insert cmp k v t)
+        = AVL.insert cmp k (AVL.map Product.first t)
+  := @SortedMap.tree.insertion.projection.
+
+Definition data_collection_all_delivers_sorted_map_tree_insertion_validity
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+        Assert (AVL.is_valid cmp (AVL.map Product.first (SortedMap.tree.insert cmp k v t)))
+  := @SortedMap.tree.insertion.validity.
+
+Definition data_collection_all_delivers_sorted_map_tree_removal_projection
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (k : K) (t : AVL (Product K V)),
+      AVL.map Product.first (SortedMap.tree.remove cmp k t)
+      = AVL.remove cmp k (AVL.map Product.first t)
+  := @SortedMap.tree.removal.projection.
+
+Definition data_collection_all_delivers_sorted_map_tree_removal_validity
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (t : AVL (Product K V)),
+        Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+        Assert (AVL.is_valid cmp (AVL.map Product.first (SortedMap.tree.remove cmp k t)))
+  := @SortedMap.tree.removal.validity.
