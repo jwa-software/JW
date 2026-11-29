@@ -185,11 +185,11 @@ Definition data_all_computes_result_is_error
   : Result.is_error (@Result.Ok Bool Nat0 true) = false
   := Identity.reflexivity _.
 
-Definition data_all_computes_result_to_option
+Definition data_all_computes_result_convert_into_option
   : Result.convert.into.option (@Result.Error Bool Nat0 Nat0.Zero) = None
   := Identity.reflexivity _.
 
-Definition data_all_computes_result_from_option
+Definition data_all_computes_result_convert_from_option
   : Result.convert.from.option Nat0.Zero (@None Bool) = @Result.Error Bool Nat0 Nat0.Zero
   := Identity.reflexivity _.
 
@@ -1637,15 +1637,15 @@ Definition data_all_computes_json_equivalent_in_a_list
     = true
   := Identity.reflexivity _.
 
-Definition data_all_computes_utf8_str_from_decimal
+Definition data_all_computes_utf8_str_convert_from_decimal
   : Utf8Str.convert.from.decimal (Bin.convert.into.decimal 1111%b) = "15"%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_to_utf8_str
+Definition data_all_computes_json_convert_into_utf8_str
   : Json.convert.into.utf8_str data_all_delivers_json = "{""a"":[null,true,15e-1,""b""]}"%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_to_utf8_str_of_numbers
+Definition data_all_computes_json_convert_into_utf8_str_of_numbers
   : Json.convert.into.utf8_str
       (Json.Array
         (Json.Number 42%b_decimal 0%b_signed
@@ -1655,7 +1655,7 @@ Definition data_all_computes_json_to_utf8_str_of_numbers
     = "[42,-7e3,0]"%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_to_utf8_str_of_empty_containers
+Definition data_all_computes_json_convert_into_utf8_str_of_empty_containers
   : Json.convert.into.utf8_str
       (Json.Object
         (("x"%u8, Json.Array []%list)%prod
@@ -1664,11 +1664,11 @@ Definition data_all_computes_json_to_utf8_str_of_empty_containers
     = "{""x"":[],""y"":{}}"%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_to_utf8_str_of_escapes
+Definition data_all_computes_json_convert_into_utf8_str_of_escapes
   : Json.convert.into.utf8_str (Json.String "a""b\c/"%u8) = """a\""b\\c/"""%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_to_utf8_str_of_control_characters
+Definition data_all_computes_json_convert_into_utf8_str_of_control_characters
   : Json.convert.into.utf8_str
       (Json.String
         (Utf8Str.convert.from.list
@@ -1679,7 +1679,7 @@ Definition data_all_computes_json_to_utf8_str_of_control_characters
     = """\n\u0001\u001f"""%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_to_utf8_str_of_a_character_past_ascii
+Definition data_all_computes_json_convert_into_utf8_str_of_a_character_past_ascii
   : Json.convert.into.utf8_str
       (Json.String (Utf8Str.convert.from.list (Utf8.convert.from.ascii (Ascii.convert.from.byte 0xE9%byte) :: [])%list))
     = (""""
@@ -1942,16 +1942,16 @@ Definition data_all_computes_json_skip_whitespace
     = Utf8Str.convert.into.list "x"%u8
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str
+Definition data_all_computes_json_convert_from_utf8_str
   : Json.convert.from.utf8_str "{""a"":[null,true,15e-1,""b""]}"%u8 = Result.Ok data_all_delivers_json
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_whitespace
+Definition data_all_computes_json_convert_from_utf8_str_of_whitespace
   : Json.convert.from.utf8_str "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%u8
     = Result.Ok data_all_delivers_json
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_numbers
+Definition data_all_computes_json_convert_from_utf8_str_of_numbers
   : Json.convert.from.utf8_str "[42,-7e3,0,-1.5E+3,2.50]"%u8
     = Result.Ok
         (Json.Array
@@ -1963,13 +1963,13 @@ Definition data_all_computes_json_from_utf8_str_of_numbers
             :: [])%list)
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_literals
+Definition data_all_computes_json_convert_from_utf8_str_of_literals
   : Json.convert.from.utf8_str "[true,false,null]"%u8
     = Result.Ok
         (Json.Array (Json.Boolean true :: Json.Boolean false :: Json.Null :: [])%list)
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_empty_containers
+Definition data_all_computes_json_convert_from_utf8_str_of_empty_containers
   : Json.convert.from.utf8_str "{""x"":[ ],""y"":{}}"%u8
     = Result.Ok
         (Json.Object
@@ -1978,7 +1978,7 @@ Definition data_all_computes_json_from_utf8_str_of_empty_containers
             :: [])%list)
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_nested_arrays
+Definition data_all_computes_json_convert_from_utf8_str_of_nested_arrays
   : Json.convert.from.utf8_str "[[[1]],[]]"%u8
     = Result.Ok
         (Json.Array
@@ -1987,85 +1987,85 @@ Definition data_all_computes_json_from_utf8_str_of_nested_arrays
             :: [])%list)
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_an_empty_text
+Definition data_all_computes_json_convert_from_utf8_str_of_an_empty_text
   : Json.convert.from.utf8_str ""%u8 = Result.Error (JsonError.UnexpectedEnd, 0%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_whitespace_alone
+Definition data_all_computes_json_convert_from_utf8_str_of_whitespace_alone
   : Json.convert.from.utf8_str "  "%u8 = Result.Error (JsonError.UnexpectedEnd, 2%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_array
+Definition data_all_computes_json_convert_from_utf8_str_of_a_trailing_comma_in_an_array
   : Json.convert.from.utf8_str "[1,]"%u8 = Result.Error (JsonError.UnexpectedCharacter, 3%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_trailing_comma_in_an_object
+Definition data_all_computes_json_convert_from_utf8_str_of_a_trailing_comma_in_an_object
   : Json.convert.from.utf8_str "{""a"":1,}"%u8
     = Result.Error (JsonError.UnexpectedCharacter, 7%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_leading_comma
+Definition data_all_computes_json_convert_from_utf8_str_of_a_leading_comma
   : Json.convert.from.utf8_str "[,1]"%u8 = Result.Error (JsonError.UnexpectedCharacter, 1%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_comma_alone
+Definition data_all_computes_json_convert_from_utf8_str_of_a_comma_alone
   : Json.convert.from.utf8_str "{,}"%u8 = Result.Error (JsonError.UnexpectedCharacter, 1%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_leading_zero
+Definition data_all_computes_json_convert_from_utf8_str_of_a_leading_zero
   : Json.convert.from.utf8_str "01"%u8 = Result.Error (JsonError.TrailingInput, 1%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_bare_point
+Definition data_all_computes_json_convert_from_utf8_str_of_a_bare_point
   : Json.convert.from.utf8_str "1."%u8 = Result.Error (JsonError.UnexpectedEnd, 2%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_leading_point
+Definition data_all_computes_json_convert_from_utf8_str_of_a_leading_point
   : Json.convert.from.utf8_str ".5"%u8 = Result.Error (JsonError.UnexpectedCharacter, 0%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_plus_sign
+Definition data_all_computes_json_convert_from_utf8_str_of_a_plus_sign
   : Json.convert.from.utf8_str "+1"%u8 = Result.Error (JsonError.UnexpectedCharacter, 0%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_two_values
+Definition data_all_computes_json_convert_from_utf8_str_of_two_values
   : Json.convert.from.utf8_str "1 2"%u8 = Result.Error (JsonError.TrailingInput, 2%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_single_quotes
+Definition data_all_computes_json_convert_from_utf8_str_of_single_quotes
   : Json.convert.from.utf8_str "'a'"%u8 = Result.Error (JsonError.UnexpectedCharacter, 0%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_an_unclosed_array
+Definition data_all_computes_json_convert_from_utf8_str_of_an_unclosed_array
   : Json.convert.from.utf8_str "[1"%u8 = Result.Error (JsonError.UnexpectedEnd, 2%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_missing_colon
+Definition data_all_computes_json_convert_from_utf8_str_of_a_missing_colon
   : Json.convert.from.utf8_str "{""a"" 1}"%u8
     = Result.Error (JsonError.UnexpectedCharacter, 5%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_name_not_a_string
+Definition data_all_computes_json_convert_from_utf8_str_of_a_name_not_a_string
   : Json.convert.from.utf8_str "{1:2}"%u8 = Result.Error (JsonError.UnexpectedCharacter, 1%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_cut_literal
+Definition data_all_computes_json_convert_from_utf8_str_of_a_cut_literal
   : Json.convert.from.utf8_str "nul"%u8 = Result.Error (JsonError.UnexpectedEnd, 3%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_literal_run_on
+Definition data_all_computes_json_convert_from_utf8_str_of_a_literal_run_on
   : Json.convert.from.utf8_str "nullx"%u8 = Result.Error (JsonError.TrailingInput, 4%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_an_invalid_escape
+Definition data_all_computes_json_convert_from_utf8_str_of_an_invalid_escape
   : Json.convert.from.utf8_str """a\x"""%u8 = Result.Error (JsonError.InvalidEscape, 2%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_lone_surrogate
+Definition data_all_computes_json_convert_from_utf8_str_of_a_lone_surrogate
   : Json.convert.from.utf8_str """\uD83D"""%u8 = Result.Error (JsonError.LoneSurrogate, 1%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_of_a_raw_control_character
+Definition data_all_computes_json_convert_from_utf8_str_of_a_raw_control_character
   : Json.convert.from.utf8_str
       ("""" ++ Utf8Str.convert.from.list (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte) :: [])%list
         ++ """")%u8
@@ -2079,15 +2079,15 @@ Definition data_all_computes_json_read_value
           Utf8Str.convert.into.list " x"%u8)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_fast
+Definition data_all_computes_json_convert_from_utf8_str_fast
   : Json.convert.from.utf8_str.fast "{""a"":[null,true,15e-1,""b""]}"%u8 = Result.Ok data_all_delivers_json
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_fast_of_an_empty_text
+Definition data_all_computes_json_convert_from_utf8_str_fast_of_an_empty_text
   : Json.convert.from.utf8_str.fast ""%u8 = Result.Error (JsonError.UnexpectedEnd, 0%n0)%prod
   := Identity.reflexivity _.
 
-Definition data_all_computes_json_from_utf8_str_fast_of_a_trailing_comma_in_an_array
+Definition data_all_computes_json_convert_from_utf8_str_fast_of_a_trailing_comma_in_an_array
   : Json.convert.from.utf8_str.fast "[1,]"%u8
     = Result.Error (JsonError.UnexpectedCharacter, 3%n0)%prod
   := Identity.reflexivity _.

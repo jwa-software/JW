@@ -29,7 +29,7 @@ Definition data_base_all_delivers_kleene3_de_morgan
       (! (v1 && v2))%k3 = (! v1 || ! v2)%k3
   := Kleene3.negation.de_morgan.conjunction.
 
-Definition data_base_all_delivers_kleene3_from_bool
+Definition data_base_all_delivers_kleene3_convert_from_bool
   : Kleene3.convert.from.bool true = Kleene3.true
   := Identity.reflexivity Kleene3.true.
 
@@ -187,7 +187,7 @@ Definition data_base_all_delivers_kleene3_test_falsity_negation
       Kleene3.is_not_false (! v)%k3 = Bool.negate (Kleene3.is_true v)
   := Kleene3.test.falsity.negation.
 
-Definition data_base_all_computes_kleene3_to_bool_unknown
+Definition data_base_all_computes_kleene3_convert_into_bool_unknown
   : Kleene3.convert.into.bool Kleene3.unknown = Option.None
   := Identity.reflexivity _.
 

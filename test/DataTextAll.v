@@ -20,11 +20,11 @@ Definition data_text_all_delivers_source_byte_bytes_retraction
   : forall (l : List Byte), List.map SourceByte.convert.into.byte (List.map SourceByte.convert.from.byte l) = l
   := SourceByte.conversion.bytes.retraction.
 
-Definition data_text_all_computes_source_byte_to_byte
+Definition data_text_all_computes_source_byte_convert_into_byte
   : SourceByte.convert.into.byte SourceByte.x41 = 0x41%byte
   := Identity.reflexivity _.
 
-Definition data_text_all_computes_source_byte_from_byte
+Definition data_text_all_computes_source_byte_convert_from_byte
   : SourceByte.convert.from.byte 0xc3%byte = SourceByte.xc3
   := Identity.reflexivity _.
 
@@ -596,17 +596,17 @@ Definition data_text_all_delivers_utf8_ascii_inversion
   : forall (c : Utf8) (a : Ascii), Utf8.convert.into.ascii c = Some a -> Utf8.convert.from.ascii a = c
   := Utf8.conversion.ascii.inversion.
 
-Definition data_text_all_computes_utf8_from_ascii
+Definition data_text_all_computes_utf8_convert_from_ascii
   : Utf8.convert.from.ascii "A"%ac = "A"%u8c
     /\ Utf8.convert.from.ascii (Ascii.convert.from.byte 0xe9%byte) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_text_all_computes_utf8_to_ascii
+Definition data_text_all_computes_utf8_convert_into_ascii
   : Utf8.convert.into.ascii "A"%u8c = Some "A"%ac
     /\ Utf8.convert.into.ascii (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Some (Ascii.convert.from.byte 0xe9%byte)
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_text_all_refuses_utf8_to_ascii_beyond_latin1
+Definition data_text_all_refuses_utf8_convert_into_ascii_beyond_latin1
   : Utf8.convert.into.ascii (Utf8.TwoBytes 0xc4%byte 0x80%byte I) = None
     /\ Utf8.convert.into.ascii (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -624,19 +624,19 @@ Definition data_text_all_delivers_utf8_str_ascii_length
   : forall (s : AsciiStr), Utf8Str.length (Utf8Str.convert.from.ascii_str s) = AsciiStr.length s
   := Utf8Str.conversion.ascii.preservation.length.
 
-Definition data_text_all_computes_utf8_str_from_ascii_str
+Definition data_text_all_computes_utf8_str_convert_from_ascii_str
   : Utf8Str.convert.from.ascii_str "ab"%a = "ab"%u8
     /\ Utf8Str.convert.from.ascii_str (AsciiStr.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
       = Utf8Str.convert.from.list ("h"%u8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_text_all_computes_utf8_str_to_ascii_str
+Definition data_text_all_computes_utf8_str_convert_into_ascii_str
   : Utf8Str.convert.into.ascii_str
       (Utf8Str.convert.from.list ("h"%u8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
     = Some (AsciiStr.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
   := Identity.reflexivity _.
 
-Definition data_text_all_refuses_utf8_str_to_ascii_str_beyond_latin1
+Definition data_text_all_refuses_utf8_str_convert_into_ascii_str_beyond_latin1
   : Utf8Str.convert.into.ascii_str
       (Utf8Str.convert.from.list ("a"%u8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
     = None
@@ -671,7 +671,7 @@ Definition data_text_all_computes_utf8_code_last
   : Utf8.code (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte I) = 0x10ffff%uint32
   := Identity.reflexivity _.
 
-Definition data_text_all_computes_utf8_from_code
+Definition data_text_all_computes_utf8_convert_from_code
   : Utf8.convert.from.code 0x41%uint32 = Some "A"%u8c
     /\ Utf8.convert.from.code 0x20ac%uint32 = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -680,11 +680,11 @@ Definition data_text_all_computes_utf8_code_round_trip_last
   : Option.map Utf8.code (Utf8.convert.from.code 0x10ffff%uint32) = Some 0x10ffff%uint32
   := Identity.reflexivity _.
 
-Definition data_text_all_refuses_utf8_from_code_surrogate
+Definition data_text_all_refuses_utf8_convert_from_code_surrogate
   : Utf8.convert.from.code 0xd800%uint32 = None /\ Utf8.convert.from.code 0xdfff%uint32 = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_text_all_refuses_utf8_from_code_beyond_last
+Definition data_text_all_refuses_utf8_convert_from_code_beyond_last
   : Utf8.convert.from.code 0x110000%uint32 = None /\ Utf8.convert.from.code 0xffffffff%uint32 = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 

@@ -36,7 +36,7 @@ Definition data_collection_all_delivers_non_empty_list_length
   : forall (A : Type) (x : NonEmptyList A), Nat
   := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.length x.
 
-Definition data_collection_all_delivers_non_empty_list_to_list
+Definition data_collection_all_delivers_non_empty_list_convert_into_list
   : forall (A : Type) (x : NonEmptyList A), List A
   := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.convert.into.list x.
 
@@ -157,7 +157,7 @@ Definition data_collection_all_computes_binary_tree_height
       = 2%n0
   := fun (A : Type) (a : A) (b : A) (c : A) . Identity.reflexivity _.
 
-Definition data_collection_all_computes_binary_tree_to_list
+Definition data_collection_all_computes_binary_tree_convert_into_list
   : forall (A : Type) (a : A) (b : A) (c : A),
       BinaryTree.convert.into.list
         (BinaryTree.Node
@@ -534,7 +534,7 @@ Definition data_collection_all_computes_avl_insert_sorted_height
     = 3%n0
   := Identity.reflexivity _.
 
-Definition data_collection_all_computes_avl_to_tree
+Definition data_collection_all_computes_avl_convert_into_tree
   : AVL.convert.into.tree (AVL.Node AVL.Leaf 5%n0 AVL.Leaf 1%n0)
     = BinaryTree.Node BinaryTree.Leaf 5%n0 BinaryTree.Leaf
   := Identity.reflexivity _.
@@ -930,7 +930,7 @@ Definition data_collection_all_delivers_sorted_set
   : SortedSet Nat0.compare
   := SortedSet.empty Nat0.compare.
 
-Definition data_collection_all_computes_sorted_set_to_list
+Definition data_collection_all_computes_sorted_set_convert_into_list
   : SortedSet.convert.into.list
       (SortedSet.insert 2%n0
         (SortedSet.insert 3%n0 (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare))))

@@ -126,7 +126,7 @@ Definition data_machine_all_computes_uint8_value
   : UInt8.convert.into.b0 200%uint8 = 11001000%b0
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint8_to_bin
+Definition data_machine_all_computes_uint8_convert_into_b_signed
   : UInt8.convert.into.b_signed 200%uint8 = 11001000%b_signed
   := Identity.reflexivity _.
 
@@ -183,7 +183,7 @@ Definition data_machine_all_computes_uint8_division_by_zero
   : (200 /. 0)%uint8 = None
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint8_from_bin
+Definition data_machine_all_computes_uint8_convert_from_b_signed
   : UInt8.convert.from.b_signed (-1)%b_signed = 255%uint8
   := Identity.reflexivity _.
 
@@ -292,7 +292,7 @@ Definition data_machine_all_computes_int8_value
   : Int8.convert.into.b_signed (-128)%int8 = (-10000000)%b_signed
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int8_from_bin
+Definition data_machine_all_computes_int8_convert_from_b_signed
   : Int8.convert.from.b_signed 11001000%b_signed = (-56)%int8
   := Identity.reflexivity _.
 
@@ -836,7 +836,7 @@ Definition data_machine_all_reads_int8_literal_hexadecimal
   : 0x7F%int8 = 127%int8
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int8_from_integer
+Definition data_machine_all_computes_int8_convert_from_integer
   : Int8.convert.from.integer 200 = (-56)%int8
   := Identity.reflexivity _.
 
@@ -938,7 +938,7 @@ Definition data_machine_all_computes_hword_rotate_left
   : HWord.rotate_left 0x8001 1%n0 = 0x0003%hword
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_hword_to_bytes
+Definition data_machine_all_computes_hword_convert_into_bytes
   : HWord.convert.into.bytes 0x1234 = (0x34%byte :: 0x12%byte :: [])%list
     /\ HWord.convert.into.bytes 0x1234%hword_big = (0x12%byte :: 0x34%byte :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -1008,7 +1008,7 @@ Definition data_machine_all_computes_uint16_value
   : UInt16.convert.into.b0 50000%uint16 = 1100001101010000%b0
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint16_to_bin
+Definition data_machine_all_computes_uint16_convert_into_b_signed
   : UInt16.convert.into.b_signed 50000%uint16 = 1100001101010000%b_signed
   := Identity.reflexivity _.
 
@@ -1065,7 +1065,7 @@ Definition data_machine_all_computes_uint16_division_by_zero
   : (60000 /. 0)%uint16 = None
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint16_from_bin
+Definition data_machine_all_computes_uint16_convert_from_b_signed
   : UInt16.convert.from.b_signed (-1)%b_signed = 65535%uint16
   := Identity.reflexivity _.
 
@@ -1085,12 +1085,12 @@ Fail Definition data_machine_all_refuses_uint16_literal_long
   : UInt16
   := 99999999999999999999%uint16.
 
-Definition data_machine_all_computes_uint16_to_hword
+Definition data_machine_all_computes_uint16_convert_into_hword
   : UInt16.convert.into.hword Endian.Little 0x1234 = 0x1234%hword
     /\ UInt16.convert.into.hword Endian.Big 0x1234 = 0x1234%hword_big
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_machine_all_computes_uint16_from_hword
+Definition data_machine_all_computes_uint16_convert_from_hword
   : UInt16.convert.from.hword 0x1234%hword_big = 0x1234%uint16
   := Identity.reflexivity _.
 
@@ -1151,7 +1151,7 @@ Definition data_machine_all_computes_int16_value
   : Int16.convert.into.b_signed (-1000)%int16 = (-1111101000)%b_signed
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int16_from_bin
+Definition data_machine_all_computes_int16_convert_from_b_signed
   : Int16.convert.from.b_signed 1001110001000000%b_signed = (-25536)%int16
   := Identity.reflexivity _.
 
@@ -1237,7 +1237,7 @@ Definition data_machine_all_reads_int16_literal_hexadecimal
   : 0x7FFF%int16 = 32767%int16
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int16_from_integer
+Definition data_machine_all_computes_int16_convert_from_integer
   : Int16.convert.from.integer (-1000) = (-1000)%int16
   := Identity.reflexivity _.
 
@@ -1342,7 +1342,7 @@ Definition data_machine_all_computes_word_rotate_left
   : Word.rotate_left 0x80000001 1%n0 = 0x00000003%word
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_word_to_bytes
+Definition data_machine_all_computes_word_convert_into_bytes
   : Word.convert.into.bytes 0x12345678 = (0x78%byte :: 0x56%byte :: 0x34%byte :: 0x12%byte :: [])%list
     /\ Word.convert.into.bytes 0x12345678%word_big
       = (0x12%byte :: 0x34%byte :: 0x56%byte :: 0x78%byte :: [])%list
@@ -1413,7 +1413,7 @@ Definition data_machine_all_computes_uint32_value
   : UInt32.convert.into.b0 3000000000%uint32 = 10110010110100000101111000000000%b0
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint32_to_bin
+Definition data_machine_all_computes_uint32_convert_into_b_signed
   : UInt32.convert.into.b_signed 3000000000%uint32 = 10110010110100000101111000000000%b_signed
   := Identity.reflexivity _.
 
@@ -1470,7 +1470,7 @@ Definition data_machine_all_computes_uint32_division_by_zero
   : (4000000000 /. 0)%uint32 = None
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint32_from_bin
+Definition data_machine_all_computes_uint32_convert_from_b_signed
   : UInt32.convert.from.b_signed (-1)%b_signed = 4294967295%uint32
   := Identity.reflexivity _.
 
@@ -1492,12 +1492,12 @@ Fail Definition data_machine_all_refuses_uint32_literal_long
   : UInt32
   := 99999999999999999999%uint32.
 
-Definition data_machine_all_computes_uint32_to_word
+Definition data_machine_all_computes_uint32_convert_into_word
   : UInt32.convert.into.word Endian.Little 0x12345678 = 0x12345678%word
     /\ UInt32.convert.into.word Endian.Big 0x12345678 = 0x12345678%word_big
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_machine_all_computes_uint32_from_word
+Definition data_machine_all_computes_uint32_convert_from_word
   : UInt32.convert.from.word 0x12345678%word_big = 0x12345678%uint32
   := Identity.reflexivity _.
 
@@ -1558,7 +1558,7 @@ Definition data_machine_all_computes_int32_value
   : Int32.convert.into.b_signed (-1000000)%int32 = (-11110100001001000000)%b_signed
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int32_from_bin
+Definition data_machine_all_computes_int32_convert_from_b_signed
   : Int32.convert.from.b_signed 10110010110100000101111000000000%b_signed = (-1294967296)%int32
   := Identity.reflexivity _.
 
@@ -1644,7 +1644,7 @@ Definition data_machine_all_reads_int32_literal_hexadecimal
   : 0x7FFFFFFF%int32 = 2147483647%int32
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int32_from_integer
+Definition data_machine_all_computes_int32_convert_from_integer
   : Int32.convert.from.integer (-1000) = (-1000)%int32
   := Identity.reflexivity _.
 
@@ -1742,7 +1742,7 @@ Definition data_machine_all_computes_dword_rotate_right_big_endian
   : DWord.rotate_right 0x0000000000000001%dword_big 1%n0 = 0x8000000000000000%dword_big
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_dword_to_bytes_big_endian
+Definition data_machine_all_computes_dword_convert_into_bytes_big_endian
   : DWord.convert.into.bytes 0x0123456789ABCDEF%dword_big
     = (0x01%byte :: 0x23%byte :: 0x45%byte :: 0x67%byte
         :: 0x89%byte :: 0xAB%byte :: 0xCD%byte :: 0xEF%byte :: [])%list
@@ -1810,7 +1810,7 @@ Definition data_machine_all_computes_uint64_value
     = 1000101011000111001000110000010010001001111010000000000000000000%b0
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint64_to_bin
+Definition data_machine_all_computes_uint64_convert_into_b_signed
   : UInt64.convert.into.b_signed 10000000000000000000%uint64
     = 1000101011000111001000110000010010001001111010000000000000000000%b_signed
   := Identity.reflexivity _.
@@ -1870,7 +1870,7 @@ Definition data_machine_all_computes_uint64_division_by_zero
   : (18446744073709551615 /. 0)%uint64 = None
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_uint64_from_bin
+Definition data_machine_all_computes_uint64_convert_from_b_signed
   : UInt64.convert.from.b_signed (-1)%b_signed = 18446744073709551615%uint64
   := Identity.reflexivity _.
 
@@ -1893,12 +1893,12 @@ Fail Definition data_machine_all_refuses_uint64_literal_long
   : UInt64
   := 999999999999999999999999%uint64.
 
-Definition data_machine_all_computes_uint64_to_dword
+Definition data_machine_all_computes_uint64_convert_into_dword
   : UInt64.convert.into.dword Endian.Little 0x0123456789ABCDEF = 0x0123456789ABCDEF%dword
     /\ UInt64.convert.into.dword Endian.Big 0x0123456789ABCDEF = 0x0123456789ABCDEF%dword_big
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition data_machine_all_computes_uint64_from_dword
+Definition data_machine_all_computes_uint64_convert_from_dword
   : UInt64.convert.from.dword 0x0123456789ABCDEF%dword_big = 0x0123456789ABCDEF%uint64
   := Identity.reflexivity _.
 
@@ -1959,7 +1959,7 @@ Definition data_machine_all_computes_int64_value
   : Int64.convert.into.b_signed (-1000000000000)%int64 = (-1110100011010100101001010001000000000000)%b_signed
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int64_from_bin
+Definition data_machine_all_computes_int64_convert_from_b_signed
   : Int64.convert.from.b_signed 1000101011000111001000110000010010001001111010000000000000000000%b_signed
     = (-8446744073709551616)%int64
   := Identity.reflexivity _.
@@ -2049,7 +2049,7 @@ Definition data_machine_all_reads_int64_literal_hexadecimal
   : 0x7FFFFFFFFFFFFFFF%int64 = 9223372036854775807%int64
   := Identity.reflexivity _.
 
-Definition data_machine_all_computes_int64_from_integer
+Definition data_machine_all_computes_int64_convert_from_integer
   : Int64.convert.from.integer (-1000) = (-1000)%int64
   := Identity.reflexivity _.
 
