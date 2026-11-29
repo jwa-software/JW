@@ -38,12 +38,12 @@ Local Unset Elimination Schemes.
  * written in binary digits.
  *)
 
-Module UInt64. (* UInt64 *)
+Module U64. (* U64 *)
 
 Inductive T : Type :=
   | introduction : Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> T.
 
-Abbreviation UInt64 := T.
+Abbreviation U64 := T.
 
 (* The number of values, 18446744073709551616 (2^64), the arithmetic wrapping
  * modulo it.
@@ -51,13 +51,13 @@ Abbreviation UInt64 := T.
 (* [Bin] *)
 Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%b.
 
-(* [UInt64] *)
-Definition Zero := UInt64.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero
+(* [U64] *)
+Definition Zero := U64.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero
   Byte.Zero Byte.Zero.
 
-(* [UInt64] *)
+(* [U64] *)
 Definition One :=
-  UInt64.introduction
+  U64.introduction
     Byte.Zero
     Byte.Zero
     Byte.Zero
@@ -69,9 +69,9 @@ Definition One :=
       0 0 0 0 0 0 0 1).
 
 (* The greatest value, 18446744073709551615: every bit set. *)
-(* [UInt64] *)
+(* [U64] *)
 Definition Max :=
-  UInt64.introduction
+  U64.introduction
     (Byte.introduction
       1 1 1 1 1 1 1 1)
     (Byte.introduction
@@ -92,11 +92,11 @@ Definition Max :=
 (* [k] places toward the most significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
-(* [UInt64 -> Nat -> UInt64] *)
-Fixpoint shift_left_nat (x : UInt64) (k : Nat) : UInt64 :=
+(* [U64 -> Nat -> U64] *)
+Fixpoint shift_left_nat (x : U64) (k : Nat) : U64 :=
   let y :=
     match x with
-    | UInt64.introduction (Byte.introduction _ x62 x61 x60 x59 x58 x57 x56)
+    | U64.introduction (Byte.introduction _ x62 x61 x60 x59 x58 x57 x56)
         (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
         (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
         (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
@@ -104,7 +104,7 @@ Fixpoint shift_left_nat (x : UInt64) (k : Nat) : UInt64 :=
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        UInt64.introduction (Byte.introduction x62 x61 x60 x59 x58 x57 x56 x55)
+        U64.introduction (Byte.introduction x62 x61 x60 x59 x58 x57 x56 x55)
           (Byte.introduction x54 x53 x52 x51 x50 x49 x48 x47)
           (Byte.introduction x46 x45 x44 x43 x42 x41 x40 x39)
           (Byte.introduction x38 x37 x36 x35 x34 x33 x32 x31)
@@ -118,8 +118,8 @@ Fixpoint shift_left_nat (x : UInt64) (k : Nat) : UInt64 :=
   | Nat.Successor k' => shift_left_nat y k'
   end.
 
-(* [UInt64 -> Nat0 -> UInt64] *)
-Definition shift_left := fun (x : UInt64) (k : Nat0) .
+(* [U64 -> Nat0 -> U64] *)
+Definition shift_left := fun (x : U64) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => shift_left_nat x n
@@ -128,11 +128,11 @@ Definition shift_left := fun (x : UInt64) (k : Nat0) .
 (* [k] places toward the least significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
-(* [UInt64 -> Nat -> UInt64] *)
-Fixpoint shift_right_nat (x : UInt64) (k : Nat) : UInt64 :=
+(* [U64 -> Nat -> U64] *)
+Fixpoint shift_right_nat (x : U64) (k : Nat) : U64 :=
   let y :=
     match x with
-    | UInt64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
+    | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
         (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
         (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
         (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
@@ -140,7 +140,7 @@ Fixpoint shift_right_nat (x : UInt64) (k : Nat) : UInt64 :=
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 _) =>
-        UInt64.introduction (Byte.introduction 0 x63 x62 x61 x60 x59 x58 x57)
+        U64.introduction (Byte.introduction 0 x63 x62 x61 x60 x59 x58 x57)
           (Byte.introduction x56 x55 x54 x53 x52 x51 x50 x49)
           (Byte.introduction x48 x47 x46 x45 x44 x43 x42 x41)
           (Byte.introduction x40 x39 x38 x37 x36 x35 x34 x33)
@@ -154,18 +154,18 @@ Fixpoint shift_right_nat (x : UInt64) (k : Nat) : UInt64 :=
   | Nat.Successor k' => shift_right_nat y k'
   end.
 
-(* [UInt64 -> Nat0 -> UInt64] *)
-Definition shift_right := fun (x : UInt64) (k : Nat0) .
+(* [U64 -> Nat0 -> U64] *)
+Definition shift_right := fun (x : U64) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => shift_right_nat x n
   end.
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* [Bit -> UInt64 -> UInt64] *)
-Definition append_bit := fun (b : Bit) (x : UInt64) .
+(* [Bit -> U64 -> U64] *)
+Definition append_bit := fun (b : Bit) (x : U64) .
   match x with
-  | UInt64.introduction (Byte.introduction _ x62 x61 x60 x59 x58 x57 x56)
+  | U64.introduction (Byte.introduction _ x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
       (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
       (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
@@ -173,7 +173,7 @@ Definition append_bit := fun (b : Bit) (x : UInt64) .
       (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-      UInt64.introduction (Byte.introduction x62 x61 x60 x59 x58 x57 x56 x55)
+      U64.introduction (Byte.introduction x62 x61 x60 x59 x58 x57 x56 x55)
         (Byte.introduction x54 x53 x52 x51 x50 x49 x48 x47)
         (Byte.introduction x46 x45 x44 x43 x42 x41 x40 x39)
         (Byte.introduction x38 x37 x36 x35 x34 x33 x32 x31)
@@ -186,10 +186,10 @@ Definition append_bit := fun (b : Bit) (x : UInt64) .
 (* The carry out and the sum of [carry + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* [Bit -> UInt64 -> UInt64 -> Product Bit UInt64] *)
-Definition add_with_carry := fun (carry : Bit) (x : UInt64) (y : UInt64) .
+(* [Bit -> U64 -> U64 -> Product Bit U64] *)
+Definition add_with_carry := fun (carry : Bit) (x : U64) (y : U64) .
   match x with
-  | UInt64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
+  | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
       (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
       (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
@@ -198,7 +198,7 @@ Definition add_with_carry := fun (carry : Bit) (x : UInt64) (y : UInt64) .
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
-      | UInt64.introduction (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+      | U64.introduction (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
           (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
           (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
           (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
@@ -271,7 +271,7 @@ Definition add_with_carry := fun (carry : Bit) (x : UInt64) (y : UInt64) .
           let r62 := Bit.add_with_carry (pi_1 r61) x62 y62 in
           let r63 := Bit.add_with_carry (pi_1 r62) x63 y63 in
           (pi_1 r63,
-            UInt64.introduction
+            U64.introduction
               (Byte.introduction
                 (pi_2 r63) (pi_2 r62) (pi_2 r61) (pi_2 r60)
                 (pi_2 r59) (pi_2 r58) (pi_2 r57) (pi_2 r56))
@@ -299,20 +299,20 @@ Definition add_with_carry := fun (carry : Bit) (x : UInt64) (y : UInt64) .
       end
   end%prod.
 
-(* [UInt64 -> UInt64 -> UInt64] *)
-Definition add := fun (x : UInt64) (y : UInt64) . (pi_2 (add_with_carry 0 x y))%prod.
+(* [U64 -> U64 -> U64] *)
+Definition add := fun (x : U64) (y : U64) . (pi_2 (add_with_carry 0 x y))%prod.
 
 (* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 (* The borrow out and the difference of [x - y - borrow], the borrow
  * rippling up as the carry does in [add_with_carry].
  *)
-(* [Bit -> UInt64 -> UInt64 -> Product Bit UInt64] *)
-Definition sub_with_borrow := fun (borrow : Bit) (x : UInt64) (y : UInt64) .
+(* [Bit -> U64 -> U64 -> Product Bit U64] *)
+Definition sub_with_borrow := fun (borrow : Bit) (x : U64) (y : U64) .
   match x with
-  | UInt64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
+  | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
       (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
       (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
@@ -321,7 +321,7 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : UInt64) (y : UInt64) .
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
-      | UInt64.introduction (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+      | U64.introduction (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
           (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
           (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
           (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
@@ -394,7 +394,7 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : UInt64) (y : UInt64) .
           let r62 := Bit.sub_with_borrow (pi_1 r61) x62 y62 in
           let r63 := Bit.sub_with_borrow (pi_1 r62) x63 y63 in
           (pi_1 r63,
-            UInt64.introduction
+            U64.introduction
               (Byte.introduction
                 (pi_2 r63) (pi_2 r62) (pi_2 r61) (pi_2 r60)
                 (pi_2 r59) (pi_2 r58) (pi_2 r57) (pi_2 r56))
@@ -422,33 +422,33 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : UInt64) (y : UInt64) .
       end
   end%prod.
 
-(* [UInt64 -> UInt64 -> UInt64] *)
-Definition sub := fun (x : UInt64) (y : UInt64) . (pi_2 (sub_with_borrow 0 x y))%prod.
+(* [U64 -> U64 -> U64] *)
+Definition sub := fun (x : U64) (y : U64) . (pi_2 (sub_with_borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
-(* [UInt64 -> UInt64] *)
-Definition negate := fun (x : UInt64) . sub Zero x.
+(* [U64 -> U64] *)
+Definition negate := fun (x : U64) . sub Zero x.
 
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 18446744073709551616.
  *)
-(* [UInt64 -> UInt64 -> UInt64] *)
-Definition mul := fun (x : UInt64) (y : UInt64) .
-  let step := fun (p : UInt64) (b : Bit) .
+(* [U64 -> U64 -> U64] *)
+Definition mul := fun (x : U64) (y : U64) .
+  let step := fun (p : U64) (b : Bit) .
     add (shift_left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
       end in
   match y with
-  | UInt64.introduction (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+  | U64.introduction (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
       (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
       (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
       (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
@@ -467,26 +467,26 @@ Definition mul := fun (x : UInt64) (y : UInt64) .
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
 (* [x] laid out as a [DWord] in the order [e] names. *)
-(* [Endian -> UInt64 -> DWord] *)
-Definition dword := fun (e : Endian) (x : UInt64) .
+(* [Endian -> U64 -> DWord] *)
+Definition dword := fun (e : Endian) (x : U64) .
   match x with
-  | UInt64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => DWord.make e b0 b1 b2 b3 b4 b5 b6 b7
+  | U64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => DWord.make e b0 b1 b2 b3 b4 b5 b6 b7
   end.
 
 (* The bits read as a number in base two, the most significant first; [10]
  * is two in binary digits.
  *)
-(* [UInt64 -> Bin0] *)
-Definition b0 := fun (x : UInt64) .
+(* [U64 -> Bin0] *)
+Definition b0 := fun (x : U64) .
   match x with
-  | UInt64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
+  | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
       (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
       (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
@@ -523,18 +523,18 @@ Definition b0 := fun (x : UInt64) .
   end.
 
 (* The value as a [SignedBin], through [convert.into.b0]. *)
-(* [UInt64 -> SignedBin] *)
-Definition b_signed := fun (x : UInt64) . SignedBin.convert.from.b0 (convert.into.b0 x).
+(* [U64 -> SignedBin] *)
+Definition b_signed := fun (x : U64) . SignedBin.convert.from.b0 (convert.into.b0 x).
 
 (* The value in [Nat0], through [convert.into.b0]; [Nat0] is unary, so it is
  * for stating and proving, and computing goes through [convert.into.b0].
  *)
-(* [UInt64 -> Nat0] *)
-Definition nat0 := fun (x : UInt64) . Bin0.convert.into.nat0 (convert.into.b0 x).
+(* [U64 -> Nat0] *)
+Definition nat0 := fun (x : U64) . Bin0.convert.into.nat0 (convert.into.b0 x).
 
 (* [x] as a literal, in decimal. *)
-(* [UInt64 -> Numeral.Unsigned] *)
-Definition numeral := fun (x : UInt64) .
+(* [U64 -> Numeral.Unsigned] *)
+Definition numeral := fun (x : U64) .
   Numeral.Unsigned.Decimal (Bin0.convert.into.decimal (convert.into.b0 x)).
 
 End into. (* convert.into *)
@@ -542,38 +542,38 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [DWord -> UInt64] *)
+(* [DWord -> U64] *)
 Definition dword := fun (w : DWord) .
-  UInt64.introduction
+  U64.introduction
     (DWord.byte7 w) (DWord.byte6 w) (DWord.byte5 w) (DWord.byte4 w)
     (DWord.byte3 w) (DWord.byte2 w) (DWord.byte1 w) (DWord.byte0 w).
 
 (* [p] modulo 18446744073709551616, its bits appended from the most significant. *)
-(* [Bin -> UInt64] *)
-Fixpoint b (p : Bin) : UInt64 :=
+(* [Bin -> U64] *)
+Fixpoint b (p : Bin) : U64 :=
   match p with
   | Bin.One   => One
   | Bin.b0 p' => append_bit 0 (b p')
   | Bin.b1 p' => append_bit 1 (b p')
   end.
 
-(* [Bin0 -> UInt64] *)
+(* [Bin0 -> U64] *)
 Definition b0 := fun (n : Bin0) .
   match n with
   | Bin0.Zero       => Zero
   | Bin0.Positive p => convert.from.b p
   end.
 
-(* [Nat -> UInt64] *)
+(* [Nat -> U64] *)
 Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
 
-(* [Nat0 -> UInt64] *)
+(* [Nat0 -> U64] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
 
 (* [z] modulo 18446744073709551616 (2^64), a negative [z] counted down from
  * 18446744073709551616.
  *)
-(* [SignedBin -> UInt64] *)
+(* [SignedBin -> U64] *)
 Definition b_signed := fun (z : SignedBin) .
   match z with
   | SignedBin.Negative p => negate (convert.from.b p)
@@ -584,7 +584,7 @@ Definition b_signed := fun (z : SignedBin) .
 (* A literal of 0 to 18446744073709551615, in decimal or hexadecimal, read in
  * binary; any larger is refused.
  *)
-(* [Numeral.Unsigned -> Option UInt64] *)
+(* [Numeral.Unsigned -> Option U64] *)
 Definition numeral := fun (u : Numeral.Unsigned) .
   let value :=
     match u with
@@ -601,7 +601,7 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* From here to the end of the module a [UInt64] stands where a [Bin0] is
+(* From here to the end of the module a [U64] stands where a [Bin0] is
  * expected, read as its value; the conversion is printed.
  *)
 Local Coercion convert.into.b0 : T >-> Bin0.
@@ -611,8 +611,8 @@ Add Printing Coercion convert.into.b0.
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* [UInt64 -> UInt64 -> Product Bit UInt64] *)
-Definition mul_with_overflow := fun (x : UInt64) (y : UInt64) .
+(* [U64 -> U64 -> Product Bit U64] *)
+Definition mul_with_overflow := fun (x : U64) (y : U64) .
   (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
           (Bin0.Positive modulus) with
     | Comparison.Lt => 0%bit
@@ -624,82 +624,82 @@ Definition mul_with_overflow := fun (x : UInt64) (y : UInt64) .
 (* The quotient through [Bin0], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
-(* [UInt64 -> UInt64 -> Option UInt64] *)
-Definition divide := fun (x : UInt64) (y : UInt64) .
+(* [U64 -> U64 -> Option U64] *)
+Definition divide := fun (x : U64) (y : U64) .
   match convert.into.b0 y with
   | Bin0.Zero       => None
   | Bin0.Positive d => Some (convert.from.b0 (x /. d)%b0)
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 (* The remainder through [Bin0], [None] when [y] is zero. *)
-(* [UInt64 -> UInt64 -> Option UInt64] *)
-Definition modulo := fun (x : UInt64) (y : UInt64) .
+(* [U64 -> U64 -> Option U64] *)
+Definition modulo := fun (x : U64) (y : U64) .
   match convert.into.b0 y with
   | Bin0.Zero       => None
   | Bin0.Positive d => Some (convert.from.b0 (x %. d)%b0)
   end.
 
 Notation "x %. y" := (modulo x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
-(* [UInt64 -> UInt64 -> Prop] *)
-Definition LessThan := fun (x : UInt64) (y : UInt64) .
+(* [U64 -> U64 -> Prop] *)
+Definition LessThan := fun (x : U64) (y : U64) .
   (convert.into.b0 x < convert.into.b0 y)%b0.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
-(* [UInt64 -> UInt64 -> Prop] *)
-Definition LessOrEqual := fun (x : UInt64) (y : UInt64) . x = y \/ LessThan x y.
+(* [U64 -> U64 -> Prop] *)
+Definition LessOrEqual := fun (x : U64) (y : U64) . x = y \/ LessThan x y.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 Notation "x >= y" := (LessOrEqual y x) (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 Notation "'(<=)'" := LessOrEqual (only parsing)
-  : jw_uint64_scope.
+  : jw_u64_scope.
 
-(* [UInt64 -> UInt64 -> Comparison] *)
-Definition compare := fun (x : UInt64) (y : UInt64) .
+(* [U64 -> U64 -> Comparison] *)
+Definition compare := fun (x : U64) (y : U64) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation le := (Comparable.le compare).
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation lt := (Comparable.lt compare).
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation ge := (Comparable.ge compare).
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation gt := (Comparable.gt compare).
 
-(* [UInt64 -> UInt64 -> UInt64] *)
+(* [U64 -> U64 -> U64] *)
 Abbreviation min := (Comparable.min compare).
 
-(* [UInt64 -> UInt64 -> UInt64] *)
+(* [U64 -> U64 -> U64] *)
 Abbreviation max := (Comparable.max compare).
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
 
-(* [UInt64 -> UInt64 -> Bool] *)
+(* [U64 -> U64 -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-Local Open Scope jw_uint64_scope.
+Local Open Scope jw_u64_scope.
 
 Module conversion. (* conversion *)
 
@@ -718,7 +718,7 @@ Proof.
 Qed.
 
 (* conversion.boundedness *)
-Theorem boundedness : forall (x : UInt64), (x < modulus)%b0.
+Theorem boundedness : forall (x : U64), (x < modulus)%b0.
 Proof.
   intros x.
   match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
@@ -801,7 +801,7 @@ Qed.
 
 (* conversion.injectivity *)
 Theorem injectivity
-  : forall {x : UInt64} {y : UInt64}, convert.into.b0 x = convert.into.b0 y -> x = y.
+  : forall {x : U64} {y : U64}, convert.into.b0 x = convert.into.b0 y -> x = y.
 Proof.
   intros x y e.
   match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
@@ -902,7 +902,7 @@ Qed.
  *)
 (* conversion.carry *)
 Theorem carry
-  : forall (carry : Bit) (x : UInt64) (y : UInt64),
+  : forall (carry : Bit) (x : U64) (y : U64),
       (Bit.convert.into.b0 carry + x + y
         = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry carry x y))%prod
           + (pi_2 (add_with_carry carry x y))%prod)%b0.
@@ -997,7 +997,7 @@ Qed.
 
 (* conversion.borrow *)
 Theorem borrow
-  : forall (borrow : Bit) (x : UInt64) (y : UInt64),
+  : forall (borrow : Bit) (x : U64) (y : U64),
       (x + modulus * Bit.convert.into.b0 (pi_1 (sub_with_borrow borrow x y))%prod
         = y + Bit.convert.into.b0 borrow
           + (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
@@ -1092,15 +1092,15 @@ Qed.
 
 (* conversion.addition *)
 Theorem addition
-  : forall (x : UInt64) (y : UInt64),
-      (convert.into.b0 (x + y)%uint64 = (x + y) %. modulus)%b0.
+  : forall (x : U64) (y : U64),
+      (convert.into.b0 (x + y)%u64 = (x + y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma witness
     : (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
-        + convert.into.b0 (&x + &y)%uint64
+        + convert.into.b0 (&x + &y)%u64
         = convert.into.b0 &x + convert.into.b0 &y
-      /\ convert.into.b0 (&x + &y)%uint64 < modulus)%b0.
+      /\ convert.into.b0 (&x + &y)%u64 < modulus)%b0.
   {
     divide et impera.
     - simpl add in |- *.
@@ -1117,7 +1117,7 @@ Proof.
   match (Bin0.division.uniqueness
           (convert.into.b0 &x + convert.into.b0 &y)%b0 modulus
           (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
-          (convert.into.b0 (&x + &y)%uint64)
+          (convert.into.b0 (&x + &y)%u64)
           &witness)
   with | _ facto end.
   ipso (symm &facto).
@@ -1125,7 +1125,7 @@ Qed.
 
 (* conversion.subtraction *)
 Theorem subtraction
-  : forall (x : UInt64) (y : UInt64),
+  : forall (x : U64) (y : U64),
       ((sub x y + y) %. modulus = x)%b0.
 Proof.
   intros x y.
@@ -1169,8 +1169,8 @@ Qed.
 
 (* conversion.negation *)
 Theorem negation
-  : forall (x : UInt64),
-      (((- x)%uint64 + x) %. modulus = 0)%b0.
+  : forall (x : U64),
+      (((- x)%u64 + x) %. modulus = 0)%b0.
 Proof.
   intros x.
   simpl negate in |- *.
@@ -1184,7 +1184,7 @@ Qed.
  *)
 (* conversion.appending *)
 Theorem appending
-  : forall (b : Bit) (x : UInt64),
+  : forall (b : Bit) (x : U64),
       (convert.into.b0 (append_bit b x)
         = (10 * x + Bit.convert.into.b0 b) %. modulus)%b0.
 Proof.
@@ -1202,7 +1202,7 @@ Proof.
     : (Bit.convert.into.b0 &x63 * modulus
         + convert.into.b0
             (append_bit &b
-              (UInt64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
+              (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
                 (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
                 (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
                 (Byte.introduction &x39 &x38 &x37 &x36 &x35 &x34 &x33 &x32)
@@ -1212,7 +1212,7 @@ Proof.
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         = 10
             * convert.into.b0
-                (UInt64.introduction
+                (U64.introduction
                   (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
                   (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
                   (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1224,7 +1224,7 @@ Proof.
           + Bit.convert.into.b0 &b
       /\ convert.into.b0
           (append_bit &b
-            (UInt64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
+            (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
               (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
               (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
               (Byte.introduction &x39 &x38 &x37 &x36 &x35 &x34 &x33 &x32)
@@ -1316,7 +1316,7 @@ Proof.
     - ipso
         (conversion.boundedness
           (append_bit &b
-            (UInt64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
+            (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
               (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
               (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
               (Byte.introduction &x39 &x38 &x37 &x36 &x35 &x34 &x33 &x32)
@@ -1327,7 +1327,7 @@ Proof.
   }
   match (Bin0.division.uniqueness
           (10 * convert.into.b0
-                  (UInt64.introduction
+                  (U64.introduction
                     (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
                     (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
                     (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1341,7 +1341,7 @@ Proof.
           (Bit.convert.into.b0 &x63)
           (convert.into.b0
             (append_bit &b
-              (UInt64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
+              (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
                 (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
                 (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
                 (Byte.introduction &x39 &x38 &x37 &x36 &x35 &x34 &x33 &x32)
@@ -1416,7 +1416,7 @@ Proof.
 Qed.
 
 (* conversion.section *)
-Theorem section : forall (x : UInt64), convert.from.b0 (convert.into.b0 x) = x.
+Theorem section : forall (x : U64), convert.from.b0 (convert.into.b0 x) = x.
 Proof.
   intros x.
   lemma facto
@@ -1436,7 +1436,7 @@ Module left. (* conversion.left *)
 
 (* conversion.left.doubling *)
 Lemma doubling
-  : forall (x : UInt64),
+  : forall (x : U64),
       (convert.into.b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
@@ -1464,7 +1464,7 @@ Qed.
 
 (* conversion.left.shift *)
 Theorem shift
-  : forall (x : UInt64) (k : Nat0),
+  : forall (x : U64) (k : Nat0),
       (convert.into.b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
@@ -1523,7 +1523,7 @@ Module right. (* conversion.right *)
 
 (* conversion.right.halving *)
 Lemma halving
-  : forall (x : UInt64),
+  : forall (x : U64),
       convert.into.b0 (shift_right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
@@ -1541,7 +1541,7 @@ Proof.
       (Bit.conversion.binary.halving
         (convert.into.b0
           (shift_right
-            (UInt64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
+            (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
               (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
               (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
               (Byte.introduction &x39 &x38 &x37 &x36 &x35 &x34 &x33 &x32)
@@ -1555,7 +1555,7 @@ Qed.
 
 (* conversion.right.shift *)
 Theorem shift
-  : forall (x : UInt64) (k : Nat0),
+  : forall (x : U64) (k : Nat0),
       convert.into.b0 (shift_right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
@@ -1608,7 +1608,7 @@ Module multiplication. (* conversion.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* conversion.multiplication.step *)
 Lemma step
-  : forall (x : UInt64) (p : UInt64) (h : Bin0) (b : Bit),
+  : forall (x : U64) (p : U64) (h : Bin0) (b : Bit),
       (convert.into.b0 p = (x * h) %. modulus)%b0 ->
       convert.into.b0
         (add (shift_left p 1%n0)
@@ -1691,8 +1691,8 @@ End multiplication. (* conversion.multiplication *)
 
 (* conversion.multiplication *)
 Theorem multiplication
-  : forall (x : UInt64) (y : UInt64),
-      (convert.into.b0 (x * y)%uint64 = (x * y) %. modulus)%b0.
+  : forall (x : U64) (y : U64),
+      (convert.into.b0 (x * y)%u64 = (x * y) %. modulus)%b0.
 Proof.
   intros x y.
   lemma base
@@ -1784,9 +1784,9 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : UInt64) (y : UInt64) (d : Bin),
+  : forall (x : U64) (y : U64) (d : Bin),
       convert.into.b0 y = Bin0.Positive d
-      -> Option.map convert.into.b0 (x /. y)%uint64 = Some (x /. d)%b0.
+      -> Option.map convert.into.b0 (x /. y)%u64 = Some (x /. d)%b0.
 Proof.
   intros x y d e.
   lemma below : ((x /. &d) < modulus)%b0.
@@ -1808,9 +1808,9 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : UInt64) (y : UInt64) (d : Bin),
+  : forall (x : U64) (y : U64) (d : Bin),
       convert.into.b0 y = Bin0.Positive d
-      -> Option.map convert.into.b0 (x %. y)%uint64 = Some (x %. d)%b0.
+      -> Option.map convert.into.b0 (x %. y)%u64 = Some (x %. d)%b0.
 Proof.
   intros x y d e.
   lemma below : ((x %. &d) < modulus)%b0.
@@ -1833,7 +1833,7 @@ Qed.
 Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.section *)
-Theorem section : forall (x : UInt64), convert.from.b_signed (convert.into.b_signed x) = x.
+Theorem section : forall (x : U64), convert.from.b_signed (convert.into.b_signed x) = x.
 Proof.
   intros x.
   lemma through
@@ -1867,7 +1867,7 @@ Proof.
 Qed.
 
 (* conversion.dword.section *)
-Theorem section : forall (e : Endian) (x : UInt64), convert.from.dword (convert.into.dword e x) = x.
+Theorem section : forall (e : Endian) (x : U64), convert.from.dword (convert.into.dword e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
@@ -1881,7 +1881,7 @@ End dword. (* conversion.dword *)
 
 End conversion. (* conversion *)
 
-(* [UInt64] as a [Modular.Width]: its values are the residues modulo
+(* [U64] as a [Modular.Width]: its values are the residues modulo
  * 18446744073709551616, and the laws of addition, subtraction and
  * multiplication are read through them.
  *)
@@ -1909,14 +1909,14 @@ Definition modulus := modulus.
 
 Module conversion. (* Residue.conversion *)
 
-Definition zero := UInt64.conversion.zero.
-Definition one := UInt64.conversion.one.
-Definition boundedness := UInt64.conversion.boundedness.
-Definition injectivity := @UInt64.conversion.injectivity.
-Definition addition := UInt64.conversion.addition.
-Definition subtraction := UInt64.conversion.subtraction.
-Definition negation := UInt64.conversion.negation.
-Definition multiplication := UInt64.conversion.multiplication.
+Definition zero := U64.conversion.zero.
+Definition one := U64.conversion.one.
+Definition boundedness := U64.conversion.boundedness.
+Definition injectivity := @U64.conversion.injectivity.
+Definition addition := U64.conversion.addition.
+Definition subtraction := U64.conversion.subtraction.
+Definition negation := U64.conversion.negation.
+Definition multiplication := U64.conversion.multiplication.
 
 End conversion. (* Residue.conversion *)
 
@@ -1924,7 +1924,7 @@ End Residue.
 
 Include Modular.Laws Residue.
 
-(* [UInt64] as an [Unsigned.Width]: its operations, the laws above, and its
+(* [U64] as an [Unsigned.Width]: its operations, the laws above, and its
  * modulus, 18446744073709551616. The facts about fixed values are closed
  * computations, checked by the kernel.
  *)
@@ -1988,10 +1988,10 @@ End order. (* Width.order *)
 
 Module conversion. (* Width.conversion *)
 
-Definition zero := UInt64.conversion.zero.
-Definition one := UInt64.conversion.one.
-Definition boundedness := UInt64.conversion.boundedness.
-Definition injectivity := @UInt64.conversion.injectivity.
+Definition zero := U64.conversion.zero.
+Definition one := U64.conversion.one.
+Definition boundedness := U64.conversion.boundedness.
+Definition injectivity := @U64.conversion.injectivity.
 
 Theorem comparison
   : forall (x : T) (y : T),
@@ -2001,7 +2001,7 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
-Definition multiplication := UInt64.conversion.multiplication.
+Definition multiplication := U64.conversion.multiplication.
 
 End conversion. (* Width.conversion *)
 
@@ -2017,7 +2017,7 @@ Theorem specification
           + convert.into.b0 (add x y))%b0.
 Proof.
   intros x y.
-  ipso (UInt64.conversion.carry 0 &x &y).
+  ipso (U64.conversion.carry 0 &x &y).
 Qed.
 
 End addition. (* Width.flag.addition *)
@@ -2037,7 +2037,7 @@ Proof.
         + Bin0.Positive modulus
             * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod
       = (convert.into.b0 &y + 0) + convert.into.b0 (sub &x &y))%b0
-    := UInt64.conversion.borrow 0 &x &y.
+    := U64.conversion.borrow 0 &x &y.
   match (Bin0.addition.identity (convert.into.b0 &y)) with | _ r end.
   leibniz &r in &b.
   ipso &b.
@@ -2085,69 +2085,69 @@ Instance comparable
    ; Comparable.specification := comparison.specification
    ; Comparable.antisymmetry := comparison.antisymmetry |}.
 
-End UInt64. (* UInt64 *)
+End U64. (* U64 *)
 
-Abbreviation UInt64 := UInt64.T.
+Abbreviation U64 := U64.T.
 
-Export (notations) UInt64.
+Export (notations) U64.
 
 (* A number of the type is written in decimal or hexadecimal under its
- * scope, [200%uint64] or [0xFF%uint64], and a closed one prints in decimal.
+ * scope, [200%u64] or [0xFF%u64], and a closed one prints in decimal.
  *)
-Number Notation UInt64.T UInt64.convert.from.numeral UInt64.convert.into.numeral
-  : jw_uint64_scope.
+Number Notation U64.T U64.convert.from.numeral U64.convert.into.numeral
+  : jw_u64_scope.
 
-(* Where a [UInt64] is expected, a literal or a notation reads in this scope
- * without its [%uint64].
+(* Where a [U64] is expected, a literal or a notation reads in this scope
+ * without its [%u64].
  *)
-Bind Scope jw_uint64_scope with UInt64.T.
+Bind Scope jw_u64_scope with U64.T.
 
-(* A [UInt64] stands wherever a [Bin0] is expected, read as its value,
+(* A [U64] stands wherever a [Bin0] is expected, read as its value,
  * and wherever a [Nat0] is, through that value; each conversion is printed
  * where it happened.
  *)
-Coercion UInt64.convert.into.b0 : UInt64 >-> Bin0.
-Add Printing Coercion UInt64.convert.into.b0.
-Coercion UInt64.convert.into.nat0 : UInt64 >-> Nat0.
-Add Printing Coercion UInt64.convert.into.nat0.
+Coercion U64.convert.into.b0 : U64 >-> Bin0.
+Add Printing Coercion U64.convert.into.b0.
+Coercion U64.convert.into.nat0 : U64 >-> Nat0.
+Add Printing Coercion U64.convert.into.nat0.
 
-(* Declared inside [Module UInt64]; an instance declared there is dropped at
+(* Declared inside [Module U64]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance UInt64.comparable.
+Existing Instance U64.comparable.
 
-Instance UInt64_add_monoid
-  : Monoid UInt64.add UInt64.Zero :=
+Instance U64_add_monoid
+  : Monoid U64.add U64.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := UInt64.addition.associativity |}
-   ; Monoid.identity := UInt64.addition.identity |}.
+      {| Semigroup.associativity := U64.addition.associativity |}
+   ; Monoid.identity := U64.addition.identity |}.
 
-Instance UInt64_mul_monoid
-  : Monoid UInt64.mul UInt64.One :=
+Instance U64_mul_monoid
+  : Monoid U64.mul U64.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := UInt64.multiplication.associativity |}
-   ; Monoid.identity := UInt64.multiplication.identity |}.
+      {| Semigroup.associativity := U64.multiplication.associativity |}
+   ; Monoid.identity := U64.multiplication.identity |}.
 
-Instance UInt64_add_commutative
-  : Commutative UInt64.add :=
-  {| Commutative.commutativity := UInt64.addition.commutativity |}.
+Instance U64_add_commutative
+  : Commutative U64.add :=
+  {| Commutative.commutativity := U64.addition.commutativity |}.
 
-Instance UInt64_mul_commutative
-  : Commutative UInt64.mul :=
-  {| Commutative.commutativity := UInt64.multiplication.commutativity |}.
+Instance U64_mul_commutative
+  : Commutative U64.mul :=
+  {| Commutative.commutativity := U64.multiplication.commutativity |}.
 
-Instance UInt64_add_group
-  : Group UInt64.add UInt64.Zero UInt64.negate :=
-  {| Group.monoid := UInt64_add_monoid
-   ; Group.inverse := UInt64.addition.inverse |}.
+Instance U64_add_group
+  : Group U64.add U64.Zero U64.negate :=
+  {| Group.monoid := U64_add_monoid
+   ; Group.inverse := U64.addition.inverse |}.
 
-Instance UInt64_add_abelian_group
-  : AbelianGroup UInt64.add UInt64.Zero UInt64.negate :=
-  {| AbelianGroup.group := UInt64_add_group
-   ; AbelianGroup.commutative := UInt64_add_commutative |}.
+Instance U64_add_abelian_group
+  : AbelianGroup U64.add U64.Zero U64.negate :=
+  {| AbelianGroup.group := U64_add_group
+   ; AbelianGroup.commutative := U64_add_commutative |}.
 
-Instance UInt64_ring
-  : Ring UInt64.add UInt64.Zero UInt64.negate UInt64.mul UInt64.One :=
-  {| Ring.abelian_group := UInt64_add_abelian_group
-   ; Ring.monoid := UInt64_mul_monoid
-   ; Ring.distributivity := UInt64.multiplication.distributivity.over.addition |}.
+Instance U64_ring
+  : Ring U64.add U64.Zero U64.negate U64.mul U64.One :=
+  {| Ring.abelian_group := U64_add_abelian_group
+   ; Ring.monoid := U64_mul_monoid
+   ; Ring.distributivity := U64.multiplication.distributivity.over.addition |}.

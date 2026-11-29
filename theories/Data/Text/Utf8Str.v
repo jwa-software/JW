@@ -146,16 +146,16 @@ Definition decimal := fun (d : Numeral.Decimal.Digits) .
     ((fix go (d : Numeral.Decimal.Digits) : List Utf8 :=
         match d with
         | Numeral.Decimal.Digits.End      => []
-        | Numeral.Decimal.Digits.Zero d'  => "0"%u8c :: go d'
-        | Numeral.Decimal.Digits.One d'   => "1"%u8c :: go d'
-        | Numeral.Decimal.Digits.Two d'   => "2"%u8c :: go d'
-        | Numeral.Decimal.Digits.Three d' => "3"%u8c :: go d'
-        | Numeral.Decimal.Digits.Four d'  => "4"%u8c :: go d'
-        | Numeral.Decimal.Digits.Five d'  => "5"%u8c :: go d'
-        | Numeral.Decimal.Digits.Six d'   => "6"%u8c :: go d'
-        | Numeral.Decimal.Digits.Seven d' => "7"%u8c :: go d'
-        | Numeral.Decimal.Digits.Eight d' => "8"%u8c :: go d'
-        | Numeral.Decimal.Digits.Nine d'  => "9"%u8c :: go d'
+        | Numeral.Decimal.Digits.Zero d'  => "0"%utf8c :: go d'
+        | Numeral.Decimal.Digits.One d'   => "1"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Two d'   => "2"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Three d' => "3"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Four d'  => "4"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Five d'  => "5"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Six d'   => "6"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Seven d' => "7"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Eight d' => "8"%utf8c :: go d'
+        | Numeral.Decimal.Digits.Nine d'  => "9"%utf8c :: go d'
         end) d).
 
 End from. (* convert.from *)
@@ -595,7 +595,7 @@ Module concatenation. (* concatenation *)
 
 (* concatenation.associativity *)
 Theorem associativity
-  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str), ((s ++ t) ++ u = s ++ (t ++ u))%u8.
+  : forall (s : Utf8Str) (t : Utf8Str) (u : Utf8Str), ((s ++ t) ++ u = s ++ (t ++ u))%utf8.
 Proof.
   intros s t u.
   match &s with | introduction l1 end.
@@ -608,7 +608,7 @@ Qed.
 
 (* concatenation.identity *)
 Theorem identity
-  : forall (s : Utf8Str), ((empty ++ s = s) /\ (s ++ empty = s))%u8.
+  : forall (s : Utf8Str), ((empty ++ s = s) /\ (s ++ empty = s))%utf8.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -633,7 +633,7 @@ Module over. (* length.additivity.over *)
 (* length.additivity.over.concatenation *)
 Theorem concatenation
   : forall (s : Utf8Str) (t : Utf8Str),
-      length (s ++ t)%u8 = (length s + length t)%n0.
+      length (s ++ t)%utf8 = (length s + length t)%n0.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -669,7 +669,7 @@ Module over. (* uppercasing.distributivity.over *)
 
 (* uppercasing.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : Utf8Str) (t : Utf8Str), (to_upper (s ++ t) = to_upper s ++ to_upper t)%u8.
+  : forall (s : Utf8Str) (t : Utf8Str), (to_upper (s ++ t) = to_upper s ++ to_upper t)%utf8.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -707,7 +707,7 @@ Module over. (* lowercasing.distributivity.over *)
 
 (* lowercasing.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : Utf8Str) (t : Utf8Str), (to_lower (s ++ t) = to_lower s ++ to_lower t)%u8.
+  : forall (s : Utf8Str) (t : Utf8Str), (to_lower (s ++ t) = to_lower s ++ to_lower t)%utf8.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -742,7 +742,7 @@ Module left. (* indexing.left *)
 (* indexing.left.invariance *)
 Theorem invariance
   : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0),
-      (i < length s)%n0 -> get (s ++ t)%u8 i = get s i.
+      (i < length s)%n0 -> get (s ++ t)%utf8 i = get s i.
 Proof.
   intros s t i h.
   match &s with | introduction l1 end.
@@ -759,7 +759,7 @@ Module right. (* indexing.right *)
 (* indexing.right.translation *)
 Theorem translation
   : forall (s : Utf8Str) (t : Utf8Str) (i : Nat0),
-      get (s ++ t)%u8 (length s + i)%n0 = get t i.
+      get (s ++ t)%utf8 (length s + i)%n0 = get t i.
 Proof.
   intros s t i.
   match &s with | introduction l1 end.
@@ -807,7 +807,7 @@ Module strict. (* order.strict *)
 
 (* order.strict.transitivity *)
 Theorem transitivity
-  : forall {s : Utf8Str} {t : Utf8Str} {u : Utf8Str}, (s < t -> t < u -> s < u)%u8.
+  : forall {s : Utf8Str} {t : Utf8Str} {u : Utf8Str}, (s < t -> t < u -> s < u)%utf8.
 Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
@@ -825,7 +825,7 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (s : Utf8Str) (t : Utf8Str),
-      (compare s t = Comparison.Lt <-> (s < t)%u8) /\ (compare s t = Comparison.Eq <-> s = t).
+      (compare s t = Comparison.Lt <-> (s < t)%utf8) /\ (compare s t = Comparison.Eq <-> s = t).
 Proof.
   intros s t.
   match &s with | introduction l end.
@@ -865,19 +865,19 @@ End Utf8Str. (* Utf8Str *)
 
 Abbreviation Utf8Str := Utf8Str.T.
 
-(* Makes [++] usable in every file that imports this one, as [(s ++ t)%u8] or
+(* Makes [++] usable in every file that imports this one, as [(s ++ t)%utf8] or
  * under an opened [jw_utf8_str_scope].
  *)
 Export (notations) Utf8Str.
 
-(* A string is written as a string literal under its key, ["abc"%u8], and a
+(* A string is written as a string literal under its key, ["abc"%utf8], and a
  * closed one prints back so.
  *)
 String Notation Utf8Str.T Utf8Str.convert.from.source_bytes Utf8Str.convert.into.source_bytes
   : jw_utf8_str_scope.
 
 (* Where a [Utf8Str] is expected, a literal reads in this scope without its
- * [%u8].
+ * [%utf8].
  *)
 Bind Scope jw_utf8_str_scope with Utf8Str.T.
 

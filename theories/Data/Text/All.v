@@ -19,7 +19,7 @@ From JW Require Export Core.All.
 (* An umbrella exports every type the interfaces under it name: [Byte] for
  * the conversions to and from bytes, [List] and [Option] for those to and
  * from a string literal and a list of characters, [Nat0] for a length,
- * [UInt8] and [UInt32] for a character's code, [Comparison] for a comparison, [Bool]
+ * [U8] and [U32] for a character's code, [Comparison] for a comparison, [Bool]
  * for a character class, [Assert] for the proof a [Utf8] character carries
  * and [Comparable] for the instance an order is.
  *)
@@ -29,8 +29,8 @@ From JW Require Export Data.Base.Comparison.
 From JW Require Export Data.Collection.List.
 From JW Require Export Data.Comparable.
 From JW Require Export Data.Machine.Byte.
-From JW Require Export Data.Machine.UInt32.
-From JW Require Export Data.Machine.UInt8.
+From JW Require Export Data.Machine.Unsigned.U32.
+From JW Require Export Data.Machine.Unsigned.U8.
 From JW Require Export Data.Number.Nat0.
 From JW Require Export Data.Option.
 

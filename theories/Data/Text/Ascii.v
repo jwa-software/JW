@@ -11,7 +11,7 @@ From JW Require Import Data.Discernible.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Literal.
 From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.UInt8.
+From JW Require Import Data.Machine.Unsigned.U8.
 From JW Require Import Data.Option.
 From JW Require Import Data.Text.SourceByte.
 From JW Require Import Tactics.Equation.
@@ -97,12 +97,12 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The character's code, from 0 to 255, as an unsigned byte. *)
-(* [Ascii -> UInt8] *)
-Definition code := fun (c : Ascii) . UInt8.convert.from.byte (convert.into.byte c).
+(* [Ascii -> U8] *)
+Definition code := fun (c : Ascii) . U8.convert.from.byte (convert.into.byte c).
 
 (* Characters are ordered by their codes. *)
 (* [Ascii -> Ascii -> Prop] *)
-Definition LessThan := fun (x : Ascii) (y : Ascii) . (code x < code y)%uint8.
+Definition LessThan := fun (x : Ascii) (y : Ascii) . (code x < code y)%u8.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_ascii_scope.
@@ -124,7 +124,7 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
   : jw_ascii_scope.
 
 (* [Ascii -> Ascii -> Comparison] *)
-Definition compare := fun (x : Ascii) (y : Ascii) . UInt8.compare (code x) (code y).
+Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (code x) (code y).
 
 (* [Ascii -> Ascii -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
@@ -239,10 +239,10 @@ Theorem injectivity : forall {x : Ascii} {y : Ascii}, code x = code y -> x = y.
 Proof.
   intros x y e.
   simpl code in &e.
-  congru UInt8.convert.into.byte, &e |- f.
+  congru U8.convert.into.byte, &e |- f.
   leibniz
-    (UInt8.conversion.byte.retraction (convert.into.byte &x)),
-    (UInt8.conversion.byte.retraction (convert.into.byte &y))
+    (U8.conversion.byte.retraction (convert.into.byte &x)),
+    (U8.conversion.byte.retraction (convert.into.byte &y))
     in &f.
   congru convert.from.byte, &f |- g.
   leibniz (conversion.byte.section &x), (conversion.byte.section &y) in &g.
@@ -296,7 +296,7 @@ Theorem transitivity
 Proof.
   intros x y z h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (UInt8.order.strict.transitivity &h1 &h2).
+  ipso (U8.order.strict.transitivity &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -312,7 +312,7 @@ Theorem specification
 Proof.
   intros x y.
   simpl compare, LessThan in |- *.
-  let proof s := UInt8.comparison.specification (code &x) (code &y).
+  let proof s := U8.comparison.specification (code &x) (code &y).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -329,7 +329,7 @@ Theorem antisymmetry
 Proof.
   intros x y.
   simpl compare in |- *.
-  ipso (UInt8.comparison.antisymmetry (code &x) (code &y)).
+  ipso (U8.comparison.antisymmetry (code &x) (code &y)).
 Qed.
 
 End comparison. (* comparison *)
