@@ -378,6 +378,11 @@ Definition data_collection_all_computes_list_fold_left
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
+Definition data_collection_all_delivers_list_folding_right_composition_over_concatenation
+  : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
+      List.fold_right f z (l1 ++ l2)%list = List.fold_right f (List.fold_right f z l2) l1
+  := @List.folding.right.composition.over.concatenation.
+
 Definition data_collection_all_delivers_list_folding_left_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
       List.fold_left f z (l1 ++ l2)%list = List.fold_left f (List.fold_left f z l1) l2
