@@ -641,6 +641,17 @@ Definition data_all_delivers_ring
       /\ Integer.mul (Integer.add y z) x = Integer.add (Integer.mul y x) (Integer.mul z x)
   := Ring.distributivity.
 
+Definition data_all_delivers_semiring_from_ring
+  : forall (x : Integer),
+      Integer.mul Integer.Zero x = Integer.Zero
+      /\ Integer.mul x Integer.Zero = Integer.Zero
+  := Semiring.annihilation.
+
+Definition data_all_delivers_ring_negation
+  : forall (x : Integer) (y : Integer),
+      Integer.mul (Integer.negate x) y = Integer.negate (Integer.mul x y)
+  := Ring.multiplication.left.negation.
+
 Definition data_all_delivers_boolean_ring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.xor b2 b3) = Bool.xor (Bool.and b1 b2) (Bool.and b1 b3)

@@ -290,3 +290,94 @@ Definition algebra_all_delivers_abelian_group_abelian_monoid
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i),
       AbelianMonoid op e
   := fun (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : AbelianGroup op e i) . _.
+
+Definition algebra_all_delivers_semiring_expansion
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (s : Semiring add zero mul one) (w : A) (x : A) (y : A) (z : A),
+      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (s : Semiring add zero mul one) .
+      Semiring.expansion.
+
+Definition algebra_all_delivers_ring_semiring
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one)
+      (w : A) (x : A) (y : A) (z : A),
+      mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Semiring.expansion.
+
+Definition algebra_all_delivers_ring_annihilation
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      mul zero x = zero /\ mul x zero = zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.annihilation.
+
+Definition algebra_all_delivers_ring_triviality
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      one = zero -> x = zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.triviality.
+
+Definition algebra_all_delivers_ring_multiplication_left_negation
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A) (y : A),
+      mul (negate x) y = negate (mul x y)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.left.negation.
+
+Definition algebra_all_delivers_ring_multiplication_right_negation
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A) (y : A),
+      mul x (negate y) = negate (mul x y)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.right.negation.
+
+Definition algebra_all_delivers_ring_multiplication_distributivity_over_difference
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one)
+      (x : A) (y : A) (z : A),
+      mul x (add y (negate z)) = add (mul x y) (negate (mul x z))
+      /\ mul (add y (negate z)) x = add (mul y x) (negate (mul z x))
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.distributivity.over.difference.
+
+Definition algebra_all_delivers_ring_multiplication_negation_double
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A) (y : A),
+      mul (negate x) (negate y) = mul x y
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.negation.double.
+
+Definition algebra_all_delivers_ring_multiplication_negation_identity
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one),
+      mul (negate one) (negate one) = one
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.multiplication.negation.identity.
+
+Definition algebra_all_delivers_ring_negation_specification_left
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      negate x = mul (negate one) x
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.negation.specification.left.
+
+Definition algebra_all_delivers_ring_negation_specification_right
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) (x : A),
+      negate x = mul x (negate one)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
+      (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
+      Ring.negation.specification.right.
