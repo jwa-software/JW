@@ -36,7 +36,7 @@ Arguments Node {A} l a r.
 Abbreviation BinaryTree := T.
 
 (* [Nat0]'s scope is opened for the [++] and [+] of [size] and [height],
- * [List]'s for the [[]], [::] and [++] of [to_list].
+ * [List]'s for the [[]], [::] and [++] of [convert.into.list].
  *)
 Local Open Scope jw_nat0_scope.
 Local Open Scope jw_list_scope.
@@ -76,15 +76,23 @@ Fixpoint height {A : Type} (t : BinaryTree A) : Nat0 :=
   | Node l _ r => ++ (Nat0.max (height l) (height r))
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The elements in order: those of the left subtree, then the node's own,
  * then those of the right subtree.
  *)
 (* [forall {A : Type}, BinaryTree A -> List A] *)
-Fixpoint to_list {A : Type} (t : BinaryTree A) : List A :=
+Fixpoint list {A : Type} (t : BinaryTree A) : List A :=
   match t with
   | Leaf       => []
-  | Node l a r => to_list l ++ a :: to_list r
+  | Node l a r => list l ++ a :: list r
   end.
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
 
 (* [map] applies [f] to every element and keeps the shape. *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> BinaryTree A -> BinaryTree B] *)
@@ -105,7 +113,7 @@ Fixpoint mirror {A : Type} (t : BinaryTree A) : BinaryTree A :=
 
 (* Membership, defined by recursion into [Prop]: a leaf has no member, and
  * a member of a node is one of the left subtree, the element itself, or
- * one of the right subtree, in the order [to_list] gives.
+ * one of the right subtree, in the order [convert.into.list] gives.
  *)
 (* [forall {A : Type}, A -> BinaryTree A -> Prop] *)
 Fixpoint Contains {A : Type} (a : A) (t : BinaryTree A) : Prop :=
@@ -377,21 +385,21 @@ End mirroring. (* mirroring *)
 
 Module conversion. (* conversion *)
 
-(* [to_list] carries the tree's operations to [List]'s, and the laws below
+(* [convert.into.list] carries the tree's operations to [List]'s, and the laws below
  * say so one operation at a time: along them a statement about a tree
  * moves to the list of its elements, and a [List] law comes back.
  *)
 
 (* conversion.size *)
 Theorem size
-  : forall {A : Type} (t : BinaryTree A), (|| to_list t ||) = size t.
+  : forall {A : Type} (t : BinaryTree A), (|| convert.into.list t ||) = size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz (List.length.additivity.over.concatenation (to_list &l) (&a :: to_list &r))
+    leibniz (List.length.additivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
       in |- *.
     simpl in |- *.
     leibniz &IHl, &IHr in |- *.
@@ -404,7 +412,7 @@ Qed.
 (* conversion.mapping *)
 Theorem mapping
   : forall {A : Type} {B : Type} (f : A -> B) (t : BinaryTree A),
-      to_list (map f t) = List.map f (to_list t).
+      convert.into.list (map f t) = List.map f (convert.into.list t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -412,7 +420,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
-    leibniz (List.mapping.distributivity.over.concatenation &f (to_list &l) (&a :: to_list &r))
+    leibniz (List.mapping.distributivity.over.concatenation &f (convert.into.list &l) (&a :: convert.into.list &r))
       in |- *.
     simpl in |- *.
     quod idem est.
@@ -421,7 +429,7 @@ Qed.
 (* conversion.mirroring *)
 Theorem mirroring
   : forall {A : Type} (t : BinaryTree A),
-      to_list (mirror t) = List.reverse (to_list t).
+      convert.into.list (mirror t) = List.reverse (convert.into.list t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -429,13 +437,13 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
-    leibniz (List.reversal.antidistributivity.over.concatenation (to_list &l) (&a :: to_list &r))
+    leibniz (List.reversal.antidistributivity.over.concatenation (convert.into.list &l) (&a :: convert.into.list &r))
       in |- *.
     simpl in |- *.
     simpl List.append in |- *.
     leibniz
       (List.concatenation.associativity
-        (List.reverse (to_list &r)) (&a :: []) (List.reverse (to_list &l)))
+        (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
       in |- *.
     simpl in |- *.
     quod idem est.
@@ -444,7 +452,7 @@ Qed.
 (* conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : BinaryTree A),
-      Contains a t <-> List.Contains a (to_list t).
+      Contains a t <-> List.Contains a (convert.into.list t).
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per BinaryTree.induction.
@@ -456,13 +464,13 @@ Proof.
       ipso &h.
   - simpl in |- *.
     let proof split
-      : List.Contains &a (to_list &l ++ &b :: to_list &r)
-        <-> List.Contains &a (to_list &l) \/ &a = &b \/ List.Contains &a (to_list &r)
-      := List.membership.distributivity.over.concatenation &a (to_list &l) (&b :: to_list &r).
+      : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
+        <-> List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r)
+      := List.membership.distributivity.over.concatenation &a (convert.into.list &l) (&b :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (to_list &l) \/ &a = &b \/ List.Contains &a (to_list &r).
+        : List.Contains &a (convert.into.list &l) \/ &a = &b \/ List.Contains &a (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -487,7 +495,7 @@ Qed.
 (* conversion.all *)
 Theorem all
   : forall {A : Type} (P : A -> Prop) (t : BinaryTree A),
-      All P t <-> List.All P (to_list t).
+      All P t <-> List.All P (convert.into.list t).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -499,10 +507,10 @@ Proof.
       ipso &h.
   - simpl in |- *.
     let proof split
-      : List.All &P (to_list &l ++ &a :: to_list &r)
-        <-> List.All &P (to_list &l) /\ &P &a /\ List.All &P (to_list &r)
+      : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
+        <-> List.All &P (convert.into.list &l) /\ &P &a /\ List.All &P (convert.into.list &r)
       := List.quantification.all.distributivity.over.concatenation
-        &P (to_list &l) (&a :: to_list &r).
+        &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
       match &h with | hl h' end.
@@ -522,7 +530,7 @@ Qed.
 (* conversion.any *)
 Theorem any
   : forall {A : Type} (P : A -> Prop) (t : BinaryTree A),
-      Any P t <-> List.Any P (to_list t).
+      Any P t <-> List.Any P (convert.into.list t).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
@@ -534,14 +542,14 @@ Proof.
       ipso &h.
   - simpl in |- *.
     let proof split
-      : List.Any &P (to_list &l ++ &a :: to_list &r)
-        <-> List.Any &P (to_list &l) \/ &P &a \/ List.Any &P (to_list &r)
+      : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
+        <-> List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r)
       := List.quantification.any.distributivity.over.concatenation
-        &P (to_list &l) (&a :: to_list &r).
+        &P (convert.into.list &l) (&a :: convert.into.list &r).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Any &P (to_list &l) \/ &P &a \/ List.Any &P (to_list &r).
+        : List.Any &P (convert.into.list &l) \/ &P &a \/ List.Any &P (convert.into.list &r).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -580,7 +588,7 @@ Theorem specification
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
-  let proof each := List.quantification.all.specification &P (to_list &t).
+  let proof each := List.quantification.all.specification &P (convert.into.list &t).
   divide et impera.
   - intros h a m.
     modus aequans &listed, &h |- h'.
@@ -588,7 +596,7 @@ Proof.
     modus aequans (conversion.membership &a &t), &m |- m'.
     ipso (&every &a &m').
   - intro h.
-    lemma every : forall (a : &A), List.Contains a (to_list &t) -> &P a.
+    lemma every : forall (a : &A), List.Contains a (convert.into.list &t) -> &P a.
     {
       intros a m'.
       modus aequans (conversion.membership &a &t), &m' |- m.
@@ -651,7 +659,7 @@ Theorem specification
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
-  let proof one := List.quantification.any.specification &P (to_list &t).
+  let proof one := List.quantification.any.specification &P (convert.into.list &t).
   divide et impera.
   - intro h.
     modus aequans &listed, &h |- h'.
@@ -665,7 +673,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : forsome (b : &A), List.Contains b (to_list &t) /\ &P b.
+    lemma found : forsome (b : &A), List.Contains b (convert.into.list &t) /\ &P b.
     {
       exists &a.
       ipso (conjoin &m', &pa).

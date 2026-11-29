@@ -40,9 +40,13 @@ Local Open Scope jw_bin_decimal_scope.
 (* [Bin] *)
 Definition months_in_year : Bin := 12.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The month's place in the year, [January] being 1. *)
 (* [Month -> Bin] *)
-Definition to_b := fun (m : Month) .
+Definition b := fun (m : Month) .
   match m with
   | January   =>  1
   | February  =>  2
@@ -58,9 +62,31 @@ Definition to_b := fun (m : Month) .
   | December  => 12
   end.
 
+(* The month's place in the year counted from 0, [January] being 0. *)
+(* [Month -> Bin0] *)
+Definition b0 := fun (m : Month) .
+  match m with
+  | January   => Bin0.Zero
+  | February  => Bin0.Positive  1
+  | March     => Bin0.Positive  2
+  | April     => Bin0.Positive  3
+  | May       => Bin0.Positive  4
+  | June      => Bin0.Positive  5
+  | July      => Bin0.Positive  6
+  | August    => Bin0.Positive  7
+  | September => Bin0.Positive  8
+  | October   => Bin0.Positive  9
+  | November  => Bin0.Positive 10
+  | December  => Bin0.Positive 11
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* The month at a place in the year, [None] past 12. *)
 (* [Bin -> Option Month] *)
-Definition from_b := fun (n : Bin) .
+Definition b := fun (n : Bin) .
   match n with
   |  1 => Some January
   |  2 => Some February
@@ -77,27 +103,9 @@ Definition from_b := fun (n : Bin) .
   | _  => None
   end.
 
-(* The month's place in the year counted from 0, [January] being 0. *)
-(* [Month -> Bin0] *)
-Definition to_b0 := fun (m : Month) .
-  match m with
-  | January   => Bin0.Zero
-  | February  => Bin0.Positive  1
-  | March     => Bin0.Positive  2
-  | April     => Bin0.Positive  3
-  | May       => Bin0.Positive  4
-  | June      => Bin0.Positive  5
-  | July      => Bin0.Positive  6
-  | August    => Bin0.Positive  7
-  | September => Bin0.Positive  8
-  | October   => Bin0.Positive  9
-  | November  => Bin0.Positive 10
-  | December  => Bin0.Positive 11
-  end.
-
 (* The month at a place in the year counted from 0, [None] past 11. *)
 (* [Bin0 -> Option Month] *)
-Definition from_b0 := fun (k : Bin0) .
+Definition b0 := fun (k : Bin0) .
   match k with
   | Bin0.Zero        => Some January
   | Bin0.Positive  1 => Some February
@@ -113,6 +121,10 @@ Definition from_b0 := fun (k : Bin0) .
   | Bin0.Positive 11 => Some December
   | Bin0.Positive  _ => None
   end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* The month after, [January] after [December]. *)
 (* [Month -> Month] *)
@@ -153,7 +165,7 @@ Definition prev := fun (m : Month) .
 (* The order of the year, read off the months' places. *)
 (* [Month -> Month -> Comparison] *)
 Definition compare := fun (m1 : Month) (m2 : Month) .
-  Bin.compare (to_b m1) (to_b m2).
+  Bin.compare (convert.into.b m1) (convert.into.b m2).
 
 (* [Month -> Month -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
@@ -184,14 +196,14 @@ Abbreviation discern := Discernible.discern.
 
 (* [Month -> Month -> Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .
-  (to_b m1 < to_b m2)%b.
+  (convert.into.b m1 < convert.into.b m2)%b.
 
 Module conversion. (* conversion *)
 
 Module bin. (* conversion.bin *)
 
 (* conversion.bin.retraction *)
-Theorem retraction : forall (m : Month), from_b (to_b m) = Some m.
+Theorem retraction : forall (m : Month), convert.from.b (convert.into.b m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -200,12 +212,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [n] that [from_b] does not map to a month is refused within
+(* Every [n] that [convert.from.b] does not map to a month is refused within
  * four bits, so the case analysis on [n] ends there.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (m : Month), from_b n = Some m <-> to_b m = n.
+  : forall (n : Bin) (m : Month), convert.from.b n = Some m <-> convert.into.b m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -303,10 +315,10 @@ Qed.
 
 (* conversion.bin.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month}, to_b m1 = to_b m2 -> m1 = m2.
+  : forall {m1 : Month} {m2 : Month}, convert.into.b m1 = convert.into.b m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru from_b, &e |- f.
+  congru convert.from.b, &e |- f.
   leibniz (conversion.bin.retraction &m1), (conversion.bin.retraction &m2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -316,7 +328,7 @@ End bin. (* conversion.bin *)
 Module bin0. (* conversion.bin0 *)
 
 (* conversion.bin0.retraction *)
-Theorem retraction : forall (m : Month), from_b0 (to_b0 m) = Some m.
+Theorem retraction : forall (m : Month), convert.from.b0 (convert.into.b0 m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -325,12 +337,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [k] that [from_b0] does not map to a month is refused within
+(* Every [k] that [convert.from.b0] does not map to a month is refused within
  * four bits, so the case analysis on [k] ends there.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (m : Month), from_b0 k = Some m <-> to_b0 m = k.
+  : forall (k : Bin0) (m : Month), convert.from.b0 k = Some m <-> convert.into.b0 m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -426,10 +438,10 @@ Qed.
 
 (* conversion.bin0.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month}, to_b0 m1 = to_b0 m2 -> m1 = m2.
+  : forall {m1 : Month} {m2 : Month}, convert.into.b0 m1 = convert.into.b0 m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru from_b0, &e |- f.
+  congru convert.from.b0, &e |- f.
   leibniz (conversion.bin0.retraction &m1), (conversion.bin0.retraction &m2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -498,7 +510,7 @@ Theorem specification
 Proof.
   intros m1 m2.
   simpl compare, LessThan in |- *.
-  let proof s := Bin.comparison.specification (to_b &m1) (to_b &m2).
+  let proof s := Bin.comparison.specification (convert.into.b &m1) (convert.into.b &m2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -506,7 +518,7 @@ Proof.
     + intro c.
       ipso (conversion.bin.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru to_b, &e)).
+      ipso (modus aequans &equality, (congru convert.into.b, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -515,7 +527,7 @@ Theorem antisymmetry
 Proof.
   intros m1 m2.
   simpl compare in |- *.
-  ipso (Bin.comparison.antisymmetry (to_b &m1) (to_b &m2)).
+  ipso (Bin.comparison.antisymmetry (convert.into.b &m1) (convert.into.b &m2)).
 Qed.
 
 End comparison. (* comparison *)

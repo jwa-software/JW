@@ -279,8 +279,12 @@ Inductive T : Type :=
 
 Abbreviation SourceByte := T.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* [SourceByte -> Byte] *)
-Definition to_byte := fun (s : SourceByte) .
+Definition byte := fun (s : SourceByte) .
   match s with
   | x00 => 0x00%byte
   | x01 => 0x01%byte
@@ -540,8 +544,12 @@ Definition to_byte := fun (s : SourceByte) .
   | xff => 0xff%byte
   end.
 
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* [Byte -> SourceByte] *)
-Definition from_byte := fun (b : Byte) .
+Definition byte := fun (b : Byte) .
   match b with
   | 0x00%byte => x00
   | 0x01%byte => x01
@@ -801,10 +809,14 @@ Definition from_byte := fun (b : Byte) .
   | 0xff%byte => xff
   end.
 
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
 (* The same byte. *)
 (* [SourceByte -> SourceByte -> Bool] *)
 Definition test := fun (s1 : SourceByte) (s2 : SourceByte) .
-  Byte.test (to_byte s1) (to_byte s2).
+  Byte.test (convert.into.byte s1) (convert.into.byte s2).
 
 (* [SourceByte -> SourceByte -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -817,13 +829,13 @@ Module conversion. (* conversion *)
 Module byte. (* conversion.byte *)
 
 (* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [to_byte] is:
+ * below is named by what [convert.into.byte] is:
  *
- *   retraction   to_byte (from_byte b) = b   to_byte is a retraction of from_byte
- *   section      from_byte (to_byte s) = s   to_byte is a section of from_byte
+ *   retraction   convert.into.byte (convert.from.byte b) = b   convert.into.byte is a retraction of convert.from.byte
+ *   section      convert.from.byte (convert.into.byte s) = s   convert.into.byte is a section of convert.from.byte
  *)
 (* conversion.byte.retraction *)
-Theorem retraction : forall (b : Byte), to_byte (from_byte b) = b.
+Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
@@ -840,7 +852,7 @@ Proof.
 Qed.
 
 (* conversion.byte.section *)
-Theorem section : forall (s : SourceByte), from_byte (to_byte s) = s.
+Theorem section : forall (s : SourceByte), convert.from.byte (convert.into.byte s) = s.
 Proof.
   intros s.
   match &s with
@@ -871,7 +883,7 @@ Module bytes. (* conversion.bytes *)
 
 (* [conversion.byte.retraction] for every byte of a list. *)
 (* conversion.bytes.retraction *)
-Theorem retraction : forall (l : List Byte), List.map to_byte (List.map from_byte l) = l.
+Theorem retraction : forall (l : List Byte), List.map convert.into.byte (List.map convert.from.byte l) = l.
 Proof.
   intros l.
   match &l with | Nil | Cons b (l' by IH) end per List.induction.
@@ -896,16 +908,16 @@ Proof.
   divide et impera.
   - intro e.
     simpl test in &e.
-    let proof same := modus aequans (Byte.test.reflection (to_byte &s1) (to_byte &s2)), &e.
-    congru from_byte, &same |- f.
+    let proof same := modus aequans (Byte.test.reflection (convert.into.byte &s1) (convert.into.byte &s2)), &e.
+    congru convert.from.byte, &same |- f.
     leibniz (conversion.byte.section &s1), (conversion.byte.section &s2) in &f.
     ipso &f.
   - intro e.
     leibniz <- &e in |- *.
     simpl test in |- *.
     ipso
-      (modus aequans (Byte.test.reflection (to_byte &s1) (to_byte &s1)),
-        (Identity.reflexivity (to_byte &s1))).
+      (modus aequans (Byte.test.reflection (convert.into.byte &s1) (convert.into.byte &s1)),
+        (Identity.reflexivity (convert.into.byte &s1))).
 Qed.
 
 End test. (* test *)

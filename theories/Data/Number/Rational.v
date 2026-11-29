@@ -189,32 +189,44 @@ Abbreviation equivalent := Discernible.equivalent.
 (* [Rational -> Rational -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-(* [Integer -> Rational] *)
-Definition from_integer := fun (n : Integer) . make n Nat.One.
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
 
 (* The conversions down: an [Integer] only from a denominator of one, and
- * from there as [Integer.to_nat0] and [Integer.to_nat] go on.
+ * from there as [Integer.convert.into.nat0] and [Integer.convert.into.nat] go on.
  *)
 (* [Rational -> Option Integer] *)
-Definition to_integer := fun (x : Rational) .
+Definition integer := fun (x : Rational) .
   match denominator x with
   | Nat.One         => Some (numerator x)
   | Nat.Successor _ => None
   end.
 
 (* [Rational -> Option Nat0] *)
-Definition to_nat0 := fun (x : Rational) .
-  match to_integer x with
+Definition nat0 := fun (x : Rational) .
+  match convert.into.integer x with
   | None   => None
-  | Some z => Integer.to_nat0 z
+  | Some z => Integer.convert.into.nat0 z
   end.
 
 (* [Rational -> Option Nat] *)
-Definition to_nat := fun (x : Rational) .
-  match to_integer x with
+Definition nat := fun (x : Rational) .
+  match convert.into.integer x with
   | None   => None
-  | Some z => Integer.to_nat z
+  | Some z => Integer.convert.into.nat z
   end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [Integer -> Rational] *)
+Definition integer := fun (n : Integer) . make n Nat.One.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 Local Open Scope jw_rational_scope.
 
@@ -2008,10 +2020,10 @@ Module embedding. (* embedding *)
 (* embedding.injectivity *)
 Theorem injectivity
   : forall {m : Integer} {n : Integer},
-      from_integer m = from_integer n -> m = n.
+      convert.from.integer m = convert.from.integer n -> m = n.
 Proof.
   intros m n e.
-  simpl from_integer in e.
+  simpl convert.from.integer in e.
   modus aequans (make.characterisation m Nat.One n Nat.One), e |- cross.
   let proof cross
     : (m * Nat.One)%z = (n * Nat.One)%z
@@ -2024,11 +2036,11 @@ Qed.
 (* embedding.addition *)
 Theorem addition
   : forall (m : Integer) (n : Integer),
-      from_integer (m + n)%z
-    = (from_integer m) + (from_integer n).
+      convert.from.integer (m + n)%z
+    = (convert.from.integer m) + (convert.from.integer n).
 Proof.
   intros m n.
-  simpl from_integer in |- *.
+  simpl convert.from.integer in |- *.
   leibniz (make.addition.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto
     : make (&m + &n)%z Nat.One
@@ -2049,11 +2061,11 @@ Qed.
 (* embedding.multiplication *)
 Theorem multiplication
   : forall (m : Integer) (n : Integer),
-      from_integer (m * n)%z
-    = (from_integer m) * (from_integer n).
+      convert.from.integer (m * n)%z
+    = (convert.from.integer m) * (convert.from.integer n).
 Proof.
   intros m n.
-  simpl from_integer in |- *.
+  simpl convert.from.integer in |- *.
   leibniz (make.multiplication.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto : make (&m * &n)%z Nat.One = make (&m * &n)%z Nat.One.
   {
@@ -2066,10 +2078,10 @@ Qed.
 Theorem order
   : forall (m : Integer) (n : Integer),
       (m < n)%z
-      <-> from_integer m < from_integer n.
+      <-> convert.from.integer m < convert.from.integer n.
 Proof.
   intros m n.
-  simpl from_integer in |- *.
+  simpl convert.from.integer in |- *.
   let proof c := make.order.strict.characterisation &m Nat.One &n Nat.One.
   leibniz (Integer.multiplication.right.identity &m),
           (Integer.multiplication.right.identity &n) in &c.
@@ -2082,12 +2094,12 @@ Qed.
 (* embedding.introduction *)
 Lemma introduction
   : forall (n : Integer),
-      from_integer n
+      convert.from.integer n
       = Rational.introduction n Nat.One
           (Nat0.gcd.nat.right.annihilation (Integer.abs n)).
 Proof.
   intro n.
-  simpl from_integer in |- *.
+  simpl convert.from.integer in |- *.
   ipso (make.retraction
           (Rational.introduction n Nat.One
             (Nat0.gcd.nat.right.annihilation (Integer.abs n)))).
@@ -2101,11 +2113,11 @@ Module integer. (* narrowing.integer *)
 
 (* narrowing.integer.retraction *)
 Theorem retraction
-  : forall (n : Integer), to_integer (from_integer n) = Some n.
+  : forall (n : Integer), convert.into.integer (convert.from.integer n) = Some n.
 Proof.
   intro n.
   leibniz (embedding.introduction n) in |- *.
-  simpl to_integer in |- *.
+  simpl convert.into.integer in |- *.
   simpl denominator in |- *.
   simpl numerator in |- *.
   quod idem est.
@@ -2114,13 +2126,13 @@ Qed.
 (* narrowing.integer.specification *)
 Theorem specification
   : forall (x : Rational) (n : Integer),
-      to_integer x = Some n <-> x = from_integer n.
+      convert.into.integer x = Some n <-> x = convert.from.integer n.
 Proof.
   intros x n.
   divide et impera.
   - intro e.
     match x with | m d h end.
-    simpl to_integer in e.
+    simpl convert.into.integer in e.
     simpl denominator in e.
     match d with | One | Successor d' end.
     + simpl in e.
@@ -2139,11 +2151,11 @@ Qed.
 
 (* narrowing.integer.failure *)
 Theorem failure
-  : forall (x : Rational), to_integer x = None <-> ~ (denominator x = Nat.One).
+  : forall (x : Rational), convert.into.integer x = None <-> ~ (denominator x = Nat.One).
 Proof.
   intro x.
   match x with | m d h end.
-  simpl to_integer in |- *.
+  simpl convert.into.integer in |- *.
   simpl denominator in |- *.
   divide et impera.
   - intro e.
@@ -2165,10 +2177,10 @@ Module nat0. (* narrowing.nat0 *)
 
 (* narrowing.nat0.retraction *)
 Theorem retraction
-  : forall (n : Nat0), to_nat0 (from_integer n) = Some n.
+  : forall (n : Nat0), convert.into.nat0 (convert.from.integer n) = Some n.
 Proof.
   intro n.
-  simpl to_nat0 in |- *.
+  simpl convert.into.nat0 in |- *.
   leibniz (narrowing.integer.retraction n) in |- *.
   simpl in |- *.
   ipso (Integer.narrowing.nat0.retraction n).
@@ -2177,13 +2189,13 @@ Qed.
 (* narrowing.nat0.specification *)
 Theorem specification
   : forall (x : Rational) (n : Nat0),
-      to_nat0 x = Some n <-> x = from_integer n.
+      convert.into.nat0 x = Some n <-> x = convert.from.integer n.
 Proof.
   intros x n.
   divide et impera.
   - intro e.
-    simpl to_nat0 in e.
-    match (to_integer x) with | None | Some z end |- t.
+    simpl convert.into.nat0 in e.
+    match (convert.into.integer x) with | None | Some z end |- t.
     + ex e quodlibet.
     + modus aequans (narrowing.integer.specification x z), t |- ex.
       modus aequans (Integer.narrowing.nat0.specification z n), e |- ez.
@@ -2197,14 +2209,14 @@ Qed.
 (* narrowing.nat0.failure *)
 Theorem failure
   : forall (x : Rational),
-      to_nat0 x = None
+      convert.into.nat0 x = None
       <-> ~ (denominator x = Nat.One) \/ (numerator x < Integer.Zero)%z.
 Proof.
   intro x.
-  simpl to_nat0 in |- *.
+  simpl convert.into.nat0 in |- *.
   divide et impera.
   - intro e.
-    match (to_integer x) with | None | Some z end |- t.
+    match (convert.into.integer x) with | None | Some z end |- t.
     + modus aequans (narrowing.integer.failure x), t |- nd.
       ipso (disjoin nd, _).
     + modus aequans (Integer.narrowing.nat0.failure z), e |- neg.
@@ -2218,7 +2230,7 @@ Proof.
       leibniz t in |- *.
       simpl in |- *.
       quod idem est.
-    + match (to_integer x) with | None | Some z end |- t.
+    + match (convert.into.integer x) with | None | Some z end |- t.
       * quod idem est.
       * modus aequans (narrowing.integer.specification x z), t |- ex.
         leibniz ex, (embedding.introduction z) in neg.
@@ -2233,10 +2245,10 @@ Module nat. (* narrowing.nat *)
 
 (* narrowing.nat.retraction *)
 Theorem retraction
-  : forall (p : Nat), to_nat (from_integer p) = Some p.
+  : forall (p : Nat), convert.into.nat (convert.from.integer p) = Some p.
 Proof.
   intro p.
-  simpl to_nat in |- *.
+  simpl convert.into.nat in |- *.
   leibniz (narrowing.integer.retraction p) in |- *.
   simpl in |- *.
   ipso (Integer.narrowing.nat.retraction p).
@@ -2245,13 +2257,13 @@ Qed.
 (* narrowing.nat.specification *)
 Theorem specification
   : forall (x : Rational) (p : Nat),
-      to_nat x = Some p <-> x = from_integer p.
+      convert.into.nat x = Some p <-> x = convert.from.integer p.
 Proof.
   intros x p.
   divide et impera.
   - intro e.
-    simpl to_nat in e.
-    match (to_integer x) with | None | Some z end |- t.
+    simpl convert.into.nat in e.
+    match (convert.into.integer x) with | None | Some z end |- t.
     + ex e quodlibet.
     + modus aequans (narrowing.integer.specification x z), t |- ex.
       modus aequans (Integer.narrowing.nat.specification z p), e |- ez.
@@ -2265,14 +2277,14 @@ Qed.
 (* narrowing.nat.failure *)
 Theorem failure
   : forall (x : Rational),
-      to_nat x = None
+      convert.into.nat x = None
       <-> ~ (denominator x = Nat.One) \/ (numerator x <= Integer.Zero)%z.
 Proof.
   intro x.
-  simpl to_nat in |- *.
+  simpl convert.into.nat in |- *.
   divide et impera.
   - intro e.
-    match (to_integer x) with | None | Some z end |- t.
+    match (convert.into.integer x) with | None | Some z end |- t.
     + modus aequans (narrowing.integer.failure x), t |- nd.
       ipso (disjoin nd, _).
     + modus aequans (Integer.narrowing.nat.failure z), e |- nonpositive.
@@ -2286,7 +2298,7 @@ Proof.
       leibniz t in |- *.
       simpl in |- *.
       quod idem est.
-    + match (to_integer x) with | None | Some z end |- t.
+    + match (convert.into.integer x) with | None | Some z end |- t.
       * quod idem est.
       * modus aequans (narrowing.integer.specification x z), t |- ex.
         leibniz ex, (embedding.introduction z) in nonpositive.
@@ -2310,8 +2322,8 @@ Export (notations) Rational.
 (* An [Integer] stands wherever a [Rational] is expected, and through it a
  * [Nat] or a [Nat0]; the conversion is printed where it happened.
  *)
-Coercion Rational.from_integer : Integer >-> Rational.
-Add Printing Coercion Rational.from_integer.
+Coercion Rational.convert.from.integer : Integer >-> Rational.
+Add Printing Coercion Rational.convert.from.integer.
 
 Instance Rational_comparable
   : Comparable Rational.compare (<)%q :=

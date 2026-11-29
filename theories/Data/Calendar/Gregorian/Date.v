@@ -227,14 +227,14 @@ Definition day_number := fun (x : Date) .
  *)
 (* [Date -> Bin0] *)
 Definition month_number := fun (d : Date) .
-  years_before (year d) * Month.months_in_year + Month.to_b0 (month d).
+  years_before (year d) * Month.months_in_year + Month.convert.into.b0 (month d).
 
 (* The weekday of day number [n], 0001-01-01 being a Monday. The remainder
- * by 7 is below 7, so [Weekday.from_b0] never gives [None] here.
+ * by 7 is below 7, so [Weekday.convert.from.b0] never gives [None] here.
  *)
 (* [Days -> Weekday] *)
 Definition weekday_of_day_number := fun (n : Days) .
-  match Weekday.from_b0 (n %. Weekday.days_in_week) with
+  match Weekday.convert.from.b0 (n %. Weekday.days_in_week) with
   | Some w => w
   | None   => Weekday.Monday
   end.
@@ -714,7 +714,7 @@ End validity. (* month.validity *)
  *)
 (* month.totality *)
 Theorem totality
-  : forall (n : Bin0), ~ (Month.from_b0 (n %. Month.months_in_year) = None).
+  : forall (n : Bin0), ~ (Month.convert.from.b0 (n %. Month.months_in_year) = None).
 Proof.
   intro n.
   match (Bin0.division.specification n Month.months_in_year) with | _ below end.
@@ -865,8 +865,8 @@ Theorem translation
 Proof.
   intros y k.
   lemma facto
-    : Bin0.to_nat0 (years_before (y + k)%b)
-      = Bin0.to_nat0 (years_before y + k).
+    : Bin0.convert.into.nat0 (years_before (y + k)%b)
+      = Bin0.convert.into.nat0 (years_before y + k).
   {
     simpl years_before in |- *.
     leibniz
@@ -874,9 +874,9 @@ Proof.
       (Bin0.conversion.addition (Bin0.saturating_sub y 1) k),
       (Bin0.conversion.subtraction.saturating y 1)
       in |- *.
-    simpl Bin0.to_nat0 in |- *.
+    simpl Bin0.convert.into.nat0 in |- *.
     leibniz (Bin.conversion.addition &y &k) in |- *.
-    let a := Bin.to_nat &y in |- *.
+    let a := Bin.convert.into.nat &y in |- *.
     let proof a := &a.
     extro &a.
     intro a.
@@ -896,21 +896,21 @@ Qed.
 Theorem restoration : forall (y : Year), years_before y + 1 = y.
 Proof.
   intro y.
-  lemma facto : Bin0.to_nat0 (years_before y + 1) = Bin0.to_nat0 y.
+  lemma facto : Bin0.convert.into.nat0 (years_before y + 1) = Bin0.convert.into.nat0 y.
   {
     simpl years_before in |- *.
     leibniz
       (Bin0.conversion.addition (Bin0.saturating_sub y 1) 1),
       (Bin0.conversion.subtraction.saturating y 1)
       in |- *.
-    simpl Bin0.to_nat0 in |- *.
+    simpl Bin0.convert.into.nat0 in |- *.
     leibniz
       (Nat0.addition.commutativity
         (Nat0.saturating_sub
-            (Nat0.Positive (Bin.to_nat &y)) (Nat0.Positive (Bin.to_nat 1)))
-        (Nat0.Positive (Bin.to_nat 1)))
+            (Nat0.Positive (Bin.convert.into.nat &y)) (Nat0.Positive (Bin.convert.into.nat 1)))
+        (Nat0.Positive (Bin.convert.into.nat 1)))
       in |- *.
-    let a := Bin.to_nat &y in |- *.
+    let a := Bin.convert.into.nat &y in |- *.
     let proof a := &a.
     extro &a.
     intro a.
@@ -929,7 +929,7 @@ Proof.
   intro y.
   let proof e :=
     trans (Bin0.successor.specification (years_before &y)), (year.antecedence.restoration &y).
-  ipso (Option.some.injectivity (congru Bin0.to_b, &e)).
+  ipso (Option.some.injectivity (congru Bin0.convert.into.b, &e)).
 Qed.
 
 End antecedence. (* year.antecedence *)
@@ -1370,7 +1370,7 @@ Theorem monotonicity
 Proof.
   intros y k.
   leibniz <- (Bin.conversion.section &k) in |- *.
-  let n := Bin.to_nat &k in |- *.
+  let n := Bin.convert.into.nat &k in |- *.
   let proof n := &n.
   extro &n.
   intro n.
@@ -1384,7 +1384,7 @@ Proof.
   - lemma shift : forall (b : Bin), (y + (++ b))%b = ((y + b) + 1)%b.
     {
       intro b.
-      lemma facto : Bin.to_nat (y + (++ b))%b = Bin.to_nat ((y + b) + 1)%b.
+      lemma facto : Bin.convert.into.nat (y + (++ b))%b = Bin.convert.into.nat ((y + b) + 1)%b.
       {
         leibniz
           (Bin.conversion.addition &y (++ &b)%b),
@@ -1393,9 +1393,9 @@ Proof.
           (Bin.conversion.addition &y &b)
           in |- *.
         leibniz
-          (Nat.addition.right.successor (Bin.to_nat &y) (Bin.to_nat &b)),
+          (Nat.addition.right.successor (Bin.convert.into.nat &y) (Bin.convert.into.nat &b)),
           (Nat.addition.commutativity
-            (Bin.to_nat &y + Bin.to_nat &b)%n (Bin.to_nat 1))
+            (Bin.convert.into.nat &y + Bin.convert.into.nat &b)%n (Bin.convert.into.nat 1))
           in |- *.
         simpl in |- *.
         quod idem est.
@@ -1403,36 +1403,36 @@ Proof.
       ipso (Bin.conversion.injectivity &facto).
     }
     lemma extended
-      : days_before_year (y + Bin.from_nat n')%b
-        <= days_before_year (y + Bin.from_nat n')%b
-          + days_in_year (y + Bin.from_nat n')%b.
+      : days_before_year (y + Bin.convert.from.nat n')%b
+        <= days_before_year (y + Bin.convert.from.nat n')%b
+          + days_in_year (y + Bin.convert.from.nat n')%b.
     {
       leibniz
         (Bin0.addition.commutativity
-          (days_before_year (&y + Bin.from_nat &n')%b)
-          (days_in_year (&y + Bin.from_nat &n')%b))
+          (days_before_year (&y + Bin.convert.from.nat &n')%b)
+          (days_in_year (&y + Bin.convert.from.nat &n')%b))
         in |- *.
       ipso (Bin0.addition.right.order.extensivity
-              (days_in_year (&y + Bin.from_nat &n')%b)
-              (days_before_year (&y + Bin.from_nat &n')%b)).
+              (days_in_year (&y + Bin.convert.from.nat &n')%b)
+              (days_before_year (&y + Bin.convert.from.nat &n')%b)).
     }
     lemma step
       : days_before_year y + days_in_year y
-        <= days_before_year ((y + Bin.from_nat n') + 1)%b.
+        <= days_before_year ((y + Bin.convert.from.nat n') + 1)%b.
     {
-      leibniz (year.succession (&y + Bin.from_nat &n')%b) in |- *.
+      leibniz (year.succession (&y + Bin.convert.from.nat &n')%b) in |- *.
       ipso (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
               (days_before_year &y + days_in_year &y)
-              (days_before_year (&y + Bin.from_nat &n')%b)
-              (days_before_year (&y + Bin.from_nat &n')%b
-                + days_in_year (&y + Bin.from_nat &n')%b)
+              (days_before_year (&y + Bin.convert.from.nat &n')%b)
+              (days_before_year (&y + Bin.convert.from.nat &n')%b
+                + days_in_year (&y + Bin.convert.from.nat &n')%b)
               &IH &extended).
     }
     lemma facto
       : days_before_year y + days_in_year y
-        <= days_before_year (y + (++ Bin.from_nat n'))%b.
+        <= days_before_year (y + (++ Bin.convert.from.nat n'))%b.
     {
-      leibniz (&shift (Bin.from_nat &n')) in |- *.
+      leibniz (&shift (Bin.convert.from.nat &n')) in |- *.
       ipso &step.
     }
     ipso &facto.
@@ -2473,11 +2473,20 @@ Qed.
 
 End division. (* division *)
 
+(* 1970-01-01, the day the Unix day counts from. *)
+(* [Date] *)
+Definition unix_epoch : Date :=
+  Date.introduction 1970 Month.January 1 (month.validity.minimum 1970 Month.January).
+
+Module convert. (* convert *)
+
+Module from. (* convert.from *)
+
 (* The date of day number [n]. It stands below [calendar.validity] and
  * [division.boundedness] because its ctor takes their proofs.
  *)
 (* [Days -> Date] *)
-Definition from_day_number := fun (n : Days) .
+Definition day_number := fun (n : Days) .
   let y := Bin0.successor (pi_1 (div_year n)) in
   let days := pi_2 (div_year n) in
   Date.introduction y
@@ -2491,22 +2500,31 @@ Definition from_day_number := fun (n : Days) .
  * that proof.
  *)
 (* [Year -> Day -> Option Date] *)
-Definition from_day_of_year := fun (y : Year) (d : Day) .
+Definition day_of_year := fun (y : Year) (d : Day) .
   Assert.guard (Comparable.le Bin.compare d (days_in_year y))
     (fun (a : Assert (Comparable.le Bin.compare d (days_in_year y))) .
       let days := Bin0.saturating_sub d 1 in
       Date.introduction y (month_after_days y days) (day_of_month_after_days y days)
         (calendar.ordinal.validity y d a)).
 
+(* The date of Unix day [u], [None] before 0001-01-01. *)
+(* [SignedBin -> Option Date] *)
+Definition unix_day := fun (u : SignedBin) .
+  Option.map convert.from.day_number (SignedBin.convert.into.b0 (u + Date.day_number unix_epoch)%b_signed).
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
 (* The date [k] days after [x]. *)
 (* [Date -> Days -> Date] *)
-Definition add_days := fun (x : Date) (k : Days) . from_day_number (day_number x + k).
+Definition add_days := fun (x : Date) (k : Days) . convert.from.day_number (day_number x + k).
 
 (* The date [k] days before [x], [None] when it would fall before 0001-01-01. *)
 (* [Date -> Days -> Option Date] *)
 Definition subtract_days := fun (x : Date) (k : Days) .
   match Bin0.le k (day_number x) with
-  | true  => Some (from_day_number (Bin0.saturating_sub (day_number x) k))
+  | true  => Some (convert.from.day_number (Bin0.saturating_sub (day_number x) k))
   | false => None
   end.
 
@@ -2548,7 +2566,7 @@ Definition add_months := fun (d : Date) (k : Bin0) .
   let n := month_number d + k in
   let y := Bin0.successor (n /. Month.months_in_year) in
   let m :=
-    match Month.from_b0 (n %. Month.months_in_year) with
+    match Month.convert.from.b0 (n %. Month.months_in_year) with
     | Some m => m
     | None   => Month.January
     end in
@@ -2563,19 +2581,9 @@ Definition add_years := fun (d : Date) (k : Bin0) .
   Date.introduction y (month d) (Bin.min (day d) (days_in_month y (month d)))
     (month.validity.clamping y (month d) (day d)).
 
-(* 1970-01-01, the day the Unix day counts from. *)
-(* [Date] *)
-Definition unix_epoch : Date :=
-  Date.introduction 1970 Month.January 1 (month.validity.minimum 1970 Month.January).
-
 (* The days from 1970-01-01 to [d], negative before it. *)
 (* [Date -> SignedBin] *)
 Definition unix_day := fun (d : Date) . days_between unix_epoch d.
-
-(* The date of Unix day [u], [None] before 0001-01-01. *)
-(* [SignedBin -> Option Date] *)
-Definition from_unix_day := fun (u : SignedBin) .
-  Option.map from_day_number (SignedBin.to_b0 (u + day_number unix_epoch)%b_signed).
 
 Module ordinal. (* ordinal *)
 
@@ -2633,11 +2641,11 @@ Proof.
           &shifted (month.boundedness &y &m)).
 Qed.
 
-(* The guard of [from_day_of_year] holds by [ordinal.boundedness], and the
+(* The guard of [convert.from.day_of_year] holds by [ordinal.boundedness], and the
  * month search finds the date back by [calendar.inversion].
  *)
 (* ordinal.section *)
-Theorem section : forall (d : Date), from_day_of_year (year d) (day_of_year d) = Some d.
+Theorem section : forall (d : Date), convert.from.day_of_year (year d) (day_of_year d) = Some d.
 Proof.
   intro d.
   match &d with | introduction y m d a end.
@@ -2715,7 +2723,7 @@ Proof.
     simpl year in |- *.
     quod idem est.
   }
-  simpl from_day_of_year in |- *.
+  simpl convert.from.day_of_year in |- *.
   leibniz &facto in |- *.
   ipso (trans (Assert.guarding.evaluation _ _ &within), (congru Some, &same)).
 Qed.
@@ -3050,7 +3058,7 @@ Qed.
  * year they give back [n], by [division.reconstruction].
  *)
 (* number.retraction *)
-Theorem retraction : forall (n : Days), day_number (from_day_number n) = n.
+Theorem retraction : forall (n : Days), day_number (convert.from.day_number n) = n.
 Proof.
   intro n.
   lemma facto
@@ -3074,7 +3082,7 @@ Qed.
 
 (* [day_number] is injective, so [retraction] decides it. *)
 (* number.section *)
-Theorem section : forall (x : Date), from_day_number (day_number x) = x.
+Theorem section : forall (x : Date), convert.from.day_number (day_number x) = x.
 Proof.
   intro x.
   ipso (number.injectivity (number.retraction (day_number &x))).
@@ -3089,7 +3097,7 @@ Module weekday. (* weekday *)
  *)
 (* weekday.totality *)
 Theorem totality
-  : forall (n : Days), ~ (Weekday.from_b0 (n %. Weekday.days_in_week) = None).
+  : forall (n : Days), ~ (Weekday.convert.from.b0 (n %. Weekday.days_in_week) = None).
 Proof.
   intro n.
   match (Bin0.division.specification n Weekday.days_in_week) with | _ below end.
@@ -3166,11 +3174,11 @@ Qed.
 (* weekday.specification *)
 Theorem specification
   : forall (n : Days),
-      Weekday.to_b0 (weekday_of_day_number n) = n %. Weekday.days_in_week.
+      Weekday.convert.into.b0 (weekday_of_day_number n) = n %. Weekday.days_in_week.
 Proof.
   intro n.
   simpl weekday_of_day_number in |- *.
-  match (Weekday.from_b0 (&n %. Weekday.days_in_week)) with | | w end |- e.
+  match (Weekday.convert.from.b0 (&n %. Weekday.days_in_week)) with | | w end |- e.
   - ex (weekday.totality &n &e) quodlibet.
   - ipso (modus aequans
             (Weekday.conversion.bin0.specification (&n %. Weekday.days_in_week) &w), &e).
@@ -3621,11 +3629,11 @@ Proof.
     : let n := month_number d + k in
       let y := Bin0.successor (n /. Month.months_in_year) in
       let m :=
-        match Month.from_b0 (n %. Month.months_in_year) with
+        match Month.convert.from.b0 (n %. Month.months_in_year) with
         | Some m => m
         | None   => Month.January
         end in
-      years_before y * Month.months_in_year + Month.to_b0 m = n.
+      years_before y * Month.months_in_year + Month.convert.into.b0 m = n.
   {
     intros n y m.
     lemma restored : years_before y = n /. Month.months_in_year.
@@ -3634,10 +3642,10 @@ Proof.
       leibniz (Bin0.successor.specification (&n /. Month.months_in_year)) in |- *.
       ipso (Bin0.subtraction.saturating.inversion.addition (&n /. Month.months_in_year) 1).
     }
-    lemma placed : Month.to_b0 m = n %. Month.months_in_year.
+    lemma placed : Month.convert.into.b0 m = n %. Month.months_in_year.
     {
       simpl &m in |- *.
-      match (Month.from_b0 (&n %. Month.months_in_year)) with | | found end |- e.
+      match (Month.convert.from.b0 (&n %. Month.months_in_year)) with | | found end |- e.
       - ex (month.totality &n &e) quodlibet.
       - ipso (modus aequans
                 (Month.conversion.bin0.specification (&n %. Month.months_in_year) &found), &e).
@@ -3682,9 +3690,9 @@ Proof.
   intro d.
   match &d with | introduction y m n a end.
   let X := Date.introduction y m n a in |- *.
-  lemma bounded : Month.to_b0 m < Month.months_in_year.
+  lemma bounded : Month.convert.into.b0 m < Month.months_in_year.
   {
-    lemma facto : Bin0.compare (Month.to_b0 m) Month.months_in_year = Comparison.Lt.
+    lemma facto : Bin0.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Lt.
     {
       simpl Month.months_in_year, Bin0.compare, Bin.compare in |- *.
       match &m with
@@ -3692,22 +3700,22 @@ Proof.
       | July | August | September | October | November | December
       end; simpl in |- *; quod idem est.
     }
-    match (Bin0.comparison.specification (Month.to_b0 &m) Month.months_in_year)
+    match (Bin0.comparison.specification (Month.convert.into.b0 &m) Month.months_in_year)
       with | strict _ end.
     ipso (modus aequans &strict, &facto).
   }
   match (Bin0.division.uniqueness
-          (years_before &y * Month.months_in_year + Month.to_b0 &m) Month.months_in_year
-          (years_before &y) (Month.to_b0 &m)
-          (conjoin (refl (years_before &y * Month.months_in_year + Month.to_b0 &m)), &bounded))
+          (years_before &y * Month.months_in_year + Month.convert.into.b0 &m) Month.months_in_year
+          (years_before &y) (Month.convert.into.b0 &m)
+          (conjoin (refl (years_before &y * Month.months_in_year + Month.convert.into.b0 &m)), &bounded))
     with | quotient remainder end.
-  match (Bin0.addition.identity (years_before &y * Month.months_in_year + Month.to_b0 &m))
+  match (Bin0.addition.identity (years_before &y * Month.months_in_year + Month.convert.into.b0 &m))
     with | _ vanishing end.
   lemma same_year : year (add_months X 0%b0) = year X.
   {
     lemma facto
       : Bin0.successor
-          ((years_before y * Month.months_in_year + Month.to_b0 m + 0%b0) /. Month.months_in_year)
+          ((years_before y * Month.months_in_year + Month.convert.into.b0 m + 0%b0) /. Month.months_in_year)
         = y.
     {
       leibniz &vanishing, &quotient in |- *.
@@ -3719,8 +3727,8 @@ Proof.
   {
     lemma facto
       : match
-          Month.from_b0
-            ((years_before y * Month.months_in_year + Month.to_b0 m + 0%b0) %. Month.months_in_year)
+          Month.convert.from.b0
+            ((years_before y * Month.months_in_year + Month.convert.into.b0 m + 0%b0) %. Month.months_in_year)
         with
         | Some m' => m'
         | None    => Month.January
@@ -3845,9 +3853,9 @@ Proof.
   intros d k.
   match &d with | introduction y m n a end.
   let X := Date.introduction y m n a in |- *.
-  lemma bounded : Month.to_b0 m < Month.months_in_year.
+  lemma bounded : Month.convert.into.b0 m < Month.months_in_year.
   {
-    lemma facto : Bin0.compare (Month.to_b0 m) Month.months_in_year = Comparison.Lt.
+    lemma facto : Bin0.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Lt.
     {
       simpl Month.months_in_year, Bin0.compare, Bin.compare in |- *.
       match &m with
@@ -3855,13 +3863,13 @@ Proof.
       | July | August | September | October | November | December
       end; simpl in |- *; quod idem est.
     }
-    match (Bin0.comparison.specification (Month.to_b0 &m) Month.months_in_year)
+    match (Bin0.comparison.specification (Month.convert.into.b0 &m) Month.months_in_year)
       with | strict _ end.
     ipso (modus aequans &strict, &facto).
   }
   lemma balanced
-    : (years_before y + k) * Month.months_in_year + Month.to_b0 m
-      = years_before y * Month.months_in_year + Month.to_b0 m + k * Month.months_in_year.
+    : (years_before y + k) * Month.months_in_year + Month.convert.into.b0 m
+      = years_before y * Month.months_in_year + Month.convert.into.b0 m + k * Month.months_in_year.
   {
     match (Bin0.multiplication.distributivity.over.addition
             Month.months_in_year (years_before &y) &k)
@@ -3869,16 +3877,16 @@ Proof.
     leibniz &distributed in |- *.
     leibniz
       (Bin0.addition.associativity
-        (years_before &y * Month.months_in_year) (&k * Month.months_in_year) (Month.to_b0 &m)),
-      (Bin0.addition.commutativity (&k * Month.months_in_year) (Month.to_b0 &m)),
+        (years_before &y * Month.months_in_year) (&k * Month.months_in_year) (Month.convert.into.b0 &m)),
+      (Bin0.addition.commutativity (&k * Month.months_in_year) (Month.convert.into.b0 &m)),
       <- (Bin0.addition.associativity
-            (years_before &y * Month.months_in_year) (Month.to_b0 &m) (&k * Month.months_in_year))
+            (years_before &y * Month.months_in_year) (Month.convert.into.b0 &m) (&k * Month.months_in_year))
       in |- *.
     quod idem est.
   }
   match (Bin0.division.uniqueness
-          (years_before &y * Month.months_in_year + Month.to_b0 &m + &k * Month.months_in_year)
-          Month.months_in_year (years_before &y + &k) (Month.to_b0 &m)
+          (years_before &y * Month.months_in_year + Month.convert.into.b0 &m + &k * Month.months_in_year)
+          Month.months_in_year (years_before &y + &k) (Month.convert.into.b0 &m)
           (conjoin &balanced, &bounded))
     with | quotient remainder end.
   lemma same_year : year (add_years X k) = year (add_months X (k * Month.months_in_year)).
@@ -3886,7 +3894,7 @@ Proof.
     lemma facto
       : Bin0.successor (years_before y + k)
         = Bin0.successor
-            ((years_before y * Month.months_in_year + Month.to_b0 m + k * Month.months_in_year)
+            ((years_before y * Month.months_in_year + Month.convert.into.b0 m + k * Month.months_in_year)
               /. Month.months_in_year).
     {
       leibniz &quotient in |- *.
@@ -3899,8 +3907,8 @@ Proof.
     lemma facto
       : m
         = match
-            Month.from_b0
-              ((years_before y * Month.months_in_year + Month.to_b0 m + k * Month.months_in_year)
+            Month.convert.from.b0
+              ((years_before y * Month.months_in_year + Month.convert.into.b0 m + k * Month.months_in_year)
                 %. Month.months_in_year)
           with
           | Some m' => m'
@@ -3950,7 +3958,7 @@ Proof.
             (Bin0.addition.right.order.extensivity (day_number &x) &k)).
   }
   leibniz &below in |- *.
-  lemma facto : Some (from_day_number (Bin0.saturating_sub (day_number x + k) k)) = Some x.
+  lemma facto : Some (convert.from.day_number (Bin0.saturating_sub (day_number x + k) k)) = Some x.
   {
     leibniz
       (Bin0.subtraction.saturating.inversion.addition (day_number &x) &k),
@@ -3984,11 +3992,11 @@ Proof.
         ipso (modus aequans (Comparable.order.reflection &k (day_number &x)), &c).
       }
       lemma facto
-        : day_number (add_days (from_day_number (Bin0.saturating_sub (day_number x) k)) k)
+        : day_number (add_days (convert.from.day_number (Bin0.saturating_sub (day_number x) k)) k)
           = day_number x.
       {
         leibniz
-          (addition.specification (from_day_number (Bin0.saturating_sub (day_number &x) &k)) &k),
+          (addition.specification (convert.from.day_number (Bin0.saturating_sub (day_number &x) &k)) &k),
           (number.retraction (Bin0.saturating_sub (day_number &x) &k)),
           (Bin0.addition.commutativity (Bin0.saturating_sub (day_number &x) &k) &k)
           in |- *.
@@ -4084,7 +4092,7 @@ Proof.
     intro e.
     let proof below := modus aequans (subtraction.failure &d 1), &e.
     let proof zero := Bin0.order.discreteness (day_number &d) &below.
-    lemma start : d = from_day_number 0%b0.
+    lemma start : d = convert.from.day_number 0%b0.
     {
       leibniz <- &zero in |- *.
       symm in |- *.
@@ -4096,12 +4104,12 @@ Proof.
       ipso (refl 1).
     +
       lemma same
-        : day_number (from_day_number 0%b0)
-          = day_number (first_day_of_year (from_day_number 0%b0)).
+        : day_number (convert.from.day_number 0%b0)
+          = day_number (first_day_of_year (convert.from.day_number 0%b0)).
       {
         leibniz
           (number.retraction 0%b0),
-          (first.year.decomposition (from_day_number 0%b0))
+          (first.year.decomposition (convert.from.day_number 0%b0))
           in |- *.
         ipso (refl 0%b0).
       }
@@ -4127,7 +4135,7 @@ Module difference. (* difference *)
 (* The days from [x] to [k] days later balance as [k] against none. *)
 (* difference.specification *)
 Theorem specification
-  : forall (x : Date) (k : Days), days_between x (add_days x k) = SignedBin.from_b0 k.
+  : forall (x : Date) (k : Days), days_between x (add_days x k) = SignedBin.convert.from.b0 k.
 Proof.
   intros x k.
   simpl days_between in |- *.
@@ -4164,10 +4172,10 @@ Proof.
 Qed.
 
 (* Adding the epoch's day number back to the Unix day gives the day number,
- * which [SignedBin.to_b0] keeps.
+ * which [SignedBin.convert.into.b0] keeps.
  *)
 (* unix.section *)
-Theorem section : forall (d : Date), from_unix_day (unix_day d) = Some d.
+Theorem section : forall (d : Date), convert.from.unix_day (unix_day d) = Some d.
 Proof.
   intro d.
   lemma shifted : (unix_day d + day_number unix_epoch)%b_signed = day_number d.
@@ -4184,9 +4192,9 @@ Proof.
     leibniz (SignedBin.difference.invariance &balanced) in |- *.
     ipso (SignedBin.difference.identity (day_number &d)).
   }
-  simpl from_unix_day in |- *.
+  simpl convert.from.unix_day in |- *.
   leibniz &shifted, (SignedBin.narrowing.bin0.retraction (day_number &d)) in |- *.
-  lemma facto : Some (from_day_number (day_number d)) = Some d.
+  lemma facto : Some (convert.from.day_number (day_number d)) = Some d.
   {
     leibniz (number.section &d) in |- *.
     quod idem est.
@@ -4199,13 +4207,13 @@ Qed.
  *)
 (* unix.specification *)
 Theorem specification
-  : forall (u : SignedBin) (d : Date), from_unix_day u = Some d <-> unix_day d = u.
+  : forall (u : SignedBin) (d : Date), convert.from.unix_day u = Some d <-> unix_day d = u.
 Proof.
   intros u d.
   divide et impera.
   -
-    simpl from_unix_day in |- *.
-    match (SignedBin.to_b0 (&u + day_number unix_epoch)%b_signed) with | | n end |- e.
+    simpl convert.from.unix_day in |- *.
+    match (SignedBin.convert.into.b0 (&u + day_number unix_epoch)%b_signed) with | | n end |- e.
     +
       intro h.
       simpl in &h.
@@ -4215,7 +4223,7 @@ Proof.
       let proof same := Option.some.injectivity &h.
       leibniz <- &same in |- *.
       lemma facto
-        : unix_day (from_day_number n) = (n + (- day_number unix_epoch))%b_signed.
+        : unix_day (convert.from.day_number n) = (n + (- day_number unix_epoch))%b_signed.
       {
         simpl unix_day, days_between in |- *.
         leibniz (number.retraction &n) in |- *.
@@ -4236,9 +4244,9 @@ Proof.
       leibniz <- &g in |- *.
       leibniz
         (SignedBin.addition.associativity
-          &u (SignedBin.from_b0 (day_number unix_epoch))
-          (SignedBin.negate (SignedBin.from_b0 (day_number unix_epoch)))),
-        (SignedBin.addition.right.inverse (SignedBin.from_b0 (day_number unix_epoch))),
+          &u (SignedBin.convert.from.b0 (day_number unix_epoch))
+          (SignedBin.negate (SignedBin.convert.from.b0 (day_number unix_epoch)))),
+        (SignedBin.addition.right.inverse (SignedBin.convert.from.b0 (day_number unix_epoch))),
         (SignedBin.addition.right.identity &u)
         in |- *.
       quod idem est.

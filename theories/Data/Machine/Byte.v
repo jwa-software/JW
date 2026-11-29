@@ -209,56 +209,6 @@ Definition append_digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit
   | _ => None
   end.
 
-(* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* [Option Byte -> Numeral.Hexadecimal.Digits -> Option Byte] *)
-Fixpoint from_hexadecimal (x : Option Byte) (h : Numeral.Hexadecimal.Digits) : Option Byte :=
-  match h with
-  | Numeral.Hexadecimal.Digits.End         =>
-      x
-  | Numeral.Hexadecimal.Digits.Zero h'     =>
-      from_hexadecimal (append_digit x 0 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.One h'      =>
-      from_hexadecimal (append_digit x 0 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Two h'      =>
-      from_hexadecimal (append_digit x 0 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Three h'    =>
-      from_hexadecimal (append_digit x 0 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Four h'     =>
-      from_hexadecimal (append_digit x 0 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Five h'     =>
-      from_hexadecimal (append_digit x 0 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Six h'      =>
-      from_hexadecimal (append_digit x 0 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Seven h'    =>
-      from_hexadecimal (append_digit x 0 1 1 1) h'
-  | Numeral.Hexadecimal.Digits.Eight h'    =>
-      from_hexadecimal (append_digit x 1 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.Nine h'     =>
-      from_hexadecimal (append_digit x 1 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Ten h'      =>
-      from_hexadecimal (append_digit x 1 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Eleven h'   =>
-      from_hexadecimal (append_digit x 1 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Twelve h'   =>
-      from_hexadecimal (append_digit x 1 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Thirteen h' =>
-      from_hexadecimal (append_digit x 1 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Fourteen h' =>
-      from_hexadecimal (append_digit x 1 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
-      from_hexadecimal (append_digit x 1 1 1 1) h'
-  end.
-
-(* A literal in hexadecimal, read as the bits it spells; a decimal one is
- * refused, since a byte is bits and not a number.
- *)
-(* [Numeral.Unsigned -> Option Byte] *)
-Definition from_numeral := fun (u : Numeral.Unsigned) .
-  match u with
-  | Numeral.Unsigned.Decimal _     => None
-  | Numeral.Unsigned.Hexadecimal h => from_hexadecimal (Some Zero) h
-  end.
-
 (* The hexadecimal digit of four bits, the most significant first, before
  * the digits [rest].
  *)
@@ -284,15 +234,77 @@ Definition hexadecimal_digit :=
     | 1%bit, 1%bit, 1%bit, 1%bit => Numeral.Hexadecimal.Digits.Fifteen  rest
     end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* [x] as a literal of two hexadecimal digits. *)
 (* [Byte -> Numeral.Unsigned] *)
-Definition to_numeral := fun (x : Byte) .
+Definition numeral := fun (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Numeral.Unsigned.Hexadecimal
         (hexadecimal_digit x7 x6 x5 x4
           (hexadecimal_digit x3 x2 x1 x0 Numeral.Hexadecimal.Digits.End))
   end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [x] with the hexadecimal digits [h] appended, most significant first. *)
+(* [Option Byte -> Numeral.Hexadecimal.Digits -> Option Byte] *)
+Fixpoint hexadecimal (x : Option Byte) (h : Numeral.Hexadecimal.Digits) : Option Byte :=
+  match h with
+  | Numeral.Hexadecimal.Digits.End         =>
+      x
+  | Numeral.Hexadecimal.Digits.Zero h'     =>
+      hexadecimal (append_digit x 0 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.One h'      =>
+      hexadecimal (append_digit x 0 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Two h'      =>
+      hexadecimal (append_digit x 0 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Three h'    =>
+      hexadecimal (append_digit x 0 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Four h'     =>
+      hexadecimal (append_digit x 0 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Five h'     =>
+      hexadecimal (append_digit x 0 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Six h'      =>
+      hexadecimal (append_digit x 0 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Seven h'    =>
+      hexadecimal (append_digit x 0 1 1 1) h'
+  | Numeral.Hexadecimal.Digits.Eight h'    =>
+      hexadecimal (append_digit x 1 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.Nine h'     =>
+      hexadecimal (append_digit x 1 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Ten h'      =>
+      hexadecimal (append_digit x 1 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+      hexadecimal (append_digit x 1 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+      hexadecimal (append_digit x 1 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+      hexadecimal (append_digit x 1 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+      hexadecimal (append_digit x 1 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+      hexadecimal (append_digit x 1 1 1 1) h'
+  end.
+
+(* A literal in hexadecimal, read as the bits it spells; a decimal one is
+ * refused, since a byte is bits and not a number.
+ *)
+(* [Numeral.Unsigned -> Option Byte] *)
+Definition numeral := fun (u : Numeral.Unsigned) .
+  match u with
+  | Numeral.Unsigned.Decimal _     => None
+  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some Zero) h
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 Local Open Scope jw_byte_scope.
 
@@ -773,7 +785,7 @@ Export (notations) Byte.
 (* A byte is written in hexadecimal under its scope, [0xFF%byte], and a
  * closed one prints the same way, in two digits.
  *)
-Number Notation Byte.T Byte.from_numeral Byte.to_numeral
+Number Notation Byte.T Byte.convert.from.numeral Byte.convert.into.numeral
   : jw_byte_scope.
 
 (* Where a [Byte] is expected, a literal or a notation reads in this scope

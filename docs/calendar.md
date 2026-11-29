@@ -24,8 +24,8 @@ SPDX-License-Identifier: MIT
 
 ## Month
 
-- **The number of a month.** `Month.to_b` gives the month's place in the year, `Month.January` being 1, and `Month.from_b` goes back, `None` past 12. `Month.conversion.bin.retraction` states `Month.from_b (Month.to_b m) = Some m`, and `Month.conversion.bin.specification` states that `Month.from_b n = Some m` exactly when `Month.to_b m = n`.
-- **The number counted from 0.** `Month.to_b0` gives the same place counted from 0, `Month.January` being 0, and `Month.from_b0` goes back, `None` past 11. The laws are the same, under `Month.conversion.bin0`.
+- **The number of a month.** `Month.convert.into.b` gives the month's place in the year, `Month.January` being 1, and `Month.convert.from.b` goes back, `None` past 12. `Month.conversion.bin.retraction` states `Month.convert.from.b (Month.convert.into.b m) = Some m`, and `Month.conversion.bin.specification` states that `Month.convert.from.b n = Some m` exactly when `Month.convert.into.b m = n`.
+- **The number counted from 0.** `Month.convert.into.b0` gives the same place counted from 0, `Month.January` being 0, and `Month.convert.from.b0` goes back, `None` past 11. The laws are the same, under `Month.conversion.bin0`.
 - **The next and the previous month.** `Month.next` and `Month.prev` go round the year, `Month.January` after `Month.December`. Each undoes the other: `Month.succession.forward.inverse` and `Month.succession.backward.inverse`.
 - **The order of the year.** `Month.compare` compares the months' numbers, and `Month.comparable` makes it an instance of `Comparable`.
 - **The length of a year.** `Month.months_in_year` is 12.
@@ -34,7 +34,7 @@ SPDX-License-Identifier: MIT
 
 ## Weekday
 
-- **The number of a weekday.** `Weekday.to_b` gives the weekday's place in the week as ISO 8601 numbers it, `Weekday.Monday` being 1 and `Weekday.Sunday` 7, and `Weekday.from_b` goes back, `None` past 7. `Weekday.to_b0` and `Weekday.from_b0` count from 0, `Weekday.Monday` being 0, `None` past 6. The laws are `Weekday.conversion.bin.retraction`, `.specification` and `.injectivity`, and the same under `Weekday.conversion.bin0`.
+- **The number of a weekday.** `Weekday.convert.into.b` gives the weekday's place in the week as ISO 8601 numbers it, `Weekday.Monday` being 1 and `Weekday.Sunday` 7, and `Weekday.convert.from.b` goes back, `None` past 7. `Weekday.convert.into.b0` and `Weekday.convert.from.b0` count from 0, `Weekday.Monday` being 0, `None` past 6. The laws are `Weekday.conversion.bin.retraction`, `.specification` and `.injectivity`, and the same under `Weekday.conversion.bin0`.
 - **The length of a week.** `Weekday.days_in_week` is 7.
 - **The next and the previous weekday.** `Weekday.next` and `Weekday.prev` go round the week, `Weekday.Monday` after `Weekday.Sunday`. Each undoes the other: `Weekday.succession.forward.inverse` and `Weekday.succession.backward.inverse`.
 - **The order of the week.** `Weekday.compare` compares the weekdays' numbers, `Weekday.Monday` first, and `Weekday.comparable` makes it an instance of `Comparable`.
@@ -93,9 +93,9 @@ SPDX-License-Identifier: MIT
 
 - **The day number taken apart.** `Date.div_year n` divides the day number `n` by the periods of the rule, from the quadricentennium down, and gives the whole years before the day and the days of its year before it. A fourth century, or a fourth year of a quadrennium, may be one day longer than the others; its last day would give a quotient of 4, so `Date.div_clamped_at_3` holds the quotient at 3 and leaves that day in the fourth period.
 - **The month and the day.** `Date.calendar_date_after_days y days` gives the month and the day of the month of the date `days` days after January 1 of `y`, searching the months from December down. `Date.month_after_days` and `Date.day_of_month_after_days` are its two components.
-- **The date.** `Date.from_day_number n` is the date of day number `n`, for every `n`. `Date.from_day_of_year y d` is day `d` of year `y`, `None` when the year has fewer days:
+- **The date.** `Date.convert.from.day_number n` is the date of day number `n`, for every `n`. `Date.convert.from.day_of_year y d` is day `d` of year `y`, `None` when the year has fewer days:
 
-| Day number | `Date.from_day_number` | Weekday |
+| Day number | `Date.convert.from.day_number` | Weekday |
 |:---|:---|:---|
 | 0 | 0001-01-01 | Monday |
 | 36523 | 0100-12-31 | Friday |
@@ -104,16 +104,16 @@ SPDX-License-Identifier: MIT
 | 738944 | 2024-02-29 | Thursday |
 | 3652058 | 9999-12-31 | Friday |
 
-- **Every date it builds is valid.** The constructor of `Date` takes a proof, so `Date.from_day_number` stands on two laws: `Date.division.boundedness`, the days of the year before the date are fewer than the year has, and `Date.calendar.validity`, the month and the day found pass `Date.is_valid`. `Date.calendar.ordinal.validity` does the same for `Date.from_day_of_year`.
+- **Every date it builds is valid.** The constructor of `Date` takes a proof, so `Date.convert.from.day_number` stands on two laws: `Date.division.boundedness`, the days of the year before the date are fewer than the year has, and `Date.calendar.validity`, the month and the day found pass `Date.is_valid`. `Date.calendar.ordinal.validity` does the same for `Date.convert.from.day_of_year`.
 
 ### Round trips
 
-- **From a day number and back.** `Date.number.retraction` states `Date.day_number (Date.from_day_number n) = n`. It rests on `Date.division.reconstruction` and `Date.calendar.reconstruction`: each step of the division gives its number back.
-- **From a date and back.** `Date.number.section` states `Date.from_day_number (Date.day_number x) = x`, and `Date.ordinal.section` states `Date.from_day_of_year (Date.year x) (Date.day_of_year x) = Some x`. `Date.calendar.inversion` finds the month and the day of a valid date back from the days before it.
+- **From a day number and back.** `Date.number.retraction` states `Date.day_number (Date.convert.from.day_number n) = n`. It rests on `Date.division.reconstruction` and `Date.calendar.reconstruction`: each step of the division gives its number back.
+- **From a date and back.** `Date.number.section` states `Date.convert.from.day_number (Date.day_number x) = x`, and `Date.ordinal.section` states `Date.convert.from.day_of_year (Date.year x) (Date.day_of_year x) = Some x`. `Date.calendar.inversion` finds the month and the day of a valid date back from the days before it.
 
 ### The weekday
 
-- **The weekday of a date.** `Date.weekday x` is `Date.weekday_of_day_number (Date.day_number x)`, which reads the remainder of the day number by 7 through `Weekday.from_b0`: 0001-01-01 was a Monday. `Date.weekday.totality` states that the remainder always names a weekday.
+- **The weekday of a date.** `Date.weekday x` is `Date.weekday_of_day_number (Date.day_number x)`, which reads the remainder of the day number by 7 through `Weekday.convert.from.b0`: 0001-01-01 was a Monday. `Date.weekday.totality` states that the remainder always names a weekday.
 - **One day more.** `Date.weekday.succession` states `Date.weekday_of_day_number (n + 1) = Weekday.next (Date.weekday_of_day_number n)`.
 - **A week more, and 400 years more.** `Date.weekday.periodicity` states that `n` and `n + Weekday.days_in_week` have the same weekday, and `Date.weekday.quadricentennium.periodicity` the same for `n + Date.days_in_quadricentennium`: a quadricentennium is 20871 whole weeks, so the weekdays repeat every 400 years.
 
@@ -155,7 +155,7 @@ SPDX-License-Identifier: MIT
 ### The Unix day
 
 - **The epoch.** `Date.unix_epoch` is 1970-01-01, and `Date.unix_day x` is `Date.days_between Date.unix_epoch x`: 0 at the epoch, negative before it. The offset is the epoch's day number, 719162, computed and not written.
-- **The way back.** `Date.from_unix_day u` is the date of Unix day `u`, `None` below -719162. `Date.unix.section` states `Date.from_unix_day (Date.unix_day x) = Some x`, `Date.unix.specification` states that `Date.from_unix_day u = Some x` exactly when `Date.unix_day x = u`, and `Date.unix.addition` that `k` days more are `k` more Unix days.
+- **The way back.** `Date.convert.from.unix_day u` is the date of Unix day `u`, `None` below -719162. `Date.unix.section` states `Date.convert.from.unix_day (Date.unix_day x) = Some x`, `Date.unix.specification` states that `Date.convert.from.unix_day u = Some x` exactly when `Date.unix_day x = u`, and `Date.unix.addition` that `k` days more are `k` more Unix days.
 
 | Date | `Date.unix_day` |
 |:---|:---|
@@ -170,10 +170,10 @@ ISO 8601 numbers the weeks of a year, Monday first: week 1 is the week that hold
 - **Only a real week can be built.** The constructor `IsoWeekDate.introduction y w d` takes the ISO year `y`, the week `w`, the weekday `d` and a proof of `Assert (IsoWeekDate.is_valid y w)`: the year has a week `w`. For a written value the proof is `I`, as for `Date`.
 - **The start of an ISO year.** `IsoWeekDate.january_4th y` is January 4 of `y`, and `IsoWeekDate.week_one_start y` is the day number of the Monday of its week. `IsoWeekDate.start.weekday` states that it is a Monday, and `IsoWeekDate.start.boundedness` that January 4 lies in the week it starts.
 - **52 or 53 weeks.** `IsoWeekDate.weeks_in_year y` is the distance from the start of `y` to the start of `y + 1`, in weeks. `IsoWeekDate.year.length.dichotomy` states that it is 52 or 53, and `IsoWeekDate.year.length.specification` that it is 53 exactly when January 1 is a Thursday, or a Wednesday in a leap year. `IsoWeekDate.year.succession` states that the next ISO year starts that many weeks later.
-- **From a date and back.** `IsoWeekDate.from_date` counts the whole weeks of the day number, 0001-01-01 being a Monday, and takes as the ISO year the year of that week's Thursday; `IsoWeekDate.to_date` goes back. `IsoWeekDate.conversion.date.retraction` and `IsoWeekDate.conversion.date.section` state that each undoes the other, and `IsoWeekDate.weekday.agreement` that the weekday is kept.
-- **The order of ISO week dates.** `IsoWeekDate.compare` compares the dates the two stand for, `Date.compare (IsoWeekDate.to_date x1) (IsoWeekDate.to_date x2)`, and `IsoWeekDate.comparable` makes it an instance of `Comparable`. `IsoWeekDate.conversion.date.injectivity` states that two ISO week dates of one date are equal.
+- **From a date and back.** `IsoWeekDate.convert.from.date` counts the whole weeks of the day number, 0001-01-01 being a Monday, and takes as the ISO year the year of that week's Thursday; `IsoWeekDate.convert.into.date` goes back. `IsoWeekDate.conversion.date.retraction` and `IsoWeekDate.conversion.date.section` state that each undoes the other, and `IsoWeekDate.weekday.agreement` that the weekday is kept.
+- **The order of ISO week dates.** `IsoWeekDate.compare` compares the dates the two stand for, `Date.compare (IsoWeekDate.convert.into.date x1) (IsoWeekDate.convert.into.date x2)`, and `IsoWeekDate.comparable` makes it an instance of `Comparable`. `IsoWeekDate.conversion.date.injectivity` states that two ISO week dates of one date are equal.
 
-| Date | `IsoWeekDate.from_date` |
+| Date | `IsoWeekDate.convert.from.date` |
 |:---|:---|
 | 0001-01-01 | year 1, week 1, Monday |
 | 2021-01-03 | year 2020, week 53, Sunday |

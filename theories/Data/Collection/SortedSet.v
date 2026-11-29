@@ -34,12 +34,25 @@ Arguments introduction {A} {cmp} t p.
 
 Abbreviation SortedSet := T.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The tree inside. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> AVL A] *)
-Definition to_avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t _ => t
   end.
+
+(* The elements in order. *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
+Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
+  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl s)).
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
 
 (* The set with no element. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
@@ -99,17 +112,12 @@ Definition remove
 (* The search of [AVL.contains] on the tree inside; it needs no proof. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> SortedSet cmp -> Bool] *)
 Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : SortedSet cmp) .
-  AVL.contains cmp a (to_avl s).
-
-(* The elements in order. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
-Definition to_list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
-  BinaryTree.to_list (AVL.to_tree (to_avl s)).
+  AVL.contains cmp a (convert.into.avl s).
 
 (* The number of elements. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Nat0] *)
 Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
-  BinaryTree.size (AVL.to_tree (to_avl s)).
+  BinaryTree.size (AVL.convert.into.tree (convert.into.avl s)).
 
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
@@ -119,7 +127,7 @@ Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cm
  *)
 Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
                     (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
-  AVL.test tester (to_avl s1) (to_avl s2).
+  AVL.test tester (convert.into.avl s1) (convert.into.avl s2).
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -132,12 +140,12 @@ Module conversion. (* conversion *)
 (* conversion.injectivity *)
 Theorem injectivity
   : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : SortedSet cmp) (s2 : SortedSet cmp),
-      to_avl s1 = to_avl s2 -> s1 = s2.
+      convert.into.avl s1 = convert.into.avl s2 -> s1 = s2.
 Proof.
   intros A cmp s1 s2.
   match &s1 with | introduction t1 p1 end.
   match &s2 with | introduction t2 p2 end.
-  simpl to_avl in |- *.
+  simpl convert.into.avl in |- *.
   intro e.
   extro &p2.
   match &e with end.
@@ -148,11 +156,11 @@ Qed.
 (* conversion.size *)
 Theorem size
   : forall {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp),
-      (|| to_list s ||)%list = size s.
+      (|| convert.into.list s ||)%list = size s.
 Proof.
   intros A cmp s.
   match &s with | introduction t p end.
-  ipso (BinaryTree.conversion.size (AVL.to_tree &t)).
+  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
 Qed.
 
 End conversion. (* conversion *)
@@ -162,7 +170,7 @@ Theorem emptiness
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A), contains a (empty cmp) = false.
 Proof.
   intros A cmp a.
-  simpl contains, to_avl, empty in |- *.
+  simpl contains, convert.into.avl, empty in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
@@ -220,7 +228,7 @@ Theorem growth
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, insert, to_avl in |- *.
+  simpl contains, size, insert, convert.into.avl in |- *.
   ipso (AVL.insertion.size.growth &cmp &a &t).
 Qed.
 
@@ -232,7 +240,7 @@ Theorem invariance
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, insert, to_avl in |- *.
+  simpl contains, size, insert, convert.into.avl in |- *.
   ipso (AVL.insertion.size.invariance &cmp &a &t).
 Qed.
 
@@ -290,7 +298,7 @@ Theorem shrinkage
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, remove, to_avl in |- *.
+  simpl contains, size, remove, convert.into.avl in |- *.
   ipso (AVL.removal.size.shrinkage &cmp &a &t).
 Qed.
 
@@ -302,7 +310,7 @@ Theorem invariance
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, remove, to_avl in |- *.
+  simpl contains, size, remove, convert.into.avl in |- *.
   ipso (AVL.removal.size.invariance &cmp &a &t).
 Qed.
 
@@ -320,12 +328,12 @@ Theorem reflection
 Proof.
   intros A cmp tester D s1 s2.
   simpl test in |- *.
-  let proof r := AVL.test.reflection &tester &D (to_avl &s1) (to_avl &s2).
+  let proof r := AVL.test.reflection &tester &D (convert.into.avl &s1) (convert.into.avl &s2).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity &s1 &s2 (modus aequans &r, &e)).
   - intro e.
-    ipso (modus aequans &r, (congru to_avl, &e)).
+    ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
 End test. (* test *)

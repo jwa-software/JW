@@ -28,7 +28,7 @@ SPDX-License-Identifier: MIT
 - **`Result.bind r f`** hands the value on to `f`, which may fail in turn; an error stays as it is, so a chain of `bind` stops at its first error.
 - **`Result.unwrap_or d r`** is the value, or `d` when there is an error.
 - **`Result.is_ok r` and `Result.is_error r`** tell the two constructors apart.
-- **`Result.to_option r`** is `Some` of the value, or `None` for an error, which is dropped; **`Result.from_option e o`** is `Ok` of the value `o` holds, or `Error e` when it holds none.
+- **`Result.convert.into.option r`** is `Some` of the value, or `None` for an error, which is dropped; **`Result.convert.from.option e o`** is `Ok` of the value `o` holds, or `Error e` when it holds none.
 
 ---
 
@@ -39,7 +39,7 @@ SPDX-License-Identifier: MIT
 - **Binding.** `Result.binding.left.identity` (`bind (Ok a) f = f a`), `Result.binding.right.identity` (`bind r Ok = r`) and `Result.binding.associativity` (`bind (bind r f) g = bind r (fun a . bind (f a) g)`).
 - **Defaulting.** `Result.defaulting.retraction` (`unwrap_or d (Ok a) = a`) and `Result.defaulting.fallback` (`unwrap_or d (Error e) = d`).
 - **Classification.** `Result.classification.ok.specification` states `is_ok r = true <-> forsome a, r = Ok a`, and `Result.classification.error.specification` the same for `is_error`.
-- **Conversion.** `Result.conversion.option.retraction` states `to_option (from_option e o) = o`, and `Result.conversion.option.specification` states `to_option r = Some a <-> r = Ok a`. The other direction does not hold: `from_option e (to_option r)` replaces the error of `r` with `e`.
+- **Conversion.** `Result.conversion.option.retraction` states `convert.into.option (convert.from.option e o) = o`, and `Result.conversion.option.specification` states `convert.into.option r = Some a <-> r = Ok a`. The other direction does not hold: `convert.from.option e (convert.into.option r)` replaces the error of `r` with `e`.
 
 ---
 

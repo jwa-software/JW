@@ -47,7 +47,7 @@ Definition january_4th := fun (y : Year) . Date.introduction y Month.January 4 I
 (* [Year -> Days] *)
 Definition week_one_start := fun (y : Year) .
   let n := Date.day_number (january_4th y) in
-  Bin0.saturating_sub n (Weekday.to_b0 (Date.weekday_of_day_number n)).
+  Bin0.saturating_sub n (Weekday.convert.into.b0 (Date.weekday_of_day_number n)).
 
 (* The weeks from the start of week 1 of [y] to that of [y + 1]. *)
 (* [Year -> Bin0] *)
@@ -86,51 +86,6 @@ Definition weekday := fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction _ _ d _ => d
   end.
-
-(* The date of the day: the start of week 1, the whole weeks before the
- * week, and the day's place in its week.
- *)
-(* [IsoWeekDate -> Date] *)
-Definition to_date := fun (x : IsoWeekDate) .
-  Date.from_day_number
-    (week_one_start (year x) + Bin0.saturating_sub (week x) 1 * Weekday.days_in_week
-      + Weekday.to_b0 (weekday x)).
-
-(* The order of the dates the two stand for. *)
-(* [IsoWeekDate -> IsoWeekDate -> Comparison] *)
-Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
-  Date.compare (to_date x1) (to_date x2).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation le := (Comparable.le compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
-Abbreviation min := (Comparable.min compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation discern := Discernible.discern.
-
-(* [IsoWeekDate -> IsoWeekDate -> Prop] *)
-Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
-  (to_date x1 < to_date x2)%date.
 
 (* Two proofs of one validity are equal, so an ISO week date is its year,
  * week and weekday.
@@ -205,7 +160,7 @@ Qed.
 Theorem weekday
   : forall (y : Year),
       Date.day_number (january_4th y) %. Weekday.days_in_week
-      = Weekday.to_b0
+      = Weekday.convert.into.b0
           (Weekday.next (Weekday.next (Weekday.next
             (Date.weekday_of_day_number (Date.days_before_year y))))).
 Proof.
@@ -245,7 +200,7 @@ Proof.
   intro y.
   lemma facto
     : Bin0.saturating_sub (Date.day_number (january_4th y))
-        (Weekday.to_b0 (Date.weekday_of_day_number (Date.day_number (january_4th y))))
+        (Weekday.convert.into.b0 (Date.weekday_of_day_number (Date.day_number (january_4th y))))
       = (Date.day_number (january_4th y) /. Weekday.days_in_week) * Weekday.days_in_week.
   {
     leibniz (Date.weekday.specification (Date.day_number (january_4th &y))) in |- *.
@@ -482,7 +437,7 @@ Proof.
   {
     simpl (~ _) in |- *.
     intro e.
-    let proof f := Option.some.injectivity (congru Bin0.to_b, &e).
+    let proof f := Option.some.injectivity (congru Bin0.convert.into.b, &e).
     ex &f quodlibet.
   }
   let proof weekday := january.weekday &y.
@@ -715,12 +670,12 @@ Theorem boundedness
   : forall (k : Bin0),
       let y :=
         Date.year
-          (Date.from_day_number (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)) in
+          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
       /\ k < Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week.
 Proof.
   intros k y.
-  lemma thursday : Weekday.to_b0 Weekday.Thursday = 3.
+  lemma thursday : Weekday.convert.into.b0 Weekday.Thursday = 3.
   {
     ipso (Identity.reflexivity _).
   }
@@ -736,11 +691,11 @@ Proof.
     quod idem est.
   }
   match (Date.number.boundedness
-          (Date.from_day_number (&k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)))
+          (Date.convert.from.day_number (&k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)))
     with | low high end.
   let &y in &low, &high.
   leibniz
-    (Date.number.retraction (&k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)),
+    (Date.number.retraction (&k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)),
     &thursday
     in &low, &high.
   divide et impera.
@@ -823,12 +778,12 @@ Theorem location
   : forall (y : Year) (k : Bin0),
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
       -> k < Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
-      -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
-        /\ k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday
+      -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
+        /\ k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
             < Date.days_before_year (y + 1)%b.
 Proof.
   intros y k lower upper.
-  lemma thursday : Weekday.to_b0 Weekday.Thursday = 3.
+  lemma thursday : Weekday.convert.into.b0 Weekday.Thursday = 3.
   {
     ipso (Identity.reflexivity _).
   }
@@ -946,7 +901,7 @@ Theorem validity
   : forall (k : Bin0),
       let y :=
         Date.year
-          (Date.from_day_number (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)) in
+          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
       Assert
         (is_valid y
           (Bin0.successor
@@ -983,19 +938,76 @@ Qed.
 
 End week. (* week *)
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The date of the day: the start of week 1, the whole weeks before the
+ * week, and the day's place in its week.
+ *)
+(* [IsoWeekDate -> Date] *)
+Definition date := fun (x : IsoWeekDate) .
+  Date.convert.from.day_number
+    (week_one_start (year x) + Bin0.saturating_sub (week x) 1 * Weekday.days_in_week
+      + Weekday.convert.into.b0 (weekday x)).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* The ISO week date of [d]: its week has [k] whole weeks before it, counted
  * from the week of 0001-01-01, and its ISO year is the year of that week's
  * Thursday. It stands below [week.validity] because its ctor takes that
  * proof.
  *)
 (* [Date -> IsoWeekDate] *)
-Definition from_date := fun (d : Date) .
+Definition date := fun (d : Date) .
   let k := Date.day_number d /. Weekday.days_in_week in
   let y :=
-    Date.year (Date.from_day_number (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)) in
+    Date.year (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
   IsoWeekDate.introduction y
     (Bin0.successor (Bin0.saturating_sub k (Date.day_number (january_4th y) /. Weekday.days_in_week)))
     (Date.weekday d) (week.validity k).
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* The order of the dates the two stand for. *)
+(* [IsoWeekDate -> IsoWeekDate -> Comparison] *)
+Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  Date.compare (convert.into.date x1) (convert.into.date x2).
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation eq := (Comparable.eq compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation le := (Comparable.le compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation lt := (Comparable.lt compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation ge := (Comparable.ge compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation gt := (Comparable.gt compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
+Abbreviation min := (Comparable.min compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
+Abbreviation max := (Comparable.max compare).
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation equivalent := Discernible.equivalent.
+
+(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
+Abbreviation discern := Discernible.discern.
+
+(* [IsoWeekDate -> IsoWeekDate -> Prop] *)
+Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
+  (convert.into.date x1 < convert.into.date x2)%date.
 
 Module conversion. (* conversion *)
 
@@ -1005,22 +1017,22 @@ Module date. (* conversion.date *)
  * weeks of the day number, and the weekday its remainder by 7.
  *)
 (* conversion.date.retraction *)
-Theorem retraction : forall (d : Date), to_date (from_date d) = d.
+Theorem retraction : forall (d : Date), convert.into.date (convert.from.date d) = d.
 Proof.
   intro d.
   lemma facto
     : let k := Date.day_number d /. Weekday.days_in_week in
       let y :=
         Date.year
-          (Date.from_day_number (k * Weekday.days_in_week + Weekday.to_b0 Weekday.Thursday)) in
-      Date.from_day_number
+          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
+      Date.convert.from.day_number
         (week_one_start y
           + Bin0.saturating_sub
             (Bin0.successor
                 (Bin0.saturating_sub k (Date.day_number (january_4th y) /. Weekday.days_in_week)))
             1
             * Weekday.days_in_week
-          + Weekday.to_b0 (Date.weekday d))
+          + Weekday.convert.into.b0 (Date.weekday d))
       = d.
   {
     intros k y.
@@ -1048,21 +1060,21 @@ Proof.
   ipso facto.
 Qed.
 
-(* The day number of [to_date x] is the whole weeks before the week of [x]
+(* The day number of [convert.into.date x] is the whole weeks before the week of [x]
  * and the day's place, so its quotient by 7 lies between the whole weeks of
  * the two January 4ths around [x], its Thursday lies in the year of [x], and
  * every part of [x] comes back.
  *)
 (* conversion.date.section *)
-Theorem section : forall (x : IsoWeekDate), from_date (to_date x) = x.
+Theorem section : forall (x : IsoWeekDate), convert.from.date (convert.into.date x) = x.
 Proof.
   intro x.
   match &x with | introduction y w d p end.
-  lemma place : Weekday.to_b0 d < Weekday.days_in_week.
+  lemma place : Weekday.convert.into.b0 d < Weekday.days_in_week.
   {
-    match (Bin0.comparison.specification (Weekday.to_b0 &d) Weekday.days_in_week)
+    match (Bin0.comparison.specification (Weekday.convert.into.b0 &d) Weekday.days_in_week)
       with | strict _ end.
-    lemma facto : Bin0.compare (Weekday.to_b0 d) Weekday.days_in_week = Comparison.Lt.
+    lemma facto : Bin0.compare (Weekday.convert.into.b0 d) Weekday.days_in_week = Comparison.Lt.
     {
       match &d with
       | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -1085,18 +1097,18 @@ Proof.
   }
   let X := IsoWeekDate.introduction y w d p in |- *.
   lemma retracted
-    : Date.day_number (to_date X)
-      = week_one_start y + Bin0.saturating_sub w 1 * Weekday.days_in_week + Weekday.to_b0 d.
+    : Date.day_number (convert.into.date X)
+      = week_one_start y + Bin0.saturating_sub w 1 * Weekday.days_in_week + Weekday.convert.into.b0 d.
   {
     ipso (Date.number.retraction
             (week_one_start &y + Bin0.saturating_sub w 1 * Weekday.days_in_week
-              + Weekday.to_b0 &d)).
+              + Weekday.convert.into.b0 &d)).
   }
   lemma spread
-    : week_one_start y + Bin0.saturating_sub w 1 * Weekday.days_in_week + Weekday.to_b0 d
+    : week_one_start y + Bin0.saturating_sub w 1 * Weekday.days_in_week + Weekday.convert.into.b0 d
       = (Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1)
           * Weekday.days_in_week
-        + Weekday.to_b0 d.
+        + Weekday.convert.into.b0 d.
   {
     leibniz (start.decomposition &y) in |- *.
     match (Bin0.multiplication.distributivity.over.addition
@@ -1109,10 +1121,10 @@ Proof.
   match (Bin0.division.uniqueness
           ((Date.day_number (january_4th &y) /. Weekday.days_in_week + Bin0.saturating_sub w 1)
               * Weekday.days_in_week
-            + Weekday.to_b0 &d)
+            + Weekday.convert.into.b0 &d)
           Weekday.days_in_week
           (Date.day_number (january_4th &y) /. Weekday.days_in_week + Bin0.saturating_sub w 1)
-          (Weekday.to_b0 &d)
+          (Weekday.convert.into.b0 &d)
           (conjoin (Identity.reflexivity _), &place))
     with | quotient remainder end.
   leibniz <- &spread in &quotient, &remainder.
@@ -1154,25 +1166,25 @@ Proof.
           &lower &upper)
     with | low high end.
   match (Date.number.boundedness
-          (Date.from_day_number
+          (Date.convert.from.day_number
               ((Date.day_number (january_4th &y) /. Weekday.days_in_week + Bin0.saturating_sub w 1)
                 * Weekday.days_in_week
-                + Weekday.to_b0 Weekday.Thursday)))
+                + Weekday.convert.into.b0 Weekday.Thursday)))
     with | own_low own_high end.
   leibniz
     (Date.number.retraction
       ((Date.day_number (january_4th &y) /. Weekday.days_in_week + Bin0.saturating_sub w 1)
           * Weekday.days_in_week
-        + Weekday.to_b0 Weekday.Thursday))
+        + Weekday.convert.into.b0 Weekday.Thursday))
     in &own_low, &own_high.
   let proof found := Date.year.uniqueness &own_low &own_high &low &high.
-  lemma same_year : year (from_date (to_date X)) = year X.
+  lemma same_year : year (convert.from.date (convert.into.date X)) = year X.
   {
     lemma facto
       : Date.year
-          (Date.from_day_number
-            ((Date.day_number (to_date X) /. Weekday.days_in_week) * Weekday.days_in_week
-              + Weekday.to_b0 Weekday.Thursday))
+          (Date.convert.from.day_number
+            ((Date.day_number (convert.into.date X) /. Weekday.days_in_week) * Weekday.days_in_week
+              + Weekday.convert.into.b0 Weekday.Thursday))
         = y.
     {
       leibniz &retracted, &quotient in |- *.
@@ -1180,19 +1192,19 @@ Proof.
     }
     ipso facto.
   }
-  lemma same_week : week (from_date (to_date X)) = week X.
+  lemma same_week : week (convert.from.date (convert.into.date X)) = week X.
   {
     lemma facto
       : Bin0.successor
           (Bin0.saturating_sub
-            (Date.day_number (to_date X) /. Weekday.days_in_week)
+            (Date.day_number (convert.into.date X) /. Weekday.days_in_week)
             (Date.day_number
                 (january_4th
                   (Date.year
-                      (Date.from_day_number
-                        ((Date.day_number (to_date X) /. Weekday.days_in_week)
+                      (Date.convert.from.day_number
+                        ((Date.day_number (convert.into.date X) /. Weekday.days_in_week)
                             * Weekday.days_in_week
-                          + Weekday.to_b0 Weekday.Thursday))))
+                          + Weekday.convert.into.b0 Weekday.Thursday))))
               /. Weekday.days_in_week))
         = w.
     {
@@ -1209,9 +1221,9 @@ Proof.
     }
     ipso facto.
   }
-  lemma same_weekday : weekday (from_date (to_date X)) = weekday X.
+  lemma same_weekday : weekday (convert.from.date (convert.into.date X)) = weekday X.
   {
-    lemma facto : Date.weekday_of_day_number (Date.day_number (to_date X)) = d.
+    lemma facto : Date.weekday_of_day_number (Date.day_number (convert.into.date X)) = d.
     {
       leibniz &retracted in |- *.
       simpl Date.weekday_of_day_number in |- *.
@@ -1220,15 +1232,15 @@ Proof.
     }
     ipso facto.
   }
-  ipso (extensionality (from_date (to_date &X)) &X &same_year &same_week &same_weekday).
+  ipso (extensionality (convert.from.date (convert.into.date &X)) &X &same_year &same_week &same_weekday).
 Qed.
 
 (* conversion.date.injectivity *)
 Theorem injectivity
-  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, to_date x1 = to_date x2 -> x1 = x2.
+  : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, convert.into.date x1 = convert.into.date x2 -> x1 = x2.
 Proof.
   intros x1 x2 e.
-  congru from_date, &e |- f.
+  congru convert.from.date, &e |- f.
   leibniz (conversion.date.section &x1), (conversion.date.section &x2) in &f.
   ipso &f.
 Qed.
@@ -1241,19 +1253,19 @@ Module weekday. (* weekday *)
 
 Module agreement. (* weekday.agreement *)
 
-(* [from_date] takes the date's weekday as it is. *)
+(* [convert.from.date] takes the date's weekday as it is. *)
 (* weekday.agreement.forward *)
-Theorem forward : forall (d : Date), weekday (from_date d) = Date.weekday d.
+Theorem forward : forall (d : Date), weekday (convert.from.date d) = Date.weekday d.
 Proof.
   intro d.
   ipso (Identity.reflexivity (Date.weekday &d)).
 Qed.
 
 (* By [conversion.date.section], the weekday of [x] is that of the date
- * [to_date x] read back.
+ * [convert.into.date x] read back.
  *)
 (* weekday.agreement.backward *)
-Theorem backward : forall (x : IsoWeekDate), Date.weekday (to_date x) = weekday x.
+Theorem backward : forall (x : IsoWeekDate), Date.weekday (convert.into.date x) = weekday x.
 Proof.
   intro x.
   ipso (congru weekday, (conversion.date.section &x)).
@@ -1291,7 +1303,7 @@ Theorem specification
 Proof.
   intros x1 x2.
   simpl compare, LessThan in |- *.
-  let proof s := Date.comparison.specification (to_date &x1) (to_date &x2).
+  let proof s := Date.comparison.specification (convert.into.date &x1) (convert.into.date &x2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -1299,7 +1311,7 @@ Proof.
     + intro c.
       ipso (conversion.date.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru to_date, &e)).
+      ipso (modus aequans &equality, (congru convert.into.date, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -1309,7 +1321,7 @@ Theorem antisymmetry
 Proof.
   intros x1 x2.
   simpl compare in |- *.
-  ipso (Date.antisymmetry (to_date &x1) (to_date &x2)).
+  ipso (Date.antisymmetry (convert.into.date &x1) (convert.into.date &x2)).
 Qed.
 
 End comparison. (* comparison *)

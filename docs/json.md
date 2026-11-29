@@ -38,7 +38,7 @@ SPDX-License-Identifier: MIT
 
 RFC 8259 calls a program that writes JSON text a generator.
 
-- **The text of a value.** `Json.to_utf8_str j` is the JSON text of `j`, with no whitespace: `{"a":[null,true,15e-1,"b"]}`.
+- **The text of a value.** `Json.convert.into.utf8_str j` is the JSON text of `j`, with no whitespace: `{"a":[null,true,15e-1,"b"]}`. It is also named `Json.generator.utf8_str`, the same constant: the laws of reading, which stand before the readers by descent, are stated with that name.
 - **A number** is its mantissa in decimal, a `-` before a negative one, then, when the exponent is not zero, `e` and the exponent: `42`, `-7e3`, `15e-1`.
 - **A string** stands between quotation marks. The quotation mark and the reverse solidus are escaped as `\"` and `\\`; the control characters U+0000 to U+001F take the short forms `\b`, `\t`, `\n`, `\f` and `\r` where they have one, and `\u00xx` otherwise. Every other character is written as it is, so text past ASCII stays UTF-8.
 - **An array and an object** list their elements and members in order, separated by `,`, a member as its quoted name, `:` and its value.
@@ -49,19 +49,19 @@ RFC 8259 calls a program that writes JSON text a generator.
 
 RFC 8259 calls a program that reads JSON text a parser.
 
-- **The value of a text.** `Json.from_utf8_str s` is `Result.Ok` of the value the JSON text `s` holds, or `Result.Error` of why `s` is no JSON text and where (see [Refusals](#refusals)): the text `{"a":[null,true,15e-1,"b"]}` gives `Result.Ok` of the value the generator wrote it from. Whitespace, that is spaces, tabs, line feeds and carriage returns, may stand around the value and between its parts. `Result.to_option` turns the answer into an `Option` where the reason does not matter.
+- **The value of a text.** `Json.convert.from.utf8_str s` is `Result.Ok` of the value the JSON text `s` holds, or `Result.Error` of why `s` is no JSON text and where (see [Refusals](#refusals)): the text `{"a":[null,true,15e-1,"b"]}` gives `Result.Ok` of the value the generator wrote it from. Whitespace, that is spaces, tabs, line feeds and carriage returns, may stand around the value and between its parts. `Result.convert.into.option` turns the answer into an `Option` where the reason does not matter.
 - **Strict to the grammar.** A text that the grammar of RFC 8259 does not produce is refused: an empty text, a comma before a closing bracket or brace (`[1,]`), a leading zero (`01`), a point with no digit after it (`1.`), a number opening with a point or a `+` (`.5`, `+1`), a second value after the first (`1 2`), single quotes, a control character written as it is inside a string, and a reverse solidus before anything but `"`, `\`, `/`, `b`, `f`, `n`, `r`, `t` or `u` and four hexadecimal digits.
-- **A lone surrogate is refused.** The grammar allows `"\uD800"`, which encodes no character, and section 8.2 of the RFC leaves such a text to the parser; a `Utf8` cannot hold it, so `Json.from_utf8_str` refuses it. A surrogate pair, `\uD83D` followed by `\uDE00`, is read as the one character past U+FFFF it stands for.
+- **A lone surrogate is refused.** The grammar allows `"\uD800"`, which encodes no character, and section 8.2 of the RFC leaves such a text to the parser; a `Utf8` cannot hold it, so `Json.convert.from.utf8_str` refuses it. A surrogate pair, `\uD83D` followed by `\uDE00`, is read as the one character past U+FFFF it stands for.
 - **A number is read exactly as written.** Its digits are the mantissa, and the exponent is the one written less the digits after the point: `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
 - **An object keeps its members as written**, in their order and with a repeated name kept twice.
-- **The readers run on fuel.** `Json.read_value_with_fuel`, `Json.read_elements_with_fuel` and `Json.read_members_with_fuel` call each other on what is left of the text, which is no part of their argument, so each call takes one `Nat.Successor` off a fuel and refuses with `OutOfFuel` when none is left. `Json.read_value_with_fuel` looks for the end of the text first, so a text that ends before its value is refused as `UnexpectedEnd` on every fuel. `Json.from_utf8_str_fast` gives them `Json.fuel_for Nat.One l`, two for each character and one more, which is always enough.
-- **`Json.from_utf8_str` reads by descent, with no fuel.** `Json.read_value`, `Json.read_elements` and `Json.read_members` are one well-founded recursion, each call on a shorter rest, and each answer carries the evidence that its rest is a suffix of the text, as a `Sigma`. It gives every text the answer `Json.from_utf8_str_fast` gives, by `Json.conversion.utf8_str.agreement`; the fuel makes the latter the faster to compute in Rocq.
+- **The readers run on fuel.** `Json.read_value_with_fuel`, `Json.read_elements_with_fuel` and `Json.read_members_with_fuel` call each other on what is left of the text, which is no part of their argument, so each call takes one `Nat.Successor` off a fuel and refuses with `OutOfFuel` when none is left. `Json.read_value_with_fuel` looks for the end of the text first, so a text that ends before its value is refused as `UnexpectedEnd` on every fuel. `Json.convert.from.utf8_str.fast` gives them `Json.fuel_for Nat.One l`, two for each character and one more, which is always enough.
+- **`Json.convert.from.utf8_str` reads by descent, with no fuel.** `Json.read_value`, `Json.read_elements` and `Json.read_members` are one well-founded recursion, each call on a shorter rest, and each answer carries the evidence that its rest is a suffix of the text, as a `Sigma`. It gives every text the answer `Json.convert.from.utf8_str.fast` gives, by `Json.conversion.utf8_str.agreement`; the fuel makes the latter the faster to compute in Rocq.
 
 ---
 
 ## Refusals
 
-`Data/JsonError.v` holds `JsonError`, the reason a text is refused. `Json.from_utf8_str` pairs it with a position: the number of characters of the text before the point where reading stopped, counted from 0.
+`Data/JsonError.v` holds `JsonError`, the reason a text is refused. `Json.convert.from.utf8_str` pairs it with a position: the number of characters of the text before the point where reading stopped, counted from 0.
 
 | Reason | When | Example, at |
 |:---|:---|:---|
@@ -71,19 +71,19 @@ RFC 8259 calls a program that reads JSON text a parser.
 | `JsonError.LoneSurrogate` | a `\u` escape of a surrogate without its pair | `"\uD800"`, at 1 |
 | `JsonError.ControlCharacter` | U+0000 to U+001F written as it is inside a string | a line feed inside quotes, at 1 |
 | `JsonError.TrailingInput` | anything but whitespace after the value | `1 2`, at 2; `01`, at 1 |
-| `JsonError.OutOfFuel` | a reader runs out of fuel | never from `Json.from_utf8_str` |
+| `JsonError.OutOfFuel` | a reader runs out of fuel | never from `Json.convert.from.utf8_str` |
 
 - **An escape is refused where it opens.** The position of a bad escape or a lone surrogate is that of its reverse solidus.
-- **A reader refuses on the rest of its list.** Below `Json.from_utf8_str`, a refusal holds the characters from the point it stopped at instead of a count: `Json.read_number` refuses `1.` with `UnexpectedEnd` and the empty rest.
+- **A reader refuses on the rest of its list.** Below `Json.convert.from.utf8_str`, a refusal holds the characters from the point it stopped at instead of a count: `Json.read_number` refuses `1.` with `UnexpectedEnd` and the empty rest.
 
 ---
 
 ## The laws of the parser
 
-- **`Json.conversion.utf8_str.agreement`**: `from_utf8_str s = from_utf8_str_fast s` for every text `s`, from `Json.descent.agreement`, which shows the three readers by descent giving what the readers on fuel give, on every fuel `fuel_for f l`.
-- **`Json.conversion.utf8_str.section`** and **`Json.conversion.utf8_str.inexhaustibility`**: the two laws below, for `from_utf8_str`, by the agreement.
-- **`Json.conversion.utf8_str.fast.section`**: `from_utf8_str_fast (to_utf8_str v) = Result.Ok v` for every value `v`.
-- **`Json.conversion.utf8_str.fast.inexhaustibility`**: `from_utf8_str_fast s` is never `Result.Error (JsonError.OutOfFuel, n)`. Each reader has its own `inexhaustibility` law under `Json.reading`, and the three readers on fuel are covered together on every fuel `fuel_for f l`.
-- **`Json.reading.value.sufficiency`**: `read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l` for every `f`. Every larger fuel is `fuel_for f l` for some `f`, so more fuel never changes the answer, and a text that `from_utf8_str_fast` refuses is refused on any fuel.
+- **`Json.conversion.utf8_str.agreement`**: `convert.from.utf8_str s = convert.from.utf8_str.fast s` for every text `s`, from `Json.descent.agreement`, which shows the three readers by descent giving what the readers on fuel give, on every fuel `fuel_for f l`.
+- **`Json.conversion.utf8_str.section`** and **`Json.conversion.utf8_str.inexhaustibility`**: the two laws below, for `convert.from.utf8_str`, by the agreement.
+- **`Json.conversion.utf8_str.fast.section`**: `convert.from.utf8_str.fast (convert.into.utf8_str v) = Result.Ok v` for every value `v`.
+- **`Json.conversion.utf8_str.fast.inexhaustibility`**: `convert.from.utf8_str.fast s` is never `Result.Error (JsonError.OutOfFuel, n)`. Each reader has its own `inexhaustibility` law under `Json.reading`, and the three readers on fuel are covered together on every fuel `fuel_for f l`.
+- **`Json.reading.value.sufficiency`**: `read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l` for every `f`. Every larger fuel is `fuel_for f l` for some `f`, so more fuel never changes the answer, and a text that `convert.from.utf8_str.fast` refuses is refused on any fuel.
 - **`Json.reading.value.inversion`**: the text the generator writes is read back on any fuel from `fuel_for Nat.One` on, followed by anything that does not go on with a number.
 - **`Json.reading.<reader>.consumption`**: each reader that does not refuse hands back a suffix of what it was given.

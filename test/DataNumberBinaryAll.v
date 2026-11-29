@@ -72,7 +72,7 @@ Definition data_number_binary_all_delivers_bin0_gcd_commutativity
 
 Definition data_number_binary_all_delivers_bin0_shift_quotient
   : forall (n : Bin0) (k : Bin),
-      Bin0.shift_right n (Bin.to_nat k) = (n /. (10 ^ k)%b)%b0
+      Bin0.shift_right n (Bin.convert.into.nat k) = (n /. (10 ^ k)%b)%b0
   := Bin0.shift.right.quotient.
 
 Definition data_number_binary_all_delivers_signed_bin_division_magnitude
@@ -93,7 +93,7 @@ Definition data_number_binary_all_delivers_bin_decimal_literal
   := Identity.reflexivity _.
 
 Definition data_number_binary_all_delivers_bin_decimal_digits
-  : Bin.to_decimal 11111101000%b
+  : Bin.convert.into.decimal 11111101000%b
     = Numeral.Decimal.Digits.Two
         (Numeral.Decimal.Digits.Zero
           (Numeral.Decimal.Digits.Two
@@ -221,7 +221,7 @@ Definition data_number_binary_all_delivers_shift_left_multiplication
   := Bin0.shift.left.multiplication.
 
 Definition data_number_binary_all_delivers_decimal_reading_computes
-  : Bin0.from_decimal 0%b0
+  : Bin0.convert.from.decimal 0%b0
       (Numeral.Decimal.Digits.Two
         (Numeral.Decimal.Digits.Five
           (Numeral.Decimal.Digits.Five Numeral.Decimal.Digits.End)))
@@ -229,7 +229,7 @@ Definition data_number_binary_all_delivers_decimal_reading_computes
   := Identity.reflexivity _.
 
 Definition data_number_binary_all_delivers_decimal_printing_computes
-  : Bin0.to_decimal 11111111%b0
+  : Bin0.convert.into.decimal 11111111%b0
     = Numeral.Decimal.Digits.Two
         (Numeral.Decimal.Digits.Five
           (Numeral.Decimal.Digits.Five Numeral.Decimal.Digits.End))
@@ -256,11 +256,11 @@ Definition data_number_binary_all_delivers_difference_negation
   := SignedBin.difference.negation.
 
 Definition data_number_binary_all_delivers_narrowing_bin0_retraction
-  : forall (n : Bin0), SignedBin.to_b0 n = Some n
+  : forall (n : Bin0), SignedBin.convert.into.b0 n = Some n
   := SignedBin.narrowing.bin0.retraction.
 
 Definition data_number_binary_all_delivers_narrowing_bin0_specification
-  : forall (x : SignedBin) (n : Bin0), SignedBin.to_b0 x = Some n <-> x = n
+  : forall (x : SignedBin) (n : Bin0), SignedBin.convert.into.b0 x = Some n <-> x = n
   := SignedBin.narrowing.bin0.specification.
 
 Definition data_number_binary_all_delivers_addition_order_monotonicity
@@ -317,19 +317,19 @@ Definition data_number_binary_all_delivers_product
 
 Definition data_number_binary_all_delivers_nat
   : Nat
-  := Bin.to_nat Bin.One.
+  := Bin.convert.into.nat Bin.One.
 
 Definition data_number_binary_all_delivers_nat0
   : Nat0
-  := Bin0.to_nat0 1011%b0.
+  := Bin0.convert.into.nat0 1011%b0.
 
 Definition data_number_binary_all_delivers_integer
   : Integer
-  := SignedBin.to_integer (-1011)%b_signed.
+  := SignedBin.convert.into.integer (-1011)%b_signed.
 
 Definition data_number_binary_all_delivers_numeral
   : Numeral.Signed
-  := SignedBin.to_numeral (-1011)%b_signed.
+  := SignedBin.convert.into.numeral (-1011)%b_signed.
 
 Definition data_number_binary_all_delivers_well_founded
   : forall (x : SignedBin), Accessible (Induced (<)%b0 SignedBin.abs) x
@@ -405,11 +405,11 @@ Definition data_number_binary_all_delivers_signed_bin_order_discreteness
 
 Definition data_number_binary_all_delivers_signed_bin_order_embedding_preservation
   : forall (m : Bin0) (n : Bin0),
-      (m < n)%b0 <-> (SignedBin.from_b0 m < SignedBin.from_b0 n)%b_signed
+      (m < n)%b0 <-> (SignedBin.convert.from.b0 m < SignedBin.convert.from.b0 n)%b_signed
   := SignedBin.order.embedding.preservation.
 
 Definition data_number_binary_all_delivers_signed_bin_order_embedding_nonnegativity
-  : forall (n : Bin0), (0 <= SignedBin.from_b0 n)%b_signed
+  : forall (n : Bin0), (0 <= SignedBin.convert.from.b0 n)%b_signed
   := SignedBin.order.embedding.nonnegativity.
 
 Definition data_number_binary_all_delivers_signed_bin_multiplication_left_negation
@@ -467,12 +467,12 @@ Definition data_number_binary_all_delivers_signed_bin_minimum_duality
   := SignedBin.minimum.duality.
 
 Definition data_number_binary_all_delivers_bin0_decimal_section
-  : forall (n : Bin0), Bin0.from_decimal 0%b0 (Bin0.to_decimal n) = n
+  : forall (n : Bin0), Bin0.convert.from.decimal 0%b0 (Bin0.convert.into.decimal n) = n
   := Bin0.decimal.section.
 
 Definition data_number_binary_all_delivers_bin_decimal_leading_positivity
   : forall (b : Bin),
-      match Bin.to_decimal b with
+      match Bin.convert.into.decimal b with
       | Numeral.Decimal.Digits.End    => Falsum
       | Numeral.Decimal.Digits.Zero _ => Falsum
       | _                             => Verum
@@ -480,5 +480,5 @@ Definition data_number_binary_all_delivers_bin_decimal_leading_positivity
   := Bin.decimal.leading.positivity.
 
 Definition data_number_binary_all_computes_bin0_decimal_section
-  : Bin0.from_decimal 0%b0 (Bin0.to_decimal 1111101000%b0) = 1111101000%b0
+  : Bin0.convert.from.decimal 0%b0 (Bin0.convert.into.decimal 1111101000%b0) = 1111101000%b0
   := Identity.reflexivity _.

@@ -77,18 +77,26 @@ Definition height := fun {A : Type} (t : AVL A) .
 Definition node := fun {A : Type} (l : AVL A) (a : A) (r : AVL A) .
   AVL.Node l a r (++ (Nat0.max (height l) (height r))).
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The same tree without its heights. *)
 (* [forall {A : Type}, AVL A -> BinaryTree A] *)
-Fixpoint to_tree {A : Type} (t : AVL A) : BinaryTree A :=
+Fixpoint tree {A : Type} (t : AVL A) : BinaryTree A :=
   match t with
   | AVL.Leaf         => BinaryTree.Leaf
-  | AVL.Node l a r _ => BinaryTree.Node (to_tree l) a (to_tree r)
+  | AVL.Node l a r _ => BinaryTree.Node (tree l) a (tree r)
   end.
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
 
 (* Every stored height is right: at each node, one above the higher of the
  * heights its two subtrees store. A tree built by hand may store any number,
  * so this is a proposition about a tree, not a property of the type; with
- * it, the stored height is the height of [to_tree], by
+ * it, the stored height is the height of [convert.into.tree], by
  * [measurement.specification].
  *)
 (* [forall {A : Type}, AVL A -> Prop] *)
@@ -117,7 +125,7 @@ Fixpoint Balanced {A : Type} (t : AVL A) : Prop :=
  *)
 (* [forall {A : Type}, (A -> A -> Prop) -> AVL A -> Prop] *)
 Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : AVL A) .
-  BST.Ordered lt (to_tree t).
+  BST.Ordered lt (convert.into.tree t).
 
 (* The test that a tree is [Measured], answered as a [Bool]. *)
 (* [forall {A : Type}, AVL A -> Bool] *)
@@ -148,7 +156,7 @@ Fixpoint is_balanced {A : Type} (t : AVL A) : Bool :=
  *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> AVL A -> Bool] *)
 Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : AVL A) .
-  BST.is_ordered cmp (to_tree t).
+  BST.is_ordered cmp (convert.into.tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
  * [remove] keep in shape.
@@ -325,7 +333,7 @@ Module measurement. (* measurement *)
 
 (* measurement.specification *)
 Theorem specification
-  : forall {A : Type} (t : AVL A), Measured t -> height t = BinaryTree.height (to_tree t).
+  : forall {A : Type} (t : AVL A), Measured t -> height t = BinaryTree.height (convert.into.tree t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
@@ -476,7 +484,7 @@ Theorem reflection
       forall (t : AVL A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
-  ipso (BST.order.reflection &C (to_tree &t)).
+  ipso (BST.order.reflection &C (convert.into.tree &t)).
 Qed.
 
 End order. (* order *)
@@ -523,10 +531,10 @@ Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
       forall (a : A) (t : AVL A),
-        Ordered lt t -> (contains cmp a t = true <-> BinaryTree.Contains a (to_tree t)).
+        Ordered lt t -> (contains cmp a t = true <-> BinaryTree.Contains a (convert.into.tree t)).
 Proof.
   intros A cmp lt C a t.
-  lemma same : contains &cmp &a &t = BST.contains &cmp &a (to_tree &t).
+  lemma same : contains &cmp &a &t = BST.contains &cmp &a (convert.into.tree &t).
   {
     match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
     - simpl in |- *.
@@ -539,7 +547,7 @@ Proof.
   }
   intro o.
   leibniz &same in |- *.
-  ipso (BST.search.specification &C &a (to_tree &t) &o).
+  ipso (BST.search.specification &C &a (convert.into.tree &t) &o).
 Qed.
 
 End search. (* search *)
@@ -549,14 +557,14 @@ Module rotation. (* rotation *)
 Module right. (* rotation.right *)
 
 (* A rotation keeps the elements in their order from left to right, so the
- * two lists [BinaryTree.to_list] reads are the same; [membership] and [size]
+ * two lists [BinaryTree.convert.into.list] reads are the same; [membership] and [size]
  * both go through them.
  *)
 (* rotation.right.sequence *)
 Lemma sequence
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.to_list (to_tree (rotate.right l a r))
-      = BinaryTree.to_list (to_tree (node l a r)).
+      BinaryTree.convert.into.list (convert.into.tree (rotate.right l a r))
+      = BinaryTree.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   simpl rotate.right in |- *.
@@ -571,28 +579,28 @@ Proof.
         simpl in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.to_list (to_tree &ll))
-            (List.Cons &c (BinaryTree.to_list (to_tree &lrl)))
+            (BinaryTree.convert.into.list (convert.into.tree &ll))
+            (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &lrl)))
             (List.Cons &d
               (List.concat
-                (BinaryTree.to_list (to_tree &lrr))
-                (List.Cons &a (BinaryTree.to_list (to_tree &r))))))
+                (BinaryTree.convert.into.list (convert.into.tree &lrr))
+                (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))))
           in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.to_list (to_tree &ll))
+            (BinaryTree.convert.into.list (convert.into.tree &ll))
             (List.Cons &c
               (List.concat
-                (BinaryTree.to_list (to_tree &lrl))
-                (List.Cons &d (BinaryTree.to_list (to_tree &lrr)))))
-            (List.Cons &a (BinaryTree.to_list (to_tree &r))))
+                (BinaryTree.convert.into.list (convert.into.tree &lrl))
+                (List.Cons &d (BinaryTree.convert.into.list (convert.into.tree &lrr)))))
+            (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))
           in |- *.
         simpl in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.to_list (to_tree &lrl))
-            (List.Cons &d (BinaryTree.to_list (to_tree &lrr)))
-            (List.Cons &a (BinaryTree.to_list (to_tree &r))))
+            (BinaryTree.convert.into.list (convert.into.tree &lrl))
+            (List.Cons &d (BinaryTree.convert.into.list (convert.into.tree &lrr)))
+            (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))
           in |- *.
         simpl in |- *.
         quod idem est.
@@ -600,9 +608,9 @@ Proof.
       simpl in |- *.
       leibniz
         (List.concatenation.associativity
-          (BinaryTree.to_list (to_tree &ll))
-          (List.Cons &c (BinaryTree.to_list (to_tree &lr)))
-          (List.Cons &a (BinaryTree.to_list (to_tree &r))))
+          (BinaryTree.convert.into.list (convert.into.tree &ll))
+          (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &lr)))
+          (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &r))))
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -611,12 +619,12 @@ Qed.
 (* rotation.right.membership *)
 Theorem membership
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (to_tree (rotate.right l a r))
-      <-> BinaryTree.Contains b (to_tree (node l a r)).
+      BinaryTree.Contains b (convert.into.tree (rotate.right l a r))
+      <-> BinaryTree.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  let proof here := BinaryTree.conversion.membership &b (to_tree (rotate.right &l &a &r)).
-  let proof there := BinaryTree.conversion.membership &b (to_tree (node &l &a &r)).
+  let proof here := BinaryTree.conversion.membership &b (convert.into.tree (rotate.right &l &a &r)).
+  let proof there := BinaryTree.conversion.membership &b (convert.into.tree (node &l &a &r)).
   leibniz (rotation.right.sequence &l &a &r) in &here.
   ipso (Biconditional.transitivity &here (Biconditional.symmetry &there)).
 Qed.
@@ -624,12 +632,12 @@ Qed.
 (* rotation.right.size *)
 Theorem size
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (to_tree (rotate.right l a r)) = BinaryTree.size (to_tree (node l a r)).
+      BinaryTree.size (convert.into.tree (rotate.right l a r)) = BinaryTree.size (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   leibniz
-    <- (BinaryTree.conversion.size (to_tree (rotate.right &l &a &r))),
-    <- (BinaryTree.conversion.size (to_tree (node &l &a &r)))
+    <- (BinaryTree.conversion.size (convert.into.tree (rotate.right &l &a &r))),
+    <- (BinaryTree.conversion.size (convert.into.tree (node &l &a &r)))
     in |- *.
   leibniz (rotation.right.sequence &l &a &r) in |- *.
   quod idem est.
@@ -1070,8 +1078,8 @@ Module left. (* rotation.left *)
 (* rotation.left.sequence *)
 Lemma sequence
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.to_list (to_tree (rotate.left l a r))
-      = BinaryTree.to_list (to_tree (node l a r)).
+      BinaryTree.convert.into.list (convert.into.tree (rotate.left l a r))
+      = BinaryTree.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   simpl rotate.left in |- *.
@@ -1086,18 +1094,18 @@ Proof.
         simpl in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.to_list (to_tree &l))
-            (List.Cons &a (BinaryTree.to_list (to_tree &rll)))
+            (BinaryTree.convert.into.list (convert.into.tree &l))
+            (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &rll)))
             (List.Cons &d
               (List.concat
-                (BinaryTree.to_list (to_tree &rlr))
-                (List.Cons &c (BinaryTree.to_list (to_tree &rr))))))
+                (BinaryTree.convert.into.list (convert.into.tree &rlr))
+                (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &rr))))))
           in |- *.
         leibniz
           (List.concatenation.associativity
-            (BinaryTree.to_list (to_tree &rll))
-            (List.Cons &d (BinaryTree.to_list (to_tree &rlr)))
-            (List.Cons &c (BinaryTree.to_list (to_tree &rr))))
+            (BinaryTree.convert.into.list (convert.into.tree &rll))
+            (List.Cons &d (BinaryTree.convert.into.list (convert.into.tree &rlr)))
+            (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &rr))))
           in |- *.
         simpl in |- *.
         quod idem est.
@@ -1105,9 +1113,9 @@ Proof.
       simpl in |- *.
       leibniz
         (List.concatenation.associativity
-          (BinaryTree.to_list (to_tree &l))
-          (List.Cons &a (BinaryTree.to_list (to_tree &rl)))
-          (List.Cons &c (BinaryTree.to_list (to_tree &rr))))
+          (BinaryTree.convert.into.list (convert.into.tree &l))
+          (List.Cons &a (BinaryTree.convert.into.list (convert.into.tree &rl)))
+          (List.Cons &c (BinaryTree.convert.into.list (convert.into.tree &rr))))
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -1116,12 +1124,12 @@ Qed.
 (* rotation.left.membership *)
 Theorem membership
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (to_tree (rotate.left l a r))
-      <-> BinaryTree.Contains b (to_tree (node l a r)).
+      BinaryTree.Contains b (convert.into.tree (rotate.left l a r))
+      <-> BinaryTree.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
-  let proof here := BinaryTree.conversion.membership &b (to_tree (rotate.left &l &a &r)).
-  let proof there := BinaryTree.conversion.membership &b (to_tree (node &l &a &r)).
+  let proof here := BinaryTree.conversion.membership &b (convert.into.tree (rotate.left &l &a &r)).
+  let proof there := BinaryTree.conversion.membership &b (convert.into.tree (node &l &a &r)).
   leibniz (rotation.left.sequence &l &a &r) in &here.
   ipso (Biconditional.transitivity &here (Biconditional.symmetry &there)).
 Qed.
@@ -1129,12 +1137,12 @@ Qed.
 (* rotation.left.size *)
 Theorem size
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (to_tree (rotate.left l a r)) = BinaryTree.size (to_tree (node l a r)).
+      BinaryTree.size (convert.into.tree (rotate.left l a r)) = BinaryTree.size (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   leibniz
-    <- (BinaryTree.conversion.size (to_tree (rotate.left &l &a &r))),
-    <- (BinaryTree.conversion.size (to_tree (node &l &a &r)))
+    <- (BinaryTree.conversion.size (convert.into.tree (rotate.left &l &a &r))),
+    <- (BinaryTree.conversion.size (convert.into.tree (node &l &a &r)))
     in |- *.
   leibniz (rotation.left.sequence &l &a &r) in |- *.
   quod idem est.
@@ -1640,8 +1648,8 @@ Qed.
 (* balancing.membership *)
 Theorem membership
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (to_tree (AVL.balance l a r))
-      <-> BinaryTree.Contains b (to_tree (node l a r)).
+      BinaryTree.Contains b (convert.into.tree (AVL.balance l a r))
+      <-> BinaryTree.Contains b (convert.into.tree (node l a r)).
 Proof.
   intros A l a r b.
   simpl AVL.balance in |- *.
@@ -1671,7 +1679,7 @@ Qed.
 (* balancing.size *)
 Theorem size
   : forall {A : Type} (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (to_tree (AVL.balance l a r)) = BinaryTree.size (to_tree (node l a r)).
+      BinaryTree.size (convert.into.tree (AVL.balance l a r)) = BinaryTree.size (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
   simpl AVL.balance in |- *.
@@ -2032,8 +2040,8 @@ Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Comparable cmp lt ->
       forall (a : A) (b : A) (t : AVL A),
-        BinaryTree.Contains b (to_tree (insert cmp a t))
-        <-> b = a \/ BinaryTree.Contains b (to_tree t).
+        BinaryTree.Contains b (convert.into.tree (insert cmp a t))
+        <-> b = a \/ BinaryTree.Contains b (convert.into.tree t).
 Proof.
   intros A cmp lt C a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
@@ -2055,13 +2063,13 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (to_tree (insert &cmp &a &l))
+        : (BinaryTree.Contains &b (convert.into.tree (insert &cmp &a &l))
             \/ &b = &c
-            \/ BinaryTree.Contains &b (to_tree &r))
+            \/ BinaryTree.Contains &b (convert.into.tree &r))
           <-> &b = &a
-            \/ BinaryTree.Contains &b (to_tree &l)
+            \/ BinaryTree.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (to_tree &r).
+            \/ BinaryTree.Contains &b (convert.into.tree &r).
       {
         divide et impera.
         - intro h.
@@ -2096,13 +2104,13 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (to_tree &l)
+        : (BinaryTree.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (to_tree (insert &cmp &a &r)))
+            \/ BinaryTree.Contains &b (convert.into.tree (insert &cmp &a &r)))
           <-> &b = &a
-            \/ BinaryTree.Contains &b (to_tree &l)
+            \/ BinaryTree.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (to_tree &r).
+            \/ BinaryTree.Contains &b (convert.into.tree &r).
       {
         divide et impera.
         - intro h.
@@ -2177,7 +2185,7 @@ Proof.
     + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
       modus ponens &IHl, &ordl |- kept.
       lemma each
-        : forall (x : &A), BinaryTree.Contains x (to_tree (insert &cmp &a &l)) -> &lt x &b.
+        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (insert &cmp &a &l)) -> &lt x &b.
       {
         intros x m.
         modus aequans (insertion.membership &C &a &x &l), &m |- w.
@@ -2185,14 +2193,14 @@ Proof.
         - leibniz &e in |- *.
           ipso &ab.
         - modus aequans
-            (BinaryTree.quantification.all.specification (fun (y : &A) . &lt y &b) (to_tree &l)),
+            (BinaryTree.quantification.all.specification (fun (y : &A) . &lt y &b) (convert.into.tree &l)),
             &below
             |- under.
           ipso (&under &x &m').
       }
       modus aequans
         (BinaryTree.quantification.all.specification
-          (fun (y : &A) . &lt y &b) (to_tree (insert &cmp &a &l))),
+          (fun (y : &A) . &lt y &b) (convert.into.tree (insert &cmp &a &l))),
         &each
         |- inserted.
       lemma on : Ordered &lt (node (insert &cmp &a &l) &b &r).
@@ -2211,7 +2219,7 @@ Proof.
         (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
       modus ponens &IHr, &ordr |- kept.
       lemma each
-        : forall (x : &A), BinaryTree.Contains x (to_tree (insert &cmp &a &r)) -> &lt &b x.
+        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (insert &cmp &a &r)) -> &lt &b x.
       {
         intros x m.
         modus aequans (insertion.membership &C &a &x &r), &m |- w.
@@ -2219,14 +2227,14 @@ Proof.
         - leibniz &e in |- *.
           ipso &ba.
         - modus aequans
-            (BinaryTree.quantification.all.specification (fun (y : &A) . &lt &b y) (to_tree &r)),
+            (BinaryTree.quantification.all.specification (fun (y : &A) . &lt &b y) (convert.into.tree &r)),
             &above
             |- over.
           ipso (&over &x &m').
       }
       modus aequans
         (BinaryTree.quantification.all.specification
-          (fun (y : &A) . &lt &b y) (to_tree (insert &cmp &a &r))),
+          (fun (y : &A) . &lt &b y) (convert.into.tree (insert &cmp &a &r))),
         &each
         |- inserted.
       lemma on : Ordered &lt (node &l &b (insert &cmp &a &r)).
@@ -2699,7 +2707,7 @@ Module size. (* insertion.size *)
 Theorem growth
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = false ->
-      BinaryTree.size (to_tree (insert cmp a t)) = ++ (BinaryTree.size (to_tree t)).
+      BinaryTree.size (convert.into.tree (insert cmp a t)) = ++ (BinaryTree.size (convert.into.tree t)).
 Proof.
   intros A cmp a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
@@ -2714,14 +2722,14 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHl &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (to_tree &l))) in |- *.
+      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &l))) in |- *.
       leibniz
         (Nat0.addition.associativity
-          1 (BinaryTree.size (to_tree &l)) (BinaryTree.size (to_tree &r)))
+          1 (BinaryTree.size (convert.into.tree &l)) (BinaryTree.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (to_tree &l) + BinaryTree.size (to_tree &r)))
+            (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -2729,14 +2737,14 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz (&IHr &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (to_tree &r))) in |- *.
+      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &r))) in |- *.
       leibniz
         (Nat0.addition.left.commutativity
-          (BinaryTree.size (to_tree &l)) 1 (BinaryTree.size (to_tree &r)))
+          (BinaryTree.size (convert.into.tree &l)) 1 (BinaryTree.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (to_tree &l) + BinaryTree.size (to_tree &r)))
+            (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
 Qed.
@@ -2745,7 +2753,7 @@ Qed.
 Theorem invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = true ->
-      BinaryTree.size (to_tree (insert cmp a t)) = BinaryTree.size (to_tree t).
+      BinaryTree.size (convert.into.tree (insert cmp a t)) = BinaryTree.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
@@ -2810,7 +2818,7 @@ Theorem membership
   : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       pop t = Some (Product.introduction m rest) ->
       forall (b : A),
-        BinaryTree.Contains b (to_tree t) <-> b = m \/ BinaryTree.Contains b (to_tree rest).
+        BinaryTree.Contains b (convert.into.tree t) <-> b = m \/ BinaryTree.Contains b (convert.into.tree rest).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per AVL.induction.
@@ -2872,7 +2880,7 @@ Theorem minimality
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : AVL A) (m : A) (rest : AVL A),
         Ordered lt t -> pop t = Some (Product.introduction m rest) ->
-        BinaryTree.All (fun (b : A) . lt m b) (to_tree rest).
+        BinaryTree.All (fun (b : A) . lt m b) (convert.into.tree rest).
 Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per AVL.induction.
@@ -2900,7 +2908,7 @@ Proof.
       leibniz <- &mm, <- &nr in |- *.
       let proof smaller
         := &IHl &m' &l' &lower (refl (Some (Product.introduction &m' &l'))).
-      lemma inside : BinaryTree.Contains &m' (to_tree &l).
+      lemma inside : BinaryTree.Contains &m' (convert.into.tree &l).
       {
         modus aequans
           (extraction.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
@@ -2908,17 +2916,17 @@ Proof.
         ipso &member.
       }
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (to_tree &l)),
+        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
         |- each.
       let proof ma : &lt &m' &a := &each &m' &inside.
-      lemma beyond : BinaryTree.All (fun (b : &A) . &lt &m' b) (to_tree &r).
+      lemma beyond : BinaryTree.All (fun (b : &A) . &lt &m' b) (convert.into.tree &r).
       {
         ipso
           (BinaryTree.quantification.all.monotonicity
             (fun (b : &A) (ab : &lt &a b) . &transitive &m' &a b &ma ab) &above).
       }
-      lemma whole : BinaryTree.All (fun (b : &A) . &lt &m' b) (to_tree (node &l' &a &r)).
+      lemma whole : BinaryTree.All (fun (b : &A) . &lt &m' b) (convert.into.tree (node &l' &a &r)).
       {
         simpl node in |- *.
         simpl in |- *.
@@ -2926,11 +2934,11 @@ Proof.
       }
       modus aequans
         (BinaryTree.quantification.all.specification
-          (fun (b : &A) . &lt &m' b) (to_tree (node &l' &a &r))),
+          (fun (b : &A) . &lt &m' b) (convert.into.tree (node &l' &a &r))),
         &whole
         |- every.
       lemma moved
-        : forall (x : &A), BinaryTree.Contains x (to_tree (balance &l' &a &r)) -> &lt &m' x.
+        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (balance &l' &a &r)) -> &lt &m' x.
       {
         intros x member.
         modus aequans (balancing.membership &l' &a &r &x), &member |- there.
@@ -2938,7 +2946,7 @@ Proof.
       }
       modus aequans
         (BinaryTree.quantification.all.specification
-          (fun (b : &A) . &lt &m' b) (to_tree (balance &l' &a &r))),
+          (fun (b : &A) . &lt &m' b) (convert.into.tree (balance &l' &a &r))),
         &moved
         |- done.
       ipso &done.
@@ -2978,10 +2986,10 @@ Proof.
       let proof kept
         := &IHl &m' &l' &lower (refl (Some (Product.introduction &m' &l'))).
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (to_tree &l)),
+        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l)),
         &below
         |- each.
-      lemma every : forall (x : &A), BinaryTree.Contains x (to_tree &l') -> &lt x &a.
+      lemma every : forall (x : &A), BinaryTree.Contains x (convert.into.tree &l') -> &lt x &a.
       {
         intros x member.
         modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member)
@@ -2989,7 +2997,7 @@ Proof.
         ipso (&each &x &inside).
       }
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (to_tree &l')),
+        (BinaryTree.quantification.all.specification (fun (b : &A) . &lt b &a) (convert.into.tree &l')),
         &every
         |- smaller.
       lemma on : Ordered &lt (node &l' &a &r).
@@ -3129,7 +3137,7 @@ Qed.
 Theorem size
   : forall {A : Type} (t : AVL A) (m : A) (rest : AVL A),
       pop t = Some (Product.introduction m rest) ->
-      ++ (BinaryTree.size (to_tree rest)) = BinaryTree.size (to_tree t).
+      ++ (BinaryTree.size (convert.into.tree rest)) = BinaryTree.size (convert.into.tree t).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per AVL.induction.
@@ -3154,14 +3162,14 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- &spec in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (to_tree &l'))) in |- *.
+      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &l'))) in |- *.
       leibniz
         (Nat0.addition.associativity
-          1 (BinaryTree.size (to_tree &l')) (BinaryTree.size (to_tree &r)))
+          1 (BinaryTree.size (convert.into.tree &l')) (BinaryTree.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (to_tree &l') + BinaryTree.size (to_tree &r)))
+            (BinaryTree.size (convert.into.tree &l') + BinaryTree.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
 Qed.
@@ -3173,8 +3181,8 @@ Module joining. (* joining *)
 (* joining.membership *)
 Theorem membership
   : forall {A : Type} (l : AVL A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (to_tree (join l r))
-      <-> BinaryTree.Contains b (to_tree l) \/ BinaryTree.Contains b (to_tree r).
+      BinaryTree.Contains b (convert.into.tree (join l r))
+      <-> BinaryTree.Contains b (convert.into.tree l) \/ BinaryTree.Contains b (convert.into.tree r).
 Proof.
   intros A l r b.
   simpl join in |- *.
@@ -3212,8 +3220,8 @@ Qed.
 (* joining.size *)
 Theorem size
   : forall {A : Type} (l : AVL A) (r : AVL A),
-      BinaryTree.size (to_tree (join l r))
-      = BinaryTree.size (to_tree l) + BinaryTree.size (to_tree r).
+      BinaryTree.size (convert.into.tree (join l r))
+      = BinaryTree.size (convert.into.tree l) + BinaryTree.size (convert.into.tree r).
 Proof.
   intros A l r.
   simpl join in |- *.
@@ -3221,7 +3229,7 @@ Proof.
   - modus aequans (extraction.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
     simpl in |- *.
-    match (Nat0.addition.identity (BinaryTree.size (to_tree &l))) with | _ ri end.
+    match (Nat0.addition.identity (BinaryTree.size (convert.into.tree &l))) with | _ ri end.
     leibniz &ri in |- *.
     quod idem est.
   - match &p with | m r' end.
@@ -3230,14 +3238,14 @@ Proof.
     simpl node in |- *.
     simpl in |- *.
     leibniz <- &spec in |- *.
-    leibniz (Nat0.increment.specification (BinaryTree.size (to_tree &r'))) in |- *.
+    leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree &r'))) in |- *.
     leibniz
       (Nat0.addition.left.commutativity
-        (BinaryTree.size (to_tree &l)) 1 (BinaryTree.size (to_tree &r')))
+        (BinaryTree.size (convert.into.tree &l)) 1 (BinaryTree.size (convert.into.tree &r')))
       in |- *.
     leibniz
       <- (Nat0.increment.specification
-          (BinaryTree.size (to_tree &l) + BinaryTree.size (to_tree &r')))
+          (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree &r')))
       in |- *.
     quod idem est.
 Qed.
@@ -3252,8 +3260,8 @@ Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (b : A) (l : AVL A) (r : AVL A),
-        BinaryTree.All (fun (x : A) . lt x b) (to_tree l) ->
-        BinaryTree.All (fun (x : A) . lt b x) (to_tree r) ->
+        BinaryTree.All (fun (x : A) . lt x b) (convert.into.tree l) ->
+        BinaryTree.All (fun (x : A) . lt b x) (convert.into.tree r) ->
         Ordered lt l -> Ordered lt r -> Ordered lt (join l r).
 Proof.
   intros A lt transitive b l r below above lower upper.
@@ -3261,7 +3269,7 @@ Proof.
   match (pop &r) with | None | Some p end |- found.
   - ipso &lower.
   - match &p with | m r' end.
-    lemma inside : BinaryTree.Contains &m (to_tree &r).
+    lemma inside : BinaryTree.Contains &m (convert.into.tree &r).
     {
       modus aequans
         (extraction.membership &r &m &r' &found &m), (disjoin (refl &m), _)
@@ -3269,11 +3277,11 @@ Proof.
       ipso &member.
     }
     modus aequans
-      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &b x) (to_tree &r)),
+      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &b x) (convert.into.tree &r)),
       &above
       |- each.
     let proof bm : &lt &b &m := &each &m &inside.
-    lemma smaller : BinaryTree.All (fun (x : &A) . &lt x &m) (to_tree &l).
+    lemma smaller : BinaryTree.All (fun (x : &A) . &lt x &m) (convert.into.tree &l).
     {
       ipso
         (BinaryTree.quantification.all.monotonicity
@@ -3359,8 +3367,8 @@ Theorem membership
       Comparable cmp lt ->
       forall (a : A) (b : A) (t : AVL A),
         Ordered lt t ->
-        (BinaryTree.Contains b (to_tree (remove cmp a t))
-          <-> BinaryTree.Contains b (to_tree t) /\ ~ (b = a)).
+        (BinaryTree.Contains b (convert.into.tree (remove cmp a t))
+          <-> BinaryTree.Contains b (convert.into.tree t) /\ ~ (b = a)).
 Proof.
   intros A cmp lt C a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per AVL.induction.
@@ -3381,11 +3389,11 @@ Proof.
     modus ponens &IHl, &lower |- left.
     modus ponens &IHr, &upper |- right.
     modus aequans
-      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) (to_tree &l)),
+      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) (convert.into.tree &l)),
       &below
       |- under.
     modus aequans
-      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) (to_tree &r)),
+      (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) (convert.into.tree &r)),
       &above
       |- over.
     simpl in |- *.
@@ -3396,12 +3404,12 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (to_tree (remove &cmp &a &l))
+        : (BinaryTree.Contains &b (convert.into.tree (remove &cmp &a &l))
             \/ &b = &c
-            \/ BinaryTree.Contains &b (to_tree &r))
-          <-> (BinaryTree.Contains &b (to_tree &l)
+            \/ BinaryTree.Contains &b (convert.into.tree &r))
+          <-> (BinaryTree.Contains &b (convert.into.tree &l)
                 \/ &b = &c
-                \/ BinaryTree.Contains &b (to_tree &r))
+                \/ BinaryTree.Contains &b (convert.into.tree &r))
               /\ ~ (&b = &a).
       {
         divide et impera.
@@ -3479,12 +3487,12 @@ Proof.
       simpl node in &bm.
       simpl in &bm.
       lemma shift
-        : (BinaryTree.Contains &b (to_tree &l)
+        : (BinaryTree.Contains &b (convert.into.tree &l)
             \/ &b = &c
-            \/ BinaryTree.Contains &b (to_tree (remove &cmp &a &r)))
-          <-> (BinaryTree.Contains &b (to_tree &l)
+            \/ BinaryTree.Contains &b (convert.into.tree (remove &cmp &a &r)))
+          <-> (BinaryTree.Contains &b (convert.into.tree &l)
                 \/ &b = &c
-                \/ BinaryTree.Contains &b (to_tree &r))
+                \/ BinaryTree.Contains &b (convert.into.tree &r))
               /\ ~ (&b = &a).
       {
         divide et impera.
@@ -3547,11 +3555,11 @@ Proof.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + modus ponens &IHl, &lower |- kept.
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) (to_tree &l)),
+        (BinaryTree.quantification.all.specification (fun (x : &A) . &lt x &c) (convert.into.tree &l)),
         &below
         |- under.
       lemma every
-        : forall (x : &A), BinaryTree.Contains x (to_tree (remove &cmp &a &l)) -> &lt x &c.
+        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (remove &cmp &a &l)) -> &lt x &c.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &l &lower), &member |- both.
@@ -3560,7 +3568,7 @@ Proof.
       }
       modus aequans
         (BinaryTree.quantification.all.specification
-          (fun (x : &A) . &lt x &c) (to_tree (remove &cmp &a &l))),
+          (fun (x : &A) . &lt x &c) (convert.into.tree (remove &cmp &a &l))),
         &every
         |- smaller.
       lemma on : Ordered &lt (node (remove &cmp &a &l) &c &r).
@@ -3580,11 +3588,11 @@ Proof.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + modus ponens &IHr, &upper |- kept.
       modus aequans
-        (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) (to_tree &r)),
+        (BinaryTree.quantification.all.specification (fun (x : &A) . &lt &c x) (convert.into.tree &r)),
         &above
         |- over.
       lemma every
-        : forall (x : &A), BinaryTree.Contains x (to_tree (remove &cmp &a &r)) -> &lt &c x.
+        : forall (x : &A), BinaryTree.Contains x (convert.into.tree (remove &cmp &a &r)) -> &lt &c x.
       {
         intros x member.
         modus aequans (removal.membership &C &a &x &r &upper), &member |- both.
@@ -3593,7 +3601,7 @@ Proof.
       }
       modus aequans
         (BinaryTree.quantification.all.specification
-          (fun (x : &A) . &lt &c x) (to_tree (remove &cmp &a &r))),
+          (fun (x : &A) . &lt &c x) (convert.into.tree (remove &cmp &a &r))),
         &every
         |- larger.
       lemma on : Ordered &lt (node &l &c (remove &cmp &a &r)).
@@ -3764,7 +3772,7 @@ Module size. (* removal.size *)
 Theorem shrinkage
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = true ->
-      ++ (BinaryTree.size (to_tree (remove cmp a t))) = BinaryTree.size (to_tree t).
+      ++ (BinaryTree.size (convert.into.tree (remove cmp a t))) = BinaryTree.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.
@@ -3779,15 +3787,15 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHl &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (to_tree (remove &cmp &a &l))))
+      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree (remove &cmp &a &l))))
         in |- *.
       leibniz
         (Nat0.addition.associativity
-          1 (BinaryTree.size (to_tree (remove &cmp &a &l))) (BinaryTree.size (to_tree &r)))
+          1 (BinaryTree.size (convert.into.tree (remove &cmp &a &l))) (BinaryTree.size (convert.into.tree &r)))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (to_tree (remove &cmp &a &l)) + BinaryTree.size (to_tree &r)))
+            (BinaryTree.size (convert.into.tree (remove &cmp &a &l)) + BinaryTree.size (convert.into.tree &r)))
         in |- *.
       quod idem est.
     + leibniz (joining.size &l &r) in |- *.
@@ -3796,15 +3804,15 @@ Proof.
       simpl node in |- *.
       simpl in |- *.
       leibniz <- (&IHr &e) in |- *.
-      leibniz (Nat0.increment.specification (BinaryTree.size (to_tree (remove &cmp &a &r))))
+      leibniz (Nat0.increment.specification (BinaryTree.size (convert.into.tree (remove &cmp &a &r))))
         in |- *.
       leibniz
         (Nat0.addition.left.commutativity
-          (BinaryTree.size (to_tree &l)) 1 (BinaryTree.size (to_tree (remove &cmp &a &r))))
+          (BinaryTree.size (convert.into.tree &l)) 1 (BinaryTree.size (convert.into.tree (remove &cmp &a &r))))
         in |- *.
       leibniz
         <- (Nat0.increment.specification
-            (BinaryTree.size (to_tree &l) + BinaryTree.size (to_tree (remove &cmp &a &r))))
+            (BinaryTree.size (convert.into.tree &l) + BinaryTree.size (convert.into.tree (remove &cmp &a &r))))
         in |- *.
       quod idem est.
 Qed.
@@ -3813,7 +3821,7 @@ Qed.
 Theorem invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       contains cmp a t = false ->
-      BinaryTree.size (to_tree (remove cmp a t)) = BinaryTree.size (to_tree t).
+      BinaryTree.size (convert.into.tree (remove cmp a t)) = BinaryTree.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per AVL.induction.

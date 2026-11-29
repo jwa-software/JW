@@ -21,12 +21,14 @@ SPDX-License-Identifier: MIT
 
 ## Conversions
 
+**Every conversion of a type is under its `convert` module**: `<Type>.convert.into.x` goes from the type to `x`, `<Type>.convert.from.x` from `x` to the type, as `Bin0.convert.into.nat0` and `Bin0.convert.from.nat0`. The same holds of every type of `Data` that converts, not only the numbers.
+
 **Upward, without being written.** A `Nat` stands wherever a `Nat0`, an `Integer` or a `Rational` is expected, and so on up; a `Bin` stands wherever a `Bin0` or a `SignedBin` is. So `(numerator x * denominator y)%z` multiplies an `Integer` by a `Nat`. **Every such conversion is still printed** in the goal, as `Integer.Positive (denominator y)`, so a `leibniz` step can be aimed at what the goal shows.
 
-**Downward, by name, into an `Option`**, since there may be no answer: `Nat0.to_nat`, `Integer.to_nat0`, `Integer.to_nat`, `Rational.to_integer`, `Rational.to_nat0` and `Rational.to_nat`. Each is `None` exactly where the value has no counterpart below, such as `Integer.to_nat0` below zero or `Rational.to_integer` at a denominator other than one. Its laws sit in a `narrowing` module:
+**Downward, by name, into an `Option`**, since there may be no answer: `Nat0.convert.into.nat`, `Integer.convert.into.nat0`, `Integer.convert.into.nat`, `Rational.convert.into.integer`, `Rational.convert.into.nat0` and `Rational.convert.into.nat`. Each is `None` exactly where the value has no counterpart below, such as `Integer.convert.into.nat0` below zero or `Rational.convert.into.integer` at a denominator other than one. Its laws sit in a `narrowing` module:
 
 - `retraction`: going up, then down, gives the value back (`Rational.narrowing.integer.retraction`);
-- `specification`: `to_integer x = Some n` holds exactly when `x` is `n`;
+- `specification`: `convert.into.integer x = Some n` holds exactly when `x` is `n`;
 - `failure`: when the answer is `None`.
 
 Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure.
@@ -69,7 +71,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - `Bin0.gcd`, by Euclid's algorithm; a quotient or a gcd of two 64-bit numbers reduces in the kernel at once;
 - the bitwise `&&`, `||` and `^^`, with `shift_left`, `shift_right` and `test_bit`; `shift_right` is division by a power of two (`Bin0.shift.right.quotient`).
 
-**Their laws are proved through the unary types.** `Bin.to_nat`, `Bin0.to_nat0` and `SignedBin.to_integer` convert each to its counterpart, and the laws go through them (`Bin0.conversion.addition`, `SignedBin.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `SignedBin` is a ring, and its addition an abelian group.
+**Their laws are proved through the unary types.** `Bin.convert.into.nat`, `Bin0.convert.into.nat0` and `SignedBin.convert.into.integer` convert each to its counterpart, and the laws go through them (`Bin0.conversion.addition`, `SignedBin.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `SignedBin` is a ring, and its addition an abelian group.
 
 **`SignedBin`'s order meets its arithmetic.** The laws of `<` and `<=` against the operations:
 

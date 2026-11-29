@@ -36,9 +36,9 @@ Definition data_collection_all_delivers_non_empty_list_length
   : forall (A : Type) (x : NonEmptyList A), Nat
   := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.length x.
 
-Definition data_collection_all_delivers_non_empty_list_to_list
+Definition data_collection_all_delivers_non_empty_list_convert_into_list
   : forall (A : Type) (x : NonEmptyList A), List A
-  := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.to_list x.
+  := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.convert.into.list x.
 
 Definition data_collection_all_delivers_non_empty_list_notations
   : forall (A : Type) (a : A) (x : NonEmptyList A), NonEmptyList A
@@ -64,7 +64,7 @@ Definition data_collection_all_delivers_non_empty_list_extrema
 
 Definition data_collection_all_delivers_non_empty_list_conversion
   : forall (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A),
-      List.maximum_of le (NonEmptyList.to_list x)
+      List.maximum_of le (NonEmptyList.convert.into.list x)
       = Some (NonEmptyList.maximum_of le x)
   := @NonEmptyList.conversion.maximum.
 
@@ -157,9 +157,9 @@ Definition data_collection_all_computes_binary_tree_height
       = 2%n0
   := fun (A : Type) (a : A) (b : A) (c : A) . Identity.reflexivity _.
 
-Definition data_collection_all_computes_binary_tree_to_list
+Definition data_collection_all_computes_binary_tree_convert_into_list
   : forall (A : Type) (a : A) (b : A) (c : A),
-      BinaryTree.to_list
+      BinaryTree.convert.into.list
         (BinaryTree.Node
           (BinaryTree.Node BinaryTree.Leaf a BinaryTree.Leaf)
           b
@@ -213,12 +213,12 @@ Definition data_collection_all_delivers_binary_tree_mapping_preservation_size
 
 Definition data_collection_all_delivers_binary_tree_conversion_size
   : forall (A : Type) (t : BinaryTree A),
-      List.length (BinaryTree.to_list t) = BinaryTree.size t
+      List.length (BinaryTree.convert.into.list t) = BinaryTree.size t
   := @BinaryTree.conversion.size.
 
 Definition data_collection_all_delivers_binary_tree_conversion_mapping
   : forall (A : Type) (B : Type) (f : A -> B) (t : BinaryTree A),
-      BinaryTree.to_list (BinaryTree.map f t) = List.map f (BinaryTree.to_list t)
+      BinaryTree.convert.into.list (BinaryTree.map f t) = List.map f (BinaryTree.convert.into.list t)
   := @BinaryTree.conversion.mapping.
 
 Definition data_collection_all_delivers_binary_tree_height_bound
@@ -256,22 +256,22 @@ Definition data_collection_all_delivers_binary_tree_mirroring_preservation_membe
 
 Definition data_collection_all_delivers_binary_tree_conversion_mirroring
   : forall (A : Type) (t : BinaryTree A),
-      BinaryTree.to_list (BinaryTree.mirror t) = List.reverse (BinaryTree.to_list t)
+      BinaryTree.convert.into.list (BinaryTree.mirror t) = List.reverse (BinaryTree.convert.into.list t)
   := @BinaryTree.conversion.mirroring.
 
 Definition data_collection_all_delivers_binary_tree_conversion_membership
   : forall (A : Type) (a : A) (t : BinaryTree A),
-      BinaryTree.Contains a t <-> List.Contains a (BinaryTree.to_list t)
+      BinaryTree.Contains a t <-> List.Contains a (BinaryTree.convert.into.list t)
   := @BinaryTree.conversion.membership.
 
 Definition data_collection_all_delivers_binary_tree_conversion_all
   : forall (A : Type) (P : A -> Prop) (t : BinaryTree A),
-      BinaryTree.All P t <-> List.All P (BinaryTree.to_list t)
+      BinaryTree.All P t <-> List.All P (BinaryTree.convert.into.list t)
   := @BinaryTree.conversion.all.
 
 Definition data_collection_all_delivers_binary_tree_conversion_any
   : forall (A : Type) (P : A -> Prop) (t : BinaryTree A),
-      BinaryTree.Any P t <-> List.Any P (BinaryTree.to_list t)
+      BinaryTree.Any P t <-> List.Any P (BinaryTree.convert.into.list t)
   := @BinaryTree.conversion.any.
 
 Definition data_collection_all_delivers_binary_tree_quantification_all_specification
@@ -372,7 +372,7 @@ Definition data_collection_all_computes_bst_insert_present
   := Identity.reflexivity _.
 
 Definition data_collection_all_computes_bst_insert_in_order
-  : BinaryTree.to_list
+  : BinaryTree.convert.into.list
       (BST.insert Nat0.compare 3%n0
         (BST.insert Nat0.compare 8%n0 (BST.insert Nat0.compare 5%n0 BinaryTree.Leaf)))
     = (3%n0 :: 5%n0 :: 8%n0 :: [])%list
@@ -438,7 +438,7 @@ Definition data_collection_all_computes_bst_remove_absent
   := Identity.reflexivity _.
 
 Definition data_collection_all_computes_bst_remove_in_order
-  : BinaryTree.to_list
+  : BinaryTree.convert.into.list
       (BST.remove Nat0.compare 5%n0
         (BST.insert Nat0.compare 3%n0
           (BST.insert Nat0.compare 8%n0 (BST.insert Nat0.compare 5%n0 BinaryTree.Leaf))))
@@ -534,8 +534,8 @@ Definition data_collection_all_computes_avl_insert_sorted_height
     = 3%n0
   := Identity.reflexivity _.
 
-Definition data_collection_all_computes_avl_to_tree
-  : AVL.to_tree (AVL.Node AVL.Leaf 5%n0 AVL.Leaf 1%n0)
+Definition data_collection_all_computes_avl_convert_into_tree
+  : AVL.convert.into.tree (AVL.Node AVL.Leaf 5%n0 AVL.Leaf 1%n0)
     = BinaryTree.Node BinaryTree.Leaf 5%n0 BinaryTree.Leaf
   := Identity.reflexivity _.
 
@@ -546,7 +546,7 @@ Definition data_collection_all_delivers_avl_construction_measurement
 
 Definition data_collection_all_delivers_avl_measurement_specification
   : forall (A : Type) (t : AVL A),
-      AVL.Measured t -> AVL.height t = BinaryTree.height (AVL.to_tree t)
+      AVL.Measured t -> AVL.height t = BinaryTree.height (AVL.convert.into.tree t)
   := @AVL.measurement.specification.
 
 Definition data_collection_all_delivers_avl_rotation_right_measurement
@@ -634,8 +634,8 @@ Definition data_collection_all_computes_avl_contains
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition data_collection_all_computes_avl_insert_in_order
-  : BinaryTree.to_list
-      (AVL.to_tree
+  : BinaryTree.convert.into.list
+      (AVL.convert.into.tree
         (AVL.insert Nat0.compare 1%n0
           (AVL.insert Nat0.compare 3%n0 (AVL.insert Nat0.compare 2%n0 AVL.Leaf))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -646,13 +646,13 @@ Definition data_collection_all_delivers_avl_search_specification
       Comparable cmp lt ->
       forall (a : A) (t : AVL A),
         AVL.Ordered lt t ->
-        (AVL.contains cmp a t = true <-> BinaryTree.Contains a (AVL.to_tree t))
+        (AVL.contains cmp a t = true <-> BinaryTree.Contains a (AVL.convert.into.tree t))
   := @AVL.search.specification.
 
 Definition data_collection_all_delivers_avl_rotation_right_membership
   : forall (A : Type) (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (AVL.to_tree (AVL.rotate.right l a r))
-      <-> BinaryTree.Contains b (AVL.to_tree (AVL.node l a r))
+      BinaryTree.Contains b (AVL.convert.into.tree (AVL.rotate.right l a r))
+      <-> BinaryTree.Contains b (AVL.convert.into.tree (AVL.node l a r))
   := @AVL.rotation.right.membership.
 
 Definition data_collection_all_delivers_avl_rotation_right_order
@@ -664,8 +664,8 @@ Definition data_collection_all_delivers_avl_rotation_right_order
 
 Definition data_collection_all_delivers_avl_rotation_left_membership
   : forall (A : Type) (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (AVL.to_tree (AVL.rotate.left l a r))
-      <-> BinaryTree.Contains b (AVL.to_tree (AVL.node l a r))
+      BinaryTree.Contains b (AVL.convert.into.tree (AVL.rotate.left l a r))
+      <-> BinaryTree.Contains b (AVL.convert.into.tree (AVL.node l a r))
   := @AVL.rotation.left.membership.
 
 Definition data_collection_all_delivers_avl_rotation_left_order
@@ -677,8 +677,8 @@ Definition data_collection_all_delivers_avl_rotation_left_order
 
 Definition data_collection_all_delivers_avl_balancing_membership
   : forall (A : Type) (l : AVL A) (a : A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (AVL.to_tree (AVL.balance l a r))
-      <-> BinaryTree.Contains b (AVL.to_tree (AVL.node l a r))
+      BinaryTree.Contains b (AVL.convert.into.tree (AVL.balance l a r))
+      <-> BinaryTree.Contains b (AVL.convert.into.tree (AVL.node l a r))
   := @AVL.balancing.membership.
 
 Definition data_collection_all_delivers_avl_balancing_order
@@ -692,8 +692,8 @@ Definition data_collection_all_delivers_avl_insertion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
       Comparable cmp lt ->
       forall (a : A) (b : A) (t : AVL A),
-        BinaryTree.Contains b (AVL.to_tree (AVL.insert cmp a t))
-        <-> b = a \/ BinaryTree.Contains b (AVL.to_tree t)
+        BinaryTree.Contains b (AVL.convert.into.tree (AVL.insert cmp a t))
+        <-> b = a \/ BinaryTree.Contains b (AVL.convert.into.tree t)
   := @AVL.insertion.membership.
 
 Definition data_collection_all_delivers_avl_insertion_preservation_order
@@ -720,8 +720,8 @@ Definition data_collection_all_computes_avl_remove_root
   := Identity.reflexivity _.
 
 Definition data_collection_all_computes_avl_remove_rotation
-  : BinaryTree.to_list
-      (AVL.to_tree
+  : BinaryTree.convert.into.list
+      (AVL.convert.into.tree
         (AVL.remove Nat0.compare 2%n0
           (AVL.remove Nat0.compare 3%n0
             (AVL.remove Nat0.compare 1%n0
@@ -755,7 +755,7 @@ Definition data_collection_all_delivers_avl_extraction_membership
   : forall (A : Type) (t : AVL A) (m : A) (rest : AVL A),
       AVL.pop t = Some (Product.introduction m rest) ->
       forall (b : A),
-        BinaryTree.Contains b (AVL.to_tree t) <-> b = m \/ BinaryTree.Contains b (AVL.to_tree rest)
+        BinaryTree.Contains b (AVL.convert.into.tree t) <-> b = m \/ BinaryTree.Contains b (AVL.convert.into.tree rest)
   := @AVL.extraction.membership.
 
 Definition data_collection_all_delivers_avl_extraction_minimality
@@ -763,7 +763,7 @@ Definition data_collection_all_delivers_avl_extraction_minimality
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : AVL A) (m : A) (rest : AVL A),
         AVL.Ordered lt t -> AVL.pop t = Some (Product.introduction m rest) ->
-        BinaryTree.All (fun (b : A) . lt m b) (AVL.to_tree rest)
+        BinaryTree.All (fun (b : A) . lt m b) (AVL.convert.into.tree rest)
   := @AVL.extraction.minimality.
 
 Definition data_collection_all_delivers_avl_extraction_preservation_order
@@ -793,16 +793,16 @@ Definition data_collection_all_delivers_avl_extraction_shrinkage
 
 Definition data_collection_all_delivers_avl_joining_membership
   : forall (A : Type) (l : AVL A) (r : AVL A) (b : A),
-      BinaryTree.Contains b (AVL.to_tree (AVL.join l r))
-      <-> BinaryTree.Contains b (AVL.to_tree l) \/ BinaryTree.Contains b (AVL.to_tree r)
+      BinaryTree.Contains b (AVL.convert.into.tree (AVL.join l r))
+      <-> BinaryTree.Contains b (AVL.convert.into.tree l) \/ BinaryTree.Contains b (AVL.convert.into.tree r)
   := @AVL.joining.membership.
 
 Definition data_collection_all_delivers_avl_joining_preservation_order
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (b : A) (l : AVL A) (r : AVL A),
-        BinaryTree.All (fun (x : A) . lt x b) (AVL.to_tree l) ->
-        BinaryTree.All (fun (x : A) . lt b x) (AVL.to_tree r) ->
+        BinaryTree.All (fun (x : A) . lt x b) (AVL.convert.into.tree l) ->
+        BinaryTree.All (fun (x : A) . lt b x) (AVL.convert.into.tree r) ->
         AVL.Ordered lt l -> AVL.Ordered lt r -> AVL.Ordered lt (AVL.join l r)
   := @AVL.joining.preservation.order.
 
@@ -825,8 +825,8 @@ Definition data_collection_all_delivers_avl_removal_membership
       Comparable cmp lt ->
       forall (a : A) (b : A) (t : AVL A),
         AVL.Ordered lt t ->
-        (BinaryTree.Contains b (AVL.to_tree (AVL.remove cmp a t))
-          <-> BinaryTree.Contains b (AVL.to_tree t) /\ ~ (b = a))
+        (BinaryTree.Contains b (AVL.convert.into.tree (AVL.remove cmp a t))
+          <-> BinaryTree.Contains b (AVL.convert.into.tree t) /\ ~ (b = a))
   := @AVL.removal.membership.
 
 Definition data_collection_all_delivers_avl_removal_preservation_order
@@ -895,33 +895,33 @@ Definition data_collection_all_delivers_avl_validity_reflection
 
 Definition data_collection_all_delivers_avl_balancing_size
   : forall (A : Type) (l : AVL A) (a : A) (r : AVL A),
-      BinaryTree.size (AVL.to_tree (AVL.balance l a r))
-      = BinaryTree.size (AVL.to_tree (AVL.node l a r))
+      BinaryTree.size (AVL.convert.into.tree (AVL.balance l a r))
+      = BinaryTree.size (AVL.convert.into.tree (AVL.node l a r))
   := @AVL.balancing.size.
 
 Definition data_collection_all_delivers_avl_joining_size
   : forall (A : Type) (l : AVL A) (r : AVL A),
-      BinaryTree.size (AVL.to_tree (AVL.join l r))
-      = (BinaryTree.size (AVL.to_tree l) + BinaryTree.size (AVL.to_tree r))%n0
+      BinaryTree.size (AVL.convert.into.tree (AVL.join l r))
+      = (BinaryTree.size (AVL.convert.into.tree l) + BinaryTree.size (AVL.convert.into.tree r))%n0
   := @AVL.joining.size.
 
 Definition data_collection_all_delivers_avl_insertion_size_growth
   : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       AVL.contains cmp a t = false ->
-      BinaryTree.size (AVL.to_tree (AVL.insert cmp a t))
-      = (++ (BinaryTree.size (AVL.to_tree t)))%n0
+      BinaryTree.size (AVL.convert.into.tree (AVL.insert cmp a t))
+      = (++ (BinaryTree.size (AVL.convert.into.tree t)))%n0
   := @AVL.insertion.size.growth.
 
 Definition data_collection_all_delivers_avl_removal_size_shrinkage
   : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (t : AVL A),
       AVL.contains cmp a t = true ->
-      (++ (BinaryTree.size (AVL.to_tree (AVL.remove cmp a t))))%n0
-      = BinaryTree.size (AVL.to_tree t)
+      (++ (BinaryTree.size (AVL.convert.into.tree (AVL.remove cmp a t))))%n0
+      = BinaryTree.size (AVL.convert.into.tree t)
   := @AVL.removal.size.shrinkage.
 
 Definition data_collection_all_computes_avl_insert_present_size
   : BinaryTree.size
-      (AVL.to_tree
+      (AVL.convert.into.tree
         (AVL.insert Nat0.compare 1%n0 (AVL.insert Nat0.compare 1%n0 AVL.Leaf)))
     = 1%n0
   := Identity.reflexivity _.
@@ -930,8 +930,8 @@ Definition data_collection_all_delivers_sorted_set
   : SortedSet Nat0.compare
   := SortedSet.empty Nat0.compare.
 
-Definition data_collection_all_computes_sorted_set_to_list
-  : SortedSet.to_list
+Definition data_collection_all_computes_sorted_set_convert_into_list
+  : SortedSet.convert.into.list
       (SortedSet.insert 2%n0
         (SortedSet.insert 3%n0 (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -958,7 +958,7 @@ Definition data_collection_all_computes_sorted_set_insert_present
 
 Definition data_collection_all_delivers_sorted_set_conversion_injectivity
   : forall (A : Type) (cmp : A -> A -> Comparison) (s1 : SortedSet cmp) (s2 : SortedSet cmp),
-      SortedSet.to_avl s1 = SortedSet.to_avl s2 -> s1 = s2
+      SortedSet.convert.into.avl s1 = SortedSet.convert.into.avl s2 -> s1 = s2
   := @SortedSet.conversion.injectivity.
 
 Definition data_collection_all_delivers_sorted_set_emptiness
@@ -974,7 +974,7 @@ Definition data_collection_all_delivers_sorted_set_insertion_membership
   := @SortedSet.insertion.membership.
 
 Definition data_collection_all_computes_sorted_set_remove
-  : SortedSet.to_list
+  : SortedSet.convert.into.list
       (SortedSet.remove 2%n0
         (SortedSet.insert 2%n0
           (SortedSet.insert 3%n0 (SortedSet.insert 1%n0 (SortedSet.empty Nat0.compare)))))
@@ -995,7 +995,7 @@ Definition data_collection_all_delivers_sorted_set_removal_membership
 
 Definition data_collection_all_delivers_sorted_set_conversion_size
   : forall (A : Type) (cmp : A -> A -> Comparison) (s : SortedSet cmp),
-      (|| SortedSet.to_list s ||)%list = SortedSet.size s
+      (|| SortedSet.convert.into.list s ||)%list = SortedSet.size s
   := @SortedSet.conversion.size.
 
 Definition data_collection_all_delivers_sorted_set_insertion_size_growth
