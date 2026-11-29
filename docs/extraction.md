@@ -21,7 +21,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 - the calendar types `Month`, `Weekday`, `Date` and `IsoWeekDate`, the proofs a `Date` and an `IsoWeekDate` carry erased;
 - the numbers `Nat`, `Nat0`, `Integer`, `Rational`, `Numeral`, `Bin`, `Bin0` and `SignedBin`;
 - the machine units `Bit`, `Byte`, `Endian`, `HWord` to `QWord`, `UInt8` to `UInt64` and `Int8` to `Int64`;
-- the collections `List`, `NonEmptyList`, `BinaryTree`, `BST`, `AVL`, `SortedSet` and `SortedMap`;
+- the collections `List`, `NonEmptyList`, `Tree` with `Tree.Binary`, `Tree.Bst` and `Tree.Avl`, `SortedSet` and `SortedMap`;
 - the text types `SourceByte`, `Ascii`, `AsciiStr`, `Utf8` and `Utf8Str`;
 - `Json`, the values of JSON and their text, with `Json.Error`, the reasons a text is refused, and `Json.Selector`, the steps of a path.
 
@@ -33,7 +33,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 - **Each type keeps its module.** `SortedSet.insert` is `JW.SortedSet.insert`, `Kleene3.and` is `JW.Kleene3.coq_and`, and a type `T` is `coq_T`: the extractor escapes names that OCaml reserves or that would clash, with the prefix `coq_` or `Coq_`.
 - **A lowercase module takes `Coq_` too.** OCaml modules are capitalized, so `UInt8.convert.into.b0` is `JW.UInt8.Coq_convert.Coq_into.b0`, and `Json.convert.from.utf8_str.fast` is `JW.Json.Coq_convert.Coq_from.Coq_utf8_str.fast`.
-- **Proofs disappear.** `SortedSet.T` holds a tree and a proof that the tree is valid; in OCaml it is the tree alone, `'a AVL.coq_T`, and `SortedSet.insert` is `AVL.insert`. `SortedMap.T` is likewise the tree of pairs alone, `('k * 'v) AVL.coq_T`.
+- **Proofs disappear.** `SortedSet.T` holds a tree and a proof that the tree is valid; in OCaml it is the tree alone, `'a Tree.Avl.coq_T`, and `SortedSet.insert` is `Tree.Avl.insert`. `SortedMap.T` is likewise the tree of pairs alone, `('k * 'v) Tree.Avl.coq_T`.
 - **An instance argument that is a proof disappears with it.** `SortedSet.insert` takes `cmp`, the element and the set; the `Comparable` instance is gone.
 - **A `Sigma` keeps a place for its evidence.** `Sigma A B` takes evidence of any type, so `Sigma.T` extracts with two fields, and where the evidence is a proof the second holds `__`, the value the extractor puts for an erased one. `Json.descend_value` answers a `(..., __) Sigma.coq_T`; `Json.read_value`, which takes its witness, answers a plain `result`.
 - **A descent becomes plain recursion.** `Accessible.recursion` extracts to `let rec recursion step x = step x (fun y _ -> recursion step y)`, the proof of accessibility gone and the proof that `y` is below `x` passed as an unused `_`, so `Json.convert.from.utf8_str` runs on its text alone, with no fuel to count down.
