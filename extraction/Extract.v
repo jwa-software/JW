@@ -73,14 +73,14 @@ Extraction "JW.ml"
   JW.Data.Machine.Word.Word
   JW.Data.Machine.DWord.DWord
   JW.Data.Machine.QWord.QWord
-  JW.Data.Machine.Unsigned.UInt8.UInt8
-  JW.Data.Machine.Unsigned.UInt16.UInt16
-  JW.Data.Machine.Unsigned.UInt32.UInt32
-  JW.Data.Machine.Unsigned.UInt64.UInt64
-  JW.Data.Machine.Signed.Int8.Int8
-  JW.Data.Machine.Signed.Int16.Int16
-  JW.Data.Machine.Signed.Int32.Int32
-  JW.Data.Machine.Signed.Int64.Int64
+  JW.Data.Machine.Unsigned.U8.U8
+  JW.Data.Machine.Unsigned.U16.U16
+  JW.Data.Machine.Unsigned.U32.U32
+  JW.Data.Machine.Unsigned.U64.U64
+  JW.Data.Machine.Signed.I8.I8
+  JW.Data.Machine.Signed.I16.I16
+  JW.Data.Machine.Signed.I32.I32
+  JW.Data.Machine.Signed.I64.I64
   JW.Data.Collection.List.List
   JW.Data.Collection.NonEmptyList.NonEmptyList
   JW.Data.Collection.Tree.Tree
