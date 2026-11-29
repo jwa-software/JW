@@ -11,7 +11,7 @@ From JW Require Import Data.Coproduct.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.UInt32.
+From JW Require Import Data.Machine.Unsigned.UInt32.
 From JW Require Import Data.Number.Binary.Bin.
 From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Data.Number.Binary.SignedBin.

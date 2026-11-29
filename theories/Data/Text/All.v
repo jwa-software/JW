@@ -29,8 +29,8 @@ From JW Require Export Data.Base.Comparison.
 From JW Require Export Data.Collection.List.
 From JW Require Export Data.Comparable.
 From JW Require Export Data.Machine.Byte.
-From JW Require Export Data.Machine.UInt32.
-From JW Require Export Data.Machine.UInt8.
+From JW Require Export Data.Machine.Unsigned.UInt32.
+From JW Require Export Data.Machine.Unsigned.UInt8.
 From JW Require Export Data.Number.Nat0.
 From JW Require Export Data.Option.
 

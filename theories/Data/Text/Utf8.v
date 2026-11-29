@@ -12,7 +12,7 @@ From JW Require Import Data.Discernible.
 From JW Require Import Data.Literal.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.UInt32.
+From JW Require Import Data.Machine.Unsigned.UInt32.
 From JW Require Import Data.Option.
 From JW Require Import Data.Text.Ascii.
 From JW Require Import Data.Text.SourceByte.
