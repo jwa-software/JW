@@ -4088,6 +4088,30 @@ Proof.
     ipso (conjoin &e, (conjoin (&IHl &bl), (&IHr &br))).
 Qed.
 
+(* mapping.preservation.size *)
+Theorem size
+  : forall {A : Type} {B : Type} (f : A -> B) (t : AVL A),
+      BinaryTree.size (convert.into.tree (map f t)) = BinaryTree.size (convert.into.tree t).
+Proof.
+  intros A B f t.
+  leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
+  ipso (BinaryTree.mapping.preservation.size &f (convert.into.tree &t)).
+Qed.
+
+(* One direction only, as for [BinaryTree.map]: where [f] sends two
+ * elements to one, [f a] is a member through either of them.
+ *)
+(* mapping.preservation.membership *)
+Theorem membership
+  : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : AVL A),
+      BinaryTree.Contains a (convert.into.tree t)
+      -> BinaryTree.Contains (f a) (convert.into.tree (map f t)).
+Proof.
+  intros A B f a t c.
+  leibniz (mapping.commutation.conversion.tree &f &t) in |- *.
+  ipso (BinaryTree.mapping.preservation.membership &f &a (convert.into.tree &t) &c).
+Qed.
+
 End preservation. (* mapping.preservation *)
 
 End mapping. (* mapping *)
