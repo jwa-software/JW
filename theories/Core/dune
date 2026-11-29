@@ -11,5 +11,5 @@
 
 (rocq.theory
  (name JW.Core)
- (package JW)
+ (package rocq-jw)
  (theories Ltac2 JW.Dialect))

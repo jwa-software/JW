@@ -7,7 +7,7 @@
 
 (rocq.theory
  (name JW)
- (package JW)
+ (package rocq-jw)
  (theories
   Ltac2
   JW.Dialect
