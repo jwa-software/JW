@@ -6,9 +6,8 @@ From JW Require Import Core.All.
 From JW Require Import Data.Assert.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Collection.AVL.
-From JW Require Import Data.Collection.BinaryTree.
 From JW Require Import Data.Collection.List.
+From JW Require Import Data.Collection.Tree.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Number.Nat0.
@@ -18,7 +17,7 @@ From JW Require Import Tactics.Modus.
 Local Unset Elimination Schemes.
 
 (* A set of elements kept in the order [cmp] decides: an AVL tree together
- * with the proof that it passes [AVL.is_valid], so that every value of the
+ * with the proof that it passes [Tree.Avl.is_valid], so that every value of the
  * type is measured, balanced and ordered, and no law needs those premises.
  *)
 Module SortedSet. (* SortedSet *)
@@ -27,7 +26,7 @@ Module SortedSet. (* SortedSet *)
  * so two sets with the same tree are the same set.
  *)
 Inductive T {A : Type} (cmp : A -> A -> Comparison) : Type :=
-  | introduction : forall (t : AVL A), Assert (AVL.is_valid cmp t) -> T cmp.
+  | introduction : forall (t : Tree.Avl A), Assert (Tree.Avl.is_valid cmp t) -> T cmp.
 
 (* [A] and [cmp] are read off the tree and the proof. *)
 Arguments introduction {A} {cmp} t p.
@@ -39,10 +38,10 @@ Abbreviation SortedSet := T.
  *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> SortedSet cmp] *)
 Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
-  @SortedSet.introduction A cmp AVL.Leaf I.
+  @SortedSet.introduction A cmp Tree.Avl.Leaf I.
 
-(* [AVL.insert], with the proof rebuilt from the three [preservation] laws
- * of [AVL.insertion]. Keeping the order needs [cmp] to decide a strict
+(* [Tree.Avl.insert], with the proof rebuilt from the three [preservation] laws
+ * of [Tree.Avl.insertion]. Keeping the order needs [cmp] to decide a strict
  * order, so [insert] takes that fact as an instance.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
@@ -54,19 +53,19 @@ Definition insert
   match s with
   | SortedSet.introduction t p =>
       SortedSet.introduction
-        (AVL.insert cmp a t)
+        (Tree.Avl.insert cmp a t)
         (Biconditional.backward.elimination
-          (AVL.validity.reflection C (AVL.insert cmp a t))
-          (match Biconditional.forward.elimination (AVL.validity.reflection C t) p with
+          (Tree.Avl.validity.reflection C (Tree.Avl.insert cmp a t))
+          (match Biconditional.forward.elimination (Tree.Avl.validity.reflection C t) p with
             | Conjunction.introduction m (Conjunction.introduction b o) =>
-              conjoin (AVL.insertion.preservation.measurement cmp a t m),
-                (conjoin (AVL.insertion.preservation.balance cmp a t m b),
-                  (AVL.insertion.preservation.order C a t o))
+              conjoin (Tree.Avl.insertion.preservation.measurement cmp a t m),
+                (conjoin (Tree.Avl.insertion.preservation.balance cmp a t m b),
+                  (Tree.Avl.insertion.preservation.order C a t o))
             end))
   end.
 
-(* [AVL.remove], with the proof rebuilt from the three [preservation] laws
- * of [AVL.removal]; it takes the fact that [cmp] decides a strict order as
+(* [Tree.Avl.remove], with the proof rebuilt from the three [preservation] laws
+ * of [Tree.Avl.removal]; it takes the fact that [cmp] decides a strict order as
  * [insert] does.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
@@ -78,14 +77,14 @@ Definition remove
   match s with
   | SortedSet.introduction t p =>
       SortedSet.introduction
-        (AVL.remove cmp a t)
+        (Tree.Avl.remove cmp a t)
         (Biconditional.backward.elimination
-          (AVL.validity.reflection C (AVL.remove cmp a t))
-          (match Biconditional.forward.elimination (AVL.validity.reflection C t) p with
+          (Tree.Avl.validity.reflection C (Tree.Avl.remove cmp a t))
+          (match Biconditional.forward.elimination (Tree.Avl.validity.reflection C t) p with
             | Conjunction.introduction m (Conjunction.introduction b o) =>
-              conjoin (AVL.removal.preservation.measurement cmp a t m),
-                (conjoin (AVL.removal.preservation.balance cmp a t m b),
-                  (AVL.removal.preservation.order C a t o))
+              conjoin (Tree.Avl.removal.preservation.measurement cmp a t m),
+                (conjoin (Tree.Avl.removal.preservation.balance cmp a t m b),
+                  (Tree.Avl.removal.preservation.order C a t o))
             end))
   end.
 
@@ -94,7 +93,7 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The tree inside. *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> AVL A] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Tree.Avl A] *)
 Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
   match s with
   | SortedSet.introduction t _ => t
@@ -103,7 +102,7 @@ Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp
 (* The elements in order. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> List A] *)
 Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
-  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl s)).
+  Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
 End into. (* convert.into *)
 
@@ -124,15 +123,15 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* The search of [AVL.contains] on the tree inside; it needs no proof. *)
+(* The search of [Tree.Avl.contains] on the tree inside; it needs no proof. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> SortedSet cmp -> Bool] *)
 Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : SortedSet cmp) .
-  AVL.contains cmp a (convert.into.avl s).
+  Tree.Avl.contains cmp a (convert.into.avl s).
 
 (* The number of elements. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> Nat0] *)
 Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : SortedSet cmp) .
-  BinaryTree.size (AVL.convert.into.tree (convert.into.avl s)).
+  Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
 (* [f] applied to the elements in order, the accumulator first, as
  * [List.fold_left] takes it.
@@ -152,7 +151,7 @@ Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B
  *)
 Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
                     (s1 : SortedSet cmp) (s2 : SortedSet cmp) .
-  AVL.test tester (convert.into.avl s1) (convert.into.avl s2).
+  Tree.Avl.test tester (convert.into.avl s1) (convert.into.avl s2).
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, SortedSet cmp -> SortedSet cmp -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -172,8 +171,8 @@ Qed.
 
 Module insertion. (* insertion *)
 
-(* The search on the tree after [AVL.insert] answers the tree's membership,
- * since the tree is still ordered; the membership law of [AVL.insert] then
+(* The search on the tree after [Tree.Avl.insert] answers the tree's membership,
+ * since the tree is still ordered; the membership law of [Tree.Avl.insert] then
  * carries it back to a search on the tree before.
  *)
 (* insertion.membership *)
@@ -184,16 +183,16 @@ Theorem membership
 Proof.
   intros A cmp lt C a b s.
   match &s with | introduction t p end.
-  let proof parts := Biconditional.forward.elimination (AVL.validity.reflection &C &t) &p.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
   match &parts with | m rest end.
   match &rest with | bt o end.
-  let proof o' := AVL.insertion.preservation.order &C &a &t &o.
-  let proof after := AVL.search.specification &C &b (AVL.insert &cmp &a &t) &o'.
-  let proof added := AVL.insertion.membership &C &a &b &t.
-  let proof before := AVL.search.specification &C &b &t &o.
+  let proof o' := Tree.Avl.insertion.preservation.order &C &a &t &o.
+  let proof after := Tree.Avl.search.specification &C &b (Tree.Avl.insert &cmp &a &t) &o'.
+  let proof added := Tree.Avl.insertion.membership &C &a &b &t.
+  let proof before := Tree.Avl.search.specification &C &b &t &o.
   lemma shown
-    : AVL.contains &cmp &b (AVL.insert &cmp &a &t) = true
-      <-> &b = &a \/ AVL.contains &cmp &b &t = true.
+    : Tree.Avl.contains &cmp &b (Tree.Avl.insert &cmp &a &t) = true
+      <-> &b = &a \/ Tree.Avl.contains &cmp &b &t = true.
   {
     divide et impera.
     - intro h.
@@ -224,7 +223,7 @@ Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
   simpl contains, size, insert, convert.into.avl in |- *.
-  ipso (AVL.insertion.size.growth &cmp &a &t).
+  ipso (Tree.Avl.insertion.size.growth &cmp &a &t).
 Qed.
 
 (* insertion.size.invariance *)
@@ -236,7 +235,7 @@ Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
   simpl contains, size, insert, convert.into.avl in |- *.
-  ipso (AVL.insertion.size.invariance &cmp &a &t).
+  ipso (Tree.Avl.insertion.size.invariance &cmp &a &t).
 Qed.
 
 End size. (* insertion.size *)
@@ -245,8 +244,8 @@ End insertion. (* insertion *)
 
 Module removal. (* removal *)
 
-(* The search on the tree after [AVL.remove] answers the tree's membership,
- * since the tree is still ordered; the membership law of [AVL.remove] then
+(* The search on the tree after [Tree.Avl.remove] answers the tree's membership,
+ * since the tree is still ordered; the membership law of [Tree.Avl.remove] then
  * carries it back to a search on the tree before.
  *)
 (* removal.membership *)
@@ -257,16 +256,16 @@ Theorem membership
 Proof.
   intros A cmp lt C a b s.
   match &s with | introduction t p end.
-  let proof parts := Biconditional.forward.elimination (AVL.validity.reflection &C &t) &p.
+  let proof parts := Biconditional.forward.elimination (Tree.Avl.validity.reflection &C &t) &p.
   match &parts with | m rest end.
   match &rest with | bt o end.
-  let proof o' := AVL.removal.preservation.order &C &a &t &o.
-  let proof after := AVL.search.specification &C &b (AVL.remove &cmp &a &t) &o'.
-  let proof removed := AVL.removal.membership &C &a &b &t &o.
-  let proof before := AVL.search.specification &C &b &t &o.
+  let proof o' := Tree.Avl.removal.preservation.order &C &a &t &o.
+  let proof after := Tree.Avl.search.specification &C &b (Tree.Avl.remove &cmp &a &t) &o'.
+  let proof removed := Tree.Avl.removal.membership &C &a &b &t &o.
+  let proof before := Tree.Avl.search.specification &C &b &t &o.
   lemma shown
-    : AVL.contains &cmp &b (AVL.remove &cmp &a &t) = true
-      <-> AVL.contains &cmp &b &t = true /\ ~ (&b = &a).
+    : Tree.Avl.contains &cmp &b (Tree.Avl.remove &cmp &a &t) = true
+      <-> Tree.Avl.contains &cmp &b &t = true /\ ~ (&b = &a).
   {
     divide et impera.
     - intro h.
@@ -294,7 +293,7 @@ Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
   simpl contains, size, remove, convert.into.avl in |- *.
-  ipso (AVL.removal.size.shrinkage &cmp &a &t).
+  ipso (Tree.Avl.removal.size.shrinkage &cmp &a &t).
 Qed.
 
 (* removal.size.invariance *)
@@ -306,7 +305,7 @@ Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
   simpl contains, size, remove, convert.into.avl in |- *.
-  ipso (AVL.removal.size.invariance &cmp &a &t).
+  ipso (Tree.Avl.removal.size.invariance &cmp &a &t).
 Qed.
 
 End size. (* removal.size *)
@@ -338,7 +337,7 @@ Theorem size
 Proof.
   intros A cmp s.
   match &s with | introduction t p end.
-  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
+  ipso (Tree.Binary.conversion.size (Tree.Avl.convert.into.tree &t)).
 Qed.
 
 Module list. (* conversion.list *)
@@ -458,7 +457,7 @@ Theorem reflection
 Proof.
   intros A cmp tester D s1 s2.
   simpl test in |- *.
-  let proof r := AVL.test.reflection &tester &D (convert.into.avl &s1) (convert.into.avl &s2).
+  let proof r := Tree.Avl.test.reflection &tester &D (convert.into.avl &s1) (convert.into.avl &s2).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity &s1 &s2 (modus aequans &r, &e)).

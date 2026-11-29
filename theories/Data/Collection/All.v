@@ -18,7 +18,7 @@ From JW Require Export Core.All.
  * [Assert] for the reflection laws that read a decider as a proposition,
  * [Comparison] for what [compare] returns, [Comparable] for the premise of
  * its laws, and [Product] for the pairs that [pop], [zip], [unzip],
- * [partition], [split_at] and [BST.pop_minimum] return.
+ * [partition], [split_at] and [Tree.Bst.pop_minimum] return.
  *)
 From JW Require Export Data.Assert.
 From JW Require Export Data.Base.Bool.
@@ -29,13 +29,11 @@ From JW Require Export Data.Number.Nat0.
 From JW Require Export Data.Option.
 From JW Require Export Data.Product.
 
-From JW Require Export Data.Collection.AVL.
-From JW Require Export Data.Collection.BST.
-From JW Require Export Data.Collection.BinaryTree.
 From JW Require Export Data.Collection.List.
 From JW Require Export Data.Collection.Membership.
 From JW Require Export Data.Collection.NonEmptyList.
 From JW Require Export Data.Collection.Sized.
 From JW Require Export Data.Collection.SortedMap.
 From JW Require Export Data.Collection.SortedSet.
+From JW Require Export Data.Collection.Tree.
 From JW Require Export Data.Functor.
