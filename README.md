@@ -81,7 +81,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 - [Order](docs/order.md): the four order classes, and `Comparable`, through which a data type gets its `<`, `<=`, `min` and `max`.
 - [Base types](docs/base.md): `Empty`, `Unit`, `Bool`, `Comparison`, and `Kleene3`, the strong three-valued logic of Kleene, with their operations and laws.
 - [Numbers](docs/numbers.md): the number types, their conversions, arithmetic and literals.
-- [Machine units](docs/machine.md): `Bit`, `Byte`, the words `HWord` to `QWord` with their byte order, and the fixed-width integers `UInt8` to `UInt64` and `Int8` to `Int64`, with their division and the conversions between widths.
+- [Machine units](docs/machine.md): `Bit`, `Byte`, the words `HWord` to `QWord` with their byte order, and the fixed-width integers `U8` to `U64` and `I8` to `I64`, with their division and the conversions between widths.
 - [Text](docs/text.md): the characters `Ascii` and `Utf8`, the strings `AsciiStr` and `Utf8Str`, their order and case, the code points of `Utf8`, indexing and substrings of the strings, and how a string literal is read.
 - [Calendar](docs/calendar.md): the months, the weekdays, the proleptic Gregorian `Date` that can only hold a real date, the leap rule, the day number counted from 0001-01-01 and back, the weekday of a date, the order of dates, day, month and year arithmetic, the Unix day, and the ISO 8601 week date.
 - [Collections](docs/collections.md): the containers `List`, `NonEmptyList` and `Tree.Binary`, their operations and laws, the conversions to `List`, the search tree `Tree.Bst`, the balanced search tree `Tree.Avl`, the set `Menge.Sorted`, the map `Map.Sorted`, and the interfaces `Functor`, `Sized` and `Membership`.

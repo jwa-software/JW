@@ -56,7 +56,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** To solve `x + 3 = 5`, take `3` away on both sides. That needs a value that undoes `3`: `(- 3) + 3` is `0`. `Nat0` has no such value, and `Integer` has one for every number.
 - **The class.** `Group op e inv` holds `Monoid op e` and adds `Group.inverse`: `op (inv x) x = e /\ op x (inv x) = e`.
-- **Instances.** `Integer_add_group` and `Rational_add_group`, with `negate`. `UInt8_add_group` and the other fixed-width integers, whose sum wraps: `UInt8.negate 1` is `255`. `Bool_xor_group`, where each value undoes itself: `Bool.xor true true` is `false`.
+- **Instances.** `Integer_add_group` and `Rational_add_group`, with `negate`. `U8_add_group` and the other fixed-width integers, whose sum wraps: `U8.negate 1` is `255`. `Bool_xor_group`, where each value undoes itself: `Bool.xor true true` is `false`.
 - **In a proof.** `Group.inverse x` gives the two equations as a conjunction.
 - **Laws.**
   - **An operand and its inverse side by side undo each other.** `Group.inversion.left.outer x y` is `op (inv x) (op x y) = y` and `Group.inversion.left.inner x y` is `op x (op (inv x) y) = y`; `Group.inversion.right.outer x y` is `op (op y x) (inv x) = y` and `Group.inversion.right.inner x y` is `op (op y (inv x)) x = y`. The last word says where the inverse stands.
@@ -98,7 +98,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** From `3 + y = 3 + z`, a proof concludes `y = z`. That step is not free: `0 * 1` and `0 * 2` are both `0`, and `1` is not `2`.
 - **The class.** `Cancellative op` has one field, `Cancellative.cancellativity`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
-- **Instances.** `Nat0_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `Integer`, `Rational`, `UInt8` and the other fixed-width integers cancels too.
+- **Instances.** `Nat0_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `Integer`, `Rational`, `U8` and the other fixed-width integers cancels too.
 - **In a proof.** `Cancellative.cancellativity x y z` gives the two implications as a conjunction.
 - **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers.
 
@@ -119,7 +119,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `AbelianGroup add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Semiring.distributivity`.
-- **Instances.** `Integer_ring`, `Rational_ring` and `Bin_ring`. `UInt8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%uint8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
+- **Instances.** `Integer_ring`, `Rational_ring` and `Bin_ring`. `U8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%u8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
 - **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Semiring add zero mul one` from every `Ring`, so the laws of `Semiring` hold in every ring.
 - **Laws.**
   - **Zero annihilates.** `Ring.annihilation x`: `mul zero x = zero /\ mul x zero = zero`. A ring does not assume it: `0 * x` is `(0 + 0) * x`, which is `0 * x + 0 * x`, and the only value equal to twice itself is `0`.
