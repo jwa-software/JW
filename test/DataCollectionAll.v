@@ -351,6 +351,27 @@ Definition data_collection_all_delivers_bst_order_reflection
       forall (t : BinaryTree A), Assert (BST.is_ordered cmp t) <-> BST.Ordered lt t
   := @BST.order.reflection.
 
+Definition data_collection_all_delivers_bst_order_sortedness
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
+      Comparable cmp lt ->
+      forall (t : BinaryTree A),
+        BST.Ordered lt t -> List.Sorted (Comparable.lt cmp) (BinaryTree.convert.into.list t)
+  := @BST.order.sortedness.
+
+Definition data_collection_all_delivers_list_sortedness_concatenation
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (l : List A) (a : A) (m : List A),
+        List.Sorted le l -> List.Sorted le m ->
+        List.All (fun (b : A) . le b a = true) l -> List.All (fun (b : A) . le a b = true) m ->
+        List.Sorted le (l ++ a :: m)%list
+  := @List.sortedness.concatenation.
+
+Definition data_collection_all_delivers_list_sortedness_mapping
+  : forall (A : Type) (B : Type) (le : B -> B -> Bool) (f : A -> B) (l : List A),
+      List.Sorted le (List.map f l) <-> List.Sorted (fun (a : A) (b : A) . le (f a) (f b)) l
+  := @List.sortedness.mapping.
+
 Definition data_collection_all_computes_bst_insert
   : BST.insert Nat0.compare 3%n0
       (BinaryTree.Node
@@ -926,6 +947,74 @@ Definition data_collection_all_computes_avl_insert_present_size
     = 1%n0
   := Identity.reflexivity _.
 
+Definition data_collection_all_computes_avl_map
+  : AVL.map (fun (n : Nat0) . (n + 1)%n0)
+      (AVL.insert Nat0.compare 2%n0 (AVL.insert Nat0.compare 1%n0 AVL.Leaf))
+    = AVL.Node AVL.Leaf 2%n0 (AVL.Node AVL.Leaf 3%n0 AVL.Leaf 1%n0) 2%n0
+  := Identity.reflexivity _.
+
+Definition data_collection_all_delivers_avl_mapping_invariance_height
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.height (AVL.map f t) = AVL.height t
+  := @AVL.mapping.invariance.height.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_construction
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.node l a r) = AVL.node (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.construction.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_rotation_right
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.rotate.right l a r) = AVL.rotate.right (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.rotation.right.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_rotation_left
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.rotate.left l a r) = AVL.rotate.left (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.rotation.left.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_balancing
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (a : A) (r : AVL A),
+      AVL.map f (AVL.balance l a r) = AVL.balance (AVL.map f l) (f a) (AVL.map f r)
+  := @AVL.mapping.commutation.balancing.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_extraction
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.pop (AVL.map f t) = Option.map (Product.bimap f (AVL.map f)) (AVL.pop t)
+  := @AVL.mapping.commutation.extraction.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_joining
+  : forall (A : Type) (B : Type) (f : A -> B) (l : AVL A) (r : AVL A),
+      AVL.map f (AVL.join l r) = AVL.join (AVL.map f l) (AVL.map f r)
+  := @AVL.mapping.commutation.joining.
+
+Definition data_collection_all_delivers_avl_mapping_commutation_conversion_tree
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.convert.into.tree (AVL.map f t) = BinaryTree.map f (AVL.convert.into.tree t)
+  := @AVL.mapping.commutation.conversion.tree.
+
+Definition data_collection_all_delivers_avl_mapping_preservation_measurement
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.Measured t -> AVL.Measured (AVL.map f t)
+  := @AVL.mapping.preservation.measurement.
+
+Definition data_collection_all_delivers_avl_mapping_preservation_balance
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      AVL.Balanced t -> AVL.Balanced (AVL.map f t)
+  := @AVL.mapping.preservation.balance.
+
+Definition data_collection_all_delivers_avl_mapping_preservation_size
+  : forall (A : Type) (B : Type) (f : A -> B) (t : AVL A),
+      BinaryTree.size (AVL.convert.into.tree (AVL.map f t))
+      = BinaryTree.size (AVL.convert.into.tree t)
+  := @AVL.mapping.preservation.size.
+
+Definition data_collection_all_delivers_avl_mapping_preservation_membership
+  : forall (A : Type) (B : Type) (f : A -> B) (a : A) (t : AVL A),
+      BinaryTree.Contains a (AVL.convert.into.tree t)
+      -> BinaryTree.Contains (f a) (AVL.convert.into.tree (AVL.map f t))
+  := @AVL.mapping.preservation.membership.
+
 Definition data_collection_all_delivers_sorted_set
   : SortedSet Nat0.compare
   := SortedSet.empty Nat0.compare.
@@ -1023,3 +1112,218 @@ Definition data_collection_all_delivers_sorted_set_removal_size_invariance
       (C : Comparable cmp lt) (a : A) (s : SortedSet cmp),
       SortedSet.contains a s = false -> SortedSet.size (SortedSet.remove a s) = SortedSet.size s
   := @SortedSet.removal.size.invariance.
+
+Definition data_collection_all_delivers_sorted_map
+  : SortedMap Nat0.compare Bool
+  := SortedMap.empty Nat0.compare.
+
+Definition data_collection_all_computes_sorted_map_convert_into_list
+  : SortedMap.convert.into.list
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = (Product.introduction 1%n0 true
+        :: Product.introduction 2%n0 false
+        :: Product.introduction 3%n0 true
+        :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_computes_sorted_map_find
+  : SortedMap.find 2%n0
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = Some false
+    /\ SortedMap.find 4%n0
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_computes_sorted_map_contains
+  : SortedMap.contains 3%n0
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = true
+    /\ SortedMap.contains 4%n0
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_computes_sorted_map_size
+  : SortedMap.size
+      (SortedMap.insert 2%n0 false
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = 3%n0
+  := Identity.reflexivity _.
+
+Definition data_collection_all_computes_sorted_map_remove
+  : SortedMap.convert.into.list
+      (SortedMap.remove 2%n0
+        (SortedMap.insert 3%n0 true
+          (SortedMap.insert 1%n0 true (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+    = (Product.introduction 1%n0 true :: Product.introduction 3%n0 true :: [])%list
+    /\ SortedMap.find 2%n0
+        (SortedMap.remove 2%n0
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare)))))
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_delivers_sorted_map_tree_insertion_projection
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        AVL.map Product.first (SortedMap.tree.insert cmp k v t)
+        = AVL.insert cmp k (AVL.map Product.first t)
+  := @SortedMap.tree.insertion.projection.
+
+Definition data_collection_all_delivers_sorted_map_tree_insertion_validity
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+        Assert (AVL.is_valid cmp (AVL.map Product.first (SortedMap.tree.insert cmp k v t)))
+  := @SortedMap.tree.insertion.validity.
+
+Definition data_collection_all_delivers_sorted_map_tree_removal_projection
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (k : K) (t : AVL (Product K V)),
+      AVL.map Product.first (SortedMap.tree.remove cmp k t)
+      = AVL.remove cmp k (AVL.map Product.first t)
+  := @SortedMap.tree.removal.projection.
+
+Definition data_collection_all_delivers_sorted_map_tree_removal_validity
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (t : AVL (Product K V)),
+        Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+        Assert (AVL.is_valid cmp (AVL.map Product.first (SortedMap.tree.remove cmp k t)))
+  := @SortedMap.tree.removal.validity.
+
+Definition data_collection_all_delivers_sorted_map_tree_insertion_membership
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)) (p : Product K V),
+        AVL.Ordered lt (AVL.map Product.first t) ->
+        (BinaryTree.Contains p (AVL.convert.into.tree (SortedMap.tree.insert cmp k v t))
+          <-> p = Product.introduction k v
+              \/ (BinaryTree.Contains p (AVL.convert.into.tree t) /\ ~ (Product.first p = k)))
+  := @SortedMap.tree.insertion.membership.
+
+Definition data_collection_all_delivers_sorted_map_tree_removal_membership
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (t : AVL (Product K V)) (p : Product K V),
+        AVL.Ordered lt (AVL.map Product.first t) ->
+        (BinaryTree.Contains p (AVL.convert.into.tree (SortedMap.tree.remove cmp k t))
+          <-> BinaryTree.Contains p (AVL.convert.into.tree t) /\ ~ (Product.first p = k))
+  := @SortedMap.tree.removal.membership.
+
+Definition data_collection_all_delivers_sorted_map_tree_search_specification
+  : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        AVL.Ordered lt (AVL.map Product.first t) ->
+        (SortedMap.tree.find cmp k t = Some v
+          <-> BinaryTree.Contains (Product.introduction k v) (AVL.convert.into.tree t))
+  := @SortedMap.tree.search.specification.
+
+Definition data_collection_all_delivers_sorted_map_conversion_injectivity
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type)
+      (m1 : SortedMap cmp V) (m2 : SortedMap cmp V),
+      SortedMap.convert.into.avl m1 = SortedMap.convert.into.avl m2 -> m1 = m2
+  := @SortedMap.conversion.injectivity.
+
+Definition data_collection_all_delivers_sorted_map_conversion_size
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : SortedMap cmp V),
+      (|| SortedMap.convert.into.list m ||)%list = SortedMap.size m
+  := @SortedMap.conversion.size.
+
+Definition data_collection_all_delivers_sorted_map_conversion_order
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (m : SortedMap cmp V),
+      List.Sorted
+        (fun (p : Product K V) (q : Product K V) .
+          Comparable.lt cmp (Product.first p) (Product.first q))
+        (SortedMap.convert.into.list m)
+  := @SortedMap.conversion.order.
+
+Definition data_collection_all_delivers_sorted_map_order
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (m : SortedMap cmp V),
+      AVL.Ordered lt (AVL.map Product.first (SortedMap.convert.into.avl m))
+  := @SortedMap.order.
+
+Definition data_collection_all_delivers_sorted_map_emptiness
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K),
+      SortedMap.find k (@SortedMap.empty K cmp V) = None
+  := @SortedMap.emptiness.
+
+Definition data_collection_all_delivers_sorted_map_membership_projection
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : SortedMap cmp V),
+      SortedMap.contains k m
+      = AVL.contains cmp k (AVL.map Product.first (SortedMap.convert.into.avl m))
+  := @SortedMap.membership.projection.
+
+Definition data_collection_all_delivers_sorted_map_membership_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : SortedMap cmp V),
+      SortedMap.contains k m = true <-> (forsome (v : V), SortedMap.find k m = Some v)
+  := @SortedMap.membership.specification.
+
+Definition data_collection_all_delivers_sorted_map_insertion_retrieval
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (v : V) (m : SortedMap cmp V),
+      SortedMap.find k (SortedMap.insert k v m) = Some v
+  := @SortedMap.insertion.retrieval.
+
+Definition data_collection_all_delivers_sorted_map_insertion_independence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (j : K) (k : K) (v : V) (m : SortedMap cmp V),
+      ~ (j = k) -> SortedMap.find j (SortedMap.insert k v m) = SortedMap.find j m
+  := @SortedMap.insertion.independence.
+
+Definition data_collection_all_delivers_sorted_map_insertion_size_growth
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (v : V) (m : SortedMap cmp V),
+      SortedMap.contains k m = false ->
+      SortedMap.size (SortedMap.insert k v m) = (++ (SortedMap.size m))%n0
+  := @SortedMap.insertion.size.growth.
+
+Definition data_collection_all_delivers_sorted_map_insertion_size_invariance
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (v : V) (m : SortedMap cmp V),
+      SortedMap.contains k m = true -> SortedMap.size (SortedMap.insert k v m) = SortedMap.size m
+  := @SortedMap.insertion.size.invariance.
+
+Definition data_collection_all_delivers_sorted_map_removal_absence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (m : SortedMap cmp V),
+      SortedMap.find k (SortedMap.remove k m) = None
+  := @SortedMap.removal.absence.
+
+Definition data_collection_all_delivers_sorted_map_removal_independence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (j : K) (k : K) (m : SortedMap cmp V),
+      ~ (j = k) -> SortedMap.find j (SortedMap.remove k m) = SortedMap.find j m
+  := @SortedMap.removal.independence.
+
+Definition data_collection_all_delivers_sorted_map_removal_size_shrinkage
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (m : SortedMap cmp V),
+      SortedMap.contains k m = true ->
+      (++ (SortedMap.size (SortedMap.remove k m)))%n0 = SortedMap.size m
+  := @SortedMap.removal.size.shrinkage.
+
+Definition data_collection_all_delivers_sorted_map_removal_size_invariance
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (m : SortedMap cmp V),
+      SortedMap.contains k m = false -> SortedMap.size (SortedMap.remove k m) = SortedMap.size m
+  := @SortedMap.removal.size.invariance.

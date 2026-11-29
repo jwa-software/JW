@@ -7,6 +7,7 @@ From JW Require Import Data.Assert.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
 From JW Require Import Data.Collection.BinaryTree.
+From JW Require Import Data.Collection.List.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
@@ -230,6 +231,63 @@ Proof.
       modus aequans (Assert.conjunction _ _), (conjoin &il, &ir) |- h5.
       modus aequans (Assert.conjunction _ _), (conjoin &ha, &h5) |- h4.
       ipso (modus aequans (Assert.conjunction _ _), (conjoin &hb, &h4)).
+Qed.
+
+(* An ordered tree lists its elements in increasing order. *)
+(* order.sortedness *)
+Theorem sortedness
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Comparable cmp lt ->
+      forall (t : BinaryTree A),
+        Ordered lt t -> List.Sorted (Comparable.lt cmp) (BinaryTree.convert.into.list t).
+Proof.
+  intros A cmp lt C t.
+  lemma transitive
+    : forall (a : &A) (b : &A) (c : &A),
+        Comparable.lt &cmp a b = true -> Comparable.lt &cmp b c = true ->
+        Comparable.lt &cmp a c = true.
+  {
+    intros a b c ab bc.
+    modus aequans (Comparable.order.strict.reflection &a &b), &ab |- ab'.
+    modus aequans (Comparable.order.strict.reflection &b &c), &bc |- bc'.
+    ipso
+      (modus aequans
+        (Comparable.order.strict.reflection &a &c), (Comparable.transitivity &a &b &c &ab' &bc')).
+  }
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end per BinaryTree.induction.
+  - intro o.
+    simpl in |- *.
+    ipso I.
+  - intro o.
+    let proof o0 := simpl &o.
+    match &o0 with | al rest end.
+    match &rest with | ar rest' end.
+    match &rest' with | ol or end.
+    modus aequans (BinaryTree.conversion.all _ _), &al |- al'.
+    modus aequans (BinaryTree.conversion.all _ _), &ar |- ar'.
+    lemma below
+      : List.All
+          (fun (x : &A) . Comparable.lt &cmp x &a = true) (BinaryTree.convert.into.list &l).
+    {
+      ipso
+        (List.quantification.all.monotonicity
+          (fun (x : &A) (h : &lt x &a) . modus aequans (Comparable.order.strict.reflection x &a), h)
+          &al').
+    }
+    lemma above
+      : List.All
+          (fun (x : &A) . Comparable.lt &cmp &a x = true) (BinaryTree.convert.into.list &r).
+    {
+      ipso
+        (List.quantification.all.monotonicity
+          (fun (x : &A) (h : &lt &a x) . modus aequans (Comparable.order.strict.reflection &a x), h)
+          &ar').
+    }
+    simpl in |- *.
+    ipso
+      (List.sortedness.concatenation
+        (Comparable.lt &cmp) &transitive (BinaryTree.convert.into.list &l) &a
+        (BinaryTree.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above).
 Qed.
 
 End order. (* order *)

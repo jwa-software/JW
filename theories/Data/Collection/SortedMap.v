@@ -1,0 +1,1104 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Core.All.
+From JW Require Import Data.Assert.
+From JW Require Import Data.Base.Bool.
+From JW Require Import Data.Base.Comparison.
+From JW Require Import Data.Collection.AVL.
+From JW Require Import Data.Collection.BST.
+From JW Require Import Data.Collection.BinaryTree.
+From JW Require Import Data.Collection.List.
+From JW Require Import Data.Comparable.
+From JW Require Import Data.Discernible.
+From JW Require Import Data.Number.Nat0.
+From JW Require Import Data.Option.
+From JW Require Import Data.Product.
+From JW Require Import Tactics.Equation.
+From JW Require Import Tactics.Modus.
+From JW Require Import Tactics.Witness.
+
+Local Unset Elimination Schemes.
+
+(* A map from keys to values kept in the order [cmp] decides on the keys: an
+ * AVL tree of pairs of a key and its value, together with the proof that
+ * the tree of its keys passes [AVL.is_valid], so that no key occurs twice.
+ *)
+Module SortedMap. (* SortedMap *)
+
+(* The proof is a [Bool] check under [Assert], whose proofs are all equal,
+ * so two maps with the same tree are the same map.
+ *)
+Inductive T {K : Type} (cmp : K -> K -> Comparison) (V : Type) : Type :=
+  | introduction
+      : forall (t : AVL (Product K V)),
+          Assert (AVL.is_valid cmp (AVL.map Product.first t)) -> T cmp V.
+
+(* [K] and [cmp] are read off the proof, [V] off the tree. *)
+Arguments introduction {K} {cmp} {V} t p.
+
+Abbreviation SortedMap := T.
+
+(* The walks on a tree of pairs, each comparing a key with the first
+ * component at every node. Their laws come with them, since the operations
+ * of [SortedMap] build their proofs from those laws.
+ *)
+Module tree. (* tree *)
+
+(* [insert] walks the path that the comparison picks and puts the pair at
+ * the leaf it ends on, rebalancing each node on the way back up. A pair
+ * whose key the tree already holds replaces the pair there.
+ *)
+(* [forall {K : Type} {V : Type},
+ *   (K -> K -> Comparison) -> K -> V -> AVL (Product K V) -> AVL (Product K V)]
+ *)
+Fixpoint insert {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K) (v : V)
+  (t : AVL (Product K V)) : AVL (Product K V) :=
+  match t with
+  | AVL.Leaf         => AVL.node AVL.Leaf (Product.introduction k v) AVL.Leaf
+  | AVL.Node l b r h =>
+      match cmp k (Product.first b) with
+      | Comparison.Lt => AVL.balance (insert cmp k v l) b r
+      | Comparison.Eq => AVL.Node l (Product.introduction k v) r h
+      | Comparison.Gt => AVL.balance l b (insert cmp k v r)
+      end
+  end.
+
+(* [remove] walks the path that the comparison picks. Where it finds the
+ * key, the node goes and its two subtrees are joined; each node on the way
+ * back up is rebalanced.
+ *)
+(* [forall {K : Type} {V : Type},
+ *   (K -> K -> Comparison) -> K -> AVL (Product K V) -> AVL (Product K V)]
+ *)
+Fixpoint remove {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K)
+  (t : AVL (Product K V)) : AVL (Product K V) :=
+  match t with
+  | AVL.Leaf         => AVL.Leaf
+  | AVL.Node l b r _ =>
+      match cmp k (Product.first b) with
+      | Comparison.Lt => AVL.balance (remove cmp k l) b r
+      | Comparison.Eq => AVL.join l r
+      | Comparison.Gt => AVL.balance l b (remove cmp k r)
+      end
+  end.
+
+(* The value at the key, found on the one path the comparison picks. *)
+(* [forall {K : Type} {V : Type}, (K -> K -> Comparison) -> K -> AVL (Product K V) -> Option V] *)
+Fixpoint find {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K)
+  (t : AVL (Product K V)) : Option V :=
+  match t with
+  | AVL.Leaf         => None
+  | AVL.Node l b r _ =>
+      match cmp k (Product.first b) with
+      | Comparison.Lt => find cmp k l
+      | Comparison.Eq => Some (Product.second b)
+      | Comparison.Gt => find cmp k r
+      end
+  end.
+
+Module insertion. (* tree.insertion *)
+
+(* The keys of the tree after [insert] are the keys before with [AVL.insert]
+ * applied. A replaced pair keeps the key it had, and [C] is what makes the
+ * two keys equal.
+ *)
+(* tree.insertion.projection *)
+Theorem projection
+  : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        AVL.map Product.first (insert cmp k v t) = AVL.insert cmp k (AVL.map Product.first t).
+Proof.
+  intros K V cmp lt C k v t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - simpl insert in |- *.
+    leibniz
+      (AVL.mapping.commutation.construction
+        Product.first AVL.Leaf (Product.introduction &k &v) AVL.Leaf)
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (&cmp &k (Product.first &b)) with | | | end |- c.
+    + leibniz
+        (AVL.mapping.commutation.balancing Product.first (insert &cmp &k &v &l) &b &r), &IHl
+        in |- *.
+      quod idem est.
+    + let proof e
+        := modus aequans (Comparable.comparison.equality.specification &k (Product.first &b)), &c.
+      simpl in |- *.
+      leibniz &e in |- *.
+      quod idem est.
+    + leibniz
+        (AVL.mapping.commutation.balancing Product.first &l &b (insert &cmp &k &v &r)), &IHr
+        in |- *.
+      quod idem est.
+Qed.
+
+(* tree.insertion.validity *)
+Theorem validity
+  : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+        Assert (AVL.is_valid cmp (AVL.map Product.first (insert cmp k v t))).
+Proof.
+  intros K V cmp lt C k v t p.
+  leibniz (tree.insertion.projection &C &k &v &t) in |- *.
+  let proof parts
+    := Biconditional.forward.elimination
+        (AVL.validity.reflection &C (AVL.map Product.first &t)) &p.
+  match &parts with | m rest end.
+  match &rest with | b o end.
+  ipso
+    (Biconditional.backward.elimination
+      (AVL.validity.reflection &C (AVL.insert &cmp &k (AVL.map Product.first &t)))
+      (conjoin (AVL.insertion.preservation.measurement &cmp &k (AVL.map Product.first &t) &m),
+        (conjoin (AVL.insertion.preservation.balance &cmp &k (AVL.map Product.first &t) &m &b),
+          (AVL.insertion.preservation.order &C &k (AVL.map Product.first &t) &o)))).
+Qed.
+
+(* On a tree whose keys are ordered, the pairs after [insert] are the new
+ * pair and those before whose key differs: no other pair has the key.
+ *)
+(* tree.insertion.membership *)
+Theorem membership
+  : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)) (p : Product K V),
+        AVL.Ordered lt (AVL.map Product.first t) ->
+        (BinaryTree.Contains p (AVL.convert.into.tree (insert cmp k v t))
+          <-> p = Product.introduction k v
+              \/ (BinaryTree.Contains p (AVL.convert.into.tree t) /\ ~ (Product.first p = k))).
+Proof.
+  intros K V cmp lt C k v t p.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - intro o.
+    simpl insert, AVL.node in |- *.
+    simpl in |- *.
+    divide et impera.
+    + intro d.
+      match &d with | f | d' end.
+      * ex &f quodlibet.
+      * match &d' with | e | f end.
+        -- ipso (disjoin &e, _).
+        -- ex &f quodlibet.
+    + intro d.
+      match &d with | e | c end.
+      * ipso (disjoin _, (disjoin &e, _)).
+      * match &c with | f _ end.
+        ex &f quodlibet.
+  - intro o.
+    match &b with | introduction bk bv end.
+    let proof o0 := simpl &o.
+    simpl AVL.Ordered in &o0.
+    simpl in &o0.
+    match &o0 with | al rest end.
+    match &rest with | ar rest' end.
+    match &rest' with | ol or end.
+    modus aequans (BinaryTree.quantification.all.specification _ _), &al |- below.
+    modus aequans (BinaryTree.quantification.all.specification _ _), &ar |- above.
+    simpl in |- *.
+    match (&cmp &k &bk) with | | | end |- c.
+    + let proof lk := modus aequans (Comparable.comparison.strict.specification &k &bk), &c.
+      let proof il := &IHl &ol.
+      let proof bm
+        := AVL.balancing.membership (insert &cmp &k &v &l) (Product.introduction &bk &bv) &r &p.
+      simpl AVL.node in &bm.
+      simpl in &bm.
+      divide et impera.
+      * intro x.
+        modus aequans &bm, &x |- y.
+        match &y with | ci | y' end.
+        -- modus aequans &il, &ci |- z.
+          match &z with | e | w end.
+          ++ ipso (disjoin &e, _).
+          ++ match &w with | cl ne end.
+              ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+        -- match &y' with | eb | cr end.
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                leibniz &eb in &e.
+                simpl in &e.
+                leibniz &e in &lk.
+                ex (Comparable.order.strict.irreflexivity &k &lk) quodlibet.
+              }
+              ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                let proof ka
+                  := &above (Product.first &p)
+                      (AVL.mapping.preservation.membership Product.first &p &r &cr).
+                leibniz &e in &ka.
+                ex (Comparable.order.strict.asymmetry &k &bk &lk &ka) quodlibet.
+              }
+              ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+      * intro x.
+        match &x with | e | w end.
+        -- modus aequans &il, (disjoin &e, _) |- ci.
+          ipso (modus aequans &bm, (disjoin &ci, _)).
+        -- match &w with | d ne end.
+          match &d with | cl | d' end.
+          ++ modus aequans &il, (disjoin _, (conjoin &cl, &ne)) |- ci.
+              ipso (modus aequans &bm, (disjoin &ci, _)).
+          ++ ipso (modus aequans &bm, (disjoin _, &d')).
+    + let proof ek := modus aequans (Comparable.comparison.equality.specification &k &bk), &c.
+      leibniz <- &ek in &below, &above |- *.
+      simpl in |- *.
+      divide et impera.
+      * intro x.
+        match &x with | cl | x' end.
+        -- lemma ne : ~ (Product.first &p = &k).
+          {
+            intro e.
+            let proof kl
+              := &below (Product.first &p)
+                  (AVL.mapping.preservation.membership Product.first &p &l &cl).
+            leibniz &e in &kl.
+            ex (Comparable.order.strict.irreflexivity &k &kl) quodlibet.
+          }
+          ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+        -- match &x' with | e | cr end.
+          ++ ipso (disjoin &e, _).
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                let proof ka
+                  := &above (Product.first &p)
+                      (AVL.mapping.preservation.membership Product.first &p &r &cr).
+                leibniz &e in &ka.
+                ex (Comparable.order.strict.irreflexivity &k &ka) quodlibet.
+              }
+              ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+      * intro x.
+        match &x with | e | w end.
+        -- ipso (disjoin _, (disjoin &e, _)).
+        -- match &w with | d ne end.
+          match &d with | cl | d' end.
+          ++ ipso (disjoin &cl, _).
+          ++ match &d' with | eb | cr end.
+              ** ex (&ne (congru Product.first, &eb)) quodlibet.
+              ** ipso (disjoin _, (disjoin _, &cr)).
+    + let proof gk
+        := modus aequans (Comparable.comparison.strict.transposition.specification &k &bk), &c.
+      let proof ir := &IHr &or.
+      let proof bm
+        := AVL.balancing.membership &l (Product.introduction &bk &bv) (insert &cmp &k &v &r) &p.
+      simpl AVL.node in &bm.
+      simpl in &bm.
+      divide et impera.
+      * intro x.
+        modus aequans &bm, &x |- y.
+        match &y with | cl | y' end.
+        -- lemma ne : ~ (Product.first &p = &k).
+          {
+            intro e.
+            let proof kl
+              := &below (Product.first &p)
+                  (AVL.mapping.preservation.membership Product.first &p &l &cl).
+            leibniz &e in &kl.
+            ex (Comparable.order.strict.asymmetry &bk &k &gk &kl) quodlibet.
+          }
+          ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
+        -- match &y' with | eb | ci end.
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                leibniz &eb in &e.
+                simpl in &e.
+                leibniz &e in &gk.
+                ex (Comparable.order.strict.irreflexivity &k &gk) quodlibet.
+              }
+              ipso (disjoin _, (conjoin (disjoin _, (disjoin &eb, _)), &ne)).
+          ++ modus aequans &ir, &ci |- z.
+              match &z with | e | w end.
+              ** ipso (disjoin &e, _).
+              ** match &w with | cr ne end.
+                ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
+      * intro x.
+        match &x with | e | w end.
+        -- modus aequans &ir, (disjoin &e, _) |- ci.
+          ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+        -- match &w with | d ne end.
+          match &d with | cl | d' end.
+          ++ ipso (modus aequans &bm, (disjoin &cl, _)).
+          ++ match &d' with | eb | cr end.
+              ** ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
+              ** modus aequans &ir, (disjoin _, (conjoin &cr, &ne)) |- ci.
+                ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+Qed.
+
+End insertion. (* tree.insertion *)
+
+Module removal. (* tree.removal *)
+
+(* tree.removal.projection *)
+Theorem projection
+  : forall {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K) (t : AVL (Product K V)),
+      AVL.map Product.first (remove cmp k t) = AVL.remove cmp k (AVL.map Product.first t).
+Proof.
+  intros K V cmp k t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (&cmp &k (Product.first &b)) with | | | end.
+    + leibniz
+        (AVL.mapping.commutation.balancing Product.first (remove &cmp &k &l) &b &r), &IHl
+        in |- *.
+      quod idem est.
+    + ipso (AVL.mapping.commutation.joining Product.first &l &r).
+    + leibniz
+        (AVL.mapping.commutation.balancing Product.first &l &b (remove &cmp &k &r)), &IHr
+        in |- *.
+      quod idem est.
+Qed.
+
+(* tree.removal.validity *)
+Theorem validity
+  : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Comparable cmp lt ->
+      forall (k : K) (t : AVL (Product K V)),
+        Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+        Assert (AVL.is_valid cmp (AVL.map Product.first (remove cmp k t))).
+Proof.
+  intros K V cmp lt C k t p.
+  leibniz (tree.removal.projection &cmp &k &t) in |- *.
+  let proof parts
+    := Biconditional.forward.elimination
+        (AVL.validity.reflection &C (AVL.map Product.first &t)) &p.
+  match &parts with | m rest end.
+  match &rest with | b o end.
+  ipso
+    (Biconditional.backward.elimination
+      (AVL.validity.reflection &C (AVL.remove &cmp &k (AVL.map Product.first &t)))
+      (conjoin (AVL.removal.preservation.measurement &cmp &k (AVL.map Product.first &t) &m),
+        (conjoin (AVL.removal.preservation.balance &cmp &k (AVL.map Product.first &t) &m &b),
+          (AVL.removal.preservation.order &C &k (AVL.map Product.first &t) &o)))).
+Qed.
+
+(* On a tree whose keys are ordered, the pairs after [remove] are those
+ * before whose key differs: no other pair had the key.
+ *)
+(* tree.removal.membership *)
+Theorem membership
+  : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Comparable cmp lt ->
+      forall (k : K) (t : AVL (Product K V)) (p : Product K V),
+        AVL.Ordered lt (AVL.map Product.first t) ->
+        (BinaryTree.Contains p (AVL.convert.into.tree (remove cmp k t))
+          <-> BinaryTree.Contains p (AVL.convert.into.tree t) /\ ~ (Product.first p = k)).
+Proof.
+  intros K V cmp lt C k t p.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - intro o.
+    simpl in |- *.
+    divide et impera.
+    + intro f.
+      ex &f quodlibet.
+    + intro w.
+      match &w with | f _ end.
+      ex &f quodlibet.
+  - intro o.
+    match &b with | introduction bk bv end.
+    let proof o0 := simpl &o.
+    simpl AVL.Ordered in &o0.
+    simpl in &o0.
+    match &o0 with | al rest end.
+    match &rest with | ar rest' end.
+    match &rest' with | ol or end.
+    modus aequans (BinaryTree.quantification.all.specification _ _), &al |- below.
+    modus aequans (BinaryTree.quantification.all.specification _ _), &ar |- above.
+    simpl in |- *.
+    match (&cmp &k &bk) with | | | end |- c.
+    + let proof lk := modus aequans (Comparable.comparison.strict.specification &k &bk), &c.
+      let proof il := &IHl &ol.
+      let proof bm
+        := AVL.balancing.membership (remove &cmp &k &l) (Product.introduction &bk &bv) &r &p.
+      simpl AVL.node in &bm.
+      simpl in &bm.
+      divide et impera.
+      * intro x.
+        modus aequans &bm, &x |- y.
+        match &y with | ci | y' end.
+        -- modus aequans &il, &ci |- z.
+          match &z with | cl ne end.
+          ipso (conjoin (disjoin &cl, _), &ne).
+        -- match &y' with | eb | cr end.
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                leibniz &eb in &e.
+                simpl in &e.
+                leibniz &e in &lk.
+                ex (Comparable.order.strict.irreflexivity &k &lk) quodlibet.
+              }
+              ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                let proof ka
+                  := &above (Product.first &p)
+                      (AVL.mapping.preservation.membership Product.first &p &r &cr).
+                leibniz &e in &ka.
+                ex (Comparable.order.strict.asymmetry &k &bk &lk &ka) quodlibet.
+              }
+              ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+      * intro x.
+        match &x with | d ne end.
+        match &d with | cl | d' end.
+        -- modus aequans &il, (conjoin &cl, &ne) |- ci.
+          ipso (modus aequans &bm, (disjoin &ci, _)).
+        -- ipso (modus aequans &bm, (disjoin _, &d')).
+    + let proof ek := modus aequans (Comparable.comparison.equality.specification &k &bk), &c.
+      leibniz <- &ek in &below, &above |- *.
+      let proof jm := AVL.joining.membership &l &r &p.
+      divide et impera.
+      * intro x.
+        modus aequans &jm, &x |- y.
+        match &y with | cl | cr end.
+        -- lemma ne : ~ (Product.first &p = &k).
+          {
+            intro e.
+            let proof kl
+              := &below (Product.first &p)
+                  (AVL.mapping.preservation.membership Product.first &p &l &cl).
+            leibniz &e in &kl.
+            ex (Comparable.order.strict.irreflexivity &k &kl) quodlibet.
+          }
+          ipso (conjoin (disjoin &cl, _), &ne).
+        -- lemma ne : ~ (Product.first &p = &k).
+          {
+            intro e.
+            let proof ka
+              := &above (Product.first &p)
+                  (AVL.mapping.preservation.membership Product.first &p &r &cr).
+            leibniz &e in &ka.
+            ex (Comparable.order.strict.irreflexivity &k &ka) quodlibet.
+          }
+          ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+      * intro x.
+        match &x with | d ne end.
+        match &d with | cl | d' end.
+        -- ipso (modus aequans &jm, (disjoin &cl, _)).
+        -- match &d' with | eb | cr end.
+          ++ ex (&ne (congru Product.first, &eb)) quodlibet.
+          ++ ipso (modus aequans &jm, (disjoin _, &cr)).
+    + let proof gk
+        := modus aequans (Comparable.comparison.strict.transposition.specification &k &bk), &c.
+      let proof ir := &IHr &or.
+      let proof bm
+        := AVL.balancing.membership &l (Product.introduction &bk &bv) (remove &cmp &k &r) &p.
+      simpl AVL.node in &bm.
+      simpl in &bm.
+      divide et impera.
+      * intro x.
+        modus aequans &bm, &x |- y.
+        match &y with | cl | y' end.
+        -- lemma ne : ~ (Product.first &p = &k).
+          {
+            intro e.
+            let proof kl
+              := &below (Product.first &p)
+                  (AVL.mapping.preservation.membership Product.first &p &l &cl).
+            leibniz &e in &kl.
+            ex (Comparable.order.strict.asymmetry &bk &k &gk &kl) quodlibet.
+          }
+          ipso (conjoin (disjoin &cl, _), &ne).
+        -- match &y' with | eb | ci end.
+          ++ lemma ne : ~ (Product.first &p = &k).
+              {
+                intro e.
+                leibniz &eb in &e.
+                simpl in &e.
+                leibniz &e in &gk.
+                ex (Comparable.order.strict.irreflexivity &k &gk) quodlibet.
+              }
+              ipso (conjoin (disjoin _, (disjoin &eb, _)), &ne).
+          ++ modus aequans &ir, &ci |- z.
+              match &z with | cr ne end.
+              ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
+      * intro x.
+        match &x with | d ne end.
+        match &d with | cl | d' end.
+        -- ipso (modus aequans &bm, (disjoin &cl, _)).
+        -- match &d' with | eb | cr end.
+          ++ ipso (modus aequans &bm, (disjoin _, (disjoin &eb, _))).
+          ++ modus aequans &ir, (conjoin &cr, &ne) |- ci.
+              ipso (modus aequans &bm, (disjoin _, (disjoin _, &ci))).
+Qed.
+
+End removal. (* tree.removal *)
+
+Module search. (* tree.search *)
+
+(* On a tree whose keys are ordered, [find] answers the membership of the
+ * pair: the path the comparison picks is the only place the key can be.
+ *)
+(* tree.search.specification *)
+Theorem specification
+  : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+      Comparable cmp lt ->
+      forall (k : K) (v : V) (t : AVL (Product K V)),
+        AVL.Ordered lt (AVL.map Product.first t) ->
+        (find cmp k t = Some v
+          <-> BinaryTree.Contains (Product.introduction k v) (AVL.convert.into.tree t)).
+Proof.
+  intros K V cmp lt C k v t.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - intro o.
+    simpl in |- *.
+    divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro c.
+      ex &c quodlibet.
+  - intro o.
+    match &b with | introduction bk bv end.
+    let proof o0 := simpl &o.
+    simpl AVL.Ordered in &o0.
+    simpl in &o0.
+    match &o0 with | al rest end.
+    match &rest with | ar rest' end.
+    match &rest' with | ol or end.
+    simpl in |- *.
+    match (&cmp &k &bk) with | | | end |- c.
+    + modus aequans (BinaryTree.quantification.all.specification _ _), &ar |- above.
+      let proof lk := modus aequans (Comparable.comparison.strict.specification &k &bk), &c.
+      divide et impera.
+      * intro e.
+        ipso (disjoin (modus aequans (&IHl &ol), &e), _).
+      * intro d.
+        match &d with | cl | d' end.
+        -- ipso (modus aequans (&IHl &ol), &cl).
+        -- match &d' with | eb | cr end.
+          ++ let proof ek : &k = &bk := congru Product.first, &eb.
+              leibniz &ek in &lk.
+              ex (Comparable.order.strict.irreflexivity &bk &lk) quodlibet.
+          ++ let proof gk
+                := &above &k
+                    (AVL.mapping.preservation.membership
+                      Product.first (Product.introduction &k &v) &r &cr).
+              ex (Comparable.order.strict.asymmetry &k &bk &lk &gk) quodlibet.
+    + let proof ek := modus aequans (Comparable.comparison.equality.specification &k &bk), &c.
+      leibniz <- &ek in &al, &ar |- *.
+      modus aequans (BinaryTree.quantification.all.specification _ _), &al |- below.
+      modus aequans (BinaryTree.quantification.all.specification _ _), &ar |- above.
+      divide et impera.
+      * intro s.
+        let proof ev := Option.some.injectivity &s.
+        leibniz &ev in |- *.
+        ipso (disjoin _, (disjoin (Identity.reflexivity _), _)).
+      * intro d.
+        match &d with | cl | d' end.
+        -- let proof lk
+            := &below &k
+                (AVL.mapping.preservation.membership
+                  Product.first (Product.introduction &k &v) &l &cl).
+          ex (Comparable.order.strict.irreflexivity &k &lk) quodlibet.
+        -- match &d' with | eb | cr end.
+          ++ let proof ev : &v = &bv := congru Product.second, &eb.
+              leibniz &ev in |- *.
+              quod idem est.
+          ++ let proof gk
+                := &above &k
+                    (AVL.mapping.preservation.membership
+                      Product.first (Product.introduction &k &v) &r &cr).
+              ex (Comparable.order.strict.irreflexivity &k &gk) quodlibet.
+    + modus aequans (BinaryTree.quantification.all.specification _ _), &al |- below.
+      let proof gk
+        := modus aequans (Comparable.comparison.strict.transposition.specification &k &bk), &c.
+      divide et impera.
+      * intro e.
+        ipso (disjoin _, (disjoin _, (modus aequans (&IHr &or), &e))).
+      * intro d.
+        match &d with | cl | d' end.
+        -- let proof lk
+            := &below &k
+                (AVL.mapping.preservation.membership
+                  Product.first (Product.introduction &k &v) &l &cl).
+          ex (Comparable.order.strict.asymmetry &bk &k &gk &lk) quodlibet.
+        -- match &d' with | eb | cr end.
+          ++ let proof ek : &k = &bk := congru Product.first, &eb.
+              leibniz &ek in &gk.
+              ex (Comparable.order.strict.irreflexivity &bk &gk) quodlibet.
+          ++ ipso (modus aequans (&IHr &or), &cr).
+Qed.
+
+End search. (* tree.search *)
+
+End tree. (* tree *)
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The tree inside. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   SortedMap cmp V -> AVL (Product K V)]
+ *)
+Definition avl := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  match m with
+  | SortedMap.introduction t _ => t
+  end.
+
+(* The pairs in the order of their keys. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   SortedMap cmp V -> List (Product K V)]
+ *)
+Definition list := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  BinaryTree.convert.into.list (AVL.convert.into.tree (convert.into.avl m)).
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
+
+(* The map with no key. The check computes to [true] on a leaf, so
+ * [Verum]'s proof [I] is its proof.
+ *)
+(* [forall {K : Type} (cmp : K -> K -> Comparison) {V : Type}, SortedMap cmp V] *)
+Definition empty := fun {K : Type} (cmp : K -> K -> Comparison) {V : Type} .
+  @SortedMap.introduction K cmp V AVL.Leaf I.
+
+(* [tree.insert], with the proof from [tree.insertion.validity]. Keeping the
+ * order needs [cmp] to decide a strict order, so [insert] takes that fact as
+ * an instance.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
+ *   Comparable cmp lt -> K -> V -> SortedMap cmp V -> SortedMap cmp V]
+ *)
+Definition insert
+  := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V) .
+  match m with
+  | SortedMap.introduction t p =>
+      SortedMap.introduction (tree.insert cmp k v t) (tree.insertion.validity C k v t p)
+  end.
+
+(* [tree.remove], with the proof from [tree.removal.validity]; it takes the
+ * fact that [cmp] decides a strict order as [insert] does.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
+ *   Comparable cmp lt -> K -> SortedMap cmp V -> SortedMap cmp V]
+ *)
+Definition remove
+  := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V) .
+  match m with
+  | SortedMap.introduction t p =>
+      SortedMap.introduction (tree.remove cmp k t) (tree.removal.validity C k t p)
+  end.
+
+(* The search of [tree.find] on the tree inside; it needs no proof. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> SortedMap cmp V -> Option V] *)
+Definition find := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
+                    (m : SortedMap cmp V) .
+  tree.find cmp k (convert.into.avl m).
+
+(* Whether [find] finds a value at the key. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> SortedMap cmp V -> Bool] *)
+Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
+                        (m : SortedMap cmp V) .
+  match find k m with
+  | None   => false
+  | Some _ => true
+  end.
+
+(* The number of keys. *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, SortedMap cmp V -> Nat0] *)
+Definition size := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V) .
+  BinaryTree.size (AVL.convert.into.tree (convert.into.avl m)).
+
+(* The same tree inside: two maps of the same pairs in trees of two shapes
+ * are two values.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   (Product K V -> Product K V -> Bool) -> SortedMap cmp V -> SortedMap cmp V -> Bool]
+ *)
+Definition test := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type}
+                    (tester : Product K V -> Product K V -> Bool)
+                    (m1 : SortedMap cmp V) (m2 : SortedMap cmp V) .
+  AVL.test tester (convert.into.avl m1) (convert.into.avl m2).
+
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   SortedMap cmp V -> SortedMap cmp V -> Bool]
+ *)
+Abbreviation equivalent := Discernible.equivalent.
+
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+ *   SortedMap cmp V -> SortedMap cmp V -> Bool]
+ *)
+Abbreviation discern := Discernible.discern.
+
+(* The keys of every map are ordered, read off its proof. *)
+(* order *)
+Theorem order
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      AVL.Ordered lt (AVL.map Product.first (convert.into.avl m)).
+Proof.
+  intros K cmp V lt C m.
+  match &m with | introduction t p end.
+  let proof parts
+    := Biconditional.forward.elimination
+        (AVL.validity.reflection &C (AVL.map Product.first &t)) &p.
+  match &parts with | _ rest end.
+  match &rest with | _ o end.
+  ipso &o.
+Qed.
+
+Module conversion. (* conversion *)
+
+(* conversion.injectivity *)
+Theorem injectivity
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
+      (m1 : SortedMap cmp V) (m2 : SortedMap cmp V),
+      convert.into.avl m1 = convert.into.avl m2 -> m1 = m2.
+Proof.
+  intros K cmp V m1 m2.
+  match &m1 with | introduction t1 p1 end.
+  match &m2 with | introduction t2 p2 end.
+  simpl convert.into.avl in |- *.
+  intro e.
+  extro &p2.
+  match &e with end.
+  intro p2.
+  ipso (congru (SortedMap.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
+Qed.
+
+(* conversion.size *)
+Theorem size
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : SortedMap cmp V),
+      (|| convert.into.list m ||)%list = size m.
+Proof.
+  intros K cmp V m.
+  match &m with | introduction t p end.
+  ipso (BinaryTree.conversion.size (AVL.convert.into.tree &t)).
+Qed.
+
+(* The pairs come in increasing order of their keys, the order of the tree
+ * of the keys carried over by [Product.first].
+ *)
+(* conversion.order *)
+Theorem order
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (m : SortedMap cmp V),
+      List.Sorted
+        (fun (p : Product K V) (q : Product K V) .
+          Comparable.lt cmp (Product.first p) (Product.first q))
+        (convert.into.list m).
+Proof.
+  intros K cmp V lt C m.
+  match &m with | introduction t p end.
+  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
+  simpl AVL.Ordered in &o.
+  leibniz (AVL.mapping.commutation.conversion.tree Product.first &t) in &o.
+  let proof s
+    := BST.order.sortedness &C (BinaryTree.map Product.first (AVL.convert.into.tree &t)) &o.
+  leibniz (BinaryTree.conversion.mapping Product.first (AVL.convert.into.tree &t)) in &s.
+  simpl convert.into.list, convert.into.avl in |- *.
+  ipso
+    (modus aequans
+      (List.sortedness.mapping
+        (Comparable.lt &cmp) Product.first
+        (BinaryTree.convert.into.list (AVL.convert.into.tree &t))),
+      &s).
+Qed.
+
+End conversion. (* conversion *)
+
+(* emptiness *)
+Theorem emptiness
+  : forall {K : Type} (cmp : K -> K -> Comparison) (V : Type) (k : K),
+      find k (@empty K cmp V) = None.
+Proof.
+  intros K cmp V k.
+  simpl find, convert.into.avl, empty in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+Module membership. (* membership *)
+
+(* [contains] walks the pairs, and its answer is the search for the key in
+ * the tree of the keys.
+ *)
+(* membership.projection *)
+Theorem projection
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : SortedMap cmp V),
+      contains k m = AVL.contains cmp k (AVL.map Product.first (convert.into.avl m)).
+Proof.
+  intros K cmp V k m.
+  match &m with | introduction t p end.
+  simpl contains, find, convert.into.avl in |- *.
+  rm &p.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (&cmp &k (Product.first &b)) with | | | end.
+    + ipso &IHl.
+    + quod idem est.
+    + ipso &IHr.
+Qed.
+
+(* membership.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : SortedMap cmp V),
+      contains k m = true <-> (forsome (v : V), find k m = Some v).
+Proof.
+  intros K cmp V k m.
+  simpl contains in |- *.
+  match (find &k &m) with | | w end.
+  - divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro x.
+      match &x with | introduction w e end.
+      ex &e quodlibet.
+  - divide et impera.
+    + intro e.
+      exists &w.
+      quod idem est.
+    + intro x.
+      quod idem est.
+Qed.
+
+End membership. (* membership *)
+
+Module insertion. (* insertion *)
+
+(* insertion.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V),
+      find k (insert k v m) = Some v.
+Proof.
+  intros K cmp V lt C k v m.
+  match &m with | introduction t p end.
+  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o'
+    : AVL.Ordered &lt (AVL.map Product.first (tree.insert &cmp &k &v &t))
+    := order (insert &k &v (SortedMap.introduction &t &p)).
+  simpl find, insert, convert.into.avl in |- *.
+  modus aequans
+    (tree.insertion.membership &C &k &v &t (Product.introduction &k &v) &o),
+    (disjoin (Identity.reflexivity _), _) |- ci.
+  ipso
+    (modus aequans (tree.search.specification &C &k &v (tree.insert &cmp &k &v &t) &o'), &ci).
+Qed.
+
+(* insertion.independence *)
+Theorem independence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (j : K) (k : K) (v : V) (m : SortedMap cmp V),
+      ~ (j = k) -> find j (insert k v m) = find j m.
+Proof.
+  intros K cmp V lt C j k v m ne.
+  match &m with | introduction t p end.
+  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o'
+    : AVL.Ordered &lt (AVL.map Product.first (tree.insert &cmp &k &v &t))
+    := order (insert &k &v (SortedMap.introduction &t &p)).
+  simpl find, insert, convert.into.avl in |- *.
+  match (tree.find &cmp &j &t) with | | w end |- e.
+  - match (tree.find &cmp &j (tree.insert &cmp &k &v &t)) with | | w end |- e'.
+    + quod idem est.
+    + modus aequans
+        (tree.search.specification &C &j &w (tree.insert &cmp &k &v &t) &o'), &e' |- ci.
+      modus aequans (tree.insertion.membership &C &k &v &t (Product.introduction &j &w) &o), &ci
+        |- z.
+      match &z with | eq | x end.
+      * ex (&ne (congru Product.first, &eq)) quodlibet.
+      * match &x with | cj _ end.
+        modus aequans (tree.search.specification &C &j &w &t &o), &cj |- f.
+        ex (trans (symm &e), &f) quodlibet.
+  - modus aequans (tree.search.specification &C &j &w &t &o), &e |- cj.
+    modus aequans
+      (tree.insertion.membership &C &k &v &t (Product.introduction &j &w) &o),
+      (disjoin _, (conjoin &cj, &ne)) |- ci.
+    ipso
+      (modus aequans (tree.search.specification &C &j &w (tree.insert &cmp &k &v &t) &o'), &ci).
+Qed.
+
+Module size. (* insertion.size *)
+
+(* insertion.size.growth *)
+Theorem growth
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V),
+      contains k m = false -> size (insert k v m) = (++ (size m))%n0.
+Proof.
+  intros K cmp V lt C k v m e.
+  leibniz (membership.projection &k &m) in &e.
+  match &m with | introduction t p end.
+  simpl convert.into.avl in &e.
+  simpl size, insert, convert.into.avl in |- *.
+  leibniz
+    <- (AVL.mapping.preservation.size Product.first (tree.insert &cmp &k &v &t)),
+    <- (AVL.mapping.preservation.size Product.first &t),
+    (tree.insertion.projection &C &k &v &t)
+    in |- *.
+  ipso (AVL.insertion.size.growth &cmp &k (AVL.map Product.first &t) &e).
+Qed.
+
+(* insertion.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (v : V) (m : SortedMap cmp V),
+      contains k m = true -> size (insert k v m) = size m.
+Proof.
+  intros K cmp V lt C k v m e.
+  leibniz (membership.projection &k &m) in &e.
+  match &m with | introduction t p end.
+  simpl convert.into.avl in &e.
+  simpl size, insert, convert.into.avl in |- *.
+  leibniz
+    <- (AVL.mapping.preservation.size Product.first (tree.insert &cmp &k &v &t)),
+    <- (AVL.mapping.preservation.size Product.first &t),
+    (tree.insertion.projection &C &k &v &t)
+    in |- *.
+  ipso (AVL.insertion.size.invariance &cmp &k (AVL.map Product.first &t) &e).
+Qed.
+
+End size. (* insertion.size *)
+
+End insertion. (* insertion *)
+
+Module removal. (* removal *)
+
+(* removal.absence *)
+Theorem absence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      find k (remove k m) = None.
+Proof.
+  intros K cmp V lt C k m.
+  match &m with | introduction t p end.
+  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o'
+    : AVL.Ordered &lt (AVL.map Product.first (tree.remove &cmp &k &t))
+    := order (remove &k (SortedMap.introduction &t &p)).
+  simpl find, remove, convert.into.avl in |- *.
+  match (tree.find &cmp &k (tree.remove &cmp &k &t)) with | | w end |- e.
+  - quod idem est.
+  - modus aequans (tree.search.specification &C &k &w (tree.remove &cmp &k &t) &o'), &e |- ci.
+    modus aequans (tree.removal.membership &C &k &t (Product.introduction &k &w) &o), &ci |- z.
+    match &z with | _ ne end.
+    ex (&ne (Identity.reflexivity &k)) quodlibet.
+Qed.
+
+(* removal.independence *)
+Theorem independence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (j : K) (k : K) (m : SortedMap cmp V),
+      ~ (j = k) -> find j (remove k m) = find j m.
+Proof.
+  intros K cmp V lt C j k m ne.
+  match &m with | introduction t p end.
+  let proof o : AVL.Ordered &lt (AVL.map Product.first &t) := order (SortedMap.introduction &t &p).
+  let proof o'
+    : AVL.Ordered &lt (AVL.map Product.first (tree.remove &cmp &k &t))
+    := order (remove &k (SortedMap.introduction &t &p)).
+  simpl find, remove, convert.into.avl in |- *.
+  match (tree.find &cmp &j &t) with | | w end |- e.
+  - match (tree.find &cmp &j (tree.remove &cmp &k &t)) with | | w end |- e'.
+    + quod idem est.
+    + modus aequans (tree.search.specification &C &j &w (tree.remove &cmp &k &t) &o'), &e'
+        |- ci.
+      modus aequans (tree.removal.membership &C &k &t (Product.introduction &j &w) &o), &ci
+        |- z.
+      match &z with | cj _ end.
+      modus aequans (tree.search.specification &C &j &w &t &o), &cj |- f.
+      ex (trans (symm &e), &f) quodlibet.
+  - modus aequans (tree.search.specification &C &j &w &t &o), &e |- cj.
+    modus aequans
+      (tree.removal.membership &C &k &t (Product.introduction &j &w) &o), (conjoin &cj, &ne)
+      |- ci.
+    ipso
+      (modus aequans (tree.search.specification &C &j &w (tree.remove &cmp &k &t) &o'), &ci).
+Qed.
+
+Module size. (* removal.size *)
+
+(* removal.size.shrinkage *)
+Theorem shrinkage
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      contains k m = true -> (++ (size (remove k m)))%n0 = size m.
+Proof.
+  intros K cmp V lt C k m e.
+  leibniz (membership.projection &k &m) in &e.
+  match &m with | introduction t p end.
+  simpl convert.into.avl in &e.
+  simpl size, remove, convert.into.avl in |- *.
+  leibniz
+    <- (AVL.mapping.preservation.size Product.first (tree.remove &cmp &k &t)),
+    <- (AVL.mapping.preservation.size Product.first &t),
+    (tree.removal.projection &cmp &k &t)
+    in |- *.
+  ipso (AVL.removal.size.shrinkage &cmp &k (AVL.map Product.first &t) &e).
+Qed.
+
+(* removal.size.invariance *)
+Theorem invariance
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (m : SortedMap cmp V),
+      contains k m = false -> size (remove k m) = size m.
+Proof.
+  intros K cmp V lt C k m e.
+  leibniz (membership.projection &k &m) in &e.
+  match &m with | introduction t p end.
+  simpl convert.into.avl in &e.
+  simpl size, remove, convert.into.avl in |- *.
+  leibniz
+    <- (AVL.mapping.preservation.size Product.first (tree.remove &cmp &k &t)),
+    <- (AVL.mapping.preservation.size Product.first &t),
+    (tree.removal.projection &cmp &k &t)
+    in |- *.
+  ipso (AVL.removal.size.invariance &cmp &k (AVL.map Product.first &t) &e).
+Qed.
+
+End size. (* removal.size *)
+
+End removal. (* removal *)
+
+Module test. (* test *)
+
+(* test.reflection *)
+Theorem reflection
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
+      (tester : Product K V -> Product K V -> Bool),
+      Discernible tester ->
+      forall (m1 : SortedMap cmp V) (m2 : SortedMap cmp V), test tester m1 m2 = true <-> m1 = m2.
+Proof.
+  intros K cmp V tester D m1 m2.
+  simpl test in |- *.
+  let proof r := AVL.test.reflection &tester &D (convert.into.avl &m1) (convert.into.avl &m2).
+  divide et impera.
+  - intro e.
+    ipso (conversion.injectivity &m1 &m2 (modus aequans &r, &e)).
+  - intro e.
+    ipso (modus aequans &r, (congru convert.into.avl, &e)).
+Qed.
+
+End test. (* test *)
+
+(* A map tells its values apart when its pairs do. *)
+Instance discernible
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}
+      {tester : Product K V -> Product K V -> Bool},
+      Discernible tester -> Discernible (@test K cmp V tester) :=
+  fun (K : Type) (cmp : K -> K -> Comparison) (V : Type)
+    (tester : Product K V -> Product K V -> Bool) (D : Discernible tester) .
+    ({| Discernible.reflection := test.reflection tester D |}).
+
+End SortedMap. (* SortedMap *)
+
+Abbreviation SortedMap := SortedMap.T.
+
+Existing Instance SortedMap.discernible.

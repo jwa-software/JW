@@ -2615,6 +2615,83 @@ End zero. (* counting.zero *)
 
 End counting. (* counting *)
 
+Module sortedness. (* sortedness *)
+
+(* [a] between two sorted lists, all of the left one before [a] and all of
+ * the right one after it: transitivity carries each element of the left
+ * past [a] to every element of the right.
+ *)
+(* sortedness.concatenation *)
+Theorem concatenation
+  : forall {A : Type} (le : A -> A -> Bool),
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (l : List A) (a : A) (m : List A),
+        Sorted le l -> Sorted le m ->
+        All (fun (b : A) . le b a = true) l -> All (fun (b : A) . le a b = true) m ->
+        Sorted le (l ++ a :: m).
+Proof.
+  intros A le transitive l a m.
+  match &l with | | b l' by IH end per List.induction.
+  - intros sl sm al am.
+    simpl in |- *.
+    ipso (conjoin &am, &sm).
+  - intros sl sm al am.
+    let proof sl0 := simpl &sl.
+    match &sl0 with | bl sl' end.
+    let proof al0 := simpl &al.
+    match &al0 with | ba al' end.
+    simpl in |- *.
+    divide et impera.
+    + lemma bm : All (fun (c : &A) . &le &b c = true) &m.
+      {
+        ipso
+          (quantification.all.monotonicity
+            (fun (c : &A) (e : &le &a c = true) . &transitive &b &a c &ba e) &am).
+      }
+      let proof bam : All (fun (c : &A) . &le &b c = true) (&a :: &m) := conjoin &ba, &bm.
+      ipso (quantification.all.backward.distributivity.over.concatenation (conjoin &bl, &bam)).
+    + ipso (&IH &sl' &sm &al' &am).
+Qed.
+
+(* sortedness.mapping *)
+Theorem mapping
+  : forall {A : Type} {B : Type} (le : B -> B -> Bool) (f : A -> B) (l : List A),
+      Sorted le (map f l) <-> Sorted (fun (a : A) (b : A) . le (f a) (f b)) l.
+Proof.
+  intros A B le f l.
+  lemma under
+    : forall (P : &B -> Prop) (k : List &A),
+        All P (map &f k) <-> All (fun (a : &A) . P (&f a)) k.
+  {
+    intros P k.
+    match &k with | | a k' by IH end per List.induction.
+    - simpl in |- *.
+      ipso (Biconditional.reflexivity _).
+    - simpl in |- *.
+      divide et impera.
+      + intro w.
+        match &w with | pa rest end.
+        ipso (conjoin &pa, (modus aequans &IH, &rest)).
+      + intro w.
+        match &w with | pa rest end.
+        ipso (conjoin &pa, (modus aequans &IH, &rest)).
+  }
+  match &l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    ipso (Biconditional.reflexivity _).
+  - simpl in |- *.
+    let proof q := &under (fun (b : &B) . &le (&f &a) b = true) &l'.
+    divide et impera.
+    + intro w.
+      match &w with | al sl end.
+      ipso (conjoin (modus aequans &q, &al), (modus aequans &IH, &sl)).
+    + intro w.
+      match &w with | al sl end.
+      ipso (conjoin (modus aequans &q, &al), (modus aequans &IH, &sl)).
+Qed.
+
+End sortedness. (* sortedness *)
+
 Module sorting. (* sorting *)
 
 Module insertion. (* sorting.insertion *)

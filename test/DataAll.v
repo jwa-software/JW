@@ -1288,6 +1288,30 @@ Definition data_all_delivers_sorted_set_discernible
       (D : Discernible tester) (a : SortedSet cmp) (b : SortedSet cmp) .
       conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
 
+Definition data_all_delivers_sorted_map_discernible
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type)
+      (key_tester : K -> K -> Bool) (value_tester : V -> V -> Bool)
+      (DK : Discernible key_tester) (DV : Discernible value_tester)
+      (a : SortedMap cmp V) (b : SortedMap cmp V),
+      (SortedMap.equivalent a b = true <-> a = b)
+      /\ (SortedMap.discern a b = true <-> ~ (a = b))
+  := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type)
+      (key_tester : K -> K -> Bool) (value_tester : V -> V -> Bool)
+      (DK : Discernible key_tester) (DV : Discernible value_tester)
+      (a : SortedMap cmp V) (b : SortedMap cmp V) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition data_all_computes_sorted_map_equivalent
+  : SortedMap.equivalent
+      (SortedMap.insert 2%n0 true (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
+      (SortedMap.insert 2%n0 true (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
+    = true
+    /\ SortedMap.equivalent
+        (SortedMap.insert 2%n0 true (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
+        (SortedMap.insert 2%n0 false (SortedMap.insert 1%n0 false (SortedMap.empty Nat0.compare)))
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Definition data_all_delivers_product_discernible
   : forall (A : Type) (B : Type)
       (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)

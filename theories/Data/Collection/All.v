@@ -36,5 +36,6 @@ From JW Require Export Data.Collection.List.
 From JW Require Export Data.Collection.Membership.
 From JW Require Export Data.Collection.NonEmptyList.
 From JW Require Export Data.Collection.Sized.
+From JW Require Export Data.Collection.SortedMap.
 From JW Require Export Data.Collection.SortedSet.
 From JW Require Export Data.Functor.
