@@ -15,7 +15,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Commutative op` | -- | `commutativity` |
 | `AbelianMonoid op e` | `Monoid op e` and `Commutative op` | -- |
 | `AbelianGroup op e inv` | `Group op e inv` and `Commutative op` | -- |
-| `Cancellative op` | -- | `cancellation` |
+| `Cancellative op` | -- | `cancellativity` |
 | `Semiring add zero mul one` | `AbelianMonoid add zero` and `Monoid mul one` | `distributivity`, `annihilation` |
 | `Ring add zero negate mul one` | `AbelianGroup add zero negate` and `Monoid mul one` | `distributivity` |
 
@@ -60,7 +60,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **In a proof.** `Group.inverse x` gives the two equations as a conjunction.
 - **Laws.**
   - **An operand and its inverse side by side cancel.** `Group.cancellation.left.outer x y` is `op (inv x) (op x y) = y` and `Group.cancellation.left.inner x y` is `op x (op (inv x) y) = y`; `Group.cancellation.right.outer x y` is `op (op y x) (inv x) = y` and `Group.cancellation.right.inner x y` is `op (op y (inv x)) x = y`. The last word says where the inverse stands.
-  - **Every group is cancellative.** `Group.cancellation` is the field of `Cancellative`, and the instance `Group_cancellative` gives a `Cancellative op` from every `Group op e inv`.
+  - **Every group is cancellative.** `Group.cancellativity` is the field of `Cancellative`, and the instance `Group_cancellative` gives a `Cancellative op` from every `Group op e inv`.
   - **An equation has one solution.** `Group.solution.left a x b`: `op a x = b <-> x = op (inv a) b`. `Group.solution.right a x b`: `op x a = b <-> x = op b (inv a)`. In `Integer`, `3 + x = 5` holds exactly when `x` is `-3 + 5`, which is `2`.
   - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
   - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
@@ -97,9 +97,9 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ## Cancellative
 
 - **The problem.** From `3 + y = 3 + z`, a proof concludes `y = z`. That step is not free: `0 * 1` and `0 * 2` are both `0`, and `1` is not `2`.
-- **The class.** `Cancellative op` has one field, `Cancellative.cancellation`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
+- **The class.** `Cancellative op` has one field, `Cancellative.cancellativity`: `(op x y = op x z -> y = z) /\ (op x y = op z y -> x = z)`, an operand cancelled on the left and on the right.
 - **Instances.** `Nat0_add_cancellative` and `Integer_add_cancellative` for `+`. `Nat_add_cancellative` and `Nat_mul_cancellative`: `*` cancels on `Nat`, which has no `0`, and has no instance on `Nat0`. `Group_cancellative` gives one for every `Group`, so `+` on `UInt8` and on the other fixed-width integers cancels too.
-- **In a proof.** `Cancellative.cancellation x y z` gives the two implications as a conjunction.
+- **In a proof.** `Cancellative.cancellativity x y z` gives the two implications as a conjunction.
 - **What it does not say.** That a value undoes another: `+` on `Nat0` cancels with no negative numbers.
 
 ---
