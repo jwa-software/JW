@@ -219,6 +219,14 @@ let () =
   let n = SortedMap.remove cmp (nat0 2) m in
   check "SortedMap.remove" (pairs n = [ 1, true; 3, true ]);
   check "SortedMap.size" (int_of_nat0 (SortedMap.size cmp n) = 2);
+  check "SortedMap.keys" (ints (SortedMap.keys cmp m) = [ 1; 2; 3 ]);
+  check "SortedMap.values" (SortedMap.values cmp m = [ true; false; true ]);
+  check
+    "SortedMap.fold"
+    (int_of_nat0 (SortedMap.fold cmp (fun acc k _ -> Nat0.add acc k) (nat0 0) m) = 6);
+  let negated = SortedMap.map cmp not m in
+  check "SortedMap.map" (SortedMap.find cmp (nat0 2) negated = Some true);
+  check "SortedMap.map, the keys" (ints (SortedMap.keys cmp negated) = [ 1; 2; 3 ]);
   let sum =
     UInt8.add
       (UInt8.Coq_convert.Coq_from.nat0 (nat0 200))
