@@ -457,7 +457,19 @@ let () =
     (Discernible.equivalent Json.test json_value json_value);
   check
     "Discernible.discern Json.test"
-    (Discernible.discern Json.test json_value Json.Null)
+    (Discernible.discern Json.test json_value Json.Null);
+  check
+    "Json.select"
+    (match
+       Json.select
+         [ Json.Selector.Name (utf8_str "a"); Json.Selector.Index (nat0 3) ]
+         json_value
+     with
+     | Some v -> Discernible.equivalent Json.test v (Json.String (utf8_str "b"))
+     | None -> false);
+  check
+    "Json.select, no such part"
+    (Json.select [ Json.Selector.Index (nat0 0) ] json_value = None)
 ;;
 
 (* An object read from text, looked up by name: of the two members named
@@ -513,21 +525,21 @@ let check_json_reader name read =
   check
     (name ^ ", a surrogate pair")
     (reads ({|"\uD83D|} ^ {|\uDE00"|}) (Json.String (utf8_str "\xf0\x9f\x98\x80")));
-  check (name ^ ", an empty text") (refused "" = Some (JsonError.UnexpectedEnd, 0));
+  check (name ^ ", an empty text") (refused "" = Some (Json.Error.UnexpectedEnd, 0));
   check
     (name ^ ", a trailing comma")
-    (refused "[1,]" = Some (JsonError.UnexpectedCharacter, 3));
-  check (name ^ ", a leading zero") (refused "01" = Some (JsonError.TrailingInput, 1));
+    (refused "[1,]" = Some (Json.Error.UnexpectedCharacter, 3));
+  check (name ^ ", a leading zero") (refused "01" = Some (Json.Error.TrailingInput, 1));
   check
     (name ^ ", a lone surrogate")
-    (refused {|"\uD800"|} = Some (JsonError.LoneSurrogate, 1));
-  check (name ^ ", an unclosed array") (refused "[1" = Some (JsonError.UnexpectedEnd, 2));
+    (refused {|"\uD800"|} = Some (Json.Error.LoneSurrogate, 1));
+  check (name ^ ", an unclosed array") (refused "[1" = Some (Json.Error.UnexpectedEnd, 2));
   check
     (name ^ ", an invalid escape")
-    (refused {|"a\x"|} = Some (JsonError.InvalidEscape, 2));
+    (refused {|"a\x"|} = Some (Json.Error.InvalidEscape, 2));
   check
     (name ^ ", a raw control character")
-    (refused "\"\n\"" = Some (JsonError.ControlCharacter, 1));
+    (refused "\"\n\"" = Some (Json.Error.ControlCharacter, 1));
   check
     (name ^ ", 1000 numbers")
     (match
