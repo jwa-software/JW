@@ -25,6 +25,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **One test per constructor.** `Json.is_null`, `Json.is_boolean`, `Json.is_number`, `Json.is_string`, `Json.is_array` and `Json.is_object` answer `true` exactly on the values of their constructor, by the laws `Json.classification.null.specification`, `Json.classification.boolean.specification` and so on.
 - **One accessor per constructor that holds a value.** `Json.boolean`, `Json.number`, `Json.string`, `Json.array` and `Json.object` answer `Some` of what the constructor holds, or `None`; `number` answers the pair of mantissa and exponent. Each has a `specification` and an `injectivity` law in a topic of its name.
 - **A member is looked up by name.** `Json.member name j` is `Some` of the value of the member named `name` when `j` is an object, and `None` when no member has the name or `j` is no object. Of two members with one name the later one stands: in the object read from `{"b":true,"a":null,"b":false}`, `Json.member "b"` is `Some (Json.Boolean false)`. `Json.member.projection` states that the answer is what `SortedMap.find` answers in `SortedMap.convert.from.list Utf8Str.compare l`, the map of the members `l`, so `Option.map (SortedMap.convert.from.list Utf8Str.compare) (Json.object j)` is the map of an object for many lookups. `Json.member.retrieval` and `Json.member.independence` state what a last member does to the answer, and `Json.member.absence` the answer on a value that is no object.
+- **A part is selected by a path.** A `Json.Path` is a list of `Json.Selector`s, each `Json.Selector.Name` of a member or `Json.Selector.Index` of an array element counted from 0, the name and index selectors of RFC 9535; a path of them is that RFC's Normalized Path, which locates at most one value. `Json.child s j` takes one step, through `Json.member` or `List.nth`, and `Json.select p j` takes them all, `None` as soon as one finds nothing: in the value of `{"a":[null,true,15e-1,"b"]}`, the path `Name "a" :: Index 3 :: []` selects `Some (Json.String "b")`, and `Index 0 :: []` selects `None`. `Json.selection.identity` states `select [] j = Some j`, `Json.selection.composition.over.concatenation` that `p ++ q` selects what `q` selects in what `p` selects, and `Json.selection.name` and `Json.selection.index` that a path of one step is `member` and `List.nth`.
 - **Induction reaches inside the lists.** `Json.induction` gives the hypothesis for every element of an array and every value of an object, as `List.All`: `match j with | Null | Boolean b | Number m x | String s | Array l all | Object l all end per Json.induction`.
 
 ---
@@ -62,17 +63,17 @@ RFC 8259 calls a program that reads JSON text a parser.
 
 ## Refusals
 
-`Data/JsonError.v` holds `JsonError`, the reason a text is refused. `Json.convert.from.utf8_str` pairs it with a position: the number of characters of the text before the point where reading stopped, counted from 0.
+`Json.Error`, a type nested in `Json`, is the reason a text is refused. `Json.convert.from.utf8_str` pairs it with a position: the number of characters of the text before the point where reading stopped, counted from 0.
 
 | Reason | When | Example, at |
 |:---|:---|:---|
-| `JsonError.UnexpectedEnd` | the text ends where more must follow | the empty text, at 0; `[1`, at 2 |
-| `JsonError.UnexpectedCharacter` | a character stands where it cannot | `[1,]`, at 3; `+1`, at 0 |
-| `JsonError.InvalidEscape` | a reverse solidus before anything but `"`, `\`, `/`, `b`, `f`, `n`, `r`, `t` or `u` and four hexadecimal digits | `"a\x"`, at 2 |
-| `JsonError.LoneSurrogate` | a `\u` escape of a surrogate without its pair | `"\uD800"`, at 1 |
-| `JsonError.ControlCharacter` | U+0000 to U+001F written as it is inside a string | a line feed inside quotes, at 1 |
-| `JsonError.TrailingInput` | anything but whitespace after the value | `1 2`, at 2; `01`, at 1 |
-| `JsonError.OutOfFuel` | a reader runs out of fuel | never from `Json.convert.from.utf8_str` |
+| `Json.Error.UnexpectedEnd` | the text ends where more must follow | the empty text, at 0; `[1`, at 2 |
+| `Json.Error.UnexpectedCharacter` | a character stands where it cannot | `[1,]`, at 3; `+1`, at 0 |
+| `Json.Error.InvalidEscape` | a reverse solidus before anything but `"`, `\`, `/`, `b`, `f`, `n`, `r`, `t` or `u` and four hexadecimal digits | `"a\x"`, at 2 |
+| `Json.Error.LoneSurrogate` | a `\u` escape of a surrogate without its pair | `"\uD800"`, at 1 |
+| `Json.Error.ControlCharacter` | U+0000 to U+001F written as it is inside a string | a line feed inside quotes, at 1 |
+| `Json.Error.TrailingInput` | anything but whitespace after the value | `1 2`, at 2; `01`, at 1 |
+| `Json.Error.OutOfFuel` | a reader runs out of fuel | never from `Json.convert.from.utf8_str` |
 
 - **An escape is refused where it opens.** The position of a bad escape or a lone surrogate is that of its reverse solidus.
 - **A reader refuses on the rest of its list.** Below `Json.convert.from.utf8_str`, a refusal holds the characters from the point it stopped at instead of a count: `Json.read_number` refuses `1.` with `UnexpectedEnd` and the empty rest.
@@ -84,7 +85,7 @@ RFC 8259 calls a program that reads JSON text a parser.
 - **`Json.conversion.utf8_str.agreement`**: `convert.from.utf8_str s = convert.from.utf8_str.fast s` for every text `s`, from `Json.descent.agreement`, which shows the three readers by descent giving what the readers on fuel give, on every fuel `fuel_for f l`.
 - **`Json.conversion.utf8_str.section`** and **`Json.conversion.utf8_str.inexhaustibility`**: the two laws below, for `convert.from.utf8_str`, by the agreement.
 - **`Json.conversion.utf8_str.fast.section`**: `convert.from.utf8_str.fast (convert.into.utf8_str v) = Result.Ok v` for every value `v`.
-- **`Json.conversion.utf8_str.fast.inexhaustibility`**: `convert.from.utf8_str.fast s` is never `Result.Error (JsonError.OutOfFuel, n)`. Each reader has its own `inexhaustibility` law under `Json.reading`, and the three readers on fuel are covered together on every fuel `fuel_for f l`.
+- **`Json.conversion.utf8_str.fast.inexhaustibility`**: `convert.from.utf8_str.fast s` is never `Result.Error (Json.Error.OutOfFuel, n)`. Each reader has its own `inexhaustibility` law under `Json.reading`, and the three readers on fuel are covered together on every fuel `fuel_for f l`.
 - **`Json.reading.value.sufficiency`**: `read_value_with_fuel (fuel_for f l) l = read_value_with_fuel (fuel_for Nat.One l) l` for every `f`. Every larger fuel is `fuel_for f l` for some `f`, so more fuel never changes the answer, and a text that `convert.from.utf8_str.fast` refuses is refused on any fuel.
 - **`Json.reading.value.inversion`**: the text the generator writes is read back on any fuel from `fuel_for Nat.One` on, followed by anything that does not go on with a number.
 - **`Json.reading.<reader>.consumption`**: each reader that does not refuse hands back a suffix of what it was given.

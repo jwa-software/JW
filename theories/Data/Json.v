@@ -9,7 +9,6 @@ From JW Require Import Data.Collection.SortedMap.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Coproduct.
 From JW Require Import Data.Discernible.
-From JW Require Import Data.JsonError.
 From JW Require Import Data.Machine.Bit.
 From JW Require Import Data.Machine.Byte.
 From JW Require Import Data.Machine.UInt32.
@@ -204,6 +203,70 @@ Definition member := fun (name : Utf8Str) (j : Json) .
   | _             => None
   end.
 
+(* One step of a path: the member of an object with a name, or the element
+ * of an array at an index counted from 0.
+ *)
+Module Selector. (* Selector *)
+
+Inductive T : Type :=
+  | Name  : Utf8Str -> T
+  | Index : Nat0 -> T.
+
+Abbreviation Selector := T.
+
+(* [forall (P : Selector -> Prop),
+ *   (forall (name : Utf8Str), P (Name name)) -> (forall (index : Nat0), P (Index index)) ->
+ *   forall (s : Selector), P s]
+ *)
+Definition induction
+  : forall (P : Selector -> Prop),
+      (forall (name : Utf8Str), P (Selector.Name name)) ->
+      (forall (index : Nat0), P (Selector.Index index)) ->
+      forall (s : Selector), P s
+  := fun (P : Selector -> Prop)
+      (by_name : forall (name : Utf8Str), P (Selector.Name name))
+      (by_index : forall (index : Nat0), P (Selector.Index index))
+      (s : Selector) .
+      match s with
+      | Selector.Name name   => by_name name
+      | Selector.Index index => by_index index
+      end.
+
+End Selector. (* Selector *)
+
+Abbreviation Selector := Selector.T.
+
+(* A path from a value down to one of its parts, a selector per step. *)
+Abbreviation Path := (List Selector).
+
+(* The part one selector picks: a member by [member], an element by
+ * [List.nth]; [None] when the value has no such part.
+ *)
+(* [Selector -> Json -> Option Json] *)
+Definition child := fun (s : Selector) (j : Json) .
+  match s with
+  | Selector.Name name   => member name j
+  | Selector.Index index =>
+      match j with
+      | Json.Array l => List.nth l index
+      | _            => None
+      end
+  end.
+
+(* The part a path picks, one [child] per step; [None] as soon as a step
+ * finds nothing.
+ *)
+(* [Path -> Json -> Option Json] *)
+Fixpoint select (p : Path) (j : Json) : Option Json :=
+  match p with
+  | []      => Some j
+  | s :: p' =>
+      match child s j with
+      | Some k => select p' k
+      | None   => None
+      end
+  end.
+
 (* The same term, not the same value: a number in two forms differs from
  * itself, and so does an object from the same members in another order.
  *)
@@ -385,21 +448,76 @@ Fixpoint skip_whitespace (l : List Utf8) : List Utf8 :=
       end
   end.
 
+Module Error. (* Error *)
+
+(* Why a text is not read as JSON: it ends too soon, holds a character that
+ * cannot stand where it does, an escape RFC 8259 does not define, a surrogate
+ * without its pair or a control character inside a string, or goes on after
+ * its value. [OutOfFuel] is a reader that stops before it is done.
+ *)
+Inductive T : Type :=
+  | UnexpectedEnd       : T
+  | UnexpectedCharacter : T
+  | InvalidEscape       : T
+  | LoneSurrogate       : T
+  | ControlCharacter    : T
+  | TrailingInput       : T
+  | OutOfFuel           : T.
+
+Abbreviation Error := T.
+
+(* [forall (P : Error -> Prop),
+ *    P UnexpectedEnd -> P UnexpectedCharacter -> P InvalidEscape -> P LoneSurrogate ->
+ *    P ControlCharacter -> P TrailingInput -> P OutOfFuel -> forall (e : Error), P e]
+ *)
+Definition induction
+  : forall (P : Error -> Prop),
+      P UnexpectedEnd ->
+      P UnexpectedCharacter ->
+      P InvalidEscape ->
+      P LoneSurrogate ->
+      P ControlCharacter ->
+      P TrailingInput ->
+      P OutOfFuel ->
+      forall (e : Error), P e
+  := fun (P : Error -> Prop)
+      (unexpected_end : P UnexpectedEnd)
+      (unexpected_character : P UnexpectedCharacter)
+      (invalid_escape : P InvalidEscape)
+      (lone_surrogate : P LoneSurrogate)
+      (control_character : P ControlCharacter)
+      (trailing_input : P TrailingInput)
+      (out_of_fuel : P OutOfFuel)
+      (e : Error) .
+      match e with
+      | UnexpectedEnd       => unexpected_end
+      | UnexpectedCharacter => unexpected_character
+      | InvalidEscape       => invalid_escape
+      | LoneSurrogate       => lone_surrogate
+      | ControlCharacter    => control_character
+      | TrailingInput       => trailing_input
+      | OutOfFuel           => out_of_fuel
+      end.
+
+End Error. (* Error *)
+
+Abbreviation Error := Error.T.
+
 (* What follows the characters of [w] at the front of [l], refused at the
  * first character of [l] that differs from [w], or at the end of [l].
  *)
-(* [List Utf8 -> List Utf8 -> Result (List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> List Utf8 -> Result (List Utf8) (Error * List Utf8)] *)
 Fixpoint read_literal (w : List Utf8) (l : List Utf8)
-  : Result (List Utf8) (JsonError * List Utf8) :=
+  : Result (List Utf8) (Error * List Utf8) :=
   match w with
   | []      => Result.Ok l
   | x :: w' =>
       match l with
-      | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+      | []      => Result.Error (Error.UnexpectedEnd, [])%prod
       | c :: l' =>
           match Utf8.eq c x with
           | true  => read_literal w' l'
-          | false => Result.Error (JsonError.UnexpectedCharacter, c :: l')%prod
+          | false => Result.Error (Error.UnexpectedCharacter, c :: l')%prod
           end
       end
   end.
@@ -440,17 +558,17 @@ Fixpoint read_digits (l : List Utf8) : Numeral.Decimal.Digits * List Utf8 :=
 (* The integer part of a number at the front of [l]: [0] alone, or digits
  * opening with one from 1.
  *)
-(* [List Utf8 -> Result (Numeral.Decimal.Digits * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (Numeral.Decimal.Digits * List Utf8) (Error * List Utf8)] *)
 Definition read_integer := fun (l : List Utf8) .
   match l with
-  | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+  | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
       match is_byte c 0x30%byte with
       | true  => Result.Ok (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End, l')%prod
       | false =>
           match read_digits l with
           | Product.introduction Numeral.Decimal.Digits.End _ =>
-              Result.Error (JsonError.UnexpectedCharacter, c :: l')%prod
+              Result.Error (Error.UnexpectedCharacter, c :: l')%prod
           | r => Result.Ok r
           end
       end
@@ -459,7 +577,7 @@ Definition read_integer := fun (l : List Utf8) .
 (* The digits after a [.] at the front of [l], or [None] when there is no
  * [.]; a [.] with no digit after it is refused where the digit should be.
  *)
-(* [List Utf8 -> Result (Option Numeral.Decimal.Digits * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (Option Numeral.Decimal.Digits * List Utf8) (Error * List Utf8)] *)
 Definition read_fraction := fun (l : List Utf8) .
   match l with
   | []      => Result.Ok (None, l)%prod
@@ -469,8 +587,8 @@ Definition read_fraction := fun (l : List Utf8) .
           match read_digits l' with
           | Product.introduction Numeral.Decimal.Digits.End _ =>
               match l' with
-              | []       => Result.Error (JsonError.UnexpectedEnd, [])%prod
-              | d :: l'' => Result.Error (JsonError.UnexpectedCharacter, d :: l'')%prod
+              | []       => Result.Error (Error.UnexpectedEnd, [])%prod
+              | d :: l'' => Result.Error (Error.UnexpectedCharacter, d :: l'')%prod
               end
           | Product.introduction f l'' => Result.Ok (Some f, l'')%prod
           end
@@ -482,7 +600,7 @@ Definition read_fraction := fun (l : List Utf8) .
  * and digits, or 0 when there is no [e] or [E]; an exponent with no digit is
  * refused where the digit should be.
  *)
-(* [List Utf8 -> Result (SignedBin * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (SignedBin * List Utf8) (Error * List Utf8)] *)
 Definition read_exponent := fun (l : List Utf8) .
   let signed := fun (l' : List Utf8) .
     let sign := match l' with
@@ -500,8 +618,8 @@ Definition read_exponent := fun (l : List Utf8) .
     match read_digits (Product.second sign) with
     | Product.introduction Numeral.Decimal.Digits.End _ =>
         match Product.second sign with
-        | []        => Result.Error (JsonError.UnexpectedEnd, [])%prod
-        | d :: l''' => Result.Error (JsonError.UnexpectedCharacter, d :: l''')%prod
+        | []        => Result.Error (Error.UnexpectedEnd, [])%prod
+        | d :: l''' => Result.Error (Error.UnexpectedCharacter, d :: l''')%prod
         end
     | Product.introduction x l'' =>
         Result.Ok
@@ -524,7 +642,7 @@ Definition read_exponent := fun (l : List Utf8) .
  * an exponent. The magnitude is every digit read, and the exponent is the one
  * written less the digits after the point, so [1.50] is [150] and [-2].
  *)
-(* [List Utf8 -> Result ((Bin0 * SignedBin) * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result ((Bin0 * SignedBin) * List Utf8) (Error * List Utf8)] *)
 Definition read_unsigned := fun (l : List Utf8) .
   let count := fix count (d : Numeral.Decimal.Digits) : Bin0 :=
     match d with
@@ -564,7 +682,7 @@ Definition read_unsigned := fun (l : List Utf8) .
 (* A number at the front of [l], as RFC 8259 writes one: a [-] or nothing,
  * then [read_unsigned].
  *)
-(* [List Utf8 -> Result ((SignedBin * SignedBin) * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result ((SignedBin * SignedBin) * List Utf8) (Error * List Utf8)] *)
 Definition read_number := fun (l : List Utf8) .
   let unsigned :=
     Result.map (Product.map_first (Product.map_first SignedBin.convert.from.b0)) (read_unsigned l) in
@@ -645,15 +763,15 @@ Definition unescape := fun (e : Utf8) .
  * is is refused where it stands, and a bad escape or a lone surrogate at its
  * reverse solidus.
  *)
-(* [List Utf8 -> Result (List Utf8 * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (List Utf8 * List Utf8) (Error * List Utf8)] *)
 Fixpoint read_characters (l : List Utf8)
-  : Result (List Utf8 * List Utf8) (JsonError * List Utf8) :=
+  : Result (List Utf8 * List Utf8) (Error * List Utf8) :=
   let prepend := fun (c : Utf8) (l' : List Utf8) .
     Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
   let unit := fun (u : Bin0) (l' : List Utf8) .
     match Utf8.convert.from.code (UInt32.convert.from.b0 u) with
     | Some c => prepend c l'
-    | None   => Result.Error (JsonError.LoneSurrogate, l)%prod
+    | None   => Result.Error (Error.LoneSurrogate, l)%prod
     end in
   let pair := fun (high : Bin0) (l' : List Utf8) .
     match l' with
@@ -661,15 +779,15 @@ Fixpoint read_characters (l : List Utf8)
         match
           (is_byte b 0x5c%byte && is_byte u 0x75%byte)%bool
         with
-        | false => Result.Error (JsonError.LoneSurrogate, l)%prod
+        | false => Result.Error (Error.LoneSurrogate, l)%prod
         | true  =>
             match code_unit k3 k2 k1 k0 with
-            | None     => Result.Error (JsonError.LoneSurrogate, l)%prod
+            | None     => Result.Error (Error.LoneSurrogate, l)%prod
             | Some low =>
                 match
                   (Bin0.le 1101110000000000%b0 low && Bin0.le low 1101111111111111%b0)%bool
                 with
-                | false => Result.Error (JsonError.LoneSurrogate, l)%prod
+                | false => Result.Error (Error.LoneSurrogate, l)%prod
                 | true  =>
                     unit
                       (10000000000000000
@@ -679,10 +797,10 @@ Fixpoint read_characters (l : List Utf8)
                 end
             end
         end
-    | _ => Result.Error (JsonError.LoneSurrogate, l)%prod
+    | _ => Result.Error (Error.LoneSurrogate, l)%prod
     end in
   match l with
-  | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+  | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
       match is_byte c 0x22%byte with
       | true  => Result.Ok ([], l')%prod
@@ -690,23 +808,23 @@ Fixpoint read_characters (l : List Utf8)
           match is_byte c 0x5c%byte with
           | false =>
               match is_control c with
-              | true  => Result.Error (JsonError.ControlCharacter, c :: l')%prod
+              | true  => Result.Error (Error.ControlCharacter, c :: l')%prod
               | false => prepend c l'
               end
           | true  =>
               match l' with
-              | []       => Result.Error (JsonError.UnexpectedEnd, [])%prod
+              | []       => Result.Error (Error.UnexpectedEnd, [])%prod
               | e :: l'' =>
                   match unescape e with
                   | Some c' => prepend c' l''
                   | None    =>
                       match is_byte e 0x75%byte with
-                      | false => Result.Error (JsonError.InvalidEscape, c :: l')%prod
+                      | false => Result.Error (Error.InvalidEscape, c :: l')%prod
                       | true  =>
                           match l'' with
                           | h3 :: h2 :: h1 :: h0 :: l''' =>
                               match code_unit h3 h2 h1 h0 with
-                              | None      => Result.Error (JsonError.InvalidEscape, c :: l')%prod
+                              | None      => Result.Error (Error.InvalidEscape, c :: l')%prod
                               | Some high =>
                                   match
                                     (Bin0.le 1101100000000000%b0 high
@@ -716,7 +834,7 @@ Fixpoint read_characters (l : List Utf8)
                                   | true  => pair high l'''
                                   end
                               end
-                          | _ => Result.Error (JsonError.InvalidEscape, c :: l')%prod
+                          | _ => Result.Error (Error.InvalidEscape, c :: l')%prod
                           end
                       end
                   end
@@ -728,14 +846,14 @@ Fixpoint read_characters (l : List Utf8)
 (* A string at the front of [l]: its opening quotation mark, then
  * [read_characters].
  *)
-(* [List Utf8 -> Result (Utf8Str * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (Utf8Str * List Utf8) (Error * List Utf8)] *)
 Definition read_string := fun (l : List Utf8) .
   match l with
-  | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+  | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
       match is_byte c 0x22%byte with
       | true  => Result.map (Product.map_first Utf8Str.convert.from.list) (read_characters l')
-      | false => Result.Error (JsonError.UnexpectedCharacter, c :: l')%prod
+      | false => Result.Error (Error.UnexpectedCharacter, c :: l')%prod
       end
   end.
 
@@ -743,10 +861,10 @@ Definition read_string := fun (l : List Utf8) .
  * primitive types of RFC 8259, and what follows it. The first character
  * chooses the reader, so a refusal is the chosen reader's own.
  *)
-(* [List Utf8 -> Result (Json * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition read_primitive := fun (l : List Utf8) .
   match l with
-  | []     => Result.Error (JsonError.UnexpectedEnd, [])%prod
+  | []     => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: _ =>
       match is_byte c 0x22%byte with
       | true  => Result.map (Product.map_first Json.String) (read_string l)
@@ -767,7 +885,7 @@ Definition read_primitive := fun (l : List Utf8) .
                         (read_literal (Utf8Str.convert.into.list "false"%u8) l)
                   | false =>
                       match decimal_digit c, is_byte c 0x2d%byte with
-                      | None, false => Result.Error (JsonError.UnexpectedCharacter, l)%prod
+                      | None, false => Result.Error (Error.UnexpectedCharacter, l)%prod
                       | _,    _     =>
                           match read_number l with
                           | Result.Error e => Result.Error e
@@ -788,20 +906,20 @@ Definition read_primitive := fun (l : List Utf8) .
  * is read here; the elements and members of the others are read by the two
  * readers below, on the same fuel.
  *)
-(* [Nat -> List Utf8 -> Result (Json * List Utf8) (JsonError * List Utf8)] *)
+(* [Nat -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
-  : Result (Json * List Utf8) (JsonError * List Utf8) :=
+  : Result (Json * List Utf8) (Error * List Utf8) :=
   let l' := skip_whitespace l in
   match l' with
-  | []     => Result.Error (JsonError.UnexpectedEnd, [])%prod
+  | []     => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: r =>
       match fuel with
-      | Nat.One             => Result.Error (JsonError.OutOfFuel, c :: r)%prod
+      | Nat.One             => Result.Error (Error.OutOfFuel, c :: r)%prod
       | Nat.Successor fuel' =>
           match is_byte c 0x5b%byte with
           | true  =>
               match skip_whitespace r with
-              | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+              | []      => Result.Error (Error.UnexpectedEnd, [])%prod
               | d :: r' =>
                   match is_byte d 0x5d%byte with
                   | true  => Result.Ok (Json.Array [], r')%prod
@@ -813,7 +931,7 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
               match is_byte c 0x7b%byte with
               | true  =>
                   match skip_whitespace r with
-                  | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+                  | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                   | d :: r' =>
                       match is_byte d 0x7d%byte with
                       | true  => Result.Ok (Json.Object [], r')%prod
@@ -831,17 +949,17 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
 (* The elements of an array after its opening bracket, each followed by a
  * comma or by the closing bracket, and what follows that bracket.
  *)
-(* [Nat -> List Utf8 -> Result (List Json * List Utf8) (JsonError * List Utf8)] *)
+(* [Nat -> List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
-  : Result (List Json * List Utf8) (JsonError * List Utf8) :=
+  : Result (List Json * List Utf8) (Error * List Utf8) :=
   match fuel with
-  | Nat.One             => Result.Error (JsonError.OutOfFuel, l)%prod
+  | Nat.One             => Result.Error (Error.OutOfFuel, l)%prod
   | Nat.Successor fuel' =>
       match read_value_with_fuel fuel' l with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction v r) =>
           match skip_whitespace r with
-          | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+          | []      => Result.Error (Error.UnexpectedEnd, [])%prod
           | c :: r' =>
               match is_byte c 0x2c%byte with
               | true  =>
@@ -850,7 +968,7 @@ with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
               | false =>
                   match is_byte c 0x5d%byte with
                   | true  => Result.Ok (v :: [], r')%prod
-                  | false => Result.Error (JsonError.UnexpectedCharacter, c :: r')%prod
+                  | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
                   end
               end
           end
@@ -861,26 +979,26 @@ with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
  * a value followed by a comma or by the closing brace, and what follows that
  * brace.
  *)
-(* [Nat -> List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)] *)
+(* [Nat -> List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8)] *)
 with read_members_with_fuel (fuel : Nat) (l : List Utf8)
-  : Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8) :=
+  : Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8) :=
   match fuel with
-  | Nat.One             => Result.Error (JsonError.OutOfFuel, l)%prod
+  | Nat.One             => Result.Error (Error.OutOfFuel, l)%prod
   | Nat.Successor fuel' =>
       match read_string (skip_whitespace l) with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction n r) =>
           match skip_whitespace r with
-          | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+          | []      => Result.Error (Error.UnexpectedEnd, [])%prod
           | c :: r' =>
               match is_byte c 0x3a%byte with
-              | false => Result.Error (JsonError.UnexpectedCharacter, c :: r')%prod
+              | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
               | true  =>
                   match read_value_with_fuel fuel' r' with
                   | Result.Error e                         => Result.Error e
                   | Result.Ok (Product.introduction v r'') =>
                       match skip_whitespace r'' with
-                      | []        => Result.Error (JsonError.UnexpectedEnd, [])%prod
+                      | []        => Result.Error (Error.UnexpectedEnd, [])%prod
                       | d :: r''' =>
                           match is_byte d 0x2c%byte with
                           | true  =>
@@ -892,7 +1010,7 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
                               match is_byte d 0x7d%byte with
                               | true  => Result.Ok ((n, v)%prod :: [], r''')%prod
                               | false =>
-                                  Result.Error (JsonError.UnexpectedCharacter, d :: r''')%prod
+                                  Result.Error (Error.UnexpectedCharacter, d :: r''')%prod
                               end
                           end
                       end
@@ -914,10 +1032,10 @@ Module refusal. (* refusal *)
 (* A refusal that is one for want of fuel has [OutOfFuel] as its reason. *)
 (* refusal.reason *)
 Lemma reason
-  : forall {A : Type} {B : Type} {a : JsonError} {x : B} {r : B},
-      @Result.Error A (JsonError * B) (a, x)%prod
-      = Result.Error (JsonError.OutOfFuel, r)%prod ->
-      a = JsonError.OutOfFuel.
+  : forall {A : Type} {B : Type} {a : Error} {x : B} {r : B},
+      @Result.Error A (Error * B) (a, x)%prod
+      = Result.Error (Error.OutOfFuel, r)%prod ->
+      a = Error.OutOfFuel.
 Proof.
   intros A B a x r e.
   match (Product.introduction.injectivity (Result.error.injectivity &e)) with | ea _ end.
@@ -1463,6 +1581,74 @@ Qed.
 
 End member. (* member *)
 
+Module selection. (* selection *)
+
+(* selection.identity *)
+Theorem identity : forall (j : Json), select [] j = Some j.
+Proof.
+  intro j.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+Module composition. (* selection.composition *)
+
+Module over. (* selection.composition.over *)
+
+(* A path made of two selects what the second selects in what the first
+ * selects.
+ *)
+(* selection.composition.over.concatenation *)
+Theorem concatenation
+  : forall (p : Path) (q : Path) (j : Json),
+      select (p ++ q) j
+      = match select p j with
+        | Some k => select q k
+        | None   => None
+        end.
+Proof.
+  intros p q j.
+  extro &j.
+  match &p with | | s p' by IH end per List.induction.
+  - intro j.
+    simpl in |- *.
+    quod idem est.
+  - intro j.
+    simpl in |- *.
+    match (child &s &j) with | | k end.
+    + quod idem est.
+    + ipso (&IH &k).
+Qed.
+
+End over. (* selection.composition.over *)
+
+End composition. (* selection.composition *)
+
+(* selection.name *)
+Theorem name
+  : forall (n : Utf8Str) (j : Json), select (Selector.Name n :: []) j = member n j.
+Proof.
+  intros n j.
+  simpl select, child in |- *.
+  match (member &n &j) with | | k end.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+(* selection.index *)
+Theorem index
+  : forall (i : Nat0) (l : List Json),
+      select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
+Proof.
+  intros i l.
+  simpl select, child in |- *.
+  match (List.nth &l &i) with | | k end.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+End selection. (* selection *)
+
 Module test. (* test *)
 
 (* test.reflection *)
@@ -1696,7 +1882,7 @@ Qed.
 (* reading.literal.inexhaustibility *)
 Theorem inexhaustibility
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
-      ~ (read_literal w l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_literal w l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intro w.
   match &w with | | x w' by IH end per List.induction.
@@ -1829,8 +2015,8 @@ Qed.
 Lemma refusal
   : forall {A : Type} (m : List Utf8) (q : A * List Utf8),
       ~ (match m with
-        | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
-        | d :: l' => Result.Error (JsonError.UnexpectedCharacter, d :: l')%prod
+        | []      => Result.Error (Error.UnexpectedEnd, [])%prod
+        | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
         end = Result.Ok q).
 Proof.
   intros A m q e.
@@ -1848,11 +2034,11 @@ Lemma inexhaustibility
       ~ (match read_digits m with
         | Product.introduction Numeral.Decimal.Digits.End _ =>
             match m with
-            | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
-            | d :: l' => Result.Error (JsonError.UnexpectedCharacter, d :: l')%prod
+            | []      => Result.Error (Error.UnexpectedEnd, [])%prod
+            | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction x l'' => Result.Ok (F x, l'')%prod
-        end = Result.Error (JsonError.OutOfFuel, r)%prod).
+        end = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros A F m r e.
   match (read_digits &m) with | d' r' end.
@@ -1963,7 +2149,7 @@ Qed.
 (* reading.integer.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_integer l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_integer l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   match &l with | | c l' end.
@@ -2026,7 +2212,7 @@ Qed.
 (* reading.fraction.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_fraction l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_fraction l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   match &l with | | c l' end.
@@ -2126,8 +2312,8 @@ Proof.
       = match read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l) with
         | Product.introduction Numeral.Decimal.Digits.End _ =>
             match Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l with
-            | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
-            | d :: l' => Result.Error (JsonError.UnexpectedCharacter, d :: l')%prod
+            | []      => Result.Error (Error.UnexpectedEnd, [])%prod
+            | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
             Result.Ok (SignedBin.convert.from.b0 (Bin0.convert.from.decimal 0%b0 y), l')%prod
@@ -2181,8 +2367,8 @@ Proof.
       = match read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l) with
         | Product.introduction Numeral.Decimal.Digits.End _ =>
             match Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l with
-            | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
-            | d :: l' => Result.Error (JsonError.UnexpectedCharacter, d :: l')%prod
+            | []      => Result.Error (Error.UnexpectedEnd, [])%prod
+            | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
             Result.Ok (SignedBin.negate (SignedBin.convert.from.b0 (Bin0.convert.from.decimal 0%b0 y)), l')%prod
@@ -2265,7 +2451,7 @@ Qed.
 (* reading.number.exponent.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_exponent l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_exponent l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   match &l with | | c l' end.
@@ -2576,7 +2762,7 @@ Qed.
 (* reading.number.unsigned.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_unsigned l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_unsigned l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   simpl read_unsigned in &e.
@@ -2640,7 +2826,7 @@ Qed.
 (* reading.number.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_number l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_number l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   simpl read_number in &e.
@@ -2776,7 +2962,7 @@ Qed.
 
 (* reading.characters.consumption.decoding *)
 Lemma decoding
-  : forall (o : Option Utf8) (w : JsonError * List Utf8) (m : List Utf8) (cs : List Utf8)
+  : forall (o : Option Utf8) (w : Error * List Utf8) (m : List Utf8) (cs : List Utf8)
       (r : List Utf8),
       (forall (cs' : List Utf8) (r' : List Utf8),
         read_characters m = Result.Ok (cs', r')%prod ->
@@ -2954,9 +3140,9 @@ Module inexhaustibility. (* reading.characters.inexhaustibility *)
 Lemma prepending
   : forall (c : Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
-        ~ (read_characters m = Result.Error (JsonError.OutOfFuel, r')%prod)) ->
+        ~ (read_characters m = Result.Error (Error.OutOfFuel, r')%prod)) ->
       ~ (Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
-        = Result.Error (JsonError.OutOfFuel, r)%prod).
+        = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c m r h e.
   match (read_characters &m) with | q | f end |- E.
@@ -2970,12 +3156,12 @@ Qed.
 Lemma decoding
   : forall (o : Option Utf8) (x : List Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
-        ~ (read_characters m = Result.Error (JsonError.OutOfFuel, r')%prod)) ->
+        ~ (read_characters m = Result.Error (Error.OutOfFuel, r')%prod)) ->
       ~ (match o with
-        | None   => Result.Error (JsonError.LoneSurrogate, x)%prod
+        | None   => Result.Error (Error.LoneSurrogate, x)%prod
         | Some c =>
             Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
-        end = Result.Error (JsonError.OutOfFuel, r)%prod).
+        end = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros o x m r h e.
   match &o with | | c end.
@@ -2991,9 +3177,9 @@ Lemma step
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
         forall (r : List Utf8),
-          ~ (read_characters s = Result.Error (JsonError.OutOfFuel, r)%prod)) ->
+          ~ (read_characters s = Result.Error (Error.OutOfFuel, r)%prod)) ->
       forall (r : List Utf8),
-        ~ (read_characters (c0 :: l0) = Result.Error (JsonError.OutOfFuel, r)%prod).
+        ~ (read_characters (c0 :: l0) = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH r e.
   simpl in &e.
@@ -3068,12 +3254,12 @@ End inexhaustibility. (* reading.characters.inexhaustibility *)
 (* reading.characters.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_characters l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_characters l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   lemma all
     : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
         forall (r : List Utf8),
-          ~ (read_characters s = Result.Error (JsonError.OutOfFuel, r)%prod).
+          ~ (read_characters s = Result.Error (Error.OutOfFuel, r)%prod).
   {
     intro l.
     match &l with | | c0 l0 by IH end per List.induction.
@@ -3165,7 +3351,7 @@ Qed.
 (* reading.string.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_string l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_string l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   match &l with | | c l' end.
@@ -3258,7 +3444,7 @@ Qed.
 (* reading.primitive.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
-      ~ (read_primitive l = Result.Error (JsonError.OutOfFuel, r)%prod).
+      ~ (read_primitive l = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros l r e.
   match &l with | | c l' end.
@@ -3298,7 +3484,7 @@ Proof.
                   | Result.Error f => Result.Error f
                   | Result.Ok (Product.introduction (Product.introduction m x) r') =>
                       Result.Ok (Json.Number m x, r')%prod
-                  end = Result.Error (JsonError.OutOfFuel, &r)%prod).
+                  end = Result.Error (Error.OutOfFuel, &r)%prod).
             {
               intro en.
               match (read_number (&c :: &l')) with | q | f end |- En.
@@ -3327,7 +3513,7 @@ Lemma unfolding
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction v r) =>
             match skip_whitespace r with
-            | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+            | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | c :: r' =>
                 match is_byte c 0x2c%byte with
                 | true  =>
@@ -3336,7 +3522,7 @@ Lemma unfolding
                 | false =>
                     match is_byte c 0x5d%byte with
                     | true  => Result.Ok (v :: [], r')%prod
-                    | false => Result.Error (JsonError.UnexpectedCharacter, c :: r')%prod
+                    | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
                     end
                 end
             end
@@ -3447,16 +3633,16 @@ Lemma unfolding
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction s r) =>
             match skip_whitespace r with
-            | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+            | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | c :: r' =>
                 match is_byte c 0x3a%byte with
-                | false => Result.Error (JsonError.UnexpectedCharacter, c :: r')%prod
+                | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
                 | true  =>
                     match read_value_with_fuel n r' with
                     | Result.Error e                         => Result.Error e
                     | Result.Ok (Product.introduction v r'') =>
                         match skip_whitespace r'' with
-                        | []        => Result.Error (JsonError.UnexpectedEnd, [])%prod
+                        | []        => Result.Error (Error.UnexpectedEnd, [])%prod
                         | d :: r''' =>
                             match is_byte d 0x2c%byte with
                             | true  =>
@@ -3469,7 +3655,7 @@ Lemma unfolding
                                 | true  => Result.Ok ((s, v)%prod :: [], r''')%prod
                                 | false =>
                                     Result.Error
-                                      (JsonError.UnexpectedCharacter, d :: r''')%prod
+                                      (Error.UnexpectedCharacter, d :: r''')%prod
                                 end
                             end
                         end
@@ -3492,7 +3678,7 @@ Lemma step
       read_members_with_fuel (Nat.Successor N)
         (Utf8Str.convert.into.list (quote n) ++ ":"%u8c :: (Utf8Str.convert.into.list (generator.utf8_str w) ++ R))
       = match skip_whitespace R with
-        | []        => Result.Error (JsonError.UnexpectedEnd, [])%prod
+        | []        => Result.Error (Error.UnexpectedEnd, [])%prod
         | d :: r''' =>
             match is_byte d 0x2c%byte with
             | true  =>
@@ -3503,7 +3689,7 @@ Lemma step
             | false =>
                 match is_byte d 0x7d%byte with
                 | true  => Result.Ok ((n, w)%prod :: [], r''')%prod
-                | false => Result.Error (JsonError.UnexpectedCharacter, d :: r''')%prod
+                | false => Result.Error (Error.UnexpectedCharacter, d :: r''')%prod
                 end
             end
         end.
@@ -3707,12 +3893,12 @@ Lemma unfolding
   : forall (n : Nat) (l : List Utf8),
       read_value_with_fuel (Nat.Successor n) l
       = match skip_whitespace l with
-        | []     => Result.Error (JsonError.UnexpectedEnd, [])%prod
+        | []     => Result.Error (Error.UnexpectedEnd, [])%prod
         | c :: r =>
             match is_byte c 0x5b%byte with
             | true  =>
                 match skip_whitespace r with
-                | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+                | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                 | d :: r' =>
                     match is_byte d 0x5d%byte with
                     | true  => Result.Ok (Json.Array [], r')%prod
@@ -3724,7 +3910,7 @@ Lemma unfolding
                 match is_byte c 0x7b%byte with
                 | true  =>
                     match skip_whitespace r with
-                    | []      => Result.Error (JsonError.UnexpectedEnd, [])%prod
+                    | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                     | d :: r' =>
                         match is_byte d 0x7d%byte with
                         | true  => Result.Ok (Json.Object [], r')%prod
@@ -4391,16 +4577,16 @@ Lemma value
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
         (forall (f : Nat) (r : List Utf8),
           ~ (read_value_with_fuel (fuel_for f s) s
-            = Result.Error (JsonError.OutOfFuel, r)%prod))
+            = Result.Error (Error.OutOfFuel, r)%prod))
         /\ (forall (f : Nat) (r : List Utf8),
               ~ (read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
-                = Result.Error (JsonError.OutOfFuel, r)%prod))
+                = Result.Error (Error.OutOfFuel, r)%prod))
         /\ (forall (f : Nat) (r : List Utf8),
               ~ (read_members_with_fuel (Nat.Successor (fuel_for f s)) s
-                = Result.Error (JsonError.OutOfFuel, r)%prod))) ->
+                = Result.Error (Error.OutOfFuel, r)%prod))) ->
       forall (f : Nat) (r : List Utf8),
         ~ (read_value_with_fuel (fuel_for f (c0 :: l0)) (c0 :: l0)
-          = Result.Error (JsonError.OutOfFuel, r)%prod).
+          = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH f r e.
   leibniz (fuel.unfolding &f &c0 &l0) in &e.
@@ -4446,16 +4632,16 @@ Lemma elements
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
         (forall (f : Nat) (r : List Utf8),
           ~ (read_value_with_fuel (fuel_for f s) s
-            = Result.Error (JsonError.OutOfFuel, r)%prod))
+            = Result.Error (Error.OutOfFuel, r)%prod))
         /\ (forall (f : Nat) (r : List Utf8),
               ~ (read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
-                = Result.Error (JsonError.OutOfFuel, r)%prod))
+                = Result.Error (Error.OutOfFuel, r)%prod))
         /\ (forall (f : Nat) (r : List Utf8),
               ~ (read_members_with_fuel (Nat.Successor (fuel_for f s)) s
-                = Result.Error (JsonError.OutOfFuel, r)%prod))) ->
+                = Result.Error (Error.OutOfFuel, r)%prod))) ->
       forall (f : Nat) (r : List Utf8),
         ~ (read_elements_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0)
-          = Result.Error (JsonError.OutOfFuel, r)%prod).
+          = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH f r e.
   leibniz (reading.elements.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
@@ -4498,16 +4684,16 @@ Lemma members
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
         (forall (f : Nat) (r : List Utf8),
           ~ (read_value_with_fuel (fuel_for f s) s
-            = Result.Error (JsonError.OutOfFuel, r)%prod))
+            = Result.Error (Error.OutOfFuel, r)%prod))
         /\ (forall (f : Nat) (r : List Utf8),
               ~ (read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
-                = Result.Error (JsonError.OutOfFuel, r)%prod))
+                = Result.Error (Error.OutOfFuel, r)%prod))
         /\ (forall (f : Nat) (r : List Utf8),
               ~ (read_members_with_fuel (Nat.Successor (fuel_for f s)) s
-                = Result.Error (JsonError.OutOfFuel, r)%prod))) ->
+                = Result.Error (Error.OutOfFuel, r)%prod))) ->
       forall (f : Nat) (r : List Utf8),
         ~ (read_members_with_fuel (Nat.Successor (fuel_for f (c0 :: l0))) (c0 :: l0)
-          = Result.Error (JsonError.OutOfFuel, r)%prod).
+          = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH f r e.
   leibniz (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
@@ -4602,13 +4788,13 @@ Lemma inexhaustibility
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (f : Nat) (r : List Utf8),
         ~ (read_value_with_fuel (fuel_for f s) s
-          = Result.Error (JsonError.OutOfFuel, r)%prod))
+          = Result.Error (Error.OutOfFuel, r)%prod))
       /\ (forall (f : Nat) (r : List Utf8),
             ~ (read_elements_with_fuel (Nat.Successor (fuel_for f s)) s
-              = Result.Error (JsonError.OutOfFuel, r)%prod))
+              = Result.Error (Error.OutOfFuel, r)%prod))
       /\ (forall (f : Nat) (r : List Utf8),
             ~ (read_members_with_fuel (Nat.Successor (fuel_for f s)) s
-              = Result.Error (JsonError.OutOfFuel, r)%prod)).
+              = Result.Error (Error.OutOfFuel, r)%prod)).
 Proof.
   intro l.
   match &l with | | c0 l0 by IH end per List.induction.
@@ -4661,9 +4847,9 @@ End reading. (* reading *)
 Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Utf8))).
 
 (* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
-(* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (JsonError * List Utf8) -> Prop] *)
+(* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (Error * List Utf8) -> Prop] *)
 Definition Suffix := fun {A : Type} (l : List Utf8)
-    (q : Result (A * List Utf8) (JsonError * List Utf8)) .
+    (q : Result (A * List Utf8) (Error * List Utf8)) .
   forall (v : A) (r : List Utf8),
     q = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 
@@ -4680,18 +4866,18 @@ Definition measure := fun (k : Key) .
 Definition Answer := fun (k : Key) .
   match k return Type with
   | Coproduct.left l =>
-      Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+      Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
   | Coproduct.right (Coproduct.left l) =>
-      Sigma (Result (List Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+      Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
   | Coproduct.right (Coproduct.right l) =>
-      Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)) (Suffix l)
+      Sigma (Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
   end.
 
 Module suffix. (* suffix *)
 
 (* suffix.refusal *)
 Lemma refusal
-  : forall {A : Type} (l : List Utf8) (w : JsonError * List Utf8),
+  : forall {A : Type} (l : List Utf8) (w : Error * List Utf8),
       @Suffix A l (Result.Error w).
 Proof.
   intros A l w.
@@ -4716,7 +4902,7 @@ Qed.
 (* suffix.widening *)
 Lemma widening
   : forall {A : Type} (l : List Utf8) (m : List Utf8)
-      (q : Result (A * List Utf8) (JsonError * List Utf8)),
+      (q : Result (A * List Utf8) (Error * List Utf8)),
       (forsome (p : List Utf8), l = p ++ m) -> Suffix m q -> Suffix l q.
 Proof.
   intros A l m q h s.
@@ -4728,7 +4914,7 @@ Qed.
 (* suffix.mapping *)
 Lemma mapping
   : forall {A : Type} {B : Type} (f : A -> B) (l : List Utf8) (m : List Utf8)
-      (q : Result (A * List Utf8) (JsonError * List Utf8)),
+      (q : Result (A * List Utf8) (Error * List Utf8)),
       (forsome (p : List Utf8), l = p ++ m) -> Suffix m q ->
       Suffix l (Result.map (Product.map_first f) q).
 Proof.
@@ -4861,11 +5047,11 @@ Definition descend_value := fun (l : List Utf8)
   match skip_whitespace l as m
     return
       (forsome (p : List Utf8), l = p ++ m) ->
-      Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+      Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
   with
   | [] =>
       fun (_ : forsome (p : List Utf8), l = p ++ []) .
-        Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%prod)
+        Sigma.introduction (Result.Error (Error.UnexpectedEnd, [])%prod)
           (suffix.refusal l _)
   | c :: r =>
       fun (w : forsome (p : List Utf8), l = p ++ c :: r) .
@@ -4876,11 +5062,11 @@ Definition descend_value := fun (l : List Utf8)
             match skip_whitespace r as m
               return
                 (forsome (p : List Utf8), r = p ++ m) ->
-                Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+                Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
             with
             | [] =>
                 fun (_ : forsome (p : List Utf8), r = p ++ []) .
-                  Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%prod)
+                  Sigma.introduction (Result.Error (Error.UnexpectedEnd, [])%prod)
                     (suffix.refusal l _)
             | d :: r' =>
                 fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
@@ -4906,11 +5092,11 @@ Definition descend_value := fun (l : List Utf8)
                 match skip_whitespace r as m
                   return
                     (forsome (p : List Utf8), r = p ++ m) ->
-                    Sigma (Result (Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+                    Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
                 with
                 | [] =>
                     fun (_ : forsome (p : List Utf8), r = p ++ []) .
-                      Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%prod)
+                      Sigma.introduction (Result.Error (Error.UnexpectedEnd, [])%prod)
                         (suffix.refusal l _)
                 | d :: r' =>
                     fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
@@ -4950,7 +5136,7 @@ Definition descend_elements := fun (l : List Utf8)
   let s := recurse (Coproduct.left l) (measure.elements.value l) in
   match Sigma.witness s as q
     return
-      Suffix l q -> Sigma (Result (List Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+      Suffix l q -> Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
   with
   | Result.Error e =>
       fun (_ : Suffix l (Result.Error e)) . Sigma.introduction (Result.Error e) (suffix.refusal l e)
@@ -4960,11 +5146,11 @@ Definition descend_elements := fun (l : List Utf8)
         match skip_whitespace r as m
           return
             (forsome (p : List Utf8), r = p ++ m) ->
-            Sigma (Result (List Json * List Utf8) (JsonError * List Utf8)) (Suffix l)
+            Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
         with
         | [] =>
             fun (_ : forsome (p : List Utf8), r = p ++ []) .
-              Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%prod)
+              Sigma.introduction (Result.Error (Error.UnexpectedEnd, [])%prod)
                 (suffix.refusal l _)
         | c :: r' =>
             fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
@@ -4987,7 +5173,7 @@ Definition descend_elements := fun (l : List Utf8)
                         (suffix.acceptance l (v :: []) r' below)
                   | false =>
                       Sigma.introduction
-                        (Result.Error (JsonError.UnexpectedCharacter, c :: r')%prod)
+                        (Result.Error (Error.UnexpectedCharacter, c :: r')%prod)
                         (suffix.refusal l _)
                   end
               end
@@ -5006,7 +5192,7 @@ Definition descend_members := fun (l : List Utf8)
   match read_string (skip_whitespace l) as q
     return
       Suffix (skip_whitespace l) q ->
-      Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)) (Suffix l)
+      Sigma (Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
   with
   | Result.Error e =>
       fun (_ : Suffix (skip_whitespace l) (Result.Error e)) .
@@ -5018,11 +5204,11 @@ Definition descend_members := fun (l : List Utf8)
         match skip_whitespace r as m
           return
             (forsome (p : List Utf8), r = p ++ m) ->
-            Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)) (Suffix l)
+            Sigma (Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
         with
         | [] =>
             fun (_ : forsome (p : List Utf8), r = p ++ []) .
-              Sigma.introduction (Result.Error (JsonError.UnexpectedEnd, [])%prod)
+              Sigma.introduction (Result.Error (Error.UnexpectedEnd, [])%prod)
                 (suffix.refusal l _)
         | c :: r' =>
             fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
@@ -5030,7 +5216,7 @@ Definition descend_members := fun (l : List Utf8)
               match is_byte c 0x3a%byte with
               | false =>
                   Sigma.introduction
-                    (Result.Error (JsonError.UnexpectedCharacter, c :: r')%prod)
+                    (Result.Error (Error.UnexpectedCharacter, c :: r')%prod)
                     (suffix.refusal l _)
               | true =>
                   let s := recurse (Coproduct.left r') (measure.members.value l c r' hc) in
@@ -5039,7 +5225,7 @@ Definition descend_members := fun (l : List Utf8)
                   match Sigma.witness s as q
                     return
                       Suffix r' q ->
-                      Sigma (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8))
+                      Sigma (Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8))
                         (Suffix l)
                   with
                   | Result.Error e =>
@@ -5053,13 +5239,13 @@ Definition descend_members := fun (l : List Utf8)
                           return
                             (forsome (p : List Utf8), r'' = p ++ m) ->
                             Sigma
-                              (Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8))
+                              (Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8))
                               (Suffix l)
                         with
                         | [] =>
                             fun (_ : forsome (p : List Utf8), r'' = p ++ []) .
                               Sigma.introduction
-                                (Result.Error (JsonError.UnexpectedEnd, [])%prod)
+                                (Result.Error (Error.UnexpectedEnd, [])%prod)
                                 (suffix.refusal l _)
                         | d :: r''' =>
                             fun (w' : forsome (p : List Utf8), r'' = p ++ d :: r''') .
@@ -5090,7 +5276,7 @@ Definition descend_members := fun (l : List Utf8)
                                   | false =>
                                       Sigma.introduction
                                         (Result.Error
-                                          (JsonError.UnexpectedCharacter, d :: r''')%prod)
+                                          (Error.UnexpectedCharacter, d :: r''')%prod)
                                         (suffix.refusal l _)
                                   end
                               end
@@ -5124,21 +5310,21 @@ Definition descent := fun (k : Key)
 (* A value at the front of [l] after its whitespace, and what follows it,
  * read by descent: the answer of [read_value_with_fuel] with no fuel.
  *)
-(* [List Utf8 -> Result (Json * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition read_value := fun (l : List Utf8) .
   Sigma.witness
     (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
       (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.left l)).
 
-(* [List Utf8 -> Result (List Json * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 Definition read_elements := fun (l : List Utf8) .
   Sigma.witness
     (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
       (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.right (Coproduct.left l))).
 
-(* [List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (JsonError * List Utf8)] *)
+(* [List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8)] *)
 Definition read_members := fun (l : List Utf8) .
   Sigma.witness
     (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
@@ -5159,7 +5345,7 @@ Module utf8_str. (* convert.from.utf8_str *)
  * point it stopped at. The fuel makes it the faster to compute in Rocq;
  * [convert.from.utf8_str] reads the same text by descent, with no fuel.
  *)
-(* [Utf8Str -> Result Json (JsonError * Nat0)] *)
+(* [Utf8Str -> Result Json (Error * Nat0)] *)
 Definition fast := fun (s : Utf8Str) .
   let l := Utf8Str.convert.into.list s in
   let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
@@ -5168,16 +5354,16 @@ Definition fast := fun (s : Utf8Str) .
   | Result.Ok (Product.introduction v r)    =>
       match skip_whitespace r with
       | []      => Result.Ok v
-      | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%prod
+      | c :: r' => Result.Error (Error.TrailingInput, position (c :: r'))%prod
       end
   end.
 
 End utf8_str. (* convert.from.utf8_str *)
 
 (* The value of the text [s] as RFC 8259 reads one, as [convert.from.utf8_str.fast]
- * reads it, but by descent: no fuel, so no [JsonError.OutOfFuel].
+ * reads it, but by descent: no fuel, so no [Error.OutOfFuel].
  *)
-(* [Utf8Str -> Result Json (JsonError * Nat0)] *)
+(* [Utf8Str -> Result Json (Error * Nat0)] *)
 Definition utf8_str := fun (s : Utf8Str) .
   let l := Utf8Str.convert.into.list s in
   let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
@@ -5186,7 +5372,7 @@ Definition utf8_str := fun (s : Utf8Str) .
   | Result.Ok (Product.introduction v r)    =>
       match skip_whitespace r with
       | []      => Result.Ok v
-      | c :: r' => Result.Error (JsonError.TrailingInput, position (c :: r'))%prod
+      | c :: r' => Result.Error (Error.TrailingInput, position (c :: r'))%prod
       end
   end.
 
@@ -5629,7 +5815,7 @@ Proof.
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
-                  (JsonError.TrailingInput,
+                  (Error.TrailingInput,
                     Nat0.saturating_sub (List.length (Utf8Str.convert.into.list (convert.into.utf8_str &v)))
                       (List.length (c :: r')))%prod
             end
@@ -5650,7 +5836,7 @@ Qed.
 (* conversion.utf8_str.fast.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
-      ~ (convert.from.utf8_str.fast s = Result.Error (JsonError.OutOfFuel, n)%prod).
+      ~ (convert.from.utf8_str.fast s = Result.Error (Error.OutOfFuel, n)%prod).
 Proof.
   intros s n e.
   lemma unfolded
@@ -5666,7 +5852,7 @@ Proof.
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
-                  (JsonError.TrailingInput,
+                  (Error.TrailingInput,
                     Nat0.saturating_sub (List.length (Utf8Str.convert.into.list &s))
                       (List.length (c :: r')))%prod
             end
@@ -5732,7 +5918,7 @@ Qed.
 (* conversion.utf8_str.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8Str) (n : Nat0),
-      ~ (convert.from.utf8_str s = Result.Error (JsonError.OutOfFuel, n)%prod).
+      ~ (convert.from.utf8_str s = Result.Error (Error.OutOfFuel, n)%prod).
 Proof.
   intros s n e.
   leibniz (conversion.utf8_str.agreement &s) in &e.
