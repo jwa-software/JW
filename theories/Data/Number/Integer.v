@@ -89,16 +89,6 @@ Definition abs := fun (x : Integer) .
 Notation "(| x |)" := (abs x) (only parsing)
   : jw_integer_scope.
 
-(* [Nat -> Integer] *)
-Definition from_nat := fun (n : Nat) . (+ n).
-
-(* [Nat0 -> Integer] *)
-Definition from_nat0 := fun (n : Nat0) .
-  match n return Integer with
-  | Nat0.Zero       => 0
-  | Nat0.Positive p => + p
-  end.
-
 (* [Integer -> Nat0] *)
 Definition ramp := fun (x : Integer) .
   match x with
@@ -107,11 +97,26 @@ Definition ramp := fun (x : Integer) .
   | + p => Nat0.Positive p
   end.
 
+(* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
+ * where [Nat] reads none, so [-0] is zero.
+ *)
+(* [Bool -> Numeral.Unsigned -> Integer] *)
+Definition with_sign := fun (negative : Bool) (u : Numeral.Unsigned) .
+  match Nat.convert.from.numeral u, negative with
+  | None,   _     => 0
+  | Some p, false => + p
+  | Some p, true  => - p
+  end.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The conversions down: [None] below [0] for [Nat0], and at or below
  * it for [Nat], where [ramp] answers [Nat0.Zero] instead.
  *)
 (* [Integer -> Option Nat0] *)
-Definition to_nat0 := fun (x : Integer) .
+Definition nat0 := fun (x : Integer) .
   match x with
   | - _ => None
   | 0   => Some Nat0.Zero
@@ -119,12 +124,56 @@ Definition to_nat0 := fun (x : Integer) .
   end.
 
 (* [Integer -> Option Nat] *)
-Definition to_nat := fun (x : Integer) .
+Definition nat := fun (x : Integer) .
   match x with
   | - _ => None
   | 0   => None
   | + p => Some p
   end.
+
+(* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
+(* [Integer -> Numeral.Signed] *)
+Definition numeral := fun (x : Integer) .
+  match x with
+  | - p => Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative (Nat.convert.into.digits p))
+  | 0 =>
+      Numeral.Signed.Decimal
+        (Numeral.Decimal.Signed.Positive
+          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
+  | + p => Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive (Nat.convert.into.digits p))
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [Nat -> Integer] *)
+Definition nat := fun (n : Nat) . (+ n).
+
+(* [Nat0 -> Integer] *)
+Definition nat0 := fun (n : Nat0) .
+  match n return Integer with
+  | Nat0.Zero       => 0
+  | Nat0.Positive p => + p
+  end.
+
+(* The number a signed literal spells, in decimal or hexadecimal. *)
+(* [Numeral.Signed -> Integer] *)
+Definition numeral := fun (s : Numeral.Signed) .
+  match s with
+  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
+      with_sign false (Numeral.Unsigned.Decimal d)
+  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
+      with_sign true (Numeral.Unsigned.Decimal d)
+  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Positive h) =>
+      with_sign false (Numeral.Unsigned.Hexadecimal h)
+  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Negative h) =>
+      with_sign true (Numeral.Unsigned.Hexadecimal h)
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* [Nat -> Nat -> Integer] *)
 Fixpoint nat_difference (p : Nat) (q : Nat) : Integer :=
@@ -187,9 +236,9 @@ Notation "m * n" := (mul m n) (only parsing)
 (* [Integer -> Nat -> Integer] *)
 Definition divide := fun (x : Integer) (d : Nat) .
   match x with
-  | - p => negate (from_nat0 (p /. d)%n0)
+  | - p => negate (convert.from.nat0 (p /. d)%n0)
   | 0   => 0
-  | + p => from_nat0 (p /. d)%n0
+  | + p => convert.from.nat0 (p /. d)%n0
   end.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here,
@@ -287,43 +336,6 @@ Definition Even := fun (n : Integer) . Divides (+ (Nat.Successor Nat.One)) n.
 Definition Odd := fun (n : Integer) .
   forsome (k : Integer), ((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One) = n.
 
-(* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
- * where [Nat] reads none, so [-0] is zero.
- *)
-(* [Bool -> Numeral.Unsigned -> Integer] *)
-Definition with_sign := fun (negative : Bool) (u : Numeral.Unsigned) .
-  match Nat.from_numeral u, negative with
-  | None,   _     => 0
-  | Some p, false => + p
-  | Some p, true  => - p
-  end.
-
-(* The number a signed literal spells, in decimal or hexadecimal. *)
-(* [Numeral.Signed -> Integer] *)
-Definition from_numeral := fun (s : Numeral.Signed) .
-  match s with
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
-      with_sign false (Numeral.Unsigned.Decimal d)
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
-      with_sign true (Numeral.Unsigned.Decimal d)
-  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Positive h) =>
-      with_sign false (Numeral.Unsigned.Hexadecimal h)
-  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Negative h) =>
-      with_sign true (Numeral.Unsigned.Hexadecimal h)
-  end.
-
-(* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* [Integer -> Numeral.Signed] *)
-Definition to_numeral := fun (x : Integer) .
-  match x with
-  | - p => Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative (Nat.to_digits p))
-  | 0 =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
-  | + p => Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive (Nat.to_digits p))
-  end.
-
 Module magnitude. (* magnitude *)
 
 Module negative. (* magnitude.negative *)
@@ -372,7 +384,7 @@ Module embedding. (* embedding *)
 (* embedding.injectivity *)
 Theorem injectivity
   : forall {m : Nat0} {n : Nat0},
-      from_nat0 m = from_nat0 n -> m = n.
+      convert.from.nat0 m = convert.from.nat0 n -> m = n.
 Proof.
   intros m n e.
   match m with | | p end; match n with | | q end.
@@ -1849,14 +1861,14 @@ Proof.
   match x with | p | | p end.
   - simpl divide, abs in |- *.
     match (p /. d)%n0 with | | k end;
-      simpl from_nat0, negate in |- *; quod idem est.
+      simpl convert.from.nat0, negate in |- *; quod idem est.
   - simpl divide, abs in |- *.
     simpl Nat0.divide, Nat0.div in |- *.
     simpl in |- *.
     quod idem est.
   - simpl divide, abs in |- *.
     match (p /. d)%n0 with | | k end;
-      simpl from_nat0 in |- *; quod idem est.
+      simpl convert.from.nat0 in |- *; quod idem est.
 Qed.
 
 (* division.exactness *)
@@ -2210,36 +2222,36 @@ Module nat0. (* narrowing.nat0 *)
 
 (* narrowing.nat0.retraction *)
 Theorem retraction
-  : forall (n : Nat0), to_nat0 (from_nat0 n) = Some n.
+  : forall (n : Nat0), convert.into.nat0 (convert.from.nat0 n) = Some n.
 Proof.
   intro n.
   match n with | Zero | Positive p end.
-  - simpl from_nat0, to_nat0 in |- *.
+  - simpl convert.from.nat0, convert.into.nat0 in |- *.
     quod idem est.
-  - simpl from_nat0, to_nat0 in |- *.
+  - simpl convert.from.nat0, convert.into.nat0 in |- *.
     quod idem est.
 Qed.
 
 (* narrowing.nat0.specification *)
 Theorem specification
   : forall (x : Integer) (n : Nat0),
-      to_nat0 x = Some n <-> x = from_nat0 n.
+      convert.into.nat0 x = Some n <-> x = convert.from.nat0 n.
 Proof.
   intros x n.
   divide et impera.
   - intro e.
     match x with | Negative p | Zero | Positive p end.
-    + simpl to_nat0 in e.
+    + simpl convert.into.nat0 in e.
       ex e quodlibet.
-    + simpl to_nat0 in e.
+    + simpl convert.into.nat0 in e.
       let proof f := Option.some.injectivity e.
       leibniz <- f in |- *.
-      simpl from_nat0 in |- *.
+      simpl convert.from.nat0 in |- *.
       quod idem est.
-    + simpl to_nat0 in e.
+    + simpl convert.into.nat0 in e.
       let proof f := Option.some.injectivity e.
       leibniz <- f in |- *.
-      simpl from_nat0 in |- *.
+      simpl convert.from.nat0 in |- *.
       quod idem est.
   - intro e.
     leibniz e in |- *.
@@ -2248,7 +2260,7 @@ Qed.
 
 (* narrowing.nat0.failure *)
 Theorem failure
-  : forall (x : Integer), to_nat0 x = None <-> x < 0.
+  : forall (x : Integer), convert.into.nat0 x = None <-> x < 0.
 Proof.
   intro x.
   divide et impera.
@@ -2257,13 +2269,13 @@ Proof.
     + simpl ( _ < _ ) in |- *.
       exists p.
       ipso (addition.left.inverse (+ p)).
-    + simpl to_nat0 in e.
+    + simpl convert.into.nat0 in e.
       ex e quodlibet.
-    + simpl to_nat0 in e.
+    + simpl convert.into.nat0 in e.
       ex e quodlibet.
   - intro h.
     match x with | Negative p | Zero | Positive p end.
-    + simpl to_nat0 in |- *.
+    + simpl convert.into.nat0 in |- *.
       quod idem est.
     + ex (order.strict.irreflexivity 0 h) quodlibet.
     + lemma above : 0 < + p.
@@ -2281,26 +2293,26 @@ Module nat. (* narrowing.nat *)
 
 (* narrowing.nat.retraction *)
 Theorem retraction
-  : forall (p : Nat), to_nat (+ p) = Some p.
+  : forall (p : Nat), convert.into.nat (+ p) = Some p.
 Proof.
   intro p.
-  simpl to_nat in |- *.
+  simpl convert.into.nat in |- *.
   quod idem est.
 Qed.
 
 (* narrowing.nat.specification *)
 Theorem specification
-  : forall (x : Integer) (p : Nat), to_nat x = Some p <-> x = + p.
+  : forall (x : Integer) (p : Nat), convert.into.nat x = Some p <-> x = + p.
 Proof.
   intros x p.
   divide et impera.
   - intro e.
     match x with | Negative q | Zero | Positive q end.
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       ex e quodlibet.
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       ex e quodlibet.
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       let proof f := Option.some.injectivity e.
       leibniz f in |- *.
       quod idem est.
@@ -2311,7 +2323,7 @@ Qed.
 
 (* narrowing.nat.failure *)
 Theorem failure
-  : forall (x : Integer), to_nat x = None <-> x <= 0.
+  : forall (x : Integer), convert.into.nat x = None <-> x <= 0.
 Proof.
   intro x.
   divide et impera.
@@ -2326,18 +2338,18 @@ Proof.
       }
       ipso (disjoin _, below).
     + ipso (disjoin (refl 0), _).
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       ex e quodlibet.
   - intro h.
     simpl ( _ <= _ ) in h.
     match h with | e | lt end.
     + leibniz e in |- *.
-      simpl to_nat in |- *.
+      simpl convert.into.nat in |- *.
       quod idem est.
     + match x with | Negative p | Zero | Positive p end.
-      * simpl to_nat in |- *.
+      * simpl convert.into.nat in |- *.
         quod idem est.
-      * simpl to_nat in |- *.
+      * simpl convert.into.nat in |- *.
         quod idem est.
       * lemma above : 0 < + p.
         {
@@ -2359,7 +2371,7 @@ Abbreviation Integer := Integer.T.
 Export (notations) Integer.
 
 (* What makes the minus of a negative literal parse, as for [SignedBin]:
- * [Numeral.Signed] lets [from_numeral] receive a sign but puts none in the
+ * [Numeral.Signed] lets [convert.from.numeral] receive a sign but puts none in the
  * grammar. Scoped, so [-] keeps whatever else it means elsewhere.
  *)
 Notation "- x" := (Integer.negate x)
@@ -2368,10 +2380,10 @@ Notation "- x" := (Integer.negate x)
 
 (* A number of the type is written in decimal or hexadecimal under its scope,
  * [3%z], [(-3)%z] or [0x1F%z], and a closed one prints in decimal. One of
- * 5000 or more stays the call [Integer.from_numeral] on its digits, until
+ * 5000 or more stays the call [Integer.convert.from.numeral] on its digits, until
  * something computes it.
  *)
-Number Notation Integer.T Integer.from_numeral Integer.to_numeral (abstract after 5000)
+Number Notation Integer.T Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
   : jw_integer_scope.
 
 (* Where an [Integer] is expected, a literal or a notation reads in this scope
@@ -2380,9 +2392,9 @@ Number Notation Integer.T Integer.from_numeral Integer.to_numeral (abstract afte
 Bind Scope jw_integer_scope with Integer.T.
 
 Coercion Integer.Positive : Nat >-> Integer.
-Coercion Integer.from_nat0 : Nat0 >-> Integer.
+Coercion Integer.convert.from.nat0 : Nat0 >-> Integer.
 Add Printing Coercion Integer.Positive.
-Add Printing Coercion Integer.from_nat0.
+Add Printing Coercion Integer.convert.from.nat0.
 
 Instance Integer_magnitude_well_founded
   : WellFounded (Induced (<)%n0 Integer.abs) :=

@@ -102,21 +102,15 @@ Definition ramp := fun (x : SignedBin) .
   | + p => Bin0.Positive p
   end.
 
-(* [Bin -> SignedBin] *)
-Definition from_b := fun (p : Bin) . (+ p).
+Module convert. (* convert *)
 
-(* [Bin0 -> SignedBin] *)
-Definition from_b0 := fun (n : Bin0) .
-  match n return SignedBin with
-  | Bin0.Zero       => 0
-  | Bin0.Positive p => + p
-  end.
+Module into. (* convert.into *)
 
 (* The conversions down: [None] below zero for [Bin0], and at or below
  * it for [Bin], which has no zero to answer with.
  *)
 (* [SignedBin -> Option Bin0] *)
-Definition to_b0 := fun (x : SignedBin) .
+Definition b0 := fun (x : SignedBin) .
   match x with
   | - _ => None
   | 0   => Some Bin0.Zero
@@ -124,23 +118,76 @@ Definition to_b0 := fun (x : SignedBin) .
   end.
 
 (* [SignedBin -> Option Bin] *)
-Definition to_b := fun (x : SignedBin) .
+Definition b := fun (x : SignedBin) .
   match x with
   | - _ => None
   | 0   => None
   | + p => Some p
   end.
 
-(* The bridge to the unary signed type, used to state the laws: [Bin.to_nat]
+(* The bridge to the unary signed type, used to state the laws: [Bin.convert.into.nat]
  * is unary, so this is for proofs, not for computing.
  *)
 (* [SignedBin -> Integer] *)
-Definition to_integer := fun (x : SignedBin) .
+Definition integer := fun (x : SignedBin) .
   match x with
-  | - p => Integer.Negative (Bin.to_nat p)
+  | - p => Integer.Negative (Bin.convert.into.nat p)
   | 0   => Integer.Zero
-  | + p => Integer.Positive (Bin.to_nat p)
+  | + p => Integer.Positive (Bin.convert.into.nat p)
   end.
+
+(* Zero prints as [0], not [-0]: [Numeral.Decimal.Signed] has only the two
+ * signs, so one of them carries zero.
+ *)
+(* [SignedBin -> Numeral.Signed] *)
+Definition numeral := fun (x : SignedBin) .
+  match x with
+  | - p =>
+      Numeral.Signed.Decimal
+        (Numeral.Decimal.Signed.Negative
+          (Bin.convert.into.digits p Numeral.Decimal.Digits.End))
+  | 0 =>
+      Numeral.Signed.Decimal
+        (Numeral.Decimal.Signed.Positive
+          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
+  | + p =>
+      Numeral.Signed.Decimal
+        (Numeral.Decimal.Signed.Positive
+          (Bin.convert.into.digits p Numeral.Decimal.Digits.End))
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [Bin -> SignedBin] *)
+Definition b := fun (p : Bin) . (+ p).
+
+(* [Bin0 -> SignedBin] *)
+Definition b0 := fun (n : Bin0) .
+  match n return SignedBin with
+  | Bin0.Zero       => 0
+  | Bin0.Positive p => + p
+  end.
+
+(* [Bin0] reads the magnitude, the sign is applied after. [- 0] reads as
+ * zero, this type having one zero and [negate] sending it to itself.
+ * Hexadecimal is refused there too, so a literal carries only [0] and [1].
+ *)
+(* [Numeral.Signed -> Option SignedBin] *)
+Definition numeral := fun (s : Numeral.Signed) .
+  match s with
+  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
+      Option.map convert.from.b0 (Bin0.convert.from.digits Bin0.Zero d)
+  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
+      Option.map (fun (n : Bin0) . negate (convert.from.b0 n))
+        (Bin0.convert.from.digits Bin0.Zero d)
+  | Numeral.Signed.Hexadecimal _ => None
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* [Bin.diff p q] forgets the magnitude when [p] is the smaller of the two,
  * reporting a bare [Lt], so the size of a negative answer has to be fetched
@@ -220,9 +267,9 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [SignedBin -> Bin -> SignedBin] *)
 Definition divide := fun (x : SignedBin) (d : Bin) .
   match x with
-  | - p => negate (from_b0 (p /. d)%b0)
+  | - p => negate (convert.from.b0 (p /. d)%b0)
   | 0   => 0
-  | + p => from_b0 (p /. d)%b0
+  | + p => convert.from.b0 (p /. d)%b0
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
@@ -310,42 +357,7 @@ Abbreviation equivalent := Discernible.equivalent.
 (* [SignedBin -> SignedBin -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
-(* [Bin0] reads the magnitude, the sign is applied after. [- 0] reads as
- * zero, this type having one zero and [negate] sending it to itself.
- * Hexadecimal is refused there too, so a literal carries only [0] and [1].
- *)
-(* [Numeral.Signed -> Option SignedBin] *)
-Definition from_numeral := fun (s : Numeral.Signed) .
-  match s with
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
-      Option.map from_b0 (Bin0.from_digits Bin0.Zero d)
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
-      Option.map (fun (n : Bin0) . negate (from_b0 n))
-        (Bin0.from_digits Bin0.Zero d)
-  | Numeral.Signed.Hexadecimal _ => None
-  end.
-
-(* Zero prints as [0], not [-0]: [Numeral.Decimal.Signed] has only the two
- * signs, so one of them carries zero.
- *)
-(* [SignedBin -> Numeral.Signed] *)
-Definition to_numeral := fun (x : SignedBin) .
-  match x with
-  | - p =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Negative
-          (Bin.to_digits p Numeral.Decimal.Digits.End))
-  | 0 =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
-  | + p =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Bin.to_digits p Numeral.Decimal.Digits.End))
-  end.
-
-(* The laws state this type against [Integer] through [to_integer]. The signed
+(* The laws state this type against [Integer] through [convert.into.integer]. The signed
  * laws are proved there, so agreement carries them.
  *)
 Module conversion. (* conversion *)
@@ -353,43 +365,43 @@ Module conversion. (* conversion *)
 (* conversion.injectivity *)
 Theorem injectivity
   : forall {x : SignedBin} {y : SignedBin},
-      to_integer x = to_integer y -> x = y.
+      convert.into.integer x = convert.into.integer y -> x = y.
 Proof.
   intros x y e.
   match &x with | p | | p end.
   -
     match &y with | q | | q end.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       leibniz (Bin.conversion.injectivity
                 (Integer.magnitude.negative.injectivity &e)) in |- *.
       quod idem est.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       ex &e quodlibet.
   -
     match &y with | q | | q end.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
       quod idem est.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       ex &e quodlibet.
   -
     match &y with | q | | q end.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       ex &e quodlibet.
     +
-      simpl to_integer in &e.
+      simpl convert.into.integer in &e.
       leibniz (Bin.conversion.injectivity
                 (Integer.magnitude.positive.injectivity &e)) in |- *.
       quod idem est.
@@ -398,7 +410,7 @@ Qed.
 (* conversion.comparison *)
 Theorem comparison
   : forall (x : SignedBin) (y : SignedBin),
-      compare x y = Integer.compare (to_integer x) (to_integer y).
+      compare x y = Integer.compare (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   match &x with | p | | p end.
@@ -434,8 +446,8 @@ Qed.
 (* conversion.difference *)
 Theorem difference
   : forall (p : Bin) (q : Bin),
-      to_integer (b_difference p q)
-    = Integer.nat_difference (Bin.to_nat p) (Bin.to_nat q).
+      convert.into.integer (b_difference p q)
+    = Integer.nat_difference (Bin.convert.into.nat p) (Bin.convert.into.nat q).
 Proof.
   intros p q.
   simpl b_difference in |- *.
@@ -448,49 +460,49 @@ Proof.
     match (Bin.diff &q &p) with | | | d end.
     +
       intro backward.
-      ex (Nat.order.strict.irreflexivity (Bin.to_nat &p)
+      ex (Nat.order.strict.irreflexivity (Bin.convert.into.nat &p)
             (Nat.order.strict.transitivity &forward &backward)) quodlibet.
     +
       intro backward.
       leibniz &backward in &forward.
-      ex (Nat.order.strict.irreflexivity (Bin.to_nat &p) &forward) quodlibet.
+      ex (Nat.order.strict.irreflexivity (Bin.convert.into.nat &p) &forward) quodlibet.
     +
       intro backward.
       symm in |- *.
       ipso (modus aequans
               (Integer.difference.nat.negative.specification
-                (Bin.to_nat &p) (Bin.to_nat &q) (Bin.to_nat &d)), &backward).
+                (Bin.convert.into.nat &p) (Bin.convert.into.nat &q) (Bin.convert.into.nat &d)), &backward).
   -
     intro forward.
     match (Bin.diff &q &p) with | | | d end.
     +
       intro backward.
       leibniz &forward in &backward.
-      ex (Nat.order.strict.irreflexivity (Bin.to_nat &q) &backward) quodlibet.
+      ex (Nat.order.strict.irreflexivity (Bin.convert.into.nat &q) &backward) quodlibet.
     +
       intro backward.
       symm in |- *.
       ipso (modus aequans
               (Integer.difference.nat.zero.specification
-                (Bin.to_nat &p) (Bin.to_nat &q)), &forward).
+                (Bin.convert.into.nat &p) (Bin.convert.into.nat &q)), &forward).
     +
       intro backward.
       leibniz <- &forward in &backward.
-      let proof below := Nat.addition.order.extensivity (Bin.to_nat &p) (Bin.to_nat &d).
+      let proof below := Nat.addition.order.extensivity (Bin.convert.into.nat &p) (Bin.convert.into.nat &d).
       leibniz &backward in &below.
-      ex (Nat.order.strict.irreflexivity (Bin.to_nat &p) &below) quodlibet.
+      ex (Nat.order.strict.irreflexivity (Bin.convert.into.nat &p) &below) quodlibet.
   -
     intros forward backward.
     symm in |- *.
     ipso (modus aequans
             (Integer.difference.nat.positive.specification
-              (Bin.to_nat &p) (Bin.to_nat &q) (Bin.to_nat &d)), &forward).
+              (Bin.convert.into.nat &p) (Bin.convert.into.nat &q) (Bin.convert.into.nat &d)), &forward).
 Qed.
 
 (* conversion.negation *)
 Theorem negation
   : forall (x : SignedBin),
-      to_integer (negate x) = Integer.negate (to_integer x).
+      convert.into.integer (negate x) = Integer.negate (convert.into.integer x).
 Proof.
   intro x.
   match &x with | p | | p end.
@@ -508,9 +520,9 @@ Module difference. (* conversion.difference *)
 (* conversion.difference.extension *)
 Theorem extension
   : forall (a : Bin0) (b : Bin0),
-      to_integer (b0_difference a b)
+      convert.into.integer (b0_difference a b)
     = Integer.nat0_difference
-        (Bin0.to_nat0 a) (Bin0.to_nat0 b).
+        (Bin0.convert.into.nat0 a) (Bin0.convert.into.nat0 b).
 Proof.
   intros a b.
   match &a with | | p end.
@@ -530,7 +542,7 @@ End difference. (* conversion.difference *)
 (* conversion.addition *)
 Theorem addition
   : forall (x : SignedBin) (y : SignedBin),
-      to_integer (x + y) = Integer.add (to_integer x) (to_integer y).
+      convert.into.integer (x + y) = Integer.add (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   (* [Integer.add]'s body is an application, not a match, so Rocq's [simpl]
@@ -573,7 +585,7 @@ Qed.
 (* conversion.order *)
 Theorem order
   : forall (x : SignedBin) (y : SignedBin),
-      x < y <-> (to_integer x < to_integer y)%z.
+      x < y <-> (convert.into.integer x < convert.into.integer y)%z.
 Proof.
   intros x y.
   divide et impera.
@@ -582,21 +594,21 @@ Proof.
     simpl LessThan in &h.
     match &h with | k e end.
     simpl Integer.LessThan in |- *.
-    exists (Bin.to_nat &k).
+    exists (Bin.convert.into.nat &k).
     leibniz <- &e in |- *.
     leibniz (conversion.addition &x (Positive &k)) in |- *.
-    simpl to_integer in |- *.
+    simpl convert.into.integer in |- *.
     quod idem est.
   -
     intro h.
     simpl Integer.LessThan in &h.
     match &h with | j e end.
     simpl LessThan in |- *.
-    exists (Bin.from_nat &j).
-    lemma f : to_integer (&x + (+ Bin.from_nat &j)) = to_integer &y.
+    exists (Bin.convert.from.nat &j).
+    lemma f : convert.into.integer (&x + (+ Bin.convert.from.nat &j)) = convert.into.integer &y.
     {
-      leibniz (conversion.addition &x (Positive (Bin.from_nat &j))) in |- *.
-      simpl to_integer in |- *.
+      leibniz (conversion.addition &x (Positive (Bin.convert.from.nat &j))) in |- *.
+      simpl convert.into.integer in |- *.
       leibniz (Bin.conversion.retraction &j) in |- *.
       ipso &e.
     }
@@ -606,7 +618,7 @@ Qed.
 (* conversion.multiplication *)
 Theorem multiplication
   : forall (x : SignedBin) (y : SignedBin),
-      to_integer (x * y) = Integer.mul (to_integer x) (to_integer y).
+      convert.into.integer (x * y) = Integer.mul (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   match &x with | p | | p end; match &y with | q | | q end; simpl in |- *.
@@ -637,13 +649,13 @@ Qed.
 (* conversion.division *)
 Theorem division
   : forall (x : SignedBin) (d : Bin),
-      to_integer (x /. d) = (to_integer x /. Bin.to_nat d)%z.
+      convert.into.integer (x /. d) = (convert.into.integer x /. Bin.convert.into.nat d)%z.
 Proof.
   intros x d.
   lemma embedding
     : forall (n : Bin0),
-        to_integer (from_b0 n)
-        = Integer.from_nat0 (Bin0.to_nat0 n).
+        convert.into.integer (convert.from.b0 n)
+        = Integer.convert.from.nat0 (Bin0.convert.into.nat0 n).
   {
     intro n.
     match n with | | q end.
@@ -657,13 +669,13 @@ Proof.
   match &x with | p | | p end.
   -
     let proof c
-      : Bin0.to_nat0 (p /. &d)%b0
-        = (Bin.to_nat &p /. Bin.to_nat &d)%n0
+      : Bin0.convert.into.nat0 (p /. &d)%b0
+        = (Bin.convert.into.nat &p /. Bin.convert.into.nat &d)%n0
       := Bin0.conversion.division p &d.
     simpl divide in |- *.
-    simpl to_integer at 2 in |- *.
+    simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
-    leibniz (conversion.negation (from_b0 (p /. &d)%b0)),
+    leibniz (conversion.negation (convert.from.b0 (p /. &d)%b0)),
       (&embedding (p /. &d)%b0), &c in |- *.
     quod idem est.
   -
@@ -671,11 +683,11 @@ Proof.
     quod idem est.
   -
     let proof c
-      : Bin0.to_nat0 (p /. &d)%b0
-        = (Bin.to_nat &p /. Bin.to_nat &d)%n0
+      : Bin0.convert.into.nat0 (p /. &d)%b0
+        = (Bin.convert.into.nat &p /. Bin.convert.into.nat &d)%n0
       := Bin0.conversion.division p &d.
     simpl divide in |- *.
-    simpl to_integer at 2 in |- *.
+    simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
     leibniz (&embedding (p /. &d)%b0), &c in |- *.
     quod idem est.
@@ -683,7 +695,7 @@ Qed.
 
 (* conversion.ramp *)
 Theorem ramp
-  : forall (x : SignedBin), Bin0.to_nat0 (ramp x) = Integer.ramp (to_integer x).
+  : forall (x : SignedBin), Bin0.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -691,7 +703,7 @@ Qed.
 
 End conversion. (* conversion *)
 
-(* The laws of [b0_difference], read through [to_integer] as those
+(* The laws of [b0_difference], read through [convert.into.integer] as those
  * of [Integer.nat0_difference].
  *)
 Module difference. (* difference *)
@@ -704,13 +716,13 @@ Theorem invariance
       b0_difference a b = b0_difference c d.
 Proof.
   intros a b c d e.
-  let proof f := congru Bin0.to_nat0, &e.
+  let proof f := congru Bin0.convert.into.nat0, &e.
   leibniz
     (Bin0.conversion.addition &a &d),
     (Bin0.conversion.addition &c &b)
     in &f.
   lemma facto
-    : to_integer (b0_difference &a &b) = to_integer (b0_difference &c &d).
+    : convert.into.integer (b0_difference &a &b) = convert.into.integer (b0_difference &c &d).
   {
     leibniz
       (conversion.difference.extension &a &b),
@@ -729,8 +741,8 @@ Theorem additivity
 Proof.
   intros a b c d.
   lemma facto
-    : to_integer (b0_difference &a &b + b0_difference &c &d)
-      = to_integer
+    : convert.into.integer (b0_difference &a &b + b0_difference &c &d)
+      = convert.into.integer
           (b0_difference (&a + &c)%b0 (&b + &d)%b0).
   {
     leibniz
@@ -743,8 +755,8 @@ Proof.
       in |- *.
     ipso
       (Integer.difference.nat0.additivity
-        (Bin0.to_nat0 &a) (Bin0.to_nat0 &b)
-        (Bin0.to_nat0 &c) (Bin0.to_nat0 &d)).
+        (Bin0.convert.into.nat0 &a) (Bin0.convert.into.nat0 &b)
+        (Bin0.convert.into.nat0 &c) (Bin0.convert.into.nat0 &d)).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -758,8 +770,8 @@ Theorem specification
 Proof.
   intros a b.
   lemma facto
-    : Bin0.to_nat0 (ramp (b0_difference &a &b) + &b)%b0
-      = Bin0.to_nat0
+    : Bin0.convert.into.nat0 (ramp (b0_difference &a &b) + &b)%b0
+      = Bin0.convert.into.nat0
           (ramp (negate (b0_difference &a &b)) + &a)%b0.
   {
     leibniz
@@ -771,20 +783,20 @@ Proof.
       (conversion.difference.extension &a &b)
       in |- *.
     ipso
-      (Integer.difference.nat0.specification (Bin0.to_nat0 &a) (Bin0.to_nat0 &b)).
+      (Integer.difference.nat0.specification (Bin0.convert.into.nat0 &a) (Bin0.convert.into.nat0 &b)).
   }
   ipso (Bin0.conversion.injectivity &facto).
 Qed.
 
 (* difference.identity *)
-Theorem identity : forall (a : Bin0), b0_difference a 0%b0 = from_b0 a.
+Theorem identity : forall (a : Bin0), b0_difference a 0%b0 = convert.from.b0 a.
 Proof.
   intro a.
   match &a with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* difference.negation *)
-Theorem negation : forall (b : Bin0), b0_difference 0%b0 b = negate (from_b0 b).
+Theorem negation : forall (b : Bin0), b0_difference 0%b0 b = negate (convert.from.b0 b).
 Proof.
   intro b.
   match &b with | | q end; simpl in |- *; quod idem est.
@@ -797,14 +809,14 @@ Module narrowing. (* narrowing *)
 Module bin0. (* narrowing.bin0 *)
 
 (* narrowing.bin0.retraction *)
-Theorem retraction : forall (n : Bin0), to_b0 (from_b0 n) = Some n.
+Theorem retraction : forall (n : Bin0), convert.into.b0 (convert.from.b0 n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* narrowing.bin0.specification *)
-Theorem specification : forall (x : SignedBin) (n : Bin0), to_b0 x = Some n <-> x = from_b0 n.
+Theorem specification : forall (x : SignedBin) (n : Bin0), convert.into.b0 x = Some n <-> x = convert.from.b0 n.
 Proof.
   intros x n.
   divide et impera.
@@ -877,7 +889,7 @@ Module embedding. (* embedding *)
 (* embedding.injectivity *)
 Theorem injectivity
   : forall {m : Bin0} {n : Bin0},
-      from_b0 m = from_b0 n -> m = n.
+      convert.from.b0 m = convert.from.b0 n -> m = n.
 Proof.
   intros m n e.
   match &m with | | p end; match &n with | | q end.
@@ -915,12 +927,12 @@ Theorem additivity
       negate (x + y) = negate x + negate y.
 Proof.
   intros x y.
-  lemma f : to_integer (negate (&x + &y)) = to_integer (negate &x + negate &y).
+  lemma f : convert.into.integer (negate (&x + &y)) = convert.into.integer (negate &x + negate &y).
   {
     leibniz (conversion.negation (&x + &y)), (conversion.addition &x &y),
             (conversion.addition (negate &x) (negate &y)),
             (conversion.negation &x), (conversion.negation &y) in |- *.
-    ipso (Integer.negation.additivity (to_integer &x) (to_integer &y)).
+    ipso (Integer.negation.additivity (convert.into.integer &x) (convert.into.integer &y)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -935,12 +947,12 @@ Theorem associativity
       (x + y) + z = x + (y + z).
 Proof.
   intros x y z.
-  lemma f : to_integer ((&x + &y) + &z) = to_integer (&x + (&y + &z)).
+  lemma f : convert.into.integer ((&x + &y) + &z) = convert.into.integer (&x + (&y + &z)).
   {
     leibniz (conversion.addition (&x + &y) &z), (conversion.addition &x &y),
             (conversion.addition &x (&y + &z)), (conversion.addition &y &z) in |- *.
     ipso (Integer.addition.associativity
-            (to_integer &x) (to_integer &y) (to_integer &z)).
+            (convert.into.integer &x) (convert.into.integer &y) (convert.into.integer &z)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -950,10 +962,10 @@ Theorem commutativity
   : forall (x : SignedBin) (y : SignedBin), x + y = y + x.
 Proof.
   intros x y.
-  lemma f : to_integer (&x + &y) = to_integer (&y + &x).
+  lemma f : convert.into.integer (&x + &y) = convert.into.integer (&y + &x).
   {
     leibniz (conversion.addition &x &y), (conversion.addition &y &x) in |- *.
-    ipso (Integer.addition.commutativity (to_integer &x) (to_integer &y)).
+    ipso (Integer.addition.commutativity (convert.into.integer &x) (convert.into.integer &y)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -964,10 +976,10 @@ Module left. (* addition.left *)
 Theorem identity : forall (x : SignedBin), 0 + x = x.
 Proof.
   intro x.
-  lemma f : to_integer (0 + &x) = to_integer &x.
+  lemma f : convert.into.integer (0 + &x) = convert.into.integer &x.
   {
     leibniz (conversion.addition 0 &x) in |- *.
-    ipso (Integer.addition.left.identity (to_integer &x)).
+    ipso (Integer.addition.left.identity (convert.into.integer &x)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -976,10 +988,10 @@ Qed.
 Theorem inverse : forall (x : SignedBin), negate x + x = 0.
 Proof.
   intro x.
-  lemma f : to_integer (negate &x + &x) = to_integer 0.
+  lemma f : convert.into.integer (negate &x + &x) = convert.into.integer 0.
   {
     leibniz (conversion.addition (negate &x) &x), (conversion.negation &x) in |- *.
-    ipso (Integer.addition.left.inverse (to_integer &x)).
+    ipso (Integer.addition.left.inverse (convert.into.integer &x)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -990,11 +1002,11 @@ Theorem cancellation
       x + y = x + z -> y = z.
 Proof.
   intros x y z e.
-  let proof f := congru to_integer, &e.
+  let proof f := congru convert.into.integer, &e.
   leibniz (conversion.addition &x &y), (conversion.addition &x &z) in &f.
   ipso (conversion.injectivity
           (@Integer.addition.left.cancellation
-            (to_integer &x) (to_integer &y) (to_integer &z) &f)).
+            (convert.into.integer &x) (convert.into.integer &y) (convert.into.integer &z) &f)).
 Qed.
 
 End left. (* addition.left *)
@@ -1005,10 +1017,10 @@ Module right. (* addition.right *)
 Theorem identity : forall (x : SignedBin), x + 0 = x.
 Proof.
   intro x.
-  lemma f : to_integer (&x + 0) = to_integer &x.
+  lemma f : convert.into.integer (&x + 0) = convert.into.integer &x.
   {
     leibniz (conversion.addition &x 0) in |- *.
-    ipso (Integer.addition.right.identity (to_integer &x)).
+    ipso (Integer.addition.right.identity (convert.into.integer &x)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -1017,10 +1029,10 @@ Qed.
 Theorem inverse : forall (x : SignedBin), x + negate x = 0.
 Proof.
   intro x.
-  lemma f : to_integer (&x + negate &x) = to_integer 0.
+  lemma f : convert.into.integer (&x + negate &x) = convert.into.integer 0.
   {
     leibniz (conversion.addition &x (negate &x)), (conversion.negation &x) in |- *.
-    ipso (Integer.addition.right.inverse (to_integer &x)).
+    ipso (Integer.addition.right.inverse (convert.into.integer &x)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -1031,11 +1043,11 @@ Theorem cancellation
       x + y = z + y -> x = z.
 Proof.
   intros x y z e.
-  let proof f := congru to_integer, &e.
+  let proof f := congru convert.into.integer, &e.
   leibniz (conversion.addition &x &y), (conversion.addition &z &y) in &f.
   ipso (conversion.injectivity
           (@Integer.addition.right.cancellation
-            (to_integer &x) (to_integer &z) (to_integer &y) &f)).
+            (convert.into.integer &x) (convert.into.integer &z) (convert.into.integer &y) &f)).
 Qed.
 
 End right. (* addition.right *)
@@ -1097,7 +1109,7 @@ Proof.
   intros x y z h.
   let proof g := modus aequans (conversion.order &y &z), &h.
   let proof s :=
-    Integer.addition.order.strict.monotonicity (to_integer &x) (to_integer &y) (to_integer &z) &g.
+    Integer.addition.order.strict.monotonicity (convert.into.integer &x) (convert.into.integer &y) (convert.into.integer &z) &g.
   leibniz <- (conversion.addition &x &y), <- (conversion.addition &x &z) in &s.
   ipso (modus aequans (conversion.order (&x + &y) (&x + &z)), &s).
 Qed.
@@ -1232,7 +1244,7 @@ Proof.
   simpl (~ _) in |- *.
   intro x.
   intro h.
-  ex (Integer.order.strict.irreflexivity (to_integer &x)
+  ex (Integer.order.strict.irreflexivity (convert.into.integer &x)
         (modus aequans (conversion.order &x &x), &h)) quodlibet.
 Qed.
 
@@ -1390,7 +1402,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* A difference [k] is [1] or [1] plus another, read off [Bin.to_nat k];
+(* A difference [k] is [1] or [1] plus another, read off [Bin.convert.into.nat k];
  * [1] gives [x + 1 = y], [1 + j] gives [(x + 1) + j = y].
  *)
 (* order.increment.specification *)
@@ -1404,23 +1416,23 @@ Proof.
     lemma split
       : k = Bin.One \/ forsome (j : Bin), k = (Bin.One + j)%b.
     {
-      match (Bin.to_nat &k) with | One | Successor n end |- t.
-      - lemma f : Bin.to_nat k = Bin.to_nat Bin.One.
+      match (Bin.convert.into.nat &k) with | One | Successor n end |- t.
+      - lemma f : Bin.convert.into.nat k = Bin.convert.into.nat Bin.One.
         {
           ipso &t.
         }
         ipso (disjoin (Bin.conversion.injectivity &f), _).
-      - lemma f : Bin.to_nat k = Bin.to_nat (Bin.One + Bin.from_nat n)%b.
+      - lemma f : Bin.convert.into.nat k = Bin.convert.into.nat (Bin.One + Bin.convert.from.nat n)%b.
         {
           leibniz
-            (Bin.conversion.addition Bin.One (Bin.from_nat &n)),
+            (Bin.conversion.addition Bin.One (Bin.convert.from.nat &n)),
             (Bin.conversion.retraction &n)
             in |- *.
           ipso &t.
         }
         lemma witness : forsome (j : Bin), k = (Bin.One + j)%b.
         {
-          exists (Bin.from_nat &n).
+          exists (Bin.convert.from.nat &n).
           ipso (Bin.conversion.injectivity &f).
         }
         ipso (disjoin _, &witness).
@@ -1507,19 +1519,19 @@ Qed.
 
 Module embedding. (* order.embedding *)
 
-(* Both orders are a positive difference added, and [from_b0]
+(* Both orders are a positive difference added, and [convert.from.b0]
  * carries a sum with a positive [k] to the same sum, case by case.
  *)
 (* order.embedding.preservation *)
 Theorem preservation
   : forall (m : Bin0) (n : Bin0),
-      (m < n)%b0 <-> from_b0 m < from_b0 n.
+      (m < n)%b0 <-> convert.from.b0 m < convert.from.b0 n.
 Proof.
   intros m n.
   lemma additivity
     : forall (a : Bin0) (k : Bin),
-        from_b0 (a + Bin0.Positive k)%b0
-        = from_b0 a + (+ k).
+        convert.from.b0 (a + Bin0.Positive k)%b0
+        = convert.from.b0 a + (+ k).
   {
     intros a k.
     match &a with | | p end; simpl add in |- *; simpl in |- *; quod idem est.
@@ -1542,7 +1554,7 @@ Proof.
 Qed.
 
 (* order.embedding.nonnegativity *)
-Theorem nonnegativity : forall (n : Bin0), 0 <= from_b0 n.
+Theorem nonnegativity : forall (n : Bin0), 0 <= convert.from.b0 n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -1569,10 +1581,10 @@ Theorem commutativity
   : forall (x : SignedBin) (y : SignedBin), x * y = y * x.
 Proof.
   intros x y.
-  lemma f : to_integer (&x * &y) = to_integer (&y * &x).
+  lemma f : convert.into.integer (&x * &y) = convert.into.integer (&y * &x).
   {
     leibniz (conversion.multiplication &x &y), (conversion.multiplication &y &x) in |- *.
-    ipso (Integer.multiplication.commutativity (to_integer &x) (to_integer &y)).
+    ipso (Integer.multiplication.commutativity (convert.into.integer &x) (convert.into.integer &y)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -1583,13 +1595,13 @@ Theorem associativity
       (x * y) * z = x * (y * z).
 Proof.
   intros x y z.
-  lemma f : to_integer ((&x * &y) * &z) = to_integer (&x * (&y * &z)).
+  lemma f : convert.into.integer ((&x * &y) * &z) = convert.into.integer (&x * (&y * &z)).
   {
     leibniz (conversion.multiplication (&x * &y) &z), (conversion.multiplication &x &y),
             (conversion.multiplication &x (&y * &z)), (conversion.multiplication &y &z)
       in |- *.
     ipso (Integer.multiplication.associativity
-            (to_integer &x) (to_integer &y) (to_integer &z)).
+            (convert.into.integer &x) (convert.into.integer &y) (convert.into.integer &z)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -1599,23 +1611,23 @@ Theorem identity
   : forall (x : SignedBin), ((+ Bin.One) * x = x) /\ (x * (+ Bin.One) = x).
 Proof.
   intro x.
-  lemma one : to_integer (+ Bin.One) = Nat.One.
+  lemma one : convert.into.integer (+ Bin.One) = Nat.One.
   {
     simpl in |- *.
     quod idem est.
   }
-  let proof i := Integer.multiplication.identity (to_integer &x).
+  let proof i := Integer.multiplication.identity (convert.into.integer &x).
   match &i with | l r end.
   divide et impera.
   -
-    lemma f : to_integer ((+ Bin.One) * &x) = to_integer &x.
+    lemma f : convert.into.integer ((+ Bin.One) * &x) = convert.into.integer &x.
     {
       leibniz (conversion.multiplication (+ Bin.One) &x), &one in |- *.
       ipso &l.
     }
     ipso (conversion.injectivity &f).
   -
-    lemma f : to_integer (&x * (+ Bin.One)) = to_integer &x.
+    lemma f : convert.into.integer (&x * (+ Bin.One)) = convert.into.integer &x.
     {
       leibniz (conversion.multiplication &x (+ Bin.One)), &one in |- *.
       ipso &r.
@@ -1647,11 +1659,11 @@ Theorem addition
 Proof.
   intros x y z.
   let proof d := Integer.multiplication.distributivity.over.addition
-                  (to_integer &x) (to_integer &y) (to_integer &z).
+                  (convert.into.integer &x) (convert.into.integer &y) (convert.into.integer &z).
   match &d with | l r end.
   divide et impera.
   -
-    lemma f : to_integer (&x * (&y + &z)) = to_integer ((&x * &y) + (&x * &z)).
+    lemma f : convert.into.integer (&x * (&y + &z)) = convert.into.integer ((&x * &y) + (&x * &z)).
     {
       leibniz (conversion.multiplication &x (&y + &z)), (conversion.addition &y &z),
               (conversion.addition (&x * &y) (&x * &z)),
@@ -1660,7 +1672,7 @@ Proof.
     }
     ipso (conversion.injectivity &f).
   -
-    lemma f : to_integer ((&y + &z) * &x) = to_integer ((&y * &x) + (&z * &x)).
+    lemma f : convert.into.integer ((&y + &z) * &x) = convert.into.integer ((&y * &x) + (&z * &x)).
     {
       leibniz (conversion.multiplication (&y + &z) &x), (conversion.addition &y &z),
               (conversion.addition (&y * &x) (&z * &x)),
@@ -1680,16 +1692,16 @@ Theorem cancellation
       ~ (k = 0) -> k * x = k * y -> x = y.
 Proof.
   intros k x y n e.
-  lemma m : ~ (to_integer &k = Integer.Zero).
+  lemma m : ~ (convert.into.integer &k = Integer.Zero).
   {
     intro z.
-    let proof z : to_integer &k = to_integer 0 := &z.
+    let proof z : convert.into.integer &k = convert.into.integer 0 := &z.
     ipso (&n (conversion.injectivity &z)).
   }
-  let proof f := congru to_integer, &e.
+  let proof f := congru convert.into.integer, &e.
   leibniz (conversion.multiplication &k &x), (conversion.multiplication &k &y) in &f.
   ipso (conversion.injectivity
-          (Integer.multiplication.cancellation (to_integer &k) (to_integer &x) (to_integer &y)
+          (Integer.multiplication.cancellation (convert.into.integer &k) (convert.into.integer &x) (convert.into.integer &y)
             &m &f)).
 Qed.
 
@@ -1708,7 +1720,7 @@ Module left. (* multiplication.left *)
 Theorem negation : forall (x : SignedBin) (y : SignedBin), negate x * y = negate (x * y).
 Proof.
   intros x y.
-  lemma facto : to_integer (negate x * y) = to_integer (negate (x * y)).
+  lemma facto : convert.into.integer (negate x * y) = convert.into.integer (negate (x * y)).
   {
     leibniz
       (conversion.multiplication (negate &x) &y),
@@ -1716,7 +1728,7 @@ Proof.
       (conversion.negation (&x * &y)),
       (conversion.multiplication &x &y)
       in |- *.
-    ipso (Integer.multiplication.left.negation (to_integer &x) (to_integer &y)).
+    ipso (Integer.multiplication.left.negation (convert.into.integer &x) (convert.into.integer &y)).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -1739,11 +1751,11 @@ Proof.
   }
   leibniz &positive in |- *.
   let proof g := modus aequans (conversion.order &x &y), &h.
-  lemma image : (to_integer ((+ q) * x)%b_signed < to_integer ((+ q) * y)%b_signed)%z.
+  lemma image : (convert.into.integer ((+ q) * x)%b_signed < convert.into.integer ((+ q) * y)%b_signed)%z.
   {
     leibniz (conversion.multiplication (+ &q) &x), (conversion.multiplication (+ &q) &y) in |- *.
     ipso (Integer.multiplication.left.order.strict.monotonicity
-            (Bin.to_nat &q) (to_integer &x) (to_integer &y) &g).
+            (Bin.convert.into.nat &q) (convert.into.integer &x) (convert.into.integer &y) &g).
   }
   ipso (modus aequans (conversion.order ((+ &q) * &x) ((+ &q) * &y)), &image).
 Qed.
@@ -1860,7 +1872,7 @@ Proof.
   -
     simpl divide, abs in |- *.
     match (p /. &d)%b0 with | | k end;
-      simpl from_b0, negate in |- *; quod idem est.
+      simpl convert.from.b0, negate in |- *; quod idem est.
   -
     simpl divide, abs in |- *.
     simpl Bin0.divide, Bin0.div in |- *.
@@ -1869,7 +1881,7 @@ Proof.
   -
     simpl divide, abs in |- *.
     match (p /. &d)%b0 with | | k end;
-      simpl from_b0 in |- *; quod idem est.
+      simpl convert.from.b0 in |- *; quod idem est.
 Qed.
 
 (* division.invariance *)
@@ -1878,17 +1890,17 @@ Theorem invariance
       ((+ k) * x) /. (k * d)%b = x /. d.
 Proof.
   intros x d k.
-  lemma positive : to_integer (+ &k) = Bin.to_nat &k.
+  lemma positive : convert.into.integer (+ &k) = Bin.convert.into.nat &k.
   {
     simpl in |- *.
     quod idem est.
   }
-  lemma f : to_integer (((+ &k) * &x) /. (&k * &d)%b) = to_integer (&x /. &d).
+  lemma f : convert.into.integer (((+ &k) * &x) /. (&k * &d)%b) = convert.into.integer (&x /. &d).
   {
     leibniz (conversion.division ((+ &k) * &x) (&k * &d)%b),
       (conversion.multiplication (+ &k) &x), (Bin.conversion.multiplication &k &d),
       (conversion.division &x &d), &positive in |- *.
-    ipso (Integer.division.invariance (to_integer &x) (Bin.to_nat &d) (Bin.to_nat &k)).
+    ipso (Integer.division.invariance (convert.into.integer &x) (Bin.convert.into.nat &d) (Bin.convert.into.nat &k)).
   }
   ipso (conversion.injectivity &f).
 Qed.
@@ -1904,7 +1916,7 @@ Theorem antisymmetry
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y), (conversion.comparison &y &x) in |- *.
-  ipso (Integer.comparison.antisymmetry (to_integer &x) (to_integer &y)).
+  ipso (Integer.comparison.antisymmetry (convert.into.integer &x) (convert.into.integer &y)).
 Qed.
 
 (* comparison.specification *)
@@ -1914,7 +1926,7 @@ Theorem specification
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y) in |- *.
-  let proof s := Integer.comparison.specification (to_integer &x) (to_integer &y).
+  let proof s := Integer.comparison.specification (convert.into.integer &x) (convert.into.integer &y).
   match &s with | strict equality end.
   divide et impera.
   -
@@ -1932,7 +1944,7 @@ Proof.
       ipso (conversion.injectivity (modus aequans &equality, &c)).
     +
       intro e.
-      ipso (modus aequans &equality, (congru to_integer, &e)).
+      ipso (modus aequans &equality, (congru convert.into.integer, &e)).
 Qed.
 
 (* Adding [z] on the left keeps each of the three answers: [<] by
@@ -2077,12 +2089,12 @@ Abbreviation SignedBin := SignedBin.T.
 Export (notations) SignedBin.
 
 (* What makes the minus of a negative literal parse. [Numeral.Signed] lets
- * [from_numeral] *receive* a sign, but it does not put one in the grammar:
+ * [convert.from.numeral] *receive* a sign, but it does not put one in the grammar:
  * with the prelude off nothing makes [-1011] a term, and without this line
  * [(-1011)%b_signed] is a syntax error at the [-]. Declared outside the module, where
  * it does not collide with the [Local] [- p] for [Negative], and scoped, so
  * [-] keeps whatever else it means elsewhere. Under [only parsing] a negative
- * value still prints as [(-1011)%b_signed], that coming from [to_numeral] below.
+ * value still prints as [(-1011)%b_signed], that coming from [convert.into.numeral] below.
  *)
 Notation "- x" := (SignedBin.negate x)
   (at level 35, right associativity, only parsing)
@@ -2092,18 +2104,18 @@ Notation "- x" := (SignedBin.negate x)
  * for eleven and [(-1011)%b_signed] for minus eleven, and a closed one prints that
  * way; a literal with any other digit is refused.
  *)
-Number Notation SignedBin.T SignedBin.from_numeral SignedBin.to_numeral
+Number Notation SignedBin.T SignedBin.convert.from.numeral SignedBin.convert.into.numeral
   : jw_signed_bin_scope.
 
 (* A [Bin] stands wherever a [SignedBin] is expected, read as its [Positive],
- * and a [Bin0] through [from_b0]; both are printed where
+ * and a [Bin0] through [convert.from.b0]; both are printed where
  * they happened. The direct [Bin >-> SignedBin] and the indirect one through
  * [Bin0] give the same term, as [Nat]'s two paths into [Integer] do.
  *)
 Coercion SignedBin.Positive : Bin >-> SignedBin.
-Coercion SignedBin.from_b0 : Bin0 >-> SignedBin.
+Coercion SignedBin.convert.from.b0 : Bin0 >-> SignedBin.
 Add Printing Coercion SignedBin.Positive.
-Add Printing Coercion SignedBin.from_b0.
+Add Printing Coercion SignedBin.convert.from.b0.
 
 (* [<] is not well founded on a signed type, there being no least value, so
  * the descent is on the magnitude: [abs] lands in [Bin0], where [<]

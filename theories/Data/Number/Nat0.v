@@ -194,31 +194,43 @@ Definition sub := fun (m : Nat0) (n : Nat0) .
   | false => None
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The conversion down to [Nat], which has no zero: [None] at [0]. *)
 (* [Nat0 -> Option Nat] *)
-Definition to_nat := fun (n : Nat0) .
+Definition nat := fun (n : Nat0) .
   match n with
   | 0   => None
   | + p => Some p
   end.
 
+(* [n] as a literal, in decimal. *)
+(* [Nat0 -> Numeral.Unsigned] *)
+Definition numeral := fun (n : Nat0) .
+  match n with
+  | 0   => Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End)
+  | + p => Nat.convert.into.numeral p
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* The number a literal spells, in decimal or hexadecimal: what [Nat] reads,
  * and [0] where it reads none.
  *)
 (* [Numeral.Unsigned -> Nat0] *)
-Definition from_numeral := fun (u : Numeral.Unsigned) .
-  match Nat.from_numeral u with
+Definition numeral := fun (u : Numeral.Unsigned) .
+  match Nat.convert.from.numeral u with
   | Some p => + p
   | None   => 0
   end.
 
-(* [n] as a literal, in decimal. *)
-(* [Nat0 -> Numeral.Unsigned] *)
-Definition to_numeral := fun (n : Nat0) .
-  match n with
-  | 0   => Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End)
-  | + p => Nat.to_numeral p
-  end.
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* Euclidean division of a positive by a positive, by walking the dividend
  * down: each step adds one to the remainder, and the quotient goes up when
@@ -3531,24 +3543,24 @@ Module nat. (* narrowing.nat *)
 
 (* narrowing.nat.retraction *)
 Theorem retraction
-  : forall (p : Nat), to_nat (+ p) = Some p.
+  : forall (p : Nat), convert.into.nat (+ p) = Some p.
 Proof.
   intro p.
-  simpl to_nat in |- *.
+  simpl convert.into.nat in |- *.
   quod idem est.
 Qed.
 
 (* narrowing.nat.specification *)
 Theorem specification
-  : forall (n : Nat0) (p : Nat), to_nat n = Some p <-> n = + p.
+  : forall (n : Nat0) (p : Nat), convert.into.nat n = Some p <-> n = + p.
 Proof.
   intros n p.
   divide et impera.
   - intro e.
     match n with | Zero | Positive q end.
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       ex e quodlibet.
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       let proof f := Option.some.injectivity e.
       leibniz f in |- *.
       quod idem est.
@@ -3559,18 +3571,18 @@ Qed.
 
 (* narrowing.nat.failure *)
 Theorem failure
-  : forall (n : Nat0), to_nat n = None <-> n = 0.
+  : forall (n : Nat0), convert.into.nat n = None <-> n = 0.
 Proof.
   intro n.
   divide et impera.
   - intro e.
     match n with | Zero | Positive q end.
     + quod idem est.
-    + simpl to_nat in e.
+    + simpl convert.into.nat in e.
       ex e quodlibet.
   - intro e.
     leibniz e in |- *.
-    simpl to_nat in |- *.
+    simpl convert.into.nat in |- *.
     quod idem est.
 Qed.
 
@@ -3586,10 +3598,10 @@ Export (notations) Nat0.
 
 (* A number of the type is written in decimal or hexadecimal under its scope,
  * [3%n0] or [0x1F%n0], and a closed one prints in decimal. One of 5000 or
- * more stays the call [Nat0.from_numeral] on its digits, not 5000 ctors,
+ * more stays the call [Nat0.convert.from.numeral] on its digits, not 5000 ctors,
  * until something computes it.
  *)
-Number Notation Nat0.T Nat0.from_numeral Nat0.to_numeral (abstract after 5000)
+Number Notation Nat0.T Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
   : jw_nat0_scope.
 
 (* Where a [Nat0] is expected, a literal or a notation reads in this scope

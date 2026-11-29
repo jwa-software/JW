@@ -198,23 +198,6 @@ Definition decimal_value := fun (d : Numeral.Decimal.Digits) .
   | Numeral.Decimal.Digits.Nine _  => Some (S (S (S (S (S (S (S (S 1))))))))
   end.
 
-(* [acc] with the decimal digits [d] appended, most significant first. *)
-(* [Option Nat -> Numeral.Decimal.Digits -> Option Nat] *)
-Fixpoint from_decimal (acc : Option Nat) (d : Numeral.Decimal.Digits) : Option Nat :=
-  match d with
-  | Numeral.Decimal.Digits.End      => acc
-  | Numeral.Decimal.Digits.Zero d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.One d'   => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Two d'   => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Three d' => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Four d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Five d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Six d'   => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Seven d' => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Eight d' => from_decimal (append_digit ten acc (decimal_value d)) d'
-  | Numeral.Decimal.Digits.Nine d'  => from_decimal (append_digit ten acc (decimal_value d)) d'
-  end.
-
 (* The value of the leading digit of [h], [None] for 0 and for no digit. *)
 (* [Numeral.Hexadecimal.Digits -> Option Nat] *)
 Definition hexadecimal_value := fun (h : Numeral.Hexadecimal.Digits) .
@@ -236,55 +219,6 @@ Definition hexadecimal_value := fun (h : Numeral.Hexadecimal.Digits) .
   | Numeral.Hexadecimal.Digits.Thirteen _ => Some (S (S (S ten)))
   | Numeral.Hexadecimal.Digits.Fourteen _ => Some (S (S (S (S ten))))
   | Numeral.Hexadecimal.Digits.Fifteen _  => Some (S (S (S (S (S ten)))))
-  end.
-
-(* [n] with the hexadecimal digits [h] appended, most significant first. *)
-(* [Option Nat -> Numeral.Hexadecimal.Digits -> Option Nat] *)
-Fixpoint from_hexadecimal (n : Option Nat) (h : Numeral.Hexadecimal.Digits) : Option Nat :=
-  match h with
-  | Numeral.Hexadecimal.Digits.End         => n
-  | Numeral.Hexadecimal.Digits.Zero h'     =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.One h'      =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Two h'      =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Three h'    =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Four h'     =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Five h'     =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Six h'      =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Seven h'    =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Eight h'    =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Nine h'     =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Ten h'      =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Eleven h'   =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Twelve h'   =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Thirteen h' =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Fourteen h' =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
-      from_hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
-  end.
-
-(* The number a literal spells, in decimal or hexadecimal; [None] for 0,
- * which is no [Nat].
- *)
-(* [Numeral.Unsigned -> Option Nat] *)
-Definition from_numeral := fun (u : Numeral.Unsigned) .
-  match u with
-  | Numeral.Unsigned.Decimal d     => from_decimal None d
-  | Numeral.Unsigned.Hexadecimal h => from_hexadecimal None h
   end.
 
 (* [d] with every digit 0, the same length. *)
@@ -354,15 +288,19 @@ Fixpoint next_digits (d : Numeral.Decimal.Digits) : Option Numeral.Decimal.Digit
       end
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The decimal digits of [n], counted up from 1: [Nat] has no division by
  * ten to take them apart.
  *)
 (* [Nat -> Numeral.Decimal.Digits] *)
-Fixpoint to_digits (n : Nat) : Numeral.Decimal.Digits :=
+Fixpoint digits (n : Nat) : Numeral.Decimal.Digits :=
   match n with
   | 1    => Numeral.Decimal.Digits.One Numeral.Decimal.Digits.End
   | S n' =>
-      let d := to_digits n' in
+      let d := digits n' in
       match next_digits d with
       | Some e => e
       | None   => Numeral.Decimal.Digits.One (zeros d)
@@ -371,7 +309,81 @@ Fixpoint to_digits (n : Nat) : Numeral.Decimal.Digits :=
 
 (* [n] as a literal, in decimal. *)
 (* [Nat -> Numeral.Unsigned] *)
-Definition to_numeral := fun (n : Nat) . Numeral.Unsigned.Decimal (to_digits n).
+Definition numeral := fun (n : Nat) . Numeral.Unsigned.Decimal (convert.into.digits n).
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* [acc] with the decimal digits [d] appended, most significant first. *)
+(* [Option Nat -> Numeral.Decimal.Digits -> Option Nat] *)
+Fixpoint decimal (acc : Option Nat) (d : Numeral.Decimal.Digits) : Option Nat :=
+  match d with
+  | Numeral.Decimal.Digits.End      => acc
+  | Numeral.Decimal.Digits.Zero d'  => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.One d'   => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Two d'   => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Three d' => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Four d'  => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Five d'  => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Six d'   => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Seven d' => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Eight d' => decimal (append_digit ten acc (decimal_value d)) d'
+  | Numeral.Decimal.Digits.Nine d'  => decimal (append_digit ten acc (decimal_value d)) d'
+  end.
+
+(* [n] with the hexadecimal digits [h] appended, most significant first. *)
+(* [Option Nat -> Numeral.Hexadecimal.Digits -> Option Nat] *)
+Fixpoint hexadecimal (n : Option Nat) (h : Numeral.Hexadecimal.Digits) : Option Nat :=
+  match h with
+  | Numeral.Hexadecimal.Digits.End         => n
+  | Numeral.Hexadecimal.Digits.Zero h'     =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.One h'      =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Two h'      =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Three h'    =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Four h'     =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Five h'     =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Six h'      =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Seven h'    =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Eight h'    =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Nine h'     =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Ten h'      =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+  end.
+
+(* The number a literal spells, in decimal or hexadecimal; [None] for 0,
+ * which is no [Nat].
+ *)
+(* [Numeral.Unsigned -> Option Nat] *)
+Definition numeral := fun (u : Numeral.Unsigned) .
+  match u with
+  | Numeral.Unsigned.Decimal d     => convert.from.decimal None d
+  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal None h
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 Module successor. (* successor *)
 
@@ -1560,7 +1572,7 @@ Export (notations) Nat.
  * literal is built in full, one ctor per unit, so one of 5000 or more draws a
  * warning.
  *)
-Number Notation Nat.T Nat.from_numeral Nat.to_numeral (warning after 5000)
+Number Notation Nat.T Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
   : jw_nat_scope.
 
 (* Where a [Nat] is expected, a literal or a notation reads in this scope
