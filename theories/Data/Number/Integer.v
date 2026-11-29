@@ -1120,8 +1120,8 @@ Proof.
   - ipso (addition.right.inverse n).
 Qed.
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (m : Integer) (n : Integer) (k : Integer),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
@@ -1571,7 +1571,7 @@ Proof.
   intros k m n nonzero e.
   match k with | p | | p end.
   - match m with | a | | a end; match n with | b | | b end; simpl in e.
-    + match (Nat.multiplication.cancellation p a b) with | cancel _ end.
+    + match (Nat.multiplication.cancellativity p a b) with | cancel _ end.
       leibniz (cancel (magnitude.positive.injectivity e)) in |- *.
       quod idem est.
     + ex e quodlibet.
@@ -1581,14 +1581,14 @@ Proof.
     + ex e quodlibet.
     + ex e quodlibet.
     + ex e quodlibet.
-    + match (Nat.multiplication.cancellation p a b) with | cancel _ end.
+    + match (Nat.multiplication.cancellativity p a b) with | cancel _ end.
       leibniz (cancel (magnitude.negative.injectivity e)) in |- *.
       quod idem est.
   - simpl (~ _) in nonzero.
     modus ponens nonzero, (refl 0) |- f.
     ex f quodlibet.
   - match m with | a | | a end; match n with | b | | b end; simpl in e.
-    + match (Nat.multiplication.cancellation p a b) with | cancel _ end.
+    + match (Nat.multiplication.cancellativity p a b) with | cancel _ end.
       leibniz (cancel (magnitude.negative.injectivity e)) in |- *.
       quod idem est.
     + ex e quodlibet.
@@ -1598,7 +1598,7 @@ Proof.
     + ex e quodlibet.
     + ex e quodlibet.
     + ex e quodlibet.
-    + match (Nat.multiplication.cancellation p a b) with | cancel _ end.
+    + match (Nat.multiplication.cancellativity p a b) with | cancel _ end.
       leibniz (cancel (magnitude.positive.injectivity e)) in |- *.
       quod idem est.
 Qed.
@@ -2413,7 +2413,7 @@ Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
    ; Monoid.identity := Integer.addition.identity |}.
 
 Instance Integer_add_cancellative : Cancellative Integer.add :=
-  {| Cancellative.cancellation := Integer.addition.cancellation |}.
+  {| Cancellative.cancellativity := Integer.addition.cancellativity |}.
 
 Instance Integer_add_commutative : Commutative Integer.add :=
   {| Commutative.commutativity := Integer.addition.commutativity |}.

@@ -633,8 +633,8 @@ End order. (* addition.right.order *)
 
 End right. (* addition.right *)
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (m : Nat0) (n : Nat0) (k : Nat0),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
@@ -3391,7 +3391,7 @@ Proof.
   end.
   let proof chain := trans dist, (symm unit).
   match (Nat
-    .multiplication.cancellation
+    .multiplication.cancellativity
         (gcd.nat a q)
         (gcd.nat
             (a /. (gcd.nat a q))
@@ -3634,7 +3634,7 @@ Instance Nat0_add_monoid
 
 Instance Nat0_add_cancellative
   : Cancellative Nat0.add := {|
-    Cancellative.cancellation := Nat0.addition.cancellation
+    Cancellative.cancellativity := Nat0.addition.cancellativity
   |}.
 
 Instance Nat0_mul_monoid

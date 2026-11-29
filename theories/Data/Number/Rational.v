@@ -1257,8 +1257,8 @@ Proof.
   - ipso (addition.right.inverse x).
 Qed.
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (m : Rational) (n : Rational) (k : Rational),
       (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
@@ -2337,7 +2337,7 @@ Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
    ; Monoid.identity := Rational.addition.identity |}.
 
 Instance Rational_add_cancellative : Cancellative Rational.add :=
-  {| Cancellative.cancellation := Rational.addition.cancellation |}.
+  {| Cancellative.cancellativity := Rational.addition.cancellativity |}.
 
 Instance Rational_add_commutative : Commutative Rational.add :=
   {| Commutative.commutativity := Rational.addition.commutativity |}.

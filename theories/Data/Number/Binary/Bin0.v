@@ -1875,13 +1875,13 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (m : Bin0) (n : Bin0) (k : Bin0),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
   intros m n k.
-  let proof c := Nat0.addition.cancellation
+  let proof c := Nat0.addition.cancellativity
                   (convert.into.nat0 &m) (convert.into.nat0 &n) (convert.into.nat0 &k).
   match &c with | l r end.
   divide et impera.
@@ -1983,13 +1983,13 @@ Theorem cancellation
   : forall (k : Bin0) (m : Bin0) (n : Bin0), k + m <= k + n -> m <= n.
 Proof.
   intros k m n h.
-  match (addition.cancellation &k &m &n) with | cancel _ end.
+  match (addition.cancellativity &k &m &n) with | cancel _ end.
   match &h with | same | smaller end.
   - ipso (disjoin (&cancel &same), _).
   - simpl LessThan in &smaller.
     match &smaller with | j e end.
     leibniz (addition.associativity &k &m (+ &j)) in &e.
-    match (addition.cancellation &k (&m + (+ &j)) &n) with | shifted _ end.
+    match (addition.cancellativity &k (&m + (+ &j)) &n) with | shifted _ end.
     lemma facto : m < n.
     {
       simpl LessThan in |- *.
@@ -2283,7 +2283,7 @@ Proof.
   intros n h.
   let proof s := order.succession &n (+ Bin.One) &h.
   let proof g := addition.right.order.extensivity &n (+ Bin.One).
-  match (addition.cancellation &n (+ Bin.One) 0) with | _ cancel end.
+  match (addition.cancellativity &n (+ Bin.One) 0) with | _ cancel end.
   match &s with | same | smaller end.
   - ipso (&cancel &same).
   - match &g with | same | larger end.
@@ -3995,7 +3995,7 @@ Instance Bin0_add_monoid
 
 Instance Bin0_add_cancellative
   : Cancellative Bin0.add := {|
-    Cancellative.cancellation := Bin0.addition.cancellation
+    Cancellative.cancellativity := Bin0.addition.cancellativity
   |}.
 
 Instance Bin0_mul_monoid

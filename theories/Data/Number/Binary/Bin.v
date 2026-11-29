@@ -1313,13 +1313,13 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (a : Bin) (b : Bin) (c : Bin),
     (a + b = a + c -> b = c) /\ (a + b = c + b -> a = c).
 Proof.
   intros a b c.
-  let proof n := Nat.addition.cancellation (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
+  let proof n := Nat.addition.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
   match &n with | l r end.
   divide et impera.
   -
@@ -1385,13 +1385,13 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-(* multiplication.cancellation *)
-Theorem cancellation
+(* multiplication.cancellativity *)
+Theorem cancellativity
   : forall (a : Bin) (b : Bin) (c : Bin),
       (a * b = a * c -> b = c) /\ (a * b = c * b -> a = c).
 Proof.
   intros a b c.
-  let proof n := Nat.multiplication.cancellation (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
+  let proof n := Nat.multiplication.cancellativity (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c).
   match &n with | l r end.
   divide et impera.
   -
@@ -1685,11 +1685,11 @@ Instance Bin_add_semigroup
 
 Instance Bin_add_cancellative
   : Cancellative Bin.add :=
-  {| Cancellative.cancellation := Bin.addition.cancellation |}.
+  {| Cancellative.cancellativity := Bin.addition.cancellativity |}.
 
 Instance Bin_mul_cancellative
   : Cancellative Bin.mul :=
-  {| Cancellative.cancellation := Bin.multiplication.cancellation |}.
+  {| Cancellative.cancellativity := Bin.multiplication.cancellativity |}.
 
 Instance Bin_mul_monoid
   : Monoid Bin.mul Bin.One :=

@@ -620,8 +620,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* addition.cancellation *)
-Theorem cancellation
+(* addition.cancellativity *)
+Theorem cancellativity
   : forall (m : Nat) (n : Nat) (k : Nat),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
 Proof.
@@ -1063,8 +1063,8 @@ End over. (* multiplication.distributivity.over *)
 
 End distributivity. (* multiplication.distributivity *)
 
-(* multiplication.cancellation *)
-Theorem cancellation
+(* multiplication.cancellativity *)
+Theorem cancellativity
   : forall (m : Nat) (n : Nat) (k : Nat),
       (m * n = m * k -> n = k)
     /\ (m * n = k * n -> m = k).
@@ -1596,11 +1596,11 @@ Instance Nat_add_semigroup
 
 Instance Nat_add_cancellative
   : Cancellative Nat.add :=
-  {| Cancellative.cancellation := Nat.addition.cancellation |}.
+  {| Cancellative.cancellativity := Nat.addition.cancellativity |}.
 
 Instance Nat_mul_cancellative
   : Cancellative Nat.mul :=
-  {| Cancellative.cancellation := Nat.multiplication.cancellation |}.
+  {| Cancellative.cancellativity := Nat.multiplication.cancellativity |}.
 
 Instance Nat_mul_monoid
   : Monoid Nat.mul Nat.One :=
