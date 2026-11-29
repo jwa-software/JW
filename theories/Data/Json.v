@@ -204,6 +204,70 @@ Definition member := fun (name : Utf8Str) (j : Json) .
   | _             => None
   end.
 
+(* One step of a path: the member of an object with a name, or the element
+ * of an array at an index counted from 0.
+ *)
+Module Selector. (* Selector *)
+
+Inductive T : Type :=
+  | Name  : Utf8Str -> T
+  | Index : Nat0 -> T.
+
+Abbreviation Selector := T.
+
+(* [forall (P : Selector -> Prop),
+ *   (forall (name : Utf8Str), P (Name name)) -> (forall (index : Nat0), P (Index index)) ->
+ *   forall (s : Selector), P s]
+ *)
+Definition induction
+  : forall (P : Selector -> Prop),
+      (forall (name : Utf8Str), P (Selector.Name name)) ->
+      (forall (index : Nat0), P (Selector.Index index)) ->
+      forall (s : Selector), P s
+  := fun (P : Selector -> Prop)
+      (by_name : forall (name : Utf8Str), P (Selector.Name name))
+      (by_index : forall (index : Nat0), P (Selector.Index index))
+      (s : Selector) .
+      match s with
+      | Selector.Name name   => by_name name
+      | Selector.Index index => by_index index
+      end.
+
+End Selector. (* Selector *)
+
+Abbreviation Selector := Selector.T.
+
+(* A path from a value down to one of its parts, a selector per step. *)
+Abbreviation Path := (List Selector).
+
+(* The part one selector picks: a member by [member], an element by
+ * [List.nth]; [None] when the value has no such part.
+ *)
+(* [Selector -> Json -> Option Json] *)
+Definition child := fun (s : Selector) (j : Json) .
+  match s with
+  | Selector.Name name   => member name j
+  | Selector.Index index =>
+      match j with
+      | Json.Array l => List.nth l index
+      | _            => None
+      end
+  end.
+
+(* The part a path picks, one [child] per step; [None] as soon as a step
+ * finds nothing.
+ *)
+(* [Path -> Json -> Option Json] *)
+Fixpoint select (p : Path) (j : Json) : Option Json :=
+  match p with
+  | []      => Some j
+  | s :: p' =>
+      match child s j with
+      | Some k => select p' k
+      | None   => None
+      end
+  end.
+
 (* The same term, not the same value: a number in two forms differs from
  * itself, and so does an object from the same members in another order.
  *)
@@ -1462,6 +1526,74 @@ Proof.
 Qed.
 
 End member. (* member *)
+
+Module selection. (* selection *)
+
+(* selection.identity *)
+Theorem identity : forall (j : Json), select [] j = Some j.
+Proof.
+  intro j.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+Module composition. (* selection.composition *)
+
+Module over. (* selection.composition.over *)
+
+(* A path made of two selects what the second selects in what the first
+ * selects.
+ *)
+(* selection.composition.over.concatenation *)
+Theorem concatenation
+  : forall (p : Path) (q : Path) (j : Json),
+      select (p ++ q) j
+      = match select p j with
+        | Some k => select q k
+        | None   => None
+        end.
+Proof.
+  intros p q j.
+  extro &j.
+  match &p with | | s p' by IH end per List.induction.
+  - intro j.
+    simpl in |- *.
+    quod idem est.
+  - intro j.
+    simpl in |- *.
+    match (child &s &j) with | | k end.
+    + quod idem est.
+    + ipso (&IH &k).
+Qed.
+
+End over. (* selection.composition.over *)
+
+End composition. (* selection.composition *)
+
+(* selection.name *)
+Theorem name
+  : forall (n : Utf8Str) (j : Json), select (Selector.Name n :: []) j = member n j.
+Proof.
+  intros n j.
+  simpl select, child in |- *.
+  match (member &n &j) with | | k end.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+(* selection.index *)
+Theorem index
+  : forall (i : Nat0) (l : List Json),
+      select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
+Proof.
+  intros i l.
+  simpl select, child in |- *.
+  match (List.nth &l &i) with | | k end.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+End selection. (* selection *)
 
 Module test. (* test *)
 

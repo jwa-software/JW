@@ -1578,6 +1578,46 @@ Definition data_all_delivers_json_member_independence
       Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
   := Json.member.independence.
 
+Definition data_all_computes_json_select
+  : Json.select
+      (Json.Selector.Name "a"%u8 :: Json.Selector.Index 0%n0 :: [])%list data_all_delivers_json
+    = Some Json.Null
+    /\ Json.select
+        (Json.Selector.Name "a"%u8 :: Json.Selector.Index 3%n0 :: [])%list data_all_delivers_json
+      = Some (Json.String "b"%u8)
+    /\ Json.select (Json.Selector.Index 0%n0 :: [])%list data_all_delivers_json = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition data_all_delivers_json_selector_induction
+  : forall (P : Json.Selector -> Prop),
+      (forall (name : Utf8Str), P (Json.Selector.Name name)) ->
+      (forall (index : Nat0), P (Json.Selector.Index index)) ->
+      forall (s : Json.Selector), P s
+  := Json.Selector.induction.
+
+Definition data_all_delivers_json_selection_identity
+  : forall (j : Json), Json.select []%list j = Some j
+  := Json.selection.identity.
+
+Definition data_all_delivers_json_selection_composition_over_concatenation
+  : forall (p : Json.Path) (q : Json.Path) (j : Json),
+      Json.select (p ++ q)%list j
+      = match Json.select p j with
+        | Some k => Json.select q k
+        | None   => None
+        end
+  := Json.selection.composition.over.concatenation.
+
+Definition data_all_delivers_json_selection_name
+  : forall (n : Utf8Str) (j : Json),
+      Json.select (Json.Selector.Name n :: [])%list j = Json.member n j
+  := Json.selection.name.
+
+Definition data_all_delivers_json_selection_index
+  : forall (i : Nat0) (l : List Json),
+      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth l i
+  := Json.selection.index.
+
 Definition data_all_delivers_json_is_null_of_null
   : Json.is_null Json.Null = true
   := Identity.reflexivity _.
