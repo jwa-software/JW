@@ -75,21 +75,33 @@ Definition is_error := fun {A : Type} {E : Type} (r : Result A E) .
   | Result.Error _ => true
   end.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The value held, or [None] for an error, which is dropped. *)
 (* [forall {A : Type} {E : Type}, Result A E -> Option A] *)
-Definition to_option := fun {A : Type} {E : Type} (r : Result A E) .
+Definition option := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
   | Result.Ok a    => Some a
   | Result.Error _ => None
   end.
 
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* The value held, or the error [e] when there is none. *)
 (* [forall {A : Type} {E : Type}, E -> Option A -> Result A E] *)
-Definition from_option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
+Definition option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
   match o with
   | Some a => Result.Ok a
   | None   => Result.Error e
   end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* Both hold values that the first of [tester] passes, or both hold errors
  * that the second passes.
@@ -318,7 +330,7 @@ Module option. (* conversion.option *)
 
 (* conversion.option.retraction *)
 Theorem retraction
-  : forall {A : Type} {E : Type} (e : E) (o : Option A), to_option (from_option e o) = o.
+  : forall {A : Type} {E : Type} (e : E) (o : Option A), convert.into.option (convert.from.option e o) = o.
 Proof.
   intros A E e o.
   match &o with | | a end; simpl in |- *; quod idem est.
@@ -327,7 +339,7 @@ Qed.
 (* conversion.option.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E) (a : A),
-      to_option r = Some a <-> r = Result.Ok a.
+      convert.into.option r = Some a <-> r = Result.Ok a.
 Proof.
   intros A E r a.
   divide et impera.

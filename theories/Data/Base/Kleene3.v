@@ -83,24 +83,36 @@ Local Open Scope jw_kleene3_scope.
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
 
-(* The known values, [Bool.true] to [true] and [Bool.false] to [false]. *)
-(* [Bool -> Kleene3] *)
-Definition from_bool := fun (b : Bool) .
-  match b with
-  | Bool.true  => true
-  | Bool.false => false
-  end.
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
 
 (* The decision, when the value is known: the partial inverse of
- * [from_bool].
+ * [convert.from.bool].
  *)
 (* [Kleene3 -> Option Bool] *)
-Definition to_bool := fun (v : Kleene3) .
+Definition bool := fun (v : Kleene3) .
   match v with
   | true    => Some Bool.true
   | unknown => None
   | false   => Some Bool.false
   end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The known values, [Bool.true] to [true] and [Bool.false] to [false]. *)
+(* [Bool -> Kleene3] *)
+Definition bool := fun (b : Bool) .
+  match b with
+  | Bool.true  => true
+  | Bool.false => false
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* [Kleene3 -> Bool] *)
 Definition is_true := fun (v : Kleene3) .
@@ -773,7 +785,7 @@ End implication. (* implication *)
 Module conversion. (* conversion *)
 
 (* conversion.injectivity *)
-Theorem injectivity : forall {b1 : Bool} {b2 : Bool}, from_bool b1 = from_bool b2 -> b1 = b2.
+Theorem injectivity : forall {b1 : Bool} {b2 : Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
 Proof.
   intros b1 b2 e.
   match b1 with | | end; match b2 with | | end.
@@ -786,7 +798,7 @@ Proof.
 Qed.
 
 (* conversion.exclusion *)
-Theorem exclusion : forall (b : Bool), ~ (from_bool b = unknown).
+Theorem exclusion : forall (b : Bool), ~ (convert.from.bool b = unknown).
 Proof.
   intros b.
   simpl (~ _) in |- *.
@@ -795,7 +807,7 @@ Proof.
 Qed.
 
 (* conversion.negation *)
-Theorem negation : forall (b : Bool), from_bool (Bool.negate b) = ! from_bool b.
+Theorem negation : forall (b : Bool), convert.from.bool (Bool.negate b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
@@ -804,7 +816,7 @@ Qed.
 (* conversion.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
-      from_bool (Bool.and b1 b2) = from_bool b1 && from_bool b2.
+      convert.from.bool (Bool.and b1 b2) = convert.from.bool b1 && convert.from.bool b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -813,7 +825,7 @@ Qed.
 (* conversion.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
-      from_bool (Bool.or b1 b2) = from_bool b1 || from_bool b2.
+      convert.from.bool (Bool.or b1 b2) = convert.from.bool b1 || convert.from.bool b2.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
@@ -822,7 +834,7 @@ Qed.
 (* conversion.implication *)
 Theorem implication
   : forall (b1 : Bool) (b2 : Bool),
-      from_bool (Bool.or (Bool.negate b1) b2) = implies (from_bool b1) (from_bool b2).
+      convert.from.bool (Bool.or (Bool.negate b1) b2) = implies (convert.from.bool b1) (convert.from.bool b2).
 Proof.
   intros b1 b2.
   simpl implies in |- *.
@@ -832,7 +844,7 @@ Qed.
 Module truth. (* conversion.truth *)
 
 (* conversion.truth.specification *)
-Theorem specification : forall (b : Bool), from_bool b = true <-> b = Bool.true.
+Theorem specification : forall (b : Bool), convert.from.bool b = true <-> b = Bool.true.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; divide et impera; intro e.
@@ -847,7 +859,7 @@ End truth. (* conversion.truth *)
 Module falsity. (* conversion.falsity *)
 
 (* conversion.falsity.specification *)
-Theorem specification : forall (b : Bool), from_bool b = false <-> b = Bool.false.
+Theorem specification : forall (b : Bool), convert.from.bool b = false <-> b = Bool.false.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; divide et impera; intro e.
@@ -860,18 +872,18 @@ Qed.
 End falsity. (* conversion.falsity *)
 
 (* conversion.retraction *)
-Theorem retraction : forall (b : Bool), to_bool (from_bool b) = Some b.
+Theorem retraction : forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* A known [v] gives its decision, which [from_bool] puts back; the other
+(* A known [v] gives its decision, which [convert.from.bool] puts back; the other
  * way is [retraction].
  *)
 (* conversion.inversion *)
 Theorem inversion
-  : forall (v : Kleene3) (b : Bool), to_bool v = Some b <-> v = from_bool b.
+  : forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b <-> v = convert.from.bool b.
 Proof.
   intros v b.
   divide et impera.
@@ -895,7 +907,7 @@ Qed.
 Module unknown. (* conversion.unknown *)
 
 (* conversion.unknown.specification *)
-Theorem specification : forall (v : Kleene3), to_bool v = None <-> v = unknown.
+Theorem specification : forall (v : Kleene3), convert.into.bool v = None <-> v = unknown.
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; divide et impera; intro e.
@@ -929,7 +941,7 @@ Proof.
 Qed.
 
 (* test.truth.conversion *)
-Theorem conversion : forall (b : Bool), is_true (from_bool b) = b.
+Theorem conversion : forall (b : Bool), is_true (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.
@@ -978,7 +990,7 @@ Proof.
 Qed.
 
 (* test.falsity.conversion *)
-Theorem conversion : forall (b : Bool), is_not_false (from_bool b) = b.
+Theorem conversion : forall (b : Bool), is_not_false (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.

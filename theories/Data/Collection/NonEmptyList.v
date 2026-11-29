@@ -54,7 +54,7 @@ Notation "a :: x" := (Cons a x)
 Notation "[ a ]" := (One a)
   : jw_non_empty_list_scope.
 
-(* Both scopes are open: [jw_list_scope] for [to_list], whose result is a
+(* Both scopes are open: [jw_list_scope] for [convert.into.list], whose result is a
  * [List], and this type's own for everything else. The one opened later
  * wins where a token is in both, so the [List] readings below carry their
  * delimiter.
@@ -107,15 +107,23 @@ Fixpoint length {A : Type} (x : NonEmptyList A) : Nat :=
 Notation "(|| x ||)" := (length x) (only parsing)
   : jw_non_empty_list_scope.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The forgetful map into [List]: every operation of [List] is reachable
  * through it, and a law proved there transports along it.
  *)
 (* [forall {A : Type}, NonEmptyList A -> List A] *)
-Fixpoint to_list {A : Type} (x : NonEmptyList A) : List A :=
+Fixpoint list {A : Type} (x : NonEmptyList A) : List A :=
   match x with
   | One  a    => (a :: [])%list
-  | Cons a x' => (a :: to_list x')%list
+  | Cons a x' => (a :: list x')%list
   end.
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
 
 (* Joining two non-empty lists needs no empty case: the left one runs out
  * at an element, which is put in front of the right one.
@@ -511,7 +519,7 @@ End minimum. (* minimum *)
 
 Module conversion. (* conversion *)
 
-(* [to_list] is a homomorphism, and the three laws below say so for the
+(* [convert.into.list] is a homomorphism, and the three laws below say so for the
  * join, the count and membership. They are the interface to [List]: a
  * statement about a [NonEmptyList] can be moved to the list it converts
  * to, and a [List] law brought back along them.
@@ -523,7 +531,7 @@ Module over. (* conversion.distributivity.over *)
 (* conversion.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : NonEmptyList A) (y : NonEmptyList A),
-      to_list (x ++ y) = List.concat (to_list x) (to_list y).
+      convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per NonEmptyList.induction.
@@ -541,7 +549,7 @@ End distributivity. (* conversion.distributivity *)
 (* conversion.length *)
 Theorem length
   : forall {A : Type} (x : NonEmptyList A),
-      List.length (to_list x) = (|| x ||).
+      List.length (convert.into.list x) = (|| x ||).
 Proof.
   intros A x.
   match x with | a | a x' by IH end per NonEmptyList.induction.
@@ -556,7 +564,7 @@ Qed.
 (* conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (x : NonEmptyList A),
-      x contains_member a <-> List.Contains a (to_list x).
+      x contains_member a <-> List.Contains a (convert.into.list x).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end per NonEmptyList.induction.
@@ -589,7 +597,7 @@ Qed.
 (* conversion.maximum *)
 Theorem maximum
   : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A),
-      List.maximum_of le (to_list x) = Some (maximum_of le x).
+      List.maximum_of le (convert.into.list x) = Some (maximum_of le x).
 Proof.
   intros A le x.
   match x with | a | a x' by IH end per NonEmptyList.induction.
@@ -604,7 +612,7 @@ Qed.
 (* conversion.minimum *)
 Theorem minimum
   : forall {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A),
-      List.minimum_of le (to_list x) = Some (minimum_of le x).
+      List.minimum_of le (convert.into.list x) = Some (minimum_of le x).
 Proof.
   intros A le x.
   match x with | a | a x' by IH end per NonEmptyList.induction.

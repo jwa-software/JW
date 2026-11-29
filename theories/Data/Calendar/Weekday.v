@@ -35,9 +35,13 @@ Local Open Scope jw_bin_decimal_scope.
 (* [Bin] *)
 Definition days_in_week : Bin := 7.
 
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
 (* The weekday's place in the week, [Monday] being 1. *)
 (* [Weekday -> Bin] *)
-Definition to_b := fun (w : Weekday) .
+Definition b := fun (w : Weekday) .
   match w with
   | Monday    => 1
   | Tuesday   => 2
@@ -48,9 +52,26 @@ Definition to_b := fun (w : Weekday) .
   | Sunday    => 7
   end.
 
+(* The weekday's place in the week counted from 0, [Monday] being 0. *)
+(* [Weekday -> Bin0] *)
+Definition b0 := fun (w : Weekday) .
+  match w with
+  | Monday    => Bin0.Zero
+  | Tuesday   => Bin0.Positive 1
+  | Wednesday => Bin0.Positive 2
+  | Thursday  => Bin0.Positive 3
+  | Friday    => Bin0.Positive 4
+  | Saturday  => Bin0.Positive 5
+  | Sunday    => Bin0.Positive 6
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
 (* The weekday at a place in the week, [None] past 7. *)
 (* [Bin -> Option Weekday] *)
-Definition from_b := fun (n : Bin) .
+Definition b := fun (n : Bin) .
   match n with
   | 1 => Some Monday
   | 2 => Some Tuesday
@@ -62,22 +83,9 @@ Definition from_b := fun (n : Bin) .
   | _ => None
   end.
 
-(* The weekday's place in the week counted from 0, [Monday] being 0. *)
-(* [Weekday -> Bin0] *)
-Definition to_b0 := fun (w : Weekday) .
-  match w with
-  | Monday    => Bin0.Zero
-  | Tuesday   => Bin0.Positive 1
-  | Wednesday => Bin0.Positive 2
-  | Thursday  => Bin0.Positive 3
-  | Friday    => Bin0.Positive 4
-  | Saturday  => Bin0.Positive 5
-  | Sunday    => Bin0.Positive 6
-  end.
-
 (* The weekday at a place in the week counted from 0, [None] past 6. *)
 (* [Bin0 -> Option Weekday] *)
-Definition from_b0 := fun (k : Bin0) .
+Definition b0 := fun (k : Bin0) .
   match k with
   | Bin0.Zero       => Some Monday
   | Bin0.Positive 1 => Some Tuesday
@@ -88,6 +96,10 @@ Definition from_b0 := fun (k : Bin0) .
   | Bin0.Positive 6 => Some Sunday
   | Bin0.Positive _ => None
   end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
 
 (* The weekday after, [Monday] after [Sunday]. *)
 (* [Weekday -> Weekday] *)
@@ -118,7 +130,7 @@ Definition prev := fun (w : Weekday) .
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
 (* [Weekday -> Weekday -> Comparison] *)
 Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
-  Bin.compare (to_b w1) (to_b w2).
+  Bin.compare (convert.into.b w1) (convert.into.b w2).
 
 (* [Weekday -> Weekday -> Bool] *)
 Abbreviation eq := (Comparable.eq compare).
@@ -149,14 +161,14 @@ Abbreviation discern := Discernible.discern.
 
 (* [Weekday -> Weekday -> Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
-  (to_b w1 < to_b w2)%b.
+  (convert.into.b w1 < convert.into.b w2)%b.
 
 Module conversion. (* conversion *)
 
 Module bin. (* conversion.bin *)
 
 (* conversion.bin.retraction *)
-Theorem retraction : forall (w : Weekday), from_b (to_b w) = Some w.
+Theorem retraction : forall (w : Weekday), convert.from.b (convert.into.b w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -164,12 +176,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [n] that [from_b] does not map to a weekday is refused within
+(* Every [n] that [convert.from.b] does not map to a weekday is refused within
  * three bits, so the case analysis on [n] ends there.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (w : Weekday), from_b n = Some w <-> to_b w = n.
+  : forall (n : Bin) (w : Weekday), convert.from.b n = Some w <-> convert.into.b w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -232,10 +244,10 @@ Qed.
 
 (* conversion.bin.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday}, to_b w1 = to_b w2 -> w1 = w2.
+  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.b w1 = convert.into.b w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru from_b, &e |- f.
+  congru convert.from.b, &e |- f.
   leibniz (conversion.bin.retraction &w1), (conversion.bin.retraction &w2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -245,7 +257,7 @@ End bin. (* conversion.bin *)
 Module bin0. (* conversion.bin0 *)
 
 (* conversion.bin0.retraction *)
-Theorem retraction : forall (w : Weekday), from_b0 (to_b0 w) = Some w.
+Theorem retraction : forall (w : Weekday), convert.from.b0 (convert.into.b0 w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -253,12 +265,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [k] that [from_b0] does not map to a weekday is refused within
+(* Every [k] that [convert.from.b0] does not map to a weekday is refused within
  * three bits, so the case analysis on [k] ends there.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (w : Weekday), from_b0 k = Some w <-> to_b0 w = k.
+  : forall (k : Bin0) (w : Weekday), convert.from.b0 k = Some w <-> convert.into.b0 w = k.
 Proof.
   intros k w.
   divide et impera.
@@ -319,10 +331,10 @@ Qed.
 
 (* conversion.bin0.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday}, to_b0 w1 = to_b0 w2 -> w1 = w2.
+  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.b0 w1 = convert.into.b0 w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru from_b0, &e |- f.
+  congru convert.from.b0, &e |- f.
   leibniz (conversion.bin0.retraction &w1), (conversion.bin0.retraction &w2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -389,7 +401,7 @@ Theorem specification
 Proof.
   intros w1 w2.
   simpl compare, LessThan in |- *.
-  let proof s := Bin.comparison.specification (to_b &w1) (to_b &w2).
+  let proof s := Bin.comparison.specification (convert.into.b &w1) (convert.into.b &w2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -397,7 +409,7 @@ Proof.
     + intro c.
       ipso (conversion.bin.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru to_b, &e)).
+      ipso (modus aequans &equality, (congru convert.into.b, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -406,7 +418,7 @@ Theorem antisymmetry
 Proof.
   intros w1 w2.
   simpl compare in |- *.
-  ipso (Bin.comparison.antisymmetry (to_b &w1) (to_b &w2)).
+  ipso (Bin.comparison.antisymmetry (convert.into.b &w1) (convert.into.b &w2)).
 Qed.
 
 End comparison. (* comparison *)
