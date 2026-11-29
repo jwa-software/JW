@@ -1424,3 +1424,54 @@ Definition data_collection_all_delivers_sorted_map_values_length
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : SortedMap cmp V),
       (|| SortedMap.values m ||)%list = SortedMap.size m
   := @SortedMap.values.length.
+
+Definition data_collection_all_computes_sorted_map_map
+  : SortedMap.find 2%n0
+      (SortedMap.map Bool.negate
+        (SortedMap.insert 2%n0 false
+          (SortedMap.insert 3%n0 true
+            (SortedMap.insert 1%n0 true
+              (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare))))))
+    = Some true
+    /\ SortedMap.values
+        (SortedMap.map Bool.negate
+          (SortedMap.insert 2%n0 false
+            (SortedMap.insert 3%n0 true
+              (SortedMap.insert 1%n0 true
+                (SortedMap.insert 2%n0 true (SortedMap.empty Nat0.compare))))))
+      = (false :: true :: false :: [])%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_delivers_avl_mapping_composition
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (t : AVL A),
+      AVL.map g (AVL.map f t) = AVL.map (fun (a : A) . g (f a)) t
+  := @AVL.mapping.composition.
+
+Definition data_collection_all_delivers_avl_mapping_extensionality
+  : forall (A : Type) (B : Type) (f : A -> B) (g : A -> B) (t : AVL A),
+      (forall (a : A), f a = g a) -> AVL.map f t = AVL.map g t
+  := @AVL.mapping.extensionality.
+
+Definition data_collection_all_delivers_sorted_map_tree_mapping_projection
+  : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : AVL (Product K V)),
+      AVL.map Product.first (AVL.map (Product.map_second f) t) = AVL.map Product.first t
+  := @SortedMap.tree.mapping.projection.
+
+Definition data_collection_all_delivers_sorted_map_tree_mapping_validity
+  : forall (K : Type) (V : Type) (W : Type) (cmp : K -> K -> Comparison) (f : V -> W)
+      (t : AVL (Product K V)),
+      Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+      Assert (AVL.is_valid cmp (AVL.map Product.first (AVL.map (Product.map_second f) t)))
+  := @SortedMap.tree.mapping.validity.
+
+Definition data_collection_all_delivers_sorted_map_mapping_search
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (W : Type)
+      (f : V -> W) (k : K) (m : SortedMap cmp V),
+      SortedMap.find k (SortedMap.map f m) = Option.map f (SortedMap.find k m)
+  := @SortedMap.mapping.search.
+
+Definition data_collection_all_delivers_sorted_map_mapping_keys
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (W : Type)
+      (f : V -> W) (m : SortedMap cmp V),
+      SortedMap.keys (SortedMap.map f m) = SortedMap.keys m
+  := @SortedMap.mapping.keys.

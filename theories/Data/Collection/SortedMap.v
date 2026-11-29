@@ -631,6 +631,44 @@ Qed.
 
 End search. (* tree.search *)
 
+Module mapping. (* tree.mapping *)
+
+(* A function applied to the values leaves the keys as they are. *)
+(* tree.mapping.projection *)
+Theorem projection
+  : forall {K : Type} {V : Type} {W : Type} (f : V -> W) (t : AVL (Product K V)),
+      AVL.map Product.first (AVL.map (Product.map_second f) t) = AVL.map Product.first t.
+Proof.
+  intros K V W f t.
+  lemma same
+    : forall (p : Product &K &V), Product.first (Product.map_second &f p) = Product.first p.
+  {
+    intro p.
+    match &p with | introduction a b end.
+    simpl in |- *.
+    quod idem est.
+  }
+  leibniz (AVL.mapping.composition (Product.map_second &f) Product.first &t) in |- *.
+  ipso
+    (AVL.mapping.extensionality
+      (fun (p : Product &K &V) . Product.first (Product.map_second &f p)) Product.first &t
+      &same).
+Qed.
+
+(* tree.mapping.validity *)
+Theorem validity
+  : forall {K : Type} {V : Type} {W : Type} (cmp : K -> K -> Comparison) (f : V -> W)
+      (t : AVL (Product K V)),
+      Assert (AVL.is_valid cmp (AVL.map Product.first t)) ->
+      Assert (AVL.is_valid cmp (AVL.map Product.first (AVL.map (Product.map_second f) t))).
+Proof.
+  intros K V W cmp f t p.
+  leibniz (tree.mapping.projection &f &t) in |- *.
+  ipso &p.
+Qed.
+
+End mapping. (* tree.mapping *)
+
 End tree. (* tree *)
 
 (* The map with no key. The check computes to [true] on a leaf, so
@@ -751,6 +789,19 @@ Definition fold := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : T
   List.fold_left
     (fun (acc : B) (p : Product K V) . f acc (Product.first p) (Product.second p))
     z (convert.into.list m).
+
+(* [f] applied to every value, the keys left as they are, with the proof
+ * from [tree.mapping.validity].
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type},
+ *   (V -> W) -> SortedMap cmp V -> SortedMap cmp W]
+ *)
+Definition map := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
+                    (f : V -> W) (m : SortedMap cmp V) .
+  match m with
+  | SortedMap.introduction t p =>
+      SortedMap.introduction (AVL.map (Product.map_second f) t) (tree.mapping.validity cmp f t p)
+  end.
 
 (* The same tree inside: two maps of the same pairs in trees of two shapes
  * are two values.
@@ -1258,6 +1309,53 @@ Proof.
 Qed.
 
 End values. (* values *)
+
+Module mapping. (* mapping *)
+
+(* mapping.search *)
+Theorem search
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (k : K) (m : SortedMap cmp V),
+      find k (map f m) = Option.map f (find k m).
+Proof.
+  intros K cmp V W f k m.
+  match &m with | introduction t p end.
+  simpl find, map, convert.into.avl in |- *.
+  rm &p.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per AVL.induction.
+  - simpl in |- *.
+    quod idem est.
+  - match &b with | introduction bk bv end.
+    simpl in |- *.
+    match (&cmp &k &bk) with | | | end.
+    + ipso &IHl.
+    + simpl Option.map in |- *.
+      quod idem est.
+    + ipso &IHr.
+Qed.
+
+(* mapping.keys *)
+Theorem keys
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (m : SortedMap cmp V),
+      keys (map f m) = keys m.
+Proof.
+  intros K cmp V W f m.
+  match &m with | introduction t p end.
+  simpl keys, map, convert.into.list, convert.into.avl in |- *.
+  leibniz
+    <- (BinaryTree.conversion.mapping
+        Product.first (AVL.convert.into.tree (AVL.map (Product.map_second &f) &t))),
+    <- (BinaryTree.conversion.mapping Product.first (AVL.convert.into.tree &t)),
+    <- (AVL.mapping.commutation.conversion.tree
+        Product.first (AVL.map (Product.map_second &f) &t)),
+    <- (AVL.mapping.commutation.conversion.tree Product.first &t),
+    (tree.mapping.projection &f &t)
+    in |- *.
+  quod idem est.
+Qed.
+
+End mapping. (* mapping *)
 
 Module test. (* test *)
 
