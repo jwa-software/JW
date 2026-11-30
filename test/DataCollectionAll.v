@@ -406,6 +406,16 @@ Definition data_collection_all_delivers_list_monad
   : List Nat0
   := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.inc n)).
 
+Definition data_collection_all_delivers_list_conversion_option_membership
+  : forall (A : Type) (o : Option A) (a : A),
+      (List.convert.from.option o contains_member a)%list <-> o = Some a
+  := @List.conversion.option.membership.
+
+Definition data_collection_all_computes_list_convert_from_option
+  : List.convert.from.option (Some 7%n0) = (7%n0 :: [])%list
+    /\ List.convert.from.option (@None Nat0) = []%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Definition data_collection_all_delivers_list_folding_right_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
       List.fold_right f z (l1 ++ l2)%list = List.fold_right f (List.fold_right f z l2) l1

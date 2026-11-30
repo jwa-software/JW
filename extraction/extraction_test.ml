@@ -275,7 +275,17 @@ let () =
     "Option.bind"
     (Option.bind (Some true) (fun b -> if b then None else Some b) = None
      && Option.bind (Some false) (fun b -> Some (not b)) = Some true);
+  check
+    "Option.is_some, Option.is_none"
+    (Option.is_some (Some true)
+     && (not (Option.is_some None))
+     && Option.is_none None
+     && not (Option.is_none (Some true)));
   check "list" (ints (List.concat [ nat0 1 ] [ nat0 2; nat0 3 ]) = [ 1; 2; 3 ]);
+  check
+    "List.convert.from.option"
+    (ints (List.Coq_convert.Coq_from.option (Some (nat0 7))) = [ 7 ]
+     && List.Coq_convert.Coq_from.option None = []);
   check
     "List.bind"
     (ints (List.bind [ nat0 1; nat0 2 ] (fun n -> [ n; n ])) = [ 1; 1; 2; 2 ]);
