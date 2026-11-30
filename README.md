@@ -80,7 +80,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 - [Relations](docs/relations.md): the properties of a relation from `Reflexive` to `Trichotomous`, `Equivalence`, and `WellFounded` with the recursion that goes down a relation.
 - [Order](docs/order.md): the four order classes, and `Comparable`, through which a data type gets its `<`, `<=`, `min` and `max`.
 - [Base types](docs/base.md): `Empty`, `Unit`, `Bool`, `Comparison`, and `Kleene3`, the strong three-valued logic of Kleene, with their operations and laws.
-- [Numbers](docs/numbers.md): the number types, their conversions, arithmetic and literals.
+- [Numbers](docs/numbers.md): the number types, their conversions, arithmetic and literals, and the tests of divisibility, parity and coprimality.
 - [Machine units](docs/machine.md): `Bit`, `Byte`, the words `HWord` to `QWord` with their byte order, and the fixed-width integers `U8` to `U64` and `I8` to `I64`, with their division and the conversions between widths.
 - [Text](docs/text.md): the characters `Ascii` and `Utf8`, the strings `AsciiStr` and `Utf8Str`, their order and case, the code points of `Utf8`, indexing and substrings of the strings, and how a string literal is read.
 - [Calendar](docs/calendar.md): the months, the weekdays, the proleptic Gregorian `Date` that can only hold a real date, the leap rule, the day number counted from 0001-01-01 and back, the weekday of a date, the order of dates, day, month and year arithmetic, the Unix day, and the ISO 8601 week date.

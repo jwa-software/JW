@@ -53,6 +53,25 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 ---
 
+## Divisibility and parity
+
+`Nat0` and `Integer` state divisibility and parity as propositions, and decide each with a `Bool` test of the same word: a test answers `true` or `false` by computing, so it can drive a `List.filter` or a `match`, and its `reflection` law states that the answer is the proposition.
+
+| Proposition | Test | Law | Example |
+|:---|:---|:---|:---|
+| `Divides d n` | `divides d n` | `divisibility.reflection` | `Nat0.divides 3 12` is `true` |
+| `Even n` | `is_even n` | `parity.even.reflection` | `Nat0.is_even 7` is `false` |
+| `Odd n` | `is_odd n` | `parity.odd.reflection` | `Integer.is_odd (-7)` is `true` |
+| `Coprime a b` | `coprime a b` | `coprimality.reflection` | `Nat0.coprime 8 15` is `true` |
+
+- **`Coprime a b` states `gcd a b = 1`**, and `coprime` tests it.
+- **Zero divides zero alone**: `Nat0.divides 0 0` is `true`, `Nat0.divides 0 7` is `false`.
+- **A positive divisor divides when it leaves no remainder**: `Nat0.divisibility.remainder` states `Divides (+ d) n <-> n %. d = 0`.
+- **No number is both even and odd**: `parity.exclusion` states `~ (Even n /\ Odd n)`, beside `parity.totality`, `Even n \/ Odd n`.
+- **`Integer` asks `Nat0` about the magnitudes**, since neither divisibility nor parity sees the sign: `Integer.divisibility.magnitude` states `Divides d n <-> Nat0.Divides (| d |) (| n |)`, and `Integer.parity.even.magnitude` and `Integer.parity.odd.magnitude` state the same for `Even` and `Odd`; `Integer.Coprime a b` is `Nat0.gcd (| a |) (| b |) = 1`.
+
+---
+
 ## Binary numbers
 
 **They compute.** A `Bin` is `One` with bits appended at the low end, `b0` for a 0 and `b1` for a 1; `Bin0` adds zero, and `SignedBin` adds a sign. Their arithmetic works bit by bit, so `(10 ^ 11001000)%b0`, two to the power two hundred, reduces in the kernel at once, where a `Nat` that large could not even be written out.
