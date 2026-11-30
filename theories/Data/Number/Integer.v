@@ -336,6 +336,25 @@ Definition Even := fun (n : Integer) . Divides (+ (Nat.Successor Nat.One)) n.
 Definition Odd := fun (n : Integer) .
   forsome (k : Integer), ((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One) = n.
 
+(* Divisibility and parity do not see the sign, so the deciders ask [Nat0]
+ * about the magnitudes.
+ *)
+(* [Integer -> Integer -> Bool] *)
+Definition divides := fun (d : Integer) (n : Integer) . Nat0.divides (| d |) (| n |).
+
+(* [Integer -> Bool] *)
+Definition is_even := fun (n : Integer) . Nat0.is_even (| n |).
+
+(* [Integer -> Bool] *)
+Definition is_odd := fun (n : Integer) . Nat0.is_odd (| n |).
+
+(* [Integer -> Integer -> Prop] *)
+Definition Coprime := fun (a : Integer) (b : Integer) .
+  Nat0.gcd (| a |) (| b |) = Nat0.Positive Nat.One.
+
+(* [Integer -> Integer -> Bool] *)
+Definition coprime := fun (a : Integer) (b : Integer) . Nat0.coprime (| a |) (| b |).
+
 Module magnitude. (* magnitude *)
 
 Module negative. (* magnitude.negative *)
@@ -2023,6 +2042,60 @@ Qed.
 
 End multiplication. (* divisibility.multiplication *)
 
+(* divisibility.magnitude *)
+Theorem magnitude
+  : forall (d : Integer) (n : Integer), Divides d n <-> Nat0.Divides (| d |) (| n |).
+Proof.
+  intros d n.
+  divide et impera.
+  - intro h.
+    simpl Divides in h.
+    match h with | k hk end.
+    simpl Nat0.Divides in |- *.
+    exists (| k |).
+    leibniz <- hk in |- *.
+    ipso (Identity.symmetry (multiplication.magnitude d k)).
+  - intro h.
+    match d with | p | | p end.
+    + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.
+      let proof flip : (- p) * (n /. p) = negate ((+ p) * (n /. p))
+        := multiplication.left.negation (+ p) (n /. p).
+      simpl Divides in |- *.
+      exists (negate (n /. p)).
+      leibniz (multiplication.right.negation (- p) (n /. p)) in |- *.
+      leibniz flip in |- *.
+      leibniz (negation.involution ((+ p) * (n /. p))) in |- *.
+      leibniz (multiplication.commutativity (+ p) (n /. p)) in |- *.
+      ipso x.
+    + simpl Nat0.Divides in h.
+      match h with | k hk end.
+      match n with | q | | q end.
+      * simpl in hk.
+        ex hk quodlibet.
+      * simpl Divides in |- *.
+        exists 0.
+        simpl in |- *.
+        quod idem est.
+      * simpl in hk.
+        ex hk quodlibet.
+    + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.
+      simpl Divides in |- *.
+      exists (n /. p).
+      leibniz (multiplication.commutativity (+ p) (n /. p)) in |- *.
+      ipso x.
+Qed.
+
+(* divisibility.reflection *)
+Theorem reflection
+  : forall (d : Integer) (n : Integer), divides d n = true <-> Divides d n.
+Proof.
+  intros d n.
+  simpl divides in |- *.
+  ipso (Biconditional.transitivity
+          (Nat0.divisibility.reflection (| d |) (| n |))
+          (Biconditional.symmetry (divisibility.magnitude d n))).
+Qed.
+
 End divisibility. (* divisibility *)
 
 Module parity. (* parity *)
@@ -2173,7 +2246,77 @@ Qed.
 
 End addition. (* parity.even.addition *)
 
+(* parity.even.magnitude *)
+Theorem magnitude : forall (n : Integer), Even n <-> Nat0.Even (| n |).
+Proof.
+  intros n.
+  simpl Even, Nat0.Even in |- *.
+  ipso (divisibility.magnitude (+ (Nat.Successor Nat.One)) n).
+Qed.
+
+(* parity.even.reflection *)
+Theorem reflection : forall (n : Integer), is_even n = true <-> Even n.
+Proof.
+  intros n.
+  simpl is_even in |- *.
+  ipso (Biconditional.transitivity
+          (Nat0.parity.even.reflection (| n |))
+          (Biconditional.symmetry (parity.even.magnitude n))).
+Qed.
+
 End even. (* parity.even *)
+
+(* parity.exclusion *)
+Theorem exclusion : forall (n : Integer), ~ (Even n /\ Odd n).
+Proof.
+  intros n.
+  simpl (~ _) in |- *.
+  intro h.
+  match h with | he ho end.
+  simpl Even, Divides in he.
+  match he with | k ek end.
+  simpl Odd in ho.
+  match ho with | j ej end.
+  lemma unit : (+ (Nat.Successor Nat.One)) * (k + negate j) = (+ Nat.One).
+  {
+    leibniz (multiplication.left.distributivity.over.addition
+               (+ (Nat.Successor Nat.One)) k (negate j)) in |- *.
+    leibniz (multiplication.right.negation (+ (Nat.Successor Nat.One)) j) in |- *.
+    leibniz ek in |- *.
+    leibniz <- ej in |- *.
+    leibniz (addition.commutativity ((+ (Nat.Successor Nat.One)) * j) (+ Nat.One)) in |- *.
+    leibniz (addition.associativity
+               (+ Nat.One)
+               ((+ (Nat.Successor Nat.One)) * j)
+               (negate ((+ (Nat.Successor Nat.One)) * j))) in |- *.
+    match (addition.inverse ((+ (Nat.Successor Nat.One)) * j)) with | _ cancel end.
+    leibniz cancel in |- *.
+    match (addition.identity (+ Nat.One)) with | _ vanishing end.
+    leibniz vanishing in |- *.
+    quod idem est.
+  }
+  lemma m'
+  : Nat0.mul (abs (+ (Nat.Successor Nat.One))) (abs (add k (negate j))) = abs (+ Nat.One).
+  {
+    leibniz <- (multiplication.magnitude (+ (Nat.Successor Nat.One)) (k + negate j)) in |- *.
+    leibniz &unit in |- *.
+    quod idem est.
+  }
+  lemma ev : Nat0.Even (Nat0.Positive Nat.One).
+  {
+    simpl Nat0.Even, Nat0.Divides in |- *.
+    exists (abs (add k (negate j))).
+    ipso m'.
+  }
+  lemma od : Nat0.Odd (Nat0.Positive Nat.One).
+  {
+    simpl Nat0.Odd in |- *.
+    exists Nat0.Zero.
+    simpl in |- *.
+    quod idem est.
+  }
+  ipso (Nat0.parity.exclusion (Nat0.Positive Nat.One) (conjoin &ev, &od)).
+Qed.
 
 Module odd. (* parity.odd *)
 
@@ -2212,9 +2355,52 @@ Qed.
 
 End addition. (* parity.odd.addition *)
 
+(* Each side excludes the other's even case, so totality on the far side
+ * decides it.
+ *)
+(* parity.odd.magnitude *)
+Theorem magnitude : forall (n : Integer), Odd n <-> Nat0.Odd (| n |).
+Proof.
+  intros n.
+  divide et impera.
+  - intro h.
+    match (Nat0.parity.totality (| n |)) with | ev | od end.
+    + match (parity.even.magnitude n) with | _ back end.
+      ex (parity.exclusion n (conjoin (back ev), h)) quodlibet.
+    + ipso od.
+  - intro h.
+    match (parity.totality n) with | ev | od end.
+    + match (parity.even.magnitude n) with | forth _ end.
+      ex (Nat0.parity.exclusion (| n |) (conjoin (forth ev), h)) quodlibet.
+    + ipso od.
+Qed.
+
+(* parity.odd.reflection *)
+Theorem reflection : forall (n : Integer), is_odd n = true <-> Odd n.
+Proof.
+  intros n.
+  simpl is_odd in |- *.
+  ipso (Biconditional.transitivity
+          (Nat0.parity.odd.reflection (| n |))
+          (Biconditional.symmetry (parity.odd.magnitude n))).
+Qed.
+
 End odd. (* parity.odd *)
 
 End parity. (* parity *)
+
+Module coprimality. (* coprimality *)
+
+(* coprimality.reflection *)
+Theorem reflection
+  : forall (a : Integer) (b : Integer), coprime a b = true <-> Coprime a b.
+Proof.
+  intros a b.
+  simpl coprime, Coprime in |- *.
+  ipso (Nat0.coprimality.reflection (| a |) (| b |)).
+Qed.
+
+End coprimality. (* coprimality *)
 
 Module narrowing. (* narrowing *)
 

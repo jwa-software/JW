@@ -304,6 +304,22 @@ Definition Even := fun (n : Nat0) . Divides (+ (Nat.Successor Nat.One)) n.
 Definition Odd := fun (n : Nat0) .
   forsome (k : Nat0), (+ Nat.One) + ((+ (Nat.Successor Nat.One)) * k) = n.
 
+(* [divides d n] decides [Divides d n]: zero divides zero alone, and a
+ * positive [d] divides [n] when it leaves no remainder.
+ *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition divides := fun (d : Nat0) (n : Nat0) .
+  match d with
+  | 0   => eq n 0
+  | + p => eq (n %. p) 0
+  end.
+
+(* [Nat0 -> Bool] *)
+Definition is_even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
+
+(* [Nat0 -> Bool] *)
+Definition is_odd := fun (n : Nat0) . eq (n %. (Nat.Successor Nat.One)) (+ Nat.One).
+
 (* Euclid's algorithm with fuel, so that it is structural and evaluates: each
  * call strips a [Successor]. From [gcd] the second argument never exceeds the
  * fuel, so at fuel [One] it is [+ One], and [+ q] is the right answer there.
@@ -326,6 +342,13 @@ Definition gcd := fun (a : Nat0) (b : Nat0) .
   | 0   => a
   | + q => gcd_with_fuel q a (+ q)
   end.
+
+(* [a] and [b] share no divisor but one. *)
+(* [Nat0 -> Nat0 -> Prop] *)
+Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
+
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition coprime := fun (a : Nat0) (b : Nat0) . eq (gcd a b) (+ Nat.One).
 
 Module positive. (* positive *)
 
@@ -2807,6 +2830,66 @@ Qed.
 
 End multiplication. (* divisibility.multiplication *)
 
+(* divisibility.remainder *)
+Theorem remainder
+  : forall (n : Nat0) (d : Nat), Divides (+ d) n <-> n %. d = 0.
+Proof.
+  intros n d.
+  divide et impera.
+  - intro h.
+    simpl Divides in h.
+    match h with | k hk end.
+    lemma witness
+    : ((k * (+ d)) + 0 = n) /\ 0 < (+ d).
+    {
+      divide et impera.
+      - match (addition.identity (k * (+ d))) with | _ vanishing end.
+        leibniz vanishing in |- *.
+        leibniz (multiplication.commutativity k (+ d)) in |- *.
+        ipso hk.
+      - simpl ( _ < _ ) in |- *.
+        exists d.
+        simpl in |- *.
+        quod idem est.
+    }
+    match (division.uniqueness n d k 0 witness) with | _ rest end.
+    ipso rest.
+  - intro e.
+    simpl Divides in |- *.
+    exists (n /. d).
+    let proof r := division.dividend.reconstruction n d.
+    leibniz e in r.
+    match (addition.identity ((n /. d) * (+ d))) with | _ vanishing end.
+    leibniz vanishing in r.
+    leibniz (multiplication.commutativity (+ d) (n /. d)) in |- *.
+    ipso r.
+Qed.
+
+(* divisibility.reflection *)
+Theorem reflection
+  : forall (d : Nat0) (n : Nat0), divides d n = true <-> Divides d n.
+Proof.
+  intros d n.
+  match d with | | p end; simpl divides in |- *.
+  - divide et impera.
+    + intro e.
+      modus aequans (Comparable.comparison.equality.reflection n 0), e |- z.
+      simpl Divides in |- *.
+      exists 0.
+      leibniz z in |- *.
+      simpl in |- *.
+      quod idem est.
+    + intro h.
+      simpl Divides in h.
+      match h with | k hk end.
+      simpl in hk.
+      match (Comparable.comparison.equality.reflection n 0) with | _ back end.
+      ipso (back (Identity.symmetry hk)).
+  - ipso (Biconditional.transitivity
+            (Comparable.comparison.equality.reflection (n %. p) 0)
+            (Biconditional.symmetry (divisibility.remainder n p))).
+Qed.
+
 End divisibility. (* divisibility *)
 
 
@@ -3159,7 +3242,7 @@ Theorem cancellation
   : forall (p : Nat0) (q : Nat0) (r : Nat0),
       Divides p (q * r) -> gcd p q = (+ Nat.One) -> Divides p r.
 Proof.
-  intros p q r h coprime.
+  intros p q r h unity.
   match r with
   |
   | s
@@ -3170,7 +3253,7 @@ Proof.
     {
       let proof dist
         := gcd.left.distributivity.multiplication s q p.
-      leibniz coprime in dist.
+      leibniz unity in dist.
       leibniz (multiplication.right.identity (+ s)) in dist.
       symm in dist.
       ipso dist.
@@ -3411,6 +3494,19 @@ Local Close Scope jw_product_scope.
 
 End gcd. (* gcd *)
 
+Module coprimality. (* coprimality *)
+
+(* coprimality.reflection *)
+Theorem reflection
+  : forall (a : Nat0) (b : Nat0), coprime a b = true <-> Coprime a b.
+Proof.
+  intros a b.
+  simpl coprime, Coprime in |- *.
+  ipso (Comparable.comparison.equality.reflection (gcd a b) (+ Nat.One)).
+Qed.
+
+End coprimality. (* coprimality *)
+
 
 Module parity. (* parity *)
 
@@ -3492,6 +3588,14 @@ Qed.
 
 End addition. (* parity.even.addition *)
 
+(* parity.even.reflection *)
+Theorem reflection : forall (n : Nat0), is_even n = true <-> Even n.
+Proof.
+  intros n.
+  simpl is_even, Even in |- *.
+  ipso (divisibility.reflection (+ (Nat.Successor Nat.One)) n).
+Qed.
+
 End even. (* parity.even *)
 
 Module odd. (* parity.odd *)
@@ -3533,7 +3637,78 @@ Qed.
 
 End addition. (* parity.odd.addition *)
 
+(* parity.odd.reflection *)
+Theorem reflection : forall (n : Nat0), is_odd n = true <-> Odd n.
+Proof.
+  intros n.
+  simpl is_odd in |- *.
+  divide et impera.
+  - intro e.
+    modus aequans
+      (Comparable.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
+      e
+    |- r1.
+    simpl Odd in |- *.
+    exists (n /. (Nat.Successor Nat.One)).
+    let proof r := division.dividend.reconstruction n (Nat.Successor Nat.One).
+    leibniz r1 in r.
+    leibniz (addition.commutativity
+               (+ Nat.One)
+               ((+ (Nat.Successor Nat.One)) * (n /. (Nat.Successor Nat.One)))) in |- *.
+    leibniz (multiplication.commutativity
+               (+ (Nat.Successor Nat.One))
+               (n /. (Nat.Successor Nat.One))) in |- *.
+    ipso r.
+  - intro h.
+    simpl Odd in h.
+    match h with | k hk end.
+    lemma witness
+    : ((k * (+ (Nat.Successor Nat.One))) + (+ Nat.One) = n)
+      /\ (+ Nat.One) < (+ (Nat.Successor Nat.One)).
+    {
+      divide et impera.
+      - leibniz (multiplication.commutativity k (+ (Nat.Successor Nat.One))) in |- *.
+        leibniz (addition.commutativity
+                   ((+ (Nat.Successor Nat.One)) * k)
+                   (+ Nat.One)) in |- *.
+        ipso hk.
+      - simpl ( _ < _ ) in |- *.
+        exists Nat.One.
+        simpl in |- *.
+        quod idem est.
+    }
+    match (division.uniqueness n (Nat.Successor Nat.One) k (+ Nat.One) witness) with
+    | _ rest
+    end.
+    match (Comparable.comparison.equality.reflection
+             (n %. (Nat.Successor Nat.One))
+             (+ Nat.One)) with
+    | _ back
+    end.
+    ipso (back rest).
+Qed.
+
 End odd. (* parity.odd *)
+
+(* parity.exclusion *)
+Theorem exclusion : forall (n : Nat0), ~ (Even n /\ Odd n).
+Proof.
+  intros n.
+  simpl (~ _) in |- *.
+  intro h.
+  match h with | he ho end.
+  simpl Even in he.
+  modus aequans (divisibility.remainder n (Nat.Successor Nat.One)), he |- zero.
+  match (parity.odd.reflection n) with | _ back end.
+  let proof o := back ho.
+  simpl is_odd in o.
+  modus aequans
+    (Comparable.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
+    o
+  |- one.
+  leibniz zero in one.
+  ex one quodlibet.
+Qed.
 
 End parity. (* parity *)
 
