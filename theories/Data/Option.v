@@ -9,6 +9,7 @@ From JW Require Import Data.Functor.
 From JW Require Import Data.Monad.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Tactics.Witness.
 
 Local Unset Elimination Schemes.
 
@@ -56,6 +57,20 @@ Definition unwrap := fun {A : Type} (o : Option A) .
   | None   => fun (h : ~ (None = None)) .
                 match h (refl None) return A with end
   | Some a => fun (_ : ~ (Some a = None)) . a
+  end.
+
+(* [forall {A : Type}, Option A -> Bool] *)
+Definition is_some := fun {A : Type} (o : Option A) .
+  match o with
+  | None   => false
+  | Some _ => true
+  end.
+
+(* [forall {A : Type}, Option A -> Bool] *)
+Definition is_none := fun {A : Type} (o : Option A) .
+  match o with
+  | None   => true
+  | Some _ => false
   end.
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
@@ -206,6 +221,54 @@ Proof.
 Qed.
 
 End unwrapping. (* unwrapping *)
+
+Module classification. (* classification *)
+
+Module some. (* classification.some *)
+
+(* classification.some.specification *)
+Theorem specification
+  : forall {A : Type} (o : Option A), is_some o = true <-> forsome (a : A), o = Some a.
+Proof.
+  intros A o.
+  divide et impera.
+  - intro h.
+    match &o with | | a end.
+    + simpl in &h.
+      ex &h quodlibet.
+    + exists &a.
+      quod idem est.
+  - intro h.
+    match &h with | introduction a e end.
+    leibniz &e in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End some. (* classification.some *)
+
+Module none. (* classification.none *)
+
+(* classification.none.specification *)
+Theorem specification
+  : forall {A : Type} (o : Option A), is_none o = true <-> o = None.
+Proof.
+  intros A o.
+  divide et impera.
+  - intro h.
+    match &o with | | a end.
+    + quod idem est.
+    + simpl in &h.
+      ex &h quodlibet.
+  - intro h.
+    leibniz &h in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End none. (* classification.none *)
+
+End classification. (* classification *)
 
 Module test. (* test *)
 

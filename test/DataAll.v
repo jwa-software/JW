@@ -61,6 +61,23 @@ Definition data_all_delivers_option_unwrapping_irrelevance
       Option.unwrap o h1 = Option.unwrap o h2
   := @Option.unwrapping.irrelevance.
 
+Definition data_all_delivers_option_classification_some_specification
+  : forall (A : Type) (o : Option A),
+      Option.is_some o = true <-> forsome (a : A), o = Some a
+  := @Option.classification.some.specification.
+
+Definition data_all_delivers_option_classification_none_specification
+  : forall (A : Type) (o : Option A), Option.is_none o = true <-> o = None
+  := @Option.classification.none.specification.
+
+Definition data_all_computes_option_is_some
+  : Option.is_some (Some true) = true /\ Option.is_some (@None Bool) = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_all_computes_option_is_none
+  : Option.is_none (Some true) = false /\ Option.is_none (@None Bool) = true
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Definition data_all_delivers_option_unwrap_or_of_a_value
   : Option.unwrap_or false (Some true) = true
   := Identity.reflexivity true.
