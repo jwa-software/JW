@@ -373,6 +373,20 @@ Definition is_prime := fun (n : Nat0) .
   | + (Nat.Successor (Nat.Successor d)) => Bool.negate (trial n d)
   end.
 
+(* [n] has a divisor strictly between one and itself, which it names. *)
+(* [Nat0 -> Prop] *)
+Definition Composite := fun (n : Nat0) .
+  forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
+
+(* [Nat0 -> Bool] *)
+Definition is_composite := fun (n : Nat0) .
+  match n with
+  | 0                                   => false
+  | + Nat.One                           => false
+  | + (Nat.Successor Nat.One)           => false
+  | + (Nat.Successor (Nat.Successor d)) => trial n d
+  end.
+
 Module positive. (* positive *)
 
 (* positive.injectivity *)
@@ -3619,6 +3633,117 @@ Qed.
 
 End trial. (* trial *)
 
+Module compositeness. (* compositeness *)
+
+(* compositeness.reflection *)
+Theorem reflection : forall (n : Nat0), is_composite n = true <-> Composite n.
+Proof.
+  intros n.
+  match n with | | p end.
+  - simpl is_composite in |- *.
+    divide et impera.
+    + intro h.
+      ex h quodlibet.
+    + intro h.
+      simpl Composite in h.
+      match h with | k hk end.
+      match hk with | _ rest end.
+      match rest with | below _ end.
+      simpl ( _ < _ ) in below.
+      match below with | j ej end.
+      match k with | | q end; simpl in ej; ex ej quodlibet.
+  - match p with | | p' end.
+    + simpl is_composite in |- *.
+      divide et impera.
+      * intro h.
+        ex h quodlibet.
+      * intro h.
+        simpl Composite in h.
+        match h with | k hk end.
+        match hk with | above rest end.
+        match rest with | below _ end.
+        ex (order.strict.irreflexivity (+ Nat.One) (order.strict.transitivity above below))
+          quodlibet.
+    + match p' with | | d end.
+      * simpl is_composite in |- *.
+        divide et impera.
+        -- intro h.
+           ex h quodlibet.
+        -- intro h.
+           simpl Composite in h.
+           match h with | k hk end.
+           match hk with | above rest end.
+           match rest with | below _ end.
+           match k with | | q end.
+           ++ simpl ( _ < _ ) in above.
+              match above with | j ej end.
+              simpl in ej.
+              ex ej quodlibet.
+           ++ match q with | | e end.
+              ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
+              ** match (positive.order.embedding (Nat.Successor e) (Nat.Successor Nat.One)) with
+                 | forth _
+                 end.
+                 let proof small := Nat.successor.order.monotonicity.inversion (forth below).
+                 simpl ( _ < _ )%n in small.
+                 match small with | j ej end.
+                 match e with | | e' end; simpl in ej; ex ej quodlibet.
+      * simpl is_composite in |- *.
+        divide et impera.
+        -- intro h.
+           match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
+           | forth _
+           end.
+           match (forth h) with | e he end.
+           match he with | bounded dv end.
+           simpl Composite in |- *.
+           exists (+ (Nat.Successor e)).
+           match (positive.order.embedding Nat.One (Nat.Successor e)) with | _ up end.
+           match (positive.order.embedding
+                    (Nat.Successor e)
+                    (Nat.Successor (Nat.Successor d))) with
+           | _ up'
+           end.
+           match (Nat.order.discreteness e d) with | _ back end.
+           lemma above : (Nat.One < Nat.Successor e)%n.
+           {
+             simpl ( _ < _ )%n in |- *.
+             exists e.
+             simpl in |- *.
+             quod idem est.
+           }
+           divide et impera.
+           ++ ipso (up &above).
+           ++ divide et impera.
+              ** ipso (up' (Nat.successor.order.monotonicity (back bounded))).
+              ** ipso dv.
+        -- intro h.
+           simpl Composite in h.
+           match h with | k hk end.
+           match hk with | above rest end.
+           match rest with | below dv end.
+           match k with | | q end.
+           ++ simpl ( _ < _ ) in above.
+              match above with | j ej end.
+              simpl in ej.
+              ex ej quodlibet.
+           ++ match q with | | e end.
+              ** ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
+              ** match (positive.order.embedding
+                          (Nat.Successor e)
+                          (Nat.Successor (Nat.Successor d))) with
+                 | forth _
+                 end.
+                 let proof small := Nat.successor.order.monotonicity.inversion (forth below).
+                 match (Nat.order.discreteness e d) with | down _ end.
+                 match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
+                 | _ back
+                 end.
+                 ipso (back (Exists.introduction e (conjoin (down small), dv))).
+Qed.
+
+End compositeness. (* compositeness *)
+
 Module primality. (* primality *)
 
 (* primality.reflection *)
@@ -3735,6 +3860,68 @@ Proof.
                  ex (Nat.order.strict.irreflexivity (Nat.Successor d) strict) quodlibet.
            ++ simpl in |- *.
               quod idem est.
+Qed.
+
+(* primality.parity *)
+Theorem parity
+  : forall (p : Nat0), Prime p -> Even p -> p = + (Nat.Successor Nat.One).
+Proof.
+  intros p h ev.
+  simpl Prime in h.
+  match h with | _ only end.
+  simpl Even in ev.
+  match (only (+ (Nat.Successor Nat.One)) ev) with | one | whole end.
+  - let proof one' := positive.injectivity one.
+    ex one' quodlibet.
+  - ipso (Identity.symmetry whole).
+Qed.
+
+(* primality.coprimality *)
+Theorem coprimality
+  : forall (p : Nat0) (n : Nat0), Prime p -> ~ (Divides p n) -> Coprime p n.
+Proof.
+  intros p n h free.
+  simpl Prime in h.
+  match h with | _ only end.
+  simpl Coprime in |- *.
+  match (only (gcd p n) (gcd.left.divisibility p n)) with | one | whole end.
+  - ipso one.
+  - let proof shared := gcd.right.divisibility p n.
+    leibniz whole in shared.
+    ex (free shared) quodlibet.
+Qed.
+
+(* primality.dichotomy *)
+Theorem dichotomy
+  : forall (n : Nat0), (+ Nat.One) < n -> Prime n \/ Composite n.
+Proof.
+  intros n above.
+  match n with | | p end.
+  - simpl ( _ < _ ) in above.
+    match above with | j ej end.
+    simpl in ej.
+    ex ej quodlibet.
+  - match p with | | p' end.
+    + ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
+    + match p' with | | d end.
+      * match (primality.reflection (+ (Nat.Successor Nat.One))) with | forth _ end.
+        ipso (disjoin (forth (refl true)), _).
+      * match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
+        -- match (compositeness.reflection (+ (Nat.Successor (Nat.Successor d)))) with
+           | forth _
+           end.
+           ipso (disjoin _, (forth tried)).
+        -- lemma prime : is_prime (+ (Nat.Successor (Nat.Successor d))) = true.
+           {
+             simpl is_prime in |- *.
+             leibniz tried in |- *.
+             simpl in |- *.
+             quod idem est.
+           }
+           match (primality.reflection (+ (Nat.Successor (Nat.Successor d)))) with
+           | forth _
+           end.
+           ipso (disjoin (forth &prime), _).
 Qed.
 
 End primality. (* primality *)
