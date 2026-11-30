@@ -387,6 +387,27 @@ Definition is_composite := fun (n : Nat0) .
   | + (Nat.Successor (Nat.Successor d)) => trial n d
   end.
 
+(* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
+ * before, so that [p] steps compute both where the recurrence written out
+ * would branch twice at every step.
+ *)
+(* [Nat -> Product Nat0 Nat0] *)
+Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
+  match p with
+  | Nat.One          => (+ Nat.One, + Nat.One)%prod
+  | Nat.Successor p' =>
+      let r := fibonacci_pair p' in
+      (Product.second r, Product.first r + Product.second r)%prod
+  end.
+
+(* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
+(* [Nat0 -> Nat0] *)
+Definition fibonacci := fun (n : Nat0) .
+  match n with
+  | 0   => 0
+  | + p => Product.first (fibonacci_pair p)
+  end.
+
 Module positive. (* positive *)
 
 (* positive.injectivity *)
@@ -4130,6 +4151,354 @@ Proof.
 Qed.
 
 End parity. (* parity *)
+
+Module fibonacci. (* fibonacci *)
+
+(* fibonacci.zero *)
+Theorem zero : fibonacci 0 = 0.
+Proof.
+  simpl fibonacci in |- *.
+  quod idem est.
+Qed.
+
+(* fibonacci.one *)
+Theorem one : fibonacci (+ Nat.One) = + Nat.One.
+Proof.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* fibonacci.recurrence *)
+Theorem recurrence
+  : forall (n : Nat0), fibonacci (++ (++ n)) = fibonacci (++ n) + fibonacci n.
+Proof.
+  intros n.
+  match n with | | p end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (addition.commutativity
+               (Product.first (fibonacci_pair p))
+               (Product.second (fibonacci_pair p))) in |- *.
+    quod idem est.
+Qed.
+
+(* fibonacci.monotonicity *)
+Theorem monotonicity : forall (n : Nat0), fibonacci n <= fibonacci (++ n).
+Proof.
+  intros n.
+  match n with | | p end.
+  - simpl in |- *.
+    simpl ( _ <= _ ) in |- *.
+    lemma below : 0 < + Nat.One.
+    {
+      simpl ( _ < _ ) in |- *.
+      exists Nat.One.
+      simpl in |- *.
+      quod idem est.
+    }
+    ipso (disjoin _, &below).
+  - simpl in |- *.
+    match p with | | q end.
+    + simpl in |- *.
+      simpl ( _ <= _ ) in |- *.
+      ipso (disjoin (refl (+ Nat.One)), _).
+    + simpl in |- *.
+      ipso (addition.right.order.extensivity
+              (Product.first (fibonacci_pair q))
+              (Product.second (fibonacci_pair q))).
+Qed.
+
+(* fibonacci.coprimality *)
+Theorem coprimality : forall (n : Nat0), Coprime (fibonacci n) (fibonacci (++ n)).
+Proof.
+  intros n.
+  simpl Coprime in |- *.
+  lemma core
+  : forall (p : Nat) (d : Nat0),
+      Divides d (Product.first (fibonacci_pair p))
+      -> Divides d (Product.second (fibonacci_pair p))
+      -> Divides d (+ Nat.One).
+  {
+    intros p.
+    match p with | | q by IH end per Nat.induction.
+    - intros d h1 h2.
+      ipso h1.
+    - intros d h1 h2.
+      simpl in h1, h2.
+      leibniz (addition.commutativity
+                 (Product.first (fibonacci_pair q))
+                 (Product.second (fibonacci_pair q))) in h2.
+      ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
+  }
+  match n with | | p end.
+  - simpl in |- *.
+    quod idem est.
+  - let proof g1 := gcd.left.divisibility (fibonacci (+ p)) (fibonacci (++ (+ p))).
+    let proof g2 := gcd.right.divisibility (fibonacci (+ p)) (fibonacci (++ (+ p))).
+    let proof unit := &core p (gcd (fibonacci (+ p)) (fibonacci (++ (+ p)))) g1 g2.
+    ipso (divisibility.antisymmetry
+            unit
+            (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (++ (+ p)))))).
+Qed.
+
+(* fibonacci.addition *)
+Theorem addition
+  : forall (m : Nat0) (n : Nat0),
+      fibonacci (++ (m + n))
+      = (fibonacci (++ m) * fibonacci (++ n)) + (fibonacci m * fibonacci n).
+Proof.
+  intros m n.
+  match n with | | p end.
+  - match (addition.identity m) with | _ vanishing end.
+    leibniz vanishing in |- *.
+    let proof f1 : fibonacci (++ 0) = + Nat.One := refl (+ Nat.One).
+    leibniz f1 in |- *.
+    leibniz fibonacci.zero in |- *.
+    leibniz (multiplication.right.identity (fibonacci (++ m))) in |- *.
+    match (multiplication.annihilation (fibonacci m)) with | _ none end.
+    leibniz none in |- *.
+    match (addition.identity (fibonacci (++ m))) with | _ vanishing' end.
+    leibniz vanishing' in |- *.
+    quod idem est.
+  - lemma core
+    : forall (q : Nat) (a : Nat0),
+        fibonacci (++ (a + (+ q)))
+        = (fibonacci (++ a) * fibonacci (++ (+ q))) + (fibonacci a * fibonacci (+ q)).
+    {
+      intros q.
+      match q with | | q' by IH end per Nat.induction.
+      - intro a.
+        lemma shift : a + (+ Nat.One) = ++ a.
+        {
+          leibniz (addition.commutativity a (+ Nat.One)) in |- *.
+          leibniz <- (increment.specification a) in |- *.
+          quod idem est.
+        }
+        leibniz &shift in |- *.
+        leibniz (fibonacci.recurrence a) in |- *.
+        let proof f2 : fibonacci (++ (+ Nat.One)) = + Nat.One := refl (+ Nat.One).
+        leibniz f2 in |- *.
+        leibniz fibonacci.one in |- *.
+        leibniz (multiplication.right.identity (fibonacci (++ a))) in |- *.
+        leibniz (multiplication.right.identity (fibonacci a)) in |- *.
+        quod idem est.
+      - intro a.
+        lemma shift : a + (+ (Nat.Successor q')) = (++ a) + (+ q').
+        {
+          let proof s : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
+            := increment.specification (+ q').
+          leibniz s in |- *.
+          leibniz <- (addition.associativity a (+ Nat.One) (+ q')) in |- *.
+          leibniz (addition.commutativity a (+ Nat.One)) in |- *.
+          leibniz <- (increment.specification a) in |- *.
+          quod idem est.
+        }
+        leibniz &shift in |- *.
+        leibniz (IH (++ a)) in |- *.
+        leibniz (fibonacci.recurrence a) in |- *.
+        let proof ea
+          : fibonacci (++ (+ (Nat.Successor q')))
+            = fibonacci (++ (+ q')) + fibonacci (+ q')
+          := fibonacci.recurrence (+ q').
+        let proof eb : fibonacci (+ (Nat.Successor q')) = fibonacci (++ (+ q'))
+          := refl (fibonacci (++ (+ q'))).
+        leibniz ea in |- *.
+        leibniz eb in |- *.
+        leibniz (multiplication.right.distributivity.over.addition
+                   (fibonacci (++ (+ q'))) (fibonacci (++ a)) (fibonacci a)) in |- *.
+        leibniz (multiplication.left.distributivity.over.addition
+                   (fibonacci (++ a)) (fibonacci (++ (+ q'))) (fibonacci (+ q'))) in |- *.
+        leibniz (addition.associativity
+                   (fibonacci (++ a) * fibonacci (++ (+ q')))
+                   (fibonacci a * fibonacci (++ (+ q')))
+                   (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
+        leibniz (addition.associativity
+                   (fibonacci (++ a) * fibonacci (++ (+ q')))
+                   (fibonacci (++ a) * fibonacci (+ q'))
+                   (fibonacci a * fibonacci (++ (+ q')))) in |- *.
+        leibniz (addition.commutativity
+                   (fibonacci a * fibonacci (++ (+ q')))
+                   (fibonacci (++ a) * fibonacci (+ q'))) in |- *.
+        quod idem est.
+    }
+    ipso (&core p m).
+Qed.
+
+(* fibonacci.divisibility *)
+Theorem divisibility
+  : forall (m : Nat0) (n : Nat0), Divides m n -> Divides (fibonacci m) (fibonacci n).
+Proof.
+  intros m n h.
+  simpl Divides in h.
+  match h with | k e end.
+  leibniz <- e in |- *.
+  lemma core : forall (c : Nat0) (j : Nat0), Divides (fibonacci (++ c)) (fibonacci ((++ c) * j)).
+  {
+    intros c j.
+    match j with | | q end.
+    - match (multiplication.annihilation (++ c)) with | _ none end.
+      leibniz none in |- *.
+      leibniz fibonacci.zero in |- *.
+      ipso (divisibility.top (fibonacci (++ c))).
+    - match q with | | q' by IH end per Nat.induction.
+      + leibniz (multiplication.right.identity (++ c)) in |- *.
+        ipso (divisibility.reflexivity (fibonacci (++ c))).
+      + lemma index : (++ c) * (+ (Nat.Successor q')) = ++ (((++ c) * (+ q')) + c).
+        {
+          let proof s : (+ (Nat.Successor q')) = (+ Nat.One) + (+ q')
+            := increment.specification (+ q').
+          leibniz s in |- *.
+          leibniz (addition.commutativity (+ Nat.One) (+ q')) in |- *.
+          leibniz (multiplication.left.distributivity.over.addition (++ c) (+ q') (+ Nat.One))
+            in |- *.
+          leibniz (multiplication.right.identity (++ c)) in |- *.
+          leibniz (increment.specification (((++ c) * (+ q')) + c)) in |- *.
+          leibniz (increment.specification c) in |- *.
+          leibniz (addition.left.commutativity (((+ Nat.One) + c) * (+ q')) (+ Nat.One) c)
+            in |- *.
+          quod idem est.
+        }
+        leibniz &index in |- *.
+        leibniz (fibonacci.addition ((++ c) * (+ q')) c) in |- *.
+        let proof d1
+          := divisibility.multiplication.closure
+               (fibonacci (++ c))
+               (fibonacci (++ c))
+               (fibonacci (++ ((++ c) * (+ q'))))
+               (divisibility.reflexivity (fibonacci (++ c))).
+        leibniz (multiplication.commutativity
+                   (fibonacci (++ c))
+                   (fibonacci (++ ((++ c) * (+ q'))))) in d1.
+        let proof d2
+          := divisibility.multiplication.closure
+               (fibonacci (++ c))
+               (fibonacci ((++ c) * (+ q')))
+               (fibonacci c)
+               IH.
+        ipso (divisibility.addition.closure d1 d2).
+  }
+  match m with | | r end.
+  - simpl in |- *.
+    ipso (divisibility.reflexivity 0).
+  - match r with | | r' end.
+    + ipso (&core 0 k).
+    + ipso (&core (+ r') k).
+Qed.
+
+Module distributivity. (* fibonacci.distributivity *)
+
+Module over. (* fibonacci.distributivity.over *)
+
+(* fibonacci.distributivity.over.gcd *)
+Theorem gcd
+  : forall (m : Nat0) (n : Nat0), fibonacci (gcd m n) = gcd (fibonacci m) (fibonacci n).
+Proof.
+  intros m n.
+  lemma descent
+  : Descent.Step
+      (<)
+      (fun (c : Nat0) .
+         forall (a : Nat0) (d : Nat0),
+           Divides d (fibonacci a)
+           -> Divides d (fibonacci c)
+           -> Divides d (fibonacci (gcd a c))).
+  {
+    intros c recurse a d da dc.
+    match c with
+    |
+    | q
+    end.
+    - leibniz (gcd.zero a) in |- *.
+      ipso da.
+    - leibniz (gcd.recurrence a q) in |- *.
+      lemma fb : Divides d (fibonacci ((a /. q) * (+ q))).
+      {
+        lemma multiple : Divides (+ q) ((a /. q) * (+ q)).
+        {
+          simpl Divides in |- *.
+          exists (a /. q).
+          leibniz (multiplication.commutativity (+ q) (a /. q)) in |- *.
+          quod idem est.
+        }
+        ipso (divisibility.transitivity dc (fibonacci.divisibility (+ q) ((a /. q) * (+ q)) &multiple)).
+      }
+      lemma last
+      : forall (r : Nat0),
+          ((a /. q) * (+ q)) + (++ r) = a -> Divides d (fibonacci (++ r)).
+      {
+        intros r whole.
+        lemma shift : ((a /. q) * (+ q)) + (++ r) = ++ (((a /. q) * (+ q)) + r).
+        {
+          leibniz (increment.specification r) in |- *.
+          leibniz (increment.specification (((a /. q) * (+ q)) + r)) in |- *.
+          leibniz (addition.left.commutativity ((a /. q) * (+ q)) (+ Nat.One) r) in |- *.
+          quod idem est.
+        }
+        leibniz &shift in whole.
+        leibniz <- whole in da.
+        leibniz (fibonacci.addition ((a /. q) * (+ q)) r) in da.
+        leibniz (addition.commutativity
+                   (fibonacci (++ ((a /. q) * (+ q))) * fibonacci (++ r))
+                   (fibonacci ((a /. q) * (+ q)) * fibonacci r)) in da.
+        let proof dp
+          := divisibility.multiplication.closure
+               d (fibonacci ((a /. q) * (+ q))) (fibonacci r) &fb.
+        let proof dq := divisibility.addition.cancellation dp da.
+        lemma unity : gcd d (fibonacci (++ ((a /. q) * (+ q)))) = + Nat.One.
+        {
+          let proof g1
+            := gcd.left.divisibility d (fibonacci (++ ((a /. q) * (+ q)))).
+          let proof g2
+            := gcd.right.divisibility d (fibonacci (++ ((a /. q) * (+ q)))).
+          let proof g3 := divisibility.transitivity g1 &fb.
+          let proof g4
+            := gcd.universality
+                 (fibonacci (++ ((a /. q) * (+ q))))
+                 (fibonacci ((a /. q) * (+ q)))
+                 (gcd d (fibonacci (++ ((a /. q) * (+ q)))))
+                 g3 g2.
+          let proof c1 := fibonacci.coprimality ((a /. q) * (+ q)).
+          simpl Coprime in c1.
+          leibniz c1 in g4.
+          ipso (divisibility.antisymmetry
+                  g4
+                  (divisibility.bottom (gcd d (fibonacci (++ ((a /. q) * (+ q))))))).
+        }
+        ipso (gcd.multiplication.cancellation
+                d (fibonacci (++ ((a /. q) * (+ q)))) (fibonacci (++ r)) dq &unity).
+      }
+      lemma dr : Divides d (fibonacci (a %. q)).
+      {
+        let proof whole := division.dividend.reconstruction a q.
+        match (a %. q) with | | s end |- rest.
+        - leibniz fibonacci.zero in |- *.
+          ipso (divisibility.top d).
+        - match s with | | s' end.
+          + ipso (&last 0 whole).
+          + ipso (&last (+ s') whole).
+      }
+      ipso (recurse (a %. q) (division.remainder.boundedness a q) (+ q) d dc &dr).
+  }
+  let proof below
+    := Accessible.recursion &descent n (order.strict.wellfoundedness n)
+         m
+         (gcd (fibonacci m) (fibonacci n))
+         (gcd.left.divisibility (fibonacci m) (fibonacci n))
+         (gcd.right.divisibility (fibonacci m) (fibonacci n)).
+  let proof above
+    := gcd.universality
+         (fibonacci n) (fibonacci m) (fibonacci (gcd m n))
+         (fibonacci.divisibility (gcd m n) m (gcd.left.divisibility m n))
+         (fibonacci.divisibility (gcd m n) n (gcd.right.divisibility m n)).
+  ipso (divisibility.antisymmetry above below).
+Qed.
+
+End over. (* fibonacci.distributivity.over *)
+
+End distributivity. (* fibonacci.distributivity *)
+
+End fibonacci. (* fibonacci *)
 
 Module narrowing. (* narrowing *)
 
