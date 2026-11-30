@@ -102,6 +102,48 @@ Definition data_number_all_computes_nat0_coprime
   : Nat0.coprime 8%n0 15%n0 = true /\ Nat0.coprime 6%n0 9%n0 = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
+Definition data_number_all_delivers_integer_divisibility_magnitude
+  : forall (d : Integer) (n : Integer),
+      Integer.Divides d n <-> Nat0.Divides (Integer.abs d) (Integer.abs n)
+  := Integer.divisibility.magnitude.
+
+Definition data_number_all_delivers_integer_divisibility_reflection
+  : forall (d : Integer) (n : Integer), Integer.divides d n = true <-> Integer.Divides d n
+  := Integer.divisibility.reflection.
+
+Definition data_number_all_delivers_integer_parity_even_magnitude
+  : forall (n : Integer), Integer.Even n <-> Nat0.Even (Integer.abs n)
+  := Integer.parity.even.magnitude.
+
+Definition data_number_all_delivers_integer_parity_even_reflection
+  : forall (n : Integer), Integer.is_even n = true <-> Integer.Even n
+  := Integer.parity.even.reflection.
+
+Definition data_number_all_delivers_integer_parity_odd_magnitude
+  : forall (n : Integer), Integer.Odd n <-> Nat0.Odd (Integer.abs n)
+  := Integer.parity.odd.magnitude.
+
+Definition data_number_all_delivers_integer_parity_odd_reflection
+  : forall (n : Integer), Integer.is_odd n = true <-> Integer.Odd n
+  := Integer.parity.odd.reflection.
+
+Definition data_number_all_delivers_integer_parity_exclusion
+  : forall (n : Integer), ~ (Integer.Even n /\ Integer.Odd n)
+  := Integer.parity.exclusion.
+
+Definition data_number_all_delivers_integer_coprimality_reflection
+  : forall (a : Integer) (b : Integer), Integer.coprime a b = true <-> Integer.Coprime a b
+  := Integer.coprimality.reflection.
+
+Definition data_number_all_computes_integer_deciders
+  : Integer.divides (-3)%z 12%z = true
+    /\ Integer.is_odd (-7)%z = true
+    /\ Integer.is_even (-7)%z = false
+    /\ Integer.coprime (-8)%z 15%z = true
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
 Definition data_number_all_delivers_rational_make_computes
   : Rational.numerator (Rational.make 6%z 4%n) = 3%z
     /\ Rational.denominator (Rational.make 6%z 4%n) = 2%n
