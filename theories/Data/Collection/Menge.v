@@ -182,10 +182,12 @@ Definition difference
       {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
   filter (fun (a : A) . Bool.negate (contains a t)) s.
 
-(* Whether every element of [s] is in [t], asked of the elements in order. *)
+(* Whether every element of [s] is in [t], asked of the elements in order;
+ * [includes s t] reads as [contains a s] does, the container last.
+ *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
-Definition is_subset := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
-                         (t : Sorted cmp) .
+Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
+                        (t : Sorted cmp) .
   fold (fun (b : Bool) (a : A) . Bool.and b (contains a t)) true s.
 
 (* The same tree inside: two sets of the same elements in trees of two
@@ -543,6 +545,102 @@ Proof.
     ipso (modus aequans &built, &m).
 Qed.
 
+Module size. (* filtering.size *)
+
+(* Each insert adds at most one element, so the set built from the filtered
+ * list has no more elements than that list, and the filtered list no more
+ * than the list of [s].
+ *)
+(* filtering.size.bound *)
+Theorem bound
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Comparable cmp lt} (p : A -> Bool) (s : Sorted cmp),
+      (size (filter p s) <= size s)%n0.
+Proof.
+  intros A cmp lt C p s.
+  lemma built
+    : forall (k : List &A) (s0 : Sorted &cmp),
+        (size (List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k)
+          <= (|| k ||)%list + size s0)%n0.
+  {
+    intro k.
+    match &k with | | b k' by IH end per List.induction.
+    - intro s0.
+      simpl in |- *.
+      ipso (Comparable.order.reflexivity (size &s0)).
+    - intro s0.
+      lemma step
+        : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
+          = List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) (insert &b &s0) &k'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz &step in |- *.
+      lemma grow : (size (insert &b &s0) <= ++ (size &s0))%n0.
+      {
+        match (contains &b &s0) with | | end |- c.
+        - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
+          ipso
+            (Comparable.order.strict.weakening _ _
+              (Nat0.increment.order.extensivity (size &s0))).
+        - leibniz (insertion.size.growth &b &s0 &c) in |- *.
+          ipso (Comparable.order.reflexivity _).
+      }
+      let proof i := &IH (insert &b &s0).
+      let proof shift := Nat0.addition.order.monotonicity (|| &k' ||)%list _ _ &grow.
+      lemma same
+        : ((|| &k' ||)%list + ++ (size &s0) = ++ ((|| &k' ||)%list) + size &s0)%n0.
+      {
+        leibniz
+          (Nat0.increment.specification (size &s0)),
+          (Nat0.increment.specification (|| &k' ||)%list),
+          <- (Nat0.addition.associativity (|| &k' ||)%list 1%n0 (size &s0)),
+          (Nat0.addition.commutativity (|| &k' ||)%list 1%n0)
+          in |- *.
+        quod idem est.
+      }
+      let proof chain := Comparable.order.transitivity _ _ _ &i &shift.
+      leibniz &same in &chain.
+      ipso &chain.
+  }
+  lemma kept
+    : forall (l : List &A), ((|| List.filter &p l ||)%list <= (|| l ||)%list)%n0.
+  {
+    intro l.
+    match &l with | | a l' by IH end per List.induction.
+    - simpl in |- *.
+      ipso (Comparable.order.reflexivity _).
+    - simpl in |- *.
+      match (&p &a) with | | end |- c.
+      + simpl in |- *.
+        leibniz
+          (Nat0.increment.specification (|| List.filter &p &l' ||)%list),
+          (Nat0.increment.specification (|| &l' ||)%list)
+          in |- *.
+        ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
+      + ipso
+          (Comparable.order.transitivity _ _ _ &IH
+            (Comparable.order.strict.weakening _ _
+              (Nat0.increment.order.extensivity (|| &l' ||)%list))).
+  }
+  let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
+  lemma z : size (empty &cmp) = 0%n0.
+  {
+    simpl size, convert.into.avl, empty in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  leibniz &z in &l1.
+  match (Nat0.addition.identity (|| List.filter &p (convert.into.list &s) ||)%list) with | _ r end.
+  leibniz &r in &l1.
+  let proof l2 := &kept (convert.into.list &s).
+  leibniz (conversion.size &s) in &l2.
+  ipso (Comparable.order.transitivity _ _ _ &l1 &l2).
+Qed.
+
+End size. (* filtering.size *)
+
 End filtering. (* filtering *)
 
 Module union. (* union *)
@@ -568,6 +666,51 @@ Proof.
     + ipso (modus aequans &g, (disjoin _, (modus aequans &held, &ct))).
 Qed.
 
+Module size. (* union.size *)
+
+(* No insert loses an element, so the union holds at least what [s] holds. *)
+(* union.size.extensivity *)
+Theorem extensivity
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp),
+      (size s <= size (union s t))%n0.
+Proof.
+  intros A cmp lt C s t.
+  lemma general
+    : forall (k : List &A) (s0 : Sorted &cmp),
+        (size s0 <= size (List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k))%n0.
+  {
+    intro k.
+    match &k with | | b k' by IH end per List.induction.
+    - intro s0.
+      simpl in |- *.
+      ipso (Comparable.order.reflexivity (size &s0)).
+    - intro s0.
+      lemma step
+        : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
+          = List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) (insert &b &s0) &k'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz &step in |- *.
+      lemma grow : (size &s0 <= size (insert &b &s0))%n0.
+      {
+        match (contains &b &s0) with | | end |- c.
+        - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
+          ipso (Comparable.order.reflexivity _).
+        - leibniz (insertion.size.growth &b &s0 &c) in |- *.
+          ipso
+            (Comparable.order.strict.weakening _ _
+              (Nat0.increment.order.extensivity (size &s0))).
+      }
+      ipso (Comparable.order.transitivity _ _ _ &grow (&IH (insert &b &s0))).
+  }
+  ipso (&general (convert.into.list &t) &s).
+Qed.
+
+End size. (* union.size *)
+
 End union. (* union *)
 
 Module intersection. (* intersection *)
@@ -581,6 +724,20 @@ Proof.
   intros A cmp lt C b s t.
   ipso (filtering.membership (fun (a : &A) . contains a &t) &b &s).
 Qed.
+
+Module size. (* intersection.size *)
+
+(* intersection.size.bound *)
+Theorem bound
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp),
+      (size (intersection s t) <= size s)%n0.
+Proof.
+  intros A cmp lt C s t.
+  ipso (filtering.size.bound (fun (a : &A) . contains a &t) &s).
+Qed.
+
+End size. (* intersection.size *)
 
 End intersection. (* intersection *)
 
@@ -633,7 +790,7 @@ Module inclusion. (* inclusion *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp),
-      is_subset s t = true <-> (forall (x : A), contains x s = true -> contains x t = true).
+      includes s t = true <-> (forall (x : A), contains x s = true -> contains x t = true).
 Proof.
   intros A cmp lt C s t.
   let all := fun (b : Bool) (a : &A) . Bool.and b (contains a &t).
@@ -695,7 +852,7 @@ Proof.
         }
         ipso (modus aequans &i, (conjoin &head, &rest)).
   }
-  simpl is_subset, fold in |- *.
+  simpl includes, fold in |- *.
   let &all in |- *.
   let proof g := &general (convert.into.list &s) Bool.true.
   divide et impera.
