@@ -31,7 +31,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - `specification`: `convert.into.integer x = Some n` holds exactly when `x` is `n`;
 - `failure`: when the answer is `None`.
 
-Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)).
+Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.is_some o` and `Option.is_none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `is_some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `is_none o = true <-> o = None`.
 
 ---
 
