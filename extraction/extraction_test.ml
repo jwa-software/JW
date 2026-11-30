@@ -266,6 +266,14 @@ let () =
      && Nat0.is_odd (nat0 7)
      && Nat0.coprime (nat0 8) (nat0 15)
      && not (Nat0.coprime (nat0 6) (nat0 9)));
+  check
+    "Nat0.is_prime, Nat0.is_composite"
+    (Stdlib.List.filter (fun k -> Nat0.is_prime (nat0 k)) (Stdlib.List.init 20 Fun.id)
+     = [ 2; 3; 5; 7; 11; 13; 17; 19 ]
+     && Stdlib.List.filter
+          (fun k -> Nat0.is_composite (nat0 k))
+          (Stdlib.List.init 10 Fun.id)
+        = [ 4; 6; 8; 9 ]);
   let integer k =
     let x = Integer.Coq_convert.Coq_from.nat0 (nat0 (abs k)) in
     if k < 0 then Integer.negate x else x

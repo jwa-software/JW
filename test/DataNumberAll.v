@@ -132,6 +132,34 @@ Definition data_number_all_computes_nat0_is_prime
       (conjoin (Identity.reflexivity _),
        (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
 
+Definition data_number_all_delivers_nat0_compositeness_reflection
+  : forall (n : Nat0), Nat0.is_composite n = true <-> Nat0.Composite n
+  := Nat0.compositeness.reflection.
+
+Definition data_number_all_delivers_nat0_primality_dichotomy
+  : forall (n : Nat0),
+      (Nat0.Positive Nat.One < n)%n0 -> Nat0.Prime n \/ Nat0.Composite n
+  := Nat0.primality.dichotomy.
+
+Definition data_number_all_delivers_nat0_primality_parity
+  : forall (p : Nat0),
+      Nat0.Prime p -> Nat0.Even p -> p = Nat0.Positive (Nat.Successor Nat.One)
+  := Nat0.primality.parity.
+
+Definition data_number_all_delivers_nat0_primality_coprimality
+  : forall (p : Nat0) (n : Nat0),
+      Nat0.Prime p -> ~ (Nat0.Divides p n) -> Nat0.Coprime p n
+  := Nat0.primality.coprimality.
+
+Definition data_number_all_computes_nat0_is_composite
+  : Nat0.is_composite 1%n0 = false
+    /\ Nat0.is_composite 2%n0 = false
+    /\ Nat0.is_composite 9%n0 = true
+    /\ Nat0.is_composite 13%n0 = false
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
 Definition data_number_all_delivers_integer_divisibility_magnitude
   : forall (d : Integer) (n : Integer),
       Integer.Divides d n <-> Nat0.Divides (Integer.abs d) (Integer.abs n)
