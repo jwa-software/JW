@@ -90,6 +90,19 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 ---
 
+## Fibonacci numbers
+
+`Nat0.fibonacci n` is the Fibonacci number `n`, from `fibonacci 0 = 0` and `fibonacci 1 = 1`: `0, 1, 1, 2, 3, 5, 8, 13, ...`, and `Nat0.fibonacci 10` is `55`. It steps a pair of neighbours forward, `Nat0.fibonacci_pair`, so the number `n` takes `n` steps.
+
+- **The start and the rule**: `Nat0.fibonacci.zero`, `Nat0.fibonacci.one`, and `Nat0.fibonacci.recurrence`, `fibonacci (++ (++ n)) = fibonacci (++ n) + fibonacci n`.
+- **The sequence never falls**: `Nat0.fibonacci.monotonicity` states `fibonacci n <= fibonacci (++ n)`.
+- **Neighbours share no divisor**: `Nat0.fibonacci.coprimality` states `Coprime (fibonacci n) (fibonacci (++ n))`.
+- **Addition of indices**: `Nat0.fibonacci.addition` states `fibonacci (++ (m + n)) = fibonacci (++ m) * fibonacci (++ n) + fibonacci m * fibonacci n`.
+- **Divisibility carries over**: `Nat0.fibonacci.divisibility` states `Divides m n -> Divides (fibonacci m) (fibonacci n)`.
+- **The gcd carries over**: `Nat0.fibonacci.distributivity.over.gcd` states `fibonacci (gcd m n) = gcd (fibonacci m) (fibonacci n)`; the gcd of `fibonacci 12 = 144` and `fibonacci 8 = 21` is `fibonacci 4 = 3`.
+
+---
+
 ## Binary numbers
 
 **They compute.** A `Bin` is `One` with bits appended at the low end, `b0` for a 0 and `b1` for a 1; `Bin0` adds zero, and `SignedBin` adds a sign. Their arithmetic works bit by bit, so `(10 ^ 11001000)%b0`, two to the power two hundred, reduces in the kernel at once, where a `Nat` that large could not even be written out.
