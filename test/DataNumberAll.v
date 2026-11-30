@@ -102,6 +102,36 @@ Definition data_number_all_computes_nat0_coprime
   : Nat0.coprime 8%n0 15%n0 = true /\ Nat0.coprime 6%n0 9%n0 = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
+Definition data_number_all_delivers_nat_order_discreteness
+  : forall (m : Nat) (n : Nat), (m < Nat.Successor n)%n <-> (m <= n)%n
+  := Nat.order.discreteness.
+
+Definition data_number_all_delivers_nat0_divisibility_bound
+  : forall (d : Nat0) (n : Nat),
+      Nat0.Divides d (Nat0.Positive n) -> (d <= Nat0.Positive n)%n0
+  := Nat0.divisibility.bound.
+
+Definition data_number_all_delivers_nat0_trial_specification
+  : forall (n : Nat0) (d : Nat),
+      Nat0.trial n d = true
+      <-> forsome (e : Nat), (e <= d)%n /\ Nat0.Divides (Nat0.Positive (Nat.Successor e)) n
+  := Nat0.trial.specification.
+
+Definition data_number_all_delivers_nat0_primality_reflection
+  : forall (n : Nat0), Nat0.is_prime n = true <-> Nat0.Prime n
+  := Nat0.primality.reflection.
+
+Definition data_number_all_computes_nat0_is_prime
+  : Nat0.is_prime 0%n0 = false
+    /\ Nat0.is_prime 1%n0 = false
+    /\ Nat0.is_prime 2%n0 = true
+    /\ Nat0.is_prime 9%n0 = false
+    /\ Nat0.is_prime 13%n0 = true
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _),
+       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
+
 Definition data_number_all_delivers_integer_divisibility_magnitude
   : forall (d : Integer) (n : Integer),
       Integer.Divides d n <-> Nat0.Divides (Integer.abs d) (Integer.abs n)
