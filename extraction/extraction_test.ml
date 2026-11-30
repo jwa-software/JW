@@ -259,6 +259,24 @@ let () =
   in
   check "U8.add" (int_of_nat0 (U8.Coq_convert.Coq_into.nat0 sum) = 44);
   check
+    "Nat0.divides, Nat0.is_even, Nat0.is_odd, Nat0.coprime"
+    (Nat0.divides (nat0 3) (nat0 12)
+     && (not (Nat0.divides (nat0 5) (nat0 12)))
+     && Nat0.is_even (nat0 6)
+     && Nat0.is_odd (nat0 7)
+     && Nat0.coprime (nat0 8) (nat0 15)
+     && not (Nat0.coprime (nat0 6) (nat0 9)));
+  let integer k =
+    let x = Integer.Coq_convert.Coq_from.nat0 (nat0 (abs k)) in
+    if k < 0 then Integer.negate x else x
+  in
+  check
+    "Integer.divides, Integer.is_odd, Integer.coprime"
+    (Integer.divides (integer (-3)) (integer 12)
+     && Integer.is_odd (integer (-7))
+     && (not (Integer.is_even (integer (-7))))
+     && Integer.coprime (integer (-8)) (integer 15));
+  check
     "Kleene3.and"
     (Kleene3.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
   check
