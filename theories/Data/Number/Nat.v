@@ -819,6 +819,45 @@ Defined.
 
 End strict. (* order.strict *)
 
+(* order.discreteness *)
+Theorem discreteness
+  : forall (m : Nat) (n : Nat), m < S n <-> m <= n.
+Proof.
+  intros m n.
+  divide et impera.
+  - intro h.
+    simpl ( _ < _ ) in h.
+    match h with | k e end.
+    simpl ( _ <= _ ) in |- *.
+    match k with | | k' end.
+    + leibniz (addition.commutativity m 1) in e.
+      simpl in e.
+      ipso (disjoin (successor.injectivity e), _).
+    + leibniz (addition.right.successor m k') in e.
+      lemma below : m < n.
+      {
+        simpl ( _ < _ ) in |- *.
+        exists k'.
+        ipso (successor.injectivity e).
+      }
+      ipso (disjoin _, &below).
+  - intro h.
+    simpl ( _ <= _ ) in h.
+    simpl ( _ < _ ) in |- *.
+    match h with | e | lt end.
+    + exists 1.
+      leibniz e in |- *.
+      leibniz (addition.commutativity n 1) in |- *.
+      simpl in |- *.
+      quod idem est.
+    + simpl ( _ < _ ) in lt.
+      match &lt with | k e end.
+      exists (S k).
+      leibniz (addition.right.successor m k) in |- *.
+      leibniz e in |- *.
+      quod idem est.
+Qed.
+
 End order. (* order *)
 
 Module multiplication. (* multiplication *)

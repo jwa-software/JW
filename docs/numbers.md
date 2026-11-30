@@ -72,6 +72,24 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 ---
 
+## Primes
+
+`Nat0` has primes and composites, each a proposition with a `Bool` test, as above.
+
+| Proposition | Test | Law | Example |
+|:---|:---|:---|:---|
+| `Prime p`: `1 < p` and every divisor is `1` or `p` | `is_prime p` | `primality.reflection` | `Nat0.is_prime 13` is `true` |
+| `Composite n`: some divisor `d` with `1 < d < n` | `is_composite n` | `compositeness.reflection` | `Nat0.is_composite 9` is `true` |
+
+- **The tests divide by trial.** `Nat0.trial n d` asks whether one of `2` to `d + 1` divides `n`, and `Nat0.trial.specification` states it; `is_prime` and `is_composite` try every number from `2` to one below `n`. `0` and `1` are neither prime nor composite.
+- **A divisor of a positive number is no larger than it**: `Nat0.divisibility.bound` states `Divides d (+ n) -> d <= + n`, which is why trying up to `n - 1` is enough.
+- **Above one, every number is one or the other**: `Nat0.primality.dichotomy` states `1 < n -> Prime n \/ Composite n`.
+- **Two is the one even prime**: `Nat0.primality.parity` states `Prime p -> Even p -> p = 2`.
+- **A prime shares nothing with what it does not divide**: `Nat0.primality.coprimality` states `Prime p -> ~ Divides p n -> Coprime p n`.
+- **Trial division is slow on these unary numbers**: checking `is_prime 997 = true` by reflexivity takes about two minutes, so the tests suit small numbers.
+
+---
+
 ## Binary numbers
 
 **They compute.** A `Bin` is `One` with bits appended at the low end, `b0` for a 0 and `b1` for a 1; `Bin0` adds zero, and `SignedBin` adds a sign. Their arithmetic works bit by bit, so `(10 ^ 11001000)%b0`, two to the power two hundred, reduces in the kernel at once, where a `Nat` that large could not even be written out.
