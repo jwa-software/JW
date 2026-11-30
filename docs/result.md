@@ -36,7 +36,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The constructors.** `Result.distinctness` states `~ (Ok a = Error e)`; `Result.ok.injectivity` and `Result.error.injectivity` state that each constructor is injective.
 - **Mapping.** `Result.mapping.identity` and `Result.mapping.composition`, and the same two for `map_error` under `Result.mapping.error`. With them, `Result_functor` makes `fun A . Result A E` a `Functor` for every `E`.
-- **Binding.** `Result.binding.left.identity` (`bind (Ok a) f = f a`), `Result.binding.right.identity` (`bind r Ok = r`) and `Result.binding.associativity` (`bind (bind r f) g = bind r (fun a . bind (f a) g)`).
+- **Binding.** `Result.binding.left.identity` (`bind (Ok a) f = f a`), `Result.binding.right.identity` (`bind r Ok = r`) and `Result.binding.associativity` (`bind (bind r f) g = bind r (fun a . bind (f a) g)`). With them, `Result_monad` makes `fun A . Result A E` a `Monad` for every `E` (see [Collections](collections.md)).
 - **Defaulting.** `Result.defaulting.retraction` (`unwrap_or d (Ok a) = a`) and `Result.defaulting.fallback` (`unwrap_or d (Error e) = d`).
 - **Classification.** `Result.classification.ok.specification` states `is_ok r = true <-> forsome a, r = Ok a`, and `Result.classification.error.specification` the same for `is_error`.
 - **Conversion.** `Result.conversion.option.retraction` states `convert.into.option (convert.from.option e o) = o`, and `Result.conversion.option.specification` states `convert.into.option r = Some a <-> r = Ok a`. The other direction does not hold: `convert.from.option e (convert.into.option r)` replaces the error of `r` with `e`.
