@@ -5,6 +5,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
+## 0.4.4 -- 2026-11-30
+
+### Added
+
+- `Nat0.fibonacci`, the Fibonacci numbers from `fibonacci 0 = 0` and `fibonacci 1 = 1`, computed in linear steps through `Nat0.fibonacci_pair` (#152).
+- `Nat0.fibonacci.zero`, `Nat0.fibonacci.one`, `Nat0.fibonacci.recurrence`, `Nat0.fibonacci.monotonicity` and `Nat0.fibonacci.coprimality` (#152).
+- `Nat0.fibonacci.addition`, `Nat0.fibonacci.divisibility` and `Nat0.fibonacci.distributivity.over.gcd` (#152).
+
 ## 0.4.3 -- 2026-11-30
 
 ### Added
