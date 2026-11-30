@@ -195,6 +195,21 @@ let () =
     "Menge.Sorted.convert.from.list"
     (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp u) = [ 1; 2; 3 ]);
   check "Menge.Sorted.fold" (int_of_nat0 (Menge.Sorted.fold cmp Nat0.add (nat0 0) u) = 6);
+  let v = Menge.Sorted.Coq_convert.Coq_from.list cmp [ nat0 3; nat0 4 ] in
+  check
+    "Menge.Sorted.union"
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp (Menge.Sorted.union cmp u v))
+     = [ 1; 2; 3; 4 ]);
+  check
+    "Menge.Sorted.intersection"
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp (Menge.Sorted.intersection cmp u v))
+     = [ 3 ]);
+  check
+    "Menge.Sorted.difference"
+    (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp (Menge.Sorted.difference cmp u v))
+     = [ 1; 2 ]);
+  check "Menge.Sorted.includes" (Menge.Sorted.includes cmp t u);
+  check "Menge.Sorted.includes, not" (not (Menge.Sorted.includes cmp v u));
   let m =
     Map.Sorted.insert
       cmp
@@ -235,6 +250,8 @@ let () =
     "Map.Sorted.map, the values"
     (Map.Sorted.values cmp negated = [ false; true; false ]);
   check "Map.Sorted.map, the size" (int_of_nat0 (Map.Sorted.size cmp negated) = 3);
+  let kept = Map.Sorted.filter cmp (fun _ b -> b) negated in
+  check "Map.Sorted.filter" (ints (Map.Sorted.keys cmp kept) = [ 2 ]);
   let sum =
     U8.add
       (U8.Coq_convert.Coq_from.nat0 (nat0 200))

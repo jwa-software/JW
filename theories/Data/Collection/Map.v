@@ -803,6 +803,23 @@ Definition map := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Ty
       Map.Sorted.introduction (Tree.Avl.map (Product.map_second f) t) (tree.mapping.validity cmp f t p)
   end.
 
+(* The pairs whose key and value pass [p]: [m] with the key of every other
+ * pair removed.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
+ *   Comparable cmp lt -> (K -> V -> Bool) -> Sorted cmp V -> Sorted cmp V]
+ *)
+Definition filter
+  := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (p : K -> V -> Bool) (m : Sorted cmp V) .
+  fold
+    (fun (acc : Sorted cmp V) (k : K) (v : V) .
+      match p k v with
+      | true  => acc
+      | false => remove k acc
+      end)
+    m m.
+
 (* The same tree inside: two maps of the same pairs in trees of two shapes
  * are two values.
  *)
@@ -1155,6 +1172,25 @@ Proof.
       &s).
 Qed.
 
+(* The search finds a value exactly where the tree holds the pair, since the
+ * tree of the keys is ordered, and the tree's pairs are those of its list.
+ *)
+(* conversion.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (v : V) (m : Sorted cmp V),
+      find k m = Some v <-> (convert.into.list m contains_member (Product.introduction k v))%list.
+Proof.
+  intros K cmp V lt C k v m.
+  let proof o
+    : Tree.Avl.Ordered &lt (Tree.Avl.map Product.first (convert.into.avl &m)) := Map.Sorted.order &m.
+  let proof found := tree.search.specification &C &k &v (convert.into.avl &m) &o.
+  let proof listed
+    := Tree.Binary.conversion.membership
+        (Product.introduction &k &v) (Tree.Avl.convert.into.tree (convert.into.avl &m)).
+  ipso (Biconditional.transitivity &found &listed).
+Qed.
+
 Module list. (* conversion.list *)
 
 (* conversion.list.emptiness *)
@@ -1408,6 +1444,155 @@ Proof.
 Qed.
 
 End mapping. (* mapping *)
+
+Module filtering. (* filtering *)
+
+(* The fold runs over a map [acc] and a list [l] of pairs: a value is found
+ * at [k] in the end exactly when it was found in [acc] and every pair of [l]
+ * at [k] passes [p]. A pair of the list of [m] is what [find] finds in [m],
+ * so the one pair at [k] is the one with the value found.
+ *)
+(* filtering.retrieval *)
+Theorem retrieval
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (p : K -> V -> Bool) (k : K) (v : V) (m : Sorted cmp V),
+      find k (filter p m) = Some v <-> find k m = Some v /\ p k v = true.
+Proof.
+  intros K cmp V lt C p k v m.
+  lemma general
+    : forall (l : List (Product &K &V)) (acc : Sorted &cmp &V),
+        find &k
+          (List.fold_left
+            (fun (a : Sorted &cmp &V) (q : Product &K &V) .
+              match &p (Product.first q) (Product.second q) with
+              | true  => a
+              | false => remove (Product.first q) a
+              end)
+            acc l)
+          = Some &v
+        <-> find &k acc = Some &v
+            /\ (forall (w : &V),
+                  (l contains_member (Product.introduction &k w))%list -> &p &k w = true).
+  {
+    intro l.
+    match &l with | | q l' by IH end per List.induction.
+    - intro acc.
+      simpl in |- *.
+      divide et impera.
+      + intro f.
+        lemma none : forall (w : &V), Falsum -> &p &k w = true.
+        {
+          intros w x.
+          ex &x quodlibet.
+        }
+        ipso (conjoin &f, &none).
+      + intro h.
+        match &h with | f _ end.
+        ipso &f.
+    - intro acc.
+      match &q with | introduction j u end.
+      simpl in |- *.
+      match (&p &j &u) with | | end |- c.
+      + let proof i := &IH &acc.
+        divide et impera.
+        * intro h.
+          modus aequans &i, &h |- both.
+          match &both with | fa rest end.
+          lemma every
+            : forall (w : &V),
+                (Product.introduction &k w = Product.introduction &j &u
+                  \/ (&l' contains_member (Product.introduction &k w))%list)
+                -> &p &k w = true.
+          {
+            intros w d.
+            match &d with | e | mk end.
+            - match (Product.introduction.injectivity &e) with | kj wu end.
+              leibniz &kj, &wu in |- *.
+              ipso &c.
+            - ipso (&rest &w &mk).
+          }
+          ipso (conjoin &fa, &every).
+        * intro h.
+          match &h with | fa every end.
+          lemma rest
+            : forall (w : &V),
+                (&l' contains_member (Product.introduction &k w))%list -> &p &k w = true.
+          {
+            intros w mk.
+            ipso (&every &w (disjoin _, &mk)).
+          }
+          ipso (modus aequans &i, (conjoin &fa, &rest)).
+      + let proof i := &IH (remove &j &acc).
+        match (Comparable.eq &cmp &k &j) with | | end |- d.
+        * modus aequans (Comparable.comparison.equality.reflection &k &j), &d |- kj.
+          leibniz &kj in |- *.
+          leibniz &kj in &i.
+          divide et impera.
+          -- intro h.
+            modus aequans &i, &h |- both.
+            match &both with | fr _ end.
+            leibniz (removal.absence &j &acc) in &fr.
+            ex &fr quodlibet.
+          -- intro h.
+            match &h with | _ every end.
+            let proof pu := &every &u (disjoin (refl (Product.introduction &j &u)), _).
+            leibniz &c in &pu.
+            ex &pu quodlibet.
+        * modus aequans (Comparable.comparison.equality.refutation &k &j), &d |- nkj.
+          let proof same := removal.independence &k &j &acc &nkj.
+          leibniz &same in &i.
+          divide et impera.
+          -- intro h.
+            modus aequans &i, &h |- both.
+            match &both with | fa rest end.
+            lemma every
+              : forall (w : &V),
+                  (Product.introduction &k w = Product.introduction &j &u
+                    \/ (&l' contains_member (Product.introduction &k w))%list)
+                  -> &p &k w = true.
+            {
+              intros w e.
+              match &e with | ek | mk end.
+              - match (Product.introduction.injectivity &ek) with | kj _ end.
+                ex (&nkj &kj) quodlibet.
+              - ipso (&rest &w &mk).
+            }
+            ipso (conjoin &fa, &every).
+          -- intro h.
+            match &h with | fa every end.
+            lemma rest
+              : forall (w : &V),
+                  (&l' contains_member (Product.introduction &k w))%list -> &p &k w = true.
+            {
+              intros w mk.
+              ipso (&every &w (disjoin _, &mk)).
+            }
+            ipso (modus aequans &i, (conjoin &fa, &rest)).
+  }
+  let proof g := &general (convert.into.list &m) &m.
+  divide et impera.
+  - intro h.
+    modus aequans &g, &h |- both.
+    match &both with | fa every end.
+    ipso (conjoin &fa, (&every &v (modus aequans (conversion.retrieval &k &v &m), &fa))).
+  - intro h.
+    match &h with | fa pv end.
+    lemma every
+      : forall (w : &V),
+          (convert.into.list &m contains_member (Product.introduction &k w))%list
+          -> &p &k w = true.
+    {
+      intros w mk.
+      modus aequans (conversion.retrieval &k &w &m), &mk |- fw.
+      leibniz &fa in &fw.
+      let proof vw := Option.some.injectivity &fw.
+      leibniz <- &vw in |- *.
+      ipso &pv.
+    }
+    ipso (modus aequans &g, (conjoin &fa, &every)).
+Qed.
+
+End filtering. (* filtering *)
 
 Module test. (* test *)
 

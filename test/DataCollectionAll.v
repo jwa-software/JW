@@ -1162,6 +1162,98 @@ Definition data_collection_all_delivers_menge_sorted_conversion_list_membership
       Menge.Sorted.contains a (Menge.Sorted.convert.from.list cmp l) = true <-> (l contains_member a)%list
   := @Menge.Sorted.conversion.list.membership.
 
+Definition data_collection_all_computes_menge_sorted_operations
+  : Menge.Sorted.convert.into.list
+      (Menge.Sorted.union
+        (Menge.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+        (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 4%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list
+        (Menge.Sorted.intersection
+          (Menge.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+          (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 4%n0 :: [])%list))
+      = (3%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list
+        (Menge.Sorted.difference
+          (Menge.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+          (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 4%n0 :: [])%list))
+      = (1%n0 :: 2%n0 :: [])%list
+    /\ Menge.Sorted.includes
+        (Menge.Sorted.convert.from.list Nat0.compare (2%n0 :: 3%n0 :: [])%list)
+        (Menge.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+      = true
+  := conjoin (Identity.reflexivity _),
+       (conjoin (Identity.reflexivity _),
+         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Definition data_collection_all_delivers_menge_sorted_insertion_iteration_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (a : A) (s0 : Menge.Sorted cmp) (k : List A),
+      Menge.Sorted.contains a
+        (List.fold_left (fun (u : Menge.Sorted cmp) (b : A) . Menge.Sorted.insert b u) s0 k)
+      = true
+      <-> Menge.Sorted.contains a s0 = true \/ (k contains_member a)%list
+  := @Menge.Sorted.insertion.iteration.membership.
+
+Definition data_collection_all_delivers_menge_sorted_conversion_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (a : A) (s : Menge.Sorted cmp),
+      Menge.Sorted.contains a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%list
+  := @Menge.Sorted.conversion.membership.
+
+Definition data_collection_all_delivers_menge_sorted_filtering_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (p : A -> Bool) (b : A) (s : Menge.Sorted cmp),
+      Menge.Sorted.contains b (Menge.Sorted.filter p s) = true
+      <-> Menge.Sorted.contains b s = true /\ p b = true
+  := @Menge.Sorted.filtering.membership.
+
+Definition data_collection_all_delivers_menge_sorted_filtering_size_bound
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (p : A -> Bool) (s : Menge.Sorted cmp),
+      (Menge.Sorted.size (Menge.Sorted.filter p s) <= Menge.Sorted.size s)%n0
+  := @Menge.Sorted.filtering.size.bound.
+
+Definition data_collection_all_delivers_menge_sorted_union_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      Menge.Sorted.contains b (Menge.Sorted.union s t) = true
+      <-> Menge.Sorted.contains b s = true \/ Menge.Sorted.contains b t = true
+  := @Menge.Sorted.union.membership.
+
+Definition data_collection_all_delivers_menge_sorted_union_size_extensivity
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (Menge.Sorted.size s <= Menge.Sorted.size (Menge.Sorted.union s t))%n0
+  := @Menge.Sorted.union.size.extensivity.
+
+Definition data_collection_all_delivers_menge_sorted_intersection_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      Menge.Sorted.contains b (Menge.Sorted.intersection s t) = true
+      <-> Menge.Sorted.contains b s = true /\ Menge.Sorted.contains b t = true
+  := @Menge.Sorted.intersection.membership.
+
+Definition data_collection_all_delivers_menge_sorted_intersection_size_bound
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (Menge.Sorted.size (Menge.Sorted.intersection s t) <= Menge.Sorted.size s)%n0
+  := @Menge.Sorted.intersection.size.bound.
+
+Definition data_collection_all_delivers_menge_sorted_difference_membership
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      Menge.Sorted.contains b (Menge.Sorted.difference s t) = true
+      <-> Menge.Sorted.contains b s = true /\ Menge.Sorted.contains b t = false
+  := @Menge.Sorted.difference.membership.
+
+Definition data_collection_all_delivers_menge_sorted_inclusion_reflection
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Comparable cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      Menge.Sorted.includes s t = true
+      <-> (forall (x : A), Menge.Sorted.contains x s = true -> Menge.Sorted.contains x t = true)
+  := @Menge.Sorted.inclusion.reflection.
+
 Definition data_collection_all_delivers_map_sorted
   : Map.Sorted Nat0.compare Bool
   := Map.Sorted.empty Nat0.compare.
@@ -1520,3 +1612,28 @@ Definition data_collection_all_delivers_map_sorted_mapping_size
       (f : V -> W) (m : Map.Sorted cmp V),
       Map.Sorted.size (Map.Sorted.map f m) = Map.Sorted.size m
   := @Map.Sorted.mapping.size.
+
+Definition data_collection_all_computes_map_sorted_filter
+  : Map.Sorted.convert.into.list
+      (Map.Sorted.filter (fun (k : Nat0) (b : Bool) . b)
+        (Map.Sorted.convert.from.list Nat0.compare
+          (Product.introduction 1%n0 true
+            :: Product.introduction 2%n0 false
+            :: Product.introduction 3%n0 true
+            :: [])%list))
+    = (Product.introduction 1%n0 true :: Product.introduction 3%n0 true :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_delivers_map_sorted_conversion_retrieval
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
+      Map.Sorted.find k m = Some v
+      <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%list
+  := @Map.Sorted.conversion.retrieval.
+
+Definition data_collection_all_delivers_map_sorted_filtering_retrieval
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
+      (C : Comparable cmp lt) (p : K -> V -> Bool) (k : K) (v : V) (m : Map.Sorted cmp V),
+      Map.Sorted.find k (Map.Sorted.filter p m) = Some v
+      <-> Map.Sorted.find k m = Some v /\ p k v = true
+  := @Map.Sorted.filtering.retrieval.
