@@ -12,6 +12,7 @@ From JW Require Import Data.Collection.Sized.
 From JW Require Import Data.Comparable.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Functor.
+From JW Require Import Data.Monad.
 From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Nat0.
 From JW Require Import Data.Option.
@@ -145,6 +146,14 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (l : List A) : List B :=
   match l with
   | []      => []
   | a :: l' => f a :: map f l'
+  end.
+
+(* Each element handed to [f], and the lists [f] gives joined in order. *)
+(* [forall {A : Type} {B : Type}, List A -> (A -> List B) -> List B] *)
+Fixpoint bind {A : Type} {B : Type} (l : List A) (f : A -> List B) : List B :=
+  match l with
+  | []      => []
+  | a :: l' => f a ++ bind l' f
   end.
 
 (* [reverse] moves each element to the end of the reversed rest. Quadratic,
@@ -893,6 +902,80 @@ Qed.
 End membership. (* mapping.membership *)
 
 End mapping. (* mapping *)
+
+Module binding. (* binding *)
+
+Module left. (* binding.left *)
+
+(* binding.left.identity *)
+Theorem identity
+  : forall {A : Type} {B : Type} (a : A) (f : A -> List B), bind (a :: []) f = f a.
+Proof.
+  intros A B a f.
+  simpl bind in |- *.
+  leibniz (concatenation.right.identity (&f &a)) in |- *.
+  quod idem est.
+Qed.
+
+End left. (* binding.left *)
+
+Module right. (* binding.right *)
+
+(* binding.right.identity *)
+Theorem identity
+  : forall {A : Type} (l : List A), bind l (fun (a : A) . a :: []) = l.
+Proof.
+  intros A l.
+  match l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz IH in |- *.
+    quod idem est.
+Qed.
+
+End right. (* binding.right *)
+
+Module distributivity. (* binding.distributivity *)
+
+Module over. (* binding.distributivity.over *)
+
+(* binding.distributivity.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} {B : Type} (l1 : List A) (l2 : List A) (f : A -> List B),
+      bind (l1 ++ l2) f = bind l1 f ++ bind l2 f.
+Proof.
+  intros A B l1 l2 f.
+  match l1 with | | a l1' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz IH in |- *.
+    leibniz (concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)) in |- *.
+    quod idem est.
+Qed.
+
+End over. (* binding.distributivity.over *)
+
+End distributivity. (* binding.distributivity *)
+
+(* binding.associativity *)
+Theorem associativity
+  : forall {A : Type} {B : Type} {C : Type} (l : List A) (f : A -> List B)
+      (g : B -> List C),
+      bind (bind l f) g = bind l (fun (a : A) . bind (f a) g).
+Proof.
+  intros A B C l f g.
+  match l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (binding.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
+    leibniz IH in |- *.
+    quod idem est.
+Qed.
+
+End binding. (* binding *)
 
 Module folding. (* folding *)
 
@@ -3900,6 +3983,15 @@ Instance List_functor
   {| Functor.map         := fun (A : Type) (B : Type) . List.map
    ; Functor.identity    := @List.mapping.identity
    ; Functor.composition := @List.mapping.composition |}.
+
+Instance List_monad
+  : Monad List :=
+  {| Monad.unit          := fun (A : Type) (a : A) . (a :: [])%list
+   ; Monad.bind          := fun (A : Type) (B : Type) . List.bind
+   ; Monad.identity      :=
+       fun (A : Type) (B : Type) (a : A) (f : A -> List B) (l : List A) .
+         conjoin (List.binding.left.identity a f), (List.binding.right.identity l)
+   ; Monad.associativity := @List.binding.associativity |}.
 
 Instance List_sized
   : Sized List :=

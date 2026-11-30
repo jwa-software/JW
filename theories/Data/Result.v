@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Functor.
+From JW Require Import Data.Monad.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
 From JW Require Import Tactics.Equation.
@@ -418,3 +419,14 @@ Instance Result_functor
       ; Functor.identity    := fun (A : Type) . @Result.mapping.identity A E
       ; Functor.composition :=
           fun (A : Type) (B : Type) (C : Type) . @Result.mapping.composition A B C E |}).
+
+Instance Result_monad
+  : forall (E : Type), Monad (fun (A : Type) . Result A E) :=
+  fun (E : Type) .
+    ({| Monad.unit          := fun (A : Type) (a : A) . @Result.Ok A E a
+      ; Monad.bind          := fun (A : Type) (B : Type) . @Result.bind A B E
+      ; Monad.identity      :=
+          fun (A : Type) (B : Type) (a : A) (f : A -> Result B E) (r : Result A E) .
+            conjoin (Result.binding.left.identity a f), (Result.binding.right.identity r)
+      ; Monad.associativity :=
+          fun (A : Type) (B : Type) (C : Type) . @Result.binding.associativity A B C E |}).
