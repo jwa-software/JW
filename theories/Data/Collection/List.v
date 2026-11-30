@@ -534,6 +534,22 @@ Abbreviation equivalent := Discernible.equivalent.
 (* [forall {A : Type}, List A -> List A -> Bool] *)
 Abbreviation discern := Discernible.discern.
 
+Module convert. (* convert *)
+
+Module from. (* convert.from *)
+
+(* The value an option holds, as a list of one element, or the empty list. *)
+(* [forall {A : Type}, Option A -> List A] *)
+Definition option := fun {A : Type} (o : Option A) .
+  match o with
+  | None   => []
+  | Some a => a :: []
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
  *)
@@ -3876,6 +3892,42 @@ Proof.
 Qed.
 
 End minimum. (* minimum *)
+
+Module conversion. (* conversion *)
+
+Module option. (* conversion.option *)
+
+(* conversion.option.membership *)
+Theorem membership
+  : forall {A : Type} (o : Option A) (a : A),
+      convert.from.option o contains_member a <-> o = Some a.
+Proof.
+  intros A o a.
+  match o with | | b end; simpl in |- *.
+  - divide et impera.
+    + intro h.
+      ex h quodlibet.
+    + intro e.
+      ex e quodlibet.
+  - divide et impera.
+    + intro h.
+      match h with | e | f end.
+      * leibniz e in |- *.
+        quod idem est.
+      * ex f quodlibet.
+    + intro e.
+      lemma same : &a = &b.
+      {
+        let proof s : &b = &a := Option.some.injectivity e.
+        leibniz &s in |- *.
+        quod idem est.
+      }
+      ipso (disjoin &same, _).
+Qed.
+
+End option. (* conversion.option *)
+
+End conversion. (* conversion *)
 
 Module test. (* test *)
 
