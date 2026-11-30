@@ -160,6 +160,52 @@ Definition data_number_all_computes_nat0_is_composite
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
+Definition data_number_all_delivers_nat0_fibonacci_zero
+  : Nat0.fibonacci Nat0.Zero = Nat0.Zero
+  := Nat0.fibonacci.zero.
+
+Definition data_number_all_delivers_nat0_fibonacci_one
+  : Nat0.fibonacci (Nat0.Positive Nat.One) = Nat0.Positive Nat.One
+  := Nat0.fibonacci.one.
+
+Definition data_number_all_delivers_nat0_fibonacci_recurrence
+  : forall (n : Nat0),
+      Nat0.fibonacci (Nat0.inc (Nat0.inc n))
+      = (Nat0.fibonacci (Nat0.inc n) + Nat0.fibonacci n)%n0
+  := Nat0.fibonacci.recurrence.
+
+Definition data_number_all_delivers_nat0_fibonacci_monotonicity
+  : forall (n : Nat0), (Nat0.fibonacci n <= Nat0.fibonacci (Nat0.inc n))%n0
+  := Nat0.fibonacci.monotonicity.
+
+Definition data_number_all_delivers_nat0_fibonacci_coprimality
+  : forall (n : Nat0), Nat0.Coprime (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.inc n))
+  := Nat0.fibonacci.coprimality.
+
+Definition data_number_all_delivers_nat0_fibonacci_addition
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.fibonacci (Nat0.inc (m + n)%n0)
+      = (Nat0.fibonacci (Nat0.inc m) * Nat0.fibonacci (Nat0.inc n)
+         + Nat0.fibonacci m * Nat0.fibonacci n)%n0
+  := Nat0.fibonacci.addition.
+
+Definition data_number_all_delivers_nat0_fibonacci_divisibility
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.Divides m n -> Nat0.Divides (Nat0.fibonacci m) (Nat0.fibonacci n)
+  := Nat0.fibonacci.divisibility.
+
+Definition data_number_all_delivers_nat0_fibonacci_distributivity_over_gcd
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.fibonacci (Nat0.gcd m n) = Nat0.gcd (Nat0.fibonacci m) (Nat0.fibonacci n)
+  := Nat0.fibonacci.distributivity.over.gcd.
+
+Definition data_number_all_computes_nat0_fibonacci
+  : Nat0.fibonacci 2%n0 = 1%n0
+    /\ Nat0.fibonacci 10%n0 = 55%n0
+    /\ Nat0.gcd (Nat0.fibonacci 12%n0) (Nat0.fibonacci 8%n0) = Nat0.fibonacci 4%n0
+  := conjoin (Identity.reflexivity _),
+     (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
 Definition data_number_all_delivers_integer_divisibility_magnitude
   : forall (d : Integer) (n : Integer),
       Integer.Divides d n <-> Nat0.Divides (Integer.abs d) (Integer.abs n)

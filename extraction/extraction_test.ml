@@ -274,6 +274,12 @@ let () =
           (fun k -> Nat0.is_composite (nat0 k))
           (Stdlib.List.init 10 Fun.id)
         = [ 4; 6; 8; 9 ]);
+  check
+    "Nat0.fibonacci"
+    (Stdlib.List.map
+       (fun k -> int_of_nat0 (Nat0.fibonacci (nat0 k)))
+       (Stdlib.List.init 11 Fun.id)
+     = [ 0; 1; 1; 2; 3; 5; 8; 13; 21; 34; 55 ]);
   let integer k =
     let x = Integer.Coq_convert.Coq_from.nat0 (nat0 (abs k)) in
     if k < 0 then Integer.negate x else x
