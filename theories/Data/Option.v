@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Discernible.
 From JW Require Import Data.Functor.
+From JW Require Import Data.Monad.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 
@@ -27,6 +28,14 @@ Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   match o return Option B with
   | None   => None
   | Some a => Some (f a)
+  end.
+
+(* The value handed on to [f], which may fail in turn; [None] stays [None]. *)
+(* [forall {A : Type} {B : Type}, Option A -> (A -> Option B) -> Option B] *)
+Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) .
+  match o with
+  | None   => None
+  | Some a => f a
   end.
 
 (* The value held, or [d] when there is none. *)
@@ -99,6 +108,45 @@ Proof.
 Qed.
 
 End mapping. (* mapping *)
+
+Module binding. (* binding *)
+
+Module left. (* binding.left *)
+
+(* binding.left.identity *)
+Theorem identity
+  : forall {A : Type} {B : Type} (a : A) (f : A -> Option B), bind (Some a) f = f a.
+Proof.
+  intros A B a f.
+  simpl bind in |- *.
+  quod idem est.
+Qed.
+
+End left. (* binding.left *)
+
+Module right. (* binding.right *)
+
+(* binding.right.identity *)
+Theorem identity
+  : forall {A : Type} (o : Option A), bind o (fun (a : A) . Some a) = o.
+Proof.
+  intros A o.
+  match o with | | a end; simpl bind in |- *; quod idem est.
+Qed.
+
+End right. (* binding.right *)
+
+(* binding.associativity *)
+Theorem associativity
+  : forall {A : Type} {B : Type} {C : Type} (o : Option A) (f : A -> Option B)
+      (g : B -> Option C),
+      bind (bind o f) g = bind o (fun (a : A) . bind (f a) g).
+Proof.
+  intros A B C o f g.
+  match o with | | a end; simpl in |- *; quod idem est.
+Qed.
+
+End binding. (* binding *)
 
 Module defaulting. (* defaulting *)
 
@@ -216,3 +264,12 @@ Instance Option_functor
   {| Functor.map         := fun (A : Type) (B : Type) . Option.map
    ; Functor.identity    := @Option.mapping.identity
    ; Functor.composition := @Option.mapping.composition |}.
+
+Instance Option_monad
+  : Monad Option :=
+  {| Monad.unit          := fun (A : Type) (a : A) . Some a
+   ; Monad.bind          := fun (A : Type) (B : Type) . Option.bind
+   ; Monad.identity      :=
+       fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
+         conjoin (Option.binding.left.identity a f), (Option.binding.right.identity o)
+   ; Monad.associativity := @Option.binding.associativity |}.

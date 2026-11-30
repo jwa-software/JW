@@ -16,6 +16,30 @@ Definition data_all_delivers_none
   := fun (A : Type) .
       Identity.reflexivity None.
 
+Definition data_all_delivers_option_binding_left_identity
+  : forall (A : Type) (B : Type) (a : A) (f : A -> Option B), Option.bind (Some a) f = f a
+  := @Option.binding.left.identity.
+
+Definition data_all_delivers_option_binding_right_identity
+  : forall (A : Type) (o : Option A), Option.bind o (fun (a : A) . Some a) = o
+  := @Option.binding.right.identity.
+
+Definition data_all_delivers_option_binding_associativity
+  : forall (A : Type) (B : Type) (C : Type) (o : Option A) (f : A -> Option B)
+      (g : B -> Option C),
+      Option.bind (Option.bind o f) g = Option.bind o (fun (a : A) . Option.bind (f a) g)
+  := @Option.binding.associativity.
+
+Definition data_all_computes_option_bind
+  : Option.bind (Some true)
+      (fun (b : Bool) . match b with | true => None | false => Some b end)
+    = None
+  := Identity.reflexivity _.
+
+Definition data_all_computes_option_bind_of_a_value
+  : Option.bind (Some false) (fun (b : Bool) . Some (Bool.negate b)) = Some true
+  := Identity.reflexivity _.
+
 Definition data_all_delivers_option_defaulting_retraction
   : forall (A : Type) (d : A) (a : A), Option.unwrap_or d (Some a) = a
   := @Option.defaulting.retraction.
@@ -148,6 +172,11 @@ Definition data_all_delivers_result_discernible
 Definition data_all_delivers_result_functor
   : Result Bool Nat0
   := Functor.map (F := fun (A : Type) . Result A Nat0) Bool.negate (Result.Ok true).
+
+Definition data_all_delivers_result_monad
+  : Result Bool Nat0
+  := Monad.bind (F := fun (A : Type) . Result A Nat0) (Result.Ok true)
+       (fun (b : Bool) . Monad.unit (Bool.negate b)).
 
 Definition data_all_computes_result_map
   : Result.map Bool.negate (@Result.Ok Bool Nat0 true) = Result.Ok false
@@ -326,6 +355,14 @@ Definition data_all_delivers_commutative
 Definition data_all_delivers_functor
   : Option Bool
   := Functor.map (fun (b : Bool) . b) (Some true).
+
+Definition data_all_delivers_monad
+  : Option Bool
+  := Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.negate b)).
+
+Definition data_all_computes_monad
+  : Monad.bind (Some true) (fun (b : Bool) . Monad.unit (Bool.negate b)) = Some false
+  := Identity.reflexivity _.
 
 Definition data_all_delivers_bool_operations
   : Bool
@@ -673,6 +710,18 @@ Definition data_all_delivers_functor_composition
       (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
       Functor.map g (Functor.map f x) = Functor.map (fun (a : A) . g (f a)) x
   := fun (F : Type -> Type) (t : Functor F) . Functor.composition.
+
+Definition data_all_delivers_monad_identity
+  : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (a : A) (f : A -> F B)
+      (m : F A),
+      Monad.bind (Monad.unit a) f = f a /\ Monad.bind m (fun (x : A) . Monad.unit x) = m
+  := fun (F : Type -> Type) (t : Monad F) . Monad.identity.
+
+Definition data_all_delivers_monad_associativity
+  : forall (F : Type -> Type) (t : Monad F)
+      (A : Type) (B : Type) (C : Type) (m : F A) (f : A -> F B) (g : B -> F C),
+      Monad.bind (Monad.bind m f) g = Monad.bind m (fun (a : A) . Monad.bind (f a) g)
+  := fun (F : Type -> Type) (t : Monad F) . Monad.associativity.
 
 Definition data_all_delivers_comparable_transitivity
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)

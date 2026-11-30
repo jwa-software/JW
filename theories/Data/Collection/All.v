@@ -37,3 +37,4 @@ From JW Require Export Data.Collection.NonEmptyList.
 From JW Require Export Data.Collection.Sized.
 From JW Require Export Data.Collection.Tree.
 From JW Require Export Data.Functor.
+From JW Require Export Data.Monad.

@@ -271,7 +271,14 @@ let () =
      && int_of_nat0 (Option.unwrap_or (nat0 7) None) = 7);
   check "product" (int_of_nat0 (Product.first (nat0 1, nat0 2)) = 1);
   check "product, second" (int_of_nat0 (Product.second (nat0 1, nat0 2)) = 2);
+  check
+    "Option.bind"
+    (Option.bind (Some true) (fun b -> if b then None else Some b) = None
+     && Option.bind (Some false) (fun b -> Some (not b)) = Some true);
   check "list" (ints (List.concat [ nat0 1 ] [ nat0 2; nat0 3 ]) = [ 1; 2; 3 ]);
+  check
+    "List.bind"
+    (ints (List.bind [ nat0 1; nat0 2 ] (fun n -> [ n; n ])) = [ 1; 1; 2; 2 ]);
   check
     "result"
     (Result.Coq_convert.Coq_from.option true None = Error true
