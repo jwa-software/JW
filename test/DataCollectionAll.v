@@ -378,6 +378,34 @@ Definition data_collection_all_computes_list_fold_left
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
+Definition data_collection_all_delivers_list_binding_left_identity
+  : forall (A : Type) (B : Type) (a : A) (f : A -> List B), List.bind (a :: [])%list f = f a
+  := @List.binding.left.identity.
+
+Definition data_collection_all_delivers_list_binding_right_identity
+  : forall (A : Type) (l : List A), List.bind l (fun (a : A) . (a :: [])%list) = l
+  := @List.binding.right.identity.
+
+Definition data_collection_all_delivers_list_binding_distributivity_over_concatenation
+  : forall (A : Type) (B : Type) (l1 : List A) (l2 : List A) (f : A -> List B),
+      List.bind (l1 ++ l2)%list f = (List.bind l1 f ++ List.bind l2 f)%list
+  := @List.binding.distributivity.over.concatenation.
+
+Definition data_collection_all_delivers_list_binding_associativity
+  : forall (A : Type) (B : Type) (C : Type) (l : List A) (f : A -> List B) (g : B -> List C),
+      List.bind (List.bind l f) g = List.bind l (fun (a : A) . List.bind (f a) g)
+  := @List.binding.associativity.
+
+Definition data_collection_all_computes_list_bind
+  : List.bind (1%n0 :: 2%n0 :: [])%list
+      (fun (n : Nat0) . (n :: Nat0.mul 10%n0 n :: [])%list)
+    = (1%n0 :: 10%n0 :: 2%n0 :: 20%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_delivers_list_monad
+  : List Nat0
+  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.inc n)).
+
 Definition data_collection_all_delivers_list_folding_right_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
       List.fold_right f z (l1 ++ l2)%list = List.fold_right f (List.fold_right f z l2) l1
