@@ -53,7 +53,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 **`m ^ n` is defined on `Nat`, `Nat0`, `Bin` and `Bin0`**: `(2 ^ 10)%n0` is `1024`, and on `Bin` and `Bin0` it squares once per bit of `n`.
 
-- Each is the power of [`Data.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.b.specialization` and `Power.b0.specialization` the same for `Nat0`, `Bin` and `Bin0`. Every law of `Power` therefore holds for the four `^`.
+- Each is the power of [`Data.Derived.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.b.specialization` and `Power.b0.specialization` the same for `Nat0`, `Bin` and `Bin0`. Every law of `Power` therefore holds for the four `^`.
 
 **On `Nat0` and `Bin0`, a sum or a product is `0` only for the obvious reason**: `addition.conicality` turns `m + n = 0` into `m = 0 /\ n = 0`, and `multiplication.integrality` turns `m * n = 0` into `m = 0 \/ n = 0`. They make both types positive semirings, `Nat0_positive_semiring` and `Bin0_positive_semiring` (see [Algebra](algebra.md)).
 

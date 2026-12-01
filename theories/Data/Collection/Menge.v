@@ -3,14 +3,14 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Assert.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
 From JW Require Import Data.Collection.List.
 From JW Require Import Data.Collection.Tree.
-From JW Require Import Data.Comparable.
-From JW Require Import Data.Discernible.
+From JW Require Import Data.Former.Assert.
 From JW Require Import Data.Number.Nat0.
+From JW Require Import Data.Typeclass.Comparable.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 

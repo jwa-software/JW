@@ -4,7 +4,7 @@
 
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Option.
+From JW Require Import Data.Former.Option.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.

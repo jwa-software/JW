@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Result
 
-`Data/Result.v` holds `Result A E`, the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none.
+`Data/Former/Result.v` holds `Result A E`, the outcome of a computation that may fail: a value of `A`, or an error of `E` that says why there is none.
 
 ---
 

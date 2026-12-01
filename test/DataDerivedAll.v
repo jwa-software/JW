@@ -1,0 +1,29 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+(* Guards [JW.Data.Derived.All] by importing that umbrella and nothing else,
+ * so anything it fails to re-export is a build failure here.
+ *)
+From JW Require Import Data.Derived.All.
+
+Definition data_derived_all_computes_power_n0
+  : Power.n0 Nat0.add 0%n0 3%n0 2%n0 = 6%n0
+  := Identity.reflexivity _.
+
+Definition data_derived_all_delivers_power_specialization
+  : forall (m : Nat0) (k : Nat0), Power.n0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
+  := Power.n0.specialization.
+
+Definition data_derived_all_computes_support
+  : Support.test 0%n0 5%n0 = true /\ Support.indicator 0%n0 1%n0 5%n0 = 1%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_derived_all_delivers_support_homomorphism
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (P : Semiring.Positive add zero mul one) (tester : A -> A -> Bool)
+      (D : Discernible tester),
+      ~ (one = zero) ->
+      Semiring.Homomorphism add zero mul one Bool.or false Bool.and true
+        (@Support.test A tester D zero)
+  := @Support.test.homomorphism.

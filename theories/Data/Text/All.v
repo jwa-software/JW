@@ -23,16 +23,16 @@ From JW Require Export Core.All.
  * for a character class, [Assert] for the proof a [Utf8] character carries
  * and [Comparable] for the instance an order is.
  *)
-From JW Require Export Data.Assert.
 From JW Require Export Data.Base.Bool.
 From JW Require Export Data.Base.Comparison.
 From JW Require Export Data.Collection.List.
-From JW Require Export Data.Comparable.
+From JW Require Export Data.Former.Assert.
+From JW Require Export Data.Former.Option.
 From JW Require Export Data.Machine.Byte.
 From JW Require Export Data.Machine.Unsigned.U32.
 From JW Require Export Data.Machine.Unsigned.U8.
 From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Option.
+From JW Require Export Data.Typeclass.Comparable.
 
 From JW Require Export Data.Text.Ascii.
 From JW Require Export Data.Text.AsciiStr.

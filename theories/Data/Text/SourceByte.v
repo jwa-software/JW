@@ -5,8 +5,8 @@
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Collection.List.
-From JW Require Import Data.Discernible.
 From JW Require Import Data.Machine.Byte.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 

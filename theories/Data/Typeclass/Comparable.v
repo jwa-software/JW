@@ -7,7 +7,7 @@ From JW Require Import Core.All.
 From JW Require Import Core.Class.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Discernible.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Irreflexive.

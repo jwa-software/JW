@@ -4,11 +4,11 @@
 
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Comparable.
-From JW Require Import Data.Discernible.
+From JW Require Import Data.Former.Option.
 From JW Require Import Data.Number.Binary.Bin.
 From JW Require Import Data.Number.Binary.Bin0.
-From JW Require Import Data.Option.
+From JW Require Import Data.Typeclass.Comparable.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 

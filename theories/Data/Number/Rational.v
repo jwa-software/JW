@@ -11,12 +11,12 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Comparable.
-From JW Require Import Data.Discernible.
+From JW Require Import Data.Former.Option.
 From JW Require Import Data.Number.Integer.
 From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Nat0.
-From JW Require Import Data.Option.
+From JW Require Import Data.Typeclass.Comparable.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Tactics.Equation.

@@ -9,9 +9,9 @@ From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Comparable.
-From JW Require Import Data.Discernible.
-From JW Require Import Data.Option.
+From JW Require Import Data.Former.Option.
+From JW Require Import Data.Typeclass.Comparable.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Order.PartialOrder.
 From JW Require Import Relation.Reflexive.
