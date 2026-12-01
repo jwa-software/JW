@@ -1784,6 +1784,100 @@ Definition data_collection_all_computes_map_annotated_convolution
       = 225%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
+(* Adding [0] at the key [4] holds one key more and coincides; the normal
+ * form drops it again.
+ *)
+Definition data_collection_all_computes_map_annotated_normalize
+  : Map.Sorted.convert.into.list
+      (Map.Annotated.normalize Nat0.Zero
+        (Map.Annotated.add Nat0.add Nat0.Zero data_collection_all_delivers_map_annotated
+          (Map.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero)))
+    = (Product.introduction 1%n0 3%n0
+        :: Product.introduction 2%n0 5%n0
+        :: Product.introduction 3%n0 7%n0
+        :: [])%list
+  := Identity.reflexivity _.
+
+Definition data_collection_all_computes_map_annotated_coincides
+  : Map.Annotated.coincides Nat0.Zero data_collection_all_delivers_map_annotated
+      (Map.Annotated.add Nat0.add Nat0.Zero data_collection_all_delivers_map_annotated
+        (Map.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero))
+    = true
+    /\ Map.Annotated.coincides Nat0.Zero data_collection_all_delivers_map_annotated
+        (Map.Annotated.singleton Nat0.compare 1%n0 3%n0)
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition data_collection_all_delivers_list_sortedness_uniqueness
+  : forall (A : Type) (lt : A -> A -> Bool),
+      (forall (a : A), lt a a = false) ->
+      (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
+      forall (l1 : List A) (l2 : List A),
+        List.Sorted lt l1 -> List.Sorted lt l2 ->
+        (forall (a : A), (l1 contains_member a <-> l2 contains_member a)%list) ->
+        l1 = l2
+  := @List.sortedness.uniqueness.
+
+Definition data_collection_all_delivers_list_sortedness_filtering
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      List.Sorted le l -> List.Sorted le (List.filter p l)
+  := @List.sortedness.filtering.
+
+Definition data_collection_all_delivers_map_sorted_insertion_iteration_absence
+  : forall (k : Nat0) (m0 : Map.Sorted Nat0.compare Bool) (l : List (Product Nat0 Bool)),
+      (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%list) ->
+      Map.Sorted.find k
+        (List.fold_left
+          (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
+            Map.Sorted.insert (Product.first p) (Product.second p) m)
+          m0 l)
+      = Map.Sorted.find k m0
+  := Map.Sorted.insertion.iteration.absence.
+
+Definition data_collection_all_delivers_map_sorted_insertion_iteration_presence
+  : forall (k : Nat0) (v : Bool) (m0 : Map.Sorted Nat0.compare Bool)
+      (l : List (Product Nat0 Bool)),
+      List.Sorted
+        (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
+          Comparable.lt Nat0.compare (Product.first p) (Product.first q))
+        l ->
+      (l contains_member (Product.introduction k v))%list ->
+      Map.Sorted.find k
+        (List.fold_left
+          (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
+            Map.Sorted.insert (Product.first p) (Product.second p) m)
+          m0 l)
+      = Some v
+  := Map.Sorted.insertion.iteration.presence.
+
+Definition data_collection_all_delivers_map_annotated_normalize_coincidence
+  : forall (m : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.Coincident Nat0.Zero (Map.Annotated.normalize Nat0.Zero m) m
+  := Map.Annotated.normalize.coincidence Nat0.Zero.
+
+Definition data_collection_all_delivers_map_annotated_normalize_support
+  : forall (m : Map.Sorted Nat0.compare Nat0) (k : Nat0),
+      Map.Sorted.contains k (Map.Annotated.normalize Nat0.Zero m)
+      = Support.test Nat0.Zero (Map.Annotated.annotation Nat0.Zero k m)
+  := Map.Annotated.normalize.support Nat0.Zero.
+
+Definition data_collection_all_delivers_map_annotated_normalize_canonicity
+  : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.Coincident Nat0.Zero m1 m2 ->
+      Map.Annotated.normalize Nat0.Zero m1 = Map.Annotated.normalize Nat0.Zero m2
+  := Map.Annotated.normalize.canonicity Nat0.Zero.
+
+Definition data_collection_all_delivers_map_annotated_normalize_idempotence
+  : forall (m : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.normalize Nat0.Zero (Map.Annotated.normalize Nat0.Zero m)
+      = Map.Annotated.normalize Nat0.Zero m
+  := Map.Annotated.normalize.idempotence Nat0.Zero.
+
+Definition data_collection_all_delivers_map_annotated_coincides_reflection
+  : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.coincides Nat0.Zero m1 m2 = true <-> Map.Annotated.Coincident Nat0.Zero m1 m2
+  := Map.Annotated.coincides.reflection Nat0.Zero.
+
 Definition data_collection_all_delivers_map_annotated_coincidence_symmetry
   : forall (K : Type) (cmp : K -> K -> Comparison) (A : Type) (zero : A)
       (m1 : Map.Sorted cmp A) (m2 : Map.Sorted cmp A),

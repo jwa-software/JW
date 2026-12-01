@@ -2871,6 +2871,133 @@ Proof.
       ipso (conjoin (modus aequans &q, &al), (modus aequans &IH, &sl)).
 Qed.
 
+(* sortedness.filtering *)
+Theorem filtering
+  : forall {A : Type} (le : A -> A -> Bool) (p : A -> Bool) (l : List A),
+      Sorted le l -> Sorted le (filter p l).
+Proof.
+  intros A le p l.
+  match &l with | | a l' by IH end per List.induction.
+  - intro s.
+    ipso &s.
+  - intro s.
+    simpl in &s.
+    match &s with | al sl end.
+    simpl in |- *.
+    match (&p &a) with | | end.
+    + simpl in |- *.
+      lemma below : forall (b : &A), filter &p &l' contains_member b -> &le &a b = true.
+      {
+        intros b c.
+        let proof m := modus aequans (filtering.specification &p b &l'), &c.
+        match &m with | cb _ end.
+        ipso (quantification.all.forward.specification &al b &cb).
+      }
+      ipso (conjoin (quantification.all.backward.specification &below), (&IH &sl)).
+    + ipso (&IH &sl).
+Qed.
+
+(* Under a strict order, the first element of a sorted list is the least
+ * one, so two sorted lists of the same elements begin alike and, by
+ * induction, agree throughout.
+ *)
+(* sortedness.uniqueness *)
+Theorem uniqueness
+  : forall {A : Type} (lt : A -> A -> Bool),
+      (forall (a : A), lt a a = false) ->
+      (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
+      forall (l1 : List A) (l2 : List A),
+        Sorted lt l1 -> Sorted lt l2 ->
+        (forall (a : A), l1 contains_member a <-> l2 contains_member a) ->
+        l1 = l2.
+Proof.
+  intros A lt irreflexive transitive l1.
+  match &l1 with | | a l1' by IH end per List.induction.
+  - intros l2 s1 s2 same.
+    match &l2 with | | b l2' end.
+    + quod idem est.
+    + lemma held : (&b :: &l2') contains_member &b.
+      {
+        simpl in |- *.
+        ipso (disjoin (Identity.reflexivity &b), _).
+      }
+      let proof c := modus aequans (&same &b), &held.
+      simpl in &c.
+      ex &c quodlibet.
+  - intros l2 s1 s2 same.
+    lemma held : (&a :: &l1') contains_member &a.
+    {
+      simpl in |- *.
+      ipso (disjoin (Identity.reflexivity &a), _).
+    }
+    match &l2 with | | b l2' end.
+    + let proof c := modus aequans (&same &a), &held.
+      simpl in &c.
+      ex &c quodlibet.
+    + simpl in &s1.
+      match &s1 with | a1 s1' end.
+      simpl in &s2.
+      match &s2 with | b2 s2' end.
+      lemma ab : &a = &b.
+      {
+        let proof ain := modus aequans (&same &a), &held.
+        simpl in &ain.
+        match &ain with | e | ain' end.
+        - ipso &e.
+        - let proof ba := quantification.all.forward.specification &b2 &a &ain'.
+          lemma bheld : (&b :: &l2') contains_member &b.
+          {
+            simpl in |- *.
+            ipso (disjoin (Identity.reflexivity &b), _).
+          }
+          let proof bin := modus aequans (&same &b), &bheld.
+          simpl in &bin.
+          match &bin with | e | bin' end.
+          + ipso (Identity.symmetry &e).
+          + let proof ab' := quantification.all.forward.specification &a1 &b &bin'.
+            let proof aa := &transitive &a &b &a &ab' &ba.
+            leibniz (&irreflexive &a) in &aa.
+            ex &aa quodlibet.
+      }
+      lemma same' : forall (x : &A), &l1' contains_member x <-> &l2' contains_member x.
+      {
+        intro x.
+        divide et impera.
+        - intro c.
+          lemma c1 : (&a :: &l1') contains_member x.
+          {
+            simpl in |- *.
+            ipso (disjoin _, &c).
+          }
+          let proof c2 := modus aequans (&same x), &c1.
+          simpl in &c2.
+          match &c2 with | e | c3 end.
+          + let proof ax : &lt &a x = true
+              := quantification.all.forward.specification &a1 x &c.
+            leibniz &e, <- &ab in &ax.
+            leibniz (&irreflexive &a) in &ax.
+            ex &ax quodlibet.
+          + ipso &c3.
+        - intro c.
+          lemma c1 : (&b :: &l2') contains_member x.
+          {
+            simpl in |- *.
+            ipso (disjoin _, &c).
+          }
+          let proof c2 := modus aequans (&same x), &c1.
+          simpl in &c2.
+          match &c2 with | e | c3 end.
+          + let proof bx : &lt &b x = true
+              := quantification.all.forward.specification &b2 x &c.
+            leibniz &e, &ab in &bx.
+            leibniz (&irreflexive &b) in &bx.
+            ex &bx quodlibet.
+          + ipso &c3.
+      }
+      leibniz &ab, (&IH &l2' &s1' &s2' &same') in |- *.
+      quod idem est.
+Qed.
+
 End sortedness. (* sortedness *)
 
 Module sorting. (* sorting *)

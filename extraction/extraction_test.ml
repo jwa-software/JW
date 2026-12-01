@@ -288,6 +288,24 @@ let () =
     "Map.Annotated.convolution"
     (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
      && int_of_nat0 (Map.Annotated.sum cmp Nat0.add (nat0 0) by_sum) = 225);
+  let with_zero =
+    Map.Annotated.add
+      cmp
+      Nat0.add
+      (nat0 0)
+      counts
+      (Map.Annotated.singleton cmp (nat0 4) (nat0 0))
+  in
+  let tester = Comparable.eq cmp in
+  check
+    "Map.Annotated.normalize"
+    (numbers with_zero = [ 1, 3; 2, 5; 3, 7; 4, 0 ]
+     && numbers (Map.Annotated.normalize cmp tester (nat0 0) with_zero)
+        = [ 1, 3; 2, 5; 3, 7 ]);
+  check
+    "Map.Annotated.coincides"
+    (Map.Annotated.coincides cmp tester (nat0 0) counts with_zero
+     && not (Map.Annotated.coincides cmp tester (nat0 0) counts by_parity));
   let sum =
     U8.add
       (U8.Coq_convert.Coq_from.nat0 (nat0 200))

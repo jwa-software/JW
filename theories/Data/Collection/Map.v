@@ -1019,6 +1019,113 @@ Qed.
 
 End size. (* insertion.size *)
 
+(* The pairs of a list inserted from the left, into any map [m0], as
+ * [convert.from.list] does into [empty].
+ *)
+Module iteration. (* insertion.iteration *)
+
+(* A list with no pair at [k] leaves [find k] as it was. *)
+(* insertion.iteration.absence *)
+Theorem absence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (m0 : Sorted cmp V) (l : List (Product K V)),
+      (forall (v : V), ~ (l contains_member (Product.introduction k v))%list) ->
+      find k
+        (List.fold_left
+          (fun (m : Sorted cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+          m0 l)
+      = find k m0.
+Proof.
+  intros K cmp V lt C k m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - intros m0 h.
+    ipso (Identity.reflexivity (find &k m0)).
+  - intros m0 h.
+    match &q with | introduction j w end.
+    lemma ne : ~ (&k = &j).
+    {
+      simpl (~ _) in |- *.
+      intro e.
+      lemma c : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &k &w))%list.
+      {
+        simpl in |- *.
+        leibniz &e in |- *.
+        ipso (disjoin (Identity.reflexivity (Product.introduction &j &w)), _).
+      }
+      ex (&h &w &c) quodlibet.
+    }
+    lemma h' : forall (v : &V), ~ (&l' contains_member (Product.introduction &k v))%list.
+    {
+      intro v.
+      simpl (~ _) in |- *.
+      intro c.
+      lemma c' : ((Product.introduction &j &w :: &l') contains_member (Product.introduction &k v))%list.
+      {
+        simpl in |- *.
+        ipso (disjoin _, &c).
+      }
+      ex (&h v &c') quodlibet.
+    }
+    ipso
+      (Identity.transitivity
+        (&IH (insert &j &w m0) &h')
+        (insertion.independence &k &j &w m0 &ne)).
+Qed.
+
+(* Of a list sorted strictly by key, the pair at [k] is the last inserted at
+ * [k], since no later pair has that key.
+ *)
+(* insertion.iteration.presence *)
+Theorem presence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} (k : K) (v : V) (m0 : Sorted cmp V) (l : List (Product K V)),
+      List.Sorted
+        (fun (p : Product K V) (q : Product K V) .
+          Comparable.lt cmp (Product.first p) (Product.first q))
+        l ->
+      (l contains_member (Product.introduction k v))%list ->
+      find k
+        (List.fold_left
+          (fun (m : Sorted cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
+          m0 l)
+      = Some v.
+Proof.
+  intros K cmp V lt C k v m0 l.
+  extro &m0.
+  match &l with | | q l' by IH end per List.induction.
+  - intros m0 s c.
+    simpl in &c.
+    ex &c quodlibet.
+  - intros m0 s c.
+    match &q with | introduction j w end.
+    simpl in &s.
+    match &s with | below s' end.
+    simpl in &c.
+    match &c with | e | c' end.
+    + let proof kj := congru Product.first, &e.
+      let proof vw := congru Product.second, &e.
+      simpl in &kj, &vw.
+      leibniz &kj, &vw in |- *.
+      lemma none : forall (u : &V), ~ (&l' contains_member (Product.introduction &j u))%list.
+      {
+        intro u.
+        simpl (~ _) in |- *.
+        intro cu.
+        let proof b : Comparable.lt &cmp &j &j = true
+          := List.quantification.all.forward.specification &below (Product.introduction &j u) &cu.
+        let proof r := modus aequans (Comparable.order.strict.reflection &j &j), &b.
+        ex (Comparable.order.strict.irreflexivity &j &r) quodlibet.
+      }
+      ipso
+        (Identity.transitivity
+          (absence &j (insert &j &w m0) &l' &none)
+          (insertion.retrieval &j &w m0)).
+    + ipso (&IH (insert &j &w m0) &s' &c').
+Qed.
+
+End iteration. (* insertion.iteration *)
+
 End insertion. (* insertion *)
 
 Module removal. (* removal *)
@@ -1829,6 +1936,36 @@ Definition convolution
     (fun (acc : Map.Sorted cmp' A) (k1 : K1) (a : A) .
       accumulate plus zero (h k1) (fun (_ : K2) (b : A) . times a b) m2 acc)
     (Map.Sorted.empty cmp') m1.
+
+(* The pairs whose value is not [zero], built again into a map in the order
+ * of their keys. Two coinciding maps keep the same pairs, and one sorted
+ * list always builds the same tree, so their normal forms are equal.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Comparable cmp lt -> forall {A : Type} {tester : A -> A -> Bool},
+ *   Discernible tester -> A -> Sorted cmp A -> Sorted cmp A]
+ *)
+Definition normalize
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A) .
+  Map.Sorted.convert.from.list cmp
+    (List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
+      (Map.Sorted.convert.into.list m)).
+
+(* Whether two maps coincide, decided on their normal forms by the tests of
+ * the keys and of the values.
+ *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Comparable cmp lt -> forall {A : Type} {tester : A -> A -> Bool},
+ *   Discernible tester -> A -> Sorted cmp A -> Sorted cmp A -> Bool]
+ *)
+Definition coincides
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m1 : Map.Sorted cmp A) (m2 : Map.Sorted cmp A) .
+  Map.Sorted.test (Product.test (Product.introduction (Comparable.eq cmp) tester))
+    (normalize zero m1) (normalize zero m2).
 
 Module annotation. (* Map.Annotated.annotation *)
 
@@ -3458,6 +3595,279 @@ Proof.
 Qed.
 
 End convolution. (* Map.Annotated.convolution *)
+
+Module normalize. (* Map.Annotated.normalize *)
+
+(* The pairs [normalize] keeps are those whose value is the annotation and is
+ * not [zero].
+ *)
+(* normalize.membership *)
+Theorem membership
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A) (k : K) (v : A),
+      (List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
+        (Map.Sorted.convert.into.list m)
+        contains_member Product.introduction k v)%list
+      <-> annotation zero k m = v /\ Support.test zero v = true.
+Proof.
+  intros K cmp lt C A tester D zero m k v.
+  let proof f
+    := List.filtering.specification
+        (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+        (Product.introduction &k &v) (Map.Sorted.convert.into.list &m).
+  let proof r := Map.Sorted.conversion.retrieval &k &v &m.
+  divide et impera.
+  - intro c.
+    match (modus aequans &f, &c) with | inl t end.
+    let proof found := modus aequans &r, &inl.
+    divide et impera.
+    + simpl annotation in |- *.
+      leibniz &found in |- *.
+      ipso (Identity.reflexivity &v).
+    + ipso &t.
+  - intro w.
+    match &w with | a t end.
+    simpl annotation in &a.
+    match (Map.Sorted.find &k &m) with | | v' end |- g.
+    + let proof z : &zero = &v := &a.
+      leibniz <- &z in &t.
+      leibniz
+        (modus aequans (Support.test.refutation &zero &zero), (Identity.reflexivity &zero))
+        in &t.
+      ex &t quodlibet.
+    + let proof z : &v' = &v := &a.
+      leibniz &z in &g.
+      lemma both
+        : (Map.Sorted.convert.into.list &m contains_member Product.introduction &k &v)%list
+          /\ (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+               (Product.introduction &k &v)
+             = true.
+      {
+        ipso (conjoin (modus aequans (Map.Sorted.conversion.retrieval &k &v &m), &g), &t).
+      }
+      ipso (modus aequans &f, &both).
+Qed.
+
+(* normalize.presence *)
+Theorem presence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A) (k : K),
+      Support.test zero (annotation zero k m) = true ->
+      Map.Sorted.find k (normalize zero m) = Some (annotation zero k m).
+Proof.
+  intros K cmp lt C A tester D zero m k t.
+  let proof s
+    := List.sortedness.filtering
+        (fun (p : Product &K &A) (q : Product &K &A) .
+          Comparable.lt &cmp (Product.first p) (Product.first q))
+        (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+        (Map.Sorted.convert.into.list &m) (Map.Sorted.conversion.order &m).
+  let proof c
+    := modus aequans (normalize.membership &zero &m &k (annotation &zero &k &m)),
+        (conjoin (Identity.reflexivity (annotation &zero &k &m)), &t).
+  ipso
+    (Map.Sorted.insertion.iteration.presence &k (annotation &zero &k &m) (Map.Sorted.empty &cmp)
+      (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+        (Map.Sorted.convert.into.list &m))
+      &s &c).
+Qed.
+
+(* normalize.absence *)
+Theorem absence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A) (k : K),
+      Support.test zero (annotation zero k m) = false ->
+      Map.Sorted.find k (normalize zero m) = None.
+Proof.
+  intros K cmp lt C A tester D zero m k t.
+  lemma none
+    : forall (v : &A),
+        ~ (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+            (Map.Sorted.convert.into.list &m)
+            contains_member Product.introduction &k v)%list.
+  {
+    intro v.
+    simpl (~ _) in |- *.
+    intro c.
+    match (modus aequans (normalize.membership &zero &m &k v), &c) with | a tv end.
+    leibniz &a, &tv in &t.
+    ex &t quodlibet.
+  }
+  ipso
+    (Identity.transitivity
+      (Map.Sorted.insertion.iteration.absence &k (Map.Sorted.empty &cmp)
+        (List.filter (fun (p : Product &K &A) . Support.test &zero (Product.second p))
+          (Map.Sorted.convert.into.list &m))
+        &none)
+      (Map.Sorted.emptiness &cmp &A &k)).
+Qed.
+
+(* normalize.coincidence *)
+Theorem coincidence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A),
+      Coincident zero (normalize zero m) m.
+Proof.
+  intros K cmp lt C A tester D zero m.
+  simpl Coincident in |- *.
+  intro k.
+  match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
+  - simpl annotation at 1 in |- *.
+    leibniz (normalize.presence &zero &m &k &t) in |- *.
+    ipso (Identity.reflexivity (annotation &zero &k &m)).
+  - simpl annotation at 1 in |- *.
+    leibniz (normalize.absence &zero &m &k &t) in |- *.
+    ipso
+      (Identity.symmetry
+        (modus aequans (Support.test.refutation &zero (annotation &zero &k &m)), &t)).
+Qed.
+
+(* normalize.support *)
+Theorem support
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A) (k : K),
+      Map.Sorted.contains k (normalize zero m) = Support.test zero (annotation zero k m).
+Proof.
+  intros K cmp lt C A tester D zero m k.
+  match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
+  - simpl Map.Sorted.contains in |- *.
+    leibniz (normalize.presence &zero &m &k &t) in |- *.
+    ipso (Identity.reflexivity true).
+  - simpl Map.Sorted.contains in |- *.
+    leibniz (normalize.absence &zero &m &k &t) in |- *.
+    ipso (Identity.reflexivity false).
+Qed.
+
+(* The two maps keep the same pairs, each list sorted strictly by key, so the
+ * lists are equal by [List.sortedness.uniqueness], and so are the maps built
+ * from them.
+ *)
+(* normalize.canonicity *)
+Theorem canonicity
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m1 : Map.Sorted cmp A) (m2 : Map.Sorted cmp A),
+      Coincident zero m1 m2 -> normalize zero m1 = normalize zero m2.
+Proof.
+  intros K cmp lt C A tester D zero m1 m2 h.
+  simpl Coincident in &h.
+  lemma same
+    : forall (p : Product &K &A),
+        (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+          (Map.Sorted.convert.into.list &m1)
+          contains_member p)%list
+        <-> (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+              (Map.Sorted.convert.into.list &m2)
+              contains_member p)%list.
+  {
+    intro p.
+    match &p with | introduction k v end.
+    let proof r1 := normalize.membership &zero &m1 &k &v.
+    let proof r2 := normalize.membership &zero &m2 &k &v.
+    divide et impera.
+    - intro c.
+      match (modus aequans &r1, &c) with | a t end.
+      leibniz (&h &k) in &a.
+      ipso (modus aequans &r2, (conjoin &a, &t)).
+    - intro c.
+      match (modus aequans &r2, &c) with | a t end.
+      leibniz <- (&h &k) in &a.
+      ipso (modus aequans &r1, (conjoin &a, &t)).
+  }
+  lemma irreflexive
+    : forall (p : Product &K &A), Comparable.lt &cmp (Product.first p) (Product.first p) = false.
+  {
+    intro p.
+    lemma le : Comparable.LessOrEqual &lt (Product.first p) (Product.first p).
+    {
+      simpl Comparable.LessOrEqual in |- *.
+      ipso (disjoin (Identity.reflexivity (Product.first p)), _).
+    }
+    ipso (modus aequans (Comparable.order.strict.refutation (Product.first p) (Product.first p)), &le).
+  }
+  lemma transitive
+    : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
+        Comparable.lt &cmp (Product.first p) (Product.first q) = true ->
+        Comparable.lt &cmp (Product.first q) (Product.first r) = true ->
+        Comparable.lt &cmp (Product.first p) (Product.first r) = true.
+  {
+    intros p q r pq qr.
+    let proof pq' := modus aequans (Comparable.order.strict.reflection (Product.first p) (Product.first q)), &pq.
+    let proof qr' := modus aequans (Comparable.order.strict.reflection (Product.first q) (Product.first r)), &qr.
+    ipso
+      (modus aequans (Comparable.order.strict.reflection (Product.first p) (Product.first r)),
+        (Comparable.transitivity (Product.first p) (Product.first q) (Product.first r) &pq' &qr')).
+  }
+  let proof lists
+    := List.sortedness.uniqueness
+        (fun (p : Product &K &A) (q : Product &K &A) .
+          Comparable.lt &cmp (Product.first p) (Product.first q))
+        &irreflexive &transitive
+        (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+          (Map.Sorted.convert.into.list &m1))
+        (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+          (Map.Sorted.convert.into.list &m2))
+        (List.sortedness.filtering
+          (fun (p : Product &K &A) (q : Product &K &A) .
+            Comparable.lt &cmp (Product.first p) (Product.first q))
+          (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+          (Map.Sorted.convert.into.list &m1) (Map.Sorted.conversion.order &m1))
+        (List.sortedness.filtering
+          (fun (p : Product &K &A) (q : Product &K &A) .
+            Comparable.lt &cmp (Product.first p) (Product.first q))
+          (fun (q : Product &K &A) . Support.test &zero (Product.second q))
+          (Map.Sorted.convert.into.list &m2) (Map.Sorted.conversion.order &m2))
+        &same.
+  ipso (congru (Map.Sorted.convert.from.list &cmp), &lists).
+Qed.
+
+(* normalize.idempotence *)
+Theorem idempotence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m : Map.Sorted cmp A),
+      normalize zero (normalize zero m) = normalize zero m.
+Proof.
+  intros K cmp lt C A tester D zero m.
+  ipso (normalize.canonicity &zero (normalize &zero &m) &m (normalize.coincidence &zero &m)).
+Qed.
+
+End normalize. (* Map.Annotated.normalize *)
+
+Module coincides. (* Map.Annotated.coincides *)
+
+(* coincides.reflection *)
+Theorem reflection
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Comparable cmp lt}
+      {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A)
+      (m1 : Map.Sorted cmp A) (m2 : Map.Sorted cmp A),
+      coincides zero m1 m2 = true <-> Coincident zero m1 m2.
+Proof.
+  intros K cmp lt C A tester D zero m1 m2.
+  simpl coincides in |- *.
+  let proof r
+    := Map.Sorted.test.reflection
+        (Product.test (Product.introduction (Comparable.eq &cmp) &tester)) _
+        (normalize &zero &m1) (normalize &zero &m2).
+  divide et impera.
+  - intro t.
+    let proof e := modus aequans &r, &t.
+    let proof c1
+      := coincidence.symmetry &zero (normalize &zero &m1) &m1 (normalize.coincidence &zero &m1).
+    leibniz &e in &c1.
+    ipso
+      (coincidence.transitivity &zero &m1 (normalize &zero &m2) &m2 &c1
+        (normalize.coincidence &zero &m2)).
+  - intro c.
+    ipso (modus aequans &r, (normalize.canonicity &zero &m1 &m2 &c)).
+Qed.
+
+End coincides. (* Map.Annotated.coincides *)
 
 End Annotated. (* Map.Annotated *)
 
