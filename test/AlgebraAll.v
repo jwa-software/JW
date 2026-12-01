@@ -299,6 +299,45 @@ Definition algebra_all_delivers_semiring_expansion
       (s : Semiring add zero mul one) .
       Semiring.expansion.
 
+Definition algebra_all_delivers_idempotent_idempotence
+  : forall (A : Type) (op : A -> A -> A) (i : Idempotent op) (x : A), op x x = x
+  := fun (A : Type) (op : A -> A -> A) (i : Idempotent op) . Idempotent.idempotence.
+
+Definition algebra_all_delivers_semiring_homomorphism_projections
+  : forall (A : Type) (B : Type)
+      (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B),
+      Semiring.Homomorphism add zero mul one add' zero' mul' one' f
+      -> ((forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) /\ f zero = zero')
+         /\ ((forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one')
+  := fun (A : Type) (B : Type)
+      (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B)
+      (h : Semiring.Homomorphism add zero mul one add' zero' mul' one' f) .
+      conjoin Semiring.Homomorphism.additivity, Semiring.Homomorphism.multiplicativity.
+
+Definition algebra_all_delivers_semiring_homomorphism_identity
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Semiring.Homomorphism add zero mul one add zero mul one (fun (x : A) . x)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A) .
+      Semiring.Homomorphism.identity.
+
+Definition algebra_all_delivers_semiring_homomorphism_composition
+  : forall (A : Type) (B : Type) (C : Type)
+      (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
+      (add'' : C -> C -> C) (zero'' : C) (mul'' : C -> C -> C) (one'' : C)
+      (f : A -> B) (g : B -> C),
+      Semiring.Homomorphism add zero mul one add' zero' mul' one' f
+      -> Semiring.Homomorphism add' zero' mul' one' add'' zero'' mul'' one'' g
+      -> Semiring.Homomorphism add zero mul one add'' zero'' mul'' one'' (fun (x : A) . g (f x))
+  := fun (A : Type) (B : Type) (C : Type)
+      (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
+      (add'' : C -> C -> C) (zero'' : C) (mul'' : C -> C -> C) (one'' : C)
+      (f : A -> B) (g : B -> C) .
+      Semiring.Homomorphism.composition.
+
 Definition algebra_all_delivers_ring_semiring
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one)

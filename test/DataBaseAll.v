@@ -8,6 +8,34 @@ Definition data_base_all_delivers_bool
   : Bool
   := true.
 
+Definition data_base_all_delivers_bool_conjunction_idempotence
+  : forall (b : Bool), Bool.and b b = b
+  := Bool.conjunction.idempotence.
+
+Definition data_base_all_delivers_bool_disjunction_idempotence
+  : forall (b : Bool), Bool.or b b = b
+  := Bool.disjunction.idempotence.
+
+Definition data_base_all_delivers_bool_conjunction_annihilation
+  : forall (b : Bool), Bool.and false b = false /\ Bool.and b false = false
+  := Bool.conjunction.annihilation.
+
+Definition data_base_all_delivers_bool_conjunction_left_distributivity_over_disjunction
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
+  := Bool.conjunction.left.distributivity.over.disjunction.
+
+Definition data_base_all_delivers_bool_conjunction_right_distributivity_over_disjunction
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
+  := Bool.conjunction.right.distributivity.over.disjunction.
+
+Definition data_base_all_delivers_bool_conjunction_distributivity_over_disjunction
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
+      /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
+  := Bool.conjunction.distributivity.over.disjunction.
+
 Definition data_base_all_delivers_comparison
   : Comparison
   := Comparison.Eq.

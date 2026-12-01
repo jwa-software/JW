@@ -16,6 +16,14 @@ Definition data_machine_all_binds_bit_scope
   : forall (b : Bit), Bit.flip (~. b) = b
   := Bit.flipping.involution.
 
+Definition data_machine_all_delivers_bit_conjunction_idempotence
+  : forall (b : Bit), (b &. b)%bit = b
+  := Bit.conjunction.idempotence.
+
+Definition data_machine_all_delivers_bit_disjunction_idempotence
+  : forall (b : Bit), (b |. b)%bit = b
+  := Bit.disjunction.idempotence.
+
 Definition data_machine_all_delivers_bit_distinctness
   : ~ (0%bit = 1%bit) /\ ~ (1%bit = 0%bit)
   := Bit.distinctness.
@@ -43,6 +51,14 @@ Definition data_machine_all_delivers_byte_notation
 Definition data_machine_all_binds_byte_scope
   : forall (x : Byte), Byte.flip (~. x) = x
   := Byte.flipping.involution.
+
+Definition data_machine_all_delivers_byte_conjunction_idempotence
+  : forall (x : Byte), (x &. x)%byte = x
+  := Byte.conjunction.idempotence.
+
+Definition data_machine_all_delivers_byte_disjunction_idempotence
+  : forall (x : Byte), (x |. x)%byte = x
+  := Byte.disjunction.idempotence.
 
 Definition data_machine_all_delivers_byte_rotation_inverse
   : forall (x : Byte) (k : Nat0), Byte.rotate_right (Byte.rotate_left x k) k = x

@@ -76,7 +76,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 
 - [Usage](docs/usage.md): installing the library and using it in a project of your own.
 - [The tactic language](docs/tactic.md): Ltac2 with Rocq's own tactics hidden, and the tactics that take their place.
-- [Algebra](docs/algebra.md): the nine classes from `Semigroup` to `Ring`, what each one says, the instances the library declares and how a proof uses them.
+- [Algebra](docs/algebra.md): the ten classes from `Semigroup` to `Ring`, what each one says, the instances the library declares and how a proof uses them.
 - [Relations](docs/relations.md): the properties of a relation from `Reflexive` to `Trichotomous`, `Equivalence`, and `WellFounded` with the recursion that goes down a relation.
 - [Order](docs/order.md): the four order classes, and `Comparable`, through which a data type gets its `<`, `<=`, `min` and `max`.
 - [Base types](docs/base.md): `Empty`, `Unit`, `Bool`, `Comparison`, and `Kleene3`, the strong three-valued logic of Kleene, with their operations and laws.
