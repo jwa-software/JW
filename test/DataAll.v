@@ -907,6 +907,17 @@ Definition data_all_delivers_support_indicator_complementarity
          = false
   := Support.indicator.complementarity.
 
+(* The support of the sum is the sum of the supports: [Support.test] is a
+ * homomorphism, and [map.homomorphism] carries it through [sum].
+ *)
+Definition data_all_delivers_map_annotated_map_homomorphism
+  : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
+    forall (m : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.sum Bool.or false (Map.Annotated.map (Support.test Nat0.Zero) m)
+      = Support.test Nat0.Zero (Map.Annotated.sum Nat0.add Nat0.Zero m)
+  := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
+      Map.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
+
 Definition data_all_delivers_group
   : forall (x : Integer),
       Integer.add (Integer.negate x) x = Integer.Zero

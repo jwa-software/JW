@@ -128,6 +128,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **Support.** Whether a value is `zero` is in `Data.Support`, not here, since the answer is a `Bool`. The constants are arguments, and the test of equality comes from a `Discernible` instance:
   - `Support.test zero x` is `true` when `x` is not `zero`. `Support.test.reflection` and `Support.test.refutation` state it both ways. `Support.test.homomorphism`: in a positive semiring with `one <> zero`, `Support.test zero` is a `Semiring.Homomorphism` into `Bool.or false Bool.and true`.
   - `Support.iverson zero one b` is `one` for `true` and `zero` for `false`. `Support.indicator zero one x` is `one` where `x` is not `zero` and `zero` where it is, and `Support.complement.indicator` the other way round: `Support.indicator 0 1 7` is `1`.
+  - A map whose values lie in a semiring is read through `Map.Annotated`, in [Collections](collections.md): its sums, pushforward and convolution, with the laws that tie them to `plus` and `times`.
   - In every semiring: `Support.indicator.specification`, `indicator x = zero <-> x = zero`; `Support.indicator.idempotence`, `indicator (indicator x) = indicator x /\ mul (indicator x) (indicator x) = indicator x`; and `Support.indicator.complementarity`, the indicator and its complement add to `one` and multiply to `zero`.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 

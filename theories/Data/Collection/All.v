@@ -17,8 +17,11 @@ From JW Require Export Core.All.
  * returns, [Nat] for [NonEmptyList]'s length, [Bool] for the deciders,
  * [Assert] for the reflection laws that read a decider as a proposition,
  * [Comparison] for what [compare] returns, [Comparable] for the premise of
- * its laws, and [Product] for the pairs that [pop], [zip], [unzip],
- * [partition], [split_at] and [Tree.Bst.pop_minimum] return.
+ * its laws, [Product] for the pairs that [pop], [zip], [unzip],
+ * [partition], [split_at] and [Tree.Bst.pop_minimum] return, and [Support]
+ * for the [Support.iverson] in the laws of [List.summation] and
+ * [Map.Annotated]. The classes of [Algebra] those laws take are left to
+ * [Data.All].
  *)
 From JW Require Export Data.Assert.
 From JW Require Export Data.Base.Bool.
@@ -28,6 +31,7 @@ From JW Require Export Data.Number.Nat.
 From JW Require Export Data.Number.Nat0.
 From JW Require Export Data.Option.
 From JW Require Export Data.Product.
+From JW Require Export Data.Support.
 
 From JW Require Export Data.Collection.List.
 From JW Require Export Data.Collection.Map.
