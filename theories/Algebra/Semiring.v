@@ -113,6 +113,31 @@ End Homomorphism. (* Semiring.Homomorphism *)
 
 Abbreviation Homomorphism := Homomorphism.T.
 
+Module Positive. (* Semiring.Positive *)
+
+(* A sum is [zero] only when both terms are, and a product only when a
+ * factor is. A ring is never positive unless trivial: [add x (negate x)] is
+ * [zero] for every [x].
+ *)
+Class T {A : Type}
+        (add : A -> A -> A) (zero : A)
+        (mul : A -> A -> A) (one  : A)
+        : Prop :=
+  { semiring
+    :: Semiring add zero mul one
+  ; conicality
+    : forall (x : A) (y : A),
+      add x y = zero -> x = zero /\ y = zero
+  ; integrality
+    : forall (x : A) (y : A),
+      mul x y = zero -> x = zero \/ y = zero }.
+
+Abbreviation Positive := T.
+
+End Positive. (* Semiring.Positive *)
+
+Abbreviation Positive := Positive.T.
+
 End Semiring. (* Semiring *)
 
 Abbreviation Semiring := Semiring.T.
@@ -122,3 +147,4 @@ Abbreviation Semiring := Semiring.T.
  *)
 #[export] Existing Instance Semiring.abelian_monoid.
 #[export] Existing Instance Semiring.monoid.
+#[export] Existing Instance Semiring.Positive.semiring.

@@ -689,6 +689,21 @@ Definition data_all_delivers_bool_or_and_semiring
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
   := Semiring.distributivity.
 
+Definition data_all_delivers_nat0_positive_semiring
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.add m n = Nat0.Zero -> m = Nat0.Zero /\ n = Nat0.Zero
+  := Semiring.Positive.conicality.
+
+Definition data_all_delivers_bin0_positive_semiring
+  : forall (m : Bin0) (n : Bin0),
+      Bin0.mul m n = Bin0.Zero -> m = Bin0.Zero \/ n = Bin0.Zero
+  := Semiring.Positive.integrality.
+
+Definition data_all_delivers_bool_or_and_positive_semiring
+  : forall (b1 : Bool) (b2 : Bool),
+      Bool.or b1 b2 = false -> b1 = false /\ b2 = false
+  := Semiring.Positive.conicality.
+
 Definition data_all_delivers_comparable_min_idempotent
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Comparable compare lt) (x : A),
@@ -837,6 +852,60 @@ Definition data_all_delivers_power_b_specialization
 Definition data_all_delivers_power_b0_specialization
   : forall (m : Bin0) (k : Bin0), Power.b0 Bin0.mul (Bin0.Positive Bin.One) k m = Bin0.power m k
   := Power.b0.specialization.
+
+Definition data_all_delivers_power_n0_support
+  : forall (x : Bool) (a : Nat0),
+      Power.n0 Bool.or false a x
+      = Power.n0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
+  := Power.n0.support.
+
+Definition data_all_computes_support_test
+  : Support.test Nat0.Zero 7%n0 = true
+  := Identity.reflexivity _.
+
+Definition data_all_computes_support_indicator
+  : Support.indicator Nat0.Zero 1%n0 7%n0 = 1%n0
+  := Identity.reflexivity _.
+
+Definition data_all_computes_support_complement_indicator
+  : Support.complement.indicator false true true = false
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_support_test_reflection
+  : forall (x : Nat0), Support.test Nat0.Zero x = true <-> ~ (x = Nat0.Zero)
+  := Support.test.reflection Nat0.Zero.
+
+Definition data_all_delivers_support_test_refutation
+  : forall (x : Nat0), Support.test Nat0.Zero x = false <-> x = Nat0.Zero
+  := Support.test.refutation Nat0.Zero.
+
+Definition data_all_delivers_support_test_homomorphism
+  : ~ (Nat0.Positive Nat.One = Nat0.Zero)
+    -> Semiring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
+         Bool.or false Bool.and true (Support.test Nat0.Zero)
+  := Support.test.homomorphism.
+
+Definition data_all_delivers_support_indicator_specification
+  : forall (x : Nat0),
+      Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x = Nat0.Zero <-> x = Nat0.Zero
+  := Support.indicator.specification.
+
+Definition data_all_delivers_support_indicator_idempotence
+  : forall (x : Nat0),
+      Support.indicator Nat0.Zero (Nat0.Positive Nat.One)
+        (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
+      = Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x
+      /\ Nat0.mul (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
+           (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x)
+         = Support.indicator Nat0.Zero (Nat0.Positive Nat.One) x
+  := Support.indicator.idempotence.
+
+Definition data_all_delivers_support_indicator_complementarity
+  : forall (b : Bool),
+      Bool.or (Support.indicator false true b) (Support.complement.indicator false true b) = true
+      /\ Bool.and (Support.indicator false true b) (Support.complement.indicator false true b)
+         = false
+  := Support.indicator.complementarity.
 
 Definition data_all_delivers_group
   : forall (x : Integer),

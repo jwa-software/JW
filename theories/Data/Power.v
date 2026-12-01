@@ -8,10 +8,12 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Data.Collection.List.
+From JW Require Import Data.Comparable.
 From JW Require Import Data.Number.Binary.Bin.
 From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Nat0.
+From JW Require Import Data.Support.
 
 (* The power of an element under an operation: [x] combined with itself a
  * number of times. The operation is an argument, since one type can carry
@@ -221,6 +223,22 @@ Proof.
   - ex (&h (Identity.reflexivity Nat0.Zero)) quodlibet.
   - simpl in |- *.
     ipso (n.idempotence &x &p).
+Qed.
+
+(* Under an idempotent operation only whether the count is [0] matters, so
+ * the count can be replaced by its indicator. The indicator reduces on [0]
+ * and on [Nat0.Positive p] alike, its test being [Comparable.eq
+ * Nat0.compare], so each case holds by computation.
+ *)
+(* Power.n0.support *)
+Theorem support
+  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
+      n0 op e a x = n0 op e (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x.
+Proof.
+  intros A op e I x a.
+  match a with | | p end.
+  - ipso (Identity.reflexivity (n0 &op &e Nat0.Zero &x)).
+  - ipso (n.idempotence &x &p).
 Qed.
 
 (* Power.n0.replication *)

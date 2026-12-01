@@ -55,9 +55,11 @@ Extraction "JW.ml"
   JW.Data.Coproduct.Coproduct
   JW.Data.Discernible.Discernible
   JW.Data.Option.Option
+  JW.Data.Power.Power
   JW.Data.Product.Product
   JW.Data.Result.Result
   JW.Data.Sigma.Sigma
+  JW.Data.Support.Support
   JW.Data.Number.Nat.Nat
   JW.Data.Number.Nat0.Nat0
   JW.Data.Number.Integer.Integer

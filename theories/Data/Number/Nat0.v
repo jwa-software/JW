@@ -737,6 +737,20 @@ Proof.
   quod idem est.
 Qed.
 
+(* addition.conicality *)
+Theorem conicality
+  : forall (m : Nat0) (n : Nat0), m + n = 0 -> m = 0 /\ n = 0.
+Proof.
+  intros m n e.
+  match m with | | m' end; match n with | | n' end; simpl in e.
+  - divide et impera.
+    + quod idem est.
+    + quod idem est.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+Qed.
+
 Module order. (* addition.order *)
 
 Module strict. (* addition.order.strict *)
@@ -841,6 +855,19 @@ Proof.
   - leibniz (multiplication.commutativity n 0) in |- *.
     simpl in |- *.
     quod idem est.
+Qed.
+
+(* multiplication.integrality *)
+Theorem integrality
+  : forall (m : Nat0) (n : Nat0), m * n = 0 -> m = 0 \/ n = 0.
+Proof.
+  intros m n e.
+  match m with | | m' end.
+  - ipso (disjoin (refl 0), _).
+  - match n with | | n' end.
+    + ipso (disjoin _, (refl 0)).
+    + simpl in e.
+      ex e quodlibet.
 Qed.
 
 Module left. (* multiplication.left *)
@@ -4646,6 +4673,13 @@ Instance Nat0_semiring
    ; Semiring.monoid         := Nat0_mul_monoid
    ; Semiring.distributivity := Nat0.multiplication.distributivity.over.addition
    ; Semiring.annihilation   := Nat0.multiplication.annihilation |}.
+
+Instance Nat0_positive_semiring
+  : Semiring.Positive Nat0.add Nat0.Zero Nat0.mul
+      Nat.One :=
+  {| Semiring.Positive.semiring    := Nat0_semiring
+   ; Semiring.Positive.conicality  := Nat0.addition.conicality
+   ; Semiring.Positive.integrality := Nat0.multiplication.integrality |}.
 
 Instance Nat0_divides_partial_order
   : PartialOrder Nat0.Divides :=
