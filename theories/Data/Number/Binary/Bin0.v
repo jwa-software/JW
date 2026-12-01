@@ -1898,6 +1898,26 @@ Proof.
     ipso (conversion.injectivity (&r &f)).
 Qed.
 
+(* addition.conicality *)
+Theorem conicality
+  : forall (m : Bin0) (n : Bin0), m + n = 0 -> m = 0 /\ n = 0.
+Proof.
+  intros m n e.
+  match m with | | p end; match n with | | q end; simpl in e.
+  -
+    divide et impera.
+    +
+      quod idem est.
+    +
+      quod idem est.
+  -
+    ex e quodlibet.
+  -
+    ex e quodlibet.
+  -
+    ex e quodlibet.
+Qed.
+
 Module right. (* addition.right *)
 
 Module order. (* addition.right.order *)
@@ -2088,6 +2108,23 @@ Proof.
     quod idem est.
   -
     match n with | | p end; simpl in |- *; quod idem est.
+Qed.
+
+(* multiplication.integrality *)
+Theorem integrality
+  : forall (m : Bin0) (n : Bin0), m * n = 0 -> m = 0 \/ n = 0.
+Proof.
+  intros m n e.
+  match m with | | p end.
+  -
+    ipso (disjoin (refl 0), _).
+  -
+    match n with | | q end.
+    +
+      ipso (disjoin _, (refl 0)).
+    +
+      simpl in e.
+      ex e quodlibet.
 Qed.
 
 Module distributivity. (* multiplication.distributivity *)
@@ -4045,6 +4082,13 @@ Instance Bin0_semiring
    ; Semiring.monoid         := Bin0_mul_monoid
    ; Semiring.distributivity := Bin0.multiplication.distributivity.over.addition
    ; Semiring.annihilation   := Bin0.multiplication.annihilation |}.
+
+Instance Bin0_positive_semiring
+  : Semiring.Positive Bin0.add Bin0.Zero Bin0.mul
+      Bin.One :=
+  {| Semiring.Positive.semiring    := Bin0_semiring
+   ; Semiring.Positive.conicality  := Bin0.addition.conicality
+   ; Semiring.Positive.integrality := Bin0.multiplication.integrality |}.
 
 (* The bitwise operators, as [Bool] declares them. [&&] is a semigroup and no
  * more: [0] annihilates it, and its identity would need every bit set, which

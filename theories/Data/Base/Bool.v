@@ -194,6 +194,19 @@ Proof.
   - match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
+(* conjunction.integrality *)
+Theorem integrality
+  : forall (b1 : Bool) (b2 : Bool), b1 && b2 = false -> b1 = false \/ b2 = false.
+Proof.
+  intros b1 b2 e.
+  match b1 with | | end.
+  - match b2 with | | end.
+    + simpl in e.
+      ex e quodlibet.
+    + ipso (disjoin _, (Identity.reflexivity false)).
+  - ipso (disjoin (Identity.reflexivity false), _).
+Qed.
+
 Module truth. (* conjunction.truth *)
 
 (* conjunction.truth.specification *)
@@ -361,6 +374,20 @@ Proof.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
+(* disjunction.conicality *)
+Theorem conicality
+  : forall (b1 : Bool) (b2 : Bool), b1 || b2 = false -> b1 = false /\ b2 = false.
+Proof.
+  intros b1 b2 e.
+  match b1 with | | end; match b2 with | | end; simpl in e.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - divide et impera.
+    + quod idem est.
+    + quod idem est.
+Qed.
+
 End disjunction. (* disjunction *)
 
 Module sejunction. (* sejunction *)
@@ -501,3 +528,9 @@ Instance Bool_or_and_semiring
    ; Semiring.monoid         := Bool_and_monoid
    ; Semiring.distributivity := Bool.conjunction.distributivity.over.disjunction
    ; Semiring.annihilation   := Bool.conjunction.annihilation |}.
+
+Instance Bool_or_and_positive_semiring
+  : Semiring.Positive Bool.or false Bool.and true :=
+  {| Semiring.Positive.semiring    := Bool_or_and_semiring
+   ; Semiring.Positive.conicality  := Bool.disjunction.conicality
+   ; Semiring.Positive.integrality := Bool.conjunction.integrality |}.
