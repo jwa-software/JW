@@ -859,6 +859,20 @@ Definition data_all_delivers_power_n0_support
       = Power.n0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
   := Power.n0.support.
 
+Definition data_all_delivers_power_b_idempotence
+  : forall (x : Bool) (k : Bin), Power.b Bool.or k x = x
+  := Power.b.idempotence.
+
+Definition data_all_delivers_power_b0_idempotence
+  : forall (x : Bool) (a : Bin0), ~ (a = Bin0.Zero) -> Power.b0 Bool.or false a x = x
+  := Power.b0.idempotence.
+
+Definition data_all_delivers_power_b0_support
+  : forall (x : Bool) (a : Bin0),
+      Power.b0 Bool.or false a x
+      = Power.b0 Bool.or false (Support.indicator Bin0.Zero (Bin0.Positive Bin.One) a) x
+  := Power.b0.support.
+
 Definition data_all_computes_support_test
   : Support.test Nat0.Zero 7%n0 = true
   := Identity.reflexivity _.
