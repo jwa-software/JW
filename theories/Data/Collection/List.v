@@ -2,8 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Algebra.AbelianMonoid.
+From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
 From JW Require Import Data.Base.Comparison.
@@ -17,6 +20,7 @@ From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Nat0.
 From JW Require Import Data.Option.
 From JW Require Import Data.Product.
+From JW Require Import Data.Support.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
@@ -379,6 +383,17 @@ Definition replicate := fun {A : Type} (n : Nat0) (a : A) .
 
 (* [List Nat0 -> Nat0] *)
 Definition sum := fun (l : List Nat0) . fold_right Nat0.add Nat0.Zero l.
+
+(* The sum of [g x] over the elements [x] of [l], in their order, under any
+ * [plus] and [zero]; its laws ask the class the two must belong to.
+ *)
+(* [forall {X : Type} {A : Type}, (A -> A -> A) -> A -> (X -> A) -> List X -> A] *)
+Fixpoint summation {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X -> A)
+  (l : List X) : A :=
+  match l with
+  | []      => zero
+  | x :: l' => plus (g x) (summation plus zero g l')
+  end.
 
 (* [List Nat0 -> Nat0] *)
 Definition product := fun (l : List Nat0) .
@@ -4004,6 +4019,266 @@ Instance discernible
       Discernible tester -> Discernible (test tester) :=
   fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
     ({| Discernible.reflection := test.reflection tester D |}).
+
+Module summation. (* summation *)
+
+(* summation.folding *)
+Theorem folding
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (g : X -> A) (l : List X) (a : A),
+      fold_left (fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (summation plus zero g l).
+Proof.
+  intros X A plus zero M g l.
+  match &l with | | x l' by IH end per List.induction.
+  - intro a.
+    simpl in |- *.
+    match (Monoid.identity &a) with | _ r end.
+    ipso (Identity.symmetry &r).
+  - intro a.
+    simpl in |- *.
+    leibniz (&IH (&plus &a (&g &x))) in |- *.
+    ipso (Semigroup.associativity &a (&g &x) (summation &plus &zero &g &l')).
+Qed.
+
+(* summation.vanishing *)
+Theorem vanishing
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (l : List X),
+      summation plus zero (fun (_ : X) . zero) l = zero.
+Proof.
+  intros X A plus zero M l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    match (Monoid.identity &zero) with | z _ end.
+    ipso &z.
+Qed.
+
+(* summation.additivity *)
+Theorem additivity
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : AbelianMonoid plus zero}
+      (g1 : X -> A) (g2 : X -> A) (l : List X),
+      summation plus zero (fun (x : X) . plus (g1 x) (g2 x)) l
+      = plus (summation plus zero g1 l) (summation plus zero g2 l).
+Proof.
+  intros X A plus zero M g1 g2 l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    match (Monoid.identity &zero) with | z _ end.
+    ipso (Identity.symmetry &z).
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    ipso
+      (Commutative.interchange
+        (&g1 &x) (&g2 &x) (summation &plus &zero &g1 &l') (summation &plus &zero &g2 &l')).
+Qed.
+
+Module homogeneity. (* summation.homogeneity *)
+
+(* summation.homogeneity.left *)
+Theorem left
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semiring plus zero times one} (c : A) (g : X -> A) (l : List X),
+      summation plus zero (fun (x : X) . times c (g x)) l = times c (summation plus zero g l).
+Proof.
+  intros X A plus zero times one S c g l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    match (Semiring.annihilation &c) with | _ r end.
+    ipso (Identity.symmetry &r).
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    match (Semiring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
+    ipso (Identity.symmetry &d).
+Qed.
+
+(* summation.homogeneity.right *)
+Theorem right
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semiring plus zero times one} (c : A) (g : X -> A) (l : List X),
+      summation plus zero (fun (x : X) . times (g x) c) l = times (summation plus zero g l) c.
+Proof.
+  intros X A plus zero times one S c g l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    match (Semiring.annihilation &c) with | a _ end.
+    ipso (Identity.symmetry &a).
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    match (Semiring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
+    ipso (Identity.symmetry &d).
+Qed.
+
+End homogeneity. (* summation.homogeneity *)
+
+(* summation.extensionality *)
+Theorem extensionality
+  : forall {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g1 : X -> A) (g2 : X -> A)
+      (l : List X),
+      (forall (x : X), l contains_member x -> g1 x = g2 x) ->
+      summation plus zero g1 l = summation plus zero g2 l.
+Proof.
+  intros X A plus zero g1 g2 l.
+  match &l with | | x l' by IH end per List.induction.
+  - intro h.
+    simpl in |- *.
+    quod idem est.
+  - intro h.
+    simpl in |- *.
+    lemma cx : (&x :: &l') contains_member &x.
+    {
+      simpl in |- *.
+      ipso (disjoin (Identity.reflexivity &x), _).
+    }
+    lemma h' : forall (y : &X), &l' contains_member y -> &g1 y = &g2 y.
+    {
+      intros y c.
+      lemma c' : (&x :: &l') contains_member y.
+      {
+        simpl in |- *.
+        ipso (disjoin _, &c).
+      }
+      ipso (&h y &c').
+    }
+    leibniz (&h &x &cx), (&IH &h') in |- *.
+    quod idem est.
+Qed.
+
+(* summation.interchange *)
+Theorem interchange
+  : forall {X : Type} {Y : Type} {A : Type} {plus : A -> A -> A} {zero : A}
+      {M : AbelianMonoid plus zero} (f : X -> Y -> A) (l1 : List X) (l2 : List Y),
+      summation plus zero (fun (x : X) . summation plus zero (fun (y : Y) . f x y) l2) l1
+      = summation plus zero (fun (y : Y) . summation plus zero (fun (x : X) . f x y) l1) l2.
+Proof.
+  intros X Y A plus zero M f l1 l2.
+  match &l1 with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    ipso (Identity.symmetry (summation.vanishing &l2)).
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    ipso
+      (Identity.symmetry
+        (summation.additivity
+          (fun (y : &Y) . &f &x y)
+          (fun (y : &Y) . summation &plus &zero (fun (x0 : &X) . &f x0 y) &l') &l2)).
+Qed.
+
+(* summation.homomorphism *)
+Theorem homomorphism
+  : forall {X : Type} {A : Type} {B : Type} (plus : A -> A -> A) (zero : A)
+      (plus' : B -> B -> B) (zero' : B) (f : A -> B) (g : X -> A) (l : List X),
+      (forall (a : A) (b : A), f (plus a b) = plus' (f a) (f b)) /\ f zero = zero' ->
+      f (summation plus zero g l) = summation plus' zero' (fun (x : X) . f (g x)) l.
+Proof.
+  intros X A B plus zero plus' zero' f g l h.
+  match &h with | hp hz end.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    ipso &hz.
+  - simpl in |- *.
+    leibniz (&hp (&g &x) (summation &plus &zero &g &l')), &IH in |- *.
+    quod idem est.
+Qed.
+
+(* summation.mapping *)
+Theorem mapping
+  : forall {X : Type} {Y : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : Y -> A)
+      (phi : X -> Y) (l : List X),
+      summation plus zero g (map phi l) = summation plus zero (fun (x : X) . g (phi x)) l.
+Proof.
+  intros X Y A plus zero g phi l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    quod idem est.
+Qed.
+
+(* summation.rejection *)
+Theorem rejection
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (t : X -> Bool) (g : X -> A) (l : List X),
+      (forall (x : X), l contains_member x -> t x = false) ->
+      summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = zero.
+Proof.
+  intros X A plus zero M t g l h.
+  lemma same
+    : forall (x : &X), &l contains_member x ->
+        Support.iverson &zero (&g x) (&t x) = (fun (_ : &X) . &zero) x.
+  {
+    intros x c.
+    leibniz (&h x &c) in |- *.
+    ipso (Identity.reflexivity &zero).
+  }
+  ipso
+    (Identity.transitivity
+      (summation.extensionality &plus &zero
+        (fun (x : &X) . Support.iverson &zero (&g x) (&t x)) (fun (_ : &X) . &zero) &l &same)
+      (summation.vanishing &l)).
+Qed.
+
+(* Of a list sorted strictly by [key], [t] picks the one element whose key is [u]. *)
+(* summation.selection *)
+Theorem selection
+  : forall {X : Type} {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Comparable cmp lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
+      (forall (x : X), t x = true <-> key x = u) ->
+      Sorted (fun (x1 : X) (x2 : X) . Comparable.lt cmp (key x1) (key x2)) l ->
+      l contains_member y -> key y = u ->
+      summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
+Proof.
+  intros X K cmp lt C A plus zero M key u t g l y ht.
+  match &l with | | x l' by IH end per List.induction.
+  - intros s c e.
+    simpl in &c.
+    ex &c quodlibet.
+  - intros s c e.
+    simpl in &s.
+    match &s with | ax sl end.
+    simpl in &c.
+    simpl in |- *.
+    match &c with | yx | yl end.
+    + leibniz &yx in &e.
+      leibniz &yx in |- *.
+      let proof tx := modus aequans (&ht &x), &e.
+      leibniz &tx in |- *.
+      lemma rest : forall (z : &X), &l' contains_member z -> &t z = false.
+      {
+        intros z cz.
+        let proof az := quantification.all.forward.specification &ax z &cz.
+        match (&t z) with | | end |- d.
+        - let proof kz := modus aequans (&ht z), &d.
+          let proof lz
+            := modus aequans (Comparable.order.strict.reflection (&key &x) (&key z)), &az.
+          leibniz &e, &kz in &lz.
+          ex (Comparable.order.strict.irreflexivity &u &lz) quodlibet.
+        - quod idem est.
+      }
+      leibniz (summation.rejection &t &g &l' &rest) in |- *.
+      match (Monoid.identity (&g &x)) with | _ r end.
+      ipso &r.
+    + let proof ay := quantification.all.forward.specification &ax &y &yl.
+      lemma tx : &t &x = false.
+      {
+        match (&t &x) with | | end |- d.
+        - let proof kx := modus aequans (&ht &x), &d.
+          let proof ly
+            := modus aequans (Comparable.order.strict.reflection (&key &x) (&key &y)), &ay.
+          leibniz &kx, &e in &ly.
+          ex (Comparable.order.strict.irreflexivity &u &ly) quodlibet.
+        - quod idem est.
+      }
+      leibniz &tx, (&IH &sl &yl &e) in |- *.
+      match (Monoid.identity (&g &y)) with | z _ end.
+      ipso &z.
+Qed.
+
+End summation. (* summation *)
 
 End List. (* List *)
 
