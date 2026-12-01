@@ -1224,14 +1224,6 @@ Qed.
 
 End right. (* subtraction.right *)
 
-(* subtraction.annihilation *)
-Theorem annihilation : forall (x : SignedBin), x - x = 0.
-Proof.
-  intros x.
-  leibniz (subtraction.specification &x &x) in |- *.
-  ipso (addition.right.inverse &x).
-Qed.
-
 End subtraction. (* subtraction *)
 
 Module order. (* order *)

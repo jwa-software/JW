@@ -2231,10 +2231,6 @@ Definition data_machine_all_delivers_u8_subtraction_right_identity
   : forall (x : U8), (x - U8.Zero = x)%u8
   := U8.subtraction.right.identity.
 
-Definition data_machine_all_delivers_u8_subtraction_annihilation
-  : forall (x : U8), (x - x = U8.Zero)%u8
-  := U8.subtraction.annihilation.
-
 Definition data_machine_all_computes_u16_subtraction
   : (3 - 5)%u16 = U16.negate 2%u16 /\ ((10 - 3) - 2)%u16 = 5%u16
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -2254,10 +2250,6 @@ Definition data_machine_all_delivers_u16_addition_inversion_subtraction
 Definition data_machine_all_delivers_u16_subtraction_right_identity
   : forall (x : U16), (x - U16.Zero = x)%u16
   := U16.subtraction.right.identity.
-
-Definition data_machine_all_delivers_u16_subtraction_annihilation
-  : forall (x : U16), (x - x = U16.Zero)%u16
-  := U16.subtraction.annihilation.
 
 Definition data_machine_all_computes_u32_subtraction
   : (3 - 5)%u32 = U32.negate 2%u32 /\ ((10 - 3) - 2)%u32 = 5%u32
@@ -2279,10 +2271,6 @@ Definition data_machine_all_delivers_u32_subtraction_right_identity
   : forall (x : U32), (x - U32.Zero = x)%u32
   := U32.subtraction.right.identity.
 
-Definition data_machine_all_delivers_u32_subtraction_annihilation
-  : forall (x : U32), (x - x = U32.Zero)%u32
-  := U32.subtraction.annihilation.
-
 Definition data_machine_all_computes_u64_subtraction
   : (3 - 5)%u64 = U64.negate 2%u64 /\ ((10 - 3) - 2)%u64 = 5%u64
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -2302,10 +2290,6 @@ Definition data_machine_all_delivers_u64_addition_inversion_subtraction
 Definition data_machine_all_delivers_u64_subtraction_right_identity
   : forall (x : U64), (x - U64.Zero = x)%u64
   := U64.subtraction.right.identity.
-
-Definition data_machine_all_delivers_u64_subtraction_annihilation
-  : forall (x : U64), (x - x = U64.Zero)%u64
-  := U64.subtraction.annihilation.
 
 Definition data_machine_all_computes_i8_subtraction
   : (3 - 5)%i8 = (-2)%i8 /\ ((10 - 3) - 2)%i8 = 5%i8
@@ -2327,10 +2311,6 @@ Definition data_machine_all_delivers_i8_subtraction_right_identity
   : forall (x : I8), (x - I8.Zero = x)%i8
   := I8.subtraction.right.identity.
 
-Definition data_machine_all_delivers_i8_subtraction_annihilation
-  : forall (x : I8), (x - x = I8.Zero)%i8
-  := I8.subtraction.annihilation.
-
 Definition data_machine_all_computes_i16_subtraction
   : (3 - 5)%i16 = (-2)%i16 /\ ((10 - 3) - 2)%i16 = 5%i16
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -2350,10 +2330,6 @@ Definition data_machine_all_delivers_i16_addition_inversion_subtraction
 Definition data_machine_all_delivers_i16_subtraction_right_identity
   : forall (x : I16), (x - I16.Zero = x)%i16
   := I16.subtraction.right.identity.
-
-Definition data_machine_all_delivers_i16_subtraction_annihilation
-  : forall (x : I16), (x - x = I16.Zero)%i16
-  := I16.subtraction.annihilation.
 
 Definition data_machine_all_computes_i32_subtraction
   : (3 - 5)%i32 = (-2)%i32 /\ ((10 - 3) - 2)%i32 = 5%i32
@@ -2375,10 +2351,6 @@ Definition data_machine_all_delivers_i32_subtraction_right_identity
   : forall (x : I32), (x - I32.Zero = x)%i32
   := I32.subtraction.right.identity.
 
-Definition data_machine_all_delivers_i32_subtraction_annihilation
-  : forall (x : I32), (x - x = I32.Zero)%i32
-  := I32.subtraction.annihilation.
-
 Definition data_machine_all_computes_i64_subtraction
   : (3 - 5)%i64 = (-2)%i64 /\ ((10 - 3) - 2)%i64 = 5%i64
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
@@ -2398,7 +2370,3 @@ Definition data_machine_all_delivers_i64_addition_inversion_subtraction
 Definition data_machine_all_delivers_i64_subtraction_right_identity
   : forall (x : I64), (x - I64.Zero = x)%i64
   := I64.subtraction.right.identity.
-
-Definition data_machine_all_delivers_i64_subtraction_annihilation
-  : forall (x : I64), (x - x = I64.Zero)%i64
-  := I64.subtraction.annihilation.

@@ -57,10 +57,6 @@ Definition data_number_binary_all_delivers_signed_bin_subtraction_right_identity
   : forall (x : SignedBin), (x - SignedBin.Zero)%b_signed = x
   := SignedBin.subtraction.right.identity.
 
-Definition data_number_binary_all_delivers_signed_bin_subtraction_annihilation
-  : forall (x : SignedBin), (x - x)%b_signed = SignedBin.Zero
-  := SignedBin.subtraction.annihilation.
-
 Definition data_number_binary_all_delivers_signed_bin_involution
   : forall (x : SignedBin),
       SignedBin.negate (SignedBin.negate x) = x
