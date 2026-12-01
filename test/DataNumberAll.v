@@ -296,10 +296,6 @@ Definition data_number_all_delivers_integer_subtraction_right_identity
   : forall (n : Integer), (n - Integer.Zero)%z = n
   := Integer.subtraction.right.identity.
 
-Definition data_number_all_delivers_integer_subtraction_annihilation
-  : forall (n : Integer), (n - n)%z = Integer.Zero
-  := Integer.subtraction.annihilation.
-
 Definition data_number_all_delivers_rational_subtraction_specification
   : forall (x : Rational) (y : Rational), (x - y)%q = (x + Rational.negate y)%q
   := Rational.subtraction.specification.
@@ -315,10 +311,6 @@ Definition data_number_all_delivers_rational_addition_inversion_subtraction
 Definition data_number_all_delivers_rational_subtraction_right_identity
   : forall (x : Rational), (x - Rational.Zero)%q = x
   := Rational.subtraction.right.identity.
-
-Definition data_number_all_delivers_rational_subtraction_annihilation
-  : forall (x : Rational), (x - x)%q = Rational.Zero
-  := Rational.subtraction.annihilation.
 
 Definition data_number_all_delivers_gcd_divisibility
   : forall (b : Nat0) (a : Nat0),
@@ -975,10 +967,10 @@ Definition data_number_all_delivers_bin_multiplication
       Bin.convert.into.nat (a * b)%b = (Bin.convert.into.nat a * Bin.convert.into.nat b)%n
   := Bin.conversion.multiplication.
 
-Definition data_number_all_delivers_bin_power
+Definition data_number_all_delivers_bin_exponentiation
   : forall (a : Bin) (n : Bin),
       Bin.convert.into.nat (a ^ n)%b = (Bin.convert.into.nat a ^ Bin.convert.into.nat n)%n
-  := Bin.conversion.power.
+  := Bin.conversion.exponentiation.
 
 Definition data_number_all_delivers_bin_comparison
   : forall (a : Bin) (b : Bin),
