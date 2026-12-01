@@ -30,4 +30,5 @@ From JW Require Export Data.Power.
 From JW Require Export Data.Product.
 From JW Require Export Data.Result.
 From JW Require Export Data.Sigma.
+From JW Require Export Data.Support.
 From JW Require Export Data.Text.All.
