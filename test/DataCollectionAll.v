@@ -1680,6 +1680,19 @@ Definition data_collection_all_computes_list_summation
   : List.summation Nat0.add Nat0.Zero Nat0.inc (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
   := Identity.reflexivity _.
 
+Definition data_collection_all_delivers_list_summation_catamorphism
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
+      List.summation plus zero g l
+      = List.fold_right (fun (x : X) (acc : A) . plus (g x) acc) zero l
+  := @List.summation.catamorphism.
+
+Definition data_collection_all_delivers_list_summation_specialization
+  : forall (l : List Nat0),
+      List.summation Nat0.add Nat0.Zero (fun (x : Nat0) . x) l = List.sum l
+      /\ List.summation Nat0.mul (Nat0.Positive Nat.One) (fun (x : Nat0) . x) l = List.product l
+  := fun (l : List Nat0) .
+      conjoin (List.summation.specialization.sum l), (List.summation.specialization.product l).
+
 Definition data_collection_all_delivers_list_summation_mapping
   : forall (X : Type) (Y : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : Y -> A)
       (phi : X -> Y) (l : List X),

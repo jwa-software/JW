@@ -4278,6 +4278,46 @@ Proof.
       ipso &z.
 Qed.
 
+(* summation.catamorphism *)
+Theorem catamorphism
+  : forall {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
+      summation plus zero g l
+      = fold_right (fun (x : X) (acc : A) . plus (g x) acc) zero l.
+Proof.
+  intros X A plus zero g l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    quod idem est.
+Qed.
+
+(* [sum] and [product] are the summation of the elements themselves, under
+ * the addition and under the multiplication of [Nat0], so the laws above
+ * hold of both.
+ *)
+Module specialization. (* summation.specialization *)
+
+(* summation.specialization.sum *)
+Theorem sum
+  : forall (l : List Nat0), summation Nat0.add Nat0.Zero (fun (x : Nat0) . x) l = List.sum l.
+Proof.
+  intro l.
+  ipso (summation.catamorphism Nat0.add Nat0.Zero (fun (x : Nat0) . x) &l).
+Qed.
+
+(* summation.specialization.product *)
+Theorem product
+  : forall (l : List Nat0),
+      summation Nat0.mul (Nat0.Positive Nat.One) (fun (x : Nat0) . x) l = List.product l.
+Proof.
+  intro l.
+  ipso (summation.catamorphism Nat0.mul (Nat0.Positive Nat.One) (fun (x : Nat0) . x) &l).
+Qed.
+
+End specialization. (* summation.specialization *)
+
 End summation. (* summation *)
 
 End List. (* List *)
