@@ -26,6 +26,7 @@ From JW Require Export Data.Machine.All.
 From JW Require Export Data.Monad.
 From JW Require Export Data.Number.All.
 From JW Require Export Data.Option.
+From JW Require Export Data.Power.
 From JW Require Export Data.Product.
 From JW Require Export Data.Result.
 From JW Require Export Data.Sigma.

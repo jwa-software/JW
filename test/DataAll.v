@@ -765,6 +765,79 @@ Definition data_all_delivers_kleene3_or_idempotent
   : forall (v : Kleene3), Kleene3.or v v = v
   := Idempotent.idempotence.
 
+Definition data_all_computes_power_n
+  : Power.n Nat.max 5%n 3%n = 3%n
+  := Identity.reflexivity _.
+
+Definition data_all_computes_power_n0
+  : Power.n0 Nat0.add Nat0.Zero 3%n0 4%n0 = 12%n0
+  := Identity.reflexivity _.
+
+Definition data_all_computes_power_b
+  : Power.b Bin.mul 10%b_decimal 2%b_decimal = 1024%b_decimal
+  := Identity.reflexivity _.
+
+Definition data_all_computes_power_b0
+  : Power.b0 Bin0.add Bin0.Zero 1000000%b0_decimal 3%b0_decimal = 3000000%b0_decimal
+  := Identity.reflexivity _.
+
+Definition data_all_delivers_power_n0_exponent_addition
+  : forall (x : Nat0) (a : Nat0) (b : Nat0),
+      Nat0.mul (Power.n0 Nat0.mul (Nat0.Positive Nat.One) a x)
+               (Power.n0 Nat0.mul (Nat0.Positive Nat.One) b x)
+      = Power.n0 Nat0.mul (Nat0.Positive Nat.One) (a + b)%n0 x
+  := Power.n0.exponent.addition.
+
+Definition data_all_delivers_power_n0_exponent_multiplication
+  : forall (x : Nat0) (a : Nat0) (b : Nat0),
+      Power.n0 Nat0.add Nat0.Zero b (Power.n0 Nat0.add Nat0.Zero a x)
+      = Power.n0 Nat0.add Nat0.Zero (a * b)%n0 x
+  := Power.n0.exponent.multiplication.
+
+Definition data_all_delivers_power_n0_identity
+  : forall (k : Nat0), Power.n0 Bool.and true k true = true
+  := Power.n0.identity.
+
+Definition data_all_delivers_power_n0_distributivity
+  : forall (x : Nat0) (y : Nat0) (a : Nat0),
+      Power.n0 Nat0.add Nat0.Zero a (Nat0.add x y)
+      = Nat0.add (Power.n0 Nat0.add Nat0.Zero a x) (Power.n0 Nat0.add Nat0.Zero a y)
+  := Power.n0.distributivity.
+
+Definition data_all_delivers_power_n0_idempotence
+  : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.n0 Bool.or false a x = x
+  := Power.n0.idempotence.
+
+Definition data_all_delivers_power_n0_replication
+  : forall (x : Nat0) (a : Nat0),
+      Power.n0 Nat0.add Nat0.Zero a x = List.fold_right Nat0.add Nat0.Zero (List.replicate a x)
+  := Power.n0.replication.
+
+Definition data_all_delivers_power_b_conversion
+  : forall (x : Nat) (k : Bin), Power.b Nat.add k x = Power.n Nat.add (Bin.convert.into.nat k) x
+  := Power.b.conversion.
+
+Definition data_all_delivers_power_b0_conversion
+  : forall (x : Nat0) (k : Bin0),
+      Power.b0 Nat0.add Nat0.Zero k x = Power.n0 Nat0.add Nat0.Zero (Bin0.convert.into.nat0 k) x
+  := Power.b0.conversion.
+
+Definition data_all_delivers_power_n_specialization
+  : forall (m : Nat) (k : Nat), Power.n Nat.mul k m = Nat.power m k
+  := Power.n.specialization.
+
+Definition data_all_delivers_power_n0_specialization
+  : forall (m : Nat0) (k : Nat0), Power.n0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
+  := Power.n0.specialization.
+
+Definition data_all_delivers_power_b_specialization
+  : forall (m : Bin) (k : Bin), Power.b Bin.mul k m = Bin.power m k
+  := Power.b.specialization.
+
+Definition data_all_delivers_power_b0_specialization
+  : forall (m : Bin0) (k : Bin0), Power.b0 Bin0.mul (Bin0.Positive Bin.One) k m = Bin0.power m k
+  := Power.b0.specialization.
+
 Definition data_all_delivers_group
   : forall (x : Integer),
       Integer.add (Integer.negate x) x = Integer.Zero

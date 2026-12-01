@@ -2122,51 +2122,51 @@ Add Printing Coercion SignedBin.convert.from.b0.
  * is well founded, and [Induced] pulls that back. [Integer] descends the same
  * way over [Nat0].
  *)
-Instance Bin_magnitude_well_founded
+Instance SignedBin_magnitude_well_founded
   : WellFounded (Induced (<)%b0 SignedBin.abs) :=
   WellFounded.induced (<)%b0 SignedBin.abs
     Bin0_less_than_well_founded.
 
-Instance Bin_comparable
+Instance SignedBin_comparable
   : Comparable SignedBin.compare (<)%b_signed :=
   {| Comparable.transitivity  := @SignedBin.order.strict.transitivity
    ; Comparable.specification := SignedBin.comparison.specification
    ; Comparable.antisymmetry  := SignedBin.comparison.antisymmetry |}.
 
-Instance Bin_add_monoid
+Instance SignedBin_add_monoid
   : Monoid SignedBin.add SignedBin.Zero :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := SignedBin.addition.associativity |}
    ; Monoid.identity := SignedBin.addition.identity |}.
 
-Instance Bin_add_commutative : Commutative SignedBin.add :=
+Instance SignedBin_add_commutative : Commutative SignedBin.add :=
   {| Commutative.commutativity := SignedBin.addition.commutativity |}.
 
 (* What the signed type buys over [Bin0]: every value has an inverse,
  * so the additive monoid becomes a group.
  *)
-Instance Bin_add_group
+Instance SignedBin_add_group
   : Group SignedBin.add SignedBin.Zero SignedBin.negate :=
-  {| Group.monoid  := Bin_add_monoid
+  {| Group.monoid  := SignedBin_add_monoid
    ; Group.inverse := SignedBin.addition.inverse |}.
 
-Instance Bin_add_abelian_group
+Instance SignedBin_add_abelian_group
   : AbelianGroup SignedBin.add SignedBin.Zero SignedBin.negate :=
-  {| AbelianGroup.group       := Bin_add_group
-   ; AbelianGroup.commutative := Bin_add_commutative |}.
+  {| AbelianGroup.group       := SignedBin_add_group
+   ; AbelianGroup.commutative := SignedBin_add_commutative |}.
 
-Instance Bin_mul_monoid
+Instance SignedBin_mul_monoid
   : Monoid SignedBin.mul Bin.One :=
   {| Monoid.semigroup :=
       {| Semigroup.associativity := SignedBin.multiplication.associativity |}
    ; Monoid.identity := SignedBin.multiplication.identity |}.
 
-Instance Bin_mul_commutative : Commutative SignedBin.mul :=
+Instance SignedBin_mul_commutative : Commutative SignedBin.mul :=
   {| Commutative.commutativity := SignedBin.multiplication.commutativity |}.
 
-Instance Bin_ring
+Instance SignedBin_ring
   : Ring SignedBin.add SignedBin.Zero SignedBin.negate SignedBin.mul
       Bin.One :=
-  {| Ring.abelian_group  := Bin_add_abelian_group
-   ; Ring.monoid         := Bin_mul_monoid
+  {| Ring.abelian_group  := SignedBin_add_abelian_group
+   ; Ring.monoid         := SignedBin_mul_monoid
    ; Ring.distributivity := SignedBin.multiplication.distributivity.over.addition |}.

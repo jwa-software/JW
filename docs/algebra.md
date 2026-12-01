@@ -49,6 +49,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
   - **The identity is unique.** `Monoid.identity.uniqueness.left`: a value `e'` with `op e' x = x` for every `x` is `e`; `Monoid.identity.uniqueness.right` is the same for `op x e' = x`.
   - **Under cancellation, one operand is enough.** With a `Cancellative op` instance as well, `Monoid.identity.criterion.left` turns `op y x = x` for a single `x` into `y = e`, and `Monoid.identity.criterion.right` does the same for `op x y = x`. `Monoid.identity.criterion.idempotence` turns `op x x = x` into `x = e`: `0` is the only `Nat0` with `0 + 0 = 0`.
   - **Inverses agree.** `Monoid.inverse.agreement`: from `op y x = e` and `op x z = e`, `y = z`. A value that undoes `x` from the left and one that undoes it from the right are the same value.
+- **Powers.** `x` combined with itself `n` times is in `Data.Power`, not here, since its count is a number and `Algebra` sees no numbers. `Power.n0 op e n x` counts with a `Nat0` and is `e` at `0`: `Power.n0 Nat0.add 0 3 4` is `12`. `Power.b0` counts with a `Bin0` and squares once per bit, and `Power.n` and `Power.b` count from one with a `Nat` and a `Bin`, so they need only a `Semigroup`. The laws, under each: `exponent.addition`, `op (power a x) (power b x) = power (a + b) x`; `exponent.multiplication`, `power b (power a x) = power (a * b) x`; `identity`, `power n e = e`; `distributivity`, with a `Commutative op`; `idempotence`, with an `Idempotent op`; and `replication`, a power as a fold over `List.replicate`. They are proved for `n` and `n0`, and `Power.b.conversion` and `Power.b0.conversion` carry them to the binary counts.
 - **What it does not say.** That the operands change places: `("ab" ++ "c")%a` is `"abc"` and `("c" ++ "ab")%a` is `"cab"`. Nor that an operation can be undone: no `Nat0` added to `3` gives `0`.
 
 ---
@@ -131,7 +132,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `AbelianGroup add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Semiring.distributivity`.
-- **Instances.** `Integer_ring`, `Rational_ring` and `Bin_ring`. `U8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%u8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
+- **Instances.** `Integer_ring`, `Rational_ring` and `SignedBin_ring`. `U8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%u8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
 - **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Semiring add zero mul one` from every `Ring`, so the laws of `Semiring` hold in every ring.
 - **Laws.**
   - **Zero annihilates.** `Ring.annihilation x`: `mul zero x = zero /\ mul x zero = zero`. A ring does not assume it: `0 * x` is `(0 + 0) * x`, which is `0 * x + 0 * x`, and the only value equal to twice itself is `0`.
