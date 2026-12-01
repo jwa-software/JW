@@ -8,26 +8,26 @@ From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
+From JW Require Import Coding.Machine.Bit.
+From JW Require Import Coding.Machine.Byte.
+From JW Require Import Coding.Machine.Endian.
+From JW Require Import Coding.Machine.HWord.
+From JW Require Import Coding.Machine.Modular.
+From JW Require Import Coding.Machine.Unsigned.
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Former.Option.
-From JW Require Import Data.Former.Product.
-From JW Require Import Data.Literal.Numeral.
-From JW Require Import Data.Machine.Bit.
-From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.Endian.
-From JW Require Import Data.Machine.HWord.
-From JW Require Import Data.Machine.Modular.
-From JW Require Import Data.Machine.Unsigned.
-From JW Require Import Data.Number.Binary.Bin.
-From JW Require Import Data.Number.Binary.Bin0.
-From JW Require Import Data.Number.Binary.SignedBin.
-From JW Require Import Data.Number.Nat.
-From JW Require Import Data.Number.Nat0.
-From JW Require Import Data.Typeclass.Comparable.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Discernible.
 
 Local Unset Elimination Schemes.
 

@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Data.Text]: re-exports the text types, so a client imports
- * them with [From JW Require Import Data.Text.All].
+(* Umbrella for [JW.Coding.Text]: re-exports the text types, so a client imports
+ * them with [From JW Require Import Coding.Text.All].
  *
  * [SourceByte] is a byte of the source text, the form a string literal
  * arrives in; [Ascii] is a character of one byte, ASCII below 128 and Latin-1
@@ -23,19 +23,19 @@ From JW Require Export Core.All.
  * for a character class, [Assert] for the proof a [Utf8] character carries
  * and [Comparable] for the instance an order is.
  *)
-From JW Require Export Data.Base.Bool.
-From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Collection.List.
-From JW Require Export Data.Former.Assert.
-From JW Require Export Data.Former.Option.
-From JW Require Export Data.Machine.Byte.
-From JW Require Export Data.Machine.Unsigned.U32.
-From JW Require Export Data.Machine.Unsigned.U8.
-From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Typeclass.Comparable.
+From JW Require Export Coding.Machine.Byte.
+From JW Require Export Coding.Machine.Unsigned.U32.
+From JW Require Export Coding.Machine.Unsigned.U8.
+From JW Require Export Types.Base.Bool.
+From JW Require Export Types.Base.Comparison.
+From JW Require Export Types.Collection.List.
+From JW Require Export Types.Former.Assert.
+From JW Require Export Types.Former.Option.
+From JW Require Export Types.Number.Nat0.
+From JW Require Export Types.Typeclass.Comparable.
 
-From JW Require Export Data.Text.Ascii.
-From JW Require Export Data.Text.AsciiStr.
-From JW Require Export Data.Text.SourceByte.
-From JW Require Export Data.Text.Utf8.
-From JW Require Export Data.Text.Utf8Str.
+From JW Require Export Coding.Text.Ascii.
+From JW Require Export Coding.Text.AsciiStr.
+From JW Require Export Coding.Text.SourceByte.
+From JW Require Export Coding.Text.Utf8.
+From JW Require Export Coding.Text.Utf8Str.

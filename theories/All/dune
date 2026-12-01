@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; Named after the logical root itself, so its one module is JW.All rather
-; than JW.All.All. JW.Assumption is deliberately absent: importing
-; everything must not pull in axioms, see theories/Assumption/dune.
+; than JW.All.All. JW.Axioms is deliberately absent: importing
+; everything must not pull in axioms, see theories/Axioms/dune.
 
 (rocq.theory
  (name JW)
@@ -15,4 +15,5 @@
   JW.Tactics
   JW.Algebra
   JW.Relation
-  JW.Data))
+  JW.Types
+  JW.Coding))

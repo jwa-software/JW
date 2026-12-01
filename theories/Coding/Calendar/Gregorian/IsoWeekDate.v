@@ -2,21 +2,21 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Coding.Calendar.Gregorian.Date.
+From JW Require Import Coding.Calendar.Month.
+From JW Require Import Coding.Calendar.Weekday.
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Calendar.Gregorian.Date.
-From JW Require Import Data.Calendar.Month.
-From JW Require Import Data.Calendar.Weekday.
-From JW Require Import Data.Former.Assert.
-From JW Require Import Data.Former.Option.
-From JW Require Import Data.Number.Binary.Bin.
-From JW Require Import Data.Number.Binary.Bin0.
-From JW Require Import Data.Typeclass.Comparable.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Former.Assert.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Discernible.
 
 Local Unset Elimination Schemes.
 

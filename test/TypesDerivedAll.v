@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Data.Derived.All] by importing that umbrella and nothing else,
+(* Guards [JW.Types.Derived.All] by importing that umbrella and nothing else,
  * so anything it fails to re-export is a build failure here.
  *)
-From JW Require Import Data.Derived.All.
+From JW Require Import Types.Derived.All.
 
 Definition data_derived_all_computes_power_n0
   : Power.n0 Nat0.add 0%n0 3%n0 2%n0 = 6%n0

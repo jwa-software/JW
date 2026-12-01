@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Data.Number.Binary]: re-exports the three binary number
+(* Umbrella for [JW.Types.Number.Binary]: re-exports the three binary number
  * types, so a client imports them with
- * [From JW Require Import Data.Number.Binary.All].
+ * [From JW Require Import Types.Number.Binary.All].
  *
  * A binary number carries its digits, where the unary types carry their value
  * in units, so an operation costs a step per digit rather than per unit.
@@ -23,18 +23,18 @@ From JW Require Export Core.All.
  * for [div], and [Accessible], [Induced] and [WellFounded] for the descent
  * theorems and the instances.
  *)
-From JW Require Export Data.Base.Bool.
-From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Former.Option.
-From JW Require Export Data.Former.Product.
-From JW Require Export Data.Literal.Numeral.
-From JW Require Export Data.Number.Integer.
-From JW Require Export Data.Number.Nat.
-From JW Require Export Data.Number.Nat0.
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.
 From JW Require Export Relation.WellFounded.
+From JW Require Export Types.Base.Bool.
+From JW Require Export Types.Base.Comparison.
+From JW Require Export Types.Former.Option.
+From JW Require Export Types.Former.Product.
+From JW Require Export Types.Literal.Numeral.
+From JW Require Export Types.Number.Integer.
+From JW Require Export Types.Number.Nat.
+From JW Require Export Types.Number.Nat0.
 
-From JW Require Export Data.Number.Binary.Bin.
-From JW Require Export Data.Number.Binary.Bin0.
-From JW Require Export Data.Number.Binary.SignedBin.
+From JW Require Export Types.Number.Binary.Bin.
+From JW Require Export Types.Number.Binary.Bin0.
+From JW Require Export Types.Number.Binary.SignedBin.

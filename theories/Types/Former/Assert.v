@@ -3,11 +3,11 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Former.Option.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Former.Option.
 
 (* The bridge from a computed answer to a statement. [Assert true] is
  * [Verum] and [Assert false] is [Falsum] by reduction, so case analysis on
@@ -26,7 +26,7 @@ Definition Assert := fun (b : Bool) .
  *)
 Module Assert. (* Assert *)
 
-(* [&&], [||], [^^] and [!] are exported by [Data.Bool] into
+(* [&&], [||], [^^] and [!] are exported by [Types.Base.Bool] into
  * [jw_bool_scope], which every law below reads.
  *)
 Local Open Scope jw_bool_scope.

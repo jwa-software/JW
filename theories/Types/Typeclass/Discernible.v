@@ -3,9 +3,9 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
 
 Module Discernible. (* Discernible *)
 

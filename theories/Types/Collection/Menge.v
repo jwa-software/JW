@@ -3,16 +3,16 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Collection.List.
-From JW Require Import Data.Collection.Tree.
-From JW Require Import Data.Former.Assert.
-From JW Require Import Data.Number.Nat0.
-From JW Require Import Data.Typeclass.Comparable.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Collection.List.
+From JW Require Import Types.Collection.Tree.
+From JW Require Import Types.Former.Assert.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Discernible.
 
 Local Unset Elimination Schemes.
 

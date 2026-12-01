@@ -8,24 +8,24 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Derived.Support.
-From JW Require Import Data.Former.Option.
-From JW Require Import Data.Former.Product.
-From JW Require Import Data.Number.Nat.
-From JW Require Import Data.Number.Nat0.
-From JW Require Import Data.Typeclass.Comparable.
-From JW Require Import Data.Typeclass.Discernible.
-From JW Require Import Data.Typeclass.Functor.
-From JW Require Import Data.Typeclass.Membership.
-From JW Require Import Data.Typeclass.Monad.
-From JW Require Import Data.Typeclass.Sized.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Syllogism.
 From JW Require Import Tactics.Witness.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Derived.Support.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Functor.
+From JW Require Import Types.Typeclass.Membership.
+From JW Require Import Types.Typeclass.Monad.
+From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 

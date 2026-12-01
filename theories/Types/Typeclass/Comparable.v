@@ -4,10 +4,6 @@
 
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Irreflexive.
@@ -21,6 +17,9 @@ From JW Require Import Relation.Transitive.
 From JW Require Import Relation.Trichotomous.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Typeclass.Discernible.
 
 Module Comparable. (* Comparable *)
 

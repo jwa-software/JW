@@ -3,10 +3,10 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Literal.Literal.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Literal.Literal.
+From JW Require Import Types.Typeclass.Discernible.
 
 Local Unset Elimination Schemes.
 

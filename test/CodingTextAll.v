@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Data.Text.All.
+From JW Require Import Coding.Text.All.
 
 Definition data_text_all_delivers_source_byte
   : SourceByte

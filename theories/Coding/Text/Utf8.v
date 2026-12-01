@@ -2,22 +2,22 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Coding.Machine.Bit.
+From JW Require Import Coding.Machine.Byte.
+From JW Require Import Coding.Machine.Unsigned.U32.
+From JW Require Import Coding.Text.Ascii.
+From JW Require Import Coding.Text.SourceByte.
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Collection.List.
-From JW Require Import Data.Former.Assert.
-From JW Require Import Data.Former.Option.
-From JW Require Import Data.Literal.Literal.
-From JW Require Import Data.Machine.Bit.
-From JW Require Import Data.Machine.Byte.
-From JW Require Import Data.Machine.Unsigned.U32.
-From JW Require Import Data.Text.Ascii.
-From JW Require Import Data.Text.SourceByte.
-From JW Require Import Data.Typeclass.Comparable.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Collection.List.
+From JW Require Import Types.Former.Assert.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Literal.Literal.
+From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Discernible.
 
 Local Unset Elimination Schemes.
 

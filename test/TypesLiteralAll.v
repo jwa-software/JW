@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Data.Literal.All] by importing that umbrella and nothing else,
+(* Guards [JW.Types.Literal.All] by importing that umbrella and nothing else,
  * so anything it fails to re-export is a build failure here.
  *)
-From JW Require Import Data.Literal.All.
+From JW Require Import Types.Literal.All.
 
 Definition data_literal_all_delivers_numerals
   : Numeral.Unsigned -> Numeral.Signed -> Verum

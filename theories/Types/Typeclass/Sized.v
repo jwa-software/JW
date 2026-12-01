@@ -3,11 +3,10 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Former.Assert.
-From JW Require Import Data.Number.Nat0.
 From JW Require Import Dialect.ExFalso.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Former.Assert.
+From JW Require Import Types.Number.Nat0.
 
 Module Sized. (* Sized *)
 

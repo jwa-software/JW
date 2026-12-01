@@ -6,9 +6,9 @@ From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Typeclass.Discernible.
 
 (* Whether a value of a semiring differs from [zero], and the two values that
  * carry the answer back into the semiring. [zero] and [one] are arguments,

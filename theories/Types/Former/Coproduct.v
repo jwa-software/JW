@@ -3,12 +3,12 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Former.Product.
-From JW Require Import Data.Typeclass.Discernible.
-From JW Require Import Data.Typeclass.Functor.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Functor.
 
 Local Unset Elimination Schemes.
 

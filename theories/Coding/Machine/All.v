@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Data.Machine]: re-exports the machine units, so a client
- * imports them with [From JW Require Import Data.Machine.All].
+(* Umbrella for [JW.Coding.Machine]: re-exports the machine units, so a client
+ * imports them with [From JW Require Import Coding.Machine.All].
  *
  * A machine unit is a value of fixed width, the shape a machine stores and
  * moves. [Bit] is one binary digit, [Byte] eight, [HWord] sixteen, [Word]
@@ -31,35 +31,35 @@ From JW Require Export Core.All.
  * for the order they are laid out in, [Comparable] for the instance each
  * integer's order is.
  *)
-From JW Require Export Data.Base.Bool.
-From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Collection.List.
-From JW Require Export Data.Former.Option.
-From JW Require Export Data.Former.Product.
-From JW Require Export Data.Literal.Numeral.
-From JW Require Export Data.Number.Binary.Bin.
-From JW Require Export Data.Number.Binary.Bin0.
-From JW Require Export Data.Number.Binary.SignedBin.
-From JW Require Export Data.Number.Integer.
-From JW Require Export Data.Number.Nat.
-From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Typeclass.Comparable.
+From JW Require Export Types.Base.Bool.
+From JW Require Export Types.Base.Comparison.
+From JW Require Export Types.Collection.List.
+From JW Require Export Types.Former.Option.
+From JW Require Export Types.Former.Product.
+From JW Require Export Types.Literal.Numeral.
+From JW Require Export Types.Number.Binary.Bin.
+From JW Require Export Types.Number.Binary.Bin0.
+From JW Require Export Types.Number.Binary.SignedBin.
+From JW Require Export Types.Number.Integer.
+From JW Require Export Types.Number.Nat.
+From JW Require Export Types.Number.Nat0.
+From JW Require Export Types.Typeclass.Comparable.
 
-From JW Require Export Data.Machine.Bit.
-From JW Require Export Data.Machine.Byte.
-From JW Require Export Data.Machine.DWord.
-From JW Require Export Data.Machine.Endian.
-From JW Require Export Data.Machine.HWord.
-From JW Require Export Data.Machine.Modular.
-From JW Require Export Data.Machine.QWord.
-From JW Require Export Data.Machine.Signed.
-From JW Require Export Data.Machine.Signed.I16.
-From JW Require Export Data.Machine.Signed.I32.
-From JW Require Export Data.Machine.Signed.I64.
-From JW Require Export Data.Machine.Signed.I8.
-From JW Require Export Data.Machine.Unsigned.
-From JW Require Export Data.Machine.Unsigned.U16.
-From JW Require Export Data.Machine.Unsigned.U32.
-From JW Require Export Data.Machine.Unsigned.U64.
-From JW Require Export Data.Machine.Unsigned.U8.
-From JW Require Export Data.Machine.Word.
+From JW Require Export Coding.Machine.Bit.
+From JW Require Export Coding.Machine.Byte.
+From JW Require Export Coding.Machine.DWord.
+From JW Require Export Coding.Machine.Endian.
+From JW Require Export Coding.Machine.HWord.
+From JW Require Export Coding.Machine.Modular.
+From JW Require Export Coding.Machine.QWord.
+From JW Require Export Coding.Machine.Signed.
+From JW Require Export Coding.Machine.Signed.I16.
+From JW Require Export Coding.Machine.Signed.I32.
+From JW Require Export Coding.Machine.Signed.I64.
+From JW Require Export Coding.Machine.Signed.I8.
+From JW Require Export Coding.Machine.Unsigned.
+From JW Require Export Coding.Machine.Unsigned.U16.
+From JW Require Export Coding.Machine.Unsigned.U32.
+From JW Require Export Coding.Machine.Unsigned.U64.
+From JW Require Export Coding.Machine.Unsigned.U8.
+From JW Require Export Coding.Machine.Word.

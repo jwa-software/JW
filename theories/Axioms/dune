@@ -2,10 +2,9 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; Axioms live only in this theory and no other theory depends on it, so
-; Print Assumptions stays clean wherever a client does not import it. The
-; name is that command's word for what this theory adds.
+; Print Assumptions stays clean wherever a client does not import it.
 
 (rocq.theory
- (name JW.Assumption)
+ (name JW.Axioms)
  (package rocq-jw)
  (theories Ltac2 JW.Dialect JW.Core))

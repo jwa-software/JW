@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Data.Number]: re-exports the seven number types, so a
- * client imports them with [From JW Require Import Data.Number.All]. The
+(* Umbrella for [JW.Types.Number]: re-exports the seven number types, so a
+ * client imports them with [From JW Require Import Types.Number.All]. The
  * three binary ones arrive through their own group umbrella.
  *)
 
@@ -20,19 +20,19 @@ From JW Require Export Core.All.
  * outright. Without them a client can call an operation and still be unable
  * to name its result.
  *)
-From JW Require Export Data.Base.Bool.
-From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Former.Option.
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.
 From JW Require Export Relation.WellFounded.
+From JW Require Export Types.Base.Bool.
+From JW Require Export Types.Base.Comparison.
+From JW Require Export Types.Former.Option.
 
-From JW Require Export Data.Literal.Numeral.
-From JW Require Export Data.Number.Binary.All.
-From JW Require Export Data.Number.Integer.
-From JW Require Export Data.Number.Nat.
-From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Number.Rational.
+From JW Require Export Types.Literal.Numeral.
+From JW Require Export Types.Number.Binary.All.
+From JW Require Export Types.Number.Integer.
+From JW Require Export Types.Number.Nat.
+From JW Require Export Types.Number.Nat0.
+From JW Require Export Types.Number.Rational.
 
 (* A numeral with no [%] key is an [Integer] wherever no number type is
  * expected: [Nat], [Nat0] and [Integer] bind their scopes to themselves, and

@@ -7,13 +7,13 @@ From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
-From JW Require Import Data.Collection.List.
-From JW Require Import Data.Derived.Support.
-From JW Require Import Data.Number.Binary.Bin.
-From JW Require Import Data.Number.Binary.Bin0.
-From JW Require Import Data.Number.Nat.
-From JW Require Import Data.Number.Nat0.
-From JW Require Import Data.Typeclass.Comparable.
+From JW Require Import Types.Collection.List.
+From JW Require Import Types.Derived.Support.
+From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
 
 (* The power of an element under an operation: [x] combined with itself a
  * number of times. The operation is an argument, since one type can carry

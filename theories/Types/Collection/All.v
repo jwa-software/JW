@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Data.Collection]: re-exports every collection type and
+(* Umbrella for [JW.Types.Collection]: re-exports every collection type and
  * every interface they answer to, so a client imports them with
- * [From JW Require Import Data.Collection.All].
+ * [From JW Require Import Types.Collection.All].
  *)
 
 (* The modules below only [Import] [Core.All], so the open scope reaches a
@@ -21,28 +21,28 @@ From JW Require Export Core.All.
  * [partition], [split_at] and [Tree.Bst.pop_minimum] return, and [Support]
  * for the [Support.iverson] in the laws of [List.summation] and
  * [Map.Annotated]. The classes of [Algebra] those laws take are left to
- * [Data.All].
+ * [Types.All].
  *)
-From JW Require Export Data.Base.Bool.
-From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Derived.Support.
-From JW Require Export Data.Former.Assert.
-From JW Require Export Data.Former.Option.
-From JW Require Export Data.Former.Product.
-From JW Require Export Data.Number.Nat.
-From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Typeclass.Comparable.
+From JW Require Export Types.Base.Bool.
+From JW Require Export Types.Base.Comparison.
+From JW Require Export Types.Derived.Support.
+From JW Require Export Types.Former.Assert.
+From JW Require Export Types.Former.Option.
+From JW Require Export Types.Former.Product.
+From JW Require Export Types.Number.Nat.
+From JW Require Export Types.Number.Nat0.
+From JW Require Export Types.Typeclass.Comparable.
 
 (* The interfaces the collections answer to, which live with the other
  * type classes.
  *)
-From JW Require Export Data.Typeclass.Functor.
-From JW Require Export Data.Typeclass.Membership.
-From JW Require Export Data.Typeclass.Monad.
-From JW Require Export Data.Typeclass.Sized.
+From JW Require Export Types.Typeclass.Functor.
+From JW Require Export Types.Typeclass.Membership.
+From JW Require Export Types.Typeclass.Monad.
+From JW Require Export Types.Typeclass.Sized.
 
-From JW Require Export Data.Collection.List.
-From JW Require Export Data.Collection.Map.
-From JW Require Export Data.Collection.Menge.
-From JW Require Export Data.Collection.NonEmptyList.
-From JW Require Export Data.Collection.Tree.
+From JW Require Export Types.Collection.List.
+From JW Require Export Types.Collection.Map.
+From JW Require Export Types.Collection.Menge.
+From JW Require Export Types.Collection.NonEmptyList.
+From JW Require Export Types.Collection.Tree.

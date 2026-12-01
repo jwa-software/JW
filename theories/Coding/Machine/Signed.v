@@ -2,17 +2,17 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
-From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Former.Product.
-From JW Require Import Data.Machine.Bit.
-From JW Require Import Data.Number.Binary.Bin.
-From JW Require Import Data.Number.Binary.Bin0.
-From JW Require Import Data.Number.Binary.SignedBin.
-From JW Require Import Data.Typeclass.Comparable.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Typeclass.Comparable.
 
 (* What a signed fixed-width integer in two's complement provides: its
  * operations, its constants, and facts about them. Each [Parameter] is a field

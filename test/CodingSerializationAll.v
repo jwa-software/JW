@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Data.Serialization.All] by importing that umbrella and nothing
+(* Guards [JW.Coding.Serialization.All] by importing that umbrella and nothing
  * else, so anything it fails to re-export is a build failure here.
  *)
-From JW Require Import Data.Serialization.All.
+From JW Require Import Coding.Serialization.All.
 
 Definition data_serialization_all_delivers_json
   : Json

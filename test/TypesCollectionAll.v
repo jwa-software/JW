@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Data.Collection.All.
+From JW Require Import Types.Collection.All.
 
 Definition data_collection_all_delivers
   : forall (A : Type) (a : A), List A

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Data.Calendar.All.
+From JW Require Import Coding.Calendar.All.
 
 Local Open Scope jw_bin_decimal_scope.
 

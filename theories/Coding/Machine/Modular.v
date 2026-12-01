@@ -3,10 +3,10 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Data.Number.Binary.Bin.
-From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Witness.
+From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Binary.Bin0.
 
 (* A fixed-width integer whose arithmetic wraps modulo [modulus], read through
  * [convert.into.b0], a value below it: its operations, and the facts about

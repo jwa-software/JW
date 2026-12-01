@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Data.Calendar.Gregorian.All] by importing that umbrella and
+(* Guards [JW.Coding.Calendar.Gregorian.All] by importing that umbrella and
  * nothing else, so anything it fails to re-export is a build failure here.
- * What [Data.Calendar.All] forwards from it is guarded separately in
+ * What [Coding.Calendar.All] forwards from it is guarded separately in
  * [DataCalendarAll.v].
  *)
-From JW Require Import Data.Calendar.Gregorian.All.
+From JW Require Import Coding.Calendar.Gregorian.All.
 
 Local Open Scope jw_bin_decimal_scope.
 

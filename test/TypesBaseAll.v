@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Data.Base.All.
+From JW Require Import Types.Base.All.
 
 Definition data_base_all_delivers_bool
   : Bool

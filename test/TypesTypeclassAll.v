@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Data.Typeclass.All] by importing that umbrella and nothing
+(* Guards [JW.Types.Typeclass.All] by importing that umbrella and nothing
  * else, so anything it fails to re-export is a build failure here.
  *)
-From JW Require Import Data.Typeclass.All.
+From JW Require Import Types.Typeclass.All.
 
 Definition data_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type), Functor F -> Monad F -> Membership F -> Sized F -> Verum

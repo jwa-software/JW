@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Data.Machine.All.
+From JW Require Import Coding.Machine.All.
 
 Definition data_machine_all_delivers_bit
   : Bit
