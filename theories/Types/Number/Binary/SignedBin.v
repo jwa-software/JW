@@ -26,8 +26,8 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -331,25 +331,25 @@ Definition compare := fun (x : SignedBin) (y : SignedBin) .
   end.
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [SignedBin -> SignedBin -> SignedBin] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [SignedBin -> SignedBin -> SignedBin] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -2022,7 +2022,7 @@ Module distributivity. (* minimum.left.distributivity *)
 Theorem addition : forall (z : SignedBin) (x : SignedBin) (y : SignedBin), z + min x y = min (z + x) (z + y).
 Proof.
   intros z x y.
-  simpl Comparable.min in |- *.
+  simpl Ordered.min in |- *.
   leibniz (comparison.translation &z &x &y) in |- *.
   match (compare &x &y) with | | | end; quod idem est.
 Qed.
@@ -2038,7 +2038,7 @@ End left. (* minimum.left *)
 Theorem duality : forall (x : SignedBin) (y : SignedBin), negate (min x y) = max (negate x) (negate y).
 Proof.
   intros x y.
-  simpl Comparable.min, Comparable.max in |- *.
+  simpl Ordered.min, Ordered.max in |- *.
   leibniz (comparison.negation &x &y), (comparison.antisymmetry &y &x) in |- *.
   match (compare &x &y) with | | | end |- c.
   - simpl in |- *.
@@ -2063,7 +2063,7 @@ Module distributivity. (* maximum.left.distributivity *)
 Theorem addition : forall (z : SignedBin) (x : SignedBin) (y : SignedBin), z + max x y = max (z + x) (z + y).
 Proof.
   intros z x y.
-  simpl Comparable.max in |- *.
+  simpl Ordered.max in |- *.
   leibniz (comparison.translation &z &x &y) in |- *.
   match (compare &x &y) with | | | end; quod idem est.
 Qed.
@@ -2119,11 +2119,11 @@ Instance SignedBin_magnitude_well_founded
   WellFounded.induced (<)%b0 SignedBin.abs
     Bin0_less_than_well_founded.
 
-Instance SignedBin_comparable
-  : Comparable SignedBin.compare (<)%b_signed :=
-  {| Comparable.transitivity  := @SignedBin.order.strict.transitivity
-   ; Comparable.specification := SignedBin.comparison.specification
-   ; Comparable.antisymmetry  := SignedBin.comparison.antisymmetry |}.
+Instance SignedBin_ordered
+  : Ordered SignedBin.compare (<)%b_signed :=
+  {| Ordered.transitivity  := @SignedBin.order.strict.transitivity
+   ; Ordered.specification := SignedBin.comparison.specification
+   ; Ordered.antisymmetry  := SignedBin.comparison.antisymmetry |}.
 
 Instance SignedBin_add_monoid
   : Monoid SignedBin.add SignedBin.Zero :=

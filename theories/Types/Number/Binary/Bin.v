@@ -20,8 +20,8 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -263,25 +263,25 @@ Definition compare := fun (a : Bin) (b : Bin) .
   end.
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Bin -> Bin -> Bin] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Bin -> Bin -> Bin] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Bin -> Bin -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -1563,7 +1563,7 @@ Proof.
   intro b.
   divide et impera.
   -
-    simpl Comparable.max in |- *.
+    simpl Ordered.max in |- *.
     leibniz (conversion.comparison One &b) in |- *.
     simpl in |- *.
     match (convert.into.nat &b) with | | n end |- e.
@@ -1573,7 +1573,7 @@ Proof.
     +
       quod idem est.
   -
-    simpl Comparable.max in |- *.
+    simpl Ordered.max in |- *.
     leibniz (conversion.comparison &b One) in |- *.
     simpl in |- *.
     match (convert.into.nat &b) with | | n end.
@@ -1684,11 +1684,11 @@ Instance Bin_less_than_well_founded
   : WellFounded (<)%b :=
   {| WellFounded.accessibility := Bin.order.strict.wellfoundedness |}.
 
-Instance Bin_comparable
-  : Comparable Bin.compare (<)%b :=
-  {| Comparable.transitivity  := @Bin.order.strict.transitivity
-   ; Comparable.specification := Bin.comparison.specification
-   ; Comparable.antisymmetry  := Bin.comparison.antisymmetry |}.
+Instance Bin_ordered
+  : Ordered Bin.compare (<)%b :=
+  {| Ordered.transitivity  := @Bin.order.strict.transitivity
+   ; Ordered.specification := Bin.comparison.specification
+   ; Ordered.antisymmetry  := Bin.comparison.antisymmetry |}.
 
 Instance Bin_add_semigroup
   : Semigroup Bin.add :=
@@ -1718,18 +1718,18 @@ Instance Bin_mul_commutative
 
 Instance Bin_min_semigroup
   : Semigroup Bin.min :=
-  {| Semigroup.associativity := Comparable.minimum.associativity |}.
+  {| Semigroup.associativity := Ordered.minimum.associativity |}.
 
 Instance Bin_max_monoid
   : Monoid Bin.max Bin.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Bin.comparison.maximum.identity |}.
 
 Instance Bin_min_commutative
   : Commutative Bin.min :=
-  {| Commutative.commutativity := Comparable.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
 
 Instance Bin_max_commutative
   : Commutative Bin.max :=
-  {| Commutative.commutativity := Comparable.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.maximum.commutativity |}.

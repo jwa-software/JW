@@ -21,7 +21,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Typeclass.Discernible.
 
-Module Comparable. (* Comparable *)
+Module Ordered. (* Ordered *)
 
 (* A three-way [compare] that decides the strict order [lt]: [Comparison.Lt] is [lt m n],
  * [Comparison.Eq] is [m = n], and [Comparison.Gt], by [antisymmetry], is [lt n m].
@@ -37,9 +37,9 @@ Class T {A : Type} (compare : A -> A -> Comparison) (lt : A -> A -> Prop) : Prop
     : forall (m : A) (n : A),
       compare m n = Comparison.transpose (compare n m) }.
 
-Abbreviation Comparable := T.
+Abbreviation Ordered := T.
 
-(* Everything below holds of any [Comparable compare lt], so each number type
+(* Everything below holds of any [Ordered compare lt], so each number type
  * proves the three fields once and inherits the rest.
  *)
 
@@ -64,7 +64,7 @@ Definition le := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   end.
 
 (* The test of the strict order. The laws bind the order itself as [lt], which
- * shadows this name in their statements, so they write it [Comparable.lt].
+ * shadows this name in their statements, so they write it [Ordered.lt].
  *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition lt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
@@ -113,12 +113,12 @@ Theorem reflexivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (n : A),
     compare n n = Comparison.Eq.
 Proof.
   intros A compare lt C n.
-  match (Comparable.specification n n) with | _ s end.
+  match (Ordered.specification n n) with | _ s end.
   ipso (modus aequans s, (refl n)).
 Qed.
 
@@ -129,12 +129,12 @@ Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     compare m n = Comparison.Lt <-> lt m n.
 Proof.
   intros A compare lt C m n.
-  match (Comparable.specification m n) with | s _ end.
+  match (Ordered.specification m n) with | s _ end.
   ipso s.
 Qed.
 
@@ -148,23 +148,23 @@ Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     compare m n = Comparison.Gt <-> lt n m.
 Proof.
   intros A compare lt C m n.
-  leibniz (Comparable.antisymmetry m n) in |- *.
+  leibniz (Ordered.antisymmetry m n) in |- *.
   divide et impera.
   - intro e.
     match (compare n m) with | | | end |- c.
-    + match (Comparable.specification n m) with | s _ end.
+    + match (Ordered.specification n m) with | s _ end.
       ipso (modus aequans s, c).
     + simpl in e.
       ex e quodlibet.
     + simpl in e.
       ex e quodlibet.
   - intro h.
-    match (Comparable.specification n m) with | s _ end.
+    match (Ordered.specification n m) with | s _ end.
     modus aequans s, h |- e.
     leibniz e in |- *.
     simpl in |- *.
@@ -182,12 +182,12 @@ Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     compare m n = Comparison.Eq <-> m = n.
 Proof.
   intros A compare lt C m n.
-  match (Comparable.specification m n) with | _ s end.
+  match (Ordered.specification m n) with | _ s end.
   ipso s.
 Qed.
 
@@ -196,7 +196,7 @@ Theorem reflection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     eq compare m n = true <-> m = n.
 Proof.
@@ -206,11 +206,11 @@ Proof.
   - intro e.
     match (compare m n) with | | | end |- c.
     + ex e quodlibet.
-    + match (Comparable.specification m n) with | _ s end.
+    + match (Ordered.specification m n) with | _ s end.
       ipso (modus aequans s, c).
     + ex e quodlibet.
   - intro h.
-    match (Comparable.specification m n) with | _ s end.
+    match (Ordered.specification m n) with | _ s end.
     leibniz (modus aequans s, h) in |- *.
     simpl in |- *.
     quod idem est.
@@ -221,7 +221,7 @@ Theorem refutation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     eq compare m n = false <-> ~ (m = n).
 Proof.
@@ -240,7 +240,7 @@ Proof.
     + intro e.
       ex &e quodlibet.
     + intro h.
-      match (Comparable.specification &m &n) with | _ s end.
+      match (Ordered.specification &m &n) with | _ s end.
       ex (&h (modus aequans &s, &c)) quodlibet.
   - divide et impera.
     + intro e.
@@ -265,7 +265,7 @@ Theorem irreflexivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (n : A),
     ~ (lt n n).
 Proof.
@@ -282,14 +282,14 @@ Theorem asymmetry
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     lt m n -> ~ (lt n m).
 Proof.
   intros A compare lt C m n h1.
   simpl (~ _) in |- *.
   intro h2.
-  let proof h := Comparable.transitivity m n m h1 h2.
+  let proof h := Ordered.transitivity m n m h1 h2.
   let proof i := order.strict.irreflexivity m.
   simpl (~ _) in i.
   modus ponens i, h |- f.
@@ -301,16 +301,16 @@ Theorem trichotomy
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     lt m n \/ m = n \/ lt n m.
 Proof.
   intros A compare lt C m n.
   match (compare m n) with | | | end |- c.
-  - match (Comparable.specification m n) with | s _ end.
+  - match (Ordered.specification m n) with | s _ end.
     modus aequans s, c |- h.
     ipso (disjoin h, _).
-  - match (Comparable.specification m n) with | _ s end.
+  - match (Ordered.specification m n) with | _ s end.
     modus aequans s, c |- h.
     ipso (disjoin _, (disjoin h, _)).
   - modus aequans (comparison.strict.transposition.specification m n), c |- h.
@@ -322,7 +322,7 @@ Theorem weakening
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     lt m n -> LessOrEqual lt m n.
 Proof.
@@ -339,7 +339,7 @@ Theorem negation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     ~ (lt m n) <-> LessOrEqual lt n m.
 Proof.
@@ -366,12 +366,12 @@ Theorem reflection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
-    Comparable.lt compare m n = true <-> lt m n.
+    Ordered.lt compare m n = true <-> lt m n.
 Proof.
   intros A compare lt C m n.
-  simpl Comparable.lt in |- *.
+  simpl Ordered.lt in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -399,12 +399,12 @@ Theorem refutation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
-    Comparable.lt compare m n = false <-> LessOrEqual lt n m.
+    Ordered.lt compare m n = false <-> LessOrEqual lt n m.
 Proof.
   intros A compare lt C m n.
-  simpl Comparable.lt, LessOrEqual in |- *.
+  simpl Ordered.lt, LessOrEqual in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -436,13 +436,13 @@ Theorem complement
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
-    Comparable.lt compare m n = Bool.negate (le compare n m).
+    Ordered.lt compare m n = Bool.negate (le compare n m).
 Proof.
   intros A compare lt C m n.
-  simpl Comparable.lt, le in |- *.
-  leibniz (Comparable.antisymmetry &n &m) in |- *.
+  simpl Ordered.lt, le in |- *.
+  leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
 
@@ -451,13 +451,13 @@ Theorem transposition
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
-    gt compare m n = Comparable.lt compare n m.
+    gt compare m n = Ordered.lt compare n m.
 Proof.
   intros A compare lt C m n.
-  simpl gt, Comparable.lt in |- *.
-  leibniz (Comparable.antisymmetry &n &m) in |- *.
+  simpl gt, Ordered.lt in |- *.
+  leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
 
@@ -468,7 +468,7 @@ Theorem reflexivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (n : A),
     LessOrEqual lt n n.
 Proof.
@@ -482,7 +482,7 @@ Theorem antisymmetry
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     LessOrEqual lt m n -> LessOrEqual lt n m -> m = n.
 Proof.
@@ -504,7 +504,7 @@ Theorem transitivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (m : A) (n : A),
     LessOrEqual lt l m -> LessOrEqual lt m n -> LessOrEqual lt l n.
 Proof.
@@ -516,7 +516,7 @@ Proof.
   - match h2 with | e2 | lt2 end.
     + leibniz e2 in lt1.
       ipso (disjoin _, lt1).
-    + ipso (disjoin _, (Comparable.transitivity l m n lt1 lt2)).
+    + ipso (disjoin _, (Ordered.transitivity l m n lt1 lt2)).
 Qed.
 
 Module mixed. (* order.mixed *)
@@ -528,7 +528,7 @@ Theorem transitivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       {l : A} {m : A} {n : A},
     LessOrEqual lt l m -> lt m n -> lt l n.
 Proof.
@@ -537,7 +537,7 @@ Proof.
   match &h with | e | smaller end.
   - leibniz &e in |- *.
     ipso &k.
-  - ipso (Comparable.transitivity &l &m &n &smaller &k).
+  - ipso (Ordered.transitivity &l &m &n &smaller &k).
 Qed.
 
 End left. (* order.mixed.left *)
@@ -549,7 +549,7 @@ Theorem transitivity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       {l : A} {m : A} {n : A},
     lt l m -> LessOrEqual lt m n -> lt l n.
 Proof.
@@ -558,7 +558,7 @@ Proof.
   match &k with | e | smaller end.
   - leibniz &e in &h.
     ipso &h.
-  - ipso (Comparable.transitivity &l &m &n &h &smaller).
+  - ipso (Ordered.transitivity &l &m &n &h &smaller).
 Qed.
 
 End right. (* order.mixed.right *)
@@ -570,7 +570,7 @@ Theorem totality
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     LessOrEqual lt m n \/ LessOrEqual lt n m.
 Proof.
@@ -589,7 +589,7 @@ Theorem reflection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     le compare m n = true <-> LessOrEqual lt m n.
 Proof.
@@ -599,13 +599,13 @@ Proof.
   match (compare m n) with | | | end |- c.
   - divide et impera.
     + intro e.
-      match (Comparable.specification m n) with | s _ end.
+      match (Ordered.specification m n) with | s _ end.
       ipso (disjoin _, (modus aequans s, c)).
     + intro h.
       quod idem est.
   - divide et impera.
     + intro e.
-      match (Comparable.specification m n) with | _ s end.
+      match (Ordered.specification m n) with | _ s end.
       ipso (disjoin (modus aequans s, c), _).
     + intro h.
       quod idem est.
@@ -614,11 +614,11 @@ Proof.
       ex e quodlibet.
     + intro h.
       match h with | e | lt1 end.
-      * match (Comparable.specification m n) with | _ s end.
+      * match (Ordered.specification m n) with | _ s end.
         modus aequans s, e |- e'.
         leibniz e' in c.
         ex c quodlibet.
-      * match (Comparable.specification m n) with | s _ end.
+      * match (Ordered.specification m n) with | s _ end.
         modus aequans s, lt1 |- e.
         leibniz e in c.
         ex c quodlibet.
@@ -629,7 +629,7 @@ Theorem refutation
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     le compare m n = false <-> lt n m.
 Proof.
@@ -661,13 +661,13 @@ Theorem transposition
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     ge compare m n = le compare n m.
 Proof.
   intros A compare lt C m n.
   simpl ge, le in |- *.
-  leibniz (Comparable.antisymmetry &n &m) in |- *.
+  leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
 
@@ -680,7 +680,7 @@ Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     min compare m n = m <-> LessOrEqual lt m n.
 Proof.
@@ -690,9 +690,9 @@ Proof.
   divide et impera.
   - intro e.
     match (compare m n) with | | | end |- c.
-    + match (Comparable.specification m n) with | s _ end.
+    + match (Ordered.specification m n) with | s _ end.
       ipso (disjoin _, (modus aequans s, c)).
-    + match (Comparable.specification m n) with | _ s end.
+    + match (Ordered.specification m n) with | _ s end.
       ipso (disjoin (modus aequans s, c), _).
     + ipso (disjoin (symm e), _).
   - intro h.
@@ -701,7 +701,7 @@ Proof.
     + quod idem est.
     + match h with | e | lt1 end.
       * ipso (symm e).
-      * match (Comparable.specification m n) with | s _ end.
+      * match (Ordered.specification m n) with | s _ end.
         modus aequans s, lt1 |- e.
         leibniz e in c.
         ex c quodlibet.
@@ -714,7 +714,7 @@ Lemma projection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (r : A),
     LessOrEqual lt (min compare l r) l.
 Proof.
@@ -737,7 +737,7 @@ Lemma projection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (r : A),
     LessOrEqual lt (min compare l r) r.
 Proof.
@@ -745,9 +745,9 @@ Proof.
   simpl min in |- *.
   simpl LessOrEqual in |- *.
   match (compare l r) with | | | end |- c.
-  - match (Comparable.specification l r) with | s _ end.
+  - match (Ordered.specification l r) with | s _ end.
     ipso (disjoin _, (modus aequans s, c)).
-  - match (Comparable.specification l r) with | _ s end.
+  - match (Ordered.specification l r) with | _ s end.
     ipso (disjoin (modus aequans s, c), _).
   - ipso (disjoin (refl r), _).
 Qed.
@@ -759,7 +759,7 @@ Theorem universality
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (k : A) (m : A) (n : A),
     LessOrEqual lt k m -> LessOrEqual lt k n -> LessOrEqual lt k (min compare m n).
 Proof.
@@ -776,7 +776,7 @@ Theorem commutativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     min compare m n = min compare n m.
 Proof.
@@ -795,7 +795,7 @@ Theorem associativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (m : A) (n : A),
     min compare (min compare l m) n = min compare l (min compare m n).
 Proof.
@@ -848,7 +848,7 @@ Theorem idempotence
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (n : A),
     min compare n n = n.
 Proof.
@@ -868,7 +868,7 @@ Theorem specification
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     max compare m n = m <-> LessOrEqual lt n m.
 Proof.
@@ -879,7 +879,7 @@ Proof.
   - intro e.
     match (compare m n) with | | | end |- c.
     + ipso (disjoin e, _).
-    + match (Comparable.specification m n) with | _ s end.
+    + match (Ordered.specification m n) with | _ s end.
       modus aequans s, c |- e'.
       ipso (disjoin (symm e'), _).
     + ipso (disjoin _, (modus aequans
@@ -902,7 +902,7 @@ Lemma injection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (r : A),
     LessOrEqual lt l (max compare l r).
 Proof.
@@ -910,7 +910,7 @@ Proof.
   simpl max in |- *.
   simpl LessOrEqual in |- *.
   match (compare l r) with | | | end |- c.
-  - match (Comparable.specification l r) with | s _ end.
+  - match (Ordered.specification l r) with | s _ end.
     ipso (disjoin _, (modus aequans s, c)).
   - ipso (disjoin (refl l), _).
   - ipso (disjoin (refl l), _).
@@ -925,7 +925,7 @@ Lemma injection
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (r : A),
     LessOrEqual lt r (max compare l r).
 Proof.
@@ -934,7 +934,7 @@ Proof.
   simpl LessOrEqual in |- *.
   match (compare l r) with | | | end |- c.
   - ipso (disjoin (refl r), _).
-  - match (Comparable.specification l r) with | _ s end.
+  - match (Ordered.specification l r) with | _ s end.
     modus aequans s, c |- e.
     ipso (disjoin (symm e), _).
   - ipso (disjoin _, (modus aequans
@@ -948,7 +948,7 @@ Theorem universality
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (k : A)
       (m : A) (n : A),
     LessOrEqual lt m k -> LessOrEqual lt n k -> LessOrEqual lt (max compare m n) k.
@@ -966,7 +966,7 @@ Theorem commutativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (m : A) (n : A),
     max compare m n = max compare n m.
 Proof.
@@ -985,7 +985,7 @@ Theorem associativity
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (l : A) (m : A) (n : A),
     max compare (max compare l m) n = max compare l (max compare m n).
 Proof.
@@ -1039,7 +1039,7 @@ Theorem idempotence
   : forall {A : Type}
       {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Comparable compare lt}
+      {C : Ordered compare lt}
       (n : A),
     max compare n n = n.
 Proof.
@@ -1052,9 +1052,9 @@ Qed.
 
 End maximum. (* maximum *)
 
-End Comparable. (* Comparable *)
+End Ordered. (* Ordered *)
 
-Abbreviation Comparable := Comparable.T.
+Abbreviation Ordered := Ordered.T.
 
 Section Orders.
 
@@ -1062,47 +1062,47 @@ Context
   {A : Type}
   {compare : A -> A -> Comparison}
   {lt : A -> A -> Prop}
-  {C : Comparable compare lt}.
+  {C : Ordered compare lt}.
 
-#[export] Instance strict_partial_order
+#[export] Instance Ordered_strict_partial_order
   : StrictPartialOrder lt :=
   {| StrictPartialOrder.irreflexivity :=
-      {| Irreflexive.irreflexivity := Comparable.order.strict.irreflexivity |}
+      {| Irreflexive.irreflexivity := Ordered.order.strict.irreflexivity |}
    ; StrictPartialOrder.transitivity  :=
-      {| Transitive.transitivity   := Comparable.transitivity |} |}.
+      {| Transitive.transitivity   := Ordered.transitivity |} |}.
 
-#[export] Instance strict_total_order
+#[export] Instance Ordered_strict_total_order
   : StrictTotalOrder lt :=
-  {| StrictTotalOrder.strict_partial_order := strict_partial_order
+  {| StrictTotalOrder.strict_partial_order := Ordered_strict_partial_order
    ; StrictTotalOrder.trichotomy           :=
-      {| Trichotomous.trichotomy := Comparable.order.strict.trichotomy |} |}.
+      {| Trichotomous.trichotomy := Ordered.order.strict.trichotomy |} |}.
 
-#[export] Instance total_order
-  : TotalOrder (Comparable.LessOrEqual lt) :=
+#[export] Instance Ordered_total_order
+  : TotalOrder (Ordered.LessOrEqual lt) :=
   {| TotalOrder.partial_order :=
       {| PartialOrder.reflexivity :=
-            {| Reflexive.reflexivity      := Comparable.order.reflexivity |}
+            {| Reflexive.reflexivity      := Ordered.order.reflexivity |}
        ; PartialOrder.antisymmetry :=
-            {| Antisymmetric.antisymmetry := Comparable.order.antisymmetry |}
+            {| Antisymmetric.antisymmetry := Ordered.order.antisymmetry |}
        ; PartialOrder.transitivity :=
-            {| Transitive.transitivity    := Comparable.order.transitivity |} |}
+            {| Transitive.transitivity    := Ordered.order.transitivity |} |}
    ; TotalOrder.totality :=
-      {| Total.totality := Comparable.order.totality |} |}.
+      {| Total.totality := Ordered.order.totality |} |}.
 
-(* An ordered type tells its values apart by [Comparable.eq]. *)
+(* An ordered type tells its values apart by [Ordered.eq]. *)
 #[export] Instance discernible
-  : Discernible (Comparable.eq compare) :=
-  {| Discernible.reflection := Comparable.comparison.equality.reflection |}.
+  : Discernible (Ordered.eq compare) :=
+  {| Discernible.reflection := Ordered.comparison.equality.reflection |}.
 
 (* [min] and [max] of every ordered type, such as [Nat0.min], which is
- * [Comparable.min Nat0.compare].
+ * [Ordered.min Nat0.compare].
  *)
-#[export] Instance min_idempotent
-  : Idempotent (Comparable.min compare) :=
-  {| Idempotent.idempotence := Comparable.minimum.idempotence |}.
+#[export] Instance Ordered_min_idempotent
+  : Idempotent (Ordered.min compare) :=
+  {| Idempotent.idempotence := Ordered.minimum.idempotence |}.
 
-#[export] Instance max_idempotent
-  : Idempotent (Comparable.max compare) :=
-  {| Idempotent.idempotence := Comparable.maximum.idempotence |}.
+#[export] Instance Ordered_max_idempotent
+  : Idempotent (Ordered.max compare) :=
+  {| Idempotent.idempotence := Ordered.maximum.idempotence |}.
 
 End Orders.

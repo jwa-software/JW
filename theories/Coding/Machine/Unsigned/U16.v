@@ -26,8 +26,8 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -416,25 +416,25 @@ Definition compare := fun (x : U16) (y : U16) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U16 -> U16 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [U16 -> U16 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [U16 -> U16 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [U16 -> U16 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [U16 -> U16 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [U16 -> U16 -> U16] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [U16 -> U16 -> U16] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [U16 -> U16 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -1418,11 +1418,11 @@ End Width.
 
 Include Unsigned.Laws Width.
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance U16_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End U16. (* U16 *)
 
@@ -1453,7 +1453,7 @@ Add Printing Coercion U16.convert.into.nat0.
 (* Declared inside [Module U16]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance U16.comparable.
+Existing Instance U16.U16_ordered.
 
 Instance U16_add_monoid
   : Monoid U16.add U16.Zero :=

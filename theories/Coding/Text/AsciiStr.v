@@ -16,8 +16,8 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -157,25 +157,25 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
   : jw_ascii_str_scope.
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [AsciiStr -> AsciiStr -> AsciiStr] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [AsciiStr -> AsciiStr -> AsciiStr] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -538,7 +538,7 @@ Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
   ipso
-    (List.comparison.transitivity Ascii.comparable
+    (List.comparison.transitivity Ascii.Ascii_ordered
       (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
@@ -557,7 +557,7 @@ Proof.
   match &s with | introduction l end.
   match &t with | introduction m end.
   simpl compare, LessThan, convert.into.list in |- *.
-  let proof x := List.comparison.specification Ascii.comparable &l &m.
+  let proof x := List.comparison.specification Ascii.Ascii_ordered &l &m.
   match &x with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -576,16 +576,16 @@ Theorem antisymmetry
 Proof.
   intros s t.
   simpl compare in |- *.
-  ipso (List.comparison.antisymmetry Ascii.comparable (convert.into.list &s) (convert.into.list &t)).
+  ipso (List.comparison.antisymmetry Ascii.Ascii_ordered (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare LessThan :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance AsciiStr_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End AsciiStr. (* AsciiStr *)
 
@@ -610,7 +610,7 @@ Bind Scope jw_ascii_str_scope with AsciiStr.T.
 (* Declared inside [Module AsciiStr]; an instance declared there is dropped
  * at the module's [End], so it is announced again here.
  *)
-Existing Instance AsciiStr.comparable.
+Existing Instance AsciiStr.AsciiStr_ordered.
 
 Instance AsciiStr_concat_monoid
   : Monoid AsciiStr.concat AsciiStr.empty :=

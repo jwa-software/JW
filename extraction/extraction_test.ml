@@ -296,7 +296,7 @@ let () =
       counts
       (Map.Annotated.singleton cmp (nat0 4) (nat0 0))
   in
-  let tester = Comparable.eq cmp in
+  let tester = Ordered.eq cmp in
   check
     "Map.Annotated.normalize"
     (numbers with_zero = [ 1, 3; 2, 5; 3, 7; 4, 0 ]

@@ -16,8 +16,8 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -333,25 +333,25 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
 Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (code x) (code y).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Utf8 -> Utf8 -> Utf8] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Utf8 -> Utf8 -> Utf8] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -595,7 +595,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_upper, Ascii.is_upper, Comparable.le in |- *;
+    simpl is_upper, Ascii.is_upper, Ordered.le in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -617,7 +617,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_lower, Ascii.is_lower, Comparable.le in |- *;
+    simpl is_lower, Ascii.is_lower, Ordered.le in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -914,11 +914,11 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance Utf8_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 Module classification. (* classification *)
 
@@ -931,10 +931,10 @@ Lemma specification
       Bool.and (le low c) (le c high) = true <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
-  let proof h := Comparable.order.reflection (compare := compare) (lt := LessThan) &c &high.
+  let proof h := Ordered.order.reflection (compare := compare) (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
   match (le &low &c) with | | end |- el.
-  - let proof l := Comparable.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -943,7 +943,7 @@ Proof.
     + intro p.
       match &p with | _ q end.
       ipso (modus aequans &h, &q).
-  - let proof l := Comparable.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       ex e quodlibet.
@@ -1047,7 +1047,7 @@ Proof.
   simpl Bool.or in |- *.
   match (eq &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
   - let proof s :=
-      Comparable.comparison.equality.reflection
+      Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
@@ -1055,7 +1055,7 @@ Proof.
     + intro d.
       quod idem est.
   - let proof s :=
-      Comparable.comparison.equality.reflection
+      Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (Utf8.OneByte 0x20%byte I).
     divide et impera.
     + intro t.
@@ -1084,15 +1084,15 @@ Proof.
       match &s with | _ high end.
       match &t with | low _ end.
       let proof b :=
-        Comparable.order.transitivity
+        Ordered.order.transitivity
           (compare := compare) (lt := LessThan)
           (Utf8.OneByte 0x61%byte I) &c (Utf8.OneByte 0x5a%byte I) &low &high.
       let proof r :=
-        Comparable.order.reflection
+        Ordered.order.reflection
           (compare := compare) (lt := LessThan)
           (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
       let proof f := modus aequans &r, &b.
-      simpl Comparable.le in &f.
+      simpl Ordered.le in &f.
       simpl in &f.
       ex &f quodlibet.
     + simpl in |- *.
@@ -1295,4 +1295,4 @@ Bind Scope jw_utf8_scope with Utf8.T.
 (* Declared inside [Module Utf8], whose proofs use it; an instance declared
  * there is dropped at the module's [End], so it is announced again here.
  *)
-Existing Instance Utf8.comparable.
+Existing Instance Utf8.Utf8_ordered.

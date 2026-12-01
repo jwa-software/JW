@@ -27,8 +27,8 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -146,25 +146,25 @@ Definition compare := fun (m : Nat0) (n : Nat0) .
   end.
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Nat0 -> Nat0 -> Nat0] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Nat0 -> Nat0 -> Nat0] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -1406,7 +1406,7 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + simpl in |- *.
-      ipso (Comparable.comparison.reflexivity n').
+      ipso (Ordered.comparison.reflexivity n').
 Qed.
 
 End equality. (* comparison.equality *)
@@ -1426,11 +1426,11 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity  := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry  := comparison.antisymmetry |}.
+Instance Nat0_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity  := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry  := comparison.antisymmetry |}.
 
 Module maximum. (* maximum *)
 
@@ -1440,7 +1440,7 @@ Module left. (* maximum.left *)
 Lemma identity : forall (n : Nat0), max 0 n = n.
 Proof.
   intros n.
-  simpl Comparable.max in |- *.
+  simpl Ordered.max in |- *.
   match n with | | n' end; simpl in |- *; quod idem est.
 Qed.
 
@@ -1453,7 +1453,7 @@ Lemma identity : forall (n : Nat0), max n 0 = n.
 Proof.
   intros n.
   leibniz
-    -> (Comparable.maximum.commutativity n 0)
+    -> (Ordered.maximum.commutativity n 0)
     in |- *.
   ipso (maximum.left.identity n).
 Qed.
@@ -1480,7 +1480,7 @@ Module left. (* minimum.left *)
 Lemma annihilation : forall (n : Nat0), min 0 n = 0.
 Proof.
   intros n.
-  simpl Comparable.min in |- *.
+  simpl Ordered.min in |- *.
   match n with | | n' end; simpl in |- *; quod idem est.
 Qed.
 
@@ -1493,9 +1493,9 @@ Theorem addition
 Proof.
   intros k m n.
   let proof spec
-    := Comparable.minimum.specification.
+    := Ordered.minimum.specification.
   let proof totality
-    := Comparable.order.totality m n.
+    := Ordered.order.totality m n.
   match &totality with
   | h
   | h
@@ -1506,14 +1506,14 @@ Proof.
     leibniz e1 in |- *.
 
     modus aequans
-      (Comparable.minimum.specification (k + m) (k + n)),
+      (Ordered.minimum.specification (k + m) (k + n)),
       (addition.order.monotonicity k m n h)
     |- e2.
     leibniz e2 in |- *.
 
     quod idem est.
   -
-    let proof comm := Comparable.minimum.commutativity.
+    let proof comm := Ordered.minimum.commutativity.
     leibniz (comm m n) in |- *.
     leibniz (comm (k + m) (k + n)) in |- *.
 
@@ -1521,7 +1521,7 @@ Proof.
     leibniz e1 in |- *.
 
     modus aequans
-      (Comparable.minimum.specification (k + n) (k + m)),
+      (Ordered.minimum.specification (k + n) (k + m)),
       (addition.order.monotonicity k n m h)
     |- e2.
     leibniz e2 in |- *.
@@ -1539,7 +1539,7 @@ Module right. (* minimum.right *)
 Lemma annihilation : forall (n : Nat0), min n 0 = 0.
 Proof.
   intros n.
-  leibniz (Comparable.minimum.commutativity n 0) in |- *.
+  leibniz (Ordered.minimum.commutativity n 0) in |- *.
   ipso (minimum.left.annihilation n).
 Qed.
 
@@ -1584,7 +1584,7 @@ Proof.
   - simpl in |- *.
     leibniz (Nat
               .subtraction
-              .truncation (Comparable.order.reflexivity n')) in |- *.
+              .truncation (Ordered.order.reflexivity n')) in |- *.
     simpl in |- *.
     quod idem est.
 
@@ -1618,7 +1618,7 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + simpl in |- *.
-      leibniz (Nat.subtraction.truncation (Comparable.order.reflexivity n')) in |- *.
+      leibniz (Nat.subtraction.truncation (Ordered.order.reflexivity n')) in |- *.
       simpl in |- *.
       quod idem est.
 
@@ -1658,7 +1658,7 @@ Proof.
     leibniz e in |- *.
     leibniz (subtraction
               .saturating
-              .truncation (Comparable.order.reflexivity m)) in |- *.
+              .truncation (Ordered.order.reflexivity m)) in |- *.
     match m with | | m' end; simpl in |- *; quod idem est.
   -
     simpl ( _ < _ ) in lt.
@@ -1696,7 +1696,7 @@ Proof.
       leibniz (Nat
                 .subtraction
                 .truncation
-                  (Comparable.order.reflexivity k')) in |- *.
+                  (Ordered.order.reflexivity k')) in |- *.
       simpl in |- *.
       quod idem est.
     + simpl in |- *.
@@ -1731,10 +1731,10 @@ Proof.
   simpl sub in |- *.
   match (le n m) with | | end |- c.
   - modus aequans
-      (Comparable.order.reflection n m),
+      (Ordered.order.reflection n m),
       c
     |- order.
-    simpl Comparable.LessOrEqual in order.
+    simpl Ordered.LessOrEqual in order.
     match order with
     | e
     | lt
@@ -1744,7 +1744,7 @@ Proof.
       simpl (~ _) in i.
       modus ponens i, h |- falso.
       ex falso quodlibet.
-    + let proof a := Comparable.order.strict.asymmetry m n h.
+    + let proof a := Ordered.order.strict.asymmetry m n h.
       simpl (~ _) in a.
       modus ponens a, &lt |- falso.
       ex falso quodlibet.
@@ -1762,7 +1762,7 @@ Proof.
   leibniz (subtraction.saturating
             .inversion.addition m n) in |- *.
   modus aequans
-    (Comparable.order.reflection n (m + n)),
+    (Ordered.order.reflection n (m + n)),
     (addition.right.order.extensivity m n)
   |- e.
   leibniz e in |- *.
@@ -1786,7 +1786,7 @@ Proof.
     match (le n m) with | | end |- c.
     + let proof e' := Option.some.injectivity e.
       modus aequans
-        (Comparable.order.reflection n m),
+        (Ordered.order.reflection n m),
         c
       |- order.
       leibniz e' in |- *.
@@ -1835,7 +1835,7 @@ Proof.
     simpl in lt.
     match (eq (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
     * modus aequans
-        (Comparable.comparison.equality.reflection (++ r) (+ d)),
+        (Ordered.comparison.equality.reflection (++ r) (+ d)),
         E
       |- full.
       leibniz (increment.specification r) in full.
@@ -1882,7 +1882,7 @@ Proof.
       match k with | | k' end.
       {
         modus aequans
-          (Comparable.comparison.equality.reflection (r + (+ Nat.One)) (+ d)),
+          (Ordered.comparison.equality.reflection (r + (+ Nat.One)) (+ d)),
           ek
         |- full.
         leibniz full in E.
@@ -2093,7 +2093,7 @@ Proof.
   lemma quotient : (n /. d) = m.
   {
     let proof t
-      := Comparable.order.strict.trichotomy (n /. d) m.
+      := Ordered.order.strict.trichotomy (n /. d) m.
     match t with
     | below
     | rest
@@ -2119,7 +2119,7 @@ Proof.
       let proof grow
         := addition.right.order.extensivity r ((+ k) * (+ d)).
       let proof span
-        := Comparable.order.transitivity
+        := Ordered.order.transitivity
               (+ d)
               ((+ k) * (+ d))
               (r + ((+ k) * (+ d)))
@@ -2128,7 +2128,7 @@ Proof.
       let proof i
         := order.strict.irreflexivity (+ d).
       simpl (~ _) in i.
-      simpl Comparable.LessOrEqual in span.
+      simpl Ordered.LessOrEqual in span.
       match span with
       | s1
       | s2
@@ -2172,7 +2172,7 @@ Proof.
                 (n %. d)
                 ((+ k) * (+ d)).
         let proof span
-          := Comparable.order.transitivity
+          := Ordered.order.transitivity
                 (+ d)
                 ((+ k) * (+ d))
                 ((n %. d) + ((+ k) * (+ d)))
@@ -2181,7 +2181,7 @@ Proof.
         let proof i
           := order.strict.irreflexivity (+ d).
         simpl (~ _) in i.
-        simpl Comparable.LessOrEqual in span.
+        simpl Ordered.LessOrEqual in span.
         match span with
         | s1
         | s2
@@ -2735,7 +2735,7 @@ Proof.
     leibniz i1 in e2.
     leibniz <- e2 in |- *.
     ipso (divisibility.top 0).
-  - match (Comparable.order.totality k1 k2) with
+  - match (Ordered.order.totality k1 k2) with
     | le
     | ge
     end.
@@ -2751,7 +2751,7 @@ Proof.
       leibniz s, e1, e2 in dist.
       symm in dist.
       ipso (addition.left.cancellation dist).
-    + simpl Comparable.LessOrEqual in ge.
+    + simpl Ordered.LessOrEqual in ge.
       match &ge with
       | eq
       | lt
@@ -2851,7 +2851,7 @@ Proof.
   match d with | | p end; simpl divides in |- *.
   - divide et impera.
     + intro e.
-      modus aequans (Comparable.comparison.equality.reflection n 0), e |- z.
+      modus aequans (Ordered.comparison.equality.reflection n 0), e |- z.
       simpl Divides in |- *.
       exists 0.
       leibniz z in |- *.
@@ -2861,10 +2861,10 @@ Proof.
       simpl Divides in h.
       match h with | k hk end.
       simpl in hk.
-      match (Comparable.comparison.equality.reflection n 0) with | _ back end.
+      match (Ordered.comparison.equality.reflection n 0) with | _ back end.
       ipso (back (Identity.symmetry hk)).
   - ipso (Biconditional.transitivity
-            (Comparable.comparison.equality.reflection (n %. p) 0)
+            (Ordered.comparison.equality.reflection (n %. p) 0)
             (Biconditional.symmetry (divisibility.remainder n p))).
 Qed.
 
@@ -3494,7 +3494,7 @@ Theorem reflection
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
-  ipso (Comparable.comparison.equality.reflection (gcd a b) (+ Nat.One)).
+  ipso (Ordered.comparison.equality.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
 End coprimality. (* coprimality *)
@@ -4005,7 +4005,7 @@ Proof.
   divide et impera.
   - intro e.
     modus aequans
-      (Comparable.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
+      (Ordered.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
       e
     |- r1.
     simpl Odd in |- *.
@@ -4040,7 +4040,7 @@ Proof.
     match (division.uniqueness n (Nat.Successor Nat.One) k (+ Nat.One) witness) with
     | _ rest
     end.
-    match (Comparable.comparison.equality.reflection
+    match (Ordered.comparison.equality.reflection
              (n %. (Nat.Successor Nat.One))
              (+ Nat.One)) with
     | _ back
@@ -4063,7 +4063,7 @@ Proof.
   let proof o := back ho.
   simpl is_odd in o.
   modus aequans
-    (Comparable.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
+    (Ordered.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
     o
   |- one.
   leibniz zero in one.
@@ -4502,7 +4502,7 @@ Add Printing Coercion Nat0.Positive.
  * declared there is dropped at the module's [End], so it is announced again
  * here.
  *)
-Existing Instance Nat0.comparable.
+Existing Instance Nat0.Nat0_ordered.
 
 Instance Nat0_less_than_well_founded
   : WellFounded (<)%n0 :=
@@ -4543,21 +4543,21 @@ Instance Nat0_mul_commutative
 
 Instance Nat0_min_semigroup
   : Semigroup Nat0.min :=
-  {| Semigroup.associativity := Comparable.minimum.associativity |}.
+  {| Semigroup.associativity := Ordered.minimum.associativity |}.
 
 Instance Nat0_max_monoid
   : Monoid Nat0.max Nat0.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Nat0.maximum.identity |}.
 
 Instance Nat0_min_commutative
   : Commutative Nat0.min :=
-  {| Commutative.commutativity := Comparable.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
 
 Instance Nat0_max_commutative
   : Commutative Nat0.max :=
-  {| Commutative.commutativity := Comparable.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 Instance Nat0_semiring
   : Semiring Nat0.add Nat0.Zero Nat0.mul

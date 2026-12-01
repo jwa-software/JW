@@ -26,8 +26,8 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -500,25 +500,25 @@ Definition compare := fun (x : U32) (y : U32) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [U32 -> U32 -> U32] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [U32 -> U32 -> U32] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [U32 -> U32 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -1636,11 +1636,11 @@ End Width.
 
 Include Unsigned.Laws Width.
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance U32_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End U32. (* U32 *)
 
@@ -1671,7 +1671,7 @@ Add Printing Coercion U32.convert.into.nat0.
 (* Declared inside [Module U32]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance U32.comparable.
+Existing Instance U32.U32_ordered.
 
 Instance U32_add_monoid
   : Monoid U32.add U32.Zero :=

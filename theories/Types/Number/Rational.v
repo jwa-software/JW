@@ -19,8 +19,8 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -163,25 +163,25 @@ Definition compare := fun (x : Rational) (y : Rational) .
     (numerator y * denominator x)%z.
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Rational -> Rational -> Rational] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Rational -> Rational -> Rational] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Rational -> Rational -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -881,7 +881,7 @@ Proof.
               (Integer.multiplication.commutativity k &n) in &h'.
       ipso &h'.
     - intro h.
-      match (Comparable.order.strict.trichotomy &m &n) with | below | rest end.
+      match (Ordered.order.strict.trichotomy &m &n) with | below | rest end.
       + ipso &below.
       + match &rest with | equal | above end.
         * leibniz &equal in &h.
@@ -1868,7 +1868,7 @@ Proof.
 
   let proof chain := Integer.order.strict.transitivity S1 S2.
 
-  match (Comparable.order.strict.trichotomy
+  match (Ordered.order.strict.trichotomy
           (a * f)%z
           (e * b)%z)
         with | lt | rest end.
@@ -2246,11 +2246,11 @@ Export (notations) Rational.
 Coercion Rational.convert.from.integer : Integer >-> Rational.
 Add Printing Coercion Rational.convert.from.integer.
 
-Instance Rational_comparable
-  : Comparable Rational.compare (<)%q :=
-  {| Comparable.transitivity  := Rational.order.strict.transitivity
-   ; Comparable.specification := Rational.comparison.specification
-   ; Comparable.antisymmetry  := Rational.comparison.antisymmetry |}.
+Instance Rational_ordered
+  : Ordered Rational.compare (<)%q :=
+  {| Ordered.transitivity  := Rational.order.strict.transitivity
+   ; Ordered.specification := Rational.comparison.specification
+   ; Ordered.antisymmetry  := Rational.comparison.antisymmetry |}.
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
   {| Monoid.semigroup :=

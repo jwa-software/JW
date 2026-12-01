@@ -9,8 +9,8 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -168,25 +168,25 @@ Definition compare := fun (m1 : Month) (m2 : Month) .
   Bin.compare (convert.into.b m1) (convert.into.b m2).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Month -> Month -> Month] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Month -> Month -> Month] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Month -> Month -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -532,14 +532,14 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare LessThan :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance Month_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End Month. (* Month *)
 
 Abbreviation Month := Month.T.
 
-Existing Instance Month.comparable.
+Existing Instance Month.Month_ordered.

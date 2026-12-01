@@ -15,8 +15,8 @@ From JW Require Import Tactics.Equation.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -158,25 +158,25 @@ Definition compare := fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Kleene3 -> Kleene3 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -461,10 +461,10 @@ End distributivity. (* conjunction.distributivity *)
 
 (* conjunction.minimum *)
 Theorem minimum
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Comparable.min compare v1 v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Ordered.min compare v1 v2.
 Proof.
   intros v1 v2.
-  simpl Comparable.min in |- *.
+  simpl Ordered.min in |- *.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
@@ -677,10 +677,10 @@ End distributivity. (* disjunction.distributivity *)
 
 (* disjunction.maximum *)
 Theorem maximum
-  : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Comparable.max compare v1 v2.
+  : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Ordered.max compare v1 v2.
 Proof.
   intros v1 v2.
-  simpl Comparable.max in |- *.
+  simpl Ordered.max in |- *.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
@@ -1148,11 +1148,11 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @truth.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance Kleene3_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @truth.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 Module information. (* information *)
 
@@ -1300,7 +1300,7 @@ Abbreviation Kleene3 := Kleene3.T.
 
 Export (notations) Kleene3.
 
-Existing Instance Kleene3.comparable.
+Existing Instance Kleene3.Kleene3_ordered.
 
 Instance Kleene3_and_monoid
   : Monoid Kleene3.and Kleene3.true :=

@@ -11,7 +11,7 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
-From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Ordered.
 
 (* What an unsigned fixed-width integer provides: its operations, its
  * constants, and facts about them. Each [Parameter] is a field that every
@@ -195,11 +195,11 @@ Proof.
       Bin0.order.succession (W.convert.into.b0 W.Max) (W.convert.into.b0 &x) &g.
     leibniz W.maximum.specification in &s.
     ex (Bin0.order.strict.irreflexivity (Bin0.Positive W.modulus)
-          (Comparable.order.mixed.left.transitivity &s (W.conversion.boundedness &x)))
+          (Ordered.order.mixed.left.transitivity &s (W.conversion.boundedness &x)))
       quodlibet.
   }
   ipso (modus aequans
-          (Comparable.order.strict.negation
+          (Ordered.order.strict.negation
             (W.convert.into.b0 W.Max) (W.convert.into.b0 &x)),
           &above).
 Qed.
@@ -279,7 +279,7 @@ Proof.
         <- &t
         in &at_least.
       ex (Bin0.order.strict.irreflexivity (Bin0.Positive W.modulus)
-            (Comparable.order.mixed.left.transitivity &at_least &h))
+            (Ordered.order.mixed.left.transitivity &at_least &h))
         quodlibet.
 Qed.
 
@@ -554,7 +554,7 @@ Proof.
     intro e.
     leibniz &e in &g.
     ex (Bin0.order.strict.irreflexivity (W.convert.into.b0 W.Max)
-          (Comparable.order.mixed.right.transitivity &g (bound.range &y)))
+          (Ordered.order.mixed.right.transitivity &g (bound.range &y)))
       quodlibet.
   }
   let proof s := Bin0.order.succession (W.convert.into.b0 &x) (W.convert.into.b0 &y) &g.

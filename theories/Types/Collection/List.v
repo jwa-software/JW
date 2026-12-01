@@ -20,11 +20,11 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Membership.
 From JW Require Import Types.Typeclass.Monad.
+From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
@@ -2203,7 +2203,7 @@ Proof.
   - intros l2.
     match l2 with | | b l2' end.
     + simpl in |- *.
-      simpl Comparable.min, Nat0.compare in |- *.
+      simpl Ordered.min, Nat0.compare in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (Nat0.minimum.left.annihilation (++ (|| l2' ||))) in |- *.
@@ -2531,7 +2531,7 @@ Proof.
         leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
         leibniz (Nat0.addition.commutativity Nat.One (|| l' ||)) in |- *.
         modus aequans
-          (Comparable.minimum.specification (Nat0.Positive Nat.One)
+          (Ordered.minimum.specification (Nat0.Positive Nat.One)
             ((|| l' ||) + Nat.One)),
           (Nat0.addition.right.order.extensivity
             (|| l' ||) Nat.One) |- e.
@@ -3514,7 +3514,7 @@ Theorem specification
 Proof.
   intros start stop i.
   simpl range in |- *.
-  match (Comparable.order.totality start stop) with | below | above end.
+  match (Ordered.order.totality start stop) with | below | above end.
   - let proof reach := Nat0.subtraction.saturating.specification below.
     divide et impera.
     + intro h.
@@ -3579,11 +3579,11 @@ Proof.
       ex f quodlibet.
     + intro c.
       match c with | low high end.
-      let proof reached := Comparable.order.transitivity stop start i above low.
+      let proof reached := Ordered.order.transitivity stop start i above low.
       match reached with | e | lt end.
       * leibniz e in high.
         ipso (Nat0.order.strict.irreflexivity i high).
-      * ipso (Comparable.order.strict.asymmetry i stop high lt).
+      * ipso (Ordered.order.strict.asymmetry i stop high lt).
 Qed.
 
 End membership. (* range.membership *)
@@ -3676,7 +3676,7 @@ Proof.
 Qed.
 
 (* [compare] is the lexicographic comparison; each law below takes the
- * element comparison's [Comparable] as a premise.
+ * element comparison's [Ordered] as a premise.
  *)
 
 Module equality. (* comparison.equality *)
@@ -3684,7 +3684,7 @@ Module equality. (* comparison.equality *)
 (* comparison.equality.specification *)
 Lemma specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A), compare cmp l m = Comparison.Eq <-> l = m.
 Proof.
   intros A cmp lt C l.
@@ -3706,10 +3706,10 @@ Proof.
           ex e quodlibet.
         -- intro e.
           match (cons.injectivity &e) with | ab _ end.
-          let proof r := @Comparable.comparison.reflexivity _ cmp lt &C &b.
+          let proof r := @Ordered.comparison.reflexivity _ cmp lt &C &b.
           leibniz &ab, &r in &c.
           ex c quodlibet.
-      * let proof s := @Comparable.specification _ cmp lt &C &a &b.
+      * let proof s := @Ordered.specification _ cmp lt &C &a &b.
         match &s with | _ equal end.
         let proof ab := modus aequans &equal, &c.
         let proof rest := IH &m'.
@@ -3726,7 +3726,7 @@ Proof.
           ex e quodlibet.
         -- intro e.
           match (cons.injectivity &e) with | ab _ end.
-          let proof r := @Comparable.comparison.reflexivity _ cmp lt &C &b.
+          let proof r := @Ordered.comparison.reflexivity _ cmp lt &C &b.
           leibniz &ab, &r in &c.
           ex c quodlibet.
 Qed.
@@ -3736,7 +3736,7 @@ End equality. (* comparison.equality *)
 (* comparison.specification *)
 Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A),
         (compare cmp l m = Comparison.Lt <-> LessThan cmp l m)
         /\ (compare cmp l m = Comparison.Eq <-> l = m).
@@ -3751,7 +3751,7 @@ Qed.
 (* comparison.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A),
         compare cmp l m = Comparison.transpose (compare cmp m l).
 Proof.
@@ -3764,7 +3764,7 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + simpl in |- *.
-      leibniz (@Comparable.antisymmetry _ cmp lt &C &a &b) in |- *.
+      leibniz (@Ordered.antisymmetry _ cmp lt &C &a &b) in |- *.
       match (cmp &b &a) with | | | end.
       * simpl in |- *.
         quod idem est.
@@ -3777,7 +3777,7 @@ Qed.
 (* comparison.transitivity *)
 Theorem transitivity
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A) (n : List A),
         LessThan cmp l m -> LessThan cmp m n -> LessThan cmp l n.
 Proof.
@@ -3808,25 +3808,25 @@ Proof.
         simpl in &h1, &h2 |- *.
         match (cmp &a &b) with | | | end |- ab.
         -- match (cmp &b &c) with | | | end |- bc.
-          ++ let proof sab := @Comparable.specification _ cmp lt &C &a &b.
+          ++ let proof sab := @Ordered.specification _ cmp lt &C &a &b.
               match &sab with | lab _ end.
-              let proof sbc := @Comparable.specification _ cmp lt &C &b &c.
+              let proof sbc := @Ordered.specification _ cmp lt &C &b &c.
               match &sbc with | lbc _ end.
-              let proof sac := @Comparable.specification _ cmp lt &C &a &c.
+              let proof sac := @Ordered.specification _ cmp lt &C &a &c.
               match &sac with | lac _ end.
               let proof t :=
-                @Comparable.transitivity _ cmp lt &C &a &b &c
+                @Ordered.transitivity _ cmp lt &C &a &b &c
                   (modus aequans &lab, &ab) (modus aequans &lbc, &bc).
               leibniz (modus aequans &lac, &t) in |- *.
               simpl in |- *.
               quod idem est.
-          ++ let proof sbc := @Comparable.specification _ cmp lt &C &b &c.
+          ++ let proof sbc := @Ordered.specification _ cmp lt &C &b &c.
               match &sbc with | _ ebc end.
               leibniz <- (modus aequans &ebc, &bc), &ab in |- *.
               simpl in |- *.
               quod idem est.
           ++ ex h2 quodlibet.
-        -- let proof sab := @Comparable.specification _ cmp lt &C &a &b.
+        -- let proof sab := @Ordered.specification _ cmp lt &C &a &b.
           match &sab with | _ eab end.
           leibniz (modus aequans &eab, &ab) in |- *.
           match (cmp &b &c) with | | | end.
@@ -4352,10 +4352,10 @@ Qed.
 (* summation.selection *)
 Theorem selection
   : forall {X : Type} {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Comparable cmp lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      {C : Ordered cmp lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
       (forall (x : X), t x = true <-> key x = u) ->
-      Sorted (fun (x1 : X) (x2 : X) . Comparable.lt cmp (key x1) (key x2)) l ->
+      Sorted (fun (x1 : X) (x2 : X) . Ordered.lt cmp (key x1) (key x2)) l ->
       l contains_member y -> key y = u ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
@@ -4381,9 +4381,9 @@ Proof.
         match (&t z) with | | end |- d.
         - let proof kz := modus aequans (&ht z), &d.
           let proof lz
-            := modus aequans (Comparable.order.strict.reflection (&key &x) (&key z)), &az.
+            := modus aequans (Ordered.order.strict.reflection (&key &x) (&key z)), &az.
           leibniz &e, &kz in &lz.
-          ex (Comparable.order.strict.irreflexivity &u &lz) quodlibet.
+          ex (Ordered.order.strict.irreflexivity &u &lz) quodlibet.
         - quod idem est.
       }
       leibniz (summation.rejection &t &g &l' &rest) in |- *.
@@ -4395,9 +4395,9 @@ Proof.
         match (&t &x) with | | end |- d.
         - let proof kx := modus aequans (&ht &x), &d.
           let proof ly
-            := modus aequans (Comparable.order.strict.reflection (&key &x) (&key &y)), &ay.
+            := modus aequans (Ordered.order.strict.reflection (&key &x) (&key &y)), &ay.
           leibniz &kx, &e in &ly.
-          ex (Comparable.order.strict.irreflexivity &u &ly) quodlibet.
+          ex (Ordered.order.strict.irreflexivity &u &ly) quodlibet.
         - quod idem est.
       }
       leibniz &tx, (&IH &sl &yl &e) in |- *.

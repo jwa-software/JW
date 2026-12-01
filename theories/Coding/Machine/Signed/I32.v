@@ -28,8 +28,8 @@ From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -577,25 +577,25 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
 Definition compare := fun (x : I32) (y : I32) . SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
 
 (* [I32 -> I32 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [I32 -> I32 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [I32 -> I32 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [I32 -> I32 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [I32 -> I32 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [I32 -> I32 -> I32] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [I32 -> I32 -> I32] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [I32 -> I32 -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -2001,7 +2001,7 @@ Proof.
     leibniz <- &sp in &bound.
     ex
       (Bin0.order.strict.irreflexivity _
-        (Comparable.order.mixed.left.transitivity
+        (Ordered.order.mixed.left.transitivity
           (Bin0.addition.right.order.extensivity p modulus) &bound))
       quodlibet.
 Qed.
@@ -2040,7 +2040,7 @@ Proof.
     match (Bin0.addition.identity modulus) with | left _ end.
     leibniz &left in &sp.
     match
-      (Comparable.order.strict.trichotomy
+      (Ordered.order.strict.trichotomy
         (Bin0.Positive p) 10000000000000000000000000000000%b0)
     with
     | below | rest end.
@@ -2103,7 +2103,7 @@ Proof.
       leibniz &value in &big.
       ex
         (Bin0.order.strict.irreflexivity _
-          (Comparable.order.mixed.left.transitivity &big &h))
+          (Ordered.order.mixed.left.transitivity &big &h))
         quodlibet.
   }
   leibniz (conversion.signed_bin.nonnegative &n) in |- *.
@@ -2281,7 +2281,7 @@ Proof.
           - leibniz &same in &b.
             ipso &b.
           - simpl Bin0.LessOrEqual in |- *.
-            ipso (disjoin _, (Comparable.order.mixed.left.transitivity &b &smaller)).
+            ipso (disjoin _, (Ordered.order.mixed.left.transitivity &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
     - simpl SignedBin.divide in |- *.
@@ -2291,7 +2291,7 @@ Proof.
       simpl SignedBin.divide in |- *.
       ipso
         (conversion.retraction.nonnegative (p /. &d)%b0
-          (Comparable.order.mixed.left.transitivity &b &r)).
+          (Ordered.order.mixed.left.transitivity &b &r)).
   }
   simpl divide in |- *.
   leibniz &e in |- *.
@@ -2354,7 +2354,7 @@ Proof.
             leibniz <- &same in |- *.
             ipso (Bin0.division.quotient.strict.boundedness &p (Bin.b1 &d') &differ).
         - ipso
-            (Comparable.order.mixed.left.transitivity
+            (Ordered.order.mixed.left.transitivity
               (Bin0.division.quotient.boundedness p &d) &smaller).
       }
       simpl SignedBin.divide in |- *.
@@ -2372,7 +2372,7 @@ Proof.
         lemma bounded : (q <= 10000000000000000000000000000000)%b0.
         {
           simpl Bin0.LessOrEqual in |- *.
-          ipso (disjoin _, (Comparable.order.mixed.left.transitivity &b &r)).
+          ipso (disjoin _, (Ordered.order.mixed.left.transitivity &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
   }
@@ -2717,11 +2717,11 @@ End Width.
 
 Include Signed.Laws Width.
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance I32_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End I32. (* I32 *)
 
@@ -2753,7 +2753,7 @@ Add Printing Coercion I32.convert.into.integer.
 (* Declared inside [Module I32]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance I32.comparable.
+Existing Instance I32.I32_ordered.
 
 Instance I32_add_monoid
   : Monoid I32.add I32.Zero :=

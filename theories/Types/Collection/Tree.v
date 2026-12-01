@@ -15,10 +15,10 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Membership.
+From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
@@ -187,7 +187,7 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
-    ipso (Comparable.order.reflexivity Nat0.Zero).
+    ipso (Ordered.order.reflexivity Nat0.Zero).
   - simpl in |- *.
     lemma leftward : height &l <= size &l + size &r.
     {
@@ -196,15 +196,15 @@ Proof.
         leibniz (Nat0.addition.commutativity (size &l) (size &r)) in |- *.
         ipso (Nat0.addition.right.order.extensivity (size &r) (size &l)).
       }
-      ipso (Comparable.order.transitivity (height &l) (size &l) (size &l + size &r) &IHl &summand).
+      ipso (Ordered.order.transitivity (height &l) (size &l) (size &l + size &r) &IHl &summand).
     }
     lemma rightward : height &r <= size &l + size &r.
     {
       let proof summand := Nat0.addition.right.order.extensivity (size &l) (size &r).
-      ipso (Comparable.order.transitivity (height &r) (size &r) (size &l + size &r) &IHr &summand).
+      ipso (Ordered.order.transitivity (height &r) (size &r) (size &l + size &r) &IHr &summand).
     }
     let proof together :=
-      Comparable.maximum.universality
+      Ordered.maximum.universality
         (size &l + size &r) (height &l) (height &r) &leftward &rightward.
     leibniz (Nat0.increment.specification (Nat0.max (height &l) (height &r))) in |- *.
     leibniz (Nat0.increment.specification (size &l + size &r)) in |- *.
@@ -349,7 +349,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz &IHl, &IHr in |- *.
-    leibniz (Comparable.maximum.commutativity (height &r) (height &l)) in |- *.
+    leibniz (Ordered.maximum.commutativity (height &r) (height &l)) in |- *.
     quod idem est.
 Qed.
 
@@ -892,7 +892,7 @@ Module order. (* order *)
 (* order.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (t : Tree.Binary A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
@@ -912,7 +912,7 @@ Proof.
     - simpl in |- *.
       divide et impera.
       + intro v.
-        ipso (modus aequans (Comparable.comparison.strict.specification &x &y), &c).
+        ipso (modus aequans (Ordered.comparison.strict.specification &x &y), &c).
       + intro h.
         ipso I.
     - simpl in |- *.
@@ -920,17 +920,17 @@ Proof.
       + intro f.
         ex &f quodlibet.
       + intro h.
-        modus aequans (Comparable.comparison.equality.specification &x &y), &c |- e.
+        modus aequans (Ordered.comparison.equality.specification &x &y), &c |- e.
         leibniz &e in &h.
-        ex (Comparable.order.strict.irreflexivity &y &h) quodlibet.
+        ex (Ordered.order.strict.irreflexivity &y &h) quodlibet.
     - simpl in |- *.
       divide et impera.
       + intro f.
         ex &f quodlibet.
       + intro h.
         modus aequans
-          (Comparable.comparison.strict.transposition.specification &x &y), &c |- yx.
-        ex (Comparable.order.strict.asymmetry &x &y &h &yx) quodlibet.
+          (Ordered.comparison.strict.transposition.specification &x &y), &c |- yx.
+        ex (Ordered.order.strict.asymmetry &x &y &h &yx) quodlibet.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
@@ -977,22 +977,22 @@ Qed.
 (* order.sortedness *)
 Theorem sortedness
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (t : Tree.Binary A),
-        Ordered lt t -> List.Sorted (Comparable.lt cmp) (Tree.Binary.convert.into.list t).
+        Ordered lt t -> List.Sorted (Ordered.lt cmp) (Tree.Binary.convert.into.list t).
 Proof.
   intros A cmp lt C t.
   lemma transitive
     : forall (a : &A) (b : &A) (c : &A),
-        Comparable.lt &cmp a b = true -> Comparable.lt &cmp b c = true ->
-        Comparable.lt &cmp a c = true.
+        Ordered.lt &cmp a b = true -> Ordered.lt &cmp b c = true ->
+        Ordered.lt &cmp a c = true.
   {
     intros a b c ab bc.
-    modus aequans (Comparable.order.strict.reflection &a &b), &ab |- ab'.
-    modus aequans (Comparable.order.strict.reflection &b &c), &bc |- bc'.
+    modus aequans (Ordered.order.strict.reflection &a &b), &ab |- ab'.
+    modus aequans (Ordered.order.strict.reflection &b &c), &bc |- bc'.
     ipso
       (modus aequans
-        (Comparable.order.strict.reflection &a &c), (Comparable.transitivity &a &b &c &ab' &bc')).
+        (Ordered.order.strict.reflection &a &c), (Ordered.transitivity &a &b &c &ab' &bc')).
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - intro o.
@@ -1007,26 +1007,26 @@ Proof.
     modus aequans (Tree.Binary.conversion.all _ _), &ar |- ar'.
     lemma below
       : List.All
-          (fun (x : &A) . Comparable.lt &cmp x &a = true) (Tree.Binary.convert.into.list &l).
+          (fun (x : &A) . Ordered.lt &cmp x &a = true) (Tree.Binary.convert.into.list &l).
     {
       ipso
         (List.quantification.all.monotonicity
-          (fun (x : &A) (h : &lt x &a) . modus aequans (Comparable.order.strict.reflection x &a), h)
+          (fun (x : &A) (h : &lt x &a) . modus aequans (Ordered.order.strict.reflection x &a), h)
           &al').
     }
     lemma above
       : List.All
-          (fun (x : &A) . Comparable.lt &cmp &a x = true) (Tree.Binary.convert.into.list &r).
+          (fun (x : &A) . Ordered.lt &cmp &a x = true) (Tree.Binary.convert.into.list &r).
     {
       ipso
         (List.quantification.all.monotonicity
-          (fun (x : &A) (h : &lt &a x) . modus aequans (Comparable.order.strict.reflection &a x), h)
+          (fun (x : &A) (h : &lt &a x) . modus aequans (Ordered.order.strict.reflection &a x), h)
           &ar').
     }
     simpl in |- *.
     ipso
       (List.sortedness.concatenation
-        (Comparable.lt &cmp) &transitive (Tree.Binary.convert.into.list &l) &a
+        (Ordered.lt &cmp) &transitive (Tree.Binary.convert.into.list &l) &a
         (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above).
 Qed.
 
@@ -1037,7 +1037,7 @@ Module search. (* search *)
 (* search.specification *)
 Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (t : Tree.Binary A),
         Ordered lt t -> (contains cmp a t = true <-> Tree.Binary.Contains a t).
 Proof.
@@ -1060,7 +1060,7 @@ Proof.
     simpl in |- *.
     match (&cmp &a &b) with | | | end |- c.
     (* [a] is below [b]: it is in the left subtree or nowhere. *)
-    + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
+    + modus aequans (Ordered.comparison.strict.specification &a &b), &c |- ab.
       divide et impera.
       * intro e.
         modus aequans &left, &e |- m.
@@ -1070,15 +1070,15 @@ Proof.
         -- ipso (modus aequans &left, &m).
         -- match &h' with | e | m end.
           ++ leibniz &e in &ab.
-              ex (Comparable.order.strict.irreflexivity &b &ab) quodlibet.
+              ex (Ordered.order.strict.irreflexivity &b &ab) quodlibet.
           ++ modus aequans
                 (Tree.Binary.quantification.all.specification (fun (x : &A) . &lt &b x) &r),
                 &above
                 |- each.
               let proof ba : &lt &b &a := &each &a &m.
-              ex (Comparable.order.strict.asymmetry &a &b &ab &ba) quodlibet.
+              ex (Ordered.order.strict.asymmetry &a &b &ab &ba) quodlibet.
     (* [a] is [b]: it is found at this node. *)
-    + modus aequans (Comparable.comparison.equality.specification &a &b), &c |- e.
+    + modus aequans (Ordered.comparison.equality.specification &a &b), &c |- e.
       divide et impera.
       * intro h.
         ipso (disjoin _, (disjoin &e, _)).
@@ -1086,7 +1086,7 @@ Proof.
         quod idem est.
     (* [a] is above [b]: it is in the right subtree or nowhere. *)
     + modus aequans
-        (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
+        (Ordered.comparison.strict.transposition.specification &a &b), &c |- ba.
       divide et impera.
       * intro e.
         modus aequans &right, &e |- m.
@@ -1098,10 +1098,10 @@ Proof.
             &below
             |- each.
           let proof ab : &lt &a &b := &each &a &m.
-          ex (Comparable.order.strict.asymmetry &a &b &ab &ba) quodlibet.
+          ex (Ordered.order.strict.asymmetry &a &b &ab &ba) quodlibet.
         -- match &h' with | e | m end.
           ++ leibniz &e in &ba.
-              ex (Comparable.order.strict.irreflexivity &b &ba) quodlibet.
+              ex (Ordered.order.strict.irreflexivity &b &ba) quodlibet.
           ++ ipso (modus aequans &right, &m).
 Qed.
 
@@ -1115,7 +1115,7 @@ Module insertion. (* insertion *)
 (* insertion.all *)
 Theorem all
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (P : A -> Prop) (a : A) (t : Tree.Binary A),
         Tree.Binary.All P (insert cmp a t) <-> P a /\ Tree.Binary.All P t.
 Proof.
@@ -1145,7 +1145,7 @@ Proof.
         modus aequans &IHl, (conjoin &pa, &pl) |- inserted.
         ipso (conjoin &inserted, &rest).
     (* [a] is [b], already in the tree: [P a] is [P b]. *)
-    + modus aequans (Comparable.comparison.equality.specification &a &b), &c |- e.
+    + modus aequans (Ordered.comparison.equality.specification &a &b), &c |- e.
       simpl in |- *.
       divide et impera.
       * intro h.
@@ -1182,7 +1182,7 @@ Qed.
 (* insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Binary.Contains b (insert cmp a t) <-> b = a \/ Tree.Binary.Contains b t.
 Proof.
@@ -1220,7 +1220,7 @@ Proof.
               ipso (disjoin &m', _).
           ++ ipso (disjoin _, &rest).
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
-    + modus aequans (Comparable.comparison.equality.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.comparison.equality.specification &a &c), &k |- ac.
       simpl in |- *.
       divide et impera.
       * intro h.
@@ -1256,7 +1256,7 @@ Qed.
 (* insertion.preservation *)
 Theorem preservation
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (insert cmp a t).
 Proof.
   intros A cmp lt C a t.
@@ -1272,7 +1272,7 @@ Proof.
     simpl in |- *.
     match (&cmp &a &b) with | | | end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
-    + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
+    + modus aequans (Ordered.comparison.strict.specification &a &b), &c |- ab.
       simpl in |- *.
       let proof spec
         : Tree.Binary.All (fun (x : &A) . &lt x &b) (insert &cmp &a &l)
@@ -1285,7 +1285,7 @@ Proof.
       ipso (conjoin &below, (conjoin &above, (conjoin &lower, &upper))).
     (* [a] goes into the right subtree, and is above [b] as all of it is. *)
     + modus aequans
-        (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
+        (Ordered.comparison.strict.transposition.specification &a &b), &c |- ba.
       simpl in |- *.
       let proof spec
         : Tree.Binary.All (fun (x : &A) . &lt &b x) (insert &cmp &a &r)
@@ -1565,7 +1565,7 @@ Module removal. (* removal *)
 (* removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (b : A) (t : Tree.Binary A),
         Ordered lt t ->
         (Tree.Binary.Contains b (remove cmp a t) <-> Tree.Binary.Contains b t /\ ~ (b = a)).
@@ -1596,7 +1596,7 @@ Proof.
     simpl in |- *.
     match (&cmp &a &c) with | | | end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
-    + modus aequans (Comparable.comparison.strict.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.comparison.strict.specification &a &c), &k |- ac.
       simpl in |- *.
       divide et impera.
       * intro h.
@@ -1611,7 +1611,7 @@ Proof.
                 intro ba.
                 leibniz <- &ba in &ac.
                 leibniz &e in &ac.
-                ex (Comparable.order.strict.irreflexivity &c &ac) quodlibet.
+                ex (Ordered.order.strict.irreflexivity &c &ac) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
           ++ lemma differs : ~ (&b = &a).
@@ -1620,7 +1620,7 @@ Proof.
                 intro ba.
                 let proof cb : &lt &c &b := &over &b &m.
                 leibniz &ba in &cb.
-                ex (Comparable.order.strict.asymmetry &a &c &ac &cb) quodlibet.
+                ex (Ordered.order.strict.asymmetry &a &c &ac &cb) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -1630,7 +1630,7 @@ Proof.
           ipso (disjoin &kept, _).
         -- ipso (disjoin _, &rest).
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
-    + modus aequans (Comparable.comparison.equality.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.comparison.equality.specification &a &c), &k |- ac.
       let proof joined := joining.membership &l &r &b.
       divide et impera.
       * intro h.
@@ -1643,7 +1643,7 @@ Proof.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
-            ex (Comparable.order.strict.irreflexivity &c &bc) quodlibet.
+            ex (Ordered.order.strict.irreflexivity &c &bc) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         -- lemma differs : ~ (&b = &a).
@@ -1653,7 +1653,7 @@ Proof.
             let proof cb : &lt &c &b := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
-            ex (Comparable.order.strict.irreflexivity &c &cb) quodlibet.
+            ex (Ordered.order.strict.irreflexivity &c &cb) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -1666,7 +1666,7 @@ Proof.
           ++ ipso (modus aequans &joined, (disjoin _, &m)).
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
-        (Comparable.comparison.strict.transposition.specification &a &c), &k |- ca.
+        (Ordered.comparison.strict.transposition.specification &a &c), &k |- ca.
       simpl in |- *.
       divide et impera.
       * intro h.
@@ -1677,7 +1677,7 @@ Proof.
             intro ba.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
-            ex (Comparable.order.strict.asymmetry &a &c &bc &ca) quodlibet.
+            ex (Ordered.order.strict.asymmetry &a &c &bc &ca) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         -- match &h' with | e | m end.
@@ -1687,7 +1687,7 @@ Proof.
                 intro ba.
                 leibniz <- &ba in &ca.
                 leibniz &e in &ca.
-                ex (Comparable.order.strict.irreflexivity &c &ca) quodlibet.
+                ex (Ordered.order.strict.irreflexivity &c &ca) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
           ++ modus aequans &right, &m |- both.
@@ -1706,7 +1706,7 @@ Qed.
 (* removal.preservation *)
 Theorem preservation
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (t : Tree.Binary A), Ordered lt t -> Ordered lt (remove cmp a t).
 Proof.
   intros A cmp lt C a t.
@@ -1743,7 +1743,7 @@ Proof.
       ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
     + ipso
         (joining.preservation
-          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
           &c &l &r &below &above &lower &upper).
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + simpl in |- *.
@@ -2124,7 +2124,7 @@ Proof.
     let proof q
       := Biconditional.transitivity
           (Assert.specification (Nat0.eq &h (++ (Nat0.max (height &l) (height &r)))))
-          (Comparable.comparison.equality.reflection
+          (Ordered.comparison.equality.reflection
             &h (++ (Nat0.max (height &l) (height &r)))).
     divide et impera.
     + intro w.
@@ -2164,7 +2164,7 @@ Proof.
     ipso
       (Biconditional.transitivity
         (Assert.specification (Nat0.eq &m &n))
-        (Comparable.comparison.equality.reflection &m &n)).
+        (Ordered.comparison.equality.reflection &m &n)).
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
@@ -2241,7 +2241,7 @@ Module order. (* order *)
 (* order.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (t : Avl A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
@@ -2255,7 +2255,7 @@ Module validity. (* validity *)
 (* validity.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (t : Avl A),
         Assert (is_valid cmp t) <-> Measured t /\ Balanced t /\ Ordered lt t.
 Proof.
@@ -2290,7 +2290,7 @@ Module search. (* search *)
 (* search.specification *)
 Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (t : Avl A),
         Ordered lt t -> (contains cmp a t = true <-> Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
@@ -2519,10 +2519,10 @@ Proof.
     match &rel with | e | rel' end.
     (* The subtrees of [l] are equally high: a single rotation. *)
     + leibniz <- &e in &mx.
-      leibniz (Comparable.maximum.idempotence (height &ll)) in &mx.
+      leibniz (Ordered.maximum.idempotence (height &ll)) in &mx.
       match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
       * modus aequans
-          (Comparable.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+          (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
         ex (Nat0.order.strict.distinction (Nat0.increment.order.extensivity _) &e') quodlibet.
@@ -2532,7 +2532,7 @@ Proof.
         leibniz &mx in |- *.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &r)) (height &r)),
+            (Ordered.maximum.specification (++ (height &r)) (height &r)),
             (disjoin _, (Nat0.increment.order.extensivity (height &r))))
           in |- *.
         ipso
@@ -2544,13 +2544,13 @@ Proof.
       * leibniz &e in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &lr)) (height &lr)),
+            (Ordered.maximum.specification (++ (height &lr)) (height &lr)),
             (disjoin _, (Nat0.increment.order.extensivity (height &lr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
         match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+            (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
             |- e'.
           leibniz &e in &e'.
           ex
@@ -2563,17 +2563,17 @@ Proof.
           simpl in |- *.
           leibniz &e in |- *.
           leibniz &mx2 in |- *.
-          leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
+          leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
           ipso
             (conjoin (disjoin (refl _), _),
               (conjoin &bll,
                 (conjoin (disjoin (refl _), _), (conjoin &blr, &br)))).
       (* The right subtree of [l] is the higher: a double rotation. *)
       * leibniz &e in &mx.
-        leibniz (Comparable.maximum.commutativity (height &ll) (++ (height &ll))) in &mx.
+        leibniz (Ordered.maximum.commutativity (height &ll) (++ (height &ll))) in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &ll)) (height &ll)),
+            (Ordered.maximum.specification (++ (height &ll)) (height &ll)),
             (disjoin _, (Nat0.increment.order.extensivity (height &ll))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
@@ -2594,11 +2594,11 @@ Proof.
               simpl in |- *.
               match &rel2 with | e3 | rel3 end.
               ** leibniz <- &e3 in &mx3.
-                leibniz (Comparable.maximum.idempotence (height &lrl)) in &mx3.
+                leibniz (Ordered.maximum.idempotence (height &lrl)) in &mx3.
                 leibniz <- &e3 in |- *.
                 leibniz &mx3 in |- *.
                 leibniz &mx2 in |- *.
-                leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
+                leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
                 ipso
                   (conjoin (disjoin (refl _), _),
                     (conjoin
@@ -2608,20 +2608,20 @@ Proof.
                 --- leibniz &e3 in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrr)) (height &lrr)),
+                        (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
                     leibniz &e3 in |- *.
                     leibniz (symm &mx3) in |- *.
                     leibniz &hr in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &lrr))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &lrr))) in |- *.
                     leibniz
-                      (Comparable.maximum.commutativity (height &lrr) (++ (height &lrr)))
+                      (Ordered.maximum.commutativity (height &lrr) (++ (height &lrr)))
                       in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrr)) (height &lrr)),
+                        (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrr))))
                       in |- *.
                     ipso
@@ -2632,11 +2632,11 @@ Proof.
                             (conjoin &blrr, &br)))).
                 --- leibniz &e3 in &mx3.
                     leibniz
-                      (Comparable.maximum.commutativity (height &lrl) (++ (height &lrl)))
+                      (Ordered.maximum.commutativity (height &lrl) (++ (height &lrl)))
                       in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrl)) (height &lrl)),
+                        (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrl))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
@@ -2645,10 +2645,10 @@ Proof.
                     leibniz &hr in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrl)) (height &lrl)),
+                        (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrl))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &lrl))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &lrl))) in |- *.
                     ipso
                       (conjoin (disjoin (refl _), _),
                         (conjoin
@@ -2656,7 +2656,7 @@ Proof.
                             (conjoin &bll, &blrl)),
                           (conjoin (disjoin (refl _), _), (conjoin &blrr, &br)))).
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &lr) (++ (height &ll))), &e
+            (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &e
             |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -2687,10 +2687,10 @@ Proof.
     simpl rotate.right in |- *.
     match &rel with | e | rel' end.
     + leibniz <- &e in &mx.
-      leibniz (Comparable.maximum.idempotence (height &ll)) in &mx.
+      leibniz (Ordered.maximum.idempotence (height &ll)) in &mx.
       match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
       * modus aequans
-          (Comparable.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+          (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
         leibniz <- &e in &e'.
         ex (Nat0.order.strict.distinction (Nat0.increment.order.extensivity _) &e') quodlibet.
@@ -2701,14 +2701,14 @@ Proof.
         leibniz &mx in |- *.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &r)) (height &r)),
+            (Ordered.maximum.specification (++ (height &r)) (height &r)),
             (disjoin _, (Nat0.increment.order.extensivity (height &r))))
           in |- *.
-        leibniz (Comparable.maximum.idempotence (++ (height &r))) in |- *.
-        leibniz (Comparable.maximum.commutativity (++ (height &r)) (++ (++ (height &r)))) in |- *.
+        leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
+        leibniz (Ordered.maximum.commutativity (++ (height &r)) (++ (++ (height &r)))) in |- *.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (++ (height &r))) (++ (height &r))),
+            (Ordered.maximum.specification (++ (++ (height &r))) (++ (height &r))),
             (disjoin _, (Nat0.increment.order.extensivity (++ (height &r)))))
           in |- *.
         ipso (disjoin _, (refl _)).
@@ -2716,13 +2716,13 @@ Proof.
       * leibniz &e in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &lr)) (height &lr)),
+            (Ordered.maximum.specification (++ (height &lr)) (height &lr)),
             (disjoin _, (Nat0.increment.order.extensivity (height &lr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
         match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
+            (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
             |- e'.
           leibniz &e in &e'.
           ex
@@ -2736,19 +2736,19 @@ Proof.
           simpl in |- *.
           leibniz &e in |- *.
           leibniz &mx2 in |- *.
-          leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
-          leibniz (Comparable.maximum.idempotence (++ (height &r))) in |- *.
+          leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
+          leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
           leibniz
             (modus aequans
-              (Comparable.maximum.specification (++ (height &r)) (height &r)),
+              (Ordered.maximum.specification (++ (height &r)) (height &r)),
               (disjoin _, (Nat0.increment.order.extensivity (height &r))))
             in |- *.
           ipso (disjoin (refl _), _).
       * leibniz &e in &mx.
-        leibniz (Comparable.maximum.commutativity (height &ll) (++ (height &ll))) in &mx.
+        leibniz (Ordered.maximum.commutativity (height &ll) (++ (height &ll))) in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &ll)) (height &ll)),
+            (Ordered.maximum.specification (++ (height &ll)) (height &ll)),
             (disjoin _, (Nat0.increment.order.extensivity (height &ll))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
@@ -2765,52 +2765,52 @@ Proof.
               leibniz &hm in |- *.
               simpl in |- *.
               leibniz &e in |- *.
-              leibniz (Comparable.maximum.commutativity (height &ll) (++ (height &ll))) in |- *.
+              leibniz (Ordered.maximum.commutativity (height &ll) (++ (height &ll))) in |- *.
               leibniz
                 (modus aequans
-                  (Comparable.maximum.specification (++ (height &ll)) (height &ll)),
+                  (Ordered.maximum.specification (++ (height &ll)) (height &ll)),
                   (disjoin _, (Nat0.increment.order.extensivity (height &ll))))
                 in |- *.
               leibniz &hm2 in &e.
               let proof mx3 := Nat0.increment.injectivity &e.
               match &rel2 with | e3 | rel3 end.
               ** leibniz <- &e3 in &mx3.
-                leibniz (Comparable.maximum.idempotence (height &lrl)) in &mx3.
+                leibniz (Ordered.maximum.idempotence (height &lrl)) in &mx3.
                 leibniz <- &e3 in |- *.
                 leibniz &mx3 in |- *.
                 leibniz &mx2 in |- *.
-                leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
-                leibniz (Comparable.maximum.idempotence (++ (height &r))) in |- *.
+                leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
+                leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
                 ipso (disjoin (refl _), _).
               ** match &rel3 with | e3 | e3 end.
                 --- leibniz &e3 in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrr)) (height &lrr)),
+                        (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
                     leibniz &e3 in |- *.
                     leibniz (symm &mx3) in |- *.
                     leibniz &hr in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &lrr))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &lrr))) in |- *.
                     leibniz
-                      (Comparable.maximum.commutativity (height &lrr) (++ (height &lrr)))
+                      (Ordered.maximum.commutativity (height &lrr) (++ (height &lrr)))
                       in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrr)) (height &lrr)),
+                        (Ordered.maximum.specification (++ (height &lrr)) (height &lrr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrr))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (++ (height &lrr)))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (++ (height &lrr)))) in |- *.
                     ipso (disjoin (refl _), _).
                 --- leibniz &e3 in &mx3.
                     leibniz
-                      (Comparable.maximum.commutativity (height &lrl) (++ (height &lrl)))
+                      (Ordered.maximum.commutativity (height &lrl) (++ (height &lrl)))
                       in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrl)) (height &lrl)),
+                        (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrl))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hr.
@@ -2819,14 +2819,14 @@ Proof.
                     leibniz &hr in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &lrl)) (height &lrl)),
+                        (Ordered.maximum.specification (++ (height &lrl)) (height &lrl)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &lrl))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &lrl))) in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (++ (height &lrl)))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &lrl))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (++ (height &lrl)))) in |- *.
                     ipso (disjoin (refl _), _).
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &lr) (++ (height &ll))), &e
+            (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &e
             |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
@@ -3017,10 +3017,10 @@ Proof.
     match &rel with | e | rel' end.
     (* The subtrees of [r] are equally high: a single rotation. *)
     + leibniz &e in &mx.
-      leibniz (Comparable.maximum.idempotence (height &rr)) in &mx.
+      leibniz (Ordered.maximum.idempotence (height &rr)) in &mx.
       match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
       * modus aequans
-          (Comparable.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+          (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
         ex (Nat0.order.strict.distinction (Nat0.increment.order.extensivity _) &e') quodlibet.
@@ -3028,10 +3028,10 @@ Proof.
         simpl in |- *.
         leibniz &e in |- *.
         leibniz &mx in |- *.
-        leibniz (Comparable.maximum.commutativity (height &l) (++ (height &l))) in |- *.
+        leibniz (Ordered.maximum.commutativity (height &l) (++ (height &l))) in |- *.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &l)) (height &l)),
+            (Ordered.maximum.specification (++ (height &l)) (height &l)),
             (disjoin _, (Nat0.increment.order.extensivity (height &l))))
           in |- *.
         ipso
@@ -3044,7 +3044,7 @@ Proof.
       * leibniz &e in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &rr)) (height &rr)),
+            (Ordered.maximum.specification (++ (height &rr)) (height &rr)),
             (disjoin _, (Nat0.increment.order.extensivity (height &rr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
@@ -3065,11 +3065,11 @@ Proof.
               simpl in |- *.
               match &rel2 with | e3 | rel3 end.
               ** leibniz <- &e3 in &mx3.
-                leibniz (Comparable.maximum.idempotence (height &rll)) in &mx3.
+                leibniz (Ordered.maximum.idempotence (height &rll)) in &mx3.
                 leibniz <- &e3 in |- *.
                 leibniz &mx3 in |- *.
                 leibniz &mx2 in |- *.
-                leibniz (Comparable.maximum.idempotence (height &l)) in |- *.
+                leibniz (Ordered.maximum.idempotence (height &l)) in |- *.
                 ipso
                   (conjoin (disjoin (refl _), _),
                     (conjoin
@@ -3079,20 +3079,20 @@ Proof.
                 --- leibniz &e3 in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rlr)) (height &rlr)),
+                        (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rlr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
                     leibniz &e3 in |- *.
                     leibniz (symm &mx3) in |- *.
                     leibniz &hx in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &rlr))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &rlr))) in |- *.
                     leibniz
-                      (Comparable.maximum.commutativity (height &rlr) (++ (height &rlr)))
+                      (Ordered.maximum.commutativity (height &rlr) (++ (height &rlr)))
                       in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rlr)) (height &rlr)),
+                        (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rlr))))
                       in |- *.
                     ipso
@@ -3103,11 +3103,11 @@ Proof.
                             (conjoin &brlr, &brr)))).
                 --- leibniz &e3 in &mx3.
                     leibniz
-                      (Comparable.maximum.commutativity (height &rll) (++ (height &rll)))
+                      (Ordered.maximum.commutativity (height &rll) (++ (height &rll)))
                       in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rll)) (height &rll)),
+                        (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rll))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
@@ -3116,10 +3116,10 @@ Proof.
                     leibniz &hx in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rll)) (height &rll)),
+                        (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rll))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &rll))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &rll))) in |- *.
                     ipso
                       (conjoin (disjoin (refl _), _),
                         (conjoin
@@ -3127,22 +3127,22 @@ Proof.
                             (conjoin &bl, &brll)),
                           (conjoin (disjoin (refl _), _), (conjoin &brlr, &brr)))).
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &rl) (++ (height &rr))), &e
+            (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &e
             |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
       (* The right subtree of [r] is the higher: a single rotation. *)
       * leibniz &e in &mx.
-        leibniz (Comparable.maximum.commutativity (height &rl) (++ (height &rl))) in &mx.
+        leibniz (Ordered.maximum.commutativity (height &rl) (++ (height &rl))) in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &rl)) (height &rl)),
+            (Ordered.maximum.specification (++ (height &rl)) (height &rl)),
             (disjoin _, (Nat0.increment.order.extensivity (height &rl))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
         match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+            (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
             |- e'.
           leibniz &e in &e'.
           ex
@@ -3155,7 +3155,7 @@ Proof.
           simpl in |- *.
           leibniz &e in |- *.
           leibniz &mx2 in |- *.
-          leibniz (Comparable.maximum.idempotence (height &l)) in |- *.
+          leibniz (Ordered.maximum.idempotence (height &l)) in |- *.
           ipso
             (conjoin (disjoin (refl _), _),
               (conjoin
@@ -3185,10 +3185,10 @@ Proof.
     simpl rotate.left in |- *.
     match &rel with | e | rel' end.
     + leibniz &e in &mx.
-      leibniz (Comparable.maximum.idempotence (height &rr)) in &mx.
+      leibniz (Ordered.maximum.idempotence (height &rr)) in &mx.
       match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
       * modus aequans
-          (Comparable.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+          (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
         leibniz &e in &e'.
         ex (Nat0.order.strict.distinction (Nat0.increment.order.extensivity _) &e') quodlibet.
@@ -3197,16 +3197,16 @@ Proof.
         simpl in |- *.
         leibniz &e in |- *.
         leibniz &mx in |- *.
-        leibniz (Comparable.maximum.commutativity (height &l) (++ (height &l))) in |- *.
+        leibniz (Ordered.maximum.commutativity (height &l) (++ (height &l))) in |- *.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &l)) (height &l)),
+            (Ordered.maximum.specification (++ (height &l)) (height &l)),
             (disjoin _, (Nat0.increment.order.extensivity (height &l))))
           in |- *.
-        leibniz (Comparable.maximum.idempotence (++ (height &l))) in |- *.
+        leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (++ (height &l))) (++ (height &l))),
+            (Ordered.maximum.specification (++ (++ (height &l))) (++ (height &l))),
             (disjoin _, (Nat0.increment.order.extensivity (++ (height &l)))))
           in |- *.
         ipso (disjoin _, (refl _)).
@@ -3214,7 +3214,7 @@ Proof.
       * leibniz &e in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &rr)) (height &rr)),
+            (Ordered.maximum.specification (++ (height &rr)) (height &rr)),
             (disjoin _, (Nat0.increment.order.extensivity (height &rr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
@@ -3233,49 +3233,49 @@ Proof.
               leibniz &e in |- *.
               leibniz
                 (modus aequans
-                  (Comparable.maximum.specification (++ (height &rr)) (height &rr)),
+                  (Ordered.maximum.specification (++ (height &rr)) (height &rr)),
                   (disjoin _, (Nat0.increment.order.extensivity (height &rr))))
                 in |- *.
               leibniz &hm2 in &e.
               let proof mx3 := Nat0.increment.injectivity &e.
               match &rel2 with | e3 | rel3 end.
               ** leibniz <- &e3 in &mx3.
-                leibniz (Comparable.maximum.idempotence (height &rll)) in &mx3.
+                leibniz (Ordered.maximum.idempotence (height &rll)) in &mx3.
                 leibniz <- &e3 in |- *.
                 leibniz &mx3 in |- *.
                 leibniz &mx2 in |- *.
-                leibniz (Comparable.maximum.idempotence (height &l)) in |- *.
-                leibniz (Comparable.maximum.idempotence (++ (height &l))) in |- *.
+                leibniz (Ordered.maximum.idempotence (height &l)) in |- *.
+                leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
                 ipso (disjoin (refl _), _).
               ** match &rel3 with | e3 | e3 end.
                 --- leibniz &e3 in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rlr)) (height &rlr)),
+                        (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rlr))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
                     leibniz &e3 in |- *.
                     leibniz (symm &mx3) in |- *.
                     leibniz &hx in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &rlr))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &rlr))) in |- *.
                     leibniz
-                      (Comparable.maximum.commutativity (height &rlr) (++ (height &rlr)))
+                      (Ordered.maximum.commutativity (height &rlr) (++ (height &rlr)))
                       in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rlr)) (height &rlr)),
+                        (Ordered.maximum.specification (++ (height &rlr)) (height &rlr)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rlr))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (++ (height &rlr)))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (++ (height &rlr)))) in |- *.
                     ipso (disjoin (refl _), _).
                 --- leibniz &e3 in &mx3.
                     leibniz
-                      (Comparable.maximum.commutativity (height &rll) (++ (height &rll)))
+                      (Ordered.maximum.commutativity (height &rll) (++ (height &rll)))
                       in &mx3.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rll)) (height &rll)),
+                        (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rll))))
                       in &mx3.
                     trans (symm &mx2), (symm &mx3) |- hx.
@@ -3284,28 +3284,28 @@ Proof.
                     leibniz &hx in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &rll)) (height &rll)),
+                        (Ordered.maximum.specification (++ (height &rll)) (height &rll)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &rll))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (height &rll))) in |- *.
-                    leibniz (Comparable.maximum.idempotence (++ (++ (height &rll)))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (height &rll))) in |- *.
+                    leibniz (Ordered.maximum.idempotence (++ (++ (height &rll)))) in |- *.
                     ipso (disjoin (refl _), _).
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &rl) (++ (height &rr))), &e
+            (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &e
             |- t'.
           leibniz &t' in &t.
           ex &t quodlibet.
       * leibniz &e in &mx.
-        leibniz (Comparable.maximum.commutativity (height &rl) (++ (height &rl))) in &mx.
+        leibniz (Ordered.maximum.commutativity (height &rl) (++ (height &rl))) in &mx.
         leibniz
           (modus aequans
-            (Comparable.maximum.specification (++ (height &rl)) (height &rl)),
+            (Ordered.maximum.specification (++ (height &rl)) (height &rl)),
             (disjoin _, (Nat0.increment.order.extensivity (height &rl))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
         match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
         -- modus aequans
-            (Comparable.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
+            (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
             |- e'.
           leibniz &e in &e'.
           ex
@@ -3319,12 +3319,12 @@ Proof.
           simpl in |- *.
           leibniz &e in |- *.
           leibniz &mx2 in |- *.
-          leibniz (Comparable.maximum.idempotence (height &l)) in |- *.
-          leibniz (Comparable.maximum.idempotence (++ (height &l))) in |- *.
-          leibniz (Comparable.maximum.commutativity (height &l) (++ (height &l))) in |- *.
+          leibniz (Ordered.maximum.idempotence (height &l)) in |- *.
+          leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
+          leibniz (Ordered.maximum.commutativity (height &l) (++ (height &l))) in |- *.
           leibniz
             (modus aequans
-              (Comparable.maximum.specification (++ (height &l)) (height &l)),
+              (Ordered.maximum.specification (++ (height &l)) (height &l)),
               (disjoin _, (Nat0.increment.order.extensivity (height &l))))
             in |- *.
           ipso (disjoin (refl _), _).
@@ -3368,12 +3368,12 @@ Proof.
   simpl balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e.
     ipso (rotation.right.balance &l &a &r &ml &bl &br &e).
   - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Comparable.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e.
       ipso (rotation.left.balance &l &a &r &mr &bl &br &e).
     + lemma rel
@@ -3387,14 +3387,14 @@ Proof.
             * ipso (disjoin _, (disjoin _, &e)).
             * match &n3 with | e | e end.
               -- modus aequans
-                  (Comparable.comparison.equality.reflection
+                  (Ordered.comparison.equality.reflection
                     (height &l) (++ (++ (height &r)))),
                   &e
                   |- t.
                 leibniz &t in &t1.
                 ex &t1 quodlibet.
               -- modus aequans
-                  (Comparable.comparison.equality.reflection
+                  (Ordered.comparison.equality.reflection
                     (height &r) (++ (++ (height &l)))),
                   &e
                   |- t.
@@ -3470,7 +3470,7 @@ Proof.
   simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
@@ -3528,7 +3528,7 @@ Proof.
             quodlibet.
   - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Comparable.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
@@ -3571,10 +3571,10 @@ Proof.
           (* The right subtree is now two above the left: a rotation. *)
           ++ let proof gr := rotation.left.growth &l &a &r &mr &br &e2.
               leibniz &q in |- *.
-              leibniz (Comparable.maximum.commutativity &h (++ &h)) in |- *.
+              leibniz (Ordered.maximum.commutativity &h (++ &h)) in |- *.
               leibniz
                 (modus aequans
-                  (Comparable.maximum.specification (++ &h) &h),
+                  (Ordered.maximum.specification (++ &h) &h),
                   (disjoin _, (Nat0.increment.order.extensivity &h)))
                 in |- *.
               leibniz &q in &gr.
@@ -3590,13 +3590,13 @@ Proof.
         -- trans (symm &q), (symm &k) |- rx.
           leibniz &q in |- *.
           leibniz &rx in |- *.
-          leibniz (Comparable.maximum.commutativity (height &l) (++ (height &l))) in |- *.
+          leibniz (Ordered.maximum.commutativity (height &l) (++ (height &l))) in |- *.
           leibniz
             (modus aequans
-              (Comparable.maximum.specification (++ (height &l)) (height &l)),
+              (Ordered.maximum.specification (++ (height &l)) (height &l)),
               (disjoin _, (Nat0.increment.order.extensivity (height &l))))
             in |- *.
-          leibniz (Comparable.maximum.idempotence (++ (height &l))) in |- *.
+          leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
           ipso (disjoin (refl _), _).
       * match &rel' with | q | q end.
         -- match &g with | k | k end.
@@ -3604,10 +3604,10 @@ Proof.
               ipso (disjoin (refl _), _).
           ++ let proof xr := Nat0.increment.injectivity (trans &k, &q).
               leibniz &xr, &q in |- *.
-              leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
+              leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
               leibniz
                 (modus aequans
-                  (Comparable.maximum.specification (++ (height &r)) (height &r)),
+                  (Ordered.maximum.specification (++ (height &r)) (height &r)),
                   (disjoin _, (Nat0.increment.order.extensivity (height &r))))
                 in |- *.
               ipso (disjoin _, (refl _)).
@@ -3616,7 +3616,7 @@ Proof.
               ipso (disjoin (refl _), _).
           ++ leibniz (symm &k) in &q.
               modus aequans
-                (Comparable.comparison.equality.reflection (height &r) (++ (++ (height &l)))),
+                (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))),
                 &q
                 |- t.
               leibniz &t in &t2.
@@ -3637,7 +3637,7 @@ Proof.
   simpl Tree.Avl.balance in |- *.
   match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
-      (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
+      (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
     match &rel with | q | rel' end.
     + match &g with | k | k end.
@@ -3663,7 +3663,7 @@ Proof.
           leibniz &q in |- *.
           leibniz
             (modus aequans
-              (Comparable.maximum.specification (++ &h) &h),
+              (Ordered.maximum.specification (++ &h) &h),
               (disjoin _, (Nat0.increment.order.extensivity &h)))
             in |- *.
           leibniz &q in &gr.
@@ -3690,7 +3690,7 @@ Proof.
             quodlibet.
   - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
-        (Comparable.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
+        (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
       match &rel with | q | rel' end.
       * match &g with | k | k end.
@@ -3725,7 +3725,7 @@ Proof.
                 quodlibet.
           ++ leibniz (symm &k) in &q.
               modus aequans
-                (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))),
+                (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))),
                 &q
                 |- t.
               leibniz &t in &t1.
@@ -3755,10 +3755,10 @@ Proof.
           leibniz &ly in |- *.
           leibniz
             (modus aequans
-              (Comparable.maximum.specification (++ (height &r)) (height &r)),
+              (Ordered.maximum.specification (++ (height &r)) (height &r)),
               (disjoin _, (Nat0.increment.order.extensivity (height &r))))
             in |- *.
-          leibniz (Comparable.maximum.idempotence (++ (height &r))) in |- *.
+          leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
           ipso (disjoin (refl _), _).
       * match &rel' with | q | q end.
         -- match &g with | k | k end.
@@ -3766,7 +3766,7 @@ Proof.
               ipso (disjoin (refl _), _).
           ++ leibniz (symm &k) in &q.
               modus aequans
-                (Comparable.comparison.equality.reflection (height &l) (++ (++ (height &r)))),
+                (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))),
                 &q
                 |- t.
               leibniz &t in &t1.
@@ -3777,11 +3777,11 @@ Proof.
           ++ let proof yl := Nat0.increment.injectivity (trans &k, &q).
               leibniz &yl in |- *.
               leibniz &q in |- *.
-              leibniz (Comparable.maximum.idempotence (height &l)) in |- *.
-              leibniz (Comparable.maximum.commutativity (height &l) (++ (height &l))) in |- *.
+              leibniz (Ordered.maximum.idempotence (height &l)) in |- *.
+              leibniz (Ordered.maximum.commutativity (height &l) (++ (height &l))) in |- *.
               leibniz
                 (modus aequans
-                  (Comparable.maximum.specification (++ (height &l)) (height &l)),
+                  (Ordered.maximum.specification (++ (height &l)) (height &l)),
                   (disjoin _, (Nat0.increment.order.extensivity (height &l))))
                 in |- *.
               ipso (disjoin _, (refl _)).
@@ -3799,7 +3799,7 @@ Module insertion. (* insertion *)
 (* insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (b : A) (t : Avl A),
         Tree.Binary.Contains b (convert.into.tree (insert cmp a t))
         <-> b = a \/ Tree.Binary.Contains b (convert.into.tree t).
@@ -3851,7 +3851,7 @@ Proof.
       }
       ipso (Biconditional.transitivity &bm &shift).
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
-    + modus aequans (Comparable.comparison.equality.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.comparison.equality.specification &a &c), &k |- ac.
       simpl in |- *.
       divide et impera.
       * intro h.
@@ -3924,7 +3924,7 @@ Qed.
 (* insertion.preservation.order *)
 Theorem order
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (t : Avl A), Ordered lt t -> Ordered lt (insert cmp a t).
 Proof.
   intros A cmp lt C a t.
@@ -3943,7 +3943,7 @@ Proof.
     simpl in |- *.
     match (&cmp &a &b) with | | | end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
-    + modus aequans (Comparable.comparison.strict.specification &a &b), &c |- ab.
+    + modus aequans (Ordered.comparison.strict.specification &a &b), &c |- ab.
       modus ponens &IHl, &ordl |- kept.
       lemma each
         : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &cmp &a &l)) -> &lt x &b.
@@ -3972,12 +3972,12 @@ Proof.
       }
       ipso
         (balancing.order
-          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
           (insert &cmp &a &l) &b &r &on).
     + ipso &o.
     (* [a] goes into the right subtree, and is above [b] as all of it is. *)
     + modus aequans
-        (Comparable.comparison.strict.transposition.specification &a &b), &c |- ba.
+        (Ordered.comparison.strict.transposition.specification &a &b), &c |- ba.
       modus ponens &IHr, &ordr |- kept.
       lemma each
         : forall (x : &A), Tree.Binary.Contains x (convert.into.tree (insert &cmp &a &r)) -> &lt &b x.
@@ -4006,7 +4006,7 @@ Proof.
       }
       ipso
         (balancing.order
-          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
           &l &b (insert &cmp &a &r) &on).
 Qed.
 
@@ -4072,7 +4072,7 @@ Proof.
         simpl balance in |- *.
         match (Nat0.eq (height (insert &cmp &a &l)) (++ (++ (height &r)))) with | | end |- t1.
         -- modus aequans
-            (Comparable.comparison.equality.reflection
+            (Ordered.comparison.equality.reflection
               (height (insert &cmp &a &l)) (++ (++ (height &r)))),
             &t1
             |- e1.
@@ -4099,7 +4099,7 @@ Proof.
                 --- leibniz &q in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &r)) (height &r)),
+                        (Ordered.maximum.specification (++ (height &r)) (height &r)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &r))))
                       in |- *.
                     leibniz <- &e1 in |- *.
@@ -4127,7 +4127,7 @@ Proof.
                       quodlibet.
         -- match (Nat0.eq (height &r) (++ (++ (height (insert &cmp &a &l))))) with | | end |- t2.
           ++ modus aequans
-                (Comparable.comparison.equality.reflection
+                (Ordered.comparison.equality.reflection
                   (height &r) (++ (++ (height (insert &cmp &a &l))))),
                 &t2
                 |- e2.
@@ -4165,7 +4165,7 @@ Proof.
                           quodlibet.
                     +++ leibniz &q in &k.
                         modus aequans
-                          (Comparable.comparison.equality.reflection
+                          (Ordered.comparison.equality.reflection
                             (height (insert &cmp &a &l)) (++ (++ (height &r)))),
                           &k
                           |- t.
@@ -4197,10 +4197,10 @@ Proof.
                     leibniz &q in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &r)) (height &r)),
+                        (Ordered.maximum.specification (++ (height &r)) (height &r)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &r))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
+                    leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
                     ipso (disjoin _, (refl _)).
               ** match &rel' with | q | q end.
                 --- match &g with | k | k end.
@@ -4208,7 +4208,7 @@ Proof.
                         ipso (disjoin (refl _), _).
                     +++ leibniz &q in &k.
                         modus aequans
-                          (Comparable.comparison.equality.reflection
+                          (Ordered.comparison.equality.reflection
                             (height (insert &cmp &a &l)) (++ (++ (height &r)))),
                           &k
                           |- t.
@@ -4219,13 +4219,13 @@ Proof.
                         ipso (disjoin (refl _), _).
                     +++ leibniz &k in |- *.
                         leibniz &q in |- *.
-                        leibniz (Comparable.maximum.idempotence (++ (height &l))) in |- *.
+                        leibniz (Ordered.maximum.idempotence (++ (height &l))) in |- *.
                         leibniz
-                          (Comparable.maximum.commutativity (height &l) (++ (height &l)))
+                          (Ordered.maximum.commutativity (height &l) (++ (height &l)))
                           in |- *.
                         leibniz
                           (modus aequans
-                            (Comparable.maximum.specification (++ (height &l)) (height &l)),
+                            (Ordered.maximum.specification (++ (height &l)) (height &l)),
                             (disjoin _, (Nat0.increment.order.extensivity (height &l))))
                           in |- *.
                         ipso (disjoin (refl _), _).
@@ -4265,7 +4265,7 @@ Proof.
         simpl balance in |- *.
         match (Nat0.eq (height &l) (++ (++ (height (insert &cmp &a &r))))) with | | end |- t1.
         -- modus aequans
-            (Comparable.comparison.equality.reflection
+            (Ordered.comparison.equality.reflection
               (height &l) (++ (++ (height (insert &cmp &a &r))))),
             &t1
             |- e1.
@@ -4330,7 +4330,7 @@ Proof.
                       quodlibet.
         -- match (Nat0.eq (height (insert &cmp &a &r)) (++ (++ (height &l)))) with | | end |- t2.
           ++ modus aequans
-                (Comparable.comparison.equality.reflection
+                (Ordered.comparison.equality.reflection
                   (height (insert &cmp &a &r)) (++ (++ (height &l)))),
                 &t2
                 |- e2.
@@ -4383,11 +4383,11 @@ Proof.
                           quodlibet.
                     +++ leibniz &q in |- *.
                         leibniz
-                          (Comparable.maximum.commutativity (height &l) (++ (height &l)))
+                          (Ordered.maximum.commutativity (height &l) (++ (height &l)))
                           in |- *.
                         leibniz
                           (modus aequans
-                            (Comparable.maximum.specification (++ (height &l)) (height &l)),
+                            (Ordered.maximum.specification (++ (height &l)) (height &l)),
                             (disjoin _, (Nat0.increment.order.extensivity (height &l))))
                           in |- *.
                         leibniz <- &e2 in |- *.
@@ -4401,14 +4401,14 @@ Proof.
                 --- leibniz &k in |- *.
                     leibniz &q in |- *.
                     leibniz
-                      (Comparable.maximum.commutativity (height &r) (++ (height &r)))
+                      (Ordered.maximum.commutativity (height &r) (++ (height &r)))
                       in |- *.
                     leibniz
                       (modus aequans
-                        (Comparable.maximum.specification (++ (height &r)) (height &r)),
+                        (Ordered.maximum.specification (++ (height &r)) (height &r)),
                         (disjoin _, (Nat0.increment.order.extensivity (height &r))))
                       in |- *.
-                    leibniz (Comparable.maximum.idempotence (height &r)) in |- *.
+                    leibniz (Ordered.maximum.idempotence (height &r)) in |- *.
                     ipso (disjoin _, (refl _)).
               ** match &rel' with | q | q end.
                 --- match &g with | k | k end.
@@ -4416,10 +4416,10 @@ Proof.
                         ipso (disjoin (refl _), _).
                     +++ leibniz &k in |- *.
                         leibniz &q in |- *.
-                        leibniz (Comparable.maximum.idempotence (++ (height &r))) in |- *.
+                        leibniz (Ordered.maximum.idempotence (++ (height &r))) in |- *.
                         leibniz
                           (modus aequans
-                            (Comparable.maximum.specification (++ (height &r)) (height &r)),
+                            (Ordered.maximum.specification (++ (height &r)) (height &r)),
                             (disjoin _, (Nat0.increment.order.extensivity (height &r))))
                           in |- *.
                         ipso (disjoin (refl _), _).
@@ -4428,7 +4428,7 @@ Proof.
                         ipso (disjoin (refl _), _).
                     +++ leibniz &q in &k.
                         modus aequans
-                          (Comparable.comparison.equality.reflection
+                          (Ordered.comparison.equality.reflection
                             (height (insert &cmp &a &r)) (++ (++ (height &l)))),
                           &k
                           |- t.
@@ -5125,7 +5125,7 @@ Module removal. (* removal *)
 (* removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (b : A) (t : Avl A),
         Ordered lt t ->
         (Tree.Binary.Contains b (convert.into.tree (remove cmp a t))
@@ -5160,7 +5160,7 @@ Proof.
     simpl in |- *.
     match (&cmp &a &c) with | | | end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
-    + modus aequans (Comparable.comparison.strict.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.comparison.strict.specification &a &c), &k |- ac.
       let proof bm := balancing.membership (remove &cmp &a &l) &c &r &b.
       simpl node in &bm.
       simpl in &bm.
@@ -5186,7 +5186,7 @@ Proof.
                 intro ba.
                 leibniz <- &ba in &ac.
                 leibniz &e in &ac.
-                ex (Comparable.order.strict.irreflexivity &c &ac) quodlibet.
+                ex (Ordered.order.strict.irreflexivity &c &ac) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
             * lemma differs : ~ (&b = &a).
@@ -5195,7 +5195,7 @@ Proof.
                 intro ba.
                 let proof cb : &lt &c &b := &over &b &m.
                 leibniz &ba in &cb.
-                ex (Comparable.order.strict.asymmetry &a &c &ac &cb) quodlibet.
+                ex (Ordered.order.strict.asymmetry &a &c &ac &cb) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
         - intro h.
@@ -5207,7 +5207,7 @@ Proof.
       }
       ipso (Biconditional.transitivity &bm &shift).
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
-    + modus aequans (Comparable.comparison.equality.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.comparison.equality.specification &a &c), &k |- ac.
       let proof joined := joining.membership &l &r &b.
       divide et impera.
       * intro h.
@@ -5220,7 +5220,7 @@ Proof.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
             leibniz &ac in &bc.
-            ex (Comparable.order.strict.irreflexivity &c &bc) quodlibet.
+            ex (Ordered.order.strict.irreflexivity &c &bc) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         -- lemma differs : ~ (&b = &a).
@@ -5230,7 +5230,7 @@ Proof.
             let proof cb : &lt &c &b := &over &b &m.
             leibniz &ba in &cb.
             leibniz &ac in &cb.
-            ex (Comparable.order.strict.irreflexivity &c &cb) quodlibet.
+            ex (Ordered.order.strict.irreflexivity &c &cb) quodlibet.
           }
           ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -5243,7 +5243,7 @@ Proof.
           ++ ipso (modus aequans &joined, (disjoin _, &m)).
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
-        (Comparable.comparison.strict.transposition.specification &a &c), &k |- ca.
+        (Ordered.comparison.strict.transposition.specification &a &c), &k |- ca.
       let proof bm := balancing.membership &l &c (remove &cmp &a &r) &b.
       simpl node in &bm.
       simpl in &bm.
@@ -5265,7 +5265,7 @@ Proof.
               intro ba.
               let proof bc : &lt &b &c := &under &b &m.
               leibniz &ba in &bc.
-              ex (Comparable.order.strict.asymmetry &a &c &bc &ca) quodlibet.
+              ex (Ordered.order.strict.asymmetry &a &c &bc &ca) quodlibet.
             }
             ipso (conjoin (disjoin &m, _), &differs).
           + match &h' with | e | m end.
@@ -5275,7 +5275,7 @@ Proof.
                 intro ba.
                 leibniz <- &ba in &ca.
                 leibniz &e in &ca.
-                ex (Comparable.order.strict.irreflexivity &c &ca) quodlibet.
+                ex (Ordered.order.strict.irreflexivity &c &ca) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin &e, _)), &differs).
             * modus aequans &right, &m |- both.
@@ -5298,7 +5298,7 @@ Module preservation. (* removal.preservation *)
 (* removal.preservation.order *)
 Theorem order
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Comparable cmp lt ->
+      Ordered.T cmp lt ->
       forall (a : A) (t : Avl A), Ordered lt t -> Ordered lt (remove cmp a t).
 Proof.
   intros A cmp lt C a t.
@@ -5340,11 +5340,11 @@ Proof.
       }
       ipso
         (balancing.order
-          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
           (remove &cmp &a &l) &c &r &on).
     + ipso
         (joining.preservation.order
-          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
           &c &l &r &below &above &lower &upper).
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + modus ponens &IHr, &upper |- kept.
@@ -5373,7 +5373,7 @@ Proof.
       }
       ipso
         (balancing.order
-          (fun (x : &A) (y : &A) (z : &A) . Comparable.transitivity x y z)
+          (fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
           &l &c (remove &cmp &a &r) &on).
 Qed.
 
@@ -5925,7 +5925,7 @@ Proof.
         match &s3 with | er eh end.
         let proof ra : tester &a &a2 = true <-> &a = &a2 := Discernible.reflection &a &a2.
         let proof rh : Nat0.eq &h &h2 = true <-> &h = &h2
-          := Comparable.comparison.equality.reflection &h &h2.
+          := Ordered.comparison.equality.reflection &h &h2.
         leibniz
           (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
           in |- *.
@@ -5939,7 +5939,7 @@ Proof.
     + let proof ra : tester &a &a = true <-> &a = &a := Discernible.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof rh : Nat0.eq &h &h = true <-> &h = &h
-        := Comparable.comparison.equality.reflection &h &h.
+        := Ordered.comparison.equality.reflection &h &h.
       let proof th := modus aequans &rh, (Identity.reflexivity &h).
       let proof part3 := conjoin &IHr, &th.
       modus aequans

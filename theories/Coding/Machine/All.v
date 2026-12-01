@@ -28,7 +28,7 @@ From JW Require Export Core.All.
  * [Nat0] and [Integer] for the values read in unary, [Product] for the
  * carry, the borrow and the overflow, [Comparison] for [compare], [Numeral]
  * and [Option] for the literals, [List] for the bytes of a word, [Endian]
- * for the order they are laid out in, [Comparable] for the instance each
+ * for the order they are laid out in, [Ordered] for the instance each
  * integer's order is.
  *)
 From JW Require Export Types.Base.Bool.
@@ -43,7 +43,7 @@ From JW Require Export Types.Number.Binary.SignedBin.
 From JW Require Export Types.Number.Integer.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Comparable.
+From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Coding.Machine.Bit.
 From JW Require Export Coding.Machine.Byte.

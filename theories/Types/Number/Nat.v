@@ -17,8 +17,8 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Numeral.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -122,25 +122,25 @@ Fixpoint compare (m : Nat) (n : Nat) : Comparison :=
   end.
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Nat -> Nat -> Nat] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Nat -> Nat -> Nat] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Nat -> Nat -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -715,7 +715,7 @@ Qed.
 (* Trichotomy, "cut in three": for any [m] and [n], exactly one of
  * [m < n], [m = n], [n < m] holds. This theorem is the "at
  * least one" half; "at most one" is [order.strict.irreflexivity] with
- * [Comparable.order.strict.asymmetry].
+ * [Ordered.order.strict.asymmetry].
  *)
 (* order.strict.trichotomy *)
 Theorem trichotomy
@@ -1257,7 +1257,7 @@ Module right. (* comparison.maximum.right *)
 Lemma identity : forall (n : Nat), max n 1 = n.
 Proof.
   intros n.
-  simpl Comparable.max in |- *.
+  simpl Ordered.max in |- *.
   match (compare n 1) with | | | end |- c.
   - let proof lt := comparison.strict.forward.specification c.
     simpl ( _ < _ ) in lt.
@@ -1277,7 +1277,7 @@ Module left. (* comparison.maximum.left *)
 Lemma identity : forall (n : Nat), max 1 n = n.
 Proof.
   intros n.
-  simpl Comparable.max in |- *.
+  simpl Ordered.max in |- *.
   match n with | | n' end; simpl in |- *; quod idem est.
 Qed.
 
@@ -1526,11 +1526,11 @@ Instance Nat_less_than_well_founded
   : WellFounded (<)%n :=
   {| WellFounded.accessibility := Nat.order.strict.wellfoundedness |}.
 
-Instance Nat_comparable
-  : Comparable Nat.compare (<)%n :=
-  {| Comparable.transitivity  := @Nat.order.strict.transitivity
-   ; Comparable.specification := Nat.comparison.specification
-   ; Comparable.antisymmetry  := Nat.comparison.antisymmetry |}.
+Instance Nat_ordered
+  : Ordered Nat.compare (<)%n :=
+  {| Ordered.transitivity  := @Nat.order.strict.transitivity
+   ; Ordered.specification := Nat.comparison.specification
+   ; Ordered.antisymmetry  := Nat.comparison.antisymmetry |}.
 
 Instance Nat_add_semigroup
   : Semigroup Nat.add :=
@@ -1560,18 +1560,18 @@ Instance Nat_mul_commutative
 
 Instance Nat_min_semigroup
   : Semigroup Nat.min :=
-  {| Semigroup.associativity := Comparable.minimum.associativity |}.
+  {| Semigroup.associativity := Ordered.minimum.associativity |}.
 
 Instance Nat_max_monoid
   : Monoid Nat.max Nat.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Nat.comparison.maximum.identity |}.
 
 Instance Nat_min_commutative
   : Commutative Nat.min :=
-  {| Commutative.commutativity := Comparable.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
 
 Instance Nat_max_commutative
   : Commutative Nat.max :=
-  {| Commutative.commutativity := Comparable.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.maximum.commutativity |}.

@@ -14,8 +14,8 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -127,25 +127,25 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
 Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (code x) (code y).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Ascii -> Ascii -> Ascii] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Ascii -> Ascii -> Ascii] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Ascii -> Ascii -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -334,11 +334,11 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance Ascii_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 Module classification. (* classification *)
 
@@ -351,10 +351,10 @@ Lemma specification
       Bool.and (le low c) (le c high) = true <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
-  let proof h := Comparable.order.reflection (compare := compare) (lt := LessThan) &c &high.
+  let proof h := Ordered.order.reflection (compare := compare) (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
   match (le &low &c) with | | end |- el.
-  - let proof l := Comparable.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -363,7 +363,7 @@ Proof.
     + intro p.
       match &p with | _ q end.
       ipso (modus aequans &h, &q).
-  - let proof l := Comparable.order.reflection (compare := compare) (lt := LessThan) &low &c.
+  - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
       ex e quodlibet.
@@ -459,7 +459,7 @@ Proof.
   simpl Bool.or in |- *.
   match (eq &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s :=
-      Comparable.comparison.equality.reflection
+      Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
@@ -467,7 +467,7 @@ Proof.
     + intro d.
       quod idem est.
   - let proof s :=
-      Comparable.comparison.equality.reflection
+      Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).
     divide et impera.
     + intro t.
@@ -662,4 +662,4 @@ Bind Scope jw_ascii_scope with Ascii.T.
 (* Declared inside [Module Ascii], whose proofs use it; an instance declared
  * there is dropped at the module's [End], so it is announced again here.
  *)
-Existing Instance Ascii.comparable.
+Existing Instance Ascii.Ascii_ordered.

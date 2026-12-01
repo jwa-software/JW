@@ -29,8 +29,8 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -1536,12 +1536,12 @@ Proof.
       + match (Utf8Str.eq &name (Product.first &p)) with | | end |- q.
         * let proof q'
             := modus aequans
-                (Comparable.comparison.equality.reflection &name (Product.first &p)), &q.
+                (Ordered.comparison.equality.reflection &name (Product.first &p)), &q.
           leibniz &q' in |- *.
           ipso (Map.Sorted.insertion.retrieval (Product.first &p) (Product.second &p) &m0).
         * let proof ne
             := modus aequans
-                (Comparable.comparison.equality.refutation &name (Product.first &p)), &q.
+                (Ordered.comparison.equality.refutation &name (Product.first &p)), &q.
           ipso
             (Map.Sorted.insertion.independence
               &name (Product.first &p) (Product.second &p) &m0 &ne).
@@ -1686,9 +1686,9 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rm : SignedBin.eq &mantissa &mantissa' = true <-> &mantissa = &mantissa'
-        := Comparable.comparison.equality.reflection &mantissa &mantissa'.
+        := Ordered.comparison.equality.reflection &mantissa &mantissa'.
       let proof rx : SignedBin.eq &exponent &exponent' = true <-> &exponent = &exponent'
-        := Comparable.comparison.equality.reflection &exponent &exponent'.
+        := Ordered.comparison.equality.reflection &exponent &exponent'.
       match (SignedBin.eq &mantissa &mantissa') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
@@ -1717,7 +1717,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rs : Utf8Str.eq &s &s' = true <-> &s = &s'
-        := Comparable.comparison.equality.reflection &s &s'.
+        := Ordered.comparison.equality.reflection &s &s'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &rs, &e) in |- *.
@@ -1761,7 +1761,7 @@ Proof.
                       test (Product.second p) k = true <-> Product.second p = k) .
               Product.test.local.reflection (Utf8Str.eq, test)%prod p
                 (fun (n : Utf8Str) .
-                  Comparable.comparison.equality.reflection (Product.first p) n)
+                  Ordered.comparison.equality.reflection (Product.first p) n)
                 h)
             &all).
       }

@@ -21,7 +21,7 @@ From JW Require Export Core.All.
  * from a string literal and a list of characters, [Nat0] for a length,
  * [U8] and [U32] for a character's code, [Comparison] for a comparison, [Bool]
  * for a character class, [Assert] for the proof a [Utf8] character carries
- * and [Comparable] for the instance an order is.
+ * and [Ordered] for the instance an order is.
  *)
 From JW Require Export Coding.Machine.Byte.
 From JW Require Export Coding.Machine.Unsigned.U32.
@@ -32,7 +32,7 @@ From JW Require Export Types.Collection.List.
 From JW Require Export Types.Former.Assert.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Comparable.
+From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Coding.Text.Ascii.
 From JW Require Export Coding.Text.AsciiStr.

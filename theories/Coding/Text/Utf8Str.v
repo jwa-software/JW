@@ -19,8 +19,8 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -231,25 +231,25 @@ Notation "'(<=)'" := LessOrEqual (only parsing)
   : jw_utf8_str_scope.
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Utf8Str -> Utf8Str -> Utf8Str] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Utf8Str -> Utf8Str -> Utf8Str] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -812,7 +812,7 @@ Proof.
   intros s t u h1 h2.
   simpl LessThan in &h1, &h2 |- *.
   ipso
-    (List.comparison.transitivity Utf8.comparable
+    (List.comparison.transitivity Utf8.Utf8_ordered
       (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
@@ -831,7 +831,7 @@ Proof.
   match &s with | introduction l end.
   match &t with | introduction m end.
   simpl compare, LessThan, convert.into.list in |- *.
-  let proof x := List.comparison.specification Utf8.comparable &l &m.
+  let proof x := List.comparison.specification Utf8.Utf8_ordered &l &m.
   match &x with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -850,16 +850,16 @@ Theorem antisymmetry
 Proof.
   intros s t.
   simpl compare in |- *.
-  ipso (List.comparison.antisymmetry Utf8.comparable (convert.into.list &s) (convert.into.list &t)).
+  ipso (List.comparison.antisymmetry Utf8.Utf8_ordered (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare LessThan :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance Utf8Str_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End Utf8Str. (* Utf8Str *)
 
@@ -884,7 +884,7 @@ Bind Scope jw_utf8_str_scope with Utf8Str.T.
 (* Declared inside [Module Utf8Str]; an instance declared there is dropped
  * at the module's [End], so it is announced again here.
  *)
-Existing Instance Utf8Str.comparable.
+Existing Instance Utf8Str.Utf8Str_ordered.
 
 Instance Utf8Str_concat_monoid
   : Monoid Utf8Str.concat Utf8Str.empty :=

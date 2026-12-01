@@ -11,8 +11,8 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Collection.Tree.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -50,11 +50,11 @@ Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
  * order, so [insert] takes that fact as an instance.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> A -> Sorted cmp -> Sorted cmp]
+ *   Ordered cmp lt -> A -> Sorted cmp -> Sorted cmp]
  *)
 Definition insert
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp) .
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp) .
   match s with
   | Menge.Sorted.introduction t p =>
       Menge.Sorted.introduction
@@ -74,11 +74,11 @@ Definition insert
  * [insert] does.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> A -> Sorted cmp -> Sorted cmp]
+ *   Ordered cmp lt -> A -> Sorted cmp -> Sorted cmp]
  *)
 Definition remove
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp) .
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp) .
   match s with
   | Menge.Sorted.introduction t p =>
       Menge.Sorted.introduction
@@ -117,11 +117,11 @@ Module from. (* convert.from *)
  * is held once.
  *)
 (* [forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop},
- *   Comparable cmp lt -> List A -> Sorted cmp]
+ *   Ordered cmp lt -> List A -> Sorted cmp]
  *)
 Definition list
   := fun {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (l : List A) .
+      {C : Ordered cmp lt} (l : List A) .
   List.fold_left (fun (s : Sorted cmp) (a : A) . insert a s) (empty cmp) l.
 
 End from. (* convert.from *)
@@ -150,36 +150,36 @@ Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B
 
 (* The elements that pass [p], gathered into a set of their own. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> (A -> Bool) -> Sorted cmp -> Sorted cmp]
+ *   Ordered cmp lt -> (A -> Bool) -> Sorted cmp -> Sorted cmp]
  *)
 Definition filter
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (p : A -> Bool) (s : Sorted cmp) .
+      {C : Ordered cmp lt} (p : A -> Bool) (s : Sorted cmp) .
   convert.from.list cmp (List.filter p (convert.into.list s)).
 
 (* The elements of [t] inserted into [s] one by one. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
  *)
 Definition union
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
   fold (fun (u : Sorted cmp) (a : A) . insert a u) s t.
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
  *)
 Definition intersection
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
   filter (fun (a : A) . contains a t) s.
 
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
- *   Comparable cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
  *)
 Definition difference
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
   filter (fun (a : A) . Bool.negate (contains a t)) s.
 
 (* Whether every element of [s] is in [t], asked of the elements in order;
@@ -225,7 +225,7 @@ Module insertion. (* insertion *)
 (* insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (b : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (b : A) (s : Sorted cmp),
       contains b (insert a s) = true <-> b = a \/ contains b s = true.
 Proof.
   intros A cmp lt C a b s.
@@ -267,7 +267,7 @@ Module iteration. (* insertion.iteration *)
 (* insertion.iteration.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s0 : Sorted cmp) (k : List A),
+      {C : Ordered cmp lt} (a : A) (s0 : Sorted cmp) (k : List A),
       contains a (List.fold_left (fun (u : Sorted cmp) (b : A) . insert b u) s0 k) = true
       <-> contains a s0 = true \/ (k contains_member a)%list.
 Proof.
@@ -321,7 +321,7 @@ Module size. (* insertion.size *)
 (* insertion.size.growth *)
 Theorem growth
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
       contains a s = false -> size (insert a s) = (++ (size s))%n0.
 Proof.
   intros A cmp lt C a s.
@@ -333,7 +333,7 @@ Qed.
 (* insertion.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
       contains a s = true -> size (insert a s) = size s.
 Proof.
   intros A cmp lt C a s.
@@ -355,7 +355,7 @@ Module removal. (* removal *)
 (* removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (b : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (b : A) (s : Sorted cmp),
       contains b (remove a s) = true <-> contains b s = true /\ ~ (b = a).
 Proof.
   intros A cmp lt C a b s.
@@ -391,7 +391,7 @@ Module size. (* removal.size *)
 (* removal.size.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
       contains a s = true -> (++ (size (remove a s)))%n0 = size s.
 Proof.
   intros A cmp lt C a s.
@@ -403,7 +403,7 @@ Qed.
 (* removal.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
       contains a s = false -> size (remove a s) = size s.
 Proof.
   intros A cmp lt C a s.
@@ -450,7 +450,7 @@ Qed.
 (* conversion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
       contains a s = true <-> (convert.into.list s contains_member a)%list.
 Proof.
   intros A cmp lt C a s.
@@ -468,7 +468,7 @@ Module list. (* conversion.list *)
 (* conversion.list.emptiness *)
 Theorem emptiness
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
-      {C : Comparable cmp lt},
+      {C : Ordered cmp lt},
       @convert.from.list A cmp lt C []%list = empty cmp.
 Proof.
   intros A cmp lt C.
@@ -481,7 +481,7 @@ Qed.
 (* conversion.list.appending *)
 Theorem appending
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (l : List A) (a : A),
+      {C : Ordered cmp lt} (l : List A) (a : A),
       convert.from.list cmp (List.append l a) = insert a (convert.from.list cmp l).
 Proof.
   intros A cmp lt C l a.
@@ -499,7 +499,7 @@ Qed.
 (* conversion.list.membership *)
 Theorem membership
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (a : A) (l : List A),
+      {C : Ordered cmp lt} (a : A) (l : List A),
       contains a (convert.from.list cmp l) = true <-> (l contains_member a)%list.
 Proof.
   intros A cmp lt C a l.
@@ -525,7 +525,7 @@ Module filtering. (* filtering *)
 (* filtering.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (p : A -> Bool) (b : A) (s : Sorted cmp),
+      {C : Ordered cmp lt} (p : A -> Bool) (b : A) (s : Sorted cmp),
       contains b (filter p s) = true <-> contains b s = true /\ p b = true.
 Proof.
   intros A cmp lt C p b s.
@@ -554,7 +554,7 @@ Module size. (* filtering.size *)
 (* filtering.size.bound *)
 Theorem bound
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (p : A -> Bool) (s : Sorted cmp),
+      {C : Ordered cmp lt} (p : A -> Bool) (s : Sorted cmp),
       (size (filter p s) <= size s)%n0.
 Proof.
   intros A cmp lt C p s.
@@ -567,7 +567,7 @@ Proof.
     match &k with | | b k' by IH end per List.induction.
     - intro s0.
       simpl in |- *.
-      ipso (Comparable.order.reflexivity (size &s0)).
+      ipso (Ordered.order.reflexivity (size &s0)).
     - intro s0.
       lemma step
         : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
@@ -582,10 +582,10 @@ Proof.
         match (contains &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso
-            (Comparable.order.strict.weakening _ _
+            (Ordered.order.strict.weakening _ _
               (Nat0.increment.order.extensivity (size &s0))).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
-          ipso (Comparable.order.reflexivity _).
+          ipso (Ordered.order.reflexivity _).
       }
       let proof i := &IH (insert &b &s0).
       let proof shift := Nat0.addition.order.monotonicity (|| &k' ||)%list _ _ &grow.
@@ -600,7 +600,7 @@ Proof.
           in |- *.
         quod idem est.
       }
-      let proof chain := Comparable.order.transitivity _ _ _ &i &shift.
+      let proof chain := Ordered.order.transitivity _ _ _ &i &shift.
       leibniz &same in &chain.
       ipso &chain.
   }
@@ -610,7 +610,7 @@ Proof.
     intro l.
     match &l with | | a l' by IH end per List.induction.
     - simpl in |- *.
-      ipso (Comparable.order.reflexivity _).
+      ipso (Ordered.order.reflexivity _).
     - simpl in |- *.
       match (&p &a) with | | end |- c.
       + simpl in |- *.
@@ -620,8 +620,8 @@ Proof.
           in |- *.
         ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
       + ipso
-          (Comparable.order.transitivity _ _ _ &IH
-            (Comparable.order.strict.weakening _ _
+          (Ordered.order.transitivity _ _ _ &IH
+            (Ordered.order.strict.weakening _ _
               (Nat0.increment.order.extensivity (|| &l' ||)%list))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
@@ -636,7 +636,7 @@ Proof.
   leibniz &r in &l1.
   let proof l2 := &kept (convert.into.list &s).
   leibniz (conversion.size &s) in &l2.
-  ipso (Comparable.order.transitivity _ _ _ &l1 &l2).
+  ipso (Ordered.order.transitivity _ _ _ &l1 &l2).
 Qed.
 
 End size. (* filtering.size *)
@@ -648,7 +648,7 @@ Module union. (* union *)
 (* union.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
+      {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
       contains b (union s t) = true <-> contains b s = true \/ contains b t = true.
 Proof.
   intros A cmp lt C b s t.
@@ -672,7 +672,7 @@ Module size. (* union.size *)
 (* union.size.extensivity *)
 Theorem extensivity
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp),
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
       (size s <= size (union s t))%n0.
 Proof.
   intros A cmp lt C s t.
@@ -684,7 +684,7 @@ Proof.
     match &k with | | b k' by IH end per List.induction.
     - intro s0.
       simpl in |- *.
-      ipso (Comparable.order.reflexivity (size &s0)).
+      ipso (Ordered.order.reflexivity (size &s0)).
     - intro s0.
       lemma step
         : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
@@ -698,13 +698,13 @@ Proof.
       {
         match (contains &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
-          ipso (Comparable.order.reflexivity _).
+          ipso (Ordered.order.reflexivity _).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso
-            (Comparable.order.strict.weakening _ _
+            (Ordered.order.strict.weakening _ _
               (Nat0.increment.order.extensivity (size &s0))).
       }
-      ipso (Comparable.order.transitivity _ _ _ &grow (&IH (insert &b &s0))).
+      ipso (Ordered.order.transitivity _ _ _ &grow (&IH (insert &b &s0))).
   }
   ipso (&general (convert.into.list &t) &s).
 Qed.
@@ -718,7 +718,7 @@ Module intersection. (* intersection *)
 (* intersection.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
+      {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
       contains b (intersection s t) = true <-> contains b s = true /\ contains b t = true.
 Proof.
   intros A cmp lt C b s t.
@@ -730,7 +730,7 @@ Module size. (* intersection.size *)
 (* intersection.size.bound *)
 Theorem bound
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp),
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
       (size (intersection s t) <= size s)%n0.
 Proof.
   intros A cmp lt C s t.
@@ -746,7 +746,7 @@ Module difference. (* difference *)
 (* difference.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
+      {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
       contains b (difference s t) = true <-> contains b s = true /\ contains b t = false.
 Proof.
   intros A cmp lt C b s t.
@@ -789,7 +789,7 @@ Module inclusion. (* inclusion *)
 (* inclusion.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
-      {C : Comparable cmp lt} (s : Sorted cmp) (t : Sorted cmp),
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
       includes s t = true <-> (forall (x : A), contains x s = true -> contains x t = true).
 Proof.
   intros A cmp lt C s t.

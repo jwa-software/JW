@@ -18,8 +18,8 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -87,7 +87,7 @@ Definition days_in_month := fun (y : Year) (m : Month) .
 (* A day is a Bin which is never 0, so the only check is the length of its month. *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition is_valid := fun (y : Year) (m : Month) (d : Day) .
-  Comparable.le Bin.compare d (days_in_month y m).
+  Ordered.le Bin.compare d (days_in_month y m).
 
 (* The year, the month and the day of the month, with the proof that the
  * month has that day, so no other value can be built.
@@ -342,25 +342,25 @@ Definition compare := fun (x1 : Date) (x2 : Date) .
   end.
 
 (* [Date -> Date -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Date -> Date -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Date -> Date -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Date -> Date -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Date -> Date -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Date -> Date -> Date] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Date -> Date -> Date] *)
-Abbreviation max := (Comparable.max compare).
+Abbreviation max := (Ordered.max compare).
 
 (* [Date -> Date -> Bool] *)
 Abbreviation equivalent := Discernible.equivalent.
@@ -515,18 +515,18 @@ Theorem boundedness
   : forall (y : Year) (m : Month), 28 <= days_in_month y m /\ days_in_month y m <= 31.
 Proof.
   intros y m.
-  lemma lower : Comparable.le Bin.compare 28 (days_in_month y m) = true.
+  lemma lower : Ordered.le Bin.compare 28 (days_in_month y m) = true.
   {
-    simpl days_in_month, Comparable.le, Bin.compare in |- *.
+    simpl days_in_month, Ordered.le, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
       end; simpl in |- *; quod idem est.
   }
-  lemma upper : Comparable.le Bin.compare (days_in_month y m) 31 = true.
+  lemma upper : Ordered.le Bin.compare (days_in_month y m) 31 = true.
   {
-    simpl days_in_month, Comparable.le, Bin.compare in |- *.
+    simpl days_in_month, Ordered.le, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -534,8 +534,8 @@ Proof.
       end; simpl in |- *; quod idem est.
   }
   divide et impera.
-  - ipso (modus aequans (Comparable.order.reflection 28 (days_in_month &y &m)), &lower).
-  - ipso (modus aequans (Comparable.order.reflection (days_in_month &y &m) 31), &upper).
+  - ipso (modus aequans (Ordered.order.reflection 28 (days_in_month &y &m)), &lower).
+  - ipso (modus aequans (Ordered.order.reflection (days_in_month &y &m) 31), &upper).
 Qed.
 
 End length. (* month.length *)
@@ -597,11 +597,11 @@ Theorem boundedness
 Proof.
   intros y m.
   lemma facto
-    : Comparable.le Bin0.compare
+    : Ordered.le Bin0.compare
         (days_before_month y m + days_in_month y m) (days_in_year y)
       = true.
   {
-    simpl days_before_month, days_in_month, days_in_year, Comparable.le, Bin0.compare
+    simpl days_before_month, days_in_month, days_in_year, Ordered.le, Bin0.compare
       in |- *.
     match (is_leap &y) with | | end;
       match &m with
@@ -610,7 +610,7 @@ Proof.
       end; simpl in |- *; quod idem est.
   }
   ipso (modus aequans
-          (Comparable.order.reflection
+          (Ordered.order.reflection
             (days_before_month &y &m + days_in_month &y &m) (days_in_year &y)),
           &facto).
 Qed.
@@ -629,7 +629,7 @@ Proof.
   lemma facto
     : match Month.compare m1 m2 with
       | Comparison.Lt =>
-          Comparable.le Bin0.compare
+          Ordered.le Bin0.compare
             (days_before_month y m1 + days_in_month y m1) (days_before_month y m2)
       | Comparison.Eq => true
       | Comparison.Gt => true
@@ -637,7 +637,7 @@ Proof.
       = true.
   {
     simpl Month.compare in |- *.
-    simpl days_before_month, days_in_month, Bin.compare, Comparable.le, Bin0.compare
+    simpl days_before_month, days_in_month, Bin.compare, Ordered.le, Bin0.compare
       in |- *.
     match (is_leap &y) with | | end;
       match &m1 with
@@ -651,7 +651,7 @@ Proof.
   }
   leibniz &h in &facto.
   ipso (modus aequans
-          (Comparable.order.reflection
+          (Ordered.order.reflection
             (days_before_month &y &m1 + days_in_month &y &m1) (days_before_month &y &m2)),
           &facto).
 Qed.
@@ -664,7 +664,7 @@ Proof.
   intros y m.
   lemma facto : is_valid y m 1 = true.
   {
-    simpl is_valid, days_in_month, Comparable.le, Bin.compare in |- *.
+    simpl is_valid, days_in_month, Ordered.le, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -680,7 +680,7 @@ Proof.
   intros y m.
   lemma facto : is_valid y m (days_in_month y m) = true.
   {
-    simpl is_valid, days_in_month, Comparable.le, Bin.compare in |- *.
+    simpl is_valid, days_in_month, Ordered.le, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -698,10 +698,10 @@ Theorem clamping
 Proof.
   intros y m n.
   let proof below :=
-    @Comparable.minimum.right.projection _ Bin.compare Bin.LessThan _ &n (days_in_month &y &m).
+    @Ordered.minimum.right.projection _ Bin.compare Bin.LessThan _ &n (days_in_month &y &m).
   let proof checked :=
     modus aequans
-      (Comparable.order.reflection (Bin.min &n (days_in_month &y &m)) (days_in_month &y &m)),
+      (Ordered.order.reflection (Bin.min &n (days_in_month &y &m)) (days_in_month &y &m)),
       &below.
   simpl is_valid in |- *.
   ipso (modus aequans (Assert.specification _), &checked).
@@ -723,12 +723,12 @@ Proof.
   lemma pin : forall (k : Bin0), r < k + 1 -> r = k \/ r < k.
   {
     intros k h.
-    match (Comparable.order.strict.trichotomy r k) with | smaller | rest end.
+    match (Ordered.order.strict.trichotomy r k) with | smaller | rest end.
     - ipso (disjoin _, &smaller).
     - match &rest with | same | greater end.
       + ipso (disjoin &same, _).
       + let proof after := Bin0.order.succession &k &r &greater.
-        let proof loop := Comparable.order.mixed.left.transitivity &after &h.
+        let proof loop := Ordered.order.mixed.left.transitivity &after &h.
         ex (Bin0.order.strict.irreflexivity (&k + 1) &loop) quodlibet.
   }
   simpl (~ _) in |- *.
@@ -1110,7 +1110,7 @@ Proof.
       simpl days_in_year, days_in_leap_year, days_in_common_year, is_leap in |- *.
       simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
       leibniz &y4, &y100, &y400 in |- *.
-      simpl Comparable.eq, Bin0.compare in |- *.
+      simpl Ordered.eq, Bin0.compare in |- *.
       simpl in |- *.
       simpl Bin.add in |- *.
       simpl in |- *.
@@ -1198,7 +1198,7 @@ Proof.
         simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
         leibniz &y4, &y100, &y400 in |- *.
         match (n %. 400) with | | p end;
-          simpl Comparable.eq, Bin0.compare in |- *; simpl in |- *; quod idem est.
+          simpl Ordered.eq, Bin0.compare in |- *; simpl in |- *; quod idem est.
       }
       leibniz &q100, &r100, &r2, &length in |- *.
       leibniz &zero_by_four, &zero_mod_four, &last_by_four, &last_mod_four in |- *.
@@ -1283,7 +1283,7 @@ Proof.
           simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
           leibniz &y4, &y100 in |- *.
           match (n %. 100) with | | p end;
-            simpl Comparable.eq, Bin0.compare in |- *; simpl in |- *;
+            simpl Ordered.eq, Bin0.compare in |- *; simpl in |- *;
             simpl Bin.add in |- *; simpl in |- *; quod idem est.
         }
         leibniz &q4, &r4, &r3, &length in |- *.
@@ -1340,7 +1340,7 @@ Proof.
           simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
           leibniz &y4 in |- *.
           match (n %. 4) with | | p end;
-            simpl Comparable.eq, Bin0.compare in |- *; simpl in |- *; quod idem est.
+            simpl Ordered.eq, Bin0.compare in |- *; simpl in |- *; quod idem est.
         }
         leibniz &q4, &r4, &length in |- *.
         match (Bin0.multiplication.distributivity.over.addition
@@ -1421,7 +1421,7 @@ Proof.
         <= days_before_year ((y + Bin.convert.from.nat n') + 1)%b.
     {
       leibniz (year.succession (&y + Bin.convert.from.nat &n')%b) in |- *.
-      ipso (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+      ipso (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
               (days_before_year &y + days_in_year &y)
               (days_before_year (&y + Bin.convert.from.nat &n')%b)
               (days_before_year (&y + Bin.convert.from.nat &n')%b
@@ -1459,11 +1459,11 @@ Proof.
     match &h with | k e end.
     let proof m := year.monotonicity &a &k.
     leibniz <- (year.succession &a), &e in &m.
-    let proof f := Comparable.order.mixed.right.transitivity &ua &m.
-    let proof g := Comparable.order.mixed.right.transitivity &f &lb.
+    let proof f := Ordered.order.mixed.right.transitivity &ua &m.
+    let proof g := Ordered.order.mixed.right.transitivity &f &lb.
     ex (Bin0.order.strict.irreflexivity &n &g) quodlibet.
   }
-  match (Comparable.order.strict.trichotomy &y1 &y2) with | smaller | rest end.
+  match (Ordered.order.strict.trichotomy &y1 &y2) with | smaller | rest end.
   - ex (&apart &y1 &y2 &u1 &l2 &smaller) quodlibet.
   - match &rest with | same | greater end.
     + ipso &same.
@@ -1495,13 +1495,13 @@ Proof.
   {
     intros m after before.
     ipso (conjoin
-            (modus aequans (Comparable.order.reflection (days_before_month &y &m) &days), &after),
+            (modus aequans (Ordered.order.reflection (days_before_month &y &m) &days), &after),
             &before).
   }
   lemma below : forall (x : Bin0), Bin0.le x days = false -> days < x.
   {
     intros x f.
-    match (Comparable.order.strict.trichotomy days x) with | smaller | rest end.
+    match (Ordered.order.strict.trichotomy days x) with | smaller | rest end.
     - ipso &smaller.
     - lemma reached : x <= days.
       {
@@ -1509,13 +1509,13 @@ Proof.
         - ipso (disjoin (symm &same), _).
         - ipso (disjoin _, &greater).
       }
-      let proof t := modus aequans (Comparable.order.reflection &x &days), &reached.
+      let proof t := modus aequans (Ordered.order.reflection &x &days), &reached.
       leibniz &f in &t.
       ex &t quodlibet.
   }
   lemma first : Bin0.le (days_before_month y Month.January) days = true.
   {
-    simpl days_before_month, Comparable.le, Bin0.compare in |- *.
+    simpl days_before_month, Ordered.le, Bin0.compare in |- *.
     match &days with | | p end; quod idem est.
   }
   lemma last : days < days_before_month y Month.December + days_in_month y Month.December.
@@ -1610,7 +1610,7 @@ Proof.
     leibniz <- (Bin0.successor.specification &s) in &fits.
     let proof checked :=
       modus aequans
-        (Comparable.order.reflection (Bin0.Positive (Bin0.successor &s)) (Bin0.Positive &k)),
+        (Ordered.order.reflection (Bin0.Positive (Bin0.successor &s)) (Bin0.Positive &k)),
         &fits.
     ipso (modus aequans (Assert.specification _), &checked).
   }
@@ -1625,7 +1625,7 @@ Module ordinal. (* calendar.ordinal *)
 (* calendar.ordinal.validity *)
 Theorem validity
   : forall (y : Year) (d : Day),
-      Assert (Comparable.le Bin.compare d (days_in_year y))
+      Assert (Ordered.le Bin.compare d (days_in_year y))
       -> Assert
           (is_valid y
               (month_after_days y (Bin0.saturating_sub d 1))
@@ -1633,7 +1633,7 @@ Theorem validity
 Proof.
   intros y d a.
   let proof t := modus aequans (Assert.specification _), &a.
-  let proof b := modus aequans (Comparable.order.reflection &d (days_in_year &y)), &t.
+  let proof b := modus aequans (Ordered.order.reflection &d (days_in_year &y)), &t.
   lemma within : (d : Bin0) <= days_in_year y.
   {
     match &b with | e | s end.
@@ -1654,7 +1654,7 @@ Proof.
     ipso (year.antecedence.restoration &d).
   }
   ipso (calendar.validity &y (Bin0.saturating_sub d 1)
-          (@Comparable.order.mixed.right.transitivity _ Bin0.compare Bin0.LessThan _
+          (@Ordered.order.mixed.right.transitivity _ Bin0.compare Bin0.LessThan _
             (Bin0.saturating_sub d 1) (Bin0.Positive &d) (Bin0.Positive (days_in_year &y))
             &earlier &within)).
 Qed.
@@ -1673,7 +1673,7 @@ Proof.
   intros y m d a.
   simpl is_valid in &a.
   let proof t := modus aequans (Assert.specification _), &a.
-  let proof b := modus aequans (Comparable.order.reflection &d (days_in_month &y &m)), &t.
+  let proof b := modus aequans (Ordered.order.reflection &d (days_in_month &y &m)), &t.
   lemma fits : (d : Bin0) <= days_in_month y m.
   {
     match &b with | e | s end.
@@ -1705,12 +1705,12 @@ Proof.
   {
     ipso (Bin0.addition.order.strict.monotonicity &c &s &c (days_in_month &y &m)
             (disjoin (refl &c), _)
-            (@Comparable.order.mixed.right.transitivity _ Bin0.compare Bin0.LessThan _
+            (@Ordered.order.mixed.right.transitivity _ Bin0.compare Bin0.LessThan _
               &s (Bin0.Positive &d) (Bin0.Positive (days_in_month &y &m)) &earlier &fits)).
   }
   lemma inside : c + s < days_in_year y.
   {
-    ipso (@Comparable.order.mixed.right.transitivity _ Bin0.compare Bin0.LessThan _
+    ipso (@Ordered.order.mixed.right.transitivity _ Bin0.compare Bin0.LessThan _
             (&c + &s) (&c + days_in_month &y &m) (Bin0.Positive (days_in_year &y))
             &upper (month.boundedness &y &m)).
   }
@@ -1720,12 +1720,12 @@ Proof.
     match (Month.compare &m (month_after_days &y (&c + &s))) with | | | end |- order.
     - let proof through := month.monotonicity &y &m (month_after_days &y (&c + &s)) &order.
       let proof reached :=
-        @Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+        @Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
           (days_before_month &y &m + days_in_month &y &m)
           (days_before_month &y (month_after_days &y (&c + &s)))
           (&c + &s)
           &through &started.
-      let proof loop := Comparable.order.mixed.left.transitivity &reached &upper.
+      let proof loop := Ordered.order.mixed.left.transitivity &reached &upper.
       ex (Bin0.order.strict.irreflexivity (&c + days_in_month &y &m) &loop) quodlibet.
     - match (Month.comparison.specification &m (month_after_days &y (&c + &s)))
         with | _ equality end.
@@ -1739,12 +1739,12 @@ Proof.
       }
       let proof through := month.monotonicity &y (month_after_days &y (&c + &s)) &m &reversed.
       let proof reached :=
-        @Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+        @Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
           (days_before_month &y (month_after_days &y (&c + &s))
             + days_in_month &y (month_after_days &y (&c + &s)))
           &c (&c + &s)
           &through &lower.
-      let proof loop := Comparable.order.mixed.left.transitivity &reached &before.
+      let proof loop := Ordered.order.mixed.left.transitivity &reached &before.
       ex (Bin0.order.strict.irreflexivity
             (days_before_month &y (month_after_days &y (&c + &s))
               + days_in_month &y (month_after_days &y (&c + &s)))
@@ -1836,16 +1836,16 @@ Proof.
   lemma discreteness : forall (x : Bin0) (y : Bin0), x < y + 1 -> x <= y.
   {
     intros x y g.
-    match (Comparable.order.strict.trichotomy x y) with | smaller | rest end.
+    match (Ordered.order.strict.trichotomy x y) with | smaller | rest end.
     - ipso (disjoin _, &smaller).
     - match &rest with | same | greater end.
       + ipso (disjoin &same, _).
       + let proof after := Bin0.order.succession &y &x &greater.
-        let proof loop := Comparable.order.mixed.left.transitivity &after &g.
+        let proof loop := Ordered.order.mixed.left.transitivity &after &g.
         ex (Bin0.order.strict.irreflexivity (&y + 1) &loop) quodlibet.
   }
   simpl div_clamped_at_3 in |- *.
-  simpl Product.first, Product.second, Comparable.min in |- *.
+  simpl Product.first, Product.second, Ordered.min in |- *.
   match (Bin0.division.specification r d) with | reconstruction bounded end.
   lemma swapped : r = (r %. d) + ((r /. d) * d).
   {
@@ -1900,9 +1900,9 @@ Proof.
     }
     lemma equal : r = 4 * d.
     {
-      ipso (@Comparable.order.antisymmetry _ Bin0.compare Bin0.LessThan _ r (4 * d)
+      ipso (@Ordered.order.antisymmetry _ Bin0.compare Bin0.LessThan _ r (4 * d)
               (&discreteness r (4 * d) &h)
-              (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+              (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
                 (4 * d) ((r /. d) * d) r &scaled &widened)).
     }
     lemma split : 4 * d = d + (3 * d).
@@ -1939,7 +1939,7 @@ Proof.
   let q := Bin0.min (r /. d) 3 in |- *.
   lemma below : q <= r /. d.
   {
-    ipso (@Comparable.minimum.left.projection _ Bin0.compare Bin0.LessThan _ (r /. d) 3).
+    ipso (@Ordered.minimum.left.projection _ Bin0.compare Bin0.LessThan _ (r /. d) 3).
   }
   let proof q := &q.
   lemma positive : 0%b0 < d.
@@ -1970,7 +1970,7 @@ Proof.
     ipso &f.
   }
   ipso (Bin0.subtraction.saturating.specification
-          (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+          (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
             (&q * d) ((r /. d) * d) r &scaled &widened)).
 Qed.
 
@@ -1984,7 +1984,7 @@ Proof.
   intros r d.
   simpl div_clamped_at_3 in |- *.
   simpl Product.first in |- *.
-  ipso (@Comparable.minimum.right.projection _ Bin0.compare Bin0.LessThan _ (r /. d) 3).
+  ipso (@Ordered.minimum.right.projection _ Bin0.compare Bin0.LessThan _ (r /. d) 3).
 Qed.
 
 End quotient. (* division.clamped.quotient *)
@@ -2158,7 +2158,7 @@ Proof.
           leibniz <- &e4 in &inside.
           lemma q4_below : q4 < 24.
           {
-            match (Comparable.order.strict.trichotomy q4 24) with | smaller | rest end.
+            match (Ordered.order.strict.trichotomy q4 24) with | smaller | rest end.
             - ipso &smaller.
             - match &rest with | same | greater end.
               + leibniz &same in &inside.
@@ -2209,7 +2209,7 @@ Proof.
           let proof X := &X.
           let proof V := &V.
           match &q4 with | | p end;
-            simpl Comparable.eq, Bin0.compare in |- *; simpl in |- *; quod idem est.
+            simpl Ordered.eq, Bin0.compare in |- *; simpl in |- *; quod idem est.
         - (* The day is the last of a quadricentennium, so the year is divisible by 400. *)
           match &boundary with | _ rest end.
           match &rest with | full_century third_century end.
@@ -2235,7 +2235,7 @@ Proof.
           leibniz &y400 in |- *.
           simpl &X, &V in |- *.
           leibniz &third_century, &q4_value in |- *.
-          simpl Comparable.eq, Bin0.compare, Bin0.modulo in |- *.
+          simpl Ordered.eq, Bin0.compare, Bin0.modulo in |- *.
           simpl in |- *.
           quod idem est.
       }
@@ -2284,7 +2284,7 @@ Proof.
       exists 1.
       quod idem est.
     }
-    ipso (@Comparable.order.mixed.left.transitivity _ Bin0.compare Bin0.LessThan _
+    ipso (@Ordered.order.mixed.left.transitivity _ Bin0.compare Bin0.LessThan _
             &a &b (&b + 1) &h &step).
   }
   lemma facto
@@ -2347,23 +2347,23 @@ Proof.
         leibniz (Bin0.addition.commutativity &r4 (&q4 * days_in_quadrennium)), &e4 in &f.
         ipso &f.
       }
-      match (Comparable.order.strict.trichotomy q4 24) with | smaller | rest end.
+      match (Ordered.order.strict.trichotomy q4 24) with | smaller | rest end.
       - ipso (disjoin _, &smaller).
       - match &rest with | same | greater end.
         + ipso (disjoin &same, _).
         + let proof g := Bin0.order.succession 24 &q4 &greater.
           let proof h := &scaled days_in_quadrennium (24 + 1) &q4 &g.
           let proof chain :=
-            @Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+            @Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
               ((24 + 1) * days_in_quadrennium) (&q4 * days_in_quadrennium)
               (Bin0.Positive days_in_century)
               &h
-              (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+              (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
                 (&q4 * days_in_quadrennium) &r100 (Bin0.Positive days_in_century)
                 &part &century_bounded).
           let proof t :=
             modus aequans
-              (Comparable.order.reflection
+              (Ordered.order.reflection
                 ((24 + 1) * days_in_quadrennium) (Bin0.Positive days_in_century)),
               &chain.
           simpl days_in_century, days_in_quadrennium, days_in_leap_year, days_in_common_year
@@ -2371,7 +2371,7 @@ Proof.
           simpl in &t.
           simpl Bin.add in &t.
           simpl in &t.
-          simpl Comparable.le, Bin0.compare in &t.
+          simpl Ordered.le, Bin0.compare in &t.
           simpl in &t.
           ex &t quodlibet.
     }
@@ -2501,8 +2501,8 @@ Definition day_number := fun (n : Days) .
  *)
 (* [Year -> Day -> Option Date] *)
 Definition day_of_year := fun (y : Year) (d : Day) .
-  Assert.guard (Comparable.le Bin.compare d (days_in_year y))
-    (fun (a : Assert (Comparable.le Bin.compare d (days_in_year y))) .
+  Assert.guard (Ordered.le Bin.compare d (days_in_year y))
+    (fun (a : Assert (Ordered.le Bin.compare d (days_in_year y))) .
       let days := Bin0.saturating_sub d 1 in
       Date.introduction y (month_after_days y days) (day_of_month_after_days y days)
         (calendar.ordinal.validity y d a)).
@@ -2609,7 +2609,7 @@ Proof.
   simpl year, month, day in |- *.
   simpl is_valid in &a.
   let proof t := modus aequans (Assert.specification _), &a.
-  let proof b := modus aequans (Comparable.order.reflection &d (days_in_month &y &m)), &t.
+  let proof b := modus aequans (Ordered.order.reflection &d (days_in_month &y &m)), &t.
   lemma widened : (d : Bin0) <= days_in_month y m.
   {
     match &b with | e | s end.
@@ -2634,7 +2634,7 @@ Proof.
                 (days_before_month &y &m) d (days_before_month &y &m) (days_in_month &y &m)
                 (disjoin (refl (days_before_month &y &m)), _) &s)).
   }
-  ipso (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+  ipso (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
           (days_before_month &y &m + d)
           (days_before_month &y &m + days_in_month &y &m)
           (days_in_year &y)
@@ -2650,12 +2650,12 @@ Proof.
   intro d.
   match &d with | introduction y m d a end.
   let X := introduction y m d a in |- *.
-  lemma within : Assert (Comparable.le Bin.compare (day_of_year X) (days_in_year y)).
+  lemma within : Assert (Ordered.le Bin.compare (day_of_year X) (days_in_year y)).
   {
     let proof bounded : (day_of_year X : Bin0) <= days_in_year y := ordinal.boundedness &X.
     let proof checked :=
       modus aequans
-        (Comparable.order.reflection
+        (Ordered.order.reflection
           (Bin0.Positive (day_of_year &X)) (Bin0.Positive (days_in_year &y))),
         &bounded.
     ipso (modus aequans (Assert.specification _), &checked).
@@ -2708,9 +2708,9 @@ Proof.
       leibniz &month_found, &day_found in |- *.
       simpl &X in |- *.
       leibniz
-        (@Comparable.comparison.reflexivity _ Bin.compare Bin.LessThan _ &y),
-        (@Comparable.comparison.reflexivity _ Month.compare Month.LessThan _ &m),
-        (@Comparable.comparison.reflexivity _ Bin.compare Bin.LessThan _ &d)
+        (@Ordered.comparison.reflexivity _ Bin.compare Bin.LessThan _ &y),
+        (@Ordered.comparison.reflexivity _ Month.compare Month.LessThan _ &m),
+        (@Ordered.comparison.reflexivity _ Bin.compare Bin.LessThan _ &d)
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -2741,7 +2741,7 @@ Proof.
   simpl year, month, day in |- *.
   simpl is_valid in &a.
   let proof t := modus aequans (Assert.specification _), &a.
-  let proof b := modus aequans (Comparable.order.reflection &d (days_in_month &y &m)), &t.
+  let proof b := modus aequans (Ordered.order.reflection &d (days_in_month &y &m)), &t.
   match &b with | e | s end.
   - ipso (disjoin (congru Bin0.Positive, &e), _).
   - match &s with | k e end.
@@ -2821,7 +2821,7 @@ Proof.
       exists Bin.One.
       quod idem est.
     }
-    ipso (Comparable.order.mixed.right.transitivity &step &raised).
+    ipso (Ordered.order.mixed.right.transitivity &step &raised).
 Qed.
 
 (* An earlier date has the smaller day number: by an earlier year, the
@@ -2908,8 +2908,8 @@ Proof.
         leibniz &plus_zero in &s.
         ipso &s.
       }
-      ipso (Comparable.order.mixed.left.transitivity
-              (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+      ipso (Ordered.order.mixed.left.transitivity
+              (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
                 (days_before_year &y1 + day_of_year (introduction &y1 &m1 &d1 &a1))
                 (days_before_year &y1 + days_in_year &y1)
                 (days_before_year &y2)
@@ -2958,8 +2958,8 @@ Proof.
             leibniz &plus_zero in &s.
             ipso &s.
           }
-          ipso (Comparable.order.mixed.left.transitivity
-                  (@Comparable.order.transitivity _ Bin0.compare Bin0.LessThan _
+          ipso (Ordered.order.mixed.left.transitivity
+                  (@Ordered.order.transitivity _ Bin0.compare Bin0.LessThan _
                     (days_before_month &y1 &m1 + d1)
                     (days_before_month &y1 &m1 + days_in_month &y1 &m1)
                     (days_before_month &y1 &m2)
@@ -3003,7 +3003,7 @@ Proof.
       with | strict _ end.
     ipso (symm (modus aequans &strict, &smaller)).
   - match (separation &d1 &d2 &c) with | end.
-    ipso (symm (@Comparable.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
+    ipso (symm (@Ordered.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
                   (day_number &d1))).
   - lemma reversed : compare d2 d1 = Comparison.Lt.
     {
@@ -3047,7 +3047,7 @@ Proof.
   lemma same : compare d1 d2 = Comparison.Eq.
   {
     leibniz (number.comparison &d1 &d2), &e in |- *.
-    ipso (@Comparable.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
+    ipso (@Ordered.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
             (day_number &d2)).
   }
   ipso (separation &d1 &d2 &same).
@@ -3106,12 +3106,12 @@ Proof.
   lemma pin : forall (k : Bin0), r < k + 1 -> r = k \/ r < k.
   {
     intros k h.
-    match (Comparable.order.strict.trichotomy r k) with | smaller | rest end.
+    match (Ordered.order.strict.trichotomy r k) with | smaller | rest end.
     - ipso (disjoin _, &smaller).
     - match &rest with | same | greater end.
       + ipso (disjoin &same, _).
       + let proof after := Bin0.order.succession &k &r &greater.
-        let proof loop := Comparable.order.mixed.left.transitivity &after &h.
+        let proof loop := Ordered.order.mixed.left.transitivity &after &h.
         ex (Bin0.order.strict.irreflexivity (&k + 1) &loop) quodlibet.
   }
   simpl (~ _) in |- *.
@@ -3222,12 +3222,12 @@ Proof.
     lemma pin : forall (k : Bin0), r < k + 1 -> r = k \/ r < k.
     {
       intros k h.
-      match (Comparable.order.strict.trichotomy r k) with | smaller | rest end.
+      match (Ordered.order.strict.trichotomy r k) with | smaller | rest end.
       - ipso (disjoin _, &smaller).
       - match &rest with | same | greater end.
         + ipso (disjoin &same, _).
         + let proof after := Bin0.order.succession &k &r &greater.
-          let proof loop := Comparable.order.mixed.left.transitivity &after &h.
+          let proof loop := Ordered.order.mixed.left.transitivity &after &h.
           ex (Bin0.order.strict.irreflexivity (&k + 1) &loop) quodlibet.
     }
     match (&pin 6 &below) with | six | below6 end.
@@ -3665,7 +3665,7 @@ Theorem preservation
 Proof.
   intros d k h.
   lemma below
-    : Comparable.LessOrEqual Bin.LessThan
+    : Ordered.LessOrEqual Bin.LessThan
         (day d) (days_in_month (year (add_months d k)) (month (add_months d k))).
   {
     ipso &h.
@@ -3674,7 +3674,7 @@ Proof.
     : Bin.min (day d) (days_in_month (year (add_months d k)) (month (add_months d k))) = day d.
   {
     ipso (modus aequans
-            (Comparable.minimum.specification
+            (Ordered.minimum.specification
               (day &d) (days_in_month (year (add_months &d &k)) (month (add_months &d &k)))),
             &below).
   }
@@ -3742,16 +3742,16 @@ Proof.
   }
   lemma same_day : day (add_months X 0%b0) = day X.
   {
-    lemma below : Comparable.LessOrEqual Bin.LessThan n (days_in_month y m).
+    lemma below : Ordered.LessOrEqual Bin.LessThan n (days_in_month y m).
     {
-      ipso (modus aequans (Comparable.order.reflection &n (days_in_month &y &m)),
+      ipso (modus aequans (Ordered.order.reflection &n (days_in_month &y &m)),
               (modus aequans (Assert.specification _), &a)).
     }
     lemma facto
       : Bin.min n (days_in_month (year (add_months X 0%b0)) (month (add_months X 0%b0))) = n.
     {
       leibniz &same_year, &same_month in |- *.
-      ipso (modus aequans (Comparable.minimum.specification &n (days_in_month &y &m)), &below).
+      ipso (modus aequans (Ordered.minimum.specification &n (days_in_month &y &m)), &below).
     }
     ipso facto.
   }
@@ -3792,14 +3792,14 @@ Theorem preservation
 Proof.
   intros d k h.
   lemma below
-    : Comparable.LessOrEqual Bin.LessThan (day d) (days_in_month (year (add_years d k)) (month d)).
+    : Ordered.LessOrEqual Bin.LessThan (day d) (days_in_month (year (add_years d k)) (month d)).
   {
     ipso &h.
   }
   lemma facto : Bin.min (day d) (days_in_month (year (add_years d k)) (month d)) = day d.
   {
     ipso (modus aequans
-            (Comparable.minimum.specification
+            (Ordered.minimum.specification
               (day &d) (days_in_month (year (add_years &d &k)) (month &d))),
             &below).
   }
@@ -3828,15 +3828,15 @@ Proof.
   }
   lemma same_day : day (add_years X 0%b0) = day X.
   {
-    lemma below : Comparable.LessOrEqual Bin.LessThan n (days_in_month y m).
+    lemma below : Ordered.LessOrEqual Bin.LessThan n (days_in_month y m).
     {
-      ipso (modus aequans (Comparable.order.reflection &n (days_in_month &y &m)),
+      ipso (modus aequans (Ordered.order.reflection &n (days_in_month &y &m)),
               (modus aequans (Assert.specification _), &a)).
     }
     lemma facto : Bin.min n (days_in_month (year (add_years X 0%b0)) m) = n.
     {
       leibniz &same_year in |- *.
-      ipso (modus aequans (Comparable.minimum.specification &n (days_in_month &y &m)), &below).
+      ipso (modus aequans (Ordered.minimum.specification &n (days_in_month &y &m)), &below).
     }
     ipso facto.
   }
@@ -3954,7 +3954,7 @@ Proof.
   leibniz (addition.specification &x &k) in |- *.
   lemma below : Bin0.le k (day_number x + k) = true.
   {
-    ipso (modus aequans (Comparable.order.reflection &k (day_number &x + &k)),
+    ipso (modus aequans (Ordered.order.reflection &k (day_number &x + &k)),
             (Bin0.addition.right.order.extensivity (day_number &x) &k)).
   }
   leibniz &below in |- *.
@@ -3989,7 +3989,7 @@ Proof.
       leibniz <- &same in |- *.
       lemma below : k <= day_number x.
       {
-        ipso (modus aequans (Comparable.order.reflection &k (day_number &x)), &c).
+        ipso (modus aequans (Ordered.order.reflection &k (day_number &x)), &c).
       }
       lemma facto
         : day_number (add_days (convert.from.day_number (Bin0.saturating_sub (day_number x) k)) k)
@@ -4021,7 +4021,7 @@ Proof.
   -
     lemma below : k <= day_number x.
     {
-      ipso (modus aequans (Comparable.order.reflection &k (day_number &x)), &c).
+      ipso (modus aequans (Ordered.order.reflection &k (day_number &x)), &c).
     }
     divide et impera.
     +
@@ -4040,7 +4040,7 @@ Proof.
     divide et impera.
     +
       intro e.
-      match (Comparable.order.strict.trichotomy (day_number &x) &k) with | smaller | rest end.
+      match (Ordered.order.strict.trichotomy (day_number &x) &k) with | smaller | rest end.
       *
         ipso &smaller.
       *
@@ -4050,7 +4050,7 @@ Proof.
           - ipso (disjoin (symm &same), _).
           - ipso (disjoin _, &greater).
         }
-        let proof t := modus aequans (Comparable.order.reflection &k (day_number &x)), &reached.
+        let proof t := modus aequans (Ordered.order.reflection &k (day_number &x)), &reached.
         leibniz &c in &t.
         ex &t quodlibet.
     +
@@ -4297,17 +4297,17 @@ Proof.
     + ipso (separation &x1 &x2).
     + intro e.
       leibniz &e, (number.comparison &x2 &x2) in |- *.
-      ipso (@Comparable.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
+      ipso (@Ordered.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
               (day_number &x2)).
 Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare LessThan :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := antisymmetry |}.
+Instance Date_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := antisymmetry |}.
 
 End Date. (* Date *)
 
@@ -4315,4 +4315,4 @@ Abbreviation Date := Date.T.
 
 Export (notations) Date.
 
-Existing Instance Date.comparable.
+Existing Instance Date.Date_ordered.
