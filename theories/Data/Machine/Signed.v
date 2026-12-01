@@ -4,12 +4,12 @@
 
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Comparison.
-From JW Require Import Data.Comparable.
+From JW Require Import Data.Former.Product.
 From JW Require Import Data.Machine.Bit.
-From JW Require Import Data.Number.Binary.SignedBin.
 From JW Require Import Data.Number.Binary.Bin.
 From JW Require Import Data.Number.Binary.Bin0.
-From JW Require Import Data.Product.
+From JW Require Import Data.Number.Binary.SignedBin.
+From JW Require Import Data.Typeclass.Comparable.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.

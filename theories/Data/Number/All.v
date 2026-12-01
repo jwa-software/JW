@@ -22,16 +22,16 @@ From JW Require Export Core.All.
  *)
 From JW Require Export Data.Base.Bool.
 From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Option.
+From JW Require Export Data.Former.Option.
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.
 From JW Require Export Relation.WellFounded.
 
+From JW Require Export Data.Literal.Numeral.
 From JW Require Export Data.Number.Binary.All.
 From JW Require Export Data.Number.Integer.
 From JW Require Export Data.Number.Nat.
 From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Number.Numeral.
 From JW Require Export Data.Number.Rational.
 
 (* A numeral with no [%] key is an [Integer] wherever no number type is

@@ -32,9 +32,9 @@ Extraction Language OCaml.
  * OCaml's [('a, 'e) result] does.
  *)
 Extract Inductive JW.Data.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
-Extract Inductive JW.Data.Option.Option.T        => "option" [ "None" "Some" ].
-Extract Inductive JW.Data.Product.Product.T      => "( * )"  [ "(,)" ].
-Extract Inductive JW.Data.Result.Result.T        => "result" [ "Ok" "Error" ].
+Extract Inductive JW.Data.Former.Option.Option.T        => "option" [ "None" "Some" ].
+Extract Inductive JW.Data.Former.Product.Product.T      => "( * )"  [ "(,)" ].
+Extract Inductive JW.Data.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
 Extract Inductive JW.Data.Collection.List.List.T => "list"   [ "[]" "(::)" ].
 
 (* Every module of [Data] that computes, into one file [JW.ml]: the proofs
@@ -51,20 +51,20 @@ Extraction "JW.ml"
   JW.Data.Calendar.Weekday.Weekday
   JW.Data.Calendar.Gregorian.Date.Date
   JW.Data.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
-  JW.Data.Comparable.Comparable
-  JW.Data.Coproduct.Coproduct
-  JW.Data.Discernible.Discernible
-  JW.Data.Option.Option
-  JW.Data.Power.Power
-  JW.Data.Product.Product
-  JW.Data.Result.Result
-  JW.Data.Sigma.Sigma
-  JW.Data.Support.Support
+  JW.Data.Typeclass.Comparable.Comparable
+  JW.Data.Former.Coproduct.Coproduct
+  JW.Data.Typeclass.Discernible.Discernible
+  JW.Data.Former.Option.Option
+  JW.Data.Derived.Power.Power
+  JW.Data.Former.Product.Product
+  JW.Data.Former.Result.Result
+  JW.Data.Former.Sigma.Sigma
+  JW.Data.Derived.Support.Support
   JW.Data.Number.Nat.Nat
   JW.Data.Number.Nat0.Nat0
   JW.Data.Number.Integer.Integer
   JW.Data.Number.Rational.Rational
-  JW.Data.Number.Numeral.Numeral
+  JW.Data.Literal.Numeral.Numeral
   JW.Data.Number.Binary.Bin.Bin
   JW.Data.Number.Binary.Bin0.Bin0
   JW.Data.Number.Binary.SignedBin.SignedBin
@@ -93,4 +93,4 @@ Extraction "JW.ml"
   JW.Data.Text.AsciiStr.AsciiStr
   JW.Data.Text.Utf8.Utf8
   JW.Data.Text.Utf8Str.Utf8Str
-  JW.Data.Json.Json.
+  JW.Data.Serialization.Json.Json.

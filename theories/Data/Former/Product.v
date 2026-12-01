@@ -7,8 +7,8 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Discernible.
-From JW Require Import Data.Functor.
+From JW Require Import Data.Typeclass.Discernible.
+From JW Require Import Data.Typeclass.Functor.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 
@@ -536,7 +536,7 @@ Notation "'pi_2'" := Product.second (only parsing)
  * already proved above, so the instance only hands them over, applied to
  * [A]. [map_second]'s type arguments are maximally inserted, so the bare
  * name collapses to one fixed triple of them; binding [B] and [C] first is
- * what keeps it general enough for the field, as in [Data.Option].
+ * what keeps it general enough for the field, as in [Data.Former.Option].
  *)
 Instance Product_functor
   : forall (A : Type), Functor (Product A) :=

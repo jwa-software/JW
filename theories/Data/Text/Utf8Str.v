@@ -5,20 +5,20 @@
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
-From JW Require Import Data.Assert.
 From JW Require Import Data.Base.Comparison.
 From JW Require Import Data.Collection.List.
-From JW Require Import Data.Comparable.
-From JW Require Import Data.Discernible.
-From JW Require Import Data.Literal.
+From JW Require Import Data.Former.Assert.
+From JW Require Import Data.Former.Option.
+From JW Require Import Data.Literal.Literal.
+From JW Require Import Data.Literal.Numeral.
 From JW Require Import Data.Machine.Byte.
 From JW Require Import Data.Number.Nat0.
-From JW Require Import Data.Number.Numeral.
-From JW Require Import Data.Option.
 From JW Require Import Data.Text.Ascii.
 From JW Require Import Data.Text.AsciiStr.
 From JW Require Import Data.Text.SourceByte.
 From JW Require Import Data.Text.Utf8.
+From JW Require Import Data.Typeclass.Comparable.
+From JW Require Import Data.Typeclass.Discernible.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 

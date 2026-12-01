@@ -4,7 +4,7 @@
 
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Discernible.
+From JW Require Import Data.Typeclass.Discernible.
 
 Local Unset Elimination Schemes.
 

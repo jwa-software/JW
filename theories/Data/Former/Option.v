@@ -4,9 +4,9 @@
 
 From JW Require Import Core.All.
 From JW Require Import Data.Base.Bool.
-From JW Require Import Data.Discernible.
-From JW Require Import Data.Functor.
-From JW Require Import Data.Monad.
+From JW Require Import Data.Typeclass.Discernible.
+From JW Require Import Data.Typeclass.Functor.
+From JW Require Import Data.Typeclass.Monad.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.

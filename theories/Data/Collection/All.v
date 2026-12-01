@@ -23,22 +23,26 @@ From JW Require Export Core.All.
  * [Map.Annotated]. The classes of [Algebra] those laws take are left to
  * [Data.All].
  *)
-From JW Require Export Data.Assert.
 From JW Require Export Data.Base.Bool.
 From JW Require Export Data.Base.Comparison.
-From JW Require Export Data.Comparable.
+From JW Require Export Data.Derived.Support.
+From JW Require Export Data.Former.Assert.
+From JW Require Export Data.Former.Option.
+From JW Require Export Data.Former.Product.
 From JW Require Export Data.Number.Nat.
 From JW Require Export Data.Number.Nat0.
-From JW Require Export Data.Option.
-From JW Require Export Data.Product.
-From JW Require Export Data.Support.
+From JW Require Export Data.Typeclass.Comparable.
+
+(* The interfaces the collections answer to, which live with the other
+ * type classes.
+ *)
+From JW Require Export Data.Typeclass.Functor.
+From JW Require Export Data.Typeclass.Membership.
+From JW Require Export Data.Typeclass.Monad.
+From JW Require Export Data.Typeclass.Sized.
 
 From JW Require Export Data.Collection.List.
 From JW Require Export Data.Collection.Map.
-From JW Require Export Data.Collection.Membership.
 From JW Require Export Data.Collection.Menge.
 From JW Require Export Data.Collection.NonEmptyList.
-From JW Require Export Data.Collection.Sized.
 From JW Require Export Data.Collection.Tree.
-From JW Require Export Data.Functor.
-From JW Require Export Data.Monad.
