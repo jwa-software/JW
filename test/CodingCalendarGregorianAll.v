@@ -36,12 +36,12 @@ Definition coding_calendar_gregorian_all_computes_date_day_number
   : Date.day_number (Date.introduction 1970 Month.January 1 I) = 719162%b0_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_gregorian_all_delivers_date_comparable
-  : Comparable Date.compare Date.LessThan
+Definition coding_calendar_gregorian_all_delivers_date_ordered
+  : Ordered Date.compare Date.LessThan
   := _.
 
-Definition coding_calendar_gregorian_all_delivers_iso_week_date_comparable
-  : Comparable IsoWeekDate.compare IsoWeekDate.LessThan
+Definition coding_calendar_gregorian_all_delivers_iso_week_date_ordered
+  : Ordered IsoWeekDate.compare IsoWeekDate.LessThan
   := _.
 
 Definition coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction

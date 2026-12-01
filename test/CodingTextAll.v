@@ -107,9 +107,9 @@ Definition coding_text_all_delivers_ascii_comparison_antisymmetry
       Ascii.compare x y = Comparison.transpose (Ascii.compare y x)
   := Ascii.comparison.antisymmetry.
 
-Definition coding_text_all_delivers_ascii_comparable
+Definition coding_text_all_delivers_ascii_ordered
   : forall (x : Ascii) (y : Ascii), (x < y)%ac \/ x = y \/ (y < x)%ac
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_ascii_code
   : Ascii.code "A"%ac = U8.convert.from.byte 0x41%byte
@@ -311,10 +311,10 @@ Definition coding_text_all_delivers_ascii_str_comparison_antisymmetry
       AsciiStr.compare s t = Comparison.transpose (AsciiStr.compare t s)
   := AsciiStr.comparison.antisymmetry.
 
-Definition coding_text_all_delivers_ascii_str_comparable
+Definition coding_text_all_delivers_ascii_str_ordered
   : forall (s : AsciiStr) (t : AsciiStr),
       AsciiStr.LessThan s t \/ s = t \/ AsciiStr.LessThan t s
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_ascii_str_compare
   : AsciiStr.compare "Apple"%a "apple"%a = Comparison.Lt
@@ -702,9 +702,9 @@ Definition coding_text_all_delivers_utf8_comparison_antisymmetry
   : forall (x : Utf8) (y : Utf8), Utf8.compare x y = Comparison.transpose (Utf8.compare y x)
   := Utf8.comparison.antisymmetry.
 
-Definition coding_text_all_delivers_utf8_comparable
+Definition coding_text_all_delivers_utf8_ordered
   : forall (x : Utf8) (y : Utf8), (x < y)%utf8c \/ x = y \/ (y < x)%utf8c
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_utf8_compare
   : Utf8.compare "A"%utf8c "a"%utf8c = Comparison.Lt
@@ -906,9 +906,9 @@ Definition coding_text_all_delivers_utf8_str_comparison_antisymmetry
       Utf8Str.compare s t = Comparison.transpose (Utf8Str.compare t s)
   := Utf8Str.comparison.antisymmetry.
 
-Definition coding_text_all_delivers_utf8_str_comparable
+Definition coding_text_all_delivers_utf8_str_ordered
   : forall (s : Utf8Str) (t : Utf8Str), (s < t)%utf8 \/ s = t \/ (t < s)%utf8
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_utf8_str_compare
   : Utf8Str.compare "Apple"%utf8 "apple"%utf8 = Comparison.Lt
