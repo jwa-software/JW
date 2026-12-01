@@ -132,7 +132,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
 - **The class.** `Ring add zero negate mul one` holds `AbelianGroup add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Semiring.distributivity`.
-- **Instances.** `Integer_ring`, `Rational_ring` and `Bin_ring`. `U8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%u8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
+- **Instances.** `Integer_ring`, `Rational_ring` and `SignedBin_ring`. `U8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%u8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
 - **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Semiring add zero mul one` from every `Ring`, so the laws of `Semiring` hold in every ring.
 - **Laws.**
   - **Zero annihilates.** `Ring.annihilation x`: `mul zero x = zero /\ mul x zero = zero`. A ring does not assume it: `0 * x` is `(0 + 0) * x`, which is `0 * x + 0 * x`, and the only value equal to twice itself is `0`.
