@@ -53,7 +53,7 @@ make
 |:---|:---|:---|
 | `make` | Compiles every layer to `.vo` under `_build/default/theories/`, the test suite, and the library extracted to OCaml under `_build/default/extraction/`. Silent on success. | After any change to a `.v` or `dune` file. |
 | `make test` | Runs the tests that execute: the extracted OCaml on known values. CI runs it after the build. | After `make`, before committing. |
-| `opam exec -- dune build theories/Data` | Compiles one layer and the layers it depends on. | Iterating on a single layer. |
+| `opam exec -- dune build theories/Types` | Compiles one layer and the layers it depends on. | Iterating on a single layer. |
 | `make opam` | Regenerates `opam/rocq-jw.opam` from `dune-project`, rewriting it in place. | After changing a field of `dune-project` that ends up in the opam file: version, depends, synopsis, description, authors, maintainers, license, source, tags. |
 | `make fmt-check` | Prints the formatting diff of the `dune` and OCaml files without touching them; CI runs it. The OCaml files need `ocamlformat` 0.30.0, the version `.ocamlformat` pins, which `make deps` installs. | Before committing, to see what `make fmt` would change. |
 | `make fmt` | Reformats the `dune` and OCaml files in place. `.v` files are never touched. | When `make fmt-check` reports a diff you agree with. |
@@ -68,7 +68,7 @@ make
 Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a file sees only what it requires by name. The library defines its own notations, connectives, equality and data types, and requires nothing from `Corelib`. Two compiled plugins are used as they are:
 
 - **Ltac2**, the tactic engine, loaded by `theories/Dialect/Ltac.v`;
-- **the literal reader** behind `Number Notation` and `String Notation`, loaded by `theories/Data/Literal/Literal.v`.
+- **the literal reader** behind `Number Notation` and `String Notation`, loaded by `theories/Types/Literal/Literal.v`.
 
 ---
 
@@ -96,7 +96,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 
 `test/` is the theory `jw_test`, **not part of the library**: `make` builds it, an opam installation leaves it out.
 
-- **One file per umbrella** (`DataAll.v`, `DataMachineAll.v`, ...), each importing that umbrella alone. An umbrella defines nothing, so only an import in isolation shows whether it forwards everything it should.
+- **One file per umbrella** (`TypesAll.v`, `CodingMachineAll.v`, ...), each importing that umbrella alone. An umbrella defines nothing, so only an import in isolation shows whether it forwards everything it should.
 - **The laws of `=` are named in full**, as `Identity.reflexivity` and `Identity.transitivity`, not as `refl` and `trans`. Those come from `Tactics.Equation`, which a data umbrella does not forward, and a notation would find the law even where the umbrella fails to.
 - **`TacticsAll.v`** checks every form of every tactic, and every refusal with `Fail`.
 

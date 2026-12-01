@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # JSON
 
-`Data/Serialization/Json.v` holds `Json`, a value of JSON as [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) describes it, the generator that writes it as JSON text, and the parser that reads it back.
+`Coding/Serialization/Json.v` holds `Json`, a value of JSON as [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) describes it, the generator that writes it as JSON text, and the parser that reads it back.
 
 ---
 

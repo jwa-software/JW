@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Base types
 
-A base type is built from no other type: every constructor takes no argument, so its values can be listed. `Data/Base/` holds five:
+A base type is built from no other type: every constructor takes no argument, so its values can be listed. `Types/Base/` holds five:
 
 | Type | Values | What it is for |
 |:---|:---|:---|
@@ -19,7 +19,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **Only `Bool` hands its constructors back bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with its type's prefix, so a bare `true` is the `Bool` one beside `Kleene3.true`.
 - **The notations are in a scope of their own.** `Bool` has `jw_bool_scope` under the key `%bool`, and `Kleene3` has `jw_kleene3_scope` under `%k3`. Neither is opened: write `(b1 && b2)%bool`, or open the scope.
 
-`From JW Require Import Data.Base.All` brings the five types and their notations. The laws are written with the type's prefix: `Bool.conjunction.commutativity`.
+`From JW Require Import Types.Base.All` brings the five types and their notations. The laws are written with the type's prefix: `Bool.conjunction.commutativity`.
 
 ---
 
@@ -43,7 +43,7 @@ A base type is built from no other type: every constructor takes no argument, so
 ## Bool
 
 - **The problem.** A proposition cannot be computed: `n = 3` is a statement, not an answer. A test that a program runs needs a value that it can return and that a `match` can take apart.
-- **The type.** `Bool` has `true` and `false`. `Assert` (in `Data.Former.Assert`) reads a `Bool` as a proposition, for the laws that tie a test to its statement.
+- **The type.** `Bool` has `true` and `false`. `Assert` (in `Types.Former.Assert`) reads a `Bool` as a proposition, for the laws that tie a test to its statement.
 - **The operations.** `Bool.negate`, `Bool.and`, `Bool.or` and `Bool.xor`, written `!`, `&&`, `||` and `^^` under `%bool`. `!` binds tightest, then `&&`, `^^` and `||`: `(! true || false && true)%bool` is `false`.
 - **The laws.** `Bool.negation.involution` and De Morgan both ways, under `Bool.negation.de_morgan`. For each of `conjunction`, `disjunction` and `sejunction`: `associativity`, `commutativity` and `identity`; for `conjunction` and `disjunction`, `idempotence`: `(b && b)%bool = b`. `Bool.conjunction.distributivity.over.sejunction` and `Bool.conjunction.distributivity.over.disjunction`, each with its `left` and `right` halves; `Bool.conjunction.annihilation`: `(false && b)%bool = false`, on both sides; `Bool.disjunction.conicality`: `(b1 || b2)%bool = false` only when both are `false`; `Bool.conjunction.integrality`: `(b1 && b2)%bool = false` only when one is `false`; and `Bool.sejunction.irreflexivity`: `(b ^^ b)%bool = false`.
 - **Instances.** `Bool_and_monoid`, `Bool_or_monoid` and `Bool_xor_monoid`, each operation `Commutative`, and `&&` and `||` `Idempotent`. Two semirings, which share `&&` as their product: `Bool_ring`, with `^^` as its sum, and `Bool_or_and_semiring`, with `||`. See [Algebra](algebra.md).

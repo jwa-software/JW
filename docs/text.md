@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Text
 
-`JW.Data` holds the text types under `Data/Text/`:
+`JW.Coding` holds the text types under `Coding/Text/`:
 
 | Type | What it is | Literals |
 |:---|:---|:---|
@@ -21,7 +21,7 @@ Where one of these types is expected, the key can go: `Ascii.convert.into.byte "
 
 ## How a literal is read
 
-1. **Rocq reads the literal as the UTF-8 bytes it is written in.** The plugin behind `String Notation`, loaded by `theories/Data/Literal/Literal.v`, hands them over as a `List SourceByte`: `"ab"` is `x61 :: x62 :: []`, and a character from U+0080 to U+00FF is two bytes, U+00E9 being `xc3 :: xa9 :: []`.
+1. **Rocq reads the literal as the UTF-8 bytes it is written in.** The plugin behind `String Notation`, loaded by `theories/Types/Literal/Literal.v`, hands them over as a `List SourceByte`: `"ab"` is `x61 :: x62 :: []`, and a character from U+0080 to U+00FF is two bytes, U+00E9 being `xc3 :: xa9 :: []`.
 2. **The type reads the list.** Each type's `convert.from.source_bytes` answers `Some` with the value or `None`, and `None` refuses the file when it is compiled: `""%ac` and `""%utf8c`, `"ab"%ac` and `"ab"%utf8c`, and, for `Ascii` and `AsciiStr`, any character above U+00FF.
 3. **A closed value prints back** through `convert.into.source_bytes`, as the same bytes.
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Order
 
-An order is a relation that says which of two values comes first. `Relation/Order/` names four kinds of order as classes, each built from the properties of [Relations](relations.md), and `Data/Typeclass/Comparable.v` holds the class through which the data types get their orders:
+An order is a relation that says which of two values comes first. `Relation/Order/` names four kinds of order as classes, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Comparable.v` holds the class through which the data types get their orders:
 
 | Class | Holds | An example |
 |:---|:---|:---|
@@ -19,7 +19,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **None of the four adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
 - **`Comparable` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all four order classes.
 
-`From JW Require Import Relation.Order.All` brings the four classes, and `Data.Typeclass.Comparable` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.Order.All` brings the four classes, and `Types.Typeclass.Comparable` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -88,7 +88,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 ## Discernible
 
 - **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Comparable` cannot serve a type with no order, so the test of equality has an interface of its own.
-- **The class.** `Discernible test`, in `Data/Typeclass/Discernible.v`, has one field: `Discernible.reflection`, `test a b = true <-> a = b`. A `test` is a function `A -> A -> Bool` that answers `true` exactly for two equal values.
+- **The class.** `Discernible test`, in `Types/Typeclass/Discernible.v`, has one field: `Discernible.reflection`, `test a b = true <-> a = b`. A `test` is a function `A -> A -> Bool` that answers `true` exactly for two equal values.
 - **The two functions.** `Discernible.equivalent a b` is `true` when the two are equal, and `Discernible.discern a b` is `true` when they differ. Each type names them as its own: `Bool.equivalent true true` is `true`, and `Nat0.discern 3 5` is `true`.
 - **The tester is found for you.** Both functions take the tester as a first argument that is left out: it is found through the type's instance. Write it when you want to name it, as `Discernible.equivalent (test := Nat0.eq) m n`.
 - **An ordered type is discernible already.** Every `Comparable compare lt` gives `Discernible (Comparable.eq compare)`, so a type with an order has `equivalent` beside its `eq`, and the two always agree.
@@ -116,8 +116,8 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 A law stated over an order class is proved once and holds of every order of that kind:
 
 ```
+From JW Require Import Coding.All.
 From JW Require Import Relation.All.
-From JW Require Import Data.All.
 
 Theorem asymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : StrictPartialOrder R} (x : A) (y : A),

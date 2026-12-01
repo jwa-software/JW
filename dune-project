@@ -16,7 +16,7 @@
  (name rocq-jw)
  (synopsis "A layered Rocq library of data structures, algebra, relations and tactics")
  (description
-  "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Dialect, Core, Tactics, Algebra, Relation, Data and Assumption. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All.")
+  "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Dialect, Core, Tactics, Algebra, Relation, Types, Coding and Axioms. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All.")
  (depends
   (rocq-core (and (>= 9.3) (< 9.4~)))
   (ocamlformat (and :with-dev-setup (= 0.30.0))))

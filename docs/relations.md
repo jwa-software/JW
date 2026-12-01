@@ -128,7 +128,7 @@ At a concrete relation, the instance is found from the goal. A law stated over t
 
 ```
 From JW Require Import Relation.All.
-From JW Require Import Data.All.
+From JW Require Import Types.All.
 
 Definition chain
   : forall (l : Nat0) (m : Nat0) (n : Nat0), (l < m -> m < n -> l < n)%n0

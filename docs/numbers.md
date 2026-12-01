@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Numbers
 
-`JW.Data` holds seven number types:
+`JW.Types` holds seven number types:
 
 | Type | Values | Scope key |
 |:---|:---|:---|
@@ -21,7 +21,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Conversions
 
-**Every conversion of a type is under its `convert` module**: `<Type>.convert.into.x` goes from the type to `x`, `<Type>.convert.from.x` from `x` to the type, as `Bin0.convert.into.nat0` and `Bin0.convert.from.nat0`. The same holds of every type of `Data` that converts, not only the numbers.
+**Every conversion of a type is under its `convert` module**: `<Type>.convert.into.x` goes from the type to `x`, `<Type>.convert.from.x` from `x` to the type, as `Bin0.convert.into.nat0` and `Bin0.convert.from.nat0`. The same holds of every type of `Types` and `Coding` that converts, not only the numbers.
 
 **Upward, without being written.** A `Nat` stands wherever a `Nat0`, an `Integer` or a `Rational` is expected, and so on up; a `Bin` stands wherever a `Bin0` or a `SignedBin` is. So `(numerator x * denominator y)%z` multiplies an `Integer` by a `Nat`. **Every such conversion is still printed** in the goal, as `Integer.Positive (denominator y)`, so a `leibniz` step can be aimed at what the goal shows.
 
@@ -42,7 +42,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 **`Nat`, `Nat0` and `Integer` are written in decimal or hexadecimal**: `3%n`, `0x1F%n0`, `(-5)%z`. A closed value prints back in decimal, and `0%n` is refused, `Nat` having no zero.
 
 - Where one of the three types is expected, the key can go: `Nat0.add 3 4`.
-- Under `Data.Number.All` a numeral with no key is an `Integer`, `3` and `-3` alike, and a bare `a + b` is `Integer.add`.
+- Under `Types.Number.All` a numeral with no key is an `Integer`, `3` and `-3` alike, and a bare `a + b` is `Integer.add`.
 
 **Subtraction is written `x - y` on the types where it is total**, `Integer`, `Rational` and `SignedBin`: `(3 - 5)%z` is `-2`.
 
@@ -53,7 +53,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 **`m ^ n` is defined on `Nat`, `Nat0`, `Bin` and `Bin0`**: `(2 ^ 10)%n0` is `1024`, and on `Bin` and `Bin0` it squares once per bit of `n`.
 
-- Each is the power of [`Data.Derived.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.b.specialization` and `Power.b0.specialization` the same for `Nat0`, `Bin` and `Bin0`. Every law of `Power` therefore holds for the four `^`.
+- Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.b.specialization` and `Power.b0.specialization` the same for `Nat0`, `Bin` and `Bin0`. Every law of `Power` therefore holds for the four `^`.
 
 **On `Nat0` and `Bin0`, a sum or a product is `0` only for the obvious reason**: `addition.conicality` turns `m + n = 0` into `m = 0 /\ n = 0`, and `multiplication.integrality` turns `m * n = 0` into `m = 0 \/ n = 0`. They make both types positive semirings, `Nat0_positive_semiring` and `Bin0_positive_semiring` (see [Algebra](algebra.md)).
 

@@ -33,7 +33,8 @@ In a dune project whose `dune-project` declares `(using rocq 0.11)`, list `Ltac2
   JW.Tactics
   JW.Algebra
   JW.Relation
-  JW.Data)
+  JW.Types
+  JW.Coding)
  (flags :standard -noinit))
 ```
 
@@ -42,7 +43,7 @@ In a dune project whose `dune-project` declares `(using rocq 0.11)`, list `Ltac2
 A file of that theory imports the layers it needs. This one proves the commutativity of `Nat0` addition from the library's own law, and checks that `U8` addition wraps:
 
 ```
-From JW Require Import Data.All.
+From JW Require Import Coding.All.
 
 Theorem commutation
   : forall (m : Nat0) (n : Nat0), (m + n = n + m)%n0.

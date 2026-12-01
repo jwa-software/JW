@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Calendar
 
-`Data/Calendar/` holds the months of the year, the days of the week, the proleptic Gregorian calendar and its ISO week dates:
+`Coding/Calendar/` holds the months of the year, the days of the week, the proleptic Gregorian calendar and its ISO week dates:
 
 | Type | What it is |
 |:---|:---|
@@ -18,7 +18,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The years count from 1.** There is no year 0 and no negative year, so every number is a binary number without a sign: `Bin` for the year and the day, which are never 0, and `Bin0` for a count of days. `Date.v` names them `Year`, `Day` and `Days`.
 - **Day 0 is 0001-01-01.** `Date.day_number` counts the days from it.
 
-`From JW Require Import Data.Calendar.All` brings the three types. The laws are written with the type's prefix: `Date.year.succession`.
+`From JW Require Import Coding.Calendar.All` brings the three types. The laws are written with the type's prefix: `Date.year.succession`.
 
 ---
 
