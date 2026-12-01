@@ -18,7 +18,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 `Tree.Bst` is a module beside them and not a type of its own: it holds the rule that makes a `Tree.Binary` a search tree, and the operations that follow that rule. `Map.Annotated` is one too: it reads a `Map.Sorted` whose values lie in a semiring.
 
-`From JW Require Import Data.Collection.All` brings the six types, `Tree.Bst`, `Map.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Comparable`, and `Assert`, which reads a `Bool` as a proposition. Some laws of `Map.Annotated` also name `Support.iverson` or `Semiring.Homomorphism`, which `Data.All` brings. The examples on this page take their numbers in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open.
+`From JW Require Import Data.Collection.All` brings the six types, `Tree.Bst`, `Map.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Comparable`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semiring` and `Semiring.Homomorphism`, come with `Data.All`. The examples on this page take their numbers in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open.
 
 ---
 

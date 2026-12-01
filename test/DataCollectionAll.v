@@ -1777,6 +1777,36 @@ Definition data_collection_all_delivers_map_annotated_coincidence_symmetry
       Map.Annotated.Coincident zero m1 m2 -> Map.Annotated.Coincident zero m2 m1
   := @Map.Annotated.coincidence.symmetry.
 
+Definition data_collection_all_delivers_map_annotated_singleton_specification
+  : forall (k : Nat0) (a : Nat0) (u : Nat0),
+      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.singleton Nat0.compare k a)
+      = Support.iverson Nat0.Zero a (Comparable.eq Nat0.compare k u)
+  := Map.Annotated.singleton.specification Nat0.compare Nat0.Zero.
+
+Definition data_collection_all_delivers_map_annotated_pushforward_specification
+  : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0) (u : Nat0),
+      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
+      = Map.Annotated.sum Nat0.add Nat0.Zero
+          (Map.Annotated.scale Nat0.mul
+            (fun (k : Nat0) .
+              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Comparable.eq Nat0.compare (h k) u))
+            m)
+  := Map.Annotated.pushforward.specification.
+
+Definition data_collection_all_delivers_map_annotated_sum_splitting
+  : forall (p : Nat0 -> Bool) (m : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.sum Nat0.add Nat0.Zero m
+      = Nat0.add
+          (Map.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Annotated.scale Nat0.mul
+              (fun (k : Nat0) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k)) m))
+          (Map.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Annotated.scale Nat0.mul
+              (fun (k : Nat0) .
+                Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bool.negate (p k)))
+              m))
+  := Map.Annotated.sum.splitting.
+
 Definition data_collection_all_delivers_map_annotated_add_specification
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) (u : Nat0),
       Map.Annotated.annotation Nat0.Zero u (Map.Annotated.add Nat0.add Nat0.Zero m1 m2)
