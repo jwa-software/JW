@@ -757,10 +757,6 @@ Proof.
       leibniz second in |- *.
       quod idem est.
     }
-    let proof facto
-      : ((&p * &s' + &r * &q') * (&b' * &d'))%z
-        = ((&a * &d' + &c * &b') * (&q * &s)%n)%z
-      := facto.
     ipso facto.
   }
 
@@ -808,10 +804,6 @@ Proof.
                 a q c s) in |- *.
       quod idem est.
     }
-    let proof facto
-      : (&p * &r * (b * d))%z
-        = (&a * &c * (&q * &s)%n)%z
-      := facto.
     ipso facto.
   }
 
@@ -1044,12 +1036,6 @@ Proof.
       leibniz (Nat.multiplication.associativity b d f) in |- *.
       quod idem est.
     }
-    let proof facto
-      : make ((&a * &d' + &c * &b') * &f' + &e * (&b' * &d'))%z
-            (&b * &d * &f)%n
-        = make (&a * (&d * &f)%n + (&c * &f' + &e * &d') * &b')%z
-              (&b * (&d * &f))%n
-      := facto.
     ipso facto.
   }
 
@@ -1095,21 +1081,6 @@ Proof.
     leibniz (Integer.multiplication.right.identity (numerator x)) in |- *.
     ipso (make.retraction x).
   }
-  let proof facto
-    : make (Integer.Zero * denominator &x + numerator &x * Nat.One)%z
-          (Nat.One * denominator &x)%n
-      = &x
-    := facto.
-  let proof facto
-    : make (Integer.Zero * denominator &x + numerator &x * Nat.One)%z
-          (Nat.One * denominator &x)%n
-      = &x
-    := facto.
-  let proof facto
-    : make (Integer.Zero * denominator &x + numerator &x * denominator Zero)%z
-          (denominator Zero * denominator &x)%n
-      = &x
-    := facto.
   ipso facto.
 Qed.
 
@@ -1176,16 +1147,6 @@ Proof.
     leibniz unit in |- *.
     ipso (make.retraction x).
   }
-  let proof facto
-    : make (numerator &x * Nat.One + Integer.Zero * denominator &x)%z
-          (denominator &x * Nat.One)%n
-      = &x
-    := facto.
-  let proof facto
-    : make (numerator &x * denominator Zero + Integer.Zero * denominator &x)%z
-          (denominator &x * denominator Zero)%n
-      = &x
-    := facto.
   ipso facto.
 Qed.
 
@@ -1481,16 +1442,6 @@ Proof.
     leibniz (Integer.multiplication.left.identity (numerator x)) in |- *.
     ipso (make.retraction x).
   }
-  let proof facto
-    : make (Nat.One * numerator &x)%z
-          (Nat.One * denominator &x)%n
-      = &x
-    := facto.
-  let proof facto
-    : make (Nat.One * numerator &x)%z
-          (denominator One * denominator &x)%n
-      = &x
-    := facto.
   ipso facto.
 Qed.
 
@@ -1505,14 +1456,6 @@ Proof.
     leibniz (Integer.multiplication.left.annihilation (numerator x)) in |- *.
     ipso (make.annihilation (denominator x)).
   }
-  let proof facto
-    : make (Integer.Zero * numerator &x)%z (Nat.One * denominator &x)%n = Zero
-    := facto.
-  let proof facto
-    : make (Integer.Zero * numerator &x)%z
-          (denominator Zero * denominator &x)%n
-      = Zero
-    := facto.
   ipso facto.
 Qed.
 
@@ -1591,12 +1534,6 @@ Proof.
               ((b) * (d * f))%n
               (b)).
     }
-    let proof facto
-      : make (&a * (&c * &f' + &e * &d'))%z
-            (&b * (&d * &f))%n
-        = make (&a * &c * (&b' * &f') + &a * &e * (&b * &d)%n)%z
-              (&b * &d * (&b * &f))%n
-      := facto.
     ipso facto.
   }
 
@@ -1806,10 +1743,6 @@ Proof.
           leibniz (Nat.multiplication.commutativity p d) in |- *.
           quod idem est.
         }
-        let proof facto
-          : ((&p * &d)%n * Nat.One)%z
-            = (Nat.One * (&d * &p)%n)%z
-          := facto.
         ipso facto.
       }
 
@@ -1848,10 +1781,6 @@ Proof.
           leibniz (Nat.multiplication.commutativity p d) in |- *.
           quod idem est.
         }
-        let proof facto
-          : ((&p * &d)%n * Nat.One)%z
-            = (Nat.One * (&d * &p)%n)%z
-          := facto.
         ipso facto.
       }
 
