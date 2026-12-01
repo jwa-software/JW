@@ -68,7 +68,7 @@ The fixed-width integers come in pairs, one per width: `U8` and `I8` hold one by
 
 `U8`'s `+`, `-` and `*` wrap modulo `U8.modulus`, the `-` both the infix subtraction and the prefix two's complement: `(200 + 100)%u8` is `44`, and `(3 - 5)%u8` is `254`.
 
-- **Subtraction has the laws of the other number types.** `U8.subtraction.specification` states `x - y = x + (- y)`, beside `subtraction.inversion.addition`, `addition.inversion.subtraction`, `subtraction.right.identity` and `subtraction.annihilation`; every width, signed or not, has the same five.
+- **Subtraction has the laws of the other number types.** `U8.subtraction.specification` states `x - y = x + (- y)`, beside `subtraction.inversion.addition`, `addition.inversion.subtraction` and `subtraction.right.identity`; every width, signed or not, has the same four. `x - x = 0` follows from `subtraction.specification` and the right half of `addition.inverse`.
 
 - **The carry and the borrow are returned.** `U8.add_with_carry` and `U8.sub_with_borrow` ripple a carry or a borrow through every place and return it with the result.
 - **Every operation is stated against the value.** `U8.conversion.addition` is `convert.into.b0 (x + y)%u8 = (x + y) %. modulus` in `Bin0`, the right side adding the values without wrapping, and `U8.conversion.left.shift` makes a shift to the left a multiplication by a power of two.
