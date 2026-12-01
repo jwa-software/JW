@@ -51,6 +51,10 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - The laws are the same in the three types: `subtraction.specification` (`x - y = x + negate y`), `subtraction.inversion.addition` (`(x + y) - y = x`), `addition.inversion.subtraction` (`(x - y) + y = x`), `subtraction.right.identity` (`x - 0 = x`) and `subtraction.annihilation` (`x - x = 0`).
 - These types spend one constructor per unit, so a `Nat0` or `Integer` literal of 5000 or more stays a call to its parsing function until something computes it, and a `Nat` literal that large, which is built in full, draws a warning.
 
+**`m ^ n` is defined on `Nat`, `Nat0`, `Bin` and `Bin0`**: `(2 ^ 10)%n0` is `1024`, and on `Bin` and `Bin0` it squares once per bit of `n`.
+
+- Each is the power of [`Data.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.b.specialization` and `Power.b0.specialization` the same for `Nat0`, `Bin` and `Bin0`. Every law of `Power` therefore holds for the four `^`.
+
 ---
 
 ## Divisibility and parity
