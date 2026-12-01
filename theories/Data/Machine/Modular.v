@@ -249,15 +249,6 @@ Qed.
 
 End right. (* subtraction.right *)
 
-(* subtraction.annihilation *)
-Theorem annihilation : forall (x : W.T), x - x = W.Zero.
-Proof.
-  intros x.
-  match (addition.inverse &x) with | _ r end.
-  leibniz (subtraction.specification &x &x) in |- *.
-  ipso &r.
-Qed.
-
 End subtraction. (* subtraction *)
 
 Module multiplication. (* multiplication *)

@@ -1231,14 +1231,6 @@ Qed.
 
 End right. (* subtraction.right *)
 
-(* subtraction.annihilation *)
-Theorem annihilation : forall (n : Integer), n - n = 0.
-Proof.
-  intros n.
-  leibniz (subtraction.specification &n &n) in |- *.
-  ipso (addition.right.inverse &n).
-Qed.
-
 End subtraction. (* subtraction *)
 
 Module multiplication. (* multiplication *)

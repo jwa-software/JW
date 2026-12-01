@@ -1373,14 +1373,6 @@ Qed.
 
 End right. (* subtraction.right *)
 
-(* subtraction.annihilation *)
-Theorem annihilation : forall (x : Rational), x - x = Zero.
-Proof.
-  intros x.
-  leibniz (subtraction.specification &x &x) in |- *.
-  ipso (addition.right.inverse &x).
-Qed.
-
 End subtraction. (* subtraction *)
 
 Module multiplication. (* multiplication *)
