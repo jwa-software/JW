@@ -5,6 +5,62 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
+## 0.5.2 -- 2026-12-01
+
+### Added
+
+- `List.summation.catamorphism`, `List.summation.specialization.sum` and `List.summation.specialization.product`, which state `List.sum` and `List.product` as summations (#160).
+- `Power.b.idempotence`, `Power.b0.idempotence` and `Power.b0.support`, the binary powers under an idempotent operation (#161).
+- `Map.Annotated.normalize` and `Map.Annotated.coincides`, with `normalize.coincidence`, `normalize.support`, `normalize.canonicity`, `normalize.idempotence`, `normalize.membership`, `normalize.presence`, `normalize.absence` and `coincides.reflection` (#162).
+- `List.sortedness.filtering`, `List.sortedness.uniqueness`, `Map.Sorted.insertion.iteration.absence` and `Map.Sorted.insertion.iteration.presence` (#162).
+
+### Changed
+
+- Fifteen proofs in `Rational.v` are shorter; no statement, name or instance changes (#159).
+
+## 0.5.1 -- 2026-12-01
+
+Tagged on `6cfd9c6`, whose `dune-project` still declares `0.4.4`.
+
+### Added
+
+- `Semiring.Positive`, a semiring with no zero sums and no zero divisors, with the fields `conicality` and `integrality`, and the instances `Nat0_positive_semiring`, `Bin0_positive_semiring` and `Bool_or_and_positive_semiring`, from `Nat0.addition.conicality`, `Nat0.multiplication.integrality`, `Bin0.addition.conicality`, `Bin0.multiplication.integrality`, `Bool.disjunction.conicality` and `Bool.conjunction.integrality` (#157).
+- `Support`: `Support.test`, `Support.iverson`, `Support.indicator` and `Support.complement.indicator`, with `test.reflection`, `test.refutation`, `test.homomorphism`, `indicator.specification`, `indicator.idempotence` and `indicator.complementarity`; and `Power.n0.support` (#157).
+- `Map.Annotated`, a map read as a function into a semiring: `annotation`, `Coincident`, `singleton`, `add`, `scale`, `map`, `sum`, `pushforward`, `convolution` and `accumulate`, each with its `specification` and `congruence`, and `sum.additivity`, `sum.homogeneity`, `sum.splitting`, `sum.invariance`, `sum.multiplicativity`, `sum.congruence`, `pushforward.composition` and `map.homomorphism` (#158).
+- `List.summation`, with `folding`, `vanishing`, `additivity`, `homogeneity.left`, `homogeneity.right`, `extensionality`, `interchange`, `homomorphism`, `mapping`, `selection` and `rejection` (#158).
+
+### Changed
+
+- `Data.Collection.All` exports `Data.Support` (#158).
+
+## 0.5.0 -- 2026-12-01
+
+Tagged on `0e19ea4`, whose `dune-project` still declares `0.4.4`.
+
+### Added
+
+- `Power`, the power of an element under an operation: `Power.n`, `Power.n0`, `Power.b` and `Power.b0` with their counts in `Nat`, `Nat0`, `Bin` and `Bin0`, and `Power.square`; with `exponent.addition`, `exponent.multiplication`, `identity`, `distributivity`, `idempotence`, `replication`, `conversion` and `specialization` (#156).
+
+### Changed
+
+- The nine instances of `SignedBin.v` are named after `SignedBin` (#156): `Bin_magnitude_well_founded` is `SignedBin_magnitude_well_founded`, `Bin_comparable` is `SignedBin_comparable`, `Bin_add_monoid` is `SignedBin_add_monoid`, `Bin_add_commutative` is `SignedBin_add_commutative`, `Bin_add_group` is `SignedBin_add_group`, `Bin_add_abelian_group` is `SignedBin_add_abelian_group`, `Bin_mul_monoid` is `SignedBin_mul_monoid`, `Bin_mul_commutative` is `SignedBin_mul_commutative`, and `Bin_ring` is `SignedBin_ring`. The instances of `Bin.v` keep their names.
+
+## 0.4.5 -- 2026-12-01
+
+Tagged on `e4fb9e1`, whose `dune-project` still declares `0.4.4`.
+
+### Added
+
+- `Idempotent`, a class with the field `idempotence` (#155).
+- The instances `min_idempotent` and `max_idempotent` for every type with a `Comparable` instance, and `Bool_and_idempotent`, `Bool_or_idempotent`, `Bit_and_idempotent`, `Bit_or_idempotent`, `Byte_and_idempotent`, `Byte_or_idempotent`, `Bin0_and_idempotent`, `Bin0_or_idempotent`, `Kleene3_and_idempotent` and `Kleene3_or_idempotent` (#155).
+- `conjunction.idempotence` and `disjunction.idempotence` of `Bool`, `Bit` and `Byte` (#155).
+- `Semiring.Homomorphism`, with the fields `additivity` and `multiplicativity` and the laws `identity` and `composition` (#155).
+- `Bool_or_and_semiring`, `Bool` as a semiring of `||` and `&&`, with `Bool.conjunction.distributivity.over.disjunction` and `Bool.conjunction.annihilation` (#155).
+
+### Changed
+
+- `Data.Calendar.Gregorian.All` exports `Data.Comparable` (#154).
+
 ## 0.4.4 -- 2026-11-30
 
 ### Added
