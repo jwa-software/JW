@@ -5,6 +5,7 @@
 From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
@@ -173,6 +174,13 @@ Proof.
     quod idem est.
 Qed.
 
+(* conjunction.idempotence *)
+Theorem idempotence : forall (b : Bool), b && b = b.
+Proof.
+  intros b.
+  match b with | | end; simpl in |- *; quod idem est.
+Qed.
+
 Module truth. (* conjunction.truth *)
 
 (* conjunction.truth.specification *)
@@ -303,6 +311,13 @@ Proof.
     quod idem est.
 Qed.
 
+(* disjunction.idempotence *)
+Theorem idempotence : forall (b : Bool), b || b = b.
+Proof.
+  intros b.
+  match b with | | end; simpl in |- *; quod idem est.
+Qed.
+
 End disjunction. (* disjunction *)
 
 Module sejunction. (* sejunction *)
@@ -407,6 +422,14 @@ Instance Bool_or_commutative
 Instance Bool_xor_commutative
   : Commutative Bool.xor :=
   {| Commutative.commutativity := Bool.sejunction.commutativity |}.
+
+Instance Bool_and_idempotent
+  : Idempotent Bool.and :=
+  {| Idempotent.idempotence := Bool.conjunction.idempotence |}.
+
+Instance Bool_or_idempotent
+  : Idempotent Bool.or :=
+  {| Idempotent.idempotence := Bool.disjunction.idempotence |}.
 
 Instance Bool_xor_group
   : Group Bool.xor false (fun (b : Bool) . b) :=

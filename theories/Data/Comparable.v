@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
 From JW Require Import Core.Class.
 From JW Require Import Data.Base.Bool.
@@ -1093,5 +1094,16 @@ Context
 #[export] Instance discernible
   : Discernible (Comparable.eq compare) :=
   {| Discernible.reflection := Comparable.comparison.equality.reflection |}.
+
+(* [min] and [max] of every ordered type, such as [Nat0.min], which is
+ * [Comparable.min Nat0.compare].
+ *)
+#[export] Instance min_idempotent
+  : Idempotent (Comparable.min compare) :=
+  {| Idempotent.idempotence := Comparable.minimum.idempotence |}.
+
+#[export] Instance max_idempotent
+  : Idempotent (Comparable.max compare) :=
+  {| Idempotent.idempotence := Comparable.maximum.idempotence |}.
 
 End Orders.

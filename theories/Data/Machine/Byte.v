@@ -5,6 +5,7 @@
 From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
@@ -405,6 +406,24 @@ Proof.
     quod idem est.
 Qed.
 
+(* conjunction.idempotence *)
+Theorem idempotence : forall (x : Byte), x &. x = x.
+Proof.
+  intros x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  simpl in |- *.
+  ipso
+    (congruence
+      (Bit.conjunction.idempotence &x7)
+      (Bit.conjunction.idempotence &x6)
+      (Bit.conjunction.idempotence &x5)
+      (Bit.conjunction.idempotence &x4)
+      (Bit.conjunction.idempotence &x3)
+      (Bit.conjunction.idempotence &x2)
+      (Bit.conjunction.idempotence &x1)
+      (Bit.conjunction.idempotence &x0)).
+Qed.
+
 Module left. (* conjunction.left *)
 
 Module distributivity. (* conjunction.left.distributivity *)
@@ -552,6 +571,24 @@ Proof.
     match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     simpl in |- *.
     quod idem est.
+Qed.
+
+(* disjunction.idempotence *)
+Theorem idempotence : forall (x : Byte), x |. x = x.
+Proof.
+  intros x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  simpl in |- *.
+  ipso
+    (congruence
+      (Bit.disjunction.idempotence &x7)
+      (Bit.disjunction.idempotence &x6)
+      (Bit.disjunction.idempotence &x5)
+      (Bit.disjunction.idempotence &x4)
+      (Bit.disjunction.idempotence &x3)
+      (Bit.disjunction.idempotence &x2)
+      (Bit.disjunction.idempotence &x1)
+      (Bit.disjunction.idempotence &x0)).
 Qed.
 
 End disjunction. (* disjunction *)
@@ -822,6 +859,14 @@ Instance Byte_or_commutative
 Instance Byte_xor_commutative
   : Commutative Byte.xor :=
   {| Commutative.commutativity := Byte.sejunction.commutativity |}.
+
+Instance Byte_and_idempotent
+  : Idempotent Byte.and :=
+  {| Idempotent.idempotence := Byte.conjunction.idempotence |}.
+
+Instance Byte_or_idempotent
+  : Idempotent Byte.or :=
+  {| Idempotent.idempotence := Byte.disjunction.idempotence |}.
 
 Instance Byte_xor_group
   : Group Byte.xor Byte.Zero (fun (x : Byte) . x) :=

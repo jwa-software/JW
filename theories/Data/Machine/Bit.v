@@ -5,6 +5,7 @@
 From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
@@ -248,6 +249,13 @@ Proof.
     quod idem est.
 Qed.
 
+(* conjunction.idempotence *)
+Theorem idempotence : forall (b : Bit), b &. b = b.
+Proof.
+  intros b.
+  match b with | Zero | One end; simpl in |- *; quod idem est.
+Qed.
+
 Module left. (* conjunction.left *)
 
 Module distributivity. (* conjunction.left.distributivity *)
@@ -357,6 +365,13 @@ Proof.
   - leibniz (disjunction.commutativity b Zero) in |- *.
     simpl in |- *.
     quod idem est.
+Qed.
+
+(* disjunction.idempotence *)
+Theorem idempotence : forall (b : Bit), b |. b = b.
+Proof.
+  intros b.
+  match b with | Zero | One end; simpl in |- *; quod idem est.
 Qed.
 
 End disjunction. (* disjunction *)
@@ -1235,6 +1250,14 @@ Instance Bit_or_commutative
 Instance Bit_xor_commutative
   : Commutative Bit.xor :=
   {| Commutative.commutativity := Bit.sejunction.commutativity |}.
+
+Instance Bit_and_idempotent
+  : Idempotent Bit.and :=
+  {| Idempotent.idempotence := Bit.conjunction.idempotence |}.
+
+Instance Bit_or_idempotent
+  : Idempotent Bit.or :=
+  {| Idempotent.idempotence := Bit.disjunction.idempotence |}.
 
 Instance Bit_xor_group
   : Group Bit.xor 0%bit (fun (b : Bit) . b) :=
