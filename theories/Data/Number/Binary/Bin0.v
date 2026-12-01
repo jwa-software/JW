@@ -715,8 +715,8 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.power *)
-Theorem power
+(* conversion.exponentiation *)
+Theorem exponentiation
   : forall (m : Bin0) (n : Bin0),
       convert.into.nat0 (m ^ n)
       = (convert.into.nat0 m ^ convert.into.nat0 n)%n0.
@@ -734,7 +734,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Bin.conversion.power &p &q) in |- *.
+    leibniz (Bin.conversion.exponentiation &p &q) in |- *.
     quod idem est.
 Qed.
 
@@ -3641,7 +3641,7 @@ Proof.
   intros n k.
   lemma power : Bin.convert.into.nat (10 ^ &k)%b = (Nat.Successor Nat.One ^ Bin.convert.into.nat &k)%n.
   {
-    leibniz (Bin.conversion.power 10%b &k) in |- *.
+    leibniz (Bin.conversion.exponentiation 10%b &k) in |- *.
     simpl in |- *.
     quod idem est.
   }

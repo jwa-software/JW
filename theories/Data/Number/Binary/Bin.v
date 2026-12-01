@@ -801,11 +801,22 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.power *)
-Theorem power
+(* conversion.exponentiation *)
+Theorem exponentiation
   : forall (a : Bin) (n : Bin), convert.into.nat (a ^ n) = (convert.into.nat a ^ convert.into.nat n)%n.
 Proof.
   intros a n.
+  lemma split : forall (x : Nat) (k : Nat) (l : Nat), (x ^ k * x ^ l = x ^ (k + l))%n.
+  {
+    intros x k l.
+    match k with | | k' by IH' end per Nat.induction.
+    - simpl in |- *.
+      quod idem est.
+    - simpl in |- *.
+      leibniz (Nat.multiplication.associativity x (x ^ k')%n (x ^ l)%n) in |- *.
+      leibniz IH' in |- *.
+      quod idem est.
+  }
   match n with | | n' by IH | n' by IH end per Bin.induction.
   -
     simpl in |- *.
@@ -815,7 +826,7 @@ Proof.
     simpl square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
     leibniz &IH in |- *.
-    leibniz (Nat.power.exponent.addition (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
+    leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
   -
     simpl in |- *.
@@ -823,7 +834,7 @@ Proof.
     simpl square in |- *.
     leibniz (conversion.multiplication (power &a &n') (power &a &n')) in |- *.
     leibniz &IH in |- *.
-    leibniz (Nat.power.exponent.addition (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
+    leibniz (&split (convert.into.nat &a) (convert.into.nat &n') (convert.into.nat &n')) in |- *.
     quod idem est.
 Qed.
 
