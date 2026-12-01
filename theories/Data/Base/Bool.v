@@ -3,12 +3,14 @@
  *)
 
 From JW Require Import Algebra.AbelianGroup.
+From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
 
 Local Unset Elimination Schemes.
@@ -181,6 +183,17 @@ Proof.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
+(* conjunction.annihilation *)
+Theorem annihilation
+  : forall (b : Bool), (false && b = false) /\ (b && false = false).
+Proof.
+  intros b.
+  divide et impera.
+  - simpl in |- *.
+    quod idem est.
+  - match b with | | end; simpl in |- *; quod idem est.
+Qed.
+
 Module truth. (* conjunction.truth *)
 
 (* conjunction.truth.specification *)
@@ -231,6 +244,15 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
+(* conjunction.left.distributivity.over.disjunction *)
+Theorem disjunction
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      b1 && (b2 || b3) = (b1 && b2) || (b1 && b3).
+Proof.
+  intros b1 b2 b3.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+Qed.
+
 End over. (* conjunction.left.distributivity.over *)
 
 End distributivity. (* conjunction.left.distributivity *)
@@ -247,6 +269,15 @@ Module over. (* conjunction.right.distributivity.over *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 ^^ b3) && b1 = (b2 && b1) ^^ (b3 && b1).
+Proof.
+  intros b1 b2 b3.
+  match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
+Qed.
+
+(* conjunction.right.distributivity.over.disjunction *)
+Theorem disjunction
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      (b2 || b3) && b1 = (b2 && b1) || (b3 && b1).
 Proof.
   intros b1 b2 b3.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
@@ -272,6 +303,18 @@ Proof.
   divide et impera.
   - ipso (conjunction.left.distributivity.over.sejunction  b1 b2 b3).
   - ipso (conjunction.right.distributivity.over.sejunction b1 b2 b3).
+Qed.
+
+(* conjunction.distributivity.over.disjunction *)
+Theorem disjunction
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      (b1 && (b2 || b3) = (b1 && b2) || (b1 && b3))
+    /\ ((b2 || b3) && b1 = (b2 && b1) || (b3 && b1)).
+Proof.
+  intros b1 b2 b3.
+  divide et impera.
+  - ipso (conjunction.left.distributivity.over.disjunction  b1 b2 b3).
+  - ipso (conjunction.right.distributivity.over.disjunction b1 b2 b3).
 Qed.
 
 End over. (* conjunction.distributivity.over *)
@@ -446,3 +489,15 @@ Instance Bool_ring
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
    ; Ring.distributivity := Bool.conjunction.distributivity.over.sejunction |}.
+
+(* The sum is [or] here, where [Bool_ring] takes [xor]: the two share the
+ * product [and].
+ *)
+Instance Bool_or_and_semiring
+  : Semiring Bool.or false Bool.and true :=
+  {| Semiring.abelian_monoid :=
+      {| AbelianMonoid.monoid      := Bool_or_monoid
+       ; AbelianMonoid.commutative := Bool_or_commutative |}
+   ; Semiring.monoid         := Bool_and_monoid
+   ; Semiring.distributivity := Bool.conjunction.distributivity.over.disjunction
+   ; Semiring.annihilation   := Bool.conjunction.annihilation |}.

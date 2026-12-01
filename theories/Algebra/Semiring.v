@@ -41,6 +41,78 @@ Proof.
   quod idem est.
 Qed.
 
+Module Homomorphism. (* Semiring.Homomorphism *)
+
+(* [f] carries the sums, products and constants of one semiring to those of
+ * another. As [Commutative] does, the class names the operations only and
+ * holds no [Semiring] of either side.
+ *)
+Class T {A : Type} {B : Type}
+        (add  : A -> A -> A) (zero  : A) (mul  : A -> A -> A) (one  : A)
+        (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
+        (f : A -> B)
+        : Prop :=
+  { additivity
+    : (forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) /\ f zero = zero'
+  ; multiplicativity
+    : (forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one' }.
+
+Abbreviation Homomorphism := T.
+
+(* identity *)
+Theorem identity
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
+      Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
+Proof.
+  intros A add zero mul one.
+  divide et impera.
+  - divide et impera.
+    + intros x y.
+      quod idem est.
+    + quod idem est.
+  - divide et impera.
+    + intros x y.
+      quod idem est.
+    + quod idem est.
+Qed.
+
+(* composition *)
+Theorem composition
+  : forall {A : Type} {B : Type} {C : Type}
+      {add   : A -> A -> A} {zero   : A} {mul   : A -> A -> A} {one   : A}
+      {add'  : B -> B -> B} {zero'  : B} {mul'  : B -> B -> B} {one'  : B}
+      {add'' : C -> C -> C} {zero'' : C} {mul'' : C -> C -> C} {one'' : C}
+      {f : A -> B} {g : B -> C},
+      Homomorphism add zero mul one add' zero' mul' one' f
+      -> Homomorphism add' zero' mul' one' add'' zero'' mul'' one'' g
+      -> Homomorphism add zero mul one add'' zero'' mul'' one'' (fun (x : A) . g (f x)).
+Proof.
+  intros A B C add zero mul one add' zero' mul' one' add'' zero'' mul'' one'' f g F G.
+  match &F with | fa fm end.
+  match &G with | ga gm end.
+  match &fa with | fs fz end.
+  match &fm with | fp fo end.
+  match &ga with | gs gz end.
+  match &gm with | gp go end.
+  divide et impera.
+  - divide et impera.
+    + intros x y.
+      leibniz (&fs &x &y), (&gs (&f &x) (&f &y)) in |- *.
+      quod idem est.
+    + leibniz &fz, &gz in |- *.
+      quod idem est.
+  - divide et impera.
+    + intros x y.
+      leibniz (&fp &x &y), (&gp (&f &x) (&f &y)) in |- *.
+      quod idem est.
+    + leibniz &fo, &go in |- *.
+      quod idem est.
+Qed.
+
+End Homomorphism. (* Semiring.Homomorphism *)
+
+Abbreviation Homomorphism := Homomorphism.T.
+
 End Semiring. (* Semiring *)
 
 Abbreviation Semiring := Semiring.T.
