@@ -36,6 +36,16 @@ Definition data_base_all_delivers_bool_conjunction_distributivity_over_disjuncti
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
   := Bool.conjunction.distributivity.over.disjunction.
 
+Definition data_base_all_delivers_bool_disjunction_conicality
+  : forall (b1 : Bool) (b2 : Bool),
+      Bool.or b1 b2 = false -> b1 = false /\ b2 = false
+  := Bool.disjunction.conicality.
+
+Definition data_base_all_delivers_bool_conjunction_integrality
+  : forall (b1 : Bool) (b2 : Bool),
+      Bool.and b1 b2 = false -> b1 = false \/ b2 = false
+  := Bool.conjunction.integrality.
+
 Definition data_base_all_delivers_comparison
   : Comparison
   := Comparison.Eq.

@@ -35,6 +35,16 @@ Definition data_number_all_delivers_nat_equality_uniqueness
   : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n), p = q
   := Nat.equality.uniqueness.
 
+Definition data_number_all_delivers_nat0_addition_conicality
+  : forall (m : Nat0) (n : Nat0),
+      (m + n)%n0 = Nat0.Zero -> m = Nat0.Zero /\ n = Nat0.Zero
+  := Nat0.addition.conicality.
+
+Definition data_number_all_delivers_nat0_multiplication_integrality
+  : forall (m : Nat0) (n : Nat0),
+      (m * n)%n0 = Nat0.Zero -> m = Nat0.Zero \/ n = Nat0.Zero
+  := Nat0.multiplication.integrality.
+
 Definition data_number_all_delivers_gcd_zero
   : forall (a : Nat0), Nat0.gcd a Nat0.Zero = a
   := Nat0.gcd.zero.

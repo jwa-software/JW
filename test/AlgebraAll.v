@@ -338,6 +338,22 @@ Definition algebra_all_delivers_semiring_homomorphism_composition
       (f : A -> B) (g : B -> C) .
       Semiring.Homomorphism.composition.
 
+Definition algebra_all_delivers_semiring_positive_semiring
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Semiring.Positive add zero mul one -> Semiring add zero mul one
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (p : Semiring.Positive add zero mul one) .
+      Semiring.Positive.semiring.
+
+Definition algebra_all_delivers_semiring_positive_projections
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Semiring.Positive add zero mul one
+      -> (forall (x : A) (y : A), add x y = zero -> x = zero /\ y = zero)
+         /\ (forall (x : A) (y : A), mul x y = zero -> x = zero \/ y = zero)
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (p : Semiring.Positive add zero mul one) .
+      conjoin Semiring.Positive.conicality, Semiring.Positive.integrality.
+
 Definition algebra_all_delivers_ring_semiring
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one)

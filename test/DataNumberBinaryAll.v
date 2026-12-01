@@ -22,6 +22,16 @@ Definition data_number_binary_all_delivers_bin0_notation
       (m && n)%b0 = (n && m)%b0
   := Bin0.conjunction.commutativity.
 
+Definition data_number_binary_all_delivers_bin0_addition_conicality
+  : forall (m : Bin0) (n : Bin0),
+      (m + n)%b0 = Bin0.Zero -> m = Bin0.Zero /\ n = Bin0.Zero
+  := Bin0.addition.conicality.
+
+Definition data_number_binary_all_delivers_bin0_multiplication_integrality
+  : forall (m : Bin0) (n : Bin0),
+      (m * n)%b0 = Bin0.Zero -> m = Bin0.Zero \/ n = Bin0.Zero
+  := Bin0.multiplication.integrality.
+
 Definition data_number_binary_all_delivers_signed_bin_notation
   : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
       ((x + y) + z = x + (y + z))%b_signed
