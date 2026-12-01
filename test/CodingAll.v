@@ -1,0 +1,1052 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Coding.All.
+
+Definition coding_all_delivers_bit
+  : forall (b : Bit), (b ^. b)%bit = 0%bit
+  := Bit.sejunction.irreflexivity.
+
+Definition coding_all_delivers_cancellative_from_group
+  : forall (x : U8) (y : U8) (z : U8),
+      (U8.add x y = U8.add x z -> y = z)
+      /\ (U8.add x y = U8.add z y -> x = z)
+  := Cancellative.cancellativity.
+
+Definition coding_all_delivers_bit_and_idempotent
+  : forall (b : Bit), Bit.and b b = b
+  := Idempotent.idempotence.
+
+Definition coding_all_delivers_bit_or_idempotent
+  : forall (b : Bit), Bit.or b b = b
+  := Idempotent.idempotence.
+
+Definition coding_all_delivers_byte_and_idempotent
+  : forall (x : Byte), Byte.and x x = x
+  := Idempotent.idempotence.
+
+Definition coding_all_delivers_byte_or_idempotent
+  : forall (x : Byte), Byte.or x x = x
+  := Idempotent.idempotence.
+
+Definition coding_all_delivers_u8_tests
+  : forall (m : U8) (n : U8), U8.gt m n = U8.lt n m /\ U8.ge m n = U8.le n m
+  := fun (m : U8) (n : U8) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_u16_tests
+  : forall (m : U16) (n : U16),
+      U16.gt m n = U16.lt n m /\ U16.ge m n = U16.le n m
+  := fun (m : U16) (n : U16) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_u32_tests
+  : forall (m : U32) (n : U32),
+      U32.gt m n = U32.lt n m /\ U32.ge m n = U32.le n m
+  := fun (m : U32) (n : U32) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_u64_tests
+  : forall (m : U64) (n : U64),
+      U64.gt m n = U64.lt n m /\ U64.ge m n = U64.le n m
+  := fun (m : U64) (n : U64) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_i8_tests
+  : forall (m : I8) (n : I8), I8.gt m n = I8.lt n m /\ I8.ge m n = I8.le n m
+  := fun (m : I8) (n : I8) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_i16_tests
+  : forall (m : I16) (n : I16), I16.gt m n = I16.lt n m /\ I16.ge m n = I16.le n m
+  := fun (m : I16) (n : I16) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_i32_tests
+  : forall (m : I32) (n : I32), I32.gt m n = I32.lt n m /\ I32.ge m n = I32.le n m
+  := fun (m : I32) (n : I32) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_i64_tests
+  : forall (m : I64) (n : I64), I64.gt m n = I64.lt n m /\ I64.ge m n = I64.le n m
+  := fun (m : I64) (n : I64) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_ascii_tests
+  : forall (m : Ascii) (n : Ascii), Ascii.gt m n = Ascii.lt n m /\ Ascii.ge m n = Ascii.le n m
+  := fun (m : Ascii) (n : Ascii) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_ascii_str_tests
+  : forall (m : AsciiStr) (n : AsciiStr),
+      AsciiStr.gt m n = AsciiStr.lt n m /\ AsciiStr.ge m n = AsciiStr.le n m
+  := fun (m : AsciiStr) (n : AsciiStr) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_utf8_tests
+  : forall (m : Utf8) (n : Utf8), Utf8.gt m n = Utf8.lt n m /\ Utf8.ge m n = Utf8.le n m
+  := fun (m : Utf8) (n : Utf8) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_utf8_str_tests
+  : forall (m : Utf8Str) (n : Utf8Str),
+      Utf8Str.gt m n = Utf8Str.lt n m /\ Utf8Str.ge m n = Utf8Str.le n m
+  := fun (m : Utf8Str) (n : Utf8Str) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_month_tests
+  : forall (m : Month) (n : Month), Month.gt m n = Month.lt n m /\ Month.ge m n = Month.le n m
+  := fun (m : Month) (n : Month) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_date_tests
+  : forall (m : Date) (n : Date), Date.gt m n = Date.lt n m /\ Date.ge m n = Date.le n m
+  := fun (m : Date) (n : Date) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_weekday_tests
+  : forall (m : Weekday) (n : Weekday),
+      Weekday.gt m n = Weekday.lt n m /\ Weekday.ge m n = Weekday.le n m
+  := fun (m : Weekday) (n : Weekday) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_iso_week_date_tests
+  : forall (m : IsoWeekDate) (n : IsoWeekDate),
+      IsoWeekDate.gt m n = IsoWeekDate.lt n m /\ IsoWeekDate.ge m n = IsoWeekDate.le n m
+  := fun (m : IsoWeekDate) (n : IsoWeekDate) .
+      conjoin (Comparable.order.strict.transposition m n), (Comparable.order.transposition m n).
+
+Definition coding_all_delivers_month_eq_min_max
+  : forall (m : Month) (n : Month),
+      (Month.eq m n = true <-> m = n)
+      /\ Month.min m n = Month.min n m /\ Month.max m n = Month.max n m
+  := fun (m : Month) (n : Month) .
+      conjoin (Comparable.comparison.equality.reflection m n),
+        (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
+
+Definition coding_all_delivers_date_eq_min_max
+  : forall (m : Date) (n : Date),
+      (Date.eq m n = true <-> m = n)
+      /\ Date.min m n = Date.min n m /\ Date.max m n = Date.max n m
+  := fun (m : Date) (n : Date) .
+      conjoin (Comparable.comparison.equality.reflection m n),
+        (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
+
+Definition coding_all_delivers_weekday_eq_min_max
+  : forall (m : Weekday) (n : Weekday),
+      (Weekday.eq m n = true <-> m = n)
+      /\ Weekday.min m n = Weekday.min n m /\ Weekday.max m n = Weekday.max n m
+  := fun (m : Weekday) (n : Weekday) .
+      conjoin (Comparable.comparison.equality.reflection m n),
+        (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
+
+Definition coding_all_delivers_iso_week_date_eq_min_max
+  : forall (m : IsoWeekDate) (n : IsoWeekDate),
+      (IsoWeekDate.eq m n = true <-> m = n)
+      /\ IsoWeekDate.min m n = IsoWeekDate.min n m
+      /\ IsoWeekDate.max m n = IsoWeekDate.max n m
+  := fun (m : IsoWeekDate) (n : IsoWeekDate) .
+      conjoin (Comparable.comparison.equality.reflection m n),
+        (conjoin (Comparable.minimum.commutativity m n), (Comparable.maximum.commutativity m n)).
+
+Definition coding_all_delivers_endian_discernible
+  : forall (a : Endian) (b : Endian),
+      (Endian.equivalent a b = true <-> a = b) /\ (Endian.discern a b = true <-> ~ (a = b))
+  := fun (a : Endian) (b : Endian) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_bit_discernible
+  : forall (a : Bit) (b : Bit),
+      (Bit.equivalent a b = true <-> a = b) /\ (Bit.discern a b = true <-> ~ (a = b))
+  := fun (a : Bit) (b : Bit) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_byte_discernible
+  : forall (a : Byte) (b : Byte),
+      (Byte.equivalent a b = true <-> a = b) /\ (Byte.discern a b = true <-> ~ (a = b))
+  := fun (a : Byte) (b : Byte) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_hword_discernible
+  : forall (a : HWord) (b : HWord),
+      (HWord.equivalent a b = true <-> a = b) /\ (HWord.discern a b = true <-> ~ (a = b))
+  := fun (a : HWord) (b : HWord) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_word_discernible
+  : forall (a : Word) (b : Word),
+      (Word.equivalent a b = true <-> a = b) /\ (Word.discern a b = true <-> ~ (a = b))
+  := fun (a : Word) (b : Word) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_dword_discernible
+  : forall (a : DWord) (b : DWord),
+      (DWord.equivalent a b = true <-> a = b) /\ (DWord.discern a b = true <-> ~ (a = b))
+  := fun (a : DWord) (b : DWord) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_qword_discernible
+  : forall (a : QWord) (b : QWord),
+      (QWord.equivalent a b = true <-> a = b) /\ (QWord.discern a b = true <-> ~ (a = b))
+  := fun (a : QWord) (b : QWord) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_source_byte_discernible
+  : forall (a : SourceByte) (b : SourceByte),
+      (SourceByte.equivalent a b = true <-> a = b)
+      /\ (SourceByte.discern a b = true <-> ~ (a = b))
+  := fun (a : SourceByte) (b : SourceByte) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_u8_discernible
+  : forall (a : U8) (b : U8),
+      (U8.equivalent a b = true <-> a = b) /\ (U8.discern a b = true <-> ~ (a = b))
+  := fun (a : U8) (b : U8) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_u16_discernible
+  : forall (a : U16) (b : U16),
+      (U16.equivalent a b = true <-> a = b) /\ (U16.discern a b = true <-> ~ (a = b))
+  := fun (a : U16) (b : U16) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_u32_discernible
+  : forall (a : U32) (b : U32),
+      (U32.equivalent a b = true <-> a = b) /\ (U32.discern a b = true <-> ~ (a = b))
+  := fun (a : U32) (b : U32) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_u64_discernible
+  : forall (a : U64) (b : U64),
+      (U64.equivalent a b = true <-> a = b) /\ (U64.discern a b = true <-> ~ (a = b))
+  := fun (a : U64) (b : U64) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_i8_discernible
+  : forall (a : I8) (b : I8),
+      (I8.equivalent a b = true <-> a = b) /\ (I8.discern a b = true <-> ~ (a = b))
+  := fun (a : I8) (b : I8) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_i16_discernible
+  : forall (a : I16) (b : I16),
+      (I16.equivalent a b = true <-> a = b) /\ (I16.discern a b = true <-> ~ (a = b))
+  := fun (a : I16) (b : I16) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_i32_discernible
+  : forall (a : I32) (b : I32),
+      (I32.equivalent a b = true <-> a = b) /\ (I32.discern a b = true <-> ~ (a = b))
+  := fun (a : I32) (b : I32) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_i64_discernible
+  : forall (a : I64) (b : I64),
+      (I64.equivalent a b = true <-> a = b) /\ (I64.discern a b = true <-> ~ (a = b))
+  := fun (a : I64) (b : I64) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_ascii_discernible
+  : forall (a : Ascii) (b : Ascii),
+      (Ascii.equivalent a b = true <-> a = b) /\ (Ascii.discern a b = true <-> ~ (a = b))
+  := fun (a : Ascii) (b : Ascii) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_ascii_str_discernible
+  : forall (a : AsciiStr) (b : AsciiStr),
+      (AsciiStr.equivalent a b = true <-> a = b) /\ (AsciiStr.discern a b = true <-> ~ (a = b))
+  := fun (a : AsciiStr) (b : AsciiStr) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_utf8_discernible
+  : forall (a : Utf8) (b : Utf8),
+      (Utf8.equivalent a b = true <-> a = b) /\ (Utf8.discern a b = true <-> ~ (a = b))
+  := fun (a : Utf8) (b : Utf8) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_utf8_str_discernible
+  : forall (a : Utf8Str) (b : Utf8Str),
+      (Utf8Str.equivalent a b = true <-> a = b) /\ (Utf8Str.discern a b = true <-> ~ (a = b))
+  := fun (a : Utf8Str) (b : Utf8Str) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_month_discernible
+  : forall (a : Month) (b : Month),
+      (Month.equivalent a b = true <-> a = b) /\ (Month.discern a b = true <-> ~ (a = b))
+  := fun (a : Month) (b : Month) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_weekday_discernible
+  : forall (a : Weekday) (b : Weekday),
+      (Weekday.equivalent a b = true <-> a = b) /\ (Weekday.discern a b = true <-> ~ (a = b))
+  := fun (a : Weekday) (b : Weekday) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_date_discernible
+  : forall (a : Date) (b : Date),
+      (Date.equivalent a b = true <-> a = b) /\ (Date.discern a b = true <-> ~ (a = b))
+  := fun (a : Date) (b : Date) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_iso_week_date_discernible
+  : forall (a : IsoWeekDate) (b : IsoWeekDate),
+      (IsoWeekDate.equivalent a b = true <-> a = b)
+      /\ (IsoWeekDate.discern a b = true <-> ~ (a = b))
+  := fun (a : IsoWeekDate) (b : IsoWeekDate) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_delivers_json
+  : Json
+  := Json.Object
+      (("a"%utf8,
+        Json.Array
+          (Json.Null
+            :: Json.Boolean true
+            :: Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed
+            :: Json.String "b"%utf8
+            :: [])%list)%prod
+        :: [])%list.
+
+Definition coding_all_delivers_json_induction
+  : forall (P : Json -> Prop),
+      P Json.Null ->
+      (forall (b : Bool), P (Json.Boolean b)) ->
+      (forall (mantissa : SignedBin) (exponent : SignedBin),
+        P (Json.Number mantissa exponent)) ->
+      (forall (s : Utf8Str), P (Json.String s)) ->
+      (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
+      (forall (l : List (Utf8Str * Json)),
+        List.All (fun (p : Utf8Str * Json) . P (Product.second p)) l -> P (Json.Object l)) ->
+      (forall (j : Json), P j)
+  := Json.induction.
+
+Definition coding_all_delivers_json_error_induction
+  : forall (P : Json.Error -> Prop),
+      P Json.Error.UnexpectedEnd ->
+      P Json.Error.UnexpectedCharacter ->
+      P Json.Error.InvalidEscape ->
+      P Json.Error.LoneSurrogate ->
+      P Json.Error.ControlCharacter ->
+      P Json.Error.TrailingInput ->
+      P Json.Error.OutOfFuel ->
+      forall (e : Json.Error), P e
+  := Json.Error.induction.
+
+Definition coding_all_delivers_json_classification_null_specification
+  : forall (j : Json), Json.is_null j = true <-> j = Json.Null
+  := Json.classification.null.specification.
+
+Definition coding_all_delivers_json_classification_boolean_specification
+  : forall (j : Json), Json.is_boolean j = true <-> forsome (b : Bool), j = Json.Boolean b
+  := Json.classification.boolean.specification.
+
+Definition coding_all_delivers_json_classification_number_specification
+  : forall (j : Json),
+      Json.is_number j = true
+      <-> forsome (mantissa : SignedBin) (exponent : SignedBin),
+            j = Json.Number mantissa exponent
+  := Json.classification.number.specification.
+
+Definition coding_all_delivers_json_classification_string_specification
+  : forall (j : Json), Json.is_string j = true <-> forsome (s : Utf8Str), j = Json.String s
+  := Json.classification.string.specification.
+
+Definition coding_all_delivers_json_classification_array_specification
+  : forall (j : Json), Json.is_array j = true <-> forsome (l : List Json), j = Json.Array l
+  := Json.classification.array.specification.
+
+Definition coding_all_delivers_json_classification_object_specification
+  : forall (j : Json),
+      Json.is_object j = true <-> forsome (l : List (Utf8Str * Json)), j = Json.Object l
+  := Json.classification.object.specification.
+
+Definition coding_all_delivers_json_boolean_injectivity
+  : forall (b1 : Bool) (b2 : Bool), Json.Boolean b1 = Json.Boolean b2 -> b1 = b2
+  := @Json.boolean.injectivity.
+
+Definition coding_all_delivers_json_boolean_specification
+  : forall (j : Json) (b : Bool), Json.boolean j = Some b <-> j = Json.Boolean b
+  := Json.boolean.specification.
+
+Definition coding_all_delivers_json_number_injectivity
+  : forall (mantissa1 : SignedBin) (exponent1 : SignedBin)
+      (mantissa2 : SignedBin) (exponent2 : SignedBin),
+      Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2 ->
+      mantissa1 = mantissa2 /\ exponent1 = exponent2
+  := @Json.number.injectivity.
+
+Definition coding_all_delivers_json_number_specification
+  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin),
+      Json.number j = Some (mantissa, exponent)%prod <-> j = Json.Number mantissa exponent
+  := Json.number.specification.
+
+Definition coding_all_delivers_json_string_injectivity
+  : forall (s1 : Utf8Str) (s2 : Utf8Str), Json.String s1 = Json.String s2 -> s1 = s2
+  := @Json.string.injectivity.
+
+Definition coding_all_delivers_json_string_specification
+  : forall (j : Json) (s : Utf8Str), Json.string j = Some s <-> j = Json.String s
+  := Json.string.specification.
+
+Definition coding_all_delivers_json_array_injectivity
+  : forall (l1 : List Json) (l2 : List Json), Json.Array l1 = Json.Array l2 -> l1 = l2
+  := @Json.array.injectivity.
+
+Definition coding_all_delivers_json_array_specification
+  : forall (j : Json) (l : List Json), Json.array j = Some l <-> j = Json.Array l
+  := Json.array.specification.
+
+Definition coding_all_delivers_json_object_injectivity
+  : forall (l1 : List (Utf8Str * Json)) (l2 : List (Utf8Str * Json)),
+      Json.Object l1 = Json.Object l2 -> l1 = l2
+  := @Json.object.injectivity.
+
+Definition coding_all_delivers_json_object_specification
+  : forall (j : Json) (l : List (Utf8Str * Json)),
+      Json.object j = Some l <-> j = Json.Object l
+  := Json.object.specification.
+
+Definition coding_all_computes_json_member
+  : Json.member "b"%utf8
+      (Json.Object
+        (("a"%utf8, Json.Null)%prod
+          :: ("b"%utf8, Json.Boolean true)%prod
+          :: ("b"%utf8, Json.Boolean false)%prod
+          :: [])%list)
+    = Some (Json.Boolean false)
+    /\ Json.member "c"%utf8 coding_all_delivers_json = None
+    /\ Json.member "a"%utf8 (Json.Boolean true) = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition coding_all_delivers_json_member_absence
+  : forall (name : Utf8Str) (j : Json), Json.is_object j = false -> Json.member name j = None
+  := Json.member.absence.
+
+Definition coding_all_delivers_json_member_projection
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)),
+      Json.member name (Json.Object l)
+      = Map.Sorted.find name (Map.Sorted.convert.from.list Utf8Str.compare l)
+  := Json.member.projection.
+
+Definition coding_all_delivers_json_member_retrieval
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)) (v : Json),
+      Json.member name (Json.Object (List.append l (name, v)%prod)) = Some v
+  := Json.member.retrieval.
+
+Definition coding_all_delivers_json_member_independence
+  : forall (name : Utf8Str) (l : List (Utf8Str * Json)) (p : Utf8Str * Json),
+      ~ (name = Product.first p) ->
+      Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
+  := Json.member.independence.
+
+Definition coding_all_computes_json_select
+  : Json.select
+      (Json.Selector.Name "a"%utf8 :: Json.Selector.Index 0%n0 :: [])%list coding_all_delivers_json
+    = Some Json.Null
+    /\ Json.select
+        (Json.Selector.Name "a"%utf8 :: Json.Selector.Index 3%n0 :: [])%list coding_all_delivers_json
+      = Some (Json.String "b"%utf8)
+    /\ Json.select (Json.Selector.Index 0%n0 :: [])%list coding_all_delivers_json = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition coding_all_delivers_json_selector_induction
+  : forall (P : Json.Selector -> Prop),
+      (forall (name : Utf8Str), P (Json.Selector.Name name)) ->
+      (forall (index : Nat0), P (Json.Selector.Index index)) ->
+      forall (s : Json.Selector), P s
+  := Json.Selector.induction.
+
+Definition coding_all_delivers_json_selection_identity
+  : forall (j : Json), Json.select []%list j = Some j
+  := Json.selection.identity.
+
+Definition coding_all_delivers_json_selection_composition_over_concatenation
+  : forall (p : Json.Path) (q : Json.Path) (j : Json),
+      Json.select (p ++ q)%list j
+      = match Json.select p j with
+        | Some k => Json.select q k
+        | None   => None
+        end
+  := Json.selection.composition.over.concatenation.
+
+Definition coding_all_delivers_json_selection_name
+  : forall (n : Utf8Str) (j : Json),
+      Json.select (Json.Selector.Name n :: [])%list j = Json.member n j
+  := Json.selection.name.
+
+Definition coding_all_delivers_json_selection_index
+  : forall (i : Nat0) (l : List Json),
+      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth l i
+  := Json.selection.index.
+
+Definition coding_all_delivers_json_is_null_of_null
+  : Json.is_null Json.Null = true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_null_of_a_boolean
+  : Json.is_null (Json.Boolean false) = false
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_boolean_of_a_boolean
+  : Json.is_boolean (Json.Boolean false) = true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_boolean_of_null
+  : Json.is_boolean Json.Null = false
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_number_of_a_number
+  : Json.is_number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed) = true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_number_of_a_string
+  : Json.is_number (Json.String "1"%utf8) = false
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_string_of_a_string
+  : Json.is_string (Json.String "b"%utf8) = true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_string_of_an_array
+  : Json.is_string (Json.Array []%list) = false
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_array_of_an_array
+  : Json.is_array (Json.Array []%list) = true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_array_of_an_object
+  : Json.is_array (Json.Object []%list) = false
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_object_of_an_object
+  : Json.is_object (Json.Object []%list) = true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_is_object_of_an_array
+  : Json.is_object (Json.Array []%list) = false
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_boolean_of_a_boolean
+  : Json.boolean (Json.Boolean true) = Some true
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_boolean_of_null
+  : Json.boolean Json.Null = None
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_number_of_a_number
+  : Json.number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
+    = Some (SignedBin.Positive 15%b_decimal, (- 1%b0_decimal)%b_signed)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_string_of_a_string
+  : Json.string (Json.String "b"%utf8) = Some "b"%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_array_of_an_array
+  : Json.array (Json.Array (Json.Null :: [])%list) = Some (Json.Null :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_array_of_an_object
+  : Json.array (Json.Object []%list) = None
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_object_of_an_object
+  : Json.object (Json.Object (("a"%utf8, Json.Null)%prod :: [])%list)
+    = Some (("a"%utf8, Json.Null)%prod :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_test_reflection
+  : forall (j : Json) (k : Json), Json.test j k = true <-> j = k
+  := Json.test.reflection.
+
+Definition coding_all_delivers_json_discernible
+  : forall (a : Json) (b : Json),
+      (Json.equivalent a b = true <-> a = b) /\ (Json.discern a b = true <-> ~ (a = b))
+  := fun (a : Json) (b : Json) .
+      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+
+Definition coding_all_computes_json_equivalent_of_one_value
+  : Json.equivalent coding_all_delivers_json coding_all_delivers_json = true
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_discern_of_two_kinds
+  : Json.discern Json.Null (Json.Boolean false) = true
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_discern_of_two_forms_of_a_number
+  : Json.discern
+      (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
+      (Json.Number 150%b_decimal (- 2%b0_decimal)%b_signed)
+    = true
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_discern_of_two_orders_of_members
+  : Json.discern
+      (Json.Object (("a"%utf8, Json.Null)%prod :: ("b"%utf8, Json.Null)%prod :: [])%list)
+      (Json.Object (("b"%utf8, Json.Null)%prod :: ("a"%utf8, Json.Null)%prod :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_equivalent_in_a_list
+  : List.equivalent (Json.Null :: Json.Boolean true :: [])%list
+      (Json.Null :: Json.Boolean true :: [])%list
+    = true
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_utf8_str_convert_from_decimal
+  : Utf8Str.convert.from.decimal (Bin.convert.into.decimal 1111%b) = "15"%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_into_utf8_str
+  : Json.convert.into.utf8_str coding_all_delivers_json = "{""a"":[null,true,15e-1,""b""]}"%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_into_utf8_str_of_numbers
+  : Json.convert.into.utf8_str
+      (Json.Array
+        (Json.Number 42%b_decimal 0%b_signed
+          :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+          :: Json.Number 0%b_signed 0%b_signed
+          :: [])%list)
+    = "[42,-7e3,0]"%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_into_utf8_str_of_empty_containers
+  : Json.convert.into.utf8_str
+      (Json.Object
+        (("x"%utf8, Json.Array []%list)%prod
+          :: ("y"%utf8, Json.Object []%list)%prod
+          :: [])%list)
+    = "{""x"":[],""y"":{}}"%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_into_utf8_str_of_escapes
+  : Json.convert.into.utf8_str (Json.String "a""b\c/"%utf8) = """a\""b\\c/"""%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_into_utf8_str_of_control_characters
+  : Json.convert.into.utf8_str
+      (Json.String
+        (Utf8Str.convert.from.list
+          (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte)
+            :: Utf8.convert.from.ascii (Ascii.convert.from.byte 0x01%byte)
+            :: Utf8.convert.from.ascii (Ascii.convert.from.byte 0x1F%byte)
+            :: [])%list))
+    = """\n\u0001\u001f"""%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_into_utf8_str_of_a_character_past_ascii
+  : Json.convert.into.utf8_str
+      (Json.String (Utf8Str.convert.from.list (Utf8.convert.from.ascii (Ascii.convert.from.byte 0xE9%byte) :: [])%list))
+    = (""""
+      ++ Utf8Str.convert.from.list (Utf8.convert.from.ascii (Ascii.convert.from.byte 0xE9%byte) :: [])%list
+      ++ """")%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_delivers_json_reading_digits_inversion
+  : forall (d : Numeral.Decimal.Digits) (l : List Utf8),
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal d) ++ l)%list = (d, l)%prod
+  := Json.reading.digits.inversion.
+
+Definition coding_all_delivers_json_reading_integer_inversion
+  : forall (p : Bin) (l : List Utf8),
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_integer (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ l)%list
+      = Result.Ok (Bin.convert.into.decimal p, l)%prod
+  := Json.reading.integer.inversion.
+
+Definition coding_all_delivers_json_reading_number_inversion
+  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_fraction l = Result.Ok (None, l)%prod ->
+      Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      Json.read_number (Utf8Str.convert.into.list (Json.convert.into.utf8_str (Json.Number m x)) ++ l)%list
+      = Result.Ok ((m, x), l)%prod
+  := Json.reading.number.inversion.
+
+Definition coding_all_delivers_json_reading_character_inversion
+  : forall (c : Utf8) (l : List Utf8),
+      Json.read_characters (Utf8Str.convert.into.list (Json.escape c) ++ l)%list
+      = Result.map (Product.map_first (fun (s : List Utf8) . (c :: s)%list))
+          (Json.read_characters l)
+  := Json.reading.character.inversion.
+
+Definition coding_all_delivers_json_reading_characters_inversion
+  : forall (cs : List Utf8) (l : List Utf8),
+      Json.read_characters
+        (Utf8Str.convert.into.list
+          (List.fold_right (fun (c : Utf8) (rest : Utf8Str) . (Json.escape c ++ rest)%utf8)
+            Utf8Str.empty cs)
+          ++ (Utf8Str.convert.into.list """"%utf8 ++ l))%list
+      = Result.Ok (cs, l)%prod
+  := Json.reading.characters.inversion.
+
+Definition coding_all_delivers_json_reading_string_inversion
+  : forall (s : Utf8Str) (l : List Utf8),
+      Json.read_string (Utf8Str.convert.into.list (Json.quote s) ++ l)%list = Result.Ok (s, l)%prod
+  := Json.reading.string.inversion.
+
+Definition coding_all_delivers_json_fuel_unfolding
+  : forall (f : Nat) (c : Utf8) (l : List Utf8),
+      Json.fuel_for f (c :: l)%list = Nat.Successor (Nat.Successor (Json.fuel_for f l))
+  := Json.fuel.unfolding.
+
+Definition coding_all_delivers_json_fuel_successor
+  : forall (f : Nat) (l : List Utf8),
+      Json.fuel_for (Nat.Successor f) l = Nat.Successor (Json.fuel_for f l)
+  := Json.fuel.successor.
+
+Definition coding_all_delivers_json_fuel_concatenation
+  : forall (f : Nat) (p : List Utf8) (r : List Utf8),
+      Json.fuel_for f (p ++ r)%list = Json.fuel_for (Json.fuel_for f p) r
+  := Json.fuel.concatenation.
+
+Definition coding_all_delivers_json_reading_whitespace_consumption
+  : forall (l : List Utf8), forsome (p : List Utf8), l = (p ++ Json.skip_whitespace l)%list
+  := Json.reading.whitespace.consumption.
+
+Definition coding_all_delivers_json_reading_literal_consumption
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
+      Json.read_literal w l = Result.Ok r -> forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.literal.consumption.
+
+Definition coding_all_delivers_json_reading_digits_consumption
+  : forall (l : List Utf8),
+      forsome (p : List Utf8), l = (p ++ Product.second (Json.read_digits l))%list
+  := Json.reading.digits.consumption.
+
+Definition coding_all_delivers_json_reading_integer_consumption
+  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8),
+      Json.read_integer l = Result.Ok (i, r)%prod ->
+      forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.integer.consumption.
+
+Definition coding_all_delivers_json_reading_fraction_consumption
+  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8),
+      Json.read_fraction l = Result.Ok (f, r)%prod ->
+      forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.fraction.consumption.
+
+Definition coding_all_delivers_json_reading_number_consumption
+  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8),
+      Json.read_number l = Result.Ok (n, r)%prod ->
+      forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.number.consumption.
+
+Definition coding_all_delivers_json_reading_characters_consumption
+  : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
+      Json.read_characters l = Result.Ok (cs, r)%prod ->
+      forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.characters.consumption.
+
+Definition coding_all_delivers_json_reading_string_consumption
+  : forall (l : List Utf8) (s : Utf8Str) (r : List Utf8),
+      Json.read_string l = Result.Ok (s, r)%prod ->
+      forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.string.consumption.
+
+Definition coding_all_delivers_json_reading_primitive_consumption
+  : forall (l : List Utf8) (v : Json) (r : List Utf8),
+      Json.read_primitive l = Result.Ok (v, r)%prod ->
+      forsome (p : List Utf8), l = (p ++ r)%list
+  := Json.reading.primitive.consumption.
+
+Definition coding_all_delivers_json_reading_value_consumption
+  : forall (f : Nat),
+      (forall (l : List Utf8) (v : Json) (r : List Utf8),
+        Json.read_value_with_fuel f l = Result.Ok (v, r)%prod ->
+        forsome (p : List Utf8), l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+            Json.read_elements_with_fuel f l = Result.Ok (vs, r)%prod ->
+            forsome (p : List Utf8), l = (p ++ r)%list)
+      /\ (forall (l : List Utf8) (ms : List (Utf8Str * Json)) (r : List Utf8),
+            Json.read_members_with_fuel f l = Result.Ok (ms, r)%prod ->
+            forsome (p : List Utf8), l = (p ++ r)%list)
+  := Json.reading.value.consumption.
+
+Definition coding_all_delivers_json_reading_value_inversion
+  : forall (v : Json) (f : Nat) (l : List Utf8),
+      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_fraction l = Result.Ok (None, l)%prod ->
+      Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      Json.read_value_with_fuel (Json.fuel_for f (Utf8Str.convert.into.list (Json.convert.into.utf8_str v) ++ l)%list)
+        (Utf8Str.convert.into.list (Json.convert.into.utf8_str v) ++ l)%list
+      = Result.Ok (v, l)%prod
+  := Json.reading.value.inversion.
+
+Definition coding_all_delivers_json_reading_value_sufficiency
+  : forall (f : Nat) (l : List Utf8),
+      Json.read_value_with_fuel (Json.fuel_for f l) l
+      = Json.read_value_with_fuel (Json.fuel_for Nat.One l) l
+  := Json.reading.value.sufficiency.
+
+Definition coding_all_delivers_json_conversion_utf8_str_fast_section
+  : forall (v : Json), Json.convert.from.utf8_str.fast (Json.convert.into.utf8_str v) = Result.Ok v
+  := Json.conversion.utf8_str.fast.section.
+
+Definition coding_all_delivers_json_reading_literal_inexhaustibility
+  : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_literal w l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.literal.inexhaustibility.
+
+Definition coding_all_delivers_json_reading_integer_inexhaustibility
+  : forall (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_integer l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.integer.inexhaustibility.
+
+Definition coding_all_delivers_json_reading_fraction_inexhaustibility
+  : forall (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_fraction l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.fraction.inexhaustibility.
+
+Definition coding_all_delivers_json_reading_number_inexhaustibility
+  : forall (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_number l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.number.inexhaustibility.
+
+Definition coding_all_delivers_json_reading_characters_inexhaustibility
+  : forall (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_characters l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.characters.inexhaustibility.
+
+Definition coding_all_delivers_json_reading_string_inexhaustibility
+  : forall (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_string l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.string.inexhaustibility.
+
+Definition coding_all_delivers_json_reading_primitive_inexhaustibility
+  : forall (l : List Utf8) (r : List Utf8),
+      ~ (Json.read_primitive l = Result.Error (Json.Error.OutOfFuel, r)%prod)
+  := Json.reading.primitive.inexhaustibility.
+
+Definition coding_all_delivers_json_conversion_utf8_str_fast_inexhaustibility
+  : forall (s : Utf8Str) (n : Nat0),
+      ~ (Json.convert.from.utf8_str.fast s = Result.Error (Json.Error.OutOfFuel, n)%prod)
+  := Json.conversion.utf8_str.fast.inexhaustibility.
+
+Definition coding_all_delivers_json_conversion_utf8_str_agreement
+  : forall (s : Utf8Str), Json.convert.from.utf8_str s = Json.convert.from.utf8_str.fast s
+  := Json.conversion.utf8_str.agreement.
+
+Definition coding_all_delivers_json_conversion_utf8_str_section
+  : forall (v : Json), Json.convert.from.utf8_str (Json.convert.into.utf8_str v) = Result.Ok v
+  := Json.conversion.utf8_str.section.
+
+Definition coding_all_delivers_json_conversion_utf8_str_inexhaustibility
+  : forall (s : Utf8Str) (n : Nat0),
+      ~ (Json.convert.from.utf8_str s = Result.Error (Json.Error.OutOfFuel, n)%prod)
+  := Json.conversion.utf8_str.inexhaustibility.
+
+Definition coding_all_computes_json_read_number_of_a_fraction
+  : Json.read_number (Utf8Str.convert.into.list "-1.50e3,"%utf8)
+    = Result.Ok
+        (((- 10010110%b0)%b_signed, 1%b_signed),
+          (Utf8Str.convert.into.list ","%utf8))%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_number_of_a_leading_zero
+  : Json.read_number (Utf8Str.convert.into.list "01"%utf8)
+    = Result.Ok ((0%b_signed, 0%b_signed), Utf8Str.convert.into.list "1"%utf8)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_number_of_a_bare_point
+  : Json.read_number (Utf8Str.convert.into.list "1."%utf8)
+    = Result.Error (Json.Error.UnexpectedEnd, []%list)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_string_of_escapes
+  : Json.read_string (Utf8Str.convert.into.list """a\""b\\c\/A"""%utf8)
+    = Result.Ok ("a""b\c/A"%utf8, []%list)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_string_of_a_surrogate_pair
+  : Result.convert.into.option (Json.read_string (Utf8Str.convert.into.list ("""\uD83D" ++ "\uDE00""")%utf8))
+    = Option.map (fun (c : Utf8) . (Utf8Str.convert.from.list (c :: [])%list, []%list)%prod)
+        (Utf8.convert.from.code (U32.convert.from.b0 11111011000000000%b0))
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_string_of_a_lone_surrogate
+  : Json.read_string (Utf8Str.convert.into.list """\uD83D"""%utf8)
+    = Result.Error (Json.Error.LoneSurrogate, Utf8Str.convert.into.list "\uD83D"""%utf8)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_string_of_a_raw_control_character
+  : Json.read_string
+      (Utf8Str.convert.into.list
+        ("""" ++ Utf8Str.convert.from.list (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte) :: [])%list
+          ++ """")%utf8)
+    = Result.Error
+        (Json.Error.ControlCharacter,
+          (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte) :: Utf8Str.convert.into.list """"%utf8)%list)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_string_of_an_invalid_escape
+  : Json.read_string (Utf8Str.convert.into.list """a\x"""%utf8)
+    = Result.Error (Json.Error.InvalidEscape, Utf8Str.convert.into.list "\x"""%utf8)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_value_with_fuel_of_no_fuel
+  : Json.read_value_with_fuel Nat.One (Utf8Str.convert.into.list "1"%utf8)
+    = Result.Error (Json.Error.OutOfFuel, Utf8Str.convert.into.list "1"%utf8)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_skip_whitespace
+  : Json.skip_whitespace
+      (Utf8Str.convert.into.list " "%utf8
+        ++ Utf8.convert.from.ascii (Ascii.convert.from.byte 0x09%byte) :: Utf8Str.convert.into.list "x"%utf8)%list
+    = Utf8Str.convert.into.list "x"%utf8
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str
+  : Json.convert.from.utf8_str "{""a"":[null,true,15e-1,""b""]}"%utf8 = Result.Ok coding_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_whitespace
+  : Json.convert.from.utf8_str "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%utf8
+    = Result.Ok coding_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_numbers
+  : Json.convert.from.utf8_str "[42,-7e3,0,-1.5E+3,2.50]"%utf8
+    = Result.Ok
+        (Json.Array
+          (Json.Number 42%b_decimal 0%b_signed
+            :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+            :: Json.Number 0%b_signed 0%b_signed
+            :: Json.Number (- 15%b0_decimal)%b_signed 2%b_decimal
+            :: Json.Number 250%b_decimal (- 2%b0_decimal)%b_signed
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_literals
+  : Json.convert.from.utf8_str "[true,false,null]"%utf8
+    = Result.Ok
+        (Json.Array (Json.Boolean true :: Json.Boolean false :: Json.Null :: [])%list)
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_empty_containers
+  : Json.convert.from.utf8_str "{""x"":[ ],""y"":{}}"%utf8
+    = Result.Ok
+        (Json.Object
+          (("x"%utf8, Json.Array []%list)%prod
+            :: ("y"%utf8, Json.Object []%list)%prod
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_nested_arrays
+  : Json.convert.from.utf8_str "[[[1]],[]]"%utf8
+    = Result.Ok
+        (Json.Array
+          (Json.Array (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list :: [])%list
+            :: Json.Array []%list
+            :: [])%list)
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_an_empty_text
+  : Json.convert.from.utf8_str ""%utf8 = Result.Error (Json.Error.UnexpectedEnd, 0%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_whitespace_alone
+  : Json.convert.from.utf8_str "  "%utf8 = Result.Error (Json.Error.UnexpectedEnd, 2%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_trailing_comma_in_an_array
+  : Json.convert.from.utf8_str "[1,]"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 3%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_trailing_comma_in_an_object
+  : Json.convert.from.utf8_str "{""a"":1,}"%utf8
+    = Result.Error (Json.Error.UnexpectedCharacter, 7%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_leading_comma
+  : Json.convert.from.utf8_str "[,1]"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 1%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_comma_alone
+  : Json.convert.from.utf8_str "{,}"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 1%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_leading_zero
+  : Json.convert.from.utf8_str "01"%utf8 = Result.Error (Json.Error.TrailingInput, 1%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_bare_point
+  : Json.convert.from.utf8_str "1."%utf8 = Result.Error (Json.Error.UnexpectedEnd, 2%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_leading_point
+  : Json.convert.from.utf8_str ".5"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 0%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_plus_sign
+  : Json.convert.from.utf8_str "+1"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 0%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_two_values
+  : Json.convert.from.utf8_str "1 2"%utf8 = Result.Error (Json.Error.TrailingInput, 2%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_single_quotes
+  : Json.convert.from.utf8_str "'a'"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 0%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_an_unclosed_array
+  : Json.convert.from.utf8_str "[1"%utf8 = Result.Error (Json.Error.UnexpectedEnd, 2%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_missing_colon
+  : Json.convert.from.utf8_str "{""a"" 1}"%utf8
+    = Result.Error (Json.Error.UnexpectedCharacter, 5%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_name_not_a_string
+  : Json.convert.from.utf8_str "{1:2}"%utf8 = Result.Error (Json.Error.UnexpectedCharacter, 1%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_cut_literal
+  : Json.convert.from.utf8_str "nul"%utf8 = Result.Error (Json.Error.UnexpectedEnd, 3%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_literal_run_on
+  : Json.convert.from.utf8_str "nullx"%utf8 = Result.Error (Json.Error.TrailingInput, 4%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_an_invalid_escape
+  : Json.convert.from.utf8_str """a\x"""%utf8 = Result.Error (Json.Error.InvalidEscape, 2%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_lone_surrogate
+  : Json.convert.from.utf8_str """\uD83D"""%utf8 = Result.Error (Json.Error.LoneSurrogate, 1%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_of_a_raw_control_character
+  : Json.convert.from.utf8_str
+      ("""" ++ Utf8Str.convert.from.list (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte) :: [])%list
+        ++ """")%utf8
+    = Result.Error (Json.Error.ControlCharacter, 1%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_read_value
+  : Json.read_value (Utf8Str.convert.into.list "[1] x"%utf8)
+    = Result.Ok
+        (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list,
+          Utf8Str.convert.into.list " x"%utf8)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_fast
+  : Json.convert.from.utf8_str.fast "{""a"":[null,true,15e-1,""b""]}"%utf8 = Result.Ok coding_all_delivers_json
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_fast_of_an_empty_text
+  : Json.convert.from.utf8_str.fast ""%utf8 = Result.Error (Json.Error.UnexpectedEnd, 0%n0)%prod
+  := Identity.reflexivity _.
+
+Definition coding_all_computes_json_convert_from_utf8_str_fast_of_a_trailing_comma_in_an_array
+  : Json.convert.from.utf8_str.fast "[1,]"%utf8
+    = Result.Error (Json.Error.UnexpectedCharacter, 3%n0)%prod
+  := Identity.reflexivity _.

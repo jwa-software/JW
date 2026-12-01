@@ -7,22 +7,22 @@
  *)
 From JW Require Import Coding.Serialization.All.
 
-Definition data_serialization_all_delivers_json
+Definition coding_serialization_all_delivers_json
   : Json
   := Json.Null.
 
-Definition data_serialization_all_computes_json_is_null
+Definition coding_serialization_all_computes_json_is_null
   : Json.is_null Json.Null = true
   := Identity.reflexivity _.
 
-Definition data_serialization_all_delivers_json_reading
+Definition coding_serialization_all_delivers_json_reading
   : Utf8Str -> Result Json (Product Json.Error Nat0)
   := Json.convert.from.utf8_str.
 
-Definition data_serialization_all_delivers_json_writing
+Definition coding_serialization_all_delivers_json_writing
   : Json -> Utf8Str
   := Json.convert.into.utf8_str.
 
-Definition data_serialization_all_computes_json_round_trip
+Definition coding_serialization_all_computes_json_round_trip
   : Json.convert.from.utf8_str (Json.convert.into.utf8_str Json.Null) = Result.Ok Json.Null
   := Identity.reflexivity _.

@@ -7,10 +7,10 @@
  *)
 From JW Require Import Types.Literal.All.
 
-Definition data_literal_all_delivers_numerals
+Definition types_literal_all_delivers_numerals
   : Numeral.Unsigned -> Numeral.Signed -> Verum
   := fun (_ : Numeral.Unsigned) (_ : Numeral.Signed) . I.
 
-Definition data_literal_all_delivers_digits
+Definition types_literal_all_delivers_digits
   : Numeral.Decimal.Digits.T
   := Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End.
