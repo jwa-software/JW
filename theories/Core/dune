@@ -1,8 +1,8 @@
 ; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; A subdirectory becomes a segment of the module path: Logic/Conjunction.v
-; is the module JW.Core.Logic.Conjunction.
+; A subdirectory becomes a segment of the module path: Deduction/Conjunction.v
+; is the module JW.Core.Deduction.Conjunction.
 
 (include_subdirs qualified)
 

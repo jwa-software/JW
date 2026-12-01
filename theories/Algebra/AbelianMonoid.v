@@ -5,7 +5,6 @@
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 
 Module AbelianMonoid. (* AbelianMonoid *)
 

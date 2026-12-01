@@ -6,7 +6,6 @@ From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 
 Module Group. (* Group *)
 

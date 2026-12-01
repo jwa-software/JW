@@ -69,8 +69,8 @@ Qed.
 
 (* Two laws of [->] are stated higher up, each in a second module of this
  * name in the lowest file that knows both connectives:
- * [Conditional.congruence] in [Core.Logic.Biconditional] and
- * [Conditional.exclusion.abjunction] in [Core.Logic.Abjunction].
+ * [Conditional.congruence] in [Core.Deduction.Biconditional] and
+ * [Conditional.exclusion.abjunction] in [Core.Deduction.Abjunction].
  *)
 
 End Conditional. (* Conditional *)

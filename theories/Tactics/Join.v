@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Logic.Abjunction.
-From JW Require Import Core.Logic.Conjunction.
-From JW Require Import Core.Logic.Sejunction.
+From JW Require Import Core.Deduction.Abjunction.
+From JW Require Import Core.Deduction.Conjunction.
+From JW Require Import Core.Deduction.Sejunction.
 From JW Require Import Core.Notations.
 From JW Require Import Dialect.Local.
 From JW Require Import Dialect.Ltac.
@@ -19,7 +19,7 @@ From Ltac2 Require Control Message Std.
  *   sejoin <na>, <b>       <na> : ~ A, <b> : B      |- A _\/_ B
  *   abjoin <a>, <nb>       <a> : A, <nb> : ~ B      |- A -/> B
  *
- * Bare, each is a term, defined beside its connective in [Core.Logic]. With
+ * Bare, each is a term, defined beside its connective in [Core.Deduction]. With
  * [|- <p>], [conjoin], [sejoin] and [abjoin] are also tactics that add the
  * conclusion as <p>. [disjoin] has no such form: the side written [_] is
  * known only from an expected type, so it is written inside [ipso (...)] or

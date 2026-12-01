@@ -6,7 +6,6 @@ From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 
 Module AbelianGroup. (* AbelianGroup *)
 

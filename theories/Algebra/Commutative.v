@@ -4,7 +4,6 @@
 
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 
 Module Commutative. (* Commutative *)
 

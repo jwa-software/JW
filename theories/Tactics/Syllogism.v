@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Logic.Conditional.
-From JW Require Import Core.Logic.Syllogism.
+From JW Require Import Core.Deduction.Conditional.
+From JW Require Import Core.Deduction.Syllogism.
 From JW Require Import Core.Notations.
 From JW Require Import Dialect.Local.
 From JW Require Import Dialect.Ltac.

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Logic.Conditional.
+From JW Require Import Core.Deduction.Conditional.
 From JW Require Import Core.Notations.
 From JW Require Import Dialect.All.
 
@@ -122,7 +122,7 @@ Proof.
 Qed.
 
 (* [Biconditional.exclusion.sejunction] is stated in
- * [Core.Logic.Sejunction], the lowest file that knows both connectives, in
+ * [Core.Deduction.Sejunction], the lowest file that knows both connectives, in
  * a second module of this name.
  *)
 

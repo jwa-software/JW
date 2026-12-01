@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Logic.Conditional.
+From JW Require Import Core.Deduction.Conditional.
 From JW Require Import Core.Notations.
 
 Local Unset Elimination Schemes.

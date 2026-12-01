@@ -3,7 +3,6 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Transitive.
