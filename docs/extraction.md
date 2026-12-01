@@ -17,7 +17,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 `extraction/Extract.v` extracts every module of `Types` and `Coding` that computes into one OCaml module, `JW`, in `JW.ml` and `JW.mli`:
 
-- the base types `Bool`, `Comparison`, `Empty`, `Unit` and `Kleene3`, with `Comparable`, `Discernible`, `Coproduct`, `Option`, `Power`, `Product`, `Result`, `Sigma` and `Support`;
+- the base types `Bool`, `Comparison`, `Empty`, `Unit` and `Kleene3`, with `Ordered`, `Discernible`, `Coproduct`, `Option`, `Power`, `Product`, `Result`, `Sigma` and `Support`;
 - the calendar types `Month`, `Weekday`, `Date` and `IsoWeekDate`, the proofs a `Date` and an `IsoWeekDate` carry erased;
 - the numbers `Nat`, `Nat0`, `Integer`, `Rational`, `Numeral`, `Bin`, `Bin0` and `SignedBin`;
 - the machine units `Bit`, `Byte`, `Endian`, `HWord` to `QWord`, `U8` to `U64` and `I8` to `I64`;
@@ -34,7 +34,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 - **Each type keeps its module.** `Menge.Sorted.insert` is `JW.Menge.Sorted.insert`, `Kleene3.and` is `JW.Kleene3.coq_and`, and a type `T` is `coq_T`: the extractor escapes names that OCaml reserves or that would clash, with the prefix `coq_` or `Coq_`.
 - **A lowercase module takes `Coq_` too.** OCaml modules are capitalized, so `U8.convert.into.b0` is `JW.U8.Coq_convert.Coq_into.b0`, and `Json.convert.from.utf8_str.fast` is `JW.Json.Coq_convert.Coq_from.Coq_utf8_str.fast`.
 - **Proofs disappear.** `Menge.Sorted.T` holds a tree and a proof that the tree is valid; in OCaml it is the tree alone, `'a Tree.Avl.coq_T`, and `Menge.Sorted.insert` is `Tree.Avl.insert`. `Map.Sorted.T` is likewise the tree of pairs alone, `('k * 'v) Tree.Avl.coq_T`.
-- **An instance argument that is a proof disappears with it.** `Menge.Sorted.insert` takes `cmp`, the element and the set; the `Comparable` instance is gone.
+- **An instance argument that is a proof disappears with it.** `Menge.Sorted.insert` takes `cmp`, the element and the set; the `Ordered` instance is gone.
 - **A `Sigma` keeps a place for its evidence.** `Sigma A B` takes evidence of any type, so `Sigma.T` extracts with two fields, and where the evidence is a proof the second holds `__`, the value the extractor puts for an erased one. `Json.descend_value` answers a `(..., __) Sigma.coq_T`; `Json.read_value`, which takes its witness, answers a plain `result`.
 - **A descent becomes plain recursion.** `Accessible.recursion` extracts to `let rec recursion step x = step x (fun y _ -> recursion step y)`, the proof of accessibility gone and the proof that `y` is below `x` passed as an unused `_`, so `Json.convert.from.utf8_str` runs on its text alone, with no fuel to count down.
 - **A case a proof ruled out becomes `assert false`.** `Nat0.divide.nat.safe` divides by a number proved nonzero, and its zero branch, which cannot run, extracts to `assert false`.

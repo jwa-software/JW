@@ -89,7 +89,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** `max 3 3` is `3`, and `true || true` is `true`: an operand combined with itself comes back unchanged. `3 + 3` is `6`, so not every operation allows it.
 - **The class.** `Idempotent op` has one field, `Idempotent.idempotence`: `op x x = x`.
-- **Instances.** `min` and `max` of every type with a `Comparable` instance, by the two instances `min_idempotent` and `max_idempotent` in `Types.Typeclass.Comparable`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; and the `and` and `or` of `Bool`, `Bit`, `Byte`, `Bin0` and `Kleene3`, as `Bool_and_idempotent`. `xor` has none: `true ^^ true` is `false`.
+- **Instances.** `min` and `max` of every type with an `Ordered` instance, by the two instances `Ordered_min_idempotent` and `Ordered_max_idempotent` in `Types.Typeclass.Ordered`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; and the `and` and `or` of `Bool`, `Bit`, `Byte`, `Bin0` and `Kleene3`, as `Bool_and_idempotent`. `xor` has none: `true ^^ true` is `false`.
 - **In a proof.** `Idempotent.idempotence x` is that equation for the operation of the goal.
 - **What it does not say.** Anything else. It holds no other class: an idempotent monoid is a `Monoid op e` together with an `Idempotent op`, as a commutative one is a `Monoid op e` together with a `Commutative op`.
 

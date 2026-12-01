@@ -110,7 +110,7 @@ The laws that follow from a width's bit-level laws are proved once, in a functor
 | `Unsigned.Laws` | `Width` | `bound`, `overflow`, `increment`, `decrement`, `order`, `comparison` | the carry and borrow equations, `Max`, `compare` |
 | `Signed.Laws` | `Width` | `bound`, `sign`, `wrapping`, `overflow`, `negation`, `increment`, `decrement`, `order`, `comparison` | the signed value and its retractions, the flags, `Min`, `Max`, `compare` |
 
-- **`Modular.Laws` comes first.** Each width includes it right after its value laws, since the later laws of the file use the ring laws; `Unsigned.Laws` or `Signed.Laws` comes at the end, followed by the `Comparable` instance.
+- **`Modular.Laws` comes first.** Each width includes it right after its value laws, since the later laws of the file use the ring laws; `Unsigned.Laws` or `Signed.Laws` comes at the end, followed by the `Ordered` instance.
 - **A field is not an axiom.** Every `Parameter` of a module type is a field that each width defines or proves, and `Print Assumptions` of an included law is closed.
 
 ---

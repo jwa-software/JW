@@ -27,7 +27,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The number of a month.** `Month.convert.into.b` gives the month's place in the year, `Month.January` being 1, and `Month.convert.from.b` goes back, `None` past 12. `Month.conversion.bin.retraction` states `Month.convert.from.b (Month.convert.into.b m) = Some m`, and `Month.conversion.bin.specification` states that `Month.convert.from.b n = Some m` exactly when `Month.convert.into.b m = n`.
 - **The number counted from 0.** `Month.convert.into.b0` gives the same place counted from 0, `Month.January` being 0, and `Month.convert.from.b0` goes back, `None` past 11. The laws are the same, under `Month.conversion.bin0`.
 - **The next and the previous month.** `Month.next` and `Month.prev` go round the year, `Month.January` after `Month.December`. Each undoes the other: `Month.succession.forward.inverse` and `Month.succession.backward.inverse`.
-- **The order of the year.** `Month.compare` compares the months' numbers, and `Month.comparable` makes it an instance of `Comparable`.
+- **The order of the year.** `Month.compare` compares the months' numbers, and `Month.Month_ordered` makes it an instance of `Ordered`.
 - **The length of a year.** `Month.months_in_year` is 12.
 
 ---
@@ -37,7 +37,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The number of a weekday.** `Weekday.convert.into.b` gives the weekday's place in the week as ISO 8601 numbers it, `Weekday.Monday` being 1 and `Weekday.Sunday` 7, and `Weekday.convert.from.b` goes back, `None` past 7. `Weekday.convert.into.b0` and `Weekday.convert.from.b0` count from 0, `Weekday.Monday` being 0, `None` past 6. The laws are `Weekday.conversion.bin.retraction`, `.specification` and `.injectivity`, and the same under `Weekday.conversion.bin0`.
 - **The length of a week.** `Weekday.days_in_week` is 7.
 - **The next and the previous weekday.** `Weekday.next` and `Weekday.prev` go round the week, `Weekday.Monday` after `Weekday.Sunday`. Each undoes the other: `Weekday.succession.forward.inverse` and `Weekday.succession.backward.inverse`.
-- **The order of the week.** `Weekday.compare` compares the weekdays' numbers, `Weekday.Monday` first, and `Weekday.comparable` makes it an instance of `Comparable`.
+- **The order of the week.** `Weekday.compare` compares the weekdays' numbers, `Weekday.Monday` first, and `Weekday.Weekday_ordered` makes it an instance of `Ordered`.
 
 ---
 
@@ -119,7 +119,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ### The order of dates
 
-- **By year, then by month, then by day.** `Date.compare` compares the dates that way, and `Date.LessThan x1 x2` states that `x1` comes first. `Date.LessOrEqual x1 x2` states that `x1` comes first or is `x2`. `Date.comparable` makes it an instance of `Comparable`.
+- **By year, then by month, then by day.** `Date.compare` compares the dates that way, and `Date.LessThan x1 x2` states that `x1` comes first. `Date.LessOrEqual x1 x2` states that `x1` comes first or is `x2`. `Date.Date_ordered` makes it an instance of `Ordered`.
 - **The notations.** Under `jw_date_scope`, key `%date`, `(x1 < x2)%date`, `<=`, `>` and `>=` stand for the order. The scope is not opened, so a date's `<` and a number's `<` can share a file.
 - **The order is the order of the day numbers.** `Date.number.comparison` states `Date.compare x1 x2 = Bin0.compare (Date.day_number x1) (Date.day_number x2)`, and `Date.number.order` states that `x1` comes first exactly when its day number is the smaller.
 - **A day number names one date.** `Date.number.injectivity` states that two dates with the same day number are the same date, and `Date.extensionality` that two dates with the same year, month and day are the same date.
@@ -171,7 +171,7 @@ ISO 8601 numbers the weeks of a year, Monday first: week 1 is the week that hold
 - **The start of an ISO year.** `IsoWeekDate.january_4th y` is January 4 of `y`, and `IsoWeekDate.week_one_start y` is the day number of the Monday of its week. `IsoWeekDate.start.weekday` states that it is a Monday, and `IsoWeekDate.start.boundedness` that January 4 lies in the week it starts.
 - **52 or 53 weeks.** `IsoWeekDate.weeks_in_year y` is the distance from the start of `y` to the start of `y + 1`, in weeks. `IsoWeekDate.year.length.dichotomy` states that it is 52 or 53, and `IsoWeekDate.year.length.specification` that it is 53 exactly when January 1 is a Thursday, or a Wednesday in a leap year. `IsoWeekDate.year.succession` states that the next ISO year starts that many weeks later.
 - **From a date and back.** `IsoWeekDate.convert.from.date` counts the whole weeks of the day number, 0001-01-01 being a Monday, and takes as the ISO year the year of that week's Thursday; `IsoWeekDate.convert.into.date` goes back. `IsoWeekDate.conversion.date.retraction` and `IsoWeekDate.conversion.date.section` state that each undoes the other, and `IsoWeekDate.weekday.agreement` that the weekday is kept.
-- **The order of ISO week dates.** `IsoWeekDate.compare` compares the dates the two stand for, `Date.compare (IsoWeekDate.convert.into.date x1) (IsoWeekDate.convert.into.date x2)`, and `IsoWeekDate.comparable` makes it an instance of `Comparable`. `IsoWeekDate.conversion.date.injectivity` states that two ISO week dates of one date are equal.
+- **The order of ISO week dates.** `IsoWeekDate.compare` compares the dates the two stand for, `Date.compare (IsoWeekDate.convert.into.date x1) (IsoWeekDate.convert.into.date x2)`, and `IsoWeekDate.IsoWeekDate_ordered` makes it an instance of `Ordered`. `IsoWeekDate.conversion.date.injectivity` states that two ISO week dates of one date are equal.
 
 | Date | `IsoWeekDate.convert.from.date` |
 |:---|:---|
