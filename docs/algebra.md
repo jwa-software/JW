@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Algebra
 
-`JW.Algebra` holds nine classes. Each one names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
+`JW.Algebra` holds ten classes. Each one names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
 
 | Class | Holds | Adds the law |
 |:---|:---|:---|
@@ -13,6 +13,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Monoid op e` | `Semigroup op` | `identity` |
 | `Group op e inv` | `Monoid op e` | `inverse` |
 | `Commutative op` | -- | `commutativity` |
+| `Idempotent op` | -- | `idempotence` |
 | `AbelianMonoid op e` | `Monoid op e` and `Commutative op` | -- |
 | `AbelianGroup op e inv` | `Group op e inv` and `Commutative op` | -- |
 | `Cancellative op` | -- | `cancellativity` |
@@ -23,7 +24,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Monoid.identity`, `Group.inverse`.
 - **A class gives the laws of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semigroup.associativity` are found without being asked for.
 
-`From JW Require Import Algebra.All` brings the nine classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
+`From JW Require Import Algebra.All` brings the ten classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
 
 ---
 
@@ -83,6 +84,16 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ---
 
+## Idempotent
+
+- **The problem.** `max 3 3` is `3`, and `true || true` is `true`: an operand combined with itself comes back unchanged. `3 + 3` is `6`, so not every operation allows it.
+- **The class.** `Idempotent op` has one field, `Idempotent.idempotence`: `op x x = x`.
+- **Instances.** `min` and `max` of every type with a `Comparable` instance, by the two instances `min_idempotent` and `max_idempotent` in `Data.Comparable`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; and the `and` and `or` of `Bool`, `Bit`, `Byte`, `Bin0` and `Kleene3`, as `Bool_and_idempotent`. `xor` has none: `true ^^ true` is `false`.
+- **In a proof.** `Idempotent.idempotence x` is that equation for the operation of the goal.
+- **What it does not say.** Anything else. It holds no other class: an idempotent monoid is a `Monoid op e` together with an `Idempotent op`, as a commutative one is a `Monoid op e` together with a `Commutative op`.
+
+---
+
 ## AbelianMonoid and AbelianGroup
 
 - **The problem.** To reorder a sum of several numbers, a proof regroups and swaps, so it needs associativity and commutativity together. "Abelian" is the name for a monoid or a group whose operands change places.
@@ -108,9 +119,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** Arithmetic has two operations that work together: `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`, and `0 * 5` is `0`. Neither fact is about `+` alone or about `*` alone.
 - **The class.** `Semiring add zero mul one` holds `AbelianMonoid add zero` and `Monoid mul one`. It adds `Semiring.distributivity`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Semiring.annihilation`, `mul zero x = zero /\ mul x zero = zero`.
-- **Instances.** `Nat0_semiring` and `Bin0_semiring`, the two number types that start at `0`.
+- **Instances.** `Nat0_semiring` and `Bin0_semiring`, the two number types that start at `0`, and `Bool_or_and_semiring`, with `||` as its sum and `&&` as its product. `Bool` has a second semiring through `Bool_ring`, whose sum is `^^`.
 - **In a proof.** `Semiring.distributivity x y z` and `Semiring.annihilation x`. `Monoid.identity` serves both operations: the goal decides whether it is `0 + n = n` or `1 * n = n`.
 - **Laws.** `Semiring.expansion w x y z` multiplies out a product of two sums: `mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))`, so `(1 + 2) * (3 + 4)` is `3 + 4 + 6 + 8`, which is `21`.
+- **Homomorphisms.** `Semiring.Homomorphism add zero mul one add' zero' mul' one' f` says that `f` carries one semiring's operations to another's. Its two fields are `Semiring.Homomorphism.additivity`, `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`, and `Semiring.Homomorphism.multiplicativity`, the same for `mul` and `one`. Like `Commutative`, it names the operations only, and it holds no `Semiring` of either side. `Semiring.Homomorphism.identity` makes `fun x . x` one, and `Semiring.Homomorphism.composition` makes `fun x . g (f x)` one when `f` and `g` are. The library declares no instance of it: a homomorphism is stated where it is proved.
 - **What it does not say.** That a sum can be undone; that is `Ring`. Nor that the factors change places: `Nat0_mul_commutative` is an instance of its own.
 
 ---

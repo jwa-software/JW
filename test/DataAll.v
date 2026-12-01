@@ -683,6 +683,88 @@ Definition data_all_delivers_semiring
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
   := Semiring.annihilation.
 
+Definition data_all_delivers_bool_or_and_semiring
+  : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
+      Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
+      /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
+  := Semiring.distributivity.
+
+Definition data_all_delivers_comparable_min_idempotent
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Comparable compare lt) (x : A),
+      Comparable.min compare x x = x
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Comparable compare lt) .
+      Idempotent.idempotence.
+
+Definition data_all_delivers_comparable_max_idempotent
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Comparable compare lt) (x : A),
+      Comparable.max compare x x = x
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Comparable compare lt) .
+      Idempotent.idempotence.
+
+Definition data_all_delivers_nat_min_idempotent
+  : forall (n : Nat), Nat.min n n = n
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_nat0_max_idempotent
+  : forall (n : Nat0), Nat0.max n n = n
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bin_min_idempotent
+  : forall (p : Bin), Bin.min p p = p
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bin0_max_idempotent
+  : forall (n : Bin0), Bin0.max n n = n
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_integer_min_idempotent
+  : forall (x : Integer), Integer.min x x = x
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bool_and_idempotent
+  : forall (b : Bool), Bool.and b b = b
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bool_or_idempotent
+  : forall (b : Bool), Bool.or b b = b
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bit_and_idempotent
+  : forall (b : Bit), Bit.and b b = b
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bit_or_idempotent
+  : forall (b : Bit), Bit.or b b = b
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_byte_and_idempotent
+  : forall (x : Byte), Byte.and x x = x
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_byte_or_idempotent
+  : forall (x : Byte), Byte.or x x = x
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bin0_and_idempotent
+  : forall (n : Bin0), Bin0.and n n = n
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_bin0_or_idempotent
+  : forall (n : Bin0), Bin0.or n n = n
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_kleene3_and_idempotent
+  : forall (v : Kleene3), Kleene3.and v v = v
+  := Idempotent.idempotence.
+
+Definition data_all_delivers_kleene3_or_idempotent
+  : forall (v : Kleene3), Kleene3.or v v = v
+  := Idempotent.idempotence.
+
 Definition data_all_delivers_group
   : forall (x : Integer),
       Integer.add (Integer.negate x) x = Integer.Zero

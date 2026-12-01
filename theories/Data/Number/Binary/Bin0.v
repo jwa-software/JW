@@ -7,6 +7,7 @@ From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Algebra.Semiring.
@@ -4072,6 +4073,14 @@ Instance Bin0_and_commutative
 Instance Bin0_or_commutative
   : Commutative Bin0.or :=
   {| Commutative.commutativity := Bin0.disjunction.commutativity |}.
+
+Instance Bin0_and_idempotent
+  : Idempotent Bin0.and :=
+  {| Idempotent.idempotence := Bin0.conjunction.idempotence |}.
+
+Instance Bin0_or_idempotent
+  : Idempotent Bin0.or :=
+  {| Idempotent.idempotence := Bin0.disjunction.idempotence |}.
 
 Instance Bin0_xor_commutative
   : Commutative Bin0.xor :=

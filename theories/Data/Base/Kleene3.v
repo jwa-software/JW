@@ -3,6 +3,7 @@
  *)
 
 From JW Require Import Algebra.Commutative.
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
@@ -1320,6 +1321,14 @@ Instance Kleene3_and_commutative
 Instance Kleene3_or_commutative
   : Commutative Kleene3.or :=
   {| Commutative.commutativity := Kleene3.disjunction.commutativity |}.
+
+Instance Kleene3_and_idempotent
+  : Idempotent Kleene3.and :=
+  {| Idempotent.idempotence := Kleene3.conjunction.idempotence |}.
+
+Instance Kleene3_or_idempotent
+  : Idempotent Kleene3.or :=
+  {| Idempotent.idempotence := Kleene3.disjunction.idempotence |}.
 
 Instance Kleene3_information_partial_order
   : PartialOrder Kleene3.InformationLessOrEqual :=
