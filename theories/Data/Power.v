@@ -316,6 +316,29 @@ Proof.
     quod idem est.
 Qed.
 
+(* Unlike [conversion], this needs no associativity: each square of [x] is
+ * [x] already.
+ *)
+(* Power.b.idempotence *)
+Theorem idempotence
+  : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (k : Bin),
+      b op k x = x.
+Proof.
+  intros A op I x k.
+  match k with | | k' by IH | k' by IH end per Bin.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    simpl square in |- *.
+    leibniz &IH in |- *.
+    ipso (Idempotent.idempotence &x).
+  - simpl in |- *.
+    simpl square in |- *.
+    leibniz &IH in |- *.
+    leibniz (Idempotent.idempotence &x) in |- *.
+    ipso (Idempotent.idempotence &x).
+Qed.
+
 (* Power.b.specialization *)
 Theorem specialization
   : forall (m : Bin) (k : Bin), b Bin.mul k m = Bin.power m k.
@@ -355,6 +378,32 @@ Proof.
   match k with | | p end; simpl in |- *.
   - quod idem est.
   - ipso (b.conversion &x &p).
+Qed.
+
+(* Power.b0.idempotence *)
+Theorem idempotence
+  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Bin0),
+      ~ (a = Bin0.Zero) -> b0 op e a x = x.
+Proof.
+  intros A op e I x a h.
+  match a with | | p end.
+  - ex (&h (Identity.reflexivity Bin0.Zero)) quodlibet.
+  - simpl in |- *.
+    ipso (b.idempotence &x &p).
+Qed.
+
+(* As [n0.support], the indicator of a [Bin0] reducing on [0] and on
+ * [Bin0.Positive p] alike through [Comparable.eq Bin0.compare].
+ *)
+(* Power.b0.support *)
+Theorem support
+  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Bin0),
+      b0 op e a x = b0 op e (Support.indicator Bin0.Zero (Bin0.Positive Bin.One) a) x.
+Proof.
+  intros A op e I x a.
+  match a with | | p end.
+  - ipso (Identity.reflexivity (b0 &op &e Bin0.Zero &x)).
+  - ipso (b.idempotence &x &p).
 Qed.
 
 (* Power.b0.specialization *)
