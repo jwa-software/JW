@@ -3,12 +3,12 @@
  *)
 
 From JW Require Dialect.Context.
-From JW Require Import Core.Logic.Biconditional.
-From JW Require Import Core.Logic.Conditional.
-From JW Require Import Core.Logic.Conjunction.
-From JW Require Import Core.Logic.Disjunction.
-From JW Require Import Core.Logic.Exists.
-From JW Require Import Core.Logic.Negation.
+From JW Require Import Core.Deduction.Biconditional.
+From JW Require Import Core.Deduction.Conditional.
+From JW Require Import Core.Deduction.Conjunction.
+From JW Require Import Core.Deduction.Disjunction.
+From JW Require Import Core.Deduction.Exists.
+From JW Require Import Core.Deduction.Negation.
 From JW Require Import Core.Notations.
 From JW Require Import Dialect.Local.
 From JW Require Import Dialect.Ltac.

@@ -3,7 +3,6 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 From JW Require Import Relation.Order.StrictPartialOrder.
 From JW Require Import Relation.Trichotomous.
 

@@ -11,5 +11,6 @@
   JW.Tactics
   JW.Algebra
   JW.Relation
-  JW.Data
-  JW.Assumption))
+  JW.Types
+  JW.Coding
+  JW.Axioms))

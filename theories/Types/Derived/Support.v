@@ -1,0 +1,267 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Algebra.AbelianMonoid.
+From JW Require Import Algebra.Monoid.
+From JW Require Import Algebra.Semiring.
+From JW Require Import Core.All.
+From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Typeclass.Discernible.
+
+(* Whether a value of a semiring differs from [zero], and the two values that
+ * carry the answer back into the semiring. [zero] and [one] are arguments,
+ * since one type can carry several semirings; the test of equality is found
+ * through [Discernible]. The test is bound as [tester], since [test] names
+ * the definition here.
+ *)
+Module Support. (* Support *)
+
+(* [true] when [x] is not [zero]. *)
+(* [forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}, A -> A -> Bool] *)
+Definition test := fun {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}
+                     (zero : A) (x : A) .
+  Discernible.discern x zero.
+
+Module test. (* Support.test *)
+
+(* Support.test.reflection *)
+Theorem reflection
+  : forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A) (x : A),
+      test zero x = true <-> ~ (x = zero).
+Proof.
+  intros A tester D zero x.
+  ipso (Discernible.discernment.reflection &x &zero).
+Qed.
+
+(* Support.test.refutation *)
+Theorem refutation
+  : forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A) (x : A),
+      test zero x = false <-> x = zero.
+Proof.
+  intros A tester D zero x.
+  ipso (Discernible.discernment.refutation &x &zero).
+Qed.
+
+(* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.
+ * The sum keeps a value in the support by [conicality], the product by
+ * [integrality].
+ *)
+(* Support.test.homomorphism *)
+Theorem homomorphism
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {P : Semiring.Positive add zero mul one} {tester : A -> A -> Bool}
+      {D : Discernible tester},
+      ~ (one = zero)
+      -> Semiring.Homomorphism add zero mul one Bool.or false Bool.and true (test zero).
+Proof.
+  intros A add zero mul one P tester D h.
+  divide et impera.
+  - divide et impera.
+    + intros x y.
+      match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
+      * lemma n : ~ (&add &x &y = &zero).
+        {
+          intro e.
+          match (Semiring.Positive.conicality &x &y &e) with | hx _ end.
+          let proof nx := modus aequans (test.reflection &zero &x), &cx.
+          ex (&nx &hx) quodlibet.
+        }
+        ipso (modus aequans (test.reflection &zero (&add &x &y)), &n).
+      * lemma n : ~ (&add &x &y = &zero).
+        {
+          intro e.
+          match (Semiring.Positive.conicality &x &y &e) with | hx _ end.
+          let proof nx := modus aequans (test.reflection &zero &x), &cx.
+          ex (&nx &hx) quodlibet.
+        }
+        ipso (modus aequans (test.reflection &zero (&add &x &y)), &n).
+      * lemma n : ~ (&add &x &y = &zero).
+        {
+          intro e.
+          match (Semiring.Positive.conicality &x &y &e) with | _ hy end.
+          let proof ny := modus aequans (test.reflection &zero &y), &cy.
+          ex (&ny &hy) quodlibet.
+        }
+        ipso (modus aequans (test.reflection &zero (&add &x &y)), &n).
+      * let proof zx := modus aequans (test.refutation &zero &x), &cx.
+        let proof zy := modus aequans (test.refutation &zero &y), &cy.
+        lemma z : &add &x &y = &zero.
+        {
+          leibniz &zx, &zy in |- *.
+          match (Monoid.identity (op := &add) &zero) with | l _ end.
+          ipso &l.
+        }
+        ipso (modus aequans (test.refutation &zero (&add &x &y)), &z).
+    + ipso (modus aequans (test.refutation &zero &zero), (Identity.reflexivity &zero)).
+  - divide et impera.
+    + intros x y.
+      match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
+      * lemma n : ~ (&mul &x &y = &zero).
+        {
+          intro e.
+          let proof nx := modus aequans (test.reflection &zero &x), &cx.
+          let proof ny := modus aequans (test.reflection &zero &y), &cy.
+          match (Semiring.Positive.integrality &x &y &e) with | hx | hy end.
+          - ex (&nx &hx) quodlibet.
+          - ex (&ny &hy) quodlibet.
+        }
+        ipso (modus aequans (test.reflection &zero (&mul &x &y)), &n).
+      * let proof zy := modus aequans (test.refutation &zero &y), &cy.
+        lemma z : &mul &x &y = &zero.
+        {
+          leibniz &zy in |- *.
+          match (Semiring.annihilation &x) with | _ r end.
+          ipso &r.
+        }
+        ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
+      * let proof zx := modus aequans (test.refutation &zero &x), &cx.
+        lemma z : &mul &x &y = &zero.
+        {
+          leibniz &zx in |- *.
+          match (Semiring.annihilation &y) with | l _ end.
+          ipso &l.
+        }
+        ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
+      * let proof zx := modus aequans (test.refutation &zero &x), &cx.
+        lemma z : &mul &x &y = &zero.
+        {
+          leibniz &zx in |- *.
+          match (Semiring.annihilation &y) with | l _ end.
+          ipso &l.
+        }
+        ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
+    + ipso (modus aequans (test.reflection &zero &one), &h).
+Qed.
+
+End test. (* Support.test *)
+
+(* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a
+ * semiring.
+ *)
+(* [forall {A : Type}, A -> A -> Bool -> A] *)
+Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
+  match b with
+  | Bool.true  => one
+  | Bool.false => zero
+  end.
+
+(* [one] where [x] is in the support, [zero] elsewhere. *)
+(* [forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}, A -> A -> A -> A] *)
+Definition indicator := fun {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}
+                          (zero : A) (one : A) (x : A) .
+  iverson zero one (test zero x).
+
+Module complement. (* Support.complement *)
+
+(* [zero] where [x] is in the support, [one] elsewhere. *)
+(* [forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}, A -> A -> A -> A] *)
+Definition indicator := fun {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}
+                          (zero : A) (one : A) (x : A) .
+  iverson zero one (Bool.negate (test zero x)).
+
+End complement. (* Support.complement *)
+
+Module indicator. (* Support.indicator *)
+
+(* Support.indicator.specification *)
+Theorem specification
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {S : Semiring add zero mul one} {tester : A -> A -> Bool} {D : Discernible tester}
+      (x : A),
+      indicator zero one x = zero <-> x = zero.
+Proof.
+  intros A add zero mul one S tester D x.
+  simpl indicator in |- *.
+  match (test &zero &x) with | | end |- c.
+  - let proof nx := modus aequans (test.reflection &zero &x), &c.
+    simpl iverson in |- *.
+    divide et impera.
+    + intro e.
+      match (Monoid.identity (op := &mul) &x) with | _ r end.
+      match (Semiring.annihilation &x) with | _ a end.
+      leibniz &e in &r.
+      leibniz &a in &r.
+      ipso (Identity.symmetry &r).
+    + intro e.
+      ex (&nx &e) quodlibet.
+  - let proof zx := modus aequans (test.refutation &zero &x), &c.
+    simpl iverson in |- *.
+    divide et impera.
+    + intro e.
+      ipso &zx.
+    + intro e.
+      ipso (Identity.reflexivity &zero).
+Qed.
+
+(* No [~ (one = zero)] is needed: when [one] is [zero], every indicator is
+ * [zero].
+ *)
+(* Support.indicator.idempotence *)
+Theorem idempotence
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {S : Semiring add zero mul one} {tester : A -> A -> Bool} {D : Discernible tester}
+      (x : A),
+      indicator zero one (indicator zero one x) = indicator zero one x
+      /\ mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
+Proof.
+  intros A add zero mul one S tester D x.
+  match (test &zero &x) with | | end |- c.
+  - lemma i : indicator &zero &one &x = &one.
+    {
+      simpl indicator in |- *.
+      leibniz &c in |- *.
+      ipso (Identity.reflexivity &one).
+    }
+    leibniz &i in |- *.
+    divide et impera.
+    + simpl indicator in |- *.
+      match (test &zero &one) with | | end |- d.
+      * ipso (Identity.reflexivity &one).
+      * let proof z := modus aequans (test.refutation &zero &one), &d.
+        ipso (Identity.symmetry &z).
+    + match (Monoid.identity (op := &mul) &one) with | l _ end.
+      ipso &l.
+  - lemma i : indicator &zero &one &x = &zero.
+    {
+      simpl indicator in |- *.
+      leibniz &c in |- *.
+      ipso (Identity.reflexivity &zero).
+    }
+    leibniz &i in |- *.
+    divide et impera.
+    + simpl indicator in |- *.
+      let proof t := modus aequans (test.refutation &zero &zero), (Identity.reflexivity &zero).
+      leibniz &t in |- *.
+      ipso (Identity.reflexivity &zero).
+    + match (Semiring.annihilation &zero) with | l _ end.
+      ipso &l.
+Qed.
+
+(* Support.indicator.complementarity *)
+Theorem complementarity
+  : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
+      {S : Semiring add zero mul one} {tester : A -> A -> Bool} {D : Discernible tester}
+      (x : A),
+      add (indicator zero one x) (complement.indicator zero one x) = one
+      /\ mul (indicator zero one x) (complement.indicator zero one x) = zero.
+Proof.
+  intros A add zero mul one S tester D x.
+  simpl indicator, complement.indicator in |- *.
+  match (test &zero &x) with | | end.
+  - divide et impera.
+    + match (Monoid.identity (op := &add) &one) with | _ r end.
+      ipso &r.
+    + match (Semiring.annihilation &one) with | _ r end.
+      ipso &r.
+  - divide et impera.
+    + match (Monoid.identity (op := &add) &one) with | l _ end.
+      ipso &l.
+    + match (Semiring.annihilation &one) with | l _ end.
+      ipso &l.
+Qed.
+
+End indicator. (* Support.indicator *)
+
+End Support. (* Support *)

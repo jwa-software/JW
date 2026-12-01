@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Logic.Exists.
+From JW Require Import Core.Deduction.Exists.
 From JW Require Import Core.Notations.
 From JW Require Import Dialect.Local.
 From JW Require Import Dialect.Ltac.

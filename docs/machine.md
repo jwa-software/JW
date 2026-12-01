@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Machine units
 
-`JW.Data` holds the units of fixed width, and the byte order of the wider ones, under `Data/Machine/`:
+`JW.Coding` holds the units of fixed width, and the byte order of the wider ones, under `Coding/Machine/`:
 
 | Type | What it is | Literals |
 |:---|:---|:---|

@@ -370,7 +370,7 @@ Reserved Notation "'congru' F , H"
   (at level 10, F at next level, H at next level).
 
 (* The introduction of each junction written as a term, at the same level.
- * Their meanings belong beside each connective in [Core.Logic], and the
+ * Their meanings belong beside each connective in [Core.Deduction], and the
  * tactics of the same names to [Tactics.Join]. [_] marks the side of a
  * disjunction that comes from the expected type.
  *)

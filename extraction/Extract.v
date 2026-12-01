@@ -6,7 +6,8 @@
  * standard library, so loading it brings in nothing but the command.
  *)
 From Corelib Require Extraction.
-From JW Require Import Data.All.
+From JW Require Import Coding.All.
+From JW Require Import Types.All.
 
 (* Each name below is a module, and also the prefix of the abbreviation of
  * the same name inside it, as [Bool.Bool]; extraction warns of the two
@@ -31,66 +32,66 @@ Extraction Language OCaml.
  * catch. [Result] takes its value type first and its error type second, as
  * OCaml's [('a, 'e) result] does.
  *)
-Extract Inductive JW.Data.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
-Extract Inductive JW.Data.Former.Option.Option.T        => "option" [ "None" "Some" ].
-Extract Inductive JW.Data.Former.Product.Product.T      => "( * )"  [ "(,)" ].
-Extract Inductive JW.Data.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
-Extract Inductive JW.Data.Collection.List.List.T => "list"   [ "[]" "(::)" ].
+Extract Inductive JW.Types.Base.Bool.Bool.T       => "bool"   [ "true" "false" ].
+Extract Inductive JW.Types.Former.Option.Option.T        => "option" [ "None" "Some" ].
+Extract Inductive JW.Types.Former.Product.Product.T      => "( * )"  [ "(,)" ].
+Extract Inductive JW.Types.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
+Extract Inductive JW.Types.Collection.List.List.T => "list"   [ "[]" "(::)" ].
 
-(* Every module of [Data] that computes, into one file [JW.ml]: the proofs
- * are erased, so [Menge.Sorted.T] and [Map.Sorted.T] become the
- * [Tree.Avl.T] each holds.
+(* Every module of [Types] and [Coding] that computes, into one file
+ * [JW.ml]: the proofs are erased, so [Menge.Sorted.T] and [Map.Sorted.T]
+ * become the [Tree.Avl.T] each holds.
  *)
 Extraction "JW.ml"
-  JW.Data.Base.Bool.Bool
-  JW.Data.Base.Comparison.Comparison
-  JW.Data.Base.Empty.Empty
-  JW.Data.Base.Kleene3.Kleene3
-  JW.Data.Base.Unit.Unit
-  JW.Data.Calendar.Month.Month
-  JW.Data.Calendar.Weekday.Weekday
-  JW.Data.Calendar.Gregorian.Date.Date
-  JW.Data.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
-  JW.Data.Typeclass.Comparable.Comparable
-  JW.Data.Former.Coproduct.Coproduct
-  JW.Data.Typeclass.Discernible.Discernible
-  JW.Data.Former.Option.Option
-  JW.Data.Derived.Power.Power
-  JW.Data.Former.Product.Product
-  JW.Data.Former.Result.Result
-  JW.Data.Former.Sigma.Sigma
-  JW.Data.Derived.Support.Support
-  JW.Data.Number.Nat.Nat
-  JW.Data.Number.Nat0.Nat0
-  JW.Data.Number.Integer.Integer
-  JW.Data.Number.Rational.Rational
-  JW.Data.Literal.Numeral.Numeral
-  JW.Data.Number.Binary.Bin.Bin
-  JW.Data.Number.Binary.Bin0.Bin0
-  JW.Data.Number.Binary.SignedBin.SignedBin
-  JW.Data.Machine.Bit.Bit
-  JW.Data.Machine.Byte.Byte
-  JW.Data.Machine.Endian.Endian
-  JW.Data.Machine.HWord.HWord
-  JW.Data.Machine.Word.Word
-  JW.Data.Machine.DWord.DWord
-  JW.Data.Machine.QWord.QWord
-  JW.Data.Machine.Unsigned.U8.U8
-  JW.Data.Machine.Unsigned.U16.U16
-  JW.Data.Machine.Unsigned.U32.U32
-  JW.Data.Machine.Unsigned.U64.U64
-  JW.Data.Machine.Signed.I8.I8
-  JW.Data.Machine.Signed.I16.I16
-  JW.Data.Machine.Signed.I32.I32
-  JW.Data.Machine.Signed.I64.I64
-  JW.Data.Collection.List.List
-  JW.Data.Collection.NonEmptyList.NonEmptyList
-  JW.Data.Collection.Tree.Tree
-  JW.Data.Collection.Menge.Menge
-  JW.Data.Collection.Map.Map
-  JW.Data.Text.SourceByte.SourceByte
-  JW.Data.Text.Ascii.Ascii
-  JW.Data.Text.AsciiStr.AsciiStr
-  JW.Data.Text.Utf8.Utf8
-  JW.Data.Text.Utf8Str.Utf8Str
-  JW.Data.Serialization.Json.Json.
+  JW.Types.Base.Bool.Bool
+  JW.Types.Base.Comparison.Comparison
+  JW.Types.Base.Empty.Empty
+  JW.Types.Base.Kleene3.Kleene3
+  JW.Types.Base.Unit.Unit
+  JW.Coding.Calendar.Month.Month
+  JW.Coding.Calendar.Weekday.Weekday
+  JW.Coding.Calendar.Gregorian.Date.Date
+  JW.Coding.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
+  JW.Types.Typeclass.Comparable.Comparable
+  JW.Types.Former.Coproduct.Coproduct
+  JW.Types.Typeclass.Discernible.Discernible
+  JW.Types.Former.Option.Option
+  JW.Types.Derived.Power.Power
+  JW.Types.Former.Product.Product
+  JW.Types.Former.Result.Result
+  JW.Types.Former.Sigma.Sigma
+  JW.Types.Derived.Support.Support
+  JW.Types.Number.Nat.Nat
+  JW.Types.Number.Nat0.Nat0
+  JW.Types.Number.Integer.Integer
+  JW.Types.Number.Rational.Rational
+  JW.Types.Literal.Numeral.Numeral
+  JW.Types.Number.Binary.Bin.Bin
+  JW.Types.Number.Binary.Bin0.Bin0
+  JW.Types.Number.Binary.SignedBin.SignedBin
+  JW.Coding.Machine.Bit.Bit
+  JW.Coding.Machine.Byte.Byte
+  JW.Coding.Machine.Endian.Endian
+  JW.Coding.Machine.HWord.HWord
+  JW.Coding.Machine.Word.Word
+  JW.Coding.Machine.DWord.DWord
+  JW.Coding.Machine.QWord.QWord
+  JW.Coding.Machine.Unsigned.U8.U8
+  JW.Coding.Machine.Unsigned.U16.U16
+  JW.Coding.Machine.Unsigned.U32.U32
+  JW.Coding.Machine.Unsigned.U64.U64
+  JW.Coding.Machine.Signed.I8.I8
+  JW.Coding.Machine.Signed.I16.I16
+  JW.Coding.Machine.Signed.I32.I32
+  JW.Coding.Machine.Signed.I64.I64
+  JW.Types.Collection.List.List
+  JW.Types.Collection.NonEmptyList.NonEmptyList
+  JW.Types.Collection.Tree.Tree
+  JW.Types.Collection.Menge.Menge
+  JW.Types.Collection.Map.Map
+  JW.Coding.Text.SourceByte.SourceByte
+  JW.Coding.Text.Ascii.Ascii
+  JW.Coding.Text.AsciiStr.AsciiStr
+  JW.Coding.Text.Utf8.Utf8
+  JW.Coding.Text.Utf8Str.Utf8Str
+  JW.Coding.Serialization.Json.Json.

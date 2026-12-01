@@ -3,7 +3,6 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Core.Class.
 
 Module Idempotent. (* Idempotent *)
 

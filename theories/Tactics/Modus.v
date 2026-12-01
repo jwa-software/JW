@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Logic.Biconditional.
-From JW Require Import Core.Logic.Negation.
-From JW Require Import Core.Logic.Sejunction.
+From JW Require Import Core.Deduction.Biconditional.
+From JW Require Import Core.Deduction.Negation.
+From JW Require Import Core.Deduction.Sejunction.
 From JW Require Import Core.Notations.
 From JW Require Import Dialect.Local.
 From JW Require Import Dialect.Ltac.

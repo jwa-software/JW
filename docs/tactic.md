@@ -47,7 +47,7 @@ Each tactic file opens with its grammar in a comment. In outline:
 | `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` | `Dialect/Context.v` |
 | `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` | `Tactics/Equation.v` |
 | `exists w` | `exists &w` | `Tactics/Witness.v` |
-| `left`, `right` | the terms `disjoin a, _` and `disjoin _, b` | `Core/Logic/Disjunction.v` |
+| `left`, `right` | the terms `disjoin a, _` and `disjoin _, b` | `Core/Deduction/Disjunction.v` |
 
 ---
 

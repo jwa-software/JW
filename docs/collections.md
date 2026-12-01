@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Collections
 
-`JW.Data` holds the containers, and the interfaces they share, under `Data/Collection/`:
+`JW.Types` holds the containers, and the interfaces they share, under `Types/Collection/`:
 
 | Type | What it is | Written as |
 |:---|:---|:---|
@@ -18,7 +18,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 `Tree.Bst` is a module beside them and not a type of its own: it holds the rule that makes a `Tree.Binary` a search tree, and the operations that follow that rule. `Map.Annotated` is one too: it reads a `Map.Sorted` whose values lie in a semiring.
 
-`From JW Require Import Data.Collection.All` brings the six types, `Tree.Bst`, `Map.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Comparable`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semiring` and `Semiring.Homomorphism`, come with `Data.All`. The examples on this page take their numbers in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open.
+`From JW Require Import Types.Collection.All` brings the six types, `Tree.Bst`, `Map.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Comparable`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semiring` and `Semiring.Homomorphism`, come with `Types.All`. The examples on this page take their numbers in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open.
 
 ---
 
@@ -150,7 +150,7 @@ A sorted map holds an AVL tree of pairs, each a key and its value, together with
 
 ## Map.Annotated
 
-A map whose values lie in a semiring reads as a function on all keys: the value at a key is its *annotation*, and a key the map does not hold is annotated with `zero`. Counting occurrences in `Nat0` and recording presence in `Bool` are two such readings. `Map.Annotated` holds the operations and laws of that reading over `Map.Sorted cmp A`, with no type of its own. The operations of the semiring are arguments, written `plus`, `zero`, `times` and `one`, as `Data.Derived.Power` takes its operation; the module's own operations are called `add`, `map` and `sum`. Below, `m` annotates `1`, `2` and `3` with `3`, `5` and `7`: `Map.Sorted.convert.from.list Nat0.compare ((1, 3) :: (2, 5) :: (3, 7) :: [])`.
+A map whose values lie in a semiring reads as a function on all keys: the value at a key is its *annotation*, and a key the map does not hold is annotated with `zero`. Counting occurrences in `Nat0` and recording presence in `Bool` are two such readings. `Map.Annotated` holds the operations and laws of that reading over `Map.Sorted cmp A`, with no type of its own. The operations of the semiring are arguments, written `plus`, `zero`, `times` and `one`, as `Types.Derived.Power` takes its operation; the module's own operations are called `add`, `map` and `sum`. Below, `m` annotates `1`, `2` and `3` with `3`, `5` and `7`: `Map.Sorted.convert.from.list Nat0.compare ((1, 3) :: (2, 5) :: (3, 7) :: [])`.
 
 - **A key not held reads as `zero`.** `Map.Annotated.annotation 0 2 m` is `5`, and `Map.Annotated.annotation 0 4 m` is `0`. `Map.Annotated.Coincident zero m1 m2` states that two maps annotate every key alike, and `coincidence.reflexivity`, `coincidence.symmetry` and `coincidence.transitivity` make it an equivalence. Two maps may coincide and still be two values: one may hold a key annotated `zero` that the other does not hold, until `normalize`, below, makes them one. Each operation below has a `congruence` law that keeps `Coincident`.
 - **`normalize` gives coinciding maps one value.** `Map.Annotated.normalize zero m` keeps the pairs whose value is not `zero` and builds the map again in the order of its keys; it needs a `Discernible` test of the values to recognise `zero`. Adding `singleton Nat0.compare 4 0` to `m` holds one key more, and `normalize` drops it again. `normalize.coincidence` states that the result coincides with `m`, `normalize.support` that it holds `k` exactly when the annotation of `k` is not `zero`, `normalize.canonicity` that coinciding maps have one normal form, and `normalize.idempotence` that a normal form is its own. `Map.Annotated.coincides zero m1 m2` compares the two normal forms, a `Bool` that `coincides.reflection` states as `Coincident zero m1 m2`: coinciding is decided, and computes.
