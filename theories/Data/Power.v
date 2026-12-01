@@ -8,6 +8,8 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Data.Collection.List.
+From JW Require Import Data.Number.Binary.Bin.
+From JW Require Import Data.Number.Binary.Bin0.
 From JW Require Import Data.Number.Nat.
 From JW Require Import Data.Number.Nat0.
 
@@ -123,6 +125,19 @@ Proof.
     quod idem est.
 Qed.
 
+(* Power.n.specialization *)
+Theorem specialization
+  : forall (m : Nat) (k : Nat), n Nat.mul k m = Nat.power m k.
+Proof.
+  intros m k.
+  match k with | | k' by IH end per Nat.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    quod idem est.
+Qed.
+
 End n. (* Power.n *)
 
 (* [x] combined with itself [k] times, [k] counted from zero, and [e] at
@@ -219,6 +234,141 @@ Proof.
   - ipso (n.replication &x &p).
 Qed.
 
+(* Power.n0.specialization *)
+Theorem specialization
+  : forall (m : Nat0) (k : Nat0),
+      n0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k.
+Proof.
+  intros m k.
+  match k with | | q end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl n0, Nat0.power in |- *.
+    match m with | | p end.
+    + match q with | | q' end; simpl in |- *; quod idem est.
+    + match q with | | q' by IH end per Nat.induction.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        leibniz &IH in |- *.
+        simpl in |- *.
+        quod idem est.
+Qed.
+
 End n0. (* Power.n0 *)
+
+(* [op y y], a function so that [y] is computed once. *)
+(* [forall {A : Type}, (A -> A -> A) -> A -> A] *)
+Definition square := fun {A : Type} (op : A -> A -> A) (y : A) . op y y.
+
+(* As [n], squaring once per bit of [k], so that it costs as many steps as
+ * [k] has bits.
+ *)
+(* [forall {A : Type}, (A -> A -> A) -> Bin -> A -> A] *)
+Fixpoint b {A : Type} (op : A -> A -> A) (k : Bin) (x : A) : A :=
+  match k with
+  | Bin.One   => x
+  | Bin.b0 k' => square op (b op k' x)
+  | Bin.b1 k' => op x (square op (b op k' x))
+  end.
+
+Module b. (* Power.b *)
+
+(* Squaring regroups the operands, so the agreement with [n] needs
+ * associativity.
+ *)
+(* Power.b.conversion *)
+Theorem conversion
+  : forall {A : Type} {op : A -> A -> A} {Sg : Semigroup op} (x : A) (k : Bin),
+      b op k x = n op (Bin.convert.into.nat k) x.
+Proof.
+  intros A op Sg x k.
+  match k with | | k' by IH | k' by IH end per Bin.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    simpl square in |- *.
+    leibniz &IH in |- *.
+    ipso (n.exponent.addition &x (Bin.convert.into.nat &k') (Bin.convert.into.nat &k')).
+  - simpl in |- *.
+    simpl square in |- *.
+    leibniz &IH in |- *.
+    leibniz (n.exponent.addition &x (Bin.convert.into.nat &k') (Bin.convert.into.nat &k'))
+      in |- *.
+    quod idem est.
+Qed.
+
+(* Power.b.specialization *)
+Theorem specialization
+  : forall (m : Bin) (k : Bin), b Bin.mul k m = Bin.power m k.
+Proof.
+  intros m k.
+  match k with | | k' by IH | k' by IH end per Bin.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    simpl square, Bin.square in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz &IH in |- *.
+    simpl square, Bin.square in |- *.
+    quod idem est.
+Qed.
+
+End b. (* Power.b *)
+
+(* As [n0], with the count in binary. *)
+(* [forall {A : Type}, (A -> A -> A) -> A -> Bin0 -> A -> A] *)
+Definition b0 := fun {A : Type} (op : A -> A -> A) (e : A) (k : Bin0) (x : A) .
+  match k with
+  | Bin0.Zero       => e
+  | Bin0.Positive p => b op p x
+  end.
+
+Module b0. (* Power.b0 *)
+
+(* Power.b0.conversion *)
+Theorem conversion
+  : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semigroup op} (x : A) (k : Bin0),
+      b0 op e k x = n0 op e (Bin0.convert.into.nat0 k) x.
+Proof.
+  intros A op e Sg x k.
+  match k with | | p end; simpl in |- *.
+  - quod idem est.
+  - ipso (b.conversion &x &p).
+Qed.
+
+(* Power.b0.specialization *)
+Theorem specialization
+  : forall (m : Bin0) (k : Bin0),
+      b0 Bin0.mul (Bin0.Positive Bin.One) k m = Bin0.power m k.
+Proof.
+  intros m k.
+  match k with | | q end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl b0, Bin0.power in |- *.
+    match m with | | p end.
+    + match q with | | q' by IH | q' by IH end per Bin.induction.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        leibniz &IH in |- *.
+        ipso (Identity.reflexivity _).
+      * simpl in |- *.
+        quod idem est.
+    + match q with | | q' by IH | q' by IH end per Bin.induction.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        leibniz &IH in |- *.
+        ipso (Identity.reflexivity _).
+      * simpl in |- *.
+        leibniz &IH in |- *.
+        ipso (Identity.reflexivity _).
+Qed.
+
+End b0. (* Power.b0 *)
 
 End Power. (* Power *)
