@@ -907,6 +907,47 @@ Definition data_all_delivers_support_indicator_complementarity
          = false
   := Support.indicator.complementarity.
 
+Definition data_all_delivers_map_annotated_singleton_specification
+  : forall (k : Nat0) (a : Nat0) (u : Nat0),
+      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.singleton Nat0.compare k a)
+      = Support.iverson Nat0.Zero a (Comparable.eq Nat0.compare k u)
+  := Map.Annotated.singleton.specification Nat0.compare Nat0.Zero.
+
+Definition data_all_delivers_map_annotated_pushforward_specification
+  : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0) (u : Nat0),
+      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
+      = Map.Annotated.sum Nat0.add Nat0.Zero
+          (Map.Annotated.scale Nat0.mul
+            (fun (k : Nat0) .
+              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Comparable.eq Nat0.compare (h k) u))
+            m)
+  := Map.Annotated.pushforward.specification.
+
+Definition data_all_delivers_map_annotated_sum_splitting
+  : forall (p : Nat0 -> Bool) (m : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.sum Nat0.add Nat0.Zero m
+      = Nat0.add
+          (Map.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Annotated.scale Nat0.mul
+              (fun (k : Nat0) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k)) m))
+          (Map.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Annotated.scale Nat0.mul
+              (fun (k : Nat0) .
+                Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bool.negate (p k)))
+              m))
+  := Map.Annotated.sum.splitting.
+
+(* The support of the sum is the sum of the supports: [Support.test] is a
+ * homomorphism, and [map.homomorphism] carries it through [sum].
+ *)
+Definition data_all_delivers_map_annotated_map_homomorphism
+  : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
+    forall (m : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.sum Bool.or false (Map.Annotated.map (Support.test Nat0.Zero) m)
+      = Support.test Nat0.Zero (Map.Annotated.sum Nat0.add Nat0.Zero m)
+  := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
+      Map.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
+
 Definition data_all_delivers_group
   : forall (x : Integer),
       Integer.add (Integer.negate x) x = Integer.Zero

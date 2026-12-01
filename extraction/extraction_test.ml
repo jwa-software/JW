@@ -252,6 +252,42 @@ let () =
   check "Map.Sorted.map, the size" (int_of_nat0 (Map.Sorted.size cmp negated) = 3);
   let kept = Map.Sorted.filter cmp (fun _ b -> b) negated in
   check "Map.Sorted.filter" (ints (Map.Sorted.keys cmp kept) = [ 2 ]);
+  let counts =
+    Map.Sorted.Coq_convert.Coq_from.list
+      cmp
+      [ nat0 1, nat0 3; nat0 2, nat0 5; nat0 3, nat0 7 ]
+  in
+  let numbers m =
+    Stdlib.List.map
+      (fun (k, v) -> int_of_nat0 k, int_of_nat0 v)
+      (Map.Sorted.Coq_convert.Coq_into.list cmp m)
+  in
+  check
+    "Map.Annotated.annotation"
+    (int_of_nat0 (Map.Annotated.annotation cmp (nat0 0) (nat0 2) counts) = 5
+     && int_of_nat0 (Map.Annotated.annotation cmp (nat0 0) (nat0 4) counts) = 0);
+  let parity k = Nat0.modulo k (Nat.Successor Nat.One) in
+  let by_parity = Map.Annotated.pushforward cmp Nat0.add (nat0 0) cmp parity counts in
+  check "Map.Annotated.pushforward" (numbers by_parity = [ 0, 5; 1, 10 ]);
+  check
+    "Map.Annotated.sum"
+    (int_of_nat0 (Map.Annotated.sum cmp Nat0.add (nat0 0) by_parity) = 15);
+  let by_sum =
+    Map.Annotated.convolution
+      cmp
+      cmp
+      Nat0.add
+      (nat0 0)
+      Nat0.mul
+      cmp
+      Nat0.add
+      counts
+      counts
+  in
+  check
+    "Map.Annotated.convolution"
+    (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
+     && int_of_nat0 (Map.Annotated.sum cmp Nat0.add (nat0 0) by_sum) = 225);
   let sum =
     U8.add
       (U8.Coq_convert.Coq_from.nat0 (nat0 200))
