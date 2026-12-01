@@ -5,6 +5,47 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
+## 0.6.0 -- 2026-12-01
+
+### Changed
+
+- The layer `Data` is split into two layers, `Types` and `Coding`, and the modules that lay loose in it are grouped into folders (#165, #166). A dune file lists `JW.Types` and `JW.Coding` where it listed `JW.Data`. The paths of 0.5.2 become:
+
+  | 0.5.2 | 0.6.0 |
+  |---|---|
+  | `Data.Base.*` | `Types.Base.*` |
+  | `Data.Option`, `Data.Product`, `Data.Coproduct`, `Data.Result`, `Data.Sigma`, `Data.Assert` | `Types.Former.Option`, ... |
+  | `Data.Comparable`, `Data.Discernible`, `Data.Functor`, `Data.Monad` | `Types.Typeclass.Comparable`, ... |
+  | `Data.Collection.Membership`, `Data.Collection.Sized` | `Types.Typeclass.Membership`, `Types.Typeclass.Sized` |
+  | `Data.Power`, `Data.Support` | `Types.Derived.Power`, `Types.Derived.Support` |
+  | `Data.Number.*` | `Types.Number.*` |
+  | `Data.Literal`, `Data.Number.Numeral` | `Types.Literal.Literal`, `Types.Literal.Numeral` |
+  | `Data.Collection.*` | `Types.Collection.*` |
+  | `Data.Machine.*`, `Data.Text.*`, `Data.Calendar.*` | `Coding.Machine.*`, `Coding.Text.*`, `Coding.Calendar.*` |
+  | `Data.Json` | `Coding.Serialization.Json` |
+  | `Data.All` | `Types.All`, or `Coding.All` for both layers |
+
+  Each new folder has its umbrella (`Types.Former.All`, `Coding.Serialization.All`, ...); `Types.Collection.All` still exports `Membership` and `Sized`, and `Types.Number.All` still exports `Numeral`.
+- The layer `Assumption` is `Axioms`: `JW.Assumption` and `Assumption.All` are `JW.Axioms` and `Axioms.All` (#166).
+- `Core.Logic` is `Core.Deduction`, with every module under it (#166).
+- `Bin.conversion.power` is `Bin.conversion.exponentiation`, and `Bin0.conversion.power` is `Bin0.conversion.exponentiation` (#164).
+
+### Removed
+
+- `subtraction.annihilation` (`x - x = 0`) of `Integer`, `Rational`, `SignedBin` and `Modular`, and so of `U8` to `I64`: it is `subtraction.specification` followed by `addition.right.inverse`, or by the right half of `addition.inverse` in the machine integers (#164).
+- The modules `Nat.power` and `Nat0.power`, whose laws `Power` states for any operation, reached through `Power.n.specialization` and `Power.n0.specialization` (#164):
+
+  | removed | instead |
+  |---|---|
+  | `Nat.power.identity`, `Nat0.power.exponent.absence` | computation |
+  | `Nat.power.annihilation` | `Power.n.identity` |
+  | `Nat.power.exponent.addition`, `Nat.power.exponent.multiplication` | `Power.n.exponent.addition`, `Power.n.exponent.multiplication` |
+  | `Nat.power.distributivity.over.multiplication` | `Power.n.distributivity` |
+  | `Nat0.power.exponent.addition`, `Nat0.power.exponent.multiplication` | `Power.n0.exponent.addition`, `Power.n0.exponent.multiplication` |
+  | `Nat0.power.distributivity.over.multiplication` | `Power.n0.distributivity` |
+
+- `Core.Class`: `Core.All` creates the hint database `typeclass_instances` itself (#166).
+
 ## 0.5.2 -- 2026-12-01
 
 ### Added
