@@ -22,7 +22,7 @@ The library lives under `theories/`, **one directory per layer**. Each layer:
 | `JW.Tactics` | Tactics that apply the laws of Core: the rules of inference by name, the laws of `=` as terms, witnesses | Dialect, Core |
 | `JW.Algebra` | Algebraic structures, from semigroups to rings, and their theory | Dialect, Core |
 | `JW.Relation` | Orders, well-founded and equivalence relations | Dialect, Core, Tactics |
-| `JW.Data` | Concrete data types: the base types, the machine units, products, coproducts, options, the numbers, lists, text, and the functor class they instantiate | Dialect, Core, Tactics, Algebra, Relation |
+| `JW.Data` | Concrete data types: the base types, the type formers, the type classes they instantiate, the numbers, the machine units, the collections, text, the calendar, serialization, and the operations derived from algebraic structures | Dialect, Core, Tactics, Algebra, Relation |
 | `JW.Assumption` | Axioms: classical principles, extensionality, decidability; the layer holds only its umbrella | Dialect, Core |
 | `JW.All` | `From JW Require Import All` brings in every layer except Assumption | every layer but Assumption |
 
@@ -52,10 +52,15 @@ In `Core`, `Relation` and `Data`, whose `dune` files carry `(include_subdirs qua
 | `Data/Base/` | The types built from no other type: `Empty`, `Unit`, `Bool`, `Comparison`, `Kleene3` |
 | `Data/Calendar/` | `Month`, the twelve months, and `Weekday`, the seven days of the week, kept with the calendars rather than in `Data/Base/` |
 | `Data/Calendar/Gregorian/` | `Date`, a date of the proleptic Gregorian calendar, and `IsoWeekDate`, the same day as an ISO 8601 week date |
-| `Data/Collection/` | `List`, `NonEmptyList`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, and `Tree.Avl`, the balanced search tree; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs |
+| `Data/Collection/` | `List`, `NonEmptyList`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, and `Tree.Avl`, the balanced search tree; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Annotated` |
+| `Data/Derived/` | Operations derived from an algebraic structure: `Power`, an element combined with itself under an operation, and `Support`, whether a value of a semiring differs from `zero` |
+| `Data/Former/` | The type formers, which build a type from other types: `Option`, `Product`, `Coproduct`, `Result`, the dependent `Sigma`, and `Assert`, the proposition a `Bool` reads as |
+| `Data/Literal/` | `Literal`, the reader behind `Number Notation` and `String Notation`, and `Numeral`, the digit types a number literal is read into |
 | `Data/Machine/` | The fixed-width units a machine stores: `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Modular`, `Signed` and `Unsigned`, the laws the integers below share, and `Endian`, the byte order of a word |
 | `Data/Machine/Signed/` | The signed integers `I8` to `I64`, each an instance of `Signed` |
 | `Data/Machine/Unsigned/` | The unsigned integers `U8` to `U64`, each an instance of `Unsigned` |
-| `Data/Number/` | `Nat`, `Nat0`, `Integer`, `Rational`, and `Numeral`, the digit types a literal is read into |
+| `Data/Number/` | `Nat`, `Nat0`, `Integer`, `Rational`; `Data.Number.All` also forwards `Numeral` |
 | `Data/Number/Binary/` | `Bin`, `Bin0`, `SignedBin`, also forwarded by `Data.Number.All` |
+| `Data/Serialization/` | The formats a value is written in as text and read back from: `Json` |
 | `Data/Text/` | The text types: `SourceByte`, the byte a string literal arrives in, `Ascii` and `AsciiStr`, `Utf8` and `Utf8Str` |
+| `Data/Typeclass/` | The type classes of `Data`: `Comparable` and `Discernible`, which order and tell apart the values of a type, and `Functor`, `Monad`, `Membership` and `Sized`, which describe a container; `Data.Collection.All` also forwards the four container classes |
