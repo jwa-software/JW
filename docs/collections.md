@@ -10,7 +10,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | Type | What it is | Written as |
 |:---|:---|:---|
 | `List A` | Any number of elements of type `A`, in order | `(1 :: 2 :: 3 :: [])%list`, `[]%list` (empty) |
-| `NonEmptyList A` | One element or more, in order | `(1 :: 2 :: [3])%non_empty_list`, `[1]%non_empty_list` |
+| `List.Plus A` | One element or more, in order | `(1 :: 2 :: [3])%list_plus`, `[1]%list_plus` |
 | `Tree.Binary A` | A leaf, which holds nothing, or a node: one element between two subtrees | `Tree.Binary.Node Tree.Binary.Leaf 1 Tree.Binary.Leaf` |
 | `Tree.Avl A` | A binary tree that stores at each node the height of the subtree there | `Tree.Avl.Node Tree.Avl.Leaf 1 Tree.Avl.Leaf 1` |
 | `Menge.Sorted cmp` | A set of elements in the order `cmp` decides, held in an AVL tree with the proof of its rules | `Menge.Sorted.insert 1 (Menge.Sorted.empty Nat0.compare)` |
@@ -43,17 +43,19 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ---
 
-## NonEmptyList
+## List.Plus
 
-`NonEmptyList` has the ctors `NonEmptyList.One` and `NonEmptyList.Cons`, written `[a]` and `a :: x`: a value ends with an element where a list ends with `[]`, so none is empty. Its notations live in `jw_non_empty_list_scope`, under the key `%non_empty_list`.
+`List.Plus A` is a list of one element or more, in `List.v` beside `List`. The name is that of the Kleene plus: over an alphabet `A`, `A*` is every word of zero letters or more and `A+` every word of one letter or more, so `List A` is `A*` and `List.Plus A` is `A+`.
 
-- **The ends are total.** `NonEmptyList.head` and `NonEmptyList.last` return the element itself, with no `Option`: on `5 :: 6 :: [7]` they are `5` and `7`.
-- **The length is a `Nat`**, the number type with no zero: `NonEmptyList.length (5 :: 6 :: [7])` is `3%n`.
-- **Operations:** `x ++ y` is `NonEmptyList.concat`, beside `NonEmptyList.reverse`, `NonEmptyList.map` and the membership `NonEmptyList.Contains`, with the notations `List` has. `(1 :: [2]) ++ [3]` is `1 :: 2 :: [3]`.
-- **The extrema are total too.** `NonEmptyList.maximum_of` and `NonEmptyList.minimum_of` take a test `le` as `List`'s do and return the element outright: `NonEmptyList.maximum_of Nat0.less_than_or_equal_to (3 :: 1 :: [2])` is `3`.
-- **Laws:** `NonEmptyList.concatenation.associativity`, `NonEmptyList.length.additivity.over.concatenation`, `NonEmptyList.membership.distributivity.over.concatenation`, `NonEmptyList.reversal.involution`, `NonEmptyList.mapping.identity` and `NonEmptyList.mapping.composition`; and, for a `le` that is total and transitive, `NonEmptyList.maximum.bound` and `NonEmptyList.minimum.bound`.
-- **`NonEmptyList.convert.into.list` gives the same elements as a `List`**, and the `conversion` laws carry each operation to `List`'s: `NonEmptyList.conversion.distributivity.over.concatenation`, `NonEmptyList.conversion.length`, `NonEmptyList.conversion.membership`, and `NonEmptyList.conversion.maximum`, which states `List.maximum_of le (convert.into.list x) = Some (maximum_of le x)`, with `NonEmptyList.conversion.minimum` beside it.
-- **Induction:** `match x with | One a | Cons a (x' by IH) end per NonEmptyList.induction`.
+`List.Plus` has the ctors `List.Plus.One` and `List.Plus.Cons`, written `[a]` and `a :: x`: a value ends with an element where a list ends with `[]`, so none is empty. Its notations live in `jw_list_plus_scope`, under the key `%list_plus`.
+
+- **The ends are total.** `List.Plus.head` and `List.Plus.last` return the element itself, with no `Option`: on `5 :: 6 :: [7]` they are `5` and `7`.
+- **The length is a `Nat`**, the number type with no zero: `List.Plus.length (5 :: 6 :: [7])` is `3%n`.
+- **Operations:** `x ++ y` is `List.Plus.concat`, beside `List.Plus.reverse`, `List.Plus.map` and the membership `List.Plus.Contains`, with the notations `List` has. `(1 :: [2]) ++ [3]` is `1 :: 2 :: [3]`.
+- **The extrema are total too.** `List.Plus.maximum_of` and `List.Plus.minimum_of` take a test `le` as `List`'s do and return the element outright: `List.Plus.maximum_of Nat0.less_than_or_equal_to (3 :: 1 :: [2])` is `3`.
+- **Laws:** `List.Plus.concatenation.associativity`, `List.Plus.length.additivity.over.concatenation`, `List.Plus.membership.distributivity.over.concatenation`, `List.Plus.reversal.involution`, `List.Plus.mapping.identity` and `List.Plus.mapping.composition`; and, for a `le` that is total and transitive, `List.Plus.maximum.bound` and `List.Plus.minimum.bound`.
+- **`List.Plus.convert.into.list` gives the same elements as a `List`**, and the `conversion` laws carry each operation to `List`'s: `List.Plus.conversion.distributivity.over.concatenation`, `List.Plus.conversion.length`, `List.Plus.conversion.membership`, and `List.Plus.conversion.maximum`, which states `List.maximum_of le (convert.into.list x) = Some (maximum_of le x)`, with `List.Plus.conversion.minimum` beside it.
+- **Induction:** `match x with | One a | Cons a (x' by IH) end per List.Plus.induction`.
 
 ---
 
@@ -166,13 +168,13 @@ A map whose values lie in a semiring reads as a function on all keys: the value 
 
 ## Interfaces
 
-Each interface is a class over a container `F : Type -> Type`, and `List`, `NonEmptyList` and `Tree.Binary` each have an instance of all three; `Tree.Avl`, `Menge.Sorted` and `Map.Sorted` have none, and reach `Tree.Binary`'s through `Tree.Avl.convert.into.tree`, a set after `Menge.Sorted.convert.into.avl` and a map after `Map.Sorted.convert.into.avl`. `Functor` and `Monad` have a section each after this one.
+Each interface is a class over a container `F : Type -> Type`, and `List`, `List.Plus` and `Tree.Binary` each have an instance of all three; `Tree.Avl`, `Menge.Sorted` and `Map.Sorted` have none, and reach `Tree.Binary`'s through `Tree.Avl.convert.into.tree`, a set after `Menge.Sorted.convert.into.avl` and a map after `Map.Sorted.convert.into.avl`. `Functor` and `Monad` have a section each after this one.
 
-| Class | What it holds | `List` | `NonEmptyList` | `Tree.Binary` |
+| Class | What it holds | `List` | `List.Plus` | `Tree.Binary` |
 |:---|:---|:---|:---|:---|
-| `Functor` | `Functor.map`, with the laws `Functor.identity` and `Functor.composition` | `List.map` | `NonEmptyList.map` | `Tree.Binary.map` |
-| `Sized` | `Sized.cardinality`, a `Nat0` | `List.length` | `NonEmptyList.length`, as a `Nat0` | `Tree.Binary.size` |
-| `Container` | `Container.Contains`, a proposition | `List.Contains` | `NonEmptyList.Contains` | `Tree.Binary.Contains` |
+| `Functor` | `Functor.map`, with the laws `Functor.identity` and `Functor.composition` | `List.map` | `List.Plus.map` | `Tree.Binary.map` |
+| `Sized` | `Sized.cardinality`, a `Nat0` | `List.length` | `List.Plus.length`, as a `Nat0` | `Tree.Binary.size` |
+| `Container` | `Container.Contains`, a proposition | `List.Contains` | `List.Plus.Contains` | `Tree.Binary.Contains` |
 
 - **One name serves every container.** `Sized.cardinality (1 :: 2 :: 3 :: [])` and `Sized.cardinality t` are both `3`, and `Functor.map Nat0.inc` maps a list or a tree.
 - **`Sized` derives emptiness.** `Sized.is_empty` and `Sized.is_not_empty` answer a `Bool`, and `Sized.emptiness.reflection` states `Assert (is_empty x) <-> cardinality x = Nat0.Zero`.
@@ -184,7 +186,7 @@ Each interface is a class over a container `F : Type -> Type`, and `List`, `NonE
 
 - **The problem.** One change is applied to every element of a container, whatever the container: add one to each number of a list, of a tree, of an `Option`. Each type has a `map` of its own. A function or a proof written once for all of them needs one name for it, and the laws that make "apply to every element" mean the same everywhere.
 - **The class.** `Functor F`, for a container `F : Type -> Type`, has the operation `Functor.map : (A -> B) -> F A -> F B` and two laws. `Functor.identity` is `map (fun a . a) x = x`: a `map` that changes no element changes nothing. `Functor.composition` is `map g (map f x) = map (fun a . g (f a)) x`: two passes are one pass that makes both changes.
-- **Instances.** `List_functor`, `NonEmptyList_functor` and `Tree_Binary_functor`. `Option_functor`, under which `Functor.map Nat0.inc (Some 1)` is `Some 2` and `None` stays `None`. `Product_functor` and `Coproduct_functor`, which map the second component of a pair and the right side of a coproduct. `Result_functor`, which maps the value of a result and leaves an error as it is.
+- **Instances.** `List_functor`, `List_Plus_functor` and `Tree_Binary_functor`. `Option_functor`, under which `Functor.map Nat0.inc (Some 1)` is `Some 2` and `None` stays `None`. `Product_functor` and `Coproduct_functor`, which map the second component of a pair and the right side of a coproduct. `Result_functor`, which maps the value of a result and leaves an error as it is.
 - **In a proof.** `Functor.map Nat0.inc` maps a list, a tree or an `Option`, the instance found from its argument. `Functor.composition A B C f g x` is the second law for whichever container `x` is in, so a statement proved from it holds of all six.
 - **What it does not say.** How many elements there are, or in which order. That `map` keeps the length of a list, or the size of a tree, is each container's own law: `List.mapping.preservation.length`, `Tree.Binary.mapping.preservation.size`.
 
