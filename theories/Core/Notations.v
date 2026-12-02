@@ -25,11 +25,11 @@ Delimit Scope jw_list_scope with list.
 (* The same spellings again for the non-empty list, in a scope of its own:
   [a :: x] and [x ++ y] read there as the ctor and the join of that type,
   and a file picks which by opening one scope or by writing [(...)%list]
-  or [(...)%non_empty_list]. The level of each token is reserved once
+  or [(...)%list_plus]. The level of each token is reserved once
   below, so the two readings agree on how they parse and differ only in
   what they mean. *)
-Declare Scope jw_non_empty_list_scope.
-Delimit Scope jw_non_empty_list_scope with non_empty_list.
+Declare Scope jw_list_plus_scope.
+Delimit Scope jw_list_plus_scope with list_plus.
 
 (* The product notations, delimited but not opened. [A * B] is not in it: a
  * type former belongs in [jw_type_scope] beside [->].

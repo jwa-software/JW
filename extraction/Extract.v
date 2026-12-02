@@ -87,7 +87,6 @@ Extraction "JW.ml"
   JW.Coding.Machine.Signed.I32.I32
   JW.Coding.Machine.Signed.I64.I64
   JW.Types.Collection.List.List
-  JW.Types.Collection.NonEmptyList.NonEmptyList
   JW.Types.Collection.Tree.Tree
   JW.Types.Collection.Menge.Menge
   JW.Types.Collection.Map.Map

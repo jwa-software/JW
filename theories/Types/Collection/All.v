@@ -14,7 +14,7 @@ From JW Require Export Core.All.
 
 (* An umbrella exports every type the interfaces under it name: [Nat0]
  * for the index [nth], [take] and [drop] count with, [Option] for what [nth]
- * returns, [Nat] for [NonEmptyList]'s length, [Bool] for the deciders,
+ * returns, [Nat] for [List.Plus]'s length, [Bool] for the deciders,
  * [Assert] for the reflection laws that read a decider as a proposition,
  * [Comparison] for what [compare] returns, [Ordered] for the premise of
  * its laws, [Product] for the pairs that [pop], [zip], [unzip],
@@ -44,5 +44,4 @@ From JW Require Export Types.Typeclass.Sized.
 From JW Require Export Types.Collection.List.
 From JW Require Export Types.Collection.Map.
 From JW Require Export Types.Collection.Menge.
-From JW Require Export Types.Collection.NonEmptyList.
 From JW Require Export Types.Collection.Tree.

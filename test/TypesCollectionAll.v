@@ -20,53 +20,53 @@ Definition types_collection_all_delivers_container
   : forall (A : Type) (a : A), Prop
   := fun (A : Type) (a : A) . Container.Contains a (a :: [])%list.
 
-Definition types_collection_all_delivers_non_empty_list
-  : forall (A : Type) (a : A), NonEmptyList A
-  := fun (A : Type) (a : A) . NonEmptyList.Cons a (NonEmptyList.One a).
+Definition types_collection_all_delivers_list_plus
+  : forall (A : Type) (a : A), List.Plus A
+  := fun (A : Type) (a : A) . List.Plus.Cons a (List.Plus.One a).
 
-Definition types_collection_all_delivers_non_empty_list_head
-  : forall (A : Type) (x : NonEmptyList A), A
-  := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.head x.
+Definition types_collection_all_delivers_list_plus_head
+  : forall (A : Type) (x : List.Plus A), A
+  := fun (A : Type) (x : List.Plus A) . List.Plus.head x.
 
-Definition types_collection_all_delivers_non_empty_list_last
-  : forall (A : Type) (x : NonEmptyList A), A
-  := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.last x.
+Definition types_collection_all_delivers_list_plus_last
+  : forall (A : Type) (x : List.Plus A), A
+  := fun (A : Type) (x : List.Plus A) . List.Plus.last x.
 
-Definition types_collection_all_delivers_non_empty_list_length
-  : forall (A : Type) (x : NonEmptyList A), Nat
-  := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.length x.
+Definition types_collection_all_delivers_list_plus_length
+  : forall (A : Type) (x : List.Plus A), Nat
+  := fun (A : Type) (x : List.Plus A) . List.Plus.length x.
 
-Definition types_collection_all_delivers_non_empty_list_convert_into_list
-  : forall (A : Type) (x : NonEmptyList A), List A
-  := fun (A : Type) (x : NonEmptyList A) . NonEmptyList.convert.into.list x.
+Definition types_collection_all_delivers_list_plus_convert_into_list
+  : forall (A : Type) (x : List.Plus A), List A
+  := fun (A : Type) (x : List.Plus A) . List.Plus.convert.into.list x.
 
-Definition types_collection_all_delivers_non_empty_list_notations
-  : forall (A : Type) (a : A) (x : NonEmptyList A), NonEmptyList A
-  := fun (A : Type) (a : A) (x : NonEmptyList A) .
-      ((a :: x) ++ [a])%non_empty_list.
+Definition types_collection_all_delivers_list_plus_notations
+  : forall (A : Type) (a : A) (x : List.Plus A), List.Plus A
+  := fun (A : Type) (a : A) (x : List.Plus A) .
+      ((a :: x) ++ [a])%list_plus.
 
-Definition types_collection_all_delivers_non_empty_list_sized
-  : forall (A : Type) (x : NonEmptyList A), Nat0
-  := fun (A : Type) (x : NonEmptyList A) . Sized.cardinality x.
+Definition types_collection_all_delivers_list_plus_sized
+  : forall (A : Type) (x : List.Plus A), Nat0
+  := fun (A : Type) (x : List.Plus A) . Sized.cardinality x.
 
-Definition types_collection_all_delivers_non_empty_list_container
+Definition types_collection_all_delivers_list_plus_container
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Container.Contains a (NonEmptyList.One a).
+  := fun (A : Type) (a : A) . Container.Contains a (List.Plus.One a).
 
-Definition types_collection_all_delivers_non_empty_list_functor
-  : forall (A : Type) (x : NonEmptyList A), NonEmptyList A
-  := fun (A : Type) (x : NonEmptyList A) . Functor.map (fun (a : A) . a) x.
+Definition types_collection_all_delivers_list_plus_functor
+  : forall (A : Type) (x : List.Plus A), List.Plus A
+  := fun (A : Type) (x : List.Plus A) . Functor.map (fun (a : A) . a) x.
 
-Definition types_collection_all_delivers_non_empty_list_extrema
-  : forall (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A), A
-  := fun (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A) .
-      NonEmptyList.maximum_of le (NonEmptyList.One (NonEmptyList.minimum_of le x)).
+Definition types_collection_all_delivers_list_plus_extrema
+  : forall (A : Type) (le : A -> A -> Bool) (x : List.Plus A), A
+  := fun (A : Type) (le : A -> A -> Bool) (x : List.Plus A) .
+      List.Plus.maximum_of le (List.Plus.One (List.Plus.minimum_of le x)).
 
-Definition types_collection_all_delivers_non_empty_list_conversion
-  : forall (A : Type) (le : A -> A -> Bool) (x : NonEmptyList A),
-      List.maximum_of le (NonEmptyList.convert.into.list x)
-      = Some (NonEmptyList.maximum_of le x)
-  := @NonEmptyList.conversion.maximum.
+Definition types_collection_all_delivers_list_plus_conversion
+  : forall (A : Type) (le : A -> A -> Bool) (x : List.Plus A),
+      List.maximum_of le (List.Plus.convert.into.list x)
+      = Some (List.Plus.maximum_of le x)
+  := @List.Plus.conversion.maximum.
 
 Definition types_collection_all_delivers_list_indexing_left
   : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0),

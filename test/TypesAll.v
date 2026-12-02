@@ -1286,13 +1286,13 @@ Definition types_all_computes_sigma_witness
     = 3%n0
   := Identity.reflexivity _.
 
-Definition types_all_delivers_non_empty_list_comparable
+Definition types_all_delivers_list_plus_comparable
   : forall (A : Type) (C : Comparable A)
-      (a : NonEmptyList A) (b : NonEmptyList A),
+      (a : List.Plus A) (b : List.Plus A),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
-      (a : NonEmptyList A) (b : NonEmptyList A) .
+      (a : List.Plus A) (b : List.Plus A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_option_comparable
