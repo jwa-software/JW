@@ -4,9 +4,6 @@
 
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
@@ -301,7 +298,7 @@ Proof.
   let proof t
     : (W.convert.into.nat0.fast x + W.convert.into.nat0.fast y = W.convert.into.nat0.fast (x + y))%nat0_fast
     := &s.
-  ipso (symm &t).
+  ipso &t.
 Qed.
 
 (* Two clear carries make both sums exact, and [Nat0.Fast]'s addition keeps
@@ -398,7 +395,7 @@ Proof.
     := &s.
   match (Nat0.Fast.addition.identity (W.convert.into.nat0.fast &x)) with | _ r end.
   leibniz &r in &t.
-  ipso (symm &t).
+  ipso &t.
 Qed.
 
 End subtraction. (* overflow.subtraction *)

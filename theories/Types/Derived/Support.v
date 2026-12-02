@@ -5,7 +5,6 @@
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Typeclass.Comparable.
 
@@ -207,7 +206,7 @@ Proof.
       match (Semi.Ring.annihilation &x) with | _ a end.
       leibniz &e in &r.
       leibniz &a in &r.
-      ipso (Identity.symmetry &r).
+      ipso &r.
     + intro e.
       ex (&nx &e) quodlibet.
   - let proof zx := modus aequans (test.refutation &zero &x), &c.
@@ -244,7 +243,7 @@ Proof.
       match (test &zero &one) with | | end |- d.
       * ipso (Identity.reflexivity &one).
       * let proof z := modus aequans (test.refutation &zero &one), &d.
-        ipso (Identity.symmetry &z).
+        ipso &z.
     + match (Monoid.identity (op := &mul) &one) with | l _ end.
       ipso &l.
   - lemma i : indicator &zero &one &x = &zero.

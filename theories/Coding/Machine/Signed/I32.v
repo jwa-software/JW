@@ -13,9 +13,6 @@ From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
 From JW Require Import Coding.Machine.Word.W32.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
@@ -885,7 +882,7 @@ Proof.
           (unsigned_value (&x + &y)%i32)
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 (* reinterpretation.subtraction *)
@@ -1057,7 +1054,7 @@ Proof.
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 (* reinterpretation.reduction *)

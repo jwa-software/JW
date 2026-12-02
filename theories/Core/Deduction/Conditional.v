@@ -3,7 +3,7 @@
  *)
 
 From JW Require Import Core.Notations.
-From JW Require Import Dialect.All.
+From JW Require Import Tactic.All.
 
 (* Conditional is the conditional, [if A then B]. [->] is the kernel's
  * non-dependent [forall], which this line only gives a spelling.

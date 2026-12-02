@@ -12,11 +12,4 @@
 (rocq.theory
  (name JW.Coding)
  (package rocq-jw)
- (theories
-  Ltac2
-  JW.Dialect
-  JW.Core
-  JW.Tactic
-  JW.Algebra
-  JW.Relation
-  JW.Types))
+ (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation JW.Types))

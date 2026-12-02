@@ -7,12 +7,8 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
-From JW Require Import Dialect.ExFalso.
-From JW Require Import Dialect.Simpl.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Syllogism.
-From JW Require Import Tactic.Witness.
+From JW Require Import Tactic.EX_FALSO_QUODLIBET.
+From JW Require Import Tactic.SIMPL.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Derived.Support.
@@ -3124,7 +3120,7 @@ Proof.
           let proof bin := modus aequans (&same &b), &bheld.
           simpl in &bin.
           match &bin with | e | bin' end.
-          + ipso (Identity.symmetry &e).
+          + ipso &e.
           + let proof ab' := quantification.all.forward.specification &a1 &b &bin'.
             let proof aa := &transitive &a &b &a &ab' &ba.
             leibniz (&irreflexive &a) in &aa.
@@ -4327,7 +4323,7 @@ Proof.
   - intro a.
     simpl in |- *.
     match (Monoid.identity &a) with | _ r end.
-    ipso (Identity.symmetry &r).
+    ipso &r.
   - intro a.
     simpl in |- *.
     leibniz (&IH (&plus &a (&g &x))) in |- *.
@@ -4361,7 +4357,7 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
     match (Monoid.identity &zero) with | z _ end.
-    ipso (Identity.symmetry &z).
+    ipso &z.
   - simpl in |- *.
     leibniz &IH in |- *.
     ipso
@@ -4381,11 +4377,11 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
     match (Semi.Ring.annihilation &c) with | _ r end.
-    ipso (Identity.symmetry &r).
+    ipso &r.
   - simpl in |- *.
     leibniz &IH in |- *.
     match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
-    ipso (Identity.symmetry &d).
+    ipso &d.
 Qed.
 
 (* summation.homogeneity.right *)
@@ -4398,11 +4394,11 @@ Proof.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
     match (Semi.Ring.annihilation &c) with | a _ end.
-    ipso (Identity.symmetry &a).
+    ipso &a.
   - simpl in |- *.
     leibniz &IH in |- *.
     match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
-    ipso (Identity.symmetry &d).
+    ipso &d.
 Qed.
 
 End homogeneity. (* summation.homogeneity *)
@@ -4450,7 +4446,7 @@ Proof.
   intros X Y A plus zero M f l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    ipso (Identity.symmetry (summation.vanishing &l2)).
+    ipso (summation.vanishing &l2).
   - simpl in |- *.
     leibniz &IH in |- *.
     ipso

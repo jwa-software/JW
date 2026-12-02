@@ -9,13 +9,10 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
-From JW Require Import Dialect.ExFalso.
-From JW Require Import Dialect.Simpl.
+From JW Require Import Tactic.EX_FALSO_QUODLIBET.
+From JW Require Import Tactic.SIMPL.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.WF.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
@@ -1750,7 +1747,7 @@ Proof.
   match &hk with | q e end.
   lemma positive : k = + q.
   {
-    ipso (symm &e).
+    ipso &e.
   }
   leibniz &positive in |- *.
   let proof g := modus aequans (conversion.order &x &y), &h.

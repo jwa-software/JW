@@ -3,8 +3,6 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Nat.

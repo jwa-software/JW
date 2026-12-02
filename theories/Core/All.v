@@ -10,14 +10,15 @@
  * a file that requires this one only through [Import], so qualified access
  * would deliver nothing.
  *
- * [Dialect.All] is exported too, though it is a layer of its own: a file that
- * takes [Core] writes its proofs, and without the dialect it would fall back
- * to Rocq's default proof mode, where every built-in tactic is open again.
+ * [Tactic.All] is exported too, though it is a layer of its own: a file that
+ * takes [Core] writes its proofs, and without the tactic language it would fall
+ * back to Rocq's default proof mode, where every built-in tactic is open again.
  *)
 From JW Require Export Core.Deduction.All.
 From JW Require Export Core.Identity.
 From JW Require Export Core.Notations.
-From JW Require Export Dialect.All.
+From JW Require Export Core.Tactic.All.
+From JW Require Export Tactic.All.
 
 (* Instance resolution looks up a hint database named [typeclass_instances],
  * and [class_tactics.ml] expects it to already exist rather than creating it.

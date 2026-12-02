@@ -5,8 +5,6 @@
 From JW Require Export Types.Literal.DEC.
 From JW Require Export Types.Literal.HEX.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Typeclass.Comparable.

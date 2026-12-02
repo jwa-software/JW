@@ -5,9 +5,6 @@
 From JW Require Import Coding.Calendar.Month.
 From JW Require Import Coding.Calendar.Weekday.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.
@@ -1723,7 +1720,7 @@ Proof.
       ex (Nat0.Fast.order.strict.irreflexivity (&c + days_in_month &y &m) &loop) quodlibet.
     - match (Month.comparison.specification &m (month_after_days &y (&c + &s)))
         with | _ equality end.
-      ipso (symm (modus aequans &equality, &order)).
+      ipso (modus aequans &equality, &order).
     - lemma reversed : Month.compare (month_after_days y (c + s)) m = Comparison.Less.
       {
         leibniz (Month.comparison.antisymmetry (month_after_days &y (&c + &s)) &m), &order
@@ -2999,10 +2996,10 @@ Proof.
   - let proof smaller := number.monotonicity &d1 &d2 &c.
     match (Nat0.Fast.comparison.specification (day_number &d1) (day_number &d2))
       with | strict _ end.
-    ipso (symm (modus aequans &strict, &smaller)).
+    ipso (modus aequans &strict, &smaller).
   - match (separation &d1 &d2 &c) with | end.
-    ipso (symm (@Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
-                  (day_number &d1))).
+    ipso (@Ordered.comparison.reflexivity _ Nat0.Fast.compare Nat0.Fast.LessThan _
+            (day_number &d1)).
   - lemma reversed : compare d2 d1 = Comparison.Less.
     {
       leibniz (antisymmetry &d2 &d1), &c in |- *.

@@ -8,7 +8,6 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Relation.Order.
-From JW Require Import Tactic.Equation.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
@@ -1166,7 +1165,7 @@ Proof.
   - match &h2 with | a2 | e2 end.
     + leibniz &a1, &a2 in |- *.
       quod idem est.
-    + ipso (symm &e2).
+    + ipso &e2.
   - ipso &e1.
 Qed.
 

@@ -4,10 +4,8 @@
 
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
-From JW Require Import Dialect.ExFalso.
+From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Export Relation.Closure.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Typeclass.Comparable.
@@ -522,7 +520,7 @@ Proof.
     + quod idem est.
     + quod idem est.
     + match h with | e | lt1 end.
-      * ipso (symm e).
+      * ipso e.
       * match (Ordered.specification m n) with | s _ end.
         modus aequans s, lt1 |- e.
         leibniz e in c.

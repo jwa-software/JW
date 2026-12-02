@@ -10,7 +10,6 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.

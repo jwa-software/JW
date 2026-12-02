@@ -8,12 +8,4 @@
 (rocq.theory
  (name JW)
  (package rocq-jw)
- (theories
-  Ltac2
-  JW.Dialect
-  JW.Core
-  JW.Tactic
-  JW.Algebra
-  JW.Relation
-  JW.Types
-  JW.Coding))
+ (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation JW.Types JW.Coding))

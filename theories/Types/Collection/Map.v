@@ -6,9 +6,6 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
@@ -2074,7 +2071,7 @@ Proof.
   intros K cmp A zero m1 m2 h.
   simpl Coincident in &h |- *.
   intro k.
-  ipso (Identity.symmetry (&h &k)).
+  ipso (&h &k).
 Qed.
 
 (* coincidence.transitivity *)
@@ -2297,7 +2294,7 @@ Proof.
   match (Map.Sorted.tree.find &cmp &k &t) with | | a end.
   - simpl in |- *.
     match (Semi.Ring.annihilation (&f &k)) with | _ r end.
-    ipso (Identity.symmetry &r).
+    ipso &r.
   - simpl in |- *.
     quod idem est.
 Qed.
@@ -2374,7 +2371,7 @@ Proof.
       quod idem est.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (annotation &zero &u acc)) with | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
   }
   lemma general
     : forall (l : List (Product &K &V)) (acc : Map.Sorted &cmp' &A),
@@ -2398,7 +2395,7 @@ Proof.
     - intro acc.
       simpl in |- *.
       match (Monoid.identity (annotation &zero &u acc)) with | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
     - intro acc.
       let proof i
         := &IH
@@ -2503,9 +2500,9 @@ Proof.
       let proof r := Ordered.comparison.equality.reflection &k j.
       divide et impera.
       - intro d.
-        ipso (Identity.symmetry (modus aequans &r, &d)).
+        ipso (modus aequans &r, &d).
       - intro e.
-        ipso (modus aequans &r, (Identity.symmetry &e)).
+        ipso (modus aequans &r, &e).
     }
     ipso
       (Identity.symmetry
@@ -2521,7 +2518,7 @@ Proof.
         = annotation &zero k &m.
   {
     intros k _.
-    ipso (Identity.symmetry (annotation.expansion k &m)).
+    ipso (annotation.expansion k &m).
   }
   ipso
     (Identity.transitivity
@@ -2735,13 +2732,13 @@ Proof.
       match (Semi.Ring.annihilation (Product.second q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (Product.second q)) with | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
     - simpl Support.iverson, Bool.negate in |- *.
       match (Monoid.identity (op := &times) (Product.second q)) with | o _ end.
       match (Semi.Ring.annihilation (Product.second q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (Product.second q)) with | l0 _ end.
-      ipso (Identity.symmetry &l0).
+      ipso &l0.
   }
   leibniz
     (sum.scaling (plus := &plus) &times (fun (k : &K) . Support.iverson &zero &one (&p k)) &m),
@@ -2849,7 +2846,7 @@ Proof.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &plus) (&times (&f k) (annotation &zero k &acc))) with
         | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
   }
   lemma ht : forall (k : &K), Ordered.equal_to &cmp &u k = true <-> k = &u.
   {
@@ -2857,9 +2854,9 @@ Proof.
     let proof r := Ordered.comparison.equality.reflection &u k.
     divide et impera.
     - intro d.
-      ipso (Identity.symmetry (modus aequans &r, &d)).
+      ipso (modus aequans &r, &d).
     - intro e.
-      ipso (modus aequans &r, (Identity.symmetry &e)).
+      ipso (modus aequans &r, &e).
   }
   lemma sel
     : List.summation &plus &zero
@@ -2941,7 +2938,7 @@ Proof.
     - intro acc.
       match (Monoid.identity (op := &plus) (sum &plus &zero (scale &times &f acc))) with
         | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
     - intro acc.
       let proof i
         := &IH
@@ -3078,7 +3075,7 @@ Proof.
     match &l with | | p l' by IH end per List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (sum &plus &zero acc)) with | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
     - intro acc.
       let proof i
         := &IH
@@ -3127,7 +3124,7 @@ Proof.
   leibniz (Map.Sorted.mapping.search &g &k &m) in |- *.
   match (Map.Sorted.find &k &m) with | | a end.
   - simpl in |- *.
-    ipso (Identity.symmetry &e).
+    ipso &e.
   - simpl in |- *.
     quod idem est.
 Qed.
@@ -3197,10 +3194,10 @@ Proof.
     match (Ordered.equal_to &cmp' (&h (Product.first p)) &u) with | | end.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &times) (Product.second p)) with | o _ end.
-      ipso (Identity.symmetry &o).
+      ipso &o.
     - simpl Support.iverson in |- *.
       match (Semi.Ring.annihilation (Product.second p)) with | z _ end.
-      ipso (Identity.symmetry &z).
+      ipso &z.
   }
   lemma e
     : annotation &zero &u (pushforward &plus &zero &cmp' &h &m)
@@ -3351,7 +3348,7 @@ Proof.
     match &l with | | p l' by IH end per List.induction.
     - intro acc.
       match (Monoid.identity (op := &plus) (annotation &zero &u acc)) with | _ r end.
-      ipso (Identity.symmetry &r).
+      ipso &r.
     - intro acc.
       let proof i
         := &IH

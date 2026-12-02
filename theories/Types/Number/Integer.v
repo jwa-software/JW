@@ -9,13 +9,10 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
-From JW Require Import Dialect.ExFalso.
-From JW Require Import Dialect.Simpl.
+From JW Require Import Tactic.EX_FALSO_QUODLIBET.
+From JW Require Import Tactic.SIMPL.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.WF.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
@@ -595,7 +592,7 @@ Proof.
     simpl in s.
     let proof e' := Nat0.positive.injectivity s.
     leibniz (Nat.addition.commutativity p k) in |- *.
-    ipso (symm e').
+    ipso e'.
   - intro e.
     symm in e.
     leibniz e in |- *.
@@ -618,7 +615,7 @@ Proof.
     leibniz e in s.
     simpl in s.
     let proof e' := Nat0.positive.injectivity s.
-    ipso (symm e').
+    ipso e'.
   - intro e.
     leibniz e in |- *.
     ipso (difference.nat.reflexivity q).
@@ -2036,7 +2033,7 @@ Proof.
     simpl Nat0.Divides in |- *.
     exists (| k |).
     leibniz <- hk in |- *.
-    ipso (Identity.symmetry (multiplication.magnitude d k)).
+    ipso (multiplication.magnitude d k).
   - intro h.
     match d with | p | | p end.
     + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.

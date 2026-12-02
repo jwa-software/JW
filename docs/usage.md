@@ -28,9 +28,8 @@ In a dune project whose `dune-project` declares `(using rocq 0.11)`, list `Ltac2
  (theories
   Ltac2
   JW
-  JW.Dialect
-  JW.Core
   JW.Tactic
+  JW.Core
   JW.Algebra
   JW.Relation
   JW.Types

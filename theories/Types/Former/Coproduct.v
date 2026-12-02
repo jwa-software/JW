@@ -3,8 +3,6 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Typeclass.Comparable.

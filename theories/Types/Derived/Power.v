@@ -125,7 +125,7 @@ Proof.
   match a with | | a' by IH end per Nat.induction.
   - simpl in |- *.
     match (Monoid.identity &x) with | _ r end.
-    ipso (Identity.symmetry &r).
+    ipso &r.
   - simpl in |- *.
     leibniz &IH in |- *.
     quod idem est.
@@ -293,7 +293,7 @@ Proof.
   intros A op e M C x y a.
   match a with | | p end; simpl in |- *.
   - match (Monoid.identity &e) with | l _ end.
-    ipso (Identity.symmetry &l).
+    ipso &l.
   - ipso (n.distributivity &x &y &p).
 Qed.
 

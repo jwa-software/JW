@@ -13,8 +13,6 @@ From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
 From JW Require Import Coding.Machine.Word.W64.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
@@ -1142,7 +1140,7 @@ Proof.
           (convert.into.nat0.fast (&x + &y)%u64)
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 (* conversion.subtraction *)
@@ -1373,7 +1371,7 @@ Proof.
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 (* conversion.reduction *)
