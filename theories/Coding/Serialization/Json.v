@@ -397,48 +397,17 @@ End generator. (* generator *)
 
 (* The parser reads a list of characters and hands back what follows the part
  * it read, or a refusal: its reason and the rest of the list from the point it
- * stopped at. It tests a character it looks for by [is_byte], and reads the
- * words [null], [true] and [false] by [read_literal].
+ * stopped at. It tests a character it looks for by [Utf8.is_code_unit], skips
+ * whitespace by [List.drop_while is_whitespace], and reads the words [null],
+ * [true] and [false] by [read_literal].
  *)
-
-(* [c] is the character of the one byte [b]. A character of more bytes is
- * told apart by its constructor alone, whatever its bytes.
- *)
-(* [Utf8 -> Byte -> Bool] *)
-Definition is_byte := fun (c : Utf8) (b : Byte) .
-  match c with
-  | Utf8.OneByte x _ => Byte.equal_to x b
-  | _                => false
-  end.
-
-(* [c] is a control character, U+0000 to U+001F, which a string of RFC 8259
- * holds only as an escape.
- *)
-(* [Utf8 -> Bool] *)
-Definition is_control := fun (c : Utf8) .
-  match c with
-  | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
-  | _                                                  => false
-  end.
 
 (* [c] is a space, a tab, a line feed or a carriage return, the whitespace
  * RFC 8259 allows between the parts of a text.
  *)
 (* [Utf8 -> Bool] *)
 Definition is_whitespace := fun (c : Utf8) .
-  (is_byte c 0x20%byte || is_byte c 0x09%byte || is_byte c 0x0a%byte || is_byte c 0x0d%byte)%bool.
-
-(* [l] without the whitespace at its front. *)
-(* [List Utf8 -> List Utf8] *)
-Fixpoint skip_whitespace (l : List Utf8) : List Utf8 :=
-  match l with
-  | []      => []
-  | c :: l' =>
-      match is_whitespace c with
-      | true  => skip_whitespace l'
-      | false => l
-      end
-  end.
+  (Utf8.is_code_unit c 0x20%byte || Utf8.is_code_unit c 0x09%byte || Utf8.is_code_unit c 0x0a%byte || Utf8.is_code_unit c 0x0d%byte)%bool.
 
 Module Error. (* Error *)
 
@@ -514,25 +483,6 @@ Fixpoint read_literal (w : List Utf8) (l : List Utf8)
       end
   end.
 
-(* The constructor of the decimal digit [c], or [None] when [c] is no
- * decimal digit.
- *)
-(* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
-Definition decimal_digit := fun (c : Utf8) .
-  match c with
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Literal.DEC.Unsigned.Zero
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Literal.DEC.Unsigned.One
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some Literal.DEC.Unsigned.Two
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some Literal.DEC.Unsigned.Three
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some Literal.DEC.Unsigned.Four
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some Literal.DEC.Unsigned.Five
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some Literal.DEC.Unsigned.Six
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some Literal.DEC.Unsigned.Seven
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some Literal.DEC.Unsigned.Eight
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some Literal.DEC.Unsigned.Nine
-  | _                                                  => None
-  end.
-
 (* The digits at the front of [l], as many as there are, and what follows
  * them.
  *)
@@ -541,7 +491,7 @@ Fixpoint read_digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
   match l with
   | []      => (Literal.DEC.Unsigned.End, [])%prod
   | c :: l' =>
-      match decimal_digit c with
+      match Utf8.convert.into.dec c with
       | Some digit => Product.map_first digit (read_digits l')
       | None       => (Literal.DEC.Unsigned.End, l)%prod
       end
@@ -555,7 +505,7 @@ Definition read_integer := fun (l : List Utf8) .
   match l with
   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
-      match is_byte c 0x30%byte with
+      match Utf8.is_code_unit c 0x30%byte with
       | true  => Result.Ok (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End, l')%prod
       | false =>
           match read_digits l with
@@ -574,7 +524,7 @@ Definition read_fraction := fun (l : List Utf8) .
   match l with
   | []      => Result.Ok (None, l)%prod
   | c :: l' =>
-      match is_byte c 0x2e%byte with
+      match Utf8.is_code_unit c 0x2e%byte with
       | true  =>
           match read_digits l' with
           | Product.introduction Literal.DEC.Unsigned.End _ =>
@@ -598,10 +548,10 @@ Definition read_exponent := fun (l : List Utf8) .
     let sign := match l' with
       | []       => (false, l')%prod
       | c :: l'' =>
-          match is_byte c 0x2d%byte with
+          match Utf8.is_code_unit c 0x2d%byte with
           | true  => (true, l'')%prod
           | false =>
-              match is_byte c 0x2b%byte with
+              match Utf8.is_code_unit c 0x2b%byte with
               | true  => (false, l'')%prod
               | false => (false, l')%prod
               end
@@ -624,7 +574,7 @@ Definition read_exponent := fun (l : List Utf8) .
   match l with
   | []      => Result.Ok (SignedBin.Zero, l)%prod
   | c :: l' =>
-      match (is_byte c 0x65%byte || is_byte c 0x45%byte)%bool with
+      match (Utf8.is_code_unit c 0x65%byte || Utf8.is_code_unit c 0x45%byte)%bool with
       | true  => signed l'
       | false => Result.Ok (SignedBin.Zero, l)%prod
       end
@@ -681,7 +631,7 @@ Definition read_number := fun (l : List Utf8) .
   match l with
   | []      => unsigned
   | c :: l' =>
-      match is_byte c 0x2d%byte with
+      match Utf8.is_code_unit c 0x2d%byte with
       | true  =>
           Result.map
             (Product.map_first
@@ -691,39 +641,12 @@ Definition read_number := fun (l : List Utf8) .
       end
   end.
 
-(* The value of one hexadecimal digit, either case. *)
-(* [Utf8 -> Option Bin0] *)
-Definition hexadecimal_digit := fun (c : Utf8) .
-  match c with
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some 0%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some 1%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some 10%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some 11%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some 100%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some 101%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some 110%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some 111%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some 1000%b0
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some 1001%b0
-  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 0 1) _ => Some 1010%b0
-  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 0) _ => Some 1011%b0
-  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 1) _ => Some 1100%b0
-  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 0) _ => Some 1101%b0
-  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 1) _ => Some 1110%b0
-  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 1 0) _ => Some 1111%b0
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 0 1) _ => Some 1010%b0
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some 1011%b0
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 1) _ => Some 1100%b0
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 0) _ => Some 1101%b0
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 1) _ => Some 1110%b0
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some 1111%b0
-  | _ => None
-  end.
-
-(* The code unit four hexadecimal digits spell, the most significant first. *)
+(* The UTF-16 code unit four hexadecimal digits spell, the most significant
+ * first, as a [\u] escape writes it.
+ *)
 (* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option Bin0] *)
-Definition code_unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
-  match hexadecimal_digit h3, hexadecimal_digit h2, hexadecimal_digit h1, hexadecimal_digit h0
+Definition utf16_code_unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
+  match Utf8.convert.into.hex h3, Utf8.convert.into.hex h2, Utf8.convert.into.hex h1, Utf8.convert.into.hex h0
   with
   | Some d3, Some d2, Some d1, Some d0 =>
       Some (((d3 * 10000 + d2) * 10000 + d1) * 10000 + d0)%b0
@@ -769,11 +692,11 @@ Fixpoint read_characters (l : List Utf8)
     match l' with
     | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
         match
-          (is_byte b 0x5c%byte && is_byte u 0x75%byte)%bool
+          (Utf8.is_code_unit b 0x5c%byte && Utf8.is_code_unit u 0x75%byte)%bool
         with
         | false => Result.Error (Error.LoneSurrogate, l)%prod
         | true  =>
-            match code_unit k3 k2 k1 k0 with
+            match utf16_code_unit k3 k2 k1 k0 with
             | None     => Result.Error (Error.LoneSurrogate, l)%prod
             | Some low =>
                 match
@@ -795,12 +718,12 @@ Fixpoint read_characters (l : List Utf8)
   match l with
   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
-      match is_byte c 0x22%byte with
+      match Utf8.is_code_unit c 0x22%byte with
       | true  => Result.Ok ([], l')%prod
       | false =>
-          match is_byte c 0x5c%byte with
+          match Utf8.is_code_unit c 0x5c%byte with
           | false =>
-              match is_control c with
+              match Utf8.is_c0_control c with
               | true  => Result.Error (Error.ControlCharacter, c :: l')%prod
               | false => prepend c l'
               end
@@ -811,12 +734,12 @@ Fixpoint read_characters (l : List Utf8)
                   match unescape e with
                   | Some c' => prepend c' l''
                   | None    =>
-                      match is_byte e 0x75%byte with
+                      match Utf8.is_code_unit e 0x75%byte with
                       | false => Result.Error (Error.InvalidEscape, c :: l')%prod
                       | true  =>
                           match l'' with
                           | h3 :: h2 :: h1 :: h0 :: l''' =>
-                              match code_unit h3 h2 h1 h0 with
+                              match utf16_code_unit h3 h2 h1 h0 with
                               | None      => Result.Error (Error.InvalidEscape, c :: l')%prod
                               | Some high =>
                                   match
@@ -844,7 +767,7 @@ Definition read_string := fun (l : List Utf8) .
   match l with
   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
-      match is_byte c 0x22%byte with
+      match Utf8.is_code_unit c 0x22%byte with
       | true  => Result.map (Product.map_first Utf8.String.convert.from.list) (read_characters l')
       | false => Result.Error (Error.UnexpectedCharacter, c :: l')%prod
       end
@@ -859,25 +782,25 @@ Definition read_primitive := fun (l : List Utf8) .
   match l with
   | []     => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: _ =>
-      match is_byte c 0x22%byte with
+      match Utf8.is_code_unit c 0x22%byte with
       | true  => Result.map (Product.map_first Json.String) (read_string l)
       | false =>
-          match is_byte c 0x6e%byte with
+          match Utf8.is_code_unit c 0x6e%byte with
           | true  =>
               Result.map (fun (r : List Utf8) . (Json.Null, r)%prod)
                 (read_literal (Utf8.String.convert.into.list "null"%utf8) l)
           | false =>
-              match is_byte c 0x74%byte with
+              match Utf8.is_code_unit c 0x74%byte with
               | true  =>
                   Result.map (fun (r : List Utf8) . (Json.Boolean true, r)%prod)
                     (read_literal (Utf8.String.convert.into.list "true"%utf8) l)
               | false =>
-                  match is_byte c 0x66%byte with
+                  match Utf8.is_code_unit c 0x66%byte with
                   | true  =>
                       Result.map (fun (r : List Utf8) . (Json.Boolean false, r)%prod)
                         (read_literal (Utf8.String.convert.into.list "false"%utf8) l)
                   | false =>
-                      match decimal_digit c, is_byte c 0x2d%byte with
+                      match Utf8.convert.into.dec c, Utf8.is_code_unit c 0x2d%byte with
                       | None, false => Result.Error (Error.UnexpectedCharacter, l)%prod
                       | _,    _     =>
                           match read_number l with
@@ -902,31 +825,31 @@ Definition read_primitive := fun (l : List Utf8) .
 (* [Nat -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
   : Result (Json * List Utf8) (Error * List Utf8) :=
-  let l' := skip_whitespace l in
+  let l' := List.drop_while is_whitespace l in
   match l' with
   | []     => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: r =>
       match fuel with
       | Nat.One             => Result.Error (Error.OutOfFuel, c :: r)%prod
       | Nat.Successor fuel' =>
-          match is_byte c 0x5b%byte with
+          match Utf8.is_code_unit c 0x5b%byte with
           | true  =>
-              match skip_whitespace r with
+              match List.drop_while is_whitespace r with
               | []      => Result.Error (Error.UnexpectedEnd, [])%prod
               | d :: r' =>
-                  match is_byte d 0x5d%byte with
+                  match Utf8.is_code_unit d 0x5d%byte with
                   | true  => Result.Ok (Json.Array [], r')%prod
                   | false =>
                       Result.map (Product.map_first Json.Array) (read_elements_with_fuel fuel' r)
                   end
               end
           | false =>
-              match is_byte c 0x7b%byte with
+              match Utf8.is_code_unit c 0x7b%byte with
               | true  =>
-                  match skip_whitespace r with
+                  match List.drop_while is_whitespace r with
                   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                   | d :: r' =>
-                      match is_byte d 0x7d%byte with
+                      match Utf8.is_code_unit d 0x7d%byte with
                       | true  => Result.Ok (Json.Object [], r')%prod
                       | false =>
                           Result.map (Product.map_first Json.Object)
@@ -951,15 +874,15 @@ with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
       match read_value_with_fuel fuel' l with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction v r) =>
-          match skip_whitespace r with
+          match List.drop_while is_whitespace r with
           | []      => Result.Error (Error.UnexpectedEnd, [])%prod
           | c :: r' =>
-              match is_byte c 0x2c%byte with
+              match Utf8.is_code_unit c 0x2c%byte with
               | true  =>
                   Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
                     (read_elements_with_fuel fuel' r')
               | false =>
-                  match is_byte c 0x5d%byte with
+                  match Utf8.is_code_unit c 0x5d%byte with
                   | true  => Result.Ok (v :: [], r')%prod
                   | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
                   end
@@ -978,29 +901,29 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
   match fuel with
   | Nat.One             => Result.Error (Error.OutOfFuel, l)%prod
   | Nat.Successor fuel' =>
-      match read_string (skip_whitespace l) with
+      match read_string (List.drop_while is_whitespace l) with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction n r) =>
-          match skip_whitespace r with
+          match List.drop_while is_whitespace r with
           | []      => Result.Error (Error.UnexpectedEnd, [])%prod
           | c :: r' =>
-              match is_byte c 0x3a%byte with
+              match Utf8.is_code_unit c 0x3a%byte with
               | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
               | true  =>
                   match read_value_with_fuel fuel' r' with
                   | Result.Error e                         => Result.Error e
                   | Result.Ok (Product.introduction v r'') =>
-                      match skip_whitespace r'' with
+                      match List.drop_while is_whitespace r'' with
                       | []        => Result.Error (Error.UnexpectedEnd, [])%prod
                       | d :: r''' =>
-                          match is_byte d 0x2c%byte with
+                          match Utf8.is_code_unit d 0x2c%byte with
                           | true  =>
                               Result.map
                                 (Product.map_first
                                   (fun (ms : List (Utf8.String * Json)) . (n, v)%prod :: ms))
                                 (read_members_with_fuel fuel' r''')
                           | false =>
-                              match is_byte d 0x7d%byte with
+                              match Utf8.is_code_unit d 0x7d%byte with
                               | true  => Result.Ok ((n, v)%prod :: [], r''')%prod
                               | false =>
                                   Result.Error (Error.UnexpectedCharacter, d :: r''')%prod
@@ -1823,23 +1746,10 @@ Module whitespace. (* reading.whitespace *)
 
 (* reading.whitespace.consumption *)
 Theorem consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ skip_whitespace l.
+  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ List.drop_while is_whitespace l.
 Proof.
   intro l.
-  match &l with | | c l' by IH end per List.induction.
-  - exists [].
-    simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    match (is_whitespace &c) with | | end.
-    + match &IH with | introduction p e end.
-      exists (&c :: &p).
-      simpl in |- *.
-      leibniz <- &e in |- *.
-      quod idem est.
-    + exists [].
-      simpl in |- *.
-      quod idem est.
+  ipso (List.dropping.while.suffix is_whitespace l).
 Qed.
 
 End whitespace. (* reading.whitespace *)
@@ -1934,7 +1844,7 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl in |- *.
-    match (decimal_digit &c) with | | digit end.
+    match (Utf8.convert.into.dec &c) with | | digit end.
     + exists [].
       simpl in |- *.
       quod idem est.
@@ -2096,7 +2006,7 @@ Proof.
   - simpl in &e.
     ex &e quodlibet.
   - simpl read_integer in &e.
-    match (is_byte &c 0x30%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x30%byte) with | | end.
     + match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
       exists (&c :: []).
       simpl in |- *.
@@ -2149,7 +2059,7 @@ Proof.
   - simpl in &e.
     ex (refusal.reason &e) quodlibet.
   - simpl read_integer in &e.
-    match (is_byte &c 0x30%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x30%byte) with | | end.
     + ex &e quodlibet.
     + match (read_digits (&c :: &l')) with | d' r' end.
       match &d' with | | t | t | t | t | t | t | t | t | t | t end.
@@ -2184,7 +2094,7 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl read_fraction in &e.
-    match (is_byte &c 0x2e%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x2e%byte) with | | end.
     + match
         (reading.digits.nonempty.consumption Some _ &l' _ _
           (reading.digits.nonempty.refusal &l') &e)
@@ -2212,7 +2122,7 @@ Proof.
   - simpl in &e.
     ex &e quodlibet.
   - simpl read_fraction in &e.
-    match (is_byte &c 0x2e%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x2e%byte) with | | end.
     + match (read_digits &l') with | d' r' end.
       match &d' with | | t | t | t | t | t | t | t | t | t | t end.
       * match &l' with | | d l'' end.
@@ -2398,11 +2308,11 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl read_exponent in &e.
-    match ((is_byte &c 0x65%byte || is_byte &c 0x45%byte)%bool) with | | end.
+    match ((Utf8.is_code_unit &c 0x65%byte || Utf8.is_code_unit &c 0x45%byte)%bool) with | | end.
     + match &l' with | | s l'' end.
       * simpl in &e.
         ex &e quodlibet.
-      * match (is_byte &s 0x2d%byte) with | | end.
+      * match (Utf8.is_code_unit &s 0x2d%byte) with | | end.
         -- match
             (reading.digits.nonempty.consumption _ _ &l'' _ _
               (reading.digits.nonempty.refusal &l'') &e)
@@ -2413,7 +2323,7 @@ Proof.
           simpl in |- *.
           leibniz <- &ep in |- *.
           quod idem est.
-        -- match (is_byte &s 0x2b%byte) with | | end.
+        -- match (Utf8.is_code_unit &s 0x2b%byte) with | | end.
           ++ match
               (reading.digits.nonempty.consumption _ _ &l'' _ _
                 (reading.digits.nonempty.refusal &l'') &e)
@@ -2451,13 +2361,13 @@ Proof.
   - simpl in &e.
     ex &e quodlibet.
   - simpl read_exponent in &e.
-    match ((is_byte &c 0x65%byte || is_byte &c 0x45%byte)%bool) with | | end.
+    match ((Utf8.is_code_unit &c 0x65%byte || Utf8.is_code_unit &c 0x45%byte)%bool) with | | end.
     + match &l' with | | s l'' end.
       * simpl in &e.
         ex (refusal.reason &e) quodlibet.
-      * match (is_byte &s 0x2d%byte) with | | end.
+      * match (Utf8.is_code_unit &s 0x2d%byte) with | | end.
         -- ipso (reading.digits.nonempty.inexhaustibility _ &l'' &r &e).
-        -- match (is_byte &s 0x2b%byte) with | | end.
+        -- match (Utf8.is_code_unit &s 0x2b%byte) with | | end.
           ++ ipso (reading.digits.nonempty.inexhaustibility _ &l'' &r &e).
           ++ ipso (reading.digits.nonempty.inexhaustibility _ (&s :: &l'') &r &e).
     + ex &e quodlibet.
@@ -2794,7 +2704,7 @@ Proof.
       ipso (reading.number.unsigned.consumption [] &z &r' &E).
     + simpl in &e.
       ex &e quodlibet.
-  - match (is_byte &c 0x2d%byte) with | | end.
+  - match (Utf8.is_code_unit &c 0x2d%byte) with | | end.
     + match (read_unsigned &l') with | q | f end |- E.
       * match &q with | z r' end.
         simpl in &e.
@@ -2830,7 +2740,7 @@ Proof.
     + simpl in &e.
       leibniz (Result.error.injectivity &e) in &E.
       ipso (reading.number.unsigned.inexhaustibility [] &r &E).
-  - match (is_byte &c 0x2d%byte) with | | end.
+  - match (Utf8.is_code_unit &c 0x2d%byte) with | | end.
     + match (read_unsigned &l') with | q | f end |- E.
       * simpl in &e.
         ex &e quodlibet.
@@ -2989,17 +2899,17 @@ Lemma step
 Proof.
   intros c0 l0 IH cs r e.
   simpl in &e.
-  match (is_byte &c0 0x22%byte) with | | end.
+  match (Utf8.is_code_unit &c0 0x22%byte) with | | end.
   - match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
     exists (&c0 :: []).
     simpl in |- *.
     leibniz &er in |- *.
     quod idem est.
-  - match (is_byte &c0 0x5c%byte) with | | end.
+  - match (Utf8.is_code_unit &c0 0x5c%byte) with | | end.
     + match &l0 with | | x l1 end.
       * ex &e quodlibet.
       * match (unescape &x) with | | c' end.
-        -- match (is_byte &x 0x75%byte) with | | end.
+        -- match (Utf8.is_code_unit &x 0x75%byte) with | | end.
           ++ match &l1 with | | h3 l2 end.
               { ex &e quodlibet. }
               match &l2 with | | h2 l3 end.
@@ -3008,7 +2918,7 @@ Proof.
               { ex &e quodlibet. }
               match &l4 with | | h0 l5 end.
               { ex &e quodlibet. }
-              match (code_unit &h3 &h2 &h1 &h0) with | | high end.
+              match (utf16_code_unit &h3 &h2 &h1 &h0) with | | high end.
               { ex &e quodlibet. }
               match ((Bin0.less_than_or_equal_to 1101100000000000%b0 &high
                       && Bin0.less_than_or_equal_to &high 1101101111111111%b0)%bool)
@@ -3025,8 +2935,8 @@ Proof.
                 { ex &e quodlibet. }
                 match &l10 with | | k0 l11 end.
                 { ex &e quodlibet. }
-                match ((is_byte &b 0x5c%byte && is_byte &u 0x75%byte)%bool) with | | end.
-                { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
+                match ((Utf8.is_code_unit &b 0x5c%byte && Utf8.is_code_unit &u 0x75%byte)%bool) with | | end.
+                { match (utf16_code_unit &k3 &k2 &k1 &k0) with | | low end.
                   { ex &e quodlibet. }
                   match
                     ((Bin0.less_than_or_equal_to 1101110000000000%b0 &low
@@ -3075,7 +2985,7 @@ Proof.
           simpl in |- *.
           leibniz <- &ep in |- *.
           quod idem est.
-    + match (is_control &c0) with | | end.
+    + match (Utf8.is_c0_control &c0) with | | end.
       * ex &e quodlibet.
       * match
           (reading.characters.consumption.prepending &c0 &l0 &cs &r
@@ -3178,13 +3088,13 @@ Lemma step
 Proof.
   intros c0 l0 IH r e.
   simpl in &e.
-  match (is_byte &c0 0x22%byte) with | | end.
+  match (Utf8.is_code_unit &c0 0x22%byte) with | | end.
   - ex &e quodlibet.
-  - match (is_byte &c0 0x5c%byte) with | | end.
+  - match (Utf8.is_code_unit &c0 0x5c%byte) with | | end.
     + match &l0 with | | x l1 end.
       * ex (refusal.reason &e) quodlibet.
       * match (unescape &x) with | | c' end.
-        -- match (is_byte &x 0x75%byte) with | | end.
+        -- match (Utf8.is_code_unit &x 0x75%byte) with | | end.
           ++ match &l1 with | | h3 l2 end.
               { ex (refusal.reason &e) quodlibet. }
               match &l2 with | | h2 l3 end.
@@ -3193,7 +3103,7 @@ Proof.
               { ex (refusal.reason &e) quodlibet. }
               match &l4 with | | h0 l5 end.
               { ex (refusal.reason &e) quodlibet. }
-              match (code_unit &h3 &h2 &h1 &h0) with | | high end.
+              match (utf16_code_unit &h3 &h2 &h1 &h0) with | | high end.
               { ex (refusal.reason &e) quodlibet. }
               match ((Bin0.less_than_or_equal_to 1101100000000000%b0 &high
                       && Bin0.less_than_or_equal_to &high 1101101111111111%b0)%bool)
@@ -3210,8 +3120,8 @@ Proof.
                 { ex (refusal.reason &e) quodlibet. }
                 match &l10 with | | k0 l11 end.
                 { ex (refusal.reason &e) quodlibet. }
-                match ((is_byte &b 0x5c%byte && is_byte &u 0x75%byte)%bool) with | | end.
-                { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
+                match ((Utf8.is_code_unit &b 0x5c%byte && Utf8.is_code_unit &u 0x75%byte)%bool) with | | end.
+                { match (utf16_code_unit &k3 &k2 &k1 &k0) with | | low end.
                   { ex (refusal.reason &e) quodlibet. }
                   match
                     ((Bin0.less_than_or_equal_to 1101110000000000%b0 &low
@@ -3238,7 +3148,7 @@ Proof.
             (reading.characters.inexhaustibility.prepending &c' &l1 &r
               (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)))
               &e).
-    + match (is_control &c0) with | | end.
+    + match (Utf8.is_c0_control &c0) with | | end.
       * ex (refusal.reason &e) quodlibet.
       * ipso
           (reading.characters.inexhaustibility.prepending &c0 &l0 &r
@@ -3330,7 +3240,7 @@ Proof.
   - simpl in &e.
     ex &e quodlibet.
   - simpl read_string in &e.
-    match (is_byte &c 0x22%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x22%byte) with | | end.
     + match (read_characters &l') with | q | f end |- E.
       * match &q with | cs r' end.
         simpl in &e.
@@ -3355,7 +3265,7 @@ Proof.
   - simpl in &e.
     ex (refusal.reason &e) quodlibet.
   - simpl read_string in &e.
-    match (is_byte &c 0x22%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x22%byte) with | | end.
     + match (read_characters &l') with | q | f end |- E.
       * simpl in &e.
         ex &e quodlibet.
@@ -3379,7 +3289,7 @@ Proof.
   - simpl in &e.
     ex &e quodlibet.
   - simpl read_primitive in &e.
-    match (is_byte &c 0x22%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x22%byte) with | | end.
     + match (read_string (&c :: &l')) with | q | f end |- Es.
       * match &q with | s r' end.
         simpl in &e.
@@ -3388,7 +3298,7 @@ Proof.
         ipso (reading.string.consumption (&c :: &l') &s &r' &Es).
       * simpl in &e.
         ex &e quodlibet.
-    + match (is_byte &c 0x6e%byte) with | | end.
+    + match (Utf8.is_code_unit &c 0x6e%byte) with | | end.
       * match (read_literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         -- simpl in &e.
           match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
@@ -3396,7 +3306,7 @@ Proof.
           ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
         -- simpl in &e.
           ex &e quodlibet.
-      * match (is_byte &c 0x74%byte) with | | end.
+      * match (Utf8.is_code_unit &c 0x74%byte) with | | end.
         -- match (read_literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++ simpl in &e.
             match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
@@ -3404,7 +3314,7 @@ Proof.
             ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
           ++ simpl in &e.
             ex &e quodlibet.
-        -- match (is_byte &c 0x66%byte) with | | end.
+        -- match (Utf8.is_code_unit &c 0x66%byte) with | | end.
           ++ match (read_literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             ** simpl in &e.
               match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
@@ -3431,8 +3341,8 @@ Proof.
                 ipso (reading.number.consumption (&c :: &l') (&m, &x)%prod &r' &En).
               - ex &en quodlibet.
             }
-            match (decimal_digit &c) with | | d end.
-            ** match (is_byte &c 0x2d%byte) with | | end.
+            match (Utf8.convert.into.dec &c) with | | d end.
+            ** match (Utf8.is_code_unit &c 0x2d%byte) with | | end.
               --- ipso (&number &e).
               --- ex &e quodlibet.
             ** ipso (&number &e).
@@ -3448,28 +3358,28 @@ Proof.
   - simpl in &e.
     ex (refusal.reason &e) quodlibet.
   - simpl read_primitive in &e.
-    match (is_byte &c 0x22%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x22%byte) with | | end.
     + match (read_string (&c :: &l')) with | q | f end |- Es.
       * simpl in &e.
         ex &e quodlibet.
       * simpl in &e.
         leibniz (Result.error.injectivity &e) in &Es.
         ipso (reading.string.inexhaustibility (&c :: &l') &r &Es).
-    + match (is_byte &c 0x6e%byte) with | | end.
+    + match (Utf8.is_code_unit &c 0x6e%byte) with | | end.
       * match (read_literal (Utf8.String.convert.into.list "null"%utf8) (&c :: &l')) with | r' | f end |- E.
         -- simpl in &e.
           ex &e quodlibet.
         -- simpl in &e.
           leibniz (Result.error.injectivity &e) in &E.
           ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
-      * match (is_byte &c 0x74%byte) with | | end.
+      * match (Utf8.is_code_unit &c 0x74%byte) with | | end.
         -- match (read_literal (Utf8.String.convert.into.list "true"%utf8) (&c :: &l')) with | r' | f end |- E.
           ++ simpl in &e.
             ex &e quodlibet.
           ++ simpl in &e.
             leibniz (Result.error.injectivity &e) in &E.
             ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
-        -- match (is_byte &c 0x66%byte) with | | end.
+        -- match (Utf8.is_code_unit &c 0x66%byte) with | | end.
           ++ match (read_literal (Utf8.String.convert.into.list "false"%utf8) (&c :: &l')) with | r' | f end |- E.
             ** simpl in &e.
               ex &e quodlibet.
@@ -3491,8 +3401,8 @@ Proof.
               - leibniz (Result.error.injectivity &en) in &En.
                 ipso (reading.number.inexhaustibility (&c :: &l') &r &En).
             }
-            match (decimal_digit &c) with | | d end.
-            ** match (is_byte &c 0x2d%byte) with | | end.
+            match (Utf8.convert.into.dec &c) with | | d end.
+            ** match (Utf8.is_code_unit &c 0x2d%byte) with | | end.
               --- ipso (&number &e).
               --- ex (refusal.reason &e) quodlibet.
             ** ipso (&number &e).
@@ -3509,15 +3419,15 @@ Lemma unfolding
       = match read_value_with_fuel n l with
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction v r) =>
-            match skip_whitespace r with
+            match List.drop_while is_whitespace r with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | c :: r' =>
-                match is_byte c 0x2c%byte with
+                match Utf8.is_code_unit c 0x2c%byte with
                 | true  =>
                     Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
                       (read_elements_with_fuel n r')
                 | false =>
-                    match is_byte c 0x5d%byte with
+                    match Utf8.is_code_unit c 0x5d%byte with
                     | true  => Result.Ok (v :: [], r')%prod
                     | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
                     end
@@ -3626,29 +3536,29 @@ Module members. (* reading.members *)
 Lemma unfolding
   : forall (n : Nat) (l : List Utf8),
       read_members_with_fuel (Nat.Successor n) l
-      = match read_string (skip_whitespace l) with
+      = match read_string (List.drop_while is_whitespace l) with
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction s r) =>
-            match skip_whitespace r with
+            match List.drop_while is_whitespace r with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | c :: r' =>
-                match is_byte c 0x3a%byte with
+                match Utf8.is_code_unit c 0x3a%byte with
                 | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
                 | true  =>
                     match read_value_with_fuel n r' with
                     | Result.Error e                         => Result.Error e
                     | Result.Ok (Product.introduction v r'') =>
-                        match skip_whitespace r'' with
+                        match List.drop_while is_whitespace r'' with
                         | []        => Result.Error (Error.UnexpectedEnd, [])%prod
                         | d :: r''' =>
-                            match is_byte d 0x2c%byte with
+                            match Utf8.is_code_unit d 0x2c%byte with
                             | true  =>
                                 Result.map
                                   (Product.map_first
                                     (fun (ms : List (Utf8.String * Json)) . (s, v)%prod :: ms))
                                   (read_members_with_fuel n r''')
                             | false =>
-                                match is_byte d 0x7d%byte with
+                                match Utf8.is_code_unit d 0x7d%byte with
                                 | true  => Result.Ok ((s, v)%prod :: [], r''')%prod
                                 | false =>
                                     Result.Error
@@ -3674,17 +3584,17 @@ Lemma step
       read_value_with_fuel N (Utf8.String.convert.into.list (generator.utf8_string w) ++ R) = Result.Ok (w, R)%prod ->
       read_members_with_fuel (Nat.Successor N)
         (Utf8.String.convert.into.list (quote n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string w) ++ R))
-      = match skip_whitespace R with
+      = match List.drop_while is_whitespace R with
         | []        => Result.Error (Error.UnexpectedEnd, [])%prod
         | d :: r''' =>
-            match is_byte d 0x2c%byte with
+            match Utf8.is_code_unit d 0x2c%byte with
             | true  =>
                 Result.map
                   (Product.map_first
                     (fun (ms : List (Utf8.String * Json)) . (n, w)%prod :: ms))
                   (read_members_with_fuel N r''')
             | false =>
-                match is_byte d 0x7d%byte with
+                match Utf8.is_code_unit d 0x7d%byte with
                 | true  => Result.Ok ((n, w)%prod :: [], r''')%prod
                 | false => Result.Error (Error.UnexpectedCharacter, d :: r''')%prod
                 end
@@ -3697,7 +3607,7 @@ Proof.
       (Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string &w) ++ &R)))
     in |- *.
   lemma skipped
-    : skip_whitespace
+    : List.drop_while is_whitespace
         (Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string &w) ++ &R))
       = Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string &w) ++ &R).
   { ipso (Identity.reflexivity _). }
@@ -3889,34 +3799,34 @@ Module value. (* reading.value *)
 Lemma unfolding
   : forall (n : Nat) (l : List Utf8),
       read_value_with_fuel (Nat.Successor n) l
-      = match skip_whitespace l with
+      = match List.drop_while is_whitespace l with
         | []     => Result.Error (Error.UnexpectedEnd, [])%prod
         | c :: r =>
-            match is_byte c 0x5b%byte with
+            match Utf8.is_code_unit c 0x5b%byte with
             | true  =>
-                match skip_whitespace r with
+                match List.drop_while is_whitespace r with
                 | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                 | d :: r' =>
-                    match is_byte d 0x5d%byte with
+                    match Utf8.is_code_unit d 0x5d%byte with
                     | true  => Result.Ok (Json.Array [], r')%prod
                     | false =>
                         Result.map (Product.map_first Json.Array) (read_elements_with_fuel n r)
                     end
                 end
             | false =>
-                match is_byte c 0x7b%byte with
+                match Utf8.is_code_unit c 0x7b%byte with
                 | true  =>
-                    match skip_whitespace r with
+                    match List.drop_while is_whitespace r with
                     | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                     | d :: r' =>
-                        match is_byte d 0x7d%byte with
+                        match Utf8.is_code_unit d 0x7d%byte with
                         | true  => Result.Ok (Json.Object [], r')%prod
                         | false =>
                             Result.map (Product.map_first Json.Object)
                               (read_members_with_fuel n r)
                         end
                     end
-                | false => read_primitive (skip_whitespace l)
+                | false => read_primitive (List.drop_while is_whitespace l)
                 end
             end
         end.
@@ -3944,7 +3854,7 @@ Proof.
   - divide et impera.
     + intros l v r e.
       simpl in &e.
-      match (skip_whitespace &l) with | | c r0 end.
+      match (List.drop_while is_whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
       * ex &e quodlibet.
     + divide et impera.
@@ -3960,15 +3870,15 @@ Proof.
     + intros l v r e.
       simpl in &e.
       let proof w := reading.whitespace.consumption &l.
-      match (skip_whitespace &l) with | | c r0 end.
+      match (List.drop_while is_whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
       * let proof w1 : forsome (q : List Utf8), &c :: &r0 = q ++ &r0
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
-        match (is_byte &c 0x5b%byte) with | | end.
+        match (Utf8.is_code_unit &c 0x5b%byte) with | | end.
         -- let proof w0 := reading.whitespace.consumption &r0.
-          match (skip_whitespace &r0) with | | d r1 end.
+          match (List.drop_while is_whitespace &r0) with | | d r1 end.
           ++ ex &e quodlibet.
-          ++ match (is_byte &d 0x5d%byte) with | | end.
+          ++ match (Utf8.is_code_unit &d 0x5d%byte) with | | end.
               ** match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
                 | _ er end.
                 leibniz <- &er in |- *.
@@ -3989,11 +3899,11 @@ Proof.
                         (&IE &r0 &vs &r2 &E))). }
                 simpl in &e.
                 ex &e quodlibet.
-        -- match (is_byte &c 0x7b%byte) with | | end.
+        -- match (Utf8.is_code_unit &c 0x7b%byte) with | | end.
           ++ let proof w0 := reading.whitespace.consumption &r0.
-              match (skip_whitespace &r0) with | | d r1 end.
+              match (List.drop_while is_whitespace &r0) with | | d r1 end.
               ** ex &e quodlibet.
-              ** match (is_byte &d 0x7d%byte) with | | end.
+              ** match (Utf8.is_code_unit &d 0x7d%byte) with | | end.
                 { match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
@@ -4024,11 +3934,11 @@ Proof.
         { match &q with | v r0 end.
           let proof w := &IV &l &v &r0 &E.
           let proof w0 := reading.whitespace.consumption &r0.
-          match (skip_whitespace &r0) with | | c r1 end.
+          match (List.drop_while is_whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
           let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
-          match (is_byte &c 0x2c%byte) with | | end.
+          match (Utf8.is_code_unit &c 0x2c%byte) with | | end.
           -- match (read_elements_with_fuel &f' &r1) with | q' | g end |- E'.
             { match &q' with | vs' r2 end.
               simpl in &e.
@@ -4041,7 +3951,7 @@ Proof.
                       (&IE &r1 &vs' &r2 &E')))). }
             simpl in &e.
             ex &e quodlibet.
-          -- match (is_byte &c 0x5d%byte) with | | end.
+          -- match (Utf8.is_code_unit &c 0x5d%byte) with | | end.
             ++ match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
               leibniz <- &er in |- *.
               ipso
@@ -4052,33 +3962,33 @@ Proof.
       * intros l ms r e.
         simpl in &e.
         let proof w := reading.whitespace.consumption &l.
-        match (read_string (skip_whitespace &l)) with | q | g end |- Es.
+        match (read_string (List.drop_while is_whitespace &l)) with | q | g end |- Es.
         { match &q with | n r0 end.
           let proof a0
-            := List.concatenation.suffix.transitivity &l (skip_whitespace &l) &r0 &w
-                (reading.string.consumption (skip_whitespace &l) &n &r0 &Es).
+            := List.concatenation.suffix.transitivity &l (List.drop_while is_whitespace &l) &r0 &w
+                (reading.string.consumption (List.drop_while is_whitespace &l) &n &r0 &Es).
           let proof w0 := reading.whitespace.consumption &r0.
-          match (skip_whitespace &r0) with | | c r1 end.
+          match (List.drop_while is_whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
           let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           let proof a1
             := List.concatenation.suffix.transitivity &l &r0 &r1 &a0
                 (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
-          match (is_byte &c 0x3a%byte) with | | end.
+          match (Utf8.is_code_unit &c 0x3a%byte) with | | end.
           -- match (read_value_with_fuel &f' &r1) with | q' | g end |- Ev.
             { match &q' with | v r2 end.
               let proof a2
                 := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
               let proof w2 := reading.whitespace.consumption &r2.
-              match (skip_whitespace &r2) with | | d r3 end.
+              match (List.drop_while is_whitespace &r2) with | | d r3 end.
               { ex &e quodlibet. }
               let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
                 := Exists.introduction (&d :: []) (Identity.reflexivity _).
               let proof a3
                 := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
                     (List.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
-              match (is_byte &d 0x2c%byte) with | | end.
+              match (Utf8.is_code_unit &d 0x2c%byte) with | | end.
               ++ match (read_members_with_fuel &f' &r3) with | q'' | g end |- Em.
                 { match &q'' with | ms' r4 end.
                   simpl in &e.
@@ -4090,7 +4000,7 @@ Proof.
                       (&IM &r3 &ms' &r4 &Em)). }
                 simpl in &e.
                 ex &e quodlibet.
-              ++ match (is_byte &d 0x7d%byte) with | | end.
+              ++ match (Utf8.is_code_unit &d 0x7d%byte) with | | end.
                 ** match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
                   | _ er end.
                   leibniz <- &er in |- *.
@@ -4347,7 +4257,7 @@ Proof.
     (reading.value.unfolding (Nat.Successor (fuel_for &g &l0)) (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (skip_whitespace (&c0 :: &l0)) with | | c r end.
+  match (List.drop_while is_whitespace (&c0 :: &l0)) with | | c r end.
   - quod idem est.
   - match (List.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
     match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
@@ -4387,7 +4297,7 @@ Proof.
     match (reading.value.consumption (fuel_for &f (&c0 :: &l0))) with | CV _ end.
     let proof cv := &CV (&c0 :: &l0) &v &r &Ev.
     let proof w := reading.whitespace.consumption &r.
-    match (skip_whitespace &r) with | | c r' end.
+    match (List.drop_while is_whitespace &r) with | | c r' end.
     + quod idem est.
     + match
         (List.concatenation.suffix.descent &c0 &l0 &c &r'
@@ -4426,13 +4336,13 @@ Proof.
     (reading.members.unfolding (fuel_for &g (&c0 :: &l0)) (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (read_string (skip_whitespace (&c0 :: &l0))) with | q | e end |- Es.
+  match (read_string (List.drop_while is_whitespace (&c0 :: &l0))) with | q | e end |- Es.
   - match &q with | n r end.
     let proof a0
-      := List.concatenation.suffix.transitivity (&c0 :: &l0) (skip_whitespace (&c0 :: &l0)) &r
-          &w (reading.string.consumption (skip_whitespace (&c0 :: &l0)) &n &r &Es).
+      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop_while is_whitespace (&c0 :: &l0)) &r
+          &w (reading.string.consumption (List.drop_while is_whitespace (&c0 :: &l0)) &n &r &Es).
     let proof w0 := reading.whitespace.consumption &r.
-    match (skip_whitespace &r) with | | c r' end.
+    match (List.drop_while is_whitespace &r) with | | c r' end.
     + quod idem est.
     + match
         (List.concatenation.suffix.descent &c0 &l0 &c &r'
@@ -4459,7 +4369,7 @@ Proof.
         with | CV _ end.
         let proof cv := &CV &r' &v &r2 &Ev.
         let proof w2 := reading.whitespace.consumption &r2.
-        match (skip_whitespace &r2) with | | d r3 end.
+        match (List.drop_while is_whitespace &r2) with | | d r3 end.
         -- quod idem est.
         -- match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
           | introduction q1 e1 end.
@@ -4589,17 +4499,17 @@ Proof.
   leibniz (fuel.unfolding &f &c0 &l0) in &e.
   leibniz (reading.value.unfolding (Nat.Successor (fuel_for &f &l0)) (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (skip_whitespace (&c0 :: &l0)) with | | c r0 end.
+  match (List.drop_while is_whitespace (&c0 :: &l0)) with | | c r0 end.
   - ex (refusal.reason &e) quodlibet.
   - match (List.concatenation.suffix.descent &c0 &l0 &c &r0 &w) with | introduction q0 e0 end.
     match (&IH &r0 (Exists.introduction &q0 &e0)) with | _ EM end.
     match &EM with | E M end.
     leibniz &e0 in &e.
     leibniz (fuel.concatenation &f &q0 &r0) in &e.
-    match (is_byte &c 0x5b%byte) with | | end.
-    + match (skip_whitespace &r0) with | | d r1 end.
+    match (Utf8.is_code_unit &c 0x5b%byte) with | | end.
+    + match (List.drop_while is_whitespace &r0) with | | d r1 end.
       * ex (refusal.reason &e) quodlibet.
-      * match (is_byte &d 0x5d%byte) with | | end.
+      * match (Utf8.is_code_unit &d 0x5d%byte) with | | end.
         -- ex &e quodlibet.
         -- match (read_elements_with_fuel (Nat.Successor (fuel_for (fuel_for &f &q0) &r0)) &r0)
           with | q | g end |- Ee.
@@ -4608,10 +4518,10 @@ Proof.
           ++ simpl in &e.
             leibniz (Result.error.injectivity &e) in &Ee.
             ipso (&E (fuel_for &f &q0) &r &Ee).
-    + match (is_byte &c 0x7b%byte) with | | end.
-      * match (skip_whitespace &r0) with | | d r1 end.
+    + match (Utf8.is_code_unit &c 0x7b%byte) with | | end.
+      * match (List.drop_while is_whitespace &r0) with | | d r1 end.
         -- ex (refusal.reason &e) quodlibet.
-        -- match (is_byte &d 0x7d%byte) with | | end.
+        -- match (Utf8.is_code_unit &d 0x7d%byte) with | | end.
           ++ ex &e quodlibet.
           ++ match (read_members_with_fuel (Nat.Successor (fuel_for (fuel_for &f &q0) &r0)) &r0)
             with | q | g end |- Em.
@@ -4647,9 +4557,9 @@ Proof.
     match (reading.value.consumption (fuel_for &f (&c0 :: &l0))) with | CV _ end.
     let proof cv := &CV (&c0 :: &l0) &v &r0 &Ev.
     let proof w := reading.whitespace.consumption &r0.
-    match (skip_whitespace &r0) with | | c r' end.
+    match (List.drop_while is_whitespace &r0) with | | c r' end.
     + ex (refusal.reason &e) quodlibet.
-    + match (is_byte &c 0x2c%byte) with | | end.
+    + match (Utf8.is_code_unit &c 0x2c%byte) with | | end.
       * match
           (List.concatenation.suffix.descent &c0 &l0 &c &r'
             (List.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &cv &w))
@@ -4668,7 +4578,7 @@ Proof.
         -- simpl in &e.
           leibniz (Result.error.injectivity &e) in &Ee.
           ipso (&E (Nat.Successor (fuel_for &f &q0)) &r &Ee).
-      * match (is_byte &c 0x5d%byte) with | | end.
+      * match (Utf8.is_code_unit &c 0x5d%byte) with | | end.
         -- ex &e quodlibet.
         -- ex (refusal.reason &e) quodlibet.
   - leibniz (Result.error.injectivity &e) in &Ev.
@@ -4695,15 +4605,15 @@ Proof.
   intros c0 l0 IH f r e.
   leibniz (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (read_string (skip_whitespace (&c0 :: &l0))) with | q | g end |- Es.
+  match (read_string (List.drop_while is_whitespace (&c0 :: &l0))) with | q | g end |- Es.
   - match &q with | n r0 end.
     let proof a0
-      := List.concatenation.suffix.transitivity (&c0 :: &l0) (skip_whitespace (&c0 :: &l0)) &r0
-          &w (reading.string.consumption (skip_whitespace (&c0 :: &l0)) &n &r0 &Es).
+      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop_while is_whitespace (&c0 :: &l0)) &r0
+          &w (reading.string.consumption (List.drop_while is_whitespace (&c0 :: &l0)) &n &r0 &Es).
     let proof w0 := reading.whitespace.consumption &r0.
-    match (skip_whitespace &r0) with | | c r' end.
+    match (List.drop_while is_whitespace &r0) with | | c r' end.
     + ex (refusal.reason &e) quodlibet.
-    + match (is_byte &c 0x3a%byte) with | | end.
+    + match (Utf8.is_code_unit &c 0x3a%byte) with | | end.
       * match
           (List.concatenation.suffix.descent &c0 &l0 &c &r'
             (List.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &a0 &w0))
@@ -4724,9 +4634,9 @@ Proof.
           with | CV _ end.
           let proof cv := &CV &r' &v &r2 &Ev.
           let proof w2 := reading.whitespace.consumption &r2.
-          match (skip_whitespace &r2) with | | d r3 end.
+          match (List.drop_while is_whitespace &r2) with | | d r3 end.
           ++ ex (refusal.reason &e) quodlibet.
-          ++ match (is_byte &d 0x2c%byte) with | | end.
+          ++ match (Utf8.is_code_unit &d 0x2c%byte) with | | end.
             ** match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
               | introduction q1 e1 end.
               let proof below
@@ -4768,14 +4678,14 @@ Proof.
                     (Nat.Successor
                       (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &q1))
                     &r &Em).
-            ** match (is_byte &d 0x7d%byte) with | | end.
+            ** match (Utf8.is_code_unit &d 0x7d%byte) with | | end.
               --- ex &e quodlibet.
               --- ex (refusal.reason &e) quodlibet.
         -- leibniz (Result.error.injectivity &e) in &Ev.
           ipso (&V (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r &Ev).
       * ex (refusal.reason &e) quodlibet.
   - leibniz (Result.error.injectivity &e) in &Es.
-    ipso (reading.string.inexhaustibility (skip_whitespace (&c0 :: &l0)) &r &Es).
+    ipso (reading.string.inexhaustibility (List.drop_while is_whitespace (&c0 :: &l0)) &r &Es).
 Qed.
 
 End inexhaustibility. (* reading.value.inexhaustibility *)
@@ -5041,7 +4951,7 @@ End measure. (* measure *)
  *)
 Definition descend_value := fun (l : List Utf8)
     (recurse : forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) .
-  match skip_whitespace l as m
+  match List.drop_while is_whitespace l as m
     return
       (forsome (p : List Utf8), l = p ++ m) ->
       Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5054,9 +4964,9 @@ Definition descend_value := fun (l : List Utf8)
       fun (w : forsome (p : List Utf8), l = p ++ c :: r) .
         let below := List.concatenation.suffix.transitivity l (c :: r) r w
                       (Exists.introduction (c :: []) (Identity.reflexivity _)) in
-        match is_byte c 0x5b%byte with
+        match Utf8.is_code_unit c 0x5b%byte with
         | true =>
-            match skip_whitespace r as m
+            match List.drop_while is_whitespace r as m
               return
                 (forsome (p : List Utf8), r = p ++ m) ->
                 Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5067,7 +4977,7 @@ Definition descend_value := fun (l : List Utf8)
                     (suffix.refusal l _)
             | d :: r' =>
                 fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
-                  match is_byte d 0x5d%byte with
+                  match Utf8.is_code_unit d 0x5d%byte with
                   | true =>
                       Sigma.introduction (Result.Ok (Json.Array [], r')%prod)
                         (suffix.acceptance l (Json.Array []) r'
@@ -5084,9 +4994,9 @@ Definition descend_value := fun (l : List Utf8)
                   end
             end (reading.whitespace.consumption r)
         | false =>
-            match is_byte c 0x7b%byte with
+            match Utf8.is_code_unit c 0x7b%byte with
             | true =>
-                match skip_whitespace r as m
+                match List.drop_while is_whitespace r as m
                   return
                     (forsome (p : List Utf8), r = p ++ m) ->
                     Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5097,7 +5007,7 @@ Definition descend_value := fun (l : List Utf8)
                         (suffix.refusal l _)
                 | d :: r' =>
                     fun (w' : forsome (p : List Utf8), r = p ++ d :: r') .
-                      match is_byte d 0x7d%byte with
+                      match Utf8.is_code_unit d 0x7d%byte with
                       | true =>
                           Sigma.introduction (Result.Ok (Json.Object [], r')%prod)
                             (suffix.acceptance l (Json.Object []) r'
@@ -5140,7 +5050,7 @@ Definition descend_elements := fun (l : List Utf8)
   | Result.Ok (Product.introduction v r) =>
       fun (h : Suffix l (Result.Ok (v, r)%prod)) .
         let hr := h v r (Identity.reflexivity _) in
-        match skip_whitespace r as m
+        match List.drop_while is_whitespace r as m
           return
             (forsome (p : List Utf8), r = p ++ m) ->
             Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5154,7 +5064,7 @@ Definition descend_elements := fun (l : List Utf8)
               let hc := List.concatenation.suffix.transitivity l r (c :: r') hr w in
               let below := List.concatenation.suffix.transitivity l (c :: r') r' hc
                             (Exists.introduction (c :: []) (Identity.reflexivity _)) in
-              match is_byte c 0x2c%byte with
+              match Utf8.is_code_unit c 0x2c%byte with
               | true =>
                   let s' := recurse (Coproduct.right (Coproduct.left r'))
                               (measure.elements.elements l c r' hc) in
@@ -5164,7 +5074,7 @@ Definition descend_elements := fun (l : List Utf8)
                     (suffix.mapping (fun (vs : List Json) . v :: vs) l r' (Sigma.witness s')
                       below (Sigma.evidence s'))
               | false =>
-                  match is_byte c 0x5d%byte with
+                  match Utf8.is_code_unit c 0x5d%byte with
                   | true =>
                       Sigma.introduction (Result.Ok (v :: [], r')%prod)
                         (suffix.acceptance l (v :: []) r' below)
@@ -5186,19 +5096,19 @@ Definition descend_members := fun (l : List Utf8)
     (recurse
       : forall (y : Key),
           Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) .
-  match read_string (skip_whitespace l) as q
+  match read_string (List.drop_while is_whitespace l) as q
     return
-      Suffix (skip_whitespace l) q ->
+      Suffix (List.drop_while is_whitespace l) q ->
       Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
   with
   | Result.Error e =>
-      fun (_ : Suffix (skip_whitespace l) (Result.Error e)) .
+      fun (_ : Suffix (List.drop_while is_whitespace l) (Result.Error e)) .
         Sigma.introduction (Result.Error e) (suffix.refusal l e)
   | Result.Ok (Product.introduction n r) =>
-      fun (h : Suffix (skip_whitespace l) (Result.Ok (n, r)%prod)) .
-        let hr := List.concatenation.suffix.transitivity l (skip_whitespace l) r
+      fun (h : Suffix (List.drop_while is_whitespace l) (Result.Ok (n, r)%prod)) .
+        let hr := List.concatenation.suffix.transitivity l (List.drop_while is_whitespace l) r
                     (reading.whitespace.consumption l) (h n r (Identity.reflexivity _)) in
-        match skip_whitespace r as m
+        match List.drop_while is_whitespace r as m
           return
             (forsome (p : List Utf8), r = p ++ m) ->
             Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5210,7 +5120,7 @@ Definition descend_members := fun (l : List Utf8)
         | c :: r' =>
             fun (w : forsome (p : List Utf8), r = p ++ c :: r') .
               let hc := List.concatenation.suffix.transitivity l r (c :: r') hr w in
-              match is_byte c 0x3a%byte with
+              match Utf8.is_code_unit c 0x3a%byte with
               | false =>
                   Sigma.introduction
                     (Result.Error (Error.UnexpectedCharacter, c :: r')%prod)
@@ -5232,7 +5142,7 @@ Definition descend_members := fun (l : List Utf8)
                       fun (h' : Suffix r' (Result.Ok (v, r'')%prod)) .
                         let hv := List.concatenation.suffix.transitivity l r' r'' below
                                     (h' v r'' (Identity.reflexivity _)) in
-                        match skip_whitespace r'' as m
+                        match List.drop_while is_whitespace r'' as m
                           return
                             (forsome (p : List Utf8), r'' = p ++ m) ->
                             Sigma
@@ -5252,7 +5162,7 @@ Definition descend_members := fun (l : List Utf8)
                                             r''' hd
                                             (Exists.introduction (d :: [])
                                               (Identity.reflexivity _)) in
-                              match is_byte d 0x2c%byte with
+                              match Utf8.is_code_unit d 0x2c%byte with
                               | true =>
                                   let s' := recurse (Coproduct.right (Coproduct.right r'''))
                                               (measure.members.members l d r''' hd) in
@@ -5265,7 +5175,7 @@ Definition descend_members := fun (l : List Utf8)
                                       (fun (ms : List (Utf8.String * Json)) . (n, v)%prod :: ms)
                                       l r''' (Sigma.witness s') rest (Sigma.evidence s'))
                               | false =>
-                                  match is_byte d 0x7d%byte with
+                                  match Utf8.is_code_unit d 0x7d%byte with
                                   | true =>
                                       Sigma.introduction
                                         (Result.Ok ((n, v)%prod :: [], r''')%prod)
@@ -5281,7 +5191,7 @@ Definition descend_members := fun (l : List Utf8)
                   end (Sigma.evidence s)
               end
         end (reading.whitespace.consumption r)
-  end (reading.string.consumption (skip_whitespace l)).
+  end (reading.string.consumption (List.drop_while is_whitespace l)).
 
 (* [Induction.Step (Induced (<)%n0 measure) Answer] *)
 Definition descent := fun (k : Key)
@@ -5349,7 +5259,7 @@ Definition fast := fun (s : Utf8.String) .
   match read_value_with_fuel (fuel_for Nat.One l) l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
-      match skip_whitespace r with
+      match List.drop_while is_whitespace r with
       | []      => Result.Ok v
       | c :: r' => Result.Error (Error.TrailingInput, position (c :: r'))%prod
       end
@@ -5368,7 +5278,7 @@ Definition utf8_string := fun (s : Utf8.String) .
   match read_value l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
-      match skip_whitespace r with
+      match List.drop_while is_whitespace r with
       | []      => Result.Ok v
       | c :: r' => Result.Error (Error.TrailingInput, position (c :: r'))%prod
       end
@@ -5414,7 +5324,7 @@ Proof.
   let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
   let proof w := &w.
   extro &w.
-  match (skip_whitespace (&c0 :: &l0)) with | | c r end.
+  match (List.drop_while is_whitespace (&c0 :: &l0)) with | | c r end.
   - intro w.
     simpl Sigma.witness at 1 in |- *.
     quod idem est.
@@ -5428,16 +5338,16 @@ Proof.
       ipso (fuel.concatenation &f &q0 &r).
     }
     leibniz &fuel in |- *.
-    match (is_byte &c 0x5b%byte) with | | end.
+    match (Utf8.is_code_unit &c 0x5b%byte) with | | end.
     + let w' := reading.whitespace.consumption &r in |- *.
       let proof w' := &w'.
       extro &w'.
-      match (skip_whitespace &r) with | | d r' end.
+      match (List.drop_while is_whitespace &r) with | | d r' end.
       * intro w'.
         simpl Sigma.witness at 1 in |- *.
         quod idem est.
       * intro w'.
-        match (is_byte &d 0x5d%byte) with | | end.
+        match (Utf8.is_code_unit &d 0x5d%byte) with | | end.
         -- simpl Sigma.witness at 1 in |- *.
           quod idem est.
         -- simpl Sigma.witness at 1 in |- *.
@@ -5446,16 +5356,16 @@ Proof.
               (fuel_for &f &q0))
             in |- *.
           quod idem est.
-    + match (is_byte &c 0x7b%byte) with | | end.
+    + match (Utf8.is_code_unit &c 0x7b%byte) with | | end.
       * let w' := reading.whitespace.consumption &r in |- *.
         let proof w' := &w'.
         extro &w'.
-        match (skip_whitespace &r) with | | d r' end.
+        match (List.drop_while is_whitespace &r) with | | d r' end.
         -- intro w'.
           simpl Sigma.witness at 1 in |- *.
           quod idem est.
         -- intro w'.
-          match (is_byte &d 0x7d%byte) with | | end.
+          match (Utf8.is_code_unit &d 0x7d%byte) with | | end.
           ++ simpl Sigma.witness at 1 in |- *.
             quod idem est.
           ++ simpl Sigma.witness at 1 in |- *.
@@ -5512,7 +5422,7 @@ Proof.
     let w := reading.whitespace.consumption &r in |- *.
     let proof w := &w.
     extro &w.
-    match (skip_whitespace &r) with | | c r' end.
+    match (List.drop_while is_whitespace &r) with | | c r' end.
     + intro w.
       simpl Sigma.witness at 1 in |- *.
       quod idem est.
@@ -5522,7 +5432,7 @@ Proof.
             (@Sigma.introduction _ (Suffix (&c0 :: &l0)) (Result.Ok (&v, &r)%prod) &e)
             &v &r (Identity.reflexivity (Result.Ok (&v, &r)%prod))
         in |- *.
-      match (is_byte &c 0x2c%byte) with | | end.
+      match (Utf8.is_code_unit &c 0x2c%byte) with | | end.
       * let proof hc := List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w.
         match (List.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
         | introduction q0 e0
@@ -5548,7 +5458,7 @@ Proof.
             (Nat.Successor (fuel_for &f &q0)))
           in |- *.
         quod idem est.
-      * match (is_byte &c 0x5d%byte) with | | end.
+      * match (Utf8.is_code_unit &c 0x5d%byte) with | | end.
         -- simpl Sigma.witness at 1 in |- *.
           quod idem est.
         -- simpl Sigma.witness at 1 in |- *.
@@ -5590,27 +5500,27 @@ Proof.
   leibniz (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
   simpl descent at 1 in |- *.
   simpl descend_members in |- *.
-  let w := reading.string.consumption (skip_whitespace (&c0 :: &l0)) in |- *.
+  let w := reading.string.consumption (List.drop_while is_whitespace (&c0 :: &l0)) in |- *.
   let proof w := &w.
   extro &w.
-  match (read_string (skip_whitespace (&c0 :: &l0))) with | q | g end.
+  match (read_string (List.drop_while is_whitespace (&c0 :: &l0))) with | q | g end.
   - match &q with | n r end.
     intro w.
     let w' := reading.whitespace.consumption &r in |- *.
     let proof w' := &w'.
     extro &w'.
-    match (skip_whitespace &r) with | | c r' end.
+    match (List.drop_while is_whitespace &r) with | | c r' end.
     + intro w'.
       simpl Sigma.witness at 1 in |- *.
       quod idem est.
     + intro w'.
       let hr
-        := List.concatenation.suffix.transitivity (&c0 :: &l0) (skip_whitespace (&c0 :: &l0)) &r
+        := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop_while is_whitespace (&c0 :: &l0)) &r
             (reading.whitespace.consumption (&c0 :: &l0))
             (&w &n &r (Identity.reflexivity (Result.Ok (&n, &r)%prod)))
         in |- *.
       let hc := List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w' in |- *.
-      match (is_byte &c 0x3a%byte) with | | end.
+      match (Utf8.is_code_unit &c 0x3a%byte) with | | end.
       * match (List.concatenation.suffix.descent &c0 &l0 &c &r' &hc) with
         | introduction q0 e0
         end.
@@ -5645,7 +5555,7 @@ Proof.
           let w2 := reading.whitespace.consumption &r'' in |- *.
           let proof w2 := &w2.
           extro &w2.
-          match (skip_whitespace &r'') with | | d r''' end.
+          match (List.drop_while is_whitespace &r'') with | | d r''' end.
           ++ intro w2.
             simpl Sigma.witness at 1 in |- *.
             quod idem est.
@@ -5663,7 +5573,7 @@ Proof.
             let hd
               := List.concatenation.suffix.transitivity (&c0 :: &l0) &r'' (&d :: &r''') &hv &w2
               in |- *.
-            match (is_byte &d 0x2c%byte) with | | end.
+            match (Utf8.is_code_unit &d 0x2c%byte) with | | end.
             ** match (List.concatenation.suffix.descent &c0 &l0 &d &r''' &hd) with
               | introduction q1 e1
               end.
@@ -5704,7 +5614,7 @@ Proof.
                     (fuel_for (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &p3)))
                 in |- *.
               quod idem est.
-            ** match (is_byte &d 0x7d%byte) with | | end.
+            ** match (Utf8.is_code_unit &d 0x7d%byte) with | | end.
               --- simpl Sigma.witness at 1 in |- *.
                 quod idem est.
               --- simpl Sigma.witness at 1 in |- *.
@@ -5809,7 +5719,7 @@ Proof.
                 Nat0.saturating_sub (List.length (Utf8.String.convert.into.list (convert.into.utf8_string &v)))
                   (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
-            match skip_whitespace r with
+            match List.drop_while is_whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
@@ -5846,7 +5756,7 @@ Proof.
             Result.Error
               (e, Nat0.saturating_sub (List.length (Utf8.String.convert.into.list &s)) (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
-            match skip_whitespace r with
+            match List.drop_while is_whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
@@ -5866,7 +5776,7 @@ Proof.
   match (read_value_with_fuel (fuel_for Nat.One (Utf8.String.convert.into.list &s)) (Utf8.String.convert.into.list &s))
   with | q | g end |- E.
   - match &q with | w r end.
-    match (skip_whitespace &r) with | | c r' end.
+    match (List.drop_while is_whitespace &r) with | | c r' end.
     + ex &e quodlibet.
     + ex (refusal.reason &e) quodlibet.
   - match &g with | a r end.

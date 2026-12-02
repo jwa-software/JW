@@ -17,6 +17,7 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
+From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
@@ -255,6 +256,56 @@ Definition ascii := fun (c : Utf8) .
   | _ => None
   end.
 
+(* The decimal digit [c] spells, as the constructor of [Literal.DEC.Unsigned]
+ * that writes it, or [None] when [c] is no decimal digit.
+ *)
+(* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
+Definition dec := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Literal.DEC.Unsigned.Zero
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Literal.DEC.Unsigned.One
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some Literal.DEC.Unsigned.Two
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some Literal.DEC.Unsigned.Three
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some Literal.DEC.Unsigned.Four
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some Literal.DEC.Unsigned.Five
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some Literal.DEC.Unsigned.Six
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some Literal.DEC.Unsigned.Seven
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some Literal.DEC.Unsigned.Eight
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some Literal.DEC.Unsigned.Nine
+  | _                                                  => None
+  end.
+
+(* The value of the hexadecimal digit [c], in either case, or [None] when [c]
+ * is no hexadecimal digit.
+ *)
+(* [Utf8 -> Option Bin0] *)
+Definition hex := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some 0%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some 1%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some 10%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some 11%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some 100%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some 101%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some 110%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some 111%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some 1000%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some 1001%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 0 1) _ => Some 1010%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 0) _ => Some 1011%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 1) _ => Some 1100%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 0) _ => Some 1101%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 1) _ => Some 1110%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 1 0) _ => Some 1111%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 0 1) _ => Some 1010%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some 1011%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 1) _ => Some 1100%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 0) _ => Some 1101%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 1) _ => Some 1110%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some 1111%b0
+  | _ => None
+  end.
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
@@ -390,6 +441,26 @@ Definition is_whitespace := fun (c : Utf8) .
     (Bool.and
       (less_than_or_equal_to (Utf8.OneByte 0x09%byte I) c)
       (less_than_or_equal_to c (Utf8.OneByte 0x0d%byte I))).
+
+(* [c] is a C0 control, U+0000 to U+001F, the control set of ISO/IEC 6429
+ * below the space.
+ *)
+(* [Utf8 -> Bool] *)
+Definition is_c0_control := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
+  | _                                                  => false
+  end.
+
+(* [c] is the one code unit [b]: a character of one byte, that byte. A
+ * character of more bytes is told apart by its constructor alone.
+ *)
+(* [Utf8 -> Byte -> Bool] *)
+Definition is_code_unit := fun (c : Utf8) (b : Byte) .
+  match c with
+  | Utf8.OneByte x _ => Byte.equal_to x b
+  | _                => false
+  end.
 
 (* A character up to U+00FF turned upper case by [Ascii.to_upper], which
  * changes the ASCII lower case letters alone; any other character unchanged.

@@ -731,7 +731,7 @@ Definition coding_all_delivers_json_fuel_concatenation
   := Json.fuel.concatenation.
 
 Definition coding_all_delivers_json_reading_whitespace_consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = (p ++ Json.skip_whitespace l)%list
+  : forall (l : List Utf8), forsome (p : List Utf8), l = (p ++ List.drop_while Json.is_whitespace l)%list
   := Json.reading.whitespace.consumption.
 
 Definition coding_all_delivers_json_reading_literal_consumption
@@ -919,8 +919,8 @@ Definition coding_all_computes_json_read_value_with_fuel_of_no_fuel
     = Result.Error (Json.Error.OutOfFuel, Utf8.String.convert.into.list "1"%utf8)%prod
   := Identity.reflexivity _.
 
-Definition coding_all_computes_json_skip_whitespace
-  : Json.skip_whitespace
+Definition coding_all_computes_list_drop_while_json_whitespace
+  : List.drop_while Json.is_whitespace
       (Utf8.String.convert.into.list " "%utf8
         ++ Utf8.convert.from.ascii (Ascii.convert.from.byte 0x09%byte) :: Utf8.String.convert.into.list "x"%utf8)%list
     = Utf8.String.convert.into.list "x"%utf8
