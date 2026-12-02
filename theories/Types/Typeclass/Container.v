@@ -4,11 +4,12 @@
 
 From JW Require Import Core.All.
 
-Module Membership. (* Membership *)
+Module Container. (* Container *)
 
-(* What it is for an element to be in a container. The relation is one
- * function taken at every element type at once, which is what makes it a
- * fact about the container rather than about what is stored in it.
+(* A container: a type former [F] with what it is for an element to be in an
+ * [F A], [Contains a c]. The relation is one function taken at every element
+ * type at once, which is what makes it a fact about the container rather
+ * than about what is stored in it.
  *
  * The class states no law of its own, for the reason [Sized] states none:
  * a relation alone constrains nothing, any [A -> F A -> Prop] filling it.
@@ -19,8 +20,8 @@ Module Membership. (* Membership *)
 Class T (F : Type -> Type) : Type :=
   { Contains : forall {A : Type}, A -> F A -> Prop }.
 
-Abbreviation Membership := T.
+Abbreviation Container := T.
 
-End Membership. (* Membership *)
+End Container. (* Container *)
 
-Abbreviation Membership := Membership.T.
+Abbreviation Container := Container.T.

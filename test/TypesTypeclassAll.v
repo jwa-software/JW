@@ -8,8 +8,8 @@
 From JW Require Import Types.Typeclass.All.
 
 Definition types_typeclass_all_delivers_container_classes
-  : forall (F : Type -> Type), Functor F -> Monad F -> Membership F -> Sized F -> Verum
-  := fun (F : Type -> Type) (_ : Functor F) (_ : Monad F) (_ : Membership F) (_ : Sized F) . I.
+  : forall (F : Type -> Type), Functor F -> Monad F -> Container F -> Sized F -> Verum
+  := fun (F : Type -> Type) (_ : Functor F) (_ : Monad F) (_ : Container F) (_ : Sized F) . I.
 
 Definition types_typeclass_all_delivers_order_classes
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),

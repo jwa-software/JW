@@ -172,11 +172,11 @@ Each interface is a class over a container `F : Type -> Type`, and `List`, `NonE
 |:---|:---|:---|:---|:---|
 | `Functor` | `Functor.map`, with the laws `Functor.identity` and `Functor.composition` | `List.map` | `NonEmptyList.map` | `Tree.Binary.map` |
 | `Sized` | `Sized.cardinality`, a `Nat0` | `List.length` | `NonEmptyList.length`, as a `Nat0` | `Tree.Binary.size` |
-| `Membership` | `Membership.Contains`, a proposition | `List.Contains` | `NonEmptyList.Contains` | `Tree.Binary.Contains` |
+| `Container` | `Container.Contains`, a proposition | `List.Contains` | `NonEmptyList.Contains` | `Tree.Binary.Contains` |
 
 - **One name serves every container.** `Sized.cardinality (1 :: 2 :: 3 :: [])` and `Sized.cardinality t` are both `3`, and `Functor.map Nat0.inc` maps a list or a tree.
 - **`Sized` derives emptiness.** `Sized.is_empty` and `Sized.is_not_empty` answer a `Bool`, and `Sized.emptiness.reflection` states `Assert (is_empty x) <-> cardinality x = Nat0.Zero`.
-- **`Sized` and `Membership` state no law.** A count alone, or a relation alone, constrains nothing; a law that relates one of them to another operation is the container's own, as `List.length.additivity.over.concatenation` is.
+- **`Sized` and `Container` state no law.** A count alone, or a relation alone, constrains nothing; a law that relates one of them to another operation is the container's own, as `List.length.additivity.over.concatenation` is.
 
 ---
 

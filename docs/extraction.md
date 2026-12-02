@@ -25,7 +25,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 - the text types `SourceByte`, `Ascii`, `AsciiStr`, `Utf8` and `Utf8Str`;
 - `Json`, the values of JSON and their text, with `Json.Error`, the reasons a text is refused, and `Json.Selector`, the steps of a path.
 
-`Assert` is a proposition and erases entirely; `Literal` only serves the parsing of literals; `Functor`, `Monad`, `Membership` and `Sized` are classes with no computation of their own.
+`Assert` is a proposition and erases entirely; `Literal` only serves the parsing of literals; `Container`, `Functor`, `Monad` and `Sized` are classes with no computation of their own.
 
 ---
 

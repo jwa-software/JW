@@ -17,7 +17,7 @@ From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
-From JW Require Import Types.Typeclass.Membership.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -5978,6 +5978,6 @@ Instance Tree_Binary_sized
   : Sized Tree.Binary :=
   {| Sized.cardinality := @Tree.Binary.size |}.
 
-Instance Tree_Binary_membership
-  : Membership Tree.Binary :=
-  {| Membership.Contains := @Tree.Binary.Contains |}.
+Instance Tree_Binary_container
+  : Container Tree.Binary :=
+  {| Container.Contains := @Tree.Binary.Contains |}.

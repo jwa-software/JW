@@ -22,7 +22,7 @@ From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
-From JW Require Import Types.Typeclass.Membership.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Monad.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
@@ -4663,6 +4663,6 @@ Instance List_sized
   : Sized List :=
   {| Sized.cardinality := @List.length |}.
 
-Instance List_membership
-  : Membership List :=
-  {| Membership.Contains := @List.Contains |}.
+Instance List_container
+  : Container List :=
+  {| Container.Contains := @List.Contains |}.

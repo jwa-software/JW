@@ -15,7 +15,7 @@ From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
-From JW Require Import Types.Typeclass.Membership.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
@@ -706,6 +706,6 @@ Instance NonEmptyList_sized
       fun (A : Type) (x : NonEmptyList A) .
         NonEmptyList.length x |}.
 
-Instance NonEmptyList_membership
-  : Membership NonEmptyList :=
-  {| Membership.Contains := @NonEmptyList.Contains |}.
+Instance NonEmptyList_container
+  : Container NonEmptyList :=
+  {| Container.Contains := @NonEmptyList.Contains |}.

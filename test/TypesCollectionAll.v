@@ -16,9 +16,9 @@ Definition types_collection_all_delivers_sized
   : forall (A : Type) (l : List A), Nat0
   := fun (A : Type) (l : List A) . Sized.cardinality l.
 
-Definition types_collection_all_delivers_membership
+Definition types_collection_all_delivers_container
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Membership.Contains a (a :: [])%list.
+  := fun (A : Type) (a : A) . Container.Contains a (a :: [])%list.
 
 Definition types_collection_all_delivers_non_empty_list
   : forall (A : Type) (a : A), NonEmptyList A
@@ -49,9 +49,9 @@ Definition types_collection_all_delivers_non_empty_list_sized
   : forall (A : Type) (x : NonEmptyList A), Nat0
   := fun (A : Type) (x : NonEmptyList A) . Sized.cardinality x.
 
-Definition types_collection_all_delivers_non_empty_list_membership
+Definition types_collection_all_delivers_non_empty_list_container
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Membership.Contains a (NonEmptyList.One a).
+  := fun (A : Type) (a : A) . Container.Contains a (NonEmptyList.One a).
 
 Definition types_collection_all_delivers_non_empty_list_functor
   : forall (A : Type) (x : NonEmptyList A), NonEmptyList A
@@ -187,10 +187,10 @@ Definition types_collection_all_delivers_tree_binary_sized
   : forall (A : Type) (t : Tree.Binary A), Nat0
   := fun (A : Type) (t : Tree.Binary A) . Sized.cardinality t.
 
-Definition types_collection_all_delivers_tree_binary_membership
+Definition types_collection_all_delivers_tree_binary_container
   : forall (A : Type) (a : A), Prop
   := fun (A : Type) (a : A) .
-      Membership.Contains a (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf).
+      Container.Contains a (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf).
 
 Definition types_collection_all_delivers_tree_binary_functor
   : forall (A : Type) (t : Tree.Binary A), Tree.Binary A
