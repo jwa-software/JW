@@ -6,8 +6,8 @@
  * imports them with [From JW Require Import Coding.Machine.All].
  *
  * A machine unit is a value of fixed width, the shape a machine stores and
- * moves. [Bit] is one binary digit, [Byte] eight, [HWord] sixteen, [Word]
- * thirty-two, [DWord] sixty-four, [QWord] a hundred and twenty-eight, [U8]
+ * moves. [Bit] is one binary digit, [Byte] eight, [Word.W16] sixteen, [Word.W32]
+ * thirty-two, [Word.W64] sixty-four, [Word.W128] a hundred and twenty-eight, [U8]
  * a [Byte] read as a number from 0 to 255, [I8] a [Byte] read in two's
  * complement, from -128 to 127, [U16] two [Byte]s read as a number from 0
  * to 65535, [I16] two [Byte]s read in two's complement, from -32768 to
@@ -47,11 +47,8 @@ From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Coding.Machine.Bit.
 From JW Require Export Coding.Machine.Byte.
-From JW Require Export Coding.Machine.DWord.
 From JW Require Export Coding.Machine.Endian.
-From JW Require Export Coding.Machine.HWord.
 From JW Require Export Coding.Machine.Modular.
-From JW Require Export Coding.Machine.QWord.
 From JW Require Export Coding.Machine.Signed.
 From JW Require Export Coding.Machine.Signed.I16.
 From JW Require Export Coding.Machine.Signed.I32.
@@ -63,3 +60,11 @@ From JW Require Export Coding.Machine.Unsigned.U32.
 From JW Require Export Coding.Machine.Unsigned.U64.
 From JW Require Export Coding.Machine.Unsigned.U8.
 From JW Require Export Coding.Machine.Word.
+From JW Require Export Coding.Machine.Word.ARM.
+From JW Require Export Coding.Machine.Word.MIPS.
+From JW Require Export Coding.Machine.Word.RISCV.
+From JW Require Export Coding.Machine.Word.W128.
+From JW Require Export Coding.Machine.Word.W16.
+From JW Require Export Coding.Machine.Word.W32.
+From JW Require Export Coding.Machine.Word.W64.
+From JW Require Export Coding.Machine.Word.X86.

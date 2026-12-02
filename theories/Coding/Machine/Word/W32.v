@@ -1,0 +1,684 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Coding.Machine.Bit.
+From JW Require Import Coding.Machine.Byte.
+From JW Require Import Coding.Machine.Endian.
+From JW Require Import Coding.Machine.Word.
+From JW Require Import Core.All.
+From JW Require Import Tactics.Equation.
+From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Collection.List.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
+
+Local Unset Elimination Schemes.
+
+Module Word. (* Word *)
+
+Module W32. (* Word.W32 *)
+
+(* Thirty-two bits as four bytes, the most significant first. A word has no
+ * byte order of its own; an order comes in only where it is laid out as
+ * bytes, by [convert.into.bytes].
+ *)
+Inductive T : Type :=
+  | introduction : Byte -> Byte -> Byte -> Byte -> T.
+
+Abbreviation W32 := T.
+
+(* The most significant byte; [byte2] to [byte0] follow down in
+ * significance.
+ *)
+(* [W32 -> Byte] *)
+Definition byte3 := fun (x : W32) .
+  match x with
+  | Word.W32.introduction b3 _ _ _ => b3
+  end.
+
+(* [W32 -> Byte] *)
+Definition byte2 := fun (x : W32) .
+  match x with
+  | Word.W32.introduction _ b2 _ _ => b2
+  end.
+
+(* [W32 -> Byte] *)
+Definition byte1 := fun (x : W32) .
+  match x with
+  | Word.W32.introduction _ _ b1 _ => b1
+  end.
+
+(* [W32 -> Byte] *)
+Definition byte0 := fun (x : W32) .
+  match x with
+  | Word.W32.introduction _ _ _ b0 => b0
+  end.
+
+(* [W32] *)
+Definition Zero := Word.W32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
+
+(* [W32 -> W32] *)
+Definition flip := fun (x : W32) .
+  Word.W32.introduction
+    (Byte.flip (byte3 x)) (Byte.flip (byte2 x)) (Byte.flip (byte1 x)) (Byte.flip (byte0 x)).
+
+(* The spellings and levels are those of [jw_bit_scope]; [only parsing]
+ * keeps goals printing the operations by name.
+ *)
+Notation "~. x" := (flip x) (only parsing)
+  : jw_w32_scope.
+
+(* Byte by byte. *)
+(* [W32 -> W32 -> W32] *)
+Definition and := fun (x : W32) (y : W32) .
+  Word.W32.introduction
+    (Byte.and (byte3 x) (byte3 y)) (Byte.and (byte2 x) (byte2 y))
+    (Byte.and (byte1 x) (byte1 y)) (Byte.and (byte0 x) (byte0 y)).
+
+Notation "x &. y" := (and x y) (only parsing)
+  : jw_w32_scope.
+
+(* [W32 -> W32 -> W32] *)
+Definition or := fun (x : W32) (y : W32) .
+  Word.W32.introduction
+    (Byte.or (byte3 x) (byte3 y)) (Byte.or (byte2 x) (byte2 y))
+    (Byte.or (byte1 x) (byte1 y)) (Byte.or (byte0 x) (byte0 y)).
+
+Notation "x |. y" := (or x y) (only parsing)
+  : jw_w32_scope.
+
+(* [W32 -> W32 -> W32] *)
+Definition xor := fun (x : W32) (y : W32) .
+  Word.W32.introduction
+    (Byte.xor (byte3 x) (byte3 y)) (Byte.xor (byte2 x) (byte2 y))
+    (Byte.xor (byte1 x) (byte1 y)) (Byte.xor (byte0 x) (byte0 y)).
+
+Notation "x ^. y" := (xor x y) (only parsing)
+  : jw_w32_scope.
+
+Module rotate. (* rotate *)
+
+Module left. (* rotate.left *)
+
+(* [k] places toward the most significant end, each bit leaving there coming
+ * back at the other; one place first, then [k - 1]. The bit leaving each
+ * byte at its top enters the next byte up at its bottom. The step takes its
+ * argument apart once, by one pattern: through [byte3] to [byte0] it would
+ * do so four times, and [simpl] would copy the previous step into each.
+ *)
+(* rotate.left.nat *)
+(* [W32 -> Nat -> W32] *)
+Fixpoint nat (x : W32) (k : Nat) : W32 :=
+  let y :=
+    match x with
+    | Word.W32.introduction
+        (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
+        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
+        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        Word.W32.introduction
+          (Byte.introduction x30 x29 x28 x27 x26 x25 x24 x23)
+          (Byte.introduction x22 x21 x20 x19 x18 x17 x16 x15)
+          (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
+          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 x31)
+    end in
+  match k with
+  | Nat.One          => y
+  | Nat.Successor k' => nat y k'
+  end.
+
+End left. (* rotate.left *)
+
+Module right. (* rotate.right *)
+
+(* [k] places toward the least significant end, each bit leaving there
+ * coming back at the other; [k - 1] places first, then one, the reverse of
+ * [rotate.left.nat], so that each undoes the other place by place.
+ *)
+(* rotate.right.nat *)
+(* [W32 -> Nat -> W32] *)
+Fixpoint nat (x : W32) (k : Nat) : W32 :=
+  let y :=
+    match k with
+    | Nat.One          => x
+    | Nat.Successor k' => nat x k'
+    end in
+  match y with
+  | Word.W32.introduction
+      (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+      (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+      Word.W32.introduction
+        (Byte.introduction y0 y31 y30 y29 y28 y27 y26 y25)
+        (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
+        (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
+        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
+  end.
+
+End right. (* rotate.right *)
+
+(* rotate.left *)
+(* [W32 -> Nat0 -> W32] *)
+Definition left := fun (x : W32) (k : Nat0) .
+  match k with
+  | Nat0.Zero       => x
+  | Nat0.Positive n => left.nat x n
+  end.
+
+(* rotate.right *)
+(* [W32 -> Nat0 -> W32] *)
+Definition right := fun (x : W32) (k : Nat0) .
+  match k with
+  | Nat0.Zero       => x
+  | Nat0.Positive n => right.nat x n
+  end.
+
+End rotate. (* rotate *)
+
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
+
+(* [k] places toward the most significant end, a [0] coming in at the
+ * other, in the order of [rotate.left.nat].
+ *)
+(* shift.left.nat *)
+(* [W32 -> Nat -> W32] *)
+Fixpoint nat (x : W32) (k : Nat) : W32 :=
+  let y :=
+    match x with
+    | Word.W32.introduction
+        (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
+        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
+        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        Word.W32.introduction
+          (Byte.introduction x30 x29 x28 x27 x26 x25 x24 x23)
+          (Byte.introduction x22 x21 x20 x19 x18 x17 x16 x15)
+          (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
+          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
+    end in
+  match k with
+  | Nat.One          => y
+  | Nat.Successor k' => nat y k'
+  end.
+
+End left. (* shift.left *)
+
+Module right. (* shift.right *)
+
+(* [k] places toward the least significant end, a [0] coming in at
+ * the other; one place first, then [k - 1], as [shift.left.nat].
+ *)
+(* shift.right.nat *)
+(* [W32 -> Nat -> W32] *)
+Fixpoint nat (x : W32) (k : Nat) : W32 :=
+  let y :=
+    match x with
+    | Word.W32.introduction
+        (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
+        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
+        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        Word.W32.introduction
+          (Byte.introduction 0 x31 x30 x29 x28 x27 x26 x25)
+          (Byte.introduction x24 x23 x22 x21 x20 x19 x18 x17)
+          (Byte.introduction x16 x15 x14 x13 x12 x11 x10 x9)
+          (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
+    end in
+  match k with
+  | Nat.One          => y
+  | Nat.Successor k' => nat y k'
+  end.
+
+End right. (* shift.right *)
+
+(* shift.left *)
+(* [W32 -> Nat0 -> W32] *)
+Definition left := fun (x : W32) (k : Nat0) .
+  match k with
+  | Nat0.Zero       => x
+  | Nat0.Positive n => left.nat x n
+  end.
+
+(* shift.right *)
+(* [W32 -> Nat0 -> W32] *)
+Definition right := fun (x : W32) (k : Nat0) .
+  match k with
+  | Nat0.Zero       => x
+  | Nat0.Positive n => right.nat x n
+  end.
+
+End shift. (* shift *)
+
+(* [x] with the four bits of a hexadecimal digit shifted in at the least
+ * significant end, or [None] when that would push a 1 out at the other, so
+ * that a literal past eight significant digits is refused.
+ *)
+(* [Option W32 -> Bit -> Bit -> Bit -> Bit -> Option W32] *)
+Definition append_digit := fun (x : Option W32) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+  match x with
+  | Some
+      (Word.W32.introduction
+        (Byte.introduction 0 0 0 0 x27 x26 x25 x24)
+        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
+        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) =>
+      Some
+        (Word.W32.introduction
+          (Byte.introduction x27 x26 x25 x24 x23 x22 x21 x20)
+          (Byte.introduction x19 x18 x17 x16 x15 x14 x13 x12)
+          (Byte.introduction x11 x10 x9 x8 x7 x6 x5 x4)
+          (Byte.introduction x3 x2 x1 x0 d3 d2 d1 d0))
+  | _ => None
+  end.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The four bytes as the order [e] lays them out: the least significant
+ * first when it is little-endian, the most significant first when it is big.
+ *)
+(* convert.into.bytes *)
+(* [Endian -> W32 -> List Byte] *)
+Definition bytes := fun (e : Endian) (x : W32) .
+  match e, x with
+  | Endian.Little, Word.W32.introduction b3 b2 b1 b0 =>
+      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil)))
+  | Endian.Big,    Word.W32.introduction b3 b2 b1 b0 =>
+      List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil)))
+  end.
+
+(* [x] as a literal of eight hexadecimal digits, the most significant byte's
+ * first.
+ *)
+(* convert.into.numeral *)
+(* [W32 -> Numeral.Unsigned] *)
+Definition numeral := fun (x : W32) .
+  match x with
+  | Word.W32.introduction
+      (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
+      (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
+      (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+      Numeral.Unsigned.Hexadecimal
+        (Byte.hexadecimal_digit x31 x30 x29 x28
+          (Byte.hexadecimal_digit x27 x26 x25 x24
+            (Byte.hexadecimal_digit x23 x22 x21 x20
+              (Byte.hexadecimal_digit x19 x18 x17 x16
+                (Byte.hexadecimal_digit x15 x14 x13 x12
+                  (Byte.hexadecimal_digit x11 x10 x9 x8
+                    (Byte.hexadecimal_digit x7 x6 x5 x4
+                      (Byte.hexadecimal_digit x3 x2 x1 x0
+                        Numeral.Hexadecimal.Digits.End))))))))
+  end.
+
+End into. (* convert.into *)
+
+Module from. (* convert.from *)
+
+(* The word the bytes of [l] spell in the order [e], or [None] for a list of
+ * any length but four.
+ *)
+(* convert.from.bytes *)
+(* [Endian -> List Byte -> Option W32] *)
+Definition bytes := fun (e : Endian) (l : List Byte) .
+  match e, l with
+  | Endian.Little, List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil))) =>
+      Some (Word.W32.introduction b3 b2 b1 b0)
+  | Endian.Big,    List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil))) =>
+      Some (Word.W32.introduction b3 b2 b1 b0)
+  | _,             _ =>
+      None
+  end.
+
+(* [x] with the hexadecimal digits [h] appended, most significant first. *)
+(* convert.from.hexadecimal *)
+(* [Option W32 -> Numeral.Hexadecimal.Digits -> Option W32] *)
+Fixpoint hexadecimal (x : Option W32) (h : Numeral.Hexadecimal.Digits) : Option W32 :=
+  match h with
+  | Numeral.Hexadecimal.Digits.End         =>
+      x
+  | Numeral.Hexadecimal.Digits.Zero h'     =>
+      hexadecimal (append_digit x 0 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.One h'      =>
+      hexadecimal (append_digit x 0 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Two h'      =>
+      hexadecimal (append_digit x 0 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Three h'    =>
+      hexadecimal (append_digit x 0 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Four h'     =>
+      hexadecimal (append_digit x 0 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Five h'     =>
+      hexadecimal (append_digit x 0 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Six h'      =>
+      hexadecimal (append_digit x 0 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Seven h'    =>
+      hexadecimal (append_digit x 0 1 1 1) h'
+  | Numeral.Hexadecimal.Digits.Eight h'    =>
+      hexadecimal (append_digit x 1 0 0 0) h'
+  | Numeral.Hexadecimal.Digits.Nine h'     =>
+      hexadecimal (append_digit x 1 0 0 1) h'
+  | Numeral.Hexadecimal.Digits.Ten h'      =>
+      hexadecimal (append_digit x 1 0 1 0) h'
+  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+      hexadecimal (append_digit x 1 0 1 1) h'
+  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+      hexadecimal (append_digit x 1 1 0 0) h'
+  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+      hexadecimal (append_digit x 1 1 0 1) h'
+  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+      hexadecimal (append_digit x 1 1 1 0) h'
+  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+      hexadecimal (append_digit x 1 1 1 1) h'
+  end.
+
+(* A literal in hexadecimal, read as the bits it spells; a decimal one is
+ * refused, since a word is bits and not a number.
+ *)
+(* convert.from.numeral *)
+(* [Numeral.Unsigned -> Option W32] *)
+Definition numeral := fun (u : Numeral.Unsigned) .
+  match u with
+  | Numeral.Unsigned.Decimal _     => None
+  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some Zero) h
+  end.
+
+End from. (* convert.from *)
+
+End convert. (* convert *)
+
+(* The same bytes in the same places. *)
+(* [W32 -> W32 -> Bool] *)
+Definition equal_to := fun (x : W32) (y : W32) .
+  List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+
+Local Open Scope jw_w32_scope.
+
+Module rotation. (* rotation *)
+
+Module left. (* rotation.left *)
+
+(* rotation.left.period *)
+Theorem period : forall (x : W32), rotate.left x 32%n0 = x.
+Proof.
+  intros x.
+  match &x with | introduction b3 b2 b1 b0 end.
+  match &b3 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+  match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+  match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
+  match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* rotation.left.inverse *)
+Theorem inverse
+  : forall (x : W32) (k : Nat0), rotate.right (rotate.left x k) k = x.
+Proof.
+  intros x k.
+  match &k with | Zero | Positive n end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    extro &x.
+    match n with | One | Successor (n' by IH) end per Nat.induction.
+    + intros x.
+      match &x with | introduction b3 b2 b1 b0 end.
+      match &b3 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+      match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+      match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
+      match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
+      simpl in |- *.
+      quod idem est.
+    + intros x.
+      match &x with | introduction b3 b2 b1 b0 end.
+      match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
+      match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
+      match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
+      match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+      simpl in |- *.
+      leibniz
+        (&IH
+          (Word.W32.introduction
+            (Byte.introduction &x30 &x29 &x28 &x27 &x26 &x25 &x24 &x23)
+            (Byte.introduction &x22 &x21 &x20 &x19 &x18 &x17 &x16 &x15)
+            (Byte.introduction &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7)
+            (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x31)))
+        in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+End left. (* rotation.left *)
+
+Module right. (* rotation.right *)
+
+(* rotation.right.period *)
+Theorem period : forall (x : W32), rotate.right x 32%n0 = x.
+Proof.
+  intros x.
+  match &x with | introduction b3 b2 b1 b0 end.
+  match &b3 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+  match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+  match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
+  match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* rotation.right.inverse *)
+Theorem inverse
+  : forall (x : W32) (k : Nat0), rotate.left (rotate.right x k) k = x.
+Proof.
+  intros x k.
+  match &k with | Zero | Positive n end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match n with | One | Successor (n' by IH) end per Nat.induction.
+    + match &x with | introduction b3 b2 b1 b0 end.
+      match &b3 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+      match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+      match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
+      match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
+      simpl in |- *.
+      quod idem est.
+    + simpl in |- *.
+      match (rotate.right.nat &x &n') with | introduction b3 b2 b1 b0 end.
+      match &b3 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+      match &b2 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+      match &b1 with | introduction r7 r6 r5 r4 r3 r2 r1 r0 end.
+      match &b0 with | introduction s7 s6 s5 s4 s3 s2 s1 s0 end.
+      ipso &IH.
+Qed.
+
+End right. (* rotation.right *)
+
+End rotation. (* rotation *)
+
+(* [W32] as a [Word.Width]: its operations, each tied to the bytes by
+ * computation, and its rotation laws above. [Word.Laws] gives the laws of
+ * the operations from these.
+ *)
+Module Width <: Word.Width.
+
+Definition T := T.
+Definition bits := 32%n0.
+Definition Zero := Zero.
+Definition flip := flip.
+Definition and := and.
+Definition or := or.
+Definition xor := xor.
+
+Module rotate. (* Width.rotate *)
+
+Definition left := rotate.left.
+Definition right := rotate.right.
+
+End rotate. (* Width.rotate *)
+
+Module shift. (* Width.shift *)
+
+Definition left := shift.left.
+Definition right := shift.right.
+
+End shift. (* Width.shift *)
+
+Module convert. (* Width.convert *)
+
+Module into. (* Width.convert.into *)
+
+Definition bytes := convert.into.bytes.
+
+End into. (* Width.convert.into *)
+
+Module from. (* Width.convert.from *)
+
+Definition bytes := convert.from.bytes.
+
+End from. (* Width.convert.from *)
+
+End convert. (* Width.convert *)
+
+Definition equal_to := equal_to.
+
+Module conversion. (* Width.conversion *)
+
+Module bytes. (* Width.conversion.bytes *)
+
+(* Width.conversion.bytes.section *)
+Theorem section
+  : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
+Proof.
+  intros e x.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+End bytes. (* Width.conversion.bytes *)
+
+(* Width.conversion.zero *)
+Theorem zero
+  : forall (e : Endian) (x : T),
+      convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+Proof.
+  intros e x.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.flipping *)
+Theorem flipping
+  : forall (e : Endian) (x : T),
+      convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
+Proof.
+  intros e x.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.conjunction *)
+Theorem conjunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (and x y)
+      = List.zip_with Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &y with | introduction y3 y2 y1 y0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.disjunction *)
+Theorem disjunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (or x y)
+      = List.zip_with Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &y with | introduction y3 y2 y1 y0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.sejunction *)
+Theorem sejunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (xor x y)
+      = List.zip_with Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &y with | introduction y3 y2 y1 y0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.equality *)
+Theorem equality
+  : forall (x : T) (y : T),
+      equal_to x y
+      = List.equal_to Byte.equal_to
+          (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+Proof.
+  intros x y.
+  ipso (Identity.reflexivity (equal_to &x &y)).
+Qed.
+
+End conversion. (* Width.conversion *)
+
+Module rotation. (* Width.rotation *)
+
+Module left. (* Width.rotation.left *)
+
+Definition period := Word.W32.rotation.left.period.
+Definition inverse := Word.W32.rotation.left.inverse.
+
+End left. (* Width.rotation.left *)
+
+Module right. (* Width.rotation.right *)
+
+Definition period := Word.W32.rotation.right.period.
+Definition inverse := Word.W32.rotation.right.inverse.
+
+End right. (* Width.rotation.right *)
+
+End rotation. (* Width.rotation *)
+
+End Width.
+
+Include Word.Laws Width.
+
+Instance W32_comparable
+  : Comparable T :=
+  {| Comparable.equal_to := equal_to
+   ; Comparable.reflection := equality.reflection |}.
+
+End W32. (* Word.W32 *)
+
+Abbreviation W32 := W32.T.
+
+End Word. (* Word *)
+
+Existing Instance Word.W32.W32_comparable.
+
+Export (notations) Word.W32.
+
+(* A word is written in hexadecimal, most significant digit first, and
+ * prints back the same way, in eight digits: [0x12345678%w32] has the most
+ * significant byte [0x12] and the least significant [0x78].
+ *)
+Number Notation Word.W32.T Word.W32.convert.from.numeral Word.W32.convert.into.numeral
+  : jw_w32_scope.
+
+(* Where a [W32] is expected, a literal or a notation reads in this scope
+ * without its [%w32].
+ *)
+Bind Scope jw_w32_scope with Word.W32.T.

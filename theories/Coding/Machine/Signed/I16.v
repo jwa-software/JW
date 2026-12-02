@@ -10,8 +10,7 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Endian.
-From JW Require Import Coding.Machine.HWord.
+From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
 From JW Require Import Core.All.
@@ -102,11 +101,16 @@ Definition Max :=
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
+
 (* [k] places toward the most significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
+(* shift.left.nat *)
 (* [I16 -> Nat -> I16] *)
-Fixpoint shift_left_nat (x : I16) (k : Nat) : I16 :=
+Fixpoint nat (x : I16) (k : Nat) : I16 :=
   let y :=
     match x with
     | I16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
@@ -116,21 +120,27 @@ Fixpoint shift_left_nat (x : I16) (k : Nat) : I16 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End left. (* shift.left *)
+
+(* shift.left *)
 (* [I16 -> Nat0 -> I16] *)
-Definition shift_left := fun (x : I16) (k : Nat0) .
+Definition left := fun (x : I16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
+
+Module right. (* shift.right *)
 
 (* [k] places toward the least significant end, the sign bit copied in at
  * the other; one place first, then [k - 1].
  *)
+(* shift.right.nat *)
 (* [I16 -> Nat -> I16] *)
-Fixpoint shift_right_nat (x : I16) (k : Nat) : I16 :=
+Fixpoint nat (x : I16) (k : Nat) : I16 :=
   let y :=
     match x with
     | I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
@@ -140,15 +150,20 @@ Fixpoint shift_right_nat (x : I16) (k : Nat) : I16 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.right *)
 (* [I16 -> Nat0 -> I16] *)
-Definition shift_right := fun (x : I16) (k : Nat0) .
+Definition right := fun (x : I16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
 (* [Bit -> I16 -> I16] *)
@@ -266,7 +281,7 @@ Notation "- x" := (negate x)
 (* [I16 -> I16 -> I16] *)
 Definition mul := fun (x : I16) (y : I16) .
   let step := fun (p : I16) (b : Bit) .
-    add (shift_left p 1%n0)
+    add (shift.left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -285,11 +300,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [HWord] in the order [e] names. *)
-(* [Endian -> I16 -> HWord] *)
-Definition hword := fun (e : Endian) (x : I16) .
+(* The bits of [x] as a [Word.W16], the same two bytes. *)
+(* [I16 -> Word.W16] *)
+Definition w16 := fun (x : I16) .
   match x with
-  | I16.introduction b1 b0 => HWord.make e b0 b1
+  | I16.introduction b1 b0 => Word.W16.introduction b1 b0
   end.
 
 (* The value in two's complement: the unsigned value, less 65536 when the sign
@@ -326,9 +341,10 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [HWord -> I16] *)
-Definition hword := fun (w : HWord) . I16.introduction (HWord.high w) (HWord.low w).
+(* The bits of [w] read in two's complement. *)
+(* [Word.W16 -> I16] *)
+Definition w16 := fun (w : Word.W16) .
+  I16.introduction (Word.W16.high_byte w) (Word.W16.low_byte w).
 
 (* The bit pattern of [p] modulo 65536, its bits appended from the most
  * significant.
@@ -948,11 +964,11 @@ Module left. (* reinterpretation.left *)
 (* reinterpretation.left.doubling *)
 Lemma doubling
   : forall (x : I16),
-      (unsigned_value (shift_left x 1%n0)
+      (unsigned_value (shift.left x 1%n0)
         = (10 * unsigned_value x) %. modulus)%b0.
 Proof.
   intros x.
-  lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
   {
     match &x with | introduction xb1 xb0 end.
     match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
@@ -978,7 +994,7 @@ Lemma step
   : forall (x : I16) (p : I16) (h : Bin0) (b : Bit),
       (unsigned_value p = (unsigned_value x * h) %. modulus)%b0 ->
       unsigned_value
-        (add (shift_left p 1%n0)
+        (add (shift.left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -1010,7 +1026,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : unsigned_value (add (shift_left &p 1%n0) Zero)
+      : unsigned_value (add (shift.left &p 1%n0) Zero)
         = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 0))
             %. modulus)%b0.
     {
@@ -1018,7 +1034,7 @@ Proof.
       with | _ right end.
       match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
       leibniz
-        (reinterpretation.addition (shift_left &p 1%n0) Zero),
+        (reinterpretation.addition (shift.left &p 1%n0) Zero),
         (reinterpretation.left.doubling &p),
         reinterpretation.zero,
         (Bin0.modulo.sum.left.absorption
@@ -1032,7 +1048,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : unsigned_value (add (shift_left &p 1%n0) &x)
+      : unsigned_value (add (shift.left &p 1%n0) &x)
         = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 1))
             %. modulus)%b0.
     {
@@ -1041,7 +1057,7 @@ Proof.
               (unsigned_value &x) (10 * &h)%b0 1%b0)
       with | spread _ end.
       leibniz
-        (reinterpretation.addition (shift_left &p 1%n0) &x),
+        (reinterpretation.addition (shift.left &p 1%n0) &x),
         (reinterpretation.left.doubling &p),
         &doubled,
         (Bin0.modulo.sum.left.absorption
@@ -1413,14 +1429,14 @@ Theorem halving
       convert.into.b_signed (I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
                 (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0))
       = (10
-          * shift_right
+          * shift.right
             (I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
               (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
           + Bit.convert.into.b0 x0)%b_signed.
 Proof.
   intros x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0.
   lemma shifted
-    : shift_right
+    : shift.right
         (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
           (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%n0
       = I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
@@ -2061,31 +2077,29 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module hword. (* conversion.hword *)
+Module w16. (* conversion.w16 *)
 
-(* conversion.hword.retraction *)
-Theorem retraction : forall (w : HWord), convert.into.hword (HWord.endian w) (convert.from.hword w) = w.
+(* conversion.w16.retraction *)
+Theorem retraction : forall (w : Word.W16), convert.into.w16 (convert.from.w16 w) = w.
 Proof.
   intros w.
-  match &w with | introduction e b0 b1 end.
-  match &e with | Little | Big end;
-    simpl convert.from.hword, convert.into.hword in |- *;
-    simpl in |- *;
-    quod idem est.
+  match &w with | introduction b1 b0 end.
+  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
-(* conversion.hword.section *)
-Theorem section : forall (e : Endian) (x : I16), convert.from.hword (convert.into.hword e x) = x.
+(* conversion.w16.section *)
+Theorem section : forall (x : I16), convert.from.w16 (convert.into.w16 x) = x.
 Proof.
-  intros e x.
+  intros x.
   match &x with | introduction b1 b0 end.
-  match &e with | Little | Big end;
-    simpl convert.from.hword, convert.into.hword in |- *;
-    simpl in |- *;
-    quod idem est.
+  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
-End hword. (* conversion.hword *)
+End w16. (* conversion.w16 *)
 
 End conversion. (* conversion *)
 

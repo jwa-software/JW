@@ -289,6 +289,18 @@ Fixpoint zip {A : Type} {B : Type} (l1 : List A) (l2 : List B)
   | _ :: _, []         => []
   end.
 
+(* [f] applied to the elements of [l1] and [l2] in step, the first of each,
+ * then the second, and so on; it stops with the shorter list, as [zip].
+ *)
+(* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> List A -> List B -> List C] *)
+Fixpoint zip_with {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (l1 : List A) (l2 : List B)
+  : List C :=
+  match l1, l2 with
+  | a :: l1', b :: l2' => f a b :: zip_with f l1' l2'
+  | [], _              => []
+  | _ :: _, []         => []
+  end.
+
 (* The two projections mapped over the list, so the laws of [map] carry
  * over.
  *)
@@ -805,6 +817,22 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
+    quod idem est.
+Qed.
+
+(* A function that undoes itself, mapped twice, gives the list back. *)
+(* mapping.involution *)
+Theorem involution
+  : forall {A : Type} (f : A -> A),
+      (forall (a : A), f (f a) = a) ->
+      forall (l : List A), map f (map f l) = l.
+Proof.
+  intros A f h l.
+  match l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (&h &a), IH in |- *.
     quod idem est.
 Qed.
 
@@ -2217,6 +2245,157 @@ Proof.
       leibniz (Nat0.increment.specification (|| l2' ||)) in |- *.
       quod idem est.
 Qed.
+
+(* The laws below are those of [zip_with]: each lifts a law of [f] to lists,
+ * element by element. Where the lists differ in length, both sides stop
+ * with the shortest, so no law asks for lists of one length.
+ *)
+(* zipping.associativity *)
+Theorem associativity
+  : forall {A : Type} (f : A -> A -> A),
+      (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
+      forall (l : List A) (m : List A) (n : List A),
+        zip_with f (zip_with f l m) n = zip_with f l (zip_with f m n).
+Proof.
+  intros A f h l.
+  match l with | | a l' by IH end per List.induction.
+  - intros m n.
+    simpl in |- *.
+    quod idem est.
+  - intros m n.
+    match m with | | b m' end.
+    + simpl in |- *.
+      quod idem est.
+    + match n with | | c n' end.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        leibniz (&h &a &b &c), (IH &m' &n') in |- *.
+        quod idem est.
+Qed.
+
+(* zipping.commutativity *)
+Theorem commutativity
+  : forall {A : Type} {B : Type} (f : A -> A -> B),
+      (forall (a : A) (b : A), f a b = f b a) ->
+      forall (l : List A) (m : List A), zip_with f l m = zip_with f m l.
+Proof.
+  intros A B f h l.
+  match l with | | a l' by IH end per List.induction.
+  - intros m.
+    match m with | | b m' end; simpl in |- *; quod idem est.
+  - intros m.
+    match m with | | b m' end.
+    + simpl in |- *.
+      quod idem est.
+    + simpl in |- *.
+      leibniz (&h &a &b), (IH &m') in |- *.
+      quod idem est.
+Qed.
+
+(* [f] applied to each element and to that element under [g]. *)
+(* zipping.diagonal *)
+Theorem diagonal
+  : forall {A : Type} {B : Type} (f : A -> A -> B) (g : A -> B),
+      (forall (a : A), f a a = g a) ->
+      forall (l : List A), zip_with f l l = map g l.
+Proof.
+  intros A B f g h l.
+  match l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (&h &a), IH in |- *.
+    quod idem est.
+Qed.
+
+Module left. (* zipping.left *)
+
+(* With [g a] an identity of [f] on the left of [a], the list under [g]
+ * zipped on the left changes nothing.
+ *)
+(* zipping.left.identity *)
+Theorem identity
+  : forall {A : Type} (f : A -> A -> A) (g : A -> A),
+      (forall (a : A), f (g a) a = a) ->
+      forall (l : List A), zip_with f (map g l) l = l.
+Proof.
+  intros A f g h l.
+  match l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (&h &a), IH in |- *.
+    quod idem est.
+Qed.
+
+(* zipping.left.distributivity *)
+Theorem distributivity
+  : forall {A : Type} (f : A -> A -> A) (g : A -> A -> A),
+      (forall (a : A) (b : A) (c : A), f a (g b c) = g (f a b) (f a c)) ->
+      forall (l : List A) (m : List A) (n : List A),
+        zip_with f l (zip_with g m n) = zip_with g (zip_with f l m) (zip_with f l n).
+Proof.
+  intros A f g h l.
+  match l with | | a l' by IH end per List.induction.
+  - intros m n.
+    simpl in |- *.
+    quod idem est.
+  - intros m n.
+    match m with | | b m' end.
+    + simpl in |- *.
+      quod idem est.
+    + match n with | | c n' end.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        leibniz (&h &a &b &c), (IH &m' &n') in |- *.
+        quod idem est.
+Qed.
+
+End left. (* zipping.left *)
+
+Module right. (* zipping.right *)
+
+(* zipping.right.identity *)
+Theorem identity
+  : forall {A : Type} (f : A -> A -> A) (g : A -> A),
+      (forall (a : A), f a (g a) = a) ->
+      forall (l : List A), zip_with f l (map g l) = l.
+Proof.
+  intros A f g h l.
+  match l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (&h &a), IH in |- *.
+    quod idem est.
+Qed.
+
+(* zipping.right.distributivity *)
+Theorem distributivity
+  : forall {A : Type} (f : A -> A -> A) (g : A -> A -> A),
+      (forall (a : A) (b : A) (c : A), f (g b c) a = g (f b a) (f c a)) ->
+      forall (m : List A) (n : List A) (l : List A),
+        zip_with f (zip_with g m n) l = zip_with g (zip_with f m l) (zip_with f n l).
+Proof.
+  intros A f g h m.
+  match m with | | b m' by IH end per List.induction.
+  - intros n l.
+    simpl in |- *.
+    quod idem est.
+  - intros n l.
+    match n with | | c n' end.
+    + match l with | | a l' end; simpl in |- *; quod idem est.
+    + match l with | | a l' end.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        leibniz (&h &a &b &c), (IH &n' &l') in |- *.
+        quod idem est.
+Qed.
+
+End right. (* zipping.right *)
 
 End zipping. (* zipping *)
 

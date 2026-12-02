@@ -10,10 +10,9 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
-From JW Require Import Coding.Machine.Word.
+From JW Require Import Coding.Machine.Word.W32.
 From JW Require Import Core.All.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
@@ -120,11 +119,16 @@ Definition Max :=
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
+
 (* [k] places toward the most significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
+(* shift.left.nat *)
 (* [I32 -> Nat -> I32] *)
-Fixpoint shift_left_nat (x : I32) (k : Nat) : I32 :=
+Fixpoint nat (x : I32) (k : Nat) : I32 :=
   let y :=
     match x with
     | I32.introduction (Byte.introduction _ x30 x29 x28 x27 x26 x25 x24)
@@ -138,21 +142,27 @@ Fixpoint shift_left_nat (x : I32) (k : Nat) : I32 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End left. (* shift.left *)
+
+(* shift.left *)
 (* [I32 -> Nat0 -> I32] *)
-Definition shift_left := fun (x : I32) (k : Nat0) .
+Definition left := fun (x : I32) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
+
+Module right. (* shift.right *)
 
 (* [k] places toward the least significant end, the sign bit copied in at
  * the other; one place first, then [k - 1].
  *)
+(* shift.right.nat *)
 (* [I32 -> Nat -> I32] *)
-Fixpoint shift_right_nat (x : I32) (k : Nat) : I32 :=
+Fixpoint nat (x : I32) (k : Nat) : I32 :=
   let y :=
     match x with
     | I32.introduction (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
@@ -166,15 +176,20 @@ Fixpoint shift_right_nat (x : I32) (k : Nat) : I32 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.right *)
 (* [I32 -> Nat0 -> I32] *)
-Definition shift_right := fun (x : I32) (k : Nat0) .
+Definition right := fun (x : I32) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
 (* [Bit -> I32 -> I32] *)
@@ -348,7 +363,7 @@ Notation "- x" := (negate x)
 (* [I32 -> I32 -> I32] *)
 Definition mul := fun (x : I32) (y : I32) .
   let step := fun (p : I32) (b : Bit) .
-    add (shift_left p 1%n0)
+    add (shift.left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -371,11 +386,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [Word] in the order [e] names. *)
-(* [Endian -> I32 -> Word] *)
-Definition word := fun (e : Endian) (x : I32) .
+(* The bits of [x] as a [Word.W32], the same four bytes. *)
+(* [I32 -> Word.W32] *)
+Definition w32 := fun (x : I32) .
   match x with
-  | I32.introduction b3 b2 b1 b0 => Word.make e b0 b1 b2 b3
+  | I32.introduction b3 b2 b1 b0 => Word.W32.introduction b3 b2 b1 b0
   end.
 
 (* The value in two's complement: the unsigned value, less 4294967296 when the
@@ -412,10 +427,12 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [Word -> I32] *)
-Definition word := fun (w : Word) .
-  I32.introduction (Word.byte3 w) (Word.byte2 w) (Word.byte1 w) (Word.byte0 w).
+(* The bits of [w] read as a number. *)
+(* [Word.W32 -> I32] *)
+Definition w32 := fun (w : Word.W32) .
+  match w with
+  | Word.W32.introduction b3 b2 b1 b0 => I32.introduction b3 b2 b1 b0
+  end.
 
 (* The bit pattern of [p] modulo 4294967296, its bits appended from the most
  * significant.
@@ -1145,11 +1162,11 @@ Module left. (* reinterpretation.left *)
 (* reinterpretation.left.doubling *)
 Lemma doubling
   : forall (x : I32),
-      (unsigned_value (shift_left x 1%n0)
+      (unsigned_value (shift.left x 1%n0)
         = (10 * unsigned_value x) %. modulus)%b0.
 Proof.
   intros x.
-  lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
   {
     match &x with | introduction xb3 xb2 xb1 xb0 end.
     match &xb3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
@@ -1177,7 +1194,7 @@ Lemma step
   : forall (x : I32) (p : I32) (h : Bin0) (b : Bit),
       (unsigned_value p = (unsigned_value x * h) %. modulus)%b0 ->
       unsigned_value
-        (add (shift_left p 1%n0)
+        (add (shift.left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -1209,7 +1226,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : unsigned_value (add (shift_left &p 1%n0) Zero)
+      : unsigned_value (add (shift.left &p 1%n0) Zero)
         = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 0))
             %. modulus)%b0.
     {
@@ -1217,7 +1234,7 @@ Proof.
       with | _ right end.
       match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
       leibniz
-        (reinterpretation.addition (shift_left &p 1%n0) Zero),
+        (reinterpretation.addition (shift.left &p 1%n0) Zero),
         (reinterpretation.left.doubling &p),
         reinterpretation.zero,
         (Bin0.modulo.sum.left.absorption
@@ -1231,7 +1248,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : unsigned_value (add (shift_left &p 1%n0) &x)
+      : unsigned_value (add (shift.left &p 1%n0) &x)
         = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 1))
             %. modulus)%b0.
     {
@@ -1240,7 +1257,7 @@ Proof.
               (unsigned_value &x) (10 * &h)%b0 1%b0)
       with | spread _ end.
       leibniz
-        (reinterpretation.addition (shift_left &p 1%n0) &x),
+        (reinterpretation.addition (shift.left &p 1%n0) &x),
         (reinterpretation.left.doubling &p),
         &doubled,
         (Bin0.modulo.sum.left.absorption
@@ -1678,7 +1695,7 @@ Theorem halving
                 (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
                 (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0))
       = (10
-          * shift_right
+          * shift.right
             (I32.introduction (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
               (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
               (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
@@ -1688,7 +1705,7 @@ Proof.
   intros x31 x30 x29 x28 x27 x26 x25 x24 x23 x22 x21 x20 x19 x18 x17 x16 x15 x14 x13 x12 x11 x10 x9
     x8 x7 x6 x5 x4 x3 x2 x1 x0.
   lemma shifted
-    : shift_right
+    : shift.right
         (I32.introduction (Byte.introduction &x31 &x30 &x29 &x28 &x27 &x26 &x25 &x24)
           (Byte.introduction &x23 &x22 &x21 &x20 &x19 &x18 &x17 &x16)
           (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
@@ -2379,31 +2396,27 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module word. (* conversion.word *)
+Module w32. (* conversion.w32 *)
 
-(* conversion.word.retraction *)
-Theorem retraction : forall (w : Word), convert.into.word (Word.endian w) (convert.from.word w) = w.
+(* conversion.w32.retraction *)
+Theorem retraction : forall (w : Word.W32), convert.into.w32 (convert.from.w32 w) = w.
 Proof.
   intros w.
-  match &w with | introduction e b0 b1 b2 b3 end.
-  match &e with | Little | Big end;
-    simpl convert.from.word, convert.into.word in |- *;
-    simpl in |- *;
-    quod idem est.
+  match &w with | introduction b3 b2 b1 b0 end.
+  simpl convert.from.w32, convert.into.w32 in |- *.
+  quod idem est.
 Qed.
 
-(* conversion.word.section *)
-Theorem section : forall (e : Endian) (x : I32), convert.from.word (convert.into.word e x) = x.
+(* conversion.w32.section *)
+Theorem section : forall (x : I32), convert.from.w32 (convert.into.w32 x) = x.
 Proof.
-  intros e x.
+  intros x.
   match &x with | introduction b3 b2 b1 b0 end.
-  match &e with | Little | Big end;
-    simpl convert.from.word, convert.into.word in |- *;
-    simpl in |- *;
-    quod idem est.
+  simpl convert.from.w32, convert.into.w32 in |- *.
+  quod idem est.
 Qed.
 
-End word. (* conversion.word *)
+End w32. (* conversion.w32 *)
 
 End conversion. (* conversion *)
 

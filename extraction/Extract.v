@@ -72,10 +72,10 @@ Extraction "JW.ml"
   JW.Coding.Machine.Bit.Bit
   JW.Coding.Machine.Byte.Byte
   JW.Coding.Machine.Endian.Endian
-  JW.Coding.Machine.HWord.HWord
-  JW.Coding.Machine.Word.Word
-  JW.Coding.Machine.DWord.DWord
-  JW.Coding.Machine.QWord.QWord
+  JW.Coding.Machine.Word.W16.Word.W16
+  JW.Coding.Machine.Word.W32.Word.W32
+  JW.Coding.Machine.Word.W64.Word.W64
+  JW.Coding.Machine.Word.W128.Word.W128
   JW.Coding.Machine.Unsigned.U8.U8
   JW.Coding.Machine.Unsigned.U16.U16
   JW.Coding.Machine.Unsigned.U32.U32

@@ -93,17 +93,23 @@ Definition Max :=
     (Byte.introduction
       0 1 1 1 1 1 1 1).
 
+Module shift. (* shift *)
+
+(* shift.left *)
 (* [I8 -> Nat0 -> I8] *)
-Definition shift_left := fun (x : I8) (k : Nat0) .
+Definition left := fun (x : I8) (k : Nat0) .
   match x with
-  | I8.introduction b => I8.introduction (Byte.shift_left b k)
+  | I8.introduction b => I8.introduction (Byte.shift.left b k)
   end.
+
+Module right. (* shift.right *)
 
 (* [k] places toward the least significant end, the sign bit copied in at
  * the other; one place first, then [k - 1].
  *)
+(* shift.right.nat *)
 (* [I8 -> Nat -> I8] *)
-Fixpoint shift_right_nat (x : I8) (k : Nat) : I8 :=
+Fixpoint nat (x : I8) (k : Nat) : I8 :=
   let y :=
     match x with
     | I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
@@ -111,15 +117,20 @@ Fixpoint shift_right_nat (x : I8) (k : Nat) : I8 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.right *)
 (* [I8 -> Nat0 -> I8] *)
-Definition shift_right := fun (x : I8) (k : Nat0) .
+Definition right := fun (x : I8) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
 (* [Bit -> I8 -> I8] *)
@@ -209,7 +220,7 @@ Notation "- x" := (negate x)
 (* [I8 -> I8 -> I8] *)
 Definition mul := fun (x : I8) (y : I8) .
   let step := fun (p : I8) (b : Bit) .
-    add (shift_left p 1%n0)
+    add (shift.left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -832,11 +843,11 @@ Module left. (* reinterpretation.left *)
 (* reinterpretation.left.doubling *)
 Lemma doubling
   : forall (x : I8),
-      (unsigned_value (shift_left x 1%n0)
+      (unsigned_value (shift.left x 1%n0)
         = (10 * unsigned_value x) %. modulus)%b0.
 Proof.
   intros x.
-  lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
   {
     match &x with | introduction xb end.
     match &xb with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -861,7 +872,7 @@ Lemma step
   : forall (x : I8) (p : I8) (h : Bin0) (b : Bit),
       (unsigned_value p = (unsigned_value x * h) %. modulus)%b0 ->
       unsigned_value
-        (add (shift_left p 1%n0)
+        (add (shift.left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -893,7 +904,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : unsigned_value (add (shift_left &p 1%n0) Zero)
+      : unsigned_value (add (shift.left &p 1%n0) Zero)
         = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 0))
             %. modulus)%b0.
     {
@@ -901,7 +912,7 @@ Proof.
       with | _ right end.
       match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
       leibniz
-        (reinterpretation.addition (shift_left &p 1%n0) Zero),
+        (reinterpretation.addition (shift.left &p 1%n0) Zero),
         (reinterpretation.left.doubling &p),
         reinterpretation.zero,
         (Bin0.modulo.sum.left.absorption
@@ -915,7 +926,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : unsigned_value (add (shift_left &p 1%n0) &x)
+      : unsigned_value (add (shift.left &p 1%n0) &x)
         = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 1))
             %. modulus)%b0.
     {
@@ -924,7 +935,7 @@ Proof.
               (unsigned_value &x) (10 * &h)%b0 1%b0)
       with | spread _ end.
       leibniz
-        (reinterpretation.addition (shift_left &p 1%n0) &x),
+        (reinterpretation.addition (shift.left &p 1%n0) &x),
         (reinterpretation.left.doubling &p),
         &doubled,
         (Bin0.modulo.sum.left.absorption
@@ -1260,12 +1271,12 @@ Theorem halving
       (x3 : Bit) (x2 : Bit) (x1 : Bit) (x0 : Bit),
       convert.into.b_signed (I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0))
       = (10
-          * shift_right (I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
+          * shift.right (I8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
           + Bit.convert.into.b0 x0)%b_signed.
 Proof.
   intros x7 x6 x5 x4 x3 x2 x1 x0.
   lemma shifted
-    : shift_right
+    : shift.right
         (I8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%n0
       = I8.introduction (Byte.introduction &x7 &x7 &x6 &x5 &x4 &x3 &x2 &x1).
   {
