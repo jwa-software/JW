@@ -34,8 +34,8 @@ let rec int_of_bin = function
 ;;
 
 let int_of_bin0 = function
-  | Bin0.Zero -> 0
-  | Bin0.Positive p -> int_of_bin p
+  | Nat0.Fast.Zero -> 0
+  | Nat0.Fast.Positive p -> int_of_bin p
 ;;
 
 let signed_bin k =
@@ -74,7 +74,7 @@ let day_number y m d =
   | None -> -1
 ;;
 
-let bin0 k = if k = 0 then Bin0.Zero else Bin0.Positive (bin k)
+let bin0 k = if k = 0 then Nat0.Fast.Zero else Nat0.Fast.Positive (bin k)
 
 (* A date as its year, month and day, the proof having been erased. *)
 let calendar x = int_of_bin (Date.year x), Date.month x, int_of_bin (Date.day x)

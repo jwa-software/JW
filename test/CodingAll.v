@@ -328,7 +328,7 @@ Definition coding_all_delivers_json
         Json.Array
           (Json.Null
             :: Json.Boolean true
-            :: Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed
+            :: Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed
             :: Json.String "b"%utf8
             :: [])%list)%prod
         :: [])%list.
@@ -522,7 +522,7 @@ Definition coding_all_delivers_json_is_boolean_of_null
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_is_number_of_a_number
-  : Json.is_number (Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed) = true
+  : Json.is_number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed) = true
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_is_number_of_a_string
@@ -562,8 +562,8 @@ Definition coding_all_delivers_json_boolean_of_null
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_number_of_a_number
-  : Json.number (Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed)
-    = Some (SignedBin.Positive 15%nat_fast_decimal, (- 1%b0_decimal)%b_signed)%prod
+  : Json.number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed)
+    = Some (SignedBin.Positive 15%nat_fast_decimal, (- 1%nat0_fast_decimal)%b_signed)%prod
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_string_of_a_string
@@ -603,8 +603,8 @@ Definition coding_all_computes_json_equal_of_two_kinds
 
 Definition coding_all_computes_json_equal_of_two_forms_of_a_number
   : Comparable.equal_to
-      (Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed)
-      (Json.Number 150%nat_fast_decimal (- 2%b0_decimal)%b_signed)
+      (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed)
+      (Json.Number 150%nat_fast_decimal (- 2%nat0_fast_decimal)%b_signed)
     = false
   := Identity.reflexivity _.
 
@@ -633,7 +633,7 @@ Definition coding_all_computes_json_convert_into_utf8_string_of_numbers
   : Json.convert.into.utf8_string
       (Json.Array
         (Json.Number 42%nat_fast_decimal 0%b_signed
-          :: Json.Number (- 7%b0_decimal)%b_signed 3%nat_fast_decimal
+          :: Json.Number (- 7%nat0_fast_decimal)%b_signed 3%nat_fast_decimal
           :: Json.Number 0%b_signed 0%b_signed
           :: [])%list)
     = "[42,-7e3,0]"%utf8
@@ -869,7 +869,7 @@ Definition coding_all_delivers_json_conversion_utf8_string_inexhaustibility
 Definition coding_all_computes_json_read_number_of_a_fraction
   : Json.read_number (Utf8.String.convert.into.list "-1.50e3,"%utf8)
     = Result.Ok
-        (((- 10010110%b0)%b_signed, 1%b_signed),
+        (((- 10010110%nat0_fast)%b_signed, 1%b_signed),
           (Utf8.String.convert.into.list ","%utf8))%prod
   := Identity.reflexivity _.
 
@@ -891,7 +891,7 @@ Definition coding_all_computes_json_read_string_of_escapes
 Definition coding_all_computes_json_read_string_of_a_surrogate_pair
   : Result.convert.into.option (Json.read_string (Utf8.String.convert.into.list ("""\uD83D" ++ "\uDE00""")%utf8))
     = Option.map (fun (c : Utf8) . (Utf8.String.convert.from.list (c :: [])%list, []%list)%prod)
-        (Utf8.convert.from.code (U32.convert.from.b0 11111011000000000%b0))
+        (Utf8.convert.from.code (U32.convert.from.b0 11111011000000000%nat0_fast))
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_read_string_of_a_lone_surrogate
@@ -940,10 +940,10 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_numbers
     = Result.Ok
         (Json.Array
           (Json.Number 42%nat_fast_decimal 0%b_signed
-            :: Json.Number (- 7%b0_decimal)%b_signed 3%nat_fast_decimal
+            :: Json.Number (- 7%nat0_fast_decimal)%b_signed 3%nat_fast_decimal
             :: Json.Number 0%b_signed 0%b_signed
-            :: Json.Number (- 15%b0_decimal)%b_signed 2%nat_fast_decimal
-            :: Json.Number 250%nat_fast_decimal (- 2%b0_decimal)%b_signed
+            :: Json.Number (- 15%nat0_fast_decimal)%b_signed 2%nat_fast_decimal
+            :: Json.Number 250%nat_fast_decimal (- 2%nat0_fast_decimal)%b_signed
             :: [])%list)
   := Identity.reflexivity _.
 
