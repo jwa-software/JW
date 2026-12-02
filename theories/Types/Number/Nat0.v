@@ -4906,12 +4906,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module nat. (* convert.into.nat *)
+
+(* convert.into.nat.fast *)
 (* [Fast -> Option Nat.Fast] *)
-Definition b := fun (n : Fast) .
+Definition fast := fun (n : Fast) .
   match n with
   | 0   => None
   | + p => Some p
   end.
+
+End nat. (* convert.into.nat *)
 
 (* [Fast -> Literal.Unsigned] *)
 Definition numeral := fun (n : Fast) .
@@ -7548,16 +7553,16 @@ Module base. (* narrowing.base *)
 
 (* narrowing.base.retraction *)
 Theorem retraction
-  : forall (p : Nat.Fast), convert.into.b (+ p) = Some p.
+  : forall (p : Nat.Fast), convert.into.nat.fast (+ p) = Some p.
 Proof.
   intro p.
-  simpl convert.into.b in |- *.
+  simpl convert.into.nat.fast in |- *.
   quod idem est.
 Qed.
 
 (* narrowing.base.specification *)
 Theorem specification
-  : forall (n : Fast) (p : Nat.Fast), convert.into.b n = Some p <-> n = + p.
+  : forall (n : Fast) (p : Nat.Fast), convert.into.nat.fast n = Some p <-> n = + p.
 Proof.
   intros n p.
   divide et impera.
@@ -7565,10 +7570,10 @@ Proof.
     intro e.
     match n with | | q end.
     +
-      simpl convert.into.b in &e.
+      simpl convert.into.nat.fast in &e.
       ex &e quodlibet.
     +
-      simpl convert.into.b in &e.
+      simpl convert.into.nat.fast in &e.
       let proof f := Option.some.injectivity &e.
       leibniz &f in |- *.
       quod idem est.
@@ -7580,7 +7585,7 @@ Qed.
 
 (* narrowing.base.failure *)
 Theorem failure
-  : forall (n : Fast), convert.into.b n = None <-> n = 0.
+  : forall (n : Fast), convert.into.nat.fast n = None <-> n = 0.
 Proof.
   intro n.
   divide et impera.
@@ -7590,12 +7595,12 @@ Proof.
     +
       quod idem est.
     +
-      simpl convert.into.b in &e.
+      simpl convert.into.nat.fast in &e.
       ex &e quodlibet.
   -
     intro e.
     leibniz &e in |- *.
-    simpl convert.into.b in |- *.
+    simpl convert.into.nat.fast in |- *.
     quod idem est.
 Qed.
 

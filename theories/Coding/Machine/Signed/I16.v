@@ -59,12 +59,12 @@ Definition unsigned_value := fun (x : I16) .
   | I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (10 * (
-        10 * Bit.convert.into.b0 x15 + Bit.convert.into.b0 x14) + Bit.convert.into.b0 x13)
-        + Bit.convert.into.b0 x12) + Bit.convert.into.b0 x11) + Bit.convert.into.b0 x10)
-        + Bit.convert.into.b0 x9) + Bit.convert.into.b0 x8) + Bit.convert.into.b0 x7)
-        + Bit.convert.into.b0 x6) + Bit.convert.into.b0 x5) + Bit.convert.into.b0 x4)
-        + Bit.convert.into.b0 x3) + Bit.convert.into.b0 x2) + Bit.convert.into.b0 x1)
-        + Bit.convert.into.b0 x0)%nat0_fast
+        10 * Bit.convert.into.nat0.fast x15 + Bit.convert.into.nat0.fast x14) + Bit.convert.into.nat0.fast x13)
+        + Bit.convert.into.nat0.fast x12) + Bit.convert.into.nat0.fast x11) + Bit.convert.into.nat0.fast x10)
+        + Bit.convert.into.nat0.fast x9) + Bit.convert.into.nat0.fast x8) + Bit.convert.into.nat0.fast x7)
+        + Bit.convert.into.nat0.fast x6) + Bit.convert.into.nat0.fast x5) + Bit.convert.into.nat0.fast x4)
+        + Bit.convert.into.nat0.fast x3) + Bit.convert.into.nat0.fast x2) + Bit.convert.into.nat0.fast x1)
+        + Bit.convert.into.nat0.fast x0)%nat0_fast
   end.
 
 (* The top bit, [1] for a negative value. *)
@@ -312,7 +312,7 @@ Definition w16 := fun (x : I16) .
 (* [I16 -> Bin.Signed] *)
 Definition b_signed := fun (x : I16) .
   Bin.Signed.b0_difference
-    (unsigned_value x) (modulus * Bit.convert.into.b0 (sign_bit x))%nat0_fast.
+    (unsigned_value x) (modulus * Bit.convert.into.nat0.fast (sign_bit x))%nat0_fast.
 
 (* The value in [Integer], through [convert.into.b_signed]. [Integer] is
  * unary, so it is for stating and proving; computing goes through
@@ -346,36 +346,46 @@ Module from. (* convert.from *)
 Definition w16 := fun (w : Word.W16) .
   I16.introduction (Word.W16.high_byte w) (Word.W16.low_byte w).
 
+Module nat. (* convert.from.nat *)
+
 (* The bit pattern of [p] modulo 65536, its bits appended from the most
  * significant.
  *)
+(* convert.from.nat.fast *)
 (* [Nat.Fast -> I16] *)
-Fixpoint b (p : Nat.Fast) : I16 :=
+Fixpoint fast (p : Nat.Fast) : I16 :=
   match p with
   | Nat.Fast.Unity   => One
-  | (p' :: 0)%nat_fast => append_bit 0 (b p')
-  | (p' :: 1)%nat_fast => append_bit 1 (b p')
+  | (p' :: 0)%nat_fast => append_bit 0 (fast p')
+  | (p' :: 1)%nat_fast => append_bit 1 (fast p')
   end.
 
+End nat. (* convert.from.nat *)
+
+Module nat0. (* convert.from.nat0 *)
+
+(* convert.from.nat0.fast *)
 (* [Nat0.Fast -> I16] *)
-Definition b0 := fun (n : Nat0.Fast) .
+Definition fast := fun (n : Nat0.Fast) .
   match n with
   | Nat0.Fast.Zero       => Zero
-  | Nat0.Fast.Positive p => convert.from.b p
+  | Nat0.Fast.Positive p => convert.from.nat.fast p
   end.
 
+End nat0. (* convert.from.nat0 *)
+
 (* [Nat -> I16] *)
-Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
+Definition nat := fun (n : Nat) . convert.from.nat.fast (Nat.Fast.convert.from.nat n).
 
 (* [Nat0 -> I16] *)
-Definition nat0 := fun (n : Nat0) . convert.from.b0 (Nat0.Fast.convert.from.nat0 n).
+Definition nat0 := fun (n : Nat0) . convert.from.nat0.fast (Nat0.Fast.convert.from.nat0 n).
 
 (* [z] modulo 65536 into the range -32768 to 32767: its positive part less its
  * negative part, wrapping.
  *)
 (* [Bin.Signed -> I16] *)
 Definition b_signed := fun (z : Bin.Signed) .
-  add (convert.from.b0 (Bin.Signed.ramp z)) (negate (convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate z)))).
+  add (convert.from.nat0.fast (Bin.Signed.ramp z)) (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
 (* [x] modulo 65536 into the range -32768 to 32767. *)
 (* [Integer -> I16] *)
@@ -393,14 +403,14 @@ Definition integer := fun (x : Integer) .
 Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Nat0.Fast) .
     match Nat0.Fast.compare v 111111111111111%nat0_fast with
-    | Comparison.Less    => Some (convert.from.b0 v)
-    | Comparison.Equal   => Some (convert.from.b0 v)
+    | Comparison.Less    => Some (convert.from.nat0.fast v)
+    | Comparison.Equal   => Some (convert.from.nat0.fast v)
     | Comparison.Greater => None
     end in
   let negative := fun (v : Nat0.Fast) .
     match Nat0.Fast.compare v 1000000000000000%nat0_fast with
-    | Comparison.Less    => Some (negate (convert.from.b0 v))
-    | Comparison.Equal   => Some (negate (convert.from.b0 v))
+    | Comparison.Less    => Some (negate (convert.from.nat0.fast v))
+    | Comparison.Equal   => Some (negate (convert.from.nat0.fast v))
     | Comparison.Greater => None
     end in
   match s with
@@ -612,8 +622,8 @@ Qed.
 (* reinterpretation.carry *)
 Theorem carry
   : forall (carry : Bit) (x : I16) (y : I16),
-      (Bit.convert.into.b0 carry + unsigned_value x + unsigned_value y
-        = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry carry x y))%prod
+      (Bit.convert.into.nat0.fast carry + unsigned_value x + unsigned_value y
+        = modulus * Bit.convert.into.nat0.fast (pi_1 (add_with_carry carry x y))%prod
           + unsigned_value (pi_2 (add_with_carry carry x y))%prod)%nat0_fast.
 Proof.
   intros carry x y.
@@ -647,8 +657,8 @@ Qed.
 Theorem borrow
   : forall (borrow : Bit) (x : I16) (y : I16),
       (unsigned_value x
-        + modulus * Bit.convert.into.b0 (pi_1 (sub_with_borrow borrow x y))%prod
-        = unsigned_value y + Bit.convert.into.b0 borrow
+        + modulus * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow borrow x y))%prod
+        = unsigned_value y + Bit.convert.into.nat0.fast borrow
           + unsigned_value (pi_2 (sub_with_borrow borrow x y))%prod)%nat0_fast.
 Proof.
   intros borrow x y.
@@ -686,7 +696,7 @@ Theorem addition
 Proof.
   intros x y.
   lemma witness
-    : (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
+    : (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod * modulus
         + unsigned_value (&x + &y)%i16
         = unsigned_value &x + unsigned_value &y
       /\ unsigned_value (&x + &y)%i16 < modulus)%nat0_fast.
@@ -695,7 +705,7 @@ Proof.
     - simpl add in |- *.
       leibniz
         (Nat0.Fast.multiplication.commutativity
-          (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
           modulus),
         <- (reinterpretation.carry 0 &x &y)
         in |- *.
@@ -705,7 +715,7 @@ Proof.
   }
   match (Nat0.Fast.division.uniqueness
           (unsigned_value &x + unsigned_value &y)%nat0_fast modulus
-          (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
           (unsigned_value (&x + &y)%i16)
           &witness)
   with | _ facto end.
@@ -720,7 +730,7 @@ Theorem subtraction
 Proof.
   intros x y.
   lemma witness
-    : (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
+    : (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
         + unsigned_value &x
         = unsigned_value (sub &x &y) + unsigned_value &y
       /\ unsigned_value &x < modulus)%nat0_fast.
@@ -729,15 +739,15 @@ Proof.
     - simpl sub in |- *.
       leibniz
         (Nat0.Fast.multiplication.commutativity
-          (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)
           modulus),
         (Nat0.Fast.addition.commutativity
           (modulus
-            * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%nat0_fast
+            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)%nat0_fast
           (unsigned_value &x)),
         (reinterpretation.borrow 0 &x &y),
         (Nat0.Fast.addition.commutativity
-          (unsigned_value &y) (Bit.convert.into.b0 0))
+          (unsigned_value &y) (Bit.convert.into.nat0.fast 0))
         in |- *.
       simpl in |- *.
       leibniz
@@ -750,7 +760,7 @@ Proof.
   }
   match (Nat0.Fast.division.uniqueness
           (unsigned_value (sub &x &y) + unsigned_value &y)%nat0_fast modulus
-          (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)
           (unsigned_value &x)
           &witness)
   with | _ facto end.
@@ -777,14 +787,14 @@ Qed.
 Theorem appending
   : forall (b : Bit) (x : I16),
       (unsigned_value (append_bit b x)
-        = (10 * unsigned_value x + Bit.convert.into.b0 b) %. modulus)%nat0_fast.
+        = (10 * unsigned_value x + Bit.convert.into.nat0.fast b) %. modulus)%nat0_fast.
 Proof.
   intros b x.
   match &x with | introduction xb1 xb0 end.
   match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
   match &xb0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma witness
-    : (Bit.convert.into.b0 &x15 * modulus
+    : (Bit.convert.into.nat0.fast &x15 * modulus
         + unsigned_value
             (append_bit &b
               (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
@@ -793,7 +803,7 @@ Proof.
             * unsigned_value
                 (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                   (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-          + Bit.convert.into.b0 &b
+          + Bit.convert.into.nat0.fast &b
       /\ unsigned_value
           (append_bit &b
             (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
@@ -802,11 +812,11 @@ Proof.
   {
     divide et impera.
     - lemma top
-        : (Bit.convert.into.b0 &x15 = Bit.convert.into.b0 &x15 * 1 + 0)%nat0_fast.
+        : (Bit.convert.into.nat0.fast &x15 = Bit.convert.into.nat0.fast &x15 * 1 + 0)%nat0_fast.
       {
-        match (Nat0.Fast.addition.identity (Bit.convert.into.b0 &x15 * 1)%nat0_fast)
+        match (Nat0.Fast.addition.identity (Bit.convert.into.nat0.fast &x15 * 1)%nat0_fast)
         with | _ sum end.
-        match (Nat0.Fast.multiplication.identity (Bit.convert.into.b0 &x15))
+        match (Nat0.Fast.multiplication.identity (Bit.convert.into.nat0.fast &x15))
         with | _ product end.
         leibniz &sum, &product in |- *.
         quod idem est.
@@ -841,9 +851,9 @@ Proof.
           (10 * unsigned_value
                   (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                     (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-            + Bit.convert.into.b0 &b)%nat0_fast
+            + Bit.convert.into.nat0.fast &b)%nat0_fast
           modulus
-          (Bit.convert.into.b0 &x15)
+          (Bit.convert.into.nat0.fast &x15)
           (unsigned_value
             (append_bit &b
               (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
@@ -856,57 +866,57 @@ Qed.
 (* reinterpretation.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
-      unsigned_value (convert.from.b0 n) = (n %. modulus)%nat0_fast.
+      unsigned_value (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
-  - simpl convert.from.b0, Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
+  - simpl convert.from.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl convert.from.b0 in |- *.
+  - simpl convert.from.nat0.fast in |- *.
     match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
     + simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 0)%nat_fast = append_bit 0 (convert.from.b &p').
+        : convert.from.nat.fast (&p' :: 0)%nat_fast = append_bit 0 (convert.from.nat.fast &p').
       {
         simpl in |- *.
         quod idem est.
       }
       leibniz
         &unfolding,
-        (reinterpretation.appending 0 (convert.from.b &p')),
+        (reinterpretation.appending 0 (convert.from.nat.fast &p')),
         &IH,
         <- (Nat0.Fast.modulo.sum.left.absorption
           (10 * (Nat0.Fast.Positive &p' %. modulus))%nat0_fast
-          (Bit.convert.into.b0 0) modulus),
+          (Bit.convert.into.nat0.fast 0) modulus),
         (Nat0.Fast.modulo.product.right.absorption
           10%nat0_fast (Nat0.Fast.Positive &p') modulus),
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * Nat0.Fast.Positive &p')%nat0_fast
-          (Bit.convert.into.b0 0) modulus)
+          (Bit.convert.into.nat0.fast 0) modulus)
         in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 1)%nat_fast = append_bit 1 (convert.from.b &p').
+        : convert.from.nat.fast (&p' :: 1)%nat_fast = append_bit 1 (convert.from.nat.fast &p').
       {
         simpl in |- *.
         quod idem est.
       }
       leibniz
         &unfolding,
-        (reinterpretation.appending 1 (convert.from.b &p')),
+        (reinterpretation.appending 1 (convert.from.nat.fast &p')),
         &IH,
         <- (Nat0.Fast.modulo.sum.left.absorption
           (10 * (Nat0.Fast.Positive &p' %. modulus))%nat0_fast
-          (Bit.convert.into.b0 1) modulus),
+          (Bit.convert.into.nat0.fast 1) modulus),
         (Nat0.Fast.modulo.product.right.absorption
           10%nat0_fast (Nat0.Fast.Positive &p') modulus),
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * Nat0.Fast.Positive &p')%nat0_fast
-          (Bit.convert.into.b0 1) modulus)
+          (Bit.convert.into.nat0.fast 1) modulus)
         in |- *.
       simpl in |- *.
       simpl Nat.Fast.add in |- *.
@@ -919,16 +929,16 @@ Module reduction. (* reinterpretation.reduction *)
 (* reinterpretation.reduction.additivity *)
 Theorem additivity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      convert.from.b0 (m + n)%nat0_fast = convert.from.b0 m + convert.from.b0 n.
+      convert.from.nat0.fast (m + n)%nat0_fast = convert.from.nat0.fast m + convert.from.nat0.fast n.
 Proof.
   intros m n.
   lemma facto
-    : unsigned_value (convert.from.b0 (&m + &n)%nat0_fast)
-      = unsigned_value (convert.from.b0 &m + convert.from.b0 &n).
+    : unsigned_value (convert.from.nat0.fast (&m + &n)%nat0_fast)
+      = unsigned_value (convert.from.nat0.fast &m + convert.from.nat0.fast &n).
   {
     leibniz
       (reinterpretation.reduction (&m + &n)%nat0_fast),
-      (reinterpretation.addition (convert.from.b0 &m) (convert.from.b0 &n)),
+      (reinterpretation.addition (convert.from.nat0.fast &m) (convert.from.nat0.fast &n)),
       (reinterpretation.reduction &m),
       (reinterpretation.reduction &n),
       (Nat0.Fast.modulo.sum.left.absorption
@@ -943,11 +953,11 @@ Qed.
 End reduction. (* reinterpretation.reduction *)
 
 (* reinterpretation.section *)
-Theorem section : forall (x : I16), convert.from.b0 (unsigned_value x) = x.
+Theorem section : forall (x : I16), convert.from.nat0.fast (unsigned_value x) = x.
 Proof.
   intros x.
   lemma facto
-    : unsigned_value (convert.from.b0 (unsigned_value &x)) = unsigned_value &x.
+    : unsigned_value (convert.from.nat0.fast (unsigned_value &x)) = unsigned_value &x.
   {
     leibniz
       (reinterpretation.reduction (unsigned_value &x)),
@@ -979,7 +989,7 @@ Proof.
   match (Nat0.Fast.addition.identity (10 * unsigned_value &x)%nat0_fast)
   with | _ sum end.
   leibniz &appended, (reinterpretation.appending 0 &x) in |- *.
-  simpl Bit.convert.into.b0 in |- *.
+  simpl Bit.convert.into.nat0.fast in |- *.
   leibniz &sum in |- *.
   quod idem est.
 Qed.
@@ -999,7 +1009,7 @@ Lemma step
           | 0%bit => Zero
           | 1%bit => x
           end)
-      = ((unsigned_value x * (10 * h + Bit.convert.into.b0 b))
+      = ((unsigned_value x * (10 * h + Bit.convert.into.nat0.fast b))
           %. modulus)%nat0_fast.
 Proof.
   intros x p h b e.
@@ -1027,7 +1037,7 @@ Proof.
   match &b with | Zero | One end.
   - lemma facto
       : unsigned_value (add (shift.left &p 1%n0) Zero)
-        = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 0))
+        = ((unsigned_value &x * (10 * &h + Bit.convert.into.nat0.fast 0))
             %. modulus)%nat0_fast.
     {
       match (Nat0.Fast.addition.identity (10 * unsigned_value &p)%nat0_fast)
@@ -1042,14 +1052,14 @@ Proof.
         &right,
         &doubled
         in |- *.
-      simpl Bit.convert.into.b0 in |- *.
+      simpl Bit.convert.into.nat0.fast in |- *.
       leibniz &right', &regrouped in |- *.
       quod idem est.
     }
     ipso facto.
   - lemma facto
       : unsigned_value (add (shift.left &p 1%n0) &x)
-        = ((unsigned_value &x * (10 * &h + Bit.convert.into.b0 1))
+        = ((unsigned_value &x * (10 * &h + Bit.convert.into.nat0.fast 1))
             %. modulus)%nat0_fast.
     {
       match (Nat0.Fast.multiplication.identity (unsigned_value &x)) with | _ right end.
@@ -1064,7 +1074,7 @@ Proof.
           (10 * (unsigned_value &x * &h))%nat0_fast (unsigned_value &x)
           modulus)
         in |- *.
-      simpl Bit.convert.into.b0 in |- *.
+      simpl Bit.convert.into.nat0.fast in |- *.
       leibniz &spread, &right, &regrouped in |- *.
       quod idem est.
     }
@@ -1126,7 +1136,7 @@ Proof.
   simpl sign_bit in &e.
   simpl unsigned_value in |- *.
   leibniz &e in |- *.
-  lemma base : (Bit.convert.into.b0 0 < 1)%nat0_fast.
+  lemma base : (Bit.convert.into.nat0.fast 0 < 1)%nat0_fast.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists Nat.Fast.Unity.
@@ -1164,9 +1174,9 @@ Proof.
   simpl sign_bit in &e.
   simpl unsigned_value in |- *.
   leibniz &e in |- *.
-  lemma base : (1 <= Bit.convert.into.b0 1)%nat0_fast.
+  lemma base : (1 <= Bit.convert.into.nat0.fast 1)%nat0_fast.
   {
-    simpl Nat0.Fast.LessThanOrEqualTo, Bit.convert.into.b0 in |- *.
+    simpl Nat0.Fast.LessThanOrEqualTo, Bit.convert.into.nat0.fast in |- *.
     ipso (disjoin (refl 1%nat0_fast), _).
   }
   ipso
@@ -1206,7 +1216,12 @@ Module convert. (* Residue.convert *)
 
 Module into. (* Residue.convert.into *)
 
-Definition b0 := unsigned_value.
+Module nat0. (* Residue.convert.into.nat0 *)
+
+(* Residue.convert.into.nat0.fast *)
+Definition fast := unsigned_value.
+
+End nat0. (* Residue.convert.into.nat0 *)
 
 End into. (* Residue.convert.into *)
 
@@ -1242,41 +1257,41 @@ Module conversion. (* conversion *)
 Lemma difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.b_signed (Bin.Signed.b0_difference a b)
-      = convert.from.b0 a + - convert.from.b0 b.
+      = convert.from.nat0.fast a + - convert.from.nat0.fast b.
 Proof.
   intros a b.
-  let proof e := congru convert.from.b0, (Bin.Signed.difference.specification &a &b).
+  let proof e := congru convert.from.nat0.fast, (Bin.Signed.difference.specification &a &b).
   leibniz
     (reinterpretation.reduction.additivity (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) &b),
     (reinterpretation.reduction.additivity
       (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b))) &a)
     in &e.
   simpl convert.from.b_signed in |- *.
-  let p := convert.from.b0 (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) in &e |- *.
+  let p := convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) in &e |- *.
   let q :=
-    convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b)))
+    convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b)))
     in &e |- *.
-  lemma rewritten : &p = (&q + convert.from.b0 &a) + - convert.from.b0 &b.
+  lemma rewritten : &p = (&q + convert.from.nat0.fast &a) + - convert.from.nat0.fast &b.
   {
-    match (addition.inverse (convert.from.b0 &b)) with | _ cancel end.
+    match (addition.inverse (convert.from.nat0.fast &b)) with | _ cancel end.
     match (addition.identity &p) with | _ unit end.
     leibniz
       <- &e,
-      (addition.associativity &p (convert.from.b0 &b) (- convert.from.b0 &b)),
+      (addition.associativity &p (convert.from.nat0.fast &b) (- convert.from.nat0.fast &b)),
       &cancel,
       &unit
       in |- *.
     quod idem est.
   }
   match (addition.inverse &q) with | _ cancel end.
-  match (addition.identity (- convert.from.b0 &b)) with | _ unit end.
+  match (addition.identity (- convert.from.nat0.fast &b)) with | _ unit end.
   leibniz
     &rewritten,
-    (addition.commutativity &q (convert.from.b0 &a)),
-    (addition.associativity (convert.from.b0 &a) &q (- convert.from.b0 &b)),
-    (addition.commutativity &q (- convert.from.b0 &b)),
-    (addition.associativity (convert.from.b0 &a) (- convert.from.b0 &b + &q) (- &q)),
-    (addition.associativity (- convert.from.b0 &b) &q (- &q)),
+    (addition.commutativity &q (convert.from.nat0.fast &a)),
+    (addition.associativity (convert.from.nat0.fast &a) &q (- convert.from.nat0.fast &b)),
+    (addition.commutativity &q (- convert.from.nat0.fast &b)),
+    (addition.associativity (convert.from.nat0.fast &a) (- convert.from.nat0.fast &b + &q) (- &q)),
+    (addition.associativity (- convert.from.nat0.fast &b) &q (- &q)),
     &cancel,
     &unit
     in |- *.
@@ -1288,23 +1303,23 @@ Theorem section : forall (x : I16), convert.from.b_signed (convert.into.b_signed
 Proof.
   intros x.
   lemma vanishing
-    : convert.from.b0 (modulus * Bit.convert.into.b0 (sign_bit &x))%nat0_fast = Zero.
+    : convert.from.nat0.fast (modulus * Bit.convert.into.nat0.fast (sign_bit &x))%nat0_fast = Zero.
   {
     lemma facto
       : unsigned_value
-          (convert.from.b0 (modulus * Bit.convert.into.b0 (sign_bit &x))%nat0_fast)
+          (convert.from.nat0.fast (modulus * Bit.convert.into.nat0.fast (sign_bit &x))%nat0_fast)
         = unsigned_value Zero.
     {
       leibniz
-        (reinterpretation.reduction (modulus * Bit.convert.into.b0 (sign_bit &x))%nat0_fast),
+        (reinterpretation.reduction (modulus * Bit.convert.into.nat0.fast (sign_bit &x))%nat0_fast),
         reinterpretation.zero
         in |- *.
       match (sign_bit &x) with | Zero | One end.
-      - simpl Bit.convert.into.b0, Nat0.Fast.modulo, Nat0.Fast.div, Product.second
+      - simpl Bit.convert.into.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second
           in |- *.
         simpl in |- *.
         quod idem est.
-      - simpl Bit.convert.into.b0, Nat0.Fast.modulo, Nat0.Fast.div, Product.second
+      - simpl Bit.convert.into.nat0.fast, Nat0.Fast.modulo, Nat0.Fast.div, Product.second
           in |- *.
         simpl in |- *.
         quod idem est.
@@ -1321,7 +1336,7 @@ Proof.
   simpl convert.into.b_signed in |- *.
   leibniz
     (conversion.difference
-      (unsigned_value &x) (modulus * Bit.convert.into.b0 (sign_bit &x))%nat0_fast),
+      (unsigned_value &x) (modulus * Bit.convert.into.nat0.fast (sign_bit &x))%nat0_fast),
     (reinterpretation.section &x),
     &vanishing,
     &unsigned,
@@ -1345,9 +1360,9 @@ Qed.
 Lemma sign
   : forall (x : I16) (y : I16),
       (pi_1 (add_with_overflow x y))%prod = 0%bit ->
-      (Bit.convert.into.b0 (sign_bit x) + Bit.convert.into.b0 (sign_bit y)
-        = Bit.convert.into.b0 (pi_1 (add_with_carry 0 x y))%prod
-          + Bit.convert.into.b0 (sign_bit (x + y)%i16))%nat0_fast.
+      (Bit.convert.into.nat0.fast (sign_bit x) + Bit.convert.into.nat0.fast (sign_bit y)
+        = Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 x y))%prod
+          + Bit.convert.into.nat0.fast (sign_bit (x + y)%i16))%nat0_fast.
 Proof.
   intros x y o.
   match &x with | introduction xb1 xb0 end.
@@ -1370,24 +1385,24 @@ Proof.
   let proof t := conversion.sign &x &y &o.
   let proof a
     : (unsigned_value &x + unsigned_value &y
-        = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod
+        = modulus * Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod
           + unsigned_value (&x + &y)%i16)%nat0_fast
     := reinterpretation.carry 0 &x &y.
   lemma balance
     : (unsigned_value (&x + &y)%i16
-        + (modulus * Bit.convert.into.b0 (sign_bit &x)
-          + modulus * Bit.convert.into.b0 (sign_bit &y))
+        + (modulus * Bit.convert.into.nat0.fast (sign_bit &x)
+          + modulus * Bit.convert.into.nat0.fast (sign_bit &y))
         = (unsigned_value &x + unsigned_value &y)
-          + modulus * Bit.convert.into.b0 (sign_bit (&x + &y)%i16))%nat0_fast.
+          + modulus * Bit.convert.into.nat0.fast (sign_bit (&x + &y)%i16))%nat0_fast.
   {
     match (Nat0.Fast.multiplication.distributivity.over.addition
             modulus
-            (Bit.convert.into.b0 (sign_bit &x)) (Bit.convert.into.b0 (sign_bit &y)))
+            (Bit.convert.into.nat0.fast (sign_bit &x)) (Bit.convert.into.nat0.fast (sign_bit &y)))
     with | signs _ end.
     match (Nat0.Fast.multiplication.distributivity.over.addition
             modulus
-            (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
-            (Bit.convert.into.b0 (sign_bit (&x + &y)%i16)))
+            (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
+            (Bit.convert.into.nat0.fast (sign_bit (&x + &y)%i16)))
     with | carries _ end.
     leibniz
       <- &signs,
@@ -1396,12 +1411,12 @@ Proof.
       <- (Nat0.Fast.addition.associativity
         (unsigned_value (&x + &y)%i16)
         (modulus
-          * Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)%nat0_fast
-        (modulus * Bit.convert.into.b0 (sign_bit (&x + &y)%i16))%nat0_fast),
+          * Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)%nat0_fast
+        (modulus * Bit.convert.into.nat0.fast (sign_bit (&x + &y)%i16))%nat0_fast),
       (Nat0.Fast.addition.commutativity
         (unsigned_value (&x + &y)%i16)
         (modulus
-          * Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)%nat0_fast),
+          * Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)%nat0_fast),
       &a
       in |- *.
     quod idem est.
@@ -1409,8 +1424,8 @@ Proof.
   simpl convert.into.b_signed in |- *.
   leibniz
     (Bin.Signed.difference.additivity
-      (unsigned_value &x) (modulus * Bit.convert.into.b0 (sign_bit &x))%nat0_fast
-      (unsigned_value &y) (modulus * Bit.convert.into.b0 (sign_bit &y))%nat0_fast)
+      (unsigned_value &x) (modulus * Bit.convert.into.nat0.fast (sign_bit &x))%nat0_fast
+      (unsigned_value &y) (modulus * Bit.convert.into.nat0.fast (sign_bit &y))%nat0_fast)
     in |- *.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
@@ -1432,7 +1447,7 @@ Theorem halving
           * shift.right
             (I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
               (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
-          + Bit.convert.into.b0 x0)%b_signed.
+          + Bit.convert.into.nat0.fast x0)%b_signed.
 Proof.
   intros x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0.
   lemma shifted
@@ -1449,19 +1464,19 @@ Proof.
     : (10 * unsigned_value
               (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
                 (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
-        + Bit.convert.into.b0 &x0
-        = Bit.convert.into.b0 &x15 * modulus
+        + Bit.convert.into.nat0.fast &x0
+        = Bit.convert.into.nat0.fast &x15 * modulus
           + unsigned_value
               (I16.introduction
                 (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                   (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))%nat0_fast.
   {
     lemma top
-      : (Bit.convert.into.b0 &x15 = Bit.convert.into.b0 &x15 * 1 + 0)%nat0_fast.
+      : (Bit.convert.into.nat0.fast &x15 = Bit.convert.into.nat0.fast &x15 * 1 + 0)%nat0_fast.
     {
-      match (Nat0.Fast.addition.identity (Bit.convert.into.b0 &x15 * 1)%nat0_fast)
+      match (Nat0.Fast.addition.identity (Bit.convert.into.nat0.fast &x15 * 1)%nat0_fast)
       with | _ sum end.
-      match (Nat0.Fast.multiplication.identity (Bit.convert.into.b0 &x15))
+      match (Nat0.Fast.multiplication.identity (Bit.convert.into.nat0.fast &x15))
       with | _ product end.
       leibniz &sum, &product in |- *.
       quod idem est.
@@ -1522,7 +1537,7 @@ Proof.
   }
   lemma embedding
     : forall (n : Nat0.Fast),
-        Bin.Signed.convert.from.b0 n = Bin.Signed.b0_difference n 0%nat0_fast.
+        Bin.Signed.convert.from.nat0.fast n = Bin.Signed.b0_difference n 0%nat0_fast.
   {
     intros n.
     match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -1531,19 +1546,19 @@ Proof.
     : (unsigned_value
         (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
           (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-        + (modulus * Bit.convert.into.b0 &x15 + modulus * Bit.convert.into.b0 &x15 + 0)
+        + (modulus * Bit.convert.into.nat0.fast &x15 + modulus * Bit.convert.into.nat0.fast &x15 + 0)
         = (unsigned_value
             (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
               (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
           + unsigned_value
               (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
                 (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1))
-          + Bit.convert.into.b0 &x0)
-          + modulus * Bit.convert.into.b0 &x15)%nat0_fast.
+          + Bit.convert.into.nat0.fast &x0)
+          + modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast.
   {
     match (Nat0.Fast.addition.identity
-            (modulus * Bit.convert.into.b0 &x15
-              + modulus * Bit.convert.into.b0 &x15)%nat0_fast)
+            (modulus * Bit.convert.into.nat0.fast &x15
+              + modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast)
     with | _ unit end.
     leibniz
       &unit,
@@ -1553,9 +1568,9 @@ Proof.
             (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))),
       &split,
       (Nat0.Fast.multiplication.commutativity
-        (Bit.convert.into.b0 &x15) modulus),
+        (Bit.convert.into.nat0.fast &x15) modulus),
       (Nat0.Fast.addition.commutativity
-        (modulus * Bit.convert.into.b0 &x15)%nat0_fast
+        (modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast
         (unsigned_value
           (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
             (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))),
@@ -1563,8 +1578,8 @@ Proof.
         (unsigned_value
           (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
             (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
-        (modulus * Bit.convert.into.b0 &x15)%nat0_fast
-        (modulus * Bit.convert.into.b0 &x15)%nat0_fast)
+        (modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast
+        (modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast)
       in |- *.
     quod idem est.
   }
@@ -1576,17 +1591,17 @@ Proof.
         (unsigned_value
           (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
             (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
-        (modulus * Bit.convert.into.b0 &x15)%nat0_fast)),
+        (modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast)),
     (Bin.Signed.difference.additivity
       (unsigned_value
         (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
           (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
-      (modulus * Bit.convert.into.b0 &x15)%nat0_fast
+      (modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast
       (unsigned_value
         (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
           (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
-      (modulus * Bit.convert.into.b0 &x15)%nat0_fast),
-    (&embedding (Bit.convert.into.b0 &x0)),
+      (modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast),
+    (&embedding (Bit.convert.into.nat0.fast &x0)),
     (Bin.Signed.difference.additivity
       (unsigned_value
         (I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
@@ -1595,9 +1610,9 @@ Proof.
             (I16.introduction
               (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
                 (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))%nat0_fast
-      (modulus * Bit.convert.into.b0 &x15
-        + modulus * Bit.convert.into.b0 &x15)%nat0_fast
-      (Bit.convert.into.b0 &x0) 0%nat0_fast)
+      (modulus * Bit.convert.into.nat0.fast &x15
+        + modulus * Bit.convert.into.nat0.fast &x15)%nat0_fast
+      (Bit.convert.into.nat0.fast &x0) 0%nat0_fast)
     in |- *.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
@@ -1608,48 +1623,48 @@ Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.nonnegative *)
 Lemma nonnegative
-  : forall (n : Nat0.Fast), convert.from.b_signed (Bin.Signed.convert.from.b0 n) = convert.from.b0 n.
+  : forall (n : Nat0.Fast), convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
 Proof.
   intros n.
-  lemma nothing : - convert.from.b0 Nat0.Fast.Zero = Zero.
+  lemma nothing : - convert.from.nat0.fast Nat0.Fast.Zero = Zero.
   {
-    simpl convert.from.b0 in |- *.
+    simpl convert.from.nat0.fast in |- *.
     match (addition.inverse Zero) with | _ right end.
     match (addition.identity (- Zero)) with | left _ end.
     ipso (trans (symm &left), &right).
   }
   match &n with | Zero | Positive p end.
-  - simpl Bin.Signed.convert.from.b0, convert.from.b_signed in |- *.
+  - simpl Bin.Signed.convert.from.nat0.fast, convert.from.b_signed in |- *.
     simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
     leibniz &nothing in |- *.
-    match (addition.identity (convert.from.b0 Nat0.Fast.Zero)) with | _ right end.
+    match (addition.identity (convert.from.nat0.fast Nat0.Fast.Zero)) with | _ right end.
     ipso &right.
-  - simpl Bin.Signed.convert.from.b0, convert.from.b_signed in |- *.
+  - simpl Bin.Signed.convert.from.nat0.fast, convert.from.b_signed in |- *.
     simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
     leibniz &nothing in |- *.
-    match (addition.identity (convert.from.b0 (Nat0.Fast.Positive &p))) with
+    match (addition.identity (convert.from.nat0.fast (Nat0.Fast.Positive &p))) with
     | _ right end.
     ipso &right.
 Qed.
 
 (* conversion.signed_bin.negative *)
-Lemma negative : forall (p : Nat.Fast), convert.from.b_signed (Bin.Signed.Negative p) = - convert.from.b p.
+Lemma negative : forall (p : Nat.Fast), convert.from.b_signed (Bin.Signed.Negative p) = - convert.from.nat.fast p.
 Proof.
   intros p.
   simpl convert.from.b_signed in |- *.
   simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
-  lemma nothing : convert.from.b0 Nat0.Fast.Zero = Zero.
+  lemma nothing : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
   {
-    simpl convert.from.b0 in |- *.
+    simpl convert.from.nat0.fast in |- *.
     quod idem est.
   }
-  lemma unfolded : convert.from.b0 (Nat0.Fast.Positive &p) = convert.from.b &p.
+  lemma unfolded : convert.from.nat0.fast (Nat0.Fast.Positive &p) = convert.from.nat.fast &p.
   {
-    simpl convert.from.b0 in |- *.
+    simpl convert.from.nat0.fast in |- *.
     quod idem est.
   }
   leibniz &nothing, &unfolded in |- *.
-  match (addition.identity (- convert.from.b &p)) with | left _ end.
+  match (addition.identity (- convert.from.nat.fast &p)) with | left _ end.
   ipso &left.
 Qed.
 
@@ -1665,9 +1680,9 @@ Proof.
   intros x p e.
   simpl convert.into.b_signed in &e.
   match (sign_bit &x) with | Zero | One end |- s.
-  - lemma scaled : (modulus * Bit.convert.into.b0 0 = 0)%nat0_fast.
+  - lemma scaled : (modulus * Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
     {
-      simpl modulus, Bit.convert.into.b0 in |- *.
+      simpl modulus, Bit.convert.into.nat0.fast in |- *.
       simpl in |- *.
       quod idem est.
     }
@@ -1681,7 +1696,7 @@ Proof.
       simpl Bin.Signed.ramp in &g.
       leibniz &g in &small.
       ipso &small.
-  - lemma whole : (modulus * Bit.convert.into.b0 1 = modulus)%nat0_fast.
+  - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
       simpl modulus in |- *.
       simpl in |- *.
@@ -1710,9 +1725,9 @@ Proof.
   intros x p e.
   simpl convert.into.b_signed in &e.
   match (sign_bit &x) with | Zero | One end |- s.
-  - lemma scaled : (modulus * Bit.convert.into.b0 0 = 0)%nat0_fast.
+  - lemma scaled : (modulus * Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
     {
-      simpl modulus, Bit.convert.into.b0 in |- *.
+      simpl modulus, Bit.convert.into.nat0.fast in |- *.
       simpl in |- *.
       quod idem est.
     }
@@ -1722,7 +1737,7 @@ Proof.
       ex &e quodlibet.
     + simpl Bin.Signed.b0_difference in &e.
       ex &e quodlibet.
-  - lemma whole : (modulus * Bit.convert.into.b0 1 = modulus)%nat0_fast.
+  - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
       simpl modulus in |- *.
       simpl in |- *.
@@ -1769,7 +1784,7 @@ Module retraction. (* conversion.retraction *)
 Theorem nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000)%nat0_fast
-      -> convert.into.b_signed (convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n.
+      -> convert.into.b_signed (convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n.
 Proof.
   intros n h.
   lemma half : (1000000000000000 < modulus)%nat0_fast.
@@ -1781,7 +1796,7 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  lemma value : unsigned_value (convert.from.b0 &n) = &n.
+  lemma value : unsigned_value (convert.from.nat0.fast &n) = &n.
   {
     leibniz
       (reinterpretation.reduction &n),
@@ -1789,9 +1804,9 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma sign : sign_bit (convert.from.b0 &n) = 0%bit.
+  lemma sign : sign_bit (convert.from.nat0.fast &n) = 0%bit.
   {
-    match (sign_bit (convert.from.b0 &n)) with | Zero | One end |- s.
+    match (sign_bit (convert.from.nat0.fast &n)) with | Zero | One end |- s.
     - quod idem est.
     - let proof big := reinterpretation.sign.set _ &s.
       leibniz &value in &big.
@@ -1843,11 +1858,11 @@ Proof.
     leibniz (Nat0.Fast.addition.commutativity k p) in |- *.
     ipso &ek.
   }
-  lemma valuek : unsigned_value (convert.from.b &k) = k.
+  lemma valuek : unsigned_value (convert.from.nat.fast &k) = k.
   {
-    lemma through : convert.from.b &k = convert.from.b0 k.
+    lemma through : convert.from.nat.fast &k = convert.from.nat0.fast k.
     {
-      simpl convert.from.b0 in |- *.
+      simpl convert.from.nat0.fast in |- *.
       quod idem est.
     }
     leibniz
@@ -1855,11 +1870,11 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma valuep : unsigned_value (convert.from.b &p) = p.
+  lemma valuep : unsigned_value (convert.from.nat.fast &p) = p.
   {
-    lemma through : convert.from.b &p = convert.from.b0 p.
+    lemma through : convert.from.nat.fast &p = convert.from.nat0.fast p.
     {
-      simpl convert.from.b0 in |- *.
+      simpl convert.from.nat0.fast in |- *.
       quod idem est.
     }
     leibniz
@@ -1867,12 +1882,12 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma sum : convert.from.b &k + convert.from.b &p = Zero.
+  lemma sum : convert.from.nat.fast &k + convert.from.nat.fast &p = Zero.
   {
-    lemma facto : unsigned_value (convert.from.b &k + convert.from.b &p) = unsigned_value Zero.
+    lemma facto : unsigned_value (convert.from.nat.fast &k + convert.from.nat.fast &p) = unsigned_value Zero.
     {
       leibniz
-        (reinterpretation.addition (convert.from.b &k) (convert.from.b &p)),
+        (reinterpretation.addition (convert.from.nat.fast &k) (convert.from.nat.fast &p)),
         &valuek, &valuep, reinterpretation.zero,
         (Nat0.Fast.addition.commutativity k p),
         &ek
@@ -1884,15 +1899,15 @@ Proof.
     }
     ipso (reinterpretation.injectivity &facto).
   }
-  lemma complement : - convert.from.b &p = convert.from.b &k.
+  lemma complement : - convert.from.nat.fast &p = convert.from.nat.fast &k.
   {
-    match (addition.identity (- convert.from.b &p)) with | left _ end.
-    match (addition.inverse (convert.from.b &p)) with | _ right end.
-    match (addition.identity (convert.from.b &k)) with | _ right' end.
+    match (addition.identity (- convert.from.nat.fast &p)) with | left _ end.
+    match (addition.inverse (convert.from.nat.fast &p)) with | _ right end.
+    match (addition.identity (convert.from.nat.fast &k)) with | _ right' end.
     leibniz
       <- &left,
       <- &sum,
-      (addition.associativity (convert.from.b &k) (convert.from.b &p) (- convert.from.b &p)),
+      (addition.associativity (convert.from.nat.fast &k) (convert.from.nat.fast &p) (- convert.from.nat.fast &p)),
       &right,
       &right'
       in |- *.
@@ -1906,9 +1921,9 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  lemma sign : sign_bit (convert.from.b &k) = 1%bit.
+  lemma sign : sign_bit (convert.from.nat.fast &k) = 1%bit.
   {
-    match (sign_bit (convert.from.b &k)) with | Zero | One end |- s.
+    match (sign_bit (convert.from.nat.fast &k)) with | Zero | One end |- s.
     - let proof small := reinterpretation.sign.clear _ &s.
       leibniz &valuek in &small.
       let proof total := Nat0.Fast.addition.order.strict.monotonicity _ _ _ _ &h &small.
@@ -1916,7 +1931,7 @@ Proof.
       ex (Nat0.Fast.order.strict.irreflexivity _ &total) quodlibet.
     - quod idem est.
   }
-  lemma whole : (modulus * Bit.convert.into.b0 1 = modulus)%nat0_fast.
+  lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
   {
     simpl modulus in |- *.
     simpl in |- *.
@@ -1954,7 +1969,7 @@ Proof.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl Bin.Signed.convert.from.b0 in &r.
+    simpl Bin.Signed.convert.from.nat0.fast in &r.
     ipso &r.
   }
   lemma fits : convert.into.b_signed (convert.from.b_signed (x /. &d)%b_signed) = (x /. &d)%b_signed.
@@ -1964,9 +1979,9 @@ Proof.
       let proof b := Nat0.Fast.division.quotient.boundedness p &d.
       simpl Bin.Signed.divide in |- *.
       match ((p /. &d)%nat0_fast) with | Zero | Positive q end |- f.
-      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
+      + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
         ipso &origin.
-      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
+      + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
         lemma bounded : (q <= 1000000000000000)%nat0_fast.
         {
           match &r with | same | smaller end.
@@ -2010,7 +2025,7 @@ Proof.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl Bin.Signed.convert.from.b0 in &r.
+    simpl Bin.Signed.convert.from.nat0.fast in &r.
     ipso &r.
   }
   lemma fits : convert.into.b_signed (convert.from.b_signed (Bin.Signed.negate (x /. &d)%b_signed)) = Bin.Signed.negate (x /. &d)%b_signed.
@@ -2021,8 +2036,8 @@ Proof.
       {
         match &r with | same | smaller end.
         - match &d with | Unity | AppendZero d' | AppendOne d' end.
-          + let proof g := congru Nat0.Fast.convert.into.b, &same.
-            simpl Nat0.Fast.convert.into.b in &g.
+          + let proof g := congru Nat0.Fast.convert.into.nat.fast, &same.
+            simpl Nat0.Fast.convert.into.nat.fast in &g.
             let proof k := Option.some.injectivity &g.
             leibniz &k in &h.
             ex
@@ -2050,7 +2065,7 @@ Proof.
               (Nat0.Fast.division.quotient.boundedness p &d) &smaller).
       }
       simpl Bin.Signed.divide in |- *.
-      leibniz (Bin.Signed.negation.involution (Bin.Signed.convert.from.b0 (p /. &d)%nat0_fast)) in |- *.
+      leibniz (Bin.Signed.negation.involution (Bin.Signed.convert.from.nat0.fast (p /. &d)%nat0_fast)) in |- *.
       ipso (conversion.retraction.nonnegative (p /. &d)%nat0_fast &below).
     - simpl Bin.Signed.divide, Bin.Signed.negate in |- *.
       ipso &origin.
@@ -2058,9 +2073,9 @@ Proof.
       let proof b := Nat0.Fast.division.quotient.boundedness p &d.
       simpl Bin.Signed.divide in |- *.
       match ((p /. &d)%nat0_fast) with | Zero | Positive q end |- f.
-      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
+      + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
         ipso &origin.
-      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
+      + simpl Bin.Signed.convert.from.nat0.fast, Bin.Signed.negate in |- *.
         lemma bounded : (q <= 1000000000000000)%nat0_fast.
         {
           simpl Nat0.Fast.LessThanOrEqualTo in |- *.
@@ -2126,7 +2141,12 @@ End into. (* Width.convert.into *)
 Module from. (* Width.convert.from *)
 
 Definition b_signed := convert.from.b_signed.
-Definition b0 := convert.from.b0.
+Module nat0. (* Width.convert.from.nat0 *)
+
+(* Width.convert.from.nat0.fast *)
+Definition fast := convert.from.nat0.fast.
+
+End nat0. (* Width.convert.from.nat0 *)
 
 End from. (* Width.convert.from *)
 
@@ -2198,7 +2218,7 @@ Theorem specification
   : forall (x : T),
       convert.into.b_signed x
       = Bin.Signed.b0_difference (unsigned_value x)
-          (Nat0.Fast.Positive modulus * Bit.convert.into.b0 (sign_bit x))%nat0_fast.
+          (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast (sign_bit x))%nat0_fast.
 Proof.
   intro x.
   ipso (refl (convert.into.b_signed &x)).
@@ -2211,8 +2231,8 @@ Module backward. (* Width.conversion.backward *)
 Theorem specification
   : forall (z : Bin.Signed),
       convert.from.b_signed z
-      = add (convert.from.b0 (Bin.Signed.ramp z))
-          (negate (convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate z)))).
+      = add (convert.from.nat0.fast (Bin.Signed.ramp z))
+          (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 Proof.
   intro z.
   ipso (refl (convert.from.b_signed &z)).
@@ -2247,7 +2267,7 @@ Module reduction. (* Width.reinterpretation.reduction *)
 
 Definition additivity := I16.reinterpretation.reduction.additivity.
 
-Theorem zero : convert.from.b0 Nat0.Fast.Zero = Zero.
+Theorem zero : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 Proof.
   ipso (refl Zero).
 Qed.

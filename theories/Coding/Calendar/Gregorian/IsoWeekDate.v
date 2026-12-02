@@ -47,7 +47,7 @@ Definition january_4th := fun (y : Year) . Date.introduction y Month.January 4 I
 (* [Year -> Days] *)
 Definition week_one_start := fun (y : Year) .
   let n := Date.day_number (january_4th y) in
-  Nat0.Fast.saturating_sub n (Weekday.convert.into.b0 (Date.weekday_of_day_number n)).
+  Nat0.Fast.saturating_sub n (Weekday.convert.into.nat0.fast (Date.weekday_of_day_number n)).
 
 (* The weeks from the start of week 1 of [y] to that of [y + 1]. *)
 (* [Year -> Nat0.Fast] *)
@@ -160,7 +160,7 @@ Qed.
 Theorem weekday
   : forall (y : Year),
       Date.day_number (january_4th y) %. Weekday.days_in_week
-      = Weekday.convert.into.b0
+      = Weekday.convert.into.nat0.fast
           (Weekday.next (Weekday.next (Weekday.next
             (Date.weekday_of_day_number (Date.days_before_year y))))).
 Proof.
@@ -200,7 +200,7 @@ Proof.
   intro y.
   lemma facto
     : Nat0.Fast.saturating_sub (Date.day_number (january_4th y))
-        (Weekday.convert.into.b0 (Date.weekday_of_day_number (Date.day_number (january_4th y))))
+        (Weekday.convert.into.nat0.fast (Date.weekday_of_day_number (Date.day_number (january_4th y))))
       = (Date.day_number (january_4th y) /. Weekday.days_in_week) * Weekday.days_in_week.
   {
     leibniz (Date.weekday.specification (Date.day_number (january_4th &y))) in |- *.
@@ -437,7 +437,7 @@ Proof.
   {
     simpl (~ _) in |- *.
     intro e.
-    let proof f := Option.some.injectivity (congru Nat0.Fast.convert.into.b, &e).
+    let proof f := Option.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e).
     ex &f quodlibet.
   }
   let proof weekday := january.weekday &y.
@@ -670,12 +670,12 @@ Theorem boundedness
   : forall (k : Nat0.Fast),
       let y :=
         Date.year
-          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
+          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
       /\ k < Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week.
 Proof.
   intros k y.
-  lemma thursday : Weekday.convert.into.b0 Weekday.Thursday = 3.
+  lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3.
   {
     ipso (Identity.reflexivity _).
   }
@@ -691,11 +691,11 @@ Proof.
     quod idem est.
   }
   match (Date.number.boundedness
-          (Date.convert.from.day_number (&k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)))
+          (Date.convert.from.day_number (&k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)))
     with | low high end.
   let &y in &low, &high.
   leibniz
-    (Date.number.retraction (&k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)),
+    (Date.number.retraction (&k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)),
     &thursday
     in &low, &high.
   divide et impera.
@@ -778,12 +778,12 @@ Theorem location
   : forall (y : Year) (k : Nat0.Fast),
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
       -> k < Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
-      -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
-        /\ k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
+      -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday
+        /\ k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday
             < Date.days_before_year (y + 1)%nat_fast.
 Proof.
   intros y k lower upper.
-  lemma thursday : Weekday.convert.into.b0 Weekday.Thursday = 3.
+  lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3.
   {
     ipso (Identity.reflexivity _).
   }
@@ -901,7 +901,7 @@ Theorem validity
   : forall (k : Nat0.Fast),
       let y :=
         Date.year
-          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
+          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
       Assert
         (is_valid y
           (Nat0.Fast.successor
@@ -949,7 +949,7 @@ Module into. (* convert.into *)
 Definition date := fun (x : IsoWeekDate) .
   Date.convert.from.day_number
     (week_one_start (year x) + Nat0.Fast.saturating_sub (week x) 1 * Weekday.days_in_week
-      + Weekday.convert.into.b0 (weekday x)).
+      + Weekday.convert.into.nat0.fast (weekday x)).
 
 End into. (* convert.into *)
 
@@ -964,7 +964,7 @@ Module from. (* convert.from *)
 Definition date := fun (d : Date) .
   let k := Date.day_number d /. Weekday.days_in_week in
   let y :=
-    Date.year (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
+    Date.year (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
   IsoWeekDate.introduction y
     (Nat0.Fast.successor (Nat0.Fast.saturating_sub k (Date.day_number (january_4th y) /. Weekday.days_in_week)))
     (Date.weekday d) (week.validity k).
@@ -1018,7 +1018,7 @@ Proof.
     : let k := Date.day_number d /. Weekday.days_in_week in
       let y :=
         Date.year
-          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
+          (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
       Date.convert.from.day_number
         (week_one_start y
           + Nat0.Fast.saturating_sub
@@ -1026,7 +1026,7 @@ Proof.
                 (Nat0.Fast.saturating_sub k (Date.day_number (january_4th y) /. Weekday.days_in_week)))
             1
             * Weekday.days_in_week
-          + Weekday.convert.into.b0 (Date.weekday d))
+          + Weekday.convert.into.nat0.fast (Date.weekday d))
       = d.
   {
     intros k y.
@@ -1064,11 +1064,11 @@ Theorem section : forall (x : IsoWeekDate), convert.from.date (convert.into.date
 Proof.
   intro x.
   match &x with | introduction y w d p end.
-  lemma place : Weekday.convert.into.b0 d < Weekday.days_in_week.
+  lemma place : Weekday.convert.into.nat0.fast d < Weekday.days_in_week.
   {
-    match (Nat0.Fast.comparison.specification (Weekday.convert.into.b0 &d) Weekday.days_in_week)
+    match (Nat0.Fast.comparison.specification (Weekday.convert.into.nat0.fast &d) Weekday.days_in_week)
       with | strict _ end.
-    lemma facto : Nat0.Fast.compare (Weekday.convert.into.b0 d) Weekday.days_in_week = Comparison.Less.
+    lemma facto : Nat0.Fast.compare (Weekday.convert.into.nat0.fast d) Weekday.days_in_week = Comparison.Less.
     {
       match &d with
       | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -1092,17 +1092,17 @@ Proof.
   let X := IsoWeekDate.introduction y w d p in |- *.
   lemma retracted
     : Date.day_number (convert.into.date X)
-      = week_one_start y + Nat0.Fast.saturating_sub w 1 * Weekday.days_in_week + Weekday.convert.into.b0 d.
+      = week_one_start y + Nat0.Fast.saturating_sub w 1 * Weekday.days_in_week + Weekday.convert.into.nat0.fast d.
   {
     ipso (Date.number.retraction
             (week_one_start &y + Nat0.Fast.saturating_sub w 1 * Weekday.days_in_week
-              + Weekday.convert.into.b0 &d)).
+              + Weekday.convert.into.nat0.fast &d)).
   }
   lemma spread
-    : week_one_start y + Nat0.Fast.saturating_sub w 1 * Weekday.days_in_week + Weekday.convert.into.b0 d
+    : week_one_start y + Nat0.Fast.saturating_sub w 1 * Weekday.days_in_week + Weekday.convert.into.nat0.fast d
       = (Date.day_number (january_4th y) /. Weekday.days_in_week + Nat0.Fast.saturating_sub w 1)
           * Weekday.days_in_week
-        + Weekday.convert.into.b0 d.
+        + Weekday.convert.into.nat0.fast d.
   {
     leibniz (start.decomposition &y) in |- *.
     match (Nat0.Fast.multiplication.distributivity.over.addition
@@ -1115,10 +1115,10 @@ Proof.
   match (Nat0.Fast.division.uniqueness
           ((Date.day_number (january_4th &y) /. Weekday.days_in_week + Nat0.Fast.saturating_sub w 1)
               * Weekday.days_in_week
-            + Weekday.convert.into.b0 &d)
+            + Weekday.convert.into.nat0.fast &d)
           Weekday.days_in_week
           (Date.day_number (january_4th &y) /. Weekday.days_in_week + Nat0.Fast.saturating_sub w 1)
-          (Weekday.convert.into.b0 &d)
+          (Weekday.convert.into.nat0.fast &d)
           (conjoin (Identity.reflexivity _), &place))
     with | quotient remainder end.
   leibniz <- &spread in &quotient, &remainder.
@@ -1163,13 +1163,13 @@ Proof.
           (Date.convert.from.day_number
               ((Date.day_number (january_4th &y) /. Weekday.days_in_week + Nat0.Fast.saturating_sub w 1)
                 * Weekday.days_in_week
-                + Weekday.convert.into.b0 Weekday.Thursday)))
+                + Weekday.convert.into.nat0.fast Weekday.Thursday)))
     with | own_low own_high end.
   leibniz
     (Date.number.retraction
       ((Date.day_number (january_4th &y) /. Weekday.days_in_week + Nat0.Fast.saturating_sub w 1)
           * Weekday.days_in_week
-        + Weekday.convert.into.b0 Weekday.Thursday))
+        + Weekday.convert.into.nat0.fast Weekday.Thursday))
     in &own_low, &own_high.
   let proof found := Date.year.uniqueness &own_low &own_high &low &high.
   lemma same_year : year (convert.from.date (convert.into.date X)) = year X.
@@ -1178,7 +1178,7 @@ Proof.
       : Date.year
           (Date.convert.from.day_number
             ((Date.day_number (convert.into.date X) /. Weekday.days_in_week) * Weekday.days_in_week
-              + Weekday.convert.into.b0 Weekday.Thursday))
+              + Weekday.convert.into.nat0.fast Weekday.Thursday))
         = y.
     {
       leibniz &retracted, &quotient in |- *.
@@ -1198,7 +1198,7 @@ Proof.
                       (Date.convert.from.day_number
                         ((Date.day_number (convert.into.date X) /. Weekday.days_in_week)
                             * Weekday.days_in_week
-                          + Weekday.convert.into.b0 Weekday.Thursday))))
+                          + Weekday.convert.into.nat0.fast Weekday.Thursday))))
               /. Weekday.days_in_week))
         = w.
     {

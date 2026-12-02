@@ -225,14 +225,14 @@ Definition day_number := fun (x : Date) .
  *)
 (* [Date -> Nat0.Fast] *)
 Definition month_number := fun (d : Date) .
-  years_before (year d) * Month.months_in_year + Month.convert.into.b0 (month d).
+  years_before (year d) * Month.months_in_year + Month.convert.into.nat0.fast (month d).
 
 (* The weekday of day number [n], 0001-01-01 being a Monday. The remainder
- * by 7 is below 7, so [Weekday.convert.from.b0] never gives [None] here.
+ * by 7 is below 7, so [Weekday.convert.from.nat0.fast] never gives [None] here.
  *)
 (* [Days -> Weekday] *)
 Definition weekday_of_day_number := fun (n : Days) .
-  match Weekday.convert.from.b0 (n %. Weekday.days_in_week) with
+  match Weekday.convert.from.nat0.fast (n %. Weekday.days_in_week) with
   | Some w => w
   | None   => Weekday.Monday
   end.
@@ -708,7 +708,7 @@ End validity. (* month.validity *)
  *)
 (* month.totality *)
 Theorem totality
-  : forall (n : Nat0.Fast), ~ (Month.convert.from.b0 (n %. Month.months_in_year) = None).
+  : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months_in_year) = None).
 Proof.
   intro n.
   match (Nat0.Fast.division.specification n Month.months_in_year) with | _ below end.
@@ -923,7 +923,7 @@ Proof.
   intro y.
   let proof e :=
     trans (Nat0.Fast.successor.specification (years_before &y)), (year.antecedence.restoration &y).
-  ipso (Option.some.injectivity (congru Nat0.Fast.convert.into.b, &e)).
+  ipso (Option.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e)).
 Qed.
 
 End antecedence. (* year.antecedence *)
@@ -2508,7 +2508,7 @@ Definition day_of_year := fun (y : Year) (d : Day) .
 (* The date of Unix day [u], [None] before 0001-01-01. *)
 (* [Bin.Signed -> Option Date] *)
 Definition unix_day := fun (u : Bin.Signed) .
-  Option.map convert.from.day_number (Bin.Signed.convert.into.b0 (u + Date.day_number unix_epoch)%b_signed).
+  Option.map convert.from.day_number (Bin.Signed.convert.into.nat0.fast (u + Date.day_number unix_epoch)%b_signed).
 
 End from. (* convert.from *)
 
@@ -2564,7 +2564,7 @@ Definition add_months := fun (d : Date) (k : Nat0.Fast) .
   let n := month_number d + k in
   let y := Nat0.Fast.successor (n /. Month.months_in_year) in
   let m :=
-    match Month.convert.from.b0 (n %. Month.months_in_year) with
+    match Month.convert.from.nat0.fast (n %. Month.months_in_year) with
     | Some m => m
     | None   => Month.January
     end in
@@ -3095,7 +3095,7 @@ Module weekday. (* weekday *)
  *)
 (* weekday.totality *)
 Theorem totality
-  : forall (n : Days), ~ (Weekday.convert.from.b0 (n %. Weekday.days_in_week) = None).
+  : forall (n : Days), ~ (Weekday.convert.from.nat0.fast (n %. Weekday.days_in_week) = None).
 Proof.
   intro n.
   match (Nat0.Fast.division.specification n Weekday.days_in_week) with | _ below end.
@@ -3172,11 +3172,11 @@ Qed.
 (* weekday.specification *)
 Theorem specification
   : forall (n : Days),
-      Weekday.convert.into.b0 (weekday_of_day_number n) = n %. Weekday.days_in_week.
+      Weekday.convert.into.nat0.fast (weekday_of_day_number n) = n %. Weekday.days_in_week.
 Proof.
   intro n.
   simpl weekday_of_day_number in |- *.
-  match (Weekday.convert.from.b0 (&n %. Weekday.days_in_week)) with | | w end |- e.
+  match (Weekday.convert.from.nat0.fast (&n %. Weekday.days_in_week)) with | | w end |- e.
   - ex (weekday.totality &n &e) quodlibet.
   - ipso (modus aequans
             (Weekday.conversion.bin0.specification (&n %. Weekday.days_in_week) &w), &e).
@@ -3627,11 +3627,11 @@ Proof.
     : let n := month_number d + k in
       let y := Nat0.Fast.successor (n /. Month.months_in_year) in
       let m :=
-        match Month.convert.from.b0 (n %. Month.months_in_year) with
+        match Month.convert.from.nat0.fast (n %. Month.months_in_year) with
         | Some m => m
         | None   => Month.January
         end in
-      years_before y * Month.months_in_year + Month.convert.into.b0 m = n.
+      years_before y * Month.months_in_year + Month.convert.into.nat0.fast m = n.
   {
     intros n y m.
     lemma restored : years_before y = n /. Month.months_in_year.
@@ -3640,10 +3640,10 @@ Proof.
       leibniz (Nat0.Fast.successor.specification (&n /. Month.months_in_year)) in |- *.
       ipso (Nat0.Fast.subtraction.saturating.inversion.addition (&n /. Month.months_in_year) 1).
     }
-    lemma placed : Month.convert.into.b0 m = n %. Month.months_in_year.
+    lemma placed : Month.convert.into.nat0.fast m = n %. Month.months_in_year.
     {
       simpl &m in |- *.
-      match (Month.convert.from.b0 (&n %. Month.months_in_year)) with | | found end |- e.
+      match (Month.convert.from.nat0.fast (&n %. Month.months_in_year)) with | | found end |- e.
       - ex (month.totality &n &e) quodlibet.
       - ipso (modus aequans
                 (Month.conversion.bin0.specification (&n %. Month.months_in_year) &found), &e).
@@ -3688,9 +3688,9 @@ Proof.
   intro d.
   match &d with | introduction y m n a end.
   let X := Date.introduction y m n a in |- *.
-  lemma bounded : Month.convert.into.b0 m < Month.months_in_year.
+  lemma bounded : Month.convert.into.nat0.fast m < Month.months_in_year.
   {
-    lemma facto : Nat0.Fast.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Less.
+    lemma facto : Nat0.Fast.compare (Month.convert.into.nat0.fast m) Month.months_in_year = Comparison.Less.
     {
       simpl Month.months_in_year, Nat0.Fast.compare, Nat.Fast.compare in |- *.
       match &m with
@@ -3698,22 +3698,22 @@ Proof.
       | July | August | September | October | November | December
       end; simpl in |- *; quod idem est.
     }
-    match (Nat0.Fast.comparison.specification (Month.convert.into.b0 &m) Month.months_in_year)
+    match (Nat0.Fast.comparison.specification (Month.convert.into.nat0.fast &m) Month.months_in_year)
       with | strict _ end.
     ipso (modus aequans &strict, &facto).
   }
   match (Nat0.Fast.division.uniqueness
-          (years_before &y * Month.months_in_year + Month.convert.into.b0 &m) Month.months_in_year
-          (years_before &y) (Month.convert.into.b0 &m)
-          (conjoin (refl (years_before &y * Month.months_in_year + Month.convert.into.b0 &m)), &bounded))
+          (years_before &y * Month.months_in_year + Month.convert.into.nat0.fast &m) Month.months_in_year
+          (years_before &y) (Month.convert.into.nat0.fast &m)
+          (conjoin (refl (years_before &y * Month.months_in_year + Month.convert.into.nat0.fast &m)), &bounded))
     with | quotient remainder end.
-  match (Nat0.Fast.addition.identity (years_before &y * Month.months_in_year + Month.convert.into.b0 &m))
+  match (Nat0.Fast.addition.identity (years_before &y * Month.months_in_year + Month.convert.into.nat0.fast &m))
     with | _ vanishing end.
   lemma same_year : year (add_months X 0%nat0_fast) = year X.
   {
     lemma facto
       : Nat0.Fast.successor
-          ((years_before y * Month.months_in_year + Month.convert.into.b0 m + 0%nat0_fast) /. Month.months_in_year)
+          ((years_before y * Month.months_in_year + Month.convert.into.nat0.fast m + 0%nat0_fast) /. Month.months_in_year)
         = y.
     {
       leibniz &vanishing, &quotient in |- *.
@@ -3725,8 +3725,8 @@ Proof.
   {
     lemma facto
       : match
-          Month.convert.from.b0
-            ((years_before y * Month.months_in_year + Month.convert.into.b0 m + 0%nat0_fast) %. Month.months_in_year)
+          Month.convert.from.nat0.fast
+            ((years_before y * Month.months_in_year + Month.convert.into.nat0.fast m + 0%nat0_fast) %. Month.months_in_year)
         with
         | Some m' => m'
         | None    => Month.January
@@ -3851,9 +3851,9 @@ Proof.
   intros d k.
   match &d with | introduction y m n a end.
   let X := Date.introduction y m n a in |- *.
-  lemma bounded : Month.convert.into.b0 m < Month.months_in_year.
+  lemma bounded : Month.convert.into.nat0.fast m < Month.months_in_year.
   {
-    lemma facto : Nat0.Fast.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Less.
+    lemma facto : Nat0.Fast.compare (Month.convert.into.nat0.fast m) Month.months_in_year = Comparison.Less.
     {
       simpl Month.months_in_year, Nat0.Fast.compare, Nat.Fast.compare in |- *.
       match &m with
@@ -3861,13 +3861,13 @@ Proof.
       | July | August | September | October | November | December
       end; simpl in |- *; quod idem est.
     }
-    match (Nat0.Fast.comparison.specification (Month.convert.into.b0 &m) Month.months_in_year)
+    match (Nat0.Fast.comparison.specification (Month.convert.into.nat0.fast &m) Month.months_in_year)
       with | strict _ end.
     ipso (modus aequans &strict, &facto).
   }
   lemma balanced
-    : (years_before y + k) * Month.months_in_year + Month.convert.into.b0 m
-      = years_before y * Month.months_in_year + Month.convert.into.b0 m + k * Month.months_in_year.
+    : (years_before y + k) * Month.months_in_year + Month.convert.into.nat0.fast m
+      = years_before y * Month.months_in_year + Month.convert.into.nat0.fast m + k * Month.months_in_year.
   {
     match (Nat0.Fast.multiplication.distributivity.over.addition
             Month.months_in_year (years_before &y) &k)
@@ -3875,16 +3875,16 @@ Proof.
     leibniz &distributed in |- *.
     leibniz
       (Nat0.Fast.addition.associativity
-        (years_before &y * Month.months_in_year) (&k * Month.months_in_year) (Month.convert.into.b0 &m)),
-      (Nat0.Fast.addition.commutativity (&k * Month.months_in_year) (Month.convert.into.b0 &m)),
+        (years_before &y * Month.months_in_year) (&k * Month.months_in_year) (Month.convert.into.nat0.fast &m)),
+      (Nat0.Fast.addition.commutativity (&k * Month.months_in_year) (Month.convert.into.nat0.fast &m)),
       <- (Nat0.Fast.addition.associativity
-            (years_before &y * Month.months_in_year) (Month.convert.into.b0 &m) (&k * Month.months_in_year))
+            (years_before &y * Month.months_in_year) (Month.convert.into.nat0.fast &m) (&k * Month.months_in_year))
       in |- *.
     quod idem est.
   }
   match (Nat0.Fast.division.uniqueness
-          (years_before &y * Month.months_in_year + Month.convert.into.b0 &m + &k * Month.months_in_year)
-          Month.months_in_year (years_before &y + &k) (Month.convert.into.b0 &m)
+          (years_before &y * Month.months_in_year + Month.convert.into.nat0.fast &m + &k * Month.months_in_year)
+          Month.months_in_year (years_before &y + &k) (Month.convert.into.nat0.fast &m)
           (conjoin &balanced, &bounded))
     with | quotient remainder end.
   lemma same_year : year (add_years X k) = year (add_months X (k * Month.months_in_year)).
@@ -3892,7 +3892,7 @@ Proof.
     lemma facto
       : Nat0.Fast.successor (years_before y + k)
         = Nat0.Fast.successor
-            ((years_before y * Month.months_in_year + Month.convert.into.b0 m + k * Month.months_in_year)
+            ((years_before y * Month.months_in_year + Month.convert.into.nat0.fast m + k * Month.months_in_year)
               /. Month.months_in_year).
     {
       leibniz &quotient in |- *.
@@ -3905,8 +3905,8 @@ Proof.
     lemma facto
       : m
         = match
-            Month.convert.from.b0
-              ((years_before y * Month.months_in_year + Month.convert.into.b0 m + k * Month.months_in_year)
+            Month.convert.from.nat0.fast
+              ((years_before y * Month.months_in_year + Month.convert.into.nat0.fast m + k * Month.months_in_year)
                 %. Month.months_in_year)
           with
           | Some m' => m'
@@ -4133,7 +4133,7 @@ Module difference. (* difference *)
 (* The days from [x] to [k] days later balance as [k] against none. *)
 (* difference.specification *)
 Theorem specification
-  : forall (x : Date) (k : Days), days_between x (add_days x k) = Bin.Signed.convert.from.b0 k.
+  : forall (x : Date) (k : Days), days_between x (add_days x k) = Bin.Signed.convert.from.nat0.fast k.
 Proof.
   intros x k.
   simpl days_between in |- *.
@@ -4170,7 +4170,7 @@ Proof.
 Qed.
 
 (* Adding the epoch's day number back to the Unix day gives the day number,
- * which [Bin.Signed.convert.into.b0] keeps.
+ * which [Bin.Signed.convert.into.nat0.fast] keeps.
  *)
 (* unix.section *)
 Theorem section : forall (d : Date), convert.from.unix_day (unix_day d) = Some d.
@@ -4211,7 +4211,7 @@ Proof.
   divide et impera.
   -
     simpl convert.from.unix_day in |- *.
-    match (Bin.Signed.convert.into.b0 (&u + day_number unix_epoch)%b_signed) with | | n end |- e.
+    match (Bin.Signed.convert.into.nat0.fast (&u + day_number unix_epoch)%b_signed) with | | n end |- e.
     +
       intro h.
       simpl in &h.
@@ -4242,9 +4242,9 @@ Proof.
       leibniz <- &g in |- *.
       leibniz
         (Bin.Signed.addition.associativity
-          &u (Bin.Signed.convert.from.b0 (day_number unix_epoch))
-          (Bin.Signed.negate (Bin.Signed.convert.from.b0 (day_number unix_epoch)))),
-        (Bin.Signed.addition.right.inverse (Bin.Signed.convert.from.b0 (day_number unix_epoch))),
+          &u (Bin.Signed.convert.from.nat0.fast (day_number unix_epoch))
+          (Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (day_number unix_epoch)))),
+        (Bin.Signed.addition.right.inverse (Bin.Signed.convert.from.nat0.fast (day_number unix_epoch))),
         (Bin.Signed.addition.right.identity &u)
         in |- *.
       quod idem est.

@@ -96,12 +96,17 @@ Definition nat0 := fun (b : Bit) .
   | One  => 1%n0
   end.
 
+Module nat0. (* convert.into.nat0 *)
+
+(* convert.into.nat0.fast *)
 (* [Bit -> Nat0.Fast] *)
-Definition b0 := fun (b : Bit) .
+Definition fast := fun (b : Bit) .
   match b with
   | Zero => 0%nat0_fast
   | One  => 1%nat0_fast
   end.
+
+End nat0. (* convert.into.nat0 *)
 
 (* [Bit -> Literal.Unsigned] *)
 Definition numeral := fun (b : Bit) .
@@ -724,7 +729,7 @@ Qed.
 
 (* conversion.binary.agreement *)
 Theorem agreement
-  : forall (b : Bit), Nat0.Fast.convert.into.nat0 (convert.into.b0 b) = convert.into.nat0 b.
+  : forall (b : Bit), Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast b) = convert.into.nat0 b.
 Proof.
   intros b.
   match &b with | Zero | One end; simpl in |- *; quod idem est.
@@ -732,7 +737,7 @@ Qed.
 
 (* conversion.binary.injectivity *)
 Theorem injectivity
-  : forall {a : Bit} {b : Bit}, convert.into.b0 a = convert.into.b0 b -> a = b.
+  : forall {a : Bit} {b : Bit}, convert.into.nat0.fast a = convert.into.nat0.fast b -> a = b.
 Proof.
   intros a b e.
   match &a with | Zero | One end;
@@ -747,27 +752,27 @@ Qed.
 (* conversion.binary.carry *)
 Theorem carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
-      (convert.into.b0 carry + convert.into.b0 a + convert.into.b0 b
-        = 10 * convert.into.b0 (pi_1 (add_with_carry carry a b))%prod
-          + convert.into.b0 (pi_2 (add_with_carry carry a b))%prod)%nat0_fast.
+      (convert.into.nat0.fast carry + convert.into.nat0.fast a + convert.into.nat0.fast b
+        = 10 * convert.into.nat0.fast (pi_1 (add_with_carry carry a b))%prod
+          + convert.into.nat0.fast (pi_2 (add_with_carry carry a b))%prod)%nat0_fast.
 Proof.
   intros carry a b.
   lemma facto
     : Nat0.Fast.convert.into.nat0
-        (convert.into.b0 &carry + convert.into.b0 &a + convert.into.b0 &b)%nat0_fast
+        (convert.into.nat0.fast &carry + convert.into.nat0.fast &a + convert.into.nat0.fast &b)%nat0_fast
       = Nat0.Fast.convert.into.nat0
-          (10 * convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod
-            + convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod)%nat0_fast.
+          (10 * convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod
+            + convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod)%nat0_fast.
   {
     leibniz
       (Nat0.Fast.conversion.addition
-        (convert.into.b0 &carry + convert.into.b0 &a)%nat0_fast (convert.into.b0 &b)),
-      (Nat0.Fast.conversion.addition (convert.into.b0 &carry) (convert.into.b0 &a)),
+        (convert.into.nat0.fast &carry + convert.into.nat0.fast &a)%nat0_fast (convert.into.nat0.fast &b)),
+      (Nat0.Fast.conversion.addition (convert.into.nat0.fast &carry) (convert.into.nat0.fast &a)),
       (Nat0.Fast.conversion.addition
-        (10 * convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod)%nat0_fast
-        (convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod)),
+        (10 * convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod)%nat0_fast
+        (convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod)),
       (Nat0.Fast.conversion.multiplication
-        10%nat0_fast (convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod)),
+        10%nat0_fast (convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod)),
       conversion.binary.base,
       (conversion.binary.agreement &carry),
       (conversion.binary.agreement &a),
@@ -788,49 +793,49 @@ Theorem propagation
   : forall (carry : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
-      (convert.into.b0 (pi_1 (add_with_carry carry a b))%prod + x + y
+      (convert.into.nat0.fast (pi_1 (add_with_carry carry a b))%prod + x + y
         = m * o + s)%nat0_fast ->
-      (convert.into.b0 carry + (10 * x + convert.into.b0 a) + (10 * y + convert.into.b0 b)
+      (convert.into.nat0.fast carry + (10 * x + convert.into.nat0.fast a) + (10 * y + convert.into.nat0.fast b)
         = (10 * m) * o
-          + (10 * s + convert.into.b0 (pi_2 (add_with_carry carry a b))%prod))%nat0_fast.
+          + (10 * s + convert.into.nat0.fast (pi_2 (add_with_carry carry a b))%prod))%nat0_fast.
 Proof.
   intros carry a b x y m o s h.
   let proof g := congru Nat0.Fast.convert.into.nat0, &h.
   leibniz
     (Nat0.Fast.conversion.addition
-      (convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod + &x)%nat0_fast &y),
+      (convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod + &x)%nat0_fast &y),
     (Nat0.Fast.conversion.addition
-      (convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod) &x),
+      (convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod) &x),
     (Nat0.Fast.conversion.addition (&m * &o)%nat0_fast &s),
     (Nat0.Fast.conversion.multiplication &m &o),
     (conversion.binary.agreement (pi_1 (add_with_carry &carry &a &b))%prod)
     in &g.
   lemma facto
     : Nat0.Fast.convert.into.nat0
-        (convert.into.b0 &carry + (10 * &x + convert.into.b0 &a)
-          + (10 * &y + convert.into.b0 &b))%nat0_fast
+        (convert.into.nat0.fast &carry + (10 * &x + convert.into.nat0.fast &a)
+          + (10 * &y + convert.into.nat0.fast &b))%nat0_fast
       = Nat0.Fast.convert.into.nat0
           ((10 * &m) * &o
             + (10 * &s
-              + convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod))%nat0_fast.
+              + convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod))%nat0_fast.
   {
     leibniz
       (Nat0.Fast.conversion.addition
-        (convert.into.b0 &carry + (10 * &x + convert.into.b0 &a))%nat0_fast
-        (10 * &y + convert.into.b0 &b)%nat0_fast),
+        (convert.into.nat0.fast &carry + (10 * &x + convert.into.nat0.fast &a))%nat0_fast
+        (10 * &y + convert.into.nat0.fast &b)%nat0_fast),
       (Nat0.Fast.conversion.addition
-        (convert.into.b0 &carry) (10 * &x + convert.into.b0 &a)%nat0_fast),
-      (Nat0.Fast.conversion.addition (10 * &x)%nat0_fast (convert.into.b0 &a)),
-      (Nat0.Fast.conversion.addition (10 * &y)%nat0_fast (convert.into.b0 &b)),
+        (convert.into.nat0.fast &carry) (10 * &x + convert.into.nat0.fast &a)%nat0_fast),
+      (Nat0.Fast.conversion.addition (10 * &x)%nat0_fast (convert.into.nat0.fast &a)),
+      (Nat0.Fast.conversion.addition (10 * &y)%nat0_fast (convert.into.nat0.fast &b)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &x),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &y),
       (Nat0.Fast.conversion.addition
         ((10 * &m) * &o)%nat0_fast
-        (10 * &s + convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod)%nat0_fast),
+        (10 * &s + convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod)%nat0_fast),
       (Nat0.Fast.conversion.multiplication (10 * &m)%nat0_fast &o),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
       (Nat0.Fast.conversion.addition
-        (10 * &s)%nat0_fast (convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod)),
+        (10 * &s)%nat0_fast (convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &s),
       conversion.binary.base,
       (conversion.binary.agreement &carry),
@@ -851,22 +856,22 @@ Qed.
 Theorem conservation
   : forall (carry : Bit) (a : Bit) (b : Bit),
       and (flip (xor a b)) (xor (pi_2 (add_with_carry carry a b))%prod a) = Zero ->
-      (convert.into.b0 a + convert.into.b0 b
-        = convert.into.b0 (pi_1 (add_with_carry carry a b))%prod
-          + convert.into.b0 (pi_2 (add_with_carry carry a b))%prod)%nat0_fast.
+      (convert.into.nat0.fast a + convert.into.nat0.fast b
+        = convert.into.nat0.fast (pi_1 (add_with_carry carry a b))%prod
+          + convert.into.nat0.fast (pi_2 (add_with_carry carry a b))%prod)%nat0_fast.
 Proof.
   intros carry a b h.
   lemma facto
-    : Nat0.Fast.convert.into.nat0 (convert.into.b0 &a + convert.into.b0 &b)%nat0_fast
+    : Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &a + convert.into.nat0.fast &b)%nat0_fast
       = Nat0.Fast.convert.into.nat0
-          (convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod
-            + convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod)%nat0_fast.
+          (convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod
+            + convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod)%nat0_fast.
   {
     leibniz
-      (Nat0.Fast.conversion.addition (convert.into.b0 &a) (convert.into.b0 &b)),
+      (Nat0.Fast.conversion.addition (convert.into.nat0.fast &a) (convert.into.nat0.fast &b)),
       (Nat0.Fast.conversion.addition
-        (convert.into.b0 (pi_1 (add_with_carry &carry &a &b))%prod)
-        (convert.into.b0 (pi_2 (add_with_carry &carry &a &b))%prod)),
+        (convert.into.nat0.fast (pi_1 (add_with_carry &carry &a &b))%prod)
+        (convert.into.nat0.fast (pi_2 (add_with_carry &carry &a &b))%prod)),
       (conversion.binary.agreement &a),
       (conversion.binary.agreement &b),
       (conversion.binary.agreement (pi_1 (add_with_carry &carry &a &b))%prod),
@@ -882,29 +887,29 @@ End carry. (* conversion.binary.carry *)
 (* conversion.binary.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (a : Bit) (b : Bit),
-      (convert.into.b0 a + 10 * convert.into.b0 (pi_1 (sub_with_borrow borrow a b))%prod
-        = convert.into.b0 b + convert.into.b0 borrow
-          + convert.into.b0 (pi_2 (sub_with_borrow borrow a b))%prod)%nat0_fast.
+      (convert.into.nat0.fast a + 10 * convert.into.nat0.fast (pi_1 (sub_with_borrow borrow a b))%prod
+        = convert.into.nat0.fast b + convert.into.nat0.fast borrow
+          + convert.into.nat0.fast (pi_2 (sub_with_borrow borrow a b))%prod)%nat0_fast.
 Proof.
   intros borrow a b.
   lemma facto
     : Nat0.Fast.convert.into.nat0
-        (convert.into.b0 &a
-          + 10 * convert.into.b0 (pi_1 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast
+        (convert.into.nat0.fast &a
+          + 10 * convert.into.nat0.fast (pi_1 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast
       = Nat0.Fast.convert.into.nat0
-          (convert.into.b0 &b + convert.into.b0 &borrow
-            + convert.into.b0 (pi_2 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast.
+          (convert.into.nat0.fast &b + convert.into.nat0.fast &borrow
+            + convert.into.nat0.fast (pi_2 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast.
   {
     leibniz
       (Nat0.Fast.conversion.addition
-        (convert.into.b0 &a)
-        (10 * convert.into.b0 (pi_1 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast),
+        (convert.into.nat0.fast &a)
+        (10 * convert.into.nat0.fast (pi_1 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast),
       (Nat0.Fast.conversion.multiplication
-        10%nat0_fast (convert.into.b0 (pi_1 (sub_with_borrow &borrow &a &b))%prod)),
+        10%nat0_fast (convert.into.nat0.fast (pi_1 (sub_with_borrow &borrow &a &b))%prod)),
       (Nat0.Fast.conversion.addition
-        (convert.into.b0 &b + convert.into.b0 &borrow)%nat0_fast
-        (convert.into.b0 (pi_2 (sub_with_borrow &borrow &a &b))%prod)),
-      (Nat0.Fast.conversion.addition (convert.into.b0 &b) (convert.into.b0 &borrow)),
+        (convert.into.nat0.fast &b + convert.into.nat0.fast &borrow)%nat0_fast
+        (convert.into.nat0.fast (pi_2 (sub_with_borrow &borrow &a &b))%prod)),
+      (Nat0.Fast.conversion.addition (convert.into.nat0.fast &b) (convert.into.nat0.fast &borrow)),
       conversion.binary.base,
       (conversion.binary.agreement &a),
       (conversion.binary.agreement &b),
@@ -926,11 +931,11 @@ Theorem propagation
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
       (s : Nat0.Fast),
       (x + m * o
-        = y + convert.into.b0 (pi_1 (sub_with_borrow borrow a b))%prod + s)%nat0_fast ->
-      (10 * x + convert.into.b0 a + (10 * m) * o
-        = 10 * y + convert.into.b0 b + convert.into.b0 borrow
+        = y + convert.into.nat0.fast (pi_1 (sub_with_borrow borrow a b))%prod + s)%nat0_fast ->
+      (10 * x + convert.into.nat0.fast a + (10 * m) * o
+        = 10 * y + convert.into.nat0.fast b + convert.into.nat0.fast borrow
           + (10 * s
-            + convert.into.b0 (pi_2 (sub_with_borrow borrow a b))%prod))%nat0_fast.
+            + convert.into.nat0.fast (pi_2 (sub_with_borrow borrow a b))%prod))%nat0_fast.
 Proof.
   intros borrow a b x y m o s h.
   let proof g := congru Nat0.Fast.convert.into.nat0, &h.
@@ -938,37 +943,37 @@ Proof.
     (Nat0.Fast.conversion.addition &x (&m * &o)%nat0_fast),
     (Nat0.Fast.conversion.multiplication &m &o),
     (Nat0.Fast.conversion.addition
-      (&y + convert.into.b0 (pi_1 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast &s),
+      (&y + convert.into.nat0.fast (pi_1 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast &s),
     (Nat0.Fast.conversion.addition
-      &y (convert.into.b0 (pi_1 (sub_with_borrow &borrow &a &b))%prod)),
+      &y (convert.into.nat0.fast (pi_1 (sub_with_borrow &borrow &a &b))%prod)),
     (conversion.binary.agreement (pi_1 (sub_with_borrow &borrow &a &b))%prod)
     in &g.
   lemma facto
     : Nat0.Fast.convert.into.nat0
-        (10 * &x + convert.into.b0 &a + (10 * &m) * &o)%nat0_fast
+        (10 * &x + convert.into.nat0.fast &a + (10 * &m) * &o)%nat0_fast
       = Nat0.Fast.convert.into.nat0
-          (10 * &y + convert.into.b0 &b + convert.into.b0 &borrow
+          (10 * &y + convert.into.nat0.fast &b + convert.into.nat0.fast &borrow
             + (10 * &s
-              + convert.into.b0 (pi_2 (sub_with_borrow &borrow &a &b))%prod))%nat0_fast.
+              + convert.into.nat0.fast (pi_2 (sub_with_borrow &borrow &a &b))%prod))%nat0_fast.
   {
     leibniz
       (Nat0.Fast.conversion.addition
-        (10 * &x + convert.into.b0 &a)%nat0_fast ((10 * &m) * &o)%nat0_fast),
-      (Nat0.Fast.conversion.addition (10 * &x)%nat0_fast (convert.into.b0 &a)),
+        (10 * &x + convert.into.nat0.fast &a)%nat0_fast ((10 * &m) * &o)%nat0_fast),
+      (Nat0.Fast.conversion.addition (10 * &x)%nat0_fast (convert.into.nat0.fast &a)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &x),
       (Nat0.Fast.conversion.multiplication (10 * &m)%nat0_fast &o),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
       (Nat0.Fast.conversion.addition
-        (10 * &y + convert.into.b0 &b + convert.into.b0 &borrow)%nat0_fast
+        (10 * &y + convert.into.nat0.fast &b + convert.into.nat0.fast &borrow)%nat0_fast
         (10 * &s
-          + convert.into.b0 (pi_2 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast),
+          + convert.into.nat0.fast (pi_2 (sub_with_borrow &borrow &a &b))%prod)%nat0_fast),
       (Nat0.Fast.conversion.addition
-        (10 * &y + convert.into.b0 &b)%nat0_fast (convert.into.b0 &borrow)),
-      (Nat0.Fast.conversion.addition (10 * &y)%nat0_fast (convert.into.b0 &b)),
+        (10 * &y + convert.into.nat0.fast &b)%nat0_fast (convert.into.nat0.fast &borrow)),
+      (Nat0.Fast.conversion.addition (10 * &y)%nat0_fast (convert.into.nat0.fast &b)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &y),
       (Nat0.Fast.conversion.addition
         (10 * &s)%nat0_fast
-        (convert.into.b0 (pi_2 (sub_with_borrow &borrow &a &b))%prod)),
+        (convert.into.nat0.fast (pi_2 (sub_with_borrow &borrow &a &b))%prod)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &s),
       conversion.binary.base,
       (conversion.binary.agreement &a),
@@ -987,18 +992,18 @@ Qed.
 End borrow. (* conversion.binary.borrow *)
 
 (* conversion.binary.boundedness *)
-Theorem boundedness : forall (b : Bit), (convert.into.b0 b < 10)%nat0_fast.
+Theorem boundedness : forall (b : Bit), (convert.into.nat0.fast b < 10)%nat0_fast.
 Proof.
   intros b.
   lemma facto
-    : (Nat0.Fast.convert.into.nat0 (convert.into.b0 &b) < Nat0.Fast.convert.into.nat0 10%nat0_fast)%n0.
+    : (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < Nat0.Fast.convert.into.nat0 10%nat0_fast)%n0.
   {
     leibniz conversion.binary.base, (conversion.binary.agreement &b) in |- *.
     ipso (conversion.boundedness &b).
   }
   ipso
     (modus aequans
-      (Nat0.Fast.conversion.order (convert.into.b0 &b) 10%nat0_fast), &facto).
+      (Nat0.Fast.conversion.order (convert.into.nat0.fast &b) 10%nat0_fast), &facto).
 Qed.
 
 Module boundedness. (* conversion.binary.boundedness *)
@@ -1007,16 +1012,16 @@ Module boundedness. (* conversion.binary.boundedness *)
 (* conversion.binary.boundedness.propagation *)
 Theorem propagation
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
-      (h < m -> 10 * h + convert.into.b0 b < 10 * m)%nat0_fast.
+      (h < m -> 10 * h + convert.into.nat0.fast b < 10 * m)%nat0_fast.
 Proof.
   intros h m b e.
   let proof f := modus aequans (Nat0.Fast.conversion.order &h &m), &e.
   lemma facto
-    : (Nat0.Fast.convert.into.nat0 (10 * &h + convert.into.b0 &b)%nat0_fast
+    : (Nat0.Fast.convert.into.nat0 (10 * &h + convert.into.nat0.fast &b)%nat0_fast
         < Nat0.Fast.convert.into.nat0 (10 * &m)%nat0_fast)%n0.
   {
     leibniz
-      (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.b0 &b)),
+      (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &b)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
       conversion.binary.base,
@@ -1029,7 +1034,7 @@ Proof.
   ipso
     (modus aequans
       (Nat0.Fast.conversion.order
-        (10 * &h + convert.into.b0 &b)%nat0_fast (10 * &m)%nat0_fast),
+        (10 * &h + convert.into.nat0.fast &b)%nat0_fast (10 * &m)%nat0_fast),
       &facto).
 Qed.
 
@@ -1039,7 +1044,7 @@ Module lower. (* conversion.binary.boundedness.lower *)
 (* conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
-      (m <= h -> 10 * m <= 10 * h + convert.into.b0 b)%nat0_fast.
+      (m <= h -> 10 * m <= 10 * h + convert.into.nat0.fast b)%nat0_fast.
 Proof.
   intros h m b e.
   lemma doubled
@@ -1072,7 +1077,7 @@ Proof.
     <- conversion.binary.base,
     <- (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
     <- (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
-    <- (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.b0 &b))
+    <- (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &b))
     in &doubled.
   simpl Nat0.Fast.LessThanOrEqualTo in |- *.
   match &doubled with | same | smaller end.
@@ -1081,7 +1086,7 @@ Proof.
       (disjoin _,
         (modus aequans
           (Nat0.Fast.conversion.order
-            (10 * &m)%nat0_fast (10 * &h + convert.into.b0 &b)%nat0_fast),
+            (10 * &m)%nat0_fast (10 * &h + convert.into.nat0.fast &b)%nat0_fast),
           &smaller)).
 Qed.
 
@@ -1093,16 +1098,16 @@ End boundedness. (* conversion.binary.boundedness *)
 (* conversion.binary.halving *)
 Theorem halving
   : forall (h : Nat0.Fast) (b : Bit),
-      Nat0.Fast.halve (10 * h + convert.into.b0 b)%nat0_fast = h.
+      Nat0.Fast.halve (10 * h + convert.into.nat0.fast b)%nat0_fast = h.
 Proof.
   intros h b.
   lemma facto
-    : Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve (10 * &h + convert.into.b0 &b)%nat0_fast)
+    : Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve (10 * &h + convert.into.nat0.fast &b)%nat0_fast)
       = Nat0.Fast.convert.into.nat0 &h.
   {
     leibniz
-      (Nat0.Fast.conversion.halving (10 * &h + convert.into.b0 &b)%nat0_fast),
-      (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.b0 &b)),
+      (Nat0.Fast.conversion.halving (10 * &h + convert.into.nat0.fast &b)%nat0_fast),
+      (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &b)),
       (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
       conversion.binary.base,
       (conversion.binary.agreement &b)
@@ -1118,15 +1123,15 @@ Module halving. (* conversion.binary.halving *)
 (* conversion.binary.halving.injectivity *)
 Theorem injectivity
   : forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
-      (10 * h + convert.into.b0 a = 10 * k + convert.into.b0 b)%nat0_fast ->
+      (10 * h + convert.into.nat0.fast a = 10 * k + convert.into.nat0.fast b)%nat0_fast ->
       h = k /\ a = b.
 Proof.
   intros h k a b e.
   let proof f := congru Nat0.Fast.convert.into.nat0, &e.
   leibniz
-    (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.b0 &a)),
+    (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &a)),
     (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
-    (Nat0.Fast.conversion.addition (10 * &k)%nat0_fast (convert.into.b0 &b)),
+    (Nat0.Fast.conversion.addition (10 * &k)%nat0_fast (convert.into.nat0.fast &b)),
     (Nat0.Fast.conversion.multiplication 10%nat0_fast &k),
     conversion.binary.base,
     (conversion.binary.agreement &a),
@@ -1150,7 +1155,7 @@ Module appending. (* conversion.binary.appending *)
 Theorem propagation
   : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
       v = (c * p + t)%nat0_fast ->
-      (10 * v + convert.into.b0 a = c * (10 * p) + (10 * t + convert.into.b0 a))%nat0_fast.
+      (10 * v + convert.into.nat0.fast a = c * (10 * p) + (10 * t + convert.into.nat0.fast a))%nat0_fast.
 Proof.
   intros v c p t a e.
   match (Nat0.Fast.multiplication.distributivity.over.addition
@@ -1163,7 +1168,7 @@ Proof.
     (Nat0.Fast.multiplication.commutativity 10%nat0_fast &c),
     (Nat0.Fast.multiplication.associativity &c 10%nat0_fast &p),
     (Nat0.Fast.addition.associativity
-      (&c * (10 * &p))%nat0_fast (10 * &t)%nat0_fast (convert.into.b0 &a))
+      (&c * (10 * &p))%nat0_fast (10 * &t)%nat0_fast (convert.into.nat0.fast &a))
     in |- *.
   quod idem est.
 Qed.

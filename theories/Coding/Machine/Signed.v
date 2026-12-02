@@ -39,7 +39,12 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 Parameter Inline b_signed : Bin.Signed -> T.
-Parameter Inline b0 : Nat0.Fast -> T.
+Module nat0. (* convert.from.nat0 *)
+
+(* convert.from.nat0.fast *)
+Parameter Inline fast : Nat0.Fast -> T.
+
+End nat0. (* convert.from.nat0 *)
 
 End from. (* convert.from *)
 
@@ -92,7 +97,7 @@ Parameter addition
 Parameter difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.b_signed (Bin.Signed.b0_difference a b)
-      = add (convert.from.b0 a) (negate (convert.from.b0 b)).
+      = add (convert.from.nat0.fast a) (negate (convert.from.nat0.fast b)).
 
 Module forward. (* conversion.forward *)
 
@@ -100,7 +105,7 @@ Parameter specification
   : forall (x : T),
       convert.into.b_signed x
       = Bin.Signed.b0_difference (unsigned_value x)
-          (Nat0.Fast.Positive modulus * Bit.convert.into.b0 (sign_bit x))%nat0_fast.
+          (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast (sign_bit x))%nat0_fast.
 
 End forward. (* conversion.forward *)
 
@@ -109,8 +114,8 @@ Module backward. (* conversion.backward *)
 Parameter specification
   : forall (z : Bin.Signed),
       convert.from.b_signed z
-      = add (convert.from.b0 (Bin.Signed.ramp z))
-          (negate (convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate z)))).
+      = add (convert.from.nat0.fast (Bin.Signed.ramp z))
+          (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
 End backward. (* conversion.backward *)
 
@@ -132,7 +137,7 @@ Module retraction. (* conversion.retraction *)
 Parameter nonnegative
   : forall (n : Nat0.Fast),
       (n < Nat0.Fast.Positive half)%nat0_fast
-      -> convert.into.b_signed (convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n.
+      -> convert.into.b_signed (convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n.
 Parameter negative
   : forall (p : Nat.Fast),
       (Nat0.Fast.Positive p <= Nat0.Fast.Positive half)%nat0_fast
@@ -154,16 +159,16 @@ Parameter multiplication
         = (unsigned_value x * unsigned_value y) %. modulus)%nat0_fast.
 Parameter reduction
   : forall (n : Nat0.Fast),
-      (unsigned_value (convert.from.b0 n) = n %. modulus)%nat0_fast.
+      (unsigned_value (convert.from.nat0.fast n) = n %. modulus)%nat0_fast.
 
 Module reduction. (* reinterpretation.reduction *)
 
 Parameter additivity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      convert.from.b0 (m + n)%nat0_fast
-      = add (convert.from.b0 m) (convert.from.b0 n).
+      convert.from.nat0.fast (m + n)%nat0_fast
+      = add (convert.from.nat0.fast m) (convert.from.nat0.fast n).
 Parameter zero
-  : convert.from.b0 Nat0.Fast.Zero = Zero.
+  : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 
 End reduction. (* reinterpretation.reduction *)
 
@@ -350,17 +355,17 @@ Qed.
 (* Both sides have the unsigned reading [(m * n) %. W.modulus]. *)
 Lemma multiplicativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      W.convert.from.b0 (m * n)%nat0_fast
-      = W.convert.from.b0 m * W.convert.from.b0 n.
+      W.convert.from.nat0.fast (m * n)%nat0_fast
+      = W.convert.from.nat0.fast m * W.convert.from.nat0.fast n.
 Proof.
   intros m n.
   lemma facto
-    : W.unsigned_value (W.convert.from.b0 (m * n)%nat0_fast)
-      = W.unsigned_value (W.convert.from.b0 m * W.convert.from.b0 n).
+    : W.unsigned_value (W.convert.from.nat0.fast (m * n)%nat0_fast)
+      = W.unsigned_value (W.convert.from.nat0.fast m * W.convert.from.nat0.fast n).
   {
     leibniz
       (W.reinterpretation.reduction (&m * &n)%nat0_fast),
-      (W.reinterpretation.multiplication (W.convert.from.b0 &m) (W.convert.from.b0 &n)),
+      (W.reinterpretation.multiplication (W.convert.from.nat0.fast &m) (W.convert.from.nat0.fast &n)),
       (W.reinterpretation.reduction &m),
       (W.reinterpretation.reduction &n),
       (Nat0.Fast.modulo.product.left.absorption &m (&n %. W.modulus)%nat0_fast W.modulus),
@@ -472,16 +477,16 @@ Theorem clear : forall (x : W.T), W.sign_bit x = 0%bit -> (0 <= W.convert.into.b
 Proof.
   intros x s.
   leibniz (W.conversion.forward.specification &x), &s in |- *.
-  lemma scaled : (Nat0.Fast.Positive W.modulus * Bit.convert.into.b0 0 = 0)%nat0_fast.
+  lemma scaled : (Nat0.Fast.Positive W.modulus * Bit.convert.into.nat0.fast 0 = 0)%nat0_fast.
   {
-    simpl Bit.convert.into.b0 in |- *.
+    simpl Bit.convert.into.nat0.fast in |- *.
     simpl in |- *.
     quod idem est.
   }
   leibniz &scaled in |- *.
   lemma facto
     : Bin.Signed.b0_difference (W.unsigned_value x) 0%nat0_fast
-      = Bin.Signed.convert.from.b0 (W.unsigned_value x).
+      = Bin.Signed.convert.from.nat0.fast (W.unsigned_value x).
   {
     match (W.unsigned_value &x) with | | p end; simpl in |- *; quod idem est.
   }
@@ -496,7 +501,7 @@ Proof.
   intros x s.
   leibniz (W.conversion.forward.specification &x), &s in |- *.
   lemma whole
-    : (Nat0.Fast.Positive W.modulus * Bit.convert.into.b0 1
+    : (Nat0.Fast.Positive W.modulus * Bit.convert.into.nat0.fast 1
       = Nat0.Fast.Positive W.modulus)%nat0_fast.
   {
     match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive W.modulus)) with | _ r end.
@@ -506,7 +511,7 @@ Proof.
   lemma split
     : forall (a : Nat0.Fast) (b : Nat0.Fast),
         Bin.Signed.b0_difference a b
-        = (Bin.Signed.convert.from.b0 a + Bin.Signed.negate (Bin.Signed.convert.from.b0 b))%b_signed.
+        = (Bin.Signed.convert.from.nat0.fast a + Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast b))%b_signed.
   {
     intros a b.
     match &a with | | p end; match &b with | | q end;
@@ -519,12 +524,12 @@ Proof.
       (W.reinterpretation.boundedness &x).
   let proof shifted :=
     Bin.Signed.addition.order.strict.monotonicity
-      (Bin.Signed.negate (Bin.Signed.convert.from.b0 (Nat0.Fast.Positive W.modulus))) _ _ &lifted.
+      (Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.Positive W.modulus))) _ _ &lifted.
   leibniz
     (Bin.Signed.addition.commutativity
-      (Bin.Signed.negate (Bin.Signed.convert.from.b0 (Nat0.Fast.Positive W.modulus)))
-      (Bin.Signed.convert.from.b0 (W.unsigned_value &x))),
-    (Bin.Signed.addition.left.inverse (Bin.Signed.convert.from.b0 (Nat0.Fast.Positive W.modulus)))
+      (Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.Positive W.modulus)))
+      (Bin.Signed.convert.from.nat0.fast (W.unsigned_value &x))),
+    (Bin.Signed.addition.left.inverse (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.Positive W.modulus)))
     in &shifted.
   ipso &shifted.
 Qed.
@@ -576,17 +581,17 @@ Proof.
     in |- *.
   leibniz
     (&inverted
-      (W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate &a)))
-      (W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate &b))))
+      (W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate &a)))
+      (W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate &b))))
     in |- *.
   leibniz
     (W.conversion.backward.specification &a),
     (W.conversion.backward.specification &b)
     in |- *.
-  let pa := W.convert.from.b0 (Bin.Signed.ramp &a) in |- *.
-  let pb := W.convert.from.b0 (Bin.Signed.ramp &b) in |- *.
-  let na := (- W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate &a))) in |- *.
-  let nb := (- W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate &b))) in |- *.
+  let pa := W.convert.from.nat0.fast (Bin.Signed.ramp &a) in |- *.
+  let pb := W.convert.from.nat0.fast (Bin.Signed.ramp &b) in |- *.
+  let na := (- W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate &a))) in |- *.
+  let nb := (- W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate &b))) in |- *.
   leibniz
     (W.addition.associativity &pa &pb (&na + &nb)),
     <- (W.addition.associativity &pb &na &nb),
@@ -611,11 +616,11 @@ Proof.
       (Bin.Signed.addition.right.inverse &a),
       (W.conversion.backward.specification 0%b_signed)
       in |- *.
-    lemma origin : W.convert.from.b0 (Bin.Signed.ramp 0%b_signed) = W.Zero.
+    lemma origin : W.convert.from.nat0.fast (Bin.Signed.ramp 0%b_signed) = W.Zero.
     {
       ipso W.reinterpretation.reduction.zero.
     }
-    lemma negated_origin : W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate 0%b_signed)) = W.Zero.
+    lemma negated_origin : W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate 0%b_signed)) = W.Zero.
     {
       ipso W.reinterpretation.reduction.zero.
     }
@@ -664,8 +669,8 @@ Proof.
 Qed.
 
 (* By the signs of [a] and [b]: [W.convert.from.b_signed] of a positive [p] is
- * [W.convert.from.b0 p] and of a negative one its negation, [W.mul] takes
- * the signs out as [Bin.Signed.mul] does, and [W.convert.from.b0] is
+ * [W.convert.from.nat0.fast p] and of a negative one its negation, [W.mul] takes
+ * the signs out as [Bin.Signed.mul] does, and [W.convert.from.nat0.fast] is
  * multiplicative.
  *)
 (* wrapping.multiplicativity *)
@@ -682,43 +687,43 @@ Proof.
   }
   lemma positive
     : forall (p : Nat.Fast),
-        W.convert.from.b_signed (Bin.Signed.Positive p) = W.convert.from.b0 (Nat0.Fast.Positive p).
+        W.convert.from.b_signed (Bin.Signed.Positive p) = W.convert.from.nat0.fast (Nat0.Fast.Positive p).
   {
     intro p.
     leibniz (W.conversion.backward.specification (Bin.Signed.Positive &p)) in |- *.
-    lemma vanishing : W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.Positive &p))) = W.Zero.
+    lemma vanishing : W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.Positive &p))) = W.Zero.
     {
       ipso W.reinterpretation.reduction.zero.
     }
     leibniz &vanishing, &negated in |- *.
-    match (W.addition.identity (W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.Positive &p)))) with | _ i end.
+    match (W.addition.identity (W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.Positive &p)))) with | _ i end.
     leibniz &i in |- *.
-    ipso (refl (W.convert.from.b0 (Nat0.Fast.Positive &p))).
+    ipso (refl (W.convert.from.nat0.fast (Nat0.Fast.Positive &p))).
   }
   lemma negative
     : forall (p : Nat.Fast),
-        W.convert.from.b_signed (Bin.Signed.Negative p) = - W.convert.from.b0 (Nat0.Fast.Positive p).
+        W.convert.from.b_signed (Bin.Signed.Negative p) = - W.convert.from.nat0.fast (Nat0.Fast.Positive p).
   {
     intro p.
     leibniz (W.conversion.backward.specification (Bin.Signed.Negative &p)) in |- *.
-    lemma vanishing : W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.Negative &p)) = W.Zero.
+    lemma vanishing : W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.Negative &p)) = W.Zero.
     {
       ipso W.reinterpretation.reduction.zero.
     }
     leibniz &vanishing in |- *.
-    match (W.addition.identity (- W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.Negative &p)))))
+    match (W.addition.identity (- W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.Negative &p)))))
       with | i _ end.
     leibniz &i in |- *.
-    ipso (refl (- W.convert.from.b0 (Nat0.Fast.Positive &p))).
+    ipso (refl (- W.convert.from.nat0.fast (Nat0.Fast.Positive &p))).
   }
   lemma zero : W.convert.from.b_signed 0%b_signed = W.Zero.
   {
     leibniz (W.conversion.backward.specification 0%b_signed) in |- *.
-    lemma vanishing : W.convert.from.b0 (Bin.Signed.ramp 0%b_signed) = W.Zero.
+    lemma vanishing : W.convert.from.nat0.fast (Bin.Signed.ramp 0%b_signed) = W.Zero.
     {
       ipso W.reinterpretation.reduction.zero.
     }
-    lemma vanished : W.convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate 0%b_signed)) = W.Zero.
+    lemma vanished : W.convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate 0%b_signed)) = W.Zero.
     {
       ipso W.reinterpretation.reduction.zero.
     }
@@ -728,9 +733,9 @@ Proof.
   }
   lemma product
     : forall (p : Nat.Fast) (q : Nat.Fast),
-        W.convert.from.b0 (Nat0.Fast.Positive (p * q)%nat_fast)
-        = W.convert.from.b0 (Nat0.Fast.Positive p)
-          * W.convert.from.b0 (Nat0.Fast.Positive q).
+        W.convert.from.nat0.fast (Nat0.Fast.Positive (p * q)%nat_fast)
+        = W.convert.from.nat0.fast (Nat0.Fast.Positive p)
+          * W.convert.from.nat0.fast (Nat0.Fast.Positive q).
   {
     intros p q.
     ipso (multiplicativity (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &q)).
@@ -739,40 +744,40 @@ Proof.
   - match &b with | q | | q end.
     + let proof e
         : W.convert.from.b_signed (Bin.Signed.Negative &p * Bin.Signed.Negative &q)%b_signed
-          = W.convert.from.b0 (Nat0.Fast.Positive (&p * &q)%nat_fast)
+          = W.convert.from.nat0.fast (Nat0.Fast.Positive (&p * &q)%nat_fast)
         := &positive (&p * &q)%nat_fast.
       leibniz
         &e,
         (&negative &p),
         (&negative &q),
         (W.multiplication.left.negation
-          (W.convert.from.b0 (Nat0.Fast.Positive &p))
-          (- W.convert.from.b0 (Nat0.Fast.Positive &q))),
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &p))
+          (- W.convert.from.nat0.fast (Nat0.Fast.Positive &q))),
         (W.multiplication.right.negation
-          (W.convert.from.b0 (Nat0.Fast.Positive &p))
-          (W.convert.from.b0 (Nat0.Fast.Positive &q))),
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &p))
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &q))),
         (involution
-          (W.convert.from.b0 (Nat0.Fast.Positive &p)
-            * W.convert.from.b0 (Nat0.Fast.Positive &q))),
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &p)
+            * W.convert.from.nat0.fast (Nat0.Fast.Positive &q))),
         (&product &p &q)
         in |- *.
       quod idem est.
     + let proof e : W.convert.from.b_signed (Bin.Signed.Negative &p * 0)%b_signed = W.Zero := &zero.
-      match (W.multiplication.annihilation (- W.convert.from.b0 (Nat0.Fast.Positive &p)))
+      match (W.multiplication.annihilation (- W.convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&negative &p), &zero, &r in |- *.
       quod idem est.
     + let proof e
         : W.convert.from.b_signed (Bin.Signed.Negative &p * Bin.Signed.Positive &q)%b_signed
-          = - W.convert.from.b0 (Nat0.Fast.Positive (&p * &q)%nat_fast)
+          = - W.convert.from.nat0.fast (Nat0.Fast.Positive (&p * &q)%nat_fast)
         := &negative (&p * &q)%nat_fast.
       leibniz
         &e,
         (&negative &p),
         (&positive &q),
         (W.multiplication.left.negation
-          (W.convert.from.b0 (Nat0.Fast.Positive &p))
-          (W.convert.from.b0 (Nat0.Fast.Positive &q))),
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &p))
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &q))),
         (&product &p &q)
         in |- *.
       quod idem est.
@@ -783,26 +788,26 @@ Proof.
   - match &b with | q | | q end.
     + let proof e
         : W.convert.from.b_signed (Bin.Signed.Positive &p * Bin.Signed.Negative &q)%b_signed
-          = - W.convert.from.b0 (Nat0.Fast.Positive (&p * &q)%nat_fast)
+          = - W.convert.from.nat0.fast (Nat0.Fast.Positive (&p * &q)%nat_fast)
         := &negative (&p * &q)%nat_fast.
       leibniz
         &e,
         (&positive &p),
         (&negative &q),
         (W.multiplication.right.negation
-          (W.convert.from.b0 (Nat0.Fast.Positive &p))
-          (W.convert.from.b0 (Nat0.Fast.Positive &q))),
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &p))
+          (W.convert.from.nat0.fast (Nat0.Fast.Positive &q))),
         (&product &p &q)
         in |- *.
       quod idem est.
     + let proof e : W.convert.from.b_signed (Bin.Signed.Positive &p * 0)%b_signed = W.Zero := &zero.
-      match (W.multiplication.annihilation (W.convert.from.b0 (Nat0.Fast.Positive &p)))
+      match (W.multiplication.annihilation (W.convert.from.nat0.fast (Nat0.Fast.Positive &p)))
         with | _ r end.
       leibniz &e, (&positive &p), &zero, &r in |- *.
       quod idem est.
     + let proof e
         : W.convert.from.b_signed (Bin.Signed.Positive &p * Bin.Signed.Positive &q)%b_signed
-          = W.convert.from.b0 (Nat0.Fast.Positive (&p * &q)%nat_fast)
+          = W.convert.from.nat0.fast (Nat0.Fast.Positive (&p * &q)%nat_fast)
         := &positive (&p * &q)%nat_fast.
       leibniz &e, (&positive &p), (&positive &q), (&product &p &q) in |- *.
       quod idem est.

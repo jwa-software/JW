@@ -104,24 +104,34 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module nat0. (* convert.into.nat0 *)
+
 (* The conversions down: [None] below zero for [Nat0.Fast], and at or below
  * it for [Nat.Fast], which has no zero to answer with.
  *)
+(* convert.into.nat0.fast *)
 (* [Signed -> Option Nat0.Fast] *)
-Definition b0 := fun (x : Signed) .
+Definition fast := fun (x : Signed) .
   match x with
   | - _ => None
   | 0   => Some Nat0.Fast.Zero
   | + p => Some (Nat0.Fast.Positive p)
   end.
 
+End nat0. (* convert.into.nat0 *)
+
+Module nat. (* convert.into.nat *)
+
+(* convert.into.nat.fast *)
 (* [Signed -> Option Nat.Fast] *)
-Definition b := fun (x : Signed) .
+Definition fast := fun (x : Signed) .
   match x with
   | - _ => None
   | 0   => None
   | + p => Some p
   end.
+
+End nat. (* convert.into.nat *)
 
 (* The bridge to the unary signed type, used to state the laws:
  * [Nat.Fast.convert.into.nat] is unary, so this is for proofs, not for computing.
@@ -158,15 +168,25 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* [Nat.Fast -> Signed] *)
-Definition b := fun (p : Nat.Fast) . (+ p).
+Module nat. (* convert.from.nat *)
 
+(* convert.from.nat.fast *)
+(* [Nat.Fast -> Signed] *)
+Definition fast := fun (p : Nat.Fast) . (+ p).
+
+End nat. (* convert.from.nat *)
+
+Module nat0. (* convert.from.nat0 *)
+
+(* convert.from.nat0.fast *)
 (* [Nat0.Fast -> Signed] *)
-Definition b0 := fun (n : Nat0.Fast) .
+Definition fast := fun (n : Nat0.Fast) .
   match n return Signed with
   | Nat0.Fast.Zero       => 0
   | Nat0.Fast.Positive p => + p
   end.
+
+End nat0. (* convert.from.nat0 *)
 
 (* [Nat0.Fast] reads the magnitude, the sign is applied after. [- 0] reads as
  * zero, this type having one zero and [negate] sending it to itself.
@@ -176,9 +196,9 @@ Definition b0 := fun (n : Nat0.Fast) .
 Definition numeral := fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      Option.map convert.from.b0 (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
+      Option.map convert.from.nat0.fast (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      Option.map (fun (n : Nat0.Fast) . negate (convert.from.b0 n))
+      Option.map (fun (n : Nat0.Fast) . negate (convert.from.nat0.fast n))
         (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.HEX _ => None
   end.
@@ -261,9 +281,9 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [Signed -> Nat.Fast -> Signed] *)
 Definition divide := fun (x : Signed) (d : Nat.Fast) .
   match x with
-  | - p => negate (convert.from.b0 (p /. d)%nat0_fast)
+  | - p => negate (convert.from.nat0.fast (p /. d)%nat0_fast)
   | 0   => 0
-  | + p => convert.from.b0 (p /. d)%nat0_fast
+  | + p => convert.from.nat0.fast (p /. d)%nat0_fast
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
@@ -642,7 +662,7 @@ Proof.
   intros x d.
   lemma embedding
     : forall (n : Nat0.Fast),
-        convert.into.integer (convert.from.b0 n)
+        convert.into.integer (convert.from.nat0.fast n)
         = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 n).
   {
     intro n.
@@ -663,7 +683,7 @@ Proof.
     simpl divide in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
-    leibniz (conversion.negation (convert.from.b0 (p /. &d)%nat0_fast)),
+    leibniz (conversion.negation (convert.from.nat0.fast (p /. &d)%nat0_fast)),
       (&embedding (p /. &d)%nat0_fast), &c in |- *.
     quod idem est.
   -
@@ -777,14 +797,14 @@ Proof.
 Qed.
 
 (* difference.identity *)
-Theorem identity : forall (a : Nat0.Fast), b0_difference a 0%nat0_fast = convert.from.b0 a.
+Theorem identity : forall (a : Nat0.Fast), b0_difference a 0%nat0_fast = convert.from.nat0.fast a.
 Proof.
   intro a.
   match &a with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* difference.negation *)
-Theorem negation : forall (b : Nat0.Fast), b0_difference 0%nat0_fast b = negate (convert.from.b0 b).
+Theorem negation : forall (b : Nat0.Fast), b0_difference 0%nat0_fast b = negate (convert.from.nat0.fast b).
 Proof.
   intro b.
   match &b with | | q end; simpl in |- *; quod idem est.
@@ -797,14 +817,14 @@ Module narrowing. (* narrowing *)
 Module bin0. (* narrowing.bin0 *)
 
 (* narrowing.bin0.retraction *)
-Theorem retraction : forall (n : Nat0.Fast), convert.into.b0 (convert.from.b0 n) = Some n.
+Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* narrowing.bin0.specification *)
-Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.b0 x = Some n <-> x = convert.from.b0 n.
+Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n <-> x = convert.from.nat0.fast n.
 Proof.
   intros x n.
   divide et impera.
@@ -877,7 +897,7 @@ Module embedding. (* embedding *)
 (* embedding.injectivity *)
 Theorem injectivity
   : forall {m : Nat0.Fast} {n : Nat0.Fast},
-      convert.from.b0 m = convert.from.b0 n -> m = n.
+      convert.from.nat0.fast m = convert.from.nat0.fast n -> m = n.
 Proof.
   intros m n e.
   match &m with | | p end; match &n with | | q end.
@@ -1500,19 +1520,19 @@ Qed.
 
 Module embedding. (* order.embedding *)
 
-(* Both orders are a positive difference added, and [convert.from.b0]
+(* Both orders are a positive difference added, and [convert.from.nat0.fast]
  * carries a sum with a positive [k] to the same sum, case by case.
  *)
 (* order.embedding.preservation *)
 Theorem preservation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.LessThan m n <-> LessThan (convert.from.b0 m) (convert.from.b0 n).
+      Nat0.Fast.LessThan m n <-> LessThan (convert.from.nat0.fast m) (convert.from.nat0.fast n).
 Proof.
   intros m n.
   lemma additivity
     : forall (a : Nat0.Fast) (k : Nat.Fast),
-        convert.from.b0 (a + Nat0.Fast.Positive k)%nat0_fast
-        = convert.from.b0 a + (+ k).
+        convert.from.nat0.fast (a + Nat0.Fast.Positive k)%nat0_fast
+        = convert.from.nat0.fast a + (+ k).
   {
     intros a k.
     match &a with | | p end; simpl add in |- *; simpl in |- *; quod idem est.
@@ -1535,7 +1555,7 @@ Proof.
 Qed.
 
 (* order.embedding.nonnegativity *)
-Theorem nonnegativity : forall (n : Nat0.Fast), 0 <= convert.from.b0 n.
+Theorem nonnegativity : forall (n : Nat0.Fast), 0 <= convert.from.nat0.fast n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -1855,7 +1875,7 @@ Proof.
   -
     simpl divide, abs in |- *.
     match (p /. &d)%nat0_fast with | | k end;
-      simpl convert.from.b0, negate in |- *; quod idem est.
+      simpl convert.from.nat0.fast, negate in |- *; quod idem est.
   -
     simpl divide, abs in |- *.
     simpl Nat0.Fast.divide, Nat0.Fast.div in |- *.
@@ -1864,7 +1884,7 @@ Proof.
   -
     simpl divide, abs in |- *.
     match (p /. &d)%nat0_fast with | | k end;
-      simpl convert.from.b0 in |- *; quod idem est.
+      simpl convert.from.nat0.fast in |- *; quod idem est.
 Qed.
 
 (* division.invariance *)
@@ -2093,14 +2113,14 @@ Number Notation Bin.Signed.T Bin.Signed.convert.from.numeral Bin.Signed.convert.
   : jw_bin_signed_scope.
 
 (* A [Nat.Fast] stands wherever a [Bin.Signed] is expected, read as its [Positive],
- * and a [Nat0.Fast] through [convert.from.b0]; both are printed where
+ * and a [Nat0.Fast] through [convert.from.nat0.fast]; both are printed where
  * they happened. The direct [Nat.Fast >-> Bin.Signed] and the indirect one through
  * [Nat0.Fast] give the same term, as [Nat]'s two paths into [Integer] do.
  *)
 Coercion Bin.Signed.Positive : Nat.Fast >-> Bin.Signed.
-Coercion Bin.Signed.convert.from.b0 : Nat0.Fast >-> Bin.Signed.
+Coercion Bin.Signed.convert.from.nat0.fast : Nat0.Fast >-> Bin.Signed.
 Add Printing Coercion Bin.Signed.Positive.
-Add Printing Coercion Bin.Signed.convert.from.b0.
+Add Printing Coercion Bin.Signed.convert.from.nat0.fast.
 
 (* [<] is not well founded on a signed type, there being no least value, so
  * the descent is on the magnitude: [abs] lands in [Nat0.Fast], where [<]

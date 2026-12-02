@@ -39,9 +39,12 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module nat. (* convert.into.nat *)
+
 (* The weekday's place in the week, [Monday] being 1. *)
+(* convert.into.nat.fast *)
 (* [Weekday -> Nat.Fast] *)
-Definition b := fun (w : Weekday) .
+Definition fast := fun (w : Weekday) .
   match w with
   | Monday    => 1
   | Tuesday   => 2
@@ -52,9 +55,14 @@ Definition b := fun (w : Weekday) .
   | Sunday    => 7
   end.
 
+End nat. (* convert.into.nat *)
+
+Module nat0. (* convert.into.nat0 *)
+
 (* The weekday's place in the week counted from 0, [Monday] being 0. *)
+(* convert.into.nat0.fast *)
 (* [Weekday -> Nat0.Fast] *)
-Definition b0 := fun (w : Weekday) .
+Definition fast := fun (w : Weekday) .
   match w with
   | Monday    => Nat0.Fast.Zero
   | Tuesday   => Nat0.Fast.Positive 1
@@ -65,13 +73,18 @@ Definition b0 := fun (w : Weekday) .
   | Sunday    => Nat0.Fast.Positive 6
   end.
 
+End nat0. (* convert.into.nat0 *)
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module nat. (* convert.from.nat *)
+
 (* The weekday at a place in the week, [None] past 7. *)
+(* convert.from.nat.fast *)
 (* [Nat.Fast -> Option Weekday] *)
-Definition b := fun (n : Nat.Fast) .
+Definition fast := fun (n : Nat.Fast) .
   match n with
   | 1 => Some Monday
   | 2 => Some Tuesday
@@ -83,9 +96,14 @@ Definition b := fun (n : Nat.Fast) .
   | _ => None
   end.
 
+End nat. (* convert.from.nat *)
+
+Module nat0. (* convert.from.nat0 *)
+
 (* The weekday at a place in the week counted from 0, [None] past 6. *)
+(* convert.from.nat0.fast *)
 (* [Nat0.Fast -> Option Weekday] *)
-Definition b0 := fun (k : Nat0.Fast) .
+Definition fast := fun (k : Nat0.Fast) .
   match k with
   | Nat0.Fast.Zero       => Some Monday
   | Nat0.Fast.Positive 1 => Some Tuesday
@@ -96,6 +114,8 @@ Definition b0 := fun (k : Nat0.Fast) .
   | Nat0.Fast.Positive 6 => Some Sunday
   | Nat0.Fast.Positive _ => None
   end.
+
+End nat0. (* convert.from.nat0 *)
 
 End from. (* convert.from *)
 
@@ -130,7 +150,7 @@ Definition prev := fun (w : Weekday) .
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
 (* [Weekday -> Weekday -> Comparison] *)
 Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
-  Nat.Fast.compare (convert.into.b w1) (convert.into.b w2).
+  Nat.Fast.compare (convert.into.nat.fast w1) (convert.into.nat.fast w2).
 
 (* [Weekday -> Weekday -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -155,14 +175,14 @@ Abbreviation max := (Ordered.max compare).
 
 (* [Weekday -> Weekday -> Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
-  (convert.into.b w1 < convert.into.b w2)%nat_fast.
+  (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.
 
 Module conversion. (* conversion *)
 
 Module bin. (* conversion.bin *)
 
 (* conversion.bin.retraction *)
-Theorem retraction : forall (w : Weekday), convert.from.b (convert.into.b w) = Some w.
+Theorem retraction : forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -170,12 +190,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [n] that [convert.from.b] does not map to a weekday is refused within
+(* Every [n] that [convert.from.nat.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [n] ends there.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Nat.Fast) (w : Weekday), convert.from.b n = Some w <-> convert.into.b w = n.
+  : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w <-> convert.into.nat.fast w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -238,10 +258,10 @@ Qed.
 
 (* conversion.bin.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.b w1 = convert.into.b w2 -> w1 = w2.
+  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru convert.from.b, &e |- f.
+  congru convert.from.nat.fast, &e |- f.
   leibniz (conversion.bin.retraction &w1), (conversion.bin.retraction &w2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -251,7 +271,7 @@ End bin. (* conversion.bin *)
 Module bin0. (* conversion.bin0 *)
 
 (* conversion.bin0.retraction *)
-Theorem retraction : forall (w : Weekday), convert.from.b0 (convert.into.b0 w) = Some w.
+Theorem retraction : forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -259,12 +279,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [k] that [convert.from.b0] does not map to a weekday is refused within
+(* Every [k] that [convert.from.nat0.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [k] ends there.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Nat0.Fast) (w : Weekday), convert.from.b0 k = Some w <-> convert.into.b0 w = k.
+  : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w <-> convert.into.nat0.fast w = k.
 Proof.
   intros k w.
   divide et impera.
@@ -325,10 +345,10 @@ Qed.
 
 (* conversion.bin0.injectivity *)
 Theorem injectivity
-  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.b0 w1 = convert.into.b0 w2 -> w1 = w2.
+  : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru convert.from.b0, &e |- f.
+  congru convert.from.nat0.fast, &e |- f.
   leibniz (conversion.bin0.retraction &w1), (conversion.bin0.retraction &w2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -395,7 +415,7 @@ Theorem specification
 Proof.
   intros w1 w2.
   simpl compare, LessThan in |- *.
-  let proof s := Nat.Fast.comparison.specification (convert.into.b &w1) (convert.into.b &w2).
+  let proof s := Nat.Fast.comparison.specification (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -403,7 +423,7 @@ Proof.
     + intro c.
       ipso (conversion.bin.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru convert.into.b, &e)).
+      ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -412,7 +432,7 @@ Theorem antisymmetry
 Proof.
   intros w1 w2.
   simpl compare in |- *.
-  ipso (Nat.Fast.comparison.antisymmetry (convert.into.b &w1) (convert.into.b &w2)).
+  ipso (Nat.Fast.comparison.antisymmetry (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
 Qed.
 
 End comparison. (* comparison *)

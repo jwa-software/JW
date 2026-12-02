@@ -564,8 +564,8 @@ Definition read_exponent := fun (l : List Utf8) .
     | Product.introduction x l'' =>
         Result.Ok
           (match Product.first sign with
-            | true  => Bin.Signed.negate (Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x))
-            | false => Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x)
+            | true  => Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x))
+            | false => Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast x)
             end,
             l'')%prod
     end in
@@ -612,7 +612,7 @@ Definition read_unsigned := fun (l : List Utf8) .
               | Some f' =>
                   Result.Ok
                     ((Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec 0%nat0_fast i) f',
-                        (x - Bin.Signed.convert.from.b0 (count f'))%b_signed),
+                        (x - Bin.Signed.convert.from.nat0.fast (count f'))%b_signed),
                       l3)%prod
               end
           end
@@ -625,7 +625,7 @@ Definition read_unsigned := fun (l : List Utf8) .
 (* [List Utf8 -> Result ((Bin.Signed * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition read_number := fun (l : List Utf8) .
   let unsigned :=
-    Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.b0)) (read_unsigned l) in
+    Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.nat0.fast)) (read_unsigned l) in
   match l with
   | []      => unsigned
   | c :: l' =>
@@ -633,7 +633,7 @@ Definition read_number := fun (l : List Utf8) .
       | true  =>
           Result.map
             (Product.map_first
-              (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.b0 n))))
+              (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
             (read_unsigned l')
       | false => unsigned
       end
@@ -682,7 +682,7 @@ Fixpoint read_characters (l : List Utf8)
   let prepend := fun (c : Utf8) (l' : List Utf8) .
     Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
   let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
-    match Utf8.convert.from.code (U32.convert.from.b0 u) with
+    match Utf8.convert.from.code (U32.convert.from.nat0.fast u) with
     | Some c => prepend c l'
     | None   => Result.Error (Error.LoneSurrogate, l)%prod
     end in
@@ -2172,7 +2172,7 @@ Qed.
 Lemma positivity
   : forall (p : Nat.Fast) (r : List Utf8),
       read_number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.b0))
+      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.nat0.fast))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
 Proof.
   intros p r.
@@ -2217,7 +2217,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
-            Result.Ok (Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y), l')%prod
+            Result.Ok (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast y), l')%prod
         end.
   {
     match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -2272,7 +2272,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
-            Result.Ok (Bin.Signed.negate (Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y)), l')%prod
+            Result.Ok (Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (Nat0.Fast.convert.from.dec 0%nat0_fast y)), l')%prod
         end.
   {
     ipso (Identity.reflexivity _).
@@ -2408,7 +2408,7 @@ Proof.
     : read_number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &r)
       = Result.map
           (Product.map_first
-            (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.b0 n))))
+            (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
   {
     ipso (Identity.reflexivity _).
@@ -2446,7 +2446,7 @@ Proof.
   intros r x l hf he.
   lemma signed
     : read_number (Utf8.String.convert.into.list "0"%utf8 ++ &r)
-      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.b0))
+      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.nat0.fast))
           (read_unsigned (Utf8.String.convert.into.list "0"%utf8 ++ &r)).
   {
     ipso (Identity.reflexivity _).
