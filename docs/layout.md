@@ -44,12 +44,11 @@ Two directories sit beside `theories/` and are not part of the library: an opam 
 
 ## Groups inside a layer
 
-In `Core`, `Relation`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qualified)`, a subdirectory groups related modules and **becomes a segment of the module path**: `theories/Core/Deduction/Conjunction.v` is `JW.Core.Deduction.Conjunction`. Each group has its own umbrella, such as `From JW Require Import Core.Deduction.All`.
+In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qualified)`, a subdirectory groups related modules and **becomes a segment of the module path**: `theories/Core/Deduction/Conjunction.v` is `JW.Core.Deduction.Conjunction`. Each group has its own umbrella, such as `From JW Require Import Core.Deduction.All`.
 
 | Group | Holds |
 |:---|:---|
 | `Core/Deduction/` | The connectives, `Verum`, `Falsum`, `forsome` and the syllogisms |
-| `Relation/Order/` | The order classes |
 | `Types/Base/` | The types built from no other type: `Empty`, `Unit`, `Bool`, `Comparison`, `Kleene3` |
 | `Types/Collection/` | `List`, `NonEmptyList`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, and `Tree.Avl`, the balanced search tree; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Annotated` |
 | `Types/Derived/` | Operations derived from an algebraic structure: `Power`, an element combined with itself under an operation, and `Support`, whether a value of a semiring differs from `zero` |

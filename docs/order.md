@@ -5,58 +5,59 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Order
 
-An order is a relation that says which of two values comes first. `Relation/Order/` names four kinds of order as classes, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Ordered.v` holds the class through which the data types get their orders:
+An order is a relation that says which of two values comes first. `Relation/Order.v` names four kinds of order as classes, read under `Order`, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Ordered.v` holds the class through which the data types get their orders:
 
 | Class | Holds | An example |
 |:---|:---|:---|
-| `PartialOrder R` | `Reflexive R`, `Antisymmetric R` and `Transitive R` | "divides" on `Nat0` |
-| `TotalOrder R` | `PartialOrder R` and `Total R` | `<=` on `Nat0` |
-| `StrictPartialOrder R` | `Irreflexive R` and `Transitive R` | `<` on `Nat0` |
-| `StrictTotalOrder R` | `StrictPartialOrder R` and `Trichotomous R` | `<` on `Nat0` |
+| `Order.Partial R` | `Reflexive R`, `Antisymmetric R` and `Transitive R` | "divides" on `Nat0` |
+| `Order.Total R` | `Order.Partial R` and `Total R` | `<=` on `Nat0` |
+| `Order.Partial.Strict R` | `Irreflexive R` and `Transitive R` | `<` on `Nat0` |
+| `Order.Total.Strict R` | `Order.Partial.Strict R` and `Trichotomous R` | `<` on `Nat0` |
 | `Ordered compare lt` | a function `compare` that decides the strict order `lt` | the order of every number, character and string type |
 
 - **An order comes in two forms.** `<=` admits equal values and `<` does not. The first two classes describe the one form, the next two the other.
+- **A name is the order and its adjectives.** `Order.Partial` is a partial order, and the strict form sits inside the other: `Order.Partial.Strict` is a strict partial order. Inside `Relation/Order.v` the property `Total` is written `Relation.Total.Total`, since `Total` there is `Order.Total`.
 - **None of the four adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
 - **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all four order classes.
 
-`From JW Require Import Relation.Order.All` brings the four classes, and `Types.Typeclass.Ordered` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.Order` brings the four classes, and `Types.Typeclass.Ordered` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
-## PartialOrder
+## Order.Partial
 
 - **The problem.** Some values are comparable and some are not. `2` divides `6`, and neither of `2` and `3` divides the other. A proof about such a relation still chains facts and still closes `x = y` from two bounds; it needs a name for exactly that much.
-- **The class.** `PartialOrder R` holds `Reflexive R`, `Antisymmetric R` and `Transitive R`.
-- **Instances.** `Nat0_divides_partial_order` for `Nat0.Divides`, and `Kleene3_information_partial_order` for the information order of [`Kleene3`](base.md), where `true` and `false` are not comparable. Every `TotalOrder` holds one as well.
+- **The class.** `Order.Partial R` holds `Reflexive R`, `Antisymmetric R` and `Transitive R`.
+- **Instances.** `Nat0_divides_partial_order` for `Nat0.Divides`, and `Kleene3_information_partial_order` for the information order of [`Kleene3`](base.md), where `true` and `false` are not comparable. Every `Order.Total` holds one as well.
 - **In a proof.** `Reflexive.reflexivity n` proves `Nat0.Divides n n`, and `Antisymmetric.antisymmetry m n` takes the two divisibilities and proves `m = n`.
 - **What it does not say.** That two values compare. `Nat0.Divides` has no `Total` instance, so a proof by the two cases `x` divides `y` or `y` divides `x` is not available.
 
 ---
 
-## TotalOrder
+## Order.Total
 
 - **The problem.** On numbers, any two values compare: `x <= y`, or `y <= x`. Sorting a list and taking the greater of two values both rest on that, beside the three laws of a partial order.
-- **The class.** `TotalOrder R` holds `PartialOrder R` and `Total R`.
+- **The class.** `Order.Total R` holds `Order.Partial R` and `Total R`.
 - **Instances.** One for the `<=` of every type with an `Ordered` instance, `Nat0` and `AsciiStr` among them.
 - **In a proof.** The four properties are each found from the one instance: `Reflexive.reflexivity`, `Antisymmetric.antisymmetry`, `Transitive.transitivity` and `Total.totality`.
 - **What it does not say.** Which of the two cases holds. That is a computation, and it is `Ordered`'s.
 
 ---
 
-## StrictPartialOrder
+## Order.Partial.Strict
 
 - **The problem.** "Before" leaves equal values out: nothing is before itself, and "before" still chains. An order stated in this form needs its own two laws, since `<` is not reflexive.
-- **The class.** `StrictPartialOrder R` holds `Irreflexive R` and `Transitive R`.
+- **The class.** `Order.Partial.Strict R` holds `Irreflexive R` and `Transitive R`.
 - **Instances.** One for the `<` of every type with an `Ordered` instance.
 - **In a proof.** `Irreflexive.irreflexivity` and `Transitive.transitivity`. Together they give more than each alone: where `x < y` holds, `y < x` does not, as the last section of this page proves once for every strict partial order.
-- **What it does not say.** That two different values compare; that is `StrictTotalOrder`.
+- **What it does not say.** That two different values compare; that is `Order.Total.Strict`.
 
 ---
 
-## StrictTotalOrder
+## Order.Total.Strict
 
 - **The problem.** Two numbers stand in one of three ways: `x < y`, `x = y`, or `y < x`. A proof by those three cases needs them to cover every pair.
-- **The class.** `StrictTotalOrder R` holds `StrictPartialOrder R` and `Trichotomous R`.
+- **The class.** `Order.Total.Strict R` holds `Order.Partial.Strict R` and `Trichotomous R`.
 - **Instances.** One for the `<` of every type with an `Ordered` instance.
 - **In a proof.** `Trichotomous.trichotomy m n` gives the three cases, beside the two fields of the strict partial order.
 - **What it does not say.** Which of the three cases holds; that again is `Ordered`'s.
@@ -116,7 +117,7 @@ From JW Require Import Coding.All.
 From JW Require Import Relation.All.
 
 Theorem asymmetry
-  : forall {A : Type} {R : A -> A -> Prop} {S : StrictPartialOrder R} (x : A) (y : A),
+  : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (x : A) (y : A),
       R x y -> ~ R y x.
 Proof.
   intros A R S x y forward.
