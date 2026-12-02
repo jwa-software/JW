@@ -141,8 +141,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_rational_scope.
 
 (* [Rational -> Rational -> Prop] *)
-Definition LessOrEqual := fun (x : Rational) (y : Rational) .
-  x = y \/ (x < y)%q.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_rational_scope.

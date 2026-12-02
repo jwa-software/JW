@@ -2,9 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* [Export], so a client that imports this file alone gets the open scope of
- * [Core.All] and every class the fields below hold.
- *)
 From JW Require Export Core.All.
 From JW Require Export Relation.Antisymmetric.
 From JW Require Export Relation.Irreflexive.

@@ -319,7 +319,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u8_scope.
 
 (* [U8 -> U8 -> Prop] *)
-Definition LessOrEqual := fun (x : U8) (y : U8) . x = y \/ LessThan x y.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_u8_scope.

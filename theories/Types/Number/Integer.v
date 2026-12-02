@@ -258,7 +258,7 @@ Notation "m < n" := (LessThan m n) (only parsing)
   : jw_integer_scope.
 
 (* [Integer -> Integer -> Prop] *)
-Definition LessOrEqual := fun (m : Integer) (n : Integer) . m = n \/ m < n.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "m <= n" := (LessOrEqual m n) (only parsing)
   : jw_integer_scope.

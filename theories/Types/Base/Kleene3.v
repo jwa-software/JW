@@ -199,8 +199,7 @@ Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
 
 (* The truth order, [<=t] in the bilattice literature. *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
-Definition TruthLessOrEqual := fun (v1 : Kleene3) (v2 : Kleene3) .
-  v1 = v2 \/ TruthLessThan v1 v2.
+Definition TruthLessOrEqual := Closure.Reflexive TruthLessThan.
 
 Notation "v1 <= v2" := (TruthLessOrEqual v1 v2) (only parsing)
   : jw_kleene3_scope.

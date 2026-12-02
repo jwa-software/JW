@@ -558,7 +558,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_i32_scope.
 
 (* [I32 -> I32 -> Prop] *)
-Definition LessOrEqual := fun (x : I32) (y : I32) . x = y \/ LessThan x y.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_i32_scope.

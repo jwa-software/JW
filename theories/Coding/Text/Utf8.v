@@ -314,7 +314,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_utf8_scope.
 
 (* [Utf8 -> Utf8 -> Prop] *)
-Definition LessOrEqual := fun (x : Utf8) (y : Utf8) . x = y \/ LessThan x y.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_utf8_scope.

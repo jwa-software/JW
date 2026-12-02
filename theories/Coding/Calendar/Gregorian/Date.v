@@ -370,7 +370,7 @@ Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : jw_date_scope.
 
 (* [Date -> Date -> Prop] *)
-Definition LessOrEqual := fun (x1 : Date) (x2 : Date) . x1 = x2 \/ LessThan x1 x2.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x1 <= x2" := (LessOrEqual x1 x2) (only parsing)
   : jw_date_scope.

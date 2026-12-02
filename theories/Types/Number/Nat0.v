@@ -108,8 +108,7 @@ Notation "m < n" := (LessThan m n) (only parsing)
   : jw_nat0_scope.
 
 (* [Nat0 -> Nat0 -> Prop] *)
-Definition LessOrEqual := fun (m : Nat0) (n : Nat0) .
-  m = n \/ m < n.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "m <= n" := (LessOrEqual m n) (only parsing)
   : jw_nat0_scope.

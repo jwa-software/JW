@@ -215,7 +215,7 @@ Notation "s < t" := (LessThan s t) (only parsing)
   : jw_utf8_str_scope.
 
 (* [Utf8Str -> Utf8Str -> Prop] *)
-Definition LessOrEqual := fun (s : Utf8Str) (t : Utf8Str) . s = t \/ LessThan s t.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessOrEqual s t) (only parsing)
   : jw_utf8_str_scope.
