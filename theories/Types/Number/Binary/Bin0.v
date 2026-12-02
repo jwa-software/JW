@@ -82,7 +82,7 @@ Local Open Scope jw_bin0_scope.
 Definition inc := fun (n : Bin0) .
   match n with
   | 0   => + Bin.Unity
-  | + p => + (Bin.inc p)
+  | + p => + (Bin.increment p)
   end.
 
 Notation "++ n" := (inc n) (only parsing)
@@ -93,7 +93,7 @@ Notation "++ n" := (inc n) (only parsing)
 Definition successor := fun (n : Bin0) .
   match n with
   | 0   => Bin.Unity
-  | + p => Bin.inc p
+  | + p => Bin.increment p
   end.
 
 (* [Bin0 -> Bin0 -> Bin0] *)
@@ -182,7 +182,7 @@ Definition sub := fun (m : Bin0) (n : Bin0) .
       match n with
       | 0   => Some (+ p)
       | + q =>
-          match Bin.diff p q with
+          match Bin.difference p q with
           | Bin.Difference.Less      => None
           | Bin.Difference.Equal     => Some 0
           | Bin.Difference.Greater d => Some (+ d)
@@ -809,7 +809,7 @@ Proof.
     simpl in |- *.
     let proof h := Bin.conversion.difference &p &q.
     extro &h.
-    match (Bin.diff &p &q) with | | | d end.
+    match (Bin.difference &p &q) with | | | d end.
     +
       intro h.
       simpl in |- *.
@@ -893,7 +893,7 @@ Proof.
     simpl saturating_sub, sub in |- *.
     let proof h := Bin.conversion.difference &p &q.
     extro &h.
-    match (Bin.diff &p &q) with | | | d end.
+    match (Bin.difference &p &q) with | | | d end.
     +
       intro h.
       simpl in |- *.
@@ -3701,7 +3701,7 @@ End bit. (* bit *)
 
 Module dec. (* dec *)
 
-(* The step of [Bin.double_dec] at one digit, in four shapes, since
+(* The step of [Bin.twice_with_carry] at one digit, in four shapes, since
  * [convert.from.dec] adds no term for a digit 0: [u] and [o] are the
  * carries out and in, [k] the digit read and [v] the digit written.
  *)
@@ -3791,7 +3791,7 @@ Qed.
 
 End step. (* dec.step *)
 
-(* [Bin.double_dec c d] read after the digits [a] stands for is twice [d]
+(* [Bin.twice_with_carry c d] read after the digits [a] stands for is twice [d]
  * read after them, plus [c]: the carry it returns goes in front.
  *)
 (* dec.doubling *)
@@ -3799,11 +3799,11 @@ Lemma doubling
   : forall (c : Bool) (d : Literal.DEC.Unsigned) (a : Bin0),
       convert.from.dec
         (a * (+ 10%b)
-          + match Product.first (Bin.double_dec c d) with
+          + match Product.first (Bin.twice_with_carry c d) with
             | true  => (+ 1%b)
             | false => 0
             end)
-        (Product.second (Bin.double_dec c d))
+        (Product.second (Bin.twice_with_carry c d))
       = convert.from.dec a d * (+ 10%b) + match c with | true => (+ 1%b) | false => 0 end.
 Proof.
   intros c d.
@@ -3816,7 +3816,7 @@ Proof.
     quod idem est.
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b))) in |- *.
@@ -3829,7 +3829,7 @@ Proof.
           (dec.step.neither a 0 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1%b))) in |- *.
@@ -3842,7 +3842,7 @@ Proof.
           (dec.step.both a 0 (+ 10%b) (+ 1%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 10%b))) in |- *.
@@ -3855,7 +3855,7 @@ Proof.
           (dec.step.both a 0 (+ 100%b) (+ 10%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 11%b))) in |- *.
@@ -3868,7 +3868,7 @@ Proof.
           (dec.step.both a 0 (+ 110%b) (+ 11%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 100%b))) in |- *.
@@ -3881,7 +3881,7 @@ Proof.
           (dec.step.both a 0 (+ 1000%b) (+ 100%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 101%b))) in |- *.
@@ -3894,7 +3894,7 @@ Proof.
           (dec.step.read a (+ 1%b) (+ 101%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 110%b))) in |- *.
@@ -3907,7 +3907,7 @@ Proof.
           (dec.step.both a (+ 1%b) (+ 10%b) (+ 110%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 111%b))) in |- *.
@@ -3920,7 +3920,7 @@ Proof.
           (dec.step.both a (+ 1%b) (+ 100%b) (+ 111%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1000%b))) in |- *.
@@ -3933,7 +3933,7 @@ Proof.
           (dec.step.both a (+ 1%b) (+ 110%b) (+ 1000%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_dec &c &d') with | o e end.
+    match (Bin.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1001%b))) in |- *.
@@ -3959,7 +3959,7 @@ Proof.
       quod idem est.
     + simpl in &IH |- *.
       let proof twice := dec.doubling false (Bin.convert.into.dec &p') 0.
-      match (Bin.double_dec false (Bin.convert.into.dec &p')) with | o e end.
+      match (Bin.twice_with_carry false (Bin.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
       * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
@@ -3970,7 +3970,7 @@ Proof.
         quod idem est.
     + simpl in &IH |- *.
       let proof twice := dec.doubling true (Bin.convert.into.dec &p') 0.
-      match (Bin.double_dec true (Bin.convert.into.dec &p')) with | o e end.
+      match (Bin.twice_with_carry true (Bin.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
       * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.

@@ -187,7 +187,7 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* [Bin.diff p q] forgets the magnitude when [p] is the smaller of the two,
+(* [Bin.difference p q] forgets the magnitude when [p] is the smaller of the two,
  * reporting a bare [Less], so the size of a negative answer has to be fetched
  * from the other direction. Both directions are taken and whichever reports
  * [Greater] carries the magnitude; equal arguments report [Equal] both ways and fall
@@ -196,7 +196,7 @@ End convert. (* convert *)
  *)
 (* [Bin -> Bin -> SignedBin] *)
 Definition b_difference := fun (p : Bin) (q : Bin) .
-  match Bin.diff p q, Bin.diff q p with
+  match Bin.difference p q, Bin.difference q p with
   | Bin.Difference.Greater d, _ => + d
   | _, Bin.Difference.Greater d => - d
   | _, _                        => 0
@@ -426,7 +426,7 @@ Proof.
     + ipso (Bin.conversion.comparison &p &q).
 Qed.
 
-(* Of the nine pairs of [Bin.diff] outcomes, a [Greater] in the first answers alone.
+(* Of the nine pairs of [Bin.difference] outcomes, a [Greater] in the first answers alone.
  * Four of the remaining six cannot arise: [Less] facing [Less] or [Equal] either way
  * contradicts the order on [Nat], and [Equal] facing [Greater] would need [p + d] to
  * equal [p] in [Nat], which no [Bin] permits.
@@ -442,10 +442,10 @@ Proof.
   let proof forward := Bin.conversion.difference &p &q.
   let proof backward := Bin.conversion.difference &q &p.
   extros &forward &backward.
-  match (Bin.diff &p &q) with | | | d end.
+  match (Bin.difference &p &q) with | | | d end.
   -
     intro forward.
-    match (Bin.diff &q &p) with | | | d end.
+    match (Bin.difference &q &p) with | | | d end.
     +
       intro backward.
       ex (Nat.order.strict.irreflexivity (Bin.convert.into.nat &p)
@@ -462,7 +462,7 @@ Proof.
                 (Bin.convert.into.nat &p) (Bin.convert.into.nat &q) (Bin.convert.into.nat &d)), &backward).
   -
     intro forward.
-    match (Bin.diff &q &p) with | | | d end.
+    match (Bin.difference &q &p) with | | | d end.
     +
       intro backward.
       leibniz &forward in &backward.
