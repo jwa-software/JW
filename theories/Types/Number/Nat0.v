@@ -14,7 +14,7 @@ From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Descent.
-From JW Require Import Relation.Order.PartialOrder.
+From JW Require Import Relation.Order.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Transitive.
 From JW Require Import Relation.WellFounded.
@@ -4569,10 +4569,10 @@ Instance Nat0_positive_semiring
    ; Semiring.Positive.integrality := Nat0.multiplication.integrality |}.
 
 Instance Nat0_divides_partial_order
-  : PartialOrder Nat0.Divides :=
-  {| PartialOrder.reflexivity :=
+  : Order.Partial Nat0.Divides :=
+  {| Order.Partial.reflexivity :=
       {| Reflexive.reflexivity := Nat0.divisibility.reflexivity |}
-   ; PartialOrder.antisymmetry :=
+   ; Order.Partial.antisymmetry :=
       {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |}
-   ; PartialOrder.transitivity :=
+   ; Order.Partial.transitivity :=
       {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}.

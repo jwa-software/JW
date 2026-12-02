@@ -7,10 +7,7 @@ From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Irreflexive.
-From JW Require Import Relation.Order.PartialOrder.
-From JW Require Import Relation.Order.StrictPartialOrder.
-From JW Require Import Relation.Order.StrictTotalOrder.
-From JW Require Import Relation.Order.TotalOrder.
+From JW Require Import Relation.Order.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Total.
 From JW Require Import Relation.Transitive.
@@ -1065,28 +1062,28 @@ Context
   {C : Ordered compare lt}.
 
 #[export] Instance Ordered_strict_partial_order
-  : StrictPartialOrder lt :=
-  {| StrictPartialOrder.irreflexivity :=
+  : Order.Partial.Strict lt :=
+  {| Order.Partial.Strict.irreflexivity :=
       {| Irreflexive.irreflexivity := Ordered.order.strict.irreflexivity |}
-   ; StrictPartialOrder.transitivity  :=
+   ; Order.Partial.Strict.transitivity  :=
       {| Transitive.transitivity   := Ordered.transitivity |} |}.
 
 #[export] Instance Ordered_strict_total_order
-  : StrictTotalOrder lt :=
-  {| StrictTotalOrder.strict_partial_order := Ordered_strict_partial_order
-   ; StrictTotalOrder.trichotomy           :=
+  : Order.Total.Strict lt :=
+  {| Order.Total.Strict.partial    := Ordered_strict_partial_order
+   ; Order.Total.Strict.trichotomy :=
       {| Trichotomous.trichotomy := Ordered.order.strict.trichotomy |} |}.
 
 #[export] Instance Ordered_total_order
-  : TotalOrder (Ordered.LessOrEqual lt) :=
-  {| TotalOrder.partial_order :=
-      {| PartialOrder.reflexivity :=
+  : Order.Total (Ordered.LessOrEqual lt) :=
+  {| Order.Total.partial :=
+      {| Order.Partial.reflexivity :=
             {| Reflexive.reflexivity      := Ordered.order.reflexivity |}
-       ; PartialOrder.antisymmetry :=
+       ; Order.Partial.antisymmetry :=
             {| Antisymmetric.antisymmetry := Ordered.order.antisymmetry |}
-       ; PartialOrder.transitivity :=
+       ; Order.Partial.transitivity :=
             {| Transitive.transitivity    := Ordered.order.transitivity |} |}
-   ; TotalOrder.totality :=
+   ; Order.Total.totality :=
       {| Total.totality := Ordered.order.totality |} |}.
 
 (* An ordered type tells its values apart by [Ordered.eq]. *)
