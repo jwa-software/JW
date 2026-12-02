@@ -170,21 +170,19 @@ Definition types_all_delivers_result_conversion_option_specification
       Result.convert.into.option r = Some a <-> r = Result.Ok a
   := @Result.conversion.option.specification.
 
-Definition types_all_delivers_result_test_reflection
-  : forall (A : Type) (E : Type) (tester : (A -> A -> Bool) * (E -> E -> Bool)),
-      Discernible (Product.first tester) -> Discernible (Product.second tester) ->
-      forall (r1 : Result A E) (r2 : Result A E), Result.test tester r1 r2 = true <-> r1 = r2
-  := @Result.test.reflection.
+Definition types_all_delivers_result_equality_reflection
+  : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
+      (r1 : Result A E) (r2 : Result A E),
+      Result.equal (Comparable.equal, Comparable.equal)%prod r1 r2 = true <-> r1 = r2
+  := @Result.equality.reflection.
 
-Definition types_all_delivers_result_discernible
-  : forall (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
-      (DA : Discernible ok_tester) (DE : Discernible error_tester)
+Definition types_all_delivers_result_comparable
+  : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (a : Result A E) (b : Result A E),
-      (Result.equivalent a b = true <-> a = b) /\ (Result.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
-      (DA : Discernible ok_tester) (DE : Discernible error_tester)
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (a : Result A E) (b : Result A E) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_result_functor
   : Result Bool Nat0
@@ -239,8 +237,8 @@ Definition types_all_computes_result_convert_from_option
   : Result.convert.from.option Nat0.Zero (@None Bool) = @Result.Error Bool Nat0 Nat0.Zero
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_equivalent
-  : Result.equivalent (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
+Definition types_all_computes_result_equal
+  : Comparable.equal (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_product
@@ -1073,175 +1071,153 @@ Definition types_all_delivers_kleene3_eq_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition types_all_delivers_discernible_equivalence_reflection
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
-      Discernible.equivalent a b = true <-> a = b
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.equivalence.reflection.
+Definition types_all_delivers_comparable_reflection
+  : forall (A : Type) (C : Comparable A) (a : A) (b : A),
+      Comparable.equal a b = true <-> a = b
+  := fun (A : Type) (C : Comparable A) .
+      Comparable.reflection.
 
-Definition types_all_delivers_discernible_equivalence_reflexivity
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A),
-      Discernible.equivalent a a = true
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.equivalence.reflexivity.
+Definition types_all_delivers_comparable_equality_reflexivity
+  : forall (A : Type) (C : Comparable A) (a : A),
+      Comparable.equal a a = true
+  := fun (A : Type) (C : Comparable A) .
+      Comparable.equality.reflexivity.
 
-Definition types_all_delivers_discernible_equivalence_refutation
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
-      Discernible.equivalent a b = false <-> ~ (a = b)
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.equivalence.refutation.
+Definition types_all_delivers_comparable_equality_refutation
+  : forall (A : Type) (C : Comparable A) (a : A) (b : A),
+      Comparable.equal a b = false <-> ~ (a = b)
+  := fun (A : Type) (C : Comparable A) .
+      Comparable.equality.refutation.
 
-Definition types_all_delivers_discernible_equivalence_symmetry
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
-      Discernible.equivalent a b = Discernible.equivalent b a
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.equivalence.symmetry.
-
-Definition types_all_delivers_discernible_discernment_complement
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
-      Discernible.discern a b = Bool.negate (Discernible.equivalent a b)
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.discernment.complement.
-
-Definition types_all_delivers_discernible_discernment_reflection
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
-      Discernible.discern a b = true <-> ~ (a = b)
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.discernment.reflection.
-
-Definition types_all_delivers_discernible_discernment_refutation
-  : forall (A : Type) (test : A -> A -> Bool) (D : Discernible test) (a : A) (b : A),
-      Discernible.discern a b = false <-> a = b
-  := fun (A : Type) (test : A -> A -> Bool) (D : Discernible test) .
-      Discernible.discernment.refutation.
+Definition types_all_delivers_comparable_equality_symmetry
+  : forall (A : Type) (C : Comparable A) (a : A) (b : A),
+      Comparable.equal a b = Comparable.equal b a
+  := fun (A : Type) (C : Comparable A) .
+      Comparable.equality.symmetry.
 
 Definition types_all_delivers_bool_conjunction_truth_specification
   : forall (b1 : Bool) (b2 : Bool), Bool.and b1 b2 = true <-> b1 = true /\ b2 = true
   := Bool.conjunction.truth.specification.
 
-Definition types_all_delivers_list_test_local_reflection
+Definition types_all_delivers_list_equality_local_reflection
   : forall (A : Type) (tester : A -> A -> Bool) (l : List A),
       List.All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
-      forall (m : List A), List.test tester l m = true <-> l = m
-  := @List.test.local.reflection.
+      forall (m : List A), List.equal tester l m = true <-> l = m
+  := @List.equality.local.reflection.
 
-Definition types_all_delivers_product_test_local_reflection
+Definition types_all_delivers_product_equality_local_reflection
   : forall (A : Type) (B : Type) (tester : (A -> A -> Bool) * (B -> B -> Bool)) (p : A * B),
       (forall (a : A),
         Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
       (forall (b : B),
         Product.second tester (Product.second p) b = true <-> Product.second p = b) ->
-      forall (q : A * B), Product.test tester p q = true <-> p = q
-  := @Product.test.local.reflection.
+      forall (q : A * B), Product.equal tester p q = true <-> p = q
+  := @Product.equality.local.reflection.
 
-Definition types_all_computes_equivalent_of_two_numbers
-  : Nat0.equivalent Nat0.Zero Nat0.Zero = true
+Definition types_all_computes_equal_of_two_numbers
+  : Comparable.equal Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_discern_of_two_numbers
-  : Nat0.discern Nat0.Zero (Nat0.Positive Nat.One) = true
+Definition types_all_computes_equal_of_two_distinct_numbers
+  : Comparable.equal Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_equivalent_with_its_tester
-  : Discernible.equivalent (test := Nat0.eq) Nat0.Zero Nat0.Zero = true
+Definition types_all_computes_equal_of_two_lists
+  : Comparable.equal (true :: false :: [])%list (true :: false :: [])%list = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_equivalent_of_two_lists
-  : List.equivalent (true :: false :: [])%list (true :: false :: [])%list = true
+Definition types_all_computes_equal_of_two_lists_of_lists
+  : Comparable.equal ((true :: [])%list :: [])%list ((false :: [])%list :: [])%list = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_discern_of_two_lists_of_lists
-  : List.discern ((true :: [])%list :: [])%list ((false :: [])%list :: [])%list = true
+Definition types_all_computes_equal_of_two_pairs
+  : Comparable.equal (true, Nat0.Zero)%prod (true, Nat0.Zero)%prod = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_equivalent_of_two_pairs
-  : Product.equivalent (true, Nat0.Zero)%prod (true, Nat0.Zero)%prod = true
+Definition types_all_computes_equal_of_two_options
+  : Comparable.equal (Some true) None = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_equivalent_of_two_options
-  : Option.equivalent (Some true) None = false
-  := Identity.reflexivity _.
-
-Definition types_all_delivers_bool_discernible
+Definition types_all_delivers_bool_comparable
   : forall (a : Bool) (b : Bool),
-      (Bool.equivalent a b = true <-> a = b) /\ (Bool.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Bool) (b : Bool) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_comparison_discernible
+Definition types_all_delivers_comparison_comparable
   : forall (a : Comparison) (b : Comparison),
-      (Comparison.equivalent a b = true <-> a = b)
-      /\ (Comparison.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Comparison) (b : Comparison) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_unit_discernible
+Definition types_all_delivers_unit_comparable
   : forall (a : Unit) (b : Unit),
-      (Unit.equivalent a b = true <-> a = b) /\ (Unit.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Unit) (b : Unit) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_empty_discernible
+Definition types_all_delivers_empty_comparable
   : forall (a : Empty) (b : Empty),
-      (Empty.equivalent a b = true <-> a = b) /\ (Empty.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Empty) (b : Empty) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_nat_discernible
+Definition types_all_delivers_nat_comparable
   : forall (a : Nat) (b : Nat),
-      (Nat.equivalent a b = true <-> a = b) /\ (Nat.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Nat) (b : Nat) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_nat0_discernible
+Definition types_all_delivers_nat0_comparable
   : forall (a : Nat0) (b : Nat0),
-      (Nat0.equivalent a b = true <-> a = b) /\ (Nat0.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Nat0) (b : Nat0) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_integer_discernible
+Definition types_all_delivers_integer_comparable
   : forall (a : Integer) (b : Integer),
-      (Integer.equivalent a b = true <-> a = b) /\ (Integer.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Integer) (b : Integer) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_rational_discernible
+Definition types_all_delivers_rational_comparable
   : forall (a : Rational) (b : Rational),
-      (Rational.equivalent a b = true <-> a = b) /\ (Rational.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Rational) (b : Rational) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_bin_discernible
+Definition types_all_delivers_bin_comparable
   : forall (a : Bin) (b : Bin),
-      (Bin.equivalent a b = true <-> a = b) /\ (Bin.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Bin) (b : Bin) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_bin0_discernible
+Definition types_all_delivers_bin0_comparable
   : forall (a : Bin0) (b : Bin0),
-      (Bin0.equivalent a b = true <-> a = b) /\ (Bin0.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Bin0) (b : Bin0) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_signed_bin_discernible
+Definition types_all_delivers_signed_bin_comparable
   : forall (a : SignedBin) (b : SignedBin),
-      (SignedBin.equivalent a b = true <-> a = b) /\ (SignedBin.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : SignedBin) (b : SignedBin) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_kleene3_discernible
+Definition types_all_delivers_kleene3_comparable
   : forall (a : Kleene3) (b : Kleene3),
-      (Kleene3.equivalent a b = true <-> a = b) /\ (Kleene3.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Kleene3) (b : Kleene3) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_list_discernible
-  : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+Definition types_all_delivers_list_comparable
+  : forall (A : Type) (C : Comparable A)
       (a : List A) (b : List A),
-      (List.equivalent a b = true <-> a = b) /\ (List.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (C : Comparable A)
       (a : List A) (b : List A) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_computes_well_founded_recursion_on_the_length
   : @WellFounded.recursion _ _ (fun (_ : List Nat) . Nat0)
@@ -1285,97 +1261,91 @@ Definition types_all_computes_sigma_witness
     = 3%n0
   := Identity.reflexivity _.
 
-Definition types_all_delivers_non_empty_list_discernible
-  : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+Definition types_all_delivers_non_empty_list_comparable
+  : forall (A : Type) (C : Comparable A)
       (a : NonEmptyList A) (b : NonEmptyList A),
-      (NonEmptyList.equivalent a b = true <-> a = b)
-      /\ (NonEmptyList.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (C : Comparable A)
       (a : NonEmptyList A) (b : NonEmptyList A) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_option_discernible
-  : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+Definition types_all_delivers_option_comparable
+  : forall (A : Type) (C : Comparable A)
       (a : Option A) (b : Option A),
-      (Option.equivalent a b = true <-> a = b) /\ (Option.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (C : Comparable A)
       (a : Option A) (b : Option A) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_tree_binary_discernible
-  : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+Definition types_all_delivers_tree_binary_comparable
+  : forall (A : Type) (C : Comparable A)
       (a : Tree.Binary A) (b : Tree.Binary A),
-      (Tree.Binary.equivalent a b = true <-> a = b)
-      /\ (Tree.Binary.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (C : Comparable A)
       (a : Tree.Binary A) (b : Tree.Binary A) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_tree_avl_discernible
-  : forall (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+Definition types_all_delivers_tree_avl_comparable
+  : forall (A : Type) (C : Comparable A)
       (a : Tree.Avl A) (b : Tree.Avl A),
-      (Tree.Avl.equivalent a b = true <-> a = b) /\ (Tree.Avl.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester)
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (C : Comparable A)
       (a : Tree.Avl A) (b : Tree.Avl A) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_menge_sorted_discernible
-  : forall (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-      (D : Discernible tester) (a : Menge.Sorted cmp) (b : Menge.Sorted cmp),
-      (Menge.Sorted.equivalent a b = true <-> a = b)
-      /\ (Menge.Sorted.discern a b = true <-> ~ (a = b))
-  := fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-      (D : Discernible tester) (a : Menge.Sorted cmp) (b : Menge.Sorted cmp) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+Definition types_all_delivers_menge_sorted_comparable
+  : forall (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A)
+      (a : Menge.Sorted cmp) (b : Menge.Sorted cmp),
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
+  := fun (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A)
+      (a : Menge.Sorted cmp) (b : Menge.Sorted cmp) .
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_map_sorted_discernible
+Definition types_all_delivers_map_sorted_comparable
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type)
-      (key_tester : K -> K -> Bool) (value_tester : V -> V -> Bool)
-      (DK : Discernible key_tester) (DV : Discernible value_tester)
+      (CK : Comparable K) (CV : Comparable V)
       (a : Map.Sorted cmp V) (b : Map.Sorted cmp V),
-      (Map.Sorted.equivalent a b = true <-> a = b)
-      /\ (Map.Sorted.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type)
-      (key_tester : K -> K -> Bool) (value_tester : V -> V -> Bool)
-      (DK : Discernible key_tester) (DV : Discernible value_tester)
+      (CK : Comparable K) (CV : Comparable V)
       (a : Map.Sorted cmp V) (b : Map.Sorted cmp V) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_computes_map_sorted_equivalent
-  : Map.Sorted.equivalent
+Definition types_all_computes_map_sorted_equal
+  : Comparable.equal
       (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
       (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
     = true
-    /\ Map.Sorted.equivalent
+    /\ Comparable.equal
         (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
         (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
       = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_delivers_product_discernible
+Definition types_all_delivers_product_comparable
   : forall (A : Type) (B : Type)
-      (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-      (DA : Discernible first_tester) (DB : Discernible second_tester)
+      (CA : Comparable A) (CB : Comparable B)
       (a : A * B) (b : A * B),
-      (Product.equivalent a b = true <-> a = b) /\ (Product.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (A : Type) (B : Type)
-      (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-      (DA : Discernible first_tester) (DB : Discernible second_tester)
+      (CA : Comparable A) (CB : Comparable B)
       (a : A * B) (b : A * B) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_coproduct_discernible
+Definition types_all_delivers_coproduct_comparable
   : forall (A : Type) (B : Type)
-      (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
-      (DA : Discernible left_tester) (DB : Discernible right_tester)
+      (CA : Comparable A) (CB : Comparable B)
       (a : Coproduct A B) (b : Coproduct A B),
-      (Coproduct.equivalent a b = true <-> a = b)
-      /\ (Coproduct.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (A : Type) (B : Type)
-      (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
-      (DA : Discernible left_tester) (DB : Discernible right_tester)
+      (CA : Comparable A) (CB : Comparable B)
       (a : Coproduct A B) (b : Coproduct A B) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_decimal_digits_induction
   : forall (P : Numeral.Decimal.Digits -> Prop),
@@ -1393,83 +1363,83 @@ Definition types_all_delivers_numeral_decimal_digits_induction
       (forall (d : Numeral.Decimal.Digits), P d)
   := Numeral.Decimal.Digits.induction.
 
-Definition types_all_delivers_numeral_hexadecimal_digits_test_reflection
+Definition types_all_delivers_numeral_hexadecimal_digits_equality_reflection
   : forall (d1 : Numeral.Hexadecimal.Digits) (d2 : Numeral.Hexadecimal.Digits),
-      Numeral.Hexadecimal.Digits.test d1 d2 = true <-> d1 = d2
-  := Numeral.Hexadecimal.Digits.test.reflection.
+      Numeral.Hexadecimal.Digits.equal d1 d2 = true <-> d1 = d2
+  := Numeral.Hexadecimal.Digits.equality.reflection.
 
-Definition types_all_computes_numeral_equivalent_of_one_number
-  : Numeral.Unsigned.equivalent (Bin0.convert.into.numeral 111%b0) (Bin0.convert.into.numeral 111%b0) = true
+Definition types_all_computes_numeral_equal_of_one_number
+  : Comparable.equal (Bin0.convert.into.numeral 111%b0) (Bin0.convert.into.numeral 111%b0) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_numeral_discern_of_two_spellings
-  : Numeral.Decimal.Digits.discern
+Definition types_all_computes_numeral_equal_of_two_spellings
+  : Comparable.equal
       (Numeral.Decimal.Digits.Zero
         (Numeral.Decimal.Digits.Zero
           (Numeral.Decimal.Digits.Seven Numeral.Decimal.Digits.End)))
       (Numeral.Decimal.Digits.Seven Numeral.Decimal.Digits.End)
-    = true
+    = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_numeral_decimal_digits_discernible
+Definition types_all_delivers_numeral_decimal_digits_comparable
   : forall (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits),
-      (Numeral.Decimal.Digits.equivalent a b = true <-> a = b)
-      /\ (Numeral.Decimal.Digits.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_decimal_signed_discernible
+Definition types_all_delivers_numeral_decimal_signed_comparable
   : forall (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed),
-      (Numeral.Decimal.Signed.equivalent a b = true <-> a = b)
-      /\ (Numeral.Decimal.Signed.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_decimal_fractional_discernible
+Definition types_all_delivers_numeral_decimal_fractional_comparable
   : forall (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional),
-      (Numeral.Decimal.Fractional.equivalent a b = true <-> a = b)
-      /\ (Numeral.Decimal.Fractional.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_hexadecimal_digits_discernible
+Definition types_all_delivers_numeral_hexadecimal_digits_comparable
   : forall (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits),
-      (Numeral.Hexadecimal.Digits.equivalent a b = true <-> a = b)
-      /\ (Numeral.Hexadecimal.Digits.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_hexadecimal_signed_discernible
+Definition types_all_delivers_numeral_hexadecimal_signed_comparable
   : forall (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed),
-      (Numeral.Hexadecimal.Signed.equivalent a b = true <-> a = b)
-      /\ (Numeral.Hexadecimal.Signed.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_hexadecimal_fractional_discernible
+Definition types_all_delivers_numeral_hexadecimal_fractional_comparable
   : forall (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional),
-      (Numeral.Hexadecimal.Fractional.equivalent a b = true <-> a = b)
-      /\ (Numeral.Hexadecimal.Fractional.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_unsigned_discernible
+Definition types_all_delivers_numeral_unsigned_comparable
   : forall (a : Numeral.Unsigned) (b : Numeral.Unsigned),
-      (Numeral.Unsigned.equivalent a b = true <-> a = b)
-      /\ (Numeral.Unsigned.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Unsigned) (b : Numeral.Unsigned) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_signed_discernible
+Definition types_all_delivers_numeral_signed_comparable
   : forall (a : Numeral.Signed) (b : Numeral.Signed),
-      (Numeral.Signed.equivalent a b = true <-> a = b)
-      /\ (Numeral.Signed.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Signed) (b : Numeral.Signed) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_numeral_fractional_discernible
+Definition types_all_delivers_numeral_fractional_comparable
   : forall (a : Numeral.Fractional) (b : Numeral.Fractional),
-      (Numeral.Fractional.equivalent a b = true <-> a = b)
-      /\ (Numeral.Fractional.discern a b = true <-> ~ (a = b))
+      (Comparable.equal a b = true <-> a = b)
+      /\ (Comparable.equal a b = false <-> ~ (a = b))
   := fun (a : Numeral.Fractional) (b : Numeral.Fractional) .
-      conjoin (Discernible.equivalence.reflection a b), (Discernible.discernment.reflection a b).
+      conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).

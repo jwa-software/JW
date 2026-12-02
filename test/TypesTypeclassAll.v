@@ -12,11 +12,10 @@ Definition types_typeclass_all_delivers_container_classes
   := fun (F : Type -> Type) (_ : Functor F) (_ : Monad F) (_ : Membership F) (_ : Sized F) . I.
 
 Definition types_typeclass_all_delivers_order_classes
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (test : A -> A -> Bool),
-      Ordered compare lt -> Discernible test -> Verum
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
+      Ordered compare lt -> Comparable A -> Verum
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-       (test : A -> A -> Bool) (_ : Ordered compare lt) (_ : Discernible test) . I.
+       (_ : Ordered compare lt) (_ : Comparable A) . I.
 
 Definition types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
@@ -29,6 +28,6 @@ Definition types_typeclass_all_computes_nat0_eq
   : Ordered.eq Nat0.compare Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_typeclass_all_delivers_bool_discernible
+Definition types_typeclass_all_delivers_bool_comparable
   : Bool
-  := Discernible.equivalent true false.
+  := Comparable.equal true false.

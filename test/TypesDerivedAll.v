@@ -21,9 +21,8 @@ Definition types_derived_all_computes_support
 
 Definition types_derived_all_delivers_support_homomorphism
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (P : Semiring.Positive add zero mul one) (tester : A -> A -> Bool)
-      (D : Discernible tester),
+      (P : Semiring.Positive add zero mul one) (C : Comparable A),
       ~ (one = zero) ->
       Semiring.Homomorphism add zero mul one Bool.or false Bool.and true
-        (@Support.test A tester D zero)
+        (@Support.test A C zero)
   := @Support.test.homomorphism.
