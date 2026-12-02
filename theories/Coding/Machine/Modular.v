@@ -3,8 +3,7 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Witness.
+From JW Require Import Tactic.All.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 

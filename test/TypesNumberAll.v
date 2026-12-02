@@ -4,10 +4,10 @@
 
 (* The umbrella under guard, and nothing else that it owes a client. The one
  * other import is a tactic language, not a type: some guards below are proved
- * rather than stated, and [Tactic.Equation] is what writes them. A type this
+ * rather than stated, and [Tactic.All] is what writes them. A type this
  * file can name only because it imported it would defeat the guard.
  *)
-From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.All.
 From JW Require Import Types.Number.All.
 
 Import Nat.Fast.Bits.

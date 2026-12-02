@@ -4,10 +4,9 @@
 
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
-From JW Require Import Dialect.ExFalso.
+From JW Require Import Dialect.EX_FALSO_QUODLIBET.
 From JW Require Export Relation.Closure.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Typeclass.Comparable.

@@ -8,8 +8,7 @@ From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Unsigned.U8.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.

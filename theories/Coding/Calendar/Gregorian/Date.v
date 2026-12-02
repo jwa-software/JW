@@ -5,9 +5,7 @@
 From JW Require Import Coding.Calendar.Month.
 From JW Require Import Coding.Calendar.Weekday.
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
-From JW Require Import Tactic.Modus.
-From JW Require Import Tactic.Witness.
+From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.

@@ -3,7 +3,7 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 
