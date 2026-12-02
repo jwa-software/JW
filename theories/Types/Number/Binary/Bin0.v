@@ -27,7 +27,7 @@ From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -171,12 +171,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Bin0 -> Bin0 -> Bin0] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [m - n], [None] when [n] is the greater, as [Nat0.sub] is. *)
 (* [Bin0 -> Bin0 -> Option Bin0] *)

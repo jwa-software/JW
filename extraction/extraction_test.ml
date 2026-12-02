@@ -395,11 +395,11 @@ let () =
     (Result.Coq_convert.Coq_into.option (Error 1 : (bool, int) result) = None
      && Result.unwrap_or false (Error 1) = false);
   check
-    "Discernible.equivalent Result.test"
-    (Discernible.equivalent (Result.test (Bool.test, Bool.test)) (Ok true) (Ok true)
+    "Comparable.equal Result.equal"
+    (Comparable.equal (Result.equal (Bool.equal, Bool.equal)) (Ok true) (Ok true)
      && not
-          (Discernible.equivalent
-             (Result.test (Bool.test, Bool.test))
+          (Comparable.equal
+             (Result.equal (Bool.equal, Bool.equal))
              (Ok true)
              (Error true)));
   check
@@ -572,12 +572,10 @@ let () =
     (string_of_utf8_str
        (Json.Coq_convert.Coq_into.utf8_str (Json.String (utf8_str "\xc3\xa9")))
      = "\"\xc3\xa9\"");
+  check "Comparable.equal Json.equal" (Comparable.equal Json.equal json_value json_value);
   check
-    "Discernible.equivalent Json.test"
-    (Discernible.equivalent Json.test json_value json_value);
-  check
-    "Discernible.discern Json.test"
-    (Discernible.discern Json.test json_value Json.Null);
+    "not Comparable.equal Json.equal"
+    (not (Comparable.equal Json.equal json_value Json.Null));
   check
     "Json.select"
     (match
@@ -585,7 +583,7 @@ let () =
          [ Json.Selector.Name (utf8_str "a"); Json.Selector.Index (nat0 3) ]
          json_value
      with
-     | Some v -> Discernible.equivalent Json.test v (Json.String (utf8_str "b"))
+     | Some v -> Comparable.equal Json.equal v (Json.String (utf8_str "b"))
      | None -> false);
   check
     "Json.select, no such part"
@@ -625,7 +623,7 @@ let check_json_reader name read =
   let parsed s = read (utf8_str s) in
   let reads s v =
     match parsed s with
-    | Ok w -> Discernible.equivalent Json.test w v
+    | Ok w -> Comparable.equal Json.equal w v
     | Error _ -> false
   in
   let refused s =
@@ -640,7 +638,7 @@ let check_json_reader name read =
   check
     (name ^ " of Json.convert.into.utf8_str")
     (match read (Json.Coq_convert.Coq_into.utf8_str json_value) with
-     | Ok w -> Discernible.equivalent Json.test w json_value
+     | Ok w -> Comparable.equal Json.equal w json_value
      | Error _ -> false);
   check
     (name ^ ", a surrogate pair")

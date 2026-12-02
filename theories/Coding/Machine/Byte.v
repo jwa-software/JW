@@ -17,7 +17,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -36,18 +36,12 @@ Definition Zero :=
 
 (* Bit by bit, the MSB first. *)
 (* [Byte -> Byte -> Bool] *)
-Definition test := fun (x : Byte) (y : Byte) .
+Definition equal := fun (x : Byte) (y : Byte) .
   match x, y with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0, Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
-      (Bit.test x7 y7 && (Bit.test x6 y6 && (Bit.test x5 y5 && (Bit.test x4 y4
-        && (Bit.test x3 y3 && (Bit.test x2 y2 && (Bit.test x1 y1 && Bit.test x0 y0)))))))%bool
+      (Bit.equal x7 y7 && (Bit.equal x6 y6 && (Bit.equal x5 y5 && (Bit.equal x4 y4
+        && (Bit.equal x3 y3 && (Bit.equal x2 y2 && (Bit.equal x1 y1 && Bit.equal x0 y0)))))))%bool
   end.
-
-(* [Byte -> Byte -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Byte -> Byte -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [Byte -> Byte] *)
 Definition flip := fun (x : Byte) .
@@ -750,11 +744,11 @@ End right. (* rotation.right *)
 
 End rotation. (* rotation *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (x : Byte) (y : Byte), test x y = true <-> x = y.
+  : forall (x : Byte) (y : Byte), equal x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.
@@ -777,14 +771,14 @@ Proof.
     modus aequans (Bool.conjunction.truth.specification _ _), &r2 |- s1.
     match &s1 with | e1 e0 end.
     leibniz
-      (modus aequans (Bit.test.reflection &x7 &y7), &e7),
-      (modus aequans (Bit.test.reflection &x6 &y6), &e6),
-      (modus aequans (Bit.test.reflection &x5 &y5), &e5),
-      (modus aequans (Bit.test.reflection &x4 &y4), &e4),
-      (modus aequans (Bit.test.reflection &x3 &y3), &e3),
-      (modus aequans (Bit.test.reflection &x2 &y2), &e2),
-      (modus aequans (Bit.test.reflection &x1 &y1), &e1),
-      (modus aequans (Bit.test.reflection &x0 &y0), &e0)
+      (modus aequans (Bit.equality.reflection &x7 &y7), &e7),
+      (modus aequans (Bit.equality.reflection &x6 &y6), &e6),
+      (modus aequans (Bit.equality.reflection &x5 &y5), &e5),
+      (modus aequans (Bit.equality.reflection &x4 &y4), &e4),
+      (modus aequans (Bit.equality.reflection &x3 &y3), &e3),
+      (modus aequans (Bit.equality.reflection &x2 &y2), &e2),
+      (modus aequans (Bit.equality.reflection &x1 &y1), &e1),
+      (modus aequans (Bit.equality.reflection &x0 &y0), &e0)
       in |- *.
     quod idem est.
   - intro e.
@@ -792,30 +786,31 @@ Proof.
     match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     simpl in |- *.
     leibniz
-      (modus aequans (Bit.test.reflection &x7 &x7), (Identity.reflexivity &x7)),
-      (modus aequans (Bit.test.reflection &x6 &x6), (Identity.reflexivity &x6)),
-      (modus aequans (Bit.test.reflection &x5 &x5), (Identity.reflexivity &x5)),
-      (modus aequans (Bit.test.reflection &x4 &x4), (Identity.reflexivity &x4)),
-      (modus aequans (Bit.test.reflection &x3 &x3), (Identity.reflexivity &x3)),
-      (modus aequans (Bit.test.reflection &x2 &x2), (Identity.reflexivity &x2)),
-      (modus aequans (Bit.test.reflection &x1 &x1), (Identity.reflexivity &x1)),
-      (modus aequans (Bit.test.reflection &x0 &x0), (Identity.reflexivity &x0))
+      (modus aequans (Bit.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
+      (modus aequans (Bit.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),
+      (modus aequans (Bit.equality.reflection &x5 &x5), (Identity.reflexivity &x5)),
+      (modus aequans (Bit.equality.reflection &x4 &x4), (Identity.reflexivity &x4)),
+      (modus aequans (Bit.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
+      (modus aequans (Bit.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
+      (modus aequans (Bit.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
+      (modus aequans (Bit.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
       in |- *.
     simpl in |- *.
     quod idem est.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance Byte_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End Byte. (* Byte *)
 
 Abbreviation Byte := Byte.T.
 
-Existing Instance Byte.discernible.
+Existing Instance Byte.Byte_comparable.
 
 Export (notations) Byte.
 

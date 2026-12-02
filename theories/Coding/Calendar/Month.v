@@ -9,7 +9,7 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -187,12 +187,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Month -> Month -> Month] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Month -> Month -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Month -> Month -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [Month -> Month -> Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .

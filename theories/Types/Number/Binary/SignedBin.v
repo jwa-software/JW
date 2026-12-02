@@ -26,7 +26,7 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -350,12 +350,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [SignedBin -> SignedBin -> SignedBin] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* The laws state this type against [Integer] through [convert.into.integer]. The signed
  * laws are proved there, so agreement carries them.

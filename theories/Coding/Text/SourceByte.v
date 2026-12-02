@@ -8,7 +8,7 @@ From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Collection.List.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -815,14 +815,8 @@ End convert. (* convert *)
 
 (* The same byte. *)
 (* [SourceByte -> SourceByte -> Bool] *)
-Definition test := fun (s1 : SourceByte) (s2 : SourceByte) .
-  Byte.test (convert.into.byte s1) (convert.into.byte s2).
-
-(* [SourceByte -> SourceByte -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [SourceByte -> SourceByte -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Definition equal := fun (s1 : SourceByte) (s2 : SourceByte) .
+  Byte.equal (convert.into.byte s1) (convert.into.byte s2).
 
 Module conversion. (* conversion *)
 
@@ -898,39 +892,40 @@ End bytes. (* conversion.bytes *)
 
 End conversion. (* conversion *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (s1 : SourceByte) (s2 : SourceByte), test s1 s2 = true <-> s1 = s2.
+  : forall (s1 : SourceByte) (s2 : SourceByte), equal s1 s2 = true <-> s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
   - intro e.
-    simpl test in &e.
-    let proof same := modus aequans (Byte.test.reflection (convert.into.byte &s1) (convert.into.byte &s2)), &e.
+    simpl equal in &e.
+    let proof same := modus aequans (Byte.equality.reflection (convert.into.byte &s1) (convert.into.byte &s2)), &e.
     congru convert.from.byte, &same |- f.
     leibniz (conversion.byte.section &s1), (conversion.byte.section &s2) in &f.
     ipso &f.
   - intro e.
     leibniz <- &e in |- *.
-    simpl test in |- *.
+    simpl equal in |- *.
     ipso
-      (modus aequans (Byte.test.reflection (convert.into.byte &s1) (convert.into.byte &s1)),
+      (modus aequans (Byte.equality.reflection (convert.into.byte &s1) (convert.into.byte &s1)),
         (Identity.reflexivity (convert.into.byte &s1))).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance SourceByte_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End SourceByte. (* SourceByte *)
 
 Abbreviation SourceByte := SourceByte.T.
 
-Existing Instance SourceByte.discernible.
+Existing Instance SourceByte.SourceByte_comparable.
 
 (* The plugin finds the byte type of a string literal by this name. *)
 Register SourceByte.T as core.byte.type.

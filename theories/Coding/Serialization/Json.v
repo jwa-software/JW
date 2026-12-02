@@ -29,7 +29,7 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -271,23 +271,17 @@ Fixpoint select (p : Path) (j : Json) : Option Json :=
  * itself, and so does an object from the same members in another order.
  *)
 (* [Json -> Json -> Bool] *)
-Fixpoint test (j : Json) (k : Json) : Bool :=
+Fixpoint equal (j : Json) (k : Json) : Bool :=
   match j, k with
   | Json.Null,         Json.Null         => true
-  | Json.Boolean b1,   Json.Boolean b2   => Bool.test b1 b2
+  | Json.Boolean b1,   Json.Boolean b2   => Bool.equal b1 b2
   | Json.Number m1 x1, Json.Number m2 x2 => (SignedBin.eq m1 m2 && SignedBin.eq x1 x2)%bool
   | Json.String s1,    Json.String s2    => Utf8Str.eq s1 s2
-  | Json.Array l1,     Json.Array l2     => List.test test l1 l2
+  | Json.Array l1,     Json.Array l2     => List.equal equal l1 l2
   | Json.Object l1,    Json.Object l2    =>
-      List.test (Product.test (Utf8Str.eq, test)%prod) l1 l2
+      List.equal (Product.equal (Utf8Str.eq, equal)%prod) l1 l2
   | _,                 _                 => false
   end.
-
-(* [Json -> Json -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Json -> Json -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* A character is matched by its byte, so the bits are written as such. *)
 Local Open Scope jw_bit_scope.
@@ -415,7 +409,7 @@ End generator. (* generator *)
 (* [Utf8 -> Byte -> Bool] *)
 Definition is_byte := fun (c : Utf8) (b : Byte) .
   match c with
-  | Utf8.OneByte x _ => Byte.test x b
+  | Utf8.OneByte x _ => Byte.equal x b
   | _                => false
   end.
 
@@ -1649,11 +1643,11 @@ Qed.
 
 End selection. (* selection *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (j : Json) (k : Json), test j k = true <-> j = k.
+  : forall (j : Json) (k : Json), equal j k = true <-> j = k.
 Proof.
   intro j.
   match &j with
@@ -1670,7 +1664,7 @@ Proof.
   - intro k.
     match &k with | | b' | mantissa' exponent' | s' | l' | l' end; simpl in |- *.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rb := Bool.test.reflection &b &b'.
+    + let proof rb := Bool.equality.reflection &b &b'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &rb, &e) in |- *.
@@ -1732,7 +1726,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof r := List.test.local.reflection test &l &all &l'.
+    + let proof r := List.equality.local.reflection equal &l &all &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1751,22 +1745,22 @@ Proof.
         : List.All
             (fun (p : Utf8Str * Json) .
               forall (q : Utf8Str * Json),
-                Product.test (Utf8Str.eq, test)%prod p q = true <-> p = q)
+                Product.equal (Utf8Str.eq, equal)%prod p q = true <-> p = q)
             &l.
       {
         ipso
           (List.quantification.all.monotonicity
             (fun (p : Utf8Str * Json)
               (h : forall (k : Json),
-                      test (Product.second p) k = true <-> Product.second p = k) .
-              Product.test.local.reflection (Utf8Str.eq, test)%prod p
+                      equal (Product.second p) k = true <-> Product.second p = k) .
+              Product.equality.local.reflection (Utf8Str.eq, equal)%prod p
                 (fun (n : Utf8Str) .
                   Ordered.comparison.equality.reflection (Product.first p) n)
                 h)
             &all).
       }
       let proof r
-        := List.test.local.reflection (Product.test (Utf8Str.eq, test)%prod) &l &members &l'.
+        := List.equality.local.reflection (Product.equal (Utf8Str.eq, equal)%prod) &l &members &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1775,7 +1769,7 @@ Proof.
         ipso (modus aequans &r, (object.injectivity &e)).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
 Module fuel. (* fuel *)
 
@@ -5929,12 +5923,13 @@ End utf8_str. (* conversion.utf8_str *)
 
 End conversion. (* conversion *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance Json_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End Json. (* Json *)
 
 Abbreviation Json := Json.T.
 
-Existing Instance Json.discernible.
+Existing Instance Json.Json_comparable.

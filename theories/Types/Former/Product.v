@@ -9,7 +9,7 @@ From JW Require Import Core.All.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 
 Local Unset Elimination Schemes.
@@ -129,16 +129,10 @@ Definition direct_product := fun {A : Type} {B : Type}
 (* [forall {A : Type} {B : Type},
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
-Definition test := fun {A : Type} {B : Type}
+Definition equal := fun {A : Type} {B : Type}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) && second tester (second p) (second q))%bool.
-
-(* [forall {A : Type} {B : Type}, Product A B -> Product A B -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type} {B : Type}, Product A B -> Product A B -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Module introduction. (* introduction *)
 
@@ -426,18 +420,18 @@ Qed.
 
 End direct. (* direct *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-Module local. (* test.local *)
+Module local. (* equality.local *)
 
 (* Each tester has to decide equality only for the component of [p]. *)
-(* test.local.reflection *)
+(* equality.local.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type}
       (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
       (forall (a : A), first tester (first p) a = true <-> first p = a) ->
       (forall (b : B), second tester (second p) b = true <-> second p = b) ->
-      forall (q : Product A B), test tester p q = true <-> p = q.
+      forall (q : Product A B), equal tester p q = true <-> p = q.
 Proof.
   intros A B tester p.
   match &tester with | first_tester second_tester end.
@@ -445,7 +439,7 @@ Proof.
   simpl in |- *.
   intros ha hb q.
   match &q with | a2 b2 end.
-  simpl test in |- *.
+  simpl equal in |- *.
   simpl in |- *.
   let proof ra := &ha &a2.
   let proof rb := &hb &b2.
@@ -470,43 +464,37 @@ Proof.
       ex &t quodlibet.
 Qed.
 
-End local. (* test.local *)
+End local. (* equality.local *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type} (tester : Product (A -> A -> Bool) (B -> B -> Bool)),
-      Discernible (first tester) -> Discernible (second tester) ->
-      forall (p : Product A B) (q : Product A B), test tester p q = true <-> p = q.
+  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
+      (p : Product A B) (q : Product A B),
+      equal (Comparable.equal, Comparable.equal) p q = true <-> p = q.
 Proof.
-  intros A B tester DA DB p q.
+  intros A B CA CB p q.
   ipso
-    (test.local.reflection &tester &p
-      (fun (a : A) . Discernible.reflection (first &p) a)
-      (fun (b : B) . Discernible.reflection (second &p) b)
+    (equality.local.reflection (Comparable.equal, Comparable.equal) &p
+      (fun (a : A) . Comparable.reflection (first &p) a)
+      (fun (b : B) . Comparable.reflection (second &p) b)
       &q).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-(* A product tells its values apart when both components do. The instance
- * names the pair of testers, so that resolution finds each tester by its own
- * instance.
- *)
-Instance discernible
-  : forall {A : Type} {B : Type}
-      {first_tester : A -> A -> Bool} {second_tester : B -> B -> Bool},
-      Discernible first_tester -> Discernible second_tester ->
-      Discernible (test (first_tester, second_tester)) :=
-  fun (A : Type) (B : Type)
-    (first_tester : A -> A -> Bool) (second_tester : B -> B -> Bool)
-    (DA : Discernible first_tester) (DB : Discernible second_tester) .
-    ({| Discernible.reflection := test.reflection (first_tester, second_tester) DA DB |}).
+(* A product tells its values apart when both components do. *)
+Instance Product_comparable
+  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
+      Comparable (Product A B) :=
+  fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
+    ({| Comparable.equal := equal (Comparable.equal, Comparable.equal)
+      ; Comparable.reflection := equality.reflection |}).
 
 End Product. (* Product *)
 
 Abbreviation Product := Product.T.
 
-Existing Instance Product.discernible.
+Existing Instance Product.Product_comparable.
 
 (* Makes the pair notation declared in [Module Product] usable in every file
  * that imports this one, as [(a, b)%prod] or under an opened

@@ -18,7 +18,7 @@ From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -361,12 +361,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Date -> Date -> Date] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Date -> Date -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Date -> Date -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [x1] comes before [x2] in the order of time. *)
 (* [Date -> Date -> Prop] *)

@@ -28,7 +28,7 @@ From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -596,12 +596,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [I32 -> I32 -> I32] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [I32 -> I32 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [I32 -> I32 -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Local Open Scope jw_i32_scope.
 

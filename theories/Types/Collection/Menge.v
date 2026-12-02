@@ -11,7 +11,7 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Collection.Tree.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -196,15 +196,9 @@ Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted c
 (* [forall {A : Type} {cmp : A -> A -> Comparison},
  *    (A -> A -> Bool) -> Sorted cmp -> Sorted cmp -> Bool]
  *)
-Definition test := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
+Definition equal := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
                     (s1 : Sorted cmp) (s2 : Sorted cmp) .
-  Tree.Avl.test tester (convert.into.avl s1) (convert.into.avl s2).
-
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
-Abbreviation discern := Discernible.discern.
+  Tree.Avl.equal tester (convert.into.avl s1) (convert.into.avl s2).
 
 (* emptiness *)
 Theorem emptiness
@@ -873,17 +867,17 @@ Qed.
 
 End inclusion. (* inclusion *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool),
-      Discernible tester ->
-      forall (s1 : Sorted cmp) (s2 : Sorted cmp), test tester s1 s2 = true <-> s1 = s2.
+  : forall {A : Type} {cmp : A -> A -> Comparison} {C : Comparable A}
+      (s1 : Sorted cmp) (s2 : Sorted cmp),
+      equal Comparable.equal s1 s2 = true <-> s1 = s2.
 Proof.
-  intros A cmp tester D s1 s2.
-  simpl test in |- *.
-  let proof r := Tree.Avl.test.reflection &tester &D (convert.into.avl &s1) (convert.into.avl &s2).
+  intros A cmp C s1 s2.
+  simpl equal in |- *.
+  let proof r := Tree.Avl.equality.reflection (convert.into.avl &s1) (convert.into.avl &s2).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity &s1 &s2 (modus aequans &r, &e)).
@@ -891,15 +885,15 @@ Proof.
     ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
 (* A set tells its values apart when its elements do. *)
-Instance discernible
-  : forall {A : Type} {cmp : A -> A -> Comparison} {tester : A -> A -> Bool},
-      Discernible tester -> Discernible (@test A cmp tester) :=
-  fun (A : Type) (cmp : A -> A -> Comparison) (tester : A -> A -> Bool)
-    (D : Discernible tester) .
-    ({| Discernible.reflection := test.reflection tester D |}).
+Instance Sorted_comparable
+  : forall {A : Type} {cmp : A -> A -> Comparison} {C : Comparable A},
+      Comparable (Sorted cmp) :=
+  fun (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A) .
+    ({| Comparable.equal := equal Comparable.equal
+      ; Comparable.reflection := equality.reflection |}).
 
 End Sorted. (* Menge.Sorted *)
 
@@ -907,4 +901,4 @@ Abbreviation Sorted := Sorted.T.
 
 End Menge. (* Menge *)
 
-Existing Instance Menge.Sorted.discernible.
+Existing Instance Menge.Sorted.Sorted_comparable.

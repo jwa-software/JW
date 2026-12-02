@@ -20,7 +20,7 @@ From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -156,18 +156,12 @@ Definition sub_with_borrow := fun (borrow : Bit) (a : Bit) (b : Bit) .
   (or (and (flip a) b) (and borrow (flip (xor a b))), xor (xor a b) borrow)%prod.
 
 (* [Bit -> Bit -> Bool] *)
-Definition test := fun (b1 : Bit) (b2 : Bit) .
+Definition equal := fun (b1 : Bit) (b2 : Bit) .
   match b1, b2 with
   | Zero, Zero => true
   | One,  One  => true
   | _,    _    => false
   end.
-
-(* [Bit -> Bit -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Bit -> Bit -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Local Open Scope jw_bit_scope.
 
@@ -1184,11 +1178,11 @@ End binary. (* conversion.binary *)
 
 End conversion. (* conversion *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (b1 : Bit) (b2 : Bit), test b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bit) (b2 : Bit), equal b1 b2 = true <-> b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1198,17 +1192,18 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance Bit_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End Bit. (* Bit *)
 
 Abbreviation Bit := Bit.T.
 
-Existing Instance Bit.discernible.
+Existing Instance Bit.Bit_comparable.
 
 Export (notations) Bit.
 

@@ -15,7 +15,7 @@
 From JW Require Export Core.All.
 
 From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Typeclass.Discernible.
+From JW Require Export Types.Typeclass.Comparable.
 
 From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Literal.Numeral.

@@ -9,7 +9,7 @@ From JW Require Import Tactics.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Monad.
 
@@ -110,7 +110,7 @@ End convert. (* convert *)
 (* [forall {A : Type} {E : Type},
  *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
-Definition test := fun {A : Type} {E : Type}
+Definition equal := fun {A : Type} {E : Type}
                     (tester : (A -> A -> Bool) * (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
@@ -118,12 +118,6 @@ Definition test := fun {A : Type} {E : Type}
   | Result.Error e1, Result.Error e2 => Product.second tester e1 e2
   | _,               _               => false
   end.
-
-(* [forall {A : Type} {E : Type}, Result A E -> Result A E -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type} {E : Type}, Result A E -> Result A E -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* distinctness *)
 Theorem distinctness
@@ -361,20 +355,17 @@ End option. (* conversion.option *)
 
 End conversion. (* conversion *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {E : Type} (tester : (A -> A -> Bool) * (E -> E -> Bool)),
-      Discernible (Product.first tester) -> Discernible (Product.second tester) ->
-      forall (r1 : Result A E) (r2 : Result A E), test tester r1 r2 = true <-> r1 = r2.
+  : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E}
+      (r1 : Result A E) (r2 : Result A E),
+      equal (Comparable.equal, Comparable.equal)%prod r1 r2 = true <-> r1 = r2.
 Proof.
-  intros A E tester.
-  match &tester with | ok_tester error_tester end.
-  simpl in |- *.
-  intros DA DE r1 r2.
+  intros A E CA CE r1 r2.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
-  - let proof h : ok_tester &a1 &a2 = true <-> &a1 = &a2 := Discernible.reflection &a1 &a2.
+  - let proof h : Comparable.equal &a1 &a2 = true <-> &a1 = &a2 := Comparable.reflection &a1 &a2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -383,7 +374,7 @@ Proof.
       ipso (modus aequans &h, (ok.injectivity &t)).
   - divide et impera; intro t; ex &t quodlibet.
   - divide et impera; intro t; ex &t quodlibet.
-  - let proof h : error_tester &e1 &e2 = true <-> &e1 = &e2 := Discernible.reflection &e1 &e2.
+  - let proof h : Comparable.equal &e1 &e2 = true <-> &e1 = &e2 := Comparable.reflection &e1 &e2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -392,25 +383,21 @@ Proof.
       ipso (modus aequans &h, (error.injectivity &t)).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-(* A result tells its values apart when its values and its errors do. The
- * instance names the pair of testers, so that resolution finds each tester
- * by its own instance.
- *)
-Instance discernible
-  : forall {A : Type} {E : Type} {ok_tester : A -> A -> Bool} {error_tester : E -> E -> Bool},
-      Discernible ok_tester -> Discernible error_tester ->
-      Discernible (test (ok_tester, error_tester)%prod) :=
-  fun (A : Type) (E : Type) (ok_tester : A -> A -> Bool) (error_tester : E -> E -> Bool)
-    (DA : Discernible ok_tester) (DE : Discernible error_tester) .
-    ({| Discernible.reflection := test.reflection (ok_tester, error_tester)%prod DA DE |}).
+(* A result tells its values apart when its values and its errors do. *)
+Instance Result_comparable
+  : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E},
+      Comparable (Result A E) :=
+  fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E) .
+    ({| Comparable.equal := equal (Comparable.equal, Comparable.equal)%prod
+      ; Comparable.reflection := equality.reflection |}).
 
 End Result. (* Result *)
 
 Abbreviation Result := Result.T.
 
-Existing Instance Result.discernible.
+Existing Instance Result.Result_comparable.
 
 Instance Result_functor
   : forall (E : Type), Functor (fun (A : Type) . Result A E) :=

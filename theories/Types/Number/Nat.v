@@ -17,7 +17,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Numeral.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -141,12 +141,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Nat -> Nat -> Nat] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Nat -> Nat -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Nat -> Nat -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [Nat -> Nat -> Option Nat] *)
 Fixpoint sub (m : Nat) (n : Nat) : Option Nat :=

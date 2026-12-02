@@ -15,7 +15,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Membership.
 From JW Require Import Types.Typeclass.Ordered.
@@ -161,19 +161,13 @@ Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
  * trees only.
  *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
-Definition test := fun {A : Type} (tester : A -> A -> Bool) .
+Definition equal := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : Binary A) (u : Binary A) : Bool :=
     match t, u with
     | Leaf,         Leaf         => true
     | Node l1 a1 r1, Node l2 a2 r2 => (go l1 l2 && (tester a1 a2 && go r1 r2))%bool
     | _,            _            => false
     end.
-
-(* [forall {A : Type}, Binary A -> Binary A -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type}, Binary A -> Binary A -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Module height. (* height *)
 
@@ -693,15 +687,14 @@ End any. (* quantification.any *)
 
 End quantification. (* quantification *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool),
-      Discernible tester ->
-      forall (t : Binary A) (u : Binary A), test tester t u = true <-> t = u.
+  : forall {A : Type} {C : Comparable A} (t : Binary A) (u : Binary A),
+      equal Comparable.equal t u = true <-> t = u.
 Proof.
-  intros A tester D t u.
+  intros A C t u.
   divide et impera.
   - extro &u.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -719,7 +712,7 @@ Proof.
         match &s1 with | el rest end.
         modus aequans (Bool.conjunction.truth.specification _ _), &rest |- s2.
         match &s2 with | ea er end.
-        let proof ra : tester &a &a2 = true <-> &a = &a2 := Discernible.reflection &a &a2.
+        let proof ra : Comparable.equal &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
         leibniz (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er) in |- *.
         quod idem est.
   - intro e.
@@ -728,28 +721,30 @@ Proof.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
     + simpl in |- *.
       quod idem est.
-    + let proof ra : tester &a &a = true <-> &a = &a := Discernible.reflection &a &a.
+    + let proof ra : Comparable.equal &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof right_part := conjoin &ta, &IHr.
       modus aequans
-        (Bool.conjunction.truth.specification (&tester &a &a) (test &tester &r &r)),
+        (Bool.conjunction.truth.specification
+          (Comparable.equal &a &a) (equal Comparable.equal &r &r)),
         &right_part |- right_test.
       let proof both_parts := conjoin &IHl, &right_test.
       modus aequans
         (Bool.conjunction.truth.specification
-          (test &tester &l &l) (Bool.and (&tester &a &a) (test &tester &r &r))),
+          (equal Comparable.equal &l &l)
+          (Bool.and (Comparable.equal &a &a) (equal Comparable.equal &r &r))),
         &both_parts |- whole.
       ipso &whole.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
 (* A tree tells its values apart when its elements do. *)
-Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool},
-      Discernible tester -> Discernible (test tester) :=
-  fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
-    ({| Discernible.reflection := test.reflection tester D |}).
+Instance Binary_comparable
+  : forall {A : Type} {C : Comparable A}, Comparable (Binary A) :=
+  fun (A : Type) (C : Comparable A) .
+    ({| Comparable.equal := equal Comparable.equal
+      ; Comparable.reflection := equality.reflection |}).
 
 End Binary. (* Tree.Binary *)
 
@@ -897,7 +892,7 @@ Theorem reflection
 Proof.
   intros A cmp lt C t.
   (* The test at each node answers [true] exactly for [Lt], which is [lt]. *)
-  lemma test
+  lemma equal
     : forall (x : &A) (y : &A),
         Assert
           (match &cmp x y with
@@ -949,10 +944,10 @@ Proof.
       ipso
         (conjoin
           (Tree.Binary.quantification.all.monotonicity
-            (fun (x : &A) . Biconditional.forward.elimination (&test x &a)) &bl),
+            (fun (x : &A) . Biconditional.forward.elimination (&equal x &a)) &bl),
           (conjoin
             (Tree.Binary.quantification.all.monotonicity
-              (fun (x : &A) . Biconditional.forward.elimination (&test &a x)) &ar),
+              (fun (x : &A) . Biconditional.forward.elimination (&equal &a x)) &ar),
             (conjoin (modus aequans &IHl, &ol), (modus aequans &IHr, &or)))).
     + intro h.
       match &h with | bl h2 end.
@@ -960,10 +955,10 @@ Proof.
       match &h3 with | ol or end.
       let proof bl'
         := Tree.Binary.quantification.all.monotonicity
-            (fun (x : &A) . Biconditional.backward.elimination (&test x &a)) &bl.
+            (fun (x : &A) . Biconditional.backward.elimination (&equal x &a)) &bl.
       let proof ar'
         := Tree.Binary.quantification.all.monotonicity
-            (fun (x : &A) . Biconditional.backward.elimination (&test &a x)) &ar.
+            (fun (x : &A) . Biconditional.backward.elimination (&equal &a x)) &ar.
       modus aequans (Tree.Binary.quantification.all.reflection _ &l), &bl' |- hb.
       modus aequans (Tree.Binary.quantification.all.reflection _ &r), &ar' |- ha.
       modus aequans &IHl, &ol |- il.
@@ -1921,7 +1916,7 @@ Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
  * recursion carries the two trees only.
  *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
-Definition test := fun {A : Type} (tester : A -> A -> Bool) .
+Definition equal := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : Avl A) (u : Avl A) : Bool :=
     match t, u with
     | Leaf,             Leaf             => true
@@ -1929,12 +1924,6 @@ Definition test := fun {A : Type} (tester : A -> A -> Bool) .
         (go l1 l2 && (tester a1 a2 && (go r1 r2 && Nat0.eq h1 h2)))%bool
     | _,                _                => false
     end.
-
-(* [forall {A : Type}, Avl A -> Avl A -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type}, Avl A -> Avl A -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Module rotate. (* rotate *)
 
@@ -5895,15 +5884,14 @@ Qed.
 
 End mapping. (* mapping *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool),
-      Discernible tester ->
-      forall (t : Avl A) (u : Avl A), test tester t u = true <-> t = u.
+  : forall {A : Type} {C : Comparable A} (t : Avl A) (u : Avl A),
+      equal Comparable.equal t u = true <-> t = u.
 Proof.
-  intros A tester D t u.
+  intros A C t u.
   divide et impera.
   - extro &u.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -5923,7 +5911,7 @@ Proof.
         match &s2 with | ea rest2 end.
         modus aequans (Bool.conjunction.truth.specification _ _), &rest2 |- s3.
         match &s3 with | er eh end.
-        let proof ra : tester &a &a2 = true <-> &a = &a2 := Discernible.reflection &a &a2.
+        let proof ra : Comparable.equal &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
         let proof rh : Nat0.eq &h &h2 = true <-> &h = &h2
           := Ordered.comparison.equality.reflection &h &h2.
         leibniz
@@ -5936,37 +5924,39 @@ Proof.
     match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
     + simpl in |- *.
       quod idem est.
-    + let proof ra : tester &a &a = true <-> &a = &a := Discernible.reflection &a &a.
+    + let proof ra : Comparable.equal &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof rh : Nat0.eq &h &h = true <-> &h = &h
         := Ordered.comparison.equality.reflection &h &h.
       let proof th := modus aequans &rh, (Identity.reflexivity &h).
       let proof part3 := conjoin &IHr, &th.
       modus aequans
-        (Bool.conjunction.truth.specification (test &tester &r &r) (Nat0.eq &h &h)),
+        (Bool.conjunction.truth.specification (equal Comparable.equal &r &r) (Nat0.eq &h &h)),
         &part3 |- test3.
       let proof part2 := conjoin &ta, &test3.
       modus aequans
         (Bool.conjunction.truth.specification
-          (&tester &a &a) (Bool.and (test &tester &r &r) (Nat0.eq &h &h))),
+          (Comparable.equal &a &a) (Bool.and (equal Comparable.equal &r &r) (Nat0.eq &h &h))),
         &part2 |- test2.
       let proof part1 := conjoin &IHl, &test2.
       modus aequans
         (Bool.conjunction.truth.specification
-          (test &tester &l &l)
-          (Bool.and (&tester &a &a) (Bool.and (test &tester &r &r) (Nat0.eq &h &h)))),
+          (equal Comparable.equal &l &l)
+          (Bool.and
+            (Comparable.equal &a &a)
+            (Bool.and (equal Comparable.equal &r &r) (Nat0.eq &h &h)))),
         &part1 |- whole.
       ipso &whole.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
 (* A tree tells its values apart when its elements do. *)
-Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool},
-      Discernible tester -> Discernible (test tester) :=
-  fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
-    ({| Discernible.reflection := test.reflection tester D |}).
+Instance Avl_comparable
+  : forall {A : Type} {C : Comparable A}, Comparable (Avl A) :=
+  fun (A : Type) (C : Comparable A) .
+    ({| Comparable.equal := equal Comparable.equal
+      ; Comparable.reflection := equality.reflection |}).
 
 End Avl. (* Tree.Avl *)
 
@@ -5974,9 +5964,9 @@ Abbreviation Avl := Avl.T.
 
 End Tree. (* Tree *)
 
-Existing Instance Tree.Binary.discernible.
+Existing Instance Tree.Binary.Binary_comparable.
 
-Existing Instance Tree.Avl.discernible.
+Existing Instance Tree.Avl.Avl_comparable.
 
 Instance Tree_Binary_functor
   : Functor Tree.Binary :=

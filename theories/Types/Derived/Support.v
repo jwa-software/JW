@@ -8,40 +8,65 @@ From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
 From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 (* Whether a value of a semiring differs from [zero], and the two values that
  * carry the answer back into the semiring. [zero] and [one] are arguments,
  * since one type can carry several semirings; the test of equality is found
- * through [Discernible]. The test is bound as [tester], since [test] names
- * the definition here.
+ * through [Comparable].
  *)
 Module Support. (* Support *)
 
 (* [true] when [x] is not [zero]. *)
-(* [forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}, A -> A -> Bool] *)
-Definition test := fun {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}
+(* [forall {A : Type} {C : Comparable A}, A -> A -> Bool] *)
+Definition test := fun {A : Type} {C : Comparable A}
                      (zero : A) (x : A) .
-  Discernible.discern x zero.
+  Bool.negate (Comparable.equal x zero).
 
 Module test. (* Support.test *)
 
 (* Support.test.reflection *)
 Theorem reflection
-  : forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A) (x : A),
+  : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = true <-> ~ (x = zero).
 Proof.
-  intros A tester D zero x.
-  ipso (Discernible.discernment.reflection &x &zero).
+  intros A C zero x.
+  simpl test in |- *.
+  let proof r := Comparable.equality.refutation &x &zero.
+  match (Comparable.equal &x &zero) with | | end; simpl in |- *.
+  - divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro n.
+      let proof t := modus aequans &r, &n.
+      ex &t quodlibet.
+  - divide et impera.
+    + intro e.
+      ipso (modus aequans &r, (Identity.reflexivity false)).
+    + intro n.
+      quod idem est.
 Qed.
 
 (* Support.test.refutation *)
 Theorem refutation
-  : forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester} (zero : A) (x : A),
+  : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = false <-> x = zero.
 Proof.
-  intros A tester D zero x.
-  ipso (Discernible.discernment.refutation &x &zero).
+  intros A C zero x.
+  simpl test in |- *.
+  let proof r := Comparable.reflection &x &zero.
+  match (Comparable.equal &x &zero) with | | end; simpl in |- *.
+  - divide et impera.
+    + intro e.
+      ipso (modus aequans &r, (Identity.reflexivity true)).
+    + intro e.
+      quod idem est.
+  - divide et impera.
+    + intro e.
+      ex &e quodlibet.
+    + intro h.
+      let proof t := modus aequans &r, &h.
+      ex &t quodlibet.
 Qed.
 
 (* Without [~ (one = zero)], [test zero one] is [false] where [true] is due.
@@ -51,12 +76,11 @@ Qed.
 (* Support.test.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {P : Semiring.Positive add zero mul one} {tester : A -> A -> Bool}
-      {D : Discernible tester},
+      {P : Semiring.Positive add zero mul one} {C : Comparable A},
       ~ (one = zero)
       -> Semiring.Homomorphism add zero mul one Bool.or false Bool.and true (test zero).
 Proof.
-  intros A add zero mul one P tester D h.
+  intros A add zero mul one P C h.
   divide et impera.
   - divide et impera.
     + intros x y.
@@ -148,16 +172,16 @@ Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
   end.
 
 (* [one] where [x] is in the support, [zero] elsewhere. *)
-(* [forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}, A -> A -> A -> A] *)
-Definition indicator := fun {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}
+(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
+Definition indicator := fun {A : Type} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (test zero x).
 
 Module complement. (* Support.complement *)
 
 (* [zero] where [x] is in the support, [one] elsewhere. *)
-(* [forall {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}, A -> A -> A -> A] *)
-Definition indicator := fun {A : Type} {tester : A -> A -> Bool} {D : Discernible tester}
+(* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
+Definition indicator := fun {A : Type} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (Bool.negate (test zero x)).
 
@@ -168,11 +192,11 @@ Module indicator. (* Support.indicator *)
 (* Support.indicator.specification *)
 Theorem specification
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Semiring add zero mul one} {tester : A -> A -> Bool} {D : Discernible tester}
+      {S : Semiring add zero mul one} {C : Comparable A}
       (x : A),
       indicator zero one x = zero <-> x = zero.
 Proof.
-  intros A add zero mul one S tester D x.
+  intros A add zero mul one S C x.
   simpl indicator in |- *.
   match (test &zero &x) with | | end |- c.
   - let proof nx := modus aequans (test.reflection &zero &x), &c.
@@ -201,12 +225,12 @@ Qed.
 (* Support.indicator.idempotence *)
 Theorem idempotence
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Semiring add zero mul one} {tester : A -> A -> Bool} {D : Discernible tester}
+      {S : Semiring add zero mul one} {C : Comparable A}
       (x : A),
       indicator zero one (indicator zero one x) = indicator zero one x
       /\ mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
 Proof.
-  intros A add zero mul one S tester D x.
+  intros A add zero mul one S C x.
   match (test &zero &x) with | | end |- c.
   - lemma i : indicator &zero &one &x = &one.
     {
@@ -242,12 +266,12 @@ Qed.
 (* Support.indicator.complementarity *)
 Theorem complementarity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Semiring add zero mul one} {tester : A -> A -> Bool} {D : Discernible tester}
+      {S : Semiring add zero mul one} {C : Comparable A}
       (x : A),
       add (indicator zero one x) (complement.indicator zero one x) = one
       /\ mul (indicator zero one x) (complement.indicator zero one x) = zero.
 Proof.
-  intros A add zero mul one S tester D x.
+  intros A add zero mul one S C x.
   simpl indicator, complement.indicator in |- *.
   match (test &zero &x) with | | end.
   - divide et impera.

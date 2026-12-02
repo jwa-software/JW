@@ -20,7 +20,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Membership.
 From JW Require Import Types.Typeclass.Monad.
@@ -535,19 +535,13 @@ Definition LessThan := fun {A : Type} (cmp : A -> A -> Comparison) (l : List A) 
  * [fix], so the recursion carries the two lists only.
  *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A -> Bool] *)
-Definition test := fun {A : Type} (tester : A -> A -> Bool) .
+Definition equal := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (l : List A) (m : List A) : Bool :=
     match l, m with
     | [],      []      => true
     | a :: l', b :: m' => tester a b && go l' m'
     | _,       _       => false
     end.
-
-(* [forall {A : Type}, List A -> List A -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type}, List A -> List A -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Module convert. (* convert *)
 
@@ -4071,16 +4065,16 @@ End option. (* conversion.option *)
 
 End conversion. (* conversion *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-Module local. (* test.local *)
+Module local. (* equality.local *)
 
 (* [tester] has to decide equality only for the elements of [l]. *)
-(* test.local.reflection *)
+(* equality.local.reflection *)
 Theorem reflection
   : forall {A : Type} (tester : A -> A -> Bool) (l : List A),
       All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
-      forall (m : List A), test tester l m = true <-> l = m.
+      forall (m : List A), equal tester l m = true <-> l = m.
 Proof.
   intros A tester l.
   match &l with | | a l' by IH end per List.induction.
@@ -4120,32 +4114,31 @@ Proof.
           ex &t quodlibet.
 Qed.
 
-End local. (* test.local *)
+End local. (* equality.local *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} (tester : A -> A -> Bool),
-      Discernible tester ->
-      forall (l : List A) (m : List A), test tester l m = true <-> l = m.
+  : forall {A : Type} {C : Comparable A} (l : List A) (m : List A),
+      equal Comparable.equal l m = true <-> l = m.
 Proof.
-  intros A tester D l m.
-  lemma all : All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) &l.
+  intros A C l m.
+  lemma all : All (fun (a : A) . forall (b : A), Comparable.equal a b = true <-> a = b) &l.
   {
     ipso
       (quantification.all.backward.specification
-        (fun (a : A) (c : Contains a &l) . Discernible.reflection a)).
+        (fun (a : A) (c : Contains a &l) . Comparable.reflection a)).
   }
-  ipso (test.local.reflection &tester &l &all &m).
+  ipso (equality.local.reflection Comparable.equal &l &all &m).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
 (* A list tells its values apart when its elements do. *)
-Instance discernible
-  : forall {A : Type} {tester : A -> A -> Bool},
-      Discernible tester -> Discernible (test tester) :=
-  fun (A : Type) (tester : A -> A -> Bool) (D : Discernible tester) .
-    ({| Discernible.reflection := test.reflection tester D |}).
+Instance List_comparable
+  : forall {A : Type} {C : Comparable A}, Comparable (List A) :=
+  fun (A : Type) (C : Comparable A) .
+    ({| Comparable.equal := equal Comparable.equal
+      ; Comparable.reflection := equality.reflection |}).
 
 Module summation. (* summation *)
 
@@ -4451,7 +4444,7 @@ End List. (* List *)
 
 Abbreviation List := List.T.
 
-Existing Instance List.discernible.
+Existing Instance List.List_comparable.
 
 (* Only the notations are exported, not the ctors: [[]] and [::] are the
  * spellings a client wants, while [Nil] and [Cons] are the names a second

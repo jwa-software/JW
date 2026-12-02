@@ -23,7 +23,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -319,12 +319,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Integer -> Integer -> Integer] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [Integer -> Integer -> Prop] *)
 Definition Divides := fun (d : Integer) (n : Integer) . forsome (k : Integer), d * k = n.

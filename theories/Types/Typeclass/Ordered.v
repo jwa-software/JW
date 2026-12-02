@@ -19,7 +19,7 @@ From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Module Ordered. (* Ordered *)
 
@@ -1090,9 +1090,10 @@ Context
       {| Total.totality := Ordered.order.totality |} |}.
 
 (* An ordered type tells its values apart by [Ordered.eq]. *)
-#[export] Instance discernible
-  : Discernible (Ordered.eq compare) :=
-  {| Discernible.reflection := Ordered.comparison.equality.reflection |}.
+#[export] Instance Ordered_comparable
+  : Comparable A :=
+  {| Comparable.equal := Ordered.eq compare
+   ; Comparable.reflection := Ordered.comparison.equality.reflection |}.
 
 (* [min] and [max] of every ordered type, such as [Nat0.min], which is
  * [Ordered.min Nat0.compare].

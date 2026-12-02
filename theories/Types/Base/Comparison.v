@@ -4,7 +4,7 @@
 
 From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -47,19 +47,13 @@ Definition transpose := fun (c : Comparison) .
   end.
 
 (* [Comparison -> Comparison -> Bool] *)
-Definition test := fun (c1 : Comparison) (c2 : Comparison) .
+Definition equal := fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with
   | Lt, Lt => true
   | Eq, Eq => true
   | Gt, Gt => true
   | _,  _  => false
   end.
-
-(* [Comparison -> Comparison -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Comparison -> Comparison -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Module transposition. (* transposition *)
 
@@ -73,11 +67,11 @@ Qed.
 
 End transposition. (* transposition *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (c1 : Comparison) (c2 : Comparison), test c1 c2 = true <-> c1 = c2.
+  : forall (c1 : Comparison) (c2 : Comparison), equal c1 c2 = true <-> c1 = c2.
 Proof.
   intros c1 c2.
   match &c1 with | | | end; match &c2 with | | | end; simpl in |- *.
@@ -92,14 +86,15 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance Comparison_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End Comparison. (* Comparison *)
 
 Abbreviation Comparison := Comparison.T.
 
-Existing Instance Comparison.discernible.
+Existing Instance Comparison.Comparison_comparable.

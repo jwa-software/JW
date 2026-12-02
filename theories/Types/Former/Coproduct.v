@@ -7,7 +7,7 @@ From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 
 Local Unset Elimination Schemes.
@@ -102,7 +102,7 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
 (* [forall {A : Type} {B : Type},
  *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
-Definition test := fun {A : Type} {B : Type}
+Definition equal := fun {A : Type} {B : Type}
                     (tester : (A -> A -> Bool) * (B -> B -> Bool))
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
@@ -112,12 +112,6 @@ Definition test := fun {A : Type} {B : Type}
       Product.second tester b1 b2
   | _,                               _                               => false
   end.
-
-(* [forall {A : Type} {B : Type}, Coproduct A B -> Coproduct A B -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [forall {A : Type} {B : Type}, Coproduct A B -> Coproduct A B -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
@@ -293,21 +287,18 @@ Qed.
 
 End copair. (* copair *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall {A : Type} {B : Type} (tester : (A -> A -> Bool) * (B -> B -> Bool)),
-      Discernible (Product.first tester) -> Discernible (Product.second tester) ->
-      forall (c1 : Coproduct A B) (c2 : Coproduct A B), test tester c1 c2 = true <-> c1 = c2.
+  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
+      (c1 : Coproduct A B) (c2 : Coproduct A B),
+      equal (Comparable.equal, Comparable.equal)%prod c1 c2 = true <-> c1 = c2.
 Proof.
-  intros A B tester.
-  match &tester with | left_tester right_tester end.
-  simpl in |- *.
-  intros DA DB c1 c2.
+  intros A B CA CB c1 c2.
   match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl in |- *.
-  - let proof r : left_tester &a1 &a2 = true <-> &a1 = &a2
-      := Discernible.reflection &a1 &a2.
+  - let proof r : Comparable.equal &a1 &a2 = true <-> &a1 = &a2
+      := Comparable.reflection &a1 &a2.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.
@@ -316,8 +307,8 @@ Proof.
       ipso (modus aequans &r, (left.injectivity &e)).
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
-  - let proof r : right_tester &b1 &b2 = true <-> &b1 = &b2
-      := Discernible.reflection &b1 &b2.
+  - let proof r : Comparable.equal &b1 &b2 = true <-> &b1 = &b2
+      := Comparable.reflection &b1 &b2.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.
@@ -326,27 +317,21 @@ Proof.
       ipso (modus aequans &r, (right.injectivity &e)).
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-(* A coproduct tells its values apart when both sides do. The instance names
- * the pair of testers, so that resolution finds each tester by its own
- * instance.
- *)
-Instance discernible
-  : forall {A : Type} {B : Type}
-      {left_tester : A -> A -> Bool} {right_tester : B -> B -> Bool},
-      Discernible left_tester -> Discernible right_tester ->
-      Discernible (test (left_tester, right_tester)%prod) :=
-  fun (A : Type) (B : Type)
-    (left_tester : A -> A -> Bool) (right_tester : B -> B -> Bool)
-    (DA : Discernible left_tester) (DB : Discernible right_tester) .
-    ({| Discernible.reflection := test.reflection (left_tester, right_tester)%prod DA DB |}).
+(* A coproduct tells its values apart when both sides do. *)
+Instance Coproduct_comparable
+  : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
+      Comparable (Coproduct A B) :=
+  fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
+    ({| Comparable.equal := equal (Comparable.equal, Comparable.equal)%prod
+      ; Comparable.reflection := equality.reflection |}).
 
 End Coproduct. (* Coproduct *)
 
 Abbreviation Coproduct := Coproduct.T.
 
-Existing Instance Coproduct.discernible.
+Existing Instance Coproduct.Coproduct_comparable.
 
 Notation "A + B" := (Coproduct A B)
   : jw_type_scope.

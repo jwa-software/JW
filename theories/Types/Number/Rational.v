@@ -19,7 +19,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -182,12 +182,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Rational -> Rational -> Rational] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Rational -> Rational -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Rational -> Rational -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 Module convert. (* convert *)
 

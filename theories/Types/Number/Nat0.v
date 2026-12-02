@@ -27,7 +27,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -165,12 +165,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Nat0 -> Nat0 -> Nat0] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition saturating_sub := fun (m : Nat0) (n : Nat0) .

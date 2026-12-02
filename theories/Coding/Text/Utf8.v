@@ -16,7 +16,7 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -352,12 +352,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Utf8 -> Utf8 -> Utf8] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* The digits [0] to [9], U+0030 to U+0039. *)
 (* [Utf8 -> Bool] *)

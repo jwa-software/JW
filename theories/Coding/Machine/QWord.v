@@ -14,7 +14,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -930,14 +930,8 @@ End convert. (* convert *)
 
 (* The same endianness and the same bytes in layout order. *)
 (* [QWord -> QWord -> Bool] *)
-Definition test := fun (x : QWord) (y : QWord) .
-  (Endian.test (endian x) (endian y) && List.test Byte.test (convert.into.bytes x) (convert.into.bytes y))%bool.
-
-(* [QWord -> QWord -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [QWord -> QWord -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Definition equal := fun (x : QWord) (y : QWord) .
+  (Endian.equal (endian x) (endian y) && List.equal Byte.equal (convert.into.bytes x) (convert.into.bytes y))%bool.
 
 Local Open Scope jw_qword_scope.
 
@@ -1992,23 +1986,25 @@ End bytes. (* conversion.bytes *)
 
 End conversion. (* conversion *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (x : QWord) (y : QWord), test x y = true <-> x = y.
+  : forall (x : QWord) (y : QWord), equal x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.
   - intro e.
-    simpl test in &e.
+    simpl equal in &e.
     modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
     match &s with | ee eb end.
     let proof same_endian
-      := modus aequans (Endian.test.reflection (endian &x) (endian &y)), &ee.
-    let proof same_bytes
-      := modus aequans
-          (List.test.reflection Byte.test Byte.discernible (convert.into.bytes &x) (convert.into.bytes &y)), &eb.
+      := modus aequans (Endian.equality.reflection (endian &x) (endian &y)), &ee.
+    let proof bytes
+      : List.equal Byte.equal (convert.into.bytes &x) (convert.into.bytes &y) = true
+        <-> convert.into.bytes &x = convert.into.bytes &y
+      := List.equality.reflection (convert.into.bytes &x) (convert.into.bytes &y).
+    let proof same_bytes := modus aequans &bytes, &eb.
     let proof sx := conversion.bytes.section &x.
     let proof sy := conversion.bytes.section &y.
     leibniz &same_endian, &same_bytes in &sx.
@@ -2016,29 +2012,32 @@ Proof.
     ipso (symm (Option.some.injectivity &sx)).
   - intro e.
     leibniz <- &e in |- *.
-    simpl test in |- *.
+    simpl equal in |- *.
+    let proof bytes
+      : List.equal Byte.equal (convert.into.bytes &x) (convert.into.bytes &x) = true
+        <-> convert.into.bytes &x = convert.into.bytes &x
+      := List.equality.reflection (convert.into.bytes &x) (convert.into.bytes &x).
     leibniz
-      (modus aequans (Endian.test.reflection (endian &x) (endian &x)),
+      (modus aequans (Endian.equality.reflection (endian &x) (endian &x)),
         (Identity.reflexivity (endian &x))),
-      (modus aequans
-        (List.test.reflection Byte.test Byte.discernible (convert.into.bytes &x) (convert.into.bytes &x)),
-        (Identity.reflexivity (convert.into.bytes &x)))
+      (modus aequans &bytes, (Identity.reflexivity (convert.into.bytes &x)))
       in |- *.
     simpl in |- *.
     quod idem est.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance QWord_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End QWord. (* QWord *)
 
 Abbreviation QWord := QWord.T.
 
-Existing Instance QWord.discernible.
+Existing Instance QWord.QWord_comparable.
 
 Export (notations) QWord.
 

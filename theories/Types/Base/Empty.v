@@ -4,7 +4,7 @@
 
 From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -35,32 +35,27 @@ Definition elimination := fun (A : Type) (e : Empty) .
 
 (* There is no element to compare, so no answer is ever given. *)
 (* [Empty -> Empty -> Bool] *)
-Definition test := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
+Definition equal := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
 
-(* [Empty -> Empty -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
+Module equality. (* equality *)
 
-(* [Empty -> Empty -> Bool] *)
-Abbreviation discern := Discernible.discern.
-
-Module test. (* test *)
-
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (e1 : Empty) (e2 : Empty), test e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Empty) (e2 : Empty), equal e1 e2 = true <-> e1 = e2.
 Proof.
   intros e1 e2.
   ex &e1 quodlibet.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
-Instance discernible
-  : Discernible test :=
-  {| Discernible.reflection := test.reflection |}.
+Instance Empty_comparable
+  : Comparable T :=
+  {| Comparable.equal := equal
+   ; Comparable.reflection := equality.reflection |}.
 
 End Empty.
 
 Abbreviation Empty := Empty.T.
 
-Existing Instance Empty.discernible.
+Existing Instance Empty.Empty_comparable.

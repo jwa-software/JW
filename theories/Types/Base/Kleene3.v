@@ -15,7 +15,7 @@ From JW Require Import Tactics.Equation.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
@@ -177,12 +177,6 @@ Abbreviation min := (Ordered.min compare).
 
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Abbreviation max := (Ordered.max compare).
-
-(* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Kleene3 -> Kleene3 -> Bool] *)
-Abbreviation discern := Discernible.discern.
 
 (* The strict truth order, [false < unknown < true]. [<t] in the bilattice literature. *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
