@@ -267,9 +267,6 @@ End Group. (* Group *)
 
 Abbreviation Group := Group.T.
 
-(* A [::] field is an instance only where its module is imported;
- * this line makes it one wherever this file is.
- *)
 #[export] Existing Instance Group.monoid.
 
 Instance Group_cancellative

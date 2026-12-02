@@ -207,9 +207,6 @@ End Ring. (* Ring *)
 
 Abbreviation Ring := Ring.T.
 
-(* A [::] field is an instance only where its module is imported;
- * these lines make each one an instance wherever this file is.
- *)
 #[export] Existing Instance Ring.abelian_group.
 #[export] Existing Instance Ring.monoid.
 
