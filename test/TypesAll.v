@@ -1122,10 +1122,10 @@ Definition types_all_delivers_bin0_tests
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_signed_bin_tests
-  : forall (m : SignedBin) (n : SignedBin),
-      SignedBin.greater_than m n = SignedBin.less_than n m
-      /\ SignedBin.greater_than_or_equal_to m n = SignedBin.less_than_or_equal_to n m
-  := fun (m : SignedBin) (n : SignedBin) .
+  : forall (m : Bin.Signed) (n : Bin.Signed),
+      Bin.Signed.greater_than m n = Bin.Signed.less_than n m
+      /\ Bin.Signed.greater_than_or_equal_to m n = Bin.Signed.less_than_or_equal_to n m
+  := fun (m : Bin.Signed) (n : Bin.Signed) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_kleene3_tests
@@ -1280,9 +1280,9 @@ Definition types_all_delivers_bin0_comparable
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_signed_bin_comparable
-  : forall (a : SignedBin) (b : SignedBin),
+  : forall (a : Bin.Signed) (b : Bin.Signed),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : SignedBin) (b : SignedBin) .
+  := fun (a : Bin.Signed) (b : Bin.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_kleene3_comparable

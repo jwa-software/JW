@@ -337,7 +337,7 @@ Definition coding_all_delivers_json_induction
   : forall (P : Json -> Prop),
       P Json.Null ->
       (forall (b : Bool), P (Json.Boolean b)) ->
-      (forall (mantissa : SignedBin) (exponent : SignedBin),
+      (forall (mantissa : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number mantissa exponent)) ->
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
@@ -369,7 +369,7 @@ Definition coding_all_delivers_json_classification_boolean_specification
 Definition coding_all_delivers_json_classification_number_specification
   : forall (j : Json),
       Json.is_number j = true
-      <-> forsome (mantissa : SignedBin) (exponent : SignedBin),
+      <-> forsome (mantissa : Bin.Signed) (exponent : Bin.Signed),
             j = Json.Number mantissa exponent
   := Json.classification.number.specification.
 
@@ -395,14 +395,14 @@ Definition coding_all_delivers_json_boolean_specification
   := Json.boolean.specification.
 
 Definition coding_all_delivers_json_number_injectivity
-  : forall (mantissa1 : SignedBin) (exponent1 : SignedBin)
-      (mantissa2 : SignedBin) (exponent2 : SignedBin),
+  : forall (mantissa1 : Bin.Signed) (exponent1 : Bin.Signed)
+      (mantissa2 : Bin.Signed) (exponent2 : Bin.Signed),
       Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2 ->
       mantissa1 = mantissa2 /\ exponent1 = exponent2
   := @Json.number.injectivity.
 
 Definition coding_all_delivers_json_number_specification
-  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin),
+  : forall (j : Json) (mantissa : Bin.Signed) (exponent : Bin.Signed),
       Json.number j = Some (mantissa, exponent)%prod <-> j = Json.Number mantissa exponent
   := Json.number.specification.
 
@@ -563,7 +563,7 @@ Definition coding_all_delivers_json_boolean_of_null
 
 Definition coding_all_delivers_json_number_of_a_number
   : Json.number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed)
-    = Some (SignedBin.Positive 15%nat_fast_decimal, (- 1%nat0_fast_decimal)%b_signed)%prod
+    = Some (Bin.Signed.Positive 15%nat_fast_decimal, (- 1%nat0_fast_decimal)%b_signed)%prod
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_string_of_a_string
@@ -685,10 +685,10 @@ Definition coding_all_delivers_json_reading_integer_inversion
   := Json.reading.integer.inversion.
 
 Definition coding_all_delivers_json_reading_number_inversion
-  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
+  : forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_fraction l = Result.Ok (None, l)%prod ->
-      Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      Json.read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
       Json.read_number (Utf8.String.convert.into.list (Json.convert.into.utf8_string (Json.Number m x)) ++ l)%list
       = Result.Ok ((m, x), l)%prod
   := Json.reading.number.inversion.
@@ -757,7 +757,7 @@ Definition coding_all_delivers_json_reading_fraction_consumption
   := Json.reading.fraction.consumption.
 
 Definition coding_all_delivers_json_reading_number_consumption
-  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8),
+  : forall (l : List Utf8) (n : Bin.Signed * Bin.Signed) (r : List Utf8),
       Json.read_number l = Result.Ok (n, r)%prod ->
       forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.number.consumption.
@@ -797,7 +797,7 @@ Definition coding_all_delivers_json_reading_value_inversion
   : forall (v : Json) (f : Nat) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_fraction l = Result.Ok (None, l)%prod ->
-      Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      Json.read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
       Json.read_value_with_fuel (Json.fuel_for f (Utf8.String.convert.into.list (Json.convert.into.utf8_string v) ++ l)%list)
         (Utf8.String.convert.into.list (Json.convert.into.utf8_string v) ++ l)%list
       = Result.Ok (v, l)%prod

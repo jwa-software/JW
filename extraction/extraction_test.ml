@@ -40,16 +40,16 @@ let int_of_bin0 = function
 
 let signed_bin k =
   if k = 0
-  then SignedBin.Zero
+  then Bin.Signed.Zero
   else if k > 0
-  then SignedBin.Positive (bin k)
-  else SignedBin.Negative (bin (-k))
+  then Bin.Signed.Positive (bin k)
+  else Bin.Signed.Negative (bin (-k))
 ;;
 
 let int_of_signed_bin = function
-  | SignedBin.Zero -> 0
-  | SignedBin.Positive p -> int_of_bin p
-  | SignedBin.Negative p -> -int_of_bin p
+  | Bin.Signed.Zero -> 0
+  | Bin.Signed.Positive p -> int_of_bin p
+  | Bin.Signed.Negative p -> -int_of_bin p
 ;;
 
 (* A flag and an [I8] result, as OCaml integers. *)
@@ -530,23 +530,23 @@ let () =
     (i8_flagged (I8.mul_with_overflow (i8 (-16)) (i8 8)) = (false, -128));
   (let flag, sum =
      I64.add_with_overflow
-       (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive (ones 63)))
-       (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Nat.Fast.Unity))
+       (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive (ones 63)))
+       (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive Nat.Fast.Unity))
    in
    check
      "I64.add_with_overflow 9223372036854775807 1"
      (flag = Bit.One
-      && I64.Coq_convert.Coq_into.b_signed sum = SignedBin.Negative (power2 63)));
+      && I64.Coq_convert.Coq_into.b_signed sum = Bin.Signed.Negative (power2 63)));
   let flag, sum =
     I64.add_with_overflow
       (I64.Coq_convert.Coq_from.b_signed
-         (SignedBin.Positive (Nat.Fast.AppendZero (ones 62))))
-      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Nat.Fast.Unity))
+         (Bin.Signed.Positive (Nat.Fast.AppendZero (ones 62))))
+      (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive Nat.Fast.Unity))
   in
   check
     "I64.add_with_overflow 9223372036854775806 1"
     (flag = Bit.Zero
-     && I64.Coq_convert.Coq_into.b_signed sum = SignedBin.Positive (ones 63))
+     && I64.Coq_convert.Coq_into.b_signed sum = Bin.Signed.Positive (ones 63))
 ;;
 
 let json_value =

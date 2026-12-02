@@ -1133,47 +1133,47 @@ Proof.
 Qed.
 
 Definition types_number_all_delivers_bin
-  : SignedBin -> Verum
-  := fun (_ : SignedBin) . I.
+  : Bin.Signed -> Verum
+  := fun (_ : Bin.Signed) . I.
 
 Definition types_number_all_delivers_signed_bin_addition
-  : forall (x : SignedBin) (y : SignedBin),
-      SignedBin.convert.into.integer (x + y)%b_signed
-      = (SignedBin.convert.into.integer x + SignedBin.convert.into.integer y)%z
-  := SignedBin.conversion.addition.
+  : forall (x : Bin.Signed) (y : Bin.Signed),
+      Bin.Signed.convert.into.integer (x + y)%b_signed
+      = (Bin.Signed.convert.into.integer x + Bin.Signed.convert.into.integer y)%z
+  := Bin.Signed.conversion.addition.
 
 Definition types_number_all_delivers_signed_bin_difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
-      SignedBin.convert.into.integer (SignedBin.b_difference p q)
+      Bin.Signed.convert.into.integer (Bin.Signed.b_difference p q)
       = Integer.nat_difference (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q)
-  := SignedBin.conversion.difference.
+  := Bin.Signed.conversion.difference.
 
 Definition types_number_all_delivers_signed_bin_order
-  : forall (x : SignedBin) (y : SignedBin),
-      (x < y)%b_signed <-> (SignedBin.convert.into.integer x < SignedBin.convert.into.integer y)%z
-  := SignedBin.conversion.order.
+  : forall (x : Bin.Signed) (y : Bin.Signed),
+      (x < y)%b_signed <-> (Bin.Signed.convert.into.integer x < Bin.Signed.convert.into.integer y)%z
+  := Bin.Signed.conversion.order.
 
 Definition types_number_all_delivers_signed_bin_associativity
-  : forall (x : SignedBin) (y : SignedBin) (z : SignedBin),
+  : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
       ((x + y) + z = x + (y + z))%b_signed
-  := SignedBin.addition.associativity.
+  := Bin.Signed.addition.associativity.
 
 Definition types_number_all_delivers_signed_bin_inverse
-  : forall (x : SignedBin),
-      ((SignedBin.negate x + x = SignedBin.Zero)
-        /\ (x + SignedBin.negate x = SignedBin.Zero))%b_signed
-  := SignedBin.addition.inverse.
+  : forall (x : Bin.Signed),
+      ((Bin.Signed.negate x + x = Bin.Signed.Zero)
+        /\ (x + Bin.Signed.negate x = Bin.Signed.Zero))%b_signed
+  := Bin.Signed.addition.inverse.
 
 Definition types_number_all_delivers_signed_bin_involution
-  : forall (x : SignedBin),
-      SignedBin.negate (SignedBin.negate x) = x
-  := SignedBin.negation.involution.
+  : forall (x : Bin.Signed),
+      Bin.Signed.negate (Bin.Signed.negate x) = x
+  := Bin.Signed.negation.involution.
 
 Definition types_number_all_delivers_signed_bin_comparison
-  : forall (x : SignedBin) (y : SignedBin),
-      (SignedBin.compare x y = Comparison.Less <-> (x < y)%b_signed)
-      /\ (SignedBin.compare x y = Comparison.Equal <-> x = y)
-  := SignedBin.comparison.specification.
+  : forall (x : Bin.Signed) (y : Bin.Signed),
+      (Bin.Signed.compare x y = Comparison.Less <-> (x < y)%b_signed)
+      /\ (Bin.Signed.compare x y = Comparison.Equal <-> x = y)
+  := Bin.Signed.comparison.specification.
 
 Definition types_number_all_delivers_signed_bin_literal
   : (1011 + 1)%b_signed = 1100%b_signed
@@ -1184,25 +1184,25 @@ Definition types_number_all_delivers_signed_bin_literal_negative
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_signed_bin_literal_zero
-  : (-0)%b_signed = SignedBin.Zero
+  : (-0)%b_signed = Bin.Signed.Zero
   := Identity.reflexivity _.
 
 Fail Definition types_number_all_refuses_signed_bin_literal_digit
-  : SignedBin
+  : Bin.Signed
   := 1021%b_signed.
 
 Definition types_number_all_delivers_signed_bin_well_founded_magnitude
-  : forall (x : SignedBin),
-      Accessible (Induced Nat0.Fast.LessThan SignedBin.abs) x
-  := fun (x : SignedBin) . WF.accessibility x.
+  : forall (x : Bin.Signed),
+      Accessible (Induced Nat0.Fast.LessThan Bin.Signed.abs) x
+  := fun (x : Bin.Signed) . WF.accessibility x.
 
 Definition types_number_all_delivers_signed_bin_maximum_computes
-  : SignedBin.max 1011%b_signed (-1011)%b_signed = 1011%b_signed
+  : Bin.Signed.max 1011%b_signed (-1011)%b_signed = 1011%b_signed
   := Identity.reflexivity _.
 
 Theorem types_number_all_delivers_coercion_bin_to_bin
   : forall (b : Nat.Fast),
-      SignedBin.negate b = SignedBin.negate (SignedBin.Positive b).
+      Bin.Signed.negate b = Bin.Signed.negate (Bin.Signed.Positive b).
 Proof.
   intro b.
   quod idem est.

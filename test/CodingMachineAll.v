@@ -314,26 +314,26 @@ Definition coding_machine_all_computes_i8_convert_from_b_signed
 
 Definition coding_machine_all_delivers_i8_division_positive
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.b_signed y = SignedBin.Positive d -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (x /. d)%b_signed
+      I8.convert.into.b_signed y = Bin.Signed.Positive d -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (x /. d)%b_signed
   := I8.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i8_division_negative
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.b_signed y = SignedBin.Negative d
+      I8.convert.into.b_signed y = Bin.Signed.Negative d
       -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (SignedBin.negate (x /. d)%b_signed)
+      -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (Bin.Signed.negate (x /. d)%b_signed)
   := I8.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i8_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000)%nat0_fast
-      -> I8.convert.into.b_signed (I8.convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n
+      -> I8.convert.into.b_signed (I8.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
   := I8.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i8_retraction_negative
   : forall (p : Nat.Fast),
       (p <= 10000000)%nat0_fast
-      -> I8.convert.into.b_signed (I8.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
+      -> I8.convert.into.b_signed (I8.convert.from.b_signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p
   := I8.conversion.retraction.negative.
 
 Definition coding_machine_all_computes_i8_division
@@ -414,7 +414,7 @@ Definition coding_machine_all_delivers_i8_negation_minimum
   := I8.negation.minimum.
 
 Definition coding_machine_all_delivers_i8_wrapping_negation
-  : forall (a : SignedBin), I8.convert.from.b_signed (SignedBin.negate a) = (- I8.convert.from.b_signed a)%i8
+  : forall (a : Bin.Signed), I8.convert.from.b_signed (Bin.Signed.negate a) = (- I8.convert.from.b_signed a)%i8
   := I8.wrapping.negation.
 
 Definition coding_machine_all_delivers_i8_wrapping_summation
@@ -426,17 +426,17 @@ Definition coding_machine_all_delivers_i8_wrapping_difference
   := I8.wrapping.difference.
 
 Definition coding_machine_all_delivers_i8_wrapping_upper
-  : forall (s : SignedBin),
+  : forall (s : Bin.Signed),
       (1111111 < s /\ s < 110000000)%b_signed -> I8.convert.into.b_signed (I8.convert.from.b_signed s) = (s - 100000000)%b_signed
   := I8.wrapping.upper.
 
 Definition coding_machine_all_delivers_i8_wrapping_lower
-  : forall (s : SignedBin),
+  : forall (s : Bin.Signed),
       (s < (-10000000) /\ (-110000000) < s)%b_signed -> I8.convert.into.b_signed (I8.convert.from.b_signed s) = (s + 100000000)%b_signed
   := I8.wrapping.lower.
 
 Definition coding_machine_all_delivers_i8_negation_exactness
-  : forall (x : I8), ~ (x = I8.Min) -> I8.convert.into.b_signed (- x)%i8 = SignedBin.negate (I8.convert.into.b_signed x)
+  : forall (x : I8), ~ (x = I8.Min) -> I8.convert.into.b_signed (- x)%i8 = Bin.Signed.negate (I8.convert.into.b_signed x)
   := I8.negation.exactness.
 
 Definition coding_machine_all_delivers_i8_increment_exactness
@@ -557,7 +557,7 @@ Definition coding_machine_all_delivers_i64_overflow_addition_specification
   := I64.overflow.addition.specification.
 
 Definition coding_machine_all_delivers_i64_negation_exactness
-  : forall (x : I64), ~ (x = I64.Min) -> I64.convert.into.b_signed (- x)%i64 = SignedBin.negate (I64.convert.into.b_signed x)
+  : forall (x : I64), ~ (x = I64.Min) -> I64.convert.into.b_signed (- x)%i64 = Bin.Signed.negate (I64.convert.into.b_signed x)
   := I64.negation.exactness.
 
 Definition coding_machine_all_computes_u8_maximum
@@ -776,7 +776,7 @@ Definition coding_machine_all_delivers_i8_overflow_multiplication_monotonicity
   := I8.overflow.multiplication.monotonicity.
 
 Definition coding_machine_all_delivers_i8_wrapping_multiplicativity
-  : forall (a : SignedBin) (b : SignedBin), I8.convert.from.b_signed (a * b)%b_signed = (I8.convert.from.b_signed a * I8.convert.from.b_signed b)%i8
+  : forall (a : Bin.Signed) (b : Bin.Signed), I8.convert.from.b_signed (a * b)%b_signed = (I8.convert.from.b_signed a * I8.convert.from.b_signed b)%i8
   := I8.wrapping.multiplicativity.
 
 Definition coding_machine_all_delivers_i64_overflow_multiplication_exactness
@@ -810,7 +810,7 @@ Proof.
 Qed.
 
 Definition coding_machine_all_delivers_i8_wrapping_additivity
-  : forall (a : SignedBin) (b : SignedBin), I8.convert.from.b_signed (a + b)%b_signed = (I8.convert.from.b_signed a + I8.convert.from.b_signed b)%i8
+  : forall (a : Bin.Signed) (b : Bin.Signed), I8.convert.from.b_signed (a + b)%b_signed = (I8.convert.from.b_signed a + I8.convert.from.b_signed b)%i8
   := I8.wrapping.additivity.
 
 Definition coding_machine_all_delivers_i8_sign_clear
@@ -822,7 +822,7 @@ Definition coding_machine_all_delivers_i8_sign_set
   := I8.sign.set.
 
 Definition coding_machine_all_delivers_i8_wrapping_retraction
-  : forall (z : SignedBin), ((-10000000) <= z /\ z <= 1111111)%b_signed -> I8.convert.into.b_signed (I8.convert.from.b_signed z) = z
+  : forall (z : Bin.Signed), ((-10000000) <= z /\ z <= 1111111)%b_signed -> I8.convert.into.b_signed (I8.convert.from.b_signed z) = z
   := I8.wrapping.retraction.
 
 Definition coding_machine_all_delivers_i8_overflow_addition_specification
@@ -873,7 +873,7 @@ Definition coding_machine_all_delivers_i8_byte_section
   := I8.conversion.byte.section.
 
 Theorem coding_machine_all_delivers_coercion_i8_to_bin
-  : forall (x : I8), SignedBin.negate x = SignedBin.negate (I8.convert.into.b_signed x).
+  : forall (x : I8), Bin.Signed.negate x = Bin.Signed.negate (I8.convert.into.b_signed x).
 Proof.
   intro x.
   quod idem est.
@@ -1198,26 +1198,26 @@ Definition coding_machine_all_computes_i16_convert_from_b_signed
 
 Definition coding_machine_all_delivers_i16_division_positive
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.b_signed y = SignedBin.Positive d -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (x /. d)%b_signed
+      I16.convert.into.b_signed y = Bin.Signed.Positive d -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (x /. d)%b_signed
   := I16.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i16_division_negative
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.b_signed y = SignedBin.Negative d
+      I16.convert.into.b_signed y = Bin.Signed.Negative d
       -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (SignedBin.negate (x /. d)%b_signed)
+      -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (Bin.Signed.negate (x /. d)%b_signed)
   := I16.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i16_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000)%nat0_fast
-      -> I16.convert.into.b_signed (I16.convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n
+      -> I16.convert.into.b_signed (I16.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
   := I16.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i16_retraction_negative
   : forall (p : Nat.Fast),
       (p <= 1000000000000000)%nat0_fast
-      -> I16.convert.into.b_signed (I16.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
+      -> I16.convert.into.b_signed (I16.convert.from.b_signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p
   := I16.conversion.retraction.negative.
 
 Definition coding_machine_all_computes_i16_division
@@ -1299,7 +1299,7 @@ Definition coding_machine_all_delivers_i16_w16_section
   := I16.conversion.w16.section.
 
 Theorem coding_machine_all_delivers_coercion_i16_to_bin
-  : forall (x : I16), SignedBin.negate x = SignedBin.negate (I16.convert.into.b_signed x).
+  : forall (x : I16), Bin.Signed.negate x = Bin.Signed.negate (I16.convert.into.b_signed x).
 Proof.
   intro x.
   quod idem est.
@@ -1578,26 +1578,26 @@ Definition coding_machine_all_computes_i32_convert_from_b_signed
 
 Definition coding_machine_all_delivers_i32_division_positive
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.b_signed y = SignedBin.Positive d -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (x /. d)%b_signed
+      I32.convert.into.b_signed y = Bin.Signed.Positive d -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (x /. d)%b_signed
   := I32.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i32_division_negative
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.b_signed y = SignedBin.Negative d
+      I32.convert.into.b_signed y = Bin.Signed.Negative d
       -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (SignedBin.negate (x /. d)%b_signed)
+      -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (Bin.Signed.negate (x /. d)%b_signed)
   := I32.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i32_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000000000000000000000000000)%nat0_fast
-      -> I32.convert.into.b_signed (I32.convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n
+      -> I32.convert.into.b_signed (I32.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
   := I32.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i32_retraction_negative
   : forall (p : Nat.Fast),
       (p <= 10000000000000000000000000000000)%nat0_fast
-      -> I32.convert.into.b_signed (I32.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
+      -> I32.convert.into.b_signed (I32.convert.from.b_signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p
   := I32.conversion.retraction.negative.
 
 Definition coding_machine_all_computes_i32_division
@@ -1679,7 +1679,7 @@ Definition coding_machine_all_delivers_i32_w32_section
   := I32.conversion.w32.section.
 
 Theorem coding_machine_all_delivers_coercion_i32_to_bin
-  : forall (x : I32), SignedBin.negate x = SignedBin.negate (I32.convert.into.b_signed x).
+  : forall (x : I32), Bin.Signed.negate x = Bin.Signed.negate (I32.convert.into.b_signed x).
 Proof.
   intro x.
   quod idem est.
@@ -1957,27 +1957,27 @@ Definition coding_machine_all_computes_i64_convert_from_b_signed
 
 Definition coding_machine_all_delivers_i64_division_positive
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.b_signed y = SignedBin.Positive d -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (x /. d)%b_signed
+      I64.convert.into.b_signed y = Bin.Signed.Positive d -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (x /. d)%b_signed
   := I64.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i64_division_negative
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.b_signed y = SignedBin.Negative d
+      I64.convert.into.b_signed y = Bin.Signed.Negative d
       -> ~ (I64.convert.into.b_signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
             /\ d = Nat.Fast.Unity)
-      -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (SignedBin.negate (x /. d)%b_signed)
+      -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (Bin.Signed.negate (x /. d)%b_signed)
   := I64.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i64_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
-      -> I64.convert.into.b_signed (I64.convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n
+      -> I64.convert.into.b_signed (I64.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
   := I64.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i64_retraction_negative
   : forall (p : Nat.Fast),
       (p <= 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
-      -> I64.convert.into.b_signed (I64.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
+      -> I64.convert.into.b_signed (I64.convert.from.b_signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p
   := I64.conversion.retraction.negative.
 
 Definition coding_machine_all_computes_i64_division
@@ -2061,7 +2061,7 @@ Definition coding_machine_all_delivers_i64_w64_section
   := I64.conversion.w64.section.
 
 Theorem coding_machine_all_delivers_coercion_i64_to_bin
-  : forall (x : I64), SignedBin.negate x = SignedBin.negate (I64.convert.into.b_signed x).
+  : forall (x : I64), Bin.Signed.negate x = Bin.Signed.negate (I64.convert.into.b_signed x).
 Proof.
   intro x.
   quod idem est.
