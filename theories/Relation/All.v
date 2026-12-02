@@ -17,7 +17,7 @@ From JW Require Export Relation.Descent.
 From JW Require Export Relation.Equivalence.
 From JW Require Export Relation.Induced.
 From JW Require Export Relation.Irreflexive.
-From JW Require Export Relation.Order.All.
+From JW Require Export Relation.Order.
 From JW Require Export Relation.Reflexive.
 From JW Require Export Relation.Symmetric.
 From JW Require Export Relation.Total.

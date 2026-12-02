@@ -8,7 +8,7 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Relation.Antisymmetric.
-From JW Require Import Relation.Order.PartialOrder.
+From JW Require Import Relation.Order.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Transitive.
 From JW Require Import Tactics.Equation.
@@ -1325,10 +1325,10 @@ Instance Kleene3_or_idempotent
   {| Idempotent.idempotence := Kleene3.disjunction.idempotence |}.
 
 Instance Kleene3_information_partial_order
-  : PartialOrder Kleene3.InformationLessOrEqual :=
-  {| PartialOrder.reflexivity :=
+  : Order.Partial Kleene3.InformationLessOrEqual :=
+  {| Order.Partial.reflexivity :=
       {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
-   ; PartialOrder.antisymmetry :=
+   ; Order.Partial.antisymmetry :=
       {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |}
-   ; PartialOrder.transitivity :=
+   ; Order.Partial.transitivity :=
       {| Transitive.transitivity := @Kleene3.information.transitivity |} |}.
