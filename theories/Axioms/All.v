@@ -3,3 +3,5 @@
  *)
 
 (* The axioms. Importing this file opts in to them. *)
+From JW Require Export Axioms.Classical.
+From JW Require Export Axioms.DoubleNegation.
