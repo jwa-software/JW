@@ -83,9 +83,6 @@ Abbreviation Total := Total.T.
 
 End Order. (* Order *)
 
-(* A [::] field is an instance only where its module is imported;
- * these lines make each one an instance wherever this file is.
- *)
 #[export] Existing Instance Order.Partial.reflexivity.
 #[export] Existing Instance Order.Partial.antisymmetry.
 #[export] Existing Instance Order.Partial.transitivity.

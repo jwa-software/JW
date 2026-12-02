@@ -20,16 +20,12 @@ End Equivalence. (* Equivalence *)
 
 Abbreviation Equivalence := Equivalence.T.
 
-(* A [::] field is an instance only where its module is imported;
- * these lines make each one an instance wherever this file is.
- *)
 #[export] Existing Instance Equivalence.reflexivity.
 #[export] Existing Instance Equivalence.symmetry.
 #[export] Existing Instance Equivalence.transitivity.
 
-(* The instances for the two relations of [Core] sit here and not beside
- * them, since [Core] sees no class. Each field is the matching theorem of
- * [Core].
+(* The instances for the two relations of [Core] sit here, since [Core] sees
+ * no class.
  *)
 
 Instance Biconditional_equivalence
