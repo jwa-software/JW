@@ -88,18 +88,18 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_nat_scope.
 (* [Nat -> Nat -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_nat_scope.
 
-Notation "m <= n" := (LessOrEqual m n) (only parsing)
+Notation "m <= n" := (LessThanOrEqual m n) (only parsing)
   : jw_nat_scope.
 
 Notation "m > n" := ( n < m ) (only parsing)
   : jw_nat_scope.
 
-Notation "m >= n" := (LessOrEqual n m) (only parsing)
+Notation "m >= n" := (LessThanOrEqual n m) (only parsing)
   : jw_nat_scope.
 
 (* [Nat -> Nat -> Nat] *)

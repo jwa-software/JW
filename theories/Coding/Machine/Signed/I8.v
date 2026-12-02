@@ -410,19 +410,19 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_i8_scope.
 
 (* [I8 -> I8 -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
   : jw_i8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_i8_scope.
-Notation "x >= y" := (LessOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
   : jw_i8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_i8_scope.
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_i8_scope.
 
 (* [I8 -> I8 -> Comparison] *)
@@ -1011,7 +1011,7 @@ Proof.
   leibniz &e in |- *.
   lemma base : (1 <= Bit.convert.into.b0 1)%b0.
   {
-    simpl Bin0.LessOrEqual, Bit.convert.into.b0 in |- *.
+    simpl Bin0.LessThanOrEqual, Bit.convert.into.b0 in |- *.
     ipso (disjoin (refl 1%b0), _).
   }
   ipso
@@ -1540,10 +1540,10 @@ Proof.
     leibniz &left in &sp.
     match (Ordered.order.strict.trichotomy (Bin0.Positive p) 10000000%b0) with
     | below | rest end.
-    + simpl Bin0.LessOrEqual in |- *.
+    + simpl Bin0.LessThanOrEqual in |- *.
       ipso (disjoin _, &below).
     + match &rest with | same | above end.
-      * simpl Bin0.LessOrEqual in |- *.
+      * simpl Bin0.LessThanOrEqual in |- *.
         ipso (disjoin &same, _).
       * lemma double : (10000000 + 10000000 = modulus)%b0.
         {
@@ -1771,7 +1771,7 @@ Proof.
           match &r with | same | smaller end.
           - leibniz &same in &b.
             ipso &b.
-          - simpl Bin0.LessOrEqual in |- *.
+          - simpl Bin0.LessThanOrEqual in |- *.
             ipso (disjoin _, (Closure.Reflexive.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
@@ -1862,7 +1862,7 @@ Proof.
       + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
         lemma bounded : (q <= 10000000)%b0.
         {
-          simpl Bin0.LessOrEqual in |- *.
+          simpl Bin0.LessThanOrEqual in |- *.
           ipso (disjoin _, (Closure.Reflexive.left.absorption &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
@@ -1934,7 +1934,7 @@ Definition add := add.
 Definition sub := sub.
 Definition negate := negate.
 Definition LessThan := LessThan.
-Definition LessOrEqual := LessOrEqual.
+Definition LessThanOrEqual := LessThanOrEqual.
 Definition add_with_overflow := add_with_overflow.
 Definition sub_with_overflow := sub_with_overflow.
 Definition compare := compare.
@@ -1960,7 +1960,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessThanOrEqual x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.

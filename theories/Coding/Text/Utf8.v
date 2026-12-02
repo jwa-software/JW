@@ -314,19 +314,19 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_utf8_scope.
 
 (* [Utf8 -> Utf8 -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
   : jw_utf8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_utf8_scope.
-Notation "x >= y" := (LessOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
   : jw_utf8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_utf8_scope.
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_utf8_scope.
 
 (* [Utf8 -> Utf8 -> Comparison] *)

@@ -319,19 +319,19 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u8_scope.
 
 (* [U8 -> U8 -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
   : jw_u8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_u8_scope.
-Notation "x >= y" := (LessOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
   : jw_u8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_u8_scope.
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_u8_scope.
 
 (* [U8 -> U8 -> Comparison] *)
@@ -1130,7 +1130,7 @@ End convert. (* Width.convert *)
 Definition add := add.
 Definition sub := sub.
 Definition LessThan := LessThan.
-Definition LessOrEqual := LessOrEqual.
+Definition LessThanOrEqual := LessThanOrEqual.
 Definition add_with_carry := add_with_carry.
 Definition sub_with_borrow := sub_with_borrow.
 Definition compare := compare.
@@ -1156,7 +1156,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessThanOrEqual x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.

@@ -199,19 +199,19 @@ Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
 
 (* The truth order, [<=t] in the bilattice literature. *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
-Definition TruthLessOrEqual := Closure.Reflexive TruthLessThan.
+Definition TruthLessThanOrEqual := Closure.Reflexive TruthLessThan.
 
-Notation "v1 <= v2" := (TruthLessOrEqual v1 v2) (only parsing)
+Notation "v1 <= v2" := (TruthLessThanOrEqual v1 v2) (only parsing)
   : jw_kleene3_scope.
 
 Notation "v1 > v2" := (TruthLessThan v2 v1) (only parsing)
   : jw_kleene3_scope.
-Notation "v1 >= v2" := (TruthLessOrEqual v2 v1) (only parsing)
+Notation "v1 >= v2" := (TruthLessThanOrEqual v2 v1) (only parsing)
   : jw_kleene3_scope.
 
 Notation "'(<)'" := TruthLessThan (only parsing)
   : jw_kleene3_scope.
-Notation "'(<=)'" := TruthLessOrEqual (only parsing)
+Notation "'(<=)'" := TruthLessThanOrEqual (only parsing)
   : jw_kleene3_scope.
 
 (* The information order, [<=i] in the bilattice literature and more often
@@ -219,10 +219,10 @@ Notation "'(<=)'" := TruthLessOrEqual (only parsing)
  * comparable, so the order is not total.
  *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
-Definition InformationLessOrEqual := fun (v1 : Kleene3) (v2 : Kleene3) .
+Definition InformationLessThanOrEqual := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \/ v1 = v2.
 
-Notation "v1 [= v2" := (InformationLessOrEqual v1 v2) (only parsing)
+Notation "v1 [= v2" := (InformationLessThanOrEqual v1 v2) (only parsing)
   : jw_kleene3_scope.
 
 Module negation. (* negation *)
@@ -1321,7 +1321,7 @@ Instance Kleene3_or_idempotent
   {| Idempotent.idempotence := Kleene3.disjunction.idempotence |}.
 
 Instance Kleene3_information_partial_order
-  : Order.Partial Kleene3.InformationLessOrEqual :=
+  : Order.Partial Kleene3.InformationLessThanOrEqual :=
   {| Order.Partial.reflexivity :=
       {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
    ; Order.Partial.antisymmetry :=

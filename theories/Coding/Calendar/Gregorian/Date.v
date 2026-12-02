@@ -370,14 +370,14 @@ Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : jw_date_scope.
 
 (* [Date -> Date -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "x1 <= x2" := (LessOrEqual x1 x2) (only parsing)
+Notation "x1 <= x2" := (LessThanOrEqual x1 x2) (only parsing)
   : jw_date_scope.
 
 Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
   : jw_date_scope.
-Notation "x1 >= x2" := (LessOrEqual x2 x1) (only parsing)
+Notation "x1 >= x2" := (LessThanOrEqual x2 x1) (only parsing)
   : jw_date_scope.
 
 (* antisymmetry *)

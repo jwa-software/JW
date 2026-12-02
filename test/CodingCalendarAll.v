@@ -701,7 +701,7 @@ Definition coding_calendar_all_delivers_date_unix_specification
   : forall (u : SignedBin) (d : Date), Date.convert.from.unix_day u = Some d <-> Date.unix_day d = u
   := Date.unix.specification.
 
-Definition coding_calendar_all_computes_date_less_or_equal
+Definition coding_calendar_all_computes_date_less_than_or_equal
   : (Date.introduction 1970 Month.January 1 I <= Date.introduction 2000 Month.January 1 I)%date
   := Disjunction.introduction_right (Identity.reflexivity _).
 

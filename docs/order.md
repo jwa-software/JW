@@ -67,7 +67,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 ## Closure.Reflexive
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
-- **The definition.** `Closure.Reflexive R x y`, in `Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. From `<` it builds `<=`, and every ordered type defines its `<=` so: `Nat0.LessOrEqual` is `Closure.Reflexive Nat0.LessThan`, and `Kleene3.TruthLessOrEqual` is `Closure.Reflexive Kleene3.TruthLessThan`.
+- **The definition.** `Closure.Reflexive R x y`, in `Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. From `<` it builds `<=`, and every ordered type defines its `<=` so: `Nat0.LessThanOrEqual` is `Closure.Reflexive Nat0.LessThan`, and `Kleene3.TruthLessThanOrEqual` is `Closure.Reflexive Kleene3.TruthLessThan`.
 - **The laws.** Each asks only for what it uses:
 
 | Law | States | Asks |

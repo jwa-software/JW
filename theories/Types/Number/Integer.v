@@ -258,9 +258,9 @@ Notation "m < n" := (LessThan m n) (only parsing)
   : jw_integer_scope.
 
 (* [Integer -> Integer -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "m <= n" := (LessOrEqual m n) (only parsing)
+Notation "m <= n" := (LessThanOrEqual m n) (only parsing)
   : jw_integer_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
@@ -268,12 +268,12 @@ Notation "m <= n" := (LessOrEqual m n) (only parsing)
  *)
 Notation "m > n" := (LessThan n m) (only parsing)
   : jw_integer_scope.
-Notation "m >= n" := (LessOrEqual n m) (only parsing)
+Notation "m >= n" := (LessThanOrEqual n m) (only parsing)
   : jw_integer_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_integer_scope.
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_integer_scope.
 
 (* [Integer -> Integer -> Comparison] *)

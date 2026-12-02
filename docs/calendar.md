@@ -119,7 +119,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ### The order of dates
 
-- **By year, then by month, then by day.** `Date.compare` compares the dates that way, and `Date.LessThan x1 x2` states that `x1` comes first. `Date.LessOrEqual x1 x2` states that `x1` comes first or is `x2`. `Date.Date_ordered` makes it an instance of `Ordered`.
+- **By year, then by month, then by day.** `Date.compare` compares the dates that way, and `Date.LessThan x1 x2` states that `x1` comes first. `Date.LessThanOrEqual x1 x2` states that `x1` comes first or is `x2`. `Date.Date_ordered` makes it an instance of `Ordered`.
 - **The notations.** Under `jw_date_scope`, key `%date`, `(x1 < x2)%date`, `<=`, `>` and `>=` stand for the order. The scope is not opened, so a date's `<` and a number's `<` can share a file.
 - **The order is the order of the day numbers.** `Date.number.comparison` states `Date.compare x1 x2 = Bin0.compare (Date.day_number x1) (Date.day_number x2)`, and `Date.number.order` states that `x1` comes first exactly when its day number is the smaller.
 - **A day number names one date.** `Date.number.injectivity` states that two dates with the same day number are the same date, and `Date.extensionality` that two dates with the same year, month and day are the same date.
