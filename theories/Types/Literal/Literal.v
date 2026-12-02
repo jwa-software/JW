@@ -9,19 +9,17 @@ From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Typeclass.Comparable.
 
-(* The plugin behind [Number Notation] and [String Notation]: a file declaring
- * either command requires this one, which loads the plugin and so makes the
- * command exist.
+(* Loads the plugin behind [Number Notation] and [String Notation]; a file that
+ * declares either requires this one.
  *)
 Declare ML Module "rocq-runtime.plugins.number_string_notation".
 
 Local Unset Elimination Schemes.
 
-(* A number literal in either base. [Literal.Unsigned], [Literal.Signed] and
+(* A number literal in either base: [Literal.Unsigned], [Literal.Signed] and
  * [Literal.Fractional] each hold a literal of [Literal.DEC] or of
- * [Literal.HEX], tagged [DEC] or [HEX]. The plugin behind [Number Notation]
- * reads a literal into one of them and hands it to the parsing function a
- * notation names.
+ * [Literal.HEX], tagged [DEC] or [HEX]. [Number Notation] hands one of them to
+ * the parsing function a notation names.
  *)
 Module Literal. (* Literal *)
 

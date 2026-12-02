@@ -11,10 +11,9 @@ From JW Require Import Types.Typeclass.Comparable.
 Local Unset Elimination Schemes.
 
 (* The types a hexadecimal literal, written after [0x], is read into:
- * [Unsigned], [Signed] and [Fractional], as in [Literal.DEC], except that the
- * exponent of a [Fractional] stays decimal. The plugin finds each type by the
- * name it is registered under and builds its terms by constructor position.
- * Digits run most significant first: [0x1F] is [One (Fifteen End)].
+ * [Unsigned], [Signed] and [Fractional], shaped as in [Literal.DEC] and fixed
+ * by the plugin in the same way. Digits run most significant first: [0x1F] is
+ * [One (Fifteen End)].
  *)
 Module Literal. (* Literal *)
 

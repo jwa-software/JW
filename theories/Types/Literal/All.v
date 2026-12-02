@@ -2,8 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* [Literal] serves the parsing of number and string literals, and holds the
- * digits a number literal is read into before it becomes a number:
+(* The digits a number literal is read into before it becomes a number:
  * [Literal.DEC] in base ten, [Literal.HEX] in base sixteen, and
  * [Literal.Unsigned], [Literal.Signed] and [Literal.Fractional] for either.
  *)
