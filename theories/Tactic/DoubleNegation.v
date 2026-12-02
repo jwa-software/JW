@@ -76,64 +76,63 @@ Ltac2 Notation "dni" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter dni_in_hypothesis (Local.context_idents "dni" hypotheses); dni_in_goal ()).
 
-(* Double negation elimination, only where it holds constructively.
+(* Triple negation reduction.
  *
- *   dne <H>    ~ ~ ~ A |- ~ A
+ *   tnr <H>    ~ ~ ~ A |- ~ A
  *
  * [~ ~ A |- A] in general is classical: [~ ~ A] says only that [A] cannot
- * fail, and gives no proof of [A] to return. The library adds no axiom, so
- * [dne] removes two negations only when a third remains beneath them, [~ A]
- * being a function into [Falsum] that [~ ~ ~ A] suffices to build. On any
- * other shape it is a type error.
+ * fail, and gives no proof of [A] to return. [tnr] removes two negations only
+ * when a third remains beneath them, [~ A] being a function into [Falsum]
+ * that [~ ~ ~ A] suffices to build. On any other shape it is a type error.
  *
  * Shaped like [dni]: a term when bare, a tactic with [as <p>] or [|- <p>].
- * Nothing anywhere may be named [dne].
+ * Nothing anywhere may be named [tnr].
  *)
-Notation "'dne' H" := (Negation.triple.reduction H)
+Notation "'tnr' H" := (Negation.triple.reduction H)
   (only parsing).
 
-Ltac2 Notation "dne" h(preterm) "as" p(intropattern) :=
+Ltac2 Notation "tnr" h(preterm) "as" p(intropattern) :=
   Control.enter (fun () =>
-    Local.check_preterm "dne" h;
+    Local.check_preterm "tnr" h;
     Std.specialize
       (Local.elaborate preterm:(Negation.triple.reduction $preterm:h), Std.NoBindings) (Some p)).
 
-Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
+Ltac2 Notation "tnr" h(preterm) "|-" p(intropattern) :=
   Control.enter (fun () =>
-    Local.check_preterm "dne" h;
+    Local.check_preterm "tnr" h;
     Std.specialize
       (Local.elaborate preterm:(Negation.triple.reduction $preterm:h), Std.NoBindings) (Some p)).
 
 (* In place, adding nothing:
  *
- *   dne in <hypotheses>           each ~ ~ ~ A becomes ~ A
- *   dne in |- *                   the goal ~ A becomes ~ ~ ~ A
- *   dne in <hypotheses> |- *      both
+ *   tnr in <hypotheses>           each ~ ~ ~ A becomes ~ A
+ *   tnr in |- *                   the goal ~ A becomes ~ ~ ~ A
+ *   tnr in <hypotheses> |- *      both
  *
  * The two are equivalent, so on the goal nothing is lost. The shape is read
  * first, so that a refusal says why.
  *)
-Ltac2 dne_in_hypothesis (h : ident) :=
+Ltac2 tnr_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
   lazy_match! Constr.type p with
   | ~ ~ ~ _ => Context.replace_hypothesis h constr:(Negation.triple.reduction $p)
-  | _ => refuse "dne: expects ~ ~ ~ A, since ~ ~ A |- A in general is not constructive"
+  | _ => refuse "tnr: expects ~ ~ ~ A, since ~ ~ A |- A in general is not constructive"
   end.
 
-Ltac2 dne_in_goal () :=
+Ltac2 tnr_in_goal () :=
   lazy_match! goal with
   | [ |- ~ ?a ] =>
       Control.refine (fun () => open_constr:(Negation.triple.reduction (_ : ~ ~ ~ $a)))
-  | [ |- _ ] => refuse "dne: expects a goal of the shape ~ A"
+  | [ |- _ ] => refuse "tnr: expects a goal of the shape ~ A"
   end.
 
-Ltac2 Notation "dne" "in" hypotheses(list1(context_name, ",")) :=
+Ltac2 Notation "tnr" "in" hypotheses(list1(context_name, ",")) :=
   Control.enter (fun () =>
-    List.iter dne_in_hypothesis (Local.context_idents "dne" hypotheses)).
+    List.iter tnr_in_hypothesis (Local.context_idents "tnr" hypotheses)).
 
-Ltac2 Notation "dne" "in" "|-" "*" :=
-  Control.enter dne_in_goal.
+Ltac2 Notation "tnr" "in" "|-" "*" :=
+  Control.enter tnr_in_goal.
 
-Ltac2 Notation "dne" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
+Ltac2 Notation "tnr" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
-    List.iter dne_in_hypothesis (Local.context_idents "dne" hypotheses); dne_in_goal ()).
+    List.iter tnr_in_hypothesis (Local.context_idents "tnr" hypotheses); tnr_in_goal ()).

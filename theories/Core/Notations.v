@@ -325,10 +325,13 @@ Reserved Notation "'modus' 'ponendo' 'tollens' H1 , H2"
 Reserved Notation "'modus' 'aequans' H1 , H2"
   (at level 10, H1 at next level, H2 at next level).
 
-(* Double negation written as terms, for the same reason and at the same
- * level. Their meanings belong to [Tactic.DoubleNegation].
+(* Double and triple negation written as terms, for the same reason and at the
+ * same level. [dni] and [tnr] mean what [Tactic.DoubleNegation] says, [dne]
+ * what [Axioms.DoubleNegation] says.
  *)
 Reserved Notation "'dni' H"
+  (at level 10, H at next level).
+Reserved Notation "'tnr' H"
   (at level 10, H at next level).
 Reserved Notation "'dne' H"
   (at level 10, H at next level).
