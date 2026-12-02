@@ -21,7 +21,7 @@ Module Support. (* Support *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> Bool] *)
 Definition test := fun {A : Type} {C : Comparable A}
                      (zero : A) (x : A) .
-  Bool.negate (Comparable.equal x zero).
+  Bool.negate (Comparable.equal_to x zero).
 
 Module test. (* Support.test *)
 
@@ -33,7 +33,7 @@ Proof.
   intros A C zero x.
   simpl test in |- *.
   let proof r := Comparable.equality.refutation &x &zero.
-  match (Comparable.equal &x &zero) with | | end; simpl in |- *.
+  match (Comparable.equal_to &x &zero) with | | end; simpl in |- *.
   - divide et impera.
     + intro e.
       ex &e quodlibet.
@@ -55,7 +55,7 @@ Proof.
   intros A C zero x.
   simpl test in |- *.
   let proof r := Comparable.reflection &x &zero.
-  match (Comparable.equal &x &zero) with | | end; simpl in |- *.
+  match (Comparable.equal_to &x &zero) with | | end; simpl in |- *.
   - divide et impera.
     + intro e.
       ipso (modus aequans &r, (Identity.reflexivity true)).

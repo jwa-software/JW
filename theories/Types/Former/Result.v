@@ -110,7 +110,7 @@ End convert. (* convert *)
 (* [forall {A : Type} {E : Type},
  *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)
-Definition equal := fun {A : Type} {E : Type}
+Definition equal_to := fun {A : Type} {E : Type}
                     (tester : (A -> A -> Bool) * (E -> E -> Bool))
                     (r1 : Result A E) (r2 : Result A E) .
   match r1, r2 with
@@ -361,11 +361,11 @@ Module equality. (* equality *)
 Theorem reflection
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E}
       (r1 : Result A E) (r2 : Result A E),
-      equal (Comparable.equal, Comparable.equal)%prod r1 r2 = true <-> r1 = r2.
+      equal_to (Comparable.equal_to, Comparable.equal_to)%prod r1 r2 = true <-> r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
   match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl in |- *.
-  - let proof h : Comparable.equal &a1 &a2 = true <-> &a1 = &a2 := Comparable.reflection &a1 &a2.
+  - let proof h : Comparable.equal_to &a1 &a2 = true <-> &a1 = &a2 := Comparable.reflection &a1 &a2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -374,7 +374,7 @@ Proof.
       ipso (modus aequans &h, (ok.injectivity &t)).
   - divide et impera; intro t; ex &t quodlibet.
   - divide et impera; intro t; ex &t quodlibet.
-  - let proof h : Comparable.equal &e1 &e2 = true <-> &e1 = &e2 := Comparable.reflection &e1 &e2.
+  - let proof h : Comparable.equal_to &e1 &e2 = true <-> &e1 = &e2 := Comparable.reflection &e1 &e2.
     divide et impera.
     + intro t.
       leibniz (modus aequans &h, &t) in |- *.
@@ -390,7 +390,7 @@ Instance Result_comparable
   : forall {A : Type} {E : Type} {CA : Comparable A} {CE : Comparable E},
       Comparable (Result A E) :=
   fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E) .
-    ({| Comparable.equal := equal (Comparable.equal, Comparable.equal)%prod
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)%prod
       ; Comparable.reflection := equality.reflection |}).
 
 End Result. (* Result *)

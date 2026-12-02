@@ -35,7 +35,7 @@ Abbreviation Ordered := T.
  *)
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition equal := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
   | Comparison.Eq => true
@@ -43,7 +43,7 @@ Definition equal := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n :
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition less_than_or_equal := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition less_than_or_equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => true
   | Comparison.Eq => true
@@ -59,7 +59,7 @@ Definition less_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) 
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition greater_than_or_equal :=
+Definition greater_than_or_equal_to :=
   fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
@@ -183,10 +183,10 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    equal compare m n = true <-> m = n.
+    equal_to compare m n = true <-> m = n.
 Proof.
   intros A compare lt C m n.
-  simpl equal in |- *.
+  simpl equal_to in |- *.
   divide et impera.
   - intro e.
     match (compare m n) with | | | end |- c.
@@ -208,10 +208,10 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    equal compare m n = false <-> ~ (m = n).
+    equal_to compare m n = false <-> ~ (m = n).
 Proof.
   intros A compare lt C m n.
-  simpl equal in |- *.
+  simpl equal_to in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -361,10 +361,10 @@ Theorem complement
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    Ordered.less_than compare m n = Bool.negate (less_than_or_equal compare n m).
+    Ordered.less_than compare m n = Bool.negate (less_than_or_equal_to compare n m).
 Proof.
   intros A compare lt C m n.
-  simpl Ordered.less_than, less_than_or_equal in |- *.
+  simpl Ordered.less_than, less_than_or_equal_to in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
@@ -393,10 +393,10 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    less_than_or_equal compare m n = true <-> Closure.Reflexive lt m n.
+    less_than_or_equal_to compare m n = true <-> Closure.Reflexive lt m n.
 Proof.
   intros A compare lt C m n.
-  simpl less_than_or_equal in |- *.
+  simpl less_than_or_equal_to in |- *.
   simpl Closure.Reflexive in |- *.
   match (compare m n) with | | | end |- c.
   - divide et impera.
@@ -433,10 +433,10 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    less_than_or_equal compare m n = false <-> lt n m.
+    less_than_or_equal_to compare m n = false <-> lt n m.
 Proof.
   intros A compare lt C m n.
-  simpl less_than_or_equal in |- *.
+  simpl less_than_or_equal_to in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -465,10 +465,10 @@ Theorem transposition
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    greater_than_or_equal compare m n = less_than_or_equal compare n m.
+    greater_than_or_equal_to compare m n = less_than_or_equal_to compare n m.
 Proof.
   intros A compare lt C m n.
-  simpl greater_than_or_equal, less_than_or_equal in |- *.
+  simpl greater_than_or_equal_to, less_than_or_equal_to in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
@@ -901,10 +901,10 @@ Context
   {lt : A -> A -> Prop}
   {C : Ordered compare lt}.
 
-(* An ordered type tells its values apart by [Ordered.equal]. *)
+(* An ordered type tells its values apart by [Ordered.equal_to]. *)
 #[export] Instance Ordered_comparable
   : Comparable A :=
-  {| Comparable.equal := Ordered.equal compare
+  {| Comparable.equal_to := Ordered.equal_to compare
    ; Comparable.reflection := Ordered.comparison.equality.reflection |}.
 
 (* [min] and [max] of every ordered type, such as [Nat0.min], which is

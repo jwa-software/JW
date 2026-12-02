@@ -240,18 +240,18 @@ Notation "a < b" := (LessThan a b) (only parsing)
   : jw_bin_scope.
 
 (* [Bin -> Bin -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_bin_scope.
 
-Notation "a <= b" := (LessThanOrEqual a b) (only parsing)
+Notation "a <= b" := (LessThanOrEqualTo a b) (only parsing)
   : jw_bin_scope.
 
 Notation "a > b" := (b < a) (only parsing)
   : jw_bin_scope.
 
-Notation "a >= b" := (LessThanOrEqual b a) (only parsing)
+Notation "a >= b" := (LessThanOrEqualTo b a) (only parsing)
   : jw_bin_scope.
 
 (* [Bin -> Bin -> Comparison] *)
@@ -263,16 +263,16 @@ Definition compare := fun (a : Bin) (b : Bin) .
   end.
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Bin -> Bin -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Bin -> Bin -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Bin -> Bin -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

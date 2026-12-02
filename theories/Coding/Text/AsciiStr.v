@@ -141,32 +141,32 @@ Notation "s < t" := (LessThan s t) (only parsing)
   : jw_ascii_str_scope.
 
 (* [AsciiStr -> AsciiStr -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "s <= t" := (LessThanOrEqual s t) (only parsing)
+Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
   : jw_ascii_str_scope.
 
 Notation "s > t" := (LessThan t s) (only parsing)
   : jw_ascii_str_scope.
-Notation "s >= t" := (LessThanOrEqual t s) (only parsing)
+Notation "s >= t" := (LessThanOrEqualTo t s) (only parsing)
   : jw_ascii_str_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_ascii_str_scope.
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_ascii_str_scope.
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [AsciiStr -> AsciiStr -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

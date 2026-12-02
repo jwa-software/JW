@@ -738,35 +738,35 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_i64_scope.
 
 (* [I64 -> I64 -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : jw_i64_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_i64_scope.
-Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : jw_i64_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_i64_scope.
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_i64_scope.
 
 (* [I64 -> I64 -> Comparison] *)
 Definition compare := fun (x : I64) (y : I64) . SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [I64 -> I64 -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [I64 -> I64 -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).
@@ -1874,7 +1874,7 @@ Proof.
   leibniz &e in |- *.
   lemma base : (1 <= Bit.convert.into.b0 1)%b0.
   {
-    simpl Bin0.LessThanOrEqual, Bit.convert.into.b0 in |- *.
+    simpl Bin0.LessThanOrEqualTo, Bit.convert.into.b0 in |- *.
     ipso (disjoin (refl 1%b0), _).
   }
   ipso
@@ -2676,10 +2676,10 @@ Proof.
         1000000000000000000000000000000000000000000000000000000000000000%b0)
     with
     | below | rest end.
-    + simpl Bin0.LessThanOrEqual in |- *.
+    + simpl Bin0.LessThanOrEqualTo in |- *.
       ipso (disjoin _, &below).
     + match &rest with | same | above end.
-      * simpl Bin0.LessThanOrEqual in |- *.
+      * simpl Bin0.LessThanOrEqualTo in |- *.
         ipso (disjoin &same, _).
       * lemma double
           : (1000000000000000000000000000000000000000000000000000000000000000
@@ -2920,7 +2920,7 @@ Proof.
           match &r with | same | smaller end.
           - leibniz &same in &b.
             ipso &b.
-          - simpl Bin0.LessThanOrEqual in |- *.
+          - simpl Bin0.LessThanOrEqualTo in |- *.
             ipso (disjoin _, (Closure.Reflexive.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
@@ -3017,7 +3017,7 @@ Proof.
         lemma bounded
           : (q <= 1000000000000000000000000000000000000000000000000000000000000000)%b0.
         {
-          simpl Bin0.LessThanOrEqual in |- *.
+          simpl Bin0.LessThanOrEqualTo in |- *.
           ipso (disjoin _, (Closure.Reflexive.left.absorption &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
@@ -3094,7 +3094,7 @@ Definition add := add.
 Definition sub := sub.
 Definition negate := negate.
 Definition LessThan := LessThan.
-Definition LessThanOrEqual := LessThanOrEqual.
+Definition LessThanOrEqualTo := LessThanOrEqualTo.
 Definition add_with_overflow := add_with_overflow.
 Definition sub_with_overflow := sub_with_overflow.
 Definition compare := compare.
@@ -3122,7 +3122,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessThanOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.

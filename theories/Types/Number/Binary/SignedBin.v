@@ -285,9 +285,9 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_signed_bin_scope.
 
 (* [SignedBin -> SignedBin -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : jw_signed_bin_scope.
 
 (* The reversed spellings name no new relation: [x > y] is [y < x] with the
@@ -295,12 +295,12 @@ Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
  *)
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_signed_bin_scope.
-Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : jw_signed_bin_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_signed_bin_scope.
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_signed_bin_scope.
 
 (* Between two negatives the order reverses, the larger magnitude being the
@@ -331,16 +331,16 @@ Definition compare := fun (x : SignedBin) (y : SignedBin) .
   end.
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

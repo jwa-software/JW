@@ -173,13 +173,13 @@ Definition types_all_delivers_result_conversion_option_specification
 Definition types_all_delivers_result_equality_reflection
   : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (r1 : Result A E) (r2 : Result A E),
-      Result.equal (Comparable.equal, Comparable.equal)%prod r1 r2 = true <-> r1 = r2
+      Result.equal_to (Comparable.equal_to, Comparable.equal_to)%prod r1 r2 = true <-> r1 = r2
   := @Result.equality.reflection.
 
 Definition types_all_delivers_result_comparable
   : forall (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (a : Result A E) (b : Result A E),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (E : Type) (CA : Comparable A) (CE : Comparable E)
       (a : Result A E) (b : Result A E) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -238,7 +238,7 @@ Definition types_all_computes_result_convert_from_option
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_equal
-  : Comparable.equal (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
+  : Comparable.equal_to (@Result.Ok Bool Nat0 true) (Result.Error Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_product
@@ -456,7 +456,7 @@ Definition types_all_delivers_compare
 
 Definition types_all_delivers_eq
   : Bool
-  := Nat0.equal Nat0.Zero Nat0.Zero.
+  := Nat0.equal_to Nat0.Zero Nat0.Zero.
 
 Definition types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
@@ -482,11 +482,11 @@ Definition types_all_delivers_closure_negation
 
 Definition types_all_delivers_ordered_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than_or_equal Nat.compare m n = false <-> Nat.LessThan n m
+      Ordered.less_than_or_equal_to Nat.compare m n = false <-> Nat.LessThan n m
   := Ordered.order.refutation.
 
 Definition types_all_delivers_ordered_equality_refutation
-  : forall (m : Nat) (n : Nat), Ordered.equal Nat.compare m n = false <-> ~ (m = n)
+  : forall (m : Nat) (n : Nat), Ordered.equal_to Nat.compare m n = false <-> ~ (m = n)
   := Ordered.comparison.equality.refutation.
 
 Definition types_all_delivers_ordered_strict_reflection
@@ -500,7 +500,7 @@ Definition types_all_delivers_ordered_strict_refutation
 
 Definition types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
-      Ordered.less_than Nat.compare m n = Bool.negate (Ordered.less_than_or_equal Nat.compare n m)
+      Ordered.less_than Nat.compare m n = Bool.negate (Ordered.less_than_or_equal_to Nat.compare n m)
   := Ordered.order.strict.complement.
 
 Definition types_all_computes_ordered_lt
@@ -521,16 +521,16 @@ Definition types_all_delivers_closure_right_absorption
       Nat.LessThan l m -> Closure.Reflexive Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.right.absorption _ _ _ l m n.
 
-Definition types_all_delivers_less_than_or_equal_closure
-  : Nat0.LessThanOrEqual = Closure.Reflexive Nat0.LessThan
-  := Identity.reflexivity Nat0.LessThanOrEqual.
+Definition types_all_delivers_less_than_or_equal_to_closure
+  : Nat0.LessThanOrEqualTo = Closure.Reflexive Nat0.LessThan
+  := Identity.reflexivity Nat0.LessThanOrEqualTo.
 
-Definition types_all_delivers_less_than_or_equal_total_order
-  : Order.Total Nat0.LessThanOrEqual
+Definition types_all_delivers_less_than_or_equal_to_total_order
+  : Order.Total Nat0.LessThanOrEqualTo
   := Closure_total_order.
 
-Definition types_all_delivers_less_than_or_equal_antisymmetry
-  : forall (m : Nat0) (n : Nat0), Nat0.LessThanOrEqual m n -> Nat0.LessThanOrEqual n m -> m = n
+Definition types_all_delivers_less_than_or_equal_to_antisymmetry
+  : forall (m : Nat0) (n : Nat0), Nat0.LessThanOrEqualTo m n -> Nat0.LessThanOrEqualTo n m -> m = n
   := Antisymmetric.antisymmetry.
 
 Definition types_all_delivers_ordered_min
@@ -539,7 +539,7 @@ Definition types_all_delivers_ordered_min
   := Ordered.minimum.commutativity.
 
 Definition types_all_delivers_total_order
-  : forall (m : Nat) (n : Nat), Nat.LessThanOrEqual m n \/ Nat.LessThanOrEqual n m
+  : forall (m : Nat) (n : Nat), Nat.LessThanOrEqualTo m n \/ Nat.LessThanOrEqualTo n m
   := Total.totality.
 
 Definition types_all_delivers_strict_partial_order
@@ -588,7 +588,7 @@ Definition types_all_delivers_count
 
 Definition types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted Nat0.less_than_or_equal (List.insertion_sort Nat0.less_than_or_equal l)
+      List.Sorted Nat0.less_than_or_equal_to (List.insertion_sort Nat0.less_than_or_equal_to l)
   := List.sorting.sortedness
       (fun (m : Nat0) (n : Nat0) .
           Biconditional.backward.elimination
@@ -596,7 +596,7 @@ Definition types_all_delivers_sorting
               (Ordered.order.reflection m n) (Ordered.order.reflection n m))
             (Closure.Reflexive.totality m n))
       (fun (a : Nat0) (b : Nat0) (c : Nat0)
-          (h1 : Nat0.less_than_or_equal a b = true) (h2 : Nat0.less_than_or_equal b c = true) .
+          (h1 : Nat0.less_than_or_equal_to a b = true) (h2 : Nat0.less_than_or_equal_to b c = true) .
           Biconditional.backward.elimination
             (Ordered.order.reflection a c)
             (Closure.Reflexive.transitivity a b c
@@ -631,7 +631,7 @@ Definition types_all_delivers_integer_cancellative
   := Cancellative.cancellativity.
 
 Definition types_all_delivers_integer_total_order
-  : forall (m : Integer) (n : Integer), Integer.LessThanOrEqual m n \/ Integer.LessThanOrEqual n m
+  : forall (m : Integer) (n : Integer), Integer.LessThanOrEqualTo m n \/ Integer.LessThanOrEqualTo n m
   := Total.totality.
 
 Definition types_all_delivers_integer_embedding
@@ -640,7 +640,7 @@ Definition types_all_delivers_integer_embedding
 
 Definition types_all_delivers_integer_eq
   : Bool
-  := Integer.equal (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
+  := Integer.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
 Definition types_all_delivers_range_from_zero
   : List Nat0
@@ -656,8 +656,8 @@ Definition types_all_delivers_range_inclusive
 
 Definition types_all_delivers_extrema
   : Option Nat0 * Option Nat0
-  := (List.maximum_of Nat0.less_than_or_equal (List.Cons Nat0.Zero List.Nil)
-    , List.minimum_of Nat0.less_than_or_equal (List.Cons Nat0.Zero List.Nil))%prod.
+  := (List.maximum_of Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil)
+    , List.minimum_of Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
 
 Definition types_all_delivers_gauss
   : Nat0.mul (Nat0.Positive (Nat.Successor Nat.One))
@@ -1005,7 +1005,7 @@ Definition types_all_delivers_ordered_strict_transposition
 
 Definition types_all_delivers_ordered_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.greater_than_or_equal Nat.compare m n = Ordered.less_than_or_equal Nat.compare n m
+      Ordered.greater_than_or_equal_to Nat.compare m n = Ordered.less_than_or_equal_to Nat.compare n m
   := Ordered.order.transposition.
 
 Definition types_all_computes_ordered_gt
@@ -1017,72 +1017,72 @@ Definition types_all_computes_ordered_gt_refusal
   := Identity.reflexivity _.
 
 Definition types_all_computes_ordered_ge
-  : Nat0.greater_than_or_equal Nat0.Zero Nat0.Zero = true
+  : Nat0.greater_than_or_equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_ordered_ge_refusal
-  : Nat0.greater_than_or_equal Nat0.Zero (Nat0.Positive Nat.One) = false
+  : Nat0.greater_than_or_equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_nat_tests
   : forall (m : Nat) (n : Nat),
       Nat.greater_than m n = Nat.less_than n m
-      /\ Nat.greater_than_or_equal m n = Nat.less_than_or_equal n m
+      /\ Nat.greater_than_or_equal_to m n = Nat.less_than_or_equal_to n m
   := fun (m : Nat) (n : Nat) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_nat0_tests
   : forall (m : Nat0) (n : Nat0),
       Nat0.greater_than m n = Nat0.less_than n m
-      /\ Nat0.greater_than_or_equal m n = Nat0.less_than_or_equal n m
+      /\ Nat0.greater_than_or_equal_to m n = Nat0.less_than_or_equal_to n m
   := fun (m : Nat0) (n : Nat0) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_integer_tests
   : forall (m : Integer) (n : Integer),
       Integer.greater_than m n = Integer.less_than n m
-      /\ Integer.greater_than_or_equal m n = Integer.less_than_or_equal n m
+      /\ Integer.greater_than_or_equal_to m n = Integer.less_than_or_equal_to n m
   := fun (m : Integer) (n : Integer) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_rational_tests
   : forall (m : Rational) (n : Rational),
       Rational.greater_than m n = Rational.less_than n m
-      /\ Rational.greater_than_or_equal m n = Rational.less_than_or_equal n m
+      /\ Rational.greater_than_or_equal_to m n = Rational.less_than_or_equal_to n m
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_bin_tests
   : forall (m : Bin) (n : Bin),
       Bin.greater_than m n = Bin.less_than n m
-      /\ Bin.greater_than_or_equal m n = Bin.less_than_or_equal n m
+      /\ Bin.greater_than_or_equal_to m n = Bin.less_than_or_equal_to n m
   := fun (m : Bin) (n : Bin) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_bin0_tests
   : forall (m : Bin0) (n : Bin0),
       Bin0.greater_than m n = Bin0.less_than n m
-      /\ Bin0.greater_than_or_equal m n = Bin0.less_than_or_equal n m
+      /\ Bin0.greater_than_or_equal_to m n = Bin0.less_than_or_equal_to n m
   := fun (m : Bin0) (n : Bin0) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_signed_bin_tests
   : forall (m : SignedBin) (n : SignedBin),
       SignedBin.greater_than m n = SignedBin.less_than n m
-      /\ SignedBin.greater_than_or_equal m n = SignedBin.less_than_or_equal n m
+      /\ SignedBin.greater_than_or_equal_to m n = SignedBin.less_than_or_equal_to n m
   := fun (m : SignedBin) (n : SignedBin) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_kleene3_tests
   : forall (m : Kleene3) (n : Kleene3),
       Kleene3.greater_than m n = Kleene3.less_than n m
-      /\ Kleene3.greater_than_or_equal m n = Kleene3.less_than_or_equal n m
+      /\ Kleene3.greater_than_or_equal_to m n = Kleene3.less_than_or_equal_to n m
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_rational_eq_min_max
   : forall (m : Rational) (n : Rational),
-      (Rational.equal m n = true <-> m = n)
+      (Rational.equal_to m n = true <-> m = n)
       /\ Rational.min m n = Rational.min n m /\ Rational.max m n = Rational.max n m
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -1090,7 +1090,7 @@ Definition types_all_delivers_rational_eq_min_max
 
 Definition types_all_delivers_kleene3_eq_min_max
   : forall (m : Kleene3) (n : Kleene3),
-      (Kleene3.equal m n = true <-> m = n)
+      (Kleene3.equal_to m n = true <-> m = n)
       /\ Kleene3.min m n = Kleene3.min n m /\ Kleene3.max m n = Kleene3.max n m
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -1098,25 +1098,25 @@ Definition types_all_delivers_kleene3_eq_min_max
 
 Definition types_all_delivers_comparable_reflection
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
-      Comparable.equal a b = true <-> a = b
+      Comparable.equal_to a b = true <-> a = b
   := fun (A : Type) (C : Comparable A) .
       Comparable.reflection.
 
 Definition types_all_delivers_comparable_equality_reflexivity
   : forall (A : Type) (C : Comparable A) (a : A),
-      Comparable.equal a a = true
+      Comparable.equal_to a a = true
   := fun (A : Type) (C : Comparable A) .
       Comparable.equality.reflexivity.
 
 Definition types_all_delivers_comparable_equality_refutation
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
-      Comparable.equal a b = false <-> ~ (a = b)
+      Comparable.equal_to a b = false <-> ~ (a = b)
   := fun (A : Type) (C : Comparable A) .
       Comparable.equality.refutation.
 
 Definition types_all_delivers_comparable_equality_symmetry
   : forall (A : Type) (C : Comparable A) (a : A) (b : A),
-      Comparable.equal a b = Comparable.equal b a
+      Comparable.equal_to a b = Comparable.equal_to b a
   := fun (A : Type) (C : Comparable A) .
       Comparable.equality.symmetry.
 
@@ -1127,7 +1127,7 @@ Definition types_all_delivers_bool_conjunction_truth_specification
 Definition types_all_delivers_list_equality_local_reflection
   : forall (A : Type) (tester : A -> A -> Bool) (l : List A),
       List.All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
-      forall (m : List A), List.equal tester l m = true <-> l = m
+      forall (m : List A), List.equal_to tester l m = true <-> l = m
   := @List.equality.local.reflection.
 
 Definition types_all_delivers_product_equality_local_reflection
@@ -1136,110 +1136,110 @@ Definition types_all_delivers_product_equality_local_reflection
         Product.first tester (Product.first p) a = true <-> Product.first p = a) ->
       (forall (b : B),
         Product.second tester (Product.second p) b = true <-> Product.second p = b) ->
-      forall (q : A * B), Product.equal tester p q = true <-> p = q
+      forall (q : A * B), Product.equal_to tester p q = true <-> p = q
   := @Product.equality.local.reflection.
 
 Definition types_all_computes_equal_of_two_numbers
-  : Comparable.equal Nat0.Zero Nat0.Zero = true
+  : Comparable.equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_equal_of_two_distinct_numbers
-  : Comparable.equal Nat0.Zero (Nat0.Positive Nat.One) = false
+  : Comparable.equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
 Definition types_all_computes_equal_of_two_lists
-  : Comparable.equal (true :: false :: [])%list (true :: false :: [])%list = true
+  : Comparable.equal_to (true :: false :: [])%list (true :: false :: [])%list = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_equal_of_two_lists_of_lists
-  : Comparable.equal ((true :: [])%list :: [])%list ((false :: [])%list :: [])%list = false
+  : Comparable.equal_to ((true :: [])%list :: [])%list ((false :: [])%list :: [])%list = false
   := Identity.reflexivity _.
 
 Definition types_all_computes_equal_of_two_pairs
-  : Comparable.equal (true, Nat0.Zero)%prod (true, Nat0.Zero)%prod = true
+  : Comparable.equal_to (true, Nat0.Zero)%prod (true, Nat0.Zero)%prod = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_equal_of_two_options
-  : Comparable.equal (Some true) None = false
+  : Comparable.equal_to (Some true) None = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_bool_comparable
   : forall (a : Bool) (b : Bool),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bool) (b : Bool) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_comparison_comparable
   : forall (a : Comparison) (b : Comparison),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Comparison) (b : Comparison) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_unit_comparable
   : forall (a : Unit) (b : Unit),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Unit) (b : Unit) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_empty_comparable
   : forall (a : Empty) (b : Empty),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Empty) (b : Empty) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_nat_comparable
   : forall (a : Nat) (b : Nat),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat) (b : Nat) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_nat0_comparable
   : forall (a : Nat0) (b : Nat0),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat0) (b : Nat0) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_integer_comparable
   : forall (a : Integer) (b : Integer),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Integer) (b : Integer) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_rational_comparable
   : forall (a : Rational) (b : Rational),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Rational) (b : Rational) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_bin_comparable
   : forall (a : Bin) (b : Bin),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bin) (b : Bin) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_bin0_comparable
   : forall (a : Bin0) (b : Bin0),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bin0) (b : Bin0) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_signed_bin_comparable
   : forall (a : SignedBin) (b : SignedBin),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : SignedBin) (b : SignedBin) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_kleene3_comparable
   : forall (a : Kleene3) (b : Kleene3),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Kleene3) (b : Kleene3) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_list_comparable
   : forall (A : Type) (C : Comparable A)
       (a : List A) (b : List A),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : List A) (b : List A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -1289,8 +1289,8 @@ Definition types_all_computes_sigma_witness
 Definition types_all_delivers_non_empty_list_comparable
   : forall (A : Type) (C : Comparable A)
       (a : NonEmptyList A) (b : NonEmptyList A),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : NonEmptyList A) (b : NonEmptyList A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -1298,7 +1298,7 @@ Definition types_all_delivers_non_empty_list_comparable
 Definition types_all_delivers_option_comparable
   : forall (A : Type) (C : Comparable A)
       (a : Option A) (b : Option A),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : Option A) (b : Option A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -1306,8 +1306,8 @@ Definition types_all_delivers_option_comparable
 Definition types_all_delivers_tree_binary_comparable
   : forall (A : Type) (C : Comparable A)
       (a : Tree.Binary A) (b : Tree.Binary A),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : Tree.Binary A) (b : Tree.Binary A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -1315,7 +1315,7 @@ Definition types_all_delivers_tree_binary_comparable
 Definition types_all_delivers_tree_avl_comparable
   : forall (A : Type) (C : Comparable A)
       (a : Tree.Avl A) (b : Tree.Avl A),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
       (a : Tree.Avl A) (b : Tree.Avl A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -1323,8 +1323,8 @@ Definition types_all_delivers_tree_avl_comparable
 Definition types_all_delivers_menge_sorted_comparable
   : forall (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A)
       (a : Menge.Sorted cmp) (b : Menge.Sorted cmp),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A)
       (a : Menge.Sorted cmp) (b : Menge.Sorted cmp) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
@@ -1333,19 +1333,19 @@ Definition types_all_delivers_map_sorted_comparable
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type)
       (CK : Comparable K) (CV : Comparable V)
       (a : Map.Sorted cmp V) (b : Map.Sorted cmp V),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type)
       (CK : Comparable K) (CV : Comparable V)
       (a : Map.Sorted cmp V) (b : Map.Sorted cmp V) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_computes_map_sorted_equal
-  : Comparable.equal
+  : Comparable.equal_to
       (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
       (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
     = true
-    /\ Comparable.equal
+    /\ Comparable.equal_to
         (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
         (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 false (Map.Sorted.empty Nat0.compare)))
       = false
@@ -1355,7 +1355,7 @@ Definition types_all_delivers_product_comparable
   : forall (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : A * B) (b : A * B),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : A * B) (b : A * B) .
@@ -1365,8 +1365,8 @@ Definition types_all_delivers_coproduct_comparable
   : forall (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : Coproduct A B) (b : Coproduct A B),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (B : Type)
       (CA : Comparable A) (CB : Comparable B)
       (a : Coproduct A B) (b : Coproduct A B) .
@@ -1390,15 +1390,15 @@ Definition types_all_delivers_numeral_decimal_digits_induction
 
 Definition types_all_delivers_numeral_hexadecimal_digits_equality_reflection
   : forall (d1 : Numeral.Hexadecimal.Digits) (d2 : Numeral.Hexadecimal.Digits),
-      Numeral.Hexadecimal.Digits.equal d1 d2 = true <-> d1 = d2
+      Numeral.Hexadecimal.Digits.equal_to d1 d2 = true <-> d1 = d2
   := Numeral.Hexadecimal.Digits.equality.reflection.
 
 Definition types_all_computes_numeral_equal_of_one_number
-  : Comparable.equal (Bin0.convert.into.numeral 111%b0) (Bin0.convert.into.numeral 111%b0) = true
+  : Comparable.equal_to (Bin0.convert.into.numeral 111%b0) (Bin0.convert.into.numeral 111%b0) = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_numeral_equal_of_two_spellings
-  : Comparable.equal
+  : Comparable.equal_to
       (Numeral.Decimal.Digits.Zero
         (Numeral.Decimal.Digits.Zero
           (Numeral.Decimal.Digits.Seven Numeral.Decimal.Digits.End)))
@@ -1408,63 +1408,63 @@ Definition types_all_computes_numeral_equal_of_two_spellings
 
 Definition types_all_delivers_numeral_decimal_digits_comparable
   : forall (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_decimal_signed_comparable
   : forall (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_decimal_fractional_comparable
   : forall (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_hexadecimal_digits_comparable
   : forall (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_hexadecimal_signed_comparable
   : forall (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_hexadecimal_fractional_comparable
   : forall (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_unsigned_comparable
   : forall (a : Numeral.Unsigned) (b : Numeral.Unsigned),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Unsigned) (b : Numeral.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_signed_comparable
   : forall (a : Numeral.Signed) (b : Numeral.Signed),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Signed) (b : Numeral.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_fractional_comparable
   : forall (a : Numeral.Fractional) (b : Numeral.Fractional),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Numeral.Fractional) (b : Numeral.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).

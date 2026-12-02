@@ -488,8 +488,9 @@ End convert. (* convert *)
 
 (* The same endianness and the same bytes in layout order. *)
 (* [Word -> Word -> Bool] *)
-Definition equal := fun (x : Word) (y : Word) .
-  (Endian.equal (endian x) (endian y) && List.equal Byte.equal (convert.into.bytes x) (convert.into.bytes y))%bool.
+Definition equal_to := fun (x : Word) (y : Word) .
+  (Endian.equal_to (endian x) (endian y)
+   && List.equal_to Byte.equal_to (convert.into.bytes x) (convert.into.bytes y))%bool.
 
 Local Open Scope jw_word_scope.
 
@@ -1204,18 +1205,18 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (x : Word) (y : Word), equal x y = true <-> x = y.
+  : forall (x : Word) (y : Word), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.
   - intro e.
-    simpl equal in &e.
+    simpl equal_to in &e.
     modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
     match &s with | ee eb end.
     let proof same_endian
       := modus aequans (Endian.equality.reflection (endian &x) (endian &y)), &ee.
     let proof bytes
-      : List.equal Byte.equal (convert.into.bytes &x) (convert.into.bytes &y) = true
+      : List.equal_to Byte.equal_to (convert.into.bytes &x) (convert.into.bytes &y) = true
         <-> convert.into.bytes &x = convert.into.bytes &y
       := List.equality.reflection (convert.into.bytes &x) (convert.into.bytes &y).
     let proof same_bytes := modus aequans &bytes, &eb.
@@ -1226,9 +1227,9 @@ Proof.
     ipso (symm (Option.some.injectivity &sx)).
   - intro e.
     leibniz <- &e in |- *.
-    simpl equal in |- *.
+    simpl equal_to in |- *.
     let proof bytes
-      : List.equal Byte.equal (convert.into.bytes &x) (convert.into.bytes &x) = true
+      : List.equal_to Byte.equal_to (convert.into.bytes &x) (convert.into.bytes &x) = true
         <-> convert.into.bytes &x = convert.into.bytes &x
       := List.equality.reflection (convert.into.bytes &x) (convert.into.bytes &x).
     leibniz
@@ -1244,7 +1245,7 @@ End equality. (* equality *)
 
 Instance Word_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Word. (* Word *)

@@ -67,7 +67,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 ## Closure.Reflexive
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
-- **The definition.** `Closure.Reflexive R x y`, in `Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. From `<` it builds `<=`, and every ordered type defines its `<=` so: `Nat0.LessThanOrEqual` is `Closure.Reflexive Nat0.LessThan`, and `Kleene3.TruthLessThanOrEqual` is `Closure.Reflexive Kleene3.TruthLessThan`.
+- **The definition.** `Closure.Reflexive R x y`, in `Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. From `<` it builds `<=`, and every ordered type defines its `<=` so: `Nat0.LessThanOrEqualTo` is `Closure.Reflexive Nat0.LessThan`, and `Kleene3.TruthLessThanOrEqualTo` is `Closure.Reflexive Kleene3.TruthLessThan`.
 - **The laws.** Each asks only for what it uses:
 
 | Law | States | Asks |
@@ -91,17 +91,17 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 
 - **The problem.** The four classes above are propositions: they state that two values compare, and compute nothing. A program has to decide: `Nat0.compare 3 5` answers `Comparison.Lt`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
 - **The class.** `Ordered compare lt` joins a function `compare : A -> A -> Comparison`, which answers `Comparison.Lt`, `Comparison.Eq` or `Comparison.Gt`, to a relation `lt`. It has three fields: `Ordered.transitivity` of `lt`; `Ordered.specification`, `(compare m n = Comparison.Lt <-> lt m n) /\ (compare m n = Comparison.Eq <-> m = n)`; and `Ordered.antisymmetry`, `compare m n = Comparison.transpose (compare n m)`, the answer turned round when the arguments are.
-- **What follows from the three fields.** The `<=` of `lt` is its reflexive closure, `Closure.Reflexive lt m n`, which is `m = n \/ lt m n`. `Ordered.equal`, `Ordered.less_than_or_equal`, `Ordered.less_than`, `Ordered.greater_than_or_equal` and `Ordered.greater_than` answer a `Bool`, and `Ordered.min` and `Ordered.max` pick one of two values. **Every type with an instance names all seven as its own**: `Nat0.equal 5 5`, `Nat0.less_than_or_equal 3 5`, `Nat0.less_than 3 5`, `Nat0.greater_than_or_equal 5 3` and `Nat0.greater_than 5 3` are `true`, `Nat0.min 3 5` is `3`, and `Nat0.max 3 5` is `5`.
-- **The two tests that read from the right are the other two turned round.** `Ordered.order.strict.transposition` states `Ordered.greater_than compare m n = Ordered.less_than compare n m`, and `Ordered.order.transposition` states `Ordered.greater_than_or_equal compare m n = Ordered.less_than_or_equal compare n m`.
+- **What follows from the three fields.** The `<=` of `lt` is its reflexive closure, `Closure.Reflexive lt m n`, which is `m = n \/ lt m n`. `Ordered.equal_to`, `Ordered.less_than_or_equal_to`, `Ordered.less_than`, `Ordered.greater_than_or_equal_to` and `Ordered.greater_than` answer a `Bool`, and `Ordered.min` and `Ordered.max` pick one of two values. **Every type with an instance names all seven as its own**: `Nat0.equal_to 5 5`, `Nat0.less_than_or_equal_to 3 5`, `Nat0.less_than 3 5`, `Nat0.greater_than_or_equal_to 5 3` and `Nat0.greater_than 5 3` are `true`, `Nat0.min 3 5` is `3`, and `Nat0.max 3 5` is `5`.
+- **The two tests that read from the right are the other two turned round.** `Ordered.order.strict.transposition` states `Ordered.greater_than compare m n = Ordered.less_than compare n m`, and `Ordered.order.transposition` states `Ordered.greater_than_or_equal_to compare m n = Ordered.less_than_or_equal_to compare n m`.
 - **Each test reflects its relation, both ways.** The test's answer `true` is the relation, and `false` its opposite:
 
 | Test | Answers `true` exactly when | Answers `false` exactly when |
 |:---|:---|:---|
-| `Ordered.equal compare m n` | `m = n` (`Ordered.comparison.equality.reflection`) | `~ (m = n)` (`Ordered.comparison.equality.refutation`) |
-| `Ordered.less_than_or_equal compare m n` | `Closure.Reflexive lt m n` (`Ordered.order.reflection`) | `lt n m` (`Ordered.order.refutation`) |
+| `Ordered.equal_to compare m n` | `m = n` (`Ordered.comparison.equality.reflection`) | `~ (m = n)` (`Ordered.comparison.equality.refutation`) |
+| `Ordered.less_than_or_equal_to compare m n` | `Closure.Reflexive lt m n` (`Ordered.order.reflection`) | `lt n m` (`Ordered.order.refutation`) |
 | `Ordered.less_than compare m n` | `lt m n` (`Ordered.order.strict.reflection`) | `Closure.Reflexive lt n m` (`Ordered.order.strict.refutation`) |
 
-- **The strict test is the complement of the other.** `Ordered.order.strict.complement` states `Ordered.less_than compare m n = Bool.negate (Ordered.less_than_or_equal compare n m)`. In the laws, a bare `lt` is the order relation the instance decides, so the test is written `Ordered.less_than`.
+- **The strict test is the complement of the other.** `Ordered.order.strict.complement` states `Ordered.less_than compare m n = Bool.negate (Ordered.less_than_or_equal_to compare n m)`. In the laws, a bare `lt` is the order relation the instance decides, so the test is written `Ordered.less_than`.
 - **Instances.** One per ordered type: `Nat_ordered`, `Nat0.Nat0_ordered`, `Integer_ordered`, `Rational_ordered` and those of the binary numbers; `U8.U8_ordered` to `I64.I64_ordered`; `Ascii.Ascii_ordered`, `AsciiStr.AsciiStr_ordered`, `Utf8.Utf8_ordered` and `Utf8Str.Utf8Str_ordered`; `Kleene3.Kleene3_ordered`; `Month.Month_ordered`, `Weekday.Weekday_ordered`, `Date.Date_ordered` and `IsoWeekDate.IsoWeekDate_ordered`. From any of them the instances `Ordered.Ordered_strict_partial_order` and `Ordered.Ordered_strict_total_order` give the two strict classes of `<`, and `Closure_partial_order` and `Closure_total_order` the other two of `<=`, so every property of [Relations](relations.md) is found for that type's `<` and `<=`; and `Ordered_min_idempotent` and `Ordered_max_idempotent` make its `min` and `max` `Idempotent`. See [Algebra](algebra.md).
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.comparison.strict.specification 3 5` states `Nat0.compare 3 5 = Comparison.Lt <-> 3 < 5`, and the left side holds by computation. `Ordered.order.reflection` does the same for `le` and `<=`, and `Ordered.comparison.equality.reflection` for `eq` and `=`. The laws of `min` and `max` are under `Ordered.minimum` and `Ordered.maximum`: `Ordered.maximum.universality` proves `max m n <= k` from `m <= k` and `n <= k`.
 - **Mixing `<` and `<=`.** The laws of `Closure.Reflexive`, in its section above, serve every instance, and `Types.Typeclass.Ordered` re-exports them: `Closure.Reflexive.left.absorption` gives `l < n` from `l <= m` and `m < n`, and `Closure.Reflexive.right.absorption` from `l < m` and `m <= n`; `Closure.Reflexive.inclusion` turns `m < n` into `m <= n`, and `Closure.Reflexive.negation` is `~ (m < n) <-> n <= m`. The two absorption laws infer their points from the premises.
@@ -112,22 +112,22 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 ## Comparable
 
 - **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own.
-- **The class.** `Comparable A`, in `Types/Typeclass/Comparable.v`, has two fields: `Comparable.equal`, a function `A -> A -> Bool`, and `Comparable.reflection`, `equal a b = true <-> a = b`, which says that `equal` answers `true` exactly for two equal values.
-- **One function for every type.** `Comparable.equal a b` finds the instance from the type of `a` and `b`: `Comparable.equal true true` is `true`, and `Comparable.equal 3%n0 5%n0` is `false`. That two values differ is `Bool.negate (Comparable.equal a b)`.
-- **An ordered type is comparable already.** Every `Ordered compare lt` gives `Comparable A` by the instance `Ordered_comparable`, whose `equal` is `Ordered.equal compare`, so a type with an order needs no instance of its own.
-- **A type with no order supplies its test.** `Bool`, `Comparison`, `Unit`, `Empty`, `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Endian`, `SourceByte` and `Json` each have an `equal`, the law `equality.reflection`, and an instance named after the type, such as `Json.Json_comparable`. `Json.equal` compares terms: `15e-1` and `150e-2`, or an object's members in two orders, are two values.
-- **A numeral literal is compared as it is written.** The nine types of `Numeral`, which a literal is read into before it becomes a number, are comparable too, digit by digit: `Comparable.equal` tells `007` from `7` as `Numeral.Decimal.Digits`, while the numbers they are read into are equal.
-- **A container asks its elements.** `List.equal tester`, `NonEmptyList.equal tester`, `Option.equal tester`, `Tree.Binary.equal tester`, `Tree.Avl.equal tester` and `Menge.Sorted.equal tester` take the test of the elements, and `Product.equal`, `Coproduct.equal` and `Result.equal` take a pair of tests, one for each side: `Product.equal (Bool.equal, Utf8Str.equal)`. Each is comparable when its elements are: its instance hands `Comparable.equal` of the elements to its `equal`, and its law `equality.reflection` takes the instance of the elements, so `Comparable.equal l m` works on a list of lists of numbers with nothing more written.
+- **The class.** `Comparable A`, in `Types/Typeclass/Comparable.v`, has two fields: `Comparable.equal_to`, a function `A -> A -> Bool`, and `Comparable.reflection`, `equal_to a b = true <-> a = b`, which says that `equal_to` answers `true` exactly for two equal values.
+- **One function for every type.** `Comparable.equal_to a b` finds the instance from the type of `a` and `b`: `Comparable.equal_to true true` is `true`, and `Comparable.equal_to 3%n0 5%n0` is `false`. That two values differ is `Bool.negate (Comparable.equal_to a b)`.
+- **An ordered type is comparable already.** Every `Ordered compare lt` gives `Comparable A` by the instance `Ordered_comparable`, whose `equal_to` is `Ordered.equal_to compare`, so a type with an order needs no instance of its own.
+- **A type with no order supplies its test.** `Bool`, `Comparison`, `Unit`, `Empty`, `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Endian`, `SourceByte` and `Json` each have an `equal_to`, the law `equality.reflection`, and an instance named after the type, such as `Json.Json_comparable`. `Json.equal_to` compares terms: `15e-1` and `150e-2`, or an object's members in two orders, are two values.
+- **A numeral literal is compared as it is written.** The nine types of `Numeral`, which a literal is read into before it becomes a number, are comparable too, digit by digit: `Comparable.equal_to` tells `007` from `7` as `Numeral.Decimal.Digits`, while the numbers they are read into are equal.
+- **A container asks its elements.** `List.equal_to tester`, `NonEmptyList.equal_to tester`, `Option.equal_to tester`, `Tree.Binary.equal_to tester`, `Tree.Avl.equal_to tester` and `Menge.Sorted.equal_to tester` take the test of the elements, and `Product.equal_to`, `Coproduct.equal_to` and `Result.equal_to` take a pair of tests, one for each side: `Product.equal_to (Bool.equal_to, Utf8Str.equal_to)`. Each is comparable when its elements are: its instance hands `Comparable.equal_to` of the elements to its `equal_to`, and its law `equality.reflection` takes the instance of the elements, so `Comparable.equal_to l m` works on a list of lists of numbers with nothing more written.
 
 | Law | States |
 |:---|:---|
-| `Comparable.reflection` | `equal a b = true <-> a = b` |
-| `Comparable.equality.reflexivity` | `equal a a = true` |
-| `Comparable.equality.refutation` | `equal a b = false <-> ~ (a = b)` |
-| `Comparable.equality.symmetry` | `equal a b = equal b a` |
+| `Comparable.reflection` | `equal_to a b = true <-> a = b` |
+| `Comparable.equality.reflexivity` | `equal_to a a = true` |
+| `Comparable.equality.refutation` | `equal_to a b = false <-> ~ (a = b)` |
+| `Comparable.equality.symmetry` | `equal_to a b = equal b a` |
 
 - **A type nested under a container.** `List.equality.local.reflection` and `Product.equality.local.reflection` ask the tester to decide equality only for the elements of the one list, or the components of the one pair. An induction over a type that holds a list of itself has exactly that much to give.
-- **A sorted set is compared as its tree.** `Menge.Sorted.equal` compares the trees inside, so two sets of the same elements in trees of two shapes are two values.
+- **A sorted set is compared as its tree.** `Menge.Sorted.equal_to` compares the trees inside, so two sets of the same elements in trees of two shapes are two values.
 
 ---
 

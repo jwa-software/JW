@@ -311,7 +311,7 @@ Definition types_number_binary_all_delivers_division_characterization
  *)
 Definition types_number_binary_all_delivers_bool
   : Bool
-  := Bin.equal Bin.One Bin.One.
+  := Bin.equal_to Bin.One Bin.One.
 
 Definition types_number_binary_all_delivers_option
   : Option Bin

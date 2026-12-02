@@ -208,7 +208,7 @@ Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (x : NonEmptyList A) : A :=
  * [fix], so the recursion carries the two lists only.
  *)
 (* [forall {A : Type}, (A -> A -> Bool) -> NonEmptyList A -> NonEmptyList A -> Bool] *)
-Definition equal := fun {A : Type} (tester : A -> A -> Bool) .
+Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (x : NonEmptyList A) (y : NonEmptyList A) : Bool :=
     match x, y with
     | One a,     One b     => tester a b
@@ -625,7 +625,7 @@ Module equality. (* equality *)
 (* equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (x : NonEmptyList A) (y : NonEmptyList A),
-      equal Comparable.equal x y = true <-> x = y.
+      equal_to Comparable.equal_to x y = true <-> x = y.
 Proof.
   intros A C x y.
   divide et impera.
@@ -634,7 +634,7 @@ Proof.
     + intros y e.
       match &y with | b | b y' end.
       * simpl in &e.
-        let proof ra : Comparable.equal &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+        let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
         leibniz (modus aequans &ra, &e) in |- *.
         quod idem est.
       * simpl in &e.
@@ -646,21 +646,21 @@ Proof.
       * simpl in &e.
         modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
         match &s with | ea er end.
-        let proof ra : Comparable.equal &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+        let proof ra : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
         leibniz (modus aequans &ra, &ea), (&IH &y' &er) in |- *.
         quod idem est.
   - intro e.
     leibniz <- &e in |- *.
     rm &e.
     match &x with | One a | Cons a (x' by IH) end per NonEmptyList.induction.
-    + let proof ra : Comparable.equal &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       ipso (modus aequans &ra, (Identity.reflexivity &a)).
-    + let proof ra : Comparable.equal &a &a = true <-> &a = &a := Comparable.reflection &a &a.
+    + let proof ra : Comparable.equal_to &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
       let proof parts := conjoin &ta, &IH.
       modus aequans
         (Bool.conjunction.truth.specification
-          (Comparable.equal &a &a) (equal Comparable.equal &x' &x')),
+          (Comparable.equal_to &a &a) (equal_to Comparable.equal_to &x' &x')),
         &parts |- whole.
       ipso &whole.
 Qed.
@@ -671,7 +671,7 @@ End equality. (* equality *)
 Instance NonEmptyList_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (NonEmptyList A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal := equal Comparable.equal
+    ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := equality.reflection |}).
 
 End NonEmptyList. (* NonEmptyList *)

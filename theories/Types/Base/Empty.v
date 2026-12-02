@@ -35,13 +35,13 @@ Definition elimination := fun (A : Type) (e : Empty) .
 
 (* There is no element to compare, so no answer is ever given. *)
 (* [Empty -> Empty -> Bool] *)
-Definition equal := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
+Definition equal_to := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
 
 Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (e1 : Empty) (e2 : Empty), equal e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Empty) (e2 : Empty), equal_to e1 e2 = true <-> e1 = e2.
 Proof.
   intros e1 e2.
   ex &e1 quodlibet.
@@ -51,7 +51,7 @@ End equality. (* equality *)
 
 Instance Empty_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Empty.

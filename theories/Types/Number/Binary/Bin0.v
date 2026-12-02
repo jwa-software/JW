@@ -120,19 +120,19 @@ Notation "m < n" := (LessThan m n) (only parsing)
   : jw_bin0_scope.
 
 (* [Bin0 -> Bin0 -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "m <= n" := (LessThanOrEqual m n) (only parsing)
+Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
   : jw_bin0_scope.
 
 Notation "m > n" := (LessThan n m) (only parsing)
   : jw_bin0_scope.
-Notation "m >= n" := (LessThanOrEqual n m) (only parsing)
+Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
   : jw_bin0_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_bin0_scope.
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_bin0_scope.
 
 (* [Bin0 -> Bin0 -> Comparison] *)
@@ -151,16 +151,16 @@ Definition compare := fun (m : Bin0) (n : Bin0) .
   end.
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).
@@ -1571,7 +1571,7 @@ Proof.
               (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &r)) in &one.
             let proof extension
               := Nat0.multiplication.right.order.extensivity &k (Bin.convert.into.nat &r).
-            simpl Nat0.LessThanOrEqual in &extension.
+            simpl Nat0.LessThanOrEqualTo in &extension.
             match &extension with | same | larger end.
             {
               leibniz <- &same in &e.
@@ -1596,7 +1596,7 @@ Proof.
             : ((Bin.convert.into.nat &q %. Bin.convert.into.nat &r) + (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)
                 < Bin.convert.into.nat (Bin.b1 &f))%n0.
           {
-            simpl Nat0.LessThanOrEqual in &h.
+            simpl Nat0.LessThanOrEqualTo in &h.
             match &h with | same | less end.
             -
               leibniz <- &same in |- *.
@@ -1621,7 +1621,7 @@ Proof.
               (Bin.convert.into.nat &f + Bin.convert.into.nat &f)%n0),
             &below
           |- doubled.
-          simpl Nat0.LessThanOrEqual in |- *.
+          simpl Nat0.LessThanOrEqualTo in |- *.
           match (Ordered.order.strict.trichotomy
               (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &f))
             with | less | rest end.
@@ -1641,7 +1641,7 @@ Proof.
               leibniz (Nat0.addition.commutativity
                 (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &f)) in &two.
               let proof three := Nat0.order.strict.transitivity &one &two.
-              simpl Nat0.LessThanOrEqual in &doubled.
+              simpl Nat0.LessThanOrEqualTo in &doubled.
               match &doubled with | equal | smaller end.
               -
                 leibniz &equal in &three.
@@ -1689,7 +1689,7 @@ Proof.
       leibniz (&magnitude &q), &unit in &h.
       lemma one : ((convert.into.nat0 &a %. Bin.convert.into.nat &q) < Nat.One)%n0.
       {
-        simpl Nat0.LessThanOrEqual in &h.
+        simpl Nat0.LessThanOrEqualTo in &h.
         match &h with | same | less end.
         -
           leibniz &same in &s.
@@ -1737,7 +1737,7 @@ Proof.
     }
     lemma weaker : (convert.into.nat0 &b <= Bin.convert.into.nat (Bin.b1 &f))%n0.
     {
-      simpl Nat0.LessThanOrEqual in &h |- *.
+      simpl Nat0.LessThanOrEqualTo in &h |- *.
       match &h with | same | less end.
       -
         leibniz &same in |- *.
@@ -1786,7 +1786,7 @@ Proof.
   -
     lemma enough : (convert.into.nat0 (+ &q) <= Bin.convert.into.nat &q)%n0.
     {
-      simpl Nat0.LessThanOrEqual in |- *.
+      simpl Nat0.LessThanOrEqualTo in |- *.
       lemma same : convert.into.nat0 (+ &q) = Bin.convert.into.nat &q.
       {
         simpl in |- *.
@@ -1955,7 +1955,7 @@ Proof.
       (Nat0.addition.commutativity (convert.into.nat0 &a) (convert.into.nat0 &d)),
       (Nat0.addition.commutativity (convert.into.nat0 &c) (convert.into.nat0 &d))
       in |- *.
-    simpl Nat0.LessThanOrEqual in |- *.
+    simpl Nat0.LessThanOrEqualTo in |- *.
     match &hac with | same | smaller end.
     - leibniz &same in |- *.
       ipso (disjoin (refl (convert.into.nat0 &d + convert.into.nat0 &c)%n0), _).

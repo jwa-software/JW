@@ -81,19 +81,19 @@ Definition induction
 
 (* The same digits in the same order: [007] and [7] differ. *)
 (* [Digits -> Digits -> Bool] *)
-Fixpoint equal (d1 : Digits) (d2 : Digits) : Bool :=
+Fixpoint equal_to (d1 : Digits) (d2 : Digits) : Bool :=
   match d1, d2 with
   | Digits.End,       Digits.End       => true
-  | Digits.Zero d1',  Digits.Zero d2'  => equal d1' d2'
-  | Digits.One d1',   Digits.One d2'   => equal d1' d2'
-  | Digits.Two d1',   Digits.Two d2'   => equal d1' d2'
-  | Digits.Three d1', Digits.Three d2' => equal d1' d2'
-  | Digits.Four d1',  Digits.Four d2'  => equal d1' d2'
-  | Digits.Five d1',  Digits.Five d2'  => equal d1' d2'
-  | Digits.Six d1',   Digits.Six d2'   => equal d1' d2'
-  | Digits.Seven d1', Digits.Seven d2' => equal d1' d2'
-  | Digits.Eight d1', Digits.Eight d2' => equal d1' d2'
-  | Digits.Nine d1',  Digits.Nine d2'  => equal d1' d2'
+  | Digits.Zero d1',  Digits.Zero d2'  => equal_to d1' d2'
+  | Digits.One d1',   Digits.One d2'   => equal_to d1' d2'
+  | Digits.Two d1',   Digits.Two d2'   => equal_to d1' d2'
+  | Digits.Three d1', Digits.Three d2' => equal_to d1' d2'
+  | Digits.Four d1',  Digits.Four d2'  => equal_to d1' d2'
+  | Digits.Five d1',  Digits.Five d2'  => equal_to d1' d2'
+  | Digits.Six d1',   Digits.Six d2'   => equal_to d1' d2'
+  | Digits.Seven d1', Digits.Seven d2' => equal_to d1' d2'
+  | Digits.Eight d1', Digits.Eight d2' => equal_to d1' d2'
+  | Digits.Nine d1',  Digits.Nine d2'  => equal_to d1' d2'
   | _,                _                => false
   end.
 
@@ -101,7 +101,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (d1 : Digits) (d2 : Digits), equal d1 d2 = true <-> d1 = d2.
+  : forall (d1 : Digits) (d2 : Digits), equal_to d1 d2 = true <-> d1 = d2.
 Proof.
   intros d1 d2.
   divide et impera.
@@ -309,7 +309,7 @@ End equality. (* equality *)
 
 Instance Digits_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Digits. (* Digits *)
@@ -326,10 +326,10 @@ Abbreviation Signed := T.
 
 (* The same sign and the same digits. *)
 (* [Signed -> Signed -> Bool] *)
-Definition equal := fun (s1 : Signed) (s2 : Signed) .
+Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
-  | Signed.Positive d1, Signed.Positive d2 => Digits.equal d1 d2
-  | Signed.Negative d1, Signed.Negative d2 => Digits.equal d1 d2
+  | Signed.Positive d1, Signed.Positive d2 => Digits.equal_to d1 d2
+  | Signed.Negative d1, Signed.Negative d2 => Digits.equal_to d1 d2
   | _,                  _                  => false
   end.
 
@@ -337,7 +337,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal s1 s2 = true <-> s1 = s2.
+  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -361,7 +361,7 @@ End equality. (* equality *)
 
 Instance Signed_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Signed. (* Signed *)
@@ -379,12 +379,12 @@ Abbreviation Fractional := T.
 
 (* The same form, and the same parts in it. *)
 (* [Fractional -> Fractional -> Bool] *)
-Definition equal := fun (f1 : Fractional) (f2 : Fractional) .
+Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.Point s1 d1, Fractional.Point s2 d2 =>
-      (Signed.equal s1 s2 && Digits.equal d1 d2)%bool
+      (Signed.equal_to s1 s2 && Digits.equal_to d1 d2)%bool
   | Fractional.PointExponent s1 d1 x1, Fractional.PointExponent s2 d2 x2 =>
-      (Signed.equal s1 s2 && (Digits.equal d1 d2 && Signed.equal x1 x2))%bool
+      (Signed.equal_to s1 s2 && (Digits.equal_to d1 d2 && Signed.equal_to x1 x2))%bool
   | _, _ => false
   end.
 
@@ -392,7 +392,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal f1 f2 = true <-> f1 = f2.
+  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.
@@ -441,7 +441,7 @@ End equality. (* equality *)
 
 Instance Fractional_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Fractional. (* Fractional *)
@@ -536,25 +536,25 @@ Definition induction
 
 (* The same digits in the same order: [0x0F] and [0xF] differ. *)
 (* [Digits -> Digits -> Bool] *)
-Fixpoint equal (d1 : Digits) (d2 : Digits) : Bool :=
+Fixpoint equal_to (d1 : Digits) (d2 : Digits) : Bool :=
   match d1, d2 with
   | Digits.End,          Digits.End          => true
-  | Digits.Zero d1',     Digits.Zero d2'     => equal d1' d2'
-  | Digits.One d1',      Digits.One d2'      => equal d1' d2'
-  | Digits.Two d1',      Digits.Two d2'      => equal d1' d2'
-  | Digits.Three d1',    Digits.Three d2'    => equal d1' d2'
-  | Digits.Four d1',     Digits.Four d2'     => equal d1' d2'
-  | Digits.Five d1',     Digits.Five d2'     => equal d1' d2'
-  | Digits.Six d1',      Digits.Six d2'      => equal d1' d2'
-  | Digits.Seven d1',    Digits.Seven d2'    => equal d1' d2'
-  | Digits.Eight d1',    Digits.Eight d2'    => equal d1' d2'
-  | Digits.Nine d1',     Digits.Nine d2'     => equal d1' d2'
-  | Digits.Ten d1',      Digits.Ten d2'      => equal d1' d2'
-  | Digits.Eleven d1',   Digits.Eleven d2'   => equal d1' d2'
-  | Digits.Twelve d1',   Digits.Twelve d2'   => equal d1' d2'
-  | Digits.Thirteen d1', Digits.Thirteen d2' => equal d1' d2'
-  | Digits.Fourteen d1', Digits.Fourteen d2' => equal d1' d2'
-  | Digits.Fifteen d1',  Digits.Fifteen d2'  => equal d1' d2'
+  | Digits.Zero d1',     Digits.Zero d2'     => equal_to d1' d2'
+  | Digits.One d1',      Digits.One d2'      => equal_to d1' d2'
+  | Digits.Two d1',      Digits.Two d2'      => equal_to d1' d2'
+  | Digits.Three d1',    Digits.Three d2'    => equal_to d1' d2'
+  | Digits.Four d1',     Digits.Four d2'     => equal_to d1' d2'
+  | Digits.Five d1',     Digits.Five d2'     => equal_to d1' d2'
+  | Digits.Six d1',      Digits.Six d2'      => equal_to d1' d2'
+  | Digits.Seven d1',    Digits.Seven d2'    => equal_to d1' d2'
+  | Digits.Eight d1',    Digits.Eight d2'    => equal_to d1' d2'
+  | Digits.Nine d1',     Digits.Nine d2'     => equal_to d1' d2'
+  | Digits.Ten d1',      Digits.Ten d2'      => equal_to d1' d2'
+  | Digits.Eleven d1',   Digits.Eleven d2'   => equal_to d1' d2'
+  | Digits.Twelve d1',   Digits.Twelve d2'   => equal_to d1' d2'
+  | Digits.Thirteen d1', Digits.Thirteen d2' => equal_to d1' d2'
+  | Digits.Fourteen d1', Digits.Fourteen d2' => equal_to d1' d2'
+  | Digits.Fifteen d1',  Digits.Fifteen d2'  => equal_to d1' d2'
   | _,                   _                   => false
   end.
 
@@ -562,7 +562,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (d1 : Digits) (d2 : Digits), equal d1 d2 = true <-> d1 = d2.
+  : forall (d1 : Digits) (d2 : Digits), equal_to d1 d2 = true <-> d1 = d2.
 Proof.
   intros d1 d2.
   divide et impera.
@@ -993,7 +993,7 @@ End equality. (* equality *)
 
 Instance Digits_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Digits. (* Digits *)
@@ -1010,10 +1010,10 @@ Abbreviation Signed := T.
 
 (* The same sign and the same digits. *)
 (* [Signed -> Signed -> Bool] *)
-Definition equal := fun (s1 : Signed) (s2 : Signed) .
+Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
-  | Signed.Positive d1, Signed.Positive d2 => Digits.equal d1 d2
-  | Signed.Negative d1, Signed.Negative d2 => Digits.equal d1 d2
+  | Signed.Positive d1, Signed.Positive d2 => Digits.equal_to d1 d2
+  | Signed.Negative d1, Signed.Negative d2 => Digits.equal_to d1 d2
   | _,                  _                  => false
   end.
 
@@ -1021,7 +1021,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal s1 s2 = true <-> s1 = s2.
+  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -1045,7 +1045,7 @@ End equality. (* equality *)
 
 Instance Signed_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Signed. (* Signed *)
@@ -1063,12 +1063,12 @@ Abbreviation Fractional := T.
 
 (* The same form, and the same parts in it. *)
 (* [Fractional -> Fractional -> Bool] *)
-Definition equal := fun (f1 : Fractional) (f2 : Fractional) .
+Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
   | Fractional.Point s1 d1, Fractional.Point s2 d2 =>
-      (Signed.equal s1 s2 && Digits.equal d1 d2)%bool
+      (Signed.equal_to s1 s2 && Digits.equal_to d1 d2)%bool
   | Fractional.PointExponent s1 d1 x1, Fractional.PointExponent s2 d2 x2 =>
-      (Signed.equal s1 s2 && (Digits.equal d1 d2 && Decimal.Signed.equal x1 x2))%bool
+      (Signed.equal_to s1 s2 && (Digits.equal_to d1 d2 && Decimal.Signed.equal_to x1 x2))%bool
   | _, _ => false
   end.
 
@@ -1076,7 +1076,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal f1 f2 = true <-> f1 = f2.
+  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.
@@ -1125,7 +1125,7 @@ End equality. (* equality *)
 
 Instance Fractional_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Fractional. (* Fractional *)
@@ -1144,10 +1144,10 @@ Abbreviation Unsigned := T.
 
 (* The same base and the same digits. *)
 (* [Unsigned -> Unsigned -> Bool] *)
-Definition equal := fun (u1 : Unsigned) (u2 : Unsigned) .
+Definition equal_to := fun (u1 : Unsigned) (u2 : Unsigned) .
   match u1, u2 with
-  | Unsigned.Decimal d1,     Unsigned.Decimal d2     => Decimal.Digits.equal d1 d2
-  | Unsigned.Hexadecimal h1, Unsigned.Hexadecimal h2 => Hexadecimal.Digits.equal h1 h2
+  | Unsigned.Decimal d1,     Unsigned.Decimal d2     => Decimal.Digits.equal_to d1 d2
+  | Unsigned.Hexadecimal h1, Unsigned.Hexadecimal h2 => Hexadecimal.Digits.equal_to h1 h2
   | _,                       _                       => false
   end.
 
@@ -1155,7 +1155,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (u1 : Unsigned) (u2 : Unsigned), equal u1 u2 = true <-> u1 = u2.
+  : forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true <-> u1 = u2.
 Proof.
   intros u1 u2.
   divide et impera.
@@ -1182,7 +1182,7 @@ End equality. (* equality *)
 
 Instance Unsigned_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Unsigned. (* Unsigned *)
@@ -1199,10 +1199,10 @@ Abbreviation Signed := T.
 
 (* The same base and the same signed digits. *)
 (* [Signed -> Signed -> Bool] *)
-Definition equal := fun (s1 : Signed) (s2 : Signed) .
+Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
-  | Signed.Decimal d1,     Signed.Decimal d2     => Decimal.Signed.equal d1 d2
-  | Signed.Hexadecimal h1, Signed.Hexadecimal h2 => Hexadecimal.Signed.equal h1 h2
+  | Signed.Decimal d1,     Signed.Decimal d2     => Decimal.Signed.equal_to d1 d2
+  | Signed.Hexadecimal h1, Signed.Hexadecimal h2 => Hexadecimal.Signed.equal_to h1 h2
   | _,                     _                     => false
   end.
 
@@ -1210,7 +1210,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (s1 : Signed) (s2 : Signed), equal s1 s2 = true <-> s1 = s2.
+  : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
@@ -1237,7 +1237,7 @@ End equality. (* equality *)
 
 Instance Signed_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Signed. (* Signed *)
@@ -1254,10 +1254,10 @@ Abbreviation Fractional := T.
 
 (* The same base and the same fractional parts. *)
 (* [Fractional -> Fractional -> Bool] *)
-Definition equal := fun (f1 : Fractional) (f2 : Fractional) .
+Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
-  | Fractional.Decimal d1,     Fractional.Decimal d2     => Decimal.Fractional.equal d1 d2
-  | Fractional.Hexadecimal h1, Fractional.Hexadecimal h2 => Hexadecimal.Fractional.equal h1 h2
+  | Fractional.Decimal d1,     Fractional.Decimal d2     => Decimal.Fractional.equal_to d1 d2
+  | Fractional.Hexadecimal h1, Fractional.Hexadecimal h2 => Hexadecimal.Fractional.equal_to h1 h2
   | _,                         _                         => false
   end.
 
@@ -1265,7 +1265,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (f1 : Fractional) (f2 : Fractional), equal f1 f2 = true <-> f1 = f2.
+  : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
 Proof.
   intros f1 f2.
   divide et impera.
@@ -1293,7 +1293,7 @@ End equality. (* equality *)
 
 Instance Fractional_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Fractional. (* Fractional *)

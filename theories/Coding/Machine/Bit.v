@@ -156,7 +156,7 @@ Definition sub_with_borrow := fun (borrow : Bit) (a : Bit) (b : Bit) .
   (or (and (flip a) b) (and borrow (flip (xor a b))), xor (xor a b) borrow)%prod.
 
 (* [Bit -> Bit -> Bool] *)
-Definition equal := fun (b1 : Bit) (b2 : Bit) .
+Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
   match b1, b2 with
   | Zero, Zero => true
   | One,  One  => true
@@ -1065,7 +1065,7 @@ Proof.
       let proof twice
         := Nat0.multiplication.left.order.strict.monotonicity
             2%n (Bin0.convert.into.nat0 &m) (Bin0.convert.into.nat0 &h) &below.
-      simpl Nat0.LessThanOrEqual in |- *.
+      simpl Nat0.LessThanOrEqualTo in |- *.
       match &padded with | same | above end.
       + leibniz <- &same in |- *.
         ipso (disjoin _, &twice).
@@ -1078,7 +1078,7 @@ Proof.
     <- (Bin0.conversion.multiplication 10%b0 &h),
     <- (Bin0.conversion.addition (10 * &h)%b0 (convert.into.b0 &b))
     in &doubled.
-  simpl Bin0.LessThanOrEqual in |- *.
+  simpl Bin0.LessThanOrEqualTo in |- *.
   match &doubled with | same | smaller end.
   - ipso (disjoin (Bin0.conversion.injectivity &same), _).
   - ipso
@@ -1182,7 +1182,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (b1 : Bit) (b2 : Bit), equal b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true <-> b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -1196,7 +1196,7 @@ End equality. (* equality *)
 
 Instance Bit_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Bit. (* Bit *)

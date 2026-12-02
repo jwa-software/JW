@@ -227,7 +227,7 @@ Qed.
 
 (* Under an idempotent operation only whether the count is [0] matters, so
  * the count can be replaced by its indicator. The indicator reduces on [0]
- * and on [Nat0.Positive p] alike, its test being [Ordered.equal
+ * and on [Nat0.Positive p] alike, its test being [Ordered.equal_to
  * Nat0.compare], so each case holds by computation.
  *)
 (* Power.n0.support *)
@@ -393,7 +393,7 @@ Proof.
 Qed.
 
 (* As [n0.support], the indicator of a [Bin0] reducing on [0] and on
- * [Bin0.Positive p] alike through [Ordered.equal Bin0.compare].
+ * [Bin0.Positive p] alike through [Ordered.equal_to Bin0.compare].
  *)
 (* Power.b0.support *)
 Theorem support
