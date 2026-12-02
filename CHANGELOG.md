@@ -5,6 +5,41 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
+## 0.7.0 -- 2026-12-02
+
+### Changed
+
+- The order class `Comparable` is `Ordered`, in `Types.Typeclass.Ordered`, with every law under it: `Ordered.eq`, `Ordered.comparison.*`, `Ordered.minimum.*`, and so on (#168).
+- `Discernible test` is `Comparable A`, in `Types.Typeclass.Comparable`: a class on the type with the fields `Comparable.equal` and `Comparable.reflection`; `Comparable.equal a b` finds the instance from the type of `a` and `b`, and `Ordered_comparable` gives it to every ordered type (#168).
+
+  | 0.6.0 | 0.7.0 |
+  |---|---|
+  | `Discernible.reflection`, `Discernible.equivalence.reflection` | `Comparable.reflection` |
+  | `Discernible.equivalence.reflexivity`, `.refutation`, `.symmetry` | `Comparable.equality.reflexivity`, `.refutation`, `.symmetry` |
+  | `Discernible.equivalent a b`, `<Type>.equivalent a b` | `Comparable.equal a b` |
+  | `Discernible.discern a b`, `<Type>.discern a b` | `Bool.negate (Comparable.equal a b)` |
+  | `<Type>.test`, `<Type>.test.reflection`, `<Type>.test.local.reflection` | `<Type>.equal`, `<Type>.equality.reflection`, `<Type>.equality.local.reflection` |
+
+  A container's law, as `Option.equality.reflection`, takes the instance of its elements, `{C : Comparable A}`, where it took a tester and a `Discernible` proof of it; `Support.test`, `Support.indicator`, `Map.Annotated.normalize` and `Map.Annotated.coincides` take `{C : Comparable A}` too.
+- Every instance is named `<Source>_<class>`: `Nat0.comparable` is `Nat0.Nat0_ordered`, `Option.discernible` is `Option.Option_comparable`, and the generic `strict_partial_order`, `strict_total_order`, `total_order`, `min_idempotent`, `max_idempotent` and `discernible` of `Ordered` are `Ordered_strict_partial_order`, ..., `Ordered_comparable` (#168).
+- The four order classes are a family read under `Order`, in one file `Relation.Order` (#169):
+
+  | 0.6.0 | 0.7.0 |
+  |---|---|
+  | `PartialOrder R` | `Order.Partial R` |
+  | `TotalOrder R` | `Order.Total R` |
+  | `StrictPartialOrder R` | `Order.Partial.Strict R` |
+  | `StrictTotalOrder R` | `Order.Total.Strict R` |
+  | `TotalOrder.partial_order`, `StrictTotalOrder.strict_partial_order` | `Order.Total.partial`, `Order.Total.Strict.partial` |
+  | `Relation.Order.All` and the four files under `Relation/Order/` | `Relation.Order` |
+
+- `WellFounded` is `WF`, in `Relation.WF`, with `WF.accessibility`, `WF.recursion`, `WF.recursion.unfolding` and `WF.induced` (#170).
+- `Descent` is `Induction`, in `Relation.Induction`: `Descent.Step` is `Induction.Step`, and `Descent.Extensional` is `Induction.Step.Extensional` (#170).
+
+### Removed
+
+- `Discernible.discernment.complement`, `.reflection` and `.refutation`, `Bool.equivalent` and `Bool.discern`; `Comparable.equality.refutation` and `Comparable.reflection` state the same of `equal` (#168).
+
 ## 0.6.0 -- 2026-12-01
 
 ### Changed
