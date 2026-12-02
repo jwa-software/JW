@@ -138,12 +138,12 @@ Definition compare := fun (m : Bin0) (n : Bin0) .
   match m with
   | 0 =>
       match n with
-      | 0   => Comparison.Eq
-      | + _ => Comparison.Lt
+      | 0   => Comparison.Equal
+      | + _ => Comparison.Less
       end
   | + p =>
       match n with
-      | 0   => Comparison.Gt
+      | 0   => Comparison.Greater
       | + q => Bin.compare p q
       end
   end.
@@ -183,9 +183,9 @@ Definition sub := fun (m : Bin0) (n : Bin0) .
       | 0   => Some (+ p)
       | + q =>
           match Bin.diff p q with
-          | Bin.Lt   => None
-          | Bin.Eq   => Some 0
-          | Bin.Gt d => Some (+ d)
+          | Bin.Difference.Less      => None
+          | Bin.Difference.Equal     => Some 0
+          | Bin.Difference.Greater d => Some (+ d)
           end
       end
   end.
@@ -2392,7 +2392,7 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (m : Bin0) (n : Bin0),
-      (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
+      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
 Proof.
   intros m n.
   leibniz (conversion.comparison &m &n) in |- *.

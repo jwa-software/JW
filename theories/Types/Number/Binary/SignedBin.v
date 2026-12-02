@@ -188,18 +188,18 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* [Bin.diff p q] forgets the magnitude when [p] is the smaller of the two,
- * reporting a bare [Lt], so the size of a negative answer has to be fetched
+ * reporting a bare [Less], so the size of a negative answer has to be fetched
  * from the other direction. Both directions are taken and whichever reports
- * [Gt] carries the magnitude; equal arguments report [Eq] both ways and fall
+ * [Greater] carries the magnitude; equal arguments report [Equal] both ways and fall
  * through to zero. Total, with no unreachable branch, at the price of walking
  * the bits twice.
  *)
 (* [Bin -> Bin -> SignedBin] *)
 Definition b_difference := fun (p : Bin) (q : Bin) .
   match Bin.diff p q, Bin.diff q p with
-  | Bin.Gt d, _ => + d
-  | _, Bin.Gt d => - d
-  | _, _            => 0
+  | Bin.Difference.Greater d, _ => + d
+  | _, Bin.Difference.Greater d => - d
+  | _, _                        => 0
   end.
 
 (* [Bin0 -> Bin0 -> SignedBin] *)
@@ -307,19 +307,19 @@ Definition compare := fun (x : SignedBin) (y : SignedBin) .
   | - p =>
       match y with
       | - q => Bin.compare q p
-      | 0   => Comparison.Lt
-      | + _ => Comparison.Lt
+      | 0   => Comparison.Less
+      | + _ => Comparison.Less
       end
   | 0 =>
       match y with
-      | - _ => Comparison.Gt
-      | 0   => Comparison.Eq
-      | + _ => Comparison.Lt
+      | - _ => Comparison.Greater
+      | 0   => Comparison.Equal
+      | + _ => Comparison.Less
       end
   | + p =>
       match y with
-      | - _ => Comparison.Gt
-      | 0   => Comparison.Gt
+      | - _ => Comparison.Greater
+      | 0   => Comparison.Greater
       | + q => Bin.compare p q
       end
   end.
@@ -426,9 +426,9 @@ Proof.
     + ipso (Bin.conversion.comparison &p &q).
 Qed.
 
-(* Of the nine pairs of [Bin.diff] outcomes, a [Gt] in the first answers alone.
- * Four of the remaining six cannot arise: [Lt] facing [Lt] or [Eq] either way
- * contradicts the order on [Nat], and [Eq] facing [Gt] would need [p + d] to
+(* Of the nine pairs of [Bin.diff] outcomes, a [Greater] in the first answers alone.
+ * Four of the remaining six cannot arise: [Less] facing [Less] or [Equal] either way
+ * contradicts the order on [Nat], and [Equal] facing [Greater] would need [p + d] to
  * equal [p] in [Nat], which no [Bin] permits.
  *)
 (* conversion.difference *)
@@ -1905,7 +1905,7 @@ Qed.
 (* comparison.specification *)
 Theorem specification
   : forall (x : SignedBin) (y : SignedBin),
-      (compare x y = Comparison.Lt <-> x < y) /\ (compare x y = Comparison.Eq <-> x = y).
+      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y) in |- *.
@@ -1948,7 +1948,7 @@ Proof.
     leibniz (modus aequans &equality, &c) in |- *.
     match (comparison.specification (&z + &y) (&z + &y)) with | _ same end.
     ipso (modus aequans &same, (refl (&z + &y))).
-  - lemma reversed : compare y x = Comparison.Lt.
+  - lemma reversed : compare y x = Comparison.Less.
     {
       leibniz (comparison.antisymmetry &y &x), &c in |- *.
       simpl in |- *.
@@ -1981,7 +1981,7 @@ Proof.
     leibniz (modus aequans &equality, &c) in |- *.
     match (comparison.specification (negate &x) (negate &x)) with | _ same end.
     ipso (modus aequans &same, (refl (negate &x))).
-  - lemma reversed : compare x y = Comparison.Lt.
+  - lemma reversed : compare x y = Comparison.Less.
     {
       leibniz (comparison.antisymmetry &x &y), &c in |- *.
       simpl in |- *.
