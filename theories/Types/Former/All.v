@@ -2,16 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Types.Former]: re-exports the type formers, so a client
- * imports them with [From JW Require Import Types.Former.All].
- *
- * A type former builds a type from other types: [Option A], [Product A B],
+(* A type former builds a type from other types: [Option A], [Product A B],
  * [Coproduct A B], [Result A E], [Assignment K V], the dependent [Sigma],
  * and [Assert b], the proposition a [Bool] reads as.
  *)
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
+
 From JW Require Export Core.All.
 
 (* The types and classes the formers name: [Bool] for their tests, and the

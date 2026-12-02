@@ -2,14 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Types.Collection]: re-exports every collection type and
- * every interface they answer to, so a client imports them with
- * [From JW Require Import Types.Collection.All].
- *)
+(* The collection types and the interfaces they answer to. *)
 
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
 From JW Require Export Core.All.
 
 (* An umbrella exports every type the interfaces under it name: [Nat0]

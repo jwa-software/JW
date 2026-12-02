@@ -2,18 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Coding.Text]: re-exports the text types, so a client imports
- * them with [From JW Require Import Coding.Text.All].
- *
- * [SourceByte] is a byte of the source text, the form a string literal
+(* [SourceByte] is a byte of the source text, the form a string literal
  * arrives in; [Ascii] is a character of one byte, ASCII below 128 and Latin-1
  * above; [AsciiStr] is a string of [Ascii] characters; [Utf8] is a Unicode
  * character, held as its UTF-8 bytes; [Utf8Str] is a string of [Utf8]
  * characters.
  *)
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
+
 From JW Require Export Core.All.
 
 (* An umbrella exports every type the interfaces under it name: [Byte] for

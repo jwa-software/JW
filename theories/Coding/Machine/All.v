@@ -2,10 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Coding.Machine]: re-exports the machine units, so a client
- * imports them with [From JW Require Import Coding.Machine.All].
- *
- * A machine unit is a value of fixed width, the shape a machine stores and
+(* A machine unit is a value of fixed width, the shape a machine stores and
  * moves. [Bit] is one binary digit, [Byte] eight, [Word.W16] sixteen, [Word.W32]
  * thirty-two, [Word.W64] sixty-four, [Word.W128] a hundred and twenty-eight, [U8]
  * a [Byte] read as a number from 0 to 255, [I8] a [Byte] read in two's
@@ -17,9 +14,7 @@
  * 18446744073709551615, and [I64] eight [Byte]s read in two's complement,
  * from -9223372036854775808 to 9223372036854775807.
  *)
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
+
 From JW Require Export Core.All.
 
 (* An umbrella exports every type the interfaces under it name: [Bool] for

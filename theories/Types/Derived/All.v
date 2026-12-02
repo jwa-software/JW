@@ -2,17 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Types.Derived]: re-exports the operations derived from an
- * algebraic structure, so a client imports them with
- * [From JW Require Import Types.Derived.All].
- *
- * [Power] combines an element with itself under an operation, a number of
+(* [Power] combines an element with itself under an operation, a number of
  * times; [Support] tells a value of a semiring from [zero] and carries the
  * answer back into the semiring.
  *)
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
+
 From JW Require Export Core.All.
 
 (* The classes and types the operations name: the algebraic classes their

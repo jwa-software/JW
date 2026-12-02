@@ -2,14 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Types.Number]: re-exports the seven number types, so a
- * client imports them with [From JW Require Import Types.Number.All]. The
- * three binary ones arrive through their own group umbrella.
+(* The seven number types; the three binary ones arrive through their own
+ * umbrella.
  *)
 
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
 From JW Require Export Core.All.
 
 (* An umbrella exports every type the interfaces under it name, so that a

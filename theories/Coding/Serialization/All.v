@@ -2,13 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Coding.Serialization]: re-exports the formats a value is
- * written in as text and read back from, so a client imports them with
- * [From JW Require Import Coding.Serialization.All].
- *)
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
+(* The formats a value is written in as text and read back from. *)
+
 From JW Require Export Core.All.
 
 (* The types [Json] names: the text it is read from and written to, the

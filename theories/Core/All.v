@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Core]: re-exports every module of the layer, so a
- * client imports the whole layer with [From JW Require Import Core.All].
+(* The definitions, notations, connectives and equality that every other layer
+ * shares.
  *)
 
 (* [Require Export], not a plain [Require]: a notation and an open scope reach

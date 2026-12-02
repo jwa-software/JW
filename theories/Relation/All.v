@@ -2,13 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Relation]: re-exports every module of the layer, so a
- * client imports the whole layer with [From JW Require Import Relation.All].
- *)
+(* Orders, well-founded relations and equivalence relations. *)
 
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
 From JW Require Export Core.All.
 
 From JW Require Export Relation.Accessible.
