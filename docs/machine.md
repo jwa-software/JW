@@ -12,10 +12,10 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Bit` | One binary digit | `0%bit`, `1%bit` |
 | `Byte` | Eight bits, the most significant first | Hexadecimal only: `0xFF%byte` |
 | `Endian` | The order a word lays its bytes out in: `Endian.Little` or `Endian.Big` | -- |
-| `HWord` | A half word: 16 bits, two bytes | Hexadecimal only: `0x1234%hword` |
-| `Word` | A word: 32 bits, four bytes | Hexadecimal only: `0x12345678%word` |
-| `DWord` | A double word: 64 bits, eight bytes | Hexadecimal only: `0x0123456789ABCDEF%dword` |
-| `QWord` | A quad word: 128 bits, sixteen bytes | Hexadecimal only, up to 32 digits: `0xFF%qword` |
+| `Word.W16` | A half word: 16 bits, two bytes | Hexadecimal only: `0x1234%w16` |
+| `Word.W32` | A word: 32 bits, four bytes | Hexadecimal only: `0x12345678%w32` |
+| `Word.W64` | A double word: 64 bits, eight bytes | Hexadecimal only: `0x0123456789ABCDEF%w64` |
+| `Word.W128` | A quad word: 128 bits, sixteen bytes | Hexadecimal only, up to 32 digits: `0xFF%w128` |
 | `U8` | A byte read as a number from 0 to 255 (2^8 - 1) | Decimal or hexadecimal: `200%u8`, `0xFF%u8` |
 | `I8` | A byte read in two's complement, from -128 (-2^7) to 127 (2^7 - 1) | Decimal or hexadecimal, with a sign: `100%i8`, `(-100)%i8`, `0x7F%i8` |
 | `U16` | Two bytes read as a number from 0 to 65535 (2^16 - 1) | Decimal or hexadecimal: `60000%u16`, `0xFFFF%u16` |
@@ -40,17 +40,28 @@ A literal too wide for its type is refused when the file is compiled, whatever i
 
 ## Words
 
-`HWord`, `Word`, `DWord` and `QWord` hold 16, 32, 64 and 128 bits, the half word, word, double word and quad word of ARM and RISC-V; x86 names them differently, its word being 16 bits and its doubleword 32. Each is built from `Byte`s directly and depends on no other word. Like a `Byte`, a word is bits and has no arithmetic.
+`Word.W16`, `Word.W32`, `Word.W64` and `Word.W128` hold 16, 32, 64 and 128 bits, named by their width. Each is built from `Byte`s directly and depends on no other word. Like a `Byte`, a word is bits and has no arithmetic.
 
-- **A word carries its byte order.** Its first field is an `Endian`, and its bytes follow in the order that tag names: `0x1234%hword` is `HWord.introduction Endian.Little 0x34 0x12`, and `0x1234%hword_big` is `HWord.introduction Endian.Big 0x12 0x34`.
-- **Little-endian is the default.** The plain key `%hword` reads a literal little-endian, and `%hword_little` and `%hword_big` name the order outright. A closed word prints in hexadecimal with every digit, under the plain key when it is little-endian and under `_big` when it is not: `0x00ff%hword`, `0x00ff%hword_big`. The other words have the same three keys: `%word`, `%dword`, `%qword`, each with `_little` and `_big`.
-- **The bytes are read by significance, whatever the order.** `HWord.low` and `HWord.high` give the least and the most significant byte, and `Word.byte0` to `Word.byte3` the bytes from the least significant up, as far as `QWord.byte15`. `make e` takes the bytes in the same order and lays them out as `e` names.
+- **An architecture's own names are aliases.** How wide a "word" is depends on the architecture, so `Word.ARM`, `Word.X86`, `Word.MIPS` and `Word.RISCV` give each width the name that architecture uses. Each name is the width module itself, not a copy: `Word.ARM.W.T` is `Word.W32.T`, and `Word.X86.D.and` is `Word.ARM.W.and`.
+
+| Width | `Word.ARM` | `Word.X86` | `Word.MIPS` | `Word.RISCV` |
+|:---|:---|:---|:---|:---|
+| `Word.W16` | `H`, halfword | `W`, word | `H`, halfword | `H`, halfword |
+| `Word.W32` | `W`, word | `D`, doubleword | `W`, word | `W`, word |
+| `Word.W64` | `D`, doubleword | `Q`, quadword | `D`, doubleword | `D`, doubleword |
+| `Word.W128` | `Q`, quadword | -- | -- | `Q`, quadword |
+
+- **The names follow each architecture's manual.** MIPS defines a halfword of 16 bits, a word of 32 and a doubleword of 64, and no quadword (MIPS64 Architecture For Programmers, Volume I, section 2.8.1). RISC-V defines a word of 32 bits, a halfword of 16, a doubleword of 64 and a quadword of 128 (the RISC-V Unprivileged ISA, introduction, "Memory").
+
+- **A word carries its byte order.** Its first field is an `Endian`, and its bytes follow in the order that tag names: `0x1234%w16` is `Word.W16.introduction Endian.Little 0x34 0x12`, and `0x1234%w16_big` is `Word.W16.introduction Endian.Big 0x12 0x34`.
+- **Little-endian is the default.** The plain key `%w16` reads a literal little-endian, and `%w16_little` and `%w16_big` name the order outright. A closed word prints in hexadecimal with every digit, under the plain key when it is little-endian and under `_big` when it is not: `0x00ff%w16`, `0x00ff%w16_big`. The other words have the same three keys: `%w32`, `%w64`, `%w128`, each with `_little` and `_big`.
+- **The bytes are read by significance, whatever the order.** `Word.W16.low` and `Word.W16.high` give the least and the most significant byte, and `Word.W32.byte0` to `Word.W32.byte3` the bytes from the least significant up, as far as `Word.W128.byte15`. `make e` takes the bytes in the same order and lays them out as `e` names.
 - **`with_endian e x` lays the value of `x` out in the order `e`**, and `Zero e` is the zero word laid out in that order.
-- **Operands of different orders are converted, then combined.** `~.`, `&.`, `|.` and `^.` act on the value, and the result takes the order of the left operand (`HWord.conjunction.endian.conversion`): `(0x00FF &. 0x0F0F%hword_big)%hword` is `0x000F%hword`.
-- **A forced version fixes the order of the result.** `and_little_endian` and `and_big_endian` convert both operands to the order they name before combining them, and `flip`, `or` and `xor` have the same pair: `HWord.and_big_endian 0x00FF 0x0F0F` is `0x000F%hword_big`.
-- **Shifts and rotations count by significance**, a `Nat0` number of places, whatever the order: `HWord.shift_left 0x0080 1%n0` is `0x0100%hword`, and `0x0080%hword_big` shifts to `0x0100%hword_big`. A rotation by the full width gives the word back (`HWord.rotation.left.period`).
-- **`convert.into.bytes` lists the bytes as they are laid out**, and `convert.from.bytes e` reads such a list back as a word of order `e`, or `None` when its length is wrong: `HWord.convert.into.bytes 0x1234` lists `0x34` then `0x12`, and `HWord.convert.into.bytes 0x1234%hword_big` lists `0x12` then `0x34`.
-- **Every law holds in either order, commutativity excepted.** Associativity, identity, distributivity and the rotation laws are stated for any word; `x &. y = y &. x` is stated only for two words of one order (`HWord.conjunction.endian.little.commutativity`, `HWord.conjunction.endian.big.commutativity`), since the result takes the left operand's order. For that reason, and because the identity `Zero (endian x)` depends on the operand, no word type has an instance of the algebraic classes.
+- **Operands of different orders are converted, then combined.** `~.`, `&.`, `|.` and `^.` act on the value, and the result takes the order of the left operand (`Word.W16.conjunction.endian.conversion`): `(0x00FF &. 0x0F0F%w16_big)%w16` is `0x000F%w16`.
+- **A forced version fixes the order of the result.** `and_little_endian` and `and_big_endian` convert both operands to the order they name before combining them, and `flip`, `or` and `xor` have the same pair: `Word.W16.and_big_endian 0x00FF 0x0F0F` is `0x000F%w16_big`.
+- **Shifts and rotations count by significance**, a `Nat0` number of places, whatever the order: `Word.W16.shift_left 0x0080 1%n0` is `0x0100%w16`, and `0x0080%w16_big` shifts to `0x0100%w16_big`. A rotation by the full width gives the word back (`Word.W16.rotation.left.period`).
+- **`convert.into.bytes` lists the bytes as they are laid out**, and `convert.from.bytes e` reads such a list back as a word of order `e`, or `None` when its length is wrong: `Word.W16.convert.into.bytes 0x1234` lists `0x34` then `0x12`, and `Word.W16.convert.into.bytes 0x1234%w16_big` lists `0x12` then `0x34`.
+- **Every law holds in either order, commutativity excepted.** Associativity, identity, distributivity and the rotation laws are stated for any word; `x &. y = y &. x` is stated only for two words of one order (`Word.W16.conjunction.endian.little.commutativity`, `Word.W16.conjunction.endian.big.commutativity`), since the result takes the left operand's order. For that reason, and because the identity `Zero (endian x)` depends on the operand, no word type has an instance of the algebraic classes.
 
 ---
 
@@ -117,7 +128,7 @@ The laws that follow from a width's bit-level laws are proved once, in a functor
 
 ## Conversions
 
-- **The two types of a width meet at its bytes**: `convert.into.byte` and `convert.from.byte` at 8 bits, `convert.into.hword e` and `convert.from.hword` at 16, `convert.into.word e` and `convert.from.word` at 32, `convert.into.dword e` and `convert.from.dword` at 64, the word laid out in the order `e` names. `I8.convert.from.byte (U8.convert.into.byte 255)` is `-1`, and so is `I64.convert.from.dword (U64.convert.into.dword Endian.Big 18446744073709551615)`.
+- **The two types of a width meet at its bytes**: `convert.into.byte` and `convert.from.byte` at 8 bits, `convert.into.w16 e` and `convert.from.w16` at 16, `convert.into.w32 e` and `convert.from.w32` at 32, `convert.into.w64 e` and `convert.from.w64` at 64, the word laid out in the order `e` names. `I8.convert.from.byte (U8.convert.into.byte 255)` is `-1`, and so is `I64.convert.from.w64 (U64.convert.into.w64 Endian.Big 18446744073709551615)`.
 - **Any two types meet through the binary value.** `convert.from.b0` and `convert.from.b_signed` read a value modulo the target's modulus, and the coercions below supply it: `U16.convert.from.b0 x` keeps the low 16 bits of an `x : U32`, `U64.convert.from.b0` zero-extends it, `I64.convert.from.b_signed` sign-extends an `I8`, and `I32.convert.from.b0` and `U32.convert.from.b_signed` read the same 32 bits as the other type: `I32.convert.from.b0 4294967295%u32` is `-1`, and `U32.convert.from.b_signed (-1)%i32` is `4294967295`.
 - **Every fixed-width integer widens without being written**, as the number types do: an unsigned value stands wherever a `Bin0` or a `Nat0` is expected, a signed one wherever a `SignedBin` or an `Integer` is. Each conversion is printed in the goal.
 - **The unary conversions are for stating and proving.** `U8.convert.into.nat0` and `I8.convert.into.integer` go through the binary value; computing is done in `Bin0` or `SignedBin`.

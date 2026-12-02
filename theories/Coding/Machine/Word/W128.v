@@ -18,7 +18,9 @@ From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
-Module QWord. (* QWord *)
+Module Word. (* Word *)
+
+Module W128. (* W128 *)
 
 Inductive T : Type :=
   | introduction :
@@ -27,158 +29,158 @@ Inductive T : Type :=
       Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte ->
       T.
 
-Abbreviation QWord := T.
+Abbreviation W128 := T.
 
-(* [QWord -> Endian] *)
-Definition endian := fun (x : QWord) .
+(* [W128 -> Endian] *)
+Definition endian := fun (x : W128) .
   match x with
-  | QWord.introduction e _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => e
+  | Word.W128.introduction e _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => e
   end.
 
 (* The least significant byte, wherever the endianness lays it; [byte1] to
  * [byte15] follow in significance.
  *)
-(* [QWord -> Byte] *)
-Definition byte0 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte0 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       b0  _   _   _   _   _   _   _   _   _   _   _   _   _   _   _   => b0
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   _   _   _   _   _   _   b0  => b0
   end.
 
-(* [QWord -> Byte] *)
-Definition byte1 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte1 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   b1  _   _   _   _   _   _   _   _   _   _   _   _   _   _   => b1
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   _   _   _   _   _   b1  _   => b1
   end.
 
-(* [QWord -> Byte] *)
-Definition byte2 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte2 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   b2  _   _   _   _   _   _   _   _   _   _   _   _   _   => b2
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   _   _   _   _   b2  _   _   => b2
   end.
 
-(* [QWord -> Byte] *)
-Definition byte3 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte3 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   b3  _   _   _   _   _   _   _   _   _   _   _   _   => b3
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   _   _   _   b3  _   _   _   => b3
   end.
 
-(* [QWord -> Byte] *)
-Definition byte4 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte4 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   b4  _   _   _   _   _   _   _   _   _   _   _   => b4
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   _   _   b4  _   _   _   _   => b4
   end.
 
-(* [QWord -> Byte] *)
-Definition byte5 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte5 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   b5  _   _   _   _   _   _   _   _   _   _   => b5
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   _   b5  _   _   _   _   _   => b5
   end.
 
-(* [QWord -> Byte] *)
-Definition byte6 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte6 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   b6  _   _   _   _   _   _   _   _   _   => b6
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   _   b6  _   _   _   _   _   _   => b6
   end.
 
-(* [QWord -> Byte] *)
-Definition byte7 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte7 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   b7  _   _   _   _   _   _   _   _   => b7
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   _   b7  _   _   _   _   _   _   _   => b7
   end.
 
-(* [QWord -> Byte] *)
-Definition byte8 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte8 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   b8  _   _   _   _   _   _   _   => b8
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   _   b8  _   _   _   _   _   _   _   _   => b8
   end.
 
-(* [QWord -> Byte] *)
-Definition byte9 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte9 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   b9  _   _   _   _   _   _   => b9
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   _   b9  _   _   _   _   _   _   _   _   _   => b9
   end.
 
-(* [QWord -> Byte] *)
-Definition byte10 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte10 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   _   b10 _   _   _   _   _   => b10
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   _   b10 _   _   _   _   _   _   _   _   _   _   => b10
   end.
 
-(* [QWord -> Byte] *)
-Definition byte11 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte11 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   _   _   b11 _   _   _   _   => b11
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   _   b11 _   _   _   _   _   _   _   _   _   _   _   => b11
   end.
 
-(* [QWord -> Byte] *)
-Definition byte12 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte12 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   _   _   _   b12 _   _   _   => b12
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   _   b12 _   _   _   _   _   _   _   _   _   _   _   _   => b12
   end.
 
-(* [QWord -> Byte] *)
-Definition byte13 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte13 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   _   _   _   _   b13 _   _   => b13
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   _   b13 _   _   _   _   _   _   _   _   _   _   _   _   _   => b13
   end.
 
-(* [QWord -> Byte] *)
-Definition byte14 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte14 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   _   _   _   _   _   b14 _   => b14
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       _   b14 _   _   _   _   _   _   _   _   _   _   _   _   _   _   => b14
   end.
 
-(* [QWord -> Byte] *)
-Definition byte15 := fun (x : QWord) .
+(* [W128 -> Byte] *)
+Definition byte15 := fun (x : W128) .
   match x with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       _   _   _   _   _   _   _   _   _   _   _   _   _   _   _   b15 => b15
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       b15 _   _   _   _   _   _   _   _   _   _   _   _   _   _   _   => b15
   end.
 
@@ -186,7 +188,7 @@ Definition byte15 := fun (x : QWord) .
  * [b0] to [b15], laid out in the order [e] names.
  *)
 (* [Endian -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte ->
- *  Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> QWord]
+ *  Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> W128]
  *)
 Definition make :=
   fun (e : Endian)
@@ -196,28 +198,28 @@ Definition make :=
     (b12 : Byte) (b13 : Byte) (b14 : Byte) (b15 : Byte) .
   match e with
   | Endian.Little =>
-      QWord.introduction Endian.Little
+      Word.W128.introduction Endian.Little
         b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15
   | Endian.Big    =>
-      QWord.introduction Endian.Big
+      Word.W128.introduction Endian.Big
         b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0
   end.
 
 (* The same value, laid out in the order [e] names. *)
-(* [Endian -> QWord -> QWord] *)
-Definition with_endian := fun (e : Endian) (x : QWord) .
+(* [Endian -> W128 -> W128] *)
+Definition with_endian := fun (e : Endian) (x : W128) .
   make e
     (byte0 x) (byte1 x) (byte2 x) (byte3 x) (byte4 x) (byte5 x) (byte6 x) (byte7 x)
     (byte8 x) (byte9 x) (byte10 x) (byte11 x) (byte12 x) (byte13 x) (byte14 x) (byte15 x).
 
-(* [Endian -> QWord] *)
+(* [Endian -> W128] *)
 Definition Zero := fun (e : Endian) .
   make e
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
 
-(* [QWord -> QWord] *)
-Definition flip := fun (x : QWord) .
+(* [W128 -> W128] *)
+Definition flip := fun (x : W128) .
   make (endian x)
     (Byte.flip (byte0 x)) (Byte.flip (byte1 x)) (Byte.flip (byte2 x)) (Byte.flip (byte3 x))
     (Byte.flip (byte4 x)) (Byte.flip (byte5 x)) (Byte.flip (byte6 x)) (Byte.flip (byte7 x))
@@ -228,21 +230,21 @@ Definition flip := fun (x : QWord) .
  * keeps goals printing the operations by name.
  *)
 Notation "~. x" := (flip x) (only parsing)
-  : jw_qword_scope.
+  : jw_w128_scope.
 
 (* [x] converted to little-endian, then flipped. *)
-(* [QWord -> QWord] *)
-Definition flip_little_endian := fun (x : QWord) . flip (with_endian Endian.Little x).
+(* [W128 -> W128] *)
+Definition flip_little_endian := fun (x : W128) . flip (with_endian Endian.Little x).
 
 (* [x] converted to big-endian, then flipped. *)
-(* [QWord -> QWord] *)
-Definition flip_big_endian := fun (x : QWord) . flip (with_endian Endian.Big x).
+(* [W128 -> W128] *)
+Definition flip_big_endian := fun (x : W128) . flip (with_endian Endian.Big x).
 
 (* [y] converted to the endianness of [x], then combined with it byte by
  * byte: the result takes the endianness of [x].
  *)
-(* [QWord -> QWord -> QWord] *)
-Definition and := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition and := fun (x : W128) (y : W128) .
   make (endian x)
     (Byte.and (byte0 x) (byte0 y)) (Byte.and (byte1 x) (byte1 y))
     (Byte.and (byte2 x) (byte2 y)) (Byte.and (byte3 x) (byte3 y))
@@ -254,25 +256,25 @@ Definition and := fun (x : QWord) (y : QWord) .
     (Byte.and (byte14 x) (byte14 y)) (Byte.and (byte15 x) (byte15 y)).
 
 Notation "x &. y" := (and x y) (only parsing)
-  : jw_qword_scope.
+  : jw_w128_scope.
 
 (* Both operands converted to little-endian, then combined: the result is
  * little-endian whatever theirs.
  *)
-(* [QWord -> QWord -> QWord] *)
-Definition and_little_endian := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition and_little_endian := fun (x : W128) (y : W128) .
   and (with_endian Endian.Little x) y.
 
 (* Both operands converted to big-endian, then combined: the result is
  * big-endian whatever theirs.
  *)
-(* [QWord -> QWord -> QWord] *)
-Definition and_big_endian := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition and_big_endian := fun (x : W128) (y : W128) .
   and (with_endian Endian.Big x) y.
 
 (* The endianness of [x], as [and]. *)
-(* [QWord -> QWord -> QWord] *)
-Definition or := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition or := fun (x : W128) (y : W128) .
   make (endian x)
     (Byte.or (byte0 x) (byte0 y)) (Byte.or (byte1 x) (byte1 y))
     (Byte.or (byte2 x) (byte2 y)) (Byte.or (byte3 x) (byte3 y))
@@ -284,19 +286,19 @@ Definition or := fun (x : QWord) (y : QWord) .
     (Byte.or (byte14 x) (byte14 y)) (Byte.or (byte15 x) (byte15 y)).
 
 Notation "x |. y" := (or x y) (only parsing)
-  : jw_qword_scope.
+  : jw_w128_scope.
 
-(* [QWord -> QWord -> QWord] *)
-Definition or_little_endian := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition or_little_endian := fun (x : W128) (y : W128) .
   or (with_endian Endian.Little x) y.
 
-(* [QWord -> QWord -> QWord] *)
-Definition or_big_endian := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition or_big_endian := fun (x : W128) (y : W128) .
   or (with_endian Endian.Big x) y.
 
 (* The endianness of [x], as [and]. *)
-(* [QWord -> QWord -> QWord] *)
-Definition xor := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition xor := fun (x : W128) (y : W128) .
   make (endian x)
     (Byte.xor (byte0 x) (byte0 y)) (Byte.xor (byte1 x) (byte1 y))
     (Byte.xor (byte2 x) (byte2 y)) (Byte.xor (byte3 x) (byte3 y))
@@ -308,14 +310,14 @@ Definition xor := fun (x : QWord) (y : QWord) .
     (Byte.xor (byte14 x) (byte14 y)) (Byte.xor (byte15 x) (byte15 y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
-  : jw_qword_scope.
+  : jw_w128_scope.
 
-(* [QWord -> QWord -> QWord] *)
-Definition xor_little_endian := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition xor_little_endian := fun (x : W128) (y : W128) .
   xor (with_endian Endian.Little x) y.
 
-(* [QWord -> QWord -> QWord] *)
-Definition xor_big_endian := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> W128] *)
+Definition xor_big_endian := fun (x : W128) (y : W128) .
   xor (with_endian Endian.Big x) y.
 
 (* [k] places toward the most significant end, each bit leaving there coming
@@ -326,11 +328,11 @@ Definition xor_big_endian := fun (x : QWord) (y : QWord) .
  * would do so seventeen times, and [simpl] would copy the previous step into
  * each.
  *)
-(* [QWord -> Nat -> QWord] *)
-Fixpoint rotate_left_nat (x : QWord) (k : Nat) : QWord :=
+(* [W128 -> Nat -> W128] *)
+Fixpoint rotate_left_nat (x : W128) (k : Nat) : W128 :=
   let y :=
     match x with
-    | QWord.introduction Endian.Little
+    | Word.W128.introduction Endian.Little
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
@@ -347,7 +349,7 @@ Fixpoint rotate_left_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120) =>
-        QWord.introduction Endian.Little
+        Word.W128.introduction Endian.Little
           (Byte.introduction x6 x5 x4 x3 x2 x1 x0 x127)
           (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
           (Byte.introduction x22 x21 x20 x19 x18 x17 x16 x15)
@@ -364,7 +366,7 @@ Fixpoint rotate_left_nat (x : QWord) (k : Nat) : QWord :=
           (Byte.introduction x110 x109 x108 x107 x106 x105 x104 x103)
           (Byte.introduction x118 x117 x116 x115 x114 x113 x112 x111)
           (Byte.introduction x126 x125 x124 x123 x122 x121 x120 x119)
-    | QWord.introduction Endian.Big
+    | Word.W128.introduction Endian.Big
         (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
@@ -381,7 +383,7 @@ Fixpoint rotate_left_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        QWord.introduction Endian.Big
+        Word.W128.introduction Endian.Big
           (Byte.introduction x126 x125 x124 x123 x122 x121 x120 x119)
           (Byte.introduction x118 x117 x116 x115 x114 x113 x112 x111)
           (Byte.introduction x110 x109 x108 x107 x106 x105 x104 x103)
@@ -408,15 +410,15 @@ Fixpoint rotate_left_nat (x : QWord) (k : Nat) : QWord :=
  * coming back at the other; [k - 1] places first, then one, the reverse of
  * [rotate_left_nat], so that each undoes the other place by place.
  *)
-(* [QWord -> Nat -> QWord] *)
-Fixpoint rotate_right_nat (x : QWord) (k : Nat) : QWord :=
+(* [W128 -> Nat -> W128] *)
+Fixpoint rotate_right_nat (x : W128) (k : Nat) : W128 :=
   let y :=
     match k with
     | Nat.One          => x
     | Nat.Successor k' => rotate_right_nat x k'
     end in
   match y with
-  | QWord.introduction Endian.Little
+  | Word.W128.introduction Endian.Little
       (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0)
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
       (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
@@ -433,7 +435,7 @@ Fixpoint rotate_right_nat (x : QWord) (k : Nat) : QWord :=
       (Byte.introduction y111 y110 y109 y108 y107 y106 y105 y104)
       (Byte.introduction y119 y118 y117 y116 y115 y114 y113 y112)
       (Byte.introduction y127 y126 y125 y124 y123 y122 y121 y120) =>
-      QWord.introduction Endian.Little
+      Word.W128.introduction Endian.Little
         (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
         (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
         (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
@@ -450,7 +452,7 @@ Fixpoint rotate_right_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction y112 y111 y110 y109 y108 y107 y106 y105)
         (Byte.introduction y120 y119 y118 y117 y116 y115 y114 y113)
         (Byte.introduction y0 y127 y126 y125 y124 y123 y122 y121)
-  | QWord.introduction Endian.Big
+  | Word.W128.introduction Endian.Big
       (Byte.introduction y127 y126 y125 y124 y123 y122 y121 y120)
       (Byte.introduction y119 y118 y117 y116 y115 y114 y113 y112)
       (Byte.introduction y111 y110 y109 y108 y107 y106 y105 y104)
@@ -467,7 +469,7 @@ Fixpoint rotate_right_nat (x : QWord) (k : Nat) : QWord :=
       (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
       (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-      QWord.introduction Endian.Big
+      Word.W128.introduction Endian.Big
         (Byte.introduction y0 y127 y126 y125 y124 y123 y122 y121)
         (Byte.introduction y120 y119 y118 y117 y116 y115 y114 y113)
         (Byte.introduction y112 y111 y110 y109 y108 y107 y106 y105)
@@ -486,15 +488,15 @@ Fixpoint rotate_right_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
   end.
 
-(* [QWord -> Nat0 -> QWord] *)
-Definition rotate_left := fun (x : QWord) (k : Nat0) .
+(* [W128 -> Nat0 -> W128] *)
+Definition rotate_left := fun (x : W128) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => rotate_left_nat x n
   end.
 
-(* [QWord -> Nat0 -> QWord] *)
-Definition rotate_right := fun (x : QWord) (k : Nat0) .
+(* [W128 -> Nat0 -> W128] *)
+Definition rotate_right := fun (x : W128) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => rotate_right_nat x n
@@ -503,11 +505,11 @@ Definition rotate_right := fun (x : QWord) (k : Nat0) .
 (* [k] places toward the most significant end, a [0] coming in at the
  * other, in the order and the branches of [rotate_left_nat].
  *)
-(* [QWord -> Nat -> QWord] *)
-Fixpoint shift_left_nat (x : QWord) (k : Nat) : QWord :=
+(* [W128 -> Nat -> W128] *)
+Fixpoint shift_left_nat (x : W128) (k : Nat) : W128 :=
   let y :=
     match x with
-    | QWord.introduction Endian.Little
+    | Word.W128.introduction Endian.Little
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
@@ -524,7 +526,7 @@ Fixpoint shift_left_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120) =>
-        QWord.introduction Endian.Little
+        Word.W128.introduction Endian.Little
           (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
           (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
           (Byte.introduction x22 x21 x20 x19 x18 x17 x16 x15)
@@ -541,7 +543,7 @@ Fixpoint shift_left_nat (x : QWord) (k : Nat) : QWord :=
           (Byte.introduction x110 x109 x108 x107 x106 x105 x104 x103)
           (Byte.introduction x118 x117 x116 x115 x114 x113 x112 x111)
           (Byte.introduction x126 x125 x124 x123 x122 x121 x120 x119)
-    | QWord.introduction Endian.Big
+    | Word.W128.introduction Endian.Big
         (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
@@ -558,7 +560,7 @@ Fixpoint shift_left_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        QWord.introduction Endian.Big
+        Word.W128.introduction Endian.Big
           (Byte.introduction x126 x125 x124 x123 x122 x121 x120 x119)
           (Byte.introduction x118 x117 x116 x115 x114 x113 x112 x111)
           (Byte.introduction x110 x109 x108 x107 x106 x105 x104 x103)
@@ -584,11 +586,11 @@ Fixpoint shift_left_nat (x : QWord) (k : Nat) : QWord :=
 (* [k] places toward the least significant end, a [0] coming in at
  * the other; one place first, then [k - 1], as [shift_left_nat].
  *)
-(* [QWord -> Nat -> QWord] *)
-Fixpoint shift_right_nat (x : QWord) (k : Nat) : QWord :=
+(* [W128 -> Nat -> W128] *)
+Fixpoint shift_right_nat (x : W128) (k : Nat) : W128 :=
   let y :=
     match x with
-    | QWord.introduction Endian.Little
+    | Word.W128.introduction Endian.Little
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
@@ -605,7 +607,7 @@ Fixpoint shift_right_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120) =>
-        QWord.introduction Endian.Little
+        Word.W128.introduction Endian.Little
           (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
           (Byte.introduction x16 x15 x14 x13 x12 x11 x10 x9)
           (Byte.introduction x24 x23 x22 x21 x20 x19 x18 x17)
@@ -622,7 +624,7 @@ Fixpoint shift_right_nat (x : QWord) (k : Nat) : QWord :=
           (Byte.introduction x112 x111 x110 x109 x108 x107 x106 x105)
           (Byte.introduction x120 x119 x118 x117 x116 x115 x114 x113)
           (Byte.introduction 0 x127 x126 x125 x124 x123 x122 x121)
-    | QWord.introduction Endian.Big
+    | Word.W128.introduction Endian.Big
         (Byte.introduction x127 x126 x125 x124 x123 x122 x121 x120)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
@@ -639,7 +641,7 @@ Fixpoint shift_right_nat (x : QWord) (k : Nat) : QWord :=
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        QWord.introduction Endian.Big
+        Word.W128.introduction Endian.Big
           (Byte.introduction 0 x127 x126 x125 x124 x123 x122 x121)
           (Byte.introduction x120 x119 x118 x117 x116 x115 x114 x113)
           (Byte.introduction x112 x111 x110 x109 x108 x107 x106 x105)
@@ -662,15 +664,15 @@ Fixpoint shift_right_nat (x : QWord) (k : Nat) : QWord :=
   | Nat.Successor k' => shift_right_nat y k'
   end.
 
-(* [QWord -> Nat0 -> QWord] *)
-Definition shift_left := fun (x : QWord) (k : Nat0) .
+(* [W128 -> Nat0 -> W128] *)
+Definition shift_left := fun (x : W128) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => shift_left_nat x n
   end.
 
-(* [QWord -> Nat0 -> QWord] *)
-Definition shift_right := fun (x : QWord) (k : Nat0) .
+(* [W128 -> Nat0 -> W128] *)
+Definition shift_right := fun (x : W128) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
   | Nat0.Positive n => shift_right_nat x n
@@ -681,11 +683,11 @@ Definition shift_right := fun (x : QWord) (k : Nat0) .
  * that a literal past thirty-two significant digits is refused; one branch per
  * endianness, as [rotate_left_nat].
  *)
-(* [Option QWord -> Bit -> Bit -> Bit -> Bit -> Option QWord] *)
-Definition append_digit := fun (x : Option QWord) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+(* [Option W128 -> Bit -> Bit -> Bit -> Bit -> Option W128] *)
+Definition append_digit := fun (x : Option W128) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
-      (QWord.introduction Endian.Little
+      (Word.W128.introduction Endian.Little
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
@@ -703,7 +705,7 @@ Definition append_digit := fun (x : Option QWord) (d3 : Bit) (d2 : Bit) (d1 : Bi
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction 0 0 0 0 x123 x122 x121 x120)) =>
       Some
-        (QWord.introduction Endian.Little
+        (Word.W128.introduction Endian.Little
           (Byte.introduction x3 x2 x1 x0 d3 d2 d1 d0)
           (Byte.introduction x11 x10 x9 x8 x7 x6 x5 x4)
           (Byte.introduction x19 x18 x17 x16 x15 x14 x13 x12)
@@ -721,7 +723,7 @@ Definition append_digit := fun (x : Option QWord) (d3 : Bit) (d2 : Bit) (d1 : Bi
           (Byte.introduction x115 x114 x113 x112 x111 x110 x109 x108)
           (Byte.introduction x123 x122 x121 x120 x119 x118 x117 x116))
   | Some
-      (QWord.introduction Endian.Big
+      (Word.W128.introduction Endian.Big
         (Byte.introduction 0 0 0 0 x123 x122 x121 x120)
         (Byte.introduction x119 x118 x117 x116 x115 x114 x113 x112)
         (Byte.introduction x111 x110 x109 x108 x107 x106 x105 x104)
@@ -739,7 +741,7 @@ Definition append_digit := fun (x : Option QWord) (d3 : Bit) (d2 : Bit) (d1 : Bi
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) =>
       Some
-        (QWord.introduction Endian.Big
+        (Word.W128.introduction Endian.Big
           (Byte.introduction x123 x122 x121 x120 x119 x118 x117 x116)
           (Byte.introduction x115 x114 x113 x112 x111 x110 x109 x108)
           (Byte.introduction x107 x106 x105 x104 x103 x102 x101 x100)
@@ -764,10 +766,10 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The sixteen bytes in the order they are laid out. *)
-(* [QWord -> List Byte] *)
-Definition bytes := fun (x : QWord) .
+(* [W128 -> List Byte] *)
+Definition bytes := fun (x : W128) .
   match x with
-  | QWord.introduction _ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 =>
+  | Word.W128.introduction _ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 =>
       List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
         (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
         (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
@@ -778,8 +780,8 @@ Definition bytes := fun (x : QWord) .
  * first, when its endianness is [e], and [None] otherwise, so that a
  * literal scope prints only the quadruple words it reads back.
  *)
-(* [Endian -> QWord -> Option Numeral.Unsigned] *)
-Definition numeral := fun (e : Endian) (x : QWord) .
+(* [Endian -> W128 -> Option Numeral.Unsigned] *)
+Definition numeral := fun (e : Endian) (x : W128) .
   let digits :=
     match byte0 x, byte1 x, byte2 x, byte3 x,
           byte4 x, byte5 x, byte6 x, byte7 x,
@@ -842,11 +844,11 @@ Definition numeral := fun (e : Endian) (x : QWord) .
   | _, _                         => None
   end.
 
-(* [QWord -> Option Numeral.Unsigned] *)
-Definition little_numeral := fun (x : QWord) . convert.into.numeral Endian.Little x.
+(* [W128 -> Option Numeral.Unsigned] *)
+Definition little_numeral := fun (x : W128) . convert.into.numeral Endian.Little x.
 
-(* [QWord -> Option Numeral.Unsigned] *)
-Definition big_numeral := fun (x : QWord) . convert.into.numeral Endian.Big x.
+(* [W128 -> Option Numeral.Unsigned] *)
+Definition big_numeral := fun (x : W128) . convert.into.numeral Endian.Big x.
 
 End into. (* convert.into *)
 
@@ -855,21 +857,21 @@ Module from. (* convert.from *)
 (* The quadruple word of endianness [e] laid out as the bytes of [l], or [None] for a
  * list of any length but sixteen.
  *)
-(* [Endian -> List Byte -> Option QWord] *)
+(* [Endian -> List Byte -> Option W128] *)
 Definition bytes := fun (e : Endian) (l : List Byte) .
   match l with
   | List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
       (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
       (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
       (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15 List.Nil))))))))))))))) =>
-      Some (QWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15)
+      Some (Word.W128.introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15)
   | _ =>
       None
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* [Option QWord -> Numeral.Hexadecimal.Digits -> Option QWord] *)
-Fixpoint hexadecimal (x : Option QWord) (h : Numeral.Hexadecimal.Digits) : Option QWord :=
+(* [Option W128 -> Numeral.Hexadecimal.Digits -> Option W128] *)
+Fixpoint hexadecimal (x : Option W128) (h : Numeral.Hexadecimal.Digits) : Option W128 :=
   match h with
   | Numeral.Hexadecimal.Digits.End         =>
       x
@@ -911,17 +913,17 @@ Fixpoint hexadecimal (x : Option QWord) (h : Numeral.Hexadecimal.Digits) : Optio
  * order [e] names; a decimal one is refused, since a quadruple word is bits and not a
  * number.
  *)
-(* [Endian -> Numeral.Unsigned -> Option QWord] *)
+(* [Endian -> Numeral.Unsigned -> Option W128] *)
 Definition numeral := fun (e : Endian) (u : Numeral.Unsigned) .
   match u with
   | Numeral.Unsigned.Decimal _     => None
   | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some (Zero e)) h
   end.
 
-(* [Numeral.Unsigned -> Option QWord] *)
+(* [Numeral.Unsigned -> Option W128] *)
 Definition little_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Little u.
 
-(* [Numeral.Unsigned -> Option QWord] *)
+(* [Numeral.Unsigned -> Option W128] *)
 Definition big_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Big u.
 
 End from. (* convert.from *)
@@ -929,12 +931,12 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The same endianness and the same bytes in layout order. *)
-(* [QWord -> QWord -> Bool] *)
-Definition equal_to := fun (x : QWord) (y : QWord) .
+(* [W128 -> W128 -> Bool] *)
+Definition equal_to := fun (x : W128) (y : W128) .
   (Endian.equal_to (endian x) (endian y)
    && List.equal_to Byte.equal_to (convert.into.bytes x) (convert.into.bytes y))%bool.
 
-Local Open Scope jw_qword_scope.
+Local Open Scope jw_w128_scope.
 
 (* Equal bytes in each place make equal quadruple words of one endianness; each law
  * below is its [Byte] counterpart taken byte by byte through this.
@@ -953,8 +955,8 @@ Lemma congruence
       a4 = b4 -> a5 = b5 -> a6 = b6 -> a7 = b7 ->
       a8 = b8 -> a9 = b9 -> a10 = b10 -> a11 = b11 ->
       a12 = b12 -> a13 = b13 -> a14 = b14 -> a15 = b15 ->
-      QWord.introduction e a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15
-        = QWord.introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15.
+      Word.W128.introduction e a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15
+        = Word.W128.introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15.
 Proof.
   intros e
     a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15
@@ -970,14 +972,14 @@ Qed.
 Module endianness. (* endianness *)
 
 (* endianness.specification *)
-Theorem specification : forall (e : Endian) (x : QWord), endian (with_endian e x) = e.
+Theorem specification : forall (e : Endian) (x : W128), endian (with_endian e x) = e.
 Proof.
   intros e x.
   match &e with | Little | Big end; simpl in |- *; quod idem est.
 Qed.
 
 (* endianness.identity *)
-Theorem identity : forall (x : QWord), with_endian (endian x) x = x.
+Theorem identity : forall (x : W128), with_endian (endian x) x = x.
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -986,7 +988,7 @@ Qed.
 
 (* endianness.absorption *)
 Theorem absorption
-  : forall (e : Endian) (f : Endian) (x : QWord),
+  : forall (e : Endian) (f : Endian) (x : W128),
       with_endian e (with_endian f x) = with_endian e x.
 Proof.
   intros e f x.
@@ -1001,7 +1003,7 @@ End endianness. (* endianness *)
 Module flipping. (* flipping *)
 
 (* flipping.involution *)
-Theorem involution : forall (x : QWord), ~. ~. x = x.
+Theorem involution : forall (x : W128), ~. ~. x = x.
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1025,7 +1027,7 @@ Module endian. (* flipping.endian *)
 Module little. (* flipping.endian.little *)
 
 (* flipping.endian.little.specification *)
-Theorem specification : forall (x : QWord), endian (flip_little_endian x) = Endian.Little.
+Theorem specification : forall (x : W128), endian (flip_little_endian x) = Endian.Little.
 Proof.
   intros x.
   simpl in |- *.
@@ -1037,7 +1039,7 @@ End little. (* flipping.endian.little *)
 Module big. (* flipping.endian.big *)
 
 (* flipping.endian.big.specification *)
-Theorem specification : forall (x : QWord), endian (flip_big_endian x) = Endian.Big.
+Theorem specification : forall (x : W128), endian (flip_big_endian x) = Endian.Big.
 Proof.
   intros x.
   simpl in |- *.
@@ -1054,7 +1056,7 @@ Module conjunction. (* conjunction *)
 
 (* conjunction.associativity *)
 Theorem associativity
-  : forall (x : QWord) (y : QWord) (z : QWord),
+  : forall (x : W128) (y : W128) (z : W128),
       (x &. y) &. z = x &. (y &. z).
 Proof.
   intros x y z.
@@ -1088,7 +1090,7 @@ Qed.
 
 (* conjunction.identity *)
 Theorem identity
-  : forall (x : QWord), (~. Zero (endian x) &. x = x) /\ (x &. ~. Zero (endian x) = x).
+  : forall (x : W128), (~. Zero (endian x) &. x = x) /\ (x &. ~. Zero (endian x) = x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1134,7 +1136,7 @@ Module endian. (* conjunction.endian *)
 (* An operand of the other endianness is converted before the bytes meet. *)
 (* conjunction.endian.conversion *)
 Theorem conversion
-  : forall (x : QWord) (y : QWord), x &. y = x &. with_endian (endian x) y.
+  : forall (x : W128) (y : W128), x &. y = x &. with_endian (endian x) y.
 Proof.
   intros x y.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1148,7 +1150,7 @@ Module little. (* conjunction.endian.little *)
 
 (* conjunction.endian.little.commutativity *)
 Theorem commutativity
-  : forall (x : QWord) (y : QWord),
+  : forall (x : W128) (y : W128),
       endian x = Endian.Little -> endian y = Endian.Little -> x &. y = y &. x.
 Proof.
   intros x y hx hy.
@@ -1180,7 +1182,7 @@ Qed.
 
 (* conjunction.endian.little.specification *)
 Theorem specification
-  : forall (x : QWord) (y : QWord), endian (and_little_endian x y) = Endian.Little.
+  : forall (x : W128) (y : W128), endian (and_little_endian x y) = Endian.Little.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1193,7 +1195,7 @@ Module big. (* conjunction.endian.big *)
 
 (* conjunction.endian.big.commutativity *)
 Theorem commutativity
-  : forall (x : QWord) (y : QWord),
+  : forall (x : W128) (y : W128),
       endian x = Endian.Big -> endian y = Endian.Big -> x &. y = y &. x.
 Proof.
   intros x y hx hy.
@@ -1225,7 +1227,7 @@ Qed.
 
 (* conjunction.endian.big.specification *)
 Theorem specification
-  : forall (x : QWord) (y : QWord), endian (and_big_endian x y) = Endian.Big.
+  : forall (x : W128) (y : W128), endian (and_big_endian x y) = Endian.Big.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1244,7 +1246,7 @@ Module over. (* conjunction.left.distributivity.over *)
 
 (* conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : QWord) (y : QWord) (z : QWord),
+  : forall (x : W128) (y : W128) (z : W128),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
 Proof.
   intros x y z.
@@ -1290,7 +1292,7 @@ Module over. (* conjunction.right.distributivity.over *)
 
 (* conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : QWord) (y : QWord) (z : QWord),
+  : forall (x : W128) (y : W128) (z : W128),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
 Proof.
   intros x y z.
@@ -1334,7 +1336,7 @@ Module over. (* conjunction.distributivity.over *)
 
 (* conjunction.distributivity.over.sejunction *)
 Theorem sejunction
-  : forall (x : QWord) (y : QWord) (z : QWord),
+  : forall (x : W128) (y : W128) (z : W128),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
     /\ ((y ^. z) &. x = (y &. x) ^. (z &. x)).
 Proof.
@@ -1354,7 +1356,7 @@ Module disjunction. (* disjunction *)
 
 (* disjunction.associativity *)
 Theorem associativity
-  : forall (x : QWord) (y : QWord) (z : QWord),
+  : forall (x : W128) (y : W128) (z : W128),
       (x |. y) |. z = x |. (y |. z).
 Proof.
   intros x y z.
@@ -1388,7 +1390,7 @@ Qed.
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (x : QWord), (Zero (endian x) |. x = x) /\ (x |. Zero (endian x) = x).
+  : forall (x : W128), (Zero (endian x) |. x = x) /\ (x |. Zero (endian x) = x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1434,7 +1436,7 @@ Module endian. (* disjunction.endian *)
 (* An operand of the other endianness is converted before the bytes meet. *)
 (* disjunction.endian.conversion *)
 Theorem conversion
-  : forall (x : QWord) (y : QWord), x |. y = x |. with_endian (endian x) y.
+  : forall (x : W128) (y : W128), x |. y = x |. with_endian (endian x) y.
 Proof.
   intros x y.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1448,7 +1450,7 @@ Module little. (* disjunction.endian.little *)
 
 (* disjunction.endian.little.commutativity *)
 Theorem commutativity
-  : forall (x : QWord) (y : QWord),
+  : forall (x : W128) (y : W128),
       endian x = Endian.Little -> endian y = Endian.Little -> x |. y = y |. x.
 Proof.
   intros x y hx hy.
@@ -1480,7 +1482,7 @@ Qed.
 
 (* disjunction.endian.little.specification *)
 Theorem specification
-  : forall (x : QWord) (y : QWord), endian (or_little_endian x y) = Endian.Little.
+  : forall (x : W128) (y : W128), endian (or_little_endian x y) = Endian.Little.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1493,7 +1495,7 @@ Module big. (* disjunction.endian.big *)
 
 (* disjunction.endian.big.commutativity *)
 Theorem commutativity
-  : forall (x : QWord) (y : QWord),
+  : forall (x : W128) (y : W128),
       endian x = Endian.Big -> endian y = Endian.Big -> x |. y = y |. x.
 Proof.
   intros x y hx hy.
@@ -1525,7 +1527,7 @@ Qed.
 
 (* disjunction.endian.big.specification *)
 Theorem specification
-  : forall (x : QWord) (y : QWord), endian (or_big_endian x y) = Endian.Big.
+  : forall (x : W128) (y : W128), endian (or_big_endian x y) = Endian.Big.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1542,7 +1544,7 @@ Module sejunction. (* sejunction *)
 
 (* sejunction.associativity *)
 Theorem associativity
-  : forall (x : QWord) (y : QWord) (z : QWord),
+  : forall (x : W128) (y : W128) (z : W128),
       (x ^. y) ^. z = x ^. (y ^. z).
 Proof.
   intros x y z.
@@ -1576,7 +1578,7 @@ Qed.
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (x : QWord), (Zero (endian x) ^. x = x) /\ (x ^. Zero (endian x) = x).
+  : forall (x : W128), (Zero (endian x) ^. x = x) /\ (x ^. Zero (endian x) = x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1618,7 +1620,7 @@ Proof.
 Qed.
 
 (* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (x : QWord), x ^. x = Zero (endian x).
+Theorem irreflexivity : forall (x : W128), x ^. x = Zero (endian x).
 Proof.
   intros x.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1640,7 +1642,7 @@ Module endian. (* sejunction.endian *)
 (* An operand of the other endianness is converted before the bytes meet. *)
 (* sejunction.endian.conversion *)
 Theorem conversion
-  : forall (x : QWord) (y : QWord), x ^. y = x ^. with_endian (endian x) y.
+  : forall (x : W128) (y : W128), x ^. y = x ^. with_endian (endian x) y.
 Proof.
   intros x y.
   match &x with | introduction e x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 end.
@@ -1654,7 +1656,7 @@ Module little. (* sejunction.endian.little *)
 
 (* sejunction.endian.little.commutativity *)
 Theorem commutativity
-  : forall (x : QWord) (y : QWord),
+  : forall (x : W128) (y : W128),
       endian x = Endian.Little -> endian y = Endian.Little -> x ^. y = y ^. x.
 Proof.
   intros x y hx hy.
@@ -1686,7 +1688,7 @@ Qed.
 
 (* sejunction.endian.little.specification *)
 Theorem specification
-  : forall (x : QWord) (y : QWord), endian (xor_little_endian x y) = Endian.Little.
+  : forall (x : W128) (y : W128), endian (xor_little_endian x y) = Endian.Little.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1699,7 +1701,7 @@ Module big. (* sejunction.endian.big *)
 
 (* sejunction.endian.big.commutativity *)
 Theorem commutativity
-  : forall (x : QWord) (y : QWord),
+  : forall (x : W128) (y : W128),
       endian x = Endian.Big -> endian y = Endian.Big -> x ^. y = y ^. x.
 Proof.
   intros x y hx hy.
@@ -1731,7 +1733,7 @@ Qed.
 
 (* sejunction.endian.big.specification *)
 Theorem specification
-  : forall (x : QWord) (y : QWord), endian (xor_big_endian x y) = Endian.Big.
+  : forall (x : W128) (y : W128), endian (xor_big_endian x y) = Endian.Big.
 Proof.
   intros x y.
   simpl in |- *.
@@ -1749,7 +1751,7 @@ Module rotation. (* rotation *)
 Module left. (* rotation.left *)
 
 (* rotation.left.period *)
-Theorem period : forall (x : QWord), rotate_left x 128%n0 = x.
+Theorem period : forall (x : W128), rotate_left x 128%n0 = x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 end.
@@ -1774,7 +1776,7 @@ Qed.
 
 (* rotation.left.inverse *)
 Theorem inverse
-  : forall (x : QWord) (k : Nat0), rotate_right (rotate_left x k) k = x.
+  : forall (x : W128) (k : Nat0), rotate_right (rotate_left x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1826,7 +1828,7 @@ Proof.
         simpl in |- *.
         leibniz
           (&IH
-            (QWord.introduction Endian.Little
+            (Word.W128.introduction Endian.Little
               (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x127)
               (Byte.introduction &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7)
               (Byte.introduction &x22 &x21 &x20 &x19 &x18 &x17 &x16 &x15)
@@ -1865,7 +1867,7 @@ Proof.
         simpl in |- *.
         leibniz
           (&IH
-            (QWord.introduction Endian.Big
+            (Word.W128.introduction Endian.Big
               (Byte.introduction &x126 &x125 &x124 &x123 &x122 &x121 &x120 &x119)
               (Byte.introduction &x118 &x117 &x116 &x115 &x114 &x113 &x112 &x111)
               (Byte.introduction &x110 &x109 &x108 &x107 &x106 &x105 &x104 &x103)
@@ -1892,7 +1894,7 @@ End left. (* rotation.left *)
 Module right. (* rotation.right *)
 
 (* rotation.right.period *)
-Theorem period : forall (x : QWord), rotate_right x 128%n0 = x.
+Theorem period : forall (x : W128), rotate_right x 128%n0 = x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 end.
@@ -1917,7 +1919,7 @@ Qed.
 
 (* rotation.right.inverse *)
 Theorem inverse
-  : forall (x : QWord) (k : Nat0), rotate_left (rotate_right x k) k = x.
+  : forall (x : W128) (k : Nat0), rotate_left (rotate_right x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1975,7 +1977,7 @@ Module conversion. (* conversion *)
 Module bytes. (* conversion.bytes *)
 
 (* conversion.bytes.section *)
-Theorem section : forall (x : QWord), convert.from.bytes (endian x) (convert.into.bytes x) = Some x.
+Theorem section : forall (x : W128), convert.from.bytes (endian x) (convert.into.bytes x) = Some x.
 Proof.
   intros x.
   match &x with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 end.
@@ -1991,7 +1993,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (x : QWord) (y : QWord), equal_to x y = true <-> x = y.
+  : forall (x : W128) (y : W128), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.
@@ -2029,33 +2031,35 @@ Qed.
 
 End equality. (* equality *)
 
-Instance QWord_comparable
+Instance W128_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
-End QWord. (* QWord *)
+End W128. (* W128 *)
 
-Abbreviation QWord := QWord.T.
+Abbreviation W128 := W128.T.
 
-Existing Instance QWord.QWord_comparable.
+End Word. (* Word *)
 
-Export (notations) QWord.
+Existing Instance Word.W128.W128_comparable.
+
+Export (notations) Word.W128.
 
 (* A quadruple word is written in hexadecimal, in up to thirty-two digits
- * under [%qword_little] or [%qword_big] laid out as the key names, and
+ * under [%w128_little] or [%w128_big] laid out as the key names, and
  * prints back the same way, in thirty-two digits. The plain key reads
  * little-endian and is declared last, so a little-endian quadruple word
- * prints under [%qword].
+ * prints under [%w128].
  *)
-Number Notation QWord.T QWord.convert.from.little_numeral QWord.convert.into.little_numeral
-  : jw_qword_little_scope.
-Number Notation QWord.T QWord.convert.from.big_numeral QWord.convert.into.big_numeral
-  : jw_qword_big_scope.
-Number Notation QWord.T QWord.convert.from.little_numeral QWord.convert.into.little_numeral
-  : jw_qword_scope.
+Number Notation Word.W128.T Word.W128.convert.from.little_numeral Word.W128.convert.into.little_numeral
+  : jw_w128_little_scope.
+Number Notation Word.W128.T Word.W128.convert.from.big_numeral Word.W128.convert.into.big_numeral
+  : jw_w128_big_scope.
+Number Notation Word.W128.T Word.W128.convert.from.little_numeral Word.W128.convert.into.little_numeral
+  : jw_w128_scope.
 
-(* Where a [QWord] is expected, a literal or a notation reads in this scope
- * without its [%qword].
+(* Where a [W128] is expected, a literal or a notation reads in this scope
+ * without its [%w128].
  *)
-Bind Scope jw_qword_scope with QWord.T.
+Bind Scope jw_w128_scope with Word.W128.T.

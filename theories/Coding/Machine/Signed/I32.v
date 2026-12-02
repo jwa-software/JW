@@ -13,7 +13,7 @@ From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
-From JW Require Import Coding.Machine.Word.
+From JW Require Import Coding.Machine.Word.W32.
 From JW Require Import Core.All.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
@@ -371,11 +371,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [Word] in the order [e] names. *)
-(* [Endian -> I32 -> Word] *)
-Definition word := fun (e : Endian) (x : I32) .
+(* [x] laid out as a [Word.W32] in the order [e] names. *)
+(* [Endian -> I32 -> Word.W32] *)
+Definition w32 := fun (e : Endian) (x : I32) .
   match x with
-  | I32.introduction b3 b2 b1 b0 => Word.make e b0 b1 b2 b3
+  | I32.introduction b3 b2 b1 b0 => Word.W32.make e b0 b1 b2 b3
   end.
 
 (* The value in two's complement: the unsigned value, less 4294967296 when the
@@ -413,9 +413,9 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [Word -> I32] *)
-Definition word := fun (w : Word) .
-  I32.introduction (Word.byte3 w) (Word.byte2 w) (Word.byte1 w) (Word.byte0 w).
+(* [Word.W32 -> I32] *)
+Definition w32 := fun (w : Word.W32) .
+  I32.introduction (Word.W32.byte3 w) (Word.W32.byte2 w) (Word.W32.byte1 w) (Word.W32.byte0 w).
 
 (* The bit pattern of [p] modulo 4294967296, its bits appended from the most
  * significant.
@@ -2379,31 +2379,31 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module word. (* conversion.word *)
+Module w32. (* conversion.w32 *)
 
-(* conversion.word.retraction *)
-Theorem retraction : forall (w : Word), convert.into.word (Word.endian w) (convert.from.word w) = w.
+(* conversion.w32.retraction *)
+Theorem retraction : forall (w : Word.W32), convert.into.w32 (Word.W32.endian w) (convert.from.w32 w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 b2 b3 end.
   match &e with | Little | Big end;
-    simpl convert.from.word, convert.into.word in |- *;
+    simpl convert.from.w32, convert.into.w32 in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-(* conversion.word.section *)
-Theorem section : forall (e : Endian) (x : I32), convert.from.word (convert.into.word e x) = x.
+(* conversion.w32.section *)
+Theorem section : forall (e : Endian) (x : I32), convert.from.w32 (convert.into.w32 e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b3 b2 b1 b0 end.
   match &e with | Little | Big end;
-    simpl convert.from.word, convert.into.word in |- *;
+    simpl convert.from.w32, convert.into.w32 in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-End word. (* conversion.word *)
+End w32. (* conversion.w32 *)
 
 End conversion. (* conversion *)
 

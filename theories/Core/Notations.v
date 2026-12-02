@@ -114,61 +114,61 @@ Delimit Scope jw_modular_scope with modular.
 Declare Scope jw_unsigned_scope.
 Delimit Scope jw_unsigned_scope with unsigned.
 
-(* The [HWord] operations, the [Byte] ones taken byte by byte, delimited but
+(* The [Word.W16] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings; a literal under it is little-endian.
  *)
-Declare Scope jw_hword_scope.
-Delimit Scope jw_hword_scope with hword.
+Declare Scope jw_w16_scope.
+Delimit Scope jw_w16_scope with w16.
 
-(* [HWord] literals laid out little-endian. *)
-Declare Scope jw_hword_little_scope.
-Delimit Scope jw_hword_little_scope with hword_little.
+(* [Word.W16] literals laid out little-endian. *)
+Declare Scope jw_w16_little_scope.
+Delimit Scope jw_w16_little_scope with w16_little.
 
-(* [HWord] literals laid out big-endian. *)
-Declare Scope jw_hword_big_scope.
-Delimit Scope jw_hword_big_scope with hword_big.
+(* [Word.W16] literals laid out big-endian. *)
+Declare Scope jw_w16_big_scope.
+Delimit Scope jw_w16_big_scope with w16_big.
 
-(* The [Word] operations, the [Byte] ones taken byte by byte, delimited but
+(* The [Word.W32] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings; a literal under it is little-endian.
  *)
-Declare Scope jw_word_scope.
-Delimit Scope jw_word_scope with word.
+Declare Scope jw_w32_scope.
+Delimit Scope jw_w32_scope with w32.
 
-(* [Word] literals laid out little-endian. *)
-Declare Scope jw_word_little_scope.
-Delimit Scope jw_word_little_scope with word_little.
+(* [Word.W32] literals laid out little-endian. *)
+Declare Scope jw_w32_little_scope.
+Delimit Scope jw_w32_little_scope with w32_little.
 
-(* [Word] literals laid out big-endian. *)
-Declare Scope jw_word_big_scope.
-Delimit Scope jw_word_big_scope with word_big.
+(* [Word.W32] literals laid out big-endian. *)
+Declare Scope jw_w32_big_scope.
+Delimit Scope jw_w32_big_scope with w32_big.
 
-(* The [DWord] operations, the [Byte] ones taken byte by byte, delimited but
+(* The [Word.W64] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings; a literal under it is little-endian.
  *)
-Declare Scope jw_dword_scope.
-Delimit Scope jw_dword_scope with dword.
+Declare Scope jw_w64_scope.
+Delimit Scope jw_w64_scope with w64.
 
-(* [DWord] literals laid out little-endian. *)
-Declare Scope jw_dword_little_scope.
-Delimit Scope jw_dword_little_scope with dword_little.
+(* [Word.W64] literals laid out little-endian. *)
+Declare Scope jw_w64_little_scope.
+Delimit Scope jw_w64_little_scope with w64_little.
 
-(* [DWord] literals laid out big-endian. *)
-Declare Scope jw_dword_big_scope.
-Delimit Scope jw_dword_big_scope with dword_big.
+(* [Word.W64] literals laid out big-endian. *)
+Declare Scope jw_w64_big_scope.
+Delimit Scope jw_w64_big_scope with w64_big.
 
-(* The [QWord] operations, the [Byte] ones taken byte by byte, delimited but
+(* The [Word.W128] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings; a literal under it is little-endian.
  *)
-Declare Scope jw_qword_scope.
-Delimit Scope jw_qword_scope with qword.
+Declare Scope jw_w128_scope.
+Delimit Scope jw_w128_scope with w128.
 
-(* [QWord] literals laid out little-endian. *)
-Declare Scope jw_qword_little_scope.
-Delimit Scope jw_qword_little_scope with qword_little.
+(* [Word.W128] literals laid out little-endian. *)
+Declare Scope jw_w128_little_scope.
+Delimit Scope jw_w128_little_scope with w128_little.
 
-(* [QWord] literals laid out big-endian. *)
-Declare Scope jw_qword_big_scope.
-Delimit Scope jw_qword_big_scope with qword_big.
+(* [Word.W128] literals laid out big-endian. *)
+Declare Scope jw_w128_big_scope.
+Delimit Scope jw_w128_big_scope with w128_big.
 
 (* [Ascii] characters, delimited but not opened: ["A"%ac]. *)
 Declare Scope jw_ascii_scope.

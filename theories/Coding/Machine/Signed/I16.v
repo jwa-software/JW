@@ -11,7 +11,7 @@ From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Endian.
-From JW Require Import Coding.Machine.HWord.
+From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
 From JW Require Import Core.All.
@@ -285,11 +285,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [HWord] in the order [e] names. *)
-(* [Endian -> I16 -> HWord] *)
-Definition hword := fun (e : Endian) (x : I16) .
+(* [x] laid out as a [Word.W16] in the order [e] names. *)
+(* [Endian -> I16 -> Word.W16] *)
+Definition w16 := fun (e : Endian) (x : I16) .
   match x with
-  | I16.introduction b1 b0 => HWord.make e b0 b1
+  | I16.introduction b1 b0 => Word.W16.make e b0 b1
   end.
 
 (* The value in two's complement: the unsigned value, less 65536 when the sign
@@ -327,8 +327,8 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [HWord -> I16] *)
-Definition hword := fun (w : HWord) . I16.introduction (HWord.high w) (HWord.low w).
+(* [Word.W16 -> I16] *)
+Definition w16 := fun (w : Word.W16) . I16.introduction (Word.W16.high w) (Word.W16.low w).
 
 (* The bit pattern of [p] modulo 65536, its bits appended from the most
  * significant.
@@ -2061,31 +2061,31 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module hword. (* conversion.hword *)
+Module w16. (* conversion.w16 *)
 
-(* conversion.hword.retraction *)
-Theorem retraction : forall (w : HWord), convert.into.hword (HWord.endian w) (convert.from.hword w) = w.
+(* conversion.w16.retraction *)
+Theorem retraction : forall (w : Word.W16), convert.into.w16 (Word.W16.endian w) (convert.from.w16 w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 end.
   match &e with | Little | Big end;
-    simpl convert.from.hword, convert.into.hword in |- *;
+    simpl convert.from.w16, convert.into.w16 in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-(* conversion.hword.section *)
-Theorem section : forall (e : Endian) (x : I16), convert.from.hword (convert.into.hword e x) = x.
+(* conversion.w16.section *)
+Theorem section : forall (e : Endian) (x : I16), convert.from.w16 (convert.into.w16 e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b1 b0 end.
   match &e with | Little | Big end;
-    simpl convert.from.hword, convert.into.hword in |- *;
+    simpl convert.from.w16, convert.into.w16 in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-End hword. (* conversion.hword *)
+End w16. (* conversion.w16 *)
 
 End conversion. (* conversion *)
 

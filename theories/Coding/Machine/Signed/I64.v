@@ -10,7 +10,7 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.DWord.
+From JW Require Import Coding.Machine.Word.W64.
 From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
@@ -545,11 +545,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [DWord] in the order [e] names. *)
-(* [Endian -> I64 -> DWord] *)
-Definition dword := fun (e : Endian) (x : I64) .
+(* [x] laid out as a [Word.W64] in the order [e] names. *)
+(* [Endian -> I64 -> Word.W64] *)
+Definition w64 := fun (e : Endian) (x : I64) .
   match x with
-  | I64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => DWord.make e b0 b1 b2 b3 b4 b5 b6 b7
+  | I64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => Word.W64.make e b0 b1 b2 b3 b4 b5 b6 b7
   end.
 
 (* The value in two's complement: the unsigned value, less 18446744073709551616
@@ -587,11 +587,11 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The value of the bytes of [w], whatever the order they are laid out in. *)
-(* [DWord -> I64] *)
-Definition dword := fun (w : DWord) .
+(* [Word.W64 -> I64] *)
+Definition w64 := fun (w : Word.W64) .
   I64.introduction
-    (DWord.byte7 w) (DWord.byte6 w) (DWord.byte5 w) (DWord.byte4 w)
-    (DWord.byte3 w) (DWord.byte2 w) (DWord.byte1 w) (DWord.byte0 w).
+    (Word.W64.byte7 w) (Word.W64.byte6 w) (Word.W64.byte5 w) (Word.W64.byte4 w)
+    (Word.W64.byte3 w) (Word.W64.byte2 w) (Word.W64.byte1 w) (Word.W64.byte0 w).
 
 (* The bit pattern of [p] modulo 18446744073709551616, its bits appended from
  * the most significant.
@@ -3031,31 +3031,31 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module dword. (* conversion.dword *)
+Module w64. (* conversion.w64 *)
 
-(* conversion.dword.retraction *)
-Theorem retraction : forall (w : DWord), convert.into.dword (DWord.endian w) (convert.from.dword w) = w.
+(* conversion.w64.retraction *)
+Theorem retraction : forall (w : Word.W64), convert.into.w64 (Word.W64.endian w) (convert.from.w64 w) = w.
 Proof.
   intros w.
   match &w with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 end.
   match &e with | Little | Big end;
-    simpl convert.from.dword, convert.into.dword in |- *;
+    simpl convert.from.w64, convert.into.w64 in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-(* conversion.dword.section *)
-Theorem section : forall (e : Endian) (x : I64), convert.from.dword (convert.into.dword e x) = x.
+(* conversion.w64.section *)
+Theorem section : forall (e : Endian) (x : I64), convert.from.w64 (convert.into.w64 e x) = x.
 Proof.
   intros e x.
   match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &e with | Little | Big end;
-    simpl convert.from.dword, convert.into.dword in |- *;
+    simpl convert.from.w64, convert.into.w64 in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-End dword. (* conversion.dword *)
+End w64. (* conversion.w64 *)
 
 End conversion. (* conversion *)
 

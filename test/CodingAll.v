@@ -193,28 +193,28 @@ Definition coding_all_delivers_byte_comparable
   := fun (a : Byte) (b : Byte) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition coding_all_delivers_hword_comparable
-  : forall (a : HWord) (b : HWord),
+Definition coding_all_delivers_w16_comparable
+  : forall (a : Word.W16) (b : Word.W16),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : HWord) (b : HWord) .
+  := fun (a : Word.W16) (b : Word.W16) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition coding_all_delivers_word_comparable
-  : forall (a : Word) (b : Word),
+Definition coding_all_delivers_w32_comparable
+  : forall (a : Word.W32) (b : Word.W32),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Word) (b : Word) .
+  := fun (a : Word.W32) (b : Word.W32) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition coding_all_delivers_dword_comparable
-  : forall (a : DWord) (b : DWord),
+Definition coding_all_delivers_w64_comparable
+  : forall (a : Word.W64) (b : Word.W64),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : DWord) (b : DWord) .
+  := fun (a : Word.W64) (b : Word.W64) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition coding_all_delivers_qword_comparable
-  : forall (a : QWord) (b : QWord),
+Definition coding_all_delivers_w128_comparable
+  : forall (a : Word.W128) (b : Word.W128),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : QWord) (b : QWord) .
+  := fun (a : Word.W128) (b : Word.W128) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_source_byte_comparable
