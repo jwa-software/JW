@@ -982,6 +982,76 @@ Proof.
   ipso &c.
 Qed.
 
+Theorem tactic_all_delivers_ipso_flipped
+  : forall (A : Type) (a : A) (b : A), a = b -> b = a.
+Proof.
+  intros A a b e.
+  ipso &e.
+Qed.
+
+Theorem tactic_all_delivers_ipso_flipped_beneath_negations
+  : forall (A : Type) (a : A) (b : A), ~ ~ (a = b) -> ~ ~ (b = a).
+Proof.
+  intros A a b e.
+  ipso &e.
+Qed.
+
+Theorem tactic_all_delivers_ipso_flipped_refusing_another_depth
+  : forall (A : Type) (a : A) (b : A), ~ ~ (a = b) -> ~ (b = a) -> ~ (b = a).
+Proof.
+  intros A a b e n.
+  Fail ipso &e.
+  ipso &n.
+Qed.
+
+Theorem tactic_all_delivers_ipso_flipped_refusing_another_equation
+  : forall (A : Type) (a : A) (b : A) (c : A), a = b -> c = a -> c = a.
+Proof.
+  intros A a b c e f.
+  Fail ipso &e.
+  ipso &f.
+Qed.
+
+Theorem tactic_all_delivers_modus_ponens_flipped
+  : forall (A : Type) (a : A) (b : A) (P : Prop), (a = b -> P) -> b = a -> P.
+Proof.
+  intros A a b P h e.
+  modus ponens &h, &e as p.
+  ipso (modus ponens &h, &e).
+Qed.
+
+Theorem tactic_all_delivers_modus_tollens_flipped
+  : forall (A : Type) (a : A) (b : A) (P : Prop), (P -> a = b) -> ~ (b = a) -> ~ P.
+Proof.
+  intros A a b P h n.
+  modus tollens &h, &n as np.
+  ipso (modus tollens &h, &n).
+Qed.
+
+Theorem tactic_all_delivers_modus_tollendo_ponens_flipped
+  : forall (A : Type) (a : A) (b : A) (P : Prop), (a = b) \/ P -> ~ (b = a) -> P.
+Proof.
+  intros A a b P h n.
+  modus tollendo ponens &h, &n as p.
+  ipso (modus tollendo ponens &h, &n).
+Qed.
+
+Theorem tactic_all_delivers_modus_ponendo_tollens_flipped
+  : forall (A : Type) (a : A) (b : A) (P : Prop), ~ ((a = b) /\ P) -> b = a -> ~ P.
+Proof.
+  intros A a b P h e.
+  modus ponendo tollens &h, &e as np.
+  ipso (modus ponendo tollens &h, &e).
+Qed.
+
+Theorem tactic_all_delivers_modus_aequans_flipped
+  : forall (A : Type) (a : A) (b : A) (P : Prop), (P <-> a = b) -> b = a -> P.
+Proof.
+  intros A a b P h e.
+  modus aequans &h, &e as p.
+  ipso (modus aequans &h, &e).
+Qed.
+
 Theorem tactic_all_delivers_quod_idem_est
   : forall (m : Nat), m = m.
 Proof.

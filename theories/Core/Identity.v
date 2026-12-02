@@ -233,6 +233,11 @@ Export (notations) Identity.
  *)
 Ltac2 Set Leibniz.law := fun () => Some constr:(@Identity.Leibniz).
 
+(* [ipso] and the modi flip an equation, beneath any number of negations, with these two laws. *)
+Ltac2 Set Ipso.symmetry := fun () => Some constr:(@Identity.symmetry).
+
+Ltac2 Set Ipso.negation := fun () => Some (constr:(Negation), constr:(@Negation.contraposition)).
+
 (* [build_eqdata_gen] in rocqlib.ml demands exactly these six; a single
  * missing one surfaces as [No primitive equality found].
  *)
