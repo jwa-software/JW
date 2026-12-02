@@ -4,7 +4,7 @@
 
 (* A binary number carries its digits, where the unary types carry their value
  * in units, so an operation costs a step per digit rather than per unit.
- * [Bin] is the positives, [Bin0] adds zero, [SignedBin] adds a sign.
+ * [Nat.Fast] is the positives, [Bin0] adds zero, [SignedBin] adds a sign.
  *)
 
 From JW Require Export Core.All.
@@ -24,6 +24,5 @@ From JW Require Export Types.Number.Integer.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.
 
-From JW Require Export Types.Number.Binary.Bin.
 From JW Require Export Types.Number.Binary.Bin0.
 From JW Require Export Types.Number.Binary.SignedBin.
