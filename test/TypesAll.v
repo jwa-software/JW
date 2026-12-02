@@ -700,12 +700,12 @@ Definition types_all_delivers_nat0_integral_semiring
       Nat0.mul m n = Nat0.Zero -> m = Nat0.Zero \/ n = Nat0.Zero
   := Semi.Ring.Integral.integrality.
 
-Definition types_all_delivers_bin0_conical_semiring
+Definition types_all_delivers_nat0_fast_conical_semiring
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.add m n = Nat0.Fast.Zero -> m = Nat0.Fast.Zero /\ n = Nat0.Fast.Zero
   := Semi.Ring.Conical.conicality.
 
-Definition types_all_delivers_bin0_integral_semiring
+Definition types_all_delivers_nat0_fast_integral_semiring
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.mul m n = Nat0.Fast.Zero -> m = Nat0.Fast.Zero \/ n = Nat0.Fast.Zero
   := Semi.Ring.Integral.integrality.
@@ -784,11 +784,11 @@ Definition types_all_delivers_nat0_max_idempotent
   : forall (n : Nat0), Nat0.max n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_bin_min_idempotent
+Definition types_all_delivers_nat_fast_min_idempotent
   : forall (p : Nat.Fast), Nat.Fast.min p p = p
   := Idempotent.idempotence.
 
-Definition types_all_delivers_bin0_max_idempotent
+Definition types_all_delivers_nat0_fast_max_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.max n n = n
   := Idempotent.idempotence.
 
@@ -804,11 +804,11 @@ Definition types_all_delivers_bool_or_idempotent
   : forall (b : Bool), Bool.or b b = b
   := Idempotent.idempotence.
 
-Definition types_all_delivers_bin0_and_idempotent
+Definition types_all_delivers_nat0_fast_and_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.and n n = n
   := Idempotent.idempotence.
 
-Definition types_all_delivers_bin0_or_idempotent
+Definition types_all_delivers_nat0_fast_or_idempotent
   : forall (n : Nat0.Fast), Nat0.Fast.or n n = n
   := Idempotent.idempotence.
 
@@ -828,11 +828,11 @@ Definition types_all_computes_power_n0
   : Power.n0 Nat0.add Nat0.Zero 3%n0 4%n0 = 12%n0
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_b
+Definition types_all_computes_power_n_fast
   : Power.n.fast Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_b0
+Definition types_all_computes_power_n0_fast
   : Power.n0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
   := Identity.reflexivity _.
 
@@ -868,11 +868,11 @@ Definition types_all_delivers_power_n0_replication
       Power.n0 Nat0.add Nat0.Zero a x = List.fold_right Nat0.add Nat0.Zero (List.replicate a x)
   := Power.n0.replication.
 
-Definition types_all_delivers_power_b_conversion
+Definition types_all_delivers_power_n_fast_conversion
   : forall (x : Nat) (k : Nat.Fast), Power.n.fast Nat.add k x = Power.n Nat.add (Nat.Fast.convert.into.nat k) x
   := Power.n.fast.conversion.
 
-Definition types_all_delivers_power_b0_conversion
+Definition types_all_delivers_power_n0_fast_conversion
   : forall (x : Nat0) (k : Nat0.Fast),
       Power.n0.fast Nat0.add Nat0.Zero k x = Power.n0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
   := Power.n0.fast.conversion.
@@ -885,11 +885,11 @@ Definition types_all_delivers_power_n0_specialization
   : forall (m : Nat0) (k : Nat0), Power.n0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
   := Power.n0.specialization.
 
-Definition types_all_delivers_power_b_specialization
+Definition types_all_delivers_power_n_fast_specialization
   : forall (m : Nat.Fast) (k : Nat.Fast), Power.n.fast Nat.Fast.mul k m = Nat.Fast.power m k
   := Power.n.fast.specialization.
 
-Definition types_all_delivers_power_b0_specialization
+Definition types_all_delivers_power_n0_fast_specialization
   : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.n0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
   := Power.n0.fast.specialization.
 
@@ -899,15 +899,15 @@ Definition types_all_delivers_power_n0_support
       = Power.n0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
   := Power.n0.support.
 
-Definition types_all_delivers_power_b_idempotence
+Definition types_all_delivers_power_n_fast_idempotence
   : forall (x : Bool) (k : Nat.Fast), Power.n.fast Bool.or k x = x
   := Power.n.fast.idempotence.
 
-Definition types_all_delivers_power_b0_idempotence
+Definition types_all_delivers_power_n0_fast_idempotence
   : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.n0.fast Bool.or false a x = x
   := Power.n0.fast.idempotence.
 
-Definition types_all_delivers_power_b0_support
+Definition types_all_delivers_power_n0_fast_support
   : forall (x : Bool) (a : Nat0.Fast),
       Power.n0.fast Bool.or false a x
       = Power.n0.fast Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
@@ -1107,21 +1107,21 @@ Definition types_all_delivers_rational_tests
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_bin_tests
+Definition types_all_delivers_nat_fast_tests
   : forall (m : Nat.Fast) (n : Nat.Fast),
       Nat.Fast.greater_than m n = Nat.Fast.less_than n m
       /\ Nat.Fast.greater_than_or_equal_to m n = Nat.Fast.less_than_or_equal_to n m
   := fun (m : Nat.Fast) (n : Nat.Fast) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_bin0_tests
+Definition types_all_delivers_nat0_fast_tests
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.greater_than m n = Nat0.Fast.less_than n m
       /\ Nat0.Fast.greater_than_or_equal_to m n = Nat0.Fast.less_than_or_equal_to n m
   := fun (m : Nat0.Fast) (n : Nat0.Fast) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_signed_bin_tests
+Definition types_all_delivers_bin_signed_tests
   : forall (m : Bin.Signed) (n : Bin.Signed),
       Bin.Signed.greater_than m n = Bin.Signed.less_than n m
       /\ Bin.Signed.greater_than_or_equal_to m n = Bin.Signed.less_than_or_equal_to n m
@@ -1267,19 +1267,19 @@ Definition types_all_delivers_rational_comparable
   := fun (a : Rational) (b : Rational) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_bin_comparable
+Definition types_all_delivers_nat_fast_comparable
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat.Fast) (b : Nat.Fast) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_bin0_comparable
+Definition types_all_delivers_nat0_fast_comparable
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Nat0.Fast) (b : Nat0.Fast) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_signed_bin_comparable
+Definition types_all_delivers_bin_signed_comparable
   : forall (a : Bin.Signed) (b : Bin.Signed),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bin.Signed) (b : Bin.Signed) .

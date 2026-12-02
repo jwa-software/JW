@@ -183,7 +183,7 @@ Definition coding_machine_all_delivers_u8_modulo
       -> Option.map U8.convert.into.nat0.fast (x %. y)%u8 = Some (x %. d)%nat0_fast
   := U8.conversion.modulo.
 
-Definition coding_machine_all_delivers_u8_signed_bin_section
+Definition coding_machine_all_delivers_u8_bin_signed_section
   : forall (x : U8), U8.convert.from.b_signed (U8.convert.into.b_signed x) = x
   := U8.conversion.signed_bin.section.
 
@@ -259,7 +259,7 @@ Definition coding_machine_all_delivers_u8_byte_section
   : forall (x : U8), U8.convert.from.byte (U8.convert.into.byte x) = x
   := U8.conversion.byte.section.
 
-Theorem coding_machine_all_delivers_coercion_u8_to_bin0
+Theorem coding_machine_all_delivers_coercion_u8_to_nat0_fast
   : forall (x : U8),
       Nat0.Fast.add x x = Nat0.Fast.add (U8.convert.into.nat0.fast x) (U8.convert.into.nat0.fast x).
 Proof.
@@ -872,7 +872,7 @@ Definition coding_machine_all_delivers_i8_byte_section
   : forall (x : I8), I8.convert.from.byte (I8.convert.into.byte x) = x
   := I8.conversion.byte.section.
 
-Theorem coding_machine_all_delivers_coercion_i8_to_bin
+Theorem coding_machine_all_delivers_coercion_i8_to_nat_fast
   : forall (x : I8), Bin.Signed.negate x = Bin.Signed.negate (I8.convert.into.b_signed x).
 Proof.
   intro x.
@@ -1091,7 +1091,7 @@ Definition coding_machine_all_delivers_u16_modulo
       -> Option.map U16.convert.into.nat0.fast (x %. y)%u16 = Some (x %. d)%nat0_fast
   := U16.conversion.modulo.
 
-Definition coding_machine_all_delivers_u16_signed_bin_section
+Definition coding_machine_all_delivers_u16_bin_signed_section
   : forall (x : U16), U16.convert.from.b_signed (U16.convert.into.b_signed x) = x
   := U16.conversion.signed_bin.section.
 
@@ -1143,7 +1143,7 @@ Definition coding_machine_all_delivers_u16_w16_section
   : forall (x : U16), U16.convert.from.w16 (U16.convert.into.w16 x) = x
   := U16.conversion.w16.section.
 
-Theorem coding_machine_all_delivers_coercion_u16_to_bin0
+Theorem coding_machine_all_delivers_coercion_u16_to_nat0_fast
   : forall (x : U16),
       Nat0.Fast.add x x = Nat0.Fast.add (U16.convert.into.nat0.fast x) (U16.convert.into.nat0.fast x).
 Proof.
@@ -1298,7 +1298,7 @@ Definition coding_machine_all_delivers_i16_w16_section
   : forall (x : I16), I16.convert.from.w16 (I16.convert.into.w16 x) = x
   := I16.conversion.w16.section.
 
-Theorem coding_machine_all_delivers_coercion_i16_to_bin
+Theorem coding_machine_all_delivers_coercion_i16_to_nat_fast
   : forall (x : I16), Bin.Signed.negate x = Bin.Signed.negate (I16.convert.into.b_signed x).
 Proof.
   intro x.
@@ -1469,7 +1469,7 @@ Definition coding_machine_all_delivers_u32_modulo
       -> Option.map U32.convert.into.nat0.fast (x %. y)%u32 = Some (x %. d)%nat0_fast
   := U32.conversion.modulo.
 
-Definition coding_machine_all_delivers_u32_signed_bin_section
+Definition coding_machine_all_delivers_u32_bin_signed_section
   : forall (x : U32), U32.convert.from.b_signed (U32.convert.into.b_signed x) = x
   := U32.conversion.signed_bin.section.
 
@@ -1523,7 +1523,7 @@ Definition coding_machine_all_delivers_u32_w32_section
   : forall (x : U32), U32.convert.from.w32 (U32.convert.into.w32 x) = x
   := U32.conversion.w32.section.
 
-Theorem coding_machine_all_delivers_coercion_u32_to_bin0
+Theorem coding_machine_all_delivers_coercion_u32_to_nat0_fast
   : forall (x : U32),
       Nat0.Fast.add x x = Nat0.Fast.add (U32.convert.into.nat0.fast x) (U32.convert.into.nat0.fast x).
 Proof.
@@ -1678,7 +1678,7 @@ Definition coding_machine_all_delivers_i32_w32_section
   : forall (x : I32), I32.convert.from.w32 (I32.convert.into.w32 x) = x
   := I32.conversion.w32.section.
 
-Theorem coding_machine_all_delivers_coercion_i32_to_bin
+Theorem coding_machine_all_delivers_coercion_i32_to_nat_fast
   : forall (x : I32), Bin.Signed.negate x = Bin.Signed.negate (I32.convert.into.b_signed x).
 Proof.
   intro x.
@@ -1846,7 +1846,7 @@ Definition coding_machine_all_delivers_u64_modulo
       -> Option.map U64.convert.into.nat0.fast (x %. y)%u64 = Some (x %. d)%nat0_fast
   := U64.conversion.modulo.
 
-Definition coding_machine_all_delivers_u64_signed_bin_section
+Definition coding_machine_all_delivers_u64_bin_signed_section
   : forall (x : U64), U64.convert.from.b_signed (U64.convert.into.b_signed x) = x
   := U64.conversion.signed_bin.section.
 
@@ -1901,7 +1901,7 @@ Definition coding_machine_all_delivers_u64_w64_section
   : forall (x : U64), U64.convert.from.w64 (U64.convert.into.w64 x) = x
   := U64.conversion.w64.section.
 
-Theorem coding_machine_all_delivers_coercion_u64_to_bin0
+Theorem coding_machine_all_delivers_coercion_u64_to_nat0_fast
   : forall (x : U64),
       Nat0.Fast.add x x = Nat0.Fast.add (U64.convert.into.nat0.fast x) (U64.convert.into.nat0.fast x).
 Proof.
@@ -2060,7 +2060,7 @@ Definition coding_machine_all_delivers_i64_w64_section
   : forall (x : I64), I64.convert.from.w64 (I64.convert.into.w64 x) = x
   := I64.conversion.w64.section.
 
-Theorem coding_machine_all_delivers_coercion_i64_to_bin
+Theorem coding_machine_all_delivers_coercion_i64_to_nat_fast
   : forall (x : I64), Bin.Signed.negate x = Bin.Signed.negate (I64.convert.into.b_signed x).
 Proof.
   intro x.
