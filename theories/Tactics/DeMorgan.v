@@ -87,11 +87,11 @@ Ltac2 de_morgan_of (h : constr) : constr :=
   let t := Constr.type h in
   lazy_match! t with
   | ~ (?a \/ ?b) =>
-      constr:(Biconditional.forward.elimination (Negation.de_morgan.disjunction $a $b) $h)
+      constr:(Biconditional.forward.elimination (Negation.De.Morgan.disjunction $a $b) $h)
   | ~ (@Exists ?a ?p) =>
       let after := universal_negation a p in
       constr:(Biconditional.forward.elimination
-        (Negation.de_morgan.existential $a $p : ~ (@Exists $a $p) <-> $after) $h)
+        (Negation.De.Morgan.existential $a $p : ~ (@Exists $a $p) <-> $after) $h)
   | _ => de_morgan_refuse t
   end.
 
@@ -121,12 +121,12 @@ Ltac2 de_morgan_in_goal () :=
   lazy_match! goal with
   | [ |- ~ (?a \/ ?b) ] =>
       Control.refine (fun () =>
-        open_constr:(Biconditional.backward.elimination (Negation.de_morgan.disjunction $a $b)
+        open_constr:(Biconditional.backward.elimination (Negation.De.Morgan.disjunction $a $b)
           (_ : ~ $a /\ ~ $b)))
   | [ |- ~ (@Exists ?a ?p) ] =>
       let after := universal_negation a p in
       Control.refine (fun () =>
-        open_constr:(Biconditional.backward.elimination (Negation.de_morgan.existential $a $p)
+        open_constr:(Biconditional.backward.elimination (Negation.De.Morgan.existential $a $p)
           (_ : $after)))
   | [ |- ~ (_ /\ _) ] =>
       refuse (String.app "de morgan: a goal ~ (A /\ B) is left alone,"

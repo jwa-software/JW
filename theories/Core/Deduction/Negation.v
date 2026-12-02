@@ -20,12 +20,14 @@ Notation "~ A" := (Negation A)
 
 Module Negation. (* Negation *)
 
-Module de_morgan. (* de_morgan *)
+Module De. (* De *)
+
+Module Morgan. (* De.Morgan *)
 
 (* De Morgan: the negation of a disjunction is the conjunction of the
  * negations, in both directions.
  *)
-(* de_morgan.disjunction *)
+(* De.Morgan.disjunction *)
 Theorem disjunction
   : forall (A : Prop) (B : Prop), ~ (A \/ B) <-> ~ A /\ ~ B.
 Proof.
@@ -50,7 +52,7 @@ Qed.
  * [~ (A /\ B)] alone there is no telling which of [A] and [B] fails, so the
  * converse is not constructive.
  *)
-(* de_morgan.conjunction *)
+(* De.Morgan.conjunction *)
 Theorem conjunction
   : forall {A : Prop} {B : Prop}, ~ A \/ ~ B -> ~ (A /\ B).
 Proof.
@@ -67,7 +69,7 @@ Qed.
 (* De Morgan for [forsome], the disjunction over every [x]: no [x] satisfies
  * [P] exactly when each [x] fails it, in both directions.
  *)
-(* de_morgan.existential *)
+(* De.Morgan.existential *)
 Theorem existential
   : forall (A : Type) (P : A -> Prop), ~ (forsome (x : A), P x) <-> forall (x : A), ~ P x.
 Proof.
@@ -84,7 +86,9 @@ Proof.
     ipso (h x p).
 Qed.
 
-End de_morgan. (* de_morgan *)
+End Morgan. (* De.Morgan *)
+
+End De. (* De *)
 
 (* [left] and [right] say which side of the connective the second premise
  * speaks of, the first premise being the whole connective either way.

@@ -111,12 +111,14 @@ Proof.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module de_morgan. (* negation.de_morgan *)
+Module De. (* negation.De *)
 
-(* An equation both ways, where [Negation.de_morgan.conjunction] holds one way
- * only: a [Bool] is already decided.
+Module Morgan. (* negation.De.Morgan *)
+
+(* An equation both ways, where [Negation.De.Morgan.conjunction] holds one
+ * way only: a [Bool] is already decided.
  *)
-(* negation.de_morgan.conjunction *)
+(* negation.De.Morgan.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool), ! (b1 && b2) = ! b1 || ! b2.
 Proof.
@@ -124,7 +126,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* negation.de_morgan.disjunction *)
+(* negation.De.Morgan.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool), ! (b1 || b2) = ! b1 && ! b2.
 Proof.
@@ -132,7 +134,9 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End de_morgan. (* negation.de_morgan *)
+End Morgan. (* negation.De.Morgan *)
+
+End De. (* negation.De *)
 
 End negation. (* negation *)
 
