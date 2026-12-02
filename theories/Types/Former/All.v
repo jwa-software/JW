@@ -9,8 +9,8 @@
 
 From JW Require Export Core.All.
 
-(* The types and classes the formers name: [Bool] for their tests, and the
- * classes they are instances of.
+(* The types and classes the formers name, so that a file that imports this
+ * umbrella can write down what they take and return.
  *)
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Typeclass.Comparable.

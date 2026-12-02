@@ -300,11 +300,8 @@ Abbreviation Option := Option.T.
 
 Existing Instance Option.Option_comparable.
 
-(* [Some] and [None] stay reachable unprefixed. An abbreviation is the ctor
- * itself, so [Some a] still serves as a [match] pattern, the implicit [A]
- * survives, and both still print bare. It does not reserve the name: a
- * later file declaring its own [Some] rebinds this one, silently and with
- * no warning.
+(* [Some] and [None] stay reachable unprefixed, as patterns too. A later
+ * file declaring its own [Some] rebinds this one with no warning.
  *)
 Abbreviation None := Option.None.
 Abbreviation Some := Option.Some.

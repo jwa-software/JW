@@ -18,7 +18,6 @@ Module Assignment. (* Assignment *)
 Inductive T (K : Type) (V : Type) : Type :=
   | introduction : K -> V -> T K V.
 
-(* Both types are inferred from the key and the value. *)
 Arguments Assignment.introduction {K} {V} k v.
 
 Abbreviation Assignment := T.

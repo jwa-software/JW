@@ -20,8 +20,8 @@ Local Unset Elimination Schemes.
 (* Kleene's strong three-valued logic. *)
 Module Kleene3. (* Kleene3 *)
 
-(* The ctors in the truth order, from the greatest to the least: [and] takes
- * the lesser of its arguments and [or] the greater.
+(* The constructors in the truth order, from the greatest to the least:
+ * [and] takes the lesser of its arguments and [or] the greater.
  *)
 Inductive T : Type :=
   | true    : T
@@ -175,7 +175,7 @@ Abbreviation min := (Ordered.min compare).
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Abbreviation max := (Ordered.max compare).
 
-(* The strict truth order, [false < unknown < true]. [<t] in the bilattice literature. *)
+(* The strict truth order, [false < unknown < true]. *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -197,7 +197,7 @@ Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
 Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
   : jw_kleene3_scope.
 
-(* The truth order, [<=t] in the bilattice literature. *)
+(* The truth order, [false <= unknown <= true]. *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition TruthLessThanOrEqualTo := Closure.Reflexive TruthLessThan.
 
@@ -214,9 +214,8 @@ Notation "'(<)'" := TruthLessThan (only parsing)
 Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
   : jw_kleene3_scope.
 
-(* The information order, [<=i] in the bilattice literature and more often
- * written [<=k]: [unknown] lies below the two known values, which are not
- * comparable, so the order is not total.
+(* The information order: [unknown] lies below the two known values, which
+ * are not comparable, so the order is not total.
  *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
@@ -869,8 +868,8 @@ Proof.
   match &b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* A known [v] gives its decision, which [convert.from.bool] puts back; the other
- * way is [retraction].
+(* A known [v] gives its decision, which [convert.from.bool] puts back; the
+ * other way is [retraction].
  *)
 (* conversion.inversion *)
 Theorem inversion

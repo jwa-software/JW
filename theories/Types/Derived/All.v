@@ -9,10 +9,8 @@
 
 From JW Require Export Core.All.
 
-(* The classes and types the operations name: the algebraic classes their
- * laws take, the numbers that count a power, [List] for
- * [Power.n.replication], and [Bool] and [Comparable] for [Support.test],
- * with [Ordered], whose instance makes every ordered type comparable.
+(* The classes and types the operations name, so that a file that imports
+ * this umbrella can write down what they take and return.
  *)
 From JW Require Export Algebra.All.
 From JW Require Export Types.Base.Bool.
