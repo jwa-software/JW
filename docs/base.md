@@ -12,10 +12,10 @@ A base type is built from no other type: every constructor takes no argument, so
 | `Empty` | none | A type that cannot have an element, the unit of `Coproduct` |
 | `Unit` | `Unit.introduction` | A type with nothing to say, the unit of `Product` |
 | `Bool` | `true`, `false` | A truth value that a function computes |
-| `Comparison` | `Comparison.Lt`, `Comparison.Eq`, `Comparison.Gt` | The answer of a three-way comparison |
+| `Comparison` | `Comparison.Less`, `Comparison.Equal`, `Comparison.Greater` | The answer of a three-way comparison |
 | `Kleene3` | `Kleene3.true`, `Kleene3.unknown`, `Kleene3.false` | A truth value that may not be known yet |
 
-- **Each type lives in a module of its name.** The carrier is `Bool.T`, written `Bool` on both sides of the module, and the constructors stand behind the namespace: `Comparison.Lt`, `Kleene3.unknown`.
+- **Each type lives in a module of its name.** The carrier is `Bool.T`, written `Bool` on both sides of the module, and the constructors stand behind the namespace: `Comparison.Less`, `Kleene3.unknown`.
 - **Only `Bool` hands its constructors back bare.** `true` and `false` are `Bool.true` and `Bool.false`. Every other constructor is written with its type's prefix, so a bare `true` is the `Bool` one beside `Kleene3.true`.
 - **The notations are in a scope of their own.** `Bool` has `jw_bool_scope` under the key `%bool`, and `Kleene3` has `jw_kleene3_scope` under `%k3`. Neither is opened: write `(b1 && b2)%bool`, or open the scope.
 
@@ -53,8 +53,8 @@ A base type is built from no other type: every constructor takes no argument, so
 ## Comparison
 
 - **The problem.** Two `Bool` tests, `<` and `=`, take two runs to order two values, and a search tree or a sort needs all three answers at once.
-- **The type.** `Comparison` has `Comparison.Lt`, `Comparison.Eq` and `Comparison.Gt`, read as "the first argument is less than, equal to, or greater than the second". Every `compare` of the library returns one, as [Order](order.md) explains.
-- **`transpose` swaps the arguments.** `Comparison.transpose Comparison.Lt` is `Comparison.Gt`, and `Comparison.Eq` stays. `Comparison.transposition.involution` states that two swaps give the first answer back.
+- **The type.** `Comparison` has `Comparison.Less`, `Comparison.Equal` and `Comparison.Greater`, read as "the first argument is less than, equal to, or greater than the second". Every `compare` of the library returns one, as [Order](order.md) explains.
+- **`transpose` swaps the arguments.** `Comparison.transpose Comparison.Less` is `Comparison.Greater`, and `Comparison.Equal` stays. `Comparison.transposition.involution` states that two swaps give the first answer back.
 - **Induction.** `Comparison.induction P lt eq gt` proves `P c` for every `c` from the three cases.
 
 ---
