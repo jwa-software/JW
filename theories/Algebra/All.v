@@ -13,4 +13,6 @@ From JW Require Export Algebra.Idempotent.
 From JW Require Export Algebra.Magma.
 From JW Require Export Algebra.Monoid.
 From JW Require Export Algebra.Ring.
-From JW Require Export Algebra.Semigroup.
+From JW Require Export Algebra.Semi.Group.
+From JW Require Export Algebra.Semi.Ring.
+From JW Require Export Algebra.Tropical.

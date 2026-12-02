@@ -15,7 +15,9 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 ## What is extracted
 
-`extraction/Extract.v` extracts every module of `Types` and `Coding` that computes into one OCaml module, `JW`, in `JW.ml` and `JW.mli`:
+`extraction/Extract.v` extracts every module of `Types` and `Coding` that computes, and `Tropical` of `Algebra`, into one OCaml module, `JW`, in `JW.ml` and `JW.mli`:
+
+- the tropical semiring `Tropical.Semi.Ring`, with its `add` and `mul`;
 
 - the base types `Bool`, `Comparison`, `Empty`, `Unit` and `Kleene3`, with `Comparable`, `Coproduct`, `Option`, `Ordered`, `Power`, `Product`, `Result`, `Sigma` and `Support`;
 - the calendar types `Month`, `Weekday`, `Date` and `IsoWeekDate`, the proofs a `Date` and an `IsoWeekDate` carry erased;

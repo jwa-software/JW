@@ -6,7 +6,7 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Modular.
@@ -2250,13 +2250,13 @@ Existing Instance I8.I8_ordered.
 Instance I8_add_monoid
   : Monoid I8.add I8.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := I8.addition.associativity |}
+      {| Semi.Group.associativity := I8.addition.associativity |}
    ; Monoid.identity := I8.addition.identity |}.
 
 Instance I8_mul_monoid
   : Monoid I8.mul I8.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := I8.multiplication.associativity |}
+      {| Semi.Group.associativity := I8.multiplication.associativity |}
    ; Monoid.identity := I8.multiplication.identity |}.
 
 Instance I8_add_commutative

@@ -5,8 +5,9 @@
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Ring.
+From JW Require Import Algebra.Semi.Group.
+From JW Require Import Algebra.Semi.Ring.
+From JW Require Import Algebra.Tropical.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -4492,7 +4493,7 @@ Instance Nat0_less_than_well_founded
 Instance Nat0_add_monoid
   : Monoid Nat0.add Nat0.Zero := {|
     Monoid.semigroup :=
-      {| Semigroup.associativity := Nat0.addition.associativity |}
+      {| Semi.Group.associativity := Nat0.addition.associativity |}
   ; Monoid.identity := Nat0.addition.identity
   |}.
 
@@ -4504,7 +4505,7 @@ Instance Nat0_add_cancellative
 Instance Nat0_mul_monoid
   : Monoid Nat0.mul Nat.One := {|
     Monoid.semigroup := {|
-      Semigroup.associativity := Nat0.multiplication.associativity |}
+      Semi.Group.associativity := Nat0.multiplication.associativity |}
   ; Monoid.identity := Nat0.multiplication.identity |}.
 
 Instance Nat0_add_commutative
@@ -4523,13 +4524,13 @@ Instance Nat0_mul_commutative
   |}.
 
 Instance Nat0_min_semigroup
-  : Semigroup Nat0.min :=
-  {| Semigroup.associativity := Ordered.minimum.associativity |}.
+  : Semi.Group Nat0.min :=
+  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
 
 Instance Nat0_max_monoid
   : Monoid Nat0.max Nat0.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Ordered.maximum.associativity |}
+      {| Semi.Group.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Nat0.maximum.identity |}.
 
 Instance Nat0_min_commutative
@@ -4541,19 +4542,47 @@ Instance Nat0_max_commutative
   {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 Instance Nat0_semiring
-  : Ring.Semi Nat0.add Nat0.Zero Nat0.mul
+  : Semi.Ring Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Ring.Semi.abelian_monoid := Nat0_add_abelian_monoid
-   ; Ring.Semi.monoid         := Nat0_mul_monoid
-   ; Ring.Semi.distributivity := Nat0.multiplication.distributivity.over.addition
-   ; Ring.Semi.annihilation   := Nat0.multiplication.annihilation |}.
+  {| Semi.Ring.abelian_monoid := Nat0_add_abelian_monoid
+   ; Semi.Ring.monoid         := Nat0_mul_monoid
+   ; Semi.Ring.distributivity := Nat0.multiplication.distributivity.over.addition
+   ; Semi.Ring.annihilation   := Nat0.multiplication.annihilation |}.
 
-Instance Nat0_positive_semiring
-  : Ring.Semi.Positive Nat0.add Nat0.Zero Nat0.mul
+Instance Nat0_conical_semiring
+  : Semi.Ring.Conical Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Ring.Semi.Positive.semiring    := Nat0_semiring
-   ; Ring.Semi.Positive.conicality  := Nat0.addition.conicality
-   ; Ring.Semi.Positive.integrality := Nat0.multiplication.integrality |}.
+  {| Semi.Ring.Conical.semiring   := Nat0_semiring
+   ; Semi.Ring.Conical.conicality := Nat0.addition.conicality |}.
+
+Instance Nat0_integral_semiring
+  : Semi.Ring.Integral Nat0.add Nat0.Zero Nat0.mul
+      Nat.One :=
+  {| Semi.Ring.Integral.semiring    := Nat0_semiring
+   ; Semi.Ring.Integral.integrality := Nat0.multiplication.integrality |}.
+
+(* The tropical semiring on [Nat0]: [min] as its sum, [+] as its product,
+ * [Infinity] as its zero and [Finite 0] as its one.
+ *)
+Instance Nat0_tropical_semiring
+  : Semi.Ring (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
+  Tropical_Semi_Ring_semiring Nat0.minimum.left.distributivity.addition.
+
+Instance Nat0_tropical_idempotent_semiring
+  : Semi.Ring.Idempotent (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
+  Tropical_Semi_Ring_idempotent_semiring Nat0.minimum.left.distributivity.addition.
+
+Instance Nat0_tropical_conical_semiring
+  : Semi.Ring.Conical (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
+  Tropical_Semi_Ring_conical_semiring Nat0.minimum.left.distributivity.addition.
+
+Instance Nat0_tropical_integral_semiring
+  : Semi.Ring.Integral (Tropical.Semi.Ring.add Nat0.min) Tropical.Semi.Ring.Infinity
+      (Tropical.Semi.Ring.mul Nat0.add) (Tropical.Semi.Ring.Finite Nat0.Zero) :=
+  Tropical_Semi_Ring_integral_semiring Nat0.minimum.left.distributivity.addition.
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=

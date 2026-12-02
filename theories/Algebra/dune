@@ -4,6 +4,8 @@
 ; The full dependency closure is listed, not only the direct dependencies,
 ; so the position of this layer in the stack can be read off this file.
 
+(include_subdirs qualified)
+
 (rocq.theory
  (name JW.Algebra)
  (package rocq-jw)

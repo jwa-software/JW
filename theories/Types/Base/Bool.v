@@ -7,7 +7,8 @@ From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
+From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
 
 Local Unset Elimination Schemes.
@@ -459,19 +460,19 @@ Export (notations) Bool.
 Instance Bool_and_monoid
   : Monoid Bool.and true :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Bool.conjunction.associativity |}
+      {| Semi.Group.associativity := Bool.conjunction.associativity |}
    ; Monoid.identity       := Bool.conjunction.identity |}.
 
 Instance Bool_or_monoid
   : Monoid Bool.or false :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Bool.disjunction.associativity |}
+      {| Semi.Group.associativity := Bool.disjunction.associativity |}
    ; Monoid.identity       := Bool.disjunction.identity |}.
 
 Instance Bool_xor_monoid
   : Monoid Bool.xor false :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Bool.sejunction.associativity |}
+      {| Semi.Group.associativity := Bool.sejunction.associativity |}
    ; Monoid.identity       := Bool.sejunction.identity |}.
 
 Instance Bool_and_commutative
@@ -514,21 +515,25 @@ Instance Bool_ring
  * product [and].
  *)
 Instance Bool_or_and_semiring
-  : Ring.Semi Bool.or false Bool.and true :=
-  {| Ring.Semi.abelian_monoid :=
+  : Semi.Ring Bool.or false Bool.and true :=
+  {| Semi.Ring.abelian_monoid :=
       {| Monoid.Abelian.monoid      := Bool_or_monoid
        ; Monoid.Abelian.commutative := Bool_or_commutative |}
-   ; Ring.Semi.monoid         := Bool_and_monoid
-   ; Ring.Semi.distributivity := Bool.conjunction.distributivity.over.disjunction
-   ; Ring.Semi.annihilation   := Bool.conjunction.annihilation |}.
+   ; Semi.Ring.monoid         := Bool_and_monoid
+   ; Semi.Ring.distributivity := Bool.conjunction.distributivity.over.disjunction
+   ; Semi.Ring.annihilation   := Bool.conjunction.annihilation |}.
 
-Instance Bool_or_and_positive_semiring
-  : Ring.Semi.Positive Bool.or false Bool.and true :=
-  {| Ring.Semi.Positive.semiring    := Bool_or_and_semiring
-   ; Ring.Semi.Positive.conicality  := Bool.disjunction.conicality
-   ; Ring.Semi.Positive.integrality := Bool.conjunction.integrality |}.
+Instance Bool_or_and_conical_semiring
+  : Semi.Ring.Conical Bool.or false Bool.and true :=
+  {| Semi.Ring.Conical.semiring   := Bool_or_and_semiring
+   ; Semi.Ring.Conical.conicality := Bool.disjunction.conicality |}.
+
+Instance Bool_or_and_integral_semiring
+  : Semi.Ring.Integral Bool.or false Bool.and true :=
+  {| Semi.Ring.Integral.semiring    := Bool_or_and_semiring
+   ; Semi.Ring.Integral.integrality := Bool.conjunction.integrality |}.
 
 Instance Bool_or_and_idempotent_semiring
-  : Ring.Semi.Idempotent Bool.or false Bool.and true :=
-  {| Ring.Semi.Idempotent.semiring   := Bool_or_and_semiring
-   ; Ring.Semi.Idempotent.idempotent := Bool_or_idempotent |}.
+  : Semi.Ring.Idempotent Bool.or false Bool.and true :=
+  {| Semi.Ring.Idempotent.semiring   := Bool_or_and_semiring
+   ; Semi.Ring.Idempotent.idempotent := Bool_or_idempotent |}.

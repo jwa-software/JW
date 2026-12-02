@@ -7,7 +7,7 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -2247,7 +2247,7 @@ Instance Rational_ordered
 
 Instance Rational_add_monoid : Monoid Rational.add Rational.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Rational.addition.associativity |}
+      {| Semi.Group.associativity := Rational.addition.associativity |}
    ; Monoid.identity := Rational.addition.identity |}.
 
 Instance Rational_add_commutative : Commutative Rational.add :=
@@ -2255,7 +2255,7 @@ Instance Rational_add_commutative : Commutative Rational.add :=
 
 Instance Rational_mul_monoid : Monoid Rational.mul Rational.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Rational.multiplication.associativity |}
+      {| Semi.Group.associativity := Rational.multiplication.associativity |}
    ; Monoid.identity := Rational.multiplication.identity |}.
 
 Instance Rational_mul_commutative : Commutative Rational.mul :=

@@ -7,8 +7,8 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Ring.
+From JW Require Import Algebra.Semi.Group.
+From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induced.
@@ -4016,7 +4016,7 @@ Instance Bin0_less_than_well_founded
 Instance Bin0_add_monoid
   : Monoid Bin0.add Bin0.Zero := {|
     Monoid.semigroup :=
-      {| Semigroup.associativity := Bin0.addition.associativity |}
+      {| Semi.Group.associativity := Bin0.addition.associativity |}
   ; Monoid.identity := Bin0.addition.identity
   |}.
 
@@ -4028,7 +4028,7 @@ Instance Bin0_add_cancellative
 Instance Bin0_mul_monoid
   : Monoid Bin0.mul Bin.One := {|
     Monoid.semigroup := {|
-      Semigroup.associativity := Bin0.multiplication.associativity |}
+      Semi.Group.associativity := Bin0.multiplication.associativity |}
   ; Monoid.identity := Bin0.multiplication.identity |}.
 
 Instance Bin0_add_commutative
@@ -4047,13 +4047,13 @@ Instance Bin0_mul_commutative
   |}.
 
 Instance Bin0_min_semigroup
-  : Semigroup Bin0.min :=
-  {| Semigroup.associativity := Ordered.minimum.associativity |}.
+  : Semi.Group Bin0.min :=
+  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
 
 Instance Bin0_max_monoid
   : Monoid Bin0.max Bin0.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Ordered.maximum.associativity |}
+      {| Semi.Group.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Bin0.maximum.identity |}.
 
 Instance Bin0_min_commutative
@@ -4065,38 +4065,43 @@ Instance Bin0_max_commutative
   {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 Instance Bin0_semiring
-  : Ring.Semi Bin0.add Bin0.Zero Bin0.mul
+  : Semi.Ring Bin0.add Bin0.Zero Bin0.mul
       Bin.One :=
-  {| Ring.Semi.abelian_monoid := Bin0_add_abelian_monoid
-   ; Ring.Semi.monoid         := Bin0_mul_monoid
-   ; Ring.Semi.distributivity := Bin0.multiplication.distributivity.over.addition
-   ; Ring.Semi.annihilation   := Bin0.multiplication.annihilation |}.
+  {| Semi.Ring.abelian_monoid := Bin0_add_abelian_monoid
+   ; Semi.Ring.monoid         := Bin0_mul_monoid
+   ; Semi.Ring.distributivity := Bin0.multiplication.distributivity.over.addition
+   ; Semi.Ring.annihilation   := Bin0.multiplication.annihilation |}.
 
-Instance Bin0_positive_semiring
-  : Ring.Semi.Positive Bin0.add Bin0.Zero Bin0.mul
+Instance Bin0_conical_semiring
+  : Semi.Ring.Conical Bin0.add Bin0.Zero Bin0.mul
       Bin.One :=
-  {| Ring.Semi.Positive.semiring    := Bin0_semiring
-   ; Ring.Semi.Positive.conicality  := Bin0.addition.conicality
-   ; Ring.Semi.Positive.integrality := Bin0.multiplication.integrality |}.
+  {| Semi.Ring.Conical.semiring   := Bin0_semiring
+   ; Semi.Ring.Conical.conicality := Bin0.addition.conicality |}.
+
+Instance Bin0_integral_semiring
+  : Semi.Ring.Integral Bin0.add Bin0.Zero Bin0.mul
+      Bin.One :=
+  {| Semi.Ring.Integral.semiring    := Bin0_semiring
+   ; Semi.Ring.Integral.integrality := Bin0.multiplication.integrality |}.
 
 (* The bitwise operators, as [Bool] declares them. [&&] is a semigroup and no
  * more: [0] annihilates it, and its identity would need every bit set, which
  * no number of this type has. So there is no [Ring] here as [Bool] has.
  *)
 Instance Bin0_and_semigroup
-  : Semigroup Bin0.and :=
-  {| Semigroup.associativity := Bin0.conjunction.associativity |}.
+  : Semi.Group Bin0.and :=
+  {| Semi.Group.associativity := Bin0.conjunction.associativity |}.
 
 Instance Bin0_or_monoid
   : Monoid Bin0.or Bin0.Zero :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Bin0.disjunction.associativity |}
+      {| Semi.Group.associativity := Bin0.disjunction.associativity |}
    ; Monoid.identity       := Bin0.disjunction.identity |}.
 
 Instance Bin0_xor_monoid
   : Monoid Bin0.xor Bin0.Zero :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Bin0.sejunction.associativity |}
+      {| Semi.Group.associativity := Bin0.sejunction.associativity |}
    ; Monoid.identity       := Bin0.sejunction.identity |}.
 
 Instance Bin0_and_commutative

@@ -5,7 +5,7 @@
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 
 Module Group. (* Group *)
@@ -34,7 +34,7 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | i _ end.
-  leibniz <- (Semigroup.associativity (&inv &x) &x &y), &l, &i in |- *.
+  leibniz <- (Semi.Group.associativity (&inv &x) &x &y), &l, &i in |- *.
   quod idem est.
 Qed.
 
@@ -47,7 +47,7 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | i _ end.
-  leibniz <- (Semigroup.associativity &x (&inv &x) &y), &r, &i in |- *.
+  leibniz <- (Semi.Group.associativity &x (&inv &x) &y), &r, &i in |- *.
   quod idem est.
 Qed.
 
@@ -64,7 +64,7 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | _ r end.
   match (Monoid.identity &y) with | _ i end.
-  leibniz (Semigroup.associativity &y &x (&inv &x)), &r, &i in |- *.
+  leibniz (Semi.Group.associativity &y &x (&inv &x)), &r, &i in |- *.
   quod idem est.
 Qed.
 
@@ -77,7 +77,7 @@ Proof.
   intros A op e inv G x y.
   match (inverse &x) with | l _ end.
   match (Monoid.identity &y) with | _ i end.
-  leibniz (Semigroup.associativity &y (&inv &x) &x), &l, &i in |- *.
+  leibniz (Semi.Group.associativity &y (&inv &x) &x), &l, &i in |- *.
   quod idem est.
 Qed.
 
@@ -195,7 +195,7 @@ Proof.
     match (inverse &y) with | _ r end.
     match (Monoid.identity (&inv &x)) with | i _ end.
     match (inverse &x) with | _ s end.
-    leibniz (Semigroup.reassociation &x &y (&inv &y) (&inv &x)), &r, &i, &s in |- *.
+    leibniz (Semi.Group.reassociation &x &y (&inv &y) (&inv &x)), &r, &i, &s in |- *.
     quod idem est.
   }
   ipso (Identity.symmetry (inversion.uniqueness.right &product)).

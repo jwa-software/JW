@@ -7,7 +7,7 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -2574,7 +2574,7 @@ Instance Integer_ordered
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Integer.addition.associativity |}
+      {| Semi.Group.associativity := Integer.addition.associativity |}
    ; Monoid.identity := Integer.addition.identity |}.
 
 Instance Integer_add_commutative : Commutative Integer.add :=
@@ -2582,7 +2582,7 @@ Instance Integer_add_commutative : Commutative Integer.add :=
 
 Instance Integer_mul_monoid : Monoid Integer.mul Nat.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Integer.multiplication.associativity |}
+      {| Semi.Group.associativity := Integer.multiplication.associativity |}
    ; Monoid.identity := Integer.multiplication.identity |}.
 
 Instance Integer_mul_commutative : Commutative Integer.mul :=

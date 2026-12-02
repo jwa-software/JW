@@ -7,7 +7,7 @@ From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -1213,19 +1213,19 @@ Bind Scope jw_bit_scope with Bit.T.
 Instance Bit_and_monoid
   : Monoid Bit.and 1%bit :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Bit.conjunction.associativity |}
+      {| Semi.Group.associativity := Bit.conjunction.associativity |}
    ; Monoid.identity := Bit.conjunction.identity |}.
 
 Instance Bit_or_monoid
   : Monoid Bit.or 0%bit :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Bit.disjunction.associativity |}
+      {| Semi.Group.associativity := Bit.disjunction.associativity |}
    ; Monoid.identity := Bit.disjunction.identity |}.
 
 Instance Bit_xor_monoid
   : Monoid Bit.xor 0%bit :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Bit.sejunction.associativity |}
+      {| Semi.Group.associativity := Bit.sejunction.associativity |}
    ; Monoid.identity := Bit.sejunction.identity |}.
 
 Instance Bit_and_commutative

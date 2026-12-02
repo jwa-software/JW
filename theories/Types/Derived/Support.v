@@ -3,7 +3,7 @@
  *)
 
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
+From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
@@ -75,11 +75,12 @@ Qed.
 (* Support.test.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {P : Ring.Semi.Positive add zero mul one} {C : Comparable A},
+      {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
+      {C : Comparable A},
       ~ (one = zero)
-      -> Ring.Semi.Homomorphism add zero mul one Bool.or false Bool.and true (test zero).
+      -> Semi.Ring.Homomorphism add zero mul one Bool.or false Bool.and true (test zero).
 Proof.
-  intros A add zero mul one P C h.
+  intros A add zero mul one N D C h.
   divide et impera.
   - divide et impera.
     + intros x y.
@@ -87,7 +88,7 @@ Proof.
       * lemma n : ~ (&add &x &y = &zero).
         {
           intro e.
-          match (Ring.Semi.Positive.conicality &x &y &e) with | hx _ end.
+          match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
           let proof nx := modus aequans (test.reflection &zero &x), &cx.
           ex (&nx &hx) quodlibet.
         }
@@ -95,7 +96,7 @@ Proof.
       * lemma n : ~ (&add &x &y = &zero).
         {
           intro e.
-          match (Ring.Semi.Positive.conicality &x &y &e) with | hx _ end.
+          match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
           let proof nx := modus aequans (test.reflection &zero &x), &cx.
           ex (&nx &hx) quodlibet.
         }
@@ -103,7 +104,7 @@ Proof.
       * lemma n : ~ (&add &x &y = &zero).
         {
           intro e.
-          match (Ring.Semi.Positive.conicality &x &y &e) with | _ hy end.
+          match (Semi.Ring.Conical.conicality &x &y &e) with | _ hy end.
           let proof ny := modus aequans (test.reflection &zero &y), &cy.
           ex (&ny &hy) quodlibet.
         }
@@ -126,7 +127,7 @@ Proof.
           intro e.
           let proof nx := modus aequans (test.reflection &zero &x), &cx.
           let proof ny := modus aequans (test.reflection &zero &y), &cy.
-          match (Ring.Semi.Positive.integrality &x &y &e) with | hx | hy end.
+          match (Semi.Ring.Integral.integrality &x &y &e) with | hx | hy end.
           - ex (&nx &hx) quodlibet.
           - ex (&ny &hy) quodlibet.
         }
@@ -135,7 +136,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zy in |- *.
-          match (Ring.Semi.annihilation &x) with | _ r end.
+          match (Semi.Ring.annihilation &x) with | _ r end.
           ipso &r.
         }
         ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
@@ -143,7 +144,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
-          match (Ring.Semi.annihilation &y) with | l _ end.
+          match (Semi.Ring.annihilation &y) with | l _ end.
           ipso &l.
         }
         ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
@@ -151,7 +152,7 @@ Proof.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
-          match (Ring.Semi.annihilation &y) with | l _ end.
+          match (Semi.Ring.annihilation &y) with | l _ end.
           ipso &l.
         }
         ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
@@ -191,7 +192,7 @@ Module indicator. (* Support.indicator *)
 (* Support.indicator.specification *)
 Theorem specification
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Ring.Semi add zero mul one} {C : Comparable A}
+      {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       indicator zero one x = zero <-> x = zero.
 Proof.
@@ -203,7 +204,7 @@ Proof.
     divide et impera.
     + intro e.
       match (Monoid.identity (op := &mul) &x) with | _ r end.
-      match (Ring.Semi.annihilation &x) with | _ a end.
+      match (Semi.Ring.annihilation &x) with | _ a end.
       leibniz &e in &r.
       leibniz &a in &r.
       ipso (Identity.symmetry &r).
@@ -224,7 +225,7 @@ Qed.
 (* Support.indicator.idempotence *)
 Theorem idempotence
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Ring.Semi add zero mul one} {C : Comparable A}
+      {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       indicator zero one (indicator zero one x) = indicator zero one x
       /\ mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
@@ -258,14 +259,14 @@ Proof.
       let proof t := modus aequans (test.refutation &zero &zero), (Identity.reflexivity &zero).
       leibniz &t in |- *.
       ipso (Identity.reflexivity &zero).
-    + match (Ring.Semi.annihilation &zero) with | l _ end.
+    + match (Semi.Ring.annihilation &zero) with | l _ end.
       ipso &l.
 Qed.
 
 (* Support.indicator.complementarity *)
 Theorem complementarity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
-      {S : Ring.Semi add zero mul one} {C : Comparable A}
+      {S : Semi.Ring add zero mul one} {C : Comparable A}
       (x : A),
       add (indicator zero one x) (complement.indicator zero one x) = one
       /\ mul (indicator zero one x) (complement.indicator zero one x) = zero.
@@ -276,12 +277,12 @@ Proof.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | _ r end.
       ipso &r.
-    + match (Ring.Semi.annihilation &one) with | _ r end.
+    + match (Semi.Ring.annihilation &one) with | _ r end.
       ipso &r.
   - divide et impera.
     + match (Monoid.identity (op := &add) &one) with | l _ end.
       ipso &l.
-    + match (Ring.Semi.annihilation &one) with | l _ end.
+    + match (Semi.Ring.annihilation &one) with | l _ end.
       ipso &l.
 Qed.
 

@@ -6,7 +6,7 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Word.W64.
@@ -2120,13 +2120,13 @@ Existing Instance U64.U64_ordered.
 Instance U64_add_monoid
   : Monoid U64.add U64.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := U64.addition.associativity |}
+      {| Semi.Group.associativity := U64.addition.associativity |}
    ; Monoid.identity := U64.addition.identity |}.
 
 Instance U64_mul_monoid
   : Monoid U64.mul U64.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := U64.multiplication.associativity |}
+      {| Semi.Group.associativity := U64.multiplication.associativity |}
    ; Monoid.identity := U64.multiplication.identity |}.
 
 Instance U64_add_commutative

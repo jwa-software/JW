@@ -4,7 +4,7 @@
 
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -314,8 +314,8 @@ Module direct. (* direct *)
 Theorem associativity
   : forall {A : Type} {B : Type}
       {f1 : A -> A -> A} {f2 : B -> B -> B},
-      Semigroup f1 ->
-      Semigroup f2 ->
+      Semi.Group f1 ->
+      Semi.Group f2 ->
       forall (p1 : Product A B) (p2 : Product A B) (p3 : Product A B),
         direct_product f1 f2 (direct_product f1 f2 p1 p2) p3
       = direct_product f1 f2 p1 (direct_product f1 f2 p2 p3).
@@ -325,8 +325,8 @@ Proof.
   match p2 with | a2 b2 end.
   match p3 with | a3 b3 end.
   simpl in |- *.
-  leibniz (Semigroup.associativity a1 a2 a3) in |- *.
-  leibniz (Semigroup.associativity b1 b2 b3) in |- *.
+  leibniz (Semi.Group.associativity a1 a2 a3) in |- *.
+  leibniz (Semi.Group.associativity b1 b2 b3) in |- *.
   quod idem est.
 Qed.
 
@@ -518,14 +518,14 @@ Instance Product_functor
 Instance Product_semigroup
   : forall (A : Type) (opA : A -> A -> A)
       (B : Type) (opB : B -> B -> B),
-      Semigroup opA ->
-      Semigroup opB ->
-      Semigroup (Product.direct_product opA opB) :=
+      Semi.Group opA ->
+      Semi.Group opB ->
+      Semi.Group (Product.direct_product opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
     (B : Type) (opB : B -> B -> B)
-    (SA : Semigroup opA)
-    (SB : Semigroup opB) .
-    ({| Semigroup.associativity :=
+    (SA : Semi.Group opA)
+    (SB : Semi.Group opB) .
+    ({| Semi.Group.associativity :=
         Product.direct.associativity SA SB |}).
 
 Instance Product_monoid

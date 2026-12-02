@@ -6,7 +6,7 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Modular.
@@ -2760,13 +2760,13 @@ Existing Instance I32.I32_ordered.
 Instance I32_add_monoid
   : Monoid I32.add I32.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := I32.addition.associativity |}
+      {| Semi.Group.associativity := I32.addition.associativity |}
    ; Monoid.identity := I32.addition.identity |}.
 
 Instance I32_mul_monoid
   : Monoid I32.mul I32.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := I32.multiplication.associativity |}
+      {| Semi.Group.associativity := I32.multiplication.associativity |}
    ; Monoid.identity := I32.multiplication.identity |}.
 
 Instance I32_add_commutative

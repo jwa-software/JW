@@ -4,8 +4,8 @@
 
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Ring.
+From JW Require Import Algebra.Semi.Group.
+From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -4331,7 +4331,7 @@ Proof.
   - intro a.
     simpl in |- *.
     leibniz (&IH (&plus &a (&g &x))) in |- *.
-    ipso (Semigroup.associativity &a (&g &x) (summation &plus &zero &g &l')).
+    ipso (Semi.Group.associativity &a (&g &x) (summation &plus &zero &g &l')).
 Qed.
 
 (* summation.vanishing *)
@@ -4374,34 +4374,34 @@ Module homogeneity. (* summation.homogeneity *)
 (* summation.homogeneity.left *)
 Theorem left
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (c : A) (g : X -> A) (l : List X),
+      {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : List X),
       summation plus zero (fun (x : X) . times c (g x)) l = times c (summation plus zero g l).
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Ring.Semi.annihilation &c) with | _ r end.
+    match (Semi.Ring.annihilation &c) with | _ r end.
     ipso (Identity.symmetry &r).
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Ring.Semi.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
+    match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
     ipso (Identity.symmetry &d).
 Qed.
 
 (* summation.homogeneity.right *)
 Theorem right
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (c : A) (g : X -> A) (l : List X),
+      {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : List X),
       summation plus zero (fun (x : X) . times (g x) c) l = times (summation plus zero g l) c.
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Ring.Semi.annihilation &c) with | a _ end.
+    match (Semi.Ring.annihilation &c) with | a _ end.
     ipso (Identity.symmetry &a).
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Ring.Semi.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
+    match (Semi.Ring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
     ipso (Identity.symmetry &d).
 Qed.
 
@@ -5288,7 +5288,7 @@ Instance List_concat_monoid
   : forall {A : Type}, Monoid (@List.concat A) List.Nil :=
   fun (A : Type) .
     ({| Monoid.semigroup :=
-          {| Semigroup.associativity := @List.concatenation.associativity A |}
+          {| Semi.Group.associativity := @List.concatenation.associativity A |}
       ; Monoid.identity := @List.concatenation.identity A |}).
 
 Instance List_functor
@@ -5318,9 +5318,9 @@ Instance List_container
  * non-empty list.
  *)
 Instance List_Plus_concat_semigroup
-  : forall {A : Type}, Semigroup (@List.Plus.concat A) :=
+  : forall {A : Type}, Semi.Group (@List.Plus.concat A) :=
   fun (A : Type) .
-    ({| Semigroup.associativity := @List.Plus.concatenation.associativity A |}).
+    ({| Semi.Group.associativity := @List.Plus.concatenation.associativity A |}).
 
 Instance List_Plus_functor
   : Functor List.Plus :=
