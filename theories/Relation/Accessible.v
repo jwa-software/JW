@@ -4,20 +4,14 @@
 
 From JW Require Import Core.All.
 From JW Require Import Dialect.Simpl.
-From JW Require Import Relation.Descent.
+From JW Require Import Relation.Induction.
 From JW Require Import Tactics.Modus.
 
 Local Unset Elimination Schemes.
 
 Module Accessible. (* Accessible *)
 
-(* [R] points downwards throughout this file: its first argument is the
- * lower one, so [R y x] says that [y] is below [x]. [Accessible R x] holds
- * when every [y] below [x] is accessible, which under "is less than" makes
- * every number accessible, the smallest for free and the rest standing on
- * it. The proof is what a recursion descends on, since the proof for [y]
- * sits inside the proof for [x].
- *)
+(* [x] is accessible when every [y] with [R y x] is accessible. *)
 Inductive T {A : Type} (R : A -> A -> Prop) (x : A) : Prop :=
   | introduction
     : (forall (y : A), R y x -> T R y) -> T R x.
@@ -27,9 +21,7 @@ Arguments Accessible.introduction {A} {R} {x} descend.
 
 Abbreviation Accessible := T.
 
-(* [a] says [x] is accessible and [r] says [y] is below [x], so [y] is
- * accessible.
- *)
+(* If [x] is accessible and [R y x], then [y] is accessible. *)
 (* [forall {A : Type} {R : A -> A -> Prop} {x : A} {y : A},
  *    Accessible R x -> R y x -> Accessible R y]
  *)
@@ -40,13 +32,13 @@ Definition descend :=
     | Accessible.introduction step => step y r
     end.
 
-(* This is where the recursion happens. *)
+(* The function that [step] defines on the accessible points. *)
 (* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type},
- * Descent.Step R P -> (forall (x : A), Accessible R x -> P x)]
+ * Induction.Step R P -> (forall (x : A), Accessible R x -> P x)]
  *)
 Fixpoint recursion
   {A : Type} {R : A -> A -> Prop} {P : A -> Type}
-  (step : Descent.Step R P)
+  (step : Induction.Step R P)
   (x : A)
   (a : Accessible R x)
   {struct a}
@@ -58,7 +50,7 @@ Module recursion. (* recursion *)
 (* recursion.unfolding *)
 Theorem unfolding
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type}
-      (step : Descent.Step R P)
+      (step : Induction.Step R P)
       (x : A)
       (a : Accessible R x),
       recursion step x a
@@ -67,7 +59,7 @@ Proof.
   (* [A : Type]
    * [R : A -> A -> Prop]
    * [P : A -> Type]
-   * [step : Descent.Step R P]
+   * [step : Induction.Step R P]
    * [x : A]
    * [a : Accessible R x]
    * :
@@ -95,16 +87,16 @@ Qed.
 
 (* recursion.independence *)
 Theorem independence
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Descent.Step R P},
-      Descent.Extensional step ->
+  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Induction.Step R P},
+      Induction.Step.Extensional step ->
       forall (x : A) (a : Accessible R x) (b : Accessible R x),
       recursion step x a = recursion step x b.
 Proof.
   (* [A : Type]
    * [R : A -> A -> Prop]
    * [_P : A -> Type]
-   * [step : Descent.Step R _P]
-   * [extensional : Descent.Extensional step]
+   * [step : Induction.Step R _P]
+   * [extensional : Induction.Step.Extensional step]
    * [x : A]
    * [a : Accessible R x]
    * [b : Accessible R x]
@@ -122,25 +114,25 @@ Proof.
               recursion step x a = recursion step x b.
 
   (* The context gains
-   * [recursor : Descent.Step R P -> forall (x : A), Accessible R x -> P x]
+   * [recursor : Induction.Step R P -> forall (x : A), Accessible R x -> P x]
    *)
   let proof recursor := recursion (R := R) (P := P).
 
   (* [at 2] is the occurrence of [P] in the conclusion; the one in the
    * premise stays folded.
-   * [recursor : Descent.Step R P ->
+   * [recursor : Induction.Step R P ->
    *             forall (x : A), Accessible R x ->
    *             forall (a : Accessible R x) (b : Accessible R x),
    *               recursion step x a = recursion step x b]
    *)
   simpl &P at 2 in recursor.
 
-  lemma descent : Descent.Step R &P.
+  lemma descent : Induction.Step R &P.
   {
     rm a b x.
 
     (* [|- forall (x : A), (forall (y : A), R y x -> P y) -> P x] *)
-    simpl Descent.Step in |- *.
+    simpl Induction.Step in |- *.
 
     (* [x : A]
      * [recurse : forall (y : A), R y x -> P y]

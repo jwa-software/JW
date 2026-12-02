@@ -13,9 +13,9 @@ From JW Require Import Algebra.Semigroup.
 From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
 From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Descent.
 From JW Require Import Relation.Induced.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.Induction.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -2249,7 +2249,7 @@ Theorem wellfoundedness : forall (n : Bin0), Accessible (<) n.
 Proof.
   intro n.
   lemma descent
-    : Descent.Step (Induced Nat0.LessThan convert.into.nat0)
+    : Induction.Step (Induced Nat0.LessThan convert.into.nat0)
         (fun (x : Bin0) . Accessible (<) x).
   {
     intros x recurse.
@@ -2258,7 +2258,7 @@ Proof.
               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &n
-          (@WellFounded.accessibility _ _ (WellFounded.induced Nat0.LessThan convert.into.nat0 _) &n)).
+          (@WF.accessibility _ _ (WF.induced Nat0.LessThan convert.into.nat0 _) &n)).
 Defined.
 
 End strict. (* order.strict *)
@@ -4015,8 +4015,8 @@ Add Printing Coercion Bin0.Positive.
 Existing Instance Bin0.Bin0_ordered.
 
 Instance Bin0_less_than_well_founded
-  : WellFounded (<)%b0 :=
-  {| WellFounded.accessibility := Bin0.order.strict.wellfoundedness |}.
+  : WF (<)%b0 :=
+  {| WF.accessibility := Bin0.order.strict.wellfoundedness |}.
 
 Instance Bin0_add_monoid
   : Monoid Bin0.add Bin0.Zero := {|

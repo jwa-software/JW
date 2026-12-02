@@ -13,7 +13,7 @@ From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Induced.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -2109,8 +2109,8 @@ Add Printing Coercion SignedBin.convert.from.b0.
  * way over [Nat0].
  *)
 Instance SignedBin_magnitude_well_founded
-  : WellFounded (Induced (<)%b0 SignedBin.abs) :=
-  WellFounded.induced (<)%b0 SignedBin.abs
+  : WF (Induced (<)%b0 SignedBin.abs) :=
+  WF.induced (<)%b0 SignedBin.abs
     Bin0_less_than_well_founded.
 
 Instance SignedBin_ordered

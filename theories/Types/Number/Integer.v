@@ -13,7 +13,7 @@ From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Induced.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -2569,8 +2569,8 @@ Add Printing Coercion Integer.Positive.
 Add Printing Coercion Integer.convert.from.nat0.
 
 Instance Integer_magnitude_well_founded
-  : WellFounded (Induced (<)%n0 Integer.abs) :=
-  WellFounded.induced (<)%n0 Integer.abs
+  : WF (Induced (<)%n0 Integer.abs) :=
+  WF.induced (<)%n0 Integer.abs
     Nat0_less_than_well_founded.
 
 Instance Integer_ordered

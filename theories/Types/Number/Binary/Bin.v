@@ -8,9 +8,9 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Descent.
 From JW Require Import Relation.Induced.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.Induction.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -1494,7 +1494,7 @@ Theorem wellfoundedness : forall (b : Bin), Accessible (<) b.
 Proof.
   intro b.
   lemma descent
-    : Descent.Step (Induced Nat.LessThan convert.into.nat) (fun (x : Bin) . Accessible (<) x).
+    : Induction.Step (Induced Nat.LessThan convert.into.nat) (fun (x : Bin) . Accessible (<) x).
   {
     intros x recurse.
     ipso (Accessible.introduction
@@ -1502,7 +1502,7 @@ Proof.
               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &b
-          (@WellFounded.accessibility _ _ (WellFounded.induced Nat.LessThan convert.into.nat _) &b)).
+          (@WF.accessibility _ _ (WF.induced Nat.LessThan convert.into.nat _) &b)).
 Defined.
 
 End strict. (* order.strict *)
@@ -1675,8 +1675,8 @@ Number Notation Bin.T Bin.convert.from.numeral Bin.convert.into.numeral
   : jw_bin_scope.
 
 Instance Bin_less_than_well_founded
-  : WellFounded (<)%b :=
-  {| WellFounded.accessibility := Bin.order.strict.wellfoundedness |}.
+  : WF (<)%b :=
+  {| WF.accessibility := Bin.order.strict.wellfoundedness |}.
 
 Instance Bin_ordered
   : Ordered Bin.compare (<)%b :=

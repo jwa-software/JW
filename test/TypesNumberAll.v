@@ -21,11 +21,11 @@ Definition types_number_all_delivers_operations
 Definition types_number_all_delivers_well_founded
   : forall (m : Nat) (n : Nat0) (x : Integer),
       Accessible Nat.LessThan m
-  := fun (m : Nat) (n : Nat0) (x : Integer) . WellFounded.accessibility m.
+  := fun (m : Nat) (n : Nat0) (x : Integer) . WF.accessibility m.
 
 Definition types_number_all_delivers_well_founded_with_zero
   : forall (n : Nat0), Accessible Nat0.LessThan n
-  := fun (n : Nat0) . WellFounded.accessibility n.
+  := fun (n : Nat0) . WF.accessibility n.
 
 Definition types_number_all_delivers_nat_equality_decidability
   : forall (m : Nat) (n : Nat), m = n \/ ~ (m = n)
@@ -346,7 +346,7 @@ Definition types_number_all_delivers_integer_divide
 Definition types_number_all_delivers_well_founded_magnitude
   : forall (x : Integer),
       Accessible (Induced Nat0.LessThan Integer.abs) x
-  := fun (x : Integer) . WellFounded.accessibility x.
+  := fun (x : Integer) . WF.accessibility x.
 
 Definition types_number_all_delivers_divide_nat_safe
   : forall (d : Nat) (g : Nat)
@@ -1082,7 +1082,7 @@ Definition types_number_all_delivers_bin_order
 
 Definition types_number_all_delivers_bin_well_founded
   : forall (b : Bin), Accessible Bin.LessThan b
-  := fun (b : Bin) . WellFounded.accessibility b.
+  := fun (b : Bin) . WF.accessibility b.
 
 Definition types_number_all_delivers_bin_maximum_computes
   : Bin.max (Bin.b1 Bin.One) (Bin.b0 Bin.One)
@@ -1096,7 +1096,7 @@ Definition types_number_all_delivers_bin0_distributivity
 
 Definition types_number_all_delivers_bin0_well_founded
   : forall (n : Bin0), Accessible Bin0.LessThan n
-  := fun (n : Bin0) . WellFounded.accessibility n.
+  := fun (n : Bin0) . WF.accessibility n.
 
 Definition types_number_all_delivers_bin0_narrowing_base_specification
   : forall (n : Bin0) (p : Bin), Bin0.convert.into.b n = Some p <-> n = p
@@ -1197,7 +1197,7 @@ Fail Definition types_number_all_refuses_signed_bin_literal_digit
 Definition types_number_all_delivers_signed_bin_well_founded_magnitude
   : forall (x : SignedBin),
       Accessible (Induced Bin0.LessThan SignedBin.abs) x
-  := fun (x : SignedBin) . WellFounded.accessibility x.
+  := fun (x : SignedBin) . WF.accessibility x.
 
 Definition types_number_all_delivers_signed_bin_maximum_computes
   : SignedBin.max 1011%b_signed (-1011)%b_signed = 1011%b_signed
