@@ -108,9 +108,9 @@ Notation "m < n" := (LessThan m n) (only parsing)
   : jw_nat0_scope.
 
 (* [Nat0 -> Nat0 -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "m <= n" := (LessOrEqual m n) (only parsing)
+Notation "m <= n" := (LessThanOrEqual m n) (only parsing)
   : jw_nat0_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
@@ -118,12 +118,12 @@ Notation "m <= n" := (LessOrEqual m n) (only parsing)
  *)
 Notation "m > n" := (LessThan n m) (only parsing)
   : jw_nat0_scope.
-Notation "m >= n" := (LessOrEqual n m) (only parsing)
+Notation "m >= n" := (LessThanOrEqual n m) (only parsing)
   : jw_nat0_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_nat0_scope.
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_nat0_scope.
 
 (* [Nat0 -> Nat0 -> Comparison] *)
@@ -2907,14 +2907,14 @@ Proof.
   intros x q hx hq.
   lemma below : x < + Nat.One.
   {
-    simpl LessOrEqual in &hq.
+    simpl LessThanOrEqual in &hq.
     match &hq with | e | l end.
     - leibniz <- &e in |- *.
       ipso &hx.
     - ipso (order.strict.transitivity &hx &l).
   }
   let proof d := modus aequans (order.discreteness &x 0), &below.
-  simpl LessOrEqual in &d.
+  simpl LessThanOrEqual in &d.
   match &d with | e | l end.
   - ipso &e.
   - simpl LessThan in &l.
@@ -2934,7 +2934,7 @@ Proof.
   intros x q f hx hq.
   lemma below : x < + (Nat.Successor f).
   {
-    simpl LessOrEqual in &hq.
+    simpl LessThanOrEqual in &hq.
     match &hq with | e | l end.
     - leibniz <- &e in |- *.
       ipso &hx.

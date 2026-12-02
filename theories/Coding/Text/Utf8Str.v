@@ -215,19 +215,19 @@ Notation "s < t" := (LessThan s t) (only parsing)
   : jw_utf8_str_scope.
 
 (* [Utf8Str -> Utf8Str -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "s <= t" := (LessOrEqual s t) (only parsing)
+Notation "s <= t" := (LessThanOrEqual s t) (only parsing)
   : jw_utf8_str_scope.
 
 Notation "s > t" := (LessThan t s) (only parsing)
   : jw_utf8_str_scope.
-Notation "s >= t" := (LessOrEqual t s) (only parsing)
+Notation "s >= t" := (LessThanOrEqual t s) (only parsing)
   : jw_utf8_str_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_utf8_str_scope.
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_utf8_str_scope.
 
 (* [Utf8Str -> Utf8Str -> Bool] *)

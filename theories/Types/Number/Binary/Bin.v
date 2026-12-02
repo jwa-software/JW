@@ -240,18 +240,18 @@ Notation "a < b" := (LessThan a b) (only parsing)
   : jw_bin_scope.
 
 (* [Bin -> Bin -> Prop] *)
-Definition LessOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqual := Closure.Reflexive LessThan.
 
-Notation "'(<=)'" := LessOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_bin_scope.
 
-Notation "a <= b" := (LessOrEqual a b) (only parsing)
+Notation "a <= b" := (LessThanOrEqual a b) (only parsing)
   : jw_bin_scope.
 
 Notation "a > b" := (b < a) (only parsing)
   : jw_bin_scope.
 
-Notation "a >= b" := (LessOrEqual b a) (only parsing)
+Notation "a >= b" := (LessThanOrEqual b a) (only parsing)
   : jw_bin_scope.
 
 (* [Bin -> Bin -> Comparison] *)

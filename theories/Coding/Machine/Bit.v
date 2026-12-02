@@ -1065,7 +1065,7 @@ Proof.
       let proof twice
         := Nat0.multiplication.left.order.strict.monotonicity
             2%n (Bin0.convert.into.nat0 &m) (Bin0.convert.into.nat0 &h) &below.
-      simpl Nat0.LessOrEqual in |- *.
+      simpl Nat0.LessThanOrEqual in |- *.
       match &padded with | same | above end.
       + leibniz <- &same in |- *.
         ipso (disjoin _, &twice).
@@ -1078,7 +1078,7 @@ Proof.
     <- (Bin0.conversion.multiplication 10%b0 &h),
     <- (Bin0.conversion.addition (10 * &h)%b0 (convert.into.b0 &b))
     in &doubled.
-  simpl Bin0.LessOrEqual in |- *.
+  simpl Bin0.LessThanOrEqual in |- *.
   match &doubled with | same | smaller end.
   - ipso (disjoin (Bin0.conversion.injectivity &same), _).
   - ipso

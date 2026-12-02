@@ -520,16 +520,16 @@ Definition types_all_delivers_closure_right_absorption
       Nat.LessThan l m -> Closure.Reflexive Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.right.absorption _ _ _ l m n.
 
-Definition types_all_delivers_less_or_equal_closure
-  : Nat0.LessOrEqual = Closure.Reflexive Nat0.LessThan
-  := Identity.reflexivity Nat0.LessOrEqual.
+Definition types_all_delivers_less_than_or_equal_closure
+  : Nat0.LessThanOrEqual = Closure.Reflexive Nat0.LessThan
+  := Identity.reflexivity Nat0.LessThanOrEqual.
 
-Definition types_all_delivers_less_or_equal_total_order
-  : Order.Total Nat0.LessOrEqual
+Definition types_all_delivers_less_than_or_equal_total_order
+  : Order.Total Nat0.LessThanOrEqual
   := Closure_total_order.
 
-Definition types_all_delivers_less_or_equal_antisymmetry
-  : forall (m : Nat0) (n : Nat0), Nat0.LessOrEqual m n -> Nat0.LessOrEqual n m -> m = n
+Definition types_all_delivers_less_than_or_equal_antisymmetry
+  : forall (m : Nat0) (n : Nat0), Nat0.LessThanOrEqual m n -> Nat0.LessThanOrEqual n m -> m = n
   := Antisymmetric.antisymmetry.
 
 Definition types_all_delivers_ordered_min
@@ -538,7 +538,7 @@ Definition types_all_delivers_ordered_min
   := Ordered.minimum.commutativity.
 
 Definition types_all_delivers_total_order
-  : forall (m : Nat) (n : Nat), Nat.LessOrEqual m n \/ Nat.LessOrEqual n m
+  : forall (m : Nat) (n : Nat), Nat.LessThanOrEqual m n \/ Nat.LessThanOrEqual n m
   := Total.totality.
 
 Definition types_all_delivers_strict_partial_order
@@ -630,7 +630,7 @@ Definition types_all_delivers_integer_cancellative
   := Cancellative.cancellativity.
 
 Definition types_all_delivers_integer_total_order
-  : forall (m : Integer) (n : Integer), Integer.LessOrEqual m n \/ Integer.LessOrEqual n m
+  : forall (m : Integer) (n : Integer), Integer.LessThanOrEqual m n \/ Integer.LessThanOrEqual n m
   := Total.totality.
 
 Definition types_all_delivers_integer_embedding

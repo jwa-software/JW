@@ -375,7 +375,7 @@ Definition types_number_all_delivers_gcd_nat_divisibility
 
 Definition types_number_all_delivers_multiplication_right_order_extensivity
   : forall (k : Nat) (n : Nat0),
-      Nat0.LessOrEqual n (Nat0.mul (Nat0.Positive k) n)
+      Nat0.LessThanOrEqual n (Nat0.mul (Nat0.Positive k) n)
   := Nat0.multiplication.right.order.extensivity.
 
 Definition types_number_all_delivers_division_uniqueness
@@ -670,9 +670,9 @@ Definition types_number_all_delivers_rational_inverse_specification
       Rational.inverse x = Some y -> Rational.mul x y = Rational.One
   := Rational.inverse.specification.
 
-Definition types_number_all_delivers_rational_less_or_equal
+Definition types_number_all_delivers_rational_less_than_or_equal
   : Rational -> Rational -> Prop
-  := Rational.LessOrEqual.
+  := Rational.LessThanOrEqual.
 
 Definition types_number_all_delivers_rational_characterisation
   : forall (x : Rational) (y : Rational),
