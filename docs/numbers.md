@@ -111,7 +111,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 ## Binary numbers
 
-**They compute.** A `Bin` is `One` with bits appended at the low end, `b0` for a 0 and `b1` for a 1; `Bin0` adds zero, and `SignedBin` adds a sign. Their arithmetic works bit by bit, so `(10 ^ 11001000)%b0`, two to the power two hundred, reduces in the kernel at once, where a `Nat` that large could not even be written out.
+**They compute.** A `Bin` is `Unity` with bits appended at the low end, `b :: 0` for a 0 and `b :: 1` for a 1 (the constructors `AppendZero` and `AppendOne`); `Bin0` adds zero, and `SignedBin` adds a sign. Their arithmetic works bit by bit, so `(10 ^ 11001000)%b0`, two to the power two hundred, reduces in the kernel at once, where a `Nat` that large could not even be written out.
 
 **They are written in binary digits**: `1011%b`, `1011%b0` and `1011%b_signed` are eleven, and `(-1011)%b_signed` is minus eleven. A closed value prints the same way. Any other digit is refused, and so is a `Bin` literal opening with 0. The short key `%b_signed` goes to `SignedBin` because only its literals can carry a sign.
 
