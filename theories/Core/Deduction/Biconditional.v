@@ -137,7 +137,8 @@ Export (notations) Biconditional.
 
 (* The congruence of [->] belongs to [Conditional], but its statement needs
  * [<->], so it can be stated only here. A second module of that name
- * carries it, and a client reads [Conditional.congruence].
+ * carries it, and a file that imports this one reads
+ * [Conditional.congruence].
  *)
 Module Conditional. (* Conditional *)
 

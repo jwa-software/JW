@@ -49,10 +49,10 @@ Abbreviation List := T.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here.
  * Every list notation lives in [jw_list_scope], which [Core.Notations]
- * declares without opening: a client writes [(a :: l)%list] or opens the
- * scope. The [Export (notations)] below the module is what carries these
- * out to a client, and it carries the notations alone, so [[]] and [::]
- * travel without [Nil] and [Cons].
+ * declares without opening: a file that imports this one writes
+ * [(a :: l)%list] or opens the scope. The [Export (notations)] below the
+ * module is what carries these out to such a file, and it carries the
+ * notations alone, so [[]] and [::] travel without [Nil] and [Cons].
  *)
 (* The token is [[]] as one piece; [[ ]] with a space is not it. *)
 Notation "[]" := Nil
@@ -115,8 +115,8 @@ Fixpoint concat {A : Type} (l1 : List A) (l2 : List A) : List A :=
   end.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here.
- * After [End List] a client writes [(l1 ++ l2)%list] or opens
- * [jw_list_scope].
+ * After [End List] a file that imports this one writes [(l1 ++ l2)%list] or
+ * opens [jw_list_scope].
  *)
 Notation "l1 ++ l2" := (concat l1 l2)
   : jw_list_scope.
@@ -5291,9 +5291,9 @@ Existing Instance List.List_comparable.
 
 Existing Instance List.Plus.List_Plus_comparable.
 
-(* Only the notations are exported, not the ctors: [[]] and [::] are the
- * spellings a client wants, while [Nil] and [Cons] are the names a second
- * container would collide with.
+(* Only the notations are exported, not the constructors: [[]] and [::] are
+ * the spellings a file that imports this one wants, while [Nil] and [Cons]
+ * are the names a second container would collide with.
  *)
 Export (notations) List.
 Export (notations) List.Plus.

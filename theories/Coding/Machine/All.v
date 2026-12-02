@@ -10,8 +10,8 @@
 
 From JW Require Export Core.All.
 
-(* The types the machine units name, so that a client can write down what
- * they take and return.
+(* The types the machine units name, so that a file that imports this
+ * umbrella can write down what they take and return.
  *)
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.

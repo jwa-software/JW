@@ -4,8 +4,8 @@
 
 (* The connectives, [Verum], [Falsum], [forsome] and the syllogisms. *)
 
-(* [Require Export], not a plain [Require]: a notation reaches a client only
- * through [Import].
+(* [Require Export], not a plain [Require]: a notation reaches a file that
+ * requires this one only through [Import].
  *)
 From JW Require Export Core.Deduction.Abjunction.
 From JW Require Export Core.Deduction.Biconditional.

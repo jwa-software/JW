@@ -15,7 +15,7 @@ From JW Require Import Types.Typeclass.Functor.
 Local Unset Elimination Schemes.
 
 (* Opened for the whole file, so that every definition and law below spells
- * a pair the way a client does.
+ * a pair the way a file that imports this one does.
  *)
 Local Open Scope jw_product_scope.
 
@@ -34,7 +34,8 @@ Abbreviation Product := T.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs
  * here. It lives in [jw_product_scope], which [Core.Notations] declares
- * without opening, so a client writes [(a, b)%prod] or opens the scope.
+ * without opening, so a file that imports this one writes [(a, b)%prod] or
+ * opens the scope.
  * It prints as well as parses: a pair reads the same in a goal as in the
  * source that built it.
  *)
@@ -503,9 +504,9 @@ Existing Instance Product.Product_comparable.
 Export (notations) Product.
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here.
- * Declared at file level, it reaches a client through [Require Export]. A
- * type former sits in [jw_type_scope] beside [->], so [A * B -> C] needs
- * no delimiter.
+ * Declared at file level, it reaches a file that imports this one through
+ * [Require Export]. A type former sits in [jw_type_scope] beside [->], so
+ * [A * B -> C] needs no delimiter.
  *)
 Notation "A * B" := (Product A B)
   : jw_type_scope.

@@ -6,8 +6,8 @@
  * UTF-8, a day as a Gregorian or ISO week date, a value as JSON text.
  *)
 
-(* Every coding is a value of a type in [Types], so a client of this umbrella
- * gets that layer too.
+(* Every coding is a value of a type in [Types], so a file that imports this
+ * umbrella gets that layer too.
  *)
 From JW Require Export Types.All.
 

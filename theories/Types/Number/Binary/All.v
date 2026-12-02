@@ -9,13 +9,8 @@
 
 From JW Require Export Core.All.
 
-(* An umbrella exports every type the interfaces under it name, so that a
- * client can write down what they take and return: [Comparison] for
- * [compare], [Bool] for [eq] and [append_bit], [Option] for [sub] and the
- * narrowings, [Nat], [Nat0] and [Integer] for the conversions, the
- * shift counts and the bit indices, [Literal] for the literals, [Product]
- * for [div], and [Accessible], [Induced] and [WF] for the descent
- * theorems and the instances.
+(* The types the binary number types name, so that a file that imports this
+ * umbrella can write down what they take and return.
  *)
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.

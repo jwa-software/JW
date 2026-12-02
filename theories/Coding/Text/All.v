@@ -11,8 +11,8 @@
 
 From JW Require Export Core.All.
 
-(* The types the text types name, so that a client can write down what they
- * take and return.
+(* The types the text types name, so that a file that imports this umbrella
+ * can write down what they take and return.
  *)
 From JW Require Export Coding.Machine.Byte.
 From JW Require Export Coding.Machine.Unsigned.U32.

@@ -6,8 +6,8 @@
  * the laws of [=] as terms, and witnesses.
  *)
 
-(* [Require Export], not a plain [Require]: a tactic notation reaches a client
- * only through [Import].
+(* [Require Export], not a plain [Require]: a tactic notation reaches a file
+ * that requires this one only through [Import].
  *)
 From JW Require Export Tactics.DeMorgan.
 From JW Require Export Tactics.DoubleNegation.

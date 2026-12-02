@@ -6,8 +6,8 @@
 
 From JW Require Export Core.All.
 
-(* The types [Json] names, so that a client can write down what it takes and
- * returns.
+(* The types [Json] names, so that a file that imports this umbrella can
+ * write down what [Json] takes and returns.
  *)
 From JW Require Export Coding.Text.Utf8.
 From JW Require Export Coding.Text.Utf8Str.

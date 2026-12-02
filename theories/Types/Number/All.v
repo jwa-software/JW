@@ -8,13 +8,8 @@
 
 From JW Require Export Core.All.
 
-(* An umbrella exports every type the interfaces under it name, so that a
- * client can write down what they take and return: [Comparison] for
- * [compare], [Bool] for [eq], [Option] for [sub] and the narrowings, and
- * [Accessible], [Induced] and [WF] for the descent theorems and the
- * instances -- [Nat.order.strict.wellfoundedness] states [Accessible (<) n]
- * outright. Without them a client can call an operation and still be unable
- * to name its result.
+(* The types the number types name, so that a file that imports this
+ * umbrella can write down what they take and return.
  *)
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.
@@ -32,7 +27,7 @@ From JW Require Export Types.Number.Rational.
 
 (* A numeral with no [%] key is an [Integer] wherever no number type is
  * expected: [Nat], [Nat0] and [Integer] bind their scopes to themselves, and
- * this opens the integer one for a client of the umbrella. It opens the
- * scope's notations as well, so a bare [a + b] reads as [Integer.add].
+ * this opens the integer one for a file that imports the umbrella. It opens
+ * the scope's notations as well, so a bare [a + b] reads as [Integer.add].
  *)
 Open Scope jw_integer_scope.
