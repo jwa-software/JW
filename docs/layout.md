@@ -52,7 +52,7 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 | `Types/Base/` | The types built from no other type: `Empty`, `Unit`, `Bool`, `Comparison`, `Kleene3` |
 | `Types/Collection/` | `List`, `List.Plus`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, and `Tree.Avl`, the balanced search tree; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Annotated` |
 | `Types/Derived/` | Operations derived from an algebraic structure: `Power`, an element combined with itself under an operation, and `Support`, whether a value of a semiring differs from `zero` |
-| `Types/Former/` | The type formers, which build a type from other types: `Option`, `Product`, `Coproduct`, `Result`, the dependent `Sigma`, and `Assert`, the proposition a `Bool` reads as |
+| `Types/Former/` | The type formers, which build a type from other types: `Option`, `Product`, `Coproduct`, `Result`, `Assignment`, the dependent `Sigma`, and `Assert`, the proposition a `Bool` reads as |
 | `Types/Literal/` | `Literal`, the reader behind `Number Notation` and `String Notation`, and `DEC` and `HEX`, the digit types a number literal is read into, which `Literal` joins over both bases |
 | `Types/Number/` | `Nat`, `Nat0`, `Integer`, `Rational`; `Types.Number.All` also forwards `Literal` |
 | `Types/Number/Binary/` | `Bin`, `Bin0`, `SignedBin`, also forwarded by `Types.Number.All` |

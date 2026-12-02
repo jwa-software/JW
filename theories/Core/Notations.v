@@ -37,6 +37,14 @@ Delimit Scope jw_list_plus_scope with list_plus.
 Declare Scope jw_product_scope.
 Delimit Scope jw_product_scope with prod.
 
+(* The assignment [[k := v]], delimited but not opened; [Assignment] binds
+ * it to its type, so an argument that takes an assignment needs no
+ * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
+ * definition, which a bare [k := v] would capture.
+ *)
+Declare Scope jw_assignment_scope.
+Delimit Scope jw_assignment_scope with assignment.
+
 (* The [Bool] operations, delimited but not opened. The spellings are
  * contested: [&&] and [||] are what a closed notation elsewhere would take
  * away, and [!] is the boolean negation beside the logical [~], which stays

@@ -1,0 +1,228 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Core.All.
+From JW Require Import Tactics.Equation.
+From JW Require Import Tactics.Modus.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Typeclass.Comparable.
+
+Local Unset Elimination Schemes.
+
+(* Opened for the whole file, so that every definition and law below spells
+ * an assignment the way a client does.
+ *)
+Local Open Scope jw_assignment_scope.
+
+Module Assignment. (* Assignment *)
+
+(* An assignment gives the key [k] the value [v], written [[k := v]]. The
+ * brackets are those of substitution in the lambda calculus, where
+ * [M[x := N]] puts [N] for [x] in [M]; here the assignment stands alone,
+ * and [McCarthy.store] puts it into a function.
+ *)
+Inductive T (K : Type) (V : Type) : Type :=
+  | introduction : K -> V -> T K V.
+
+(* Both types are inferred from the key and the value. *)
+Arguments Assignment.introduction {K} {V} k v.
+
+Abbreviation Assignment := T.
+
+(* Bound before the operations below, so that each argument of type
+ * [Assignment K V] reads [[k := v]] without a delimiter.
+ *)
+Bind Scope jw_assignment_scope with T.
+
+(* No level is given to [k] or [v]: a level would make the prefix [[ k]]
+ * differ from that of [[ a ]] in [List.Plus], and one of the two would stop
+ * parsing.
+ *)
+Notation "[ k := v ]" := (Assignment.introduction k v)
+  : jw_assignment_scope.
+
+(* [forall {K : Type} {V : Type}, Assignment K V -> K] *)
+Definition key := fun {K : Type} {V : Type} (a : Assignment K V) .
+  match a with
+  | Assignment.introduction k _ => k
+  end.
+
+(* [forall {K : Type} {V : Type}, Assignment K V -> V] *)
+Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
+  match a with
+  | Assignment.introduction _ v => v
+  end.
+
+(* The same key and the same value. *)
+(* [forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
+ *    Assignment K V -> Assignment K V -> Bool]
+ *)
+Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
+                         (a : Assignment K V) (b : Assignment K V) .
+  (Comparable.equal_to (key a) (key b) && Comparable.equal_to (value a) (value b))%bool.
+
+Module equality. (* equality *)
+
+(* equality.reflection *)
+Theorem reflection
+  : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
+      (a : Assignment K V) (b : Assignment K V),
+      equal_to a b = true <-> a = b.
+Proof.
+  intros K V CK CV a b.
+  divide et impera.
+  - intro e.
+    match &a with | k1 v1 end.
+    match &b with | k2 v2 end.
+    simpl equal_to, key, value in &e.
+    modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
+    match &s with | ek ev end.
+    leibniz
+      (modus aequans (Comparable.reflection &k1 &k2), &ek),
+      (modus aequans (Comparable.reflection &v1 &v2), &ev)
+      in |- *.
+    quod idem est.
+  - intro e.
+    leibniz <- &e in |- *.
+    match &a with | k v end.
+    simpl equal_to, key, value in |- *.
+    leibniz
+      (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)),
+      (modus aequans (Comparable.reflection &v &v), (Identity.reflexivity &v))
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End equality. (* equality *)
+
+(* An assignment tells its values apart when its key and its value do. *)
+Instance Assignment_comparable
+  : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
+      Comparable (Assignment K V) :=
+  fun (K : Type) (V : Type) (CK : Comparable K) (CV : Comparable V) .
+    ({| Comparable.equal_to := equal_to
+      ; Comparable.reflection := equality.reflection |}).
+
+(* McCarthy's theory of arrays, read on functions: [select f k] reads [f]
+ * at [k], and [store f [k := v]] is [f] with [v] at [k] and every other key
+ * left as it was. Whether a key is [k] is decided by [Comparable K].
+ *
+ * The theory's two axioms are [inverse] and [preservation]; [absorption],
+ * [commutativity] and [identity] follow from them. Two functions are not
+ * equal in Rocq for agreeing at every key, so the last three are stated
+ * key by key.
+ *)
+Module McCarthy. (* Assignment.McCarthy *)
+
+(* Assignment.McCarthy.select *)
+(* [forall {K : Type} {V : Type}, (K -> V) -> K -> V] *)
+Definition select := fun {K : Type} {V : Type} (f : K -> V) (k : K) . f k.
+
+(* Assignment.McCarthy.store *)
+(* [forall {K : Type} {V : Type} {C : Comparable K},
+ *    (K -> V) -> Assignment K V -> K -> V]
+ *)
+Definition store := fun {K : Type} {V : Type} {C : Comparable K}
+                      (f : K -> V) (a : Assignment K V) (j : K) .
+  match Comparable.equal_to j (key a) with
+  | true  => value a
+  | false => f j
+  end.
+
+(* [select] is a left inverse of [store] at [k]: selecting after storing
+ * gives back the value stored.
+ *)
+(* Assignment.McCarthy.inverse *)
+Theorem inverse
+  : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V),
+      select (store f [k := v]) k = v.
+Proof.
+  intros K V C f k v.
+  simpl select, store, key, value in |- *.
+  leibniz (modus aequans (Comparable.reflection &k &k), (Identity.reflexivity &k)) in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Storing at [k] leaves every other key as it was. *)
+(* Assignment.McCarthy.preservation *)
+Theorem preservation
+  : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V) (j : K),
+      ~ (j = k) -> select (store f [k := v]) j = select f j.
+Proof.
+  intros K V C f k v j h.
+  simpl select, store, key, value in |- *.
+  let proof r : Comparable.equal_to &j &k = true <-> &j = &k := Comparable.reflection &j &k.
+  match (Comparable.equal_to &j &k) with | | end.
+  - let proof e := modus aequans &r, (Identity.reflexivity true).
+    ex (&h &e) quodlibet.
+  - ipso (Identity.reflexivity _).
+Qed.
+
+(* A second store at the same key absorbs the first. *)
+(* Assignment.McCarthy.absorption *)
+Theorem absorption
+  : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (a : V) (b : V) (j : K),
+      select (store (store f [k := a]) [k := b]) j = select (store f [k := b]) j.
+Proof.
+  intros K V C f k a b j.
+  simpl select, store, key, value in |- *.
+  match (Comparable.equal_to &j &k) with | | end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Stores at two different keys can be made in either order. *)
+(* Assignment.McCarthy.commutativity *)
+Theorem commutativity
+  : forall {K : Type} {V : Type} {C : Comparable K}
+      (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
+      ~ (k1 = k2) ->
+      select (store (store f [k1 := v1]) [k2 := v2]) j
+      = select (store (store f [k2 := v2]) [k1 := v1]) j.
+Proof.
+  intros K V C f k1 v1 k2 v2 j h.
+  simpl select, store, key, value in |- *.
+  let proof r1 : Comparable.equal_to &j &k1 = true <-> &j = &k1 := Comparable.reflection &j &k1.
+  let proof r2 : Comparable.equal_to &j &k2 = true <-> &j = &k2 := Comparable.reflection &j &k2.
+  match (Comparable.equal_to &j &k1) with | | end;
+    match (Comparable.equal_to &j &k2) with | | end.
+  - let proof e1 := modus aequans &r1, (Identity.reflexivity true).
+    let proof e2 := modus aequans &r2, (Identity.reflexivity true).
+    leibniz &e1 in &e2.
+    ex (&h &e2) quodlibet.
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+Qed.
+
+(* Storing at [k] the value already there changes nothing. *)
+(* Assignment.McCarthy.identity *)
+Theorem identity
+  : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (j : K),
+      select (store f [k := select f k]) j = select f j.
+Proof.
+  intros K V C f k j.
+  simpl select, store, key, value in |- *.
+  let proof r : Comparable.equal_to &j &k = true <-> &j = &k := Comparable.reflection &j &k.
+  match (Comparable.equal_to &j &k) with | | end.
+  - let proof e := modus aequans &r, (Identity.reflexivity true).
+    leibniz &e in |- *.
+    ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+Qed.
+
+End McCarthy. (* Assignment.McCarthy *)
+
+End Assignment. (* Assignment *)
+
+Abbreviation Assignment := Assignment.T.
+
+Existing Instance Assignment.Assignment_comparable.
+
+(* Makes the notation declared in [Module Assignment] usable in every file
+ * that imports this one, as [[k := v]%assignment] or under an opened
+ * [jw_assignment_scope], and without either where an assignment is
+ * expected.
+ *)
+Export (notations) Assignment.

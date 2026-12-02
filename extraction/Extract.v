@@ -58,6 +58,7 @@ Extraction "JW.ml"
   JW.Types.Typeclass.Ordered.Ordered
   JW.Types.Derived.Power.Power
   JW.Types.Former.Product.Product
+  JW.Types.Former.Assignment.Assignment
   JW.Types.Former.Result.Result
   JW.Types.Former.Sigma.Sigma
   JW.Types.Derived.Support.Support
