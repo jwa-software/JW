@@ -27,7 +27,7 @@ From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Former.Option.
 
-From JW Require Export Types.Literal.Numeral.
+From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Number.Binary.All.
 From JW Require Export Types.Number.Integer.
 From JW Require Export Types.Number.Nat.

@@ -672,21 +672,21 @@ Definition coding_all_computes_json_convert_into_utf8_str_of_a_character_past_as
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_reading_digits_inversion
-  : forall (d : Numeral.Decimal.Digits) (l : List Utf8),
-      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+  : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
+      Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal d) ++ l)%list = (d, l)%prod
   := Json.reading.digits.inversion.
 
 Definition coding_all_delivers_json_reading_integer_inversion
   : forall (p : Bin) (l : List Utf8),
-      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_integer (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ l)%list
       = Result.Ok (Bin.convert.into.decimal p, l)%prod
   := Json.reading.integer.inversion.
 
 Definition coding_all_delivers_json_reading_number_inversion
   : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
-      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_fraction l = Result.Ok (None, l)%prod ->
       Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
       Json.read_number (Utf8Str.convert.into.list (Json.convert.into.utf8_str (Json.Number m x)) ++ l)%list
@@ -745,13 +745,13 @@ Definition coding_all_delivers_json_reading_digits_consumption
   := Json.reading.digits.consumption.
 
 Definition coding_all_delivers_json_reading_integer_consumption
-  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8),
+  : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
       Json.read_integer l = Result.Ok (i, r)%prod ->
       forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.integer.consumption.
 
 Definition coding_all_delivers_json_reading_fraction_consumption
-  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8),
+  : forall (l : List Utf8) (f : Option Literal.DEC.Unsigned) (r : List Utf8),
       Json.read_fraction l = Result.Ok (f, r)%prod ->
       forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.fraction.consumption.
@@ -795,7 +795,7 @@ Definition coding_all_delivers_json_reading_value_consumption
 
 Definition coding_all_delivers_json_reading_value_inversion
   : forall (v : Json) (f : Nat) (l : List Utf8),
-      Json.read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_fraction l = Result.Ok (None, l)%prod ->
       Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
       Json.read_value_with_fuel (Json.fuel_for f (Utf8Str.convert.into.list (Json.convert.into.utf8_str v) ++ l)%list)

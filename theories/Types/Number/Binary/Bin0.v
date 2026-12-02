@@ -23,7 +23,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -473,24 +473,24 @@ Definition b := fun (n : Bin0) .
   | + p => Some p
   end.
 
-(* [Bin0 -> Numeral.Unsigned] *)
+(* [Bin0 -> Literal.Unsigned] *)
 Definition numeral := fun (n : Bin0) .
   match n with
-  | 0   => Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End)
+  | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
   | + p => Bin.convert.into.numeral p
   end.
 
 (* [n] in decimal digits, the most significant first. *)
-(* [Bin0 -> Numeral.Decimal.Digits] *)
+(* [Bin0 -> Literal.DEC.Unsigned] *)
 Definition decimal := fun (n : Bin0) .
   match n with
-  | 0   => Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End
+  | 0   => Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End
   | + p => Bin.convert.into.decimal p
   end.
 
-(* [Bin0 -> Numeral.Unsigned] *)
+(* [Bin0 -> Literal.Unsigned] *)
 Definition decimal_numeral := fun (n : Bin0) .
-  Numeral.Unsigned.Decimal (convert.into.decimal n).
+  Literal.Unsigned.DEC (convert.into.decimal n).
 
 (* The conversions to and from [Nat0], used to state the laws: they
  * go through [Nat], which is unary, so they are for proofs, not for
@@ -508,97 +508,97 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor 1. *)
-(* [Bin0 -> Numeral.Decimal.Digits -> Option Bin0] *)
-Fixpoint digits (acc : Bin0) (d : Numeral.Decimal.Digits)
+(* [Bin0 -> Literal.DEC.Unsigned -> Option Bin0] *)
+Fixpoint digits (acc : Bin0) (d : Literal.DEC.Unsigned)
   : Option Bin0 :=
   match d with
-  | Numeral.Decimal.Digits.End     => Some acc
-  | Numeral.Decimal.Digits.Zero d' => digits (append_bit false acc) d'
-  | Numeral.Decimal.Digits.One d'  => digits (append_bit true  acc) d'
+  | Literal.DEC.Unsigned.End     => Some acc
+  | Literal.DEC.Unsigned.Zero d' => digits (append_bit false acc) d'
+  | Literal.DEC.Unsigned.One d'  => digits (append_bit true  acc) d'
   | _                              => None
   end.
 
 (* The number a literal's digits spell in binary. *)
-(* [Numeral.Unsigned -> Option Bin0] *)
-Definition numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option Bin0] *)
+Definition numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Numeral.Unsigned.Decimal d     => convert.from.digits 0 d
-  | Numeral.Unsigned.Hexadecimal _ => None
+  | Literal.Unsigned.DEC d     => convert.from.digits 0 d
+  | Literal.Unsigned.HEX _ => None
   end.
 
 (* [acc] with the decimal digits [d] appended, the most significant first, each
  * step [acc * 1010 + d] in binary digits:
  * [convert.from.decimal 0 (One (Two (Three End)))] is [1111011], the decimal 123.
  *)
-(* [Bin0 -> Numeral.Decimal.Digits -> Bin0] *)
-Fixpoint decimal (acc : Bin0) (d : Numeral.Decimal.Digits) : Bin0 :=
+(* [Bin0 -> Literal.DEC.Unsigned -> Bin0] *)
+Fixpoint decimal (acc : Bin0) (d : Literal.DEC.Unsigned) : Bin0 :=
   match d with
-  | Numeral.Decimal.Digits.End      => acc
-  | Numeral.Decimal.Digits.Zero d'  => decimal (acc * (+ 1010%b)) d'
-  | Numeral.Decimal.Digits.One d'   => decimal (acc * (+ 1010%b) + (+ 1%b)) d'
-  | Numeral.Decimal.Digits.Two d'   => decimal (acc * (+ 1010%b) + (+ 10%b)) d'
-  | Numeral.Decimal.Digits.Three d' => decimal (acc * (+ 1010%b) + (+ 11%b)) d'
-  | Numeral.Decimal.Digits.Four d'  =>
+  | Literal.DEC.Unsigned.End      => acc
+  | Literal.DEC.Unsigned.Zero d'  => decimal (acc * (+ 1010%b)) d'
+  | Literal.DEC.Unsigned.One d'   => decimal (acc * (+ 1010%b) + (+ 1%b)) d'
+  | Literal.DEC.Unsigned.Two d'   => decimal (acc * (+ 1010%b) + (+ 10%b)) d'
+  | Literal.DEC.Unsigned.Three d' => decimal (acc * (+ 1010%b) + (+ 11%b)) d'
+  | Literal.DEC.Unsigned.Four d'  =>
       decimal (acc * (+ 1010%b) + (+ 100%b)) d'
-  | Numeral.Decimal.Digits.Five d'  =>
+  | Literal.DEC.Unsigned.Five d'  =>
       decimal (acc * (+ 1010%b) + (+ 101%b)) d'
-  | Numeral.Decimal.Digits.Six d'   =>
+  | Literal.DEC.Unsigned.Six d'   =>
       decimal (acc * (+ 1010%b) + (+ 110%b)) d'
-  | Numeral.Decimal.Digits.Seven d' =>
+  | Literal.DEC.Unsigned.Seven d' =>
       decimal (acc * (+ 1010%b) + (+ 111%b)) d'
-  | Numeral.Decimal.Digits.Eight d' =>
+  | Literal.DEC.Unsigned.Eight d' =>
       decimal (acc * (+ 1010%b) + (+ 1000%b)) d'
-  | Numeral.Decimal.Digits.Nine d'  =>
+  | Literal.DEC.Unsigned.Nine d'  =>
       decimal (acc * (+ 1010%b) + (+ 1001%b)) d'
   end.
 
 (* [n] with the hexadecimal digits [h] appended, the most significant first,
  * each step [n * 10000 + h] in binary digits.
  *)
-(* [Bin0 -> Numeral.Hexadecimal.Digits -> Bin0] *)
-Fixpoint hexadecimal (n : Bin0) (h : Numeral.Hexadecimal.Digits) : Bin0 :=
+(* [Bin0 -> Literal.HEX.Unsigned -> Bin0] *)
+Fixpoint hexadecimal (n : Bin0) (h : Literal.HEX.Unsigned) : Bin0 :=
   match h with
-  | Numeral.Hexadecimal.Digits.End         => n
-  | Numeral.Hexadecimal.Digits.Zero h'     =>
+  | Literal.HEX.Unsigned.End         => n
+  | Literal.HEX.Unsigned.Zero h'     =>
       hexadecimal (n * (+ 10000%b)) h'
-  | Numeral.Hexadecimal.Digits.One h'      =>
+  | Literal.HEX.Unsigned.One h'      =>
       hexadecimal (n * (+ 10000%b) + (+ 1%b)) h'
-  | Numeral.Hexadecimal.Digits.Two h'      =>
+  | Literal.HEX.Unsigned.Two h'      =>
       hexadecimal (n * (+ 10000%b) + (+ 10%b)) h'
-  | Numeral.Hexadecimal.Digits.Three h'    =>
+  | Literal.HEX.Unsigned.Three h'    =>
       hexadecimal (n * (+ 10000%b) + (+ 11%b)) h'
-  | Numeral.Hexadecimal.Digits.Four h'     =>
+  | Literal.HEX.Unsigned.Four h'     =>
       hexadecimal (n * (+ 10000%b) + (+ 100%b)) h'
-  | Numeral.Hexadecimal.Digits.Five h'     =>
+  | Literal.HEX.Unsigned.Five h'     =>
       hexadecimal (n * (+ 10000%b) + (+ 101%b)) h'
-  | Numeral.Hexadecimal.Digits.Six h'      =>
+  | Literal.HEX.Unsigned.Six h'      =>
       hexadecimal (n * (+ 10000%b) + (+ 110%b)) h'
-  | Numeral.Hexadecimal.Digits.Seven h'    =>
+  | Literal.HEX.Unsigned.Seven h'    =>
       hexadecimal (n * (+ 10000%b) + (+ 111%b)) h'
-  | Numeral.Hexadecimal.Digits.Eight h'    =>
+  | Literal.HEX.Unsigned.Eight h'    =>
       hexadecimal (n * (+ 10000%b) + (+ 1000%b)) h'
-  | Numeral.Hexadecimal.Digits.Nine h'     =>
+  | Literal.HEX.Unsigned.Nine h'     =>
       hexadecimal (n * (+ 10000%b) + (+ 1001%b)) h'
-  | Numeral.Hexadecimal.Digits.Ten h'      =>
+  | Literal.HEX.Unsigned.Ten h'      =>
       hexadecimal (n * (+ 10000%b) + (+ 1010%b)) h'
-  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+  | Literal.HEX.Unsigned.Eleven h'   =>
       hexadecimal (n * (+ 10000%b) + (+ 1011%b)) h'
-  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+  | Literal.HEX.Unsigned.Twelve h'   =>
       hexadecimal (n * (+ 10000%b) + (+ 1100%b)) h'
-  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+  | Literal.HEX.Unsigned.Thirteen h' =>
       hexadecimal (n * (+ 10000%b) + (+ 1101%b)) h'
-  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+  | Literal.HEX.Unsigned.Fourteen h' =>
       hexadecimal (n * (+ 10000%b) + (+ 1110%b)) h'
-  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+  | Literal.HEX.Unsigned.Fifteen h'  =>
       hexadecimal (n * (+ 10000%b) + (+ 1111%b)) h'
   end.
 
 (* The number a literal's digits spell in decimal. *)
-(* [Numeral.Unsigned -> Option Bin0] *)
-Definition decimal_numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option Bin0] *)
+Definition decimal_numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Numeral.Unsigned.Decimal d     => Some (convert.from.decimal 0 d)
-  | Numeral.Unsigned.Hexadecimal _ => None
+  | Literal.Unsigned.DEC d     => Some (convert.from.decimal 0 d)
+  | Literal.Unsigned.HEX _ => None
   end.
 
 (* [Nat0 -> Bin0] *)
@@ -3795,7 +3795,7 @@ End step. (* decimal.step *)
  *)
 (* decimal.doubling *)
 Lemma doubling
-  : forall (c : Bool) (d : Numeral.Decimal.Digits) (a : Bin0),
+  : forall (c : Bool) (d : Literal.DEC.Unsigned) (a : Bin0),
       convert.from.decimal
         (a * (+ 10%b)
           + match Product.first (Bin.double_decimal c d) with
@@ -3809,7 +3809,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
     | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Numeral.Decimal.Digits.induction.
+  end per Literal.DEC.Unsigned.induction.
   - intro a.
     simpl in |- *.
     quod idem est.

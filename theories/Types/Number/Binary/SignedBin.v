@@ -20,7 +20,7 @@ From JW Require Import Tactics.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Integer.
@@ -136,24 +136,24 @@ Definition integer := fun (x : SignedBin) .
   | + p => Integer.Positive (Bin.convert.into.nat p)
   end.
 
-(* Zero prints as [0], not [-0]: [Numeral.Decimal.Signed] has only the two
+(* Zero prints as [0], not [-0]: [Literal.DEC.Signed] has only the two
  * signs, so one of them carries zero.
  *)
-(* [SignedBin -> Numeral.Signed] *)
+(* [SignedBin -> Literal.Signed] *)
 Definition numeral := fun (x : SignedBin) .
   match x with
   | - p =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Negative
-          (Bin.convert.into.digits p Numeral.Decimal.Digits.End))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Negative
+          (Bin.convert.into.digits p Literal.DEC.Unsigned.End))
   | 0 =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Positive
+          (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
   | + p =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Bin.convert.into.digits p Numeral.Decimal.Digits.End))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Positive
+          (Bin.convert.into.digits p Literal.DEC.Unsigned.End))
   end.
 
 End into. (* convert.into *)
@@ -174,15 +174,15 @@ Definition b0 := fun (n : Bin0) .
  * zero, this type having one zero and [negate] sending it to itself.
  * Hexadecimal is refused there too, so a literal carries only [0] and [1].
  *)
-(* [Numeral.Signed -> Option SignedBin] *)
-Definition numeral := fun (s : Numeral.Signed) .
+(* [Literal.Signed -> Option SignedBin] *)
+Definition numeral := fun (s : Literal.Signed) .
   match s with
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
+  | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
       Option.map convert.from.b0 (Bin0.convert.from.digits Bin0.Zero d)
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
+  | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
       Option.map (fun (n : Bin0) . negate (convert.from.b0 n))
         (Bin0.convert.from.digits Bin0.Zero d)
-  | Numeral.Signed.Hexadecimal _ => None
+  | Literal.Signed.HEX _ => None
   end.
 
 End from. (* convert.from *)
@@ -2074,7 +2074,7 @@ Abbreviation SignedBin := SignedBin.T.
 
 Export (notations) SignedBin.
 
-(* What makes the minus of a negative literal parse. [Numeral.Signed] lets
+(* What makes the minus of a negative literal parse. [Literal.Signed] lets
  * [convert.from.numeral] *receive* a sign, but it does not put one in the grammar:
  * with the prelude off nothing makes [-1011] a term, and without this line
  * [(-1011)%b_signed] is a syntax error at the [-]. Declared outside the module, where

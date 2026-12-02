@@ -20,7 +20,7 @@ From JW Require Import Tactics.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -100,8 +100,8 @@ Definition ramp := fun (x : Integer) .
 (* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
  * where [Nat] reads none, so [-0] is zero.
  *)
-(* [Bool -> Numeral.Unsigned -> Integer] *)
-Definition with_sign := fun (negative : Bool) (u : Numeral.Unsigned) .
+(* [Bool -> Literal.Unsigned -> Integer] *)
+Definition with_sign := fun (negative : Bool) (u : Literal.Unsigned) .
   match Nat.convert.from.numeral u, negative with
   | None,   _     => 0
   | Some p, false => + p
@@ -132,15 +132,15 @@ Definition nat := fun (x : Integer) .
   end.
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* [Integer -> Numeral.Signed] *)
+(* [Integer -> Literal.Signed] *)
 Definition numeral := fun (x : Integer) .
   match x with
-  | - p => Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative (Nat.convert.into.digits p))
+  | - p => Literal.Signed.DEC (Literal.DEC.Signed.Negative (Nat.convert.into.digits p))
   | 0 =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
-  | + p => Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive (Nat.convert.into.digits p))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Positive
+          (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
+  | + p => Literal.Signed.DEC (Literal.DEC.Signed.Positive (Nat.convert.into.digits p))
   end.
 
 End into. (* convert.into *)
@@ -158,17 +158,17 @@ Definition nat0 := fun (n : Nat0) .
   end.
 
 (* The number a signed literal spells, in decimal or hexadecimal. *)
-(* [Numeral.Signed -> Integer] *)
-Definition numeral := fun (s : Numeral.Signed) .
+(* [Literal.Signed -> Integer] *)
+Definition numeral := fun (s : Literal.Signed) .
   match s with
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
-      with_sign false (Numeral.Unsigned.Decimal d)
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
-      with_sign true (Numeral.Unsigned.Decimal d)
-  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Positive h) =>
-      with_sign false (Numeral.Unsigned.Hexadecimal h)
-  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Negative h) =>
-      with_sign true (Numeral.Unsigned.Hexadecimal h)
+  | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
+      with_sign false (Literal.Unsigned.DEC d)
+  | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
+      with_sign true (Literal.Unsigned.DEC d)
+  | Literal.Signed.HEX (Literal.HEX.Signed.Positive h) =>
+      with_sign false (Literal.Unsigned.HEX h)
+  | Literal.Signed.HEX (Literal.HEX.Signed.Negative h) =>
+      with_sign true (Literal.Unsigned.HEX h)
   end.
 
 End from. (* convert.from *)
@@ -2543,7 +2543,7 @@ Abbreviation Integer := Integer.T.
 Export (notations) Integer.
 
 (* What makes the minus of a negative literal parse, as for [SignedBin]:
- * [Numeral.Signed] lets [convert.from.numeral] receive a sign but puts none in the
+ * [Literal.Signed] lets [convert.from.numeral] receive a sign but puts none in the
  * grammar. Scoped, so [-] keeps whatever else it means elsewhere.
  *)
 Notation "- x" := (Integer.negate x)

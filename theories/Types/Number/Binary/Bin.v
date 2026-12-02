@@ -18,7 +18,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
@@ -300,15 +300,15 @@ Definition saturating_sub := fun (a : Bin) (b : Bin) .
   end.
 
 (* The digit [high] before [rest] when [carry] is set, [low] otherwise. *)
-(* [Bool -> (Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
- *   -> (Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
- *   -> Numeral.Decimal.Digits -> Numeral.Decimal.Digits]
+(* [Bool -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
+ *   -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
+ *   -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned]
  *)
 Definition select_digit :=
   fun (carry : Bool)
-    (low : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-    (high : Numeral.Decimal.Digits -> Numeral.Decimal.Digits)
-    (rest : Numeral.Decimal.Digits) .
+    (low : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
+    (high : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
+    (rest : Literal.DEC.Unsigned) .
     match carry with
     | true  => high rest
     | false => low rest
@@ -318,51 +318,51 @@ Definition select_digit :=
  * significant digit first: [carry] goes in at the lowest digit and each
  * digit passes its own carry up.
  *)
-(* [Bool -> Numeral.Decimal.Digits -> Product Bool Numeral.Decimal.Digits] *)
-Fixpoint double_decimal (carry : Bool) (d : Numeral.Decimal.Digits)
-  : Product Bool Numeral.Decimal.Digits :=
+(* [Bool -> Literal.DEC.Unsigned -> Product Bool Literal.DEC.Unsigned] *)
+Fixpoint double_decimal (carry : Bool) (d : Literal.DEC.Unsigned)
+  : Product Bool Literal.DEC.Unsigned :=
   match d with
-  | Numeral.Decimal.Digits.End      => (carry, Numeral.Decimal.Digits.End)
-  | Numeral.Decimal.Digits.Zero d'  =>
+  | Literal.DEC.Unsigned.End      => (carry, Literal.DEC.Unsigned.End)
+  | Literal.DEC.Unsigned.Zero d'  =>
       let r := double_decimal carry d' in
       (false,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.One (pi_2 r))
-  | Numeral.Decimal.Digits.One d'   =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
+  | Literal.DEC.Unsigned.One d'   =>
       let r := double_decimal carry d' in
       (false,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Two Numeral.Decimal.Digits.Three (pi_2 r))
-  | Numeral.Decimal.Digits.Two d'   =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
+  | Literal.DEC.Unsigned.Two d'   =>
       let r := double_decimal carry d' in
       (false,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Four Numeral.Decimal.Digits.Five (pi_2 r))
-  | Numeral.Decimal.Digits.Three d' =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
+  | Literal.DEC.Unsigned.Three d' =>
       let r := double_decimal carry d' in
       (false,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Six Numeral.Decimal.Digits.Seven (pi_2 r))
-  | Numeral.Decimal.Digits.Four d'  =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
+  | Literal.DEC.Unsigned.Four d'  =>
       let r := double_decimal carry d' in
       (false,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Eight Numeral.Decimal.Digits.Nine (pi_2 r))
-  | Numeral.Decimal.Digits.Five d'  =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
+  | Literal.DEC.Unsigned.Five d'  =>
       let r := double_decimal carry d' in
       (true,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.One (pi_2 r))
-  | Numeral.Decimal.Digits.Six d'   =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
+  | Literal.DEC.Unsigned.Six d'   =>
       let r := double_decimal carry d' in
       (true,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Two Numeral.Decimal.Digits.Three (pi_2 r))
-  | Numeral.Decimal.Digits.Seven d' =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
+  | Literal.DEC.Unsigned.Seven d' =>
       let r := double_decimal carry d' in
       (true,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Four Numeral.Decimal.Digits.Five (pi_2 r))
-  | Numeral.Decimal.Digits.Eight d' =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
+  | Literal.DEC.Unsigned.Eight d' =>
       let r := double_decimal carry d' in
       (true,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Six Numeral.Decimal.Digits.Seven (pi_2 r))
-  | Numeral.Decimal.Digits.Nine d'  =>
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
+  | Literal.DEC.Unsigned.Nine d'  =>
       let r := double_decimal carry d' in
       (true,
-        select_digit (pi_1 r) Numeral.Decimal.Digits.Eight Numeral.Decimal.Digits.Nine (pi_2 r))
+        select_digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
   end%prod.
 
 Module convert. (* convert *)
@@ -370,35 +370,35 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The digits of [b] written before [rest]. *)
-(* [Bin -> Numeral.Decimal.Digits -> Numeral.Decimal.Digits] *)
-Fixpoint digits (b : Bin) (rest : Numeral.Decimal.Digits) : Numeral.Decimal.Digits :=
+(* [Bin -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned] *)
+Fixpoint digits (b : Bin) (rest : Literal.DEC.Unsigned) : Literal.DEC.Unsigned :=
   match b with
-  | One   => Numeral.Decimal.Digits.One rest
-  | b0 b' => digits b' (Numeral.Decimal.Digits.Zero rest)
-  | b1 b' => digits b' (Numeral.Decimal.Digits.One rest)
+  | One   => Literal.DEC.Unsigned.One rest
+  | b0 b' => digits b' (Literal.DEC.Unsigned.Zero rest)
+  | b1 b' => digits b' (Literal.DEC.Unsigned.One rest)
   end.
 
-(* [Bin -> Numeral.Unsigned] *)
+(* [Bin -> Literal.Unsigned] *)
 Definition numeral := fun (b : Bin) .
-  Numeral.Unsigned.Decimal (convert.into.digits b Numeral.Decimal.Digits.End).
+  Literal.Unsigned.DEC (convert.into.digits b Literal.DEC.Unsigned.End).
 
 (* The decimal digits of [b], built bit by bit from the most significant: each
  * bit doubles the digits so far and adds itself, so no division is needed.
  *)
-(* [Bin -> Numeral.Decimal.Digits] *)
-Fixpoint decimal (b : Bin) : Numeral.Decimal.Digits :=
-  let grow := fun (r : Product Bool Numeral.Decimal.Digits) .
-    (select_digit (pi_1 r) (fun (rest : Numeral.Decimal.Digits) . rest)
-      Numeral.Decimal.Digits.One (pi_2 r))%prod in
+(* [Bin -> Literal.DEC.Unsigned] *)
+Fixpoint decimal (b : Bin) : Literal.DEC.Unsigned :=
+  let grow := fun (r : Product Bool Literal.DEC.Unsigned) .
+    (select_digit (pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
+      Literal.DEC.Unsigned.One (pi_2 r))%prod in
   match b with
-  | One   => Numeral.Decimal.Digits.One Numeral.Decimal.Digits.End
+  | One   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
   | b0 b' => grow (double_decimal false (decimal b'))
   | b1 b' => grow (double_decimal true (decimal b'))
   end.
 
-(* [Bin -> Numeral.Unsigned] *)
+(* [Bin -> Literal.Unsigned] *)
 Definition decimal_numeral := fun (b : Bin) .
-  Numeral.Unsigned.Decimal (convert.into.decimal b).
+  Literal.Unsigned.DEC (convert.into.decimal b).
 
 (* The conversions to and from [Nat], used to state the laws: [convert.into.nat] is
  * unary, so it is for proofs, not for computing.
@@ -416,70 +416,70 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor 1. *)
-(* [Bin -> Numeral.Decimal.Digits -> Option Bin] *)
-Fixpoint digits (acc : Bin) (d : Numeral.Decimal.Digits) : Option Bin :=
+(* [Bin -> Literal.DEC.Unsigned -> Option Bin] *)
+Fixpoint digits (acc : Bin) (d : Literal.DEC.Unsigned) : Option Bin :=
   match d with
-  | Numeral.Decimal.Digits.End     => Some acc
-  | Numeral.Decimal.Digits.Zero d' => digits (b0 acc) d'
-  | Numeral.Decimal.Digits.One d'  => digits (b1 acc) d'
+  | Literal.DEC.Unsigned.End     => Some acc
+  | Literal.DEC.Unsigned.Zero d' => digits (b0 acc) d'
+  | Literal.DEC.Unsigned.One d'  => digits (b1 acc) d'
   | _                              => None
   end.
 
 (* The number a literal's digits spell in binary. The leading bit of a [Bin]
  * is 1, so a literal opening with any other digit is refused.
  *)
-(* [Numeral.Unsigned -> Option Bin] *)
-Definition numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option Bin] *)
+Definition numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Numeral.Unsigned.Decimal d =>
+  | Literal.Unsigned.DEC d =>
       match d with
-      | Numeral.Decimal.Digits.One d' => convert.from.digits One d'
+      | Literal.DEC.Unsigned.One d' => convert.from.digits One d'
       | _                             => None
       end
-  | Numeral.Unsigned.Hexadecimal _ => None
+  | Literal.Unsigned.HEX _ => None
   end.
 
 (* [acc] with the decimal digits [d] appended, the most significant first, each
  * step [acc * ten + d]; a digit 0 only multiplies. The literals are declared at
  * the end of this file, so ten and the digits are written as ctors.
  *)
-(* [Bin -> Numeral.Decimal.Digits -> Bin] *)
-Fixpoint decimal (acc : Bin) (d : Numeral.Decimal.Digits) : Bin :=
+(* [Bin -> Literal.DEC.Unsigned -> Bin] *)
+Fixpoint decimal (acc : Bin) (d : Literal.DEC.Unsigned) : Bin :=
   let ten := b0 (b1 (b0 One)) in
   match d with
-  | Numeral.Decimal.Digits.End      => acc
-  | Numeral.Decimal.Digits.Zero d'  => decimal (acc * ten) d'
-  | Numeral.Decimal.Digits.One d'   => decimal (acc * ten + One) d'
-  | Numeral.Decimal.Digits.Two d'   => decimal (acc * ten + b0 One) d'
-  | Numeral.Decimal.Digits.Three d' => decimal (acc * ten + b1 One) d'
-  | Numeral.Decimal.Digits.Four d'  => decimal (acc * ten + b0 (b0 One)) d'
-  | Numeral.Decimal.Digits.Five d'  => decimal (acc * ten + b1 (b0 One)) d'
-  | Numeral.Decimal.Digits.Six d'   => decimal (acc * ten + b0 (b1 One)) d'
-  | Numeral.Decimal.Digits.Seven d' => decimal (acc * ten + b1 (b1 One)) d'
-  | Numeral.Decimal.Digits.Eight d' => decimal (acc * ten + b0 (b0 (b0 One))) d'
-  | Numeral.Decimal.Digits.Nine d'  => decimal (acc * ten + b1 (b0 (b0 One))) d'
+  | Literal.DEC.Unsigned.End      => acc
+  | Literal.DEC.Unsigned.Zero d'  => decimal (acc * ten) d'
+  | Literal.DEC.Unsigned.One d'   => decimal (acc * ten + One) d'
+  | Literal.DEC.Unsigned.Two d'   => decimal (acc * ten + b0 One) d'
+  | Literal.DEC.Unsigned.Three d' => decimal (acc * ten + b1 One) d'
+  | Literal.DEC.Unsigned.Four d'  => decimal (acc * ten + b0 (b0 One)) d'
+  | Literal.DEC.Unsigned.Five d'  => decimal (acc * ten + b1 (b0 One)) d'
+  | Literal.DEC.Unsigned.Six d'   => decimal (acc * ten + b0 (b1 One)) d'
+  | Literal.DEC.Unsigned.Seven d' => decimal (acc * ten + b1 (b1 One)) d'
+  | Literal.DEC.Unsigned.Eight d' => decimal (acc * ten + b0 (b0 (b0 One))) d'
+  | Literal.DEC.Unsigned.Nine d'  => decimal (acc * ten + b1 (b0 (b0 One))) d'
   end.
 
 (* The number a literal's digits spell in decimal. A [Bin] is never 0, so
  * a literal opening with 0 is refused.
  *)
-(* [Numeral.Unsigned -> Option Bin] *)
-Definition decimal_numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option Bin] *)
+Definition decimal_numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Numeral.Unsigned.Decimal d =>
+  | Literal.Unsigned.DEC d =>
       match d with
-      | Numeral.Decimal.Digits.One d'   => Some (convert.from.decimal One d')
-      | Numeral.Decimal.Digits.Two d'   => Some (convert.from.decimal (b0 One) d')
-      | Numeral.Decimal.Digits.Three d' => Some (convert.from.decimal (b1 One) d')
-      | Numeral.Decimal.Digits.Four d'  => Some (convert.from.decimal (b0 (b0 One)) d')
-      | Numeral.Decimal.Digits.Five d'  => Some (convert.from.decimal (b1 (b0 One)) d')
-      | Numeral.Decimal.Digits.Six d'   => Some (convert.from.decimal (b0 (b1 One)) d')
-      | Numeral.Decimal.Digits.Seven d' => Some (convert.from.decimal (b1 (b1 One)) d')
-      | Numeral.Decimal.Digits.Eight d' => Some (convert.from.decimal (b0 (b0 (b0 One))) d')
-      | Numeral.Decimal.Digits.Nine d'  => Some (convert.from.decimal (b1 (b0 (b0 One))) d')
+      | Literal.DEC.Unsigned.One d'   => Some (convert.from.decimal One d')
+      | Literal.DEC.Unsigned.Two d'   => Some (convert.from.decimal (b0 One) d')
+      | Literal.DEC.Unsigned.Three d' => Some (convert.from.decimal (b1 One) d')
+      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.decimal (b0 (b0 One)) d')
+      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.decimal (b1 (b0 One)) d')
+      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.decimal (b0 (b1 One)) d')
+      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.decimal (b1 (b1 One)) d')
+      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.decimal (b0 (b0 (b0 One))) d')
+      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.decimal (b1 (b0 (b0 One))) d')
       | _                               => None
       end
-  | Numeral.Unsigned.Hexadecimal _ => None
+  | Literal.Unsigned.HEX _ => None
   end.
 
 (* [Nat -> Bin] *)
@@ -1595,8 +1595,8 @@ Module leading. (* decimal.leading *)
 Theorem positivity
   : forall (b : Bin),
       match convert.into.decimal b with
-      | Numeral.Decimal.Digits.End    => Falsum
-      | Numeral.Decimal.Digits.Zero _ => Falsum
+      | Literal.DEC.Unsigned.End    => Falsum
+      | Literal.DEC.Unsigned.Zero _ => Falsum
       | _                             => Verum
       end.
 Proof.

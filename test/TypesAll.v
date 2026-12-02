@@ -1373,25 +1373,25 @@ Definition types_all_delivers_coproduct_comparable
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_decimal_digits_induction
-  : forall (P : Numeral.Decimal.Digits -> Prop),
-      P Numeral.Decimal.Digits.End ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Zero d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.One d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Two d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Three d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Four d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Five d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Six d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Seven d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Eight d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d -> P (Numeral.Decimal.Digits.Nine d)) ->
-      (forall (d : Numeral.Decimal.Digits), P d)
-  := Numeral.Decimal.Digits.induction.
+  : forall (P : Literal.DEC.Unsigned -> Prop),
+      P Literal.DEC.Unsigned.End ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Zero d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.One d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Two d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Three d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Four d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Five d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Six d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Seven d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Eight d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d -> P (Literal.DEC.Unsigned.Nine d)) ->
+      (forall (d : Literal.DEC.Unsigned), P d)
+  := Literal.DEC.Unsigned.induction.
 
 Definition types_all_delivers_numeral_hexadecimal_digits_equality_reflection
-  : forall (d1 : Numeral.Hexadecimal.Digits) (d2 : Numeral.Hexadecimal.Digits),
-      Numeral.Hexadecimal.Digits.equal_to d1 d2 = true <-> d1 = d2
-  := Numeral.Hexadecimal.Digits.equality.reflection.
+  : forall (d1 : Literal.HEX.Unsigned) (d2 : Literal.HEX.Unsigned),
+      Literal.HEX.Unsigned.equal_to d1 d2 = true <-> d1 = d2
+  := Literal.HEX.Unsigned.equality.reflection.
 
 Definition types_all_computes_numeral_equal_of_one_number
   : Comparable.equal_to (Bin0.convert.into.numeral 111%b0) (Bin0.convert.into.numeral 111%b0) = true
@@ -1399,72 +1399,72 @@ Definition types_all_computes_numeral_equal_of_one_number
 
 Definition types_all_computes_numeral_equal_of_two_spellings
   : Comparable.equal_to
-      (Numeral.Decimal.Digits.Zero
-        (Numeral.Decimal.Digits.Zero
-          (Numeral.Decimal.Digits.Seven Numeral.Decimal.Digits.End)))
-      (Numeral.Decimal.Digits.Seven Numeral.Decimal.Digits.End)
+      (Literal.DEC.Unsigned.Zero
+        (Literal.DEC.Unsigned.Zero
+          (Literal.DEC.Unsigned.Seven Literal.DEC.Unsigned.End)))
+      (Literal.DEC.Unsigned.Seven Literal.DEC.Unsigned.End)
     = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_numeral_decimal_digits_comparable
-  : forall (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits),
+  : forall (a : Literal.DEC.Unsigned) (b : Literal.DEC.Unsigned),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Decimal.Digits) (b : Numeral.Decimal.Digits) .
+  := fun (a : Literal.DEC.Unsigned) (b : Literal.DEC.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_decimal_signed_comparable
-  : forall (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed),
+  : forall (a : Literal.DEC.Signed) (b : Literal.DEC.Signed),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Decimal.Signed) (b : Numeral.Decimal.Signed) .
+  := fun (a : Literal.DEC.Signed) (b : Literal.DEC.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_decimal_fractional_comparable
-  : forall (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional),
+  : forall (a : Literal.DEC.Fractional) (b : Literal.DEC.Fractional),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Decimal.Fractional) (b : Numeral.Decimal.Fractional) .
+  := fun (a : Literal.DEC.Fractional) (b : Literal.DEC.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_hexadecimal_digits_comparable
-  : forall (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits),
+  : forall (a : Literal.HEX.Unsigned) (b : Literal.HEX.Unsigned),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Hexadecimal.Digits) (b : Numeral.Hexadecimal.Digits) .
+  := fun (a : Literal.HEX.Unsigned) (b : Literal.HEX.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_hexadecimal_signed_comparable
-  : forall (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed),
+  : forall (a : Literal.HEX.Signed) (b : Literal.HEX.Signed),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Hexadecimal.Signed) (b : Numeral.Hexadecimal.Signed) .
+  := fun (a : Literal.HEX.Signed) (b : Literal.HEX.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_hexadecimal_fractional_comparable
-  : forall (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional),
+  : forall (a : Literal.HEX.Fractional) (b : Literal.HEX.Fractional),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Hexadecimal.Fractional) (b : Numeral.Hexadecimal.Fractional) .
+  := fun (a : Literal.HEX.Fractional) (b : Literal.HEX.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_unsigned_comparable
-  : forall (a : Numeral.Unsigned) (b : Numeral.Unsigned),
+  : forall (a : Literal.Unsigned) (b : Literal.Unsigned),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Unsigned) (b : Numeral.Unsigned) .
+  := fun (a : Literal.Unsigned) (b : Literal.Unsigned) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_signed_comparable
-  : forall (a : Numeral.Signed) (b : Numeral.Signed),
+  : forall (a : Literal.Signed) (b : Literal.Signed),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Signed) (b : Numeral.Signed) .
+  := fun (a : Literal.Signed) (b : Literal.Signed) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_numeral_fractional_comparable
-  : forall (a : Numeral.Fractional) (b : Numeral.Fractional),
+  : forall (a : Literal.Fractional) (b : Literal.Fractional),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Numeral.Fractional) (b : Numeral.Fractional) .
+  := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
