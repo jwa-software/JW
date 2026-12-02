@@ -520,6 +520,18 @@ Definition types_all_delivers_closure_right_absorption
       Nat.LessThan l m -> Closure.Reflexive Nat.LessThan m n -> Nat.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.right.absorption _ _ _ l m n.
 
+Definition types_all_delivers_less_or_equal_closure
+  : Nat0.LessOrEqual = Closure.Reflexive Nat0.LessThan
+  := Identity.reflexivity Nat0.LessOrEqual.
+
+Definition types_all_delivers_less_or_equal_total_order
+  : Order.Total Nat0.LessOrEqual
+  := Closure_total_order.
+
+Definition types_all_delivers_less_or_equal_antisymmetry
+  : forall (m : Nat0) (n : Nat0), Nat0.LessOrEqual m n -> Nat0.LessOrEqual n m -> m = n
+  := Antisymmetric.antisymmetry.
+
 Definition types_all_delivers_ordered_min
   : forall (m : Nat0) (n : Nat0),
       Nat0.min m n = Nat0.min n m

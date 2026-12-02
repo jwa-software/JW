@@ -240,7 +240,7 @@ Notation "a < b" := (LessThan a b) (only parsing)
   : jw_bin_scope.
 
 (* [Bin -> Bin -> Prop] *)
-Definition LessOrEqual := fun (a : Bin) (b : Bin) . (a = b) \/ (a < b).
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "'(<=)'" := LessOrEqual (only parsing)
   : jw_bin_scope.

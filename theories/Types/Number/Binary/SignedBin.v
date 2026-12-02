@@ -285,7 +285,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_signed_bin_scope.
 
 (* [SignedBin -> SignedBin -> Prop] *)
-Definition LessOrEqual := fun (x : SignedBin) (y : SignedBin) . x = y \/ x < y.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_signed_bin_scope.

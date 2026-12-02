@@ -2,9 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* [Export], so a client that imports this file alone gets the four order
- * classes that the laws and instances below are stated in.
- *)
 From JW Require Export Relation.Order.
 
 Module Closure. (* Closure *)

@@ -141,7 +141,7 @@ Notation "s < t" := (LessThan s t) (only parsing)
   : jw_ascii_str_scope.
 
 (* [AsciiStr -> AsciiStr -> Prop] *)
-Definition LessOrEqual := fun (s : AsciiStr) (t : AsciiStr) . s = t \/ LessThan s t.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessOrEqual s t) (only parsing)
   : jw_ascii_str_scope.

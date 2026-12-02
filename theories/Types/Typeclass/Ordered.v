@@ -5,10 +5,6 @@
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
-(* [Export], so every client of [Ordered] has the laws of [<=] at hand: the
- * [<=] of an ordered type is [Closure.Reflexive lt], and its laws are those
- * of the closure.
- *)
 From JW Require Export Relation.Closure.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.

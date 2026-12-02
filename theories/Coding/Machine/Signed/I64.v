@@ -738,7 +738,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_i64_scope.
 
 (* [I64 -> I64 -> Prop] *)
-Definition LessOrEqual := fun (x : I64) (y : I64) . x = y \/ LessThan x y.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_i64_scope.

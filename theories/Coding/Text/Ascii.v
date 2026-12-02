@@ -108,7 +108,7 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_ascii_scope.
 
 (* [Ascii -> Ascii -> Prop] *)
-Definition LessOrEqual := fun (x : Ascii) (y : Ascii) . x = y \/ LessThan x y.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessOrEqual x y) (only parsing)
   : jw_ascii_scope.

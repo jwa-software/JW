@@ -120,8 +120,7 @@ Notation "m < n" := (LessThan m n) (only parsing)
   : jw_bin0_scope.
 
 (* [Bin0 -> Bin0 -> Prop] *)
-Definition LessOrEqual := fun (m : Bin0) (n : Bin0) .
-  m = n \/ m < n.
+Definition LessOrEqual := Closure.Reflexive LessThan.
 
 Notation "m <= n" := (LessOrEqual m n) (only parsing)
   : jw_bin0_scope.
