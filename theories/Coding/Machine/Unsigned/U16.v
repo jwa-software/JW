@@ -19,7 +19,7 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -283,9 +283,9 @@ Definition b0 := fun (x : U16) .
         + Bit.convert.into.b0 x0)%nat0_fast
   end.
 
-(* The value as a [SignedBin], through [convert.into.b0]. *)
-(* [U16 -> SignedBin] *)
-Definition b_signed := fun (x : U16) . SignedBin.convert.from.b0 (convert.into.b0 x).
+(* The value as a [Bin.Signed], through [convert.into.b0]. *)
+(* [U16 -> Bin.Signed] *)
+Definition b_signed := fun (x : U16) . Bin.Signed.convert.from.b0 (convert.into.b0 x).
 
 (* The value in [Nat0], through [convert.into.b0]; [Nat0] is unary, so it is
  * for stating and proving, and computing goes through [convert.into.b0].
@@ -330,12 +330,12 @@ Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Nat0.Fast.convert.from.nat0 n).
 
 (* [z] modulo 65536 (2^16), a negative [z] counted down from 65536. *)
-(* [SignedBin -> U16] *)
-Definition b_signed := fun (z : SignedBin) .
+(* [Bin.Signed -> U16] *)
+Definition b_signed := fun (z : Bin.Signed) .
   match z with
-  | SignedBin.Negative p => negate (convert.from.b p)
-  | SignedBin.Zero       => Zero
-  | SignedBin.Positive p => convert.from.b p
+  | Bin.Signed.Negative p => negate (convert.from.b p)
+  | Bin.Signed.Zero       => Zero
+  | Bin.Signed.Positive p => convert.from.b p
   end.
 
 (* A literal of 0 to 65535, in decimal or hexadecimal, read in binary; any
@@ -1188,13 +1188,13 @@ Theorem section : forall (x : U16), convert.from.b_signed (convert.into.b_signed
 Proof.
   intros x.
   lemma through
-    : forall (n : Nat0.Fast), convert.from.b_signed (SignedBin.convert.from.b0 n) = convert.from.b0 n.
+    : forall (n : Nat0.Fast), convert.from.b_signed (Bin.Signed.convert.from.b0 n) = convert.from.b0 n.
   {
     intros n.
     match &n with | Zero | Positive p end.
-    - simpl SignedBin.convert.from.b0, convert.from.b_signed, convert.from.b0 in |- *.
+    - simpl Bin.Signed.convert.from.b0, convert.from.b_signed, convert.from.b0 in |- *.
       quod idem est.
-    - simpl SignedBin.convert.from.b0, convert.from.b_signed, convert.from.b0 in |- *.
+    - simpl Bin.Signed.convert.from.b0, convert.from.b_signed, convert.from.b0 in |- *.
       quod idem est.
   }
   simpl convert.into.b_signed in |- *.

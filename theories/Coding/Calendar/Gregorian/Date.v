@@ -13,7 +13,7 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -2506,9 +2506,9 @@ Definition day_of_year := fun (y : Year) (d : Day) .
         (calendar.ordinal.validity y d a)).
 
 (* The date of Unix day [u], [None] before 0001-01-01. *)
-(* [SignedBin -> Option Date] *)
-Definition unix_day := fun (u : SignedBin) .
-  Option.map convert.from.day_number (SignedBin.convert.into.b0 (u + Date.day_number unix_epoch)%b_signed).
+(* [Bin.Signed -> Option Date] *)
+Definition unix_day := fun (u : Bin.Signed) .
+  Option.map convert.from.day_number (Bin.Signed.convert.into.b0 (u + Date.day_number unix_epoch)%b_signed).
 
 End from. (* convert.from *)
 
@@ -2533,9 +2533,9 @@ Definition next_day := fun (d : Date) . add_days d 1.
 Definition previous_day := fun (d : Date) . subtract_days d 1.
 
 (* The days from [d1] to [d2], negative when [d2] is the earlier. *)
-(* [Date -> Date -> SignedBin] *)
+(* [Date -> Date -> Bin.Signed] *)
 Definition days_between := fun (d1 : Date) (d2 : Date) .
-  SignedBin.b0_difference (day_number d2) (day_number d1).
+  Bin.Signed.b0_difference (day_number d2) (day_number d1).
 
 (* [Date -> Date] *)
 Definition first_day_of_month := fun (d : Date) .
@@ -2580,7 +2580,7 @@ Definition add_years := fun (d : Date) (k : Nat0.Fast) .
     (month.validity.clamping y (month d) (day d)).
 
 (* The days from 1970-01-01 to [d], negative before it. *)
-(* [Date -> SignedBin] *)
+(* [Date -> Bin.Signed] *)
 Definition unix_day := fun (d : Date) . days_between unix_epoch d.
 
 Module ordinal. (* ordinal *)
@@ -4133,7 +4133,7 @@ Module difference. (* difference *)
 (* The days from [x] to [k] days later balance as [k] against none. *)
 (* difference.specification *)
 Theorem specification
-  : forall (x : Date) (k : Days), days_between x (add_days x k) = SignedBin.convert.from.b0 k.
+  : forall (x : Date) (k : Days), days_between x (add_days x k) = Bin.Signed.convert.from.b0 k.
 Proof.
   intros x k.
   simpl days_between in |- *.
@@ -4144,7 +4144,7 @@ Proof.
     leibniz &zero, (Nat0.Fast.addition.commutativity (day_number &x) &k) in |- *.
     quod idem est.
   }
-  leibniz (SignedBin.difference.invariance &balanced) in |- *.
+  leibniz (Bin.Signed.difference.invariance &balanced) in |- *.
   rm &balanced.
   match &k with | | p end; simpl in |- *; quod idem est.
 Qed.
@@ -4160,9 +4160,9 @@ Proof.
   intros d k.
   simpl unix_day, days_between in |- *.
   leibniz (addition.specification &d &k) in |- *.
-  leibniz <- (SignedBin.difference.identity &k) in |- *.
+  leibniz <- (Bin.Signed.difference.identity &k) in |- *.
   leibniz
-    (SignedBin.difference.additivity (day_number &d) (day_number unix_epoch) &k 0%nat0_fast)
+    (Bin.Signed.difference.additivity (day_number &d) (day_number unix_epoch) &k 0%nat0_fast)
     in |- *.
   match (Nat0.Fast.addition.identity (day_number unix_epoch)) with | _ vanishing end.
   leibniz &vanishing in |- *.
@@ -4170,7 +4170,7 @@ Proof.
 Qed.
 
 (* Adding the epoch's day number back to the Unix day gives the day number,
- * which [SignedBin.convert.into.b0] keeps.
+ * which [Bin.Signed.convert.into.b0] keeps.
  *)
 (* unix.section *)
 Theorem section : forall (d : Date), convert.from.unix_day (unix_day d) = Some d.
@@ -4179,19 +4179,19 @@ Proof.
   lemma shifted : (unix_day d + day_number unix_epoch)%b_signed = day_number d.
   {
     simpl unix_day, days_between in |- *.
-    leibniz <- (SignedBin.difference.identity (day_number unix_epoch)) in |- *.
+    leibniz <- (Bin.Signed.difference.identity (day_number unix_epoch)) in |- *.
     leibniz
-      (SignedBin.difference.additivity
+      (Bin.Signed.difference.additivity
         (day_number &d) (day_number unix_epoch) (day_number unix_epoch) 0%nat0_fast)
       in |- *.
     match (Nat0.Fast.addition.identity (day_number unix_epoch)) with | _ vanishing end.
     leibniz &vanishing in |- *.
     match (Nat0.Fast.addition.identity (day_number &d + day_number unix_epoch)) with | _ balanced end.
-    leibniz (SignedBin.difference.invariance &balanced) in |- *.
-    ipso (SignedBin.difference.identity (day_number &d)).
+    leibniz (Bin.Signed.difference.invariance &balanced) in |- *.
+    ipso (Bin.Signed.difference.identity (day_number &d)).
   }
   simpl convert.from.unix_day in |- *.
-  leibniz &shifted, (SignedBin.narrowing.bin0.retraction (day_number &d)) in |- *.
+  leibniz &shifted, (Bin.Signed.narrowing.bin0.retraction (day_number &d)) in |- *.
   lemma facto : Some (convert.from.day_number (day_number d)) = Some d.
   {
     leibniz (number.section &d) in |- *.
@@ -4205,13 +4205,13 @@ Qed.
  *)
 (* unix.specification *)
 Theorem specification
-  : forall (u : SignedBin) (d : Date), convert.from.unix_day u = Some d <-> unix_day d = u.
+  : forall (u : Bin.Signed) (d : Date), convert.from.unix_day u = Some d <-> unix_day d = u.
 Proof.
   intros u d.
   divide et impera.
   -
     simpl convert.from.unix_day in |- *.
-    match (SignedBin.convert.into.b0 (&u + day_number unix_epoch)%b_signed) with | | n end |- e.
+    match (Bin.Signed.convert.into.b0 (&u + day_number unix_epoch)%b_signed) with | | n end |- e.
     +
       intro h.
       simpl in &h.
@@ -4226,10 +4226,10 @@ Proof.
         simpl unix_day, days_between in |- *.
         leibniz (number.retraction &n) in |- *.
         leibniz
-          <- (SignedBin.difference.identity &n),
-          <- (SignedBin.difference.negation (day_number unix_epoch))
+          <- (Bin.Signed.difference.identity &n),
+          <- (Bin.Signed.difference.negation (day_number unix_epoch))
           in |- *.
-        leibniz (SignedBin.difference.additivity &n 0%nat0_fast 0%nat0_fast (day_number unix_epoch)) in |- *.
+        leibniz (Bin.Signed.difference.additivity &n 0%nat0_fast 0%nat0_fast (day_number unix_epoch)) in |- *.
         match (Nat0.Fast.addition.identity &n) with | _ right_zero end.
         match (Nat0.Fast.addition.identity (day_number unix_epoch)) with | left_zero _ end.
         leibniz &right_zero, &left_zero in |- *.
@@ -4237,15 +4237,15 @@ Proof.
       }
       leibniz &facto in |- *.
       modus aequans
-        (SignedBin.narrowing.bin0.specification (&u + day_number unix_epoch)%b_signed &n), &e
+        (Bin.Signed.narrowing.bin0.specification (&u + day_number unix_epoch)%b_signed &n), &e
         |- g.
       leibniz <- &g in |- *.
       leibniz
-        (SignedBin.addition.associativity
-          &u (SignedBin.convert.from.b0 (day_number unix_epoch))
-          (SignedBin.negate (SignedBin.convert.from.b0 (day_number unix_epoch)))),
-        (SignedBin.addition.right.inverse (SignedBin.convert.from.b0 (day_number unix_epoch))),
-        (SignedBin.addition.right.identity &u)
+        (Bin.Signed.addition.associativity
+          &u (Bin.Signed.convert.from.b0 (day_number unix_epoch))
+          (Bin.Signed.negate (Bin.Signed.convert.from.b0 (day_number unix_epoch)))),
+        (Bin.Signed.addition.right.inverse (Bin.Signed.convert.from.b0 (day_number unix_epoch))),
+        (Bin.Signed.addition.right.identity &u)
         in |- *.
       quod idem est.
   -

@@ -23,7 +23,7 @@ From JW Require Import Types.Former.Product.
 From JW Require Import Types.Former.Result.
 From JW Require Import Types.Former.Sigma.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -40,7 +40,7 @@ Module Json. (* Json *)
 Inductive T : Type :=
   | Null    : T
   | Boolean : Bool -> T
-  | Number  : SignedBin -> SignedBin -> T
+  | Number  : Bin.Signed -> Bin.Signed -> T
   | String  : Utf8.String -> T
   | Array   : List T -> T
   | Object  : List (Utf8.String * T) -> T.
@@ -57,7 +57,7 @@ Definition induction
   : forall (P : Json -> Prop),
       P Json.Null ->
       (forall (b : Bool), P (Json.Boolean b)) ->
-      (forall (mantissa : SignedBin) (exponent : SignedBin),
+      (forall (mantissa : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number mantissa exponent)) ->
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
@@ -66,7 +66,7 @@ Definition induction
       (forall (j : Json), P j)
   := fun (P : Json -> Prop) (null : P Json.Null)
       (boolean : forall (b : Bool), P (Json.Boolean b))
-      (number : forall (mantissa : SignedBin) (exponent : SignedBin),
+      (number : forall (mantissa : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number mantissa exponent))
       (string : forall (s : Utf8.String), P (Json.String s))
       (array : forall (l : List Json), List.All P l -> P (Json.Array l))
@@ -150,7 +150,7 @@ Definition boolean := fun (j : Json) .
   end.
 
 (* The mantissa first, the exponent of ten second. *)
-(* [Json -> Option (SignedBin * SignedBin)] *)
+(* [Json -> Option (Bin.Signed * Bin.Signed)] *)
 Definition number := fun (j : Json) .
   match j with
   | Json.Number mantissa exponent => Some (mantissa, exponent)%prod
@@ -272,7 +272,7 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   match j, k with
   | Json.Null,         Json.Null         => true
   | Json.Boolean b1,   Json.Boolean b2   => Bool.equal_to b1 b2
-  | Json.Number m1 x1, Json.Number m2 x2 => (SignedBin.equal_to m1 m2 && SignedBin.equal_to x1 x2)%bool
+  | Json.Number m1 x1, Json.Number m2 x2 => (Bin.Signed.equal_to m1 m2 && Bin.Signed.equal_to x1 x2)%bool
   | Json.String s1,    Json.String s2    => Utf8.String.equal_to s1 s2
   | Json.Array l1,     Json.Array l2     => List.equal_to equal_to l1 l2
   | Json.Object l1,    Json.Object l2    =>
@@ -346,11 +346,11 @@ Module generator. (* generator *)
  *)
 (* [Json -> Utf8.String] *)
 Fixpoint utf8_string (j : Json) : Utf8.String :=
-  let signed := fun (n : SignedBin) .
+  let signed := fun (n : Bin.Signed) .
     match n with
-    | SignedBin.Negative p => ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
-    | SignedBin.Zero       => "0"%utf8
-    | SignedBin.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+    | Bin.Signed.Negative p => ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+    | Bin.Signed.Zero       => "0"%utf8
+    | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
     end in
   match j with
   | Json.Null           => "null"%utf8
@@ -361,7 +361,7 @@ Fixpoint utf8_string (j : Json) : Utf8.String :=
       end
   | Json.Number m x     =>
       match x with
-      | SignedBin.Zero => signed m
+      | Bin.Signed.Zero => signed m
       | _              => (signed m ++ "e" ++ signed x)%utf8
       end
   | Json.String s       => quote s
@@ -540,7 +540,7 @@ Definition read_fraction := fun (l : List Utf8) .
  * and digits, or 0 when there is no [e] or [E]; an exponent with no digit is
  * refused where the digit should be.
  *)
-(* [List Utf8 -> Result (SignedBin * List Utf8) (Error * List Utf8)] *)
+(* [List Utf8 -> Result (Bin.Signed * List Utf8) (Error * List Utf8)] *)
 Definition read_exponent := fun (l : List Utf8) .
   let signed := fun (l' : List Utf8) .
     let sign := match l' with
@@ -564,17 +564,17 @@ Definition read_exponent := fun (l : List Utf8) .
     | Product.introduction x l'' =>
         Result.Ok
           (match Product.first sign with
-            | true  => SignedBin.negate (SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x))
-            | false => SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x)
+            | true  => Bin.Signed.negate (Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x))
+            | false => Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x)
             end,
             l'')%prod
     end in
   match l with
-  | []      => Result.Ok (SignedBin.Zero, l)%prod
+  | []      => Result.Ok (Bin.Signed.Zero, l)%prod
   | c :: l' =>
       match (Utf8.is_code_unit c 0x65%byte || Utf8.is_code_unit c 0x45%byte)%bool with
       | true  => signed l'
-      | false => Result.Ok (SignedBin.Zero, l)%prod
+      | false => Result.Ok (Bin.Signed.Zero, l)%prod
       end
   end.
 
@@ -582,7 +582,7 @@ Definition read_exponent := fun (l : List Utf8) .
  * an exponent. The magnitude is every digit read, and the exponent is the one
  * written less the digits after the point, so [1.50] is [150] and [-2].
  *)
-(* [List Utf8 -> Result ((Nat0.Fast * SignedBin) * List Utf8) (Error * List Utf8)] *)
+(* [List Utf8 -> Result ((Nat0.Fast * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition read_unsigned := fun (l : List Utf8) .
   let count := fix count (d : Literal.DEC.Unsigned) : Nat0.Fast :=
     match d with
@@ -612,7 +612,7 @@ Definition read_unsigned := fun (l : List Utf8) .
               | Some f' =>
                   Result.Ok
                     ((Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec 0%nat0_fast i) f',
-                        (x - SignedBin.convert.from.b0 (count f'))%b_signed),
+                        (x - Bin.Signed.convert.from.b0 (count f'))%b_signed),
                       l3)%prod
               end
           end
@@ -622,10 +622,10 @@ Definition read_unsigned := fun (l : List Utf8) .
 (* A number at the front of [l], as RFC 8259 writes one: a [-] or nothing,
  * then [read_unsigned].
  *)
-(* [List Utf8 -> Result ((SignedBin * SignedBin) * List Utf8) (Error * List Utf8)] *)
+(* [List Utf8 -> Result ((Bin.Signed * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition read_number := fun (l : List Utf8) .
   let unsigned :=
-    Result.map (Product.map_first (Product.map_first SignedBin.convert.from.b0)) (read_unsigned l) in
+    Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.b0)) (read_unsigned l) in
   match l with
   | []      => unsigned
   | c :: l' =>
@@ -633,7 +633,7 @@ Definition read_number := fun (l : List Utf8) .
       | true  =>
           Result.map
             (Product.map_first
-              (Product.map_first (fun (n : Nat0.Fast) . SignedBin.negate (SignedBin.convert.from.b0 n))))
+              (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.b0 n))))
             (read_unsigned l')
       | false => unsigned
       end
@@ -1026,7 +1026,7 @@ Module number. (* classification.number *)
 Theorem specification
   : forall (j : Json),
       is_number j = true
-      <-> forsome (mantissa : SignedBin) (exponent : SignedBin),
+      <-> forsome (mantissa : Bin.Signed) (exponent : Bin.Signed),
             j = Json.Number mantissa exponent.
 Proof.
   intro j.
@@ -1196,8 +1196,8 @@ Module number. (* number *)
 
 (* number.injectivity *)
 Theorem injectivity
-  : forall {mantissa1 : SignedBin} {exponent1 : SignedBin}
-      {mantissa2 : SignedBin} {exponent2 : SignedBin},
+  : forall {mantissa1 : Bin.Signed} {exponent1 : Bin.Signed}
+      {mantissa2 : Bin.Signed} {exponent2 : Bin.Signed},
       Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2
       -> mantissa1 = mantissa2 /\ exponent1 = exponent2.
 Proof.
@@ -1209,7 +1209,7 @@ Qed.
 
 (* number.specification *)
 Theorem specification
-  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin),
+  : forall (j : Json) (mantissa : Bin.Signed) (exponent : Bin.Signed),
       number j = Some (mantissa, exponent)%prod <-> j = Json.Number mantissa exponent.
 Proof.
   intros j mantissa exponent.
@@ -1599,11 +1599,11 @@ Proof.
     match &k with | | b' | mantissa' exponent' | s' | l' | l' end; simpl in |- *.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rm : SignedBin.equal_to &mantissa &mantissa' = true <-> &mantissa = &mantissa'
+    + let proof rm : Bin.Signed.equal_to &mantissa &mantissa' = true <-> &mantissa = &mantissa'
         := Ordered.comparison.equality.reflection &mantissa &mantissa'.
-      let proof rx : SignedBin.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
+      let proof rx : Bin.Signed.equal_to &exponent &exponent' = true <-> &exponent = &exponent'
         := Ordered.comparison.equality.reflection &exponent &exponent'.
-      match (SignedBin.equal_to &mantissa &mantissa') with | | end.
+      match (Bin.Signed.equal_to &mantissa &mantissa') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
@@ -2145,7 +2145,7 @@ Module number. (* reading.number *)
 
 (* reading.number.unsigned *)
 Lemma unsigned
-  : forall (p : Nat.Fast) (r : List Utf8) (x : SignedBin) (l : List Utf8),
+  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read_digits r = (Literal.DEC.Unsigned.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
@@ -2172,7 +2172,7 @@ Qed.
 Lemma positivity
   : forall (p : Nat.Fast) (r : List Utf8),
       read_number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.map (Product.map_first (Product.map_first SignedBin.convert.from.b0))
+      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.b0))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
 Proof.
   intros p r.
@@ -2200,7 +2200,7 @@ Lemma positive
       read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_exponent
         (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec q))%utf8 ++ l)
-      = Result.Ok (SignedBin.Positive q, l)%prod.
+      = Result.Ok (Bin.Signed.Positive q, l)%prod.
 Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
@@ -2217,7 +2217,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
-            Result.Ok (SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y), l')%prod
+            Result.Ok (Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y), l')%prod
         end.
   {
     match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -2255,7 +2255,7 @@ Lemma negative
       read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_exponent
         (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec q)))%utf8 ++ l)
-      = Result.Ok (SignedBin.Negative q, l)%prod.
+      = Result.Ok (Bin.Signed.Negative q, l)%prod.
 Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
@@ -2272,7 +2272,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
-            Result.Ok (SignedBin.negate (SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y)), l')%prod
+            Result.Ok (Bin.Signed.negate (Bin.Signed.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y)), l')%prod
         end.
   {
     ipso (Identity.reflexivity _).
@@ -2294,7 +2294,7 @@ Qed.
 
 (* reading.number.exponent.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (x : SignedBin) (r : List Utf8),
+  : forall (l : List Utf8) (x : Bin.Signed) (r : List Utf8),
       read_exponent l = Result.Ok (x, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l x r e.
@@ -2376,7 +2376,7 @@ End exponent. (* reading.number.exponent *)
 (* A [0] is read as the magnitude 0. *)
 (* reading.number.zero *)
 Lemma zero
-  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
+  : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_unsigned (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((0%nat0_fast, x), l)%prod.
@@ -2396,19 +2396,19 @@ Module mantissa. (* reading.number.mantissa *)
 (* A [-] and the digits of a [Nat.Fast] is read as its negation. *)
 (* reading.number.mantissa.negative *)
 Lemma negative
-  : forall (p : Nat.Fast) (r : List Utf8) (x : SignedBin) (l : List Utf8),
+  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read_digits r = (Literal.DEC.Unsigned.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8 ++ r)
-      = Result.Ok ((SignedBin.Negative p, x), l)%prod.
+      = Result.Ok ((Bin.Signed.Negative p, x), l)%prod.
 Proof.
   intros p r x l hd hf he.
   lemma signed
     : read_number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &r)
       = Result.map
           (Product.map_first
-            (Product.map_first (fun (n : Nat0.Fast) . SignedBin.negate (SignedBin.convert.from.b0 n))))
+            (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.b0 n))))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
   {
     ipso (Identity.reflexivity _).
@@ -2421,12 +2421,12 @@ Qed.
 (* The digits of a [Nat.Fast] are read as that [Nat.Fast]. *)
 (* reading.number.mantissa.positive *)
 Lemma positive
-  : forall (p : Nat.Fast) (r : List Utf8) (x : SignedBin) (l : List Utf8),
+  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read_digits r = (Literal.DEC.Unsigned.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.Ok ((SignedBin.Positive p, x), l)%prod.
+      = Result.Ok ((Bin.Signed.Positive p, x), l)%prod.
 Proof.
   intros p r x l hd hf he.
   leibniz (reading.number.positivity &p &r), (reading.number.unsigned &p &r &x &l &hd &hf &he)
@@ -2438,15 +2438,15 @@ Qed.
 (* A [0] is read as the mantissa 0. *)
 (* reading.number.mantissa.zero *)
 Lemma zero
-  : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
+  : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_number (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((SignedBin.Zero, x), l)%prod.
+      read_number (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((Bin.Signed.Zero, x), l)%prod.
 Proof.
   intros r x l hf he.
   lemma signed
     : read_number (Utf8.String.convert.into.list "0"%utf8 ++ &r)
-      = Result.map (Product.map_first (Product.map_first SignedBin.convert.from.b0))
+      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.b0))
           (read_unsigned (Utf8.String.convert.into.list "0"%utf8 ++ &r)).
   {
     ipso (Identity.reflexivity _).
@@ -2472,10 +2472,10 @@ Qed.
 
 (* reading.number.inversion *)
 Theorem inversion
-  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
+  : forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
       read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_fraction l = Result.Ok (None, l)%prod ->
-      read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
       read_number (Utf8.String.convert.into.list (generator.utf8_string (Json.Number m x)) ++ l)
       = Result.Ok ((m, x), l)%prod.
 Proof.
@@ -2500,7 +2500,7 @@ Proof.
     match &m with | p | | p end.
     + lemma text
         : Utf8.String.convert.into.list
-            (generator.utf8_string (Json.Number (SignedBin.Negative &p) (SignedBin.Negative &q)))
+            (generator.utf8_string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)))
             ++ &l
           = Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
             ++ (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
@@ -2513,9 +2513,9 @@ Proof.
             &l).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.negative &p _ (SignedBin.Negative &q) &l &hdq &hfq &heq).
+      ipso (reading.number.mantissa.negative &p _ (Bin.Signed.Negative &q) &l &hdq &hfq &heq).
     + lemma text
-        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number SignedBin.Zero (SignedBin.Negative &q))) ++ &l
+        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))) ++ &l
           = Utf8.String.convert.into.list "0"%utf8
             ++ (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
                 ++ &l).
@@ -2525,10 +2525,10 @@ Proof.
             "0"%utf8 ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 &l).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.zero _ (SignedBin.Negative &q) &l &hfq &heq).
+      ipso (reading.number.mantissa.zero _ (Bin.Signed.Negative &q) &l &hfq &heq).
     + lemma text
         : Utf8.String.convert.into.list
-            (generator.utf8_string (Json.Number (SignedBin.Positive &p) (SignedBin.Negative &q)))
+            (generator.utf8_string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)))
             ++ &l
           = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
             ++ (Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
@@ -2541,32 +2541,32 @@ Proof.
             &l).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.positive &p _ (SignedBin.Negative &q) &l &hdq &hfq &heq).
+      ipso (reading.number.mantissa.positive &p _ (Bin.Signed.Negative &q) &l &hdq &hfq &heq).
   - match &m with | p | | p end.
     + lemma text
-        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number (SignedBin.Negative &p) SignedBin.Zero)) ++ &l
+        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)) ++ &l
           = Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &l.
       {
         ipso (Identity.reflexivity _).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.negative &p &l SignedBin.Zero &l &hd &hf &he).
+      ipso (reading.number.mantissa.negative &p &l Bin.Signed.Zero &l &hd &hf &he).
     + lemma text
-        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number SignedBin.Zero SignedBin.Zero)) ++ &l
+        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number Bin.Signed.Zero Bin.Signed.Zero)) ++ &l
           = Utf8.String.convert.into.list "0"%utf8 ++ &l.
       {
         ipso (Identity.reflexivity _).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.zero &l SignedBin.Zero &l &hf &he).
+      ipso (reading.number.mantissa.zero &l Bin.Signed.Zero &l &hf &he).
     + lemma text
-        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number (SignedBin.Positive &p) SignedBin.Zero)) ++ &l
+        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) ++ &l
           = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &l.
       {
         ipso (Identity.reflexivity _).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.positive &p &l SignedBin.Zero &l &hd &hf &he).
+      ipso (reading.number.mantissa.positive &p &l Bin.Signed.Zero &l &hd &hf &he).
   - let proof hdq
       : read_digits
           (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 ++ &l)
@@ -2584,7 +2584,7 @@ Proof.
     match &m with | p | | p end.
     + lemma text
         : Utf8.String.convert.into.list
-            (generator.utf8_string (Json.Number (SignedBin.Negative &p) (SignedBin.Positive &q)))
+            (generator.utf8_string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)))
             ++ &l
           = Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
             ++ (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 ++ &l).
@@ -2596,9 +2596,9 @@ Proof.
             &l).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.negative &p _ (SignedBin.Positive &q) &l &hdq &hfq &heq).
+      ipso (reading.number.mantissa.negative &p _ (Bin.Signed.Positive &q) &l &hdq &hfq &heq).
     + lemma text
-        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number SignedBin.Zero (SignedBin.Positive &q))) ++ &l
+        : Utf8.String.convert.into.list (generator.utf8_string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))) ++ &l
           = Utf8.String.convert.into.list "0"%utf8
             ++ (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 ++ &l).
       {
@@ -2607,10 +2607,10 @@ Proof.
             "0"%utf8 ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.zero _ (SignedBin.Positive &q) &l &hfq &heq).
+      ipso (reading.number.mantissa.zero _ (Bin.Signed.Positive &q) &l &hfq &heq).
     + lemma text
         : Utf8.String.convert.into.list
-            (generator.utf8_string (Json.Number (SignedBin.Positive &p) (SignedBin.Positive &q)))
+            (generator.utf8_string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)))
             ++ &l
           = Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
             ++ (Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 ++ &l).
@@ -2622,14 +2622,14 @@ Proof.
             &l).
       }
       leibniz &text in |- *.
-      ipso (reading.number.mantissa.positive &p _ (SignedBin.Positive &q) &l &hdq &hfq &heq).
+      ipso (reading.number.mantissa.positive &p _ (Bin.Signed.Positive &q) &l &hdq &hfq &heq).
 Qed.
 
 Module unsigned. (* reading.number.unsigned *)
 
 (* reading.number.unsigned.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (n : Nat0.Fast * SignedBin) (r : List Utf8),
+  : forall (l : List Utf8) (n : Nat0.Fast * Bin.Signed) (r : List Utf8),
       read_unsigned l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
@@ -2688,7 +2688,7 @@ End unsigned. (* reading.number.unsigned *)
 
 (* reading.number.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8),
+  : forall (l : List Utf8) (n : Bin.Signed * Bin.Signed) (r : List Utf8),
       read_number l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
@@ -3448,7 +3448,7 @@ Lemma inversion
           forall (f : Nat) (l : List Utf8),
             read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
             read_fraction l = Result.Ok (None, l)%prod ->
-            read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+            read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
             read_value_with_fuel (fuel_for f (Utf8.String.convert.into.list (generator.utf8_string a) ++ l))
               (Utf8.String.convert.into.list (generator.utf8_string a) ++ l)
             = Result.Ok (a, l)%prod)
@@ -3457,7 +3457,7 @@ Lemma inversion
         (forall (f : Nat) (l : List Utf8),
           read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
           read_fraction l = Result.Ok (None, l)%prod ->
-          read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+          read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
           read_value_with_fuel (fuel_for f (Utf8.String.convert.into.list (generator.utf8_string a) ++ l))
             (Utf8.String.convert.into.list (generator.utf8_string a) ++ l)
           = Result.Ok (a, l)%prod) ->
@@ -3630,7 +3630,7 @@ Lemma inversion
           forall (f : Nat) (l : List Utf8),
             read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
             read_fraction l = Result.Ok (None, l)%prod ->
-            read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+            read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
             read_value_with_fuel
               (fuel_for f (Utf8.String.convert.into.list (generator.utf8_string (Product.second p)) ++ l))
               (Utf8.String.convert.into.list (generator.utf8_string (Product.second p)) ++ l)
@@ -3640,7 +3640,7 @@ Lemma inversion
         (forall (f : Nat) (l : List Utf8),
           read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
           read_fraction l = Result.Ok (None, l)%prod ->
-          read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+          read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
           read_value_with_fuel (fuel_for f (Utf8.String.convert.into.list (generator.utf8_string w) ++ l))
             (Utf8.String.convert.into.list (generator.utf8_string w) ++ l)
           = Result.Ok (w, l)%prod) ->
@@ -4089,7 +4089,7 @@ End opening. (* reading.value.opening *)
 (* A number is read by [read_number], whatever its first character. *)
 (* reading.value.number *)
 Lemma number
-  : forall (m : SignedBin) (x : SignedBin) (f : Nat) (l : List Utf8),
+  : forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat) (l : List Utf8),
       read_value_with_fuel (fuel_for f (Utf8.String.convert.into.list (generator.utf8_string (Json.Number m x)) ++ l))
         (Utf8.String.convert.into.list (generator.utf8_string (Json.Number m x)) ++ l)
       = match read_number (Utf8.String.convert.into.list (generator.utf8_string (Json.Number m x)) ++ l) with
@@ -4150,7 +4150,7 @@ Theorem inversion
   : forall (v : Json) (f : Nat) (l : List Utf8),
       read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_fraction l = Result.Ok (None, l)%prod ->
-      read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
       read_value_with_fuel (fuel_for f (Utf8.String.convert.into.list (generator.utf8_string v) ++ l))
         (Utf8.String.convert.into.list (generator.utf8_string v) ++ l)
       = Result.Ok (v, l)%prod.

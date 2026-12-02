@@ -2538,7 +2538,7 @@ Abbreviation Integer := Integer.T.
 
 Export (notations) Integer.
 
-(* What makes the minus of a negative literal parse, as for [SignedBin]:
+(* What makes the minus of a negative literal parse, as for [Bin.Signed]:
  * [Literal.Signed] lets [convert.from.numeral] receive a sign but puts none
  * in the grammar.
  *)

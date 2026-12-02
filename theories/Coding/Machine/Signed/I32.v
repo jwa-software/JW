@@ -20,7 +20,7 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -394,9 +394,9 @@ Definition w32 := fun (x : I32) .
 (* The value in two's complement: the unsigned value, less 4294967296 when the
  * sign bit is set.
  *)
-(* [I32 -> SignedBin] *)
+(* [I32 -> Bin.Signed] *)
 Definition b_signed := fun (x : I32) .
-  SignedBin.b0_difference
+  Bin.Signed.b0_difference
     (unsigned_value x) (modulus * Bit.convert.into.b0 (sign_bit x))%nat0_fast.
 
 (* The value in [Integer], through [convert.into.b_signed]. [Integer] is
@@ -404,20 +404,20 @@ Definition b_signed := fun (x : I32) .
  * [convert.into.b_signed].
  *)
 (* [I32 -> Integer] *)
-Definition integer := fun (x : I32) . SignedBin.convert.into.integer (convert.into.b_signed x).
+Definition integer := fun (x : I32) . Bin.Signed.convert.into.integer (convert.into.b_signed x).
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
 (* [I32 -> Literal.Signed] *)
 Definition numeral := fun (x : I32) .
   match convert.into.b_signed x with
-  | SignedBin.Negative p =>
+  | Bin.Signed.Negative p =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Negative (Nat0.Fast.convert.into.dec (Nat0.Fast.Positive p)))
-  | SignedBin.Zero =>
+  | Bin.Signed.Zero =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Positive
           (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
-  | SignedBin.Positive p =>
+  | Bin.Signed.Positive p =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Positive (Nat0.Fast.convert.into.dec (Nat0.Fast.Positive p)))
   end.
@@ -460,9 +460,9 @@ Definition nat0 := fun (n : Nat0) . convert.from.b0 (Nat0.Fast.convert.from.nat0
 (* [z] modulo 4294967296 into the range -2147483648 to 2147483647: its positive
  * part less its negative part, wrapping.
  *)
-(* [SignedBin -> I32] *)
-Definition b_signed := fun (z : SignedBin) .
-  add (convert.from.b0 (SignedBin.ramp z)) (negate (convert.from.b0 (SignedBin.ramp (SignedBin.negate z)))).
+(* [Bin.Signed -> I32] *)
+Definition b_signed := fun (z : Bin.Signed) .
+  add (convert.from.b0 (Bin.Signed.ramp z)) (negate (convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
 (* [x] modulo 4294967296 into the range -2147483648 to 2147483647. *)
 (* [Integer -> I32] *)
@@ -505,10 +505,10 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* From here to the end of the module an [I32] stands where a [SignedBin] is
+(* From here to the end of the module an [I32] stands where a [Bin.Signed] is
  * expected, read as its value; the conversion is printed.
  *)
-Local Coercion convert.into.b_signed : T >-> SignedBin.
+Local Coercion convert.into.b_signed : T >-> Bin.Signed.
 Add Printing Coercion convert.into.b_signed.
 
 (* The flag and the wrapped product: the flag is set when the product of the
@@ -516,11 +516,11 @@ Add Printing Coercion convert.into.b_signed.
  *)
 (* [I32 -> I32 -> Product Bit I32] *)
 Definition mul_with_overflow := fun (x : I32) (y : I32) .
-  (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
+  (match Bin.Signed.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
     | Comparison.Less    => 1%bit
     | Comparison.Equal   => 0%bit
     | Comparison.Greater =>
-      match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
+      match Bin.Signed.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
       | Comparison.Less    => 0%bit
       | Comparison.Equal   => 0%bit
       | Comparison.Greater => 1%bit
@@ -528,16 +528,16 @@ Definition mul_with_overflow := fun (x : I32) (y : I32) .
     end,
     mul x y)%prod.
 
-(* The quotient through [SignedBin], toward zero, [None] when [y] is zero.
- * [SignedBin.divide] takes a positive divisor, so the divisor's sign is
+(* The quotient through [Bin.Signed], toward zero, [None] when [y] is zero.
+ * [Bin.Signed.divide] takes a positive divisor, so the divisor's sign is
  * matched here; -2147483648 (-2^31) over -1 wraps to itself.
  *)
 (* [I32 -> I32 -> Option I32] *)
 Definition divide := fun (x : I32) (y : I32) .
   match convert.into.b_signed y with
-  | SignedBin.Negative d => Some (convert.from.b_signed (SignedBin.negate (x /. d)%b_signed))
-  | SignedBin.Zero       => None
-  | SignedBin.Positive d => Some (convert.from.b_signed (x /. d)%b_signed)
+  | Bin.Signed.Negative d => Some (convert.from.b_signed (Bin.Signed.negate (x /. d)%b_signed))
+  | Bin.Signed.Zero       => None
+  | Bin.Signed.Positive d => Some (convert.from.b_signed (x /. d)%b_signed)
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
@@ -590,7 +590,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_i32_scope.
 
 (* [I32 -> I32 -> Comparison] *)
-Definition compare := fun (x : I32) (y : I32) . SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
+Definition compare := fun (x : I32) (y : I32) . Bin.Signed.compare (convert.into.b_signed x) (convert.into.b_signed y).
 
 (* [I32 -> I32 -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -1496,20 +1496,20 @@ Module conversion. (* conversion *)
 (* conversion.difference *)
 Lemma difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
-      convert.from.b_signed (SignedBin.b0_difference a b)
+      convert.from.b_signed (Bin.Signed.b0_difference a b)
       = convert.from.b0 a + - convert.from.b0 b.
 Proof.
   intros a b.
-  let proof e := congru convert.from.b0, (SignedBin.difference.specification &a &b).
+  let proof e := congru convert.from.b0, (Bin.Signed.difference.specification &a &b).
   leibniz
-    (reinterpretation.reduction.additivity (SignedBin.ramp (SignedBin.b0_difference &a &b)) &b),
+    (reinterpretation.reduction.additivity (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) &b),
     (reinterpretation.reduction.additivity
-      (SignedBin.ramp (SignedBin.negate (SignedBin.b0_difference &a &b))) &a)
+      (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b))) &a)
     in &e.
   simpl convert.from.b_signed in |- *.
-  let p := convert.from.b0 (SignedBin.ramp (SignedBin.b0_difference &a &b)) in &e |- *.
+  let p := convert.from.b0 (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) in &e |- *.
   let q :=
-    convert.from.b0 (SignedBin.ramp (SignedBin.negate (SignedBin.b0_difference &a &b)))
+    convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b)))
     in &e |- *.
   lemma rewritten : &p = (&q + convert.from.b0 &a) + - convert.from.b0 &b.
   {
@@ -1667,11 +1667,11 @@ Proof.
   }
   simpl convert.into.b_signed in |- *.
   leibniz
-    (SignedBin.difference.additivity
+    (Bin.Signed.difference.additivity
       (unsigned_value &x) (modulus * Bit.convert.into.b0 (sign_bit &x))%nat0_fast
       (unsigned_value &y) (modulus * Bit.convert.into.b0 (sign_bit &y))%nat0_fast)
     in |- *.
-  ipso (SignedBin.difference.invariance &balance).
+  ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
 Module right. (* conversion.right *)
@@ -1778,19 +1778,19 @@ Proof.
       (Bit.conversion.binary.appending.propagation _ _ _ _ &x31
       &top)))))))))))))))))))))))))))))))).
   }
-  lemma twice : forall (z : SignedBin), (10 * z = z + z)%b_signed.
+  lemma twice : forall (z : Bin.Signed), (10 * z = z + z)%b_signed.
   {
     intros z.
     lemma ten : (10 = 1 + 1)%b_signed.
     {
-      simpl SignedBin.add in |- *.
+      simpl Bin.Signed.add in |- *.
       simpl in |- *.
       simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
     }
-    match (SignedBin.multiplication.distributivity.over.addition &z 1%b_signed 1%b_signed) with | _ spread end.
-    match (SignedBin.multiplication.identity &z) with | unit _ end.
+    match (Bin.Signed.multiplication.distributivity.over.addition &z 1%b_signed 1%b_signed) with | _ spread end.
+    match (Bin.Signed.multiplication.identity &z) with | unit _ end.
     leibniz &ten, &spread, &unit in |- *.
     quod idem est.
   }
@@ -1814,7 +1814,7 @@ Proof.
   }
   lemma embedding
     : forall (n : Nat0.Fast),
-        SignedBin.convert.from.b0 n = SignedBin.b0_difference n 0%nat0_fast.
+        Bin.Signed.convert.from.b0 n = Bin.Signed.b0_difference n 0%nat0_fast.
   {
     intros n.
     match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -1876,14 +1876,14 @@ Proof.
   simpl convert.into.b_signed, sign_bit in |- *.
   leibniz
     (&twice
-      (SignedBin.b0_difference
+      (Bin.Signed.b0_difference
         (unsigned_value
           (I32.introduction (Byte.introduction &x31 &x31 &x30 &x29 &x28 &x27 &x26 &x25)
             (Byte.introduction &x24 &x23 &x22 &x21 &x20 &x19 &x18 &x17)
             (Byte.introduction &x16 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
             (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
         (modulus * Bit.convert.into.b0 &x31)%nat0_fast)),
-    (SignedBin.difference.additivity
+    (Bin.Signed.difference.additivity
       (unsigned_value
         (I32.introduction (Byte.introduction &x31 &x31 &x30 &x29 &x28 &x27 &x26 &x25)
           (Byte.introduction &x24 &x23 &x22 &x21 &x20 &x19 &x18 &x17)
@@ -1897,7 +1897,7 @@ Proof.
           (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
       (modulus * Bit.convert.into.b0 &x31)%nat0_fast),
     (&embedding (Bit.convert.into.b0 &x0)),
-    (SignedBin.difference.additivity
+    (Bin.Signed.difference.additivity
       (unsigned_value
         (I32.introduction (Byte.introduction &x31 &x31 &x30 &x29 &x28 &x27 &x26 &x25)
           (Byte.introduction &x24 &x23 &x22 &x21 &x20 &x19 &x18 &x17)
@@ -1913,7 +1913,7 @@ Proof.
         + modulus * Bit.convert.into.b0 &x31)%nat0_fast
       (Bit.convert.into.b0 &x0) 0%nat0_fast)
     in |- *.
-  ipso (SignedBin.difference.invariance &balance).
+  ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
 End right. (* conversion.right *)
@@ -1922,7 +1922,7 @@ Module signed_bin. (* conversion.signed_bin *)
 
 (* conversion.signed_bin.nonnegative *)
 Lemma nonnegative
-  : forall (n : Nat0.Fast), convert.from.b_signed (SignedBin.convert.from.b0 n) = convert.from.b0 n.
+  : forall (n : Nat0.Fast), convert.from.b_signed (Bin.Signed.convert.from.b0 n) = convert.from.b0 n.
 Proof.
   intros n.
   lemma nothing : - convert.from.b0 Nat0.Fast.Zero = Zero.
@@ -1933,13 +1933,13 @@ Proof.
     ipso (trans (symm &left), &right).
   }
   match &n with | Zero | Positive p end.
-  - simpl SignedBin.convert.from.b0, convert.from.b_signed in |- *.
-    simpl SignedBin.ramp, SignedBin.negate in |- *.
+  - simpl Bin.Signed.convert.from.b0, convert.from.b_signed in |- *.
+    simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
     leibniz &nothing in |- *.
     match (addition.identity (convert.from.b0 Nat0.Fast.Zero)) with | _ right end.
     ipso &right.
-  - simpl SignedBin.convert.from.b0, convert.from.b_signed in |- *.
-    simpl SignedBin.ramp, SignedBin.negate in |- *.
+  - simpl Bin.Signed.convert.from.b0, convert.from.b_signed in |- *.
+    simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
     leibniz &nothing in |- *.
     match (addition.identity (convert.from.b0 (Nat0.Fast.Positive &p))) with
     | _ right end.
@@ -1947,11 +1947,11 @@ Proof.
 Qed.
 
 (* conversion.signed_bin.negative *)
-Lemma negative : forall (p : Nat.Fast), convert.from.b_signed (SignedBin.Negative p) = - convert.from.b p.
+Lemma negative : forall (p : Nat.Fast), convert.from.b_signed (Bin.Signed.Negative p) = - convert.from.b p.
 Proof.
   intros p.
   simpl convert.from.b_signed in |- *.
-  simpl SignedBin.ramp, SignedBin.negate in |- *.
+  simpl Bin.Signed.ramp, Bin.Signed.negate in |- *.
   lemma nothing : convert.from.b0 Nat0.Fast.Zero = Zero.
   {
     simpl convert.from.b0 in |- *.
@@ -1974,7 +1974,7 @@ Module boundedness. (* conversion.boundedness *)
 (* conversion.boundedness.positive *)
 Theorem positive
   : forall (x : I32) (p : Nat.Fast),
-      convert.into.b_signed x = SignedBin.Positive p -> (p < 10000000000000000000000000000000)%nat0_fast.
+      convert.into.b_signed x = Bin.Signed.Positive p -> (p < 10000000000000000000000000000000)%nat0_fast.
 Proof.
   intros x p e.
   simpl convert.into.b_signed in &e.
@@ -1988,11 +1988,11 @@ Proof.
     leibniz &scaled in &e.
     let proof small := reinterpretation.sign.clear &x &s.
     match (unsigned_value &x) with | Zero | Positive q end |- f.
-    + simpl SignedBin.b0_difference in &e.
+    + simpl Bin.Signed.b0_difference in &e.
       ex &e quodlibet.
-    + simpl SignedBin.b0_difference in &e.
-      let proof g := congru SignedBin.ramp, &e.
-      simpl SignedBin.ramp in &g.
+    + simpl Bin.Signed.b0_difference in &e.
+      let proof g := congru Bin.Signed.ramp, &e.
+      simpl Bin.Signed.ramp in &g.
       leibniz &g in &small.
       ipso &small.
   - lemma whole : (modulus * Bit.convert.into.b0 1 = modulus)%nat0_fast.
@@ -2002,9 +2002,9 @@ Proof.
       quod idem est.
     }
     leibniz &whole in &e.
-    let proof sp := SignedBin.difference.specification (unsigned_value &x) modulus.
+    let proof sp := Bin.Signed.difference.specification (unsigned_value &x) modulus.
     leibniz &e in &sp.
-    simpl SignedBin.ramp, SignedBin.negate in &sp.
+    simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
     match (Nat0.Fast.addition.identity (unsigned_value &x)) with | left _ end.
     leibniz &left in &sp.
     let proof bound := reinterpretation.boundedness &x.
@@ -2019,7 +2019,7 @@ Qed.
 (* conversion.boundedness.negative *)
 Theorem negative
   : forall (x : I32) (p : Nat.Fast),
-      convert.into.b_signed x = SignedBin.Negative p -> (p <= 10000000000000000000000000000000)%nat0_fast.
+      convert.into.b_signed x = Bin.Signed.Negative p -> (p <= 10000000000000000000000000000000)%nat0_fast.
 Proof.
   intros x p e.
   simpl convert.into.b_signed in &e.
@@ -2032,9 +2032,9 @@ Proof.
     }
     leibniz &scaled in &e.
     match (unsigned_value &x) with | Zero | Positive q end |- f.
-    + simpl SignedBin.b0_difference in &e.
+    + simpl Bin.Signed.b0_difference in &e.
       ex &e quodlibet.
-    + simpl SignedBin.b0_difference in &e.
+    + simpl Bin.Signed.b0_difference in &e.
       ex &e quodlibet.
   - lemma whole : (modulus * Bit.convert.into.b0 1 = modulus)%nat0_fast.
     {
@@ -2044,9 +2044,9 @@ Proof.
     }
     leibniz &whole in &e.
     let proof big := reinterpretation.sign.set &x &s.
-    let proof sp := SignedBin.difference.specification (unsigned_value &x) modulus.
+    let proof sp := Bin.Signed.difference.specification (unsigned_value &x) modulus.
     leibniz &e in &sp.
-    simpl SignedBin.ramp, SignedBin.negate in &sp.
+    simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
     match (Nat0.Fast.addition.identity modulus) with | left _ end.
     leibniz &left in &sp.
     match
@@ -2085,7 +2085,7 @@ Module retraction. (* conversion.retraction *)
 Theorem nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000000000000000000000000000)%nat0_fast
-      -> convert.into.b_signed (convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n.
+      -> convert.into.b_signed (convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n.
 Proof.
   intros n h.
   lemma half : (10000000000000000000000000000000 < modulus)%nat0_fast.
@@ -2130,7 +2130,7 @@ Qed.
 Theorem negative
   : forall (p : Nat.Fast),
       (p <= 10000000000000000000000000000000)%nat0_fast
-      -> convert.into.b_signed (convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
+      -> convert.into.b_signed (convert.from.b_signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p.
 Proof.
   intros p h.
   leibniz (conversion.signed_bin.negative &p) in |- *.
@@ -2247,8 +2247,8 @@ Proof.
     quod idem est.
   }
   simpl convert.into.b_signed in |- *.
-  leibniz &valuek, &sign, &whole, (SignedBin.difference.invariance &swap) in |- *.
-  simpl SignedBin.b0_difference in |- *.
+  leibniz &valuek, &sign, &whole, (Bin.Signed.difference.invariance &swap) in |- *.
+  simpl Bin.Signed.b0_difference in |- *.
   quod idem est.
 Qed.
 
@@ -2259,7 +2259,7 @@ Module division. (* conversion.division *)
 (* conversion.division.positive *)
 Theorem positive
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      convert.into.b_signed y = SignedBin.Positive d -> Option.map convert.into.b_signed (x /. y)%i32 = Some (x /. d)%b_signed.
+      convert.into.b_signed y = Bin.Signed.Positive d -> Option.map convert.into.b_signed (x /. y)%i32 = Some (x /. d)%b_signed.
 Proof.
   intros x y d e.
   lemma origin : convert.into.b_signed (convert.from.b_signed 0%b_signed) = 0%b_signed.
@@ -2272,7 +2272,7 @@ Proof.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl SignedBin.convert.from.b0 in &r.
+    simpl Bin.Signed.convert.from.b0 in &r.
     ipso &r.
   }
   lemma fits : convert.into.b_signed (convert.from.b_signed (x /. &d)%b_signed) = (x /. &d)%b_signed.
@@ -2280,11 +2280,11 @@ Proof.
     match (convert.into.b_signed &x) with | Negative p | Zero | Positive p end |- t.
     - let proof r := conversion.boundedness.negative &x &p &t.
       let proof b := Nat0.Fast.division.quotient.boundedness p &d.
-      simpl SignedBin.divide in |- *.
+      simpl Bin.Signed.divide in |- *.
       match ((p /. &d)%nat0_fast) with | Zero | Positive q end |- f.
-      + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
+      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
         ipso &origin.
-      + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
+      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
         lemma bounded : (q <= 10000000000000000000000000000000)%nat0_fast.
         {
           match &r with | same | smaller end.
@@ -2294,11 +2294,11 @@ Proof.
             ipso (disjoin _, (Closure.Reflexive.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
-    - simpl SignedBin.divide in |- *.
+    - simpl Bin.Signed.divide in |- *.
       ipso &origin.
     - let proof r := conversion.boundedness.positive &x &p &t.
       let proof b := Nat0.Fast.division.quotient.boundedness p &d.
-      simpl SignedBin.divide in |- *.
+      simpl Bin.Signed.divide in |- *.
       ipso
         (conversion.retraction.nonnegative (p /. &d)%nat0_fast
           (Closure.Reflexive.left.absorption &b &r)).
@@ -2313,9 +2313,9 @@ Qed.
 (* conversion.division.negative *)
 Theorem negative
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      convert.into.b_signed y = SignedBin.Negative d
+      convert.into.b_signed y = Bin.Signed.Negative d
       -> ~ (convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map convert.into.b_signed (x /. y)%i32 = Some (SignedBin.negate (x /. d)%b_signed).
+      -> Option.map convert.into.b_signed (x /. y)%i32 = Some (Bin.Signed.negate (x /. d)%b_signed).
 Proof.
   intros x y d e h.
   lemma origin : convert.into.b_signed (convert.from.b_signed 0%b_signed) = 0%b_signed.
@@ -2328,10 +2328,10 @@ Proof.
       quod idem est.
     }
     let proof r := conversion.retraction.nonnegative 0%nat0_fast &nothing.
-    simpl SignedBin.convert.from.b0 in &r.
+    simpl Bin.Signed.convert.from.b0 in &r.
     ipso &r.
   }
-  lemma fits : convert.into.b_signed (convert.from.b_signed (SignedBin.negate (x /. &d)%b_signed)) = SignedBin.negate (x /. &d)%b_signed.
+  lemma fits : convert.into.b_signed (convert.from.b_signed (Bin.Signed.negate (x /. &d)%b_signed)) = Bin.Signed.negate (x /. &d)%b_signed.
   {
     match (convert.into.b_signed &x) with | Negative p | Zero | Positive p end |- t.
     - let proof r := conversion.boundedness.negative &x &p &t.
@@ -2367,18 +2367,18 @@ Proof.
             (Closure.Reflexive.left.absorption
               (Nat0.Fast.division.quotient.boundedness p &d) &smaller).
       }
-      simpl SignedBin.divide in |- *.
-      leibniz (SignedBin.negation.involution (SignedBin.convert.from.b0 (p /. &d)%nat0_fast)) in |- *.
+      simpl Bin.Signed.divide in |- *.
+      leibniz (Bin.Signed.negation.involution (Bin.Signed.convert.from.b0 (p /. &d)%nat0_fast)) in |- *.
       ipso (conversion.retraction.nonnegative (p /. &d)%nat0_fast &below).
-    - simpl SignedBin.divide, SignedBin.negate in |- *.
+    - simpl Bin.Signed.divide, Bin.Signed.negate in |- *.
       ipso &origin.
     - let proof r := conversion.boundedness.positive &x &p &t.
       let proof b := Nat0.Fast.division.quotient.boundedness p &d.
-      simpl SignedBin.divide in |- *.
+      simpl Bin.Signed.divide in |- *.
       match ((p /. &d)%nat0_fast) with | Zero | Positive q end |- f.
-      + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
+      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
         ipso &origin.
-      + simpl SignedBin.convert.from.b0, SignedBin.negate in |- *.
+      + simpl Bin.Signed.convert.from.b0, Bin.Signed.negate in |- *.
         lemma bounded : (q <= 10000000000000000000000000000000)%nat0_fast.
         {
           simpl Nat0.Fast.LessThanOrEqualTo in |- *.
@@ -2470,7 +2470,7 @@ Module strict. (* Width.order.strict *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      LessThan x y <-> SignedBin.LessThan (convert.into.b_signed x) (convert.into.b_signed y).
+      LessThan x y <-> Bin.Signed.LessThan (convert.into.b_signed x) (convert.into.b_signed y).
 Proof.
   intros x y.
   divide et impera.
@@ -2499,7 +2499,7 @@ Module conversion. (* Width.conversion *)
 Definition section := I32.conversion.section.
 
 Theorem comparison
-  : forall (x : T) (y : T), compare x y = SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
+  : forall (x : T) (y : T), compare x y = Bin.Signed.compare (convert.into.b_signed x) (convert.into.b_signed y).
 Proof.
   intros x y.
   ipso (refl (compare &x &y)).
@@ -2513,7 +2513,7 @@ Module forward. (* Width.conversion.forward *)
 Theorem specification
   : forall (x : T),
       convert.into.b_signed x
-      = SignedBin.b0_difference (unsigned_value x)
+      = Bin.Signed.b0_difference (unsigned_value x)
           (Nat0.Fast.Positive modulus * Bit.convert.into.b0 (sign_bit x))%nat0_fast.
 Proof.
   intro x.
@@ -2525,10 +2525,10 @@ End forward. (* Width.conversion.forward *)
 Module backward. (* Width.conversion.backward *)
 
 Theorem specification
-  : forall (z : SignedBin),
+  : forall (z : Bin.Signed),
       convert.from.b_signed z
-      = add (convert.from.b0 (SignedBin.ramp z))
-          (negate (convert.from.b0 (SignedBin.ramp (SignedBin.negate z)))).
+      = add (convert.from.b0 (Bin.Signed.ramp z))
+          (negate (convert.from.b0 (Bin.Signed.ramp (Bin.Signed.negate z)))).
 Proof.
   intro z.
   ipso (refl (convert.from.b_signed &z)).
@@ -2639,11 +2639,11 @@ Module multiplication. (* Width.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
-      = (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
+      = (match Bin.Signed.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
         | Comparison.Less    => 1%bit
         | Comparison.Equal   => 0%bit
         | Comparison.Greater =>
-            match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
+            match Bin.Signed.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
             | Comparison.Less    => 0%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 1%bit
@@ -2661,9 +2661,9 @@ End flag. (* Width.flag *)
 
 Module minimum. (* Width.minimum *)
 
-Theorem specification : convert.into.b_signed Min = SignedBin.Negative half.
+Theorem specification : convert.into.b_signed Min = Bin.Signed.Negative half.
 Proof.
-  ipso (refl (SignedBin.Negative half)).
+  ipso (refl (Bin.Signed.Negative half)).
 Qed.
 
 Theorem negation : negate Min = Min.
@@ -2675,14 +2675,14 @@ End minimum. (* Width.minimum *)
 
 Module maximum. (* Width.maximum *)
 
-Theorem specification : (convert.into.b_signed Max + 1 = SignedBin.Positive half)%b_signed.
+Theorem specification : (convert.into.b_signed Max + 1 = Bin.Signed.Positive half)%b_signed.
 Proof.
-  ipso (refl (SignedBin.Positive half)).
+  ipso (refl (Bin.Signed.Positive half)).
 Qed.
 
 Theorem positivity : (0 < convert.into.b_signed Max)%b_signed.
 Proof.
-  simpl SignedBin.LessThan in |- *.
+  simpl Bin.Signed.LessThan in |- *.
   exists 1111111111111111111111111111111%nat_fast.
   ipso (refl (convert.into.b_signed Max)).
 Qed.
@@ -2700,12 +2700,12 @@ End one. (* Width.one *)
 
 Module modulus. (* Width.modulus *)
 
-Theorem specification : (SignedBin.Positive modulus = SignedBin.Positive half + SignedBin.Positive half)%b_signed.
+Theorem specification : (Bin.Signed.Positive modulus = Bin.Signed.Positive half + Bin.Signed.Positive half)%b_signed.
 Proof.
-  ipso (refl (SignedBin.Positive modulus)).
+  ipso (refl (Bin.Signed.Positive modulus)).
 Qed.
 
-Theorem wrapping : convert.from.b_signed (SignedBin.Positive modulus) = Zero.
+Theorem wrapping : convert.from.b_signed (Bin.Signed.Positive modulus) = Zero.
 Proof.
   ipso (refl Zero).
 Qed.
@@ -2714,9 +2714,9 @@ End modulus. (* Width.modulus *)
 
 Module beyond. (* Width.beyond *)
 
-Theorem specification : (SignedBin.Positive beyond = SignedBin.Positive modulus + SignedBin.Positive half)%b_signed.
+Theorem specification : (Bin.Signed.Positive beyond = Bin.Signed.Positive modulus + Bin.Signed.Positive half)%b_signed.
 Proof.
-  ipso (refl (SignedBin.Positive beyond)).
+  ipso (refl (Bin.Signed.Positive beyond)).
 Qed.
 
 End beyond. (* Width.beyond *)
@@ -2746,11 +2746,11 @@ Number Notation I32.T I32.convert.from.numeral I32.convert.into.numeral
 
 Bind Scope jw_i32_scope with I32.T.
 
-(* An [I32] stands wherever a [SignedBin] is expected, read as its value in
+(* An [I32] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement, and wherever an [Integer] is, through that value; each
  * conversion is printed where it happened.
  *)
-Coercion I32.convert.into.b_signed : I32 >-> SignedBin.
+Coercion I32.convert.into.b_signed : I32 >-> Bin.Signed.
 Add Printing Coercion I32.convert.into.b_signed.
 Coercion I32.convert.into.integer : I32 >-> Integer.
 Add Printing Coercion I32.convert.into.integer.
