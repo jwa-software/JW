@@ -6,7 +6,6 @@ From JW Require Import Coding.Calendar.Gregorian.Date.
 From JW Require Import Coding.Calendar.Month.
 From JW Require Import Coding.Calendar.Weekday.
 From JW Require Import Core.All.
-From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.

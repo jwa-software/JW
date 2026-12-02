@@ -8,7 +8,6 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Relation.Order.
-From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.

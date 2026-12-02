@@ -13,7 +13,6 @@ From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
 From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Core.All.
-From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.

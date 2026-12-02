@@ -11,7 +11,6 @@ From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.Induction.
 From JW Require Import Relation.WF.
-From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Collection.Map.

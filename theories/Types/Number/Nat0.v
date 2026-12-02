@@ -11,14 +11,13 @@ From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Algebra.Tropical.
 From JW Require Import Core.All.
-From JW Require Import Dialect.EX_FALSO_QUODLIBET.
-From JW Require Import Dialect.SIMPL.
+From JW Require Import Tactic.EX_FALSO_QUODLIBET.
+From JW Require Import Tactic.SIMPL.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.Induction.
 From JW Require Import Relation.Order.
 From JW Require Import Relation.WF.
-From JW Require Import Tactic.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
