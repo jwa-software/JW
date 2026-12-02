@@ -285,13 +285,13 @@ Definition types_collection_all_delivers_tree_binary_quantification_any_specific
   := @Tree.Binary.quantification.any.specification.
 
 Definition types_collection_all_computes_tree_binary_all
-  : Tree.Binary.all (Nat0.le 2%n0)
+  : Tree.Binary.all (Nat0.less_than_or_equal 2%n0)
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.all (Nat0.le 3%n0)
+    /\ Tree.Binary.all (Nat0.less_than_or_equal 3%n0)
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -355,7 +355,7 @@ Definition types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered cmp lt ->
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered lt t -> List.Sorted (Ordered.lt cmp) (Tree.Binary.convert.into.list t)
+        Tree.Bst.Ordered lt t -> List.Sorted (Ordered.less_than cmp) (Tree.Binary.convert.into.list t)
   := @Tree.Bst.order.sortedness.
 
 Definition types_collection_all_delivers_list_sortedness_concatenation
@@ -1431,7 +1431,7 @@ Definition types_collection_all_delivers_map_sorted_conversion_order
       (C : Ordered cmp lt) (m : Map.Sorted cmp V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.lt cmp (Product.first p) (Product.first q))
+          Ordered.less_than cmp (Product.first p) (Product.first q))
         (Map.Sorted.convert.into.list m)
   := @Map.Sorted.conversion.order.
 
@@ -1569,7 +1569,7 @@ Definition types_collection_all_computes_map_sorted_keys_values_fold
 Definition types_collection_all_delivers_map_sorted_keys_order
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (m : Map.Sorted cmp V),
-      List.Sorted (Ordered.lt cmp) (Map.Sorted.keys m)
+      List.Sorted (Ordered.less_than cmp) (Map.Sorted.keys m)
   := @Map.Sorted.keys.order.
 
 Definition types_collection_all_delivers_map_sorted_keys_length
@@ -1839,7 +1839,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
       (l : List (Product Nat0 Bool)),
       List.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
-          Ordered.lt Nat0.compare (Product.first p) (Product.first q))
+          Ordered.less_than Nat0.compare (Product.first p) (Product.first q))
         l ->
       (l contains_member (Product.introduction k v))%list ->
       Map.Sorted.find k
@@ -1887,7 +1887,7 @@ Definition types_collection_all_delivers_map_annotated_coincidence_symmetry
 Definition types_collection_all_delivers_map_annotated_singleton_specification
   : forall (k : Nat0) (a : Nat0) (u : Nat0),
       Map.Annotated.annotation Nat0.Zero u (Map.Annotated.singleton Nat0.compare k a)
-      = Support.iverson Nat0.Zero a (Ordered.eq Nat0.compare k u)
+      = Support.iverson Nat0.Zero a (Ordered.equal Nat0.compare k u)
   := Map.Annotated.singleton.specification Nat0.compare Nat0.Zero.
 
 Definition types_collection_all_delivers_map_annotated_pushforward_specification
@@ -1896,7 +1896,7 @@ Definition types_collection_all_delivers_map_annotated_pushforward_specification
       = Map.Annotated.sum Nat0.add Nat0.Zero
           (Map.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
-              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.eq Nat0.compare (h k) u))
+              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal Nat0.compare (h k) u))
             m)
   := Map.Annotated.pushforward.specification.
 

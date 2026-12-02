@@ -300,19 +300,19 @@ Definition compare := fun (m : Integer) (n : Integer) .
   end.
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [Integer -> Integer -> Integer] *)
 Abbreviation min := (Ordered.min compare).

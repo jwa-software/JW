@@ -4348,7 +4348,7 @@ Theorem selection
       {C : Ordered cmp lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
       (forall (x : X), t x = true <-> key x = u) ->
-      Sorted (fun (x1 : X) (x2 : X) . Ordered.lt cmp (key x1) (key x2)) l ->
+      Sorted (fun (x1 : X) (x2 : X) . Ordered.less_than cmp (key x1) (key x2)) l ->
       l contains_member y -> key y = u ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.

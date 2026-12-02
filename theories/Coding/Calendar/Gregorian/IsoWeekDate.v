@@ -58,7 +58,7 @@ Definition weeks_in_year := fun (y : Year) .
  * its year.
  *)
 (* [Year -> Week -> Bool] *)
-Definition is_valid := fun (y : Year) (w : Week) . Bin0.le w (weeks_in_year y).
+Definition is_valid := fun (y : Year) (w : Week) . Bin0.less_than_or_equal w (weeks_in_year y).
 
 (* The ISO year, the week of that year and the day of that week, with the
  * proof that the year has that week.
@@ -979,19 +979,19 @@ Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Date.compare (convert.into.date x1) (convert.into.date x2).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
 Abbreviation min := (Ordered.min compare).

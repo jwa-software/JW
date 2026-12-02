@@ -500,19 +500,19 @@ Definition compare := fun (x : U32) (y : U32) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [U32 -> U32 -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [U32 -> U32 -> U32] *)
 Abbreviation min := (Ordered.min compare).

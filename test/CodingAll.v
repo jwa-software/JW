@@ -31,95 +31,120 @@ Definition coding_all_delivers_byte_or_idempotent
   := Idempotent.idempotence.
 
 Definition coding_all_delivers_u8_tests
-  : forall (m : U8) (n : U8), U8.gt m n = U8.lt n m /\ U8.ge m n = U8.le n m
+  : forall (m : U8) (n : U8),
+      U8.greater_than m n = U8.less_than n m
+      /\ U8.greater_than_or_equal m n = U8.less_than_or_equal n m
   := fun (m : U8) (n : U8) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_u16_tests
   : forall (m : U16) (n : U16),
-      U16.gt m n = U16.lt n m /\ U16.ge m n = U16.le n m
+      U16.greater_than m n = U16.less_than n m
+      /\ U16.greater_than_or_equal m n = U16.less_than_or_equal n m
   := fun (m : U16) (n : U16) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_u32_tests
   : forall (m : U32) (n : U32),
-      U32.gt m n = U32.lt n m /\ U32.ge m n = U32.le n m
+      U32.greater_than m n = U32.less_than n m
+      /\ U32.greater_than_or_equal m n = U32.less_than_or_equal n m
   := fun (m : U32) (n : U32) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_u64_tests
   : forall (m : U64) (n : U64),
-      U64.gt m n = U64.lt n m /\ U64.ge m n = U64.le n m
+      U64.greater_than m n = U64.less_than n m
+      /\ U64.greater_than_or_equal m n = U64.less_than_or_equal n m
   := fun (m : U64) (n : U64) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i8_tests
-  : forall (m : I8) (n : I8), I8.gt m n = I8.lt n m /\ I8.ge m n = I8.le n m
+  : forall (m : I8) (n : I8),
+      I8.greater_than m n = I8.less_than n m
+      /\ I8.greater_than_or_equal m n = I8.less_than_or_equal n m
   := fun (m : I8) (n : I8) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i16_tests
-  : forall (m : I16) (n : I16), I16.gt m n = I16.lt n m /\ I16.ge m n = I16.le n m
+  : forall (m : I16) (n : I16),
+      I16.greater_than m n = I16.less_than n m
+      /\ I16.greater_than_or_equal m n = I16.less_than_or_equal n m
   := fun (m : I16) (n : I16) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i32_tests
-  : forall (m : I32) (n : I32), I32.gt m n = I32.lt n m /\ I32.ge m n = I32.le n m
+  : forall (m : I32) (n : I32),
+      I32.greater_than m n = I32.less_than n m
+      /\ I32.greater_than_or_equal m n = I32.less_than_or_equal n m
   := fun (m : I32) (n : I32) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i64_tests
-  : forall (m : I64) (n : I64), I64.gt m n = I64.lt n m /\ I64.ge m n = I64.le n m
+  : forall (m : I64) (n : I64),
+      I64.greater_than m n = I64.less_than n m
+      /\ I64.greater_than_or_equal m n = I64.less_than_or_equal n m
   := fun (m : I64) (n : I64) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_ascii_tests
-  : forall (m : Ascii) (n : Ascii), Ascii.gt m n = Ascii.lt n m /\ Ascii.ge m n = Ascii.le n m
+  : forall (m : Ascii) (n : Ascii),
+      Ascii.greater_than m n = Ascii.less_than n m
+      /\ Ascii.greater_than_or_equal m n = Ascii.less_than_or_equal n m
   := fun (m : Ascii) (n : Ascii) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_ascii_str_tests
   : forall (m : AsciiStr) (n : AsciiStr),
-      AsciiStr.gt m n = AsciiStr.lt n m /\ AsciiStr.ge m n = AsciiStr.le n m
+      AsciiStr.greater_than m n = AsciiStr.less_than n m
+      /\ AsciiStr.greater_than_or_equal m n = AsciiStr.less_than_or_equal n m
   := fun (m : AsciiStr) (n : AsciiStr) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_utf8_tests
-  : forall (m : Utf8) (n : Utf8), Utf8.gt m n = Utf8.lt n m /\ Utf8.ge m n = Utf8.le n m
+  : forall (m : Utf8) (n : Utf8),
+      Utf8.greater_than m n = Utf8.less_than n m
+      /\ Utf8.greater_than_or_equal m n = Utf8.less_than_or_equal n m
   := fun (m : Utf8) (n : Utf8) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_utf8_str_tests
   : forall (m : Utf8Str) (n : Utf8Str),
-      Utf8Str.gt m n = Utf8Str.lt n m /\ Utf8Str.ge m n = Utf8Str.le n m
+      Utf8Str.greater_than m n = Utf8Str.less_than n m
+      /\ Utf8Str.greater_than_or_equal m n = Utf8Str.less_than_or_equal n m
   := fun (m : Utf8Str) (n : Utf8Str) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_month_tests
-  : forall (m : Month) (n : Month), Month.gt m n = Month.lt n m /\ Month.ge m n = Month.le n m
+  : forall (m : Month) (n : Month),
+      Month.greater_than m n = Month.less_than n m
+      /\ Month.greater_than_or_equal m n = Month.less_than_or_equal n m
   := fun (m : Month) (n : Month) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_date_tests
-  : forall (m : Date) (n : Date), Date.gt m n = Date.lt n m /\ Date.ge m n = Date.le n m
+  : forall (m : Date) (n : Date),
+      Date.greater_than m n = Date.less_than n m
+      /\ Date.greater_than_or_equal m n = Date.less_than_or_equal n m
   := fun (m : Date) (n : Date) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_weekday_tests
   : forall (m : Weekday) (n : Weekday),
-      Weekday.gt m n = Weekday.lt n m /\ Weekday.ge m n = Weekday.le n m
+      Weekday.greater_than m n = Weekday.less_than n m
+      /\ Weekday.greater_than_or_equal m n = Weekday.less_than_or_equal n m
   := fun (m : Weekday) (n : Weekday) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_iso_week_date_tests
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      IsoWeekDate.gt m n = IsoWeekDate.lt n m /\ IsoWeekDate.ge m n = IsoWeekDate.le n m
+      IsoWeekDate.greater_than m n = IsoWeekDate.less_than n m
+      /\ IsoWeekDate.greater_than_or_equal m n = IsoWeekDate.less_than_or_equal n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_month_eq_min_max
   : forall (m : Month) (n : Month),
-      (Month.eq m n = true <-> m = n)
+      (Month.equal m n = true <-> m = n)
       /\ Month.min m n = Month.min n m /\ Month.max m n = Month.max n m
   := fun (m : Month) (n : Month) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -127,7 +152,7 @@ Definition coding_all_delivers_month_eq_min_max
 
 Definition coding_all_delivers_date_eq_min_max
   : forall (m : Date) (n : Date),
-      (Date.eq m n = true <-> m = n)
+      (Date.equal m n = true <-> m = n)
       /\ Date.min m n = Date.min n m /\ Date.max m n = Date.max n m
   := fun (m : Date) (n : Date) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -135,7 +160,7 @@ Definition coding_all_delivers_date_eq_min_max
 
 Definition coding_all_delivers_weekday_eq_min_max
   : forall (m : Weekday) (n : Weekday),
-      (Weekday.eq m n = true <-> m = n)
+      (Weekday.equal m n = true <-> m = n)
       /\ Weekday.min m n = Weekday.min n m /\ Weekday.max m n = Weekday.max n m
   := fun (m : Weekday) (n : Weekday) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -143,7 +168,7 @@ Definition coding_all_delivers_weekday_eq_min_max
 
 Definition coding_all_delivers_iso_week_date_eq_min_max
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      (IsoWeekDate.eq m n = true <-> m = n)
+      (IsoWeekDate.equal m n = true <-> m = n)
       /\ IsoWeekDate.min m n = IsoWeekDate.min n m
       /\ IsoWeekDate.max m n = IsoWeekDate.max n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .

@@ -162,19 +162,19 @@ Definition compare := fun (x : Rational) (y : Rational) .
     (numerator y * denominator x)%z.
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [Rational -> Rational -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [Rational -> Rational -> Rational] *)
 Abbreviation min := (Ordered.min compare).
@@ -1907,12 +1907,12 @@ Proof.
   - ipso below.
   - divide et impera.
     + intro h.
-      modus aequans equal, h |- cross.
+      modus aequans &equal, h |- cross.
       modus aequans (characterisation x y), cross |- same.
       ipso same.
     + intro h.
       modus aequans (characterisation x y), h |- cross.
-      modus aequans equal, cross |- answer.
+      modus aequans &equal, cross |- answer.
       ipso answer.
 Qed.
 

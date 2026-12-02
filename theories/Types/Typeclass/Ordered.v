@@ -35,7 +35,7 @@ Abbreviation Ordered := T.
  *)
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition eq := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition equal := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
   | Comparison.Eq => true
@@ -43,18 +43,15 @@ Definition eq := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition le := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition less_than_or_equal := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => true
   | Comparison.Eq => true
   | Comparison.Gt => false
   end.
 
-(* The test of the strict order. The laws bind the order itself as [lt], which
- * shadows this name in their statements, so they write it [Ordered.lt].
- *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition lt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition less_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => true
   | Comparison.Eq => false
@@ -62,7 +59,8 @@ Definition lt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition ge := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition greater_than_or_equal :=
+  fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
   | Comparison.Eq => true
@@ -70,7 +68,7 @@ Definition ge := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A)
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
-Definition gt := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
+Definition greater_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
   | Comparison.Lt => false
   | Comparison.Eq => false
@@ -185,10 +183,10 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    eq compare m n = true <-> m = n.
+    equal compare m n = true <-> m = n.
 Proof.
   intros A compare lt C m n.
-  simpl eq in |- *.
+  simpl equal in |- *.
   divide et impera.
   - intro e.
     match (compare m n) with | | | end |- c.
@@ -210,10 +208,10 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    eq compare m n = false <-> ~ (m = n).
+    equal compare m n = false <-> ~ (m = n).
 Proof.
   intros A compare lt C m n.
-  simpl eq in |- *.
+  simpl equal in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -292,10 +290,10 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    Ordered.lt compare m n = true <-> lt m n.
+    Ordered.less_than compare m n = true <-> lt m n.
 Proof.
   intros A compare lt C m n.
-  simpl Ordered.lt in |- *.
+  simpl Ordered.less_than in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -325,10 +323,10 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    Ordered.lt compare m n = false <-> Closure.Reflexive lt n m.
+    Ordered.less_than compare m n = false <-> Closure.Reflexive lt n m.
 Proof.
   intros A compare lt C m n.
-  simpl Ordered.lt, Closure.Reflexive in |- *.
+  simpl Ordered.less_than, Closure.Reflexive in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -363,10 +361,10 @@ Theorem complement
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    Ordered.lt compare m n = Bool.negate (le compare n m).
+    Ordered.less_than compare m n = Bool.negate (less_than_or_equal compare n m).
 Proof.
   intros A compare lt C m n.
-  simpl Ordered.lt, le in |- *.
+  simpl Ordered.less_than, less_than_or_equal in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
@@ -378,10 +376,10 @@ Theorem transposition
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    gt compare m n = Ordered.lt compare n m.
+    greater_than compare m n = Ordered.less_than compare n m.
 Proof.
   intros A compare lt C m n.
-  simpl gt, Ordered.lt in |- *.
+  simpl greater_than, Ordered.less_than in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
@@ -395,10 +393,10 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    le compare m n = true <-> Closure.Reflexive lt m n.
+    less_than_or_equal compare m n = true <-> Closure.Reflexive lt m n.
 Proof.
   intros A compare lt C m n.
-  simpl le in |- *.
+  simpl less_than_or_equal in |- *.
   simpl Closure.Reflexive in |- *.
   match (compare m n) with | | | end |- c.
   - divide et impera.
@@ -435,10 +433,10 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    le compare m n = false <-> lt n m.
+    less_than_or_equal compare m n = false <-> lt n m.
 Proof.
   intros A compare lt C m n.
-  simpl le in |- *.
+  simpl less_than_or_equal in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -467,10 +465,10 @@ Theorem transposition
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    ge compare m n = le compare n m.
+    greater_than_or_equal compare m n = less_than_or_equal compare n m.
 Proof.
   intros A compare lt C m n.
-  simpl ge, le in |- *.
+  simpl greater_than_or_equal, less_than_or_equal in |- *.
   leibniz (Ordered.antisymmetry &n &m) in |- *.
   match (compare &m &n) with | | | end; simpl in |- *; quod idem est.
 Qed.
@@ -903,10 +901,10 @@ Context
   {lt : A -> A -> Prop}
   {C : Ordered compare lt}.
 
-(* An ordered type tells its values apart by [Ordered.eq]. *)
+(* An ordered type tells its values apart by [Ordered.equal]. *)
 #[export] Instance Ordered_comparable
   : Comparable A :=
-  {| Comparable.equal := Ordered.eq compare
+  {| Comparable.equal := Ordered.equal compare
    ; Comparable.reflection := Ordered.comparison.equality.reflection |}.
 
 (* [min] and [max] of every ordered type, such as [Nat0.min], which is

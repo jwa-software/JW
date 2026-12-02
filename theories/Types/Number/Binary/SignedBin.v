@@ -331,19 +331,19 @@ Definition compare := fun (x : SignedBin) (y : SignedBin) .
   end.
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [SignedBin -> SignedBin -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [SignedBin -> SignedBin -> SignedBin] *)
 Abbreviation min := (Ordered.min compare).
