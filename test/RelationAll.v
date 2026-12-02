@@ -8,13 +8,13 @@ Definition relation_all_delivers
   : forall (A : Type) (R : A -> A -> Prop),
       Reflexive R -> Irreflexive R -> Symmetric R
       -> Antisymmetric R -> Transitive R -> Total R -> Trichotomous R
-      -> Equivalence R -> StrictPartialOrder R -> StrictTotalOrder R
-      -> PartialOrder R -> TotalOrder R -> ~ Falsum -> Verum
+      -> Equivalence R -> Order.Partial.Strict R -> Order.Total.Strict R
+      -> Order.Partial R -> Order.Total R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
       (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
       (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
-      (_ : Equivalence R) (_ : StrictPartialOrder R) (_ : StrictTotalOrder R)
-      (_ : PartialOrder R) (_ : TotalOrder R) (_ : ~ Falsum) . I.
+      (_ : Equivalence R) (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R)
+      (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
 
 Definition relation_all_delivers_well_founded
   : forall (A : Type) (R : A -> A -> Prop), WellFounded R -> Verum
@@ -74,9 +74,9 @@ Definition relation_all_delivers_well_founded_recursion_unfolding
       WellFounded.recursion.unfolding.
 
 Definition relation_all_delivers_order_projections
-  : forall (A : Type) (R : A -> A -> Prop) (t : TotalOrder R) (x : A),
+  : forall (A : Type) (R : A -> A -> Prop) (t : Order.Total R) (x : A),
       R x x
-  := fun (A : Type) (R : A -> A -> Prop) (t : TotalOrder R) (x : A) .
+  := fun (A : Type) (R : A -> A -> Prop) (t : Order.Total R) (x : A) .
       Reflexive.reflexivity x.
 
 Definition relation_all_delivers_projections
