@@ -104,11 +104,16 @@ Definition xor := fun (x : Byte) (y : Byte) .
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_byte_scope.
 
+Module rotate. (* rotate *)
+
+Module left. (* rotate.left *)
+
 (* [k] places toward the most significant end, each bit leaving there coming
  * back at the other; one place first, then [k - 1].
  *)
+(* rotate.left.nat *)
 (* [Byte -> Nat -> Byte] *)
-Fixpoint rotate_left_nat (x : Byte) (k : Nat) : Byte :=
+Fixpoint nat (x : Byte) (k : Nat) : Byte :=
   let y :=
     match x with
     | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
@@ -116,44 +121,60 @@ Fixpoint rotate_left_nat (x : Byte) (k : Nat) : Byte :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => rotate_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
+
+End left. (* rotate.left *)
+
+Module right. (* rotate.right *)
 
 (* [k] places toward the least significant end, each bit leaving there
  * coming back at the other; [k - 1] places first, then one, the reverse of
- * [rotate_left_nat], so that each undoes the other place by place.
+ * [rotate.left.nat], so that each undoes the other place by place.
  *)
+(* rotate.right.nat *)
 (* [Byte -> Nat -> Byte] *)
-Fixpoint rotate_right_nat (x : Byte) (k : Nat) : Byte :=
+Fixpoint nat (x : Byte) (k : Nat) : Byte :=
   let y :=
     match k with
     | Nat.One          => x
-    | Nat.Successor k' => rotate_right_nat x k'
+    | Nat.Successor k' => nat x k'
     end in
   match y with
   | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
       Byte.introduction y0 y7 y6 y5 y4 y3 y2 y1
   end.
 
+End right. (* rotate.right *)
+
+(* rotate.left *)
 (* [Byte -> Nat0 -> Byte] *)
-Definition rotate_left := fun (x : Byte) (k : Nat0) .
+Definition left := fun (x : Byte) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => rotate_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
 
+(* rotate.right *)
 (* [Byte -> Nat0 -> Byte] *)
-Definition rotate_right := fun (x : Byte) (k : Nat0) .
+Definition right := fun (x : Byte) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => rotate_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End rotate. (* rotate *)
+
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
 
 (* [k] places toward the most significant end, a [0] coming in at the
- * other, in the order of [rotate_left_nat].
+ * other, in the order of [rotate.left.nat].
  *)
+(* shift.left.nat *)
 (* [Byte -> Nat -> Byte] *)
-Fixpoint shift_left_nat (x : Byte) (k : Nat) : Byte :=
+Fixpoint nat (x : Byte) (k : Nat) : Byte :=
   let y :=
     match x with
     | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
@@ -161,14 +182,19 @@ Fixpoint shift_left_nat (x : Byte) (k : Nat) : Byte :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End left. (* shift.left *)
+
+Module right. (* shift.right *)
+
 (* [k] places toward the least significant end, a [0] coming in at
- * the other; one place first, then [k - 1], as [shift_left_nat].
+ * the other; one place first, then [k - 1], as [shift.left.nat].
  *)
+(* shift.right.nat *)
 (* [Byte -> Nat -> Byte] *)
-Fixpoint shift_right_nat (x : Byte) (k : Nat) : Byte :=
+Fixpoint nat (x : Byte) (k : Nat) : Byte :=
   let y :=
     match x with
     | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
@@ -176,22 +202,28 @@ Fixpoint shift_right_nat (x : Byte) (k : Nat) : Byte :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.left *)
 (* [Byte -> Nat0 -> Byte] *)
-Definition shift_left := fun (x : Byte) (k : Nat0) .
+Definition left := fun (x : Byte) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
 
+(* shift.right *)
 (* [Byte -> Nat0 -> Byte] *)
-Definition shift_right := fun (x : Byte) (k : Nat0) .
+Definition right := fun (x : Byte) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
@@ -677,7 +709,7 @@ Module rotation. (* rotation *)
 Module left. (* rotation.left *)
 
 (* rotation.left.period *)
-Theorem period : forall (x : Byte), rotate_left x 8%n0 = x.
+Theorem period : forall (x : Byte), rotate.left x 8%n0 = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -687,7 +719,7 @@ Qed.
 
 (* rotation.left.inverse *)
 Theorem inverse
-  : forall (x : Byte) (k : Nat0), rotate_right (rotate_left x k) k = x.
+  : forall (x : Byte) (k : Nat0), rotate.right (rotate.left x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -713,7 +745,7 @@ End left. (* rotation.left *)
 Module right. (* rotation.right *)
 
 (* rotation.right.period *)
-Theorem period : forall (x : Byte), rotate_right x 8%n0 = x.
+Theorem period : forall (x : Byte), rotate.right x 8%n0 = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -723,7 +755,7 @@ Qed.
 
 (* rotation.right.inverse *)
 Theorem inverse
-  : forall (x : Byte) (k : Nat0), rotate_left (rotate_right x k) k = x.
+  : forall (x : Byte) (k : Nat0), rotate.left (rotate.right x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -735,7 +767,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + simpl in |- *.
-      match (rotate_right_nat &x &n') with
+      match (rotate.right.nat &x &n') with
       | introduction y7 y6 y5 y4 y3 y2 y1 y0
       end.
       ipso &IH.

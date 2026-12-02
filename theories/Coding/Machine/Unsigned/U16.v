@@ -10,7 +10,6 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
@@ -66,11 +65,16 @@ Definition Max :=
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
+
 (* [k] places toward the most significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
+(* shift.left.nat *)
 (* [U16 -> Nat -> U16] *)
-Fixpoint shift_left_nat (x : U16) (k : Nat) : U16 :=
+Fixpoint nat (x : U16) (k : Nat) : U16 :=
   let y :=
     match x with
     | U16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
@@ -80,21 +84,27 @@ Fixpoint shift_left_nat (x : U16) (k : Nat) : U16 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End left. (* shift.left *)
+
+(* shift.left *)
 (* [U16 -> Nat0 -> U16] *)
-Definition shift_left := fun (x : U16) (k : Nat0) .
+Definition left := fun (x : U16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
+
+Module right. (* shift.right *)
 
 (* [k] places toward the least significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
+(* shift.right.nat *)
 (* [U16 -> Nat -> U16] *)
-Fixpoint shift_right_nat (x : U16) (k : Nat) : U16 :=
+Fixpoint nat (x : U16) (k : Nat) : U16 :=
   let y :=
     match x with
     | U16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
@@ -104,15 +114,20 @@ Fixpoint shift_right_nat (x : U16) (k : Nat) : U16 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.right *)
 (* [U16 -> Nat0 -> U16] *)
-Definition shift_right := fun (x : U16) (k : Nat0) .
+Definition right := fun (x : U16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
 (* [Bit -> U16 -> U16] *)
@@ -227,7 +242,7 @@ Notation "- x" := (negate x)
 (* [U16 -> U16 -> U16] *)
 Definition mul := fun (x : U16) (y : U16) .
   let step := fun (p : U16) (b : Bit) .
-    add (shift_left p 1%n0)
+    add (shift.left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -246,11 +261,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [Word.W16] in the order [e] names. *)
-(* [Endian -> U16 -> Word.W16] *)
-Definition w16 := fun (e : Endian) (x : U16) .
+(* The bits of [x] as a [Word.W16], the same two bytes. *)
+(* [U16 -> Word.W16] *)
+Definition w16 := fun (x : U16) .
   match x with
-  | U16.introduction b1 b0 => Word.W16.make e b0 b1
+  | U16.introduction b1 b0 => Word.W16.introduction b1 b0
   end.
 
 (* The bits read as a number in base two, the most significant first; [10]
@@ -289,9 +304,10 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* The value of the bytes of [w], whatever the order they are laid out in. *)
+(* The bits of [w] read as a number. *)
 (* [Word.W16 -> U16] *)
-Definition w16 := fun (w : Word.W16) . U16.introduction (Word.W16.high w) (Word.W16.low w).
+Definition w16 := fun (w : Word.W16) .
+  U16.introduction (Word.W16.high_byte w) (Word.W16.low_byte w).
 
 (* [p] modulo 65536, its bits appended from the most significant. *)
 (* [Bin -> U16] *)
@@ -838,15 +854,17 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module left. (* conversion.left *)
+Module shifting. (* conversion.shifting *)
 
-(* conversion.left.doubling *)
+Module left. (* conversion.shifting.left *)
+
+(* conversion.shifting.left.doubling *)
 Lemma doubling
   : forall (x : U16),
-      (convert.into.b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
+      (convert.into.b0 (shift.left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
-  lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
   {
     match &x with | introduction xb1 xb0 end.
     match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
@@ -862,14 +880,16 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.left.shift *)
-Theorem shift
+End left. (* conversion.shifting.left *)
+
+(* conversion.shifting.left *)
+Theorem left
   : forall (x : U16) (k : Nat0),
-      (convert.into.b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
+      (convert.into.b0 (shift.left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
-  - lemma unchanged : shift_left &x 0%n0 = &x.
+  - lemma unchanged : shift.left &x 0%n0 = &x.
     {
       match &x with | introduction xb1 xb0 end.
       simpl in |- *.
@@ -886,14 +906,14 @@ Proof.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
       leibniz
-        (conversion.left.doubling &x),
+        (conversion.shifting.left.doubling &x),
         (Bin0.shift.left.doubling (convert.into.b0 &x))
         in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
-        : shift_left &x (Nat0.Positive (Nat.Successor &n'))
-          = shift_left (shift_left &x 1%n0) (Nat0.Positive &n').
+        : shift.left &x (Nat0.Positive (Nat.Successor &n'))
+          = shift.left (shift.left &x 1%n0) (Nat0.Positive &n').
       {
         match &x with | introduction xb1 xb0 end.
         simpl in |- *.
@@ -901,8 +921,8 @@ Proof.
       }
       leibniz
         &unfolding,
-        (&IH (shift_left &x 1%n0)),
-        (conversion.left.doubling &x),
+        (&IH (shift.left &x 1%n0)),
+        (conversion.shifting.left.doubling &x),
         (Bin0.shift.left.multiplication
           ((10 * convert.into.b0 &x) %. modulus)%b0
           (Nat0.Positive &n')),
@@ -917,14 +937,12 @@ Proof.
       quod idem est.
 Qed.
 
-End left. (* conversion.left *)
+Module right. (* conversion.shifting.right *)
 
-Module right. (* conversion.right *)
-
-(* conversion.right.halving *)
+(* conversion.shifting.right.halving *)
 Lemma halving
   : forall (x : U16),
-      convert.into.b0 (shift_right x 1%n0) = Bin0.halve x.
+      convert.into.b0 (shift.right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
   match &x with | introduction xb1 xb0 end.
@@ -934,21 +952,23 @@ Proof.
     (symm
       (Bit.conversion.binary.halving
         (convert.into.b0
-          (shift_right
+          (shift.right
             (U16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
             1%n0))
         &x0)).
 Qed.
 
-(* conversion.right.shift *)
-Theorem shift
+End right. (* conversion.shifting.right *)
+
+(* conversion.shifting.right *)
+Theorem right
   : forall (x : U16) (k : Nat0),
-      convert.into.b0 (shift_right x k) = Bin0.shift_right x k.
+      convert.into.b0 (shift.right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
-  - lemma unchanged : shift_right &x 0%n0 = &x.
+  - lemma unchanged : shift.right &x 0%n0 = &x.
     {
       match &x with | introduction xb1 xb0 end.
       simpl in |- *.
@@ -960,14 +980,14 @@ Proof.
   - extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
-      leibniz (conversion.right.halving &x) in |- *.
+      leibniz (conversion.shifting.right.halving &x) in |- *.
       simpl Bin0.shift_right in |- *.
       simpl Bin0.shift_right_nat in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
-        : shift_right &x (Nat0.Positive (Nat.Successor &n'))
-          = shift_right (shift_right &x 1%n0) (Nat0.Positive &n').
+        : shift.right &x (Nat0.Positive (Nat.Successor &n'))
+          = shift.right (shift.right &x 1%n0) (Nat0.Positive &n').
       {
         match &x with | introduction xb1 xb0 end.
         simpl in |- *.
@@ -982,14 +1002,14 @@ Proof.
       }
       leibniz
         &unfolding,
-        (&IH (shift_right &x 1%n0)),
-        (conversion.right.halving &x),
+        (&IH (shift.right &x 1%n0)),
+        (conversion.shifting.right.halving &x),
         &step
         in |- *.
       quod idem est.
 Qed.
 
-End right. (* conversion.right *)
+End shifting. (* conversion.shifting *)
 
 Module multiplication. (* conversion.multiplication *)
 
@@ -999,7 +1019,7 @@ Lemma step
   : forall (x : U16) (p : U16) (h : Bin0) (b : Bit),
       (convert.into.b0 p = (x * h) %. modulus)%b0 ->
       convert.into.b0
-        (add (shift_left p 1%n0)
+        (add (shift.left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -1030,7 +1050,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : convert.into.b0 (add (shift_left &p 1%n0) Zero)
+      : convert.into.b0 (add (shift.left &p 1%n0) Zero)
         = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 0))
             %. modulus)%b0.
     {
@@ -1038,8 +1058,8 @@ Proof.
       with | _ right end.
       match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
       leibniz
-        (conversion.addition (shift_left &p 1%n0) Zero),
-        (conversion.left.doubling &p),
+        (conversion.addition (shift.left &p 1%n0) Zero),
+        (conversion.shifting.left.doubling &p),
         conversion.zero,
         (Bin0.modulo.sum.left.absorption
           (10 * convert.into.b0 &p)%b0 0%b0 modulus),
@@ -1052,7 +1072,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : convert.into.b0 (add (shift_left &p 1%n0) &x)
+      : convert.into.b0 (add (shift.left &p 1%n0) &x)
         = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 1))
             %. modulus)%b0.
     {
@@ -1061,8 +1081,8 @@ Proof.
               (convert.into.b0 &x) (10 * &h)%b0 1%b0)
       with | spread _ end.
       leibniz
-        (conversion.addition (shift_left &p 1%n0) &x),
-        (conversion.left.doubling &p),
+        (conversion.addition (shift.left &p 1%n0) &x),
+        (conversion.shifting.left.doubling &p),
         &doubled,
         (Bin0.modulo.sum.left.absorption
           (10 * (convert.into.b0 &x * &h))%b0 (convert.into.b0 &x)
@@ -1189,25 +1209,23 @@ End signed_bin. (* conversion.signed_bin *)
 Module w16. (* conversion.w16 *)
 
 (* conversion.w16.retraction *)
-Theorem retraction : forall (w : Word.W16), convert.into.w16 (Word.W16.endian w) (convert.from.w16 w) = w.
+Theorem retraction : forall (w : Word.W16), convert.into.w16 (convert.from.w16 w) = w.
 Proof.
   intros w.
-  match &w with | introduction e b0 b1 end.
-  match &e with | Little | Big end;
-    simpl convert.from.w16, convert.into.w16 in |- *;
-    simpl in |- *;
-    quod idem est.
+  match &w with | introduction b1 b0 end.
+  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
 (* conversion.w16.section *)
-Theorem section : forall (e : Endian) (x : U16), convert.from.w16 (convert.into.w16 e x) = x.
+Theorem section : forall (x : U16), convert.from.w16 (convert.into.w16 x) = x.
 Proof.
-  intros e x.
+  intros x.
   match &x with | introduction b1 b0 end.
-  match &e with | Little | Big end;
-    simpl convert.from.w16, convert.into.w16 in |- *;
-    simpl in |- *;
-    quod idem est.
+  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
 End w16. (* conversion.w16 *)

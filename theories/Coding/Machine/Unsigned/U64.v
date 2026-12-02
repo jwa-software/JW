@@ -11,7 +11,6 @@ From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Word.W64.
-From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
 From JW Require Import Core.All.
@@ -89,11 +88,16 @@ Definition Max :=
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
+
 (* [k] places toward the most significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
+(* shift.left.nat *)
 (* [U64 -> Nat -> U64] *)
-Fixpoint shift_left_nat (x : U64) (k : Nat) : U64 :=
+Fixpoint nat (x : U64) (k : Nat) : U64 :=
   let y :=
     match x with
     | U64.introduction (Byte.introduction _ x62 x61 x60 x59 x58 x57 x56)
@@ -115,21 +119,27 @@ Fixpoint shift_left_nat (x : U64) (k : Nat) : U64 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End left. (* shift.left *)
+
+(* shift.left *)
 (* [U64 -> Nat0 -> U64] *)
-Definition shift_left := fun (x : U64) (k : Nat0) .
+Definition left := fun (x : U64) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
+
+Module right. (* shift.right *)
 
 (* [k] places toward the least significant end, a 0 coming in at the
  * other; one place first, then [k - 1].
  *)
+(* shift.right.nat *)
 (* [U64 -> Nat -> U64] *)
-Fixpoint shift_right_nat (x : U64) (k : Nat) : U64 :=
+Fixpoint nat (x : U64) (k : Nat) : U64 :=
   let y :=
     match x with
     | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
@@ -151,15 +161,20 @@ Fixpoint shift_right_nat (x : U64) (k : Nat) : U64 :=
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.right *)
 (* [U64 -> Nat0 -> U64] *)
-Definition shift_right := fun (x : U64) (k : Nat0) .
+Definition right := fun (x : U64) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
 (* [Bit -> U64 -> U64] *)
@@ -442,7 +457,7 @@ Notation "- x" := (negate x)
 (* [U64 -> U64 -> U64] *)
 Definition mul := fun (x : U64) (y : U64) .
   let step := fun (p : U64) (b : Bit) .
-    add (shift_left p 1%n0)
+    add (shift.left p 1%n0)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -473,11 +488,11 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [x] laid out as a [Word.W64] in the order [e] names. *)
-(* [Endian -> U64 -> Word.W64] *)
-Definition w64 := fun (e : Endian) (x : U64) .
+(* The bits of [x] as a [Word.W64], the same eight bytes. *)
+(* [U64 -> Word.W64] *)
+Definition w64 := fun (x : U64) .
   match x with
-  | U64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => Word.W64.make e b0 b1 b2 b3 b4 b5 b6 b7
+  | U64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0
   end.
 
 (* The bits read as a number in base two, the most significant first; [10]
@@ -541,12 +556,12 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* The value of the bytes of [w], whatever the order they are laid out in. *)
+(* The bits of [w] read as a number. *)
 (* [Word.W64 -> U64] *)
 Definition w64 := fun (w : Word.W64) .
-  U64.introduction
-    (Word.W64.byte7 w) (Word.W64.byte6 w) (Word.W64.byte5 w) (Word.W64.byte4 w)
-    (Word.W64.byte3 w) (Word.W64.byte2 w) (Word.W64.byte1 w) (Word.W64.byte0 w).
+  match w with
+  | Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => U64.introduction b7 b6 b5 b4 b3 b2 b1 b0
+  end.
 
 (* [p] modulo 18446744073709551616, its bits appended from the most significant. *)
 (* [Bin -> U64] *)
@@ -1426,15 +1441,17 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module left. (* conversion.left *)
+Module shifting. (* conversion.shifting *)
 
-(* conversion.left.doubling *)
+Module left. (* conversion.shifting.left *)
+
+(* conversion.shifting.left.doubling *)
 Lemma doubling
   : forall (x : U64),
-      (convert.into.b0 (shift_left x 1%n0) = (10 * x) %. modulus)%b0.
+      (convert.into.b0 (shift.left x 1%n0) = (10 * x) %. modulus)%b0.
 Proof.
   intros x.
-  lemma appended : shift_left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
   {
     match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
     match &xb7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
@@ -1456,14 +1473,16 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.left.shift *)
-Theorem shift
+End left. (* conversion.shifting.left *)
+
+(* conversion.shifting.left *)
+Theorem left
   : forall (x : U64) (k : Nat0),
-      (convert.into.b0 (shift_left x k) = Bin0.shift_left x k %. modulus)%b0.
+      (convert.into.b0 (shift.left x k) = Bin0.shift_left x k %. modulus)%b0.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
-  - lemma unchanged : shift_left &x 0%n0 = &x.
+  - lemma unchanged : shift.left &x 0%n0 = &x.
     {
       match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
       simpl in |- *.
@@ -1480,14 +1499,14 @@ Proof.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
       leibniz
-        (conversion.left.doubling &x),
+        (conversion.shifting.left.doubling &x),
         (Bin0.shift.left.doubling (convert.into.b0 &x))
         in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
-        : shift_left &x (Nat0.Positive (Nat.Successor &n'))
-          = shift_left (shift_left &x 1%n0) (Nat0.Positive &n').
+        : shift.left &x (Nat0.Positive (Nat.Successor &n'))
+          = shift.left (shift.left &x 1%n0) (Nat0.Positive &n').
       {
         match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
         simpl in |- *.
@@ -1495,8 +1514,8 @@ Proof.
       }
       leibniz
         &unfolding,
-        (&IH (shift_left &x 1%n0)),
-        (conversion.left.doubling &x),
+        (&IH (shift.left &x 1%n0)),
+        (conversion.shifting.left.doubling &x),
         (Bin0.shift.left.multiplication
           ((10 * convert.into.b0 &x) %. modulus)%b0
           (Nat0.Positive &n')),
@@ -1511,14 +1530,12 @@ Proof.
       quod idem est.
 Qed.
 
-End left. (* conversion.left *)
+Module right. (* conversion.shifting.right *)
 
-Module right. (* conversion.right *)
-
-(* conversion.right.halving *)
+(* conversion.shifting.right.halving *)
 Lemma halving
   : forall (x : U64),
-      convert.into.b0 (shift_right x 1%n0) = Bin0.halve x.
+      convert.into.b0 (shift.right x 1%n0) = Bin0.halve x.
 Proof.
   intros x.
   match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
@@ -1534,7 +1551,7 @@ Proof.
     (symm
       (Bit.conversion.binary.halving
         (convert.into.b0
-          (shift_right
+          (shift.right
             (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
               (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
               (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1547,14 +1564,16 @@ Proof.
         &x0)).
 Qed.
 
-(* conversion.right.shift *)
-Theorem shift
+End right. (* conversion.shifting.right *)
+
+(* conversion.shifting.right *)
+Theorem right
   : forall (x : U64) (k : Nat0),
-      convert.into.b0 (shift_right x k) = Bin0.shift_right x k.
+      convert.into.b0 (shift.right x k) = Bin0.shift_right x k.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
-  - lemma unchanged : shift_right &x 0%n0 = &x.
+  - lemma unchanged : shift.right &x 0%n0 = &x.
     {
       match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
       simpl in |- *.
@@ -1566,14 +1585,14 @@ Proof.
   - extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
-      leibniz (conversion.right.halving &x) in |- *.
+      leibniz (conversion.shifting.right.halving &x) in |- *.
       simpl Bin0.shift_right in |- *.
       simpl Bin0.shift_right_nat in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
-        : shift_right &x (Nat0.Positive (Nat.Successor &n'))
-          = shift_right (shift_right &x 1%n0) (Nat0.Positive &n').
+        : shift.right &x (Nat0.Positive (Nat.Successor &n'))
+          = shift.right (shift.right &x 1%n0) (Nat0.Positive &n').
       {
         match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
         simpl in |- *.
@@ -1588,14 +1607,14 @@ Proof.
       }
       leibniz
         &unfolding,
-        (&IH (shift_right &x 1%n0)),
-        (conversion.right.halving &x),
+        (&IH (shift.right &x 1%n0)),
+        (conversion.shifting.right.halving &x),
         &step
         in |- *.
       quod idem est.
 Qed.
 
-End right. (* conversion.right *)
+End shifting. (* conversion.shifting *)
 
 Module multiplication. (* conversion.multiplication *)
 
@@ -1605,7 +1624,7 @@ Lemma step
   : forall (x : U64) (p : U64) (h : Bin0) (b : Bit),
       (convert.into.b0 p = (x * h) %. modulus)%b0 ->
       convert.into.b0
-        (add (shift_left p 1%n0)
+        (add (shift.left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -1636,7 +1655,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : convert.into.b0 (add (shift_left &p 1%n0) Zero)
+      : convert.into.b0 (add (shift.left &p 1%n0) Zero)
         = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 0))
             %. modulus)%b0.
     {
@@ -1644,8 +1663,8 @@ Proof.
       with | _ right end.
       match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
       leibniz
-        (conversion.addition (shift_left &p 1%n0) Zero),
-        (conversion.left.doubling &p),
+        (conversion.addition (shift.left &p 1%n0) Zero),
+        (conversion.shifting.left.doubling &p),
         conversion.zero,
         (Bin0.modulo.sum.left.absorption
           (10 * convert.into.b0 &p)%b0 0%b0 modulus),
@@ -1658,7 +1677,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : convert.into.b0 (add (shift_left &p 1%n0) &x)
+      : convert.into.b0 (add (shift.left &p 1%n0) &x)
         = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 1))
             %. modulus)%b0.
     {
@@ -1667,8 +1686,8 @@ Proof.
               (convert.into.b0 &x) (10 * &h)%b0 1%b0)
       with | spread _ end.
       leibniz
-        (conversion.addition (shift_left &p 1%n0) &x),
-        (conversion.left.doubling &p),
+        (conversion.addition (shift.left &p 1%n0) &x),
+        (conversion.shifting.left.doubling &p),
         &doubled,
         (Bin0.modulo.sum.left.absorption
           (10 * (convert.into.b0 &x * &h))%b0 (convert.into.b0 &x)
@@ -1850,25 +1869,21 @@ End signed_bin. (* conversion.signed_bin *)
 Module w64. (* conversion.w64 *)
 
 (* conversion.w64.retraction *)
-Theorem retraction : forall (w : Word.W64), convert.into.w64 (Word.W64.endian w) (convert.from.w64 w) = w.
+Theorem retraction : forall (w : Word.W64), convert.into.w64 (convert.from.w64 w) = w.
 Proof.
   intros w.
-  match &w with | introduction e b0 b1 b2 b3 b4 b5 b6 b7 end.
-  match &e with | Little | Big end;
-    simpl convert.from.w64, convert.into.w64 in |- *;
-    simpl in |- *;
-    quod idem est.
+  match &w with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
+  simpl convert.from.w64, convert.into.w64 in |- *.
+  quod idem est.
 Qed.
 
 (* conversion.w64.section *)
-Theorem section : forall (e : Endian) (x : U64), convert.from.w64 (convert.into.w64 e x) = x.
+Theorem section : forall (x : U64), convert.from.w64 (convert.into.w64 x) = x.
 Proof.
-  intros e x.
+  intros x.
   match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &e with | Little | Big end;
-    simpl convert.from.w64, convert.into.w64 in |- *;
-    simpl in |- *;
-    quod idem est.
+  simpl convert.from.w64, convert.into.w64 in |- *.
+  quod idem est.
 Qed.
 
 End w64. (* conversion.w64 *)

@@ -20,55 +20,37 @@ Local Unset Elimination Schemes.
 
 Module Word. (* Word *)
 
-Module W16. (* W16 *)
+Module W16. (* Word.W16 *)
 
+(* Sixteen bits as two bytes, the most significant first. A half word has
+ * no byte order of its own; an order comes in only where it is laid out as
+ * bytes, by [convert.into.bytes].
+ *)
 Inductive T : Type :=
-  | introduction : Endian -> Byte -> Byte -> T.
+  | introduction : Byte -> Byte -> T.
 
 Abbreviation W16 := T.
 
-(* [W16 -> Endian] *)
-Definition endian := fun (x : W16) .
-  match x with
-  | Word.W16.introduction e _ _ => e
-  end.
-
-(* The least significant byte, wherever the endianness lays it. *)
+(* The most significant byte. *)
 (* [W16 -> Byte] *)
-Definition low := fun (x : W16) .
+Definition high_byte := fun (x : W16) .
   match x with
-  | Word.W16.introduction Endian.Little b0 _  => b0
-  | Word.W16.introduction Endian.Big    _  b1 => b1
+  | Word.W16.introduction h _ => h
   end.
 
-(* The most significant byte, wherever the endianness lays it. *)
+(* The least significant byte. *)
 (* [W16 -> Byte] *)
-Definition high := fun (x : W16) .
+Definition low_byte := fun (x : W16) .
   match x with
-  | Word.W16.introduction Endian.Little _  b1 => b1
-  | Word.W16.introduction Endian.Big    b0 _  => b0
+  | Word.W16.introduction _ l => l
   end.
 
-(* The half word of endianness [e] whose least significant byte is [l] and
- * most significant [h], laid out in the order [e] names.
- *)
-(* [Endian -> Byte -> Byte -> W16] *)
-Definition make := fun (e : Endian) (l : Byte) (h : Byte) .
-  match e with
-  | Endian.Little => Word.W16.introduction Endian.Little l h
-  | Endian.Big    => Word.W16.introduction Endian.Big    h l
-  end.
-
-(* The same value, laid out in the order [e] names. *)
-(* [Endian -> W16 -> W16] *)
-Definition with_endian := fun (e : Endian) (x : W16) . make e (low x) (high x).
-
-(* [Endian -> W16] *)
-Definition Zero := fun (e : Endian) . make e Byte.Zero Byte.Zero.
+(* [W16] *)
+Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 
 (* [W16 -> W16] *)
 Definition flip := fun (x : W16) .
-  make (endian x) (Byte.flip (low x)) (Byte.flip (high x)).
+  Word.W16.introduction (Byte.flip (high_byte x)) (Byte.flip (low_byte x)).
 
 (* The spellings and levels are those of [jw_bit_scope]; [only parsing]
  * keeps goals printing the operations by name.
@@ -76,225 +58,182 @@ Definition flip := fun (x : W16) .
 Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
 
-(* [x] converted to little-endian, then flipped. *)
-(* [W16 -> W16] *)
-Definition flip_little_endian := fun (x : W16) . flip (with_endian Endian.Little x).
-
-(* [x] converted to big-endian, then flipped. *)
-(* [W16 -> W16] *)
-Definition flip_big_endian := fun (x : W16) . flip (with_endian Endian.Big x).
-
-(* [y] converted to the endianness of [x], then combined with it byte by
- * byte: the result takes the endianness of [x].
- *)
+(* Byte by byte. *)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
-  make (endian x) (Byte.and (low x) (low y)) (Byte.and (high x) (high y)).
+  Word.W16.introduction
+    (Byte.and (high_byte x) (high_byte y)) (Byte.and (low_byte x) (low_byte y)).
 
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w16_scope.
 
-(* Both operands converted to little-endian, then combined: the result is
- * little-endian whatever theirs.
- *)
-(* [W16 -> W16 -> W16] *)
-Definition and_little_endian := fun (x : W16) (y : W16) .
-  and (with_endian Endian.Little x) y.
-
-(* Both operands converted to big-endian, then combined: the result is
- * big-endian whatever theirs.
- *)
-(* [W16 -> W16 -> W16] *)
-Definition and_big_endian := fun (x : W16) (y : W16) .
-  and (with_endian Endian.Big x) y.
-
-(* The endianness of [x], as [and]. *)
 (* [W16 -> W16 -> W16] *)
 Definition or := fun (x : W16) (y : W16) .
-  make (endian x) (Byte.or (low x) (low y)) (Byte.or (high x) (high y)).
+  Word.W16.introduction
+    (Byte.or (high_byte x) (high_byte y)) (Byte.or (low_byte x) (low_byte y)).
 
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w16_scope.
 
 (* [W16 -> W16 -> W16] *)
-Definition or_little_endian := fun (x : W16) (y : W16) .
-  or (with_endian Endian.Little x) y.
-
-(* [W16 -> W16 -> W16] *)
-Definition or_big_endian := fun (x : W16) (y : W16) .
-  or (with_endian Endian.Big x) y.
-
-(* The endianness of [x], as [and]. *)
-(* [W16 -> W16 -> W16] *)
 Definition xor := fun (x : W16) (y : W16) .
-  make (endian x) (Byte.xor (low x) (low y)) (Byte.xor (high x) (high y)).
+  Word.W16.introduction
+    (Byte.xor (high_byte x) (high_byte y)) (Byte.xor (low_byte x) (low_byte y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w16_scope.
 
-(* [W16 -> W16 -> W16] *)
-Definition xor_little_endian := fun (x : W16) (y : W16) .
-  xor (with_endian Endian.Little x) y.
+Module rotate. (* rotate *)
 
-(* [W16 -> W16 -> W16] *)
-Definition xor_big_endian := fun (x : W16) (y : W16) .
-  xor (with_endian Endian.Big x) y.
+Module left. (* rotate.left *)
 
 (* [k] places toward the most significant end, each bit leaving there coming
  * back at the other; one place first, then [k - 1]. The bit leaving the low
- * byte at its top enters the high byte at its bottom, and the result keeps
- * the endianness. Each endianness has its branch, so that a step takes its
- * argument apart once: through [low], [high] and [endian] it would do so
- * three times, and [simpl] would copy the previous step into each.
+ * byte at its top enters the high byte at its bottom.
  *)
+(* rotate.left.nat *)
 (* [W16 -> Nat -> W16] *)
-Fixpoint rotate_left_nat (x : W16) (k : Nat) : W16 :=
+Fixpoint nat (x : W16) (k : Nat) : W16 :=
   let y :=
     match x with
-    | Word.W16.introduction Endian.Little
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
-        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8) =>
-        Word.W16.introduction Endian.Little
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 x15)
-          (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-    | Word.W16.introduction Endian.Big
+    | Word.W16.introduction
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        Word.W16.introduction Endian.Big
+        Word.W16.introduction
           (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
           (Byte.introduction x6 x5 x4 x3 x2 x1 x0 x15)
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => rotate_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
+
+End left. (* rotate.left *)
+
+Module right. (* rotate.right *)
 
 (* [k] places toward the least significant end, each bit leaving there
  * coming back at the other; [k - 1] places first, then one, the reverse of
- * [rotate_left_nat], so that each undoes the other place by place.
+ * [rotate.left.nat], so that each undoes the other place by place.
  *)
+(* rotate.right.nat *)
 (* [W16 -> Nat -> W16] *)
-Fixpoint rotate_right_nat (x : W16) (k : Nat) : W16 :=
+Fixpoint nat (x : W16) (k : Nat) : W16 :=
   let y :=
     match k with
     | Nat.One          => x
-    | Nat.Successor k' => rotate_right_nat x k'
+    | Nat.Successor k' => nat x k'
     end in
   match y with
-  | Word.W16.introduction Endian.Little
-      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0)
-      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8) =>
-      Word.W16.introduction Endian.Little
-        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
-        (Byte.introduction y0 y15 y14 y13 y12 y11 y10 y9)
-  | Word.W16.introduction Endian.Big
+  | Word.W16.introduction
       (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
       (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-      Word.W16.introduction Endian.Big
+      Word.W16.introduction
         (Byte.introduction y0 y15 y14 y13 y12 y11 y10 y9)
         (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
   end.
 
+End right. (* rotate.right *)
+
+(* rotate.left *)
 (* [W16 -> Nat0 -> W16] *)
-Definition rotate_left := fun (x : W16) (k : Nat0) .
+Definition left := fun (x : W16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => rotate_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
 
+(* rotate.right *)
 (* [W16 -> Nat0 -> W16] *)
-Definition rotate_right := fun (x : W16) (k : Nat0) .
+Definition right := fun (x : W16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => rotate_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End rotate. (* rotate *)
+
+Module shift. (* shift *)
+
+Module left. (* shift.left *)
 
 (* [k] places toward the most significant end, a [0] coming in at the
- * other, in the order and the branches of [rotate_left_nat].
+ * other, in the order of [rotate.left.nat].
  *)
+(* shift.left.nat *)
 (* [W16 -> Nat -> W16] *)
-Fixpoint shift_left_nat (x : W16) (k : Nat) : W16 :=
+Fixpoint nat (x : W16) (k : Nat) : W16 :=
   let y :=
     match x with
-    | Word.W16.introduction Endian.Little
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
-        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8) =>
-        Word.W16.introduction Endian.Little
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
-          (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-    | Word.W16.introduction Endian.Big
+    | Word.W16.introduction
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        Word.W16.introduction Endian.Big
+        Word.W16.introduction
           (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
           (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_left_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
+
+End left. (* shift.left *)
+
+Module right. (* shift.right *)
 
 (* [k] places toward the least significant end, a [0] coming in at
- * the other; one place first, then [k - 1], as [shift_left_nat].
+ * the other; one place first, then [k - 1], as [shift.left.nat].
  *)
+(* shift.right.nat *)
 (* [W16 -> Nat -> W16] *)
-Fixpoint shift_right_nat (x : W16) (k : Nat) : W16 :=
+Fixpoint nat (x : W16) (k : Nat) : W16 :=
   let y :=
     match x with
-    | Word.W16.introduction Endian.Little
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
-        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8) =>
-        Word.W16.introduction Endian.Little
-          (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
-          (Byte.introduction 0 x15 x14 x13 x12 x11 x10 x9)
-    | Word.W16.introduction Endian.Big
+    | Word.W16.introduction
         (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        Word.W16.introduction Endian.Big
+        Word.W16.introduction
           (Byte.introduction 0 x15 x14 x13 x12 x11 x10 x9)
           (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
     end in
   match k with
   | Nat.One          => y
-  | Nat.Successor k' => shift_right_nat y k'
+  | Nat.Successor k' => nat y k'
   end.
 
+End right. (* shift.right *)
+
+(* shift.left *)
 (* [W16 -> Nat0 -> W16] *)
-Definition shift_left := fun (x : W16) (k : Nat0) .
+Definition left := fun (x : W16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_left_nat x n
+  | Nat0.Positive n => left.nat x n
   end.
 
+(* shift.right *)
 (* [W16 -> Nat0 -> W16] *)
-Definition shift_right := fun (x : W16) (k : Nat0) .
+Definition right := fun (x : W16) (k : Nat0) .
   match k with
   | Nat0.Zero       => x
-  | Nat0.Positive n => shift_right_nat x n
+  | Nat0.Positive n => right.nat x n
   end.
+
+End shift. (* shift *)
 
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
- * that a literal past four significant digits is refused; one branch per
- * endianness, as [rotate_left_nat].
+ * that a literal past four significant digits is refused.
  *)
 (* [Option W16 -> Bit -> Bit -> Bit -> Bit -> Option W16] *)
 Definition append_digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
-      (Word.W16.introduction Endian.Little
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)
-        (Byte.introduction 0 0 0 0 x11 x10 x9 x8)) =>
-      Some
-        (Word.W16.introduction Endian.Little
-          (Byte.introduction x3 x2 x1 x0 d3 d2 d1 d0)
-          (Byte.introduction x11 x10 x9 x8 x7 x6 x5 x4))
-  | Some
-      (Word.W16.introduction Endian.Big
+      (Word.W16.introduction
         (Byte.introduction 0 0 0 0 x11 x10 x9 x8)
         (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) =>
       Some
-        (Word.W16.introduction Endian.Big
+        (Word.W16.introduction
           (Byte.introduction x11 x10 x9 x8 x7 x6 x5 x4)
           (Byte.introduction x3 x2 x1 x0 d3 d2 d1 d0))
   | _ => None
@@ -304,56 +243,50 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* The two bytes in the order they are laid out. *)
-(* [W16 -> List Byte] *)
-Definition bytes := fun (x : W16) .
-  match x with
-  | Word.W16.introduction _ b0 b1 => List.Cons b0 (List.Cons b1 List.Nil)
-  end.
-
-(* [x] as a literal of four hexadecimal digits, the high byte's first, when
- * its endianness is [e], and [None] otherwise, so that a literal scope
- * prints only the half words it reads back.
+(* The two bytes as the order [e] lays them out: the least significant first
+ * when it is little-endian, the most significant first when it is big.
  *)
-(* [Endian -> W16 -> Option Numeral.Unsigned] *)
-Definition numeral := fun (e : Endian) (x : W16) .
-  let digits :=
-    match low x, high x with
-    | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0,
-      Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8 =>
-        Numeral.Unsigned.Hexadecimal
-          (Byte.hexadecimal_digit x15 x14 x13 x12
-            (Byte.hexadecimal_digit x11 x10 x9 x8
-              (Byte.hexadecimal_digit x7 x6 x5 x4
-                (Byte.hexadecimal_digit x3 x2 x1 x0 Numeral.Hexadecimal.Digits.End))))
-    end in
-  match e, endian x with
-  | Endian.Little, Endian.Little => Some digits
-  | Endian.Big, Endian.Big       => Some digits
-  | _, _                         => None
+(* convert.into.bytes *)
+(* [Endian -> W16 -> List Byte] *)
+Definition bytes := fun (e : Endian) (x : W16) .
+  match e with
+  | Endian.Little => List.Cons (low_byte x) (List.Cons (high_byte x) List.Nil)
+  | Endian.Big    => List.Cons (high_byte x) (List.Cons (low_byte x) List.Nil)
   end.
 
-(* [W16 -> Option Numeral.Unsigned] *)
-Definition little_numeral := fun (x : W16) . convert.into.numeral Endian.Little x.
-
-(* [W16 -> Option Numeral.Unsigned] *)
-Definition big_numeral := fun (x : W16) . convert.into.numeral Endian.Big x.
+(* [x] as a literal of four hexadecimal digits, the high byte's first. *)
+(* convert.into.numeral *)
+(* [W16 -> Numeral.Unsigned] *)
+Definition numeral := fun (x : W16) .
+  match x with
+  | Word.W16.introduction
+      (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
+      (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+      Numeral.Unsigned.Hexadecimal
+        (Byte.hexadecimal_digit x15 x14 x13 x12
+          (Byte.hexadecimal_digit x11 x10 x9 x8
+            (Byte.hexadecimal_digit x7 x6 x5 x4
+              (Byte.hexadecimal_digit x3 x2 x1 x0 Numeral.Hexadecimal.Digits.End))))
+  end.
 
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* The half word of endianness [e] laid out as the bytes of [l], or [None]
- * for a list of any length but two.
+(* The half word the bytes of [l] spell in the order [e], or [None] for a
+ * list of any length but two.
  *)
+(* convert.from.bytes *)
 (* [Endian -> List Byte -> Option W16] *)
 Definition bytes := fun (e : Endian) (l : List Byte) .
-  match l with
-  | List.Cons b0 (List.Cons b1 List.Nil) => Some (Word.W16.introduction e b0 b1)
-  | _                                    => None
+  match e, l with
+  | Endian.Little, List.Cons l0 (List.Cons h0 List.Nil) => Some (Word.W16.introduction h0 l0)
+  | Endian.Big,    List.Cons h0 (List.Cons l0 List.Nil) => Some (Word.W16.introduction h0 l0)
+  | _,             _                                    => None
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
+(* convert.from.hexadecimal *)
 (* [Option W16 -> Numeral.Hexadecimal.Digits -> Option W16] *)
 Fixpoint hexadecimal (x : Option W16) (h : Numeral.Hexadecimal.Digits) : Option W16 :=
   match h with
@@ -393,78 +326,40 @@ Fixpoint hexadecimal (x : Option W16) (h : Numeral.Hexadecimal.Digits) : Option 
       hexadecimal (append_digit x 1 1 1 1) h'
   end.
 
-(* A literal in hexadecimal, read as the bits it spells and laid out in the
- * order [e] names; a decimal one is refused, since a half word is bits and
- * not a number.
+(* A literal in hexadecimal, read as the bits it spells; a decimal one is
+ * refused, since a half word is bits and not a number.
  *)
-(* [Endian -> Numeral.Unsigned -> Option W16] *)
-Definition numeral := fun (e : Endian) (u : Numeral.Unsigned) .
+(* convert.from.numeral *)
+(* [Numeral.Unsigned -> Option W16] *)
+Definition numeral := fun (u : Numeral.Unsigned) .
   match u with
   | Numeral.Unsigned.Decimal _     => None
-  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some (Zero e)) h
+  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some Zero) h
   end.
-
-(* [Numeral.Unsigned -> Option W16] *)
-Definition little_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Little u.
-
-(* [Numeral.Unsigned -> Option W16] *)
-Definition big_numeral := fun (u : Numeral.Unsigned) . convert.from.numeral Endian.Big u.
 
 End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* The same endianness and the same bytes in layout order. *)
+(* The same two bytes. *)
 (* [W16 -> W16 -> Bool] *)
 Definition equal_to := fun (x : W16) (y : W16) .
-  (Endian.equal_to (endian x) (endian y)
-   && List.equal_to Byte.equal_to (convert.into.bytes x) (convert.into.bytes y))%bool.
+  (Byte.equal_to (high_byte x) (high_byte y) && Byte.equal_to (low_byte x) (low_byte y))%bool.
 
 Local Open Scope jw_w16_scope.
 
-(* Two equal bytes in each place make equal half words of one endianness;
- * each law below is its [Byte] counterpart taken byte by byte through this.
+(* Two equal bytes in each place make equal half words; each law below is
+ * its [Byte] counterpart taken byte by byte through this.
  *)
 (* congruence *)
 Lemma congruence
-  : forall {e : Endian} {a0 : Byte} {a1 : Byte} {b0 : Byte} {b1 : Byte},
-      a0 = b0 -> a1 = b1 -> Word.W16.introduction e a0 a1 = Word.W16.introduction e b0 b1.
+  : forall {a1 : Byte} {a0 : Byte} {b1 : Byte} {b0 : Byte},
+      a1 = b1 -> a0 = b0 -> Word.W16.introduction a1 a0 = Word.W16.introduction b1 b0.
 Proof.
-  intros e a0 a1 b0 b1 e0 e1.
-  leibniz &e0, &e1 in |- *.
+  intros a1 a0 b1 b0 e1 e0.
+  leibniz &e1, &e0 in |- *.
   quod idem est.
 Qed.
-
-Module endianness. (* endianness *)
-
-(* endianness.specification *)
-Theorem specification : forall (e : Endian) (x : W16), endian (with_endian e x) = e.
-Proof.
-  intros e x.
-  match &e with | Little | Big end; simpl in |- *; quod idem est.
-Qed.
-
-(* endianness.identity *)
-Theorem identity : forall (x : W16), with_endian (endian x) x = x.
-Proof.
-  intros x.
-  match &x with | introduction e x0 x1 end.
-  match &e with | Little | Big end; simpl in |- *; quod idem est.
-Qed.
-
-(* endianness.absorption *)
-Theorem absorption
-  : forall (e : Endian) (f : Endian) (x : W16),
-      with_endian e (with_endian f x) = with_endian e x.
-Proof.
-  intros e f x.
-  match &e with | Little | Big end;
-    match &f with | Little | Big end;
-    simpl in |- *;
-    quod idem est.
-Qed.
-
-End endianness. (* endianness *)
 
 Module flipping. (* flipping *)
 
@@ -472,40 +367,9 @@ Module flipping. (* flipping *)
 Theorem involution : forall (x : W16), ~. ~. x = x.
 Proof.
   intros x.
-  match &x with | introduction e x0 x1 end.
-  match &e with | Little | Big end;
-    simpl flip in |- *;
-    simpl in |- *;
-    ipso (congruence (Byte.flipping.involution &x0) (Byte.flipping.involution &x1)).
+  match &x with | introduction x1 x0 end.
+  ipso (congruence (Byte.flipping.involution &x1) (Byte.flipping.involution &x0)).
 Qed.
-
-Module endian. (* flipping.endian *)
-
-Module little. (* flipping.endian.little *)
-
-(* flipping.endian.little.specification *)
-Theorem specification : forall (x : W16), endian (flip_little_endian x) = Endian.Little.
-Proof.
-  intros x.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End little. (* flipping.endian.little *)
-
-Module big. (* flipping.endian.big *)
-
-(* flipping.endian.big.specification *)
-Theorem specification : forall (x : W16), endian (flip_big_endian x) = Endian.Big.
-Proof.
-  intros x.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End big. (* flipping.endian.big *)
-
-End endian. (* flipping.endian *)
 
 End flipping. (* flipping *)
 
@@ -517,115 +381,40 @@ Theorem associativity
       (x &. y) &. z = x &. (y &. z).
 Proof.
   intros x y z.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  match &z with | introduction ez z0 z1 end.
-  match &ex with | Little | Big end;
-    match &ey with | Little | Big end;
-    match &ez with | Little | Big end;
-    simpl and in |- *;
-    simpl in |- *;
-    ipso
-      (congruence
-        (Byte.conjunction.associativity _ _ _)
-        (Byte.conjunction.associativity _ _ _)).
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  match &z with | introduction z1 z0 end.
+  ipso
+    (congruence
+      (Byte.conjunction.associativity &x1 &y1 &z1)
+      (Byte.conjunction.associativity &x0 &y0 &z0)).
+Qed.
+
+(* conjunction.commutativity *)
+Theorem commutativity
+  : forall (x : W16) (y : W16), x &. y = y &. x.
+Proof.
+  intros x y.
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  ipso
+    (congruence
+      (Byte.conjunction.commutativity &x1 &y1)
+      (Byte.conjunction.commutativity &x0 &y0)).
 Qed.
 
 (* conjunction.identity *)
 Theorem identity
-  : forall (x : W16), (~. Zero (endian x) &. x = x) /\ (x &. ~. Zero (endian x) = x).
+  : forall (x : W16), (~. Zero &. x = x) /\ (x &. ~. Zero = x).
 Proof.
   intros x.
-  match &x with | introduction e x0 x1 end.
-  match (Byte.conjunction.identity &x0) with | left0 right0 end.
+  match &x with | introduction x1 x0 end.
   match (Byte.conjunction.identity &x1) with | left1 right1 end.
-  match &e with | Little | Big end.
-  - divide et impera.
-    + ipso (congruence &left0 &left1).
-    + ipso (congruence &right0 &right1).
-  - divide et impera.
-    + ipso (congruence &left0 &left1).
-    + ipso (congruence &right0 &right1).
+  match (Byte.conjunction.identity &x0) with | left0 right0 end.
+  divide et impera.
+  - ipso (congruence &left1 &left0).
+  - ipso (congruence &right1 &right0).
 Qed.
-
-Module endian. (* conjunction.endian *)
-
-(* An operand of the other endianness is converted before the bytes meet. *)
-(* conjunction.endian.conversion *)
-Theorem conversion
-  : forall (x : W16) (y : W16), x &. y = x &. with_endian (endian x) y.
-Proof.
-  intros x y.
-  match &x with | introduction e x0 x1 end.
-  match &e with | Little | Big end;
-    simpl and, with_endian in |- *;
-    simpl in |- *;
-    quod idem est.
-Qed.
-
-Module little. (* conjunction.endian.little *)
-
-(* conjunction.endian.little.commutativity *)
-Theorem commutativity
-  : forall (x : W16) (y : W16),
-      endian x = Endian.Little -> endian y = Endian.Little -> x &. y = y &. x.
-Proof.
-  intros x y hx hy.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  simpl in &hx, &hy.
-  leibniz &hx, &hy in |- *.
-  simpl and in |- *.
-  simpl in |- *.
-  ipso
-    (congruence
-      (Byte.conjunction.commutativity &x0 &y0)
-      (Byte.conjunction.commutativity &x1 &y1)).
-Qed.
-
-(* conjunction.endian.little.specification *)
-Theorem specification
-  : forall (x : W16) (y : W16), endian (and_little_endian x y) = Endian.Little.
-Proof.
-  intros x y.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End little. (* conjunction.endian.little *)
-
-Module big. (* conjunction.endian.big *)
-
-(* conjunction.endian.big.commutativity *)
-Theorem commutativity
-  : forall (x : W16) (y : W16),
-      endian x = Endian.Big -> endian y = Endian.Big -> x &. y = y &. x.
-Proof.
-  intros x y hx hy.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  simpl in &hx, &hy.
-  leibniz &hx, &hy in |- *.
-  simpl and in |- *.
-  simpl in |- *.
-  ipso
-    (congruence
-      (Byte.conjunction.commutativity &x0 &y0)
-      (Byte.conjunction.commutativity &x1 &y1)).
-Qed.
-
-(* conjunction.endian.big.specification *)
-Theorem specification
-  : forall (x : W16) (y : W16), endian (and_big_endian x y) = Endian.Big.
-Proof.
-  intros x y.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End big. (* conjunction.endian.big *)
-
-End endian. (* conjunction.endian *)
 
 Module left. (* conjunction.left *)
 
@@ -639,18 +428,13 @@ Theorem sejunction
       x &. (y ^. z) = (x &. y) ^. (x &. z).
 Proof.
   intros x y z.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  match &z with | introduction ez z0 z1 end.
-  match &ex with | Little | Big end;
-    match &ey with | Little | Big end;
-    match &ez with | Little | Big end;
-    simpl and, xor in |- *;
-    simpl in |- *;
-    ipso
-      (congruence
-        (Byte.conjunction.left.distributivity.over.sejunction _ _ _)
-        (Byte.conjunction.left.distributivity.over.sejunction _ _ _)).
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  match &z with | introduction z1 z0 end.
+  ipso
+    (congruence
+      (Byte.conjunction.left.distributivity.over.sejunction &x1 &y1 &z1)
+      (Byte.conjunction.left.distributivity.over.sejunction &x0 &y0 &z0)).
 Qed.
 
 End over. (* conjunction.left.distributivity.over *)
@@ -671,18 +455,13 @@ Theorem sejunction
       (y ^. z) &. x = (y &. x) ^. (z &. x).
 Proof.
   intros x y z.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  match &z with | introduction ez z0 z1 end.
-  match &ex with | Little | Big end;
-    match &ey with | Little | Big end;
-    match &ez with | Little | Big end;
-    simpl and, xor in |- *;
-    simpl in |- *;
-    ipso
-      (congruence
-        (Byte.conjunction.right.distributivity.over.sejunction _ _ _)
-        (Byte.conjunction.right.distributivity.over.sejunction _ _ _)).
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  match &z with | introduction z1 z0 end.
+  ipso
+    (congruence
+      (Byte.conjunction.right.distributivity.over.sejunction &x1 &y1 &z1)
+      (Byte.conjunction.right.distributivity.over.sejunction &x0 &y0 &z0)).
 Qed.
 
 End over. (* conjunction.right.distributivity.over *)
@@ -721,115 +500,40 @@ Theorem associativity
       (x |. y) |. z = x |. (y |. z).
 Proof.
   intros x y z.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  match &z with | introduction ez z0 z1 end.
-  match &ex with | Little | Big end;
-    match &ey with | Little | Big end;
-    match &ez with | Little | Big end;
-    simpl or in |- *;
-    simpl in |- *;
-    ipso
-      (congruence
-        (Byte.disjunction.associativity _ _ _)
-        (Byte.disjunction.associativity _ _ _)).
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  match &z with | introduction z1 z0 end.
+  ipso
+    (congruence
+      (Byte.disjunction.associativity &x1 &y1 &z1)
+      (Byte.disjunction.associativity &x0 &y0 &z0)).
+Qed.
+
+(* disjunction.commutativity *)
+Theorem commutativity
+  : forall (x : W16) (y : W16), x |. y = y |. x.
+Proof.
+  intros x y.
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  ipso
+    (congruence
+      (Byte.disjunction.commutativity &x1 &y1)
+      (Byte.disjunction.commutativity &x0 &y0)).
 Qed.
 
 (* disjunction.identity *)
 Theorem identity
-  : forall (x : W16), (Zero (endian x) |. x = x) /\ (x |. Zero (endian x) = x).
+  : forall (x : W16), (Zero |. x = x) /\ (x |. Zero = x).
 Proof.
   intros x.
-  match &x with | introduction e x0 x1 end.
-  match (Byte.disjunction.identity &x0) with | left0 right0 end.
+  match &x with | introduction x1 x0 end.
   match (Byte.disjunction.identity &x1) with | left1 right1 end.
-  match &e with | Little | Big end.
-  - divide et impera.
-    + ipso (congruence &left0 &left1).
-    + ipso (congruence &right0 &right1).
-  - divide et impera.
-    + ipso (congruence &left0 &left1).
-    + ipso (congruence &right0 &right1).
+  match (Byte.disjunction.identity &x0) with | left0 right0 end.
+  divide et impera.
+  - ipso (congruence &left1 &left0).
+  - ipso (congruence &right1 &right0).
 Qed.
-
-Module endian. (* disjunction.endian *)
-
-(* An operand of the other endianness is converted before the bytes meet. *)
-(* disjunction.endian.conversion *)
-Theorem conversion
-  : forall (x : W16) (y : W16), x |. y = x |. with_endian (endian x) y.
-Proof.
-  intros x y.
-  match &x with | introduction e x0 x1 end.
-  match &e with | Little | Big end;
-    simpl or, with_endian in |- *;
-    simpl in |- *;
-    quod idem est.
-Qed.
-
-Module little. (* disjunction.endian.little *)
-
-(* disjunction.endian.little.commutativity *)
-Theorem commutativity
-  : forall (x : W16) (y : W16),
-      endian x = Endian.Little -> endian y = Endian.Little -> x |. y = y |. x.
-Proof.
-  intros x y hx hy.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  simpl in &hx, &hy.
-  leibniz &hx, &hy in |- *.
-  simpl or in |- *.
-  simpl in |- *.
-  ipso
-    (congruence
-      (Byte.disjunction.commutativity &x0 &y0)
-      (Byte.disjunction.commutativity &x1 &y1)).
-Qed.
-
-(* disjunction.endian.little.specification *)
-Theorem specification
-  : forall (x : W16) (y : W16), endian (or_little_endian x y) = Endian.Little.
-Proof.
-  intros x y.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End little. (* disjunction.endian.little *)
-
-Module big. (* disjunction.endian.big *)
-
-(* disjunction.endian.big.commutativity *)
-Theorem commutativity
-  : forall (x : W16) (y : W16),
-      endian x = Endian.Big -> endian y = Endian.Big -> x |. y = y |. x.
-Proof.
-  intros x y hx hy.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  simpl in &hx, &hy.
-  leibniz &hx, &hy in |- *.
-  simpl or in |- *.
-  simpl in |- *.
-  ipso
-    (congruence
-      (Byte.disjunction.commutativity &x0 &y0)
-      (Byte.disjunction.commutativity &x1 &y1)).
-Qed.
-
-(* disjunction.endian.big.specification *)
-Theorem specification
-  : forall (x : W16) (y : W16), endian (or_big_endian x y) = Endian.Big.
-Proof.
-  intros x y.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End big. (* disjunction.endian.big *)
-
-End endian. (* disjunction.endian *)
 
 End disjunction. (* disjunction *)
 
@@ -841,126 +545,50 @@ Theorem associativity
       (x ^. y) ^. z = x ^. (y ^. z).
 Proof.
   intros x y z.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  match &z with | introduction ez z0 z1 end.
-  match &ex with | Little | Big end;
-    match &ey with | Little | Big end;
-    match &ez with | Little | Big end;
-    simpl xor in |- *;
-    simpl in |- *;
-    ipso
-      (congruence
-        (Byte.sejunction.associativity _ _ _)
-        (Byte.sejunction.associativity _ _ _)).
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  match &z with | introduction z1 z0 end.
+  ipso
+    (congruence
+      (Byte.sejunction.associativity &x1 &y1 &z1)
+      (Byte.sejunction.associativity &x0 &y0 &z0)).
+Qed.
+
+(* sejunction.commutativity *)
+Theorem commutativity
+  : forall (x : W16) (y : W16), x ^. y = y ^. x.
+Proof.
+  intros x y.
+  match &x with | introduction x1 x0 end.
+  match &y with | introduction y1 y0 end.
+  ipso
+    (congruence
+      (Byte.sejunction.commutativity &x1 &y1)
+      (Byte.sejunction.commutativity &x0 &y0)).
 Qed.
 
 (* sejunction.identity *)
 Theorem identity
-  : forall (x : W16), (Zero (endian x) ^. x = x) /\ (x ^. Zero (endian x) = x).
+  : forall (x : W16), (Zero ^. x = x) /\ (x ^. Zero = x).
 Proof.
   intros x.
-  match &x with | introduction e x0 x1 end.
-  match (Byte.sejunction.identity &x0) with | left0 right0 end.
+  match &x with | introduction x1 x0 end.
   match (Byte.sejunction.identity &x1) with | left1 right1 end.
-  match &e with | Little | Big end.
-  - divide et impera.
-    + ipso (congruence &left0 &left1).
-    + ipso (congruence &right0 &right1).
-  - divide et impera.
-    + ipso (congruence &left0 &left1).
-    + ipso (congruence &right0 &right1).
+  match (Byte.sejunction.identity &x0) with | left0 right0 end.
+  divide et impera.
+  - ipso (congruence &left1 &left0).
+  - ipso (congruence &right1 &right0).
 Qed.
 
 (* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (x : W16), x ^. x = Zero (endian x).
+Theorem irreflexivity : forall (x : W16), x ^. x = Zero.
 Proof.
   intros x.
-  match &x with | introduction e x0 x1 end.
-  match &e with | Little | Big end;
-    ipso
-      (congruence
-        (Byte.sejunction.irreflexivity &x0) (Byte.sejunction.irreflexivity &x1)).
-Qed.
-
-Module endian. (* sejunction.endian *)
-
-(* An operand of the other endianness is converted before the bytes meet. *)
-(* sejunction.endian.conversion *)
-Theorem conversion
-  : forall (x : W16) (y : W16), x ^. y = x ^. with_endian (endian x) y.
-Proof.
-  intros x y.
-  match &x with | introduction e x0 x1 end.
-  match &e with | Little | Big end;
-    simpl xor, with_endian in |- *;
-    simpl in |- *;
-    quod idem est.
-Qed.
-
-Module little. (* sejunction.endian.little *)
-
-(* sejunction.endian.little.commutativity *)
-Theorem commutativity
-  : forall (x : W16) (y : W16),
-      endian x = Endian.Little -> endian y = Endian.Little -> x ^. y = y ^. x.
-Proof.
-  intros x y hx hy.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  simpl in &hx, &hy.
-  leibniz &hx, &hy in |- *.
-  simpl xor in |- *.
-  simpl in |- *.
+  match &x with | introduction x1 x0 end.
   ipso
     (congruence
-      (Byte.sejunction.commutativity &x0 &y0)
-      (Byte.sejunction.commutativity &x1 &y1)).
+      (Byte.sejunction.irreflexivity &x1) (Byte.sejunction.irreflexivity &x0)).
 Qed.
-
-(* sejunction.endian.little.specification *)
-Theorem specification
-  : forall (x : W16) (y : W16), endian (xor_little_endian x y) = Endian.Little.
-Proof.
-  intros x y.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End little. (* sejunction.endian.little *)
-
-Module big. (* sejunction.endian.big *)
-
-(* sejunction.endian.big.commutativity *)
-Theorem commutativity
-  : forall (x : W16) (y : W16),
-      endian x = Endian.Big -> endian y = Endian.Big -> x ^. y = y ^. x.
-Proof.
-  intros x y hx hy.
-  match &x with | introduction ex x0 x1 end.
-  match &y with | introduction ey y0 y1 end.
-  simpl in &hx, &hy.
-  leibniz &hx, &hy in |- *.
-  simpl xor in |- *.
-  simpl in |- *.
-  ipso
-    (congruence
-      (Byte.sejunction.commutativity &x0 &y0)
-      (Byte.sejunction.commutativity &x1 &y1)).
-Qed.
-
-(* sejunction.endian.big.specification *)
-Theorem specification
-  : forall (x : W16) (y : W16), endian (xor_big_endian x y) = Endian.Big.
-Proof.
-  intros x y.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-End big. (* sejunction.endian.big *)
-
-End endian. (* sejunction.endian *)
 
 End sejunction. (* sejunction *)
 
@@ -969,18 +597,19 @@ Module rotation. (* rotation *)
 Module left. (* rotation.left *)
 
 (* rotation.left.period *)
-Theorem period : forall (x : W16), rotate_left x 16%n0 = x.
+Theorem period : forall (x : W16), rotate.left x 16%n0 = x.
 Proof.
   intros x.
-  match &x with | introduction e b0 b1 end.
-  match &b0 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-  match &b1 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-  match &e with | Little | Big end; simpl in |- *; quod idem est.
+  match &x with | introduction b1 b0 end.
+  match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+  match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
 (* rotation.left.inverse *)
 Theorem inverse
-  : forall (x : W16) (k : Nat0), rotate_right (rotate_left x k) k = x.
+  : forall (x : W16) (k : Nat0), rotate.right (rotate.left x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -990,35 +619,24 @@ Proof.
     extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
-      match &x with | introduction e b0 b1 end.
-      match &b0 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-      match &b1 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-      match &e with | Little | Big end; simpl in |- *; quod idem est.
+      match &x with | introduction b1 b0 end.
+      match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+      match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+      simpl in |- *.
+      quod idem est.
     + intros x.
-      match &x with | introduction e b0 b1 end.
-      match &e with | Little | Big end.
-      * match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-        match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-        simpl in |- *.
-        leibniz
-          (&IH
-            (Word.W16.introduction Endian.Little
-              (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x15)
-              (Byte.introduction &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7)))
-          in |- *.
-        simpl in |- *.
-        quod idem est.
-      * match &b0 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-        match &b1 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-        simpl in |- *.
-        leibniz
-          (&IH
-            (Word.W16.introduction Endian.Big
-              (Byte.introduction &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7)
-              (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x15)))
-          in |- *.
-        simpl in |- *.
-        quod idem est.
+      match &x with | introduction b1 b0 end.
+      match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
+      match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+      simpl in |- *.
+      leibniz
+        (&IH
+          (Word.W16.introduction
+            (Byte.introduction &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7)
+            (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x15)))
+        in |- *.
+      simpl in |- *.
+      quod idem est.
 Qed.
 
 End left. (* rotation.left *)
@@ -1026,18 +644,19 @@ End left. (* rotation.left *)
 Module right. (* rotation.right *)
 
 (* rotation.right.period *)
-Theorem period : forall (x : W16), rotate_right x 16%n0 = x.
+Theorem period : forall (x : W16), rotate.right x 16%n0 = x.
 Proof.
   intros x.
-  match &x with | introduction e b0 b1 end.
-  match &b0 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-  match &b1 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-  match &e with | Little | Big end; simpl in |- *; quod idem est.
+  match &x with | introduction b1 b0 end.
+  match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+  match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
 (* rotation.right.inverse *)
 Theorem inverse
-  : forall (x : W16) (k : Nat0), rotate_left (rotate_right x k) k = x.
+  : forall (x : W16) (k : Nat0), rotate.left (rotate.right x k) k = x.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1045,15 +664,16 @@ Proof.
     quod idem est.
   - simpl in |- *.
     match n with | One | Successor (n' by IH) end per Nat.induction.
-    + match &x with | introduction e b0 b1 end.
-      match &b0 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-      match &b1 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-      match &e with | Little | Big end; simpl in |- *; quod idem est.
+    + match &x with | introduction b1 b0 end.
+      match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+      match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+      simpl in |- *.
+      quod idem est.
     + simpl in |- *.
-      match (rotate_right_nat &x &n') with | introduction e b0 b1 end.
-      match &b0 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
-      match &b1 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
-      match &e with | Little | Big end; ipso &IH.
+      match (rotate.right.nat &x &n') with | introduction b1 b0 end.
+      match &b1 with | introduction p7 p6 p5 p4 p3 p2 p1 p0 end.
+      match &b0 with | introduction q7 q6 q5 q4 q3 q2 q1 q0 end.
+      ipso &IH.
 Qed.
 
 End right. (* rotation.right *)
@@ -1064,13 +684,16 @@ Module conversion. (* conversion *)
 
 Module bytes. (* conversion.bytes *)
 
+(* Laid out as bytes in either order and read back in the same order, a half
+ * word comes back unchanged.
+ *)
 (* conversion.bytes.section *)
-Theorem section : forall (x : W16), convert.from.bytes (endian x) (convert.into.bytes x) = Some x.
+Theorem section
+  : forall (e : Endian) (x : W16), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
-  intros x.
-  match &x with | introduction e b0 b1 end.
-  simpl convert.from.bytes, convert.into.bytes, endian in |- *.
-  quod idem est.
+  intros e x.
+  match &x with | introduction x1 x0 end.
+  match &e with | Little | Big end; simpl in |- *; quod idem est.
 Qed.
 
 End bytes. (* conversion.bytes *)
@@ -1086,32 +709,22 @@ Proof.
   intros x y.
   divide et impera.
   - intro e.
-    simpl equal_to in &e.
+    match &x with | introduction x1 x0 end.
+    match &y with | introduction y1 y0 end.
+    simpl equal_to, high_byte, low_byte in &e.
     modus aequans (Bool.conjunction.truth.specification _ _), &e |- s.
-    match &s with | ee eb end.
-    let proof same_endian
-      := modus aequans (Endian.equality.reflection (endian &x) (endian &y)), &ee.
-    let proof bytes
-      : List.equal_to Byte.equal_to (convert.into.bytes &x) (convert.into.bytes &y) = true
-        <-> convert.into.bytes &x = convert.into.bytes &y
-      := List.equality.reflection (convert.into.bytes &x) (convert.into.bytes &y).
-    let proof same_bytes := modus aequans &bytes, &eb.
-    let proof sx := conversion.bytes.section &x.
-    let proof sy := conversion.bytes.section &y.
-    leibniz &same_endian, &same_bytes in &sx.
-    leibniz &sy in &sx.
-    ipso (symm (Option.some.injectivity &sx)).
+    match &s with | e1 e0 end.
+    ipso
+      (congruence
+        (modus aequans (Byte.equality.reflection &x1 &y1), &e1)
+        (modus aequans (Byte.equality.reflection &x0 &y0), &e0)).
   - intro e.
     leibniz <- &e in |- *.
-    simpl equal_to in |- *.
-    let proof bytes
-      : List.equal_to Byte.equal_to (convert.into.bytes &x) (convert.into.bytes &x) = true
-        <-> convert.into.bytes &x = convert.into.bytes &x
-      := List.equality.reflection (convert.into.bytes &x) (convert.into.bytes &x).
+    match &x with | introduction x1 x0 end.
+    simpl equal_to, high_byte, low_byte in |- *.
     leibniz
-      (modus aequans (Endian.equality.reflection (endian &x) (endian &x)),
-        (Identity.reflexivity (endian &x))),
-      (modus aequans &bytes, (Identity.reflexivity (convert.into.bytes &x)))
+      (modus aequans (Byte.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
+      (modus aequans (Byte.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
       in |- *.
     simpl in |- *.
     quod idem est.
@@ -1124,7 +737,7 @@ Instance W16_comparable
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
-End W16. (* W16 *)
+End W16. (* Word.W16 *)
 
 Abbreviation W16 := W16.T.
 
@@ -1134,19 +747,14 @@ Existing Instance Word.W16.W16_comparable.
 
 Export (notations) Word.W16.
 
-(* A half word is written in hexadecimal, [0x1234%w16_little] or
- * [0x1234%w16_big] laid out as the key names, and prints back the same
- * way, in four digits. The plain key reads little-endian and is declared
- * last, so a little-endian half word prints as [0x1234%w16].
+(* A half word is written in hexadecimal, most significant digit first, and
+ * prints back the same way, in four digits: [0x1234%w16] has the high byte
+ * [0x12] and the low byte [0x34].
  *)
-Number Notation Word.W16.T Word.W16.convert.from.little_numeral Word.W16.convert.into.little_numeral
-  : jw_w16_little_scope.
-Number Notation Word.W16.T Word.W16.convert.from.big_numeral Word.W16.convert.into.big_numeral
-  : jw_w16_big_scope.
-Number Notation Word.W16.T Word.W16.convert.from.little_numeral Word.W16.convert.into.little_numeral
+Number Notation Word.W16.T Word.W16.convert.from.numeral Word.W16.convert.into.numeral
   : jw_w16_scope.
 
-(* Where an [W16] is expected, a literal or a notation reads in this scope
+(* Where a [W16] is expected, a literal or a notation reads in this scope
  * without its [%w16].
  *)
 Bind Scope jw_w16_scope with Word.W16.T.

@@ -115,60 +115,28 @@ Declare Scope jw_unsigned_scope.
 Delimit Scope jw_unsigned_scope with unsigned.
 
 (* The [Word.W16] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings; a literal under it is little-endian.
+ * not opened under the same spellings, and its hexadecimal literals.
  *)
 Declare Scope jw_w16_scope.
 Delimit Scope jw_w16_scope with w16.
 
-(* [Word.W16] literals laid out little-endian. *)
-Declare Scope jw_w16_little_scope.
-Delimit Scope jw_w16_little_scope with w16_little.
-
-(* [Word.W16] literals laid out big-endian. *)
-Declare Scope jw_w16_big_scope.
-Delimit Scope jw_w16_big_scope with w16_big.
-
 (* The [Word.W32] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings; a literal under it is little-endian.
+ * not opened under the same spellings, and its hexadecimal literals.
  *)
 Declare Scope jw_w32_scope.
 Delimit Scope jw_w32_scope with w32.
 
-(* [Word.W32] literals laid out little-endian. *)
-Declare Scope jw_w32_little_scope.
-Delimit Scope jw_w32_little_scope with w32_little.
-
-(* [Word.W32] literals laid out big-endian. *)
-Declare Scope jw_w32_big_scope.
-Delimit Scope jw_w32_big_scope with w32_big.
-
 (* The [Word.W64] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings; a literal under it is little-endian.
+ * not opened under the same spellings, and its hexadecimal literals.
  *)
 Declare Scope jw_w64_scope.
 Delimit Scope jw_w64_scope with w64.
 
-(* [Word.W64] literals laid out little-endian. *)
-Declare Scope jw_w64_little_scope.
-Delimit Scope jw_w64_little_scope with w64_little.
-
-(* [Word.W64] literals laid out big-endian. *)
-Declare Scope jw_w64_big_scope.
-Delimit Scope jw_w64_big_scope with w64_big.
-
 (* The [Word.W128] operations, the [Byte] ones taken byte by byte, delimited but
- * not opened under the same spellings; a literal under it is little-endian.
+ * not opened under the same spellings, and its hexadecimal literals.
  *)
 Declare Scope jw_w128_scope.
 Delimit Scope jw_w128_scope with w128.
-
-(* [Word.W128] literals laid out little-endian. *)
-Declare Scope jw_w128_little_scope.
-Delimit Scope jw_w128_little_scope with w128_little.
-
-(* [Word.W128] literals laid out big-endian. *)
-Declare Scope jw_w128_big_scope.
-Delimit Scope jw_w128_big_scope with w128_big.
 
 (* [Ascii] characters, delimited but not opened: ["A"%ac]. *)
 Declare Scope jw_ascii_scope.

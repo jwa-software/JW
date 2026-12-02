@@ -61,17 +61,17 @@ Definition coding_machine_all_delivers_byte_disjunction_idempotence
   := Byte.disjunction.idempotence.
 
 Definition coding_machine_all_delivers_byte_rotation_inverse
-  : forall (x : Byte) (k : Nat0), Byte.rotate_right (Byte.rotate_left x k) k = x
+  : forall (x : Byte) (k : Nat0), Byte.rotate.right (Byte.rotate.left x k) k = x
   := Byte.rotation.left.inverse.
 
 Definition coding_machine_all_computes_byte_shift_right
-  : Byte.shift_right (Byte.flip Byte.Zero) 3%n0
+  : Byte.shift.right (Byte.flip Byte.Zero) 3%n0
       = Byte.introduction
           0 0 0 1 1 1 1 1
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_byte_rotate_left
-  : Byte.rotate_left
+  : Byte.rotate.left
       (Byte.introduction
         1 0 0 0 0 0 0 1)
       1%n0
@@ -125,14 +125,14 @@ Definition coding_machine_all_delivers_u8_negation
 
 Definition coding_machine_all_delivers_u8_left_shift
   : forall (x : U8) (k : Nat0),
-      (U8.convert.into.b0 (U8.shift_left x k)
+      (U8.convert.into.b0 (U8.shift.left x k)
         = Bin0.shift_left x k %. U8.modulus)%b0
-  := U8.conversion.left.shift.
+  := U8.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u8_right_shift
   : forall (x : U8) (k : Nat0),
-      U8.convert.into.b0 (U8.shift_right x k) = Bin0.shift_right x k
-  := U8.conversion.right.shift.
+      U8.convert.into.b0 (U8.shift.right x k) = Bin0.shift_right x k
+  := U8.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u8_section
   : forall (x : U8), U8.convert.from.b0 (U8.convert.into.b0 x) = x
@@ -220,7 +220,7 @@ Definition coding_machine_all_reads_byte_literal_zero
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_byte_literal_leading_zeros
-  : 0x00F0%byte = Byte.shift_left 0x0F 4%n0
+  : 0x00F0%byte = Byte.shift.left 0x0F 4%n0
   := Identity.reflexivity _.
 
 Fail Definition coding_machine_all_refuses_byte_literal_decimal
@@ -845,7 +845,7 @@ Definition coding_machine_all_computes_i8_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i8_arithmetic_shift
-  : I8.shift_right (-4) 1%n0 = (-2)%i8 /\ I8.shift_right (-1) 3%n0 = (-1)%i8
+  : I8.shift.right (-4) 1%n0 = (-2)%i8 /\ I8.shift.right (-1) 3%n0 = (-1)%i8
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i8_literal_hexadecimal
@@ -921,75 +921,49 @@ Definition coding_machine_all_delivers_architecture_alias
 
 Definition coding_machine_all_delivers_w16
   : Word.W16
-  := Word.W16.Zero Endian.Little.
+  := Word.W16.Zero.
 
 Definition coding_machine_all_delivers_w16_notation
-  : forall (x : Word.W16) (y : Word.W16),
-      Word.W16.endian x = Endian.Little ->
-      Word.W16.endian y = Endian.Little ->
-      (x &. y)%w16 = (y &. x)%w16
-  := Word.W16.conjunction.endian.little.commutativity.
+  : forall (x : Word.W16) (y : Word.W16), (x &. y)%w16 = (y &. x)%w16
+  := Word.W16.conjunction.commutativity.
 
 Definition coding_machine_all_binds_w16_scope
   : forall (x : Word.W16), Word.W16.flip (~. x) = x
   := Word.W16.flipping.involution.
 
-Definition coding_machine_all_delivers_w16_conversion
-  : forall (x : Word.W16) (y : Word.W16),
-      (x &. y)%w16 = (x &. Word.W16.with_endian (Word.W16.endian x) y)%w16
-  := Word.W16.conjunction.endian.conversion.
-
-Definition coding_machine_all_delivers_w16_endianness_identity
-  : forall (x : Word.W16), Word.W16.with_endian (Word.W16.endian x) x = x
-  := Word.W16.endianness.identity.
-
 Definition coding_machine_all_delivers_w16_rotation_inverse
-  : forall (x : Word.W16) (k : Nat0), Word.W16.rotate_right (Word.W16.rotate_left x k) k = x
+  : forall (x : Word.W16) (k : Nat0), Word.W16.rotate.right (Word.W16.rotate.left x k) k = x
   := Word.W16.rotation.left.inverse.
 
-Definition coding_machine_all_reads_w16_literal_little_endian
-  : 0x1234%w16 = Word.W16.introduction Endian.Little 0x34%byte 0x12%byte
+Definition coding_machine_all_reads_w16_literal
+  : 0x1234%w16 = Word.W16.introduction 0x12%byte 0x34%byte
   := Identity.reflexivity _.
 
-Definition coding_machine_all_reads_w16_literal_little_endian_key
-  : 0x1234%w16_little = 0x1234%w16
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_reads_w16_literal_big_endian
-  : 0x1234%w16_big = Word.W16.introduction Endian.Big 0x12%byte 0x34%byte
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w16_with_endian
-  : Word.W16.with_endian Endian.Big 0x1234 = 0x1234%w16_big
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w16_mixed_conjunction
-  : (0x00FF &. 0x0F0F%w16_big)%w16 = 0x000F%w16
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w16_and_big_endian
-  : Word.W16.and_big_endian 0x00FF 0x0F0F = 0x000F%w16_big
+Definition coding_machine_all_computes_w16_conjunction
+  : (0x00FF &. 0x0F0F)%w16 = 0x000F%w16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w16_shift_left
-  : Word.W16.shift_left 0x0080 1%n0 = 0x0100%w16
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w16_shift_left_big_endian
-  : Word.W16.shift_left 0x0080%w16_big 1%n0 = 0x0100%w16_big
+  : Word.W16.shift.left 0x0080 1%n0 = 0x0100%w16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w16_rotate_left
-  : Word.W16.rotate_left 0x8001 1%n0 = 0x0003%w16
+  : Word.W16.rotate.left 0x8001 1%n0 = 0x0003%w16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w16_convert_into_bytes
-  : Word.W16.convert.into.bytes 0x1234 = (0x34%byte :: 0x12%byte :: [])%list
-    /\ Word.W16.convert.into.bytes 0x1234%w16_big = (0x12%byte :: 0x34%byte :: [])%list
+  : Word.W16.convert.into.bytes Endian.Little 0x1234 = (0x34%byte :: 0x12%byte :: [])%list
+    /\ Word.W16.convert.into.bytes Endian.Big 0x1234 = (0x12%byte :: 0x34%byte :: [])%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_w16_convert_from_bytes
+  : Word.W16.convert.from.bytes Endian.Little (0x34%byte :: 0x12%byte :: [])%list = Some 0x1234%w16
+    /\ Word.W16.convert.from.bytes Endian.Big (0x12%byte :: 0x34%byte :: [])%list = Some 0x1234%w16
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_delivers_w16_bytes_section
-  : forall (x : Word.W16), Word.W16.convert.from.bytes (Word.W16.endian x) (Word.W16.convert.into.bytes x) = Some x
+  : forall (e : Endian) (x : Word.W16),
+      Word.W16.convert.from.bytes e (Word.W16.convert.into.bytes e x) = Some x
   := Word.W16.conversion.bytes.section.
 
 Fail Definition coding_machine_all_refuses_w16_literal_decimal
@@ -999,10 +973,6 @@ Fail Definition coding_machine_all_refuses_w16_literal_decimal
 Fail Definition coding_machine_all_refuses_w16_literal_large
   : Word.W16
   := 0x10000%w16.
-
-Fail Definition coding_machine_all_refuses_w16_literal_large_big_endian
-  : Word.W16
-  := 0x10000%w16_big.
 
 Definition coding_machine_all_delivers_u16
   : U16
@@ -1036,14 +1006,14 @@ Definition coding_machine_all_delivers_u16_negation
 
 Definition coding_machine_all_delivers_u16_left_shift
   : forall (x : U16) (k : Nat0),
-      (U16.convert.into.b0 (U16.shift_left x k)
+      (U16.convert.into.b0 (U16.shift.left x k)
         = Bin0.shift_left x k %. U16.modulus)%b0
-  := U16.conversion.left.shift.
+  := U16.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u16_right_shift
   : forall (x : U16) (k : Nat0),
-      U16.convert.into.b0 (U16.shift_right x k) = Bin0.shift_right x k
-  := U16.conversion.right.shift.
+      U16.convert.into.b0 (U16.shift.right x k) = Bin0.shift_right x k
+  := U16.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u16_section
   : forall (x : U16), U16.convert.from.b0 (U16.convert.into.b0 x) = x
@@ -1131,20 +1101,19 @@ Fail Definition coding_machine_all_refuses_u16_literal_long
   := 99999999999999999999%u16.
 
 Definition coding_machine_all_computes_u16_convert_into_w16
-  : U16.convert.into.w16 Endian.Little 0x1234 = 0x1234%w16
-    /\ U16.convert.into.w16 Endian.Big 0x1234 = 0x1234%w16_big
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  : U16.convert.into.w16 0x1234 = 0x1234%w16
+  := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u16_convert_from_w16
-  : U16.convert.from.w16 0x1234%w16_big = 0x1234%u16
+  : U16.convert.from.w16 0x1234%w16 = 0x1234%u16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u16_w16_retraction
-  : forall (w : Word.W16), U16.convert.into.w16 (Word.W16.endian w) (U16.convert.from.w16 w) = w
+  : forall (w : Word.W16), U16.convert.into.w16 (U16.convert.from.w16 w) = w
   := U16.conversion.w16.retraction.
 
 Definition coding_machine_all_delivers_u16_w16_section
-  : forall (e : Endian) (x : U16), U16.convert.from.w16 (U16.convert.into.w16 e x) = x
+  : forall (x : U16), U16.convert.from.w16 (U16.convert.into.w16 x) = x
   := U16.conversion.w16.section.
 
 Theorem coding_machine_all_delivers_coercion_u16_to_bin0
@@ -1275,7 +1244,7 @@ Definition coding_machine_all_computes_i16_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i16_arithmetic_shift
-  : I16.shift_right (-4) 1%n0 = (-2)%i16 /\ I16.shift_right (-1) 15%n0 = (-1)%i16
+  : I16.shift.right (-4) 1%n0 = (-2)%i16 /\ I16.shift.right (-1) 15%n0 = (-1)%i16
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i16_literal_hexadecimal
@@ -1295,11 +1264,11 @@ Fail Definition coding_machine_all_refuses_i16_literal_small
   := (-32769)%i16.
 
 Definition coding_machine_all_delivers_i16_w16_retraction
-  : forall (w : Word.W16), I16.convert.into.w16 (Word.W16.endian w) (I16.convert.from.w16 w) = w
+  : forall (w : Word.W16), I16.convert.into.w16 (I16.convert.from.w16 w) = w
   := I16.conversion.w16.retraction.
 
 Definition coding_machine_all_delivers_i16_w16_section
-  : forall (e : Endian) (x : I16), I16.convert.from.w16 (I16.convert.into.w16 e x) = x
+  : forall (x : I16), I16.convert.from.w16 (I16.convert.into.w16 x) = x
   := I16.conversion.w16.section.
 
 Theorem coding_machine_all_delivers_coercion_i16_to_bin
@@ -1317,84 +1286,62 @@ Proof.
 Qed.
 
 Definition coding_machine_all_computes_w16_reinterpretation
-  : I16.convert.from.w16 (U16.convert.into.w16 Endian.Big 65535) = (-1)%i16
+  : I16.convert.from.w16 (U16.convert.into.w16 65535) = (-1)%i16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w32
   : Word.W32
-  := Word.W32.Zero Endian.Little.
+  := Word.W32.Zero.
 
 Definition coding_machine_all_delivers_w32_notation
-  : forall (x : Word.W32) (y : Word.W32),
-      Word.W32.endian x = Endian.Big ->
-      Word.W32.endian y = Endian.Big ->
-      (x |. y)%w32 = (y |. x)%w32
-  := Word.W32.disjunction.endian.big.commutativity.
+  : forall (x : Word.W32) (y : Word.W32), (x |. y)%w32 = (y |. x)%w32
+  := Word.W32.disjunction.commutativity.
 
 Definition coding_machine_all_binds_w32_scope
   : forall (x : Word.W32), Word.W32.flip (~. x) = x
   := Word.W32.flipping.involution.
 
-Definition coding_machine_all_delivers_w32_conversion
-  : forall (x : Word.W32) (y : Word.W32),
-      (x ^. y)%w32 = (x ^. Word.W32.with_endian (Word.W32.endian x) y)%w32
-  := Word.W32.sejunction.endian.conversion.
-
-Definition coding_machine_all_delivers_w32_endianness_absorption
-  : forall (e : Endian) (f : Endian) (x : Word.W32),
-      Word.W32.with_endian e (Word.W32.with_endian f x) = Word.W32.with_endian e x
-  := Word.W32.endianness.absorption.
-
 Definition coding_machine_all_delivers_w32_rotation_inverse
-  : forall (x : Word.W32) (k : Nat0), Word.W32.rotate_left (Word.W32.rotate_right x k) k = x
+  : forall (x : Word.W32) (k : Nat0), Word.W32.rotate.left (Word.W32.rotate.right x k) k = x
   := Word.W32.rotation.right.inverse.
 
-Definition coding_machine_all_reads_w32_literal_little_endian
-  : 0x12345678%w32
-    = Word.W32.introduction Endian.Little 0x78%byte 0x56%byte 0x34%byte 0x12%byte
+Definition coding_machine_all_reads_w32_literal
+  : 0x12345678%w32 = Word.W32.introduction 0x12%byte 0x34%byte 0x56%byte 0x78%byte
   := Identity.reflexivity _.
 
-Definition coding_machine_all_reads_w32_literal_little_endian_key
-  : 0x12345678%w32_little = 0x12345678%w32
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_reads_w32_literal_big_endian
-  : 0x12345678%w32_big
-    = Word.W32.introduction Endian.Big 0x12%byte 0x34%byte 0x56%byte 0x78%byte
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w32_with_endian
-  : Word.W32.with_endian Endian.Big 0x12345678 = 0x12345678%w32_big
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w32_mixed_conjunction
-  : (0x0000FFFF &. 0x0F0F0F0F%w32_big)%w32 = 0x00000F0F%w32
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w32_and_big_endian
-  : Word.W32.and_big_endian 0x0000FFFF 0x0F0F0F0F = 0x00000F0F%w32_big
+Definition coding_machine_all_computes_w32_conjunction
+  : (0x0000FFFF &. 0x0F0F0F0F)%w32 = 0x00000F0F%w32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_shift_left
-  : Word.W32.shift_left 0x00808080 1%n0 = 0x01010100%w32
+  : Word.W32.shift.left 0x00808080 1%n0 = 0x01010100%w32
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_w32_shift_right_big_endian
-  : Word.W32.shift_right 0x01010100%w32_big 1%n0 = 0x00808080%w32_big
+Definition coding_machine_all_computes_w32_shift_right
+  : Word.W32.shift.right 0x01010100 1%n0 = 0x00808080%w32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_rotate_left
-  : Word.W32.rotate_left 0x80000001 1%n0 = 0x00000003%w32
+  : Word.W32.rotate.left 0x80000001 1%n0 = 0x00000003%w32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_convert_into_bytes
-  : Word.W32.convert.into.bytes 0x12345678 = (0x78%byte :: 0x56%byte :: 0x34%byte :: 0x12%byte :: [])%list
-    /\ Word.W32.convert.into.bytes 0x12345678%w32_big
+  : Word.W32.convert.into.bytes Endian.Little 0x12345678
+      = (0x78%byte :: 0x56%byte :: 0x34%byte :: 0x12%byte :: [])%list
+    /\ Word.W32.convert.into.bytes Endian.Big 0x12345678
       = (0x12%byte :: 0x34%byte :: 0x56%byte :: 0x78%byte :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
+Definition coding_machine_all_computes_w32_convert_from_bytes
+  : Word.W32.convert.from.bytes Endian.Little
+      (0x78%byte :: 0x56%byte :: 0x34%byte :: 0x12%byte :: [])%list = Some 0x12345678%w32
+    /\ Word.W32.convert.from.bytes Endian.Big
+      (0x12%byte :: 0x34%byte :: 0x56%byte :: 0x78%byte :: [])%list = Some 0x12345678%w32
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Definition coding_machine_all_delivers_w32_bytes_section
-  : forall (x : Word.W32), Word.W32.convert.from.bytes (Word.W32.endian x) (Word.W32.convert.into.bytes x) = Some x
+  : forall (e : Endian) (x : Word.W32),
+      Word.W32.convert.from.bytes e (Word.W32.convert.into.bytes e x) = Some x
   := Word.W32.conversion.bytes.section.
 
 Fail Definition coding_machine_all_refuses_w32_literal_decimal
@@ -1404,10 +1351,6 @@ Fail Definition coding_machine_all_refuses_w32_literal_decimal
 Fail Definition coding_machine_all_refuses_w32_literal_large
   : Word.W32
   := 0x100000000%w32.
-
-Fail Definition coding_machine_all_refuses_w32_literal_large_big_endian
-  : Word.W32
-  := 0x100000000%w32_big.
 
 Definition coding_machine_all_delivers_u32
   : U32
@@ -1441,14 +1384,14 @@ Definition coding_machine_all_delivers_u32_negation
 
 Definition coding_machine_all_delivers_u32_left_shift
   : forall (x : U32) (k : Nat0),
-      (U32.convert.into.b0 (U32.shift_left x k)
+      (U32.convert.into.b0 (U32.shift.left x k)
         = Bin0.shift_left x k %. U32.modulus)%b0
-  := U32.conversion.left.shift.
+  := U32.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u32_right_shift
   : forall (x : U32) (k : Nat0),
-      U32.convert.into.b0 (U32.shift_right x k) = Bin0.shift_right x k
-  := U32.conversion.right.shift.
+      U32.convert.into.b0 (U32.shift.right x k) = Bin0.shift_right x k
+  := U32.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u32_section
   : forall (x : U32), U32.convert.from.b0 (U32.convert.into.b0 x) = x
@@ -1538,20 +1481,19 @@ Fail Definition coding_machine_all_refuses_u32_literal_long
   := 99999999999999999999%u32.
 
 Definition coding_machine_all_computes_u32_convert_into_w32
-  : U32.convert.into.w32 Endian.Little 0x12345678 = 0x12345678%w32
-    /\ U32.convert.into.w32 Endian.Big 0x12345678 = 0x12345678%w32_big
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  : U32.convert.into.w32 0x12345678 = 0x12345678%w32
+  := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u32_convert_from_w32
-  : U32.convert.from.w32 0x12345678%w32_big = 0x12345678%u32
+  : U32.convert.from.w32 0x12345678%w32 = 0x12345678%u32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u32_w32_retraction
-  : forall (w : Word.W32), U32.convert.into.w32 (Word.W32.endian w) (U32.convert.from.w32 w) = w
+  : forall (w : Word.W32), U32.convert.into.w32 (U32.convert.from.w32 w) = w
   := U32.conversion.w32.retraction.
 
 Definition coding_machine_all_delivers_u32_w32_section
-  : forall (e : Endian) (x : U32), U32.convert.from.w32 (U32.convert.into.w32 e x) = x
+  : forall (x : U32), U32.convert.from.w32 (U32.convert.into.w32 x) = x
   := U32.conversion.w32.section.
 
 Theorem coding_machine_all_delivers_coercion_u32_to_bin0
@@ -1682,7 +1624,7 @@ Definition coding_machine_all_computes_i32_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i32_arithmetic_shift
-  : I32.shift_right (-4) 1%n0 = (-2)%i32 /\ I32.shift_right (-1) 31%n0 = (-1)%i32
+  : I32.shift.right (-4) 1%n0 = (-2)%i32 /\ I32.shift.right (-1) 31%n0 = (-1)%i32
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i32_literal_hexadecimal
@@ -1702,11 +1644,11 @@ Fail Definition coding_machine_all_refuses_i32_literal_small
   := (-2147483649)%i32.
 
 Definition coding_machine_all_delivers_i32_w32_retraction
-  : forall (w : Word.W32), I32.convert.into.w32 (Word.W32.endian w) (I32.convert.from.w32 w) = w
+  : forall (w : Word.W32), I32.convert.into.w32 (I32.convert.from.w32 w) = w
   := I32.conversion.w32.retraction.
 
 Definition coding_machine_all_delivers_i32_w32_section
-  : forall (e : Endian) (x : I32), I32.convert.from.w32 (I32.convert.into.w32 e x) = x
+  : forall (x : I32), I32.convert.from.w32 (I32.convert.into.w32 x) = x
   := I32.conversion.w32.section.
 
 Theorem coding_machine_all_delivers_coercion_i32_to_bin
@@ -1724,77 +1666,55 @@ Proof.
 Qed.
 
 Definition coding_machine_all_computes_w32_reinterpretation
-  : I32.convert.from.w32 (U32.convert.into.w32 Endian.Big 4294967295) = (-1)%i32
+  : I32.convert.from.w32 (U32.convert.into.w32 4294967295) = (-1)%i32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w64
   : Word.W64
-  := Word.W64.Zero Endian.Big.
+  := Word.W64.Zero.
 
 Definition coding_machine_all_delivers_w64_notation
-  : forall (x : Word.W64) (y : Word.W64),
-      Word.W64.endian x = Endian.Little ->
-      Word.W64.endian y = Endian.Little ->
-      (x ^. y)%w64 = (y ^. x)%w64
-  := Word.W64.sejunction.endian.little.commutativity.
+  : forall (x : Word.W64) (y : Word.W64), (x ^. y)%w64 = (y ^. x)%w64
+  := Word.W64.sejunction.commutativity.
 
 Definition coding_machine_all_binds_w64_scope
   : forall (x : Word.W64), Word.W64.flip (~. x) = x
   := Word.W64.flipping.involution.
 
-Definition coding_machine_all_delivers_w64_conversion
-  : forall (x : Word.W64) (y : Word.W64),
-      (x &. y)%w64 = (x &. Word.W64.with_endian (Word.W64.endian x) y)%w64
-  := Word.W64.conjunction.endian.conversion.
-
-Definition coding_machine_all_delivers_w64_endianness_specification
-  : forall (e : Endian) (x : Word.W64), Word.W64.endian (Word.W64.with_endian e x) = e
-  := Word.W64.endianness.specification.
-
 Definition coding_machine_all_delivers_w64_rotation_inverse
-  : forall (x : Word.W64) (k : Nat0), Word.W64.rotate_right (Word.W64.rotate_left x k) k = x
+  : forall (x : Word.W64) (k : Nat0), Word.W64.rotate.right (Word.W64.rotate.left x k) k = x
   := Word.W64.rotation.left.inverse.
 
-Definition coding_machine_all_reads_w64_literal_little_endian
+Definition coding_machine_all_reads_w64_literal
   : 0x0123456789ABCDEF%w64
-    = Word.W64.introduction Endian.Little
-        0xEF%byte 0xCD%byte 0xAB%byte 0x89%byte 0x67%byte 0x45%byte 0x23%byte 0x01%byte
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_reads_w64_literal_big_endian
-  : 0x0123456789ABCDEF%w64_big
-    = Word.W64.introduction Endian.Big
+    = Word.W64.introduction
         0x01%byte 0x23%byte 0x45%byte 0x67%byte 0x89%byte 0xAB%byte 0xCD%byte 0xEF%byte
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_w64_with_endian
-  : Word.W64.with_endian Endian.Big 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64_big
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w64_mixed_conjunction
-  : (0x00000000FFFFFFFF &. 0x0F0F0F0F0F0F0F0F%w64_big)%w64 = 0x000000000F0F0F0F%w64
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w64_or_big_endian
-  : Word.W64.or_big_endian 0x00000000000000F0 0x000000000000000F = 0x00000000000000FF%w64_big
+Definition coding_machine_all_computes_w64_disjunction
+  : (0x00000000000000F0 |. 0x000000000000000F)%w64 = 0x00000000000000FF%w64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w64_shift_left
-  : Word.W64.shift_left 0x0080808080808080 1%n0 = 0x0101010101010100%w64
+  : Word.W64.shift.left 0x0080808080808080 1%n0 = 0x0101010101010100%w64
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_w64_rotate_right_big_endian
-  : Word.W64.rotate_right 0x0000000000000001%w64_big 1%n0 = 0x8000000000000000%w64_big
+Definition coding_machine_all_computes_w64_rotate_right
+  : Word.W64.rotate.right 0x0000000000000001 1%n0 = 0x8000000000000000%w64
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_w64_convert_into_bytes_big_endian
-  : Word.W64.convert.into.bytes 0x0123456789ABCDEF%w64_big
-    = (0x01%byte :: 0x23%byte :: 0x45%byte :: 0x67%byte
-        :: 0x89%byte :: 0xAB%byte :: 0xCD%byte :: 0xEF%byte :: [])%list
-  := Identity.reflexivity _.
+Definition coding_machine_all_computes_w64_convert_into_bytes
+  : Word.W64.convert.into.bytes Endian.Big 0x0123456789ABCDEF
+      = (0x01%byte :: 0x23%byte :: 0x45%byte :: 0x67%byte
+          :: 0x89%byte :: 0xAB%byte :: 0xCD%byte :: 0xEF%byte :: [])%list
+    /\ Word.W64.convert.into.bytes Endian.Little 0x0123456789ABCDEF
+      = (0xEF%byte :: 0xCD%byte :: 0xAB%byte :: 0x89%byte
+          :: 0x67%byte :: 0x45%byte :: 0x23%byte :: 0x01%byte :: [])%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_delivers_w64_bytes_section
-  : forall (x : Word.W64), Word.W64.convert.from.bytes (Word.W64.endian x) (Word.W64.convert.into.bytes x) = Some x
+  : forall (e : Endian) (x : Word.W64),
+      Word.W64.convert.from.bytes e (Word.W64.convert.into.bytes e x) = Some x
   := Word.W64.conversion.bytes.section.
 
 Fail Definition coding_machine_all_refuses_w64_literal_decimal
@@ -1837,14 +1757,14 @@ Definition coding_machine_all_delivers_u64_negation
 
 Definition coding_machine_all_delivers_u64_left_shift
   : forall (x : U64) (k : Nat0),
-      (U64.convert.into.b0 (U64.shift_left x k)
+      (U64.convert.into.b0 (U64.shift.left x k)
         = Bin0.shift_left x k %. U64.modulus)%b0
-  := U64.conversion.left.shift.
+  := U64.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u64_right_shift
   : forall (x : U64) (k : Nat0),
-      U64.convert.into.b0 (U64.shift_right x k) = Bin0.shift_right x k
-  := U64.conversion.right.shift.
+      U64.convert.into.b0 (U64.shift.right x k) = Bin0.shift_right x k
+  := U64.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u64_section
   : forall (x : U64), U64.convert.from.b0 (U64.convert.into.b0 x) = x
@@ -1939,20 +1859,19 @@ Fail Definition coding_machine_all_refuses_u64_literal_long
   := 999999999999999999999999%u64.
 
 Definition coding_machine_all_computes_u64_convert_into_w64
-  : U64.convert.into.w64 Endian.Little 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
-    /\ U64.convert.into.w64 Endian.Big 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64_big
-  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+  : U64.convert.into.w64 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
+  := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u64_convert_from_w64
-  : U64.convert.from.w64 0x0123456789ABCDEF%w64_big = 0x0123456789ABCDEF%u64
+  : U64.convert.from.w64 0x0123456789ABCDEF%w64 = 0x0123456789ABCDEF%u64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u64_w64_retraction
-  : forall (w : Word.W64), U64.convert.into.w64 (Word.W64.endian w) (U64.convert.from.w64 w) = w
+  : forall (w : Word.W64), U64.convert.into.w64 (U64.convert.from.w64 w) = w
   := U64.conversion.w64.retraction.
 
 Definition coding_machine_all_delivers_u64_w64_section
-  : forall (e : Endian) (x : U64), U64.convert.from.w64 (U64.convert.into.w64 e x) = x
+  : forall (x : U64), U64.convert.from.w64 (U64.convert.into.w64 x) = x
   := U64.conversion.w64.section.
 
 Theorem coding_machine_all_delivers_coercion_u64_to_bin0
@@ -2087,7 +2006,7 @@ Definition coding_machine_all_computes_i64_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i64_arithmetic_shift
-  : I64.shift_right (-4) 1%n0 = (-2)%i64 /\ I64.shift_right (-1) 63%n0 = (-1)%i64
+  : I64.shift.right (-4) 1%n0 = (-2)%i64 /\ I64.shift.right (-1) 63%n0 = (-1)%i64
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i64_literal_hexadecimal
@@ -2107,11 +2026,11 @@ Fail Definition coding_machine_all_refuses_i64_literal_small
   := (-9223372036854775809)%i64.
 
 Definition coding_machine_all_delivers_i64_w64_retraction
-  : forall (w : Word.W64), I64.convert.into.w64 (Word.W64.endian w) (I64.convert.from.w64 w) = w
+  : forall (w : Word.W64), I64.convert.into.w64 (I64.convert.from.w64 w) = w
   := I64.conversion.w64.retraction.
 
 Definition coding_machine_all_delivers_i64_w64_section
-  : forall (e : Endian) (x : I64), I64.convert.from.w64 (I64.convert.into.w64 e x) = x
+  : forall (x : I64), I64.convert.from.w64 (I64.convert.into.w64 x) = x
   := I64.conversion.w64.section.
 
 Theorem coding_machine_all_delivers_coercion_i64_to_bin
@@ -2129,75 +2048,51 @@ Proof.
 Qed.
 
 Definition coding_machine_all_computes_w64_reinterpretation
-  : I64.convert.from.w64 (U64.convert.into.w64 Endian.Big 18446744073709551615) = (-1)%i64
+  : I64.convert.from.w64 (U64.convert.into.w64 18446744073709551615) = (-1)%i64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w128
   : Word.W128
-  := Word.W128.Zero Endian.Little.
+  := Word.W128.Zero.
 
 Definition coding_machine_all_delivers_w128_notation
-  : forall (x : Word.W128) (y : Word.W128),
-      Word.W128.endian x = Endian.Big ->
-      Word.W128.endian y = Endian.Big ->
-      (x |. y)%w128 = (y |. x)%w128
-  := Word.W128.disjunction.endian.big.commutativity.
+  : forall (x : Word.W128) (y : Word.W128), (x |. y)%w128 = (y |. x)%w128
+  := Word.W128.disjunction.commutativity.
 
 Definition coding_machine_all_binds_w128_scope
   : forall (x : Word.W128), Word.W128.flip (~. x) = x
   := Word.W128.flipping.involution.
 
-Definition coding_machine_all_delivers_w128_conversion
-  : forall (x : Word.W128) (y : Word.W128),
-      (x |. y)%w128 = (x |. Word.W128.with_endian (Word.W128.endian x) y)%w128
-  := Word.W128.disjunction.endian.conversion.
-
-Definition coding_machine_all_delivers_w128_endianness_identity
-  : forall (x : Word.W128), Word.W128.with_endian (Word.W128.endian x) x = x
-  := Word.W128.endianness.identity.
-
 Definition coding_machine_all_delivers_w128_rotation_inverse
-  : forall (x : Word.W128) (k : Nat0), Word.W128.rotate_left (Word.W128.rotate_right x k) k = x
+  : forall (x : Word.W128) (k : Nat0), Word.W128.rotate.left (Word.W128.rotate.right x k) k = x
   := Word.W128.rotation.right.inverse.
 
-Definition coding_machine_all_reads_w128_literal_little_endian
+Definition coding_machine_all_reads_w128_literal
   : 0x000102030405060708090A0B0C0D0E0F%w128
-    = Word.W128.introduction Endian.Little
-        0x0F%byte 0x0E%byte 0x0D%byte 0x0C%byte 0x0B%byte 0x0A%byte 0x09%byte 0x08%byte
-        0x07%byte 0x06%byte 0x05%byte 0x04%byte 0x03%byte 0x02%byte 0x01%byte 0x00%byte
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_reads_w128_literal_big_endian
-  : 0x000102030405060708090A0B0C0D0E0F%w128_big
-    = Word.W128.introduction Endian.Big
+    = Word.W128.introduction
         0x00%byte 0x01%byte 0x02%byte 0x03%byte 0x04%byte 0x05%byte 0x06%byte 0x07%byte
         0x08%byte 0x09%byte 0x0A%byte 0x0B%byte 0x0C%byte 0x0D%byte 0x0E%byte 0x0F%byte
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_w128_with_endian
-  : Word.W128.with_endian Endian.Big 0x000102030405060708090A0B0C0D0E0F
-    = 0x000102030405060708090A0B0C0D0E0F%w128_big
+Definition coding_machine_all_computes_w128_sejunction
+  : (0x0123456789ABCDEF0123456789ABCDEF ^. 0x0123456789ABCDEF0123456789ABCDEF)%w128 = 0x0%w128
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_w128_mixed_sejunction
-  : (0x0123456789ABCDEF0123456789ABCDEF ^. 0x0123456789ABCDEF0123456789ABCDEF%w128_big)%w128
-    = 0x0%w128
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_w128_xor_big_endian
-  : Word.W128.xor_big_endian 0xFF 0xF0 = 0x0F%w128_big
+Definition coding_machine_all_computes_w128_exclusive_disjunction
+  : Word.W128.xor 0xFF 0xF0 = 0x0F%w128
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w128_shift_right
-  : Word.W128.shift_right 0x80000000000000000000000000000000 127%n0 = 0x1%w128
+  : Word.W128.shift.right 0x80000000000000000000000000000000 127%n0 = 0x1%w128
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w128_rotate_left
-  : Word.W128.rotate_left 0x80000000000000000000000000000001 1%n0 = 0x3%w128
+  : Word.W128.rotate.left 0x80000000000000000000000000000001 1%n0 = 0x3%w128
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w128_bytes_section
-  : forall (x : Word.W128), Word.W128.convert.from.bytes (Word.W128.endian x) (Word.W128.convert.into.bytes x) = Some x
+  : forall (e : Endian) (x : Word.W128),
+      Word.W128.convert.from.bytes e (Word.W128.convert.into.bytes e x) = Some x
   := Word.W128.conversion.bytes.section.
 
 Fail Definition coding_machine_all_refuses_w128_literal_decimal
