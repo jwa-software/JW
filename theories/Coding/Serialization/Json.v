@@ -23,7 +23,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Former.Result.
 From JW Require Import Types.Former.Sigma.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
@@ -519,49 +519,49 @@ Fixpoint read_literal (w : List Utf8) (l : List Utf8)
 (* The ctor of the decimal digit [c], or [None] when [c] is no decimal
  * digit.
  *)
-(* [Utf8 -> Option (Numeral.Decimal.Digits -> Numeral.Decimal.Digits)] *)
+(* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
 Definition decimal_digit := fun (c : Utf8) .
   match c with
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Numeral.Decimal.Digits.Zero
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Numeral.Decimal.Digits.One
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some Numeral.Decimal.Digits.Two
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some Numeral.Decimal.Digits.Three
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some Numeral.Decimal.Digits.Four
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some Numeral.Decimal.Digits.Five
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some Numeral.Decimal.Digits.Six
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some Numeral.Decimal.Digits.Seven
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some Numeral.Decimal.Digits.Eight
-  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some Numeral.Decimal.Digits.Nine
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Literal.DEC.Unsigned.Zero
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Literal.DEC.Unsigned.One
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some Literal.DEC.Unsigned.Two
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some Literal.DEC.Unsigned.Three
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some Literal.DEC.Unsigned.Four
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some Literal.DEC.Unsigned.Five
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some Literal.DEC.Unsigned.Six
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some Literal.DEC.Unsigned.Seven
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some Literal.DEC.Unsigned.Eight
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some Literal.DEC.Unsigned.Nine
   | _                                                  => None
   end.
 
 (* The digits at the front of [l], as many as there are, and what follows
  * them.
  *)
-(* [List Utf8 -> Numeral.Decimal.Digits * List Utf8] *)
-Fixpoint read_digits (l : List Utf8) : Numeral.Decimal.Digits * List Utf8 :=
+(* [List Utf8 -> Literal.DEC.Unsigned * List Utf8] *)
+Fixpoint read_digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
   match l with
-  | []      => (Numeral.Decimal.Digits.End, [])%prod
+  | []      => (Literal.DEC.Unsigned.End, [])%prod
   | c :: l' =>
       match decimal_digit c with
       | Some digit => Product.map_first digit (read_digits l')
-      | None       => (Numeral.Decimal.Digits.End, l)%prod
+      | None       => (Literal.DEC.Unsigned.End, l)%prod
       end
   end.
 
 (* The integer part of a number at the front of [l]: [0] alone, or digits
  * opening with one from 1.
  *)
-(* [List Utf8 -> Result (Numeral.Decimal.Digits * List Utf8) (Error * List Utf8)] *)
+(* [List Utf8 -> Result (Literal.DEC.Unsigned * List Utf8) (Error * List Utf8)] *)
 Definition read_integer := fun (l : List Utf8) .
   match l with
   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
       match is_byte c 0x30%byte with
-      | true  => Result.Ok (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End, l')%prod
+      | true  => Result.Ok (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End, l')%prod
       | false =>
           match read_digits l with
-          | Product.introduction Numeral.Decimal.Digits.End _ =>
+          | Product.introduction Literal.DEC.Unsigned.End _ =>
               Result.Error (Error.UnexpectedCharacter, c :: l')%prod
           | r => Result.Ok r
           end
@@ -571,7 +571,7 @@ Definition read_integer := fun (l : List Utf8) .
 (* The digits after a [.] at the front of [l], or [None] when there is no
  * [.]; a [.] with no digit after it is refused where the digit should be.
  *)
-(* [List Utf8 -> Result (Option Numeral.Decimal.Digits * List Utf8) (Error * List Utf8)] *)
+(* [List Utf8 -> Result (Option Literal.DEC.Unsigned * List Utf8) (Error * List Utf8)] *)
 Definition read_fraction := fun (l : List Utf8) .
   match l with
   | []      => Result.Ok (None, l)%prod
@@ -579,7 +579,7 @@ Definition read_fraction := fun (l : List Utf8) .
       match is_byte c 0x2e%byte with
       | true  =>
           match read_digits l' with
-          | Product.introduction Numeral.Decimal.Digits.End _ =>
+          | Product.introduction Literal.DEC.Unsigned.End _ =>
               match l' with
               | []       => Result.Error (Error.UnexpectedEnd, [])%prod
               | d :: l'' => Result.Error (Error.UnexpectedCharacter, d :: l'')%prod
@@ -610,7 +610,7 @@ Definition read_exponent := fun (l : List Utf8) .
           end
       end in
     match read_digits (Product.second sign) with
-    | Product.introduction Numeral.Decimal.Digits.End _ =>
+    | Product.introduction Literal.DEC.Unsigned.End _ =>
         match Product.second sign with
         | []        => Result.Error (Error.UnexpectedEnd, [])%prod
         | d :: l''' => Result.Error (Error.UnexpectedCharacter, d :: l''')%prod
@@ -638,19 +638,19 @@ Definition read_exponent := fun (l : List Utf8) .
  *)
 (* [List Utf8 -> Result ((Bin0 * SignedBin) * List Utf8) (Error * List Utf8)] *)
 Definition read_unsigned := fun (l : List Utf8) .
-  let count := fix count (d : Numeral.Decimal.Digits) : Bin0 :=
+  let count := fix count (d : Literal.DEC.Unsigned) : Bin0 :=
     match d with
-    | Numeral.Decimal.Digits.End      => 0%b0
-    | Numeral.Decimal.Digits.Zero d'  => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.One d'   => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Two d'   => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Three d' => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Four d'  => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Five d'  => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Six d'   => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Seven d' => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Eight d' => (count d' + 1)%b0
-    | Numeral.Decimal.Digits.Nine d'  => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.End      => 0%b0
+    | Literal.DEC.Unsigned.Zero d'  => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.One d'   => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Two d'   => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Three d' => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Four d'  => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Five d'  => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Six d'   => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Seven d' => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Eight d' => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.Nine d'  => (count d' + 1)%b0
     end in
   match read_integer l with
   | Result.Error e => Result.Error e
@@ -1903,15 +1903,15 @@ Module digits. (* reading.digits *)
  *)
 (* reading.digits.inversion *)
 Theorem inversion
-  : forall (d : Numeral.Decimal.Digits) (l : List Utf8),
-      read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+  : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
+      read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal d) ++ l) = (d, l)%prod.
 Proof.
   intros d l h.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
     | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Numeral.Decimal.Digits.induction.
+  end per Literal.DEC.Unsigned.induction.
   - simpl in |- *.
     ipso &h.
   - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
@@ -1956,11 +1956,11 @@ Module nonempty. (* reading.digits.nonempty *)
 
 (* reading.digits.nonempty.consumption *)
 Lemma consumption
-  : forall {A : Type} {B : Type} (F : Numeral.Decimal.Digits -> A)
+  : forall {A : Type} {B : Type} (F : Literal.DEC.Unsigned -> A)
       (z : Result (A * List Utf8) B) (m : List Utf8) (y : A) (r : List Utf8),
       (forall (q : A * List Utf8), ~ (z = Result.Ok q)) ->
       match read_digits m with
-      | Product.introduction Numeral.Decimal.Digits.End _ => z
+      | Product.introduction Literal.DEC.Unsigned.End _ => z
       | Product.introduction x l'' => Result.Ok (F x, l'')%prod
       end = Result.Ok (y, r)%prod ->
       forsome (p : List Utf8), m = p ++ r.
@@ -2025,9 +2025,9 @@ Qed.
  *)
 (* reading.digits.nonempty.inexhaustibility *)
 Lemma inexhaustibility
-  : forall {A : Type} (F : Numeral.Decimal.Digits -> A) (m : List Utf8) (r : List Utf8),
+  : forall {A : Type} (F : Literal.DEC.Unsigned -> A) (m : List Utf8) (r : List Utf8),
       ~ (match read_digits m with
-        | Product.introduction Numeral.Decimal.Digits.End _ =>
+        | Product.introduction Literal.DEC.Unsigned.End _ =>
             match m with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
@@ -2065,7 +2065,7 @@ Module integer. (* reading.integer *)
 (* reading.integer.inversion *)
 Theorem inversion
   : forall (p : Bin) (l : List Utf8),
-      read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_integer (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ l)
       = Result.Ok (Bin.convert.into.decimal p, l)%prod.
 Proof.
@@ -2090,7 +2090,7 @@ Qed.
 
 (* reading.integer.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (i : Numeral.Decimal.Digits) (r : List Utf8),
+  : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
       read_integer l = Result.Ok (i, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l i r e.
@@ -2174,7 +2174,7 @@ Module fraction. (* reading.fraction *)
 
 (* reading.fraction.consumption *)
 Theorem consumption
-  : forall (l : List Utf8) (f : Option Numeral.Decimal.Digits) (r : List Utf8),
+  : forall (l : List Utf8) (f : Option Literal.DEC.Unsigned) (r : List Utf8),
       read_fraction l = Result.Ok (f, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l f r e.
@@ -2240,7 +2240,7 @@ Module number. (* reading.number *)
 (* reading.number.unsigned *)
 Lemma unsigned
   : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8),
-      read_digits r = (Numeral.Decimal.Digits.End, r)%prod ->
+      read_digits r = (Literal.DEC.Unsigned.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_unsigned (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ r)
@@ -2291,7 +2291,7 @@ Module exponent. (* reading.number.exponent *)
 (* reading.number.exponent.positive *)
 Lemma positive
   : forall (q : Bin) (l : List Utf8),
-      read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_exponent
         (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal q))%utf8 ++ l)
       = Result.Ok (SignedBin.Positive q, l)%prod.
@@ -2305,7 +2305,7 @@ Proof.
     : read_exponent
         (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%utf8 ++ &l)
       = match read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l) with
-        | Product.introduction Numeral.Decimal.Digits.End _ =>
+        | Product.introduction Literal.DEC.Unsigned.End _ =>
             match Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
@@ -2346,7 +2346,7 @@ Qed.
 (* reading.number.exponent.negative *)
 Lemma negative
   : forall (q : Bin) (l : List Utf8),
-      read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_exponent
         (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal q)))%utf8 ++ l)
       = Result.Ok (SignedBin.Negative q, l)%prod.
@@ -2360,7 +2360,7 @@ Proof.
     : read_exponent
         (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%utf8 ++ &l)
       = match read_digits (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l) with
-        | Product.introduction Numeral.Decimal.Digits.End _ =>
+        | Product.introduction Literal.DEC.Unsigned.End _ =>
             match Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)) ++ &l with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
@@ -2491,7 +2491,7 @@ Module mantissa. (* reading.number.mantissa *)
 (* reading.number.mantissa.negative *)
 Lemma negative
   : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8),
-      read_digits r = (Numeral.Decimal.Digits.End, r)%prod ->
+      read_digits r = (Literal.DEC.Unsigned.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_number (Utf8Str.convert.into.list ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal p))%utf8 ++ r)
@@ -2516,7 +2516,7 @@ Qed.
 (* reading.number.mantissa.positive *)
 Lemma positive
   : forall (p : Bin) (r : List Utf8) (x : SignedBin) (l : List Utf8),
-      read_digits r = (Numeral.Decimal.Digits.End, r)%prod ->
+      read_digits r = (Literal.DEC.Unsigned.End, r)%prod ->
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_number (Utf8Str.convert.into.list (Utf8Str.convert.from.decimal (Bin.convert.into.decimal p)) ++ r)
@@ -2567,7 +2567,7 @@ Qed.
 (* reading.number.inversion *)
 Theorem inversion
   : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
-      read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_fraction l = Result.Ok (None, l)%prod ->
       read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
       read_number (Utf8Str.convert.into.list (generator.utf8_str (Json.Number m x)) ++ l)
@@ -2578,7 +2578,7 @@ Proof.
   - let proof hdq
       : read_digits
           (Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%utf8 ++ &l)
-        = (Numeral.Decimal.Digits.End,
+        = (Literal.DEC.Unsigned.End,
             Utf8Str.convert.into.list ("e" ++ ("-" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q)))%utf8
               ++ &l)%prod
       := Identity.reflexivity _.
@@ -2664,7 +2664,7 @@ Proof.
   - let proof hdq
       : read_digits
           (Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%utf8 ++ &l)
-        = (Numeral.Decimal.Digits.End,
+        = (Literal.DEC.Unsigned.End,
             Utf8Str.convert.into.list ("e" ++ Utf8Str.convert.from.decimal (Bin.convert.into.decimal &q))%utf8 ++ &l)%prod
       := Identity.reflexivity _.
     let proof hfq
@@ -3540,7 +3540,7 @@ Lemma inversion
       List.All
         (fun (a : Json) .
           forall (f : Nat) (l : List Utf8),
-            read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+            read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
             read_fraction l = Result.Ok (None, l)%prod ->
             read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
             read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str a) ++ l))
@@ -3549,7 +3549,7 @@ Lemma inversion
         vs ->
       forall (a : Json),
         (forall (f : Nat) (l : List Utf8),
-          read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+          read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
           read_fraction l = Result.Ok (None, l)%prod ->
           read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
           read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str a) ++ l))
@@ -3722,7 +3722,7 @@ Lemma inversion
       List.All
         (fun (p : Utf8Str * Json) .
           forall (f : Nat) (l : List Utf8),
-            read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+            read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
             read_fraction l = Result.Ok (None, l)%prod ->
             read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
             read_value_with_fuel
@@ -3732,7 +3732,7 @@ Lemma inversion
         ms ->
       forall (n : Utf8Str) (w : Json),
         (forall (f : Nat) (l : List Utf8),
-          read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+          read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
           read_fraction l = Result.Ok (None, l)%prod ->
           read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
           read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str w) ++ l))
@@ -4242,7 +4242,7 @@ Qed.
 (* reading.value.inversion *)
 Theorem inversion
   : forall (v : Json) (f : Nat) (l : List Utf8),
-      read_digits l = (Numeral.Decimal.Digits.End, l)%prod ->
+      read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read_fraction l = Result.Ok (None, l)%prod ->
       read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
       read_value_with_fuel (fuel_for f (Utf8Str.convert.into.list (generator.utf8_str v) ++ l))

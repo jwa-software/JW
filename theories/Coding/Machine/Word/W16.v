@@ -12,7 +12,7 @@ From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -257,17 +257,17 @@ Definition bytes := fun (e : Endian) (x : W16) .
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
 (* convert.into.numeral *)
-(* [W16 -> Numeral.Unsigned] *)
+(* [W16 -> Literal.Unsigned] *)
 Definition numeral := fun (x : W16) .
   match x with
   | Word.W16.introduction
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-      Numeral.Unsigned.Hexadecimal
+      Literal.Unsigned.HEX
         (Byte.hexadecimal_digit x15 x14 x13 x12
           (Byte.hexadecimal_digit x11 x10 x9 x8
             (Byte.hexadecimal_digit x7 x6 x5 x4
-              (Byte.hexadecimal_digit x3 x2 x1 x0 Numeral.Hexadecimal.Digits.End))))
+              (Byte.hexadecimal_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))))
   end.
 
 End into. (* convert.into *)
@@ -288,42 +288,42 @@ Definition bytes := fun (e : Endian) (l : List Byte) .
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
 (* convert.from.hexadecimal *)
-(* [Option W16 -> Numeral.Hexadecimal.Digits -> Option W16] *)
-Fixpoint hexadecimal (x : Option W16) (h : Numeral.Hexadecimal.Digits) : Option W16 :=
+(* [Option W16 -> Literal.HEX.Unsigned -> Option W16] *)
+Fixpoint hexadecimal (x : Option W16) (h : Literal.HEX.Unsigned) : Option W16 :=
   match h with
-  | Numeral.Hexadecimal.Digits.End         =>
+  | Literal.HEX.Unsigned.End         =>
       x
-  | Numeral.Hexadecimal.Digits.Zero h'     =>
+  | Literal.HEX.Unsigned.Zero h'     =>
       hexadecimal (append_digit x 0 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.One h'      =>
+  | Literal.HEX.Unsigned.One h'      =>
       hexadecimal (append_digit x 0 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Two h'      =>
+  | Literal.HEX.Unsigned.Two h'      =>
       hexadecimal (append_digit x 0 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Three h'    =>
+  | Literal.HEX.Unsigned.Three h'    =>
       hexadecimal (append_digit x 0 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Four h'     =>
+  | Literal.HEX.Unsigned.Four h'     =>
       hexadecimal (append_digit x 0 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Five h'     =>
+  | Literal.HEX.Unsigned.Five h'     =>
       hexadecimal (append_digit x 0 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Six h'      =>
+  | Literal.HEX.Unsigned.Six h'      =>
       hexadecimal (append_digit x 0 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Seven h'    =>
+  | Literal.HEX.Unsigned.Seven h'    =>
       hexadecimal (append_digit x 0 1 1 1) h'
-  | Numeral.Hexadecimal.Digits.Eight h'    =>
+  | Literal.HEX.Unsigned.Eight h'    =>
       hexadecimal (append_digit x 1 0 0 0) h'
-  | Numeral.Hexadecimal.Digits.Nine h'     =>
+  | Literal.HEX.Unsigned.Nine h'     =>
       hexadecimal (append_digit x 1 0 0 1) h'
-  | Numeral.Hexadecimal.Digits.Ten h'      =>
+  | Literal.HEX.Unsigned.Ten h'      =>
       hexadecimal (append_digit x 1 0 1 0) h'
-  | Numeral.Hexadecimal.Digits.Eleven h'   =>
+  | Literal.HEX.Unsigned.Eleven h'   =>
       hexadecimal (append_digit x 1 0 1 1) h'
-  | Numeral.Hexadecimal.Digits.Twelve h'   =>
+  | Literal.HEX.Unsigned.Twelve h'   =>
       hexadecimal (append_digit x 1 1 0 0) h'
-  | Numeral.Hexadecimal.Digits.Thirteen h' =>
+  | Literal.HEX.Unsigned.Thirteen h' =>
       hexadecimal (append_digit x 1 1 0 1) h'
-  | Numeral.Hexadecimal.Digits.Fourteen h' =>
+  | Literal.HEX.Unsigned.Fourteen h' =>
       hexadecimal (append_digit x 1 1 1 0) h'
-  | Numeral.Hexadecimal.Digits.Fifteen h'  =>
+  | Literal.HEX.Unsigned.Fifteen h'  =>
       hexadecimal (append_digit x 1 1 1 1) h'
   end.
 
@@ -331,11 +331,11 @@ Fixpoint hexadecimal (x : Option W16) (h : Numeral.Hexadecimal.Digits) : Option 
  * refused, since a half word is bits and not a number.
  *)
 (* convert.from.numeral *)
-(* [Numeral.Unsigned -> Option W16] *)
-Definition numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option W16] *)
+Definition numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Numeral.Unsigned.Decimal _     => None
-  | Numeral.Unsigned.Hexadecimal h => convert.from.hexadecimal (Some Zero) h
+  | Literal.Unsigned.DEC _     => None
+  | Literal.Unsigned.HEX h => convert.from.hexadecimal (Some Zero) h
   end.
 
 End from. (* convert.from *)

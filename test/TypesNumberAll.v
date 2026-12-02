@@ -1223,5 +1223,5 @@ Definition types_number_all_delivers_option
   := Bin.sub (Bin.b0 Bin.One) Bin.One.
 
 Definition types_number_all_delivers_numeral
-  : Numeral.Unsigned
+  : Literal.Unsigned
   := Bin0.convert.into.numeral 1011%b0.

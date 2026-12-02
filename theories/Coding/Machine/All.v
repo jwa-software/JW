@@ -26,7 +26,7 @@ From JW Require Export Core.All.
  * [Bit.convert.from.bool] and [Bit.convert.into.bool], [Nat] and [Nat0] for the counts of the
  * shifts and rotations, [Bin], [Bin0] and [SignedBin] for the values,
  * [Nat0] and [Integer] for the values read in unary, [Product] for the
- * carry, the borrow and the overflow, [Comparison] for [compare], [Numeral]
+ * carry, the borrow and the overflow, [Comparison] for [compare], [Literal]
  * and [Option] for the literals, [List] for the bytes of a word, [Endian]
  * for the order they are laid out in, [Ordered] for the instance each
  * integer's order is.
@@ -36,7 +36,7 @@ From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Collection.List.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
-From JW Require Export Types.Literal.Numeral.
+From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Number.Binary.Bin.
 From JW Require Export Types.Number.Binary.Bin0.
 From JW Require Export Types.Number.Binary.SignedBin.

@@ -17,7 +17,6 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
@@ -140,22 +139,22 @@ Definition ascii_str := fun (s : AsciiStr) .
   Utf8Str.introduction (List.map Utf8.convert.from.ascii (AsciiStr.convert.into.list s)).
 
 (* The digits as the characters [0] to [9], the most significant first. *)
-(* [Numeral.Decimal.Digits -> Utf8Str] *)
-Definition decimal := fun (d : Numeral.Decimal.Digits) .
+(* [Literal.DEC.Unsigned -> Utf8Str] *)
+Definition decimal := fun (d : Literal.DEC.Unsigned) .
   Utf8Str.introduction
-    ((fix go (d : Numeral.Decimal.Digits) : List Utf8 :=
+    ((fix go (d : Literal.DEC.Unsigned) : List Utf8 :=
         match d with
-        | Numeral.Decimal.Digits.End      => []
-        | Numeral.Decimal.Digits.Zero d'  => "0"%utf8c :: go d'
-        | Numeral.Decimal.Digits.One d'   => "1"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Two d'   => "2"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Three d' => "3"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Four d'  => "4"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Five d'  => "5"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Six d'   => "6"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Seven d' => "7"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Eight d' => "8"%utf8c :: go d'
-        | Numeral.Decimal.Digits.Nine d'  => "9"%utf8c :: go d'
+        | Literal.DEC.Unsigned.End      => []
+        | Literal.DEC.Unsigned.Zero d'  => "0"%utf8c :: go d'
+        | Literal.DEC.Unsigned.One d'   => "1"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Two d'   => "2"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Three d' => "3"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Four d'  => "4"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Five d'  => "5"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Six d'   => "6"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Seven d' => "7"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Eight d' => "8"%utf8c :: go d'
+        | Literal.DEC.Unsigned.Nine d'  => "9"%utf8c :: go d'
         end) d).
 
 End from. (* convert.from *)

@@ -19,7 +19,7 @@ From JW Require Export Core.All.
  * client can write down what they take and return: [Comparison] for
  * [compare], [Bool] for [eq] and [append_bit], [Option] for [sub] and the
  * narrowings, [Nat], [Nat0] and [Integer] for the conversions, the
- * shift counts and the bit indices, [Numeral] for the literals, [Product]
+ * shift counts and the bit indices, [Literal] for the literals, [Product]
  * for [div], and [Accessible], [Induced] and [WF] for the descent
  * theorems and the instances.
  *)
@@ -30,7 +30,7 @@ From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
-From JW Require Export Types.Literal.Numeral.
+From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Number.Integer.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.

@@ -16,7 +16,7 @@ From JW Require Import Tactics.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -108,11 +108,11 @@ Definition b0 := fun (b : Bit) .
   | One  => 1%b0
   end.
 
-(* [Bit -> Numeral.Unsigned] *)
+(* [Bit -> Literal.Unsigned] *)
 Definition numeral := fun (b : Bit) .
   match b with
-  | Zero => Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End)
-  | One  => Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.One Numeral.Decimal.Digits.End)
+  | Zero => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
+  | One  => Literal.Unsigned.DEC (Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End)
   end.
 
 End into. (* convert.into *)
@@ -127,12 +127,12 @@ Definition bool := fun (b : Bool) .
   end.
 
 (* The literals [0] and [1], one decimal digit each; any other is refused. *)
-(* [Numeral.Unsigned -> Option Bit] *)
-Definition numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option Bit] *)
+Definition numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End) =>
+  | Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End) =>
       Some Zero
-  | Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.One Numeral.Decimal.Digits.End) =>
+  | Literal.Unsigned.DEC (Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End) =>
       Some One
   | _ => None
   end.

@@ -100,10 +100,10 @@ Definition types_number_binary_all_delivers_bin_decimal_literal
 
 Definition types_number_binary_all_delivers_bin_decimal_digits
   : Bin.convert.into.decimal 11111101000%b
-    = Numeral.Decimal.Digits.Two
-        (Numeral.Decimal.Digits.Zero
-          (Numeral.Decimal.Digits.Two
-            (Numeral.Decimal.Digits.Four Numeral.Decimal.Digits.End)))
+    = Literal.DEC.Unsigned.Two
+        (Literal.DEC.Unsigned.Zero
+          (Literal.DEC.Unsigned.Two
+            (Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.End)))
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin0_decimal_literal
@@ -228,17 +228,17 @@ Definition types_number_binary_all_delivers_shift_left_multiplication
 
 Definition types_number_binary_all_delivers_decimal_reading_computes
   : Bin0.convert.from.decimal 0%b0
-      (Numeral.Decimal.Digits.Two
-        (Numeral.Decimal.Digits.Five
-          (Numeral.Decimal.Digits.Five Numeral.Decimal.Digits.End)))
+      (Literal.DEC.Unsigned.Two
+        (Literal.DEC.Unsigned.Five
+          (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End)))
     = 11111111%b0
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_decimal_printing_computes
   : Bin0.convert.into.decimal 11111111%b0
-    = Numeral.Decimal.Digits.Two
-        (Numeral.Decimal.Digits.Five
-          (Numeral.Decimal.Digits.Five Numeral.Decimal.Digits.End))
+    = Literal.DEC.Unsigned.Two
+        (Literal.DEC.Unsigned.Five
+          (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End))
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_difference_additivity
@@ -334,7 +334,7 @@ Definition types_number_binary_all_delivers_integer
   := SignedBin.convert.into.integer (-1011)%b_signed.
 
 Definition types_number_binary_all_delivers_numeral
-  : Numeral.Signed
+  : Literal.Signed
   := SignedBin.convert.into.numeral (-1011)%b_signed.
 
 Definition types_number_binary_all_delivers_well_founded
@@ -479,8 +479,8 @@ Definition types_number_binary_all_delivers_bin0_decimal_section
 Definition types_number_binary_all_delivers_bin_decimal_leading_positivity
   : forall (b : Bin),
       match Bin.convert.into.decimal b with
-      | Numeral.Decimal.Digits.End    => Falsum
-      | Numeral.Decimal.Digits.Zero _ => Falsum
+      | Literal.DEC.Unsigned.End    => Falsum
+      | Literal.DEC.Unsigned.Zero _ => Falsum
       | _                             => Verum
       end
   := Bin.decimal.leading.positivity.

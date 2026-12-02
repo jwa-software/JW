@@ -22,7 +22,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
@@ -197,10 +197,10 @@ Definition nat := fun (n : Nat0) .
   end.
 
 (* [n] as a literal, in decimal. *)
-(* [Nat0 -> Numeral.Unsigned] *)
+(* [Nat0 -> Literal.Unsigned] *)
 Definition numeral := fun (n : Nat0) .
   match n with
-  | 0   => Numeral.Unsigned.Decimal (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End)
+  | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
   | + p => Nat.convert.into.numeral p
   end.
 
@@ -211,8 +211,8 @@ Module from. (* convert.from *)
 (* The number a literal spells, in decimal or hexadecimal: what [Nat] reads,
  * and [0] where it reads none.
  *)
-(* [Numeral.Unsigned -> Nat0] *)
-Definition numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Nat0] *)
+Definition numeral := fun (u : Literal.Unsigned) .
   match Nat.convert.from.numeral u with
   | Some p => + p
   | None   => 0

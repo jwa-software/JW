@@ -19,7 +19,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 - the base types `Bool`, `Comparison`, `Empty`, `Unit` and `Kleene3`, with `Comparable`, `Coproduct`, `Option`, `Ordered`, `Power`, `Product`, `Result`, `Sigma` and `Support`;
 - the calendar types `Month`, `Weekday`, `Date` and `IsoWeekDate`, the proofs a `Date` and an `IsoWeekDate` carry erased;
-- the numbers `Nat`, `Nat0`, `Integer`, `Rational`, `Numeral`, `Bin`, `Bin0` and `SignedBin`;
+- the numbers `Nat`, `Nat0`, `Integer`, `Rational`, the literal types of `Literal`, `Bin`, `Bin0` and `SignedBin`;
 - the machine units `Bit`, `Byte`, `Endian`, `Word.W16` to `Word.W128`, `U8` to `U64` and `I8` to `I64`;
 - the collections `List`, `NonEmptyList`, `Tree` with `Tree.Binary`, `Tree.Bst` and `Tree.Avl`, `Menge` with `Menge.Sorted`, and `Map` with `Map.Sorted` and `Map.Annotated`;
 - the text types `SourceByte`, `Ascii`, `AsciiStr`, `Utf8` and `Utf8Str`;

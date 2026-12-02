@@ -65,7 +65,9 @@ Extraction "JW.ml"
   JW.Types.Number.Nat0.Nat0
   JW.Types.Number.Integer.Integer
   JW.Types.Number.Rational.Rational
-  JW.Types.Literal.Numeral.Numeral
+  JW.Types.Literal.DEC.Literal.DEC
+  JW.Types.Literal.HEX.Literal.HEX
+  JW.Types.Literal.Literal.Literal
   JW.Types.Number.Binary.Bin.Bin
   JW.Types.Number.Binary.Bin0.Bin0
   JW.Types.Number.Binary.SignedBin.SignedBin

@@ -20,7 +20,7 @@ From JW Require Import Tactics.Witness.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
@@ -516,7 +516,7 @@ Notation "x - y" := (sub x y) (only parsing)
 (* [I64 -> I64] *)
 Definition negate := fun (x : I64) . sub Zero x.
 
-(* Also what makes the minus of a negative literal parse: [Numeral.Signed]
+(* Also what makes the minus of a negative literal parse: [Literal.Signed]
  * lets [convert.from.numeral] receive a sign but puts none in the grammar.
  *)
 Notation "- x" := (negate x)
@@ -582,19 +582,19 @@ Definition b_signed := fun (x : I64) .
 Definition integer := fun (x : I64) . SignedBin.convert.into.integer (convert.into.b_signed x).
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* [I64 -> Numeral.Signed] *)
+(* [I64 -> Literal.Signed] *)
 Definition numeral := fun (x : I64) .
   match convert.into.b_signed x with
   | SignedBin.Negative p =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Negative (Bin0.convert.into.decimal (Bin0.Positive p)))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Negative (Bin0.convert.into.decimal (Bin0.Positive p)))
   | SignedBin.Zero =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive
-          (Numeral.Decimal.Digits.Zero Numeral.Decimal.Digits.End))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Positive
+          (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
   | SignedBin.Positive p =>
-      Numeral.Signed.Decimal
-        (Numeral.Decimal.Signed.Positive (Bin0.convert.into.decimal (Bin0.Positive p)))
+      Literal.Signed.DEC
+        (Literal.DEC.Signed.Positive (Bin0.convert.into.decimal (Bin0.Positive p)))
   end.
 
 End into. (* convert.into *)
@@ -653,8 +653,8 @@ Definition integer := fun (x : Integer) .
 (* A literal of -9223372036854775808 to 9223372036854775807, in decimal or
  * hexadecimal, read in binary; any wider is refused.
  *)
-(* [Numeral.Signed -> Option I64] *)
-Definition numeral := fun (s : Numeral.Signed) .
+(* [Literal.Signed -> Option I64] *)
+Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Bin0) .
     match Bin0.compare v
       111111111111111111111111111111111111111111111111111111111111111%b0 with
@@ -670,13 +670,13 @@ Definition numeral := fun (s : Numeral.Signed) .
     | Comparison.Gt => None
     end in
   match s with
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Positive d) =>
+  | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
       positive (Bin0.convert.from.decimal 0%b0 d)
-  | Numeral.Signed.Decimal (Numeral.Decimal.Signed.Negative d) =>
+  | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
       negative (Bin0.convert.from.decimal 0%b0 d)
-  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Positive h) =>
+  | Literal.Signed.HEX (Literal.HEX.Signed.Positive h) =>
       positive (Bin0.convert.from.hexadecimal 0%b0 h)
-  | Numeral.Signed.Hexadecimal (Numeral.Hexadecimal.Signed.Negative h) =>
+  | Literal.Signed.HEX (Literal.HEX.Signed.Negative h) =>
       negative (Bin0.convert.from.hexadecimal 0%b0 h)
   end.
 

@@ -19,7 +19,7 @@ From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Numeral.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
@@ -296,9 +296,9 @@ Definition b_signed := fun (x : U16) . SignedBin.convert.from.b0 (convert.into.b
 Definition nat0 := fun (x : U16) . Bin0.convert.into.nat0 (convert.into.b0 x).
 
 (* [x] as a literal, in decimal. *)
-(* [U16 -> Numeral.Unsigned] *)
+(* [U16 -> Literal.Unsigned] *)
 Definition numeral := fun (x : U16) .
-  Numeral.Unsigned.Decimal (Bin0.convert.into.decimal (convert.into.b0 x)).
+  Literal.Unsigned.DEC (Bin0.convert.into.decimal (convert.into.b0 x)).
 
 End into. (* convert.into *)
 
@@ -343,12 +343,12 @@ Definition b_signed := fun (z : SignedBin) .
 (* A literal of 0 to 65535, in decimal or hexadecimal, read in binary; any
  * larger is refused.
  *)
-(* [Numeral.Unsigned -> Option U16] *)
-Definition numeral := fun (u : Numeral.Unsigned) .
+(* [Literal.Unsigned -> Option U16] *)
+Definition numeral := fun (u : Literal.Unsigned) .
   let value :=
     match u with
-    | Numeral.Unsigned.Decimal d     => Bin0.convert.from.decimal 0%b0 d
-    | Numeral.Unsigned.Hexadecimal h => Bin0.convert.from.hexadecimal 0%b0 h
+    | Literal.Unsigned.DEC d     => Bin0.convert.from.decimal 0%b0 d
+    | Literal.Unsigned.HEX h => Bin0.convert.from.hexadecimal 0%b0 h
     end in
   match Bin0.compare value modulus with
   | Comparison.Lt => Some (convert.from.b0 value)
