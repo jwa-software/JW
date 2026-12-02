@@ -1503,17 +1503,14 @@ Abbreviation Nat := Nat.T.
 
 Export (notations) Nat.
 
-(* A number of the type is written in decimal or hexadecimal under its scope,
- * [3%n] or [0x1F%n], and a closed one prints in decimal; [0%n] is refused. A
- * literal is built in full, one ctor per unit, so one of 5000 or more draws a
- * warning.
+(* A number of the type is written in decimal or hexadecimal under its
+ * scope, [3%n] or [0x1F%n], and a closed one prints in decimal; [0%n] is
+ * refused. A literal is built in full, one constructor per unit, so one of
+ * 5000 or more draws a warning.
  *)
 Number Notation Nat.T Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
   : jw_nat_scope.
 
-(* Where a [Nat] is expected, a literal or a notation reads in this scope
- * without its [%n].
- *)
 Bind Scope jw_nat_scope with Nat.T.
 
 Instance Nat_less_than_well_founded

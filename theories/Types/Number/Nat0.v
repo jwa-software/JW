@@ -40,8 +40,8 @@ Inductive T : Type :=
 
 Abbreviation Nat0 := T.
 
-(* Short spellings for this module only: [Local] keeps them out of every
- * file that imports this one. [+ p] is a prefix, apart from the infix [+].
+(* Short spellings for this module only. [+ p] is a prefix, apart from the
+ * infix [+].
  *)
 Local Notation "0" := Zero (only parsing).
 Local Notation "+ p" := (Positive p)
@@ -268,8 +268,7 @@ Definition divide := fun (n : Nat0) (divisor : Nat) . pi_1 (div n divisor).
 (* [Nat0 -> Nat -> Nat0] *)
 Definition modulo := fun (n : Nat0) (divisor : Nat) . pi_2 (div n divisor).
 
-(* The levels are reserved in [Core.Notations]; only the meanings belong here.
- * Both are always written in parentheses, so the dot that ends the token is
+(* Both are always written in parentheses, so the dot that ends the token is
  * never next to the one that ends a command or separates a binder.
  *)
 Notation "m /. n" := (divide m n) (only parsing)
@@ -4469,17 +4468,14 @@ Abbreviation Nat0 := Nat0.T.
 
 Export (notations) Nat0.
 
-(* A number of the type is written in decimal or hexadecimal under its scope,
- * [3%n0] or [0x1F%n0], and a closed one prints in decimal. One of 5000 or
- * more stays the call [Nat0.convert.from.numeral] on its digits, not 5000 ctors,
- * until something computes it.
+(* A number of the type is written in decimal or hexadecimal under its
+ * scope, [3%n0] or [0x1F%n0], and a closed one prints in decimal. One of
+ * 5000 or more stays the call [Nat0.convert.from.numeral] on its digits, not
+ * 5000 constructors, until something computes it.
  *)
 Number Notation Nat0.T Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
   : jw_nat0_scope.
 
-(* Where a [Nat0] is expected, a literal or a notation reads in this scope
- * without its [%n0].
- *)
 Bind Scope jw_nat0_scope with Nat0.T.
 
 (* A [Nat] stands wherever a [Nat0] is expected, read as its
@@ -4488,10 +4484,6 @@ Bind Scope jw_nat0_scope with Nat0.T.
 Coercion Nat0.Positive : Nat >-> Nat0.
 Add Printing Coercion Nat0.Positive.
 
-(* Declared inside [Module Nat0], whose proofs use it; an instance
- * declared there is dropped at the module's [End], so it is announced again
- * here.
- *)
 Existing Instance Nat0.Nat0_ordered.
 
 Instance Nat0_less_than_well_founded

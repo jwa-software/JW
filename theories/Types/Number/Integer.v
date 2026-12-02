@@ -37,8 +37,8 @@ Inductive T : Type :=
 
 Abbreviation Integer := T.
 
-(* The eliminator behind the [destruct] tactic, written out: no recursion, since no
- * ctor carries an [Integer].
+(* The eliminator behind the [destruct] tactic, written out: no recursion,
+ * since no constructor carries an [Integer].
  *)
 Definition induction
   : forall (P : Integer -> Prop),
@@ -57,9 +57,8 @@ Definition induction
       | Positive p => positive p
       end.
 
-(* Short spellings for this module only: [Local] keeps them out of every
- * file that imports this one. [+ p] and [- p] are prefixes, apart from the
- * infix [+]; the ctors of [Nat0] keep their qualified names.
+(* Short spellings for this module only. [+ p] and [- p] are prefixes, apart
+ * from the infix [+]; the constructors of [Nat0] keep their qualified names.
  *)
 Local Notation "0"   := Zero (only parsing).
 Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
@@ -241,11 +240,9 @@ Definition divide := fun (x : Integer) (d : Nat) .
   | + p => convert.from.nat0 (p /. d)%n0
   end.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs here,
- * and it is written in parentheses as [Nat0]'s is, so the dot that
- * ends the token never sits beside the one that ends a command. There is no
- * [%.] to go with it: a remainder on this type needs a sign convention, and
- * none is chosen, so [Integer] carries no [modulo].
+(* Written in parentheses, as [Nat0]'s is, so the dot that ends the token
+ * never sits beside the one that ends a command. There is no [%.]: a
+ * remainder on this type needs a sign convention, and none is chosen.
  *)
 Notation "m /. n" := (divide m n) (only parsing)
   : jw_integer_scope.
@@ -1334,8 +1331,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Negating a factor negates the product: the signs say so under every
- * ctor pair.
+(* Negating a factor negates the product: the signs say so under every pair
+ * of constructors.
  *)
 (* multiplication.left.negation *)
 Theorem negation
@@ -2543,24 +2540,21 @@ Abbreviation Integer := Integer.T.
 Export (notations) Integer.
 
 (* What makes the minus of a negative literal parse, as for [SignedBin]:
- * [Literal.Signed] lets [convert.from.numeral] receive a sign but puts none in the
- * grammar. Scoped, so [-] keeps whatever else it means elsewhere.
+ * [Literal.Signed] lets [convert.from.numeral] receive a sign but puts none
+ * in the grammar.
  *)
 Notation "- x" := (Integer.negate x)
   (at level 35, right associativity, only parsing)
   : jw_integer_scope.
 
-(* A number of the type is written in decimal or hexadecimal under its scope,
- * [3%z], [(-3)%z] or [0x1F%z], and a closed one prints in decimal. One of
- * 5000 or more stays the call [Integer.convert.from.numeral] on its digits, until
- * something computes it.
+(* A number of the type is written in decimal or hexadecimal under its
+ * scope, [3%z], [(-3)%z] or [0x1F%z], and a closed one prints in decimal.
+ * One of 5000 or more stays the call [Integer.convert.from.numeral] on its
+ * digits, until something computes it.
  *)
 Number Notation Integer.T Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
   : jw_integer_scope.
 
-(* Where an [Integer] is expected, a literal or a notation reads in this scope
- * without its [%z].
- *)
 Bind Scope jw_integer_scope with Integer.T.
 
 Coercion Integer.Positive : Nat >-> Integer.

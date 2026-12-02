@@ -28,7 +28,7 @@ Module Rational. (* Rational *)
 
 (* A fraction in lowest terms, an [Integer] over a [Nat]: the denominator is
  * never zero by its type, and the two share no factor by the equation the
- * ctor demands. There is no unreduced inhabitant, so a law may speak of
+ * constructor demands. There is no unreduced inhabitant, so a law may speak of
  * every value and not only of what [make] returned.
  *)
 Inductive T : Type :=
@@ -187,7 +187,8 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The conversions down: an [Integer] only from a denominator of one, and
- * from there as [Integer.convert.into.nat0] and [Integer.convert.into.nat] go on.
+ * from there as [Integer.convert.into.nat0] and [Integer.convert.into.nat]
+ * go on.
  *)
 (* [Rational -> Option Integer] *)
 Definition integer := fun (x : Rational) .
