@@ -311,9 +311,9 @@ Definition w16 := fun (w : Word.W16) .
 (* [Bin -> U16] *)
 Fixpoint b (p : Bin) : U16 :=
   match p with
-  | Bin.One   => One
-  | Bin.b0 p' => append_bit 0 (b p')
-  | Bin.b1 p' => append_bit 1 (b p')
+  | Bin.Unity   => One
+  | (p' :: 0)%b => append_bit 0 (b p')
+  | (p' :: 1)%b => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> U16] *)
@@ -785,12 +785,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | One | b0 (p' by IH) | b1 (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (Bin.b0 &p') = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -811,7 +811,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (Bin.b1 &p') = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.

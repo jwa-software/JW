@@ -27,42 +27,52 @@ Local Unset Elimination Schemes.
 
 Module Bin. (* Bin *)
 
-(* A positive number in binary, its leading bit innermost: [One] is 1, [b0]
- * appends a 0 at the low end and [b1] appends a 1, so six, 110 in binary, is
- * [b0 (b1 One)]. The leading bit is always 1, so every positive number has
- * exactly one term; [Nat0]'s counterpart [Bin0] adds zero on
- * top.
+(* A positive number in binary, its leading bit innermost: [Unity] is 1,
+ * [b :: 0] appends a 0 at the low end of [b] and [b :: 1] appends a 1, so
+ * six, 110 in binary, is [(Unity :: 1) :: 0]. The leading bit is always 1, so
+ * every positive number has exactly one term; [Nat0]'s counterpart [Bin0]
+ * adds zero on top.
  *)
 Inductive T : Type :=
-  | One : T
-  | b0  : T -> T
-  | b1  : T -> T.
+  | Unity      : T
+  | AppendZero : T -> T
+  | AppendOne  : T -> T.
 
 Abbreviation Bin := T.
 
+(* At the level of the list's [::], so a chain is written [(b :: 1) :: 0]. *)
+#[warnings="-postfix-notation-not-level-1"]
+Notation "b :: 0" := (AppendZero b) (at level 60)
+  : jw_bin_scope.
+#[warnings="-postfix-notation-not-level-1"]
+Notation "b :: 1" := (AppendOne b) (at level 60)
+  : jw_bin_scope.
+
+Local Open Scope jw_bin_scope.
+
 Definition induction
   : forall (P : Bin -> Prop),
-      P One ->
-      (forall (b : Bin), P b -> P (b0 b)) ->
-      (forall (b : Bin), P b -> P (b1 b)) ->
+      P Unity ->
+      (forall (b : Bin), P b -> P (b :: 0)) ->
+      (forall (b : Bin), P b -> P (b :: 1)) ->
       forall (b : Bin), P b
   := fun (P : Bin -> Prop)
-      (one : P One)
-      (append_zero : forall (b : Bin), P b -> P (b0 b))
-      (append_one : forall (b : Bin), P b -> P (b1 b)) .
+      (unity : P Unity)
+      (append_zero : forall (b : Bin), P b -> P (b :: 0))
+      (append_one : forall (b : Bin), P b -> P (b :: 1)) .
       fix go (b : Bin) : P b :=
         match b with
-        | One   => one
-        | b0 b' => append_zero b' (go b')
-        | b1 b' => append_one b' (go b')
+        | Unity   => unity
+        | b' :: 0 => append_zero b' (go b')
+        | b' :: 1 => append_one b' (go b')
         end.
 
 (* [Bin -> Bin] *)
 Fixpoint inc (b : Bin) : Bin :=
   match b with
-  | One   => b0 One
-  | b0 b' => b1 b'
-  | b1 b' => b0 (inc b')
+  | Unity   => Unity :: 0
+  | b' :: 0 => b' :: 1
+  | b' :: 1 => (inc b') :: 0
   end.
 
 Notation "++ b" := (inc b) (only parsing)
@@ -75,8 +85,8 @@ Notation "++ b" := (inc b) (only parsing)
 (* [Bool -> Bin -> Bin] *)
 Definition append_bit := fun (bit : Bool) (b : Bin) .
   match bit with
-  | true  => b1 b
-  | false => b0 b
+  | true  => b :: 1
+  | false => b :: 0
   end.
 
 (* [b] incremented when [bit] is [true] and left alone when it is [false]:
@@ -100,22 +110,22 @@ Definition inc_if := fun (bit : Bool) (b : Bin) .
  * to add, and takes a carry of its own wherever the column can reach two.
  *
  * The carry is threaded rather than dropped: [a + b + 1] is [inc (a + b)],
- * so the carried cases are redundant in principle, but [b1] meeting [b1]
+ * so the carried cases are redundant in principle, but [AppendOne] meeting [AppendOne]
  * would then call [inc] once per digit and a sum would cost the square of
  * its length instead of its length.
  *)
 (* [Bool -> Bin -> Bin -> Bin] *)
 Fixpoint add_with_carry (carry : Bool) (a : Bin) (b : Bin) : Bin :=
   match a, b with
-  | One, One     => append_bit carry One
-  | One, b0 b'   => append_bit (Bool.negate carry) (inc_if carry b')
-  | One, b1 b'   => append_bit carry (inc b')
-  | b0 a', One   => append_bit (Bool.negate carry) (inc_if carry a')
-  | b0 a', b0 b' => append_bit carry (add_with_carry false a' b')
-  | b0 a', b1 b' => append_bit (Bool.negate carry) (add_with_carry carry a' b')
-  | b1 a', One   => append_bit carry (inc a')
-  | b1 a', b0 b' => append_bit (Bool.negate carry) (add_with_carry carry a' b')
-  | b1 a', b1 b' => append_bit carry (add_with_carry true a' b')
+  | Unity, Unity     => append_bit carry Unity
+  | Unity, b' :: 0   => append_bit (Bool.negate carry) (inc_if carry b')
+  | Unity, b' :: 1   => append_bit carry (inc b')
+  | a' :: 0, Unity   => append_bit (Bool.negate carry) (inc_if carry a')
+  | a' :: 0, b' :: 0 => append_bit carry (add_with_carry false a' b')
+  | a' :: 0, b' :: 1 => append_bit (Bool.negate carry) (add_with_carry carry a' b')
+  | a' :: 1, Unity   => append_bit carry (inc a')
+  | a' :: 1, b' :: 0 => append_bit (Bool.negate carry) (add_with_carry carry a' b')
+  | a' :: 1, b' :: 1 => append_bit carry (add_with_carry true a' b')
   end.
 
 (* [Bin -> Bin -> Bin] *)
@@ -128,15 +138,13 @@ Notation "a + b" := (add a b) (only parsing)
 (* [Bin -> Bin -> Bin] *)
 Fixpoint mul (a : Bin) (b : Bin) : Bin :=
   match a with
-  | One   => b
-  | b0 a' => b0 (mul a' b)
-  | b1 a' => add b (b0 (mul a' b))
+  | Unity   => b
+  | a' :: 0 => (mul a' b) :: 0
+  | a' :: 1 => add b ((mul a' b) :: 0)
   end.
 
 Notation "a * b" := (mul a b) (only parsing)
   : jw_bin_scope.
-
-Local Open Scope jw_bin_scope.
 
 (* [Bin -> Bin] *)
 Definition square := fun (b : Bin) . b * b.
@@ -147,9 +155,9 @@ Definition square := fun (b : Bin) . b * b.
 (* [Bin -> Bin -> Bin] *)
 Fixpoint power (a : Bin) (n : Bin) : Bin :=
   match n with
-  | One   => a
-  | b0 n' => square (power a n')
-  | b1 n' => a * square (power a n')
+  | Unity   => a
+  | n' :: 0 => square (power a n')
+  | n' :: 1 => a * square (power a n')
   end.
 
 Notation "a ^ n" := (power a n) (only parsing)
@@ -179,7 +187,7 @@ Definition append_zero_difference := fun (d : Difference) .
   match d with
   | Difference.Less      => Difference.Less
   | Difference.Equal     => Difference.Equal
-  | Difference.Greater p => Difference.Greater (b0 p)
+  | Difference.Greater p => Difference.Greater (p :: 0)
   end.
 
 (* [2d + 1]: from zero it reaches one. *)
@@ -187,8 +195,8 @@ Definition append_zero_difference := fun (d : Difference) .
 Definition append_one_difference := fun (d : Difference) .
   match d with
   | Difference.Less      => Difference.Less
-  | Difference.Equal     => Difference.Greater One
-  | Difference.Greater p => Difference.Greater (b1 p)
+  | Difference.Equal     => Difference.Greater Unity
+  | Difference.Greater p => Difference.Greater (p :: 1)
   end.
 
 (* [2d], or [2d + 1] when [bit] is [true]: the [Difference] counterpart of
@@ -207,32 +215,32 @@ Definition append_bit_difference := fun (bit : Bool) (d : Difference) .
  *
  * Seven of the nine cases answer for both borrows at once, in the shape
  * [append_bit_difference <this bit> <the rest>] that every case of
- * [add_with_carry] has. Two cannot. At [One] against [One] the answer is
- * [Equal] or [Less], and neither is a bit appended to anything. At [b1]
- * against [One] the borrow decides whether the rest is [a'] or [a' - 1],
+ * [add_with_carry] has. Two cannot. At [Unity] against [Unity] the answer is
+ * [Equal] or [Less], and neither is a bit appended to anything. At [AppendOne]
+ * against [Unity] the borrow decides whether the rest is [a'] or [a' - 1],
  * which are answers of different shapes rather than one answer under two
  * bits. Those two keep a [match borrow] of their own.
  *)
 (* [Bool -> Bin -> Bin -> Difference] *)
 Fixpoint difference_with_borrow (borrow : Bool) (a : Bin) (b : Bin) : Difference :=
   match a, b with
-  | One, One     =>
+  | Unity, Unity     =>
       match borrow with
       | true  => Difference.Less
       | false => Difference.Equal
       end
-  | One, b0 _    => Difference.Less
-  | One, b1 _    => Difference.Less
-  | b0 a', One   => append_bit_difference (Bool.negate borrow) (difference_with_borrow false a' One)
-  | b0 a', b0 b' => append_bit_difference borrow (difference_with_borrow borrow a' b')
-  | b0 a', b1 b' => append_bit_difference (Bool.negate borrow) (difference_with_borrow true a' b')
-  | b1 a', One   =>
+  | Unity, _ :: 0    => Difference.Less
+  | Unity, _ :: 1    => Difference.Less
+  | a' :: 0, Unity   => append_bit_difference (Bool.negate borrow) (difference_with_borrow false a' Unity)
+  | a' :: 0, b' :: 0 => append_bit_difference borrow (difference_with_borrow borrow a' b')
+  | a' :: 0, b' :: 1 => append_bit_difference (Bool.negate borrow) (difference_with_borrow true a' b')
+  | a' :: 1, Unity   =>
       match borrow with
-      | true  => append_bit_difference true (difference_with_borrow false a' One)
-      | false => Difference.Greater (b0 a')
+      | true  => append_bit_difference true (difference_with_borrow false a' Unity)
+      | false => Difference.Greater (a' :: 0)
       end
-  | b1 a', b0 b' => append_bit_difference (Bool.negate borrow) (difference_with_borrow false a' b')
-  | b1 a', b1 b' => append_bit_difference borrow (difference_with_borrow borrow a' b')
+  | a' :: 1, b' :: 0 => append_bit_difference (Bool.negate borrow) (difference_with_borrow false a' b')
+  | a' :: 1, b' :: 1 => append_bit_difference borrow (difference_with_borrow borrow a' b')
   end.
 
 (* [Bin -> Bin -> Difference] *)
@@ -299,12 +307,12 @@ Definition sub := fun (a : Bin) (b : Bin) .
   | _                    => None
   end.
 
-(* [One] where [sub] has nothing, as [Nat.saturating_sub] does. *)
+(* [Unity] where [sub] has nothing, as [Nat.saturating_sub] does. *)
 (* [Bin -> Bin -> Bin] *)
 Definition saturating_sub := fun (a : Bin) (b : Bin) .
   match sub a b with
   | Some k => k
-  | None   => One
+  | None   => Unity
   end.
 
 (* The digit [high] before [rest] when [carry] is set, [low] otherwise. *)
@@ -382,9 +390,9 @@ Module into. (* convert.into *)
 (* [Bin -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned] *)
 Fixpoint digits (b : Bin) (rest : Literal.DEC.Unsigned) : Literal.DEC.Unsigned :=
   match b with
-  | One   => Literal.DEC.Unsigned.One rest
-  | b0 b' => digits b' (Literal.DEC.Unsigned.Zero rest)
-  | b1 b' => digits b' (Literal.DEC.Unsigned.One rest)
+  | Unity   => Literal.DEC.Unsigned.One rest
+  | b' :: 0 => digits b' (Literal.DEC.Unsigned.Zero rest)
+  | b' :: 1 => digits b' (Literal.DEC.Unsigned.One rest)
   end.
 
 (* [Bin -> Literal.Unsigned] *)
@@ -400,9 +408,9 @@ Fixpoint dec (b : Bin) : Literal.DEC.Unsigned :=
     (select_digit (pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
       Literal.DEC.Unsigned.One (pi_2 r))%prod in
   match b with
-  | One   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
-  | b0 b' => grow (double_dec false (dec b'))
-  | b1 b' => grow (double_dec true (dec b'))
+  | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
+  | b' :: 0 => grow (double_dec false (dec b'))
+  | b' :: 1 => grow (double_dec true (dec b'))
   end.
 
 (* [Bin -> Literal.Unsigned] *)
@@ -415,9 +423,9 @@ Definition dec_numeral := fun (b : Bin) .
 (* [Bin -> Nat] *)
 Fixpoint nat (b : Bin) : Nat :=
   match b with
-  | One   => Nat.One
-  | b0 b' => (nat b' + nat b')%n
-  | b1 b' => Nat.Successor (nat b' + nat b')%n
+  | Unity   => Nat.One
+  | b' :: 0 => (nat b' + nat b')%n
+  | b' :: 1 => Nat.Successor (nat b' + nat b')%n
   end.
 
 End into. (* convert.into *)
@@ -431,8 +439,8 @@ Module from. (* convert.from *)
 Fixpoint digits (acc : Bin) (d : Literal.DEC.Unsigned) : Option Bin :=
   match d with
   | Literal.DEC.Unsigned.End     => Some acc
-  | Literal.DEC.Unsigned.Zero d' => digits (b0 acc) d'
-  | Literal.DEC.Unsigned.One d'  => digits (b1 acc) d'
+  | Literal.DEC.Unsigned.Zero d' => digits (acc :: 0) d'
+  | Literal.DEC.Unsigned.One d'  => digits (acc :: 1) d'
   | _                            => None
   end.
 
@@ -444,7 +452,7 @@ Definition numeral := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
-      | Literal.DEC.Unsigned.One d' => convert.from.digits One d'
+      | Literal.DEC.Unsigned.One d' => convert.from.digits Unity d'
       | _                           => None
       end
   | Literal.Unsigned.HEX _ => None
@@ -457,19 +465,19 @@ Definition numeral := fun (u : Literal.Unsigned) .
  *)
 (* [Bin -> Literal.DEC.Unsigned -> Bin] *)
 Fixpoint dec (acc : Bin) (d : Literal.DEC.Unsigned) : Bin :=
-  let ten := b0 (b1 (b0 One)) in
+  let ten := ((Unity :: 0) :: 1) :: 0 in
   match d with
   | Literal.DEC.Unsigned.End      => acc
   | Literal.DEC.Unsigned.Zero d'  => dec (acc * ten) d'
-  | Literal.DEC.Unsigned.One d'   => dec (acc * ten + One) d'
-  | Literal.DEC.Unsigned.Two d'   => dec (acc * ten + b0 One) d'
-  | Literal.DEC.Unsigned.Three d' => dec (acc * ten + b1 One) d'
-  | Literal.DEC.Unsigned.Four d'  => dec (acc * ten + b0 (b0 One)) d'
-  | Literal.DEC.Unsigned.Five d'  => dec (acc * ten + b1 (b0 One)) d'
-  | Literal.DEC.Unsigned.Six d'   => dec (acc * ten + b0 (b1 One)) d'
-  | Literal.DEC.Unsigned.Seven d' => dec (acc * ten + b1 (b1 One)) d'
-  | Literal.DEC.Unsigned.Eight d' => dec (acc * ten + b0 (b0 (b0 One))) d'
-  | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + b1 (b0 (b0 One))) d'
+  | Literal.DEC.Unsigned.One d'   => dec (acc * ten + Unity) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (acc * ten + (Unity :: 0)) d'
+  | Literal.DEC.Unsigned.Three d' => dec (acc * ten + (Unity :: 1)) d'
+  | Literal.DEC.Unsigned.Four d'  => dec (acc * ten + ((Unity :: 0) :: 0)) d'
+  | Literal.DEC.Unsigned.Five d'  => dec (acc * ten + ((Unity :: 0) :: 1)) d'
+  | Literal.DEC.Unsigned.Six d'   => dec (acc * ten + ((Unity :: 1) :: 0)) d'
+  | Literal.DEC.Unsigned.Seven d' => dec (acc * ten + ((Unity :: 1) :: 1)) d'
+  | Literal.DEC.Unsigned.Eight d' => dec (acc * ten + (((Unity :: 0) :: 0) :: 0)) d'
+  | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + (((Unity :: 0) :: 0) :: 1)) d'
   end.
 
 (* The number a literal's digits spell in decimal. A [Bin] is never 0, so
@@ -480,15 +488,15 @@ Definition dec_numeral := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
-      | Literal.DEC.Unsigned.One d'   => Some (convert.from.dec One d')
-      | Literal.DEC.Unsigned.Two d'   => Some (convert.from.dec (b0 One) d')
-      | Literal.DEC.Unsigned.Three d' => Some (convert.from.dec (b1 One) d')
-      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.dec (b0 (b0 One)) d')
-      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.dec (b1 (b0 One)) d')
-      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.dec (b0 (b1 One)) d')
-      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.dec (b1 (b1 One)) d')
-      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.dec (b0 (b0 (b0 One))) d')
-      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.dec (b1 (b0 (b0 One))) d')
+      | Literal.DEC.Unsigned.One d'   => Some (convert.from.dec Unity d')
+      | Literal.DEC.Unsigned.Two d'   => Some (convert.from.dec (Unity :: 0) d')
+      | Literal.DEC.Unsigned.Three d' => Some (convert.from.dec (Unity :: 1) d')
+      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.dec ((Unity :: 0) :: 0) d')
+      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.dec ((Unity :: 0) :: 1) d')
+      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.dec ((Unity :: 1) :: 0) d')
+      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.dec ((Unity :: 1) :: 1) d')
+      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.dec (((Unity :: 0) :: 0) :: 0) d')
+      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.dec (((Unity :: 0) :: 0) :: 1) d')
       | _                             => None
       end
   | Literal.Unsigned.HEX _ => None
@@ -497,7 +505,7 @@ Definition dec_numeral := fun (u : Literal.Unsigned) .
 (* [Nat -> Bin] *)
 Fixpoint nat (n : Nat) : Bin :=
   match n with
-  | Nat.One          => One
+  | Nat.One          => Unity
   | Nat.Successor n' => ++ nat n'
   end.
 
@@ -545,7 +553,7 @@ Qed.
 
 (* conversion.doubling *)
 Lemma doubling
-  : forall (n : Nat), convert.from.nat (n + n)%n = b0 (convert.from.nat n).
+  : forall (n : Nat), convert.from.nat (n + n)%n = (convert.from.nat n) :: 0.
 Proof.
   intro n.
   match n with | | n' by IH end per Nat.induction.
@@ -798,7 +806,7 @@ Proof.
               (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
     quod idem est.
   -
-    let proof e := conversion.addition &b (b0 (mul &a' &b)).
+    let proof e := conversion.addition &b ((mul &a' &b) :: 0).
     simpl in &e |- *.
     leibniz &e in |- *.
     leibniz &IH in |- *.
@@ -1067,14 +1075,14 @@ Proof.
       match borrow with | | end.
       *
         ipso (conversion.difference.doubling
-                (difference_with_borrow false &a' One) (convert.into.nat &a') Nat.One (&IH false One)).
+                (difference_with_borrow false &a' Unity) (convert.into.nat &a') Nat.One (&IH false Unity)).
       *
         let proof h := conversion.difference.doubling.successor
-                        (difference_with_borrow false &a' One) (convert.into.nat &a') Nat.One
-                        (&IH false One).
+                        (difference_with_borrow false &a' Unity) (convert.into.nat &a') Nat.One
+                        (&IH false Unity).
         ipso (modus aequans
                 (conversion.difference.cancellation
-                  (append_one_difference (difference_with_borrow false &a' One))
+                  (append_one_difference (difference_with_borrow false &a' Unity))
                   (convert.into.nat &a' + convert.into.nat &a')%n Nat.One),
                 &h).
     +
@@ -1120,7 +1128,7 @@ Proof.
       match borrow with | | end.
       *
         ipso (conversion.difference.doubling.successor
-                (difference_with_borrow false &a' One) (convert.into.nat &a') Nat.One (&IH false One)).
+                (difference_with_borrow false &a' Unity) (convert.into.nat &a') Nat.One (&IH false Unity)).
       *
         simpl in |- *.
         quod idem est.
@@ -1384,7 +1392,7 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (b : Bin), (One * b = b) /\ (b * One = b).
+  : forall (b : Bin), (Unity * b = b) /\ (b * Unity = b).
 Proof.
   intro b.
   divide et impera.
@@ -1394,9 +1402,9 @@ Proof.
   -
     let proof i := Nat.multiplication.identity (convert.into.nat &b).
     match &i with | l r end.
-    lemma f : convert.into.nat (&b * One) = convert.into.nat &b.
+    lemma f : convert.into.nat (&b * Unity) = convert.into.nat &b.
     {
-      leibniz (conversion.multiplication &b One) in |- *.
+      leibniz (conversion.multiplication &b Unity) in |- *.
       ipso &r.
     }
     ipso (conversion.injectivity &f).
@@ -1564,23 +1572,23 @@ Module maximum. (* comparison.maximum *)
 
 (* comparison.maximum.identity *)
 Theorem identity
-  : forall (b : Bin), (max One b = b) /\ (max b One = b).
+  : forall (b : Bin), (max Unity b = b) /\ (max b Unity = b).
 Proof.
   intro b.
   divide et impera.
   -
     simpl Ordered.max in |- *.
-    leibniz (conversion.comparison One &b) in |- *.
+    leibniz (conversion.comparison Unity &b) in |- *.
     simpl in |- *.
     match (convert.into.nat &b) with | | n end |- e.
     +
-      let proof e : convert.into.nat &b = convert.into.nat One := &e.
+      let proof e : convert.into.nat &b = convert.into.nat Unity := &e.
       ipso (symm (conversion.injectivity &e)).
     +
       quod idem est.
   -
     simpl Ordered.max in |- *.
-    leibniz (conversion.comparison &b One) in |- *.
+    leibniz (conversion.comparison &b Unity) in |- *.
     simpl in |- *.
     match (convert.into.nat &b) with | | n end.
     +
@@ -1709,7 +1717,7 @@ Instance Bin_mul_cancellative
   {| Cancellative.cancellativity := Bin.multiplication.cancellativity |}.
 
 Instance Bin_mul_monoid
-  : Monoid Bin.mul Bin.One :=
+  : Monoid Bin.mul Bin.Unity :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := Bin.multiplication.associativity |}
    ; Monoid.identity := Bin.multiplication.identity |}.
@@ -1727,7 +1735,7 @@ Instance Bin_min_semigroup
   {| Semi.Group.associativity := Ordered.minimum.associativity |}.
 
 Instance Bin_max_monoid
-  : Monoid Bin.max Bin.One :=
+  : Monoid Bin.max Bin.Unity :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Bin.comparison.maximum.identity |}.

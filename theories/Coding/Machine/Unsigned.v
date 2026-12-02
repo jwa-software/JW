@@ -262,7 +262,7 @@ Proof.
       quod idem est.
   - let proof t
       : (W.convert.into.b0 x + W.convert.into.b0 y
-        = Bin0.Positive W.modulus * Bin0.Positive Bin.One
+        = Bin0.Positive W.modulus * Bin0.Positive Bin.Unity
           + W.convert.into.b0 (x + y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
@@ -359,7 +359,7 @@ Proof.
     + intro h.
       quod idem est.
   - let proof t
-      : (W.convert.into.b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.One
+      : (W.convert.into.b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.Unity
         = W.convert.into.b0 y + W.convert.into.b0 (x - y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
@@ -535,7 +535,7 @@ Proof.
   lemma g : (W.convert.into.b0 x < W.convert.into.b0 x + 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     ipso (refl (W.convert.into.b0 &x + 1)%b0).
   }
   leibniz <- (increment.exactness &x &h) in &g.
@@ -629,7 +629,7 @@ Proof.
     : (W.convert.into.b0 (x - W.One) < W.convert.into.b0 (x - W.One) + 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     ipso (refl (W.convert.into.b0 (&x - W.One) + 1)%b0).
   }
   leibniz (decrement.exactness &x &h) in &g.

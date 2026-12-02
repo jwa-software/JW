@@ -180,17 +180,17 @@ Proof.
   intros n w.
   divide et impera.
   - intro e.
-    match &n with | One | b0 n1 | b1 n1 end.
+    match &n with | Unity | AppendZero n1 | AppendOne n1 end.
     + simpl in &e.
       leibniz <- (Option.some.injectivity &e) in |- *.
       simpl in |- *.
       quod idem est.
-    + match &n1 with | One | b0 n2 | b1 n2 end.
+    + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
         simpl in |- *.
         quod idem est.
-      * match &n2 with | One | b0 n3 | b1 n3 end.
+      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
           simpl in |- *.
@@ -199,7 +199,7 @@ Proof.
           ex &e quodlibet.
         -- simpl in &e.
           ex &e quodlibet.
-      * match &n2 with | One | b0 n3 | b1 n3 end.
+      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
           simpl in |- *.
@@ -208,12 +208,12 @@ Proof.
           ex &e quodlibet.
         -- simpl in &e.
           ex &e quodlibet.
-    + match &n1 with | One | b0 n2 | b1 n2 end.
+    + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
         simpl in |- *.
         quod idem est.
-      * match &n2 with | One | b0 n3 | b1 n3 end.
+      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
           simpl in |- *.
@@ -222,7 +222,7 @@ Proof.
           ex &e quodlibet.
         -- simpl in &e.
           ex &e quodlibet.
-      * match &n2 with | One | b0 n3 | b1 n3 end.
+      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
           simpl in |- *.
@@ -274,17 +274,17 @@ Proof.
       leibniz <- (Option.some.injectivity &e) in |- *.
       simpl in |- *.
       quod idem est.
-    + match &p with | One | b0 p1 | b1 p1 end.
+    + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
       * simpl in &e.
         leibniz <- (Option.some.injectivity &e) in |- *.
         simpl in |- *.
         quod idem est.
-      * match &p1 with | One | b0 p2 | b1 p2 end.
+      * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
           simpl in |- *.
           quod idem est.
-        -- match &p2 with | One | b0 p3 | b1 p3 end.
+        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
@@ -293,7 +293,7 @@ Proof.
               ex &e quodlibet.
           ++ simpl in &e.
               ex &e quodlibet.
-        -- match &p2 with | One | b0 p3 | b1 p3 end.
+        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.
@@ -302,12 +302,12 @@ Proof.
               ex &e quodlibet.
           ++ simpl in &e.
               ex &e quodlibet.
-      * match &p1 with | One | b0 p2 | b1 p2 end.
+      * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         -- simpl in &e.
           leibniz <- (Option.some.injectivity &e) in |- *.
           simpl in |- *.
           quod idem est.
-        -- match &p2 with | One | b0 p3 | b1 p3 end.
+        -- match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++ simpl in &e.
               leibniz <- (Option.some.injectivity &e) in |- *.
               simpl in |- *.

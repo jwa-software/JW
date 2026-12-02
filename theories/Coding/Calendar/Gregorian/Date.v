@@ -1758,7 +1758,7 @@ Proof.
     }
     let proof f :
       Bin0.successor s = d
-      := congru (fun (z : Bin0) . match z with | Bin0.Zero => Bin.One | Bin0.Positive p => p end),
+      := congru (fun (z : Bin0) . match z with | Bin0.Zero => Bin.Unity | Bin0.Positive p => p end),
           &lifted.
     ipso &f.
   }
@@ -2818,7 +2818,7 @@ Proof.
     lemma step : day_number d < day_number d + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
+      exists Bin.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &raised).
@@ -4122,8 +4122,8 @@ Proof.
       leibniz &same in |- *.
       leibniz (first.year.decomposition &d), &one in |- *.
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
-      ipso (refl (Bin0.Positive Bin.One)).
+      exists Bin.Unity.
+      ipso (refl (Bin0.Positive Bin.Unity)).
     }
     ipso (modus aequans (subtraction.failure &d 1), &below).
 Qed.

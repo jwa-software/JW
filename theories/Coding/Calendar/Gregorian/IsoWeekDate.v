@@ -722,7 +722,7 @@ Proof.
         : &k * Weekday.days_in_week + 3 + 3 < &k * Weekday.days_in_week + Weekday.days_in_week.
       {
         simpl Bin0.LessThan in |- *.
-        exists Bin.One.
+        exists Bin.Unity.
         leibniz
           (Bin0.addition.associativity (&k * Weekday.days_in_week + 3) 3 1),
           (Bin0.addition.associativity (&k * Weekday.days_in_week) 3 (3 + 1))
@@ -764,7 +764,7 @@ Proof.
     lemma step : &k < &k + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
+      exists Bin.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &q).
@@ -887,7 +887,7 @@ Proof.
     lemma step : &k * Weekday.days_in_week + 3 < &k * Weekday.days_in_week + 3 + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
+      exists Bin.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &c).
@@ -1140,7 +1140,7 @@ Proof.
       < Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1 + 1.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     quod idem est.
   }
   let proof upper := Closure.Reflexive.right.absorption &step &next.
