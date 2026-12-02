@@ -43,7 +43,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** An operation over a whole list needs an answer for the empty list: the sum of no numbers is `0`, the product of none is `1`, the join of no strings is `""`. Each of these values changes nothing where it is used: `0 + 5` and `5 + 0` are both `5`.
 - **The class.** `Monoid op e` holds `Semigroup op` and adds `Monoid.identity`: `op e x = x /\ op x e = x`, both sides in one field.
-- **Instances.** One type has several. `Nat0_add_monoid` is `+` with `0`, `Nat0_mul_monoid` is `*` with `1`, and `Nat0_max_monoid` is `Nat0.max` with `0`. `Bool_and_monoid` is `Bool.and` with `true`, and `Bool_or_monoid` is `Bool.or` with `false`; `Kleene3_and_monoid` and `Kleene3_or_monoid` are the same on `Kleene3`, with `Kleene3.true` and `Kleene3.false`. `List_concat_monoid` is `++` with `[]`, and `AsciiStr_concat_monoid` and `Utf8Str_concat_monoid` are `++` with `""`.
+- **Instances.** One type has several. `Nat0_add_monoid` is `+` with `0`, `Nat0_mul_monoid` is `*` with `1`, and `Nat0_max_monoid` is `Nat0.max` with `0`. `Bool_and_monoid` is `Bool.and` with `true`, and `Bool_or_monoid` is `Bool.or` with `false`; `Kleene3_and_monoid` and `Kleene3_or_monoid` are the same on `Kleene3`, with `Kleene3.true` and `Kleene3.false`. `List_concat_monoid` is `++` with `[]`, and `Ascii_String_concat_monoid` and `Utf8_String_concat_monoid` are `++` with `""`.
 - **In a proof.** `Monoid.identity x` gives the two equations as a conjunction.
 - **Laws.**
   - **The identity is unique.** `Monoid.identity.uniqueness.left`: a value `e'` with `op e' x = x` for every `x` is `e`; `Monoid.identity.uniqueness.right` is the same for `op x e' = x`.
@@ -177,8 +177,8 @@ Definition neutrality_of_addition
   := fun (n : Nat0) . neutrality n.
 
 Definition neutrality_of_strings
-  : forall (s : AsciiStr), ("" ++ (s ++ ""))%a = s
-  := fun (s : AsciiStr) . neutrality s.
+  : forall (s : Ascii.String), ("" ++ (s ++ ""))%a = s
+  := fun (s : Ascii.String) . neutrality s.
 ```
 
-`neutrality` names no type. `neutrality_of_addition` and `neutrality_of_strings` are that one proof at `Nat0_add_monoid` and at `AsciiStr_concat_monoid`, each instance found from the operation in the statement.
+`neutrality` names no type. `neutrality_of_addition` and `neutrality_of_strings` are that one proof at `Nat0_add_monoid` and at `Ascii_String_concat_monoid`, each instance found from the operation in the statement.

@@ -16,13 +16,13 @@ Definition coding_serialization_all_computes_json_is_null
   := Identity.reflexivity _.
 
 Definition coding_serialization_all_delivers_json_reading
-  : Utf8Str -> Result Json (Product Json.Error Nat0)
-  := Json.convert.from.utf8_str.
+  : Utf8.String -> Result Json (Product Json.Error Nat0)
+  := Json.convert.from.utf8_string.
 
 Definition coding_serialization_all_delivers_json_writing
-  : Json -> Utf8Str
-  := Json.convert.into.utf8_str.
+  : Json -> Utf8.String
+  := Json.convert.into.utf8_string.
 
 Definition coding_serialization_all_computes_json_round_trip
-  : Json.convert.from.utf8_str (Json.convert.into.utf8_str Json.Null) = Result.Ok Json.Null
+  : Json.convert.from.utf8_string (Json.convert.into.utf8_string Json.Null) = Result.Ok Json.Null
   := Identity.reflexivity _.

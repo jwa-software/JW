@@ -156,7 +156,7 @@ Delimit Scope jw_w128_scope with w128.
 Declare Scope jw_ascii_scope.
 Delimit Scope jw_ascii_scope with ac.
 
-(* [AsciiStr] strings and their operations, delimited but not opened:
+(* [Ascii.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%a].
  *)
 Declare Scope jw_ascii_str_scope.
@@ -166,7 +166,7 @@ Delimit Scope jw_ascii_str_scope with a.
 Declare Scope jw_utf8_scope.
 Delimit Scope jw_utf8_scope with utf8c.
 
-(* [Utf8Str] strings and their operations, delimited but not opened:
+(* [Utf8.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%utf8].
  *)
 Declare Scope jw_utf8_str_scope.

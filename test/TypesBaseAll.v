@@ -65,7 +65,7 @@ Definition types_base_all_delivers_kleene3_without_noncontradiction
 Definition types_base_all_delivers_kleene3_de_morgan
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (! (v1 && v2))%k3 = (! v1 || ! v2)%k3
-  := Kleene3.negation.de_morgan.conjunction.
+  := Kleene3.negation.De.Morgan.conjunction.
 
 Definition types_base_all_delivers_kleene3_convert_from_bool
   : Kleene3.convert.from.bool true = Kleene3.true

@@ -4,8 +4,8 @@
 
 (* [SourceByte] is a byte of the source text, the form a string literal
  * arrives in; [Ascii] is a character of one byte, ASCII below 128 and Latin-1
- * above; [AsciiStr] is a string of [Ascii] characters; [Utf8] is a Unicode
- * character, held as its UTF-8 bytes; [Utf8Str] is a string of [Utf8]
+ * above; [Ascii.String] is a string of [Ascii] characters; [Utf8] is a Unicode
+ * character, held as its UTF-8 bytes; [Utf8.String] is a string of [Utf8]
  * characters.
  *)
 
@@ -26,7 +26,5 @@ From JW Require Export Types.Number.Nat0.
 From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Coding.Text.Ascii.
-From JW Require Export Coding.Text.AsciiStr.
 From JW Require Export Coding.Text.SourceByte.
 From JW Require Export Coding.Text.Utf8.
-From JW Require Export Coding.Text.Utf8Str.

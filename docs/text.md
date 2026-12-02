@@ -11,18 +11,18 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 |:---|:---|:---|
 | `SourceByte` | A byte of the source text, the form a string literal arrives in | -- |
 | `Ascii` | A character of one byte: ASCII below 128, Latin-1 from 128 to 255 | One character: `"A"%ac`, `""""%ac` (a quote) |
-| `AsciiStr` | A string of `Ascii` characters | `"abc"%a`, `""%a` (empty), `"a""b"%a` |
+| `Ascii.String` | A string of `Ascii` characters | `"abc"%a`, `""%a` (empty), `"a""b"%a` |
 | `Utf8` | A Unicode character, held as the one to four bytes UTF-8 spells it with | One character: `"A"%utf8c`, `""""%utf8c` (a quote) |
-| `Utf8Str` | A string of `Utf8` characters | `"abc"%utf8`, `""%utf8` (empty), `"a""b"%utf8` |
+| `Utf8.String` | A string of `Utf8` characters | `"abc"%utf8`, `""%utf8` (empty), `"a""b"%utf8` |
 
-Where one of these types is expected, the key can go: `Ascii.convert.into.byte "z"`, `AsciiStr.length "four"`, `Utf8Str.length "four"`. A quote inside a literal is written twice; a backslash escapes nothing.
+Where one of these types is expected, the key can go: `Ascii.convert.into.byte "z"`, `Ascii.String.length "four"`, `Utf8.String.length "four"`. A quote inside a literal is written twice; a backslash escapes nothing.
 
 ---
 
 ## How a literal is read
 
 1. **Rocq reads the literal as the UTF-8 bytes it is written in.** The plugin behind `String Notation`, loaded by `theories/Types/Literal/Literal.v`, hands them over as a `List SourceByte`: `"ab"` is `x61 :: x62 :: []`, and a character from U+0080 to U+00FF is two bytes, U+00E9 being `xc3 :: xa9 :: []`.
-2. **The type reads the list.** Each type's `convert.from.source_bytes` answers `Some` with the value or `None`, and `None` refuses the file when it is compiled: `""%ac` and `""%utf8c`, `"ab"%ac` and `"ab"%utf8c`, and, for `Ascii` and `AsciiStr`, any character above U+00FF.
+2. **The type reads the list.** Each type's `convert.from.source_bytes` answers `Some` with the value or `None`, and `None` refuses the file when it is compiled: `""%ac` and `""%utf8c`, `"ab"%ac` and `"ab"%utf8c`, and, for `Ascii` and `Ascii.String`, any character above U+00FF.
 3. **A closed value prints back** through `convert.into.source_bytes`, as the same bytes.
 
 The plugin finds each type by the name it is registered under, and every registration sits in the type's own file: `SourceByte` as `core.byte.type`, `List` as `core.list.type`, `Option` as `core.option.type`. It builds terms by constructor position, so `SourceByte` has one constructor per byte value, `x00` to `xff` in code order, and `List.Nil` and `List.Cons` stay its first and second constructors.
@@ -43,17 +43,17 @@ The plugin finds each type by the name it is registered under, and every registr
 
 ---
 
-## AsciiStr
+## Ascii.String
 
-`AsciiStr` wraps a `List Ascii`, the first character first; `AsciiStr.convert.into.list` and `AsciiStr.convert.from.list` cross between the two, with `conversion.list.retraction` and `conversion.list.section`.
+`Ascii.String` wraps a `List Ascii`, the first character first; `Ascii.String.convert.into.list` and `Ascii.String.convert.from.list` cross between the two, with `conversion.list.retraction` and `conversion.list.section`.
 
-- **Operations:** `AsciiStr.empty`, `AsciiStr.concat`, written `(s ++ t)%a`, and `AsciiStr.length`, a `Nat0`: `("ab" ++ "c")%a` is `"abc"%a`.
-- **Laws:** `AsciiStr.concatenation.associativity` and `AsciiStr.concatenation.identity` make `concat` and `empty` a monoid, the instance `AsciiStr_concat_monoid`, and `AsciiStr.length.additivity.over.concatenation` states `length (s ++ t) = length s + length t`.
-- **Reading and printing agree:** `AsciiStr.conversion.source_bytes.section` states `convert.from.source_bytes (convert.into.source_bytes s) = Some s` for every string.
-- **Case applies to every character:** `AsciiStr.to_upper "Hello, World"` is `"HELLO, WORLD"%a`, and `AsciiStr.to_lower` goes the other way; both keep the length and distribute over `++`.
-- **Indexing counts from 0.** `AsciiStr.get s i` is `Some` of the character at position `i` exactly when `i < length s` (`AsciiStr.indexing.specification`), and `None` from there on: `AsciiStr.get "abc" 1%n0` is `Some "b"%ac`.
-- **A substring stops where the string does.** `AsciiStr.substring s start len` takes `len` characters from position `start`, fewer near the end: `AsciiStr.substring "Hello, World" 7%n0 5%n0` is `"World"%a`, and `substring s 0 (length s)` is `s` (`AsciiStr.substring.identity`).
-- **Strings are ordered lexicographically** by their characters' codes, a proper prefix first: `"Apple" < "apple" < "apply"` and `"app" < "apple"`. `AsciiStr.compare` is `List.compare Ascii.compare`, and the instance `AsciiStr.AsciiStr_ordered` carries the order's laws.
+- **Operations:** `Ascii.String.empty`, `Ascii.String.concat`, written `(s ++ t)%a`, and `Ascii.String.length`, a `Nat0`: `("ab" ++ "c")%a` is `"abc"%a`.
+- **Laws:** `Ascii.String.concatenation.associativity` and `Ascii.String.concatenation.identity` make `concat` and `empty` a monoid, the instance `Ascii_String_concat_monoid`, and `Ascii.String.length.additivity.over.concatenation` states `length (s ++ t) = length s + length t`.
+- **Reading and printing agree:** `Ascii.String.conversion.source_bytes.section` states `convert.from.source_bytes (convert.into.source_bytes s) = Some s` for every string.
+- **Case applies to every character:** `Ascii.String.to_upper "Hello, World"` is `"HELLO, WORLD"%a`, and `Ascii.String.to_lower` goes the other way; both keep the length and distribute over `++`.
+- **Indexing counts from 0.** `Ascii.String.get s i` is `Some` of the character at position `i` exactly when `i < length s` (`Ascii.String.indexing.specification`), and `None` from there on: `Ascii.String.get "abc" 1%n0` is `Some "b"%ac`.
+- **A substring stops where the string does.** `Ascii.String.substring s start len` takes `len` characters from position `start`, fewer near the end: `Ascii.String.substring "Hello, World" 7%n0 5%n0` is `"World"%a`, and `substring s 0 (length s)` is `s` (`Ascii.String.substring.identity`).
+- **Strings are ordered lexicographically** by their characters' codes, a proper prefix first: `"Apple" < "apple" < "apply"` and `"app" < "apple"`. `Ascii.String.compare` is `List.compare Ascii.compare`, and the instance `Ascii.String.Ascii_String_ordered` carries the order's laws.
 
 ---
 
@@ -80,17 +80,17 @@ The plugin finds each type by the name it is registered under, and every registr
 
 ---
 
-## Utf8Str
+## Utf8.String
 
-`Utf8Str` wraps a `List Utf8`, the first character first; `Utf8Str.convert.into.list` and `Utf8Str.convert.from.list` cross between the two, with `conversion.list.retraction` and `conversion.list.section`.
+`Utf8.String` wraps a `List Utf8`, the first character first; `Utf8.String.convert.into.list` and `Utf8.String.convert.from.list` cross between the two, with `conversion.list.retraction` and `conversion.list.section`.
 
-- **Operations:** `Utf8Str.empty`, `Utf8Str.concat`, written `(s ++ t)%utf8`, and `Utf8Str.length`, a `Nat0` that counts characters, not bytes: `("ab" ++ "c")%utf8` is `"abc"%utf8`.
-- **Laws:** `Utf8Str.concatenation.associativity` and `Utf8Str.concatenation.identity` make `concat` and `empty` a monoid, the instance `Utf8Str_concat_monoid`, and `Utf8Str.length.additivity.over.concatenation` states `length (s ++ t) = length s + length t`.
-- **The byte conversions:** `Utf8Str.convert.into.bytes` gives each character's bytes in turn, and `Utf8Str.convert.from.bytes` reads a list of bytes as characters, answering `None` when any part of it spells none, a sequence cut short included. The five bytes `C3 A9 E2 82 AC` read as two characters, U+00E9 and U+20AC, of `length` 2. `Utf8Str.conversion.bytes.section` and `Utf8Str.conversion.bytes.injectivity` hold as they do for `Utf8`.
-- **Reading and printing agree:** `Utf8Str.conversion.source_bytes.section` states `convert.from.source_bytes (convert.into.source_bytes s) = Some s` for every string.
-- **Latin-1 joins it to `AsciiStr`.** `Utf8Str.convert.from.ascii_str` and `Utf8Str.convert.into.ascii_str` convert character by character, `Utf8Str.convert.from.ascii_str "ab"%a` being `"ab"%utf8`, with `conversion.ascii.retraction`, `conversion.ascii.inversion` and `conversion.ascii.preservation.length`.
-- **Decimal digits as text.** `Utf8Str.convert.from.decimal` writes `Literal.DEC.Unsigned` as the characters `0` to `9`: `Utf8Str.convert.from.decimal (Bin.convert.into.decimal 1111%b)` is `"15"%utf8`.
-- **Case applies to every character:** `Utf8Str.to_upper "Hello, World"` is `"HELLO, WORLD"%utf8`, and `Utf8Str.to_lower` goes the other way; both keep the length and distribute over `++`.
-- **Indexing counts characters from 0, not bytes.** `Utf8Str.get s i` is `Some` of the character at position `i` exactly when `i < length s` (`Utf8Str.indexing.specification`), and `None` from there on: in the string of `a`, U+20AC and `b`, position 2 is `b`, though `b` is its fifth byte.
-- **A substring counts characters too, and stops where the string does.** `Utf8Str.substring s start len` takes `len` characters from position `start`, fewer near the end: `Utf8Str.substring "Hello, World" 7%n0 5%n0` is `"World"%utf8`, and `substring s 0 (length s)` is `s` (`Utf8Str.substring.identity`).
-- **Strings are ordered lexicographically** by their characters' codes, a proper prefix first: `"Apple" < "apple"` and `"app" < "apple"`. `Utf8Str.compare` is `List.compare Utf8.compare`, and the instance `Utf8Str.Utf8Str_ordered` carries the order's laws.
+- **Operations:** `Utf8.String.empty`, `Utf8.String.concat`, written `(s ++ t)%utf8`, and `Utf8.String.length`, a `Nat0` that counts characters, not bytes: `("ab" ++ "c")%utf8` is `"abc"%utf8`.
+- **Laws:** `Utf8.String.concatenation.associativity` and `Utf8.String.concatenation.identity` make `concat` and `empty` a monoid, the instance `Utf8_String_concat_monoid`, and `Utf8.String.length.additivity.over.concatenation` states `length (s ++ t) = length s + length t`.
+- **The byte conversions:** `Utf8.String.convert.into.bytes` gives each character's bytes in turn, and `Utf8.String.convert.from.bytes` reads a list of bytes as characters, answering `None` when any part of it spells none, a sequence cut short included. The five bytes `C3 A9 E2 82 AC` read as two characters, U+00E9 and U+20AC, of `length` 2. `Utf8.String.conversion.bytes.section` and `Utf8.String.conversion.bytes.injectivity` hold as they do for `Utf8`.
+- **Reading and printing agree:** `Utf8.String.conversion.source_bytes.section` states `convert.from.source_bytes (convert.into.source_bytes s) = Some s` for every string.
+- **Latin-1 joins it to `Ascii.String`.** `Utf8.String.convert.from.ascii_string` and `Utf8.String.convert.into.ascii_string` convert character by character, `Utf8.String.convert.from.ascii_string "ab"%a` being `"ab"%utf8`, with `conversion.ascii.retraction`, `conversion.ascii.inversion` and `conversion.ascii.preservation.length`.
+- **Decimal digits as text.** `Utf8.String.convert.from.decimal` writes `Literal.DEC.Unsigned` as the characters `0` to `9`: `Utf8.String.convert.from.decimal (Bin.convert.into.decimal 1111%b)` is `"15"%utf8`.
+- **Case applies to every character:** `Utf8.String.to_upper "Hello, World"` is `"HELLO, WORLD"%utf8`, and `Utf8.String.to_lower` goes the other way; both keep the length and distribute over `++`.
+- **Indexing counts characters from 0, not bytes.** `Utf8.String.get s i` is `Some` of the character at position `i` exactly when `i < length s` (`Utf8.String.indexing.specification`), and `None` from there on: in the string of `a`, U+20AC and `b`, position 2 is `b`, though `b` is its fifth byte.
+- **A substring counts characters too, and stops where the string does.** `Utf8.String.substring s start len` takes `len` characters from position `start`, fewer near the end: `Utf8.String.substring "Hello, World" 7%n0 5%n0` is `"World"%utf8`, and `substring s 0 (length s)` is `s` (`Utf8.String.substring.identity`).
+- **Strings are ordered lexicographically** by their characters' codes, a proper prefix first: `"Apple" < "apple"` and `"app" < "apple"`. `Utf8.String.compare` is `List.compare Utf8.compare`, and the instance `Utf8.String.Utf8_String_ordered` carries the order's laws.

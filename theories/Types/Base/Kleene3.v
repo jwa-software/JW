@@ -233,9 +233,11 @@ Proof.
   match v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module de_morgan. (* negation.de_morgan *)
+Module De. (* negation.De *)
 
-(* negation.de_morgan.conjunction *)
+Module Morgan. (* negation.De.Morgan *)
+
+(* negation.De.Morgan.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 && v2) = ! v1 || ! v2.
 Proof.
@@ -243,7 +245,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* negation.de_morgan.disjunction *)
+(* negation.De.Morgan.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 && ! v2.
 Proof.
@@ -251,7 +253,9 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End de_morgan. (* negation.de_morgan *)
+End Morgan. (* negation.De.Morgan *)
+
+End De. (* negation.De *)
 
 (* [v1 && ! v1] can only be either [false] or [unknown], and [v2 || ! v2]
  * can only be either [true] or [unknown]; therefore the first is never
