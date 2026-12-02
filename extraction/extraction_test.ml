@@ -148,20 +148,20 @@ let char_of_byte (Byte.Coq_introduction (b7, b6, b5, b4, b3, b2, b1, b0)) =
        [ b7; b6; b5; b4; b3; b2; b1; b0 ])
 ;;
 
-(* An OCaml string as the [Utf8Str] its bytes spell, and back. *)
-let utf8_str s =
+(* An OCaml string as the [Utf8.String] its bytes spell, and back. *)
+let utf8_string s =
   match
-    Utf8Str.Coq_convert.Coq_from.bytes
+    Utf8.String.Coq_convert.Coq_from.bytes
       (Stdlib.List.map byte_of_char (Stdlib.List.of_seq (String.to_seq s)))
   with
   | Some x -> x
   | None -> failwith ("not UTF-8: " ^ s)
 ;;
 
-let string_of_utf8_str s =
+let string_of_utf8_string s =
   String.of_seq
     (Stdlib.List.to_seq
-       (Stdlib.List.map char_of_byte (Utf8Str.Coq_convert.Coq_into.bytes s)))
+       (Stdlib.List.map char_of_byte (Utf8.String.Coq_convert.Coq_into.bytes s)))
 ;;
 
 (* [JW] has a [List] module of its own, which [open JW] puts in front of
@@ -550,30 +550,30 @@ let () =
 
 let json_value =
   Json.Object
-    [ ( utf8_str "a"
+    [ ( utf8_string "a"
       , Json.Array
           [ Json.Null
           ; Json.Boolean true
           ; Json.Number (signed_bin 15, signed_bin (-1))
-          ; Json.String (utf8_str "b")
+          ; Json.String (utf8_string "b")
           ] )
     ]
 ;;
 
 let () =
   check
-    "Json.convert.into.utf8_str"
-    (string_of_utf8_str (Json.Coq_convert.Coq_into.utf8_str json_value)
+    "Json.convert.into.utf8_string"
+    (string_of_utf8_string (Json.Coq_convert.Coq_into.utf8_string json_value)
      = {|{"a":[null,true,15e-1,"b"]}|});
   check
-    "Json.convert.into.utf8_str, escapes"
-    (string_of_utf8_str
-       (Json.Coq_convert.Coq_into.utf8_str (Json.String (utf8_str "a\"b\\c\n")))
+    "Json.convert.into.utf8_string, escapes"
+    (string_of_utf8_string
+       (Json.Coq_convert.Coq_into.utf8_string (Json.String (utf8_string "a\"b\\c\n")))
      = {|"a\"b\\c\n"|});
   check
-    "Json.convert.into.utf8_str, a character past ASCII"
-    (string_of_utf8_str
-       (Json.Coq_convert.Coq_into.utf8_str (Json.String (utf8_str "\xc3\xa9")))
+    "Json.convert.into.utf8_string, a character past ASCII"
+    (string_of_utf8_string
+       (Json.Coq_convert.Coq_into.utf8_string (Json.String (utf8_string "\xc3\xa9")))
      = "\"\xc3\xa9\"");
   check
     "Comparable.equal_to Json.equal_to"
@@ -585,10 +585,10 @@ let () =
     "Json.select"
     (match
        Json.select
-         [ Json.Selector.Name (utf8_str "a"); Json.Selector.Index (nat0 3) ]
+         [ Json.Selector.Name (utf8_string "a"); Json.Selector.Index (nat0 3) ]
          json_value
      with
-     | Some v -> Comparable.equal_to Json.equal_to v (Json.String (utf8_str "b"))
+     | Some v -> Comparable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
      | None -> false);
   check
     "Json.select, no such part"
@@ -599,33 +599,34 @@ let () =
    "b" the later stands, in [Json.member] and in the map of the members. *)
 let () =
   match
-    Json.Coq_convert.Coq_from.utf8_str (utf8_str {|{"b":true,"a":null,"b":false}|})
+    Json.Coq_convert.Coq_from.utf8_string (utf8_string {|{"b":true,"a":null,"b":false}|})
   with
   | Error _ -> check "Json.member, the text read" false
   | Ok j ->
-    check "Json.member" (Json.member (utf8_str "b") j = Some (Json.Boolean false));
-    check "Json.member, absent" (Json.member (utf8_str "c") j = None);
-    check "Json.member, no object" (Json.member (utf8_str "a") Json.Null = None);
+    check "Json.member" (Json.member (utf8_string "b") j = Some (Json.Boolean false));
+    check "Json.member, absent" (Json.member (utf8_string "c") j = None);
+    check "Json.member, no object" (Json.member (utf8_string "a") Json.Null = None);
     (match Json.coq_object j with
      | None -> check "Json.object" false
      | Some l ->
-       let m = Map.Sorted.Coq_convert.Coq_from.list Utf8Str.compare l in
+       let m = Map.Sorted.Coq_convert.Coq_from.list Utf8.String.compare l in
        check
          "Map.Sorted.convert.from.list"
          (Stdlib.List.map
-            (fun (k, _) -> string_of_utf8_str k)
-            (Map.Sorted.Coq_convert.Coq_into.list Utf8Str.compare m)
+            (fun (k, _) -> string_of_utf8_string k)
+            (Map.Sorted.Coq_convert.Coq_into.list Utf8.String.compare m)
           = [ "a"; "b" ]);
        check
          "Map.Sorted.convert.from.list, the later value"
-         (Map.Sorted.find Utf8Str.compare (utf8_str "b") m = Some (Json.Boolean false)))
+         (Map.Sorted.find Utf8.String.compare (utf8_string "b") m
+          = Some (Json.Boolean false)))
 ;;
 
 (* The checks of a reader of JSON text, each named after the reader [name];
-   [Json.convert.from.utf8_str] and [Json.convert.from.utf8_str.fast] answer
+   [Json.convert.from.utf8_string] and [Json.convert.from.utf8_string.fast] answer
    every text alike, so both pass the same ones. *)
 let check_json_reader name read =
-  let parsed s = read (utf8_str s) in
+  let parsed s = read (utf8_string s) in
   let reads s v =
     match parsed s with
     | Ok w -> Comparable.equal_to Json.equal_to w v
@@ -641,13 +642,13 @@ let check_json_reader name read =
     (name ^ ", whitespace")
     (reads " {\t\"a\" :\n[ null , true , 15e-1 , \"b\" ]\r} " json_value);
   check
-    (name ^ " of Json.convert.into.utf8_str")
-    (match read (Json.Coq_convert.Coq_into.utf8_str json_value) with
+    (name ^ " of Json.convert.into.utf8_string")
+    (match read (Json.Coq_convert.Coq_into.utf8_string json_value) with
      | Ok w -> Comparable.equal_to Json.equal_to w json_value
      | Error _ -> false);
   check
     (name ^ ", a surrogate pair")
-    (reads ({|"\uD83D|} ^ {|\uDE00"|}) (Json.String (utf8_str "\xf0\x9f\x98\x80")));
+    (reads ({|"\uD83D|} ^ {|\uDE00"|}) (Json.String (utf8_string "\xf0\x9f\x98\x80")));
   check (name ^ ", an empty text") (refused "" = Some (Json.Error.UnexpectedEnd, 0));
   check
     (name ^ ", a trailing comma")
@@ -678,8 +679,8 @@ let check_json_reader name read =
 ;;
 
 let () =
-  check_json_reader "Json.convert.from.utf8_str" Json.Coq_convert.Coq_from.utf8_str;
+  check_json_reader "Json.convert.from.utf8_string" Json.Coq_convert.Coq_from.utf8_string;
   check_json_reader
-    "Json.convert.from.utf8_str.fast"
-    Json.Coq_convert.Coq_from.Coq_utf8_str.fast
+    "Json.convert.from.utf8_string.fast"
+    Json.Coq_convert.Coq_from.Coq_utf8_string.fast
 ;;

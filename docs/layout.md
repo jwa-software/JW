@@ -64,4 +64,4 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 | `Coding/Machine/Signed/` | The signed integers `I8` to `I64`, each an instance of `Signed` |
 | `Coding/Machine/Unsigned/` | The unsigned integers `U8` to `U64`, each an instance of `Unsigned` |
 | `Coding/Serialization/` | The formats a value is written in as text and read back from: `Json` |
-| `Coding/Text/` | The text types: `SourceByte`, the byte a string literal arrives in, `Ascii` and `AsciiStr`, `Utf8` and `Utf8Str` |
+| `Coding/Text/` | The text types: `SourceByte`, the byte a string literal arrives in, `Ascii` and `Ascii.String`, `Utf8` and `Utf8.String` |

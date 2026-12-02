@@ -10,7 +10,6 @@ From JW Require Export Core.All.
  * write down what [Json] takes and returns.
  *)
 From JW Require Export Coding.Text.Utf8.
-From JW Require Export Coding.Text.Utf8Str.
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Collection.List.
 From JW Require Export Types.Collection.Map.

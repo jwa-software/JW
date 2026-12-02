@@ -93,7 +93,5 @@ Extraction "JW.ml"
   JW.Types.Collection.Map.Map
   JW.Coding.Text.SourceByte.SourceByte
   JW.Coding.Text.Ascii.Ascii
-  JW.Coding.Text.AsciiStr.AsciiStr
   JW.Coding.Text.Utf8.Utf8
-  JW.Coding.Text.Utf8Str.Utf8Str
   JW.Coding.Serialization.Json.Json.
