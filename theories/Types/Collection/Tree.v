@@ -181,7 +181,7 @@ Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
-    ipso (Ordered.order.reflexivity Nat0.Zero).
+    ipso (Closure.Reflexive.reflexivity Nat0.Zero).
   - simpl in |- *.
     lemma leftward : height &l <= size &l + size &r.
     {
@@ -190,12 +190,12 @@ Proof.
         leibniz (Nat0.addition.commutativity (size &l) (size &r)) in |- *.
         ipso (Nat0.addition.right.order.extensivity (size &r) (size &l)).
       }
-      ipso (Ordered.order.transitivity (height &l) (size &l) (size &l + size &r) &IHl &summand).
+      ipso (Closure.Reflexive.transitivity (height &l) (size &l) (size &l + size &r) &IHl &summand).
     }
     lemma rightward : height &r <= size &l + size &r.
     {
       let proof summand := Nat0.addition.right.order.extensivity (size &l) (size &r).
-      ipso (Ordered.order.transitivity (height &r) (size &r) (size &l + size &r) &IHr &summand).
+      ipso (Closure.Reflexive.transitivity (height &r) (size &r) (size &l + size &r) &IHr &summand).
     }
     let proof together :=
       Ordered.maximum.universality
@@ -925,7 +925,7 @@ Proof.
       + intro h.
         modus aequans
           (Ordered.comparison.strict.transposition.specification &x &y), &c |- yx.
-        ex (Ordered.order.strict.asymmetry &x &y &h &yx) quodlibet.
+        ex (Order.Partial.Strict.asymmetry &x &y &h &yx) quodlibet.
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
   - simpl in |- *.
@@ -1071,7 +1071,7 @@ Proof.
                 &above
                 |- each.
               let proof ba : &lt &b &a := &each &a &m.
-              ex (Ordered.order.strict.asymmetry &a &b &ab &ba) quodlibet.
+              ex (Order.Partial.Strict.asymmetry &a &b &ab &ba) quodlibet.
     (* [a] is [b]: it is found at this node. *)
     + modus aequans (Ordered.comparison.equality.specification &a &b), &c |- e.
       divide et impera.
@@ -1093,7 +1093,7 @@ Proof.
             &below
             |- each.
           let proof ab : &lt &a &b := &each &a &m.
-          ex (Ordered.order.strict.asymmetry &a &b &ab &ba) quodlibet.
+          ex (Order.Partial.Strict.asymmetry &a &b &ab &ba) quodlibet.
         -- match &h' with | e | m end.
           ++ leibniz &e in &ba.
               ex (Ordered.order.strict.irreflexivity &b &ba) quodlibet.
@@ -1615,7 +1615,7 @@ Proof.
                 intro ba.
                 let proof cb : &lt &c &b := &over &b &m.
                 leibniz &ba in &cb.
-                ex (Ordered.order.strict.asymmetry &a &c &ac &cb) quodlibet.
+                ex (Order.Partial.Strict.asymmetry &a &c &ac &cb) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
       * intro h.
@@ -1672,7 +1672,7 @@ Proof.
             intro ba.
             let proof bc : &lt &b &c := &under &b &m.
             leibniz &ba in &bc.
-            ex (Ordered.order.strict.asymmetry &a &c &bc &ca) quodlibet.
+            ex (Order.Partial.Strict.asymmetry &a &c &bc &ca) quodlibet.
           }
           ipso (conjoin (disjoin &m, _), &differs).
         -- match &h' with | e | m end.
@@ -5184,7 +5184,7 @@ Proof.
                 intro ba.
                 let proof cb : &lt &c &b := &over &b &m.
                 leibniz &ba in &cb.
-                ex (Ordered.order.strict.asymmetry &a &c &ac &cb) quodlibet.
+                ex (Order.Partial.Strict.asymmetry &a &c &ac &cb) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin _, &m)), &differs).
         - intro h.
@@ -5254,7 +5254,7 @@ Proof.
               intro ba.
               let proof bc : &lt &b &c := &under &b &m.
               leibniz &ba in &bc.
-              ex (Ordered.order.strict.asymmetry &a &c &bc &ca) quodlibet.
+              ex (Order.Partial.Strict.asymmetry &a &c &bc &ca) quodlibet.
             }
             ipso (conjoin (disjoin &m, _), &differs).
           + match &h' with | e | m end.

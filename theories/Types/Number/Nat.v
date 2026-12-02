@@ -709,7 +709,7 @@ Qed.
 (* Trichotomy, "cut in three": for any [m] and [n], exactly one of
  * [m < n], [m = n], [n < m] holds. This theorem is the "at
  * least one" half; "at most one" is [order.strict.irreflexivity] with
- * [Ordered.order.strict.asymmetry].
+ * [Order.Partial.Strict.asymmetry].
  *)
 (* order.strict.trichotomy *)
 Theorem trichotomy

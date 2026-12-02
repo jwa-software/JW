@@ -3508,7 +3508,7 @@ Theorem specification
 Proof.
   intros start stop i.
   simpl range in |- *.
-  match (Ordered.order.totality start stop) with | below | above end.
+  match (Closure.Reflexive.totality start stop) with | below | above end.
   - let proof reach := Nat0.subtraction.saturating.specification below.
     divide et impera.
     + intro h.
@@ -3573,11 +3573,11 @@ Proof.
       ex f quodlibet.
     + intro c.
       match c with | low high end.
-      let proof reached := Ordered.order.transitivity stop start i above low.
+      let proof reached := Closure.Reflexive.transitivity stop start i above low.
       match reached with | e | lt end.
       * leibniz e in high.
         ipso (Nat0.order.strict.irreflexivity i high).
-      * ipso (Ordered.order.strict.asymmetry i stop high lt).
+      * ipso (Order.Partial.Strict.asymmetry i stop high lt).
 Qed.
 
 End membership. (* range.membership *)

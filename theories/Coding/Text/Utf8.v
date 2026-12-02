@@ -1078,8 +1078,8 @@ Proof.
       match &s with | _ high end.
       match &t with | low _ end.
       let proof b :=
-        Ordered.order.transitivity
-          (compare := compare) (lt := LessThan)
+        Closure.Reflexive.transitivity
+          (R := LessThan)
           (Utf8.OneByte 0x61%byte I) &c (Utf8.OneByte 0x5a%byte I) &low &high.
       let proof r :=
         Ordered.order.reflection
