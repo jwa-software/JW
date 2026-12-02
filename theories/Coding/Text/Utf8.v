@@ -23,9 +23,9 @@ Local Unset Elimination Schemes.
 
 Module Utf8. (* Utf8 *)
 
-(* The ctors below take only bytes that spell a character, so the checks
- * they assert come first. Each follows a rule of the grammar of UTF-8 in
- * RFC 3629, section 4, written below as the bits of each byte, most
+(* The constructors below take only bytes that spell a character, so the
+ * checks they assert come first. Each follows a rule of the grammar of UTF-8
+ * in RFC 3629, section 4, written below as the bits of each byte, most
  * significant first, with x for a bit of the character's code.
  *)
 
@@ -121,8 +121,8 @@ Definition is_four_bytes := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
 
 (* A Unicode character, U+0000 to U+10FFFF without the surrogates U+D800 to
  * U+DFFF, held as the one to four bytes UTF-8 spells it with, first byte
- * first. Each ctor carries the proof that its bytes spell a character, so no
- * other value can be built.
+ * first. Each constructor carries the proof that its bytes spell a character,
+ * so no other value can be built.
  *)
 Inductive T : Type :=
   | OneByte    : forall (x : Byte), Assert (is_one_byte x) -> T
@@ -415,9 +415,7 @@ Module conversion. (* conversion *)
 
 Module bytes. (* conversion.bytes *)
 
-(* [convert.from.bytes (convert.into.bytes c) = Some c]: [convert.into.bytes] is a section of
- * [convert.from.bytes], so a character's bytes read back as that character.
- *)
+(* A character's bytes read back as that character. *)
 (* conversion.bytes.section *)
 Theorem section : forall (c : Utf8), convert.from.bytes (convert.into.bytes c) = Some c.
 Proof.
@@ -436,9 +434,7 @@ Proof.
       (Assert.guarding.evaluation (is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p).
 Qed.
 
-(* [convert.from.bytes l = Some c] only for [l = convert.into.bytes c]: the bytes a character
- * reads from are its own.
- *)
+(* The only bytes that read as a character are its own. *)
 (* conversion.bytes.inversion *)
 Theorem inversion
   : forall (l : List Byte) (c : Utf8), convert.from.bytes l = Some c -> convert.into.bytes c = l.
@@ -496,10 +492,7 @@ End bytes. (* conversion.bytes *)
 
 Module source_bytes. (* conversion.source_bytes *)
 
-(* [convert.from.source_bytes (convert.into.source_bytes c) = Some c]: [convert.into.source_bytes] is a
- * section of [convert.from.source_bytes], so every character prints as a literal
- * that reads back.
- *)
+(* Every character prints as a literal that reads back. *)
 (* conversion.source_bytes.section *)
 Theorem section : forall (c : Utf8), convert.from.source_bytes (convert.into.source_bytes c) = Some c.
 Proof.
@@ -513,9 +506,7 @@ End source_bytes. (* conversion.source_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
-(* [convert.into.ascii (convert.from.ascii a) = Some a]: [convert.into.ascii] is a retraction of
- * [convert.from.ascii], so every [Ascii] character comes back from its [Utf8] form.
- *)
+(* Every [Ascii] character comes back from its [Utf8] form. *)
 (* conversion.ascii.retraction *)
 Theorem retraction : forall (a : Ascii), convert.into.ascii (convert.from.ascii a) = Some a.
 Proof.
@@ -529,16 +520,17 @@ Proof.
     quod idem est.
 Qed.
 
-(* [convert.into.ascii c = Some a] only for [c = convert.from.ascii a]: the [Utf8] characters
- * that read as [Ascii] are those [convert.from.ascii] gives.
+(* The [Utf8] characters that read as [Ascii] are those [convert.from.ascii]
+ * gives.
  *)
 (* conversion.ascii.inversion *)
 Theorem inversion
   : forall (c : Utf8) (a : Ascii), convert.into.ascii c = Some a -> convert.from.ascii a = c.
 Proof.
   intros c a h.
-  (* Both sides are [None] where [convert.into.ascii] answers [None], so one chain of
-   * steps closes every case of the bits [convert.into.ascii] and the proof in [c] read.
+  (* Both sides are [None] where [convert.into.ascii] answers [None], so one
+   * chain of steps closes every case of the bits [convert.into.ascii] and the
+   * proof in [c] read.
    *)
   lemma agreement
     : Option.map convert.from.ascii (convert.into.ascii &c) = Option.map (fun (_ : Ascii) . &c) (convert.into.ascii &c).
@@ -652,10 +644,9 @@ End ascii. (* conversion.ascii *)
 
 Module code. (* conversion.code *)
 
-(* [encode (code c) = convert.into.bytes c]: a character's code is written back as its
- * own bytes, UTF-8 spelling each code one way. Each bit a ctor's proof fixes
- * is settled first, the case its proof refutes closed at once, so that only
- * the bits left free are split together.
+(* A character's code is written back as its own bytes: UTF-8 spells each
+ * code one way. The bits a constructor's proof fixes are settled first and
+ * the cases it refutes closed at once, so that only the free bits are split.
  *)
 (* conversion.code.encoding *)
 Theorem encoding : forall (c : Utf8), encode (code c) = convert.into.bytes c.
@@ -743,10 +734,9 @@ Proof.
       quod idem est.
 Qed.
 
-(* [decode (encode u) = u] whenever [encode] writes any byte: a code below
- * 2^21 is read back from its bytes. The bits of [u] are split from the most
- * significant down, and each case [encode] has already decided is closed at
- * once, the code read back or no byte written.
+(* A code below 2^21 is read back from its bytes. The bits of [u] are split
+ * from the most significant down, and each case [encode] has already decided
+ * is closed at once: the code read back, or no byte written.
  *)
 (* conversion.code.decoding *)
 Theorem decoding : forall (u : U32), ~ (encode u = []) -> decode (encode u) = u.
@@ -821,9 +811,7 @@ Proof.
     ipso &all.
 Qed.
 
-(* [convert.from.code (code c) = Some c]: [code] is a section of [convert.from.code], so
- * every character comes back from its code.
- *)
+(* Every character comes back from its code. *)
 (* conversion.code.section *)
 Theorem section : forall (c : Utf8), convert.from.code (code c) = Some c.
 Proof.
@@ -833,9 +821,7 @@ Proof.
   ipso (conversion.bytes.section &c).
 Qed.
 
-(* [convert.from.code u = Some c] only for [u = code c]: the character a code reads
- * as has that code.
- *)
+(* The character a code reads as has that code. *)
 (* conversion.code.inversion *)
 Theorem inversion
   : forall (u : U32) (c : Utf8), convert.from.code u = Some c -> code c = u.
@@ -1148,7 +1134,9 @@ Proof.
     quod idem est.
 Qed.
 
-(* Turning a character lower case first changes nothing [to_upper] makes of it. *)
+(* Turning a character lower case first changes nothing [to_upper] makes of
+ * it.
+ *)
 (* uppercasing.absorption *)
 Theorem absorption : forall (c : Utf8), to_upper (to_lower c) = to_upper c.
 Proof.
@@ -1234,7 +1222,9 @@ Proof.
     quod idem est.
 Qed.
 
-(* Turning a character upper case first changes nothing [to_lower] makes of it. *)
+(* Turning a character upper case first changes nothing [to_lower] makes of
+ * it.
+ *)
 (* lowercasing.absorption *)
 Theorem absorption : forall (c : Utf8), to_lower (to_upper c) = to_lower c.
 Proof.
@@ -1290,12 +1280,6 @@ Export (notations) Utf8.
 String Notation Utf8.T Utf8.convert.from.source_bytes Utf8.convert.into.source_bytes
   : jw_utf8_scope.
 
-(* Where a [Utf8] is expected, a literal reads in this scope without its
- * [%utf8c].
- *)
 Bind Scope jw_utf8_scope with Utf8.T.
 
-(* Declared inside [Module Utf8], whose proofs use it; an instance declared
- * there is dropped at the module's [End], so it is announced again here.
- *)
 Existing Instance Utf8.Utf8_ordered.

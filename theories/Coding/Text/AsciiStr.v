@@ -66,7 +66,9 @@ Definition list := fun (s : AsciiStr) .
   | AsciiStr.introduction l => l
   end.
 
-(* The UTF-8 bytes of [s], each character's bytes by [Ascii.convert.into.source_bytes]. *)
+(* The UTF-8 bytes of [s], each character's bytes by
+ * [Ascii.convert.into.source_bytes].
+ *)
 (* [AsciiStr -> List SourceByte] *)
 Definition source_bytes := fun (s : AsciiStr) .
   List.fold_right
@@ -96,7 +98,6 @@ Definition empty := AsciiStr.introduction [].
 Definition concat := fun (s : AsciiStr) (t : AsciiStr) .
   AsciiStr.introduction (convert.into.list s ++ convert.into.list t).
 
-(* [only parsing] keeps goals printing the operation by name. *)
 Notation "s ++ t" := (concat s t) (only parsing)
   : jw_ascii_str_scope.
 
@@ -181,11 +182,8 @@ Module conversion. (* conversion *)
 
 Module list. (* conversion.list *)
 
-(* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [convert.into.list] is:
- *
- *   retraction   convert.into.list (convert.from.list l) = l   convert.into.list is a retraction of convert.from.list
- *   section      convert.from.list (convert.into.list s) = s   convert.into.list is a section of convert.from.list
+(* Each law is named by what [convert.into.list] is: [retraction] when it
+ * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
 (* conversion.list.retraction *)
 Theorem retraction : forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
@@ -257,10 +255,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* [convert.from.source_bytes (convert.into.source_bytes s) = Some s]: [convert.into.source_bytes] is a
- * section of [convert.from.source_bytes], so every string prints as a literal that
- * reads back.
- *)
+(* Every string prints as a literal that reads back. *)
 (* conversion.source_bytes.section *)
 Theorem section : forall (s : AsciiStr), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
 Proof.
@@ -585,9 +580,6 @@ End AsciiStr. (* AsciiStr *)
 
 Abbreviation AsciiStr := AsciiStr.T.
 
-(* Makes [++] usable in every file that imports this one, as [(s ++ t)%a] or
- * under an opened [jw_ascii_str_scope].
- *)
 Export (notations) AsciiStr.
 
 (* A string is written as a string literal under its key, ["abc"%a], and a
@@ -596,14 +588,8 @@ Export (notations) AsciiStr.
 String Notation AsciiStr.T AsciiStr.convert.from.source_bytes AsciiStr.convert.into.source_bytes
   : jw_ascii_str_scope.
 
-(* Where an [AsciiStr] is expected, a literal reads in this scope without its
- * [%a].
- *)
 Bind Scope jw_ascii_str_scope with AsciiStr.T.
 
-(* Declared inside [Module AsciiStr]; an instance declared there is dropped
- * at the module's [End], so it is announced again here.
- *)
 Existing Instance AsciiStr.AsciiStr_ordered.
 
 Instance AsciiStr_concat_monoid

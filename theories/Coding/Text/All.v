@@ -11,12 +11,8 @@
 
 From JW Require Export Core.All.
 
-(* An umbrella exports every type the interfaces under it name: [Byte] for
- * the conversions to and from bytes, [List] and [Option] for those to and
- * from a string literal and a list of characters, [Nat0] for a length,
- * [U8] and [U32] for a character's code, [Comparison] for a comparison, [Bool]
- * for a character class, [Assert] for the proof a [Utf8] character carries
- * and [Ordered] for the instance an order is.
+(* The types the text types name, so that a client can write down what they
+ * take and return.
  *)
 From JW Require Export Coding.Machine.Byte.
 From JW Require Export Coding.Machine.Unsigned.U32.
