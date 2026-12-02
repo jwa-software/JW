@@ -5,33 +5,35 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Algebra
 
-`JW.Algebra` holds ten classes. Each one names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
+`JW.Algebra` holds twelve classes. Each one names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
 
 | Class | Holds | Adds the law |
 |:---|:---|:---|
-| `Semigroup op` | -- | `associativity` |
+| `Magma op` | -- | -- |
+| `Semigroup op` | `Magma op` | `associativity` |
 | `Monoid op e` | `Semigroup op` | `identity` |
 | `Group op e inv` | `Monoid op e` | `inverse` |
 | `Commutative op` | -- | `commutativity` |
 | `Idempotent op` | -- | `idempotence` |
-| `AbelianMonoid op e` | `Monoid op e` and `Commutative op` | -- |
-| `AbelianGroup op e inv` | `Group op e inv` and `Commutative op` | -- |
+| `Monoid.Abelian op e` | `Monoid op e` and `Commutative op` | -- |
+| `Group.Abelian op e inv` | `Group op e inv` and `Commutative op` | -- |
 | `Cancellative op` | -- | `cancellativity` |
-| `Semiring add zero mul one` | `AbelianMonoid add zero` and `Monoid mul one` | `distributivity`, `annihilation` |
-| `Ring add zero negate mul one` | `AbelianGroup add zero negate` and `Monoid mul one` | `distributivity` |
+| `Ring.Semi add zero mul one` | `Monoid.Abelian add zero` and `Monoid mul one` | `distributivity`, `annihilation` |
+| `Ring.Semi.Idempotent add zero mul one` | `Ring.Semi add zero mul one` and `Idempotent add` | -- |
+| `Ring add zero negate mul one` | `Group.Abelian add zero negate` and `Monoid mul one` | `distributivity` |
 
 - **A class is about an operation, not about a type.** `Monoid Nat0.add Nat0.Zero` and `Monoid Nat0.mul Nat.One` are two instances on the one type `Nat0`.
 - **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Monoid.identity`, `Group.inverse`.
 - **A class gives the laws of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semigroup.associativity` are found without being asked for.
 
-`From JW Require Import Algebra.All` brings the ten classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
+`From JW Require Import Algebra.All` brings the twelve classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
 
 ---
 
 ## Semigroup
 
 - **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
-- **The class.** `Semigroup op` has one field, `Semigroup.associativity`: `op (op x y) z = op x (op y z)`.
+- **The class.** `Semigroup op` has one law, `Semigroup.associativity`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, the class below it, which states no law: an `op : A -> A -> A` is closed on `A` by its type, so every operation is a magma, through the instance `Operation_magma`, and a `Semigroup` instance never gives that field by hand.
 - **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well.
 - **In a proof.** `Semigroup.associativity x y z` is that equation for the operation of the goal.
 - **Laws.** `Semigroup.reassociation w x y z` regroups four operands around the middle two: `op (op w x) (op y z) = op w (op (op x y) z)`.
@@ -67,7 +69,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
   - **The inverse is unique.** `Group.inversion.uniqueness.left` turns `op x y = e` into `x = inv y`, and `Group.inversion.uniqueness.right` into `y = inv x`. `Group.inversion.symmetry x y`: `op x y = e <-> op y x = e`, so an inverse from one side is one from both.
   - **Inverting.** `Group.inversion.involution x`: `inv (inv x) = x`. `Group.inversion.identity`: `inv e = e`. `Group.inversion.injectivity` turns `inv x = inv y` into `x = y`. `Group.inversion.triviality x`: `inv x = e <-> x = e`.
   - **The inverse of a product reverses its factors.** `Group.inversion.reversal x y`: `inv (op x y) = op (inv y) (inv x)`. Putting on socks and then shoes is undone by taking off the shoes first.
-- **What it does not say.** That the operands change places; that is `AbelianGroup`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
+- **What it does not say.** That the operands change places; that is `Group.Abelian`. Nor anything of a second operation: `*` on `Integer` is a monoid, `Integer_mul_monoid`, and no group, since no `Integer` multiplied by `2` gives `1`.
 
 ---
 
@@ -77,7 +79,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **The class.** `Commutative op` has one field, `Commutative.commutativity`: `op x y = op y x`.
 - **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; and the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`.
 - **In a proof.** `Commutative.commutativity x y` is that equation for the operation of the goal.
-- **Laws.** Each one asks for a `Semigroup op` instance as well, which every `AbelianMonoid` and `AbelianGroup` gives.
+- **Laws.** Each one asks for a `Semigroup op` instance as well, which every `Monoid.Abelian` and `Group.Abelian` gives.
   - `Commutative.left.commutativity x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
   - `Commutative.right.commutativity x y z`: `op (op x y) z = op (op x z) y`.
   - `Commutative.interchange w x y z`: `op (op w x) (op y z) = op (op w y) (op x z)`, the medial law: `(1 + 2) + (3 + 4)` and `(1 + 3) + (2 + 4)` are both `10`.
@@ -95,14 +97,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ---
 
-## AbelianMonoid and AbelianGroup
+## Monoid.Abelian and Group.Abelian
 
 - **The problem.** To reorder a sum of several numbers, a proof regroups and swaps, so it needs associativity and commutativity together. "Abelian" is the name for a monoid or a group whose operands change places.
-- **The class.** `AbelianMonoid op e` holds `Monoid op e` and `Commutative op`, and `AbelianGroup op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
+- **The class.** `Monoid.Abelian op e` holds `Monoid op e` and `Commutative op`, and `Group.Abelian op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
 - **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`.
-- **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `AbelianGroup_abelian_monoid` gives an `AbelianMonoid op e` from every `AbelianGroup op e inv`.
-- **Laws.** `AbelianGroup.inversion.homomorphism x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
-- **What it does not say.** That a second operation exists; that is `Semiring` and `Ring`.
+- **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `AbelianGroup_abelian_monoid` gives an `Monoid.Abelian op e` from every `Group.Abelian op e inv`.
+- **Laws.** `Group.Abelian.inversion.homomorphism x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
+- **What it does not say.** That a second operation exists; that is `Ring.Semi` and `Ring`.
 
 ---
 
@@ -116,17 +118,18 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ---
 
-## Semiring
+## Ring.Semi
 
 - **The problem.** Arithmetic has two operations that work together: `2 * (3 + 4)` and `2 * 3 + 2 * 4` are both `14`, and `0 * 5` is `0`. Neither fact is about `+` alone or about `*` alone.
-- **The class.** `Semiring add zero mul one` holds `AbelianMonoid add zero` and `Monoid mul one`. It adds `Semiring.distributivity`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Semiring.annihilation`, `mul zero x = zero /\ mul x zero = zero`.
+- **The class.** `Ring.Semi add zero mul one` holds `Monoid.Abelian add zero` and `Monoid mul one`. It adds `Ring.Semi.distributivity`, `mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)`, and `Ring.Semi.annihilation`, `mul zero x = zero /\ mul x zero = zero`.
 - **Instances.** `Nat0_semiring` and `Bin0_semiring`, the two number types that start at `0`, and `Bool_or_and_semiring`, with `||` as its sum and `&&` as its product. `Bool` has a second semiring through `Bool_ring`, whose sum is `^^`.
-- **In a proof.** `Semiring.distributivity x y z` and `Semiring.annihilation x`. `Monoid.identity` serves both operations: the goal decides whether it is `0 + n = n` or `1 * n = n`.
-- **Laws.** `Semiring.expansion w x y z` multiplies out a product of two sums: `mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))`, so `(1 + 2) * (3 + 4)` is `3 + 4 + 6 + 8`, which is `21`.
-- **Homomorphisms.** `Semiring.Homomorphism add zero mul one add' zero' mul' one' f` says that `f` carries one semiring's operations to another's. Its two fields are `Semiring.Homomorphism.additivity`, `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`, and `Semiring.Homomorphism.multiplicativity`, the same for `mul` and `one`. Like `Commutative`, it names the operations only, and it holds no `Semiring` of either side. `Semiring.Homomorphism.identity` makes `fun x . x` one, and `Semiring.Homomorphism.composition` makes `fun x . g (f x)` one when `f` and `g` are. The library declares no instance of it: a homomorphism is stated where it is proved.
-- **Positive semirings.** `Semiring.Positive add zero mul one` holds a `Semiring add zero mul one` and adds two fields: `Semiring.Positive.conicality`, `add x y = zero -> x = zero /\ y = zero`, and `Semiring.Positive.integrality`, `mul x y = zero -> x = zero \/ y = zero`. A sum is `0` only when both terms are, a product only when a factor is. The instances are `Nat0_positive_semiring`, `Bin0_positive_semiring` and `Bool_or_and_positive_semiring`, each from two laws of its type, such as `Nat0.addition.conicality` and `Nat0.multiplication.integrality`. No ring is positive unless it is trivial, since `add x (negate x)` is `zero` for every `x`.
+- **In a proof.** `Ring.Semi.distributivity x y z` and `Ring.Semi.annihilation x`. `Monoid.identity` serves both operations: the goal decides whether it is `0 + n = n` or `1 * n = n`.
+- **Laws.** `Ring.Semi.expansion w x y z` multiplies out a product of two sums: `mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))`, so `(1 + 2) * (3 + 4)` is `3 + 4 + 6 + 8`, which is `21`.
+- **Homomorphisms.** `Ring.Semi.Homomorphism add zero mul one add' zero' mul' one' f` says that `f` carries one semiring's operations to another's. Its two fields are `Ring.Semi.Homomorphism.additivity`, `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`, and `Ring.Semi.Homomorphism.multiplicativity`, the same for `mul` and `one`. Like `Commutative`, it names the operations only, and it holds no `Ring.Semi` of either side. `Ring.Semi.Homomorphism.identity` makes `fun x . x` one, and `Ring.Semi.Homomorphism.composition` makes `fun x . g (f x)` one when `f` and `g` are. The library declares no instance of it: a homomorphism is stated where it is proved.
+- **Positive semirings.** `Ring.Semi.Positive add zero mul one` holds a `Ring.Semi add zero mul one` and adds two fields: `Ring.Semi.Positive.conicality`, `add x y = zero -> x = zero /\ y = zero`, and `Ring.Semi.Positive.integrality`, `mul x y = zero -> x = zero \/ y = zero`. A sum is `0` only when both terms are, a product only when a factor is. The instances are `Nat0_positive_semiring`, `Bin0_positive_semiring` and `Bool_or_and_positive_semiring`, each from two laws of its type, such as `Nat0.addition.conicality` and `Nat0.multiplication.integrality`. No ring is positive unless it is trivial, since `add x (negate x)` is `zero` for every `x`.
+- **Idempotent semirings.** `Ring.Semi.Idempotent add zero mul one` holds a `Ring.Semi add zero mul one` and an `Idempotent add`: `add x x = x`. `min` with `+`, `max` with `*`, and `||` with `&&` are such semirings; the instance is `Bool_or_and_idempotent_semiring`. No ring is one unless it is trivial: an inverse `y` of `x` under `add` gives `x = add x (add x y) = add x y = zero`.
 - **Support.** Whether a value is `zero` is in `Types.Derived.Support`, not here, since the answer is a `Bool`. The constants are arguments, and the test of equality comes from a `Comparable` instance:
-  - `Support.test zero x` is `true` when `x` is not `zero`. `Support.test.reflection` and `Support.test.refutation` state it both ways. `Support.test.homomorphism`: in a positive semiring with `one <> zero`, `Support.test zero` is a `Semiring.Homomorphism` into `Bool.or false Bool.and true`.
+  - `Support.test zero x` is `true` when `x` is not `zero`. `Support.test.reflection` and `Support.test.refutation` state it both ways. `Support.test.homomorphism`: in a positive semiring with `one <> zero`, `Support.test zero` is a `Ring.Semi.Homomorphism` into `Bool.or false Bool.and true`.
   - `Support.iverson zero one b` is `one` for `true` and `zero` for `false`. `Support.indicator zero one x` is `one` where `x` is not `zero` and `zero` where it is, and `Support.complement.indicator` the other way round: `Support.indicator 0 1 7` is `1`.
   - A map whose values lie in a semiring is read through `Map.Annotated`, in [Collections](collections.md): its sums, pushforward and convolution, with the laws that tie them to `plus` and `times`.
   - In every semiring: `Support.indicator.specification`, `indicator x = zero <-> x = zero`; `Support.indicator.idempotence`, `indicator (indicator x) = indicator x /\ mul (indicator x) (indicator x) = indicator x`; and `Support.indicator.complementarity`, the indicator and its complement add to `one` and multiply to `zero`.
@@ -137,9 +140,9 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ## Ring
 
 - **The problem.** With negative numbers, every sum can be undone, and the two operations still work together: `Integer` adds, negates and multiplies.
-- **The class.** `Ring add zero negate mul one` holds `AbelianGroup add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Semiring.distributivity`.
+- **The class.** `Ring add zero negate mul one` holds `Group.Abelian add zero negate` and `Monoid mul one`, and adds `Ring.distributivity`, the same two equations as `Ring.Semi.distributivity`.
 - **Instances.** `Integer_ring`, `Rational_ring` and `SignedBin_ring`. `U8_ring` and the other fixed-width integers, whose arithmetic wraps: `(200 + 100)%u8` is `44`. `Bool_ring`, `Bit_ring` and `Byte_ring`, with `xor` as the sum and `and` as the product.
-- **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Semiring add zero mul one` from every `Ring`, so the laws of `Semiring` hold in every ring.
+- **In a proof.** `Ring.distributivity x y z`, and the fields of the classes held: `Group.inverse`, `Commutative.commutativity` for the sum, `Monoid.identity` for both operations. The instance `Ring_semiring` gives a `Ring.Semi add zero mul one` from every `Ring`, so the laws of `Ring.Semi` hold in every ring.
 - **Laws.**
   - **Zero annihilates.** `Ring.annihilation x`: `mul zero x = zero /\ mul x zero = zero`. A ring does not assume it: `0 * x` is `(0 + 0) * x`, which is `0 * x + 0 * x`, and the only value equal to twice itself is `0`.
   - **Negation passes through a product.** `Ring.multiplication.left.negation x y`: `mul (negate x) y = negate (mul x y)`, and `Ring.multiplication.right.negation x y`: `mul x (negate y) = negate (mul x y)`. `Ring.multiplication.negation.double x y`: `mul (negate x) (negate y) = mul x y`, so `-2 * -3` is `6`; `Ring.multiplication.negation.identity`: `mul (negate one) (negate one) = one`.

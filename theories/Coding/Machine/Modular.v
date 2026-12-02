@@ -3,8 +3,8 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Witness.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Witness.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 

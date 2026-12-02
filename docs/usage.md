@@ -30,7 +30,7 @@ In a dune project whose `dune-project` declares `(using rocq 0.11)`, list `Ltac2
   JW
   JW.Dialect
   JW.Core
-  JW.Tactics
+  JW.Tactic
   JW.Algebra
   JW.Relation
   JW.Types

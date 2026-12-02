@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
@@ -11,7 +10,7 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
-From JW Require Import Tactics.Modus.
+From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
@@ -896,9 +895,9 @@ Instance Byte_xor_group
    ; Group.inverse := Byte.sejunction.inverse |}.
 
 Instance Byte_xor_abelian_group
-  : AbelianGroup Byte.xor Byte.Zero (fun (x : Byte) . x) :=
-  {| AbelianGroup.group := Byte_xor_group
-   ; AbelianGroup.commutative := Byte_xor_commutative |}.
+  : Group.Abelian Byte.xor Byte.Zero (fun (x : Byte) . x) :=
+  {| Group.Abelian.group := Byte_xor_group
+   ; Group.Abelian.commutative := Byte_xor_commutative |}.
 
 Instance Byte_ring
   : Ring Byte.xor Byte.Zero (fun (x : Byte) . x) Byte.and (Byte.flip Byte.Zero) :=

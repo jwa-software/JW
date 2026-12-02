@@ -3,6 +3,7 @@
  *)
 
 From JW Require Import Algebra.Cancellative.
+From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 
@@ -113,8 +114,24 @@ Qed.
 
 End inverse. (* inverse *)
 
+Module Abelian. (* Monoid.Abelian *)
+
+Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
+  { monoid
+    :: Monoid op identity
+  ; commutative
+    :: Commutative op }.
+
+Abbreviation Abelian := T.
+
+End Abelian. (* Monoid.Abelian *)
+
+Abbreviation Abelian := Abelian.T.
+
 End Monoid. (* Monoid *)
 
 Abbreviation Monoid := Monoid.T.
 
 #[export] Existing Instance Monoid.semigroup.
+#[export] Existing Instance Monoid.Abelian.monoid.
+#[export] Existing Instance Monoid.Abelian.commutative.

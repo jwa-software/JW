@@ -9,10 +9,10 @@
 (* [Require Export], not a plain [Require]: a tactic notation reaches a file
  * that requires this one only through [Import].
  *)
-From JW Require Export Tactics.DeMorgan.
-From JW Require Export Tactics.DoubleNegation.
-From JW Require Export Tactics.Equation.
-From JW Require Export Tactics.Join.
-From JW Require Export Tactics.Modus.
-From JW Require Export Tactics.Syllogism.
-From JW Require Export Tactics.Witness.
+From JW Require Export Tactic.DeMorgan.
+From JW Require Export Tactic.DoubleNegation.
+From JW Require Export Tactic.Equation.
+From JW Require Export Tactic.Join.
+From JW Require Export Tactic.Modus.
+From JW Require Export Tactic.Syllogism.
+From JW Require Export Tactic.Witness.

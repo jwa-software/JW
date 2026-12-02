@@ -3,7 +3,7 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactics.Modus.
+From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Literal.DEC.
 From JW Require Import Types.Typeclass.Comparable.

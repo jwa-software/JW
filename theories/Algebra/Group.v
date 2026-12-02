@@ -3,6 +3,7 @@
  *)
 
 From JW Require Import Algebra.Cancellative.
+From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
@@ -263,14 +264,55 @@ Qed.
 
 End solution. (* solution *)
 
+Module Abelian. (* Group.Abelian *)
+
+Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :=
+  { group
+    :: Group op identity inverse
+  ; commutative
+    :: Commutative op }.
+
+Abbreviation Abelian := T.
+
+Module inversion. (* inversion *)
+
+(* inversion.homomorphism *)
+Theorem homomorphism
+  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Abelian op e inv}
+      (x : A) (y : A),
+      inv (op x y) = op (inv x) (inv y).
+Proof.
+  intros A op e inv G x y.
+  leibniz
+    (Group.inversion.reversal &x &y),
+    (Commutative.commutativity (&inv &y) (&inv &x))
+    in |- *.
+  quod idem est.
+Qed.
+
+End inversion. (* inversion *)
+
+End Abelian. (* Group.Abelian *)
+
+Abbreviation Abelian := Abelian.T.
+
 End Group. (* Group *)
 
 Abbreviation Group := Group.T.
 
 #[export] Existing Instance Group.monoid.
+#[export] Existing Instance Group.Abelian.group.
+#[export] Existing Instance Group.Abelian.commutative.
 
 Instance Group_cancellative
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group op e inv -> Cancellative op :=
   fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
     ({| Cancellative.cancellativity := Group.cancellativity |}).
+
+Instance AbelianGroup_abelian_monoid
+  : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
+      Group.Abelian op e inv -> Monoid.Abelian op e :=
+  fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .
+    ({| Monoid.Abelian.monoid      := Group.monoid
+      ; Monoid.Abelian.commutative := Group.Abelian.commutative |}).

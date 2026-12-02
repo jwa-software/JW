@@ -296,7 +296,7 @@ Reserved Notation "a 'does_not_belong_to' l"
 
 (* The syllogisms written as terms, so that one may stand where its
  * conclusion is wanted and nest inside another. Their meanings belong to
- * [Tactics.Syllogism], beside the tactics that carry the same names; only
+ * [Tactic.Syllogism], beside the tactics that carry the same names; only
  * the levels are fixed here, as every other level is.
  *)
 Reserved Notation "'hs' Hab , Hbc"
@@ -307,7 +307,7 @@ Reserved Notation "'barbara' Hmp , Hsm"
   (at level 10, Hmp at next level, Hsm at next level).
 
 (* The modi written as terms, for the same reason and at the same level.
- * Their meanings belong to [Tactics.Modus].
+ * Their meanings belong to [Tactic.Modus].
  *)
 Reserved Notation "'modus' 'ponens' H1 , H2"
   (at level 10, H1 at next level, H2 at next level).
@@ -325,7 +325,7 @@ Reserved Notation "'modus' 'aequans' H1 , H2"
   (at level 10, H1 at next level, H2 at next level).
 
 (* Double negation written as terms, for the same reason and at the same
- * level. Their meanings belong to [Tactics.DoubleNegation].
+ * level. Their meanings belong to [Tactic.DoubleNegation].
  *)
 Reserved Notation "'dni' H"
   (at level 10, H at next level).
@@ -333,14 +333,14 @@ Reserved Notation "'dne' H"
   (at level 10, H at next level).
 
 (* De Morgan written as a term, for the same reason and at the same level.
- * Its meaning belongs to [Tactics.DeMorgan].
+ * Its meaning belongs to [Tactic.DeMorgan].
  *)
 Reserved Notation "'de' 'morgan' H"
   (at level 10, H at next level).
 
 (* The reflexivity, the symmetry, the transitivity and the congruence of [=]
  * written as terms, for the same reason and at the same level. Their meanings
- * belong to [Tactics.Equation].
+ * belong to [Tactic.Equation].
  *)
 Reserved Notation "'refl' X"
   (at level 10, X at next level).
@@ -353,7 +353,7 @@ Reserved Notation "'congru' F , H"
 
 (* The introduction of each junction written as a term, at the same level.
  * Their meanings belong beside each connective in [Core.Deduction], and the
- * tactics of the same names to [Tactics.Join]. [_] marks the side of a
+ * tactics of the same names to [Tactic.Join]. [_] marks the side of a
  * disjunction that comes from the expected type.
  *)
 Reserved Notation "'conjoin' A , B"

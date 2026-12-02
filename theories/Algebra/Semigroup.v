@@ -2,12 +2,15 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Algebra.Magma.
 From JW Require Import Core.All.
 
 Module Semigroup. (* Semigroup *)
 
 Class T {A : Type} (op : A -> A -> A) : Prop :=
-  { associativity
+  { magma
+    :: Magma op
+  ; associativity
     : forall (x : A) (y : A) (z : A), op (op x y) z = op x (op y z) }.
 
 Abbreviation Semigroup := T.
@@ -28,3 +31,5 @@ Qed.
 End Semigroup. (* Semigroup *)
 
 Abbreviation Semigroup := Semigroup.T.
+
+#[export] Existing Instance Semigroup.magma.

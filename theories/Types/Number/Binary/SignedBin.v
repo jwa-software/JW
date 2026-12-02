@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
@@ -14,9 +13,9 @@ From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.WF.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
-From JW Require Import Tactics.Witness.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
@@ -2135,9 +2134,9 @@ Instance SignedBin_add_group
    ; Group.inverse := SignedBin.addition.inverse |}.
 
 Instance SignedBin_add_abelian_group
-  : AbelianGroup SignedBin.add SignedBin.Zero SignedBin.negate :=
-  {| AbelianGroup.group       := SignedBin_add_group
-   ; AbelianGroup.commutative := SignedBin_add_commutative |}.
+  : Group.Abelian SignedBin.add SignedBin.Zero SignedBin.negate :=
+  {| Group.Abelian.group       := SignedBin_add_group
+   ; Group.Abelian.commutative := SignedBin_add_commutative |}.
 
 Instance SignedBin_mul_monoid
   : Monoid SignedBin.mul Bin.One :=

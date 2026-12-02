@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
@@ -14,9 +13,9 @@ From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.WF.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
-From JW Require Import Tactics.Witness.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
@@ -2595,9 +2594,9 @@ Instance Integer_add_group
    ; Group.inverse := Integer.addition.inverse |}.
 
 Instance Integer_add_abelian_group
-  : AbelianGroup Integer.add Integer.Zero Integer.negate :=
-  {| AbelianGroup.group       := Integer_add_group
-   ; AbelianGroup.commutative := Integer_add_commutative |}.
+  : Group.Abelian Integer.add Integer.Zero Integer.negate :=
+  {| Group.Abelian.group       := Integer_add_group
+   ; Group.Abelian.commutative := Integer_add_commutative |}.
 
 Instance Integer_ring
   : Ring Integer.add Integer.Zero Integer.negate Integer.mul

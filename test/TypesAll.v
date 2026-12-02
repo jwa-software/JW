@@ -682,28 +682,28 @@ Definition types_all_delivers_semiring
   : forall (n : Nat0),
       Nat0.mul Nat0.Zero n = Nat0.Zero
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
-  := Semiring.annihilation.
+  := Ring.Semi.annihilation.
 
 Definition types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Semiring.distributivity.
+  := Ring.Semi.distributivity.
 
 Definition types_all_delivers_nat0_positive_semiring
   : forall (m : Nat0) (n : Nat0),
       Nat0.add m n = Nat0.Zero -> m = Nat0.Zero /\ n = Nat0.Zero
-  := Semiring.Positive.conicality.
+  := Ring.Semi.Positive.conicality.
 
 Definition types_all_delivers_bin0_positive_semiring
   : forall (m : Bin0) (n : Bin0),
       Bin0.mul m n = Bin0.Zero -> m = Bin0.Zero \/ n = Bin0.Zero
-  := Semiring.Positive.integrality.
+  := Ring.Semi.Positive.integrality.
 
 Definition types_all_delivers_bool_or_and_positive_semiring
   : forall (b1 : Bool) (b2 : Bool),
       Bool.or b1 b2 = false -> b1 = false /\ b2 = false
-  := Semiring.Positive.conicality.
+  := Ring.Semi.Positive.conicality.
 
 Definition types_all_delivers_ordered_min_idempotent
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
@@ -880,7 +880,7 @@ Definition types_all_delivers_support_test_refutation
 
 Definition types_all_delivers_support_test_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero)
-    -> Semiring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
+    -> Ring.Semi.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
          Bool.or false Bool.and true (Support.test Nat0.Zero)
   := Support.test.homomorphism.
 
@@ -933,7 +933,7 @@ Definition types_all_delivers_semiring_from_ring
   : forall (x : Integer),
       Integer.mul Integer.Zero x = Integer.Zero
       /\ Integer.mul x Integer.Zero = Integer.Zero
-  := Semiring.annihilation.
+  := Ring.Semi.annihilation.
 
 Definition types_all_delivers_ring_negation
   : forall (x : Integer) (y : Integer),

@@ -2,15 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
-From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Semiring.
 From JW Require Import Core.All.
 
 Local Unset Elimination Schemes.
@@ -503,9 +500,9 @@ Instance Bool_xor_group
    ; Group.inverse := Bool.sejunction.inverse |}.
 
 Instance Bool_xor_abelian_group
-  : AbelianGroup Bool.xor false (fun (b : Bool) . b) :=
-  {| AbelianGroup.group       := Bool_xor_group
-   ; AbelianGroup.commutative := Bool_xor_commutative |}.
+  : Group.Abelian Bool.xor false (fun (b : Bool) . b) :=
+  {| Group.Abelian.group       := Bool_xor_group
+   ; Group.Abelian.commutative := Bool_xor_commutative |}.
 
 Instance Bool_ring
   : Ring Bool.xor false (fun (b : Bool) . b) Bool.and true :=
@@ -517,16 +514,21 @@ Instance Bool_ring
  * product [and].
  *)
 Instance Bool_or_and_semiring
-  : Semiring Bool.or false Bool.and true :=
-  {| Semiring.abelian_monoid :=
-      {| AbelianMonoid.monoid      := Bool_or_monoid
-       ; AbelianMonoid.commutative := Bool_or_commutative |}
-   ; Semiring.monoid         := Bool_and_monoid
-   ; Semiring.distributivity := Bool.conjunction.distributivity.over.disjunction
-   ; Semiring.annihilation   := Bool.conjunction.annihilation |}.
+  : Ring.Semi Bool.or false Bool.and true :=
+  {| Ring.Semi.abelian_monoid :=
+      {| Monoid.Abelian.monoid      := Bool_or_monoid
+       ; Monoid.Abelian.commutative := Bool_or_commutative |}
+   ; Ring.Semi.monoid         := Bool_and_monoid
+   ; Ring.Semi.distributivity := Bool.conjunction.distributivity.over.disjunction
+   ; Ring.Semi.annihilation   := Bool.conjunction.annihilation |}.
 
 Instance Bool_or_and_positive_semiring
-  : Semiring.Positive Bool.or false Bool.and true :=
-  {| Semiring.Positive.semiring    := Bool_or_and_semiring
-   ; Semiring.Positive.conicality  := Bool.disjunction.conicality
-   ; Semiring.Positive.integrality := Bool.conjunction.integrality |}.
+  : Ring.Semi.Positive Bool.or false Bool.and true :=
+  {| Ring.Semi.Positive.semiring    := Bool_or_and_semiring
+   ; Ring.Semi.Positive.conicality  := Bool.disjunction.conicality
+   ; Ring.Semi.Positive.integrality := Bool.conjunction.integrality |}.
+
+Instance Bool_or_and_idempotent_semiring
+  : Ring.Semi.Idempotent Bool.or false Bool.and true :=
+  {| Ring.Semi.Idempotent.semiring   := Bool_or_and_semiring
+   ; Ring.Semi.Idempotent.idempotent := Bool_or_idempotent |}.

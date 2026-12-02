@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
@@ -13,8 +12,8 @@ From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
@@ -1327,9 +1326,9 @@ Instance U8_add_group
    ; Group.inverse := U8.addition.inverse |}.
 
 Instance U8_add_abelian_group
-  : AbelianGroup U8.add U8.Zero U8.negate :=
-  {| AbelianGroup.group := U8_add_group
-   ; AbelianGroup.commutative := U8_add_commutative |}.
+  : Group.Abelian U8.add U8.Zero U8.negate :=
+  {| Group.Abelian.group := U8_add_group
+   ; Group.Abelian.commutative := U8_add_commutative |}.
 
 Instance U8_ring
   : Ring U8.add U8.Zero U8.negate U8.mul U8.One :=
