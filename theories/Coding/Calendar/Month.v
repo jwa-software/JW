@@ -7,8 +7,8 @@ From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
@@ -35,17 +35,17 @@ Inductive T : Type :=
 Abbreviation Month := T.
 
 (* A month's place is written in decimal. *)
-Local Open Scope jw_bin_decimal_scope.
+Local Open Scope jw_nat_fast_decimal_scope.
 
-(* [Bin] *)
-Definition months_in_year : Bin := 12.
+(* [Nat.Fast] *)
+Definition months_in_year : Nat.Fast := 12.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
 (* The month's place in the year, [January] being 1. *)
-(* [Month -> Bin] *)
+(* [Month -> Nat.Fast] *)
 Definition b := fun (m : Month) .
   match m with
   | January   =>  1
@@ -85,8 +85,8 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The month at a place in the year, [None] past 12. *)
-(* [Bin -> Option Month] *)
-Definition b := fun (n : Bin) .
+(* [Nat.Fast -> Option Month] *)
+Definition b := fun (n : Nat.Fast) .
   match n with
   |  1 => Some January
   |  2 => Some February
@@ -165,7 +165,7 @@ Definition prev := fun (m : Month) .
 (* The order of the year, read off the months' places. *)
 (* [Month -> Month -> Comparison] *)
 Definition compare := fun (m1 : Month) (m2 : Month) .
-  Bin.compare (convert.into.b m1) (convert.into.b m2).
+  Nat.Fast.compare (convert.into.b m1) (convert.into.b m2).
 
 (* [Month -> Month -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -190,7 +190,7 @@ Abbreviation max := (Ordered.max compare).
 
 (* [Month -> Month -> Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .
-  (convert.into.b m1 < convert.into.b m2)%b.
+  (convert.into.b m1 < convert.into.b m2)%nat_fast.
 
 Module conversion. (* conversion *)
 
@@ -211,7 +211,7 @@ Qed.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (m : Month), convert.from.b n = Some m <-> convert.into.b m = n.
+  : forall (n : Nat.Fast) (m : Month), convert.from.b n = Some m <-> convert.into.b m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -487,7 +487,7 @@ Theorem transitivity
 Proof.
   intros m1 m2 m3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Bin.order.strict.transitivity &h1 &h2).
+  ipso (Nat.Fast.order.strict.transitivity &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -504,7 +504,7 @@ Theorem specification
 Proof.
   intros m1 m2.
   simpl compare, LessThan in |- *.
-  let proof s := Bin.comparison.specification (convert.into.b &m1) (convert.into.b &m2).
+  let proof s := Nat.Fast.comparison.specification (convert.into.b &m1) (convert.into.b &m2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -521,7 +521,7 @@ Theorem antisymmetry
 Proof.
   intros m1 m2.
   simpl compare in |- *.
-  ipso (Bin.comparison.antisymmetry (convert.into.b &m1) (convert.into.b &m2)).
+  ipso (Nat.Fast.comparison.antisymmetry (convert.into.b &m1) (convert.into.b &m2)).
 Qed.
 
 End comparison. (* comparison *)

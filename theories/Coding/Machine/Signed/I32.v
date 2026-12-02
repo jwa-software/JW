@@ -20,7 +20,6 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Integer.
@@ -28,6 +27,8 @@ From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
+
+Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
@@ -46,8 +47,8 @@ Inductive T : Type :=
 Abbreviation I32 := T.
 
 (* The number of values, 4294967296 (2^32), the arithmetic wrapping modulo it. *)
-(* [Bin] *)
-Definition modulus := 100000000000000000000000000000000%b.
+(* [Nat.Fast] *)
+Definition modulus := 100000000000000000000000000000000%nat_fast.
 
 (* The bits read as a number in base two, the most significant first, from 0
  * to 4294967295. The arithmetic is proved through this value, and
@@ -436,12 +437,12 @@ Definition w32 := fun (w : Word.W32) .
 (* The bit pattern of [p] modulo 4294967296, its bits appended from the most
  * significant.
  *)
-(* [Bin -> I32] *)
-Fixpoint b (p : Bin) : I32 :=
+(* [Nat.Fast -> I32] *)
+Fixpoint b (p : Nat.Fast) : I32 :=
   match p with
-  | Bin.Unity   => One
-  | (p' :: 0)%b => append_bit 0 (b p')
-  | (p' :: 1)%b => append_bit 1 (b p')
+  | Nat.Fast.Unity   => One
+  | (p' :: 0)%nat_fast => append_bit 0 (b p')
+  | (p' :: 1)%nat_fast => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> I32] *)
@@ -452,7 +453,7 @@ Definition b0 := fun (n : Bin0) .
   end.
 
 (* [Nat -> I32] *)
-Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
+Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
 
 (* [Nat0 -> I32] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
@@ -1061,12 +1062,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%nat_fast = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1087,7 +1088,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%nat_fast = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1106,7 +1107,7 @@ Proof.
           (Bit.convert.into.b0 1) modulus)
         in |- *.
       simpl in |- *.
-      simpl Bin.add in |- *.
+      simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
 Qed.
@@ -1349,7 +1350,7 @@ Proof.
   lemma base : (Bit.convert.into.b0 0 < 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.Unity.
+    exists Nat.Fast.Unity.
     simpl in |- *.
     quod idem est.
   }
@@ -1785,7 +1786,7 @@ Proof.
     {
       simpl SignedBin.add in |- *.
       simpl in |- *.
-      simpl Bin.add in |- *.
+      simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
     }
@@ -1801,7 +1802,7 @@ Proof.
     lemma ten : (10 = 1 + 1)%b0.
     {
       simpl in |- *.
-      simpl Bin.add in |- *.
+      simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
     }
@@ -1947,7 +1948,7 @@ Proof.
 Qed.
 
 (* conversion.signed_bin.negative *)
-Lemma negative : forall (p : Bin), convert.from.b_signed (SignedBin.Negative p) = - convert.from.b p.
+Lemma negative : forall (p : Nat.Fast), convert.from.b_signed (SignedBin.Negative p) = - convert.from.b p.
 Proof.
   intros p.
   simpl convert.from.b_signed in |- *.
@@ -1973,7 +1974,7 @@ Module boundedness. (* conversion.boundedness *)
 
 (* conversion.boundedness.positive *)
 Theorem positive
-  : forall (x : I32) (p : Bin),
+  : forall (x : I32) (p : Nat.Fast),
       convert.into.b_signed x = SignedBin.Positive p -> (p < 10000000000000000000000000000000)%b0.
 Proof.
   intros x p e.
@@ -2018,7 +2019,7 @@ Qed.
 
 (* conversion.boundedness.negative *)
 Theorem negative
-  : forall (x : I32) (p : Bin),
+  : forall (x : I32) (p : Nat.Fast),
       convert.into.b_signed x = SignedBin.Negative p -> (p <= 10000000000000000000000000000000)%b0.
 Proof.
   intros x p e.
@@ -2064,7 +2065,7 @@ Proof.
               = modulus)%b0.
         {
           simpl modulus, Bin0.add in |- *.
-          simpl Bin.add in |- *.
+          simpl Nat.Fast.add in |- *.
           simpl in |- *.
           quod idem est.
         }
@@ -2091,9 +2092,9 @@ Proof.
   lemma half : (10000000000000000000000000000000 < modulus)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists 10000000000000000000000000000000%b.
+    exists 10000000000000000000000000000000%nat_fast.
     simpl modulus, Bin0.add in |- *.
-    simpl Bin.add in |- *.
+    simpl Nat.Fast.add in |- *.
     simpl in |- *.
     quod idem est.
   }
@@ -2128,7 +2129,7 @@ Qed.
 
 (* conversion.retraction.negative *)
 Theorem negative
-  : forall (p : Bin),
+  : forall (p : Nat.Fast),
       (p <= 10000000000000000000000000000000)%b0
       -> convert.into.b_signed (convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
 Proof.
@@ -2137,9 +2138,9 @@ Proof.
   lemma half : (10000000000000000000000000000000 < modulus)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists 10000000000000000000000000000000%b.
+    exists 10000000000000000000000000000000%nat_fast.
     simpl modulus, Bin0.add in |- *.
-    simpl Bin.add in |- *.
+    simpl Nat.Fast.add in |- *.
     simpl in |- *.
     quod idem est.
   }
@@ -2220,7 +2221,7 @@ Proof.
         = modulus)%b0.
   {
     simpl modulus, Bin0.add in |- *.
-    simpl Bin.add in |- *.
+    simpl Nat.Fast.add in |- *.
     simpl in |- *.
     quod idem est.
   }
@@ -2258,7 +2259,7 @@ Module division. (* conversion.division *)
 
 (* conversion.division.positive *)
 Theorem positive
-  : forall (x : I32) (y : I32) (d : Bin),
+  : forall (x : I32) (y : I32) (d : Nat.Fast),
       convert.into.b_signed y = SignedBin.Positive d -> Option.map convert.into.b_signed (x /. y)%i32 = Some (x /. d)%b_signed.
 Proof.
   intros x y d e.
@@ -2267,7 +2268,7 @@ Proof.
     lemma nothing : (0 < 10000000000000000000000000000000)%b0.
     {
       simpl Bin0.LessThan in |- *.
-      exists 10000000000000000000000000000000%b.
+      exists 10000000000000000000000000000000%nat_fast.
       simpl Bin0.add in |- *.
       quod idem est.
     }
@@ -2312,9 +2313,9 @@ Qed.
 
 (* conversion.division.negative *)
 Theorem negative
-  : forall (x : I32) (y : I32) (d : Bin),
+  : forall (x : I32) (y : I32) (d : Nat.Fast),
       convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.Unity)
+      -> ~ (convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Nat.Fast.Unity)
       -> Option.map convert.into.b_signed (x /. y)%i32 = Some (SignedBin.negate (x /. d)%b_signed).
 Proof.
   intros x y d e h.
@@ -2323,7 +2324,7 @@ Proof.
     lemma nothing : (0 < 10000000000000000000000000000000)%b0.
     {
       simpl Bin0.LessThan in |- *.
-      exists 10000000000000000000000000000000%b.
+      exists 10000000000000000000000000000000%nat_fast.
       simpl Bin0.add in |- *.
       quod idem est.
     }
@@ -2347,22 +2348,22 @@ Proof.
               (&h
                 (conjoin
                   (refl (-10000000000000000000000000000000)%b_signed),
-                  (refl Bin.Unity)))
+                  (refl Nat.Fast.Unity)))
               quodlibet.
-          + lemma differ : ~ ((&d' :: 0)%b = Bin.Unity).
+          + lemma differ : ~ ((&d' :: 0)%nat_fast = Nat.Fast.Unity).
             {
               intro k.
               ex &k quodlibet.
             }
             leibniz <- &same in |- *.
-            ipso (Bin0.division.quotient.strict.boundedness &p (&d' :: 0)%b &differ).
-          + lemma differ : ~ ((&d' :: 1)%b = Bin.Unity).
+            ipso (Bin0.division.quotient.strict.boundedness &p (&d' :: 0)%nat_fast &differ).
+          + lemma differ : ~ ((&d' :: 1)%nat_fast = Nat.Fast.Unity).
             {
               intro k.
               ex &k quodlibet.
             }
             leibniz <- &same in |- *.
-            ipso (Bin0.division.quotient.strict.boundedness &p (&d' :: 1)%b &differ).
+            ipso (Bin0.division.quotient.strict.boundedness &p (&d' :: 1)%nat_fast &differ).
         - ipso
             (Closure.Reflexive.left.absorption
               (Bin0.division.quotient.boundedness p &d) &smaller).
@@ -2460,9 +2461,9 @@ Definition sub_with_overflow := sub_with_overflow.
 Definition compare := compare.
 Definition mul := mul.
 Definition mul_with_overflow := mul_with_overflow.
-Definition half := 10000000000000000000000000000000%b.
+Definition half := 10000000000000000000000000000000%nat_fast.
 Definition modulus := modulus.
-Definition beyond := 110000000000000000000000000000000%b.
+Definition beyond := 110000000000000000000000000000000%nat_fast.
 
 Module order. (* Width.order *)
 
@@ -2683,7 +2684,7 @@ Qed.
 Theorem positivity : (0 < convert.into.b_signed Max)%b_signed.
 Proof.
   simpl SignedBin.LessThan in |- *.
-  exists 1111111111111111111111111111111%b.
+  exists 1111111111111111111111111111111%nat_fast.
   ipso (refl (convert.into.b_signed Max)).
 Qed.
 

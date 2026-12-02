@@ -13,8 +13,8 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
@@ -27,10 +27,10 @@ Module IsoWeekDate. (* IsoWeekDate *)
 
 (* Numbers are written in decimal, as in [Date]. *)
 Local Open Scope jw_bin0_scope.
-Local Open Scope jw_bin_decimal_scope.
+Local Open Scope jw_nat_fast_decimal_scope.
 
-Abbreviation Year := Bin (only parsing).
-Abbreviation Week := Bin (only parsing).
+Abbreviation Year := Nat.Fast (only parsing).
+Abbreviation Week := Nat.Fast (only parsing).
 Abbreviation Days := Bin0 (only parsing).
 
 (* The constructor takes only a week that its year has, so the checks it
@@ -52,9 +52,9 @@ Definition week_one_start := fun (y : Year) .
 (* The weeks from the start of week 1 of [y] to that of [y + 1]. *)
 (* [Year -> Bin0] *)
 Definition weeks_in_year := fun (y : Year) .
-  Bin0.saturating_sub (week_one_start (y + 1)%b) (week_one_start y) /. Weekday.days_in_week.
+  Bin0.saturating_sub (week_one_start (y + 1)%nat_fast) (week_one_start y) /. Weekday.days_in_week.
 
-(* A week is a [Bin], never 0, so the only check is the number of weeks of
+(* A week is a [Nat.Fast], never 0, so the only check is the number of weeks of
  * its year.
  *)
 (* [Year -> Week -> Bool] *)
@@ -137,11 +137,11 @@ Qed.
 (* january.succession *)
 Theorem succession
   : forall (y : Year),
-      Date.day_number (january_4th (y + 1)%b) = Date.day_number (january_4th y) + Date.days_in_year y.
+      Date.day_number (january_4th (y + 1)%nat_fast) = Date.day_number (january_4th y) + Date.days_in_year y.
 Proof.
   intro y.
   leibniz
-    (january.decomposition (y + 1)%b),
+    (january.decomposition (y + 1)%nat_fast),
     (january.decomposition &y),
     (Date.year.succession &y)
     in |- *.
@@ -274,12 +274,12 @@ Module length. (* year.length *)
  *)
 (* year.length.quotient *)
 Lemma quotient
-  : forall (y : Year) (w : Bin0) (s : Bin0) {r : Bin0} {l : Bin},
+  : forall (y : Year) (w : Bin0) (s : Bin0) {r : Bin0} {l : Nat.Fast},
       Date.day_number (january_4th y) %. Weekday.days_in_week = r
       -> Date.days_in_year y = l
       -> w * Weekday.days_in_week + s = r + l
       -> s < Weekday.days_in_week
-      -> Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
+      -> Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
         = Date.day_number (january_4th y) /. Weekday.days_in_week + w.
 Proof.
   intros y w s r l remainder length counted below.
@@ -288,7 +288,7 @@ Proof.
   leibniz &remainder in &e.
   let q := Date.day_number (january_4th y) /. Weekday.days_in_week in &e |- *.
   lemma whole
-    : (&q + w) * Weekday.days_in_week + s = Date.day_number (january_4th (y + 1)%b).
+    : (&q + w) * Weekday.days_in_week + s = Date.day_number (january_4th (y + 1)%nat_fast).
   {
     leibniz (january.succession &y), &length in |- *.
     leibniz <- &e in |- *.
@@ -303,7 +303,7 @@ Proof.
     quod idem est.
   }
   match (Bin0.division.uniqueness
-          (Date.day_number (january_4th (&y + 1)%b)) Weekday.days_in_week (&q + &w) &s
+          (Date.day_number (january_4th (&y + 1)%nat_fast)) Weekday.days_in_week (&q + &w) &s
           (conjoin &whole, &below))
     with | quotient _ end.
   ipso &quotient.
@@ -315,7 +315,7 @@ Qed.
 (* year.length.count *)
 Lemma count
   : forall (y : Year) (w : Bin0),
-      Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
+      Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
       = Date.day_number (january_4th y) /. Weekday.days_in_week + w
       -> weeks_in_year y = w.
 Proof.
@@ -326,7 +326,7 @@ Proof.
     ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   simpl weeks_in_year in |- *.
-  leibniz (start.decomposition (&y + 1)%b), (start.decomposition &y), &h in |- *.
+  leibniz (start.decomposition (&y + 1)%nat_fast), (start.decomposition &y), &h in |- *.
   let q := Date.day_number (january_4th y) /. Weekday.days_in_week in |- *.
   match (Bin0.multiplication.distributivity.over.addition Weekday.days_in_week &q &w)
     with | _ distributed end.
@@ -350,9 +350,9 @@ Qed.
 (* year.length.tabulation *)
 Lemma tabulation
   : forall (y : Year),
-      Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
+      Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
       = Date.day_number (january_4th y) /. Weekday.days_in_week + 52
-      \/ Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
+      \/ Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
         = Date.day_number (january_4th y) /. Weekday.days_in_week + 53.
 Proof.
   intro y.
@@ -625,7 +625,7 @@ Qed.
 (* year.length.carry *)
 Theorem carry
   : forall (y : Year),
-      Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
+      Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
       = Date.day_number (january_4th y) /. Weekday.days_in_week + weeks_in_year y.
 Proof.
   intro y.
@@ -644,11 +644,11 @@ End length. (* year.length *)
 (* year.succession *)
 Theorem succession
   : forall (y : Year),
-      week_one_start (y + 1)%b = week_one_start y + weeks_in_year y * Weekday.days_in_week.
+      week_one_start (y + 1)%nat_fast = week_one_start y + weeks_in_year y * Weekday.days_in_week.
 Proof.
   intro y.
   leibniz
-    (start.decomposition (&y + 1)%b), (start.decomposition &y), (year.length.carry &y)
+    (start.decomposition (&y + 1)%nat_fast), (start.decomposition &y), (year.length.carry &y)
     in |- *.
   match (Bin0.multiplication.distributivity.over.addition
           Weekday.days_in_week
@@ -672,7 +672,7 @@ Theorem boundedness
         Date.year
           (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)) in
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
-      /\ k < Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week.
+      /\ k < Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week.
 Proof.
   intros k y.
   lemma thursday : Weekday.convert.into.b0 Weekday.Thursday = 3.
@@ -722,7 +722,7 @@ Proof.
         : &k * Weekday.days_in_week + 3 + 3 < &k * Weekday.days_in_week + Weekday.days_in_week.
       {
         simpl Bin0.LessThan in |- *.
-        exists Bin.Unity.
+        exists Nat.Fast.Unity.
         leibniz
           (Bin0.addition.associativity (&k * Weekday.days_in_week + 3) 3 1),
           (Bin0.addition.associativity (&k * Weekday.days_in_week) 3 (3 + 1))
@@ -739,11 +739,11 @@ Proof.
   -
     let proof s :=
       Bin0.order.succession
-        (&k * Weekday.days_in_week + 3) (Date.days_before_year (&y + 1)%b) &high.
+        (&k * Weekday.days_in_week + 3) (Date.days_before_year (&y + 1)%nat_fast) &high.
     let proof u := Bin0.addition.order.monotonicity 3 _ _ &s.
     leibniz
       (Bin0.addition.commutativity 3 (&k * Weekday.days_in_week + 3 + 1)),
-      (Bin0.addition.commutativity 3 (Date.days_before_year (&y + 1)%b))
+      (Bin0.addition.commutativity 3 (Date.days_before_year (&y + 1)%nat_fast))
       in &u.
     lemma level
       : &k * Weekday.days_in_week + 3 + 1 + 3 = (&k + 1) * Weekday.days_in_week.
@@ -755,16 +755,16 @@ Proof.
         in |- *.
       ipso (Identity.reflexivity (&k * Weekday.days_in_week + Weekday.days_in_week)).
     }
-    leibniz &level, <- (january.decomposition (&y + 1)%b) in &u.
+    leibniz &level, <- (january.decomposition (&y + 1)%nat_fast) in &u.
     let proof q :=
       modus aequans
         (Bin0.division.characterization
-          (&k + 1) (Date.day_number (january_4th (&y + 1)%b)) Weekday.days_in_week),
+          (&k + 1) (Date.day_number (january_4th (&y + 1)%nat_fast)) Weekday.days_in_week),
         &u.
     lemma step : &k < &k + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.Unity.
+      exists Nat.Fast.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &q).
@@ -777,10 +777,10 @@ Qed.
 Theorem location
   : forall (y : Year) (k : Bin0),
       Date.day_number (january_4th y) /. Weekday.days_in_week <= k
-      -> k < Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week
+      -> k < Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
       -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
         /\ k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
-            < Date.days_before_year (y + 1)%b.
+            < Date.days_before_year (y + 1)%nat_fast.
 Proof.
   intros y k lower upper.
   lemma thursday : Weekday.convert.into.b0 Weekday.Thursday = 3.
@@ -865,9 +865,9 @@ Proof.
     let proof t :=
       modus aequans
         (Bin0.division.characterization
-          (&k + 1) (Date.day_number (january_4th (&y + 1)%b)) Weekday.days_in_week),
+          (&k + 1) (Date.day_number (january_4th (&y + 1)%nat_fast)) Weekday.days_in_week),
         &s.
-    leibniz (january.decomposition (&y + 1)%b), (&whole &k) in &t.
+    leibniz (january.decomposition (&y + 1)%nat_fast), (&whole &k) in &t.
     lemma level
       : &k * Weekday.days_in_week + Weekday.days_in_week
         = &k * Weekday.days_in_week + 3 + 1 + 3.
@@ -881,13 +881,13 @@ Proof.
     leibniz &level in &t.
     leibniz
       (Bin0.addition.commutativity (&k * Weekday.days_in_week + 3 + 1) 3),
-      (Bin0.addition.commutativity (Date.days_before_year (&y + 1)%b) 3)
+      (Bin0.addition.commutativity (Date.days_before_year (&y + 1)%nat_fast) 3)
       in &t.
     let proof c := Bin0.addition.order.cancellation 3 _ _ &t.
     lemma step : &k * Weekday.days_in_week + 3 < &k * Weekday.days_in_week + 3 + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.Unity.
+      exists Nat.Fast.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &c).
@@ -1124,7 +1124,7 @@ Proof.
   leibniz <- &spread in &quotient, &remainder.
   lemma next
     : Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1 + 1
-      <= Date.day_number (january_4th (y + 1)%b) /. Weekday.days_in_week.
+      <= Date.day_number (january_4th (y + 1)%nat_fast) /. Weekday.days_in_week.
   {
     leibniz (year.length.carry &y) in |- *.
     leibniz
@@ -1140,7 +1140,7 @@ Proof.
       < Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1 + 1.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.Unity.
+    exists Nat.Fast.Unity.
     quod idem est.
   }
   let proof upper := Closure.Reflexive.right.absorption &step &next.

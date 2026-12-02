@@ -9,9 +9,9 @@ From JW Require Import Tactic.Modus.
 From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
+From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Ordered.
 
 (* What a signed fixed-width integer in two's complement provides: its
@@ -57,9 +57,9 @@ Parameter Inline sub_with_overflow : T -> T -> Product Bit T.
 Parameter Inline compare : T -> T -> Comparison.
 Parameter Inline mul : T -> T -> T.
 Parameter Inline mul_with_overflow : T -> T -> Product Bit T.
-Parameter Inline half : Bin.
-Parameter Inline modulus : Bin.
-Parameter Inline beyond : Bin.
+Parameter Inline half : Nat.Fast.
+Parameter Inline modulus : Nat.Fast.
+Parameter Inline beyond : Nat.Fast.
 
 Module order. (* order *)
 
@@ -117,11 +117,11 @@ End backward. (* conversion.backward *)
 Module boundedness. (* conversion.boundedness *)
 
 Parameter positive
-  : forall (x : T) (p : Bin),
+  : forall (x : T) (p : Nat.Fast),
       convert.into.b_signed x = SignedBin.Positive p
       -> (Bin0.Positive p < Bin0.Positive half)%b0.
 Parameter negative
-  : forall (x : T) (p : Bin),
+  : forall (x : T) (p : Nat.Fast),
       convert.into.b_signed x = SignedBin.Negative p
       -> (Bin0.Positive p <= Bin0.Positive half)%b0.
 
@@ -134,7 +134,7 @@ Parameter nonnegative
       (n < Bin0.Positive half)%b0
       -> convert.into.b_signed (convert.from.b_signed (SignedBin.convert.from.b0 n)) = SignedBin.convert.from.b0 n.
 Parameter negative
-  : forall (p : Bin),
+  : forall (p : Nat.Fast),
       (Bin0.Positive p <= Bin0.Positive half)%b0
       -> convert.into.b_signed (convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p.
 
@@ -681,7 +681,7 @@ Proof.
     ipso &right_inverse.
   }
   lemma positive
-    : forall (p : Bin),
+    : forall (p : Nat.Fast),
         W.convert.from.b_signed (SignedBin.Positive p) = W.convert.from.b0 (Bin0.Positive p).
   {
     intro p.
@@ -696,7 +696,7 @@ Proof.
     ipso (refl (W.convert.from.b0 (Bin0.Positive &p))).
   }
   lemma negative
-    : forall (p : Bin),
+    : forall (p : Nat.Fast),
         W.convert.from.b_signed (SignedBin.Negative p) = - W.convert.from.b0 (Bin0.Positive p).
   {
     intro p.
@@ -727,8 +727,8 @@ Proof.
     ipso &i.
   }
   lemma product
-    : forall (p : Bin) (q : Bin),
-        W.convert.from.b0 (Bin0.Positive (p * q)%b)
+    : forall (p : Nat.Fast) (q : Nat.Fast),
+        W.convert.from.b0 (Bin0.Positive (p * q)%nat_fast)
         = W.convert.from.b0 (Bin0.Positive p)
           * W.convert.from.b0 (Bin0.Positive q).
   {
@@ -739,8 +739,8 @@ Proof.
   - match &b with | q | | q end.
     + let proof e
         : W.convert.from.b_signed (SignedBin.Negative &p * SignedBin.Negative &q)%b_signed
-          = W.convert.from.b0 (Bin0.Positive (&p * &q)%b)
-        := &positive (&p * &q)%b.
+          = W.convert.from.b0 (Bin0.Positive (&p * &q)%nat_fast)
+        := &positive (&p * &q)%nat_fast.
       leibniz
         &e,
         (&negative &p),
@@ -764,8 +764,8 @@ Proof.
       quod idem est.
     + let proof e
         : W.convert.from.b_signed (SignedBin.Negative &p * SignedBin.Positive &q)%b_signed
-          = - W.convert.from.b0 (Bin0.Positive (&p * &q)%b)
-        := &negative (&p * &q)%b.
+          = - W.convert.from.b0 (Bin0.Positive (&p * &q)%nat_fast)
+        := &negative (&p * &q)%nat_fast.
       leibniz
         &e,
         (&negative &p),
@@ -783,8 +783,8 @@ Proof.
   - match &b with | q | | q end.
     + let proof e
         : W.convert.from.b_signed (SignedBin.Positive &p * SignedBin.Negative &q)%b_signed
-          = - W.convert.from.b0 (Bin0.Positive (&p * &q)%b)
-        := &negative (&p * &q)%b.
+          = - W.convert.from.b0 (Bin0.Positive (&p * &q)%nat_fast)
+        := &negative (&p * &q)%nat_fast.
       leibniz
         &e,
         (&positive &p),
@@ -802,8 +802,8 @@ Proof.
       quod idem est.
     + let proof e
         : W.convert.from.b_signed (SignedBin.Positive &p * SignedBin.Positive &q)%b_signed
-          = W.convert.from.b0 (Bin0.Positive (&p * &q)%b)
-        := &positive (&p * &q)%b.
+          = W.convert.from.b0 (Bin0.Positive (&p * &q)%nat_fast)
+        := &positive (&p * &q)%nat_fast.
       leibniz &e, (&positive &p), (&positive &q), (&product &p &q) in |- *.
       quod idem est.
 Qed.

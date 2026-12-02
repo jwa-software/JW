@@ -22,23 +22,24 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
+Import Nat.Fast.Bits.
+
 Local Unset Elimination Schemes.
 
 Module Bin0. (* Bin0 *)
 
-(* [Positive] wraps a [Bin], so addition, multiplication, powers, comparison
- * and subtraction here reduce to the [Bin] operation plus the [Zero] cases,
+(* [Positive] wraps a [Nat.Fast], so addition, multiplication, powers, comparison
+ * and subtraction here reduce to the [Nat.Fast] operation plus the [Zero] cases,
  * as [Nat0] does over [Nat].
  *)
 Inductive T : Type :=
   | Zero     : T
-  | Positive : Bin -> T.
+  | Positive : Nat.Fast -> T.
 
 Abbreviation Bin0 := T.
 
@@ -56,7 +57,7 @@ Definition add := fun (m : Bin0) (n : Bin0) .
   | + p =>
       match n with
       | 0   => + p
-      | + q => + (p + q)%b
+      | + q => + (p + q)%nat_fast
       end
   end.
 
@@ -67,7 +68,7 @@ Definition mul := fun (m : Bin0) (n : Bin0) .
   | + p =>
       match n with
       | 0   => 0
-      | + q => + (p * q)%b
+      | + q => + (p * q)%nat_fast
       end
   end.
 
@@ -81,29 +82,29 @@ Local Open Scope jw_bin0_scope.
 (* [Bin0 -> Bin0] *)
 Definition inc := fun (n : Bin0) .
   match n with
-  | 0   => + Bin.Unity
-  | + p => + (Bin.increment p)
+  | 0   => + Nat.Fast.Unity
+  | + p => + (Nat.Fast.increment p)
   end.
 
 Notation "++ n" := (inc n) (only parsing)
   : jw_bin0_scope.
 
-(* [n + 1] as a [Bin], which it always is. *)
-(* [Bin0 -> Bin] *)
+(* [n + 1] as a [Nat.Fast], which it always is. *)
+(* [Bin0 -> Nat.Fast] *)
 Definition successor := fun (n : Bin0) .
   match n with
-  | 0   => Bin.Unity
-  | + p => Bin.increment p
+  | 0   => Nat.Fast.Unity
+  | + p => Nat.Fast.increment p
   end.
 
 (* [Bin0 -> Bin0 -> Bin0] *)
 Definition power := fun (m : Bin0) (n : Bin0) .
   match n with
-  | 0   => + Bin.Unity
+  | 0   => + Nat.Fast.Unity
   | + q =>
       match m with
       | 0   => 0
-      | + p => + (p ^ q)%b
+      | + p => + (p ^ q)%nat_fast
       end
   end.
 
@@ -112,7 +113,7 @@ Notation "m ^ n" := (power m n) (only parsing)
 
 (* [Bin0 -> Bin0 -> Prop] *)
 Definition LessThan := fun (m : Bin0) (n : Bin0) .
-  forsome (k : Bin), m + (+ k) = n.
+  forsome (k : Nat.Fast), m + (+ k) = n.
 
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_bin0_scope.
@@ -144,7 +145,7 @@ Definition compare := fun (m : Bin0) (n : Bin0) .
   | + p =>
       match n with
       | 0   => Comparison.Greater
-      | + q => Bin.compare p q
+      | + q => Nat.Fast.compare p q
       end
   end.
 
@@ -182,10 +183,10 @@ Definition sub := fun (m : Bin0) (n : Bin0) .
       match n with
       | 0   => Some (+ p)
       | + q =>
-          match Bin.difference p q with
-          | Bin.Difference.Less      => None
-          | Bin.Difference.Equal     => Some 0
-          | Bin.Difference.Greater d => Some (+ d)
+          match Nat.Fast.difference p q with
+          | Nat.Fast.Difference.Less      => None
+          | Nat.Fast.Difference.Equal     => Some 0
+          | Nat.Fast.Difference.Greater d => Some (+ d)
           end
       end
   end.
@@ -206,13 +207,13 @@ Definition append_bit := fun (bit : Bool) (n : Bin0) .
   match n with
   | 0 =>
       match bit with
-      | true  => + Bin.Unity
+      | true  => + Nat.Fast.Unity
       | false => 0
       end
   | + p =>
       match bit with
-      | true  => + (p :: 1)%b
-      | false => + (p :: 0)%b
+      | true  => + (p :: 1)%nat_fast
+      | false => + (p :: 0)%nat_fast
       end
   end.
 
@@ -231,10 +232,10 @@ Definition induction
       match n with
       | 0   => zero
       | + p =>
-          Bin.induction (fun (q : Bin) . P (+ q))
+          Nat.Fast.induction (fun (q : Nat.Fast) . P (+ q))
             (step true 0 zero)
-            (fun (q : Bin) (h : P (+ q)) . step false (+ q) h)
-            (fun (q : Bin) (h : P (+ q)) . step true (+ q) h)
+            (fun (q : Nat.Fast) (h : P (+ q)) . step false (+ q) h)
+            (fun (q : Nat.Fast) (h : P (+ q)) . step true (+ q) h)
             p
       end.
 
@@ -243,9 +244,9 @@ Definition induction
 Definition halve := fun (n : Bin0) .
   match n with
   | 0              => 0
-  | + Bin.Unity  => 0
-  | + (p :: 0)%b => + p
-  | + (p :: 1)%b => + p
+  | + Nat.Fast.Unity  => 0
+  | + (p :: 0)%nat_fast => + p
+  | + (p :: 1)%nat_fast => + p
   end.
 
 Local Open Scope jw_product_scope.
@@ -254,8 +255,8 @@ Local Open Scope jw_product_scope.
  * divisor [d] is taken away from the result when it fits, the quotient
  * gaining a 1 in that case and a 0 otherwise.
  *)
-(* [Bool -> Product Bin0 Bin0 -> Bin -> Product Bin0 Bin0] *)
-Definition bring_down := fun (bit : Bool) (x : Product Bin0 Bin0) (d : Bin) .
+(* [Bool -> Product Bin0 Bin0 -> Nat.Fast -> Product Bin0 Bin0] *)
+Definition bring_down := fun (bit : Bool) (x : Product Bin0 Bin0) (d : Nat.Fast) .
   match x with
   | (quotient, remainder) =>
       match sub (append_bit bit remainder) (+ d) with
@@ -267,29 +268,29 @@ Definition bring_down := fun (bit : Bool) (x : Product Bin0 Bin0) (d : Bin) .
 (* Long division of [p] by [d], the bits of [p] brought down from the
  * leading one.
  *)
-(* [Bin -> Bin -> Product Bin0 Bin0] *)
-Fixpoint div_positive (p : Bin) (d : Bin) : Product Bin0 Bin0 :=
+(* [Nat.Fast -> Nat.Fast -> Product Bin0 Bin0] *)
+Fixpoint div_positive (p : Nat.Fast) (d : Nat.Fast) : Product Bin0 Bin0 :=
   match p with
-  | Bin.Unity   => bring_down true (0, 0) d
-  | (p' :: 0)%b => bring_down false (div_positive p' d) d
-  | (p' :: 1)%b => bring_down true (div_positive p' d) d
+  | Nat.Fast.Unity   => bring_down true (0, 0) d
+  | (p' :: 0)%nat_fast => bring_down false (div_positive p' d) d
+  | (p' :: 1)%nat_fast => bring_down true (div_positive p' d) d
   end.
 
-(* The quotient and the remainder of [n] by [d]. The divisor is a [Bin], so
+(* The quotient and the remainder of [n] by [d]. The divisor is a [Nat.Fast], so
  * it is never zero.
  *)
-(* [Bin0 -> Bin -> Product Bin0 Bin0] *)
-Definition div := fun (n : Bin0) (d : Bin) .
+(* [Bin0 -> Nat.Fast -> Product Bin0 Bin0] *)
+Definition div := fun (n : Bin0) (d : Nat.Fast) .
   match n with
   | 0   => (0, 0)
   | + p => div_positive p d
   end.
 
-(* [Bin0 -> Bin -> Bin0] *)
-Definition divide := fun (n : Bin0) (d : Bin) . pi_1 (div n d).
+(* [Bin0 -> Nat.Fast -> Bin0] *)
+Definition divide := fun (n : Bin0) (d : Nat.Fast) . pi_1 (div n d).
 
-(* [Bin0 -> Bin -> Bin0] *)
-Definition modulo := fun (n : Bin0) (d : Bin) . pi_2 (div n d).
+(* [Bin0 -> Nat.Fast -> Bin0] *)
+Definition modulo := fun (n : Bin0) (d : Nat.Fast) . pi_2 (div n d).
 
 Notation "m /. n" := (divide m n) (only parsing)
   : jw_bin0_scope.
@@ -305,17 +306,17 @@ Definition Divides := fun (d : Bin0) (n : Bin0) .
 
 (* Euclid's algorithm on [a] and [b], two steps for each bit of [fuel] below
  * its leading one. Two steps at least halve [b], so while [b] is at most
- * [fuel] the steps never run out: at [Bin.Unity], [b] is [0] or [1], and [1]
+ * [fuel] the steps never run out: at [Nat.Fast.Unity], [b] is [0] or [1], and [1]
  * divides [a].
  *)
-(* [Bin -> Bin0 -> Bin0 -> Bin0] *)
-Fixpoint gcd_with_fuel (fuel : Bin) (a : Bin0) (b : Bin0) : Bin0 :=
+(* [Nat.Fast -> Bin0 -> Bin0 -> Bin0] *)
+Fixpoint gcd_with_fuel (fuel : Nat.Fast) (a : Bin0) (b : Bin0) : Bin0 :=
   match b with
   | 0   => a
   | + q =>
       match fuel with
-      | Bin.Unity                 => + q
-      | (f :: 0)%b | (f :: 1)%b =>
+      | Nat.Fast.Unity                 => + q
+      | (f :: 0)%nat_fast | (f :: 1)%nat_fast =>
           match a %. q with
           | 0   => + q
           | + r => gcd_with_fuel f (+ r) ((+ q) %. r)
@@ -334,18 +335,18 @@ Definition gcd := fun (a : Bin0) (b : Bin0) .
 (* Bit by bit from the least significant end, a number reading as 0s past
  * its leading 1; the bits of the result may all be 0.
  *)
-(* [Bin -> Bin -> Bin0] *)
-Fixpoint and_positive (p : Bin) (q : Bin) : Bin0 :=
+(* [Nat.Fast -> Nat.Fast -> Bin0] *)
+Fixpoint and_positive (p : Nat.Fast) (q : Nat.Fast) : Bin0 :=
   match p, q with
-  | Bin.Unity, Bin.Unity     => + Bin.Unity
-  | Bin.Unity, (_ :: 0)%b    => 0
-  | Bin.Unity, (_ :: 1)%b    => + Bin.Unity
-  | (_ :: 0)%b, Bin.Unity    => 0
-  | (p' :: 0)%b, (q' :: 0)%b => append_bit false (and_positive p' q')
-  | (p' :: 0)%b, (q' :: 1)%b => append_bit false (and_positive p' q')
-  | (_ :: 1)%b, Bin.Unity    => + Bin.Unity
-  | (p' :: 1)%b, (q' :: 0)%b => append_bit false (and_positive p' q')
-  | (p' :: 1)%b, (q' :: 1)%b => append_bit true (and_positive p' q')
+  | Nat.Fast.Unity, Nat.Fast.Unity     => + Nat.Fast.Unity
+  | Nat.Fast.Unity, (_ :: 0)%nat_fast    => 0
+  | Nat.Fast.Unity, (_ :: 1)%nat_fast    => + Nat.Fast.Unity
+  | (_ :: 0)%nat_fast, Nat.Fast.Unity    => 0
+  | (p' :: 0)%nat_fast, (q' :: 0)%nat_fast => append_bit false (and_positive p' q')
+  | (p' :: 0)%nat_fast, (q' :: 1)%nat_fast => append_bit false (and_positive p' q')
+  | (_ :: 1)%nat_fast, Nat.Fast.Unity    => + Nat.Fast.Unity
+  | (p' :: 1)%nat_fast, (q' :: 0)%nat_fast => append_bit false (and_positive p' q')
+  | (p' :: 1)%nat_fast, (q' :: 1)%nat_fast => append_bit true (and_positive p' q')
   end.
 
 (* [Bin0 -> Bin0 -> Bin0] *)
@@ -363,18 +364,18 @@ Notation "m && n" := (and m n) (only parsing)
   : jw_bin0_scope.
 
 (* As [and_positive], each bit the disjunction of the two. *)
-(* [Bin -> Bin -> Bin0] *)
-Fixpoint or_positive (p : Bin) (q : Bin) : Bin0 :=
+(* [Nat.Fast -> Nat.Fast -> Bin0] *)
+Fixpoint or_positive (p : Nat.Fast) (q : Nat.Fast) : Bin0 :=
   match p, q with
-  | Bin.Unity, Bin.Unity     => + Bin.Unity
-  | Bin.Unity, (q' :: 0)%b   => + (q' :: 1)%b
-  | Bin.Unity, (q' :: 1)%b   => + (q' :: 1)%b
-  | (p' :: 0)%b, Bin.Unity   => + (p' :: 1)%b
-  | (p' :: 0)%b, (q' :: 0)%b => append_bit false (or_positive p' q')
-  | (p' :: 0)%b, (q' :: 1)%b => append_bit true (or_positive p' q')
-  | (p' :: 1)%b, Bin.Unity   => + (p' :: 1)%b
-  | (p' :: 1)%b, (q' :: 0)%b => append_bit true (or_positive p' q')
-  | (p' :: 1)%b, (q' :: 1)%b => append_bit true (or_positive p' q')
+  | Nat.Fast.Unity, Nat.Fast.Unity     => + Nat.Fast.Unity
+  | Nat.Fast.Unity, (q' :: 0)%nat_fast   => + (q' :: 1)%nat_fast
+  | Nat.Fast.Unity, (q' :: 1)%nat_fast   => + (q' :: 1)%nat_fast
+  | (p' :: 0)%nat_fast, Nat.Fast.Unity   => + (p' :: 1)%nat_fast
+  | (p' :: 0)%nat_fast, (q' :: 0)%nat_fast => append_bit false (or_positive p' q')
+  | (p' :: 0)%nat_fast, (q' :: 1)%nat_fast => append_bit true (or_positive p' q')
+  | (p' :: 1)%nat_fast, Nat.Fast.Unity   => + (p' :: 1)%nat_fast
+  | (p' :: 1)%nat_fast, (q' :: 0)%nat_fast => append_bit true (or_positive p' q')
+  | (p' :: 1)%nat_fast, (q' :: 1)%nat_fast => append_bit true (or_positive p' q')
   end.
 
 (* [Bin0 -> Bin0 -> Bin0] *)
@@ -392,18 +393,18 @@ Notation "m || n" := (or m n) (only parsing)
   : jw_bin0_scope.
 
 (* As [and_positive], each bit the exclusive disjunction of the two. *)
-(* [Bin -> Bin -> Bin0] *)
-Fixpoint xor_positive (p : Bin) (q : Bin) : Bin0 :=
+(* [Nat.Fast -> Nat.Fast -> Bin0] *)
+Fixpoint xor_positive (p : Nat.Fast) (q : Nat.Fast) : Bin0 :=
   match p, q with
-  | Bin.Unity, Bin.Unity     => 0
-  | Bin.Unity, (q' :: 0)%b   => + (q' :: 1)%b
-  | Bin.Unity, (q' :: 1)%b   => + (q' :: 0)%b
-  | (p' :: 0)%b, Bin.Unity   => + (p' :: 1)%b
-  | (p' :: 0)%b, (q' :: 0)%b => append_bit false (xor_positive p' q')
-  | (p' :: 0)%b, (q' :: 1)%b => append_bit true (xor_positive p' q')
-  | (p' :: 1)%b, Bin.Unity   => + (p' :: 0)%b
-  | (p' :: 1)%b, (q' :: 0)%b => append_bit true (xor_positive p' q')
-  | (p' :: 1)%b, (q' :: 1)%b => append_bit false (xor_positive p' q')
+  | Nat.Fast.Unity, Nat.Fast.Unity     => 0
+  | Nat.Fast.Unity, (q' :: 0)%nat_fast   => + (q' :: 1)%nat_fast
+  | Nat.Fast.Unity, (q' :: 1)%nat_fast   => + (q' :: 0)%nat_fast
+  | (p' :: 0)%nat_fast, Nat.Fast.Unity   => + (p' :: 1)%nat_fast
+  | (p' :: 0)%nat_fast, (q' :: 0)%nat_fast => append_bit false (xor_positive p' q')
+  | (p' :: 0)%nat_fast, (q' :: 1)%nat_fast => append_bit true (xor_positive p' q')
+  | (p' :: 1)%nat_fast, Nat.Fast.Unity   => + (p' :: 0)%nat_fast
+  | (p' :: 1)%nat_fast, (q' :: 0)%nat_fast => append_bit true (xor_positive p' q')
+  | (p' :: 1)%nat_fast, (q' :: 1)%nat_fast => append_bit false (xor_positive p' q')
   end.
 
 (* [Bin0 -> Bin0 -> Bin0] *)
@@ -455,16 +456,16 @@ Definition shift_right := fun (n : Bin0) (k : Nat0) .
 Definition test_bit := fun (n : Bin0) (i : Nat0) .
   match shift_right n i with
   | 0              => false
-  | + Bin.Unity  => true
-  | + (_ :: 0)%b => false
-  | + (_ :: 1)%b => true
+  | + Nat.Fast.Unity  => true
+  | + (_ :: 0)%nat_fast => false
+  | + (_ :: 1)%nat_fast => true
   end.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* [Bin0 -> Option Bin] *)
+(* [Bin0 -> Option Nat.Fast] *)
 Definition b := fun (n : Bin0) .
   match n with
   | 0   => None
@@ -475,7 +476,7 @@ Definition b := fun (n : Bin0) .
 Definition numeral := fun (n : Bin0) .
   match n with
   | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
-  | + p => Bin.convert.into.numeral p
+  | + p => Nat.Fast.convert.into.numeral p
   end.
 
 (* [n] in decimal digits, the most significant first. *)
@@ -483,7 +484,7 @@ Definition numeral := fun (n : Bin0) .
 Definition dec := fun (n : Bin0) .
   match n with
   | 0   => Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End
-  | + p => Bin.convert.into.dec p
+  | + p => Nat.Fast.convert.into.dec p
   end.
 
 (* [Bin0 -> Literal.Unsigned] *)
@@ -498,7 +499,7 @@ Definition dec_numeral := fun (n : Bin0) .
 Definition nat0 := fun (n : Bin0) .
   match n with
   | 0   => Nat0.Zero
-  | + p => Nat0.Positive (Bin.convert.into.nat p)
+  | + p => Nat0.Positive (Nat.Fast.convert.into.nat p)
   end.
 
 End into. (* convert.into *)
@@ -535,22 +536,22 @@ Definition numeral := fun (u : Literal.Unsigned) .
 Fixpoint dec (acc : Bin0) (d : Literal.DEC.Unsigned) : Bin0 :=
   match d with
   | Literal.DEC.Unsigned.End      => acc
-  | Literal.DEC.Unsigned.Zero d'  => dec (acc * (+ 1010%b)) d'
-  | Literal.DEC.Unsigned.One d'   => dec (acc * (+ 1010%b) + (+ 1%b)) d'
-  | Literal.DEC.Unsigned.Two d'   => dec (acc * (+ 1010%b) + (+ 10%b)) d'
-  | Literal.DEC.Unsigned.Three d' => dec (acc * (+ 1010%b) + (+ 11%b)) d'
+  | Literal.DEC.Unsigned.Zero d'  => dec (acc * (+ 1010%nat_fast)) d'
+  | Literal.DEC.Unsigned.One d'   => dec (acc * (+ 1010%nat_fast) + (+ 1%nat_fast)) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (acc * (+ 1010%nat_fast) + (+ 10%nat_fast)) d'
+  | Literal.DEC.Unsigned.Three d' => dec (acc * (+ 1010%nat_fast) + (+ 11%nat_fast)) d'
   | Literal.DEC.Unsigned.Four d'  =>
-      dec (acc * (+ 1010%b) + (+ 100%b)) d'
+      dec (acc * (+ 1010%nat_fast) + (+ 100%nat_fast)) d'
   | Literal.DEC.Unsigned.Five d'  =>
-      dec (acc * (+ 1010%b) + (+ 101%b)) d'
+      dec (acc * (+ 1010%nat_fast) + (+ 101%nat_fast)) d'
   | Literal.DEC.Unsigned.Six d'   =>
-      dec (acc * (+ 1010%b) + (+ 110%b)) d'
+      dec (acc * (+ 1010%nat_fast) + (+ 110%nat_fast)) d'
   | Literal.DEC.Unsigned.Seven d' =>
-      dec (acc * (+ 1010%b) + (+ 111%b)) d'
+      dec (acc * (+ 1010%nat_fast) + (+ 111%nat_fast)) d'
   | Literal.DEC.Unsigned.Eight d' =>
-      dec (acc * (+ 1010%b) + (+ 1000%b)) d'
+      dec (acc * (+ 1010%nat_fast) + (+ 1000%nat_fast)) d'
   | Literal.DEC.Unsigned.Nine d'  =>
-      dec (acc * (+ 1010%b) + (+ 1001%b)) d'
+      dec (acc * (+ 1010%nat_fast) + (+ 1001%nat_fast)) d'
   end.
 
 (* [n] with the hexadecimal digits [h] appended, the most significant first,
@@ -561,37 +562,37 @@ Fixpoint hex (n : Bin0) (h : Literal.HEX.Unsigned) : Bin0 :=
   match h with
   | Literal.HEX.Unsigned.End         => n
   | Literal.HEX.Unsigned.Zero h'     =>
-      hex (n * (+ 10000%b)) h'
+      hex (n * (+ 10000%nat_fast)) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hex (n * (+ 10000%b) + (+ 1%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1%nat_fast)) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hex (n * (+ 10000%b) + (+ 10%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 10%nat_fast)) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hex (n * (+ 10000%b) + (+ 11%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 11%nat_fast)) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hex (n * (+ 10000%b) + (+ 100%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 100%nat_fast)) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hex (n * (+ 10000%b) + (+ 101%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 101%nat_fast)) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hex (n * (+ 10000%b) + (+ 110%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 110%nat_fast)) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hex (n * (+ 10000%b) + (+ 111%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 111%nat_fast)) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hex (n * (+ 10000%b) + (+ 1000%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1000%nat_fast)) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hex (n * (+ 10000%b) + (+ 1001%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1001%nat_fast)) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hex (n * (+ 10000%b) + (+ 1010%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1010%nat_fast)) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hex (n * (+ 10000%b) + (+ 1011%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1011%nat_fast)) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hex (n * (+ 10000%b) + (+ 1100%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1100%nat_fast)) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hex (n * (+ 10000%b) + (+ 1101%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1101%nat_fast)) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hex (n * (+ 10000%b) + (+ 1110%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1110%nat_fast)) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hex (n * (+ 10000%b) + (+ 1111%b)) h'
+      hex (n * (+ 10000%nat_fast) + (+ 1111%nat_fast)) h'
   end.
 
 (* The number a literal's digits spell in decimal. *)
@@ -606,7 +607,7 @@ Definition dec_numeral := fun (u : Literal.Unsigned) .
 Definition nat0 := fun (n : Nat0) .
   match n with
   | Nat0.Zero       => 0
-  | Nat0.Positive p => + Bin.convert.from.nat p
+  | Nat0.Positive p => + Nat.Fast.convert.from.nat p
   end.
 
 End from. (* convert.from *)
@@ -627,7 +628,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Bin.conversion.successor &p) in |- *.
+    leibniz (Nat.Fast.conversion.successor &p) in |- *.
     simpl Nat.inc in |- *.
     quod idem est.
 Qed.
@@ -643,7 +644,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Bin.conversion.retraction &p) in |- *.
+    leibniz (Nat.Fast.conversion.retraction &p) in |- *.
     quod idem est.
 Qed.
 
@@ -658,7 +659,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Bin.conversion.section &p) in |- *.
+    leibniz (Nat.Fast.conversion.section &p) in |- *.
     quod idem est.
 Qed.
 
@@ -680,7 +681,7 @@ Proof.
     simpl in |- *.
     quod idem est.
   -
-    let proof e := Bin.conversion.addition &p &q.
+    let proof e := Nat.Fast.conversion.addition &p &q.
     simpl in |- *.
     leibniz &e in |- *.
     quod idem est.
@@ -705,7 +706,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Bin.conversion.multiplication &p &q) in |- *.
+    leibniz (Nat.Fast.conversion.multiplication &p &q) in |- *.
     quod idem est.
 Qed.
 
@@ -728,7 +729,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (Bin.conversion.exponentiation &p &q) in |- *.
+    leibniz (Nat.Fast.conversion.exponentiation &p &q) in |- *.
     quod idem est.
 Qed.
 
@@ -750,7 +751,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    ipso (Bin.conversion.comparison &p &q).
+    ipso (Nat.Fast.conversion.comparison &p &q).
 Qed.
 
 (* conversion.subtraction *)
@@ -779,10 +780,10 @@ Proof.
   -
     simpl in |- *.
     lemma below
-      : (Nat0.Zero < Nat0.Positive (Bin.convert.into.nat &q))%n0.
+      : (Nat0.Zero < Nat0.Positive (Nat.Fast.convert.into.nat &q))%n0.
     {
       simpl Nat0.LessThan in |- *.
-      exists (Bin.convert.into.nat &q).
+      exists (Nat.Fast.convert.into.nat &q).
       simpl in |- *.
       quod idem est.
     }
@@ -791,31 +792,31 @@ Proof.
   -
     simpl in |- *.
     lemma sum
-      : (Nat0.Zero + Nat0.Positive (Bin.convert.into.nat &p))%n0
-        = Nat0.Positive (Bin.convert.into.nat &p).
+      : (Nat0.Zero + Nat0.Positive (Nat.Fast.convert.into.nat &p))%n0
+        = Nat0.Positive (Nat.Fast.convert.into.nat &p).
     {
       simpl in |- *.
       quod idem est.
     }
     modus aequans
       (Nat0.subtraction.specification
-        (Nat0.Positive (Bin.convert.into.nat &p)) Nat0.Zero
-        (Nat0.Positive (Bin.convert.into.nat &p))),
+        (Nat0.Positive (Nat.Fast.convert.into.nat &p)) Nat0.Zero
+        (Nat0.Positive (Nat.Fast.convert.into.nat &p))),
       &sum
     |- e.
     leibniz &e in |- *.
     quod idem est.
   -
     simpl in |- *.
-    let proof h := Bin.conversion.difference &p &q.
+    let proof h := Nat.Fast.conversion.difference &p &q.
     extro &h.
-    match (Bin.difference &p &q) with | | | d end.
+    match (Nat.Fast.difference &p &q) with | | | d end.
     +
       intro h.
       simpl in |- *.
       lemma below
-        : (Nat0.Positive (Bin.convert.into.nat &p)
-          < Nat0.Positive (Bin.convert.into.nat &q))%n0.
+        : (Nat0.Positive (Nat.Fast.convert.into.nat &p)
+          < Nat0.Positive (Nat.Fast.convert.into.nat &q))%n0.
       {
         simpl Nat0.LessThan in |- *.
         simpl Nat.LessThan in &h.
@@ -831,8 +832,8 @@ Proof.
       intro h.
       simpl in |- *.
       lemma sum
-        : (Nat0.Positive (Bin.convert.into.nat &q) + Nat0.Zero)%n0
-          = Nat0.Positive (Bin.convert.into.nat &p).
+        : (Nat0.Positive (Nat.Fast.convert.into.nat &q) + Nat0.Zero)%n0
+          = Nat0.Positive (Nat.Fast.convert.into.nat &p).
       {
         simpl in |- *.
         leibniz &h in |- *.
@@ -840,8 +841,8 @@ Proof.
       }
       modus aequans
         (Nat0.subtraction.specification
-          (Nat0.Positive (Bin.convert.into.nat &p))
-          (Nat0.Positive (Bin.convert.into.nat &q)) Nat0.Zero),
+          (Nat0.Positive (Nat.Fast.convert.into.nat &p))
+          (Nat0.Positive (Nat.Fast.convert.into.nat &q)) Nat0.Zero),
         &sum
       |- e.
       leibniz &e in |- *.
@@ -850,9 +851,9 @@ Proof.
       intro h.
       simpl in |- *.
       lemma sum
-        : (Nat0.Positive (Bin.convert.into.nat &q)
-          + Nat0.Positive (Bin.convert.into.nat &d))%n0
-          = Nat0.Positive (Bin.convert.into.nat &p).
+        : (Nat0.Positive (Nat.Fast.convert.into.nat &q)
+          + Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0
+          = Nat0.Positive (Nat.Fast.convert.into.nat &p).
       {
         simpl in |- *.
         leibniz &h in |- *.
@@ -860,9 +861,9 @@ Proof.
       }
       modus aequans
         (Nat0.subtraction.specification
-          (Nat0.Positive (Bin.convert.into.nat &p))
-          (Nat0.Positive (Bin.convert.into.nat &q))
-          (Nat0.Positive (Bin.convert.into.nat &d))),
+          (Nat0.Positive (Nat.Fast.convert.into.nat &p))
+          (Nat0.Positive (Nat.Fast.convert.into.nat &q))
+          (Nat0.Positive (Nat.Fast.convert.into.nat &d))),
         &sum
       |- e.
       leibniz &e in |- *.
@@ -891,20 +892,20 @@ Proof.
   -
     simpl in |- *.
     simpl saturating_sub, sub in |- *.
-    let proof h := Bin.conversion.difference &p &q.
+    let proof h := Nat.Fast.conversion.difference &p &q.
     extro &h.
-    match (Bin.difference &p &q) with | | | d end.
+    match (Nat.Fast.difference &p &q) with | | | d end.
     +
       intro h.
       simpl in |- *.
-      let proof le : (Bin.convert.into.nat &p <= Bin.convert.into.nat &q)%n := disjoin _, &h.
+      let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin _, &h.
       leibniz (Nat.subtraction.truncation &le) in |- *.
       simpl in |- *.
       quod idem est.
     +
       intro h.
       simpl in |- *.
-      let proof le : (Bin.convert.into.nat &p <= Bin.convert.into.nat &q)%n := disjoin &h, _.
+      let proof le : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n := disjoin &h, _.
       leibniz (Nat.subtraction.truncation &le) in |- *.
       simpl in |- *.
       quod idem est.
@@ -912,8 +913,8 @@ Proof.
       intro h.
       simpl in |- *.
       leibniz <- &h in |- *.
-      leibniz (Nat.addition.commutativity (Bin.convert.into.nat &q) (Bin.convert.into.nat &d)) in |- *.
-      leibniz (Nat.subtraction.inversion.addition (Bin.convert.into.nat &d) (Bin.convert.into.nat &q))
+      leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)) in |- *.
+      leibniz (Nat.subtraction.inversion.addition (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &q))
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -944,7 +945,7 @@ Proof.
     simpl LessThan in &h.
     match &h with | k e end.
     simpl Nat0.LessThan in |- *.
-    exists (Bin.convert.into.nat &k).
+    exists (Nat.Fast.convert.into.nat &k).
     leibniz <- &e in |- *.
     leibniz (conversion.addition &m (+ &k)) in |- *.
     simpl in |- *.
@@ -954,12 +955,12 @@ Proof.
     simpl Nat0.LessThan in &h.
     match &h with | j e end.
     simpl LessThan in |- *.
-    exists (Bin.convert.from.nat &j).
-    lemma f : convert.into.nat0 (&m + (+ Bin.convert.from.nat &j)) = convert.into.nat0 &n.
+    exists (Nat.Fast.convert.from.nat &j).
+    lemma f : convert.into.nat0 (&m + (+ Nat.Fast.convert.from.nat &j)) = convert.into.nat0 &n.
     {
-      leibniz (conversion.addition &m (+ Bin.convert.from.nat &j)) in |- *.
+      leibniz (conversion.addition &m (+ Nat.Fast.convert.from.nat &j)) in |- *.
       simpl in |- *.
-      leibniz (Bin.conversion.retraction &j) in |- *.
+      leibniz (Nat.Fast.conversion.retraction &j) in |- *.
       ipso &e.
     }
     ipso (conversion.injectivity &f).
@@ -1015,13 +1016,13 @@ Proof.
     +
       lemma witness
         : ((convert.into.nat0 (+ &p') * Nat.Successor Nat.One) + Nat0.Zero
-            = convert.into.nat0 (+ (&p' :: 0)%b))%n0
+            = convert.into.nat0 (+ (&p' :: 0)%nat_fast))%n0
           /\ (Nat0.Zero < Nat.Successor Nat.One)%n0.
       {
         divide et impera.
         -
           simpl in |- *.
-          leibniz (Nat.multiplication.commutativity (Bin.convert.into.nat &p') (Nat.Successor Nat.One))
+          leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') (Nat.Successor Nat.One))
             in |- *.
           simpl in |- *.
           quod idem est.
@@ -1032,7 +1033,7 @@ Proof.
           quod idem est.
       }
       match (Nat0.division.uniqueness
-          (convert.into.nat0 (+ (&p' :: 0)%b)) (Nat.Successor Nat.One)
+          (convert.into.nat0 (+ (&p' :: 0)%nat_fast)) (Nat.Successor Nat.One)
           (convert.into.nat0 (+ &p')) Nat0.Zero &witness)
         with | quotient _ end.
       simpl halve in |- *.
@@ -1040,14 +1041,14 @@ Proof.
     +
       lemma witness
         : ((convert.into.nat0 (+ &p') * Nat.Successor Nat.One) + Nat.One
-            = convert.into.nat0 (+ (&p' :: 1)%b))%n0
+            = convert.into.nat0 (+ (&p' :: 1)%nat_fast))%n0
           /\ (Nat.One < Nat.Successor Nat.One)%n0.
       {
         divide et impera.
         -
           simpl in |- *.
-          leibniz (Nat.multiplication.commutativity (Bin.convert.into.nat &p') (Nat.Successor Nat.One)),
-            (Nat.addition.commutativity (Nat.Successor Nat.One * Bin.convert.into.nat &p')%n Nat.One)
+          leibniz (Nat.multiplication.commutativity (Nat.Fast.convert.into.nat &p') (Nat.Successor Nat.One)),
+            (Nat.addition.commutativity (Nat.Successor Nat.One * Nat.Fast.convert.into.nat &p')%n Nat.One)
             in |- *.
           simpl in |- *.
           quod idem est.
@@ -1058,7 +1059,7 @@ Proof.
           quod idem est.
       }
       match (Nat0.division.uniqueness
-          (convert.into.nat0 (+ (&p' :: 1)%b)) (Nat.Successor Nat.One)
+          (convert.into.nat0 (+ (&p' :: 1)%nat_fast)) (Nat.Successor Nat.One)
           (convert.into.nat0 (+ &p')) Nat.One &witness)
         with | quotient _ end.
       simpl halve in |- *.
@@ -1103,7 +1104,7 @@ Proof.
       *
         simpl in |- *.
         leibniz (Nat.multiplication.commutativity
-                  (Bin.convert.into.nat &p) (Nat.Successor Nat.One)) in |- *.
+                  (Nat.Fast.convert.into.nat &p) (Nat.Successor Nat.One)) in |- *.
         simpl in |- *.
         quod idem est.
       *
@@ -1114,7 +1115,7 @@ Proof.
         leibniz &IH in |- *.
         simpl in |- *.
         leibniz (Nat.multiplication.left.distributivity.over.addition
-                  (Bin.convert.into.nat &p)
+                  (Nat.Fast.convert.into.nat &p)
                   (Nat.power (Nat.Successor Nat.One) &k'')
                   (Nat.power (Nat.Successor Nat.One) &k'')) in |- *.
         quod idem est.
@@ -1164,34 +1165,34 @@ Module division. (* conversion.division *)
 
 (* conversion.division.step *)
 Lemma step
-  : forall (bit : Bool) (x : Product Bin0 Bin0) (d : Bin) (n : Bin0),
-      ((convert.into.nat0 (pi_1 x) * Bin.convert.into.nat d) + convert.into.nat0 (pi_2 x)
+  : forall (bit : Bool) (x : Product Bin0 Bin0) (d : Nat.Fast) (n : Bin0),
+      ((convert.into.nat0 (pi_1 x) * Nat.Fast.convert.into.nat d) + convert.into.nat0 (pi_2 x)
         = convert.into.nat0 n)%n0
-      /\ (convert.into.nat0 (pi_2 x) < Bin.convert.into.nat d)%n0 ->
-      ((convert.into.nat0 (pi_1 (bring_down bit x d)) * Bin.convert.into.nat d)
+      /\ (convert.into.nat0 (pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->
+      ((convert.into.nat0 (pi_1 (bring_down bit x d)) * Nat.Fast.convert.into.nat d)
         + convert.into.nat0 (pi_2 (bring_down bit x d))
         = convert.into.nat0 (append_bit bit n))%n0
-      /\ (convert.into.nat0 (pi_2 (bring_down bit x d)) < Bin.convert.into.nat d)%n0.
+      /\ (convert.into.nat0 (pi_2 (bring_down bit x d)) < Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros bit x d n h.
   match x with | q r end.
   simpl Product.first, Product.second in &h.
   match &h with | e below end.
   lemma doubling
-    : (((convert.into.nat0 &q + convert.into.nat0 &q) * Bin.convert.into.nat &d)
+    : (((convert.into.nat0 &q + convert.into.nat0 &q) * Nat.Fast.convert.into.nat &d)
         + (convert.into.nat0 &r + convert.into.nat0 &r)
         = convert.into.nat0 &n + convert.into.nat0 &n)%n0.
   {
     leibniz (Nat0.multiplication.right.distributivity.over.addition
-      (Bin.convert.into.nat &d) (convert.into.nat0 &q) (convert.into.nat0 &q)) in |- *.
+      (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &q) (convert.into.nat0 &q)) in |- *.
     leibniz (Nat0.addition.interchange
-      (convert.into.nat0 &q * Bin.convert.into.nat &d)%n0 (convert.into.nat0 &q * Bin.convert.into.nat &d)%n0
+      (convert.into.nat0 &q * Nat.Fast.convert.into.nat &d)%n0 (convert.into.nat0 &q * Nat.Fast.convert.into.nat &d)%n0
       (convert.into.nat0 &r) (convert.into.nat0 &r)) in |- *.
     leibniz &e in |- *.
     quod idem est.
   }
   lemma sum
-    : (((convert.into.nat0 &q + convert.into.nat0 &q) * Bin.convert.into.nat &d)
+    : (((convert.into.nat0 &q + convert.into.nat0 &q) * Nat.Fast.convert.into.nat &d)
         + convert.into.nat0 (append_bit &bit &r)
         = convert.into.nat0 (append_bit &bit &n))%n0.
   {
@@ -1203,7 +1204,7 @@ Proof.
         (Nat0.increment.specification
           (convert.into.nat0 &n + convert.into.nat0 &n)%n0) in |- *.
       leibniz (Nat0.addition.left.commutativity
-        ((convert.into.nat0 &q + convert.into.nat0 &q) * Bin.convert.into.nat &d)%n0 Nat.One
+        ((convert.into.nat0 &q + convert.into.nat0 &q) * Nat.Fast.convert.into.nat &d)%n0 Nat.One
         (convert.into.nat0 &r + convert.into.nat0 &r)%n0) in |- *.
       leibniz &doubling in |- *.
       quod idem est.
@@ -1211,7 +1212,7 @@ Proof.
       ipso &doubling.
   }
   lemma bound
-    : (convert.into.nat0 (append_bit &bit &r) < Bin.convert.into.nat &d + Bin.convert.into.nat &d)%n0.
+    : (convert.into.nat0 (append_bit &bit &r) < Nat.Fast.convert.into.nat &d + Nat.Fast.convert.into.nat &d)%n0.
   {
     simpl Nat0.LessThan in &below.
     match &below with | k ek end.
@@ -1252,7 +1253,7 @@ Proof.
   -
     intro s.
     let proof s
-      : None = Nat0.sub (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d)
+      : None = Nat0.sub (convert.into.nat0 (append_bit &bit &r)) (Nat.Fast.convert.into.nat &d)
       := &s.
     simpl Product.first, Product.second in |- *.
     let proof a
@@ -1264,7 +1265,7 @@ Proof.
       ipso &sum.
     +
       match (Ordered.order.strict.trichotomy
-          (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d))
+          (convert.into.nat0 (append_bit &bit &r)) (Nat.Fast.convert.into.nat &d))
         with | less | rest end.
       *
         ipso &less.
@@ -1272,7 +1273,7 @@ Proof.
         match &rest with | same | greater end.
         {
           lemma plus
-            : (Bin.convert.into.nat &d + Nat0.Zero = convert.into.nat0 (append_bit &bit &r))%n0.
+            : (Nat.Fast.convert.into.nat &d + Nat0.Zero = convert.into.nat0 (append_bit &bit &r))%n0.
           {
             leibniz &same in |- *.
             simpl in |- *.
@@ -1280,7 +1281,7 @@ Proof.
           }
           modus aequans
             (Nat0.subtraction.specification
-              (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d) Nat0.Zero),
+              (convert.into.nat0 (append_bit &bit &r)) (Nat.Fast.convert.into.nat &d) Nat0.Zero),
             &plus
           |- f.
           leibniz &f in &s.
@@ -1291,7 +1292,7 @@ Proof.
           match &greater with | k ek end.
           modus aequans
             (Nat0.subtraction.specification
-              (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d) k),
+              (convert.into.nat0 (append_bit &bit &r)) (Nat.Fast.convert.into.nat &d) k),
             &ek
           |- f.
           leibniz &f in &s.
@@ -1300,12 +1301,12 @@ Proof.
   -
     intro s.
     let proof s
-      : Nat0.sub (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d)
+      : Nat0.sub (convert.into.nat0 (append_bit &bit &r)) (Nat.Fast.convert.into.nat &d)
         = Some (convert.into.nat0 &r')
       := symm &s.
     modus aequans
       (Nat0.subtraction.specification
-        (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d) (convert.into.nat0 &r')),
+        (convert.into.nat0 (append_bit &bit &r)) (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r')),
       &s
     |- f.
     simpl Product.first, Product.second in |- *.
@@ -1319,35 +1320,35 @@ Proof.
       leibniz (Nat0.increment.specification
         (convert.into.nat0 &q + convert.into.nat0 &q)%n0) in |- *.
       leibniz (Nat0.multiplication.right.distributivity.over.addition
-        (Bin.convert.into.nat &d) Nat.One (convert.into.nat0 &q + convert.into.nat0 &q)%n0) in |- *.
-      leibniz (Nat0.multiplication.left.identity (Bin.convert.into.nat &d)) in |- *.
+        (Nat.Fast.convert.into.nat &d) Nat.One (convert.into.nat0 &q + convert.into.nat0 &q)%n0) in |- *.
+      leibniz (Nat0.multiplication.left.identity (Nat.Fast.convert.into.nat &d)) in |- *.
       leibniz (Nat0.addition.commutativity
-        (Bin.convert.into.nat &d) ((convert.into.nat0 &q + convert.into.nat0 &q) * Bin.convert.into.nat &d)%n0)
+        (Nat.Fast.convert.into.nat &d) ((convert.into.nat0 &q + convert.into.nat0 &q) * Nat.Fast.convert.into.nat &d)%n0)
         in |- *.
       leibniz (Nat0.addition.associativity
-        ((convert.into.nat0 &q + convert.into.nat0 &q) * Bin.convert.into.nat &d)%n0
-        (Bin.convert.into.nat &d) (convert.into.nat0 &r')) in |- *.
+        ((convert.into.nat0 &q + convert.into.nat0 &q) * Nat.Fast.convert.into.nat &d)%n0
+        (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r')) in |- *.
       leibniz &f in |- *.
       ipso &sum.
     +
       leibniz <- &f in &bound.
       ipso (Nat0.addition.order.strict.cancellation
-        (Bin.convert.into.nat &d) (convert.into.nat0 &r') (Bin.convert.into.nat &d) &bound).
+        (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r') (Nat.Fast.convert.into.nat &d) &bound).
 Qed.
 
 (* conversion.division.specification *)
 Lemma specification
-  : forall (n : Bin0) (d : Bin),
-      ((convert.into.nat0 (n /. d)%b0 * Bin.convert.into.nat d)
+  : forall (n : Bin0) (d : Nat.Fast),
+      ((convert.into.nat0 (n /. d)%b0 * Nat.Fast.convert.into.nat d)
         + convert.into.nat0 (n %. d)%b0
         = convert.into.nat0 n)%n0
-      /\ (convert.into.nat0 (n %. d)%b0 < Bin.convert.into.nat d)%n0.
+      /\ (convert.into.nat0 (n %. d)%b0 < Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros n d.
   lemma base
-    : ((convert.into.nat0 (pi_1 (Zero, Zero)) * Bin.convert.into.nat &d) + convert.into.nat0 (pi_2 (Zero, Zero))
+    : ((convert.into.nat0 (pi_1 (Zero, Zero)) * Nat.Fast.convert.into.nat &d) + convert.into.nat0 (pi_2 (Zero, Zero))
         = convert.into.nat0 Zero)%n0
-      /\ (convert.into.nat0 (pi_2 (Zero, Zero)) < Bin.convert.into.nat &d)%n0.
+      /\ (convert.into.nat0 (pi_2 (Zero, Zero)) < Nat.Fast.convert.into.nat &d)%n0.
   {
     simpl in |- *.
     divide et impera.
@@ -1355,7 +1356,7 @@ Proof.
       quod idem est.
     -
       simpl Nat0.LessThan in |- *.
-      exists (Bin.convert.into.nat &d).
+      exists (Nat.Fast.convert.into.nat &d).
       simpl in |- *.
       quod idem est.
   }
@@ -1365,14 +1366,14 @@ Proof.
     ipso &base.
   -
     simpl divide, modulo, div in |- *.
-    match p with | | p' by IH | p' by IH end per Bin.induction.
+    match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
     +
-      lemma unfolding : div_positive Bin.Unity &d = bring_down true (0, 0) &d.
+      lemma unfolding : div_positive Nat.Fast.Unity &d = bring_down true (0, 0) &d.
       {
         simpl in |- *.
         quod idem est.
       }
-      lemma appended : + Bin.Unity = append_bit true 0.
+      lemma appended : + Nat.Fast.Unity = append_bit true 0.
       {
         simpl in |- *.
         quod idem est.
@@ -1381,12 +1382,12 @@ Proof.
       ipso (conversion.division.step true (0, 0) &d 0 &base).
     +
       lemma unfolding
-        : div_positive (&p' :: 0)%b &d = bring_down false (div_positive &p' &d) &d.
+        : div_positive (&p' :: 0)%nat_fast &d = bring_down false (div_positive &p' &d) &d.
       {
         simpl in |- *.
         quod idem est.
       }
-      lemma appended : + (&p' :: 0)%b = append_bit false (+ &p').
+      lemma appended : + (&p' :: 0)%nat_fast = append_bit false (+ &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1395,12 +1396,12 @@ Proof.
       ipso (conversion.division.step false (div_positive &p' &d) &d (+ &p') &IH).
     +
       lemma unfolding
-        : div_positive (&p' :: 1)%b &d = bring_down true (div_positive &p' &d) &d.
+        : div_positive (&p' :: 1)%nat_fast &d = bring_down true (div_positive &p' &d) &d.
       {
         simpl in |- *.
         quod idem est.
       }
-      lemma appended : + (&p' :: 1)%b = append_bit true (+ &p').
+      lemma appended : + (&p' :: 1)%nat_fast = append_bit true (+ &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1415,12 +1416,12 @@ Local Close Scope jw_product_scope.
 
 (* conversion.division *)
 Theorem division
-  : forall (n : Bin0) (d : Bin),
-      convert.into.nat0 (n /. d) = (convert.into.nat0 n /. Bin.convert.into.nat d)%n0.
+  : forall (n : Bin0) (d : Nat.Fast),
+      convert.into.nat0 (n /. d) = (convert.into.nat0 n /. Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros n d.
   let proof u := Nat0.division.uniqueness
-    (convert.into.nat0 &n) (Bin.convert.into.nat &d)
+    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
     (convert.into.nat0 (&n /. &d)) (convert.into.nat0 (&n %. &d))
     (conversion.division.specification &n &d).
   match &u with | quotient _ end.
@@ -1429,12 +1430,12 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (n : Bin0) (d : Bin),
-      convert.into.nat0 (n %. d) = (convert.into.nat0 n %. Bin.convert.into.nat d)%n0.
+  : forall (n : Bin0) (d : Nat.Fast),
+      convert.into.nat0 (n %. d) = (convert.into.nat0 n %. Nat.Fast.convert.into.nat d)%n0.
 Proof.
   intros n d.
   let proof u := Nat0.division.uniqueness
-    (convert.into.nat0 &n) (Bin.convert.into.nat &d)
+    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
     (convert.into.nat0 (&n /. &d)) (convert.into.nat0 (&n %. &d))
     (conversion.division.specification &n &d).
   match &u with | _ remainder end.
@@ -1475,8 +1476,8 @@ Module gcd. (* conversion.gcd *)
 
 (* conversion.gcd.sufficiency *)
 Lemma sufficiency
-  : forall (fuel : Bin) (a : Bin0) (b : Bin0),
-      (convert.into.nat0 b <= Bin.convert.into.nat fuel)%n0 ->
+  : forall (fuel : Nat.Fast) (a : Bin0) (b : Bin0),
+      (convert.into.nat0 b <= Nat.Fast.convert.into.nat fuel)%n0 ->
       convert.into.nat0 (gcd_with_fuel fuel a b)
       = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
 Proof.
@@ -1486,27 +1487,27 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  lemma magnitude : forall (p : Bin), convert.into.nat0 (+ p) = Bin.convert.into.nat p.
+  lemma magnitude : forall (p : Nat.Fast), convert.into.nat0 (+ p) = Nat.Fast.convert.into.nat p.
   {
     intro p.
     simpl in |- *.
     quod idem est.
   }
   lemma odd
-    : forall (f : Bin),
+    : forall (f : Nat.Fast),
         (forall (a : Bin0) (b : Bin0),
-          (convert.into.nat0 b <= Bin.convert.into.nat f)%n0 ->
+          (convert.into.nat0 b <= Nat.Fast.convert.into.nat f)%n0 ->
           convert.into.nat0 (gcd_with_fuel f a b)
           = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b)) ->
         forall (a : Bin0) (b : Bin0),
-          (convert.into.nat0 b <= Bin.convert.into.nat (f :: 1)%b)%n0 ->
-          convert.into.nat0 (gcd_with_fuel (f :: 1)%b a b)
+          (convert.into.nat0 b <= Nat.Fast.convert.into.nat (f :: 1)%nat_fast)%n0 ->
+          convert.into.nat0 (gcd_with_fuel (f :: 1)%nat_fast a b)
           = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
   {
     intros f IH a b h.
     match b with | | q end.
     -
-      lemma facto : convert.into.nat0 (gcd_with_fuel (&f :: 1)%b &a 0) = convert.into.nat0 &a.
+      lemma facto : convert.into.nat0 (gcd_with_fuel (&f :: 1)%nat_fast &a 0) = convert.into.nat0 &a.
       {
         simpl in |- *.
         quod idem est.
@@ -1516,7 +1517,7 @@ Proof.
     -
       leibniz (&magnitude &q) in &h.
       lemma unfolding
-        : gcd_with_fuel (&f :: 1)%b &a (+ &q)
+        : gcd_with_fuel (&f :: 1)%nat_fast &a (+ &q)
           = match &a %. &q with
             | 0   => + &q
             | + r => gcd_with_fuel &f (+ r) ((+ &q) %. r)
@@ -1528,12 +1529,12 @@ Proof.
       leibniz &unfolding in |- *.
       let proof rec
         : Nat0.gcd (convert.into.nat0 &a) (convert.into.nat0 (+ &q))
-          = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Bin.convert.into.nat &q)%n0
-        := Nat0.gcd.recurrence (convert.into.nat0 &a) (Bin.convert.into.nat &q).
+          = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q)%n0
+        := Nat0.gcd.recurrence (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
       leibniz <- (conversion.modulo &a &q) in &rec.
       leibniz &rec in |- *.
       let proof s
-        := Nat0.division.remainder.boundedness (convert.into.nat0 &a) (Bin.convert.into.nat &q).
+        := Nat0.division.remainder.boundedness (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
       leibniz <- (conversion.modulo &a &q) in &s.
       extro &s.
       match (&a %. &q) with | | r end.
@@ -1545,33 +1546,33 @@ Proof.
         intro s.
         leibniz (&magnitude &r) in &s.
         let proof m
-          : convert.into.nat0 ((+ &q) %. &r) = (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0
+          : convert.into.nat0 ((+ &q) %. &r) = (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0
           := conversion.modulo (+ &q) &r.
         lemma halving
-          : ((Bin.convert.into.nat &q %. Bin.convert.into.nat &r) + (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)
-              < Bin.convert.into.nat &q)%n0.
+          : ((Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r) + (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)
+              < Nat.Fast.convert.into.nat &q)%n0.
         {
-          match (Nat0.division.specification (Bin.convert.into.nat &q) (Bin.convert.into.nat &r))
+          match (Nat0.division.specification (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &r))
             with | e t end.
           extro &e.
-          match (Bin.convert.into.nat &q /. Bin.convert.into.nat &r)%n0 with | | k end.
+          match (Nat.Fast.convert.into.nat &q /. Nat.Fast.convert.into.nat &r)%n0 with | | k end.
           *
             intro e.
             let proof e
-              : (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 = Nat0.Positive (Bin.convert.into.nat &q)
+              : (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 = Nat0.Positive (Nat.Fast.convert.into.nat &q)
               := &e.
             let proof c := Nat0.order.strict.transitivity &t &s.
             leibniz &e in &c.
-            ex (Nat0.order.strict.irreflexivity (Bin.convert.into.nat &q) &c) quodlibet.
+            ex (Nat0.order.strict.irreflexivity (Nat.Fast.convert.into.nat &q) &c) quodlibet.
           *
             intro e.
             let proof one := Nat0.addition.order.strict.monotonicity
-              (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0
-              (Bin.convert.into.nat &r) &t.
+              (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0
+              (Nat.Fast.convert.into.nat &r) &t.
             leibniz (Nat0.addition.commutativity
-              (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &r)) in &one.
+              (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &r)) in &one.
             let proof extension
-              := Nat0.multiplication.right.order.extensivity &k (Bin.convert.into.nat &r).
+              := Nat0.multiplication.right.order.extensivity &k (Nat.Fast.convert.into.nat &r).
             simpl Nat0.LessThanOrEqualTo in &extension.
             match &extension with | same | larger end.
             {
@@ -1581,21 +1582,21 @@ Proof.
             }
             {
               let proof two := Nat0.addition.order.strict.monotonicity
-                (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &r) (k * Bin.convert.into.nat &r)%n0
+                (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &r) (k * Nat.Fast.convert.into.nat &r)%n0
                 &larger.
               leibniz (Nat0.addition.commutativity
-                  (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &r)),
+                  (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &r)),
                 (Nat0.addition.commutativity
-                  (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (k * Bin.convert.into.nat &r)%n0) in &two.
+                  (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (k * Nat.Fast.convert.into.nat &r)%n0) in &two.
               leibniz &e in &two.
               ipso (Nat0.order.strict.transitivity &one &two).
             }
         }
-        lemma bound : ((Bin.convert.into.nat &q %. Bin.convert.into.nat &r) <= Bin.convert.into.nat &f)%n0.
+        lemma bound : ((Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r) <= Nat.Fast.convert.into.nat &f)%n0.
         {
           lemma below
-            : ((Bin.convert.into.nat &q %. Bin.convert.into.nat &r) + (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)
-                < Bin.convert.into.nat (&f :: 1)%b)%n0.
+            : ((Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r) + (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)
+                < Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
           {
             simpl Nat0.LessThanOrEqualTo in &h.
             match &h with | same | less end.
@@ -1606,11 +1607,11 @@ Proof.
               ipso (Nat0.order.strict.transitivity &halving &less).
           }
           lemma twice
-            : Nat0.Positive (Bin.convert.into.nat (&f :: 1)%b)
-              = ((Bin.convert.into.nat &f + Bin.convert.into.nat &f) + Nat.One)%n0.
+            : Nat0.Positive (Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)
+              = ((Nat.Fast.convert.into.nat &f + Nat.Fast.convert.into.nat &f) + Nat.One)%n0.
           {
             simpl in |- *.
-            leibniz (Nat.addition.commutativity (Bin.convert.into.nat &f + Bin.convert.into.nat &f)%n Nat.One)
+            leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &f + Nat.Fast.convert.into.nat &f)%n Nat.One)
               in |- *.
             simpl in |- *.
             quod idem est.
@@ -1618,13 +1619,13 @@ Proof.
           leibniz &twice in &below.
           modus aequans
             (Nat0.order.discreteness
-              ((Bin.convert.into.nat &q %. Bin.convert.into.nat &r) + (Bin.convert.into.nat &q %. Bin.convert.into.nat &r))%n0
-              (Bin.convert.into.nat &f + Bin.convert.into.nat &f)%n0),
+              ((Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r) + (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r))%n0
+              (Nat.Fast.convert.into.nat &f + Nat.Fast.convert.into.nat &f)%n0),
             &below
           |- doubled.
           simpl Nat0.LessThanOrEqualTo in |- *.
           match (Ordered.order.strict.trichotomy
-              (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &f))
+              (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &f))
             with | less | rest end.
           -
             ipso (disjoin _, &less).
@@ -1635,12 +1636,12 @@ Proof.
             }
             {
               let proof one := Nat0.addition.order.strict.monotonicity
-                (Bin.convert.into.nat &f) (Bin.convert.into.nat &f) (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 &greater.
+                (Nat.Fast.convert.into.nat &f) (Nat.Fast.convert.into.nat &f) (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 &greater.
               let proof two := Nat0.addition.order.strict.monotonicity
-                (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &f)
-                (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 &greater.
+                (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &f)
+                (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 &greater.
               leibniz (Nat0.addition.commutativity
-                (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &f)) in &two.
+                (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0 (Nat.Fast.convert.into.nat &f)) in &two.
               let proof three := Nat0.order.strict.transitivity &one &two.
               simpl Nat0.LessThanOrEqualTo in &doubled.
               match &doubled with | equal | smaller end.
@@ -1656,17 +1657,17 @@ Proof.
         leibniz (&IH (+ &r) ((+ &q) %. &r) &bound) in |- *.
         let proof rec
           : Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 (+ &r))
-            = Nat0.gcd (convert.into.nat0 (+ &r)) (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0
-          := Nat0.gcd.recurrence (convert.into.nat0 (+ &q)) (Bin.convert.into.nat &r).
+            = Nat0.gcd (convert.into.nat0 (+ &r)) (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0
+          := Nat0.gcd.recurrence (convert.into.nat0 (+ &q)) (Nat.Fast.convert.into.nat &r).
         leibniz <- &m in &rec.
         ipso (symm &rec).
   }
-  match fuel with | | f by IH | f by IH end per Bin.induction.
+  match fuel with | | f by IH | f by IH end per Nat.Fast.induction.
   -
     intros a b h.
     match b with | | q end.
     +
-      lemma facto : convert.into.nat0 (gcd_with_fuel Bin.Unity &a 0) = convert.into.nat0 &a.
+      lemma facto : convert.into.nat0 (gcd_with_fuel Nat.Fast.Unity &a 0) = convert.into.nat0 &a.
       {
         simpl in |- *.
         quod idem est.
@@ -1674,21 +1675,21 @@ Proof.
       leibniz &facto, &nothing in |- *.
       ipso (symm (Nat0.gcd.zero (convert.into.nat0 &a))).
     +
-      lemma unfolding : gcd_with_fuel Bin.Unity &a (+ &q) = + &q.
+      lemma unfolding : gcd_with_fuel Nat.Fast.Unity &a (+ &q) = + &q.
       {
         simpl in |- *.
         quod idem est.
       }
       leibniz &unfolding in |- *.
       let proof s
-        := Nat0.division.remainder.boundedness (convert.into.nat0 &a) (Bin.convert.into.nat &q).
-      lemma unit : Bin.convert.into.nat Bin.Unity = Nat.One.
+        := Nat0.division.remainder.boundedness (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
+      lemma unit : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
       {
         simpl in |- *.
         quod idem est.
       }
       leibniz (&magnitude &q), &unit in &h.
-      lemma one : ((convert.into.nat0 &a %. Bin.convert.into.nat &q) < Nat.One)%n0.
+      lemma one : ((convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q) < Nat.One)%n0.
       {
         simpl Nat0.LessThanOrEqualTo in &h.
         match &h with | same | less end.
@@ -1698,12 +1699,12 @@ Proof.
         -
           ipso (Nat0.order.strict.transitivity &s &less).
       }
-      lemma vanishing : (convert.into.nat0 &a %. Bin.convert.into.nat &q)%n0 = Nat0.Zero.
+      lemma vanishing : (convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q)%n0 = Nat0.Zero.
       {
         simpl Nat0.LessThan in &one.
         match &one with | k e end.
         extro &e.
-        match (convert.into.nat0 &a %. Bin.convert.into.nat &q)%n0 with | | x end.
+        match (convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q)%n0 with | | x end.
         -
           intro e.
           quod idem est.
@@ -1721,22 +1722,22 @@ Proof.
       }
       let proof rec
         : Nat0.gcd (convert.into.nat0 &a) (convert.into.nat0 (+ &q))
-          = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Bin.convert.into.nat &q)%n0
-        := Nat0.gcd.recurrence (convert.into.nat0 &a) (Bin.convert.into.nat &q).
+          = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q)%n0
+        := Nat0.gcd.recurrence (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
       leibniz &rec, &vanishing in |- *.
       ipso (symm (Nat0.gcd.zero (convert.into.nat0 (+ &q)))).
   -
     intros a b h.
-    lemma step : (Bin.convert.into.nat (&f :: 0)%b < Bin.convert.into.nat (&f :: 1)%b)%n0.
+    lemma step : (Nat.Fast.convert.into.nat (&f :: 0)%nat_fast < Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
     {
       simpl Nat0.LessThan in |- *.
       exists Nat.One.
       simpl in |- *.
-      leibniz (Nat.addition.commutativity (Bin.convert.into.nat &f + Bin.convert.into.nat &f)%n Nat.One) in |- *.
+      leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &f + Nat.Fast.convert.into.nat &f)%n Nat.One) in |- *.
       simpl in |- *.
       quod idem est.
     }
-    lemma weaker : (convert.into.nat0 &b <= Bin.convert.into.nat (&f :: 1)%b)%n0.
+    lemma weaker : (convert.into.nat0 &b <= Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
     {
       simpl Nat0.LessThanOrEqualTo in &h |- *.
       match &h with | same | less end.
@@ -1746,7 +1747,7 @@ Proof.
       -
         ipso (disjoin _, (Nat0.order.strict.transitivity &less &step)).
     }
-    lemma same : gcd_with_fuel (&f :: 0)%b &a &b = gcd_with_fuel (&f :: 1)%b &a &b.
+    lemma same : gcd_with_fuel (&f :: 0)%nat_fast &a &b = gcd_with_fuel (&f :: 1)%nat_fast &a &b.
     {
       match b with | | q end.
       -
@@ -1785,10 +1786,10 @@ Proof.
     leibniz &facto, &nothing in |- *.
     ipso (symm (Nat0.gcd.zero (convert.into.nat0 &a))).
   -
-    lemma enough : (convert.into.nat0 (+ &q) <= Bin.convert.into.nat &q)%n0.
+    lemma enough : (convert.into.nat0 (+ &q) <= Nat.Fast.convert.into.nat &q)%n0.
     {
       simpl Nat0.LessThanOrEqualTo in |- *.
-      lemma same : convert.into.nat0 (+ &q) = Bin.convert.into.nat &q.
+      lemma same : convert.into.nat0 (+ &q) = Nat.Fast.convert.into.nat &q.
       {
         simpl in |- *.
         quod idem est.
@@ -1804,20 +1805,20 @@ End conversion. (* conversion *)
 Module successor. (* successor *)
 
 (* successor.specification *)
-Theorem specification : forall (n : Bin0), (+ (successor n)) = n + (+ Bin.Unity).
+Theorem specification : forall (n : Bin0), (+ (successor n)) = n + (+ Nat.Fast.Unity).
 Proof.
   intro n.
-  lemma facto : convert.into.nat0 (+ (successor n)) = convert.into.nat0 (n + (+ Bin.Unity)).
+  lemma facto : convert.into.nat0 (+ (successor n)) = convert.into.nat0 (n + (+ Nat.Fast.Unity)).
   {
-    leibniz (conversion.addition &n (+ Bin.Unity)) in |- *.
+    leibniz (conversion.addition &n (+ Nat.Fast.Unity)) in |- *.
     match &n with | | p end.
     - simpl in |- *.
       quod idem est.
     - simpl successor in |- *.
       simpl convert.into.nat0 in |- *.
-      leibniz (Bin.conversion.successor &p) in |- *.
+      leibniz (Nat.Fast.conversion.successor &p) in |- *.
       simpl in |- *.
-      leibniz (Nat.addition.commutativity (Bin.convert.into.nat &p) Nat.One) in |- *.
+      leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &p) Nat.One) in |- *.
       simpl in |- *.
       quod idem est.
   }
@@ -2072,7 +2073,7 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (n : Bin0), ((+ Bin.Unity) * n = n) /\ (n * (+ Bin.Unity) = n).
+  : forall (n : Bin0), ((+ Nat.Fast.Unity) * n = n) /\ (n * (+ Nat.Fast.Unity) = n).
 Proof.
   intro n.
   divide et impera.
@@ -2084,7 +2085,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     +
-      let proof i := Bin.multiplication.identity &p.
+      let proof i := Nat.Fast.multiplication.identity &p.
       match &i with | l r end.
       simpl in |- *.
       leibniz &r in |- *.
@@ -2179,11 +2180,11 @@ Proof.
     ex &e quodlibet.
   - match &h with | d e end.
     simpl LessThan in |- *.
-    exists (&c * &d)%b.
+    exists (&c * &d)%nat_fast.
     leibniz <- &e in |- *.
     match (multiplication.distributivity.over.addition (+ &c) &m (+ &d)) with | spread _ end.
     leibniz &spread in |- *.
-    ipso (refl ((+ &c) * &m + (+ (&c * &d)%b))).
+    ipso (refl ((+ &c) * &m + (+ (&c * &d)%nat_fast))).
 Qed.
 
 End strict. (* multiplication.left.order.strict *)
@@ -2268,29 +2269,29 @@ End strict. (* order.strict *)
  *)
 (* order.succession *)
 Theorem succession
-  : forall (m : Bin0) (n : Bin0), m < n -> m + (+ Bin.Unity) <= n.
+  : forall (m : Bin0) (n : Bin0), m < n -> m + (+ Nat.Fast.Unity) <= n.
 Proof.
   intros m n h.
   let proof g := modus aequans (conversion.order &m &n), &h.
   simpl Nat0.LessThan in &g.
   match &g with | k e end.
-  lemma one : convert.into.nat0 (+ Bin.Unity) = Nat0.Positive Nat.One.
+  lemma one : convert.into.nat0 (+ Nat.Fast.Unity) = Nat0.Positive Nat.One.
   {
     simpl in |- *.
     quod idem est.
   }
   match &k with | One | Successor k' end.
-  - lemma facto : convert.into.nat0 (m + (+ Bin.Unity)) = convert.into.nat0 n.
+  - lemma facto : convert.into.nat0 (m + (+ Nat.Fast.Unity)) = convert.into.nat0 n.
     {
-      leibniz (conversion.addition &m (+ Bin.Unity)), &one in |- *.
+      leibniz (conversion.addition &m (+ Nat.Fast.Unity)), &one in |- *.
       ipso &e.
     }
     ipso (disjoin (conversion.injectivity &facto), _).
-  - lemma facto : (convert.into.nat0 (m + (+ Bin.Unity))%b0 < convert.into.nat0 n)%n0.
+  - lemma facto : (convert.into.nat0 (m + (+ Nat.Fast.Unity))%b0 < convert.into.nat0 n)%n0.
     {
       simpl Nat0.LessThan in |- *.
       exists &k'.
-      leibniz (conversion.addition &m (+ Bin.Unity)), &one in |- *.
+      leibniz (conversion.addition &m (+ Nat.Fast.Unity)), &one in |- *.
       leibniz
         (Nat0.addition.associativity (convert.into.nat0 &m) (Nat0.Positive Nat.One) (Nat0.Positive &k'))
         in |- *.
@@ -2303,25 +2304,25 @@ Proof.
       leibniz &two in |- *.
       ipso &e.
     }
-    ipso (disjoin _, (modus aequans (conversion.order (&m + (+ Bin.Unity)) &n), &facto)).
+    ipso (disjoin _, (modus aequans (conversion.order (&m + (+ Nat.Fast.Unity)) &n), &facto)).
 Qed.
 
 (* Below 1 there is only 0: [n + 1 <= 1] by [succession], and [n + 1 < 1]
  * contradicts [1 <= n + 1].
  *)
 (* order.discreteness *)
-Theorem discreteness : forall (n : Bin0), n < (+ Bin.Unity) -> n = 0.
+Theorem discreteness : forall (n : Bin0), n < (+ Nat.Fast.Unity) -> n = 0.
 Proof.
   intros n h.
-  let proof s := order.succession &n (+ Bin.Unity) &h.
-  let proof g := addition.right.order.extensivity &n (+ Bin.Unity).
-  match (addition.cancellativity &n (+ Bin.Unity) 0) with | _ cancel end.
+  let proof s := order.succession &n (+ Nat.Fast.Unity) &h.
+  let proof g := addition.right.order.extensivity &n (+ Nat.Fast.Unity).
+  match (addition.cancellativity &n (+ Nat.Fast.Unity) 0) with | _ cancel end.
   match &s with | same | smaller end.
   - ipso (&cancel &same).
   - match &g with | same | larger end.
     + leibniz <- &same in &smaller.
-      ex (order.strict.irreflexivity (+ Bin.Unity) &smaller) quodlibet.
-    + ex (order.strict.irreflexivity (+ Bin.Unity) (order.strict.transitivity &larger &smaller))
+      ex (order.strict.irreflexivity (+ Nat.Fast.Unity) &smaller) quodlibet.
+    + ex (order.strict.irreflexivity (+ Nat.Fast.Unity) (order.strict.transitivity &larger &smaller))
         quodlibet.
 Qed.
 
@@ -2353,12 +2354,12 @@ Proof.
   let proof step :=
     addition.order.strict.monotonicity
       (&k * &q) &r (&k * &q) &k (disjoin (refl (&k * &q)), _) &hr.
-  match (multiplication.distributivity.over.addition &k &q (+ Bin.Unity)) with | spread _ end.
+  match (multiplication.distributivity.over.addition &k &q (+ Nat.Fast.Unity)) with | spread _ end.
   match (multiplication.identity &k) with | _ one end.
   leibniz &one in &spread.
   leibniz <- &spread in &step.
   let proof next :=
-    multiplication.left.order.monotonicity &k (&q + (+ Bin.Unity)) &b (order.succession &q &b &hq).
+    multiplication.left.order.monotonicity &k (&q + (+ Nat.Fast.Unity)) &b (order.succession &q &b &hq).
   match &next with | same | smaller end.
   - leibniz &same in &step.
     ipso &step.
@@ -2504,10 +2505,10 @@ Module division. (* division *)
 Module quotient. (* division.quotient *)
 
 (* division.quotient.boundedness *)
-Theorem boundedness : forall (n : Bin0) (d : Bin), (n /. d) <= n.
+Theorem boundedness : forall (n : Bin0) (d : Nat.Fast), (n /. d) <= n.
 Proof.
   intros n d.
-  let proof b := Nat0.division.quotient.boundedness (convert.into.nat0 &n) (Bin.convert.into.nat &d).
+  let proof b := Nat0.division.quotient.boundedness (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d).
   leibniz <- (conversion.division &n &d) in &b.
   simpl ( _ <= _ ) in |- *.
   match &b with | same | below end.
@@ -2519,21 +2520,21 @@ Module strict. (* division.quotient.strict *)
 
 (* division.quotient.strict.boundedness *)
 Theorem boundedness
-  : forall (p : Bin) (d : Bin), ~ (d = Bin.Unity) -> ((+ p) /. d) < + p.
+  : forall (p : Nat.Fast) (d : Nat.Fast), ~ (d = Nat.Fast.Unity) -> ((+ p) /. d) < + p.
 Proof.
   intros p d h.
-  lemma beyond : (1 < Bin.convert.into.nat &d)%n.
+  lemma beyond : (1 < Nat.Fast.convert.into.nat &d)%n.
   {
-    match (Bin.convert.into.nat &d) with | One | Successor m end |- t.
-    - lemma facto : &d = Bin.Unity.
+    match (Nat.Fast.convert.into.nat &d) with | One | Successor m end |- t.
+    - lemma facto : &d = Nat.Fast.Unity.
       {
-        lemma both : Bin.convert.into.nat &d = Bin.convert.into.nat Bin.Unity.
+        lemma both : Nat.Fast.convert.into.nat &d = Nat.Fast.convert.into.nat Nat.Fast.Unity.
         {
           leibniz &t in |- *.
           simpl in |- *.
           quod idem est.
         }
-        ipso (Bin.conversion.injectivity &both).
+        ipso (Nat.Fast.conversion.injectivity &both).
       }
       ex (&h &facto) quodlibet.
     - simpl Nat.LessThan in |- *.
@@ -2542,36 +2543,36 @@ Proof.
       quod idem est.
   }
   let proof one
-    := modus aequans (Nat0.positive.order.embedding Nat.One (Bin.convert.into.nat &d)), &beyond.
+    := modus aequans (Nat0.positive.order.embedding Nat.One (Nat.Fast.convert.into.nat &d)), &beyond.
   lemma shrinks
-    : forall (n : Nat0), (0 < n)%n0 -> ((n /. Bin.convert.into.nat &d) < n)%n0.
+    : forall (n : Nat0), (0 < n)%n0 -> ((n /. Nat.Fast.convert.into.nat &d) < n)%n0.
   {
     intros n hn.
-    let proof r := Nat0.division.dividend.reconstruction &n (Bin.convert.into.nat &d).
-    match ((&n /. Bin.convert.into.nat &d)%n0) with | Zero | Positive q end |- f.
+    let proof r := Nat0.division.dividend.reconstruction &n (Nat.Fast.convert.into.nat &d).
+    match ((&n /. Nat.Fast.convert.into.nat &d)%n0) with | Zero | Positive q end |- f.
     - ipso &hn.
     - lemma grows
-        : (Nat0.Positive &q < Nat0.Positive &q * Nat0.Positive (Bin.convert.into.nat &d))%n0.
+        : (Nat0.Positive &q < Nat0.Positive &q * Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0.
       {
         let proof m
           := Nat0.multiplication.left.order.strict.monotonicity
-              &q (Nat0.Positive Nat.One) (Nat0.Positive (Bin.convert.into.nat &d)) &one.
+              &q (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Fast.convert.into.nat &d)) &one.
         match (Nat0.multiplication.identity (Nat0.Positive &q)) with | _ right end.
         leibniz &right in &m.
         ipso &m.
       }
-      lemma padded : (Nat0.Positive &q * Nat0.Positive (Bin.convert.into.nat &d) <= &n)%n0.
+      lemma padded : (Nat0.Positive &q * Nat0.Positive (Nat.Fast.convert.into.nat &d) <= &n)%n0.
       {
         leibniz <- &r in |- *.
         leibniz
           (Nat0.addition.commutativity
-            (Nat0.Positive &q * Nat0.Positive (Bin.convert.into.nat &d))%n0
-            (&n %. Bin.convert.into.nat &d)%n0)
+            (Nat0.Positive &q * Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0
+            (&n %. Nat.Fast.convert.into.nat &d)%n0)
           in |- *.
         ipso
           (Nat0.addition.right.order.extensivity
-            (&n %. Bin.convert.into.nat &d)%n0
-            (Nat0.Positive &q * Nat0.Positive (Bin.convert.into.nat &d))%n0).
+            (&n %. Nat.Fast.convert.into.nat &d)%n0
+            (Nat0.Positive &q * Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0).
       }
       match &padded with | same | smaller end.
       + leibniz <- &same in |- *.
@@ -2582,7 +2583,7 @@ Proof.
   {
     simpl convert.into.nat0 in |- *.
     simpl Nat0.LessThan in |- *.
-    exists (Bin.convert.into.nat &p).
+    exists (Nat.Fast.convert.into.nat &p).
     simpl in |- *.
     quod idem est.
   }
@@ -2597,16 +2598,16 @@ End quotient. (* division.quotient *)
 
 (* division.specification *)
 Theorem specification
-  : forall (n : Bin0) (d : Bin),
+  : forall (n : Bin0) (d : Nat.Fast),
       (((n /. d) * (+ d)) + (n %. d) = n) /\ (n %. d) < + d.
 Proof.
   intros n d.
-  lemma divisor : convert.into.nat0 (+ &d) = Bin.convert.into.nat &d.
+  lemma divisor : convert.into.nat0 (+ &d) = Nat.Fast.convert.into.nat &d.
   {
     simpl in |- *.
     quod idem est.
   }
-  let proof s := Nat0.division.specification (convert.into.nat0 &n) (Bin.convert.into.nat &d).
+  let proof s := Nat0.division.specification (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d).
   match &s with | e below end.
   divide et impera.
   -
@@ -2625,11 +2626,11 @@ Qed.
 
 (* division.uniqueness *)
 Theorem uniqueness
-  : forall (n : Bin0) (d : Bin) (m : Bin0) (r : Bin0),
+  : forall (n : Bin0) (d : Nat.Fast) (m : Bin0) (r : Bin0),
       ((m * (+ d)) + r = n /\ r < (+ d)) -> ((n /. d) = m) /\ ((n %. d) = r).
 Proof.
   intros n d m r h.
-  lemma divisor : convert.into.nat0 (+ &d) = Bin.convert.into.nat &d.
+  lemma divisor : convert.into.nat0 (+ &d) = Nat.Fast.convert.into.nat &d.
   {
     simpl in |- *.
     quod idem est.
@@ -2641,7 +2642,7 @@ Proof.
   let proof bound := modus aequans (conversion.order &r (+ &d)), &below.
   leibniz &divisor in &bound.
   let proof u := Nat0.division.uniqueness
-    (convert.into.nat0 &n) (Bin.convert.into.nat &d) (convert.into.nat0 &m) (convert.into.nat0 &r)
+    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &m) (convert.into.nat0 &r)
     (conjoin &f, &bound).
   match &u with | quotient remainder end.
   leibniz <- (conversion.division &n &d) in &quotient.
@@ -2658,7 +2659,7 @@ Qed.
  *)
 (* division.characterization *)
 Theorem characterization
-  : forall (m : Bin0) (n : Bin0) (d : Bin), m * (+ d) <= n <-> m <= n /. d.
+  : forall (m : Bin0) (n : Bin0) (d : Nat.Fast), m * (+ d) <= n <-> m <= n /. d.
 Proof.
   intros m n d.
   match (division.specification &n &d) with | e below end.
@@ -2701,9 +2702,9 @@ Proof.
   -
     intro h.
     leibniz <- &e in &h.
-    lemma next : &q * (+ d) + &r < (&q + (+ Bin.Unity)) * (+ d).
+    lemma next : &q * (+ d) + &r < (&q + (+ Nat.Fast.Unity)) * (+ d).
     {
-      match (multiplication.distributivity.over.addition (+ &d) &q (+ Bin.Unity))
+      match (multiplication.distributivity.over.addition (+ &d) &q (+ Nat.Fast.Unity))
         with | _ distributed end.
       match (multiplication.identity (+ &d)) with | one _ end.
       leibniz &distributed, &one in |- *.
@@ -2711,7 +2712,7 @@ Proof.
               (disjoin (Identity.reflexivity (&q * (+ &d))), _) &below).
     }
     let proof f := Closure.Reflexive.left.absorption &h &next.
-    let proof g := &lowered &m (&q + (+ Bin.Unity)) &f.
+    let proof g := &lowered &m (&q + (+ Nat.Fast.Unity)) &f.
     match (Ordered.order.strict.trichotomy &m &q) with | smaller | rest end.
     + ipso (disjoin _, &smaller).
     + match &rest with | same | greater end.
@@ -2736,13 +2737,13 @@ Qed.
  *)
 (* division.translation *)
 Theorem translation
-  : forall (n : Bin0) (d : Bin), (n + (+ d)) /. d = (n /. d) + (+ Bin.Unity).
+  : forall (n : Bin0) (d : Nat.Fast), (n + (+ d)) /. d = (n /. d) + (+ Nat.Fast.Unity).
 Proof.
   intros n d.
   match (division.specification &n &d) with | e lt end.
-  lemma sum : (((n /. d) + (+ Bin.Unity)) * (+ d)) + (n %. d) = n + (+ d).
+  lemma sum : (((n /. d) + (+ Nat.Fast.Unity)) * (+ d)) + (n %. d) = n + (+ d).
   {
-    match (multiplication.distributivity.over.addition (+ &d) (&n /. &d) (+ Bin.Unity))
+    match (multiplication.distributivity.over.addition (+ &d) (&n /. &d) (+ Nat.Fast.Unity))
       with | _ right end.
     leibniz &right in |- *.
     match (multiplication.identity (+ &d)) with | left _ end.
@@ -2755,7 +2756,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  match (division.uniqueness (&n + (+ &d)) &d ((&n /. &d) + (+ Bin.Unity)) (&n %. &d)
+  match (division.uniqueness (&n + (+ &d)) &d ((&n /. &d) + (+ Nat.Fast.Unity)) (&n %. &d)
           (conjoin &sum, &lt))
     with | quotient _ end.
   ipso &quotient.
@@ -2766,23 +2767,23 @@ Module succession. (* division.succession *)
 (* Below the divisor, one more is one more remainder. *)
 (* division.succession.interior *)
 Theorem interior
-  : forall (n : Bin0) (d : Bin),
-      (n %. d) + (+ Bin.Unity) < + d
-      -> ((n + (+ Bin.Unity)) /. d = n /. d)
-        /\ ((n + (+ Bin.Unity)) %. d = (n %. d) + (+ Bin.Unity)).
+  : forall (n : Bin0) (d : Nat.Fast),
+      (n %. d) + (+ Nat.Fast.Unity) < + d
+      -> ((n + (+ Nat.Fast.Unity)) /. d = n /. d)
+        /\ ((n + (+ Nat.Fast.Unity)) %. d = (n %. d) + (+ Nat.Fast.Unity)).
 Proof.
   intros n d h.
   match (division.specification &n &d) with | e _ end.
   lemma sum
-    : ((n /. d) * (+ d)) + ((n %. d) + (+ Bin.Unity)) = n + (+ Bin.Unity).
+    : ((n /. d) * (+ d)) + ((n %. d) + (+ Nat.Fast.Unity)) = n + (+ Nat.Fast.Unity).
   {
     leibniz
-      <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ Bin.Unity)),
+      <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ Nat.Fast.Unity)),
       &e
       in |- *.
     quod idem est.
   }
-  ipso (division.uniqueness (&n + (+ Bin.Unity)) &d (&n /. &d) ((&n %. &d) + (+ Bin.Unity))
+  ipso (division.uniqueness (&n + (+ Nat.Fast.Unity)) &d (&n /. &d) ((&n %. &d) + (+ Nat.Fast.Unity))
           (conjoin &sum, &h)).
 Qed.
 
@@ -2791,26 +2792,26 @@ Qed.
  *)
 (* division.succession.carry *)
 Theorem carry
-  : forall (n : Bin0) (d : Bin),
-      (n %. d) + (+ Bin.Unity) = + d
-      -> ((n + (+ Bin.Unity)) /. d = (n /. d) + (+ Bin.Unity))
-        /\ ((n + (+ Bin.Unity)) %. d = 0).
+  : forall (n : Bin0) (d : Nat.Fast),
+      (n %. d) + (+ Nat.Fast.Unity) = + d
+      -> ((n + (+ Nat.Fast.Unity)) /. d = (n /. d) + (+ Nat.Fast.Unity))
+        /\ ((n + (+ Nat.Fast.Unity)) %. d = 0).
 Proof.
   intros n d h.
   match (division.specification &n &d) with | e _ end.
-  lemma sum : (((n /. d) + (+ Bin.Unity)) * (+ d)) + 0 = n + (+ Bin.Unity).
+  lemma sum : (((n /. d) + (+ Nat.Fast.Unity)) * (+ d)) + 0 = n + (+ Nat.Fast.Unity).
   {
-    match (addition.identity (((&n /. &d) + (+ Bin.Unity)) * (+ &d))) with | _ right end.
+    match (addition.identity (((&n /. &d) + (+ Nat.Fast.Unity)) * (+ &d))) with | _ right end.
     leibniz &right in |- *.
-    match (multiplication.distributivity.over.addition (+ &d) (&n /. &d) (+ Bin.Unity))
+    match (multiplication.distributivity.over.addition (+ &d) (&n /. &d) (+ Nat.Fast.Unity))
       with | _ distributed end.
     leibniz &distributed in |- *.
     match (multiplication.identity (+ &d)) with | left _ end.
     leibniz &left in |- *.
-    lemma stepped : ((n /. d) * (+ d)) + ((n %. d) + (+ Bin.Unity)) = n + (+ Bin.Unity).
+    lemma stepped : ((n /. d) * (+ d)) + ((n %. d) + (+ Nat.Fast.Unity)) = n + (+ Nat.Fast.Unity).
     {
       leibniz
-        <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ Bin.Unity)),
+        <- (addition.associativity ((&n /. &d) * (+ &d)) (&n %. &d) (+ Nat.Fast.Unity)),
         &e
         in |- *.
       quod idem est.
@@ -2825,7 +2826,7 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  ipso (division.uniqueness (&n + (+ Bin.Unity)) &d ((&n /. &d) + (+ Bin.Unity)) 0
+  ipso (division.uniqueness (&n + (+ Nat.Fast.Unity)) &d ((&n /. &d) + (+ Nat.Fast.Unity)) 0
           (conjoin &sum, &positive)).
 Qed.
 
@@ -2836,14 +2837,14 @@ End division. (* division *)
 Module modulo. (* modulo *)
 
 (* modulo.identity *)
-Theorem identity : forall (n : Bin0) (d : Bin), n < + d -> n %. d = n.
+Theorem identity : forall (n : Bin0) (d : Nat.Fast), n < + d -> n %. d = n.
 Proof.
   intros n d h.
   let proof g := modus aequans (conversion.order &n (+ &d)), &h.
   lemma facto : convert.into.nat0 (&n %. &d) = convert.into.nat0 &n.
   {
     leibniz (conversion.modulo &n &d) in |- *.
-    ipso (Nat0.modulo.identity (convert.into.nat0 &n) (Bin.convert.into.nat &d) &g).
+    ipso (Nat0.modulo.identity (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d) &g).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -2854,7 +2855,7 @@ Module left. (* modulo.sum.left *)
 
 (* modulo.sum.left.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       ((a %. d) + b) %. d = (a + b) %. d.
 Proof.
   intros a b d.
@@ -2867,7 +2868,7 @@ Proof.
       (conversion.modulo (&a + &b) &d),
       (conversion.addition &a &b)
       in |- *.
-    ipso (Nat0.modulo.sum.left.absorption (convert.into.nat0 &a) (convert.into.nat0 &b) (Bin.convert.into.nat &d)).
+    ipso (Nat0.modulo.sum.left.absorption (convert.into.nat0 &a) (convert.into.nat0 &b) (Nat.Fast.convert.into.nat &d)).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -2878,7 +2879,7 @@ Module right. (* modulo.sum.right *)
 
 (* modulo.sum.right.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       (a + (b %. d)) %. d = (a + b) %. d.
 Proof.
   intros a b d.
@@ -2892,7 +2893,7 @@ Qed.
 
 (* modulo.sum.right.invariance *)
 Theorem invariance
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       b %. d = 0 -> (a + b) %. d = a %. d.
 Proof.
   intros a b d h.
@@ -2912,7 +2913,7 @@ Module left. (* modulo.product.left *)
 
 (* modulo.product.left.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       ((a %. d) * b) %. d = (a * b) %. d.
 Proof.
   intros a b d.
@@ -2926,7 +2927,7 @@ Proof.
       (conversion.multiplication &a &b)
       in |- *.
     ipso
-      (Nat0.modulo.product.left.absorption (convert.into.nat0 &a) (convert.into.nat0 &b) (Bin.convert.into.nat &d)).
+      (Nat0.modulo.product.left.absorption (convert.into.nat0 &a) (convert.into.nat0 &b) (Nat.Fast.convert.into.nat &d)).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -2937,7 +2938,7 @@ Module right. (* modulo.product.right *)
 
 (* modulo.product.right.absorption *)
 Theorem absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       (a * (b %. d)) %. d = (a * b) %. d.
 Proof.
   intros a b d.
@@ -2958,11 +2959,11 @@ End product. (* modulo.product *)
  *)
 (* modulo.nesting *)
 Theorem nesting
-  : forall (n : Bin0) (d : Bin) (k : Bin),
-      (n %. (d * k)%b) %. d = n %. d.
+  : forall (n : Bin0) (d : Nat.Fast) (k : Nat.Fast),
+      (n %. (d * k)%nat_fast) %. d = n %. d.
 Proof.
   intros n d k.
-  match (division.specification &n (&d * &k)%b) with | e _ end.
+  match (division.specification &n (&d * &k)%nat_fast) with | e _ end.
   lemma self : (+ d) %. d = 0.
   {
     lemma positive : 0 < + d.
@@ -2972,37 +2973,37 @@ Proof.
       simpl in |- *.
       quod idem est.
     }
-    lemma sum : ((+ Bin.Unity) * (+ d)) + 0 = + d.
+    lemma sum : ((+ Nat.Fast.Unity) * (+ d)) + 0 = + d.
     {
       match (multiplication.identity (+ &d)) with | left _ end.
-      match (addition.identity ((+ Bin.Unity) * (+ &d))) with | _ right end.
+      match (addition.identity ((+ Nat.Fast.Unity) * (+ &d))) with | _ right end.
       leibniz &right, &left in |- *.
       quod idem est.
     }
-    match (division.uniqueness (+ &d) &d (+ Bin.Unity) 0 (conjoin &sum, &positive))
+    match (division.uniqueness (+ &d) &d (+ Nat.Fast.Unity) 0 (conjoin &sum, &positive))
       with | _ remainder end.
     ipso &remainder.
   }
-  lemma multiple : ((n /. (d * k)%b) * (+ (d * k)%b)) %. d = 0.
+  lemma multiple : ((n /. (d * k)%nat_fast) * (+ (d * k)%nat_fast)) %. d = 0.
   {
     lemma reordered
-      : (n /. (d * k)%b) * ((+ d) * (+ k))
-        = (+ d) * ((n /. (d * k)%b) * (+ k)).
+      : (n /. (d * k)%nat_fast) * ((+ d) * (+ k))
+        = (+ d) * ((n /. (d * k)%nat_fast) * (+ k)).
     {
       leibniz
-        <- (multiplication.associativity (&n /. (&d * &k)%b) (+ &d) (+ &k)),
-        (multiplication.commutativity (&n /. (&d * &k)%b) (+ &d)),
-        (multiplication.associativity (+ &d) (&n /. (&d * &k)%b) (+ &k))
+        <- (multiplication.associativity (&n /. (&d * &k)%nat_fast) (+ &d) (+ &k)),
+        (multiplication.commutativity (&n /. (&d * &k)%nat_fast) (+ &d)),
+        (multiplication.associativity (+ &d) (&n /. (&d * &k)%nat_fast) (+ &k))
         in |- *.
       quod idem est.
     }
-    lemma facto : ((n /. (d * k)%b) * ((+ d) * (+ k))) %. d = 0.
+    lemma facto : ((n /. (d * k)%nat_fast) * ((+ d) * (+ k))) %. d = 0.
     {
       leibniz &reordered in |- *.
-      leibniz <- (modulo.product.left.absorption (+ &d) ((&n /. (&d * &k)%b) * (+ &k)) &d)
+      leibniz <- (modulo.product.left.absorption (+ &d) ((&n /. (&d * &k)%nat_fast) * (+ &k)) &d)
         in |- *.
       leibniz &self in |- *.
-      match (multiplication.annihilation ((&n /. (&d * &k)%b) * (+ &k))) with | left _ end.
+      match (multiplication.annihilation ((&n /. (&d * &k)%nat_fast) * (+ &k))) with | left _ end.
       leibniz &left in |- *.
       simpl modulo in |- *.
       simpl in |- *.
@@ -3011,15 +3012,15 @@ Proof.
     ipso &facto.
   }
   lemma facto
-    : (((n /. (d * k)%b) * (+ (d * k)%b)) + (n %. (d * k)%b)) %. d
-      = (n %. (d * k)%b) %. d.
+    : (((n /. (d * k)%nat_fast) * (+ (d * k)%nat_fast)) + (n %. (d * k)%nat_fast)) %. d
+      = (n %. (d * k)%nat_fast) %. d.
   {
     leibniz
       (addition.commutativity
-        ((&n /. (&d * &k)%b) * (+ (&d * &k)%b)) (&n %. (&d * &k)%b))
+        ((&n /. (&d * &k)%nat_fast) * (+ (&d * &k)%nat_fast)) (&n %. (&d * &k)%nat_fast))
       in |- *.
-    ipso (modulo.sum.right.invariance (&n %. (&d * &k)%b)
-            ((&n /. (&d * &k)%b) * (+ (&d * &k)%b)) &d &multiple).
+    ipso (modulo.sum.right.invariance (&n %. (&d * &k)%nat_fast)
+            ((&n /. (&d * &k)%nat_fast) * (+ (&d * &k)%nat_fast)) &d &multiple).
   }
   leibniz &e in &facto.
   ipso (symm &facto).
@@ -3039,15 +3040,15 @@ Qed.
 
 (* gcd.recurrence *)
 Theorem recurrence
-  : forall (a : Bin0) (q : Bin), gcd a (+ q) = gcd (+ q) (a %. q).
+  : forall (a : Bin0) (q : Nat.Fast), gcd a (+ q) = gcd (+ q) (a %. q).
 Proof.
   intros a q.
   lemma f : convert.into.nat0 (gcd &a (+ &q)) = convert.into.nat0 (gcd (+ &q) (&a %. &q)).
   {
     let proof rec
       : Nat0.gcd (convert.into.nat0 &a) (convert.into.nat0 (+ &q))
-        = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Bin.convert.into.nat &q)%n0
-      := Nat0.gcd.recurrence (convert.into.nat0 &a) (Bin.convert.into.nat &q).
+        = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q)%n0
+      := Nat0.gcd.recurrence (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
     leibniz (conversion.gcd &a (+ &q)), (conversion.gcd (+ &q) (&a %. &q)),
       (conversion.modulo &a &q) in |- *.
     ipso &rec.
@@ -3105,7 +3106,7 @@ Module base. (* narrowing.base *)
 
 (* narrowing.base.retraction *)
 Theorem retraction
-  : forall (p : Bin), convert.into.b (+ p) = Some p.
+  : forall (p : Nat.Fast), convert.into.b (+ p) = Some p.
 Proof.
   intro p.
   simpl convert.into.b in |- *.
@@ -3114,7 +3115,7 @@ Qed.
 
 (* narrowing.base.specification *)
 Theorem specification
-  : forall (n : Bin0) (p : Bin), convert.into.b n = Some p <-> n = + p.
+  : forall (n : Bin0) (p : Nat.Fast), convert.into.b n = Some p <-> n = + p.
 Proof.
   intros n p.
   divide et impera.
@@ -3541,7 +3542,7 @@ Qed.
 Module left. (* shift.left *)
 
 (* shift.left.doubling *)
-Theorem doubling : forall (n : Bin0), shift_left n 1%n0 = (+ 10%b) * n.
+Theorem doubling : forall (n : Bin0), shift_left n 1%n0 = (+ 10%nat_fast) * n.
 Proof.
   intros n.
   match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -3551,7 +3552,7 @@ Qed.
 Theorem successor
   : forall (n : Bin0) (k : Nat),
       shift_left n (Nat0.Positive (Nat.Successor k))
-      = shift_left ((+ 10%b) * n) (Nat0.Positive k).
+      = shift_left ((+ 10%nat_fast) * n) (Nat0.Positive k).
 Proof.
   intros n k.
   simpl shift_left in |- *.
@@ -3572,8 +3573,8 @@ Proof.
       quod idem est.
     }
     lemma right
-      : shift_left_nat ((+ 10%b) * &n) (Nat.Successor &k')
-        = append_bit false (shift_left_nat ((+ 10%b) * &n) &k').
+      : shift_left_nat ((+ 10%nat_fast) * &n) (Nat.Successor &k')
+        = append_bit false (shift_left_nat ((+ 10%nat_fast) * &n) &k').
     {
       simpl in |- *.
       quod idem est.
@@ -3584,12 +3585,12 @@ Qed.
 
 (* shift.left.multiplication *)
 Theorem multiplication
-  : forall (n : Bin0) (k : Nat0), shift_left n k = n * shift_left (+ Bin.Unity) k.
+  : forall (n : Bin0) (k : Nat0), shift_left n k = n * shift_left (+ Nat.Fast.Unity) k.
 Proof.
   intros n k.
-  lemma facto : convert.into.nat0 (shift_left &n &k) = convert.into.nat0 (&n * shift_left (+ Bin.Unity) &k).
+  lemma facto : convert.into.nat0 (shift_left &n &k) = convert.into.nat0 (&n * shift_left (+ Nat.Fast.Unity) &k).
   {
-    lemma one : convert.into.nat0 (+ Bin.Unity) = 1%n0.
+    lemma one : convert.into.nat0 (+ Nat.Fast.Unity) = 1%n0.
     {
       simpl in |- *.
       quod idem est.
@@ -3598,8 +3599,8 @@ Proof.
     with | unit _ end.
     leibniz
       (conversion.left.shift &n &k),
-      (conversion.multiplication &n (shift_left (+ Bin.Unity) &k)),
-      (conversion.left.shift (+ Bin.Unity) &k),
+      (conversion.multiplication &n (shift_left (+ Nat.Fast.Unity) &k)),
+      (conversion.left.shift (+ Nat.Fast.Unity) &k),
       &one,
       &unit
       in |- *.
@@ -3629,21 +3630,21 @@ Qed.
 
 (* shift.right.quotient *)
 Theorem quotient
-  : forall (n : Bin0) (k : Bin),
-      shift_right n (Bin.convert.into.nat k) = n /. (10 ^ k)%b.
+  : forall (n : Bin0) (k : Nat.Fast),
+      shift_right n (Nat.Fast.convert.into.nat k) = n /. (10 ^ k)%nat_fast.
 Proof.
   intros n k.
-  lemma power : Bin.convert.into.nat (10 ^ &k)%b = (Nat.Successor Nat.One ^ Bin.convert.into.nat &k)%n.
+  lemma power : Nat.Fast.convert.into.nat (10 ^ &k)%nat_fast = (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &k)%n.
   {
-    leibniz (Bin.conversion.exponentiation 10%b &k) in |- *.
+    leibniz (Nat.Fast.conversion.exponentiation 10%nat_fast &k) in |- *.
     simpl in |- *.
     quod idem est.
   }
   lemma f
-    : convert.into.nat0 (shift_right &n (Bin.convert.into.nat &k))
-      = convert.into.nat0 (&n /. (10 ^ &k)%b).
+    : convert.into.nat0 (shift_right &n (Nat.Fast.convert.into.nat &k))
+      = convert.into.nat0 (&n /. (10 ^ &k)%nat_fast).
   {
-    leibniz (conversion.right.shift &n (Bin.convert.into.nat &k)), (conversion.division &n (10 ^ &k)%b),
+    leibniz (conversion.right.shift &n (Nat.Fast.convert.into.nat &k)), (conversion.division &n (10 ^ &k)%nat_fast),
       &power in |- *.
     quod idem est.
   }
@@ -3701,7 +3702,7 @@ End bit. (* bit *)
 
 Module dec. (* dec *)
 
-(* The step of [Bin.twice_with_carry] at one digit, in four shapes, since
+(* The step of [Nat.Fast.twice_with_carry] at one digit, in four shapes, since
  * [convert.from.dec] adds no term for a digit 0: [u] and [o] are the
  * carries out and in, [k] the digit read and [v] the digit written.
  *)
@@ -3710,22 +3711,22 @@ Module step. (* dec.step *)
 (* dec.step.both *)
 Lemma both
   : forall (a : Bin0) (u : Bin0) (v : Bin0) (k : Bin0) (o : Bin0),
-      u * (+ 1010%b) + v = k * (+ 10%b) + o ->
-      (a * (+ 10%b) + u) * (+ 1010%b) + v = (a * (+ 1010%b) + k) * (+ 10%b) + o.
+      u * (+ 1010%nat_fast) + v = k * (+ 10%nat_fast) + o ->
+      (a * (+ 10%nat_fast) + u) * (+ 1010%nat_fast) + v = (a * (+ 1010%nat_fast) + k) * (+ 10%nat_fast) + o.
 Proof.
   intros a u v k o h.
-  match (multiplication.distributivity.over.addition (+ 1010%b) (a * (+ 10%b)) &u)
+  match (multiplication.distributivity.over.addition (+ 1010%nat_fast) (a * (+ 10%nat_fast)) &u)
   with | _ left end.
-  match (multiplication.distributivity.over.addition (+ 10%b) (a * (+ 1010%b)) &k)
+  match (multiplication.distributivity.over.addition (+ 10%nat_fast) (a * (+ 1010%nat_fast)) &k)
   with | _ right end.
   leibniz
     &left,
-    (addition.associativity ((a * (+ 10%b)) * (+ 1010%b)) (u * (+ 1010%b)) v),
+    (addition.associativity ((a * (+ 10%nat_fast)) * (+ 1010%nat_fast)) (u * (+ 1010%nat_fast)) v),
     &h,
     &right,
-    (addition.associativity ((a * (+ 1010%b)) * (+ 10%b)) (k * (+ 10%b)) o),
-    (multiplication.associativity a (+ 10%b) (+ 1010%b)),
-    (multiplication.associativity a (+ 1010%b) (+ 10%b))
+    (addition.associativity ((a * (+ 1010%nat_fast)) * (+ 10%nat_fast)) (k * (+ 10%nat_fast)) o),
+    (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
+    (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
   ipso (Identity.reflexivity _).
 Qed.
@@ -3733,21 +3734,21 @@ Qed.
 (* dec.step.read *)
 Lemma read
   : forall (a : Bin0) (u : Bin0) (k : Bin0) (o : Bin0),
-      u * (+ 1010%b) = k * (+ 10%b) + o ->
-      (a * (+ 10%b) + u) * (+ 1010%b) = (a * (+ 1010%b) + k) * (+ 10%b) + o.
+      u * (+ 1010%nat_fast) = k * (+ 10%nat_fast) + o ->
+      (a * (+ 10%nat_fast) + u) * (+ 1010%nat_fast) = (a * (+ 1010%nat_fast) + k) * (+ 10%nat_fast) + o.
 Proof.
   intros a u k o h.
-  match (multiplication.distributivity.over.addition (+ 1010%b) (a * (+ 10%b)) &u)
+  match (multiplication.distributivity.over.addition (+ 1010%nat_fast) (a * (+ 10%nat_fast)) &u)
   with | _ left end.
-  match (multiplication.distributivity.over.addition (+ 10%b) (a * (+ 1010%b)) &k)
+  match (multiplication.distributivity.over.addition (+ 10%nat_fast) (a * (+ 1010%nat_fast)) &k)
   with | _ right end.
   leibniz
     &left,
     &h,
     &right,
-    (addition.associativity ((a * (+ 1010%b)) * (+ 10%b)) (k * (+ 10%b)) o),
-    (multiplication.associativity a (+ 10%b) (+ 1010%b)),
-    (multiplication.associativity a (+ 1010%b) (+ 10%b))
+    (addition.associativity ((a * (+ 1010%nat_fast)) * (+ 10%nat_fast)) (k * (+ 10%nat_fast)) o),
+    (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
+    (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
   ipso (Identity.reflexivity _).
 Qed.
@@ -3755,18 +3756,18 @@ Qed.
 (* dec.step.written *)
 Lemma written
   : forall (a : Bin0) (u : Bin0) (v : Bin0) (o : Bin0),
-      u * (+ 1010%b) + v = o ->
-      (a * (+ 10%b) + u) * (+ 1010%b) + v = (a * (+ 1010%b)) * (+ 10%b) + o.
+      u * (+ 1010%nat_fast) + v = o ->
+      (a * (+ 10%nat_fast) + u) * (+ 1010%nat_fast) + v = (a * (+ 1010%nat_fast)) * (+ 10%nat_fast) + o.
 Proof.
   intros a u v o h.
-  match (multiplication.distributivity.over.addition (+ 1010%b) (a * (+ 10%b)) &u)
+  match (multiplication.distributivity.over.addition (+ 1010%nat_fast) (a * (+ 10%nat_fast)) &u)
   with | _ left end.
   leibniz
     &left,
-    (addition.associativity ((a * (+ 10%b)) * (+ 1010%b)) (u * (+ 1010%b)) v),
+    (addition.associativity ((a * (+ 10%nat_fast)) * (+ 1010%nat_fast)) (u * (+ 1010%nat_fast)) v),
     &h,
-    (multiplication.associativity a (+ 10%b) (+ 1010%b)),
-    (multiplication.associativity a (+ 1010%b) (+ 10%b))
+    (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
+    (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
   ipso (Identity.reflexivity _).
 Qed.
@@ -3774,37 +3775,37 @@ Qed.
 (* dec.step.neither *)
 Lemma neither
   : forall (a : Bin0) (u : Bin0) (o : Bin0),
-      u * (+ 1010%b) = o ->
-      (a * (+ 10%b) + u) * (+ 1010%b) = (a * (+ 1010%b)) * (+ 10%b) + o.
+      u * (+ 1010%nat_fast) = o ->
+      (a * (+ 10%nat_fast) + u) * (+ 1010%nat_fast) = (a * (+ 1010%nat_fast)) * (+ 10%nat_fast) + o.
 Proof.
   intros a u o h.
-  match (multiplication.distributivity.over.addition (+ 1010%b) (a * (+ 10%b)) &u)
+  match (multiplication.distributivity.over.addition (+ 1010%nat_fast) (a * (+ 10%nat_fast)) &u)
   with | _ left end.
   leibniz
     &left,
     &h,
-    (multiplication.associativity a (+ 10%b) (+ 1010%b)),
-    (multiplication.associativity a (+ 1010%b) (+ 10%b))
+    (multiplication.associativity a (+ 10%nat_fast) (+ 1010%nat_fast)),
+    (multiplication.associativity a (+ 1010%nat_fast) (+ 10%nat_fast))
     in |- *.
   ipso (Identity.reflexivity _).
 Qed.
 
 End step. (* dec.step *)
 
-(* [Bin.twice_with_carry c d] read after the digits [a] stands for is twice [d]
+(* [Nat.Fast.twice_with_carry c d] read after the digits [a] stands for is twice [d]
  * read after them, plus [c]: the carry it returns goes in front.
  *)
 (* dec.doubling *)
 Lemma doubling
   : forall (c : Bool) (d : Literal.DEC.Unsigned) (a : Bin0),
       convert.from.dec
-        (a * (+ 10%b)
-          + match Product.first (Bin.twice_with_carry c d) with
-            | true  => (+ 1%b)
+        (a * (+ 10%nat_fast)
+          + match Product.first (Nat.Fast.twice_with_carry c d) with
+            | true  => (+ 1%nat_fast)
             | false => 0
             end)
-        (Product.second (Bin.twice_with_carry c d))
-      = convert.from.dec a d * (+ 10%b) + match c with | true => (+ 1%b) | false => 0 end.
+        (Product.second (Nat.Fast.twice_with_carry c d))
+      = convert.from.dec a d * (+ 10%nat_fast) + match c with | true => (+ 1%nat_fast) | false => 0 end.
 Proof.
   intros c d.
   match &d with
@@ -3816,134 +3817,134 @@ Proof.
     quod idem est.
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.written a 0 (+ 1%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b))) in |- *.
+          (dec.step.written a 0 (+ 1%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
           (dec.step.neither a 0 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 1%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 1%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 11%b) (+ 1%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 1%b))) in |- *.
+          (dec.step.both a 0 (+ 11%nat_fast) (+ 1%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 1%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 10%b) (+ 1%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a 0 (+ 10%nat_fast) (+ 1%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 10%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 10%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 101%b) (+ 10%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 10%b))) in |- *.
+          (dec.step.both a 0 (+ 101%nat_fast) (+ 10%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 10%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 100%b) (+ 10%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a 0 (+ 100%nat_fast) (+ 10%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 11%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 11%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 111%b) (+ 11%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 11%b))) in |- *.
+          (dec.step.both a 0 (+ 111%nat_fast) (+ 11%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 11%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 110%b) (+ 11%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a 0 (+ 110%nat_fast) (+ 11%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 100%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 100%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 1001%b) (+ 100%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 100%b))) in |- *.
+          (dec.step.both a 0 (+ 1001%nat_fast) (+ 100%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 100%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a 0 (+ 1000%b) (+ 100%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a 0 (+ 1000%nat_fast) (+ 100%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 101%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 101%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 1%b) (+ 101%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 101%b))) in |- *.
+          (dec.step.both a (+ 1%nat_fast) (+ 1%nat_fast) (+ 101%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 101%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.read a (+ 1%b) (+ 101%b) 0 (Identity.reflexivity _))).
+          (dec.step.read a (+ 1%nat_fast) (+ 101%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 110%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 110%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 11%b) (+ 110%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 110%b))) in |- *.
+          (dec.step.both a (+ 1%nat_fast) (+ 11%nat_fast) (+ 110%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 110%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 10%b) (+ 110%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a (+ 1%nat_fast) (+ 10%nat_fast) (+ 110%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 111%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 111%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 101%b) (+ 111%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 111%b))) in |- *.
+          (dec.step.both a (+ 1%nat_fast) (+ 101%nat_fast) (+ 111%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 111%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 100%b) (+ 111%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a (+ 1%nat_fast) (+ 100%nat_fast) (+ 111%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 1000%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 1000%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 111%b) (+ 1000%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 1000%b))) in |- *.
+          (dec.step.both a (+ 1%nat_fast) (+ 111%nat_fast) (+ 1000%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 1000%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 110%b) (+ 1000%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a (+ 1%nat_fast) (+ 110%nat_fast) (+ 1000%nat_fast) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.twice_with_carry &c &d') with | o e end.
+    match (Nat.Fast.twice_with_carry &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 1001%b))) in |- *.
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 1001%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 1001%b) (+ 1001%b) (+ 1%b) (Identity.reflexivity _))).
-    + leibniz <- (&IH (a * (+ 1010%b) + (+ 1001%b))) in |- *.
+          (dec.step.both a (+ 1%nat_fast) (+ 1001%nat_fast) (+ 1001%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _))).
+    + leibniz <- (&IH (a * (+ 1010%nat_fast) + (+ 1001%nat_fast))) in |- *.
       ipso
         (congru (fun (n : Bin0) . convert.from.dec n &e),
-          (dec.step.both a (+ 1%b) (+ 1000%b) (+ 1001%b) 0 (Identity.reflexivity _))).
+          (dec.step.both a (+ 1%nat_fast) (+ 1000%nat_fast) (+ 1001%nat_fast) 0 (Identity.reflexivity _))).
 Qed.
 
 (* Reading back the digits [convert.into.dec] writes gives the number. *)
@@ -3954,29 +3955,29 @@ Proof.
   match &n with | | p end.
   - simpl in |- *.
     quod idem est.
-  - match &p with | | p' by IH | p' by IH end per Bin.induction.
+  - match &p with | | p' by IH | p' by IH end per Nat.Fast.induction.
     + simpl in |- *.
       quod idem est.
     + simpl in &IH |- *.
-      let proof twice := dec.doubling false (Bin.convert.into.dec &p') 0.
-      match (Bin.twice_with_carry false (Bin.convert.into.dec &p')) with | o e end.
+      let proof twice := dec.doubling false (Nat.Fast.convert.into.dec &p') 0.
+      match (Nat.Fast.twice_with_carry false (Nat.Fast.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
-      * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
+      * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
         simpl in |- *.
         quod idem est.
-      * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
+      * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
         simpl in |- *.
         quod idem est.
     + simpl in &IH |- *.
-      let proof twice := dec.doubling true (Bin.convert.into.dec &p') 0.
-      match (Bin.twice_with_carry true (Bin.convert.into.dec &p')) with | o e end.
+      let proof twice := dec.doubling true (Nat.Fast.convert.into.dec &p') 0.
+      match (Nat.Fast.twice_with_carry true (Nat.Fast.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
-      * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
-        ipso (Identity.reflexivity (Positive (&p' :: 1)%b)).
-      * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
-        ipso (Identity.reflexivity (Positive (&p' :: 1)%b)).
+      * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
+        ipso (Identity.reflexivity (Positive (&p' :: 1)%nat_fast)).
+      * leibniz &twice, (Nat.Fast.multiplication.commutativity &p' 10%nat_fast) in |- *.
+        ipso (Identity.reflexivity (Positive (&p' :: 1)%nat_fast)).
 Qed.
 
 End dec. (* dec *)
@@ -4001,10 +4002,10 @@ Number Notation Bin0.T Bin0.convert.from.dec_numeral Bin0.convert.into.dec_numer
 Number Notation Bin0.T Bin0.convert.from.numeral Bin0.convert.into.numeral
   : jw_bin0_scope.
 
-(* A [Bin] stands wherever a [Bin0] is expected, read as its
+(* A [Nat.Fast] stands wherever a [Bin0] is expected, read as its
  * [Positive], and the conversion is printed where it happened.
  *)
-Coercion Bin0.Positive : Bin >-> Bin0.
+Coercion Bin0.Positive : Nat.Fast >-> Bin0.
 Add Printing Coercion Bin0.Positive.
 
 Existing Instance Bin0.Bin0_ordered.
@@ -4026,7 +4027,7 @@ Instance Bin0_add_cancellative
   |}.
 
 Instance Bin0_mul_monoid
-  : Monoid Bin0.mul Bin.Unity := {|
+  : Monoid Bin0.mul Nat.Fast.Unity := {|
     Monoid.semigroup := {|
       Semi.Group.associativity := Bin0.multiplication.associativity |}
   ; Monoid.identity := Bin0.multiplication.identity |}.
@@ -4066,7 +4067,7 @@ Instance Bin0_max_commutative
 
 Instance Bin0_semiring
   : Semi.Ring Bin0.add Bin0.Zero Bin0.mul
-      Bin.Unity :=
+      Nat.Fast.Unity :=
   {| Semi.Ring.abelian_monoid := Bin0_add_abelian_monoid
    ; Semi.Ring.monoid         := Bin0_mul_monoid
    ; Semi.Ring.distributivity := Bin0.multiplication.distributivity.over.addition
@@ -4074,13 +4075,13 @@ Instance Bin0_semiring
 
 Instance Bin0_conical_semiring
   : Semi.Ring.Conical Bin0.add Bin0.Zero Bin0.mul
-      Bin.Unity :=
+      Nat.Fast.Unity :=
   {| Semi.Ring.Conical.semiring   := Bin0_semiring
    ; Semi.Ring.Conical.conicality := Bin0.addition.conicality |}.
 
 Instance Bin0_integral_semiring
   : Semi.Ring.Integral Bin0.add Bin0.Zero Bin0.mul
-      Bin.Unity :=
+      Nat.Fast.Unity :=
   {| Semi.Ring.Integral.semiring    := Bin0_semiring
    ; Semi.Ring.Integral.integrality := Bin0.multiplication.integrality |}.
 

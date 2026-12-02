@@ -9,11 +9,12 @@ From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Derived.Support.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Ordered.
+
+Import Nat.Fast.Bits.
 
 (* The power of an element under an operation: [x] combined with itself a
  * number of times. The operation is an argument, since one type can carry
@@ -282,12 +283,12 @@ Definition square := fun {A : Type} (op : A -> A -> A) (y : A) . op y y.
 (* As [n], squaring once per bit of [k], so that it costs as many steps as
  * [k] has bits.
  *)
-(* [forall {A : Type}, (A -> A -> A) -> Bin -> A -> A] *)
-Fixpoint b {A : Type} (op : A -> A -> A) (k : Bin) (x : A) : A :=
+(* [forall {A : Type}, (A -> A -> A) -> Nat.Fast -> A -> A] *)
+Fixpoint b {A : Type} (op : A -> A -> A) (k : Nat.Fast) (x : A) : A :=
   match k with
-  | Bin.Unity   => x
-  | (k' :: 0)%b => square op (b op k' x)
-  | (k' :: 1)%b => op x (square op (b op k' x))
+  | Nat.Fast.Unity   => x
+  | (k' :: 0)%nat_fast => square op (b op k' x)
+  | (k' :: 1)%nat_fast => op x (square op (b op k' x))
   end.
 
 Module b. (* Power.b *)
@@ -297,21 +298,21 @@ Module b. (* Power.b *)
  *)
 (* Power.b.conversion *)
 Theorem conversion
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : Bin),
-      b op k x = n op (Bin.convert.into.nat k) x.
+  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : Nat.Fast),
+      b op k x = n op (Nat.Fast.convert.into.nat k) x.
 Proof.
   intros A op Sg x k.
-  match k with | | k' by IH | k' by IH end per Bin.induction.
+  match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
     simpl square in |- *.
     leibniz &IH in |- *.
-    ipso (n.exponent.addition &x (Bin.convert.into.nat &k') (Bin.convert.into.nat &k')).
+    ipso (n.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k')).
   - simpl in |- *.
     simpl square in |- *.
     leibniz &IH in |- *.
-    leibniz (n.exponent.addition &x (Bin.convert.into.nat &k') (Bin.convert.into.nat &k'))
+    leibniz (n.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k'))
       in |- *.
     quod idem est.
 Qed.
@@ -321,11 +322,11 @@ Qed.
  *)
 (* Power.b.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (k : Bin),
+  : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (k : Nat.Fast),
       b op k x = x.
 Proof.
   intros A op I x k.
-  match k with | | k' by IH | k' by IH end per Bin.induction.
+  match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
@@ -341,19 +342,19 @@ Qed.
 
 (* Power.b.specialization *)
 Theorem specialization
-  : forall (m : Bin) (k : Bin), b Bin.mul k m = Bin.power m k.
+  : forall (m : Nat.Fast) (k : Nat.Fast), b Nat.Fast.mul k m = Nat.Fast.power m k.
 Proof.
   intros m k.
-  match k with | | k' by IH | k' by IH end per Bin.induction.
+  match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
-    simpl square, Bin.square in |- *.
+    simpl square, Nat.Fast.square in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz &IH in |- *.
-    simpl square, Bin.square in |- *.
+    simpl square, Nat.Fast.square in |- *.
     quod idem est.
 Qed.
 
@@ -398,7 +399,7 @@ Qed.
 (* Power.b0.support *)
 Theorem support
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Bin0),
-      b0 op e a x = b0 op e (Support.indicator Bin0.Zero (Bin0.Positive Bin.Unity) a) x.
+      b0 op e a x = b0 op e (Support.indicator Bin0.Zero (Bin0.Positive Nat.Fast.Unity) a) x.
 Proof.
   intros A op e I x a.
   match a with | | p end.
@@ -409,7 +410,7 @@ Qed.
 (* Power.b0.specialization *)
 Theorem specialization
   : forall (m : Bin0) (k : Bin0),
-      b0 Bin0.mul (Bin0.Positive Bin.Unity) k m = Bin0.power m k.
+      b0 Bin0.mul (Bin0.Positive Nat.Fast.Unity) k m = Bin0.power m k.
 Proof.
   intros m k.
   match k with | | q end.
@@ -417,7 +418,7 @@ Proof.
     quod idem est.
   - simpl b0, Bin0.power in |- *.
     match m with | | p end.
-    + match q with | | q' by IH | q' by IH end per Bin.induction.
+    + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
       * simpl in |- *.
         quod idem est.
       * simpl in |- *.
@@ -425,7 +426,7 @@ Proof.
         ipso (Identity.reflexivity _).
       * simpl in |- *.
         quod idem est.
-    + match q with | | q' by IH | q' by IH end per Bin.induction.
+    + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
       * simpl in |- *.
         quod idem est.
       * simpl in |- *.

@@ -9,9 +9,9 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
+From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -19,13 +19,14 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
+
+Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
@@ -42,8 +43,8 @@ Inductive T : Type :=
 Abbreviation U16 := T.
 
 (* The number of values, 65536 (2^16), the arithmetic wrapping modulo it. *)
-(* [Bin] *)
-Definition modulus := 10000000000000000%b.
+(* [Nat.Fast] *)
+Definition modulus := 10000000000000000%nat_fast.
 
 (* [U16] *)
 Definition Zero := U16.introduction Byte.Zero Byte.Zero.
@@ -308,12 +309,12 @@ Definition w16 := fun (w : Word.W16) .
   U16.introduction (Word.W16.high_byte w) (Word.W16.low_byte w).
 
 (* [p] modulo 65536, its bits appended from the most significant. *)
-(* [Bin -> U16] *)
-Fixpoint b (p : Bin) : U16 :=
+(* [Nat.Fast -> U16] *)
+Fixpoint b (p : Nat.Fast) : U16 :=
   match p with
-  | Bin.Unity   => One
-  | (p' :: 0)%b => append_bit 0 (b p')
-  | (p' :: 1)%b => append_bit 1 (b p')
+  | Nat.Fast.Unity   => One
+  | (p' :: 0)%nat_fast => append_bit 0 (b p')
+  | (p' :: 1)%nat_fast => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> U16] *)
@@ -324,7 +325,7 @@ Definition b0 := fun (n : Bin0) .
   end.
 
 (* [Nat -> U16] *)
-Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
+Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
 
 (* [Nat0 -> U16] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
@@ -785,12 +786,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%nat_fast = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -811,7 +812,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%nat_fast = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -830,7 +831,7 @@ Proof.
           (Bit.convert.into.b0 1) modulus)
         in |- *.
       simpl in |- *.
-      simpl Bin.add in |- *.
+      simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
 Qed.
@@ -1135,7 +1136,7 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : U16) (y : U16) (d : Bin),
+  : forall (x : U16) (y : U16) (d : Nat.Fast),
       convert.into.b0 y = Bin0.Positive d
       -> Option.map convert.into.b0 (x /. y)%u16 = Some (x /. d)%b0.
 Proof.
@@ -1159,7 +1160,7 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : U16) (y : U16) (d : Bin),
+  : forall (x : U16) (y : U16) (d : Nat.Fast),
       convert.into.b0 y = Bin0.Positive d
       -> Option.map convert.into.b0 (x %. y)%u16 = Some (x %. d)%b0.
 Proof.

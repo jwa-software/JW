@@ -5,8 +5,8 @@
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Witness.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
 
 (* A fixed-width integer whose arithmetic wraps modulo [modulus], read as a
  * value below it through [convert.into.b0]. Each [Parameter] is a field that
@@ -34,7 +34,7 @@ Parameter Inline add : T -> T -> T.
 Parameter Inline sub : T -> T -> T.
 Parameter Inline negate : T -> T.
 Parameter Inline mul : T -> T -> T.
-Parameter Inline modulus : Bin.
+Parameter Inline modulus : Nat.Fast.
 
 Module conversion. (* conversion *)
 

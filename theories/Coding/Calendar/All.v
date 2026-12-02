@@ -6,7 +6,7 @@ From JW Require Export Core.All.
 
 From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Former.Option.
-From JW Require Export Types.Number.Binary.Bin.
+From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Coding.Calendar.Gregorian.All.

@@ -9,9 +9,9 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Word.W64.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
+From JW Require Import Coding.Machine.Word.W64.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -19,13 +19,14 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
+
+Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
@@ -46,8 +47,8 @@ Abbreviation U64 := T.
 (* The number of values, 18446744073709551616 (2^64), the arithmetic wrapping
  * modulo it.
  *)
-(* [Bin] *)
-Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%b.
+(* [Nat.Fast] *)
+Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
 (* [U64] *)
 Definition Zero := U64.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero
@@ -562,12 +563,12 @@ Definition w64 := fun (w : Word.W64) .
   end.
 
 (* [p] modulo 18446744073709551616, its bits appended from the most significant. *)
-(* [Bin -> U64] *)
-Fixpoint b (p : Bin) : U64 :=
+(* [Nat.Fast -> U64] *)
+Fixpoint b (p : Nat.Fast) : U64 :=
   match p with
-  | Bin.Unity   => One
-  | (p' :: 0)%b => append_bit 0 (b p')
-  | (p' :: 1)%b => append_bit 1 (b p')
+  | Nat.Fast.Unity   => One
+  | (p' :: 0)%nat_fast => append_bit 0 (b p')
+  | (p' :: 1)%nat_fast => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> U64] *)
@@ -578,7 +579,7 @@ Definition b0 := fun (n : Bin0) .
   end.
 
 (* [Nat -> U64] *)
-Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
+Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
 
 (* [Nat0 -> U64] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
@@ -1372,12 +1373,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%nat_fast = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1398,7 +1399,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%nat_fast = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1417,7 +1418,7 @@ Proof.
           (Bit.convert.into.b0 1) modulus)
         in |- *.
       simpl in |- *.
-      simpl Bin.add in |- *.
+      simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
 Qed.
@@ -1795,7 +1796,7 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : U64) (y : U64) (d : Bin),
+  : forall (x : U64) (y : U64) (d : Nat.Fast),
       convert.into.b0 y = Bin0.Positive d
       -> Option.map convert.into.b0 (x /. y)%u64 = Some (x /. d)%b0.
 Proof.
@@ -1819,7 +1820,7 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : U64) (y : U64) (d : Bin),
+  : forall (x : U64) (y : U64) (d : Nat.Fast),
       convert.into.b0 y = Bin0.Positive d
       -> Option.map convert.into.b0 (x %. y)%u64 = Some (x %. d)%b0.
 Proof.

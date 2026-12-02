@@ -19,13 +19,14 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
+
+Import Nat.Fast.Bits.
 
 Local Unset Elimination Schemes.
 
@@ -43,8 +44,8 @@ Inductive T : Type :=
 Abbreviation U32 := T.
 
 (* The number of values, 4294967296 (2^32), the arithmetic wrapping modulo it. *)
-(* [Bin] *)
-Definition modulus := 100000000000000000000000000000000%b.
+(* [Nat.Fast] *)
+Definition modulus := 100000000000000000000000000000000%nat_fast.
 
 (* [U32] *)
 Definition Zero := U32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
@@ -393,12 +394,12 @@ Definition w32 := fun (w : Word.W32) .
   end.
 
 (* [p] modulo 4294967296, its bits appended from the most significant. *)
-(* [Bin -> U32] *)
-Fixpoint b (p : Bin) : U32 :=
+(* [Nat.Fast -> U32] *)
+Fixpoint b (p : Nat.Fast) : U32 :=
   match p with
-  | Bin.Unity   => One
-  | (p' :: 0)%b => append_bit 0 (b p')
-  | (p' :: 1)%b => append_bit 1 (b p')
+  | Nat.Fast.Unity   => One
+  | (p' :: 0)%nat_fast => append_bit 0 (b p')
+  | (p' :: 1)%nat_fast => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> U32] *)
@@ -409,7 +410,7 @@ Definition b0 := fun (n : Bin0) .
   end.
 
 (* [Nat -> U32] *)
-Definition nat := fun (n : Nat) . convert.from.b (Bin.convert.from.nat n).
+Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
 
 (* [Nat0 -> U32] *)
 Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
@@ -980,12 +981,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%nat_fast = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1006,7 +1007,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%nat_fast = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1025,7 +1026,7 @@ Proof.
           (Bit.convert.into.b0 1) modulus)
         in |- *.
       simpl in |- *.
-      simpl Bin.add in |- *.
+      simpl Nat.Fast.add in |- *.
       simpl in |- *.
       quod idem est.
 Qed.
@@ -1354,7 +1355,7 @@ Qed.
 
 (* conversion.division *)
 Theorem division
-  : forall (x : U32) (y : U32) (d : Bin),
+  : forall (x : U32) (y : U32) (d : Nat.Fast),
       convert.into.b0 y = Bin0.Positive d
       -> Option.map convert.into.b0 (x /. y)%u32 = Some (x /. d)%b0.
 Proof.
@@ -1378,7 +1379,7 @@ Qed.
 
 (* conversion.modulo *)
 Theorem modulo
-  : forall (x : U32) (y : U32) (d : Bin),
+  : forall (x : U32) (y : U32) (d : Nat.Fast),
       convert.into.b0 y = Bin0.Positive d
       -> Option.map convert.into.b0 (x %. y)%u32 = Some (x %. d)%b0.
 Proof.

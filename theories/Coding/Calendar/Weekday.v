@@ -7,8 +7,8 @@ From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
@@ -30,17 +30,17 @@ Inductive T : Type :=
 Abbreviation Weekday := T.
 
 (* A weekday's place is written in decimal. *)
-Local Open Scope jw_bin_decimal_scope.
+Local Open Scope jw_nat_fast_decimal_scope.
 
-(* [Bin] *)
-Definition days_in_week : Bin := 7.
+(* [Nat.Fast] *)
+Definition days_in_week : Nat.Fast := 7.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
 (* The weekday's place in the week, [Monday] being 1. *)
-(* [Weekday -> Bin] *)
+(* [Weekday -> Nat.Fast] *)
 Definition b := fun (w : Weekday) .
   match w with
   | Monday    => 1
@@ -70,8 +70,8 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The weekday at a place in the week, [None] past 7. *)
-(* [Bin -> Option Weekday] *)
-Definition b := fun (n : Bin) .
+(* [Nat.Fast -> Option Weekday] *)
+Definition b := fun (n : Nat.Fast) .
   match n with
   | 1 => Some Monday
   | 2 => Some Tuesday
@@ -130,7 +130,7 @@ Definition prev := fun (w : Weekday) .
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
 (* [Weekday -> Weekday -> Comparison] *)
 Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
-  Bin.compare (convert.into.b w1) (convert.into.b w2).
+  Nat.Fast.compare (convert.into.b w1) (convert.into.b w2).
 
 (* [Weekday -> Weekday -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -155,7 +155,7 @@ Abbreviation max := (Ordered.max compare).
 
 (* [Weekday -> Weekday -> Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
-  (convert.into.b w1 < convert.into.b w2)%b.
+  (convert.into.b w1 < convert.into.b w2)%nat_fast.
 
 Module conversion. (* conversion *)
 
@@ -175,7 +175,7 @@ Qed.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (w : Weekday), convert.from.b n = Some w <-> convert.into.b w = n.
+  : forall (n : Nat.Fast) (w : Weekday), convert.from.b n = Some w <-> convert.into.b w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -378,7 +378,7 @@ Theorem transitivity
 Proof.
   intros w1 w2 w3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Bin.order.strict.transitivity &h1 &h2).
+  ipso (Nat.Fast.order.strict.transitivity &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -395,7 +395,7 @@ Theorem specification
 Proof.
   intros w1 w2.
   simpl compare, LessThan in |- *.
-  let proof s := Bin.comparison.specification (convert.into.b &w1) (convert.into.b &w2).
+  let proof s := Nat.Fast.comparison.specification (convert.into.b &w1) (convert.into.b &w2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -412,7 +412,7 @@ Theorem antisymmetry
 Proof.
   intros w1 w2.
   simpl compare in |- *.
-  ipso (Bin.comparison.antisymmetry (convert.into.b &w1) (convert.into.b &w2)).
+  ipso (Nat.Fast.comparison.antisymmetry (convert.into.b &w1) (convert.into.b &w2)).
 Qed.
 
 End comparison. (* comparison *)

@@ -9,8 +9,8 @@ From JW Require Import Tactic.Modus.
 From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Typeclass.Ordered.
 
 (* What an unsigned fixed-width integer provides: its operations, its
@@ -45,7 +45,7 @@ Parameter Inline sub_with_borrow : Bit -> T -> T -> Product Bit T.
 Parameter Inline compare : T -> T -> Comparison.
 Parameter Inline mul : T -> T -> T.
 Parameter Inline mul_with_overflow : T -> T -> Product Bit T.
-Parameter Inline modulus : Bin.
+Parameter Inline modulus : Nat.Fast.
 
 Module order. (* order *)
 
@@ -262,7 +262,7 @@ Proof.
       quod idem est.
   - let proof t
       : (W.convert.into.b0 x + W.convert.into.b0 y
-        = Bin0.Positive W.modulus * Bin0.Positive Bin.Unity
+        = Bin0.Positive W.modulus * Bin0.Positive Nat.Fast.Unity
           + W.convert.into.b0 (x + y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
@@ -359,7 +359,7 @@ Proof.
     + intro h.
       quod idem est.
   - let proof t
-      : (W.convert.into.b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.Unity
+      : (W.convert.into.b0 x + Bin0.Positive W.modulus * Bin0.Positive Nat.Fast.Unity
         = W.convert.into.b0 y + W.convert.into.b0 (x - y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
@@ -535,7 +535,7 @@ Proof.
   lemma g : (W.convert.into.b0 x < W.convert.into.b0 x + 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.Unity.
+    exists Nat.Fast.Unity.
     ipso (refl (W.convert.into.b0 &x + 1)%b0).
   }
   leibniz <- (increment.exactness &x &h) in &g.
@@ -629,7 +629,7 @@ Proof.
     : (W.convert.into.b0 (x - W.One) < W.convert.into.b0 (x - W.One) + 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.Unity.
+    exists Nat.Fast.Unity.
     ipso (refl (W.convert.into.b0 (&x - W.One) + 1)%b0).
   }
   leibniz (decrement.exactness &x &h) in &g.
