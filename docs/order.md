@@ -85,29 +85,25 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 
 ---
 
-## Discernible
+## Comparable
 
 - **The problem.** Not every type has an order, yet almost every type can say whether two of its values are the same. `Ordered` cannot serve a type with no order, so the test of equality has an interface of its own.
-- **The class.** `Discernible test`, in `Types/Typeclass/Discernible.v`, has one field: `Discernible.reflection`, `test a b = true <-> a = b`. A `test` is a function `A -> A -> Bool` that answers `true` exactly for two equal values.
-- **The two functions.** `Discernible.equivalent a b` is `true` when the two are equal, and `Discernible.discern a b` is `true` when they differ. Each type names them as its own: `Bool.equivalent true true` is `true`, and `Nat0.discern 3 5` is `true`.
-- **The tester is found for you.** Both functions take the tester as a first argument that is left out: it is found through the type's instance. Write it when you want to name it, as `Discernible.equivalent (test := Nat0.eq) m n`.
-- **An ordered type is discernible already.** Every `Ordered compare lt` gives `Discernible (Ordered.eq compare)`, so a type with an order has `equivalent` beside its `eq`, and the two always agree.
-- **A type with no order supplies its tester.** `Bool`, `Comparison`, `Unit`, `Empty`, `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Endian`, `SourceByte` and `Json` each have a `test`, the law `test.reflection`, and an instance `discernible`. `Json.test` compares terms: `15e-1` and `150e-2`, or an object's members in two orders, are two values.
-- **A numeral literal is compared as it is written.** The nine types of `Numeral`, which a literal is read into before it becomes a number, are discernible too, digit by digit: `Numeral.Decimal.Digits.discern` tells `007` from `7`, while the numbers they are read into are equal.
-- **A container asks its elements.** `List.test tester`, `NonEmptyList.test tester`, `Option.test tester`, `Tree.Binary.test tester`, `Tree.Avl.test tester` and `Menge.Sorted.test tester` take the tester of the elements, and `Product.test`, `Coproduct.test` and `Result.test` take a pair of testers, one for each side: `Product.test (Bool.test, Utf8Str.eq)`. Each is discernible when its elements are, so `List.equivalent l m` works on a list of lists of numbers with nothing more written.
+- **The class.** `Comparable A`, in `Types/Typeclass/Comparable.v`, has two fields: `Comparable.equal`, a function `A -> A -> Bool`, and `Comparable.reflection`, `equal a b = true <-> a = b`, which says that `equal` answers `true` exactly for two equal values.
+- **One function for every type.** `Comparable.equal a b` finds the instance from the type of `a` and `b`: `Comparable.equal true true` is `true`, and `Comparable.equal 3%n0 5%n0` is `false`. That two values differ is `Bool.negate (Comparable.equal a b)`.
+- **An ordered type is comparable already.** Every `Ordered compare lt` gives `Comparable A` by the instance `Ordered_comparable`, whose `equal` is `Ordered.eq compare`, so a type with an order needs no instance of its own.
+- **A type with no order supplies its test.** `Bool`, `Comparison`, `Unit`, `Empty`, `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Endian`, `SourceByte` and `Json` each have an `equal`, the law `equality.reflection`, and an instance named after the type, such as `Json.Json_comparable`. `Json.equal` compares terms: `15e-1` and `150e-2`, or an object's members in two orders, are two values.
+- **A numeral literal is compared as it is written.** The nine types of `Numeral`, which a literal is read into before it becomes a number, are comparable too, digit by digit: `Comparable.equal` tells `007` from `7` as `Numeral.Decimal.Digits`, while the numbers they are read into are equal.
+- **A container asks its elements.** `List.equal tester`, `NonEmptyList.equal tester`, `Option.equal tester`, `Tree.Binary.equal tester`, `Tree.Avl.equal tester` and `Menge.Sorted.equal tester` take the test of the elements, and `Product.equal`, `Coproduct.equal` and `Result.equal` take a pair of tests, one for each side: `Product.equal (Bool.equal, Utf8Str.eq)`. Each is comparable when its elements are: its instance hands `Comparable.equal` of the elements to its `equal`, and its law `equality.reflection` takes the instance of the elements, so `Comparable.equal l m` works on a list of lists of numbers with nothing more written.
 
 | Law | States |
 |:---|:---|
-| `Discernible.equivalence.reflection` | `equivalent a b = true <-> a = b` |
-| `Discernible.equivalence.reflexivity` | `equivalent a a = true` |
-| `Discernible.equivalence.refutation` | `equivalent a b = false <-> ~ (a = b)` |
-| `Discernible.equivalence.symmetry` | `equivalent a b = equivalent b a` |
-| `Discernible.discernment.complement` | `discern a b = Bool.negate (equivalent a b)` |
-| `Discernible.discernment.reflection` | `discern a b = true <-> ~ (a = b)` |
-| `Discernible.discernment.refutation` | `discern a b = false <-> a = b` |
+| `Comparable.reflection` | `equal a b = true <-> a = b` |
+| `Comparable.equality.reflexivity` | `equal a a = true` |
+| `Comparable.equality.refutation` | `equal a b = false <-> ~ (a = b)` |
+| `Comparable.equality.symmetry` | `equal a b = equal b a` |
 
-- **A type nested under a container.** `List.test.local.reflection` and `Product.test.local.reflection` ask the tester to decide equality only for the elements of the one list, or the components of the one pair. An induction over a type that holds a list of itself has exactly that much to give.
-- **A sorted set is compared as its tree.** `Menge.Sorted.test` compares the trees inside, so two sets of the same elements in trees of two shapes are two values.
+- **A type nested under a container.** `List.equality.local.reflection` and `Product.equality.local.reflection` ask the tester to decide equality only for the elements of the one list, or the components of the one pair. An induction over a type that holds a list of itself has exactly that much to give.
+- **A sorted set is compared as its tree.** `Menge.Sorted.equal` compares the trees inside, so two sets of the same elements in trees of two shapes are two values.
 
 ---
 
