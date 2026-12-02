@@ -164,33 +164,33 @@ Proof.
   ipso facto.
 Qed.
 
-Theorem tactic_all_delivers_dne
+Theorem tactic_all_delivers_tnr
   : forall (A : Prop), ~ ~ ~ A -> ~ A.
 Proof.
   intros A nnna.
-  ipso (dne nnna).
+  ipso (tnr nnna).
 Qed.
 
-Theorem tactic_all_delivers_dne_of_dni
+Theorem tactic_all_delivers_tnr_of_dni
   : forall (A : Prop), ~ A -> ~ A.
 Proof.
   intros A na.
-  ipso (dne (dni na)).
+  ipso (tnr (dni na)).
 Qed.
 
-Theorem tactic_all_delivers_dne_as
+Theorem tactic_all_delivers_tnr_as
   : forall (A : Prop), ~ ~ ~ A -> ~ A.
 Proof.
   intros A nnna.
-  dne nnna as facto.
+  tnr nnna as facto.
   ipso facto.
 Qed.
 
-Theorem tactic_all_delivers_dne_turnstile
+Theorem tactic_all_delivers_tnr_turnstile
   : forall (A : Prop), ~ ~ ~ A -> ~ A.
 Proof.
   intros A nnna.
-  dne nnna |- facto.
+  tnr nnna |- facto.
   ipso facto.
 Qed.
 
@@ -230,47 +230,47 @@ Proof.
   ipso (conjoin &a, &b).
 Qed.
 
-Theorem tactic_all_delivers_dne_in_hypothesis
+Theorem tactic_all_delivers_tnr_in_hypothesis
   : forall (A : Prop), ~ ~ ~ A -> ~ A.
 Proof.
   intros A nnna.
-  dne in nnna.
+  tnr in nnna.
   lazy_match! Constr.type &nnna with
   | ~ A => ipso nnna
   end.
 Qed.
 
-Theorem tactic_all_delivers_dne_in_goal
+Theorem tactic_all_delivers_tnr_in_goal
   : forall (A : Prop), ~ ~ ~ A -> ~ A.
 Proof.
   intros A nnna.
-  dne in |- *.
+  tnr in |- *.
   lazy_match! goal with
   | [ |- ~ ~ ~ A ] => ipso nnna
   end.
 Qed.
 
-Theorem tactic_all_delivers_dne_in_hypothesis_and_goal
+Theorem tactic_all_delivers_tnr_in_hypothesis_and_goal
   : forall (A : Prop), ~ ~ ~ A -> ~ A.
 Proof.
   intros A nnna.
-  dne in nnna |- *.
+  tnr in nnna |- *.
   ipso (dni nnna).
 Qed.
 
-Theorem tactic_all_delivers_dne_in_two_hypotheses
+Theorem tactic_all_delivers_tnr_in_two_hypotheses
   : forall (A : Prop) (B : Prop), ~ ~ ~ A -> ~ ~ ~ B -> ~ A /\ ~ B.
 Proof.
   intros A B nnna nnnb.
-  dne in &nnna, &nnnb.
+  tnr in &nnna, &nnnb.
   ipso (conjoin &nnna, &nnnb).
 Qed.
 
-Theorem tactic_all_delivers_dne_in_refusing_a_double_negation
+Theorem tactic_all_delivers_tnr_in_refusing_a_double_negation
   : forall (A : Prop), ~ ~ A -> ~ ~ A.
 Proof.
   intros A nna.
-  Fail dne in nna.
+  Fail tnr in nna.
   ipso nna.
 Qed.
 
