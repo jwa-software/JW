@@ -36,8 +36,8 @@ From JW Require Export Types.Typeclass.Ordered.
 (* The interfaces the collections answer to, which live with the other
  * type classes.
  *)
+From JW Require Export Types.Typeclass.Container.
 From JW Require Export Types.Typeclass.Functor.
-From JW Require Export Types.Typeclass.Membership.
 From JW Require Export Types.Typeclass.Monad.
 From JW Require Export Types.Typeclass.Sized.
 
