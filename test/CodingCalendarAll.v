@@ -364,7 +364,7 @@ Definition coding_calendar_all_delivers_date_calendar_validity
 
 Definition coding_calendar_all_delivers_date_calendar_ordinal_validity
   : forall (y : Bin) (d : Bin),
-      Assert (Ordered.le Bin.compare d (Date.days_in_year y))
+      Assert (Ordered.less_than_or_equal Bin.compare d (Date.days_in_year y))
       -> Assert
           (Date.is_valid y
               (Date.month_after_days y (Bin0.saturating_sub d 1))

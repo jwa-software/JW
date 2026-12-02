@@ -20,12 +20,12 @@ Definition types_typeclass_all_delivers_order_classes
 Definition types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered compare lt) (m : A) (n : A),
-      Ordered.eq compare m n = true <-> m = n
+      Ordered.equal compare m n = true <-> m = n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
        (C : Ordered compare lt) . Ordered.comparison.equality.reflection.
 
 Definition types_typeclass_all_computes_nat0_eq
-  : Ordered.eq Nat0.compare Nat0.Zero Nat0.Zero = true
+  : Ordered.equal Nat0.compare Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
 Definition types_typeclass_all_delivers_bool_comparable

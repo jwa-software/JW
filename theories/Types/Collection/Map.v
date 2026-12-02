@@ -1078,7 +1078,7 @@ Theorem presence
       {C : Ordered cmp lt} (k : K) (v : V) (m0 : Sorted cmp V) (l : List (Product K V)),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.lt cmp (Product.first p) (Product.first q))
+          Ordered.less_than cmp (Product.first p) (Product.first q))
         l ->
       (l contains_member (Product.introduction k v))%list ->
       find k
@@ -1108,7 +1108,7 @@ Proof.
         intro u.
         simpl (~ _) in |- *.
         intro cu.
-        let proof b : Ordered.lt &cmp &j &j = true
+        let proof b : Ordered.less_than &cmp &j &j = true
           := List.quantification.all.forward.specification &below (Product.introduction &j u) &cu.
         let proof r := modus aequans (Ordered.order.strict.reflection &j &j), &b.
         ex (Ordered.order.strict.irreflexivity &j &r) quodlibet.
@@ -1260,7 +1260,7 @@ Theorem order
       {C : Ordered cmp lt} (m : Sorted cmp V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Ordered.lt cmp (Product.first p) (Product.first q))
+          Ordered.less_than cmp (Product.first p) (Product.first q))
         (convert.into.list m).
 Proof.
   intros K cmp V lt C m.
@@ -1275,7 +1275,7 @@ Proof.
   ipso
     (modus aequans
       (List.sortedness.mapping
-        (Ordered.lt &cmp) Product.first
+        (Ordered.less_than &cmp) Product.first
         (Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree &t))),
       &s).
 Qed.
@@ -1369,13 +1369,13 @@ Module keys. (* keys *)
 Theorem order
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (m : Sorted cmp V),
-      List.Sorted (Ordered.lt cmp) (keys m).
+      List.Sorted (Ordered.less_than cmp) (keys m).
 Proof.
   intros K cmp V lt C m.
   simpl keys in |- *.
   ipso
     (modus aequans
-      (List.sortedness.mapping (Ordered.lt &cmp) Product.first (convert.into.list &m)),
+      (List.sortedness.mapping (Ordered.less_than &cmp) Product.first (convert.into.list &m)),
       (conversion.order &m)).
 Qed.
 
@@ -1631,7 +1631,7 @@ Proof.
           }
           ipso (modus aequans &i, (conjoin &fa, &rest)).
       + let proof i := &IH (remove &j &acc).
-        match (Ordered.eq &cmp &k &j) with | | end |- d.
+        match (Ordered.equal &cmp &k &j) with | | end |- d.
         * modus aequans (Ordered.comparison.equality.reflection &k &j), &d |- kj.
           leibniz &kj in |- *.
           leibniz &kj in &i.
@@ -1958,7 +1958,7 @@ Definition coincides
   := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Map.Sorted cmp A) (m2 : Map.Sorted cmp A) .
-  Map.Sorted.equal (Product.equal (Product.introduction (Ordered.eq cmp) Comparable.equal))
+  Map.Sorted.equal (Product.equal (Product.introduction (Ordered.equal cmp) Comparable.equal))
     (normalize zero m1) (normalize zero m2).
 
 Module annotation. (* Map.Annotated.annotation *)
@@ -1980,10 +1980,10 @@ Theorem insertion
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K) (m : Map.Sorted cmp A),
       annotation zero u (Map.Sorted.insert k a m)
-      = Support.iverson (annotation zero u m) a (Ordered.eq cmp k u).
+      = Support.iverson (annotation zero u m) a (Ordered.equal cmp k u).
 Proof.
   intros K cmp lt C A zero k a u m.
-  match (Ordered.eq &cmp &k &u) with | | end |- c.
+  match (Ordered.equal &cmp &k &u) with | | end |- c.
   - let proof e := modus aequans (Ordered.comparison.equality.reflection &k &u), &c.
     leibniz &e in |- *.
     simpl annotation in |- *.
@@ -2009,14 +2009,14 @@ Theorem expansion
       annotation zero u m
       = List.summation plus zero
           (fun (p : Product K A) .
-            Support.iverson zero (Product.second p) (Ordered.eq cmp (Product.first p) u))
+            Support.iverson zero (Product.second p) (Ordered.equal cmp (Product.first p) u))
           (Map.Sorted.convert.into.list m).
 Proof.
   intros K cmp lt C A plus zero M u m.
   let proof s := Map.Sorted.conversion.order &m.
   lemma ht
     : forall (p : Product &K &A),
-        Ordered.eq &cmp (Product.first p) &u = true <-> Product.first p = &u.
+        Ordered.equal &cmp (Product.first p) &u = true <-> Product.first p = &u.
   {
     intro p.
     ipso (Ordered.comparison.equality.reflection (Product.first p) &u).
@@ -2025,12 +2025,12 @@ Proof.
   match (Map.Sorted.find &u &m) with | | v end |- f.
   - lemma none
       : forall (p : Product &K &A), (Map.Sorted.convert.into.list &m contains_member p)%list ->
-          Ordered.eq &cmp (Product.first p) &u = false.
+          Ordered.equal &cmp (Product.first p) &u = false.
     {
       intros p cp.
       match &p with | introduction k v end.
       simpl Product.first in |- *.
-      match (Ordered.eq &cmp &k &u) with | | end |- d.
+      match (Ordered.equal &cmp &k &u) with | | end |- d.
       - let proof e := modus aequans (Ordered.comparison.equality.reflection &k &u), &d.
         leibniz &e in &cp.
         let proof found := modus aequans (Map.Sorted.conversion.retrieval &u &v &m), &cp.
@@ -2041,13 +2041,13 @@ Proof.
     ipso
       (Identity.symmetry
         (List.summation.rejection
-          (fun (p : Product &K &A) . Ordered.eq &cmp (Product.first p) &u) Product.second
+          (fun (p : Product &K &A) . Ordered.equal &cmp (Product.first p) &u) Product.second
           (Map.Sorted.convert.into.list &m) &none)).
   - let proof cp := modus aequans (Map.Sorted.conversion.retrieval &u &v &m), &f.
     ipso
       (Identity.symmetry
         (List.summation.selection Product.first &u
-          (fun (p : Product &K &A) . Ordered.eq &cmp (Product.first p) &u) Product.second
+          (fun (p : Product &K &A) . Ordered.equal &cmp (Product.first p) &u) Product.second
           (Map.Sorted.convert.into.list &m) (Product.introduction &u &v) &ht &s &cp
           (Identity.reflexivity &u))).
 Qed.
@@ -2099,7 +2099,7 @@ Module singleton. (* Map.Annotated.singleton *)
 Theorem specification
   : forall {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} (zero : A) (k : K) (a : A) (u : K),
-      annotation zero u (singleton cmp k a) = Support.iverson zero a (Ordered.eq cmp k u).
+      annotation zero u (singleton cmp k a) = Support.iverson zero a (Ordered.equal cmp k u).
 Proof.
   intros K cmp lt C A zero k a u.
   simpl singleton in |- *.
@@ -2121,7 +2121,7 @@ Theorem insertion
 Proof.
   intros K cmp lt C A j k a m h.
   simpl Map.Sorted.contains in |- *.
-  match (Ordered.eq &cmp &j &k) with | | end |- c.
+  match (Ordered.equal &cmp &j &k) with | | end |- c.
   - let proof e := modus aequans (Ordered.comparison.equality.reflection &j &k), &c.
     leibniz &e in |- *.
     leibniz (Map.Sorted.insertion.retrieval &k &a &m) in |- *.
@@ -2354,7 +2354,7 @@ Theorem specification
           (List.summation plus zero
             (fun (p : Product K V) .
               Support.iverson zero (g (Product.first p) (Product.second p))
-                (Ordered.eq cmp' (h (Product.first p)) u))
+                (Ordered.equal cmp' (h (Product.first p)) u))
             (Map.Sorted.convert.into.list m)).
 Proof.
   intros K cmp V A K' cmp' lt' C' plus zero M h g m init u.
@@ -2363,13 +2363,13 @@ Proof.
         annotation &zero &u
           (Map.Sorted.insert (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) acc)
         = &plus (annotation &zero &u acc)
-            (Support.iverson &zero (&g k v) (Ordered.eq &cmp' (&h k) &u)).
+            (Support.iverson &zero (&g k v) (Ordered.equal &cmp' (&h k) &u)).
   {
     intros acc k v.
     leibniz
       (annotation.insertion &zero (&h k) (&plus (annotation &zero (&h k) acc) (&g k v)) &u acc)
       in |- *.
-    match (Ordered.eq &cmp' (&h k) &u) with | | end |- c.
+    match (Ordered.equal &cmp' (&h k) &u) with | | end |- c.
     - let proof e := modus aequans (Ordered.comparison.equality.reflection (&h k) &u), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
@@ -2392,7 +2392,7 @@ Proof.
             (List.summation &plus &zero
               (fun (p : Product &K &V) .
                 Support.iverson &zero (&g (Product.first p) (Product.second p))
-                  (Ordered.eq &cmp' (&h (Product.first p)) &u))
+                  (Ordered.equal &cmp' (&h (Product.first p)) &u))
               l).
   {
     intro l.
@@ -2476,7 +2476,7 @@ Theorem representation
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : AbelianMonoid plus zero}
       (m : Map.Sorted cmp A) (L : List K),
-      List.Sorted (Ordered.lt cmp) L ->
+      List.Sorted (Ordered.less_than cmp) L ->
       (forall (k : K), Map.Sorted.contains k m = true -> (L contains_member k)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
@@ -2486,7 +2486,7 @@ Proof.
         Product.second p
         = List.summation &plus &zero
             (fun (k : &K) .
-              Support.iverson &zero (Product.second p) (Ordered.eq &cmp (Product.first p) k))
+              Support.iverson &zero (Product.second p) (Ordered.equal &cmp (Product.first p) k))
             &L.
   {
     intros p cp.
@@ -2499,7 +2499,7 @@ Proof.
       ipso (Identity.reflexivity true).
     }
     let proof inL := &hL &k &present.
-    lemma ht : forall (j : &K), Ordered.eq &cmp &k j = true <-> j = &k.
+    lemma ht : forall (j : &K), Ordered.equal &cmp &k j = true <-> j = &k.
     {
       intro j.
       let proof r := Ordered.comparison.equality.reflection &k j.
@@ -2511,14 +2511,14 @@ Proof.
     }
     ipso
       (Identity.symmetry
-        (List.summation.selection (fun (j : &K) . j) &k (fun (j : &K) . Ordered.eq &cmp &k j)
+        (List.summation.selection (fun (j : &K) . j) &k (fun (j : &K) . Ordered.equal &cmp &k j)
           (fun (_ : &K) . &a) &L &k &ht &sL &inL (Identity.reflexivity &k))).
   }
   lemma back
     : forall (k : &K), (&L contains_member k)%list ->
         List.summation &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Ordered.eq &cmp (Product.first p) k))
+            Support.iverson &zero (Product.second p) (Ordered.equal &cmp (Product.first p) k))
           (Map.Sorted.convert.into.list &m)
         = annotation &zero k &m.
   {
@@ -2533,19 +2533,19 @@ Proof.
           (fun (p : Product &K &A) .
             List.summation &plus &zero
               (fun (k : &K) .
-                Support.iverson &zero (Product.second p) (Ordered.eq &cmp (Product.first p) k))
+                Support.iverson &zero (Product.second p) (Ordered.equal &cmp (Product.first p) k))
               &L)
           (Map.Sorted.convert.into.list &m) &each)
         (Identity.transitivity
           (List.summation.interchange
             (fun (p : Product &K &A) (k : &K) .
-              Support.iverson &zero (Product.second p) (Ordered.eq &cmp (Product.first p) k))
+              Support.iverson &zero (Product.second p) (Ordered.equal &cmp (Product.first p) k))
             (Map.Sorted.convert.into.list &m) &L)
           (List.summation.extensionality &plus &zero
             (fun (k : &K) .
               List.summation &plus &zero
                 (fun (p : Product &K &A) .
-                  Support.iverson &zero (Product.second p) (Ordered.eq &cmp (Product.first p) k))
+                  Support.iverson &zero (Product.second p) (Ordered.equal &cmp (Product.first p) k))
                 (Map.Sorted.convert.into.list &m))
             (fun (k : &K) . annotation &zero k &m) &L &back)))).
 Qed.
@@ -2833,7 +2833,7 @@ Proof.
         annotation &zero k
           (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         = &plus (annotation &zero k (scale &times &f &acc))
-            (Support.iverson &zero (&times (&f k) &w) (Ordered.eq &cmp &u k)).
+            (Support.iverson &zero (&times (&f k) &w) (Ordered.equal &cmp &u k)).
   {
     intros k _.
     leibniz
@@ -2842,7 +2842,7 @@ Proof.
       (scale.specification (plus := &plus) &f k &acc)
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
-    match (Ordered.eq &cmp &u k) with | | end |- c.
+    match (Ordered.equal &cmp &u k) with | | end |- c.
     - let proof e := modus aequans (Ordered.comparison.equality.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
@@ -2853,7 +2853,7 @@ Proof.
         | _ r end.
       ipso (Identity.symmetry &r).
   }
-  lemma ht : forall (k : &K), Ordered.eq &cmp &u k = true <-> k = &u.
+  lemma ht : forall (k : &K), Ordered.equal &cmp &u k = true <-> k = &u.
   {
     intro k.
     let proof r := Ordered.comparison.equality.reflection &u k.
@@ -2865,13 +2865,13 @@ Proof.
   }
   lemma sel
     : List.summation &plus &zero
-        (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Ordered.eq &cmp &u k))
+        (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Ordered.equal &cmp &u k))
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
       = &times (&f &u) &w.
   {
     ipso
       (List.summation.selection (plus := &plus) (fun (j : &K) . j) &u
-        (fun (k : &K) . Ordered.eq &cmp &u k) (fun (k : &K) . &times (&f k) &w)
+        (fun (k : &K) . Ordered.equal &cmp &u k) (fun (k : &K) . &times (&f k) &w)
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         &u &ht &sL &inu (Identity.reflexivity &u)).
   }
@@ -2894,12 +2894,12 @@ Proof.
               (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)))
           (fun (k : &K) .
             &plus (annotation &zero k (scale &times &f &acc))
-              (Support.iverson &zero (&times (&f k) &w) (Ordered.eq &cmp &u k)))
+              (Support.iverson &zero (&times (&f k) &w) (Ordered.equal &cmp &u k)))
           (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
           &point)
         (List.summation.additivity
           (fun (k : &K) . annotation &zero k (scale &times &f &acc))
-          (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Ordered.eq &cmp &u k))
+          (fun (k : &K) . Support.iverson &zero (&times (&f k) &w) (Ordered.equal &cmp &u k))
           (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))))).
 Qed.
 
@@ -3186,17 +3186,17 @@ Theorem specification
       {S : Semiring plus zero times one} (h : K -> K') (m : Map.Sorted cmp A) (u : K'),
       annotation zero u (pushforward plus zero cmp' h m)
       = sum plus zero
-          (scale times (fun (k : K) . Support.iverson zero one (Ordered.eq cmp' (h k) u)) m).
+          (scale times (fun (k : K) . Support.iverson zero one (Ordered.equal cmp' (h k) u)) m).
 Proof.
   intros K cmp A K' cmp' lt' C' plus zero times one S h m u.
   lemma point
     : forall (p : Product &K &A), (Map.Sorted.convert.into.list &m contains_member p)%list ->
-        Support.iverson &zero (Product.second p) (Ordered.eq &cmp' (&h (Product.first p)) &u)
-        = &times (Support.iverson &zero &one (Ordered.eq &cmp' (&h (Product.first p)) &u))
+        Support.iverson &zero (Product.second p) (Ordered.equal &cmp' (&h (Product.first p)) &u)
+        = &times (Support.iverson &zero &one (Ordered.equal &cmp' (&h (Product.first p)) &u))
             (Product.second p).
   {
     intros p _.
-    match (Ordered.eq &cmp' (&h (Product.first p)) &u) with | | end.
+    match (Ordered.equal &cmp' (&h (Product.first p)) &u) with | | end.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &times) (Product.second p)) with | o _ end.
       ipso (Identity.symmetry &o).
@@ -3208,7 +3208,7 @@ Proof.
     : annotation &zero &u (pushforward &plus &zero &cmp' &h &m)
       = List.summation &plus &zero
           (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Ordered.eq &cmp' (&h (Product.first p)) &u))
+            Support.iverson &zero (Product.second p) (Ordered.equal &cmp' (&h (Product.first p)) &u))
           (Map.Sorted.convert.into.list &m).
   {
     simpl pushforward in |- *.
@@ -3222,7 +3222,7 @@ Proof.
         (List.summation &plus &zero
           (fun (p : Product &K &A) .
             Support.iverson &zero (Product.second p)
-              (Ordered.eq &cmp' (&h (Product.first p)) &u))
+              (Ordered.equal &cmp' (&h (Product.first p)) &u))
           (Map.Sorted.convert.into.list &m)))
       with | z _ end.
     ipso &z.
@@ -3232,14 +3232,14 @@ Proof.
     (Identity.transitivity
       (List.summation.extensionality &plus &zero
         (fun (p : Product &K &A) .
-          Support.iverson &zero (Product.second p) (Ordered.eq &cmp' (&h (Product.first p)) &u))
+          Support.iverson &zero (Product.second p) (Ordered.equal &cmp' (&h (Product.first p)) &u))
         (fun (p : Product &K &A) .
-          &times (Support.iverson &zero &one (Ordered.eq &cmp' (&h (Product.first p)) &u))
+          &times (Support.iverson &zero &one (Ordered.equal &cmp' (&h (Product.first p)) &u))
             (Product.second p))
         (Map.Sorted.convert.into.list &m) &point)
       (Identity.symmetry
         (sum.scaling (plus := &plus) &times
-          (fun (k : &K) . Support.iverson &zero &one (Ordered.eq &cmp' (&h k) &u)) &m))).
+          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal &cmp' (&h k) &u)) &m))).
 Qed.
 
 (* pushforward.congruence *)
@@ -3261,10 +3261,10 @@ Proof.
     in |- *.
   ipso
     (sum.congruence
-      (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.eq &cmp' (&h k) &u)) &m1)
-      (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.eq &cmp' (&h k) &u)) &m2)
+      (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.equal &cmp' (&h k) &u)) &m1)
+      (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.equal &cmp' (&h k) &u)) &m2)
       (scale.congruence
-        (fun (k : &K) . Support.iverson &zero &one (Ordered.eq &cmp' (&h k) &u)) &m1 &m2 &c)).
+        (fun (k : &K) . Support.iverson &zero &one (Ordered.equal &cmp' (&h k) &u)) &m1 &m2 &c)).
 Qed.
 
 (* pushforward.composition *)
@@ -3289,14 +3289,14 @@ Proof.
   simpl pushforward in |- *.
   leibniz
     (sum.weighting (plus := &plus)
-      (fun (k1 : &K1) . Support.iverson &zero &one (Ordered.eq &cmp2 (&h2 k1) &w)) &h1
+      (fun (k1 : &K1) . Support.iverson &zero &one (Ordered.equal &cmp2 (&h2 k1) &w)) &h1
       (fun (_ : &K) (a : &A) . a) &m (Map.Sorted.empty &cmp1))
     in |- *.
   match
     (Monoid.identity (op := &plus)
       (List.summation &plus &zero
         (fun (p : Product &K &A) .
-          &times (Support.iverson &zero &one (Ordered.eq &cmp2 (&h2 (&h1 (Product.first p))) &w))
+          &times (Support.iverson &zero &one (Ordered.equal &cmp2 (&h2 (&h1 (Product.first p))) &w))
             (Product.second p))
         (Map.Sorted.convert.into.list &m)))
     with | z _ end.
@@ -3304,7 +3304,7 @@ Proof.
     (Identity.transitivity &z
       (Identity.symmetry
         (sum.scaling (plus := &plus) &times
-          (fun (k : &K) . Support.iverson &zero &one (Ordered.eq &cmp2 (&h2 (&h1 k)) &w)) &m))).
+          (fun (k : &K) . Support.iverson &zero &one (Ordered.equal &cmp2 (&h2 (&h1 k)) &w)) &m))).
 Qed.
 
 End pushforward. (* Map.Annotated.pushforward *)
@@ -3345,7 +3345,7 @@ Proof.
                 List.summation &plus &zero
                   (fun (p2 : Product &K2 &A) .
                     Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                      (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                      (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
                   (Map.Sorted.convert.into.list &m2))
               l).
   {
@@ -3372,7 +3372,7 @@ Proof.
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
                 Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                  (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1).
   {
@@ -3385,7 +3385,7 @@ Proof.
             List.summation &plus &zero
               (fun (p2 : Product &K2 &A) .
                 Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                  (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
               (Map.Sorted.convert.into.list &m2))
           (Map.Sorted.convert.into.list &m1)))
       with | z _ end.
@@ -3413,7 +3413,7 @@ Proof.
         annotation &zero &u (pushforward &plus &zero &cmp' (fun (k1 : &K1) . &h k1 k2) &m1)
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
-              &times (Support.iverson &zero &one (Ordered.eq &cmp' (&h (Product.first p1) k2) &u))
+              &times (Support.iverson &zero &one (Ordered.equal &cmp' (&h (Product.first p1) k2) &u))
                 (Product.second p1))
             (Map.Sorted.convert.into.list &m1).
   {
@@ -3423,7 +3423,7 @@ Proof.
         (pushforward.specification (times := &times) (fun (k1 : &K1) . &h k1 k2) &m1 &u)
         (sum.scaling (plus := &plus) &times
           (fun (k1 : &K1) .
-            Support.iverson &zero &one (Ordered.eq &cmp' ((fun (k0 : &K1) . &h k0 k2) k1) &u))
+            Support.iverson &zero &one (Ordered.equal &cmp' ((fun (k0 : &K1) . &h k0 k2) k1) &u))
           &m1)).
   }
   lemma point
@@ -3435,7 +3435,7 @@ Proof.
         = List.summation &plus &zero
             (fun (p1 : Product &K1 &A) .
               Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
             (Map.Sorted.convert.into.list &m1).
   {
     intros p2 _.
@@ -3445,7 +3445,7 @@ Proof.
           (fun (p1 : Product &K1 &A) .
             &times
               (Support.iverson &zero &one
-                (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
               (Product.second p1))
           (Map.Sorted.convert.into.list &m1))
       in |- *.
@@ -3454,16 +3454,16 @@ Proof.
           &times
             (&times
               (Support.iverson &zero &one
-                (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
               (Product.second p1))
             (Product.second p2)
           = Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-              (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u).
+              (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u).
     {
       intros p1 _.
       ipso
         (&cell (Product.second p1) (Product.second p2)
-          (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u)).
+          (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u)).
     }
     ipso
       (List.summation.extensionality &plus &zero
@@ -3471,12 +3471,12 @@ Proof.
           &times
             (&times
               (Support.iverson &zero &one
-                (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
               (Product.second p1))
             (Product.second p2))
         (fun (p1 : Product &K1 &A) .
           Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-            (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+            (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
         (Map.Sorted.convert.into.list &m1) &each).
   }
   leibniz &lhs in |- *.
@@ -3491,7 +3491,7 @@ Proof.
       (List.summation.interchange
         (fun (p1 : Product &K1 &A) (p2 : Product &K2 &A) .
           Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-            (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+            (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
         (Map.Sorted.convert.into.list &m1) (Map.Sorted.convert.into.list &m2))
       (Identity.symmetry
         (List.summation.extensionality &plus &zero
@@ -3504,7 +3504,7 @@ Proof.
             List.summation &plus &zero
               (fun (p1 : Product &K1 &A) .
                 Support.iverson &zero (&times (Product.second p1) (Product.second p2))
-                  (Ordered.eq &cmp' (&h (Product.first p1) (Product.first p2)) &u))
+                  (Ordered.equal &cmp' (&h (Product.first p1) (Product.first p2)) &u))
               (Map.Sorted.convert.into.list &m1))
           (Map.Sorted.convert.into.list &m2) &point))).
 Qed.
@@ -3655,7 +3655,7 @@ Proof.
   let proof s
     := List.sortedness.filtering
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.lt &cmp (Product.first p) (Product.first q))
+          Ordered.less_than &cmp (Product.first p) (Product.first q))
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
         (Map.Sorted.convert.into.list &m) (Map.Sorted.conversion.order &m).
   let proof c
@@ -3774,7 +3774,7 @@ Proof.
       ipso (modus aequans &r1, (conjoin &a, &t)).
   }
   lemma irreflexive
-    : forall (p : Product &K &A), Ordered.lt &cmp (Product.first p) (Product.first p) = false.
+    : forall (p : Product &K &A), Ordered.less_than &cmp (Product.first p) (Product.first p) = false.
   {
     intro p.
     lemma le : Closure.Reflexive &lt (Product.first p) (Product.first p).
@@ -3786,9 +3786,9 @@ Proof.
   }
   lemma transitive
     : forall (p : Product &K &A) (q : Product &K &A) (r : Product &K &A),
-        Ordered.lt &cmp (Product.first p) (Product.first q) = true ->
-        Ordered.lt &cmp (Product.first q) (Product.first r) = true ->
-        Ordered.lt &cmp (Product.first p) (Product.first r) = true.
+        Ordered.less_than &cmp (Product.first p) (Product.first q) = true ->
+        Ordered.less_than &cmp (Product.first q) (Product.first r) = true ->
+        Ordered.less_than &cmp (Product.first p) (Product.first r) = true.
   {
     intros p q r pq qr.
     let proof pq' := modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first q)), &pq.
@@ -3800,7 +3800,7 @@ Proof.
   let proof lists
     := List.sortedness.uniqueness
         (fun (p : Product &K &A) (q : Product &K &A) .
-          Ordered.lt &cmp (Product.first p) (Product.first q))
+          Ordered.less_than &cmp (Product.first p) (Product.first q))
         &irreflexive &transitive
         (List.filter (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m1))
@@ -3808,12 +3808,12 @@ Proof.
           (Map.Sorted.convert.into.list &m2))
         (List.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.lt &cmp (Product.first p) (Product.first q))
+            Ordered.less_than &cmp (Product.first p) (Product.first q))
           (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m1) (Map.Sorted.conversion.order &m1))
         (List.sortedness.filtering
           (fun (p : Product &K &A) (q : Product &K &A) .
-            Ordered.lt &cmp (Product.first p) (Product.first q))
+            Ordered.less_than &cmp (Product.first p) (Product.first q))
           (fun (q : Product &K &A) . Support.test &zero (Product.second q))
           (Map.Sorted.convert.into.list &m2) (Map.Sorted.conversion.order &m2))
         &same.

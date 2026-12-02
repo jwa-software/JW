@@ -333,19 +333,19 @@ Notation "'(<=)'" := LessThanOrEqual (only parsing)
 Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (code x) (code y).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [Utf8 -> Utf8 -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [Utf8 -> Utf8 -> Utf8] *)
 Abbreviation min := (Ordered.min compare).
@@ -356,17 +356,23 @@ Abbreviation max := (Ordered.max compare).
 (* The digits [0] to [9], U+0030 to U+0039. *)
 (* [Utf8 -> Bool] *)
 Definition is_digit := fun (c : Utf8) .
-  Bool.and (le (Utf8.OneByte 0x30%byte I) c) (le c (Utf8.OneByte 0x39%byte I)).
+  Bool.and
+    (less_than_or_equal (Utf8.OneByte 0x30%byte I) c)
+    (less_than_or_equal c (Utf8.OneByte 0x39%byte I)).
 
 (* The upper case letters [A] to [Z], U+0041 to U+005A. *)
 (* [Utf8 -> Bool] *)
 Definition is_upper := fun (c : Utf8) .
-  Bool.and (le (Utf8.OneByte 0x41%byte I) c) (le c (Utf8.OneByte 0x5a%byte I)).
+  Bool.and
+    (less_than_or_equal (Utf8.OneByte 0x41%byte I) c)
+    (less_than_or_equal c (Utf8.OneByte 0x5a%byte I)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* [Utf8 -> Bool] *)
 Definition is_lower := fun (c : Utf8) .
-  Bool.and (le (Utf8.OneByte 0x61%byte I) c) (le c (Utf8.OneByte 0x7a%byte I)).
+  Bool.and
+    (less_than_or_equal (Utf8.OneByte 0x61%byte I) c)
+    (less_than_or_equal c (Utf8.OneByte 0x7a%byte I)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* [Utf8 -> Bool] *)
@@ -378,8 +384,10 @@ Definition is_letter := fun (c : Utf8) . Bool.or (is_upper c) (is_lower c).
 (* [Utf8 -> Bool] *)
 Definition is_whitespace := fun (c : Utf8) .
   Bool.or
-    (eq c (Utf8.OneByte 0x20%byte I))
-    (Bool.and (le (Utf8.OneByte 0x09%byte I) c) (le c (Utf8.OneByte 0x0d%byte I))).
+    (equal c (Utf8.OneByte 0x20%byte I))
+    (Bool.and
+      (less_than_or_equal (Utf8.OneByte 0x09%byte I) c)
+      (less_than_or_equal c (Utf8.OneByte 0x0d%byte I))).
 
 (* A character up to U+00FF turned upper case by [Ascii.to_upper], which
  * changes the ASCII lower case letters alone; any other character unchanged.
@@ -589,7 +597,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_upper, Ascii.is_upper, Ordered.le in |- *;
+    simpl is_upper, Ascii.is_upper, Ordered.less_than_or_equal in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -611,7 +619,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_lower, Ascii.is_lower, Ordered.le in |- *;
+    simpl is_lower, Ascii.is_lower, Ordered.less_than_or_equal in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -922,12 +930,13 @@ Module range. (* classification.range *)
 (* classification.range.specification *)
 Lemma specification
   : forall (low : Utf8) (high : Utf8) (c : Utf8),
-      Bool.and (le low c) (le c high) = true <-> low <= c /\ c <= high.
+      Bool.and (less_than_or_equal low c) (less_than_or_equal c high) = true
+      <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.order.reflection (compare := compare) (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
-  match (le &low &c) with | | end |- el.
+  match (less_than_or_equal &low &c) with | | end |- el.
   - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
@@ -1039,7 +1048,7 @@ Proof.
       (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
   simpl is_whitespace in |- *.
   simpl Bool.or in |- *.
-  match (eq &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
+  match (equal &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
   - let proof s :=
       Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (Utf8.OneByte 0x20%byte I).
@@ -1086,7 +1095,7 @@ Proof.
           (compare := compare) (lt := LessThan)
           (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x5a%byte I).
       let proof f := modus aequans &r, &b.
-      simpl Ordered.le in &f.
+      simpl Ordered.less_than_or_equal in &f.
       simpl in &f.
       ex &f quodlibet.
     + simpl in |- *.

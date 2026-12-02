@@ -142,19 +142,19 @@ Definition compare := fun (m : Nat0) (n : Nat0) .
   end.
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [Nat0 -> Nat0 -> Nat0] *)
 Abbreviation min := (Ordered.min compare).
@@ -179,7 +179,7 @@ Definition saturating_sub := fun (m : Nat0) (n : Nat0) .
 
 (* [Nat0 -> Nat0 -> Option Nat0] *)
 Definition sub := fun (m : Nat0) (n : Nat0) .
-  match le n m with
+  match less_than_or_equal n m with
   | true  => Some (saturating_sub m n)
   | false => None
   end.
@@ -243,7 +243,7 @@ Fixpoint nat (dividend : Nat) (divisor : Nat) : Product Nat0 Nat0 :=
   | Nat.Successor dividend' =>
       match nat dividend' divisor with
       | (quotient, remainder) =>
-          match eq (++ remainder) (+ divisor) with
+          match equal (++ remainder) (+ divisor) with
           | true  => ((++ quotient), 0)
           | false => (quotient, (++ remainder))
           end
@@ -300,15 +300,15 @@ Definition Odd := fun (n : Nat0) .
 (* [Nat0 -> Nat0 -> Bool] *)
 Definition divides := fun (d : Nat0) (n : Nat0) .
   match d with
-  | 0   => eq n 0
-  | + p => eq (n %. p) 0
+  | 0   => equal n 0
+  | + p => equal (n %. p) 0
   end.
 
 (* [Nat0 -> Bool] *)
 Definition is_even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
 
 (* [Nat0 -> Bool] *)
-Definition is_odd := fun (n : Nat0) . eq (n %. (Nat.Successor Nat.One)) (+ Nat.One).
+Definition is_odd := fun (n : Nat0) . equal (n %. (Nat.Successor Nat.One)) (+ Nat.One).
 
 (* Euclid's algorithm with fuel, so that it is structural and evaluates: each
  * call strips a [Successor]. From [gcd] the second argument never exceeds the
@@ -338,7 +338,7 @@ Definition gcd := fun (a : Nat0) (b : Nat0) .
 Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
 
 (* [Nat0 -> Nat0 -> Bool] *)
-Definition coprime := fun (a : Nat0) (b : Nat0) . eq (gcd a b) (+ Nat.One).
+Definition coprime := fun (a : Nat0) (b : Nat0) . equal (gcd a b) (+ Nat.One).
 
 (* [p] is above one and divisible by one and itself alone. *)
 (* [Nat0 -> Prop] *)
@@ -1719,7 +1719,7 @@ Theorem truncation
 Proof.
   intros m n h.
   simpl sub in |- *.
-  match (le n m) with | | end |- c.
+  match (less_than_or_equal n m) with | | end |- c.
   - modus aequans
       (Ordered.order.reflection n m),
       c
@@ -1773,7 +1773,7 @@ Proof.
   - intro e.
     symm in e.
     simpl sub in e.
-    match (le n m) with | | end |- c.
+    match (less_than_or_equal n m) with | | end |- c.
     + let proof e' := Option.some.injectivity e.
       modus aequans
         (Ordered.order.reflection n m),
@@ -1823,7 +1823,7 @@ Proof.
     match (div.nat p' d) with | q r end |- D.
     simpl in e.
     simpl in lt.
-    match (eq (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
+    match (equal (++ r) (+ d)) with | | end |- E; divide et impera; simpl in |- *.
     * modus aequans
         (Ordered.comparison.equality.reflection (++ r) (+ d)),
         E
@@ -1973,7 +1973,7 @@ Proof.
       | less
       end.
       *
-        leibniz equal in bound.
+        leibniz &equal in bound.
         let proof irreflexivity
           := order.strict.irreflexivity (+ d).
         simpl (~ _) in irreflexivity.
@@ -2135,7 +2135,7 @@ Proof.
       | equal
       | above
       end.
-      + ipso equal.
+      + ipso &equal.
       + simpl ( _ < _ ) in above.
         match above with | k hk end.
         leibniz (symm hk) in recon.

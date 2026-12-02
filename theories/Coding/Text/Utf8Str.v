@@ -231,19 +231,19 @@ Notation "'(<=)'" := LessThanOrEqual (only parsing)
   : jw_utf8_str_scope.
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [Utf8Str -> Utf8Str -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [Utf8Str -> Utf8Str -> Utf8Str] *)
 Abbreviation min := (Ordered.min compare).

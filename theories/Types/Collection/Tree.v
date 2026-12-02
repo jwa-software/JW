@@ -974,13 +974,13 @@ Theorem sortedness
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
       forall (t : Tree.Binary A),
-        Ordered lt t -> List.Sorted (Ordered.lt cmp) (Tree.Binary.convert.into.list t).
+        Ordered lt t -> List.Sorted (Ordered.less_than cmp) (Tree.Binary.convert.into.list t).
 Proof.
   intros A cmp lt C t.
   lemma transitive
     : forall (a : &A) (b : &A) (c : &A),
-        Ordered.lt &cmp a b = true -> Ordered.lt &cmp b c = true ->
-        Ordered.lt &cmp a c = true.
+        Ordered.less_than &cmp a b = true -> Ordered.less_than &cmp b c = true ->
+        Ordered.less_than &cmp a c = true.
   {
     intros a b c ab bc.
     modus aequans (Ordered.order.strict.reflection &a &b), &ab |- ab'.
@@ -1002,7 +1002,7 @@ Proof.
     modus aequans (Tree.Binary.conversion.all _ _), &ar |- ar'.
     lemma below
       : List.All
-          (fun (x : &A) . Ordered.lt &cmp x &a = true) (Tree.Binary.convert.into.list &l).
+          (fun (x : &A) . Ordered.less_than &cmp x &a = true) (Tree.Binary.convert.into.list &l).
     {
       ipso
         (List.quantification.all.monotonicity
@@ -1011,7 +1011,7 @@ Proof.
     }
     lemma above
       : List.All
-          (fun (x : &A) . Ordered.lt &cmp &a x = true) (Tree.Binary.convert.into.list &r).
+          (fun (x : &A) . Ordered.less_than &cmp &a x = true) (Tree.Binary.convert.into.list &r).
     {
       ipso
         (List.quantification.all.monotonicity
@@ -1021,7 +1021,7 @@ Proof.
     simpl in |- *.
     ipso
       (List.sortedness.concatenation
-        (Ordered.lt &cmp) &transitive (Tree.Binary.convert.into.list &l) &a
+        (Ordered.less_than &cmp) &transitive (Tree.Binary.convert.into.list &l) &a
         (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above).
 Qed.
 
@@ -1880,7 +1880,7 @@ Fixpoint is_measured {A : Type} (t : Avl A) : Bool :=
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r h =>
       Bool.and
-        (Nat0.eq h (++ (Nat0.max (height l) (height r))))
+        (Nat0.equal h (++ (Nat0.max (height l) (height r))))
         (Bool.and (is_measured l) (is_measured r))
   end.
 
@@ -1892,8 +1892,8 @@ Fixpoint is_balanced {A : Type} (t : Avl A) : Bool :=
   | Tree.Avl.Node l _ r _ =>
       Bool.and
         (Bool.or
-          (Nat0.eq (height l) (height r))
-          (Bool.or (Nat0.eq (height l) (++ (height r))) (Nat0.eq (height r) (++ (height l)))))
+          (Nat0.equal (height l) (height r))
+          (Bool.or (Nat0.equal (height l) (++ (height r))) (Nat0.equal (height r) (++ (height l)))))
         (Bool.and (is_balanced l) (is_balanced r))
   end.
 
@@ -1921,7 +1921,7 @@ Definition equal := fun {A : Type} (tester : A -> A -> Bool) .
     match t, u with
     | Leaf,             Leaf             => true
     | Node l1 a1 r1 h1, Node l2 a2 r2 h2 =>
-        (go l1 l2 && (tester a1 a2 && (go r1 r2 && Nat0.eq h1 h2)))%bool
+        (go l1 l2 && (tester a1 a2 && (go r1 r2 && Nat0.equal h1 h2)))%bool
     | _,                _                => false
     end.
 
@@ -1937,7 +1937,7 @@ Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match l with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node ll b lr _ =>
-      match Nat0.eq (height lr) (++ (height ll)) with
+      match Nat0.equal (height lr) (++ (height ll)) with
       | true  =>
           match lr with
           | Tree.Avl.Leaf             => node l a r
@@ -1953,7 +1953,7 @@ Definition left := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match r with
   | Tree.Avl.Leaf           => node l a r
   | Tree.Avl.Node rl b rr _ =>
-      match Nat0.eq (height rl) (++ (height rr)) with
+      match Nat0.equal (height rl) (++ (height rr)) with
       | true  =>
           match rl with
           | Tree.Avl.Leaf             => node l a r
@@ -1970,10 +1970,10 @@ End rotate. (* rotate *)
  *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
-  match Nat0.eq (height l) (++ (++ (height r))) with
+  match Nat0.equal (height l) (++ (++ (height r))) with
   | true  => rotate.right l a r
   | false =>
-      match Nat0.eq (height r) (++ (++ (height l))) with
+      match Nat0.equal (height r) (++ (++ (height l))) with
       | true  => rotate.left l a r
       | false => node l a r
       end
@@ -2112,7 +2112,7 @@ Proof.
   - simpl in |- *.
     let proof q
       := Biconditional.transitivity
-          (Assert.specification (Nat0.eq &h (++ (Nat0.max (height &l) (height &r)))))
+          (Assert.specification (Nat0.equal &h (++ (Nat0.max (height &l) (height &r)))))
           (Ordered.comparison.equality.reflection
             &h (++ (Nat0.max (height &l) (height &r)))).
     divide et impera.
@@ -2147,12 +2147,12 @@ Theorem reflection
 Proof.
   intros A t.
   lemma equation
-    : forall (m : Nat0) (n : Nat0), Assert (Nat0.eq m n) <-> m = n.
+    : forall (m : Nat0) (n : Nat0), Assert (Nat0.equal m n) <-> m = n.
   {
     intros m n.
     ipso
       (Biconditional.transitivity
-        (Assert.specification (Nat0.eq &m &n))
+        (Assert.specification (Nat0.equal &m &n))
         (Ordered.comparison.equality.reflection &m &n)).
   }
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -2162,24 +2162,24 @@ Proof.
     lemma rel
       : Assert
           (Bool.or
-            (Nat0.eq (height &l) (height &r))
+            (Nat0.equal (height &l) (height &r))
             (Bool.or
-              (Nat0.eq (height &l) (++ (height &r)))
-              (Nat0.eq (height &r) (++ (height &l)))))
+              (Nat0.equal (height &l) (++ (height &r)))
+              (Nat0.equal (height &r) (++ (height &l)))))
         <-> height &l = height &r
           \/ height &l = ++ (height &r)
           \/ height &r = ++ (height &l).
     {
       let proof d1
         := Assert.disjunction
-            (Nat0.eq (height &l) (height &r))
+            (Nat0.equal (height &l) (height &r))
             (Bool.or
-              (Nat0.eq (height &l) (++ (height &r)))
-              (Nat0.eq (height &r) (++ (height &l)))).
+              (Nat0.equal (height &l) (++ (height &r)))
+              (Nat0.equal (height &r) (++ (height &l)))).
       let proof d2
         := Assert.disjunction
-            (Nat0.eq (height &l) (++ (height &r)))
-            (Nat0.eq (height &r) (++ (height &l))).
+            (Nat0.equal (height &l) (++ (height &r)))
+            (Nat0.equal (height &r) (++ (height &l))).
       divide et impera.
       - intro w.
         modus aequans &d1, &w |- w1.
@@ -2321,7 +2321,7 @@ Proof.
   match &l with | Leaf | Node ll c lr hl end.
   - simpl in |- *.
     quod idem est.
-  - match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+  - match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
     + match &lr with | Leaf | Node lrl d lrr hlr end.
       * simpl in |- *.
         quod idem est.
@@ -2419,7 +2419,7 @@ Proof.
     match &ordl with | cll c1 end.
     match &c1 with | clr c2 end.
     match &c2 with | oll olr end.
-    match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+    match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
     + match &lr with | Leaf | Node lrl d lrr hlr end.
       * ipso &o.
       * simpl in &blr.
@@ -2468,7 +2468,7 @@ Proof.
   - let proof ml0 := simpl &ml.
     match &ml0 with | _ ml' end.
     match &ml' with | mll mlr end.
-    match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+    match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
     + match &lr with | Leaf | Node lrl c lrr hlr end.
       * ipso (construction.measurement _ _ _ &ml &mr).
       * let proof mlr0 := simpl &mlr.
@@ -2509,7 +2509,7 @@ Proof.
     (* The subtrees of [l] are equally high: a single rotation. *)
     + leibniz <- &e in &mx.
       leibniz (Ordered.maximum.idempotence (height &ll)) in &mx.
-      match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+      match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
       * modus aequans
           (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
@@ -2537,7 +2537,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &lr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
             |- e'.
@@ -2566,7 +2566,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &ll))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
         -- match &lr with | Leaf | Node lrl c lrr hlr end.
           ++ simpl in &e.
               ex (Nat0.order.strict.distinction (Nat0.increment.order.positivity _) &e) quodlibet.
@@ -2677,7 +2677,7 @@ Proof.
     match &rel with | e | rel' end.
     + leibniz <- &e in &mx.
       leibniz (Ordered.maximum.idempotence (height &ll)) in &mx.
-      match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+      match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
       * modus aequans
           (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
           |- e'.
@@ -2709,7 +2709,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &lr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &lr) (++ (height &ll))), &t
             |- e'.
@@ -2741,7 +2741,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &ll))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &lr) (++ (height &ll))) with | | end |- t.
+        match (Nat0.equal (height &lr) (++ (height &ll))) with | | end |- t.
         -- match &lr with | Leaf | Node lrl c lrr hlr end.
           ++ simpl in &e.
               ex (Nat0.order.strict.distinction (Nat0.increment.order.positivity _) &e) quodlibet.
@@ -2836,7 +2836,7 @@ Proof.
   match &r with | Leaf | Node rl c rr hr end.
   - simpl in |- *.
     quod idem est.
-  - match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+  - match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
     + match &rl with | Leaf | Node rll d rlr hrl end.
       * simpl in |- *.
         quod idem est.
@@ -2921,7 +2921,7 @@ Proof.
     match &ordr with | crl c1 end.
     match &c1 with | crr c2 end.
     match &c2 with | orl orr end.
-    match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+    match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
     + match &rl with | Leaf | Node rll d rlr hrl end.
       * ipso &o.
       * simpl in &arl.
@@ -2970,7 +2970,7 @@ Proof.
   - let proof mr0 := simpl &mr.
     match &mr0 with | _ mr' end.
     match &mr' with | mrl mrr end.
-    match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+    match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
     + match &rl with | Leaf | Node rll c rlr hrl end.
       * ipso (construction.measurement _ _ _ &ml &mr).
       * let proof mrl0 := simpl &mrl.
@@ -3007,7 +3007,7 @@ Proof.
     (* The subtrees of [r] are equally high: a single rotation. *)
     + leibniz &e in &mx.
       leibniz (Ordered.maximum.idempotence (height &rr)) in &mx.
-      match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+      match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
       * modus aequans
           (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
@@ -3037,7 +3037,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &rr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
         -- match &rl with | Leaf | Node rll c rlr hrl end.
           ++ simpl in &e.
               ex (Nat0.order.strict.distinction (Nat0.increment.order.positivity _) &e) quodlibet.
@@ -3129,7 +3129,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &rl))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
             |- e'.
@@ -3175,7 +3175,7 @@ Proof.
     match &rel with | e | rel' end.
     + leibniz &e in &mx.
       leibniz (Ordered.maximum.idempotence (height &rr)) in &mx.
-      match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+      match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
       * modus aequans
           (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
           |- e'.
@@ -3207,7 +3207,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &rr))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
         -- match &rl with | Leaf | Node rll c rlr hrl end.
           ++ simpl in &e.
               ex (Nat0.order.strict.distinction (Nat0.increment.order.positivity _) &e) quodlibet.
@@ -3292,7 +3292,7 @@ Proof.
             (disjoin _, (Nat0.increment.order.extensivity (height &rl))))
           in &mx.
         let proof mx2 := Nat0.increment.injectivity &mx.
-        match (Nat0.eq (height &rl) (++ (height &rr))) with | | end |- t.
+        match (Nat0.equal (height &rl) (++ (height &rr))) with | | end |- t.
         -- modus aequans
             (Ordered.comparison.equality.reflection (height &rl) (++ (height &rr))), &t
             |- e'.
@@ -3332,9 +3332,9 @@ Theorem measurement
 Proof.
   intros A l a r ml mr.
   simpl balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.measurement &l &a &r &ml &mr).
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.measurement &l &a &r &ml &mr).
     + ipso (construction.measurement &l &a &r &ml &mr).
 Qed.
@@ -3355,12 +3355,12 @@ Theorem balance
 Proof.
   intros A l a r ml mr bl br near.
   simpl balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
       (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e.
     ipso (rotation.right.balance &l &a &r &ml &bl &br &e).
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
         (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e.
@@ -3403,9 +3403,9 @@ Theorem membership
 Proof.
   intros A l a r b.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.membership &l &a &r &b).
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.membership &l &a &r &b).
     + ipso (Biconditional.reflexivity _).
 Qed.
@@ -3419,9 +3419,9 @@ Theorem order
 Proof.
   intros A lt tr l a r o.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.order &tr &l &a &r &o).
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.order &tr &l &a &r &o).
     + ipso &o.
 Qed.
@@ -3433,9 +3433,9 @@ Theorem size
 Proof.
   intros A l a r.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - ipso (rotation.right.size &l &a &r).
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + ipso (rotation.left.size &l &a &r).
     + quod idem est.
 Qed.
@@ -3457,7 +3457,7 @@ Lemma left
 Proof.
   intros A l a r h mr br rel g.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
       (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
@@ -3515,7 +3515,7 @@ Proof.
                     (Nat0.increment.order.extensivity _) (Nat0.increment.order.extensivity _))))
               &e1)
             quodlibet.
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
         (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
@@ -3624,7 +3624,7 @@ Lemma right
 Proof.
   intros A l a r h ml bl rel g.
   simpl Tree.Avl.balance in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end |- t1.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end |- t1.
   - modus aequans
       (Ordered.comparison.equality.reflection (height &l) (++ (++ (height &r)))), &t1
       |- e1.
@@ -3677,7 +3677,7 @@ Proof.
                 (Nat0.increment.order.extensivity _) (Nat0.increment.order.extensivity _))
               &e1)
             quodlibet.
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end |- t2.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end |- t2.
     + modus aequans
         (Ordered.comparison.equality.reflection (height &r) (++ (++ (height &l)))), &t2
         |- e2.
@@ -4059,7 +4059,7 @@ Proof.
       * ipso (balancing.balance (insert &cmp &a &l) &b &r &ml' &mr &bl' &br &near).
       * leibniz &e in |- *.
         simpl balance in |- *.
-        match (Nat0.eq (height (insert &cmp &a &l)) (++ (++ (height &r)))) with | | end |- t1.
+        match (Nat0.equal (height (insert &cmp &a &l)) (++ (++ (height &r)))) with | | end |- t1.
         -- modus aequans
             (Ordered.comparison.equality.reflection
               (height (insert &cmp &a &l)) (++ (++ (height &r)))),
@@ -4114,7 +4114,7 @@ Proof.
                           (Nat0.increment.order.extensivity _))
                         &e1')
                       quodlibet.
-        -- match (Nat0.eq (height &r) (++ (++ (height (insert &cmp &a &l))))) with | | end |- t2.
+        -- match (Nat0.equal (height &r) (++ (++ (height (insert &cmp &a &l))))) with | | end |- t2.
           ++ modus aequans
                 (Ordered.comparison.equality.reflection
                   (height &r) (++ (++ (height (insert &cmp &a &l))))),
@@ -4252,7 +4252,7 @@ Proof.
       * ipso (balancing.balance &l &b (insert &cmp &a &r) &ml &mr' &bl &br' &near).
       * leibniz &e in |- *.
         simpl balance in |- *.
-        match (Nat0.eq (height &l) (++ (++ (height (insert &cmp &a &r))))) with | | end |- t1.
+        match (Nat0.equal (height &l) (++ (++ (height (insert &cmp &a &r))))) with | | end |- t1.
         -- modus aequans
             (Ordered.comparison.equality.reflection
               (height &l) (++ (++ (height (insert &cmp &a &r))))),
@@ -4317,7 +4317,7 @@ Proof.
                               (Nat0.increment.order.extensivity _))))
                         &e1)
                       quodlibet.
-        -- match (Nat0.eq (height (insert &cmp &a &r)) (++ (++ (height &l)))) with | | end |- t2.
+        -- match (Nat0.equal (height (insert &cmp &a &r)) (++ (++ (height &l)))) with | | end |- t2.
           ++ modus aequans
                 (Ordered.comparison.equality.reflection
                   (height (insert &cmp &a &r)) (++ (++ (height &l)))),
@@ -5652,7 +5652,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz (mapping.invariance.height &f &lr), (mapping.invariance.height &f &ll) in |- *.
-    match (Nat0.eq (height &lr) (++ (height &ll))) with | | end.
+    match (Nat0.equal (height &lr) (++ (height &ll))) with | | end.
     + match &lr with | Leaf | Node lrl c lrr hlr end.
       * simpl in |- *.
         simpl node in |- *.
@@ -5692,7 +5692,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz (mapping.invariance.height &f &rl), (mapping.invariance.height &f &rr) in |- *.
-    match (Nat0.eq (height &rl) (++ (height &rr))) with | | end.
+    match (Nat0.equal (height &rl) (++ (height &rr))) with | | end.
     + match &rl with | Leaf | Node rll c rlr hrl end.
       * simpl in |- *.
         simpl node in |- *.
@@ -5727,9 +5727,9 @@ Proof.
   intros A B f l a r.
   simpl balance in |- *.
   leibniz (mapping.invariance.height &f &l), (mapping.invariance.height &f &r) in |- *.
-  match (Nat0.eq (height &l) (++ (++ (height &r)))) with | | end.
+  match (Nat0.equal (height &l) (++ (++ (height &r)))) with | | end.
   - ipso (mapping.commutation.rotation.right &f &l &a &r).
-  - match (Nat0.eq (height &r) (++ (++ (height &l)))) with | | end.
+  - match (Nat0.equal (height &r) (++ (++ (height &l)))) with | | end.
     + ipso (mapping.commutation.rotation.left &f &l &a &r).
     + ipso (mapping.commutation.construction &f &l &a &r).
 Qed.
@@ -5912,7 +5912,7 @@ Proof.
         modus aequans (Bool.conjunction.truth.specification _ _), &rest2 |- s3.
         match &s3 with | er eh end.
         let proof ra : Comparable.equal &a &a2 = true <-> &a = &a2 := Comparable.reflection &a &a2.
-        let proof rh : Nat0.eq &h &h2 = true <-> &h = &h2
+        let proof rh : Nat0.equal &h &h2 = true <-> &h = &h2
           := Ordered.comparison.equality.reflection &h &h2.
         leibniz
           (&IHl &l2 &el), (modus aequans &ra, &ea), (&IHr &r2 &er), (modus aequans &rh, &eh)
@@ -5926,17 +5926,17 @@ Proof.
       quod idem est.
     + let proof ra : Comparable.equal &a &a = true <-> &a = &a := Comparable.reflection &a &a.
       let proof ta := modus aequans &ra, (Identity.reflexivity &a).
-      let proof rh : Nat0.eq &h &h = true <-> &h = &h
+      let proof rh : Nat0.equal &h &h = true <-> &h = &h
         := Ordered.comparison.equality.reflection &h &h.
       let proof th := modus aequans &rh, (Identity.reflexivity &h).
       let proof part3 := conjoin &IHr, &th.
       modus aequans
-        (Bool.conjunction.truth.specification (equal Comparable.equal &r &r) (Nat0.eq &h &h)),
+        (Bool.conjunction.truth.specification (equal Comparable.equal &r &r) (Nat0.equal &h &h)),
         &part3 |- test3.
       let proof part2 := conjoin &ta, &test3.
       modus aequans
         (Bool.conjunction.truth.specification
-          (Comparable.equal &a &a) (Bool.and (equal Comparable.equal &r &r) (Nat0.eq &h &h))),
+          (Comparable.equal &a &a) (Bool.and (equal Comparable.equal &r &r) (Nat0.equal &h &h))),
         &part2 |- test2.
       let proof part1 := conjoin &IHl, &test2.
       modus aequans
@@ -5944,7 +5944,7 @@ Proof.
           (equal Comparable.equal &l &l)
           (Bool.and
             (Comparable.equal &a &a)
-            (Bool.and (equal Comparable.equal &r &r) (Nat0.eq &h &h)))),
+            (Bool.and (equal Comparable.equal &r &r) (Nat0.equal &h &h)))),
         &part1 |- whole.
       ipso &whole.
 Qed.

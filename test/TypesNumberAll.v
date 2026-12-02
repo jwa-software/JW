@@ -1221,7 +1221,7 @@ Definition types_number_all_delivers_comparison
 
 Definition types_number_all_delivers_bool
   : Bool
-  := Bin.eq Bin.One Bin.One.
+  := Bin.equal Bin.One Bin.One.
 
 Definition types_number_all_delivers_option
   : Option Bin

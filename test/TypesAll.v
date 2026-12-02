@@ -456,7 +456,7 @@ Definition types_all_delivers_compare
 
 Definition types_all_delivers_eq
   : Bool
-  := Nat0.eq Nat0.Zero Nat0.Zero.
+  := Nat0.equal Nat0.Zero Nat0.Zero.
 
 Definition types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
@@ -481,33 +481,34 @@ Definition types_all_delivers_closure_negation
   := Closure.Reflexive.negation.
 
 Definition types_all_delivers_ordered_refutation
-  : forall (m : Nat) (n : Nat), Ordered.le Nat.compare m n = false <-> Nat.LessThan n m
+  : forall (m : Nat) (n : Nat),
+      Ordered.less_than_or_equal Nat.compare m n = false <-> Nat.LessThan n m
   := Ordered.order.refutation.
 
 Definition types_all_delivers_ordered_equality_refutation
-  : forall (m : Nat) (n : Nat), Ordered.eq Nat.compare m n = false <-> ~ (m = n)
+  : forall (m : Nat) (n : Nat), Ordered.equal Nat.compare m n = false <-> ~ (m = n)
   := Ordered.comparison.equality.refutation.
 
 Definition types_all_delivers_ordered_strict_reflection
-  : forall (m : Nat) (n : Nat), Ordered.lt Nat.compare m n = true <-> Nat.LessThan m n
+  : forall (m : Nat) (n : Nat), Ordered.less_than Nat.compare m n = true <-> Nat.LessThan m n
   := Ordered.order.strict.reflection.
 
 Definition types_all_delivers_ordered_strict_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.lt Nat.compare m n = false <-> Closure.Reflexive Nat.LessThan n m
+      Ordered.less_than Nat.compare m n = false <-> Closure.Reflexive Nat.LessThan n m
   := Ordered.order.strict.refutation.
 
 Definition types_all_delivers_ordered_strict_complement
   : forall (m : Nat) (n : Nat),
-      Ordered.lt Nat.compare m n = Bool.negate (Ordered.le Nat.compare n m)
+      Ordered.less_than Nat.compare m n = Bool.negate (Ordered.less_than_or_equal Nat.compare n m)
   := Ordered.order.strict.complement.
 
 Definition types_all_computes_ordered_lt
-  : Nat0.lt (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
+  : Nat0.less_than (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_ordered_lt_refusal
-  : Nat0.lt Nat0.Zero Nat0.Zero = false
+  : Nat0.less_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_closure_left_absorption
@@ -587,7 +588,7 @@ Definition types_all_delivers_count
 
 Definition types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted Nat0.le (List.insertion_sort Nat0.le l)
+      List.Sorted Nat0.less_than_or_equal (List.insertion_sort Nat0.less_than_or_equal l)
   := List.sorting.sortedness
       (fun (m : Nat0) (n : Nat0) .
           Biconditional.backward.elimination
@@ -595,7 +596,7 @@ Definition types_all_delivers_sorting
               (Ordered.order.reflection m n) (Ordered.order.reflection n m))
             (Closure.Reflexive.totality m n))
       (fun (a : Nat0) (b : Nat0) (c : Nat0)
-          (h1 : Nat0.le a b = true) (h2 : Nat0.le b c = true) .
+          (h1 : Nat0.less_than_or_equal a b = true) (h2 : Nat0.less_than_or_equal b c = true) .
           Biconditional.backward.elimination
             (Ordered.order.reflection a c)
             (Closure.Reflexive.transitivity a b c
@@ -639,7 +640,7 @@ Definition types_all_delivers_integer_embedding
 
 Definition types_all_delivers_integer_eq
   : Bool
-  := Integer.eq (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
+  := Integer.equal (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
 Definition types_all_delivers_range_from_zero
   : List Nat0
@@ -655,8 +656,8 @@ Definition types_all_delivers_range_inclusive
 
 Definition types_all_delivers_extrema
   : Option Nat0 * Option Nat0
-  := (List.maximum_of Nat0.le (List.Cons Nat0.Zero List.Nil)
-    , List.minimum_of Nat0.le (List.Cons Nat0.Zero List.Nil))%prod.
+  := (List.maximum_of Nat0.less_than_or_equal (List.Cons Nat0.Zero List.Nil)
+    , List.minimum_of Nat0.less_than_or_equal (List.Cons Nat0.Zero List.Nil))%prod.
 
 Definition types_all_delivers_gauss
   : Nat0.mul (Nat0.Positive (Nat.Successor Nat.One))
@@ -999,77 +1000,89 @@ Definition types_all_delivers_ordered_antisymmetry
 
 Definition types_all_delivers_ordered_strict_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.gt Nat.compare m n = Ordered.lt Nat.compare n m
+      Ordered.greater_than Nat.compare m n = Ordered.less_than Nat.compare n m
   := Ordered.order.strict.transposition.
 
 Definition types_all_delivers_ordered_transposition
   : forall (m : Nat) (n : Nat),
-      Ordered.ge Nat.compare m n = Ordered.le Nat.compare n m
+      Ordered.greater_than_or_equal Nat.compare m n = Ordered.less_than_or_equal Nat.compare n m
   := Ordered.order.transposition.
 
 Definition types_all_computes_ordered_gt
-  : Nat0.gt (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
+  : Nat0.greater_than (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_ordered_gt_refusal
-  : Nat0.gt Nat0.Zero Nat0.Zero = false
+  : Nat0.greater_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
 Definition types_all_computes_ordered_ge
-  : Nat0.ge Nat0.Zero Nat0.Zero = true
+  : Nat0.greater_than_or_equal Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
 Definition types_all_computes_ordered_ge_refusal
-  : Nat0.ge Nat0.Zero (Nat0.Positive Nat.One) = false
+  : Nat0.greater_than_or_equal Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
 Definition types_all_delivers_nat_tests
-  : forall (m : Nat) (n : Nat), Nat.gt m n = Nat.lt n m /\ Nat.ge m n = Nat.le n m
+  : forall (m : Nat) (n : Nat),
+      Nat.greater_than m n = Nat.less_than n m
+      /\ Nat.greater_than_or_equal m n = Nat.less_than_or_equal n m
   := fun (m : Nat) (n : Nat) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_nat0_tests
-  : forall (m : Nat0) (n : Nat0), Nat0.gt m n = Nat0.lt n m /\ Nat0.ge m n = Nat0.le n m
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.greater_than m n = Nat0.less_than n m
+      /\ Nat0.greater_than_or_equal m n = Nat0.less_than_or_equal n m
   := fun (m : Nat0) (n : Nat0) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_integer_tests
   : forall (m : Integer) (n : Integer),
-      Integer.gt m n = Integer.lt n m /\ Integer.ge m n = Integer.le n m
+      Integer.greater_than m n = Integer.less_than n m
+      /\ Integer.greater_than_or_equal m n = Integer.less_than_or_equal n m
   := fun (m : Integer) (n : Integer) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_rational_tests
   : forall (m : Rational) (n : Rational),
-      Rational.gt m n = Rational.lt n m /\ Rational.ge m n = Rational.le n m
+      Rational.greater_than m n = Rational.less_than n m
+      /\ Rational.greater_than_or_equal m n = Rational.less_than_or_equal n m
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_bin_tests
-  : forall (m : Bin) (n : Bin), Bin.gt m n = Bin.lt n m /\ Bin.ge m n = Bin.le n m
+  : forall (m : Bin) (n : Bin),
+      Bin.greater_than m n = Bin.less_than n m
+      /\ Bin.greater_than_or_equal m n = Bin.less_than_or_equal n m
   := fun (m : Bin) (n : Bin) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_bin0_tests
-  : forall (m : Bin0) (n : Bin0), Bin0.gt m n = Bin0.lt n m /\ Bin0.ge m n = Bin0.le n m
+  : forall (m : Bin0) (n : Bin0),
+      Bin0.greater_than m n = Bin0.less_than n m
+      /\ Bin0.greater_than_or_equal m n = Bin0.less_than_or_equal n m
   := fun (m : Bin0) (n : Bin0) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_signed_bin_tests
   : forall (m : SignedBin) (n : SignedBin),
-      SignedBin.gt m n = SignedBin.lt n m /\ SignedBin.ge m n = SignedBin.le n m
+      SignedBin.greater_than m n = SignedBin.less_than n m
+      /\ SignedBin.greater_than_or_equal m n = SignedBin.less_than_or_equal n m
   := fun (m : SignedBin) (n : SignedBin) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_kleene3_tests
   : forall (m : Kleene3) (n : Kleene3),
-      Kleene3.gt m n = Kleene3.lt n m /\ Kleene3.ge m n = Kleene3.le n m
+      Kleene3.greater_than m n = Kleene3.less_than n m
+      /\ Kleene3.greater_than_or_equal m n = Kleene3.less_than_or_equal n m
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_rational_eq_min_max
   : forall (m : Rational) (n : Rational),
-      (Rational.eq m n = true <-> m = n)
+      (Rational.equal m n = true <-> m = n)
       /\ Rational.min m n = Rational.min n m /\ Rational.max m n = Rational.max n m
   := fun (m : Rational) (n : Rational) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -1077,7 +1090,7 @@ Definition types_all_delivers_rational_eq_min_max
 
 Definition types_all_delivers_kleene3_eq_min_max
   : forall (m : Kleene3) (n : Kleene3),
-      (Kleene3.eq m n = true <-> m = n)
+      (Kleene3.equal m n = true <-> m = n)
       /\ Kleene3.min m n = Kleene3.min n m /\ Kleene3.max m n = Kleene3.max n m
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.comparison.equality.reflection m n),

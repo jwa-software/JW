@@ -127,19 +127,19 @@ Notation "'(<=)'" := LessThanOrEqual (only parsing)
 Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (code x) (code y).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [Ascii -> Ascii -> Ascii] *)
 Abbreviation min := (Ordered.min compare).
@@ -150,17 +150,23 @@ Abbreviation max := (Ordered.max compare).
 (* The digits [0] to [9], codes 0x30 to 0x39. *)
 (* [Ascii -> Bool] *)
 Definition is_digit := fun (c : Ascii) .
-  Bool.and (le (convert.from.byte 0x30%byte) c) (le c (convert.from.byte 0x39%byte)).
+  Bool.and
+    (less_than_or_equal (convert.from.byte 0x30%byte) c)
+    (less_than_or_equal c (convert.from.byte 0x39%byte)).
 
 (* The upper case letters [A] to [Z], codes 0x41 to 0x5a. *)
 (* [Ascii -> Bool] *)
 Definition is_upper := fun (c : Ascii) .
-  Bool.and (le (convert.from.byte 0x41%byte) c) (le c (convert.from.byte 0x5a%byte)).
+  Bool.and
+    (less_than_or_equal (convert.from.byte 0x41%byte) c)
+    (less_than_or_equal c (convert.from.byte 0x5a%byte)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* [Ascii -> Bool] *)
 Definition is_lower := fun (c : Ascii) .
-  Bool.and (le (convert.from.byte 0x61%byte) c) (le c (convert.from.byte 0x7a%byte)).
+  Bool.and
+    (less_than_or_equal (convert.from.byte 0x61%byte) c)
+    (less_than_or_equal c (convert.from.byte 0x7a%byte)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* [Ascii -> Bool] *)
@@ -172,8 +178,10 @@ Definition is_letter := fun (c : Ascii) . Bool.or (is_upper c) (is_lower c).
 (* [Ascii -> Bool] *)
 Definition is_whitespace := fun (c : Ascii) .
   Bool.or
-    (eq c (convert.from.byte 0x20%byte))
-    (Bool.and (le (convert.from.byte 0x09%byte) c) (le c (convert.from.byte 0x0d%byte))).
+    (equal c (convert.from.byte 0x20%byte))
+    (Bool.and
+      (less_than_or_equal (convert.from.byte 0x09%byte) c)
+      (less_than_or_equal c (convert.from.byte 0x0d%byte))).
 
 (* A lower case letter turned upper case by clearing the bit 0x20 that tells
  * the two cases apart; any other character unchanged.
@@ -342,12 +350,13 @@ Module range. (* classification.range *)
 (* classification.range.specification *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
-      Bool.and (le low c) (le c high) = true <-> low <= c /\ c <= high.
+      Bool.and (less_than_or_equal low c) (less_than_or_equal c high) = true
+      <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.order.reflection (compare := compare) (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
-  match (le &low &c) with | | end |- el.
+  match (less_than_or_equal &low &c) with | | end |- el.
   - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
@@ -451,7 +460,7 @@ Proof.
     classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
   simpl is_whitespace in |- *.
   simpl Bool.or in |- *.
-  match (eq &c (convert.from.byte 0x20%byte)) with | | end |- e.
+  match (equal &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s :=
       Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).

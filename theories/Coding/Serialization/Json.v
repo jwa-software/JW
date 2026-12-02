@@ -194,7 +194,7 @@ Definition member := fun (name : Utf8Str) (j : Json) .
           match later with
           | Some _ => later
           | None   =>
-              match Utf8Str.eq name (Product.first p) with
+              match Utf8Str.equal name (Product.first p) with
               | true  => Some (Product.second p)
               | false => None
               end
@@ -275,11 +275,11 @@ Fixpoint equal (j : Json) (k : Json) : Bool :=
   match j, k with
   | Json.Null,         Json.Null         => true
   | Json.Boolean b1,   Json.Boolean b2   => Bool.equal b1 b2
-  | Json.Number m1 x1, Json.Number m2 x2 => (SignedBin.eq m1 m2 && SignedBin.eq x1 x2)%bool
-  | Json.String s1,    Json.String s2    => Utf8Str.eq s1 s2
+  | Json.Number m1 x1, Json.Number m2 x2 => (SignedBin.equal m1 m2 && SignedBin.equal x1 x2)%bool
+  | Json.String s1,    Json.String s2    => Utf8Str.equal s1 s2
   | Json.Array l1,     Json.Array l2     => List.equal equal l1 l2
   | Json.Object l1,    Json.Object l2    =>
-      List.equal (Product.equal (Utf8Str.eq, equal)%prod) l1 l2
+      List.equal (Product.equal (Utf8Str.equal, equal)%prod) l1 l2
   | _,                 _                 => false
   end.
 
@@ -509,7 +509,7 @@ Fixpoint read_literal (w : List Utf8) (l : List Utf8)
       match l with
       | []      => Result.Error (Error.UnexpectedEnd, [])%prod
       | c :: l' =>
-          match Utf8.eq c x with
+          match Utf8.equal c x with
           | true  => read_literal w' l'
           | false => Result.Error (Error.UnexpectedCharacter, c :: l')%prod
           end
@@ -779,7 +779,7 @@ Fixpoint read_characters (l : List Utf8)
             | None     => Result.Error (Error.LoneSurrogate, l)%prod
             | Some low =>
                 match
-                  (Bin0.le 1101110000000000%b0 low && Bin0.le low 1101111111111111%b0)%bool
+                  (Bin0.less_than_or_equal 1101110000000000%b0 low && Bin0.less_than_or_equal low 1101111111111111%b0)%bool
                 with
                 | false => Result.Error (Error.LoneSurrogate, l)%prod
                 | true  =>
@@ -821,8 +821,8 @@ Fixpoint read_characters (l : List Utf8)
                               | None      => Result.Error (Error.InvalidEscape, c :: l')%prod
                               | Some high =>
                                   match
-                                    (Bin0.le 1101100000000000%b0 high
-                                      && Bin0.le high 1101101111111111%b0)%bool
+                                    (Bin0.less_than_or_equal 1101100000000000%b0 high
+                                      && Bin0.less_than_or_equal high 1101101111111111%b0)%bool
                                   with
                                   | false => unit high l'''
                                   | true  => pair high l'''
@@ -1507,7 +1507,7 @@ Proof.
           = match member &name (Json.Object &k') with
             | Some v => Some v
             | None   =>
-                match Utf8Str.eq &name (Product.first &p) with
+                match Utf8Str.equal &name (Product.first &p) with
                 | true  => Some (Product.second &p)
                 | false => None
                 end
@@ -1527,7 +1527,7 @@ Proof.
       }
       leibniz &cons in |- *.
       match (member &name (Json.Object &k')) with | | v end.
-      + match (Utf8Str.eq &name (Product.first &p)) with | | end |- q.
+      + match (Utf8Str.equal &name (Product.first &p)) with | | end |- q.
         * let proof q'
             := modus aequans
                 (Ordered.comparison.equality.reflection &name (Product.first &p)), &q.
@@ -1679,11 +1679,11 @@ Proof.
     match &k with | | b' | mantissa' exponent' | s' | l' | l' end; simpl in |- *.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rm : SignedBin.eq &mantissa &mantissa' = true <-> &mantissa = &mantissa'
+    + let proof rm : SignedBin.equal &mantissa &mantissa' = true <-> &mantissa = &mantissa'
         := Ordered.comparison.equality.reflection &mantissa &mantissa'.
-      let proof rx : SignedBin.eq &exponent &exponent' = true <-> &exponent = &exponent'
+      let proof rx : SignedBin.equal &exponent &exponent' = true <-> &exponent = &exponent'
         := Ordered.comparison.equality.reflection &exponent &exponent'.
-      match (SignedBin.eq &mantissa &mantissa') with | | end.
+      match (SignedBin.equal &mantissa &mantissa') with | | end.
       * simpl in |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
@@ -1710,7 +1710,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rs : Utf8Str.eq &s &s' = true <-> &s = &s'
+    + let proof rs : Utf8Str.equal &s &s' = true <-> &s = &s'
         := Ordered.comparison.equality.reflection &s &s'.
       divide et impera.
       * intro e.
@@ -1745,7 +1745,7 @@ Proof.
         : List.All
             (fun (p : Utf8Str * Json) .
               forall (q : Utf8Str * Json),
-                Product.equal (Utf8Str.eq, equal)%prod p q = true <-> p = q)
+                Product.equal (Utf8Str.equal, equal)%prod p q = true <-> p = q)
             &l.
       {
         ipso
@@ -1753,14 +1753,14 @@ Proof.
             (fun (p : Utf8Str * Json)
               (h : forall (k : Json),
                       equal (Product.second p) k = true <-> Product.second p = k) .
-              Product.equality.local.reflection (Utf8Str.eq, equal)%prod p
+              Product.equality.local.reflection (Utf8Str.equal, equal)%prod p
                 (fun (n : Utf8Str) .
                   Ordered.comparison.equality.reflection (Product.first p) n)
                 h)
             &all).
       }
       let proof r
-        := List.equality.local.reflection (Product.equal (Utf8Str.eq, equal)%prod) &l &members &l'.
+        := List.equality.local.reflection (Product.equal (Utf8Str.equal, equal)%prod) &l &members &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1864,7 +1864,7 @@ Proof.
     + simpl in &e.
       ex &e quodlibet.
     + simpl in &e.
-      match (Utf8.eq &c &x) with | | end.
+      match (Utf8.equal &c &x) with | | end.
       * match (&IH &l' &r &e) with | introduction p e' end.
         exists (&c :: &p).
         simpl in |- *.
@@ -1888,7 +1888,7 @@ Proof.
     + simpl in &e.
       ex (refusal.reason &e) quodlibet.
     + simpl in &e.
-      match (Utf8.eq &c &x) with | | end.
+      match (Utf8.equal &c &x) with | | end.
       * ipso (&IH &l' &r &e).
       * ex (refusal.reason &e) quodlibet.
 Qed.
@@ -3011,7 +3011,8 @@ Proof.
               { ex &e quodlibet. }
               match (code_unit &h3 &h2 &h1 &h0) with | | high end.
               { ex &e quodlibet. }
-              match ((Bin0.le 1101100000000000%b0 &high && Bin0.le &high 1101101111111111%b0)%bool)
+              match ((Bin0.less_than_or_equal 1101100000000000%b0 &high
+                      && Bin0.less_than_or_equal &high 1101101111111111%b0)%bool)
               with | | end.
               ** match &l5 with | | b l6 end.
                 { ex &e quodlibet. }
@@ -3029,7 +3030,8 @@ Proof.
                 { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
                   { ex &e quodlibet. }
                   match
-                    ((Bin0.le 1101110000000000%b0 &low && Bin0.le &low 1101111111111111%b0)%bool)
+                    ((Bin0.less_than_or_equal 1101110000000000%b0 &low
+                      && Bin0.less_than_or_equal &low 1101111111111111%b0)%bool)
                   with | | end.
                   { match
                       (reading.characters.consumption.decoding _ _ &l11 &cs &r
@@ -3194,7 +3196,8 @@ Proof.
               { ex (refusal.reason &e) quodlibet. }
               match (code_unit &h3 &h2 &h1 &h0) with | | high end.
               { ex (refusal.reason &e) quodlibet. }
-              match ((Bin0.le 1101100000000000%b0 &high && Bin0.le &high 1101101111111111%b0)%bool)
+              match ((Bin0.less_than_or_equal 1101100000000000%b0 &high
+                      && Bin0.less_than_or_equal &high 1101101111111111%b0)%bool)
               with | | end.
               ** match &l5 with | | b l6 end.
                 { ex (refusal.reason &e) quodlibet. }
@@ -3212,7 +3215,8 @@ Proof.
                 { match (code_unit &k3 &k2 &k1 &k0) with | | low end.
                   { ex (refusal.reason &e) quodlibet. }
                   match
-                    ((Bin0.le 1101110000000000%b0 &low && Bin0.le &low 1101111111111111%b0)%bool)
+                    ((Bin0.less_than_or_equal 1101110000000000%b0 &low
+                      && Bin0.less_than_or_equal &low 1101111111111111%b0)%bool)
                   with | | end.
                   { ipso
                       (reading.characters.inexhaustibility.decoding _ _ &l11 &r

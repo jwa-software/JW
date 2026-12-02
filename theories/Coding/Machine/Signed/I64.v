@@ -757,19 +757,19 @@ Notation "'(<=)'" := LessThanOrEqual (only parsing)
 Definition compare := fun (x : I64) (y : I64) . SignedBin.compare (convert.into.b_signed x) (convert.into.b_signed y).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation eq := (Ordered.eq compare).
+Abbreviation equal := (Ordered.equal compare).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation le := (Ordered.le compare).
+Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation lt := (Ordered.lt compare).
+Abbreviation less_than := (Ordered.less_than compare).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation ge := (Ordered.ge compare).
+Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
 
 (* [I64 -> I64 -> Bool] *)
-Abbreviation gt := (Ordered.gt compare).
+Abbreviation greater_than := (Ordered.greater_than compare).
 
 (* [I64 -> I64 -> I64] *)
 Abbreviation min := (Ordered.min compare).
