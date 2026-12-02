@@ -849,8 +849,8 @@ Module strict. (* make.order.strict *)
 (* make.order.strict.characterisation *)
 Theorem characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
-      make a b < make c d
-      <-> (a * d < c * b)%z.
+      LessThan (make a b) (make c d)
+      <-> Integer.LessThan (a * d)%z (c * b)%z.
 Proof.
   intros a b c d.
   let proof P1 := make.proportionality a b.
@@ -1991,8 +1991,8 @@ Qed.
 (* embedding.order *)
 Theorem order
   : forall (m : Integer) (n : Integer),
-      (m < n)%z
-      <-> convert.from.integer m < convert.from.integer n.
+      Integer.LessThan m n
+      <-> LessThan (convert.from.integer m) (convert.from.integer n).
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.

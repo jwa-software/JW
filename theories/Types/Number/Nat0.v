@@ -415,7 +415,7 @@ Module order. (* positive.order *)
 (* positive.order.embedding *)
 Lemma embedding
   : forall (m : Nat) (n : Nat),
-      (+ m) < + n <-> (m < n)%n.
+      LessThan (+ m) (+ n) <-> Nat.LessThan m n.
 Proof.
   intros m n.
   divide et impera.

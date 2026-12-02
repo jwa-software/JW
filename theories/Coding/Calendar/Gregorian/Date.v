@@ -2825,7 +2825,7 @@ Qed.
  *)
 (* number.monotonicity *)
 Theorem monotonicity
-  : forall (d1 : Date) (d2 : Date), (d1 < d2)%date -> day_number d1 < day_number d2.
+  : forall (d1 : Date) (d2 : Date), LessThan d1 d2 -> Bin0.LessThan (day_number d1) (day_number d2).
 Proof.
   intros d1 d2 h.
   simpl LessThan in &h.
@@ -3019,7 +3019,7 @@ Qed.
 (* Spec law 9, as an order. *)
 (* number.order *)
 Theorem order
-  : forall (d1 : Date) (d2 : Date), (d1 < d2)%date <-> day_number d1 < day_number d2.
+  : forall (d1 : Date) (d2 : Date), LessThan d1 d2 <-> Bin0.LessThan (day_number d1) (day_number d2).
 Proof.
   intros d1 d2.
   divide et impera.

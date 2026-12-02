@@ -63,15 +63,19 @@ Parameter Inline beyond : Bin.
 
 Module order. (* order *)
 
+Local Notation "x < y" := (LessThan x y) (only parsing).
+Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing).
+
 Module strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T), LessThan x y <-> (convert.into.b_signed x < convert.into.b_signed y)%b_signed.
+  : forall (x : T) (y : T),
+      LessThan x y <-> SignedBin.LessThan (convert.into.b_signed x) (convert.into.b_signed y).
 
 End strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
+  : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 
 End order. (* order *)
 

@@ -1956,7 +1956,7 @@ Module strict. (* Width.order.strict *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      LessThan x y <-> (convert.into.b0 x < convert.into.b0 y)%b0.
+      LessThan x y <-> Bin0.LessThan (convert.into.b0 x) (convert.into.b0 y).
 Proof.
   intros x y.
   divide et impera.
@@ -1968,7 +1968,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
   divide et impera.
