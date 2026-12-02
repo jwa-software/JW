@@ -39,21 +39,11 @@ Inductive T (A : Type) : Type :=
   | Nil  : T A
   | Cons : A -> T A -> T A.
 
-(* [A] is inferred from the element or, for [Nil], from the expected type; a
- * use that has neither needs [@Nil A].
- *)
 Arguments Nil  {A}.
 Arguments Cons {A} a l.
 
 Abbreviation List := T.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs here.
- * Every list notation lives in [jw_list_scope], which [Core.Notations]
- * declares without opening: a file that imports this one writes
- * [(a :: l)%list] or opens the scope. The [Export (notations)] below the
- * module is what carries these out to such a file, and it carries the
- * notations alone, so [[]] and [::] travel without [Nil] and [Cons].
- *)
 (* The token is [[]] as one piece; [[ ]] with a space is not it. *)
 Notation "[]" := Nil
   : jw_list_scope.
@@ -64,13 +54,9 @@ Notation "[]" := Nil
 Notation "a :: l" := (Cons a l)
   : jw_list_scope.
 
-(* Opening the scope here lets every definition and law below use them. *)
 Local Open Scope jw_list_scope.
 
-(* The eliminator that [match ... per] takes, written out. Its content is the [fix]:
- * the proof for [Cons a l] is built from the proof for [l], and following
- * [l] down to [Nil] is what terminates.
- *)
+(* The eliminator that [match ... per] takes, written out. *)
 Definition induction
   : forall (A : Type) (P : List A -> Prop),
       P Nil ->
@@ -85,23 +71,11 @@ Definition induction
         | Cons a l' => step a l' (go l')
         end.
 
-(* Lengths and counts are [Nat0]s, so its scope is opened here too:
- * [length l1 + length l2], [i < length l]. [Nat]'s scope stays closed and
- * its few uses keep the [Nat.] prefix, so [+] is never ambiguous. Inside
- * this module [*] is [Nat0.mul]; a product type still parses where
- * a type is expected, as in [List A * List A].
- *)
+(* [+] and [*] below are [Nat0]'s; the few uses of [Nat] keep its prefix. *)
 Local Open Scope jw_nat0_scope.
 
-(* [Bool]'s scope is opened for the [!] of [partition]. The [||] it also
- * carries is the infix [Bool.or] and does not disturb [(|| l ||)], whose
- * delimiters are tokens of their own.
- *)
 Local Open Scope jw_bool_scope.
 
-(* [Product]'s scope is opened for the [(a, b)] of [pop], [zip], [unzip],
- * [partition] and [split_at], whose results are pairs.
- *)
 Local Open Scope jw_product_scope.
 
 (* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
@@ -114,10 +88,6 @@ Fixpoint concat {A : Type} (l1 : List A) (l2 : List A) : List A :=
   | a :: l1' => a :: concat l1' l2
   end.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs here.
- * After [End List] a file that imports this one writes [(l1 ++ l2)%list] or
- * opens [jw_list_scope].
- *)
 Notation "l1 ++ l2" := (concat l1 l2)
   : jw_list_scope.
 
@@ -204,9 +174,8 @@ Fixpoint Contains {A : Type} (a : A) (l : List A) : Prop :=
   | b :: l' => a = b \/ Contains a l'
   end.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs here.
- * The two [belongs_to] spellings are the same proposition with the
- * arguments the other way round, so no law is stated for them.
+(* [contains_member] and [belongs_to] are the same proposition with the
+ * arguments swapped, so no law is stated for them.
  *)
 Notation "l 'contains_member' a" := (Contains a l)
   : jw_list_scope.
@@ -328,9 +297,10 @@ Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
       end
   end.
 
-(* Indexing from [Nat0.Zero]: [nth l i] is the element [i] places from the front,
- * [None] past the end. Recursion is on the list; the index is peeled by
- * one alongside, [Nat0.Positive Nat.One] being the last step before [Nat0.Zero].
+(* Indexing from [Nat0.Zero]: [nth l i] is the element [i] places from the
+ * front, [None] past the end. Recursion is on the list; the index is peeled
+ * by one alongside, [Nat0.Positive Nat.One] being the last step before
+ * [Nat0.Zero].
  *)
 (* [forall {A : Type}, List A -> Nat0 -> Option A] *)
 Fixpoint nth {A : Type} (l : List A) (i : Nat0) : Option A :=
@@ -376,9 +346,9 @@ Fixpoint drop {A : Type} (n : Nat0) (l : List A) : List A :=
 Definition split_at := fun {A : Type} (n : Nat0) (l : List A) .
   (take n l, drop n l).
 
-(* [replicate n a] is [a] repeated [n] times. A count of [Nat0.Zero] gives [Nil];
- * a positive count recurses on its [Nat], one element per step, since a
- * [Nat0] has no step of its own to recurse on.
+(* [replicate n a] is [a] repeated [n] times. A count of [Nat0.Zero] gives
+ * [Nil]; a positive count recurses on its [Nat], one element per step, since
+ * a [Nat0] has no step of its own to recurse on.
  *)
 (* [forall {A : Type}, Nat -> A -> List A] *)
 Fixpoint replicate_positive {A : Type} (k : Nat) (a : A) : List A :=
@@ -2407,9 +2377,7 @@ Module inversion. (* unzipping.inversion *)
 (* Unzipping a [zip] gives the two lists back when they are of one length;
  * [zip] stops with the shorter list, so a longer one is not recovered.
  * Induction on [l1] with [l2] kept in the motive, since [zip] and
- * [length] step on both lists at once; the two mismatched cases contradict
- * [Nat0.addition.right.identity.absence] and the matched case feeds the
- * hypothesis through [Nat0.addition.left.cancellation].
+ * [length] step on both lists at once.
  *)
 (* unzipping.inversion.zipping *)
 Theorem zipping
@@ -3588,12 +3556,9 @@ End membership. (* range.from_zero.membership *)
 
 Module sum. (* range.from_zero.sum *)
 
-(* A closed form is an answer written with a fixed number of operations,
- * none of them recursive: [sum (range n)] has to walk the list, while
- * [n * (n + Nat.One) / Two] does not, and the count of steps no longer grows
- * with [n]. There is no division here, so both sides are multiplied by
- * two. A start other than zero would make this an arithmetic series, which
- * is a different theorem, so it is stated on [range_from_zero].
+(* [sum (range n)] without walking the list: [n * (n + Nat.One) / Two], with
+ * both sides multiplied by two since there is no division. It is stated on
+ * [range_from_zero]; another start gives a different sum.
  *)
 (* range.from_zero.sum.closed_form *)
 Theorem closed_form
@@ -4521,7 +4486,9 @@ Proof.
       (summation.vanishing &l)).
 Qed.
 
-(* Of a list sorted strictly by [key], [t] picks the one element whose key is [u]. *)
+(* Of a list sorted strictly by [key], [t] picks the one element whose key is
+ * [u].
+ *)
 (* summation.selection *)
 Theorem selection
   : forall {X : Type} {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop}
@@ -4623,9 +4590,9 @@ End summation. (* summation *)
 Module Plus. (* List.Plus *)
 
 (* A non-empty list: one element, or one element in front of a non-empty
- * list. It differs from [List] in one ctor: where a list ends with [Nil],
- * this ends with an element, so every value has a first element and the
- * operations that read one are total.
+ * list. It differs from [List] in one constructor: where a list ends with
+ * [Nil], this ends with an element, so every value has a first element and
+ * the operations that read one are total.
  *
  * The name is that of the Kleene plus. Over an alphabet [A], [A*] (the
  * Kleene star) is every word of zero letters or more, and [A+] every word
@@ -4636,18 +4603,13 @@ Inductive T (A : Type) : Type :=
   | One  : A -> T A
   | Cons : A -> T A -> T A.
 
-(* [A] is inferred from the element in both ctors, so neither ever needs
- * writing out.
- *)
 Arguments One  {A} a.
 Arguments Cons {A} a x.
 
 Abbreviation Plus := T.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs
- * here. [List] gives the same token its own meaning in [jw_list_scope],
- * so a reader says which is meant by opening a scope or by writing the
- * delimiter.
+(* [List] gives the same token its own meaning in [jw_list_scope]; a scope
+ * or a delimiter says which is meant.
  *)
 Notation "a :: x" := (Cons a x)
   : jw_list_plus_scope.
@@ -4659,18 +4621,13 @@ Notation "a :: x" := (Cons a x)
 Notation "[ a ]" := (One a)
   : jw_list_plus_scope.
 
-(* Both scopes are open: [jw_list_scope] for [convert.into.list], whose result is a
- * [List], and this type's own for everything else. The one opened later
- * wins where a token is in both, so the [List] readings below carry their
- * delimiter.
+(* Both scopes are open; this type's own, opened later, wins where a token is
+ * in both, so the [List] readings below carry [%list].
  *)
 Local Open Scope jw_list_scope.
 Local Open Scope jw_list_plus_scope.
 
-(* The eliminator that [match ... per] takes, written out. Its content
- * is the [fix]: the proof for [Cons a x] is built from the proof for [x],
- * and following [x] down to [One] is what terminates.
- *)
+(* The eliminator that [match ... per] takes, written out. *)
 Definition induction
   : forall (A : Type) (P : Plus A -> Prop),
       (forall (a : A), P (One a)) ->
@@ -5012,11 +4969,9 @@ End mapping. (* mapping *)
 
 Module maximum. (* maximum *)
 
-(* Neither law below has a premise about the list being non-empty, and
- * neither reads a [Some]: the two facts [List]'s pair has to state around
- * an [Option] are stated here about the element itself. The premises that
- * remain are about [le], and the facts read off them are [List]'s, since
- * they are about the comparison rather than about either container.
+(* Neither law below needs a premise that the list is non-empty, nor reads a
+ * [Some]: what [List] states around an [Option] is stated here about the
+ * element itself.
  *)
 (* maximum.bound *)
 Theorem bound
@@ -5118,10 +5073,9 @@ End minimum. (* minimum *)
 
 Module conversion. (* conversion *)
 
-(* [convert.into.list] is a homomorphism, and the three laws below say so for the
- * join, the count and membership. They are the interface to [List]: a
- * statement about a [List.Plus] can be moved to the list it converts
- * to, and a [List] law brought back along them.
+(* The three laws below say that [convert.into.list] keeps the join, the
+ * count and membership, so a statement about a [List.Plus] can be moved to
+ * its list and a [List] law brought back.
  *)
 Module distributivity. (* conversion.distributivity *)
 
@@ -5299,8 +5253,8 @@ Export (notations) List.
 Export (notations) List.Plus.
 
 (* The plugin behind [String Notation] finds the list type by this name and
- * builds a list by constructor position, so [Nil] stays the first ctor and
- * [Cons] the second.
+ * builds a list by constructor position, so [Nil] stays the first
+ * constructor and [Cons] the second.
  *)
 Register List.T as core.list.type.
 

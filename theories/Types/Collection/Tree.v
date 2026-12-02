@@ -34,17 +34,11 @@ Inductive T (A : Type) : Type :=
   | Leaf : T A
   | Node : T A -> A -> T A -> T A.
 
-(* [A] is inferred from the element or, for [Leaf], from the expected type;
- * a use that has neither needs [@Leaf A].
- *)
 Arguments Leaf {A}.
 Arguments Node {A} l a r.
 
 Abbreviation Binary := T.
 
-(* [Nat0]'s scope is opened for the [++] and [+] of [size] and [height],
- * [List]'s for the [[]], [::] and [++] of [convert.into.list].
- *)
 Local Open Scope jw_nat0_scope.
 Local Open Scope jw_list_scope.
 
@@ -386,9 +380,9 @@ End mirroring. (* mirroring *)
 
 Module conversion. (* conversion *)
 
-(* [convert.into.list] carries the tree's operations to [List]'s, and the laws below
- * say so one operation at a time: along them a statement about a tree
- * moves to the list of its elements, and a [List] law comes back.
+(* [convert.into.list] carries the tree's operations to [List]'s, and the
+ * laws below say so one operation at a time: along them a statement about a
+ * tree moves to the list of its elements, and a [List] law comes back.
  *)
 
 (* conversion.size *)
@@ -835,9 +829,6 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary
       end
   end.
 
-(* [Product]'s scope is opened for the [(m, rest)] that [pop_minimum]
- * answers with.
- *)
 Local Open Scope jw_product_scope.
 
 (* The smallest element of an ordered tree is its leftmost one.
@@ -1779,15 +1770,11 @@ Inductive T (A : Type) : Type :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0 -> T A.
 
-(* [A] is inferred from the element or, for [Leaf], from the expected type;
- * a use that has neither needs [@Leaf A].
- *)
 Arguments Leaf {A}.
 Arguments Node {A} l a r h.
 
 Abbreviation Avl := T.
 
-(* [Nat0]'s scope is opened for the [++] of the heights. *)
 Local Open Scope jw_nat0_scope.
 
 (* The eliminator that [match ... per] takes, written out. Each hypothesis
@@ -2307,8 +2294,8 @@ Module rotation. (* rotation *)
 Module right. (* rotation.right *)
 
 (* A rotation keeps the elements in their order from left to right, so the
- * two lists [Tree.Binary.convert.into.list] reads are the same; [membership] and [size]
- * both go through them.
+ * two lists [Tree.Binary.convert.into.list] reads are the same;
+ * [membership] and [size] both go through them.
  *)
 (* rotation.right.sequence *)
 Lemma sequence

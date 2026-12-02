@@ -33,7 +33,6 @@ Module Sorted. (* Menge.Sorted *)
 Inductive T {A : Type} (cmp : A -> A -> Comparison) : Type :=
   | introduction : forall (t : Tree.Avl A), Assert (Tree.Avl.is_valid cmp t) -> T cmp.
 
-(* [A] and [cmp] are read off the tree and the proof. *)
 Arguments introduction {A} {cmp} t p.
 
 Abbreviation Sorted := T.

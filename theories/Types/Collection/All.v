@@ -6,16 +6,9 @@
 
 From JW Require Export Core.All.
 
-(* An umbrella exports every type the interfaces under it name: [Nat0]
- * for the index [nth], [take] and [drop] count with, [Option] for what [nth]
- * returns, [Nat] for [List.Plus]'s length, [Bool] for the deciders,
- * [Assert] for the reflection laws that read a decider as a proposition,
- * [Comparison] for what [compare] returns, [Ordered] for the premise of
- * its laws, [Product] for the pairs that [pop], [zip], [unzip],
- * [partition], [split_at] and [Tree.Bst.pop_minimum] return, and [Support]
- * for the [Support.iverson] in the laws of [List.summation] and
- * [Map.Annotated]. The classes of [Algebra] those laws take are left to
- * [Types.All].
+(* The types the collections name, so that a file that imports this umbrella
+ * can write down what they take and return. The classes of [Algebra] are
+ * left to [Types.All].
  *)
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
