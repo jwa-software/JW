@@ -313,7 +313,7 @@ Definition coding_text_all_delivers_ascii_str_comparison_antisymmetry
 
 Definition coding_text_all_delivers_ascii_str_ordered
   : forall (s : AsciiStr) (t : AsciiStr),
-      AsciiStr.LessThan s t \/ s = t \/ AsciiStr.LessThan t s
+      (s < t \/ s = t \/ t < s)%a
   := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_ascii_str_compare
