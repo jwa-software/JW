@@ -67,9 +67,6 @@ Definition flip := fun (x : W32) .
   Word.W32.introduction
     (Byte.flip (byte3 x)) (Byte.flip (byte2 x)) (Byte.flip (byte1 x)) (Byte.flip (byte0 x)).
 
-(* The spellings and levels are those of [jw_bit_scope]; [only parsing]
- * keeps goals printing the operations by name.
- *)
 Notation "~. x" := (flip x) (only parsing)
   : jw_w32_scope.
 
@@ -678,7 +675,4 @@ Export (notations) Word.W32.
 Number Notation Word.W32.T Word.W32.convert.from.numeral Word.W32.convert.into.numeral
   : jw_w32_scope.
 
-(* Where a [W32] is expected, a literal or a notation reads in this scope
- * without its [%w32].
- *)
 Bind Scope jw_w32_scope with Word.W32.T.

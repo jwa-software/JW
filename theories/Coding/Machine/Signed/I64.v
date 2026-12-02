@@ -54,10 +54,10 @@ Abbreviation I64 := T.
 (* [Bin] *)
 Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%b.
 
-(* The bits read as a number in base two, the most significant first, from 0 to
- * 18446744073709551615: the value of the bit pattern, through which the
- * arithmetic is proved and from which [convert.into.b_signed] takes the signed value; [10] is
- * two in binary digits.
+(* The bits read as a number in base two, the most significant first, from 0
+ * to 18446744073709551615. The arithmetic is proved through this value, and
+ * [convert.into.b_signed] takes the signed value from it. [10] is two in
+ * binary digits.
  *)
 (* [I64 -> Bin0] *)
 Definition unsigned_value := fun (x : I64) .
@@ -386,7 +386,6 @@ Definition add_with_carry := fun (carry : Bit) (x : I64) (y : I64) .
 (* [I64 -> I64 -> I64] *)
 Definition add := fun (x : I64) (y : I64) . (pi_2 (add_with_carry 0 x y))%prod.
 
-(* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
   : jw_i64_scope.
 
@@ -575,8 +574,9 @@ Definition b_signed := fun (x : I64) .
   SignedBin.b0_difference
     (unsigned_value x) (modulus * Bit.convert.into.b0 (sign_bit x))%b0.
 
-(* The value in [Integer], through [convert.into.b_signed]; [Integer] is unary, so it is for
- * stating and proving, and computing goes through [convert.into.b_signed].
+(* The value in [Integer], through [convert.into.b_signed]. [Integer] is
+ * unary, so it is for stating and proving; computing goes through
+ * [convert.into.b_signed].
  *)
 (* [I64 -> Integer] *)
 Definition integer := fun (x : I64) . SignedBin.convert.into.integer (convert.into.b_signed x).
@@ -684,8 +684,8 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* From here to the end of the module an [I64] stands where a [SignedBin] is expected,
- * read as its value; the conversion is printed.
+(* From here to the end of the module an [I64] stands where a [SignedBin] is
+ * expected, read as its value; the conversion is printed.
  *)
 Local Coercion convert.into.b_signed : T >-> SignedBin.
 Add Printing Coercion convert.into.b_signed.
@@ -707,9 +707,9 @@ Definition mul_with_overflow := fun (x : I64) (y : I64) .
     end,
     mul x y)%prod.
 
-(* The quotient through [SignedBin], toward zero, [None] when [y] is zero. [SignedBin.divide]
- * takes a positive divisor, so the divisor's sign is matched here;
- * -9223372036854775808 (-2^63) over -1 wraps to itself.
+(* The quotient through [SignedBin], toward zero, [None] when [y] is zero.
+ * [SignedBin.divide] takes a positive divisor, so the divisor's sign is
+ * matched here; -9223372036854775808 (-2^63) over -1 wraps to itself.
  *)
 (* [I64 -> I64 -> Option I64] *)
 Definition divide := fun (x : I64) (y : I64) .
@@ -3397,13 +3397,10 @@ Export (notations) I64.
 Number Notation I64.T I64.convert.from.numeral I64.convert.into.numeral
   : jw_i64_scope.
 
-(* Where an [I64] is expected, a literal or a notation reads in this scope
- * without its [%i64].
- *)
 Bind Scope jw_i64_scope with I64.T.
 
-(* An [I64] stands wherever a [SignedBin] is expected, read as its value in two's
- * complement, and wherever an [Integer] is, through that value; each
+(* An [I64] stands wherever a [SignedBin] is expected, read as its value in
+ * two's complement, and wherever an [Integer] is, through that value; each
  * conversion is printed where it happened.
  *)
 Coercion I64.convert.into.b_signed : I64 >-> SignedBin.
@@ -3411,9 +3408,6 @@ Add Printing Coercion I64.convert.into.b_signed.
 Coercion I64.convert.into.integer : I64 >-> Integer.
 Add Printing Coercion I64.convert.into.integer.
 
-(* Declared inside [Module I64]; an instance declared there is dropped at
- * the module's [End], so it is announced again here.
- *)
 Existing Instance I64.I64_ordered.
 
 Instance I64_add_monoid

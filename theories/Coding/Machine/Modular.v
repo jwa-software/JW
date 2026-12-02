@@ -8,12 +8,11 @@ From JW Require Import Tactics.Witness.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 
-(* A fixed-width integer whose arithmetic wraps modulo [modulus], read through
- * [convert.into.b0], a value below it: its operations, and the facts about
- * that value that every width proves. Each [Parameter] is a field, not an
- * axiom. The operations are [Inline]: a width that includes [Laws] gets laws
- * stated with its own operations, such as [U8.add], so [leibniz] can
- * rewrite with them.
+(* A fixed-width integer whose arithmetic wraps modulo [modulus], read as a
+ * value below it through [convert.into.b0]. Each [Parameter] is a field that
+ * every width fills, not an axiom; they are [Inline], so the laws a width
+ * includes are stated with its own operations, such as [U8.add], and
+ * [leibniz] can rewrite with them.
  *)
 Module Type Width.
 
@@ -72,10 +71,6 @@ End Width.
  *)
 Module Laws (W : Width).
 
-(* [only parsing] keeps goals printing the operations by name; the scope is
- * bound to [W.T] here only, so an included law leaves the width's own scope
- * alone.
- *)
 Local Notation "x + y" := (W.add x y) (only parsing)
   : jw_modular_scope.
 Local Notation "x - y" := (W.sub x y) (only parsing)

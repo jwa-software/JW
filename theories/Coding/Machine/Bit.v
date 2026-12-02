@@ -47,9 +47,6 @@ Definition flip := fun (b : Bit) .
   | One  => Zero
   end.
 
-(* The levels are reserved in [Core.Notations]; [only parsing] keeps goals
- * printing the operations by name.
- *)
 Notation "~. b" := (flip b) (only parsing)
   : jw_bit_scope.
 
@@ -461,9 +458,10 @@ Qed.
 
 Module carry. (* conversion.carry *)
 
-(* Bits [a] and [b] appended below [x] and [y], whose sum with the carry out
- * of [a + b] is [m * o + s], sum with [carry] to [(2 * m) * o] and the sum
- * bit appended below [s]: an adder of [n + 1] places from one of [n].
+(* An adder of [n + 1] places from one of [n]. If the carry out of [a + b]
+ * plus [x] plus [y] is [m * o + s], then [carry] plus [x] and [y] with [a]
+ * and [b] appended below is [(2 * m) * o] plus [s] with the sum bit
+ * appended below.
  *)
 (* conversion.carry.propagation *)
 Theorem propagation
@@ -500,8 +498,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* Unless [a] and [b] agree and the sum bit leaves them, the carry in equals
- * the carry out, so [a + b] is the carry out and the sum bit.
+(* [a + b] is the carry out plus the sum bit, except when [a] and [b] agree
+ * and the sum bit differs from them.
  *)
 (* conversion.carry.conservation *)
 Theorem conservation
@@ -551,10 +549,10 @@ Qed.
 
 Module borrow. (* conversion.borrow *)
 
-(* [conversion.carry.propagation] for a subtractor: [a] and [b] appended
- * below [x] and [y], whose difference less the borrow out of [a - b] is
- * [s] with [m * o] borrowed, take [borrow] off to the difference bit
- * appended below [s], with [(2 * m) * o] borrowed.
+(* [conversion.carry.propagation] for a subtractor. If [x] plus [m * o] is
+ * [y] plus the borrow out of [a - b] plus [s], then [x] with [a] appended
+ * below plus [(2 * m) * o] is [y] with [b] appended below plus [borrow]
+ * plus [s] with the difference bit appended below.
  *)
 (* conversion.borrow.propagation *)
 Theorem propagation
@@ -1211,9 +1209,6 @@ Export (notations) Bit.
 Number Notation Bit.T Bit.convert.from.numeral Bit.convert.into.numeral
   : jw_bit_scope.
 
-(* Where a [Bit] is expected, a literal or a notation reads in this scope
- * without its [%bit].
- *)
 Bind Scope jw_bit_scope with Bit.T.
 
 Instance Bit_and_monoid

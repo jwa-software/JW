@@ -94,9 +94,6 @@ Definition flip := fun (x : W64) .
     (Byte.flip (byte7 x)) (Byte.flip (byte6 x)) (Byte.flip (byte5 x)) (Byte.flip (byte4 x))
     (Byte.flip (byte3 x)) (Byte.flip (byte2 x)) (Byte.flip (byte1 x)) (Byte.flip (byte0 x)).
 
-(* The spellings and levels are those of [jw_bit_scope]; [only parsing]
- * keeps goals printing the operations by name.
- *)
 Notation "~. x" := (flip x) (only parsing)
   : jw_w64_scope.
 
@@ -797,7 +794,4 @@ Export (notations) Word.W64.
 Number Notation Word.W64.T Word.W64.convert.from.numeral Word.W64.convert.into.numeral
   : jw_w64_scope.
 
-(* Where a [W64] is expected, a literal or a notation reads in this scope
- * without its [%w64].
- *)
 Bind Scope jw_w64_scope with Word.W64.T.
