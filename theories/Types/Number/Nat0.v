@@ -2,12 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Semiring.
+From JW Require Import Algebra.Ring.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -4514,9 +4513,9 @@ Instance Nat0_add_commutative
   |}.
 
 Instance Nat0_add_abelian_monoid
-  : AbelianMonoid Nat0.add Nat0.Zero :=
-  {| AbelianMonoid.monoid      := Nat0_add_monoid
-   ; AbelianMonoid.commutative := Nat0_add_commutative |}.
+  : Monoid.Abelian Nat0.add Nat0.Zero :=
+  {| Monoid.Abelian.monoid      := Nat0_add_monoid
+   ; Monoid.Abelian.commutative := Nat0_add_commutative |}.
 
 Instance Nat0_mul_commutative
   : Commutative Nat0.mul := {|
@@ -4542,19 +4541,19 @@ Instance Nat0_max_commutative
   {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 Instance Nat0_semiring
-  : Semiring Nat0.add Nat0.Zero Nat0.mul
+  : Ring.Semi Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Semiring.abelian_monoid := Nat0_add_abelian_monoid
-   ; Semiring.monoid         := Nat0_mul_monoid
-   ; Semiring.distributivity := Nat0.multiplication.distributivity.over.addition
-   ; Semiring.annihilation   := Nat0.multiplication.annihilation |}.
+  {| Ring.Semi.abelian_monoid := Nat0_add_abelian_monoid
+   ; Ring.Semi.monoid         := Nat0_mul_monoid
+   ; Ring.Semi.distributivity := Nat0.multiplication.distributivity.over.addition
+   ; Ring.Semi.annihilation   := Nat0.multiplication.annihilation |}.
 
 Instance Nat0_positive_semiring
-  : Semiring.Positive Nat0.add Nat0.Zero Nat0.mul
+  : Ring.Semi.Positive Nat0.add Nat0.Zero Nat0.mul
       Nat.One :=
-  {| Semiring.Positive.semiring    := Nat0_semiring
-   ; Semiring.Positive.conicality  := Nat0.addition.conicality
-   ; Semiring.Positive.integrality := Nat0.multiplication.integrality |}.
+  {| Ring.Semi.Positive.semiring    := Nat0_semiring
+   ; Ring.Semi.Positive.conicality  := Nat0.addition.conicality
+   ; Ring.Semi.Positive.integrality := Nat0.multiplication.integrality |}.
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=

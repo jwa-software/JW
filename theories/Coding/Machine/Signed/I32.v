@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
@@ -2784,9 +2783,9 @@ Instance I32_add_group
    ; Group.inverse := I32.addition.inverse |}.
 
 Instance I32_add_abelian_group
-  : AbelianGroup I32.add I32.Zero I32.negate :=
-  {| AbelianGroup.group := I32_add_group
-   ; AbelianGroup.commutative := I32_add_commutative |}.
+  : Group.Abelian I32.add I32.Zero I32.negate :=
+  {| Group.Abelian.group := I32_add_group
+   ; Group.Abelian.commutative := I32_add_commutative |}.
 
 Instance I32_ring
   : Ring I32.add I32.Zero I32.negate I32.mul I32.One :=

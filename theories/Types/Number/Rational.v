@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
@@ -2268,9 +2267,9 @@ Instance Rational_add_group
    ; Group.inverse := Rational.addition.inverse |}.
 
 Instance Rational_add_abelian_group
-  : AbelianGroup Rational.add Rational.Zero Rational.negate :=
-  {| AbelianGroup.group       := Rational_add_group
-   ; AbelianGroup.commutative := Rational_add_commutative |}.
+  : Group.Abelian Rational.add Rational.Zero Rational.negate :=
+  {| Group.Abelian.group       := Rational_add_group
+   ; Group.Abelian.commutative := Rational_add_commutative |}.
 
 Instance Rational_ring
   : Ring Rational.add Rational.Zero Rational.negate

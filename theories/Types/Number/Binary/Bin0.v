@@ -2,15 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianGroup.
-From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Semiring.
+From JW Require Import Algebra.Ring.
 From JW Require Import Core.All.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induced.
@@ -4039,9 +4037,9 @@ Instance Bin0_add_commutative
   |}.
 
 Instance Bin0_add_abelian_monoid
-  : AbelianMonoid Bin0.add Bin0.Zero :=
-  {| AbelianMonoid.monoid      := Bin0_add_monoid
-   ; AbelianMonoid.commutative := Bin0_add_commutative |}.
+  : Monoid.Abelian Bin0.add Bin0.Zero :=
+  {| Monoid.Abelian.monoid      := Bin0_add_monoid
+   ; Monoid.Abelian.commutative := Bin0_add_commutative |}.
 
 Instance Bin0_mul_commutative
   : Commutative Bin0.mul := {|
@@ -4067,19 +4065,19 @@ Instance Bin0_max_commutative
   {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 Instance Bin0_semiring
-  : Semiring Bin0.add Bin0.Zero Bin0.mul
+  : Ring.Semi Bin0.add Bin0.Zero Bin0.mul
       Bin.One :=
-  {| Semiring.abelian_monoid := Bin0_add_abelian_monoid
-   ; Semiring.monoid         := Bin0_mul_monoid
-   ; Semiring.distributivity := Bin0.multiplication.distributivity.over.addition
-   ; Semiring.annihilation   := Bin0.multiplication.annihilation |}.
+  {| Ring.Semi.abelian_monoid := Bin0_add_abelian_monoid
+   ; Ring.Semi.monoid         := Bin0_mul_monoid
+   ; Ring.Semi.distributivity := Bin0.multiplication.distributivity.over.addition
+   ; Ring.Semi.annihilation   := Bin0.multiplication.annihilation |}.
 
 Instance Bin0_positive_semiring
-  : Semiring.Positive Bin0.add Bin0.Zero Bin0.mul
+  : Ring.Semi.Positive Bin0.add Bin0.Zero Bin0.mul
       Bin.One :=
-  {| Semiring.Positive.semiring    := Bin0_semiring
-   ; Semiring.Positive.conicality  := Bin0.addition.conicality
-   ; Semiring.Positive.integrality := Bin0.multiplication.integrality |}.
+  {| Ring.Semi.Positive.semiring    := Bin0_semiring
+   ; Ring.Semi.Positive.conicality  := Bin0.addition.conicality
+   ; Ring.Semi.Positive.integrality := Bin0.multiplication.integrality |}.
 
 (* The bitwise operators, as [Bool] declares them. [&&] is a semigroup and no
  * more: [0] annihilates it, and its identity would need every bit set, which
@@ -4127,6 +4125,6 @@ Instance Bin0_xor_group
    ; Group.inverse := Bin0.sejunction.inverse |}.
 
 Instance Bin0_xor_abelian_group
-  : AbelianGroup Bin0.xor Bin0.Zero (fun (n : Bin0) . n) :=
-  {| AbelianGroup.group       := Bin0_xor_group
-   ; AbelianGroup.commutative := Bin0_xor_commutative |}.
+  : Group.Abelian Bin0.xor Bin0.Zero (fun (n : Bin0) . n) :=
+  {| Group.Abelian.group       := Bin0_xor_group
+   ; Group.Abelian.commutative := Bin0_xor_commutative |}.

@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.AbelianMonoid.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Semiring.
+From JW Require Import Algebra.Ring.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -4314,7 +4313,7 @@ Qed.
 
 (* summation.additivity *)
 Theorem additivity
-  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : AbelianMonoid plus zero}
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
       (g1 : X -> A) (g2 : X -> A) (l : List X),
       summation plus zero (fun (x : X) . plus (g1 x) (g2 x)) l
       = plus (summation plus zero g1 l) (summation plus zero g2 l).
@@ -4336,34 +4335,34 @@ Module homogeneity. (* summation.homogeneity *)
 (* summation.homogeneity.left *)
 Theorem left
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semiring plus zero times one} (c : A) (g : X -> A) (l : List X),
+      {S : Ring.Semi plus zero times one} (c : A) (g : X -> A) (l : List X),
       summation plus zero (fun (x : X) . times c (g x)) l = times c (summation plus zero g l).
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Semiring.annihilation &c) with | _ r end.
+    match (Ring.Semi.annihilation &c) with | _ r end.
     ipso (Identity.symmetry &r).
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Semiring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
+    match (Ring.Semi.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
     ipso (Identity.symmetry &d).
 Qed.
 
 (* summation.homogeneity.right *)
 Theorem right
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semiring plus zero times one} (c : A) (g : X -> A) (l : List X),
+      {S : Ring.Semi plus zero times one} (c : A) (g : X -> A) (l : List X),
       summation plus zero (fun (x : X) . times (g x) c) l = times (summation plus zero g l) c.
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
   - simpl in |- *.
-    match (Semiring.annihilation &c) with | a _ end.
+    match (Ring.Semi.annihilation &c) with | a _ end.
     ipso (Identity.symmetry &a).
   - simpl in |- *.
     leibniz &IH in |- *.
-    match (Semiring.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
+    match (Ring.Semi.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
     ipso (Identity.symmetry &d).
 Qed.
 
@@ -4405,7 +4404,7 @@ Qed.
 (* summation.interchange *)
 Theorem interchange
   : forall {X : Type} {Y : Type} {A : Type} {plus : A -> A -> A} {zero : A}
-      {M : AbelianMonoid plus zero} (f : X -> Y -> A) (l1 : List X) (l2 : List Y),
+      {M : Monoid.Abelian plus zero} (f : X -> Y -> A) (l1 : List X) (l2 : List Y),
       summation plus zero (fun (x : X) . summation plus zero (fun (y : Y) . f x y) l2) l1
       = summation plus zero (fun (y : Y) . summation plus zero (fun (x : X) . f x y) l1) l2.
 Proof.
