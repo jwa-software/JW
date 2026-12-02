@@ -50,7 +50,7 @@ Inductive T : Type :=
 Abbreviation SignedBin := T.
 
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
- * since no ctor carries a [SignedBin].
+ * since no constructor carries a [SignedBin].
  *)
 Definition induction
   : forall (P : SignedBin -> Prop),
@@ -69,9 +69,8 @@ Definition induction
       | Positive p => positive p
       end.
 
-(* Short spellings for this module only: [Local] keeps them out of every file
- * that imports this one. [+ p] and [- p] are prefixes, distinct from the
- * infix [+] declared below.
+(* Short spellings for this module only. [+ p] and [- p] are prefixes,
+ * distinct from the infix [+] declared below.
  *)
 Local Notation "0"   := Zero (only parsing).
 Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
@@ -125,8 +124,8 @@ Definition b := fun (x : SignedBin) .
   | + p => Some p
   end.
 
-(* The bridge to the unary signed type, used to state the laws: [Bin.convert.into.nat]
- * is unary, so this is for proofs, not for computing.
+(* The bridge to the unary signed type, used to state the laws:
+ * [Bin.convert.into.nat] is unary, so this is for proofs, not for computing.
  *)
 (* [SignedBin -> Integer] *)
 Definition integer := fun (x : SignedBin) .
@@ -222,7 +221,6 @@ Definition add := fun (x : SignedBin) (y : SignedBin) .
   b0_difference (ramp x + ramp y)%b0
                           (ramp (negate x) + ramp (negate y))%b0.
 
-(* The prefix [+ p] above is a separate notation and coexists with this one. *)
 Notation "x + y" := (add x y) (only parsing)
   : jw_signed_bin_scope.
 
@@ -231,9 +229,6 @@ Local Open Scope jw_signed_bin_scope.
 (* [SignedBin -> SignedBin -> SignedBin] *)
 Definition sub := fun (x : SignedBin) (y : SignedBin) . x + negate y.
 
-(* The infix coexists with the prefix [- p] above and with the scope's [- x]
- * of negative literals, as [x + y] does with [+ p].
- *)
 Notation "x - y" := (sub x y) (only parsing)
   : jw_signed_bin_scope.
 
@@ -351,8 +346,8 @@ Abbreviation min := (Ordered.min compare).
 (* [SignedBin -> SignedBin -> SignedBin] *)
 Abbreviation max := (Ordered.max compare).
 
-(* The laws state this type against [Integer] through [convert.into.integer]. The signed
- * laws are proved there, so agreement carries them.
+(* The laws state this type against [Integer] through [convert.into.integer].
+ * The signed laws are proved there, so agreement carries them.
  *)
 Module conversion. (* conversion *)
 
@@ -434,8 +429,8 @@ Qed.
 
 (* Of the nine pairs of [Bin.diff] outcomes, a [Gt] in the first answers alone.
  * Four of the remaining six cannot arise: [Lt] facing [Lt] or [Eq] either way
- * contradicts the order on [Nat], and [Eq] facing [Gt] would need
- * [to_nat p + to_nat d] to equal [to_nat p], which no [Bin] permits.
+ * contradicts the order on [Nat], and [Eq] facing [Gt] would need [p + d] to
+ * equal [p] in [Nat], which no [Bin] permits.
  *)
 (* conversion.difference *)
 Theorem difference
@@ -1388,8 +1383,9 @@ Proof.
   quod idem est.
 Qed.
 
-(* A difference [k] is [1] or [1] plus another, read off [Bin.convert.into.nat k];
- * [1] gives [x + 1 = y], [1 + j] gives [(x + 1) + j = y].
+(* A difference [k] is [1] or [1] plus another, read off
+ * [Bin.convert.into.nat k]; [1] gives [x + 1 = y], [1 + j] gives
+ * [(x + 1) + j = y].
  *)
 (* order.increment.specification *)
 Theorem specification : forall (x : SignedBin) (y : SignedBin), x < y <-> x + (+ Bin.One) <= y.
@@ -1723,7 +1719,9 @@ Module order. (* multiplication.left.order *)
 
 Module strict. (* multiplication.left.order.strict *)
 
-(* A positive [k] is [+ q], and [Integer]'s law takes [+ q] as [+ (to_nat q)]. *)
+(* A positive [k] is [+ q], and [Integer]'s law takes [+ q] as
+ * [+ (Bin.convert.into.nat q)].
+ *)
 (* multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (k : SignedBin) (x : SignedBin) (y : SignedBin), 0 < k -> x < y -> k * x < k * y.
@@ -2075,20 +2073,20 @@ Abbreviation SignedBin := SignedBin.T.
 Export (notations) SignedBin.
 
 (* What makes the minus of a negative literal parse. [Literal.Signed] lets
- * [convert.from.numeral] *receive* a sign, but it does not put one in the grammar:
- * with the prelude off nothing makes [-1011] a term, and without this line
- * [(-1011)%b_signed] is a syntax error at the [-]. Declared outside the module, where
- * it does not collide with the [Local] [- p] for [Negative], and scoped, so
- * [-] keeps whatever else it means elsewhere. Under [only parsing] a negative
- * value still prints as [(-1011)%b_signed], that coming from [convert.into.numeral] below.
+ * [convert.from.numeral] receive a sign, but puts none in the grammar: with
+ * the prelude off nothing makes [-1011] a term, and without this line
+ * [(-1011)%b_signed] is a syntax error at the [-]. Declared outside the
+ * module, where it does not collide with the [Local] [- p] for [Negative].
+ * A negative value still prints as [(-1011)%b_signed], from
+ * [convert.into.numeral] below.
  *)
 Notation "- x" := (SignedBin.negate x)
   (at level 35, right associativity, only parsing)
   : jw_signed_bin_scope.
 
-(* A number of the type is written in binary digits under its scope, [1011%b_signed]
- * for eleven and [(-1011)%b_signed] for minus eleven, and a closed one prints that
- * way; a literal with any other digit is refused.
+(* A number of the type is written in binary digits under its scope,
+ * [1011%b_signed] for eleven and [(-1011)%b_signed] for minus eleven, and a
+ * closed one prints that way; a literal with any other digit is refused.
  *)
 Number Notation SignedBin.T SignedBin.convert.from.numeral SignedBin.convert.into.numeral
   : jw_signed_bin_scope.

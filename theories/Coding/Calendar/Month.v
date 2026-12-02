@@ -17,7 +17,7 @@ Local Unset Elimination Schemes.
 (* The twelve months of the year. *)
 Module Month. (* Month *)
 
-(* The ctors in the order of the year. *)
+(* The constructors in the order of the year. *)
 Inductive T : Type :=
   | January   : T
   | February  : T

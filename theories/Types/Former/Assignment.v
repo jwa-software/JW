@@ -10,34 +10,22 @@ From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
-(* Opened for the whole file, so that every definition and law below spells
- * an assignment the way a client does.
- *)
 Local Open Scope jw_assignment_scope.
 
 Module Assignment. (* Assignment *)
 
-(* An assignment gives the key [k] the value [v], written [[k := v]]. The
- * brackets are those of substitution in the lambda calculus, where
- * [M[x := N]] puts [N] for [x] in [M]; here the assignment stands alone,
- * and [McCarthy.store] puts it into a function.
- *)
+(* An assignment gives the key [k] the value [v], written [[k := v]]. *)
 Inductive T (K : Type) (V : Type) : Type :=
   | introduction : K -> V -> T K V.
 
-(* Both types are inferred from the key and the value. *)
 Arguments Assignment.introduction {K} {V} k v.
 
 Abbreviation Assignment := T.
 
-(* Bound before the operations below, so that each argument of type
- * [Assignment K V] reads [[k := v]] without a delimiter.
- *)
 Bind Scope jw_assignment_scope with T.
 
-(* No level is given to [k] or [v]: a level would make the prefix [[ k]]
- * differ from that of [[ a ]] in [List.Plus], and one of the two would stop
- * parsing.
+(* No level on [k] or [v]: with one, this notation and [[ a ]] of [List.Plus]
+ * would read the start [[ x] differently, and one of them would stop parsing.
  *)
 Notation "[ k := v ]" := (Assignment.introduction k v)
   : jw_assignment_scope.
@@ -97,7 +85,7 @@ Qed.
 
 End equality. (* equality *)
 
-(* An assignment tells its values apart when its key and its value do. *)
+(* Assignments can be told apart when their keys and their values can. *)
 Instance Assignment_comparable
   : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
       Comparable (Assignment K V) :=
@@ -105,21 +93,18 @@ Instance Assignment_comparable
     ({| Comparable.equal_to := equal_to
       ; Comparable.reflection := equality.reflection |}).
 
-(* McCarthy's theory of arrays, read on functions: [select f k] reads [f]
- * at [k], and [store f [k := v]] is [f] with [v] at [k] and every other key
- * left as it was. Whether a key is [k] is decided by [Comparable K].
- *
- * The theory's two axioms are [inverse] and [preservation]; [absorption],
- * [commutativity] and [identity] follow from them. Two functions are not
- * equal in Rocq for agreeing at every key, so the last three are stated
- * key by key.
+(* [select] and [store] of McCarthy's theory of arrays, on functions. Rocq
+ * cannot prove two functions equal from their agreeing at every key, so the
+ * laws that compare two functions compare them key by key.
  *)
 Module McCarthy. (* Assignment.McCarthy *)
 
+(* [select f k] reads [f] at [k]. *)
 (* Assignment.McCarthy.select *)
 (* [forall {K : Type} {V : Type}, (K -> V) -> K -> V] *)
 Definition select := fun {K : Type} {V : Type} (f : K -> V) (k : K) . f k.
 
+(* [store f [k := v]] is [f] with [v] at [k]. *)
 (* Assignment.McCarthy.store *)
 (* [forall {K : Type} {V : Type} {C : Comparable K},
  *    (K -> V) -> Assignment K V -> K -> V]
@@ -131,9 +116,7 @@ Definition store := fun {K : Type} {V : Type} {C : Comparable K}
   | false => f j
   end.
 
-(* [select] is a left inverse of [store] at [k]: selecting after storing
- * gives back the value stored.
- *)
+(* Reading [k] after a store at [k] gives the value stored. *)
 (* Assignment.McCarthy.inverse *)
 Theorem inverse
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V),
@@ -220,9 +203,4 @@ Abbreviation Assignment := Assignment.T.
 
 Existing Instance Assignment.Assignment_comparable.
 
-(* Makes the notation declared in [Module Assignment] usable in every file
- * that imports this one, as [[k := v]%assignment] or under an opened
- * [jw_assignment_scope], and without either where an assignment is
- * expected.
- *)
 Export (notations) Assignment.

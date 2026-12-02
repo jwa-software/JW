@@ -76,8 +76,8 @@ Fixpoint list_from_bytes (l : List Byte) : Option (List Utf8) :=
       end
   end.
 
-(* Every character by [Utf8.convert.into.ascii]: [Some] of them all, or [None] when one
- * is past U+00FF.
+(* Every character by [Utf8.convert.into.ascii]: [Some] of them all, or
+ * [None] when one is past U+00FF.
  *)
 (* [List Utf8 -> Option (List Ascii)] *)
 Fixpoint list_to_ascii (l : List Utf8) : Option (List Ascii) :=
@@ -168,7 +168,6 @@ Definition empty := Utf8Str.introduction [].
 Definition concat := fun (s : Utf8Str) (t : Utf8Str) .
   Utf8Str.introduction (convert.into.list s ++ convert.into.list t).
 
-(* [only parsing] keeps goals printing the operation by name. *)
 Notation "s ++ t" := (concat s t) (only parsing)
   : jw_utf8_str_scope.
 
@@ -254,11 +253,8 @@ Module conversion. (* conversion *)
 
 Module list. (* conversion.list *)
 
-(* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [convert.into.list] is:
- *
- *   retraction   convert.into.list (convert.from.list l) = l   convert.into.list is a retraction of convert.from.list
- *   section      convert.from.list (convert.into.list s) = s   convert.into.list is a section of convert.from.list
+(* Each law is named by what [convert.into.list] is: [retraction] when it
+ * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
 (* conversion.list.retraction *)
 Theorem retraction : forall (l : List Utf8), convert.into.list (convert.from.list l) = l.
@@ -410,9 +406,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* [convert.from.bytes (convert.into.bytes s) = Some s]: [convert.into.bytes] is a section of
- * [convert.from.bytes], so a string's bytes read back as that string.
- *)
+(* A string's bytes read back as that string. *)
 (* conversion.bytes.section *)
 Theorem section : forall (s : Utf8Str), convert.from.bytes (convert.into.bytes s) = Some s.
 Proof.
@@ -467,10 +461,7 @@ End bytes. (* conversion.bytes *)
 
 Module source_bytes. (* conversion.source_bytes *)
 
-(* [convert.from.source_bytes (convert.into.source_bytes s) = Some s]: [convert.into.source_bytes] is a
- * section of [convert.from.source_bytes], so every string prints as a literal that
- * reads back.
- *)
+(* Every string prints as a literal that reads back. *)
 (* conversion.source_bytes.section *)
 Theorem section : forall (s : Utf8Str), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
 Proof.
@@ -484,10 +475,7 @@ End source_bytes. (* conversion.source_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
-(* [convert.into.ascii_str (convert.from.ascii_str s) = Some s]: [convert.into.ascii_str] is a
- * retraction of [convert.from.ascii_str], so every [AsciiStr] comes back from its
- * [Utf8Str] form.
- *)
+(* Every [AsciiStr] comes back from its [Utf8Str] form. *)
 (* conversion.ascii.retraction *)
 Theorem retraction : forall (s : AsciiStr), convert.into.ascii_str (convert.from.ascii_str s) = Some s.
 Proof.
@@ -513,8 +501,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* [convert.into.ascii_str t = Some s] only for [t = convert.from.ascii_str s]: the strings
- * that read as [AsciiStr] are those [convert.from.ascii_str] gives.
+(* The strings that read as [AsciiStr] are those [convert.from.ascii_str]
+ * gives.
  *)
 (* conversion.ascii.inversion *)
 Theorem inversion
@@ -858,9 +846,6 @@ End Utf8Str. (* Utf8Str *)
 
 Abbreviation Utf8Str := Utf8Str.T.
 
-(* Makes [++] usable in every file that imports this one, as [(s ++ t)%utf8] or
- * under an opened [jw_utf8_str_scope].
- *)
 Export (notations) Utf8Str.
 
 (* A string is written as a string literal under its key, ["abc"%utf8], and a
@@ -869,14 +854,8 @@ Export (notations) Utf8Str.
 String Notation Utf8Str.T Utf8Str.convert.from.source_bytes Utf8Str.convert.into.source_bytes
   : jw_utf8_str_scope.
 
-(* Where a [Utf8Str] is expected, a literal reads in this scope without its
- * [%utf8].
- *)
 Bind Scope jw_utf8_str_scope with Utf8Str.T.
 
-(* Declared inside [Module Utf8Str]; an instance declared there is dropped
- * at the module's [End], so it is announced again here.
- *)
 Existing Instance Utf8Str.Utf8Str_ordered.
 
 Instance Utf8Str_concat_monoid

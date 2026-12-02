@@ -16,9 +16,9 @@ From JW Require Import Types.Typeclass.Ordered.
 
 (* What a signed fixed-width integer in two's complement provides: its
  * operations, its constants, and facts about them. Each [Parameter] is a field
- * that every width defines or proves, not an axiom. The operations and
- * constants are [Inline]: a width that includes [Laws] gets laws stated with
- * its own operations, such as [I8.add], so [leibniz] can rewrite with them.
+ * that every width fills, not an axiom; they are [Inline], so the laws a width
+ * includes are stated with its own operations, such as [I8.add], and
+ * [leibniz] can rewrite with them.
  *)
 Module Type Width.
 
@@ -300,10 +300,6 @@ End Width.
  *)
 Module Laws (W : Width).
 
-(* [only parsing] keeps goals printing the operations by name; the scope is
- * bound to [W.T] here only, so an included law leaves the width's own scope
- * alone.
- *)
 Local Notation "x + y" := (W.add x y) (only parsing)
   : jw_signed_scope.
 Local Notation "x - y" := (W.sub x y) (only parsing)
@@ -537,9 +533,9 @@ End sign. (* sign *)
 
 Module wrapping. (* wrapping *)
 
-(* [SignedBin.add] is the difference of the summed positive parts and the summed
- * negative parts, and [convert.from.b_signed] carries a difference and a sum over; what is
- * left is regrouping the four parts.
+(* [SignedBin.add] is the difference of the summed positive parts and the
+ * summed negative parts, and [convert.from.b_signed] carries a difference and
+ * a sum over; what is left is regrouping the four parts.
  *)
 (* wrapping.additivity *)
 Theorem additivity
@@ -601,8 +597,8 @@ Proof.
   quod idem est.
 Qed.
 
-(* [convert.from.b_signed a] plus [convert.from.b_signed (- a)] is [convert.from.b_signed 0], so the second is the
- * inverse of the first.
+(* [convert.from.b_signed a] plus [convert.from.b_signed (- a)] is
+ * [convert.from.b_signed 0], so the second is the inverse of the first.
  *)
 (* wrapping.negation *)
 Theorem negation : forall (a : SignedBin), W.convert.from.b_signed (SignedBin.negate a) = - W.convert.from.b_signed a.
@@ -871,9 +867,9 @@ Proof.
     ipso (W.conversion.retraction.nonnegative (Bin0.Positive &p) &small).
 Qed.
 
-(* [convert.from.b_signed] of the modulus is [Zero], so shifting by the modulus changes
- * nothing that [convert.from.b_signed] gives, and moves a value just past either end back
- * into range.
+(* [convert.from.b_signed] of the modulus is [Zero], so shifting by the
+ * modulus changes nothing that [convert.from.b_signed] gives, and moves a
+ * value just past either end back into range.
  *)
 (* wrapping.upper *)
 Theorem upper
@@ -1036,10 +1032,11 @@ Module overflow. (* overflow *)
 
 Module addition. (* overflow.addition *)
 
-(* Clear flag: the sum is [W.convert.into.b_signed (W.add x y)], which is in range. Sum in
- * range: [W.add x y] is [W.convert.from.b_signed] of the [SignedBin] sum, so its reading is that
- * sum; a set flag would mean two operands of one sign and a result of the
- * other, which that equation rules out.
+(* Clear flag: the sum is [W.convert.into.b_signed (W.add x y)], which is in
+ * range. Sum in range: [W.add x y] is [W.convert.from.b_signed] of the
+ * [SignedBin] sum, so its reading is that sum; a set flag would mean two
+ * operands of one sign and a result of the other, which that equation rules
+ * out.
  *)
 (* overflow.addition.specification *)
 Theorem specification
@@ -1103,10 +1100,10 @@ Proof.
         ex &f quodlibet.
 Qed.
 
-(* A set flag puts the [SignedBin] sum out of range, and the sum of two readings lies
- * between twice the least and twice the greatest, so it is past one end by
- * less than the modulus and [wrapping.upper] or [wrapping.lower] brings it
- * back.
+(* A set flag puts the [SignedBin] sum out of range, and the sum of two
+ * readings lies between twice the least and twice the greatest, so it is past
+ * one end by less than the modulus and [wrapping.upper] or [wrapping.lower]
+ * brings it back.
  *)
 (* overflow.addition.wrap *)
 Theorem wrap
@@ -1136,8 +1133,8 @@ Proof.
       (W.convert.into.b_signed &y)
       &low_x &low_y.
   leibniz (wrapping.summation &x &y) in |- *.
-  (* [convert.into.b_signed Max] is below [half], so twice it is below [modulus], which is below
-   * [beyond].
+  (* [convert.into.b_signed Max] is below [half], so twice it is below
+   * [modulus], which is below [beyond].
    *)
   let proof max_below : (W.convert.into.b_signed W.Max < W.convert.into.b_signed W.Max + 1)%b_signed
     := SignedBin.order.increment.extensivity (W.convert.into.b_signed W.Max).
@@ -1205,7 +1202,9 @@ Proof.
         ex (&outside &inside) quodlibet.
 Qed.
 
-(* Two clear flags make both sums exact, and [SignedBin]'s addition keeps the order. *)
+(* Two clear flags make both sums exact, and [SignedBin]'s addition keeps the
+ * order.
+ *)
 (* overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
@@ -1225,11 +1224,12 @@ End addition. (* overflow.addition *)
 
 Module subtraction. (* overflow.subtraction *)
 
-(* Difference in range: [W.sub x y] is [W.convert.from.b_signed] of the [SignedBin] difference,
- * so it is exact, and a set flag, which needs operands of different signs and
- * a result with the sign of [y], is ruled out by the signs. Difference out of
- * range: it is past one end by less than the modulus, the result wraps to the
- * other sign, and the operands' signs are forced, which sets the flag.
+(* Difference in range: [W.sub x y] is [W.convert.from.b_signed] of the
+ * [SignedBin] difference, so it is exact, and a set flag, which needs
+ * operands of different signs and a result with the sign of [y], is ruled out
+ * by the signs. Difference out of range: it is past one end by less than the
+ * modulus, the result wraps to the other sign, and the operands' signs are
+ * forced, which sets the flag.
  *)
 (* overflow.subtraction.specification *)
 Theorem specification
@@ -1247,7 +1247,8 @@ Proof.
   }
   let proof above_y := SignedBin.order.negation.reversal (W.convert.into.b_signed &y) (W.convert.into.b_signed W.Max) &high_y.
   (* The ends of the range against [half], [modulus] and [beyond], from
-   * [convert.into.b_signed Max < half], [modulus = half + half] and [beyond = modulus + half].
+   * [convert.into.b_signed Max < half], [modulus = half + half] and
+   * [beyond = modulus + half].
    *)
   let proof max_below : (W.convert.into.b_signed W.Max < W.convert.into.b_signed W.Max + 1)%b_signed
     := SignedBin.order.increment.extensivity (W.convert.into.b_signed W.Max).
@@ -1596,8 +1597,9 @@ End subtraction. (* overflow.subtraction *)
 
 Module multiplication. (* overflow.multiplication *)
 
-(* The flag reads [SignedBin.compare] of the product against both ends of the range:
- * below the least or above the greatest sets it, anything between clears it.
+(* The flag reads [SignedBin.compare] of the product against both ends of the
+ * range: below the least or above the greatest sets it, anything between
+ * clears it.
  *)
 (* overflow.multiplication.specification *)
 Theorem specification
@@ -1663,7 +1665,9 @@ Proof.
           quodlibet.
 Qed.
 
-(* A clear flag puts the product in range, where [W.convert.from.b_signed] keeps it. *)
+(* A clear flag puts the product in range, where [W.convert.from.b_signed]
+ * keeps it.
+ *)
 (* overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),

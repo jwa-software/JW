@@ -400,8 +400,8 @@ Fixpoint decimal (b : Bin) : Literal.DEC.Unsigned :=
 Definition decimal_numeral := fun (b : Bin) .
   Literal.Unsigned.DEC (convert.into.decimal b).
 
-(* The conversions to and from [Nat], used to state the laws: [convert.into.nat] is
- * unary, so it is for proofs, not for computing.
+(* The conversions to and from [Nat], used to state the laws:
+ * [convert.into.nat] is unary, so it is for proofs, not for computing.
  *)
 (* [Bin -> Nat] *)
 Fixpoint nat (b : Bin) : Nat :=
@@ -415,7 +415,9 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor 1. *)
+(* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor
+ * 1.
+ *)
 (* [Bin -> Literal.DEC.Unsigned -> Option Bin] *)
 Fixpoint digits (acc : Bin) (d : Literal.DEC.Unsigned) : Option Bin :=
   match d with
@@ -440,8 +442,9 @@ Definition numeral := fun (u : Literal.Unsigned) .
   end.
 
 (* [acc] with the decimal digits [d] appended, the most significant first, each
- * step [acc * ten + d]; a digit 0 only multiplies. The literals are declared at
- * the end of this file, so ten and the digits are written as ctors.
+ * step [acc * ten + d]; a digit 0 only multiplies. The literals are declared
+ * at the end of this file, so ten and the digits are written as
+ * constructors.
  *)
 (* [Bin -> Literal.DEC.Unsigned -> Bin] *)
 Fixpoint decimal (acc : Bin) (d : Literal.DEC.Unsigned) : Bin :=

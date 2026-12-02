@@ -23,7 +23,7 @@ Local Unset Elimination Schemes.
 
 Module Byte. (* Byte *)
 
-(* Eight bits, the MSB first, as a binary number is written. *)
+(* Eight bits, the most significant first, as a binary number is written. *)
 Inductive T : Type :=
   | introduction : Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> T.
 
@@ -34,7 +34,7 @@ Definition Zero :=
   Byte.introduction
     0 0 0 0 0 0 0 0.
 
-(* Bit by bit, the MSB first. *)
+(* Bit by bit, the most significant first. *)
 (* [Byte -> Byte -> Bool] *)
 Definition equal_to := fun (x : Byte) (y : Byte) .
   match x, y with
@@ -53,9 +53,6 @@ Definition flip := fun (x : Byte) .
         (Bit.flip x3) (Bit.flip x2) (Bit.flip x1) (Bit.flip x0)
   end.
 
-(* The spellings and levels are those of [jw_bit_scope]; [only parsing]
- * keeps goals printing the operations by name.
- *)
 Notation "~. x" := (flip x) (only parsing)
   : jw_byte_scope.
 
@@ -853,9 +850,6 @@ Export (notations) Byte.
 Number Notation Byte.T Byte.convert.from.numeral Byte.convert.into.numeral
   : jw_byte_scope.
 
-(* Where a [Byte] is expected, a literal or a notation reads in this scope
- * without its [%byte].
- *)
 Bind Scope jw_byte_scope with Byte.T.
 
 Instance Byte_and_monoid

@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Tactics]: re-exports every module of the layer, so a
- * client imports the whole layer with [From JW Require Import Tactics.All].
+(* The tactics that apply the laws of [Core]: the rules of inference by name,
+ * the laws of [=] as terms, and witnesses.
  *)
 
-(* [Require Export], not a plain [Require]: a tactic notation reaches a client
- * only through [Import].
+(* [Require Export], not a plain [Require]: a tactic notation reaches a file
+ * that requires this one only through [Import].
  *)
 From JW Require Export Tactics.DeMorgan.
 From JW Require Export Tactics.DoubleNegation.

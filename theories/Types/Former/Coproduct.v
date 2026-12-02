@@ -21,26 +21,20 @@ Inductive T (A : Type) (B : Type) : Type :=
   | introduction_left  : A -> T A B
   | introduction_right : B -> T A B.
 
-(* One type is inferred from the value, the other from the expected type; a
- * use that has neither needs [@Coproduct.introduction_left A B a].
- *)
 Arguments Coproduct.introduction_left  {A} {B} a.
 Arguments Coproduct.introduction_right {A} {B} b.
 
 Abbreviation Coproduct := T.
 
-(* The two ctors under the names a use writes: [Coproduct.left a] and
- * [Coproduct.right b]. An abbreviation is the ctor itself, so it also
- * serves as a pattern; inside this module Rocq prints it as [left a].
+(* The two constructors under the names a use writes: [Coproduct.left a] and
+ * [Coproduct.right b]; each also serves as a pattern.
  *)
 Abbreviation left  := Coproduct.introduction_left.
 Abbreviation right := Coproduct.introduction_right.
 Abbreviation L     := Coproduct.introduction_left  (only parsing).
 Abbreviation R     := Coproduct.introduction_right (only parsing).
 
-(* The eliminator that [match ... per] takes, written out. Nothing recurses: a
- * coproduct holds no smaller coproduct, so one [match] is the whole content.
- *)
+(* The eliminator that [match ... per] takes, written out. *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Coproduct A B -> Prop),
       (forall (a : A), P (Coproduct.introduction_left a)) ->

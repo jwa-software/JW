@@ -40,8 +40,8 @@ Abbreviation Year := Bin (only parsing).
 Abbreviation Day := Bin (only parsing).
 Abbreviation Days := Bin0 (only parsing).
 
-(* The ctor takes only a day that its month has, so the checks it asserts
- * come first.
+(* The constructor takes only a day that its month has, so the checks it
+ * asserts come first.
  *)
 
 (* The years of each period of the leap rule. *)
@@ -84,7 +84,7 @@ Definition days_in_month := fun (y : Year) (m : Month) .
   | Month.December  => 31
   end.
 
-(* A day is a Bin which is never 0, so the only check is the length of its month. *)
+(* A day is a [Bin], never 0, so the only check is the length of its month. *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition is_valid := fun (y : Year) (m : Month) (d : Day) .
   Ordered.less_than_or_equal_to Bin.compare d (days_in_month y m).
@@ -317,12 +317,12 @@ Definition calendar_date_after_days := fun (y : Year) (days : Days) .
     end in
   (month, Bin0.successor (Bin0.saturating_sub days (days_before_month y month))).
 
-(* The month in year [y] that holds the date which is [days] days after January 1. *)
+(* The month in year [y] that holds the date [days] days after January 1. *)
 (* [Year -> Days -> Month] *)
 Definition month_after_days := fun (y : Year) (days : Days) .
   pi_1 (calendar_date_after_days y days).
 
-(* The day of the month of the date which is [days] days after January 1 of year [y]. *)
+(* The day of the month of the date [days] days after January 1 of year [y]. *)
 (* [Year -> Days -> Day] *)
 Definition day_of_month_after_days := fun (y : Year) (days : Days) .
   pi_2 (calendar_date_after_days y days).
@@ -428,7 +428,9 @@ Proof.
   - ex &h quodlibet.
 Qed.
 
-(* Two proofs of one validity are equal, so a date is its year, month and day. *)
+(* Two proofs of one validity are equal, so a date is its year, month and
+ * day.
+ *)
 (* extensionality *)
 Theorem extensionality
   : forall (x1 : Date) (x2 : Date),
@@ -2148,7 +2150,9 @@ Proof.
         leibniz &n4, &n100 in |- *.
         leibniz &four_years in &e4.
         match &clamped100 with | inside | boundary end.
-        - (* The quadrennium ends inside its century, so the year is not a century year. *)
+        - (* The quadrennium ends inside its century, so the year is not a
+           * century year.
+           *)
           leibniz <- &e4 in &inside.
           lemma q4_below : q4 < 24.
           {
@@ -2204,7 +2208,9 @@ Proof.
           let proof V := &V.
           match &q4 with | | p end;
             simpl Ordered.equal_to, Bin0.compare in |- *; simpl in |- *; quod idem est.
-        - (* The day is the last of a quadricentennium, so the year is divisible by 400. *)
+        - (* The day is the last of a quadricentennium, so the year is
+           * divisible by 400.
+           *)
           match &boundary with | _ rest end.
           match &rest with | full_century third_century end.
           lemma q4_value : q4 = 24.
@@ -2477,7 +2483,7 @@ Module convert. (* convert *)
 Module from. (* convert.from *)
 
 (* The date of day number [n]. It stands below [calendar.validity] and
- * [division.boundedness] because its ctor takes their proofs.
+ * [division.boundedness] because its constructor takes their proofs.
  *)
 (* [Days -> Date] *)
 Definition day_number := fun (n : Days) .
@@ -2490,8 +2496,8 @@ Definition day_number := fun (n : Days) .
     (division.boundedness n)).
 
 (* The date that is day [d] of year [y], [None] when the year has fewer than
- * [d] days. It stands below [calendar.ordinal.validity] because its ctor takes
- * that proof.
+ * [d] days. It stands below [calendar.ordinal.validity] because its
+ * constructor takes that proof.
  *)
 (* [Year -> Day -> Option Date] *)
 Definition day_of_year := fun (y : Year) (d : Day) .
@@ -2635,8 +2641,8 @@ Proof.
           &shifted (month.boundedness &y &m)).
 Qed.
 
-(* The guard of [convert.from.day_of_year] holds by [ordinal.boundedness], and the
- * month search finds the date back by [calendar.inversion].
+(* The guard of [convert.from.day_of_year] holds by [ordinal.boundedness],
+ * and the month search finds the date back by [calendar.inversion].
  *)
 (* ordinal.section *)
 Theorem section : forall (d : Date), convert.from.day_of_year (year d) (day_of_year d) = Some d.
@@ -2726,7 +2732,7 @@ End ordinal. (* ordinal *)
 
 Module validity. (* validity *)
 
-(* The ctor's proof, read as an order between numbers. *)
+(* The constructor's proof, read as an order between numbers. *)
 (* validity.boundedness *)
 Theorem boundedness : forall (d : Date), day d <= days_in_month (year d) (month d).
 Proof.

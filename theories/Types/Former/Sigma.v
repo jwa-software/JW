@@ -16,7 +16,6 @@ Module Sigma. (* Sigma *)
 Inductive T (A : Type) (B : A -> Type) : Type :=
   | introduction : forall (a : A), B a -> T A B.
 
-(* [A] and [B] are read off the components and the expected type. *)
 Arguments Sigma.introduction {A} {B} a b.
 
 Abbreviation Sigma := T.

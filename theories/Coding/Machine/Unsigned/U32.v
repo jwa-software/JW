@@ -225,7 +225,6 @@ Definition add_with_carry := fun (carry : Bit) (x : U32) (y : U32) .
 (* [U32 -> U32 -> U32] *)
 Definition add := fun (x : U32) (y : U32) . (pi_2 (add_with_carry 0 x y))%prod.
 
-(* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
   : jw_u32_scope.
 
@@ -1665,9 +1664,6 @@ Export (notations) U32.
 Number Notation U32.T U32.convert.from.numeral U32.convert.into.numeral
   : jw_u32_scope.
 
-(* Where a [U32] is expected, a literal or a notation reads in this scope
- * without its [%u32].
- *)
 Bind Scope jw_u32_scope with U32.T.
 
 (* A [U32] stands wherever a [Bin0] is expected, read as its value,
@@ -1679,9 +1675,6 @@ Add Printing Coercion U32.convert.into.b0.
 Coercion U32.convert.into.nat0 : U32 >-> Nat0.
 Add Printing Coercion U32.convert.into.nat0.
 
-(* Declared inside [Module U32]; an instance declared there is dropped at
- * the module's [End], so it is announced again here.
- *)
 Existing Instance U32.U32_ordered.
 
 Instance U32_add_monoid

@@ -15,9 +15,9 @@ From JW Require Import Types.Typeclass.Ordered.
 
 (* What an unsigned fixed-width integer provides: its operations, its
  * constants, and facts about them. Each [Parameter] is a field that every
- * width defines or proves, not an axiom. The operations and constants are
- * [Inline]: a width that includes [Laws] gets laws stated with its own
- * operations, such as [U8.add], so [leibniz] can rewrite with them.
+ * width fills, not an axiom; they are [Inline], so the laws a width includes
+ * are stated with its own operations, such as [U8.add], and [leibniz] can
+ * rewrite with them.
  *)
 Module Type Width.
 
@@ -140,10 +140,6 @@ End Width.
  *)
 Module Laws (W : Width).
 
-(* [only parsing] keeps goals printing the operations by name; the scope is
- * bound to [W.T] here only, so an included law leaves the width's own scope
- * alone.
- *)
 Local Notation "x + y" := (W.add x y) (only parsing)
   : jw_unsigned_scope.
 Local Notation "x - y" := (W.sub x y) (only parsing)

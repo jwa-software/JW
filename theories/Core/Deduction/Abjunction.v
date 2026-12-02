@@ -110,8 +110,8 @@ Export (notations) Abjunction.
 
 (* The same incompatibility read from the conditional's side belongs to
  * [Conditional], but it can be stated only here, where [-/>] is known. A
- * second module of that name carries it, and a client reads
- * [Conditional.exclusion.abjunction].
+ * second module of that name carries it, and a file that imports this one
+ * reads [Conditional.exclusion.abjunction].
  *)
 Module Conditional. (* Conditional *)
 

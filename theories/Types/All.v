@@ -2,16 +2,15 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Types]: re-exports every module of the layer, so a
- * client imports the whole layer with [From JW Require Import Types.All].
+(* The types and their theory: the base types, the type formers, the type
+ * classes, the numbers, the collections, the literals, and the operations
+ * derived from algebraic structures.
  *)
 
-(* Without [Core.All] a client of this umbrella has no [->]. *)
 From JW Require Export Algebra.All.
 From JW Require Export Core.All.
 From JW Require Export Relation.All.
 
-(* [Export] so a client writes [Option A], not [Option.Option A]. *)
 From JW Require Export Types.Base.All.
 From JW Require Export Types.Collection.All.
 From JW Require Export Types.Derived.All.

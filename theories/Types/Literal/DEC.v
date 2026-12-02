@@ -11,10 +11,10 @@ Local Unset Elimination Schemes.
 
 (* The types a decimal literal is read into: [Unsigned], its digits;
  * [Signed], the digits with a sign; [Fractional], with a point and perhaps an
- * exponent. The plugin behind [Number Notation] finds each type by the name
- * it is registered under and builds its terms by constructor position, so
- * every type here has the shape the plugin expects. Digits run most
- * significant first: [1011] is [One (Zero (One (One End)))].
+ * exponent. The plugin behind [Number Notation] finds each type by its
+ * registered name and builds its terms by constructor position, so neither
+ * may change. Digits run most significant first: [1011] is
+ * [One (Zero (One (One End)))].
  *)
 Module Literal. (* Literal *)
 
@@ -455,6 +455,6 @@ Existing Instance Literal.DEC.Unsigned.Unsigned_comparable.
 Existing Instance Literal.DEC.Signed.Signed_comparable.
 Existing Instance Literal.DEC.Fractional.Fractional_comparable.
 
-Register Literal.DEC.Unsigned.T         as num.uint.type.
-Register Literal.DEC.Signed.T         as num.int.type.
-Register Literal.DEC.Fractional.T     as num.decimal.type.
+Register Literal.DEC.Unsigned.T   as num.uint.type.
+Register Literal.DEC.Signed.T     as num.int.type.
+Register Literal.DEC.Fractional.T as num.decimal.type.

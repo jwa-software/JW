@@ -41,7 +41,9 @@ Definition byte := fun (c : Ascii) .
   | Ascii.introduction b => b
   end.
 
-(* The UTF-8 bytes of [c], as the table at [convert.from.source_bytes] lays them out. *)
+(* The UTF-8 bytes of [c], as the table at [convert.from.source_bytes] lays
+ * them out.
+ *)
 (* [Ascii -> List SourceByte] *)
 Definition source_bytes := fun (c : Ascii) .
   match c with
@@ -209,11 +211,8 @@ Module conversion. (* conversion *)
 
 Module byte. (* conversion.byte *)
 
-(* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [convert.into.byte] is:
- *
- *   retraction   convert.into.byte (convert.from.byte b) = b   convert.into.byte is a retraction of convert.from.byte
- *   section      convert.from.byte (convert.into.byte c) = c   convert.into.byte is a section of convert.from.byte
+(* Each law is named by what [convert.into.byte] is: [retraction] when it
+ * undoes [convert.from.byte], [section] when [convert.from.byte] undoes it.
  *)
 (* conversion.byte.retraction *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
@@ -255,10 +254,7 @@ End code. (* conversion.code *)
 
 Module source_bytes. (* conversion.source_bytes *)
 
-(* [convert.from.source_bytes (convert.into.source_bytes c) = Some c]: [convert.into.source_bytes] is a
- * section of [convert.from.source_bytes], so every character prints as a literal that
- * reads back.
- *)
+(* Every character prints as a literal that reads back. *)
 (* conversion.source_bytes.section *)
 Theorem section : forall (c : Ascii), convert.from.source_bytes (convert.into.source_bytes c) = Some c.
 Proof.
@@ -538,7 +534,9 @@ Proof.
     quod idem est.
 Qed.
 
-(* Turning a character lower case first changes nothing [to_upper] makes of it. *)
+(* Turning a character lower case first changes nothing [to_upper] makes of
+ * it.
+ *)
 (* uppercasing.absorption *)
 Theorem absorption : forall (c : Ascii), to_upper (to_lower c) = to_upper c.
 Proof.
@@ -607,7 +605,9 @@ Proof.
     quod idem est.
 Qed.
 
-(* Turning a character upper case first changes nothing [to_lower] makes of it. *)
+(* Turning a character upper case first changes nothing [to_lower] makes of
+ * it.
+ *)
 (* lowercasing.absorption *)
 Theorem absorption : forall (c : Ascii), to_lower (to_upper c) = to_lower c.
 Proof.
@@ -657,12 +657,6 @@ Export (notations) Ascii.
 String Notation Ascii.T Ascii.convert.from.source_bytes Ascii.convert.into.source_bytes
   : jw_ascii_scope.
 
-(* Where an [Ascii] is expected, a literal reads in this scope without its
- * [%ac].
- *)
 Bind Scope jw_ascii_scope with Ascii.T.
 
-(* Declared inside [Module Ascii], whose proofs use it; an instance declared
- * there is dropped at the module's [End], so it is announced again here.
- *)
 Existing Instance Ascii.Ascii_ordered.

@@ -10,20 +10,15 @@ From JW Require Import Types.Number.Nat0.
 
 Module Sized. (* Sized *)
 
-(* How many elements a container holds. The count is one function taken at
- * every element type at once, which is what makes it a fact about the
- * container's shape rather than about what is stored in it.
- *
- * The class states no law of its own: any [F A -> Nat0] fills it. A
- * law would have to relate the count to a second operation, so it belongs
- * to whichever class carries that operation, not here.
+(* [F] is sized when [cardinality] counts the elements of every [F A]. It
+ * states no law: a law would tie the count to another operation, and so
+ * belongs to the class of that operation.
  *)
 Class T (F : Type -> Type) : Type :=
   { cardinality : forall {A : Type}, F A -> Nat0 }.
 
 Abbreviation Sized := T.
 
-(* [Bool]'s scope is opened for the [!] of [is_not_empty]. *)
 Local Open Scope jw_bool_scope.
 
 (* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)

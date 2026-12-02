@@ -53,9 +53,6 @@ Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 Definition flip := fun (x : W16) .
   Word.W16.introduction (Byte.flip (high_byte x)) (Byte.flip (low_byte x)).
 
-(* The spellings and levels are those of [jw_bit_scope]; [only parsing]
- * keeps goals printing the operations by name.
- *)
 Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
 
@@ -611,7 +608,4 @@ Export (notations) Word.W16.
 Number Notation Word.W16.T Word.W16.convert.from.numeral Word.W16.convert.into.numeral
   : jw_w16_scope.
 
-(* Where a [W16] is expected, a literal or a notation reads in this scope
- * without its [%w16].
- *)
 Bind Scope jw_w16_scope with Word.W16.T.

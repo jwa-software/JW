@@ -147,9 +147,6 @@ Definition flip := fun (x : W128) .
     (Byte.flip (byte7 x))  (Byte.flip (byte6 x))  (Byte.flip (byte5 x))  (Byte.flip (byte4 x))
     (Byte.flip (byte3 x))  (Byte.flip (byte2 x))  (Byte.flip (byte1 x))  (Byte.flip (byte0 x)).
 
-(* The spellings and levels are those of [jw_bit_scope]; [only parsing]
- * keeps goals printing the operations by name.
- *)
 Notation "~. x" := (flip x) (only parsing)
   : jw_w128_scope.
 
@@ -1038,7 +1035,4 @@ Export (notations) Word.W128.
 Number Notation Word.W128.T Word.W128.convert.from.numeral Word.W128.convert.into.numeral
   : jw_w128_scope.
 
-(* Where a [W128] is expected, a literal or a notation reads in this scope
- * without its [%w128].
- *)
 Bind Scope jw_w128_scope with Word.W128.T.

@@ -26,9 +26,6 @@ Definition Assert := fun (b : Bool) .
  *)
 Module Assert. (* Assert *)
 
-(* [&&], [||], [^^] and [!] are exported by [Types.Base.Bool] into
- * [jw_bool_scope], which every law below reads.
- *)
 Local Open Scope jw_bool_scope.
 
 (* [Some (f I)] when [b] is [true], [None] otherwise: [f] is applied only

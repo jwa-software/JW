@@ -33,8 +33,8 @@ Abbreviation Year := Bin (only parsing).
 Abbreviation Week := Bin (only parsing).
 Abbreviation Days := Bin0 (only parsing).
 
-(* The ctor takes only a week that its year has, so the checks it asserts
- * come first.
+(* The constructor takes only a week that its year has, so the checks it
+ * asserts come first.
  *)
 
 (* January 4 of [y]: every month has a day 4, so its proof is [I]. *)
@@ -957,8 +957,8 @@ Module from. (* convert.from *)
 
 (* The ISO week date of [d]: its week has [k] whole weeks before it, counted
  * from the week of 0001-01-01, and its ISO year is the year of that week's
- * Thursday. It stands below [week.validity] because its ctor takes that
- * proof.
+ * Thursday. It stands below [week.validity] because its constructor takes
+ * that proof.
  *)
 (* [Date -> IsoWeekDate] *)
 Definition date := fun (d : Date) .
@@ -1054,10 +1054,10 @@ Proof.
   ipso facto.
 Qed.
 
-(* The day number of [convert.into.date x] is the whole weeks before the week of [x]
- * and the day's place, so its quotient by 7 lies between the whole weeks of
- * the two January 4ths around [x], its Thursday lies in the year of [x], and
- * every part of [x] comes back.
+(* The day number of [convert.into.date x] is the whole weeks before the week
+ * of [x] and the day's place, so its quotient by 7 lies between the whole
+ * weeks of the two January 4ths around [x], its Thursday lies in the year of
+ * [x], and every part of [x] comes back.
  *)
 (* conversion.date.section *)
 Theorem section : forall (x : IsoWeekDate), convert.from.date (convert.into.date x) = x.

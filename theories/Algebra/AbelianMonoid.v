@@ -20,8 +20,5 @@ End AbelianMonoid. (* AbelianMonoid *)
 
 Abbreviation AbelianMonoid := AbelianMonoid.T.
 
-(* A [::] field is an instance only where its module is imported;
- * these lines make each one an instance wherever this file is.
- *)
 #[export] Existing Instance AbelianMonoid.monoid.
 #[export] Existing Instance AbelianMonoid.commutative.

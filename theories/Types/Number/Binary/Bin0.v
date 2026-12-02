@@ -44,8 +44,8 @@ Inductive T : Type :=
 
 Abbreviation Bin0 := T.
 
-(* Short spellings for this module only: [Local] keeps them out of every
- * file that imports this one. [+ p] is a prefix, apart from the infix [+].
+(* Short spellings for this module only. [+ p] is a prefix, apart from the
+ * infix [+].
  *)
 Local Notation "0" := Zero (only parsing).
 Local Notation "+ p" := (Positive p)
@@ -507,7 +507,9 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
-(* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor 1. *)
+(* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor
+ * 1.
+ *)
 (* [Bin0 -> Literal.DEC.Unsigned -> Option Bin0] *)
 Fixpoint digits (acc : Bin0) (d : Literal.DEC.Unsigned)
   : Option Bin0 :=
@@ -526,9 +528,10 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX _ => None
   end.
 
-(* [acc] with the decimal digits [d] appended, the most significant first, each
- * step [acc * 1010 + d] in binary digits:
- * [convert.from.decimal 0 (One (Two (Three End)))] is [1111011], the decimal 123.
+(* [acc] with the decimal digits [d] appended, the most significant first,
+ * each step [acc * 1010 + d] in binary digits:
+ * [convert.from.decimal 0 (One (Two (Three End)))] is [1111011], the
+ * decimal 123.
  *)
 (* [Bin0 -> Literal.DEC.Unsigned -> Bin0] *)
 Fixpoint decimal (acc : Bin0) (d : Literal.DEC.Unsigned) : Bin0 :=
@@ -3701,8 +3704,8 @@ End bit. (* bit *)
 Module decimal. (* decimal *)
 
 (* The step of [Bin.double_decimal] at one digit, in four shapes, since
- * [convert.from.decimal] adds no term for a digit 0: [u] and [o] are the carries out
- * and in, [k] the digit read and [v] the digit written.
+ * [convert.from.decimal] adds no term for a digit 0: [u] and [o] are the
+ * carries out and in, [k] the digit read and [v] the digit written.
  *)
 Module step. (* decimal.step *)
 
@@ -3987,12 +3990,11 @@ Abbreviation Bin0 := Bin0.T.
 Export (notations) Bin0.
 
 (* A number of the type is written in binary digits under its scope,
- * [1011%b0] for eleven, and a closed one prints that way; a
- * literal with any other digit is refused. The short key [b] belongs to
- * [SignedBin], whose literals carry a sign as well. It is also written in decimal
- * digits under the decimal scope, [11%b0_decimal] for the same
- * eleven. The binary notation is declared again last, so a closed number
- * prints in binary unless the decimal scope is open.
+ * [1011%b0] for eleven, and a closed one prints that way; a literal with any
+ * other digit is refused. It is also written in decimal digits under the
+ * decimal scope, [11%b0_decimal] for the same eleven. The binary notation is
+ * declared again last, so a closed number prints in binary unless the
+ * decimal scope is open.
  *)
 Number Notation Bin0.T Bin0.convert.from.numeral Bin0.convert.into.numeral
   : jw_bin0_scope.
@@ -4007,10 +4009,6 @@ Number Notation Bin0.T Bin0.convert.from.numeral Bin0.convert.into.numeral
 Coercion Bin0.Positive : Bin >-> Bin0.
 Add Printing Coercion Bin0.Positive.
 
-(* Declared inside [Module Bin0], whose proofs use it; an instance
- * declared there is dropped at the module's [End], so it is announced again
- * here.
- *)
 Existing Instance Bin0.Bin0_ordered.
 
 Instance Bin0_less_than_well_founded

@@ -2,13 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Algebra]: re-exports every module of the layer, so a
- * client imports the whole layer with [From JW Require Import Algebra.All].
- *)
+(* The algebraic structures, from semigroups to rings, and their theory. *)
 
-(* The modules below only [Import] [Core.All], so the open scope reaches a
- * client of this umbrella only from here.
- *)
 From JW Require Export Core.All.
 
 From JW Require Export Algebra.AbelianGroup.

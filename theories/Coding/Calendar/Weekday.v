@@ -17,7 +17,7 @@ Local Unset Elimination Schemes.
 (* The seven days of the week, numbered as ISO 8601 does. *)
 Module Weekday. (* Weekday *)
 
-(* The ctors in the order of the week, [Monday] first. *)
+(* The constructors in the order of the week, [Monday] first. *)
 Inductive T : Type :=
   | Monday    : T
   | Tuesday   : T

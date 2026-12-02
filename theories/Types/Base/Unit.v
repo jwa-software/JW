@@ -30,9 +30,8 @@ Definition induction
 (* [Unit -> Unit -> Bool] *)
 Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
 
-(* [Unit.introduction] is surjective: every element is the one ctor. This is
- * the eta rule for [Unit], which an [Inductive] does not compute, so it is
- * proved.
+(* Every element is [Unit.introduction]. Rocq does not compute this for an
+ * [Inductive], so it is proved.
  *)
 Theorem surjectivity : forall (u : Unit), u = Unit.introduction.
 Proof.

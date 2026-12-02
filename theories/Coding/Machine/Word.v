@@ -13,16 +13,14 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 
-(* What a word of any width provides: its operations, its conversions to
- * and from bytes, and facts about them. Each [Parameter] is a field that
- * every width defines or proves, not an axiom. The operations are
- * [Inline]: a width that includes [Laws] gets laws stated with its own
- * operations, such as [Word.W32.and].
+(* What a word of any width provides: its operations, its conversions to and
+ * from bytes, and facts about them. Each [Parameter] is a field that every
+ * width fills, not an axiom; they are [Inline], so the laws a width includes
+ * are stated with its own operations, such as [Word.W32.and].
  *
- * Most facts tie an operation to the bytes: laid out as bytes, [and x y] is
- * [Byte.and] taken byte by byte, and so on. A width proves each of these by
- * computation alone, and [Laws] turns them and the laws of [Byte] into the
- * laws of the width.
+ * Most facts say what an operation does to the bytes: [and x y] is [Byte.and]
+ * byte by byte, and so on. A width proves them by computation, and [Laws]
+ * turns them into the laws of the width.
  *)
 Module Type Width.
 
@@ -134,16 +132,11 @@ End rotation. (* rotation *)
 
 End Width.
 
-(* The laws of the bitwise operations, for every width. Each goes to the
- * bytes, where it is the law of [Byte] in every place, and comes back by
- * [conversion.bytes.injectivity].
+(* The laws of the bitwise operations, for every width, each proved from the
+ * law of [Byte] in every byte.
  *)
 Module Laws (W : Width).
 
-(* [only parsing] keeps goals printing the operations by name; the scope is
- * bound to [W.T] here only, so an included law leaves the width's own scope
- * alone.
- *)
 Local Notation "~. x" := (W.flip x) (only parsing)
   : jw_word_scope.
 Local Notation "x &. y" := (W.and x y) (only parsing)

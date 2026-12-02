@@ -2,14 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for [JW.Dialect]: re-exports every module of the layer, so a
- * file writes its proofs in this library's tactic language by importing
- * [From JW Require Import Dialect.All].
- *
- * The layer is the tactic language itself: Ltac2 with Rocq's own tactic
- * syntax hidden, and the tactics that name no definition of this tree. The
- * tactics built on its logic live in [JW.Tactics].
+(* The tactic language: Ltac2 with Rocq's own tactic syntax hidden, and the
+ * tactics that name no definition of this tree. The tactics built on its
+ * logic live in [JW.Tactics].
  *)
+
 From JW Require Export Dialect.Context.
 From JW Require Export Dialect.DivideEtImpera.
 From JW Require Export Dialect.ExFalso.

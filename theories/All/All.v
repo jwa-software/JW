@@ -2,9 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Umbrella for the whole library: [From JW Require Import All] brings in
- * every layer except [Axioms], whose axioms are opted into separately
- * with [From JW Require Import Axioms.All].
+(* Every layer except [Axioms], which a development imports on its own when
+ * it needs an axiom.
  *)
 
 From JW Require Export Algebra.All.

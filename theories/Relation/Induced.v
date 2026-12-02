@@ -88,7 +88,4 @@ Qed.
 
 End Induced. (* Induced *)
 
-(* The module holds the definition, this gives back the short spelling, as
- * every type in the tree is written.
- *)
 Abbreviation Induced := Induced.T.

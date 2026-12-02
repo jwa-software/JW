@@ -14,9 +14,6 @@ From JW Require Import Types.Typeclass.Functor.
 
 Local Unset Elimination Schemes.
 
-(* Opened for the whole file, so that every definition and law below spells
- * a pair the way a client does.
- *)
 Local Open Scope jw_product_scope.
 
 Module Product. (* Product *)
@@ -27,23 +24,17 @@ Module Product. (* Product *)
 Inductive T (A : Type) (B : Type) : Type :=
   | introduction : A -> B -> T A B.
 
-(* Both types are inferred from the components. *)
 Arguments Product.introduction {A} {B} a b.
 
 Abbreviation Product := T.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs
- * here. It lives in [jw_product_scope], which [Core.Notations] declares
- * without opening, so a client writes [(a, b)%prod] or opens the scope.
- * It prints as well as parses: a pair reads the same in a goal as in the
+(* It prints as well as parses: a pair reads the same in a goal as in the
  * source that built it.
  *)
 Notation "( a , b )" := (Product.introduction a b)
   : jw_product_scope.
 
-(* The eliminator that [match ... per] takes, written out. Nothing recurses: a
- * product holds no smaller product, so one [match] is the whole content.
- *)
+(* The eliminator that [match ... per] takes, written out. *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Product A B -> Prop),
     (forall (a : A) (b : B), P (a, b)) ->
@@ -496,15 +487,9 @@ Abbreviation Product := Product.T.
 
 Existing Instance Product.Product_comparable.
 
-(* Makes the pair notation declared in [Module Product] usable in every file
- * that imports this one, as [(a, b)%prod] or under an opened
- * [jw_product_scope].
- *)
 Export (notations) Product.
 
-(* The level is reserved in [Core.Notations]; only the meaning belongs here.
- * Declared at file level, it reaches a client through [Require Export]. A
- * type former sits in [jw_type_scope] beside [->], so [A * B -> C] needs
+(* A type former sits in [jw_type_scope] beside [->], so [A * B -> C] needs
  * no delimiter.
  *)
 Notation "A * B" := (Product A B)
@@ -519,12 +504,9 @@ Notation "'pi_1'" := Product.first (only parsing)
 Notation "'pi_2'" := Product.second (only parsing)
   : jw_product_scope.
 
-(* [Product A] is a functor in its second component; [A] is a parameter of
- * the instance, so every first component gets one. The two laws were
- * already proved above, so the instance only hands them over, applied to
- * [A]. [map_second]'s type arguments are maximally inserted, so the bare
- * name collapses to one fixed triple of them; binding [B] and [C] first is
- * what keeps it general enough for the field, as in [Types.Former.Option].
+(* [Product A] is a functor in its second component, for every [A]. [B] and
+ * [C] are bound first because the type arguments of [map_second] are
+ * maximally inserted, as in [Types.Former.Option].
  *)
 Instance Product_functor
   : forall (A : Type), Functor (Product A) :=

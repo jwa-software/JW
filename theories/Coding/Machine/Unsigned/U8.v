@@ -115,7 +115,6 @@ Definition add_with_carry := fun (carry : Bit) (x : U8) (y : U8) .
 (* [U8 -> U8 -> U8] *)
 Definition add := fun (x : U8) (y : U8) . (pi_2 (add_with_carry 0 x y))%prod.
 
-(* [only parsing] keeps goals printing the operations by name. *)
 Notation "x + y" := (add x y) (only parsing)
   : jw_u8_scope.
 
@@ -1289,9 +1288,6 @@ Export (notations) U8.
 Number Notation U8.T U8.convert.from.numeral U8.convert.into.numeral
   : jw_u8_scope.
 
-(* Where a [U8] is expected, a literal or a notation reads in this scope
- * without its [%u8].
- *)
 Bind Scope jw_u8_scope with U8.T.
 
 (* A [U8] stands wherever a [Bin0] is expected, read as its value,
@@ -1303,9 +1299,6 @@ Add Printing Coercion U8.convert.into.b0.
 Coercion U8.convert.into.nat0 : U8 >-> Nat0.
 Add Printing Coercion U8.convert.into.nat0.
 
-(* Declared inside [Module U8]; an instance declared there is dropped at
- * the module's [End], so it is announced again here.
- *)
 Existing Instance U8.U8_ordered.
 
 Instance U8_add_monoid

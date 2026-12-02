@@ -117,7 +117,4 @@ End Monoid. (* Monoid *)
 
 Abbreviation Monoid := Monoid.T.
 
-(* A [::] field is an instance only where its module is imported;
- * this line makes it one wherever this file is.
- *)
 #[export] Existing Instance Monoid.semigroup.

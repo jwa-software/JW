@@ -822,11 +822,8 @@ Module conversion. (* conversion *)
 
 Module byte. (* conversion.byte *)
 
-(* [g (f a) = a]: [f] is a section of [g], [g] a retraction of [f]. Each law
- * below is named by what [convert.into.byte] is:
- *
- *   retraction   convert.into.byte (convert.from.byte b) = b   convert.into.byte is a retraction of convert.from.byte
- *   section      convert.from.byte (convert.into.byte s) = s   convert.into.byte is a section of convert.from.byte
+(* Each law is named by what [convert.into.byte] is: [retraction] when it
+ * undoes [convert.from.byte], [section] when [convert.from.byte] undoes it.
  *)
 (* conversion.byte.retraction *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.

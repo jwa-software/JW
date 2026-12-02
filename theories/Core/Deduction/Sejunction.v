@@ -218,8 +218,8 @@ Export (notations) Sejunction.
 
 (* The same incompatibility read from the biconditional's side belongs to
  * [Biconditional], but it can be stated only here, where [_\/_] is known. A
- * second module of that name carries it, and a client reads
- * [Biconditional.exclusion.sejunction].
+ * second module of that name carries it, and a file that imports this one
+ * reads [Biconditional.exclusion.sejunction].
  *)
 Module Biconditional. (* Biconditional *)
 

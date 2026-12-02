@@ -9,9 +9,7 @@ From JW Require Import Types.Base.Bool.
 
 Module Comparable. (* Comparable *)
 
-(* A type whose values [equal_to] tells apart: it answers [true] exactly when
- * the two are equal.
- *)
+(* [A] is comparable when [equal_to] answers [true] exactly on equal values. *)
 Class T (A : Type) : Type :=
   { equal_to
     : A -> A -> Bool
@@ -80,9 +78,7 @@ End Comparable. (* Comparable *)
 
 Abbreviation Comparable := Comparable.T.
 
-(* [Bool] is the type [equal_to] answers in, so its file stands below this one
- * and its instance is declared here.
- *)
+(* Declared here and not in [Bool.v], which this file imports. *)
 #[export] Instance Bool_comparable
   : Comparable Bool :=
   {| Comparable.equal_to := Bool.equal_to

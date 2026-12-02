@@ -40,7 +40,6 @@ Inductive T {K : Type} (cmp : K -> K -> Comparison) (V : Type) : Type :=
       : forall (t : Tree.Avl (Product K V)),
           Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) -> T cmp V.
 
-(* [K] and [cmp] are read off the proof, [V] off the tree. *)
 Arguments introduction {K} {cmp} {V} t p.
 
 Abbreviation Sorted := T.
@@ -105,9 +104,9 @@ Fixpoint find {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K)
 
 Module insertion. (* tree.insertion *)
 
-(* The keys of the tree after [insert] are the keys before with [Tree.Avl.insert]
- * applied. A replaced pair keeps the key it had, and [C] is what makes the
- * two keys equal.
+(* The keys of the tree after [insert] are the keys before with
+ * [Tree.Avl.insert] applied. A replaced pair keeps the key it had, and [C] is
+ * what makes the two keys equal.
  *)
 (* tree.insertion.projection *)
 Theorem projection

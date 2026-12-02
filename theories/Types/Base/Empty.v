@@ -10,17 +10,15 @@ Local Unset Elimination Schemes.
 
 Module Empty.
 
-(* The type with no element, the unit of [Coproduct]. No ctor, so the
- * definition ends at the [:=]; [Empty] is to types what [Falsum] is to
- * propositions.
+(* The type with no element, the unit of [Coproduct]: [Empty] is to types
+ * what [Falsum] is to propositions.
  *)
 Inductive T : Type := .
 
 Abbreviation Empty := T.
 
-(* The eliminator that [match ... per] takes, written out. With no ctor the [match]
- * has no branch, and that is the whole proof: there is no [e] to prove
- * anything about.
+(* The eliminator that [match ... per] takes, written out: with no
+ * constructor the [match] has no branch.
  *)
 (* [forall (P : Empty -> Prop) (e : Empty), P e] *)
 Definition induction
@@ -28,7 +26,7 @@ Definition induction
   := fun (P : Empty -> Prop) (e : Empty) .
       match e with | end.
 
-(* From nothing, anything: the [Type]-level counterpart of [Falsum.elimination]. *)
+(* From nothing, anything: [Falsum.elimination] for [Type]. *)
 (* [forall (A : Type), Empty -> A] *)
 Definition elimination := fun (A : Type) (e : Empty) .
   match e return A with | end.
