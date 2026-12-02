@@ -6,9 +6,8 @@
  (theories
   Ltac2
   JW
-  JW.Dialect
-  JW.Core
   JW.Tactic
+  JW.Core
   JW.Algebra
   JW.Relation
   JW.Types
