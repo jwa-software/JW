@@ -1224,7 +1224,7 @@ Proof.
           (unsigned_value (&x + &y)%i64)
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 (* reinterpretation.subtraction *)
@@ -1456,7 +1456,7 @@ Proof.
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 (* reinterpretation.reduction *)

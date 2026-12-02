@@ -595,7 +595,7 @@ Proof.
     simpl in s.
     let proof e' := Nat0.positive.injectivity s.
     leibniz (Nat.addition.commutativity p k) in |- *.
-    ipso (symm e').
+    ipso e'.
   - intro e.
     symm in e.
     leibniz e in |- *.
@@ -618,7 +618,7 @@ Proof.
     leibniz e in s.
     simpl in s.
     let proof e' := Nat0.positive.injectivity s.
-    ipso (symm e').
+    ipso e'.
   - intro e.
     leibniz e in |- *.
     ipso (difference.nat.reflexivity q).
@@ -2036,7 +2036,7 @@ Proof.
     simpl Nat0.Divides in |- *.
     exists (| k |).
     leibniz <- hk in |- *.
-    ipso (Identity.symmetry (multiplication.magnitude d k)).
+    ipso (multiplication.magnitude d k).
   - intro h.
     match d with | p | | p end.
     + let proof x : (n /. p) * (+ p) = n := division.exactness n p h.

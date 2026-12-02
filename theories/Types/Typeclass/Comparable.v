@@ -64,10 +64,10 @@ Proof.
   match (Comparable.equal_to &a &b) with | | end; match (Comparable.equal_to &b &a) with | | end.
   - quod idem est.
   - let proof ab := modus aequans &forth, (Identity.reflexivity true).
-    let proof t := modus aequans &back, (symm &ab).
+    let proof t := modus aequans &back, &ab.
     ex &t quodlibet.
   - let proof ba := modus aequans &back, (Identity.reflexivity true).
-    let proof t := modus aequans &forth, (symm &ba).
+    let proof t := modus aequans &forth, &ba.
     ex &t quodlibet.
   - quod idem est.
 Qed.

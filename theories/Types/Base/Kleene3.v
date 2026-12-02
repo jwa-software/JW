@@ -1166,7 +1166,7 @@ Proof.
   - match &h2 with | a2 | e2 end.
     + leibniz &a1, &a2 in |- *.
       quod idem est.
-    + ipso (symm &e2).
+    + ipso &e2.
   - ipso &e1.
 Qed.
 

@@ -2335,7 +2335,7 @@ Proof.
       ((((&n /. &a) %. &b) * (+ &a)) + (&n %. &a))
       (conjoin &reconstruction, &bound))
     with | quotient _ end.
-  ipso (symm &quotient).
+  ipso &quotient.
 Qed.
 
 End division. (* division *)
@@ -2498,7 +2498,7 @@ Proof.
           (&a + &b) &d (&a /. &d + (&a %. &d + &b) /. &d) ((&a %. &d + &b) %. &d)
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 End left. (* modulo.sum.left *)
@@ -2557,7 +2557,7 @@ Proof.
           (&a * &b) &d (&a /. &d * &b + (&a %. &d * &b) /. &d) ((&a %. &d * &b) %. &d)
           &witness)
   with | _ facto end.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 End left. (* modulo.product.left *)
@@ -3806,7 +3806,7 @@ Proof.
   match (only (+ (Nat.Successor Nat.One)) ev) with | one | whole end.
   - let proof one' := positive.injectivity one.
     ex one' quodlibet.
-  - ipso (Identity.symmetry whole).
+  - ipso whole.
 Qed.
 
 (* primality.coprimality *)
@@ -5483,7 +5483,7 @@ Proof.
           (convert.into.nat0 (+ &p')) Nat0.Zero &witness)
         with | quotient _ end.
       simpl halve in |- *.
-      ipso (symm &quotient).
+      ipso &quotient.
     +
       lemma witness
         : ((convert.into.nat0 (+ &p') * Nat.Successor Nat.One) + Nat.One
@@ -5509,7 +5509,7 @@ Proof.
           (convert.into.nat0 (+ &p')) Nat.One &witness)
         with | quotient _ end.
       simpl halve in |- *.
-      ipso (symm &quotient).
+      ipso &quotient.
 Qed.
 
 Module left. (* conversion.left *)
@@ -5871,7 +5871,7 @@ Proof.
     (convert.into.nat0 (&n /. &d)) (convert.into.nat0 (&n %. &d))
     (conversion.division.specification &n &d).
   match &u with | quotient _ end.
-  ipso (symm &quotient).
+  ipso &quotient.
 Qed.
 
 (* conversion.modulo *)
@@ -5885,7 +5885,7 @@ Proof.
     (convert.into.nat0 (&n /. &d)) (convert.into.nat0 (&n %. &d))
     (conversion.division.specification &n &d).
   match &u with | _ remainder end.
-  ipso (symm &remainder).
+  ipso &remainder.
 Qed.
 
 (* conversion.divisibility *)
@@ -5959,7 +5959,7 @@ Proof.
         quod idem est.
       }
       leibniz &facto, &nothing in |- *.
-      ipso (symm (Nat0.gcd.zero (convert.into.nat0 &a))).
+      ipso (Nat0.gcd.zero (convert.into.nat0 &a)).
     -
       leibniz (&magnitude &q) in &h.
       lemma unfolding
@@ -5987,7 +5987,7 @@ Proof.
       +
         intro s.
         leibniz &nothing in |- *.
-        ipso (symm (Nat0.gcd.zero (convert.into.nat0 (+ &q)))).
+        ipso (Nat0.gcd.zero (convert.into.nat0 (+ &q))).
       +
         intro s.
         leibniz (&magnitude &r) in &s.
@@ -6106,7 +6106,7 @@ Proof.
             = Nat0.gcd (convert.into.nat0 (+ &r)) (Nat.Fast.convert.into.nat &q %. Nat.Fast.convert.into.nat &r)%n0
           := Nat0.gcd.recurrence (convert.into.nat0 (+ &q)) (Nat.Fast.convert.into.nat &r).
         leibniz <- &m in &rec.
-        ipso (symm &rec).
+        ipso &rec.
   }
   match fuel with | | f by IH | f by IH end per Nat.Fast.induction.
   -
@@ -6119,7 +6119,7 @@ Proof.
         quod idem est.
       }
       leibniz &facto, &nothing in |- *.
-      ipso (symm (Nat0.gcd.zero (convert.into.nat0 &a))).
+      ipso (Nat0.gcd.zero (convert.into.nat0 &a)).
     +
       lemma unfolding : gcd_with_fuel Nat.Fast.Unity &a (+ &q) = + &q.
       {
@@ -6171,7 +6171,7 @@ Proof.
           = Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 &a %. Nat.Fast.convert.into.nat &q)%n0
         := Nat0.gcd.recurrence (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
       leibniz &rec, &vanishing in |- *.
-      ipso (symm (Nat0.gcd.zero (convert.into.nat0 (+ &q)))).
+      ipso (Nat0.gcd.zero (convert.into.nat0 (+ &q))).
   -
     intros a b h.
     lemma step : (Nat.Fast.convert.into.nat (&f :: 0)%nat_fast < Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
@@ -6230,7 +6230,7 @@ Proof.
       quod idem est.
     }
     leibniz &facto, &nothing in |- *.
-    ipso (symm (Nat0.gcd.zero (convert.into.nat0 &a))).
+    ipso (Nat0.gcd.zero (convert.into.nat0 &a)).
   -
     lemma enough : (convert.into.nat0 (+ &q) <= Nat.Fast.convert.into.nat &q)%n0.
     {
@@ -7470,7 +7470,7 @@ Proof.
             ((&n /. (&d * &k)%nat_fast) * (+ (&d * &k)%nat_fast)) &d &multiple).
   }
   leibniz &e in &facto.
-  ipso (symm &facto).
+  ipso &facto.
 Qed.
 
 End modulo. (* modulo *)

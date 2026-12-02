@@ -522,7 +522,7 @@ Proof.
     + quod idem est.
     + quod idem est.
     + match h with | e | lt1 end.
-      * ipso (symm e).
+      * ipso e.
       * match (Ordered.specification m n) with | s _ end.
         modus aequans s, lt1 |- e.
         leibniz e in c.

@@ -1750,7 +1750,7 @@ Proof.
   match &hk with | q e end.
   lemma positive : k = + q.
   {
-    ipso (symm &e).
+    ipso &e.
   }
   leibniz &positive in |- *.
   let proof g := modus aequans (conversion.order &x &y), &h.

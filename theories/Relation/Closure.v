@@ -108,7 +108,7 @@ Proof.
   match &h1 with | e1 | below1 end.
   - ipso &e1.
   - match &h2 with | e2 | below2 end.
-    + ipso (Identity.symmetry &e2).
+    + ipso &e2.
     + ex (Order.Partial.Strict.asymmetry &m &n &below1 &below2) quodlibet.
 Qed.
 

@@ -140,7 +140,7 @@ Theorem involution
 Proof.
   intros A op e inv G x.
   match (inverse &x) with | l _ end.
-  ipso (Identity.symmetry (inversion.uniqueness.right &l)).
+  ipso (inversion.uniqueness.right &l).
 Qed.
 
 (* inversion.identity *)
@@ -150,7 +150,7 @@ Theorem identity
 Proof.
   intros A op e inv G.
   match (Monoid.identity &e) with | l _ end.
-  ipso (Identity.symmetry (inversion.uniqueness.right &l)).
+  ipso (inversion.uniqueness.right &l).
 Qed.
 
 (* inversion.injectivity *)
@@ -198,7 +198,7 @@ Proof.
     leibniz (Semi.Group.reassociation &x &y (&inv &y) (&inv &x)), &r, &i, &s in |- *.
     quod idem est.
   }
-  ipso (Identity.symmetry (inversion.uniqueness.right &product)).
+  ipso (inversion.uniqueness.right &product).
 Qed.
 
 End inversion. (* inversion *)

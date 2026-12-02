@@ -2675,10 +2675,10 @@ Proof.
   match (Nat.Fast.difference &a &b) with | | | p end.
   -
     intro h.
-    ipso (symm (Nat.comparison.strict.backward.specification &h)).
+    ipso (Nat.comparison.strict.backward.specification &h).
   -
     intro h.
-    ipso (symm (Nat.comparison.equality.backward.specification &h)).
+    ipso (Nat.comparison.equality.backward.specification &h).
   -
     intro h.
     lemma below : (convert.into.nat &b < convert.into.nat &a)%n.
@@ -3067,7 +3067,7 @@ Proof.
     match (convert.into.nat &b) with | | n end |- e.
     +
       let proof e : convert.into.nat &b = convert.into.nat Unity := &e.
-      ipso (symm (conversion.injectivity &e)).
+      ipso (conversion.injectivity &e).
     +
       quod idem est.
   -

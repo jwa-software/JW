@@ -174,7 +174,7 @@ Proof.
   let proof sy := W.conversion.bytes.section &e &y.
   leibniz &h in &sx.
   leibniz &sy in &sx.
-  ipso (symm (Option.some.injectivity &sx)).
+  ipso (Option.some.injectivity &sx).
 Qed.
 
 End bytes. (* conversion.bytes *)

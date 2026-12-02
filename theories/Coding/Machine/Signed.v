@@ -392,11 +392,11 @@ Proof.
     + match &b with | same | smaller end.
       * lemma facto : W.half = p.
         {
-          ipso (symm (congru (fun (n : Nat0.Fast) .
-                                match n with
-                                | Nat0.Fast.Zero       => &p
-                                | Nat0.Fast.Positive q => q
-                                end), &same)).
+          ipso (congru (fun (n : Nat0.Fast) .
+                          match n with
+                          | Nat0.Fast.Zero       => &p
+                          | Nat0.Fast.Positive q => q
+                          end), &same).
         }
         leibniz &facto in |- *.
         ipso (disjoin (refl (Bin.Signed.Negative &p)), _).
@@ -901,7 +901,7 @@ Proof.
     }
     leibniz &negated in |- *.
     match (W.addition.identity (W.convert.from.b_signed &s)) with | _ right_identity end.
-    ipso (symm &right_identity).
+    ipso &right_identity.
   }
   (* [half - (half + half)] regrouped. *)
   lemma folded : (Bin.Signed.Positive W.half - Bin.Signed.Positive W.modulus = Bin.Signed.Negative W.half)%b_signed.
@@ -966,7 +966,7 @@ Proof.
   {
     leibniz (wrapping.additivity &s (Bin.Signed.Positive W.modulus)), W.modulus.wrapping in |- *.
     match (W.addition.identity (W.convert.from.b_signed &s)) with | _ right_identity end.
-    ipso (symm &right_identity).
+    ipso &right_identity.
   }
   (* [- (modulus + half) + modulus] regrouped. *)
   lemma folded
@@ -1152,7 +1152,7 @@ Proof.
   {
     simpl Bin.Signed.LessThan in |- *.
     exists W.half.
-    ipso (symm W.beyond.specification).
+    ipso W.beyond.specification.
   }
   lemma sum_below : (W.convert.into.b_signed W.Max + W.convert.into.b_signed W.Max < Bin.Signed.Positive W.beyond)%b_signed.
   {
@@ -1262,7 +1262,7 @@ Proof.
   {
     simpl Bin.Signed.LessThan in |- *.
     exists W.half.
-    ipso (symm W.beyond.specification).
+    ipso W.beyond.specification.
   }
   lemma negated_below : (Bin.Signed.Negative W.half < Bin.Signed.negate (W.convert.into.b_signed W.Max))%b_signed.
   {
