@@ -57,11 +57,13 @@ Each tactic file opens with its grammar in a comment. In outline:
 
 - `modus ponens`, `modus tollens`, `modus tollendo ponens`, `modus ponendo tollens` and `modus aequans`;
 - `hs` (hypothetical syllogism) and `barbara`;
-- `dni` and `dne` (double negation) and `de morgan`;
+- `dni` (double negation introduction, `A |- ~ ~ A`), `tnr` (triple negation reduction, `~ ~ ~ A |- ~ A`) and `de morgan`;
 - `refl`, `symm`, `trans` and `congru`, the reflexivity, the symmetry, the transitivity and the congruence of `=`;
 - the introductions `conjoin`, `sejoin` and `abjoin`.
 
 Bare, each is a term: `ipso (modus ponens &hab, &a)`. Followed by `as <p>` or `|- <p>`, it is a tactic that adds the conclusion as `<p>`.
+
+`dne` (double negation elimination, `~ ~ A |- A`) is classical, so it is not in `JW.Tactic`: it comes with the axiom, from `From JW Require Import Axioms.All`, shaped like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction.
 
 ---
 

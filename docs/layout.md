@@ -24,10 +24,14 @@ The library lives under `theories/`, **one directory per layer**. Each layer:
 | `JW.Relation` | Orders, well-founded and equivalence relations | Dialect, Core, Tactic |
 | `JW.Types` | The types and their theory: the base types, the type formers, the type classes they instantiate, the numbers, the collections, the literals, and the operations derived from algebraic structures | Dialect, Core, Tactic, Algebra, Relation |
 | `JW.Coding` | The encodings of values: numbers in fixed widths, characters in ASCII and UTF-8, a day as a Gregorian or ISO week date, a value as JSON text | Dialect, Core, Tactic, Algebra, Relation, Types |
-| `JW.Axioms` | Axioms: classical principles, extensionality, decidability; the layer holds only its umbrella | Dialect, Core |
+| `JW.Axioms` | Classical logic: the axiom `Classical.excluded.middle`, the laws that follow from it, and the tactic `dne` | Dialect, Core |
 | `JW.All` | `From JW Require Import All` brings in every layer except Axioms | every layer but Axioms |
 
 **`Axioms` is the only layer that may introduce axioms**, and no other layer depends on it, so everything else stays axiom-free under `Print Assumptions`. Import it explicitly, with `From JW Require Import Axioms.All`, when a development needs it.
+
+- **One axiom.** `Classical.excluded.middle` states `forall (P : Prop), P \/ ~ P`; the rest is proved from it: `Classical.negation.double.elimination` (`~ ~ A -> A`), `Classical.Peirce` (`((A -> B) -> A) -> A`), `Classical.De.Morgan.conjunction` (`~ (A /\ B) -> ~ A \/ ~ B`) and `Classical.De.Morgan.universal` (`~ (forall x, P x) -> forsome x, ~ P x`), the halves of De Morgan that `Core` leaves out, `Classical.contraposition.converse` (`(~ B -> ~ A) -> A -> B`) and `Classical.conditional.disjunction` (`(A -> B) <-> ~ A \/ B`).
+- **The tactic `dne`** applies `Classical.negation.double.elimination`, and exists only where `Axioms` is imported.
+- **A proof says whether it is classical.** `Print Assumptions Classical.Peirce` lists `Classical.excluded.middle`; `Print Assumptions Negation.triple.reduction` says `Closed under the global context`.
 
 ---
 
