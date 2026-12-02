@@ -934,7 +934,7 @@ Qed.
 (* conversion.order *)
 Theorem order
   : forall (m : Bin0) (n : Bin0),
-      m < n <-> (convert.into.nat0 m < convert.into.nat0 n)%n0.
+      LessThan m n <-> Nat0.LessThan (convert.into.nat0 m) (convert.into.nat0 n).
 Proof.
   intros m n.
   divide et impera.

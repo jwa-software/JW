@@ -1261,7 +1261,7 @@ Qed.
 
 (* conversion.order *)
 Theorem order
-  : forall (a : Bin) (b : Bin), a < b <-> (convert.into.nat a < convert.into.nat b)%n.
+  : forall (a : Bin) (b : Bin), LessThan a b <-> Nat.LessThan (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
   divide et impera.

@@ -49,16 +49,19 @@ Parameter Inline modulus : Bin.
 
 Module order. (* order *)
 
+Local Notation "x < y" := (LessThan x y) (only parsing).
+Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing).
+
 Module strict. (* order.strict *)
 
 Parameter specification
   : forall (x : T) (y : T),
-      LessThan x y <-> (convert.into.b0 x < convert.into.b0 y)%b0.
+      LessThan x y <-> Bin0.LessThan (convert.into.b0 x) (convert.into.b0 y).
 
 End strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
+  : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 
 End order. (* order *)
 
@@ -157,7 +160,8 @@ Local Open Scope jw_unsigned_scope.
 (* The value keeps the order. *)
 Lemma preservation
   : forall (x : W.T) (y : W.T),
-      x <= y -> (W.convert.into.b0 x <= W.convert.into.b0 y)%b0.
+      W.LessThanOrEqualTo x y
+      -> Bin0.LessThanOrEqualTo (W.convert.into.b0 x) (W.convert.into.b0 y).
 Proof.
   intros x y h.
   match (modus aequans (W.order.specification &x &y), &h) with | e | smaller end.
@@ -169,7 +173,8 @@ Qed.
 (* The order of the values is the order of the type. *)
 Lemma reflection
   : forall (x : W.T) (y : W.T),
-      (W.convert.into.b0 x <= W.convert.into.b0 y)%b0 -> x <= y.
+      Bin0.LessThanOrEqualTo (W.convert.into.b0 x) (W.convert.into.b0 y)
+      -> W.LessThanOrEqualTo x y.
 Proof.
   intros x y h.
   match &h with | e | smaller end.

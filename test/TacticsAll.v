@@ -306,7 +306,7 @@ Qed.
 
 Theorem tactics_all_delivers_let_proof
   : forall (m : Nat) (n : Nat),
-      Nat.LessThan m n -> Nat.LessThan (Nat.add Nat.One m) (Nat.add Nat.One n).
+      (m < n -> Nat.add Nat.One m < Nat.add Nat.One n)%n.
 Proof.
   intros m n h.
   let proof facto := Nat.addition.order.monotonicity Nat.One m n h.
@@ -413,7 +413,7 @@ Qed.
 
 Theorem tactics_all_delivers_let_proof_of_a_definition_under_another_name
   : forall (m : Nat) (n : Nat),
-      Nat.LessThan m n -> Nat.LessThan (Nat.add Nat.One m) (Nat.add Nat.One n).
+      (m < n -> Nat.add Nat.One m < Nat.add Nat.One n)%n.
 Proof.
   intros m n h.
   let k := Nat.add m m.
@@ -567,7 +567,7 @@ Proof.
 Qed.
 
 Theorem tactics_all_delivers_modus_ponens_implicit
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> Nat.LessThan m n.
+  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> (m < n)%n.
 Proof.
   intros m n c.
   modus ponens Nat.comparison.strict.forward.specification, c as h.
@@ -575,7 +575,7 @@ Proof.
 Qed.
 
 Theorem tactics_all_delivers_modus_ponens_implicit_as_a_term
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> Nat.LessThan m n.
+  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> (m < n)%n.
 Proof.
   intros m n c.
   ipso (modus ponens Nat.comparison.strict.forward.specification, c).
@@ -900,7 +900,7 @@ Proof.
 Qed.
 
 Theorem tactics_all_delivers_modus_ponens_implicit_turnstile
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> Nat.LessThan m n.
+  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> (m < n)%n.
 Proof.
   intros m n c.
   modus ponens Nat.comparison.strict.forward.specification, c |- facto.

@@ -375,13 +375,13 @@ Definition types_number_all_delivers_gcd_nat_divisibility
 
 Definition types_number_all_delivers_multiplication_right_order_extensivity
   : forall (k : Nat) (n : Nat0),
-      Nat0.LessThanOrEqualTo n (Nat0.mul (Nat0.Positive k) n)
+      (n <= Nat0.mul (Nat0.Positive k) n)%n0
   := Nat0.multiplication.right.order.extensivity.
 
 Definition types_number_all_delivers_division_uniqueness
   : forall (n : Nat0) (d : Nat) (m : Nat0) (r : Nat0),
       (Nat0.add (Nat0.mul m (Nat0.Positive d)) r = n
-        /\ Nat0.LessThan r (Nat0.Positive d))
+        /\ (r < Nat0.Positive d)%n0)
       -> Nat0.divide n d = m /\ Nat0.modulo n d = r
   := Nat0.division.uniqueness.
 
@@ -685,9 +685,7 @@ Definition types_number_all_delivers_rational_characterisation
 
 Definition types_number_all_delivers_rational_order_strict_transitivity
   : forall (x : Rational) (y : Rational) (z : Rational),
-      Rational.LessThan x y
-      -> Rational.LessThan y z
-      -> Rational.LessThan x z
+      (x < y -> y < z -> x < z)%q
   := Rational.order.strict.transitivity.
 
 Definition types_number_all_delivers_rational_make_order_strict_characterisation
@@ -699,20 +697,17 @@ Definition types_number_all_delivers_rational_make_order_strict_characterisation
 
 Definition types_number_all_delivers_rational_addition_order_strict_monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
-      Rational.LessThan x y
-      -> Rational.LessThan (Rational.add z x) (Rational.add z y)
+      (x < y -> Rational.add z x < Rational.add z y)%q
   := Rational.addition.order.strict.monotonicity.
 
 Definition types_number_all_delivers_rational_multiplication_left_order_strict_monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
-      Rational.LessThan Rational.Zero z
-      -> Rational.LessThan x y
-      -> Rational.LessThan (Rational.mul z x) (Rational.mul z y)
+      (Rational.Zero < z -> x < y -> Rational.mul z x < Rational.mul z y)%q
   := Rational.multiplication.left.order.strict.monotonicity.
 
 Definition types_number_all_delivers_rational_comparison_specification
   : forall (x : Rational) (y : Rational),
-      (Rational.compare x y = Comparison.Lt <-> Rational.LessThan x y)
+      (Rational.compare x y = Comparison.Lt <-> (x < y)%q)
       /\ (Rational.compare x y = Comparison.Eq <-> x = y)
   := Rational.comparison.specification.
 

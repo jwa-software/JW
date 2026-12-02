@@ -579,7 +579,7 @@ Qed.
 (* conversion.order *)
 Theorem order
   : forall (x : SignedBin) (y : SignedBin),
-      x < y <-> (convert.into.integer x < convert.into.integer y)%z.
+      LessThan x y <-> Integer.LessThan (convert.into.integer x) (convert.into.integer y).
 Proof.
   intros x y.
   divide et impera.
@@ -1511,7 +1511,7 @@ Module embedding. (* order.embedding *)
 (* order.embedding.preservation *)
 Theorem preservation
   : forall (m : Bin0) (n : Bin0),
-      (m < n)%b0 <-> convert.from.b0 m < convert.from.b0 n.
+      Bin0.LessThan m n <-> LessThan (convert.from.b0 m) (convert.from.b0 n).
 Proof.
   intros m n.
   lemma additivity

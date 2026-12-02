@@ -3110,7 +3110,9 @@ Module order. (* Width.order *)
 
 Module strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessThan x y <-> (convert.into.b_signed x < convert.into.b_signed y)%b_signed.
+Theorem specification
+  : forall (x : T) (y : T),
+      LessThan x y <-> SignedBin.LessThan (convert.into.b_signed x) (convert.into.b_signed y).
 Proof.
   intros x y.
   divide et impera.
@@ -3122,7 +3124,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
   divide et impera.

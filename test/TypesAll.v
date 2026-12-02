@@ -468,7 +468,7 @@ Definition types_all_delivers_ordered_specifications
         (Ordered.comparison.strict.transposition.specification m n).
 
 Definition types_all_delivers_ordered
-  : forall (m : Nat) (n : Nat), Nat.LessThan m n \/ m = n \/ Nat.LessThan n m
+  : forall (m : Nat) (n : Nat), (m < n \/ m = n \/ n < m)%n
   := Ordered.order.strict.trichotomy.
 
 Definition types_all_delivers_closure_inclusion
@@ -530,7 +530,7 @@ Definition types_all_delivers_less_than_or_equal_to_total_order
   := Closure_total_order.
 
 Definition types_all_delivers_less_than_or_equal_to_antisymmetry
-  : forall (m : Nat0) (n : Nat0), Nat0.LessThanOrEqualTo m n -> Nat0.LessThanOrEqualTo n m -> m = n
+  : forall (m : Nat0) (n : Nat0), (m <= n -> n <= m -> m = n)%n0
   := Antisymmetric.antisymmetry.
 
 Definition types_all_delivers_ordered_min
@@ -539,16 +539,16 @@ Definition types_all_delivers_ordered_min
   := Ordered.minimum.commutativity.
 
 Definition types_all_delivers_total_order
-  : forall (m : Nat) (n : Nat), Nat.LessThanOrEqualTo m n \/ Nat.LessThanOrEqualTo n m
+  : forall (m : Nat) (n : Nat), (m <= n \/ n <= m)%n
   := Total.totality.
 
 Definition types_all_delivers_strict_partial_order
-  : forall (n : Nat0), ~ Nat0.LessThan n n
+  : forall (n : Nat0), ~ (n < n)%n0
   := Irreflexive.irreflexivity.
 
 Definition types_all_delivers_strict_total_order
   : forall (m : Integer) (n : Integer),
-      Integer.LessThan m n \/ m = n \/ Integer.LessThan n m
+      (m < n \/ m = n \/ n < m)%z
   := Trichotomous.trichotomy.
 
 Definition types_all_delivers_max_monoid
@@ -631,7 +631,7 @@ Definition types_all_delivers_integer_cancellative
   := Cancellative.cancellativity.
 
 Definition types_all_delivers_integer_total_order
-  : forall (m : Integer) (n : Integer), Integer.LessThanOrEqualTo m n \/ Integer.LessThanOrEqualTo n m
+  : forall (m : Integer) (n : Integer), (m <= n \/ n <= m)%z
   := Total.totality.
 
 Definition types_all_delivers_integer_embedding
