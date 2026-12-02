@@ -283,7 +283,6 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   | _,                 _                 => false
   end.
 
-(* A character is matched by its byte, so the bits are written as such. *)
 Local Open Scope jw_bit_scope.
 
 (* [c] as RFC 8259 asks a character of a string to be written: the quotation
@@ -404,7 +403,7 @@ End generator. (* generator *)
  *)
 
 (* [c] is the character of the one byte [b]. A character of more bytes is
- * told apart by its ctor alone, whatever its bytes.
+ * told apart by its constructor alone, whatever its bytes.
  *)
 (* [Utf8 -> Byte -> Bool] *)
 Definition is_byte := fun (c : Utf8) (b : Byte) .
@@ -516,8 +515,8 @@ Fixpoint read_literal (w : List Utf8) (l : List Utf8)
       end
   end.
 
-(* The ctor of the decimal digit [c], or [None] when [c] is no decimal
- * digit.
+(* The constructor of the decimal digit [c], or [None] when [c] is no
+ * decimal digit.
  *)
 (* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
 Definition decimal_digit := fun (c : Utf8) .
@@ -1898,8 +1897,8 @@ End literal. (* reading.literal *)
 
 Module digits. (* reading.digits *)
 
-(* [read_digits] reads back the digits [Utf8Str.convert.from.decimal] writes, when
- * no digit follows them.
+(* [read_digits] reads back the digits [Utf8Str.convert.from.decimal] writes,
+ * when no digit follows them.
  *)
 (* reading.digits.inversion *)
 Theorem inversion
@@ -5359,8 +5358,9 @@ Definition fast := fun (s : Utf8Str) .
 
 End utf8_str. (* convert.from.utf8_str *)
 
-(* The value of the text [s] as RFC 8259 reads one, as [convert.from.utf8_str.fast]
- * reads it, but by descent: no fuel, so no [Error.OutOfFuel].
+(* The value of the text [s] as RFC 8259 reads one, as
+ * [convert.from.utf8_str.fast] reads it, but by descent: no fuel, so no
+ * [Error.OutOfFuel].
  *)
 (* [Utf8Str -> Result Json (Error * Nat0)] *)
 Definition utf8_str := fun (s : Utf8Str) .

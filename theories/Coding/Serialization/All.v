@@ -6,10 +6,8 @@
 
 From JW Require Export Core.All.
 
-(* The types [Json] names: the text it is read from and written to, the
- * numbers of its values, the lists and pairs of its arrays and objects, the
- * [Result] of a reading with its [Json.Error], and [Map.Sorted] for the
- * members of an object.
+(* The types [Json] names, so that a client can write down what it takes and
+ * returns.
  *)
 From JW Require Export Coding.Text.Utf8.
 From JW Require Export Coding.Text.Utf8Str.

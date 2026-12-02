@@ -10,14 +10,8 @@
 
 From JW Require Export Core.All.
 
-(* An umbrella exports every type the interfaces under it name: [Bool] for
- * [Bit.convert.from.bool] and [Bit.convert.into.bool], [Nat] and [Nat0] for the counts of the
- * shifts and rotations, [Bin], [Bin0] and [SignedBin] for the values,
- * [Nat0] and [Integer] for the values read in unary, [Product] for the
- * carry, the borrow and the overflow, [Comparison] for [compare], [Literal]
- * and [Option] for the literals, [List] for the bytes of a word, [Endian]
- * for the order they are laid out in, [Ordered] for the instance each
- * integer's order is.
+(* The types the machine units name, so that a client can write down what
+ * they take and return.
  *)
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
