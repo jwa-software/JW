@@ -1166,7 +1166,7 @@ Definition types_collection_all_delivers_menge_sorted_removal_membership
 
 Definition types_collection_all_delivers_menge_sorted_conversion_size
   : forall (A : Type) (cmp : A -> A -> Comparison) (s : Menge.Sorted cmp),
-      (|| Menge.Sorted.convert.into.list s ||)%list = Menge.Sorted.size s
+      List.length (Menge.Sorted.convert.into.list s) = Menge.Sorted.size s
   := @Menge.Sorted.conversion.size.
 
 Definition types_collection_all_delivers_menge_sorted_insertion_size_growth
@@ -1446,7 +1446,7 @@ Definition types_collection_all_delivers_map_sorted_conversion_injectivity
 
 Definition types_collection_all_delivers_map_sorted_conversion_size
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : Map.Sorted cmp V),
-      (|| Map.Sorted.convert.into.list m ||)%list = Map.Sorted.size m
+      List.length (Map.Sorted.convert.into.list m) = Map.Sorted.size m
   := @Map.Sorted.conversion.size.
 
 Definition types_collection_all_delivers_map_sorted_conversion_order
@@ -1597,7 +1597,7 @@ Definition types_collection_all_delivers_map_sorted_keys_order
 
 Definition types_collection_all_delivers_map_sorted_keys_length
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : Map.Sorted cmp V),
-      (|| Map.Sorted.keys m ||)%list = Map.Sorted.size m
+      List.length (Map.Sorted.keys m) = Map.Sorted.size m
   := @Map.Sorted.keys.length.
 
 Definition types_collection_all_delivers_map_sorted_keys_membership
@@ -1608,7 +1608,7 @@ Definition types_collection_all_delivers_map_sorted_keys_membership
 
 Definition types_collection_all_delivers_map_sorted_values_length
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : Map.Sorted cmp V),
-      (|| Map.Sorted.values m ||)%list = Map.Sorted.size m
+      List.length (Map.Sorted.values m) = Map.Sorted.size m
   := @Map.Sorted.values.length.
 
 Definition types_collection_all_computes_map_sorted_map

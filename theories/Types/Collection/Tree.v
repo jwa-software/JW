@@ -387,7 +387,7 @@ Module conversion. (* conversion *)
 
 (* conversion.size *)
 Theorem size
-  : forall {A : Type} (t : Binary A), (|| convert.into.list t ||) = size t.
+  : forall {A : Type} (t : Binary A), List.length (convert.into.list t) = size t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.

@@ -430,7 +430,7 @@ Qed.
 (* conversion.size *)
 Theorem size
   : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp),
-      (|| convert.into.list s ||)%list = size s.
+      List.length (convert.into.list s) = size s.
 Proof.
   intros A cmp s.
   match &s with | introduction t p end.
@@ -554,7 +554,7 @@ Proof.
   lemma built
     : forall (k : List &A) (s0 : Sorted &cmp),
         (size (List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k)
-          <= (|| k ||)%list + size s0)%n0.
+          <= List.length k + size s0)%n0.
   {
     intro k.
     match &k with | | b k' by IH end per List.induction.
@@ -581,15 +581,15 @@ Proof.
           ipso (Closure.Reflexive.reflexivity _).
       }
       let proof i := &IH (insert &b &s0).
-      let proof shift := Nat0.addition.order.monotonicity (|| &k' ||)%list _ _ &grow.
+      let proof shift := Nat0.addition.order.monotonicity (List.length &k') _ _ &grow.
       lemma same
-        : ((|| &k' ||)%list + ++ (size &s0) = ++ ((|| &k' ||)%list) + size &s0)%n0.
+        : (List.length &k' + ++ (size &s0) = ++ (List.length &k') + size &s0)%n0.
       {
         leibniz
           (Nat0.increment.specification (size &s0)),
-          (Nat0.increment.specification (|| &k' ||)%list),
-          <- (Nat0.addition.associativity (|| &k' ||)%list 1%n0 (size &s0)),
-          (Nat0.addition.commutativity (|| &k' ||)%list 1%n0)
+          (Nat0.increment.specification (List.length &k')),
+          <- (Nat0.addition.associativity (List.length &k') 1%n0 (size &s0)),
+          (Nat0.addition.commutativity (List.length &k') 1%n0)
           in |- *.
         quod idem est.
       }
@@ -598,7 +598,7 @@ Proof.
       ipso &chain.
   }
   lemma kept
-    : forall (l : List &A), ((|| List.filter &p l ||)%list <= (|| l ||)%list)%n0.
+    : forall (l : List &A), (List.length (List.filter &p l) <= List.length l)%n0.
   {
     intro l.
     match &l with | | a l' by IH end per List.induction.
@@ -608,14 +608,14 @@ Proof.
       match (&p &a) with | | end |- c.
       + simpl in |- *.
         leibniz
-          (Nat0.increment.specification (|| List.filter &p &l' ||)%list),
-          (Nat0.increment.specification (|| &l' ||)%list)
+          (Nat0.increment.specification (List.length (List.filter &p &l'))),
+          (Nat0.increment.specification (List.length &l'))
           in |- *.
         ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
       + ipso
           (Closure.Reflexive.transitivity _ _ _ &IH
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (|| &l' ||)%list))).
+              (Nat0.increment.order.extensivity (List.length &l')))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
   lemma z : size (empty &cmp) = 0%n0.
@@ -625,7 +625,7 @@ Proof.
     quod idem est.
   }
   leibniz &z in &l1.
-  match (Nat0.addition.identity (|| List.filter &p (convert.into.list &s) ||)%list) with | _ r end.
+  match (Nat0.addition.identity (List.length (List.filter &p (convert.into.list &s)))) with | _ r end.
   leibniz &r in &l1.
   let proof l2 := &kept (convert.into.list &s).
   leibniz (conversion.size &s) in &l2.

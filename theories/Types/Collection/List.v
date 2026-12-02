@@ -106,15 +106,6 @@ Fixpoint length {A : Type} (l : List A) : Nat0 :=
   | _ :: l' => ++ length l'
   end.
 
-(* The bars of the norm, in parentheses: a bare [|| l ||] would take the
- * [||] of [Bool.or] away and [[| l |]] would break every [as [| ... ]],
- * both of them everywhere and not only where this scope is open. The
- * parentheses belong to the notation, so an argument needs none of its
- * own.
- *)
-Notation "(|| l ||)" := (length l) (only parsing)
-  : jw_list_scope.
-
 (* [map] applies [f] to every element and keeps the shape. *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> List A -> List B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (l : List A) : List B :=
@@ -695,7 +686,7 @@ Module over. (* length.additivity.over *)
 (* length.additivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (l1 : List A) (l2 : List A),
-      (|| l1 ++ l2 ||) = (|| l1 ||) + (|| l2 ||).
+      length (l1 ++ l2) = length l1 + length l2.
 Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction.
@@ -703,11 +694,11 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    leibniz (Nat0.increment.specification ((|| l1' ||) + (|| l2 ||)))
+    leibniz (Nat0.increment.specification (length l1' + length l2))
       in |- *.
-    leibniz (Nat0.increment.specification (|| l1' ||))
+    leibniz (Nat0.increment.specification (length l1'))
       in |- *.
-    leibniz (Nat0.addition.associativity Nat.One (|| l1' ||) (|| l2 ||))
+    leibniz (Nat0.addition.associativity Nat.One (length l1') (length l2))
       in |- *.
     quod idem est.
 Qed.
@@ -719,7 +710,7 @@ End additivity. (* length.additivity *)
 (* length.catamorphism *)
 Theorem catamorphism
   : forall {A : Type} (l : List A),
-      (|| l ||)
+      length l
       = fold_right (fun (_ : A) (n : Nat0) . (++ n))
                   Nat0.Zero
                   l.
@@ -739,17 +730,17 @@ Module suffix. (* length.suffix *)
 (* length.suffix.strictness *)
 Theorem strictness
   : forall {A : Type} (l : List A) (a : A) (r : List A),
-      (forsome (q : List A), l = q ++ a :: r) -> (|| r ||) < (|| l ||).
+      (forsome (q : List A), l = q ++ a :: r) -> length r < length l.
 Proof.
   intros A l a r h.
   match &h with | introduction q e end.
   leibniz &e in |- *.
   leibniz (length.additivity.over.concatenation &q (&a :: &r)) in |- *.
-  lemma cons : (|| &a :: &r ||) = ++ (|| &r ||).
+  lemma cons : length (&a :: &r) = ++ length &r.
   { ipso (Identity.reflexivity _). }
   leibniz &cons in |- *.
-  let proof below := Nat0.increment.order.extensivity (|| &r ||).
-  let proof within := Nat0.addition.right.order.extensivity (|| &q ||) (++ (|| &r ||)).
+  let proof below := Nat0.increment.order.extensivity (length &r).
+  let proof within := Nat0.addition.right.order.extensivity (length &q) (++ length &r).
   simpl ( _ <= _ ) in &within.
   match &within with | same | smaller end.
   - leibniz <- &same in |- *.
@@ -876,7 +867,7 @@ Qed.
 (* mapping.preservation.length *)
 Theorem length
   : forall {A : Type} {B : Type} (f : A -> B) (l : List A),
-      (|| map f l ||) = (|| l ||).
+      length (map f l) = length l.
 Proof.
   intros A B f l.
   match l with | | a l' by IH end per List.induction.
@@ -1333,14 +1324,14 @@ Qed.
 
 (* appending.length *)
 Theorem length
-  : forall {A : Type} (l : List A) (a : A), (|| append l a ||) = ++ (|| l ||).
+  : forall {A : Type} (l : List A) (a : A), length (append l a) = ++ length l.
 Proof.
   intros A l a.
   leibniz (appending.specification l a) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
   simpl in |- *.
-  leibniz (Nat0.increment.specification (|| l ||)) in |- *.
-  leibniz (Nat0.addition.commutativity Nat.One (|| l ||)) in |- *.
+  leibniz (Nat0.increment.specification (length l)) in |- *.
+  leibniz (Nat0.addition.commutativity Nat.One (length l)) in |- *.
   quod idem est.
 Qed.
 
@@ -2189,7 +2180,7 @@ End inversion. (* zipping.inversion *)
 (* zipping.length *)
 Theorem length
   : forall {A : Type} {B : Type} (l1 : List A) (l2 : List B),
-      (|| zip l1 l2 ||) = Nat0.min (|| l1 ||) (|| l2 ||).
+      length (zip l1 l2) = Nat0.min (length l1) (length l2).
 Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
@@ -2199,21 +2190,21 @@ Proof.
       simpl Ordered.min, Nat0.compare in |- *.
       quod idem est.
     + simpl in |- *.
-      leibniz (Nat0.minimum.left.annihilation (++ (|| l2' ||))) in |- *.
+      leibniz (Nat0.minimum.left.annihilation (++ length l2')) in |- *.
       quod idem est.
   - intros l2.
     match l2 with | | b l2' end.
     + simpl in |- *.
-      leibniz (Nat0.minimum.right.annihilation (++ (|| l1' ||))) in |- *.
+      leibniz (Nat0.minimum.right.annihilation (++ length l1')) in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (IH l2') in |- *.
       leibniz (Nat0.increment.specification
-                (Nat0.min (|| l1' ||) (|| l2' ||))) in |- *.
+                (Nat0.min (length l1') (length l2'))) in |- *.
       leibniz (Nat0.minimum.left.distributivity.addition
-                Nat.One (|| l1' ||) (|| l2' ||)) in |- *.
-      leibniz (Nat0.increment.specification (|| l1' ||)) in |- *.
-      leibniz (Nat0.increment.specification (|| l2' ||)) in |- *.
+                Nat.One (length l1') (length l2')) in |- *.
+      leibniz (Nat0.increment.specification (length l1')) in |- *.
+      leibniz (Nat0.increment.specification (length l2')) in |- *.
       quod idem est.
 Qed.
 
@@ -2382,7 +2373,7 @@ Module inversion. (* unzipping.inversion *)
 (* unzipping.inversion.zipping *)
 Theorem zipping
   : forall {A : Type} {B : Type} {l1 : List A} {l2 : List B},
-      (|| l1 ||) = (|| l2 ||) -> unzip (zip l1 l2) = (l1, l2).
+      length l1 = length l2 -> unzip (zip l1 l2) = (l1, l2).
 Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
@@ -2393,24 +2384,24 @@ Proof.
       quod idem est.
     + simpl in e.
       let proof e' := symm e.
-      leibniz (Nat0.increment.specification (|| l2' ||)) in e'.
-      leibniz (Nat0.addition.commutativity Nat.One (|| l2' ||)) in e'.
-      let proof h := Nat0.addition.right.identity.absence (|| l2' ||) Nat.One.
+      leibniz (Nat0.increment.specification (length l2')) in e'.
+      leibniz (Nat0.addition.commutativity Nat.One (length l2')) in e'.
+      let proof h := Nat0.addition.right.identity.absence (length l2') Nat.One.
       simpl (~ _) in h.
       modus ponens h, e' |- f.
       ex f quodlibet.
   - intros l2 e.
     match l2 with | | b l2' end.
     + simpl in e.
-      leibniz (Nat0.increment.specification (|| l1' ||)) in e.
-      leibniz (Nat0.addition.commutativity Nat.One (|| l1' ||)) in e.
-      let proof h := Nat0.addition.right.identity.absence (|| l1' ||) Nat.One.
+      leibniz (Nat0.increment.specification (length l1')) in e.
+      leibniz (Nat0.addition.commutativity Nat.One (length l1')) in e.
+      let proof h := Nat0.addition.right.identity.absence (length l1') Nat.One.
       simpl (~ _) in h.
       modus ponens h, e |- f.
       ex f quodlibet.
     + simpl in e.
-      leibniz (Nat0.increment.specification (|| l1' ||)) in e.
-      leibniz (Nat0.increment.specification (|| l2' ||)) in e.
+      leibniz (Nat0.increment.specification (length l1')) in e.
+      leibniz (Nat0.increment.specification (length l2')) in e.
       let proof e' := Nat0.addition.left.cancellation e.
       let proof IH' := IH l2' e'.
       simpl unzip in IH'.
@@ -2461,7 +2452,7 @@ Module forward. (* indexing.forward *)
 (* indexing.forward.specification *)
 Lemma specification
   : forall {A : Type} {l : List A} {i : Nat0},
-      (forsome (a : A), nth l i = Some a) -> i < (|| l ||).
+      (forsome (a : A), nth l i = Some a) -> i < length l.
 Proof.
   intros A l.
   match l with | | b l' by IH end per List.induction.
@@ -2472,21 +2463,21 @@ Proof.
   - intros i h.
     match i with | | i' end.
     + simpl in |- *.
-      leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
-      leibniz (Nat0.addition.commutativity Nat.One (|| l' ||)) in |- *.
-      ipso (Nat0.addition.right.order.positivity (|| l' ||) Nat.One).
+      leibniz (Nat0.increment.specification (length l')) in |- *.
+      leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
+      ipso (Nat0.addition.right.order.positivity (length l') Nat.One).
     + match i' with | | i'' end.
       * simpl in h.
         let proof lt := IH Nat0.Zero h.
         simpl in |- *.
-        leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
-        ipso (Nat0.addition.order.strict.monotonicity Nat.One Nat0.Zero (|| l' ||) lt).
+        leibniz (Nat0.increment.specification (length l')) in |- *.
+        ipso (Nat0.addition.order.strict.monotonicity Nat.One Nat0.Zero (length l') lt).
       * simpl in h.
         let proof lt := IH i'' h.
         simpl in |- *.
-        leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
+        leibniz (Nat0.increment.specification (length l')) in |- *.
         ipso (Nat0.addition.order.strict.monotonicity
-                Nat.One i'' (|| l' ||) lt).
+                Nat.One i'' (length l') lt).
 Qed.
 
 End forward. (* indexing.forward *)
@@ -2496,7 +2487,7 @@ Module backward. (* indexing.backward *)
 (* indexing.backward.specification *)
 Lemma specification
   : forall {A : Type} {l : List A} {i : Nat0},
-      i < (|| l ||) -> forsome (a : A), nth l i = Some a.
+      i < length l -> forsome (a : A), nth l i = Some a.
 Proof.
   intros A l.
   match l with | | b l' by IH end per List.induction.
@@ -2515,14 +2506,14 @@ Proof.
       quod idem est.
     + match i' with | | i'' end.
       * simpl in h.
-        leibniz (Nat0.increment.specification (|| l' ||)) in h.
-        let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (|| l' ||) h.
+        leibniz (Nat0.increment.specification (length l')) in h.
+        let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (length l') h.
         simpl in |- *.
         ipso (IH Nat0.Zero lt).
       * simpl in h.
-        leibniz (Nat0.increment.specification (|| l' ||)) in h.
+        leibniz (Nat0.increment.specification (length l')) in h.
         let proof lt := Nat0.addition.order.strict.cancellation
-                      Nat.One i'' (|| l' ||) h.
+                      Nat.One i'' (length l') h.
         simpl in |- *.
         ipso (IH i'' lt).
 Qed.
@@ -2532,7 +2523,7 @@ End backward. (* indexing.backward *)
 (* indexing.specification *)
 Theorem specification
   : forall {A : Type} (l : List A) (i : Nat0),
-      (forsome (a : A), nth l i = Some a) <-> i < (|| l ||).
+      (forsome (a : A), nth l i = Some a) <-> i < length l.
 Proof.
   intros A l i.
   divide et impera.
@@ -2559,7 +2550,7 @@ Module left. (* indexing.left *)
 (* indexing.left.invariance *)
 Theorem invariance
   : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0),
-      i < (|| l1 ||) -> nth (l1 ++ l2) i = nth l1 i.
+      i < length l1 -> nth (l1 ++ l2) i = nth l1 i.
 Proof.
   intros A l1 l2.
   match l1 with | | b l' by IH end per List.induction.
@@ -2577,14 +2568,14 @@ Proof.
       quod idem est.
     + match i' with | | i'' end.
       * simpl in h.
-        leibniz (Nat0.increment.specification (|| l' ||)) in h.
-        let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (|| l' ||) h.
+        leibniz (Nat0.increment.specification (length l')) in h.
+        let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (length l') h.
         simpl in |- *.
         ipso (IH Nat0.Zero lt).
       * simpl in h.
-        leibniz (Nat0.increment.specification (|| l' ||)) in h.
+        leibniz (Nat0.increment.specification (length l')) in h.
         let proof lt := Nat0.addition.order.strict.cancellation
-                      Nat.One i'' (|| l' ||) h.
+                      Nat.One i'' (length l') h.
         simpl in |- *.
         ipso (IH i'' lt).
 Qed.
@@ -2597,24 +2588,24 @@ Module right. (* indexing.right *)
 (* indexing.right.translation *)
 Theorem translation
   : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0),
-      nth (l1 ++ l2) ((|| l1 ||) + i) = nth l2 i.
+      nth (l1 ++ l2) (length l1 + i) = nth l2 i.
 Proof.
   intros A l1 l2 i.
   match l1 with | | a l' by IH end per List.induction.
   - simpl in |- *.
     quod idem est.
-  - lemma shift : (++ (|| &l' ||)) + &i = ++ ((|| &l' ||) + &i).
+  - lemma shift : (++ length &l') + &i = ++ (length &l' + &i).
     {
       leibniz
-        (Nat0.increment.specification (|| l' ||)),
-        (Nat0.increment.specification ((|| l' ||) + i)),
-        (Nat0.addition.associativity (Nat0.Positive Nat.One) (|| l' ||) i)
+        (Nat0.increment.specification (length l')),
+        (Nat0.increment.specification (length l' + i)),
+        (Nat0.addition.associativity (Nat0.Positive Nat.One) (length l') i)
         in |- *.
       quod idem est.
     }
-    lemma facto : nth (&a :: (&l' ++ &l2)) (++ (|| &l' ||) + &i) = nth &l2 &i.
+    lemma facto : nth (&a :: (&l' ++ &l2)) (++ length &l' + &i) = nth &l2 &i.
     {
-      leibniz &shift, (indexing.increment a (l' ++ l2) ((|| l' ||) + i)) in |- *.
+      leibniz &shift, (indexing.increment a (l' ++ l2) (length l' + i)) in |- *.
       ipso &IH.
     }
     ipso facto.
@@ -2655,7 +2646,7 @@ Module taking. (* taking *)
 (* taking.length *)
 Theorem length
   : forall {A : Type} (l : List A) (n : Nat0),
-      (|| take n l ||) = Nat0.min n (|| l ||).
+      length (take n l) = Nat0.min n (length l).
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
@@ -2666,30 +2657,30 @@ Proof.
   - intros n.
     match n with | | n' end.
     + simpl in |- *.
-      leibniz (Nat0.minimum.left.annihilation (++ (|| l' ||))) in |- *.
+      leibniz (Nat0.minimum.left.annihilation (++ length l')) in |- *.
       quod idem est.
     + match n' with | | n'' end.
       * simpl in |- *.
-        leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
-        leibniz (Nat0.addition.commutativity Nat.One (|| l' ||)) in |- *.
+        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
         modus aequans
           (Ordered.minimum.specification (Nat0.Positive Nat.One)
-            ((|| l' ||) + Nat.One)),
+            (length l' + Nat.One)),
           (Nat0.addition.right.order.extensivity
-            (|| l' ||) Nat.One) |- e.
+            (length l') Nat.One) |- e.
         leibniz e in |- *.
         quod idem est.
       * simpl in |- *.
         leibniz (IH n'') in |- *.
         leibniz (Nat0.increment.specification
-                  (Nat0.min n'' (|| l' ||))) in |- *.
+                  (Nat0.min n'' (length l'))) in |- *.
         leibniz (Nat0.minimum.left.distributivity.addition
-                  Nat.One n'' (|| l' ||)) in |- *.
+                  Nat.One n'' (length l')) in |- *.
         lemma facto
-          : Nat0.min (Nat.Successor &n'') (Nat.One + (|| &l' ||))
-          = Nat0.min (Nat.Successor &n'') (++ (|| &l' ||)).
+          : Nat0.min (Nat.Successor &n'') (Nat.One + length &l')
+          = Nat0.min (Nat.Successor &n'') (++ length &l').
         {
-          leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
+          leibniz (Nat0.increment.specification (length l')) in |- *.
           quod idem est.
         }
         ipso facto.
@@ -2709,15 +2700,15 @@ Qed.
 
 (* Taking as many as there are keeps them all. *)
 (* taking.identity *)
-Theorem identity : forall {A : Type} (l : List A), take (|| l ||) l = l.
+Theorem identity : forall {A : Type} (l : List A), take (List.length l) l = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
   - simpl in |- *.
     quod idem est.
-  - lemma facto : take (++ (|| &l' ||)) (&a :: &l') = &a :: &l'.
+  - lemma facto : take (++ List.length &l') (&a :: &l') = &a :: &l'.
     {
-      leibniz (taking.increment a l' (|| l' ||)), IH in |- *.
+      leibniz (taking.increment a l' (List.length l')), IH in |- *.
       quod idem est.
     }
     ipso facto.
@@ -2730,7 +2721,7 @@ Module dropping. (* dropping *)
 (* dropping.length *)
 Theorem length
   : forall {A : Type} (l : List A) (n : Nat0),
-      (|| drop n l ||) = Nat0.saturating_sub (|| l ||) n.
+      length (drop n l) = Nat0.saturating_sub (length l) n.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
@@ -2740,25 +2731,25 @@ Proof.
   - intros n.
     match n with | | n' end.
     + simpl in |- *.
-      leibniz (Nat0.subtraction.saturating.right.identity (++ (|| l' ||))) in |- *.
+      leibniz (Nat0.subtraction.saturating.right.identity (++ length l')) in |- *.
       quod idem est.
     + match n' with | | n'' end.
       * simpl in |- *.
-        leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
-        leibniz (Nat0.addition.commutativity Nat.One (|| l' ||)) in |- *.
+        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
         leibniz (Nat0.subtraction.saturating.inversion.addition
-                  (|| l' ||) Nat.One) in |- *.
+                  (length l') Nat.One) in |- *.
         quod idem est.
       * simpl in |- *.
         leibniz (IH n'') in |- *.
-        leibniz (Nat0.increment.specification (|| l' ||)) in |- *.
+        leibniz (Nat0.increment.specification (length l')) in |- *.
         lemma facto
-          : Nat0.saturating_sub (|| &l' ||) n''
-            = Nat0.saturating_sub (Nat.One + (|| &l' ||))
+          : Nat0.saturating_sub (length &l') n''
+            = Nat0.saturating_sub (Nat.One + length &l')
                                         (Nat.One + n'').
         {
           leibniz (Nat0.subtraction.saturating.cancellation
-                    Nat.One (|| l' ||) n'') in |- *.
+                    Nat.One (length l') n'') in |- *.
           quod idem est.
         }
         ipso facto.
@@ -2780,7 +2771,7 @@ Module positive. (* replication.positive *)
 
 (* replication.positive.length *)
 Lemma length
-  : forall {A : Type} (k : Nat) (a : A), (|| replicate_positive k a ||) = k.
+  : forall {A : Type} (k : Nat) (a : A), length (replicate_positive k a) = k.
 Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.
@@ -2797,7 +2788,7 @@ End positive. (* replication.positive *)
 
 (* replication.length *)
 Theorem length
-  : forall {A : Type} (n : Nat0) (a : A), (|| replicate n a ||) = n.
+  : forall {A : Type} (n : Nat0) (a : A), length (replicate n a) = n.
 Proof.
   intros A n a.
   match n with | | k end.
@@ -2883,7 +2874,7 @@ Module counting. (* counting *)
 
 (* counting.specification *)
 Theorem specification
-  : forall {A : Type} (p : A -> Bool) (l : List A), count p l = (|| filter p l ||).
+  : forall {A : Type} (p : A -> Bool) (l : List A), count p l = length (filter p l).
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction.
@@ -3277,7 +3268,7 @@ Qed.
 (* sorting.insertion.length *)
 Lemma length
   : forall {A : Type} (le : A -> A -> Bool) (a : A) (l : List A),
-      (|| insert le a l ||) = ++ (|| l ||).
+      length (insert le a l) = ++ length l.
 Proof.
   intros A le a l.
   match l with | | b l' by IH end per List.induction.
@@ -3382,7 +3373,7 @@ Qed.
 (* sorting.preservation.length *)
 Theorem length
   : forall {A : Type} (le : A -> A -> Bool) (l : List A),
-      (|| insertion_sort le l ||) = (|| l ||).
+      length (insertion_sort le l) = length l.
 Proof.
   intros A le l.
   match l with | | a l' by IH end per List.induction.
@@ -3404,7 +3395,7 @@ Module positive. (* range.positive *)
 
 (* range.positive.length *)
 Lemma length
-  : forall (p : Nat), (|| range_positive p ||) = p.
+  : forall (p : Nat), length (range_positive p) = p.
 Proof.
   intros p.
   match p with | | p' by IH end per Nat.induction.
@@ -3516,7 +3507,7 @@ End positive. (* range.positive *)
 Module from_zero. (* range.from_zero *)
 
 (* range.from_zero.length *)
-Theorem length : forall (n : Nat0), (|| range_from_zero n ||) = n.
+Theorem length : forall (n : Nat0), length (range_from_zero n) = n.
 Proof.
   intros n.
   match n with | | p end.
@@ -3634,7 +3625,7 @@ End from_zero. (* range.from_zero *)
 (* range.length *)
 Theorem length
   : forall (start : Nat0) (stop : Nat0),
-      (|| range start stop ||) = Nat0.saturating_sub stop start.
+      length (range start stop) = Nat0.saturating_sub stop start.
 Proof.
   intros start stop.
   simpl range in |- *.
@@ -3732,7 +3723,7 @@ Module inclusive. (* range.inclusive *)
 (* range.inclusive.length *)
 Theorem length
   : forall (start : Nat0) (stop : Nat0),
-      (|| range_inclusive start stop ||)
+      List.length (range_inclusive start stop)
       = Nat0.saturating_sub (Nat0.inc stop) start.
 Proof.
   intros start stop.
@@ -4666,9 +4657,6 @@ Fixpoint length {A : Type} (x : Plus A) : Nat :=
   | Cons _ x' => Nat.Successor (length x')
   end.
 
-Notation "(|| x ||)" := (length x) (only parsing)
-  : jw_list_plus_scope.
-
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
@@ -4806,7 +4794,7 @@ Module over. (* length.additivity.over *)
 (* length.additivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
-      (|| x ++ y ||) = ((|| x ||) + (|| y ||))%n.
+      length (x ++ y) = (length x + length y)%n.
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.
@@ -5102,7 +5090,7 @@ End distributivity. (* conversion.distributivity *)
 (* conversion.length *)
 Theorem length
   : forall {A : Type} (x : Plus A),
-      List.length (convert.into.list x) = (|| x ||).
+      List.length (convert.into.list x) = length x.
 Proof.
   intros A x.
   match x with | a | a x' by IH end per Plus.induction.
