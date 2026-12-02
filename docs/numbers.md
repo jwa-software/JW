@@ -55,7 +55,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 - Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.b.specialization` and `Power.b0.specialization` the same for `Nat0`, `Bin` and `Bin0`. Every law of `Power` therefore holds for the four `^`.
 
-**On `Nat0` and `Bin0`, a sum or a product is `0` only for the obvious reason**: `addition.conicality` turns `m + n = 0` into `m = 0 /\ n = 0`, and `multiplication.integrality` turns `m * n = 0` into `m = 0 \/ n = 0`. They make both types positive semirings, `Nat0_positive_semiring` and `Bin0_positive_semiring` (see [Algebra](algebra.md)).
+**On `Nat0` and `Bin0`, a sum or a product is `0` only for the obvious reason**: `addition.conicality` turns `m + n = 0` into `m = 0 /\ n = 0`, and `multiplication.integrality` turns `m * n = 0` into `m = 0 \/ n = 0`. They make both types conical and integral semirings, `Nat0_conical_semiring` and `Nat0_integral_semiring`, `Bin0_conical_semiring` and `Bin0_integral_semiring` (see [Algebra](algebra.md)). `Nat0` also gives the tropical semiring on `Tropical.Semi.Ring Nat0`, with `Nat0.min` as its sum and `Nat0.add` as its product: `Nat0_tropical_semiring`, with its idempotent, conical and integral variants.
 
 ---
 

@@ -5,7 +5,9 @@
 From JW Require Import Algebra.Magma.
 From JW Require Import Core.All.
 
-Module Semigroup. (* Semigroup *)
+Module Semi. (* Semi *)
+
+Module Group. (* Semi.Group *)
 
 Class T {A : Type} (op : A -> A -> A) : Prop :=
   { magma
@@ -13,11 +15,11 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
   ; associativity
     : forall (x : A) (y : A) (z : A), op (op x y) z = op x (op y z) }.
 
-Abbreviation Semigroup := T.
+Abbreviation Group := T.
 
 (* reassociation *)
 Theorem reassociation
-  : forall {A : Type} {op : A -> A -> A} {S : Semigroup op} (w : A) (x : A) (y : A) (z : A),
+  : forall {A : Type} {op : A -> A -> A} {S : Group op} (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op w (op (op x y) z).
 Proof.
   intros A op S w x y z.
@@ -28,8 +30,10 @@ Proof.
   quod idem est.
 Qed.
 
-End Semigroup. (* Semigroup *)
+End Group. (* Semi.Group *)
 
-Abbreviation Semigroup := Semigroup.T.
+Abbreviation Group := Group.T.
 
-#[export] Existing Instance Semigroup.magma.
+End Semi. (* Semi *)
+
+#[export] Existing Instance Semi.Group.magma.

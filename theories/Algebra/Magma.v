@@ -6,7 +6,7 @@ From JW Require Import Core.All.
 
 Module Magma. (* Magma *)
 
-(* An operation on [A], the bottom of the hierarchy below [Semigroup]. The
+(* An operation on [A], the bottom of the hierarchy below [Semi.Group]. The
  * class states no law: [op] is closed on [A] by its type, so every
  * operation is a magma.
  *)
@@ -19,7 +19,7 @@ End Magma. (* Magma *)
 Abbreviation Magma := Magma.T.
 
 (* Every operation is a magma. [#[global]], so that every file that builds a
- * [Semigroup] finds it and need not give the field by hand.
+ * [Semi.Group] finds it and need not give the field by hand.
  *)
 #[global] Instance Operation_magma
   : forall {A : Type} (op : A -> A -> A), Magma op :=

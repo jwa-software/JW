@@ -5,7 +5,7 @@
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Relation.Accessible.
@@ -1524,8 +1524,8 @@ Instance Nat_ordered
    ; Ordered.antisymmetry  := Nat.comparison.antisymmetry |}.
 
 Instance Nat_add_semigroup
-  : Semigroup Nat.add :=
-  {| Semigroup.associativity := Nat.addition.associativity |}.
+  : Semi.Group Nat.add :=
+  {| Semi.Group.associativity := Nat.addition.associativity |}.
 
 Instance Nat_add_cancellative
   : Cancellative Nat.add :=
@@ -1538,7 +1538,7 @@ Instance Nat_mul_cancellative
 Instance Nat_mul_monoid
   : Monoid Nat.mul Nat.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Nat.multiplication.associativity |}
+      {| Semi.Group.associativity := Nat.multiplication.associativity |}
    ; Monoid.identity := Nat.multiplication.identity |}.
 
 Instance Nat_add_commutative
@@ -1550,13 +1550,13 @@ Instance Nat_mul_commutative
   {| Commutative.commutativity := Nat.multiplication.commutativity |}.
 
 Instance Nat_min_semigroup
-  : Semigroup Nat.min :=
-  {| Semigroup.associativity := Ordered.minimum.associativity |}.
+  : Semi.Group Nat.min :=
+  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
 
 Instance Nat_max_monoid
   : Monoid Nat.max Nat.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Ordered.maximum.associativity |}
+      {| Semi.Group.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Nat.comparison.maximum.identity |}.
 
 Instance Nat_min_commutative

@@ -3,8 +3,8 @@
  *)
 
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
-From JW Require Import Algebra.Ring.
+From JW Require Import Algebra.Semi.Group.
+From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -2285,7 +2285,7 @@ Module scale. (* Map.Annotated.scale *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (f : K -> A) (k : K) (m : Map.Sorted cmp A),
+      {S : Semi.Ring plus zero times one} (f : K -> A) (k : K) (m : Map.Sorted cmp A),
       annotation zero k (scale times f m) = times (f k) (annotation zero k m).
 Proof.
   intros K cmp lt C A plus zero times one S f k m.
@@ -2296,7 +2296,7 @@ Proof.
     in |- *.
   match (Map.Sorted.tree.find &cmp &k &t) with | | a end.
   - simpl in |- *.
-    match (Ring.Semi.annihilation (&f &k)) with | _ r end.
+    match (Semi.Ring.annihilation (&f &k)) with | _ r end.
     ipso (Identity.symmetry &r).
   - simpl in |- *.
     quod idem est.
@@ -2306,7 +2306,7 @@ Qed.
 Theorem congruence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (f : K -> A) (m1 : Map.Sorted cmp A)
+      {S : Semi.Ring plus zero times one} (f : K -> A) (m1 : Map.Sorted cmp A)
       (m2 : Map.Sorted cmp A),
       Coincident zero m1 m2 -> Coincident zero (scale times f m1) (scale times f m2).
 Proof.
@@ -2407,7 +2407,7 @@ Proof.
                 (&g (Product.first &p) (Product.second &p)))
               acc).
       leibniz (&step acc (Product.first &p) (Product.second &p)) in &i.
-      ipso (Identity.transitivity &i (Semigroup.associativity _ _ _)).
+      ipso (Identity.transitivity &i (Semi.Group.associativity _ _ _)).
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
@@ -2697,7 +2697,7 @@ Qed.
 (* sum.homogeneity *)
 Theorem homogeneity
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
-      {times : A -> A -> A} {one : A} {S : Ring.Semi plus zero times one} (a : A)
+      {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (a : A)
       (m : Map.Sorted cmp A),
       sum plus zero (scale times (fun (_ : K) . a) m) = times a (sum plus zero m).
 Proof.
@@ -2712,7 +2712,7 @@ Qed.
 (* sum.splitting *)
 Theorem splitting
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} {plus : A -> A -> A} {zero : A}
-      {times : A -> A -> A} {one : A} {S : Ring.Semi plus zero times one} (p : K -> Bool)
+      {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (p : K -> Bool)
       (m : Map.Sorted cmp A),
       sum plus zero m
       = plus (sum plus zero (scale times (fun (k : K) . Support.iverson zero one (p k)) m))
@@ -2732,13 +2732,13 @@ Proof.
     match (&p (Product.first q)) with | | end.
     - simpl Support.iverson, Bool.negate in |- *.
       match (Monoid.identity (op := &times) (Product.second q)) with | o _ end.
-      match (Ring.Semi.annihilation (Product.second q)) with | z _ end.
+      match (Semi.Ring.annihilation (Product.second q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (Product.second q)) with | _ r end.
       ipso (Identity.symmetry &r).
     - simpl Support.iverson, Bool.negate in |- *.
       match (Monoid.identity (op := &times) (Product.second q)) with | o _ end.
-      match (Ring.Semi.annihilation (Product.second q)) with | z _ end.
+      match (Semi.Ring.annihilation (Product.second q)) with | z _ end.
       leibniz &o, &z in |- *.
       match (Monoid.identity (op := &plus) (Product.second q)) with | l0 _ end.
       ipso (Identity.symmetry &l0).
@@ -2774,7 +2774,7 @@ Qed.
 Theorem insertion
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Sorted cmp A),
+      {S : Semi.Ring plus zero times one} (f : K -> A) (u : K) (w : A) (acc : Map.Sorted cmp A),
       sum plus zero (scale times f (Map.Sorted.insert u (plus (annotation zero u acc) w) acc))
       = plus (sum plus zero (scale times f acc)) (times (f u) w).
 Proof.
@@ -2844,7 +2844,7 @@ Proof.
     - let proof e := modus aequans (Ordered.comparison.equality.reflection &u k), &c.
       simpl Support.iverson in |- *.
       leibniz &e in |- *.
-      match (Ring.Semi.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
+      match (Semi.Ring.distributivity (&f k) (annotation &zero k &acc) &w) with | d _ end.
       ipso &d.
     - simpl Support.iverson in |- *.
       match (Monoid.identity (op := &plus) (&times (&f k) (annotation &zero k &acc))) with
@@ -2909,7 +2909,7 @@ Theorem weighting
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (f : K' -> A) (h : K -> K') (g : K -> V -> A)
+      {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Sorted cmp V) (init : Map.Sorted cmp' A),
       sum plus zero (scale times f (accumulate plus zero h g m init))
       = plus (sum plus zero (scale times f init))
@@ -2953,7 +2953,7 @@ Proof.
         (sum.insertion (plus := &plus) &f (&h (Product.first &p))
           (&g (Product.first &p) (Product.second &p)) acc)
         in &i.
-      ipso (Identity.transitivity &i (Semigroup.associativity (op := &plus) _ _ _)).
+      ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
   }
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
@@ -2963,7 +2963,7 @@ Theorem invariance
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h : K -> K') (m : Map.Sorted cmp A),
+      {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted cmp A),
       sum plus zero (pushforward plus zero cmp' h m) = sum plus zero m.
 Proof.
   intros K cmp A K' cmp' lt' C' plus zero times one S h m.
@@ -3002,7 +3002,7 @@ Theorem multiplicativity
       {cmp2 : K2 -> K2 -> Comparison} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted cmp1 A)
+      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted cmp1 A)
       (m2 : Map.Sorted cmp2 A),
       sum plus zero (convolution plus zero times cmp' h m1 m2)
       = times (sum plus zero m1) (sum plus zero m2).
@@ -3085,7 +3085,7 @@ Proof.
             (accumulate &plus &zero (&h (Product.first &p))
               (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc).
       leibniz (&step (Product.first &p) (Product.second &p) acc) in &i.
-      ipso (Identity.transitivity &i (Semigroup.associativity (op := &plus) _ _ _)).
+      ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
   }
   lemma whole
     : sum &plus &zero (convolution &plus &zero &times &cmp' &h &m1 &m2)
@@ -3152,10 +3152,10 @@ Qed.
 Theorem homomorphism
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} {B : Type}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one}
+      {S : Semi.Ring plus zero times one}
       {plus' : B -> B -> B} {zero' : B} {times' : B -> B -> B} {one' : B}
-      {S' : Ring.Semi plus' zero' times' one'} (f : A -> B) (m : Map.Sorted cmp A),
-      Ring.Semi.Homomorphism plus zero times one plus' zero' times' one' f ->
+      {S' : Semi.Ring plus' zero' times' one'} (f : A -> B) (m : Map.Sorted cmp A),
+      Semi.Ring.Homomorphism plus zero times one plus' zero' times' one' f ->
       sum plus' zero' (map f m) = f (sum plus zero m).
 Proof.
   intros K cmp A B plus zero times one S plus' zero' times' one' S' f m H.
@@ -3181,7 +3181,7 @@ Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h : K -> K') (m : Map.Sorted cmp A) (u : K'),
+      {S : Semi.Ring plus zero times one} (h : K -> K') (m : Map.Sorted cmp A) (u : K'),
       annotation zero u (pushforward plus zero cmp' h m)
       = sum plus zero
           (scale times (fun (k : K) . Support.iverson zero one (Ordered.equal_to cmp' (h k) u)) m).
@@ -3199,7 +3199,7 @@ Proof.
       match (Monoid.identity (op := &times) (Product.second p)) with | o _ end.
       ipso (Identity.symmetry &o).
     - simpl Support.iverson in |- *.
-      match (Ring.Semi.annihilation (Product.second p)) with | z _ end.
+      match (Semi.Ring.annihilation (Product.second p)) with | z _ end.
       ipso (Identity.symmetry &z).
   }
   lemma e
@@ -3245,7 +3245,7 @@ Theorem congruence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h : K -> K') (m1 : Map.Sorted cmp A)
+      {S : Semi.Ring plus zero times one} (h : K -> K') (m1 : Map.Sorted cmp A)
       (m2 : Map.Sorted cmp A),
       Coincident zero m1 m2 ->
       Coincident zero (pushforward plus zero cmp' h m1) (pushforward plus zero cmp' h m2).
@@ -3272,7 +3272,7 @@ Theorem composition
       {C1 : Ordered cmp1 lt1} {K2 : Type} {cmp2 : K2 -> K2 -> Comparison}
       {lt2 : K2 -> K2 -> Prop} {C2 : Ordered cmp2 lt2}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Map.Sorted cmp A),
+      {S : Semi.Ring plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Map.Sorted cmp A),
       Coincident zero
         (pushforward plus zero cmp2 h2 (pushforward plus zero cmp1 h1 m))
         (pushforward plus zero cmp2 (fun (k : K) . h2 (h1 k)) m).
@@ -3319,7 +3319,7 @@ Theorem specification
       {cmp2 : K2 -> K2 -> Comparison} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted cmp1 A)
+      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted cmp1 A)
       (m2 : Map.Sorted cmp2 A) (u : K'),
       annotation zero u (convolution plus zero times cmp' h m1 m2)
       = sum plus zero
@@ -3361,7 +3361,7 @@ Proof.
         (accumulate.specification (plus := &plus) (&h (Product.first &p))
           (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc &u)
         in &i.
-      ipso (Identity.transitivity &i (Semigroup.associativity (op := &plus) _ _ _)).
+      ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
   }
   lemma lhs
     : annotation &zero &u (convolution &plus &zero &times &cmp' &h &m1 &m2)
@@ -3401,9 +3401,9 @@ Proof.
       leibniz &o in |- *.
       quod idem est.
     - simpl Support.iverson in |- *.
-      match (Ring.Semi.annihilation a1) with | z _ end.
+      match (Semi.Ring.annihilation a1) with | z _ end.
       leibniz &z in |- *.
-      match (Ring.Semi.annihilation b2) with | z' _ end.
+      match (Semi.Ring.annihilation b2) with | z' _ end.
       ipso &z'.
   }
   lemma inner
@@ -3514,7 +3514,7 @@ Theorem congruence
       {lt2 : K2 -> K2 -> Prop} {C2 : Ordered cmp2 lt2} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Ring.Semi plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted cmp1 A)
+      {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Sorted cmp1 A)
       (m1' : Map.Sorted cmp1 A) (m2 : Map.Sorted cmp2 A) (m2' : Map.Sorted cmp2 A),
       Coincident zero m1 m1' -> Coincident zero m2 m2' ->
       Coincident zero (convolution plus zero times cmp' h m1 m2)

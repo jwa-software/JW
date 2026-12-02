@@ -38,11 +38,12 @@ Extract Inductive JW.Types.Former.Product.Product.T      => "( * )"  [ "(,)" ].
 Extract Inductive JW.Types.Former.Result.Result.T        => "result" [ "Ok" "Error" ].
 Extract Inductive JW.Types.Collection.List.List.T => "list"   [ "[]" "(::)" ].
 
-(* Every module of [Types] and [Coding] that computes, into one file
- * [JW.ml]: the proofs are erased, so [Menge.Sorted.T] and [Map.Sorted.T]
- * become the [Tree.Avl.T] each holds.
+(* Every module of [Types] and [Coding] that computes, and [Tropical] of
+ * [Algebra], into one file [JW.ml]: the proofs are erased, so
+ * [Menge.Sorted.T] and [Map.Sorted.T] become the [Tree.Avl.T] each holds.
  *)
 Extraction "JW.ml"
+  JW.Algebra.Tropical.Tropical
   JW.Types.Base.Bool.Bool
   JW.Types.Base.Comparison.Comparison
   JW.Types.Base.Empty.Empty

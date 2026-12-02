@@ -305,7 +305,7 @@ Definition types_all_delivers_instances
   : forall (x : Nat) (y : Nat) (z : Nat) (w : Nat0),
       Nat.add (Nat.add x y) z = Nat.add x (Nat.add y z)
   := fun (x : Nat) (y : Nat) (z : Nat) (_ : Nat0) .
-      Semigroup.associativity x y z.
+      Semi.Group.associativity x y z.
 
 Definition types_all_delivers_monoid
   : forall (w : Nat0),
@@ -682,28 +682,83 @@ Definition types_all_delivers_semiring
   : forall (n : Nat0),
       Nat0.mul Nat0.Zero n = Nat0.Zero
       /\ Nat0.mul n Nat0.Zero = Nat0.Zero
-  := Ring.Semi.annihilation.
+  := Semi.Ring.annihilation.
 
 Definition types_all_delivers_bool_or_and_semiring
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       Bool.and b1 (Bool.or b2 b3) = Bool.or (Bool.and b1 b2) (Bool.and b1 b3)
       /\ Bool.and (Bool.or b2 b3) b1 = Bool.or (Bool.and b2 b1) (Bool.and b3 b1)
-  := Ring.Semi.distributivity.
+  := Semi.Ring.distributivity.
 
-Definition types_all_delivers_nat0_positive_semiring
+Definition types_all_delivers_nat0_conical_semiring
   : forall (m : Nat0) (n : Nat0),
       Nat0.add m n = Nat0.Zero -> m = Nat0.Zero /\ n = Nat0.Zero
-  := Ring.Semi.Positive.conicality.
+  := Semi.Ring.Conical.conicality.
 
-Definition types_all_delivers_bin0_positive_semiring
+Definition types_all_delivers_nat0_integral_semiring
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.mul m n = Nat0.Zero -> m = Nat0.Zero \/ n = Nat0.Zero
+  := Semi.Ring.Integral.integrality.
+
+Definition types_all_delivers_bin0_conical_semiring
+  : forall (m : Bin0) (n : Bin0),
+      Bin0.add m n = Bin0.Zero -> m = Bin0.Zero /\ n = Bin0.Zero
+  := Semi.Ring.Conical.conicality.
+
+Definition types_all_delivers_bin0_integral_semiring
   : forall (m : Bin0) (n : Bin0),
       Bin0.mul m n = Bin0.Zero -> m = Bin0.Zero \/ n = Bin0.Zero
-  := Ring.Semi.Positive.integrality.
+  := Semi.Ring.Integral.integrality.
 
-Definition types_all_delivers_bool_or_and_positive_semiring
+Definition types_all_delivers_bool_or_and_conical_semiring
   : forall (b1 : Bool) (b2 : Bool),
       Bool.or b1 b2 = false -> b1 = false /\ b2 = false
-  := Ring.Semi.Positive.conicality.
+  := Semi.Ring.Conical.conicality.
+
+Definition types_all_delivers_bool_or_and_integral_semiring
+  : forall (b1 : Bool) (b2 : Bool),
+      Bool.and b1 b2 = false -> b1 = false \/ b2 = false
+  := Semi.Ring.Integral.integrality.
+
+Definition types_all_computes_nat0_tropical_add
+  : Tropical.Semi.Ring.add Nat0.min (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
+    = Tropical.Semi.Ring.Finite 3%n0
+    /\ Tropical.Semi.Ring.add Nat0.min Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
+       = Tropical.Semi.Ring.Finite 5%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_all_computes_nat0_tropical_mul
+  : Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.Finite 3%n0) (Tropical.Semi.Ring.Finite 5%n0)
+    = Tropical.Semi.Ring.Finite 8%n0
+    /\ Tropical.Semi.Ring.mul Nat0.add Tropical.Semi.Ring.Infinity (Tropical.Semi.Ring.Finite 5%n0)
+       = Tropical.Semi.Ring.Infinity
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_all_delivers_nat0_tropical_semiring
+  : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0) (z : Tropical.Semi.Ring Nat0),
+      Tropical.Semi.Ring.mul Nat0.add x (Tropical.Semi.Ring.add Nat0.min y z)
+      = Tropical.Semi.Ring.add Nat0.min
+          (Tropical.Semi.Ring.mul Nat0.add x y) (Tropical.Semi.Ring.mul Nat0.add x z)
+      /\ Tropical.Semi.Ring.mul Nat0.add (Tropical.Semi.Ring.add Nat0.min y z) x
+         = Tropical.Semi.Ring.add Nat0.min
+             (Tropical.Semi.Ring.mul Nat0.add y x) (Tropical.Semi.Ring.mul Nat0.add z x)
+  := Semi.Ring.distributivity.
+
+Definition types_all_delivers_nat0_tropical_idempotent_semiring
+  : forall (x : Tropical.Semi.Ring Nat0), Tropical.Semi.Ring.add Nat0.min x x = x
+  := Idempotent.idempotence.
+
+Definition types_all_delivers_nat0_tropical_conical_semiring
+  : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0),
+      Tropical.Semi.Ring.add Nat0.min x y = Tropical.Semi.Ring.Infinity
+      -> x = Tropical.Semi.Ring.Infinity /\ y = Tropical.Semi.Ring.Infinity
+  := Semi.Ring.Conical.conicality.
+
+Definition types_all_delivers_nat0_tropical_integral_semiring
+  : forall (x : Tropical.Semi.Ring Nat0) (y : Tropical.Semi.Ring Nat0),
+      Tropical.Semi.Ring.mul Nat0.add x y = Tropical.Semi.Ring.Infinity
+      -> x = Tropical.Semi.Ring.Infinity \/ y = Tropical.Semi.Ring.Infinity
+  := Semi.Ring.Integral.integrality.
 
 Definition types_all_delivers_ordered_min_idempotent
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
@@ -880,7 +935,7 @@ Definition types_all_delivers_support_test_refutation
 
 Definition types_all_delivers_support_test_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero)
-    -> Ring.Semi.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
+    -> Semi.Ring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
          Bool.or false Bool.and true (Support.test Nat0.Zero)
   := Support.test.homomorphism.
 
@@ -933,7 +988,7 @@ Definition types_all_delivers_semiring_from_ring
   : forall (x : Integer),
       Integer.mul Integer.Zero x = Integer.Zero
       /\ Integer.mul x Integer.Zero = Integer.Zero
-  := Ring.Semi.annihilation.
+  := Semi.Ring.annihilation.
 
 Definition types_all_delivers_ring_negation
   : forall (x : Integer) (y : Integer),

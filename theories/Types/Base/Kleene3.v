@@ -5,7 +5,7 @@
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Relation.Order.
 From JW Require Import Tactic.Equation.
@@ -1298,13 +1298,13 @@ Existing Instance Kleene3.Kleene3_ordered.
 Instance Kleene3_and_monoid
   : Monoid Kleene3.and Kleene3.true :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Kleene3.conjunction.associativity |}
+      {| Semi.Group.associativity := Kleene3.conjunction.associativity |}
    ; Monoid.identity       := Kleene3.conjunction.identity |}.
 
 Instance Kleene3_or_monoid
   : Monoid Kleene3.or Kleene3.false :=
   {| Monoid.semigroup      :=
-      {| Semigroup.associativity := Kleene3.disjunction.associativity |}
+      {| Semi.Group.associativity := Kleene3.disjunction.associativity |}
    ; Monoid.identity       := Kleene3.disjunction.identity |}.
 
 Instance Kleene3_and_commutative

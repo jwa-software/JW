@@ -5,7 +5,7 @@
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Derived.Support.
@@ -53,7 +53,7 @@ Module exponent. (* Power.n.exponent *)
 
 (* Power.n.exponent.addition *)
 Theorem addition
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semigroup op} (x : A) (a : Nat) (b : Nat),
+  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
       op (n op a x) (n op b x) = n op (a + b)%n x.
 Proof.
   intros A op Sg x a b.
@@ -61,13 +61,13 @@ Proof.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz (Semigroup.associativity &x (n &op &a' &x) (n &op &b &x)), &IH in |- *.
+    leibniz (Semi.Group.associativity &x (n &op &a' &x) (n &op &b &x)), &IH in |- *.
     quod idem est.
 Qed.
 
 (* Power.n.exponent.multiplication *)
 Theorem multiplication
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semigroup op} (x : A) (a : Nat) (b : Nat),
+  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
       n op b (n op a x) = n op (a * b)%n x.
 Proof.
   intros A op Sg x a b.
@@ -85,7 +85,7 @@ End exponent. (* Power.n.exponent *)
 
 (* Power.n.distributivity *)
 Theorem distributivity
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semigroup op} {C : Commutative op}
+  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (a : Nat),
       n op a (op x y) = op (n op a x) (n op a y).
 Proof.
@@ -297,7 +297,7 @@ Module b. (* Power.b *)
  *)
 (* Power.b.conversion *)
 Theorem conversion
-  : forall {A : Type} {op : A -> A -> A} {Sg : Semigroup op} (x : A) (k : Bin),
+  : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : Bin),
       b op k x = n op (Bin.convert.into.nat k) x.
 Proof.
   intros A op Sg x k.
@@ -371,7 +371,7 @@ Module b0. (* Power.b0 *)
 
 (* Power.b0.conversion *)
 Theorem conversion
-  : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semigroup op} (x : A) (k : Bin0),
+  : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : Bin0),
       b0 op e k x = n0 op e (Bin0.convert.into.nat0 k) x.
 Proof.
   intros A op e Sg x k.

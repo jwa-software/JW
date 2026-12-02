@@ -7,7 +7,7 @@ From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Modus.
@@ -1453,19 +1453,19 @@ Bind Scope jw_byte_scope with Byte.T.
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Byte.conjunction.associativity |}
+      {| Semi.Group.associativity := Byte.conjunction.associativity |}
    ; Monoid.identity := Byte.conjunction.identity |}.
 
 Instance Byte_or_monoid
   : Monoid Byte.or Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Byte.disjunction.associativity |}
+      {| Semi.Group.associativity := Byte.disjunction.associativity |}
    ; Monoid.identity := Byte.disjunction.identity |}.
 
 Instance Byte_xor_monoid
   : Monoid Byte.xor Byte.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Byte.sejunction.associativity |}
+      {| Semi.Group.associativity := Byte.sejunction.associativity |}
    ; Monoid.identity := Byte.sejunction.identity |}.
 
 Instance Byte_and_commutative

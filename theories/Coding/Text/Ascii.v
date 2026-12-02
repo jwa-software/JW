@@ -3,7 +3,7 @@
  *)
 
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Unsigned.U8.
@@ -1240,5 +1240,5 @@ Existing Instance Ascii.String.Ascii_String_ordered.
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Ascii.String.concatenation.associativity |}
+      {| Semi.Group.associativity := Ascii.String.concatenation.associativity |}
    ; Monoid.identity := Ascii.String.concatenation.identity |}.

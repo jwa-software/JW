@@ -6,10 +6,10 @@ From JW Require Import Algebra.All.
 
 Definition algebra_all_delivers
   : forall (A : Type) (op : A -> A -> A) (e : A),
-      Semigroup op -> Monoid op e -> Commutative op -> Monoid.Abelian op e
+      Semi.Group op -> Monoid op e -> Commutative op -> Monoid.Abelian op e
       -> Cancellative op -> ~ Falsum -> Verum
   := fun (A : Type) (op : A -> A -> A) (e : A)
-      (_ : Semigroup op) (_ : Monoid op e) (_ : Commutative op) (_ : Monoid.Abelian op e)
+      (_ : Semi.Group op) (_ : Monoid op e) (_ : Commutative op) (_ : Monoid.Abelian op e)
       (_ : Cancellative op) (_ : ~ Falsum) . I.
 
 Definition algebra_all_delivers_magma
@@ -18,9 +18,9 @@ Definition algebra_all_delivers_magma
 
 Definition algebra_all_delivers_idempotent_semiring
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
-      Ring.Semi.Idempotent add zero mul one -> forall (x : A), add x x = x
+      Semi.Ring.Idempotent add zero mul one -> forall (x : A), add x x = x
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (_ : Ring.Semi.Idempotent add zero mul one) (x : A) .
+      (_ : Semi.Ring.Idempotent add zero mul one) (x : A) .
       Idempotent.idempotence x.
 
 Definition algebra_all_delivers_projections
@@ -33,11 +33,11 @@ Definition algebra_all_delivers_groups_and_rings
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A),
       Group add zero negate -> Group.Abelian add zero negate
-      -> Ring.Semi add zero mul one -> Ring add zero negate mul one -> Verum
+      -> Semi.Ring add zero mul one -> Ring add zero negate mul one -> Verum
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A)
       (_ : Group add zero negate) (_ : Group.Abelian add zero negate)
-      (_ : Ring.Semi add zero mul one) (_ : Ring add zero negate mul one) . I.
+      (_ : Semi.Ring add zero mul one) (_ : Ring add zero negate mul one) . I.
 
 Definition algebra_all_delivers_ring_projection
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -52,7 +52,7 @@ Definition algebra_all_delivers_ring_projection
 Definition algebra_all_delivers_monoid_associativity
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A) (y : A) (z : A),
       op (op x y) z = op x (op y z)
-  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) . Semigroup.associativity.
+  := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) . Semi.Group.associativity.
 
 Definition algebra_all_delivers_group_identity
   : forall (A : Type) (op : A -> A -> A) (e : A) (i : A -> A) (g : Group op e i) (x : A),
@@ -101,45 +101,45 @@ Definition algebra_all_delivers_ring_identity
 
 Definition algebra_all_delivers_semiring_commutativity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) (x : A) (y : A),
+      (s : Semi.Ring add zero mul one) (x : A) (y : A),
       add x y = add y x
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) .
+      (s : Semi.Ring add zero mul one) .
       Commutative.commutativity.
 
 Definition algebra_all_delivers_semiring_identity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) (x : A),
+      (s : Semi.Ring add zero mul one) (x : A),
       mul one x = x /\ mul x one = x
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) .
+      (s : Semi.Ring add zero mul one) .
       Monoid.identity.
 
 Definition algebra_all_delivers_semiring_distributivity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) (x : A) (y : A) (z : A),
+      (s : Semi.Ring add zero mul one) (x : A) (y : A) (z : A),
       mul x (add y z) = add (mul x y) (mul x z) /\ mul (add y z) x = add (mul y x) (mul z x)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) .
-      Ring.Semi.distributivity.
+      (s : Semi.Ring add zero mul one) .
+      Semi.Ring.distributivity.
 
 Definition algebra_all_delivers_semigroup_reassociation
-  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (w : A) (x : A) (y : A) (z : A),
+  : forall (A : Type) (op : A -> A -> A) (s : Semi.Group op) (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op w (op (op x y) z)
-  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) . Semigroup.reassociation.
+  := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) . Semi.Group.reassociation.
 
 Definition algebra_all_delivers_commutative_left_commutativity
-  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
+  : forall (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op)
       (x : A) (y : A) (z : A),
       op x (op y z) = op y (op x z)
-  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
+  := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op) .
       Commutative.left.commutativity.
 
 Definition algebra_all_delivers_commutative_right_commutativity
-  : forall (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op)
+  : forall (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op)
       (x : A) (y : A) (z : A),
       op (op x y) z = op (op x z) y
-  := fun (A : Type) (op : A -> A -> A) (s : Semigroup op) (c : Commutative op) .
+  := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) (c : Commutative op) .
       Commutative.right.commutativity.
 
 Definition algebra_all_delivers_commutative_interchange
@@ -304,11 +304,11 @@ Definition algebra_all_delivers_abelian_group_abelian_monoid
 
 Definition algebra_all_delivers_semiring_expansion
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) (w : A) (x : A) (y : A) (z : A),
+      (s : Semi.Ring add zero mul one) (w : A) (x : A) (y : A) (z : A),
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (s : Ring.Semi add zero mul one) .
-      Ring.Semi.expansion.
+      (s : Semi.Ring add zero mul one) .
+      Semi.Ring.expansion.
 
 Definition algebra_all_delivers_idempotent_idempotence
   : forall (A : Type) (op : A -> A -> A) (i : Idempotent op) (x : A), op x x = x
@@ -318,20 +318,20 @@ Definition algebra_all_delivers_semiring_homomorphism_projections
   : forall (A : Type) (B : Type)
       (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B),
-      Ring.Semi.Homomorphism add zero mul one add' zero' mul' one' f
+      Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f
       -> ((forall (x : A) (y : A), f (add x y) = add' (f x) (f y)) /\ f zero = zero')
          /\ ((forall (x : A) (y : A), f (mul x y) = mul' (f x) (f y)) /\ f one = one')
   := fun (A : Type) (B : Type)
       (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B) (f : A -> B)
-      (h : Ring.Semi.Homomorphism add zero mul one add' zero' mul' one' f) .
-      conjoin Ring.Semi.Homomorphism.additivity, Ring.Semi.Homomorphism.multiplicativity.
+      (h : Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f) .
+      conjoin Semi.Ring.Homomorphism.additivity, Semi.Ring.Homomorphism.multiplicativity.
 
 Definition algebra_all_delivers_semiring_homomorphism_identity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
-      Ring.Semi.Homomorphism add zero mul one add zero mul one (fun (x : A) . x)
+      Semi.Ring.Homomorphism add zero mul one add zero mul one (fun (x : A) . x)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A) .
-      Ring.Semi.Homomorphism.identity.
+      Semi.Ring.Homomorphism.identity.
 
 Definition algebra_all_delivers_semiring_homomorphism_composition
   : forall (A : Type) (B : Type) (C : Type)
@@ -339,31 +339,45 @@ Definition algebra_all_delivers_semiring_homomorphism_composition
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
       (add'' : C -> C -> C) (zero'' : C) (mul'' : C -> C -> C) (one'' : C)
       (f : A -> B) (g : B -> C),
-      Ring.Semi.Homomorphism add zero mul one add' zero' mul' one' f
-      -> Ring.Semi.Homomorphism add' zero' mul' one' add'' zero'' mul'' one'' g
-      -> Ring.Semi.Homomorphism add zero mul one add'' zero'' mul'' one'' (fun (x : A) . g (f x))
+      Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f
+      -> Semi.Ring.Homomorphism add' zero' mul' one' add'' zero'' mul'' one'' g
+      -> Semi.Ring.Homomorphism add zero mul one add'' zero'' mul'' one'' (fun (x : A) . g (f x))
   := fun (A : Type) (B : Type) (C : Type)
       (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
       (add'' : C -> C -> C) (zero'' : C) (mul'' : C -> C -> C) (one'' : C)
       (f : A -> B) (g : B -> C) .
-      Ring.Semi.Homomorphism.composition.
+      Semi.Ring.Homomorphism.composition.
 
-Definition algebra_all_delivers_semiring_positive_semiring
+Definition algebra_all_delivers_semiring_conical_semiring
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
-      Ring.Semi.Positive add zero mul one -> Ring.Semi add zero mul one
+      Semi.Ring.Conical add zero mul one -> Semi.Ring add zero mul one
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (p : Ring.Semi.Positive add zero mul one) .
-      Ring.Semi.Positive.semiring.
+      (c : Semi.Ring.Conical add zero mul one) .
+      Semi.Ring.Conical.semiring.
 
-Definition algebra_all_delivers_semiring_positive_projections
+Definition algebra_all_delivers_semiring_conical_conicality
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
-      Ring.Semi.Positive add zero mul one
-      -> (forall (x : A) (y : A), add x y = zero -> x = zero /\ y = zero)
-         /\ (forall (x : A) (y : A), mul x y = zero -> x = zero \/ y = zero)
+      Semi.Ring.Conical add zero mul one
+      -> forall (x : A) (y : A), add x y = zero -> x = zero /\ y = zero
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
-      (p : Ring.Semi.Positive add zero mul one) .
-      conjoin Ring.Semi.Positive.conicality, Ring.Semi.Positive.integrality.
+      (c : Semi.Ring.Conical add zero mul one) .
+      Semi.Ring.Conical.conicality.
+
+Definition algebra_all_delivers_semiring_integral_semiring
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Semi.Ring.Integral add zero mul one -> Semi.Ring add zero mul one
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (i : Semi.Ring.Integral add zero mul one) .
+      Semi.Ring.Integral.semiring.
+
+Definition algebra_all_delivers_semiring_integral_integrality
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Semi.Ring.Integral add zero mul one
+      -> forall (x : A) (y : A), mul x y = zero -> x = zero \/ y = zero
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (i : Semi.Ring.Integral add zero mul one) .
+      Semi.Ring.Integral.integrality.
 
 Definition algebra_all_delivers_ring_semiring
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -372,7 +386,7 @@ Definition algebra_all_delivers_ring_semiring
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
-      Ring.Semi.expansion.
+      Semi.Ring.expansion.
 
 Definition algebra_all_delivers_ring_annihilation
   : forall (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
@@ -447,3 +461,38 @@ Definition algebra_all_delivers_ring_negation_specification_right
   := fun (A : Type) (add : A -> A -> A) (zero : A) (negate : A -> A)
       (mul : A -> A -> A) (one : A) (r : Ring add zero negate mul one) .
       Ring.negation.specification.right.
+
+Definition algebra_all_delivers_tropical_semiring
+  : forall (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A),
+      Semi.Group min -> Commutative min -> Monoid.Abelian plus zero
+      -> (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
+      -> Semi.Ring (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
+           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
+  := fun (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A)
+      (s : Semi.Group min) (c : Commutative min) (m : Monoid.Abelian plus zero)
+      (d : forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c)) .
+      Tropical_Semi_Ring_semiring d.
+
+Definition algebra_all_delivers_tropical_idempotent_semiring
+  : forall (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A),
+      Semi.Group min -> Commutative min -> Idempotent min -> Monoid.Abelian plus zero
+      -> (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
+      -> Semi.Ring.Idempotent (Tropical.Semi.Ring.add min) Tropical.Semi.Ring.Infinity
+           (Tropical.Semi.Ring.mul plus) (Tropical.Semi.Ring.Finite zero)
+  := fun (A : Type) (min : A -> A -> A) (plus : A -> A -> A) (zero : A)
+      (s : Semi.Group min) (c : Commutative min) (i : Idempotent min)
+      (m : Monoid.Abelian plus zero)
+      (d : forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c)) .
+      Tropical_Semi_Ring_idempotent_semiring d.
+
+Definition algebra_all_delivers_tropical_addition_conicality
+  : forall (A : Type) (min : A -> A -> A) (x : Tropical.Semi.Ring A) (y : Tropical.Semi.Ring A),
+      Tropical.Semi.Ring.add min x y = Tropical.Semi.Ring.Infinity
+      -> x = Tropical.Semi.Ring.Infinity /\ y = Tropical.Semi.Ring.Infinity
+  := fun (A : Type) (min : A -> A -> A) . Tropical.Semi.Ring.addition.conicality.
+
+Definition algebra_all_delivers_tropical_multiplication_integrality
+  : forall (A : Type) (plus : A -> A -> A) (x : Tropical.Semi.Ring A) (y : Tropical.Semi.Ring A),
+      Tropical.Semi.Ring.mul plus x y = Tropical.Semi.Ring.Infinity
+      -> x = Tropical.Semi.Ring.Infinity \/ y = Tropical.Semi.Ring.Infinity
+  := fun (A : Type) (plus : A -> A -> A) . Tropical.Semi.Ring.multiplication.integrality.

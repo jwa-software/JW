@@ -4,14 +4,14 @@
 
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 
 Module Monoid. (* Monoid *)
 
 Class T {A : Type} (op : A -> A -> A) (identity : A) : Prop :=
   { semigroup
-    :: Semigroup op
+    :: Semi.Group op
   ; identity
     : forall (x : A), op identity x = x /\ op x identity = x }.
 
@@ -107,7 +107,7 @@ Theorem agreement
 Proof.
   intros A op e M x y z l r.
   match (identity &y) with | _ i end.
-  leibniz <- &i, <- &r, <- (Semigroup.associativity &y &x &z), &l in |- *.
+  leibniz <- &i, <- &r, <- (Semi.Group.associativity &y &x &z), &l in |- *.
   match (identity &z) with | k _ end.
   ipso &k.
 Qed.

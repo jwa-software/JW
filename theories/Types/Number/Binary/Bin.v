@@ -5,7 +5,7 @@
 From JW Require Import Algebra.Cancellative.
 From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induced.
@@ -1688,8 +1688,8 @@ Instance Bin_ordered
    ; Ordered.antisymmetry  := Bin.comparison.antisymmetry |}.
 
 Instance Bin_add_semigroup
-  : Semigroup Bin.add :=
-  {| Semigroup.associativity := Bin.addition.associativity |}.
+  : Semi.Group Bin.add :=
+  {| Semi.Group.associativity := Bin.addition.associativity |}.
 
 Instance Bin_add_cancellative
   : Cancellative Bin.add :=
@@ -1702,7 +1702,7 @@ Instance Bin_mul_cancellative
 Instance Bin_mul_monoid
   : Monoid Bin.mul Bin.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Bin.multiplication.associativity |}
+      {| Semi.Group.associativity := Bin.multiplication.associativity |}
    ; Monoid.identity := Bin.multiplication.identity |}.
 
 Instance Bin_add_commutative
@@ -1714,13 +1714,13 @@ Instance Bin_mul_commutative
   {| Commutative.commutativity := Bin.multiplication.commutativity |}.
 
 Instance Bin_min_semigroup
-  : Semigroup Bin.min :=
-  {| Semigroup.associativity := Ordered.minimum.associativity |}.
+  : Semi.Group Bin.min :=
+  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
 
 Instance Bin_max_monoid
   : Monoid Bin.max Bin.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Ordered.maximum.associativity |}
+      {| Semi.Group.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Bin.comparison.maximum.identity |}.
 
 Instance Bin_min_commutative

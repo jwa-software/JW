@@ -7,7 +7,7 @@ From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Group.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semigroup.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
@@ -2119,7 +2119,7 @@ Instance SignedBin_ordered
 Instance SignedBin_add_monoid
   : Monoid SignedBin.add SignedBin.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := SignedBin.addition.associativity |}
+      {| Semi.Group.associativity := SignedBin.addition.associativity |}
    ; Monoid.identity := SignedBin.addition.identity |}.
 
 Instance SignedBin_add_commutative : Commutative SignedBin.add :=
@@ -2141,7 +2141,7 @@ Instance SignedBin_add_abelian_group
 Instance SignedBin_mul_monoid
   : Monoid SignedBin.mul Bin.One :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := SignedBin.multiplication.associativity |}
+      {| Semi.Group.associativity := SignedBin.multiplication.associativity |}
    ; Monoid.identity := SignedBin.multiplication.identity |}.
 
 Instance SignedBin_mul_commutative : Commutative SignedBin.mul :=
