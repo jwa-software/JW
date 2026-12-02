@@ -20,8 +20,6 @@ From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
 From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Number.Binary.Bin.
-From JW Require Export Types.Number.Binary.Bin0.
-From JW Require Export Types.Number.Binary.SignedBin.
 From JW Require Export Types.Number.Integer.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.

@@ -328,7 +328,7 @@ Definition coding_all_delivers_json
         Json.Array
           (Json.Null
             :: Json.Boolean true
-            :: Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed
+            :: Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed
             :: Json.String "b"%utf8
             :: [])%list)%prod
         :: [])%list.
@@ -337,7 +337,7 @@ Definition coding_all_delivers_json_induction
   : forall (P : Json -> Prop),
       P Json.Null ->
       (forall (b : Bool), P (Json.Boolean b)) ->
-      (forall (mantissa : SignedBin) (exponent : SignedBin),
+      (forall (mantissa : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number mantissa exponent)) ->
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
@@ -369,7 +369,7 @@ Definition coding_all_delivers_json_classification_boolean_specification
 Definition coding_all_delivers_json_classification_number_specification
   : forall (j : Json),
       Json.is_number j = true
-      <-> forsome (mantissa : SignedBin) (exponent : SignedBin),
+      <-> forsome (mantissa : Bin.Signed) (exponent : Bin.Signed),
             j = Json.Number mantissa exponent
   := Json.classification.number.specification.
 
@@ -395,14 +395,14 @@ Definition coding_all_delivers_json_boolean_specification
   := Json.boolean.specification.
 
 Definition coding_all_delivers_json_number_injectivity
-  : forall (mantissa1 : SignedBin) (exponent1 : SignedBin)
-      (mantissa2 : SignedBin) (exponent2 : SignedBin),
+  : forall (mantissa1 : Bin.Signed) (exponent1 : Bin.Signed)
+      (mantissa2 : Bin.Signed) (exponent2 : Bin.Signed),
       Json.Number mantissa1 exponent1 = Json.Number mantissa2 exponent2 ->
       mantissa1 = mantissa2 /\ exponent1 = exponent2
   := @Json.number.injectivity.
 
 Definition coding_all_delivers_json_number_specification
-  : forall (j : Json) (mantissa : SignedBin) (exponent : SignedBin),
+  : forall (j : Json) (mantissa : Bin.Signed) (exponent : Bin.Signed),
       Json.number j = Some (mantissa, exponent)%prod <-> j = Json.Number mantissa exponent
   := Json.number.specification.
 
@@ -522,7 +522,7 @@ Definition coding_all_delivers_json_is_boolean_of_null
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_is_number_of_a_number
-  : Json.is_number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed) = true
+  : Json.is_number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed) = true
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_is_number_of_a_string
@@ -562,8 +562,8 @@ Definition coding_all_delivers_json_boolean_of_null
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_number_of_a_number
-  : Json.number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
-    = Some (SignedBin.Positive 15%b_decimal, (- 1%b0_decimal)%b_signed)%prod
+  : Json.number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed)
+    = Some (Bin.Signed.Positive 15%nat_fast_decimal, (- 1%nat0_fast_decimal)%b_signed)%prod
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_string_of_a_string
@@ -603,8 +603,8 @@ Definition coding_all_computes_json_equal_of_two_kinds
 
 Definition coding_all_computes_json_equal_of_two_forms_of_a_number
   : Comparable.equal_to
-      (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
-      (Json.Number 150%b_decimal (- 2%b0_decimal)%b_signed)
+      (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed)
+      (Json.Number 150%nat_fast_decimal (- 2%nat0_fast_decimal)%b_signed)
     = false
   := Identity.reflexivity _.
 
@@ -622,7 +622,7 @@ Definition coding_all_computes_json_equal_in_a_list
   := Identity.reflexivity _.
 
 Definition coding_all_computes_utf8_string_convert_from_dec
-  : Utf8.String.convert.from.dec (Bin.convert.into.dec 1111%b) = "15"%utf8
+  : Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec 1111%nat_fast) = "15"%utf8
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_convert_into_utf8_string
@@ -632,8 +632,8 @@ Definition coding_all_computes_json_convert_into_utf8_string
 Definition coding_all_computes_json_convert_into_utf8_string_of_numbers
   : Json.convert.into.utf8_string
       (Json.Array
-        (Json.Number 42%b_decimal 0%b_signed
-          :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+        (Json.Number 42%nat_fast_decimal 0%b_signed
+          :: Json.Number (- 7%nat0_fast_decimal)%b_signed 3%nat_fast_decimal
           :: Json.Number 0%b_signed 0%b_signed
           :: [])%list)
     = "[42,-7e3,0]"%utf8
@@ -678,17 +678,17 @@ Definition coding_all_delivers_json_reading_digits_inversion
   := Json.reading.digits.inversion.
 
 Definition coding_all_delivers_json_reading_integer_inversion
-  : forall (p : Bin) (l : List Utf8),
+  : forall (p : Nat.Fast) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
-      Json.read_integer (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Bin.convert.into.dec p)) ++ l)%list
-      = Result.Ok (Bin.convert.into.dec p, l)%prod
+      Json.read_integer (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ l)%list
+      = Result.Ok (Nat.Fast.convert.into.dec p, l)%prod
   := Json.reading.integer.inversion.
 
 Definition coding_all_delivers_json_reading_number_inversion
-  : forall (m : SignedBin) (x : SignedBin) (l : List Utf8),
+  : forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_fraction l = Result.Ok (None, l)%prod ->
-      Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      Json.read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
       Json.read_number (Utf8.String.convert.into.list (Json.convert.into.utf8_string (Json.Number m x)) ++ l)%list
       = Result.Ok ((m, x), l)%prod
   := Json.reading.number.inversion.
@@ -757,7 +757,7 @@ Definition coding_all_delivers_json_reading_fraction_consumption
   := Json.reading.fraction.consumption.
 
 Definition coding_all_delivers_json_reading_number_consumption
-  : forall (l : List Utf8) (n : SignedBin * SignedBin) (r : List Utf8),
+  : forall (l : List Utf8) (n : Bin.Signed * Bin.Signed) (r : List Utf8),
       Json.read_number l = Result.Ok (n, r)%prod ->
       forsome (p : List Utf8), l = (p ++ r)%list
   := Json.reading.number.consumption.
@@ -797,7 +797,7 @@ Definition coding_all_delivers_json_reading_value_inversion
   : forall (v : Json) (f : Nat) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       Json.read_fraction l = Result.Ok (None, l)%prod ->
-      Json.read_exponent l = Result.Ok (SignedBin.Zero, l)%prod ->
+      Json.read_exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
       Json.read_value_with_fuel (Json.fuel_for f (Utf8.String.convert.into.list (Json.convert.into.utf8_string v) ++ l)%list)
         (Utf8.String.convert.into.list (Json.convert.into.utf8_string v) ++ l)%list
       = Result.Ok (v, l)%prod
@@ -869,7 +869,7 @@ Definition coding_all_delivers_json_conversion_utf8_string_inexhaustibility
 Definition coding_all_computes_json_read_number_of_a_fraction
   : Json.read_number (Utf8.String.convert.into.list "-1.50e3,"%utf8)
     = Result.Ok
-        (((- 10010110%b0)%b_signed, 1%b_signed),
+        (((- 10010110%nat0_fast)%b_signed, 1%b_signed),
           (Utf8.String.convert.into.list ","%utf8))%prod
   := Identity.reflexivity _.
 
@@ -891,7 +891,7 @@ Definition coding_all_computes_json_read_string_of_escapes
 Definition coding_all_computes_json_read_string_of_a_surrogate_pair
   : Result.convert.into.option (Json.read_string (Utf8.String.convert.into.list ("""\uD83D" ++ "\uDE00""")%utf8))
     = Option.map (fun (c : Utf8) . (Utf8.String.convert.from.list (c :: [])%list, []%list)%prod)
-        (Utf8.convert.from.code (U32.convert.from.b0 11111011000000000%b0))
+        (Utf8.convert.from.code (U32.convert.from.nat0.fast 11111011000000000%nat0_fast))
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_read_string_of_a_lone_surrogate
@@ -939,11 +939,11 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_numbers
   : Json.convert.from.utf8_string "[42,-7e3,0,-1.5E+3,2.50]"%utf8
     = Result.Ok
         (Json.Array
-          (Json.Number 42%b_decimal 0%b_signed
-            :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+          (Json.Number 42%nat_fast_decimal 0%b_signed
+            :: Json.Number (- 7%nat0_fast_decimal)%b_signed 3%nat_fast_decimal
             :: Json.Number 0%b_signed 0%b_signed
-            :: Json.Number (- 15%b0_decimal)%b_signed 2%b_decimal
-            :: Json.Number 250%b_decimal (- 2%b0_decimal)%b_signed
+            :: Json.Number (- 15%nat0_fast_decimal)%b_signed 2%nat_fast_decimal
+            :: Json.Number 250%nat_fast_decimal (- 2%nat0_fast_decimal)%b_signed
             :: [])%list)
   := Identity.reflexivity _.
 
@@ -966,7 +966,7 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_nested_arrays
   : Json.convert.from.utf8_string "[[[1]],[]]"%utf8
     = Result.Ok
         (Json.Array
-          (Json.Array (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list :: [])%list
+          (Json.Array (Json.Array (Json.Number 1%nat_fast_decimal 0%b_signed :: [])%list :: [])%list
             :: Json.Array []%list
             :: [])%list)
   := Identity.reflexivity _.
@@ -1059,7 +1059,7 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_a_raw_control_ch
 Definition coding_all_computes_json_read_value
   : Json.read_value (Utf8.String.convert.into.list "[1] x"%utf8)
     = Result.Ok
-        (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list,
+        (Json.Array (Json.Number 1%nat_fast_decimal 0%b_signed :: [])%list,
           Utf8.String.convert.into.list " x"%utf8)%prod
   := Identity.reflexivity _.
 

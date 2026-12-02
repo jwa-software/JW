@@ -7,8 +7,8 @@ From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Binary.Bin0.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
@@ -35,18 +35,21 @@ Inductive T : Type :=
 Abbreviation Month := T.
 
 (* A month's place is written in decimal. *)
-Local Open Scope jw_bin_decimal_scope.
+Local Open Scope jw_nat_fast_decimal_scope.
 
-(* [Bin] *)
-Definition months_in_year : Bin := 12.
+(* [Nat.Fast] *)
+Definition months_in_year : Nat.Fast := 12.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module nat. (* convert.into.nat *)
+
 (* The month's place in the year, [January] being 1. *)
-(* [Month -> Bin] *)
-Definition b := fun (m : Month) .
+(* convert.into.nat.fast *)
+(* [Month -> Nat.Fast] *)
+Definition fast := fun (m : Month) .
   match m with
   | January   =>  1
   | February  =>  2
@@ -62,31 +65,41 @@ Definition b := fun (m : Month) .
   | December  => 12
   end.
 
+End nat. (* convert.into.nat *)
+
+Module nat0. (* convert.into.nat0 *)
+
 (* The month's place in the year counted from 0, [January] being 0. *)
-(* [Month -> Bin0] *)
-Definition b0 := fun (m : Month) .
+(* convert.into.nat0.fast *)
+(* [Month -> Nat0.Fast] *)
+Definition fast := fun (m : Month) .
   match m with
-  | January   => Bin0.Zero
-  | February  => Bin0.Positive  1
-  | March     => Bin0.Positive  2
-  | April     => Bin0.Positive  3
-  | May       => Bin0.Positive  4
-  | June      => Bin0.Positive  5
-  | July      => Bin0.Positive  6
-  | August    => Bin0.Positive  7
-  | September => Bin0.Positive  8
-  | October   => Bin0.Positive  9
-  | November  => Bin0.Positive 10
-  | December  => Bin0.Positive 11
+  | January   => Nat0.Fast.Zero
+  | February  => Nat0.Fast.Positive  1
+  | March     => Nat0.Fast.Positive  2
+  | April     => Nat0.Fast.Positive  3
+  | May       => Nat0.Fast.Positive  4
+  | June      => Nat0.Fast.Positive  5
+  | July      => Nat0.Fast.Positive  6
+  | August    => Nat0.Fast.Positive  7
+  | September => Nat0.Fast.Positive  8
+  | October   => Nat0.Fast.Positive  9
+  | November  => Nat0.Fast.Positive 10
+  | December  => Nat0.Fast.Positive 11
   end.
+
+End nat0. (* convert.into.nat0 *)
 
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module nat. (* convert.from.nat *)
+
 (* The month at a place in the year, [None] past 12. *)
-(* [Bin -> Option Month] *)
-Definition b := fun (n : Bin) .
+(* convert.from.nat.fast *)
+(* [Nat.Fast -> Option Month] *)
+Definition fast := fun (n : Nat.Fast) .
   match n with
   |  1 => Some January
   |  2 => Some February
@@ -103,24 +116,31 @@ Definition b := fun (n : Bin) .
   | _  => None
   end.
 
+End nat. (* convert.from.nat *)
+
+Module nat0. (* convert.from.nat0 *)
+
 (* The month at a place in the year counted from 0, [None] past 11. *)
-(* [Bin0 -> Option Month] *)
-Definition b0 := fun (k : Bin0) .
+(* convert.from.nat0.fast *)
+(* [Nat0.Fast -> Option Month] *)
+Definition fast := fun (k : Nat0.Fast) .
   match k with
-  | Bin0.Zero        => Some January
-  | Bin0.Positive  1 => Some February
-  | Bin0.Positive  2 => Some March
-  | Bin0.Positive  3 => Some April
-  | Bin0.Positive  4 => Some May
-  | Bin0.Positive  5 => Some June
-  | Bin0.Positive  6 => Some July
-  | Bin0.Positive  7 => Some August
-  | Bin0.Positive  8 => Some September
-  | Bin0.Positive  9 => Some October
-  | Bin0.Positive 10 => Some November
-  | Bin0.Positive 11 => Some December
-  | Bin0.Positive  _ => None
+  | Nat0.Fast.Zero        => Some January
+  | Nat0.Fast.Positive  1 => Some February
+  | Nat0.Fast.Positive  2 => Some March
+  | Nat0.Fast.Positive  3 => Some April
+  | Nat0.Fast.Positive  4 => Some May
+  | Nat0.Fast.Positive  5 => Some June
+  | Nat0.Fast.Positive  6 => Some July
+  | Nat0.Fast.Positive  7 => Some August
+  | Nat0.Fast.Positive  8 => Some September
+  | Nat0.Fast.Positive  9 => Some October
+  | Nat0.Fast.Positive 10 => Some November
+  | Nat0.Fast.Positive 11 => Some December
+  | Nat0.Fast.Positive  _ => None
   end.
+
+End nat0. (* convert.from.nat0 *)
 
 End from. (* convert.from *)
 
@@ -165,7 +185,7 @@ Definition prev := fun (m : Month) .
 (* The order of the year, read off the months' places. *)
 (* [Month -> Month -> Comparison] *)
 Definition compare := fun (m1 : Month) (m2 : Month) .
-  Bin.compare (convert.into.b m1) (convert.into.b m2).
+  Nat.Fast.compare (convert.into.nat.fast m1) (convert.into.nat.fast m2).
 
 (* [Month -> Month -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -190,14 +210,14 @@ Abbreviation max := (Ordered.max compare).
 
 (* [Month -> Month -> Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .
-  (convert.into.b m1 < convert.into.b m2)%b.
+  (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.
 
 Module conversion. (* conversion *)
 
 Module bin. (* conversion.bin *)
 
 (* conversion.bin.retraction *)
-Theorem retraction : forall (m : Month), convert.from.b (convert.into.b m) = Some m.
+Theorem retraction : forall (m : Month), convert.from.nat.fast (convert.into.nat.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -206,12 +226,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [n] that [convert.from.b] does not map to a month is refused within
+(* Every [n] that [convert.from.nat.fast] does not map to a month is refused within
  * four bits, so the case analysis on [n] ends there.
  *)
 (* conversion.bin.specification *)
 Theorem specification
-  : forall (n : Bin) (m : Month), convert.from.b n = Some m <-> convert.into.b m = n.
+  : forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m <-> convert.into.nat.fast m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -309,10 +329,10 @@ Qed.
 
 (* conversion.bin.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month}, convert.into.b m1 = convert.into.b m2 -> m1 = m2.
+  : forall {m1 : Month} {m2 : Month}, convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru convert.from.b, &e |- f.
+  congru convert.from.nat.fast, &e |- f.
   leibniz (conversion.bin.retraction &m1), (conversion.bin.retraction &m2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -322,7 +342,7 @@ End bin. (* conversion.bin *)
 Module bin0. (* conversion.bin0 *)
 
 (* conversion.bin0.retraction *)
-Theorem retraction : forall (m : Month), convert.from.b0 (convert.into.b0 m) = Some m.
+Theorem retraction : forall (m : Month), convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -331,12 +351,12 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-(* Every [k] that [convert.from.b0] does not map to a month is refused within
+(* Every [k] that [convert.from.nat0.fast] does not map to a month is refused within
  * four bits, so the case analysis on [k] ends there.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (m : Month), convert.from.b0 k = Some m <-> convert.into.b0 m = k.
+  : forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m <-> convert.into.nat0.fast m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -432,10 +452,10 @@ Qed.
 
 (* conversion.bin0.injectivity *)
 Theorem injectivity
-  : forall {m1 : Month} {m2 : Month}, convert.into.b0 m1 = convert.into.b0 m2 -> m1 = m2.
+  : forall {m1 : Month} {m2 : Month}, convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru convert.from.b0, &e |- f.
+  congru convert.from.nat0.fast, &e |- f.
   leibniz (conversion.bin0.retraction &m1), (conversion.bin0.retraction &m2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
@@ -487,7 +507,7 @@ Theorem transitivity
 Proof.
   intros m1 m2 m3 h1 h2.
   simpl LessThan in &h1, &h2 |- *.
-  ipso (Bin.order.strict.transitivity &h1 &h2).
+  ipso (Nat.Fast.order.strict.transitivity &h1 &h2).
 Qed.
 
 End strict. (* order.strict *)
@@ -504,7 +524,7 @@ Theorem specification
 Proof.
   intros m1 m2.
   simpl compare, LessThan in |- *.
-  let proof s := Bin.comparison.specification (convert.into.b &m1) (convert.into.b &m2).
+  let proof s := Nat.Fast.comparison.specification (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
@@ -512,7 +532,7 @@ Proof.
     + intro c.
       ipso (conversion.bin.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru convert.into.b, &e)).
+      ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -521,7 +541,7 @@ Theorem antisymmetry
 Proof.
   intros m1 m2.
   simpl compare in |- *.
-  ipso (Bin.comparison.antisymmetry (convert.into.b &m1) (convert.into.b &m2)).
+  ipso (Nat.Fast.comparison.antisymmetry (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
 Qed.
 
 End comparison. (* comparison *)

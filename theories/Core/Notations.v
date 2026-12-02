@@ -194,22 +194,17 @@ Declare Scope jw_integer_scope.
 Delimit Scope jw_integer_scope with z.
 Declare Scope jw_rational_scope.
 Delimit Scope jw_rational_scope with q.
-Declare Scope jw_bin_scope.
-Delimit Scope jw_bin_scope with b.
-Declare Scope jw_bin0_scope.
-Delimit Scope jw_bin0_scope with b0.
-Declare Scope jw_bin_decimal_scope.
-Delimit Scope jw_bin_decimal_scope with b_decimal.
-Declare Scope jw_bin0_decimal_scope.
-Delimit Scope jw_bin0_decimal_scope with b0_decimal.
+Declare Scope jw_nat_fast_scope.
+Delimit Scope jw_nat_fast_scope with nat_fast.
+Declare Scope jw_nat0_fast_scope.
+Delimit Scope jw_nat0_fast_scope with nat0_fast.
+Declare Scope jw_nat_fast_decimal_scope.
+Delimit Scope jw_nat_fast_decimal_scope with nat_fast_decimal.
+Declare Scope jw_nat0_fast_decimal_scope.
+Delimit Scope jw_nat0_fast_decimal_scope with nat0_fast_decimal.
 
-(* [b] is the shortest key in the tree and it goes to the type whose literals
-  cover the most ground: [SignedBin] reads both [1011%b_signed] and [(-1011)%b_signed],
-  where [Bin0] could never spell the second. A key is worth its
-  brevity when literals are written under it, not when the type is named
-  briefly. *)
-Declare Scope jw_signed_bin_scope.
-Delimit Scope jw_signed_bin_scope with b_signed.
+Declare Scope jw_bin_signed_scope.
+Delimit Scope jw_bin_signed_scope with b_signed.
 
 (* The order of [Date], delimited but not opened, so that its [<] and the
   numbers' [<] can share a file: [(x1 < x2)%date]. *)

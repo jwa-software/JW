@@ -21,35 +21,35 @@ let int_of_nat0 = function
 (* The binary numbers carry their bits, lowest outermost. *)
 let rec bin k =
   if k = 1
-  then Bin.Unity
+  then Nat.Fast.Unity
   else if k mod 2 = 0
-  then Bin.AppendZero (bin (k / 2))
-  else Bin.AppendOne (bin (k / 2))
+  then Nat.Fast.AppendZero (bin (k / 2))
+  else Nat.Fast.AppendOne (bin (k / 2))
 ;;
 
 let rec int_of_bin = function
-  | Bin.Unity -> 1
-  | Bin.AppendZero b -> 2 * int_of_bin b
-  | Bin.AppendOne b -> (2 * int_of_bin b) + 1
+  | Nat.Fast.Unity -> 1
+  | Nat.Fast.AppendZero b -> 2 * int_of_bin b
+  | Nat.Fast.AppendOne b -> (2 * int_of_bin b) + 1
 ;;
 
 let int_of_bin0 = function
-  | Bin0.Zero -> 0
-  | Bin0.Positive p -> int_of_bin p
+  | Nat0.Fast.Zero -> 0
+  | Nat0.Fast.Positive p -> int_of_bin p
 ;;
 
 let signed_bin k =
   if k = 0
-  then SignedBin.Zero
+  then Bin.Signed.Zero
   else if k > 0
-  then SignedBin.Positive (bin k)
-  else SignedBin.Negative (bin (-k))
+  then Bin.Signed.Positive (bin k)
+  else Bin.Signed.Negative (bin (-k))
 ;;
 
 let int_of_signed_bin = function
-  | SignedBin.Zero -> 0
-  | SignedBin.Positive p -> int_of_bin p
-  | SignedBin.Negative p -> -int_of_bin p
+  | Bin.Signed.Zero -> 0
+  | Bin.Signed.Positive p -> int_of_bin p
+  | Bin.Signed.Negative p -> -int_of_bin p
 ;;
 
 (* A flag and an [I8] result, as OCaml integers. *)
@@ -60,12 +60,15 @@ let i8_flagged (flag, x) =
 let i8 k = I8.Coq_convert.Coq_from.b_signed (signed_bin k)
 
 (* A carry or borrow and a [U8] result, as OCaml integers. *)
-let u8_flagged (flag, x) = flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.b0 x)
+let u8_flagged (flag, x) =
+  flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.Coq_nat0.fast x)
+;;
+
 let u8 k = U8.Coq_convert.Coq_from.b_signed (signed_bin k)
 
-(* [2^n - 1] and [2^n] as [Bin] values, for numbers past OCaml's [int]. *)
-let rec ones n = if n = 1 then Bin.Unity else Bin.AppendOne (ones (n - 1))
-let rec power2 n = if n = 0 then Bin.Unity else Bin.AppendZero (power2 (n - 1))
+(* [2^n - 1] and [2^n] as [Nat.Fast] values, for numbers past OCaml's [int]. *)
+let rec ones n = if n = 1 then Nat.Fast.Unity else Nat.Fast.AppendOne (ones (n - 1))
+let rec power2 n = if n = 0 then Nat.Fast.Unity else Nat.Fast.AppendZero (power2 (n - 1))
 let date y m d = Date.make (bin y) m (bin d)
 
 let day_number y m d =
@@ -74,7 +77,7 @@ let day_number y m d =
   | None -> -1
 ;;
 
-let bin0 k = if k = 0 then Bin0.Zero else Bin0.Positive (bin k)
+let bin0 k = if k = 0 then Nat0.Fast.Zero else Nat0.Fast.Positive (bin k)
 
 (* A date as its year, month and day, the proof having been erased. *)
 let calendar x = int_of_bin (Date.year x), Date.month x, int_of_bin (Date.day x)
@@ -530,22 +533,23 @@ let () =
     (i8_flagged (I8.mul_with_overflow (i8 (-16)) (i8 8)) = (false, -128));
   (let flag, sum =
      I64.add_with_overflow
-       (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive (ones 63)))
-       (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Bin.Unity))
+       (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive (ones 63)))
+       (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive Nat.Fast.Unity))
    in
    check
      "I64.add_with_overflow 9223372036854775807 1"
      (flag = Bit.One
-      && I64.Coq_convert.Coq_into.b_signed sum = SignedBin.Negative (power2 63)));
+      && I64.Coq_convert.Coq_into.b_signed sum = Bin.Signed.Negative (power2 63)));
   let flag, sum =
     I64.add_with_overflow
-      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive (Bin.AppendZero (ones 62))))
-      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Bin.Unity))
+      (I64.Coq_convert.Coq_from.b_signed
+         (Bin.Signed.Positive (Nat.Fast.AppendZero (ones 62))))
+      (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive Nat.Fast.Unity))
   in
   check
     "I64.add_with_overflow 9223372036854775806 1"
     (flag = Bit.Zero
-     && I64.Coq_convert.Coq_into.b_signed sum = SignedBin.Positive (ones 63))
+     && I64.Coq_convert.Coq_into.b_signed sum = Bin.Signed.Positive (ones 63))
 ;;
 
 let json_value =

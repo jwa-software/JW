@@ -16,7 +16,7 @@ From JW Require Export Types.Collection.Map.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
 From JW Require Export Types.Former.Result.
-From JW Require Export Types.Number.Binary.SignedBin.
+From JW Require Export Types.Number.Binary.Bin.
 From JW Require Export Types.Number.Nat0.
 From JW Require Export Types.Typeclass.Comparable.
 
