@@ -156,11 +156,11 @@ Definition types_number_binary_all_delivers_large_gcd_computes
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_comparison
-  : Bin.compare (Bin.b1 Bin.One) (Bin.b0 Bin.One) = Comparison.Gt
+  : Bin.compare (Bin.b1 Bin.One) (Bin.b0 Bin.One) = Comparison.Greater
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_signed_bin_comparison
-  : SignedBin.compare (-1011)%b_signed 1011%b_signed = Comparison.Lt
+  : SignedBin.compare (-1011)%b_signed 1011%b_signed = Comparison.Less
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_maximum_computes

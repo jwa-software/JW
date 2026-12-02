@@ -567,7 +567,7 @@ Proof.
 Qed.
 
 Theorem tactic_all_delivers_modus_ponens_implicit
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> (m < n)%n.
+  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
 Proof.
   intros m n c.
   modus ponens Nat.comparison.strict.forward.specification, c as h.
@@ -575,7 +575,7 @@ Proof.
 Qed.
 
 Theorem tactic_all_delivers_modus_ponens_implicit_as_a_term
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> (m < n)%n.
+  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
 Proof.
   intros m n c.
   ipso (modus ponens Nat.comparison.strict.forward.specification, c).
@@ -900,7 +900,7 @@ Proof.
 Qed.
 
 Theorem tactic_all_delivers_modus_ponens_implicit_turnstile
-  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Lt -> (m < n)%n.
+  : forall (m : Nat) (n : Nat), Nat.compare m n = Comparison.Less -> (m < n)%n.
 Proof.
   intros m n c.
   modus ponens Nat.comparison.strict.forward.specification, c |- facto.

@@ -142,7 +142,7 @@ Definition coding_all_delivers_iso_week_date_tests
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition coding_all_delivers_month_eq_min_max
+Definition coding_all_delivers_month_equal_to_min_max
   : forall (m : Month) (n : Month),
       (Month.equal_to m n = true <-> m = n)
       /\ Month.min m n = Month.min n m /\ Month.max m n = Month.max n m
@@ -150,7 +150,7 @@ Definition coding_all_delivers_month_eq_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition coding_all_delivers_date_eq_min_max
+Definition coding_all_delivers_date_equal_to_min_max
   : forall (m : Date) (n : Date),
       (Date.equal_to m n = true <-> m = n)
       /\ Date.min m n = Date.min n m /\ Date.max m n = Date.max n m
@@ -158,7 +158,7 @@ Definition coding_all_delivers_date_eq_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition coding_all_delivers_weekday_eq_min_max
+Definition coding_all_delivers_weekday_equal_to_min_max
   : forall (m : Weekday) (n : Weekday),
       (Weekday.equal_to m n = true <-> m = n)
       /\ Weekday.min m n = Weekday.min n m /\ Weekday.max m n = Weekday.max n m
@@ -166,7 +166,7 @@ Definition coding_all_delivers_weekday_eq_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition coding_all_delivers_iso_week_date_eq_min_max
+Definition coding_all_delivers_iso_week_date_equal_to_min_max
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
       (IsoWeekDate.equal_to m n = true <-> m = n)
       /\ IsoWeekDate.min m n = IsoWeekDate.min n m

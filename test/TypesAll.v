@@ -454,14 +454,14 @@ Definition types_all_delivers_compare
   : Comparison
   := Nat.compare Nat.One (Nat.Successor Nat.One).
 
-Definition types_all_delivers_eq
+Definition types_all_delivers_equal_to
   : Bool
   := Nat0.equal_to Nat0.Zero Nat0.Zero.
 
 Definition types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
-      (Nat.compare m n = Comparison.Lt <-> Nat.LessThan m n)
-    /\ (Nat.compare m n = Comparison.Gt <-> Nat.LessThan n m)
+      (Nat.compare m n = Comparison.Less <-> Nat.LessThan m n)
+    /\ (Nat.compare m n = Comparison.Greater <-> Nat.LessThan n m)
   := fun (m : Nat) (n : Nat) .
       conjoin
         (Ordered.comparison.strict.specification m n),
@@ -503,11 +503,11 @@ Definition types_all_delivers_ordered_strict_complement
       Ordered.less_than Nat.compare m n = Bool.negate (Ordered.less_than_or_equal_to Nat.compare n m)
   := Ordered.order.strict.complement.
 
-Definition types_all_computes_ordered_lt
+Definition types_all_computes_ordered_less_than
   : Nat0.less_than (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_lt_refusal
+Definition types_all_computes_ordered_less_than_refusal
   : Nat0.less_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
@@ -638,7 +638,7 @@ Definition types_all_delivers_integer_embedding
   : Integer
   := Integer.convert.from.nat0 (Nat0.Positive Nat.One).
 
-Definition types_all_delivers_integer_eq
+Definition types_all_delivers_integer_equal_to
   : Bool
   := Integer.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
@@ -1040,7 +1040,7 @@ Definition types_all_delivers_ordered_transitivity
 Definition types_all_delivers_ordered_specification
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) (m : A) (n : A),
-      (compare m n = Comparison.Lt <-> lt m n) /\ (compare m n = Comparison.Eq <-> m = n)
+      (compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
       (c : Ordered compare lt) .
       Ordered.specification.
@@ -1063,19 +1063,19 @@ Definition types_all_delivers_ordered_transposition
       Ordered.greater_than_or_equal_to Nat.compare m n = Ordered.less_than_or_equal_to Nat.compare n m
   := Ordered.order.transposition.
 
-Definition types_all_computes_ordered_gt
+Definition types_all_computes_ordered_greater_than
   : Nat0.greater_than (Nat0.Positive (Nat.Successor Nat.One)) (Nat0.Positive Nat.One) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_gt_refusal
+Definition types_all_computes_ordered_greater_than_refusal
   : Nat0.greater_than Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_ge
+Definition types_all_computes_ordered_greater_than_or_equal_to
   : Nat0.greater_than_or_equal_to Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_ordered_ge_refusal
+Definition types_all_computes_ordered_greater_than_or_equal_to_refusal
   : Nat0.greater_than_or_equal_to Nat0.Zero (Nat0.Positive Nat.One) = false
   := Identity.reflexivity _.
 
@@ -1135,7 +1135,7 @@ Definition types_all_delivers_kleene3_tests
   := fun (m : Kleene3) (n : Kleene3) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
-Definition types_all_delivers_rational_eq_min_max
+Definition types_all_delivers_rational_equal_to_min_max
   : forall (m : Rational) (n : Rational),
       (Rational.equal_to m n = true <-> m = n)
       /\ Rational.min m n = Rational.min n m /\ Rational.max m n = Rational.max n m
@@ -1143,7 +1143,7 @@ Definition types_all_delivers_rational_eq_min_max
       conjoin (Ordered.comparison.equality.reflection m n),
         (conjoin (Ordered.minimum.commutativity m n), (Ordered.maximum.commutativity m n)).
 
-Definition types_all_delivers_kleene3_eq_min_max
+Definition types_all_delivers_kleene3_equal_to_min_max
   : forall (m : Kleene3) (n : Kleene3),
       (Kleene3.equal_to m n = true <-> m = n)
       /\ Kleene3.min m n = Kleene3.min n m /\ Kleene3.max m n = Kleene3.max n m

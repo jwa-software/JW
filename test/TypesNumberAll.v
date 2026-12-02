@@ -707,8 +707,8 @@ Definition types_number_all_delivers_rational_multiplication_left_order_strict_m
 
 Definition types_number_all_delivers_rational_comparison_specification
   : forall (x : Rational) (y : Rational),
-      (Rational.compare x y = Comparison.Lt <-> (x < y)%q)
-      /\ (Rational.compare x y = Comparison.Eq <-> x = y)
+      (Rational.compare x y = Comparison.Less <-> (x < y)%q)
+      /\ (Rational.compare x y = Comparison.Equal <-> x = y)
   := Rational.comparison.specification.
 
 Definition types_number_all_delivers_rational_comparison_antisymmetry
@@ -991,7 +991,7 @@ Definition types_number_all_delivers_bin_multiplication_computes
 Definition types_number_all_delivers_bin_comparison_computes
   : Bin.compare (Bin.b1 Bin.One)
                   (Bin.b0 (Bin.b1 Bin.One))
-    = Comparison.Lt
+    = Comparison.Less
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_retraction
@@ -1169,8 +1169,8 @@ Definition types_number_all_delivers_signed_bin_involution
 
 Definition types_number_all_delivers_signed_bin_comparison
   : forall (x : SignedBin) (y : SignedBin),
-      (SignedBin.compare x y = Comparison.Lt <-> (x < y)%b_signed)
-      /\ (SignedBin.compare x y = Comparison.Eq <-> x = y)
+      (SignedBin.compare x y = Comparison.Less <-> (x < y)%b_signed)
+      /\ (SignedBin.compare x y = Comparison.Equal <-> x = y)
   := SignedBin.comparison.specification.
 
 Definition types_number_all_delivers_signed_bin_literal

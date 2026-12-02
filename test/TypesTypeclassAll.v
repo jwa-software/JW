@@ -24,7 +24,7 @@ Definition types_typeclass_all_delivers_comparison_reflection
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
        (C : Ordered compare lt) . Ordered.comparison.equality.reflection.
 
-Definition types_typeclass_all_computes_nat0_eq
+Definition types_typeclass_all_computes_nat0_equal_to
   : Ordered.equal_to Nat0.compare Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
