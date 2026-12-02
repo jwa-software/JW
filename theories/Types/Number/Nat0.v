@@ -13,11 +13,11 @@ From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Antisymmetric.
-From JW Require Import Relation.Descent.
+From JW Require Import Relation.Induction.
 From JW Require Import Relation.Order.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Transitive.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -3041,7 +3041,7 @@ Theorem divisibility
 Proof.
   intros b.
   lemma descent
-  : Descent.Step
+  : Induction.Step
       (<)
       (fun (c : Nat0) . forall (a : Nat0), Divides (gcd a c) a /\ Divides (gcd a c) c).
   {
@@ -3102,7 +3102,7 @@ Theorem multiplication
 Proof.
   intros k b.
   lemma descent
-    : Descent.Step
+    : Induction.Step
         (<)
         (fun (c : Nat0) . forall (a : Nat0), (+ &k) * gcd a c = gcd ((+ &k) * a) ((+ &k) * c)).
   {
@@ -3162,7 +3162,7 @@ Theorem universality
 Proof.
   intros b.
   lemma descent
-    : Descent.Step
+    : Induction.Step
         (<)
         (fun (c : Nat0) . forall (a : Nat0) (d : Nat0), Divides d a -> Divides d c -> Divides d (gcd a c)).
   {
@@ -3303,7 +3303,7 @@ Theorem specification
 Proof.
   intros q.
   lemma descent
-  : Descent.Step
+  : Induction.Step
     (<)%n
     (fun (c : Nat) . forall (a : Nat0), gcd a (+ c) = + (gcd.nat a c)).
   {
@@ -3326,7 +3326,7 @@ Proof.
       |- lt.
       ipso (recurse r &lt (+ c)).
   }
-  ipso (Accessible.recursion &descent &q (WellFounded.accessibility &q)).
+  ipso (Accessible.recursion &descent &q (WF.accessibility &q)).
 Qed.
 
 Module left. (* gcd.nat.left *)
@@ -4310,7 +4310,7 @@ Theorem gcd
 Proof.
   intros m n.
   lemma descent
-  : Descent.Step
+  : Induction.Step
       (<)
       (fun (c : Nat0) .
          forall (a : Nat0) (d : Nat0),
@@ -4499,8 +4499,8 @@ Add Printing Coercion Nat0.Positive.
 Existing Instance Nat0.Nat0_ordered.
 
 Instance Nat0_less_than_well_founded
-  : WellFounded (<)%n0 :=
-  {| WellFounded.accessibility := Nat0.order.strict.wellfoundedness |}.
+  : WF (<)%n0 :=
+  {| WF.accessibility := Nat0.order.strict.wellfoundedness |}.
 
 Instance Nat0_add_monoid
   : Monoid Nat0.add Nat0.Zero := {|

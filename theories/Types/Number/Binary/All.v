@@ -20,12 +20,12 @@ From JW Require Export Core.All.
  * [compare], [Bool] for [eq] and [append_bit], [Option] for [sub] and the
  * narrowings, [Nat], [Nat0] and [Integer] for the conversions, the
  * shift counts and the bit indices, [Numeral] for the literals, [Product]
- * for [div], and [Accessible], [Induced] and [WellFounded] for the descent
+ * for [div], and [Accessible], [Induced] and [WF] for the descent
  * theorems and the instances.
  *)
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.
-From JW Require Export Relation.WellFounded.
+From JW Require Export Relation.WF.
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Former.Option.

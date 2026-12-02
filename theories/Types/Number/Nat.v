@@ -9,7 +9,7 @@ From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Relation.Accessible.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -1517,8 +1517,8 @@ Number Notation Nat.T Nat.convert.from.numeral Nat.convert.into.numeral (warning
 Bind Scope jw_nat_scope with Nat.T.
 
 Instance Nat_less_than_well_founded
-  : WellFounded (<)%n :=
-  {| WellFounded.accessibility := Nat.order.strict.wellfoundedness |}.
+  : WF (<)%n :=
+  {| WF.accessibility := Nat.order.strict.wellfoundedness |}.
 
 Instance Nat_ordered
   : Ordered Nat.compare (<)%n :=

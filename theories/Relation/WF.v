@@ -5,37 +5,37 @@
 From JW Require Import Core.All.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Descent.
 From JW Require Import Relation.Induced.
+From JW Require Import Relation.Induction.
 
-(* [R] points downwards here: [R y x] says that [y] is below [x]. *)
+(* [R y x] says that [y] is below [x]. *)
 
-Module WellFounded. (* WellFounded *)
+Module WF. (* WF *)
 
 (* [R] is well founded when every point is accessible. *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { accessibility : forall (x : A), Accessible R x }.
 
-Abbreviation WellFounded := T.
+Abbreviation WF := T.
 
-(* What a definition by descent is written with: one step, answering at [x]
- * from the answers below [x], together with [R]'s well foundedness.
+(* The function that [step] defines: its answer at [x] comes from [step] and
+ * its answers below [x].
  *)
-(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R},
- *    Descent.Step R P -> (forall (x : A), P x)]
+(* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R},
+ *    Induction.Step R P -> (forall (x : A), P x)]
  *)
 Definition recursion :=
-  fun {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R}
-    (step : Descent.Step R P) (x : A) .
+  fun {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
+    (step : Induction.Step R P) (x : A) .
     (Accessible.recursion step x (accessibility x)).
 
 Module recursion. (* recursion *)
 
 (* recursion.unfolding *)
 Theorem unfolding
-  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WellFounded R}
-      {step : Descent.Step R P},
-      Descent.Extensional step ->
+  : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
+      {step : Induction.Step R P},
+      Induction.Step.Extensional step ->
       forall (x : A),
         recursion step x
       = step x (fun (y : A) (r : R y x) . recursion step y).
@@ -63,8 +63,7 @@ End recursion. (* recursion *)
 Module induced. (* induced *)
 
 (* If [f x] is accessible under [R], then [x] is accessible under
- * [Induced R f]. [Defined], as is [WellFounded.induced], so that a descent
- * on an induced order reduces whenever one on [R] does.
+ * [Induced R f]. It ends in [Defined] so that it computes.
  *)
 (* [forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
  *    (Accessible R b) ->
@@ -78,7 +77,7 @@ Theorem accessibility
 Proof.
   intros A B R f b a.
   lemma descent
-    : Descent.Step &R
+    : Induction.Step &R
         (fun (c : &B) . forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
   {
     intros c recurse x r.
@@ -90,11 +89,11 @@ Defined.
 
 End induced. (* induced *)
 
-(* Well foundedness follows, being accessibility at every point. *)
-(* WellFounded.induced *)
+(* If [R] is well founded, so is [Induced R f]. *)
+(* WF.induced *)
 Theorem induced
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
-      WellFounded R -> WellFounded (Induced R f).
+      WF R -> WF (Induced R f).
 Proof.
   intros A B R f W.
   ipso {| accessibility :=
@@ -105,6 +104,6 @@ Proof.
                                           (Induced.elimination s)) |}.
 Defined.
 
-End WellFounded. (* WellFounded *)
+End WF. (* WF *)
 
-Abbreviation WellFounded := WellFounded.T.
+Abbreviation WF := WF.T.

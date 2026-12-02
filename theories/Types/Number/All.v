@@ -15,14 +15,14 @@ From JW Require Export Core.All.
 (* An umbrella exports every type the interfaces under it name, so that a
  * client can write down what they take and return: [Comparison] for
  * [compare], [Bool] for [eq], [Option] for [sub] and the narrowings, and
- * [Accessible], [Induced] and [WellFounded] for the descent theorems and the
+ * [Accessible], [Induced] and [WF] for the descent theorems and the
  * instances -- [Nat.order.strict.wellfoundedness] states [Accessible (<) n]
  * outright. Without them a client can call an operation and still be unable
  * to name its result.
  *)
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Induced.
-From JW Require Export Relation.WellFounded.
+From JW Require Export Relation.WF.
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Former.Option.

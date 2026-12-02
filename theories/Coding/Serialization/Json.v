@@ -9,9 +9,9 @@ From JW Require Import Coding.Text.Utf8.
 From JW Require Import Coding.Text.Utf8Str.
 From JW Require Import Core.All.
 From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Descent.
 From JW Require Import Relation.Induced.
-From JW Require Import Relation.WellFounded.
+From JW Require Import Relation.Induction.
+From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Tactics.Witness.
@@ -5280,7 +5280,7 @@ Definition descend_members := fun (l : List Utf8)
         end (reading.whitespace.consumption r)
   end (reading.string.consumption (skip_whitespace l)).
 
-(* [Descent.Step (Induced (<)%n0 measure) Answer] *)
+(* [Induction.Step (Induced (<)%n0 measure) Answer] *)
 Definition descent := fun (k : Key)
     (recurse : forall (y : Key), Induced (<)%n0 measure y k -> Answer y) .
   match k as k0
@@ -5307,22 +5307,22 @@ Definition descent := fun (k : Key)
 (* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition read_value := fun (l : List Utf8) .
   Sigma.witness
-    (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
-      (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+    (@WF.recursion Key (Induced (<)%n0 measure) Answer
+      (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.left l)).
 
 (* [List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 Definition read_elements := fun (l : List Utf8) .
   Sigma.witness
-    (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
-      (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+    (@WF.recursion Key (Induced (<)%n0 measure) Answer
+      (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.right (Coproduct.left l))).
 
 (* [List Utf8 -> Result (List (Utf8Str * Json) * List Utf8) (Error * List Utf8)] *)
 Definition read_members := fun (l : List Utf8) .
   Sigma.witness
-    (@WellFounded.recursion Key (Induced (<)%n0 measure) Answer
-      (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+    (@WF.recursion Key (Induced (<)%n0 measure) Answer
+      (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.right (Coproduct.right l))).
 
 Module convert. (* convert *)
@@ -5889,8 +5889,8 @@ Proof.
   {
     ipso
       (&V
-        (@WellFounded.accessibility _ _
-          (WellFounded.induced (<)%n0 measure Nat0_less_than_well_founded)
+        (@WF.accessibility _ _
+          (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
           (Coproduct.left (Utf8Str.convert.into.list &s)))
         Nat.One).
   }
