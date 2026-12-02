@@ -535,7 +535,7 @@ Definition LessThan := fun {A : Type} (cmp : A -> A -> Comparison) (l : List A) 
  * [fix], so the recursion carries the two lists only.
  *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A -> Bool] *)
-Definition equal := fun {A : Type} (tester : A -> A -> Bool) .
+Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (l : List A) (m : List A) : Bool :=
     match l, m with
     | [],      []      => true
@@ -4074,7 +4074,7 @@ Module local. (* equality.local *)
 Theorem reflection
   : forall {A : Type} (tester : A -> A -> Bool) (l : List A),
       All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
-      forall (m : List A), equal tester l m = true <-> l = m.
+      forall (m : List A), equal_to tester l m = true <-> l = m.
 Proof.
   intros A tester l.
   match &l with | | a l' by IH end per List.induction.
@@ -4119,16 +4119,16 @@ End local. (* equality.local *)
 (* equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (l : List A) (m : List A),
-      equal Comparable.equal l m = true <-> l = m.
+      equal_to Comparable.equal_to l m = true <-> l = m.
 Proof.
   intros A C l m.
-  lemma all : All (fun (a : A) . forall (b : A), Comparable.equal a b = true <-> a = b) &l.
+  lemma all : All (fun (a : A) . forall (b : A), Comparable.equal_to a b = true <-> a = b) &l.
   {
     ipso
       (quantification.all.backward.specification
         (fun (a : A) (c : Contains a &l) . Comparable.reflection a)).
   }
-  ipso (equality.local.reflection Comparable.equal &l &all &m).
+  ipso (equality.local.reflection Comparable.equal_to &l &all &m).
 Qed.
 
 End equality. (* equality *)
@@ -4137,7 +4137,7 @@ End equality. (* equality *)
 Instance List_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (List A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal := equal Comparable.equal
+    ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := equality.reflection |}).
 
 Module summation. (* summation *)

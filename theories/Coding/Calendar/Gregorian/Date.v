@@ -59,9 +59,9 @@ Definition years_in_quadricentennium : Bin := 400.
  *)
 (* [Year -> Bool] *)
 Definition is_leap := fun (y : Year) .
-  (Bin0.equal (y %. years_in_quadrennium) 0%b0
-    && (! Bin0.equal (y %. years_in_century) 0%b0
-          || Bin0.equal (y %. years_in_quadricentennium) 0%b0))%bool.
+  (Bin0.equal_to (y %. years_in_quadrennium) 0%b0
+    && (! Bin0.equal_to (y %. years_in_century) 0%b0
+          || Bin0.equal_to (y %. years_in_quadricentennium) 0%b0))%bool.
 
 (* [Year -> Month -> Bin] *)
 Definition days_in_month := fun (y : Year) (m : Month) .
@@ -87,7 +87,7 @@ Definition days_in_month := fun (y : Year) (m : Month) .
 (* A day is a Bin which is never 0, so the only check is the length of its month. *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition is_valid := fun (y : Year) (m : Month) (d : Day) .
-  Ordered.less_than_or_equal Bin.compare d (days_in_month y m).
+  Ordered.less_than_or_equal_to Bin.compare d (days_in_month y m).
 
 (* The year, the month and the day of the month, with the proof that the
  * month has that day, so no other value can be built.
@@ -269,7 +269,7 @@ Definition div_year := fun (n : Days) .
  *)
 (* [Year -> Days -> Product Month Day] *)
 Definition calendar_date_after_days := fun (y : Year) (days : Days) .
-  let begun := fun (m : Month) . Bin0.less_than_or_equal (days_before_month y m) days in
+  let begun := fun (m : Month) . Bin0.less_than_or_equal_to (days_before_month y m) days in
   let month :=
     match begun Month.December with
     | true  => Month.December
@@ -342,16 +342,16 @@ Definition compare := fun (x1 : Date) (x2 : Date) .
   end.
 
 (* [Date -> Date -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Date -> Date -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Date -> Date -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Date -> Date -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Date -> Date -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).
@@ -370,14 +370,14 @@ Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : jw_date_scope.
 
 (* [Date -> Date -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "x1 <= x2" := (LessThanOrEqual x1 x2) (only parsing)
+Notation "x1 <= x2" := (LessThanOrEqualTo x1 x2) (only parsing)
   : jw_date_scope.
 
 Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
   : jw_date_scope.
-Notation "x1 >= x2" := (LessThanOrEqual x2 x1) (only parsing)
+Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
   : jw_date_scope.
 
 (* antisymmetry *)
@@ -509,18 +509,18 @@ Theorem boundedness
   : forall (y : Year) (m : Month), 28 <= days_in_month y m /\ days_in_month y m <= 31.
 Proof.
   intros y m.
-  lemma lower : Ordered.less_than_or_equal Bin.compare 28 (days_in_month y m) = true.
+  lemma lower : Ordered.less_than_or_equal_to Bin.compare 28 (days_in_month y m) = true.
   {
-    simpl days_in_month, Ordered.less_than_or_equal, Bin.compare in |- *.
+    simpl days_in_month, Ordered.less_than_or_equal_to, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
       end; simpl in |- *; quod idem est.
   }
-  lemma upper : Ordered.less_than_or_equal Bin.compare (days_in_month y m) 31 = true.
+  lemma upper : Ordered.less_than_or_equal_to Bin.compare (days_in_month y m) 31 = true.
   {
-    simpl days_in_month, Ordered.less_than_or_equal, Bin.compare in |- *.
+    simpl days_in_month, Ordered.less_than_or_equal_to, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -591,11 +591,11 @@ Theorem boundedness
 Proof.
   intros y m.
   lemma facto
-    : Ordered.less_than_or_equal Bin0.compare
+    : Ordered.less_than_or_equal_to Bin0.compare
         (days_before_month y m + days_in_month y m) (days_in_year y)
       = true.
   {
-    simpl days_before_month, days_in_month, days_in_year, Ordered.less_than_or_equal, Bin0.compare
+    simpl days_before_month, days_in_month, days_in_year, Ordered.less_than_or_equal_to, Bin0.compare
       in |- *.
     match (is_leap &y) with | | end;
       match &m with
@@ -623,7 +623,7 @@ Proof.
   lemma facto
     : match Month.compare m1 m2 with
       | Comparison.Lt =>
-          Ordered.less_than_or_equal Bin0.compare
+          Ordered.less_than_or_equal_to Bin0.compare
             (days_before_month y m1 + days_in_month y m1) (days_before_month y m2)
       | Comparison.Eq => true
       | Comparison.Gt => true
@@ -631,7 +631,7 @@ Proof.
       = true.
   {
     simpl Month.compare in |- *.
-    simpl days_before_month, days_in_month, Bin.compare, Ordered.less_than_or_equal, Bin0.compare
+    simpl days_before_month, days_in_month, Bin.compare, Ordered.less_than_or_equal_to, Bin0.compare
       in |- *.
     match (is_leap &y) with | | end;
       match &m1 with
@@ -658,7 +658,7 @@ Proof.
   intros y m.
   lemma facto : is_valid y m 1 = true.
   {
-    simpl is_valid, days_in_month, Ordered.less_than_or_equal, Bin.compare in |- *.
+    simpl is_valid, days_in_month, Ordered.less_than_or_equal_to, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -674,7 +674,7 @@ Proof.
   intros y m.
   lemma facto : is_valid y m (days_in_month y m) = true.
   {
-    simpl is_valid, days_in_month, Ordered.less_than_or_equal, Bin.compare in |- *.
+    simpl is_valid, days_in_month, Ordered.less_than_or_equal_to, Bin.compare in |- *.
     match (is_leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
@@ -1104,7 +1104,7 @@ Proof.
       simpl days_in_year, days_in_leap_year, days_in_common_year, is_leap in |- *.
       simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
       leibniz &y4, &y100, &y400 in |- *.
-      simpl Ordered.equal, Bin0.compare in |- *.
+      simpl Ordered.equal_to, Bin0.compare in |- *.
       simpl in |- *.
       simpl Bin.add in |- *.
       simpl in |- *.
@@ -1192,7 +1192,7 @@ Proof.
         simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
         leibniz &y4, &y100, &y400 in |- *.
         match (n %. 400) with | | p end;
-          simpl Ordered.equal, Bin0.compare in |- *; simpl in |- *; quod idem est.
+          simpl Ordered.equal_to, Bin0.compare in |- *; simpl in |- *; quod idem est.
       }
       leibniz &q100, &r100, &r2, &length in |- *.
       leibniz &zero_by_four, &zero_mod_four, &last_by_four, &last_mod_four in |- *.
@@ -1277,7 +1277,7 @@ Proof.
           simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
           leibniz &y4, &y100 in |- *.
           match (n %. 100) with | | p end;
-            simpl Ordered.equal, Bin0.compare in |- *; simpl in |- *;
+            simpl Ordered.equal_to, Bin0.compare in |- *; simpl in |- *;
             simpl Bin.add in |- *; simpl in |- *; quod idem est.
         }
         leibniz &q4, &r4, &r3, &length in |- *.
@@ -1334,7 +1334,7 @@ Proof.
           simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
           leibniz &y4 in |- *.
           match (n %. 4) with | | p end;
-            simpl Ordered.equal, Bin0.compare in |- *; simpl in |- *; quod idem est.
+            simpl Ordered.equal_to, Bin0.compare in |- *; simpl in |- *; quod idem est.
         }
         leibniz &q4, &r4, &length in |- *.
         match (Bin0.multiplication.distributivity.over.addition
@@ -1483,7 +1483,7 @@ Proof.
   intros y days h.
   lemma placed
     : forall (m : Month),
-        Bin0.less_than_or_equal (days_before_month y m) days = true
+        Bin0.less_than_or_equal_to (days_before_month y m) days = true
         -> days < days_before_month y m + days_in_month y m
         -> days_before_month y m <= days /\ days < days_before_month y m + days_in_month y m.
   {
@@ -1492,7 +1492,7 @@ Proof.
             (modus aequans (Ordered.order.reflection (days_before_month &y &m) &days), &after),
             &before).
   }
-  lemma below : forall (x : Bin0), Bin0.less_than_or_equal x days = false -> days < x.
+  lemma below : forall (x : Bin0), Bin0.less_than_or_equal_to x days = false -> days < x.
   {
     intros x f.
     match (Ordered.order.strict.trichotomy days x) with | smaller | rest end.
@@ -1507,9 +1507,9 @@ Proof.
       leibniz &f in &t.
       ex &t quodlibet.
   }
-  lemma first : Bin0.less_than_or_equal (days_before_month y Month.January) days = true.
+  lemma first : Bin0.less_than_or_equal_to (days_before_month y Month.January) days = true.
   {
-    simpl days_before_month, Ordered.less_than_or_equal, Bin0.compare in |- *.
+    simpl days_before_month, Ordered.less_than_or_equal_to, Bin0.compare in |- *.
     match &days with | | p end; quod idem est.
   }
   lemma last : days < days_before_month y Month.December + days_in_month y Month.December.
@@ -1518,47 +1518,47 @@ Proof.
     ipso &h.
   }
   simpl month_after_days, calendar_date_after_days in |- *.
-  match (Bin0.less_than_or_equal (days_before_month y Month.December) days) with | | end |- december.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.December) days) with | | end |- december.
   {
     ipso (&placed Month.December &december &last).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.November) days) with | | end |- november.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.November) days) with | | end |- november.
   {
     ipso (&placed Month.November &november (&below _ &december)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.October) days) with | | end |- october.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.October) days) with | | end |- october.
   {
     ipso (&placed Month.October &october (&below _ &november)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.September) days) with | | end |- september.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.September) days) with | | end |- september.
   {
     ipso (&placed Month.September &september (&below _ &october)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.August) days) with | | end |- august.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.August) days) with | | end |- august.
   {
     ipso (&placed Month.August &august (&below _ &september)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.July) days) with | | end |- july.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.July) days) with | | end |- july.
   {
     ipso (&placed Month.July &july (&below _ &august)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.June) days) with | | end |- june.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.June) days) with | | end |- june.
   {
     ipso (&placed Month.June &june (&below _ &july)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.May) days) with | | end |- may.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.May) days) with | | end |- may.
   {
     ipso (&placed Month.May &may (&below _ &june)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.April) days) with | | end |- april.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.April) days) with | | end |- april.
   {
     ipso (&placed Month.April &april (&below _ &may)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.March) days) with | | end |- march.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.March) days) with | | end |- march.
   {
     ipso (&placed Month.March &march (&below _ &april)).
   }
-  match (Bin0.less_than_or_equal (days_before_month y Month.February) days) with | | end |- february.
+  match (Bin0.less_than_or_equal_to (days_before_month y Month.February) days) with | | end |- february.
   {
     ipso (&placed Month.February &february (&below _ &march)).
   }
@@ -1619,7 +1619,7 @@ Module ordinal. (* calendar.ordinal *)
 (* calendar.ordinal.validity *)
 Theorem validity
   : forall (y : Year) (d : Day),
-      Assert (Ordered.less_than_or_equal Bin.compare d (days_in_year y))
+      Assert (Ordered.less_than_or_equal_to Bin.compare d (days_in_year y))
       -> Assert
           (is_valid y
               (month_after_days y (Bin0.saturating_sub d 1))
@@ -2203,7 +2203,7 @@ Proof.
           let proof X := &X.
           let proof V := &V.
           match &q4 with | | p end;
-            simpl Ordered.equal, Bin0.compare in |- *; simpl in |- *; quod idem est.
+            simpl Ordered.equal_to, Bin0.compare in |- *; simpl in |- *; quod idem est.
         - (* The day is the last of a quadricentennium, so the year is divisible by 400. *)
           match &boundary with | _ rest end.
           match &rest with | full_century third_century end.
@@ -2229,7 +2229,7 @@ Proof.
           leibniz &y400 in |- *.
           simpl &X, &V in |- *.
           leibniz &third_century, &q4_value in |- *.
-          simpl Ordered.equal, Bin0.compare, Bin0.modulo in |- *.
+          simpl Ordered.equal_to, Bin0.compare, Bin0.modulo in |- *.
           simpl in |- *.
           quod idem est.
       }
@@ -2365,7 +2365,7 @@ Proof.
           simpl in &t.
           simpl Bin.add in &t.
           simpl in &t.
-          simpl Ordered.less_than_or_equal, Bin0.compare in &t.
+          simpl Ordered.less_than_or_equal_to, Bin0.compare in &t.
           simpl in &t.
           ex &t quodlibet.
     }
@@ -2495,8 +2495,8 @@ Definition day_number := fun (n : Days) .
  *)
 (* [Year -> Day -> Option Date] *)
 Definition day_of_year := fun (y : Year) (d : Day) .
-  Assert.guard (Ordered.less_than_or_equal Bin.compare d (days_in_year y))
-    (fun (a : Assert (Ordered.less_than_or_equal Bin.compare d (days_in_year y))) .
+  Assert.guard (Ordered.less_than_or_equal_to Bin.compare d (days_in_year y))
+    (fun (a : Assert (Ordered.less_than_or_equal_to Bin.compare d (days_in_year y))) .
       let days := Bin0.saturating_sub d 1 in
       Date.introduction y (month_after_days y days) (day_of_month_after_days y days)
         (calendar.ordinal.validity y d a)).
@@ -2517,7 +2517,7 @@ Definition add_days := fun (x : Date) (k : Days) . convert.from.day_number (day_
 (* The date [k] days before [x], [None] when it would fall before 0001-01-01. *)
 (* [Date -> Days -> Option Date] *)
 Definition subtract_days := fun (x : Date) (k : Days) .
-  match Bin0.less_than_or_equal k (day_number x) with
+  match Bin0.less_than_or_equal_to k (day_number x) with
   | true  => Some (convert.from.day_number (Bin0.saturating_sub (day_number x) k))
   | false => None
   end.
@@ -2644,7 +2644,7 @@ Proof.
   intro d.
   match &d with | introduction y m d a end.
   let X := introduction y m d a in |- *.
-  lemma within : Assert (Ordered.less_than_or_equal Bin.compare (day_of_year X) (days_in_year y)).
+  lemma within : Assert (Ordered.less_than_or_equal_to Bin.compare (day_of_year X) (days_in_year y)).
   {
     let proof bounded : (day_of_year X : Bin0) <= days_in_year y := ordinal.boundedness &X.
     let proof checked :=
@@ -3946,7 +3946,7 @@ Proof.
   intros x k.
   simpl subtract_days in |- *.
   leibniz (addition.specification &x &k) in |- *.
-  lemma below : Bin0.less_than_or_equal k (day_number x + k) = true.
+  lemma below : Bin0.less_than_or_equal_to k (day_number x + k) = true.
   {
     ipso (modus aequans (Ordered.order.reflection &k (day_number &x + &k)),
             (Bin0.addition.right.order.extensivity (day_number &x) &k)).
@@ -3976,7 +3976,7 @@ Proof.
   divide et impera.
   -
     simpl subtract_days in |- *.
-    match (Bin0.less_than_or_equal &k (day_number &x)) with | | end |- c.
+    match (Bin0.less_than_or_equal_to &k (day_number &x)) with | | end |- c.
     +
       intro e.
       let proof same := Option.some.injectivity &e.
@@ -4011,7 +4011,7 @@ Theorem failure : forall (x : Date) (k : Days), subtract_days x k = None <-> day
 Proof.
   intros x k.
   simpl subtract_days in |- *.
-  match (Bin0.less_than_or_equal &k (day_number &x)) with | | end |- c.
+  match (Bin0.less_than_or_equal_to &k (day_number &x)) with | | end |- c.
   -
     lemma below : k <= day_number x.
     {

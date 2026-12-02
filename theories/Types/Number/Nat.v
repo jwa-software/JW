@@ -88,18 +88,18 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_nat_scope.
 (* [Nat -> Nat -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_nat_scope.
 
-Notation "m <= n" := (LessThanOrEqual m n) (only parsing)
+Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
   : jw_nat_scope.
 
 Notation "m > n" := ( n < m ) (only parsing)
   : jw_nat_scope.
 
-Notation "m >= n" := (LessThanOrEqual n m) (only parsing)
+Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
   : jw_nat_scope.
 
 (* [Nat -> Nat -> Nat] *)
@@ -122,16 +122,16 @@ Fixpoint compare (m : Nat) (n : Nat) : Comparison :=
   end.
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Nat -> Nat -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Nat -> Nat -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Nat -> Nat -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

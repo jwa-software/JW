@@ -65,7 +65,7 @@ Notation "b1 ^^ b2" := (xor b1 b2) (only parsing)
   : jw_bool_scope.
 
 (* [Bool -> Bool -> Bool] *)
-Definition equal := fun (b1 : Bool) (b2 : Bool) .
+Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
   match b1, b2 with
   | true,  true  => true
   | false, false => true
@@ -435,7 +435,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (b1 : Bool) (b2 : Bool), equal b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bool) (b2 : Bool), equal_to b1 b2 = true <-> b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.

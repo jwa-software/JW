@@ -75,7 +75,7 @@ Definition is_none := fun {A : Type} (o : Option A) .
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
-Definition equal := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
+Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with
   | None,   None   => true
   | Some a, Some b => tester a b
@@ -269,14 +269,14 @@ Module equality. (* equality *)
 (* equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (o1 : Option A) (o2 : Option A),
-      equal Comparable.equal o1 o2 = true <-> o1 = o2.
+      equal_to Comparable.equal_to o1 o2 = true <-> o1 = o2.
 Proof.
   intros A C o1 o2.
   match &o1 with | | a end; match &o2 with | | b end; simpl in |- *.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
-  - let proof r : Comparable.equal &a &b = true <-> &a = &b := Comparable.reflection &a &b.
+  - let proof r : Comparable.equal_to &a &b = true <-> &a = &b := Comparable.reflection &a &b.
     divide et impera.
     + intro e.
       leibniz (modus aequans &r, &e) in |- *.
@@ -291,7 +291,7 @@ End equality. (* equality *)
 Instance Option_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Option A) :=
   fun (A : Type) (C : Comparable A) .
-    ({| Comparable.equal := equal Comparable.equal
+    ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := equality.reflection |}).
 
 End Option. (* Option *)

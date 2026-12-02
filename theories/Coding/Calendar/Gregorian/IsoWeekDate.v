@@ -58,7 +58,7 @@ Definition weeks_in_year := fun (y : Year) .
  * its year.
  *)
 (* [Year -> Week -> Bool] *)
-Definition is_valid := fun (y : Year) (w : Week) . Bin0.less_than_or_equal w (weeks_in_year y).
+Definition is_valid := fun (y : Year) (w : Week) . Bin0.less_than_or_equal_to w (weeks_in_year y).
 
 (* The ISO year, the week of that year and the day of that week, with the
  * proof that the year has that week.
@@ -979,16 +979,16 @@ Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Date.compare (convert.into.date x1) (convert.into.date x2).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

@@ -168,16 +168,16 @@ Definition compare := fun (m1 : Month) (m2 : Month) .
   Bin.compare (convert.into.b m1) (convert.into.b m2).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Month -> Month -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Month -> Month -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Month -> Month -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

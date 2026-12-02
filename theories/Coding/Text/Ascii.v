@@ -108,35 +108,35 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_ascii_scope.
 
 (* [Ascii -> Ascii -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : jw_ascii_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_ascii_scope.
-Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : jw_ascii_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_ascii_scope.
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_ascii_scope.
 
 (* [Ascii -> Ascii -> Comparison] *)
 Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (code x) (code y).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Ascii -> Ascii -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Ascii -> Ascii -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Ascii -> Ascii -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).
@@ -151,22 +151,22 @@ Abbreviation max := (Ordered.max compare).
 (* [Ascii -> Bool] *)
 Definition is_digit := fun (c : Ascii) .
   Bool.and
-    (less_than_or_equal (convert.from.byte 0x30%byte) c)
-    (less_than_or_equal c (convert.from.byte 0x39%byte)).
+    (less_than_or_equal_to (convert.from.byte 0x30%byte) c)
+    (less_than_or_equal_to c (convert.from.byte 0x39%byte)).
 
 (* The upper case letters [A] to [Z], codes 0x41 to 0x5a. *)
 (* [Ascii -> Bool] *)
 Definition is_upper := fun (c : Ascii) .
   Bool.and
-    (less_than_or_equal (convert.from.byte 0x41%byte) c)
-    (less_than_or_equal c (convert.from.byte 0x5a%byte)).
+    (less_than_or_equal_to (convert.from.byte 0x41%byte) c)
+    (less_than_or_equal_to c (convert.from.byte 0x5a%byte)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* [Ascii -> Bool] *)
 Definition is_lower := fun (c : Ascii) .
   Bool.and
-    (less_than_or_equal (convert.from.byte 0x61%byte) c)
-    (less_than_or_equal c (convert.from.byte 0x7a%byte)).
+    (less_than_or_equal_to (convert.from.byte 0x61%byte) c)
+    (less_than_or_equal_to c (convert.from.byte 0x7a%byte)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* [Ascii -> Bool] *)
@@ -178,10 +178,10 @@ Definition is_letter := fun (c : Ascii) . Bool.or (is_upper c) (is_lower c).
 (* [Ascii -> Bool] *)
 Definition is_whitespace := fun (c : Ascii) .
   Bool.or
-    (equal c (convert.from.byte 0x20%byte))
+    (equal_to c (convert.from.byte 0x20%byte))
     (Bool.and
-      (less_than_or_equal (convert.from.byte 0x09%byte) c)
-      (less_than_or_equal c (convert.from.byte 0x0d%byte))).
+      (less_than_or_equal_to (convert.from.byte 0x09%byte) c)
+      (less_than_or_equal_to c (convert.from.byte 0x0d%byte))).
 
 (* A lower case letter turned upper case by clearing the bit 0x20 that tells
  * the two cases apart; any other character unchanged.
@@ -350,13 +350,13 @@ Module range. (* classification.range *)
 (* classification.range.specification *)
 Lemma specification
   : forall (low : Ascii) (high : Ascii) (c : Ascii),
-      Bool.and (less_than_or_equal low c) (less_than_or_equal c high) = true
+      Bool.and (less_than_or_equal_to low c) (less_than_or_equal_to c high) = true
       <-> low <= c /\ c <= high.
 Proof.
   intros low high c.
   let proof h := Ordered.order.reflection (compare := compare) (lt := LessThan) &c &high.
   simpl Bool.and in |- *.
-  match (less_than_or_equal &low &c) with | | end |- el.
+  match (less_than_or_equal_to &low &c) with | | end |- el.
   - let proof l := Ordered.order.reflection (compare := compare) (lt := LessThan) &low &c.
     divide et impera.
     + intro e.
@@ -460,7 +460,7 @@ Proof.
     classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
   simpl is_whitespace in |- *.
   simpl Bool.or in |- *.
-  match (equal &c (convert.from.byte 0x20%byte)) with | | end |- e.
+  match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s :=
       Ordered.comparison.equality.reflection
         (compare := compare) (lt := LessThan) &c (convert.from.byte 0x20%byte).

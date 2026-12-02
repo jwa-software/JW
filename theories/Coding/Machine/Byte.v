@@ -36,11 +36,12 @@ Definition Zero :=
 
 (* Bit by bit, the MSB first. *)
 (* [Byte -> Byte -> Bool] *)
-Definition equal := fun (x : Byte) (y : Byte) .
+Definition equal_to := fun (x : Byte) (y : Byte) .
   match x, y with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0, Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
-      (Bit.equal x7 y7 && (Bit.equal x6 y6 && (Bit.equal x5 y5 && (Bit.equal x4 y4
-        && (Bit.equal x3 y3 && (Bit.equal x2 y2 && (Bit.equal x1 y1 && Bit.equal x0 y0)))))))%bool
+      (Bit.equal_to x7 y7 && (Bit.equal_to x6 y6 && (Bit.equal_to x5 y5
+        && (Bit.equal_to x4 y4 && (Bit.equal_to x3 y3 && (Bit.equal_to x2 y2
+        && (Bit.equal_to x1 y1 && Bit.equal_to x0 y0)))))))%bool
   end.
 
 (* [Byte -> Byte] *)
@@ -748,7 +749,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (x : Byte) (y : Byte), equal x y = true <-> x = y.
+  : forall (x : Byte) (y : Byte), equal_to x y = true <-> x = y.
 Proof.
   intros x y.
   divide et impera.
@@ -803,7 +804,7 @@ End equality. (* equality *)
 
 Instance Byte_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Byte. (* Byte *)

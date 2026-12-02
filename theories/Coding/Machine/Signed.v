@@ -51,7 +51,7 @@ Parameter Inline add : T -> T -> T.
 Parameter Inline sub : T -> T -> T.
 Parameter Inline negate : T -> T.
 Parameter Inline LessThan : T -> T -> Prop.
-Parameter Inline LessThanOrEqual : T -> T -> Prop.
+Parameter Inline LessThanOrEqualTo : T -> T -> Prop.
 Parameter Inline add_with_overflow : T -> T -> Product Bit T.
 Parameter Inline sub_with_overflow : T -> T -> Product Bit T.
 Parameter Inline compare : T -> T -> Comparison.
@@ -71,7 +71,7 @@ Parameter specification
 End strict. (* order.strict *)
 
 Parameter specification
-  : forall (x : T) (y : T), LessThanOrEqual x y <-> x = y \/ LessThan x y.
+  : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
 
 End order. (* order *)
 
@@ -311,7 +311,7 @@ Local Notation "- x" := (W.negate x)
   : jw_signed_scope.
 Local Notation "x < y" := (W.LessThan x y) (only parsing)
   : jw_signed_scope.
-Local Notation "x <= y" := (W.LessThanOrEqual x y) (only parsing)
+Local Notation "x <= y" := (W.LessThanOrEqualTo x y) (only parsing)
   : jw_signed_scope.
 #[local] Bind Scope jw_signed_scope with W.T.
 Local Open Scope jw_signed_scope.

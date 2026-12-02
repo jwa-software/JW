@@ -285,13 +285,13 @@ Definition types_collection_all_delivers_tree_binary_quantification_any_specific
   := @Tree.Binary.quantification.any.specification.
 
 Definition types_collection_all_computes_tree_binary_all
-  : Tree.Binary.all (Nat0.less_than_or_equal 2%n0)
+  : Tree.Binary.all (Nat0.less_than_or_equal_to 2%n0)
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.all (Nat0.less_than_or_equal 3%n0)
+    /\ Tree.Binary.all (Nat0.less_than_or_equal_to 3%n0)
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -1887,7 +1887,7 @@ Definition types_collection_all_delivers_map_annotated_coincidence_symmetry
 Definition types_collection_all_delivers_map_annotated_singleton_specification
   : forall (k : Nat0) (a : Nat0) (u : Nat0),
       Map.Annotated.annotation Nat0.Zero u (Map.Annotated.singleton Nat0.compare k a)
-      = Support.iverson Nat0.Zero a (Ordered.equal Nat0.compare k u)
+      = Support.iverson Nat0.Zero a (Ordered.equal_to Nat0.compare k u)
   := Map.Annotated.singleton.specification Nat0.compare Nat0.Zero.
 
 Definition types_collection_all_delivers_map_annotated_pushforward_specification
@@ -1896,7 +1896,7 @@ Definition types_collection_all_delivers_map_annotated_pushforward_specification
       = Map.Annotated.sum Nat0.add Nat0.Zero
           (Map.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
-              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal Nat0.compare (h k) u))
+              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to Nat0.compare (h k) u))
             m)
   := Map.Annotated.pushforward.specification.
 

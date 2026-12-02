@@ -28,7 +28,7 @@ Definition coding_calendar_gregorian_all_delivers_date_order_notation
       (x1 < x2)%date <-> (Date.day_number x1 < Date.day_number x2)%b0
   := Date.number.order.
 
-Definition coding_calendar_gregorian_all_computes_date_less_than_or_equal
+Definition coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
   : (Date.introduction 1970 Month.January 1 I <= Date.introduction 2000 Month.January 1 I)%date
   := Disjunction.introduction_right (Identity.reflexivity _).
 

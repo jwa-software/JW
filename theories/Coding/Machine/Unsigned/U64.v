@@ -653,19 +653,19 @@ Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u64_scope.
 
 (* [U64 -> U64 -> Prop] *)
-Definition LessThanOrEqual := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
-Notation "x <= y" := (LessThanOrEqual x y) (only parsing)
+Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
   : jw_u64_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
   : jw_u64_scope.
-Notation "x >= y" := (LessThanOrEqual y x) (only parsing)
+Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
   : jw_u64_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
   : jw_u64_scope.
-Notation "'(<=)'" := LessThanOrEqual (only parsing)
+Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_u64_scope.
 
 (* [U64 -> U64 -> Comparison] *)
@@ -673,16 +673,16 @@ Definition compare := fun (x : U64) (y : U64) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [U64 -> U64 -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [U64 -> U64 -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).
@@ -1942,7 +1942,7 @@ End convert. (* Width.convert *)
 Definition add := add.
 Definition sub := sub.
 Definition LessThan := LessThan.
-Definition LessThanOrEqual := LessThanOrEqual.
+Definition LessThanOrEqualTo := LessThanOrEqualTo.
 Definition add_with_carry := add_with_carry.
 Definition sub_with_borrow := sub_with_borrow.
 Definition compare := compare.
@@ -1968,7 +1968,7 @@ Qed.
 
 End strict. (* Width.order.strict *)
 
-Theorem specification : forall (x : T) (y : T), LessThanOrEqual x y <-> x = y \/ LessThan x y.
+Theorem specification : forall (x : T) (y : T), LessThanOrEqualTo x y <-> x = y \/ LessThan x y.
 Proof.
   intros x y.
   divide et impera.

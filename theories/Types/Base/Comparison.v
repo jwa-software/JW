@@ -47,7 +47,7 @@ Definition transpose := fun (c : Comparison) .
   end.
 
 (* [Comparison -> Comparison -> Bool] *)
-Definition equal := fun (c1 : Comparison) (c2 : Comparison) .
+Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with
   | Lt, Lt => true
   | Eq, Eq => true
@@ -71,7 +71,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (c1 : Comparison) (c2 : Comparison), equal c1 c2 = true <-> c1 = c2.
+  : forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true <-> c1 = c2.
 Proof.
   intros c1 c2.
   match &c1 with | | | end; match &c2 with | | | end; simpl in |- *.
@@ -90,7 +90,7 @@ End equality. (* equality *)
 
 Instance Comparison_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Comparison. (* Comparison *)

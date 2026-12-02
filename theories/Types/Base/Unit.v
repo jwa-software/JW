@@ -28,7 +28,7 @@ Definition induction
 
 (* The one element is equal to itself, so the answer is always [true]. *)
 (* [Unit -> Unit -> Bool] *)
-Definition equal := fun (u1 : Unit) (u2 : Unit) . true.
+Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
 
 (* [Unit.introduction] is surjective: every element is the one ctor. This is
  * the eta rule for [Unit], which an [Inductive] does not compute, so it is
@@ -43,10 +43,10 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (u1 : Unit) (u2 : Unit), equal u1 u2 = true <-> u1 = u2.
+  : forall (u1 : Unit) (u2 : Unit), equal_to u1 u2 = true <-> u1 = u2.
 Proof.
   intros u1 u2.
-  match &u1 with | end; match &u2 with | end; simpl equal in |- *.
+  match &u1 with | end; match &u2 with | end; simpl equal_to in |- *.
   divide et impera; intro e; quod idem est.
 Qed.
 
@@ -54,7 +54,7 @@ End equality. (* equality *)
 
 Instance Unit_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Unit.

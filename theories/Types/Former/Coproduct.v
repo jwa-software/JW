@@ -102,7 +102,7 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
 (* [forall {A : Type} {B : Type},
  *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
-Definition equal := fun {A : Type} {B : Type}
+Definition equal_to := fun {A : Type} {B : Type}
                     (tester : (A -> A -> Bool) * (B -> B -> Bool))
                     (c1 : Coproduct A B) (c2 : Coproduct A B) .
   match c1, c2 with
@@ -293,11 +293,11 @@ Module equality. (* equality *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (c1 : Coproduct A B) (c2 : Coproduct A B),
-      equal (Comparable.equal, Comparable.equal)%prod c1 c2 = true <-> c1 = c2.
+      equal_to (Comparable.equal_to, Comparable.equal_to)%prod c1 c2 = true <-> c1 = c2.
 Proof.
   intros A B CA CB c1 c2.
   match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl in |- *.
-  - let proof r : Comparable.equal &a1 &a2 = true <-> &a1 = &a2
+  - let proof r : Comparable.equal_to &a1 &a2 = true <-> &a1 = &a2
       := Comparable.reflection &a1 &a2.
     divide et impera.
     + intro e.
@@ -307,7 +307,7 @@ Proof.
       ipso (modus aequans &r, (left.injectivity &e)).
   - divide et impera; intro e; ex &e quodlibet.
   - divide et impera; intro e; ex &e quodlibet.
-  - let proof r : Comparable.equal &b1 &b2 = true <-> &b1 = &b2
+  - let proof r : Comparable.equal_to &b1 &b2 = true <-> &b1 = &b2
       := Comparable.reflection &b1 &b2.
     divide et impera.
     + intro e.
@@ -324,7 +324,7 @@ Instance Coproduct_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Coproduct A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal := equal (Comparable.equal, Comparable.equal)%prod
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)%prod
       ; Comparable.reflection := equality.reflection |}).
 
 End Coproduct. (* Coproduct *)

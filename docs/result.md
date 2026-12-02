@@ -45,4 +45,4 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Equality
 
-`Result.equal` takes a pair of testers, one for the values and one for the errors, as `Product.equal` and `Coproduct.equal` do: `Result.equal (Bool.equal, Nat0.equal)`. `Result.equality.reflection` makes it decide equality when both tests come from `Comparable` instances, and the instance `Result.Result_comparable` makes `Comparable.equal` work on results (see [Order](order.md)).
+`Result.equal_to` takes a pair of testers, one for the values and one for the errors, as `Product.equal_to` and `Coproduct.equal_to` do: `Result.equal_to (Bool.equal_to, Nat0.equal_to)`. `Result.equality.reflection` makes it decide equality when both tests come from `Comparable` instances, and the instance `Result.Result_comparable` makes `Comparable.equal_to` work on results (see [Order](order.md)).

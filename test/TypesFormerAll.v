@@ -45,4 +45,4 @@ Definition types_former_all_delivers_option_functor
 
 Definition types_former_all_delivers_option_comparable
   : Bool
-  := Comparable.equal (Some true) (Some true).
+  := Comparable.equal_to (Some true) (Some true).

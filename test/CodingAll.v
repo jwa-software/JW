@@ -33,118 +33,118 @@ Definition coding_all_delivers_byte_or_idempotent
 Definition coding_all_delivers_u8_tests
   : forall (m : U8) (n : U8),
       U8.greater_than m n = U8.less_than n m
-      /\ U8.greater_than_or_equal m n = U8.less_than_or_equal n m
+      /\ U8.greater_than_or_equal_to m n = U8.less_than_or_equal_to n m
   := fun (m : U8) (n : U8) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_u16_tests
   : forall (m : U16) (n : U16),
       U16.greater_than m n = U16.less_than n m
-      /\ U16.greater_than_or_equal m n = U16.less_than_or_equal n m
+      /\ U16.greater_than_or_equal_to m n = U16.less_than_or_equal_to n m
   := fun (m : U16) (n : U16) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_u32_tests
   : forall (m : U32) (n : U32),
       U32.greater_than m n = U32.less_than n m
-      /\ U32.greater_than_or_equal m n = U32.less_than_or_equal n m
+      /\ U32.greater_than_or_equal_to m n = U32.less_than_or_equal_to n m
   := fun (m : U32) (n : U32) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_u64_tests
   : forall (m : U64) (n : U64),
       U64.greater_than m n = U64.less_than n m
-      /\ U64.greater_than_or_equal m n = U64.less_than_or_equal n m
+      /\ U64.greater_than_or_equal_to m n = U64.less_than_or_equal_to n m
   := fun (m : U64) (n : U64) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i8_tests
   : forall (m : I8) (n : I8),
       I8.greater_than m n = I8.less_than n m
-      /\ I8.greater_than_or_equal m n = I8.less_than_or_equal n m
+      /\ I8.greater_than_or_equal_to m n = I8.less_than_or_equal_to n m
   := fun (m : I8) (n : I8) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i16_tests
   : forall (m : I16) (n : I16),
       I16.greater_than m n = I16.less_than n m
-      /\ I16.greater_than_or_equal m n = I16.less_than_or_equal n m
+      /\ I16.greater_than_or_equal_to m n = I16.less_than_or_equal_to n m
   := fun (m : I16) (n : I16) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i32_tests
   : forall (m : I32) (n : I32),
       I32.greater_than m n = I32.less_than n m
-      /\ I32.greater_than_or_equal m n = I32.less_than_or_equal n m
+      /\ I32.greater_than_or_equal_to m n = I32.less_than_or_equal_to n m
   := fun (m : I32) (n : I32) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_i64_tests
   : forall (m : I64) (n : I64),
       I64.greater_than m n = I64.less_than n m
-      /\ I64.greater_than_or_equal m n = I64.less_than_or_equal n m
+      /\ I64.greater_than_or_equal_to m n = I64.less_than_or_equal_to n m
   := fun (m : I64) (n : I64) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_ascii_tests
   : forall (m : Ascii) (n : Ascii),
       Ascii.greater_than m n = Ascii.less_than n m
-      /\ Ascii.greater_than_or_equal m n = Ascii.less_than_or_equal n m
+      /\ Ascii.greater_than_or_equal_to m n = Ascii.less_than_or_equal_to n m
   := fun (m : Ascii) (n : Ascii) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_ascii_str_tests
   : forall (m : AsciiStr) (n : AsciiStr),
       AsciiStr.greater_than m n = AsciiStr.less_than n m
-      /\ AsciiStr.greater_than_or_equal m n = AsciiStr.less_than_or_equal n m
+      /\ AsciiStr.greater_than_or_equal_to m n = AsciiStr.less_than_or_equal_to n m
   := fun (m : AsciiStr) (n : AsciiStr) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_utf8_tests
   : forall (m : Utf8) (n : Utf8),
       Utf8.greater_than m n = Utf8.less_than n m
-      /\ Utf8.greater_than_or_equal m n = Utf8.less_than_or_equal n m
+      /\ Utf8.greater_than_or_equal_to m n = Utf8.less_than_or_equal_to n m
   := fun (m : Utf8) (n : Utf8) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_utf8_str_tests
   : forall (m : Utf8Str) (n : Utf8Str),
       Utf8Str.greater_than m n = Utf8Str.less_than n m
-      /\ Utf8Str.greater_than_or_equal m n = Utf8Str.less_than_or_equal n m
+      /\ Utf8Str.greater_than_or_equal_to m n = Utf8Str.less_than_or_equal_to n m
   := fun (m : Utf8Str) (n : Utf8Str) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_month_tests
   : forall (m : Month) (n : Month),
       Month.greater_than m n = Month.less_than n m
-      /\ Month.greater_than_or_equal m n = Month.less_than_or_equal n m
+      /\ Month.greater_than_or_equal_to m n = Month.less_than_or_equal_to n m
   := fun (m : Month) (n : Month) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_date_tests
   : forall (m : Date) (n : Date),
       Date.greater_than m n = Date.less_than n m
-      /\ Date.greater_than_or_equal m n = Date.less_than_or_equal n m
+      /\ Date.greater_than_or_equal_to m n = Date.less_than_or_equal_to n m
   := fun (m : Date) (n : Date) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_weekday_tests
   : forall (m : Weekday) (n : Weekday),
       Weekday.greater_than m n = Weekday.less_than n m
-      /\ Weekday.greater_than_or_equal m n = Weekday.less_than_or_equal n m
+      /\ Weekday.greater_than_or_equal_to m n = Weekday.less_than_or_equal_to n m
   := fun (m : Weekday) (n : Weekday) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_iso_week_date_tests
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
       IsoWeekDate.greater_than m n = IsoWeekDate.less_than n m
-      /\ IsoWeekDate.greater_than_or_equal m n = IsoWeekDate.less_than_or_equal n m
+      /\ IsoWeekDate.greater_than_or_equal_to m n = IsoWeekDate.less_than_or_equal_to n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition coding_all_delivers_month_eq_min_max
   : forall (m : Month) (n : Month),
-      (Month.equal m n = true <-> m = n)
+      (Month.equal_to m n = true <-> m = n)
       /\ Month.min m n = Month.min n m /\ Month.max m n = Month.max n m
   := fun (m : Month) (n : Month) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -152,7 +152,7 @@ Definition coding_all_delivers_month_eq_min_max
 
 Definition coding_all_delivers_date_eq_min_max
   : forall (m : Date) (n : Date),
-      (Date.equal m n = true <-> m = n)
+      (Date.equal_to m n = true <-> m = n)
       /\ Date.min m n = Date.min n m /\ Date.max m n = Date.max n m
   := fun (m : Date) (n : Date) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -160,7 +160,7 @@ Definition coding_all_delivers_date_eq_min_max
 
 Definition coding_all_delivers_weekday_eq_min_max
   : forall (m : Weekday) (n : Weekday),
-      (Weekday.equal m n = true <-> m = n)
+      (Weekday.equal_to m n = true <-> m = n)
       /\ Weekday.min m n = Weekday.min n m /\ Weekday.max m n = Weekday.max n m
   := fun (m : Weekday) (n : Weekday) .
       conjoin (Ordered.comparison.equality.reflection m n),
@@ -168,7 +168,7 @@ Definition coding_all_delivers_weekday_eq_min_max
 
 Definition coding_all_delivers_iso_week_date_eq_min_max
   : forall (m : IsoWeekDate) (n : IsoWeekDate),
-      (IsoWeekDate.equal m n = true <-> m = n)
+      (IsoWeekDate.equal_to m n = true <-> m = n)
       /\ IsoWeekDate.min m n = IsoWeekDate.min n m
       /\ IsoWeekDate.max m n = IsoWeekDate.max n m
   := fun (m : IsoWeekDate) (n : IsoWeekDate) .
@@ -177,147 +177,147 @@ Definition coding_all_delivers_iso_week_date_eq_min_max
 
 Definition coding_all_delivers_endian_comparable
   : forall (a : Endian) (b : Endian),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Endian) (b : Endian) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_bit_comparable
   : forall (a : Bit) (b : Bit),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Bit) (b : Bit) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_byte_comparable
   : forall (a : Byte) (b : Byte),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Byte) (b : Byte) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_hword_comparable
   : forall (a : HWord) (b : HWord),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : HWord) (b : HWord) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_word_comparable
   : forall (a : Word) (b : Word),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Word) (b : Word) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_dword_comparable
   : forall (a : DWord) (b : DWord),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : DWord) (b : DWord) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_qword_comparable
   : forall (a : QWord) (b : QWord),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : QWord) (b : QWord) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_source_byte_comparable
   : forall (a : SourceByte) (b : SourceByte),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : SourceByte) (b : SourceByte) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_u8_comparable
   : forall (a : U8) (b : U8),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : U8) (b : U8) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_u16_comparable
   : forall (a : U16) (b : U16),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : U16) (b : U16) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_u32_comparable
   : forall (a : U32) (b : U32),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : U32) (b : U32) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_u64_comparable
   : forall (a : U64) (b : U64),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : U64) (b : U64) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_i8_comparable
   : forall (a : I8) (b : I8),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : I8) (b : I8) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_i16_comparable
   : forall (a : I16) (b : I16),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : I16) (b : I16) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_i32_comparable
   : forall (a : I32) (b : I32),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : I32) (b : I32) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_i64_comparable
   : forall (a : I64) (b : I64),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : I64) (b : I64) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_ascii_comparable
   : forall (a : Ascii) (b : Ascii),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Ascii) (b : Ascii) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_ascii_str_comparable
   : forall (a : AsciiStr) (b : AsciiStr),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : AsciiStr) (b : AsciiStr) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_utf8_comparable
   : forall (a : Utf8) (b : Utf8),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Utf8) (b : Utf8) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_utf8_str_comparable
   : forall (a : Utf8Str) (b : Utf8Str),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Utf8Str) (b : Utf8Str) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_month_comparable
   : forall (a : Month) (b : Month),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Month) (b : Month) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_weekday_comparable
   : forall (a : Weekday) (b : Weekday),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Weekday) (b : Weekday) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_date_comparable
   : forall (a : Date) (b : Date),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Date) (b : Date) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_iso_week_date_comparable
   : forall (a : IsoWeekDate) (b : IsoWeekDate),
-      (Comparable.equal a b = true <-> a = b)
-      /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b)
+      /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : IsoWeekDate) (b : IsoWeekDate) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
@@ -584,39 +584,39 @@ Definition coding_all_delivers_json_object_of_an_object
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_equality_reflection
-  : forall (j : Json) (k : Json), Json.equal j k = true <-> j = k
+  : forall (j : Json) (k : Json), Json.equal_to j k = true <-> j = k
   := Json.equality.reflection.
 
 Definition coding_all_delivers_json_comparable
   : forall (a : Json) (b : Json),
-      (Comparable.equal a b = true <-> a = b) /\ (Comparable.equal a b = false <-> ~ (a = b))
+      (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Json) (b : Json) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_computes_json_equal_of_one_value
-  : Comparable.equal coding_all_delivers_json coding_all_delivers_json = true
+  : Comparable.equal_to coding_all_delivers_json coding_all_delivers_json = true
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_equal_of_two_kinds
-  : Comparable.equal Json.Null (Json.Boolean false) = false
+  : Comparable.equal_to Json.Null (Json.Boolean false) = false
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_equal_of_two_forms_of_a_number
-  : Comparable.equal
+  : Comparable.equal_to
       (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
       (Json.Number 150%b_decimal (- 2%b0_decimal)%b_signed)
     = false
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_equal_of_two_orders_of_members
-  : Comparable.equal
+  : Comparable.equal_to
       (Json.Object (("a"%utf8, Json.Null)%prod :: ("b"%utf8, Json.Null)%prod :: [])%list)
       (Json.Object (("b"%utf8, Json.Null)%prod :: ("a"%utf8, Json.Null)%prod :: [])%list)
     = false
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_equal_in_a_list
-  : Comparable.equal (Json.Null :: Json.Boolean true :: [])%list
+  : Comparable.equal_to (Json.Null :: Json.Boolean true :: [])%list
       (Json.Null :: Json.Boolean true :: [])%list
     = true
   := Identity.reflexivity _.

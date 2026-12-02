@@ -20,7 +20,7 @@ Inductive T : Type :=
 Abbreviation Endian := T.
 
 (* [Endian -> Endian -> Bool] *)
-Definition equal := fun (e1 : Endian) (e2 : Endian) .
+Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
   match e1, e2 with
   | Little, Little => true
   | Big,    Big    => true
@@ -31,7 +31,7 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (e1 : Endian) (e2 : Endian), equal e1 e2 = true <-> e1 = e2.
+  : forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true <-> e1 = e2.
 Proof.
   intros e1 e2.
   match &e1 with | | end; match &e2 with | | end; simpl in |- *.
@@ -45,7 +45,7 @@ End equality. (* equality *)
 
 Instance Endian_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End Endian. (* Endian *)

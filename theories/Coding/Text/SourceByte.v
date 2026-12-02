@@ -815,8 +815,8 @@ End convert. (* convert *)
 
 (* The same byte. *)
 (* [SourceByte -> SourceByte -> Bool] *)
-Definition equal := fun (s1 : SourceByte) (s2 : SourceByte) .
-  Byte.equal (convert.into.byte s1) (convert.into.byte s2).
+Definition equal_to := fun (s1 : SourceByte) (s2 : SourceByte) .
+  Byte.equal_to (convert.into.byte s1) (convert.into.byte s2).
 
 Module conversion. (* conversion *)
 
@@ -896,19 +896,19 @@ Module equality. (* equality *)
 
 (* equality.reflection *)
 Theorem reflection
-  : forall (s1 : SourceByte) (s2 : SourceByte), equal s1 s2 = true <-> s1 = s2.
+  : forall (s1 : SourceByte) (s2 : SourceByte), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
   intros s1 s2.
   divide et impera.
   - intro e.
-    simpl equal in &e.
+    simpl equal_to in &e.
     let proof same := modus aequans (Byte.equality.reflection (convert.into.byte &s1) (convert.into.byte &s2)), &e.
     congru convert.from.byte, &same |- f.
     leibniz (conversion.byte.section &s1), (conversion.byte.section &s2) in &f.
     ipso &f.
   - intro e.
     leibniz <- &e in |- *.
-    simpl equal in |- *.
+    simpl equal_to in |- *.
     ipso
       (modus aequans (Byte.equality.reflection (convert.into.byte &s1) (convert.into.byte &s1)),
         (Identity.reflexivity (convert.into.byte &s1))).
@@ -918,7 +918,7 @@ End equality. (* equality *)
 
 Instance SourceByte_comparable
   : Comparable T :=
-  {| Comparable.equal := equal
+  {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
 End SourceByte. (* SourceByte *)

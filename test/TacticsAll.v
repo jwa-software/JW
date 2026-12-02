@@ -691,17 +691,17 @@ Theorem tactics_all_delivers_simpl_ten_definitions
   : forall (m : Nat0) (n : Nat0),
       Nat0.Even m /\ Nat0.Odd n
       /\ Nat0.Divides m n /\ Nat0.LessThan m n
-      /\ Nat0.LessThanOrEqual m n /\ Nat0.add m n = Nat0.mul m n
-      /\ Nat0.sub m n = None /\ Nat0.less_than_or_equal m n = true /\ Nat0.min m n = m
+      /\ Nat0.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
+      /\ Nat0.sub m n = None /\ Nat0.less_than_or_equal_to m n = true /\ Nat0.min m n = m
       -> Nat0.Even m /\ Nat0.Odd n
         /\ Nat0.Divides m n /\ Nat0.LessThan m n
-        /\ Nat0.LessThanOrEqual m n /\ Nat0.add m n = Nat0.mul m n
-        /\ Nat0.sub m n = None /\ Nat0.less_than_or_equal m n = true /\ Nat0.min m n = m.
+        /\ Nat0.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
+        /\ Nat0.sub m n = None /\ Nat0.less_than_or_equal_to m n = true /\ Nat0.min m n = m.
 Proof.
   intros m n e.
   simpl Nat0.Even, Nat0.Odd, Nat0.Divides,
-      Nat0.LessThan, Nat0.LessThanOrEqual, Nat0.add,
-      Nat0.mul, Nat0.sub, Nat0.less_than_or_equal, Nat0.min in e.
+      Nat0.LessThan, Nat0.LessThanOrEqualTo, Nat0.add,
+      Nat0.mul, Nat0.sub, Nat0.less_than_or_equal_to, Nat0.min in e.
   ipso e.
 Qed.
 

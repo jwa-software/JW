@@ -129,7 +129,7 @@ Definition direct_product := fun {A : Type} {B : Type}
 (* [forall {A : Type} {B : Type},
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)
-Definition equal := fun {A : Type} {B : Type}
+Definition equal_to := fun {A : Type} {B : Type}
                     (tester : Product (A -> A -> Bool) (B -> B -> Bool))
                     (p : Product A B) (q : Product A B) .
   (first tester (first p) (first q) && second tester (second p) (second q))%bool.
@@ -431,7 +431,7 @@ Theorem reflection
       (tester : Product (A -> A -> Bool) (B -> B -> Bool)) (p : Product A B),
       (forall (a : A), first tester (first p) a = true <-> first p = a) ->
       (forall (b : B), second tester (second p) b = true <-> second p = b) ->
-      forall (q : Product A B), equal tester p q = true <-> p = q.
+      forall (q : Product A B), equal_to tester p q = true <-> p = q.
 Proof.
   intros A B tester p.
   match &tester with | first_tester second_tester end.
@@ -439,7 +439,7 @@ Proof.
   simpl in |- *.
   intros ha hb q.
   match &q with | a2 b2 end.
-  simpl equal in |- *.
+  simpl equal_to in |- *.
   simpl in |- *.
   let proof ra := &ha &a2.
   let proof rb := &hb &b2.
@@ -470,11 +470,11 @@ End local. (* equality.local *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (p : Product A B) (q : Product A B),
-      equal (Comparable.equal, Comparable.equal) p q = true <-> p = q.
+      equal_to (Comparable.equal_to, Comparable.equal_to) p q = true <-> p = q.
 Proof.
   intros A B CA CB p q.
   ipso
-    (equality.local.reflection (Comparable.equal, Comparable.equal) &p
+    (equality.local.reflection (Comparable.equal_to, Comparable.equal_to) &p
       (fun (a : A) . Comparable.reflection (first &p) a)
       (fun (b : B) . Comparable.reflection (second &p) b)
       &q).
@@ -487,7 +487,7 @@ Instance Product_comparable
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B},
       Comparable (Product A B) :=
   fun (A : Type) (B : Type) (CA : Comparable A) (CB : Comparable B) .
-    ({| Comparable.equal := equal (Comparable.equal, Comparable.equal)
+    ({| Comparable.equal_to := equal_to (Comparable.equal_to, Comparable.equal_to)
       ; Comparable.reflection := equality.reflection |}).
 
 End Product. (* Product *)

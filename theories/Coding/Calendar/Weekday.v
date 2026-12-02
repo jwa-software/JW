@@ -133,16 +133,16 @@ Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
   Bin.compare (convert.into.b w1) (convert.into.b w2).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation equal := (Ordered.equal compare).
+Abbreviation equal_to := (Ordered.equal_to compare).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation less_than_or_equal := (Ordered.less_than_or_equal compare).
+Abbreviation less_than_or_equal_to := (Ordered.less_than_or_equal_to compare).
 
 (* [Weekday -> Weekday -> Bool] *)
 Abbreviation less_than := (Ordered.less_than compare).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation greater_than_or_equal := (Ordered.greater_than_or_equal compare).
+Abbreviation greater_than_or_equal_to := (Ordered.greater_than_or_equal_to compare).
 
 (* [Weekday -> Weekday -> Bool] *)
 Abbreviation greater_than := (Ordered.greater_than compare).

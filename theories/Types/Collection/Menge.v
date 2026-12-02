@@ -196,9 +196,9 @@ Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted c
 (* [forall {A : Type} {cmp : A -> A -> Comparison},
  *    (A -> A -> Bool) -> Sorted cmp -> Sorted cmp -> Bool]
  *)
-Definition equal := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
+Definition equal_to := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -> A -> Bool)
                     (s1 : Sorted cmp) (s2 : Sorted cmp) .
-  Tree.Avl.equal tester (convert.into.avl s1) (convert.into.avl s2).
+  Tree.Avl.equal_to tester (convert.into.avl s1) (convert.into.avl s2).
 
 (* emptiness *)
 Theorem emptiness
@@ -873,10 +873,10 @@ Module equality. (* equality *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {C : Comparable A}
       (s1 : Sorted cmp) (s2 : Sorted cmp),
-      equal Comparable.equal s1 s2 = true <-> s1 = s2.
+      equal_to Comparable.equal_to s1 s2 = true <-> s1 = s2.
 Proof.
   intros A cmp C s1 s2.
-  simpl equal in |- *.
+  simpl equal_to in |- *.
   let proof r := Tree.Avl.equality.reflection (convert.into.avl &s1) (convert.into.avl &s2).
   divide et impera.
   - intro e.
@@ -892,7 +892,7 @@ Instance Sorted_comparable
   : forall {A : Type} {cmp : A -> A -> Comparison} {C : Comparable A},
       Comparable (Sorted cmp) :=
   fun (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A) .
-    ({| Comparable.equal := equal Comparable.equal
+    ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := equality.reflection |}).
 
 End Sorted. (* Menge.Sorted *)
