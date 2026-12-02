@@ -67,7 +67,7 @@ make
 
 Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a file sees only what it requires by name. The library defines its own notations, connectives, equality and data types, and requires nothing from `Corelib`. Two compiled plugins are used as they are:
 
-- **Ltac2**, the tactic engine, loaded by `theories/Dialect/Ltac.v`;
+- **Ltac2**, the tactic engine, loaded by `theories/Tactic/Ltac.v`;
 - **the literal reader** behind `Number Notation` and `String Notation`, loaded by `theories/Types/Literal/Literal.v`.
 
 ---
@@ -98,8 +98,8 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 `test/` is the theory `jw_test`, **not part of the library**: `make` builds it, an opam installation leaves it out.
 
 - **One file per umbrella** (`TypesAll.v`, `CodingMachineAll.v`, ...), each importing that umbrella alone. An umbrella defines nothing, so only an import in isolation shows whether it forwards everything it should.
-- **The laws of `=` are named in full**, as `Identity.reflexivity` and `Identity.transitivity`, not as `refl` and `trans`. Those come from `Tactic.Equation`, which a data umbrella does not forward, and a notation would find the law even where the umbrella fails to.
-- **`TacticAll.v`** checks every form of every tactic, and every refusal with `Fail`.
+- **The laws of `=` are named in full**, as `Identity.reflexivity` and `Identity.transitivity`, not as `refl` and `trans`. Those come from `Core.Tactic`, which a data umbrella does not forward, and a notation would find the law even where the umbrella fails to.
+- **`TacticAll.v`** and **`CoreTacticAll.v`** check every form of every tactic, and every refusal with `Fail`.
 
 ---
 

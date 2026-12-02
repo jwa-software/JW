@@ -5,12 +5,13 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # The tactic language
 
-Proofs are written in **Ltac2, with Rocq's own tactic syntax hidden**. `theories/Dialect/Ltac.v` exports `Ltac2.Init` but never `Ltac2.Notations`, so `exact` is an `Unbound value`: a tactic exists only once this library declares it.
+Proofs are written in **Ltac2, with Rocq's own tactic syntax hidden**. `theories/Tactic/Ltac.v` exports `Ltac2.Init` but never `Ltac2.Notations`, so `exact` is an `Unbound value`: a tactic exists only once this library declares it.
 
-- **`JW.Dialect`** declares the tactics that name no definition of the library.
-- **`JW.Tactic`** declares those that apply laws of `JW.Core`.
+- **`JW.Tactic`** declares the tactics that name no definition of the library.
+- **`Core.Tactic`**, inside `JW.Core`, declares those that apply its laws.
+- **One file per tactic**, named by the tactic in capitals: `SIMPL.v`, `LET_PROOF.v`, `EX_FALSO_QUODLIBET.v`. The moods, the syllogisms and the junctions each have a folder: `Core/Tactic/Modus/MODUS_PONENS.v`, `Core/Tactic/Syllogism/BARBARA.v`, `Core/Tactic/Join/CONJOIN.v`.
 
-**Every file with a proof imports the language**, through `Core.All` or `Dialect.All`. A file that does not falls back to Rocq's default proof mode, where every built-in tactic is open again.
+**Every file with a proof imports the language**, through `Core.All` or `Tactic.All`. A file that does not falls back to Rocq's default proof mode, where every built-in tactic is open again.
 
 ```
 Theorem commutativity
@@ -31,29 +32,29 @@ Each tactic file opens with its grammar in a comment. In outline:
 
 | Rocq | Here | Declared in |
 |:---|:---|:---|
-| `intro`, `intros` | the same, borrowed from `Ltac2.Notations` | `Dialect/Loanword.v` |
-| `exact h` | `ipso &h` | `Dialect/Ipso.v` |
-| `reflexivity` | `quod idem est` | `Dialect/Idem.v` |
-| `split` | `divide et impera` | `Dialect/DivideEtImpera.v` |
-| `contradiction h`, `discriminate h` | `ex &h quodlibet` | `Dialect/ExFalso.v` |
-| `destruct h as [a \| b] eqn:e` | `match &h with \| a \| b end \|- e` | `Dialect/Match.v` |
-| `induction n as [\| n' IH] using Nat.induction` | `match &n with \| One \| Successor (n' by IH) end per Nat.induction` | `Dialect/Match.v` |
-| `rewrite e in h \|- *` | `leibniz &e in &h \|- *` | `Dialect/Leibniz.v` |
-| `unfold d in h`, `simpl in h` | `simpl d in &h`, `simpl in &h` | `Dialect/Simpl.v` |
-| `pose (x := t)`, `set (x := t) in h` | `let x := t`, `let x := t in &h` | `Dialect/Let.v` |
-| `pose proof t as p` | `let proof p := t` | `Dialect/Let.v` |
-| `assert (h : T)` | `lemma h : T.` | `Dialect/Lemma.v` |
-| `rename h into g`, `clear h` | `mv &h g`, `rm &h` (also `rm -f`, `rm -r`) | `Dialect/Context.v` |
-| `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` | `Dialect/Context.v` |
-| `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` | `Tactic/Equation.v` |
-| `exists w` | `exists &w` | `Tactic/Witness.v` |
+| `intro`, `intros` | the same, borrowed from `Ltac2.Notations` | `Tactic/INTRO.v`, `Tactic/INTROS.v` |
+| `exact h` | `ipso &h` | `Tactic/IPSO.v` |
+| `reflexivity` | `quod idem est` | `Tactic/QUOD_IDEM_EST.v` |
+| `split` | `divide et impera` | `Tactic/DIVIDE_ET_IMPERA.v` |
+| `contradiction h`, `discriminate h` | `ex &h quodlibet` | `Tactic/EX_FALSO_QUODLIBET.v` |
+| `destruct h as [a \| b] eqn:e` | `match &h with \| a \| b end \|- e` | `Tactic/MATCH.v` |
+| `induction n as [\| n' IH] using Nat.induction` | `match &n with \| One \| Successor (n' by IH) end per Nat.induction` | `Tactic/MATCH.v` |
+| `rewrite e in h \|- *` | `leibniz &e in &h \|- *` | `Tactic/LEIBNIZ.v` |
+| `unfold d in h`, `simpl in h` | `simpl d in &h`, `simpl in &h` | `Tactic/SIMPL.v` |
+| `pose (x := t)`, `set (x := t) in h` | `let x := t`, `let x := t in &h` | `Tactic/LET.v` |
+| `pose proof t as p` | `let proof p := t` | `Tactic/LET_PROOF.v` |
+| `assert (h : T)` | `lemma h : T.` | `Tactic/LEMMA.v` |
+| `rename h into g`, `clear h` | `mv &h g`, `rm &h` (also `rm -f`, `rm -r`) | `Tactic/MV.v`, `Tactic/RM.v` |
+| `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` | `Tactic/EXTRO.v`, `Tactic/EXTROS.v` |
+| `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` | `Core/Tactic/SYMM.v` |
+| `exists w` | `exists &w` | `Core/Tactic/EXISTS.v` |
 | `left`, `right` | the terms `disjoin a, _` and `disjoin _, b` | `Core/Deduction/Disjunction.v` |
 
 ---
 
 ## Rules of inference
 
-`JW.Tactic` also names the rules of inference:
+`Core.Tactic` also names the rules of inference:
 
 - `modus ponens`, `modus tollens`, `modus tollendo ponens`, `modus ponendo tollens` and `modus aequans`;
 - `hs` (hypothetical syllogism) and `barbara`;
@@ -63,7 +64,15 @@ Each tactic file opens with its grammar in a comment. In outline:
 
 Bare, each is a term: `ipso (modus ponens &hab, &a)`. Followed by `as <p>` or `|- <p>`, it is a tactic that adds the conclusion as `<p>`.
 
-`dne` (double negation elimination, `~ ~ A |- A`) is classical, so it is not in `JW.Tactic`: it comes with the axiom, from `From JW Require Import Axioms.All`, shaped like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction.
+**An equation may be given the other way round.** `ipso` and the second premise of every modus also take an equation flipped, beneath any number of `~`:
+
+- with `e : a = b`, `ipso &e` closes `b = a`;
+- with `h : b = a -> P`, `modus ponens &h, &e` proves `P`;
+- with `n : ~ (a = b)`, `ipso &n` closes `~ (b = a)`.
+
+The proof is read as written first; when both readings fail, the error is the first one. `leibniz`, `trans` and `let` take their equation as written, since they build something new from it.
+
+`dne` (double negation elimination, `~ ~ A |- A`) is classical, so it is not in `Core.Tactic`: it comes with the axiom, from `From JW Require Import Axioms.All`, shaped like `dni`, and on the goal `dne in |- *` turns `A` into `~ ~ A`, which is proof by contradiction.
 
 ---
 
@@ -83,4 +92,4 @@ Bare, each is a term: `ipso (modus ponens &hab, &a)`. Followed by `as <p>` or `|
 
 ## Writing Ltac2 code
 
-**`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Dialect.All` or `Core.All`, those two Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Dialect.Ltac` alone, as the files of `JW.Dialect` and `JW.Tactic` do, each helper declared before any notation of the same file that shadows what it uses.
+**`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Tactic.All` or `Core.All`, those two Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Tactic.Ltac` and no tactic file, as the files of `JW.Tactic` and `Core.Tactic` do. A function that several tactics share lives in `Tactic/Auxiliary.v`; `Tactic/Local.v` holds the `&` check and its switch.
