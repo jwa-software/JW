@@ -16,7 +16,7 @@ Numbered releases are published as the opam package **`rocq-jw`** in the reposit
 
 ```
 opam repository add jwa-software git+https://github.com/jwa-software/opam-repository.git
-opam install rocq-jw.0.6.0
+opam install rocq-jw.0.7.0
 ```
 
 [Changelog](CHANGELOG.md) lists what each version adds, changes and removes, from 0.4.2 on. [Usage](docs/usage.md) shows how a project of your own then declares the library and imports it. The sections below are for building JW itself from this repository.
