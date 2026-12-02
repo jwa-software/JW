@@ -13,7 +13,7 @@ From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Ordered.
 
 (* The power of an element under an operation: [x] combined with itself a
  * number of times. The operation is an argument, since one type can carry
@@ -227,7 +227,7 @@ Qed.
 
 (* Under an idempotent operation only whether the count is [0] matters, so
  * the count can be replaced by its indicator. The indicator reduces on [0]
- * and on [Nat0.Positive p] alike, its test being [Comparable.eq
+ * and on [Nat0.Positive p] alike, its test being [Ordered.eq
  * Nat0.compare], so each case holds by computation.
  *)
 (* Power.n0.support *)
@@ -393,7 +393,7 @@ Proof.
 Qed.
 
 (* As [n0.support], the indicator of a [Bin0] reducing on [0] and on
- * [Bin0.Positive p] alike through [Comparable.eq Bin0.compare].
+ * [Bin0.Positive p] alike through [Ordered.eq Bin0.compare].
  *)
 (* Power.b0.support *)
 Theorem support

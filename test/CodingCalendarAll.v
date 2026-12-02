@@ -34,8 +34,8 @@ Definition coding_calendar_all_delivers_month_succession_backward_inverse
   : forall (m : Month), Month.next (Month.prev m) = m
   := Month.succession.backward.inverse.
 
-Definition coding_calendar_all_delivers_month_comparable
-  : Comparable Month.compare Month.LessThan
+Definition coding_calendar_all_delivers_month_ordered
+  : Ordered Month.compare Month.LessThan
   := _.
 
 Definition coding_calendar_all_computes_month_convert_into_b
@@ -342,8 +342,8 @@ Definition coding_calendar_all_delivers_date_number_injectivity
   : forall (x1 : Date) (x2 : Date), Date.day_number x1 = Date.day_number x2 -> x1 = x2
   := @Date.number.injectivity.
 
-Definition coding_calendar_all_delivers_date_comparable
-  : Comparable Date.compare Date.LessThan
+Definition coding_calendar_all_delivers_date_ordered
+  : Ordered Date.compare Date.LessThan
   := _.
 
 Definition coding_calendar_all_delivers_date_calendar_boundedness
@@ -364,7 +364,7 @@ Definition coding_calendar_all_delivers_date_calendar_validity
 
 Definition coding_calendar_all_delivers_date_calendar_ordinal_validity
   : forall (y : Bin) (d : Bin),
-      Assert (Comparable.le Bin.compare d (Date.days_in_year y))
+      Assert (Ordered.le Bin.compare d (Date.days_in_year y))
       -> Assert
           (Date.is_valid y
               (Date.month_after_days y (Bin0.saturating_sub d 1))
@@ -1038,8 +1038,8 @@ Definition coding_calendar_all_computes_iso_week_date_convert_into_date_2020_53_
     = Comparison.Eq
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_delivers_weekday_comparable
-  : Comparable Weekday.compare Weekday.LessThan
+Definition coding_calendar_all_delivers_weekday_ordered
+  : Ordered Weekday.compare Weekday.LessThan
   := _.
 
 Definition coding_calendar_all_delivers_weekday_order_strict_transitivity
@@ -1066,8 +1066,8 @@ Definition coding_calendar_all_computes_weekday_compare_friday_friday
   : Weekday.compare Weekday.Friday Weekday.Friday = Comparison.Eq
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_delivers_iso_week_date_comparable
-  : Comparable IsoWeekDate.compare IsoWeekDate.LessThan
+Definition coding_calendar_all_delivers_iso_week_date_ordered
+  : Ordered IsoWeekDate.compare IsoWeekDate.LessThan
   := _.
 
 Definition coding_calendar_all_delivers_iso_week_date_conversion_date_injectivity

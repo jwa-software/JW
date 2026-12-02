@@ -2179,37 +2179,37 @@ Fail Definition coding_machine_all_refuses_qword_literal_large
   : QWord
   := 0x100000000000000000000000000000000%qword.
 
-Definition coding_machine_all_delivers_u8_comparable
+Definition coding_machine_all_delivers_u8_ordered
   : forall (x : U8) (y : U8), (x < y)%u8 \/ x = y \/ (y < x)%u8
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_u16_comparable
+Definition coding_machine_all_delivers_u16_ordered
   : forall (x : U16) (y : U16), (x < y)%u16 \/ x = y \/ (y < x)%u16
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_u32_comparable
+Definition coding_machine_all_delivers_u32_ordered
   : forall (x : U32) (y : U32), (x < y)%u32 \/ x = y \/ (y < x)%u32
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_u64_comparable
+Definition coding_machine_all_delivers_u64_ordered
   : forall (x : U64) (y : U64), (x < y)%u64 \/ x = y \/ (y < x)%u64
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_i8_comparable
+Definition coding_machine_all_delivers_i8_ordered
   : forall (x : I8) (y : I8), (x < y)%i8 \/ x = y \/ (y < x)%i8
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_i16_comparable
+Definition coding_machine_all_delivers_i16_ordered
   : forall (x : I16) (y : I16), (x < y)%i16 \/ x = y \/ (y < x)%i16
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_i32_comparable
+Definition coding_machine_all_delivers_i32_ordered
   : forall (x : I32) (y : I32), (x < y)%i32 \/ x = y \/ (y < x)%i32
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
-Definition coding_machine_all_delivers_i64_comparable
+Definition coding_machine_all_delivers_i64_ordered
   : forall (x : I64) (y : I64), (x < y)%i64 \/ x = y \/ (y < x)%i64
-  := Comparable.order.strict.trichotomy.
+  := Ordered.order.strict.trichotomy.
 
 Definition coding_machine_all_computes_u8_subtraction
   : (3 - 5)%u8 = U8.negate 2%u8 /\ ((10 - 3) - 2)%u8 = 5%u8

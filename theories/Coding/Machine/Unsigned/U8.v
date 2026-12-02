@@ -25,7 +25,7 @@ From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -339,31 +339,25 @@ Definition compare := fun (x : U8) (y : U8) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U8 -> U8 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [U8 -> U8 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [U8 -> U8 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [U8 -> U8 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [U8 -> U8 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [U8 -> U8 -> U8] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [U8 -> U8 -> U8] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [U8 -> U8 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [U8 -> U8 -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Abbreviation max := (Ordered.max compare).
 
 Local Open Scope jw_u8_scope.
 
@@ -1267,11 +1261,11 @@ End Width.
 
 Include Unsigned.Laws Width.
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance U8_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End U8. (* U8 *)
 
@@ -1302,7 +1296,7 @@ Add Printing Coercion U8.convert.into.nat0.
 (* Declared inside [Module U8]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance U8.comparable.
+Existing Instance U8.U8_ordered.
 
 Instance U8_add_monoid
   : Monoid U8.add U8.Zero :=

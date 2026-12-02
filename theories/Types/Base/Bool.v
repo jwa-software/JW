@@ -65,20 +65,12 @@ Notation "b1 ^^ b2" := (xor b1 b2) (only parsing)
   : jw_bool_scope.
 
 (* [Bool -> Bool -> Bool] *)
-Definition test := fun (b1 : Bool) (b2 : Bool) .
+Definition equal := fun (b1 : Bool) (b2 : Bool) .
   match b1, b2 with
   | true,  true  => true
   | false, false => true
   | _,     _     => false
   end.
-
-(* [true] when the two are equal. *)
-(* [Bool -> Bool -> Bool] *)
-Definition equivalent := fun (b1 : Bool) (b2 : Bool) . test b1 b2.
-
-(* [true] when the two differ. *)
-(* [Bool -> Bool -> Bool] *)
-Definition discern := fun (b1 : Bool) (b2 : Bool) . negate (test b1 b2).
 
 Local Open Scope jw_bool_scope.
 
@@ -439,11 +431,11 @@ Qed.
 
 End sejunction. (* sejunction *)
 
-Module test. (* test *)
+Module equality. (* equality *)
 
-(* test.reflection *)
+(* equality.reflection *)
 Theorem reflection
-  : forall (b1 : Bool) (b2 : Bool), test b1 b2 = true <-> b1 = b2.
+  : forall (b1 : Bool) (b2 : Bool), equal b1 b2 = true <-> b1 = b2.
 Proof.
   intros b1 b2.
   match &b1 with | | end; match &b2 with | | end; simpl in |- *.
@@ -453,7 +445,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End test. (* test *)
+End equality. (* equality *)
 
 End Bool. (* Bool *)
 

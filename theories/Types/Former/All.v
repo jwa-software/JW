@@ -18,7 +18,7 @@ From JW Require Export Core.All.
  * classes they are instances of.
  *)
 From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Typeclass.Discernible.
+From JW Require Export Types.Typeclass.Comparable.
 From JW Require Export Types.Typeclass.Functor.
 From JW Require Export Types.Typeclass.Monad.
 

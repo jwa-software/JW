@@ -17,8 +17,8 @@ From JW Require Export Core.All.
 
 (* The classes and types the operations name: the algebraic classes their
  * laws take, the numbers that count a power, [List] for
- * [Power.n.replication], and [Bool] and [Discernible] for [Support.test],
- * with [Comparable], whose instance makes every ordered type discernible.
+ * [Power.n.replication], and [Bool] and [Comparable] for [Support.test],
+ * with [Ordered], whose instance makes every ordered type comparable.
  *)
 From JW Require Export Algebra.All.
 From JW Require Export Types.Base.Bool.
@@ -28,7 +28,7 @@ From JW Require Export Types.Number.Binary.Bin0.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.
 From JW Require Export Types.Typeclass.Comparable.
-From JW Require Export Types.Typeclass.Discernible.
+From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Types.Derived.Power.
 From JW Require Export Types.Derived.Support.

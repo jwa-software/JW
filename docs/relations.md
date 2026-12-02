@@ -22,7 +22,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A relation is a function into `Prop`.** `R : A -> A -> Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.LessThan 3 5`, written `(3 < 5)%n0`.
 - **A class is about a relation, not about a type.** `<` and `<=` on `Nat0` are two relations, and the table gives them different rows.
 - **A field is read behind the name of its class:** `Transitive.transitivity`, `Total.totality`.
-- **The seven properties have no instance of their own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, and the classes of [Order](order.md) for the `<` and `<=` of every type with a `Comparable` instance. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
+- **The seven properties have no instance of their own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, and the classes of [Order](order.md) for the `<` and `<=` of every type with an `Ordered` instance. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
 
 `From JW Require Import Relation.All` brings the classes. The examples on this page are in `Nat0`, under the key `%n0`.
 
@@ -32,7 +32,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** A proof often needs a value related to itself: `5 <= 5`, `x = x`. Not every relation gives that: `5 < 5` does not hold.
 - **The class.** `Reflexive R` has one field, `Reflexive.reflexivity`: `R x x`.
-- **Instances.** `Equivalence` holds it for `=` and `<->`, and the order of a `Comparable` type for `<=`.
+- **Instances.** `Equivalence` holds it for `=` and `<->`, and the order of an `Ordered` type for `<=`.
 - **In a proof.** `Reflexive.reflexivity n` proves `n <= n`, and `n = n`.
 - **What it does not say.** Anything of two different values.
 
@@ -52,7 +52,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** Facts are chained: from `3 < 5` and `5 < 9` follows `3 < 9`, with no second look at `5`. Not every relation chains: `4` is one more than `3`, `5` is one more than `4`, and `5` is not one more than `3`.
 - **The class.** `Transitive R` has one field, `Transitive.transitivity`: `R x y -> R y z -> R x z`.
-- **Instances.** `Equivalence` holds it for `=` and `<->`, and the orders of a `Comparable` type for `<` and `<=`.
+- **Instances.** `Equivalence` holds it for `=` and `<->`, and the orders of an `Ordered` type for `<` and `<=`.
 - **In a proof.** `Transitive.transitivity l m n` takes a proof of `l < m` and one of `m < n`, and proves `l < n`.
 - **What it does not say.** That the chain can be read backward; that is `Symmetric`.
 
@@ -62,7 +62,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** Two numbers are shown equal by two bounds: from `x <= y` and `y <= x` follows `x = y`. Not every relation allows it: `13` and `23` end in the same digit, each way round, and are two numbers.
 - **The class.** `Antisymmetric R` has one field, `Antisymmetric.antisymmetry`: `R x y -> R y x -> x = y`.
-- **Instances.** The order of a `Comparable` type holds it for `<=`.
+- **Instances.** The order of an `Ordered` type holds it for `<=`.
 - **In a proof.** `Antisymmetric.antisymmetry m n` takes a proof of `m <= n` and one of `n <= m`, and proves `m = n`.
 - **What it does not say.** That two values are related at all; that is `Total`.
 
@@ -72,7 +72,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** Under a strict order nothing is below itself: `5 < 5` never holds. A proof that reaches `x < x` has reached a contradiction, and needs the law that says so.
 - **The class.** `Irreflexive R` has one field, `Irreflexive.irreflexivity`: `~ R x x`.
-- **Instances.** The strict order of a `Comparable` type holds it for `<`.
+- **Instances.** The strict order of an `Ordered` type holds it for `<`.
 - **In a proof.** With `h : n < n` in the context, `ex (Irreflexive.irreflexivity n h) quodlibet` closes any goal.
 - **What it does not say.** A relation that is not reflexive is not thereby irreflexive. `m + n = 4` relates `2` to itself and does not relate `1` to itself, so it is neither.
 
@@ -82,7 +82,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** A proof splits in two cases on how two numbers compare: `x <= y`, or `y <= x`. The split is complete only when one of the two always holds. For "divides" it does not: `2` does not divide `3`, and `3` does not divide `2`.
 - **The class.** `Total R` has one field, `Total.totality`: `R x y \/ R y x`.
-- **Instances.** The order of a `Comparable` type holds it for `<=`.
+- **Instances.** The order of an `Ordered` type holds it for `<=`.
 - **In a proof.** `match (Total.totality m n) with | h | h end` gives the two cases, each with its `h`.
 - **What it does not say.** Which of the two holds. The field is a proposition and decides nothing; `Nat0.compare` is the function that computes the answer. Both sides hold when `x` is `y`.
 
@@ -92,7 +92,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** Under a strict order two numbers compare in one of three ways: `x < y`, `x = y`, or `y < x`. A proof by cases needs the three to cover every pair.
 - **The class.** `Trichotomous R` has one field, `Trichotomous.trichotomy`: `R x y \/ x = y \/ R y x`.
-- **Instances.** The strict order of a `Comparable` type holds it for `<`.
+- **Instances.** The strict order of an `Ordered` type holds it for `<`.
 - **In a proof.** `match (Trichotomous.trichotomy m n) with | below | rest end` gives the first case and the two others together, and a second `match` on `rest` separates them.
 - **What it does not say.** That only one of the three holds. For a strict order that follows from `Irreflexive` and `Transitive`, not from this class.
 

@@ -26,6 +26,6 @@ From JW Require Export Types.Former.Product.
 From JW Require Export Types.Former.Result.
 From JW Require Export Types.Number.Binary.SignedBin.
 From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Discernible.
+From JW Require Export Types.Typeclass.Comparable.
 
 From JW Require Export Coding.Serialization.Json.

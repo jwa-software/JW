@@ -12,23 +12,22 @@ Definition types_typeclass_all_delivers_container_classes
   := fun (F : Type -> Type) (_ : Functor F) (_ : Monad F) (_ : Membership F) (_ : Sized F) . I.
 
 Definition types_typeclass_all_delivers_order_classes
-  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (test : A -> A -> Bool),
-      Comparable compare lt -> Discernible test -> Verum
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
+      Ordered compare lt -> Comparable A -> Verum
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-       (test : A -> A -> Bool) (_ : Comparable compare lt) (_ : Discernible test) . I.
+       (_ : Ordered compare lt) (_ : Comparable A) . I.
 
 Definition types_typeclass_all_delivers_comparison_reflection
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable compare lt) (m : A) (n : A),
-      Comparable.eq compare m n = true <-> m = n
+      (C : Ordered compare lt) (m : A) (n : A),
+      Ordered.eq compare m n = true <-> m = n
   := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
-       (C : Comparable compare lt) . Comparable.comparison.equality.reflection.
+       (C : Ordered compare lt) . Ordered.comparison.equality.reflection.
 
 Definition types_typeclass_all_computes_nat0_eq
-  : Comparable.eq Nat0.compare Nat0.Zero Nat0.Zero = true
+  : Ordered.eq Nat0.compare Nat0.Zero Nat0.Zero = true
   := Identity.reflexivity _.
 
-Definition types_typeclass_all_delivers_bool_discernible
+Definition types_typeclass_all_delivers_bool_comparable
   : Bool
-  := Discernible.equivalent true false.
+  := Comparable.equal true false.

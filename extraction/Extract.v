@@ -54,8 +54,8 @@ Extraction "JW.ml"
   JW.Coding.Calendar.Gregorian.IsoWeekDate.IsoWeekDate
   JW.Types.Typeclass.Comparable.Comparable
   JW.Types.Former.Coproduct.Coproduct
-  JW.Types.Typeclass.Discernible.Discernible
   JW.Types.Former.Option.Option
+  JW.Types.Typeclass.Ordered.Ordered
   JW.Types.Derived.Power.Power
   JW.Types.Former.Product.Product
   JW.Types.Former.Result.Result

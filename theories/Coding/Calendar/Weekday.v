@@ -10,7 +10,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -133,31 +133,25 @@ Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
   Bin.compare (convert.into.b w1) (convert.into.b w2).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Weekday -> Weekday -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Weekday -> Weekday -> Weekday] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Weekday -> Weekday -> Weekday] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Weekday -> Weekday -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Abbreviation max := (Ordered.max compare).
 
 (* [Weekday -> Weekday -> Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
@@ -423,14 +417,14 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare LessThan :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance Weekday_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End Weekday. (* Weekday *)
 
 Abbreviation Weekday := Weekday.T.
 
-Existing Instance Weekday.comparable.
+Existing Instance Weekday.Weekday_ordered.

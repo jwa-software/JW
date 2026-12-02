@@ -24,7 +24,7 @@ From JW Require Import Types.Literal.Numeral.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -300,31 +300,25 @@ Definition compare := fun (m : Integer) (n : Integer) .
   end.
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Integer -> Integer -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Integer -> Integer -> Integer] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Integer -> Integer -> Integer] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Integer -> Integer -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Abbreviation max := (Ordered.max compare).
 
 (* [Integer -> Integer -> Prop] *)
 Definition Divides := fun (d : Integer) (n : Integer) . forsome (k : Integer), d * k = n.
@@ -1807,7 +1801,7 @@ Proof.
   - intro e.
     let proof e' := magnitude.negative.injectivity e.
     leibniz e' in |- *.
-    ipso (Comparable.comparison.reflexivity n').
+    ipso (Ordered.comparison.reflexivity n').
   - intro c.
     ex c quodlibet.
   - intro e.
@@ -1843,7 +1837,7 @@ Proof.
   - intro e.
     let proof e' := magnitude.positive.injectivity e.
     leibniz e' in |- *.
-    ipso (Comparable.comparison.reflexivity n').
+    ipso (Ordered.comparison.reflexivity n').
 Qed.
 
 End equality. (* comparison.equality *)
@@ -2579,11 +2573,11 @@ Instance Integer_magnitude_well_founded
   WellFounded.induced (<)%n0 Integer.abs
     Nat0_less_than_well_founded.
 
-Instance Integer_comparable
-  : Comparable Integer.compare (<)%z :=
-  {| Comparable.transitivity  := @Integer.order.strict.transitivity
-   ; Comparable.specification := Integer.comparison.specification
-   ; Comparable.antisymmetry  := Integer.comparison.antisymmetry |}.
+Instance Integer_ordered
+  : Ordered Integer.compare (<)%z :=
+  {| Ordered.transitivity  := @Integer.order.strict.transitivity
+   ; Ordered.specification := Integer.comparison.specification
+   ; Ordered.antisymmetry  := Integer.comparison.antisymmetry |}.
 
 Instance Integer_add_monoid : Monoid Integer.add Integer.Zero :=
   {| Monoid.semigroup :=

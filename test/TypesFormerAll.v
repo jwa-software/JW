@@ -43,6 +43,6 @@ Definition types_former_all_delivers_option_functor
   : Option Bool
   := Functor.map Bool.negate (Some true).
 
-Definition types_former_all_delivers_option_discernible
+Definition types_former_all_delivers_option_comparable
   : Bool
-  := Discernible.equivalent (Some true) (Some true).
+  := Comparable.equal (Some true) (Some true).

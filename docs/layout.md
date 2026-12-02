@@ -57,7 +57,7 @@ In `Core`, `Relation`, `Types` and `Coding`, whose `dune` files carry `(include_
 | `Types/Literal/` | `Literal`, the reader behind `Number Notation` and `String Notation`, and `Numeral`, the digit types a number literal is read into |
 | `Types/Number/` | `Nat`, `Nat0`, `Integer`, `Rational`; `Types.Number.All` also forwards `Numeral` |
 | `Types/Number/Binary/` | `Bin`, `Bin0`, `SignedBin`, also forwarded by `Types.Number.All` |
-| `Types/Typeclass/` | The type classes of `Types`: `Comparable` and `Discernible`, which order and tell apart the values of a type, and `Functor`, `Monad`, `Membership` and `Sized`, which describe a container; `Types.Collection.All` also forwards the four container classes |
+| `Types/Typeclass/` | The type classes of `Types`: `Ordered` and `Comparable`, which order and tell apart the values of a type, and `Functor`, `Monad`, `Membership` and `Sized`, which describe a container; `Types.Collection.All` also forwards the four container classes |
 | `Coding/Calendar/` | `Month`, the twelve months, and `Weekday`, the seven days of the week, kept with the calendars rather than in `Types/Base/` |
 | `Coding/Calendar/Gregorian/` | `Date`, a date of the proleptic Gregorian calendar, and `IsoWeekDate`, the same day as an ISO 8601 week date |
 | `Coding/Machine/` | The fixed-width units a machine stores: `Bit`, `Byte`, `HWord`, `Word`, `DWord`, `QWord`, `Modular`, `Signed` and `Unsigned`, the laws the integers below share, and `Endian`, the byte order of a word |

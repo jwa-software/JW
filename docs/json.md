@@ -32,7 +32,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Equality
 
-`Json` is `Discernible`: `Json.equivalent j k` is `true` exactly when `j = k`, and `Json.discern` is its opposite (see [Order](order.md)). It compares terms, not numbers: `Json.discern` tells `15e-1` from `150e-2`, and an object from the same members in another order.
+`Json` is `Comparable`: `Comparable.equal j k` is `true` exactly when `j = k` (see [Order](order.md)). It compares terms, not numbers: it tells `15e-1` from `150e-2`, and an object from the same members in another order.
 
 ---
 

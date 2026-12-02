@@ -105,7 +105,7 @@ Definition types_collection_all_delivers_list_concatenation_suffix_descent
 
 Definition types_collection_all_delivers_list_comparison_specification
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A),
         (List.compare cmp l m = Comparison.Lt <-> List.LessThan cmp l m)
         /\ (List.compare cmp l m = Comparison.Eq <-> l = m)
@@ -113,14 +113,14 @@ Definition types_collection_all_delivers_list_comparison_specification
 
 Definition types_collection_all_delivers_list_comparison_antisymmetry
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A),
         List.compare cmp l m = Comparison.transpose (List.compare cmp m l)
   := @List.comparison.antisymmetry.
 
 Definition types_collection_all_delivers_list_comparison_transitivity
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (l : List A) (m : List A) (n : List A),
         List.LessThan cmp l m -> List.LessThan cmp m n -> List.LessThan cmp l n
   := @List.comparison.transitivity.
@@ -325,7 +325,7 @@ Definition types_collection_all_computes_tree_bst_contains
 
 Definition types_collection_all_delivers_tree_bst_search_specification
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (t : Tree.Binary A),
         Tree.Bst.Ordered lt t -> (Tree.Bst.contains cmp a t = true <-> Tree.Binary.Contains a t)
   := @Tree.Bst.search.specification.
@@ -347,15 +347,15 @@ Definition types_collection_all_computes_tree_bst_is_ordered
 
 Definition types_collection_all_delivers_tree_bst_order_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (t : Tree.Binary A), Assert (Tree.Bst.is_ordered cmp t) <-> Tree.Bst.Ordered lt t
   := @Tree.Bst.order.reflection.
 
 Definition types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered lt t -> List.Sorted (Comparable.lt cmp) (Tree.Binary.convert.into.list t)
+        Tree.Bst.Ordered lt t -> List.Sorted (Ordered.lt cmp) (Tree.Binary.convert.into.list t)
   := @Tree.Bst.order.sortedness.
 
 Definition types_collection_all_delivers_list_sortedness_concatenation
@@ -460,21 +460,21 @@ Definition types_collection_all_computes_tree_bst_insert_in_order
 
 Definition types_collection_all_delivers_tree_bst_insertion_all
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (P : A -> Prop) (a : A) (t : Tree.Binary A),
         Tree.Binary.All P (Tree.Bst.insert cmp a t) <-> P a /\ Tree.Binary.All P t
   := @Tree.Bst.insertion.all.
 
 Definition types_collection_all_delivers_tree_bst_insertion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Binary.Contains b (Tree.Bst.insert cmp a t) <-> b = a \/ Tree.Binary.Contains b t
   := @Tree.Bst.insertion.membership.
 
 Definition types_collection_all_delivers_tree_bst_insertion_preservation
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (t : Tree.Binary A),
         Tree.Bst.Ordered lt t -> Tree.Bst.Ordered lt (Tree.Bst.insert cmp a t)
   := @Tree.Bst.insertion.preservation.
@@ -566,7 +566,7 @@ Definition types_collection_all_delivers_tree_bst_joining_preservation
 
 Definition types_collection_all_delivers_tree_bst_removal_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Bst.Ordered lt t ->
         (Tree.Binary.Contains b (Tree.Bst.remove cmp a t) <-> Tree.Binary.Contains b t /\ ~ (b = a))
@@ -574,7 +574,7 @@ Definition types_collection_all_delivers_tree_bst_removal_membership
 
 Definition types_collection_all_delivers_tree_bst_removal_preservation
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (t : Tree.Binary A),
         Tree.Bst.Ordered lt t -> Tree.Bst.Ordered lt (Tree.Bst.remove cmp a t)
   := @Tree.Bst.removal.preservation.
@@ -723,7 +723,7 @@ Definition types_collection_all_computes_tree_avl_insert_in_order
 
 Definition types_collection_all_delivers_tree_avl_search_specification
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered lt t ->
         (Tree.Avl.contains cmp a t = true <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t))
@@ -770,7 +770,7 @@ Definition types_collection_all_delivers_tree_avl_balancing_order
 
 Definition types_collection_all_delivers_tree_avl_insertion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (b : A) (t : Tree.Avl A),
         Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.insert cmp a t))
         <-> b = a \/ Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
@@ -778,7 +778,7 @@ Definition types_collection_all_delivers_tree_avl_insertion_membership
 
 Definition types_collection_all_delivers_tree_avl_insertion_preservation_order
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (t : Tree.Avl A), Tree.Avl.Ordered lt t -> Tree.Avl.Ordered lt (Tree.Avl.insert cmp a t)
   := @Tree.Avl.insertion.preservation.order.
 
@@ -902,7 +902,7 @@ Definition types_collection_all_delivers_tree_avl_joining_preservation_balance
 
 Definition types_collection_all_delivers_tree_avl_removal_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (b : A) (t : Tree.Avl A),
         Tree.Avl.Ordered lt t ->
         (Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.remove cmp a t))
@@ -911,7 +911,7 @@ Definition types_collection_all_delivers_tree_avl_removal_membership
 
 Definition types_collection_all_delivers_tree_avl_removal_preservation_order
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (a : A) (t : Tree.Avl A), Tree.Avl.Ordered lt t -> Tree.Avl.Ordered lt (Tree.Avl.remove cmp a t)
   := @Tree.Avl.removal.preservation.order.
 
@@ -962,13 +962,13 @@ Definition types_collection_all_delivers_tree_avl_equilibrium_reflection
 
 Definition types_collection_all_delivers_tree_avl_order_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (t : Tree.Avl A), Assert (Tree.Avl.is_ordered cmp t) <-> Tree.Avl.Ordered lt t
   := @Tree.Avl.order.reflection.
 
 Definition types_collection_all_delivers_tree_avl_validity_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (t : Tree.Avl A),
         Assert (Tree.Avl.is_valid cmp t) <-> Tree.Avl.Measured t /\ Tree.Avl.Balanced t /\ Tree.Avl.Ordered lt t
   := @Tree.Avl.validity.reflection.
@@ -1116,7 +1116,7 @@ Definition types_collection_all_delivers_menge_sorted_emptiness
 
 Definition types_collection_all_delivers_menge_sorted_insertion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (b : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (b : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains b (Menge.Sorted.insert a s) = true
       <-> b = a \/ Menge.Sorted.contains b s = true
   := @Menge.Sorted.insertion.membership.
@@ -1136,7 +1136,7 @@ Definition types_collection_all_computes_menge_sorted_remove
 
 Definition types_collection_all_delivers_menge_sorted_removal_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (b : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (b : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains b (Menge.Sorted.remove a s) = true
       <-> Menge.Sorted.contains b s = true /\ ~ (b = a)
   := @Menge.Sorted.removal.membership.
@@ -1148,27 +1148,27 @@ Definition types_collection_all_delivers_menge_sorted_conversion_size
 
 Definition types_collection_all_delivers_menge_sorted_insertion_size_growth
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains a s = false ->
       Menge.Sorted.size (Menge.Sorted.insert a s) = (++ (Menge.Sorted.size s))%n0
   := @Menge.Sorted.insertion.size.growth.
 
 Definition types_collection_all_delivers_menge_sorted_insertion_size_invariance
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains a s = true -> Menge.Sorted.size (Menge.Sorted.insert a s) = Menge.Sorted.size s
   := @Menge.Sorted.insertion.size.invariance.
 
 Definition types_collection_all_delivers_menge_sorted_removal_size_shrinkage
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains a s = true ->
       (++ (Menge.Sorted.size (Menge.Sorted.remove a s)))%n0 = Menge.Sorted.size s
   := @Menge.Sorted.removal.size.shrinkage.
 
 Definition types_collection_all_delivers_menge_sorted_removal_size_invariance
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains a s = false -> Menge.Sorted.size (Menge.Sorted.remove a s) = Menge.Sorted.size s
   := @Menge.Sorted.removal.size.invariance.
 
@@ -1183,20 +1183,20 @@ Definition types_collection_all_computes_menge_sorted_convert_from_list_fold
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_collection_all_delivers_menge_sorted_conversion_list_emptiness
-  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Comparable cmp lt),
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt),
       @Menge.Sorted.convert.from.list A cmp lt C []%list = Menge.Sorted.empty cmp
   := @Menge.Sorted.conversion.list.emptiness.
 
 Definition types_collection_all_delivers_menge_sorted_conversion_list_appending
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (l : List A) (a : A),
+      (C : Ordered cmp lt) (l : List A) (a : A),
       Menge.Sorted.convert.from.list cmp (List.append l a)
       = Menge.Sorted.insert a (Menge.Sorted.convert.from.list cmp l)
   := @Menge.Sorted.conversion.list.appending.
 
 Definition types_collection_all_delivers_menge_sorted_conversion_list_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (l : List A),
+      (C : Ordered cmp lt) (a : A) (l : List A),
       Menge.Sorted.contains a (Menge.Sorted.convert.from.list cmp l) = true <-> (l contains_member a)%list
   := @Menge.Sorted.conversion.list.membership.
 
@@ -1226,7 +1226,7 @@ Definition types_collection_all_computes_menge_sorted_operations
 
 Definition types_collection_all_delivers_menge_sorted_insertion_iteration_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (s0 : Menge.Sorted cmp) (k : List A),
+      (C : Ordered cmp lt) (a : A) (s0 : Menge.Sorted cmp) (k : List A),
       Menge.Sorted.contains a
         (List.fold_left (fun (u : Menge.Sorted cmp) (b : A) . Menge.Sorted.insert b u) s0 k)
       = true
@@ -1235,59 +1235,59 @@ Definition types_collection_all_delivers_menge_sorted_insertion_iteration_member
 
 Definition types_collection_all_delivers_menge_sorted_conversion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (a : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%list
   := @Menge.Sorted.conversion.membership.
 
 Definition types_collection_all_delivers_menge_sorted_filtering_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (p : A -> Bool) (b : A) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (p : A -> Bool) (b : A) (s : Menge.Sorted cmp),
       Menge.Sorted.contains b (Menge.Sorted.filter p s) = true
       <-> Menge.Sorted.contains b s = true /\ p b = true
   := @Menge.Sorted.filtering.membership.
 
 Definition types_collection_all_delivers_menge_sorted_filtering_size_bound
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (p : A -> Bool) (s : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (p : A -> Bool) (s : Menge.Sorted cmp),
       (Menge.Sorted.size (Menge.Sorted.filter p s) <= Menge.Sorted.size s)%n0
   := @Menge.Sorted.filtering.size.bound.
 
 Definition types_collection_all_delivers_menge_sorted_union_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
       Menge.Sorted.contains b (Menge.Sorted.union s t) = true
       <-> Menge.Sorted.contains b s = true \/ Menge.Sorted.contains b t = true
   := @Menge.Sorted.union.membership.
 
 Definition types_collection_all_delivers_menge_sorted_union_size_extensivity
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
       (Menge.Sorted.size s <= Menge.Sorted.size (Menge.Sorted.union s t))%n0
   := @Menge.Sorted.union.size.extensivity.
 
 Definition types_collection_all_delivers_menge_sorted_intersection_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
       Menge.Sorted.contains b (Menge.Sorted.intersection s t) = true
       <-> Menge.Sorted.contains b s = true /\ Menge.Sorted.contains b t = true
   := @Menge.Sorted.intersection.membership.
 
 Definition types_collection_all_delivers_menge_sorted_intersection_size_bound
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
       (Menge.Sorted.size (Menge.Sorted.intersection s t) <= Menge.Sorted.size s)%n0
   := @Menge.Sorted.intersection.size.bound.
 
 Definition types_collection_all_delivers_menge_sorted_difference_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (b : A) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
       Menge.Sorted.contains b (Menge.Sorted.difference s t) = true
       <-> Menge.Sorted.contains b s = true /\ Menge.Sorted.contains b t = false
   := @Menge.Sorted.difference.membership.
 
 Definition types_collection_all_delivers_menge_sorted_inclusion_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
-      (C : Comparable cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
       Menge.Sorted.includes s t = true
       <-> (forall (x : A), Menge.Sorted.contains x s = true -> Menge.Sorted.contains x t = true)
   := @Menge.Sorted.inclusion.reflection.
@@ -1359,7 +1359,7 @@ Definition types_collection_all_computes_map_sorted_remove
 
 Definition types_collection_all_delivers_map_sorted_tree_insertion_projection
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.map Product.first (Map.Sorted.tree.insert cmp k v t)
         = Tree.Avl.insert cmp k (Tree.Avl.map Product.first t)
@@ -1367,7 +1367,7 @@ Definition types_collection_all_delivers_map_sorted_tree_insertion_projection
 
 Definition types_collection_all_delivers_map_sorted_tree_insertion_validity
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
         Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Map.Sorted.tree.insert cmp k v t)))
@@ -1381,7 +1381,7 @@ Definition types_collection_all_delivers_map_sorted_tree_removal_projection
 
 Definition types_collection_all_delivers_map_sorted_tree_removal_validity
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (k : K) (t : Tree.Avl (Product K V)),
         Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
         Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Map.Sorted.tree.remove cmp k t)))
@@ -1389,7 +1389,7 @@ Definition types_collection_all_delivers_map_sorted_tree_removal_validity
 
 Definition types_collection_all_delivers_map_sorted_tree_insertion_membership
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.insert cmp k v t))
@@ -1399,7 +1399,7 @@ Definition types_collection_all_delivers_map_sorted_tree_insertion_membership
 
 Definition types_collection_all_delivers_map_sorted_tree_removal_membership
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Sorted.tree.remove cmp k t))
@@ -1408,7 +1408,7 @@ Definition types_collection_all_delivers_map_sorted_tree_removal_membership
 
 Definition types_collection_all_delivers_map_sorted_tree_search_specification
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
-      Comparable cmp lt ->
+      Ordered cmp lt ->
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered lt (Tree.Avl.map Product.first t) ->
         (Map.Sorted.tree.find cmp k t = Some v
@@ -1428,16 +1428,16 @@ Definition types_collection_all_delivers_map_sorted_conversion_size
 
 Definition types_collection_all_delivers_map_sorted_conversion_order
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (m : Map.Sorted cmp V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          Comparable.lt cmp (Product.first p) (Product.first q))
+          Ordered.lt cmp (Product.first p) (Product.first q))
         (Map.Sorted.convert.into.list m)
   := @Map.Sorted.conversion.order.
 
 Definition types_collection_all_delivers_map_sorted_order
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (m : Map.Sorted cmp V),
       Tree.Avl.Ordered lt (Tree.Avl.map Product.first (Map.Sorted.convert.into.avl m))
   := @Map.Sorted.order.
 
@@ -1459,51 +1459,51 @@ Definition types_collection_all_delivers_map_sorted_membership_specification
 
 Definition types_collection_all_delivers_map_sorted_insertion_retrieval
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.find k (Map.Sorted.insert k v m) = Some v
   := @Map.Sorted.insertion.retrieval.
 
 Definition types_collection_all_delivers_map_sorted_insertion_independence
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (j : K) (k : K) (v : V) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (j : K) (k : K) (v : V) (m : Map.Sorted cmp V),
       ~ (j = k) -> Map.Sorted.find j (Map.Sorted.insert k v m) = Map.Sorted.find j m
   := @Map.Sorted.insertion.independence.
 
 Definition types_collection_all_delivers_map_sorted_insertion_size_growth
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.contains k m = false ->
       Map.Sorted.size (Map.Sorted.insert k v m) = (++ (Map.Sorted.size m))%n0
   := @Map.Sorted.insertion.size.growth.
 
 Definition types_collection_all_delivers_map_sorted_insertion_size_invariance
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.contains k m = true -> Map.Sorted.size (Map.Sorted.insert k v m) = Map.Sorted.size m
   := @Map.Sorted.insertion.size.invariance.
 
 Definition types_collection_all_delivers_map_sorted_removal_absence
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
       Map.Sorted.find k (Map.Sorted.remove k m) = None
   := @Map.Sorted.removal.absence.
 
 Definition types_collection_all_delivers_map_sorted_removal_independence
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (j : K) (k : K) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (j : K) (k : K) (m : Map.Sorted cmp V),
       ~ (j = k) -> Map.Sorted.find j (Map.Sorted.remove k m) = Map.Sorted.find j m
   := @Map.Sorted.removal.independence.
 
 Definition types_collection_all_delivers_map_sorted_removal_size_shrinkage
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
       Map.Sorted.contains k m = true ->
       (++ (Map.Sorted.size (Map.Sorted.remove k m)))%n0 = Map.Sorted.size m
   := @Map.Sorted.removal.size.shrinkage.
 
 Definition types_collection_all_delivers_map_sorted_removal_size_invariance
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
       Map.Sorted.contains k m = false -> Map.Sorted.size (Map.Sorted.remove k m) = Map.Sorted.size m
   := @Map.Sorted.removal.size.invariance.
 
@@ -1519,27 +1519,27 @@ Definition types_collection_all_computes_map_sorted_convert_from_list
 
 Definition types_collection_all_delivers_map_sorted_conversion_list_emptiness
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt),
+      (C : Ordered cmp lt),
       @Map.Sorted.convert.from.list K cmp V lt C []%list = Map.Sorted.empty cmp
   := @Map.Sorted.conversion.list.emptiness.
 
 Definition types_collection_all_delivers_map_sorted_conversion_list_appending
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (l : List (Product K V)) (p : Product K V),
+      (C : Ordered cmp lt) (l : List (Product K V)) (p : Product K V),
       Map.Sorted.convert.from.list cmp (List.append l p)
       = Map.Sorted.insert (Product.first p) (Product.second p) (Map.Sorted.convert.from.list cmp l)
   := @Map.Sorted.conversion.list.appending.
 
 Definition types_collection_all_delivers_map_sorted_conversion_list_retrieval
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (l : List (Product K V)) (k : K) (v : V),
+      (C : Ordered cmp lt) (l : List (Product K V)) (k : K) (v : V),
       Map.Sorted.find k (Map.Sorted.convert.from.list cmp (List.append l (Product.introduction k v)))
       = Some v
   := @Map.Sorted.conversion.list.retrieval.
 
 Definition types_collection_all_delivers_map_sorted_conversion_list_independence
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (l : List (Product K V)) (p : Product K V) (j : K),
+      (C : Ordered cmp lt) (l : List (Product K V)) (p : Product K V) (j : K),
       ~ (j = Product.first p) ->
       Map.Sorted.find j (Map.Sorted.convert.from.list cmp (List.append l p))
       = Map.Sorted.find j (Map.Sorted.convert.from.list cmp l)
@@ -1568,8 +1568,8 @@ Definition types_collection_all_computes_map_sorted_keys_values_fold
 
 Definition types_collection_all_delivers_map_sorted_keys_order
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (m : Map.Sorted cmp V),
-      List.Sorted (Comparable.lt cmp) (Map.Sorted.keys m)
+      (C : Ordered cmp lt) (m : Map.Sorted cmp V),
+      List.Sorted (Ordered.lt cmp) (Map.Sorted.keys m)
   := @Map.Sorted.keys.order.
 
 Definition types_collection_all_delivers_map_sorted_keys_length
@@ -1579,7 +1579,7 @@ Definition types_collection_all_delivers_map_sorted_keys_length
 
 Definition types_collection_all_delivers_map_sorted_keys_membership
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
       Map.Sorted.contains k m = true <-> (Map.Sorted.keys m contains_member k)%list
   := @Map.Sorted.keys.membership.
 
@@ -1664,14 +1664,14 @@ Definition types_collection_all_computes_map_sorted_filter
 
 Definition types_collection_all_delivers_map_sorted_conversion_retrieval
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.find k m = Some v
       <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%list
   := @Map.Sorted.conversion.retrieval.
 
 Definition types_collection_all_delivers_map_sorted_filtering_retrieval
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
-      (C : Comparable cmp lt) (p : K -> V -> Bool) (k : K) (v : V) (m : Map.Sorted cmp V),
+      (C : Ordered cmp lt) (p : K -> V -> Bool) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.find k (Map.Sorted.filter p m) = Some v
       <-> Map.Sorted.find k m = Some v /\ p k v = true
   := @Map.Sorted.filtering.retrieval.
@@ -1839,7 +1839,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
       (l : List (Product Nat0 Bool)),
       List.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
-          Comparable.lt Nat0.compare (Product.first p) (Product.first q))
+          Ordered.lt Nat0.compare (Product.first p) (Product.first q))
         l ->
       (l contains_member (Product.introduction k v))%list ->
       Map.Sorted.find k
@@ -1887,7 +1887,7 @@ Definition types_collection_all_delivers_map_annotated_coincidence_symmetry
 Definition types_collection_all_delivers_map_annotated_singleton_specification
   : forall (k : Nat0) (a : Nat0) (u : Nat0),
       Map.Annotated.annotation Nat0.Zero u (Map.Annotated.singleton Nat0.compare k a)
-      = Support.iverson Nat0.Zero a (Comparable.eq Nat0.compare k u)
+      = Support.iverson Nat0.Zero a (Ordered.eq Nat0.compare k u)
   := Map.Annotated.singleton.specification Nat0.compare Nat0.Zero.
 
 Definition types_collection_all_delivers_map_annotated_pushforward_specification
@@ -1896,7 +1896,7 @@ Definition types_collection_all_delivers_map_annotated_pushforward_specification
       = Map.Annotated.sum Nat0.add Nat0.Zero
           (Map.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
-              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Comparable.eq Nat0.compare (h k) u))
+              Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.eq Nat0.compare (h k) u))
             m)
   := Map.Annotated.pushforward.specification.
 

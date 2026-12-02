@@ -16,7 +16,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -700,7 +700,7 @@ Proof.
     in &low, &high.
   divide et impera.
   -
-    match (Comparable.order.strict.trichotomy
+    match (Ordered.order.strict.trichotomy
             &k (Date.day_number (january_4th &y) /. Weekday.days_in_week))
       with | smaller | rest end.
     +
@@ -729,8 +729,8 @@ Proof.
           in |- *.
         ipso (Identity.reflexivity (&k * Weekday.days_in_week + Weekday.days_in_week)).
       }
-      let proof v := Comparable.order.mixed.left.transitivity &u &short.
-      let proof g := Comparable.order.mixed.left.transitivity &t &v.
+      let proof v := Ordered.order.mixed.left.transitivity &u &short.
+      let proof g := Ordered.order.mixed.left.transitivity &t &v.
       ex (Bin0.order.strict.irreflexivity _ &g) quodlibet.
     +
       match &rest with | same | greater end.
@@ -767,7 +767,7 @@ Proof.
       exists Bin.One.
       quod idem est.
     }
-    ipso (Comparable.order.mixed.right.transitivity &step &q).
+    ipso (Ordered.order.mixed.right.transitivity &step &q).
 Qed.
 
 (* The converse of [boundedness]: a week between the whole weeks of
@@ -859,7 +859,7 @@ Proof.
       (Bin0.addition.commutativity 3 (&a * Weekday.days_in_week)),
       (Bin0.addition.commutativity 3 (&k * Weekday.days_in_week))
       in &m3.
-    ipso (Comparable.order.transitivity _ _ _ &c2 &m3).
+    ipso (Ordered.order.transitivity _ _ _ &c2 &m3).
   -
     let proof s := Bin0.order.succession _ _ &upper.
     let proof t :=
@@ -890,7 +890,7 @@ Proof.
       exists Bin.One.
       quod idem est.
     }
-    ipso (Comparable.order.mixed.right.transitivity &step &c).
+    ipso (Ordered.order.mixed.right.transitivity &step &c).
 Qed.
 
 (* The week's place in its ISO year is at most the weeks of that year, by
@@ -930,7 +930,7 @@ Proof.
   simpl is_valid in |- *.
   let proof checked :=
     modus aequans
-      (Comparable.order.reflection
+      (Ordered.order.reflection
         (Bin0.Positive (Bin0.successor (Bin0.saturating_sub &k &a))) (weeks_in_year &y)),
       &fits.
   ipso (modus aequans (Assert.specification _), &checked).
@@ -979,31 +979,25 @@ Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Date.compare (convert.into.date x1) (convert.into.date x2).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [IsoWeekDate -> IsoWeekDate -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Abbreviation max := (Ordered.max compare).
 
 (* [IsoWeekDate -> IsoWeekDate -> Prop] *)
 Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
@@ -1086,7 +1080,7 @@ Proof.
   {
     let proof checked := modus aequans (Assert.specification _), &p.
     simpl is_valid in &checked.
-    ipso (modus aequans (Comparable.order.reflection (Bin0.Positive &w) (weeks_in_year &y)),
+    ipso (modus aequans (Ordered.order.reflection (Bin0.Positive &w) (weeks_in_year &y)),
             &checked).
   }
   lemma restored : Bin0.saturating_sub w 1 + 1 = Bin0.Positive w.
@@ -1149,7 +1143,7 @@ Proof.
     exists Bin.One.
     quod idem est.
   }
-  let proof upper := Comparable.order.mixed.right.transitivity &step &next.
+  let proof upper := Ordered.order.mixed.right.transitivity &step &next.
   lemma lower
     : Date.day_number (january_4th y) /. Weekday.days_in_week
       <= Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1.
@@ -1326,14 +1320,14 @@ Qed.
 
 End comparison. (* comparison *)
 
-Instance comparable
-  : Comparable compare LessThan :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance IsoWeekDate_ordered
+  : Ordered compare LessThan :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End IsoWeekDate. (* IsoWeekDate *)
 
 Abbreviation IsoWeekDate := IsoWeekDate.T.
 
-Existing Instance IsoWeekDate.comparable.
+Existing Instance IsoWeekDate.IsoWeekDate_ordered.

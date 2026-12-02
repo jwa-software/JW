@@ -28,7 +28,7 @@ From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -152,31 +152,25 @@ Definition compare := fun (m : Bin0) (n : Bin0) .
   end.
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [Bin0 -> Bin0 -> Bin0] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [Bin0 -> Bin0 -> Bin0] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [Bin0 -> Bin0 -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Abbreviation max := (Ordered.max compare).
 
 (* [m - n], [None] when [n] is the greater, as [Nat0.sub] is. *)
 (* [Bin0 -> Bin0 -> Option Bin0] *)
@@ -1269,7 +1263,7 @@ Proof.
     +
       ipso &sum.
     +
-      match (Comparable.order.strict.trichotomy
+      match (Ordered.order.strict.trichotomy
           (convert.into.nat0 (append_bit &bit &r)) (Bin.convert.into.nat &d))
         with | less | rest end.
       *
@@ -1629,7 +1623,7 @@ Proof.
             &below
           |- doubled.
           simpl Nat0.LessOrEqual in |- *.
-          match (Comparable.order.strict.trichotomy
+          match (Ordered.order.strict.trichotomy
               (Bin.convert.into.nat &q %. Bin.convert.into.nat &r)%n0 (Bin.convert.into.nat &f))
             with | less | rest end.
           -
@@ -2482,11 +2476,11 @@ End saturating. (* subtraction.saturating *)
 
 End subtraction. (* subtraction *)
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity  := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry  := comparison.antisymmetry |}.
+Instance Bin0_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity  := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry  := comparison.antisymmetry |}.
 
 Module maximum. (* maximum *)
 
@@ -2495,7 +2489,7 @@ Theorem identity
   : forall (n : Bin0), (max 0 n = n) /\ (max n 0 = n).
 Proof.
   intro n.
-  simpl Comparable.max in |- *.
+  simpl Ordered.max in |- *.
   divide et impera.
   -
     match n with | | p end; simpl in |- *; quod idem est.
@@ -2692,7 +2686,7 @@ Proof.
   lemma lowered : forall (a : Bin0) (b : Bin0), a * (+ d) < b * (+ d) -> a < b.
   {
     intros a b h.
-    match (Comparable.order.strict.trichotomy &a &b) with | smaller | rest end.
+    match (Ordered.order.strict.trichotomy &a &b) with | smaller | rest end.
     - ipso &smaller.
     - lemma reversed : b * (+ d) <= a * (+ d).
       {
@@ -2701,7 +2695,7 @@ Proof.
         - ipso (&raised &b &a (disjoin _, &greater)).
       }
       ex (order.strict.irreflexivity (&a * (+ &d))
-            (Comparable.order.mixed.right.transitivity &h &reversed)) quodlibet.
+            (Ordered.order.mixed.right.transitivity &h &reversed)) quodlibet.
   }
   divide et impera.
   -
@@ -2716,14 +2710,14 @@ Proof.
       ipso (addition.order.strict.monotonicity (&q * (+ &d)) &r (&q * (+ &d)) (+ &d)
               (disjoin (Identity.reflexivity (&q * (+ &d))), _) &below).
     }
-    let proof f := Comparable.order.mixed.left.transitivity &h &next.
+    let proof f := Ordered.order.mixed.left.transitivity &h &next.
     let proof g := &lowered &m (&q + (+ Bin.One)) &f.
-    match (Comparable.order.strict.trichotomy &m &q) with | smaller | rest end.
+    match (Ordered.order.strict.trichotomy &m &q) with | smaller | rest end.
     + ipso (disjoin _, &smaller).
     + match &rest with | same | greater end.
       * ipso (disjoin &same, _).
       * let proof s := order.succession &q &m &greater.
-        ex (order.strict.irreflexivity &m (Comparable.order.mixed.right.transitivity &g &s))
+        ex (order.strict.irreflexivity &m (Ordered.order.mixed.right.transitivity &g &s))
           quodlibet.
   -
     intro h.
@@ -2733,7 +2727,7 @@ Proof.
       leibniz (addition.commutativity (&q * (+ &d)) &r) in |- *.
       ipso (addition.right.order.extensivity &r (&q * (+ &d))).
     }
-    ipso (Comparable.order.transitivity (&m * (+ &d)) (&q * (+ &d)) (&q * (+ &d) + &r)
+    ipso (Ordered.order.transitivity (&m * (+ &d)) (&q * (+ &d)) (&q * (+ &d) + &r)
             (&raised &m &q &h) &whole).
 Qed.
 
@@ -4018,7 +4012,7 @@ Add Printing Coercion Bin0.Positive.
  * declared there is dropped at the module's [End], so it is announced again
  * here.
  *)
-Existing Instance Bin0.comparable.
+Existing Instance Bin0.Bin0_ordered.
 
 Instance Bin0_less_than_well_founded
   : WellFounded (<)%b0 :=
@@ -4059,21 +4053,21 @@ Instance Bin0_mul_commutative
 
 Instance Bin0_min_semigroup
   : Semigroup Bin0.min :=
-  {| Semigroup.associativity := Comparable.minimum.associativity |}.
+  {| Semigroup.associativity := Ordered.minimum.associativity |}.
 
 Instance Bin0_max_monoid
   : Monoid Bin0.max Bin0.Zero :=
   {| Monoid.semigroup :=
-      {| Semigroup.associativity := Comparable.maximum.associativity |}
+      {| Semigroup.associativity := Ordered.maximum.associativity |}
    ; Monoid.identity := Bin0.maximum.identity |}.
 
 Instance Bin0_min_commutative
   : Commutative Bin0.min :=
-  {| Commutative.commutativity := Comparable.minimum.commutativity |}.
+  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
 
 Instance Bin0_max_commutative
   : Commutative Bin0.max :=
-  {| Commutative.commutativity := Comparable.maximum.commutativity |}.
+  {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 Instance Bin0_semiring
   : Semiring Bin0.add Bin0.Zero Bin0.mul

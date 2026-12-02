@@ -27,7 +27,7 @@ From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Discernible.
+From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -673,31 +673,25 @@ Definition compare := fun (x : U64) (y : U64) .
   Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation eq := (Comparable.eq compare).
+Abbreviation eq := (Ordered.eq compare).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation le := (Comparable.le compare).
+Abbreviation le := (Ordered.le compare).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation lt := (Comparable.lt compare).
+Abbreviation lt := (Ordered.lt compare).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation ge := (Comparable.ge compare).
+Abbreviation ge := (Ordered.ge compare).
 
 (* [U64 -> U64 -> Bool] *)
-Abbreviation gt := (Comparable.gt compare).
+Abbreviation gt := (Ordered.gt compare).
 
 (* [U64 -> U64 -> U64] *)
-Abbreviation min := (Comparable.min compare).
+Abbreviation min := (Ordered.min compare).
 
 (* [U64 -> U64 -> U64] *)
-Abbreviation max := (Comparable.max compare).
-
-(* [U64 -> U64 -> Bool] *)
-Abbreviation equivalent := Discernible.equivalent.
-
-(* [U64 -> U64 -> Bool] *)
-Abbreviation discern := Discernible.discern.
+Abbreviation max := (Ordered.max compare).
 
 Local Open Scope jw_u64_scope.
 
@@ -2079,11 +2073,11 @@ End Width.
 
 Include Unsigned.Laws Width.
 
-Instance comparable
-  : Comparable compare (<) :=
-  {| Comparable.transitivity := @order.strict.transitivity
-   ; Comparable.specification := comparison.specification
-   ; Comparable.antisymmetry := comparison.antisymmetry |}.
+Instance U64_ordered
+  : Ordered compare (<) :=
+  {| Ordered.transitivity := @order.strict.transitivity
+   ; Ordered.specification := comparison.specification
+   ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
 End U64. (* U64 *)
 
@@ -2114,7 +2108,7 @@ Add Printing Coercion U64.convert.into.nat0.
 (* Declared inside [Module U64]; an instance declared there is dropped at
  * the module's [End], so it is announced again here.
  *)
-Existing Instance U64.comparable.
+Existing Instance U64.U64_ordered.
 
 Instance U64_add_monoid
   : Monoid U64.add U64.Zero :=
