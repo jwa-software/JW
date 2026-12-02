@@ -5,7 +5,7 @@
 From JW Require Import Core.All.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Induction.
-From JW Require Import Tactics.Modus.
+From JW Require Import Tactic.Modus.
 
 Local Unset Elimination Schemes.
 

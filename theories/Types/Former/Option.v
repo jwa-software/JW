@@ -3,9 +3,9 @@
  *)
 
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
-From JW Require Import Tactics.Witness.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.

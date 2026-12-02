@@ -16,7 +16,7 @@
   Ltac2
   JW.Dialect
   JW.Core
-  JW.Tactics
+  JW.Tactic
   JW.Algebra
   JW.Relation
   JW.Types))

@@ -7,8 +7,8 @@ From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Word.
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.

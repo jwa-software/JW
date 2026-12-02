@@ -4,7 +4,7 @@ version: "0.7.0"
 synopsis:
   "A layered Rocq library of data structures, algebra, relations and tactics"
 description:
-  "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Dialect, Core, Tactics, Algebra, Relation, Types, Coding and Axioms. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All."
+  "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Dialect, Core, Tactic, Algebra, Relation, Types, Coding and Axioms. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All."
 maintainer: ["Junzhe Wang <research@junzhewang.de>"]
 authors: ["Junzhe Wang"]
 license: "PolyForm-Noncommercial-1.0.0"

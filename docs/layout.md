@@ -19,11 +19,11 @@ The library lives under `theories/`, **one directory per layer**. Each layer:
 |:---|:---|:---|
 | `JW.Dialect` | The tactic language: Ltac2 with Rocq's tactic syntax hidden, and the tactics that name no definition of the library | -- |
 | `JW.Core` | Base definitions, notations, the connectives and equality, the instance hint database and the minimal lemmas everything else shares | Dialect |
-| `JW.Tactics` | Tactics that apply the laws of Core: the rules of inference by name, the laws of `=` as terms, witnesses | Dialect, Core |
+| `JW.Tactic` | Tactics that apply the laws of Core: the rules of inference by name, the laws of `=` as terms, witnesses | Dialect, Core |
 | `JW.Algebra` | Algebraic structures, from semigroups to rings, and their theory | Dialect, Core |
-| `JW.Relation` | Orders, well-founded and equivalence relations | Dialect, Core, Tactics |
-| `JW.Types` | The types and their theory: the base types, the type formers, the type classes they instantiate, the numbers, the collections, the literals, and the operations derived from algebraic structures | Dialect, Core, Tactics, Algebra, Relation |
-| `JW.Coding` | The encodings of values: numbers in fixed widths, characters in ASCII and UTF-8, a day as a Gregorian or ISO week date, a value as JSON text | Dialect, Core, Tactics, Algebra, Relation, Types |
+| `JW.Relation` | Orders, well-founded and equivalence relations | Dialect, Core, Tactic |
+| `JW.Types` | The types and their theory: the base types, the type formers, the type classes they instantiate, the numbers, the collections, the literals, and the operations derived from algebraic structures | Dialect, Core, Tactic, Algebra, Relation |
+| `JW.Coding` | The encodings of values: numbers in fixed widths, characters in ASCII and UTF-8, a day as a Gregorian or ISO week date, a value as JSON text | Dialect, Core, Tactic, Algebra, Relation, Types |
 | `JW.Axioms` | Axioms: classical principles, extensionality, decidability; the layer holds only its umbrella | Dialect, Core |
 | `JW.All` | `From JW Require Import All` brings in every layer except Axioms | every layer but Axioms |
 
@@ -37,7 +37,7 @@ Two directories sit beside `theories/` and are not part of the library: an opam 
 
 | Directory | Holds |
 |:---|:---|
-| `test/` | The theory `jw_test`: one file per umbrella, each importing that umbrella alone, and `TacticsAll.v` for the tactics |
+| `test/` | The theory `jw_test`: one file per umbrella, each importing that umbrella alone, and `TacticAll.v` for the tactics |
 | `extraction/` | `Extract.v`, which extracts the computing modules of `Types` and `Coding` to OCaml, and `extraction_test.ml`, which runs the result; see [Extraction](extraction.md) |
 
 ---

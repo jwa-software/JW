@@ -14,8 +14,8 @@ From JW Require Import Coding.Machine.Word.W16.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Unsigned.
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.

@@ -10,9 +10,9 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semigroup.
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
-From JW Require Import Tactics.Witness.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.

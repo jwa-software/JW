@@ -13,9 +13,9 @@ From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Modular.
 From JW Require Import Coding.Machine.Signed.
 From JW Require Import Core.All.
-From JW Require Import Tactics.Equation.
-From JW Require Import Tactics.Modus.
-From JW Require Import Tactics.Witness.
+From JW Require Import Tactic.Equation.
+From JW Require Import Tactic.Modus.
+From JW Require Import Tactic.Witness.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.

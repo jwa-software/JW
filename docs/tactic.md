@@ -8,7 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 Proofs are written in **Ltac2, with Rocq's own tactic syntax hidden**. `theories/Dialect/Ltac.v` exports `Ltac2.Init` but never `Ltac2.Notations`, so `exact` is an `Unbound value`: a tactic exists only once this library declares it.
 
 - **`JW.Dialect`** declares the tactics that name no definition of the library.
-- **`JW.Tactics`** declares those that apply laws of `JW.Core`.
+- **`JW.Tactic`** declares those that apply laws of `JW.Core`.
 
 **Every file with a proof imports the language**, through `Core.All` or `Dialect.All`. A file that does not falls back to Rocq's default proof mode, where every built-in tactic is open again.
 
@@ -45,15 +45,15 @@ Each tactic file opens with its grammar in a comment. In outline:
 | `assert (h : T)` | `lemma h : T.` | `Dialect/Lemma.v` |
 | `rename h into g`, `clear h` | `mv &h g`, `rm &h` (also `rm -f`, `rm -r`) | `Dialect/Context.v` |
 | `revert h`, `generalize dependent h` | `extro &h`, `extros &h1 &h2` | `Dialect/Context.v` |
-| `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` | `Tactics/Equation.v` |
-| `exists w` | `exists &w` | `Tactics/Witness.v` |
+| `symmetry in h`, `symmetry` | `symm in &h`, `symm in \|- *` | `Tactic/Equation.v` |
+| `exists w` | `exists &w` | `Tactic/Witness.v` |
 | `left`, `right` | the terms `disjoin a, _` and `disjoin _, b` | `Core/Deduction/Disjunction.v` |
 
 ---
 
 ## Rules of inference
 
-`JW.Tactics` also names the rules of inference:
+`JW.Tactic` also names the rules of inference:
 
 - `modus ponens`, `modus tollens`, `modus tollendo ponens`, `modus ponendo tollens` and `modus aequans`;
 - `hs` (hypothetical syllogism) and `barbara`;
@@ -81,4 +81,4 @@ Bare, each is a term: `ipso (modus ponens &hab, &a)`. Followed by `as <p>` or `|
 
 ## Writing Ltac2 code
 
-**`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Dialect.All` or `Core.All`, those two Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Dialect.Ltac` alone, as the files of `JW.Dialect` and `JW.Tactics` do, each helper declared before any notation of the same file that shadows what it uses.
+**`let` and `match` take over Ltac2's own `let ... in` and `match ... with ... end`.** In a proof, and in any file that imports `Dialect.All` or `Core.All`, those two Ltac2 constructs no longer parse. Ltac2 code is therefore written only in files that import `Dialect.Ltac` alone, as the files of `JW.Dialect` and `JW.Tactic` do, each helper declared before any notation of the same file that shadows what it uses.

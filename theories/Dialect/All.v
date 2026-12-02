@@ -4,7 +4,7 @@
 
 (* The tactic language: Ltac2 with Rocq's own tactic syntax hidden, and the
  * tactics that name no definition of this tree. The tactics built on its
- * logic live in [JW.Tactics].
+ * logic live in [JW.Tactic].
  *)
 
 From JW Require Export Dialect.Context.

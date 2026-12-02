@@ -2,6 +2,6 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 (rocq.theory
- (name JW.Tactics)
+ (name JW.Tactic)
  (package rocq-jw)
  (theories Ltac2 JW.Dialect JW.Core))
