@@ -116,9 +116,9 @@ Parameter specification
       mul_with_overflow x y
       = (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
                 (Bin0.Positive modulus) with
-        | Comparison.Lt => 0%bit
-        | Comparison.Eq => 1%bit
-        | Comparison.Gt => 1%bit
+        | Comparison.Less    => 0%bit
+        | Comparison.Equal   => 1%bit
+        | Comparison.Greater => 1%bit
         end,
         mul x y)%prod.
 
@@ -262,7 +262,7 @@ Proof.
       quod idem est.
   - let proof t
       : (W.convert.into.b0 x + W.convert.into.b0 y
-        = Bin0.Positive W.modulus * Bin0.Positive Bin.One
+        = Bin0.Positive W.modulus * Bin0.Positive Bin.Unity
           + W.convert.into.b0 (x + y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
@@ -359,7 +359,7 @@ Proof.
     + intro h.
       quod idem est.
   - let proof t
-      : (W.convert.into.b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.One
+      : (W.convert.into.b0 x + Bin0.Positive W.modulus * Bin0.Positive Bin.Unity
         = W.convert.into.b0 y + W.convert.into.b0 (x - y))%b0
       := &s.
     match (Bin0.multiplication.identity (Bin0.Positive W.modulus)) with | _ r end.
@@ -419,10 +419,10 @@ Proof.
   match &s with | strict _ end.
   match (Bin0.compare (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0
           (Bin0.Positive W.modulus))
-    with | Lt | Eq | Gt end |- c.
+    with | Less | Equal | Greater end |- c.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &strict, (refl Comparison.Lt)).
+      ipso (modus aequans &strict, (refl Comparison.Less)).
     + intro h.
       ipso (refl 0%bit).
   - divide et impera.
@@ -535,7 +535,7 @@ Proof.
   lemma g : (W.convert.into.b0 x < W.convert.into.b0 x + 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     ipso (refl (W.convert.into.b0 &x + 1)%b0).
   }
   leibniz <- (increment.exactness &x &h) in &g.
@@ -629,7 +629,7 @@ Proof.
     : (W.convert.into.b0 (x - W.One) < W.convert.into.b0 (x - W.One) + 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     ipso (refl (W.convert.into.b0 (&x - W.One) + 1)%b0).
   }
   leibniz (decrement.exactness &x &h) in &g.
@@ -662,7 +662,7 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (W.compare x y = Comparison.Lt <-> x < y) /\ (W.compare x y = Comparison.Eq <-> x = y).
+      (W.compare x y = Comparison.Less <-> x < y) /\ (W.compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   leibniz (W.conversion.comparison &x &y) in |- *.

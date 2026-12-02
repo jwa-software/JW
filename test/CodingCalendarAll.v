@@ -71,7 +71,7 @@ Definition coding_calendar_all_computes_month_prev
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_compare
-  : Month.compare Month.March Month.October = Comparison.Lt
+  : Month.compare Month.March Month.October = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_delivers_weekday
@@ -225,7 +225,7 @@ Definition coding_calendar_all_computes_date_make_refusal_2024_04_31
 Definition coding_calendar_all_computes_date_compare
   : Date.compare
       (Date.introduction 1970 Month.January 1 I) (Date.introduction 2000 Month.January 1 I)
-    = Comparison.Lt
+    = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_delivers_date_leap_periodicity
@@ -303,7 +303,7 @@ Definition coding_calendar_all_delivers_date_year_monotonicity
 
 Definition coding_calendar_all_delivers_date_month_monotonicity
   : forall (y : Bin) (m1 : Month) (m2 : Month),
-      Month.compare m1 m2 = Comparison.Lt
+      Month.compare m1 m2 = Comparison.Less
       -> (Date.days_before_month y m1 + Date.days_in_month y m1
           <= Date.days_before_month y m2)%b0
   := Date.month.monotonicity.
@@ -319,7 +319,7 @@ Definition coding_calendar_all_delivers_date_antisymmetry
   := Date.antisymmetry.
 
 Definition coding_calendar_all_delivers_date_separation
-  : forall (x1 : Date) (x2 : Date), Date.compare x1 x2 = Comparison.Eq -> x1 = x2
+  : forall (x1 : Date) (x2 : Date), Date.compare x1 x2 = Comparison.Equal -> x1 = x2
   := Date.separation.
 
 Definition coding_calendar_all_delivers_date_number_decomposition
@@ -435,42 +435,42 @@ Definition coding_calendar_all_delivers_date_weekday_quadricentennium_periodicit
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_0
   : Date.compare (Date.convert.from.day_number 0%b0_decimal) (Date.introduction 1 Month.January 1 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_1460
   : Date.compare (Date.convert.from.day_number 1460%b0_decimal) (Date.introduction 4 Month.December 31 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_36523
   : Date.compare
       (Date.convert.from.day_number 36523%b0_decimal) (Date.introduction 100 Month.December 31 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_146096
   : Date.compare
       (Date.convert.from.day_number 146096%b0_decimal) (Date.introduction 400 Month.December 31 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_738944
   : Date.compare
       (Date.convert.from.day_number 738944%b0_decimal) (Date.introduction 2024 Month.February 29 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_739940
   : Date.compare
       (Date.convert.from.day_number 739940%b0_decimal) (Date.introduction 2026 Month.November 21 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_number_3652058
   : Date.compare
       (Date.convert.from.day_number 3652058%b0_decimal) (Date.introduction 9999 Month.December 31 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_day_of_year_2024_60
@@ -709,14 +709,14 @@ Definition coding_calendar_all_computes_date_next_day_2023_12_31
   : Date.compare
       (Date.next_day (Date.introduction 2023 Month.December 31 I))
       (Date.introduction 2024 Month.January 1 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_days_2024_02_28
   : Date.compare
       (Date.add_days (Date.introduction 2024 Month.February 28 I) 1%b0_decimal)
       (Date.introduction 2024 Month.February 29 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_subtract_days_2024_03_01
@@ -745,35 +745,35 @@ Definition coding_calendar_all_computes_date_first_day_of_month_2024_07_15
   : Date.compare
       (Date.first_day_of_month (Date.introduction 2024 Month.July 15 I))
       (Date.introduction 2024 Month.July 1 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_last_day_of_month_2024_02_10
   : Date.compare
       (Date.last_day_of_month (Date.introduction 2024 Month.February 10 I))
       (Date.introduction 2024 Month.February 29 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_last_day_of_month_2023_02_10
   : Date.compare
       (Date.last_day_of_month (Date.introduction 2023 Month.February 10 I))
       (Date.introduction 2023 Month.February 28 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_first_day_of_year_2024_07_15
   : Date.compare
       (Date.first_day_of_year (Date.introduction 2024 Month.July 15 I))
       (Date.introduction 2024 Month.January 1 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_last_day_of_year_2024_07_15
   : Date.compare
       (Date.last_day_of_year (Date.introduction 2024 Month.July 15 I))
       (Date.introduction 2024 Month.December 31 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_month_number_2024_03_15
@@ -784,21 +784,21 @@ Definition coding_calendar_all_computes_date_add_months_2024_01_31
   : Date.compare
       (Date.add_months (Date.introduction 2024 Month.January 31 I) 1%b0_decimal)
       (Date.introduction 2024 Month.February 29 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_2023_01_31
   : Date.compare
       (Date.add_months (Date.introduction 2023 Month.January 31 I) 1%b0_decimal)
       (Date.introduction 2023 Month.February 28 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_2024_03_15
   : Date.compare
       (Date.add_months (Date.introduction 2024 Month.March 15 I) 11%b0_decimal)
       (Date.introduction 2025 Month.February 15 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_stepwise_2024_01_31
@@ -806,28 +806,28 @@ Definition coding_calendar_all_computes_date_add_months_stepwise_2024_01_31
       (Date.add_months
         (Date.add_months (Date.introduction 2024 Month.January 31 I) 1%b0_decimal) 1%b0_decimal)
       (Date.introduction 2024 Month.March 29 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_whole_2024_01_31
   : Date.compare
       (Date.add_months (Date.introduction 2024 Month.January 31 I) 2%b0_decimal)
       (Date.introduction 2024 Month.March 31 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_years_2024_02_29
   : Date.compare
       (Date.add_years (Date.introduction 2024 Month.February 29 I) 1%b0_decimal)
       (Date.introduction 2025 Month.February 28 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_years_2024_02_29_by_4
   : Date.compare
       (Date.add_years (Date.introduction 2024 Month.February 29 I) 4%b0_decimal)
       (Date.introduction 2028 Month.February 29 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_unix_epoch
@@ -1035,7 +1035,7 @@ Definition coding_calendar_all_computes_iso_week_date_convert_into_date_2020_53_
   : Date.compare
       (IsoWeekDate.convert.into.date (IsoWeekDate.introduction 2020 53 Weekday.Sunday I))
       (Date.introduction 2021 Month.January 3 I)
-    = Comparison.Eq
+    = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_delivers_weekday_ordered
@@ -1049,8 +1049,8 @@ Definition coding_calendar_all_delivers_weekday_order_strict_transitivity
 
 Definition coding_calendar_all_delivers_weekday_comparison_specification
   : forall (w1 : Weekday) (w2 : Weekday),
-      (Weekday.compare w1 w2 = Comparison.Lt <-> Weekday.LessThan w1 w2)
-      /\ (Weekday.compare w1 w2 = Comparison.Eq <-> w1 = w2)
+      (Weekday.compare w1 w2 = Comparison.Less <-> Weekday.LessThan w1 w2)
+      /\ (Weekday.compare w1 w2 = Comparison.Equal <-> w1 = w2)
   := Weekday.comparison.specification.
 
 Definition coding_calendar_all_delivers_weekday_comparison_antisymmetry
@@ -1059,11 +1059,11 @@ Definition coding_calendar_all_delivers_weekday_comparison_antisymmetry
   := Weekday.comparison.antisymmetry.
 
 Definition coding_calendar_all_computes_weekday_compare_monday_sunday
-  : Weekday.compare Weekday.Monday Weekday.Sunday = Comparison.Lt
+  : Weekday.compare Weekday.Monday Weekday.Sunday = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_weekday_compare_friday_friday
-  : Weekday.compare Weekday.Friday Weekday.Friday = Comparison.Eq
+  : Weekday.compare Weekday.Friday Weekday.Friday = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_delivers_iso_week_date_ordered
@@ -1082,8 +1082,8 @@ Definition coding_calendar_all_delivers_iso_week_date_order_strict_transitivity
 
 Definition coding_calendar_all_delivers_iso_week_date_comparison_specification
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      (IsoWeekDate.compare x1 x2 = Comparison.Lt <-> IsoWeekDate.LessThan x1 x2)
-      /\ (IsoWeekDate.compare x1 x2 = Comparison.Eq <-> x1 = x2)
+      (IsoWeekDate.compare x1 x2 = Comparison.Less <-> IsoWeekDate.LessThan x1 x2)
+      /\ (IsoWeekDate.compare x1 x2 = Comparison.Equal <-> x1 = x2)
   := IsoWeekDate.comparison.specification.
 
 Definition coding_calendar_all_delivers_iso_week_date_comparison_antisymmetry
@@ -1095,5 +1095,5 @@ Definition coding_calendar_all_computes_iso_week_date_compare_across_a_year
   : IsoWeekDate.compare
       (IsoWeekDate.introduction 2020 53 Weekday.Sunday I)
       (IsoWeekDate.introduction 2021 1 Weekday.Monday I)
-    = Comparison.Lt
+    = Comparison.Less
   := Identity.reflexivity _.

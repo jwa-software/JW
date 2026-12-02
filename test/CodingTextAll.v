@@ -98,8 +98,8 @@ Definition coding_text_all_delivers_ascii_order_transitivity
 
 Definition coding_text_all_delivers_ascii_comparison_specification
   : forall (x : Ascii) (y : Ascii),
-      (Ascii.compare x y = Comparison.Lt <-> (x < y)%ac)
-      /\ (Ascii.compare x y = Comparison.Eq <-> x = y)
+      (Ascii.compare x y = Comparison.Less <-> (x < y)%ac)
+      /\ (Ascii.compare x y = Comparison.Equal <-> x = y)
   := Ascii.comparison.specification.
 
 Definition coding_text_all_delivers_ascii_comparison_antisymmetry
@@ -116,9 +116,9 @@ Definition coding_text_all_computes_ascii_code
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_ascii_compare
-  : Ascii.compare "A"%ac "a"%ac = Comparison.Lt
-    /\ Ascii.compare "a"%ac "a"%ac = Comparison.Eq
-    /\ Ascii.compare "b"%ac "a"%ac = Comparison.Gt
+  : Ascii.compare "A"%ac "a"%ac = Comparison.Less
+    /\ Ascii.compare "a"%ac "a"%ac = Comparison.Equal
+    /\ Ascii.compare "b"%ac "a"%ac = Comparison.Greater
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition coding_text_all_computes_ascii_min
@@ -302,8 +302,8 @@ Definition coding_text_all_delivers_ascii_string_order_transitivity
 
 Definition coding_text_all_delivers_ascii_string_comparison_specification
   : forall (s : Ascii.String) (t : Ascii.String),
-      (Ascii.String.compare s t = Comparison.Lt <-> (s < t)%a)
-      /\ (Ascii.String.compare s t = Comparison.Eq <-> s = t)
+      (Ascii.String.compare s t = Comparison.Less <-> (s < t)%a)
+      /\ (Ascii.String.compare s t = Comparison.Equal <-> s = t)
   := Ascii.String.comparison.specification.
 
 Definition coding_text_all_delivers_ascii_string_comparison_antisymmetry
@@ -317,11 +317,11 @@ Definition coding_text_all_delivers_ascii_string_ordered
   := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_ascii_string_compare
-  : Ascii.String.compare "Apple"%a "apple"%a = Comparison.Lt
-    /\ Ascii.String.compare "apple"%a "apply"%a = Comparison.Lt
-    /\ Ascii.String.compare "app"%a "apple"%a = Comparison.Lt
-    /\ Ascii.String.compare "apple"%a "apple"%a = Comparison.Eq
-    /\ Ascii.String.compare "b"%a "apple"%a = Comparison.Gt
+  : Ascii.String.compare "Apple"%a "apple"%a = Comparison.Less
+    /\ Ascii.String.compare "apple"%a "apply"%a = Comparison.Less
+    /\ Ascii.String.compare "app"%a "apple"%a = Comparison.Less
+    /\ Ascii.String.compare "apple"%a "apple"%a = Comparison.Equal
+    /\ Ascii.String.compare "b"%a "apple"%a = Comparison.Greater
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _),
@@ -694,8 +694,8 @@ Definition coding_text_all_delivers_utf8_order_transitivity
 
 Definition coding_text_all_delivers_utf8_comparison_specification
   : forall (x : Utf8) (y : Utf8),
-      (Utf8.compare x y = Comparison.Lt <-> (x < y)%utf8c)
-      /\ (Utf8.compare x y = Comparison.Eq <-> x = y)
+      (Utf8.compare x y = Comparison.Less <-> (x < y)%utf8c)
+      /\ (Utf8.compare x y = Comparison.Equal <-> x = y)
   := Utf8.comparison.specification.
 
 Definition coding_text_all_delivers_utf8_comparison_antisymmetry
@@ -707,9 +707,9 @@ Definition coding_text_all_delivers_utf8_ordered
   := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_utf8_compare
-  : Utf8.compare "A"%utf8c "a"%utf8c = Comparison.Lt
-    /\ Utf8.compare "a"%utf8c "a"%utf8c = Comparison.Eq
-    /\ Utf8.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Gt
+  : Utf8.compare "A"%utf8c "a"%utf8c = Comparison.Less
+    /\ Utf8.compare "a"%utf8c "a"%utf8c = Comparison.Equal
+    /\ Utf8.compare (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) "a"%utf8c = Comparison.Greater
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition coding_text_all_computes_utf8_min
@@ -897,8 +897,8 @@ Definition coding_text_all_delivers_utf8_string_order_transitivity
 
 Definition coding_text_all_delivers_utf8_string_comparison_specification
   : forall (s : Utf8.String) (t : Utf8.String),
-      (Utf8.String.compare s t = Comparison.Lt <-> (s < t)%utf8)
-      /\ (Utf8.String.compare s t = Comparison.Eq <-> s = t)
+      (Utf8.String.compare s t = Comparison.Less <-> (s < t)%utf8)
+      /\ (Utf8.String.compare s t = Comparison.Equal <-> s = t)
   := Utf8.String.comparison.specification.
 
 Definition coding_text_all_delivers_utf8_string_comparison_antisymmetry
@@ -911,13 +911,13 @@ Definition coding_text_all_delivers_utf8_string_ordered
   := Ordered.order.strict.trichotomy.
 
 Definition coding_text_all_computes_utf8_string_compare
-  : Utf8.String.compare "Apple"%utf8 "apple"%utf8 = Comparison.Lt
-    /\ Utf8.String.compare "app"%utf8 "apple"%utf8 = Comparison.Lt
-    /\ Utf8.String.compare "apple"%utf8 "apple"%utf8 = Comparison.Eq
+  : Utf8.String.compare "Apple"%utf8 "apple"%utf8 = Comparison.Less
+    /\ Utf8.String.compare "app"%utf8 "apple"%utf8 = Comparison.Less
+    /\ Utf8.String.compare "apple"%utf8 "apple"%utf8 = Comparison.Equal
     /\ Utf8.String.compare
         (Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
         "z"%utf8
-      = Comparison.Gt
+      = Comparison.Greater
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).

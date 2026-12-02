@@ -48,7 +48,7 @@ Definition types_base_all_delivers_bool_conjunction_integrality
 
 Definition types_base_all_delivers_comparison
   : Comparison
-  := Comparison.Eq.
+  := Comparison.Equal.
 
 Definition types_base_all_delivers_kleene3
   : Kleene3
@@ -80,8 +80,8 @@ Definition types_base_all_delivers_kleene3_conversion_exclusion
   := Kleene3.conversion.exclusion.
 
 Definition types_base_all_delivers_kleene3_compare
-  : Kleene3.compare Kleene3.unknown Kleene3.true = Comparison.Lt
-  := Identity.reflexivity Comparison.Lt.
+  : Kleene3.compare Kleene3.unknown Kleene3.true = Comparison.Less
+  := Identity.reflexivity Comparison.Less.
 
 Definition types_base_all_delivers_kleene3_truth_order
   : (Kleene3.false < Kleene3.true)%k3

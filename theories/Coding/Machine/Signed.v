@@ -237,13 +237,13 @@ Parameter specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
-        | Comparison.Lt => 1%bit
-        | Comparison.Eq => 0%bit
-        | Comparison.Gt =>
+        | Comparison.Less    => 1%bit
+        | Comparison.Equal   => 0%bit
+        | Comparison.Greater =>
             match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
-            | Comparison.Lt => 0%bit
-            | Comparison.Eq => 0%bit
-            | Comparison.Gt => 1%bit
+            | Comparison.Less    => 0%bit
+            | Comparison.Equal   => 0%bit
+            | Comparison.Greater => 1%bit
             end
         end,
         mul x y)%prod.
@@ -1622,35 +1622,35 @@ Proof.
     Ordered.comparison.strict.transposition.specification
       (W.convert.into.b_signed &x * W.convert.into.b_signed &y)%b_signed (W.convert.into.b_signed W.Max).
   match (SignedBin.compare (W.convert.into.b_signed &x * W.convert.into.b_signed &y)%b_signed (SignedBin.Negative W.half))
-    with | Lt | Eq | Gt end |- c.
+    with | Less | Equal | Greater end |- c.
   - divide et impera.
     + intro e.
       simpl in &e.
       ex &e quodlibet.
     + intro r.
       match &r with | l _ end.
-      let proof s := modus aequans &below, (refl Comparison.Lt).
+      let proof s := modus aequans &below, (refl Comparison.Less).
       ex (SignedBin.order.strict.irreflexivity (SignedBin.Negative W.half)
             (Closure.Reflexive.left.absorption &l &s))
         quodlibet.
   - divide et impera.
     + intro e.
-      let proof q := modus aequans &equal, (refl Comparison.Eq).
+      let proof q := modus aequans &equal, (refl Comparison.Equal).
       leibniz &q in |- *.
       ipso (conjoin (disjoin (refl (SignedBin.Negative W.half)), _), ordered).
     + intro r.
       ipso (refl 0%bit).
-  - let proof g := modus aequans &above, (refl Comparison.Gt).
+  - let proof g := modus aequans &above, (refl Comparison.Greater).
     match (SignedBin.compare (W.convert.into.b_signed &x * W.convert.into.b_signed &y)%b_signed (W.convert.into.b_signed W.Max))
-      with | Lt | Eq | Gt end |- d.
+      with | Less | Equal | Greater end |- d.
     + divide et impera.
       * intro e.
-        ipso (conjoin (disjoin _, &g), (disjoin _, (modus aequans &under, (refl Comparison.Lt)))).
+        ipso (conjoin (disjoin _, &g), (disjoin _, (modus aequans &under, (refl Comparison.Less)))).
       * intro r.
         ipso (refl 0%bit).
     + divide et impera.
       * intro e.
-        ipso (conjoin (disjoin _, &g), (disjoin (modus aequans &top, (refl Comparison.Eq)), _)).
+        ipso (conjoin (disjoin _, &g), (disjoin (modus aequans &top, (refl Comparison.Equal)), _)).
       * intro r.
         ipso (refl 0%bit).
     + divide et impera.
@@ -1659,7 +1659,7 @@ Proof.
         ex &e quodlibet.
       * intro r.
         match &r with | _ h end.
-        let proof m := modus aequans &past, (refl Comparison.Gt).
+        let proof m := modus aequans &past, (refl Comparison.Greater).
         ex (SignedBin.order.strict.irreflexivity (W.convert.into.b_signed W.Max)
               (Closure.Reflexive.right.absorption &m &h))
           quodlibet.
@@ -2015,7 +2015,7 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
-      (W.compare x y = Comparison.Lt <-> x < y) /\ (W.compare x y = Comparison.Eq <-> x = y).
+      (W.compare x y = Comparison.Less <-> x < y) /\ (W.compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   leibniz (W.conversion.comparison &x &y) in |- *.

@@ -500,20 +500,20 @@ Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
 Fixpoint compare {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List A)
   : Comparison :=
   match l, m with
-  | [],      []      => Comparison.Eq
-  | [],      _ :: _  => Comparison.Lt
-  | _ :: _,  []      => Comparison.Gt
+  | [],      []      => Comparison.Equal
+  | [],      _ :: _  => Comparison.Less
+  | _ :: _,  []      => Comparison.Greater
   | a :: l', b :: m' =>
       match cmp a b with
-      | Comparison.Lt => Comparison.Lt
-      | Comparison.Eq => compare cmp l' m'
-      | Comparison.Gt => Comparison.Gt
+      | Comparison.Less    => Comparison.Less
+      | Comparison.Equal   => compare cmp l' m'
+      | Comparison.Greater => Comparison.Greater
       end
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> List A -> List A -> Prop] *)
 Definition LessThan := fun {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List A) .
-  compare cmp l m = Comparison.Lt.
+  compare cmp l m = Comparison.Less.
 
 (* [l] and [m] are as long as each other, and [tester] passes each element of
  * [l] with the element of [m] at its place. [tester] is bound outside the
@@ -3853,7 +3853,7 @@ Module equality. (* comparison.equality *)
 Lemma specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered cmp lt ->
-      forall (l : List A) (m : List A), compare cmp l m = Comparison.Eq <-> l = m.
+      forall (l : List A) (m : List A), compare cmp l m = Comparison.Equal <-> l = m.
 Proof.
   intros A cmp lt C l.
   match l with | | a l' by IH end per List.induction.
@@ -3906,8 +3906,8 @@ Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered cmp lt ->
       forall (l : List A) (m : List A),
-        (compare cmp l m = Comparison.Lt <-> LessThan cmp l m)
-        /\ (compare cmp l m = Comparison.Eq <-> l = m).
+        (compare cmp l m = Comparison.Less <-> LessThan cmp l m)
+        /\ (compare cmp l m = Comparison.Equal <-> l = m).
 Proof.
   intros A cmp lt C l m.
   divide et impera.

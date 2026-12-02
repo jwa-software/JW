@@ -565,9 +565,9 @@ Definition w64 := fun (w : Word.W64) .
 (* [Bin -> U64] *)
 Fixpoint b (p : Bin) : U64 :=
   match p with
-  | Bin.One   => One
-  | Bin.b0 p' => append_bit 0 (b p')
-  | Bin.b1 p' => append_bit 1 (b p')
+  | Bin.Unity   => One
+  | (p' :: 0)%b => append_bit 0 (b p')
+  | (p' :: 1)%b => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> U64] *)
@@ -605,9 +605,9 @@ Definition numeral := fun (u : Literal.Unsigned) .
     | Literal.Unsigned.HEX h => Bin0.convert.from.hex 0%b0 h
     end in
   match Bin0.compare value modulus with
-  | Comparison.Lt => Some (convert.from.b0 value)
-  | Comparison.Eq => None
-  | Comparison.Gt => None
+  | Comparison.Less    => Some (convert.from.b0 value)
+  | Comparison.Equal   => None
+  | Comparison.Greater => None
   end.
 
 End from. (* convert.from *)
@@ -628,9 +628,9 @@ Add Printing Coercion convert.into.b0.
 Definition mul_with_overflow := fun (x : U64) (y : U64) .
   (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
           (Bin0.Positive modulus) with
-    | Comparison.Lt => 0%bit
-    | Comparison.Eq => 1%bit
-    | Comparison.Gt => 1%bit
+    | Comparison.Less    => 0%bit
+    | Comparison.Equal   => 1%bit
+    | Comparison.Greater => 1%bit
     end,
     mul x y)%prod.
 
@@ -1372,12 +1372,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | One | b0 (p' by IH) | b1 (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (Bin.b0 &p') = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1398,7 +1398,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (Bin.b1 &p') = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -2059,9 +2059,9 @@ Theorem specification
       mul_with_overflow x y
       = (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
                 (Bin0.Positive modulus) with
-        | Comparison.Lt => 0%bit
-        | Comparison.Eq => 1%bit
-        | Comparison.Gt => 1%bit
+        | Comparison.Less    => 0%bit
+        | Comparison.Equal   => 1%bit
+        | Comparison.Greater => 1%bit
         end,
         mul x y)%prod.
 Proof.

@@ -136,21 +136,21 @@ Definition compare := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
   | true    =>
       match v2 with
-      | true    => Comparison.Eq
-      | unknown => Comparison.Gt
-      | false   => Comparison.Gt
+      | true    => Comparison.Equal
+      | unknown => Comparison.Greater
+      | false   => Comparison.Greater
       end
   | unknown =>
       match v2 with
-      | true    => Comparison.Lt
-      | unknown => Comparison.Eq
-      | false   => Comparison.Gt
+      | true    => Comparison.Less
+      | unknown => Comparison.Equal
+      | false   => Comparison.Greater
       end
   | false   =>
       match v2 with
-      | true    => Comparison.Lt
-      | unknown => Comparison.Lt
-      | false   => Comparison.Eq
+      | true    => Comparison.Less
+      | unknown => Comparison.Less
+      | false   => Comparison.Equal
       end
   end.
 
@@ -1073,13 +1073,13 @@ End truth. (* truth *)
 
 Module comparison. (* comparison *)
 
-(* Nine cases in three shapes: [compare] answers [Eq] on the diagonal, [Lt]
- * on the three pairs [TruthLessThan] holds of, and [Gt] on the other three.
+(* Nine cases in three shapes: [compare] answers [Equal] on the diagonal, [Less]
+ * on the three pairs [TruthLessThan] holds of, and [Greater] on the other three.
  *)
 (* comparison.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      (compare v1 v2 = Comparison.Lt <-> v1 < v2) /\ (compare v1 v2 = Comparison.Eq <-> v1 = v2).
+      (compare v1 v2 = Comparison.Less <-> v1 < v2) /\ (compare v1 v2 = Comparison.Equal <-> v1 = v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *;

@@ -115,9 +115,9 @@ Notation "m ^ n" := (power m n) (only parsing)
 (* [Nat -> Nat -> Comparison] *)
 Fixpoint compare (m : Nat) (n : Nat) : Comparison :=
   match m, n with
-  | 1, 1       => Comparison.Eq
-  | 1, S _     => Comparison.Lt
-  | S _, 1     => Comparison.Gt
+  | 1, 1       => Comparison.Equal
+  | 1, S _     => Comparison.Less
+  | S _, 1     => Comparison.Greater
   | S m', S n' => compare m' n'
   end.
 
@@ -1118,7 +1118,7 @@ Module forward. (* comparison.strict.forward *)
 
 (* comparison.strict.forward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Lt -> m < n.
+  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Less -> m < n.
 Proof.
   intros m.
   match m with
@@ -1148,7 +1148,7 @@ Module backward. (* comparison.strict.backward *)
 
 (* comparison.strict.backward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat}, m < n -> compare m n = Comparison.Lt.
+  : forall {m : Nat} {n : Nat}, m < n -> compare m n = Comparison.Less.
 Proof.
   intros m.
   match m with | | m' by IH end per Nat.induction; intro n;
@@ -1179,7 +1179,7 @@ Module forward. (* comparison.equality.forward *)
 
 (* comparison.equality.forward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Eq -> m = n.
+  : forall {m : Nat} {n : Nat}, compare m n = Comparison.Equal -> m = n.
 Proof.
   intros m.
   match m with | | m' by IH end per Nat.induction; intro n;
@@ -1197,7 +1197,7 @@ Module backward. (* comparison.equality.backward *)
 
 (* comparison.equality.backward.specification *)
 Lemma specification
-  : forall {m : Nat} {n : Nat}, m = n -> compare m n = Comparison.Eq.
+  : forall {m : Nat} {n : Nat}, m = n -> compare m n = Comparison.Equal.
 Proof.
   intros m n e.
   leibniz e in |- *.
@@ -1218,7 +1218,7 @@ End equality. (* comparison.equality *)
 (* comparison.specification *)
 Theorem specification
   : forall (m : Nat) (n : Nat),
-      (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
+      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
 Proof.
   intros m n.
   divide et impera; divide et impera.

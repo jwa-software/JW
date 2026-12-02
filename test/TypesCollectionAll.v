@@ -107,8 +107,8 @@ Definition types_collection_all_delivers_list_comparison_specification
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered cmp lt ->
       forall (l : List A) (m : List A),
-        (List.compare cmp l m = Comparison.Lt <-> List.LessThan cmp l m)
-        /\ (List.compare cmp l m = Comparison.Eq <-> l = m)
+        (List.compare cmp l m = Comparison.Less <-> List.LessThan cmp l m)
+        /\ (List.compare cmp l m = Comparison.Equal <-> l = m)
   := @List.comparison.specification.
 
 Definition types_collection_all_delivers_list_comparison_antisymmetry

@@ -131,12 +131,12 @@ Definition compare := fun (m : Nat0) (n : Nat0) .
   match m with
   | 0 =>
       match n with
-      | 0   => Comparison.Eq
-      | + _ => Comparison.Lt
+      | 0   => Comparison.Equal
+      | + _ => Comparison.Less
       end
   | + p =>
       match n with
-      | 0   => Comparison.Gt
+      | 0   => Comparison.Greater
       | + q => Nat.compare p q
       end
   end.
@@ -1318,7 +1318,7 @@ Module strict. (* comparison.strict *)
 
 (* comparison.strict.specification *)
 Lemma specification
-  : forall (m : Nat0) (n : Nat0), compare m n = Comparison.Lt <-> m < n.
+  : forall (m : Nat0) (n : Nat0), compare m n = Comparison.Less <-> m < n.
 Proof.
   intros m n.
   match m with | | m' end; match n with | | n' end; divide et impera.
@@ -1373,7 +1373,7 @@ Module equality. (* comparison.equality *)
 
 (* comparison.equality.specification *)
 Lemma specification
-  : forall (m : Nat0) (n : Nat0), (compare m n = Comparison.Eq) <-> m = n.
+  : forall (m : Nat0) (n : Nat0), (compare m n = Comparison.Equal) <-> m = n.
 Proof.
   intros m n.
   divide et impera.
@@ -1403,7 +1403,7 @@ End equality. (* comparison.equality *)
 (* comparison.specification *)
 Theorem specification
   : forall (m : Nat0) (n : Nat0),
-      (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
+      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
 Proof.
   intros m n.
   divide et impera.

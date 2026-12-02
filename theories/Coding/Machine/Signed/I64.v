@@ -613,9 +613,9 @@ Definition w64 := fun (w : Word.W64) .
 (* [Bin -> I64] *)
 Fixpoint b (p : Bin) : I64 :=
   match p with
-  | Bin.One   => One
-  | Bin.b0 p' => append_bit 0 (b p')
-  | Bin.b1 p' => append_bit 1 (b p')
+  | Bin.Unity   => One
+  | (p' :: 0)%b => append_bit 0 (b p')
+  | (p' :: 1)%b => append_bit 1 (b p')
   end.
 
 (* [Bin0 -> I64] *)
@@ -657,16 +657,16 @@ Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Bin0) .
     match Bin0.compare v
       111111111111111111111111111111111111111111111111111111111111111%b0 with
-    | Comparison.Lt => Some (convert.from.b0 v)
-    | Comparison.Eq => Some (convert.from.b0 v)
-    | Comparison.Gt => None
+    | Comparison.Less    => Some (convert.from.b0 v)
+    | Comparison.Equal   => Some (convert.from.b0 v)
+    | Comparison.Greater => None
     end in
   let negative := fun (v : Bin0) .
     match Bin0.compare v
       1000000000000000000000000000000000000000000000000000000000000000%b0 with
-    | Comparison.Lt => Some (negate (convert.from.b0 v))
-    | Comparison.Eq => Some (negate (convert.from.b0 v))
-    | Comparison.Gt => None
+    | Comparison.Less    => Some (negate (convert.from.b0 v))
+    | Comparison.Equal   => Some (negate (convert.from.b0 v))
+    | Comparison.Greater => None
     end in
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
@@ -695,13 +695,13 @@ Add Printing Coercion convert.into.b_signed.
 (* [I64 -> I64 -> Product Bit I64] *)
 Definition mul_with_overflow := fun (x : I64) (y : I64) .
   (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
-    | Comparison.Lt => 1%bit
-    | Comparison.Eq => 0%bit
-    | Comparison.Gt =>
+    | Comparison.Less    => 1%bit
+    | Comparison.Equal   => 0%bit
+    | Comparison.Greater =>
       match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
-      | Comparison.Lt => 0%bit
-      | Comparison.Eq => 0%bit
-      | Comparison.Gt => 1%bit
+      | Comparison.Less    => 0%bit
+      | Comparison.Equal   => 0%bit
+      | Comparison.Greater => 1%bit
       end
     end,
     mul x y)%prod.
@@ -1460,12 +1460,12 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
-    match p with | One | b0 (p' by IH) | b1 (p' by IH) end per Bin.induction.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Bin.induction.
     + simpl Bin0.modulo, Bin0.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (Bin.b0 &p') = append_bit 0 (convert.from.b &p').
+        : convert.from.b (&p' :: 0)%b = append_bit 0 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1486,7 +1486,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.b (Bin.b1 &p') = append_bit 1 (convert.from.b &p').
+        : convert.from.b (&p' :: 1)%b = append_bit 1 (convert.from.b &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1794,7 +1794,7 @@ Proof.
   lemma base : (Bit.convert.into.b0 0 < 1)%b0.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     simpl in |- *.
     quod idem est.
   }
@@ -2959,7 +2959,7 @@ Theorem negative
   : forall (x : I64) (y : I64) (d : Bin),
       convert.into.b_signed y = SignedBin.Negative d
       -> ~ (convert.into.b_signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
-            /\ d = Bin.One)
+            /\ d = Bin.Unity)
       -> Option.map convert.into.b_signed (x /. y)%i64 = Some (SignedBin.negate (x /. d)%b_signed).
 Proof.
   intros x y d e h.
@@ -2986,7 +2986,7 @@ Proof.
             < 1000000000000000000000000000000000000000000000000000000000000000)%b0.
       {
         match &r with | same | smaller end.
-        - match &d with | One | b0 d' | b1 d' end.
+        - match &d with | Unity | AppendZero d' | AppendOne d' end.
           + let proof g := congru Bin0.convert.into.b, &same.
             simpl Bin0.convert.into.b in &g.
             let proof k := Option.some.injectivity &g.
@@ -2996,22 +2996,22 @@ Proof.
                 (conjoin
                   (refl
                     (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed),
-                  (refl Bin.One)))
+                  (refl Bin.Unity)))
               quodlibet.
-          + lemma differ : ~ (Bin.b0 &d' = Bin.One).
+          + lemma differ : ~ ((&d' :: 0)%b = Bin.Unity).
             {
               intro k.
               ex &k quodlibet.
             }
             leibniz <- &same in |- *.
-            ipso (Bin0.division.quotient.strict.boundedness &p (Bin.b0 &d') &differ).
-          + lemma differ : ~ (Bin.b1 &d' = Bin.One).
+            ipso (Bin0.division.quotient.strict.boundedness &p (&d' :: 0)%b &differ).
+          + lemma differ : ~ ((&d' :: 1)%b = Bin.Unity).
             {
               intro k.
               ex &k quodlibet.
             }
             leibniz <- &same in |- *.
-            ipso (Bin0.division.quotient.strict.boundedness &p (Bin.b1 &d') &differ).
+            ipso (Bin0.division.quotient.strict.boundedness &p (&d' :: 1)%b &differ).
         - ipso
             (Closure.Reflexive.left.absorption
               (Bin0.division.quotient.boundedness p &d) &smaller).
@@ -3292,13 +3292,13 @@ Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
-        | Comparison.Lt => 1%bit
-        | Comparison.Eq => 0%bit
-        | Comparison.Gt =>
+        | Comparison.Less    => 1%bit
+        | Comparison.Equal   => 0%bit
+        | Comparison.Greater =>
             match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
-            | Comparison.Lt => 0%bit
-            | Comparison.Eq => 0%bit
-            | Comparison.Gt => 1%bit
+            | Comparison.Less    => 0%bit
+            | Comparison.Equal   => 0%bit
+            | Comparison.Greater => 1%bit
             end
         end,
         mul x y)%prod.

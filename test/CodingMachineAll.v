@@ -168,7 +168,7 @@ Definition coding_machine_all_computes_u8_carry_out
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u8_comparison
-  : U8.compare 0 1 = Comparison.Lt
+  : U8.compare 0 1 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u8_division
@@ -320,7 +320,7 @@ Definition coding_machine_all_delivers_i8_division_positive
 Definition coding_machine_all_delivers_i8_division_negative
   : forall (x : I8) (y : I8) (d : Bin),
       I8.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Bin.One)
+      -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Bin.Unity)
       -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (SignedBin.negate (x /. d)%b_signed)
   := I8.conversion.division.negative.
 
@@ -841,7 +841,7 @@ Definition coding_machine_all_computes_i8_negation
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i8_signed_comparison
-  : I8.compare (-1) 1 = Comparison.Lt
+  : I8.compare (-1) 1 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i8_arithmetic_shift
@@ -1076,7 +1076,7 @@ Definition coding_machine_all_computes_u16_carry_out
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u16_comparison
-  : U16.compare 255 256 = Comparison.Lt
+  : U16.compare 255 256 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u16_division
@@ -1204,7 +1204,7 @@ Definition coding_machine_all_delivers_i16_division_positive
 Definition coding_machine_all_delivers_i16_division_negative
   : forall (x : I16) (y : I16) (d : Bin),
       I16.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Bin.One)
+      -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Bin.Unity)
       -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (SignedBin.negate (x /. d)%b_signed)
   := I16.conversion.division.negative.
 
@@ -1267,7 +1267,7 @@ Definition coding_machine_all_computes_i16_negation
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i16_signed_comparison
-  : I16.compare (-1) 1 = Comparison.Lt
+  : I16.compare (-1) 1 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i16_arithmetic_shift
@@ -1454,7 +1454,7 @@ Definition coding_machine_all_computes_u32_carry_out
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u32_comparison
-  : U32.compare 65535 65536 = Comparison.Lt
+  : U32.compare 65535 65536 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u32_division
@@ -1584,7 +1584,7 @@ Definition coding_machine_all_delivers_i32_division_positive
 Definition coding_machine_all_delivers_i32_division_negative
   : forall (x : I32) (y : I32) (d : Bin),
       I32.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.One)
+      -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.Unity)
       -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (SignedBin.negate (x /. d)%b_signed)
   := I32.conversion.division.negative.
 
@@ -1647,7 +1647,7 @@ Definition coding_machine_all_computes_i32_negation
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i32_signed_comparison
-  : I32.compare (-1) 1 = Comparison.Lt
+  : I32.compare (-1) 1 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i32_arithmetic_shift
@@ -1831,7 +1831,7 @@ Definition coding_machine_all_computes_u64_carry_out
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u64_comparison
-  : U64.compare 4294967295 4294967296 = Comparison.Lt
+  : U64.compare 4294967295 4294967296 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u64_division
@@ -1964,7 +1964,7 @@ Definition coding_machine_all_delivers_i64_division_negative
   : forall (x : I64) (y : I64) (d : Bin),
       I64.convert.into.b_signed y = SignedBin.Negative d
       -> ~ (I64.convert.into.b_signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
-            /\ d = Bin.One)
+            /\ d = Bin.Unity)
       -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (SignedBin.negate (x /. d)%b_signed)
   := I64.conversion.division.negative.
 
@@ -2029,7 +2029,7 @@ Definition coding_machine_all_computes_i64_negation
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i64_signed_comparison
-  : I64.compare (-1) 1 = Comparison.Lt
+  : I64.compare (-1) 1 = Comparison.Less
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i64_arithmetic_shift

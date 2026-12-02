@@ -1893,8 +1893,8 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (x : Rational) (y : Rational),
-      (compare x y = Comparison.Lt <-> x < y)
-    /\ (compare x y = Comparison.Eq <-> x = y).
+      (compare x y = Comparison.Less <-> x < y)
+    /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
 

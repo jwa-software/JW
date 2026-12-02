@@ -331,14 +331,14 @@ Definition day_of_month_after_days := fun (y : Year) (days : Days) .
 (* [Date -> Date -> Comparison] *)
 Definition compare := fun (x1 : Date) (x2 : Date) .
   match Bin.compare (year x1) (year x2) with
-  | Comparison.Lt => Comparison.Lt
-  | Comparison.Eq =>
+  | Comparison.Less    => Comparison.Less
+  | Comparison.Equal   =>
       match Month.compare (month x1) (month x2) with
-      | Comparison.Lt => Comparison.Lt
-      | Comparison.Eq => Bin.compare (day x1) (day x2)
-      | Comparison.Gt => Comparison.Gt
+      | Comparison.Less    => Comparison.Less
+      | Comparison.Equal   => Bin.compare (day x1) (day x2)
+      | Comparison.Greater => Comparison.Greater
       end
-  | Comparison.Gt => Comparison.Gt
+  | Comparison.Greater => Comparison.Greater
   end.
 
 (* [Date -> Date -> Bool] *)
@@ -364,7 +364,7 @@ Abbreviation max := (Ordered.max compare).
 
 (* [x1] comes before [x2] in the order of time. *)
 (* [Date -> Date -> Prop] *)
-Definition LessThan := fun (x1 : Date) (x2 : Date) . compare x1 x2 = Comparison.Lt.
+Definition LessThan := fun (x1 : Date) (x2 : Date) . compare x1 x2 = Comparison.Less.
 
 Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : jw_date_scope.
@@ -403,7 +403,7 @@ Qed.
  * being equal by [Assert.uniqueness].
  *)
 (* separation *)
-Theorem separation : forall (x1 : Date) (x2 : Date), compare x1 x2 = Comparison.Eq -> x1 = x2.
+Theorem separation : forall (x1 : Date) (x2 : Date), compare x1 x2 = Comparison.Equal -> x1 = x2.
 Proof.
   intros x1 x2 h.
   match &x1 with | introduction y1 m1 d1 a1 end.
@@ -618,17 +618,17 @@ Qed.
 (* month.monotonicity *)
 Theorem monotonicity
   : forall (y : Year) (m1 : Month) (m2 : Month),
-      Month.compare m1 m2 = Comparison.Lt
+      Month.compare m1 m2 = Comparison.Less
       -> days_before_month y m1 + days_in_month y m1 <= days_before_month y m2.
 Proof.
   intros y m1 m2 h.
   lemma facto
     : match Month.compare m1 m2 with
-      | Comparison.Lt =>
+      | Comparison.Less    =>
           Ordered.less_than_or_equal_to Bin0.compare
             (days_before_month y m1 + days_in_month y m1) (days_before_month y m2)
-      | Comparison.Eq => true
-      | Comparison.Gt => true
+      | Comparison.Equal   => true
+      | Comparison.Greater => true
       end
       = true.
   {
@@ -1726,7 +1726,7 @@ Proof.
     - match (Month.comparison.specification &m (month_after_days &y (&c + &s)))
         with | _ equality end.
       ipso (symm (modus aequans &equality, &order)).
-    - lemma reversed : Month.compare (month_after_days y (c + s)) m = Comparison.Lt.
+    - lemma reversed : Month.compare (month_after_days y (c + s)) m = Comparison.Less.
       {
         leibniz (Month.comparison.antisymmetry (month_after_days &y (&c + &s)) &m), &order
           in |- *.
@@ -1758,7 +1758,7 @@ Proof.
     }
     let proof f :
       Bin0.successor s = d
-      := congru (fun (z : Bin0) . match z with | Bin0.Zero => Bin.One | Bin0.Positive p => p end),
+      := congru (fun (z : Bin0) . match z with | Bin0.Zero => Bin.Unity | Bin0.Positive p => p end),
           &lifted.
     ipso &f.
   }
@@ -1859,7 +1859,7 @@ Proof.
   match (Bin0.compare (r /. d) 3) with | | | end |- c.
   - ipso (disjoin &remainder, _).
   - ipso (disjoin &remainder, _).
-  - lemma reversed : Bin0.compare 3 (r /. d) = Comparison.Lt.
+  - lemma reversed : Bin0.compare 3 (r /. d) = Comparison.Less.
     {
       leibniz (Bin0.comparison.antisymmetry 3 (r /. d)), &c in |- *.
       simpl in |- *.
@@ -2702,7 +2702,7 @@ Proof.
             (day_of_month_after_days y (Bin0.saturating_sub (day_of_year X) 1))
             (calendar.ordinal.validity y (day_of_year X) within))
           X
-        = Comparison.Eq.
+        = Comparison.Equal.
     {
       simpl compare, year, month, day in |- *.
       leibniz &month_found, &day_found in |- *.
@@ -2818,7 +2818,7 @@ Proof.
     lemma step : day_number d < day_number d + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
+      exists Bin.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &raised).
@@ -3005,7 +3005,7 @@ Proof.
   - match (separation &d1 &d2 &c) with | end.
     ipso (symm (@Ordered.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
                   (day_number &d1))).
-  - lemma reversed : compare d2 d1 = Comparison.Lt.
+  - lemma reversed : compare d2 d1 = Comparison.Less.
     {
       leibniz (antisymmetry &d2 &d1), &c in |- *.
       simpl in |- *.
@@ -3044,7 +3044,7 @@ Theorem injectivity
   : forall {d1 : Date} {d2 : Date}, day_number d1 = day_number d2 -> d1 = d2.
 Proof.
   intros d1 d2 e.
-  lemma same : compare d1 d2 = Comparison.Eq.
+  lemma same : compare d1 d2 = Comparison.Equal.
   {
     leibniz (number.comparison &d1 &d2), &e in |- *.
     ipso (@Ordered.comparison.reflexivity _ Bin0.compare Bin0.LessThan _
@@ -3692,7 +3692,7 @@ Proof.
   let X := Date.introduction y m n a in |- *.
   lemma bounded : Month.convert.into.b0 m < Month.months_in_year.
   {
-    lemma facto : Bin0.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Lt.
+    lemma facto : Bin0.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Less.
     {
       simpl Month.months_in_year, Bin0.compare, Bin.compare in |- *.
       match &m with
@@ -3855,7 +3855,7 @@ Proof.
   let X := Date.introduction y m n a in |- *.
   lemma bounded : Month.convert.into.b0 m < Month.months_in_year.
   {
-    lemma facto : Bin0.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Lt.
+    lemma facto : Bin0.compare (Month.convert.into.b0 m) Month.months_in_year = Comparison.Less.
     {
       simpl Month.months_in_year, Bin0.compare, Bin.compare in |- *.
       match &m with
@@ -4122,8 +4122,8 @@ Proof.
       leibniz &same in |- *.
       leibniz (first.year.decomposition &d), &one in |- *.
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
-      ipso (refl (Bin0.Positive Bin.One)).
+      exists Bin.Unity.
+      ipso (refl (Bin0.Positive Bin.Unity)).
     }
     ipso (modus aequans (subtraction.failure &d 1), &below).
 Qed.
@@ -4282,8 +4282,8 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (x1 : Date) (x2 : Date),
-      (compare x1 x2 = Comparison.Lt <-> (x1 < x2)%date)
-      /\ (compare x1 x2 = Comparison.Eq <-> x1 = x2).
+      (compare x1 x2 = Comparison.Less <-> (x1 < x2)%date)
+      /\ (compare x1 x2 = Comparison.Equal <-> x1 = x2).
 Proof.
   intros x1 x2.
   divide et impera.

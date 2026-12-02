@@ -707,8 +707,8 @@ Definition types_number_all_delivers_rational_multiplication_left_order_strict_m
 
 Definition types_number_all_delivers_rational_comparison_specification
   : forall (x : Rational) (y : Rational),
-      (Rational.compare x y = Comparison.Lt <-> (x < y)%q)
-      /\ (Rational.compare x y = Comparison.Eq <-> x = y)
+      (Rational.compare x y = Comparison.Less <-> (x < y)%q)
+      /\ (Rational.compare x y = Comparison.Equal <-> x = y)
   := Rational.comparison.specification.
 
 Definition types_number_all_delivers_rational_comparison_antisymmetry
@@ -984,14 +984,14 @@ Definition types_number_all_delivers_bin_saturating_subtraction
   := Bin.conversion.subtraction.saturating.
 
 Definition types_number_all_delivers_bin_multiplication_computes
-  : (Bin.b1 Bin.One * Bin.b0 (Bin.b1 Bin.One))%b
-    = Bin.b0 (Bin.b1 (Bin.b0 (Bin.b0 Bin.One)))
+  : ((Bin.Unity :: 1) * (Bin.Unity :: 1 :: 0))%b
+    = (Bin.Unity :: 0 :: 0 :: 1 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin_comparison_computes
-  : Bin.compare (Bin.b1 Bin.One)
-                  (Bin.b0 (Bin.b1 Bin.One))
-    = Comparison.Lt
+  : Bin.compare (Bin.Unity :: 1)%b
+                  (Bin.Unity :: 1 :: 0)%b
+    = Comparison.Less
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_retraction
@@ -1012,7 +1012,7 @@ Definition types_number_all_delivers_bin0_subtraction
   := Bin0.conversion.subtraction.
 
 Definition types_number_all_delivers_bin0_subtraction_computes
-  : Bin0.sub (Bin.b0 Bin.One) (Bin.b0 Bin.One)
+  : Bin0.sub (Bin.Unity :: 0)%b (Bin.Unity :: 0)%b
     = Some Bin0.Zero
   := Identity.reflexivity _.
 
@@ -1038,30 +1038,30 @@ Definition types_number_all_delivers_bin0_left_shift
   := Bin0.conversion.left.shift.
 
 Definition types_number_all_delivers_bin0_conjunction_computes
-  : (Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
-    && Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
-    = Bin.b0 (Bin.b0 (Bin.b0 Bin.One))
+  : ((Bin.Unity :: 1 :: 0 :: 0)%b
+    && (Bin.Unity :: 0 :: 1 :: 0)%b)%b0
+    = (Bin.Unity :: 0 :: 0 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_disjunction_computes
-  : (Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
-    || Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
-    = Bin.b0 (Bin.b1 (Bin.b1 Bin.One))
+  : ((Bin.Unity :: 1 :: 0 :: 0)%b
+    || (Bin.Unity :: 0 :: 1 :: 0)%b)%b0
+    = (Bin.Unity :: 1 :: 1 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_sejunction_computes
-  : (Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
-    ^^ Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))%b0
-    = Bin.b0 (Bin.b1 Bin.One)
+  : ((Bin.Unity :: 1 :: 0 :: 0)%b
+    ^^ (Bin.Unity :: 0 :: 1 :: 0)%b)%b0
+    = (Bin.Unity :: 1 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_shift_computes
-  : Bin0.shift_left (Bin.b1 Bin.One) (Nat.Successor Nat.One)
-    = Bin.b0 (Bin.b0 (Bin.b1 Bin.One))
+  : Bin0.shift_left (Bin.Unity :: 1)%b (Nat.Successor Nat.One)
+    = (Bin.Unity :: 1 :: 0 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_bit_computes
-  : Bin0.test_bit (Bin.b0 (Bin.b1 (Bin.b0 Bin.One)))
+  : Bin0.test_bit (Bin.Unity :: 0 :: 1 :: 0)%b
                             Nat.One
     = true
   := Identity.reflexivity _.
@@ -1080,8 +1080,8 @@ Definition types_number_all_delivers_bin_well_founded
   := fun (b : Bin) . WF.accessibility b.
 
 Definition types_number_all_delivers_bin_maximum_computes
-  : Bin.max (Bin.b1 Bin.One) (Bin.b0 Bin.One)
-    = Bin.b1 Bin.One
+  : Bin.max (Bin.Unity :: 1)%b (Bin.Unity :: 0)%b
+    = (Bin.Unity :: 1)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_distributivity
@@ -1169,8 +1169,8 @@ Definition types_number_all_delivers_signed_bin_involution
 
 Definition types_number_all_delivers_signed_bin_comparison
   : forall (x : SignedBin) (y : SignedBin),
-      (SignedBin.compare x y = Comparison.Lt <-> (x < y)%b_signed)
-      /\ (SignedBin.compare x y = Comparison.Eq <-> x = y)
+      (SignedBin.compare x y = Comparison.Less <-> (x < y)%b_signed)
+      /\ (SignedBin.compare x y = Comparison.Equal <-> x = y)
   := SignedBin.comparison.specification.
 
 Definition types_number_all_delivers_signed_bin_literal
@@ -1212,15 +1212,15 @@ Qed.
  *)
 Definition types_number_all_delivers_comparison
   : Comparison
-  := Bin.compare Bin.One Bin.One.
+  := Bin.compare Bin.Unity Bin.Unity.
 
 Definition types_number_all_delivers_bool
   : Bool
-  := Bin.equal_to Bin.One Bin.One.
+  := Bin.equal_to Bin.Unity Bin.Unity.
 
 Definition types_number_all_delivers_option
   : Option Bin
-  := Bin.sub (Bin.b0 Bin.One) Bin.One.
+  := Bin.sub (Bin.Unity :: 0)%b Bin.Unity.
 
 Definition types_number_all_delivers_numeral
   : Literal.Unsigned

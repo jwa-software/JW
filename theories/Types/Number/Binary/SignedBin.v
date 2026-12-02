@@ -187,19 +187,19 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* [Bin.diff p q] forgets the magnitude when [p] is the smaller of the two,
- * reporting a bare [Lt], so the size of a negative answer has to be fetched
+(* [Bin.difference p q] forgets the magnitude when [p] is the smaller of the two,
+ * reporting a bare [Less], so the size of a negative answer has to be fetched
  * from the other direction. Both directions are taken and whichever reports
- * [Gt] carries the magnitude; equal arguments report [Eq] both ways and fall
+ * [Greater] carries the magnitude; equal arguments report [Equal] both ways and fall
  * through to zero. Total, with no unreachable branch, at the price of walking
  * the bits twice.
  *)
 (* [Bin -> Bin -> SignedBin] *)
 Definition b_difference := fun (p : Bin) (q : Bin) .
-  match Bin.diff p q, Bin.diff q p with
-  | Bin.Gt d, _ => + d
-  | _, Bin.Gt d => - d
-  | _, _            => 0
+  match Bin.difference p q, Bin.difference q p with
+  | Bin.Difference.Greater d, _ => + d
+  | _, Bin.Difference.Greater d => - d
+  | _, _                        => 0
   end.
 
 (* [Bin0 -> Bin0 -> SignedBin] *)
@@ -307,19 +307,19 @@ Definition compare := fun (x : SignedBin) (y : SignedBin) .
   | - p =>
       match y with
       | - q => Bin.compare q p
-      | 0   => Comparison.Lt
-      | + _ => Comparison.Lt
+      | 0   => Comparison.Less
+      | + _ => Comparison.Less
       end
   | 0 =>
       match y with
-      | - _ => Comparison.Gt
-      | 0   => Comparison.Eq
-      | + _ => Comparison.Lt
+      | - _ => Comparison.Greater
+      | 0   => Comparison.Equal
+      | + _ => Comparison.Less
       end
   | + p =>
       match y with
-      | - _ => Comparison.Gt
-      | 0   => Comparison.Gt
+      | - _ => Comparison.Greater
+      | 0   => Comparison.Greater
       | + q => Bin.compare p q
       end
   end.
@@ -426,9 +426,9 @@ Proof.
     + ipso (Bin.conversion.comparison &p &q).
 Qed.
 
-(* Of the nine pairs of [Bin.diff] outcomes, a [Gt] in the first answers alone.
- * Four of the remaining six cannot arise: [Lt] facing [Lt] or [Eq] either way
- * contradicts the order on [Nat], and [Eq] facing [Gt] would need [p + d] to
+(* Of the nine pairs of [Bin.difference] outcomes, a [Greater] in the first answers alone.
+ * Four of the remaining six cannot arise: [Less] facing [Less] or [Equal] either way
+ * contradicts the order on [Nat], and [Equal] facing [Greater] would need [p + d] to
  * equal [p] in [Nat], which no [Bin] permits.
  *)
 (* conversion.difference *)
@@ -442,10 +442,10 @@ Proof.
   let proof forward := Bin.conversion.difference &p &q.
   let proof backward := Bin.conversion.difference &q &p.
   extros &forward &backward.
-  match (Bin.diff &p &q) with | | | d end.
+  match (Bin.difference &p &q) with | | | d end.
   -
     intro forward.
-    match (Bin.diff &q &p) with | | | d end.
+    match (Bin.difference &q &p) with | | | d end.
     +
       intro backward.
       ex (Nat.order.strict.irreflexivity (Bin.convert.into.nat &p)
@@ -462,7 +462,7 @@ Proof.
                 (Bin.convert.into.nat &p) (Bin.convert.into.nat &q) (Bin.convert.into.nat &d)), &backward).
   -
     intro forward.
-    match (Bin.diff &q &p) with | | | d end.
+    match (Bin.difference &q &p) with | | | d end.
     +
       intro backward.
       leibniz &forward in &backward.
@@ -1374,11 +1374,11 @@ End subtraction. (* order.subtraction *)
 Module increment. (* order.increment *)
 
 (* order.increment.extensivity *)
-Theorem extensivity : forall (x : SignedBin), x < x + (+ Bin.One).
+Theorem extensivity : forall (x : SignedBin), x < x + (+ Bin.Unity).
 Proof.
   intro x.
   simpl LessThan in |- *.
-  exists Bin.One.
+  exists Bin.Unity.
   quod idem est.
 Qed.
 
@@ -1387,7 +1387,7 @@ Qed.
  * [(x + 1) + j = y].
  *)
 (* order.increment.specification *)
-Theorem specification : forall (x : SignedBin) (y : SignedBin), x < y <-> x + (+ Bin.One) <= y.
+Theorem specification : forall (x : SignedBin) (y : SignedBin), x < y <-> x + (+ Bin.Unity) <= y.
 Proof.
   intros x y.
   divide et impera.
@@ -1395,23 +1395,23 @@ Proof.
     simpl LessThan in &h.
     match &h with | k e end.
     lemma split
-      : k = Bin.One \/ forsome (j : Bin), k = (Bin.One + j)%b.
+      : k = Bin.Unity \/ forsome (j : Bin), k = (Bin.Unity + j)%b.
     {
       match (Bin.convert.into.nat &k) with | One | Successor n end |- t.
-      - lemma f : Bin.convert.into.nat k = Bin.convert.into.nat Bin.One.
+      - lemma f : Bin.convert.into.nat k = Bin.convert.into.nat Bin.Unity.
         {
           ipso &t.
         }
         ipso (disjoin (Bin.conversion.injectivity &f), _).
-      - lemma f : Bin.convert.into.nat k = Bin.convert.into.nat (Bin.One + Bin.convert.from.nat n)%b.
+      - lemma f : Bin.convert.into.nat k = Bin.convert.into.nat (Bin.Unity + Bin.convert.from.nat n)%b.
         {
           leibniz
-            (Bin.conversion.addition Bin.One (Bin.convert.from.nat &n)),
+            (Bin.conversion.addition Bin.Unity (Bin.convert.from.nat &n)),
             (Bin.conversion.retraction &n)
             in |- *.
           ipso &t.
         }
-        lemma witness : forsome (j : Bin), k = (Bin.One + j)%b.
+        lemma witness : forsome (j : Bin), k = (Bin.Unity + j)%b.
         {
           exists (Bin.convert.from.nat &n).
           ipso (Bin.conversion.injectivity &f).
@@ -1423,12 +1423,12 @@ Proof.
       ipso (disjoin &e, _).
     + match &larger with | j d end.
       leibniz &d in &e.
-      lemma facto : (x + (+ Bin.One)) + (+ j) = y.
+      lemma facto : (x + (+ Bin.Unity)) + (+ j) = y.
       {
-        leibniz (addition.associativity &x (+ Bin.One) (+ &j)) in |- *.
+        leibniz (addition.associativity &x (+ Bin.Unity) (+ &j)) in |- *.
         ipso &e.
       }
-      lemma later : x + (+ Bin.One) < y.
+      lemma later : x + (+ Bin.Unity) < y.
       {
         simpl LessThan in |- *.
         exists &j.
@@ -1443,7 +1443,7 @@ Proof.
 Qed.
 
 (* order.increment.adjacency *)
-Theorem adjacency : forall (x : SignedBin) (y : SignedBin), ~ (x < y /\ y < x + (+ Bin.One)).
+Theorem adjacency : forall (x : SignedBin) (y : SignedBin), ~ (x < y /\ y < x + (+ Bin.Unity)).
 Proof.
   intros x y.
   simpl (~ _) in |- *.
@@ -1451,7 +1451,7 @@ Proof.
   match &h with | above below end.
   match (modus aequans (order.increment.specification &x &y), &above) with | e | later end.
   - leibniz <- &e in &below.
-    ipso (order.strict.irreflexivity (&x + (+ Bin.One)) &below).
+    ipso (order.strict.irreflexivity (&x + (+ Bin.Unity)) &below).
   - ipso (order.strict.irreflexivity &y (order.strict.transitivity &below &later)).
 Qed.
 
@@ -1460,15 +1460,15 @@ End increment. (* order.increment *)
 Module decrement. (* order.decrement *)
 
 (* order.decrement.extensivity *)
-Theorem extensivity : forall (x : SignedBin), x - (+ Bin.One) < x.
+Theorem extensivity : forall (x : SignedBin), x - (+ Bin.Unity) < x.
 Proof.
   intro x.
   simpl LessThan in |- *.
-  exists Bin.One.
+  exists Bin.Unity.
   leibniz
-    (subtraction.specification &x (+ Bin.One)),
-    (addition.associativity &x (negate (+ Bin.One)) (+ Bin.One)),
-    (addition.left.inverse (+ Bin.One)),
+    (subtraction.specification &x (+ Bin.Unity)),
+    (addition.associativity &x (negate (+ Bin.Unity)) (+ Bin.Unity)),
+    (addition.left.inverse (+ Bin.Unity)),
     (addition.right.identity &x)
     in |- *.
   quod idem est.
@@ -1478,19 +1478,19 @@ End decrement. (* order.decrement *)
 
 (* [x < y + 1] is [x + 1 <= y + 1], and [1] cancels from both sides. *)
 (* order.discreteness *)
-Theorem discreteness : forall (x : SignedBin) (y : SignedBin), x < y + (+ Bin.One) <-> x <= y.
+Theorem discreteness : forall (x : SignedBin) (y : SignedBin), x < y + (+ Bin.Unity) <-> x <= y.
 Proof.
   intros x y.
   divide et impera.
   - intro h.
-    match (modus aequans (order.increment.specification &x (&y + (+ Bin.One))), &h)
+    match (modus aequans (order.increment.specification &x (&y + (+ Bin.Unity))), &h)
       with | e | smaller end.
     + ipso (disjoin (addition.right.cancellation &e), _).
     + leibniz
-        (addition.commutativity &x (+ Bin.One)),
-        (addition.commutativity &y (+ Bin.One))
+        (addition.commutativity &x (+ Bin.Unity)),
+        (addition.commutativity &y (+ Bin.Unity))
         in &smaller.
-      ipso (disjoin _, (addition.order.strict.cancellation (+ Bin.One) &x &y &smaller)).
+      ipso (disjoin _, (addition.order.strict.cancellation (+ Bin.Unity) &x &y &smaller)).
   - intro h.
     match &h with | e | smaller end.
     + leibniz &e in |- *.
@@ -1589,10 +1589,10 @@ Qed.
 
 (* multiplication.identity *)
 Theorem identity
-  : forall (x : SignedBin), ((+ Bin.One) * x = x) /\ (x * (+ Bin.One) = x).
+  : forall (x : SignedBin), ((+ Bin.Unity) * x = x) /\ (x * (+ Bin.Unity) = x).
 Proof.
   intro x.
-  lemma one : convert.into.integer (+ Bin.One) = Nat.One.
+  lemma one : convert.into.integer (+ Bin.Unity) = Nat.One.
   {
     simpl in |- *.
     quod idem est.
@@ -1601,16 +1601,16 @@ Proof.
   match &i with | l r end.
   divide et impera.
   -
-    lemma f : convert.into.integer ((+ Bin.One) * &x) = convert.into.integer &x.
+    lemma f : convert.into.integer ((+ Bin.Unity) * &x) = convert.into.integer &x.
     {
-      leibniz (conversion.multiplication (+ Bin.One) &x), &one in |- *.
+      leibniz (conversion.multiplication (+ Bin.Unity) &x), &one in |- *.
       ipso &l.
     }
     ipso (conversion.injectivity &f).
   -
-    lemma f : convert.into.integer (&x * (+ Bin.One)) = convert.into.integer &x.
+    lemma f : convert.into.integer (&x * (+ Bin.Unity)) = convert.into.integer &x.
     {
-      leibniz (conversion.multiplication &x (+ Bin.One)), &one in |- *.
+      leibniz (conversion.multiplication &x (+ Bin.Unity)), &one in |- *.
       ipso &r.
     }
     ipso (conversion.injectivity &f).
@@ -1905,7 +1905,7 @@ Qed.
 (* comparison.specification *)
 Theorem specification
   : forall (x : SignedBin) (y : SignedBin),
-      (compare x y = Comparison.Lt <-> x < y) /\ (compare x y = Comparison.Eq <-> x = y).
+      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   leibniz (conversion.comparison &x &y) in |- *.
@@ -1948,7 +1948,7 @@ Proof.
     leibniz (modus aequans &equality, &c) in |- *.
     match (comparison.specification (&z + &y) (&z + &y)) with | _ same end.
     ipso (modus aequans &same, (refl (&z + &y))).
-  - lemma reversed : compare y x = Comparison.Lt.
+  - lemma reversed : compare y x = Comparison.Less.
     {
       leibniz (comparison.antisymmetry &y &x), &c in |- *.
       simpl in |- *.
@@ -1981,7 +1981,7 @@ Proof.
     leibniz (modus aequans &equality, &c) in |- *.
     match (comparison.specification (negate &x) (negate &x)) with | _ same end.
     ipso (modus aequans &same, (refl (negate &x))).
-  - lemma reversed : compare x y = Comparison.Lt.
+  - lemma reversed : compare x y = Comparison.Less.
     {
       leibniz (comparison.antisymmetry &x &y), &c in |- *.
       simpl in |- *.
@@ -2139,7 +2139,7 @@ Instance SignedBin_add_abelian_group
    ; Group.Abelian.commutative := SignedBin_add_commutative |}.
 
 Instance SignedBin_mul_monoid
-  : Monoid SignedBin.mul Bin.One :=
+  : Monoid SignedBin.mul Bin.Unity :=
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := SignedBin.multiplication.associativity |}
    ; Monoid.identity := SignedBin.multiplication.identity |}.
@@ -2149,7 +2149,7 @@ Instance SignedBin_mul_commutative : Commutative SignedBin.mul :=
 
 Instance SignedBin_ring
   : Ring SignedBin.add SignedBin.Zero SignedBin.negate SignedBin.mul
-      Bin.One :=
+      Bin.Unity :=
   {| Ring.abelian_group  := SignedBin_add_abelian_group
    ; Ring.monoid         := SignedBin_mul_monoid
    ; Ring.distributivity := SignedBin.multiplication.distributivity.over.addition |}.

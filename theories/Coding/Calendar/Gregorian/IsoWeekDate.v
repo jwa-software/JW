@@ -225,7 +225,7 @@ Proof.
   lemma positive : 0%b0 < Weekday.days_in_week.
   {
     match (Bin0.comparison.specification 0%b0 Weekday.days_in_week) with | strict _ end.
-    ipso (modus aequans &strict, (Identity.reflexivity Comparison.Lt)).
+    ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   match (Bin0.addition.identity (&q * Weekday.days_in_week)) with | _ vanishing end.
   match (Bin0.division.uniqueness (&q * Weekday.days_in_week) Weekday.days_in_week &q 0%b0
@@ -323,7 +323,7 @@ Proof.
   lemma positive : 0%b0 < Weekday.days_in_week.
   {
     match (Bin0.comparison.specification 0%b0 Weekday.days_in_week) with | strict _ end.
-    ipso (modus aequans &strict, (Identity.reflexivity Comparison.Lt)).
+    ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   simpl weeks_in_year in |- *.
   leibniz (start.decomposition (&y + 1)%b), (start.decomposition &y), &h in |- *.
@@ -357,7 +357,7 @@ Lemma tabulation
 Proof.
   intro y.
   lemma below
-    : forall (s : Bin0), Bin0.compare s Weekday.days_in_week = Comparison.Lt -> s < Weekday.days_in_week.
+    : forall (s : Bin0), Bin0.compare s Weekday.days_in_week = Comparison.Less -> s < Weekday.days_in_week.
   {
     intros s c.
     match (Bin0.comparison.specification &s Weekday.days_in_week) with | strict _ end.
@@ -427,7 +427,7 @@ Theorem specification
 Proof.
   intro y.
   lemma below
-    : forall (s : Bin0), Bin0.compare s Weekday.days_in_week = Comparison.Lt -> s < Weekday.days_in_week.
+    : forall (s : Bin0), Bin0.compare s Weekday.days_in_week = Comparison.Less -> s < Weekday.days_in_week.
   {
     intros s c.
     match (Bin0.comparison.specification &s Weekday.days_in_week) with | strict _ end.
@@ -722,7 +722,7 @@ Proof.
         : &k * Weekday.days_in_week + 3 + 3 < &k * Weekday.days_in_week + Weekday.days_in_week.
       {
         simpl Bin0.LessThan in |- *.
-        exists Bin.One.
+        exists Bin.Unity.
         leibniz
           (Bin0.addition.associativity (&k * Weekday.days_in_week + 3) 3 1),
           (Bin0.addition.associativity (&k * Weekday.days_in_week) 3 (3 + 1))
@@ -764,7 +764,7 @@ Proof.
     lemma step : &k < &k + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
+      exists Bin.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &q).
@@ -801,7 +801,7 @@ Proof.
   lemma positive : 0%b0 < Weekday.days_in_week.
   {
     match (Bin0.comparison.specification 0%b0 Weekday.days_in_week) with | strict _ end.
-    ipso (modus aequans &strict, (Identity.reflexivity Comparison.Lt)).
+    ipso (modus aequans &strict, (Identity.reflexivity Comparison.Less)).
   }
   leibniz &thursday in |- *.
   divide et impera.
@@ -887,7 +887,7 @@ Proof.
     lemma step : &k * Weekday.days_in_week + 3 < &k * Weekday.days_in_week + 3 + 1.
     {
       simpl Bin0.LessThan in |- *.
-      exists Bin.One.
+      exists Bin.Unity.
       quod idem est.
     }
     ipso (Closure.Reflexive.right.absorption &step &c).
@@ -1068,7 +1068,7 @@ Proof.
   {
     match (Bin0.comparison.specification (Weekday.convert.into.b0 &d) Weekday.days_in_week)
       with | strict _ end.
-    lemma facto : Bin0.compare (Weekday.convert.into.b0 d) Weekday.days_in_week = Comparison.Lt.
+    lemma facto : Bin0.compare (Weekday.convert.into.b0 d) Weekday.days_in_week = Comparison.Less.
     {
       match &d with
       | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -1140,7 +1140,7 @@ Proof.
       < Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1 + 1.
   {
     simpl Bin0.LessThan in |- *.
-    exists Bin.One.
+    exists Bin.Unity.
     quod idem est.
   }
   let proof upper := Closure.Reflexive.right.absorption &step &next.
@@ -1292,8 +1292,8 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      (compare x1 x2 = Comparison.Lt <-> LessThan x1 x2)
-      /\ (compare x1 x2 = Comparison.Eq <-> x1 = x2).
+      (compare x1 x2 = Comparison.Less <-> LessThan x1 x2)
+      /\ (compare x1 x2 = Comparison.Equal <-> x1 = x2).
 Proof.
   intros x1 x2.
   simpl compare, LessThan in |- *.

@@ -285,9 +285,9 @@ Definition square := fun {A : Type} (op : A -> A -> A) (y : A) . op y y.
 (* [forall {A : Type}, (A -> A -> A) -> Bin -> A -> A] *)
 Fixpoint b {A : Type} (op : A -> A -> A) (k : Bin) (x : A) : A :=
   match k with
-  | Bin.One   => x
-  | Bin.b0 k' => square op (b op k' x)
-  | Bin.b1 k' => op x (square op (b op k' x))
+  | Bin.Unity   => x
+  | (k' :: 0)%b => square op (b op k' x)
+  | (k' :: 1)%b => op x (square op (b op k' x))
   end.
 
 Module b. (* Power.b *)
@@ -398,7 +398,7 @@ Qed.
 (* Power.b0.support *)
 Theorem support
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Bin0),
-      b0 op e a x = b0 op e (Support.indicator Bin0.Zero (Bin0.Positive Bin.One) a) x.
+      b0 op e a x = b0 op e (Support.indicator Bin0.Zero (Bin0.Positive Bin.Unity) a) x.
 Proof.
   intros A op e I x a.
   match a with | | p end.
@@ -409,7 +409,7 @@ Qed.
 (* Power.b0.specialization *)
 Theorem specialization
   : forall (m : Bin0) (k : Bin0),
-      b0 Bin0.mul (Bin0.Positive Bin.One) k m = Bin0.power m k.
+      b0 Bin0.mul (Bin0.Positive Bin.Unity) k m = Bin0.power m k.
 Proof.
   intros m k.
   match k with | | q end.

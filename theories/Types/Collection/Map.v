@@ -62,9 +62,9 @@ Fixpoint insert {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K) (v : 
   | Tree.Avl.Leaf         => Tree.Avl.node Tree.Avl.Leaf (Product.introduction k v) Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
       match cmp k (Product.first b) with
-      | Comparison.Lt => Tree.Avl.balance (insert cmp k v l) b r
-      | Comparison.Eq => Tree.Avl.Node l (Product.introduction k v) r h
-      | Comparison.Gt => Tree.Avl.balance l b (insert cmp k v r)
+      | Comparison.Less    => Tree.Avl.balance (insert cmp k v l) b r
+      | Comparison.Equal   => Tree.Avl.Node l (Product.introduction k v) r h
+      | Comparison.Greater => Tree.Avl.balance l b (insert cmp k v r)
       end
   end.
 
@@ -81,9 +81,9 @@ Fixpoint remove {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K)
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l b r _ =>
       match cmp k (Product.first b) with
-      | Comparison.Lt => Tree.Avl.balance (remove cmp k l) b r
-      | Comparison.Eq => Tree.Avl.join l r
-      | Comparison.Gt => Tree.Avl.balance l b (remove cmp k r)
+      | Comparison.Less    => Tree.Avl.balance (remove cmp k l) b r
+      | Comparison.Equal   => Tree.Avl.join l r
+      | Comparison.Greater => Tree.Avl.balance l b (remove cmp k r)
       end
   end.
 
@@ -95,9 +95,9 @@ Fixpoint find {K : Type} {V : Type} (cmp : K -> K -> Comparison) (k : K)
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l b r _ =>
       match cmp k (Product.first b) with
-      | Comparison.Lt => find cmp k l
-      | Comparison.Eq => Some (Product.second b)
-      | Comparison.Gt => find cmp k r
+      | Comparison.Less    => find cmp k l
+      | Comparison.Equal   => Some (Product.second b)
+      | Comparison.Greater => find cmp k r
       end
   end.
 
