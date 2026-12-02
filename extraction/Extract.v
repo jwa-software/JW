@@ -91,7 +91,6 @@ Extraction "JW.ml"
   JW.Types.Collection.Tree.Tree
   JW.Types.Collection.Menge.Menge
   JW.Types.Collection.Map.Map
-  JW.Coding.Text.SourceByte.SourceByte
   JW.Coding.Text.Ascii.Ascii
   JW.Coding.Text.Utf8.Utf8
   JW.Coding.Serialization.Json.Json.

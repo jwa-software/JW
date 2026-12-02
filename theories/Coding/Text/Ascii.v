@@ -7,7 +7,6 @@ From JW Require Import Algebra.Semigroup.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Unsigned.U8.
-From JW Require Import Coding.Text.SourceByte.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -44,18 +43,18 @@ Definition byte := fun (c : Ascii) .
   | Ascii.introduction b => b
   end.
 
-(* The UTF-8 bytes of [c], as the table at [convert.from.source_bytes] lays
+(* The UTF-8 bytes of [c], as the table at [convert.from.literal_bytes] lays
  * them out.
  *)
-(* [Ascii -> List SourceByte] *)
-Definition source_bytes := fun (c : Ascii) .
+(* [Ascii -> List Literal.Byte] *)
+Definition literal_bytes := fun (c : Ascii) .
   match c with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-      SourceByte.convert.from.byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
+      Byte.convert.into.literal_byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
   | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
-      SourceByte.convert.from.byte
+      Byte.convert.into.literal_byte
         (Byte.introduction 1 1 0 0 0 0 1 b6)
-      :: SourceByte.convert.from.byte (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
+      :: Byte.convert.into.literal_byte (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
       :: []
   end.
 
@@ -78,17 +77,17 @@ Definition byte := fun (b : Byte) . Ascii.introduction b.
  *   1 b6 b5 b4 b3 b2 b1 b0   two bytes   1  1  0  0  0  0  1  b6
  *                                        1  0  b5 b4 b3 b2 b1 b0
  *)
-(* [List SourceByte -> Option Ascii] *)
-Definition source_bytes := fun (l : List SourceByte) .
+(* [List Literal.Byte -> Option Ascii] *)
+Definition literal_bytes := fun (l : List Literal.Byte) .
   match l with
   | s :: [] =>
-      match SourceByte.convert.into.byte s with
+      match Byte.convert.from.literal_byte s with
       | Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0 =>
           Some (Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0))
       | _ => None
       end
   | s1 :: s2 :: [] =>
-      match SourceByte.convert.into.byte s1, SourceByte.convert.into.byte s2 with
+      match Byte.convert.from.literal_byte s1, Byte.convert.from.literal_byte s2 with
       | Byte.introduction 1 1 0  0  0  0  1  b6,
         Byte.introduction 1 0 b5 b4 b3 b2 b1 b0 =>
           Some (Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0))
@@ -255,35 +254,35 @@ Qed.
 
 End code. (* conversion.code *)
 
-Module source_bytes. (* conversion.source_bytes *)
+Module literal_bytes. (* conversion.literal_bytes *)
 
 (* Every character prints as a literal that reads back. *)
-(* conversion.source_bytes.section *)
-Theorem section : forall (c : Ascii), convert.from.source_bytes (convert.into.source_bytes c) = Some c.
+(* conversion.literal_bytes.section *)
+Theorem section : forall (c : Ascii), convert.from.literal_bytes (convert.into.literal_bytes c) = Some c.
 Proof.
   intros c.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl convert.into.source_bytes, convert.from.source_bytes in |- *.
+  - simpl convert.into.literal_bytes, convert.from.literal_bytes in |- *.
     leibniz
-      (SourceByte.conversion.byte.retraction
+      (Byte.conversion.literal_byte.section
         (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl convert.into.source_bytes, convert.from.source_bytes in |- *.
+  - simpl convert.into.literal_bytes, convert.from.literal_bytes in |- *.
     leibniz
-      (SourceByte.conversion.byte.retraction
+      (Byte.conversion.literal_byte.section
         (Byte.introduction 1 1 0 0 0 0 1 &b6)),
-      (SourceByte.conversion.byte.retraction
+      (Byte.conversion.literal_byte.section
         (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     simpl in |- *.
     quod idem est.
 Qed.
 
-End source_bytes. (* conversion.source_bytes *)
+End literal_bytes. (* conversion.literal_bytes *)
 
 End conversion. (* conversion *)
 
@@ -661,24 +660,24 @@ Abbreviation String := T.
 Local Open Scope jw_list_scope.
 
 (* Reads the UTF-8 bytes of a string literal as characters, one at a time, by
- * [Ascii.convert.from.source_bytes]:
+ * [Ascii.convert.from.literal_bytes]:
  *
  *   Some cs   every character reads, from one byte or else from two
  *   None      otherwise
  *)
-(* [List SourceByte -> Option (List Ascii)] *)
-Fixpoint list_from_source_bytes (l : List SourceByte) : Option (List Ascii) :=
+(* [List Literal.Byte -> Option (List Ascii)] *)
+Fixpoint list_from_literal_bytes (l : List Literal.Byte) : Option (List Ascii) :=
   match l with
   | [] => Some []
   | s :: rest =>
-      match Ascii.convert.from.source_bytes (s :: []) with
-      | Some c => Option.map (List.Cons c) (list_from_source_bytes rest)
+      match Ascii.convert.from.literal_bytes (s :: []) with
+      | Some c => Option.map (List.Cons c) (list_from_literal_bytes rest)
       | None =>
           match rest with
           | [] => None
           | s2 :: rest' =>
-              match Ascii.convert.from.source_bytes (s :: s2 :: []) with
-              | Some c => Option.map (List.Cons c) (list_from_source_bytes rest')
+              match Ascii.convert.from.literal_bytes (s :: s2 :: []) with
+              | Some c => Option.map (List.Cons c) (list_from_literal_bytes rest')
               | None => None
               end
           end
@@ -696,12 +695,12 @@ Definition list := fun (s : String) .
   end.
 
 (* The UTF-8 bytes of [s], each character's bytes by
- * [Ascii.convert.into.source_bytes].
+ * [Ascii.convert.into.literal_bytes].
  *)
-(* [String -> List SourceByte] *)
-Definition source_bytes := fun (s : String) .
+(* [String -> List Literal.Byte] *)
+Definition literal_bytes := fun (s : String) .
   List.fold_right
-    (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
+    (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
     []
     (convert.into.list s).
 
@@ -712,9 +711,9 @@ Module from. (* convert.from *)
 (* [List Ascii -> String] *)
 Definition list := fun (l : List Ascii) . Ascii.String.introduction l.
 
-(* [List SourceByte -> Option String] *)
-Definition source_bytes := fun (l : List SourceByte) .
-  Option.map Ascii.String.introduction (list_from_source_bytes l).
+(* [List Literal.Byte -> Option String] *)
+Definition literal_bytes := fun (l : List Literal.Byte) .
+  Option.map Ascii.String.introduction (list_from_literal_bytes l).
 
 End from. (* convert.from *)
 
@@ -833,48 +832,48 @@ Qed.
 
 End list. (* conversion.list *)
 
-Module source_bytes. (* conversion.source_bytes *)
+Module literal_bytes. (* conversion.literal_bytes *)
 
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
-(* conversion.source_bytes.prefix *)
+(* conversion.literal_bytes.prefix *)
 Lemma prefix
-  : forall (c : Ascii) (rest : List SourceByte),
-      list_from_source_bytes (Ascii.convert.into.source_bytes c ++ rest)
-      = Option.map (List.Cons c) (list_from_source_bytes rest).
+  : forall (c : Ascii) (rest : List Literal.Byte),
+      list_from_literal_bytes (Ascii.convert.into.literal_bytes c ++ rest)
+      = Option.map (List.Cons c) (list_from_literal_bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl Ascii.convert.into.source_bytes in |- *.
-    let x := SourceByte.convert.from.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
+  - simpl Ascii.convert.into.literal_bytes in |- *.
+    let x := Byte.convert.into.literal_byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
-      : SourceByte.convert.into.byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
-      := SourceByte.conversion.byte.retraction
+      : Byte.convert.from.literal_byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
+      := Byte.conversion.literal_byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
     simpl in |- *.
     leibniz &hx in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl Ascii.convert.into.source_bytes in |- *.
+  - simpl Ascii.convert.into.literal_bytes in |- *.
     let x1 :=
-      SourceByte.convert.from.byte
+      Byte.convert.into.literal_byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
       in |- *.
-    let x2 := SourceByte.convert.from.byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
+    let x2 := Byte.convert.into.literal_byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx1
-      : SourceByte.convert.into.byte &x1
+      : Byte.convert.from.literal_byte &x1
         = Byte.introduction 1 1 0 0 0 0 1 &b6
-      := SourceByte.conversion.byte.retraction
+      := Byte.conversion.literal_byte.section
           (Byte.introduction 1 1 0 0 0 0 1 &b6).
     let proof hx2
-      : SourceByte.convert.into.byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
-      := SourceByte.conversion.byte.retraction
+      : Byte.convert.from.literal_byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
+      := Byte.conversion.literal_byte.section
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.
@@ -885,16 +884,16 @@ Proof.
 Qed.
 
 (* Every string prints as a literal that reads back. *)
-(* conversion.source_bytes.section *)
-Theorem section : forall (s : String), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
+(* conversion.literal_bytes.section *)
+Theorem section : forall (s : String), convert.from.literal_bytes (convert.into.literal_bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
     : forall (cs : List Ascii),
-        list_from_source_bytes
+        list_from_literal_bytes
           (List.fold_right
-            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
             [] cs)
         = Some cs.
   {
@@ -904,11 +903,11 @@ Proof.
       quod idem est.
     - lemma unfolding
         : List.fold_right
-            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
             [] (&c :: &cs')
-          = Ascii.convert.into.source_bytes &c
+          = Ascii.convert.into.literal_bytes &c
             ++ List.fold_right
-                (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
+                (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
                 [] &cs'.
       {
         simpl in |- *.
@@ -916,22 +915,22 @@ Proof.
       }
       leibniz
         &unfolding,
-        (conversion.source_bytes.prefix &c
+        (conversion.literal_bytes.prefix &c
           (List.fold_right
-            (fun (c : Ascii) (bytes : List SourceByte) . Ascii.convert.into.source_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
             [] &cs')),
         &IH
         in |- *.
       simpl in |- *.
       quod idem est.
   }
-  simpl convert.from.source_bytes, convert.into.source_bytes, convert.into.list in |- *.
+  simpl convert.from.literal_bytes, convert.into.literal_bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-End source_bytes. (* conversion.source_bytes *)
+End literal_bytes. (* conversion.literal_bytes *)
 
 End conversion. (* conversion *)
 
@@ -1218,7 +1217,7 @@ Export (notations) Ascii.
 (* A character is written as a string of one character under its key,
  * ["A"%ac], and a closed one prints back so.
  *)
-String Notation Ascii.T Ascii.convert.from.source_bytes Ascii.convert.into.source_bytes
+String Notation Ascii.T Ascii.convert.from.literal_bytes Ascii.convert.into.literal_bytes
   : jw_ascii_scope.
 
 Bind Scope jw_ascii_scope with Ascii.T.
@@ -1231,7 +1230,7 @@ Export (notations) Ascii.String.
 (* A string is written as a string literal under its key, ["abc"%a], and a
  * closed one prints back so.
  *)
-String Notation Ascii.String.T Ascii.String.convert.from.source_bytes Ascii.String.convert.into.source_bytes
+String Notation Ascii.String.T Ascii.String.convert.from.literal_bytes Ascii.String.convert.into.literal_bytes
   : jw_ascii_str_scope.
 
 Bind Scope jw_ascii_str_scope with Ascii.String.T.

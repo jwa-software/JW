@@ -8,7 +8,6 @@ From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Unsigned.U32.
 From JW Require Import Coding.Text.Ascii.
-From JW Require Import Coding.Text.SourceByte.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -18,6 +17,7 @@ From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
+From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
@@ -237,9 +237,9 @@ Definition bytes := fun (c : Utf8) .
   end.
 
 (* The UTF-8 bytes of [c], which are its own bytes. *)
-(* [Utf8 -> List SourceByte] *)
-Definition source_bytes := fun (c : Utf8) .
-  List.map SourceByte.convert.from.byte (convert.into.bytes c).
+(* [Utf8 -> List Literal.Byte] *)
+Definition literal_bytes := fun (c : Utf8) .
+  List.map Byte.convert.into.literal_byte (convert.into.bytes c).
 
 (* [Some a] for U+0000 to U+00FF, the characters [convert.from.ascii] gives, and
  * [None] from U+0100 on.
@@ -253,6 +253,56 @@ Definition ascii := fun (c : Utf8) .
       (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
       _ =>
       Some (Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0))
+  | _ => None
+  end.
+
+(* The decimal digit [c] spells, as the constructor of [Literal.DEC.Unsigned]
+ * that writes it, or [None] when [c] is no decimal digit.
+ *)
+(* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
+Definition dec := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some Literal.DEC.Unsigned.Zero
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some Literal.DEC.Unsigned.One
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some Literal.DEC.Unsigned.Two
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some Literal.DEC.Unsigned.Three
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some Literal.DEC.Unsigned.Four
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some Literal.DEC.Unsigned.Five
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some Literal.DEC.Unsigned.Six
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some Literal.DEC.Unsigned.Seven
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some Literal.DEC.Unsigned.Eight
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some Literal.DEC.Unsigned.Nine
+  | _                                                  => None
+  end.
+
+(* The value of the hexadecimal digit [c], in either case, or [None] when [c]
+ * is no hexadecimal digit.
+ *)
+(* [Utf8 -> Option Bin0] *)
+Definition hex := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 0) _ => Some 0%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 0 1) _ => Some 1%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 0) _ => Some 10%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 0 1 1) _ => Some 11%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 0) _ => Some 100%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 0 1) _ => Some 101%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 0) _ => Some 110%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 0 1 1 1) _ => Some 111%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 0) _ => Some 1000%b0
+  | Utf8.OneByte (Byte.introduction 0 0 1 1 1 0 0 1) _ => Some 1001%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 0 1) _ => Some 1010%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 0) _ => Some 1011%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 0 1 1) _ => Some 1100%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 0) _ => Some 1101%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 0 1) _ => Some 1110%b0
+  | Utf8.OneByte (Byte.introduction 0 1 0 0 0 1 1 0) _ => Some 1111%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 0 1) _ => Some 1010%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some 1011%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 1) _ => Some 1100%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 0) _ => Some 1101%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 0 1) _ => Some 1110%b0
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some 1111%b0
   | _ => None
   end.
 
@@ -274,9 +324,9 @@ Definition bytes := fun (l : List Byte) .
 (* Reads the UTF-8 bytes of a string literal as one character, by
  * [convert.from.bytes].
  *)
-(* [List SourceByte -> Option Utf8] *)
-Definition source_bytes := fun (l : List SourceByte) .
-  convert.from.bytes (List.map SourceByte.convert.into.byte l).
+(* [List Literal.Byte -> Option Utf8] *)
+Definition literal_bytes := fun (l : List Literal.Byte) .
+  convert.from.bytes (List.map Byte.convert.from.literal_byte l).
 
 (* An [Ascii] character read as Latin-1, whose 256 codes are U+0000 to
  * U+00FF: a code below 128 takes one byte, 0xxxxxxx, and one from 128 two,
@@ -392,6 +442,26 @@ Definition is_whitespace := fun (c : Utf8) .
       (less_than_or_equal_to (Utf8.OneByte 0x09%byte I) c)
       (less_than_or_equal_to c (Utf8.OneByte 0x0d%byte I))).
 
+(* [c] is a C0 control, U+0000 to U+001F, the control set of ISO/IEC 6429
+ * below the space.
+ *)
+(* [Utf8 -> Bool] *)
+Definition is_c0_control := fun (c : Utf8) .
+  match c with
+  | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
+  | _                                                  => false
+  end.
+
+(* [c] is the one code unit [b]: a character of one byte, that byte. A
+ * character of more bytes is told apart by its constructor alone.
+ *)
+(* [Utf8 -> Byte -> Bool] *)
+Definition is_code_unit := fun (c : Utf8) (b : Byte) .
+  match c with
+  | Utf8.OneByte x _ => Byte.equal_to x b
+  | _                => false
+  end.
+
 (* A character up to U+00FF turned upper case by [Ascii.to_upper], which
  * changes the ASCII lower case letters alone; any other character unchanged.
  *)
@@ -493,19 +563,19 @@ Qed.
 
 End bytes. (* conversion.bytes *)
 
-Module source_bytes. (* conversion.source_bytes *)
+Module literal_bytes. (* conversion.literal_bytes *)
 
 (* Every character prints as a literal that reads back. *)
-(* conversion.source_bytes.section *)
-Theorem section : forall (c : Utf8), convert.from.source_bytes (convert.into.source_bytes c) = Some c.
+(* conversion.literal_bytes.section *)
+Theorem section : forall (c : Utf8), convert.from.literal_bytes (convert.into.literal_bytes c) = Some c.
 Proof.
   intros c.
-  simpl convert.from.source_bytes, convert.into.source_bytes in |- *.
-  leibniz (SourceByte.conversion.bytes.retraction (convert.into.bytes &c)) in |- *.
+  simpl convert.from.literal_bytes, convert.into.literal_bytes in |- *.
+  leibniz (Byte.conversion.literal_bytes.section (convert.into.bytes &c)) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
 
-End source_bytes. (* conversion.source_bytes *)
+End literal_bytes. (* conversion.literal_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
@@ -1273,8 +1343,8 @@ End lowercasing. (* lowercasing *)
 
 Local Close Scope jw_utf8_scope.
 
-(* [Utf8.String.decimal] below writes its digits as character literals. *)
-String Notation T convert.from.source_bytes convert.into.source_bytes
+(* [Utf8.String.convert.from.dec] below writes its digits as character literals. *)
+String Notation T convert.from.literal_bytes convert.into.literal_bytes
   : jw_utf8_scope.
 
 Module String. (* Utf8.String *)
@@ -1360,9 +1430,9 @@ Definition bytes := fun (s : String) .
   List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
 
 (* The UTF-8 bytes of [s], which are its own bytes. *)
-(* [String -> List SourceByte] *)
-Definition source_bytes := fun (s : String) .
-  List.map SourceByte.convert.from.byte (convert.into.bytes s).
+(* [String -> List Literal.Byte] *)
+Definition literal_bytes := fun (s : String) .
+  List.map Byte.convert.into.literal_byte (convert.into.bytes s).
 
 (* [Some] of the same characters as an [Ascii.String] when each is U+0000 to
  * U+00FF, [None] otherwise.
@@ -1383,9 +1453,9 @@ Definition bytes := fun (l : List Byte) .
   Option.map Utf8.String.introduction (list_from_bytes l).
 
 (* Reads the UTF-8 bytes of a string literal, by [convert.from.bytes]. *)
-(* [List SourceByte -> Option String] *)
-Definition source_bytes := fun (l : List SourceByte) .
-  convert.from.bytes (List.map SourceByte.convert.into.byte l).
+(* [List Literal.Byte -> Option String] *)
+Definition literal_bytes := fun (l : List Literal.Byte) .
+  convert.from.bytes (List.map Byte.convert.from.literal_byte l).
 
 (* Every character of [s] by [Utf8.convert.from.ascii], read as Latin-1. *)
 (* [Ascii.String -> String] *)
@@ -1394,7 +1464,7 @@ Definition ascii_string := fun (s : Ascii.String) .
 
 (* The digits as the characters [0] to [9], the most significant first. *)
 (* [Literal.DEC.Unsigned -> String] *)
-Definition decimal := fun (d : Literal.DEC.Unsigned) .
+Definition dec := fun (d : Literal.DEC.Unsigned) .
   Utf8.String.introduction
     ((fix go (d : Literal.DEC.Unsigned) : List Utf8 :=
         match d with
@@ -1713,19 +1783,19 @@ Qed.
 
 End bytes. (* conversion.bytes *)
 
-Module source_bytes. (* conversion.source_bytes *)
+Module literal_bytes. (* conversion.literal_bytes *)
 
 (* Every string prints as a literal that reads back. *)
-(* conversion.source_bytes.section *)
-Theorem section : forall (s : String), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
+(* conversion.literal_bytes.section *)
+Theorem section : forall (s : String), convert.from.literal_bytes (convert.into.literal_bytes s) = Some s.
 Proof.
   intros s.
-  simpl convert.from.source_bytes, convert.into.source_bytes in |- *.
-  leibniz (SourceByte.conversion.bytes.retraction (convert.into.bytes &s)) in |- *.
+  simpl convert.from.literal_bytes, convert.into.literal_bytes in |- *.
+  leibniz (Byte.conversion.literal_bytes.section (convert.into.bytes &s)) in |- *.
   ipso (conversion.bytes.section &s).
 Qed.
 
-End source_bytes. (* conversion.source_bytes *)
+End literal_bytes. (* conversion.literal_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
@@ -2109,7 +2179,7 @@ Export (notations) Utf8.
 (* A character is written as a string of one character under its key,
  * ["A"%utf8c], and a closed one prints back so.
  *)
-String Notation Utf8.T Utf8.convert.from.source_bytes Utf8.convert.into.source_bytes
+String Notation Utf8.T Utf8.convert.from.literal_bytes Utf8.convert.into.literal_bytes
   : jw_utf8_scope.
 
 Bind Scope jw_utf8_scope with Utf8.T.
@@ -2122,7 +2192,7 @@ Export (notations) Utf8.String.
 (* A string is written as a string literal under its key, ["abc"%utf8], and a
  * closed one prints back so.
  *)
-String Notation Utf8.String.T Utf8.String.convert.from.source_bytes Utf8.String.convert.into.source_bytes
+String Notation Utf8.String.T Utf8.String.convert.from.literal_bytes Utf8.String.convert.into.literal_bytes
   : jw_utf8_str_scope.
 
 Bind Scope jw_utf8_str_scope with Utf8.String.T.

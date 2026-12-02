@@ -319,48 +319,48 @@ Definition select_digit :=
  * digit passes its own carry up.
  *)
 (* [Bool -> Literal.DEC.Unsigned -> Product Bool Literal.DEC.Unsigned] *)
-Fixpoint double_decimal (carry : Bool) (d : Literal.DEC.Unsigned)
+Fixpoint double_dec (carry : Bool) (d : Literal.DEC.Unsigned)
   : Product Bool Literal.DEC.Unsigned :=
   match d with
   | Literal.DEC.Unsigned.End      => (carry, Literal.DEC.Unsigned.End)
   | Literal.DEC.Unsigned.Zero d'  =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (false,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
   | Literal.DEC.Unsigned.One d'   =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (false,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
   | Literal.DEC.Unsigned.Two d'   =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (false,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
   | Literal.DEC.Unsigned.Three d' =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (false,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
   | Literal.DEC.Unsigned.Four d'  =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (false,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
   | Literal.DEC.Unsigned.Five d'  =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (true,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
   | Literal.DEC.Unsigned.Six d'   =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (true,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
   | Literal.DEC.Unsigned.Seven d' =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (true,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
   | Literal.DEC.Unsigned.Eight d' =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (true,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
   | Literal.DEC.Unsigned.Nine d'  =>
-      let r := double_decimal carry d' in
+      let r := double_dec carry d' in
       (true,
         select_digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
   end%prod.
@@ -386,19 +386,19 @@ Definition numeral := fun (b : Bin) .
  * bit doubles the digits so far and adds itself, so no division is needed.
  *)
 (* [Bin -> Literal.DEC.Unsigned] *)
-Fixpoint decimal (b : Bin) : Literal.DEC.Unsigned :=
+Fixpoint dec (b : Bin) : Literal.DEC.Unsigned :=
   let grow := fun (r : Product Bool Literal.DEC.Unsigned) .
     (select_digit (pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
       Literal.DEC.Unsigned.One (pi_2 r))%prod in
   match b with
   | One   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
-  | b0 b' => grow (double_decimal false (decimal b'))
-  | b1 b' => grow (double_decimal true (decimal b'))
+  | b0 b' => grow (double_dec false (dec b'))
+  | b1 b' => grow (double_dec true (dec b'))
   end.
 
 (* [Bin -> Literal.Unsigned] *)
-Definition decimal_numeral := fun (b : Bin) .
-  Literal.Unsigned.DEC (convert.into.decimal b).
+Definition dec_numeral := fun (b : Bin) .
+  Literal.Unsigned.DEC (convert.into.dec b).
 
 (* The conversions to and from [Nat], used to state the laws:
  * [convert.into.nat] is unary, so it is for proofs, not for computing.
@@ -447,39 +447,39 @@ Definition numeral := fun (u : Literal.Unsigned) .
  * constructors.
  *)
 (* [Bin -> Literal.DEC.Unsigned -> Bin] *)
-Fixpoint decimal (acc : Bin) (d : Literal.DEC.Unsigned) : Bin :=
+Fixpoint dec (acc : Bin) (d : Literal.DEC.Unsigned) : Bin :=
   let ten := b0 (b1 (b0 One)) in
   match d with
   | Literal.DEC.Unsigned.End      => acc
-  | Literal.DEC.Unsigned.Zero d'  => decimal (acc * ten) d'
-  | Literal.DEC.Unsigned.One d'   => decimal (acc * ten + One) d'
-  | Literal.DEC.Unsigned.Two d'   => decimal (acc * ten + b0 One) d'
-  | Literal.DEC.Unsigned.Three d' => decimal (acc * ten + b1 One) d'
-  | Literal.DEC.Unsigned.Four d'  => decimal (acc * ten + b0 (b0 One)) d'
-  | Literal.DEC.Unsigned.Five d'  => decimal (acc * ten + b1 (b0 One)) d'
-  | Literal.DEC.Unsigned.Six d'   => decimal (acc * ten + b0 (b1 One)) d'
-  | Literal.DEC.Unsigned.Seven d' => decimal (acc * ten + b1 (b1 One)) d'
-  | Literal.DEC.Unsigned.Eight d' => decimal (acc * ten + b0 (b0 (b0 One))) d'
-  | Literal.DEC.Unsigned.Nine d'  => decimal (acc * ten + b1 (b0 (b0 One))) d'
+  | Literal.DEC.Unsigned.Zero d'  => dec (acc * ten) d'
+  | Literal.DEC.Unsigned.One d'   => dec (acc * ten + One) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (acc * ten + b0 One) d'
+  | Literal.DEC.Unsigned.Three d' => dec (acc * ten + b1 One) d'
+  | Literal.DEC.Unsigned.Four d'  => dec (acc * ten + b0 (b0 One)) d'
+  | Literal.DEC.Unsigned.Five d'  => dec (acc * ten + b1 (b0 One)) d'
+  | Literal.DEC.Unsigned.Six d'   => dec (acc * ten + b0 (b1 One)) d'
+  | Literal.DEC.Unsigned.Seven d' => dec (acc * ten + b1 (b1 One)) d'
+  | Literal.DEC.Unsigned.Eight d' => dec (acc * ten + b0 (b0 (b0 One))) d'
+  | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + b1 (b0 (b0 One))) d'
   end.
 
 (* The number a literal's digits spell in decimal. A [Bin] is never 0, so
  * a literal opening with 0 is refused.
  *)
 (* [Literal.Unsigned -> Option Bin] *)
-Definition decimal_numeral := fun (u : Literal.Unsigned) .
+Definition dec_numeral := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
-      | Literal.DEC.Unsigned.One d'   => Some (convert.from.decimal One d')
-      | Literal.DEC.Unsigned.Two d'   => Some (convert.from.decimal (b0 One) d')
-      | Literal.DEC.Unsigned.Three d' => Some (convert.from.decimal (b1 One) d')
-      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.decimal (b0 (b0 One)) d')
-      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.decimal (b1 (b0 One)) d')
-      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.decimal (b0 (b1 One)) d')
-      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.decimal (b1 (b1 One)) d')
-      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.decimal (b0 (b0 (b0 One))) d')
-      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.decimal (b1 (b0 (b0 One))) d')
+      | Literal.DEC.Unsigned.One d'   => Some (convert.from.dec One d')
+      | Literal.DEC.Unsigned.Two d'   => Some (convert.from.dec (b0 One) d')
+      | Literal.DEC.Unsigned.Three d' => Some (convert.from.dec (b1 One) d')
+      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.dec (b0 (b0 One)) d')
+      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.dec (b1 (b0 One)) d')
+      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.dec (b0 (b1 One)) d')
+      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.dec (b1 (b1 One)) d')
+      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.dec (b0 (b0 (b0 One))) d')
+      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.dec (b1 (b0 (b0 One))) d')
       | _                               => None
       end
   | Literal.Unsigned.HEX _ => None
@@ -1586,18 +1586,18 @@ End maximum. (* comparison.maximum *)
 
 End comparison. (* comparison *)
 
-Module decimal. (* decimal *)
+Module dec. (* dec *)
 
-Module leading. (* decimal.leading *)
+Module leading. (* dec.leading *)
 
 (* The digits of a [Bin] open with a digit from 1 to 9: there is a first
  * digit, since [b] is not 0, and doubling keeps it from being 0, as a carry
  * out of it becomes a new first digit 1.
  *)
-(* decimal.leading.positivity *)
+(* dec.leading.positivity *)
 Theorem positivity
   : forall (b : Bin),
-      match convert.into.decimal b with
+      match convert.into.dec b with
       | Literal.DEC.Unsigned.End    => Falsum
       | Literal.DEC.Unsigned.Zero _ => Falsum
       | _                             => Verum
@@ -1608,16 +1608,16 @@ Proof.
   - simpl in |- *.
     ipso I.
   - simpl in |- *.
-    match (convert.into.decimal &b') with | | d | d | d | d | d | d | d | d | d | d end.
+    match (convert.into.dec &b') with | | d | d | d | d | d | d | d | d | d | d end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl in |- *. match (double_decimal false &d) with | o e end.
+    + simpl in |- *. match (double_dec false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double_decimal false &d) with | o e end.
+    + simpl in |- *. match (double_dec false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double_decimal false &d) with | o e end.
+    + simpl in |- *. match (double_dec false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double_decimal false &d) with | o e end.
+    + simpl in |- *. match (double_dec false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
     + simpl in |- *.
       ipso I.
@@ -1630,16 +1630,16 @@ Proof.
     + simpl in |- *.
       ipso I.
   - simpl in |- *.
-    match (convert.into.decimal &b') with | | d | d | d | d | d | d | d | d | d | d end.
+    match (convert.into.dec &b') with | | d | d | d | d | d | d | d | d | d | d end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl in |- *. match (double_decimal true &d) with | o e end.
+    + simpl in |- *. match (double_dec true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double_decimal true &d) with | o e end.
+    + simpl in |- *. match (double_dec true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double_decimal true &d) with | o e end.
+    + simpl in |- *. match (double_dec true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (double_decimal true &d) with | o e end.
+    + simpl in |- *. match (double_dec true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
     + simpl in |- *.
       ipso I.
@@ -1653,9 +1653,9 @@ Proof.
       ipso I.
 Qed.
 
-End leading. (* decimal.leading *)
+End leading. (* dec.leading *)
 
-End decimal. (* decimal *)
+End dec. (* dec *)
 
 End Bin. (* Bin *)
 
@@ -1672,7 +1672,7 @@ Export (notations) Bin.
  *)
 Number Notation Bin.T Bin.convert.from.numeral Bin.convert.into.numeral
   : jw_bin_scope.
-Number Notation Bin.T Bin.convert.from.decimal_numeral Bin.convert.into.decimal_numeral
+Number Notation Bin.T Bin.convert.from.dec_numeral Bin.convert.into.dec_numeral
   : jw_bin_decimal_scope.
 Number Notation Bin.T Bin.convert.from.numeral Bin.convert.into.numeral
   : jw_bin_scope.

@@ -332,6 +332,18 @@ Fixpoint drop {A : Type} (n : Nat0) (l : List A) : List A :=
       end
   end.
 
+(* [l] from its first element [p] answers [false] on. *)
+(* [forall {A : Type}, (A -> Bool) -> List A -> List A] *)
+Fixpoint drop_while {A : Type} (p : A -> Bool) (l : List A) : List A :=
+  match l with
+  | []      => []
+  | a :: l' =>
+      match p a with
+      | true  => drop_while p l'
+      | false => l
+      end
+  end.
+
 (* [forall {A : Type}, Nat0 -> List A -> List A * List A] *)
 Definition split_at := fun {A : Type} (n : Nat0) (l : List A) .
   (take n l, drop n l).
@@ -2761,6 +2773,33 @@ Proof.
   intros A l.
   match l with | | a l' end; simpl in |- *; quod idem est.
 Qed.
+
+Module while. (* dropping.while *)
+
+(* What [drop_while p] leaves of [l] is a suffix of [l]. *)
+(* dropping.while.suffix *)
+Theorem suffix
+  : forall {A : Type} (p : A -> Bool) (l : List A),
+      forsome (q : List A), l = q ++ drop_while p l.
+Proof.
+  intros A p l.
+  match &l with | | a l' by IH end per List.induction.
+  - exists [].
+    simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (&p &a) with | | end.
+    + match &IH with | introduction q e end.
+      exists (&a :: &q).
+      simpl in |- *.
+      leibniz <- &e in |- *.
+      quod idem est.
+    + exists [].
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+End while. (* dropping.while *)
 
 End dropping. (* dropping *)
 

@@ -177,7 +177,7 @@ Definition append_digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
 
 (* The value of the leading digit of [d], [None] for 0 and for no digit. *)
 (* [Literal.DEC.Unsigned -> Option Nat] *)
-Definition decimal_value := fun (d : Literal.DEC.Unsigned) .
+Definition dec_value := fun (d : Literal.DEC.Unsigned) .
   match d with
   | Literal.DEC.Unsigned.End     => None
   | Literal.DEC.Unsigned.Zero _  => None
@@ -194,7 +194,7 @@ Definition decimal_value := fun (d : Literal.DEC.Unsigned) .
 
 (* The value of the leading digit of [h], [None] for 0 and for no digit. *)
 (* [Literal.HEX.Unsigned -> Option Nat] *)
-Definition hexadecimal_value := fun (h : Literal.HEX.Unsigned) .
+Definition hex_value := fun (h : Literal.HEX.Unsigned) .
   match h with
   | Literal.HEX.Unsigned.End        => None
   | Literal.HEX.Unsigned.Zero _     => None
@@ -311,58 +311,58 @@ Module from. (* convert.from *)
 
 (* [acc] with the decimal digits [d] appended, most significant first. *)
 (* [Option Nat -> Literal.DEC.Unsigned -> Option Nat] *)
-Fixpoint decimal (acc : Option Nat) (d : Literal.DEC.Unsigned) : Option Nat :=
+Fixpoint dec (acc : Option Nat) (d : Literal.DEC.Unsigned) : Option Nat :=
   match d with
   | Literal.DEC.Unsigned.End      => acc
-  | Literal.DEC.Unsigned.Zero d'  => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.One d'   => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Two d'   => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Three d' => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Four d'  => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Five d'  => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Six d'   => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Seven d' => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Eight d' => decimal (append_digit ten acc (decimal_value d)) d'
-  | Literal.DEC.Unsigned.Nine d'  => decimal (append_digit ten acc (decimal_value d)) d'
+  | Literal.DEC.Unsigned.Zero d'  => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.One d'   => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Three d' => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Four d'  => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Five d'  => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Six d'   => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Seven d' => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Eight d' => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Nine d'  => dec (append_digit ten acc (dec_value d)) d'
   end.
 
 (* [n] with the hexadecimal digits [h] appended, most significant first. *)
 (* [Option Nat -> Literal.HEX.Unsigned -> Option Nat] *)
-Fixpoint hexadecimal (n : Option Nat) (h : Literal.HEX.Unsigned) : Option Nat :=
+Fixpoint hex (n : Option Nat) (h : Literal.HEX.Unsigned) : Option Nat :=
   match h with
   | Literal.HEX.Unsigned.End         => n
   | Literal.HEX.Unsigned.Zero h'     =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hexadecimal (append_digit sixteen n (hexadecimal_value h)) h'
+      hex (append_digit sixteen n (hex_value h)) h'
   end.
 
 (* The number a literal spells, in decimal or hexadecimal; [None] for 0,
@@ -371,8 +371,8 @@ Fixpoint hexadecimal (n : Option Nat) (h : Literal.HEX.Unsigned) : Option Nat :=
 (* [Literal.Unsigned -> Option Nat] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Literal.Unsigned.DEC d     => convert.from.decimal None d
-  | Literal.Unsigned.HEX h => convert.from.hexadecimal None h
+  | Literal.Unsigned.DEC d     => convert.from.dec None d
+  | Literal.Unsigned.HEX h => convert.from.hex None h
   end.
 
 End from. (* convert.from *)

@@ -480,15 +480,15 @@ Definition numeral := fun (n : Bin0) .
 
 (* [n] in decimal digits, the most significant first. *)
 (* [Bin0 -> Literal.DEC.Unsigned] *)
-Definition decimal := fun (n : Bin0) .
+Definition dec := fun (n : Bin0) .
   match n with
   | 0   => Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End
-  | + p => Bin.convert.into.decimal p
+  | + p => Bin.convert.into.dec p
   end.
 
 (* [Bin0 -> Literal.Unsigned] *)
-Definition decimal_numeral := fun (n : Bin0) .
-  Literal.Unsigned.DEC (convert.into.decimal n).
+Definition dec_numeral := fun (n : Bin0) .
+  Literal.Unsigned.DEC (convert.into.dec n).
 
 (* The conversions to and from [Nat0], used to state the laws: they
  * go through [Nat], which is unary, so they are for proofs, not for
@@ -528,77 +528,77 @@ Definition numeral := fun (u : Literal.Unsigned) .
 
 (* [acc] with the decimal digits [d] appended, the most significant first,
  * each step [acc * 1010 + d] in binary digits:
- * [convert.from.decimal 0 (One (Two (Three End)))] is [1111011], the
+ * [convert.from.dec 0 (One (Two (Three End)))] is [1111011], the
  * decimal 123.
  *)
 (* [Bin0 -> Literal.DEC.Unsigned -> Bin0] *)
-Fixpoint decimal (acc : Bin0) (d : Literal.DEC.Unsigned) : Bin0 :=
+Fixpoint dec (acc : Bin0) (d : Literal.DEC.Unsigned) : Bin0 :=
   match d with
   | Literal.DEC.Unsigned.End      => acc
-  | Literal.DEC.Unsigned.Zero d'  => decimal (acc * (+ 1010%b)) d'
-  | Literal.DEC.Unsigned.One d'   => decimal (acc * (+ 1010%b) + (+ 1%b)) d'
-  | Literal.DEC.Unsigned.Two d'   => decimal (acc * (+ 1010%b) + (+ 10%b)) d'
-  | Literal.DEC.Unsigned.Three d' => decimal (acc * (+ 1010%b) + (+ 11%b)) d'
+  | Literal.DEC.Unsigned.Zero d'  => dec (acc * (+ 1010%b)) d'
+  | Literal.DEC.Unsigned.One d'   => dec (acc * (+ 1010%b) + (+ 1%b)) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (acc * (+ 1010%b) + (+ 10%b)) d'
+  | Literal.DEC.Unsigned.Three d' => dec (acc * (+ 1010%b) + (+ 11%b)) d'
   | Literal.DEC.Unsigned.Four d'  =>
-      decimal (acc * (+ 1010%b) + (+ 100%b)) d'
+      dec (acc * (+ 1010%b) + (+ 100%b)) d'
   | Literal.DEC.Unsigned.Five d'  =>
-      decimal (acc * (+ 1010%b) + (+ 101%b)) d'
+      dec (acc * (+ 1010%b) + (+ 101%b)) d'
   | Literal.DEC.Unsigned.Six d'   =>
-      decimal (acc * (+ 1010%b) + (+ 110%b)) d'
+      dec (acc * (+ 1010%b) + (+ 110%b)) d'
   | Literal.DEC.Unsigned.Seven d' =>
-      decimal (acc * (+ 1010%b) + (+ 111%b)) d'
+      dec (acc * (+ 1010%b) + (+ 111%b)) d'
   | Literal.DEC.Unsigned.Eight d' =>
-      decimal (acc * (+ 1010%b) + (+ 1000%b)) d'
+      dec (acc * (+ 1010%b) + (+ 1000%b)) d'
   | Literal.DEC.Unsigned.Nine d'  =>
-      decimal (acc * (+ 1010%b) + (+ 1001%b)) d'
+      dec (acc * (+ 1010%b) + (+ 1001%b)) d'
   end.
 
 (* [n] with the hexadecimal digits [h] appended, the most significant first,
  * each step [n * 10000 + h] in binary digits.
  *)
 (* [Bin0 -> Literal.HEX.Unsigned -> Bin0] *)
-Fixpoint hexadecimal (n : Bin0) (h : Literal.HEX.Unsigned) : Bin0 :=
+Fixpoint hex (n : Bin0) (h : Literal.HEX.Unsigned) : Bin0 :=
   match h with
   | Literal.HEX.Unsigned.End         => n
   | Literal.HEX.Unsigned.Zero h'     =>
-      hexadecimal (n * (+ 10000%b)) h'
+      hex (n * (+ 10000%b)) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hexadecimal (n * (+ 10000%b) + (+ 1%b)) h'
+      hex (n * (+ 10000%b) + (+ 1%b)) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hexadecimal (n * (+ 10000%b) + (+ 10%b)) h'
+      hex (n * (+ 10000%b) + (+ 10%b)) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hexadecimal (n * (+ 10000%b) + (+ 11%b)) h'
+      hex (n * (+ 10000%b) + (+ 11%b)) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hexadecimal (n * (+ 10000%b) + (+ 100%b)) h'
+      hex (n * (+ 10000%b) + (+ 100%b)) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hexadecimal (n * (+ 10000%b) + (+ 101%b)) h'
+      hex (n * (+ 10000%b) + (+ 101%b)) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hexadecimal (n * (+ 10000%b) + (+ 110%b)) h'
+      hex (n * (+ 10000%b) + (+ 110%b)) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hexadecimal (n * (+ 10000%b) + (+ 111%b)) h'
+      hex (n * (+ 10000%b) + (+ 111%b)) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hexadecimal (n * (+ 10000%b) + (+ 1000%b)) h'
+      hex (n * (+ 10000%b) + (+ 1000%b)) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hexadecimal (n * (+ 10000%b) + (+ 1001%b)) h'
+      hex (n * (+ 10000%b) + (+ 1001%b)) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hexadecimal (n * (+ 10000%b) + (+ 1010%b)) h'
+      hex (n * (+ 10000%b) + (+ 1010%b)) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hexadecimal (n * (+ 10000%b) + (+ 1011%b)) h'
+      hex (n * (+ 10000%b) + (+ 1011%b)) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hexadecimal (n * (+ 10000%b) + (+ 1100%b)) h'
+      hex (n * (+ 10000%b) + (+ 1100%b)) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hexadecimal (n * (+ 10000%b) + (+ 1101%b)) h'
+      hex (n * (+ 10000%b) + (+ 1101%b)) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hexadecimal (n * (+ 10000%b) + (+ 1110%b)) h'
+      hex (n * (+ 10000%b) + (+ 1110%b)) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hexadecimal (n * (+ 10000%b) + (+ 1111%b)) h'
+      hex (n * (+ 10000%b) + (+ 1111%b)) h'
   end.
 
 (* The number a literal's digits spell in decimal. *)
 (* [Literal.Unsigned -> Option Bin0] *)
-Definition decimal_numeral := fun (u : Literal.Unsigned) .
+Definition dec_numeral := fun (u : Literal.Unsigned) .
   match u with
-  | Literal.Unsigned.DEC d     => Some (convert.from.decimal 0 d)
+  | Literal.Unsigned.DEC d     => Some (convert.from.dec 0 d)
   | Literal.Unsigned.HEX _ => None
   end.
 
@@ -3699,15 +3699,15 @@ Qed.
 
 End bit. (* bit *)
 
-Module decimal. (* decimal *)
+Module dec. (* dec *)
 
-(* The step of [Bin.double_decimal] at one digit, in four shapes, since
- * [convert.from.decimal] adds no term for a digit 0: [u] and [o] are the
+(* The step of [Bin.double_dec] at one digit, in four shapes, since
+ * [convert.from.dec] adds no term for a digit 0: [u] and [o] are the
  * carries out and in, [k] the digit read and [v] the digit written.
  *)
-Module step. (* decimal.step *)
+Module step. (* dec.step *)
 
-(* decimal.step.both *)
+(* dec.step.both *)
 Lemma both
   : forall (a : Bin0) (u : Bin0) (v : Bin0) (k : Bin0) (o : Bin0),
       u * (+ 1010%b) + v = k * (+ 10%b) + o ->
@@ -3730,7 +3730,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* decimal.step.read *)
+(* dec.step.read *)
 Lemma read
   : forall (a : Bin0) (u : Bin0) (k : Bin0) (o : Bin0),
       u * (+ 1010%b) = k * (+ 10%b) + o ->
@@ -3752,7 +3752,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* decimal.step.written *)
+(* dec.step.written *)
 Lemma written
   : forall (a : Bin0) (u : Bin0) (v : Bin0) (o : Bin0),
       u * (+ 1010%b) + v = o ->
@@ -3771,7 +3771,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* decimal.step.neither *)
+(* dec.step.neither *)
 Lemma neither
   : forall (a : Bin0) (u : Bin0) (o : Bin0),
       u * (+ 1010%b) = o ->
@@ -3789,22 +3789,22 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-End step. (* decimal.step *)
+End step. (* dec.step *)
 
-(* [Bin.double_decimal c d] read after the digits [a] stands for is twice [d]
+(* [Bin.double_dec c d] read after the digits [a] stands for is twice [d]
  * read after them, plus [c]: the carry it returns goes in front.
  *)
-(* decimal.doubling *)
+(* dec.doubling *)
 Lemma doubling
   : forall (c : Bool) (d : Literal.DEC.Unsigned) (a : Bin0),
-      convert.from.decimal
+      convert.from.dec
         (a * (+ 10%b)
-          + match Product.first (Bin.double_decimal c d) with
+          + match Product.first (Bin.double_dec c d) with
             | true  => (+ 1%b)
             | false => 0
             end)
-        (Product.second (Bin.double_decimal c d))
-      = convert.from.decimal a d * (+ 10%b) + match c with | true => (+ 1%b) | false => 0 end.
+        (Product.second (Bin.double_dec c d))
+      = convert.from.dec a d * (+ 10%b) + match c with | true => (+ 1%b) | false => 0 end.
 Proof.
   intros c d.
   match &d with
@@ -3816,139 +3816,139 @@ Proof.
     quod idem est.
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.written a 0 (+ 1%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.written a 0 (+ 1%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.neither a 0 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.neither a 0 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 11%b) (+ 1%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 11%b) (+ 1%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 10%b) (+ 1%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 10%b) (+ 1%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 10%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 101%b) (+ 10%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 101%b) (+ 10%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 10%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 100%b) (+ 10%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 100%b) (+ 10%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 11%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 111%b) (+ 11%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 111%b) (+ 11%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 11%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 110%b) (+ 11%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 110%b) (+ 11%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 100%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 1001%b) (+ 100%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 1001%b) (+ 100%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 100%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a 0 (+ 1000%b) (+ 100%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a 0 (+ 1000%b) (+ 100%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 101%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 1%b) (+ 101%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 1%b) (+ 101%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 101%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.read a (+ 1%b) (+ 101%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.read a (+ 1%b) (+ 101%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 110%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 11%b) (+ 110%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 11%b) (+ 110%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 110%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 10%b) (+ 110%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 10%b) (+ 110%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 111%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 101%b) (+ 111%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 101%b) (+ 111%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 111%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 100%b) (+ 111%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 100%b) (+ 111%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1000%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 111%b) (+ 1000%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 111%b) (+ 1000%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1000%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 110%b) (+ 1000%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 110%b) (+ 1000%b) 0 (Identity.reflexivity _))).
   - intro a.
     simpl in |- *.
-    match (Bin.double_decimal &c &d') with | o e end.
+    match (Bin.double_dec &c &d') with | o e end.
     simpl in &IH |- *.
     match &o with | | end; simpl in |- *.
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1001%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 1001%b) (+ 1001%b) (+ 1%b) (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 1001%b) (+ 1001%b) (+ 1%b) (Identity.reflexivity _))).
     + leibniz <- (&IH (a * (+ 1010%b) + (+ 1001%b))) in |- *.
       ipso
-        (congru (fun (n : Bin0) . convert.from.decimal n &e),
-          (decimal.step.both a (+ 1%b) (+ 1000%b) (+ 1001%b) 0 (Identity.reflexivity _))).
+        (congru (fun (n : Bin0) . convert.from.dec n &e),
+          (dec.step.both a (+ 1%b) (+ 1000%b) (+ 1001%b) 0 (Identity.reflexivity _))).
 Qed.
 
-(* Reading back the digits [convert.into.decimal] writes gives the number. *)
-(* decimal.section *)
-Theorem section : forall (n : Bin0), convert.from.decimal 0 (convert.into.decimal n) = n.
+(* Reading back the digits [convert.into.dec] writes gives the number. *)
+(* dec.section *)
+Theorem section : forall (n : Bin0), convert.from.dec 0 (convert.into.dec n) = n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -3958,8 +3958,8 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + simpl in &IH |- *.
-      let proof twice := decimal.doubling false (Bin.convert.into.decimal &p') 0.
-      match (Bin.double_decimal false (Bin.convert.into.decimal &p')) with | o e end.
+      let proof twice := dec.doubling false (Bin.convert.into.dec &p') 0.
+      match (Bin.double_dec false (Bin.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
       * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
@@ -3969,8 +3969,8 @@ Proof.
         simpl in |- *.
         quod idem est.
     + simpl in &IH |- *.
-      let proof twice := decimal.doubling true (Bin.convert.into.decimal &p') 0.
-      match (Bin.double_decimal true (Bin.convert.into.decimal &p')) with | o e end.
+      let proof twice := dec.doubling true (Bin.convert.into.dec &p') 0.
+      match (Bin.double_dec true (Bin.convert.into.dec &p')) with | o e end.
       leibniz &IH in &twice.
       match &o with | | end; simpl in &twice |- *.
       * leibniz &twice, (Bin.multiplication.commutativity &p' 10%b) in |- *.
@@ -3979,7 +3979,7 @@ Proof.
         ipso (Identity.reflexivity (Positive (Bin.b1 &p'))).
 Qed.
 
-End decimal. (* decimal *)
+End dec. (* dec *)
 
 End Bin0. (* Bin0 *)
 
@@ -3996,7 +3996,7 @@ Export (notations) Bin0.
  *)
 Number Notation Bin0.T Bin0.convert.from.numeral Bin0.convert.into.numeral
   : jw_bin0_scope.
-Number Notation Bin0.T Bin0.convert.from.decimal_numeral Bin0.convert.into.decimal_numeral
+Number Notation Bin0.T Bin0.convert.from.dec_numeral Bin0.convert.into.dec_numeral
   : jw_bin0_decimal_scope.
 Number Notation Bin0.T Bin0.convert.from.numeral Bin0.convert.into.numeral
   : jw_bin0_scope.
