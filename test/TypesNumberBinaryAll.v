@@ -156,7 +156,7 @@ Definition types_number_binary_all_delivers_large_gcd_computes
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_comparison
-  : Bin.compare (Bin.b1 Bin.One) (Bin.b0 Bin.One) = Comparison.Greater
+  : Bin.compare (Bin.Unity :: 1)%b (Bin.Unity :: 0)%b = Comparison.Greater
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_signed_bin_comparison
@@ -164,7 +164,7 @@ Definition types_number_binary_all_delivers_signed_bin_comparison
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_maximum_computes
-  : Bin.max (Bin.b1 Bin.One) (Bin.b0 Bin.One) = Bin.b1 Bin.One
+  : Bin.max (Bin.Unity :: 1)%b (Bin.Unity :: 0)%b = (Bin.Unity :: 1)%b
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_signed_bin_maximum_computes
@@ -311,11 +311,11 @@ Definition types_number_binary_all_delivers_division_characterization
  *)
 Definition types_number_binary_all_delivers_bool
   : Bool
-  := Bin.equal_to Bin.One Bin.One.
+  := Bin.equal_to Bin.Unity Bin.Unity.
 
 Definition types_number_binary_all_delivers_option
   : Option Bin
-  := Bin.sub (Bin.b0 Bin.One) Bin.One.
+  := Bin.sub (Bin.Unity :: 0)%b Bin.Unity.
 
 Definition types_number_binary_all_delivers_product
   : Product Bin0 Bin0
@@ -323,7 +323,7 @@ Definition types_number_binary_all_delivers_product
 
 Definition types_number_binary_all_delivers_nat
   : Nat
-  := Bin.convert.into.nat Bin.One.
+  := Bin.convert.into.nat Bin.Unity.
 
 Definition types_number_binary_all_delivers_nat0
   : Nat0

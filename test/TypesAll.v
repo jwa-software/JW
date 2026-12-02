@@ -890,7 +890,7 @@ Definition types_all_delivers_power_b_specialization
   := Power.b.specialization.
 
 Definition types_all_delivers_power_b0_specialization
-  : forall (m : Bin0) (k : Bin0), Power.b0 Bin0.mul (Bin0.Positive Bin.One) k m = Bin0.power m k
+  : forall (m : Bin0) (k : Bin0), Power.b0 Bin0.mul (Bin0.Positive Bin.Unity) k m = Bin0.power m k
   := Power.b0.specialization.
 
 Definition types_all_delivers_power_n0_support
@@ -910,7 +910,7 @@ Definition types_all_delivers_power_b0_idempotence
 Definition types_all_delivers_power_b0_support
   : forall (x : Bool) (a : Bin0),
       Power.b0 Bool.or false a x
-      = Power.b0 Bool.or false (Support.indicator Bin0.Zero (Bin0.Positive Bin.One) a) x
+      = Power.b0 Bool.or false (Support.indicator Bin0.Zero (Bin0.Positive Bin.Unity) a) x
   := Power.b0.support.
 
 Definition types_all_computes_support_test

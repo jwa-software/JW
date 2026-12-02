@@ -320,7 +320,7 @@ Definition coding_machine_all_delivers_i8_division_positive
 Definition coding_machine_all_delivers_i8_division_negative
   : forall (x : I8) (y : I8) (d : Bin),
       I8.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Bin.One)
+      -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Bin.Unity)
       -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (SignedBin.negate (x /. d)%b_signed)
   := I8.conversion.division.negative.
 
@@ -1204,7 +1204,7 @@ Definition coding_machine_all_delivers_i16_division_positive
 Definition coding_machine_all_delivers_i16_division_negative
   : forall (x : I16) (y : I16) (d : Bin),
       I16.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Bin.One)
+      -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Bin.Unity)
       -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (SignedBin.negate (x /. d)%b_signed)
   := I16.conversion.division.negative.
 
@@ -1584,7 +1584,7 @@ Definition coding_machine_all_delivers_i32_division_positive
 Definition coding_machine_all_delivers_i32_division_negative
   : forall (x : I32) (y : I32) (d : Bin),
       I32.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.One)
+      -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.Unity)
       -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (SignedBin.negate (x /. d)%b_signed)
   := I32.conversion.division.negative.
 
@@ -1964,7 +1964,7 @@ Definition coding_machine_all_delivers_i64_division_negative
   : forall (x : I64) (y : I64) (d : Bin),
       I64.convert.into.b_signed y = SignedBin.Negative d
       -> ~ (I64.convert.into.b_signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
-            /\ d = Bin.One)
+            /\ d = Bin.Unity)
       -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (SignedBin.negate (x /. d)%b_signed)
   := I64.conversion.division.negative.
 

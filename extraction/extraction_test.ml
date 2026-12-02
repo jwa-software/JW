@@ -21,16 +21,16 @@ let int_of_nat0 = function
 (* The binary numbers carry their bits, lowest outermost. *)
 let rec bin k =
   if k = 1
-  then Bin.One
+  then Bin.Unity
   else if k mod 2 = 0
-  then Bin.Coq_b0 (bin (k / 2))
-  else Bin.Coq_b1 (bin (k / 2))
+  then Bin.AppendZero (bin (k / 2))
+  else Bin.AppendOne (bin (k / 2))
 ;;
 
 let rec int_of_bin = function
-  | Bin.One -> 1
-  | Bin.Coq_b0 b -> 2 * int_of_bin b
-  | Bin.Coq_b1 b -> (2 * int_of_bin b) + 1
+  | Bin.Unity -> 1
+  | Bin.AppendZero b -> 2 * int_of_bin b
+  | Bin.AppendOne b -> (2 * int_of_bin b) + 1
 ;;
 
 let int_of_bin0 = function
@@ -64,8 +64,8 @@ let u8_flagged (flag, x) = flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.
 let u8 k = U8.Coq_convert.Coq_from.b_signed (signed_bin k)
 
 (* [2^n - 1] and [2^n] as [Bin] values, for numbers past OCaml's [int]. *)
-let rec ones n = if n = 1 then Bin.One else Bin.Coq_b1 (ones (n - 1))
-let rec power2 n = if n = 0 then Bin.One else Bin.Coq_b0 (power2 (n - 1))
+let rec ones n = if n = 1 then Bin.Unity else Bin.AppendOne (ones (n - 1))
+let rec power2 n = if n = 0 then Bin.Unity else Bin.AppendZero (power2 (n - 1))
 let date y m d = Date.make (bin y) m (bin d)
 
 let day_number y m d =
@@ -531,7 +531,7 @@ let () =
   (let flag, sum =
      I64.add_with_overflow
        (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive (ones 63)))
-       (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Bin.One))
+       (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Bin.Unity))
    in
    check
      "I64.add_with_overflow 9223372036854775807 1"
@@ -539,8 +539,8 @@ let () =
       && I64.Coq_convert.Coq_into.b_signed sum = SignedBin.Negative (power2 63)));
   let flag, sum =
     I64.add_with_overflow
-      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive (Bin.Coq_b0 (ones 62))))
-      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Bin.One))
+      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive (Bin.AppendZero (ones 62))))
+      (I64.Coq_convert.Coq_from.b_signed (SignedBin.Positive Bin.Unity))
   in
   check
     "I64.add_with_overflow 9223372036854775806 1"
