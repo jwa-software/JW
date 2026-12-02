@@ -1343,7 +1343,7 @@ End lowercasing. (* lowercasing *)
 
 Local Close Scope jw_utf8_scope.
 
-(* [Utf8.String.decimal] below writes its digits as character literals. *)
+(* [Utf8.String.convert.from.dec] below writes its digits as character literals. *)
 String Notation T convert.from.literal_bytes convert.into.literal_bytes
   : jw_utf8_scope.
 
@@ -1464,7 +1464,7 @@ Definition ascii_string := fun (s : Ascii.String) .
 
 (* The digits as the characters [0] to [9], the most significant first. *)
 (* [Literal.DEC.Unsigned -> String] *)
-Definition decimal := fun (d : Literal.DEC.Unsigned) .
+Definition dec := fun (d : Literal.DEC.Unsigned) .
   Utf8.String.introduction
     ((fix go (d : Literal.DEC.Unsigned) : List Utf8 :=
         match d with

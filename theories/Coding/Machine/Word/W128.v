@@ -546,38 +546,38 @@ Definition numeral := fun (x : W128) .
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       Literal.Unsigned.HEX
-        (Byte.hexadecimal_digit x127 x126 x125 x124
-        (Byte.hexadecimal_digit x123 x122 x121 x120
-        (Byte.hexadecimal_digit x119 x118 x117 x116
-        (Byte.hexadecimal_digit x115 x114 x113 x112
-        (Byte.hexadecimal_digit x111 x110 x109 x108
-        (Byte.hexadecimal_digit x107 x106 x105 x104
-        (Byte.hexadecimal_digit x103 x102 x101 x100
-        (Byte.hexadecimal_digit x99 x98 x97 x96
-        (Byte.hexadecimal_digit x95 x94 x93 x92
-        (Byte.hexadecimal_digit x91 x90 x89 x88
-        (Byte.hexadecimal_digit x87 x86 x85 x84
-        (Byte.hexadecimal_digit x83 x82 x81 x80
-        (Byte.hexadecimal_digit x79 x78 x77 x76
-        (Byte.hexadecimal_digit x75 x74 x73 x72
-        (Byte.hexadecimal_digit x71 x70 x69 x68
-        (Byte.hexadecimal_digit x67 x66 x65 x64
-        (Byte.hexadecimal_digit x63 x62 x61 x60
-        (Byte.hexadecimal_digit x59 x58 x57 x56
-        (Byte.hexadecimal_digit x55 x54 x53 x52
-        (Byte.hexadecimal_digit x51 x50 x49 x48
-        (Byte.hexadecimal_digit x47 x46 x45 x44
-        (Byte.hexadecimal_digit x43 x42 x41 x40
-        (Byte.hexadecimal_digit x39 x38 x37 x36
-        (Byte.hexadecimal_digit x35 x34 x33 x32
-        (Byte.hexadecimal_digit x31 x30 x29 x28
-        (Byte.hexadecimal_digit x27 x26 x25 x24
-        (Byte.hexadecimal_digit x23 x22 x21 x20
-        (Byte.hexadecimal_digit x19 x18 x17 x16
-        (Byte.hexadecimal_digit x15 x14 x13 x12
-        (Byte.hexadecimal_digit x11 x10 x9 x8
-        (Byte.hexadecimal_digit x7 x6 x5 x4
-        (Byte.hexadecimal_digit x3 x2 x1 x0
+        (Byte.hex_digit x127 x126 x125 x124
+        (Byte.hex_digit x123 x122 x121 x120
+        (Byte.hex_digit x119 x118 x117 x116
+        (Byte.hex_digit x115 x114 x113 x112
+        (Byte.hex_digit x111 x110 x109 x108
+        (Byte.hex_digit x107 x106 x105 x104
+        (Byte.hex_digit x103 x102 x101 x100
+        (Byte.hex_digit x99 x98 x97 x96
+        (Byte.hex_digit x95 x94 x93 x92
+        (Byte.hex_digit x91 x90 x89 x88
+        (Byte.hex_digit x87 x86 x85 x84
+        (Byte.hex_digit x83 x82 x81 x80
+        (Byte.hex_digit x79 x78 x77 x76
+        (Byte.hex_digit x75 x74 x73 x72
+        (Byte.hex_digit x71 x70 x69 x68
+        (Byte.hex_digit x67 x66 x65 x64
+        (Byte.hex_digit x63 x62 x61 x60
+        (Byte.hex_digit x59 x58 x57 x56
+        (Byte.hex_digit x55 x54 x53 x52
+        (Byte.hex_digit x51 x50 x49 x48
+        (Byte.hex_digit x47 x46 x45 x44
+        (Byte.hex_digit x43 x42 x41 x40
+        (Byte.hex_digit x39 x38 x37 x36
+        (Byte.hex_digit x35 x34 x33 x32
+        (Byte.hex_digit x31 x30 x29 x28
+        (Byte.hex_digit x27 x26 x25 x24
+        (Byte.hex_digit x23 x22 x21 x20
+        (Byte.hex_digit x19 x18 x17 x16
+        (Byte.hex_digit x15 x14 x13 x12
+        (Byte.hex_digit x11 x10 x9 x8
+        (Byte.hex_digit x7 x6 x5 x4
+        (Byte.hex_digit x3 x2 x1 x0
           Literal.HEX.Unsigned.End))))))))))))))))))))))))))))))))
   end.
 
@@ -611,44 +611,44 @@ Definition bytes := fun (e : Endian) (l : List Byte) .
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* convert.from.hexadecimal *)
+(* convert.from.hex *)
 (* [Option W128 -> Literal.HEX.Unsigned -> Option W128] *)
-Fixpoint hexadecimal (x : Option W128) (h : Literal.HEX.Unsigned) : Option W128 :=
+Fixpoint hex (x : Option W128) (h : Literal.HEX.Unsigned) : Option W128 :=
   match h with
   | Literal.HEX.Unsigned.End         =>
       x
   | Literal.HEX.Unsigned.Zero h'     =>
-      hexadecimal (append_digit x 0 0 0 0) h'
+      hex (append_digit x 0 0 0 0) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hexadecimal (append_digit x 0 0 0 1) h'
+      hex (append_digit x 0 0 0 1) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hexadecimal (append_digit x 0 0 1 0) h'
+      hex (append_digit x 0 0 1 0) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hexadecimal (append_digit x 0 0 1 1) h'
+      hex (append_digit x 0 0 1 1) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hexadecimal (append_digit x 0 1 0 0) h'
+      hex (append_digit x 0 1 0 0) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hexadecimal (append_digit x 0 1 0 1) h'
+      hex (append_digit x 0 1 0 1) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hexadecimal (append_digit x 0 1 1 0) h'
+      hex (append_digit x 0 1 1 0) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hexadecimal (append_digit x 0 1 1 1) h'
+      hex (append_digit x 0 1 1 1) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hexadecimal (append_digit x 1 0 0 0) h'
+      hex (append_digit x 1 0 0 0) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hexadecimal (append_digit x 1 0 0 1) h'
+      hex (append_digit x 1 0 0 1) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hexadecimal (append_digit x 1 0 1 0) h'
+      hex (append_digit x 1 0 1 0) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hexadecimal (append_digit x 1 0 1 1) h'
+      hex (append_digit x 1 0 1 1) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hexadecimal (append_digit x 1 1 0 0) h'
+      hex (append_digit x 1 1 0 0) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hexadecimal (append_digit x 1 1 0 1) h'
+      hex (append_digit x 1 1 0 1) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hexadecimal (append_digit x 1 1 1 0) h'
+      hex (append_digit x 1 1 1 0) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hexadecimal (append_digit x 1 1 1 1) h'
+      hex (append_digit x 1 1 1 1) h'
   end.
 
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
@@ -659,7 +659,7 @@ Fixpoint hexadecimal (x : Option W128) (h : Literal.HEX.Unsigned) : Option W128 
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
-  | Literal.Unsigned.HEX h => convert.from.hexadecimal (Some Zero) h
+  | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
   end.
 
 End from. (* convert.from *)

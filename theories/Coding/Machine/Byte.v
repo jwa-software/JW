@@ -238,7 +238,7 @@ Definition append_digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit
  * the digits [rest].
  *)
 (* [Bit -> Bit -> Bit -> Bit -> Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
-Definition hexadecimal_digit :=
+Definition hex_digit :=
   fun (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) (rest : Literal.HEX.Unsigned) .
     match d3, d2, d1, d0 with
     | 0%bit, 0%bit, 0%bit, 0%bit => Literal.HEX.Unsigned.Zero     rest
@@ -269,8 +269,8 @@ Definition numeral := fun (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Literal.Unsigned.HEX
-        (hexadecimal_digit x7 x6 x5 x4
-          (hexadecimal_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))
+        (hex_digit x7 x6 x5 x4
+          (hex_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))
   end.
 
 (* The literal byte of [x], written in hexadecimal beside its bits. *)
@@ -541,42 +541,42 @@ Module from. (* convert.from *)
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
 (* [Option Byte -> Literal.HEX.Unsigned -> Option Byte] *)
-Fixpoint hexadecimal (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
+Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
   match h with
   | Literal.HEX.Unsigned.End         =>
       x
   | Literal.HEX.Unsigned.Zero h'     =>
-      hexadecimal (append_digit x 0 0 0 0) h'
+      hex (append_digit x 0 0 0 0) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hexadecimal (append_digit x 0 0 0 1) h'
+      hex (append_digit x 0 0 0 1) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hexadecimal (append_digit x 0 0 1 0) h'
+      hex (append_digit x 0 0 1 0) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hexadecimal (append_digit x 0 0 1 1) h'
+      hex (append_digit x 0 0 1 1) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hexadecimal (append_digit x 0 1 0 0) h'
+      hex (append_digit x 0 1 0 0) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hexadecimal (append_digit x 0 1 0 1) h'
+      hex (append_digit x 0 1 0 1) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hexadecimal (append_digit x 0 1 1 0) h'
+      hex (append_digit x 0 1 1 0) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hexadecimal (append_digit x 0 1 1 1) h'
+      hex (append_digit x 0 1 1 1) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hexadecimal (append_digit x 1 0 0 0) h'
+      hex (append_digit x 1 0 0 0) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hexadecimal (append_digit x 1 0 0 1) h'
+      hex (append_digit x 1 0 0 1) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hexadecimal (append_digit x 1 0 1 0) h'
+      hex (append_digit x 1 0 1 0) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hexadecimal (append_digit x 1 0 1 1) h'
+      hex (append_digit x 1 0 1 1) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hexadecimal (append_digit x 1 1 0 0) h'
+      hex (append_digit x 1 1 0 0) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hexadecimal (append_digit x 1 1 0 1) h'
+      hex (append_digit x 1 1 0 1) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hexadecimal (append_digit x 1 1 1 0) h'
+      hex (append_digit x 1 1 1 0) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hexadecimal (append_digit x 1 1 1 1) h'
+      hex (append_digit x 1 1 1 1) h'
   end.
 
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
@@ -586,7 +586,7 @@ Fixpoint hexadecimal (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte 
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
-  | Literal.Unsigned.HEX h => convert.from.hexadecimal (Some Zero) h
+  | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
   end.
 
 (* The byte of the literal byte [s]. *)

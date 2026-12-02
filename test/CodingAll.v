@@ -621,8 +621,8 @@ Definition coding_all_computes_json_equal_in_a_list
     = true
   := Identity.reflexivity _.
 
-Definition coding_all_computes_utf8_string_convert_from_decimal
-  : Utf8.String.convert.from.decimal (Bin.convert.into.decimal 1111%b) = "15"%utf8
+Definition coding_all_computes_utf8_string_convert_from_dec
+  : Utf8.String.convert.from.dec (Bin.convert.into.dec 1111%b) = "15"%utf8
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_convert_into_utf8_string
@@ -674,14 +674,14 @@ Definition coding_all_computes_json_convert_into_utf8_string_of_a_character_past
 Definition coding_all_delivers_json_reading_digits_inversion
   : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
-      Json.read_digits (Utf8.String.convert.into.list (Utf8.String.convert.from.decimal d) ++ l)%list = (d, l)%prod
+      Json.read_digits (Utf8.String.convert.into.list (Utf8.String.convert.from.dec d) ++ l)%list = (d, l)%prod
   := Json.reading.digits.inversion.
 
 Definition coding_all_delivers_json_reading_integer_inversion
   : forall (p : Bin) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
-      Json.read_integer (Utf8.String.convert.into.list (Utf8.String.convert.from.decimal (Bin.convert.into.decimal p)) ++ l)%list
-      = Result.Ok (Bin.convert.into.decimal p, l)%prod
+      Json.read_integer (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Bin.convert.into.dec p)) ++ l)%list
+      = Result.Ok (Bin.convert.into.dec p, l)%prod
   := Json.reading.integer.inversion.
 
 Definition coding_all_delivers_json_reading_number_inversion

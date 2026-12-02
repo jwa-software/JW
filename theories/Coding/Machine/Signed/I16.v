@@ -327,14 +327,14 @@ Definition numeral := fun (x : I16) .
   match convert.into.b_signed x with
   | SignedBin.Negative p =>
       Literal.Signed.DEC
-        (Literal.DEC.Signed.Negative (Bin0.convert.into.decimal (Bin0.Positive p)))
+        (Literal.DEC.Signed.Negative (Bin0.convert.into.dec (Bin0.Positive p)))
   | SignedBin.Zero =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Positive
           (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
   | SignedBin.Positive p =>
       Literal.Signed.DEC
-        (Literal.DEC.Signed.Positive (Bin0.convert.into.decimal (Bin0.Positive p)))
+        (Literal.DEC.Signed.Positive (Bin0.convert.into.dec (Bin0.Positive p)))
   end.
 
 End into. (* convert.into *)
@@ -405,13 +405,13 @@ Definition numeral := fun (s : Literal.Signed) .
     end in
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      positive (Bin0.convert.from.decimal 0%b0 d)
+      positive (Bin0.convert.from.dec 0%b0 d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      negative (Bin0.convert.from.decimal 0%b0 d)
+      negative (Bin0.convert.from.dec 0%b0 d)
   | Literal.Signed.HEX (Literal.HEX.Signed.Positive h) =>
-      positive (Bin0.convert.from.hexadecimal 0%b0 h)
+      positive (Bin0.convert.from.hex 0%b0 h)
   | Literal.Signed.HEX (Literal.HEX.Signed.Negative h) =>
-      negative (Bin0.convert.from.hexadecimal 0%b0 h)
+      negative (Bin0.convert.from.hex 0%b0 h)
   end.
 
 End from. (* convert.from *)
