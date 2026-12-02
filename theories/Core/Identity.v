@@ -31,7 +31,7 @@ Abbreviation Identity := T.
  * the module is imported, and the laws below and every file that imports
  * this one need it.
  *)
-#[global] Ltac2 Set Idem.equality := fun () => Some constr:(@Identity.T).
+#[global] Ltac2 Set Auxiliary.equality := fun () => Some constr:(@Identity.T).
 
 (* The level is reserved in [Core.Notations]; only the meaning belongs here. *)
 Notation "x = y" := (Identity x y)
@@ -231,12 +231,13 @@ Export (notations) Identity.
  * outside [Module Identity], where it would hold only while that module is
  * imported.
  *)
-Ltac2 Set Leibniz.law := fun () => Some constr:(@Identity.Leibniz).
+Ltac2 Set LEIBNIZ.law := fun () => Some constr:(@Identity.Leibniz).
 
 (* [ipso] and the modi flip an equation, beneath any number of negations, with these two laws. *)
-Ltac2 Set Ipso.symmetry := fun () => Some constr:(@Identity.symmetry).
+Ltac2 Set Auxiliary.symmetry := fun () => Some constr:(@Identity.symmetry).
 
-Ltac2 Set Ipso.negation := fun () => Some (constr:(Negation), constr:(@Negation.contraposition)).
+Ltac2 Set Auxiliary.negation :=
+  fun () => Some (constr:(Negation), constr:(@Negation.contraposition)).
 
 (* [build_eqdata_gen] in rocqlib.ml demands exactly these six; a single
  * missing one surfaces as [No primitive equality found].

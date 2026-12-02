@@ -37,14 +37,14 @@ Ltac2 Notation "&" x(ident) : context_name(0) := (true, x).
 
 Ltac2 Notation x(ident) : context_name(0) := (false, x).
 
-Ltac2 local_refuse (parts : message list) :=
+Ltac2 refuse (parts : message list) :=
   Control.zero
     (Tactic_failure
       (Some (List.fold_right Message.concat parts (Message.of_string "")))).
 
 Ltac2 write_ampersand (who : string) (x : ident) :=
-  local_refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;
-                Message.of_string " is in the context; write &"; Message.of_ident x].
+  refuse [Message.of_string who; Message.of_string ": "; Message.of_ident x;
+          Message.of_string " is in the context; write &"; Message.of_ident x].
 
 Ltac2 is_facto (x : ident) : bool := Ident.equal x @facto.
 
@@ -61,7 +61,7 @@ Ltac2 context_ident (who : string) (x : bool * ident) : ident :=
 Ltac2 context_idents (who : string) (xs : (bool * ident) list) : ident list :=
   List.map (context_ident who) xs.
 
-Ltac2 local_in_context (x : ident) : bool :=
+Ltac2 in_context (x : ident) : bool :=
   List.exist (fun h => match h with (y, _, _) => Ident.equal x y end) (Control.hyps ()).
 
 Ltac2 hide_all_but (kept : ident list) :=
@@ -123,10 +123,10 @@ Ltac2 attempt (read : unit -> constr) (kept : ident list) : verdict :=
       | _ =>
           let text := Message.to_string (Message.of_exn e) in
           match name_after text "The variable" with
-          | Some x => if local_in_context x then Bare x else Unknown
+          | Some x => if in_context x then Bare x else Unknown
           | None =>
               match name_after text "Hypothesis """ with
-              | Some x => if local_in_context x then Marked x else Unknown
+              | Some x => if in_context x then Marked x else Unknown
               | None => Unknown
               end
           end

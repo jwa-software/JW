@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Dialect.Auxiliary.
 From JW Require Export Dialect.Ltac.
-From JW Require Import Dialect.Idem.
 From JW Require Import Dialect.Local.
 From Ltac2 Require Array Constr Control Ind Int Message Std.
 
@@ -51,7 +51,7 @@ Ltac2 is_constructor_clash (t : constr) : bool :=
       let n := Array.length args in
       if Int.lt n 2
       then false
-      else if Idem.is_equality head
+      else if Auxiliary.is_equality head
       then
         match constructor_head (Array.get args (Int.sub n 2)) with
         | Some a =>

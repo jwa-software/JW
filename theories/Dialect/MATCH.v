@@ -45,11 +45,6 @@ From Ltac2 Require Array Constr Control Env Ident Ind Int List Message Std.
  * takes over.
  *)
 
-Ltac2 match_refuse (parts : message list) :=
-  Control.zero
-    (Tactic_failure
-      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
-
 (* A branch item: a name or [_], with the name given to its induction
  * hypothesis if [by] follows ([Some None] for [by _]); or a bracketed pattern,
  * kept only to be refused.
@@ -84,7 +79,7 @@ Ltac2 name_pattern (x : ident option) : Std.intro_pattern :=
   end.
 
 Ltac2 refuse_nested () :=
-  match_refuse
+  Local.refuse
     [Message.of_string "match: a branch takes names and _ only; name the part and match it again"].
 
 Ltac2 head_of (t : constr) : constr :=
@@ -125,19 +120,19 @@ Ltac2 strip_constructors (names : ident list) (branches : match_item list list)
               | Named (Some x) None :: rest =>
                   if Ident.equal x c then rest
                   else
-                    match_refuse
+                    Local.refuse
                       [Message.of_string "match: the branches follow the constructors in order, ";
                         Message.of_string "so this one opens with ";
                         Message.of_ident c; Message.of_string ", not "; Message.of_ident x]
               | _ =>
-                  match_refuse
+                  Local.refuse
                     [Message.of_string "match: every branch opens with its constructor's name, ";
                       Message.of_string "or none does; this one needs "; Message.of_ident c]
               end
           end)
         (List.combine names branches)
     else
-      match_refuse
+      Local.refuse
         [Message.of_string "match: one branch per constructor, ";
           Message.of_int (List.length names);
           Message.of_string " of them, not ";
@@ -150,7 +145,7 @@ Ltac2 destruct_pattern (branch : match_item list) : Std.intro_pattern list :=
       match item with
       | Named x None => name_pattern x
       | Named x (Some _) =>
-          match_refuse
+          Local.refuse
             [Message.of_string "match: "; name_message x;
               Message.of_string " by names an induction hypothesis; add per <eliminator> after end"]
       | Nested => refuse_nested ()
@@ -248,7 +243,7 @@ Ltac2 induction_item (item : match_item) (recursive : bool) : Std.intro_pattern 
   match item with
   | Named x None =>
       if recursive then
-        match_refuse
+        Local.refuse
           [Message.of_string "match: "; name_message x;
             Message.of_string " is recursive; name its induction hypothesis, ";
             name_message x; Message.of_string " by <IH>, or drop it, ";
@@ -257,7 +252,7 @@ Ltac2 induction_item (item : match_item) (recursive : bool) : Std.intro_pattern 
   | Named x (Some ih) =>
       if recursive then [name_pattern x; name_pattern ih]
       else
-        match_refuse
+        Local.refuse
           [Message.of_string "match: "; name_message x;
             Message.of_string " is not recursive, so it has no induction hypothesis to name"]
   | Nested => refuse_nested ()
@@ -272,7 +267,7 @@ Ltac2 induction_run
     match motive_and_branches (Constr.type el) n with
     | Some r => r
     | None =>
-        match_refuse
+        Local.refuse
           [Message.of_string "match: "; Message.of_constr el;
             Message.of_string " is no eliminator: none of its premises is a motive"]
     end in
@@ -282,7 +277,7 @@ Ltac2 induction_run
         match premise_arguments p (Int.add j 1) [] with
         | Some s => s
         | None =>
-            match_refuse
+            Local.refuse
               [Message.of_string "match: "; Message.of_constr el;
                 Message.of_string " states an induction hypothesis away from its argument"]
         end)
@@ -291,7 +286,7 @@ Ltac2 induction_run
     match branches with
     | [] =>
         if List.exist (List.exist (fun r => r)) shapes then
-          match_refuse
+          Local.refuse
             [Message.of_string "match: name the branches, and each induction hypothesis with by"]
         else None
     | _ =>
@@ -307,7 +302,7 @@ Ltac2 induction_run
                             (fun q => match q with (item, r) => induction_item item r end)
                             (List.combine branch shape)
                         else
-                          match_refuse
+                          Local.refuse
                             [Message.of_string "match: the branch of "; Message.of_ident c;
                               Message.of_string " names ";
                               Message.of_int (List.length branch);
@@ -316,7 +311,7 @@ Ltac2 induction_run
                     end)
                   (List.combine (List.combine branches shapes) names)))
         else
-          match_refuse
+          Local.refuse
             [Message.of_string "match: one branch per constructor, ";
               Message.of_int n;
               Message.of_string " of them, not ";
@@ -336,12 +331,12 @@ Ltac2 induction_run
           match motive_name with
           | Some m => Std.ExplicitBindings [(Std.NamedHyp m, p)]
           | None =>
-              match_refuse
+              Local.refuse
                 [Message.of_string "match: the motive of "; Message.of_constr el;
                   Message.of_string " has no name to bind"]
           end
         else
-          match_refuse
+          Local.refuse
             [Message.of_string "match: the motive applied to "; Message.of_ident x;
               Message.of_string " is "; Message.of_constr applied;
               Message.of_string ", not the goal "; Message.of_constr (Control.goal ())]
@@ -365,7 +360,7 @@ Ltac2 match_run
     | Some (i, motive) =>
         match e with
         | Some e =>
-            match_refuse
+            Local.refuse
               [Message.of_string "match: an induction takes no equation; drop |- ";
                 Message.of_ident e]
         | None => ()
@@ -373,7 +368,7 @@ Ltac2 match_run
         match Constr.Unsafe.kind h with
         | Constr.Unsafe.Var x => induction_run x h names branches i motive
         | _ =>
-            match_refuse
+            Local.refuse
               [Message.of_string "match: per takes apart a variable, and ";
                 Message.of_constr h;
                 Message.of_string " is not one; state the law for a variable, then apply it"]

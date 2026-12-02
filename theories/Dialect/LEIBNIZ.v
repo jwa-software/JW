@@ -2,9 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Dialect.Context.
+From JW Require Dialect.Auxiliary.
 From JW Require Export Dialect.Ltac.
-From JW Require Import Dialect.Idem.
 From JW Require Import Dialect.Local.
 From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
 
@@ -43,28 +42,23 @@ From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
  *)
 Ltac2 mutable law : unit -> constr option := fun () => None.
 
-Ltac2 leibniz_refuse (parts : message list) :=
-  Control.zero
-    (Tactic_failure
-      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
-
 Ltac2 says (s : string) : message := Message.of_string s.
 
 Ltac2 the_law () : constr :=
   match law () with
   | Some l => l
-  | None => leibniz_refuse [says "leibniz: no equality is defined here yet"]
+  | None => Local.refuse [says "leibniz: no equality is defined here yet"]
   end.
 
 (* The type and the two sides of the equation <e> proves. *)
 Ltac2 sides (e : constr) : constr * constr * constr :=
   let t := Constr.type e in
   let refuse_with rest :=
-    leibniz_refuse [says "leibniz: "; Message.of_constr e; says " proves ";
-                    Message.of_constr t; rest] in
+    Local.refuse [says "leibniz: "; Message.of_constr e; says " proves ";
+                  Message.of_constr t; rest] in
   match Constr.Unsafe.kind t with
   | Constr.Unsafe.App head args =>
-      if Idem.is_equality head
+      if Auxiliary.is_equality head
       then
         if Int.equal (Array.length args) 3
         then (Array.get args 0, Array.get args 1, Array.get args 2)
@@ -110,9 +104,9 @@ Ltac2 rewritten (ty : constr) (from : constr) (to : constr) (t : constr)
  * as one a type depends on, gives a motive that is not well typed.
  *)
 Ltac2 ill_typed (from : constr) (to : constr) (place : message) :=
-  leibniz_refuse [says "leibniz: putting "; Message.of_constr to; says " for ";
-                  Message.of_constr from; says " in "; place;
-                  says " does not give a well-typed statement"].
+  Local.refuse [says "leibniz: putting "; Message.of_constr to; says " for ";
+                Message.of_constr from; says " in "; place;
+                says " does not give a well-typed statement"].
 
 Ltac2 well_typed (motive : constr) : bool :=
   match Constr.Unsafe.check motive with
@@ -147,7 +141,7 @@ Ltac2 in_hypothesis
   match rewritten ty from to t with
   | Some (motive, after) =>
       if well_typed motive
-      then (Context.replace_hypothesis h (carry forward ty a b e motive after p); true)
+      then (Auxiliary.replace_hypothesis h (carry forward ty a b e motive after p); true)
       else ill_typed from to (Message.of_ident h)
   | None => false
   end.
@@ -172,19 +166,19 @@ Ltac2 in_goal (forward : bool) (ty : constr) (a : constr) (b : constr) (e : cons
   end.
 
 Ltac2 does_not_occur (from : constr) (place : message) :=
-  leibniz_refuse [says "leibniz: "; Message.of_constr from; says " does not occur in "; place].
+  Local.refuse [says "leibniz: "; Message.of_constr from; says " does not occur in "; place].
 
 Ltac2 check_hypothesis (h : ident) :=
   match List.find_opt (fun x => match x with (y, _, _) => Ident.equal h y end)
           (Control.hyps ()) with
-  | None => leibniz_refuse [says "leibniz: "; Message.of_ident h; says " is not in the context"]
+  | None => Local.refuse [says "leibniz: "; Message.of_ident h; says " is not in the context"]
   | Some (_, Some _, _) =>
-      leibniz_refuse [says "leibniz: "; Message.of_ident h;
-                      says " is a local definition, which leibniz does not rewrite"]
+      Local.refuse [says "leibniz: "; Message.of_ident h;
+                    says " is a local definition, which leibniz does not rewrite"]
   | Some (_, None, t) =>
       if is_proposition t
       then ()
-      else leibniz_refuse [says "leibniz: "; Message.of_ident h; says " is not a proposition"]
+      else Local.refuse [says "leibniz: "; Message.of_ident h; says " is not a proposition"]
   end.
 
 (* <hypotheses> named, then the goal when <goal> is [true]. *)
@@ -211,7 +205,7 @@ Ltac2 leibniz_named
               if in_goal forward ty a b e
               then ()
               else does_not_occur from (says "the goal")
-            else leibniz_refuse [says "leibniz: the goal is not a proposition"]
+            else Local.refuse [says "leibniz: the goal is not a proposition"]
           else ())
     end).
 
@@ -246,8 +240,8 @@ Ltac2 leibniz_everywhere (orientation : Std.orientation option) (e : preterm) :=
           if is_proposition (Control.goal ()) then in_goal forward ty a b e else false in
         if changed then () else if goal_changed then ()
         else
-          leibniz_refuse [says "leibniz: "; Message.of_constr from;
-                          says " occurs nowhere, neither in the context nor in the goal"]
+          Local.refuse [says "leibniz: "; Message.of_constr from;
+                        says " occurs nowhere, neither in the context nor in the goal"]
     end).
 
 (* The place of a step, rebuilt from the pieces the notation reads: the
@@ -257,7 +251,7 @@ Ltac2 leibniz_place
   (hypotheses : (bool * ident) list option) (goal : unit option) (everywhere : unit option)
   : (ident list * bool) option :=
   let alone () :=
-    leibniz_refuse [says "leibniz: in * stands alone, with no hypothesis and no |- *"] in
+    Local.refuse [says "leibniz: in * stands alone, with no hypothesis and no |- *"] in
   match everywhere with
   | Some _ =>
       match hypotheses with
@@ -275,7 +269,7 @@ Ltac2 leibniz_place
       | [] =>
           if goal
           then Some ([], true)
-          else leibniz_refuse [says "leibniz: a place must follow in, such as in |- * for the goal"]
+          else Local.refuse [says "leibniz: a place must follow in, such as in |- * for the goal"]
       | _ => Some (hs, goal)
       end
   end.

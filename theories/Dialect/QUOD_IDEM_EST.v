@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Dialect.Auxiliary.
 From JW Require Export Dialect.Ltac.
 From Ltac2 Require Array Constr Control Int Message Std.
 
@@ -18,17 +19,6 @@ From Ltac2 Require Array Constr Control Int Message Std.
 Ltac2 idem_refuse (m : message) :=
   Control.zero (Tactic_failure (Some (Message.concat (Message.of_string "quod idem est: ") m))).
 
-(* The type [=] stands for, set with [Ltac2 Set] by the file that defines
- * it; until then every goal is refused.
- *)
-Ltac2 mutable equality : unit -> constr option := fun () => None.
-
-Ltac2 is_equality (head : constr) : bool :=
-  match equality () with
-  | Some e => Constr.equal head e
-  | None => false
-  end.
-
 (* The sides are the last two arguments, [<a> = <b>] carrying its type
  * argument in front of them.
  *)
@@ -43,7 +33,7 @@ Ltac2 quod_idem_est () :=
         let n := Array.length args in
         if Int.lt n 2
         then not_an_equation ()
-        else if is_equality head
+        else if Auxiliary.is_equality head
         then
           let a := Array.get args (Int.sub n 2) in
           let b := Array.get args (Int.sub n 1) in
@@ -62,3 +52,4 @@ Ltac2 quod_idem_est () :=
 
 Ltac2 Notation "quod" "idem" "est" :=
   quod_idem_est ().
+

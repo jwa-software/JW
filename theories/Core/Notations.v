@@ -326,8 +326,8 @@ Reserved Notation "'modus' 'aequans' H1 , H2"
   (at level 10, H1 at next level, H2 at next level).
 
 (* Double and triple negation written as terms, for the same reason and at the
- * same level. [dni] and [tnr] mean what [Tactic.DoubleNegation] says, [dne]
- * what [Axioms.DoubleNegation] says.
+ * same level. [dni] and [tnr] mean what [Tactic.DNI] and [Tactic.TNR] say,
+ * [dne] what [Axioms.DNE] says.
  *)
 Reserved Notation "'dni' H"
   (at level 10, H at next level).
@@ -337,14 +337,14 @@ Reserved Notation "'dne' H"
   (at level 10, H at next level).
 
 (* De Morgan written as a term, for the same reason and at the same level.
- * Its meaning belongs to [Tactic.DeMorgan].
+ * Its meaning belongs to [Tactic.DE_MORGAN].
  *)
 Reserved Notation "'de' 'morgan' H"
   (at level 10, H at next level).
 
 (* The reflexivity, the symmetry, the transitivity and the congruence of [=]
  * written as terms, for the same reason and at the same level. Their meanings
- * belong to [Tactic.Equation].
+ * belong to [Tactic.REFL], [Tactic.SYMM], [Tactic.TRANS] and [Tactic.CONGRU].
  *)
 Reserved Notation "'refl' X"
   (at level 10, X at next level).

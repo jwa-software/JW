@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Dialect.Auxiliary.
 From JW Require Export Dialect.Ltac.
 From JW Require Import Dialect.Local.
-From JW Require Import Dialect.Place.
 From Ltac2 Require Constr Control Env Ident List Message RedFlags Std.
 
 (* [unfold] and [simpl] serve one purpose, making a statement plainer
@@ -67,11 +67,6 @@ Ltac2 rec head (c : constr) : constr :=
 
 Ltac2 Type exn ::= [ Simpl_definition (Std.reference * message) ].
 
-Ltac2 refuse (parts : message list) :=
-  Control.zero
-    (Tactic_failure
-      (Some (List.fold_right Message.concat parts (Message.of_string "")))).
-
 Ltac2 simpl_says (s : string) : message := Message.of_string s.
 
 (* The body and the type of a name of the context, the body being [None]
@@ -88,12 +83,12 @@ Ltac2 ampersand (x : ident) : message :=
   Message.concat (simpl_says "&") (Message.of_ident x).
 
 Ltac2 hypothesis (shown : message) :=
-  refuse [simpl_says "simpl: "; shown;
-          simpl_says " is a hypothesis, not a definition; it has nothing to unfold"].
+  Local.refuse [simpl_says "simpl: "; shown;
+                simpl_says " is a hypothesis, not a definition; it has nothing to unfold"].
 
 Ltac2 not_a_definition (c : constr) :=
-  refuse [simpl_says "simpl: "; Message.of_constr c;
-          simpl_says " is not a definition; it has nothing to unfold"].
+  Local.refuse [simpl_says "simpl: "; Message.of_constr c;
+                simpl_says " is not a definition; it has nothing to unfold"].
 
 (* [&x]: the local definition [x] of the context. *)
 Ltac2 local (x : ident) (global_name : message) : Std.reference * message :=
@@ -101,8 +96,8 @@ Ltac2 local (x : ident) (global_name : message) : Std.reference * message :=
   | Some (Some _, _) => (Std.VarRef x, ampersand x)
   | Some (None, _) => hypothesis (ampersand x)
   | None =>
-      refuse [simpl_says "simpl: "; global_name;
-              simpl_says " is a global definition; write it without &"]
+      Local.refuse [simpl_says "simpl: "; global_name;
+                    simpl_says " is a global definition; write it without &"]
   end.
 
 (* A bare name: a global definition only. *)
@@ -112,9 +107,9 @@ Ltac2 global (c : constr) : Std.reference * message :=
   | Constr.Unsafe.Var x =>
       match entry x with
       | Some (Some _, _) =>
-          refuse [simpl_says "simpl: "; Message.of_ident x;
-                  simpl_says " is a local definition; write "; ampersand x;
-                  simpl_says " to unfold it"]
+          Local.refuse [simpl_says "simpl: "; Message.of_ident x;
+                        simpl_says " is a local definition; write "; ampersand x;
+                        simpl_says " to unfold it"]
       | _ => hypothesis (Message.of_ident x)
       end
   | _ => not_a_definition c
@@ -179,7 +174,7 @@ Ltac2 same_context
     a b.
 
 Ltac2 does_not_occur (shown : message) (place_name : message) :=
-  refuse [simpl_says "simpl: "; shown; simpl_says " does not occur in "; place_name].
+  Local.refuse [simpl_says "simpl: "; shown; simpl_says " does not occur in "; place_name].
 
 (* Rocq's own complaint about an <n> past the last occurrence names no
  * definition and no place, so it is replaced.
@@ -192,8 +187,8 @@ Ltac2 unfold_one
       Control.once_plus
         (fun () => Std.unfold [(r, occurrences)] place)
         (fun _ =>
-          refuse [simpl_says "simpl: "; shown; simpl_says " has no occurrence ";
-                  Message.of_int n; simpl_says " in "; place_name])
+          Local.refuse [simpl_says "simpl: "; shown; simpl_says " has no occurrence ";
+                        Message.of_int n; simpl_says " in "; place_name])
   | _ => Std.unfold [(r, occurrences)] place
   end.
 
@@ -207,10 +202,10 @@ Ltac2 unfold_in (d : Std.reference * message) (occurrences : Std.occurrences) (t
       | In_hypothesis h =>
           match entry h with
           | None =>
-              refuse [simpl_says "simpl: "; Message.of_ident h;
-                      simpl_says " is not in the context"]
+              Local.refuse [simpl_says "simpl: "; Message.of_ident h;
+                            simpl_says " is not in the context"]
           | Some before =>
-              (unfold_one r occurrences (Place.hypotheses [h]) shown (Message.of_ident h);
+              (unfold_one r occurrences (Auxiliary.hypotheses [h]) shown (Message.of_ident h);
                 match entry h with
                 | Some after =>
                   if same_entry before after
@@ -221,20 +216,20 @@ Ltac2 unfold_in (d : Std.reference * message) (occurrences : Std.occurrences) (t
           end
       | In_goal =>
           let before := Control.goal () in
-          (unfold_one r occurrences Place.goal shown (simpl_says "the goal");
+          (unfold_one r occurrences Auxiliary.goal shown (simpl_says "the goal");
             if Constr.equal before (Control.goal ())
             then does_not_occur shown (simpl_says "the goal")
             else ())
       | Everywhere =>
           let hypotheses_before := Control.hyps () in
           let goal_before := Control.goal () in
-          (Std.unfold [(r, occurrences)] Place.everywhere;
+          (Std.unfold [(r, occurrences)] Auxiliary.everywhere;
             if same_context hypotheses_before (Control.hyps ())
             then
               if Constr.equal goal_before (Control.goal ())
               then
-                refuse [simpl_says "simpl: "; shown;
-                      simpl_says " occurs nowhere, neither in the context nor in the goal"]
+                Local.refuse [simpl_says "simpl: "; shown;
+                            simpl_says " occurs nowhere, neither in the context nor in the goal"]
               else ()
             else ())
       end
@@ -251,7 +246,7 @@ Ltac2 unfold_all
       ds).
 
 Ltac2 no_place () :=
-  refuse [simpl_says "simpl: a place must follow in, such as in |- * for the goal"].
+  Local.refuse [simpl_says "simpl: a place must follow in, such as in |- * for the goal"].
 
 Ltac2 targets
   (hypotheses : ident list option) (goal : unit option) (everywhere : unit option)
@@ -262,9 +257,11 @@ Ltac2 targets
       | None =>
           match goal with
           | None => [Everywhere]
-          | Some _ => refuse [simpl_says "simpl: in * stands alone, with no hypothesis and no |- *"]
+          | Some _ =>
+              Local.refuse [simpl_says "simpl: in * stands alone, with no hypothesis and no |- *"]
           end
-      | Some _ => refuse [simpl_says "simpl: in * stands alone, with no hypothesis and no |- *"]
+      | Some _ =>
+          Local.refuse [simpl_says "simpl: in * stands alone, with no hypothesis and no |- *"]
       end
   | None =>
       let named :=
@@ -300,9 +297,9 @@ Ltac2 simpl_definitions
           match places with
           | [In_hypothesis _] => unfold_all ds (Std.OnlyOccurrences [n]) places
           | [In_goal] => unfold_all ds (Std.OnlyOccurrences [n]) places
-          | _ => refuse [simpl_says "simpl: at <n> acts in one hypothesis or in |- *"]
+          | _ => Local.refuse [simpl_says "simpl: at <n> acts in one hypothesis or in |- *"]
           end
-      | _ => refuse [simpl_says "simpl: at <n> takes one definition"]
+      | _ => Local.refuse [simpl_says "simpl: at <n> takes one definition"]
       end
   end.
 
@@ -317,15 +314,19 @@ Ltac2 reduce (hypotheses : ident list) (goal : bool) :=
           match entry h with
           | Some e => (h, e)
           | None =>
-              refuse [simpl_says "simpl: "; Message.of_ident h;
-                      simpl_says " is not in the context"]
+              Local.refuse [simpl_says "simpl: "; Message.of_ident h;
+                            simpl_says " is not in the context"]
           end)
         hypotheses in
     let goal_before := Control.goal () in
     let place :=
       if goal
-      then (match hypotheses with [] => Place.goal | _ => Place.hypotheses_and_goal hypotheses end)
-      else Place.hypotheses hypotheses in
+      then
+        (match hypotheses with
+          | [] => Auxiliary.goal
+          | _ => Auxiliary.hypotheses_and_goal hypotheses
+          end)
+      else Auxiliary.hypotheses hypotheses in
     Std.simpl RedFlags.all None place;
     List.iter
       (fun p =>
@@ -334,8 +335,8 @@ Ltac2 reduce (hypotheses : ident list) (goal : bool) :=
             match entry h with
             | Some after =>
                 if same_entry e after
-                then refuse [simpl_says "simpl: "; Message.of_ident h;
-                            simpl_says " has nothing to reduce"]
+                then Local.refuse [simpl_says "simpl: "; Message.of_ident h;
+                                  simpl_says " has nothing to reduce"]
                 else ()
             | None => ()
             end
@@ -344,7 +345,7 @@ Ltac2 reduce (hypotheses : ident list) (goal : bool) :=
     if goal
     then
       (if Constr.equal goal_before (Control.goal ())
-        then refuse [simpl_says "simpl: the goal has nothing to reduce"]
+        then Local.refuse [simpl_says "simpl: the goal has nothing to reduce"]
         else ())
     else ()).
 
@@ -352,11 +353,12 @@ Ltac2 reduce_everywhere () :=
   Control.enter (fun () =>
     let hypotheses_before := Control.hyps () in
     let goal_before := Control.goal () in
-    Std.simpl RedFlags.all None Place.everywhere;
+    Std.simpl RedFlags.all None Auxiliary.everywhere;
     if same_context hypotheses_before (Control.hyps ())
     then
       if Constr.equal goal_before (Control.goal ())
-      then refuse [simpl_says "simpl: nothing to reduce, neither in the context nor in the goal"]
+      then
+        Local.refuse [simpl_says "simpl: nothing to reduce, neither in the context nor in the goal"]
       else ()
     else ()).
 
@@ -385,7 +387,7 @@ Ltac2 simplified (h : constr) : constr :=
   let t := Constr.type h in
   let reduced := Std.eval_simpl RedFlags.all None t in
   if Constr.equal t reduced
-  then refuse [simpl_says "simpl: "; Message.of_constr h; simpl_says " has nothing to reduce"]
+  then Local.refuse [simpl_says "simpl: "; Message.of_constr h; simpl_says " has nothing to reduce"]
   else constr:(let x : $reduced := $h in x).
 
 Notation "'simpl' H" :=
