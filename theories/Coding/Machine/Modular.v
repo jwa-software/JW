@@ -5,8 +5,8 @@
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Witness.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
 
 (* A fixed-width integer whose arithmetic wraps modulo [modulus], read as a
  * value below it through [convert.into.b0]. Each [Parameter] is a field that
@@ -24,7 +24,7 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-Parameter Inline b0 : T -> Bin0.
+Parameter Inline b0 : T -> Nat0.Fast.
 
 End into. (* convert.into *)
 
@@ -39,28 +39,28 @@ Parameter Inline modulus : Nat.Fast.
 Module conversion. (* conversion *)
 
 Parameter zero
-  : convert.into.b0 Zero = 0%b0.
+  : convert.into.b0 Zero = 0%nat0_fast.
 Parameter one
-  : convert.into.b0 One = 1%b0.
+  : convert.into.b0 One = 1%nat0_fast.
 Parameter boundedness
-  : forall (x : T), (convert.into.b0 x < Bin0.Positive modulus)%b0.
+  : forall (x : T), (convert.into.b0 x < Nat0.Fast.Positive modulus)%nat0_fast.
 Parameter injectivity
   : forall {x : T} {y : T}, convert.into.b0 x = convert.into.b0 y -> x = y.
 Parameter addition
   : forall (x : T) (y : T),
       (convert.into.b0 (add x y)
-        = (convert.into.b0 x + convert.into.b0 y) %. modulus)%b0.
+        = (convert.into.b0 x + convert.into.b0 y) %. modulus)%nat0_fast.
 Parameter subtraction
   : forall (x : T) (y : T),
       ((convert.into.b0 (sub x y) + convert.into.b0 y) %. modulus
-        = convert.into.b0 x)%b0.
+        = convert.into.b0 x)%nat0_fast.
 Parameter negation
   : forall (x : T),
-      ((convert.into.b0 (negate x) + convert.into.b0 x) %. modulus = 0)%b0.
+      ((convert.into.b0 (negate x) + convert.into.b0 x) %. modulus = 0)%nat0_fast.
 Parameter multiplication
   : forall (x : T) (y : T),
       (convert.into.b0 (mul x y)
-        = (convert.into.b0 x * convert.into.b0 y) %. modulus)%b0.
+        = (convert.into.b0 x * convert.into.b0 y) %. modulus)%nat0_fast.
 
 End conversion. (* conversion *)
 
@@ -95,15 +95,15 @@ Proof.
     leibniz
       (W.conversion.addition (&x + &y) &z),
       (W.conversion.addition &x &y),
-      (Bin0.modulo.sum.left.absorption
-        (W.convert.into.b0 &x + W.convert.into.b0 &y)%b0 (W.convert.into.b0 &z)
+      (Nat0.Fast.modulo.sum.left.absorption
+        (W.convert.into.b0 &x + W.convert.into.b0 &y)%nat0_fast (W.convert.into.b0 &z)
         W.modulus),
       (W.conversion.addition &x (&y + &z)),
       (W.conversion.addition &y &z),
-      (Bin0.modulo.sum.right.absorption
-        (W.convert.into.b0 &x) (W.convert.into.b0 &y + W.convert.into.b0 &z)%b0
+      (Nat0.Fast.modulo.sum.right.absorption
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y + W.convert.into.b0 &z)%nat0_fast
         W.modulus),
-      (Bin0.addition.associativity
+      (Nat0.Fast.addition.associativity
         (W.convert.into.b0 &x) (W.convert.into.b0 &y) (W.convert.into.b0 &z))
       in |- *.
     quod idem est.
@@ -120,7 +120,7 @@ Proof.
     leibniz
       (W.conversion.addition &x &y),
       (W.conversion.addition &y &x),
-      (Bin0.addition.commutativity (W.convert.into.b0 &x) (W.convert.into.b0 &y))
+      (Nat0.Fast.addition.commutativity (W.convert.into.b0 &x) (W.convert.into.b0 &y))
       in |- *.
     quod idem est.
   }
@@ -135,12 +135,12 @@ Proof.
   {
     lemma facto : W.convert.into.b0 (W.Zero + &x) = W.convert.into.b0 &x.
     {
-      match (Bin0.addition.identity (W.convert.into.b0 &x)) with | left _ end.
+      match (Nat0.Fast.addition.identity (W.convert.into.b0 &x)) with | left _ end.
       leibniz
         (W.conversion.addition W.Zero &x),
         W.conversion.zero,
         &left,
-        (Bin0.modulo.identity
+        (Nat0.Fast.modulo.identity
           (W.convert.into.b0 &x) W.modulus (W.conversion.boundedness &x))
         in |- *.
       quod idem est.
@@ -258,15 +258,15 @@ Proof.
     leibniz
       (W.conversion.multiplication (&x * &y) &z),
       (W.conversion.multiplication &x &y),
-      (Bin0.modulo.product.left.absorption
-        (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0 (W.convert.into.b0 &z)
+      (Nat0.Fast.modulo.product.left.absorption
+        (W.convert.into.b0 &x * W.convert.into.b0 &y)%nat0_fast (W.convert.into.b0 &z)
         W.modulus),
       (W.conversion.multiplication &x (&y * &z)),
       (W.conversion.multiplication &y &z),
-      (Bin0.modulo.product.right.absorption
-        (W.convert.into.b0 &x) (W.convert.into.b0 &y * W.convert.into.b0 &z)%b0
+      (Nat0.Fast.modulo.product.right.absorption
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y * W.convert.into.b0 &z)%nat0_fast
         W.modulus),
-      (Bin0.multiplication.associativity
+      (Nat0.Fast.multiplication.associativity
         (W.convert.into.b0 &x) (W.convert.into.b0 &y) (W.convert.into.b0 &z))
       in |- *.
     quod idem est.
@@ -283,7 +283,7 @@ Proof.
     leibniz
       (W.conversion.multiplication &x &y),
       (W.conversion.multiplication &y &x),
-      (Bin0.multiplication.commutativity (W.convert.into.b0 &x) (W.convert.into.b0 &y))
+      (Nat0.Fast.multiplication.commutativity (W.convert.into.b0 &x) (W.convert.into.b0 &y))
       in |- *.
     quod idem est.
   }
@@ -298,12 +298,12 @@ Proof.
   {
     lemma facto : W.convert.into.b0 (W.One * &x) = W.convert.into.b0 &x.
     {
-      match (Bin0.multiplication.identity (W.convert.into.b0 &x)) with | left _ end.
+      match (Nat0.Fast.multiplication.identity (W.convert.into.b0 &x)) with | left _ end.
       leibniz
         (W.conversion.multiplication W.One &x),
         W.conversion.one,
         &left,
-        (Bin0.modulo.identity
+        (Nat0.Fast.modulo.identity
           (W.convert.into.b0 &x) W.modulus (W.conversion.boundedness &x))
         in |- *.
       quod idem est.
@@ -324,18 +324,18 @@ Proof.
   {
     lemma facto : W.convert.into.b0 (&x * W.Zero) = W.convert.into.b0 W.Zero.
     {
-      match (Bin0.multiplication.annihilation (W.convert.into.b0 &x)) with | _ r end.
-      lemma positive : (0 < Bin0.Positive W.modulus)%b0.
+      match (Nat0.Fast.multiplication.annihilation (W.convert.into.b0 &x)) with | _ r end.
+      lemma positive : (0 < Nat0.Fast.Positive W.modulus)%nat0_fast.
       {
-        simpl Bin0.LessThan in |- *.
+        simpl Nat0.Fast.LessThan in |- *.
         exists W.modulus.
-        ipso (refl (Bin0.Positive W.modulus)).
+        ipso (refl (Nat0.Fast.Positive W.modulus)).
       }
       leibniz
         (W.conversion.multiplication &x W.Zero),
         W.conversion.zero,
         &r,
-        (Bin0.modulo.identity 0%b0 W.modulus &positive)
+        (Nat0.Fast.modulo.identity 0%nat0_fast W.modulus &positive)
         in |- *.
       quod idem est.
     }
@@ -360,26 +360,26 @@ Proof.
   intros x y z.
   lemma facto : W.convert.into.b0 (&x * (&y + &z)) = W.convert.into.b0 ((&x * &y) + (&x * &z)).
   {
-    match (Bin0.multiplication.distributivity.over.addition
+    match (Nat0.Fast.multiplication.distributivity.over.addition
             (W.convert.into.b0 &x) (W.convert.into.b0 &y) (W.convert.into.b0 &z))
     with | spread _ end.
     leibniz
       (W.conversion.multiplication &x (&y + &z)),
       (W.conversion.addition &y &z),
-      (Bin0.modulo.product.right.absorption
-        (W.convert.into.b0 &x) (W.convert.into.b0 &y + W.convert.into.b0 &z)%b0
+      (Nat0.Fast.modulo.product.right.absorption
+        (W.convert.into.b0 &x) (W.convert.into.b0 &y + W.convert.into.b0 &z)%nat0_fast
         W.modulus),
       &spread,
       (W.conversion.addition (&x * &y) (&x * &z)),
       (W.conversion.multiplication &x &y),
       (W.conversion.multiplication &x &z),
-      (Bin0.modulo.sum.left.absorption
-        (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0
-        ((W.convert.into.b0 &x * W.convert.into.b0 &z) %. W.modulus)%b0
+      (Nat0.Fast.modulo.sum.left.absorption
+        (W.convert.into.b0 &x * W.convert.into.b0 &y)%nat0_fast
+        ((W.convert.into.b0 &x * W.convert.into.b0 &z) %. W.modulus)%nat0_fast
         W.modulus),
-      (Bin0.modulo.sum.right.absorption
-        (W.convert.into.b0 &x * W.convert.into.b0 &y)%b0
-        (W.convert.into.b0 &x * W.convert.into.b0 &z)%b0 W.modulus)
+      (Nat0.Fast.modulo.sum.right.absorption
+        (W.convert.into.b0 &x * W.convert.into.b0 &y)%nat0_fast
+        (W.convert.into.b0 &x * W.convert.into.b0 &z)%nat0_fast W.modulus)
       in |- *.
     quod idem est.
   }

@@ -20,7 +20,6 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -35,7 +34,7 @@ Module SignedBin. (* SignedBin *)
  * binary and the arithmetic reduces to [Nat.Fast]'s, as [Integer]'s reduces to
  * [Nat]'s.
  *
- * Three cases rather than a sign beside a [Bin0]: [Nat.Fast] has no zero,
+ * Three cases rather than a sign beside a [Nat0.Fast]: [Nat.Fast] has no zero,
  * so zero has exactly one spelling here. A sign paired with a magnitude that
  * can itself be zero admits both [+ 0] and [- 0], and equality on this type
  * is structural.
@@ -82,36 +81,36 @@ Definition negate := fun (x : SignedBin) .
   | + p => - p
   end.
 
-(* [SignedBin -> Bin0] *)
+(* [SignedBin -> Nat0.Fast] *)
 Definition abs := fun (x : SignedBin) .
   match x with
-  | - p => Bin0.Positive p
-  | 0   => Bin0.Zero
-  | + p => Bin0.Positive p
+  | - p => Nat0.Fast.Positive p
+  | 0   => Nat0.Fast.Zero
+  | + p => Nat0.Fast.Positive p
   end.
 
 (* The positive part, zero below it; [add] is written from it. *)
-(* [SignedBin -> Bin0] *)
+(* [SignedBin -> Nat0.Fast] *)
 Definition ramp := fun (x : SignedBin) .
   match x with
-  | - _ => Bin0.Zero
-  | 0   => Bin0.Zero
-  | + p => Bin0.Positive p
+  | - _ => Nat0.Fast.Zero
+  | 0   => Nat0.Fast.Zero
+  | + p => Nat0.Fast.Positive p
   end.
 
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
-(* The conversions down: [None] below zero for [Bin0], and at or below
+(* The conversions down: [None] below zero for [Nat0.Fast], and at or below
  * it for [Nat.Fast], which has no zero to answer with.
  *)
-(* [SignedBin -> Option Bin0] *)
+(* [SignedBin -> Option Nat0.Fast] *)
 Definition b0 := fun (x : SignedBin) .
   match x with
   | - _ => None
-  | 0   => Some Bin0.Zero
-  | + p => Some (Bin0.Positive p)
+  | 0   => Some Nat0.Fast.Zero
+  | + p => Some (Nat0.Fast.Positive p)
   end.
 
 (* [SignedBin -> Option Nat.Fast] *)
@@ -160,14 +159,14 @@ Module from. (* convert.from *)
 (* [Nat.Fast -> SignedBin] *)
 Definition b := fun (p : Nat.Fast) . (+ p).
 
-(* [Bin0 -> SignedBin] *)
-Definition b0 := fun (n : Bin0) .
+(* [Nat0.Fast -> SignedBin] *)
+Definition b0 := fun (n : Nat0.Fast) .
   match n return SignedBin with
-  | Bin0.Zero       => 0
-  | Bin0.Positive p => + p
+  | Nat0.Fast.Zero       => 0
+  | Nat0.Fast.Positive p => + p
   end.
 
-(* [Bin0] reads the magnitude, the sign is applied after. [- 0] reads as
+(* [Nat0.Fast] reads the magnitude, the sign is applied after. [- 0] reads as
  * zero, this type having one zero and [negate] sending it to itself.
  * Hexadecimal is refused there too, so a literal carries only [0] and [1].
  *)
@@ -175,10 +174,10 @@ Definition b0 := fun (n : Bin0) .
 Definition numeral := fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      Option.map convert.from.b0 (Bin0.convert.from.digits Bin0.Zero d)
+      Option.map convert.from.b0 (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      Option.map (fun (n : Bin0) . negate (convert.from.b0 n))
-        (Bin0.convert.from.digits Bin0.Zero d)
+      Option.map (fun (n : Nat0.Fast) . negate (convert.from.b0 n))
+        (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
   | Literal.Signed.HEX _ => None
   end.
 
@@ -201,13 +200,13 @@ Definition b_difference := fun (p : Nat.Fast) (q : Nat.Fast) .
   | _, _                        => 0
   end.
 
-(* [Bin0 -> Bin0 -> SignedBin] *)
-Definition b0_difference := fun (a : Bin0) (b : Bin0) .
+(* [Nat0.Fast -> Nat0.Fast -> SignedBin] *)
+Definition b0_difference := fun (a : Nat0.Fast) (b : Nat0.Fast) .
   match a, b with
-  | Bin0.Zero, Bin0.Zero             => 0
-  | Bin0.Zero, Bin0.Positive q       => - q
-  | Bin0.Positive p, Bin0.Zero       => + p
-  | Bin0.Positive p, Bin0.Positive q => b_difference p q
+  | Nat0.Fast.Zero, Nat0.Fast.Zero             => 0
+  | Nat0.Fast.Zero, Nat0.Fast.Positive q       => - q
+  | Nat0.Fast.Positive p, Nat0.Fast.Zero       => + p
+  | Nat0.Fast.Positive p, Nat0.Fast.Positive q => b_difference p q
   end.
 
 (* Every value is [ramp x] less [ramp (negate x)], one of which is always
@@ -216,8 +215,8 @@ Definition b0_difference := fun (a : Bin0) (b : Bin0) .
  *)
 (* [SignedBin -> SignedBin -> SignedBin] *)
 Definition add := fun (x : SignedBin) (y : SignedBin) .
-  b0_difference (ramp x + ramp y)%b0
-                          (ramp (negate x) + ramp (negate y))%b0.
+  b0_difference (ramp x + ramp y)%nat0_fast
+                          (ramp (negate x) + ramp (negate y))%nat0_fast.
 
 Notation "x + y" := (add x y) (only parsing)
   : jw_signed_bin_scope.
@@ -260,9 +259,9 @@ Notation "x * y" := (mul x y) (only parsing)
 (* [SignedBin -> Nat.Fast -> SignedBin] *)
 Definition divide := fun (x : SignedBin) (d : Nat.Fast) .
   match x with
-  | - p => negate (convert.from.b0 (p /. d)%b0)
+  | - p => negate (convert.from.b0 (p /. d)%nat0_fast)
   | 0   => 0
-  | + p => convert.from.b0 (p /. d)%b0
+  | + p => convert.from.b0 (p /. d)%nat0_fast
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
@@ -506,10 +505,10 @@ Module difference. (* conversion.difference *)
 (* [difference] with the zero cases added. *)
 (* conversion.difference.extension *)
 Theorem extension
-  : forall (a : Bin0) (b : Bin0),
+  : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.into.integer (b0_difference a b)
     = Integer.nat0_difference
-        (Bin0.convert.into.nat0 a) (Bin0.convert.into.nat0 b).
+        (Nat0.Fast.convert.into.nat0 a) (Nat0.Fast.convert.into.nat0 b).
 Proof.
   intros a b.
   match &a with | | p end.
@@ -640,9 +639,9 @@ Theorem division
 Proof.
   intros x d.
   lemma embedding
-    : forall (n : Bin0),
+    : forall (n : Nat0.Fast),
         convert.into.integer (convert.from.b0 n)
-        = Integer.convert.from.nat0 (Bin0.convert.into.nat0 n).
+        = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 n).
   {
     intro n.
     match n with | | q end.
@@ -656,33 +655,33 @@ Proof.
   match &x with | p | | p end.
   -
     let proof c
-      : Bin0.convert.into.nat0 (p /. &d)%b0
+      : Nat0.Fast.convert.into.nat0 (p /. &d)%nat0_fast
         = (Nat.Fast.convert.into.nat &p /. Nat.Fast.convert.into.nat &d)%n0
-      := Bin0.conversion.division p &d.
+      := Nat0.Fast.conversion.division p &d.
     simpl divide in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
-    leibniz (conversion.negation (convert.from.b0 (p /. &d)%b0)),
-      (&embedding (p /. &d)%b0), &c in |- *.
+    leibniz (conversion.negation (convert.from.b0 (p /. &d)%nat0_fast)),
+      (&embedding (p /. &d)%nat0_fast), &c in |- *.
     quod idem est.
   -
     simpl in |- *.
     quod idem est.
   -
     let proof c
-      : Bin0.convert.into.nat0 (p /. &d)%b0
+      : Nat0.Fast.convert.into.nat0 (p /. &d)%nat0_fast
         = (Nat.Fast.convert.into.nat &p /. Nat.Fast.convert.into.nat &d)%n0
-      := Bin0.conversion.division p &d.
+      := Nat0.Fast.conversion.division p &d.
     simpl divide in |- *.
     simpl convert.into.integer at 2 in |- *.
     simpl Integer.divide in |- *.
-    leibniz (&embedding (p /. &d)%b0), &c in |- *.
+    leibniz (&embedding (p /. &d)%nat0_fast), &c in |- *.
     quod idem est.
 Qed.
 
 (* conversion.ramp *)
 Theorem ramp
-  : forall (x : SignedBin), Bin0.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
+  : forall (x : SignedBin), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
   intros x.
   match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -698,15 +697,15 @@ Module difference. (* difference *)
 (* Two differences agree when their sides balance crosswise. *)
 (* difference.invariance *)
 Theorem invariance
-  : forall {a : Bin0} {b : Bin0} {c : Bin0} {d : Bin0},
-      (a + d = c + b)%b0 ->
+  : forall {a : Nat0.Fast} {b : Nat0.Fast} {c : Nat0.Fast} {d : Nat0.Fast},
+      (a + d = c + b)%nat0_fast ->
       b0_difference a b = b0_difference c d.
 Proof.
   intros a b c d e.
-  let proof f := congru Bin0.convert.into.nat0, &e.
+  let proof f := congru Nat0.Fast.convert.into.nat0, &e.
   leibniz
-    (Bin0.conversion.addition &a &d),
-    (Bin0.conversion.addition &c &b)
+    (Nat0.Fast.conversion.addition &a &d),
+    (Nat0.Fast.conversion.addition &c &b)
     in &f.
   lemma facto
     : convert.into.integer (b0_difference &a &b) = convert.into.integer (b0_difference &c &d).
@@ -722,28 +721,28 @@ Qed.
 
 (* difference.additivity *)
 Theorem additivity
-  : forall (a : Bin0) (b : Bin0) (c : Bin0) (d : Bin0),
+  : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       b0_difference a b + b0_difference c d
-      = b0_difference (a + c)%b0 (b + d)%b0.
+      = b0_difference (a + c)%nat0_fast (b + d)%nat0_fast.
 Proof.
   intros a b c d.
   lemma facto
     : convert.into.integer (b0_difference &a &b + b0_difference &c &d)
       = convert.into.integer
-          (b0_difference (&a + &c)%b0 (&b + &d)%b0).
+          (b0_difference (&a + &c)%nat0_fast (&b + &d)%nat0_fast).
   {
     leibniz
       (conversion.addition (b0_difference &a &b) (b0_difference &c &d)),
       (conversion.difference.extension &a &b),
       (conversion.difference.extension &c &d),
-      (conversion.difference.extension (&a + &c)%b0 (&b + &d)%b0),
-      (Bin0.conversion.addition &a &c),
-      (Bin0.conversion.addition &b &d)
+      (conversion.difference.extension (&a + &c)%nat0_fast (&b + &d)%nat0_fast),
+      (Nat0.Fast.conversion.addition &a &c),
+      (Nat0.Fast.conversion.addition &b &d)
       in |- *.
     ipso
       (Integer.difference.nat0.additivity
-        (Bin0.convert.into.nat0 &a) (Bin0.convert.into.nat0 &b)
-        (Bin0.convert.into.nat0 &c) (Bin0.convert.into.nat0 &d)).
+        (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)
+        (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &d)).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -751,39 +750,39 @@ Qed.
 (* The difference's positive part with [b] is its negative part with [a]. *)
 (* difference.specification *)
 Theorem specification
-  : forall (a : Bin0) (b : Bin0),
+  : forall (a : Nat0.Fast) (b : Nat0.Fast),
       (ramp (b0_difference a b) + b
-        = ramp (negate (b0_difference a b)) + a)%b0.
+        = ramp (negate (b0_difference a b)) + a)%nat0_fast.
 Proof.
   intros a b.
   lemma facto
-    : Bin0.convert.into.nat0 (ramp (b0_difference &a &b) + &b)%b0
-      = Bin0.convert.into.nat0
-          (ramp (negate (b0_difference &a &b)) + &a)%b0.
+    : Nat0.Fast.convert.into.nat0 (ramp (b0_difference &a &b) + &b)%nat0_fast
+      = Nat0.Fast.convert.into.nat0
+          (ramp (negate (b0_difference &a &b)) + &a)%nat0_fast.
   {
     leibniz
-      (Bin0.conversion.addition (ramp (b0_difference &a &b)) &b),
-      (Bin0.conversion.addition (ramp (negate (b0_difference &a &b))) &a),
+      (Nat0.Fast.conversion.addition (ramp (b0_difference &a &b)) &b),
+      (Nat0.Fast.conversion.addition (ramp (negate (b0_difference &a &b))) &a),
       (conversion.ramp (b0_difference &a &b)),
       (conversion.ramp (negate (b0_difference &a &b))),
       (conversion.negation (b0_difference &a &b)),
       (conversion.difference.extension &a &b)
       in |- *.
     ipso
-      (Integer.difference.nat0.specification (Bin0.convert.into.nat0 &a) (Bin0.convert.into.nat0 &b)).
+      (Integer.difference.nat0.specification (Nat0.Fast.convert.into.nat0 &a) (Nat0.Fast.convert.into.nat0 &b)).
   }
-  ipso (Bin0.conversion.injectivity &facto).
+  ipso (Nat0.Fast.conversion.injectivity &facto).
 Qed.
 
 (* difference.identity *)
-Theorem identity : forall (a : Bin0), b0_difference a 0%b0 = convert.from.b0 a.
+Theorem identity : forall (a : Nat0.Fast), b0_difference a 0%nat0_fast = convert.from.b0 a.
 Proof.
   intro a.
   match &a with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* difference.negation *)
-Theorem negation : forall (b : Bin0), b0_difference 0%b0 b = negate (convert.from.b0 b).
+Theorem negation : forall (b : Nat0.Fast), b0_difference 0%nat0_fast b = negate (convert.from.b0 b).
 Proof.
   intro b.
   match &b with | | q end; simpl in |- *; quod idem est.
@@ -796,14 +795,14 @@ Module narrowing. (* narrowing *)
 Module bin0. (* narrowing.bin0 *)
 
 (* narrowing.bin0.retraction *)
-Theorem retraction : forall (n : Bin0), convert.into.b0 (convert.from.b0 n) = Some n.
+Theorem retraction : forall (n : Nat0.Fast), convert.into.b0 (convert.from.b0 n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* narrowing.bin0.specification *)
-Theorem specification : forall (x : SignedBin) (n : Bin0), convert.into.b0 x = Some n <-> x = convert.from.b0 n.
+Theorem specification : forall (x : SignedBin) (n : Nat0.Fast), convert.into.b0 x = Some n <-> x = convert.from.b0 n.
 Proof.
   intros x n.
   divide et impera.
@@ -875,7 +874,7 @@ Module embedding. (* embedding *)
 
 (* embedding.injectivity *)
 Theorem injectivity
-  : forall {m : Bin0} {n : Bin0},
+  : forall {m : Nat0.Fast} {n : Nat0.Fast},
       convert.from.b0 m = convert.from.b0 n -> m = n.
 Proof.
   intros m n e.
@@ -1504,13 +1503,13 @@ Module embedding. (* order.embedding *)
  *)
 (* order.embedding.preservation *)
 Theorem preservation
-  : forall (m : Bin0) (n : Bin0),
-      Bin0.LessThan m n <-> LessThan (convert.from.b0 m) (convert.from.b0 n).
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.LessThan m n <-> LessThan (convert.from.b0 m) (convert.from.b0 n).
 Proof.
   intros m n.
   lemma additivity
-    : forall (a : Bin0) (k : Nat.Fast),
-        convert.from.b0 (a + Bin0.Positive k)%b0
+    : forall (a : Nat0.Fast) (k : Nat.Fast),
+        convert.from.b0 (a + Nat0.Fast.Positive k)%nat0_fast
         = convert.from.b0 a + (+ k).
   {
     intros a k.
@@ -1518,7 +1517,7 @@ Proof.
   }
   divide et impera.
   - intro h.
-    simpl Bin0.LessThan in &h.
+    simpl Nat0.Fast.LessThan in &h.
     match &h with | k e end.
     simpl LessThan in |- *.
     exists &k.
@@ -1527,14 +1526,14 @@ Proof.
   - intro h.
     simpl LessThan in &h.
     match &h with | k e end.
-    simpl Bin0.LessThan in |- *.
+    simpl Nat0.Fast.LessThan in |- *.
     exists &k.
     leibniz <- (&additivity &m &k) in &e.
     ipso (embedding.injectivity &e).
 Qed.
 
 (* order.embedding.nonnegativity *)
-Theorem nonnegativity : forall (n : Bin0), 0 <= convert.from.b0 n.
+Theorem nonnegativity : forall (n : Nat0.Fast), 0 <= convert.from.b0 n.
 Proof.
   intro n.
   match &n with | | p end.
@@ -1688,7 +1687,7 @@ Qed.
 (* multiplication.magnitude *)
 Theorem magnitude
   : forall (x : SignedBin) (y : SignedBin),
-      abs (x * y) = (abs x * abs y)%b0.
+      abs (x * y) = (abs x * abs y)%nat0_fast.
 Proof.
   intros x y.
   match &x with | p | | p end; match &y with | q | | q end; simpl in |- *; quod idem est.
@@ -1847,22 +1846,22 @@ Module division. (* division *)
 (* division.magnitude *)
 Theorem magnitude
   : forall (x : SignedBin) (d : Nat.Fast),
-      abs (x /. d) = (abs x /. d)%b0.
+      abs (x /. d) = (abs x /. d)%nat0_fast.
 Proof.
   intros x d.
   match &x with | p | | p end.
   -
     simpl divide, abs in |- *.
-    match (p /. &d)%b0 with | | k end;
+    match (p /. &d)%nat0_fast with | | k end;
       simpl convert.from.b0, negate in |- *; quod idem est.
   -
     simpl divide, abs in |- *.
-    simpl Bin0.divide, Bin0.div in |- *.
+    simpl Nat0.Fast.divide, Nat0.Fast.div in |- *.
     simpl in |- *.
     quod idem est.
   -
     simpl divide, abs in |- *.
-    match (p /. &d)%b0 with | | k end;
+    match (p /. &d)%nat0_fast with | | k end;
       simpl convert.from.b0 in |- *; quod idem est.
 Qed.
 
@@ -2090,24 +2089,24 @@ Number Notation SignedBin.T SignedBin.convert.from.numeral SignedBin.convert.int
   : jw_signed_bin_scope.
 
 (* A [Nat.Fast] stands wherever a [SignedBin] is expected, read as its [Positive],
- * and a [Bin0] through [convert.from.b0]; both are printed where
+ * and a [Nat0.Fast] through [convert.from.b0]; both are printed where
  * they happened. The direct [Nat.Fast >-> SignedBin] and the indirect one through
- * [Bin0] give the same term, as [Nat]'s two paths into [Integer] do.
+ * [Nat0.Fast] give the same term, as [Nat]'s two paths into [Integer] do.
  *)
 Coercion SignedBin.Positive : Nat.Fast >-> SignedBin.
-Coercion SignedBin.convert.from.b0 : Bin0 >-> SignedBin.
+Coercion SignedBin.convert.from.b0 : Nat0.Fast >-> SignedBin.
 Add Printing Coercion SignedBin.Positive.
 Add Printing Coercion SignedBin.convert.from.b0.
 
 (* [<] is not well founded on a signed type, there being no least value, so
- * the descent is on the magnitude: [abs] lands in [Bin0], where [<]
+ * the descent is on the magnitude: [abs] lands in [Nat0.Fast], where [<]
  * is well founded, and [Induced] pulls that back. [Integer] descends the same
  * way over [Nat0].
  *)
 Instance SignedBin_magnitude_well_founded
-  : WF (Induced (<)%b0 SignedBin.abs) :=
-  WF.induced (<)%b0 SignedBin.abs
-    Bin0_less_than_well_founded.
+  : WF (Induced (<)%nat0_fast SignedBin.abs) :=
+  WF.induced (<)%nat0_fast SignedBin.abs
+    Nat0_Fast_less_than_well_founded.
 
 Instance SignedBin_ordered
   : Ordered SignedBin.compare (<)%b_signed :=
@@ -2124,7 +2123,7 @@ Instance SignedBin_add_monoid
 Instance SignedBin_add_commutative : Commutative SignedBin.add :=
   {| Commutative.commutativity := SignedBin.addition.commutativity |}.
 
-(* What the signed type buys over [Bin0]: every value has an inverse,
+(* What the signed type buys over [Nat0.Fast]: every value has an inverse,
  * so the additive monoid becomes a group.
  *)
 Instance SignedBin_add_group

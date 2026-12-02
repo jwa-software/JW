@@ -15,7 +15,6 @@ From JW Require Export Core.All.
 From JW Require Export Algebra.All.
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Collection.List.
-From JW Require Export Types.Number.Binary.Bin0.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.
 From JW Require Export Types.Typeclass.Comparable.

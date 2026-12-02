@@ -7,8 +7,8 @@ From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
@@ -53,16 +53,16 @@ Definition b := fun (w : Weekday) .
   end.
 
 (* The weekday's place in the week counted from 0, [Monday] being 0. *)
-(* [Weekday -> Bin0] *)
+(* [Weekday -> Nat0.Fast] *)
 Definition b0 := fun (w : Weekday) .
   match w with
-  | Monday    => Bin0.Zero
-  | Tuesday   => Bin0.Positive 1
-  | Wednesday => Bin0.Positive 2
-  | Thursday  => Bin0.Positive 3
-  | Friday    => Bin0.Positive 4
-  | Saturday  => Bin0.Positive 5
-  | Sunday    => Bin0.Positive 6
+  | Monday    => Nat0.Fast.Zero
+  | Tuesday   => Nat0.Fast.Positive 1
+  | Wednesday => Nat0.Fast.Positive 2
+  | Thursday  => Nat0.Fast.Positive 3
+  | Friday    => Nat0.Fast.Positive 4
+  | Saturday  => Nat0.Fast.Positive 5
+  | Sunday    => Nat0.Fast.Positive 6
   end.
 
 End into. (* convert.into *)
@@ -84,17 +84,17 @@ Definition b := fun (n : Nat.Fast) .
   end.
 
 (* The weekday at a place in the week counted from 0, [None] past 6. *)
-(* [Bin0 -> Option Weekday] *)
-Definition b0 := fun (k : Bin0) .
+(* [Nat0.Fast -> Option Weekday] *)
+Definition b0 := fun (k : Nat0.Fast) .
   match k with
-  | Bin0.Zero       => Some Monday
-  | Bin0.Positive 1 => Some Tuesday
-  | Bin0.Positive 2 => Some Wednesday
-  | Bin0.Positive 3 => Some Thursday
-  | Bin0.Positive 4 => Some Friday
-  | Bin0.Positive 5 => Some Saturday
-  | Bin0.Positive 6 => Some Sunday
-  | Bin0.Positive _ => None
+  | Nat0.Fast.Zero       => Some Monday
+  | Nat0.Fast.Positive 1 => Some Tuesday
+  | Nat0.Fast.Positive 2 => Some Wednesday
+  | Nat0.Fast.Positive 3 => Some Thursday
+  | Nat0.Fast.Positive 4 => Some Friday
+  | Nat0.Fast.Positive 5 => Some Saturday
+  | Nat0.Fast.Positive 6 => Some Sunday
+  | Nat0.Fast.Positive _ => None
   end.
 
 End from. (* convert.from *)
@@ -264,7 +264,7 @@ Qed.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (w : Weekday), convert.from.b0 k = Some w <-> convert.into.b0 w = k.
+  : forall (k : Nat0.Fast) (w : Weekday), convert.from.b0 k = Some w <-> convert.into.b0 w = k.
 Proof.
   intros k w.
   divide et impera.

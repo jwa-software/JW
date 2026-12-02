@@ -9,7 +9,6 @@ From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Derived.Support.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Ordered.
@@ -361,19 +360,19 @@ Qed.
 End b. (* Power.b *)
 
 (* As [n0], with the count in binary. *)
-(* [forall {A : Type}, (A -> A -> A) -> A -> Bin0 -> A -> A] *)
-Definition b0 := fun {A : Type} (op : A -> A -> A) (e : A) (k : Bin0) (x : A) .
+(* [forall {A : Type}, (A -> A -> A) -> A -> Nat0.Fast -> A -> A] *)
+Definition b0 := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x : A) .
   match k with
-  | Bin0.Zero       => e
-  | Bin0.Positive p => b op p x
+  | Nat0.Fast.Zero       => e
+  | Nat0.Fast.Positive p => b op p x
   end.
 
 Module b0. (* Power.b0 *)
 
 (* Power.b0.conversion *)
 Theorem conversion
-  : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : Bin0),
-      b0 op e k x = n0 op e (Bin0.convert.into.nat0 k) x.
+  : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : Nat0.Fast),
+      b0 op e k x = n0 op e (Nat0.Fast.convert.into.nat0 k) x.
 Proof.
   intros A op e Sg x k.
   match k with | | p end; simpl in |- *.
@@ -383,40 +382,40 @@ Qed.
 
 (* Power.b0.idempotence *)
 Theorem idempotence
-  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Bin0),
-      ~ (a = Bin0.Zero) -> b0 op e a x = x.
+  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
+      ~ (a = Nat0.Fast.Zero) -> b0 op e a x = x.
 Proof.
   intros A op e I x a h.
   match a with | | p end.
-  - ex (&h (Identity.reflexivity Bin0.Zero)) quodlibet.
+  - ex (&h (Identity.reflexivity Nat0.Fast.Zero)) quodlibet.
   - simpl in |- *.
     ipso (b.idempotence &x &p).
 Qed.
 
-(* As [n0.support], the indicator of a [Bin0] reducing on [0] and on
- * [Bin0.Positive p] alike through [Ordered.equal_to Bin0.compare].
+(* As [n0.support], the indicator of a [Nat0.Fast] reducing on [0] and on
+ * [Nat0.Fast.Positive p] alike through [Ordered.equal_to Nat0.Fast.compare].
  *)
 (* Power.b0.support *)
 Theorem support
-  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Bin0),
-      b0 op e a x = b0 op e (Support.indicator Bin0.Zero (Bin0.Positive Nat.Fast.Unity) a) x.
+  : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
+      b0 op e a x = b0 op e (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x.
 Proof.
   intros A op e I x a.
   match a with | | p end.
-  - ipso (Identity.reflexivity (b0 &op &e Bin0.Zero &x)).
+  - ipso (Identity.reflexivity (b0 &op &e Nat0.Fast.Zero &x)).
   - ipso (b.idempotence &x &p).
 Qed.
 
 (* Power.b0.specialization *)
 Theorem specialization
-  : forall (m : Bin0) (k : Bin0),
-      b0 Bin0.mul (Bin0.Positive Nat.Fast.Unity) k m = Bin0.power m k.
+  : forall (m : Nat0.Fast) (k : Nat0.Fast),
+      b0 Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k.
 Proof.
   intros m k.
   match k with | | q end.
   - simpl in |- *.
     quod idem est.
-  - simpl b0, Bin0.power in |- *.
+  - simpl b0, Nat0.Fast.power in |- *.
     match m with | | p end.
     + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
       * simpl in |- *.

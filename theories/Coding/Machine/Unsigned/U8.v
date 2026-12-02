@@ -18,7 +18,6 @@ From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -189,14 +188,14 @@ Definition byte := fun (x : U8) .
 (* The bits read as a number in base two, the most significant first; [10]
  * is two in binary digits.
  *)
-(* [U8 -> Bin0] *)
+(* [U8 -> Nat0.Fast] *)
 Definition b0 := fun (x : U8) .
   match x with
   | U8.introduction (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       (10 * (10 * (10 * (10 * (10 * (10 * (10 * Bit.convert.into.b0 x7
         + Bit.convert.into.b0 x6) + Bit.convert.into.b0 x5) + Bit.convert.into.b0 x4)
         + Bit.convert.into.b0 x3) + Bit.convert.into.b0 x2) + Bit.convert.into.b0 x1)
-        + Bit.convert.into.b0 x0)%b0
+        + Bit.convert.into.b0 x0)%nat0_fast
   end.
 
 (* The value as a [SignedBin], through [convert.into.b0]. *)
@@ -207,12 +206,12 @@ Definition b_signed := fun (x : U8) . SignedBin.convert.from.b0 (convert.into.b0
  * for stating and proving, and computing goes through [convert.into.b0].
  *)
 (* [U8 -> Nat0] *)
-Definition nat0 := fun (x : U8) . Bin0.convert.into.nat0 (convert.into.b0 x).
+Definition nat0 := fun (x : U8) . Nat0.Fast.convert.into.nat0 (convert.into.b0 x).
 
 (* [x] as a literal, in decimal. *)
 (* [U8 -> Literal.Unsigned] *)
 Definition numeral := fun (x : U8) .
-  Literal.Unsigned.DEC (Bin0.convert.into.dec (convert.into.b0 x)).
+  Literal.Unsigned.DEC (Nat0.Fast.convert.into.dec (convert.into.b0 x)).
 
 End into. (* convert.into *)
 
@@ -230,18 +229,18 @@ Fixpoint b (p : Nat.Fast) : U8 :=
   | (p' :: 1)%nat_fast => append_bit 1 (b p')
   end.
 
-(* [Bin0 -> U8] *)
-Definition b0 := fun (n : Bin0) .
+(* [Nat0.Fast -> U8] *)
+Definition b0 := fun (n : Nat0.Fast) .
   match n with
-  | Bin0.Zero       => Zero
-  | Bin0.Positive p => convert.from.b p
+  | Nat0.Fast.Zero       => Zero
+  | Nat0.Fast.Positive p => convert.from.b p
   end.
 
 (* [Nat -> U8] *)
 Definition nat := fun (n : Nat) . convert.from.b (Nat.Fast.convert.from.nat n).
 
 (* [Nat0 -> U8] *)
-Definition nat0 := fun (n : Nat0) . convert.from.b0 (Bin0.convert.from.nat0 n).
+Definition nat0 := fun (n : Nat0) . convert.from.b0 (Nat0.Fast.convert.from.nat0 n).
 
 (* [z] modulo 256 (2^8), a negative [z] counted down from 256. *)
 (* [SignedBin -> U8] *)
@@ -259,10 +258,10 @@ Definition b_signed := fun (z : SignedBin) .
 Definition numeral := fun (u : Literal.Unsigned) .
   let value :=
     match u with
-    | Literal.Unsigned.DEC d     => Bin0.convert.from.dec 0%b0 d
-    | Literal.Unsigned.HEX h => Bin0.convert.from.hex 0%b0 h
+    | Literal.Unsigned.DEC d     => Nat0.Fast.convert.from.dec 0%nat0_fast d
+    | Literal.Unsigned.HEX h => Nat0.Fast.convert.from.hex 0%nat0_fast h
     end in
-  match Bin0.compare value modulus with
+  match Nat0.Fast.compare value modulus with
   | Comparison.Less    => Some (convert.from.b0 value)
   | Comparison.Equal   => None
   | Comparison.Greater => None
@@ -272,10 +271,10 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* From here to the end of the module a [U8] stands where a [Bin0] is
+(* From here to the end of the module a [U8] stands where a [Nat0.Fast] is
  * expected, read as its value; the conversion is printed.
  *)
-Local Coercion convert.into.b0 : T >-> Bin0.
+Local Coercion convert.into.b0 : T >-> Nat0.Fast.
 Add Printing Coercion convert.into.b0.
 
 (* The flag and the wrapped product: the flag is set when the product of the
@@ -284,33 +283,33 @@ Add Printing Coercion convert.into.b0.
  *)
 (* [U8 -> U8 -> Product Bit U8] *)
 Definition mul_with_overflow := fun (x : U8) (y : U8) .
-  (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
-          (Bin0.Positive modulus) with
+  (match Nat0.Fast.compare (convert.into.b0 x * convert.into.b0 y)%nat0_fast
+          (Nat0.Fast.Positive modulus) with
     | Comparison.Less    => 0%bit
     | Comparison.Equal   => 1%bit
     | Comparison.Greater => 1%bit
     end,
     mul x y)%prod.
 
-(* The quotient through [Bin0], [None] when [y] is zero. It is at most
+(* The quotient through [Nat0.Fast], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
 (* [U8 -> U8 -> Option U8] *)
 Definition divide := fun (x : U8) (y : U8) .
   match convert.into.b0 y with
-  | Bin0.Zero       => None
-  | Bin0.Positive d => Some (convert.from.b0 (x /. d)%b0)
+  | Nat0.Fast.Zero       => None
+  | Nat0.Fast.Positive d => Some (convert.from.b0 (x /. d)%nat0_fast)
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
   : jw_u8_scope.
 
-(* The remainder through [Bin0], [None] when [y] is zero. *)
+(* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
 (* [U8 -> U8 -> Option U8] *)
 Definition modulo := fun (x : U8) (y : U8) .
   match convert.into.b0 y with
-  | Bin0.Zero       => None
-  | Bin0.Positive d => Some (convert.from.b0 (x %. d)%b0)
+  | Nat0.Fast.Zero       => None
+  | Nat0.Fast.Positive d => Some (convert.from.b0 (x %. d)%nat0_fast)
   end.
 
 Notation "x %. y" := (modulo x y) (only parsing)
@@ -318,7 +317,7 @@ Notation "x %. y" := (modulo x y) (only parsing)
 
 (* [U8 -> U8 -> Prop] *)
 Definition LessThan := fun (x : U8) (y : U8) .
-  (convert.into.b0 x < convert.into.b0 y)%b0.
+  (convert.into.b0 x < convert.into.b0 y)%nat0_fast.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u8_scope.
@@ -341,7 +340,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* [U8 -> U8 -> Comparison] *)
 Definition compare := fun (x : U8) (y : U8) .
-  Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
+  Nat0.Fast.compare (convert.into.b0 x) (convert.into.b0 y).
 
 (* [U8 -> U8 -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -369,21 +368,21 @@ Local Open Scope jw_u8_scope.
 Module conversion. (* conversion *)
 
 (* conversion.zero *)
-Theorem zero : convert.into.b0 Zero = 0%b0.
+Theorem zero : convert.into.b0 Zero = 0%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
 (* conversion.one *)
-Theorem one : convert.into.b0 One = 1%b0.
+Theorem one : convert.into.b0 One = 1%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
 (* conversion.boundedness *)
-Theorem boundedness : forall (x : U8), (x < modulus)%b0.
+Theorem boundedness : forall (x : U8), (x < modulus)%nat0_fast.
 Proof.
   intros x.
   match &x with | introduction xb end.
@@ -432,7 +431,7 @@ Theorem carry
   : forall (carry : Bit) (x : U8) (y : U8),
       (Bit.convert.into.b0 carry + x + y
         = modulus * Bit.convert.into.b0 (pi_1 (add_with_carry carry x y))%prod
-          + (pi_2 (add_with_carry carry x y))%prod)%b0.
+          + (pi_2 (add_with_carry carry x y))%prod)%nat0_fast.
 Proof.
   intros carry x y.
   match &x with | introduction xb end.
@@ -456,7 +455,7 @@ Theorem borrow
   : forall (borrow : Bit) (x : U8) (y : U8),
       (x + modulus * Bit.convert.into.b0 (pi_1 (sub_with_borrow borrow x y))%prod
         = y + Bit.convert.into.b0 borrow
-          + (pi_2 (sub_with_borrow borrow x y))%prod)%b0.
+          + (pi_2 (sub_with_borrow borrow x y))%prod)%nat0_fast.
 Proof.
   intros borrow x y.
   match &x with | introduction xb end.
@@ -478,19 +477,19 @@ Qed.
 (* conversion.addition *)
 Theorem addition
   : forall (x : U8) (y : U8),
-      (convert.into.b0 (x + y)%u8 = (x + y) %. modulus)%b0.
+      (convert.into.b0 (x + y)%u8 = (x + y) %. modulus)%nat0_fast.
 Proof.
   intros x y.
   lemma witness
     : (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod * modulus
         + convert.into.b0 (&x + &y)%u8
         = convert.into.b0 &x + convert.into.b0 &y
-      /\ convert.into.b0 (&x + &y)%u8 < modulus)%b0.
+      /\ convert.into.b0 (&x + &y)%u8 < modulus)%nat0_fast.
   {
     divide et impera.
     - simpl add in |- *.
       leibniz
-        (Bin0.multiplication.commutativity
+        (Nat0.Fast.multiplication.commutativity
           (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           modulus),
         <- (conversion.carry 0 &x &y)
@@ -499,8 +498,8 @@ Proof.
       quod idem est.
     - ipso (conversion.boundedness (&x + &y)).
   }
-  match (Bin0.division.uniqueness
-          (convert.into.b0 &x + convert.into.b0 &y)%b0 modulus
+  match (Nat0.Fast.division.uniqueness
+          (convert.into.b0 &x + convert.into.b0 &y)%nat0_fast modulus
           (Bit.convert.into.b0 (pi_1 (add_with_carry 0 &x &y))%prod)
           (convert.into.b0 (&x + &y)%u8)
           &witness)
@@ -511,40 +510,40 @@ Qed.
 (* conversion.subtraction *)
 Theorem subtraction
   : forall (x : U8) (y : U8),
-      ((sub x y + y) %. modulus = x)%b0.
+      ((sub x y + y) %. modulus = x)%nat0_fast.
 Proof.
   intros x y.
   lemma witness
     : (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
         + convert.into.b0 &x
         = convert.into.b0 (sub &x &y) + convert.into.b0 &y
-      /\ convert.into.b0 &x < modulus)%b0.
+      /\ convert.into.b0 &x < modulus)%nat0_fast.
   {
     divide et impera.
     - simpl sub in |- *.
       leibniz
-        (Bin0.multiplication.commutativity
+        (Nat0.Fast.multiplication.commutativity
           (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           modulus),
-        (Bin0.addition.commutativity
+        (Nat0.Fast.addition.commutativity
           (modulus
-            * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%b0
+            * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)%nat0_fast
           (convert.into.b0 &x)),
         (conversion.borrow 0 &x &y),
-        (Bin0.addition.commutativity
+        (Nat0.Fast.addition.commutativity
           (convert.into.b0 &y) (Bit.convert.into.b0 0))
         in |- *.
       simpl in |- *.
       leibniz
-        (Bin0.addition.commutativity
+        (Nat0.Fast.addition.commutativity
           (convert.into.b0 &y)
           (convert.into.b0 (pi_2 (sub_with_borrow 0 &x &y))%prod))
         in |- *.
       quod idem est.
     - ipso (conversion.boundedness &x).
   }
-  match (Bin0.division.uniqueness
-          (convert.into.b0 (sub &x &y) + convert.into.b0 &y)%b0 modulus
+  match (Nat0.Fast.division.uniqueness
+          (convert.into.b0 (sub &x &y) + convert.into.b0 &y)%nat0_fast modulus
           (Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod)
           (convert.into.b0 &x)
           &witness)
@@ -555,7 +554,7 @@ Qed.
 (* conversion.negation *)
 Theorem negation
   : forall (x : U8),
-      (((- x)%u8 + x) %. modulus = 0)%b0.
+      (((- x)%u8 + x) %. modulus = 0)%nat0_fast.
 Proof.
   intros x.
   simpl negate in |- *.
@@ -571,7 +570,7 @@ Qed.
 Theorem appending
   : forall (b : Bit) (x : U8),
       (convert.into.b0 (append_bit b x)
-        = (10 * x + Bit.convert.into.b0 b) %. modulus)%b0.
+        = (10 * x + Bit.convert.into.b0 b) %. modulus)%nat0_fast.
 Proof.
   intros b x.
   match &x with | introduction xb end.
@@ -588,15 +587,15 @@ Proof.
       /\ convert.into.b0
           (append_bit &b
             (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
-        < modulus)%b0.
+        < modulus)%nat0_fast.
   {
     divide et impera.
     - lemma top
-        : (Bit.convert.into.b0 &x7 = Bit.convert.into.b0 &x7 * 1 + 0)%b0.
+        : (Bit.convert.into.b0 &x7 = Bit.convert.into.b0 &x7 * 1 + 0)%nat0_fast.
       {
-        match (Bin0.addition.identity (Bit.convert.into.b0 &x7 * 1)%b0)
+        match (Nat0.Fast.addition.identity (Bit.convert.into.b0 &x7 * 1)%nat0_fast)
         with | _ sum end.
-        match (Bin0.multiplication.identity (Bit.convert.into.b0 &x7))
+        match (Nat0.Fast.multiplication.identity (Bit.convert.into.b0 &x7))
         with | _ product end.
         leibniz &sum, &product in |- *.
         quod idem est.
@@ -618,10 +617,10 @@ Proof.
           (append_bit &b
             (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
   }
-  match (Bin0.division.uniqueness
+  match (Nat0.Fast.division.uniqueness
           (10 * convert.into.b0
                   (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-            + Bit.convert.into.b0 &b)%b0
+            + Bit.convert.into.b0 &b)%nat0_fast
           modulus
           (Bit.convert.into.b0 &x7)
           (convert.into.b0
@@ -634,17 +633,17 @@ Qed.
 
 (* conversion.reduction *)
 Theorem reduction
-  : forall (n : Bin0),
-      convert.into.b0 (convert.from.b0 n) = (n %. modulus)%b0.
+  : forall (n : Nat0.Fast),
+      convert.into.b0 (convert.from.b0 n) = (n %. modulus)%nat0_fast.
 Proof.
   intros n.
   match &n with | Zero | Positive p end.
-  - simpl convert.from.b0, Bin0.modulo, Bin0.div, Product.second in |- *.
+  - simpl convert.from.b0, Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.b0 in |- *.
     match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
-    + simpl Bin0.modulo, Bin0.div in |- *.
+    + simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
@@ -657,13 +656,13 @@ Proof.
         &unfolding,
         (conversion.appending 0 (convert.from.b &p')),
         &IH,
-        <- (Bin0.modulo.sum.left.absorption
-          (10 * (Bin0.Positive &p' %. modulus))%b0
+        <- (Nat0.Fast.modulo.sum.left.absorption
+          (10 * (Nat0.Fast.Positive &p' %. modulus))%nat0_fast
           (Bit.convert.into.b0 0) modulus),
-        (Bin0.modulo.product.right.absorption
-          10%b0 (Bin0.Positive &p') modulus),
-        (Bin0.modulo.sum.left.absorption
-          (10 * Bin0.Positive &p')%b0
+        (Nat0.Fast.modulo.product.right.absorption
+          10%nat0_fast (Nat0.Fast.Positive &p') modulus),
+        (Nat0.Fast.modulo.sum.left.absorption
+          (10 * Nat0.Fast.Positive &p')%nat0_fast
           (Bit.convert.into.b0 0) modulus)
         in |- *.
       simpl in |- *.
@@ -678,13 +677,13 @@ Proof.
         &unfolding,
         (conversion.appending 1 (convert.from.b &p')),
         &IH,
-        <- (Bin0.modulo.sum.left.absorption
-          (10 * (Bin0.Positive &p' %. modulus))%b0
+        <- (Nat0.Fast.modulo.sum.left.absorption
+          (10 * (Nat0.Fast.Positive &p' %. modulus))%nat0_fast
           (Bit.convert.into.b0 1) modulus),
-        (Bin0.modulo.product.right.absorption
-          10%b0 (Bin0.Positive &p') modulus),
-        (Bin0.modulo.sum.left.absorption
-          (10 * Bin0.Positive &p')%b0
+        (Nat0.Fast.modulo.product.right.absorption
+          10%nat0_fast (Nat0.Fast.Positive &p') modulus),
+        (Nat0.Fast.modulo.sum.left.absorption
+          (10 * Nat0.Fast.Positive &p')%nat0_fast
           (Bit.convert.into.b0 1) modulus)
         in |- *.
       simpl in |- *.
@@ -702,7 +701,7 @@ Proof.
   {
     leibniz
       (conversion.reduction (convert.into.b0 &x)),
-      (Bin0.modulo.identity
+      (Nat0.Fast.modulo.identity
         (convert.into.b0 &x) modulus (conversion.boundedness &x))
       in |- *.
     quod idem est.
@@ -717,7 +716,7 @@ Module left. (* conversion.shifting.left *)
 (* conversion.shifting.left.doubling *)
 Lemma doubling
   : forall (x : U8),
-      (convert.into.b0 (shift.left x 1%n0) = (10 * x) %. modulus)%b0.
+      (convert.into.b0 (shift.left x 1%n0) = (10 * x) %. modulus)%nat0_fast.
 Proof.
   intros x.
   lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
@@ -727,7 +726,7 @@ Proof.
     simpl in |- *.
     quod idem est.
   }
-  match (Bin0.addition.identity (10 * convert.into.b0 &x)%b0)
+  match (Nat0.Fast.addition.identity (10 * convert.into.b0 &x)%nat0_fast)
   with | _ sum end.
   leibniz &appended, (conversion.appending 0 &x) in |- *.
   simpl Bit.convert.into.b0 in |- *.
@@ -740,7 +739,7 @@ End left. (* conversion.shifting.left *)
 (* conversion.shifting.left *)
 Theorem left
   : forall (x : U8) (k : Nat0),
-      (convert.into.b0 (shift.left x k) = Bin0.shift_left x k %. modulus)%b0.
+      (convert.into.b0 (shift.left x k) = Nat0.Fast.shift_left x k %. modulus)%nat0_fast.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -751,9 +750,9 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Bin0.shift_left in |- *.
+    simpl Nat0.Fast.shift_left in |- *.
     leibniz
-      (Bin0.modulo.identity
+      (Nat0.Fast.modulo.identity
         (convert.into.b0 &x) modulus (conversion.boundedness &x))
       in |- *.
     quod idem est.
@@ -762,7 +761,7 @@ Proof.
     + intros x.
       leibniz
         (conversion.shifting.left.doubling &x),
-        (Bin0.shift.left.doubling (convert.into.b0 &x))
+        (Nat0.Fast.shift.left.doubling (convert.into.b0 &x))
         in |- *.
       quod idem est.
     + intros x.
@@ -778,16 +777,16 @@ Proof.
         &unfolding,
         (&IH (shift.left &x 1%n0)),
         (conversion.shifting.left.doubling &x),
-        (Bin0.shift.left.multiplication
-          ((10 * convert.into.b0 &x) %. modulus)%b0
+        (Nat0.Fast.shift.left.multiplication
+          ((10 * convert.into.b0 &x) %. modulus)%nat0_fast
           (Nat0.Positive &n')),
-        (Bin0.modulo.product.left.absorption
-          (10 * convert.into.b0 &x)%b0
-          (Bin0.shift_left 1%b0 (Nat0.Positive &n'))
+        (Nat0.Fast.modulo.product.left.absorption
+          (10 * convert.into.b0 &x)%nat0_fast
+          (Nat0.Fast.shift_left 1%nat0_fast (Nat0.Positive &n'))
           modulus),
-        <- (Bin0.shift.left.multiplication
-          (10 * convert.into.b0 &x)%b0 (Nat0.Positive &n')),
-        <- (Bin0.shift.left.successor (convert.into.b0 &x) &n')
+        <- (Nat0.Fast.shift.left.multiplication
+          (10 * convert.into.b0 &x)%nat0_fast (Nat0.Positive &n')),
+        <- (Nat0.Fast.shift.left.successor (convert.into.b0 &x) &n')
         in |- *.
       quod idem est.
 Qed.
@@ -797,7 +796,7 @@ Module right. (* conversion.shifting.right *)
 (* conversion.shifting.right.halving *)
 Lemma halving
   : forall (x : U8),
-      convert.into.b0 (shift.right x 1%n0) = Bin0.halve x.
+      convert.into.b0 (shift.right x 1%n0) = Nat0.Fast.halve x.
 Proof.
   intros x.
   match &x with | introduction xb end.
@@ -817,7 +816,7 @@ End right. (* conversion.shifting.right *)
 (* conversion.shifting.right *)
 Theorem right
   : forall (x : U8) (k : Nat0),
-      convert.into.b0 (shift.right x k) = Bin0.shift_right x k.
+      convert.into.b0 (shift.right x k) = Nat0.Fast.shift_right x k.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -828,14 +827,14 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Bin0.shift_right in |- *.
+    simpl Nat0.Fast.shift_right in |- *.
     quod idem est.
   - extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
       leibniz (conversion.shifting.right.halving &x) in |- *.
-      simpl Bin0.shift_right in |- *.
-      simpl Bin0.shift_right_nat in |- *.
+      simpl Nat0.Fast.shift_right in |- *.
+      simpl Nat0.Fast.shift_right_nat in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
@@ -847,11 +846,11 @@ Proof.
         quod idem est.
       }
       lemma step
-        : Bin0.shift_right (convert.into.b0 &x) (Nat0.Positive (Nat.Successor &n'))
-          = Bin0.shift_right
-              (Bin0.halve (convert.into.b0 &x)) (Nat0.Positive &n').
+        : Nat0.Fast.shift_right (convert.into.b0 &x) (Nat0.Positive (Nat.Successor &n'))
+          = Nat0.Fast.shift_right
+              (Nat0.Fast.halve (convert.into.b0 &x)) (Nat0.Positive &n').
       {
-        ipso (Bin0.shift.right.successor (convert.into.b0 &x) (Nat0.Positive &n')).
+        ipso (Nat0.Fast.shift.right.successor (convert.into.b0 &x) (Nat0.Positive &n')).
       }
       leibniz
         &unfolding,
@@ -869,35 +868,35 @@ Module multiplication. (* conversion.multiplication *)
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
 (* conversion.multiplication.step *)
 Lemma step
-  : forall (x : U8) (p : U8) (h : Bin0) (b : Bit),
-      (convert.into.b0 p = (x * h) %. modulus)%b0 ->
+  : forall (x : U8) (p : U8) (h : Nat0.Fast) (b : Bit),
+      (convert.into.b0 p = (x * h) %. modulus)%nat0_fast ->
       convert.into.b0
         (add (shift.left p 1%n0)
           match b with
           | 0%bit => Zero
           | 1%bit => x
           end)
-      = ((x * (10 * h + Bit.convert.into.b0 b)) %. modulus)%b0.
+      = ((x * (10 * h + Bit.convert.into.b0 b)) %. modulus)%nat0_fast.
 Proof.
   intros x p h b e.
   lemma doubled
     : ((10 * convert.into.b0 &p) %. modulus
-        = (10 * (convert.into.b0 &x * &h)) %. modulus)%b0.
+        = (10 * (convert.into.b0 &x * &h)) %. modulus)%nat0_fast.
   {
     leibniz
       &e,
-      (Bin0.modulo.product.right.absorption
-        10%b0 (convert.into.b0 &x * &h)%b0 modulus)
+      (Nat0.Fast.modulo.product.right.absorption
+        10%nat0_fast (convert.into.b0 &x * &h)%nat0_fast modulus)
       in |- *.
     quod idem est.
   }
   lemma regrouped
-    : (convert.into.b0 &x * (10 * &h) = 10 * (convert.into.b0 &x * &h))%b0.
+    : (convert.into.b0 &x * (10 * &h) = 10 * (convert.into.b0 &x * &h))%nat0_fast.
   {
     leibniz
-      <- (Bin0.multiplication.associativity (convert.into.b0 &x) 10%b0 &h),
-      (Bin0.multiplication.commutativity (convert.into.b0 &x) 10%b0),
-      (Bin0.multiplication.associativity 10%b0 (convert.into.b0 &x) &h)
+      <- (Nat0.Fast.multiplication.associativity (convert.into.b0 &x) 10%nat0_fast &h),
+      (Nat0.Fast.multiplication.commutativity (convert.into.b0 &x) 10%nat0_fast),
+      (Nat0.Fast.multiplication.associativity 10%nat0_fast (convert.into.b0 &x) &h)
       in |- *.
     quod idem est.
   }
@@ -905,17 +904,17 @@ Proof.
   - lemma facto
       : convert.into.b0 (add (shift.left &p 1%n0) Zero)
         = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 0))
-            %. modulus)%b0.
+            %. modulus)%nat0_fast.
     {
-      match (Bin0.addition.identity (10 * convert.into.b0 &p)%b0)
+      match (Nat0.Fast.addition.identity (10 * convert.into.b0 &p)%nat0_fast)
       with | _ right end.
-      match (Bin0.addition.identity (10 * &h)%b0) with | _ right' end.
+      match (Nat0.Fast.addition.identity (10 * &h)%nat0_fast) with | _ right' end.
       leibniz
         (conversion.addition (shift.left &p 1%n0) Zero),
         (conversion.shifting.left.doubling &p),
         conversion.zero,
-        (Bin0.modulo.sum.left.absorption
-          (10 * convert.into.b0 &p)%b0 0%b0 modulus),
+        (Nat0.Fast.modulo.sum.left.absorption
+          (10 * convert.into.b0 &p)%nat0_fast 0%nat0_fast modulus),
         &right,
         &doubled
         in |- *.
@@ -927,18 +926,18 @@ Proof.
   - lemma facto
       : convert.into.b0 (add (shift.left &p 1%n0) &x)
         = ((convert.into.b0 &x * (10 * &h + Bit.convert.into.b0 1))
-            %. modulus)%b0.
+            %. modulus)%nat0_fast.
     {
-      match (Bin0.multiplication.identity (convert.into.b0 &x)) with | _ right end.
-      match (Bin0.multiplication.distributivity.over.addition
-              (convert.into.b0 &x) (10 * &h)%b0 1%b0)
+      match (Nat0.Fast.multiplication.identity (convert.into.b0 &x)) with | _ right end.
+      match (Nat0.Fast.multiplication.distributivity.over.addition
+              (convert.into.b0 &x) (10 * &h)%nat0_fast 1%nat0_fast)
       with | spread _ end.
       leibniz
         (conversion.addition (shift.left &p 1%n0) &x),
         (conversion.shifting.left.doubling &p),
         &doubled,
-        (Bin0.modulo.sum.left.absorption
-          (10 * (convert.into.b0 &x * &h))%b0 (convert.into.b0 &x)
+        (Nat0.Fast.modulo.sum.left.absorption
+          (10 * (convert.into.b0 &x * &h))%nat0_fast (convert.into.b0 &x)
           modulus)
         in |- *.
       simpl Bit.convert.into.b0 in |- *.
@@ -953,16 +952,16 @@ End multiplication. (* conversion.multiplication *)
 (* conversion.multiplication *)
 Theorem multiplication
   : forall (x : U8) (y : U8),
-      (convert.into.b0 (x * y)%u8 = (x * y) %. modulus)%b0.
+      (convert.into.b0 (x * y)%u8 = (x * y) %. modulus)%nat0_fast.
 Proof.
   intros x y.
   lemma base
     : (convert.into.b0 Zero
-        = (convert.into.b0 &x * 0) %. modulus)%b0.
+        = (convert.into.b0 &x * 0) %. modulus)%nat0_fast.
   {
-    match (Bin0.multiplication.annihilation (convert.into.b0 &x)) with | _ right end.
+    match (Nat0.Fast.multiplication.annihilation (convert.into.b0 &x)) with | _ right end.
     leibniz &right, conversion.zero in |- *.
-    simpl Bin0.modulo, Bin0.div, Product.second in |- *.
+    simpl Nat0.Fast.modulo, Nat0.Fast.div, Product.second in |- *.
     quod idem est.
   }
   match &y with | introduction yb end.
@@ -982,23 +981,23 @@ Qed.
 (* conversion.division *)
 Theorem division
   : forall (x : U8) (y : U8) (d : Nat.Fast),
-      convert.into.b0 y = Bin0.Positive d
-      -> Option.map convert.into.b0 (x /. y)%u8 = Some (x /. d)%b0.
+      convert.into.b0 y = Nat0.Fast.Positive d
+      -> Option.map convert.into.b0 (x /. y)%u8 = Some (x /. d)%nat0_fast.
 Proof.
   intros x y d e.
-  lemma below : ((x /. &d) < modulus)%b0.
+  lemma below : ((x /. &d) < modulus)%nat0_fast.
   {
-    match (Bin0.division.quotient.boundedness x &d) with | same | smaller end.
+    match (Nat0.Fast.division.quotient.boundedness x &d) with | same | smaller end.
     - leibniz &same in |- *.
       ipso (conversion.boundedness &x).
-    - ipso (Bin0.order.strict.transitivity &smaller (conversion.boundedness &x)).
+    - ipso (Nat0.Fast.order.strict.transitivity &smaller (conversion.boundedness &x)).
   }
   simpl divide in |- *.
   leibniz &e in |- *.
   simpl Option.map in |- *.
   leibniz
-    (conversion.reduction (x /. &d)%b0),
-    (Bin0.modulo.identity (x /. &d)%b0 modulus &below)
+    (conversion.reduction (x /. &d)%nat0_fast),
+    (Nat0.Fast.modulo.identity (x /. &d)%nat0_fast modulus &below)
     in |- *.
   quod idem est.
 Qed.
@@ -1006,23 +1005,23 @@ Qed.
 (* conversion.modulo *)
 Theorem modulo
   : forall (x : U8) (y : U8) (d : Nat.Fast),
-      convert.into.b0 y = Bin0.Positive d
-      -> Option.map convert.into.b0 (x %. y)%u8 = Some (x %. d)%b0.
+      convert.into.b0 y = Nat0.Fast.Positive d
+      -> Option.map convert.into.b0 (x %. y)%u8 = Some (x %. d)%nat0_fast.
 Proof.
   intros x y d e.
-  lemma below : ((x %. &d) < modulus)%b0.
+  lemma below : ((x %. &d) < modulus)%nat0_fast.
   {
-    match (Bin0.division.specification x &d) with | _ smaller end.
+    match (Nat0.Fast.division.specification x &d) with | _ smaller end.
     let proof bound := conversion.boundedness &y.
     leibniz &e in &bound.
-    ipso (Bin0.order.strict.transitivity &smaller &bound).
+    ipso (Nat0.Fast.order.strict.transitivity &smaller &bound).
   }
   simpl modulo in |- *.
   leibniz &e in |- *.
   simpl Option.map in |- *.
   leibniz
-    (conversion.reduction (x %. &d)%b0),
-    (Bin0.modulo.identity (x %. &d)%b0 modulus &below)
+    (conversion.reduction (x %. &d)%nat0_fast),
+    (Nat0.Fast.modulo.identity (x %. &d)%nat0_fast modulus &below)
     in |- *.
   quod idem est.
 Qed.
@@ -1034,7 +1033,7 @@ Theorem section : forall (x : U8), convert.from.b_signed (convert.into.b_signed 
 Proof.
   intros x.
   lemma through
-    : forall (n : Bin0), convert.from.b_signed (SignedBin.convert.from.b0 n) = convert.from.b0 n.
+    : forall (n : Nat0.Fast), convert.from.b_signed (SignedBin.convert.from.b0 n) = convert.from.b0 n.
   {
     intros n.
     match &n with | Zero | Positive p end.
@@ -1153,7 +1152,7 @@ Module strict. (* Width.order.strict *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      LessThan x y <-> Bin0.LessThan (convert.into.b0 x) (convert.into.b0 y).
+      LessThan x y <-> Nat0.Fast.LessThan (convert.into.b0 x) (convert.into.b0 y).
 Proof.
   intros x y.
   divide et impera.
@@ -1186,7 +1185,7 @@ Definition injectivity := @U8.conversion.injectivity.
 
 Theorem comparison
   : forall (x : T) (y : T),
-      compare x y = Bin0.compare (convert.into.b0 x) (convert.into.b0 y).
+      compare x y = Nat0.Fast.compare (convert.into.b0 x) (convert.into.b0 y).
 Proof.
   intros x y.
   ipso (refl (compare &x &y)).
@@ -1203,9 +1202,9 @@ Module addition. (* Width.flag.addition *)
 Theorem specification
   : forall (x : T) (y : T),
       (convert.into.b0 x + convert.into.b0 y
-        = Bin0.Positive modulus
+        = Nat0.Fast.Positive modulus
           * Bit.convert.into.b0 (pi_1 (add_with_carry 0 x y))%prod
-          + convert.into.b0 (add x y))%b0.
+          + convert.into.b0 (add x y))%nat0_fast.
 Proof.
   intros x y.
   ipso (U8.conversion.carry 0 &x &y).
@@ -1218,18 +1217,18 @@ Module subtraction. (* Width.flag.subtraction *)
 Theorem specification
   : forall (x : T) (y : T),
       (convert.into.b0 x
-        + Bin0.Positive modulus
+        + Nat0.Fast.Positive modulus
             * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 x y))%prod
-        = convert.into.b0 y + convert.into.b0 (sub x y))%b0.
+        = convert.into.b0 y + convert.into.b0 (sub x y))%nat0_fast.
 Proof.
   intros x y.
   let proof b
     : (convert.into.b0 &x
-        + Bin0.Positive modulus
+        + Nat0.Fast.Positive modulus
             * Bit.convert.into.b0 (pi_1 (sub_with_borrow 0 &x &y))%prod
-      = (convert.into.b0 &y + 0) + convert.into.b0 (sub &x &y))%b0
+      = (convert.into.b0 &y + 0) + convert.into.b0 (sub &x &y))%nat0_fast
     := U8.conversion.borrow 0 &x &y.
-  match (Bin0.addition.identity (convert.into.b0 &y)) with | _ r end.
+  match (Nat0.Fast.addition.identity (convert.into.b0 &y)) with | _ r end.
   leibniz &r in &b.
   ipso &b.
 Qed.
@@ -1241,8 +1240,8 @@ Module multiplication. (* Width.flag.multiplication *)
 Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
-      = (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
-                (Bin0.Positive modulus) with
+      = (match Nat0.Fast.compare (convert.into.b0 x * convert.into.b0 y)%nat0_fast
+                (Nat0.Fast.Positive modulus) with
         | Comparison.Less    => 0%bit
         | Comparison.Equal   => 1%bit
         | Comparison.Greater => 1%bit
@@ -1259,9 +1258,9 @@ End flag. (* Width.flag *)
 
 Module maximum. (* Width.maximum *)
 
-Theorem specification : (convert.into.b0 Max + 1 = Bin0.Positive modulus)%b0.
+Theorem specification : (convert.into.b0 Max + 1 = Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
-  ipso (refl (Bin0.Positive modulus)).
+  ipso (refl (Nat0.Fast.Positive modulus)).
 Qed.
 
 End maximum. (* Width.maximum *)
@@ -1290,11 +1289,11 @@ Number Notation U8.T U8.convert.from.numeral U8.convert.into.numeral
 
 Bind Scope jw_u8_scope with U8.T.
 
-(* A [U8] stands wherever a [Bin0] is expected, read as its value,
+(* A [U8] stands wherever a [Nat0.Fast] is expected, read as its value,
  * and wherever a [Nat0] is, through that value; each conversion is printed
  * where it happened.
  *)
-Coercion U8.convert.into.b0 : U8 >-> Bin0.
+Coercion U8.convert.into.b0 : U8 >-> Nat0.Fast.
 Add Printing Coercion U8.convert.into.b0.
 Coercion U8.convert.into.nat0 : U8 >-> Nat0.
 Add Printing Coercion U8.convert.into.nat0.

@@ -23,7 +23,6 @@ From JW Require Import Types.Former.Product.
 From JW Require Import Types.Former.Result.
 From JW Require Import Types.Former.Sigma.
 From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Binary.SignedBin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -565,8 +564,8 @@ Definition read_exponent := fun (l : List Utf8) .
     | Product.introduction x l'' =>
         Result.Ok
           (match Product.first sign with
-            | true  => SignedBin.negate (SignedBin.convert.from.b0 (Bin0.convert.from.dec 0%b0 x))
-            | false => SignedBin.convert.from.b0 (Bin0.convert.from.dec 0%b0 x)
+            | true  => SignedBin.negate (SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x))
+            | false => SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast x)
             end,
             l'')%prod
     end in
@@ -583,21 +582,21 @@ Definition read_exponent := fun (l : List Utf8) .
  * an exponent. The magnitude is every digit read, and the exponent is the one
  * written less the digits after the point, so [1.50] is [150] and [-2].
  *)
-(* [List Utf8 -> Result ((Bin0 * SignedBin) * List Utf8) (Error * List Utf8)] *)
+(* [List Utf8 -> Result ((Nat0.Fast * SignedBin) * List Utf8) (Error * List Utf8)] *)
 Definition read_unsigned := fun (l : List Utf8) .
-  let count := fix count (d : Literal.DEC.Unsigned) : Bin0 :=
+  let count := fix count (d : Literal.DEC.Unsigned) : Nat0.Fast :=
     match d with
-    | Literal.DEC.Unsigned.End      => 0%b0
-    | Literal.DEC.Unsigned.Zero d'  => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.One d'   => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Two d'   => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Three d' => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Four d'  => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Five d'  => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Six d'   => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Seven d' => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Eight d' => (count d' + 1)%b0
-    | Literal.DEC.Unsigned.Nine d'  => (count d' + 1)%b0
+    | Literal.DEC.Unsigned.End      => 0%nat0_fast
+    | Literal.DEC.Unsigned.Zero d'  => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.One d'   => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Two d'   => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Three d' => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Four d'  => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Five d'  => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Six d'   => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Seven d' => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Eight d' => (count d' + 1)%nat0_fast
+    | Literal.DEC.Unsigned.Nine d'  => (count d' + 1)%nat0_fast
     end in
   match read_integer l with
   | Result.Error e => Result.Error e
@@ -609,10 +608,10 @@ Definition read_unsigned := fun (l : List Utf8) .
           | Result.Error e => Result.Error e
           | Result.Ok (Product.introduction x l3) =>
               match f with
-              | None => Result.Ok ((Bin0.convert.from.dec 0%b0 i, x), l3)%prod
+              | None => Result.Ok ((Nat0.Fast.convert.from.dec 0%nat0_fast i, x), l3)%prod
               | Some f' =>
                   Result.Ok
-                    ((Bin0.convert.from.dec (Bin0.convert.from.dec 0%b0 i) f',
+                    ((Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec 0%nat0_fast i) f',
                         (x - SignedBin.convert.from.b0 (count f'))%b_signed),
                       l3)%prod
               end
@@ -634,7 +633,7 @@ Definition read_number := fun (l : List Utf8) .
       | true  =>
           Result.map
             (Product.map_first
-              (Product.map_first (fun (n : Bin0) . SignedBin.negate (SignedBin.convert.from.b0 n))))
+              (Product.map_first (fun (n : Nat0.Fast) . SignedBin.negate (SignedBin.convert.from.b0 n))))
             (read_unsigned l')
       | false => unsigned
       end
@@ -643,12 +642,12 @@ Definition read_number := fun (l : List Utf8) .
 (* The UTF-16 code unit four hexadecimal digits spell, the most significant
  * first, as a [\u] escape writes it.
  *)
-(* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option Bin0] *)
+(* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option Nat0.Fast] *)
 Definition utf16_code_unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
   match Utf8.convert.into.hex h3, Utf8.convert.into.hex h2, Utf8.convert.into.hex h1, Utf8.convert.into.hex h0
   with
   | Some d3, Some d2, Some d1, Some d0 =>
-      Some (((d3 * 10000 + d2) * 10000 + d1) * 10000 + d0)%b0
+      Some (((d3 * 10000 + d2) * 10000 + d1) * 10000 + d0)%nat0_fast
   | _, _, _, _ => None
   end.
 
@@ -682,12 +681,12 @@ Fixpoint read_characters (l : List Utf8)
   : Result (List Utf8 * List Utf8) (Error * List Utf8) :=
   let prepend := fun (c : Utf8) (l' : List Utf8) .
     Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
-  let unit := fun (u : Bin0) (l' : List Utf8) .
+  let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
     match Utf8.convert.from.code (U32.convert.from.b0 u) with
     | Some c => prepend c l'
     | None   => Result.Error (Error.LoneSurrogate, l)%prod
     end in
-  let pair := fun (high : Bin0) (l' : List Utf8) .
+  let pair := fun (high : Nat0.Fast) (l' : List Utf8) .
     match l' with
     | b :: u :: k3 :: k2 :: k1 :: k0 :: l'' =>
         match
@@ -699,15 +698,15 @@ Fixpoint read_characters (l : List Utf8)
             | None     => Result.Error (Error.LoneSurrogate, l)%prod
             | Some low =>
                 match
-                  (Bin0.less_than_or_equal_to 1101110000000000%b0 low
-                   && Bin0.less_than_or_equal_to low 1101111111111111%b0)%bool
+                  (Nat0.Fast.less_than_or_equal_to 1101110000000000%nat0_fast low
+                   && Nat0.Fast.less_than_or_equal_to low 1101111111111111%nat0_fast)%bool
                 with
                 | false => Result.Error (Error.LoneSurrogate, l)%prod
                 | true  =>
                     unit
                       (10000000000000000
-                        + Bin0.saturating_sub high 1101100000000000 * 10000000000
-                        + Bin0.saturating_sub low 1101110000000000)%b0
+                        + Nat0.Fast.saturating_sub high 1101100000000000 * 10000000000
+                        + Nat0.Fast.saturating_sub low 1101110000000000)%nat0_fast
                       l''
                 end
             end
@@ -742,8 +741,8 @@ Fixpoint read_characters (l : List Utf8)
                               | None      => Result.Error (Error.InvalidEscape, c :: l')%prod
                               | Some high =>
                                   match
-                                    (Bin0.less_than_or_equal_to 1101100000000000%b0 high
-                                      && Bin0.less_than_or_equal_to high 1101101111111111%b0)%bool
+                                    (Nat0.Fast.less_than_or_equal_to 1101100000000000%nat0_fast high
+                                      && Nat0.Fast.less_than_or_equal_to high 1101101111111111%nat0_fast)%bool
                                   with
                                   | false => unit high l'''
                                   | true  => pair high l'''
@@ -2151,11 +2150,11 @@ Lemma unsigned
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
       read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.Ok ((Bin0.Positive p, x), l)%prod.
+      = Result.Ok ((Nat0.Fast.Positive p, x), l)%prod.
 Proof.
   intros p r x l hd hf he.
   let proof hi := reading.integer.inversion &p &r &hd.
-  let proof value := Bin0.dec.section (Bin0.Positive &p).
+  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &p).
   simpl in &value.
   simpl read_unsigned in |- *.
   leibniz &hi in |- *.
@@ -2205,7 +2204,7 @@ Lemma positive
 Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
-  let proof value := Bin0.dec.section (Bin0.Positive &q).
+  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &q).
   simpl in &value.
   let proof positive := Nat.Fast.dec.leading.positivity &q.
   lemma unfolded
@@ -2218,7 +2217,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
-            Result.Ok (SignedBin.convert.from.b0 (Bin0.convert.from.dec 0%b0 y), l')%prod
+            Result.Ok (SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y), l')%prod
         end.
   {
     match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
@@ -2260,7 +2259,7 @@ Lemma negative
 Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
-  let proof value := Bin0.dec.section (Bin0.Positive &q).
+  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &q).
   simpl in &value.
   let proof positive := Nat.Fast.dec.leading.positivity &q.
   lemma unfolded
@@ -2273,7 +2272,7 @@ Proof.
             | d :: l' => Result.Error (Error.UnexpectedCharacter, d :: l')%prod
             end
         | Product.introduction y l' =>
-            Result.Ok (SignedBin.negate (SignedBin.convert.from.b0 (Bin0.convert.from.dec 0%b0 y)), l')%prod
+            Result.Ok (SignedBin.negate (SignedBin.convert.from.b0 (Nat0.Fast.convert.from.dec 0%nat0_fast y)), l')%prod
         end.
   {
     ipso (Identity.reflexivity _).
@@ -2380,7 +2379,7 @@ Lemma zero
   : forall (r : List Utf8) (x : SignedBin) (l : List Utf8),
       read_fraction r = Result.Ok (None, r)%prod ->
       read_exponent r = Result.Ok (x, l)%prod ->
-      read_unsigned (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((0%b0, x), l)%prod.
+      read_unsigned (Utf8.String.convert.into.list "0"%utf8 ++ r) = Result.Ok ((0%nat0_fast, x), l)%prod.
 Proof.
   intros r x l hf he.
   simpl read_unsigned in |- *.
@@ -2409,7 +2408,7 @@ Proof.
     : read_number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &r)
       = Result.map
           (Product.map_first
-            (Product.map_first (fun (n : Bin0) . SignedBin.negate (SignedBin.convert.from.b0 n))))
+            (Product.map_first (fun (n : Nat0.Fast) . SignedBin.negate (SignedBin.convert.from.b0 n))))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
   {
     ipso (Identity.reflexivity _).
@@ -2630,7 +2629,7 @@ Module unsigned. (* reading.number.unsigned *)
 
 (* reading.number.unsigned.consumption *)
 Lemma consumption
-  : forall (l : List Utf8) (n : Bin0 * SignedBin) (r : List Utf8),
+  : forall (l : List Utf8) (n : Nat0.Fast * SignedBin) (r : List Utf8),
       read_unsigned l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 Proof.
   intros l n r e.
@@ -2919,8 +2918,8 @@ Proof.
               { ex &e quodlibet. }
               match (utf16_code_unit &h3 &h2 &h1 &h0) with | | high end.
               { ex &e quodlibet. }
-              match ((Bin0.less_than_or_equal_to 1101100000000000%b0 &high
-                      && Bin0.less_than_or_equal_to &high 1101101111111111%b0)%bool)
+              match ((Nat0.Fast.less_than_or_equal_to 1101100000000000%nat0_fast &high
+                      && Nat0.Fast.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
               with | | end.
               ** match &l5 with | | b l6 end.
                 { ex &e quodlibet. }
@@ -2938,8 +2937,8 @@ Proof.
                 { match (utf16_code_unit &k3 &k2 &k1 &k0) with | | low end.
                   { ex &e quodlibet. }
                   match
-                    ((Bin0.less_than_or_equal_to 1101110000000000%b0 &low
-                      && Bin0.less_than_or_equal_to &low 1101111111111111%b0)%bool)
+                    ((Nat0.Fast.less_than_or_equal_to 1101110000000000%nat0_fast &low
+                      && Nat0.Fast.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
                   with | | end.
                   { match
                       (reading.characters.consumption.decoding _ _ &l11 &cs &r
@@ -3104,8 +3103,8 @@ Proof.
               { ex (refusal.reason &e) quodlibet. }
               match (utf16_code_unit &h3 &h2 &h1 &h0) with | | high end.
               { ex (refusal.reason &e) quodlibet. }
-              match ((Bin0.less_than_or_equal_to 1101100000000000%b0 &high
-                      && Bin0.less_than_or_equal_to &high 1101101111111111%b0)%bool)
+              match ((Nat0.Fast.less_than_or_equal_to 1101100000000000%nat0_fast &high
+                      && Nat0.Fast.less_than_or_equal_to &high 1101101111111111%nat0_fast)%bool)
               with | | end.
               ** match &l5 with | | b l6 end.
                 { ex (refusal.reason &e) quodlibet. }
@@ -3123,8 +3122,8 @@ Proof.
                 { match (utf16_code_unit &k3 &k2 &k1 &k0) with | | low end.
                   { ex (refusal.reason &e) quodlibet. }
                   match
-                    ((Bin0.less_than_or_equal_to 1101110000000000%b0 &low
-                      && Bin0.less_than_or_equal_to &low 1101111111111111%b0)%bool)
+                    ((Nat0.Fast.less_than_or_equal_to 1101110000000000%nat0_fast &low
+                      && Nat0.Fast.less_than_or_equal_to &low 1101111111111111%nat0_fast)%bool)
                   with | | end.
                   { ipso
                       (reading.characters.inexhaustibility.decoding _ _ &l11 &r

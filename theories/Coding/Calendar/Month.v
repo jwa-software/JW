@@ -7,8 +7,8 @@ From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Binary.Bin0.
 From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Ordered.
 
@@ -63,21 +63,21 @@ Definition b := fun (m : Month) .
   end.
 
 (* The month's place in the year counted from 0, [January] being 0. *)
-(* [Month -> Bin0] *)
+(* [Month -> Nat0.Fast] *)
 Definition b0 := fun (m : Month) .
   match m with
-  | January   => Bin0.Zero
-  | February  => Bin0.Positive  1
-  | March     => Bin0.Positive  2
-  | April     => Bin0.Positive  3
-  | May       => Bin0.Positive  4
-  | June      => Bin0.Positive  5
-  | July      => Bin0.Positive  6
-  | August    => Bin0.Positive  7
-  | September => Bin0.Positive  8
-  | October   => Bin0.Positive  9
-  | November  => Bin0.Positive 10
-  | December  => Bin0.Positive 11
+  | January   => Nat0.Fast.Zero
+  | February  => Nat0.Fast.Positive  1
+  | March     => Nat0.Fast.Positive  2
+  | April     => Nat0.Fast.Positive  3
+  | May       => Nat0.Fast.Positive  4
+  | June      => Nat0.Fast.Positive  5
+  | July      => Nat0.Fast.Positive  6
+  | August    => Nat0.Fast.Positive  7
+  | September => Nat0.Fast.Positive  8
+  | October   => Nat0.Fast.Positive  9
+  | November  => Nat0.Fast.Positive 10
+  | December  => Nat0.Fast.Positive 11
   end.
 
 End into. (* convert.into *)
@@ -104,22 +104,22 @@ Definition b := fun (n : Nat.Fast) .
   end.
 
 (* The month at a place in the year counted from 0, [None] past 11. *)
-(* [Bin0 -> Option Month] *)
-Definition b0 := fun (k : Bin0) .
+(* [Nat0.Fast -> Option Month] *)
+Definition b0 := fun (k : Nat0.Fast) .
   match k with
-  | Bin0.Zero        => Some January
-  | Bin0.Positive  1 => Some February
-  | Bin0.Positive  2 => Some March
-  | Bin0.Positive  3 => Some April
-  | Bin0.Positive  4 => Some May
-  | Bin0.Positive  5 => Some June
-  | Bin0.Positive  6 => Some July
-  | Bin0.Positive  7 => Some August
-  | Bin0.Positive  8 => Some September
-  | Bin0.Positive  9 => Some October
-  | Bin0.Positive 10 => Some November
-  | Bin0.Positive 11 => Some December
-  | Bin0.Positive  _ => None
+  | Nat0.Fast.Zero        => Some January
+  | Nat0.Fast.Positive  1 => Some February
+  | Nat0.Fast.Positive  2 => Some March
+  | Nat0.Fast.Positive  3 => Some April
+  | Nat0.Fast.Positive  4 => Some May
+  | Nat0.Fast.Positive  5 => Some June
+  | Nat0.Fast.Positive  6 => Some July
+  | Nat0.Fast.Positive  7 => Some August
+  | Nat0.Fast.Positive  8 => Some September
+  | Nat0.Fast.Positive  9 => Some October
+  | Nat0.Fast.Positive 10 => Some November
+  | Nat0.Fast.Positive 11 => Some December
+  | Nat0.Fast.Positive  _ => None
   end.
 
 End from. (* convert.from *)
@@ -336,7 +336,7 @@ Qed.
  *)
 (* conversion.bin0.specification *)
 Theorem specification
-  : forall (k : Bin0) (m : Month), convert.from.b0 k = Some m <-> convert.into.b0 m = k.
+  : forall (k : Nat0.Fast) (m : Month), convert.from.b0 k = Some m <-> convert.into.b0 m = k.
 Proof.
   intros k m.
   divide et impera.

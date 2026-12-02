@@ -11,9 +11,9 @@ From JW Require Export Types.Base.Comparison.
 From JW Require Export Types.Former.Assert.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
-From JW Require Export Types.Number.Binary.Bin0.
 From JW Require Export Types.Number.Binary.SignedBin.
 From JW Require Export Types.Number.Nat.
+From JW Require Export Types.Number.Nat0.
 From JW Require Export Types.Typeclass.Ordered.
 
 From JW Require Export Coding.Calendar.Gregorian.Date.
