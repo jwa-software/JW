@@ -15,7 +15,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `IsoWeekDate` | The same day in the ISO 8601 week calendar: an ISO year, a week of it and a weekday |
 
 - **Proleptic.** The Gregorian leap rule holds for every year, also for the years before 1582, when the calendar came into use.
-- **The years count from 1.** There is no year 0 and no negative year, so every number is a binary number without a sign: `Bin` for the year and the day, which are never 0, and `Bin0` for a count of days. `Date.v` names them `Year`, `Day` and `Days`.
+- **The years count from 1.** There is no year 0 and no negative year, so every number is a binary number without a sign: `Nat.Fast` for the year and the day, which are never 0, and `Nat0.Fast` for a count of days. `Date.v` names them `Year`, `Day` and `Days`.
 - **Day 0 is 0001-01-01.** `Date.day_number` counts the days from it.
 
 `From JW Require Import Coding.Calendar.All` brings the three types. The laws are written with the type's prefix: `Date.year.succession`.
@@ -24,8 +24,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Month
 
-- **The number of a month.** `Month.convert.into.b` gives the month's place in the year, `Month.January` being 1, and `Month.convert.from.b` goes back, `None` past 12. `Month.conversion.bin.retraction` states `Month.convert.from.b (Month.convert.into.b m) = Some m`, and `Month.conversion.bin.specification` states that `Month.convert.from.b n = Some m` exactly when `Month.convert.into.b m = n`.
-- **The number counted from 0.** `Month.convert.into.b0` gives the same place counted from 0, `Month.January` being 0, and `Month.convert.from.b0` goes back, `None` past 11. The laws are the same, under `Month.conversion.bin0`.
+- **The number of a month.** `Month.convert.into.nat.fast` gives the month's place in the year, `Month.January` being 1, and `Month.convert.from.nat.fast` goes back, `None` past 12. `Month.conversion.bin.retraction` states `Month.convert.from.nat.fast (Month.convert.into.nat.fast m) = Some m`, and `Month.conversion.bin.specification` states that `Month.convert.from.nat.fast n = Some m` exactly when `Month.convert.into.nat.fast m = n`.
+- **The number counted from 0.** `Month.convert.into.nat0.fast` gives the same place counted from 0, `Month.January` being 0, and `Month.convert.from.nat0.fast` goes back, `None` past 11. The laws are the same, under `Month.conversion.bin0`.
 - **The next and the previous month.** `Month.next` and `Month.prev` go round the year, `Month.January` after `Month.December`. Each undoes the other: `Month.succession.forward.inverse` and `Month.succession.backward.inverse`.
 - **The order of the year.** `Month.compare` compares the months' numbers, and `Month.Month_ordered` makes it an instance of `Ordered`.
 - **The length of a year.** `Month.months_in_year` is 12.
@@ -34,7 +34,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Weekday
 
-- **The number of a weekday.** `Weekday.convert.into.b` gives the weekday's place in the week as ISO 8601 numbers it, `Weekday.Monday` being 1 and `Weekday.Sunday` 7, and `Weekday.convert.from.b` goes back, `None` past 7. `Weekday.convert.into.b0` and `Weekday.convert.from.b0` count from 0, `Weekday.Monday` being 0, `None` past 6. The laws are `Weekday.conversion.bin.retraction`, `.specification` and `.injectivity`, and the same under `Weekday.conversion.bin0`.
+- **The number of a weekday.** `Weekday.convert.into.nat.fast` gives the weekday's place in the week as ISO 8601 numbers it, `Weekday.Monday` being 1 and `Weekday.Sunday` 7, and `Weekday.convert.from.nat.fast` goes back, `None` past 7. `Weekday.convert.into.nat0.fast` and `Weekday.convert.from.nat0.fast` count from 0, `Weekday.Monday` being 0, `None` past 6. The laws are `Weekday.conversion.bin.retraction`, `.specification` and `.injectivity`, and the same under `Weekday.conversion.bin0`.
 - **The length of a week.** `Weekday.days_in_week` is 7.
 - **The next and the previous weekday.** `Weekday.next` and `Weekday.prev` go round the week, `Weekday.Monday` after `Weekday.Sunday`. Each undoes the other: `Weekday.succession.forward.inverse` and `Weekday.succession.backward.inverse`.
 - **The order of the week.** `Weekday.compare` compares the weekdays' numbers, `Weekday.Monday` first, and `Weekday.Weekday_ordered` makes it an instance of `Ordered`.
@@ -51,7 +51,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
   ```
 
   `Date.make y m d` checks at run time and answers `None` for a date that does not exist. Two dates with the same year, month and day are equal, the proofs being equal by `Assert.uniqueness`.
-- **Write the numbers in decimal.** Under `jw_bin_decimal_scope`, `2024` is a `Bin` and stands for a `Bin0` wherever one is expected. The binary scopes read `2024` as binary digits and refuse it.
+- **Write the numbers in decimal.** Under `jw_nat_fast_decimal_scope`, `2024` is a `Nat.Fast` and stands for a `Nat0.Fast` wherever one is expected. The binary scopes read `2024` as binary digits and refuse it.
 
 ### The leap rule
 
@@ -87,7 +87,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **One year more.** `Date.year.succession` states `Date.days_before_year (y + 1) = Date.days_before_year y + Date.days_in_year y`. The carry of one more year stops at the single years, the quadrennia, the centuries or the quadricentennia, which adds 365, 366, 365 or 366 days: the four cases of the leap rule.
 - **400 years more.** `Date.year.periodicity` states `Date.days_before_year (y + 400) = Date.days_before_year y + Date.days_in_quadricentennium`.
 - **One month more.** `Date.month.succession` states that, for a month `m` before December, the days before the next month are the days before `m` plus the length of `m`. `Date.month.completion` closes the year: the days before December plus 31 are the year's length.
-- **The day of the year.** `Date.day_of_year x` is a `Bin`, so it is never 0; `Date.ordinal.decomposition` states it is the days before the month plus the day, and `Date.ordinal.boundedness` keeps it within the length of the year.
+- **The day of the year.** `Date.day_of_year x` is a `Nat.Fast`, so it is never 0; `Date.ordinal.decomposition` states it is the days before the month plus the day, and `Date.ordinal.boundedness` keeps it within the length of the year.
 
 ### From a day number to a date
 
@@ -113,7 +113,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ### The weekday
 
-- **The weekday of a date.** `Date.weekday x` is `Date.weekday_of_day_number (Date.day_number x)`, which reads the remainder of the day number by 7 through `Weekday.convert.from.b0`: 0001-01-01 was a Monday. `Date.weekday.totality` states that the remainder always names a weekday.
+- **The weekday of a date.** `Date.weekday x` is `Date.weekday_of_day_number (Date.day_number x)`, which reads the remainder of the day number by 7 through `Weekday.convert.from.nat0.fast`: 0001-01-01 was a Monday. `Date.weekday.totality` states that the remainder always names a weekday.
 - **One day more.** `Date.weekday.succession` states `Date.weekday_of_day_number (n + 1) = Weekday.next (Date.weekday_of_day_number n)`.
 - **A week more, and 400 years more.** `Date.weekday.periodicity` states that `n` and `n + Weekday.days_in_week` have the same weekday, and `Date.weekday.quadricentennium.periodicity` the same for `n + Date.days_in_quadricentennium`: a quadricentennium is 20871 whole weeks, so the weekdays repeat every 400 years.
 
@@ -121,14 +121,14 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **By year, then by month, then by day.** `Date.compare` compares the dates that way, and `Date.LessThan x1 x2` states that `x1` comes first. `Date.LessThanOrEqualTo x1 x2` states that `x1` comes first or is `x2`. `Date.Date_ordered` makes it an instance of `Ordered`.
 - **The notations.** Under `jw_date_scope`, key `%date`, `(x1 < x2)%date`, `<=`, `>` and `>=` stand for the order. The scope is not opened, so a date's `<` and a number's `<` can share a file.
-- **The order is the order of the day numbers.** `Date.number.comparison` states `Date.compare x1 x2 = Bin0.compare (Date.day_number x1) (Date.day_number x2)`, and `Date.number.order` states that `x1` comes first exactly when its day number is the smaller.
+- **The order is the order of the day numbers.** `Date.number.comparison` states `Date.compare x1 x2 = Nat0.Fast.compare (Date.day_number x1) (Date.day_number x2)`, and `Date.number.order` states that `x1` comes first exactly when its day number is the smaller.
 - **A day number names one date.** `Date.number.injectivity` states that two dates with the same day number are the same date, and `Date.extensionality` that two dates with the same year, month and day are the same date.
 
 ### Day arithmetic
 
 - **Days after and before.** `Date.add_days x k` is the date `k` days after `x`, and `Date.subtract_days x k` the date `k` days before it, `None` before 0001-01-01. `Date.next_day` and `Date.previous_day` step by one day. Each goes through the day number and back.
 - **The laws.** `Date.addition.specification` states `Date.day_number (Date.add_days x k) = Date.day_number x + k`, with `Date.addition.identity` (adding 0) and `Date.addition.associativity`. `Date.subtraction.specification` states that `Date.subtract_days x k = Some y` exactly when `Date.add_days y k = x`, and `Date.subtraction.failure` that the answer is `None` exactly when the day number is less than `k`. `Date.succession.inversion` states the same for `Date.previous_day` and `Date.next_day`, and `Date.succession.origin` that only the first day of year 1 has no day before it.
-- **The days between.** `Date.days_between x1 x2` is a `SignedBin`, negative when `x2` is the earlier date; `Date.difference.specification` states that the days from `x` to `Date.add_days x k` are `k`.
+- **The days between.** `Date.days_between x1 x2` is a `Bin.Signed`, negative when `x2` is the earlier date; `Date.difference.specification` states that the days from `x` to `Date.add_days x k` are `k`.
 
 | From | To | `Date.days_between` |
 |:---|:---|:---|

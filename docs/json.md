@@ -15,7 +15,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 |:---|:---|:---|
 | `Json.Null` | nothing | `null` |
 | `Json.Boolean b` | a `Bool` | `true`, `false` |
-| `Json.Number m x` | a mantissa and an exponent of ten, both `SignedBin` | `15e-1`, `42` |
+| `Json.Number m x` | a mantissa and an exponent of ten, both `Bin.Signed` | `15e-1`, `42` |
 | `Json.String s` | a `Utf8.String` | `"text"` |
 | `Json.Array l` | a `List Json` | `[1,2]` |
 | `Json.Object l` | a `List (Utf8.String * Json)`, the members | `{"a":null}` |
