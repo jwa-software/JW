@@ -1243,7 +1243,7 @@ Qed.
 (* conversion.size *)
 Theorem size
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
-      (|| convert.into.list m ||)%list = size m.
+      List.length (convert.into.list m) = size m.
 Proof.
   intros K cmp V m.
   match &m with | introduction t p end.
@@ -1381,7 +1381,7 @@ Qed.
 (* keys.length *)
 Theorem length
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
-      (|| keys m ||)%list = size m.
+      List.length (keys m) = size m.
 Proof.
   intros K cmp V m.
   simpl keys in |- *.
@@ -1443,7 +1443,7 @@ Module values. (* values *)
 (* values.length *)
 Theorem length
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
-      (|| values m ||)%list = size m.
+      List.length (values m) = size m.
 Proof.
   intros K cmp V m.
   simpl values in |- *.
