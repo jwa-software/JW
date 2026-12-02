@@ -29,7 +29,7 @@ Module Bin. (* Bin *)
 
 (* A positive number in binary, its leading bit innermost: [Unity] is 1,
  * [b :: 0] appends a 0 at the low end of [b] and [b :: 1] appends a 1, so
- * six, 110 in binary, is [(Unity :: 1) :: 0]. The leading bit is always 1, so
+ * six, 110 in binary, is [Unity :: 1 :: 0]. The leading bit is always 1, so
  * every positive number has exactly one term; [Nat0]'s counterpart [Bin0]
  * adds zero on top.
  *)
@@ -40,12 +40,12 @@ Inductive T : Type :=
 
 Abbreviation Bin := T.
 
-(* At the level of the list's [::], so a chain is written [(b :: 1) :: 0]. *)
-#[warnings="-postfix-notation-not-level-1"]
-Notation "b :: 0" := (AppendZero b) (at level 60)
+(* A postfix that binds tighter than application, so a chain reads
+ * [b :: 1 :: 0] and an application is written [(f b) :: 0].
+ *)
+Notation "b :: 0" := (AppendZero b)
   : jw_bin_scope.
-#[warnings="-postfix-notation-not-level-1"]
-Notation "b :: 1" := (AppendOne b) (at level 60)
+Notation "b :: 1" := (AppendOne b)
   : jw_bin_scope.
 
 Local Open Scope jw_bin_scope.
@@ -465,19 +465,19 @@ Definition numeral := fun (u : Literal.Unsigned) .
  *)
 (* [Bin -> Literal.DEC.Unsigned -> Bin] *)
 Fixpoint dec (acc : Bin) (d : Literal.DEC.Unsigned) : Bin :=
-  let ten := ((Unity :: 0) :: 1) :: 0 in
+  let ten := Unity :: 0 :: 1 :: 0 in
   match d with
   | Literal.DEC.Unsigned.End      => acc
   | Literal.DEC.Unsigned.Zero d'  => dec (acc * ten) d'
   | Literal.DEC.Unsigned.One d'   => dec (acc * ten + Unity) d'
   | Literal.DEC.Unsigned.Two d'   => dec (acc * ten + (Unity :: 0)) d'
   | Literal.DEC.Unsigned.Three d' => dec (acc * ten + (Unity :: 1)) d'
-  | Literal.DEC.Unsigned.Four d'  => dec (acc * ten + ((Unity :: 0) :: 0)) d'
-  | Literal.DEC.Unsigned.Five d'  => dec (acc * ten + ((Unity :: 0) :: 1)) d'
-  | Literal.DEC.Unsigned.Six d'   => dec (acc * ten + ((Unity :: 1) :: 0)) d'
-  | Literal.DEC.Unsigned.Seven d' => dec (acc * ten + ((Unity :: 1) :: 1)) d'
-  | Literal.DEC.Unsigned.Eight d' => dec (acc * ten + (((Unity :: 0) :: 0) :: 0)) d'
-  | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + (((Unity :: 0) :: 0) :: 1)) d'
+  | Literal.DEC.Unsigned.Four d'  => dec (acc * ten + (Unity :: 0 :: 0)) d'
+  | Literal.DEC.Unsigned.Five d'  => dec (acc * ten + (Unity :: 0 :: 1)) d'
+  | Literal.DEC.Unsigned.Six d'   => dec (acc * ten + (Unity :: 1 :: 0)) d'
+  | Literal.DEC.Unsigned.Seven d' => dec (acc * ten + (Unity :: 1 :: 1)) d'
+  | Literal.DEC.Unsigned.Eight d' => dec (acc * ten + (Unity :: 0 :: 0 :: 0)) d'
+  | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + (Unity :: 0 :: 0 :: 1)) d'
   end.
 
 (* The number a literal's digits spell in decimal. A [Bin] is never 0, so
@@ -491,12 +491,12 @@ Definition dec_numeral := fun (u : Literal.Unsigned) .
       | Literal.DEC.Unsigned.One d'   => Some (convert.from.dec Unity d')
       | Literal.DEC.Unsigned.Two d'   => Some (convert.from.dec (Unity :: 0) d')
       | Literal.DEC.Unsigned.Three d' => Some (convert.from.dec (Unity :: 1) d')
-      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.dec ((Unity :: 0) :: 0) d')
-      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.dec ((Unity :: 0) :: 1) d')
-      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.dec ((Unity :: 1) :: 0) d')
-      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.dec ((Unity :: 1) :: 1) d')
-      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.dec (((Unity :: 0) :: 0) :: 0) d')
-      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.dec (((Unity :: 0) :: 0) :: 1) d')
+      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.dec (Unity :: 0 :: 0) d')
+      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.dec (Unity :: 0 :: 1) d')
+      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.dec (Unity :: 1 :: 0) d')
+      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.dec (Unity :: 1 :: 1) d')
+      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.dec (Unity :: 0 :: 0 :: 0) d')
+      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.dec (Unity :: 0 :: 0 :: 1) d')
       | _                             => None
       end
   | Literal.Unsigned.HEX _ => None

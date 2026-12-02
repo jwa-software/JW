@@ -984,13 +984,13 @@ Definition types_number_all_delivers_bin_saturating_subtraction
   := Bin.conversion.subtraction.saturating.
 
 Definition types_number_all_delivers_bin_multiplication_computes
-  : ((Bin.Unity :: 1) * ((Bin.Unity :: 1) :: 0))%b
-    = ((((Bin.Unity :: 0) :: 0) :: 1) :: 0)%b
+  : ((Bin.Unity :: 1) * (Bin.Unity :: 1 :: 0))%b
+    = (Bin.Unity :: 0 :: 0 :: 1 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin_comparison_computes
   : Bin.compare (Bin.Unity :: 1)%b
-                  ((Bin.Unity :: 1) :: 0)%b
+                  (Bin.Unity :: 1 :: 0)%b
     = Comparison.Less
   := Identity.reflexivity _.
 
@@ -1038,30 +1038,30 @@ Definition types_number_all_delivers_bin0_left_shift
   := Bin0.conversion.left.shift.
 
 Definition types_number_all_delivers_bin0_conjunction_computes
-  : ((((Bin.Unity :: 1) :: 0) :: 0)%b
-    && (((Bin.Unity :: 0) :: 1) :: 0)%b)%b0
-    = (((Bin.Unity :: 0) :: 0) :: 0)%b
+  : ((Bin.Unity :: 1 :: 0 :: 0)%b
+    && (Bin.Unity :: 0 :: 1 :: 0)%b)%b0
+    = (Bin.Unity :: 0 :: 0 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_disjunction_computes
-  : ((((Bin.Unity :: 1) :: 0) :: 0)%b
-    || (((Bin.Unity :: 0) :: 1) :: 0)%b)%b0
-    = (((Bin.Unity :: 1) :: 1) :: 0)%b
+  : ((Bin.Unity :: 1 :: 0 :: 0)%b
+    || (Bin.Unity :: 0 :: 1 :: 0)%b)%b0
+    = (Bin.Unity :: 1 :: 1 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_sejunction_computes
-  : ((((Bin.Unity :: 1) :: 0) :: 0)%b
-    ^^ (((Bin.Unity :: 0) :: 1) :: 0)%b)%b0
-    = ((Bin.Unity :: 1) :: 0)%b
+  : ((Bin.Unity :: 1 :: 0 :: 0)%b
+    ^^ (Bin.Unity :: 0 :: 1 :: 0)%b)%b0
+    = (Bin.Unity :: 1 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_shift_computes
   : Bin0.shift_left (Bin.Unity :: 1)%b (Nat.Successor Nat.One)
-    = (((Bin.Unity :: 1) :: 0) :: 0)%b
+    = (Bin.Unity :: 1 :: 0 :: 0)%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin0_bit_computes
-  : Bin0.test_bit (((Bin.Unity :: 0) :: 1) :: 0)%b
+  : Bin0.test_bit (Bin.Unity :: 0 :: 1 :: 0)%b
                             Nat.One
     = true
   := Identity.reflexivity _.
