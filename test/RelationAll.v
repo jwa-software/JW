@@ -17,14 +17,14 @@ Definition relation_all_delivers
       (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
 
 Definition relation_all_delivers_well_founded
-  : forall (A : Type) (R : A -> A -> Prop), WellFounded R -> Verum
-  := fun (A : Type) (R : A -> A -> Prop) (_ : WellFounded R) . I.
+  : forall (A : Type) (R : A -> A -> Prop), WF R -> Verum
+  := fun (A : Type) (R : A -> A -> Prop) (_ : WF R) . I.
 
 Definition relation_all_delivers_accessibility
-  : forall (A : Type) (R : A -> A -> Prop) (w : WellFounded R) (x : A),
+  : forall (A : Type) (R : A -> A -> Prop) (w : WF R) (x : A),
       Accessible R x
-  := fun (A : Type) (R : A -> A -> Prop) (w : WellFounded R) (x : A) .
-      WellFounded.accessibility x.
+  := fun (A : Type) (R : A -> A -> Prop) (w : WF R) (x : A) .
+      WF.accessibility x.
 
 Definition relation_all_delivers_accessible_descend
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A),
@@ -32,15 +32,15 @@ Definition relation_all_delivers_accessible_descend
   := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) . Accessible.descend.
 
 Definition relation_all_delivers_well_founded_recursion
-  : forall (A : Type) (R : A -> A -> Prop) (w : WellFounded R) (x : A), Verum
-  := fun (A : Type) (R : A -> A -> Prop) (w : WellFounded R) .
-      WellFounded.recursion (fun (x : A) (_ : forall (y : A), R y x -> Verum) . I).
+  : forall (A : Type) (R : A -> A -> Prop) (w : WF R) (x : A), Verum
+  := fun (A : Type) (R : A -> A -> Prop) (w : WF R) .
+      WF.recursion (fun (x : A) (_ : forall (y : A), R y x -> Verum) . I).
 
 Definition relation_all_delivers_induced
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
-      WellFounded R -> WellFounded (Induced R f)
+      WF R -> WF (Induced R f)
   := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
-      WellFounded.induced R f.
+      WF.induced R f.
 
 Definition relation_all_delivers_induced_rules
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) (y : A) (x : A),
@@ -49,29 +49,29 @@ Definition relation_all_delivers_induced_rules
       conjoin Induced.introduction, Induced.elimination.
 
 Definition relation_all_delivers_extensional
-  : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Descent.Step R P),
-      Descent.Extensional step -> Verum
-  := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Descent.Step R P)
-      (_ : Descent.Extensional step) . I.
+  : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P),
+      Induction.Step.Extensional step -> Verum
+  := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P)
+      (_ : Induction.Step.Extensional step) . I.
 
 Definition relation_all_delivers_accessible_recursion_independence
-  : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Descent.Step R P),
-      Descent.Extensional step ->
+  : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P),
+      Induction.Step.Extensional step ->
       (forall (x : A) (a : Accessible R x) (b : Accessible R x),
         Accessible.recursion step x a = Accessible.recursion step x b)
-  := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Descent.Step R P) .
+  := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P) .
       Accessible.recursion.independence.
 
 Definition relation_all_delivers_well_founded_recursion_unfolding
-  : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (W : WellFounded R)
-      (step : Descent.Step R P),
-      Descent.Extensional step ->
+  : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (W : WF R)
+      (step : Induction.Step R P),
+      Induction.Step.Extensional step ->
       (forall (x : A),
-        WellFounded.recursion step x
-        = step x (fun (y : A) (r : R y x) . WellFounded.recursion step y))
-  := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (W : WellFounded R)
-      (step : Descent.Step R P) .
-      WellFounded.recursion.unfolding.
+        WF.recursion step x
+        = step x (fun (y : A) (r : R y x) . WF.recursion step y))
+  := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (W : WF R)
+      (step : Induction.Step R P) .
+      WF.recursion.unfolding.
 
 Definition relation_all_delivers_order_projections
   : forall (A : Type) (R : A -> A -> Prop) (t : Order.Total R) (x : A),

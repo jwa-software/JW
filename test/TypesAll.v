@@ -1220,8 +1220,8 @@ Definition types_all_delivers_list_comparable
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_computes_well_founded_recursion_on_the_length
-  : @WellFounded.recursion _ _ (fun (_ : List Nat) . Nat0)
-      (WellFounded.induced (<)%n0 (@List.length Nat) Nat0_less_than_well_founded)
+  : @WF.recursion _ _ (fun (_ : List Nat) . Nat0)
+      (WF.induced (<)%n0 (@List.length Nat) Nat0_less_than_well_founded)
       (fun (l : List Nat)
         (recurse : forall (y : List Nat), Induced (<)%n0 List.length y l -> Nat0) .
         match l as l0

@@ -339,7 +339,7 @@ Definition types_number_binary_all_delivers_numeral
 
 Definition types_number_binary_all_delivers_well_founded
   : forall (x : SignedBin), Accessible (Induced (<)%b0 SignedBin.abs) x
-  := fun (x : SignedBin) . WellFounded.accessibility x.
+  := fun (x : SignedBin) . WF.accessibility x.
 
 Definition types_number_binary_all_delivers_signed_bin_addition_order_strict_monotonicity
   : forall (x : SignedBin) (y : SignedBin) (z : SignedBin), (y < z -> x + y < x + z)%b_signed
