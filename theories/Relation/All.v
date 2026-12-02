@@ -13,6 +13,7 @@ From JW Require Export Core.All.
 
 From JW Require Export Relation.Accessible.
 From JW Require Export Relation.Antisymmetric.
+From JW Require Export Relation.Closure.
 From JW Require Export Relation.Equivalence.
 From JW Require Export Relation.Induced.
 From JW Require Export Relation.Induction.

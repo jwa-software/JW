@@ -20,7 +20,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **None of the four adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
 - **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all four order classes.
 
-`From JW Require Import Relation.Order` brings the four classes, and `Types.Typeclass.Ordered` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.Order` brings the four classes, `Relation.Closure` the four with the reflexive closure, and `Types.Typeclass.Ordered` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -49,7 +49,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **The problem.** "Before" leaves equal values out: nothing is before itself, and "before" still chains. An order stated in this form needs its own two laws, since `<` is not reflexive.
 - **The class.** `Order.Partial.Strict R` holds `Irreflexive R` and `Transitive R`.
 - **Instances.** One for the `<` of every type with an `Ordered` instance.
-- **In a proof.** `Irreflexive.irreflexivity` and `Transitive.transitivity`. Together they give more than each alone: where `x < y` holds, `y < x` does not, as the last section of this page proves once for every strict partial order.
+- **In a proof.** `Irreflexive.irreflexivity` and `Transitive.transitivity`. Together they give more than each alone: where `x < y` holds, `y < x` does not. That is `Order.Partial.Strict.asymmetry`, proved once for every strict partial order as the last section of this page shows.
 - **What it does not say.** That two different values compare; that is `Order.Total.Strict`.
 
 ---
@@ -61,6 +61,29 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **Instances.** One for the `<` of every type with an `Ordered` instance.
 - **In a proof.** `Trichotomous.trichotomy m n` gives the three cases, beside the two fields of the strict partial order.
 - **What it does not say.** Which of the three cases holds; that again is `Ordered`'s.
+
+---
+
+## Closure.Reflexive
+
+- **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
+- **The definition.** `Closure.Reflexive R x y`, in `Relation/Closure.v`, is `x = y \/ R x y`: `R` with every value put below itself. From `<` it builds `<=`.
+- **The laws.** Each asks only for what it uses:
+
+| Law | States | Asks |
+|:---|:---|:---|
+| `Closure.Reflexive.reflexivity` | `Closure.Reflexive R x x` | nothing |
+| `Closure.Reflexive.inclusion` | `R x y -> Closure.Reflexive R x y` | nothing |
+| `Closure.Reflexive.transitivity` | `Closure.Reflexive R l m -> Closure.Reflexive R m n -> Closure.Reflexive R l n` | `Transitive R` |
+| `Closure.Reflexive.left.absorption` | `Closure.Reflexive R l m -> R m n -> R l n` | `Transitive R` |
+| `Closure.Reflexive.right.absorption` | `R l m -> Closure.Reflexive R m n -> R l n` | `Transitive R` |
+| `Closure.Reflexive.antisymmetry` | `Closure.Reflexive R m n -> Closure.Reflexive R n m -> m = n` | `Order.Partial.Strict R` |
+| `Closure.Reflexive.totality` | `Closure.Reflexive R m n \/ Closure.Reflexive R n m` | `Trichotomous R` |
+| `Closure.Reflexive.negation` | `~ R m n <-> Closure.Reflexive R n m` | `Order.Total.Strict R` |
+
+- **Absorption.** In the two absorption laws the closure in one premise leaves no trace in the conclusion: `l <= m` and `m < n` give `l < n`. `left` and `right` name the premise the closure stands in.
+- **Instances.** `Closure_partial_order` makes the closure of a strict partial order an `Order.Partial`, and `Closure_total_order` the closure of a strict total order an `Order.Total`. `Antisymmetric.antisymmetry` and `Total.totality` are then found at `Closure.Reflexive R` from the strict order alone.
+- **What it does not say.** That `R` is an order. `reflexivity` and `inclusion` hold of every relation, and the other laws hold of every relation with the properties they ask for.
 
 ---
 
@@ -136,4 +159,4 @@ Definition asymmetry_of_strings
   := fun (s : AsciiStr) (t : AsciiStr) . asymmetry s t.
 ```
 
-`asymmetry` names no type: from `x < y` and `y < x`, transitivity gives `x < x`, which irreflexivity refuses. `asymmetry_of_numbers` and `asymmetry_of_strings` are that proof at `Nat0` and at `AsciiStr`, the strict partial order of each found through its `Ordered` instance. The library states the same fact for an `Ordered` type as `Ordered.order.strict.asymmetry`.
+`asymmetry` names no type: from `x < y` and `y < x`, transitivity gives `x < x`, which irreflexivity refuses. `asymmetry_of_numbers` and `asymmetry_of_strings` are that proof at `Nat0` and at `AsciiStr`, the strict partial order of each found through its `Ordered` instance. The library states the same fact for every strict partial order as `Order.Partial.Strict.asymmetry`, and for an `Ordered` type as `Ordered.order.strict.asymmetry`.

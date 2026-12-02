@@ -1,0 +1,89 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Relation.Closure.
+
+Definition relation_closure_delivers
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A),
+      Closure.Reflexive R x y = (x = y \/ R x y)
+  := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) .
+      Identity.reflexivity (Closure.Reflexive R x y).
+
+Definition relation_closure_delivers_order_classes
+  : forall (A : Type) (R : A -> A -> Prop),
+      Order.Partial.Strict R -> Order.Total.Strict R -> Order.Partial R -> Order.Total R
+      -> Verum
+  := fun (A : Type) (R : A -> A -> Prop)
+      (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R) (_ : Order.Partial R)
+      (_ : Order.Total R) . I.
+
+Definition relation_closure_delivers_reflexivity
+  : forall (A : Type) (R : A -> A -> Prop) (x : A), Closure.Reflexive R x x
+  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.reflexivity.
+
+Definition relation_closure_delivers_inclusion
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), R x y -> Closure.Reflexive R x y
+  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.inclusion.
+
+Definition relation_closure_delivers_transitivity
+  : forall (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A),
+      Closure.Reflexive R l m -> Closure.Reflexive R m n -> Closure.Reflexive R l n
+  := fun (A : Type) (R : A -> A -> Prop) (t : Transitive R) .
+      Closure.Reflexive.transitivity.
+
+Definition relation_closure_delivers_left_absorption
+  : forall (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A),
+      Closure.Reflexive R l m -> R m n -> R l n
+  := fun (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A) .
+      Closure.Reflexive.left.absorption.
+
+Definition relation_closure_delivers_right_absorption
+  : forall (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A),
+      R l m -> Closure.Reflexive R m n -> R l n
+  := fun (A : Type) (R : A -> A -> Prop) (t : Transitive R) (l : A) (m : A) (n : A) .
+      Closure.Reflexive.right.absorption.
+
+Definition relation_closure_delivers_antisymmetry
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) (m : A) (n : A),
+      Closure.Reflexive R m n -> Closure.Reflexive R n m -> m = n
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) .
+      Closure.Reflexive.antisymmetry.
+
+Definition relation_closure_delivers_totality
+  : forall (A : Type) (R : A -> A -> Prop) (t : Trichotomous R) (m : A) (n : A),
+      Closure.Reflexive R m n \/ Closure.Reflexive R n m
+  := fun (A : Type) (R : A -> A -> Prop) (t : Trichotomous R) .
+      Closure.Reflexive.totality.
+
+Definition relation_closure_delivers_negation
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
+      ~ R m n <-> Closure.Reflexive R n m
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
+      Closure.Reflexive.negation.
+
+Definition relation_closure_delivers_partial_order
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R),
+      Order.Partial (Closure.Reflexive R)
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) .
+      Closure_partial_order.
+
+Definition relation_closure_delivers_total_order
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R),
+      Order.Total (Closure.Reflexive R)
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
+      Closure_total_order.
+
+(* The class fields at the closure are found through the two instances. *)
+
+Definition relation_closure_delivers_partial_order_antisymmetry
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) (m : A) (n : A),
+      Closure.Reflexive R m n -> Closure.Reflexive R n m -> m = n
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) .
+      Antisymmetric.antisymmetry.
+
+Definition relation_closure_delivers_total_order_totality
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
+      Closure.Reflexive R m n \/ Closure.Reflexive R n m
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
+      Total.totality.
