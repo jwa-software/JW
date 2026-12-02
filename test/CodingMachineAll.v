@@ -966,6 +966,33 @@ Definition coding_machine_all_delivers_w16_bytes_section
       Word.W16.convert.from.bytes e (Word.W16.convert.into.bytes e x) = Some x
   := Word.W16.conversion.bytes.section.
 
+Definition coding_machine_all_delivers_w16_bytes_injectivity
+  : forall (e : Endian) (x : Word.W16) (y : Word.W16),
+      Word.W16.convert.into.bytes e x = Word.W16.convert.into.bytes e y -> x = y
+  := Word.W16.conversion.bytes.injectivity.
+
+Definition coding_machine_all_delivers_w16_conversion_conjunction
+  : forall (e : Endian) (x : Word.W16) (y : Word.W16),
+      Word.W16.convert.into.bytes e (x &. y)%w16
+      = List.zip_with Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
+  := Word.W16.conversion.conjunction.
+
+(* Each width, and so each architecture's name for it, is a [Word.Width]. *)
+Module coding_machine_all_delivers_word_width_w16 : Word.Width := Word.W16.Width.
+Module coding_machine_all_delivers_word_width_w32 : Word.Width := Word.W32.Width.
+Module coding_machine_all_delivers_word_width_w64 : Word.Width := Word.W64.Width.
+Module coding_machine_all_delivers_word_width_w128 : Word.Width := Word.W128.Width.
+Module coding_machine_all_delivers_word_width_arm : Word.Width := Word.ARM.Q.Width.
+
+Definition coding_machine_all_delivers_w128_sejunction_irreflexivity
+  : forall (x : Word.W128), (x ^. x)%w128 = Word.W128.Zero
+  := Word.W128.sejunction.irreflexivity.
+
+Definition coding_machine_all_computes_w64_equal_to
+  : Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEF = true
+    /\ Word.W64.equal_to 0x0123456789ABCDEF 0x0123456789ABCDEE = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Fail Definition coding_machine_all_refuses_w16_literal_decimal
   : Word.W16
   := 200%w16.

@@ -114,6 +114,12 @@ Delimit Scope jw_modular_scope with modular.
 Declare Scope jw_unsigned_scope.
 Delimit Scope jw_unsigned_scope with unsigned.
 
+(* The bitwise operations of the width that [Word.Laws] takes, delimited but
+ * not opened.
+ *)
+Declare Scope jw_word_scope.
+Delimit Scope jw_word_scope with word.
+
 (* The [Word.W16] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings, and its hexadecimal literals.
  *)

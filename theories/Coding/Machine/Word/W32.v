@@ -5,6 +5,7 @@
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Endian.
+From JW Require Import Coding.Machine.Word.
 From JW Require Import Core.All.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
@@ -394,286 +395,12 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* The same four bytes. *)
+(* The same bytes in the same places. *)
 (* [W32 -> W32 -> Bool] *)
 Definition equal_to := fun (x : W32) (y : W32) .
-  (Byte.equal_to (byte3 x) (byte3 y)
-   && (Byte.equal_to (byte2 x) (byte2 y)
-       && (Byte.equal_to (byte1 x) (byte1 y) && Byte.equal_to (byte0 x) (byte0 y))))%bool.
+  List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Local Open Scope jw_w32_scope.
-
-(* Equal bytes in each place make equal words; each law below is its [Byte]
- * counterpart taken byte by byte through this.
- *)
-(* congruence *)
-Lemma congruence
-  : forall {a3 : Byte} {a2 : Byte} {a1 : Byte} {a0 : Byte}
-      {b3 : Byte} {b2 : Byte} {b1 : Byte} {b0 : Byte},
-      a3 = b3 -> a2 = b2 -> a1 = b1 -> a0 = b0 ->
-      Word.W32.introduction a3 a2 a1 a0 = Word.W32.introduction b3 b2 b1 b0.
-Proof.
-  intros a3 a2 a1 a0 b3 b2 b1 b0 e3 e2 e1 e0.
-  leibniz &e3, &e2, &e1, &e0 in |- *.
-  quod idem est.
-Qed.
-
-Module flipping. (* flipping *)
-
-(* flipping.involution *)
-Theorem involution : forall (x : W32), ~. ~. x = x.
-Proof.
-  intros x.
-  match &x with | introduction x3 x2 x1 x0 end.
-  ipso
-    (congruence
-      (Byte.flipping.involution &x3) (Byte.flipping.involution &x2)
-      (Byte.flipping.involution &x1) (Byte.flipping.involution &x0)).
-Qed.
-
-End flipping. (* flipping *)
-
-Module conjunction. (* conjunction *)
-
-(* conjunction.associativity *)
-Theorem associativity
-  : forall (x : W32) (y : W32) (z : W32),
-      (x &. y) &. z = x &. (y &. z).
-Proof.
-  intros x y z.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  match &z with | introduction z3 z2 z1 z0 end.
-  ipso
-    (congruence
-      (Byte.conjunction.associativity &x3 &y3 &z3)
-      (Byte.conjunction.associativity &x2 &y2 &z2)
-      (Byte.conjunction.associativity &x1 &y1 &z1)
-      (Byte.conjunction.associativity &x0 &y0 &z0)).
-Qed.
-
-(* conjunction.commutativity *)
-Theorem commutativity
-  : forall (x : W32) (y : W32), x &. y = y &. x.
-Proof.
-  intros x y.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  ipso
-    (congruence
-      (Byte.conjunction.commutativity &x3 &y3)
-      (Byte.conjunction.commutativity &x2 &y2)
-      (Byte.conjunction.commutativity &x1 &y1)
-      (Byte.conjunction.commutativity &x0 &y0)).
-Qed.
-
-(* conjunction.identity *)
-Theorem identity
-  : forall (x : W32), (~. Zero &. x = x) /\ (x &. ~. Zero = x).
-Proof.
-  intros x.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match (Byte.conjunction.identity &x3) with | left3 right3 end.
-  match (Byte.conjunction.identity &x2) with | left2 right2 end.
-  match (Byte.conjunction.identity &x1) with | left1 right1 end.
-  match (Byte.conjunction.identity &x0) with | left0 right0 end.
-  divide et impera.
-  - ipso (congruence &left3 &left2 &left1 &left0).
-  - ipso (congruence &right3 &right2 &right1 &right0).
-Qed.
-
-Module left. (* conjunction.left *)
-
-Module distributivity. (* conjunction.left.distributivity *)
-
-Module over. (* conjunction.left.distributivity.over *)
-
-(* conjunction.left.distributivity.over.sejunction *)
-Theorem sejunction
-  : forall (x : W32) (y : W32) (z : W32),
-      x &. (y ^. z) = (x &. y) ^. (x &. z).
-Proof.
-  intros x y z.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  match &z with | introduction z3 z2 z1 z0 end.
-  ipso
-    (congruence
-      (Byte.conjunction.left.distributivity.over.sejunction &x3 &y3 &z3)
-      (Byte.conjunction.left.distributivity.over.sejunction &x2 &y2 &z2)
-      (Byte.conjunction.left.distributivity.over.sejunction &x1 &y1 &z1)
-      (Byte.conjunction.left.distributivity.over.sejunction &x0 &y0 &z0)).
-Qed.
-
-End over. (* conjunction.left.distributivity.over *)
-
-End distributivity. (* conjunction.left.distributivity *)
-
-End left. (* conjunction.left *)
-
-Module right. (* conjunction.right *)
-
-Module distributivity. (* conjunction.right.distributivity *)
-
-Module over. (* conjunction.right.distributivity.over *)
-
-(* conjunction.right.distributivity.over.sejunction *)
-Theorem sejunction
-  : forall (x : W32) (y : W32) (z : W32),
-      (y ^. z) &. x = (y &. x) ^. (z &. x).
-Proof.
-  intros x y z.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  match &z with | introduction z3 z2 z1 z0 end.
-  ipso
-    (congruence
-      (Byte.conjunction.right.distributivity.over.sejunction &x3 &y3 &z3)
-      (Byte.conjunction.right.distributivity.over.sejunction &x2 &y2 &z2)
-      (Byte.conjunction.right.distributivity.over.sejunction &x1 &y1 &z1)
-      (Byte.conjunction.right.distributivity.over.sejunction &x0 &y0 &z0)).
-Qed.
-
-End over. (* conjunction.right.distributivity.over *)
-
-End distributivity. (* conjunction.right.distributivity *)
-
-End right. (* conjunction.right *)
-
-Module distributivity. (* conjunction.distributivity *)
-
-Module over. (* conjunction.distributivity.over *)
-
-(* conjunction.distributivity.over.sejunction *)
-Theorem sejunction
-  : forall (x : W32) (y : W32) (z : W32),
-      (x &. (y ^. z) = (x &. y) ^. (x &. z))
-    /\ ((y ^. z) &. x = (y &. x) ^. (z &. x)).
-Proof.
-  intros x y z.
-  divide et impera.
-  - ipso (conjunction.left.distributivity.over.sejunction  &x &y &z).
-  - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
-Qed.
-
-End over. (* conjunction.distributivity.over *)
-
-End distributivity. (* conjunction.distributivity *)
-
-End conjunction. (* conjunction *)
-
-Module disjunction. (* disjunction *)
-
-(* disjunction.associativity *)
-Theorem associativity
-  : forall (x : W32) (y : W32) (z : W32),
-      (x |. y) |. z = x |. (y |. z).
-Proof.
-  intros x y z.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  match &z with | introduction z3 z2 z1 z0 end.
-  ipso
-    (congruence
-      (Byte.disjunction.associativity &x3 &y3 &z3)
-      (Byte.disjunction.associativity &x2 &y2 &z2)
-      (Byte.disjunction.associativity &x1 &y1 &z1)
-      (Byte.disjunction.associativity &x0 &y0 &z0)).
-Qed.
-
-(* disjunction.commutativity *)
-Theorem commutativity
-  : forall (x : W32) (y : W32), x |. y = y |. x.
-Proof.
-  intros x y.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  ipso
-    (congruence
-      (Byte.disjunction.commutativity &x3 &y3)
-      (Byte.disjunction.commutativity &x2 &y2)
-      (Byte.disjunction.commutativity &x1 &y1)
-      (Byte.disjunction.commutativity &x0 &y0)).
-Qed.
-
-(* disjunction.identity *)
-Theorem identity
-  : forall (x : W32), (Zero |. x = x) /\ (x |. Zero = x).
-Proof.
-  intros x.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match (Byte.disjunction.identity &x3) with | left3 right3 end.
-  match (Byte.disjunction.identity &x2) with | left2 right2 end.
-  match (Byte.disjunction.identity &x1) with | left1 right1 end.
-  match (Byte.disjunction.identity &x0) with | left0 right0 end.
-  divide et impera.
-  - ipso (congruence &left3 &left2 &left1 &left0).
-  - ipso (congruence &right3 &right2 &right1 &right0).
-Qed.
-
-End disjunction. (* disjunction *)
-
-Module sejunction. (* sejunction *)
-
-(* sejunction.associativity *)
-Theorem associativity
-  : forall (x : W32) (y : W32) (z : W32),
-      (x ^. y) ^. z = x ^. (y ^. z).
-Proof.
-  intros x y z.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  match &z with | introduction z3 z2 z1 z0 end.
-  ipso
-    (congruence
-      (Byte.sejunction.associativity &x3 &y3 &z3)
-      (Byte.sejunction.associativity &x2 &y2 &z2)
-      (Byte.sejunction.associativity &x1 &y1 &z1)
-      (Byte.sejunction.associativity &x0 &y0 &z0)).
-Qed.
-
-(* sejunction.commutativity *)
-Theorem commutativity
-  : forall (x : W32) (y : W32), x ^. y = y ^. x.
-Proof.
-  intros x y.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match &y with | introduction y3 y2 y1 y0 end.
-  ipso
-    (congruence
-      (Byte.sejunction.commutativity &x3 &y3)
-      (Byte.sejunction.commutativity &x2 &y2)
-      (Byte.sejunction.commutativity &x1 &y1)
-      (Byte.sejunction.commutativity &x0 &y0)).
-Qed.
-
-(* sejunction.identity *)
-Theorem identity
-  : forall (x : W32), (Zero ^. x = x) /\ (x ^. Zero = x).
-Proof.
-  intros x.
-  match &x with | introduction x3 x2 x1 x0 end.
-  match (Byte.sejunction.identity &x3) with | left3 right3 end.
-  match (Byte.sejunction.identity &x2) with | left2 right2 end.
-  match (Byte.sejunction.identity &x1) with | left1 right1 end.
-  match (Byte.sejunction.identity &x0) with | left0 right0 end.
-  divide et impera.
-  - ipso (congruence &left3 &left2 &left1 &left0).
-  - ipso (congruence &right3 &right2 &right1 &right0).
-Qed.
-
-(* sejunction.irreflexivity *)
-Theorem irreflexivity : forall (x : W32), x ^. x = Zero.
-Proof.
-  intros x.
-  match &x with | introduction x3 x2 x1 x0 end.
-  ipso
-    (congruence
-      (Byte.sejunction.irreflexivity &x3) (Byte.sejunction.irreflexivity &x2)
-      (Byte.sejunction.irreflexivity &x1) (Byte.sejunction.irreflexivity &x0)).
-Qed.
-
-End sejunction. (* sejunction *)
 
 Module rotation. (* rotation *)
 
@@ -777,65 +504,157 @@ End right. (* rotation.right *)
 
 End rotation. (* rotation *)
 
-Module conversion. (* conversion *)
-
-Module bytes. (* conversion.bytes *)
-
-(* Laid out as bytes in either order and read back in the same order, a word
- * comes back unchanged.
+(* [W32] as a [Word.Width]: its operations, each tied to the bytes by
+ * computation, and its rotation laws above. [Word.Laws] gives the laws of
+ * the operations from these.
  *)
-(* conversion.bytes.section *)
+Module Width <: Word.Width.
+
+Definition T := T.
+Definition bits := 32%n0.
+Definition Zero := Zero.
+Definition flip := flip.
+Definition and := and.
+Definition or := or.
+Definition xor := xor.
+
+Module rotate. (* Width.rotate *)
+
+Definition left := rotate.left.
+Definition right := rotate.right.
+
+End rotate. (* Width.rotate *)
+
+Module shift. (* Width.shift *)
+
+Definition left := shift.left.
+Definition right := shift.right.
+
+End shift. (* Width.shift *)
+
+Module convert. (* Width.convert *)
+
+Module into. (* Width.convert.into *)
+
+Definition bytes := convert.into.bytes.
+
+End into. (* Width.convert.into *)
+
+Module from. (* Width.convert.from *)
+
+Definition bytes := convert.from.bytes.
+
+End from. (* Width.convert.from *)
+
+End convert. (* Width.convert *)
+
+Definition equal_to := equal_to.
+
+Module conversion. (* Width.conversion *)
+
+Module bytes. (* Width.conversion.bytes *)
+
+(* Width.conversion.bytes.section *)
 Theorem section
-  : forall (e : Endian) (x : W32), convert.from.bytes e (convert.into.bytes e x) = Some x.
+  : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
   intros e x.
   match &x with | introduction x3 x2 x1 x0 end.
-  match &e with | Little | Big end; simpl in |- *; quod idem est.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-End bytes. (* conversion.bytes *)
+End bytes. (* Width.conversion.bytes *)
 
-End conversion. (* conversion *)
+(* Width.conversion.zero *)
+Theorem zero
+  : forall (e : Endian) (x : T),
+      convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
+Proof.
+  intros e x.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
 
-Module equality. (* equality *)
+(* Width.conversion.flipping *)
+Theorem flipping
+  : forall (e : Endian) (x : T),
+      convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
+Proof.
+  intros e x.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
 
-(* equality.reflection *)
-Theorem reflection
-  : forall (x : W32) (y : W32), equal_to x y = true <-> x = y.
+(* Width.conversion.conjunction *)
+Theorem conjunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (and x y)
+      = List.zip_with Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &y with | introduction y3 y2 y1 y0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.disjunction *)
+Theorem disjunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (or x y)
+      = List.zip_with Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &y with | introduction y3 y2 y1 y0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.sejunction *)
+Theorem sejunction
+  : forall (e : Endian) (x : T) (y : T),
+      convert.into.bytes e (xor x y)
+      = List.zip_with Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+Proof.
+  intros e x y.
+  match &x with | introduction x3 x2 x1 x0 end.
+  match &y with | introduction y3 y2 y1 y0 end.
+  match &e with | Little | Big end; ipso (Identity.reflexivity _).
+Qed.
+
+(* Width.conversion.equality *)
+Theorem equality
+  : forall (x : T) (y : T),
+      equal_to x y
+      = List.equal_to Byte.equal_to
+          (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 Proof.
   intros x y.
-  divide et impera.
-  - intro e.
-    match &x with | introduction x3 x2 x1 x0 end.
-    match &y with | introduction y3 y2 y1 y0 end.
-    simpl equal_to, byte3, byte2, byte1, byte0 in &e.
-    modus aequans (Bool.conjunction.truth.specification _ _), &e |- s3.
-    match &s3 with | e3 r3 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r3 |- s2.
-    match &s2 with | e2 r2 end.
-    modus aequans (Bool.conjunction.truth.specification _ _), &r2 |- s1.
-    match &s1 with | e1 e0 end.
-    ipso
-      (congruence
-        (modus aequans (Byte.equality.reflection &x3 &y3), &e3)
-        (modus aequans (Byte.equality.reflection &x2 &y2), &e2)
-        (modus aequans (Byte.equality.reflection &x1 &y1), &e1)
-        (modus aequans (Byte.equality.reflection &x0 &y0), &e0)).
-  - intro e.
-    leibniz <- &e in |- *.
-    match &x with | introduction x3 x2 x1 x0 end.
-    simpl equal_to, byte3, byte2, byte1, byte0 in |- *.
-    leibniz
-      (modus aequans (Byte.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
-      (modus aequans (Byte.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
-      (modus aequans (Byte.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
-      (modus aequans (Byte.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
-      in |- *.
-    simpl in |- *.
-    quod idem est.
+  ipso (Identity.reflexivity (equal_to &x &y)).
 Qed.
 
-End equality. (* equality *)
+End conversion. (* Width.conversion *)
+
+Module rotation. (* Width.rotation *)
+
+Module left. (* Width.rotation.left *)
+
+Definition period := Word.W32.rotation.left.period.
+Definition inverse := Word.W32.rotation.left.inverse.
+
+End left. (* Width.rotation.left *)
+
+Module right. (* Width.rotation.right *)
+
+Definition period := Word.W32.rotation.right.period.
+Definition inverse := Word.W32.rotation.right.inverse.
+
+End right. (* Width.rotation.right *)
+
+End rotation. (* Width.rotation *)
+
+End Width.
+
+Include Word.Laws Width.
 
 Instance W32_comparable
   : Comparable T :=

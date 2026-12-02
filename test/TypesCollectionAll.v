@@ -378,6 +378,29 @@ Definition types_collection_all_computes_list_fold_left
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
+Definition types_collection_all_computes_list_zip_with
+  : List.zip_with Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
+    = (11%n0 :: 22%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_list_zipping_associativity
+  : forall (A : Type) (f : A -> A -> A),
+      (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
+      forall (l : List A) (m : List A) (n : List A),
+        List.zip_with f (List.zip_with f l m) n = List.zip_with f l (List.zip_with f m n)
+  := @List.zipping.associativity.
+
+Definition types_collection_all_delivers_list_zipping_left_identity
+  : forall (A : Type) (f : A -> A -> A) (g : A -> A),
+      (forall (a : A), f (g a) a = a) ->
+      forall (l : List A), List.zip_with f (List.map g l) l = l
+  := @List.zipping.left.identity.
+
+Definition types_collection_all_delivers_list_mapping_involution
+  : forall (A : Type) (f : A -> A),
+      (forall (a : A), f (f a) = a) -> forall (l : List A), List.map f (List.map f l) = l
+  := @List.mapping.involution.
+
 Definition types_collection_all_delivers_list_binding_left_identity
   : forall (A : Type) (B : Type) (a : A) (f : A -> List B), List.bind (a :: [])%list f = f a
   := @List.binding.left.identity.

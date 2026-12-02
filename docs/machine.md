@@ -59,7 +59,8 @@ A literal too wide for its type is refused when the file is compiled, whatever i
 - **`~.`, `&.`, `|.` and `^.` act byte by byte**: `(0x00FF &. 0x0F0F)%w16` is `0x000F%w16`.
 - **Shifts and rotations count places by significance**, a `Nat0` number of them: `Word.W16.shift.left 0x0080 1%n0` is `0x0100%w16`. `rotate.left`, `rotate.right`, `shift.left` and `shift.right` each take one place at a time through a helper on `Nat`, `rotate.left.nat` and so on. A rotation by the full width gives the word back (`Word.W16.rotation.left.period`).
 - **`convert.into.bytes e` lays a word out in the order `e`**, and `convert.from.bytes e` reads such a list back, or gives `None` when its length is wrong: `Word.W16.convert.into.bytes Endian.Little 0x1234` lists `0x34` then `0x12`, and with `Endian.Big` it lists `0x12` then `0x34`. Read back in the order it was laid out in, a word comes back unchanged (`Word.W16.conversion.bytes.section`).
-- **The laws are those of `Byte`, taken byte by byte.** Associativity, commutativity, identity and distributivity of `&.`, `|.` and `^.`, `x ^. x = Zero`, and the rotation laws hold for every word.
+- **Each operation is stated against the bytes.** Laid out as bytes, `x &. y` is `Byte.and` in every place (`Word.W16.conversion.conjunction`), and likewise `|.`, `^.`, `~.` and `Zero`. Each width proves these by computation alone.
+- **The laws are those of `Byte`, taken byte by byte.** `Word.Laws` derives from the statements above, once for every width, the associativity, commutativity, identity and distributivity of `&.`, `|.` and `^.`, `x ^. x = Zero`, and `equality.reflection` (see the shared laws below). The rotation laws act on bits, not bytes, so each width proves its own.
 
 ---
 
@@ -118,8 +119,10 @@ The laws that follow from a width's bit-level laws are proved once, in a functor
 | `Modular.Laws` | `Residue` | `addition`, `subtraction`, `multiplication` | the value below the modulus and its `conversion` laws (`U8.conversion.*`, `I8.reinterpretation.*`) |
 | `Unsigned.Laws` | `Width` | `bound`, `overflow`, `increment`, `decrement`, `order`, `comparison` | the carry and borrow equations, `Max`, `compare` |
 | `Signed.Laws` | `Width` | `bound`, `sign`, `wrapping`, `overflow`, `negation`, `increment`, `decrement`, `order`, `comparison` | the signed value and its retractions, the flags, `Min`, `Max`, `compare` |
+| `Word.Laws` | `Width` | `conversion`, `flipping`, `conjunction`, `disjunction`, `sejunction`, `equality` | the bytes of `Zero`, `~.`, `&.`, `|.` and `^.`, `conversion.bytes.section`, the rotation laws, `bits` |
 
 - **`Modular.Laws` comes first.** Each width includes it right after its value laws, since the later laws of the file use the ring laws; `Unsigned.Laws` or `Signed.Laws` comes at the end, followed by the `Ordered` instance.
+- **A word includes `Word.Laws` at the end**, followed by the `Comparable` instance, which takes `equality.reflection` from it.
 - **A field is not an axiom.** Every `Parameter` of a module type is a field that each width defines or proves, and `Print Assumptions` of an included law is closed.
 
 ---

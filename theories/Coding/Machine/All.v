@@ -59,6 +59,7 @@ From JW Require Export Coding.Machine.Unsigned.U16.
 From JW Require Export Coding.Machine.Unsigned.U32.
 From JW Require Export Coding.Machine.Unsigned.U64.
 From JW Require Export Coding.Machine.Unsigned.U8.
+From JW Require Export Coding.Machine.Word.
 From JW Require Export Coding.Machine.Word.ARM.
 From JW Require Export Coding.Machine.Word.MIPS.
 From JW Require Export Coding.Machine.Word.RISCV.

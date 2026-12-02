@@ -59,7 +59,7 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 | `Types/Typeclass/` | The type classes of `Types`: `Ordered` and `Comparable`, which order and tell apart the values of a type, and `Functor`, `Monad`, `Membership` and `Sized`, which describe a container; `Types.Collection.All` also forwards the four container classes |
 | `Coding/Calendar/` | `Month`, the twelve months, and `Weekday`, the seven days of the week, kept with the calendars rather than in `Types/Base/` |
 | `Coding/Calendar/Gregorian/` | `Date`, a date of the proleptic Gregorian calendar, and `IsoWeekDate`, the same day as an ISO 8601 week date |
-| `Coding/Machine/` | The fixed-width units a machine stores: `Bit`, `Byte`, `Modular`, `Signed` and `Unsigned`, the laws the integers below share, and `Endian`, the order a word's bytes take in memory |
+| `Coding/Machine/` | The fixed-width units a machine stores: `Bit`, `Byte`, `Modular`, `Signed` and `Unsigned`, the laws the integers below share, `Word`, the laws the words below share, and `Endian`, the order a word's bytes take in memory |
 | `Coding/Machine/Word/` | The words `Word.W16` to `Word.W128`, and `ARM`, `X86`, `MIPS` and `RISCV`, each architecture's names for them |
 | `Coding/Machine/Signed/` | The signed integers `I8` to `I64`, each an instance of `Signed` |
 | `Coding/Machine/Unsigned/` | The unsigned integers `U8` to `U64`, each an instance of `Unsigned` |
