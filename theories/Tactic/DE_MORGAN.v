@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Dialect.Context.
+From JW Require Dialect.Auxiliary.
 From JW Require Import Core.Deduction.Biconditional.
 From JW Require Import Core.Deduction.Conditional.
 From JW Require Import Core.Deduction.Conjunction.
@@ -46,9 +46,6 @@ From Ltac2 Require Constr Control List Message Std String.
  * Rocq's tactic syntax.
  *)
 
-Ltac2 refuse (message : string) :=
-  Control.zero (Tactic_failure (Some (Message.of_string message))).
-
 (* Every form reads the shape first, so that a refusal carries its reason
  * instead of a unification error. An implication is a [forall] too, so
  * [~ (A -> B)] is caught first and gets the general message.
@@ -56,19 +53,21 @@ Ltac2 refuse (message : string) :=
 Ltac2 de_morgan_refuse (t : constr) :=
   lazy_match! t with
   | ~ (_ /\ _) =>
-      refuse (String.app "de morgan: ~ (A /\ B) does not split constructively,"
-                        " since it does not say which of A and B fails")
+      Local.refuse [Message.of_string "de morgan: ~ (A /\ B) does not split constructively,";
+                    Message.of_string " since it does not say which of A and B fails"]
   | ~ (?_a -> ?_b) =>
-      refuse "de morgan: expects a hypothesis of the shape ~ (A \/ B) or ~ (forsome x, P x)"
+      Local.refuse [Message.of_string "de morgan: expects a hypothesis of the shape";
+                    Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
   | ~ (forall _, _) =>
-      refuse (String.app "de morgan: ~ (forall x, P x) does not split constructively,"
-                        " since it does not say which x fails")
+      Local.refuse [Message.of_string "de morgan: ~ (forall x, P x) does not split constructively,";
+                    Message.of_string " since it does not say which x fails"]
   | _ =>
-      refuse "de morgan: expects a hypothesis of the shape ~ (A \/ B) or ~ (forsome x, P x)"
+      Local.refuse [Message.of_string "de morgan: expects a hypothesis of the shape";
+                    Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
   end.
 
 (* [forall x, ~ P x] for the predicate <p> over <a>. A <p> written as a
- * [fun] has its body put under the binder, as [exists] does in [Witness.v],
+ * [fun] has its body put under the binder, as [exists] does in [EXISTS.v],
  * so the statement carries no beta-redex.
  *)
 Ltac2 universal_negation (a : constr) (p : constr) : constr :=
@@ -112,7 +111,7 @@ Ltac2 Notation "de" "morgan" h(thunk(constr)) "|-" p(intropattern) :=
     Std.specialize (de_morgan_of (Local.checked "de morgan" h), Std.NoBindings) (Some p)).
 
 Ltac2 de_morgan_in_hypothesis (h : ident) :=
-  Context.replace_hypothesis h (de_morgan_of (Control.hyp h)).
+  Auxiliary.replace_hypothesis h (de_morgan_of (Control.hyp h)).
 
 (* The goal is rewritten backward, from the new statement to the old, which
  * is why only the two equivalences are allowed here.
@@ -129,15 +128,17 @@ Ltac2 de_morgan_in_goal () :=
         open_constr:(Biconditional.backward.elimination (Negation.De.Morgan.existential $a $p)
           (_ : $after)))
   | [ |- ~ (_ /\ _) ] =>
-      refuse (String.app "de morgan: a goal ~ (A /\ B) is left alone,"
-                        " since ~ A \/ ~ B may not be provable where it is")
+      Local.refuse [Message.of_string "de morgan: a goal ~ (A /\ B) is left alone,";
+                    Message.of_string " since ~ A \/ ~ B may not be provable where it is"]
   | [ |- ~ (?_a -> ?_b) ] =>
-      refuse "de morgan: expects a goal of the shape ~ (A \/ B) or ~ (forsome x, P x)"
+      Local.refuse [Message.of_string "de morgan: expects a goal of the shape";
+                    Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
   | [ |- ~ (forall _, _) ] =>
-      refuse (String.app "de morgan: a goal ~ (forall x, P x) is left alone,"
-                        " since forsome x, ~ P x may not be provable where it is")
+      Local.refuse [Message.of_string "de morgan: a goal ~ (forall x, P x) is left alone,";
+                    Message.of_string " since forsome x, ~ P x may not be provable where it is"]
   | [ |- _ ] =>
-      refuse "de morgan: expects a goal of the shape ~ (A \/ B) or ~ (forsome x, P x)"
+      Local.refuse [Message.of_string "de morgan: expects a goal of the shape";
+                    Message.of_string " ~ (A \/ B) or ~ (forsome x, P x)"]
   end.
 
 Ltac2 Notation "de" "morgan" "in" hypotheses(list1(context_name, ",")) :=
@@ -151,3 +152,4 @@ Ltac2 Notation "de" "morgan" "in" hypotheses(list1(context_name, ",")) "|-" "*" 
   Control.enter (fun () =>
     List.iter de_morgan_in_hypothesis (Local.context_idents "de morgan" hypotheses);
     de_morgan_in_goal ()).
+

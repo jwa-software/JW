@@ -1,0 +1,68 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Dialect.Auxiliary.
+From JW Require Import Core.Deduction.Negation.
+From JW Require Import Core.Notations.
+From JW Require Import Dialect.Local.
+From JW Require Import Dialect.Ltac.
+From Ltac2 Require Control Std.
+
+(* modus tollendo ponens <H1>, <H2>    A \/ B, ~ A |- B
+ *                                     A \/ B, ~ B |- A
+ *
+ * Bare, it is a term: [ipso (modus tollendo ponens h, na)], or one nested
+ * in another. Only [... as <p>] is a tactic, and [... |- <p>] spells the
+ * same tactic the way the rule reads. The premises are taken in the order
+ * written, the connective first and the term second, and either side of
+ * the disjunction is read.
+ *
+ * A second premise that is an equation beneath any number of negations is
+ * also taken flipped, [~ (b = a)] for [~ (a = b)], once every reading as
+ * written has failed.
+ *
+ * Nothing anywhere may be named [modus], [tollendo] or [ponens]. The tactic
+ * types the whole application at once, so a lemma's implicit arguments may
+ * be fixed by the other premise; the term form, whose body must try its
+ * branches, does not, and there a premise that is a bare lemma name whose
+ * implicits only the other premise would fix does not elaborate: give them
+ * with [@], name the lemma first, or use the [as] form.
+ *)
+
+Ltac2 tollendo_ponens_forms () := "A \/ B with ~ A, or A \/ B with ~ B".
+
+Notation "'modus' 'tollendo' 'ponens' H1 , H2"
+    := (ltac2:(Auxiliary.first_branch
+                (fun () =>
+                  Auxiliary.refuse_premises "modus tollendo ponens" (tollendo_ponens_forms ())
+                    preterm:($preterm:H1) preterm:($preterm:H2))
+                (Auxiliary.with_flipped preterm:($preterm:H2)
+                  [ (fun (m : preterm) => Control.refine (fun () =>
+                        constr:(Negation.elimination.left.disjunction
+                                  $preterm:H1 $preterm:m)));
+                    (fun (m : preterm) => Control.refine (fun () =>
+                        constr:(Negation.elimination.right.disjunction
+                                  $preterm:H1 $preterm:m))) ])))
+  (only parsing).
+
+Ltac2 modus_tollendo_ponens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern) :=
+  Control.enter (fun () =>
+    Local.check_preterms "modus tollendo ponens" [h1; h2];
+    Auxiliary.first_branch
+      (fun () => Auxiliary.refuse_premises "modus tollendo ponens" (tollendo_ponens_forms ()) h1 h2)
+      (Auxiliary.with_flipped h2
+        [ (fun (m : preterm) => Std.specialize
+            (Local.elaborate preterm:(Negation.elimination.left.disjunction
+                        $preterm:h1 $preterm:m), Std.NoBindings) (Some p));
+          (fun (m : preterm) => Std.specialize
+            (Local.elaborate preterm:(Negation.elimination.right.disjunction
+                        $preterm:h1 $preterm:m), Std.NoBindings) (Some p)) ])).
+
+Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
+    "as" p(intropattern) :=
+  modus_tollendo_ponens h1 h2 p.
+
+Ltac2 Notation "modus" "tollendo" "ponens" h1(preterm) "," h2(preterm)
+    "|-" p(intropattern) :=
+  modus_tollendo_ponens h1 h2 p.

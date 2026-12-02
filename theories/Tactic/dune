@@ -1,6 +1,8 @@
 ; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+(include_subdirs qualified)
+
 (rocq.theory
  (name JW.Tactic)
  (package rocq-jw)

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Dialect.Context.
+From JW Require Dialect.Auxiliary.
 From JW Require Import Axioms.Classical.
 From JW Require Import Core.Deduction.Negation.
 From JW Require Import Core.Notations.
@@ -10,9 +10,6 @@ From JW Require Import Dialect.Local.
 From JW Require Import Dialect.Ltac.
 From Ltac2 Require Import Notations.
 From Ltac2 Require Constr Control List Message Std.
-
-Ltac2 refuse (message : string) :=
-  Control.zero (Tactic_failure (Some (Message.of_string message))).
 
 (* Double negation elimination, which holds only classically.
  *
@@ -49,8 +46,8 @@ Ltac2 Notation "dne" h(preterm) "|-" p(intropattern) :=
 Ltac2 dne_in_hypothesis (h : ident) :=
   let p := Control.hyp h in
   lazy_match! Constr.type p with
-  | ~ ~ _ => Context.replace_hypothesis h constr:(Classical.negation.double.elimination $p)
-  | _ => refuse "dne: expects ~ ~ A"
+  | ~ ~ _ => Auxiliary.replace_hypothesis h constr:(Classical.negation.double.elimination $p)
+  | _ => Local.refuse [Message.of_string "dne: expects ~ ~ A"]
   end.
 
 Ltac2 dne_in_goal () :=
@@ -69,3 +66,4 @@ Ltac2 Notation "dne" "in" "|-" "*" :=
 Ltac2 Notation "dne" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
   Control.enter (fun () =>
     List.iter dne_in_hypothesis (Local.context_idents "dne" hypotheses); dne_in_goal ()).
+
