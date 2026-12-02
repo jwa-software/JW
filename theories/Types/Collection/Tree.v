@@ -767,8 +767,8 @@ Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
   end.
 
 (* The test that a tree is ordered by [cmp], answered as a [Bool]: at every
- * node each element of the left subtree compares [Lt] with the node's, and
- * the node's compares [Lt] with each element of the right subtree.
+ * node each element of the left subtree compares [Less] with the node's, and
+ * the node's compares [Less] with each element of the right subtree.
  *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Tree.Binary A -> Bool] *)
 Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) : Bool :=
@@ -779,18 +779,18 @@ Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) 
         (Tree.Binary.all
           (fun (b : A) .
             match cmp b a with
-            | Comparison.Lt => true
-            | Comparison.Eq => false
-            | Comparison.Gt => false
+            | Comparison.Less    => true
+            | Comparison.Equal   => false
+            | Comparison.Greater => false
             end)
           l)
         (Bool.and
           (Tree.Binary.all
             (fun (b : A) .
               match cmp a b with
-              | Comparison.Lt => true
-              | Comparison.Eq => false
-              | Comparison.Gt => false
+              | Comparison.Less    => true
+              | Comparison.Equal   => false
+              | Comparison.Greater => false
               end)
             r)
           (Bool.and (is_ordered cmp l) (is_ordered cmp r)))
@@ -806,9 +806,9 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Bina
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>
       match cmp a b with
-      | Comparison.Lt => contains cmp a l
-      | Comparison.Eq => true
-      | Comparison.Gt => contains cmp a r
+      | Comparison.Less    => contains cmp a l
+      | Comparison.Equal   => true
+      | Comparison.Greater => contains cmp a r
       end
   end.
 
@@ -823,9 +823,9 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary
   | Tree.Binary.Leaf       => Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf
   | Tree.Binary.Node l b r =>
       match cmp a b with
-      | Comparison.Lt => Tree.Binary.Node (insert cmp a l) b r
-      | Comparison.Eq => Tree.Binary.Node l b r
-      | Comparison.Gt => Tree.Binary.Node l b (insert cmp a r)
+      | Comparison.Less    => Tree.Binary.Node (insert cmp a l) b r
+      | Comparison.Equal   => Tree.Binary.Node l b r
+      | Comparison.Greater => Tree.Binary.Node l b (insert cmp a r)
       end
   end.
 
@@ -867,9 +867,9 @@ Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary
   | Tree.Binary.Leaf       => Tree.Binary.Leaf
   | Tree.Binary.Node l b r =>
       match cmp a b with
-      | Comparison.Lt => Tree.Binary.Node (remove cmp a l) b r
-      | Comparison.Eq => join l r
-      | Comparison.Gt => Tree.Binary.Node l b (remove cmp a r)
+      | Comparison.Less    => Tree.Binary.Node (remove cmp a l) b r
+      | Comparison.Equal   => join l r
+      | Comparison.Greater => Tree.Binary.Node l b (remove cmp a r)
       end
   end.
 
@@ -882,14 +882,14 @@ Theorem reflection
       forall (t : Tree.Binary A), Assert (is_ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
-  (* The test at each node answers [true] exactly for [Lt], which is [lt]. *)
+  (* The test at each node answers [true] exactly for [Less], which is [lt]. *)
   lemma equal
     : forall (x : &A) (y : &A),
         Assert
           (match &cmp x y with
-            | Comparison.Lt => true
-            | Comparison.Eq => false
-            | Comparison.Gt => false
+            | Comparison.Less    => true
+            | Comparison.Equal   => false
+            | Comparison.Greater => false
             end)
         <-> &lt x y.
   {
@@ -1976,9 +1976,9 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : 
   | Tree.Avl.Leaf         => false
   | Tree.Avl.Node l b r _ =>
       match cmp a b with
-      | Comparison.Lt => contains cmp a l
-      | Comparison.Eq => true
-      | Comparison.Gt => contains cmp a r
+      | Comparison.Less    => contains cmp a l
+      | Comparison.Equal   => true
+      | Comparison.Greater => contains cmp a r
       end
   end.
 
@@ -1992,9 +1992,9 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Av
   | Tree.Avl.Leaf         => node Tree.Avl.Leaf a Tree.Avl.Leaf
   | Tree.Avl.Node l b r h =>
       match cmp a b with
-      | Comparison.Lt => balance (insert cmp a l) b r
-      | Comparison.Eq => Tree.Avl.Node l b r h
-      | Comparison.Gt => balance l b (insert cmp a r)
+      | Comparison.Less    => balance (insert cmp a l) b r
+      | Comparison.Equal   => Tree.Avl.Node l b r h
+      | Comparison.Greater => balance l b (insert cmp a r)
       end
   end.
 
@@ -2035,9 +2035,9 @@ Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Av
   | Tree.Avl.Leaf         => Tree.Avl.Leaf
   | Tree.Avl.Node l b r _ =>
       match cmp a b with
-      | Comparison.Lt => balance (remove cmp a l) b r
-      | Comparison.Eq => join l r
-      | Comparison.Gt => balance l b (remove cmp a r)
+      | Comparison.Less    => balance (remove cmp a l) b r
+      | Comparison.Equal   => join l r
+      | Comparison.Greater => balance l b (remove cmp a r)
       end
   end.
 

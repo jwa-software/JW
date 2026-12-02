@@ -278,19 +278,19 @@ Definition compare := fun (m : Integer) (n : Integer) .
   | - p =>
       match n with
       | - q => Nat.compare q p
-      | 0   => Comparison.Lt
-      | + _ => Comparison.Lt
+      | 0   => Comparison.Less
+      | + _ => Comparison.Less
       end
   | 0 =>
       match n with
-      | - _ => Comparison.Gt
-      | 0   => Comparison.Eq
-      | + _ => Comparison.Lt
+      | - _ => Comparison.Greater
+      | 0   => Comparison.Equal
+      | + _ => Comparison.Less
       end
   | + p =>
       match n with
-      | - _ => Comparison.Gt
-      | 0   => Comparison.Gt
+      | - _ => Comparison.Greater
+      | 0   => Comparison.Greater
       | + q => Nat.compare p q
       end
   end.
@@ -1702,7 +1702,7 @@ Module strict. (* comparison.strict *)
 
 (* comparison.strict.specification *)
 Lemma specification
-  : forall (m : Integer) (n : Integer), compare m n = Comparison.Lt <-> m < n.
+  : forall (m : Integer) (n : Integer), compare m n = Comparison.Less <-> m < n.
 Proof.
   intros m n.
   simpl ( _ < _ ) in |- *.
@@ -1786,7 +1786,7 @@ Module equality. (* comparison.equality *)
 
 (* comparison.equality.specification *)
 Lemma specification
-  : forall (m : Integer) (n : Integer), compare m n = Comparison.Eq <-> m = n.
+  : forall (m : Integer) (n : Integer), compare m n = Comparison.Equal <-> m = n.
 Proof.
   intros m n.
   match m with | m' | | m' end; match n with | n' | | n' end; divide et impera; simpl in |- *.
@@ -1841,7 +1841,7 @@ End equality. (* comparison.equality *)
 (* comparison.specification *)
 Theorem specification
   : forall (m : Integer) (n : Integer),
-      (compare m n = Comparison.Lt <-> m < n) /\ (compare m n = Comparison.Eq <-> m = n).
+      (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
 Proof.
   intros m n.
   divide et impera.

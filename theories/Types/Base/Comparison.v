@@ -14,45 +14,47 @@ Module Comparison. (* Comparison *)
  * read as "the first argument is ... the second".
  *)
 Inductive T : Type :=
-  | Lt : T
-  | Eq : T
-  | Gt : T.
+  | Less : T
+  | Equal : T
+  | Greater : T.
 
 Abbreviation Comparison := T.
 
-(* [forall (P : Comparison -> Prop), P Lt -> P Eq -> P Gt -> forall (c : Comparison), P c] *)
+(* [forall (P : Comparison -> Prop),
+ *    P Less -> P Equal -> P Greater -> forall (c : Comparison), P c]
+ *)
 Definition induction
   : forall (P : Comparison -> Prop),
-      P Lt ->
-      P Eq ->
-      P Gt ->
+      P Less ->
+      P Equal ->
+      P Greater ->
       forall (c : Comparison), P c
   := fun (P : Comparison -> Prop)
-      (lt : P Lt)
-      (eq : P Eq)
-      (gt : P Gt)
+      (less : P Less)
+      (equal : P Equal)
+      (greater : P Greater)
       (c : Comparison) .
       match c with
-      | Lt => lt
-      | Eq => eq
-      | Gt => gt
+      | Less    => less
+      | Equal   => equal
+      | Greater => greater
       end.
 
 (* [Comparison -> Comparison] *)
 Definition transpose := fun (c : Comparison) .
   match c with
-  | Lt => Gt
-  | Eq => Eq
-  | Gt => Lt
+  | Less    => Greater
+  | Equal   => Equal
+  | Greater => Less
   end.
 
 (* [Comparison -> Comparison -> Bool] *)
 Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with
-  | Lt, Lt => true
-  | Eq, Eq => true
-  | Gt, Gt => true
-  | _,  _  => false
+  | Less,    Less    => true
+  | Equal,   Equal   => true
+  | Greater, Greater => true
+  | _,       _       => false
   end.
 
 Module transposition. (* transposition *)

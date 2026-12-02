@@ -390,8 +390,8 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (w1 : Weekday) (w2 : Weekday),
-      (compare w1 w2 = Comparison.Lt <-> LessThan w1 w2)
-      /\ (compare w1 w2 = Comparison.Eq <-> w1 = w2).
+      (compare w1 w2 = Comparison.Less <-> LessThan w1 w2)
+      /\ (compare w1 w2 = Comparison.Equal <-> w1 = w2).
 Proof.
   intros w1 w2.
   simpl compare, LessThan in |- *.

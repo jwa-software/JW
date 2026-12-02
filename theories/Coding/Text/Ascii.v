@@ -308,7 +308,7 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (x : Ascii) (y : Ascii),
-      (compare x y = Comparison.Lt <-> x < y) /\ (compare x y = Comparison.Eq <-> x = y).
+      (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
 Proof.
   intros x y.
   simpl compare, LessThan in |- *.
@@ -1168,7 +1168,7 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (s : String) (t : String),
-      (compare s t = Comparison.Lt <-> (s < t)%a) /\ (compare s t = Comparison.Eq <-> s = t).
+      (compare s t = Comparison.Less <-> (s < t)%a) /\ (compare s t = Comparison.Equal <-> s = t).
 Proof.
   intros s t.
   match &s with | introduction l end.

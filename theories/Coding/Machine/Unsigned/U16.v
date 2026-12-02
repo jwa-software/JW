@@ -349,9 +349,9 @@ Definition numeral := fun (u : Literal.Unsigned) .
     | Literal.Unsigned.HEX h => Bin0.convert.from.hex 0%b0 h
     end in
   match Bin0.compare value modulus with
-  | Comparison.Lt => Some (convert.from.b0 value)
-  | Comparison.Eq => None
-  | Comparison.Gt => None
+  | Comparison.Less    => Some (convert.from.b0 value)
+  | Comparison.Equal   => None
+  | Comparison.Greater => None
   end.
 
 End from. (* convert.from *)
@@ -372,9 +372,9 @@ Add Printing Coercion convert.into.b0.
 Definition mul_with_overflow := fun (x : U16) (y : U16) .
   (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
           (Bin0.Positive modulus) with
-    | Comparison.Lt => 0%bit
-    | Comparison.Eq => 1%bit
-    | Comparison.Gt => 1%bit
+    | Comparison.Less    => 0%bit
+    | Comparison.Equal   => 1%bit
+    | Comparison.Greater => 1%bit
     end,
     mul x y)%prod.
 
@@ -1401,9 +1401,9 @@ Theorem specification
       mul_with_overflow x y
       = (match Bin0.compare (convert.into.b0 x * convert.into.b0 y)%b0
                 (Bin0.Positive modulus) with
-        | Comparison.Lt => 0%bit
-        | Comparison.Eq => 1%bit
-        | Comparison.Gt => 1%bit
+        | Comparison.Less    => 0%bit
+        | Comparison.Equal   => 1%bit
+        | Comparison.Greater => 1%bit
         end,
         mul x y)%prod.
 Proof.

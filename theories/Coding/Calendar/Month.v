@@ -499,8 +499,8 @@ Module comparison. (* comparison *)
 (* comparison.specification *)
 Theorem specification
   : forall (m1 : Month) (m2 : Month),
-      (compare m1 m2 = Comparison.Lt <-> LessThan m1 m2)
-      /\ (compare m1 m2 = Comparison.Eq <-> m1 = m2).
+      (compare m1 m2 = Comparison.Less <-> LessThan m1 m2)
+      /\ (compare m1 m2 = Comparison.Equal <-> m1 = m2).
 Proof.
   intros m1 m2.
   simpl compare, LessThan in |- *.

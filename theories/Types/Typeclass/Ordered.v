@@ -14,8 +14,8 @@ From JW Require Import Types.Typeclass.Comparable.
 
 Module Ordered. (* Ordered *)
 
-(* A three-way [compare] that decides the strict order [lt]: [Comparison.Lt] is [lt m n],
- * [Comparison.Eq] is [m = n], and [Comparison.Gt], by [antisymmetry], is [lt n m].
+(* A three-way [compare] that decides the strict order [lt]: [Comparison.Less] is [lt m n],
+ * [Comparison.Equal] is [m = n], and [Comparison.Greater], by [antisymmetry], is [lt n m].
  *)
 Class T {A : Type} (compare : A -> A -> Comparison) (lt : A -> A -> Prop) : Prop :=
   { transitivity
@@ -23,7 +23,7 @@ Class T {A : Type} (compare : A -> A -> Comparison) (lt : A -> A -> Prop) : Prop
       lt l m -> lt m n -> lt l n
   ; specification
     : forall (m : A) (n : A),
-      (compare m n = Comparison.Lt <-> lt m n) /\ (compare m n = Comparison.Eq <-> m = n)
+      (compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)
   ; antisymmetry
     : forall (m : A) (n : A),
       compare m n = Comparison.transpose (compare n m) }.
@@ -33,58 +33,58 @@ Abbreviation Ordered := T.
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => false
-  | Comparison.Eq => true
-  | Comparison.Gt => false
+  | Comparison.Less    => false
+  | Comparison.Equal   => true
+  | Comparison.Greater => false
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition less_than_or_equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => true
-  | Comparison.Eq => true
-  | Comparison.Gt => false
+  | Comparison.Less    => true
+  | Comparison.Equal   => true
+  | Comparison.Greater => false
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition less_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => true
-  | Comparison.Eq => false
-  | Comparison.Gt => false
+  | Comparison.Less    => true
+  | Comparison.Equal   => false
+  | Comparison.Greater => false
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition greater_than_or_equal_to :=
   fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => false
-  | Comparison.Eq => true
-  | Comparison.Gt => true
+  | Comparison.Less    => false
+  | Comparison.Equal   => true
+  | Comparison.Greater => true
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition greater_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => false
-  | Comparison.Eq => false
-  | Comparison.Gt => true
+  | Comparison.Less    => false
+  | Comparison.Equal   => false
+  | Comparison.Greater => true
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> A] *)
 Definition min := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => m
-  | Comparison.Eq => m
-  | Comparison.Gt => n
+  | Comparison.Less    => m
+  | Comparison.Equal   => m
+  | Comparison.Greater => n
   end.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> A] *)
 Definition max := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
-  | Comparison.Lt => n
-  | Comparison.Eq => m
-  | Comparison.Gt => m
+  | Comparison.Less    => n
+  | Comparison.Equal   => m
+  | Comparison.Greater => m
   end.
 
 Module comparison. (* comparison *)
@@ -96,7 +96,7 @@ Theorem reflexivity
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (n : A),
-    compare n n = Comparison.Eq.
+    compare n n = Comparison.Equal.
 Proof.
   intros A compare lt C n.
   match (Ordered.specification n n) with | _ s end.
@@ -112,7 +112,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    compare m n = Comparison.Lt <-> lt m n.
+    compare m n = Comparison.Less <-> lt m n.
 Proof.
   intros A compare lt C m n.
   match (Ordered.specification m n) with | s _ end.
@@ -121,7 +121,7 @@ Qed.
 
 Module transposition. (* comparison.strict.transposition *)
 
-(* [Comparison.Gt] is [Comparison.Lt] read from the other side. *)
+(* [Comparison.Greater] is [Comparison.Less] read from the other side. *)
 (* comparison.strict.transposition.specification *)
 Theorem specification
   : forall {A : Type}
@@ -129,7 +129,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    compare m n = Comparison.Gt <-> lt n m.
+    compare m n = Comparison.Greater <-> lt n m.
 Proof.
   intros A compare lt C m n.
   leibniz (Ordered.antisymmetry m n) in |- *.
@@ -163,7 +163,7 @@ Theorem specification
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    compare m n = Comparison.Eq <-> m = n.
+    compare m n = Comparison.Equal <-> m = n.
 Proof.
   intros A compare lt C m n.
   match (Ordered.specification m n) with | _ s end.

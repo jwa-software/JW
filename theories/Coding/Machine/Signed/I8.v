@@ -326,15 +326,15 @@ Definition integer := fun (x : Integer) .
 Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Bin0) .
     match Bin0.compare v 1111111%b0 with
-    | Comparison.Lt => Some (convert.from.b0 v)
-    | Comparison.Eq => Some (convert.from.b0 v)
-    | Comparison.Gt => None
+    | Comparison.Less    => Some (convert.from.b0 v)
+    | Comparison.Equal   => Some (convert.from.b0 v)
+    | Comparison.Greater => None
     end in
   let negative := fun (v : Bin0) .
     match Bin0.compare v 10000000%b0 with
-    | Comparison.Lt => Some (negate (convert.from.b0 v))
-    | Comparison.Eq => Some (negate (convert.from.b0 v))
-    | Comparison.Gt => None
+    | Comparison.Less    => Some (negate (convert.from.b0 v))
+    | Comparison.Equal   => Some (negate (convert.from.b0 v))
+    | Comparison.Greater => None
     end in
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
@@ -363,13 +363,13 @@ Add Printing Coercion convert.into.b_signed.
 (* [I8 -> I8 -> Product Bit I8] *)
 Definition mul_with_overflow := fun (x : I8) (y : I8) .
   (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
-    | Comparison.Lt => 1%bit
-    | Comparison.Eq => 0%bit
-    | Comparison.Gt =>
+    | Comparison.Less    => 1%bit
+    | Comparison.Equal   => 0%bit
+    | Comparison.Greater =>
       match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
-      | Comparison.Lt => 0%bit
-      | Comparison.Eq => 0%bit
-      | Comparison.Gt => 1%bit
+      | Comparison.Less    => 0%bit
+      | Comparison.Equal   => 0%bit
+      | Comparison.Greater => 1%bit
       end
     end,
     mul x y)%prod.
@@ -2130,13 +2130,13 @@ Theorem specification
   : forall (x : T) (y : T),
       mul_with_overflow x y
       = (match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Min) with
-        | Comparison.Lt => 1%bit
-        | Comparison.Eq => 0%bit
-        | Comparison.Gt =>
+        | Comparison.Less    => 1%bit
+        | Comparison.Equal   => 0%bit
+        | Comparison.Greater =>
             match SignedBin.compare (convert.into.b_signed x * convert.into.b_signed y)%b_signed (convert.into.b_signed Max) with
-            | Comparison.Lt => 0%bit
-            | Comparison.Eq => 0%bit
-            | Comparison.Gt => 1%bit
+            | Comparison.Less    => 0%bit
+            | Comparison.Equal   => 0%bit
+            | Comparison.Greater => 1%bit
             end
         end,
         mul x y)%prod.
