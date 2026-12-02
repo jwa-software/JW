@@ -107,3 +107,33 @@ Definition relation_all_delivers_equivalence_transitivity
   : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) (y : A) (z : A),
       R x y -> R y z -> R x z
   := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Transitive.transitivity.
+
+Definition relation_all_delivers_closure
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
+      (~ R m n <-> Closure.Reflexive R n m) /\ Order.Total (Closure.Reflexive R)
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A) .
+      conjoin (Closure.Reflexive.negation m n), Closure_total_order.
+
+Definition relation_all_delivers_induced_reflexivity
+  : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
+      Reflexive R -> Reflexive (Induced R f)
+  := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
+      Induced.reflexivity R f.
+
+Definition relation_all_delivers_induced_irreflexivity
+  : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
+      Irreflexive R -> Irreflexive (Induced R f)
+  := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
+      Induced.irreflexivity R f.
+
+Definition relation_all_delivers_induced_symmetry
+  : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
+      Symmetric R -> Symmetric (Induced R f)
+  := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
+      Induced.symmetry R f.
+
+Definition relation_all_delivers_induced_transitivity
+  : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
+      Transitive R -> Transitive (Induced R f)
+  := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
+      Induced.transitivity R f.

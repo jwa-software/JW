@@ -47,6 +47,18 @@ Definition relation_order_delivers_strict_partial_order_transitivity
       R x y -> R y z -> R x z
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) . Transitive.transitivity.
 
+Definition relation_order_delivers_strict_partial_order_asymmetry
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) (x : A) (y : A),
+      R x y -> ~ R y x
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) .
+      Order.Partial.Strict.asymmetry.
+
+Definition relation_order_delivers_strict_total_order_asymmetry
+  : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (x : A) (y : A),
+      R x y -> ~ R y x
+  := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
+      Order.Partial.Strict.asymmetry.
+
 Definition relation_order_delivers_strict_total_order_irreflexivity
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (x : A), ~ R x x
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) . Irreflexive.irreflexivity.
