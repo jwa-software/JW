@@ -1,0 +1,86 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Tactic.Auxiliary.
+From JW Require Import Core.Deduction.Negation.
+From JW Require Import Core.Deduction.Sejunction.
+From JW Require Import Core.Notations.
+From JW Require Import Tactic.Local.
+From JW Require Import Tactic.Ltac.
+From Ltac2 Require Control Std.
+
+(* modus ponendo tollens <H1>, <H2>    ~ (A /\ B), A |- ~ B
+ *                                     ~ (A /\ B), B |- ~ A
+ *
+ * Bare, it is a term: [ipso (modus ponendo tollens h, a)], or one nested in
+ * another. Only [... as <p>] is a tactic, and [... |- <p>] spells the same
+ * tactic the way the rule reads. The premises are taken in the order
+ * written, the connective first and the term second; either side of the
+ * conjunction is read, and a sejunction [A _\/_ B] is taken as well as a
+ * negated conjunction.
+ *
+ * A second premise that is an equation beneath any number of negations is
+ * also taken flipped, [b = a] for [a = b], once every reading as written
+ * has failed.
+ *
+ * Nothing anywhere may be named [modus], [ponendo] or [tollens]. The tactic
+ * types the whole application at once, so a lemma's implicit arguments may
+ * be fixed by the other premise; the term form, whose body must try its
+ * branches, does not, and there a premise that is a bare lemma name whose
+ * implicits only the other premise would fix does not elaborate: give them
+ * with [@], name the lemma first, or use the [as] form.
+ *)
+
+Ltac2 ponendo_tollens_forms () := "~ (A /\ B) or A _\/_ B, with A or with B".
+
+Notation "'modus' 'ponendo' 'tollens' H1 , H2"
+    := (ltac2:(Auxiliary.first_branch
+                (fun () =>
+                  Auxiliary.refuse_premises "modus ponendo tollens" (ponendo_tollens_forms ())
+                    preterm:($preterm:H1) preterm:($preterm:H2))
+                (Auxiliary.with_flipped preterm:($preterm:H2)
+                  [ (fun (m : preterm) => Control.refine (fun () =>
+                        constr:(Negation.exclusion.left.conjunction
+                                  $preterm:H1 $preterm:m)));
+                    (fun (m : preterm) => Control.refine (fun () =>
+                        constr:(Negation.exclusion.right.conjunction
+                                  $preterm:H1 $preterm:m)));
+                    (fun (m : preterm) => Control.refine (fun () =>
+                        constr:(Negation.exclusion.left.conjunction
+                                  (Sejunction.exclusion.conjunction $preterm:H1)
+                                  $preterm:m)));
+                    (fun (m : preterm) => Control.refine (fun () =>
+                        constr:(Negation.exclusion.right.conjunction
+                                  (Sejunction.exclusion.conjunction $preterm:H1)
+                                  $preterm:m))) ])))
+  (only parsing).
+
+Ltac2 modus_ponendo_tollens (h1 : preterm) (h2 : preterm) (p : Std.intro_pattern) :=
+  Control.enter (fun () =>
+    Local.check_preterms "modus ponendo tollens" [h1; h2];
+    Auxiliary.first_branch
+      (fun () => Auxiliary.refuse_premises "modus ponendo tollens" (ponendo_tollens_forms ()) h1 h2)
+      (Auxiliary.with_flipped h2
+        [ (fun (m : preterm) => Std.specialize
+            (Local.elaborate preterm:(Negation.exclusion.left.conjunction
+                        $preterm:h1 $preterm:m), Std.NoBindings) (Some p));
+          (fun (m : preterm) => Std.specialize
+            (Local.elaborate preterm:(Negation.exclusion.right.conjunction
+                        $preterm:h1 $preterm:m), Std.NoBindings) (Some p));
+          (fun (m : preterm) => Std.specialize
+            (Local.elaborate preterm:(Negation.exclusion.left.conjunction
+                        (Sejunction.exclusion.conjunction $preterm:h1)
+                        $preterm:m), Std.NoBindings) (Some p));
+          (fun (m : preterm) => Std.specialize
+            (Local.elaborate preterm:(Negation.exclusion.right.conjunction
+                        (Sejunction.exclusion.conjunction $preterm:h1)
+                        $preterm:m), Std.NoBindings) (Some p)) ])).
+
+Ltac2 Notation "modus" "ponendo" "tollens" h1(preterm) "," h2(preterm)
+    "as" p(intropattern) :=
+  modus_ponendo_tollens h1 h2 p.
+
+Ltac2 Notation "modus" "ponendo" "tollens" h1(preterm) "," h2(preterm)
+    "|-" p(intropattern) :=
+  modus_ponendo_tollens h1 h2 p.

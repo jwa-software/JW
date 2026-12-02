@@ -9,7 +9,7 @@ From JW Require Import Core.Deduction.Disjunction.
 From JW Require Import Core.Deduction.Exists.
 From JW Require Import Core.Deduction.Falsum.
 From JW Require Import Core.Notations.
-From JW Require Import Dialect.All.
+From JW Require Import Tactic.All.
 
 (* Negation: a proof of [A] leads to [Falsum]. *)
 (* [Prop -> Prop] *)

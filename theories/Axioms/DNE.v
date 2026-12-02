@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Dialect.Auxiliary.
+From JW Require Tactic.Auxiliary.
 From JW Require Import Axioms.Classical.
 From JW Require Import Core.Deduction.Negation.
 From JW Require Import Core.Notations.
-From JW Require Import Dialect.Local.
-From JW Require Import Dialect.Ltac.
+From JW Require Import Tactic.Local.
+From JW Require Import Tactic.Ltac.
 From Ltac2 Require Import Notations.
 From Ltac2 Require Constr Control List Message Std.
 

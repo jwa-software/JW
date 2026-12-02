@@ -2,21 +2,27 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* The tactics that apply the laws of [Core]: the rules of inference by name,
- * the laws of [=] as terms, and witnesses.
+(* The tactic language: Ltac2 with Rocq's own tactic syntax hidden, and the
+ * tactics that name no definition of this tree. The tactics built on its
+ * logic live in [JW.Tactic].
  *)
 
-(* [Require Export], not a plain [Require]: a tactic notation reaches a file
- * that requires this one only through [Import].
- *)
-From JW Require Export Tactic.CONGRU.
-From JW Require Export Tactic.DE_MORGAN.
-From JW Require Export Tactic.DNI.
-From JW Require Export Tactic.EXISTS.
-From JW Require Export Tactic.Join.All.
-From JW Require Export Tactic.Modus.All.
-From JW Require Export Tactic.REFL.
-From JW Require Export Tactic.SYMM.
-From JW Require Export Tactic.Syllogism.All.
-From JW Require Export Tactic.TNR.
-From JW Require Export Tactic.TRANS.
+From JW Require Export Tactic.Auxiliary.
+From JW Require Export Tactic.DIVIDE_ET_IMPERA.
+From JW Require Export Tactic.EX_FALSO_QUODLIBET.
+From JW Require Export Tactic.EXTRO.
+From JW Require Export Tactic.EXTROS.
+From JW Require Export Tactic.INTRO.
+From JW Require Export Tactic.INTROS.
+From JW Require Export Tactic.IPSO.
+From JW Require Export Tactic.LEIBNIZ.
+From JW Require Export Tactic.LEMMA.
+From JW Require Export Tactic.LET.
+From JW Require Export Tactic.LET_PROOF.
+From JW Require Export Tactic.Local.
+From JW Require Export Tactic.Ltac.
+From JW Require Export Tactic.MATCH.
+From JW Require Export Tactic.MV.
+From JW Require Export Tactic.QUOD_IDEM_EST.
+From JW Require Export Tactic.RM.
+From JW Require Export Tactic.SIMPL.

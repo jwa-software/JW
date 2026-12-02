@@ -7,7 +7,7 @@ From JW Require Import Core.Deduction.Disjunction.
 From JW Require Import Core.Deduction.Falsum.
 From JW Require Import Core.Deduction.Negation.
 From JW Require Import Core.Notations.
-From JW Require Import Dialect.All.
+From JW Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 

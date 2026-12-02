@@ -6,7 +6,7 @@ From JW Require Import Core.Deduction.Biconditional.
 From JW Require Import Core.Deduction.Conditional.
 From JW Require Import Core.Deduction.Negation.
 From JW Require Import Core.Notations.
-From JW Require Import Dialect.All.
+From JW Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 

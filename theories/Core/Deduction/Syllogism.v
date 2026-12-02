@@ -4,7 +4,7 @@
 
 From JW Require Import Core.Deduction.Conditional.
 From JW Require Import Core.Notations.
-From JW Require Import Dialect.All.
+From JW Require Import Tactic.All.
 
 (* The syllogisms of traditional logic, each under the mediaeval name that
  * encodes its form. [S], [M] and [P] are the minor, middle and major terms,

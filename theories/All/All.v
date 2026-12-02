@@ -9,7 +9,6 @@
 From JW Require Export Algebra.All.
 From JW Require Export Coding.All.
 From JW Require Export Core.All.
-From JW Require Export Dialect.All.
 From JW Require Export Relation.All.
 From JW Require Export Tactic.All.
 From JW Require Export Types.All.
