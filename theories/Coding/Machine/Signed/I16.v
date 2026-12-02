@@ -1681,7 +1681,7 @@ Proof.
     leibniz <- &sp in &bound.
     ex
       (Bin0.order.strict.irreflexivity _
-        (Ordered.order.mixed.left.transitivity
+        (Closure.Reflexive.left.absorption
           (Bin0.addition.right.order.extensivity p modulus) &bound))
       quodlibet.
 Qed.
@@ -1781,7 +1781,7 @@ Proof.
       leibniz &value in &big.
       ex
         (Bin0.order.strict.irreflexivity _
-          (Ordered.order.mixed.left.transitivity &big &h))
+          (Closure.Reflexive.left.absorption &big &h))
         quodlibet.
   }
   leibniz (conversion.signed_bin.nonnegative &n) in |- *.
@@ -1957,7 +1957,7 @@ Proof.
           - leibniz &same in &b.
             ipso &b.
           - simpl Bin0.LessOrEqual in |- *.
-            ipso (disjoin _, (Ordered.order.mixed.left.transitivity &b &smaller)).
+            ipso (disjoin _, (Closure.Reflexive.left.absorption &b &smaller)).
         }
         ipso (conversion.retraction.negative &q &bounded).
     - simpl SignedBin.divide in |- *.
@@ -1967,7 +1967,7 @@ Proof.
       simpl SignedBin.divide in |- *.
       ipso
         (conversion.retraction.nonnegative (p /. &d)%b0
-          (Ordered.order.mixed.left.transitivity &b &r)).
+          (Closure.Reflexive.left.absorption &b &r)).
   }
   simpl divide in |- *.
   leibniz &e in |- *.
@@ -2030,7 +2030,7 @@ Proof.
             leibniz <- &same in |- *.
             ipso (Bin0.division.quotient.strict.boundedness &p (Bin.b1 &d') &differ).
         - ipso
-            (Ordered.order.mixed.left.transitivity
+            (Closure.Reflexive.left.absorption
               (Bin0.division.quotient.boundedness p &d) &smaller).
       }
       simpl SignedBin.divide in |- *.
@@ -2048,7 +2048,7 @@ Proof.
         lemma bounded : (q <= 1000000000000000)%b0.
         {
           simpl Bin0.LessOrEqual in |- *.
-          ipso (disjoin _, (Ordered.order.mixed.left.transitivity &b &r)).
+          ipso (disjoin _, (Closure.Reflexive.left.absorption &b &r)).
         }
         ipso (conversion.retraction.negative &q &bounded).
   }

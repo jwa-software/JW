@@ -195,11 +195,11 @@ Proof.
       Bin0.order.succession (W.convert.into.b0 W.Max) (W.convert.into.b0 &x) &g.
     leibniz W.maximum.specification in &s.
     ex (Bin0.order.strict.irreflexivity (Bin0.Positive W.modulus)
-          (Ordered.order.mixed.left.transitivity &s (W.conversion.boundedness &x)))
+          (Closure.Reflexive.left.absorption &s (W.conversion.boundedness &x)))
       quodlibet.
   }
   ipso (modus aequans
-          (Ordered.order.strict.negation
+          (Closure.Reflexive.negation
             (W.convert.into.b0 W.Max) (W.convert.into.b0 &x)),
           &above).
 Qed.
@@ -279,7 +279,7 @@ Proof.
         <- &t
         in &at_least.
       ex (Bin0.order.strict.irreflexivity (Bin0.Positive W.modulus)
-            (Ordered.order.mixed.left.transitivity &at_least &h))
+            (Closure.Reflexive.left.absorption &at_least &h))
         quodlibet.
 Qed.
 
@@ -554,7 +554,7 @@ Proof.
     intro e.
     leibniz &e in &g.
     ex (Bin0.order.strict.irreflexivity (W.convert.into.b0 W.Max)
-          (Ordered.order.mixed.right.transitivity &g (bound.range &y)))
+          (Closure.Reflexive.right.absorption &g (bound.range &y)))
       quodlibet.
   }
   let proof s := Bin0.order.succession (W.convert.into.b0 &x) (W.convert.into.b0 &y) &g.

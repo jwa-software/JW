@@ -471,14 +471,14 @@ Definition types_all_delivers_ordered
   : forall (m : Nat) (n : Nat), Nat.LessThan m n \/ m = n \/ Nat.LessThan n m
   := Ordered.order.strict.trichotomy.
 
-Definition types_all_delivers_ordered_strict_weakening
-  : forall (m : Nat) (n : Nat), Nat.LessThan m n -> Ordered.LessOrEqual Nat.LessThan m n
-  := Ordered.order.strict.weakening.
+Definition types_all_delivers_closure_inclusion
+  : forall (m : Nat) (n : Nat), Nat.LessThan m n -> Closure.Reflexive Nat.LessThan m n
+  := Closure.Reflexive.inclusion.
 
-Definition types_all_delivers_ordered_strict_negation
+Definition types_all_delivers_closure_negation
   : forall (m : Nat) (n : Nat),
-      ~ (Nat.LessThan m n) <-> Ordered.LessOrEqual Nat.LessThan n m
-  := Ordered.order.strict.negation.
+      ~ (Nat.LessThan m n) <-> Closure.Reflexive Nat.LessThan n m
+  := Closure.Reflexive.negation.
 
 Definition types_all_delivers_ordered_refutation
   : forall (m : Nat) (n : Nat), Ordered.le Nat.compare m n = false <-> Nat.LessThan n m
@@ -494,7 +494,7 @@ Definition types_all_delivers_ordered_strict_reflection
 
 Definition types_all_delivers_ordered_strict_refutation
   : forall (m : Nat) (n : Nat),
-      Ordered.lt Nat.compare m n = false <-> Ordered.LessOrEqual Nat.LessThan n m
+      Ordered.lt Nat.compare m n = false <-> Closure.Reflexive Nat.LessThan n m
   := Ordered.order.strict.refutation.
 
 Definition types_all_delivers_ordered_strict_complement
@@ -510,15 +510,15 @@ Definition types_all_computes_ordered_lt_refusal
   : Nat0.lt Nat0.Zero Nat0.Zero = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_ordered_mixed_left_transitivity
+Definition types_all_delivers_closure_left_absorption
   : forall (l : Nat) (m : Nat) (n : Nat),
-      Ordered.LessOrEqual Nat.LessThan l m -> Nat.LessThan m n -> Nat.LessThan l n
-  := fun (l : Nat) (m : Nat) (n : Nat) . @Ordered.order.mixed.left.transitivity _ _ _ _ l m n.
+      Closure.Reflexive Nat.LessThan l m -> Nat.LessThan m n -> Nat.LessThan l n
+  := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.left.absorption _ _ _ l m n.
 
-Definition types_all_delivers_ordered_mixed_right_transitivity
+Definition types_all_delivers_closure_right_absorption
   : forall (l : Nat) (m : Nat) (n : Nat),
-      Nat.LessThan l m -> Ordered.LessOrEqual Nat.LessThan m n -> Nat.LessThan l n
-  := fun (l : Nat) (m : Nat) (n : Nat) . @Ordered.order.mixed.right.transitivity _ _ _ _ l m n.
+      Nat.LessThan l m -> Closure.Reflexive Nat.LessThan m n -> Nat.LessThan l n
+  := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.right.absorption _ _ _ l m n.
 
 Definition types_all_delivers_ordered_min
   : forall (m : Nat0) (n : Nat0),
@@ -581,12 +581,12 @@ Definition types_all_delivers_sorting
           Biconditional.backward.elimination
             (Disjunction.congruence
               (Ordered.order.reflection m n) (Ordered.order.reflection n m))
-            (Ordered.order.totality m n))
+            (Closure.Reflexive.totality m n))
       (fun (a : Nat0) (b : Nat0) (c : Nat0)
           (h1 : Nat0.le a b = true) (h2 : Nat0.le b c = true) .
           Biconditional.backward.elimination
             (Ordered.order.reflection a c)
-            (Ordered.order.transitivity a b c
+            (Closure.Reflexive.transitivity a b c
               (Biconditional.forward.elimination (Ordered.order.reflection a b) h1)
               (Biconditional.forward.elimination (Ordered.order.reflection b c) h2))).
 

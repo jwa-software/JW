@@ -12,11 +12,8 @@ From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
 From JW Require Import Dialect.Simpl.
 From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Antisymmetric.
 From JW Require Import Relation.Induction.
 From JW Require Import Relation.Order.
-From JW Require Import Relation.Reflexive.
-From JW Require Import Relation.Transitive.
 From JW Require Import Relation.WF.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
@@ -1489,7 +1486,7 @@ Proof.
   let proof spec
     := Ordered.minimum.specification.
   let proof totality
-    := Ordered.order.totality m n.
+    := Closure.Reflexive.totality m n.
   match &totality with
   | h
   | h
@@ -1578,7 +1575,7 @@ Proof.
   - simpl in |- *.
     leibniz (Nat
               .subtraction
-              .truncation (Ordered.order.reflexivity n')) in |- *.
+              .truncation (Closure.Reflexive.reflexivity n')) in |- *.
     simpl in |- *.
     quod idem est.
 
@@ -1612,7 +1609,7 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + simpl in |- *.
-      leibniz (Nat.subtraction.truncation (Ordered.order.reflexivity n')) in |- *.
+      leibniz (Nat.subtraction.truncation (Closure.Reflexive.reflexivity n')) in |- *.
       simpl in |- *.
       quod idem est.
 
@@ -1652,7 +1649,7 @@ Proof.
     leibniz e in |- *.
     leibniz (subtraction
               .saturating
-              .truncation (Ordered.order.reflexivity m)) in |- *.
+              .truncation (Closure.Reflexive.reflexivity m)) in |- *.
     match m with | | m' end; simpl in |- *; quod idem est.
   -
     simpl ( _ < _ ) in lt.
@@ -1690,7 +1687,7 @@ Proof.
       leibniz (Nat
                 .subtraction
                 .truncation
-                  (Ordered.order.reflexivity k')) in |- *.
+                  (Closure.Reflexive.reflexivity k')) in |- *.
       simpl in |- *.
       quod idem est.
     + simpl in |- *.
@@ -1728,7 +1725,7 @@ Proof.
       (Ordered.order.reflection n m),
       c
     |- order.
-    simpl Ordered.LessOrEqual in order.
+    simpl Closure.Reflexive in order.
     match order with
     | e
     | lt
@@ -1738,7 +1735,7 @@ Proof.
       simpl (~ _) in i.
       modus ponens i, h |- falso.
       ex falso quodlibet.
-    + let proof a := Ordered.order.strict.asymmetry m n h.
+    + let proof a := Order.Partial.Strict.asymmetry m n h.
       simpl (~ _) in a.
       modus ponens a, &lt |- falso.
       ex falso quodlibet.
@@ -2113,7 +2110,7 @@ Proof.
       let proof grow
         := addition.right.order.extensivity r ((+ k) * (+ d)).
       let proof span
-        := Ordered.order.transitivity
+        := Closure.Reflexive.transitivity
               (+ d)
               ((+ k) * (+ d))
               (r + ((+ k) * (+ d)))
@@ -2122,7 +2119,7 @@ Proof.
       let proof i
         := order.strict.irreflexivity (+ d).
       simpl (~ _) in i.
-      simpl Ordered.LessOrEqual in span.
+      simpl Closure.Reflexive in span.
       match span with
       | s1
       | s2
@@ -2166,7 +2163,7 @@ Proof.
                 (n %. d)
                 ((+ k) * (+ d)).
         let proof span
-          := Ordered.order.transitivity
+          := Closure.Reflexive.transitivity
                 (+ d)
                 ((+ k) * (+ d))
                 ((n %. d) + ((+ k) * (+ d)))
@@ -2175,7 +2172,7 @@ Proof.
         let proof i
           := order.strict.irreflexivity (+ d).
         simpl (~ _) in i.
-        simpl Ordered.LessOrEqual in span.
+        simpl Closure.Reflexive in span.
         match span with
         | s1
         | s2
@@ -2729,7 +2726,7 @@ Proof.
     leibniz i1 in e2.
     leibniz <- e2 in |- *.
     ipso (divisibility.top 0).
-  - match (Ordered.order.totality k1 k2) with
+  - match (Closure.Reflexive.totality k1 k2) with
     | le
     | ge
     end.
@@ -2745,7 +2742,7 @@ Proof.
       leibniz s, e1, e2 in dist.
       symm in dist.
       ipso (addition.left.cancellation dist).
-    + simpl Ordered.LessOrEqual in ge.
+    + simpl Closure.Reflexive in ge.
       match &ge with
       | eq
       | lt

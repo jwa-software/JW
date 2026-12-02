@@ -561,7 +561,7 @@ Proof.
     match &k with | | b k' by IH end per List.induction.
     - intro s0.
       simpl in |- *.
-      ipso (Ordered.order.reflexivity (size &s0)).
+      ipso (Closure.Reflexive.reflexivity (size &s0)).
     - intro s0.
       lemma step
         : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
@@ -576,10 +576,10 @@ Proof.
         match (contains &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso
-            (Ordered.order.strict.weakening _ _
+            (Closure.Reflexive.inclusion _ _
               (Nat0.increment.order.extensivity (size &s0))).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
-          ipso (Ordered.order.reflexivity _).
+          ipso (Closure.Reflexive.reflexivity _).
       }
       let proof i := &IH (insert &b &s0).
       let proof shift := Nat0.addition.order.monotonicity (|| &k' ||)%list _ _ &grow.
@@ -594,7 +594,7 @@ Proof.
           in |- *.
         quod idem est.
       }
-      let proof chain := Ordered.order.transitivity _ _ _ &i &shift.
+      let proof chain := Closure.Reflexive.transitivity _ _ _ &i &shift.
       leibniz &same in &chain.
       ipso &chain.
   }
@@ -604,7 +604,7 @@ Proof.
     intro l.
     match &l with | | a l' by IH end per List.induction.
     - simpl in |- *.
-      ipso (Ordered.order.reflexivity _).
+      ipso (Closure.Reflexive.reflexivity _).
     - simpl in |- *.
       match (&p &a) with | | end |- c.
       + simpl in |- *.
@@ -614,8 +614,8 @@ Proof.
           in |- *.
         ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
       + ipso
-          (Ordered.order.transitivity _ _ _ &IH
-            (Ordered.order.strict.weakening _ _
+          (Closure.Reflexive.transitivity _ _ _ &IH
+            (Closure.Reflexive.inclusion _ _
               (Nat0.increment.order.extensivity (|| &l' ||)%list))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
@@ -630,7 +630,7 @@ Proof.
   leibniz &r in &l1.
   let proof l2 := &kept (convert.into.list &s).
   leibniz (conversion.size &s) in &l2.
-  ipso (Ordered.order.transitivity _ _ _ &l1 &l2).
+  ipso (Closure.Reflexive.transitivity _ _ _ &l1 &l2).
 Qed.
 
 End size. (* filtering.size *)
@@ -678,7 +678,7 @@ Proof.
     match &k with | | b k' by IH end per List.induction.
     - intro s0.
       simpl in |- *.
-      ipso (Ordered.order.reflexivity (size &s0)).
+      ipso (Closure.Reflexive.reflexivity (size &s0)).
     - intro s0.
       lemma step
         : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
@@ -692,13 +692,13 @@ Proof.
       {
         match (contains &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
-          ipso (Ordered.order.reflexivity _).
+          ipso (Closure.Reflexive.reflexivity _).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso
-            (Ordered.order.strict.weakening _ _
+            (Closure.Reflexive.inclusion _ _
               (Nat0.increment.order.extensivity (size &s0))).
       }
-      ipso (Ordered.order.transitivity _ _ _ &grow (&IH (insert &b &s0))).
+      ipso (Closure.Reflexive.transitivity _ _ _ &grow (&IH (insert &b &s0))).
   }
   ipso (&general (convert.into.list &t) &s).
 Qed.

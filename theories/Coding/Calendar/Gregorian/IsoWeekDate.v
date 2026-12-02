@@ -729,8 +729,8 @@ Proof.
           in |- *.
         ipso (Identity.reflexivity (&k * Weekday.days_in_week + Weekday.days_in_week)).
       }
-      let proof v := Ordered.order.mixed.left.transitivity &u &short.
-      let proof g := Ordered.order.mixed.left.transitivity &t &v.
+      let proof v := Closure.Reflexive.left.absorption &u &short.
+      let proof g := Closure.Reflexive.left.absorption &t &v.
       ex (Bin0.order.strict.irreflexivity _ &g) quodlibet.
     +
       match &rest with | same | greater end.
@@ -767,7 +767,7 @@ Proof.
       exists Bin.One.
       quod idem est.
     }
-    ipso (Ordered.order.mixed.right.transitivity &step &q).
+    ipso (Closure.Reflexive.right.absorption &step &q).
 Qed.
 
 (* The converse of [boundedness]: a week between the whole weeks of
@@ -859,7 +859,7 @@ Proof.
       (Bin0.addition.commutativity 3 (&a * Weekday.days_in_week)),
       (Bin0.addition.commutativity 3 (&k * Weekday.days_in_week))
       in &m3.
-    ipso (Ordered.order.transitivity _ _ _ &c2 &m3).
+    ipso (Closure.Reflexive.transitivity _ _ _ &c2 &m3).
   -
     let proof s := Bin0.order.succession _ _ &upper.
     let proof t :=
@@ -890,7 +890,7 @@ Proof.
       exists Bin.One.
       quod idem est.
     }
-    ipso (Ordered.order.mixed.right.transitivity &step &c).
+    ipso (Closure.Reflexive.right.absorption &step &c).
 Qed.
 
 (* The week's place in its ISO year is at most the weeks of that year, by
@@ -1143,7 +1143,7 @@ Proof.
     exists Bin.One.
     quod idem est.
   }
-  let proof upper := Ordered.order.mixed.right.transitivity &step &next.
+  let proof upper := Closure.Reflexive.right.absorption &step &next.
   lemma lower
     : Date.day_number (january_4th y) /. Weekday.days_in_week
       <= Date.day_number (january_4th y) /. Weekday.days_in_week + Bin0.saturating_sub w 1.

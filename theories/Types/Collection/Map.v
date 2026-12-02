@@ -239,7 +239,7 @@ Proof.
                   := &above (Product.first &p)
                       (Tree.Avl.mapping.preservation.membership Product.first &p &r &cr).
                 leibniz &e in &ka.
-                ex (Ordered.order.strict.asymmetry &k &bk &lk &ka) quodlibet.
+                ex (Order.Partial.Strict.asymmetry &k &bk &lk &ka) quodlibet.
               }
               ipso (disjoin _, (conjoin (disjoin _, (disjoin _, &cr)), &ne)).
       * intro x.
@@ -306,7 +306,7 @@ Proof.
               := &below (Product.first &p)
                   (Tree.Avl.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Ordered.order.strict.asymmetry &bk &k &gk &kl) quodlibet.
+            ex (Order.Partial.Strict.asymmetry &bk &k &gk &kl) quodlibet.
           }
           ipso (disjoin _, (conjoin (disjoin &cl, _), &ne)).
         -- match &y' with | eb | ci end.
@@ -450,7 +450,7 @@ Proof.
                   := &above (Product.first &p)
                       (Tree.Avl.mapping.preservation.membership Product.first &p &r &cr).
                 leibniz &e in &ka.
-                ex (Ordered.order.strict.asymmetry &k &bk &lk &ka) quodlibet.
+                ex (Order.Partial.Strict.asymmetry &k &bk &lk &ka) quodlibet.
               }
               ipso (conjoin (disjoin _, (disjoin _, &cr)), &ne).
       * intro x.
@@ -511,7 +511,7 @@ Proof.
               := &below (Product.first &p)
                   (Tree.Avl.mapping.preservation.membership Product.first &p &l &cl).
             leibniz &e in &kl.
-            ex (Ordered.order.strict.asymmetry &bk &k &gk &kl) quodlibet.
+            ex (Order.Partial.Strict.asymmetry &bk &k &gk &kl) quodlibet.
           }
           ipso (conjoin (disjoin &cl, _), &ne).
         -- match &y' with | eb | ci end.
@@ -588,7 +588,7 @@ Proof.
                 := &above &k
                     (Tree.Avl.mapping.preservation.membership
                       Product.first (Product.introduction &k &v) &r &cr).
-              ex (Ordered.order.strict.asymmetry &k &bk &lk &gk) quodlibet.
+              ex (Order.Partial.Strict.asymmetry &k &bk &lk &gk) quodlibet.
     + let proof ek := modus aequans (Ordered.comparison.equality.specification &k &bk), &c.
       leibniz <- &ek in &al, &ar |- *.
       modus aequans (Tree.Binary.quantification.all.specification _ _), &al |- below.
@@ -626,7 +626,7 @@ Proof.
             := &below &k
                 (Tree.Avl.mapping.preservation.membership
                   Product.first (Product.introduction &k &v) &l &cl).
-          ex (Ordered.order.strict.asymmetry &bk &k &gk &lk) quodlibet.
+          ex (Order.Partial.Strict.asymmetry &bk &k &gk &lk) quodlibet.
         -- match &d' with | eb | cr end.
           ++ let proof ek : &k = &bk := congru Product.first, &eb.
               leibniz &ek in &gk.
@@ -3777,9 +3777,9 @@ Proof.
     : forall (p : Product &K &A), Ordered.lt &cmp (Product.first p) (Product.first p) = false.
   {
     intro p.
-    lemma le : Ordered.LessOrEqual &lt (Product.first p) (Product.first p).
+    lemma le : Closure.Reflexive &lt (Product.first p) (Product.first p).
     {
-      simpl Ordered.LessOrEqual in |- *.
+      simpl Closure.Reflexive in |- *.
       ipso (disjoin (Identity.reflexivity (Product.first p)), _).
     }
     ipso (modus aequans (Ordered.order.strict.refutation (Product.first p) (Product.first p)), &le).

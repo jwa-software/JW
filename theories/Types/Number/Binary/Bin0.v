@@ -2695,7 +2695,7 @@ Proof.
         - ipso (&raised &b &a (disjoin _, &greater)).
       }
       ex (order.strict.irreflexivity (&a * (+ &d))
-            (Ordered.order.mixed.right.transitivity &h &reversed)) quodlibet.
+            (Closure.Reflexive.right.absorption &h &reversed)) quodlibet.
   }
   divide et impera.
   -
@@ -2710,14 +2710,14 @@ Proof.
       ipso (addition.order.strict.monotonicity (&q * (+ &d)) &r (&q * (+ &d)) (+ &d)
               (disjoin (Identity.reflexivity (&q * (+ &d))), _) &below).
     }
-    let proof f := Ordered.order.mixed.left.transitivity &h &next.
+    let proof f := Closure.Reflexive.left.absorption &h &next.
     let proof g := &lowered &m (&q + (+ Bin.One)) &f.
     match (Ordered.order.strict.trichotomy &m &q) with | smaller | rest end.
     + ipso (disjoin _, &smaller).
     + match &rest with | same | greater end.
       * ipso (disjoin &same, _).
       * let proof s := order.succession &q &m &greater.
-        ex (order.strict.irreflexivity &m (Ordered.order.mixed.right.transitivity &g &s))
+        ex (order.strict.irreflexivity &m (Closure.Reflexive.right.absorption &g &s))
           quodlibet.
   -
     intro h.
@@ -2727,7 +2727,7 @@ Proof.
       leibniz (addition.commutativity (&q * (+ &d)) &r) in |- *.
       ipso (addition.right.order.extensivity &r (&q * (+ &d))).
     }
-    ipso (Ordered.order.transitivity (&m * (+ &d)) (&q * (+ &d)) (&q * (+ &d) + &r)
+    ipso (Closure.Reflexive.transitivity (&m * (+ &d)) (&q * (+ &d)) (&q * (+ &d) + &r)
             (&raised &m &q &h) &whole).
 Qed.
 

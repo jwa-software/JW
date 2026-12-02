@@ -5,13 +5,11 @@
 From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
 From JW Require Import Dialect.ExFalso.
-From JW Require Import Relation.Antisymmetric.
-From JW Require Import Relation.Irreflexive.
-From JW Require Import Relation.Order.
-From JW Require Import Relation.Reflexive.
-From JW Require Import Relation.Total.
-From JW Require Import Relation.Transitive.
-From JW Require Import Relation.Trichotomous.
+(* [Export], so every client of [Ordered] has the laws of [<=] at hand: the
+ * [<=] of an ordered type is [Closure.Reflexive lt], and its laws are those
+ * of the closure.
+ *)
+From JW Require Export Relation.Closure.
 From JW Require Import Tactics.Equation.
 From JW Require Import Tactics.Modus.
 From JW Require Import Types.Base.Bool.
@@ -39,10 +37,6 @@ Abbreviation Ordered := T.
 (* Everything below holds of any [Ordered compare lt], so each number type
  * proves the three fields once and inherits the rest.
  *)
-
-(* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
-Definition LessOrEqual := fun {A : Type} (lt : A -> A -> Prop) (m : A) (n : A) .
-  m = n \/ lt m n.
 
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition eq := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
@@ -274,25 +268,6 @@ Proof.
   ex c quodlibet.
 Qed.
 
-(* order.strict.asymmetry *)
-Theorem asymmetry
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (m : A) (n : A),
-    lt m n -> ~ (lt n m).
-Proof.
-  intros A compare lt C m n h1.
-  simpl (~ _) in |- *.
-  intro h2.
-  let proof h := Ordered.transitivity m n m h1 h2.
-  let proof i := order.strict.irreflexivity m.
-  simpl (~ _) in i.
-  modus ponens i, h |- f.
-  ex f quodlibet.
-Qed.
-
 (* order.strict.trichotomy *)
 Theorem trichotomy
   : forall {A : Type}
@@ -312,50 +287,6 @@ Proof.
     ipso (disjoin _, (disjoin h, _)).
   - modus aequans (comparison.strict.transposition.specification m n), c |- h.
     ipso (disjoin _, (disjoin _, h)).
-Qed.
-
-(* order.strict.weakening *)
-Theorem weakening
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (m : A) (n : A),
-    lt m n -> LessOrEqual lt m n.
-Proof.
-  intros A compare lt C m n h.
-  simpl LessOrEqual in |- *.
-  ipso (disjoin _, &h).
-Qed.
-
-(* By trichotomy one of [m < n], [m = n] and [n < m] holds, so ruling out the
- * first leaves [n <= m].
- *)
-(* order.strict.negation *)
-Theorem negation
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (m : A) (n : A),
-    ~ (lt m n) <-> LessOrEqual lt n m.
-Proof.
-  intros A compare lt C m n.
-  simpl LessOrEqual in |- *.
-  divide et impera.
-  - intro h.
-    match (order.strict.trichotomy &m &n) with | smaller | rest end.
-    + ex (&h &smaller) quodlibet.
-    + match &rest with | e | greater end.
-      * ipso (disjoin (symm &e), _).
-      * ipso (disjoin _, &greater).
-  - intro h.
-    simpl (~ _) in |- *.
-    intro l.
-    match &h with | e | greater end.
-    + leibniz &e in &l.
-      ipso (order.strict.irreflexivity &m &l).
-    + ipso (order.strict.asymmetry &m &n &l &greater).
 Qed.
 
 (* order.strict.reflection *)
@@ -388,7 +319,7 @@ Proof.
     + intro h.
       let proof reversed :=
         modus aequans (comparison.strict.transposition.specification &m &n), &c.
-      ex (order.strict.asymmetry &m &n &h &reversed) quodlibet.
+      ex (order.strict.irreflexivity &m (Ordered.transitivity &m &n &m &h &reversed)) quodlibet.
 Qed.
 
 (* order.strict.refutation *)
@@ -398,10 +329,10 @@ Theorem refutation
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    Ordered.lt compare m n = false <-> LessOrEqual lt n m.
+    Ordered.lt compare m n = false <-> Closure.Reflexive lt n m.
 Proof.
   intros A compare lt C m n.
-  simpl Ordered.lt, LessOrEqual in |- *.
+  simpl Ordered.lt, Closure.Reflexive in |- *.
   match (compare &m &n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -411,7 +342,8 @@ Proof.
       match &h with | same | greater end.
       * leibniz &same in &smaller.
         ex (order.strict.irreflexivity &m &smaller) quodlibet.
-      * ex (order.strict.asymmetry &m &n &smaller &greater) quodlibet.
+      * ex (order.strict.irreflexivity &m (Ordered.transitivity &m &n &m &smaller &greater))
+          quodlibet.
   - divide et impera.
     + intro e.
       let proof same := modus aequans (comparison.equality.specification &m &n), &c.
@@ -460,127 +392,6 @@ Qed.
 
 End strict. (* order.strict *)
 
-(* order.reflexivity *)
-Theorem reflexivity
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (n : A),
-    LessOrEqual lt n n.
-Proof.
-  intros A compare lt C n.
-  simpl LessOrEqual in |- *.
-  ipso (disjoin (refl n), _).
-Qed.
-
-(* order.antisymmetry *)
-Theorem antisymmetry
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (m : A) (n : A),
-    LessOrEqual lt m n -> LessOrEqual lt n m -> m = n.
-Proof.
-  intros A compare lt C m n h1 h2.
-  simpl LessOrEqual in h1.
-  simpl LessOrEqual in h2.
-  match h1 with | e1 | lt1 end.
-  - ipso e1.
-  - match h2 with | e2 | lt2 end.
-    + ipso (symm e2).
-    + let proof a := order.strict.asymmetry m n lt1.
-      simpl (~ _) in a.
-      modus ponens a, lt2 |- f.
-      ex f quodlibet.
-Qed.
-
-(* order.transitivity *)
-Theorem transitivity
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (l : A) (m : A) (n : A),
-    LessOrEqual lt l m -> LessOrEqual lt m n -> LessOrEqual lt l n.
-Proof.
-  intros A compare lt C l m n h1 h2.
-  simpl LessOrEqual in h1, h2 |- *.
-  match h1 with | e1 | lt1 end.
-  - leibniz e1 in |- *.
-    ipso h2.
-  - match h2 with | e2 | lt2 end.
-    + leibniz e2 in lt1.
-      ipso (disjoin _, lt1).
-    + ipso (disjoin _, (Ordered.transitivity l m n lt1 lt2)).
-Qed.
-
-Module mixed. (* order.mixed *)
-
-Module left. (* order.mixed.left *)
-
-(* order.mixed.left.transitivity *)
-Theorem transitivity
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      {l : A} {m : A} {n : A},
-    LessOrEqual lt l m -> lt m n -> lt l n.
-Proof.
-  intros A compare lt C l m n h k.
-  simpl LessOrEqual in &h.
-  match &h with | e | smaller end.
-  - leibniz &e in |- *.
-    ipso &k.
-  - ipso (Ordered.transitivity &l &m &n &smaller &k).
-Qed.
-
-End left. (* order.mixed.left *)
-
-Module right. (* order.mixed.right *)
-
-(* order.mixed.right.transitivity *)
-Theorem transitivity
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      {l : A} {m : A} {n : A},
-    lt l m -> LessOrEqual lt m n -> lt l n.
-Proof.
-  intros A compare lt C l m n h k.
-  simpl LessOrEqual in &k.
-  match &k with | e | smaller end.
-  - leibniz &e in &h.
-    ipso &h.
-  - ipso (Ordered.transitivity &l &m &n &h &smaller).
-Qed.
-
-End right. (* order.mixed.right *)
-
-End mixed. (* order.mixed *)
-
-(* order.totality *)
-Theorem totality
-  : forall {A : Type}
-      {compare : A -> A -> Comparison}
-      {lt : A -> A -> Prop}
-      {C : Ordered compare lt}
-      (m : A) (n : A),
-    LessOrEqual lt m n \/ LessOrEqual lt n m.
-Proof.
-  intros A c lt C m n.
-  let proof t := order.strict.trichotomy m n.
-  simpl LessOrEqual in |- *.
-  match t with | lt1 | rest end.
-  - ipso (disjoin (disjoin _, lt1), _).
-  - match rest with | e | gt end.
-    + ipso (disjoin (disjoin e, _), _).
-    + ipso (disjoin _, (disjoin _, &gt)).
-Qed.
-
 (* order.reflection *)
 Theorem reflection
   : forall {A : Type}
@@ -588,11 +399,11 @@ Theorem reflection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    le compare m n = true <-> LessOrEqual lt m n.
+    le compare m n = true <-> Closure.Reflexive lt m n.
 Proof.
   intros A compare lt C m n.
   simpl le in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   match (compare m n) with | | | end |- c.
   - divide et impera.
     + intro e.
@@ -638,7 +449,7 @@ Proof.
       ex &e quodlibet.
     + intro h.
       let proof smaller := modus aequans (comparison.strict.specification &m &n), &c.
-      ex (order.strict.asymmetry &m &n &smaller &h) quodlibet.
+      ex (order.strict.irreflexivity &m (Ordered.transitivity &m &n &m &smaller &h)) quodlibet.
   - divide et impera.
     + intro e.
       ex &e quodlibet.
@@ -670,6 +481,35 @@ Qed.
 
 End order. (* order *)
 
+(* The two strict orders of [lt]. They sit here, ahead of [minimum] and
+ * [maximum], since the laws of [Closure.Reflexive lt] used there find
+ * [Transitive lt] and [Order.Partial.Strict lt] through them. The [<=] of
+ * [lt] is then an [Order.Total] by [Closure_total_order].
+ *)
+
+Section Strict.
+
+Context
+  {A : Type}
+  {compare : A -> A -> Comparison}
+  {lt : A -> A -> Prop}
+  {C : Ordered compare lt}.
+
+#[export] Instance Ordered_strict_partial_order
+  : Order.Partial.Strict lt :=
+  {| Order.Partial.Strict.irreflexivity :=
+      {| Irreflexive.irreflexivity := order.strict.irreflexivity |}
+   ; Order.Partial.Strict.transitivity  :=
+      {| Transitive.transitivity   := Ordered.transitivity |} |}.
+
+#[export] Instance Ordered_strict_total_order
+  : Order.Total.Strict lt :=
+  {| Order.Total.Strict.partial    := Ordered_strict_partial_order
+   ; Order.Total.Strict.trichotomy :=
+      {| Trichotomous.trichotomy := order.strict.trichotomy |} |}.
+
+End Strict.
+
 Module minimum. (* minimum *)
 
 (* minimum.specification *)
@@ -679,11 +519,11 @@ Theorem specification
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    min compare m n = m <-> LessOrEqual lt m n.
+    min compare m n = m <-> Closure.Reflexive lt m n.
 Proof.
   intros A compare lt C m n.
   simpl min in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   divide et impera.
   - intro e.
     match (compare m n) with | | | end |- c.
@@ -713,11 +553,11 @@ Lemma projection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (l : A) (r : A),
-    LessOrEqual lt (min compare l r) l.
+    Closure.Reflexive lt (min compare l r) l.
 Proof.
   intros A compare lt C l r.
   simpl min in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   match (compare l r) with | | | end |- c.
   - ipso (disjoin (refl l), _).
   - ipso (disjoin (refl l), _).
@@ -736,11 +576,11 @@ Lemma projection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (l : A) (r : A),
-    LessOrEqual lt (min compare l r) r.
+    Closure.Reflexive lt (min compare l r) r.
 Proof.
   intros A compare lt C l r.
   simpl min in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   match (compare l r) with | | | end |- c.
   - match (Ordered.specification l r) with | s _ end.
     ipso (disjoin _, (modus aequans s, c)).
@@ -758,7 +598,7 @@ Theorem universality
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (k : A) (m : A) (n : A),
-    LessOrEqual lt k m -> LessOrEqual lt k n -> LessOrEqual lt k (min compare m n).
+    Closure.Reflexive lt k m -> Closure.Reflexive lt k n -> Closure.Reflexive lt k (min compare m n).
 Proof.
   intros A c lt C k m n h1 h2.
   simpl min in |- *.
@@ -778,7 +618,7 @@ Theorem commutativity
     min compare m n = min compare n m.
 Proof.
   intros A c lt C m n.
-  ipso (order.antisymmetry (min c m n) (min c n m)
+  ipso (Closure.Reflexive.antisymmetry (min c m n) (min c n m)
           (minimum.universality
             (min c m n) n m
             (minimum.right.projection m n) (minimum.left.projection m n))
@@ -797,24 +637,24 @@ Theorem associativity
     min compare (min compare l m) n = min compare l (min compare m n).
 Proof.
   intros A c lt C l m n.
-  lemma forth : LessOrEqual &lt (min &c (min &c &l &m) &n) (min &c &l (min &c &m &n)).
+  lemma forth : Closure.Reflexive &lt (min &c (min &c &l &m) &n) (min &c &l (min &c &m &n)).
   {
     ipso (minimum.universality
             (min c (min c l m) n) l (min c m n)
-            (order.transitivity
+            (Closure.Reflexive.transitivity
               (min c (min c l m) n) (min c l m) l
               (minimum.left.projection (min c l m) n)
               (minimum.left.projection l m))
             (minimum.universality
               (min c (min c l m) n) m n
-              (order.transitivity
+              (Closure.Reflexive.transitivity
                   (min c (min c l m) n) (min c l m) m
                   (minimum.left.projection (min c l m) n)
                   (minimum.right.projection l m))
               (minimum.right.projection
                   (min c l m) n))).
   }
-  lemma back : LessOrEqual &lt (min &c &l (min &c &m &n)) (min &c (min &c &l &m) &n).
+  lemma back : Closure.Reflexive &lt (min &c &l (min &c &m &n)) (min &c (min &c &l &m) &n).
   {
     ipso (minimum.universality
             (min c l (min c m n))
@@ -825,16 +665,16 @@ Proof.
               (minimum.left.projection
                   l
                   (min c m n))
-              (order.transitivity
+              (Closure.Reflexive.transitivity
                   (min c l (min c m n)) (min c m n) m
                   (minimum.right.projection l (min c m n))
                   (minimum.left.projection m n)))
-            (order.transitivity
+            (Closure.Reflexive.transitivity
               (min c l (min c m n)) (min c m n) n
               (minimum.right.projection l (min c m n))
               (minimum.right.projection m n))).
   }
-  ipso (order.antisymmetry
+  ipso (Closure.Reflexive.antisymmetry
           (min c (min c l m) n)
           (min c l (min c m n))
           &forth &back).
@@ -867,11 +707,11 @@ Theorem specification
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (m : A) (n : A),
-    max compare m n = m <-> LessOrEqual lt n m.
+    max compare m n = m <-> Closure.Reflexive lt n m.
 Proof.
   intros A compare lt C m n.
   simpl max in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   divide et impera.
   - intro e.
     match (compare m n) with | | | end |- c.
@@ -901,11 +741,11 @@ Lemma injection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (l : A) (r : A),
-    LessOrEqual lt l (max compare l r).
+    Closure.Reflexive lt l (max compare l r).
 Proof.
   intros A compare lt C l r.
   simpl max in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   match (compare l r) with | | | end |- c.
   - match (Ordered.specification l r) with | s _ end.
     ipso (disjoin _, (modus aequans s, c)).
@@ -924,11 +764,11 @@ Lemma injection
       {lt : A -> A -> Prop}
       {C : Ordered compare lt}
       (l : A) (r : A),
-    LessOrEqual lt r (max compare l r).
+    Closure.Reflexive lt r (max compare l r).
 Proof.
   intros A compare lt C l r.
   simpl max in |- *.
-  simpl LessOrEqual in |- *.
+  simpl Closure.Reflexive in |- *.
   match (compare l r) with | | | end |- c.
   - ipso (disjoin (refl r), _).
   - match (Ordered.specification l r) with | _ s end.
@@ -948,7 +788,7 @@ Theorem universality
       {C : Ordered compare lt}
       (k : A)
       (m : A) (n : A),
-    LessOrEqual lt m k -> LessOrEqual lt n k -> LessOrEqual lt (max compare m n) k.
+    Closure.Reflexive lt m k -> Closure.Reflexive lt n k -> Closure.Reflexive lt (max compare m n) k.
 Proof.
   intros A c lt C k m n h1 h2.
   simpl max in |- *.
@@ -968,7 +808,7 @@ Theorem commutativity
     max compare m n = max compare n m.
 Proof.
   intros A c lt C m n.
-  ipso (order.antisymmetry (max c m n) (max c n m)
+  ipso (Closure.Reflexive.antisymmetry (max c m n) (max c n m)
           (maximum.universality
             (max c n m) m n
             (maximum.right.injection n m) (maximum.left.injection n m))
@@ -987,7 +827,7 @@ Theorem associativity
     max compare (max compare l m) n = max compare l (max compare m n).
 Proof.
   intros A c lt C l m n.
-  lemma forth : LessOrEqual &lt (max &c (max &c &l &m) &n) (max &c &l (max &c &m &n)).
+  lemma forth : Closure.Reflexive &lt (max &c (max &c &l &m) &n) (max &c &l (max &c &m &n)).
   {
     ipso (maximum.universality
             (max c l (max c m n))
@@ -997,35 +837,35 @@ Proof.
               (max c l (max c m n)) l m
               (maximum.left.injection
                   l (max c m n))
-              (order.transitivity
+              (Closure.Reflexive.transitivity
                   m (max c m n) (max c l (max c m n))
                   (maximum.left.injection m n)
                   (maximum.right.injection l (max c m n))))
-            (order.transitivity
+            (Closure.Reflexive.transitivity
               n (max c m n) (max c l (max c m n))
               (maximum.right.injection m n)
               (maximum.right.injection l (max c m n)))).
   }
-  lemma back : LessOrEqual &lt (max &c &l (max &c &m &n)) (max &c (max &c &l &m) &n).
+  lemma back : Closure.Reflexive &lt (max &c &l (max &c &m &n)) (max &c (max &c &l &m) &n).
   {
     ipso (maximum.universality
             (max c (max c l m) n)
             l (max c m n)
-            (order.transitivity
+            (Closure.Reflexive.transitivity
               l (max c l m) (max c (max c l m) n)
               (maximum.left.injection l m)
               (maximum.left.injection (max c l m)
               n))
             (maximum.universality
               (max c (max c l m) n) m n
-              (order.transitivity
+              (Closure.Reflexive.transitivity
                   m (max c l m) (max c (max c l m) n)
                   (maximum.right.injection l m)
                   (maximum.left.injection (max c l m) n))
               (maximum.right.injection
                   (max c l m) n))).
   }
-  ipso (order.antisymmetry
+  ipso (Closure.Reflexive.antisymmetry
           (max c (max c l m) n)
           (max c l (max c m n))
           &forth &back).
@@ -1053,6 +893,12 @@ End Ordered. (* Ordered *)
 
 Abbreviation Ordered := Ordered.T.
 
+(* Declared inside [Module Ordered], the two are instances only where that
+ * module is imported; these lines make them instances wherever this file is.
+ *)
+#[export] Existing Instance Ordered.Ordered_strict_partial_order.
+#[export] Existing Instance Ordered.Ordered_strict_total_order.
+
 Section Orders.
 
 Context
@@ -1060,31 +906,6 @@ Context
   {compare : A -> A -> Comparison}
   {lt : A -> A -> Prop}
   {C : Ordered compare lt}.
-
-#[export] Instance Ordered_strict_partial_order
-  : Order.Partial.Strict lt :=
-  {| Order.Partial.Strict.irreflexivity :=
-      {| Irreflexive.irreflexivity := Ordered.order.strict.irreflexivity |}
-   ; Order.Partial.Strict.transitivity  :=
-      {| Transitive.transitivity   := Ordered.transitivity |} |}.
-
-#[export] Instance Ordered_strict_total_order
-  : Order.Total.Strict lt :=
-  {| Order.Total.Strict.partial    := Ordered_strict_partial_order
-   ; Order.Total.Strict.trichotomy :=
-      {| Trichotomous.trichotomy := Ordered.order.strict.trichotomy |} |}.
-
-#[export] Instance Ordered_total_order
-  : Order.Total (Ordered.LessOrEqual lt) :=
-  {| Order.Total.partial :=
-      {| Order.Partial.reflexivity :=
-            {| Reflexive.reflexivity      := Ordered.order.reflexivity |}
-       ; Order.Partial.antisymmetry :=
-            {| Antisymmetric.antisymmetry := Ordered.order.antisymmetry |}
-       ; Order.Partial.transitivity :=
-            {| Transitive.transitivity    := Ordered.order.transitivity |} |}
-   ; Order.Total.totality :=
-      {| Total.totality := Ordered.order.totality |} |}.
 
 (* An ordered type tells its values apart by [Ordered.eq]. *)
 #[export] Instance Ordered_comparable
