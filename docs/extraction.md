@@ -19,10 +19,10 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 - the base types `Bool`, `Comparison`, `Empty`, `Unit` and `Kleene3`, with `Comparable`, `Coproduct`, `Option`, `Ordered`, `Power`, `Product`, `Result`, `Sigma` and `Support`;
 - the calendar types `Month`, `Weekday`, `Date` and `IsoWeekDate`, the proofs a `Date` and an `IsoWeekDate` carry erased;
-- the numbers `Nat`, `Nat0`, `Integer`, `Rational`, the literal types of `Literal`, `Bin`, `Bin0` and `SignedBin`;
+- the numbers `Nat`, `Nat0`, `Integer`, `Rational`, the literal types of `Literal` with `Literal.Byte`, `Bin`, `Bin0` and `SignedBin`;
 - the machine units `Bit`, `Byte`, `Endian`, `Word.W16` to `Word.W128`, `U8` to `U64` and `I8` to `I64`;
 - the collections `List`, `List.Plus`, `Tree` with `Tree.Binary`, `Tree.Bst` and `Tree.Avl`, `Menge` with `Menge.Sorted`, and `Map` with `Map.Sorted` and `Map.Annotated`;
-- the text types `SourceByte`, `Ascii`, `Ascii.String`, `Utf8` and `Utf8.String`;
+- the text types `Ascii`, `Ascii.String`, `Utf8` and `Utf8.String`;
 - `Json`, the values of JSON and their text, with `Json.Error`, the reasons a text is refused, and `Json.Selector`, the steps of a path.
 
 `Assert` is a proposition and erases entirely; `Literal` only serves the parsing of literals; `Container`, `Functor`, `Monad` and `Sized` are classes with no computation of their own.

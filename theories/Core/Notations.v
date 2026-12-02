@@ -72,6 +72,12 @@ Delimit Scope jw_bit_scope with bit.
 Declare Scope jw_byte_scope.
 Delimit Scope jw_byte_scope with byte.
 
+(* The bytes of a string literal, delimited but not opened:
+ * [0x41%literal_byte].
+ *)
+Declare Scope jw_literal_byte_scope.
+Delimit Scope jw_literal_byte_scope with literal_byte.
+
 (* The [U8] arithmetic, delimited but not opened. *)
 Declare Scope jw_u8_scope.
 Delimit Scope jw_u8_scope with u8.

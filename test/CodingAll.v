@@ -217,11 +217,11 @@ Definition coding_all_delivers_w128_comparable
   := fun (a : Word.W128) (b : Word.W128) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition coding_all_delivers_source_byte_comparable
-  : forall (a : SourceByte) (b : SourceByte),
+Definition coding_all_delivers_literal_byte_comparable
+  : forall (a : Literal.Byte) (b : Literal.Byte),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : SourceByte) (b : SourceByte) .
+  := fun (a : Literal.Byte) (b : Literal.Byte) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition coding_all_delivers_u8_comparable

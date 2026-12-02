@@ -8,7 +8,6 @@ From JW Require Import Coding.Machine.Bit.
 From JW Require Import Coding.Machine.Byte.
 From JW Require Import Coding.Machine.Unsigned.U32.
 From JW Require Import Coding.Text.Ascii.
-From JW Require Import Coding.Text.SourceByte.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Equation.
 From JW Require Import Tactic.Modus.
@@ -237,9 +236,9 @@ Definition bytes := fun (c : Utf8) .
   end.
 
 (* The UTF-8 bytes of [c], which are its own bytes. *)
-(* [Utf8 -> List SourceByte] *)
-Definition source_bytes := fun (c : Utf8) .
-  List.map SourceByte.convert.from.byte (convert.into.bytes c).
+(* [Utf8 -> List Literal.Byte] *)
+Definition literal_bytes := fun (c : Utf8) .
+  List.map Byte.convert.into.literal_byte (convert.into.bytes c).
 
 (* [Some a] for U+0000 to U+00FF, the characters [convert.from.ascii] gives, and
  * [None] from U+0100 on.
@@ -274,9 +273,9 @@ Definition bytes := fun (l : List Byte) .
 (* Reads the UTF-8 bytes of a string literal as one character, by
  * [convert.from.bytes].
  *)
-(* [List SourceByte -> Option Utf8] *)
-Definition source_bytes := fun (l : List SourceByte) .
-  convert.from.bytes (List.map SourceByte.convert.into.byte l).
+(* [List Literal.Byte -> Option Utf8] *)
+Definition literal_bytes := fun (l : List Literal.Byte) .
+  convert.from.bytes (List.map Byte.convert.from.literal_byte l).
 
 (* An [Ascii] character read as Latin-1, whose 256 codes are U+0000 to
  * U+00FF: a code below 128 takes one byte, 0xxxxxxx, and one from 128 two,
@@ -493,19 +492,19 @@ Qed.
 
 End bytes. (* conversion.bytes *)
 
-Module source_bytes. (* conversion.source_bytes *)
+Module literal_bytes. (* conversion.literal_bytes *)
 
 (* Every character prints as a literal that reads back. *)
-(* conversion.source_bytes.section *)
-Theorem section : forall (c : Utf8), convert.from.source_bytes (convert.into.source_bytes c) = Some c.
+(* conversion.literal_bytes.section *)
+Theorem section : forall (c : Utf8), convert.from.literal_bytes (convert.into.literal_bytes c) = Some c.
 Proof.
   intros c.
-  simpl convert.from.source_bytes, convert.into.source_bytes in |- *.
-  leibniz (SourceByte.conversion.bytes.retraction (convert.into.bytes &c)) in |- *.
+  simpl convert.from.literal_bytes, convert.into.literal_bytes in |- *.
+  leibniz (Byte.conversion.literal_bytes.section (convert.into.bytes &c)) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
 
-End source_bytes. (* conversion.source_bytes *)
+End literal_bytes. (* conversion.literal_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
@@ -1274,7 +1273,7 @@ End lowercasing. (* lowercasing *)
 Local Close Scope jw_utf8_scope.
 
 (* [Utf8.String.decimal] below writes its digits as character literals. *)
-String Notation T convert.from.source_bytes convert.into.source_bytes
+String Notation T convert.from.literal_bytes convert.into.literal_bytes
   : jw_utf8_scope.
 
 Module String. (* Utf8.String *)
@@ -1360,9 +1359,9 @@ Definition bytes := fun (s : String) .
   List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
 
 (* The UTF-8 bytes of [s], which are its own bytes. *)
-(* [String -> List SourceByte] *)
-Definition source_bytes := fun (s : String) .
-  List.map SourceByte.convert.from.byte (convert.into.bytes s).
+(* [String -> List Literal.Byte] *)
+Definition literal_bytes := fun (s : String) .
+  List.map Byte.convert.into.literal_byte (convert.into.bytes s).
 
 (* [Some] of the same characters as an [Ascii.String] when each is U+0000 to
  * U+00FF, [None] otherwise.
@@ -1383,9 +1382,9 @@ Definition bytes := fun (l : List Byte) .
   Option.map Utf8.String.introduction (list_from_bytes l).
 
 (* Reads the UTF-8 bytes of a string literal, by [convert.from.bytes]. *)
-(* [List SourceByte -> Option String] *)
-Definition source_bytes := fun (l : List SourceByte) .
-  convert.from.bytes (List.map SourceByte.convert.into.byte l).
+(* [List Literal.Byte -> Option String] *)
+Definition literal_bytes := fun (l : List Literal.Byte) .
+  convert.from.bytes (List.map Byte.convert.from.literal_byte l).
 
 (* Every character of [s] by [Utf8.convert.from.ascii], read as Latin-1. *)
 (* [Ascii.String -> String] *)
@@ -1713,19 +1712,19 @@ Qed.
 
 End bytes. (* conversion.bytes *)
 
-Module source_bytes. (* conversion.source_bytes *)
+Module literal_bytes. (* conversion.literal_bytes *)
 
 (* Every string prints as a literal that reads back. *)
-(* conversion.source_bytes.section *)
-Theorem section : forall (s : String), convert.from.source_bytes (convert.into.source_bytes s) = Some s.
+(* conversion.literal_bytes.section *)
+Theorem section : forall (s : String), convert.from.literal_bytes (convert.into.literal_bytes s) = Some s.
 Proof.
   intros s.
-  simpl convert.from.source_bytes, convert.into.source_bytes in |- *.
-  leibniz (SourceByte.conversion.bytes.retraction (convert.into.bytes &s)) in |- *.
+  simpl convert.from.literal_bytes, convert.into.literal_bytes in |- *.
+  leibniz (Byte.conversion.literal_bytes.section (convert.into.bytes &s)) in |- *.
   ipso (conversion.bytes.section &s).
 Qed.
 
-End source_bytes. (* conversion.source_bytes *)
+End literal_bytes. (* conversion.literal_bytes *)
 
 Module ascii. (* conversion.ascii *)
 
@@ -2109,7 +2108,7 @@ Export (notations) Utf8.
 (* A character is written as a string of one character under its key,
  * ["A"%utf8c], and a closed one prints back so.
  *)
-String Notation Utf8.T Utf8.convert.from.source_bytes Utf8.convert.into.source_bytes
+String Notation Utf8.T Utf8.convert.from.literal_bytes Utf8.convert.into.literal_bytes
   : jw_utf8_scope.
 
 Bind Scope jw_utf8_scope with Utf8.T.
@@ -2122,7 +2121,7 @@ Export (notations) Utf8.String.
 (* A string is written as a string literal under its key, ["abc"%utf8], and a
  * closed one prints back so.
  *)
-String Notation Utf8.String.T Utf8.String.convert.from.source_bytes Utf8.String.convert.into.source_bytes
+String Notation Utf8.String.T Utf8.String.convert.from.literal_bytes Utf8.String.convert.into.literal_bytes
   : jw_utf8_str_scope.
 
 Bind Scope jw_utf8_str_scope with Utf8.String.T.

@@ -12,6 +12,7 @@ From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
 From JW Require Import Tactic.Modus.
 From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat.
@@ -272,6 +273,268 @@ Definition numeral := fun (x : Byte) .
           (hexadecimal_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))
   end.
 
+(* The literal byte of [x], written in hexadecimal beside its bits. *)
+(* [Byte -> Literal.Byte] *)
+Definition literal_byte := fun (x : Byte) .
+  match x with
+  | Byte.introduction 0 0 0 0 0 0 0 0 => 0x00%literal_byte
+  | Byte.introduction 0 0 0 0 0 0 0 1 => 0x01%literal_byte
+  | Byte.introduction 0 0 0 0 0 0 1 0 => 0x02%literal_byte
+  | Byte.introduction 0 0 0 0 0 0 1 1 => 0x03%literal_byte
+  | Byte.introduction 0 0 0 0 0 1 0 0 => 0x04%literal_byte
+  | Byte.introduction 0 0 0 0 0 1 0 1 => 0x05%literal_byte
+  | Byte.introduction 0 0 0 0 0 1 1 0 => 0x06%literal_byte
+  | Byte.introduction 0 0 0 0 0 1 1 1 => 0x07%literal_byte
+  | Byte.introduction 0 0 0 0 1 0 0 0 => 0x08%literal_byte
+  | Byte.introduction 0 0 0 0 1 0 0 1 => 0x09%literal_byte
+  | Byte.introduction 0 0 0 0 1 0 1 0 => 0x0a%literal_byte
+  | Byte.introduction 0 0 0 0 1 0 1 1 => 0x0b%literal_byte
+  | Byte.introduction 0 0 0 0 1 1 0 0 => 0x0c%literal_byte
+  | Byte.introduction 0 0 0 0 1 1 0 1 => 0x0d%literal_byte
+  | Byte.introduction 0 0 0 0 1 1 1 0 => 0x0e%literal_byte
+  | Byte.introduction 0 0 0 0 1 1 1 1 => 0x0f%literal_byte
+  | Byte.introduction 0 0 0 1 0 0 0 0 => 0x10%literal_byte
+  | Byte.introduction 0 0 0 1 0 0 0 1 => 0x11%literal_byte
+  | Byte.introduction 0 0 0 1 0 0 1 0 => 0x12%literal_byte
+  | Byte.introduction 0 0 0 1 0 0 1 1 => 0x13%literal_byte
+  | Byte.introduction 0 0 0 1 0 1 0 0 => 0x14%literal_byte
+  | Byte.introduction 0 0 0 1 0 1 0 1 => 0x15%literal_byte
+  | Byte.introduction 0 0 0 1 0 1 1 0 => 0x16%literal_byte
+  | Byte.introduction 0 0 0 1 0 1 1 1 => 0x17%literal_byte
+  | Byte.introduction 0 0 0 1 1 0 0 0 => 0x18%literal_byte
+  | Byte.introduction 0 0 0 1 1 0 0 1 => 0x19%literal_byte
+  | Byte.introduction 0 0 0 1 1 0 1 0 => 0x1a%literal_byte
+  | Byte.introduction 0 0 0 1 1 0 1 1 => 0x1b%literal_byte
+  | Byte.introduction 0 0 0 1 1 1 0 0 => 0x1c%literal_byte
+  | Byte.introduction 0 0 0 1 1 1 0 1 => 0x1d%literal_byte
+  | Byte.introduction 0 0 0 1 1 1 1 0 => 0x1e%literal_byte
+  | Byte.introduction 0 0 0 1 1 1 1 1 => 0x1f%literal_byte
+  | Byte.introduction 0 0 1 0 0 0 0 0 => 0x20%literal_byte
+  | Byte.introduction 0 0 1 0 0 0 0 1 => 0x21%literal_byte
+  | Byte.introduction 0 0 1 0 0 0 1 0 => 0x22%literal_byte
+  | Byte.introduction 0 0 1 0 0 0 1 1 => 0x23%literal_byte
+  | Byte.introduction 0 0 1 0 0 1 0 0 => 0x24%literal_byte
+  | Byte.introduction 0 0 1 0 0 1 0 1 => 0x25%literal_byte
+  | Byte.introduction 0 0 1 0 0 1 1 0 => 0x26%literal_byte
+  | Byte.introduction 0 0 1 0 0 1 1 1 => 0x27%literal_byte
+  | Byte.introduction 0 0 1 0 1 0 0 0 => 0x28%literal_byte
+  | Byte.introduction 0 0 1 0 1 0 0 1 => 0x29%literal_byte
+  | Byte.introduction 0 0 1 0 1 0 1 0 => 0x2a%literal_byte
+  | Byte.introduction 0 0 1 0 1 0 1 1 => 0x2b%literal_byte
+  | Byte.introduction 0 0 1 0 1 1 0 0 => 0x2c%literal_byte
+  | Byte.introduction 0 0 1 0 1 1 0 1 => 0x2d%literal_byte
+  | Byte.introduction 0 0 1 0 1 1 1 0 => 0x2e%literal_byte
+  | Byte.introduction 0 0 1 0 1 1 1 1 => 0x2f%literal_byte
+  | Byte.introduction 0 0 1 1 0 0 0 0 => 0x30%literal_byte
+  | Byte.introduction 0 0 1 1 0 0 0 1 => 0x31%literal_byte
+  | Byte.introduction 0 0 1 1 0 0 1 0 => 0x32%literal_byte
+  | Byte.introduction 0 0 1 1 0 0 1 1 => 0x33%literal_byte
+  | Byte.introduction 0 0 1 1 0 1 0 0 => 0x34%literal_byte
+  | Byte.introduction 0 0 1 1 0 1 0 1 => 0x35%literal_byte
+  | Byte.introduction 0 0 1 1 0 1 1 0 => 0x36%literal_byte
+  | Byte.introduction 0 0 1 1 0 1 1 1 => 0x37%literal_byte
+  | Byte.introduction 0 0 1 1 1 0 0 0 => 0x38%literal_byte
+  | Byte.introduction 0 0 1 1 1 0 0 1 => 0x39%literal_byte
+  | Byte.introduction 0 0 1 1 1 0 1 0 => 0x3a%literal_byte
+  | Byte.introduction 0 0 1 1 1 0 1 1 => 0x3b%literal_byte
+  | Byte.introduction 0 0 1 1 1 1 0 0 => 0x3c%literal_byte
+  | Byte.introduction 0 0 1 1 1 1 0 1 => 0x3d%literal_byte
+  | Byte.introduction 0 0 1 1 1 1 1 0 => 0x3e%literal_byte
+  | Byte.introduction 0 0 1 1 1 1 1 1 => 0x3f%literal_byte
+  | Byte.introduction 0 1 0 0 0 0 0 0 => 0x40%literal_byte
+  | Byte.introduction 0 1 0 0 0 0 0 1 => 0x41%literal_byte
+  | Byte.introduction 0 1 0 0 0 0 1 0 => 0x42%literal_byte
+  | Byte.introduction 0 1 0 0 0 0 1 1 => 0x43%literal_byte
+  | Byte.introduction 0 1 0 0 0 1 0 0 => 0x44%literal_byte
+  | Byte.introduction 0 1 0 0 0 1 0 1 => 0x45%literal_byte
+  | Byte.introduction 0 1 0 0 0 1 1 0 => 0x46%literal_byte
+  | Byte.introduction 0 1 0 0 0 1 1 1 => 0x47%literal_byte
+  | Byte.introduction 0 1 0 0 1 0 0 0 => 0x48%literal_byte
+  | Byte.introduction 0 1 0 0 1 0 0 1 => 0x49%literal_byte
+  | Byte.introduction 0 1 0 0 1 0 1 0 => 0x4a%literal_byte
+  | Byte.introduction 0 1 0 0 1 0 1 1 => 0x4b%literal_byte
+  | Byte.introduction 0 1 0 0 1 1 0 0 => 0x4c%literal_byte
+  | Byte.introduction 0 1 0 0 1 1 0 1 => 0x4d%literal_byte
+  | Byte.introduction 0 1 0 0 1 1 1 0 => 0x4e%literal_byte
+  | Byte.introduction 0 1 0 0 1 1 1 1 => 0x4f%literal_byte
+  | Byte.introduction 0 1 0 1 0 0 0 0 => 0x50%literal_byte
+  | Byte.introduction 0 1 0 1 0 0 0 1 => 0x51%literal_byte
+  | Byte.introduction 0 1 0 1 0 0 1 0 => 0x52%literal_byte
+  | Byte.introduction 0 1 0 1 0 0 1 1 => 0x53%literal_byte
+  | Byte.introduction 0 1 0 1 0 1 0 0 => 0x54%literal_byte
+  | Byte.introduction 0 1 0 1 0 1 0 1 => 0x55%literal_byte
+  | Byte.introduction 0 1 0 1 0 1 1 0 => 0x56%literal_byte
+  | Byte.introduction 0 1 0 1 0 1 1 1 => 0x57%literal_byte
+  | Byte.introduction 0 1 0 1 1 0 0 0 => 0x58%literal_byte
+  | Byte.introduction 0 1 0 1 1 0 0 1 => 0x59%literal_byte
+  | Byte.introduction 0 1 0 1 1 0 1 0 => 0x5a%literal_byte
+  | Byte.introduction 0 1 0 1 1 0 1 1 => 0x5b%literal_byte
+  | Byte.introduction 0 1 0 1 1 1 0 0 => 0x5c%literal_byte
+  | Byte.introduction 0 1 0 1 1 1 0 1 => 0x5d%literal_byte
+  | Byte.introduction 0 1 0 1 1 1 1 0 => 0x5e%literal_byte
+  | Byte.introduction 0 1 0 1 1 1 1 1 => 0x5f%literal_byte
+  | Byte.introduction 0 1 1 0 0 0 0 0 => 0x60%literal_byte
+  | Byte.introduction 0 1 1 0 0 0 0 1 => 0x61%literal_byte
+  | Byte.introduction 0 1 1 0 0 0 1 0 => 0x62%literal_byte
+  | Byte.introduction 0 1 1 0 0 0 1 1 => 0x63%literal_byte
+  | Byte.introduction 0 1 1 0 0 1 0 0 => 0x64%literal_byte
+  | Byte.introduction 0 1 1 0 0 1 0 1 => 0x65%literal_byte
+  | Byte.introduction 0 1 1 0 0 1 1 0 => 0x66%literal_byte
+  | Byte.introduction 0 1 1 0 0 1 1 1 => 0x67%literal_byte
+  | Byte.introduction 0 1 1 0 1 0 0 0 => 0x68%literal_byte
+  | Byte.introduction 0 1 1 0 1 0 0 1 => 0x69%literal_byte
+  | Byte.introduction 0 1 1 0 1 0 1 0 => 0x6a%literal_byte
+  | Byte.introduction 0 1 1 0 1 0 1 1 => 0x6b%literal_byte
+  | Byte.introduction 0 1 1 0 1 1 0 0 => 0x6c%literal_byte
+  | Byte.introduction 0 1 1 0 1 1 0 1 => 0x6d%literal_byte
+  | Byte.introduction 0 1 1 0 1 1 1 0 => 0x6e%literal_byte
+  | Byte.introduction 0 1 1 0 1 1 1 1 => 0x6f%literal_byte
+  | Byte.introduction 0 1 1 1 0 0 0 0 => 0x70%literal_byte
+  | Byte.introduction 0 1 1 1 0 0 0 1 => 0x71%literal_byte
+  | Byte.introduction 0 1 1 1 0 0 1 0 => 0x72%literal_byte
+  | Byte.introduction 0 1 1 1 0 0 1 1 => 0x73%literal_byte
+  | Byte.introduction 0 1 1 1 0 1 0 0 => 0x74%literal_byte
+  | Byte.introduction 0 1 1 1 0 1 0 1 => 0x75%literal_byte
+  | Byte.introduction 0 1 1 1 0 1 1 0 => 0x76%literal_byte
+  | Byte.introduction 0 1 1 1 0 1 1 1 => 0x77%literal_byte
+  | Byte.introduction 0 1 1 1 1 0 0 0 => 0x78%literal_byte
+  | Byte.introduction 0 1 1 1 1 0 0 1 => 0x79%literal_byte
+  | Byte.introduction 0 1 1 1 1 0 1 0 => 0x7a%literal_byte
+  | Byte.introduction 0 1 1 1 1 0 1 1 => 0x7b%literal_byte
+  | Byte.introduction 0 1 1 1 1 1 0 0 => 0x7c%literal_byte
+  | Byte.introduction 0 1 1 1 1 1 0 1 => 0x7d%literal_byte
+  | Byte.introduction 0 1 1 1 1 1 1 0 => 0x7e%literal_byte
+  | Byte.introduction 0 1 1 1 1 1 1 1 => 0x7f%literal_byte
+  | Byte.introduction 1 0 0 0 0 0 0 0 => 0x80%literal_byte
+  | Byte.introduction 1 0 0 0 0 0 0 1 => 0x81%literal_byte
+  | Byte.introduction 1 0 0 0 0 0 1 0 => 0x82%literal_byte
+  | Byte.introduction 1 0 0 0 0 0 1 1 => 0x83%literal_byte
+  | Byte.introduction 1 0 0 0 0 1 0 0 => 0x84%literal_byte
+  | Byte.introduction 1 0 0 0 0 1 0 1 => 0x85%literal_byte
+  | Byte.introduction 1 0 0 0 0 1 1 0 => 0x86%literal_byte
+  | Byte.introduction 1 0 0 0 0 1 1 1 => 0x87%literal_byte
+  | Byte.introduction 1 0 0 0 1 0 0 0 => 0x88%literal_byte
+  | Byte.introduction 1 0 0 0 1 0 0 1 => 0x89%literal_byte
+  | Byte.introduction 1 0 0 0 1 0 1 0 => 0x8a%literal_byte
+  | Byte.introduction 1 0 0 0 1 0 1 1 => 0x8b%literal_byte
+  | Byte.introduction 1 0 0 0 1 1 0 0 => 0x8c%literal_byte
+  | Byte.introduction 1 0 0 0 1 1 0 1 => 0x8d%literal_byte
+  | Byte.introduction 1 0 0 0 1 1 1 0 => 0x8e%literal_byte
+  | Byte.introduction 1 0 0 0 1 1 1 1 => 0x8f%literal_byte
+  | Byte.introduction 1 0 0 1 0 0 0 0 => 0x90%literal_byte
+  | Byte.introduction 1 0 0 1 0 0 0 1 => 0x91%literal_byte
+  | Byte.introduction 1 0 0 1 0 0 1 0 => 0x92%literal_byte
+  | Byte.introduction 1 0 0 1 0 0 1 1 => 0x93%literal_byte
+  | Byte.introduction 1 0 0 1 0 1 0 0 => 0x94%literal_byte
+  | Byte.introduction 1 0 0 1 0 1 0 1 => 0x95%literal_byte
+  | Byte.introduction 1 0 0 1 0 1 1 0 => 0x96%literal_byte
+  | Byte.introduction 1 0 0 1 0 1 1 1 => 0x97%literal_byte
+  | Byte.introduction 1 0 0 1 1 0 0 0 => 0x98%literal_byte
+  | Byte.introduction 1 0 0 1 1 0 0 1 => 0x99%literal_byte
+  | Byte.introduction 1 0 0 1 1 0 1 0 => 0x9a%literal_byte
+  | Byte.introduction 1 0 0 1 1 0 1 1 => 0x9b%literal_byte
+  | Byte.introduction 1 0 0 1 1 1 0 0 => 0x9c%literal_byte
+  | Byte.introduction 1 0 0 1 1 1 0 1 => 0x9d%literal_byte
+  | Byte.introduction 1 0 0 1 1 1 1 0 => 0x9e%literal_byte
+  | Byte.introduction 1 0 0 1 1 1 1 1 => 0x9f%literal_byte
+  | Byte.introduction 1 0 1 0 0 0 0 0 => 0xa0%literal_byte
+  | Byte.introduction 1 0 1 0 0 0 0 1 => 0xa1%literal_byte
+  | Byte.introduction 1 0 1 0 0 0 1 0 => 0xa2%literal_byte
+  | Byte.introduction 1 0 1 0 0 0 1 1 => 0xa3%literal_byte
+  | Byte.introduction 1 0 1 0 0 1 0 0 => 0xa4%literal_byte
+  | Byte.introduction 1 0 1 0 0 1 0 1 => 0xa5%literal_byte
+  | Byte.introduction 1 0 1 0 0 1 1 0 => 0xa6%literal_byte
+  | Byte.introduction 1 0 1 0 0 1 1 1 => 0xa7%literal_byte
+  | Byte.introduction 1 0 1 0 1 0 0 0 => 0xa8%literal_byte
+  | Byte.introduction 1 0 1 0 1 0 0 1 => 0xa9%literal_byte
+  | Byte.introduction 1 0 1 0 1 0 1 0 => 0xaa%literal_byte
+  | Byte.introduction 1 0 1 0 1 0 1 1 => 0xab%literal_byte
+  | Byte.introduction 1 0 1 0 1 1 0 0 => 0xac%literal_byte
+  | Byte.introduction 1 0 1 0 1 1 0 1 => 0xad%literal_byte
+  | Byte.introduction 1 0 1 0 1 1 1 0 => 0xae%literal_byte
+  | Byte.introduction 1 0 1 0 1 1 1 1 => 0xaf%literal_byte
+  | Byte.introduction 1 0 1 1 0 0 0 0 => 0xb0%literal_byte
+  | Byte.introduction 1 0 1 1 0 0 0 1 => 0xb1%literal_byte
+  | Byte.introduction 1 0 1 1 0 0 1 0 => 0xb2%literal_byte
+  | Byte.introduction 1 0 1 1 0 0 1 1 => 0xb3%literal_byte
+  | Byte.introduction 1 0 1 1 0 1 0 0 => 0xb4%literal_byte
+  | Byte.introduction 1 0 1 1 0 1 0 1 => 0xb5%literal_byte
+  | Byte.introduction 1 0 1 1 0 1 1 0 => 0xb6%literal_byte
+  | Byte.introduction 1 0 1 1 0 1 1 1 => 0xb7%literal_byte
+  | Byte.introduction 1 0 1 1 1 0 0 0 => 0xb8%literal_byte
+  | Byte.introduction 1 0 1 1 1 0 0 1 => 0xb9%literal_byte
+  | Byte.introduction 1 0 1 1 1 0 1 0 => 0xba%literal_byte
+  | Byte.introduction 1 0 1 1 1 0 1 1 => 0xbb%literal_byte
+  | Byte.introduction 1 0 1 1 1 1 0 0 => 0xbc%literal_byte
+  | Byte.introduction 1 0 1 1 1 1 0 1 => 0xbd%literal_byte
+  | Byte.introduction 1 0 1 1 1 1 1 0 => 0xbe%literal_byte
+  | Byte.introduction 1 0 1 1 1 1 1 1 => 0xbf%literal_byte
+  | Byte.introduction 1 1 0 0 0 0 0 0 => 0xc0%literal_byte
+  | Byte.introduction 1 1 0 0 0 0 0 1 => 0xc1%literal_byte
+  | Byte.introduction 1 1 0 0 0 0 1 0 => 0xc2%literal_byte
+  | Byte.introduction 1 1 0 0 0 0 1 1 => 0xc3%literal_byte
+  | Byte.introduction 1 1 0 0 0 1 0 0 => 0xc4%literal_byte
+  | Byte.introduction 1 1 0 0 0 1 0 1 => 0xc5%literal_byte
+  | Byte.introduction 1 1 0 0 0 1 1 0 => 0xc6%literal_byte
+  | Byte.introduction 1 1 0 0 0 1 1 1 => 0xc7%literal_byte
+  | Byte.introduction 1 1 0 0 1 0 0 0 => 0xc8%literal_byte
+  | Byte.introduction 1 1 0 0 1 0 0 1 => 0xc9%literal_byte
+  | Byte.introduction 1 1 0 0 1 0 1 0 => 0xca%literal_byte
+  | Byte.introduction 1 1 0 0 1 0 1 1 => 0xcb%literal_byte
+  | Byte.introduction 1 1 0 0 1 1 0 0 => 0xcc%literal_byte
+  | Byte.introduction 1 1 0 0 1 1 0 1 => 0xcd%literal_byte
+  | Byte.introduction 1 1 0 0 1 1 1 0 => 0xce%literal_byte
+  | Byte.introduction 1 1 0 0 1 1 1 1 => 0xcf%literal_byte
+  | Byte.introduction 1 1 0 1 0 0 0 0 => 0xd0%literal_byte
+  | Byte.introduction 1 1 0 1 0 0 0 1 => 0xd1%literal_byte
+  | Byte.introduction 1 1 0 1 0 0 1 0 => 0xd2%literal_byte
+  | Byte.introduction 1 1 0 1 0 0 1 1 => 0xd3%literal_byte
+  | Byte.introduction 1 1 0 1 0 1 0 0 => 0xd4%literal_byte
+  | Byte.introduction 1 1 0 1 0 1 0 1 => 0xd5%literal_byte
+  | Byte.introduction 1 1 0 1 0 1 1 0 => 0xd6%literal_byte
+  | Byte.introduction 1 1 0 1 0 1 1 1 => 0xd7%literal_byte
+  | Byte.introduction 1 1 0 1 1 0 0 0 => 0xd8%literal_byte
+  | Byte.introduction 1 1 0 1 1 0 0 1 => 0xd9%literal_byte
+  | Byte.introduction 1 1 0 1 1 0 1 0 => 0xda%literal_byte
+  | Byte.introduction 1 1 0 1 1 0 1 1 => 0xdb%literal_byte
+  | Byte.introduction 1 1 0 1 1 1 0 0 => 0xdc%literal_byte
+  | Byte.introduction 1 1 0 1 1 1 0 1 => 0xdd%literal_byte
+  | Byte.introduction 1 1 0 1 1 1 1 0 => 0xde%literal_byte
+  | Byte.introduction 1 1 0 1 1 1 1 1 => 0xdf%literal_byte
+  | Byte.introduction 1 1 1 0 0 0 0 0 => 0xe0%literal_byte
+  | Byte.introduction 1 1 1 0 0 0 0 1 => 0xe1%literal_byte
+  | Byte.introduction 1 1 1 0 0 0 1 0 => 0xe2%literal_byte
+  | Byte.introduction 1 1 1 0 0 0 1 1 => 0xe3%literal_byte
+  | Byte.introduction 1 1 1 0 0 1 0 0 => 0xe4%literal_byte
+  | Byte.introduction 1 1 1 0 0 1 0 1 => 0xe5%literal_byte
+  | Byte.introduction 1 1 1 0 0 1 1 0 => 0xe6%literal_byte
+  | Byte.introduction 1 1 1 0 0 1 1 1 => 0xe7%literal_byte
+  | Byte.introduction 1 1 1 0 1 0 0 0 => 0xe8%literal_byte
+  | Byte.introduction 1 1 1 0 1 0 0 1 => 0xe9%literal_byte
+  | Byte.introduction 1 1 1 0 1 0 1 0 => 0xea%literal_byte
+  | Byte.introduction 1 1 1 0 1 0 1 1 => 0xeb%literal_byte
+  | Byte.introduction 1 1 1 0 1 1 0 0 => 0xec%literal_byte
+  | Byte.introduction 1 1 1 0 1 1 0 1 => 0xed%literal_byte
+  | Byte.introduction 1 1 1 0 1 1 1 0 => 0xee%literal_byte
+  | Byte.introduction 1 1 1 0 1 1 1 1 => 0xef%literal_byte
+  | Byte.introduction 1 1 1 1 0 0 0 0 => 0xf0%literal_byte
+  | Byte.introduction 1 1 1 1 0 0 0 1 => 0xf1%literal_byte
+  | Byte.introduction 1 1 1 1 0 0 1 0 => 0xf2%literal_byte
+  | Byte.introduction 1 1 1 1 0 0 1 1 => 0xf3%literal_byte
+  | Byte.introduction 1 1 1 1 0 1 0 0 => 0xf4%literal_byte
+  | Byte.introduction 1 1 1 1 0 1 0 1 => 0xf5%literal_byte
+  | Byte.introduction 1 1 1 1 0 1 1 0 => 0xf6%literal_byte
+  | Byte.introduction 1 1 1 1 0 1 1 1 => 0xf7%literal_byte
+  | Byte.introduction 1 1 1 1 1 0 0 0 => 0xf8%literal_byte
+  | Byte.introduction 1 1 1 1 1 0 0 1 => 0xf9%literal_byte
+  | Byte.introduction 1 1 1 1 1 0 1 0 => 0xfa%literal_byte
+  | Byte.introduction 1 1 1 1 1 0 1 1 => 0xfb%literal_byte
+  | Byte.introduction 1 1 1 1 1 1 0 0 => 0xfc%literal_byte
+  | Byte.introduction 1 1 1 1 1 1 0 1 => 0xfd%literal_byte
+  | Byte.introduction 1 1 1 1 1 1 1 0 => 0xfe%literal_byte
+  | Byte.introduction 1 1 1 1 1 1 1 1 => 0xff%literal_byte
+  end.
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
@@ -324,6 +587,268 @@ Definition numeral := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
   | Literal.Unsigned.HEX h => convert.from.hexadecimal (Some Zero) h
+  end.
+
+(* The byte of the literal byte [s]. *)
+(* [Literal.Byte -> Byte] *)
+Definition literal_byte := fun (s : Literal.Byte) .
+  match s with
+  | 0x00%literal_byte => Byte.introduction 0 0 0 0 0 0 0 0
+  | 0x01%literal_byte => Byte.introduction 0 0 0 0 0 0 0 1
+  | 0x02%literal_byte => Byte.introduction 0 0 0 0 0 0 1 0
+  | 0x03%literal_byte => Byte.introduction 0 0 0 0 0 0 1 1
+  | 0x04%literal_byte => Byte.introduction 0 0 0 0 0 1 0 0
+  | 0x05%literal_byte => Byte.introduction 0 0 0 0 0 1 0 1
+  | 0x06%literal_byte => Byte.introduction 0 0 0 0 0 1 1 0
+  | 0x07%literal_byte => Byte.introduction 0 0 0 0 0 1 1 1
+  | 0x08%literal_byte => Byte.introduction 0 0 0 0 1 0 0 0
+  | 0x09%literal_byte => Byte.introduction 0 0 0 0 1 0 0 1
+  | 0x0a%literal_byte => Byte.introduction 0 0 0 0 1 0 1 0
+  | 0x0b%literal_byte => Byte.introduction 0 0 0 0 1 0 1 1
+  | 0x0c%literal_byte => Byte.introduction 0 0 0 0 1 1 0 0
+  | 0x0d%literal_byte => Byte.introduction 0 0 0 0 1 1 0 1
+  | 0x0e%literal_byte => Byte.introduction 0 0 0 0 1 1 1 0
+  | 0x0f%literal_byte => Byte.introduction 0 0 0 0 1 1 1 1
+  | 0x10%literal_byte => Byte.introduction 0 0 0 1 0 0 0 0
+  | 0x11%literal_byte => Byte.introduction 0 0 0 1 0 0 0 1
+  | 0x12%literal_byte => Byte.introduction 0 0 0 1 0 0 1 0
+  | 0x13%literal_byte => Byte.introduction 0 0 0 1 0 0 1 1
+  | 0x14%literal_byte => Byte.introduction 0 0 0 1 0 1 0 0
+  | 0x15%literal_byte => Byte.introduction 0 0 0 1 0 1 0 1
+  | 0x16%literal_byte => Byte.introduction 0 0 0 1 0 1 1 0
+  | 0x17%literal_byte => Byte.introduction 0 0 0 1 0 1 1 1
+  | 0x18%literal_byte => Byte.introduction 0 0 0 1 1 0 0 0
+  | 0x19%literal_byte => Byte.introduction 0 0 0 1 1 0 0 1
+  | 0x1a%literal_byte => Byte.introduction 0 0 0 1 1 0 1 0
+  | 0x1b%literal_byte => Byte.introduction 0 0 0 1 1 0 1 1
+  | 0x1c%literal_byte => Byte.introduction 0 0 0 1 1 1 0 0
+  | 0x1d%literal_byte => Byte.introduction 0 0 0 1 1 1 0 1
+  | 0x1e%literal_byte => Byte.introduction 0 0 0 1 1 1 1 0
+  | 0x1f%literal_byte => Byte.introduction 0 0 0 1 1 1 1 1
+  | 0x20%literal_byte => Byte.introduction 0 0 1 0 0 0 0 0
+  | 0x21%literal_byte => Byte.introduction 0 0 1 0 0 0 0 1
+  | 0x22%literal_byte => Byte.introduction 0 0 1 0 0 0 1 0
+  | 0x23%literal_byte => Byte.introduction 0 0 1 0 0 0 1 1
+  | 0x24%literal_byte => Byte.introduction 0 0 1 0 0 1 0 0
+  | 0x25%literal_byte => Byte.introduction 0 0 1 0 0 1 0 1
+  | 0x26%literal_byte => Byte.introduction 0 0 1 0 0 1 1 0
+  | 0x27%literal_byte => Byte.introduction 0 0 1 0 0 1 1 1
+  | 0x28%literal_byte => Byte.introduction 0 0 1 0 1 0 0 0
+  | 0x29%literal_byte => Byte.introduction 0 0 1 0 1 0 0 1
+  | 0x2a%literal_byte => Byte.introduction 0 0 1 0 1 0 1 0
+  | 0x2b%literal_byte => Byte.introduction 0 0 1 0 1 0 1 1
+  | 0x2c%literal_byte => Byte.introduction 0 0 1 0 1 1 0 0
+  | 0x2d%literal_byte => Byte.introduction 0 0 1 0 1 1 0 1
+  | 0x2e%literal_byte => Byte.introduction 0 0 1 0 1 1 1 0
+  | 0x2f%literal_byte => Byte.introduction 0 0 1 0 1 1 1 1
+  | 0x30%literal_byte => Byte.introduction 0 0 1 1 0 0 0 0
+  | 0x31%literal_byte => Byte.introduction 0 0 1 1 0 0 0 1
+  | 0x32%literal_byte => Byte.introduction 0 0 1 1 0 0 1 0
+  | 0x33%literal_byte => Byte.introduction 0 0 1 1 0 0 1 1
+  | 0x34%literal_byte => Byte.introduction 0 0 1 1 0 1 0 0
+  | 0x35%literal_byte => Byte.introduction 0 0 1 1 0 1 0 1
+  | 0x36%literal_byte => Byte.introduction 0 0 1 1 0 1 1 0
+  | 0x37%literal_byte => Byte.introduction 0 0 1 1 0 1 1 1
+  | 0x38%literal_byte => Byte.introduction 0 0 1 1 1 0 0 0
+  | 0x39%literal_byte => Byte.introduction 0 0 1 1 1 0 0 1
+  | 0x3a%literal_byte => Byte.introduction 0 0 1 1 1 0 1 0
+  | 0x3b%literal_byte => Byte.introduction 0 0 1 1 1 0 1 1
+  | 0x3c%literal_byte => Byte.introduction 0 0 1 1 1 1 0 0
+  | 0x3d%literal_byte => Byte.introduction 0 0 1 1 1 1 0 1
+  | 0x3e%literal_byte => Byte.introduction 0 0 1 1 1 1 1 0
+  | 0x3f%literal_byte => Byte.introduction 0 0 1 1 1 1 1 1
+  | 0x40%literal_byte => Byte.introduction 0 1 0 0 0 0 0 0
+  | 0x41%literal_byte => Byte.introduction 0 1 0 0 0 0 0 1
+  | 0x42%literal_byte => Byte.introduction 0 1 0 0 0 0 1 0
+  | 0x43%literal_byte => Byte.introduction 0 1 0 0 0 0 1 1
+  | 0x44%literal_byte => Byte.introduction 0 1 0 0 0 1 0 0
+  | 0x45%literal_byte => Byte.introduction 0 1 0 0 0 1 0 1
+  | 0x46%literal_byte => Byte.introduction 0 1 0 0 0 1 1 0
+  | 0x47%literal_byte => Byte.introduction 0 1 0 0 0 1 1 1
+  | 0x48%literal_byte => Byte.introduction 0 1 0 0 1 0 0 0
+  | 0x49%literal_byte => Byte.introduction 0 1 0 0 1 0 0 1
+  | 0x4a%literal_byte => Byte.introduction 0 1 0 0 1 0 1 0
+  | 0x4b%literal_byte => Byte.introduction 0 1 0 0 1 0 1 1
+  | 0x4c%literal_byte => Byte.introduction 0 1 0 0 1 1 0 0
+  | 0x4d%literal_byte => Byte.introduction 0 1 0 0 1 1 0 1
+  | 0x4e%literal_byte => Byte.introduction 0 1 0 0 1 1 1 0
+  | 0x4f%literal_byte => Byte.introduction 0 1 0 0 1 1 1 1
+  | 0x50%literal_byte => Byte.introduction 0 1 0 1 0 0 0 0
+  | 0x51%literal_byte => Byte.introduction 0 1 0 1 0 0 0 1
+  | 0x52%literal_byte => Byte.introduction 0 1 0 1 0 0 1 0
+  | 0x53%literal_byte => Byte.introduction 0 1 0 1 0 0 1 1
+  | 0x54%literal_byte => Byte.introduction 0 1 0 1 0 1 0 0
+  | 0x55%literal_byte => Byte.introduction 0 1 0 1 0 1 0 1
+  | 0x56%literal_byte => Byte.introduction 0 1 0 1 0 1 1 0
+  | 0x57%literal_byte => Byte.introduction 0 1 0 1 0 1 1 1
+  | 0x58%literal_byte => Byte.introduction 0 1 0 1 1 0 0 0
+  | 0x59%literal_byte => Byte.introduction 0 1 0 1 1 0 0 1
+  | 0x5a%literal_byte => Byte.introduction 0 1 0 1 1 0 1 0
+  | 0x5b%literal_byte => Byte.introduction 0 1 0 1 1 0 1 1
+  | 0x5c%literal_byte => Byte.introduction 0 1 0 1 1 1 0 0
+  | 0x5d%literal_byte => Byte.introduction 0 1 0 1 1 1 0 1
+  | 0x5e%literal_byte => Byte.introduction 0 1 0 1 1 1 1 0
+  | 0x5f%literal_byte => Byte.introduction 0 1 0 1 1 1 1 1
+  | 0x60%literal_byte => Byte.introduction 0 1 1 0 0 0 0 0
+  | 0x61%literal_byte => Byte.introduction 0 1 1 0 0 0 0 1
+  | 0x62%literal_byte => Byte.introduction 0 1 1 0 0 0 1 0
+  | 0x63%literal_byte => Byte.introduction 0 1 1 0 0 0 1 1
+  | 0x64%literal_byte => Byte.introduction 0 1 1 0 0 1 0 0
+  | 0x65%literal_byte => Byte.introduction 0 1 1 0 0 1 0 1
+  | 0x66%literal_byte => Byte.introduction 0 1 1 0 0 1 1 0
+  | 0x67%literal_byte => Byte.introduction 0 1 1 0 0 1 1 1
+  | 0x68%literal_byte => Byte.introduction 0 1 1 0 1 0 0 0
+  | 0x69%literal_byte => Byte.introduction 0 1 1 0 1 0 0 1
+  | 0x6a%literal_byte => Byte.introduction 0 1 1 0 1 0 1 0
+  | 0x6b%literal_byte => Byte.introduction 0 1 1 0 1 0 1 1
+  | 0x6c%literal_byte => Byte.introduction 0 1 1 0 1 1 0 0
+  | 0x6d%literal_byte => Byte.introduction 0 1 1 0 1 1 0 1
+  | 0x6e%literal_byte => Byte.introduction 0 1 1 0 1 1 1 0
+  | 0x6f%literal_byte => Byte.introduction 0 1 1 0 1 1 1 1
+  | 0x70%literal_byte => Byte.introduction 0 1 1 1 0 0 0 0
+  | 0x71%literal_byte => Byte.introduction 0 1 1 1 0 0 0 1
+  | 0x72%literal_byte => Byte.introduction 0 1 1 1 0 0 1 0
+  | 0x73%literal_byte => Byte.introduction 0 1 1 1 0 0 1 1
+  | 0x74%literal_byte => Byte.introduction 0 1 1 1 0 1 0 0
+  | 0x75%literal_byte => Byte.introduction 0 1 1 1 0 1 0 1
+  | 0x76%literal_byte => Byte.introduction 0 1 1 1 0 1 1 0
+  | 0x77%literal_byte => Byte.introduction 0 1 1 1 0 1 1 1
+  | 0x78%literal_byte => Byte.introduction 0 1 1 1 1 0 0 0
+  | 0x79%literal_byte => Byte.introduction 0 1 1 1 1 0 0 1
+  | 0x7a%literal_byte => Byte.introduction 0 1 1 1 1 0 1 0
+  | 0x7b%literal_byte => Byte.introduction 0 1 1 1 1 0 1 1
+  | 0x7c%literal_byte => Byte.introduction 0 1 1 1 1 1 0 0
+  | 0x7d%literal_byte => Byte.introduction 0 1 1 1 1 1 0 1
+  | 0x7e%literal_byte => Byte.introduction 0 1 1 1 1 1 1 0
+  | 0x7f%literal_byte => Byte.introduction 0 1 1 1 1 1 1 1
+  | 0x80%literal_byte => Byte.introduction 1 0 0 0 0 0 0 0
+  | 0x81%literal_byte => Byte.introduction 1 0 0 0 0 0 0 1
+  | 0x82%literal_byte => Byte.introduction 1 0 0 0 0 0 1 0
+  | 0x83%literal_byte => Byte.introduction 1 0 0 0 0 0 1 1
+  | 0x84%literal_byte => Byte.introduction 1 0 0 0 0 1 0 0
+  | 0x85%literal_byte => Byte.introduction 1 0 0 0 0 1 0 1
+  | 0x86%literal_byte => Byte.introduction 1 0 0 0 0 1 1 0
+  | 0x87%literal_byte => Byte.introduction 1 0 0 0 0 1 1 1
+  | 0x88%literal_byte => Byte.introduction 1 0 0 0 1 0 0 0
+  | 0x89%literal_byte => Byte.introduction 1 0 0 0 1 0 0 1
+  | 0x8a%literal_byte => Byte.introduction 1 0 0 0 1 0 1 0
+  | 0x8b%literal_byte => Byte.introduction 1 0 0 0 1 0 1 1
+  | 0x8c%literal_byte => Byte.introduction 1 0 0 0 1 1 0 0
+  | 0x8d%literal_byte => Byte.introduction 1 0 0 0 1 1 0 1
+  | 0x8e%literal_byte => Byte.introduction 1 0 0 0 1 1 1 0
+  | 0x8f%literal_byte => Byte.introduction 1 0 0 0 1 1 1 1
+  | 0x90%literal_byte => Byte.introduction 1 0 0 1 0 0 0 0
+  | 0x91%literal_byte => Byte.introduction 1 0 0 1 0 0 0 1
+  | 0x92%literal_byte => Byte.introduction 1 0 0 1 0 0 1 0
+  | 0x93%literal_byte => Byte.introduction 1 0 0 1 0 0 1 1
+  | 0x94%literal_byte => Byte.introduction 1 0 0 1 0 1 0 0
+  | 0x95%literal_byte => Byte.introduction 1 0 0 1 0 1 0 1
+  | 0x96%literal_byte => Byte.introduction 1 0 0 1 0 1 1 0
+  | 0x97%literal_byte => Byte.introduction 1 0 0 1 0 1 1 1
+  | 0x98%literal_byte => Byte.introduction 1 0 0 1 1 0 0 0
+  | 0x99%literal_byte => Byte.introduction 1 0 0 1 1 0 0 1
+  | 0x9a%literal_byte => Byte.introduction 1 0 0 1 1 0 1 0
+  | 0x9b%literal_byte => Byte.introduction 1 0 0 1 1 0 1 1
+  | 0x9c%literal_byte => Byte.introduction 1 0 0 1 1 1 0 0
+  | 0x9d%literal_byte => Byte.introduction 1 0 0 1 1 1 0 1
+  | 0x9e%literal_byte => Byte.introduction 1 0 0 1 1 1 1 0
+  | 0x9f%literal_byte => Byte.introduction 1 0 0 1 1 1 1 1
+  | 0xa0%literal_byte => Byte.introduction 1 0 1 0 0 0 0 0
+  | 0xa1%literal_byte => Byte.introduction 1 0 1 0 0 0 0 1
+  | 0xa2%literal_byte => Byte.introduction 1 0 1 0 0 0 1 0
+  | 0xa3%literal_byte => Byte.introduction 1 0 1 0 0 0 1 1
+  | 0xa4%literal_byte => Byte.introduction 1 0 1 0 0 1 0 0
+  | 0xa5%literal_byte => Byte.introduction 1 0 1 0 0 1 0 1
+  | 0xa6%literal_byte => Byte.introduction 1 0 1 0 0 1 1 0
+  | 0xa7%literal_byte => Byte.introduction 1 0 1 0 0 1 1 1
+  | 0xa8%literal_byte => Byte.introduction 1 0 1 0 1 0 0 0
+  | 0xa9%literal_byte => Byte.introduction 1 0 1 0 1 0 0 1
+  | 0xaa%literal_byte => Byte.introduction 1 0 1 0 1 0 1 0
+  | 0xab%literal_byte => Byte.introduction 1 0 1 0 1 0 1 1
+  | 0xac%literal_byte => Byte.introduction 1 0 1 0 1 1 0 0
+  | 0xad%literal_byte => Byte.introduction 1 0 1 0 1 1 0 1
+  | 0xae%literal_byte => Byte.introduction 1 0 1 0 1 1 1 0
+  | 0xaf%literal_byte => Byte.introduction 1 0 1 0 1 1 1 1
+  | 0xb0%literal_byte => Byte.introduction 1 0 1 1 0 0 0 0
+  | 0xb1%literal_byte => Byte.introduction 1 0 1 1 0 0 0 1
+  | 0xb2%literal_byte => Byte.introduction 1 0 1 1 0 0 1 0
+  | 0xb3%literal_byte => Byte.introduction 1 0 1 1 0 0 1 1
+  | 0xb4%literal_byte => Byte.introduction 1 0 1 1 0 1 0 0
+  | 0xb5%literal_byte => Byte.introduction 1 0 1 1 0 1 0 1
+  | 0xb6%literal_byte => Byte.introduction 1 0 1 1 0 1 1 0
+  | 0xb7%literal_byte => Byte.introduction 1 0 1 1 0 1 1 1
+  | 0xb8%literal_byte => Byte.introduction 1 0 1 1 1 0 0 0
+  | 0xb9%literal_byte => Byte.introduction 1 0 1 1 1 0 0 1
+  | 0xba%literal_byte => Byte.introduction 1 0 1 1 1 0 1 0
+  | 0xbb%literal_byte => Byte.introduction 1 0 1 1 1 0 1 1
+  | 0xbc%literal_byte => Byte.introduction 1 0 1 1 1 1 0 0
+  | 0xbd%literal_byte => Byte.introduction 1 0 1 1 1 1 0 1
+  | 0xbe%literal_byte => Byte.introduction 1 0 1 1 1 1 1 0
+  | 0xbf%literal_byte => Byte.introduction 1 0 1 1 1 1 1 1
+  | 0xc0%literal_byte => Byte.introduction 1 1 0 0 0 0 0 0
+  | 0xc1%literal_byte => Byte.introduction 1 1 0 0 0 0 0 1
+  | 0xc2%literal_byte => Byte.introduction 1 1 0 0 0 0 1 0
+  | 0xc3%literal_byte => Byte.introduction 1 1 0 0 0 0 1 1
+  | 0xc4%literal_byte => Byte.introduction 1 1 0 0 0 1 0 0
+  | 0xc5%literal_byte => Byte.introduction 1 1 0 0 0 1 0 1
+  | 0xc6%literal_byte => Byte.introduction 1 1 0 0 0 1 1 0
+  | 0xc7%literal_byte => Byte.introduction 1 1 0 0 0 1 1 1
+  | 0xc8%literal_byte => Byte.introduction 1 1 0 0 1 0 0 0
+  | 0xc9%literal_byte => Byte.introduction 1 1 0 0 1 0 0 1
+  | 0xca%literal_byte => Byte.introduction 1 1 0 0 1 0 1 0
+  | 0xcb%literal_byte => Byte.introduction 1 1 0 0 1 0 1 1
+  | 0xcc%literal_byte => Byte.introduction 1 1 0 0 1 1 0 0
+  | 0xcd%literal_byte => Byte.introduction 1 1 0 0 1 1 0 1
+  | 0xce%literal_byte => Byte.introduction 1 1 0 0 1 1 1 0
+  | 0xcf%literal_byte => Byte.introduction 1 1 0 0 1 1 1 1
+  | 0xd0%literal_byte => Byte.introduction 1 1 0 1 0 0 0 0
+  | 0xd1%literal_byte => Byte.introduction 1 1 0 1 0 0 0 1
+  | 0xd2%literal_byte => Byte.introduction 1 1 0 1 0 0 1 0
+  | 0xd3%literal_byte => Byte.introduction 1 1 0 1 0 0 1 1
+  | 0xd4%literal_byte => Byte.introduction 1 1 0 1 0 1 0 0
+  | 0xd5%literal_byte => Byte.introduction 1 1 0 1 0 1 0 1
+  | 0xd6%literal_byte => Byte.introduction 1 1 0 1 0 1 1 0
+  | 0xd7%literal_byte => Byte.introduction 1 1 0 1 0 1 1 1
+  | 0xd8%literal_byte => Byte.introduction 1 1 0 1 1 0 0 0
+  | 0xd9%literal_byte => Byte.introduction 1 1 0 1 1 0 0 1
+  | 0xda%literal_byte => Byte.introduction 1 1 0 1 1 0 1 0
+  | 0xdb%literal_byte => Byte.introduction 1 1 0 1 1 0 1 1
+  | 0xdc%literal_byte => Byte.introduction 1 1 0 1 1 1 0 0
+  | 0xdd%literal_byte => Byte.introduction 1 1 0 1 1 1 0 1
+  | 0xde%literal_byte => Byte.introduction 1 1 0 1 1 1 1 0
+  | 0xdf%literal_byte => Byte.introduction 1 1 0 1 1 1 1 1
+  | 0xe0%literal_byte => Byte.introduction 1 1 1 0 0 0 0 0
+  | 0xe1%literal_byte => Byte.introduction 1 1 1 0 0 0 0 1
+  | 0xe2%literal_byte => Byte.introduction 1 1 1 0 0 0 1 0
+  | 0xe3%literal_byte => Byte.introduction 1 1 1 0 0 0 1 1
+  | 0xe4%literal_byte => Byte.introduction 1 1 1 0 0 1 0 0
+  | 0xe5%literal_byte => Byte.introduction 1 1 1 0 0 1 0 1
+  | 0xe6%literal_byte => Byte.introduction 1 1 1 0 0 1 1 0
+  | 0xe7%literal_byte => Byte.introduction 1 1 1 0 0 1 1 1
+  | 0xe8%literal_byte => Byte.introduction 1 1 1 0 1 0 0 0
+  | 0xe9%literal_byte => Byte.introduction 1 1 1 0 1 0 0 1
+  | 0xea%literal_byte => Byte.introduction 1 1 1 0 1 0 1 0
+  | 0xeb%literal_byte => Byte.introduction 1 1 1 0 1 0 1 1
+  | 0xec%literal_byte => Byte.introduction 1 1 1 0 1 1 0 0
+  | 0xed%literal_byte => Byte.introduction 1 1 1 0 1 1 0 1
+  | 0xee%literal_byte => Byte.introduction 1 1 1 0 1 1 1 0
+  | 0xef%literal_byte => Byte.introduction 1 1 1 0 1 1 1 1
+  | 0xf0%literal_byte => Byte.introduction 1 1 1 1 0 0 0 0
+  | 0xf1%literal_byte => Byte.introduction 1 1 1 1 0 0 0 1
+  | 0xf2%literal_byte => Byte.introduction 1 1 1 1 0 0 1 0
+  | 0xf3%literal_byte => Byte.introduction 1 1 1 1 0 0 1 1
+  | 0xf4%literal_byte => Byte.introduction 1 1 1 1 0 1 0 0
+  | 0xf5%literal_byte => Byte.introduction 1 1 1 1 0 1 0 1
+  | 0xf6%literal_byte => Byte.introduction 1 1 1 1 0 1 1 0
+  | 0xf7%literal_byte => Byte.introduction 1 1 1 1 0 1 1 1
+  | 0xf8%literal_byte => Byte.introduction 1 1 1 1 1 0 0 0
+  | 0xf9%literal_byte => Byte.introduction 1 1 1 1 1 0 0 1
+  | 0xfa%literal_byte => Byte.introduction 1 1 1 1 1 0 1 0
+  | 0xfb%literal_byte => Byte.introduction 1 1 1 1 1 0 1 1
+  | 0xfc%literal_byte => Byte.introduction 1 1 1 1 1 1 0 0
+  | 0xfd%literal_byte => Byte.introduction 1 1 1 1 1 1 0 1
+  | 0xfe%literal_byte => Byte.introduction 1 1 1 1 1 1 1 0
+  | 0xff%literal_byte => Byte.introduction 1 1 1 1 1 1 1 1
   end.
 
 End from. (* convert.from *)
@@ -772,6 +1297,80 @@ Qed.
 End right. (* rotation.right *)
 
 End rotation. (* rotation *)
+
+Module conversion. (* conversion *)
+
+Module literal_byte. (* conversion.literal_byte *)
+
+(* Each law is named by what [convert.into.literal_byte] is: [retraction] when
+ * it undoes [convert.from.literal_byte], [section] when
+ * [convert.from.literal_byte] undoes it.
+ *)
+(* conversion.literal_byte.section *)
+Theorem section
+  : forall (x : Byte), convert.from.literal_byte (convert.into.literal_byte x) = x.
+Proof.
+  intros x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &x7 with | | end;
+    match &x6 with | | end;
+    match &x5 with | | end;
+    match &x4 with | | end;
+    match &x3 with | | end;
+    match &x2 with | | end;
+    match &x1 with | | end;
+    match &x0 with | | end;
+    ipso (Identity.reflexivity _).
+Qed.
+
+(* conversion.literal_byte.retraction *)
+Theorem retraction
+  : forall (s : Literal.Byte), convert.into.literal_byte (convert.from.literal_byte s) = s.
+Proof.
+  intros s.
+  match &s with
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+    | | | | | | | | | | | | | | | |
+  end;
+    ipso (Identity.reflexivity _).
+Qed.
+
+End literal_byte. (* conversion.literal_byte *)
+
+Module literal_bytes. (* conversion.literal_bytes *)
+
+(* [conversion.literal_byte.section] for every byte of a list. *)
+(* conversion.literal_bytes.section *)
+Theorem section
+  : forall (l : List Byte),
+      List.map convert.from.literal_byte (List.map convert.into.literal_byte l) = l.
+Proof.
+  intros l.
+  match &l with | Nil | Cons x (l' by IH) end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (conversion.literal_byte.section &x), &IH in |- *.
+    quod idem est.
+Qed.
+
+End literal_bytes. (* conversion.literal_bytes *)
+
+End conversion. (* conversion *)
 
 Module equality. (* equality *)
 
