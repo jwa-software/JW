@@ -30,10 +30,6 @@ Class T {A : Type} (compare : A -> A -> Comparison) (lt : A -> A -> Prop) : Prop
 
 Abbreviation Ordered := T.
 
-(* Everything below holds of any [Ordered compare lt], so each number type
- * proves the three fields once and inherits the rest.
- *)
-
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
@@ -125,9 +121,7 @@ Qed.
 
 Module transposition. (* comparison.strict.transposition *)
 
-(* [Comparison.Gt] is [Comparison.Lt] read from the other side, which is what [antisymmetry] says;
- * the proof is that law, then the [Comparison.Lt] case.
- *)
+(* [Comparison.Gt] is [Comparison.Lt] read from the other side. *)
 (* comparison.strict.transposition.specification *)
 Theorem specification
   : forall {A : Type}
@@ -351,9 +345,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* [compare n m] is the transpose of [compare m n], by [antisymmetry], so the
- * three cases of [compare m n] compute both sides.
- *)
+(* [m] is less than [n] exactly when [n] is not less than or equal to [m]. *)
 (* order.strict.complement *)
 Theorem complement
   : forall {A : Type}
@@ -475,10 +467,9 @@ Qed.
 
 End order. (* order *)
 
-(* The two strict orders of [lt]. They sit here, ahead of [minimum] and
- * [maximum], since the laws of [Closure.Reflexive lt] used there find
- * [Transitive lt] and [Order.Partial.Strict lt] through them. The [<=] of
- * [lt] is then an [Order.Total] by [Closure_total_order].
+(* [lt] is a strict total order. Declared ahead of [minimum] and [maximum],
+ * whose proofs need them; the [<=] of [lt] is then an [Order.Total] by
+ * [Closure_total_order].
  *)
 
 Section Strict.
@@ -887,9 +878,6 @@ End Ordered. (* Ordered *)
 
 Abbreviation Ordered := Ordered.T.
 
-(* Declared inside [Module Ordered], the two are instances only where that
- * module is imported; these lines make them instances wherever this file is.
- *)
 #[export] Existing Instance Ordered.Ordered_strict_partial_order.
 #[export] Existing Instance Ordered.Ordered_strict_total_order.
 
