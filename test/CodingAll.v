@@ -328,7 +328,7 @@ Definition coding_all_delivers_json
         Json.Array
           (Json.Null
             :: Json.Boolean true
-            :: Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed
+            :: Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed
             :: Json.String "b"%utf8
             :: [])%list)%prod
         :: [])%list.
@@ -522,7 +522,7 @@ Definition coding_all_delivers_json_is_boolean_of_null
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_is_number_of_a_number
-  : Json.is_number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed) = true
+  : Json.is_number (Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed) = true
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_is_number_of_a_string
@@ -562,8 +562,8 @@ Definition coding_all_delivers_json_boolean_of_null
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_number_of_a_number
-  : Json.number (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
-    = Some (SignedBin.Positive 15%b_decimal, (- 1%b0_decimal)%b_signed)%prod
+  : Json.number (Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed)
+    = Some (SignedBin.Positive 15%nat_fast_decimal, (- 1%b0_decimal)%b_signed)%prod
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_string_of_a_string
@@ -603,8 +603,8 @@ Definition coding_all_computes_json_equal_of_two_kinds
 
 Definition coding_all_computes_json_equal_of_two_forms_of_a_number
   : Comparable.equal_to
-      (Json.Number 15%b_decimal (- 1%b0_decimal)%b_signed)
-      (Json.Number 150%b_decimal (- 2%b0_decimal)%b_signed)
+      (Json.Number 15%nat_fast_decimal (- 1%b0_decimal)%b_signed)
+      (Json.Number 150%nat_fast_decimal (- 2%b0_decimal)%b_signed)
     = false
   := Identity.reflexivity _.
 
@@ -622,7 +622,7 @@ Definition coding_all_computes_json_equal_in_a_list
   := Identity.reflexivity _.
 
 Definition coding_all_computes_utf8_string_convert_from_dec
-  : Utf8.String.convert.from.dec (Bin.convert.into.dec 1111%b) = "15"%utf8
+  : Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec 1111%nat_fast) = "15"%utf8
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_convert_into_utf8_string
@@ -632,8 +632,8 @@ Definition coding_all_computes_json_convert_into_utf8_string
 Definition coding_all_computes_json_convert_into_utf8_string_of_numbers
   : Json.convert.into.utf8_string
       (Json.Array
-        (Json.Number 42%b_decimal 0%b_signed
-          :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+        (Json.Number 42%nat_fast_decimal 0%b_signed
+          :: Json.Number (- 7%b0_decimal)%b_signed 3%nat_fast_decimal
           :: Json.Number 0%b_signed 0%b_signed
           :: [])%list)
     = "[42,-7e3,0]"%utf8
@@ -678,10 +678,10 @@ Definition coding_all_delivers_json_reading_digits_inversion
   := Json.reading.digits.inversion.
 
 Definition coding_all_delivers_json_reading_integer_inversion
-  : forall (p : Bin) (l : List Utf8),
+  : forall (p : Nat.Fast) (l : List Utf8),
       Json.read_digits l = (Literal.DEC.Unsigned.End, l)%prod ->
-      Json.read_integer (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Bin.convert.into.dec p)) ++ l)%list
-      = Result.Ok (Bin.convert.into.dec p, l)%prod
+      Json.read_integer (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ l)%list
+      = Result.Ok (Nat.Fast.convert.into.dec p, l)%prod
   := Json.reading.integer.inversion.
 
 Definition coding_all_delivers_json_reading_number_inversion
@@ -939,11 +939,11 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_numbers
   : Json.convert.from.utf8_string "[42,-7e3,0,-1.5E+3,2.50]"%utf8
     = Result.Ok
         (Json.Array
-          (Json.Number 42%b_decimal 0%b_signed
-            :: Json.Number (- 7%b0_decimal)%b_signed 3%b_decimal
+          (Json.Number 42%nat_fast_decimal 0%b_signed
+            :: Json.Number (- 7%b0_decimal)%b_signed 3%nat_fast_decimal
             :: Json.Number 0%b_signed 0%b_signed
-            :: Json.Number (- 15%b0_decimal)%b_signed 2%b_decimal
-            :: Json.Number 250%b_decimal (- 2%b0_decimal)%b_signed
+            :: Json.Number (- 15%b0_decimal)%b_signed 2%nat_fast_decimal
+            :: Json.Number 250%nat_fast_decimal (- 2%b0_decimal)%b_signed
             :: [])%list)
   := Identity.reflexivity _.
 
@@ -966,7 +966,7 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_nested_arrays
   : Json.convert.from.utf8_string "[[[1]],[]]"%utf8
     = Result.Ok
         (Json.Array
-          (Json.Array (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list :: [])%list
+          (Json.Array (Json.Array (Json.Number 1%nat_fast_decimal 0%b_signed :: [])%list :: [])%list
             :: Json.Array []%list
             :: [])%list)
   := Identity.reflexivity _.
@@ -1059,7 +1059,7 @@ Definition coding_all_computes_json_convert_from_utf8_string_of_a_raw_control_ch
 Definition coding_all_computes_json_read_value
   : Json.read_value (Utf8.String.convert.into.list "[1] x"%utf8)
     = Result.Ok
-        (Json.Array (Json.Number 1%b_decimal 0%b_signed :: [])%list,
+        (Json.Array (Json.Number 1%nat_fast_decimal 0%b_signed :: [])%list,
           Utf8.String.convert.into.list " x"%utf8)%prod
   := Identity.reflexivity _.
 

@@ -9,7 +9,7 @@
  *)
 From JW Require Import Coding.Calendar.Gregorian.All.
 
-Local Open Scope jw_bin_decimal_scope.
+Local Open Scope jw_nat_fast_decimal_scope.
 
 Definition coding_calendar_gregorian_all_delivers_types
   : Date -> IsoWeekDate -> Month -> Weekday -> Verum

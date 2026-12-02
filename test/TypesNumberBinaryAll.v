@@ -9,13 +9,15 @@
  *)
 From JW Require Import Types.Number.Binary.All.
 
+Import Nat.Fast.Bits.
+
 Definition types_number_binary_all_delivers_types
-  : Bin -> Bin0 -> SignedBin -> Verum
-  := fun (_ : Bin) (_ : Bin0) (_ : SignedBin) . I.
+  : Nat.Fast -> Bin0 -> SignedBin -> Verum
+  := fun (_ : Nat.Fast) (_ : Bin0) (_ : SignedBin) . I.
 
 Definition types_number_binary_all_delivers_bin_notation
-  : forall (a : Bin) (b : Bin), (a + b)%b = (b + a)%b
-  := Bin.addition.commutativity.
+  : forall (a : Nat.Fast) (b : Nat.Fast), (a + b)%nat_fast = (b + a)%nat_fast
+  := Nat.Fast.addition.commutativity.
 
 Definition types_number_binary_all_delivers_bin0_notation
   : forall (m : Bin0) (n : Bin0),
@@ -68,7 +70,7 @@ Definition types_number_binary_all_delivers_signed_bin_distributivity
   := SignedBin.multiplication.distributivity.over.addition.
 
 Definition types_number_binary_all_delivers_bin0_division_specification
-  : forall (n : Bin0) (d : Bin),
+  : forall (n : Bin0) (d : Nat.Fast),
       ((n /. d) * d + (n %. d) = n /\ (n %. d) < d)%b0
   := Bin0.division.specification.
 
@@ -77,17 +79,17 @@ Definition types_number_binary_all_delivers_bin0_gcd_commutativity
   := Bin0.gcd.commutativity.
 
 Definition types_number_binary_all_delivers_bin0_shift_quotient
-  : forall (n : Bin0) (k : Bin),
-      Bin0.shift_right n (Bin.convert.into.nat k) = (n /. (10 ^ k)%b)%b0
+  : forall (n : Bin0) (k : Nat.Fast),
+      Bin0.shift_right n (Nat.Fast.convert.into.nat k) = (n /. (10 ^ k)%nat_fast)%b0
   := Bin0.shift.right.quotient.
 
 Definition types_number_binary_all_delivers_signed_bin_division_magnitude
-  : forall (x : SignedBin) (d : Bin),
+  : forall (x : SignedBin) (d : Nat.Fast),
       SignedBin.abs (x /. d)%b_signed = (SignedBin.abs x /. d)%b0
   := SignedBin.division.magnitude.
 
 Definition types_number_binary_all_delivers_bin_literal
-  : (1011 + 1)%b = 1100%b
+  : (1011 + 1)%nat_fast = 1100%nat_fast
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin0_literal
@@ -95,11 +97,11 @@ Definition types_number_binary_all_delivers_bin0_literal
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_decimal_literal
-  : 2024%b_decimal = 11111101000%b
+  : 2024%nat_fast_decimal = 11111101000%nat_fast
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_decimal_digits
-  : Bin.convert.into.dec 11111101000%b
+  : Nat.Fast.convert.into.dec 11111101000%nat_fast
     = Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Zero
           (Literal.DEC.Unsigned.Two
@@ -127,11 +129,11 @@ Definition types_number_binary_all_delivers_signed_bin_multiplication_computes
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin0_division_computes
-  : (1011 /. 11%b)%b0 = 11%b0
+  : (1011 /. 11%nat_fast)%b0 = 11%b0
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin0_modulo_computes
-  : (1011 %. 11%b)%b0 = 10%b0
+  : (1011 %. 11%nat_fast)%b0 = 10%b0
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin0_gcd_computes
@@ -139,12 +141,12 @@ Definition types_number_binary_all_delivers_bin0_gcd_computes
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_signed_bin_division_computes
-  : ((-1011) /. 11%b)%b_signed = (-11)%b_signed
+  : ((-1011) /. 11%nat_fast)%b_signed = (-11)%b_signed
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_large_division_computes
   : (1111111111111111111111111111111111111111111111111111111111111111
-      /. 100000000000000000000000000000001%b)%b0
+      /. 100000000000000000000000000000001%nat_fast)%b0
     = 11111111111111111111111111111111%b0
   := Identity.reflexivity _.
 
@@ -156,7 +158,7 @@ Definition types_number_binary_all_delivers_large_gcd_computes
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_comparison
-  : Bin.compare (Bin.Unity :: 1)%b (Bin.Unity :: 0)%b = Comparison.Greater
+  : Nat.Fast.compare (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast = Comparison.Greater
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_signed_bin_comparison
@@ -164,7 +166,7 @@ Definition types_number_binary_all_delivers_signed_bin_comparison
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_bin_maximum_computes
-  : Bin.max (Bin.Unity :: 1)%b (Bin.Unity :: 0)%b = (Bin.Unity :: 1)%b
+  : Nat.Fast.max (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast = (Nat.Fast.Unity :: 1)%nat_fast
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_signed_bin_maximum_computes
@@ -176,40 +178,40 @@ Definition types_number_binary_all_delivers_signed_bin_minimum_computes
   := Identity.reflexivity _.
 
 Definition types_number_binary_all_delivers_modulo_identity
-  : forall (n : Bin0) (d : Bin),
+  : forall (n : Bin0) (d : Nat.Fast),
       (n < Bin0.Positive d -> n %. d = n)%b0
   := Bin0.modulo.identity.
 
 Definition types_number_binary_all_delivers_modulo_sum_absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       (((a %. d) + b) %. d = (a + b) %. d)%b0
   := Bin0.modulo.sum.left.absorption.
 
 Definition types_number_binary_all_delivers_modulo_sum_invariance
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       (b %. d = 0 -> (a + b) %. d = a %. d)%b0
   := Bin0.modulo.sum.right.invariance.
 
 Definition types_number_binary_all_delivers_division_translation
-  : forall (n : Bin0) (d : Bin),
+  : forall (n : Bin0) (d : Nat.Fast),
       ((n + Bin0.Positive d) /. d = (n /. d) + 1)%b0
   := Bin0.division.translation.
 
 Definition types_number_binary_all_delivers_division_succession_interior
-  : forall (n : Bin0) (d : Bin),
+  : forall (n : Bin0) (d : Nat.Fast),
       ((n %. d) + 1 < Bin0.Positive d
         -> ((n + 1) /. d = n /. d) /\ ((n + 1) %. d = (n %. d) + 1))%b0
   := Bin0.division.succession.interior.
 
 Definition types_number_binary_all_delivers_division_succession_carry
-  : forall (n : Bin0) (d : Bin),
+  : forall (n : Bin0) (d : Nat.Fast),
       ((n %. d) + 1 = Bin0.Positive d
         -> ((n + 1) /. d = (n /. d) + 1) /\ ((n + 1) %. d = 0))%b0
   := Bin0.division.succession.carry.
 
 Definition types_number_binary_all_delivers_modulo_nesting
-  : forall (n : Bin0) (d : Bin) (k : Bin),
-      ((n %. (d * k)%b) %. d = n %. d)%b0
+  : forall (n : Bin0) (d : Nat.Fast) (k : Nat.Fast),
+      ((n %. (d * k)%nat_fast) %. d = n %. d)%b0
   := Bin0.modulo.nesting.
 
 Definition types_number_binary_all_delivers_order_succession
@@ -217,7 +219,7 @@ Definition types_number_binary_all_delivers_order_succession
   := Bin0.order.succession.
 
 Definition types_number_binary_all_delivers_modulo_product_absorption
-  : forall (a : Bin0) (b : Bin0) (d : Bin),
+  : forall (a : Bin0) (b : Bin0) (d : Nat.Fast),
       (((a %. d) * b) %. d = (a * b) %. d)%b0
   := Bin0.modulo.product.left.absorption.
 
@@ -303,7 +305,7 @@ Definition types_number_binary_all_delivers_order_positional_monotonicity
   := Bin0.order.positional.monotonicity.
 
 Definition types_number_binary_all_delivers_division_characterization
-  : forall (m : Bin0) (n : Bin0) (d : Bin), (m * Bin0.Positive d <= n <-> m <= n /. d)%b0
+  : forall (m : Bin0) (n : Bin0) (d : Nat.Fast), (m * Bin0.Positive d <= n <-> m <= n /. d)%b0
   := Bin0.division.characterization.
 
 (* The types the operations above take and return, named rather than merely
@@ -311,19 +313,19 @@ Definition types_number_binary_all_delivers_division_characterization
  *)
 Definition types_number_binary_all_delivers_bool
   : Bool
-  := Bin.equal_to Bin.Unity Bin.Unity.
+  := Nat.Fast.equal_to Nat.Fast.Unity Nat.Fast.Unity.
 
 Definition types_number_binary_all_delivers_option
-  : Option Bin
-  := Bin.sub (Bin.Unity :: 0)%b Bin.Unity.
+  : Option Nat.Fast
+  := Nat.Fast.sub (Nat.Fast.Unity :: 0)%nat_fast Nat.Fast.Unity.
 
 Definition types_number_binary_all_delivers_product
   : Product Bin0 Bin0
-  := Bin0.div 1011%b0 11%b.
+  := Bin0.div 1011%b0 11%nat_fast.
 
 Definition types_number_binary_all_delivers_nat
   : Nat
-  := Bin.convert.into.nat Bin.Unity.
+  := Nat.Fast.convert.into.nat Nat.Fast.Unity.
 
 Definition types_number_binary_all_delivers_nat0
   : Nat0
@@ -362,11 +364,11 @@ Definition types_number_binary_all_delivers_signed_bin_addition_order_accumulati
   := SignedBin.addition.order.accumulation.
 
 Definition types_number_binary_all_delivers_signed_bin_order_sign_negativity
-  : forall (p : Bin), (SignedBin.Negative p < 0)%b_signed
+  : forall (p : Nat.Fast), (SignedBin.Negative p < 0)%b_signed
   := SignedBin.order.sign.negativity.
 
 Definition types_number_binary_all_delivers_signed_bin_order_sign_positivity
-  : forall (p : Bin), (0 < SignedBin.Positive p)%b_signed
+  : forall (p : Nat.Fast), (0 < SignedBin.Positive p)%b_signed
   := SignedBin.order.sign.positivity.
 
 Definition types_number_binary_all_delivers_signed_bin_order_negation_strict_reversal
@@ -477,13 +479,13 @@ Definition types_number_binary_all_delivers_bin0_dec_section
   := Bin0.dec.section.
 
 Definition types_number_binary_all_delivers_bin_dec_leading_positivity
-  : forall (b : Bin),
-      match Bin.convert.into.dec b with
+  : forall (b : Nat.Fast),
+      match Nat.Fast.convert.into.dec b with
       | Literal.DEC.Unsigned.End    => Falsum
       | Literal.DEC.Unsigned.Zero _ => Falsum
       | _                             => Verum
       end
-  := Bin.dec.leading.positivity.
+  := Nat.Fast.dec.leading.positivity.
 
 Definition types_number_binary_all_computes_bin0_dec_section
   : Bin0.convert.from.dec 0%b0 (Bin0.convert.into.dec 1111101000%b0) = 1111101000%b0

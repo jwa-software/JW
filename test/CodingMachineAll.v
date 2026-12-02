@@ -98,7 +98,7 @@ Definition coding_machine_all_delivers_u8
   := U8.One.
 
 Definition coding_machine_all_computes_u8_modulus
-  : U8.modulus = 100000000%b
+  : U8.modulus = 100000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u8_carry
@@ -172,13 +172,13 @@ Definition coding_machine_all_computes_u8_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u8_division
-  : forall (x : U8) (y : U8) (d : Bin),
+  : forall (x : U8) (y : U8) (d : Nat.Fast),
       U8.convert.into.b0 y = Bin0.Positive d
       -> Option.map U8.convert.into.b0 (x /. y)%u8 = Some (x /. d)%b0
   := U8.conversion.division.
 
 Definition coding_machine_all_delivers_u8_modulo
-  : forall (x : U8) (y : U8) (d : Bin),
+  : forall (x : U8) (y : U8) (d : Nat.Fast),
       U8.convert.into.b0 y = Bin0.Positive d
       -> Option.map U8.convert.into.b0 (x %. y)%u8 = Some (x %. d)%b0
   := U8.conversion.modulo.
@@ -287,7 +287,7 @@ Definition coding_machine_all_delivers_i8
   := I8.One.
 
 Definition coding_machine_all_computes_i8_modulus
-  : I8.modulus = 100000000%b
+  : I8.modulus = 100000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i8_addition
@@ -313,14 +313,14 @@ Definition coding_machine_all_computes_i8_convert_from_b_signed
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i8_division_positive
-  : forall (x : I8) (y : I8) (d : Bin),
+  : forall (x : I8) (y : I8) (d : Nat.Fast),
       I8.convert.into.b_signed y = SignedBin.Positive d -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (x /. d)%b_signed
   := I8.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i8_division_negative
-  : forall (x : I8) (y : I8) (d : Bin),
+  : forall (x : I8) (y : I8) (d : Nat.Fast),
       I8.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Bin.Unity)
+      -> ~ (I8.convert.into.b_signed x = (-10000000)%b_signed /\ d = Nat.Fast.Unity)
       -> Option.map I8.convert.into.b_signed (x /. y)%i8 = Some (SignedBin.negate (x /. d)%b_signed)
   := I8.conversion.division.negative.
 
@@ -331,7 +331,7 @@ Definition coding_machine_all_delivers_i8_retraction_nonnegative
   := I8.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i8_retraction_negative
-  : forall (p : Bin),
+  : forall (p : Nat.Fast),
       (p <= 10000000)%b0
       -> I8.convert.into.b_signed (I8.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := I8.conversion.retraction.negative.
@@ -1006,7 +1006,7 @@ Definition coding_machine_all_delivers_u16
   := U16.One.
 
 Definition coding_machine_all_computes_u16_modulus
-  : U16.modulus = 10000000000000000%b
+  : U16.modulus = 10000000000000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u16_carry
@@ -1080,13 +1080,13 @@ Definition coding_machine_all_computes_u16_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u16_division
-  : forall (x : U16) (y : U16) (d : Bin),
+  : forall (x : U16) (y : U16) (d : Nat.Fast),
       U16.convert.into.b0 y = Bin0.Positive d
       -> Option.map U16.convert.into.b0 (x /. y)%u16 = Some (x /. d)%b0
   := U16.conversion.division.
 
 Definition coding_machine_all_delivers_u16_modulo
-  : forall (x : U16) (y : U16) (d : Bin),
+  : forall (x : U16) (y : U16) (d : Nat.Fast),
       U16.convert.into.b0 y = Bin0.Positive d
       -> Option.map U16.convert.into.b0 (x %. y)%u16 = Some (x %. d)%b0
   := U16.conversion.modulo.
@@ -1171,7 +1171,7 @@ Definition coding_machine_all_delivers_i16
   := I16.One.
 
 Definition coding_machine_all_computes_i16_modulus
-  : I16.modulus = 10000000000000000%b
+  : I16.modulus = 10000000000000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i16_addition
@@ -1197,14 +1197,14 @@ Definition coding_machine_all_computes_i16_convert_from_b_signed
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i16_division_positive
-  : forall (x : I16) (y : I16) (d : Bin),
+  : forall (x : I16) (y : I16) (d : Nat.Fast),
       I16.convert.into.b_signed y = SignedBin.Positive d -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (x /. d)%b_signed
   := I16.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i16_division_negative
-  : forall (x : I16) (y : I16) (d : Bin),
+  : forall (x : I16) (y : I16) (d : Nat.Fast),
       I16.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Bin.Unity)
+      -> ~ (I16.convert.into.b_signed x = (-1000000000000000)%b_signed /\ d = Nat.Fast.Unity)
       -> Option.map I16.convert.into.b_signed (x /. y)%i16 = Some (SignedBin.negate (x /. d)%b_signed)
   := I16.conversion.division.negative.
 
@@ -1215,7 +1215,7 @@ Definition coding_machine_all_delivers_i16_retraction_nonnegative
   := I16.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i16_retraction_negative
-  : forall (p : Bin),
+  : forall (p : Nat.Fast),
       (p <= 1000000000000000)%b0
       -> I16.convert.into.b_signed (I16.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := I16.conversion.retraction.negative.
@@ -1384,7 +1384,7 @@ Definition coding_machine_all_delivers_u32
   := U32.One.
 
 Definition coding_machine_all_computes_u32_modulus
-  : U32.modulus = 100000000000000000000000000000000%b
+  : U32.modulus = 100000000000000000000000000000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u32_carry
@@ -1458,13 +1458,13 @@ Definition coding_machine_all_computes_u32_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u32_division
-  : forall (x : U32) (y : U32) (d : Bin),
+  : forall (x : U32) (y : U32) (d : Nat.Fast),
       U32.convert.into.b0 y = Bin0.Positive d
       -> Option.map U32.convert.into.b0 (x /. y)%u32 = Some (x /. d)%b0
   := U32.conversion.division.
 
 Definition coding_machine_all_delivers_u32_modulo
-  : forall (x : U32) (y : U32) (d : Bin),
+  : forall (x : U32) (y : U32) (d : Nat.Fast),
       U32.convert.into.b0 y = Bin0.Positive d
       -> Option.map U32.convert.into.b0 (x %. y)%u32 = Some (x %. d)%b0
   := U32.conversion.modulo.
@@ -1551,7 +1551,7 @@ Definition coding_machine_all_delivers_i32
   := I32.One.
 
 Definition coding_machine_all_computes_i32_modulus
-  : I32.modulus = 100000000000000000000000000000000%b
+  : I32.modulus = 100000000000000000000000000000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i32_addition
@@ -1577,14 +1577,14 @@ Definition coding_machine_all_computes_i32_convert_from_b_signed
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i32_division_positive
-  : forall (x : I32) (y : I32) (d : Bin),
+  : forall (x : I32) (y : I32) (d : Nat.Fast),
       I32.convert.into.b_signed y = SignedBin.Positive d -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (x /. d)%b_signed
   := I32.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i32_division_negative
-  : forall (x : I32) (y : I32) (d : Bin),
+  : forall (x : I32) (y : I32) (d : Nat.Fast),
       I32.convert.into.b_signed y = SignedBin.Negative d
-      -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Bin.Unity)
+      -> ~ (I32.convert.into.b_signed x = (-10000000000000000000000000000000)%b_signed /\ d = Nat.Fast.Unity)
       -> Option.map I32.convert.into.b_signed (x /. y)%i32 = Some (SignedBin.negate (x /. d)%b_signed)
   := I32.conversion.division.negative.
 
@@ -1595,7 +1595,7 @@ Definition coding_machine_all_delivers_i32_retraction_nonnegative
   := I32.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i32_retraction_negative
-  : forall (p : Bin),
+  : forall (p : Nat.Fast),
       (p <= 10000000000000000000000000000000)%b0
       -> I32.convert.into.b_signed (I32.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := I32.conversion.retraction.negative.
@@ -1757,7 +1757,7 @@ Definition coding_machine_all_delivers_u64
   := U64.One.
 
 Definition coding_machine_all_computes_u64_modulus
-  : U64.modulus = 10000000000000000000000000000000000000000000000000000000000000000%b
+  : U64.modulus = 10000000000000000000000000000000000000000000000000000000000000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u64_carry
@@ -1835,13 +1835,13 @@ Definition coding_machine_all_computes_u64_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u64_division
-  : forall (x : U64) (y : U64) (d : Bin),
+  : forall (x : U64) (y : U64) (d : Nat.Fast),
       U64.convert.into.b0 y = Bin0.Positive d
       -> Option.map U64.convert.into.b0 (x /. y)%u64 = Some (x /. d)%b0
   := U64.conversion.division.
 
 Definition coding_machine_all_delivers_u64_modulo
-  : forall (x : U64) (y : U64) (d : Bin),
+  : forall (x : U64) (y : U64) (d : Nat.Fast),
       U64.convert.into.b0 y = Bin0.Positive d
       -> Option.map U64.convert.into.b0 (x %. y)%u64 = Some (x %. d)%b0
   := U64.conversion.modulo.
@@ -1929,7 +1929,7 @@ Definition coding_machine_all_delivers_i64
   := I64.One.
 
 Definition coding_machine_all_computes_i64_modulus
-  : I64.modulus = 10000000000000000000000000000000000000000000000000000000000000000%b
+  : I64.modulus = 10000000000000000000000000000000000000000000000000000000000000000%nat_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i64_addition
@@ -1956,15 +1956,15 @@ Definition coding_machine_all_computes_i64_convert_from_b_signed
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i64_division_positive
-  : forall (x : I64) (y : I64) (d : Bin),
+  : forall (x : I64) (y : I64) (d : Nat.Fast),
       I64.convert.into.b_signed y = SignedBin.Positive d -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (x /. d)%b_signed
   := I64.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i64_division_negative
-  : forall (x : I64) (y : I64) (d : Bin),
+  : forall (x : I64) (y : I64) (d : Nat.Fast),
       I64.convert.into.b_signed y = SignedBin.Negative d
       -> ~ (I64.convert.into.b_signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
-            /\ d = Bin.Unity)
+            /\ d = Nat.Fast.Unity)
       -> Option.map I64.convert.into.b_signed (x /. y)%i64 = Some (SignedBin.negate (x /. d)%b_signed)
   := I64.conversion.division.negative.
 
@@ -1975,7 +1975,7 @@ Definition coding_machine_all_delivers_i64_retraction_nonnegative
   := I64.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i64_retraction_negative
-  : forall (p : Bin),
+  : forall (p : Nat.Fast),
       (p <= 1000000000000000000000000000000000000000000000000000000000000000)%b0
       -> I64.convert.into.b_signed (I64.convert.from.b_signed (SignedBin.Negative p)) = SignedBin.Negative p
   := I64.conversion.retraction.negative.

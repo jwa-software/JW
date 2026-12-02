@@ -785,7 +785,7 @@ Definition types_all_delivers_nat0_max_idempotent
   := Idempotent.idempotence.
 
 Definition types_all_delivers_bin_min_idempotent
-  : forall (p : Bin), Bin.min p p = p
+  : forall (p : Nat.Fast), Nat.Fast.min p p = p
   := Idempotent.idempotence.
 
 Definition types_all_delivers_bin0_max_idempotent
@@ -829,7 +829,7 @@ Definition types_all_computes_power_n0
   := Identity.reflexivity _.
 
 Definition types_all_computes_power_b
-  : Power.b Bin.mul 10%b_decimal 2%b_decimal = 1024%b_decimal
+  : Power.b Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_all_computes_power_b0
@@ -869,7 +869,7 @@ Definition types_all_delivers_power_n0_replication
   := Power.n0.replication.
 
 Definition types_all_delivers_power_b_conversion
-  : forall (x : Nat) (k : Bin), Power.b Nat.add k x = Power.n Nat.add (Bin.convert.into.nat k) x
+  : forall (x : Nat) (k : Nat.Fast), Power.b Nat.add k x = Power.n Nat.add (Nat.Fast.convert.into.nat k) x
   := Power.b.conversion.
 
 Definition types_all_delivers_power_b0_conversion
@@ -886,11 +886,11 @@ Definition types_all_delivers_power_n0_specialization
   := Power.n0.specialization.
 
 Definition types_all_delivers_power_b_specialization
-  : forall (m : Bin) (k : Bin), Power.b Bin.mul k m = Bin.power m k
+  : forall (m : Nat.Fast) (k : Nat.Fast), Power.b Nat.Fast.mul k m = Nat.Fast.power m k
   := Power.b.specialization.
 
 Definition types_all_delivers_power_b0_specialization
-  : forall (m : Bin0) (k : Bin0), Power.b0 Bin0.mul (Bin0.Positive Bin.Unity) k m = Bin0.power m k
+  : forall (m : Bin0) (k : Bin0), Power.b0 Bin0.mul (Bin0.Positive Nat.Fast.Unity) k m = Bin0.power m k
   := Power.b0.specialization.
 
 Definition types_all_delivers_power_n0_support
@@ -900,7 +900,7 @@ Definition types_all_delivers_power_n0_support
   := Power.n0.support.
 
 Definition types_all_delivers_power_b_idempotence
-  : forall (x : Bool) (k : Bin), Power.b Bool.or k x = x
+  : forall (x : Bool) (k : Nat.Fast), Power.b Bool.or k x = x
   := Power.b.idempotence.
 
 Definition types_all_delivers_power_b0_idempotence
@@ -910,7 +910,7 @@ Definition types_all_delivers_power_b0_idempotence
 Definition types_all_delivers_power_b0_support
   : forall (x : Bool) (a : Bin0),
       Power.b0 Bool.or false a x
-      = Power.b0 Bool.or false (Support.indicator Bin0.Zero (Bin0.Positive Bin.Unity) a) x
+      = Power.b0 Bool.or false (Support.indicator Bin0.Zero (Bin0.Positive Nat.Fast.Unity) a) x
   := Power.b0.support.
 
 Definition types_all_computes_support_test
@@ -1108,10 +1108,10 @@ Definition types_all_delivers_rational_tests
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_bin_tests
-  : forall (m : Bin) (n : Bin),
-      Bin.greater_than m n = Bin.less_than n m
-      /\ Bin.greater_than_or_equal_to m n = Bin.less_than_or_equal_to n m
-  := fun (m : Bin) (n : Bin) .
+  : forall (m : Nat.Fast) (n : Nat.Fast),
+      Nat.Fast.greater_than m n = Nat.Fast.less_than n m
+      /\ Nat.Fast.greater_than_or_equal_to m n = Nat.Fast.less_than_or_equal_to n m
+  := fun (m : Nat.Fast) (n : Nat.Fast) .
       conjoin (Ordered.order.strict.transposition m n), (Ordered.order.transposition m n).
 
 Definition types_all_delivers_bin0_tests
@@ -1268,9 +1268,9 @@ Definition types_all_delivers_rational_comparable
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_bin_comparable
-  : forall (a : Bin) (b : Bin),
+  : forall (a : Nat.Fast) (b : Nat.Fast),
       (Comparable.equal_to a b = true <-> a = b) /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (a : Bin) (b : Bin) .
+  := fun (a : Nat.Fast) (b : Nat.Fast) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_bin0_comparable

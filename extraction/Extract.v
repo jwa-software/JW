@@ -70,7 +70,6 @@ Extraction "JW.ml"
   JW.Types.Literal.DEC.Literal.DEC
   JW.Types.Literal.HEX.Literal.HEX
   JW.Types.Literal.Literal.Literal
-  JW.Types.Number.Binary.Bin.Bin
   JW.Types.Number.Binary.Bin0.Bin0
   JW.Types.Number.Binary.SignedBin.SignedBin
   JW.Coding.Machine.Bit.Bit
