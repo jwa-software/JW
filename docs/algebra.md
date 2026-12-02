@@ -5,11 +5,12 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Algebra
 
-`JW.Algebra` holds ten classes. Each one names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
+`JW.Algebra` holds twelve classes. Each one names the laws an operation obeys, so that a proof asks for a law by one name whatever the type:
 
 | Class | Holds | Adds the law |
 |:---|:---|:---|
-| `Semigroup op` | -- | `associativity` |
+| `Magma op` | -- | -- |
+| `Semigroup op` | `Magma op` | `associativity` |
 | `Monoid op e` | `Semigroup op` | `identity` |
 | `Group op e inv` | `Monoid op e` | `inverse` |
 | `Commutative op` | -- | `commutativity` |
@@ -18,20 +19,21 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Group.Abelian op e inv` | `Group op e inv` and `Commutative op` | -- |
 | `Cancellative op` | -- | `cancellativity` |
 | `Ring.Semi add zero mul one` | `Monoid.Abelian add zero` and `Monoid mul one` | `distributivity`, `annihilation` |
+| `Ring.Semi.Idempotent add zero mul one` | `Ring.Semi add zero mul one` and `Idempotent add` | -- |
 | `Ring add zero negate mul one` | `Group.Abelian add zero negate` and `Monoid mul one` | `distributivity` |
 
 - **A class is about an operation, not about a type.** `Monoid Nat0.add Nat0.Zero` and `Monoid Nat0.mul Nat.One` are two instances on the one type `Nat0`.
 - **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Monoid.identity`, `Group.inverse`.
 - **A class gives the laws of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Semigroup.associativity` are found without being asked for.
 
-`From JW Require Import Algebra.All` brings the ten classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
+`From JW Require Import Algebra.All` brings the twelve classes. An instance comes with the file of its type, `Nat0_add_monoid` with `Nat0`. The examples on this page are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
 
 ---
 
 ## Semigroup
 
 - **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
-- **The class.** `Semigroup op` has one field, `Semigroup.associativity`: `op (op x y) z = op x (op y z)`.
+- **The class.** `Semigroup op` has one law, `Semigroup.associativity`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, the class below it, which states no law: an `op : A -> A -> A` is closed on `A` by its type, so every operation is a magma, through the instance `Operation_magma`, and a `Semigroup` instance never gives that field by hand.
 - **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well.
 - **In a proof.** `Semigroup.associativity x y z` is that equation for the operation of the goal.
 - **Laws.** `Semigroup.reassociation w x y z` regroups four operands around the middle two: `op (op w x) (op y z) = op w (op (op x y) z)`.
@@ -125,6 +127,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **Laws.** `Ring.Semi.expansion w x y z` multiplies out a product of two sums: `mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))`, so `(1 + 2) * (3 + 4)` is `3 + 4 + 6 + 8`, which is `21`.
 - **Homomorphisms.** `Ring.Semi.Homomorphism add zero mul one add' zero' mul' one' f` says that `f` carries one semiring's operations to another's. Its two fields are `Ring.Semi.Homomorphism.additivity`, `(forall x y, f (add x y) = add' (f x) (f y)) /\ f zero = zero'`, and `Ring.Semi.Homomorphism.multiplicativity`, the same for `mul` and `one`. Like `Commutative`, it names the operations only, and it holds no `Ring.Semi` of either side. `Ring.Semi.Homomorphism.identity` makes `fun x . x` one, and `Ring.Semi.Homomorphism.composition` makes `fun x . g (f x)` one when `f` and `g` are. The library declares no instance of it: a homomorphism is stated where it is proved.
 - **Positive semirings.** `Ring.Semi.Positive add zero mul one` holds a `Ring.Semi add zero mul one` and adds two fields: `Ring.Semi.Positive.conicality`, `add x y = zero -> x = zero /\ y = zero`, and `Ring.Semi.Positive.integrality`, `mul x y = zero -> x = zero \/ y = zero`. A sum is `0` only when both terms are, a product only when a factor is. The instances are `Nat0_positive_semiring`, `Bin0_positive_semiring` and `Bool_or_and_positive_semiring`, each from two laws of its type, such as `Nat0.addition.conicality` and `Nat0.multiplication.integrality`. No ring is positive unless it is trivial, since `add x (negate x)` is `zero` for every `x`.
+- **Idempotent semirings.** `Ring.Semi.Idempotent add zero mul one` holds a `Ring.Semi add zero mul one` and an `Idempotent add`: `add x x = x`. `min` with `+`, `max` with `*`, and `||` with `&&` are such semirings; the instance is `Bool_or_and_idempotent_semiring`. No ring is one unless it is trivial: an inverse `y` of `x` under `add` gives `x = add x (add x y) = add x y = zero`.
 - **Support.** Whether a value is `zero` is in `Types.Derived.Support`, not here, since the answer is a `Bool`. The constants are arguments, and the test of equality comes from a `Comparable` instance:
   - `Support.test zero x` is `true` when `x` is not `zero`. `Support.test.reflection` and `Support.test.refutation` state it both ways. `Support.test.homomorphism`: in a positive semiring with `one <> zero`, `Support.test zero` is a `Ring.Semi.Homomorphism` into `Bool.or false Bool.and true`.
   - `Support.iverson zero one b` is `one` for `true` and `zero` for `false`. `Support.indicator zero one x` is `one` where `x` is not `zero` and `zero` where it is, and `Support.complement.indicator` the other way round: `Support.indicator 0 1 7` is `1`.

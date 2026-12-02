@@ -12,6 +12,17 @@ Definition algebra_all_delivers
       (_ : Semigroup op) (_ : Monoid op e) (_ : Commutative op) (_ : Monoid.Abelian op e)
       (_ : Cancellative op) (_ : ~ Falsum) . I.
 
+Definition algebra_all_delivers_magma
+  : forall (A : Type) (op : A -> A -> A), Magma op
+  := fun (A : Type) (op : A -> A -> A) . Operation_magma op.
+
+Definition algebra_all_delivers_idempotent_semiring
+  : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
+      Ring.Semi.Idempotent add zero mul one -> forall (x : A), add x x = x
+  := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
+      (_ : Ring.Semi.Idempotent add zero mul one) (x : A) .
+      Idempotent.idempotence x.
+
 Definition algebra_all_delivers_projections
   : forall (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) (x : A),
       op e x = x /\ op x e = x

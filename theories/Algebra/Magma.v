@@ -1,0 +1,26 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Core.All.
+
+Module Magma. (* Magma *)
+
+(* An operation on [A], the bottom of the hierarchy below [Semigroup]. The
+ * class states no law: [op] is closed on [A] by its type, so every
+ * operation is a magma.
+ *)
+Class T {A : Type} (op : A -> A -> A) : Prop := introduction {}.
+
+Abbreviation Magma := T.
+
+End Magma. (* Magma *)
+
+Abbreviation Magma := Magma.T.
+
+(* Every operation is a magma. [#[global]], so that every file that builds a
+ * [Semigroup] finds it and need not give the field by hand.
+ *)
+#[global] Instance Operation_magma
+  : forall {A : Type} (op : A -> A -> A), Magma op :=
+  fun (A : Type) (op : A -> A -> A) . @Magma.introduction A op.

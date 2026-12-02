@@ -527,3 +527,8 @@ Instance Bool_or_and_positive_semiring
   {| Ring.Semi.Positive.semiring    := Bool_or_and_semiring
    ; Ring.Semi.Positive.conicality  := Bool.disjunction.conicality
    ; Ring.Semi.Positive.integrality := Bool.conjunction.integrality |}.
+
+Instance Bool_or_and_idempotent_semiring
+  : Ring.Semi.Idempotent Bool.or false Bool.and true :=
+  {| Ring.Semi.Idempotent.semiring   := Bool_or_and_semiring
+   ; Ring.Semi.Idempotent.idempotent := Bool_or_idempotent |}.

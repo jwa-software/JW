@@ -3,6 +3,7 @@
  *)
 
 From JW Require Import Algebra.Group.
+From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Core.All.
 
@@ -138,6 +139,27 @@ Abbreviation Positive := T.
 End Positive. (* Ring.Semi.Positive *)
 
 Abbreviation Positive := Positive.T.
+
+Module Idempotent. (* Ring.Semi.Idempotent *)
+
+(* A semiring whose sum is idempotent, [add x x = x]: [min] and [+], [max]
+ * and [*], [or] and [and] on [Bool]. It is never a ring unless trivial: an
+ * inverse [y] of [x] under [add] gives [x = add x (add x y) = add x y = zero].
+ *)
+Class T {A : Type}
+        (add : A -> A -> A) (zero : A)
+        (mul : A -> A -> A) (one  : A)
+        : Prop :=
+  { semiring
+    :: Semi add zero mul one
+  ; idempotent
+    :: Idempotent add }.
+
+Abbreviation Idempotent := T.
+
+End Idempotent. (* Ring.Semi.Idempotent *)
+
+Abbreviation Idempotent := Idempotent.T.
 
 End Semi. (* Ring.Semi *)
 
@@ -343,6 +365,8 @@ Abbreviation Ring := Ring.T.
 #[export] Existing Instance Ring.Semi.abelian_monoid.
 #[export] Existing Instance Ring.Semi.monoid.
 #[export] Existing Instance Ring.Semi.Positive.semiring.
+#[export] Existing Instance Ring.Semi.Idempotent.semiring.
+#[export] Existing Instance Ring.Semi.Idempotent.idempotent.
 #[export] Existing Instance Ring.abelian_group.
 #[export] Existing Instance Ring.monoid.
 
