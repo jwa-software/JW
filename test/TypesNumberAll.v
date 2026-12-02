@@ -1096,12 +1096,12 @@ Definition types_number_all_delivers_bin0_well_founded
   := fun (n : Nat0.Fast) . WF.accessibility n.
 
 Definition types_number_all_delivers_bin0_narrowing_base_specification
-  : forall (n : Nat0.Fast) (p : Nat.Fast), Nat0.Fast.convert.into.b n = Some p <-> n = p
+  : forall (n : Nat0.Fast) (p : Nat.Fast), Nat0.Fast.convert.into.nat.fast n = Some p <-> n = p
   := Nat0.Fast.narrowing.base.specification.
 
 Definition types_number_all_delivers_bin0_narrowing_base_failure
   : forall (n : Nat0.Fast),
-      Nat0.Fast.convert.into.b n = None <-> n = Nat0.Fast.Zero
+      Nat0.Fast.convert.into.nat.fast n = None <-> n = Nat0.Fast.Zero
   := Nat0.Fast.narrowing.base.failure.
 
 Definition types_number_all_delivers_bin0_literal

@@ -264,11 +264,11 @@ Definition types_number_binary_all_delivers_difference_negation
   := Bin.Signed.difference.negation.
 
 Definition types_number_binary_all_delivers_narrowing_bin0_retraction
-  : forall (n : Nat0.Fast), Bin.Signed.convert.into.b0 n = Some n
+  : forall (n : Nat0.Fast), Bin.Signed.convert.into.nat0.fast n = Some n
   := Bin.Signed.narrowing.bin0.retraction.
 
 Definition types_number_binary_all_delivers_narrowing_bin0_specification
-  : forall (x : Bin.Signed) (n : Nat0.Fast), Bin.Signed.convert.into.b0 x = Some n <-> x = n
+  : forall (x : Bin.Signed) (n : Nat0.Fast), Bin.Signed.convert.into.nat0.fast x = Some n <-> x = n
   := Bin.Signed.narrowing.bin0.specification.
 
 Definition types_number_binary_all_delivers_addition_order_monotonicity
@@ -413,11 +413,11 @@ Definition types_number_binary_all_delivers_signed_bin_order_discreteness
 
 Definition types_number_binary_all_delivers_signed_bin_order_embedding_preservation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      (m < n)%nat0_fast <-> (Bin.Signed.convert.from.b0 m < Bin.Signed.convert.from.b0 n)%b_signed
+      (m < n)%nat0_fast <-> (Bin.Signed.convert.from.nat0.fast m < Bin.Signed.convert.from.nat0.fast n)%b_signed
   := Bin.Signed.order.embedding.preservation.
 
 Definition types_number_binary_all_delivers_signed_bin_order_embedding_nonnegativity
-  : forall (n : Nat0.Fast), (0 <= Bin.Signed.convert.from.b0 n)%b_signed
+  : forall (n : Nat0.Fast), (0 <= Bin.Signed.convert.from.nat0.fast n)%b_signed
   := Bin.Signed.order.embedding.nonnegativity.
 
 Definition types_number_binary_all_delivers_signed_bin_multiplication_left_negation

@@ -11,19 +11,19 @@ Definition coding_calendar_all_delivers_month
   := Month.January.
 
 Definition coding_calendar_all_delivers_month_conversion_bin_retraction
-  : forall (m : Month), Month.convert.from.b (Month.convert.into.b m) = Some m
+  : forall (m : Month), Month.convert.from.nat.fast (Month.convert.into.nat.fast m) = Some m
   := Month.conversion.bin.retraction.
 
 Definition coding_calendar_all_delivers_month_conversion_bin_specification
-  : forall (n : Nat.Fast) (m : Month), Month.convert.from.b n = Some m <-> Month.convert.into.b m = n
+  : forall (n : Nat.Fast) (m : Month), Month.convert.from.nat.fast n = Some m <-> Month.convert.into.nat.fast m = n
   := Month.conversion.bin.specification.
 
 Definition coding_calendar_all_delivers_month_conversion_bin0_retraction
-  : forall (m : Month), Month.convert.from.b0 (Month.convert.into.b0 m) = Some m
+  : forall (m : Month), Month.convert.from.nat0.fast (Month.convert.into.nat0.fast m) = Some m
   := Month.conversion.bin0.retraction.
 
 Definition coding_calendar_all_delivers_month_conversion_bin0_specification
-  : forall (k : Nat0.Fast) (m : Month), Month.convert.from.b0 k = Some m <-> Month.convert.into.b0 m = k
+  : forall (k : Nat0.Fast) (m : Month), Month.convert.from.nat0.fast k = Some m <-> Month.convert.into.nat0.fast m = k
   := Month.conversion.bin0.specification.
 
 Definition coding_calendar_all_delivers_month_succession_forward_inverse
@@ -39,27 +39,27 @@ Definition coding_calendar_all_delivers_month_ordered
   := _.
 
 Definition coding_calendar_all_computes_month_convert_into_b
-  : Month.convert.into.b Month.December = 12
+  : Month.convert.into.nat.fast Month.December = 12
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_convert_from_b
-  : Month.convert.from.b 9 = Some Month.September
+  : Month.convert.from.nat.fast 9 = Some Month.September
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_convert_from_b_refusal
-  : Month.convert.from.b 13 = None
+  : Month.convert.from.nat.fast 13 = None
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_convert_into_b0
-  : Month.convert.into.b0 Month.December = 11%nat0_fast_decimal
+  : Month.convert.into.nat0.fast Month.December = 11%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_convert_from_b0
-  : Month.convert.from.b0 0%nat0_fast_decimal = Some Month.January
+  : Month.convert.from.nat0.fast 0%nat0_fast_decimal = Some Month.January
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_convert_from_b0_refusal
-  : Month.convert.from.b0 12%nat0_fast_decimal = None
+  : Month.convert.from.nat0.fast 12%nat0_fast_decimal = None
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_month_next
@@ -79,19 +79,19 @@ Definition coding_calendar_all_delivers_weekday
   := Weekday.Monday.
 
 Definition coding_calendar_all_delivers_weekday_conversion_bin_retraction
-  : forall (w : Weekday), Weekday.convert.from.b (Weekday.convert.into.b w) = Some w
+  : forall (w : Weekday), Weekday.convert.from.nat.fast (Weekday.convert.into.nat.fast w) = Some w
   := Weekday.conversion.bin.retraction.
 
 Definition coding_calendar_all_delivers_weekday_conversion_bin_specification
-  : forall (n : Nat.Fast) (w : Weekday), Weekday.convert.from.b n = Some w <-> Weekday.convert.into.b w = n
+  : forall (n : Nat.Fast) (w : Weekday), Weekday.convert.from.nat.fast n = Some w <-> Weekday.convert.into.nat.fast w = n
   := Weekday.conversion.bin.specification.
 
 Definition coding_calendar_all_delivers_weekday_conversion_bin0_retraction
-  : forall (w : Weekday), Weekday.convert.from.b0 (Weekday.convert.into.b0 w) = Some w
+  : forall (w : Weekday), Weekday.convert.from.nat0.fast (Weekday.convert.into.nat0.fast w) = Some w
   := Weekday.conversion.bin0.retraction.
 
 Definition coding_calendar_all_delivers_weekday_conversion_bin0_specification
-  : forall (k : Nat0.Fast) (w : Weekday), Weekday.convert.from.b0 k = Some w <-> Weekday.convert.into.b0 w = k
+  : forall (k : Nat0.Fast) (w : Weekday), Weekday.convert.from.nat0.fast k = Some w <-> Weekday.convert.into.nat0.fast w = k
   := Weekday.conversion.bin0.specification.
 
 Definition coding_calendar_all_delivers_weekday_succession_forward_inverse
@@ -103,19 +103,19 @@ Definition coding_calendar_all_delivers_weekday_succession_backward_inverse
   := Weekday.succession.backward.inverse.
 
 Definition coding_calendar_all_computes_weekday_convert_into_b
-  : Weekday.convert.into.b Weekday.Sunday = 7
+  : Weekday.convert.into.nat.fast Weekday.Sunday = 7
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_weekday_convert_from_b_refusal
-  : Weekday.convert.from.b 8 = None
+  : Weekday.convert.from.nat.fast 8 = None
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_weekday_convert_into_b0
-  : Weekday.convert.into.b0 Weekday.Sunday = 6%nat0_fast_decimal
+  : Weekday.convert.into.nat0.fast Weekday.Sunday = 6%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_weekday_convert_from_b0_refusal
-  : Weekday.convert.from.b0 7%nat0_fast_decimal = None
+  : Weekday.convert.from.nat0.fast 7%nat0_fast_decimal = None
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_weekday_next
@@ -413,7 +413,7 @@ Definition coding_calendar_all_delivers_date_number_section
   := Date.number.section.
 
 Definition coding_calendar_all_delivers_date_weekday_totality
-  : forall (n : Nat0.Fast), ~ (Weekday.convert.from.b0 (Nat0.Fast.modulo n Weekday.days_in_week) = None)
+  : forall (n : Nat0.Fast), ~ (Weekday.convert.from.nat0.fast (Nat0.Fast.modulo n Weekday.days_in_week) = None)
   := Date.weekday.totality.
 
 Definition coding_calendar_all_delivers_date_weekday_succession
@@ -529,7 +529,7 @@ Definition coding_calendar_all_delivers_date_month_validity_clamping
   := Date.month.validity.clamping.
 
 Definition coding_calendar_all_delivers_date_month_totality
-  : forall (n : Nat0.Fast), ~ (Month.convert.from.b0 (n %. Month.months_in_year)%nat0_fast = None)
+  : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months_in_year)%nat0_fast = None)
   := Date.month.totality.
 
 Definition coding_calendar_all_delivers_date_first_month_specification
@@ -856,7 +856,7 @@ Definition coding_calendar_all_computes_date_convert_from_unix_day_refusal
 
 Definition coding_calendar_all_delivers_date_weekday_specification
   : forall (n : Nat0.Fast),
-      Weekday.convert.into.b0 (Date.weekday_of_day_number n) = (n %. Weekday.days_in_week)%nat0_fast
+      Weekday.convert.into.nat0.fast (Date.weekday_of_day_number n) = (n %. Weekday.days_in_week)%nat0_fast
   := Date.weekday.specification.
 
 Definition coding_calendar_all_delivers_date_number_boundedness
@@ -890,7 +890,7 @@ Definition coding_calendar_all_delivers_iso_week_date_january_succession
 Definition coding_calendar_all_delivers_iso_week_date_january_weekday
   : forall (y : Nat.Fast),
       (Date.day_number (IsoWeekDate.january_4th y) %. Weekday.days_in_week)%nat0_fast
-      = Weekday.convert.into.b0
+      = Weekday.convert.into.nat0.fast
           (Weekday.next (Weekday.next (Weekday.next
             (Date.weekday_of_day_number (Date.days_before_year y)))))
   := IsoWeekDate.january.weekday.
@@ -952,7 +952,7 @@ Definition coding_calendar_all_delivers_iso_week_date_week_boundedness
       let y :=
         Date.year
           (Date.convert.from.day_number
-            (k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday)%nat0_fast) in
+            (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
       (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
         /\ k < Date.day_number (IsoWeekDate.january_4th (y + 1)%nat_fast) /. Weekday.days_in_week)%nat0_fast
   := IsoWeekDate.week.boundedness.
@@ -961,8 +961,8 @@ Definition coding_calendar_all_delivers_iso_week_date_week_location
   : forall (y : Nat.Fast) (k : Nat0.Fast),
       (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
         -> k < Date.day_number (IsoWeekDate.january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
-        -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
-          /\ k * Weekday.days_in_week + Weekday.convert.into.b0 Weekday.Thursday
+        -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday
+          /\ k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday
             < Date.days_before_year (y + 1)%nat_fast)%nat0_fast
   := IsoWeekDate.week.location.
 

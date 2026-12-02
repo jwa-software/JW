@@ -88,9 +88,9 @@ Definition coding_machine_all_delivers_bit_carry
 
 Definition coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
-      (Bit.convert.into.b0 carry + Bit.convert.into.b0 a + Bit.convert.into.b0 b
-        = 10 * Bit.convert.into.b0 (pi_1 (Bit.add_with_carry carry a b))%prod
-          + Bit.convert.into.b0 (pi_2 (Bit.add_with_carry carry a b))%prod)%nat0_fast
+      (Bit.convert.into.nat0.fast carry + Bit.convert.into.nat0.fast a + Bit.convert.into.nat0.fast b
+        = 10 * Bit.convert.into.nat0.fast (pi_1 (Bit.add_with_carry carry a b))%prod
+          + Bit.convert.into.nat0.fast (pi_2 (Bit.add_with_carry carry a b))%prod)%nat0_fast
   := Bit.conversion.binary.carry.
 
 Definition coding_machine_all_delivers_u8
@@ -103,19 +103,19 @@ Definition coding_machine_all_computes_u8_modulus
 
 Definition coding_machine_all_delivers_u8_carry
   : forall (carry : Bit) (x : U8) (y : U8),
-      (Bit.convert.into.b0 carry + x + y
-        = U8.modulus * Bit.convert.into.b0 (pi_1 (U8.add_with_carry carry x y))%prod
+      (Bit.convert.into.nat0.fast carry + x + y
+        = U8.modulus * Bit.convert.into.nat0.fast (pi_1 (U8.add_with_carry carry x y))%prod
           + (pi_2 (U8.add_with_carry carry x y))%prod)%nat0_fast
   := U8.conversion.carry.
 
 Definition coding_machine_all_delivers_u8_addition
   : forall (x : U8) (y : U8),
-      (U8.convert.into.b0 (x + y)%u8 = (x + y) %. U8.modulus)%nat0_fast
+      (U8.convert.into.nat0.fast (x + y)%u8 = (x + y) %. U8.modulus)%nat0_fast
   := U8.conversion.addition.
 
 Definition coding_machine_all_delivers_u8_multiplication
   : forall (x : U8) (y : U8),
-      (U8.convert.into.b0 (x * y)%u8 = (x * y) %. U8.modulus)%nat0_fast
+      (U8.convert.into.nat0.fast (x * y)%u8 = (x * y) %. U8.modulus)%nat0_fast
   := U8.conversion.multiplication.
 
 Definition coding_machine_all_delivers_u8_negation
@@ -125,21 +125,21 @@ Definition coding_machine_all_delivers_u8_negation
 
 Definition coding_machine_all_delivers_u8_left_shift
   : forall (x : U8) (k : Nat0),
-      (U8.convert.into.b0 (U8.shift.left x k)
+      (U8.convert.into.nat0.fast (U8.shift.left x k)
         = Nat0.Fast.shift_left x k %. U8.modulus)%nat0_fast
   := U8.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u8_right_shift
   : forall (x : U8) (k : Nat0),
-      U8.convert.into.b0 (U8.shift.right x k) = Nat0.Fast.shift_right x k
+      U8.convert.into.nat0.fast (U8.shift.right x k) = Nat0.Fast.shift_right x k
   := U8.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u8_section
-  : forall (x : U8), U8.convert.from.b0 (U8.convert.into.b0 x) = x
+  : forall (x : U8), U8.convert.from.nat0.fast (U8.convert.into.nat0.fast x) = x
   := U8.conversion.section.
 
 Definition coding_machine_all_computes_u8_value
-  : U8.convert.into.b0 200%u8 = 11001000%nat0_fast
+  : U8.convert.into.nat0.fast 200%u8 = 11001000%nat0_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u8_convert_into_b_signed
@@ -173,14 +173,14 @@ Definition coding_machine_all_computes_u8_comparison
 
 Definition coding_machine_all_delivers_u8_division
   : forall (x : U8) (y : U8) (d : Nat.Fast),
-      U8.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U8.convert.into.b0 (x /. y)%u8 = Some (x /. d)%nat0_fast
+      U8.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U8.convert.into.nat0.fast (x /. y)%u8 = Some (x /. d)%nat0_fast
   := U8.conversion.division.
 
 Definition coding_machine_all_delivers_u8_modulo
   : forall (x : U8) (y : U8) (d : Nat.Fast),
-      U8.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U8.convert.into.b0 (x %. y)%u8 = Some (x %. d)%nat0_fast
+      U8.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U8.convert.into.nat0.fast (x %. y)%u8 = Some (x %. d)%nat0_fast
   := U8.conversion.modulo.
 
 Definition coding_machine_all_delivers_u8_signed_bin_section
@@ -261,7 +261,7 @@ Definition coding_machine_all_delivers_u8_byte_section
 
 Theorem coding_machine_all_delivers_coercion_u8_to_bin0
   : forall (x : U8),
-      Nat0.Fast.add x x = Nat0.Fast.add (U8.convert.into.b0 x) (U8.convert.into.b0 x).
+      Nat0.Fast.add x x = Nat0.Fast.add (U8.convert.into.nat0.fast x) (U8.convert.into.nat0.fast x).
 Proof.
   intro x.
   quod idem est.
@@ -301,7 +301,7 @@ Definition coding_machine_all_delivers_i8_section
   := I8.conversion.section.
 
 Definition coding_machine_all_delivers_i8_reinterpretation_section
-  : forall (x : I8), I8.convert.from.b0 (I8.unsigned_value x) = x
+  : forall (x : I8), I8.convert.from.nat0.fast (I8.unsigned_value x) = x
   := I8.reinterpretation.section.
 
 Definition coding_machine_all_computes_i8_value
@@ -327,7 +327,7 @@ Definition coding_machine_all_delivers_i8_division_negative
 Definition coding_machine_all_delivers_i8_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000)%nat0_fast
-      -> I8.convert.into.b_signed (I8.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
+      -> I8.convert.into.b_signed (I8.convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n
   := I8.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i8_retraction_negative
@@ -574,7 +574,7 @@ Definition coding_machine_all_computes_u8_subtraction_below_zero
 
 Definition coding_machine_all_delivers_u8_bound_range
   : forall (x : U8),
-      (U8.convert.into.b0 x <= U8.convert.into.b0 U8.Max)%nat0_fast
+      (U8.convert.into.nat0.fast x <= U8.convert.into.nat0.fast U8.Max)%nat0_fast
   := U8.bound.range.
 
 Definition coding_machine_all_delivers_u8_bound_lower
@@ -588,15 +588,15 @@ Definition coding_machine_all_delivers_u8_bound_upper
 Definition coding_machine_all_delivers_u8_overflow_addition_specification
   : forall (x : U8) (y : U8),
       (pi_1 (U8.add_with_carry 0 x y))%prod = 0%bit
-      <-> (U8.convert.into.b0 x + U8.convert.into.b0 y
+      <-> (U8.convert.into.nat0.fast x + U8.convert.into.nat0.fast y
           < Nat0.Fast.Positive U8.modulus)%nat0_fast
   := U8.overflow.addition.specification.
 
 Definition coding_machine_all_delivers_u8_overflow_addition_exactness
   : forall (x : U8) (y : U8),
       (pi_1 (U8.add_with_carry 0 x y))%prod = 0%bit
-      -> (U8.convert.into.b0 (x + y)%u8
-          = U8.convert.into.b0 x + U8.convert.into.b0 y)%nat0_fast
+      -> (U8.convert.into.nat0.fast (x + y)%u8
+          = U8.convert.into.nat0.fast x + U8.convert.into.nat0.fast y)%nat0_fast
   := U8.overflow.addition.exactness.
 
 Definition coding_machine_all_delivers_u8_overflow_addition_monotonicity
@@ -614,14 +614,14 @@ Definition coding_machine_all_delivers_u8_overflow_subtraction_specification
 Definition coding_machine_all_delivers_u8_overflow_subtraction_exactness
   : forall (x : U8) (y : U8),
       (pi_1 (U8.sub_with_borrow 0 x y))%prod = 0%bit
-      -> (U8.convert.into.b0 y + U8.convert.into.b0 (x - y)%u8
-          = U8.convert.into.b0 x)%nat0_fast
+      -> (U8.convert.into.nat0.fast y + U8.convert.into.nat0.fast (x - y)%u8
+          = U8.convert.into.nat0.fast x)%nat0_fast
   := U8.overflow.subtraction.exactness.
 
 Definition coding_machine_all_delivers_u8_increment_exactness
   : forall (x : U8),
       ~ (x = U8.Max)
-      -> (U8.convert.into.b0 (x + U8.One)%u8 = U8.convert.into.b0 x + 1)%nat0_fast
+      -> (U8.convert.into.nat0.fast (x + U8.One)%u8 = U8.convert.into.nat0.fast x + 1)%nat0_fast
   := U8.increment.exactness.
 
 Definition coding_machine_all_delivers_u8_increment_extensivity
@@ -639,7 +639,7 @@ Definition coding_machine_all_delivers_u8_increment_sufficiency
 Definition coding_machine_all_delivers_u8_decrement_exactness
   : forall (x : U8),
       ~ (x = U8.Zero)
-      -> (U8.convert.into.b0 (x - U8.One)%u8 + 1 = U8.convert.into.b0 x)%nat0_fast
+      -> (U8.convert.into.nat0.fast (x - U8.One)%u8 + 1 = U8.convert.into.nat0.fast x)%nat0_fast
   := U8.decrement.exactness.
 
 Definition coding_machine_all_delivers_u8_decrement_extensivity
@@ -649,8 +649,8 @@ Definition coding_machine_all_delivers_u8_decrement_extensivity
 Theorem coding_machine_all_delivers_u8_increment_exactness_rewriting
   : forall (x : U8),
       ~ (x = U8.Max)
-      -> (U8.convert.into.b0 (x + U8.One)%u8 + 0
-          = U8.convert.into.b0 x + 1 + 0)%nat0_fast.
+      -> (U8.convert.into.nat0.fast (x + U8.One)%u8 + 0
+          = U8.convert.into.nat0.fast x + 1 + 0)%nat0_fast.
 Proof.
   intros x h.
   leibniz (U8.increment.exactness &x &h) in |- *.
@@ -696,15 +696,15 @@ Definition coding_machine_all_computes_u64_addition_past_maximum
 Definition coding_machine_all_delivers_u64_overflow_addition_specification
   : forall (x : U64) (y : U64),
       (pi_1 (U64.add_with_carry 0 x y))%prod = 0%bit
-      <-> (U64.convert.into.b0 x + U64.convert.into.b0 y
+      <-> (U64.convert.into.nat0.fast x + U64.convert.into.nat0.fast y
           < Nat0.Fast.Positive U64.modulus)%nat0_fast
   := U64.overflow.addition.specification.
 
 Definition coding_machine_all_delivers_u64_decrement_exactness
   : forall (x : U64),
       ~ (x = U64.Zero)
-      -> (U64.convert.into.b0 (x - U64.One)%u64 + 1
-          = U64.convert.into.b0 x)%nat0_fast
+      -> (U64.convert.into.nat0.fast (x - U64.One)%u64 + 1
+          = U64.convert.into.nat0.fast x)%nat0_fast
   := U64.decrement.exactness.
 
 Definition coding_machine_all_computes_u8_multiplication_past_maximum
@@ -718,15 +718,15 @@ Definition coding_machine_all_computes_u8_multiplication_to_maximum
 Definition coding_machine_all_delivers_u8_overflow_multiplication_specification
   : forall (x : U8) (y : U8),
       (pi_1 (U8.mul_with_overflow x y))%prod = 0%bit
-      <-> (U8.convert.into.b0 x * U8.convert.into.b0 y
+      <-> (U8.convert.into.nat0.fast x * U8.convert.into.nat0.fast y
           < Nat0.Fast.Positive U8.modulus)%nat0_fast
   := U8.overflow.multiplication.specification.
 
 Definition coding_machine_all_delivers_u8_overflow_multiplication_exactness
   : forall (x : U8) (y : U8),
       (pi_1 (U8.mul_with_overflow x y))%prod = 0%bit
-      -> (U8.convert.into.b0 (x * y)%u8
-          = U8.convert.into.b0 x * U8.convert.into.b0 y)%nat0_fast
+      -> (U8.convert.into.nat0.fast (x * y)%u8
+          = U8.convert.into.nat0.fast x * U8.convert.into.nat0.fast y)%nat0_fast
   := U8.overflow.multiplication.exactness.
 
 Definition coding_machine_all_delivers_u8_overflow_multiplication_monotonicity
@@ -739,8 +739,8 @@ Definition coding_machine_all_delivers_u8_overflow_multiplication_monotonicity
 Definition coding_machine_all_delivers_u64_overflow_multiplication_exactness
   : forall (x : U64) (y : U64),
       (pi_1 (U64.mul_with_overflow x y))%prod = 0%bit
-      -> (U64.convert.into.b0 (x * y)%u64
-          = U64.convert.into.b0 x * U64.convert.into.b0 y)%nat0_fast
+      -> (U64.convert.into.nat0.fast (x * y)%u64
+          = U64.convert.into.nat0.fast x * U64.convert.into.nat0.fast y)%nat0_fast
   := U64.overflow.multiplication.exactness.
 
 Definition coding_machine_all_computes_i8_multiplication_past_maximum
@@ -1011,19 +1011,19 @@ Definition coding_machine_all_computes_u16_modulus
 
 Definition coding_machine_all_delivers_u16_carry
   : forall (carry : Bit) (x : U16) (y : U16),
-      (Bit.convert.into.b0 carry + x + y
-        = U16.modulus * Bit.convert.into.b0 (pi_1 (U16.add_with_carry carry x y))%prod
+      (Bit.convert.into.nat0.fast carry + x + y
+        = U16.modulus * Bit.convert.into.nat0.fast (pi_1 (U16.add_with_carry carry x y))%prod
           + (pi_2 (U16.add_with_carry carry x y))%prod)%nat0_fast
   := U16.conversion.carry.
 
 Definition coding_machine_all_delivers_u16_addition
   : forall (x : U16) (y : U16),
-      (U16.convert.into.b0 (x + y)%u16 = (x + y) %. U16.modulus)%nat0_fast
+      (U16.convert.into.nat0.fast (x + y)%u16 = (x + y) %. U16.modulus)%nat0_fast
   := U16.conversion.addition.
 
 Definition coding_machine_all_delivers_u16_multiplication
   : forall (x : U16) (y : U16),
-      (U16.convert.into.b0 (x * y)%u16 = (x * y) %. U16.modulus)%nat0_fast
+      (U16.convert.into.nat0.fast (x * y)%u16 = (x * y) %. U16.modulus)%nat0_fast
   := U16.conversion.multiplication.
 
 Definition coding_machine_all_delivers_u16_negation
@@ -1033,21 +1033,21 @@ Definition coding_machine_all_delivers_u16_negation
 
 Definition coding_machine_all_delivers_u16_left_shift
   : forall (x : U16) (k : Nat0),
-      (U16.convert.into.b0 (U16.shift.left x k)
+      (U16.convert.into.nat0.fast (U16.shift.left x k)
         = Nat0.Fast.shift_left x k %. U16.modulus)%nat0_fast
   := U16.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u16_right_shift
   : forall (x : U16) (k : Nat0),
-      U16.convert.into.b0 (U16.shift.right x k) = Nat0.Fast.shift_right x k
+      U16.convert.into.nat0.fast (U16.shift.right x k) = Nat0.Fast.shift_right x k
   := U16.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u16_section
-  : forall (x : U16), U16.convert.from.b0 (U16.convert.into.b0 x) = x
+  : forall (x : U16), U16.convert.from.nat0.fast (U16.convert.into.nat0.fast x) = x
   := U16.conversion.section.
 
 Definition coding_machine_all_computes_u16_value
-  : U16.convert.into.b0 50000%u16 = 1100001101010000%nat0_fast
+  : U16.convert.into.nat0.fast 50000%u16 = 1100001101010000%nat0_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u16_convert_into_b_signed
@@ -1060,7 +1060,7 @@ Definition coding_machine_all_delivers_u16_distributivity
   := U16.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_computes_u16_reduction
-  : U16.convert.from.b0 10001000101110000%nat0_fast = 4464%u16
+  : U16.convert.from.nat0.fast 10001000101110000%nat0_fast = 4464%u16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u16_multiplication
@@ -1081,14 +1081,14 @@ Definition coding_machine_all_computes_u16_comparison
 
 Definition coding_machine_all_delivers_u16_division
   : forall (x : U16) (y : U16) (d : Nat.Fast),
-      U16.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U16.convert.into.b0 (x /. y)%u16 = Some (x /. d)%nat0_fast
+      U16.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U16.convert.into.nat0.fast (x /. y)%u16 = Some (x /. d)%nat0_fast
   := U16.conversion.division.
 
 Definition coding_machine_all_delivers_u16_modulo
   : forall (x : U16) (y : U16) (d : Nat.Fast),
-      U16.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U16.convert.into.b0 (x %. y)%u16 = Some (x %. d)%nat0_fast
+      U16.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U16.convert.into.nat0.fast (x %. y)%u16 = Some (x %. d)%nat0_fast
   := U16.conversion.modulo.
 
 Definition coding_machine_all_delivers_u16_signed_bin_section
@@ -1145,7 +1145,7 @@ Definition coding_machine_all_delivers_u16_w16_section
 
 Theorem coding_machine_all_delivers_coercion_u16_to_bin0
   : forall (x : U16),
-      Nat0.Fast.add x x = Nat0.Fast.add (U16.convert.into.b0 x) (U16.convert.into.b0 x).
+      Nat0.Fast.add x x = Nat0.Fast.add (U16.convert.into.nat0.fast x) (U16.convert.into.nat0.fast x).
 Proof.
   intro x.
   quod idem est.
@@ -1185,7 +1185,7 @@ Definition coding_machine_all_delivers_i16_section
   := I16.conversion.section.
 
 Definition coding_machine_all_delivers_i16_reinterpretation_section
-  : forall (x : I16), I16.convert.from.b0 (I16.unsigned_value x) = x
+  : forall (x : I16), I16.convert.from.nat0.fast (I16.unsigned_value x) = x
   := I16.reinterpretation.section.
 
 Definition coding_machine_all_computes_i16_value
@@ -1211,7 +1211,7 @@ Definition coding_machine_all_delivers_i16_division_negative
 Definition coding_machine_all_delivers_i16_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000)%nat0_fast
-      -> I16.convert.into.b_signed (I16.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
+      -> I16.convert.into.b_signed (I16.convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n
   := I16.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i16_retraction_negative
@@ -1389,19 +1389,19 @@ Definition coding_machine_all_computes_u32_modulus
 
 Definition coding_machine_all_delivers_u32_carry
   : forall (carry : Bit) (x : U32) (y : U32),
-      (Bit.convert.into.b0 carry + x + y
-        = U32.modulus * Bit.convert.into.b0 (pi_1 (U32.add_with_carry carry x y))%prod
+      (Bit.convert.into.nat0.fast carry + x + y
+        = U32.modulus * Bit.convert.into.nat0.fast (pi_1 (U32.add_with_carry carry x y))%prod
           + (pi_2 (U32.add_with_carry carry x y))%prod)%nat0_fast
   := U32.conversion.carry.
 
 Definition coding_machine_all_delivers_u32_addition
   : forall (x : U32) (y : U32),
-      (U32.convert.into.b0 (x + y)%u32 = (x + y) %. U32.modulus)%nat0_fast
+      (U32.convert.into.nat0.fast (x + y)%u32 = (x + y) %. U32.modulus)%nat0_fast
   := U32.conversion.addition.
 
 Definition coding_machine_all_delivers_u32_multiplication
   : forall (x : U32) (y : U32),
-      (U32.convert.into.b0 (x * y)%u32 = (x * y) %. U32.modulus)%nat0_fast
+      (U32.convert.into.nat0.fast (x * y)%u32 = (x * y) %. U32.modulus)%nat0_fast
   := U32.conversion.multiplication.
 
 Definition coding_machine_all_delivers_u32_negation
@@ -1411,21 +1411,21 @@ Definition coding_machine_all_delivers_u32_negation
 
 Definition coding_machine_all_delivers_u32_left_shift
   : forall (x : U32) (k : Nat0),
-      (U32.convert.into.b0 (U32.shift.left x k)
+      (U32.convert.into.nat0.fast (U32.shift.left x k)
         = Nat0.Fast.shift_left x k %. U32.modulus)%nat0_fast
   := U32.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u32_right_shift
   : forall (x : U32) (k : Nat0),
-      U32.convert.into.b0 (U32.shift.right x k) = Nat0.Fast.shift_right x k
+      U32.convert.into.nat0.fast (U32.shift.right x k) = Nat0.Fast.shift_right x k
   := U32.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u32_section
-  : forall (x : U32), U32.convert.from.b0 (U32.convert.into.b0 x) = x
+  : forall (x : U32), U32.convert.from.nat0.fast (U32.convert.into.nat0.fast x) = x
   := U32.conversion.section.
 
 Definition coding_machine_all_computes_u32_value
-  : U32.convert.into.b0 3000000000%u32 = 10110010110100000101111000000000%nat0_fast
+  : U32.convert.into.nat0.fast 3000000000%u32 = 10110010110100000101111000000000%nat0_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u32_convert_into_b_signed
@@ -1438,7 +1438,7 @@ Definition coding_machine_all_delivers_u32_distributivity
   := U32.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_computes_u32_reduction
-  : U32.convert.from.b0 100000000000000000001000101110000%nat0_fast = 4464%u32
+  : U32.convert.from.nat0.fast 100000000000000000001000101110000%nat0_fast = 4464%u32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u32_multiplication
@@ -1459,14 +1459,14 @@ Definition coding_machine_all_computes_u32_comparison
 
 Definition coding_machine_all_delivers_u32_division
   : forall (x : U32) (y : U32) (d : Nat.Fast),
-      U32.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U32.convert.into.b0 (x /. y)%u32 = Some (x /. d)%nat0_fast
+      U32.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U32.convert.into.nat0.fast (x /. y)%u32 = Some (x /. d)%nat0_fast
   := U32.conversion.division.
 
 Definition coding_machine_all_delivers_u32_modulo
   : forall (x : U32) (y : U32) (d : Nat.Fast),
-      U32.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U32.convert.into.b0 (x %. y)%u32 = Some (x %. d)%nat0_fast
+      U32.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U32.convert.into.nat0.fast (x %. y)%u32 = Some (x %. d)%nat0_fast
   := U32.conversion.modulo.
 
 Definition coding_machine_all_delivers_u32_signed_bin_section
@@ -1525,7 +1525,7 @@ Definition coding_machine_all_delivers_u32_w32_section
 
 Theorem coding_machine_all_delivers_coercion_u32_to_bin0
   : forall (x : U32),
-      Nat0.Fast.add x x = Nat0.Fast.add (U32.convert.into.b0 x) (U32.convert.into.b0 x).
+      Nat0.Fast.add x x = Nat0.Fast.add (U32.convert.into.nat0.fast x) (U32.convert.into.nat0.fast x).
 Proof.
   intro x.
   quod idem est.
@@ -1565,7 +1565,7 @@ Definition coding_machine_all_delivers_i32_section
   := I32.conversion.section.
 
 Definition coding_machine_all_delivers_i32_reinterpretation_section
-  : forall (x : I32), I32.convert.from.b0 (I32.unsigned_value x) = x
+  : forall (x : I32), I32.convert.from.nat0.fast (I32.unsigned_value x) = x
   := I32.reinterpretation.section.
 
 Definition coding_machine_all_computes_i32_value
@@ -1591,7 +1591,7 @@ Definition coding_machine_all_delivers_i32_division_negative
 Definition coding_machine_all_delivers_i32_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000000000000000000000000000)%nat0_fast
-      -> I32.convert.into.b_signed (I32.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
+      -> I32.convert.into.b_signed (I32.convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n
   := I32.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i32_retraction_negative
@@ -1762,19 +1762,19 @@ Definition coding_machine_all_computes_u64_modulus
 
 Definition coding_machine_all_delivers_u64_carry
   : forall (carry : Bit) (x : U64) (y : U64),
-      (Bit.convert.into.b0 carry + x + y
-        = U64.modulus * Bit.convert.into.b0 (pi_1 (U64.add_with_carry carry x y))%prod
+      (Bit.convert.into.nat0.fast carry + x + y
+        = U64.modulus * Bit.convert.into.nat0.fast (pi_1 (U64.add_with_carry carry x y))%prod
           + (pi_2 (U64.add_with_carry carry x y))%prod)%nat0_fast
   := U64.conversion.carry.
 
 Definition coding_machine_all_delivers_u64_addition
   : forall (x : U64) (y : U64),
-      (U64.convert.into.b0 (x + y)%u64 = (x + y) %. U64.modulus)%nat0_fast
+      (U64.convert.into.nat0.fast (x + y)%u64 = (x + y) %. U64.modulus)%nat0_fast
   := U64.conversion.addition.
 
 Definition coding_machine_all_delivers_u64_multiplication
   : forall (x : U64) (y : U64),
-      (U64.convert.into.b0 (x * y)%u64 = (x * y) %. U64.modulus)%nat0_fast
+      (U64.convert.into.nat0.fast (x * y)%u64 = (x * y) %. U64.modulus)%nat0_fast
   := U64.conversion.multiplication.
 
 Definition coding_machine_all_delivers_u64_negation
@@ -1784,21 +1784,21 @@ Definition coding_machine_all_delivers_u64_negation
 
 Definition coding_machine_all_delivers_u64_left_shift
   : forall (x : U64) (k : Nat0),
-      (U64.convert.into.b0 (U64.shift.left x k)
+      (U64.convert.into.nat0.fast (U64.shift.left x k)
         = Nat0.Fast.shift_left x k %. U64.modulus)%nat0_fast
   := U64.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u64_right_shift
   : forall (x : U64) (k : Nat0),
-      U64.convert.into.b0 (U64.shift.right x k) = Nat0.Fast.shift_right x k
+      U64.convert.into.nat0.fast (U64.shift.right x k) = Nat0.Fast.shift_right x k
   := U64.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u64_section
-  : forall (x : U64), U64.convert.from.b0 (U64.convert.into.b0 x) = x
+  : forall (x : U64), U64.convert.from.nat0.fast (U64.convert.into.nat0.fast x) = x
   := U64.conversion.section.
 
 Definition coding_machine_all_computes_u64_value
-  : U64.convert.into.b0 10000000000000000000%u64
+  : U64.convert.into.nat0.fast 10000000000000000000%u64
     = 1000101011000111001000110000010010001001111010000000000000000000%nat0_fast
   := Identity.reflexivity _.
 
@@ -1813,7 +1813,7 @@ Definition coding_machine_all_delivers_u64_distributivity
   := U64.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_computes_u64_reduction
-  : U64.convert.from.b0
+  : U64.convert.from.nat0.fast
       10000000000000000000000000000000000000000000000000001000101110000%nat0_fast
     = 4464%u64
   := Identity.reflexivity _.
@@ -1836,14 +1836,14 @@ Definition coding_machine_all_computes_u64_comparison
 
 Definition coding_machine_all_delivers_u64_division
   : forall (x : U64) (y : U64) (d : Nat.Fast),
-      U64.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U64.convert.into.b0 (x /. y)%u64 = Some (x /. d)%nat0_fast
+      U64.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U64.convert.into.nat0.fast (x /. y)%u64 = Some (x /. d)%nat0_fast
   := U64.conversion.division.
 
 Definition coding_machine_all_delivers_u64_modulo
   : forall (x : U64) (y : U64) (d : Nat.Fast),
-      U64.convert.into.b0 y = Nat0.Fast.Positive d
-      -> Option.map U64.convert.into.b0 (x %. y)%u64 = Some (x %. d)%nat0_fast
+      U64.convert.into.nat0.fast y = Nat0.Fast.Positive d
+      -> Option.map U64.convert.into.nat0.fast (x %. y)%u64 = Some (x %. d)%nat0_fast
   := U64.conversion.modulo.
 
 Definition coding_machine_all_delivers_u64_signed_bin_section
@@ -1903,7 +1903,7 @@ Definition coding_machine_all_delivers_u64_w64_section
 
 Theorem coding_machine_all_delivers_coercion_u64_to_bin0
   : forall (x : U64),
-      Nat0.Fast.add x x = Nat0.Fast.add (U64.convert.into.b0 x) (U64.convert.into.b0 x).
+      Nat0.Fast.add x x = Nat0.Fast.add (U64.convert.into.nat0.fast x) (U64.convert.into.nat0.fast x).
 Proof.
   intro x.
   quod idem est.
@@ -1943,7 +1943,7 @@ Definition coding_machine_all_delivers_i64_section
   := I64.conversion.section.
 
 Definition coding_machine_all_delivers_i64_reinterpretation_section
-  : forall (x : I64), I64.convert.from.b0 (I64.unsigned_value x) = x
+  : forall (x : I64), I64.convert.from.nat0.fast (I64.unsigned_value x) = x
   := I64.reinterpretation.section.
 
 Definition coding_machine_all_computes_i64_value
@@ -1971,7 +1971,7 @@ Definition coding_machine_all_delivers_i64_division_negative
 Definition coding_machine_all_delivers_i64_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
-      -> I64.convert.into.b_signed (I64.convert.from.b_signed (Bin.Signed.convert.from.b0 n)) = Bin.Signed.convert.from.b0 n
+      -> I64.convert.into.b_signed (I64.convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n
   := I64.conversion.retraction.nonnegative.
 
 Definition coding_machine_all_delivers_i64_retraction_negative

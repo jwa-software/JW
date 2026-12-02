@@ -829,11 +829,11 @@ Definition types_all_computes_power_n0
   := Identity.reflexivity _.
 
 Definition types_all_computes_power_b
-  : Power.b Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
+  : Power.n.fast Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_all_computes_power_b0
-  : Power.b0 Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
+  : Power.n0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_all_delivers_power_n0_exponent_addition
@@ -869,13 +869,13 @@ Definition types_all_delivers_power_n0_replication
   := Power.n0.replication.
 
 Definition types_all_delivers_power_b_conversion
-  : forall (x : Nat) (k : Nat.Fast), Power.b Nat.add k x = Power.n Nat.add (Nat.Fast.convert.into.nat k) x
-  := Power.b.conversion.
+  : forall (x : Nat) (k : Nat.Fast), Power.n.fast Nat.add k x = Power.n Nat.add (Nat.Fast.convert.into.nat k) x
+  := Power.n.fast.conversion.
 
 Definition types_all_delivers_power_b0_conversion
   : forall (x : Nat0) (k : Nat0.Fast),
-      Power.b0 Nat0.add Nat0.Zero k x = Power.n0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
-  := Power.b0.conversion.
+      Power.n0.fast Nat0.add Nat0.Zero k x = Power.n0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
+  := Power.n0.fast.conversion.
 
 Definition types_all_delivers_power_n_specialization
   : forall (m : Nat) (k : Nat), Power.n Nat.mul k m = Nat.power m k
@@ -886,12 +886,12 @@ Definition types_all_delivers_power_n0_specialization
   := Power.n0.specialization.
 
 Definition types_all_delivers_power_b_specialization
-  : forall (m : Nat.Fast) (k : Nat.Fast), Power.b Nat.Fast.mul k m = Nat.Fast.power m k
-  := Power.b.specialization.
+  : forall (m : Nat.Fast) (k : Nat.Fast), Power.n.fast Nat.Fast.mul k m = Nat.Fast.power m k
+  := Power.n.fast.specialization.
 
 Definition types_all_delivers_power_b0_specialization
-  : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.b0 Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
-  := Power.b0.specialization.
+  : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.n0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
+  := Power.n0.fast.specialization.
 
 Definition types_all_delivers_power_n0_support
   : forall (x : Bool) (a : Nat0),
@@ -900,18 +900,18 @@ Definition types_all_delivers_power_n0_support
   := Power.n0.support.
 
 Definition types_all_delivers_power_b_idempotence
-  : forall (x : Bool) (k : Nat.Fast), Power.b Bool.or k x = x
-  := Power.b.idempotence.
+  : forall (x : Bool) (k : Nat.Fast), Power.n.fast Bool.or k x = x
+  := Power.n.fast.idempotence.
 
 Definition types_all_delivers_power_b0_idempotence
-  : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.b0 Bool.or false a x = x
-  := Power.b0.idempotence.
+  : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.n0.fast Bool.or false a x = x
+  := Power.n0.fast.idempotence.
 
 Definition types_all_delivers_power_b0_support
   : forall (x : Bool) (a : Nat0.Fast),
-      Power.b0 Bool.or false a x
-      = Power.b0 Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
-  := Power.b0.support.
+      Power.n0.fast Bool.or false a x
+      = Power.n0.fast Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
+  := Power.n0.fast.support.
 
 Definition types_all_computes_support_test
   : Support.test Nat0.Zero 7%n0 = true

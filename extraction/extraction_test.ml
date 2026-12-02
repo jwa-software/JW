@@ -60,7 +60,10 @@ let i8_flagged (flag, x) =
 let i8 k = I8.Coq_convert.Coq_from.b_signed (signed_bin k)
 
 (* A carry or borrow and a [U8] result, as OCaml integers. *)
-let u8_flagged (flag, x) = flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.b0 x)
+let u8_flagged (flag, x) =
+  flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.Coq_nat0.fast x)
+;;
+
 let u8 k = U8.Coq_convert.Coq_from.b_signed (signed_bin k)
 
 (* [2^n - 1] and [2^n] as [Nat.Fast] values, for numbers past OCaml's [int]. *)
