@@ -11,6 +11,7 @@ From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Import Tactic.SIMPL.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Base.Unit.
 From JW Require Import Types.Derived.Support.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
@@ -35,7 +36,7 @@ Inductive T (A : Type) : Type :=
   | Cons : A -> T A -> T A.
 
 Arguments Nil  {A}.
-Arguments Cons {A} a l.
+Arguments Cons {A} & a l.
 
 Abbreviation List := T.
 
@@ -52,6 +53,7 @@ Notation "a :: l" := (Cons a l)
 Local Open Scope jw_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
+(* induction *)
 Definition induction
   : forall (A : Type) (P : List A -> Prop),
       P Nil ->
@@ -76,6 +78,7 @@ Local Open Scope jw_product_scope.
 (* Recursion is on the first list: [concat Nil l2] is [l2], and each [Cons]
  * of [l1] is put back in front of the result.
  *)
+(* concat *)
 (* [forall {A : Type}, List A -> List A -> List A] *)
 Fixpoint concat {A : Type} (l1 : List A) (l2 : List A) : List A :=
   match l1 with
@@ -91,9 +94,11 @@ Notation "l1 ++ l2" := (concat l1 l2)
  * its own, so [appending.specification] holds by reflexivity and every
  * law of [concat] carries over by unfolding.
  *)
+(* append *)
 (* [forall {A : Type}, List A -> A -> List A] *)
 Definition append := fun {A : Type} (l : List A) (a : A) . l ++ (a :: []).
 
+(* length *)
 (* [forall {A : Type}, List A -> Nat0] *)
 Fixpoint length {A : Type} (l : List A) : Nat0 :=
   match l with
@@ -102,6 +107,7 @@ Fixpoint length {A : Type} (l : List A) : Nat0 :=
   end.
 
 (* [map] applies [f] to every element and keeps the shape. *)
+(* map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> List A -> List B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (l : List A) : List B :=
   match l with
@@ -110,6 +116,7 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (l : List A) : List B :=
   end.
 
 (* Each element handed to [f], and the lists [f] gives joined in order. *)
+(* bind *)
 (* [forall {A : Type} {B : Type}, List A -> (A -> List B) -> List B] *)
 Fixpoint bind {A : Type} {B : Type} (l : List A) (f : A -> List B) : List B :=
   match l with
@@ -121,6 +128,7 @@ Fixpoint bind {A : Type} {B : Type} (l : List A) (f : A -> List B) : List B :=
  * and the simplest shape for the proofs below; an accumulator version can
  * come with a proof that it agrees.
  *)
+(* reverse *)
 (* [forall {A : Type}, List A -> List A] *)
 Fixpoint reverse {A : Type} (l : List A) : List A :=
   match l with
@@ -128,31 +136,37 @@ Fixpoint reverse {A : Type} (l : List A) : List A :=
   | a :: l' => append (reverse l') a
   end.
 
-(* [fold_right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
+Module fold. (* fold *)
+
+(* [fold.right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
  * working from the right: [Cons a (Cons b Nil)] becomes [f a (f b z)].
  *)
+(* fold.right *)
 (* [forall {A : Type} {B : Type}, (A -> B -> B) -> B -> List A -> B] *)
-Fixpoint fold_right {A : Type} {B : Type} (f : A -> B -> B) (z : B)
-                    (l : List A) : B :=
+Fixpoint right {A : Type} {B : Type} (f : A -> B -> B) (z : B) (l : List A) : B :=
   match l with
   | []      => z
-  | a :: l' => f a (fold_right f z l')
+  | a :: l' => f a (right f z l')
   end.
 
-(* [fold_left f z] works from the left, the accumulator first: [Cons a (Cons
+(* [fold.left f z] works from the left, the accumulator first: [Cons a (Cons
  * b Nil)] becomes [f (f z a) b].
  *)
+(* fold.left *)
 (* [forall {A : Type} {B : Type}, (B -> A -> B) -> B -> List A -> B] *)
-Fixpoint fold_left {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A) : B :=
+Fixpoint left {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A) : B :=
   match l with
   | []      => z
-  | a :: l' => fold_left f (f z a) l'
+  | a :: l' => left f (f z a) l'
   end.
+
+End fold. (* fold *)
 
 (* Membership, defined by recursion into [Prop]: [Contains a Nil] computes
  * to [Falsum] and [Contains a (Cons b l)] to [a = b \/ Contains a l], so
  * [simpl] exposes the cases and every proof below is a case analysis.
  *)
+(* Contains *)
 (* [forall {A : Type}, A -> List A -> Prop] *)
 Fixpoint Contains {A : Type} (a : A) (l : List A) : Prop :=
   match l with
@@ -175,6 +189,7 @@ Notation "a 'does_not_belong_to' l" := (~ (Contains a l)) (only parsing)
   : jw_list_scope.
 
 (* [filter p] keeps the elements [p] answers [true] on, in their order. *)
+(* filter *)
 (* [forall {A : Type}, (A -> Bool) -> List A -> List A] *)
 Fixpoint filter {A : Type} (p : A -> Bool) (l : List A) : List A :=
   match l with
@@ -191,6 +206,7 @@ Fixpoint filter {A : Type} (p : A -> Bool) (l : List A) : List A :=
  * the neutral proposition, [Cons] a conjunction or a disjunction.
  *)
 
+(* All *)
 (* [forall {A : Type}, (A -> Prop) -> List A -> Prop] *)
 Fixpoint All {A : Type} (P : A -> Prop) (l : List A) : Prop :=
   match l with
@@ -198,6 +214,7 @@ Fixpoint All {A : Type} (P : A -> Prop) (l : List A) : Prop :=
   | a :: l' => P a /\ All P l'
   end.
 
+(* Any *)
 (* [forall {A : Type}, (A -> Prop) -> List A -> Prop] *)
 Fixpoint Any {A : Type} (P : A -> Prop) (l : List A) : Prop :=
   match l with
@@ -205,6 +222,7 @@ Fixpoint Any {A : Type} (P : A -> Prop) (l : List A) : Prop :=
   | a :: l' => P a \/ Any P l'
   end.
 
+(* head *)
 (* [forall {A : Type}, List A -> Option A] *)
 Definition head := fun {A : Type} (l : List A) .
   match l with
@@ -212,6 +230,7 @@ Definition head := fun {A : Type} (l : List A) .
   | a :: _ => Some a
   end.
 
+(* tail *)
 (* [forall {A : Type}, List A -> Option (List A)] *)
 Definition tail := fun {A : Type} (l : List A) .
   match l with
@@ -219,15 +238,18 @@ Definition tail := fun {A : Type} (l : List A) .
   | _ :: l' => Some l'
   end.
 
+(* last *)
 (* [forall {A : Type}, List A -> Option A] *)
 Definition last := fun {A : Type} (l : List A) . head (reverse l).
 
+(* initial *)
 (* [forall {A : Type}, List A -> Option (List A)] *)
 Definition initial := fun {A : Type} (l : List A) . Option.map reverse (tail (reverse l)).
 
 (* [head] and [tail] in one answer: [None] on the empty list, else the
  * first element paired with the rest.
  *)
+(* pop *)
 (* [forall {A : Type}, List A -> Option (A * List A)] *)
 Definition pop := fun {A : Type} (l : List A) .
   match l return Option (A * List A) with
@@ -235,6 +257,7 @@ Definition pop := fun {A : Type} (l : List A) .
   | a :: l' => Some (a, l')
   end.
 
+(* zip *)
 (* [forall {A : Type} {B : Type}, List A -> List B -> List (A * B)] *)
 Fixpoint zip {A : Type} {B : Type} (l1 : List A) (l2 : List B)
   : List (A * B) :=
@@ -248,6 +271,7 @@ Fixpoint zip {A : Type} {B : Type} (l1 : List A) (l2 : List B)
 (* [f] applied to the elements of [l1] and [l2] in step, the first of each,
  * then the second, and so on; it stops with the shorter list, as [zip].
  *)
+(* zip_with *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> List A -> List B -> List C] *)
 Fixpoint zip_with {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (l1 : List A) (l2 : List B)
   : List C :=
@@ -260,6 +284,7 @@ Fixpoint zip_with {A : Type} {B : Type} {C : Type} (f : A -> B -> C) (l1 : List 
 (* The two projections mapped over the list, so the laws of [map] carry
  * over.
  *)
+(* unzip *)
 (* [forall {A : Type} {B : Type}, List (A * B) -> List A * List B] *)
 Definition unzip := fun {A : Type} {B : Type} (l : List (A * B)) .
   (map Product.first l, map Product.second l).
@@ -268,6 +293,7 @@ Definition unzip := fun {A : Type} {B : Type} (l : List (A * B)) .
  * one pass; the recursive result is opened by a [match] so both halves
  * are extended in place.
  *)
+(* partition *)
 (* [forall {A : Type}, (A -> Bool) -> List A -> List A * List A] *)
 Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
   : List A * List A :=
@@ -288,6 +314,7 @@ Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
  * by one alongside, [Nat0.Positive Nat.One] being the last step before
  * [Nat0.Zero].
  *)
+(* nth *)
 (* [forall {A : Type}, List A -> Nat0 -> Option A] *)
 Fixpoint nth {A : Type} (l : List A) (i : Nat0) : Option A :=
   match l with
@@ -304,6 +331,7 @@ Fixpoint nth {A : Type} (l : List A) (i : Nat0) : Option A :=
  * [drop n l] is what is left. Both recurse on the list, peeling the count
  * alongside as [nth] does.
  *)
+(* take *)
 (* [forall {A : Type}, Nat0 -> List A -> List A] *)
 Fixpoint take {A : Type} (n : Nat0) (l : List A) : List A :=
   match l with
@@ -316,6 +344,7 @@ Fixpoint take {A : Type} (n : Nat0) (l : List A) : List A :=
       end
   end.
 
+(* drop *)
 (* [forall {A : Type}, Nat0 -> List A -> List A] *)
 Fixpoint drop {A : Type} (n : Nat0) (l : List A) : List A :=
   match l with
@@ -329,6 +358,7 @@ Fixpoint drop {A : Type} (n : Nat0) (l : List A) : List A :=
   end.
 
 (* [l] from its first element [p] answers [false] on. *)
+(* drop_while *)
 (* [forall {A : Type}, (A -> Bool) -> List A -> List A] *)
 Fixpoint drop_while {A : Type} (p : A -> Bool) (l : List A) : List A :=
   match l with
@@ -340,6 +370,7 @@ Fixpoint drop_while {A : Type} (p : A -> Bool) (l : List A) : List A :=
       end
   end.
 
+(* split_at *)
 (* [forall {A : Type}, Nat0 -> List A -> List A * List A] *)
 Definition split_at := fun {A : Type} (n : Nat0) (l : List A) .
   (take n l, drop n l).
@@ -348,6 +379,7 @@ Definition split_at := fun {A : Type} (n : Nat0) (l : List A) .
  * [Nil]; a positive count recurses on its [Nat], one element per step, since
  * a [Nat0] has no step of its own to recurse on.
  *)
+(* replicate_positive *)
 (* [forall {A : Type}, Nat -> A -> List A] *)
 Fixpoint replicate_positive {A : Type} (k : Nat) (a : A) : List A :=
   match k with
@@ -355,6 +387,7 @@ Fixpoint replicate_positive {A : Type} (k : Nat) (a : A) : List A :=
   | Nat.Successor k' => a :: replicate_positive k' a
   end.
 
+(* replicate *)
 (* [forall {A : Type}, Nat0 -> A -> List A] *)
 Definition replicate := fun {A : Type} (n : Nat0) (a : A) .
   match n with
@@ -362,12 +395,14 @@ Definition replicate := fun {A : Type} (n : Nat0) (a : A) .
   | Nat0.Positive k => replicate_positive k a
   end.
 
+(* sum *)
 (* [List Nat0 -> Nat0] *)
-Definition sum := fun (l : List Nat0) . fold_right Nat0.add Nat0.Zero l.
+Definition sum := fun (l : List Nat0) . fold.right Nat0.add Nat0.Zero l.
 
 (* The sum of [g x] over the elements [x] of [l], in their order, under any
  * [plus] and [zero]; its laws ask the class the two must belong to.
  *)
+(* summation *)
 (* [forall {X : Type} {A : Type}, (A -> A -> A) -> A -> (X -> A) -> List X -> A] *)
 Fixpoint summation {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X -> A)
   (l : List X) : A :=
@@ -376,11 +411,13 @@ Fixpoint summation {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X 
   | x :: l' => plus (g x) (summation plus zero g l')
   end.
 
+(* product *)
 (* [List Nat0 -> Nat0] *)
 Definition product := fun (l : List Nat0) .
-  fold_right Nat0.mul Nat.One l.
+  fold.right Nat0.mul Nat.One l.
 
 (* [count p l] is how many elements [p] answers [true] on. *)
+(* count *)
 (* [forall {A : Type}, (A -> Bool) -> List A -> Nat0] *)
 Fixpoint count {A : Type} (p : A -> Bool) (l : List A) : Nat0 :=
   match l with
@@ -396,6 +433,7 @@ Fixpoint count {A : Type} (p : A -> Bool) (l : List A) : Nat0 :=
  * its first argument may come first. [insert] walks past every element
  * that may precede [a] and puts [a] in front of the first that may not.
  *)
+(* insert *)
 (* [forall {A : Type}, (A -> A -> Bool) -> A -> List A -> List A] *)
 Fixpoint insert {A : Type} (le : A -> A -> Bool) (a : A) (l : List A) : List A :=
   match l with
@@ -407,6 +445,7 @@ Fixpoint insert {A : Type} (le : A -> A -> Bool) (a : A) (l : List A) : List A :
       end
   end.
 
+(* insertion_sort *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A] *)
 Fixpoint insertion_sort {A : Type} (le : A -> A -> Bool) (l : List A) : List A :=
   match l with
@@ -418,6 +457,7 @@ Fixpoint insertion_sort {A : Type} (le : A -> A -> Bool) (l : List A) : List A :
  * [All] rather than on neighbours, so that [insert] is checked one element
  * at a time.
  *)
+(* Sorted *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> Prop] *)
 Fixpoint Sorted {A : Type} (le : A -> A -> Bool) (l : List A) : Prop :=
   match l with
@@ -425,6 +465,7 @@ Fixpoint Sorted {A : Type} (le : A -> A -> Bool) (l : List A) : Prop :=
   | a :: l' => All (fun (b : A) . le a b = true) l' /\ Sorted le l'
   end.
 
+(* range_positive *)
 (* [Nat -> List Nat0] *)
 Fixpoint range_positive (p : Nat) : List Nat0 :=
   match p with
@@ -432,6 +473,7 @@ Fixpoint range_positive (p : Nat) : List Nat0 :=
   | Nat.Successor p' => append (range_positive p') p'
   end.
 
+(* range_from_zero *)
 (* [Nat0 -> List Nat0] *)
 Definition range_from_zero := fun (n : Nat0) .
   match n with
@@ -444,6 +486,7 @@ Definition range_from_zero := fun (n : Nat0) .
  * so a [stop] at or below [start] leaves nothing to shift and the range is
  * empty.
  *)
+(* range *)
 (* [Nat0 -> Nat0 -> List Nat0] *)
 Definition range := fun (start : Nat0) (stop : Nat0) .
   map (Nat0.add start) (range_from_zero (Nat0.saturating_sub stop start)).
@@ -451,6 +494,7 @@ Definition range := fun (start : Nat0) (stop : Nat0) .
 (* [range_inclusive start stop] reaches [stop] itself, so it is [range] run
  * one further.
  *)
+(* range_inclusive *)
 (* [Nat0 -> Nat0 -> List Nat0] *)
 Definition range_inclusive := fun (start : Nat0) (stop : Nat0) .
   range start (Nat0.inc stop).
@@ -459,6 +503,7 @@ Definition range_inclusive := fun (start : Nat0) (stop : Nat0) .
  * [insert] and [insertion_sort] take. The maximum of a list is the later of
  * its head and the maximum of its tail, so the empty list has none.
  *)
+(* maximum_of *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> Option A] *)
 Fixpoint maximum_of {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
   match l with
@@ -474,6 +519,7 @@ Fixpoint maximum_of {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
       end
   end.
 
+(* minimum_of *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> Option A] *)
 Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
   match l with
@@ -492,6 +538,7 @@ Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
 (* Lexicographic: [[]] before any other list, then the heads by [cmp], the
  * tails only when the heads are equal, so a proper prefix comes first.
  *)
+(* compare *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> List A -> List A -> Comparison] *)
 Fixpoint compare {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List A)
   : Comparison :=
@@ -507,6 +554,7 @@ Fixpoint compare {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List 
       end
   end.
 
+(* LessThan *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> List A -> List A -> Prop] *)
 Definition LessThan := fun {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List A) .
   compare cmp l m = Comparison.Less.
@@ -515,6 +563,7 @@ Definition LessThan := fun {A : Type} (cmp : A -> A -> Comparison) (l : List A) 
  * [l] with the element of [m] at its place. [tester] is bound outside the
  * [fix], so the recursion carries the two lists only.
  *)
+(* equal_to *)
 (* [forall {A : Type}, (A -> A -> Bool) -> List A -> List A -> Bool] *)
 Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (l : List A) (m : List A) : Bool :=
@@ -529,6 +578,7 @@ Module convert. (* convert *)
 Module from. (* convert.from *)
 
 (* The value an option holds, as a list of one element, or the empty list. *)
+(* convert.from.option *)
 (* [forall {A : Type}, Option A -> List A] *)
 Definition option := fun {A : Type} (o : Option A) .
   match o with
@@ -627,7 +677,7 @@ Qed.
 (* concatenation.catamorphism *)
 Theorem catamorphism
   : forall {A : Type} (l1 : List A) (l2 : List A),
-      l1 ++ l2 = fold_right Cons l2 l1.
+      l1 ++ l2 = fold.right Cons l2 l1.
 Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction.
@@ -718,7 +768,7 @@ End additivity. (* length.additivity *)
 Theorem catamorphism
   : forall {A : Type} (l : List A),
       length l
-      = fold_right (fun (_ : A) (n : Nat0) . (++ n))
+      = fold.right (fun (_ : A) (n : Nat0) . (++ n))
                   Nat0.Zero
                   l.
 Proof.
@@ -831,7 +881,7 @@ End distributivity. (* mapping.distributivity *)
 Theorem catamorphism
   : forall {A : Type} {B : Type} (f : A -> B) (l : List A),
       map f l
-      = fold_right (fun (a : A) (mapped : List B) . f a :: mapped)
+      = fold.right (fun (a : A) (mapped : List B) . f a :: mapped)
                   []
                   l.
 Proof.
@@ -1010,7 +1060,7 @@ Module over. (* folding.right.composition.over *)
 (* folding.right.composition.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} {B : Type} (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
-      fold_right f z (l1 ++ l2) = fold_right f (fold_right f z l2) l1.
+      fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
 Proof.
   intros A B f z l1 l2.
   match l1 with | | a l1' by IH end per List.induction.
@@ -1036,7 +1086,7 @@ Module over. (* folding.left.composition.over *)
 (* folding.left.composition.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
-      fold_left f z (l1 ++ l2) = fold_left f (fold_left f z l1) l2.
+      fold.left f z (l1 ++ l2) = fold.left f (fold.left f z l1) l2.
 Proof.
   intros A B f z l1 l2.
   extro &z.
@@ -1059,7 +1109,7 @@ End composition. (* folding.left.composition *)
 (* folding.left.reversal *)
 Theorem reversal
   : forall {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A),
-      fold_left f z l = fold_right (fun (a : A) (b : B) . f b a) z (reverse l).
+      fold.left f z l = fold.right (fun (a : A) (b : B) . f b a) z (reverse l).
 Proof.
   intros A B f z l.
   extro &z.
@@ -1183,7 +1233,7 @@ End distributivity. (* membership.distributivity *)
 Theorem catamorphism
   : forall {A : Type} (a : A) (l : List A),
       (l contains_member a)
-      = fold_right (fun (b : A) (rest : Prop) . a = b \/ rest) Falsum l.
+      = fold.right (fun (b : A) (rest : Prop) . a = b \/ rest) Falsum l.
 Proof.
   intros A a l.
   match l with | | b l' by IH end per List.induction.
@@ -1416,7 +1466,7 @@ End distributivity. (* filtering.distributivity *)
 Theorem catamorphism
   : forall {A : Type} (p : A -> Bool) (l : List A),
       filter p l
-      = fold_right (fun (a : A) (rest : List A) .
+      = fold.right (fun (a : A) (rest : List A) .
                       match p a with
                       | true  => a :: rest
                       | false => rest
@@ -1671,7 +1721,7 @@ Qed.
 (* quantification.all.catamorphism *)
 Theorem catamorphism
   : forall {A : Type} (P : A -> Prop) (l : List A),
-      All P l = fold_right (fun (a : A) (rest : Prop) . P a /\ rest) Verum l.
+      All P l = fold.right (fun (a : A) (rest : Prop) . P a /\ rest) Verum l.
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction.
@@ -1836,7 +1886,7 @@ Qed.
 (* quantification.any.catamorphism *)
 Theorem catamorphism
   : forall {A : Type} (P : A -> Prop) (l : List A),
-      Any P l = fold_right (fun (a : A) (rest : Prop) . P a \/ rest) Falsum l.
+      Any P l = fold.right (fun (a : A) (rest : Prop) . P a \/ rest) Falsum l.
 Proof.
   intros A P l.
   match l with | | a l' by IH end per List.induction.
@@ -2853,7 +2903,7 @@ Proof.
   - simpl in |- *.
     leibniz IH in |- *.
     leibniz (Nat0.addition.associativity
-              a (fold_right Nat0.add Nat0.Zero l1') (fold_right Nat0.add Nat0.Zero l2))
+              a (fold.right Nat0.add Nat0.Zero l1') (fold.right Nat0.add Nat0.Zero l2))
       in |- *.
     quod idem est.
 Qed.
@@ -2880,12 +2930,12 @@ Proof.
   match l1 with | | a l1' by IH end per List.induction.
   - leibniz (concatenation.left.identity l2) in |- *.
     lemma facto
-      : fold_right Nat0.mul Nat.One &l2
+      : fold.right Nat0.mul Nat.One &l2
         = Nat.One
-          * fold_right Nat0.mul Nat.One &l2.
+          * fold.right Nat0.mul Nat.One &l2.
     {
       leibniz (Nat0.multiplication.left.identity
-                (fold_right Nat0.mul Nat.One l2))
+                (fold.right Nat0.mul Nat.One l2))
         in |- *.
       quod idem est.
     }
@@ -2893,8 +2943,8 @@ Proof.
   - simpl in |- *.
     leibniz IH in |- *.
     leibniz (Nat0.multiplication.associativity
-              a (fold_right Nat0.mul Nat.One l1')
-              (fold_right Nat0.mul Nat.One l2)) in |- *.
+              a (fold.right Nat0.mul Nat.One l1')
+              (fold.right Nat0.mul Nat.One l2)) in |- *.
     quod idem est.
 Qed.
 
@@ -4316,7 +4366,7 @@ Module summation. (* summation *)
 Theorem folding
   : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (g : X -> A) (l : List X) (a : A),
-      fold_left (fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (summation plus zero g l).
+      fold.left (fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (summation plus zero g l).
 Proof.
   intros X A plus zero M g l.
   match &l with | | x l' by IH end per List.induction.
@@ -4574,7 +4624,7 @@ Qed.
 Theorem catamorphism
   : forall {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
       summation plus zero g l
-      = fold_right (fun (x : X) (acc : A) . plus (g x) acc) zero l.
+      = fold.right (fun (x : X) (acc : A) . plus (g x) acc) zero l.
 Proof.
   intros X A plus zero g l.
   match &l with | | x l' by IH end per List.induction.
@@ -4653,6 +4703,7 @@ Local Open Scope jw_list_scope.
 Local Open Scope jw_list_plus_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
+(* Plus.induction *)
 Definition induction
   : forall (A : Type) (P : Plus A -> Prop),
       (forall (a : A), P (One a)) ->
@@ -4667,6 +4718,7 @@ Definition induction
         | Cons a x' => step a x' (go x')
         end.
 
+(* Plus.head *)
 (* [forall {A : Type}, Plus A -> A] *)
 Definition head := fun {A : Type} (x : Plus A) .
   match x with
@@ -4674,6 +4726,7 @@ Definition head := fun {A : Type} (x : Plus A) .
   | Cons a _ => a
   end.
 
+(* Plus.last *)
 (* [forall {A : Type}, Plus A -> A] *)
 Fixpoint last {A : Type} (x : Plus A) : A :=
   match x with
@@ -4684,6 +4737,7 @@ Fixpoint last {A : Type} (x : Plus A) : A :=
 (* The count is a [Nat] rather than a [Nat0]: no value of this type
  * holds nothing, so the zero would name a case that cannot arise.
  *)
+(* Plus.length *)
 (* [forall {A : Type}, Plus A -> Nat] *)
 Fixpoint length {A : Type} (x : Plus A) : Nat :=
   match x with
@@ -4691,13 +4745,14 @@ Fixpoint length {A : Type} (x : Plus A) : Nat :=
   | Cons _ x' => Nat.Successor (length x')
   end.
 
-Module convert. (* convert *)
+Module convert. (* Plus.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Plus.convert.into *)
 
 (* The forgetful map into [List]: every operation of [List] is reachable
  * through it, and a law proved there transports along it.
  *)
+(* Plus.convert.into.list *)
 (* [forall {A : Type}, Plus A -> List A] *)
 Fixpoint list {A : Type} (x : Plus A) : List A :=
   match x with
@@ -4705,13 +4760,14 @@ Fixpoint list {A : Type} (x : Plus A) : List A :=
   | Cons a x' => (a :: list x')%list
   end.
 
-End into. (* convert.into *)
+End into. (* Plus.convert.into *)
 
-End convert. (* convert *)
+End convert. (* Plus.convert *)
 
 (* Joining two non-empty lists needs no empty case: the left one runs out
  * at an element, which is put in front of the right one.
  *)
+(* Plus.concat *)
 (* [forall {A : Type}, Plus A -> Plus A -> Plus A] *)
 Fixpoint concat {A : Type} (x : Plus A) (y : Plus A)
   : Plus A :=
@@ -4723,6 +4779,7 @@ Fixpoint concat {A : Type} (x : Plus A) (y : Plus A)
 Notation "x ++ y" := (concat x y)
   : jw_list_plus_scope.
 
+(* Plus.reverse *)
 (* [forall {A : Type}, Plus A -> Plus A] *)
 Fixpoint reverse {A : Type} (x : Plus A) : Plus A :=
   match x with
@@ -4734,6 +4791,7 @@ Fixpoint reverse {A : Type} (x : Plus A) : Plus A :=
  * element to be equal to, and at [Cons b x'] either that one or a member
  * of the rest.
  *)
+(* Plus.Contains *)
 (* [forall {A : Type}, A -> Plus A -> Prop] *)
 Fixpoint Contains {A : Type} (a : A) (x : Plus A) : Prop :=
   match x with
@@ -4753,6 +4811,7 @@ Notation "x 'does_not_contain_member' a" := (~ (Contains a x))
 Notation "a 'does_not_belong_to' x" := (~ (Contains a x)) (only parsing)
   : jw_list_plus_scope.
 
+(* Plus.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Plus A -> Plus B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : Plus A)
   : Plus B :=
@@ -4765,6 +4824,7 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (x : Plus A)
  * of this type carries one. [le a b] answers whether [a] may precede [b],
  * as it does for [insert] and [insertion_sort].
  *)
+(* Plus.maximum_of *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> A] *)
 Fixpoint maximum_of {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
   match x with
@@ -4776,6 +4836,7 @@ Fixpoint maximum_of {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
       end
   end.
 
+(* Plus.minimum_of *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> A] *)
 Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
   match x with
@@ -4791,6 +4852,7 @@ Fixpoint minimum_of {A : Type} (le : A -> A -> Bool) (x : Plus A) : A :=
  * [x] with the element of [y] at its place. [tester] is bound outside the
  * [fix], so the recursion carries the two lists only.
  *)
+(* Plus.equal_to *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Plus A -> Plus A -> Bool] *)
 Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (x : Plus A) (y : Plus A) : Bool :=
@@ -4800,9 +4862,9 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | _,         _         => false
     end.
 
-Module concatenation. (* concatenation *)
+Module concatenation. (* Plus.concatenation *)
 
-(* concatenation.associativity *)
+(* Plus.concatenation.associativity *)
 Theorem associativity
   : forall {A : Type} (x : Plus A) (y : Plus A)
       (z : Plus A),
@@ -4817,15 +4879,15 @@ Proof.
     quod idem est.
 Qed.
 
-End concatenation. (* concatenation *)
+End concatenation. (* Plus.concatenation *)
 
-Module length. (* length *)
+Module length. (* Plus.length *)
 
-Module additivity. (* length.additivity *)
+Module additivity. (* Plus.length.additivity *)
 
-Module over. (* length.additivity.over *)
+Module over. (* Plus.length.additivity.over *)
 
-(* length.additivity.over.concatenation *)
+(* Plus.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
       length (x ++ y) = (length x + length y)%n.
@@ -4839,19 +4901,19 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* length.additivity.over *)
+End over. (* Plus.length.additivity.over *)
 
-End additivity. (* length.additivity *)
+End additivity. (* Plus.length.additivity *)
 
-End length. (* length *)
+End length. (* Plus.length *)
 
-Module membership. (* membership *)
+Module membership. (* Plus.membership *)
 
-Module distributivity. (* membership.distributivity *)
+Module distributivity. (* Plus.membership.distributivity *)
 
-Module over. (* membership.distributivity.over *)
+Module over. (* Plus.membership.distributivity.over *)
 
-(* membership.distributivity.over.concatenation *)
+(* Plus.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (a : A) (x : Plus A) (y : Plus A),
       (x ++ y) contains_member a <-> x contains_member a \/ y contains_member a.
@@ -4883,19 +4945,19 @@ Proof.
         ipso (disjoin _, h').
 Qed.
 
-End over. (* membership.distributivity.over *)
+End over. (* Plus.membership.distributivity.over *)
 
-End distributivity. (* membership.distributivity *)
+End distributivity. (* Plus.membership.distributivity *)
 
-End membership. (* membership *)
+End membership. (* Plus.membership *)
 
-Module reversal. (* reversal *)
+Module reversal. (* Plus.reversal *)
 
-Module antidistributivity. (* reversal.antidistributivity *)
+Module antidistributivity. (* Plus.reversal.antidistributivity *)
 
-Module over. (* reversal.antidistributivity.over *)
+Module over. (* Plus.reversal.antidistributivity.over *)
 
-(* reversal.antidistributivity.over.concatenation *)
+(* Plus.reversal.antidistributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
       reverse (x ++ y) = reverse y ++ reverse x.
@@ -4909,11 +4971,11 @@ Proof.
     ipso (concatenation.associativity (reverse y) (reverse x') [a]).
 Qed.
 
-End over. (* reversal.antidistributivity.over *)
+End over. (* Plus.reversal.antidistributivity.over *)
 
-End antidistributivity. (* reversal.antidistributivity *)
+End antidistributivity. (* Plus.reversal.antidistributivity *)
 
-(* reversal.involution *)
+(* Plus.reversal.involution *)
 Theorem involution
   : forall {A : Type} (x : Plus A), reverse (reverse x) = x.
 Proof.
@@ -4928,11 +4990,11 @@ Proof.
     quod idem est.
 Qed.
 
-End reversal. (* reversal *)
+End reversal. (* Plus.reversal *)
 
-Module mapping. (* mapping *)
+Module mapping. (* Plus.mapping *)
 
-(* mapping.identity *)
+(* Plus.mapping.identity *)
 Theorem identity
   : forall (A : Type) (x : Plus A), map (fun (a : A) . a) x = x.
 Proof.
@@ -4945,7 +5007,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* mapping.composition *)
+(* Plus.mapping.composition *)
 Theorem composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (x : Plus A),
@@ -4960,9 +5022,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module preservation. (* mapping.preservation *)
+Module preservation. (* Plus.mapping.preservation *)
 
-(* mapping.preservation.membership *)
+(* Plus.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (x : Plus A),
       x contains_member a -> (map f x) contains_member f a.
@@ -4985,17 +5047,17 @@ Proof.
     + ipso (disjoin _, (IH h')).
 Qed.
 
-End preservation. (* mapping.preservation *)
+End preservation. (* Plus.mapping.preservation *)
 
-End mapping. (* mapping *)
+End mapping. (* Plus.mapping *)
 
-Module maximum. (* maximum *)
+Module maximum. (* Plus.maximum *)
 
 (* Neither law below needs a premise that the list is non-empty, nor reads a
  * [Some]: what [List] states around an [Option] is stated here about the
  * element itself.
  *)
-(* maximum.bound *)
+(* Plus.maximum.bound *)
 Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -5026,7 +5088,7 @@ Proof.
       * ipso (transitive a (maximum_of le x') b (IH a m) ha).
 Qed.
 
-(* maximum.membership *)
+(* Plus.maximum.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       x contains_member maximum_of le x.
@@ -5041,11 +5103,11 @@ Proof.
     + ipso (disjoin (refl b), _).
 Qed.
 
-End maximum. (* maximum *)
+End maximum. (* Plus.maximum *)
 
-Module minimum. (* minimum *)
+Module minimum. (* Plus.minimum *)
 
-(* minimum.bound *)
+(* Plus.minimum.bound *)
 Theorem bound
   : forall {A : Type} {le : A -> A -> Bool},
       (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
@@ -5076,7 +5138,7 @@ Proof.
       * ipso (IH a m).
 Qed.
 
-(* minimum.membership *)
+(* Plus.minimum.membership *)
 Theorem membership
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       x contains_member minimum_of le x.
@@ -5091,19 +5153,19 @@ Proof.
     + ipso (disjoin _, IH).
 Qed.
 
-End minimum. (* minimum *)
+End minimum. (* Plus.minimum *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Plus.conversion *)
 
 (* The three laws below say that [convert.into.list] keeps the join, the
  * count and membership, so a statement about a [List.Plus] can be moved to
  * its list and a [List] law brought back.
  *)
-Module distributivity. (* conversion.distributivity *)
+Module distributivity. (* Plus.conversion.distributivity *)
 
-Module over. (* conversion.distributivity.over *)
+Module over. (* Plus.conversion.distributivity.over *)
 
-(* conversion.distributivity.over.concatenation *)
+(* Plus.conversion.distributivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
       convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
@@ -5117,11 +5179,11 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* conversion.distributivity.over *)
+End over. (* Plus.conversion.distributivity.over *)
 
-End distributivity. (* conversion.distributivity *)
+End distributivity. (* Plus.conversion.distributivity *)
 
-(* conversion.length *)
+(* Plus.conversion.length *)
 Theorem length
   : forall {A : Type} (x : Plus A),
       List.length (convert.into.list x) = length x.
@@ -5136,7 +5198,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.membership *)
+(* Plus.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (x : Plus A),
       x contains_member a <-> List.Contains a (convert.into.list x).
@@ -5169,7 +5231,7 @@ Qed.
  * else: on a list that came from here it is always a [Some], and what it
  * wraps is the answer this type gives outright.
  *)
-(* conversion.maximum *)
+(* Plus.conversion.maximum *)
 Theorem maximum
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       List.maximum_of le (convert.into.list x) = Some (maximum_of le x).
@@ -5184,7 +5246,7 @@ Proof.
     match (le a (maximum_of le x')) with end |- s; quod idem est.
 Qed.
 
-(* conversion.minimum *)
+(* Plus.conversion.minimum *)
 Theorem minimum
   : forall {A : Type} (le : A -> A -> Bool) (x : Plus A),
       List.minimum_of le (convert.into.list x) = Some (minimum_of le x).
@@ -5199,11 +5261,11 @@ Proof.
     match (le a (minimum_of le x')) with end |- s; quod idem est.
 Qed.
 
-End conversion. (* conversion *)
+End conversion. (* Plus.conversion *)
 
-Module equality. (* equality *)
+Module equality. (* Plus.equality *)
 
-(* equality.reflection *)
+(* Plus.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (x : Plus A) (y : Plus A),
       equal_to Comparable.equal_to x y = true <-> x = y.
@@ -5246,7 +5308,7 @@ Proof.
       ipso &whole.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Plus.equality *)
 
 (* A list tells its values apart when its elements do. *)
 Instance List_Plus_comparable
@@ -5258,6 +5320,265 @@ Instance List_Plus_comparable
 End Plus. (* List.Plus *)
 
 Abbreviation Plus := Plus.T.
+
+Module Heterogeneous. (* List.Heterogeneous *)
+
+(* A list whose every place has a type of its own, the one [types] gives it:
+ * the n-ary product, a [Product] of the first element and the rest, ending in
+ * [Unit].
+ *)
+(* Heterogeneous.T *)
+(* [List Type -> Type] *)
+Fixpoint T (types : List Type) : Type :=
+  match types with
+  | []          => Unit
+  | A :: types' => Product A (T types')
+  end.
+
+Abbreviation Heterogeneous := T.
+
+(* Parsing only: the constructors are [Product]'s and [Unit]'s, which print by
+ * their own notations everywhere else.
+ *)
+Notation "[]" := Unit.introduction (only parsing)
+  : jw_list_heterogeneous_scope.
+
+Notation "a :: x" := (Product.introduction a x) (only parsing)
+  : jw_list_heterogeneous_scope.
+
+(* The type at place [i], counted from [Nat0.Zero]; past the end it is [Unit],
+ * a place where [get] answers [None].
+ *)
+(* Heterogeneous.Element *)
+(* [List Type -> Nat0 -> Type] *)
+Fixpoint Element (types : List Type) (i : Nat0) : Type :=
+  match types with
+  | []          => Unit
+  | A :: types' =>
+      match i with
+      | Nat0.Zero                        => A
+      | Nat0.Positive Nat.One            => Element types' Nat0.Zero
+      | Nat0.Positive (Nat.Successor i') => Element types' i'
+      end
+  end.
+
+(* The element at place [i], [None] past the end; the index is peeled as
+ * [List.nth] peels it.
+ *)
+(* Heterogeneous.get *)
+(* [forall {types : List Type},
+ *    Heterogeneous types -> forall (i : Nat0), Option (Element types i)]
+ *)
+Fixpoint get {types : List Type}
+  : Heterogeneous types -> forall (i : Nat0), Option (Element types i) :=
+  match types return Heterogeneous types -> forall (i : Nat0), Option (Element types i) with
+  | []          => fun (_ : Unit) (i : Nat0) . None
+  | A :: types' =>
+      fun (x : Product A (Heterogeneous types')) (i : Nat0) .
+        match x with
+        | Product.introduction a x' =>
+            match i return Option (Element (A :: types') i) with
+            | Nat0.Zero                        => Some a
+            | Nat0.Positive Nat.One            => get x' Nat0.Zero
+            | Nat0.Positive (Nat.Successor i') => get x' i'
+            end
+        end
+  end.
+
+(* Heterogeneous.concat *)
+(* [forall {types1 : List Type} {types2 : List Type},
+ *    Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2)]
+ *)
+Fixpoint concat {types1 : List Type} {types2 : List Type}
+  : Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) :=
+  match types1 return
+    Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2) with
+  | []           => fun (_ : Unit) (y : Heterogeneous types2) . y
+  | A :: types1' =>
+      fun (x : Product A (Heterogeneous types1')) (y : Heterogeneous types2) .
+        match x with
+        | Product.introduction a x' => Product.introduction a (concat x' y)
+        end
+  end.
+
+(* The inverse of [concat]: the first [length types1] places, and the rest. *)
+(* Heterogeneous.split *)
+(* [forall {types1 : List Type} {types2 : List Type},
+ *    Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2)]
+ *)
+Fixpoint split {types1 : List Type} {types2 : List Type}
+  : Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) :=
+  match types1 return
+    Heterogeneous (types1 ++ types2) -> Product (Heterogeneous types1) (Heterogeneous types2) with
+  | []           => fun (z : Heterogeneous types2) . Product.introduction Unit.introduction z
+  | A :: types1' =>
+      fun (z : Product A (Heterogeneous (types1' ++ types2))) .
+        match z with
+        | Product.introduction a z' =>
+            match split (types1 := types1') (types2 := types2) z' with
+            | Product.introduction x y => Product.introduction (Product.introduction a x) y
+            end
+        end
+  end.
+
+Module convert. (* Heterogeneous.convert *)
+
+Module into. (* Heterogeneous.convert.into *)
+
+(* Heterogeneous.convert.into.product *)
+(* [forall {A : Type} {B : Type}, Heterogeneous (A :: B :: []) -> Product A B] *)
+Definition product
+  : forall {A : Type} {B : Type}, Heterogeneous (A :: B :: []) -> Product A B
+  := fun {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])) .
+       match x with
+       | Product.introduction a (Product.introduction b _) => Product.introduction a b
+       end.
+
+End into. (* Heterogeneous.convert.into *)
+
+Module from. (* Heterogeneous.convert.from *)
+
+(* Heterogeneous.convert.from.product *)
+(* [forall {A : Type} {B : Type}, Product A B -> Heterogeneous (A :: B :: [])] *)
+Definition product
+  : forall {A : Type} {B : Type}, Product A B -> Heterogeneous (A :: B :: [])
+  := fun {A : Type} {B : Type} (p : Product A B) .
+       match p with
+       | Product.introduction a b =>
+           Product.introduction a (Product.introduction b Unit.introduction)
+       end.
+
+End from. (* Heterogeneous.convert.from *)
+
+End convert. (* Heterogeneous.convert *)
+
+Module conversion. (* Heterogeneous.conversion *)
+
+Module product. (* Heterogeneous.conversion.product *)
+
+(* Heterogeneous.conversion.product.retraction *)
+Theorem retraction
+  : forall {A : Type} {B : Type} (p : Product A B),
+      convert.into.product (convert.from.product p) = p.
+Proof.
+  intros A B p.
+  match &p with | a b end.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Heterogeneous.conversion.product.section *)
+Theorem section
+  : forall {A : Type} {B : Type} (x : Heterogeneous (A :: B :: [])),
+      convert.from.product (convert.into.product x) = x.
+Proof.
+  intros A B x.
+  match &x with | a rest end.
+  match &rest with | b u end.
+  match &u with | end.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End product. (* Heterogeneous.conversion.product *)
+
+End conversion. (* Heterogeneous.conversion *)
+
+Module retrieval. (* Heterogeneous.retrieval *)
+
+(* Heterogeneous.retrieval.first *)
+Theorem first
+  : forall {A : Type} {types : List Type} (a : A) (x : Heterogeneous types),
+      get (types := A :: types) (Product.introduction a x) Nat0.Zero = Some a.
+Proof.
+  intros A types a x.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Heterogeneous.retrieval.boundary *)
+Theorem boundary
+  : forall {types : List Type} (x : Heterogeneous types), get x (length types) = None.
+Proof.
+  intro types.
+  match types with | | A types' by IH end per List.induction.
+  - intro x.
+    simpl in |- *.
+    quod idem est.
+  - intro x.
+    match &x with | a x' end.
+    simpl in |- *.
+    match (length &types') with | | p end.
+    + simpl in |- *.
+      ipso (&IH &x').
+    + simpl in |- *.
+      ipso (&IH &x').
+Qed.
+
+End retrieval. (* Heterogeneous.retrieval *)
+
+Module concatenation. (* Heterogeneous.concatenation *)
+
+Module inversion. (* Heterogeneous.concatenation.inversion *)
+
+(* Heterogeneous.concatenation.inversion.splitting *)
+Theorem splitting
+  : forall {types1 : List Type} {types2 : List Type} (z : Heterogeneous (types1 ++ types2)),
+      concat (Product.first (split z)) (Product.second (split z)) = z.
+Proof.
+  intros types1 types2.
+  match types1 with | | A types1' by IH end per List.induction.
+  - intro z.
+    simpl in |- *.
+    quod idem est.
+  - intro z.
+    match &z with | a z' end.
+    simpl in |- *.
+    let proof h := &IH &z'.
+    match (split (types1 := &types1') (types2 := &types2) &z') with | x y end.
+    simpl in &h |- *.
+    leibniz &h in |- *.
+    (* The two pairs differ only in how their second type is written,
+     * [Heterogeneous (types1' ++ types2)] against its unfolding.
+     *)
+    ipso (Identity.reflexivity _).
+Qed.
+
+End inversion. (* Heterogeneous.concatenation.inversion *)
+
+End concatenation. (* Heterogeneous.concatenation *)
+
+Module splitting. (* Heterogeneous.splitting *)
+
+Module inversion. (* Heterogeneous.splitting.inversion *)
+
+(* Heterogeneous.splitting.inversion.concatenation *)
+Theorem concatenation
+  : forall {types1 : List Type} {types2 : List Type}
+      (x : Heterogeneous types1) (y : Heterogeneous types2),
+      split (concat x y) = Product.introduction x y.
+Proof.
+  intros types1 types2.
+  match types1 with | | A types1' by IH end per List.induction.
+  - intros x y.
+    match &x with | end.
+    simpl in |- *.
+    quod idem est.
+  - intros x y.
+    match &x with | a x' end.
+    simpl in |- *.
+    leibniz (&IH &x' &y) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End inversion. (* Heterogeneous.splitting.inversion *)
+
+End splitting. (* Heterogeneous.splitting *)
+
+End Heterogeneous. (* List.Heterogeneous *)
+
+Abbreviation Heterogeneous := Heterogeneous.T.
 
 End List. (* List *)
 
@@ -5273,6 +5594,7 @@ Existing Instance List.Plus.List_Plus_comparable.
  *)
 Export (notations) List.
 Export (notations) List.Plus.
+Export (notations) List.Heterogeneous.
 
 (* The plugin behind [String Notation] finds the list type by this name and
  * builds a list by constructor position, so [Nil] stays the first

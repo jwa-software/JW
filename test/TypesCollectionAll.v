@@ -68,6 +68,49 @@ Definition types_collection_all_delivers_list_plus_conversion
       = Some (List.Plus.maximum_of le x)
   := @List.Plus.conversion.maximum.
 
+Definition types_collection_all_delivers_list_heterogeneous
+  : List.Heterogeneous (Nat0 :: Bool :: [])%list
+  := (Nat0.Zero :: Bool.true :: [])%list_heterogeneous.
+
+Definition types_collection_all_delivers_list_heterogeneous_convert_from_product
+  : List.Heterogeneous (Nat0 :: Bool :: [])%list
+  := List.Heterogeneous.convert.from.product (Product.introduction Nat0.Zero Bool.true).
+
+Definition types_collection_all_delivers_list_heterogeneous_get
+  : forall (types : List Type) (x : List.Heterogeneous types) (i : Nat0),
+      Option (List.Heterogeneous.Element types i)
+  := @List.Heterogeneous.get.
+
+Definition types_collection_all_delivers_list_heterogeneous_concat
+  : forall (types1 : List Type) (types2 : List Type),
+      List.Heterogeneous types1 -> List.Heterogeneous types2
+      -> List.Heterogeneous (types1 ++ types2)%list
+  := @List.Heterogeneous.concat.
+
+Definition types_collection_all_delivers_list_heterogeneous_conversion
+  : forall (A : Type) (B : Type) (p : Product.T A B),
+      List.Heterogeneous.convert.into.product (List.Heterogeneous.convert.from.product p) = p
+  := @List.Heterogeneous.conversion.product.retraction.
+
+Definition types_collection_all_delivers_list_heterogeneous_boundary
+  : forall (types : List Type) (x : List.Heterogeneous types),
+      List.Heterogeneous.get x (List.length types) = None
+  := @List.Heterogeneous.retrieval.boundary.
+
+Definition types_collection_all_delivers_list_heterogeneous_splitting
+  : forall (types1 : List Type) (types2 : List Type)
+      (x : List.Heterogeneous types1) (y : List.Heterogeneous types2),
+      List.Heterogeneous.split (List.Heterogeneous.concat x y) = Product.introduction x y
+  := @List.Heterogeneous.splitting.inversion.concatenation.
+
+Definition types_collection_all_delivers_list_heterogeneous_concatenation
+  : forall (types1 : List Type) (types2 : List Type)
+      (z : List.Heterogeneous (types1 ++ types2)%list),
+      List.Heterogeneous.concat
+        (Product.first (List.Heterogeneous.split z)) (Product.second (List.Heterogeneous.split z))
+      = z
+  := @List.Heterogeneous.concatenation.inversion.splitting.
+
 Definition types_collection_all_delivers_list_indexing_left
   : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0),
       (i < List.length l1)%n0 -> List.nth (l1 ++ l2)%list i = List.nth l1 i
@@ -373,7 +416,7 @@ Definition types_collection_all_delivers_list_sortedness_mapping
   := @List.sortedness.mapping.
 
 Definition types_collection_all_computes_list_fold_left
-  : List.fold_left
+  : List.fold.left
       (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
@@ -441,17 +484,17 @@ Definition types_collection_all_computes_list_convert_from_option
 
 Definition types_collection_all_delivers_list_folding_right_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
-      List.fold_right f z (l1 ++ l2)%list = List.fold_right f (List.fold_right f z l2) l1
+      List.fold.right f z (l1 ++ l2)%list = List.fold.right f (List.fold.right f z l2) l1
   := @List.folding.right.composition.over.concatenation.
 
 Definition types_collection_all_delivers_list_folding_left_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l1 : List A) (l2 : List A),
-      List.fold_left f z (l1 ++ l2)%list = List.fold_left f (List.fold_left f z l1) l2
+      List.fold.left f z (l1 ++ l2)%list = List.fold.left f (List.fold.left f z l1) l2
   := @List.folding.left.composition.over.concatenation.
 
 Definition types_collection_all_delivers_list_folding_left_reversal
   : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l : List A),
-      List.fold_left f z l = List.fold_right (fun (a : A) (b : B) . f b a) z (List.reverse l)
+      List.fold.left f z l = List.fold.right (fun (a : A) (b : B) . f b a) z (List.reverse l)
   := @List.folding.left.reversal.
 
 Definition types_collection_all_computes_tree_bst_insert
@@ -1251,7 +1294,7 @@ Definition types_collection_all_delivers_menge_sorted_insertion_iteration_member
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (s0 : Menge.Sorted cmp) (k : List A),
       Menge.Sorted.contains a
-        (List.fold_left (fun (u : Menge.Sorted cmp) (b : A) . Menge.Sorted.insert b u) s0 k)
+        (List.fold.left (fun (u : Menge.Sorted cmp) (b : A) . Menge.Sorted.insert b u) s0 k)
       = true
       <-> Menge.Sorted.contains a s0 = true \/ (k contains_member a)%list
   := @Menge.Sorted.insertion.iteration.membership.
@@ -1706,7 +1749,7 @@ Definition types_collection_all_computes_list_summation
 Definition types_collection_all_delivers_list_summation_catamorphism
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
       List.summation plus zero g l
-      = List.fold_right (fun (x : X) (acc : A) . plus (g x) acc) zero l
+      = List.fold.right (fun (x : X) (acc : A) . plus (g x) acc) zero l
   := @List.summation.catamorphism.
 
 Definition types_collection_all_delivers_list_summation_specialization
@@ -1850,7 +1893,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_absence
   : forall (k : Nat0) (m0 : Map.Sorted Nat0.compare Bool) (l : List (Product Nat0 Bool)),
       (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%list) ->
       Map.Sorted.find k
-        (List.fold_left
+        (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
             Map.Sorted.insert (Product.first p) (Product.second p) m)
           m0 l)
@@ -1866,7 +1909,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
         l ->
       (l contains_member (Product.introduction k v))%list ->
       Map.Sorted.find k
-        (List.fold_left
+        (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
             Map.Sorted.insert (Product.first p) (Product.second p) m)
           m0 l)
