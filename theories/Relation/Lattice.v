@@ -237,6 +237,22 @@ Proof.
       (Transitive.transitivity (&meet &a &b) &b &b' (meeting.right.intensivity &a &b) &hb)).
 Qed.
 
+(* meeting.absorption *)
+Theorem absorption
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {L : Lattice le meet join} (a : A) (b : A),
+      Equivalent (meet a (join a b)) a.
+Proof.
+  intros A le meet join L a b.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - ipso (meeting.left.intensivity &a (&join &a &b)).
+  - let proof bounds :=
+      modus aequans (Lattice.supremum &a &b (&join &a &b)), (Reflexive.reflexivity (&join &a &b)).
+    match &bounds with | above_a _ end.
+    ipso (meeting.universality &a (&join &a &b) &a (Reflexive.reflexivity &a) &above_a).
+Qed.
+
 End meeting. (* meeting *)
 
 Module joining. (* joining *)
@@ -359,27 +375,8 @@ Proof.
       (Transitive.transitivity &b &b' (&join &a' &b') &hb (joining.right.extensivity &a' &b'))).
 Qed.
 
-End joining. (* joining *)
-
-Module absorption. (* absorption *)
-
-(* absorption.meeting *)
-Theorem meeting
-  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
-      {L : Lattice le meet join} (a : A) (b : A),
-      Equivalent (meet a (join a b)) a.
-Proof.
-  intros A le meet join L a b.
-  simpl Equivalent in |- *.
-  divide et impera.
-  - ipso (meeting.left.intensivity &a (&join &a &b)).
-  - ipso
-      (meeting.universality &a (&join &a &b) &a
-        (Reflexive.reflexivity &a) (joining.left.extensivity &a &b)).
-Qed.
-
-(* absorption.joining *)
-Theorem joining
+(* joining.absorption *)
+Theorem absorption
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
       Equivalent (join a (meet a b)) a.
@@ -393,7 +390,7 @@ Proof.
   - ipso (joining.left.extensivity &a (&meet &a &b)).
 Qed.
 
-End absorption. (* absorption *)
+End joining. (* joining *)
 
 End Lattice. (* Lattice *)
 

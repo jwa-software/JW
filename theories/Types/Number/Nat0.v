@@ -16,6 +16,7 @@ From JW Require Import Tactic.SIMPL.
 From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induced.
 From JW Require Import Relation.Induction.
+From JW Require Import Relation.Lattice.
 From JW Require Import Relation.Order.
 From JW Require Import Relation.WF.
 From JW Require Import Types.Base.Bool.
@@ -345,6 +346,15 @@ Definition gcd := fun (a : Nat0) (b : Nat0) .
   match b with
   | 0   => a
   | + q => gcd_with_fuel q a (+ q)
+  end.
+
+(* Least Common Multiple, [a] times [b] divided by their [gcd], and [0] when both are [0]. *)
+(* lcm *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition lcm := fun (a : Nat0) (b : Nat0) .
+  match gcd a b with
+  | 0   => 0
+  | + g => a * (b /. g)
   end.
 
 (* [a] and [b] share no divisor but one. *)
@@ -3539,6 +3549,230 @@ End nat. (* gcd.nat *)
 Local Close Scope jw_product_scope.
 
 End gcd. (* gcd *)
+
+Module lcm. (* lcm *)
+
+(* lcm.zero *)
+Theorem zero : forall (a : Nat0), lcm a 0 = 0.
+Proof.
+  intros a.
+  simpl lcm in |- *.
+  match &a with | | p end; simpl in |- *; quod idem est.
+Qed.
+
+Module left. (* lcm.left *)
+
+(* lcm.left.divisibility *)
+Theorem divisibility
+  : forall (a : Nat0) (b : Nat0), Divides a (lcm a b).
+Proof.
+  intros a b.
+  simpl lcm in |- *.
+  match (gcd &a &b) with | | g end.
+  - ipso (divisibility.top &a).
+  - ipso (divisibility.multiplication.closure &a &a (&b /. &g) (divisibility.reflexivity &a)).
+Qed.
+
+End left. (* lcm.left *)
+
+Module right. (* lcm.right *)
+
+(* lcm.right.divisibility *)
+Theorem divisibility
+  : forall (a : Nat0) (b : Nat0), Divides b (lcm a b).
+Proof.
+  intros a b.
+  simpl lcm in |- *.
+  match (gcd &a &b) with | | g end |- e.
+  - ipso (divisibility.top &b).
+  - let proof ga := gcd.left.divisibility &a &b.
+    let proof gb := gcd.right.divisibility &a &b.
+    leibniz &e in &ga, &gb.
+    let proof ea := division.exactness &a &g &ga.
+    let proof eb := division.exactness &b &g &gb.
+    lemma facto : Divides &b (&a * (&b /. &g)).
+    {
+      simpl Divides in |- *.
+      exists (&a /. &g).
+      lemma shuffle
+        : ((&b /. &g) * (+ &g)) * (&a /. &g) = ((&a /. &g) * (+ &g)) * (&b /. &g).
+      {
+        leibniz (multiplication.associativity (&b /. &g) (+ &g) (&a /. &g)) in |- *.
+        leibniz (multiplication.associativity (&a /. &g) (+ &g) (&b /. &g)) in |- *.
+        leibniz (multiplication.commutativity (+ &g) (&a /. &g)) in |- *.
+        leibniz (multiplication.commutativity (+ &g) (&b /. &g)) in |- *.
+        leibniz <- (multiplication.associativity (&b /. &g) (&a /. &g) (+ &g)) in |- *.
+        leibniz <- (multiplication.associativity (&a /. &g) (&b /. &g) (+ &g)) in |- *.
+        leibniz (multiplication.commutativity (&b /. &g) (&a /. &g)) in |- *.
+        quod idem est.
+      }
+      leibniz &eb, &ea in &shuffle.
+      ipso &shuffle.
+    }
+    ipso facto.
+Qed.
+
+End right. (* lcm.right *)
+
+(* lcm.product *)
+Theorem product : forall (a : Nat0) (b : Nat0), gcd a b * lcm a b = a * b.
+Proof.
+  intros a b.
+  simpl lcm in |- *.
+  match (gcd &a &b) with | | g end |- e.
+  - let proof ga := gcd.left.divisibility &a &b.
+    leibniz &e in &ga.
+    simpl Divides in &ga.
+    match &ga with | w ew end.
+    simpl in &ew.
+    leibniz <- &ew in |- *.
+    simpl in |- *.
+    quod idem est.
+  - let proof gb := gcd.right.divisibility &a &b.
+    leibniz &e in &gb.
+    let proof eb := division.exactness &b &g &gb.
+    lemma facto : (+ &g) * (&a * (&b /. &g)) = &a * &b.
+    {
+      leibniz <- (multiplication.associativity (+ &g) &a (&b /. &g)) in |- *.
+      leibniz (multiplication.commutativity (+ &g) &a) in |- *.
+      leibniz (multiplication.associativity &a (+ &g) (&b /. &g)) in |- *.
+      leibniz (multiplication.commutativity (+ &g) (&b /. &g)) in |- *.
+      leibniz &eb in |- *.
+      quod idem est.
+    }
+    ipso facto.
+Qed.
+
+(* [a * b] divides [c * a] and [c * b], so it divides their [gcd], [c * gcd a b];
+ * cancelling [gcd a b] leaves [lcm a b] dividing [c].
+ *)
+(* lcm.universality *)
+Theorem universality
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Divides a c -> Divides b c -> Divides (lcm a b) c.
+Proof.
+  intros a b c ha hb.
+  match &c with | | k end.
+  - ipso (divisibility.top (lcm &a &b)).
+  - simpl lcm in |- *.
+    match (gcd &a &b) with | | g end |- e.
+    + let proof ga := gcd.left.divisibility &a &b.
+      leibniz &e in &ga.
+      simpl Divides in &ga.
+      match &ga with | w ew end.
+      simpl in &ew.
+      leibniz <- &ew in &ha.
+      ipso &ha.
+    + let proof p := lcm.product &a &b.
+      simpl lcm in &p.
+      leibniz &e in &p.
+      let proof p : (+ &g) * (&a * (&b /. &g)) = &a * &b := &p.
+      simpl Divides in &ha, &hb.
+      match &ha with | s es end.
+      match &hb with | t et end.
+      lemma ka : Divides (&a * &b) ((+ &k) * &a).
+      {
+        simpl Divides in |- *.
+        exists &t.
+        leibniz <- &et in |- *.
+        leibniz (multiplication.associativity &a &b &t) in |- *.
+        leibniz (multiplication.commutativity (&b * &t) &a) in |- *.
+        quod idem est.
+      }
+      lemma kb : Divides (&a * &b) ((+ &k) * &b).
+      {
+        simpl Divides in |- *.
+        exists &s.
+        leibniz <- &es in |- *.
+        leibniz (multiplication.associativity &a &b &s) in |- *.
+        leibniz (multiplication.associativity &a &s &b) in |- *.
+        leibniz (multiplication.commutativity &s &b) in |- *.
+        quod idem est.
+      }
+      let proof u := gcd.universality ((+ &k) * &b) ((+ &k) * &a) (&a * &b) &ka &kb.
+      leibniz <- (gcd.left.distributivity.multiplication &k &b &a) in &u.
+      leibniz &e, <- &p in &u.
+      leibniz (multiplication.commutativity (+ &k) (+ &g)) in &u.
+      simpl Divides in &u.
+      match &u with | w ew end.
+      leibniz (multiplication.associativity (+ &g) (&a * (&b /. &g)) &w) in &ew.
+      lemma facto : Divides (&a * (&b /. &g)) (+ &k).
+      {
+        simpl Divides in |- *.
+        exists &w.
+        match (&a * (&b /. &g) * &w) with | | q end.
+        - simpl in &ew.
+          ex &ew quodlibet.
+        - simpl in &ew.
+          let proof qk := Nat.multiplication.left.cancellation (positive.injectivity &ew).
+          leibniz &qk in |- *.
+          quod idem est.
+      }
+      ipso facto.
+Qed.
+
+(* lcm.commutativity *)
+Theorem commutativity : forall (a : Nat0) (b : Nat0), lcm a b = lcm b a.
+Proof.
+  intros a b.
+  ipso (divisibility.antisymmetry
+          (lcm.universality &a &b (lcm &b &a)
+            (lcm.right.divisibility &b &a) (lcm.left.divisibility &b &a))
+          (lcm.universality &b &a (lcm &a &b)
+            (lcm.right.divisibility &a &b) (lcm.left.divisibility &a &b))).
+Qed.
+
+End lcm. (* lcm *)
+
+Module lattice. (* lattice *)
+
+(* Divisibility is a lattice on [Nat0], with [gcd] as meet and [lcm] as join. It is
+ * not an instance, so the lattice found for [Nat0] stays the one of [<=].
+ *)
+(* lattice.divisibility *)
+Theorem divisibility : Lattice Divides gcd lcm.
+Proof.
+  lemma infimum
+    : forall (a : Nat0) (b : Nat0) (c : Nat0),
+        Divides c (gcd a b) <-> (Divides c a /\ Divides c b).
+  {
+    intros a b c.
+    divide et impera.
+    - intro h.
+      ipso
+        (conjoin
+          (divisibility.transitivity &h (gcd.left.divisibility &a &b)),
+          (divisibility.transitivity &h (gcd.right.divisibility &a &b))).
+    - intro h.
+      match &h with | ca cb end.
+      ipso (gcd.universality &b &a &c &ca &cb).
+  }
+  lemma supremum
+    : forall (a : Nat0) (b : Nat0) (c : Nat0),
+        Divides (lcm a b) c <-> (Divides a c /\ Divides b c).
+  {
+    intros a b c.
+    divide et impera.
+    - intro h.
+      ipso
+        (conjoin
+          (divisibility.transitivity (lcm.left.divisibility &a &b) &h),
+          (divisibility.transitivity (lcm.right.divisibility &a &b) &h)).
+    - intro h.
+      match &h with | ac bc end.
+      ipso (lcm.universality &a &b &c &ac &bc).
+  }
+  ipso
+    ({| Lattice.pre :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := divisibility.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := @divisibility.transitivity |} |}
+      ; Lattice.infimum := &infimum
+      ; Lattice.supremum := &supremum |}).
+Qed.
+
+End lattice. (* lattice *)
 
 Module coprimality. (* coprimality *)
 

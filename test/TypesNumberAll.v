@@ -68,6 +68,36 @@ Definition types_number_all_delivers_gcd_nat_computes
   : Nat0.gcd.nat 6%n0 4%n = 2%n
   := Identity.reflexivity _.
 
+Definition types_number_all_delivers_lcm_computes
+  : Nat0.lcm 4%n0 6%n0 = 12%n0
+  := Identity.reflexivity _.
+
+Definition types_number_all_delivers_lcm_zero_computes
+  : Nat0.lcm 0%n0 5%n0 = 0%n0
+  := Identity.reflexivity _.
+
+Definition types_number_all_delivers_lcm_zero
+  : forall (a : Nat0), Nat0.lcm a Nat0.Zero = Nat0.Zero
+  := Nat0.lcm.zero.
+
+Definition types_number_all_delivers_lcm_divisibility
+  : forall (a : Nat0) (b : Nat0), Nat0.Divides a (Nat0.lcm a b) /\ Nat0.Divides b (Nat0.lcm a b)
+  := fun (a : Nat0) (b : Nat0) .
+      conjoin (Nat0.lcm.left.divisibility a b), (Nat0.lcm.right.divisibility a b).
+
+Definition types_number_all_delivers_lcm_universality
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Nat0.Divides a c -> Nat0.Divides b c -> Nat0.Divides (Nat0.lcm a b) c
+  := Nat0.lcm.universality.
+
+Definition types_number_all_delivers_lcm_commutativity
+  : forall (a : Nat0) (b : Nat0), Nat0.lcm a b = Nat0.lcm b a
+  := Nat0.lcm.commutativity.
+
+Definition types_number_all_delivers_lcm_product
+  : forall (a : Nat0) (b : Nat0), (Nat0.gcd a b * Nat0.lcm a b)%n0 = (a * b)%n0
+  := Nat0.lcm.product.
+
 Definition types_number_all_delivers_nat0_divisibility_remainder
   : forall (n : Nat0) (d : Nat), Nat0.Divides (Nat0.Positive d) n <-> Nat0.modulo n d = Nat0.Zero
   := Nat0.divisibility.remainder.

@@ -776,6 +776,30 @@ Definition types_all_delivers_ordered_max_idempotent
       (c : Ordered compare lt) .
       Idempotent.idempotence.
 
+Definition types_all_delivers_ordered_min_max_lattice
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
+      Ordered compare lt
+      -> Lattice (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare)
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt) .
+      Ordered_min_max_lattice.
+
+Definition types_all_delivers_nat0_lattice
+  : forall (m : Nat0) (n : Nat0),
+      (m [= n)%lattice = (m <= n)%n0 /\ Nat0.min m (Nat0.max m n) = m
+  := fun (m : Nat0) (n : Nat0) .
+      conjoin
+        (Identity.reflexivity (m <= n)%n0),
+        (Lattice.equivalence.antisymmetry (Nat0.min m (Nat0.max m n)) m
+          (Lattice.meeting.absorption m n)).
+
+Definition types_all_delivers_nat0_lattice_divisibility
+  : forall (a : Nat0) (b : Nat0), Nat0.gcd a (Nat0.lcm a b) = a
+  := fun (a : Nat0) (b : Nat0) .
+      Lattice.equivalence.antisymmetry (L := Nat0.lattice.divisibility)
+        (Nat0.gcd a (Nat0.lcm a b)) a
+        (Lattice.meeting.absorption (L := Nat0.lattice.divisibility) a b).
+
 Definition types_all_delivers_nat_min_idempotent
   : forall (n : Nat), Nat.min n n = n
   := Idempotent.idempotence.

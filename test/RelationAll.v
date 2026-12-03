@@ -220,7 +220,7 @@ Definition relation_all_delivers_lattice_absorption
       Lattice.Equivalent (meet a (join a b)) a /\ Lattice.Equivalent (join a (meet a b)) a
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A) .
-      conjoin (Lattice.absorption.meeting a b), (Lattice.absorption.joining a b).
+      conjoin (Lattice.meeting.absorption a b), (Lattice.joining.absorption a b).
 
 Definition relation_all_delivers_lattice_equivalence
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)

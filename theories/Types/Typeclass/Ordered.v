@@ -6,6 +6,7 @@ From JW Require Import Algebra.Idempotent.
 From JW Require Import Core.All.
 From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Export Relation.Closure.
+From JW Require Import Relation.Lattice.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Typeclass.Comparable.
@@ -910,5 +911,32 @@ Context
 #[export] Instance Ordered_max_idempotent
   : Idempotent (Ordered.max compare) :=
   {| Idempotent.idempotence := Ordered.maximum.idempotence |}.
+
+(* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound. *)
+#[export] Instance Ordered_min_max_lattice
+  : Lattice (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare) :=
+  {| Lattice.pre := Order.Partial.pre
+  ; Lattice.infimum :=
+      fun (a : A) (b : A) (c : A) .
+        Biconditional.introduction
+          (fun (h : Closure.Reflexive lt c (Ordered.min compare a b)) .
+            conjoin
+              (Closure.Reflexive.transitivity c (Ordered.min compare a b) a h
+                (Ordered.minimum.left.projection a b)),
+              (Closure.Reflexive.transitivity c (Ordered.min compare a b) b h
+                (Ordered.minimum.right.projection a b)))
+          (Biconditional.backward.elimination
+            (Conjunction.currying _ _ _) (Ordered.minimum.universality c a b))
+  ; Lattice.supremum :=
+      fun (a : A) (b : A) (c : A) .
+        Biconditional.introduction
+          (fun (h : Closure.Reflexive lt (Ordered.max compare a b) c) .
+            conjoin
+              (Closure.Reflexive.transitivity a (Ordered.max compare a b) c
+                (Ordered.maximum.left.injection a b) h),
+              (Closure.Reflexive.transitivity b (Ordered.max compare a b) c
+                (Ordered.maximum.right.injection a b) h))
+          (Biconditional.backward.elimination
+            (Conjunction.currying _ _ _) (Ordered.maximum.universality c a b)) |}.
 
 End Orders.

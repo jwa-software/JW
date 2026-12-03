@@ -10,6 +10,7 @@ From JW Require Import Algebra.Ring.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
+From JW Require Import Relation.Lattice.
 
 Local Unset Elimination Schemes.
 
@@ -74,6 +75,11 @@ Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
   | false, false => true
   | _,     _     => false
   end.
+
+(* [a] is below [b] when [a] true makes [b] true. *)
+(* LessThanOrEqualTo *)
+(* [Bool -> Bool -> Prop] *)
+Definition LessThanOrEqualTo := fun (a : Bool) (b : Bool) . a = true -> b = true.
 
 Local Open Scope jw_bool_scope.
 
@@ -241,6 +247,31 @@ Qed.
 
 End truth. (* conjunction.truth *)
 
+(* [c] is below [b1 && b2] exactly when it is below both. *)
+(* conjunction.infimum *)
+Local Lemma infimum
+  : forall (b1 : Bool) (b2 : Bool) (c : Bool),
+      LessThanOrEqualTo c (b1 && b2) <-> (LessThanOrEqualTo c b1 /\ LessThanOrEqualTo c b2).
+Proof.
+  intros b1 b2 c.
+  simpl LessThanOrEqualTo in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intro hc.
+      let proof both := modus aequans (conjunction.truth.specification &b1 &b2), (&h &hc).
+      match &both with | e1 _ end.
+      ipso &e1.
+    + intro hc.
+      let proof both := modus aequans (conjunction.truth.specification &b1 &b2), (&h &hc).
+      match &both with | _ e2 end.
+      ipso &e2.
+  - intro h.
+    match &h with | h1 h2 end.
+    intro hc.
+    ipso (modus aequans (conjunction.truth.specification &b1 &b2), (conjoin (&h1 &hc), (&h2 &hc))).
+Qed.
+
 Module left. (* conjunction.left *)
 
 Module distributivity. (* conjunction.left.distributivity *)
@@ -385,6 +416,41 @@ Proof.
   - divide et impera.
     + quod idem est.
     + quod idem est.
+Qed.
+
+(* [b1 || b2] is below [c] exactly when both are. *)
+(* disjunction.supremum *)
+Local Lemma supremum
+  : forall (b1 : Bool) (b2 : Bool) (c : Bool),
+      LessThanOrEqualTo (b1 || b2) c <-> (LessThanOrEqualTo b1 c /\ LessThanOrEqualTo b2 c).
+Proof.
+  intros b1 b2 c.
+  simpl LessThanOrEqualTo in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intro e1.
+      lemma t : &b1 || &b2 = true.
+      {
+        leibniz &e1 in |- *.
+        simpl in |- *.
+        quod idem est.
+      }
+      ipso (&h &t).
+    + intro e2.
+      lemma t : &b1 || &b2 = true.
+      {
+        leibniz &e2 in |- *.
+        match &b1 with | | end; simpl in |- *; quod idem est.
+      }
+      ipso (&h &t).
+  - intro h.
+    match &h with | h1 h2 end.
+    intro e.
+    match &b1 with | | end.
+    + ipso (&h1 (Identity.reflexivity true)).
+    + simpl in &e.
+      ipso (&h2 &e).
 Qed.
 
 End disjunction. (* disjunction *)
@@ -542,3 +608,17 @@ Instance Bool_or_and_idempotent_semiring
   : Semi.Ring.Idempotent Bool.or false Bool.and true :=
   {| Semi.Ring.Idempotent.semiring   := Bool_or_and_semiring
    ; Semi.Ring.Idempotent.idempotent := Bool_or_idempotent |}.
+
+#[export] Instance Bool_and_or_lattice
+  : Lattice Bool.LessThanOrEqualTo Bool.and Bool.or :=
+  {| Lattice.pre :=
+      {| Order.Pre.reflexivity :=
+          {| Reflexive.reflexivity := fun (b : Bool) (h : b = true) . h |}
+      ; Order.Pre.transitivity :=
+          {| Transitive.transitivity :=
+              fun (a : Bool) (b : Bool) (c : Bool)
+                (ab : Bool.LessThanOrEqualTo a b) (bc : Bool.LessThanOrEqualTo b c)
+                (h : a = true) .
+                bc (ab h) |} |}
+  ; Lattice.infimum := Bool.conjunction.infimum
+  ; Lattice.supremum := Bool.disjunction.supremum |}.
