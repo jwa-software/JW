@@ -1339,6 +1339,22 @@ Proof.
         &upper).
 Qed.
 
+(* order.minimum *)
+Theorem minimum : forall (n : Nat0), 0 <= n.
+Proof.
+  intros n.
+  match &n with | | p end.
+  - ipso (disjoin (refl 0), _).
+  - lemma facto : 0 < (+ &p).
+    {
+      simpl LessThan in |- *.
+      exists &p.
+      simpl in |- *.
+      quod idem est.
+    }
+    ipso (disjoin _, &facto).
+Qed.
+
 End order. (* order *)
 
 Module comparison. (* comparison *)
@@ -2870,6 +2886,47 @@ Proof.
   quod idem est.
 Qed.
 
+(* The witness of the product is the product of the two witnesses. *)
+(* divisibility.multiplication.monotonicity *)
+Local Lemma monotonicity
+  : forall {x : Nat0} {y : Nat0} {u : Nat0} {v : Nat0},
+      Divides x y -> Divides u v -> Divides (x * u) (y * v).
+Proof.
+  intros x y u v h1 h2.
+  simpl Divides in &h1, &h2 |- *.
+  match &h1 with | k e1 end.
+  match &h2 with | j e2 end.
+  exists (&k * &j).
+  leibniz <- &e1, <- &e2 in |- *.
+  leibniz
+    (multiplication.associativity &x &u (&k * &j)),
+    <- (multiplication.associativity &u &k &j),
+    (multiplication.commutativity &u &k),
+    (multiplication.associativity &k &u &j),
+    <- (multiplication.associativity &x &k (&u * &j))
+    in |- *.
+  quod idem est.
+Qed.
+
+(* A positive factor shared by both sides cancels, as it does from an equation. *)
+(* divisibility.multiplication.cancellation *)
+Local Lemma cancellation
+  : forall (k : Nat) {x : Nat0} {y : Nat0}, Divides ((+ k) * x) ((+ k) * y) -> Divides x y.
+Proof.
+  intros k x y h.
+  simpl Divides in &h |- *.
+  match &h with | w e end.
+  exists &w.
+  leibniz (multiplication.associativity (+ &k) &x &w) in &e.
+  match (&x * &w) with | | q end; match &y with | | r end; simpl in &e.
+  - quod idem est.
+  - ex &e quodlibet.
+  - ex &e quodlibet.
+  - let proof qr := Nat.multiplication.left.cancellation (positive.injectivity &e).
+    leibniz &qr in |- *.
+    quod idem est.
+Qed.
+
 End multiplication. (* divisibility.multiplication *)
 
 (* divisibility.remainder *)
@@ -3289,6 +3346,24 @@ Proof.
               .right.divisibility b a)
             (gcd
               .left.divisibility  b a))).
+Qed.
+
+(* [c] divides [gcd a b] exactly when it divides both. *)
+(* gcd.infimum *)
+Local Lemma infimum
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Divides c (gcd a b) <-> (Divides c a /\ Divides c b).
+Proof.
+  intros a b c.
+  divide et impera.
+  - intro h.
+    ipso
+      (conjoin
+        (divisibility.transitivity &h (gcd.left.divisibility &a &b)),
+        (divisibility.transitivity &h (gcd.right.divisibility &a &b))).
+  - intro h.
+    match &h with | ca cb end.
+    ipso (gcd.universality &b &a &c &ca &cb).
 Qed.
 
 Module multiplication. (* gcd.multiplication *)
@@ -3722,6 +3797,100 @@ Proof.
             (lcm.right.divisibility &a &b) (lcm.left.divisibility &a &b))).
 Qed.
 
+(* [lcm a b] divides [c] exactly when both do. *)
+(* lcm.supremum *)
+Local Lemma supremum
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Divides (lcm a b) c <-> (Divides a c /\ Divides b c).
+Proof.
+  intros a b c.
+  divide et impera.
+  - intro h.
+    ipso
+      (conjoin
+        (divisibility.transitivity (lcm.left.divisibility &a &b) &h),
+        (divisibility.transitivity (lcm.right.divisibility &a &b) &h)).
+  - intro h.
+    match &h with | ac bc end.
+    ipso (lcm.universality &a &b &c &ac &bc).
+Qed.
+
+Module distributivity. (* lcm.distributivity *)
+
+(* The right side divides the left, as [gcd a b] and [gcd a c] both do. Back: with
+ * [e] the [gcd] of those two, the left side times [e] divides [gcd a b * gcd a c],
+ * which is [e] times the right side, and [e] cancels.
+ *)
+(* lcm.distributivity.gcd *)
+Theorem gcd
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), gcd a (lcm b c) = lcm (gcd a b) (gcd a c).
+Proof.
+  intros a b c.
+  lemma scale : forall (k : Nat0) (u : Nat0) (v : Nat0), k * gcd u v = gcd (k * u) (k * v).
+  {
+    intros k u v.
+    match &k with | | p end.
+    - simpl in |- *.
+      quod idem est.
+    - ipso (gcd.left.distributivity.multiplication &p &v &u).
+  }
+  lemma below : Divides (lcm (gcd &a &b) (gcd &a &c)) (gcd &a (lcm &b &c)).
+  {
+    ipso
+      (lcm.universality (gcd &a &b) (gcd &a &c) (gcd &a (lcm &b &c))
+        (gcd.universality (lcm &b &c) &a (gcd &a &b)
+          (gcd.left.divisibility &a &b)
+          (divisibility.transitivity (gcd.right.divisibility &a &b) (lcm.left.divisibility &b &c)))
+        (gcd.universality (lcm &b &c) &a (gcd &a &c)
+          (gcd.left.divisibility &a &c)
+          (divisibility.transitivity
+            (gcd.right.divisibility &a &c) (lcm.right.divisibility &b &c)))).
+  }
+  lemma above : Divides (gcd &a (lcm &b &c)) (lcm (gcd &a &b) (gcd &a &c)).
+  {
+    let proof ed1 := gcd.left.divisibility (gcd &a &b) (gcd &a &c).
+    let proof ed2 := gcd.right.divisibility (gcd &a &b) (gcd &a &c).
+    let proof product := lcm.product (gcd &a &b) (gcd &a &c).
+    match (gcd (gcd &a &b) (gcd &a &c)) with | | k end.
+    - simpl Divides in &ed1.
+      match &ed1 with | w ew end.
+      simpl in &ew.
+      leibniz <- &ew in |- *.
+      leibniz (lcm.commutativity 0 (gcd &a &c)), (lcm.zero (gcd &a &c)) in |- *.
+      ipso (divisibility.top (gcd &a (lcm &b &c))).
+    - let proof ea : Divides (+ &k) &a :=
+        divisibility.transitivity &ed1 (gcd.left.divisibility &a &b).
+      let proof eb : Divides (+ &k) &b :=
+        divisibility.transitivity &ed1 (gcd.right.divisibility &a &b).
+      let proof ec : Divides (+ &k) &c :=
+        divisibility.transitivity &ed2 (gcd.right.divisibility &a &c).
+      let proof ebc : Divides (+ &k) (gcd &b &c) := gcd.universality &c &b (+ &k) &eb &ec.
+      let proof ga := gcd.left.divisibility &a (lcm &b &c).
+      let proof gl := gcd.right.divisibility &a (lcm &b &c).
+      let proof aa := divisibility.multiplication.monotonicity &ga &ea.
+      let proof ac := divisibility.multiplication.monotonicity &ga &ec.
+      let proof ba := divisibility.multiplication.monotonicity &ga &eb.
+      leibniz (multiplication.commutativity &a &b) in &ba.
+      let proof bc := divisibility.multiplication.monotonicity &gl &ebc.
+      leibniz (multiplication.commutativity (lcm &b &c) (gcd &b &c)), (lcm.product &b &c) in &bc.
+      let proof q1 := gcd.universality (&a * &c) (&a * &a) _ &aa &ac.
+      leibniz <- (&scale &a &a &c), (multiplication.commutativity &a (gcd &a &c)) in &q1.
+      let proof q2 := gcd.universality (&b * &c) (&b * &a) _ &ba &bc.
+      leibniz <- (&scale &b &a &c), (multiplication.commutativity &b (gcd &a &c)) in &q2.
+      let proof q3 := gcd.universality (gcd &a &c * &b) (gcd &a &c * &a) _ &q1 &q2.
+      leibniz
+        <- (&scale (gcd &a &c) &a &b),
+        (multiplication.commutativity (gcd &a &c) (gcd &a &b)),
+        <- &product,
+        (multiplication.commutativity (gcd &a (lcm &b &c)) (+ &k))
+        in &q3.
+      ipso (divisibility.multiplication.cancellation &k &q3).
+  }
+  ipso (divisibility.antisymmetry &above &below).
+Qed.
+
+End distributivity. (* lcm.distributivity *)
+
 End lcm. (* lcm *)
 
 Module lattice. (* lattice *)
@@ -3732,45 +3901,53 @@ Module lattice. (* lattice *)
 (* lattice.divisibility *)
 Theorem divisibility : Lattice Divides gcd lcm.
 Proof.
-  lemma infimum
-    : forall (a : Nat0) (b : Nat0) (c : Nat0),
-        Divides c (gcd a b) <-> (Divides c a /\ Divides c b).
-  {
-    intros a b c.
-    divide et impera.
-    - intro h.
-      ipso
-        (conjoin
-          (divisibility.transitivity &h (gcd.left.divisibility &a &b)),
-          (divisibility.transitivity &h (gcd.right.divisibility &a &b))).
-    - intro h.
-      match &h with | ca cb end.
-      ipso (gcd.universality &b &a &c &ca &cb).
-  }
-  lemma supremum
-    : forall (a : Nat0) (b : Nat0) (c : Nat0),
-        Divides (lcm a b) c <-> (Divides a c /\ Divides b c).
-  {
-    intros a b c.
-    divide et impera.
-    - intro h.
-      ipso
-        (conjoin
-          (divisibility.transitivity (lcm.left.divisibility &a &b) &h),
-          (divisibility.transitivity (lcm.right.divisibility &a &b) &h)).
-    - intro h.
-      match &h with | ac bc end.
-      ipso (lcm.universality &a &b &c &ac &bc).
-  }
   ipso
     ({| Lattice.pre :=
           {| Order.Pre.reflexivity :=
               {| Reflexive.reflexivity := divisibility.reflexivity |}
           ; Order.Pre.transitivity :=
               {| Transitive.transitivity := @divisibility.transitivity |} |}
-      ; Lattice.infimum := &infimum
-      ; Lattice.supremum := &supremum |}).
+      ; Lattice.infimum := gcd.infimum
+      ; Lattice.supremum := lcm.supremum |}).
 Qed.
+
+(* The bounds and the distributivity of the divisibility lattice, not instances either. *)
+Module divisibility. (* lattice.divisibility *)
+
+(* [1] divides every number, and every number divides [0]. *)
+(* lattice.divisibility.bounded *)
+Theorem bounded : Lattice.Bounded Divides gcd lcm (+ Nat.One) 0.
+Proof.
+  ipso
+    ({| Lattice.Bounded.below :=
+          {| Lattice.Bounded.Below.lattice := lattice.divisibility
+          ; Lattice.Bounded.Below.minimum := divisibility.bottom |}
+      ; Lattice.Bounded.above :=
+          {| Lattice.Bounded.Above.lattice := lattice.divisibility
+          ; Lattice.Bounded.Above.maximum := divisibility.top |} |}).
+Qed.
+
+(* [gcd] distributes over [lcm]. *)
+(* lattice.divisibility.distributive *)
+Theorem distributive : Lattice.Distributive Divides gcd lcm.
+Proof.
+  lemma distributivity
+    : forall (a : Nat0) (b : Nat0) (c : Nat0),
+        Lattice.Equivalent (L := lattice.divisibility)
+          (gcd a (lcm b c)) (lcm (gcd a b) (gcd a c)).
+  {
+    intros a b c.
+    leibniz (lcm.distributivity.gcd &a &b &c) in |- *.
+    ipso
+      (Lattice.equivalence.reflexivity (L := lattice.divisibility)
+        (lcm (gcd &a &b) (gcd &a &c))).
+  }
+  ipso
+    ({| Lattice.Distributive.lattice := lattice.divisibility
+      ; Lattice.Distributive.distributivity := &distributivity |}).
+Qed.
+
+End divisibility. (* lattice.divisibility *)
 
 End lattice. (* lattice *)
 
@@ -8902,6 +9079,12 @@ Instance Nat0_divides_partial_order
           {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}
   ; Order.Partial.antisymmetry :=
       {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |} |}.
+
+(* Under [<=], [0] is below every number. *)
+#[export] Instance Nat0_min_max_bounded_below_lattice
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Nat0.min Nat0.max Nat0.Zero :=
+  {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+  ; Lattice.Bounded.Below.minimum := Nat0.order.minimum |}.
 
 Export (notations) Nat0.Fast.
 

@@ -392,6 +392,232 @@ Qed.
 
 End joining. (* joining *)
 
+Module Bounded. (* Lattice.Bounded *)
+
+Module Below. (* Lattice.Bounded.Below *)
+
+(* A lattice in which [bottom] is below every value. *)
+Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+  (bottom : A) : Prop :=
+  { lattice
+    :: Lattice le meet join
+  ; minimum
+    : forall (a : A), le bottom a }.
+
+Abbreviation Below := T.
+
+Module meeting. (* Bounded.Below.meeting *)
+
+(* Bounded.Below.meeting.annihilation *)
+Theorem annihilation
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {bottom : A} {B : Below le meet join bottom} (a : A),
+      Equivalent (meet a bottom) bottom.
+Proof.
+  intros A le meet join bottom B a.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - ipso (Lattice.meeting.right.intensivity &a &bottom).
+  - ipso
+      (Lattice.meeting.universality &a &bottom &bottom
+        (Lattice.Bounded.Below.minimum &a) (Reflexive.reflexivity &bottom)).
+Qed.
+
+End meeting. (* Bounded.Below.meeting *)
+
+Module joining. (* Bounded.Below.joining *)
+
+(* Bounded.Below.joining.identity *)
+Theorem identity
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {bottom : A} {B : Below le meet join bottom} (a : A),
+      Equivalent (join a bottom) a.
+Proof.
+  intros A le meet join bottom B a.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - ipso
+      (Lattice.joining.universality &a &bottom &a
+        (Reflexive.reflexivity &a) (Lattice.Bounded.Below.minimum &a)).
+  - ipso (Lattice.joining.left.extensivity &a &bottom).
+Qed.
+
+End joining. (* Bounded.Below.joining *)
+
+End Below. (* Lattice.Bounded.Below *)
+
+Abbreviation Below := Below.T.
+
+Module Above. (* Lattice.Bounded.Above *)
+
+(* A lattice in which every value is below [top]. *)
+Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+  (top : A) : Prop :=
+  { lattice
+    :: Lattice le meet join
+  ; maximum
+    : forall (a : A), le a top }.
+
+Abbreviation Above := T.
+
+Module meeting. (* Bounded.Above.meeting *)
+
+(* Bounded.Above.meeting.identity *)
+Theorem identity
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {top : A} {B : Above le meet join top} (a : A),
+      Equivalent (meet a top) a.
+Proof.
+  intros A le meet join top B a.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - ipso (Lattice.meeting.left.intensivity &a &top).
+  - ipso
+      (Lattice.meeting.universality &a &top &a
+        (Reflexive.reflexivity &a) (Lattice.Bounded.Above.maximum &a)).
+Qed.
+
+End meeting. (* Bounded.Above.meeting *)
+
+Module joining. (* Bounded.Above.joining *)
+
+(* Bounded.Above.joining.annihilation *)
+Theorem annihilation
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {top : A} {B : Above le meet join top} (a : A),
+      Equivalent (join a top) top.
+Proof.
+  intros A le meet join top B a.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - ipso
+      (Lattice.joining.universality &a &top &top
+        (Lattice.Bounded.Above.maximum &a) (Reflexive.reflexivity &top)).
+  - ipso (Lattice.joining.right.extensivity &a &top).
+Qed.
+
+End joining. (* Bounded.Above.joining *)
+
+End Above. (* Lattice.Bounded.Above *)
+
+Abbreviation Above := Above.T.
+
+(* A lattice with both a least value [bottom] and a greatest value [top]. *)
+Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+  (bottom : A) (top : A) : Prop :=
+  { below
+    :: Lattice.Bounded.Below le meet join bottom
+  ; above
+    :: Lattice.Bounded.Above le meet join top }.
+
+Abbreviation Bounded := T.
+
+End Bounded. (* Lattice.Bounded *)
+
+Abbreviation Bounded := Bounded.T.
+
+Module Distributive. (* Lattice.Distributive *)
+
+(* A lattice in which [meet] distributes over [join]. *)
+Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
+  { lattice
+    :: Lattice le meet join
+  ; distributivity
+    : forall (a : A) (b : A) (c : A),
+      Equivalent (meet a (join b c)) (join (meet a b) (meet a c)) }.
+
+Abbreviation Distributive := T.
+
+Module meeting. (* Distributive.meeting *)
+
+Module distributivity. (* Distributive.meeting.distributivity *)
+
+Module over. (* Distributive.meeting.distributivity.over *)
+
+(* Distributive.meeting.distributivity.over.joining *)
+Theorem joining
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {D : Distributive le meet join} (a : A) (b : A) (c : A),
+      Equivalent (meet a (join b c)) (join (meet a b) (meet a c)).
+Proof.
+  intros A le meet join D a b c.
+  ipso (Lattice.Distributive.distributivity &a &b &c).
+Qed.
+
+End over. (* Distributive.meeting.distributivity.over *)
+
+End distributivity. (* Distributive.meeting.distributivity *)
+
+End meeting. (* Distributive.meeting *)
+
+Module joining. (* Distributive.joining *)
+
+Module distributivity. (* Distributive.joining.distributivity *)
+
+Module over. (* Distributive.joining.distributivity.over *)
+
+(* [join a (meet b c)] is below the right side in every lattice. The way back
+ * distributes [meet (join a b)] over [join a c], then [meet c] over [join a b].
+ *)
+(* Distributive.joining.distributivity.over.meeting *)
+Theorem meeting
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {D : Distributive le meet join} (a : A) (b : A) (c : A),
+      Equivalent (join a (meet b c)) (meet (join a b) (join a c)).
+Proof.
+  intros A le meet join D a b c.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - ipso
+      (Lattice.joining.universality &a (&meet &b &c) (&meet (&join &a &b) (&join &a &c))
+        (Lattice.meeting.universality (&join &a &b) (&join &a &c) &a
+          (Lattice.joining.left.extensivity &a &b) (Lattice.joining.left.extensivity &a &c))
+        (Lattice.meeting.monotonicity &b (&join &a &b) &c (&join &a &c)
+          (Lattice.joining.right.extensivity &a &b) (Lattice.joining.right.extensivity &a &c))).
+  - let proof outer :=
+      Lattice.Distributive.meeting.distributivity.over.joining (&join &a &b) &a &c.
+    simpl Equivalent in &outer.
+    match &outer with | outer_below _ end.
+    let proof inner := Lattice.Distributive.meeting.distributivity.over.joining &c &a &b.
+    simpl Equivalent in &inner.
+    match &inner with | inner_below _ end.
+    let proof term_a : &meet (&join &a &b) &a [= &join &a (&meet &b &c) :=
+      Transitive.transitivity (&meet (&join &a &b) &a) &a (&join &a (&meet &b &c))
+        (Lattice.meeting.right.intensivity (&join &a &b) &a)
+        (Lattice.joining.left.extensivity &a (&meet &b &c)).
+    let proof swap : &meet (&join &a &b) &c [= &meet &c (&join &a &b) :=
+      Lattice.meeting.universality &c (&join &a &b) (&meet (&join &a &b) &c)
+        (Lattice.meeting.right.intensivity (&join &a &b) &c)
+        (Lattice.meeting.left.intensivity (&join &a &b) &c).
+    let proof narrow : &join (&meet &c &a) (&meet &c &b) [= &join &a (&meet &b &c) :=
+      Lattice.joining.monotonicity (&meet &c &a) &a (&meet &c &b) (&meet &b &c)
+        (Lattice.meeting.right.intensivity &c &a)
+        (Lattice.meeting.universality &b &c (&meet &c &b)
+          (Lattice.meeting.right.intensivity &c &b) (Lattice.meeting.left.intensivity &c &b)).
+    let proof term_c : &meet (&join &a &b) &c [= &join &a (&meet &b &c) :=
+      Transitive.transitivity (&meet (&join &a &b) &c) (&meet &c (&join &a &b))
+        (&join &a (&meet &b &c))
+        &swap
+        (Transitive.transitivity (&meet &c (&join &a &b)) (&join (&meet &c &a) (&meet &c &b))
+          (&join &a (&meet &b &c)) &inner_below &narrow).
+    ipso
+      (Transitive.transitivity (&meet (&join &a &b) (&join &a &c))
+        (&join (&meet (&join &a &b) &a) (&meet (&join &a &b) &c)) (&join &a (&meet &b &c))
+        &outer_below
+        (Lattice.joining.universality (&meet (&join &a &b) &a) (&meet (&join &a &b) &c)
+          (&join &a (&meet &b &c)) &term_a &term_c)).
+Qed.
+
+End over. (* Distributive.joining.distributivity.over *)
+
+End distributivity. (* Distributive.joining.distributivity *)
+
+End joining. (* Distributive.joining *)
+
+End Distributive. (* Lattice.Distributive *)
+
+Abbreviation Distributive := Distributive.T.
+
 End Lattice. (* Lattice *)
 
 Abbreviation Lattice := Lattice.T.
@@ -399,6 +625,11 @@ Abbreviation Lattice := Lattice.T.
 Export (notations) Lattice.
 
 #[export] Existing Instance Lattice.pre.
+#[export] Existing Instance Lattice.Bounded.Below.lattice.
+#[export] Existing Instance Lattice.Bounded.Above.lattice.
+#[export] Existing Instance Lattice.Bounded.below.
+#[export] Existing Instance Lattice.Bounded.above.
+#[export] Existing Instance Lattice.Distributive.lattice.
 
 (* Over a partial order, [meet] and [join] are associative, commutative and idempotent. *)
 Section Operations.

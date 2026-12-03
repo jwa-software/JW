@@ -24,6 +24,27 @@ Definition types_base_all_delivers_bool_lattice_order
       (fun (h : (true [= false)%lattice) .
         Bool.distinctness.backward (h (Identity.reflexivity true))).
 
+Definition types_base_all_delivers_bool_and_or_bounded_lattice
+  : Lattice.Bounded Bool.LessThanOrEqualTo Bool.and Bool.or false true
+  := _.
+
+Definition types_base_all_delivers_bool_and_or_distributive_lattice
+  : Lattice.Distributive Bool.LessThanOrEqualTo Bool.and Bool.or
+  := _.
+
+Definition types_base_all_delivers_bool_lattice_meeting_annihilation
+  : forall (a : Bool), Lattice.Equivalent (Bool.and a false) false
+  := Lattice.Bounded.Below.meeting.annihilation.
+
+Definition types_base_all_delivers_bool_lattice_joining_annihilation
+  : forall (a : Bool), Lattice.Equivalent (Bool.or a true) true
+  := Lattice.Bounded.Above.joining.annihilation.
+
+Definition types_base_all_delivers_bool_lattice_distributivity
+  : forall (a : Bool) (b : Bool) (c : Bool),
+      Lattice.Equivalent (Bool.and a (Bool.or b c)) (Bool.or (Bool.and a b) (Bool.and a c))
+  := Lattice.Distributive.meeting.distributivity.over.joining.
+
 Definition types_base_all_delivers_bool_conjunction_idempotence
   : forall (b : Bool), Bool.and b b = b
   := Bool.conjunction.idempotence.
@@ -107,6 +128,27 @@ Definition types_base_all_delivers_kleene3_truth_strict_transitivity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 < v2)%k3 -> (v2 < v3)%k3 -> (v1 < v3)%k3
   := @Kleene3.truth.strict.transitivity.
+
+Definition types_base_all_delivers_kleene3_truth_bottom
+  : forall (v : Kleene3), (Kleene3.false <= v)%k3
+  := Kleene3.truth.bottom.
+
+Definition types_base_all_delivers_kleene3_truth_top
+  : forall (v : Kleene3), (v <= Kleene3.true)%k3
+  := Kleene3.truth.top.
+
+Definition types_base_all_delivers_kleene3_min_max_bounded_lattice
+  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo Kleene3.min Kleene3.max
+      Kleene3.false Kleene3.true
+  := _.
+
+Definition types_base_all_delivers_kleene3_lattice_meeting_identity
+  : forall (v : Kleene3), Lattice.Equivalent (Kleene3.min v Kleene3.true) v
+  := Lattice.Bounded.Above.meeting.identity.
+
+Definition types_base_all_delivers_kleene3_lattice_joining_identity
+  : forall (v : Kleene3), Lattice.Equivalent (Kleene3.max v Kleene3.false) v
+  := Lattice.Bounded.Below.joining.identity.
 
 Definition types_base_all_delivers_kleene3_conjunction_minimum
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3 = Kleene3.min v1 v2

@@ -7,6 +7,7 @@ From JW Require Import Algebra.Idempotent.
 From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
+From JW Require Import Relation.Lattice.
 From JW Require Import Relation.Order.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
@@ -1091,6 +1092,28 @@ Qed.
 
 End strict. (* truth.strict *)
 
+(* truth.bottom *)
+Theorem bottom : forall (v : Kleene3), false <= v.
+Proof.
+  intros v.
+  simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
+  match &v with | | | end; simpl in |- *.
+  - ipso (disjoin _, I).
+  - ipso (disjoin _, I).
+  - ipso (disjoin (refl false), _).
+Qed.
+
+(* truth.top *)
+Theorem top : forall (v : Kleene3), v <= true.
+Proof.
+  intros v.
+  simpl TruthLessThanOrEqualTo, Closure.Reflexive in |- *.
+  match &v with | | | end; simpl in |- *.
+  - ipso (disjoin (refl true), _).
+  - ipso (disjoin _, I).
+  - ipso (disjoin _, I).
+Qed.
+
 End truth. (* truth *)
 
 Module comparison. (* comparison *)
@@ -1354,3 +1377,14 @@ Instance Kleene3_information_partial_order
           {| Transitive.transitivity := @Kleene3.information.transitivity |} |}
   ; Order.Partial.antisymmetry :=
       {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |} |}.
+
+(* In the truth order [false] is below every value, and every value is below [true]. *)
+#[export] Instance Kleene3_min_max_bounded_lattice
+  : Lattice.Bounded (Closure.Reflexive Kleene3.TruthLessThan) Kleene3.min Kleene3.max
+      Kleene3.false Kleene3.true :=
+  {| Lattice.Bounded.below :=
+      {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+      ; Lattice.Bounded.Below.minimum := Kleene3.truth.bottom |}
+  ; Lattice.Bounded.above :=
+      {| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
+      ; Lattice.Bounded.Above.maximum := Kleene3.truth.top |} |}.

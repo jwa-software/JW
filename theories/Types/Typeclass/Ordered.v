@@ -878,6 +878,65 @@ Proof.
   quod idem est.
 Qed.
 
+Module distributivity. (* maximum.distributivity *)
+
+(* By the two cases [b <= c] and [c <= b], where [max b c] is below [c] or below [b]. *)
+(* maximum.distributivity.minimum *)
+Local Lemma minimum
+  : forall {A : Type}
+      {compare : A -> A -> Comparison}
+      {lt : A -> A -> Prop}
+      {C : Ordered compare lt}
+      (a : A) (b : A) (c : A),
+    min compare a (max compare b c) = max compare (min compare a b) (min compare a c).
+Proof.
+  intros A cmp lt C a b c.
+  lemma forth
+    : Closure.Reflexive &lt (min &cmp &a (max &cmp &b &c))
+        (max &cmp (min &cmp &a &b) (min &cmp &a &c)).
+  {
+    match (Closure.Reflexive.totality &b &c) with | bc | cb end.
+    - let proof top : Closure.Reflexive &lt (max &cmp &b &c) &c :=
+        maximum.universality &c &b &c &bc (Closure.Reflexive.reflexivity &c).
+      let proof below : Closure.Reflexive &lt (min &cmp &a (max &cmp &b &c)) (min &cmp &a &c) :=
+        minimum.universality (min &cmp &a (max &cmp &b &c)) &a &c
+          (minimum.left.projection &a (max &cmp &b &c))
+          (Closure.Reflexive.transitivity _ _ _
+            (minimum.right.projection &a (max &cmp &b &c)) &top).
+      ipso
+        (Closure.Reflexive.transitivity _ _ _ &below
+          (maximum.right.injection (min &cmp &a &b) (min &cmp &a &c))).
+    - let proof top : Closure.Reflexive &lt (max &cmp &b &c) &b :=
+        maximum.universality &b &b &c (Closure.Reflexive.reflexivity &b) &cb.
+      let proof below : Closure.Reflexive &lt (min &cmp &a (max &cmp &b &c)) (min &cmp &a &b) :=
+        minimum.universality (min &cmp &a (max &cmp &b &c)) &a &b
+          (minimum.left.projection &a (max &cmp &b &c))
+          (Closure.Reflexive.transitivity _ _ _
+            (minimum.right.projection &a (max &cmp &b &c)) &top).
+      ipso
+        (Closure.Reflexive.transitivity _ _ _ &below
+          (maximum.left.injection (min &cmp &a &b) (min &cmp &a &c))).
+  }
+  lemma back
+    : Closure.Reflexive &lt (max &cmp (min &cmp &a &b) (min &cmp &a &c))
+        (min &cmp &a (max &cmp &b &c)).
+  {
+    ipso
+      (maximum.universality (min &cmp &a (max &cmp &b &c)) (min &cmp &a &b) (min &cmp &a &c)
+        (minimum.universality (min &cmp &a &b) &a (max &cmp &b &c)
+          (minimum.left.projection &a &b)
+          (Closure.Reflexive.transitivity _ _ _
+            (minimum.right.projection &a &b) (maximum.left.injection &b &c)))
+        (minimum.universality (min &cmp &a &c) &a (max &cmp &b &c)
+          (minimum.left.projection &a &c)
+          (Closure.Reflexive.transitivity _ _ _
+            (minimum.right.projection &a &c) (maximum.right.injection &b &c)))).
+  }
+  ipso (Closure.Reflexive.antisymmetry _ _ &forth &back).
+Qed.
+
+End distributivity. (* maximum.distributivity *)
+
 End maximum. (* maximum *)
 
 End Ordered. (* Ordered *)
@@ -938,5 +997,16 @@ Context
                 (Ordered.maximum.right.injection a b) h))
           (Biconditional.backward.elimination
             (Conjunction.currying _ _ _) (Ordered.maximum.universality c a b)) |}.
+
+(* The [min] of every ordered type distributes over its [max]. *)
+#[export] Instance Ordered_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare) :=
+  {| Lattice.Distributive.lattice := Ordered_min_max_lattice
+  ; Lattice.Distributive.distributivity :=
+      fun (a : A) (b : A) (c : A) .
+        Identity.Leibniz
+          (fun (d : A) . Lattice.Equivalent (Ordered.min compare a (Ordered.max compare b c)) d)
+          (Ordered.maximum.distributivity.minimum a b c)
+          (Lattice.equivalence.reflexivity (Ordered.min compare a (Ordered.max compare b c))) |}.
 
 End Orders.

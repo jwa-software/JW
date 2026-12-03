@@ -263,3 +263,74 @@ Definition relation_all_delivers_lattice_equalities
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (P : Order.Partial le) (a : A) (b : A) .
       conjoin (Commutative.commutativity a b), (Idempotent.idempotence a).
+
+Definition relation_all_delivers_lattice_bounded_below
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (bottom : A),
+      Lattice.Bounded.Below le meet join bottom -> Lattice le meet join
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (bottom : A) (B : Lattice.Bounded.Below le meet join bottom) .
+      Lattice.Bounded.Below.lattice.
+
+Definition relation_all_delivers_lattice_bounded_below_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (bottom : A) (B : Lattice.Bounded.Below le meet join bottom) (a : A),
+      (bottom [= a)%lattice
+      /\ Lattice.Equivalent (meet a bottom) bottom
+      /\ Lattice.Equivalent (join a bottom) a
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (bottom : A) (B : Lattice.Bounded.Below le meet join bottom) (a : A) .
+      conjoin
+        (Lattice.Bounded.Below.minimum a),
+        (conjoin
+          (Lattice.Bounded.Below.meeting.annihilation a),
+          (Lattice.Bounded.Below.joining.identity a)).
+
+Definition relation_all_delivers_lattice_bounded_above
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (top : A),
+      Lattice.Bounded.Above le meet join top -> Lattice le meet join
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (top : A) (B : Lattice.Bounded.Above le meet join top) .
+      Lattice.Bounded.Above.lattice.
+
+Definition relation_all_delivers_lattice_bounded_above_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (top : A) (B : Lattice.Bounded.Above le meet join top) (a : A),
+      (a [= top)%lattice
+      /\ Lattice.Equivalent (meet a top) a
+      /\ Lattice.Equivalent (join a top) top
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (top : A) (B : Lattice.Bounded.Above le meet join top) (a : A) .
+      conjoin
+        (Lattice.Bounded.Above.maximum a),
+        (conjoin
+          (Lattice.Bounded.Above.meeting.identity a),
+          (Lattice.Bounded.Above.joining.annihilation a)).
+
+Definition relation_all_delivers_lattice_bounded
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (bottom : A) (top : A),
+      Lattice.Bounded le meet join bottom top
+      -> Lattice.Bounded.Below le meet join bottom /\ Lattice.Bounded.Above le meet join top
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (bottom : A) (top : A) (B : Lattice.Bounded le meet join bottom top) .
+      conjoin Lattice.Bounded.below, Lattice.Bounded.above.
+
+Definition relation_all_delivers_lattice_distributive
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice.Distributive le meet join -> Lattice le meet join
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (D : Lattice.Distributive le meet join) .
+      Lattice.Distributive.lattice.
+
+Definition relation_all_delivers_lattice_distributive_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (D : Lattice.Distributive le meet join) (a : A) (b : A) (c : A),
+      Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))
+      /\ Lattice.Equivalent (join a (meet b c)) (meet (join a b) (join a c))
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (D : Lattice.Distributive le meet join) (a : A) (b : A) (c : A) .
+      conjoin
+        (Lattice.Distributive.meeting.distributivity.over.joining a b c),
+        (Lattice.Distributive.joining.distributivity.over.meeting a b c).

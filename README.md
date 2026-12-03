@@ -79,6 +79,7 @@ Every theory is built with `-noinit`, so **Rocq's prelude is never loaded**: a f
 - [Algebra](docs/algebra.md): the fourteen classes from `Magma` to `Ring` and the tropical semiring `Tropical.Semi.Ring`, what each one says, the instances the library declares and how a proof uses them.
 - [Relations](docs/relations.md): the properties of a relation from `Reflexive` to `Trichotomous`, `Equivalence`, and `WF` with the recursion that goes down a relation.
 - [Order](docs/order.md): the five order classes, `Order.Pre` among them, and `Ordered`, through which a data type gets its `<`, `<=`, `min` and `max`.
+- [Lattice](docs/lattice.md): lattices over a preorder with their laws up to `Lattice.Equivalent`, the notations `[=` and `[[`, the bounded and the distributive lattices, the instances of the ordered types, `Bool`, `Kleene3`, `Menge.Sorted` and `Bag.Sorted`, and the divisibility lattice of `Nat0`, passed by name.
 - [Base types](docs/base.md): `Empty`, `Unit`, `Bool`, `Comparison`, and `Kleene3`, the strong three-valued logic of Kleene, with their operations and laws.
 - [Numbers](docs/numbers.md): the number types, their conversions, arithmetic and literals, the tests of divisibility, parity and coprimality, the primes, and the Fibonacci numbers.
 - [Machine units](docs/machine.md): `Bit`, `Byte`, the words `Word.W16` to `Word.W128` with each architecture's names for them, and the fixed-width integers `U8` to `U64` and `I8` to `I64`, with their division and the conversions between widths.

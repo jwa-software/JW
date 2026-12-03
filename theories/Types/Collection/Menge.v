@@ -791,6 +791,51 @@ Proof.
     ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &c), (&ut &a &c))).
 Qed.
 
+Module distributivity. (* Menge.Sorted.intersection.distributivity *)
+
+Module over. (* Menge.Sorted.intersection.distributivity.over *)
+
+(* Each side holds an element exactly when [s] holds it and [t] or [u] does. *)
+(* Menge.Sorted.intersection.distributivity.over.union *)
+Local Lemma union
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) (u : Sorted cmp),
+      Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
+      /\ Included (union (intersection s t) (intersection s u)) (intersection s (union t u)).
+Proof.
+  intros A cmp lt C s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intros a h.
+    modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
+    match &both with | cs ctu end.
+    modus aequans (union.membership &a &t &u), &ctu |- either.
+    match &either with | ct | cu end.
+    + ipso
+        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
+          (disjoin (modus aequans (intersection.membership &a &s &t), (conjoin &cs, &ct)), _)).
+    + ipso
+        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
+          (disjoin _, (modus aequans (intersection.membership &a &s &u), (conjoin &cs, &cu)))).
+  - intros a h.
+    modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)), &h |- either.
+    match &either with | cst | csu end.
+    + modus aequans (intersection.membership &a &s &t), &cst |- both.
+      match &both with | cs ct end.
+      ipso
+        (modus aequans (intersection.membership &a &s (union &t &u)),
+          (conjoin &cs, (modus aequans (union.membership &a &t &u), (disjoin &ct, _)))).
+    + modus aequans (intersection.membership &a &s &u), &csu |- both.
+      match &both with | cs cu end.
+      ipso
+        (modus aequans (intersection.membership &a &s (union &t &u)),
+          (conjoin &cs, (modus aequans (union.membership &a &t &u), (disjoin _, &cu)))).
+Qed.
+
+End over. (* Menge.Sorted.intersection.distributivity.over *)
+
+End distributivity. (* Menge.Sorted.intersection.distributivity *)
+
 Module size. (* Menge.Sorted.intersection.size *)
 
 (* Menge.Sorted.intersection.size.bound *)
@@ -959,6 +1004,17 @@ Proof.
   ipso (&tu &a (&st &a &c)).
 Qed.
 
+(* Menge.Sorted.inclusion.bottom *)
+Theorem bottom
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp), Included (empty cmp) s.
+Proof.
+  intros A cmp s.
+  simpl Included in |- *.
+  intros a c.
+  leibniz (emptiness &cmp &a) in &c.
+  ex &c quodlibet.
+Qed.
+
 End inclusion. (* Menge.Sorted.inclusion *)
 
 Module equality. (* Menge.Sorted.equality *)
@@ -1012,3 +1068,21 @@ Existing Instance Menge.Sorted.Sorted_comparable.
               {| Transitive.transitivity := Menge.Sorted.inclusion.transitivity |} |}
       ; Lattice.infimum := Menge.Sorted.intersection.infimum
       ; Lattice.supremum := Menge.Sorted.union.supremum |}).
+
+(* The empty set is included in every set. *)
+#[export] Instance Menge_Sorted_intersection_union_bounded_below_lattice
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} {C : Ordered cmp lt},
+      Lattice.Bounded.Below (@Menge.Sorted.Included A cmp) (@Menge.Sorted.intersection A cmp lt C)
+        (@Menge.Sorted.union A cmp lt C) (Menge.Sorted.empty cmp) :=
+  fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt) .
+    ({| Lattice.Bounded.Below.lattice := Menge_Sorted_intersection_union_lattice
+      ; Lattice.Bounded.Below.minimum := Menge.Sorted.inclusion.bottom |}).
+
+#[export] Instance Menge_Sorted_intersection_union_distributive_lattice
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} {C : Ordered cmp lt},
+      Lattice.Distributive (@Menge.Sorted.Included A cmp) (@Menge.Sorted.intersection A cmp lt C)
+        (@Menge.Sorted.union A cmp lt C) :=
+  fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt) .
+    ({| Lattice.Distributive.lattice := Menge_Sorted_intersection_union_lattice
+      ; Lattice.Distributive.distributivity :=
+          Menge.Sorted.intersection.distributivity.over.union |}).

@@ -98,6 +98,20 @@ Definition types_number_all_delivers_lcm_product
   : forall (a : Nat0) (b : Nat0), (Nat0.gcd a b * Nat0.lcm a b)%n0 = (a * b)%n0
   := Nat0.lcm.product.
 
+Definition types_number_all_delivers_lcm_distributivity_gcd
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)
+  := Nat0.lcm.distributivity.gcd.
+
+Definition types_number_all_delivers_lcm_distributivity_gcd_computes
+  : Nat0.gcd 12%n0 (Nat0.lcm 8%n0 18%n0) = 12%n0
+    /\ Nat0.lcm (Nat0.gcd 12%n0 8%n0) (Nat0.gcd 12%n0 18%n0) = 12%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_nat0_order_minimum
+  : forall (n : Nat0), (0 <= n)%n0
+  := Nat0.order.minimum.
+
 Definition types_number_all_delivers_nat0_divisibility_remainder
   : forall (n : Nat0) (d : Nat), Nat0.Divides (Nat0.Positive d) n <-> Nat0.modulo n d = Nat0.Zero
   := Nat0.divisibility.remainder.

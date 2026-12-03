@@ -800,6 +800,64 @@ Definition types_all_delivers_nat0_lattice_divisibility
         (Nat0.gcd a (Nat0.lcm a b)) a
         (Lattice.meeting.absorption (L := Nat0.lattice.divisibility) a b).
 
+Definition types_all_delivers_ordered_min_max_distributive_lattice
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
+      Ordered compare lt
+      -> Lattice.Distributive (Closure.Reflexive lt) (Ordered.min compare) (Ordered.max compare)
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt) .
+      _.
+
+Definition types_all_delivers_nat0_min_max_bounded_below_lattice
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) Nat0.min Nat0.max Nat0.Zero
+  := _.
+
+Definition types_all_delivers_nat0_lattice_bounded_below
+  : forall (n : Nat0), Nat0.max n Nat0.Zero = n
+  := fun (n : Nat0) .
+      Lattice.equivalence.antisymmetry (Nat0.max n Nat0.Zero) n
+        (Lattice.Bounded.Below.joining.identity n).
+
+Definition types_all_delivers_nat0_lattice_distributivity
+  : forall (m : Nat0) (n : Nat0) (k : Nat0),
+      Nat0.min m (Nat0.max n k) = Nat0.max (Nat0.min m n) (Nat0.min m k)
+  := fun (m : Nat0) (n : Nat0) (k : Nat0) .
+      Lattice.equivalence.antisymmetry (Nat0.min m (Nat0.max n k))
+        (Nat0.max (Nat0.min m n) (Nat0.min m k))
+        (Lattice.Distributive.meeting.distributivity.over.joining m n k).
+
+Definition types_all_delivers_kleene3_lattice_meeting_identity
+  : forall (v : Kleene3), Kleene3.min v Kleene3.true = v
+  := fun (v : Kleene3) .
+      Lattice.equivalence.antisymmetry (Kleene3.min v Kleene3.true) v
+        (Lattice.Bounded.Above.meeting.identity v).
+
+Definition types_all_delivers_nat0_lattice_divisibility_bounded
+  : forall (a : Nat0), Nat0.gcd a 1%n0 = 1%n0 /\ Nat0.lcm a 0%n0 = 0%n0
+  := fun (a : Nat0) .
+      conjoin
+        (Lattice.equivalence.antisymmetry (Nat0.gcd a 1%n0) 1%n0
+          (Lattice.Bounded.Below.meeting.annihilation
+            (B := Lattice.Bounded.below (T := Nat0.lattice.divisibility.bounded)) a)),
+        (Lattice.equivalence.antisymmetry (Nat0.lcm a 0%n0) 0%n0
+          (Lattice.Bounded.Above.joining.annihilation
+            (B := Lattice.Bounded.above (T := Nat0.lattice.divisibility.bounded)) a)).
+
+Definition types_all_delivers_nat0_lattice_divisibility_distributive
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)
+      /\ Nat0.lcm a (Nat0.gcd b c) = Nat0.gcd (Nat0.lcm a b) (Nat0.lcm a c)
+  := fun (a : Nat0) (b : Nat0) (c : Nat0) .
+      conjoin
+        (Lattice.equivalence.antisymmetry (Nat0.gcd a (Nat0.lcm b c))
+          (Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c))
+          (Lattice.Distributive.meeting.distributivity.over.joining
+            (D := Nat0.lattice.divisibility.distributive) a b c)),
+        (Lattice.equivalence.antisymmetry (Nat0.lcm a (Nat0.gcd b c))
+          (Nat0.gcd (Nat0.lcm a b) (Nat0.lcm a c))
+          (Lattice.Distributive.joining.distributivity.over.meeting
+            (D := Nat0.lattice.divisibility.distributive) a b c)).
+
 Definition types_all_delivers_nat_min_idempotent
   : forall (n : Nat), Nat.min n n = n
   := Idempotent.idempotence.

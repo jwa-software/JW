@@ -513,6 +513,51 @@ Proof.
       (Ordered.maximum.universality (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
 Qed.
 
+Module distributivity. (* Bag.Sorted.supremum.distributivity *)
+
+(* Count by count, this is [min] distributing over [max] in [Nat0]. *)
+(* Bag.Sorted.supremum.distributivity.intersection *)
+Local Lemma intersection
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) (z : Sorted cmp),
+      Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
+      /\ Included (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
+Proof.
+  intros K cmp lt C x y z.
+  simpl Included in |- *.
+  divide et impera.
+  - intro u.
+    leibniz
+      (intersection.specification &x (supremum &y &z) &u),
+      (supremum.specification &y &z &u),
+      (supremum.specification (intersection &x &y) (intersection &x &z) &u),
+      (intersection.specification &x &y &u),
+      (intersection.specification &x &z &u)
+      in |- *.
+    let proof d :=
+      Lattice.Distributive.meeting.distributivity.over.joining
+        (count &u &x) (count &u &y) (count &u &z).
+    simpl Lattice.Equivalent in &d.
+    match &d with | forth _ end.
+    ipso &forth.
+  - intro u.
+    leibniz
+      (intersection.specification &x (supremum &y &z) &u),
+      (supremum.specification &y &z &u),
+      (supremum.specification (intersection &x &y) (intersection &x &z) &u),
+      (intersection.specification &x &y &u),
+      (intersection.specification &x &z &u)
+      in |- *.
+    let proof d :=
+      Lattice.Distributive.meeting.distributivity.over.joining
+        (count &u &x) (count &u &y) (count &u &z).
+    simpl Lattice.Equivalent in &d.
+    match &d with | _ back end.
+    ipso &back.
+Qed.
+
+End distributivity. (* Bag.Sorted.supremum.distributivity *)
+
 End supremum. (* Bag.Sorted.supremum *)
 
 Module difference. (* Bag.Sorted.difference *)
@@ -609,6 +654,17 @@ Proof.
   simpl Included in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.transitivity _ _ _ (&xy &a) (&yz &a)).
+Qed.
+
+(* Bag.Sorted.inclusion.bottom *)
+Theorem bottom
+  : forall {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp), Included (empty cmp) x.
+Proof.
+  intros K cmp x.
+  simpl Included in |- *.
+  intro a.
+  leibniz (emptiness.specification &cmp &a) in |- *.
+  ipso (Nat0.order.minimum (count &a &x)).
 Qed.
 
 End inclusion. (* Bag.Sorted.inclusion *)
@@ -909,3 +965,21 @@ End Bag. (* Bag *)
               {| Transitive.transitivity := Bag.Sorted.inclusion.transitivity |} |}
       ; Lattice.infimum := @Bag.Sorted.intersection.infimum K cmp lt C
       ; Lattice.supremum := Bag.Sorted.supremum.characterization |}).
+
+(* The empty bag is included in every bag. *)
+#[export] Instance Bag_Sorted_intersection_supremum_bounded_below_lattice
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt},
+      Lattice.Bounded.Below (@Bag.Sorted.Included K cmp) (@Bag.Sorted.intersection K cmp)
+        (@Bag.Sorted.supremum K cmp lt C) (Bag.Sorted.empty cmp) :=
+  fun (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt) .
+    ({| Lattice.Bounded.Below.lattice := Bag_Sorted_intersection_supremum_lattice
+      ; Lattice.Bounded.Below.minimum := Bag.Sorted.inclusion.bottom |}).
+
+#[export] Instance Bag_Sorted_intersection_supremum_distributive_lattice
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt},
+      Lattice.Distributive (@Bag.Sorted.Included K cmp) (@Bag.Sorted.intersection K cmp)
+        (@Bag.Sorted.supremum K cmp lt C) :=
+  fun (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt) .
+    ({| Lattice.Distributive.lattice := Bag_Sorted_intersection_supremum_lattice
+      ; Lattice.Distributive.distributivity :=
+          @Bag.Sorted.supremum.distributivity.intersection K cmp lt C |}).
