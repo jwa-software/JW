@@ -88,18 +88,6 @@ Definition ramp := fun (x : Integer) .
   | + p => Nat0.Positive p
   end.
 
-(* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
- * where [Nat] reads none, so [-0] is zero.
- *)
-(* with_sign *)
-(* [Bool -> Literal.Unsigned -> Integer] *)
-Definition with_sign := fun (negative : Bool) (u : Literal.Unsigned) .
-  match Nat.convert.from.numeral u, negative with
-  | None,   _     => 0
-  | Some p, false => + p
-  | Some p, true  => - p
-  end.
-
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
@@ -154,49 +142,69 @@ Definition nat0 := fun (n : Nat0) .
   | Nat0.Positive p => + p
   end.
 
+Module numeral. (* convert.from.numeral *)
+
+(* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
+ * where [Nat] reads none, so [-0] is zero.
+ *)
+(* convert.from.numeral.unsigned *)
+(* [Bool -> Literal.Unsigned -> Integer] *)
+Definition unsigned := fun (negative : Bool) (u : Literal.Unsigned) .
+  match Nat.convert.from.numeral u, negative with
+  | None,   _     => 0
+  | Some p, false => + p
+  | Some p, true  => - p
+  end.
+
+End numeral. (* convert.from.numeral *)
+
 (* The number a signed literal spells, in decimal or hexadecimal. *)
 (* convert.from.numeral *)
 (* [Literal.Signed -> Integer] *)
 Definition numeral := fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      with_sign false (Literal.Unsigned.DEC d)
+      convert.from.numeral.unsigned false (Literal.Unsigned.DEC d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      with_sign true (Literal.Unsigned.DEC d)
+      convert.from.numeral.unsigned true (Literal.Unsigned.DEC d)
   | Literal.Signed.HEX (Literal.HEX.Signed.Positive h) =>
-      with_sign false (Literal.Unsigned.HEX h)
+      convert.from.numeral.unsigned false (Literal.Unsigned.HEX h)
   | Literal.Signed.HEX (Literal.HEX.Signed.Negative h) =>
-      with_sign true (Literal.Unsigned.HEX h)
+      convert.from.numeral.unsigned true (Literal.Unsigned.HEX h)
   end.
 
 End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* nat_difference *)
+Module sub. (* sub *)
+
+(* sub.nat *)
 (* [Nat -> Nat -> Integer] *)
-Fixpoint nat_difference (p : Nat) (q : Nat) : Integer :=
+Fixpoint nat (p : Nat) (q : Nat) : Integer :=
   match p, q with
   | Nat.One, Nat.One                   => 0
   | Nat.One, Nat.Successor q'          => - q'
   | Nat.Successor p', Nat.One          => + p'
-  | Nat.Successor p', Nat.Successor q' => nat_difference p' q'
+  | Nat.Successor p', Nat.Successor q' => nat p' q'
   end.
 
-(* nat0_difference *)
+(* sub.nat0 *)
 (* [Nat0 -> Nat0 -> Integer] *)
-Definition nat0_difference := fun (a : Nat0) (b : Nat0) .
+Definition nat0 := fun (a : Nat0) (b : Nat0) .
   match a, b with
   | Nat0.Zero, Nat0.Zero             => 0
   | Nat0.Zero, Nat0.Positive q       => - q
   | Nat0.Positive p, Nat0.Zero       => + p
-  | Nat0.Positive p, Nat0.Positive q => nat_difference p q
+  | Nat0.Positive p, Nat0.Positive q => sub.nat p q
   end.
+
+End sub. (* sub *)
 
 (* add *)
 (* [Integer -> Integer -> Integer] *)
 Definition add := fun (m : Integer) (n : Integer) .
-  nat0_difference (ramp m + ramp n)%n0
+  sub.nat0 (ramp m + ramp n)%n0
                           (ramp (negate m) + ramp (negate n))%n0.
 
 Notation "m + n" := (add m n) (only parsing)
@@ -436,7 +444,7 @@ Module difference. (* difference *)
 Module nat. (* difference.nat *)
 
 (* difference.nat.reflexivity *)
-Lemma reflexivity : forall (n : Nat), nat_difference n n = 0.
+Lemma reflexivity : forall (n : Nat), sub.nat n n = 0.
 Proof.
   intros n.
   match n with | | n' by IH end per Nat.induction.
@@ -452,7 +460,7 @@ Module inversion. (* difference.nat.left.inversion *)
 
 (* difference.nat.left.inversion.addition *)
 Lemma addition
-  : forall (k : Nat) (p : Nat), nat_difference (k + p)%n p = + k.
+  : forall (k : Nat) (p : Nat), sub.nat (k + p)%n p = + k.
 Proof.
   intros k p.
   match p with | | p' by IH end per Nat.induction.
@@ -475,7 +483,7 @@ Module inversion. (* difference.nat.right.inversion *)
 
 (* difference.nat.right.inversion.addition *)
 Lemma addition
-  : forall (k : Nat) (p : Nat), nat_difference p (k + p)%n = - k.
+  : forall (k : Nat) (p : Nat), sub.nat p (k + p)%n = - k.
 Proof.
   intros k p.
   match p with | | p' by IH end per Nat.induction.
@@ -498,7 +506,7 @@ End right. (* difference.nat.right *)
 (* difference.nat.well_definedness *)
 Lemma well_definedness
   : forall {p : Nat} {q : Nat} {r : Nat} {s : Nat},
-      (p + s)%n = (r + q)%n -> nat_difference p q = nat_difference r s.
+      (p + s)%n = (r + q)%n -> sub.nat p q = sub.nat r s.
 Proof.
   intros p q r s h.
   let proof t := Nat.order.strict.trichotomy p q.
@@ -540,7 +548,7 @@ Qed.
 
 (* difference.nat.negation *)
 Lemma negation
-  : forall (p : Nat) (q : Nat), negate (nat_difference p q) = nat_difference q p.
+  : forall (p : Nat) (q : Nat), negate (sub.nat p q) = sub.nat q p.
 Proof.
   intros p q.
   let proof t := Nat.order.strict.trichotomy p q.
@@ -573,8 +581,8 @@ Qed.
 (* difference.nat.specification *)
 Lemma specification
   : forall (p : Nat) (q : Nat),
-      (ramp (nat_difference p q) + q)%n0
-    = (ramp (negate (nat_difference p q)) + p)%n0.
+      (ramp (sub.nat p q) + q)%n0
+    = (ramp (negate (sub.nat p q)) + p)%n0.
 Proof.
   intros p q.
   let proof t := Nat.order.strict.trichotomy p q.
@@ -606,7 +614,7 @@ Module negative. (* difference.nat.negative *)
 
 (* difference.nat.negative.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) (k : Nat), nat_difference p q = - k <-> (p + k)%n = q.
+  : forall (p : Nat) (q : Nat) (k : Nat), sub.nat p q = - k <-> (p + k)%n = q.
 Proof.
   intros p q k.
   divide et impera.
@@ -630,7 +638,7 @@ Module zero. (* difference.nat.zero *)
 
 (* difference.nat.zero.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat), nat_difference p q = 0 <-> p = q.
+  : forall (p : Nat) (q : Nat), sub.nat p q = 0 <-> p = q.
 Proof.
   intros p q.
   divide et impera.
@@ -651,7 +659,7 @@ Module positive. (* difference.nat.positive *)
 
 (* difference.nat.positive.specification *)
 Lemma specification
-  : forall (p : Nat) (q : Nat) (k : Nat), nat_difference p q = + k <-> (q + k)%n = p.
+  : forall (p : Nat) (q : Nat) (k : Nat), sub.nat p q = + k <-> (q + k)%n = p.
 Proof.
   intros p q k.
   divide et impera.
@@ -674,7 +682,7 @@ End positive. (* difference.nat.positive *)
 (* difference.nat.scaling *)
 Lemma scaling
   : forall (k : Nat) (p : Nat) (q : Nat),
-      (+ k) * nat_difference p q = nat_difference (k * p)%n (k * q)%n.
+      (+ k) * sub.nat p q = sub.nat (k * p)%n (k * q)%n.
 Proof.
   intros k p q.
   let proof t := Nat.order.strict.trichotomy p q.
@@ -715,7 +723,7 @@ Module nat0. (* difference.nat0 *)
 
 (* difference.nat0.canonicity *)
 Lemma canonicity
-  : forall (x : Integer), nat0_difference (ramp x) (ramp (negate x)) = x.
+  : forall (x : Integer), sub.nat0 (ramp x) (ramp (negate x)) = x.
 Proof.
   intros x.
   match x with | p | | p end; simpl in |- *; quod idem est.
@@ -723,7 +731,7 @@ Qed.
 
 (* difference.nat0.reflexivity *)
 Lemma reflexivity
-  : forall (n : Nat0), nat0_difference n n = 0.
+  : forall (n : Nat0), sub.nat0 n n = 0.
 Proof.
   intros n.
   match n with | | p end.
@@ -740,7 +748,7 @@ Module inversion. (* difference.nat0.left.inversion *)
 (* difference.nat0.left.inversion.addition *)
 Lemma addition
   : forall (k : Nat) (a : Nat0),
-      nat0_difference (k + a)%n0 a = + k.
+      sub.nat0 (k + a)%n0 a = + k.
 Proof.
   intros k a.
   match a with | | q end.
@@ -761,7 +769,7 @@ Module inversion. (* difference.nat0.right.inversion *)
 (* difference.nat0.right.inversion.addition *)
 Lemma addition
   : forall (k : Nat) (a : Nat0),
-      nat0_difference a (k + a)%n0 = - k.
+      sub.nat0 a (k + a)%n0 = - k.
 Proof.
   intros k a.
   match a with | | q end.
@@ -778,8 +786,8 @@ End right. (* difference.nat0.right *)
 (* difference.nat0.specification *)
 Lemma specification
   : forall (a : Nat0) (b : Nat0),
-      (ramp (nat0_difference a b) + b)%n0
-      = (ramp (negate (nat0_difference a b)) + a)%n0.
+      (ramp (sub.nat0 a b) + b)%n0
+      = (ramp (negate (sub.nat0 a b)) + a)%n0.
 Proof.
   intros a b.
   match a with | | p end; match b with | | q end.
@@ -797,7 +805,7 @@ Qed.
 Lemma well_definedness
   : forall {a : Nat0} {b : Nat0} {c : Nat0} {d : Nat0},
       (a + d)%n0 = (c + b)%n0 ->
-      nat0_difference a b = nat0_difference c d.
+      sub.nat0 a b = sub.nat0 c d.
 Proof.
   intros a b c d h.
   match a with | | p end; match b with | | q end.
@@ -851,7 +859,7 @@ Qed.
 (* difference.nat0.negation *)
 Lemma negation
   : forall (a : Nat0) (b : Nat0),
-      negate (nat0_difference a b) = nat0_difference b a.
+      negate (sub.nat0 a b) = sub.nat0 b a.
 Proof.
   intros a b.
   match a with | | p end; match b with | | q end.
@@ -868,37 +876,37 @@ Qed.
 (* difference.nat0.additivity *)
 Theorem additivity
   : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
-      (nat0_difference a b) + (nat0_difference c d)
-    = nat0_difference (a + c)%n0 (b + d)%n0.
+      (sub.nat0 a b) + (sub.nat0 c d)
+    = sub.nat0 (a + c)%n0 (b + d)%n0.
 Proof.
   intros a b c d.
   simpl add in |- *.
   lemma facto
-    : (ramp (nat0_difference &a &b) + ramp (nat0_difference &c &d)
+    : (ramp (sub.nat0 &a &b) + ramp (sub.nat0 &c &d)
       + (&b + &d))%n0
       = (&a + &c
-        + (ramp (negate (nat0_difference &a &b))
-            + ramp (negate (nat0_difference &c &d))))%n0.
+        + (ramp (negate (sub.nat0 &a &b))
+            + ramp (negate (sub.nat0 &c &d))))%n0.
   {
     leibniz (Nat0.addition.interchange
-              (ramp (nat0_difference a b))
-              (ramp (nat0_difference c d))
+              (ramp (sub.nat0 a b))
+              (ramp (sub.nat0 c d))
               b d) in |- *.
     leibniz (difference.nat0.specification a b) in |- *.
     leibniz (difference.nat0.specification c d) in |- *.
     leibniz (Nat0.addition.interchange
-              (ramp (negate (nat0_difference a b))) a
-              (ramp (negate (nat0_difference c d))) c) in |- *.
+              (ramp (negate (sub.nat0 a b))) a
+              (ramp (negate (sub.nat0 c d))) c) in |- *.
     leibniz (Nat0.addition.commutativity
-              (ramp (negate (nat0_difference a b))
-                + ramp (negate (nat0_difference c d)))%n0
+              (ramp (negate (sub.nat0 a b))
+                + ramp (negate (sub.nat0 c d)))%n0
               (a + c)%n0) in |- *.
     quod idem est.
   }
   ipso (@difference.nat0.well_definedness
-          (ramp (nat0_difference a b) + ramp (nat0_difference c d))%n0
-          (ramp (negate (nat0_difference a b))
-            + ramp (negate (nat0_difference c d)))%n0
+          (ramp (sub.nat0 a b) + ramp (sub.nat0 c d))%n0
+          (ramp (negate (sub.nat0 a b))
+            + ramp (negate (sub.nat0 c d)))%n0
           (a + c)%n0
           (b + d)%n0
           facto).
@@ -907,8 +915,8 @@ Qed.
 (* difference.nat0.scaling *)
 Lemma scaling
   : forall (k : Nat) (a : Nat0) (b : Nat0),
-      (+ k) * nat0_difference a b
-      = nat0_difference
+      (+ k) * sub.nat0 a b
+      = sub.nat0
           (k * a)%n0
           (k * b)%n0.
 Proof.
@@ -921,13 +929,13 @@ Proof.
   - simpl in |- *.
     quod idem est.
   - lemma facto
-      : (+ &k) * nat_difference &p &q = nat_difference (&k * &p)%n (&k * &q)%n.
+      : (+ &k) * sub.nat &p &q = sub.nat (&k * &p)%n (&k * &q)%n.
     {
       ipso (difference.nat.scaling k p q).
     }
     let proof facto
-      : (+ &k) * nat0_difference p q
-        = nat_difference (&k * &p)%n (&k * &q)%n
+      : (+ &k) * sub.nat0 p q
+        = sub.nat (&k * &p)%n (&k * &q)%n
       := facto.
     ipso facto.
 Qed.

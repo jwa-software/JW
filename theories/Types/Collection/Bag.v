@@ -72,7 +72,7 @@ Definition insert
 Definition remove
   := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (a : K) (x : Sorted cmp) .
-  Map.Sorted.insert a (Nat0.saturating_sub (count a x) (Nat0.Positive Nat.One)) x.
+  Map.Sorted.insert a (Nat0.sub.saturating (count a x) (Nat0.Positive Nat.One)) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Bag.Sorted.size *)
@@ -106,7 +106,7 @@ Definition intersection := fun {K : Type} {cmp : K -> K -> Comparison}
 Definition difference := fun {K : Type} {cmp : K -> K -> Comparison}
                           (x : Sorted cmp) (y : Sorted cmp) .
   Map.Sorted.Annotated.scale
-    (fun (c : Nat0) (n : Nat0) . Nat0.saturating_sub n c) (fun (k : K) . count k y) x.
+    (fun (c : Nat0) (n : Nat0) . Nat0.sub.saturating n c) (fun (k : K) . count k y) x.
 
 (* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
  * away.
@@ -253,7 +253,7 @@ Proof.
   - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
-    leibniz (Nat0.increment.specification (count &u &x)) in |- *.
+    leibniz (Nat0.incrementation.specification (count &u &x)) in |- *.
     leibniz (Nat0.addition.commutativity (Nat0.Positive Nat.One) (count &u &x)) in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
@@ -289,17 +289,17 @@ Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (a : K) (x : Sorted cmp) (u : K),
       count u (remove a x)
-      = Nat0.saturating_sub (count u x)
+      = Nat0.sub.saturating (count u x)
           (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to cmp a u)).
 Proof.
   intros K cmp lt C a x u.
   let proof e
     : count &u (remove &a &x)
       = Support.iverson (count &u &x)
-          (Nat0.saturating_sub (count &a &x) (Nat0.Positive Nat.One))
+          (Nat0.sub.saturating (count &a &x) (Nat0.Positive Nat.One))
           (Ordered.equal_to &cmp &a &u)
     := Map.Sorted.Annotated.annotation.insertion Nat0.Zero &a
-         (Nat0.saturating_sub (count &a &x) (Nat0.Positive Nat.One)) &u &x.
+         (Nat0.sub.saturating (count &a &x) (Nat0.Positive Nat.One)) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &cmp &a &u) with | | end |- c.
   - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
@@ -404,11 +404,11 @@ Module difference. (* Bag.Sorted.difference *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (x : Sorted cmp) (y : Sorted cmp) (u : K),
-      count u (difference x y) = Nat0.saturating_sub (count u x) (count u y).
+      count u (difference x y) = Nat0.sub.saturating (count u x) (count u y).
 Proof.
   intros K cmp lt C x y u.
   ipso
-    (scaling (fun (c : Nat0) (n : Nat0) . Nat0.saturating_sub n c) (fun (k : &K) . count k &y)
+    (scaling (fun (c : Nat0) (n : Nat0) . Nat0.sub.saturating n c) (fun (k : &K) . count k &y)
       &u &x (fun (c : Nat0) . Identity.reflexivity Nat0.Zero)).
 Qed.
 
@@ -482,7 +482,7 @@ Theorem specification
       contains a x = true <-> ~ (count a x = Nat0.Zero).
 Proof.
   intros K cmp a x.
-  ipso (Support.test.reflection Nat0.Zero (count &a &x)).
+  ipso (Support.testing.reflection Nat0.Zero (count &a &x)).
 Qed.
 
 (* Bag.Sorted.membership.reflection *)
@@ -626,7 +626,7 @@ Proof.
     := @Map.Sorted.Annotated.sum.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &cmp &a) &x) in |- *.
   let proof o : size (singleton &cmp &a) = Nat0.Positive Nat.One := Identity.reflexivity _.
-  leibniz &o, (Nat0.increment.specification (size &x)) in |- *.
+  leibniz &o, (Nat0.incrementation.specification (size &x)) in |- *.
   quod idem est.
 Qed.
 

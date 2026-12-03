@@ -583,7 +583,7 @@ Definition w64 := fun (x : I64) .
 (* convert.into.b_signed *)
 (* [I64 -> Bin.Signed] *)
 Definition b_signed := fun (x : I64) .
-  Bin.Signed.b0_difference
+  Bin.Signed.sub.nat0.fast
     (unsigned_value x) (modulus * Bit.convert.into.nat0.fast (sign_bit x))%nat0_fast.
 
 (* The value in [Integer], through [convert.into.b_signed]. [Integer] is
@@ -2071,20 +2071,20 @@ Module conversion. (* conversion *)
 (* conversion.difference *)
 Lemma difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
-      convert.from.b_signed (Bin.Signed.b0_difference a b)
+      convert.from.b_signed (Bin.Signed.sub.nat0.fast a b)
       = convert.from.nat0.fast a + - convert.from.nat0.fast b.
 Proof.
   intros a b.
   let proof e := congru convert.from.nat0.fast, (Bin.Signed.difference.specification &a &b).
   leibniz
-    (reinterpretation.reduction.additivity (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) &b),
+    (reinterpretation.reduction.additivity (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast &a &b)) &b),
     (reinterpretation.reduction.additivity
-      (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b))) &a)
+      (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.sub.nat0.fast &a &b))) &a)
     in &e.
   simpl convert.from.b_signed in |- *.
-  let p := convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.b0_difference &a &b)) in &e |- *.
+  let p := convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast &a &b)) in &e |- *.
   let q :=
-    convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.b0_difference &a &b)))
+    convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.sub.nat0.fast &a &b)))
     in &e |- *.
   lemma rewritten : &p = (&q + convert.from.nat0.fast &a) + - convert.from.nat0.fast &b.
   {
@@ -2462,7 +2462,7 @@ Proof.
   }
   lemma embedding
     : forall (n : Nat0.Fast),
-        Bin.Signed.convert.from.nat0.fast n = Bin.Signed.b0_difference n 0%nat0_fast.
+        Bin.Signed.convert.from.nat0.fast n = Bin.Signed.sub.nat0.fast n 0%nat0_fast.
   {
     intros n.
     match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
@@ -2548,7 +2548,7 @@ Proof.
   simpl convert.into.b_signed, sign_bit in |- *.
   leibniz
     (&twice
-      (Bin.Signed.b0_difference
+      (Bin.Signed.sub.nat0.fast
         (unsigned_value
           (I64.introduction (Byte.introduction &x63 &x63 &x62 &x61 &x60 &x59 &x58 &x57)
             (Byte.introduction &x56 &x55 &x54 &x53 &x52 &x51 &x50 &x49)
@@ -2681,9 +2681,9 @@ Proof.
     leibniz &scaled in &e.
     let proof small := reinterpretation.sign.clear &x &s.
     match (unsigned_value &x) with | Zero | Positive q end |- f.
-    + simpl Bin.Signed.b0_difference in &e.
+    + simpl Bin.Signed.sub.nat0.fast in &e.
       ex &e quodlibet.
-    + simpl Bin.Signed.b0_difference in &e.
+    + simpl Bin.Signed.sub.nat0.fast in &e.
       let proof g := congru Bin.Signed.ramp, &e.
       simpl Bin.Signed.ramp in &g.
       leibniz &g in &small.
@@ -2726,9 +2726,9 @@ Proof.
     }
     leibniz &scaled in &e.
     match (unsigned_value &x) with | Zero | Positive q end |- f.
-    + simpl Bin.Signed.b0_difference in &e.
+    + simpl Bin.Signed.sub.nat0.fast in &e.
       ex &e quodlibet.
-    + simpl Bin.Signed.b0_difference in &e.
+    + simpl Bin.Signed.sub.nat0.fast in &e.
       ex &e quodlibet.
   - lemma whole : (modulus * Bit.convert.into.nat0.fast 1 = modulus)%nat0_fast.
     {
@@ -2949,7 +2949,7 @@ Proof.
   }
   simpl convert.into.b_signed in |- *.
   leibniz &valuek, &sign, &whole, (Bin.Signed.difference.invariance &swap) in |- *.
-  simpl Bin.Signed.b0_difference in |- *.
+  simpl Bin.Signed.sub.nat0.fast in |- *.
   quod idem est.
 Qed.
 
@@ -3254,7 +3254,7 @@ Module forward. (* Width.conversion.forward *)
 Theorem specification
   : forall (x : T),
       convert.into.b_signed x
-      = Bin.Signed.b0_difference (unsigned_value x)
+      = Bin.Signed.sub.nat0.fast (unsigned_value x)
           (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast (sign_bit x))%nat0_fast.
 Proof.
   intro x.

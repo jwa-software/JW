@@ -647,21 +647,21 @@ Module mapping. (* Map.Sorted.tree.mapping *)
 (* Map.Sorted.tree.mapping.projection *)
 Theorem projection
   : forall {K : Type} {V : Type} {W : Type} (f : V -> W) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t) = Tree.Avl.map Product.first t.
+      Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t.
 Proof.
   intros K V W f t.
   lemma same
-    : forall (p : Product &K &V), Product.first (Product.map_second &f p) = Product.first p.
+    : forall (p : Product &K &V), Product.first (Product.map.second &f p) = Product.first p.
   {
     intro p.
     match &p with | introduction a b end.
     simpl in |- *.
     quod idem est.
   }
-  leibniz (Tree.Avl.mapping.composition (Product.map_second &f) Product.first &t) in |- *.
+  leibniz (Tree.Avl.mapping.composition (Product.map.second &f) Product.first &t) in |- *.
   ipso
     (Tree.Avl.mapping.extensionality
-      (fun (p : Product &K &V) . Product.first (Product.map_second &f p)) Product.first &t
+      (fun (p : Product &K &V) . Product.first (Product.map.second &f p)) Product.first &t
       &same).
 Qed.
 
@@ -670,7 +670,7 @@ Theorem validity
   : forall {K : Type} {V : Type} {W : Type} (cmp : K -> K -> Comparison) (f : V -> W)
       (t : Tree.Avl (Product K V)),
       Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t))).
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t))).
 Proof.
   intros K V W cmp f t p.
   leibniz (tree.mapping.projection &f &t) in |- *.
@@ -823,7 +823,7 @@ Definition map := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {W : Ty
                     (f : V -> W) (m : Sorted cmp V) .
   match m with
   | Map.Sorted.introduction t p =>
-      Map.Sorted.introduction (Tree.Avl.map (Product.map_second f) t) (tree.mapping.validity cmp f t p)
+      Map.Sorted.introduction (Tree.Avl.map (Product.map.second f) t) (tree.mapping.validity cmp f t p)
   end.
 
 (* The pairs whose key and value pass [p]: [m] with the key of every other
@@ -1509,10 +1509,10 @@ Proof.
   simpl keys, map, convert.into.list, convert.into.avl in |- *.
   leibniz
     <- (Tree.Binary.conversion.mapping
-        Product.first (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map_second &f) &t))),
+        Product.first (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
     <- (Tree.Binary.conversion.mapping Product.first (Tree.Avl.convert.into.tree &t)),
     <- (Tree.Avl.mapping.commutation.conversion.tree
-        Product.first (Tree.Avl.map (Product.map_second &f) &t)),
+        Product.first (Tree.Avl.map (Product.map.second &f) &t)),
     <- (Tree.Avl.mapping.commutation.conversion.tree Product.first &t),
     (tree.mapping.projection &f &t)
     in |- *.
@@ -1533,7 +1533,7 @@ Proof.
   match &m with | introduction t p end.
   simpl values, map, convert.into.list, convert.into.avl in |- *.
   lemma same
-    : forall (q : Product &K &V), Product.second (Product.map_second &f q) = &f (Product.second q).
+    : forall (q : Product &K &V), Product.second (Product.map.second &f q) = &f (Product.second q).
   {
     intro q.
     match &q with | introduction a b end.
@@ -1542,18 +1542,18 @@ Proof.
   }
   leibniz
     <- (Tree.Binary.conversion.mapping
-        Product.second (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map_second &f) &t))),
+        Product.second (Tree.Avl.convert.into.tree (Tree.Avl.map (Product.map.second &f) &t))),
     <- (Tree.Binary.conversion.mapping Product.second (Tree.Avl.convert.into.tree &t)),
     <- (Tree.Binary.conversion.mapping
         &f (Tree.Binary.map Product.second (Tree.Avl.convert.into.tree &t))),
     <- (Tree.Avl.mapping.commutation.conversion.tree
-        Product.second (Tree.Avl.map (Product.map_second &f) &t)),
+        Product.second (Tree.Avl.map (Product.map.second &f) &t)),
     <- (Tree.Avl.mapping.commutation.conversion.tree Product.second &t),
     <- (Tree.Avl.mapping.commutation.conversion.tree &f (Tree.Avl.map Product.second &t)),
-    (Tree.Avl.mapping.composition (Product.map_second &f) Product.second &t),
+    (Tree.Avl.mapping.composition (Product.map.second &f) Product.second &t),
     (Tree.Avl.mapping.composition Product.second &f &t),
     (Tree.Avl.mapping.extensionality
-      (fun (q : Product &K &V) . Product.second (Product.map_second &f q))
+      (fun (q : Product &K &V) . Product.second (Product.map.second &f q))
       (fun (q : Product &K &V) . &f (Product.second q)) &t &same)
     in |- *.
   quod idem est.
@@ -1568,7 +1568,7 @@ Proof.
   intros K cmp V W f m.
   match &m with | introduction t p end.
   simpl size, map, convert.into.avl in |- *.
-  ipso (Tree.Avl.mapping.preservation.size (Product.map_second &f) &t).
+  ipso (Tree.Avl.mapping.preservation.size (Product.map.second &f) &t).
 Qed.
 
 End mapping. (* Map.Sorted.mapping *)
@@ -3656,7 +3656,7 @@ Proof.
     + let proof z : &zero = &v := &a.
       leibniz <- &z in &t.
       leibniz
-        (modus aequans (Support.test.refutation &zero &zero), (Identity.reflexivity &zero))
+        (modus aequans (Support.testing.refutation &zero &zero), (Identity.reflexivity &zero))
         in &t.
       ex &t quodlibet.
     + let proof z : &v' = &v := &a.
@@ -3746,7 +3746,7 @@ Proof.
     leibniz (normalize.absence &zero &m &k &t) in |- *.
     ipso
       (Identity.symmetry
-        (modus aequans (Support.test.refutation &zero (annotation &zero &k &m)), &t)).
+        (modus aequans (Support.testing.refutation &zero (annotation &zero &k &m)), &t)).
 Qed.
 
 (* Map.Sorted.Annotated.normalize.support *)

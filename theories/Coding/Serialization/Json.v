@@ -515,7 +515,7 @@ Fixpoint read_digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
   | []      => (Literal.DEC.Unsigned.End, [])%prod
   | c :: l' =>
       match Utf8.convert.into.dec c with
-      | Some digit => Product.map_first digit (read_digits l')
+      | Some digit => Product.map.first digit (read_digits l')
       | None       => (Literal.DEC.Unsigned.End, l)%prod
       end
   end.
@@ -655,15 +655,15 @@ Definition read_unsigned := fun (l : List Utf8) .
 (* [List Utf8 -> Result ((Bin.Signed * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition read_number := fun (l : List Utf8) .
   let unsigned :=
-    Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.nat0.fast)) (read_unsigned l) in
+    Result.map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast)) (read_unsigned l) in
   match l with
   | []      => unsigned
   | c :: l' =>
       match Utf8.test.code.unit c 0x2d%byte with
       | true  =>
           Result.map
-            (Product.map_first
-              (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
+            (Product.map.first
+              (Product.map.first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
             (read_unsigned l')
       | false => unsigned
       end
@@ -713,7 +713,7 @@ Definition unescape := fun (e : Utf8) .
 Fixpoint read_characters (l : List Utf8)
   : Result (List Utf8 * List Utf8) (Error * List Utf8) :=
   let prepend := fun (c : Utf8) (l' : List Utf8) .
-    Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l') in
+    Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read_characters l') in
   let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
     match Utf8.convert.from.code (U32.convert.from.nat0.fast u) with
     | Some c => prepend c l'
@@ -738,8 +738,8 @@ Fixpoint read_characters (l : List Utf8)
                 | true  =>
                     unit
                       (10000000000000000
-                        + Nat0.Fast.saturating_sub high 1101100000000000 * 10000000000
-                        + Nat0.Fast.saturating_sub low 1101110000000000)%nat0_fast
+                        + Nat0.Fast.sub.saturating high 1101100000000000 * 10000000000
+                        + Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
                       l''
                 end
             end
@@ -800,7 +800,7 @@ Definition read_string := fun (l : List Utf8) .
   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: l' =>
       match Utf8.test.code.unit c 0x22%byte with
-      | true  => Result.map (Product.map_first Utf8.String.convert.from.list) (read_characters l')
+      | true  => Result.map (Product.map.first Utf8.String.convert.from.list) (read_characters l')
       | false => Result.Error (Error.UnexpectedCharacter, c :: l')%prod
       end
   end.
@@ -816,7 +816,7 @@ Definition read_primitive := fun (l : List Utf8) .
   | []     => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: _ =>
       match Utf8.test.code.unit c 0x22%byte with
-      | true  => Result.map (Product.map_first Json.String) (read_string l)
+      | true  => Result.map (Product.map.first Json.String) (read_string l)
       | false =>
           match Utf8.test.code.unit c 0x6e%byte with
           | true  =>
@@ -874,7 +874,7 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
                   match Utf8.test.code.unit d 0x5d%byte with
                   | true  => Result.Ok (Json.Array [], r')%prod
                   | false =>
-                      Result.map (Product.map_first Json.Array) (read_elements_with_fuel fuel' r)
+                      Result.map (Product.map.first Json.Array) (read_elements_with_fuel fuel' r)
                   end
               end
           | false =>
@@ -886,7 +886,7 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
                       match Utf8.test.code.unit d 0x7d%byte with
                       | true  => Result.Ok (Json.Object [], r')%prod
                       | false =>
-                          Result.map (Product.map_first Json.Object)
+                          Result.map (Product.map.first Json.Object)
                             (read_members_with_fuel fuel' r)
                       end
                   end
@@ -913,7 +913,7 @@ with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
           | c :: r' =>
               match Utf8.test.code.unit c 0x2c%byte with
               | true  =>
-                  Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                  Result.map (Product.map.first (fun (vs : List Json) . v :: vs))
                     (read_elements_with_fuel fuel' r')
               | false =>
                   match Utf8.test.code.unit c 0x5d%byte with
@@ -953,7 +953,7 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
                           match Utf8.test.code.unit d 0x2c%byte with
                           | true  =>
                               Result.map
-                                (Product.map_first
+                                (Product.map.first
                                   (fun (ms : List (Utf8.String * Json)) . (n, v)%prod :: ms))
                                 (read_members_with_fuel fuel' r''')
                           | false =>
@@ -2209,7 +2209,7 @@ Qed.
 Lemma positivity
   : forall (p : Nat.Fast) (r : List Utf8),
       read_number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.nat0.fast))
+      = Result.map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
 Proof.
   intros p r.
@@ -2444,8 +2444,8 @@ Proof.
   lemma signed
     : read_number (Utf8.String.convert.into.list ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 ++ &r)
       = Result.map
-          (Product.map_first
-            (Product.map_first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
+          (Product.map.first
+            (Product.map.first (fun (n : Nat0.Fast) . Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast n))))
           (read_unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) ++ &r)).
   {
     ipso (Identity.reflexivity _).
@@ -2483,7 +2483,7 @@ Proof.
   intros r x l hf he.
   lemma signed
     : read_number (Utf8.String.convert.into.list "0"%utf8 ++ &r)
-      = Result.map (Product.map_first (Product.map_first Bin.Signed.convert.from.nat0.fast))
+      = Result.map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
           (read_unsigned (Utf8.String.convert.into.list "0"%utf8 ++ &r)).
   {
     ipso (Identity.reflexivity _).
@@ -2802,7 +2802,7 @@ Module character. (* reading.character *)
 Theorem inversion
   : forall (c : Utf8) (l : List Utf8),
       read_characters (Utf8.String.convert.into.list (escape c) ++ l)
-      = Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters l).
+      = Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read_characters l).
 Proof.
   intros c l.
   match &c with | x p | x y p | x y z p | x y z w p end.
@@ -2883,7 +2883,7 @@ Lemma prepending
       (forall (cs' : List Utf8) (r' : List Utf8),
         read_characters m = Result.Ok (cs', r')%prod ->
         forsome (p : List Utf8), m = p ++ r') ->
-      Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
+      Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read_characters m)
       = Result.Ok (cs, r)%prod ->
       forsome (p : List Utf8), m = p ++ r.
 Proof.
@@ -2908,7 +2908,7 @@ Lemma decoding
       match o with
       | None   => Result.Error w
       | Some c =>
-          Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
+          Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read_characters m)
       end = Result.Ok (cs, r)%prod ->
       forsome (p : List Utf8), m = p ++ r.
 Proof.
@@ -3081,7 +3081,7 @@ Lemma prepending
   : forall (c : Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
         ~ (read_characters m = Result.Error (Error.OutOfFuel, r')%prod)) ->
-      ~ (Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
+      ~ (Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read_characters m)
         = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c m r h e.
@@ -3100,7 +3100,7 @@ Lemma decoding
       ~ (match o with
         | None   => Result.Error (Error.LoneSurrogate, x)%prod
         | Some c =>
-            Result.map (Product.map_first (fun (s : List Utf8) . c :: s)) (read_characters m)
+            Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (read_characters m)
         end = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros o x m r h e.
@@ -3242,7 +3242,7 @@ Proof.
   match &s with | cs end.
   lemma unfolded
     : read_string (Utf8.String.convert.into.list (quote (Utf8.String.introduction &cs)) ++ &l)
-      = Result.map (Product.map_first Utf8.String.convert.from.list)
+      = Result.map (Product.map.first Utf8.String.convert.from.list)
           (read_characters
             ((Utf8.String.convert.into.list
                 (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
@@ -3459,7 +3459,7 @@ Lemma unfolding
             | c :: r' =>
                 match Utf8.test.code.unit c 0x2c%byte with
                 | true  =>
-                    Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                    Result.map (Product.map.first (fun (vs : List Json) . v :: vs))
                       (read_elements_with_fuel n r')
                 | false =>
                     match Utf8.test.code.unit c 0x5d%byte with
@@ -3558,7 +3558,7 @@ Proof.
         <- (fuel.successor (fuel_for &f (Utf8.String.convert.into.list (generator.utf8_string &a))) &X')
         in |- *.
       ipso
-        (congru (Result.map (Product.map_first (fun (vs : List Json) . &a :: vs))),
+        (congru (Result.map (Product.map.first (fun (vs : List Json) . &a :: vs))),
           (&IH &all' &b &Pb (Nat.Successor (fuel_for &f (Utf8.String.convert.into.list (generator.utf8_string &a))))
             &l &X' &H0)).
 Qed.
@@ -3589,7 +3589,7 @@ Lemma unfolding
                             match Utf8.test.code.unit d 0x2c%byte with
                             | true  =>
                                 Result.map
-                                  (Product.map_first
+                                  (Product.map.first
                                     (fun (ms : List (Utf8.String * Json)) . (s, v)%prod :: ms))
                                   (read_members_with_fuel n r''')
                             | false =>
@@ -3625,7 +3625,7 @@ Lemma step
             match Utf8.test.code.unit d 0x2c%byte with
             | true  =>
                 Result.map
-                  (Product.map_first
+                  (Product.map.first
                     (fun (ms : List (Utf8.String * Json)) . (n, w)%prod :: ms))
                   (read_members_with_fuel N r''')
             | false =>
@@ -3819,7 +3819,7 @@ Proof.
       ipso
         (congru
           (Result.map
-            (Product.map_first
+            (Product.map.first
               (fun (ms : List (Utf8.String * Json)) . (&n, &w)%prod :: ms))),
           (trans
             (congru (fun (N : Nat) . read_members_with_fuel N &X''), &remaining),
@@ -3845,7 +3845,7 @@ Lemma unfolding
                     match Utf8.test.code.unit d 0x5d%byte with
                     | true  => Result.Ok (Json.Array [], r')%prod
                     | false =>
-                        Result.map (Product.map_first Json.Array) (read_elements_with_fuel n r)
+                        Result.map (Product.map.first Json.Array) (read_elements_with_fuel n r)
                     end
                 end
             | false =>
@@ -3857,7 +3857,7 @@ Lemma unfolding
                         match Utf8.test.code.unit d 0x7d%byte with
                         | true  => Result.Ok (Json.Object [], r')%prod
                         | false =>
-                            Result.map (Product.map_first Json.Object)
+                            Result.map (Product.map.first Json.Object)
                               (read_members_with_fuel n r)
                         end
                     end
@@ -4056,7 +4056,7 @@ Lemma array
   : forall (v : Json) (Y : List Utf8) (n : Nat),
       read_value_with_fuel (Nat.Successor n)
         (Utf8.OneByte 0x5b%byte I :: (Utf8.String.convert.into.list (generator.utf8_string v) ++ Y))
-      = Result.map (Product.map_first Json.Array)
+      = Result.map (Product.map.first Json.Array)
           (read_elements_with_fuel n (Utf8.String.convert.into.list (generator.utf8_string v) ++ Y)).
 Proof.
   intros v Y n.
@@ -4115,7 +4115,7 @@ Qed.
 Lemma object
   : forall (n : Nat) (X : List Utf8),
       read_value_with_fuel (Nat.Successor n) (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
-      = Result.map (Product.map_first Json.Object) (read_members_with_fuel n (""""%utf8c :: X)).
+      = Result.map (Product.map.first Json.Object) (read_members_with_fuel n (""""%utf8c :: X)).
 Proof.
   intros n X.
   ipso (Identity.reflexivity _).
@@ -4207,7 +4207,7 @@ Proof.
       : read_value_with_fuel
           (fuel_for &f (Utf8.String.convert.into.list (generator.utf8_string (Json.String &s)) ++ &l))
           (Utf8.String.convert.into.list (generator.utf8_string (Json.String &s)) ++ &l)
-        = Result.map (Product.map_first Json.String)
+        = Result.map (Product.map.first Json.String)
             (read_string (Utf8.String.convert.into.list (quote &s) ++ &l)).
     { ipso (Identity.reflexivity _). }
     leibniz &string, (reading.string.inversion &s &l) in |- *.
@@ -4861,7 +4861,7 @@ Lemma mapping
   : forall {A : Type} {B : Type} (f : A -> B) (l : List Utf8) (m : List Utf8)
       (q : Result (A * List Utf8) (Error * List Utf8)),
       (forsome (p : List Utf8), l = p ++ m) -> Suffix m q ->
-      Suffix l (Result.map (Product.map_first f) q).
+      Suffix l (Result.map (Product.map.first f) q).
 Proof.
   intros A B f l m q h s.
   simpl Suffix in &s |- *.
@@ -4906,7 +4906,7 @@ Proof.
   ipso
     (Induced.introduction
       (Nat0.order.strict.transitivity
-        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
         (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
 Qed.
 
@@ -4922,7 +4922,7 @@ Proof.
   intros l.
   ipso
     (Induced.introduction
-      (Nat0.increment.order.extensivity (List.length &l + List.length &l)%n0)).
+      (Nat0.incrementation.order.extensivity (List.length &l + List.length &l)%n0)).
 Qed.
 
 (* measure.elements.elements *)
@@ -4935,13 +4935,13 @@ Proof.
   intros l c r h.
   let proof double
     := Nat0.order.strict.transitivity
-        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
         (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)).
   let proof raised
     := Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
   leibniz
-    <- (Nat0.increment.specification (List.length &r + List.length &r)%n0),
-    <- (Nat0.increment.specification (List.length &l + List.length &l)%n0)
+    <- (Nat0.incrementation.specification (List.length &r + List.length &r)%n0),
+    <- (Nat0.incrementation.specification (List.length &l + List.length &l)%n0)
     in &raised.
   ipso (Induced.introduction &raised).
 Qed.
@@ -4960,7 +4960,7 @@ Proof.
   ipso
     (Induced.introduction
       (Nat0.order.strict.transitivity
-        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
         (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
 Qed.
 
@@ -4975,7 +4975,7 @@ Proof.
   ipso
     (Induced.introduction
       (Nat0.order.strict.transitivity
-        (Nat0.increment.order.extensivity (List.length &r + List.length &r)%n0)
+        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
         (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
 Qed.
 
@@ -5027,7 +5027,7 @@ Definition descend_value := fun (l : List Utf8)
                       let s := recurse (Coproduct.right (Coproduct.left r))
                                 (measure.value.elements l c r w) in
                       Sigma.introduction
-                        (Result.map (Product.map_first Json.Array) (Sigma.witness s))
+                        (Result.map (Product.map.first Json.Array) (Sigma.witness s))
                         (suffix.mapping Json.Array l r (Sigma.witness s) below
                           (Sigma.evidence s))
                   end
@@ -5057,7 +5057,7 @@ Definition descend_value := fun (l : List Utf8)
                           let s := recurse (Coproduct.right (Coproduct.right r))
                                     (measure.value.members l c r w) in
                           Sigma.introduction
-                            (Result.map (Product.map_first Json.Object) (Sigma.witness s))
+                            (Result.map (Product.map.first Json.Object) (Sigma.witness s))
                             (suffix.mapping Json.Object l r (Sigma.witness s) below
                               (Sigma.evidence s))
                       end
@@ -5109,7 +5109,7 @@ Definition descend_elements := fun (l : List Utf8)
                   let s' := recurse (Coproduct.right (Coproduct.left r'))
                               (measure.elements.elements l c r' hc) in
                   Sigma.introduction
-                    (Result.map (Product.map_first (fun (vs : List Json) . v :: vs))
+                    (Result.map (Product.map.first (fun (vs : List Json) . v :: vs))
                       (Sigma.witness s'))
                     (suffix.mapping (fun (vs : List Json) . v :: vs) l r' (Sigma.witness s')
                       below (Sigma.evidence s'))
@@ -5209,7 +5209,7 @@ Definition descend_members := fun (l : List Utf8)
                                               (measure.members.members l d r''' hd) in
                                   Sigma.introduction
                                     (Result.map
-                                      (Product.map_first
+                                      (Product.map.first
                                         (fun (ms : List (Utf8.String * Json)) . (n, v)%prod :: ms))
                                       (Sigma.witness s'))
                                     (suffix.mapping
@@ -5301,7 +5301,7 @@ Module utf8_string. (* convert.from.utf8_string *)
 (* [Utf8.String -> Result Json (Error * Nat0)] *)
 Definition fast := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
-  let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
+  let position := fun (r : List Utf8) . Nat0.sub.saturating (List.length l) (List.length r) in
   match read_value_with_fuel (fuel_for Nat.One l) l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
@@ -5321,7 +5321,7 @@ End utf8_string. (* convert.from.utf8_string *)
 (* [Utf8.String -> Result Json (Error * Nat0)] *)
 Definition utf8_string := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
-  let position := fun (r : List Utf8) . Nat0.saturating_sub (List.length l) (List.length r) in
+  let position := fun (r : List Utf8) . Nat0.sub.saturating (List.length l) (List.length r) in
   match read_value l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
@@ -5763,7 +5763,7 @@ Proof.
         | Result.Error (Product.introduction e r) =>
             Result.Error
               (e,
-                Nat0.saturating_sub (List.length (Utf8.String.convert.into.list (convert.into.utf8_string &v)))
+                Nat0.sub.saturating (List.length (Utf8.String.convert.into.list (convert.into.utf8_string &v)))
                   (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
             match List.drop_while test.whitespace r with
@@ -5771,7 +5771,7 @@ Proof.
             | c :: r' =>
                 Result.Error
                   (Error.TrailingInput,
-                    Nat0.saturating_sub (List.length (Utf8.String.convert.into.list (convert.into.utf8_string &v)))
+                    Nat0.sub.saturating (List.length (Utf8.String.convert.into.list (convert.into.utf8_string &v)))
                       (List.length (c :: r')))%prod
             end
         end.
@@ -5801,14 +5801,14 @@ Proof.
         with
         | Result.Error (Product.introduction e r) =>
             Result.Error
-              (e, Nat0.saturating_sub (List.length (Utf8.String.convert.into.list &s)) (List.length r))%prod
+              (e, Nat0.sub.saturating (List.length (Utf8.String.convert.into.list &s)) (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
             match List.drop_while test.whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
                   (Error.TrailingInput,
-                    Nat0.saturating_sub (List.length (Utf8.String.convert.into.list &s))
+                    Nat0.sub.saturating (List.length (Utf8.String.convert.into.list &s))
                       (List.length (c :: r')))%prod
             end
         end.

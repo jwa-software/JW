@@ -1119,7 +1119,7 @@ End left. (* conversion.shifting.left *)
 (* conversion.shifting.left *)
 Theorem left
   : forall (x : U32) (k : Nat0),
-      (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift_left x k %. modulus)%nat0_fast.
+      (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k %. modulus)%nat0_fast.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1130,7 +1130,7 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Nat0.Fast.shift_left in |- *.
+    simpl Nat0.Fast.shift.left in |- *.
     leibniz
       (Nat0.Fast.modulo.identity
         (convert.into.nat0.fast &x) modulus (conversion.boundedness &x))
@@ -1141,7 +1141,7 @@ Proof.
     + intros x.
       leibniz
         (conversion.shifting.left.doubling &x),
-        (Nat0.Fast.shift.left.doubling (convert.into.nat0.fast &x))
+        (Nat0.Fast.shifting.left.doubling (convert.into.nat0.fast &x))
         in |- *.
       quod idem est.
     + intros x.
@@ -1157,16 +1157,16 @@ Proof.
         &unfolding,
         (&IH (shift.left &x 1%n0)),
         (conversion.shifting.left.doubling &x),
-        (Nat0.Fast.shift.left.multiplication
+        (Nat0.Fast.shifting.left.multiplication
           ((10 * convert.into.nat0.fast &x) %. modulus)%nat0_fast
           (Nat0.Positive &n')),
         (Nat0.Fast.modulo.product.left.absorption
           (10 * convert.into.nat0.fast &x)%nat0_fast
-          (Nat0.Fast.shift_left 1%nat0_fast (Nat0.Positive &n'))
+          (Nat0.Fast.shift.left 1%nat0_fast (Nat0.Positive &n'))
           modulus),
-        <- (Nat0.Fast.shift.left.multiplication
+        <- (Nat0.Fast.shifting.left.multiplication
           (10 * convert.into.nat0.fast &x)%nat0_fast (Nat0.Positive &n')),
-        <- (Nat0.Fast.shift.left.successor (convert.into.nat0.fast &x) &n')
+        <- (Nat0.Fast.shifting.left.successor (convert.into.nat0.fast &x) &n')
         in |- *.
       quod idem est.
 Qed.
@@ -1202,7 +1202,7 @@ End right. (* conversion.shifting.right *)
 (* conversion.shifting.right *)
 Theorem right
   : forall (x : U32) (k : Nat0),
-      convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift_right x k.
+      convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift.right x k.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1213,14 +1213,14 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Nat0.Fast.shift_right in |- *.
+    simpl Nat0.Fast.shift.right in |- *.
     quod idem est.
   - extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
       leibniz (conversion.shifting.right.halving &x) in |- *.
-      simpl Nat0.Fast.shift_right in |- *.
-      simpl Nat0.Fast.shift_right_nat in |- *.
+      simpl Nat0.Fast.shift.right in |- *.
+      simpl Nat0.Fast.shift.right.nat in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
@@ -1232,11 +1232,11 @@ Proof.
         quod idem est.
       }
       lemma step
-        : Nat0.Fast.shift_right (convert.into.nat0.fast &x) (Nat0.Positive (Nat.Successor &n'))
-          = Nat0.Fast.shift_right
+        : Nat0.Fast.shift.right (convert.into.nat0.fast &x) (Nat0.Positive (Nat.Successor &n'))
+          = Nat0.Fast.shift.right
               (Nat0.Fast.halve (convert.into.nat0.fast &x)) (Nat0.Positive &n').
       {
-        ipso (Nat0.Fast.shift.right.successor (convert.into.nat0.fast &x) (Nat0.Positive &n')).
+        ipso (Nat0.Fast.shifting.right.successor (convert.into.nat0.fast &x) (Nat0.Positive &n')).
       }
       leibniz
         &unfolding,

@@ -367,15 +367,15 @@ Definition coding_calendar_all_delivers_date_calendar_ordinal_validity
       Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (Date.days_in_year y))
       -> Assert
           (Date.test.valid y
-              (Date.month_after_days y (Nat0.Fast.saturating_sub d 1))
-              (Date.day_of_month_after_days y (Nat0.Fast.saturating_sub d 1)))
+              (Date.month_after_days y (Nat0.Fast.sub.saturating d 1))
+              (Date.day_of_month_after_days y (Nat0.Fast.sub.saturating d 1)))
   := Date.calendar.ordinal.validity.
 
 Definition coding_calendar_all_delivers_date_calendar_inversion
   : forall (y : Nat.Fast) (m : Month) (d : Nat.Fast),
       Assert (Date.test.valid y m d)
       -> Date.calendar_date_after_days y
-          (Date.days_before_month y m + Nat0.Fast.saturating_sub d 1)%nat0_fast
+          (Date.days_before_month y m + Nat0.Fast.sub.saturating d 1)%nat0_fast
         = (m, d)%prod
   := Date.calendar.inversion.
 
@@ -383,7 +383,7 @@ Definition coding_calendar_all_delivers_date_calendar_reconstruction
   : forall (y : Nat.Fast) (days : Nat0.Fast),
       (days < Date.days_in_year y)%nat0_fast
       -> (Date.days_before_month y (Date.month_after_days y days)
-            + Nat0.Fast.saturating_sub (Date.day_of_month_after_days y days) 1)%nat0_fast
+            + Nat0.Fast.sub.saturating (Date.day_of_month_after_days y days) 1)%nat0_fast
         = days
   := Date.calendar.reconstruction.
 

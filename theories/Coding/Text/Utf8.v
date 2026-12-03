@@ -2164,7 +2164,7 @@ Qed.
 (* String.substring.length *)
 Theorem length
   : forall (s : String) (start : Nat0) (len : Nat0),
-      length (substring s start len) = Nat0.min len (Nat0.saturating_sub (length s) start).
+      length (substring s start len) = Nat0.min len (Nat0.sub.saturating (length s) start).
 Proof.
   intros s start len.
   match &s with | introduction l end.

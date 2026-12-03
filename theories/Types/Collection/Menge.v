@@ -592,7 +592,7 @@ Proof.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (size &s0))).
+              (Nat0.incrementation.order.extensivity (size &s0))).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
       }
@@ -602,8 +602,8 @@ Proof.
         : (List.length &k' + ++ (size &s0) = ++ (List.length &k') + size &s0)%n0.
       {
         leibniz
-          (Nat0.increment.specification (size &s0)),
-          (Nat0.increment.specification (List.length &k')),
+          (Nat0.incrementation.specification (size &s0)),
+          (Nat0.incrementation.specification (List.length &k')),
           <- (Nat0.addition.associativity (List.length &k') 1%n0 (size &s0)),
           (Nat0.addition.commutativity (List.length &k') 1%n0)
           in |- *.
@@ -624,14 +624,14 @@ Proof.
       match (&p &a) with | | end |- c.
       + simpl in |- *.
         leibniz
-          (Nat0.increment.specification (List.length (List.filter &p &l'))),
-          (Nat0.increment.specification (List.length &l'))
+          (Nat0.incrementation.specification (List.length (List.filter &p &l'))),
+          (Nat0.incrementation.specification (List.length &l'))
           in |- *.
         ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
       + ipso
           (Closure.Reflexive.transitivity _ _ _ &IH
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (List.length &l')))).
+              (Nat0.incrementation.order.extensivity (List.length &l')))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
   lemma z : size (empty &cmp) = 0%n0.
@@ -711,7 +711,7 @@ Proof.
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (size &s0))).
+              (Nat0.incrementation.order.extensivity (size &s0))).
       }
       ipso (Closure.Reflexive.transitivity _ _ _ &grow (&IH (insert &b &s0))).
   }

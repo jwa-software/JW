@@ -179,7 +179,7 @@ Definition days_in_quadricentennium : Nat.Fast := ((4%nat_fast_decimal * days_in
 (* The years before [y], the first year being 1. *)
 (* years_before *)
 (* [Year -> Nat0.Fast] *)
-Definition years_before := fun (y : Year) . Nat0.Fast.saturating_sub y 1.
+Definition years_before := fun (y : Year) . Nat0.Fast.sub.saturating y 1.
 
 (* The days before January 1 of [y]: the years before [y] taken apart into
  * whole quadricentennia, then whole centuries, then whole quadrennia, then
@@ -244,7 +244,7 @@ Definition day_of_year := fun (x : Date) .
 Definition day_number := fun (x : Date) .
   days_before_year (year x)
     + days_before_month (year x) (month x)
-    + Nat0.Fast.saturating_sub (day x) 1.
+    + Nat0.Fast.sub.saturating (day x) 1.
 
 (* The months from January of year 1 to the date's month, January of year 1
  * being 0.
@@ -276,7 +276,7 @@ Definition weekday := fun (x : Date) . weekday_of_day_number (day_number x).
 (* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
 Definition div_clamped_at_3 := fun (r : Nat0.Fast) (d : Nat.Fast) .
   let quotient := Nat0.Fast.min (r /. d) 3 in
-  (quotient, Nat0.Fast.saturating_sub r (quotient * d)).
+  (quotient, Nat0.Fast.sub.saturating r (quotient * d)).
 
 (* The whole years before day number [n], and the days of its year before it,
  * counted through the quadricentennia, the centuries, the quadrennia and the
@@ -345,7 +345,7 @@ Definition calendar_date_after_days := fun (y : Year) (days : Days) .
             end
         end
     end in
-  (month, Nat0.Fast.successor (Nat0.Fast.saturating_sub days (days_before_month y month))).
+  (month, Nat0.Fast.successor (Nat0.Fast.sub.saturating days (days_before_month y month))).
 
 (* The month in year [y] that holds the date [days] days after January 1. *)
 (* month_after_days *)
@@ -902,7 +902,7 @@ Proof.
     simpl years_before in |- *.
     leibniz
       (Nat0.Fast.conversion.subtraction.saturating (y + k)%nat_fast 1),
-      (Nat0.Fast.conversion.addition (Nat0.Fast.saturating_sub y 1) k),
+      (Nat0.Fast.conversion.addition (Nat0.Fast.sub.saturating y 1) k),
       (Nat0.Fast.conversion.subtraction.saturating y 1)
       in |- *.
     simpl Nat0.Fast.convert.into.nat0 in |- *.
@@ -931,13 +931,13 @@ Proof.
   {
     simpl years_before in |- *.
     leibniz
-      (Nat0.Fast.conversion.addition (Nat0.Fast.saturating_sub y 1) 1),
+      (Nat0.Fast.conversion.addition (Nat0.Fast.sub.saturating y 1) 1),
       (Nat0.Fast.conversion.subtraction.saturating y 1)
       in |- *.
     simpl Nat0.Fast.convert.into.nat0 in |- *.
     leibniz
       (Nat0.addition.commutativity
-        (Nat0.saturating_sub
+        (Nat0.sub.saturating
             (Nat0.Positive (Nat.Fast.convert.into.nat &y)) (Nat0.Positive (Nat.Fast.convert.into.nat 1)))
         (Nat0.Positive (Nat.Fast.convert.into.nat 1)))
       in |- *.
@@ -1614,7 +1614,7 @@ Proof.
     : Assert
         (test.valid y (month_after_days y days)
           (Nat0.Fast.successor
-              (Nat0.Fast.saturating_sub days (days_before_month y (month_after_days y days))))).
+              (Nat0.Fast.sub.saturating days (days_before_month y (month_after_days y days))))).
   {
     simpl test.valid in |- *.
     let m := month_after_days y days in &started, &before |- *.
@@ -1624,7 +1624,7 @@ Proof.
     let k := days_in_month y m in &before |- *.
     let proof k := &k.
     let proof restored := Nat0.Fast.subtraction.saturating.specification &started.
-    let s := Nat0.Fast.saturating_sub days c in &restored |- *.
+    let s := Nat0.Fast.sub.saturating days c in &restored |- *.
     let proof s := &s.
     lemma inside : s < k.
     {
@@ -1659,8 +1659,8 @@ Theorem validity
       Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_year y))
       -> Assert
           (test.valid y
-              (month_after_days y (Nat0.Fast.saturating_sub d 1))
-              (day_of_month_after_days y (Nat0.Fast.saturating_sub d 1))).
+              (month_after_days y (Nat0.Fast.sub.saturating d 1))
+              (day_of_month_after_days y (Nat0.Fast.sub.saturating d 1))).
 Proof.
   intros y d a.
   let proof t := modus aequans (Assert.specification _), &a.
@@ -1678,15 +1678,15 @@ Proof.
       }
       ipso (disjoin _, &facto).
   }
-  lemma earlier : Nat0.Fast.saturating_sub d 1 < d.
+  lemma earlier : Nat0.Fast.sub.saturating d 1 < d.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists 1.
     ipso (year.antecedence.restoration &d).
   }
-  ipso (calendar.validity &y (Nat0.Fast.saturating_sub d 1)
+  ipso (calendar.validity &y (Nat0.Fast.sub.saturating d 1)
           (@Closure.Reflexive.right.absorption _ Nat0.Fast.LessThan _
-            (Nat0.Fast.saturating_sub d 1) (Nat0.Fast.Positive &d) (Nat0.Fast.Positive (days_in_year &y))
+            (Nat0.Fast.sub.saturating d 1) (Nat0.Fast.Positive &d) (Nat0.Fast.Positive (days_in_year &y))
             &earlier &within)).
 Qed.
 
@@ -1699,7 +1699,7 @@ End ordinal. (* calendar.ordinal *)
 Theorem inversion
   : forall (y : Year) (m : Month) (d : Day),
       Assert (test.valid y m d)
-      -> calendar_date_after_days y (days_before_month y m + Nat0.Fast.saturating_sub d 1) = (m, d).
+      -> calendar_date_after_days y (days_before_month y m + Nat0.Fast.sub.saturating d 1) = (m, d).
 Proof.
   intros y m d a.
   simpl test.valid in &a.
@@ -1718,13 +1718,13 @@ Proof.
       }
       ipso (disjoin _, &facto).
   }
-  lemma earlier : Nat0.Fast.saturating_sub d 1 < d.
+  lemma earlier : Nat0.Fast.sub.saturating d 1 < d.
   {
     simpl Nat0.Fast.LessThan in |- *.
     exists 1.
     ipso (year.antecedence.restoration &d).
   }
-  let s := Nat0.Fast.saturating_sub d 1 in &earlier |- *.
+  let s := Nat0.Fast.sub.saturating d 1 in &earlier |- *.
   let proof restored : s + 1 = d := year.antecedence.restoration &d.
   let c := days_before_month y m in |- *.
   lemma lower : c <= c + s.
@@ -1782,7 +1782,7 @@ Proof.
             &loop)
         quodlibet.
   }
-  lemma day : Nat0.Fast.successor (Nat0.Fast.saturating_sub (c + s) c) = d.
+  lemma day : Nat0.Fast.successor (Nat0.Fast.sub.saturating (c + s) c) = d.
   {
     leibniz (Nat0.Fast.addition.commutativity &c &s) in |- *.
     leibniz (Nat0.Fast.subtraction.saturating.inversion.addition &s &c) in |- *.
@@ -1801,7 +1801,7 @@ Proof.
     : calendar_date_after_days y (c + s)
       = (month_after_days y (c + s),
         Nat0.Fast.successor
-          (Nat0.Fast.saturating_sub (c + s) (days_before_month y (month_after_days y (c + s))))).
+          (Nat0.Fast.sub.saturating (c + s) (days_before_month y (month_after_days y (c + s))))).
   {
     ipso (refl (calendar_date_after_days &y (&c + &s))).
   }
@@ -1819,21 +1819,21 @@ Theorem reconstruction
   : forall (y : Year) (days : Days),
       days < days_in_year y
       -> days_before_month y (month_after_days y days)
-          + Nat0.Fast.saturating_sub (day_of_month_after_days y days) 1
+          + Nat0.Fast.sub.saturating (day_of_month_after_days y days) 1
         = days.
 Proof.
   intros y days h.
   match (calendar.boundedness &y &days &h) with | started _ end.
   lemma facto
     : days_before_month y (month_after_days y days)
-        + Nat0.Fast.saturating_sub
+        + Nat0.Fast.sub.saturating
             (Nat0.Fast.successor
-              (Nat0.Fast.saturating_sub days (days_before_month y (month_after_days y days))))
+              (Nat0.Fast.sub.saturating days (days_before_month y (month_after_days y days))))
             1
       = days.
   {
     let proof restored := Nat0.Fast.subtraction.saturating.specification &started.
-    let s := Nat0.Fast.saturating_sub days (days_before_month y (month_after_days y days))
+    let s := Nat0.Fast.sub.saturating days (days_before_month y (month_after_days y days))
       in &restored |- *.
     let proof s := &s.
     leibniz
@@ -1883,7 +1883,7 @@ Proof.
     leibniz (Nat0.Fast.addition.commutativity (r %. d) ((r /. d) * d)), &reconstruction in |- *.
     quod idem est.
   }
-  lemma remainder : Nat0.Fast.saturating_sub r ((r /. d) * d) < d.
+  lemma remainder : Nat0.Fast.sub.saturating r ((r /. d) * d) < d.
   {
     let proof inverted :=
       Nat0.Fast.subtraction.saturating.inversion.addition (r %. d) ((r /. d) * d).
@@ -1943,7 +1943,7 @@ Proof.
       leibniz &left in &right.
       ipso &right.
     }
-    lemma facto : r = 4 * d /\ Nat0.Fast.saturating_sub r (3 * d) = d /\ (3 : Nat0.Fast) = 3.
+    lemma facto : r = 4 * d /\ Nat0.Fast.sub.saturating r (3 * d) = d /\ (3 : Nat0.Fast) = 3.
     {
       divide et impera.
       - ipso &equal.
@@ -2541,7 +2541,7 @@ Definition day_number := fun (n : Days) .
 Definition day_of_year := fun (y : Year) (d : Day) .
   Assert.guard (Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_year y))
     (fun (a : Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_year y))) .
-      let days := Nat0.Fast.saturating_sub d 1 in
+      let days := Nat0.Fast.sub.saturating d 1 in
       Date.introduction y (month_after_days y days) (day_of_month_after_days y days)
         (calendar.ordinal.validity y d a)).
 
@@ -2565,7 +2565,7 @@ Definition add_days := fun (x : Date) (k : Days) . convert.from.day_number (day_
 (* [Date -> Days -> Option Date] *)
 Definition subtract_days := fun (x : Date) (k : Days) .
   match Nat0.Fast.less_than_or_equal_to k (day_number x) with
-  | true  => Some (convert.from.day_number (Nat0.Fast.saturating_sub (day_number x) k))
+  | true  => Some (convert.from.day_number (Nat0.Fast.sub.saturating (day_number x) k))
   | false => None
   end.
 
@@ -2581,7 +2581,7 @@ Definition previous_day := fun (d : Date) . subtract_days d 1.
 (* days_between *)
 (* [Date -> Date -> Bin.Signed] *)
 Definition days_between := fun (d1 : Date) (d2 : Date) .
-  Bin.Signed.b0_difference (day_number d2) (day_number d1).
+  Bin.Signed.sub.nat0.fast (day_number d2) (day_number d1).
 
 (* first_day_of_month *)
 (* [Date -> Date] *)
@@ -2712,10 +2712,10 @@ Proof.
     ipso (modus aequans (Assert.specification _), &checked).
   }
   lemma located
-    : calendar_date_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1) = (m, d).
+    : calendar_date_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1) = (m, d).
   {
     lemma days
-      : Nat0.Fast.saturating_sub (day_of_year X) 1 = days_before_month y m + Nat0.Fast.saturating_sub d 1.
+      : Nat0.Fast.sub.saturating (day_of_year X) 1 = days_before_month y m + Nat0.Fast.sub.saturating d 1.
     {
       let proof decomposed
         : (day_of_year X : Nat0.Fast) = days_before_month y m + d
@@ -2734,23 +2734,23 @@ Proof.
     ipso (calendar.inversion &y &m &d &a).
   }
   let proof month_found
-    : month_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1) = m
+    : month_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1) = m
     := congru Product.first, &located.
   let proof day_found
-    : day_of_month_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1) = d
+    : day_of_month_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1) = d
     := congru Product.second, &located.
   lemma same
     : Date.introduction y
-        (month_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1))
-        (day_of_month_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1))
+        (month_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1))
+        (day_of_month_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1))
         (calendar.ordinal.validity y (day_of_year X) within)
       = X.
   {
     lemma equal
       : compare
           (Date.introduction y
-            (month_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1))
-            (day_of_month_after_days y (Nat0.Fast.saturating_sub (day_of_year X) 1))
+            (month_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1))
+            (day_of_month_after_days y (Nat0.Fast.sub.saturating (day_of_year X) 1))
             (calendar.ordinal.validity y (day_of_year X) within))
           X
         = Comparison.Equal.
@@ -2822,9 +2822,9 @@ Proof.
   leibniz
     (Nat0.Fast.addition.associativity
       (days_before_year (year &d) + days_before_month (year &d) (month &d))
-      (Nat0.Fast.saturating_sub (day &d) 1) 1)
+      (Nat0.Fast.sub.saturating (day &d) 1) 1)
     in |- *.
-  lemma restored : Nat0.Fast.saturating_sub (day d) 1 + 1 = day d.
+  lemma restored : Nat0.Fast.sub.saturating (day d) 1 + 1 = day d.
   {
     ipso (year.antecedence.restoration (day &d)).
   }
@@ -2851,13 +2851,13 @@ Proof.
     leibniz
       (Nat0.Fast.addition.associativity
         (days_before_year (year &d)) (days_before_month (year &d) (month &d))
-        (Nat0.Fast.saturating_sub (day &d) 1)),
+        (Nat0.Fast.sub.saturating (day &d) 1)),
       (Nat0.Fast.addition.commutativity
         (days_before_year (year &d))
-        (days_before_month (year &d) (month &d) + Nat0.Fast.saturating_sub (day &d) 1))
+        (days_before_month (year &d) (month &d) + Nat0.Fast.sub.saturating (day &d) 1))
       in |- *.
     ipso (Nat0.Fast.addition.right.order.extensivity
-            (days_before_month (year &d) (month &d) + Nat0.Fast.saturating_sub (day &d) 1)
+            (days_before_month (year &d) (month &d) + Nat0.Fast.sub.saturating (day &d) 1)
             (days_before_year (year &d))).
   - leibniz (year.succession (year &d)) in |- *.
     lemma raised : day_number d + 1 <= days_before_year (year d) + days_in_year (year d).
@@ -3116,14 +3116,14 @@ Proof.
     : let y := Nat0.Fast.successor (pi_1 (div_year n)) in
       let days := pi_2 (div_year n) in
       (days_before_year y + days_before_month y (month_after_days y days))
-        + Nat0.Fast.saturating_sub (day_of_month_after_days y days) 1
+        + Nat0.Fast.sub.saturating (day_of_month_after_days y days) 1
       = n.
   {
     intros y days.
     leibniz
       (Nat0.Fast.addition.associativity
         (days_before_year &y) (days_before_month &y (month_after_days &y &days))
-        (Nat0.Fast.saturating_sub (day_of_month_after_days &y &days) 1))
+        (Nat0.Fast.sub.saturating (day_of_month_after_days &y &days) 1))
       in |- *.
     leibniz (calendar.reconstruction &y &days (division.boundedness &n)) in |- *.
     ipso (division.reconstruction &n).
@@ -3411,7 +3411,7 @@ Proof.
   match &rest with | month_kept day_one end.
   simpl day_number in |- *.
   leibniz &year_kept, &month_kept, &day_one in |- *.
-  lemma zero : Nat0.Fast.saturating_sub 1 1 = 0%nat0_fast.
+  lemma zero : Nat0.Fast.sub.saturating 1 1 = 0%nat0_fast.
   {
     ipso (refl 0%nat0_fast).
   }
@@ -3431,10 +3431,10 @@ Proof.
   leibniz
     (Nat0.Fast.addition.commutativity
       (days_before_year (year &d) + days_before_month (year &d) (month &d))
-      (Nat0.Fast.saturating_sub (day &d) 1))
+      (Nat0.Fast.sub.saturating (day &d) 1))
     in |- *.
   ipso (Nat0.Fast.addition.right.order.extensivity
-          (Nat0.Fast.saturating_sub (day &d) 1)
+          (Nat0.Fast.sub.saturating (day &d) 1)
           (days_before_year (year &d) + days_before_month (year &d) (month &d))).
 Qed.
 
@@ -3466,7 +3466,7 @@ Proof.
   {
     ipso (refl 0%nat0_fast).
   }
-  lemma zero : Nat0.Fast.saturating_sub 1 1 = 0%nat0_fast.
+  lemma zero : Nat0.Fast.sub.saturating 1 1 = 0%nat0_fast.
   {
     ipso (refl 0%nat0_fast).
   }
@@ -3485,15 +3485,15 @@ Proof.
   leibniz
     (Nat0.Fast.addition.associativity
       (days_before_year (year &d)) (days_before_month (year &d) (month &d))
-      (Nat0.Fast.saturating_sub (day &d) 1))
+      (Nat0.Fast.sub.saturating (day &d) 1))
     in |- *.
   leibniz
     (Nat0.Fast.addition.commutativity
       (days_before_year (year &d))
-      (days_before_month (year &d) (month &d) + Nat0.Fast.saturating_sub (day &d) 1))
+      (days_before_month (year &d) (month &d) + Nat0.Fast.sub.saturating (day &d) 1))
     in |- *.
   ipso (Nat0.Fast.addition.right.order.extensivity
-          (days_before_month (year &d) (month &d) + Nat0.Fast.saturating_sub (day &d) 1)
+          (days_before_month (year &d) (month &d) + Nat0.Fast.sub.saturating (day &d) 1)
           (days_before_year (year &d))).
 Qed.
 
@@ -4009,7 +4009,7 @@ Proof.
             (Nat0.Fast.addition.right.order.extensivity (day_number &x) &k)).
   }
   leibniz &below in |- *.
-  lemma facto : Some (convert.from.day_number (Nat0.Fast.saturating_sub (day_number x + k) k)) = Some x.
+  lemma facto : Some (convert.from.day_number (Nat0.Fast.sub.saturating (day_number x + k) k)) = Some x.
   {
     leibniz
       (Nat0.Fast.subtraction.saturating.inversion.addition (day_number &x) &k),
@@ -4043,13 +4043,13 @@ Proof.
         ipso (modus aequans (Ordered.order.reflection &k (day_number &x)), &c).
       }
       lemma facto
-        : day_number (add_days (convert.from.day_number (Nat0.Fast.saturating_sub (day_number x) k)) k)
+        : day_number (add_days (convert.from.day_number (Nat0.Fast.sub.saturating (day_number x) k)) k)
           = day_number x.
       {
         leibniz
-          (addition.specification (convert.from.day_number (Nat0.Fast.saturating_sub (day_number &x) &k)) &k),
-          (number.retraction (Nat0.Fast.saturating_sub (day_number &x) &k)),
-          (Nat0.Fast.addition.commutativity (Nat0.Fast.saturating_sub (day_number &x) &k) &k)
+          (addition.specification (convert.from.day_number (Nat0.Fast.sub.saturating (day_number &x) &k)) &k),
+          (number.retraction (Nat0.Fast.sub.saturating (day_number &x) &k)),
+          (Nat0.Fast.addition.commutativity (Nat0.Fast.sub.saturating (day_number &x) &k) &k)
           in |- *.
         ipso (Nat0.Fast.subtraction.saturating.specification &below).
       }
@@ -4244,7 +4244,7 @@ Proof.
     ipso (Bin.Signed.difference.identity (day_number &d)).
   }
   simpl convert.from.unix_day in |- *.
-  leibniz &shifted, (Bin.Signed.narrowing.bin0.retraction (day_number &d)) in |- *.
+  leibniz &shifted, (Bin.Signed.narrowing.nat0.fast.retraction (day_number &d)) in |- *.
   lemma facto : Some (convert.from.day_number (day_number d)) = Some d.
   {
     leibniz (number.section &d) in |- *.
@@ -4290,7 +4290,7 @@ Proof.
       }
       leibniz &facto in |- *.
       modus aequans
-        (Bin.Signed.narrowing.bin0.specification (&u + day_number unix_epoch)%b_signed &n), &e
+        (Bin.Signed.narrowing.nat0.fast.specification (&u + day_number unix_epoch)%b_signed &n), &e
         |- g.
       leibniz <- &g in |- *.
       leibniz

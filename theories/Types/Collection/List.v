@@ -494,7 +494,7 @@ Definition range_from_zero := fun (n : Nat0) .
 (* List.range *)
 (* [Nat0 -> Nat0 -> List Nat0] *)
 Definition range := fun (start : Nat0) (stop : Nat0) .
-  map (Nat0.add start) (range_from_zero (Nat0.saturating_sub stop start)).
+  map (Nat0.add start) (range_from_zero (Nat0.sub.saturating stop start)).
 
 (* [range_inclusive start stop] reaches [stop] itself, so it is [range] run
  * one further.
@@ -756,9 +756,9 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    leibniz (Nat0.increment.specification (length l1' + length l2))
+    leibniz (Nat0.incrementation.specification (length l1' + length l2))
       in |- *.
-    leibniz (Nat0.increment.specification (length l1'))
+    leibniz (Nat0.incrementation.specification (length l1'))
       in |- *.
     leibniz (Nat0.addition.associativity Nat.One (length l1') (length l2))
       in |- *.
@@ -801,7 +801,7 @@ Proof.
   lemma cons : length (&a :: &r) = ++ length &r.
   { ipso (Identity.reflexivity _). }
   leibniz &cons in |- *.
-  let proof below := Nat0.increment.order.extensivity (length &r).
+  let proof below := Nat0.incrementation.order.extensivity (length &r).
   let proof within := Nat0.addition.right.order.extensivity (length &q) (++ length &r).
   simpl ( _ <= _ ) in &within.
   match &within with | same | smaller end.
@@ -1414,7 +1414,7 @@ Proof.
   leibniz (appending.specification l a) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
   simpl in |- *.
-  leibniz (Nat0.increment.specification (length l)) in |- *.
+  leibniz (Nat0.incrementation.specification (length l)) in |- *.
   leibniz (Nat0.addition.commutativity Nat.One (length l)) in |- *.
   quod idem est.
 Qed.
@@ -2283,12 +2283,12 @@ Proof.
       quod idem est.
     + simpl in |- *.
       leibniz (IH l2') in |- *.
-      leibniz (Nat0.increment.specification
+      leibniz (Nat0.incrementation.specification
                 (Nat0.min (length l1') (length l2'))) in |- *.
       leibniz (Nat0.minimum.left.distributivity.addition
                 Nat.One (length l1') (length l2')) in |- *.
-      leibniz (Nat0.increment.specification (length l1')) in |- *.
-      leibniz (Nat0.increment.specification (length l2')) in |- *.
+      leibniz (Nat0.incrementation.specification (length l1')) in |- *.
+      leibniz (Nat0.incrementation.specification (length l2')) in |- *.
       quod idem est.
 Qed.
 
@@ -2468,7 +2468,7 @@ Proof.
       quod idem est.
     + simpl in e.
       let proof e' := symm e.
-      leibniz (Nat0.increment.specification (length l2')) in e'.
+      leibniz (Nat0.incrementation.specification (length l2')) in e'.
       leibniz (Nat0.addition.commutativity Nat.One (length l2')) in e'.
       let proof h := Nat0.addition.right.identity.absence (length l2') Nat.One.
       simpl (~ _) in h.
@@ -2477,15 +2477,15 @@ Proof.
   - intros l2 e.
     match l2 with | | b l2' end.
     + simpl in e.
-      leibniz (Nat0.increment.specification (length l1')) in e.
+      leibniz (Nat0.incrementation.specification (length l1')) in e.
       leibniz (Nat0.addition.commutativity Nat.One (length l1')) in e.
       let proof h := Nat0.addition.right.identity.absence (length l1') Nat.One.
       simpl (~ _) in h.
       modus ponens h, e |- f.
       ex f quodlibet.
     + simpl in e.
-      leibniz (Nat0.increment.specification (length l1')) in e.
-      leibniz (Nat0.increment.specification (length l2')) in e.
+      leibniz (Nat0.incrementation.specification (length l1')) in e.
+      leibniz (Nat0.incrementation.specification (length l2')) in e.
       let proof e' := Nat0.addition.left.cancellation e.
       let proof IH' := IH l2' e'.
       simpl unzip in IH'.
@@ -2547,19 +2547,19 @@ Proof.
   - intros i h.
     match i with | | i' end.
     + simpl in |- *.
-      leibniz (Nat0.increment.specification (length l')) in |- *.
+      leibniz (Nat0.incrementation.specification (length l')) in |- *.
       leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
       ipso (Nat0.addition.right.order.positivity (length l') Nat.One).
     + match i' with | | i'' end.
       * simpl in h.
         let proof lt := IH Nat0.Zero h.
         simpl in |- *.
-        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.incrementation.specification (length l')) in |- *.
         ipso (Nat0.addition.order.strict.monotonicity Nat.One Nat0.Zero (length l') lt).
       * simpl in h.
         let proof lt := IH i'' h.
         simpl in |- *.
-        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.incrementation.specification (length l')) in |- *.
         ipso (Nat0.addition.order.strict.monotonicity
                 Nat.One i'' (length l') lt).
 Qed.
@@ -2590,12 +2590,12 @@ Proof.
       quod idem est.
     + match i' with | | i'' end.
       * simpl in h.
-        leibniz (Nat0.increment.specification (length l')) in h.
+        leibniz (Nat0.incrementation.specification (length l')) in h.
         let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (length l') h.
         simpl in |- *.
         ipso (IH Nat0.Zero lt).
       * simpl in h.
-        leibniz (Nat0.increment.specification (length l')) in h.
+        leibniz (Nat0.incrementation.specification (length l')) in h.
         let proof lt := Nat0.addition.order.strict.cancellation
                       Nat.One i'' (length l') h.
         simpl in |- *.
@@ -2652,12 +2652,12 @@ Proof.
       quod idem est.
     + match i' with | | i'' end.
       * simpl in h.
-        leibniz (Nat0.increment.specification (length l')) in h.
+        leibniz (Nat0.incrementation.specification (length l')) in h.
         let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (length l') h.
         simpl in |- *.
         ipso (IH Nat0.Zero lt).
       * simpl in h.
-        leibniz (Nat0.increment.specification (length l')) in h.
+        leibniz (Nat0.incrementation.specification (length l')) in h.
         let proof lt := Nat0.addition.order.strict.cancellation
                       Nat.One i'' (length l') h.
         simpl in |- *.
@@ -2681,8 +2681,8 @@ Proof.
   - lemma shift : (++ length &l') + &i = ++ (length &l' + &i).
     {
       leibniz
-        (Nat0.increment.specification (length l')),
-        (Nat0.increment.specification (length l' + i)),
+        (Nat0.incrementation.specification (length l')),
+        (Nat0.incrementation.specification (length l' + i)),
         (Nat0.addition.associativity (Nat0.Positive Nat.One) (length l') i)
         in |- *.
       quod idem est.
@@ -2745,7 +2745,7 @@ Proof.
       quod idem est.
     + match n' with | | n'' end.
       * simpl in |- *.
-        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.incrementation.specification (length l')) in |- *.
         leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
         modus aequans
           (Ordered.minimum.specification (Nat0.Positive Nat.One)
@@ -2756,7 +2756,7 @@ Proof.
         quod idem est.
       * simpl in |- *.
         leibniz (IH n'') in |- *.
-        leibniz (Nat0.increment.specification
+        leibniz (Nat0.incrementation.specification
                   (Nat0.min n'' (length l'))) in |- *.
         leibniz (Nat0.minimum.left.distributivity.addition
                   Nat.One n'' (length l')) in |- *.
@@ -2764,7 +2764,7 @@ Proof.
           : Nat0.min (Nat.Successor &n'') (Nat.One + length &l')
           = Nat0.min (Nat.Successor &n'') (++ length &l').
         {
-          leibniz (Nat0.increment.specification (length l')) in |- *.
+          leibniz (Nat0.incrementation.specification (length l')) in |- *.
           quod idem est.
         }
         ipso facto.
@@ -2805,7 +2805,7 @@ Module dropping. (* List.dropping *)
 (* List.dropping.length *)
 Theorem length
   : forall {A : Type} (l : List A) (n : Nat0),
-      length (drop n l) = Nat0.saturating_sub (length l) n.
+      length (drop n l) = Nat0.sub.saturating (length l) n.
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction.
@@ -2819,17 +2819,17 @@ Proof.
       quod idem est.
     + match n' with | | n'' end.
       * simpl in |- *.
-        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.incrementation.specification (length l')) in |- *.
         leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
         leibniz (Nat0.subtraction.saturating.inversion.addition
                   (length l') Nat.One) in |- *.
         quod idem est.
       * simpl in |- *.
         leibniz (IH n'') in |- *.
-        leibniz (Nat0.increment.specification (length l')) in |- *.
+        leibniz (Nat0.incrementation.specification (length l')) in |- *.
         lemma facto
-          : Nat0.saturating_sub (length &l') n''
-            = Nat0.saturating_sub (Nat.One + length &l')
+          : Nat0.sub.saturating (length &l') n''
+            = Nat0.sub.saturating (Nat.One + length &l')
                                         (Nat.One + n'').
         {
           leibniz (Nat0.subtraction.saturating.cancellation
@@ -3015,8 +3015,8 @@ Proof.
   - simpl in |- *.
     match (&p &a) with | | end.
     + leibniz &IH in |- *.
-      leibniz (Nat0.increment.specification (count &p &l1' + count &p &l2)) in |- *.
-      leibniz (Nat0.increment.specification (count &p &l1')) in |- *.
+      leibniz (Nat0.incrementation.specification (count &p &l1' + count &p &l2)) in |- *.
+      leibniz (Nat0.incrementation.specification (count &p &l1')) in |- *.
       leibniz (Nat0.addition.associativity Nat.One (count &p &l1') (count &p &l2)) in |- *.
       quod idem est.
     + ipso &IH.
@@ -3075,7 +3075,7 @@ Proof.
     match (p a) with | | end.
     + divide et impera.
       * intro e.
-        leibniz (Nat0.increment.specification (count p l')) in e.
+        leibniz (Nat0.incrementation.specification (count p l')) in e.
         leibniz (Nat0.addition.commutativity Nat.One (count p l')) in e.
         let proof r := Nat0.addition.right.identity.absence (count p l') Nat.One.
         simpl (~ _) in r.
@@ -3793,14 +3793,14 @@ End from_zero. (* List.range.from_zero *)
 (* List.range.length *)
 Theorem length
   : forall (start : Nat0) (stop : Nat0),
-      length (range start stop) = Nat0.saturating_sub stop start.
+      length (range start stop) = Nat0.sub.saturating stop start.
 Proof.
   intros start stop.
   simpl range in |- *.
   leibniz (mapping.preservation.length
             (Nat0.add start)
-            (range_from_zero (Nat0.saturating_sub stop start))) in |- *.
-  ipso (range.from_zero.length (Nat0.saturating_sub stop start)).
+            (range_from_zero (Nat0.sub.saturating stop start))) in |- *.
+  ipso (range.from_zero.length (Nat0.sub.saturating stop start)).
 Qed.
 
 Module membership. (* List.range.membership *)
@@ -3819,13 +3819,13 @@ Proof.
       modus aequans
         (mapping.membership.specification
           (Nat0.add start) i
-          (range_from_zero (Nat0.saturating_sub stop start))),
+          (range_from_zero (Nat0.sub.saturating stop start))),
         h |- w.
       match w with | j c end.
       match c with | m e end.
       modus aequans
         (range.from_zero.membership.specification
-          (Nat0.saturating_sub stop start) j),
+          (Nat0.sub.saturating stop start) j),
         m |- lt.
       divide et impera.
       * leibniz e in |- *.
@@ -3834,15 +3834,15 @@ Proof.
       * leibniz e in |- *.
         leibniz <- reach in |- *.
         ipso (Nat0.addition.order.strict.monotonicity
-                start j (Nat0.saturating_sub stop start) lt).
+                start j (Nat0.sub.saturating stop start) lt).
     + intro c.
       match c with | low high end.
       let proof step := Nat0.subtraction.saturating.specification low.
-      lemma inside : Nat0.saturating_sub i start
-                      < Nat0.saturating_sub stop start.
+      lemma inside : Nat0.sub.saturating i start
+                      < Nat0.sub.saturating stop start.
       {
-        lemma shifted : &start + Nat0.saturating_sub &i &start
-                          < &start + Nat0.saturating_sub &stop &start.
+        lemma shifted : &start + Nat0.sub.saturating &i &start
+                          < &start + Nat0.sub.saturating &stop &start.
         {
           leibniz step in |- *.
           leibniz reach in |- *.
@@ -3851,15 +3851,15 @@ Proof.
         ipso (Nat0.addition.order.strict.cancellation &start _ _ &shifted).
       }
       lemma witness : forsome (j : Nat0),
-                range_from_zero (Nat0.saturating_sub stop start) contains_member j
+                range_from_zero (Nat0.sub.saturating stop start) contains_member j
                 /\ i = (start + j)%n0.
       {
-        exists (Nat0.saturating_sub i start).
+        exists (Nat0.sub.saturating i start).
         divide et impera.
         * ipso (modus aequans
                   (range.from_zero.membership.specification
-                      (Nat0.saturating_sub stop start)
-                      (Nat0.saturating_sub i start)),
+                      (Nat0.sub.saturating stop start)
+                      (Nat0.sub.saturating i start)),
                 inside).
         * symm in step.
           ipso step.
@@ -3867,7 +3867,7 @@ Proof.
       ipso (modus aequans
               (mapping.membership.specification
                   (Nat0.add start) i
-                  (range_from_zero (Nat0.saturating_sub stop start))),
+                  (range_from_zero (Nat0.sub.saturating stop start))),
             witness).
   - let proof empty := Nat0.subtraction.saturating.truncation above.
     leibniz empty in |- *.
@@ -3892,7 +3892,7 @@ Module inclusive. (* List.range.inclusive *)
 Theorem length
   : forall (start : Nat0) (stop : Nat0),
       List.length (range_inclusive start stop)
-      = Nat0.saturating_sub (Nat0.increment stop) start.
+      = Nat0.sub.saturating (Nat0.increment stop) start.
 Proof.
   intros start stop.
   simpl range_inclusive in |- *.
@@ -3908,7 +3908,7 @@ Theorem specification
 Proof.
   intros start stop i.
   simpl range_inclusive in |- *.
-  leibniz (Nat0.increment.specification stop) in |- *.
+  leibniz (Nat0.incrementation.specification stop) in |- *.
   leibniz (Nat0.addition.commutativity
             Nat.One stop) in |- *.
   divide et impera.

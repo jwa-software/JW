@@ -26,4 +26,4 @@ Definition types_derived_all_delivers_support_homomorphism
       ~ (one = zero) ->
       Semi.Ring.Homomorphism add zero mul one Bool.or false Bool.and true
         (@Support.test A C zero)
-  := @Support.test.homomorphism.
+  := @Support.testing.homomorphism.

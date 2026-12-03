@@ -126,12 +126,12 @@ Definition coding_machine_all_delivers_u8_negation
 Definition coding_machine_all_delivers_u8_left_shift
   : forall (x : U8) (k : Nat0),
       (U8.convert.into.nat0.fast (U8.shift.left x k)
-        = Nat0.Fast.shift_left x k %. U8.modulus)%nat0_fast
+        = Nat0.Fast.shift.left x k %. U8.modulus)%nat0_fast
   := U8.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u8_right_shift
   : forall (x : U8) (k : Nat0),
-      U8.convert.into.nat0.fast (U8.shift.right x k) = Nat0.Fast.shift_right x k
+      U8.convert.into.nat0.fast (U8.shift.right x k) = Nat0.Fast.shift.right x k
   := U8.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u8_section
@@ -1034,12 +1034,12 @@ Definition coding_machine_all_delivers_u16_negation
 Definition coding_machine_all_delivers_u16_left_shift
   : forall (x : U16) (k : Nat0),
       (U16.convert.into.nat0.fast (U16.shift.left x k)
-        = Nat0.Fast.shift_left x k %. U16.modulus)%nat0_fast
+        = Nat0.Fast.shift.left x k %. U16.modulus)%nat0_fast
   := U16.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u16_right_shift
   : forall (x : U16) (k : Nat0),
-      U16.convert.into.nat0.fast (U16.shift.right x k) = Nat0.Fast.shift_right x k
+      U16.convert.into.nat0.fast (U16.shift.right x k) = Nat0.Fast.shift.right x k
   := U16.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u16_section
@@ -1412,12 +1412,12 @@ Definition coding_machine_all_delivers_u32_negation
 Definition coding_machine_all_delivers_u32_left_shift
   : forall (x : U32) (k : Nat0),
       (U32.convert.into.nat0.fast (U32.shift.left x k)
-        = Nat0.Fast.shift_left x k %. U32.modulus)%nat0_fast
+        = Nat0.Fast.shift.left x k %. U32.modulus)%nat0_fast
   := U32.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u32_right_shift
   : forall (x : U32) (k : Nat0),
-      U32.convert.into.nat0.fast (U32.shift.right x k) = Nat0.Fast.shift_right x k
+      U32.convert.into.nat0.fast (U32.shift.right x k) = Nat0.Fast.shift.right x k
   := U32.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u32_section
@@ -1785,12 +1785,12 @@ Definition coding_machine_all_delivers_u64_negation
 Definition coding_machine_all_delivers_u64_left_shift
   : forall (x : U64) (k : Nat0),
       (U64.convert.into.nat0.fast (U64.shift.left x k)
-        = Nat0.Fast.shift_left x k %. U64.modulus)%nat0_fast
+        = Nat0.Fast.shift.left x k %. U64.modulus)%nat0_fast
   := U64.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u64_right_shift
   : forall (x : U64) (k : Nat0),
-      U64.convert.into.nat0.fast (U64.shift.right x k) = Nat0.Fast.shift_right x k
+      U64.convert.into.nat0.fast (U64.shift.right x k) = Nat0.Fast.shift.right x k
   := U64.conversion.shifting.right.
 
 Definition coding_machine_all_delivers_u64_section

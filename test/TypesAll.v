@@ -40,13 +40,13 @@ Definition types_all_computes_option_bind_of_a_value
   : Option.bind (Some false) (fun (b : Bool) . Some (Bool.negate b)) = Some true
   := Identity.reflexivity _.
 
-Definition types_all_delivers_option_defaulting_retraction
-  : forall (A : Type) (d : A) (a : A), Option.unwrap_or d (Some a) = a
-  := @Option.defaulting.retraction.
+Definition types_all_delivers_option_unwrapping_or_retraction
+  : forall (A : Type) (d : A) (a : A), Option.unwrap.or d (Some a) = a
+  := @Option.unwrapping.or.retraction.
 
-Definition types_all_delivers_option_defaulting_fallback
-  : forall (A : Type) (d : A), Option.unwrap_or d None = d
-  := @Option.defaulting.fallback.
+Definition types_all_delivers_option_unwrapping_or_fallback
+  : forall (A : Type) (d : A), Option.unwrap.or d None = d
+  := @Option.unwrapping.or.fallback.
 
 Definition types_all_delivers_option_unwrapping_retraction
   : forall (A : Type) (a : A) (h : ~ (Some a = None)), Option.unwrap (Some a) h = a
@@ -79,7 +79,7 @@ Definition types_all_computes_option_test_none
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_all_delivers_option_unwrap_or_of_a_value
-  : Option.unwrap_or false (Some true) = true
+  : Option.unwrap.or false (Some true) = true
   := Identity.reflexivity true.
 
 Theorem types_all_delivers_some_is_not_none
@@ -117,13 +117,13 @@ Definition types_all_delivers_result_mapping_composition
   := @Result.mapping.composition.
 
 Definition types_all_delivers_result_mapping_error_identity
-  : forall (A : Type) (E : Type) (r : Result A E), Result.map_error (fun (e : E) . e) r = r
+  : forall (A : Type) (E : Type) (r : Result A E), Result.map.error (fun (e : E) . e) r = r
   := @Result.mapping.error.identity.
 
 Definition types_all_delivers_result_mapping_error_composition
   : forall (A : Type) (E : Type) (F : Type) (G : Type) (f : E -> F) (g : F -> G)
       (r : Result A E),
-      Result.map_error g (Result.map_error f r) = Result.map_error (fun (e : E) . g (f e)) r
+      Result.map.error g (Result.map.error f r) = Result.map.error (fun (e : E) . g (f e)) r
   := @Result.mapping.error.composition.
 
 Definition types_all_delivers_result_binding_left_identity
@@ -142,13 +142,13 @@ Definition types_all_delivers_result_binding_associativity
       Result.bind (Result.bind r f) g = Result.bind r (fun (a : A) . Result.bind (f a) g)
   := @Result.binding.associativity.
 
-Definition types_all_delivers_result_defaulting_retraction
-  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap_or d (@Result.Ok A E a) = a
-  := @Result.defaulting.retraction.
+Definition types_all_delivers_result_unwrapping_or_retraction
+  : forall (A : Type) (E : Type) (d : A) (a : A), Result.unwrap.or d (@Result.Ok A E a) = a
+  := @Result.unwrapping.or.retraction.
 
-Definition types_all_delivers_result_defaulting_fallback
-  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap_or d (@Result.Error A E e) = d
-  := @Result.defaulting.fallback.
+Definition types_all_delivers_result_unwrapping_or_fallback
+  : forall (A : Type) (E : Type) (d : A) (e : E), Result.unwrap.or d (@Result.Error A E e) = d
+  := @Result.unwrapping.or.fallback.
 
 Definition types_all_delivers_result_classification_ok_specification
   : forall (A : Type) (E : Type) (r : Result A E),
@@ -202,7 +202,7 @@ Definition types_all_computes_result_map_of_an_error
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_map_error
-  : Result.map_error Nat0.increment (@Result.Error Bool Nat0 Nat0.Zero)
+  : Result.map.error Nat0.increment (@Result.Error Bool Nat0 Nat0.Zero)
     = Result.Error (Nat0.increment Nat0.Zero)
   := Identity.reflexivity _.
 
@@ -218,7 +218,7 @@ Definition types_all_computes_result_bind_of_an_error
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_unwrap_or
-  : Result.unwrap_or false (@Result.Error Bool Nat0 Nat0.Zero) = false
+  : Result.unwrap.or false (@Result.Error Bool Nat0 Nat0.Zero) = false
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_test_ok
@@ -259,8 +259,8 @@ Definition types_all_delivers_product_functor
 
 Definition types_all_delivers_product_monoid
   : forall (p : Bool * Bool),
-      Product.direct_product Bool.and Bool.or (true , false)%prod p = p
-      /\ Product.direct_product Bool.and Bool.or p (true , false)%prod = p
+      Product.direct Bool.and Bool.or (true , false)%prod p = p
+      /\ Product.direct Bool.and Bool.or p (true , false)%prod = p
   := Monoid.identity.
 
 Definition types_all_delivers_coproduct
@@ -353,8 +353,8 @@ Definition types_all_delivers_mul_monoid
 
 Definition types_all_delivers_commutative
   : forall (p1 : Nat * Bool) (p2 : Nat * Bool),
-      Product.direct_product Nat.mul Bool.xor p1 p2
-      = Product.direct_product Nat.mul Bool.xor p2 p1
+      Product.direct Nat.mul Bool.xor p1 p2
+      = Product.direct Nat.mul Bool.xor p2 p1
   := Commutative.commutativity.
 
 Definition types_all_delivers_functor
@@ -925,19 +925,19 @@ Definition types_all_computes_support_complement_indicator
   : Support.complement.indicator false true true = false
   := Identity.reflexivity _.
 
-Definition types_all_delivers_support_test_reflection
+Definition types_all_delivers_support_testing_reflection
   : forall (x : Nat0), Support.test Nat0.Zero x = true <-> ~ (x = Nat0.Zero)
-  := Support.test.reflection Nat0.Zero.
+  := Support.testing.reflection Nat0.Zero.
 
-Definition types_all_delivers_support_test_refutation
+Definition types_all_delivers_support_testing_refutation
   : forall (x : Nat0), Support.test Nat0.Zero x = false <-> x = Nat0.Zero
-  := Support.test.refutation Nat0.Zero.
+  := Support.testing.refutation Nat0.Zero.
 
-Definition types_all_delivers_support_test_homomorphism
+Definition types_all_delivers_support_testing_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero)
     -> Semi.Ring.Homomorphism Nat0.add Nat0.Zero Nat0.mul (Nat0.Positive Nat.One)
          Bool.or false Bool.and true (Support.test Nat0.Zero)
-  := Support.test.homomorphism.
+  := Support.testing.homomorphism.
 
 Definition types_all_delivers_support_indicator_specification
   : forall (x : Nat0),
@@ -970,7 +970,7 @@ Definition types_all_delivers_map_sorted_annotated_map_homomorphism
       Map.Sorted.Annotated.sum Bool.or false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
       = Support.test Nat0.Zero (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
-      Map.Sorted.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
+      Map.Sorted.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.testing.homomorphism n).
 
 Definition types_all_delivers_group
   : forall (x : Integer),
@@ -1312,7 +1312,7 @@ Definition types_all_computes_well_founded_recursion_on_the_length
               0%n0
         | (c :: l')%list =>
             fun (r : forall (y : List Nat), Induced (<)%n0 List.length y (c :: l')%list -> Nat0) .
-              Nat0.increment (r l' (Nat0.increment.order.extensivity (List.length l')))
+              Nat0.increment (r l' (Nat0.incrementation.order.extensivity (List.length l')))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0

@@ -288,7 +288,7 @@ Definition coding_text_all_delivers_ascii_string_substring_identity
 Definition coding_text_all_delivers_ascii_string_substring_length
   : forall (s : Ascii.String) (start : Nat0) (len : Nat0),
       Ascii.String.length (Ascii.String.substring s start len)
-      = Nat0.min len (Nat0.saturating_sub (Ascii.String.length s) start)
+      = Nat0.min len (Nat0.sub.saturating (Ascii.String.length s) start)
   := Ascii.String.substring.length.
 
 Definition coding_text_all_computes_ascii_string_get
@@ -870,7 +870,7 @@ Definition coding_text_all_delivers_utf8_string_substring_identity
 Definition coding_text_all_delivers_utf8_string_substring_length
   : forall (s : Utf8.String) (start : Nat0) (len : Nat0),
       Utf8.String.length (Utf8.String.substring s start len)
-      = Nat0.min len (Nat0.saturating_sub (Utf8.String.length s) start)
+      = Nat0.min len (Nat0.sub.saturating (Utf8.String.length s) start)
   := Utf8.String.substring.length.
 
 Definition coding_text_all_computes_utf8_string_get

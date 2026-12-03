@@ -31,7 +31,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - `specification`: `convert.into.integer x = Some n` holds exactly when `x` is `n`;
 - `failure`: when the answer is `None`.
 
-Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.test.some o` and `Option.test.none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `test.some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `test.none o = true <-> o = None`.
+Take the value out with `Option.unwrap.or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.test.some o` and `Option.test.none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `test.some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `test.none o = true <-> o = None`.
 
 ---
 
@@ -47,7 +47,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 **Subtraction is written `x - y` on the types where it is total**, `Integer`, `Rational` and `Bin.Signed`: `(3 - 5)%z` is `-2`.
 
 - A chain with a `-` is written grouped, `((1 - 2) - 3)%z`, never `(1 - 2 - 3)%z`, though both parse alike.
-- `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast` keep `sub` by name, since it answers an `Option` that is `None` where the result would not be in the type, beside `saturating_sub` where the type has it.
+- `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast` keep `sub` by name, since it answers an `Option` that is `None` where the result would not be in the type, beside `sub.saturating` where the type has it.
 - The laws are the same in the three types: `subtraction.specification` (`x - y = x + negate y`), `subtraction.inversion.addition` (`(x + y) - y = x`), `addition.inversion.subtraction` (`(x - y) + y = x`) and `subtraction.right.identity` (`x - 0 = x`). `x - x = 0` follows in two steps, `subtraction.specification` and then `addition.right.inverse`.
 - These types spend one constructor per unit, so a `Nat0` or `Integer` literal of 5000 or more stays a call to its parsing function until something computes it, and a `Nat` literal that large, which is built in full, draws a warning.
 
@@ -125,7 +125,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 **`Nat0.Fast` also has:**
 
 - `Nat0.Fast.gcd`, by Euclid's algorithm; a quotient or a gcd of two 64-bit numbers reduces in the kernel at once;
-- the bitwise `&&`, `||` and `^^`, with `shift_left`, `shift_right` and `test_bit`; `shift_right` is division by a power of two (`Nat0.Fast.shift.right.quotient`).
+- the bitwise `&&`, `||` and `^^`, with `shift.left`, `shift.right` and `test.bit`; `shift.right` is division by a power of two (`Nat0.Fast.shifting.right.quotient`).
 
 **Their laws are proved through the unary types.** `Nat.Fast.convert.into.nat`, `Nat0.Fast.convert.into.nat0` and `Bin.Signed.convert.into.integer` convert each to its counterpart, and the laws go through them (`Nat0.Fast.conversion.addition`, `Bin.Signed.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `Bin.Signed` is a ring, and its addition an abelian group.
 
@@ -133,7 +133,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 - **addition:** `Bin.Signed.addition.order.strict.monotonicity` (`y < z -> x + y < x + z`), its `cancellation`, `Bin.Signed.addition.order.monotonicity` for `<=`, `Bin.Signed.addition.order.mixed.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Bin.Signed.addition.order.accumulation` (both `<=`);
 - **negation and subtraction:** `Bin.Signed.order.negation.strict.reversal` (`x < y <-> - y < - x`), `Bin.Signed.order.negation.reversal` for `<=`, and `Bin.Signed.order.subtraction.{left.monotonicity, right.antitonicity, positivity}`;
-- **the successor:** `Bin.Signed.order.increment.{extensivity, specification, adjacency}`, `Bin.Signed.order.decrement.extensivity` and `Bin.Signed.order.discreteness` (`x < y + 1 <-> x <= y`);
+- **the successor:** `Bin.Signed.order.incrementation.{extensivity, specification, adjacency}`, `Bin.Signed.order.decrementation.extensivity` and `Bin.Signed.order.discreteness` (`x < y + 1 <-> x <= y`);
 - **signs:** `Bin.Signed.order.sign.negativity` (`Negative p < 0`) and `Bin.Signed.order.sign.positivity` (`0 < Positive p`), and `Bin.Signed.order.embedding.{preservation, nonnegativity}` for a `Nat0.Fast` read as a `Bin.Signed`;
 - **multiplication:** `Bin.Signed.multiplication.left.order.strict.{monotonicity, reversal}` (by a positive factor, by a negative one), `Bin.Signed.multiplication.left.order.monotonicity`, `Bin.Signed.multiplication.left.negation` and the signs of a product, `Bin.Signed.multiplication.sign.*`; `Nat0.Fast.multiplication.left.order.strict.monotonicity` is the same law for `Nat0.Fast`;
 - **comparison, minimum and maximum:** `Bin.Signed.comparison.{translation, negation}`, `Bin.Signed.minimum.left.distributivity.addition`, `Bin.Signed.maximum.left.distributivity.addition` and `Bin.Signed.minimum.duality`.

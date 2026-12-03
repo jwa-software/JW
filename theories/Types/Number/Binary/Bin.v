@@ -211,6 +211,10 @@ End from. (* Signed.convert.from *)
 
 End convert. (* Signed.convert *)
 
+Module sub. (* Signed.sub *)
+
+Module nat. (* Signed.sub.nat *)
+
 (* [Nat.Fast.difference p q] forgets the magnitude when [p] is the smaller of the two,
  * reporting a bare [Less], so the size of a negative answer has to be fetched
  * from the other direction. Both directions are taken and whichever reports
@@ -218,24 +222,32 @@ End convert. (* Signed.convert *)
  * through to zero. Total, with no unreachable branch, at the price of walking
  * the bits twice.
  *)
-(* Signed.b_difference *)
+(* Signed.sub.nat.fast *)
 (* [Nat.Fast -> Nat.Fast -> Signed] *)
-Definition b_difference := fun (p : Nat.Fast) (q : Nat.Fast) .
+Definition fast := fun (p : Nat.Fast) (q : Nat.Fast) .
   match Nat.Fast.difference p q, Nat.Fast.difference q p with
   | Nat.Fast.Difference.Greater d, _ => + d
   | _, Nat.Fast.Difference.Greater d => - d
   | _, _                        => 0
   end.
 
-(* Signed.b0_difference *)
+End nat. (* Signed.sub.nat *)
+
+Module nat0. (* Signed.sub.nat0 *)
+
+(* Signed.sub.nat0.fast *)
 (* [Nat0.Fast -> Nat0.Fast -> Signed] *)
-Definition b0_difference := fun (a : Nat0.Fast) (b : Nat0.Fast) .
+Definition fast := fun (a : Nat0.Fast) (b : Nat0.Fast) .
   match a, b with
   | Nat0.Fast.Zero, Nat0.Fast.Zero             => 0
   | Nat0.Fast.Zero, Nat0.Fast.Positive q       => - q
   | Nat0.Fast.Positive p, Nat0.Fast.Zero       => + p
-  | Nat0.Fast.Positive p, Nat0.Fast.Positive q => b_difference p q
+  | Nat0.Fast.Positive p, Nat0.Fast.Positive q => sub.nat.fast p q
   end.
+
+End nat0. (* Signed.sub.nat0 *)
+
+End sub. (* Signed.sub *)
 
 (* Every value is [ramp x] less [ramp (negate x)], one of which is always
  * zero, so a sum is a single difference of two nonnegative numbers instead of
@@ -244,7 +256,7 @@ Definition b0_difference := fun (a : Nat0.Fast) (b : Nat0.Fast) .
 (* Signed.add *)
 (* [Signed -> Signed -> Signed] *)
 Definition add := fun (x : Signed) (y : Signed) .
-  b0_difference (ramp x + ramp y)%nat0_fast
+  sub.nat0.fast (ramp x + ramp y)%nat0_fast
                           (ramp (negate x) + ramp (negate y))%nat0_fast.
 
 Notation "x + y" := (add x y) (only parsing)
@@ -467,11 +479,11 @@ Qed.
 (* Signed.conversion.difference *)
 Theorem difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
-      convert.into.integer (b_difference p q)
-    = Integer.nat_difference (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q).
+      convert.into.integer (sub.nat.fast p q)
+    = Integer.sub.nat (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q).
 Proof.
   intros p q.
-  simpl b_difference in |- *.
+  simpl sub.nat.fast in |- *.
   let proof forward := Nat.Fast.conversion.difference &p &q.
   let proof backward := Nat.Fast.conversion.difference &q &p.
   extros &forward &backward.
@@ -541,8 +553,8 @@ Module difference. (* Signed.conversion.difference *)
 (* Signed.conversion.difference.extension *)
 Theorem extension
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
-      convert.into.integer (b0_difference a b)
-    = Integer.nat0_difference
+      convert.into.integer (sub.nat0.fast a b)
+    = Integer.sub.nat0
         (Nat0.Fast.convert.into.nat0 a) (Nat0.Fast.convert.into.nat0 b).
 Proof.
   intros a b.
@@ -724,8 +736,8 @@ Qed.
 
 End conversion. (* Signed.conversion *)
 
-(* The laws of [b0_difference], read through [convert.into.integer] as those
- * of [Integer.nat0_difference].
+(* The laws of [sub.nat0.fast], read through [convert.into.integer] as those
+ * of [Integer.sub.nat0].
  *)
 Module difference. (* Signed.difference *)
 
@@ -734,7 +746,7 @@ Module difference. (* Signed.difference *)
 Theorem invariance
   : forall {a : Nat0.Fast} {b : Nat0.Fast} {c : Nat0.Fast} {d : Nat0.Fast},
       (a + d = c + b)%nat0_fast ->
-      b0_difference a b = b0_difference c d.
+      sub.nat0.fast a b = sub.nat0.fast c d.
 Proof.
   intros a b c d e.
   let proof f := congru Nat0.Fast.convert.into.nat0, &e.
@@ -743,7 +755,7 @@ Proof.
     (Nat0.Fast.conversion.addition &c &b)
     in &f.
   lemma facto
-    : convert.into.integer (b0_difference &a &b) = convert.into.integer (b0_difference &c &d).
+    : convert.into.integer (sub.nat0.fast &a &b) = convert.into.integer (sub.nat0.fast &c &d).
   {
     leibniz
       (conversion.difference.extension &a &b),
@@ -757,17 +769,17 @@ Qed.
 (* Signed.difference.additivity *)
 Theorem additivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-      b0_difference a b + b0_difference c d
-      = b0_difference (a + c)%nat0_fast (b + d)%nat0_fast.
+      sub.nat0.fast a b + sub.nat0.fast c d
+      = sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast.
 Proof.
   intros a b c d.
   lemma facto
-    : convert.into.integer (b0_difference &a &b + b0_difference &c &d)
+    : convert.into.integer (sub.nat0.fast &a &b + sub.nat0.fast &c &d)
       = convert.into.integer
-          (b0_difference (&a + &c)%nat0_fast (&b + &d)%nat0_fast).
+          (sub.nat0.fast (&a + &c)%nat0_fast (&b + &d)%nat0_fast).
   {
     leibniz
-      (conversion.addition (b0_difference &a &b) (b0_difference &c &d)),
+      (conversion.addition (sub.nat0.fast &a &b) (sub.nat0.fast &c &d)),
       (conversion.difference.extension &a &b),
       (conversion.difference.extension &c &d),
       (conversion.difference.extension (&a + &c)%nat0_fast (&b + &d)%nat0_fast),
@@ -786,21 +798,21 @@ Qed.
 (* Signed.difference.specification *)
 Theorem specification
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
-      (ramp (b0_difference a b) + b
-        = ramp (negate (b0_difference a b)) + a)%nat0_fast.
+      (ramp (sub.nat0.fast a b) + b
+        = ramp (negate (sub.nat0.fast a b)) + a)%nat0_fast.
 Proof.
   intros a b.
   lemma facto
-    : Nat0.Fast.convert.into.nat0 (ramp (b0_difference &a &b) + &b)%nat0_fast
+    : Nat0.Fast.convert.into.nat0 (ramp (sub.nat0.fast &a &b) + &b)%nat0_fast
       = Nat0.Fast.convert.into.nat0
-          (ramp (negate (b0_difference &a &b)) + &a)%nat0_fast.
+          (ramp (negate (sub.nat0.fast &a &b)) + &a)%nat0_fast.
   {
     leibniz
-      (Nat0.Fast.conversion.addition (ramp (b0_difference &a &b)) &b),
-      (Nat0.Fast.conversion.addition (ramp (negate (b0_difference &a &b))) &a),
-      (conversion.ramp (b0_difference &a &b)),
-      (conversion.ramp (negate (b0_difference &a &b))),
-      (conversion.negation (b0_difference &a &b)),
+      (Nat0.Fast.conversion.addition (ramp (sub.nat0.fast &a &b)) &b),
+      (Nat0.Fast.conversion.addition (ramp (negate (sub.nat0.fast &a &b))) &a),
+      (conversion.ramp (sub.nat0.fast &a &b)),
+      (conversion.ramp (negate (sub.nat0.fast &a &b))),
+      (conversion.negation (sub.nat0.fast &a &b)),
       (conversion.difference.extension &a &b)
       in |- *.
     ipso
@@ -810,14 +822,14 @@ Proof.
 Qed.
 
 (* Signed.difference.identity *)
-Theorem identity : forall (a : Nat0.Fast), b0_difference a 0%nat0_fast = convert.from.nat0.fast a.
+Theorem identity : forall (a : Nat0.Fast), sub.nat0.fast a 0%nat0_fast = convert.from.nat0.fast a.
 Proof.
   intro a.
   match &a with | | p end; simpl in |- *; quod idem est.
 Qed.
 
 (* Signed.difference.negation *)
-Theorem negation : forall (b : Nat0.Fast), b0_difference 0%nat0_fast b = negate (convert.from.nat0.fast b).
+Theorem negation : forall (b : Nat0.Fast), sub.nat0.fast 0%nat0_fast b = negate (convert.from.nat0.fast b).
 Proof.
   intro b.
   match &b with | | q end; simpl in |- *; quod idem est.
@@ -827,16 +839,18 @@ End difference. (* Signed.difference *)
 
 Module narrowing. (* Signed.narrowing *)
 
-Module bin0. (* Signed.narrowing.bin0 *)
+Module nat0. (* Signed.narrowing.nat0 *)
 
-(* Signed.narrowing.bin0.retraction *)
+Module fast. (* Signed.narrowing.nat0.fast *)
+
+(* Signed.narrowing.nat0.fast.retraction *)
 Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* Signed.narrowing.bin0.specification *)
+(* Signed.narrowing.nat0.fast.specification *)
 Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n <-> x = convert.from.nat0.fast n.
 Proof.
   intros x n.
@@ -855,10 +869,12 @@ Proof.
       quod idem est.
   - intro e.
     leibniz &e in |- *.
-    ipso (narrowing.bin0.retraction &n).
+    ipso (narrowing.nat0.fast.retraction &n).
 Qed.
 
-End bin0. (* Signed.narrowing.bin0 *)
+End fast. (* Signed.narrowing.nat0.fast *)
+
+End nat0. (* Signed.narrowing.nat0 *)
 
 End narrowing. (* Signed.narrowing *)
 
@@ -1404,9 +1420,9 @@ Qed.
 
 End subtraction. (* Signed.order.subtraction *)
 
-Module increment. (* Signed.order.increment *)
+Module incrementation. (* Signed.order.incrementation *)
 
-(* Signed.order.increment.extensivity *)
+(* Signed.order.incrementation.extensivity *)
 Theorem extensivity : forall (x : Signed), x < x + (+ Nat.Fast.Unity).
 Proof.
   intro x.
@@ -1419,7 +1435,7 @@ Qed.
  * [Nat.Fast.convert.into.nat k]; [1] gives [x + 1 = y], [1 + j] gives
  * [(x + 1) + j = y].
  *)
-(* Signed.order.increment.specification *)
+(* Signed.order.incrementation.specification *)
 Theorem specification : forall (x : Signed) (y : Signed), x < y <-> x + (+ Nat.Fast.Unity) <= y.
 Proof.
   intros x y.
@@ -1471,28 +1487,28 @@ Proof.
   - intro h.
     match &h with | e | later end.
     + leibniz <- &e in |- *.
-      ipso (order.increment.extensivity &x).
-    + ipso (order.strict.transitivity (order.increment.extensivity &x) &later).
+      ipso (order.incrementation.extensivity &x).
+    + ipso (order.strict.transitivity (order.incrementation.extensivity &x) &later).
 Qed.
 
-(* Signed.order.increment.adjacency *)
+(* Signed.order.incrementation.adjacency *)
 Theorem adjacency : forall (x : Signed) (y : Signed), ~ (x < y /\ y < x + (+ Nat.Fast.Unity)).
 Proof.
   intros x y.
   simpl (~ _) in |- *.
   intro h.
   match &h with | above below end.
-  match (modus aequans (order.increment.specification &x &y), &above) with | e | later end.
+  match (modus aequans (order.incrementation.specification &x &y), &above) with | e | later end.
   - leibniz <- &e in &below.
     ipso (order.strict.irreflexivity (&x + (+ Nat.Fast.Unity)) &below).
   - ipso (order.strict.irreflexivity &y (order.strict.transitivity &below &later)).
 Qed.
 
-End increment. (* Signed.order.increment *)
+End incrementation. (* Signed.order.incrementation *)
 
-Module decrement. (* Signed.order.decrement *)
+Module decrementation. (* Signed.order.decrementation *)
 
-(* Signed.order.decrement.extensivity *)
+(* Signed.order.decrementation.extensivity *)
 Theorem extensivity : forall (x : Signed), x - (+ Nat.Fast.Unity) < x.
 Proof.
   intro x.
@@ -1507,7 +1523,7 @@ Proof.
   quod idem est.
 Qed.
 
-End decrement. (* Signed.order.decrement *)
+End decrementation. (* Signed.order.decrementation *)
 
 (* [x < y + 1] is [x + 1 <= y + 1], and [1] cancels from both sides. *)
 (* Signed.order.discreteness *)
@@ -1516,7 +1532,7 @@ Proof.
   intros x y.
   divide et impera.
   - intro h.
-    match (modus aequans (order.increment.specification &x (&y + (+ Nat.Fast.Unity))), &h)
+    match (modus aequans (order.incrementation.specification &x (&y + (+ Nat.Fast.Unity))), &h)
       with | e | smaller end.
     + ipso (disjoin (addition.right.cancellation &e), _).
     + leibniz
@@ -1527,8 +1543,8 @@ Proof.
   - intro h.
     match &h with | e | smaller end.
     + leibniz &e in |- *.
-      ipso (order.increment.extensivity &y).
-    + ipso (order.strict.transitivity &smaller (order.increment.extensivity &y)).
+      ipso (order.incrementation.extensivity &y).
+    + ipso (order.strict.transitivity &smaller (order.incrementation.extensivity &y)).
 Qed.
 
 Module embedding. (* Signed.order.embedding *)
