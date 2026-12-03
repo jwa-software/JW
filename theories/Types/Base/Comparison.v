@@ -20,6 +20,7 @@ Inductive T : Type :=
 
 Abbreviation Comparison := T.
 
+(* induction *)
 (* [forall (P : Comparison -> Prop),
  *    P Less -> P Equal -> P Greater -> forall (c : Comparison), P c]
  *)
@@ -40,6 +41,7 @@ Definition induction
       | Greater => greater
       end.
 
+(* transpose *)
 (* [Comparison -> Comparison] *)
 Definition transpose := fun (c : Comparison) .
   match c with
@@ -48,6 +50,7 @@ Definition transpose := fun (c : Comparison) .
   | Greater => Less
   end.
 
+(* equal_to *)
 (* [Comparison -> Comparison -> Bool] *)
 Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with

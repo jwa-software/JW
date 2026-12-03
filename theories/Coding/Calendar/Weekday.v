@@ -30,6 +30,7 @@ Abbreviation Weekday := T.
 (* A weekday's place is written in decimal. *)
 Local Open Scope jw_nat_fast_decimal_scope.
 
+(* days_in_week *)
 (* [Nat.Fast] *)
 Definition days_in_week : Nat.Fast := 7.
 
@@ -120,6 +121,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The weekday after, [Monday] after [Sunday]. *)
+(* next *)
 (* [Weekday -> Weekday] *)
 Definition next := fun (w : Weekday) .
   match w with
@@ -133,6 +135,7 @@ Definition next := fun (w : Weekday) .
   end.
 
 (* The weekday before, [Sunday] before [Monday]. *)
+(* prev *)
 (* [Weekday -> Weekday] *)
 Definition prev := fun (w : Weekday) .
   match w with
@@ -146,6 +149,7 @@ Definition prev := fun (w : Weekday) .
   end.
 
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
+(* compare *)
 (* [Weekday -> Weekday -> Comparison] *)
 Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
   Nat.Fast.compare (convert.into.nat.fast w1) (convert.into.nat.fast w2).
@@ -171,6 +175,7 @@ Abbreviation min := (Ordered.min compare).
 (* [Weekday -> Weekday -> Weekday] *)
 Abbreviation max := (Ordered.max compare).
 
+(* LessThan *)
 (* [Weekday -> Weekday -> Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
   (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.

@@ -48,6 +48,7 @@ Abbreviation Signed := T.
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
  * since no constructor carries a [Signed].
  *)
+(* Signed.induction *)
 Definition induction
   : forall (P : Signed -> Prop),
       (forall (p : Nat.Fast), P (Negative p)) ->
@@ -72,6 +73,7 @@ Local Notation "0"   := Zero (only parsing).
 Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
 Local Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
+(* Signed.negate *)
 (* [Signed -> Signed] *)
 Definition negate := fun (x : Signed) .
   match x with
@@ -80,6 +82,7 @@ Definition negate := fun (x : Signed) .
   | + p => - p
   end.
 
+(* Signed.abs *)
 (* [Signed -> Nat0.Fast] *)
 Definition abs := fun (x : Signed) .
   match x with
@@ -89,6 +92,7 @@ Definition abs := fun (x : Signed) .
   end.
 
 (* The positive part, zero below it; [add] is written from it. *)
+(* Signed.ramp *)
 (* [Signed -> Nat0.Fast] *)
 Definition ramp := fun (x : Signed) .
   match x with
@@ -97,16 +101,16 @@ Definition ramp := fun (x : Signed) .
   | + p => Nat0.Fast.Positive p
   end.
 
-Module convert. (* convert *)
+Module convert. (* Signed.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Signed.convert.into *)
 
-Module nat0. (* convert.into.nat0 *)
+Module nat0. (* Signed.convert.into.nat0 *)
 
 (* The conversions down: [None] below zero for [Nat0.Fast], and at or below
  * it for [Nat.Fast], which has no zero to answer with.
  *)
-(* convert.into.nat0.fast *)
+(* Signed.convert.into.nat0.fast *)
 (* [Signed -> Option Nat0.Fast] *)
 Definition fast := fun (x : Signed) .
   match x with
@@ -115,11 +119,11 @@ Definition fast := fun (x : Signed) .
   | + p => Some (Nat0.Fast.Positive p)
   end.
 
-End nat0. (* convert.into.nat0 *)
+End nat0. (* Signed.convert.into.nat0 *)
 
-Module nat. (* convert.into.nat *)
+Module nat. (* Signed.convert.into.nat *)
 
-(* convert.into.nat.fast *)
+(* Signed.convert.into.nat.fast *)
 (* [Signed -> Option Nat.Fast] *)
 Definition fast := fun (x : Signed) .
   match x with
@@ -128,11 +132,12 @@ Definition fast := fun (x : Signed) .
   | + p => Some p
   end.
 
-End nat. (* convert.into.nat *)
+End nat. (* Signed.convert.into.nat *)
 
 (* The bridge to the unary signed type, used to state the laws:
  * [Nat.Fast.convert.into.nat] is unary, so this is for proofs, not for computing.
  *)
+(* Signed.convert.into.integer *)
 (* [Signed -> Integer] *)
 Definition integer := fun (x : Signed) .
   match x with
@@ -144,6 +149,7 @@ Definition integer := fun (x : Signed) .
 (* Zero prints as [0], not [-0]: [Literal.DEC.Signed] has only the two
  * signs, so one of them carries zero.
  *)
+(* Signed.convert.into.numeral *)
 (* [Signed -> Literal.Signed] *)
 Definition numeral := fun (x : Signed) .
   match x with
@@ -161,21 +167,21 @@ Definition numeral := fun (x : Signed) .
           (Nat.Fast.convert.into.digits p Literal.DEC.Unsigned.End))
   end.
 
-End into. (* convert.into *)
+End into. (* Signed.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Signed.convert.from *)
 
-Module nat. (* convert.from.nat *)
+Module nat. (* Signed.convert.from.nat *)
 
-(* convert.from.nat.fast *)
+(* Signed.convert.from.nat.fast *)
 (* [Nat.Fast -> Signed] *)
 Definition fast := fun (p : Nat.Fast) . (+ p).
 
-End nat. (* convert.from.nat *)
+End nat. (* Signed.convert.from.nat *)
 
-Module nat0. (* convert.from.nat0 *)
+Module nat0. (* Signed.convert.from.nat0 *)
 
-(* convert.from.nat0.fast *)
+(* Signed.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Signed] *)
 Definition fast := fun (n : Nat0.Fast) .
   match n return Signed with
@@ -183,12 +189,13 @@ Definition fast := fun (n : Nat0.Fast) .
   | Nat0.Fast.Positive p => + p
   end.
 
-End nat0. (* convert.from.nat0 *)
+End nat0. (* Signed.convert.from.nat0 *)
 
 (* [Nat0.Fast] reads the magnitude, the sign is applied after. [- 0] reads as
  * zero, this type having one zero and [negate] sending it to itself.
  * Hexadecimal is refused there too, so a literal carries only [0] and [1].
  *)
+(* Signed.convert.from.numeral *)
 (* [Literal.Signed -> Option Signed] *)
 Definition numeral := fun (s : Literal.Signed) .
   match s with
@@ -200,9 +207,9 @@ Definition numeral := fun (s : Literal.Signed) .
   | Literal.Signed.HEX _ => None
   end.
 
-End from. (* convert.from *)
+End from. (* Signed.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Signed.convert *)
 
 (* [Nat.Fast.difference p q] forgets the magnitude when [p] is the smaller of the two,
  * reporting a bare [Less], so the size of a negative answer has to be fetched
@@ -211,6 +218,7 @@ End convert. (* convert *)
  * through to zero. Total, with no unreachable branch, at the price of walking
  * the bits twice.
  *)
+(* Signed.b_difference *)
 (* [Nat.Fast -> Nat.Fast -> Signed] *)
 Definition b_difference := fun (p : Nat.Fast) (q : Nat.Fast) .
   match Nat.Fast.difference p q, Nat.Fast.difference q p with
@@ -219,6 +227,7 @@ Definition b_difference := fun (p : Nat.Fast) (q : Nat.Fast) .
   | _, _                        => 0
   end.
 
+(* Signed.b0_difference *)
 (* [Nat0.Fast -> Nat0.Fast -> Signed] *)
 Definition b0_difference := fun (a : Nat0.Fast) (b : Nat0.Fast) .
   match a, b with
@@ -232,6 +241,7 @@ Definition b0_difference := fun (a : Nat0.Fast) (b : Nat0.Fast) .
  * zero, so a sum is a single difference of two nonnegative numbers instead of
  * nine sign cases. [Integer.add] is written the same way over [Nat0].
  *)
+(* Signed.add *)
 (* [Signed -> Signed -> Signed] *)
 Definition add := fun (x : Signed) (y : Signed) .
   b0_difference (ramp x + ramp y)%nat0_fast
@@ -242,6 +252,7 @@ Notation "x + y" := (add x y) (only parsing)
 
 Local Open Scope jw_bin_signed_scope.
 
+(* Signed.sub *)
 (* [Signed -> Signed -> Signed] *)
 Definition sub := fun (x : Signed) (y : Signed) . x + negate y.
 
@@ -251,6 +262,7 @@ Notation "x - y" := (sub x y) (only parsing)
 (* The magnitudes multiply in [Nat.Fast], and the sign is positive exactly when the
  * two signs agree.
  *)
+(* Signed.mul *)
 (* [Signed -> Signed -> Signed] *)
 Definition mul := fun (x : Signed) (y : Signed) .
   match x with
@@ -275,6 +287,7 @@ Notation "x * y" := (mul x y) (only parsing)
 (* The divisor is a [Nat.Fast], so it is never zero: the magnitude is divided and
  * the sign carried over, so the quotient rounds toward zero.
  *)
+(* Signed.divide *)
 (* [Signed -> Nat.Fast -> Signed] *)
 Definition divide := fun (x : Signed) (d : Nat.Fast) .
   match x with
@@ -288,6 +301,7 @@ Notation "x /. y" := (divide x y) (only parsing)
 
 (* The witness is a [Nat.Fast], so it is never zero and [<] is strict.
  *)
+(* Signed.LessThan *)
 (* [Signed -> Signed -> Prop] *)
 Definition LessThan := fun (x : Signed) (y : Signed) .
   forsome (k : Nat.Fast), x + (+ k) = y.
@@ -295,6 +309,7 @@ Definition LessThan := fun (x : Signed) (y : Signed) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_bin_signed_scope.
 
+(* Signed.LessThanOrEqualTo *)
 (* [Signed -> Signed -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -318,6 +333,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
  * smaller number, so those two arguments reach [Nat.Fast.compare] the other way
  * round.
  *)
+(* Signed.compare *)
 (* [Signed -> Signed -> Comparison] *)
 Definition compare := fun (x : Signed) (y : Signed) .
   match x with
@@ -365,9 +381,9 @@ Abbreviation max := (Ordered.max compare).
 (* The laws state this type against [Integer] through [convert.into.integer].
  * The signed laws are proved there, so agreement carries them.
  *)
-Module conversion. (* conversion *)
+Module conversion. (* Signed.conversion *)
 
-(* conversion.injectivity *)
+(* Signed.conversion.injectivity *)
 Theorem injectivity
   : forall {x : Signed} {y : Signed},
       convert.into.integer x = convert.into.integer y -> x = y.
@@ -412,7 +428,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* conversion.comparison *)
+(* Signed.conversion.comparison *)
 Theorem comparison
   : forall (x : Signed) (y : Signed),
       compare x y = Integer.compare (convert.into.integer x) (convert.into.integer y).
@@ -448,7 +464,7 @@ Qed.
  * contradicts the order on [Nat], and [Equal] facing [Greater] would need [p + d] to
  * equal [p] in [Nat], which no [Nat.Fast] permits.
  *)
-(* conversion.difference *)
+(* Signed.conversion.difference *)
 Theorem difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
       convert.into.integer (b_difference p q)
@@ -504,7 +520,7 @@ Proof.
               (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &forward).
 Qed.
 
-(* conversion.negation *)
+(* Signed.conversion.negation *)
 Theorem negation
   : forall (x : Signed),
       convert.into.integer (negate x) = Integer.negate (convert.into.integer x).
@@ -519,10 +535,10 @@ Proof.
     quod idem est.
 Qed.
 
-Module difference. (* conversion.difference *)
+Module difference. (* Signed.conversion.difference *)
 
 (* [difference] with the zero cases added. *)
-(* conversion.difference.extension *)
+(* Signed.conversion.difference.extension *)
 Theorem extension
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.into.integer (b0_difference a b)
@@ -542,9 +558,9 @@ Proof.
     + ipso (conversion.difference &p &q).
 Qed.
 
-End difference. (* conversion.difference *)
+End difference. (* Signed.conversion.difference *)
 
-(* conversion.addition *)
+(* Signed.conversion.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x + y) = Integer.add (convert.into.integer x) (convert.into.integer y).
@@ -587,7 +603,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* conversion.order *)
+(* Signed.conversion.order *)
 Theorem order
   : forall (x : Signed) (y : Signed),
       LessThan x y <-> Integer.LessThan (convert.into.integer x) (convert.into.integer y).
@@ -620,7 +636,7 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-(* conversion.multiplication *)
+(* Signed.conversion.multiplication *)
 Theorem multiplication
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x * y) = Integer.mul (convert.into.integer x) (convert.into.integer y).
@@ -651,7 +667,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.division *)
+(* Signed.conversion.division *)
 Theorem division
   : forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (x /. d) = (convert.into.integer x /. Nat.Fast.convert.into.nat d)%z.
@@ -698,7 +714,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.ramp *)
+(* Signed.conversion.ramp *)
 Theorem ramp
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
@@ -706,15 +722,15 @@ Proof.
   match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
 Qed.
 
-End conversion. (* conversion *)
+End conversion. (* Signed.conversion *)
 
 (* The laws of [b0_difference], read through [convert.into.integer] as those
  * of [Integer.nat0_difference].
  *)
-Module difference. (* difference *)
+Module difference. (* Signed.difference *)
 
 (* Two differences agree when their sides balance crosswise. *)
-(* difference.invariance *)
+(* Signed.difference.invariance *)
 Theorem invariance
   : forall {a : Nat0.Fast} {b : Nat0.Fast} {c : Nat0.Fast} {d : Nat0.Fast},
       (a + d = c + b)%nat0_fast ->
@@ -738,7 +754,7 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-(* difference.additivity *)
+(* Signed.difference.additivity *)
 Theorem additivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       b0_difference a b + b0_difference c d
@@ -767,7 +783,7 @@ Proof.
 Qed.
 
 (* The difference's positive part with [b] is its negative part with [a]. *)
-(* difference.specification *)
+(* Signed.difference.specification *)
 Theorem specification
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       (ramp (b0_difference a b) + b
@@ -793,34 +809,34 @@ Proof.
   ipso (Nat0.Fast.conversion.injectivity &facto).
 Qed.
 
-(* difference.identity *)
+(* Signed.difference.identity *)
 Theorem identity : forall (a : Nat0.Fast), b0_difference a 0%nat0_fast = convert.from.nat0.fast a.
 Proof.
   intro a.
   match &a with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* difference.negation *)
+(* Signed.difference.negation *)
 Theorem negation : forall (b : Nat0.Fast), b0_difference 0%nat0_fast b = negate (convert.from.nat0.fast b).
 Proof.
   intro b.
   match &b with | | q end; simpl in |- *; quod idem est.
 Qed.
 
-End difference. (* difference *)
+End difference. (* Signed.difference *)
 
-Module narrowing. (* narrowing *)
+Module narrowing. (* Signed.narrowing *)
 
-Module bin0. (* narrowing.bin0 *)
+Module bin0. (* Signed.narrowing.bin0 *)
 
-(* narrowing.bin0.retraction *)
+(* Signed.narrowing.bin0.retraction *)
 Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* narrowing.bin0.specification *)
+(* Signed.narrowing.bin0.specification *)
 Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n <-> x = convert.from.nat0.fast n.
 Proof.
   intros x n.
@@ -842,15 +858,15 @@ Proof.
     ipso (narrowing.bin0.retraction &n).
 Qed.
 
-End bin0. (* narrowing.bin0 *)
+End bin0. (* Signed.narrowing.bin0 *)
 
-End narrowing. (* narrowing *)
+End narrowing. (* Signed.narrowing *)
 
-Module magnitude. (* magnitude *)
+Module magnitude. (* Signed.magnitude *)
 
-Module negative. (* magnitude.negative *)
+Module negative. (* Signed.magnitude.negative *)
 
-(* magnitude.negative.injectivity *)
+(* Signed.magnitude.negative.injectivity *)
 Lemma injectivity
   : forall {p : Nat.Fast} {q : Nat.Fast}, (- p) = - q -> p = q.
 Proof.
@@ -860,11 +876,11 @@ Proof.
   ipso e'.
 Qed.
 
-End negative. (* magnitude.negative *)
+End negative. (* Signed.magnitude.negative *)
 
-Module positive. (* magnitude.positive *)
+Module positive. (* Signed.magnitude.positive *)
 
-(* magnitude.positive.injectivity *)
+(* Signed.magnitude.positive.injectivity *)
 Lemma injectivity
   : forall {p : Nat.Fast} {q : Nat.Fast}, (+ p) = + q -> p = q.
 Proof.
@@ -874,9 +890,9 @@ Proof.
   ipso e'.
 Qed.
 
-End positive. (* magnitude.positive *)
+End positive. (* Signed.magnitude.positive *)
 
-(* magnitude.injectivity *)
+(* Signed.magnitude.injectivity *)
 Theorem injectivity
   : forall (p : Nat.Fast) (q : Nat.Fast),
       ((- p) = - q -> p = q) /\ ((+ p) = + q -> p = q).
@@ -887,11 +903,11 @@ Proof.
   - ipso (@magnitude.positive.injectivity p q).
 Qed.
 
-End magnitude. (* magnitude *)
+End magnitude. (* Signed.magnitude *)
 
-Module embedding. (* embedding *)
+Module embedding. (* Signed.embedding *)
 
-(* embedding.injectivity *)
+(* Signed.embedding.injectivity *)
 Theorem injectivity
   : forall {m : Nat0.Fast} {n : Nat0.Fast},
       convert.from.nat0.fast m = convert.from.nat0.fast n -> m = n.
@@ -909,11 +925,11 @@ Proof.
     quod idem est.
 Qed.
 
-End embedding. (* embedding *)
+End embedding. (* Signed.embedding *)
 
-Module negation. (* negation *)
+Module negation. (* Signed.negation *)
 
-(* negation.involution *)
+(* Signed.negation.involution *)
 Theorem involution : forall (x : Signed), negate (negate x) = x.
 Proof.
   intro x.
@@ -926,7 +942,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* negation.additivity *)
+(* Signed.negation.additivity *)
 Theorem additivity
   : forall (x : Signed) (y : Signed),
       negate (x + y) = negate x + negate y.
@@ -942,11 +958,11 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-End negation. (* negation *)
+End negation. (* Signed.negation *)
 
-Module addition. (* addition *)
+Module addition. (* Signed.addition *)
 
-(* addition.associativity *)
+(* Signed.addition.associativity *)
 Theorem associativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x + y) + z = x + (y + z).
@@ -962,7 +978,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.commutativity *)
+(* Signed.addition.commutativity *)
 Theorem commutativity
   : forall (x : Signed) (y : Signed), x + y = y + x.
 Proof.
@@ -975,9 +991,9 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-Module left. (* addition.left *)
+Module left. (* Signed.addition.left *)
 
-(* addition.left.identity *)
+(* Signed.addition.left.identity *)
 Theorem identity : forall (x : Signed), 0 + x = x.
 Proof.
   intro x.
@@ -989,7 +1005,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.left.inverse *)
+(* Signed.addition.left.inverse *)
 Theorem inverse : forall (x : Signed), negate x + x = 0.
 Proof.
   intro x.
@@ -1001,7 +1017,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.left.cancellation *)
+(* Signed.addition.left.cancellation *)
 Theorem cancellation
   : forall {x : Signed} {y : Signed} {z : Signed},
       x + y = x + z -> y = z.
@@ -1014,11 +1030,11 @@ Proof.
             (convert.into.integer &x) (convert.into.integer &y) (convert.into.integer &z) &f)).
 Qed.
 
-End left. (* addition.left *)
+End left. (* Signed.addition.left *)
 
-Module right. (* addition.right *)
+Module right. (* Signed.addition.right *)
 
-(* addition.right.identity *)
+(* Signed.addition.right.identity *)
 Theorem identity : forall (x : Signed), x + 0 = x.
 Proof.
   intro x.
@@ -1030,7 +1046,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.right.inverse *)
+(* Signed.addition.right.inverse *)
 Theorem inverse : forall (x : Signed), x + negate x = 0.
 Proof.
   intro x.
@@ -1042,7 +1058,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.right.cancellation *)
+(* Signed.addition.right.cancellation *)
 Theorem cancellation
   : forall {x : Signed} {y : Signed} {z : Signed},
       x + y = z + y -> x = z.
@@ -1055,9 +1071,9 @@ Proof.
             (convert.into.integer &x) (convert.into.integer &z) (convert.into.integer &y) &f)).
 Qed.
 
-End right. (* addition.right *)
+End right. (* Signed.addition.right *)
 
-(* addition.identity *)
+(* Signed.addition.identity *)
 Theorem identity
   : forall (x : Signed), (0 + x = x) /\ (x + 0 = x).
 Proof.
@@ -1067,7 +1083,7 @@ Proof.
   - ipso (addition.right.identity &x).
 Qed.
 
-(* addition.inverse *)
+(* Signed.addition.inverse *)
 Theorem inverse
   : forall (x : Signed), (negate x + x = 0) /\ (x + negate x = 0).
 Proof.
@@ -1077,7 +1093,7 @@ Proof.
   - ipso (addition.right.inverse &x).
 Qed.
 
-(* addition.cancellativity *)
+(* Signed.addition.cancellativity *)
 Theorem cancellativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x + y = x + z -> y = z) /\ (x + y = z + y -> x = z).
@@ -1088,9 +1104,9 @@ Proof.
   - ipso (@addition.right.cancellation &x &y &z).
 Qed.
 
-Module inversion. (* addition.inversion *)
+Module inversion. (* Signed.addition.inversion *)
 
-(* addition.inversion.subtraction *)
+(* Signed.addition.inversion.subtraction *)
 Theorem subtraction
   : forall (x : Signed) (y : Signed), (x - y) + y = x.
 Proof.
@@ -1102,13 +1118,13 @@ Proof.
   ipso (addition.right.identity &x).
 Qed.
 
-End inversion. (* addition.inversion *)
+End inversion. (* Signed.addition.inversion *)
 
-Module order. (* addition.order *)
+Module order. (* Signed.addition.order *)
 
-Module strict. (* addition.order.strict *)
+Module strict. (* Signed.addition.order.strict *)
 
-(* addition.order.strict.monotonicity *)
+(* Signed.addition.order.strict.monotonicity *)
 Theorem monotonicity : forall (x : Signed) (y : Signed) (z : Signed), y < z -> x + y < x + z.
 Proof.
   intros x y z h.
@@ -1120,7 +1136,7 @@ Proof.
 Qed.
 
 (* Adding [negate x] to both sides takes [x] away again. *)
-(* addition.order.strict.cancellation *)
+(* Signed.addition.order.strict.cancellation *)
 Theorem cancellation : forall (x : Signed) (y : Signed) (z : Signed), x + y < x + z -> y < z.
 Proof.
   intros x y z h.
@@ -1135,9 +1151,9 @@ Proof.
   ipso &s.
 Qed.
 
-End strict. (* addition.order.strict *)
+End strict. (* Signed.addition.order.strict *)
 
-(* addition.order.monotonicity *)
+(* Signed.addition.order.monotonicity *)
 Theorem monotonicity : forall (x : Signed) (y : Signed) (z : Signed), y <= z -> x + y <= x + z.
 Proof.
   intros x y z h.
@@ -1147,10 +1163,10 @@ Proof.
   - ipso (disjoin _, (addition.order.strict.monotonicity &x &y &z &smaller)).
 Qed.
 
-Module mixed. (* addition.order.mixed *)
+Module mixed. (* Signed.addition.order.mixed *)
 
 (* [a + b < a + d], and [a + d] is [c + d] or below it. *)
-(* addition.order.mixed.monotonicity *)
+(* Signed.addition.order.mixed.monotonicity *)
 Theorem monotonicity
   : forall (a : Signed) (b : Signed) (c : Signed) (d : Signed), a <= c -> b < d -> a + b < c + d.
 Proof.
@@ -1167,12 +1183,12 @@ Proof.
             (modus aequans (conversion.order (&a + &d) (&c + &d)), &second))).
 Qed.
 
-End mixed. (* addition.order.mixed *)
+End mixed. (* Signed.addition.order.mixed *)
 
 (* Equal right summands leave the left ones' order; a smaller right one makes
  * the sum smaller by [addition.order.mixed.monotonicity].
  *)
-(* addition.order.accumulation *)
+(* Signed.addition.order.accumulation *)
 Theorem accumulation
   : forall (a : Signed) (b : Signed) (c : Signed) (d : Signed), a <= c -> b <= d -> a + b <= c + d.
 Proof.
@@ -1185,13 +1201,13 @@ Proof.
   - ipso (disjoin _, (addition.order.mixed.monotonicity &a &b &c &d &h &smaller)).
 Qed.
 
-End order. (* addition.order *)
+End order. (* Signed.addition.order *)
 
-End addition. (* addition *)
+End addition. (* Signed.addition *)
 
-Module subtraction. (* subtraction *)
+Module subtraction. (* Signed.subtraction *)
 
-(* subtraction.specification *)
+(* Signed.subtraction.specification *)
 Theorem specification
   : forall (x : Signed) (y : Signed), x - y = x + negate y.
 Proof.
@@ -1199,9 +1215,9 @@ Proof.
   ipso (refl _).
 Qed.
 
-Module inversion. (* subtraction.inversion *)
+Module inversion. (* Signed.subtraction.inversion *)
 
-(* subtraction.inversion.addition *)
+(* Signed.subtraction.inversion.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed), (x + y) - y = x.
 Proof.
@@ -1212,14 +1228,14 @@ Proof.
   ipso (addition.right.identity &x).
 Qed.
 
-End inversion. (* subtraction.inversion *)
+End inversion. (* Signed.subtraction.inversion *)
 
-Module right. (* subtraction.right *)
+Module right. (* Signed.subtraction.right *)
 
 (* [x - 0] is [x + negate 0]; reading it through [addition.inversion]
  * instead needs no fact about [negate 0].
  *)
-(* subtraction.right.identity *)
+(* Signed.subtraction.right.identity *)
 Theorem identity : forall (x : Signed), x - 0 = x.
 Proof.
   intros x.
@@ -1227,15 +1243,15 @@ Proof.
   ipso (addition.inversion.subtraction &x 0).
 Qed.
 
-End right. (* subtraction.right *)
+End right. (* Signed.subtraction.right *)
 
-End subtraction. (* subtraction *)
+End subtraction. (* Signed.subtraction *)
 
-Module order. (* order *)
+Module order. (* Signed.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* Signed.order.strict *)
 
-(* order.strict.irreflexivity *)
+(* Signed.order.strict.irreflexivity *)
 Theorem irreflexivity : forall (x : Signed), ~ (x < x).
 Proof.
   simpl (~ _) in |- *.
@@ -1245,7 +1261,7 @@ Proof.
         (modus aequans (conversion.order &x &x), &h)) quodlibet.
 Qed.
 
-(* order.strict.transitivity *)
+(* Signed.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : Signed} {y : Signed} {z : Signed},
       x < y -> y < z -> x < z.
@@ -1257,12 +1273,12 @@ Proof.
           (modus aequans (conversion.order &y &z), &h2))).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* Signed.order.strict *)
 
-Module sign. (* order.sign *)
+Module sign. (* Signed.order.sign *)
 
 (* [Negative p] plus [+ p] is 0. *)
-(* order.sign.negativity *)
+(* Signed.order.sign.negativity *)
 Theorem negativity : forall (p : Nat.Fast), Bin.Signed.Negative p < 0.
 Proof.
   intro p.
@@ -1271,7 +1287,7 @@ Proof.
   ipso (addition.left.inverse (Bin.Signed.Positive &p)).
 Qed.
 
-(* order.sign.positivity *)
+(* Signed.order.sign.positivity *)
 Theorem positivity : forall (p : Nat.Fast), 0 < Bin.Signed.Positive p.
 Proof.
   intro p.
@@ -1282,16 +1298,16 @@ Proof.
   quod idem est.
 Qed.
 
-End sign. (* order.sign *)
+End sign. (* Signed.order.sign *)
 
-Module negation. (* order.negation *)
+Module negation. (* Signed.order.negation *)
 
-Module strict. (* order.negation.strict *)
+Module strict. (* Signed.order.negation.strict *)
 
 (* Adding [negate x + negate y] to both sides of [x < y] leaves
  * [negate y < negate x].
  *)
-(* order.negation.strict.reversal *)
+(* Signed.order.negation.strict.reversal *)
 Theorem reversal : forall (x : Signed) (y : Signed), x < y <-> negate y < negate x.
 Proof.
   intros x y.
@@ -1319,12 +1335,12 @@ Proof.
     ipso &s.
 Qed.
 
-End strict. (* order.negation.strict *)
+End strict. (* Signed.order.negation.strict *)
 
 (* Equal sides stay equal, and a strict order reverses by
  * [order.negation.strict.reversal].
  *)
-(* order.negation.reversal *)
+(* Signed.order.negation.reversal *)
 Theorem reversal : forall (x : Signed) (y : Signed), x <= y -> negate y <= negate x.
 Proof.
   intros x y h.
@@ -1334,13 +1350,13 @@ Proof.
   - ipso (disjoin _, (modus aequans (order.negation.strict.reversal &x &y), &smaller)).
 Qed.
 
-End negation. (* order.negation *)
+End negation. (* Signed.order.negation *)
 
-Module subtraction. (* order.subtraction *)
+Module subtraction. (* Signed.order.subtraction *)
 
-Module left. (* order.subtraction.left *)
+Module left. (* Signed.order.subtraction.left *)
 
-(* order.subtraction.left.monotonicity *)
+(* Signed.order.subtraction.left.monotonicity *)
 Theorem monotonicity : forall (x : Signed) (y : Signed) (z : Signed), y < z -> y - x < z - x.
 Proof.
   intros x y z h.
@@ -1349,11 +1365,11 @@ Proof.
   ipso (addition.order.strict.monotonicity (negate &x) &y &z &h).
 Qed.
 
-End left. (* order.subtraction.left *)
+End left. (* Signed.order.subtraction.left *)
 
-Module right. (* order.subtraction.right *)
+Module right. (* Signed.order.subtraction.right *)
 
-(* order.subtraction.right.antitonicity *)
+(* Signed.order.subtraction.right.antitonicity *)
 Theorem antitonicity : forall (x : Signed) (y : Signed) (z : Signed), y < z -> x - z < x - y.
 Proof.
   intros x y z h.
@@ -1362,9 +1378,9 @@ Proof.
           (modus aequans (order.negation.strict.reversal &y &z), &h)).
 Qed.
 
-End right. (* order.subtraction.right *)
+End right. (* Signed.order.subtraction.right *)
 
-(* order.subtraction.positivity *)
+(* Signed.order.subtraction.positivity *)
 Theorem positivity : forall (x : Signed) (y : Signed), x < y <-> 0 < y - x.
 Proof.
   intros x y.
@@ -1386,11 +1402,11 @@ Proof.
     ipso &s.
 Qed.
 
-End subtraction. (* order.subtraction *)
+End subtraction. (* Signed.order.subtraction *)
 
-Module increment. (* order.increment *)
+Module increment. (* Signed.order.increment *)
 
-(* order.increment.extensivity *)
+(* Signed.order.increment.extensivity *)
 Theorem extensivity : forall (x : Signed), x < x + (+ Nat.Fast.Unity).
 Proof.
   intro x.
@@ -1403,7 +1419,7 @@ Qed.
  * [Nat.Fast.convert.into.nat k]; [1] gives [x + 1 = y], [1 + j] gives
  * [(x + 1) + j = y].
  *)
-(* order.increment.specification *)
+(* Signed.order.increment.specification *)
 Theorem specification : forall (x : Signed) (y : Signed), x < y <-> x + (+ Nat.Fast.Unity) <= y.
 Proof.
   intros x y.
@@ -1459,7 +1475,7 @@ Proof.
     + ipso (order.strict.transitivity (order.increment.extensivity &x) &later).
 Qed.
 
-(* order.increment.adjacency *)
+(* Signed.order.increment.adjacency *)
 Theorem adjacency : forall (x : Signed) (y : Signed), ~ (x < y /\ y < x + (+ Nat.Fast.Unity)).
 Proof.
   intros x y.
@@ -1472,11 +1488,11 @@ Proof.
   - ipso (order.strict.irreflexivity &y (order.strict.transitivity &below &later)).
 Qed.
 
-End increment. (* order.increment *)
+End increment. (* Signed.order.increment *)
 
-Module decrement. (* order.decrement *)
+Module decrement. (* Signed.order.decrement *)
 
-(* order.decrement.extensivity *)
+(* Signed.order.decrement.extensivity *)
 Theorem extensivity : forall (x : Signed), x - (+ Nat.Fast.Unity) < x.
 Proof.
   intro x.
@@ -1491,10 +1507,10 @@ Proof.
   quod idem est.
 Qed.
 
-End decrement. (* order.decrement *)
+End decrement. (* Signed.order.decrement *)
 
 (* [x < y + 1] is [x + 1 <= y + 1], and [1] cancels from both sides. *)
-(* order.discreteness *)
+(* Signed.order.discreteness *)
 Theorem discreteness : forall (x : Signed) (y : Signed), x < y + (+ Nat.Fast.Unity) <-> x <= y.
 Proof.
   intros x y.
@@ -1515,12 +1531,12 @@ Proof.
     + ipso (order.strict.transitivity &smaller (order.increment.extensivity &y)).
 Qed.
 
-Module embedding. (* order.embedding *)
+Module embedding. (* Signed.order.embedding *)
 
 (* Both orders are a positive difference added, and [convert.from.nat0.fast]
  * carries a sum with a positive [k] to the same sum, case by case.
  *)
-(* order.embedding.preservation *)
+(* Signed.order.embedding.preservation *)
 Theorem preservation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.LessThan m n <-> LessThan (convert.from.nat0.fast m) (convert.from.nat0.fast n).
@@ -1551,7 +1567,7 @@ Proof.
     ipso (embedding.injectivity &e).
 Qed.
 
-(* order.embedding.nonnegativity *)
+(* Signed.order.embedding.nonnegativity *)
 Theorem nonnegativity : forall (n : Nat0.Fast), 0 <= convert.from.nat0.fast n.
 Proof.
   intro n.
@@ -1568,13 +1584,13 @@ Proof.
     ipso (disjoin _, &facto).
 Qed.
 
-End embedding. (* order.embedding *)
+End embedding. (* Signed.order.embedding *)
 
-End order. (* order *)
+End order. (* Signed.order *)
 
-Module multiplication. (* multiplication *)
+Module multiplication. (* Signed.multiplication *)
 
-(* multiplication.commutativity *)
+(* Signed.multiplication.commutativity *)
 Theorem commutativity
   : forall (x : Signed) (y : Signed), x * y = y * x.
 Proof.
@@ -1587,7 +1603,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* multiplication.associativity *)
+(* Signed.multiplication.associativity *)
 Theorem associativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x * y) * z = x * (y * z).
@@ -1604,7 +1620,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* multiplication.identity *)
+(* Signed.multiplication.identity *)
 Theorem identity
   : forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) /\ (x * (+ Nat.Fast.Unity) = x).
 Proof.
@@ -1633,7 +1649,7 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-(* multiplication.annihilation *)
+(* Signed.multiplication.annihilation *)
 Theorem annihilation
   : forall (x : Signed), (0 * x = 0) /\ (x * 0 = 0).
 Proof.
@@ -1646,11 +1662,11 @@ Proof.
     match &x with | p | | p end; simpl in |- *; quod idem est.
 Qed.
 
-Module distributivity. (* multiplication.distributivity *)
+Module distributivity. (* Signed.multiplication.distributivity *)
 
-Module over. (* multiplication.distributivity.over *)
+Module over. (* Signed.multiplication.distributivity.over *)
 
-(* multiplication.distributivity.over.addition *)
+(* Signed.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -1680,11 +1696,11 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-End over. (* multiplication.distributivity.over *)
+End over. (* Signed.multiplication.distributivity.over *)
 
-End distributivity. (* multiplication.distributivity *)
+End distributivity. (* Signed.multiplication.distributivity *)
 
-(* multiplication.cancellation *)
+(* Signed.multiplication.cancellation *)
 Theorem cancellation
   : forall (k : Signed) (x : Signed) (y : Signed),
       ~ (k = 0) -> k * x = k * y -> x = y.
@@ -1703,7 +1719,7 @@ Proof.
             &m &f)).
 Qed.
 
-(* multiplication.magnitude *)
+(* Signed.multiplication.magnitude *)
 Theorem magnitude
   : forall (x : Signed) (y : Signed),
       abs (x * y) = (abs x * abs y)%nat0_fast.
@@ -1712,9 +1728,9 @@ Proof.
   match &x with | p | | p end; match &y with | q | | q end; simpl in |- *; quod idem est.
 Qed.
 
-Module left. (* multiplication.left *)
+Module left. (* Signed.multiplication.left *)
 
-(* multiplication.left.negation *)
+(* Signed.multiplication.left.negation *)
 Theorem negation : forall (x : Signed) (y : Signed), negate x * y = negate (x * y).
 Proof.
   intros x y.
@@ -1731,14 +1747,14 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module order. (* multiplication.left.order *)
+Module order. (* Signed.multiplication.left.order *)
 
-Module strict. (* multiplication.left.order.strict *)
+Module strict. (* Signed.multiplication.left.order.strict *)
 
 (* A positive [k] is [+ q], and [Integer]'s law takes [+ q] as
  * [+ (Nat.Fast.convert.into.nat q)].
  *)
-(* multiplication.left.order.strict.monotonicity *)
+(* Signed.multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (k : Signed) (x : Signed) (y : Signed), 0 < k -> x < y -> k * x < k * y.
 Proof.
@@ -1761,7 +1777,7 @@ Proof.
 Qed.
 
 (* [negate k] is positive, and [negate k * x] is [negate (k * x)]. *)
-(* multiplication.left.order.strict.reversal *)
+(* Signed.multiplication.left.order.strict.reversal *)
 Theorem reversal
   : forall (k : Signed) (x : Signed) (y : Signed), k < 0 -> x < y -> k * y < k * x.
 Proof.
@@ -1775,9 +1791,9 @@ Proof.
   ipso (modus aequans (order.negation.strict.reversal (&k * &y) (&k * &x)), &m).
 Qed.
 
-End strict. (* multiplication.left.order.strict *)
+End strict. (* Signed.multiplication.left.order.strict *)
 
-(* multiplication.left.order.monotonicity *)
+(* Signed.multiplication.left.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Signed) (x : Signed) (y : Signed), 0 <= k -> x <= y -> k * x <= k * y.
 Proof.
@@ -1795,16 +1811,16 @@ Proof.
               (multiplication.left.order.strict.monotonicity &k &x &y &positive &smaller)).
 Qed.
 
-End order. (* multiplication.left.order *)
+End order. (* Signed.multiplication.left.order *)
 
-End left. (* multiplication.left *)
+End left. (* Signed.multiplication.left *)
 
-Module sign. (* multiplication.sign *)
+Module sign. (* Signed.multiplication.sign *)
 
 (* Each sign law multiplies an inequality by the first factor and rewrites
  * [x * 0] to [0].
  *)
-(* multiplication.sign.positivity *)
+(* Signed.multiplication.sign.positivity *)
 Theorem positivity : forall (x : Signed) (y : Signed), 0 < x -> 0 < y -> 0 < x * y.
 Proof.
   intros x y hx hy.
@@ -1814,9 +1830,9 @@ Proof.
   ipso &s.
 Qed.
 
-Module negation. (* multiplication.sign.negation *)
+Module negation. (* Signed.multiplication.sign.negation *)
 
-(* multiplication.sign.negation.positivity *)
+(* Signed.multiplication.sign.negation.positivity *)
 Theorem positivity : forall (x : Signed) (y : Signed), x < 0 -> y < 0 -> 0 < x * y.
 Proof.
   intros x y hx hy.
@@ -1826,11 +1842,11 @@ Proof.
   ipso &s.
 Qed.
 
-End negation. (* multiplication.sign.negation *)
+End negation. (* Signed.multiplication.sign.negation *)
 
-Module left. (* multiplication.sign.left *)
+Module left. (* Signed.multiplication.sign.left *)
 
-(* multiplication.sign.left.negativity *)
+(* Signed.multiplication.sign.left.negativity *)
 Theorem negativity : forall (x : Signed) (y : Signed), x < 0 -> 0 < y -> x * y < 0.
 Proof.
   intros x y hx hy.
@@ -1840,11 +1856,11 @@ Proof.
   ipso &s.
 Qed.
 
-End left. (* multiplication.sign.left *)
+End left. (* Signed.multiplication.sign.left *)
 
-Module right. (* multiplication.sign.right *)
+Module right. (* Signed.multiplication.sign.right *)
 
-(* multiplication.sign.right.negativity *)
+(* Signed.multiplication.sign.right.negativity *)
 Theorem negativity : forall (x : Signed) (y : Signed), 0 < x -> y < 0 -> x * y < 0.
 Proof.
   intros x y hx hy.
@@ -1854,15 +1870,15 @@ Proof.
   ipso &s.
 Qed.
 
-End right. (* multiplication.sign.right *)
+End right. (* Signed.multiplication.sign.right *)
 
-End sign. (* multiplication.sign *)
+End sign. (* Signed.multiplication.sign *)
 
-End multiplication. (* multiplication *)
+End multiplication. (* Signed.multiplication *)
 
-Module division. (* division *)
+Module division. (* Signed.division *)
 
-(* division.magnitude *)
+(* Signed.division.magnitude *)
 Theorem magnitude
   : forall (x : Signed) (d : Nat.Fast),
       abs (x /. d) = (abs x /. d)%nat0_fast.
@@ -1884,7 +1900,7 @@ Proof.
       simpl convert.from.nat0.fast in |- *; quod idem est.
 Qed.
 
-(* division.invariance *)
+(* Signed.division.invariance *)
 Theorem invariance
   : forall (x : Signed) (d : Nat.Fast) (k : Nat.Fast),
       ((+ k) * x) /. (k * d)%nat_fast = x /. d.
@@ -1905,11 +1921,11 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-End division. (* division *)
+End division. (* Signed.division *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Signed.comparison *)
 
-(* comparison.antisymmetry *)
+(* Signed.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Signed) (y : Signed),
       compare x y = Comparison.transpose (compare y x).
@@ -1919,7 +1935,7 @@ Proof.
   ipso (Integer.comparison.antisymmetry (convert.into.integer &x) (convert.into.integer &y)).
 Qed.
 
-(* comparison.specification *)
+(* Signed.comparison.specification *)
 Theorem specification
   : forall (x : Signed) (y : Signed),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
@@ -1951,7 +1967,7 @@ Qed.
  * [addition.order.strict.monotonicity], [=] by rewriting, [>] by the first
  * read backwards.
  *)
-(* comparison.translation *)
+(* Signed.comparison.translation *)
 Theorem translation
   : forall (z : Signed) (x : Signed) (y : Signed), compare (z + x) (z + y) = compare x y.
 Proof.
@@ -1984,7 +2000,7 @@ Qed.
 (* Negation reverses each of the three answers, by
  * [order.negation.strict.reversal].
  *)
-(* comparison.negation *)
+(* Signed.comparison.negation *)
 Theorem negation : forall (x : Signed) (y : Signed), compare (negate x) (negate y) = compare y x.
 Proof.
   intros x y.
@@ -2015,18 +2031,18 @@ Proof.
     quod idem est.
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Signed.comparison *)
 
-Module minimum. (* minimum *)
+Module minimum. (* Signed.minimum *)
 
-Module left. (* minimum.left *)
+Module left. (* Signed.minimum.left *)
 
-Module distributivity. (* minimum.left.distributivity *)
+Module distributivity. (* Signed.minimum.left.distributivity *)
 
 (* Both sides choose by [compare x y], once [comparison.translation] takes
  * [z] out of the right side's comparison.
  *)
-(* minimum.left.distributivity.addition *)
+(* Signed.minimum.left.distributivity.addition *)
 Theorem addition : forall (z : Signed) (x : Signed) (y : Signed), z + min x y = min (z + x) (z + y).
 Proof.
   intros z x y.
@@ -2035,14 +2051,14 @@ Proof.
   match (compare &x &y) with | | | end; quod idem est.
 Qed.
 
-End distributivity. (* minimum.left.distributivity *)
+End distributivity. (* Signed.minimum.left.distributivity *)
 
-End left. (* minimum.left *)
+End left. (* Signed.minimum.left *)
 
 (* [negate] reverses [compare], so the smaller of two values turns into the
  * greater of their negations.
  *)
-(* minimum.duality *)
+(* Signed.minimum.duality *)
 Theorem duality : forall (x : Signed) (y : Signed), negate (min x y) = max (negate x) (negate y).
 Proof.
   intros x y.
@@ -2059,15 +2075,15 @@ Proof.
     quod idem est.
 Qed.
 
-End minimum. (* minimum *)
+End minimum. (* Signed.minimum *)
 
-Module maximum. (* maximum *)
+Module maximum. (* Signed.maximum *)
 
-Module left. (* maximum.left *)
+Module left. (* Signed.maximum.left *)
 
-Module distributivity. (* maximum.left.distributivity *)
+Module distributivity. (* Signed.maximum.left.distributivity *)
 
-(* maximum.left.distributivity.addition *)
+(* Signed.maximum.left.distributivity.addition *)
 Theorem addition : forall (z : Signed) (x : Signed) (y : Signed), z + max x y = max (z + x) (z + y).
 Proof.
   intros z x y.
@@ -2076,11 +2092,11 @@ Proof.
   match (compare &x &y) with | | | end; quod idem est.
 Qed.
 
-End distributivity. (* maximum.left.distributivity *)
+End distributivity. (* Signed.maximum.left.distributivity *)
 
-End left. (* maximum.left *)
+End left. (* Signed.maximum.left *)
 
-End maximum. (* maximum *)
+End maximum. (* Signed.maximum *)
 
 End Signed. (* Bin.Signed *)
 

@@ -20,6 +20,7 @@ Arguments Accessible.introduction {A} {R} {x} descend.
 Abbreviation Accessible := T.
 
 (* If [x] is accessible and [R y x], then [y] is accessible. *)
+(* descend *)
 (* [forall {A : Type} {R : A -> A -> Prop} {x : A} {y : A},
  *    Accessible R x -> R y x -> Accessible R y]
  *)
@@ -31,6 +32,7 @@ Definition descend :=
     end.
 
 (* The function that [step] defines on the accessible points. *)
+(* recursion *)
 (* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type},
  * Induction.Step R P -> (forall (x : A), Accessible R x -> P x)]
  *)

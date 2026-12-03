@@ -21,6 +21,7 @@ Arguments Some {A} a.
 
 Abbreviation Option := T.
 
+(* map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Option A -> Option B] *)
 Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   match o return Option B with
@@ -29,6 +30,7 @@ Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   end.
 
 (* The value handed on to [f], which may fail in turn; [None] stays [None]. *)
+(* bind *)
 (* [forall {A : Type} {B : Type}, Option A -> (A -> Option B) -> Option B] *)
 Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) .
   match o with
@@ -37,6 +39,7 @@ Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) 
   end.
 
 (* The value held, or [d] when there is none. *)
+(* unwrap_or *)
 (* [forall {A : Type}, A -> Option A -> A] *)
 Definition unwrap_or := fun {A : Type} (d : A) (o : Option A) .
   match o with
@@ -48,6 +51,7 @@ Definition unwrap_or := fun {A : Type} (d : A) (o : Option A) .
  * refutes [None = None], so no call reaches that branch and it answers by
  * eliminating [Falsum].
  *)
+(* unwrap *)
 (* [forall {A : Type} (o : Option A), ~ (o = None) -> A] *)
 Definition unwrap := fun {A : Type} (o : Option A) .
   match o as p return ~ (p = None) -> A with
@@ -56,6 +60,7 @@ Definition unwrap := fun {A : Type} (o : Option A) .
   | Some a => fun (_ : ~ (Some a = None)) . a
   end.
 
+(* is_some *)
 (* [forall {A : Type}, Option A -> Bool] *)
 Definition is_some := fun {A : Type} (o : Option A) .
   match o with
@@ -63,6 +68,7 @@ Definition is_some := fun {A : Type} (o : Option A) .
   | Some _ => true
   end.
 
+(* is_none *)
 (* [forall {A : Type}, Option A -> Bool] *)
 Definition is_none := fun {A : Type} (o : Option A) .
   match o with
@@ -71,6 +77,7 @@ Definition is_none := fun {A : Type} (o : Option A) .
   end.
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
+(* equal_to *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
 Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with

@@ -40,24 +40,29 @@ Abbreviation Days := Nat0.Fast (only parsing).
  *)
 
 (* The years of each period of the leap rule. *)
+(* years_in_quadrennium *)
 (* [Nat.Fast] *)
 Definition years_in_quadrennium : Nat.Fast := 4.
 
+(* years_in_century *)
 (* [Nat.Fast] *)
 Definition years_in_century : Nat.Fast := 100.
 
+(* years_in_quadricentennium *)
 (* [Nat.Fast] *)
 Definition years_in_quadricentennium : Nat.Fast := 400.
 
 (* A year divisible by 4 is a leap year, except one divisible by 100 and not
  * by 400.
  *)
+(* is_leap *)
 (* [Year -> Bool] *)
 Definition is_leap := fun (y : Year) .
   (Nat0.Fast.equal_to (y %. years_in_quadrennium) 0%nat0_fast
     && (! Nat0.Fast.equal_to (y %. years_in_century) 0%nat0_fast
           || Nat0.Fast.equal_to (y %. years_in_quadricentennium) 0%nat0_fast))%bool.
 
+(* days_in_month *)
 (* [Year -> Month -> Nat.Fast] *)
 Definition days_in_month := fun (y : Year) (m : Month) .
   match m with
@@ -80,6 +85,7 @@ Definition days_in_month := fun (y : Year) (m : Month) .
   end.
 
 (* A day is a [Nat.Fast], never 0, so the only check is the length of its month. *)
+(* is_valid *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition is_valid := fun (y : Year) (m : Month) (d : Day) .
   Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_month y m).
@@ -93,18 +99,21 @@ Inductive T : Type :=
 
 Abbreviation Date := T.
 
+(* year *)
 (* [Date -> Year] *)
 Definition year := fun (x : Date) .
   match x with
   | Date.introduction y _ _ _ => y
   end.
 
+(* month *)
 (* [Date -> Month] *)
 Definition month := fun (x : Date) .
   match x with
   | Date.introduction _ m _ _ => m
   end.
 
+(* day *)
 (* [Date -> Day] *)
 Definition day := fun (x : Date) .
   match x with
@@ -112,6 +121,7 @@ Definition day := fun (x : Date) .
   end.
 
 (* The date, [None] when its month has no such day. *)
+(* make *)
 (* [Year -> Month -> Day -> Option Date] *)
 Definition make := fun (y : Year) (m : Month) (d : Day) .
   Assert.guard (is_valid y m d) (Date.introduction y m d).
@@ -121,12 +131,15 @@ Definition make := fun (y : Year) (m : Month) (d : Day) .
  * None is zero, so each is a [Nat.Fast] and can divide; it stands for [Days]
  * wherever it is added or multiplied.
  *)
+(* days_in_common_year *)
 (* [Nat.Fast] *)
 Definition days_in_common_year : Nat.Fast := 365.
 
+(* days_in_leap_year *)
 (* [Nat.Fast] *)
 Definition days_in_leap_year : Nat.Fast := (days_in_common_year + 1)%nat_fast.
 
+(* days_in_year *)
 (* [Year -> Nat.Fast] *)
 Definition days_in_year := fun (y : Year) .
   match is_leap y with
@@ -135,6 +148,7 @@ Definition days_in_year := fun (y : Year) .
   end.
 
 (* A quadrennium, four years: three common years and a leap year. *)
+(* days_in_quadrennium *)
 (* [Nat.Fast] *)
 Definition days_in_quadrennium : Nat.Fast :=
   ((3%nat_fast_decimal * days_in_common_year) + days_in_leap_year)%nat_fast.
@@ -142,6 +156,7 @@ Definition days_in_quadrennium : Nat.Fast :=
 (* A century, 100 years: 25 quadrennia, but the century year is not leap, so
  * the last quadrennium has four common years.
  *)
+(* days_in_century *)
 (* [Nat.Fast] *)
 Definition days_in_century : Nat.Fast :=
   ((24%nat_fast_decimal * days_in_quadrennium) + (years_in_quadrennium * days_in_common_year))%nat_fast.
@@ -149,10 +164,12 @@ Definition days_in_century : Nat.Fast :=
 (* A quadricentennium, 400 years: four centuries, and the last year of the
  * fourth is leap after all.
  *)
+(* days_in_quadricentennium *)
 (* [Nat.Fast] *)
 Definition days_in_quadricentennium : Nat.Fast := ((4%nat_fast_decimal * days_in_century) + 1)%nat_fast.
 
 (* The years before [y], the first year being 1. *)
+(* years_before *)
 (* [Year -> Nat0.Fast] *)
 Definition years_before := fun (y : Year) . Nat0.Fast.saturating_sub y 1.
 
@@ -160,6 +177,7 @@ Definition years_before := fun (y : Year) . Nat0.Fast.saturating_sub y 1.
  * whole quadricentennia, then whole centuries, then whole quadrennia, then
  * single years.
  *)
+(* days_before_year *)
 (* [Year -> Days] *)
 Definition days_before_year := fun (y : Year) .
   let n := years_before y in
@@ -173,6 +191,7 @@ Definition days_before_year := fun (y : Year) .
 (* The days of [y] before day 1 of [m], each month's count the one before it
  * plus the length of the month before it.
  *)
+(* days_before_month *)
 (* [Year -> Month -> Days] *)
 Definition days_before_month := fun (y : Year) (m : Month) .
   let january   := 0%nat0_fast in
@@ -203,6 +222,7 @@ Definition days_before_month := fun (y : Year) (m : Month) .
   end.
 
 (* The day's place in its year, January 1 being 1. *)
+(* day_of_year *)
 (* [Date -> Day] *)
 Definition day_of_year := fun (x : Date) .
   match days_before_month (year x) (month x) with
@@ -211,6 +231,7 @@ Definition day_of_year := fun (x : Date) .
   end.
 
 (* The days from 0001-01-01 to the date, 0001-01-01 itself being 0. *)
+(* day_number *)
 (* [Date -> Days] *)
 Definition day_number := fun (x : Date) .
   days_before_year (year x)
@@ -220,6 +241,7 @@ Definition day_number := fun (x : Date) .
 (* The months from January of year 1 to the date's month, January of year 1
  * being 0.
  *)
+(* month_number *)
 (* [Date -> Nat0.Fast] *)
 Definition month_number := fun (d : Date) .
   years_before (year d) * Month.months_in_year + Month.convert.into.nat0.fast (month d).
@@ -227,6 +249,7 @@ Definition month_number := fun (d : Date) .
 (* The weekday of day number [n], 0001-01-01 being a Monday. The remainder
  * by 7 is below 7, so [Weekday.convert.from.nat0.fast] never gives [None] here.
  *)
+(* weekday_of_day_number *)
 (* [Days -> Weekday] *)
 Definition weekday_of_day_number := fun (n : Days) .
   match Weekday.convert.from.nat0.fast (n %. Weekday.days_in_week) with
@@ -234,12 +257,14 @@ Definition weekday_of_day_number := fun (n : Days) .
   | None   => Weekday.Monday
   end.
 
+(* weekday *)
 (* [Date -> Weekday] *)
 Definition weekday := fun (x : Date) . weekday_of_day_number (day_number x).
 
 (* [r] divided by [d], the quotient held at 3: a fourth period may be one day
  * longer than [d], and its last day stays in it.
  *)
+(* div_clamped_at_3 *)
 (* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
 Definition div_clamped_at_3 := fun (r : Nat0.Fast) (d : Nat.Fast) .
   let quotient := Nat0.Fast.min (r /. d) 3 in
@@ -249,6 +274,7 @@ Definition div_clamped_at_3 := fun (r : Nat0.Fast) (d : Nat.Fast) .
  * counted through the quadricentennia, the centuries, the quadrennia and the
  * years.
  *)
+(* div_year *)
 (* [Days -> Product Nat0.Fast Days] *)
 Definition div_year := fun (n : Days) .
   let centuries := div_clamped_at_3 (n %. days_in_quadricentennium) days_in_century in
@@ -262,6 +288,7 @@ Definition div_year := fun (n : Days) .
 (* The month and the day of the month of the date which is [days] days after
  * January 1 of year [y].
  *)
+(* calendar_date_after_days *)
 (* [Year -> Days -> Product Month Day] *)
 Definition calendar_date_after_days := fun (y : Year) (days : Days) .
   let begun := fun (m : Month) . Nat0.Fast.less_than_or_equal_to (days_before_month y m) days in
@@ -313,16 +340,19 @@ Definition calendar_date_after_days := fun (y : Year) (days : Days) .
   (month, Nat0.Fast.successor (Nat0.Fast.saturating_sub days (days_before_month y month))).
 
 (* The month in year [y] that holds the date [days] days after January 1. *)
+(* month_after_days *)
 (* [Year -> Days -> Month] *)
 Definition month_after_days := fun (y : Year) (days : Days) .
   pi_1 (calendar_date_after_days y days).
 
 (* The day of the month of the date [days] days after January 1 of year [y]. *)
+(* day_of_month_after_days *)
 (* [Year -> Days -> Day] *)
 Definition day_of_month_after_days := fun (y : Year) (days : Days) .
   pi_2 (calendar_date_after_days y days).
 
 (* The order of time: by year, then by month, then by day. *)
+(* compare *)
 (* [Date -> Date -> Comparison] *)
 Definition compare := fun (x1 : Date) (x2 : Date) .
   match Nat.Fast.compare (year x1) (year x2) with
@@ -358,12 +388,14 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* [x1] comes before [x2] in the order of time. *)
+(* LessThan *)
 (* [Date -> Date -> Prop] *)
 Definition LessThan := fun (x1 : Date) (x2 : Date) . compare x1 x2 = Comparison.Less.
 
 Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : jw_date_scope.
 
+(* LessThanOrEqualTo *)
 (* [Date -> Date -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -2469,6 +2501,7 @@ Qed.
 End division. (* division *)
 
 (* 1970-01-01, the day the Unix day counts from. *)
+(* unix_epoch *)
 (* [Date] *)
 Definition unix_epoch : Date :=
   Date.introduction 1970 Month.January 1 (month.validity.minimum 1970 Month.January).
@@ -2480,6 +2513,7 @@ Module from. (* convert.from *)
 (* The date of day number [n]. It stands below [calendar.validity] and
  * [division.boundedness] because its constructor takes their proofs.
  *)
+(* convert.from.day_number *)
 (* [Days -> Date] *)
 Definition day_number := fun (n : Days) .
   let y := Nat0.Fast.successor (pi_1 (div_year n)) in
@@ -2494,6 +2528,7 @@ Definition day_number := fun (n : Days) .
  * [d] days. It stands below [calendar.ordinal.validity] because its
  * constructor takes that proof.
  *)
+(* convert.from.day_of_year *)
 (* [Year -> Day -> Option Date] *)
 Definition day_of_year := fun (y : Year) (d : Day) .
   Assert.guard (Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_year y))
@@ -2503,6 +2538,7 @@ Definition day_of_year := fun (y : Year) (d : Day) .
         (calendar.ordinal.validity y d a)).
 
 (* The date of Unix day [u], [None] before 0001-01-01. *)
+(* convert.from.unix_day *)
 (* [Bin.Signed -> Option Date] *)
 Definition unix_day := fun (u : Bin.Signed) .
   Option.map convert.from.day_number (Bin.Signed.convert.into.nat0.fast (u + Date.day_number unix_epoch)%b_signed).
@@ -2512,10 +2548,12 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The date [k] days after [x]. *)
+(* add_days *)
 (* [Date -> Days -> Date] *)
 Definition add_days := fun (x : Date) (k : Days) . convert.from.day_number (day_number x + k).
 
 (* The date [k] days before [x], [None] when it would fall before 0001-01-01. *)
+(* subtract_days *)
 (* [Date -> Days -> Option Date] *)
 Definition subtract_days := fun (x : Date) (k : Days) .
   match Nat0.Fast.less_than_or_equal_to k (day_number x) with
@@ -2523,30 +2561,37 @@ Definition subtract_days := fun (x : Date) (k : Days) .
   | false => None
   end.
 
+(* next_day *)
 (* [Date -> Date] *)
 Definition next_day := fun (d : Date) . add_days d 1.
 
+(* previous_day *)
 (* [Date -> Option Date] *)
 Definition previous_day := fun (d : Date) . subtract_days d 1.
 
 (* The days from [d1] to [d2], negative when [d2] is the earlier. *)
+(* days_between *)
 (* [Date -> Date -> Bin.Signed] *)
 Definition days_between := fun (d1 : Date) (d2 : Date) .
   Bin.Signed.b0_difference (day_number d2) (day_number d1).
 
+(* first_day_of_month *)
 (* [Date -> Date] *)
 Definition first_day_of_month := fun (d : Date) .
   Date.introduction (year d) (month d) 1 (month.validity.minimum (year d) (month d)).
 
+(* last_day_of_month *)
 (* [Date -> Date] *)
 Definition last_day_of_month := fun (d : Date) .
   Date.introduction (year d) (month d) (days_in_month (year d) (month d))
     (month.validity.maximum (year d) (month d)).
 
+(* first_day_of_year *)
 (* [Date -> Date] *)
 Definition first_day_of_year := fun (d : Date) .
   Date.introduction (year d) Month.January 1 (month.validity.minimum (year d) Month.January).
 
+(* last_day_of_year *)
 (* [Date -> Date] *)
 Definition last_day_of_year := fun (d : Date) .
   Date.introduction (year d) Month.December (days_in_month (year d) Month.December)
@@ -2556,6 +2601,7 @@ Definition last_day_of_year := fun (d : Date) .
  * lands in. The remainder by 12 always has a month, so the [None] case never
  * occurs, by [month.totality].
  *)
+(* add_months *)
 (* [Date -> Nat0.Fast -> Date] *)
 Definition add_months := fun (d : Date) (k : Nat0.Fast) .
   let n := month_number d + k in
@@ -2570,6 +2616,7 @@ Definition add_months := fun (d : Date) (k : Nat0.Fast) .
 (* The date [k] years after [d], its day held at the length of its month in
  * the new year, so February 29 becomes February 28 in a common year.
  *)
+(* add_years *)
 (* [Date -> Nat0.Fast -> Date] *)
 Definition add_years := fun (d : Date) (k : Nat0.Fast) .
   let y := Nat0.Fast.successor (years_before (year d) + k) in
@@ -2577,6 +2624,7 @@ Definition add_years := fun (d : Date) (k : Nat0.Fast) .
     (month.validity.clamping y (month d) (day d)).
 
 (* The days from 1970-01-01 to [d], negative before it. *)
+(* unix_day *)
 (* [Date -> Bin.Signed] *)
 Definition unix_day := fun (d : Date) . days_between unix_epoch d.
 

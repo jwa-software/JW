@@ -28,6 +28,7 @@ Class T {A : Type} (compare : A -> A -> Comparison) (lt : A -> A -> Prop) : Prop
 
 Abbreviation Ordered := T.
 
+(* equal_to *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
@@ -36,6 +37,7 @@ Definition equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (
   | Comparison.Greater => false
   end.
 
+(* less_than_or_equal_to *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition less_than_or_equal_to := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
@@ -44,6 +46,7 @@ Definition less_than_or_equal_to := fun {A : Type} (compare : A -> A -> Comparis
   | Comparison.Greater => false
   end.
 
+(* less_than *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition less_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
@@ -52,6 +55,7 @@ Definition less_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) 
   | Comparison.Greater => false
   end.
 
+(* greater_than_or_equal_to *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition greater_than_or_equal_to :=
   fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
@@ -61,6 +65,7 @@ Definition greater_than_or_equal_to :=
   | Comparison.Greater => true
   end.
 
+(* greater_than *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> Bool] *)
 Definition greater_than := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
@@ -69,6 +74,7 @@ Definition greater_than := fun {A : Type} (compare : A -> A -> Comparison) (m : 
   | Comparison.Greater => true
   end.
 
+(* min *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> A] *)
 Definition min := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with
@@ -77,6 +83,7 @@ Definition min := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A
   | Comparison.Greater => n
   end.
 
+(* max *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> A -> A] *)
 Definition max := fun {A : Type} (compare : A -> A -> Comparison) (m : A) (n : A) .
   match compare m n with

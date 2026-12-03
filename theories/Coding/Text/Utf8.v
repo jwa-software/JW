@@ -33,6 +33,7 @@ Module Utf8. (* Utf8 *)
  *
  *   10xxxxxx
  *)
+(* is_tail *)
 (* [Byte -> Bool] *)
 Definition is_tail := fun (x : Byte) .
   match x with
@@ -44,6 +45,7 @@ Definition is_tail := fun (x : Byte) .
  *
  *   0xxxxxxx
  *)
+(* is_one_byte *)
 (* [Byte -> Bool] *)
 Definition is_one_byte := fun (x : Byte) .
   match x with
@@ -57,6 +59,7 @@ Definition is_one_byte := fun (x : Byte) .
  *
  * except a first byte 1100000x, which would spell U+0000 to U+007F again.
  *)
+(* is_two_bytes *)
 (* [Byte -> Byte -> Bool] *)
 Definition is_two_bytes := fun (x : Byte) (y : Byte) .
   match x with
@@ -73,6 +76,7 @@ Definition is_two_bytes := fun (x : Byte) (y : Byte) .
  * U+07FF again, and 101xxxxx after 11101101, which would spell the
  * surrogates U+D800 to U+DFFF.
  *)
+(* is_three_bytes *)
 (* [Byte -> Byte -> Byte -> Bool] *)
 Definition is_three_bytes := fun (x : Byte) (y : Byte) (z : Byte) .
   match x with
@@ -99,6 +103,7 @@ Definition is_three_bytes := fun (x : Byte) (y : Byte) (z : Byte) .
  * which would spell U+0000 to U+FFFF again, and one past 1000xxxx after
  * 11110100, which would pass U+10FFFF.
  *)
+(* is_four_bytes *)
 (* [Byte -> Byte -> Byte -> Byte -> Bool] *)
 Definition is_four_bytes := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
   match x with
@@ -138,6 +143,7 @@ Local Open Scope jw_list_scope.
  * past: 0xxxxxxx gives xxxxxxx, 110xxxxx 10yyyyyy gives xxxxxyyyyyy, and so on
  * to four bytes; any other number of bytes gives 0.
  *)
+(* decode *)
 (* [List Byte -> U32] *)
 Definition decode := fun (l : List Byte) .
   match l with
@@ -181,6 +187,7 @@ Definition decode := fun (l : List Byte) .
  * two below 2^11, three below 2^16, four below 2^21, and none from 2^21 on.
  * No other rule of UTF-8 is applied, so a surrogate is written all the same.
  *)
+(* encode *)
 (* [U32 -> List Byte] *)
 Definition encode := fun (u : U32) .
   match u with
@@ -224,6 +231,7 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+(* convert.into.bytes *)
 (* [Utf8 -> List Byte] *)
 Definition bytes := fun (c : Utf8) .
   match c with
@@ -234,6 +242,7 @@ Definition bytes := fun (c : Utf8) .
   end.
 
 (* The UTF-8 bytes of [c], which are its own bytes. *)
+(* convert.into.literal_bytes *)
 (* [Utf8 -> List Literal.Byte] *)
 Definition literal_bytes := fun (c : Utf8) .
   List.map Byte.convert.into.literal_byte (convert.into.bytes c).
@@ -241,6 +250,7 @@ Definition literal_bytes := fun (c : Utf8) .
 (* [Some a] for U+0000 to U+00FF, the characters [convert.from.ascii] gives, and
  * [None] from U+0100 on.
  *)
+(* convert.into.ascii *)
 (* [Utf8 -> Option Ascii] *)
 Definition ascii := fun (c : Utf8) .
   match c with
@@ -256,6 +266,7 @@ Definition ascii := fun (c : Utf8) .
 (* The decimal digit [c] spells, as the constructor of [Literal.DEC.Unsigned]
  * that writes it, or [None] when [c] is no decimal digit.
  *)
+(* convert.into.dec *)
 (* [Utf8 -> Option (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)] *)
 Definition dec := fun (c : Utf8) .
   match c with
@@ -275,6 +286,7 @@ Definition dec := fun (c : Utf8) .
 (* The value of the hexadecimal digit [c], in either case, or [None] when [c]
  * is no hexadecimal digit.
  *)
+(* convert.into.hex *)
 (* [Utf8 -> Option Nat0.Fast] *)
 Definition hex := fun (c : Utf8) .
   match c with
@@ -308,6 +320,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* [Some c] when the bytes spell exactly one character [c], [None] otherwise. *)
+(* convert.from.bytes *)
 (* [List Byte -> Option Utf8] *)
 Definition bytes := fun (l : List Byte) .
   match l with
@@ -321,6 +334,7 @@ Definition bytes := fun (l : List Byte) .
 (* Reads the UTF-8 bytes of a string literal as one character, by
  * [convert.from.bytes].
  *)
+(* convert.from.literal_bytes *)
 (* [List Literal.Byte -> Option Utf8] *)
 Definition literal_bytes := fun (l : List Literal.Byte) .
   convert.from.bytes (List.map Byte.convert.from.literal_byte l).
@@ -329,6 +343,7 @@ Definition literal_bytes := fun (l : List Literal.Byte) .
  * U+00FF: a code below 128 takes one byte, 0xxxxxxx, and one from 128 two,
  * 1100001x 10xxxxxx.
  *)
+(* convert.from.ascii *)
 (* [Ascii -> Utf8] *)
 Definition ascii := fun (a : Ascii) .
   match a with
@@ -345,6 +360,7 @@ Definition ascii := fun (a : Ascii) .
  * U+D800 to U+DFFF, or a code past U+10FFFF, whose bytes from [encode] are
  * refused by [convert.from.bytes].
  *)
+(* convert.from.code *)
 (* [U32 -> Option Utf8] *)
 Definition code := fun (u : U32) . convert.from.bytes (encode u).
 
@@ -353,16 +369,19 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
+(* code *)
 (* [Utf8 -> U32] *)
 Definition code := fun (c : Utf8) . decode (convert.into.bytes c).
 
 (* Characters are ordered by their codes. *)
+(* LessThan *)
 (* [Utf8 -> Utf8 -> Prop] *)
 Definition LessThan := fun (x : Utf8) (y : Utf8) . (code x < code y)%u32.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_utf8_scope.
 
+(* LessThanOrEqualTo *)
 (* [Utf8 -> Utf8 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -379,6 +398,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_utf8_scope.
 
+(* compare *)
 (* [Utf8 -> Utf8 -> Comparison] *)
 Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (code x) (code y).
 
@@ -404,6 +424,7 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* The digits [0] to [9], U+0030 to U+0039. *)
+(* is_digit *)
 (* [Utf8 -> Bool] *)
 Definition is_digit := fun (c : Utf8) .
   Bool.and
@@ -411,6 +432,7 @@ Definition is_digit := fun (c : Utf8) .
     (less_than_or_equal_to c (Utf8.OneByte 0x39%byte I)).
 
 (* The upper case letters [A] to [Z], U+0041 to U+005A. *)
+(* is_upper *)
 (* [Utf8 -> Bool] *)
 Definition is_upper := fun (c : Utf8) .
   Bool.and
@@ -418,6 +440,7 @@ Definition is_upper := fun (c : Utf8) .
     (less_than_or_equal_to c (Utf8.OneByte 0x5a%byte I)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
+(* is_lower *)
 (* [Utf8 -> Bool] *)
 Definition is_lower := fun (c : Utf8) .
   Bool.and
@@ -425,12 +448,14 @@ Definition is_lower := fun (c : Utf8) .
     (less_than_or_equal_to c (Utf8.OneByte 0x7a%byte I)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
+(* is_letter *)
 (* [Utf8 -> Bool] *)
 Definition is_letter := fun (c : Utf8) . Bool.or (is_upper c) (is_lower c).
 
 (* The space, U+0020, and the controls tab, line feed, vertical tab, form
  * feed and carriage return, U+0009 to U+000D.
  *)
+(* is_whitespace *)
 (* [Utf8 -> Bool] *)
 Definition is_whitespace := fun (c : Utf8) .
   Bool.or
@@ -442,6 +467,7 @@ Definition is_whitespace := fun (c : Utf8) .
 (* [c] is a C0 control, U+0000 to U+001F, the control set of ISO/IEC 6429
  * below the space.
  *)
+(* is_c0_control *)
 (* [Utf8 -> Bool] *)
 Definition is_c0_control := fun (c : Utf8) .
   match c with
@@ -452,6 +478,7 @@ Definition is_c0_control := fun (c : Utf8) .
 (* [c] is the one code unit [b]: a character of one byte, that byte. A
  * character of more bytes is told apart by its constructor alone.
  *)
+(* is_code_unit *)
 (* [Utf8 -> Byte -> Bool] *)
 Definition is_code_unit := fun (c : Utf8) (b : Byte) .
   match c with
@@ -462,6 +489,7 @@ Definition is_code_unit := fun (c : Utf8) (b : Byte) .
 (* A character up to U+00FF turned upper case by [Ascii.to_upper], which
  * changes the ASCII lower case letters alone; any other character unchanged.
  *)
+(* to_upper *)
 (* [Utf8 -> Utf8] *)
 Definition to_upper := fun (c : Utf8) .
   match convert.into.ascii c with
@@ -472,6 +500,7 @@ Definition to_upper := fun (c : Utf8) .
 (* A character up to U+00FF turned lower case by [Ascii.to_lower], which
  * changes the ASCII upper case letters alone; any other character unchanged.
  *)
+(* to_lower *)
 (* [Utf8 -> Utf8] *)
 Definition to_lower := fun (c : Utf8) .
   match convert.into.ascii c with
@@ -1362,6 +1391,7 @@ Local Open Scope jw_list_scope.
  *
  * No character's bytes begin another's, so the fewest are the only ones.
  *)
+(* String.list_from_bytes *)
 (* [List Byte -> Option (List Utf8)] *)
 Fixpoint list_from_bytes (l : List Byte) : Option (List Utf8) :=
   match l with
@@ -1400,6 +1430,7 @@ Fixpoint list_from_bytes (l : List Byte) : Option (List Utf8) :=
 (* Every character by [Utf8.convert.into.ascii]: [Some] of them all, or
  * [None] when one is past U+00FF.
  *)
+(* String.list_to_ascii *)
 (* [List Utf8 -> Option (List Ascii)] *)
 Fixpoint list_to_ascii (l : List Utf8) : Option (List Ascii) :=
   match l with
@@ -1411,10 +1442,11 @@ Fixpoint list_to_ascii (l : List Utf8) : Option (List Ascii) :=
       end
   end.
 
-Module convert. (* convert *)
+Module convert. (* String.convert *)
 
-Module into. (* convert.into *)
+Module into. (* String.convert.into *)
 
+(* String.convert.into.list *)
 (* [String -> List Utf8] *)
 Definition list := fun (s : String) .
   match s with
@@ -1422,11 +1454,13 @@ Definition list := fun (s : String) .
   end.
 
 (* The UTF-8 bytes of [s], each character's bytes in turn. *)
+(* String.convert.into.bytes *)
 (* [String -> List Byte] *)
 Definition bytes := fun (s : String) .
   List.fold.right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
 
 (* The UTF-8 bytes of [s], which are its own bytes. *)
+(* String.convert.into.literal_bytes *)
 (* [String -> List Literal.Byte] *)
 Definition literal_bytes := fun (s : String) .
   List.map Byte.convert.into.literal_byte (convert.into.bytes s).
@@ -1434,32 +1468,38 @@ Definition literal_bytes := fun (s : String) .
 (* [Some] of the same characters as an [Ascii.String] when each is U+0000 to
  * U+00FF, [None] otherwise.
  *)
+(* String.convert.into.ascii_string *)
 (* [String -> Option Ascii.String] *)
 Definition ascii_string := fun (s : String) .
   Option.map Ascii.String.introduction (list_to_ascii (convert.into.list s)).
 
-End into. (* convert.into *)
+End into. (* String.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* String.convert.from *)
 
+(* String.convert.from.list *)
 (* [List Utf8 -> String] *)
 Definition list := fun (l : List Utf8) . Utf8.String.introduction l.
 
+(* String.convert.from.bytes *)
 (* [List Byte -> Option String] *)
 Definition bytes := fun (l : List Byte) .
   Option.map Utf8.String.introduction (list_from_bytes l).
 
 (* Reads the UTF-8 bytes of a string literal, by [convert.from.bytes]. *)
+(* String.convert.from.literal_bytes *)
 (* [List Literal.Byte -> Option String] *)
 Definition literal_bytes := fun (l : List Literal.Byte) .
   convert.from.bytes (List.map Byte.convert.from.literal_byte l).
 
 (* Every character of [s] by [Utf8.convert.from.ascii], read as Latin-1. *)
+(* String.convert.from.ascii_string *)
 (* [Ascii.String -> String] *)
 Definition ascii_string := fun (s : Ascii.String) .
   Utf8.String.introduction (List.map Utf8.convert.from.ascii (Ascii.String.convert.into.list s)).
 
 (* The digits as the characters [0] to [9], the most significant first. *)
+(* String.convert.from.dec *)
 (* [Literal.DEC.Unsigned -> String] *)
 Definition dec := fun (d : Literal.DEC.Unsigned) .
   Utf8.String.introduction
@@ -1478,13 +1518,15 @@ Definition dec := fun (d : Literal.DEC.Unsigned) .
         | Literal.DEC.Unsigned.Nine d'  => "9"%utf8c :: go d'
         end) d).
 
-End from. (* convert.from *)
+End from. (* String.convert.from *)
 
-End convert. (* convert *)
+End convert. (* String.convert *)
 
+(* String.empty *)
 (* [String] *)
 Definition empty := Utf8.String.introduction [].
 
+(* String.concat *)
 (* [String -> String -> String] *)
 Definition concat := fun (s : String) (t : String) .
   Utf8.String.introduction (convert.into.list s ++ convert.into.list t).
@@ -1493,15 +1535,18 @@ Notation "s ++ t" := (concat s t) (only parsing)
   : jw_utf8_str_scope.
 
 (* The number of characters, which is not the number of bytes. *)
+(* String.length *)
 (* [String -> Nat0] *)
 Definition length := fun (s : String) . List.length (convert.into.list s).
 
 (* Every character of [s] by [Utf8.to_upper]. *)
+(* String.to_upper *)
 (* [String -> String] *)
 Definition to_upper := fun (s : String) .
   Utf8.String.introduction (List.map Utf8.to_upper (convert.into.list s)).
 
 (* Every character of [s] by [Utf8.to_lower]. *)
+(* String.to_lower *)
 (* [String -> String] *)
 Definition to_lower := fun (s : String) .
   Utf8.String.introduction (List.map Utf8.to_lower (convert.into.list s)).
@@ -1509,12 +1554,14 @@ Definition to_lower := fun (s : String) .
 (* The character at position [i], counting characters from 0, and [None] from
  * [length s] on.
  *)
+(* String.get *)
 (* [String -> Nat0 -> Option Utf8] *)
 Definition get := fun (s : String) (i : Nat0) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], both counted in
  * characters, fewer where [s] ends sooner.
  *)
+(* String.substring *)
 (* [String -> Nat0 -> Nat0 -> String] *)
 Definition substring := fun (s : String) (start : Nat0) (len : Nat0) .
   Utf8.String.introduction (List.take len (List.drop start (convert.into.list s))).
@@ -1522,10 +1569,12 @@ Definition substring := fun (s : String) (start : Nat0) (len : Nat0) .
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
+(* String.compare *)
 (* [String -> String -> Comparison] *)
 Definition compare := fun (s : String) (t : String) .
   List.compare Utf8.compare (convert.into.list s) (convert.into.list t).
 
+(* String.LessThan *)
 (* [String -> String -> Prop] *)
 Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Utf8.compare (convert.into.list s) (convert.into.list t).
@@ -1533,6 +1582,7 @@ Definition LessThan := fun (s : String) (t : String) .
 Notation "s < t" := (LessThan s t) (only parsing)
   : jw_utf8_str_scope.
 
+(* String.LessThanOrEqualTo *)
 (* [String -> String -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -1570,14 +1620,14 @@ Abbreviation min := (Ordered.min compare).
 (* [String -> String -> String] *)
 Abbreviation max := (Ordered.max compare).
 
-Module conversion. (* conversion *)
+Module conversion. (* String.conversion *)
 
-Module list. (* conversion.list *)
+Module list. (* String.conversion.list *)
 
 (* Each law is named by what [convert.into.list] is: [retraction] when it
  * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
-(* conversion.list.retraction *)
+(* String.conversion.list.retraction *)
 Theorem retraction : forall (l : List Utf8), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
@@ -1585,7 +1635,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.list.section *)
+(* String.conversion.list.section *)
 Theorem section : forall (s : String), convert.from.list (convert.into.list s) = s.
 Proof.
   intros s.
@@ -1594,14 +1644,14 @@ Proof.
   quod idem est.
 Qed.
 
-End list. (* conversion.list *)
+End list. (* String.conversion.list *)
 
-Module bytes. (* conversion.bytes *)
+Module bytes. (* String.conversion.bytes *)
 
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
-(* conversion.bytes.prefix *)
+(* String.conversion.bytes.prefix *)
 Lemma prefix
   : forall (c : Utf8) (rest : List Byte),
       list_from_bytes (Utf8.convert.into.bytes c ++ rest)
@@ -1728,7 +1778,7 @@ Proof.
 Qed.
 
 (* A string's bytes read back as that string. *)
-(* conversion.bytes.section *)
+(* String.conversion.bytes.section *)
 Theorem section : forall (s : String), convert.from.bytes (convert.into.bytes s) = Some s.
 Proof.
   intros s.
@@ -1769,7 +1819,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.bytes.injectivity *)
+(* String.conversion.bytes.injectivity *)
 Theorem injectivity : forall {s : String} {t : String}, convert.into.bytes s = convert.into.bytes t -> s = t.
 Proof.
   intros s t e.
@@ -1778,12 +1828,12 @@ Proof.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End bytes. (* conversion.bytes *)
+End bytes. (* String.conversion.bytes *)
 
-Module literal_bytes. (* conversion.literal_bytes *)
+Module literal_bytes. (* String.conversion.literal_bytes *)
 
 (* Every string prints as a literal that reads back. *)
-(* conversion.literal_bytes.section *)
+(* String.conversion.literal_bytes.section *)
 Theorem section : forall (s : String), convert.from.literal_bytes (convert.into.literal_bytes s) = Some s.
 Proof.
   intros s.
@@ -1792,12 +1842,12 @@ Proof.
   ipso (conversion.bytes.section &s).
 Qed.
 
-End literal_bytes. (* conversion.literal_bytes *)
+End literal_bytes. (* String.conversion.literal_bytes *)
 
-Module ascii. (* conversion.ascii *)
+Module ascii. (* String.conversion.ascii *)
 
 (* Every [Ascii.String] comes back from its [String] form. *)
-(* conversion.ascii.retraction *)
+(* String.conversion.ascii.retraction *)
 Theorem retraction : forall (s : Ascii.String), convert.into.ascii_string (convert.from.ascii_string s) = Some s.
 Proof.
   intros s.
@@ -1825,7 +1875,7 @@ Qed.
 (* The strings that read as [Ascii.String] are those [convert.from.ascii_string]
  * gives.
  *)
-(* conversion.ascii.inversion *)
+(* String.conversion.ascii.inversion *)
 Theorem inversion
   : forall (t : String) (s : Ascii.String), convert.into.ascii_string t = Some s -> convert.from.ascii_string s = t.
 Proof.
@@ -1877,9 +1927,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module preservation. (* conversion.ascii.preservation *)
+Module preservation. (* String.conversion.ascii.preservation *)
 
-(* conversion.ascii.preservation.length *)
+(* String.conversion.ascii.preservation.length *)
 Theorem length : forall (s : Ascii.String), length (convert.from.ascii_string s) = Ascii.String.length s.
 Proof.
   intros s.
@@ -1887,15 +1937,15 @@ Proof.
   ipso (List.mapping.preservation.length Utf8.convert.from.ascii (Ascii.String.convert.into.list &s)).
 Qed.
 
-End preservation. (* conversion.ascii.preservation *)
+End preservation. (* String.conversion.ascii.preservation *)
 
-End ascii. (* conversion.ascii *)
+End ascii. (* String.conversion.ascii *)
 
-End conversion. (* conversion *)
+End conversion. (* String.conversion *)
 
-Module concatenation. (* concatenation *)
+Module concatenation. (* String.concatenation *)
 
-(* concatenation.associativity *)
+(* String.concatenation.associativity *)
 Theorem associativity
   : forall (s : String) (t : String) (u : String), ((s ++ t) ++ u = s ++ (t ++ u))%utf8.
 Proof.
@@ -1908,7 +1958,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* concatenation.identity *)
+(* String.concatenation.identity *)
 Theorem identity
   : forall (s : String), ((empty ++ s = s) /\ (s ++ empty = s))%utf8.
 Proof.
@@ -1924,15 +1974,15 @@ Proof.
     quod idem est.
 Qed.
 
-End concatenation. (* concatenation *)
+End concatenation. (* String.concatenation *)
 
-Module length. (* length *)
+Module length. (* String.length *)
 
-Module additivity. (* length.additivity *)
+Module additivity. (* String.length.additivity *)
 
-Module over. (* length.additivity.over *)
+Module over. (* String.length.additivity.over *)
 
-(* length.additivity.over.concatenation *)
+(* String.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String),
       length (s ++ t)%utf8 = (length s + length t)%n0.
@@ -1944,17 +1994,17 @@ Proof.
   ipso (List.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
-End over. (* length.additivity.over *)
+End over. (* String.length.additivity.over *)
 
-End additivity. (* length.additivity *)
+End additivity. (* String.length.additivity *)
 
-End length. (* length *)
+End length. (* String.length *)
 
-Module uppercasing. (* uppercasing *)
+Module uppercasing. (* String.uppercasing *)
 
-Module preservation. (* uppercasing.preservation *)
+Module preservation. (* String.uppercasing.preservation *)
 
-(* uppercasing.preservation.length *)
+(* String.uppercasing.preservation.length *)
 Theorem length : forall (s : String), length (to_upper s) = length s.
 Proof.
   intros s.
@@ -1963,13 +2013,13 @@ Proof.
   ipso (List.mapping.preservation.length Utf8.to_upper &l).
 Qed.
 
-End preservation. (* uppercasing.preservation *)
+End preservation. (* String.uppercasing.preservation *)
 
-Module distributivity. (* uppercasing.distributivity *)
+Module distributivity. (* String.uppercasing.distributivity *)
 
-Module over. (* uppercasing.distributivity.over *)
+Module over. (* String.uppercasing.distributivity.over *)
 
-(* uppercasing.distributivity.over.concatenation *)
+(* String.uppercasing.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String), (to_upper (s ++ t) = to_upper s ++ to_upper t)%utf8.
 Proof.
@@ -1982,17 +2032,17 @@ Proof.
       (List.mapping.distributivity.over.concatenation Utf8.to_upper &l1 &l2)).
 Qed.
 
-End over. (* uppercasing.distributivity.over *)
+End over. (* String.uppercasing.distributivity.over *)
 
-End distributivity. (* uppercasing.distributivity *)
+End distributivity. (* String.uppercasing.distributivity *)
 
-End uppercasing. (* uppercasing *)
+End uppercasing. (* String.uppercasing *)
 
-Module lowercasing. (* lowercasing *)
+Module lowercasing. (* String.lowercasing *)
 
-Module preservation. (* lowercasing.preservation *)
+Module preservation. (* String.lowercasing.preservation *)
 
-(* lowercasing.preservation.length *)
+(* String.lowercasing.preservation.length *)
 Theorem length : forall (s : String), length (to_lower s) = length s.
 Proof.
   intros s.
@@ -2001,13 +2051,13 @@ Proof.
   ipso (List.mapping.preservation.length Utf8.to_lower &l).
 Qed.
 
-End preservation. (* lowercasing.preservation *)
+End preservation. (* String.lowercasing.preservation *)
 
-Module distributivity. (* lowercasing.distributivity *)
+Module distributivity. (* String.lowercasing.distributivity *)
 
-Module over. (* lowercasing.distributivity.over *)
+Module over. (* String.lowercasing.distributivity.over *)
 
-(* lowercasing.distributivity.over.concatenation *)
+(* String.lowercasing.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String), (to_lower (s ++ t) = to_lower s ++ to_lower t)%utf8.
 Proof.
@@ -2020,15 +2070,15 @@ Proof.
       (List.mapping.distributivity.over.concatenation Utf8.to_lower &l1 &l2)).
 Qed.
 
-End over. (* lowercasing.distributivity.over *)
+End over. (* String.lowercasing.distributivity.over *)
 
-End distributivity. (* lowercasing.distributivity *)
+End distributivity. (* String.lowercasing.distributivity *)
 
-End lowercasing. (* lowercasing *)
+End lowercasing. (* String.lowercasing *)
 
-Module indexing. (* indexing *)
+Module indexing. (* String.indexing *)
 
-(* indexing.specification *)
+(* String.indexing.specification *)
 Theorem specification
   : forall (s : String) (i : Nat0),
       (forsome (c : Utf8), get s i = Some c) <-> (i < length s)%n0.
@@ -2039,9 +2089,9 @@ Proof.
   ipso (List.indexing.specification &l &i).
 Qed.
 
-Module left. (* indexing.left *)
+Module left. (* String.indexing.left *)
 
-(* indexing.left.invariance *)
+(* String.indexing.left.invariance *)
 Theorem invariance
   : forall (s : String) (t : String) (i : Nat0),
       (i < length s)%n0 -> get (s ++ t)%utf8 i = get s i.
@@ -2054,11 +2104,11 @@ Proof.
   ipso (List.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
-End left. (* indexing.left *)
+End left. (* String.indexing.left *)
 
-Module right. (* indexing.right *)
+Module right. (* String.indexing.right *)
 
-(* indexing.right.translation *)
+(* String.indexing.right.translation *)
 Theorem translation
   : forall (s : String) (t : String) (i : Nat0),
       get (s ++ t)%utf8 (length s + i)%n0 = get t i.
@@ -2070,13 +2120,13 @@ Proof.
   ipso (List.indexing.right.translation &l1 &l2 &i).
 Qed.
 
-End right. (* indexing.right *)
+End right. (* String.indexing.right *)
 
-End indexing. (* indexing *)
+End indexing. (* String.indexing *)
 
-Module substring. (* substring *)
+Module substring. (* String.substring *)
 
-(* substring.identity *)
+(* String.substring.identity *)
 Theorem identity : forall (s : String), substring s Nat0.Zero (length s) = s.
 Proof.
   intros s.
@@ -2086,7 +2136,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* substring.length *)
+(* String.substring.length *)
 Theorem length
   : forall (s : String) (start : Nat0) (len : Nat0),
       length (substring s start len) = Nat0.min len (Nat0.saturating_sub (length s) start).
@@ -2101,13 +2151,13 @@ Proof.
   quod idem est.
 Qed.
 
-End substring. (* substring *)
+End substring. (* String.substring *)
 
-Module order. (* order *)
+Module order. (* String.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* String.order.strict *)
 
-(* order.strict.transitivity *)
+(* String.order.strict.transitivity *)
 Theorem transitivity
   : forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%utf8.
 Proof.
@@ -2118,13 +2168,13 @@ Proof.
       (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* String.order.strict *)
 
-End order. (* order *)
+End order. (* String.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* String.comparison *)
 
-(* comparison.specification *)
+(* String.comparison.specification *)
 Theorem specification
   : forall (s : String) (t : String),
       (compare s t = Comparison.Less <-> (s < t)%utf8) /\ (compare s t = Comparison.Equal <-> s = t).
@@ -2146,7 +2196,7 @@ Proof.
       ipso (modus aequans &equality, &e').
 Qed.
 
-(* comparison.antisymmetry *)
+(* String.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (s : String) (t : String), compare s t = Comparison.transpose (compare t s).
 Proof.
@@ -2155,7 +2205,7 @@ Proof.
   ipso (List.comparison.antisymmetry Utf8.Utf8_ordered (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* String.comparison *)
 
 Instance Utf8_String_ordered
   : Ordered compare LessThan :=

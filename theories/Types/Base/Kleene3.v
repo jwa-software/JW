@@ -29,6 +29,7 @@ Inductive T : Type :=
 
 Abbreviation Kleene3 := T.
 
+(* negate *)
 (* [Kleene3 -> Kleene3] *)
 Definition negate := fun (v : Kleene3) .
   match v with
@@ -40,6 +41,7 @@ Definition negate := fun (v : Kleene3) .
 Notation "! v" := (negate v) (only parsing)
   : jw_kleene3_scope.
 
+(* and *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -56,6 +58,7 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
 Notation "v1 && v2" := (and v1 v2) (only parsing)
   : jw_kleene3_scope.
 
+(* or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -77,6 +80,7 @@ Local Open Scope jw_kleene3_scope.
 (* Kleene's implication, [! v1 || v2]: [implies unknown unknown] is
  * [unknown], not [true], since neither side is known.
  *)
+(* implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
 
@@ -87,6 +91,7 @@ Module into. (* convert.into *)
 (* The decision, when the value is known: the partial inverse of
  * [convert.from.bool].
  *)
+(* convert.into.bool *)
 (* [Kleene3 -> Option Bool] *)
 Definition bool := fun (v : Kleene3) .
   match v with
@@ -100,6 +105,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The known values, [Bool.true] to [true] and [Bool.false] to [false]. *)
+(* convert.from.bool *)
 (* [Bool -> Kleene3] *)
 Definition bool := fun (b : Bool) .
   match b with
@@ -111,6 +117,7 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
+(* is_true *)
 (* [Kleene3 -> Bool] *)
 Definition is_true := fun (v : Kleene3) .
   match v with
@@ -119,6 +126,7 @@ Definition is_true := fun (v : Kleene3) .
   | false   => Bool.false
   end.
 
+(* is_not_false *)
 (* [Kleene3 -> Bool] *)
 Definition is_not_false := fun (v : Kleene3) .
   match v with
@@ -130,6 +138,7 @@ Definition is_not_false := fun (v : Kleene3) .
 (* The truth order, [false] below [unknown] below [true], read as the answer
  * of a three-way comparison.
  *)
+(* compare *)
 (* [Kleene3 -> Kleene3 -> Comparison] *)
 Definition compare := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -175,6 +184,7 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* The strict truth order, [false < unknown < true]. *)
+(* TruthLessThan *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -197,6 +207,7 @@ Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
   : jw_kleene3_scope.
 
 (* The truth order, [false <= unknown <= true]. *)
+(* TruthLessThanOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition TruthLessThanOrEqualTo := Closure.Reflexive TruthLessThan.
 
@@ -216,6 +227,7 @@ Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
 (* The information order: [unknown] lies below the two known values, which
  * are not comparable, so the order is not total.
  *)
+(* InformationLessThanOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \/ v1 = v2.

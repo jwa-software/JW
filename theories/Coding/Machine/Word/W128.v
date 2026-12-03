@@ -35,108 +35,126 @@ Abbreviation W128 := T.
 (* The most significant byte; [byte14] to [byte0] follow down in
  * significance.
  *)
+(* byte15 *)
 (* [W128 -> Byte] *)
 Definition byte15 := fun (x : W128) .
   match x with
   | Word.W128.introduction b15 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => b15
   end.
 
+(* byte14 *)
 (* [W128 -> Byte] *)
 Definition byte14 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ b14 _ _ _ _ _ _ _ _ _ _ _ _ _ _ => b14
   end.
 
+(* byte13 *)
 (* [W128 -> Byte] *)
 Definition byte13 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ b13 _ _ _ _ _ _ _ _ _ _ _ _ _ => b13
   end.
 
+(* byte12 *)
 (* [W128 -> Byte] *)
 Definition byte12 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ b12 _ _ _ _ _ _ _ _ _ _ _ _ => b12
   end.
 
+(* byte11 *)
 (* [W128 -> Byte] *)
 Definition byte11 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ b11 _ _ _ _ _ _ _ _ _ _ _ => b11
   end.
 
+(* byte10 *)
 (* [W128 -> Byte] *)
 Definition byte10 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ b10 _ _ _ _ _ _ _ _ _ _ => b10
   end.
 
+(* byte9 *)
 (* [W128 -> Byte] *)
 Definition byte9 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ b9 _ _ _ _ _ _ _ _ _ => b9
   end.
 
+(* byte8 *)
 (* [W128 -> Byte] *)
 Definition byte8 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ b8 _ _ _ _ _ _ _ _ => b8
   end.
 
+(* byte7 *)
 (* [W128 -> Byte] *)
 Definition byte7 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ b7 _ _ _ _ _ _ _ => b7
   end.
 
+(* byte6 *)
 (* [W128 -> Byte] *)
 Definition byte6 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ b6 _ _ _ _ _ _ => b6
   end.
 
+(* byte5 *)
 (* [W128 -> Byte] *)
 Definition byte5 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ b5 _ _ _ _ _ => b5
   end.
 
+(* byte4 *)
 (* [W128 -> Byte] *)
 Definition byte4 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ b4 _ _ _ _ => b4
   end.
 
+(* byte3 *)
 (* [W128 -> Byte] *)
 Definition byte3 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ b3 _ _ _ => b3
   end.
 
+(* byte2 *)
 (* [W128 -> Byte] *)
 Definition byte2 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ _ b2 _ _ => b2
   end.
 
+(* byte1 *)
 (* [W128 -> Byte] *)
 Definition byte1 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ _ _ b1 _ => b1
   end.
 
+(* byte0 *)
 (* [W128 -> Byte] *)
 Definition byte0 := fun (x : W128) .
   match x with
   | Word.W128.introduction _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ b0 => b0
   end.
 
+(* Zero *)
 (* [W128] *)
 Definition Zero :=
   Word.W128.introduction
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
 
+(* flip *)
 (* [W128 -> W128] *)
 Definition flip := fun (x : W128) .
   Word.W128.introduction
@@ -149,6 +167,7 @@ Notation "~. x" := (flip x) (only parsing)
   : jw_w128_scope.
 
 (* Byte by byte. *)
+(* and *)
 (* [W128 -> W128 -> W128] *)
 Definition and := fun (x : W128) (y : W128) .
   Word.W128.introduction
@@ -164,6 +183,7 @@ Definition and := fun (x : W128) (y : W128) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w128_scope.
 
+(* or *)
 (* [W128 -> W128 -> W128] *)
 Definition or := fun (x : W128) (y : W128) .
   Word.W128.introduction
@@ -179,6 +199,7 @@ Definition or := fun (x : W128) (y : W128) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w128_scope.
 
+(* xor *)
 (* [W128 -> W128 -> W128] *)
 Definition xor := fun (x : W128) (y : W128) .
   Word.W128.introduction
@@ -450,6 +471,7 @@ End shift. (* shift *)
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past thirty-two significant digits is refused.
  *)
+(* append_digit *)
 (* [Option W128 -> Bit -> Bit -> Bit -> Bit -> Option W128] *)
 Definition append_digit := fun (x : Option W128) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -665,6 +687,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The same bytes in the same places. *)
+(* equal_to *)
 (* [W128 -> W128 -> Bool] *)
 Definition equal_to := fun (x : W128) (y : W128) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -864,24 +887,35 @@ End rotation. (* rotation *)
  *)
 Module Width <: Word.Width.
 
+(* Width.T *)
 Definition T := T.
+(* Width.bits *)
 Definition bits := 128%n0.
+(* Width.Zero *)
 Definition Zero := Zero.
+(* Width.flip *)
 Definition flip := flip.
+(* Width.and *)
 Definition and := and.
+(* Width.or *)
 Definition or := or.
+(* Width.xor *)
 Definition xor := xor.
 
 Module rotate. (* Width.rotate *)
 
+(* Width.rotate.left *)
 Definition left := rotate.left.
+(* Width.rotate.right *)
 Definition right := rotate.right.
 
 End rotate. (* Width.rotate *)
 
 Module shift. (* Width.shift *)
 
+(* Width.shift.left *)
 Definition left := shift.left.
+(* Width.shift.right *)
 Definition right := shift.right.
 
 End shift. (* Width.shift *)
@@ -890,18 +924,21 @@ Module convert. (* Width.convert *)
 
 Module into. (* Width.convert.into *)
 
+(* Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
 End into. (* Width.convert.into *)
 
 Module from. (* Width.convert.from *)
 
+(* Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
 
 End from. (* Width.convert.from *)
 
 End convert. (* Width.convert *)
 
+(* Width.equal_to *)
 Definition equal_to := equal_to.
 
 Module conversion. (* Width.conversion *)
@@ -992,14 +1029,18 @@ Module rotation. (* Width.rotation *)
 
 Module left. (* Width.rotation.left *)
 
+(* Width.rotation.left.period *)
 Definition period := Word.W128.rotation.left.period.
+(* Width.rotation.left.inverse *)
 Definition inverse := Word.W128.rotation.left.inverse.
 
 End left. (* Width.rotation.left *)
 
 Module right. (* Width.rotation.right *)
 
+(* Width.rotation.right.period *)
 Definition period := Word.W128.rotation.right.period.
+(* Width.rotation.right.inverse *)
 Definition inverse := Word.W128.rotation.right.inverse.
 
 End right. (* Width.rotation.right *)

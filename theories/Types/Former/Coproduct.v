@@ -33,6 +33,7 @@ Abbreviation L     := Coproduct.introduction_left  (only parsing).
 Abbreviation R     := Coproduct.introduction_right (only parsing).
 
 (* The eliminator that [match ... per] takes, written out. *)
+(* induction *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Coproduct A B -> Prop),
       (forall (a : A), P (Coproduct.introduction_left a)) ->
@@ -47,6 +48,7 @@ Definition induction
       | Coproduct.introduction_right b => right b
       end.
 
+(* copair *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> (B -> C) -> Coproduct A B -> C] *)
 Definition copair := fun {A : Type} {B : Type} {C : Type}
                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
@@ -55,6 +57,7 @@ Definition copair := fun {A : Type} {B : Type} {C : Type}
   | Coproduct.right b => g b
   end.
 
+(* swap *)
 (* [forall {A : Type} {B : Type}, Coproduct A B -> Coproduct B A] *)
 Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
   match cp return Coproduct B A with
@@ -62,6 +65,7 @@ Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
   | Coproduct.right b => Coproduct.left  b
   end.
 
+(* map_left *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> Coproduct A B -> Coproduct C B] *)
 Definition map_left := fun {A : Type} {B : Type} {C : Type}
                         (f : A -> C) (cp : Coproduct A B) .
@@ -70,6 +74,7 @@ Definition map_left := fun {A : Type} {B : Type} {C : Type}
   | Coproduct.right b => Coproduct.right b
   end.
 
+(* map_right *)
 (* [forall {A : Type} {B : Type} {C : Type}, (B -> C) -> Coproduct A B -> Coproduct A C] *)
 Definition map_right := fun {A : Type} {B : Type} {C : Type}
                           (f : B -> C) (cp : Coproduct A B) .
@@ -78,6 +83,7 @@ Definition map_right := fun {A : Type} {B : Type} {C : Type}
   | Coproduct.right b => Coproduct.right (f b)
   end.
 
+(* bimap *)
 (* [forall {A : Type} {B : Type} {C : Type} {D : Type},
  *    (A -> C) -> (B -> D) -> Coproduct A B -> Coproduct C D]
  *)
@@ -91,6 +97,7 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
 (* Both are on one side, and the two values pass that side's tester, the first
  * of [tester] on the left and the second on the right.
  *)
+(* equal_to *)
 (* [forall {A : Type} {B : Type},
  *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)

@@ -60,7 +60,7 @@ Class T {A : Type} {B : Type}
 
 Abbreviation Homomorphism := T.
 
-(* identity *)
+(* Homomorphism.identity *)
 Theorem identity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
       Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
@@ -77,7 +77,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* composition *)
+(* Homomorphism.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type}
       {add   : A -> A -> A} {zero   : A} {mul   : A -> A -> A} {one   : A}

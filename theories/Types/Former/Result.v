@@ -27,6 +27,7 @@ Arguments Error {A} {E} e.
 
 Abbreviation Result := T.
 
+(* map *)
 (* [forall {A : Type} {B : Type} {E : Type}, (A -> B) -> Result A E -> Result B E] *)
 Definition map := fun {A : Type} {B : Type} {E : Type} (f : A -> B) (r : Result A E) .
   match r return Result B E with
@@ -34,6 +35,7 @@ Definition map := fun {A : Type} {B : Type} {E : Type} (f : A -> B) (r : Result 
   | Result.Error e => Result.Error e
   end.
 
+(* map_error *)
 (* [forall {A : Type} {E : Type} {F : Type}, (E -> F) -> Result A E -> Result A F] *)
 Definition map_error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : Result A E) .
   match r return Result A F with
@@ -44,6 +46,7 @@ Definition map_error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : R
 (* The value handed on to [f], which may fail in turn; an error stays as it
  * is.
  *)
+(* bind *)
 (* [forall {A : Type} {B : Type} {E : Type}, Result A E -> (A -> Result B E) -> Result B E] *)
 Definition bind := fun {A : Type} {B : Type} {E : Type} (r : Result A E) (f : A -> Result B E) .
   match r with
@@ -52,6 +55,7 @@ Definition bind := fun {A : Type} {B : Type} {E : Type} (r : Result A E) (f : A 
   end.
 
 (* The value held, or [d] when there is an error. *)
+(* unwrap_or *)
 (* [forall {A : Type} {E : Type}, A -> Result A E -> A] *)
 Definition unwrap_or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
   match r with
@@ -59,6 +63,7 @@ Definition unwrap_or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
   | Result.Error _ => d
   end.
 
+(* is_ok *)
 (* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
 Definition is_ok := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
@@ -66,6 +71,7 @@ Definition is_ok := fun {A : Type} {E : Type} (r : Result A E) .
   | Result.Error _ => false
   end.
 
+(* is_error *)
 (* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
 Definition is_error := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
@@ -78,6 +84,7 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The value held, or [None] for an error, which is dropped. *)
+(* convert.into.option *)
 (* [forall {A : Type} {E : Type}, Result A E -> Option A] *)
 Definition option := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
@@ -90,6 +97,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The value held, or the error [e] when there is none. *)
+(* convert.from.option *)
 (* [forall {A : Type} {E : Type}, E -> Option A -> Result A E] *)
 Definition option := fun {A : Type} {E : Type} (e : E) (o : Option A) .
   match o with
@@ -104,6 +112,7 @@ End convert. (* convert *)
 (* Both hold values that the first of [tester] passes, or both hold errors
  * that the second passes.
  *)
+(* equal_to *)
 (* [forall {A : Type} {E : Type},
  *    (A -> A -> Bool) * (E -> E -> Bool) -> Result A E -> Result A E -> Bool]
  *)

@@ -40,12 +40,15 @@ Inductive T : Type :=
 Abbreviation U16 := T.
 
 (* The number of values, 65536 (2^16), the arithmetic wrapping modulo it. *)
+(* modulus *)
 (* [Nat.Fast] *)
 Definition modulus := 10000000000000000%nat_fast.
 
+(* Zero *)
 (* [U16] *)
 Definition Zero := U16.introduction Byte.Zero Byte.Zero.
 
+(* One *)
 (* [U16] *)
 Definition One :=
   U16.introduction
@@ -54,6 +57,7 @@ Definition One :=
       0 0 0 0 0 0 0 1).
 
 (* The greatest value, 65535: every bit set. *)
+(* Max *)
 (* [U16] *)
 Definition Max :=
   U16.introduction
@@ -127,6 +131,7 @@ Definition right := fun (x : U16) (k : Nat0) .
 End shift. (* shift *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
+(* append_bit *)
 (* [Bit -> U16 -> U16] *)
 Definition append_bit := fun (b : Bit) (x : U16) .
   match x with
@@ -139,6 +144,7 @@ Definition append_bit := fun (b : Bit) (x : U16) .
 (* The carry out and the sum of [carry + x + y], the carry rippling up from
  * the least significant place.
  *)
+(* add_with_carry *)
 (* [Bit -> U16 -> U16 -> Product Bit U16] *)
 Definition add_with_carry := fun (carry : Bit) (x : U16) (y : U16) .
   match x with
@@ -174,6 +180,7 @@ Definition add_with_carry := fun (carry : Bit) (x : U16) (y : U16) .
       end
   end%prod.
 
+(* add *)
 (* [U16 -> U16 -> U16] *)
 Definition add := fun (x : U16) (y : U16) . (pi_2 (add_with_carry 0 x y))%prod.
 
@@ -183,6 +190,7 @@ Notation "x + y" := (add x y) (only parsing)
 (* The borrow out and the difference of [x - y - borrow], the borrow
  * rippling up as the carry does in [add_with_carry].
  *)
+(* sub_with_borrow *)
 (* [Bit -> U16 -> U16 -> Product Bit U16] *)
 Definition sub_with_borrow := fun (borrow : Bit) (x : U16) (y : U16) .
   match x with
@@ -218,6 +226,7 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : U16) (y : U16) .
       end
   end%prod.
 
+(* sub *)
 (* [U16 -> U16 -> U16] *)
 Definition sub := fun (x : U16) (y : U16) . (pi_2 (sub_with_borrow 0 x y))%prod.
 
@@ -225,6 +234,7 @@ Notation "x - y" := (sub x y) (only parsing)
   : jw_u16_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
+(* negate *)
 (* [U16 -> U16] *)
 Definition negate := fun (x : U16) . sub Zero x.
 
@@ -235,6 +245,7 @@ Notation "- x" := (negate x)
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 65536.
  *)
+(* mul *)
 (* [U16 -> U16 -> U16] *)
 Definition mul := fun (x : U16) (y : U16) .
   let step := fun (p : U16) (b : Bit) .
@@ -258,6 +269,7 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The bits of [x] as a [Word.W16], the same two bytes. *)
+(* convert.into.w16 *)
 (* [U16 -> Word.W16] *)
 Definition w16 := fun (x : U16) .
   match x with
@@ -287,16 +299,19 @@ Definition fast := fun (x : U16) .
 End nat0. (* convert.into.nat0 *)
 
 (* The value as a [Bin.Signed], through [convert.into.nat0.fast]. *)
+(* convert.into.b_signed *)
 (* [U16 -> Bin.Signed] *)
 Definition b_signed := fun (x : U16) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
 
 (* The value in [Nat0], through [convert.into.nat0.fast]; [Nat0] is unary, so it is
  * for stating and proving, and computing goes through [convert.into.nat0.fast].
  *)
+(* convert.into.nat0 *)
 (* [U16 -> Nat0] *)
 Definition nat0 := fun (x : U16) . Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast x).
 
 (* [x] as a literal, in decimal. *)
+(* convert.into.numeral *)
 (* [U16 -> Literal.Unsigned] *)
 Definition numeral := fun (x : U16) .
   Literal.Unsigned.DEC (Nat0.Fast.convert.into.dec (convert.into.nat0.fast x)).
@@ -306,6 +321,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The bits of [w] read as a number. *)
+(* convert.from.w16 *)
 (* [Word.W16 -> U16] *)
 Definition w16 := fun (w : Word.W16) .
   U16.introduction (Word.W16.high_byte w) (Word.W16.low_byte w).
@@ -336,13 +352,16 @@ Definition fast := fun (n : Nat0.Fast) .
 
 End nat0. (* convert.from.nat0 *)
 
+(* convert.from.nat *)
 (* [Nat -> U16] *)
 Definition nat := fun (n : Nat) . convert.from.nat.fast (Nat.Fast.convert.from.nat n).
 
+(* convert.from.nat0 *)
 (* [Nat0 -> U16] *)
 Definition nat0 := fun (n : Nat0) . convert.from.nat0.fast (Nat0.Fast.convert.from.nat0 n).
 
 (* [z] modulo 65536 (2^16), a negative [z] counted down from 65536. *)
+(* convert.from.b_signed *)
 (* [Bin.Signed -> U16] *)
 Definition b_signed := fun (z : Bin.Signed) .
   match z with
@@ -354,6 +373,7 @@ Definition b_signed := fun (z : Bin.Signed) .
 (* A literal of 0 to 65535, in decimal or hexadecimal, read in binary; any
  * larger is refused.
  *)
+(* convert.from.numeral *)
 (* [Literal.Unsigned -> Option U16] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   let value :=
@@ -381,6 +401,7 @@ Add Printing Coercion convert.into.nat0.fast.
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
+(* mul_with_overflow *)
 (* [U16 -> U16 -> Product Bit U16] *)
 Definition mul_with_overflow := fun (x : U16) (y : U16) .
   (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
@@ -394,6 +415,7 @@ Definition mul_with_overflow := fun (x : U16) (y : U16) .
 (* The quotient through [Nat0.Fast], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
+(* divide *)
 (* [U16 -> U16 -> Option U16] *)
 Definition divide := fun (x : U16) (y : U16) .
   match convert.into.nat0.fast y with
@@ -405,6 +427,7 @@ Notation "x /. y" := (divide x y) (only parsing)
   : jw_u16_scope.
 
 (* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
+(* modulo *)
 (* [U16 -> U16 -> Option U16] *)
 Definition modulo := fun (x : U16) (y : U16) .
   match convert.into.nat0.fast y with
@@ -415,6 +438,7 @@ Definition modulo := fun (x : U16) (y : U16) .
 Notation "x %. y" := (modulo x y) (only parsing)
   : jw_u16_scope.
 
+(* LessThan *)
 (* [U16 -> U16 -> Prop] *)
 Definition LessThan := fun (x : U16) (y : U16) .
   (convert.into.nat0.fast x < convert.into.nat0.fast y)%nat0_fast.
@@ -422,6 +446,7 @@ Definition LessThan := fun (x : U16) (y : U16) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u16_scope.
 
+(* LessThanOrEqualTo *)
 (* [U16 -> U16 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -438,6 +463,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_u16_scope.
 
+(* compare *)
 (* [U16 -> U16 -> Comparison] *)
 Definition compare := fun (x : U16) (y : U16) .
   Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -1249,8 +1275,11 @@ End conversion. (* conversion *)
  *)
 Module Residue <: Modular.Width.
 
+(* Residue.T *)
 Definition T := T.
+(* Residue.Zero *)
 Definition Zero := Zero.
+(* Residue.One *)
 Definition One := One.
 
 Module convert. (* Residue.convert *)
@@ -1268,21 +1297,34 @@ End into. (* Residue.convert.into *)
 
 End convert. (* Residue.convert *)
 
+(* Residue.add *)
 Definition add := add.
+(* Residue.sub *)
 Definition sub := sub.
+(* Residue.negate *)
 Definition negate := negate.
+(* Residue.mul *)
 Definition mul := mul.
+(* Residue.modulus *)
 Definition modulus := modulus.
 
 Module conversion. (* Residue.conversion *)
 
+(* Residue.conversion.zero *)
 Definition zero := U16.conversion.zero.
+(* Residue.conversion.one *)
 Definition one := U16.conversion.one.
+(* Residue.conversion.boundedness *)
 Definition boundedness := U16.conversion.boundedness.
+(* Residue.conversion.injectivity *)
 Definition injectivity := @U16.conversion.injectivity.
+(* Residue.conversion.addition *)
 Definition addition := U16.conversion.addition.
+(* Residue.conversion.subtraction *)
 Definition subtraction := U16.conversion.subtraction.
+(* Residue.conversion.negation *)
 Definition negation := U16.conversion.negation.
+(* Residue.conversion.multiplication *)
 Definition multiplication := U16.conversion.multiplication.
 
 End conversion. (* Residue.conversion *)
@@ -1297,9 +1339,13 @@ Include Modular.Laws Residue.
  *)
 Module Width <: Unsigned.Width.
 
+(* Width.T *)
 Definition T := T.
+(* Width.Zero *)
 Definition Zero := Zero.
+(* Width.One *)
 Definition One := One.
+(* Width.Max *)
 Definition Max := Max.
 
 Module convert. (* Width.convert *)
@@ -1317,15 +1363,25 @@ End into. (* Width.convert.into *)
 
 End convert. (* Width.convert *)
 
+(* Width.add *)
 Definition add := add.
+(* Width.sub *)
 Definition sub := sub.
+(* Width.LessThan *)
 Definition LessThan := LessThan.
+(* Width.LessThanOrEqualTo *)
 Definition LessThanOrEqualTo := LessThanOrEqualTo.
+(* Width.add_with_carry *)
 Definition add_with_carry := add_with_carry.
+(* Width.sub_with_borrow *)
 Definition sub_with_borrow := sub_with_borrow.
+(* Width.compare *)
 Definition compare := compare.
+(* Width.mul *)
 Definition mul := mul.
+(* Width.mul_with_overflow *)
 Definition mul_with_overflow := mul_with_overflow.
+(* Width.modulus *)
 Definition modulus := modulus.
 
 Module order. (* Width.order *)
@@ -1360,9 +1416,13 @@ End order. (* Width.order *)
 
 Module conversion. (* Width.conversion *)
 
+(* Width.conversion.zero *)
 Definition zero := U16.conversion.zero.
+(* Width.conversion.one *)
 Definition one := U16.conversion.one.
+(* Width.conversion.boundedness *)
 Definition boundedness := U16.conversion.boundedness.
+(* Width.conversion.injectivity *)
 Definition injectivity := @U16.conversion.injectivity.
 
 Theorem comparison
@@ -1373,6 +1433,7 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
+(* Width.conversion.multiplication *)
 Definition multiplication := U16.conversion.multiplication.
 
 End conversion. (* Width.conversion *)

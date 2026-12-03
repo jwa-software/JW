@@ -35,6 +35,7 @@ Abbreviation Month := T.
 (* A month's place is written in decimal. *)
 Local Open Scope jw_nat_fast_decimal_scope.
 
+(* months_in_year *)
 (* [Nat.Fast] *)
 Definition months_in_year : Nat.Fast := 12.
 
@@ -145,6 +146,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The month after, [January] after [December]. *)
+(* next *)
 (* [Month -> Month] *)
 Definition next := fun (m : Month) .
   match m with
@@ -163,6 +165,7 @@ Definition next := fun (m : Month) .
   end.
 
 (* The month before, [December] before [January]. *)
+(* prev *)
 (* [Month -> Month] *)
 Definition prev := fun (m : Month) .
   match m with
@@ -181,6 +184,7 @@ Definition prev := fun (m : Month) .
   end.
 
 (* The order of the year, read off the months' places. *)
+(* compare *)
 (* [Month -> Month -> Comparison] *)
 Definition compare := fun (m1 : Month) (m2 : Month) .
   Nat.Fast.compare (convert.into.nat.fast m1) (convert.into.nat.fast m2).
@@ -206,6 +210,7 @@ Abbreviation min := (Ordered.min compare).
 (* [Month -> Month -> Month] *)
 Abbreviation max := (Ordered.max compare).
 
+(* LessThan *)
 (* [Month -> Month -> Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .
   (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.

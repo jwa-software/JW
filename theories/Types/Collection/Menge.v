@@ -38,6 +38,7 @@ Abbreviation Sorted := T.
 (* The set with no element. The check computes to [true] on a leaf, so
  * [Verum]'s proof [I] is its proof.
  *)
+(* Menge.Sorted.empty *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Sorted cmp] *)
 Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
   @Menge.Sorted.introduction A cmp Tree.Avl.Leaf I.
@@ -46,6 +47,7 @@ Definition empty := fun {A : Type} (cmp : A -> A -> Comparison) .
  * of [Tree.Avl.insertion]. Keeping the order needs [cmp] to decide a strict
  * order, so [insert] takes that fact as an instance.
  *)
+(* Menge.Sorted.insert *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered cmp lt -> A -> Sorted cmp -> Sorted cmp]
  *)
@@ -70,6 +72,7 @@ Definition insert
  * of [Tree.Avl.removal]; it takes the fact that [cmp] decides a strict order as
  * [insert] does.
  *)
+(* Menge.Sorted.remove *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered cmp lt -> A -> Sorted cmp -> Sorted cmp]
  *)
@@ -90,11 +93,12 @@ Definition remove
             end))
   end.
 
-Module convert. (* convert *)
+Module convert. (* Menge.Sorted.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Menge.Sorted.convert.into *)
 
 (* The tree inside. *)
+(* Menge.Sorted.convert.into.avl *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Tree.Avl A] *)
 Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   match s with
@@ -102,17 +106,19 @@ Definition avl := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   end.
 
 (* The elements in order. *)
+(* Menge.Sorted.convert.into.list *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> List A] *)
 Definition list := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
-End into. (* convert.into *)
+End into. (* Menge.Sorted.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Menge.Sorted.convert.from *)
 
 (* The elements of [l] inserted from the left; an element that occurs twice
  * is held once.
  *)
+(* Menge.Sorted.convert.from.list *)
 (* [forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop},
  *   Ordered cmp lt -> List A -> Sorted cmp]
  *)
@@ -121,16 +127,18 @@ Definition list
       {C : Ordered cmp lt} (l : List A) .
   List.fold.left (fun (s : Sorted cmp) (a : A) . insert a s) (empty cmp) l.
 
-End from. (* convert.from *)
+End from. (* Menge.Sorted.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Menge.Sorted.convert *)
 
 (* The search of [Tree.Avl.contains] on the tree inside; it needs no proof. *)
+(* Menge.Sorted.contains *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Sorted cmp -> Bool] *)
 Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : Sorted cmp) .
   Tree.Avl.contains cmp a (convert.into.avl s).
 
 (* The number of elements. *)
+(* Menge.Sorted.size *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Nat0] *)
 Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl s)).
@@ -138,6 +146,7 @@ Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) 
 (* [f] applied to the elements in order, the accumulator first, as
  * [List.fold.left] takes it.
  *)
+(* Menge.Sorted.fold *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {B : Type},
  *   (B -> A -> B) -> B -> Sorted cmp -> B]
  *)
@@ -146,6 +155,7 @@ Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B
   List.fold.left f z (convert.into.list s).
 
 (* The elements that pass [p], gathered into a set of their own. *)
+(* Menge.Sorted.filter *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered cmp lt -> (A -> Bool) -> Sorted cmp -> Sorted cmp]
  *)
@@ -155,6 +165,7 @@ Definition filter
   convert.from.list cmp (List.filter p (convert.into.list s)).
 
 (* The elements of [t] inserted into [s] one by one. *)
+(* Menge.Sorted.union *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
  *)
@@ -163,6 +174,7 @@ Definition union
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
   fold (fun (u : Sorted cmp) (a : A) . insert a u) s t.
 
+(* Menge.Sorted.intersection *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
  *)
@@ -171,6 +183,7 @@ Definition intersection
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
   filter (fun (a : A) . contains a t) s.
 
+(* Menge.Sorted.difference *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
  *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
  *)
@@ -182,6 +195,7 @@ Definition difference
 (* Whether every element of [s] is in [t], asked of the elements in order;
  * [includes s t] reads as [contains a s] does, the container last.
  *)
+(* Menge.Sorted.includes *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
 Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
                         (t : Sorted cmp) .
@@ -190,6 +204,7 @@ Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted c
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
  *)
+(* Menge.Sorted.equal_to *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison},
  *    (A -> A -> Bool) -> Sorted cmp -> Sorted cmp -> Bool]
  *)
@@ -197,7 +212,7 @@ Definition equal_to := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -
                     (s1 : Sorted cmp) (s2 : Sorted cmp) .
   Tree.Avl.equal_to tester (convert.into.avl s1) (convert.into.avl s2).
 
-(* emptiness *)
+(* Menge.Sorted.emptiness *)
 Theorem emptiness
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A), contains a (empty cmp) = false.
 Proof.
@@ -207,13 +222,13 @@ Proof.
   quod idem est.
 Qed.
 
-Module insertion. (* insertion *)
+Module insertion. (* Menge.Sorted.insertion *)
 
 (* The search on the tree after [Tree.Avl.insert] answers the tree's membership,
  * since the tree is still ordered; the membership law of [Tree.Avl.insert] then
  * carries it back to a search on the tree before.
  *)
-(* insertion.membership *)
+(* Menge.Sorted.insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (b : A) (s : Sorted cmp),
@@ -250,12 +265,12 @@ Proof.
   ipso &shown.
 Qed.
 
-Module iteration. (* insertion.iteration *)
+Module iteration. (* Menge.Sorted.insertion.iteration *)
 
 (* The elements of [k] inserted into [s0] from the left: an element is in
  * the end exactly when it was in [s0] or is in [k].
  *)
-(* insertion.iteration.membership *)
+(* Menge.Sorted.insertion.iteration.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s0 : Sorted cmp) (k : List A),
@@ -305,11 +320,11 @@ Proof.
         -- ipso (modus aequans &i, (disjoin _, &ck)).
 Qed.
 
-End iteration. (* insertion.iteration *)
+End iteration. (* Menge.Sorted.insertion.iteration *)
 
-Module size. (* insertion.size *)
+Module size. (* Menge.Sorted.insertion.size *)
 
-(* insertion.size.growth *)
+(* Menge.Sorted.insertion.size.growth *)
 Theorem growth
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
@@ -321,7 +336,7 @@ Proof.
   ipso (Tree.Avl.insertion.size.growth &cmp &a &t).
 Qed.
 
-(* insertion.size.invariance *)
+(* Menge.Sorted.insertion.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
@@ -333,17 +348,17 @@ Proof.
   ipso (Tree.Avl.insertion.size.invariance &cmp &a &t).
 Qed.
 
-End size. (* insertion.size *)
+End size. (* Menge.Sorted.insertion.size *)
 
-End insertion. (* insertion *)
+End insertion. (* Menge.Sorted.insertion *)
 
-Module removal. (* removal *)
+Module removal. (* Menge.Sorted.removal *)
 
 (* The search on the tree after [Tree.Avl.remove] answers the tree's membership,
  * since the tree is still ordered; the membership law of [Tree.Avl.remove] then
  * carries it back to a search on the tree before.
  *)
-(* removal.membership *)
+(* Menge.Sorted.removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (b : A) (s : Sorted cmp),
@@ -377,9 +392,9 @@ Proof.
   ipso &shown.
 Qed.
 
-Module size. (* removal.size *)
+Module size. (* Menge.Sorted.removal.size *)
 
-(* removal.size.shrinkage *)
+(* Menge.Sorted.removal.size.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
@@ -391,7 +406,7 @@ Proof.
   ipso (Tree.Avl.removal.size.shrinkage &cmp &a &t).
 Qed.
 
-(* removal.size.invariance *)
+(* Menge.Sorted.removal.size.invariance *)
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
@@ -403,13 +418,13 @@ Proof.
   ipso (Tree.Avl.removal.size.invariance &cmp &a &t).
 Qed.
 
-End size. (* removal.size *)
+End size. (* Menge.Sorted.removal.size *)
 
-End removal. (* removal *)
+End removal. (* Menge.Sorted.removal *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Menge.Sorted.conversion *)
 
-(* conversion.injectivity *)
+(* Menge.Sorted.conversion.injectivity *)
 Theorem injectivity
   : forall {A : Type} {cmp : A -> A -> Comparison} (s1 : Sorted cmp) (s2 : Sorted cmp),
       convert.into.avl s1 = convert.into.avl s2 -> s1 = s2.
@@ -425,7 +440,7 @@ Proof.
   ipso (congru (Menge.Sorted.introduction &t1), (Assert.uniqueness _ &p1 &p2)).
 Qed.
 
-(* conversion.size *)
+(* Menge.Sorted.conversion.size *)
 Theorem size
   : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp),
       List.length (convert.into.list s) = size s.
@@ -438,7 +453,7 @@ Qed.
 (* The search answers the membership of the tree, since the tree is ordered,
  * and the tree's members are those of its list.
  *)
-(* conversion.membership *)
+(* Menge.Sorted.conversion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
@@ -454,9 +469,9 @@ Proof.
   ipso (Biconditional.transitivity &found &listed).
 Qed.
 
-Module list. (* conversion.list *)
+Module list. (* Menge.Sorted.conversion.list *)
 
-(* conversion.list.emptiness *)
+(* Menge.Sorted.conversion.list.emptiness *)
 Theorem emptiness
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Ordered cmp lt},
@@ -469,7 +484,7 @@ Proof.
 Qed.
 
 (* The last element of the list is inserted last. *)
-(* conversion.list.appending *)
+(* Menge.Sorted.conversion.list.appending *)
 Theorem appending
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (l : List A) (a : A),
@@ -487,7 +502,7 @@ Proof.
 Qed.
 
 (* [insertion.iteration.membership] from the empty set, which holds nothing. *)
-(* conversion.list.membership *)
+(* Menge.Sorted.conversion.list.membership *)
 Theorem membership
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (l : List A),
@@ -507,13 +522,13 @@ Proof.
     ipso (modus aequans &g, (disjoin _, &cl)).
 Qed.
 
-End list. (* conversion.list *)
+End list. (* Menge.Sorted.conversion.list *)
 
-End conversion. (* conversion *)
+End conversion. (* Menge.Sorted.conversion *)
 
-Module filtering. (* filtering *)
+Module filtering. (* Menge.Sorted.filtering *)
 
-(* filtering.membership *)
+(* Menge.Sorted.filtering.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (p : A -> Bool) (b : A) (s : Sorted cmp),
@@ -536,13 +551,13 @@ Proof.
     ipso (modus aequans &built, &m).
 Qed.
 
-Module size. (* filtering.size *)
+Module size. (* Menge.Sorted.filtering.size *)
 
 (* Each insert adds at most one element, so the set built from the filtered
  * list has no more elements than that list, and the filtered list no more
  * than the list of [s].
  *)
-(* filtering.size.bound *)
+(* Menge.Sorted.filtering.size.bound *)
 Theorem bound
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (p : A -> Bool) (s : Sorted cmp),
@@ -630,13 +645,13 @@ Proof.
   ipso (Closure.Reflexive.transitivity _ _ _ &l1 &l2).
 Qed.
 
-End size. (* filtering.size *)
+End size. (* Menge.Sorted.filtering.size *)
 
-End filtering. (* filtering *)
+End filtering. (* Menge.Sorted.filtering *)
 
-Module union. (* union *)
+Module union. (* Menge.Sorted.union *)
 
-(* union.membership *)
+(* Menge.Sorted.union.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
@@ -657,10 +672,10 @@ Proof.
     + ipso (modus aequans &g, (disjoin _, (modus aequans &held, &ct))).
 Qed.
 
-Module size. (* union.size *)
+Module size. (* Menge.Sorted.union.size *)
 
 (* No insert loses an element, so the union holds at least what [s] holds. *)
-(* union.size.extensivity *)
+(* Menge.Sorted.union.size.extensivity *)
 Theorem extensivity
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
@@ -700,13 +715,13 @@ Proof.
   ipso (&general (convert.into.list &t) &s).
 Qed.
 
-End size. (* union.size *)
+End size. (* Menge.Sorted.union.size *)
 
-End union. (* union *)
+End union. (* Menge.Sorted.union *)
 
-Module intersection. (* intersection *)
+Module intersection. (* Menge.Sorted.intersection *)
 
-(* intersection.membership *)
+(* Menge.Sorted.intersection.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
@@ -716,9 +731,9 @@ Proof.
   ipso (filtering.membership (fun (a : &A) . contains a &t) &b &s).
 Qed.
 
-Module size. (* intersection.size *)
+Module size. (* Menge.Sorted.intersection.size *)
 
-(* intersection.size.bound *)
+(* Menge.Sorted.intersection.size.bound *)
 Theorem bound
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
@@ -728,13 +743,13 @@ Proof.
   ipso (filtering.size.bound (fun (a : &A) . contains a &t) &s).
 Qed.
 
-End size. (* intersection.size *)
+End size. (* Menge.Sorted.intersection.size *)
 
-End intersection. (* intersection *)
+End intersection. (* Menge.Sorted.intersection *)
 
-Module difference. (* difference *)
+Module difference. (* Menge.Sorted.difference *)
 
-(* difference.membership *)
+(* Menge.Sorted.difference.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
@@ -769,15 +784,15 @@ Proof.
       ipso (modus aequans &f, (conjoin &cs, &n)).
 Qed.
 
-End difference. (* difference *)
+End difference. (* Menge.Sorted.difference *)
 
-Module inclusion. (* inclusion *)
+Module inclusion. (* Menge.Sorted.inclusion *)
 
 (* The test runs over a [Bool] [b0] that stands for the elements already
  * asked: it answers [true] in the end exactly when [b0] was [true] and every
  * element of the rest of the list is in [t].
  *)
-(* inclusion.reflection *)
+(* Menge.Sorted.inclusion.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
@@ -862,11 +877,11 @@ Proof.
     ipso (modus aequans &g, (conjoin (refl Bool.true), &every)).
 Qed.
 
-End inclusion. (* inclusion *)
+End inclusion. (* Menge.Sorted.inclusion *)
 
-Module equality. (* equality *)
+Module equality. (* Menge.Sorted.equality *)
 
-(* equality.reflection *)
+(* Menge.Sorted.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {C : Comparable A}
       (s1 : Sorted cmp) (s2 : Sorted cmp),
@@ -882,7 +897,7 @@ Proof.
     ipso (modus aequans &r, (congru convert.into.avl, &e)).
 Qed.
 
-End equality. (* equality *)
+End equality. (* Menge.Sorted.equality *)
 
 (* A set tells its values apart when its elements do. *)
 Instance Sorted_comparable

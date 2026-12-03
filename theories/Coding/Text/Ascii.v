@@ -35,6 +35,7 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+(* convert.into.byte *)
 (* [Ascii -> Byte] *)
 Definition byte := fun (c : Ascii) .
   match c with
@@ -44,6 +45,7 @@ Definition byte := fun (c : Ascii) .
 (* The UTF-8 bytes of [c], as the table at [convert.from.literal_bytes] lays
  * them out.
  *)
+(* convert.into.literal_bytes *)
 (* [Ascii -> List Literal.Byte] *)
 Definition literal_bytes := fun (c : Ascii) .
   match c with
@@ -60,6 +62,7 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+(* convert.from.byte *)
 (* [Byte -> Ascii] *)
 Definition byte := fun (b : Byte) . Ascii.introduction b.
 
@@ -75,6 +78,7 @@ Definition byte := fun (b : Byte) . Ascii.introduction b.
  *   1 b6 b5 b4 b3 b2 b1 b0   two bytes   1  1  0  0  0  0  1  b6
  *                                        1  0  b5 b4 b3 b2 b1 b0
  *)
+(* convert.from.literal_bytes *)
 (* [List Literal.Byte -> Option Ascii] *)
 Definition literal_bytes := fun (l : List Literal.Byte) .
   match l with
@@ -99,16 +103,19 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The character's code, from 0 to 255, as an unsigned byte. *)
+(* code *)
 (* [Ascii -> U8] *)
 Definition code := fun (c : Ascii) . U8.convert.from.byte (convert.into.byte c).
 
 (* Characters are ordered by their codes. *)
+(* LessThan *)
 (* [Ascii -> Ascii -> Prop] *)
 Definition LessThan := fun (x : Ascii) (y : Ascii) . (code x < code y)%u8.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_ascii_scope.
 
+(* LessThanOrEqualTo *)
 (* [Ascii -> Ascii -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -125,6 +132,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_ascii_scope.
 
+(* compare *)
 (* [Ascii -> Ascii -> Comparison] *)
 Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (code x) (code y).
 
@@ -150,6 +158,7 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* The digits [0] to [9], codes 0x30 to 0x39. *)
+(* is_digit *)
 (* [Ascii -> Bool] *)
 Definition is_digit := fun (c : Ascii) .
   Bool.and
@@ -157,6 +166,7 @@ Definition is_digit := fun (c : Ascii) .
     (less_than_or_equal_to c (convert.from.byte 0x39%byte)).
 
 (* The upper case letters [A] to [Z], codes 0x41 to 0x5a. *)
+(* is_upper *)
 (* [Ascii -> Bool] *)
 Definition is_upper := fun (c : Ascii) .
   Bool.and
@@ -164,6 +174,7 @@ Definition is_upper := fun (c : Ascii) .
     (less_than_or_equal_to c (convert.from.byte 0x5a%byte)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
+(* is_lower *)
 (* [Ascii -> Bool] *)
 Definition is_lower := fun (c : Ascii) .
   Bool.and
@@ -171,12 +182,14 @@ Definition is_lower := fun (c : Ascii) .
     (less_than_or_equal_to c (convert.from.byte 0x7a%byte)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
+(* is_letter *)
 (* [Ascii -> Bool] *)
 Definition is_letter := fun (c : Ascii) . Bool.or (is_upper c) (is_lower c).
 
 (* The space, code 0x20, and the controls tab, line feed, vertical tab, form
  * feed and carriage return, codes 0x09 to 0x0d.
  *)
+(* is_whitespace *)
 (* [Ascii -> Bool] *)
 Definition is_whitespace := fun (c : Ascii) .
   Bool.or
@@ -188,6 +201,7 @@ Definition is_whitespace := fun (c : Ascii) .
 (* A lower case letter turned upper case by clearing the bit 0x20 that tells
  * the two cases apart; any other character unchanged.
  *)
+(* to_upper *)
 (* [Ascii -> Ascii] *)
 Definition to_upper := fun (c : Ascii) .
   match is_lower c with
@@ -198,6 +212,7 @@ Definition to_upper := fun (c : Ascii) .
 (* An upper case letter turned lower case by setting the bit 0x20; any other
  * character unchanged.
  *)
+(* to_lower *)
 (* [Ascii -> Ascii] *)
 Definition to_lower := fun (c : Ascii) .
   match is_upper c with
@@ -663,6 +678,7 @@ Local Open Scope jw_list_scope.
  *   Some cs   every character reads, from one byte or else from two
  *   None      otherwise
  *)
+(* String.list_from_literal_bytes *)
 (* [List Literal.Byte -> Option (List Ascii)] *)
 Fixpoint list_from_literal_bytes (l : List Literal.Byte) : Option (List Ascii) :=
   match l with
@@ -682,10 +698,11 @@ Fixpoint list_from_literal_bytes (l : List Literal.Byte) : Option (List Ascii) :
       end
   end.
 
-Module convert. (* convert *)
+Module convert. (* String.convert *)
 
-Module into. (* convert.into *)
+Module into. (* String.convert.into *)
 
+(* String.convert.into.list *)
 (* [String -> List Ascii] *)
 Definition list := fun (s : String) .
   match s with
@@ -695,6 +712,7 @@ Definition list := fun (s : String) .
 (* The UTF-8 bytes of [s], each character's bytes by
  * [Ascii.convert.into.literal_bytes].
  *)
+(* String.convert.into.literal_bytes *)
 (* [String -> List Literal.Byte] *)
 Definition literal_bytes := fun (s : String) .
   List.fold.right
@@ -702,24 +720,28 @@ Definition literal_bytes := fun (s : String) .
     []
     (convert.into.list s).
 
-End into. (* convert.into *)
+End into. (* String.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* String.convert.from *)
 
+(* String.convert.from.list *)
 (* [List Ascii -> String] *)
 Definition list := fun (l : List Ascii) . Ascii.String.introduction l.
 
+(* String.convert.from.literal_bytes *)
 (* [List Literal.Byte -> Option String] *)
 Definition literal_bytes := fun (l : List Literal.Byte) .
   Option.map Ascii.String.introduction (list_from_literal_bytes l).
 
-End from. (* convert.from *)
+End from. (* String.convert.from *)
 
-End convert. (* convert *)
+End convert. (* String.convert *)
 
+(* String.empty *)
 (* [String] *)
 Definition empty := Ascii.String.introduction [].
 
+(* String.concat *)
 (* [String -> String -> String] *)
 Definition concat := fun (s : String) (t : String) .
   Ascii.String.introduction (convert.into.list s ++ convert.into.list t).
@@ -727,15 +749,18 @@ Definition concat := fun (s : String) (t : String) .
 Notation "s ++ t" := (concat s t) (only parsing)
   : jw_ascii_str_scope.
 
+(* String.length *)
 (* [String -> Nat0] *)
 Definition length := fun (s : String) . List.length (convert.into.list s).
 
 (* Every character of [s] by [Ascii.to_upper]. *)
+(* String.to_upper *)
 (* [String -> String] *)
 Definition to_upper := fun (s : String) .
   Ascii.String.introduction (List.map Ascii.to_upper (convert.into.list s)).
 
 (* Every character of [s] by [Ascii.to_lower]. *)
+(* String.to_lower *)
 (* [String -> String] *)
 Definition to_lower := fun (s : String) .
   Ascii.String.introduction (List.map Ascii.to_lower (convert.into.list s)).
@@ -743,12 +768,14 @@ Definition to_lower := fun (s : String) .
 (* The character at position [i], counting from 0, and [None] from [length s]
  * on.
  *)
+(* String.get *)
 (* [String -> Nat0 -> Option Ascii] *)
 Definition get := fun (s : String) (i : Nat0) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
  *)
+(* String.substring *)
 (* [String -> Nat0 -> Nat0 -> String] *)
 Definition substring := fun (s : String) (start : Nat0) (len : Nat0) .
   Ascii.String.introduction (List.take len (List.drop start (convert.into.list s))).
@@ -756,10 +783,12 @@ Definition substring := fun (s : String) (start : Nat0) (len : Nat0) .
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
  *)
+(* String.compare *)
 (* [String -> String -> Comparison] *)
 Definition compare := fun (s : String) (t : String) .
   List.compare Ascii.compare (convert.into.list s) (convert.into.list t).
 
+(* String.LessThan *)
 (* [String -> String -> Prop] *)
 Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Ascii.compare (convert.into.list s) (convert.into.list t).
@@ -767,6 +796,7 @@ Definition LessThan := fun (s : String) (t : String) .
 Notation "s < t" := (LessThan s t) (only parsing)
   : jw_ascii_str_scope.
 
+(* String.LessThanOrEqualTo *)
 (* [String -> String -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -804,14 +834,14 @@ Abbreviation min := (Ordered.min compare).
 (* [String -> String -> String] *)
 Abbreviation max := (Ordered.max compare).
 
-Module conversion. (* conversion *)
+Module conversion. (* String.conversion *)
 
-Module list. (* conversion.list *)
+Module list. (* String.conversion.list *)
 
 (* Each law is named by what [convert.into.list] is: [retraction] when it
  * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
  *)
-(* conversion.list.retraction *)
+(* String.conversion.list.retraction *)
 Theorem retraction : forall (l : List Ascii), convert.into.list (convert.from.list l) = l.
 Proof.
   intros l.
@@ -819,7 +849,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.list.section *)
+(* String.conversion.list.section *)
 Theorem section : forall (s : String), convert.from.list (convert.into.list s) = s.
 Proof.
   intros s.
@@ -828,14 +858,14 @@ Proof.
   quod idem est.
 Qed.
 
-End list. (* conversion.list *)
+End list. (* String.conversion.list *)
 
-Module literal_bytes. (* conversion.literal_bytes *)
+Module literal_bytes. (* String.conversion.literal_bytes *)
 
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
-(* conversion.literal_bytes.prefix *)
+(* String.conversion.literal_bytes.prefix *)
 Lemma prefix
   : forall (c : Ascii) (rest : List Literal.Byte),
       list_from_literal_bytes (Ascii.convert.into.literal_bytes c ++ rest)
@@ -882,7 +912,7 @@ Proof.
 Qed.
 
 (* Every string prints as a literal that reads back. *)
-(* conversion.literal_bytes.section *)
+(* String.conversion.literal_bytes.section *)
 Theorem section : forall (s : String), convert.from.literal_bytes (convert.into.literal_bytes s) = Some s.
 Proof.
   intros s.
@@ -928,13 +958,13 @@ Proof.
   quod idem est.
 Qed.
 
-End literal_bytes. (* conversion.literal_bytes *)
+End literal_bytes. (* String.conversion.literal_bytes *)
 
-End conversion. (* conversion *)
+End conversion. (* String.conversion *)
 
-Module concatenation. (* concatenation *)
+Module concatenation. (* String.concatenation *)
 
-(* concatenation.associativity *)
+(* String.concatenation.associativity *)
 Theorem associativity
   : forall (s : String) (t : String) (u : String), ((s ++ t) ++ u = s ++ (t ++ u))%a.
 Proof.
@@ -947,7 +977,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* concatenation.identity *)
+(* String.concatenation.identity *)
 Theorem identity
   : forall (s : String), ((empty ++ s = s) /\ (s ++ empty = s))%a.
 Proof.
@@ -963,15 +993,15 @@ Proof.
     quod idem est.
 Qed.
 
-End concatenation. (* concatenation *)
+End concatenation. (* String.concatenation *)
 
-Module length. (* length *)
+Module length. (* String.length *)
 
-Module additivity. (* length.additivity *)
+Module additivity. (* String.length.additivity *)
 
-Module over. (* length.additivity.over *)
+Module over. (* String.length.additivity.over *)
 
-(* length.additivity.over.concatenation *)
+(* String.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String),
       length (s ++ t)%a = (length s + length t)%n0.
@@ -983,17 +1013,17 @@ Proof.
   ipso (List.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
-End over. (* length.additivity.over *)
+End over. (* String.length.additivity.over *)
 
-End additivity. (* length.additivity *)
+End additivity. (* String.length.additivity *)
 
-End length. (* length *)
+End length. (* String.length *)
 
-Module uppercasing. (* uppercasing *)
+Module uppercasing. (* String.uppercasing *)
 
-Module preservation. (* uppercasing.preservation *)
+Module preservation. (* String.uppercasing.preservation *)
 
-(* uppercasing.preservation.length *)
+(* String.uppercasing.preservation.length *)
 Theorem length : forall (s : String), length (to_upper s) = length s.
 Proof.
   intros s.
@@ -1002,13 +1032,13 @@ Proof.
   ipso (List.mapping.preservation.length Ascii.to_upper &l).
 Qed.
 
-End preservation. (* uppercasing.preservation *)
+End preservation. (* String.uppercasing.preservation *)
 
-Module distributivity. (* uppercasing.distributivity *)
+Module distributivity. (* String.uppercasing.distributivity *)
 
-Module over. (* uppercasing.distributivity.over *)
+Module over. (* String.uppercasing.distributivity.over *)
 
-(* uppercasing.distributivity.over.concatenation *)
+(* String.uppercasing.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String), (to_upper (s ++ t) = to_upper s ++ to_upper t)%a.
 Proof.
@@ -1021,17 +1051,17 @@ Proof.
       (List.mapping.distributivity.over.concatenation Ascii.to_upper &l1 &l2)).
 Qed.
 
-End over. (* uppercasing.distributivity.over *)
+End over. (* String.uppercasing.distributivity.over *)
 
-End distributivity. (* uppercasing.distributivity *)
+End distributivity. (* String.uppercasing.distributivity *)
 
-End uppercasing. (* uppercasing *)
+End uppercasing. (* String.uppercasing *)
 
-Module lowercasing. (* lowercasing *)
+Module lowercasing. (* String.lowercasing *)
 
-Module preservation. (* lowercasing.preservation *)
+Module preservation. (* String.lowercasing.preservation *)
 
-(* lowercasing.preservation.length *)
+(* String.lowercasing.preservation.length *)
 Theorem length : forall (s : String), length (to_lower s) = length s.
 Proof.
   intros s.
@@ -1040,13 +1070,13 @@ Proof.
   ipso (List.mapping.preservation.length Ascii.to_lower &l).
 Qed.
 
-End preservation. (* lowercasing.preservation *)
+End preservation. (* String.lowercasing.preservation *)
 
-Module distributivity. (* lowercasing.distributivity *)
+Module distributivity. (* String.lowercasing.distributivity *)
 
-Module over. (* lowercasing.distributivity.over *)
+Module over. (* String.lowercasing.distributivity.over *)
 
-(* lowercasing.distributivity.over.concatenation *)
+(* String.lowercasing.distributivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String), (to_lower (s ++ t) = to_lower s ++ to_lower t)%a.
 Proof.
@@ -1059,15 +1089,15 @@ Proof.
       (List.mapping.distributivity.over.concatenation Ascii.to_lower &l1 &l2)).
 Qed.
 
-End over. (* lowercasing.distributivity.over *)
+End over. (* String.lowercasing.distributivity.over *)
 
-End distributivity. (* lowercasing.distributivity *)
+End distributivity. (* String.lowercasing.distributivity *)
 
-End lowercasing. (* lowercasing *)
+End lowercasing. (* String.lowercasing *)
 
-Module indexing. (* indexing *)
+Module indexing. (* String.indexing *)
 
-(* indexing.specification *)
+(* String.indexing.specification *)
 Theorem specification
   : forall (s : String) (i : Nat0),
       (forsome (c : Ascii), get s i = Some c) <-> (i < length s)%n0.
@@ -1078,9 +1108,9 @@ Proof.
   ipso (List.indexing.specification &l &i).
 Qed.
 
-Module left. (* indexing.left *)
+Module left. (* String.indexing.left *)
 
-(* indexing.left.invariance *)
+(* String.indexing.left.invariance *)
 Theorem invariance
   : forall (s : String) (t : String) (i : Nat0),
       (i < length s)%n0 -> get (s ++ t)%a i = get s i.
@@ -1093,11 +1123,11 @@ Proof.
   ipso (List.indexing.left.invariance &l1 &l2 &i &h).
 Qed.
 
-End left. (* indexing.left *)
+End left. (* String.indexing.left *)
 
-Module right. (* indexing.right *)
+Module right. (* String.indexing.right *)
 
-(* indexing.right.translation *)
+(* String.indexing.right.translation *)
 Theorem translation
   : forall (s : String) (t : String) (i : Nat0),
       get (s ++ t)%a (length s + i)%n0 = get t i.
@@ -1109,13 +1139,13 @@ Proof.
   ipso (List.indexing.right.translation &l1 &l2 &i).
 Qed.
 
-End right. (* indexing.right *)
+End right. (* String.indexing.right *)
 
-End indexing. (* indexing *)
+End indexing. (* String.indexing *)
 
-Module substring. (* substring *)
+Module substring. (* String.substring *)
 
-(* substring.identity *)
+(* String.substring.identity *)
 Theorem identity : forall (s : String), substring s Nat0.Zero (length s) = s.
 Proof.
   intros s.
@@ -1125,7 +1155,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* substring.length *)
+(* String.substring.length *)
 Theorem length
   : forall (s : String) (start : Nat0) (len : Nat0),
       length (substring s start len) = Nat0.min len (Nat0.saturating_sub (length s) start).
@@ -1140,13 +1170,13 @@ Proof.
   quod idem est.
 Qed.
 
-End substring. (* substring *)
+End substring. (* String.substring *)
 
-Module order. (* order *)
+Module order. (* String.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* String.order.strict *)
 
-(* order.strict.transitivity *)
+(* String.order.strict.transitivity *)
 Theorem transitivity
   : forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
 Proof.
@@ -1157,13 +1187,13 @@ Proof.
       (convert.into.list &s) (convert.into.list &t) (convert.into.list &u) &h1 &h2).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* String.order.strict *)
 
-End order. (* order *)
+End order. (* String.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* String.comparison *)
 
-(* comparison.specification *)
+(* String.comparison.specification *)
 Theorem specification
   : forall (s : String) (t : String),
       (compare s t = Comparison.Less <-> (s < t)%a) /\ (compare s t = Comparison.Equal <-> s = t).
@@ -1185,7 +1215,7 @@ Proof.
       ipso (modus aequans &equality, &e').
 Qed.
 
-(* comparison.antisymmetry *)
+(* String.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (s : String) (t : String), compare s t = Comparison.transpose (compare t s).
 Proof.
@@ -1194,7 +1224,7 @@ Proof.
   ipso (List.comparison.antisymmetry Ascii.Ascii_ordered (convert.into.list &s) (convert.into.list &t)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* String.comparison *)
 
 Instance Ascii_String_ordered
   : Ordered compare LessThan :=

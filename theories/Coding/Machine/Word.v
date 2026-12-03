@@ -33,46 +33,46 @@ Parameter Inline and : T -> T -> T.
 Parameter Inline or : T -> T -> T.
 Parameter Inline xor : T -> T -> T.
 
-Module rotate. (* rotate *)
+Module rotate. (* Width.rotate *)
 
 Parameter Inline left : T -> Nat0 -> T.
 Parameter Inline right : T -> Nat0 -> T.
 
-End rotate. (* rotate *)
+End rotate. (* Width.rotate *)
 
-Module shift. (* shift *)
+Module shift. (* Width.shift *)
 
 Parameter Inline left : T -> Nat0 -> T.
 Parameter Inline right : T -> Nat0 -> T.
 
-End shift. (* shift *)
+End shift. (* Width.shift *)
 
-Module convert. (* convert *)
+Module convert. (* Width.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Width.convert.into *)
 
 Parameter Inline bytes : Endian -> T -> List Byte.
 
-End into. (* convert.into *)
+End into. (* Width.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Width.convert.from *)
 
 Parameter Inline bytes : Endian -> List Byte -> Option T.
 
-End from. (* convert.from *)
+End from. (* Width.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Width.convert *)
 
 Parameter Inline equal_to : T -> T -> Bool.
 
-Module conversion. (* conversion *)
+Module conversion. (* Width.conversion *)
 
-Module bytes. (* conversion.bytes *)
+Module bytes. (* Width.conversion.bytes *)
 
 Parameter section
   : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 
-End bytes. (* conversion.bytes *)
+End bytes. (* Width.conversion.bytes *)
 
 (* [Zero] is a zero byte in every place of a word, so it has as many as
  * [x], whichever word [x] is.
@@ -106,27 +106,27 @@ Parameter equality
       = List.equal_to Byte.equal_to
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
-End conversion. (* conversion *)
+End conversion. (* Width.conversion *)
 
-Module rotation. (* rotation *)
+Module rotation. (* Width.rotation *)
 
-Module left. (* rotation.left *)
+Module left. (* Width.rotation.left *)
 
 Parameter period : forall (x : T), rotate.left x bits = x.
 
 Parameter inverse : forall (x : T) (k : Nat0), rotate.right (rotate.left x k) k = x.
 
-End left. (* rotation.left *)
+End left. (* Width.rotation.left *)
 
-Module right. (* rotation.right *)
+Module right. (* Width.rotation.right *)
 
 Parameter period : forall (x : T), rotate.right x bits = x.
 
 Parameter inverse : forall (x : T) (k : Nat0), rotate.left (rotate.right x k) k = x.
 
-End right. (* rotation.right *)
+End right. (* Width.rotation.right *)
 
-End rotation. (* rotation *)
+End rotation. (* Width.rotation *)
 
 End Width.
 
@@ -146,14 +146,14 @@ Local Notation "x ^. y" := (W.xor x y) (only parsing)
 #[local] Bind Scope jw_word_scope with W.T.
 Local Open Scope jw_word_scope.
 
-Module conversion. (* conversion *)
+Module conversion. (* Laws.conversion *)
 
-Module bytes. (* conversion.bytes *)
+Module bytes. (* Laws.conversion.bytes *)
 
 (* Laid out as bytes in either order and read back in the same order, a
  * word comes back unchanged.
  *)
-(* conversion.bytes.section *)
+(* Laws.conversion.bytes.section *)
 Theorem section
   : forall (e : Endian) (x : W.T), W.convert.from.bytes e (W.convert.into.bytes e x) = Some x.
 Proof.
@@ -162,7 +162,7 @@ Proof.
 Qed.
 
 (* Two words laid out alike are one word. *)
-(* conversion.bytes.injectivity *)
+(* Laws.conversion.bytes.injectivity *)
 Theorem injectivity
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e x = W.convert.into.bytes e y -> x = y.
@@ -175,9 +175,9 @@ Proof.
   ipso (Option.some.injectivity &sx).
 Qed.
 
-End bytes. (* conversion.bytes *)
+End bytes. (* Laws.conversion.bytes *)
 
-(* conversion.zero *)
+(* Laws.conversion.zero *)
 Theorem zero
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
@@ -187,7 +187,7 @@ Proof.
   ipso (W.conversion.zero &e &x).
 Qed.
 
-(* conversion.flipping *)
+(* Laws.conversion.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e (~. x) = List.map Byte.flip (W.convert.into.bytes e x).
@@ -196,7 +196,7 @@ Proof.
   ipso (W.conversion.flipping &e &x).
 Qed.
 
-(* conversion.conjunction *)
+(* Laws.conversion.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x &. y)
@@ -206,7 +206,7 @@ Proof.
   ipso (W.conversion.conjunction &e &x &y).
 Qed.
 
-(* conversion.disjunction *)
+(* Laws.conversion.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x |. y)
@@ -216,7 +216,7 @@ Proof.
   ipso (W.conversion.disjunction &e &x &y).
 Qed.
 
-(* conversion.sejunction *)
+(* Laws.conversion.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x ^. y)
@@ -226,7 +226,7 @@ Proof.
   ipso (W.conversion.sejunction &e &x &y).
 Qed.
 
-(* conversion.equality *)
+(* Laws.conversion.equality *)
 Theorem equality
   : forall (x : W.T) (y : W.T),
       W.equal_to x y
@@ -237,11 +237,11 @@ Proof.
   ipso (W.conversion.equality &x &y).
 Qed.
 
-End conversion. (* conversion *)
+End conversion. (* Laws.conversion *)
 
-Module flipping. (* flipping *)
+Module flipping. (* Laws.flipping *)
 
-(* flipping.involution *)
+(* Laws.flipping.involution *)
 Theorem involution : forall (x : W.T), ~. ~. x = x.
 Proof.
   intros x.
@@ -259,11 +259,11 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End flipping. (* flipping *)
+End flipping. (* Laws.flipping *)
 
-Module conjunction. (* conjunction *)
+Module conjunction. (* Laws.conjunction *)
 
-(* conjunction.associativity *)
+(* Laws.conjunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x &. y) &. z = x &. (y &. z).
@@ -284,7 +284,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* conjunction.commutativity *)
+(* Laws.conjunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x &. y = y &. x.
 Proof.
@@ -301,7 +301,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* conjunction.identity *)
+(* Laws.conjunction.identity *)
 Theorem identity
   : forall (x : W.T), (~. W.Zero &. x = x) /\ (x &. ~. W.Zero = x).
 Proof.
@@ -351,13 +351,13 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-Module left. (* conjunction.left *)
+Module left. (* Laws.conjunction.left *)
 
-Module distributivity. (* conjunction.left.distributivity *)
+Module distributivity. (* Laws.conjunction.left.distributivity *)
 
-Module over. (* conjunction.left.distributivity.over *)
+Module over. (* Laws.conjunction.left.distributivity.over *)
 
-(* conjunction.left.distributivity.over.sejunction *)
+(* Laws.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
@@ -381,19 +381,19 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End over. (* conjunction.left.distributivity.over *)
+End over. (* Laws.conjunction.left.distributivity.over *)
 
-End distributivity. (* conjunction.left.distributivity *)
+End distributivity. (* Laws.conjunction.left.distributivity *)
 
-End left. (* conjunction.left *)
+End left. (* Laws.conjunction.left *)
 
-Module right. (* conjunction.right *)
+Module right. (* Laws.conjunction.right *)
 
-Module distributivity. (* conjunction.right.distributivity *)
+Module distributivity. (* Laws.conjunction.right.distributivity *)
 
-Module over. (* conjunction.right.distributivity.over *)
+Module over. (* Laws.conjunction.right.distributivity.over *)
 
-(* conjunction.right.distributivity.over.sejunction *)
+(* Laws.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
@@ -417,17 +417,17 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End over. (* conjunction.right.distributivity.over *)
+End over. (* Laws.conjunction.right.distributivity.over *)
 
-End distributivity. (* conjunction.right.distributivity *)
+End distributivity. (* Laws.conjunction.right.distributivity *)
 
-End right. (* conjunction.right *)
+End right. (* Laws.conjunction.right *)
 
-Module distributivity. (* conjunction.distributivity *)
+Module distributivity. (* Laws.conjunction.distributivity *)
 
-Module over. (* conjunction.distributivity.over *)
+Module over. (* Laws.conjunction.distributivity.over *)
 
-(* conjunction.distributivity.over.sejunction *)
+(* Laws.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
@@ -439,15 +439,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
 Qed.
 
-End over. (* conjunction.distributivity.over *)
+End over. (* Laws.conjunction.distributivity.over *)
 
-End distributivity. (* conjunction.distributivity *)
+End distributivity. (* Laws.conjunction.distributivity *)
 
-End conjunction. (* conjunction *)
+End conjunction. (* Laws.conjunction *)
 
-Module disjunction. (* disjunction *)
+Module disjunction. (* Laws.disjunction *)
 
-(* disjunction.associativity *)
+(* Laws.disjunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x |. y) |. z = x |. (y |. z).
@@ -468,7 +468,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* disjunction.commutativity *)
+(* Laws.disjunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x |. y = y |. x.
 Proof.
@@ -485,7 +485,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* disjunction.identity *)
+(* Laws.disjunction.identity *)
 Theorem identity
   : forall (x : W.T), (W.Zero |. x = x) /\ (x |. W.Zero = x).
 Proof.
@@ -529,11 +529,11 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End disjunction. (* disjunction *)
+End disjunction. (* Laws.disjunction *)
 
-Module sejunction. (* sejunction *)
+Module sejunction. (* Laws.sejunction *)
 
-(* sejunction.associativity *)
+(* Laws.sejunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x ^. y) ^. z = x ^. (y ^. z).
@@ -554,7 +554,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* sejunction.commutativity *)
+(* Laws.sejunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x ^. y = y ^. x.
 Proof.
@@ -571,7 +571,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* sejunction.identity *)
+(* Laws.sejunction.identity *)
 Theorem identity
   : forall (x : W.T), (W.Zero ^. x = x) /\ (x ^. W.Zero = x).
 Proof.
@@ -615,7 +615,7 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* sejunction.irreflexivity *)
+(* Laws.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (x : W.T), x ^. x = W.Zero.
 Proof.
   intros x.
@@ -633,11 +633,11 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End sejunction. (* sejunction *)
+End sejunction. (* Laws.sejunction *)
 
-Module equality. (* equality *)
+Module equality. (* Laws.equality *)
 
-(* equality.reflection *)
+(* Laws.equality.reflection *)
 Theorem reflection
   : forall (x : W.T) (y : W.T), W.equal_to x y = true <-> x = y.
 Proof.
@@ -663,6 +663,6 @@ Proof.
     ipso (modus aequans &bytes, (Identity.reflexivity (W.convert.into.bytes Endian.Big &x))).
 Qed.
 
-End equality. (* equality *)
+End equality. (* Laws.equality *)
 
 End Laws.

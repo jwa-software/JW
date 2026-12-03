@@ -18,6 +18,7 @@ Inductive T : Type :=
 
 Abbreviation Unit := T.
 
+(* induction *)
 (* [forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u] *)
 Definition induction
   : forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u
@@ -27,6 +28,7 @@ Definition induction
       end.
 
 (* The one element is equal to itself, so the answer is always [true]. *)
+(* equal_to *)
 (* [Unit -> Unit -> Bool] *)
 Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
 

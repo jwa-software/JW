@@ -22,6 +22,7 @@ Module Falsum.
 (* The eliminator that [match ... per] takes, written out. With no ctor the
  * [match] has no branch, and that is the whole proof.
  *)
+(* induction *)
 (* [forall (P : Falsum -> Prop) (f : Falsum), P f] *)
 Definition induction
   : forall (P : Falsum -> Prop) (f : Falsum), P f

@@ -21,6 +21,7 @@ Abbreviation Sized := T.
 
 Local Open Scope jw_bool_scope.
 
+(* is_empty *)
 (* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
 Definition is_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) .
   match cardinality x with
@@ -28,6 +29,7 @@ Definition is_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A)
   | Nat0.Positive _ => false
   end.
 
+(* is_not_empty *)
 (* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
 Definition is_not_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) . ! is_empty x.
 

@@ -274,9 +274,9 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :
 
 Abbreviation Abelian := T.
 
-Module inversion. (* inversion *)
+Module inversion. (* Abelian.inversion *)
 
-(* inversion.homomorphism *)
+(* Abelian.inversion.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Abelian op e inv}
       (x : A) (y : A),
@@ -290,7 +290,7 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* inversion *)
+End inversion. (* Abelian.inversion *)
 
 End Abelian. (* Group.Abelian *)
 

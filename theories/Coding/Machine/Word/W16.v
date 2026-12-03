@@ -31,6 +31,7 @@ Inductive T : Type :=
 Abbreviation W16 := T.
 
 (* The most significant byte. *)
+(* high_byte *)
 (* [W16 -> Byte] *)
 Definition high_byte := fun (x : W16) .
   match x with
@@ -38,15 +39,18 @@ Definition high_byte := fun (x : W16) .
   end.
 
 (* The least significant byte. *)
+(* low_byte *)
 (* [W16 -> Byte] *)
 Definition low_byte := fun (x : W16) .
   match x with
   | Word.W16.introduction _ l => l
   end.
 
+(* Zero *)
 (* [W16] *)
 Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 
+(* flip *)
 (* [W16 -> W16] *)
 Definition flip := fun (x : W16) .
   Word.W16.introduction (Byte.flip (high_byte x)) (Byte.flip (low_byte x)).
@@ -55,6 +59,7 @@ Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
 
 (* Byte by byte. *)
+(* and *)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
@@ -63,6 +68,7 @@ Definition and := fun (x : W16) (y : W16) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w16_scope.
 
+(* or *)
 (* [W16 -> W16 -> W16] *)
 Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
@@ -71,6 +77,7 @@ Definition or := fun (x : W16) (y : W16) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w16_scope.
 
+(* xor *)
 (* [W16 -> W16 -> W16] *)
 Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
@@ -221,6 +228,7 @@ End shift. (* shift *)
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past four significant digits is refused.
  *)
+(* append_digit *)
 (* [Option W16 -> Bit -> Bit -> Bit -> Bit -> Option W16] *)
 Definition append_digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -338,6 +346,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The same bytes in the same places. *)
+(* equal_to *)
 (* [W16 -> W16 -> Bool] *)
 Definition equal_to := fun (x : W16) (y : W16) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -438,24 +447,35 @@ End rotation. (* rotation *)
  *)
 Module Width <: Word.Width.
 
+(* Width.T *)
 Definition T := T.
+(* Width.bits *)
 Definition bits := 16%n0.
+(* Width.Zero *)
 Definition Zero := Zero.
+(* Width.flip *)
 Definition flip := flip.
+(* Width.and *)
 Definition and := and.
+(* Width.or *)
 Definition or := or.
+(* Width.xor *)
 Definition xor := xor.
 
 Module rotate. (* Width.rotate *)
 
+(* Width.rotate.left *)
 Definition left := rotate.left.
+(* Width.rotate.right *)
 Definition right := rotate.right.
 
 End rotate. (* Width.rotate *)
 
 Module shift. (* Width.shift *)
 
+(* Width.shift.left *)
 Definition left := shift.left.
+(* Width.shift.right *)
 Definition right := shift.right.
 
 End shift. (* Width.shift *)
@@ -464,18 +484,21 @@ Module convert. (* Width.convert *)
 
 Module into. (* Width.convert.into *)
 
+(* Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
 End into. (* Width.convert.into *)
 
 Module from. (* Width.convert.from *)
 
+(* Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
 
 End from. (* Width.convert.from *)
 
 End convert. (* Width.convert *)
 
+(* Width.equal_to *)
 Definition equal_to := equal_to.
 
 Module conversion. (* Width.conversion *)
@@ -566,14 +589,18 @@ Module rotation. (* Width.rotation *)
 
 Module left. (* Width.rotation.left *)
 
+(* Width.rotation.left.period *)
 Definition period := Word.W16.rotation.left.period.
+(* Width.rotation.left.inverse *)
 Definition inverse := Word.W16.rotation.left.inverse.
 
 End left. (* Width.rotation.left *)
 
 Module right. (* Width.rotation.right *)
 
+(* Width.rotation.right.period *)
 Definition period := Word.W16.rotation.right.period.
+(* Width.rotation.right.inverse *)
 Definition inverse := Word.W16.rotation.right.inverse.
 
 End right. (* Width.rotation.right *)

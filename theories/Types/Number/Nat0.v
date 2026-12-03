@@ -47,6 +47,7 @@ Local Notation "0" := Zero (only parsing).
 Local Notation "+ p" := (Positive p)
   (at level 35, right associativity, only parsing).
 
+(* add *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition add := fun (m : Nat0) (n : Nat0) .
   match m with
@@ -58,6 +59,7 @@ Definition add := fun (m : Nat0) (n : Nat0) .
       end
   end.
 
+(* mul *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition mul := fun (m : Nat0) (n : Nat0) .
   match m with
@@ -76,6 +78,7 @@ Notation "m * n" := (mul m n) (only parsing)
 
 Local Open Scope jw_nat0_scope.
 
+(* inc *)
 (* [Nat0 -> Nat0] *)
 Definition inc := fun (n : Nat0) .
   match n with
@@ -86,6 +89,7 @@ Definition inc := fun (n : Nat0) .
 Notation "++ n" := (inc n) (only parsing)
   : jw_nat0_scope.
 
+(* power *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition power := fun (m : Nat0) (n : Nat0) .
   match n with
@@ -100,6 +104,7 @@ Definition power := fun (m : Nat0) (n : Nat0) .
 Notation "m ^ n" := (power m n) (only parsing)
   : jw_nat0_scope.
 
+(* LessThan *)
 (* [Nat0 -> Nat0 -> Prop] *)
 Definition LessThan := fun (m : Nat0) (n : Nat0) .
   forsome (k : Nat), m + (+ k) = n.
@@ -107,6 +112,7 @@ Definition LessThan := fun (m : Nat0) (n : Nat0) .
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_nat0_scope.
 
+(* LessThanOrEqualTo *)
 (* [Nat0 -> Nat0 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -126,6 +132,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_nat0_scope.
 
+(* compare *)
 (* [Nat0 -> Nat0 -> Comparison] *)
 Definition compare := fun (m : Nat0) (n : Nat0) .
   match m with
@@ -162,6 +169,7 @@ Abbreviation min := (Ordered.min compare).
 (* [Nat0 -> Nat0 -> Nat0] *)
 Abbreviation max := (Ordered.max compare).
 
+(* saturating_sub *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition saturating_sub := fun (m : Nat0) (n : Nat0) .
   match m with
@@ -177,6 +185,7 @@ Definition saturating_sub := fun (m : Nat0) (n : Nat0) .
       end
   end.
 
+(* sub *)
 (* [Nat0 -> Nat0 -> Option Nat0] *)
 Definition sub := fun (m : Nat0) (n : Nat0) .
   match less_than_or_equal_to n m with
@@ -189,6 +198,7 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* The conversion down to [Nat], which has no zero: [None] at [0]. *)
+(* convert.into.nat *)
 (* [Nat0 -> Option Nat] *)
 Definition nat := fun (n : Nat0) .
   match n with
@@ -197,6 +207,7 @@ Definition nat := fun (n : Nat0) .
   end.
 
 (* [n] as a literal, in decimal. *)
+(* convert.into.numeral *)
 (* [Nat0 -> Literal.Unsigned] *)
 Definition numeral := fun (n : Nat0) .
   match n with
@@ -211,6 +222,7 @@ Module from. (* convert.from *)
 (* The number a literal spells, in decimal or hexadecimal: what [Nat] reads,
  * and [0] where it reads none.
  *)
+(* convert.from.numeral *)
 (* [Literal.Unsigned -> Nat0] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match Nat.convert.from.numeral u with
@@ -255,6 +267,7 @@ End div. (* div *)
 (* Zero is the one dividend [div.nat] cannot take, and it is handled here so
  * that [divide] and [modulo] are projections and nothing else.
  *)
+(* div *)
 (* [Nat0 -> Nat -> Product Nat0 Nat0] *)
 Definition div := fun (n : Nat0) (divisor : Nat) .
   match n with
@@ -262,9 +275,11 @@ Definition div := fun (n : Nat0) (divisor : Nat) .
   | + dividend => div.nat dividend divisor
   end.
 
+(* divide *)
 (* [Nat0 -> Nat -> Nat0] *)
 Definition divide := fun (n : Nat0) (divisor : Nat) . pi_1 (div n divisor).
 
+(* modulo *)
 (* [Nat0 -> Nat -> Nat0] *)
 Definition modulo := fun (n : Nat0) (divisor : Nat) . pi_2 (div n divisor).
 
@@ -282,13 +297,16 @@ Local Close Scope jw_product_scope.
  * reflexive with [Positive Nat.One], transitive by multiplying the witnesses,
  * antisymmetric since [Nat.One] is the only unit.
  *)
+(* Divides *)
 (* [Nat0 -> Nat0 -> Prop] *)
 Definition Divides := fun (d : Nat0) (n : Nat0) .
   forsome (k : Nat0), d * k = n.
 
+(* Even *)
 (* [Nat0 -> Prop] *)
 Definition Even := fun (n : Nat0) . Divides (+ (Nat.Successor Nat.One)) n.
 
+(* Odd *)
 (* [Nat0 -> Prop] *)
 Definition Odd := fun (n : Nat0) .
   forsome (k : Nat0), (+ Nat.One) + ((+ (Nat.Successor Nat.One)) * k) = n.
@@ -296,6 +314,7 @@ Definition Odd := fun (n : Nat0) .
 (* [divides d n] decides [Divides d n]: zero divides zero alone, and a
  * positive [d] divides [n] when it leaves no remainder.
  *)
+(* divides *)
 (* [Nat0 -> Nat0 -> Bool] *)
 Definition divides := fun (d : Nat0) (n : Nat0) .
   match d with
@@ -303,9 +322,11 @@ Definition divides := fun (d : Nat0) (n : Nat0) .
   | + p => equal_to (n %. p) 0
   end.
 
+(* is_even *)
 (* [Nat0 -> Bool] *)
 Definition is_even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
 
+(* is_odd *)
 (* [Nat0 -> Bool] *)
 Definition is_odd := fun (n : Nat0) . equal_to (n %. (Nat.Successor Nat.One)) (+ Nat.One).
 
@@ -313,6 +334,7 @@ Definition is_odd := fun (n : Nat0) . equal_to (n %. (Nat.Successor Nat.One)) (+
  * call strips a [Successor]. From [gcd] the second argument never exceeds the
  * fuel, so at fuel [One] it is [+ One], and [+ q] is the right answer there.
  *)
+(* gcd_with_fuel *)
 (* [Nat -> Nat0 -> Nat0 -> Nat0] *)
 Fixpoint gcd_with_fuel (fuel : Nat) (a : Nat0) (b : Nat0) : Nat0 :=
   match b with
@@ -325,6 +347,7 @@ Fixpoint gcd_with_fuel (fuel : Nat) (a : Nat0) (b : Nat0) : Nat0 :=
   end.
 
 (* Greatest Common Divisor, [b]'s own magnitude serving as the fuel. *)
+(* gcd *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition gcd := fun (a : Nat0) (b : Nat0) .
   match b with
@@ -333,18 +356,22 @@ Definition gcd := fun (a : Nat0) (b : Nat0) .
   end.
 
 (* [a] and [b] share no divisor but one. *)
+(* Coprime *)
 (* [Nat0 -> Nat0 -> Prop] *)
 Definition Coprime := fun (a : Nat0) (b : Nat0) . gcd a b = + Nat.One.
 
+(* coprime *)
 (* [Nat0 -> Nat0 -> Bool] *)
 Definition coprime := fun (a : Nat0) (b : Nat0) . equal_to (gcd a b) (+ Nat.One).
 
 (* [p] is above one and divisible by one and itself alone. *)
+(* Prime *)
 (* [Nat0 -> Prop] *)
 Definition Prime := fun (p : Nat0) .
   (+ Nat.One) < p /\ forall (d : Nat0), Divides d p -> d = + Nat.One \/ d = p.
 
 (* Trial division: whether one of the divisors [2] to [d + 1] divides [n]. *)
+(* trial *)
 (* [Nat0 -> Nat -> Bool] *)
 Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
   match d with
@@ -353,6 +380,7 @@ Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
   end.
 
 (* [d + 2] is prime when none of [2] to [d + 1] divides it. *)
+(* is_prime *)
 (* [Nat0 -> Bool] *)
 Definition is_prime := fun (n : Nat0) .
   match n with
@@ -363,10 +391,12 @@ Definition is_prime := fun (n : Nat0) .
   end.
 
 (* [n] has a divisor strictly between one and itself, which it names. *)
+(* Composite *)
 (* [Nat0 -> Prop] *)
 Definition Composite := fun (n : Nat0) .
   forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
 
+(* is_composite *)
 (* [Nat0 -> Bool] *)
 Definition is_composite := fun (n : Nat0) .
   match n with
@@ -380,6 +410,7 @@ Definition is_composite := fun (n : Nat0) .
  * before, so that [p] steps compute both where the recurrence written out
  * would branch twice at every step.
  *)
+(* fibonacci_pair *)
 (* [Nat -> Product Nat0 Nat0] *)
 Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
   match p with
@@ -390,6 +421,7 @@ Fixpoint fibonacci_pair (p : Nat) : Product Nat0 Nat0 :=
   end.
 
 (* The Fibonacci numbers, from [fibonacci 0 = 0] and [fibonacci 1 = 1]. *)
+(* fibonacci *)
 (* [Nat0 -> Nat0] *)
 Definition fibonacci := fun (n : Nat0) .
   match n with
@@ -4488,6 +4520,7 @@ Local Notation "0" := Zero (only parsing).
 Local Notation "+ p" := (Positive p)
   (at level 35, right associativity, only parsing).
 
+(* Fast.add *)
 (* [Fast -> Fast -> Fast] *)
 Definition add := fun (m : Fast) (n : Fast) .
   match m with
@@ -4499,6 +4532,7 @@ Definition add := fun (m : Fast) (n : Fast) .
       end
   end.
 
+(* Fast.mul *)
 (* [Fast -> Fast -> Fast] *)
 Definition mul := fun (m : Fast) (n : Fast) .
   match m with
@@ -4517,6 +4551,7 @@ Notation "m * n" := (mul m n) (only parsing)
 
 Local Open Scope jw_nat0_fast_scope.
 
+(* Fast.inc *)
 (* [Fast -> Fast] *)
 Definition inc := fun (n : Fast) .
   match n with
@@ -4528,6 +4563,7 @@ Notation "++ n" := (inc n) (only parsing)
   : jw_nat0_fast_scope.
 
 (* [n + 1] as a [Nat.Fast], which it always is. *)
+(* Fast.successor *)
 (* [Fast -> Nat.Fast] *)
 Definition successor := fun (n : Fast) .
   match n with
@@ -4535,6 +4571,7 @@ Definition successor := fun (n : Fast) .
   | + p => Nat.Fast.increment p
   end.
 
+(* Fast.power *)
 (* [Fast -> Fast -> Fast] *)
 Definition power := fun (m : Fast) (n : Fast) .
   match n with
@@ -4549,6 +4586,7 @@ Definition power := fun (m : Fast) (n : Fast) .
 Notation "m ^ n" := (power m n) (only parsing)
   : jw_nat0_fast_scope.
 
+(* Fast.LessThan *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThan := fun (m : Fast) (n : Fast) .
   forsome (k : Nat.Fast), m + (+ k) = n.
@@ -4556,6 +4594,7 @@ Definition LessThan := fun (m : Fast) (n : Fast) .
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_nat0_fast_scope.
 
+(* Fast.LessThanOrEqualTo *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -4572,6 +4611,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_nat0_fast_scope.
 
+(* Fast.compare *)
 (* [Fast -> Fast -> Comparison] *)
 Definition compare := fun (m : Fast) (n : Fast) .
   match m with
@@ -4609,6 +4649,7 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* [m - n], [None] when [n] is the greater, as [Nat0.sub] is. *)
+(* Fast.sub *)
 (* [Fast -> Fast -> Option Fast] *)
 Definition sub := fun (m : Fast) (n : Fast) .
   match m with
@@ -4630,6 +4671,7 @@ Definition sub := fun (m : Fast) (n : Fast) .
   end.
 
 (* [m - n], and [0] where [sub] has nothing. *)
+(* Fast.saturating_sub *)
 (* [Fast -> Fast -> Fast] *)
 Definition saturating_sub := fun (m : Fast) (n : Fast) .
   match sub m n with
@@ -4640,6 +4682,7 @@ Definition saturating_sub := fun (m : Fast) (n : Fast) .
 (* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
  * is [true].
  *)
+(* Fast.append_bit *)
 (* [Bool -> Fast -> Fast] *)
 Definition append_bit := fun (bit : Bool) (n : Fast) .
   match n with
@@ -4658,6 +4701,7 @@ Definition append_bit := fun (bit : Bool) (n : Fast) .
 (* Every number is [0] or a number with a bit appended, so a law holds of
  * every number once it holds of [0] and survives the appending.
  *)
+(* Fast.induction *)
 Definition induction
   : forall (P : Fast -> Prop),
       P 0 ->
@@ -4678,6 +4722,7 @@ Definition induction
       end.
 
 (* [n] with its lowest bit dropped. *)
+(* Fast.halve *)
 (* [Fast -> Fast] *)
 Definition halve := fun (n : Fast) .
   match n with
@@ -4693,6 +4738,7 @@ Local Open Scope jw_product_scope.
  * divisor [d] is taken away from the result when it fits, the quotient
  * gaining a 1 in that case and a 0 otherwise.
  *)
+(* Fast.bring_down *)
 (* [Bool -> Product Fast Fast -> Nat.Fast -> Product Fast Fast] *)
 Definition bring_down := fun (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) .
   match x with
@@ -4706,6 +4752,7 @@ Definition bring_down := fun (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast)
 (* Long division of [p] by [d], the bits of [p] brought down from the
  * leading one.
  *)
+(* Fast.div_positive *)
 (* [Nat.Fast -> Nat.Fast -> Product Fast Fast] *)
 Fixpoint div_positive (p : Nat.Fast) (d : Nat.Fast) : Product Fast Fast :=
   match p with
@@ -4717,6 +4764,7 @@ Fixpoint div_positive (p : Nat.Fast) (d : Nat.Fast) : Product Fast Fast :=
 (* The quotient and the remainder of [n] by [d]. The divisor is a [Nat.Fast], so
  * it is never zero.
  *)
+(* Fast.div *)
 (* [Fast -> Nat.Fast -> Product Fast Fast] *)
 Definition div := fun (n : Fast) (d : Nat.Fast) .
   match n with
@@ -4724,9 +4772,11 @@ Definition div := fun (n : Fast) (d : Nat.Fast) .
   | + p => div_positive p d
   end.
 
+(* Fast.divide *)
 (* [Fast -> Nat.Fast -> Fast] *)
 Definition divide := fun (n : Fast) (d : Nat.Fast) . pi_1 (div n d).
 
+(* Fast.modulo *)
 (* [Fast -> Nat.Fast -> Fast] *)
 Definition modulo := fun (n : Fast) (d : Nat.Fast) . pi_2 (div n d).
 
@@ -4738,6 +4788,7 @@ Notation "m %. n" := (modulo m n) (only parsing)
 Local Close Scope jw_product_scope.
 
 (* [d] divides [n] when some multiple of [d] is [n]. *)
+(* Fast.Divides *)
 (* [Fast -> Fast -> Prop] *)
 Definition Divides := fun (d : Fast) (n : Fast) .
   forsome (k : Fast), d * k = n.
@@ -4747,6 +4798,7 @@ Definition Divides := fun (d : Fast) (n : Fast) .
  * [fuel] the steps never run out: at [Nat.Fast.Unity], [b] is [0] or [1], and [1]
  * divides [a].
  *)
+(* Fast.gcd_with_fuel *)
 (* [Nat.Fast -> Fast -> Fast -> Fast] *)
 Fixpoint gcd_with_fuel (fuel : Nat.Fast) (a : Fast) (b : Fast) : Fast :=
   match b with
@@ -4763,6 +4815,7 @@ Fixpoint gcd_with_fuel (fuel : Nat.Fast) (a : Fast) (b : Fast) : Fast :=
   end.
 
 (* The greatest common divisor, [b] itself serving as the fuel. *)
+(* Fast.gcd *)
 (* [Fast -> Fast -> Fast] *)
 Definition gcd := fun (a : Fast) (b : Fast) .
   match b with
@@ -4773,6 +4826,7 @@ Definition gcd := fun (a : Fast) (b : Fast) .
 (* Bit by bit from the least significant end, a number reading as 0s past
  * its leading 1; the bits of the result may all be 0.
  *)
+(* Fast.and_positive *)
 (* [Nat.Fast -> Nat.Fast -> Fast] *)
 Fixpoint and_positive (p : Nat.Fast) (q : Nat.Fast) : Fast :=
   match p, q with
@@ -4787,6 +4841,7 @@ Fixpoint and_positive (p : Nat.Fast) (q : Nat.Fast) : Fast :=
   | (p' :: 1)%nat_fast, (q' :: 1)%nat_fast => append_bit true (and_positive p' q')
   end.
 
+(* Fast.and *)
 (* [Fast -> Fast -> Fast] *)
 Definition and := fun (m : Fast) (n : Fast) .
   match m with
@@ -4802,6 +4857,7 @@ Notation "m && n" := (and m n) (only parsing)
   : jw_nat0_fast_scope.
 
 (* As [and_positive], each bit the disjunction of the two. *)
+(* Fast.or_positive *)
 (* [Nat.Fast -> Nat.Fast -> Fast] *)
 Fixpoint or_positive (p : Nat.Fast) (q : Nat.Fast) : Fast :=
   match p, q with
@@ -4816,6 +4872,7 @@ Fixpoint or_positive (p : Nat.Fast) (q : Nat.Fast) : Fast :=
   | (p' :: 1)%nat_fast, (q' :: 1)%nat_fast => append_bit true (or_positive p' q')
   end.
 
+(* Fast.or *)
 (* [Fast -> Fast -> Fast] *)
 Definition or := fun (m : Fast) (n : Fast) .
   match m with
@@ -4831,6 +4888,7 @@ Notation "m || n" := (or m n) (only parsing)
   : jw_nat0_fast_scope.
 
 (* As [and_positive], each bit the exclusive disjunction of the two. *)
+(* Fast.xor_positive *)
 (* [Nat.Fast -> Nat.Fast -> Fast] *)
 Fixpoint xor_positive (p : Nat.Fast) (q : Nat.Fast) : Fast :=
   match p, q with
@@ -4845,6 +4903,7 @@ Fixpoint xor_positive (p : Nat.Fast) (q : Nat.Fast) : Fast :=
   | (p' :: 1)%nat_fast, (q' :: 1)%nat_fast => append_bit false (xor_positive p' q')
   end.
 
+(* Fast.xor *)
 (* [Fast -> Fast -> Fast] *)
 Definition xor := fun (m : Fast) (n : Fast) .
   match m with
@@ -4859,6 +4918,7 @@ Definition xor := fun (m : Fast) (n : Fast) .
 Notation "m ^^ n" := (xor m n) (only parsing)
   : jw_nat0_fast_scope.
 
+(* Fast.shift_left_nat *)
 (* [Fast -> Nat -> Fast] *)
 Fixpoint shift_left_nat (n : Fast) (k : Nat) : Fast :=
   match k with
@@ -4867,6 +4927,7 @@ Fixpoint shift_left_nat (n : Fast) (k : Nat) : Fast :=
   end.
 
 (* [n] with [k] 0s appended, [n * 2 ^ k]. *)
+(* Fast.shift_left *)
 (* [Fast -> Nat0 -> Fast] *)
 Definition shift_left := fun (n : Fast) (k : Nat0) .
   match k with
@@ -4874,6 +4935,7 @@ Definition shift_left := fun (n : Fast) (k : Nat0) .
   | Nat0.Positive k' => shift_left_nat n k'
   end.
 
+(* Fast.shift_right_nat *)
 (* [Fast -> Nat -> Fast] *)
 Fixpoint shift_right_nat (n : Fast) (k : Nat) : Fast :=
   match k with
@@ -4882,6 +4944,7 @@ Fixpoint shift_right_nat (n : Fast) (k : Nat) : Fast :=
   end.
 
 (* [n] with its [k] lowest bits dropped. *)
+(* Fast.shift_right *)
 (* [Fast -> Nat0 -> Fast] *)
 Definition shift_right := fun (n : Fast) (k : Nat0) .
   match k with
@@ -4890,6 +4953,7 @@ Definition shift_right := fun (n : Fast) (k : Nat0) .
   end.
 
 (* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
+(* Fast.test_bit *)
 (* [Fast -> Nat0 -> Bool] *)
 Definition test_bit := fun (n : Fast) (i : Nat0) .
   match shift_right n i with
@@ -4899,13 +4963,13 @@ Definition test_bit := fun (n : Fast) (i : Nat0) .
   | + (_ :: 1)%nat_fast => true
   end.
 
-Module convert. (* convert *)
+Module convert. (* Fast.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Fast.convert.into *)
 
-Module nat. (* convert.into.nat *)
+Module nat. (* Fast.convert.into.nat *)
 
-(* convert.into.nat.fast *)
+(* Fast.convert.into.nat.fast *)
 (* [Fast -> Option Nat.Fast] *)
 Definition fast := fun (n : Fast) .
   match n with
@@ -4913,8 +4977,9 @@ Definition fast := fun (n : Fast) .
   | + p => Some p
   end.
 
-End nat. (* convert.into.nat *)
+End nat. (* Fast.convert.into.nat *)
 
+(* Fast.convert.into.numeral *)
 (* [Fast -> Literal.Unsigned] *)
 Definition numeral := fun (n : Fast) .
   match n with
@@ -4923,6 +4988,7 @@ Definition numeral := fun (n : Fast) .
   end.
 
 (* [n] in decimal digits, the most significant first. *)
+(* Fast.convert.into.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
 Definition dec := fun (n : Fast) .
   match n with
@@ -4930,6 +4996,7 @@ Definition dec := fun (n : Fast) .
   | + p => Nat.Fast.convert.into.dec p
   end.
 
+(* Fast.convert.into.dec_numeral *)
 (* [Fast -> Literal.Unsigned] *)
 Definition dec_numeral := fun (n : Fast) .
   Literal.Unsigned.DEC (convert.into.dec n).
@@ -4938,6 +5005,7 @@ Definition dec_numeral := fun (n : Fast) .
  * go through [Nat], which is unary, so they are for proofs, not for
  * computing.
  *)
+(* Fast.convert.into.nat0 *)
 (* [Fast -> Nat0] *)
 Definition nat0 := fun (n : Fast) .
   match n with
@@ -4945,13 +5013,14 @@ Definition nat0 := fun (n : Fast) .
   | + p => Nat0.Positive (Nat.Fast.convert.into.nat p)
   end.
 
-End into. (* convert.into *)
+End into. (* Fast.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Fast.convert.from *)
 
 (* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor
  * 1.
  *)
+(* Fast.convert.from.digits *)
 (* [Fast -> Literal.DEC.Unsigned -> Option Fast] *)
 Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned)
   : Option Fast :=
@@ -4963,6 +5032,7 @@ Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned)
   end.
 
 (* The number a literal's digits spell in binary. *)
+(* Fast.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Fast] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -4975,6 +5045,7 @@ Definition numeral := fun (u : Literal.Unsigned) .
  * [convert.from.dec 0 (One (Two (Three End)))] is [1111011], the
  * decimal 123.
  *)
+(* Fast.convert.from.dec *)
 (* [Fast -> Literal.DEC.Unsigned -> Fast] *)
 Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
   match d with
@@ -5000,6 +5071,7 @@ Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
 (* [n] with the hexadecimal digits [h] appended, the most significant first,
  * each step [n * 10000 + h] in binary digits.
  *)
+(* Fast.convert.from.hex *)
 (* [Fast -> Literal.HEX.Unsigned -> Fast] *)
 Fixpoint hex (n : Fast) (h : Literal.HEX.Unsigned) : Fast :=
   match h with
@@ -5039,6 +5111,7 @@ Fixpoint hex (n : Fast) (h : Literal.HEX.Unsigned) : Fast :=
   end.
 
 (* The number a literal's digits spell in decimal. *)
+(* Fast.convert.from.dec_numeral *)
 (* [Literal.Unsigned -> Option Fast] *)
 Definition dec_numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -5046,6 +5119,7 @@ Definition dec_numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX _ => None
   end.
 
+(* Fast.convert.from.nat0 *)
 (* [Nat0 -> Fast] *)
 Definition nat0 := fun (n : Nat0) .
   match n with
@@ -5053,13 +5127,13 @@ Definition nat0 := fun (n : Nat0) .
   | Nat0.Positive p => + Nat.Fast.convert.from.nat p
   end.
 
-End from. (* convert.from *)
+End from. (* Fast.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Fast.convert *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Fast.conversion *)
 
-(* conversion.successor *)
+(* Fast.conversion.successor *)
 Theorem successor
   : forall (n : Fast),
       convert.into.nat0 (++ n) = Nat0.inc (convert.into.nat0 n).
@@ -5076,7 +5150,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.retraction *)
+(* Fast.conversion.retraction *)
 Theorem retraction
   : forall (n : Nat0), convert.into.nat0 (convert.from.nat0 n) = n.
 Proof.
@@ -5091,7 +5165,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.section *)
+(* Fast.conversion.section *)
 Theorem section
   : forall (n : Fast), convert.from.nat0 (convert.into.nat0 n) = n.
 Proof.
@@ -5106,7 +5180,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.addition *)
+(* Fast.conversion.addition *)
 Theorem addition
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m + n)
@@ -5130,7 +5204,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.multiplication *)
+(* Fast.conversion.multiplication *)
 Theorem multiplication
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m * n)
@@ -5153,7 +5227,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.exponentiation *)
+(* Fast.conversion.exponentiation *)
 Theorem exponentiation
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (m ^ n)
@@ -5176,7 +5250,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.comparison *)
+(* Fast.conversion.comparison *)
 Theorem comparison
   : forall (m : Fast) (n : Fast),
       compare m n = Nat0.compare (convert.into.nat0 m) (convert.into.nat0 n).
@@ -5197,7 +5271,7 @@ Proof.
     ipso (Nat.Fast.conversion.comparison &p &q).
 Qed.
 
-(* conversion.subtraction *)
+(* Fast.conversion.subtraction *)
 Theorem subtraction
   : forall (m : Fast) (n : Fast),
       Option.map convert.into.nat0 (sub m n)
@@ -5313,9 +5387,9 @@ Proof.
       quod idem est.
 Qed.
 
-Module subtraction. (* conversion.subtraction *)
+Module subtraction. (* Fast.conversion.subtraction *)
 
-(* conversion.subtraction.saturating *)
+(* Fast.conversion.subtraction.saturating *)
 Theorem saturating
   : forall (m : Fast) (n : Fast),
       convert.into.nat0 (saturating_sub m n)
@@ -5363,9 +5437,9 @@ Proof.
       quod idem est.
 Qed.
 
-End subtraction. (* conversion.subtraction *)
+End subtraction. (* Fast.conversion.subtraction *)
 
-(* conversion.injectivity *)
+(* Fast.conversion.injectivity *)
 Theorem injectivity
   : forall {m : Fast} {n : Fast},
       convert.into.nat0 m = convert.into.nat0 n -> m = n.
@@ -5376,7 +5450,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.order *)
+(* Fast.conversion.order *)
 Theorem order
   : forall (m : Fast) (n : Fast),
       LessThan m n <-> Nat0.LessThan (convert.into.nat0 m) (convert.into.nat0 n).
@@ -5409,7 +5483,7 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-(* conversion.appending *)
+(* Fast.conversion.appending *)
 Theorem appending
   : forall (bit : Bool) (n : Fast),
       convert.into.nat0 (append_bit bit n)
@@ -5439,7 +5513,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* conversion.halving *)
+(* Fast.conversion.halving *)
 Theorem halving
   : forall (n : Fast),
       convert.into.nat0 (halve n) = (convert.into.nat0 n /. Nat.Successor Nat.One)%n0.
@@ -5509,9 +5583,9 @@ Proof.
       ipso &quotient.
 Qed.
 
-Module left. (* conversion.left *)
+Module left. (* Fast.conversion.left *)
 
-(* conversion.left.shift *)
+(* Fast.conversion.left.shift *)
 Theorem shift
   : forall (n : Fast) (k : Nat0),
       convert.into.nat0 (shift_left n k)
@@ -5564,11 +5638,11 @@ Proof.
         quod idem est.
 Qed.
 
-End left. (* conversion.left *)
+End left. (* Fast.conversion.left *)
 
-Module right. (* conversion.right *)
+Module right. (* Fast.conversion.right *)
 
-(* conversion.right.shift *)
+(* Fast.conversion.right.shift *)
 Theorem shift
   : forall (n : Fast) (k : Nat),
       convert.into.nat0 (shift_right n k)
@@ -5600,13 +5674,13 @@ Proof.
       (convert.into.nat0 &n) (Nat.Successor Nat.One) (Nat.Successor Nat.One ^ &k')%n).
 Qed.
 
-End right. (* conversion.right *)
+End right. (* Fast.conversion.right *)
 
 Local Open Scope jw_product_scope.
 
-Module division. (* conversion.division *)
+Module division. (* Fast.conversion.division *)
 
-(* conversion.division.step *)
+(* Fast.conversion.division.step *)
 Lemma step
   : forall (bit : Bool) (x : Product Fast Fast) (d : Nat.Fast) (n : Fast),
       ((convert.into.nat0 (pi_1 x) * Nat.Fast.convert.into.nat d) + convert.into.nat0 (pi_2 x)
@@ -5779,7 +5853,7 @@ Proof.
         (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r') (Nat.Fast.convert.into.nat &d) &bound).
 Qed.
 
-(* conversion.division.specification *)
+(* Fast.conversion.division.specification *)
 Lemma specification
   : forall (n : Fast) (d : Nat.Fast),
       ((convert.into.nat0 (n /. d)%nat0_fast * Nat.Fast.convert.into.nat d)
@@ -5853,11 +5927,11 @@ Proof.
       ipso (conversion.division.step true (div_positive &p' &d) &d (+ &p') &IH).
 Qed.
 
-End division. (* conversion.division *)
+End division. (* Fast.conversion.division *)
 
 Local Close Scope jw_product_scope.
 
-(* conversion.division *)
+(* Fast.conversion.division *)
 Theorem division
   : forall (n : Fast) (d : Nat.Fast),
       convert.into.nat0 (n /. d) = (convert.into.nat0 n /. Nat.Fast.convert.into.nat d)%n0.
@@ -5871,7 +5945,7 @@ Proof.
   ipso &quotient.
 Qed.
 
-(* conversion.modulo *)
+(* Fast.conversion.modulo *)
 Theorem modulo
   : forall (n : Fast) (d : Nat.Fast),
       convert.into.nat0 (n %. d) = (convert.into.nat0 n %. Nat.Fast.convert.into.nat d)%n0.
@@ -5885,7 +5959,7 @@ Proof.
   ipso &remainder.
 Qed.
 
-(* conversion.divisibility *)
+(* Fast.conversion.divisibility *)
 Theorem divisibility
   : forall (d : Fast) (n : Fast),
       Divides d n <-> Nat0.Divides (convert.into.nat0 d) (convert.into.nat0 n).
@@ -5915,9 +5989,9 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-Module gcd. (* conversion.gcd *)
+Module gcd. (* Fast.conversion.gcd *)
 
-(* conversion.gcd.sufficiency *)
+(* Fast.conversion.gcd.sufficiency *)
 Lemma sufficiency
   : forall (fuel : Nat.Fast) (a : Fast) (b : Fast),
       (convert.into.nat0 b <= Nat.Fast.convert.into.nat fuel)%n0 ->
@@ -6206,9 +6280,9 @@ Proof.
     ipso (&odd &f &IH).
 Qed.
 
-End gcd. (* conversion.gcd *)
+End gcd. (* Fast.conversion.gcd *)
 
-(* conversion.gcd *)
+(* Fast.conversion.gcd *)
 Theorem gcd
   : forall (a : Fast) (b : Fast),
       convert.into.nat0 (gcd a b) = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
@@ -6243,11 +6317,11 @@ Proof.
     ipso (conversion.gcd.sufficiency &q &a (+ &q) &enough).
 Qed.
 
-End conversion. (* conversion *)
+End conversion. (* Fast.conversion *)
 
-Module successor. (* successor *)
+Module successor. (* Fast.successor *)
 
-(* successor.specification *)
+(* Fast.successor.specification *)
 Theorem specification : forall (n : Fast), (+ (successor n)) = n + (+ Nat.Fast.Unity).
 Proof.
   intro n.
@@ -6268,11 +6342,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-End successor. (* successor *)
+End successor. (* Fast.successor *)
 
-Module addition. (* addition *)
+Module addition. (* Fast.addition *)
 
-(* addition.associativity *)
+(* Fast.addition.associativity *)
 Theorem associativity
   : forall (l : Fast) (m : Fast) (n : Fast),
       (l + m) + n = l + (m + n).
@@ -6288,7 +6362,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.commutativity *)
+(* Fast.addition.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m + n = n + m.
 Proof.
@@ -6301,7 +6375,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* addition.identity *)
+(* Fast.addition.identity *)
 Theorem identity
   : forall (n : Fast), (0 + n = n) /\ (n + 0 = n).
 Proof.
@@ -6314,7 +6388,7 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* addition.cancellativity *)
+(* Fast.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Fast) (n : Fast) (k : Fast),
     (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
@@ -6336,7 +6410,7 @@ Proof.
     ipso (conversion.injectivity (&r &f)).
 Qed.
 
-(* addition.conicality *)
+(* Fast.addition.conicality *)
 Theorem conicality
   : forall (m : Fast) (n : Fast), m + n = 0 -> m = 0 /\ n = 0.
 Proof.
@@ -6356,11 +6430,11 @@ Proof.
     ex e quodlibet.
 Qed.
 
-Module right. (* addition.right *)
+Module right. (* Fast.addition.right *)
 
-Module order. (* addition.right.order *)
+Module order. (* Fast.addition.right.order *)
 
-(* addition.right.order.extensivity *)
+(* Fast.addition.right.order.extensivity *)
 Theorem extensivity : forall (m : Fast) (n : Fast), n <= m + n.
 Proof.
   intros m n.
@@ -6372,18 +6446,18 @@ Proof.
   - ipso (disjoin _, (modus aequans (conversion.order &n (&m + &n)), &smaller)).
 Qed.
 
-End order. (* addition.right.order *)
+End order. (* Fast.addition.right.order *)
 
-End right. (* addition.right *)
+End right. (* Fast.addition.right *)
 
-Module order. (* addition.order *)
+Module order. (* Fast.addition.order *)
 
-Module strict. (* addition.order.strict *)
+Module strict. (* Fast.addition.order.strict *)
 
 (* A sum grows strictly when one term grows strictly and the other does not
  * shrink.
  *)
-(* addition.order.strict.monotonicity *)
+(* Fast.addition.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (a : Fast) (b : Fast) (c : Fast) (d : Fast),
       a <= c -> b < d -> a + b < c + d.
@@ -6420,9 +6494,9 @@ Proof.
   ipso (modus aequans (conversion.order (&a + &b) (&c + &d)), &both).
 Qed.
 
-End strict. (* addition.order.strict *)
+End strict. (* Fast.addition.order.strict *)
 
-(* addition.order.monotonicity *)
+(* Fast.addition.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Fast) (m : Fast) (n : Fast), m <= n -> k + m <= k + n.
 Proof.
@@ -6437,7 +6511,7 @@ Proof.
   - ipso (disjoin _, (addition.order.strict.monotonicity &k &m &k &n &reflexive &smaller)).
 Qed.
 
-(* addition.order.cancellation *)
+(* Fast.addition.order.cancellation *)
 Theorem cancellation
   : forall (k : Fast) (m : Fast) (n : Fast), k + m <= k + n -> m <= n.
 Proof.
@@ -6461,7 +6535,7 @@ Qed.
 (* Every case but two equations is [strict.monotonicity], the strict step put
  * on the right by [commutativity] where it is the left one.
  *)
-(* addition.order.accumulation *)
+(* Fast.addition.order.accumulation *)
 Theorem accumulation
   : forall (a : Fast) (b : Fast) (c : Fast) (d : Fast), a <= c -> b <= d -> a + b <= c + d.
 Proof.
@@ -6477,13 +6551,13 @@ Proof.
   - ipso (disjoin _, (addition.order.strict.monotonicity &a &b &c &d &hac &smaller)).
 Qed.
 
-End order. (* addition.order *)
+End order. (* Fast.addition.order *)
 
-End addition. (* addition *)
+End addition. (* Fast.addition *)
 
-Module multiplication. (* multiplication *)
+Module multiplication. (* Fast.multiplication *)
 
-(* multiplication.associativity *)
+(* Fast.multiplication.associativity *)
 Theorem associativity
   : forall (l : Fast) (m : Fast) (n : Fast),
       (l * m) * n = l * (m * n).
@@ -6500,7 +6574,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* multiplication.commutativity *)
+(* Fast.multiplication.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m * n = n * m.
 Proof.
@@ -6514,7 +6588,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* multiplication.identity *)
+(* Fast.multiplication.identity *)
 Theorem identity
   : forall (n : Fast), ((+ Nat.Fast.Unity) * n = n) /\ (n * (+ Nat.Fast.Unity) = n).
 Proof.
@@ -6535,7 +6609,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* multiplication.annihilation *)
+(* Fast.multiplication.annihilation *)
 Theorem annihilation
   : forall (n : Fast), (0 * n = 0) /\ (n * 0 = 0).
 Proof.
@@ -6548,7 +6622,7 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* multiplication.integrality *)
+(* Fast.multiplication.integrality *)
 Theorem integrality
   : forall (m : Fast) (n : Fast), m * n = 0 -> m = 0 \/ n = 0.
 Proof.
@@ -6565,11 +6639,11 @@ Proof.
       ex e quodlibet.
 Qed.
 
-Module distributivity. (* multiplication.distributivity *)
+Module distributivity. (* Fast.multiplication.distributivity *)
 
-Module over. (* multiplication.distributivity.over *)
+Module over. (* Fast.multiplication.distributivity.over *)
 
-(* multiplication.distributivity.over.addition *)
+(* Fast.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast) (z : Fast),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -6599,20 +6673,20 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-End over. (* multiplication.distributivity.over *)
+End over. (* Fast.multiplication.distributivity.over *)
 
-End distributivity. (* multiplication.distributivity *)
+End distributivity. (* Fast.multiplication.distributivity *)
 
-Module left. (* multiplication.left *)
+Module left. (* Fast.multiplication.left *)
 
-Module order. (* multiplication.left.order *)
+Module order. (* Fast.multiplication.left.order *)
 
-Module strict. (* multiplication.left.order.strict *)
+Module strict. (* Fast.multiplication.left.order.strict *)
 
 (* [m + d = n] gives [k * n = k * m + k * d], and [k * d] is positive when [k]
  * and [d] are.
  *)
-(* multiplication.left.order.strict.monotonicity *)
+(* Fast.multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (k : Fast) (m : Fast) (n : Fast), 0 < k -> m < n -> k * m < k * n.
 Proof.
@@ -6630,12 +6704,12 @@ Proof.
     ipso (refl ((+ &c) * &m + (+ (&c * &d)%nat_fast))).
 Qed.
 
-End strict. (* multiplication.left.order.strict *)
+End strict. (* Fast.multiplication.left.order.strict *)
 
 (* For [k = 0] both sides are [0]; for a positive [k] the strict law gives the
  * [<] case.
  *)
-(* multiplication.left.order.monotonicity *)
+(* Fast.multiplication.left.order.monotonicity *)
 Theorem monotonicity
   : forall (k : Fast) (m : Fast) (n : Fast), m <= n -> k * m <= k * n.
 Proof.
@@ -6658,17 +6732,17 @@ Proof.
               (multiplication.left.order.strict.monotonicity (+ &c) &m &n &positive &smaller)).
 Qed.
 
-End order. (* multiplication.left.order *)
+End order. (* Fast.multiplication.left.order *)
 
-End left. (* multiplication.left *)
+End left. (* Fast.multiplication.left *)
 
-End multiplication. (* multiplication *)
+End multiplication. (* Fast.multiplication *)
 
-Module order. (* order *)
+Module order. (* Fast.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* Fast.order.strict *)
 
-(* order.strict.irreflexivity *)
+(* Fast.order.strict.irreflexivity *)
 Theorem irreflexivity : forall (n : Fast), ~ (n < n).
 Proof.
   intros n h.
@@ -6676,7 +6750,7 @@ Proof.
           (modus aequans (conversion.order &n &n), &h)).
 Qed.
 
-(* order.strict.transitivity *)
+(* Fast.order.strict.transitivity *)
 Theorem transitivity
   : forall {l : Fast} {m : Fast} {n : Fast},
       l < m -> m < n -> l < n.
@@ -6688,7 +6762,7 @@ Proof.
   ipso (modus aequans (conversion.order &l &n), &k).
 Qed.
 
-(* order.strict.wellfoundedness *)
+(* Fast.order.strict.wellfoundedness *)
 Theorem wellfoundedness : forall (n : Fast), Accessible (<) n.
 Proof.
   intro n.
@@ -6706,12 +6780,12 @@ Proof.
             {| WF.accessibility := Nat0.order.strict.wellfoundedness |}) &n)).
 Defined.
 
-End strict. (* order.strict *)
+End strict. (* Fast.order.strict *)
 
 (* Read in [Nat0], where [m < n] gives [m + k = n] for a [k] that is [1] or
  * a successor: [1] gives [m + 1 = n], a successor [m + 1 < n].
  *)
-(* order.succession *)
+(* Fast.order.succession *)
 Theorem succession
   : forall (m : Fast) (n : Fast), m < n -> m + (+ Nat.Fast.Unity) <= n.
 Proof.
@@ -6754,7 +6828,7 @@ Qed.
 (* Below 1 there is only 0: [n + 1 <= 1] by [succession], and [n + 1 < 1]
  * contradicts [1 <= n + 1].
  *)
-(* order.discreteness *)
+(* Fast.order.discreteness *)
 Theorem discreteness : forall (n : Fast), n < (+ Nat.Fast.Unity) -> n = 0.
 Proof.
   intros n h.
@@ -6770,7 +6844,7 @@ Proof.
         quodlibet.
 Qed.
 
-(* order.minimum *)
+(* Fast.order.minimum *)
 Theorem minimum : forall (n : Fast), 0 <= n.
 Proof.
   intro n.
@@ -6785,12 +6859,12 @@ Proof.
     ipso (disjoin _, &facto).
 Qed.
 
-Module positional. (* order.positional *)
+Module positional. (* Fast.order.positional *)
 
 (* [k * q + r] is below [k * q + k], which is [k * (q + 1)], and [q + 1] is at
  * most [b].
  *)
-(* order.positional.boundedness *)
+(* Fast.order.positional.boundedness *)
 Theorem boundedness
   : forall (k : Fast) (q : Fast) (b : Fast) (r : Fast), q < b -> r < k -> k * q + r < k * b.
 Proof.
@@ -6813,7 +6887,7 @@ Qed.
 (* By [boundedness] the smaller number is below [k * q2], which is at most
  * the larger whatever its rest.
  *)
-(* order.positional.monotonicity *)
+(* Fast.order.positional.monotonicity *)
 Theorem monotonicity
   : forall (k : Fast) (q1 : Fast) (r1 : Fast) (q2 : Fast) (r2 : Fast),
       q1 < q2 -> r1 < k -> k * q1 + r1 < k * q2 + r2.
@@ -6828,13 +6902,13 @@ Proof.
   - ipso (order.strict.transitivity &below &larger).
 Qed.
 
-End positional. (* order.positional *)
+End positional. (* Fast.order.positional *)
 
-End order. (* order *)
+End order. (* Fast.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Fast.comparison *)
 
-(* comparison.specification *)
+(* Fast.comparison.specification *)
 Theorem specification
   : forall (m : Fast) (n : Fast),
       (compare m n = Comparison.Less <-> m < n) /\ (compare m n = Comparison.Equal <-> m = n).
@@ -6863,7 +6937,7 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.nat0, &e)).
 Qed.
 
-(* comparison.antisymmetry *)
+(* Fast.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (m : Fast) (n : Fast),
       compare m n = Comparison.transpose (compare n m).
@@ -6873,13 +6947,13 @@ Proof.
   ipso (Nat0.comparison.antisymmetry (convert.into.nat0 &m) (convert.into.nat0 &n)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Fast.comparison *)
 
-Module subtraction. (* subtraction *)
+Module subtraction. (* Fast.subtraction *)
 
-Module saturating. (* subtraction.saturating *)
+Module saturating. (* Fast.subtraction.saturating *)
 
-(* subtraction.saturating.specification *)
+(* Fast.subtraction.saturating.specification *)
 Theorem specification : forall {m : Fast} {n : Fast}, n <= m -> n + saturating_sub m n = m.
 Proof.
   intros m n h.
@@ -6901,9 +6975,9 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module inversion. (* subtraction.saturating.inversion *)
+Module inversion. (* Fast.subtraction.saturating.inversion *)
 
-(* subtraction.saturating.inversion.addition *)
+(* Fast.subtraction.saturating.inversion.addition *)
 Theorem addition : forall (m : Fast) (n : Fast), saturating_sub (m + n) n = m.
 Proof.
   intros m n.
@@ -6915,11 +6989,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-End inversion. (* subtraction.saturating.inversion *)
+End inversion. (* Fast.subtraction.saturating.inversion *)
 
-End saturating. (* subtraction.saturating *)
+End saturating. (* Fast.subtraction.saturating *)
 
-End subtraction. (* subtraction *)
+End subtraction. (* Fast.subtraction *)
 
 Instance Nat0_Fast_ordered
   : Ordered compare (<) :=
@@ -6927,9 +7001,9 @@ Instance Nat0_Fast_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry  := comparison.antisymmetry |}.
 
-Module maximum. (* maximum *)
+Module maximum. (* Fast.maximum *)
 
-(* maximum.identity *)
+(* Fast.maximum.identity *)
 Theorem identity
   : forall (n : Fast), (max 0 n = n) /\ (max n 0 = n).
 Proof.
@@ -6942,13 +7016,13 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-End maximum. (* maximum *)
+End maximum. (* Fast.maximum *)
 
-Module division. (* division *)
+Module division. (* Fast.division *)
 
-Module quotient. (* division.quotient *)
+Module quotient. (* Fast.division.quotient *)
 
-(* division.quotient.boundedness *)
+(* Fast.division.quotient.boundedness *)
 Theorem boundedness : forall (n : Fast) (d : Nat.Fast), (n /. d) <= n.
 Proof.
   intros n d.
@@ -6960,9 +7034,9 @@ Proof.
   - ipso (disjoin _, (modus aequans (conversion.order (&n /. &d) &n), &below)).
 Qed.
 
-Module strict. (* division.quotient.strict *)
+Module strict. (* Fast.division.quotient.strict *)
 
-(* division.quotient.strict.boundedness *)
+(* Fast.division.quotient.strict.boundedness *)
 Theorem boundedness
   : forall (p : Nat.Fast) (d : Nat.Fast), ~ (d = Nat.Fast.Unity) -> ((+ p) /. d) < + p.
 Proof.
@@ -7036,11 +7110,11 @@ Proof.
   ipso (modus aequans (conversion.order ((+ &p) /. &d) (+ &p)), &s).
 Qed.
 
-End strict. (* division.quotient.strict *)
+End strict. (* Fast.division.quotient.strict *)
 
-End quotient. (* division.quotient *)
+End quotient. (* Fast.division.quotient *)
 
-(* division.specification *)
+(* Fast.division.specification *)
 Theorem specification
   : forall (n : Fast) (d : Nat.Fast),
       (((n /. d) * (+ d)) + (n %. d) = n) /\ (n %. d) < + d.
@@ -7068,7 +7142,7 @@ Proof.
     ipso (modus aequans (conversion.order (&n %. &d) (+ &d)), &below).
 Qed.
 
-(* division.uniqueness *)
+(* Fast.division.uniqueness *)
 Theorem uniqueness
   : forall (n : Fast) (d : Nat.Fast) (m : Fast) (r : Fast),
       ((m * (+ d)) + r = n /\ r < (+ d)) -> ((n /. d) = m) /\ ((n %. d) = r).
@@ -7101,7 +7175,7 @@ Qed.
 (* [n] is [q] whole [d]s and less than one more, so a multiple of [d] fits
  * in [n] exactly when its factor is at most [q].
  *)
-(* division.characterization *)
+(* Fast.division.characterization *)
 Theorem characterization
   : forall (m : Fast) (n : Fast) (d : Nat.Fast), m * (+ d) <= n <-> m <= n /. d.
 Proof.
@@ -7179,7 +7253,7 @@ Qed.
 (* Adding the divisor adds one to the quotient: [((n /. d) + 1) * d] plus
  * the old remainder is [n + d], and [division.uniqueness] takes it from there.
  *)
-(* division.translation *)
+(* Fast.division.translation *)
 Theorem translation
   : forall (n : Fast) (d : Nat.Fast), (n + (+ d)) /. d = (n /. d) + (+ Nat.Fast.Unity).
 Proof.
@@ -7206,10 +7280,10 @@ Proof.
   ipso &quotient.
 Qed.
 
-Module succession. (* division.succession *)
+Module succession. (* Fast.division.succession *)
 
 (* Below the divisor, one more is one more remainder. *)
-(* division.succession.interior *)
+(* Fast.division.succession.interior *)
 Theorem interior
   : forall (n : Fast) (d : Nat.Fast),
       (n %. d) + (+ Nat.Fast.Unity) < + d
@@ -7234,7 +7308,7 @@ Qed.
 (* Reaching the divisor carries one into the quotient and leaves no
  * remainder.
  *)
-(* division.succession.carry *)
+(* Fast.division.succession.carry *)
 Theorem carry
   : forall (n : Fast) (d : Nat.Fast),
       (n %. d) + (+ Nat.Fast.Unity) = + d
@@ -7274,13 +7348,13 @@ Proof.
           (conjoin &sum, &positive)).
 Qed.
 
-End succession. (* division.succession *)
+End succession. (* Fast.division.succession *)
 
-End division. (* division *)
+End division. (* Fast.division *)
 
-Module modulo. (* modulo *)
+Module modulo. (* Fast.modulo *)
 
-(* modulo.identity *)
+(* Fast.modulo.identity *)
 Theorem identity : forall (n : Fast) (d : Nat.Fast), n < + d -> n %. d = n.
 Proof.
   intros n d h.
@@ -7293,11 +7367,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module sum. (* modulo.sum *)
+Module sum. (* Fast.modulo.sum *)
 
-Module left. (* modulo.sum.left *)
+Module left. (* Fast.modulo.sum.left *)
 
-(* modulo.sum.left.absorption *)
+(* Fast.modulo.sum.left.absorption *)
 Theorem absorption
   : forall (a : Fast) (b : Fast) (d : Nat.Fast),
       ((a %. d) + b) %. d = (a + b) %. d.
@@ -7317,11 +7391,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-End left. (* modulo.sum.left *)
+End left. (* Fast.modulo.sum.left *)
 
-Module right. (* modulo.sum.right *)
+Module right. (* Fast.modulo.sum.right *)
 
-(* modulo.sum.right.absorption *)
+(* Fast.modulo.sum.right.absorption *)
 Theorem absorption
   : forall (a : Fast) (b : Fast) (d : Nat.Fast),
       (a + (b %. d)) %. d = (a + b) %. d.
@@ -7335,7 +7409,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* modulo.sum.right.invariance *)
+(* Fast.modulo.sum.right.invariance *)
 Theorem invariance
   : forall (a : Fast) (b : Fast) (d : Nat.Fast),
       b %. d = 0 -> (a + b) %. d = a %. d.
@@ -7347,15 +7421,15 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* modulo.sum.right *)
+End right. (* Fast.modulo.sum.right *)
 
-End sum. (* modulo.sum *)
+End sum. (* Fast.modulo.sum *)
 
-Module product. (* modulo.product *)
+Module product. (* Fast.modulo.product *)
 
-Module left. (* modulo.product.left *)
+Module left. (* Fast.modulo.product.left *)
 
-(* modulo.product.left.absorption *)
+(* Fast.modulo.product.left.absorption *)
 Theorem absorption
   : forall (a : Fast) (b : Fast) (d : Nat.Fast),
       ((a %. d) * b) %. d = (a * b) %. d.
@@ -7376,11 +7450,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-End left. (* modulo.product.left *)
+End left. (* Fast.modulo.product.left *)
 
-Module right. (* modulo.product.right *)
+Module right. (* Fast.modulo.product.right *)
 
-(* modulo.product.right.absorption *)
+(* Fast.modulo.product.right.absorption *)
 Theorem absorption
   : forall (a : Fast) (b : Fast) (d : Nat.Fast),
       (a * (b %. d)) %. d = (a * b) %. d.
@@ -7394,14 +7468,14 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* modulo.product.right *)
+End right. (* Fast.modulo.product.right *)
 
-End product. (* modulo.product *)
+End product. (* Fast.modulo.product *)
 
 (* [n] is a multiple of [d * k] plus [n %. (d * k)], and the multiple is
  * also one of [d], so it leaves the remainder by [d] as it was.
  *)
-(* modulo.nesting *)
+(* Fast.modulo.nesting *)
 Theorem nesting
   : forall (n : Fast) (d : Nat.Fast) (k : Nat.Fast),
       (n %. (d * k)%nat_fast) %. d = n %. d.
@@ -7470,11 +7544,11 @@ Proof.
   ipso &facto.
 Qed.
 
-End modulo. (* modulo *)
+End modulo. (* Fast.modulo *)
 
-Module gcd. (* gcd *)
+Module gcd. (* Fast.gcd *)
 
-(* gcd.zero *)
+(* Fast.gcd.zero *)
 Theorem zero : forall (a : Fast), gcd a 0 = a.
 Proof.
   intro a.
@@ -7482,7 +7556,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* gcd.recurrence *)
+(* Fast.gcd.recurrence *)
 Theorem recurrence
   : forall (a : Fast) (q : Nat.Fast), gcd a (+ q) = gcd (+ q) (a %. q).
 Proof.
@@ -7500,7 +7574,7 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-(* gcd.divisibility *)
+(* Fast.gcd.divisibility *)
 Theorem divisibility
   : forall (a : Fast) (b : Fast), Divides (gcd a b) a /\ Divides (gcd a b) b.
 Proof.
@@ -7515,7 +7589,7 @@ Proof.
     ipso (modus aequans (conversion.divisibility (gcd &a &b) &b), &of_b).
 Qed.
 
-(* gcd.universality *)
+(* Fast.gcd.universality *)
 Theorem universality
   : forall (a : Fast) (b : Fast) (d : Fast),
       Divides d a -> Divides d b -> Divides d (gcd a b).
@@ -7529,7 +7603,7 @@ Proof.
   ipso (modus aequans (conversion.divisibility &d (gcd &a &b)), &u).
 Qed.
 
-(* gcd.commutativity *)
+(* Fast.gcd.commutativity *)
 Theorem commutativity
   : forall (a : Fast) (b : Fast), gcd a b = gcd b a.
 Proof.
@@ -7542,13 +7616,13 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-End gcd. (* gcd *)
+End gcd. (* Fast.gcd *)
 
-Module narrowing. (* narrowing *)
+Module narrowing. (* Fast.narrowing *)
 
-Module base. (* narrowing.base *)
+Module base. (* Fast.narrowing.base *)
 
-(* narrowing.base.retraction *)
+(* Fast.narrowing.base.retraction *)
 Theorem retraction
   : forall (p : Nat.Fast), convert.into.nat.fast (+ p) = Some p.
 Proof.
@@ -7557,7 +7631,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* narrowing.base.specification *)
+(* Fast.narrowing.base.specification *)
 Theorem specification
   : forall (n : Fast) (p : Nat.Fast), convert.into.nat.fast n = Some p <-> n = + p.
 Proof.
@@ -7580,7 +7654,7 @@ Proof.
     ipso (narrowing.base.retraction &p).
 Qed.
 
-(* narrowing.base.failure *)
+(* Fast.narrowing.base.failure *)
 Theorem failure
   : forall (n : Fast), convert.into.nat.fast n = None <-> n = 0.
 Proof.
@@ -7601,13 +7675,13 @@ Proof.
     quod idem est.
 Qed.
 
-End base. (* narrowing.base *)
+End base. (* Fast.narrowing.base *)
 
-End narrowing. (* narrowing *)
+End narrowing. (* Fast.narrowing *)
 
-Module halving. (* halving *)
+Module halving. (* Fast.halving *)
 
-(* halving.retraction *)
+(* Fast.halving.retraction *)
 Theorem retraction
   : forall (bit : Bool) (n : Fast), halve (append_bit bit n) = n.
 Proof.
@@ -7615,15 +7689,15 @@ Proof.
   match n with | | p end; match bit with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End halving. (* halving *)
+End halving. (* Fast.halving *)
 
-Module appending. (* appending *)
+Module appending. (* Fast.appending *)
 
-Module distributivity. (* appending.distributivity *)
+Module distributivity. (* Fast.appending.distributivity *)
 
-Module over. (* appending.distributivity.over *)
+Module over. (* Fast.appending.distributivity.over *)
 
-(* appending.distributivity.over.conjunction *)
+(* Fast.appending.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
       append_bit (b && c)%bool (m && n) = append_bit b m && append_bit c n.
@@ -7633,7 +7707,7 @@ Proof.
     match c with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* appending.distributivity.over.disjunction *)
+(* Fast.appending.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
       append_bit (b || c)%bool (m || n) = append_bit b m || append_bit c n.
@@ -7643,7 +7717,7 @@ Proof.
     match c with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* appending.distributivity.over.sejunction *)
+(* Fast.appending.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
       append_bit (b ^^ c)%bool (m ^^ n) = append_bit b m ^^ append_bit c n.
@@ -7653,15 +7727,15 @@ Proof.
     match c with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End over. (* appending.distributivity.over *)
+End over. (* Fast.appending.distributivity.over *)
 
-End distributivity. (* appending.distributivity *)
+End distributivity. (* Fast.appending.distributivity *)
 
-End appending. (* appending *)
+End appending. (* Fast.appending *)
 
-Module conjunction. (* conjunction *)
+Module conjunction. (* Fast.conjunction *)
 
-(* conjunction.annihilation *)
+(* Fast.conjunction.annihilation *)
 Theorem annihilation
   : forall (n : Fast), (0 && n = 0) /\ (n && 0 = 0).
 Proof.
@@ -7674,7 +7748,7 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.commutativity *)
+(* Fast.conjunction.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m && n = n && m.
 Proof.
@@ -7698,7 +7772,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* conjunction.associativity *)
+(* Fast.conjunction.associativity *)
 Theorem associativity
   : forall (m : Fast) (n : Fast) (o : Fast),
       (m && n) && o = m && (n && o).
@@ -7740,7 +7814,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* conjunction.idempotence *)
+(* Fast.conjunction.idempotence *)
 Theorem idempotence
   : forall (n : Fast), n && n = n.
 Proof.
@@ -7755,11 +7829,11 @@ Proof.
     match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End conjunction. (* conjunction *)
+End conjunction. (* Fast.conjunction *)
 
-Module disjunction. (* disjunction *)
+Module disjunction. (* Fast.disjunction *)
 
-(* disjunction.identity *)
+(* Fast.disjunction.identity *)
 Theorem identity
   : forall (n : Fast), (0 || n = n) /\ (n || 0 = n).
 Proof.
@@ -7772,7 +7846,7 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* disjunction.commutativity *)
+(* Fast.disjunction.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m || n = n || m.
 Proof.
@@ -7796,7 +7870,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* disjunction.associativity *)
+(* Fast.disjunction.associativity *)
 Theorem associativity
   : forall (m : Fast) (n : Fast) (o : Fast),
       (m || n) || o = m || (n || o).
@@ -7835,7 +7909,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* disjunction.idempotence *)
+(* Fast.disjunction.idempotence *)
 Theorem idempotence
   : forall (n : Fast), n || n = n.
 Proof.
@@ -7850,11 +7924,11 @@ Proof.
     match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End disjunction. (* disjunction *)
+End disjunction. (* Fast.disjunction *)
 
-Module sejunction. (* sejunction *)
+Module sejunction. (* Fast.sejunction *)
 
-(* sejunction.identity *)
+(* Fast.sejunction.identity *)
 Theorem identity
   : forall (n : Fast), (0 ^^ n = n) /\ (n ^^ 0 = n).
 Proof.
@@ -7867,7 +7941,7 @@ Proof.
     match n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* sejunction.commutativity *)
+(* Fast.sejunction.commutativity *)
 Theorem commutativity
   : forall (m : Fast) (n : Fast), m ^^ n = n ^^ m.
 Proof.
@@ -7891,7 +7965,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* sejunction.associativity *)
+(* Fast.sejunction.associativity *)
 Theorem associativity
   : forall (m : Fast) (n : Fast) (o : Fast),
       (m ^^ n) ^^ o = m ^^ (n ^^ o).
@@ -7930,7 +8004,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* sejunction.irreflexivity *)
+(* Fast.sejunction.irreflexivity *)
 Theorem irreflexivity
   : forall (n : Fast), n ^^ n = 0.
 Proof.
@@ -7949,7 +8023,7 @@ Qed.
 (* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
  * are [irreflexivity], as in [Bool.sejunction.inverse].
  *)
-(* sejunction.inverse *)
+(* Fast.sejunction.inverse *)
 Theorem inverse
   : forall (n : Fast), (n ^^ n = 0) /\ (n ^^ n = 0).
 Proof.
@@ -7957,11 +8031,11 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity n).
 Qed.
 
-End sejunction. (* sejunction *)
+End sejunction. (* Fast.sejunction *)
 
-Module shift. (* shift *)
+Module shift. (* Fast.shift *)
 
-(* shift.retraction *)
+(* Fast.shift.retraction *)
 Theorem retraction
   : forall (n : Fast) (k : Nat0), shift_right (shift_left n k) k = n.
 Proof.
@@ -7983,16 +8057,16 @@ Proof.
       ipso &IH.
 Qed.
 
-Module left. (* shift.left *)
+Module left. (* Fast.shift.left *)
 
-(* shift.left.doubling *)
+(* Fast.shift.left.doubling *)
 Theorem doubling : forall (n : Fast), shift_left n (Nat0.Positive Nat.One) = (+ 10%nat_fast) * n.
 Proof.
   intros n.
   match &n with | Zero | Positive p end; simpl in |- *; quod idem est.
 Qed.
 
-(* shift.left.successor *)
+(* Fast.shift.left.successor *)
 Theorem successor
   : forall (n : Fast) (k : Nat),
       shift_left n (Nat0.Positive (Nat.Successor k))
@@ -8027,7 +8101,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* shift.left.multiplication *)
+(* Fast.shift.left.multiplication *)
 Theorem multiplication
   : forall (n : Fast) (k : Nat0), shift_left n k = n * shift_left (+ Nat.Fast.Unity) k.
 Proof.
@@ -8053,11 +8127,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-End left. (* shift.left *)
+End left. (* Fast.shift.left *)
 
-Module right. (* shift.right *)
+Module right. (* Fast.shift.right *)
 
-(* shift.right.successor *)
+(* Fast.shift.right.successor *)
 Theorem successor
   : forall (n : Fast) (i : Nat0),
       shift_right n (Nat0.inc i) = shift_right (halve n) i.
@@ -8072,7 +8146,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* shift.right.quotient *)
+(* Fast.shift.right.quotient *)
 Theorem quotient
   : forall (n : Fast) (k : Nat.Fast),
       shift_right n (Nat.Fast.convert.into.nat k) = n /. (10 ^ k)%nat_fast.
@@ -8095,13 +8169,13 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
-End right. (* shift.right *)
+End right. (* Fast.shift.right *)
 
-End shift. (* shift *)
+End shift. (* Fast.shift *)
 
-Module bit. (* bit *)
+Module bit. (* Fast.bit *)
 
-(* bit.absence *)
+(* Fast.bit.absence *)
 Theorem absence
   : forall (i : Nat0), test_bit 0 i = false.
 Proof.
@@ -8120,7 +8194,7 @@ Proof.
       ipso &IH.
 Qed.
 
-(* bit.parity *)
+(* Fast.bit.parity *)
 Theorem parity
   : forall (bit : Bool) (n : Fast),
       test_bit (append_bit bit n) Nat0.Zero = bit.
@@ -8130,7 +8204,7 @@ Proof.
   match n with | | p end; match bit with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* bit.successor *)
+(* Fast.bit.successor *)
 Theorem successor
   : forall (bit : Bool) (n : Fast) (i : Nat0),
       test_bit (append_bit bit n) (Nat0.inc i) = test_bit n i.
@@ -8142,17 +8216,17 @@ Proof.
   quod idem est.
 Qed.
 
-End bit. (* bit *)
+End bit. (* Fast.bit *)
 
-Module dec. (* dec *)
+Module dec. (* Fast.dec *)
 
 (* The step of [Nat.Fast.twice_with_carry] at one digit, in four shapes, since
  * [convert.from.dec] adds no term for a digit 0: [u] and [o] are the
  * carries out and in, [k] the digit read and [v] the digit written.
  *)
-Module step. (* dec.step *)
+Module step. (* Fast.dec.step *)
 
-(* dec.step.both *)
+(* Fast.dec.step.both *)
 Lemma both
   : forall (a : Fast) (u : Fast) (v : Fast) (k : Fast) (o : Fast),
       u * (+ 1010%nat_fast) + v = k * (+ 10%nat_fast) + o ->
@@ -8175,7 +8249,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* dec.step.read *)
+(* Fast.dec.step.read *)
 Lemma read
   : forall (a : Fast) (u : Fast) (k : Fast) (o : Fast),
       u * (+ 1010%nat_fast) = k * (+ 10%nat_fast) + o ->
@@ -8197,7 +8271,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* dec.step.written *)
+(* Fast.dec.step.written *)
 Lemma written
   : forall (a : Fast) (u : Fast) (v : Fast) (o : Fast),
       u * (+ 1010%nat_fast) + v = o ->
@@ -8216,7 +8290,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* dec.step.neither *)
+(* Fast.dec.step.neither *)
 Lemma neither
   : forall (a : Fast) (u : Fast) (o : Fast),
       u * (+ 1010%nat_fast) = o ->
@@ -8234,12 +8308,12 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-End step. (* dec.step *)
+End step. (* Fast.dec.step *)
 
 (* [Nat.Fast.twice_with_carry c d] read after the digits [a] stands for is twice [d]
  * read after them, plus [c]: the carry it returns goes in front.
  *)
-(* dec.doubling *)
+(* Fast.dec.doubling *)
 Lemma doubling
   : forall (c : Bool) (d : Literal.DEC.Unsigned) (a : Fast),
       convert.from.dec
@@ -8392,7 +8466,7 @@ Proof.
 Qed.
 
 (* Reading back the digits [convert.into.dec] writes gives the number. *)
-(* dec.section *)
+(* Fast.dec.section *)
 Theorem section : forall (n : Fast), convert.from.dec 0 (convert.into.dec n) = n.
 Proof.
   intro n.
@@ -8424,7 +8498,7 @@ Proof.
         ipso (Identity.reflexivity (Positive (&p' :: 1)%nat_fast)).
 Qed.
 
-End dec. (* dec *)
+End dec. (* Fast.dec *)
 
 End Fast. (* Nat0.Fast *)
 

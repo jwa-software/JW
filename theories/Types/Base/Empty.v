@@ -20,6 +20,7 @@ Abbreviation Empty := T.
 (* The eliminator that [match ... per] takes, written out: with no
  * constructor the [match] has no branch.
  *)
+(* induction *)
 (* [forall (P : Empty -> Prop) (e : Empty), P e] *)
 Definition induction
   : forall (P : Empty -> Prop) (e : Empty), P e
@@ -27,11 +28,13 @@ Definition induction
       match e with | end.
 
 (* From nothing, anything: [Falsum.elimination] for [Type]. *)
+(* elimination *)
 (* [forall (A : Type), Empty -> A] *)
 Definition elimination := fun (A : Type) (e : Empty) .
   match e return A with | end.
 
 (* There is no element to compare, so no answer is ever given. *)
+(* equal_to *)
 (* [Empty -> Empty -> Bool] *)
 Definition equal_to := fun (e1 : Empty) (e2 : Empty) . elimination Bool e1.
 

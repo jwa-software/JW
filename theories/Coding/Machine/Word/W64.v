@@ -33,59 +33,69 @@ Abbreviation W64 := T.
 (* The most significant byte; [byte6] to [byte0] follow down in
  * significance.
  *)
+(* byte7 *)
 (* [W64 -> Byte] *)
 Definition byte7 := fun (x : W64) .
   match x with
   | Word.W64.introduction b7 _ _ _ _ _ _ _ => b7
   end.
 
+(* byte6 *)
 (* [W64 -> Byte] *)
 Definition byte6 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ b6 _ _ _ _ _ _ => b6
   end.
 
+(* byte5 *)
 (* [W64 -> Byte] *)
 Definition byte5 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ b5 _ _ _ _ _ => b5
   end.
 
+(* byte4 *)
 (* [W64 -> Byte] *)
 Definition byte4 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ b4 _ _ _ _ => b4
   end.
 
+(* byte3 *)
 (* [W64 -> Byte] *)
 Definition byte3 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ b3 _ _ _ => b3
   end.
 
+(* byte2 *)
 (* [W64 -> Byte] *)
 Definition byte2 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ b2 _ _ => b2
   end.
 
+(* byte1 *)
 (* [W64 -> Byte] *)
 Definition byte1 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ _ b1 _ => b1
   end.
 
+(* byte0 *)
 (* [W64 -> Byte] *)
 Definition byte0 := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ _ _ b0 => b0
   end.
 
+(* Zero *)
 (* [W64] *)
 Definition Zero :=
   Word.W64.introduction
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
 
+(* flip *)
 (* [W64 -> W64] *)
 Definition flip := fun (x : W64) .
   Word.W64.introduction
@@ -96,6 +106,7 @@ Notation "~. x" := (flip x) (only parsing)
   : jw_w64_scope.
 
 (* Byte by byte. *)
+(* and *)
 (* [W64 -> W64 -> W64] *)
 Definition and := fun (x : W64) (y : W64) .
   Word.W64.introduction
@@ -107,6 +118,7 @@ Definition and := fun (x : W64) (y : W64) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w64_scope.
 
+(* or *)
 (* [W64 -> W64 -> W64] *)
 Definition or := fun (x : W64) (y : W64) .
   Word.W64.introduction
@@ -118,6 +130,7 @@ Definition or := fun (x : W64) (y : W64) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w64_scope.
 
+(* xor *)
 (* [W64 -> W64 -> W64] *)
 Definition xor := fun (x : W64) (y : W64) .
   Word.W64.introduction
@@ -321,6 +334,7 @@ End shift. (* shift *)
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past sixteen significant digits is refused.
  *)
+(* append_digit *)
 (* [Option W64 -> Bit -> Bit -> Bit -> Bit -> Option W64] *)
 Definition append_digit := fun (x : Option W64) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -482,6 +496,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The same bytes in the same places. *)
+(* equal_to *)
 (* [W64 -> W64 -> Bool] *)
 Definition equal_to := fun (x : W64) (y : W64) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -624,24 +639,35 @@ End rotation. (* rotation *)
  *)
 Module Width <: Word.Width.
 
+(* Width.T *)
 Definition T := T.
+(* Width.bits *)
 Definition bits := 64%n0.
+(* Width.Zero *)
 Definition Zero := Zero.
+(* Width.flip *)
 Definition flip := flip.
+(* Width.and *)
 Definition and := and.
+(* Width.or *)
 Definition or := or.
+(* Width.xor *)
 Definition xor := xor.
 
 Module rotate. (* Width.rotate *)
 
+(* Width.rotate.left *)
 Definition left := rotate.left.
+(* Width.rotate.right *)
 Definition right := rotate.right.
 
 End rotate. (* Width.rotate *)
 
 Module shift. (* Width.shift *)
 
+(* Width.shift.left *)
 Definition left := shift.left.
+(* Width.shift.right *)
 Definition right := shift.right.
 
 End shift. (* Width.shift *)
@@ -650,18 +676,21 @@ Module convert. (* Width.convert *)
 
 Module into. (* Width.convert.into *)
 
+(* Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
 End into. (* Width.convert.into *)
 
 Module from. (* Width.convert.from *)
 
+(* Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
 
 End from. (* Width.convert.from *)
 
 End convert. (* Width.convert *)
 
+(* Width.equal_to *)
 Definition equal_to := equal_to.
 
 Module conversion. (* Width.conversion *)
@@ -752,14 +781,18 @@ Module rotation. (* Width.rotation *)
 
 Module left. (* Width.rotation.left *)
 
+(* Width.rotation.left.period *)
 Definition period := Word.W64.rotation.left.period.
+(* Width.rotation.left.inverse *)
 Definition inverse := Word.W64.rotation.left.inverse.
 
 End left. (* Width.rotation.left *)
 
 Module right. (* Width.rotation.right *)
 
+(* Width.rotation.right.period *)
 Definition period := Word.W64.rotation.right.period.
+(* Width.rotation.right.inverse *)
 Definition inverse := Word.W64.rotation.right.inverse.
 
 End right. (* Width.rotation.right *)

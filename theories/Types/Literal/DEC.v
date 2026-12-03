@@ -37,6 +37,7 @@ Inductive T : Type :=
 Abbreviation Unsigned := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
+(* Unsigned.induction *)
 Definition induction
   : forall (P : Unsigned -> Prop),
       P Unsigned.End ->
@@ -78,6 +79,7 @@ Definition induction
         end.
 
 (* The same digits in the same order: [007] and [7] differ. *)
+(* Unsigned.equal_to *)
 (* [Unsigned -> Unsigned -> Bool] *)
 Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : Bool :=
   match d1, d2 with
@@ -95,9 +97,9 @@ Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : Bool :=
   | _,                _                => false
   end.
 
-Module equality. (* equality *)
+Module equality. (* Unsigned.equality *)
 
-(* equality.reflection *)
+(* Unsigned.equality.reflection *)
 Theorem reflection
   : forall (d1 : Unsigned) (d2 : Unsigned), equal_to d1 d2 = true <-> d1 = d2.
 Proof.
@@ -303,7 +305,7 @@ Proof.
     + ipso &IH.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Unsigned.equality *)
 
 Instance Unsigned_comparable
   : Comparable T :=
@@ -323,6 +325,7 @@ Inductive T : Type :=
 Abbreviation Signed := T.
 
 (* The same sign and the same digits. *)
+(* Signed.equal_to *)
 (* [Signed -> Signed -> Bool] *)
 Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
@@ -331,9 +334,9 @@ Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   | _,                  _                  => false
   end.
 
-Module equality. (* equality *)
+Module equality. (* Signed.equality *)
 
-(* equality.reflection *)
+(* Signed.equality.reflection *)
 Theorem reflection
   : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
@@ -355,7 +358,7 @@ Proof.
     + ipso (modus aequans (Unsigned.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
 Qed.
 
-End equality. (* equality *)
+End equality. (* Signed.equality *)
 
 Instance Signed_comparable
   : Comparable T :=
@@ -376,6 +379,7 @@ Inductive T : Type :=
 Abbreviation Fractional := T.
 
 (* The same form, and the same parts in it. *)
+(* Fractional.equal_to *)
 (* [Fractional -> Fractional -> Bool] *)
 Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
@@ -386,9 +390,9 @@ Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   | _, _ => false
   end.
 
-Module equality. (* equality *)
+Module equality. (* Fractional.equality *)
 
-(* equality.reflection *)
+(* Fractional.equality.reflection *)
 Theorem reflection
   : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
 Proof.
@@ -435,7 +439,7 @@ Proof.
       quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Fractional.equality *)
 
 Instance Fractional_comparable
   : Comparable T :=

@@ -223,9 +223,9 @@ Export (notations) Sejunction.
  *)
 Module Biconditional. (* Biconditional *)
 
-Module exclusion. (* exclusion *)
+Module exclusion. (* Biconditional.exclusion *)
 
-(* exclusion.sejunction *)
+(* Biconditional.exclusion.sejunction *)
 Theorem sejunction
   : forall {A : Prop} {B : Prop}, (A <-> B) -> ~ (A _\/_ B).
 Proof.
@@ -245,6 +245,6 @@ Proof.
     ipso facto.
 Qed.
 
-End exclusion. (* exclusion *)
+End exclusion. (* Biconditional.exclusion *)
 
 End Biconditional. (* Biconditional *)

@@ -43,6 +43,7 @@ Local Open Scope jw_list_scope.
  * subtrees, so its step takes two hypotheses, each stated right after the
  * subtree it is about.
  *)
+(* Tree.Binary.induction *)
 Definition induction
   : forall (A : Type) (P : Binary A -> Prop),
       P Leaf ->
@@ -59,6 +60,7 @@ Definition induction
         end.
 
 (* [size] counts the elements, so a leaf counts for nothing. *)
+(* Tree.Binary.size *)
 (* [forall {A : Type}, Binary A -> Nat0] *)
 Fixpoint size {A : Type} (t : Binary A) : Nat0 :=
   match t with
@@ -67,6 +69,7 @@ Fixpoint size {A : Type} (t : Binary A) : Nat0 :=
   end.
 
 (* The height of a leaf is zero, so a tree of one element has height one. *)
+(* Tree.Binary.height *)
 (* [forall {A : Type}, Binary A -> Nat0] *)
 Fixpoint height {A : Type} (t : Binary A) : Nat0 :=
   match t with
@@ -74,13 +77,14 @@ Fixpoint height {A : Type} (t : Binary A) : Nat0 :=
   | Node l _ r => ++ (Nat0.max (height l) (height r))
   end.
 
-Module convert. (* convert *)
+Module convert. (* Tree.Binary.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Tree.Binary.convert.into *)
 
 (* The elements in order: those of the left subtree, then the node's own,
  * then those of the right subtree.
  *)
+(* Tree.Binary.convert.into.list *)
 (* [forall {A : Type}, Binary A -> List A] *)
 Fixpoint list {A : Type} (t : Binary A) : List A :=
   match t with
@@ -88,11 +92,12 @@ Fixpoint list {A : Type} (t : Binary A) : List A :=
   | Node l a r => list l ++ a :: list r
   end.
 
-End into. (* convert.into *)
+End into. (* Tree.Binary.convert.into *)
 
-End convert. (* convert *)
+End convert. (* Tree.Binary.convert *)
 
 (* [map] applies [f] to every element and keeps the shape. *)
+(* Tree.Binary.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Binary A -> Binary B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Binary A)
   : Binary B :=
@@ -102,6 +107,7 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Binary A)
   end.
 
 (* [mirror] exchanges the two subtrees of every node. *)
+(* Tree.Binary.mirror *)
 (* [forall {A : Type}, Binary A -> Binary A] *)
 Fixpoint mirror {A : Type} (t : Binary A) : Binary A :=
   match t with
@@ -113,6 +119,7 @@ Fixpoint mirror {A : Type} (t : Binary A) : Binary A :=
  * a member of a node is one of the left subtree, the element itself, or
  * one of the right subtree, in the order [convert.into.list] gives.
  *)
+(* Tree.Binary.Contains *)
 (* [forall {A : Type}, A -> Binary A -> Prop] *)
 Fixpoint Contains {A : Type} (a : A) (t : Binary A) : Prop :=
   match t with
@@ -125,6 +132,7 @@ Fixpoint Contains {A : Type} (a : A) (t : Binary A) : Prop :=
  * the neutral proposition, a node a conjunction or a disjunction.
  *)
 
+(* Tree.Binary.All *)
 (* [forall {A : Type}, (A -> Prop) -> Binary A -> Prop] *)
 Fixpoint All {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
   match t with
@@ -132,6 +140,7 @@ Fixpoint All {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
   | Node l a r => All P l /\ P a /\ All P r
   end.
 
+(* Tree.Binary.Any *)
 (* [forall {A : Type}, (A -> Prop) -> Binary A -> Prop] *)
 Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
   match t with
@@ -140,6 +149,7 @@ Fixpoint Any {A : Type} (P : A -> Prop) (t : Binary A) : Prop :=
   end.
 
 (* The test that every element passes [p], answered as a [Bool]. *)
+(* Tree.Binary.all *)
 (* [forall {A : Type}, (A -> Bool) -> Binary A -> Bool] *)
 Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
   match t with
@@ -151,6 +161,7 @@ Fixpoint all {A : Type} (p : A -> Bool) (t : Binary A) : Bool :=
  * [tester] is bound outside the [fix], so the recursion carries the two
  * trees only.
  *)
+(* Tree.Binary.equal_to *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Binary A -> Binary A -> Bool] *)
 Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : Binary A) (u : Binary A) : Bool :=
@@ -160,12 +171,12 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | _,            _            => false
     end.
 
-Module height. (* height *)
+Module height. (* Tree.Binary.height *)
 
 (* A path from the root passes one element at each level, so no tree is
  * taller than it has elements.
  *)
-(* height.bound *)
+(* Tree.Binary.height.bound *)
 Theorem bound
   : forall {A : Type} (t : Binary A), height t <= size t.
 Proof.
@@ -198,11 +209,11 @@ Proof.
         Nat.One (Nat0.max (height &l) (height &r)) (size &l + size &r) &together).
 Qed.
 
-End height. (* height *)
+End height. (* Tree.Binary.height *)
 
-Module mapping. (* mapping *)
+Module mapping. (* Tree.Binary.mapping *)
 
-(* mapping.identity *)
+(* Tree.Binary.mapping.identity *)
 Theorem identity
   : forall (A : Type) (t : Binary A), map (fun (a : A) . a) t = t.
 Proof.
@@ -215,7 +226,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* mapping.composition *)
+(* Tree.Binary.mapping.composition *)
 Theorem composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (t : Binary A),
@@ -230,9 +241,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module preservation. (* mapping.preservation *)
+Module preservation. (* Tree.Binary.mapping.preservation *)
 
-(* mapping.preservation.size *)
+(* Tree.Binary.mapping.preservation.size *)
 Theorem size
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
       size (map f t) = size t.
@@ -246,7 +257,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* mapping.preservation.height *)
+(* Tree.Binary.mapping.preservation.height *)
 Theorem height
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
       height (map f t) = height t.
@@ -263,7 +274,7 @@ Qed.
 (* One direction only: where [f] sends two elements to one, [f a] is a
  * member of [map f t] through either of them.
  *)
-(* mapping.preservation.membership *)
+(* Tree.Binary.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Binary A),
       Contains a t -> Contains (f a) (map f t).
@@ -289,13 +300,13 @@ Proof.
         ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-End preservation. (* mapping.preservation *)
+End preservation. (* Tree.Binary.mapping.preservation *)
 
-End mapping. (* mapping *)
+End mapping. (* Tree.Binary.mapping *)
 
-Module mirroring. (* mirroring *)
+Module mirroring. (* Tree.Binary.mirroring *)
 
-(* mirroring.involution *)
+(* Tree.Binary.mirroring.involution *)
 Theorem involution
   : forall {A : Type} (t : Binary A), mirror (mirror t) = t.
 Proof.
@@ -308,9 +319,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module preservation. (* mirroring.preservation *)
+Module preservation. (* Tree.Binary.mirroring.preservation *)
 
-(* mirroring.preservation.size *)
+(* Tree.Binary.mirroring.preservation.size *)
 Theorem size
   : forall {A : Type} (t : Binary A), size (mirror t) = size t.
 Proof.
@@ -324,7 +335,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* mirroring.preservation.height *)
+(* Tree.Binary.mirroring.preservation.height *)
 Theorem height
   : forall {A : Type} (t : Binary A), height (mirror t) = height t.
 Proof.
@@ -338,7 +349,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* mirroring.preservation.membership *)
+(* Tree.Binary.mirroring.preservation.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : Binary A),
       Contains a (mirror t) <-> Contains a t.
@@ -371,18 +382,18 @@ Proof.
           ipso (disjoin &m', _).
 Qed.
 
-End preservation. (* mirroring.preservation *)
+End preservation. (* Tree.Binary.mirroring.preservation *)
 
-End mirroring. (* mirroring *)
+End mirroring. (* Tree.Binary.mirroring *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Tree.Binary.conversion *)
 
 (* [convert.into.list] carries the tree's operations to [List]'s, and the
  * laws below say so one operation at a time: along them a statement about a
  * tree moves to the list of its elements, and a [List] law comes back.
  *)
 
-(* conversion.size *)
+(* Tree.Binary.conversion.size *)
 Theorem size
   : forall {A : Type} (t : Binary A), List.length (convert.into.list t) = size t.
 Proof.
@@ -401,7 +412,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.mapping *)
+(* Tree.Binary.conversion.mapping *)
 Theorem mapping
   : forall {A : Type} {B : Type} (f : A -> B) (t : Binary A),
       convert.into.list (map f t) = List.map f (convert.into.list t).
@@ -418,7 +429,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.mirroring *)
+(* Tree.Binary.conversion.mirroring *)
 Theorem mirroring
   : forall {A : Type} (t : Binary A),
       convert.into.list (mirror t) = List.reverse (convert.into.list t).
@@ -441,7 +452,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.membership *)
+(* Tree.Binary.conversion.membership *)
 Theorem membership
   : forall {A : Type} (a : A) (t : Binary A),
       Contains a t <-> List.Contains a (convert.into.list t).
@@ -484,7 +495,7 @@ Proof.
           ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-(* conversion.all *)
+(* Tree.Binary.conversion.all *)
 Theorem all
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       All P t <-> List.All P (convert.into.list t).
@@ -519,7 +530,7 @@ Proof.
       ipso (conjoin &hl', (conjoin &pa, &hr')).
 Qed.
 
-(* conversion.any *)
+(* Tree.Binary.conversion.any *)
 Theorem any
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       Any P t <-> List.Any P (convert.into.list t).
@@ -563,17 +574,17 @@ Proof.
           ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-End conversion. (* conversion *)
+End conversion. (* Tree.Binary.conversion *)
 
-Module quantification. (* quantification *)
+Module quantification. (* Tree.Binary.quantification *)
 
 (* Each quantifier, stated through membership. Both laws come back from
  * [List]'s along [conversion], so neither is an induction of its own.
  *)
 
-Module all. (* quantification.all *)
+Module all. (* Tree.Binary.quantification.all *)
 
-(* quantification.all.specification *)
+(* Tree.Binary.quantification.all.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       All P t <-> (forall (a : A), Contains a t -> P a).
@@ -598,7 +609,7 @@ Proof.
     ipso (modus aequans &listed, &h').
 Qed.
 
-(* quantification.all.monotonicity *)
+(* Tree.Binary.quantification.all.monotonicity *)
 Theorem monotonicity
   : forall {A : Type} {P : A -> Prop} {Q : A -> Prop} {t : Binary A},
       (forall (a : A), P a -> Q a) -> All P t -> All Q t.
@@ -613,7 +624,7 @@ Proof.
   ipso (modus aequans (quantification.all.specification &Q &t), &every).
 Qed.
 
-(* quantification.all.reflection *)
+(* Tree.Binary.quantification.all.reflection *)
 Theorem reflection
   : forall {A : Type} (p : A -> Bool) (t : Binary A),
       Assert (all p t) <-> All (fun (a : A) . Assert (p a)) t.
@@ -640,11 +651,11 @@ Proof.
       ipso (modus aequans &c1, (conjoin &al, &h2)).
 Qed.
 
-End all. (* quantification.all *)
+End all. (* Tree.Binary.quantification.all *)
 
-Module any. (* quantification.any *)
+Module any. (* Tree.Binary.quantification.any *)
 
-(* quantification.any.specification *)
+(* Tree.Binary.quantification.any.specification *)
 Theorem specification
   : forall {A : Type} (P : A -> Prop) (t : Binary A),
       Any P t <-> (forsome (a : A), Contains a t /\ P a).
@@ -674,13 +685,13 @@ Proof.
     ipso (modus aequans &listed, &h').
 Qed.
 
-End any. (* quantification.any *)
+End any. (* Tree.Binary.quantification.any *)
 
-End quantification. (* quantification *)
+End quantification. (* Tree.Binary.quantification *)
 
-Module equality. (* equality *)
+Module equality. (* Tree.Binary.equality *)
 
-(* equality.reflection *)
+(* Tree.Binary.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (t : Binary A) (u : Binary A),
       equal_to Comparable.equal_to t u = true <-> t = u.
@@ -728,7 +739,7 @@ Proof.
       ipso &whole.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Tree.Binary.equality *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Binary_comparable
@@ -752,6 +763,7 @@ Module Bst. (* Tree.Bst *)
  * of its two children alone: a child below its parent may still have a
  * descendant above it.
  *)
+(* Tree.Bst.Ordered *)
 (* [forall {A : Type}, (A -> A -> Prop) -> Tree.Binary A -> Prop] *)
 Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
   match t with
@@ -767,6 +779,7 @@ Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
  * node each element of the left subtree compares [Less] with the node's, and
  * the node's compares [Less] with each element of the right subtree.
  *)
+(* Tree.Bst.is_ordered *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Tree.Binary A -> Bool] *)
 Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) : Bool :=
   match t with
@@ -797,6 +810,7 @@ Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) 
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)
+(* Tree.Bst.contains *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Bool] *)
 Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A) : Bool :=
   match t with
@@ -813,6 +827,7 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Bina
  * ends on. An element the tree already holds is not added again, so the
  * tree holds each element once.
  *)
+(* Tree.Bst.insert *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Tree.Binary A] *)
 Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A)
   : Tree.Binary A :=
@@ -832,6 +847,7 @@ Local Open Scope jw_product_scope.
  * [pop_minimum] answers with it and with the tree that is left, and with
  * [None] on a leaf.
  *)
+(* Tree.Bst.pop_minimum *)
 (* [forall {A : Type}, Tree.Binary A -> Option (A * Tree.Binary A)] *)
 Fixpoint pop_minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A) :=
   match t with
@@ -847,6 +863,7 @@ Fixpoint pop_minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A)
  * element of [r] becomes the root, the one element that may stand between
  * the two.
  *)
+(* Tree.Bst.join *)
 (* [forall {A : Type}, Tree.Binary A -> Tree.Binary A -> Tree.Binary A] *)
 Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
   match pop_minimum r with
@@ -857,6 +874,7 @@ Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
 (* [remove] walks the path [contains] walks. Where it finds [a], the node
  * goes and its two subtrees are joined.
  *)
+(* Tree.Bst.remove *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Tree.Binary A] *)
 Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A)
   : Tree.Binary A :=
@@ -870,9 +888,9 @@ Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary
       end
   end.
 
-Module order. (* order *)
+Module order. (* Tree.Bst.order *)
 
-(* order.reflection *)
+(* Tree.Bst.order.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -957,7 +975,7 @@ Proof.
 Qed.
 
 (* An ordered tree lists its elements in increasing order. *)
-(* order.sortedness *)
+(* Tree.Bst.order.sortedness *)
 Theorem sortedness
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1013,11 +1031,11 @@ Proof.
         (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above).
 Qed.
 
-End order. (* order *)
+End order. (* Tree.Bst.order *)
 
-Module search. (* search *)
+Module search. (* Tree.Bst.search *)
 
-(* search.specification *)
+(* Tree.Bst.search.specification *)
 Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1088,14 +1106,14 @@ Proof.
           ++ ipso (modus aequans &right, &m).
 Qed.
 
-End search. (* search *)
+End search. (* Tree.Bst.search *)
 
-Module insertion. (* insertion *)
+Module insertion. (* Tree.Bst.insertion *)
 
 (* A predicate holds of every element after [insert] exactly when it holds
  * of the new element and of every element before.
  *)
-(* insertion.all *)
+(* Tree.Bst.insertion.all *)
 Theorem all
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1162,7 +1180,7 @@ Qed.
 (* This law asks for no ordered tree: [insert] adds [a] and loses nothing
  * on any tree.
  *)
-(* insertion.membership *)
+(* Tree.Bst.insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1236,7 +1254,7 @@ Proof.
                 ipso (disjoin _, (disjoin _, &m')).
 Qed.
 
-(* insertion.preservation *)
+(* Tree.Bst.insertion.preservation *)
 Theorem preservation
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1279,13 +1297,13 @@ Proof.
       ipso (conjoin &below, (conjoin &inserted, (conjoin &lower, &kept))).
 Qed.
 
-End insertion. (* insertion *)
+End insertion. (* Tree.Bst.insertion *)
 
-Module extraction. (* extraction *)
+Module extraction. (* Tree.Bst.extraction *)
 
-Module absence. (* extraction.absence *)
+Module absence. (* Tree.Bst.extraction.absence *)
 
-(* extraction.absence.specification *)
+(* Tree.Bst.extraction.absence.specification *)
 Theorem specification
   : forall {A : Type} (t : Tree.Binary A), pop_minimum t = None <-> t = Tree.Binary.Leaf.
 Proof.
@@ -1307,12 +1325,12 @@ Proof.
     quod idem est.
 Qed.
 
-End absence. (* extraction.absence *)
+End absence. (* Tree.Bst.extraction.absence *)
 
 (* This law asks for no ordered tree: on any tree, the element taken out
  * and the tree that is left hold what the tree held.
  *)
-(* extraction.membership *)
+(* Tree.Bst.extraction.membership *)
 Theorem membership
   : forall {A : Type} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       pop_minimum t = Some (m, rest) ->
@@ -1366,7 +1384,7 @@ Qed.
 (* Transitivity is the one property of [lt] this law reads, so it takes
  * that alone and no comparison.
  *)
-(* extraction.minimality *)
+(* Tree.Bst.extraction.minimality *)
 Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -1419,7 +1437,7 @@ Proof.
       ipso (conjoin &smaller, (conjoin &ma, &beyond)).
 Qed.
 
-(* extraction.preservation *)
+(* Tree.Bst.extraction.preservation *)
 Theorem preservation
   : forall {A : Type} {lt : A -> A -> Prop} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       Ordered lt t -> pop_minimum t = Some (m, rest) -> Ordered lt rest.
@@ -1464,11 +1482,11 @@ Proof.
       ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
 Qed.
 
-End extraction. (* extraction *)
+End extraction. (* Tree.Bst.extraction *)
 
-Module joining. (* joining *)
+Module joining. (* Tree.Bst.joining *)
 
-(* joining.membership *)
+(* Tree.Bst.joining.membership *)
 Theorem membership
   : forall {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
       Tree.Binary.Contains b (join l r) <-> Tree.Binary.Contains b l \/ Tree.Binary.Contains b r.
@@ -1504,7 +1522,7 @@ Qed.
 (* [b] stands between the two trees: every element of [l] is below it, and
  * every element of [r] above it.
  *)
-(* joining.preservation *)
+(* Tree.Bst.joining.preservation *)
 Theorem preservation
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -1541,11 +1559,11 @@ Proof.
     ipso (conjoin &smaller, (conjoin &larger, (conjoin &lower, &kept))).
 Qed.
 
-End joining. (* joining *)
+End joining. (* Tree.Bst.joining *)
 
-Module removal. (* removal *)
+Module removal. (* Tree.Bst.removal *)
 
-(* removal.membership *)
+(* Tree.Bst.removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1686,7 +1704,7 @@ Proof.
               ipso (disjoin _, (disjoin _, &kept)).
 Qed.
 
-(* removal.preservation *)
+(* Tree.Bst.removal.preservation *)
 Theorem preservation
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -1750,7 +1768,7 @@ Proof.
       ipso (conjoin &below, (conjoin &larger, (conjoin &lower, &kept))).
 Qed.
 
-End removal. (* removal *)
+End removal. (* Tree.Bst.removal *)
 
 End Bst. (* Tree.Bst *)
 
@@ -1777,6 +1795,7 @@ Local Open Scope jw_nat0_scope.
 (* The eliminator that [match ... per] takes, written out. Each hypothesis
  * stands right after the subtree it is about.
  *)
+(* Tree.Avl.induction *)
 Definition induction
   : forall (A : Type) (P : Avl A -> Prop),
       P Leaf ->
@@ -1793,6 +1812,7 @@ Definition induction
         end.
 
 (* The stored height, read in one step; a leaf has height zero. *)
+(* Tree.Avl.height *)
 (* [forall {A : Type}, Avl A -> Nat0] *)
 Definition height := fun {A : Type} (t : Avl A) .
   match t with
@@ -1803,15 +1823,17 @@ Definition height := fun {A : Type} (t : Avl A) .
 (* A node over [l] and [r] whose stored height is one above the higher of
  * the two.
  *)
+(* Tree.Avl.node *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition node := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   Tree.Avl.Node l a r (++ (Nat0.max (height l) (height r))).
 
-Module convert. (* convert *)
+Module convert. (* Tree.Avl.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Tree.Avl.convert.into *)
 
 (* The same tree without its heights. *)
+(* Tree.Avl.convert.into.tree *)
 (* [forall {A : Type}, Avl A -> Tree.Binary A] *)
 Fixpoint tree {A : Type} (t : Avl A) : Tree.Binary A :=
   match t with
@@ -1819,9 +1841,9 @@ Fixpoint tree {A : Type} (t : Avl A) : Tree.Binary A :=
   | Tree.Avl.Node l a r _ => Tree.Binary.Node (tree l) a (tree r)
   end.
 
-End into. (* convert.into *)
+End into. (* Tree.Avl.convert.into *)
 
-End convert. (* convert *)
+End convert. (* Tree.Avl.convert *)
 
 (* Every stored height is right: at each node, one above the higher of the
  * heights its two subtrees store. A tree built by hand may store any number,
@@ -1829,6 +1851,7 @@ End convert. (* convert *)
  * it, the stored height is the height of [convert.into.tree], by
  * [measurement.specification].
  *)
+(* Tree.Avl.Measured *)
 (* [forall {A : Type}, Avl A -> Prop] *)
 Fixpoint Measured {A : Type} (t : Avl A) : Prop :=
   match t with
@@ -1839,6 +1862,7 @@ Fixpoint Measured {A : Type} (t : Avl A) : Prop :=
 (* At each node the heights of the two subtrees are equal or one apart. Each
  * case is an equation, so that a proof meets no inequality.
  *)
+(* Tree.Avl.Balanced *)
 (* [forall {A : Type}, Avl A -> Prop] *)
 Fixpoint Balanced {A : Type} (t : Avl A) : Prop :=
   match t with
@@ -1853,11 +1877,13 @@ Fixpoint Balanced {A : Type} (t : Avl A) : Prop :=
  * every node the left subtree holds what is below the node's element, and
  * the right subtree what is above it.
  *)
+(* Tree.Avl.Ordered *)
 (* [forall {A : Type}, (A -> A -> Prop) -> Avl A -> Prop] *)
 Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : Avl A) .
   Tree.Bst.Ordered lt (convert.into.tree t).
 
 (* The test that a tree is [Measured], answered as a [Bool]. *)
+(* Tree.Avl.is_measured *)
 (* [forall {A : Type}, Avl A -> Bool] *)
 Fixpoint is_measured {A : Type} (t : Avl A) : Bool :=
   match t with
@@ -1869,6 +1895,7 @@ Fixpoint is_measured {A : Type} (t : Avl A) : Bool :=
   end.
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
+(* Tree.Avl.is_balanced *)
 (* [forall {A : Type}, Avl A -> Bool] *)
 Fixpoint is_balanced {A : Type} (t : Avl A) : Bool :=
   match t with
@@ -1884,6 +1911,7 @@ Fixpoint is_balanced {A : Type} (t : Avl A) : Bool :=
 (* The test that a tree is ordered by [cmp], read on the tree without its
  * heights.
  *)
+(* Tree.Avl.is_ordered *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Avl A -> Bool] *)
 Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
   Tree.Bst.is_ordered cmp (convert.into.tree t).
@@ -1891,6 +1919,7 @@ Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A)
 (* The three tests at once: a tree that passes is one that [insert] and
  * [remove] keep in shape.
  *)
+(* Tree.Avl.is_valid *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Avl A -> Bool] *)
 Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
   Bool.and (is_measured t) (Bool.and (is_balanced t) (is_ordered cmp t)).
@@ -1899,6 +1928,7 @@ Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
  * elements at each node. [tester] is bound outside the [fix], so the
  * recursion carries the two trees only.
  *)
+(* Tree.Avl.equal_to *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Avl A -> Avl A -> Bool] *)
 Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
   fix go (t : Avl A) (u : Avl A) : Bool :=
@@ -1909,13 +1939,14 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | _,                _                => false
     end.
 
-Module rotate. (* rotate *)
+Module rotate. (* Tree.Avl.rotate *)
 
 (* A node whose left subtree stands two above its right one, rebuilt one
  * level lower on the left. Where the left subtree's own right subtree is the
  * higher, its root comes up to the top: a double rotation. Otherwise the
  * left subtree's root does: a single one.
  *)
+(* Tree.Avl.rotate.right *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match l with
@@ -1932,6 +1963,7 @@ Definition right := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   end.
 
 (* The mirror of [rotate.right], for a right subtree two above the left. *)
+(* Tree.Avl.rotate.left *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition left := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match r with
@@ -1947,11 +1979,12 @@ Definition left := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
       end
   end.
 
-End rotate. (* rotate *)
+End rotate. (* Tree.Avl.rotate *)
 
 (* A node over [l] and [r] whose heights may be two apart: the higher side is
  * rotated down, and otherwise the node is built as it stands.
  *)
+(* Tree.Avl.balance *)
 (* [forall {A : Type}, Avl A -> A -> Avl A -> Avl A] *)
 Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
   match Nat0.equal_to (height l) (++ (++ (height r))) with
@@ -1967,6 +2000,7 @@ Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
  * from the root down. Its answer is the tree's membership only where the
  * tree is [Ordered].
  *)
+(* Tree.Avl.contains *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Bool] *)
 Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Bool :=
   match t with
@@ -1983,6 +2017,7 @@ Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : 
  * it ends on, and rebalances each node on the way back up. An element the
  * tree already holds is not added again.
  *)
+(* Tree.Avl.insert *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Avl A] *)
 Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Avl A :=
   match t with
@@ -2000,6 +2035,7 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Av
  * [Ordered] tree the first element is the smallest, by
  * [extraction.minimality].
  *)
+(* Tree.Avl.pop *)
 (* [forall {A : Type}, Avl A -> Option (Product A (Avl A))] *)
 Fixpoint pop {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
   match t with
@@ -2015,6 +2051,7 @@ Fixpoint pop {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
  * element of [r] becomes the root, the one element that may stand between
  * the two.
  *)
+(* Tree.Avl.join *)
 (* [forall {A : Type}, Avl A -> Avl A -> Avl A] *)
 Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
   match pop r with
@@ -2026,6 +2063,7 @@ Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
  * the node goes and its two subtrees are joined; each node on the way back
  * up is rebalanced.
  *)
+(* Tree.Avl.remove *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Avl A] *)
 Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Avl A :=
   match t with
@@ -2041,6 +2079,7 @@ Fixpoint remove {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Av
 (* [map] applies [f] to every element and keeps the shape and the stored
  * heights.
  *)
+(* Tree.Avl.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Avl A -> Avl B] *)
 Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Avl A) : Avl B :=
   match t with
@@ -2048,9 +2087,9 @@ Fixpoint map {A : Type} {B : Type} (f : A -> B) (t : Avl A) : Avl B :=
   | Tree.Avl.Node l a r h => Tree.Avl.Node (map f l) (f a) (map f r) h
   end.
 
-Module construction. (* construction *)
+Module construction. (* Tree.Avl.construction *)
 
-(* construction.measurement *)
+(* Tree.Avl.construction.measurement *)
 Theorem measurement
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (node l a r).
@@ -2061,11 +2100,11 @@ Proof.
   ipso (conjoin (refl _), (conjoin &ml, &mr)).
 Qed.
 
-End construction. (* construction *)
+End construction. (* Tree.Avl.construction *)
 
-Module measurement. (* measurement *)
+Module measurement. (* Tree.Avl.measurement *)
 
-(* measurement.specification *)
+(* Tree.Avl.measurement.specification *)
 Theorem specification
   : forall {A : Type} (t : Avl A), Measured t -> height t = Tree.Binary.height (convert.into.tree t).
 Proof.
@@ -2085,7 +2124,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* measurement.reflection *)
+(* Tree.Avl.measurement.reflection *)
 Theorem reflection
   : forall {A : Type} (t : Avl A), Assert (is_measured t) <-> Measured t.
 Proof.
@@ -2118,14 +2157,14 @@ Proof.
       ipso (modus aequans (Assert.conjunction _ _), (conjoin &he, &w3)).
 Qed.
 
-End measurement. (* measurement *)
+End measurement. (* Tree.Avl.measurement *)
 
 (* The laws of the rule [Balanced], under a noun of their own: [balance]
  * and [balancing] are the operation and its laws.
  *)
-Module equilibrium. (* equilibrium *)
+Module equilibrium. (* Tree.Avl.equilibrium *)
 
-(* equilibrium.reflection *)
+(* Tree.Avl.equilibrium.reflection *)
 Theorem reflection
   : forall {A : Type} (t : Avl A), Assert (is_balanced t) <-> Balanced t.
 Proof.
@@ -2207,11 +2246,11 @@ Proof.
       ipso (modus aequans (Assert.conjunction _ _), (conjoin &hr, &w3)).
 Qed.
 
-End equilibrium. (* equilibrium *)
+End equilibrium. (* Tree.Avl.equilibrium *)
 
-Module order. (* order *)
+Module order. (* Tree.Avl.order *)
 
-(* order.reflection *)
+(* Tree.Avl.order.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -2221,11 +2260,11 @@ Proof.
   ipso (Tree.Bst.order.reflection &C (convert.into.tree &t)).
 Qed.
 
-End order. (* order *)
+End order. (* Tree.Avl.order *)
 
-Module validity. (* validity *)
+Module validity. (* Tree.Avl.validity *)
 
-(* validity.reflection *)
+(* Tree.Avl.validity.reflection *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -2256,11 +2295,11 @@ Proof.
     ipso (modus aequans (Assert.conjunction _ _), (conjoin &am, &w3)).
 Qed.
 
-End validity. (* validity *)
+End validity. (* Tree.Avl.validity *)
 
-Module search. (* search *)
+Module search. (* Tree.Avl.search *)
 
-(* search.specification *)
+(* Tree.Avl.search.specification *)
 Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -2284,17 +2323,17 @@ Proof.
   ipso (Tree.Bst.search.specification &C &a (convert.into.tree &t) &o).
 Qed.
 
-End search. (* search *)
+End search. (* Tree.Avl.search *)
 
-Module rotation. (* rotation *)
+Module rotation. (* Tree.Avl.rotation *)
 
-Module right. (* rotation.right *)
+Module right. (* Tree.Avl.rotation.right *)
 
 (* A rotation keeps the elements in their order from left to right, so the
  * two lists [Tree.Binary.convert.into.list] reads are the same;
  * [membership] and [size] both go through them.
  *)
-(* rotation.right.sequence *)
+(* Tree.Avl.rotation.right.sequence *)
 Lemma sequence
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.convert.into.list (convert.into.tree (rotate.right l a r))
@@ -2350,7 +2389,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* rotation.right.membership *)
+(* Tree.Avl.rotation.right.membership *)
 Theorem membership
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (rotate.right l a r))
@@ -2363,7 +2402,7 @@ Proof.
   ipso (Biconditional.transitivity &here (Biconditional.symmetry &there)).
 Qed.
 
-(* rotation.right.size *)
+(* Tree.Avl.rotation.right.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.size (convert.into.tree (rotate.right l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
@@ -2380,7 +2419,7 @@ Qed.
 (* A subtree that moves to a new parent is below or above it by
  * transitivity, through the element it was compared with before.
  *)
-(* rotation.right.order *)
+(* Tree.Avl.rotation.right.order *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -2440,7 +2479,7 @@ Proof.
             (conjoin &oll, (conjoin &blr, (conjoin &above, (conjoin &olr, &ordr)))))).
 Qed.
 
-(* rotation.right.measurement *)
+(* Tree.Avl.rotation.right.measurement *)
 Theorem measurement
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (rotate.right l a r).
@@ -2469,7 +2508,7 @@ Qed.
  * [height r]; every height of the result is then rewritten into one number,
  * and each balance condition closes as an equation of that number.
  *)
-(* rotation.right.balance *)
+(* Tree.Avl.rotation.right.balance *)
 Theorem balance
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> Balanced r ->
@@ -2638,7 +2677,7 @@ Qed.
 (* The result is as high as [l], or one higher when the two subtrees of [l]
  * were equally high.
  *)
-(* rotation.right.growth *)
+(* Tree.Avl.rotation.right.growth *)
 Theorem growth
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Balanced l -> height l = ++ (++ (height r)) ->
@@ -2805,11 +2844,11 @@ Proof.
           ex &t quodlibet.
 Qed.
 
-End right. (* rotation.right *)
+End right. (* Tree.Avl.rotation.right *)
 
-Module left. (* rotation.left *)
+Module left. (* Tree.Avl.rotation.left *)
 
-(* rotation.left.sequence *)
+(* Tree.Avl.rotation.left.sequence *)
 Lemma sequence
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.convert.into.list (convert.into.tree (rotate.left l a r))
@@ -2855,7 +2894,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* rotation.left.membership *)
+(* Tree.Avl.rotation.left.membership *)
 Theorem membership
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (rotate.left l a r))
@@ -2868,7 +2907,7 @@ Proof.
   ipso (Biconditional.transitivity &here (Biconditional.symmetry &there)).
 Qed.
 
-(* rotation.left.size *)
+(* Tree.Avl.rotation.left.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.size (convert.into.tree (rotate.left l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
@@ -2882,7 +2921,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* rotation.left.order *)
+(* Tree.Avl.rotation.left.order *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -2942,7 +2981,7 @@ Proof.
             (conjoin (conjoin &below, (conjoin &arl, (conjoin &ordl, &orl))), &orr))).
 Qed.
 
-(* rotation.left.measurement *)
+(* Tree.Avl.rotation.left.measurement *)
 Theorem measurement
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (rotate.left l a r).
@@ -2967,7 +3006,7 @@ Proof.
     + ipso (construction.measurement _ _ _ (construction.measurement _ _ _ &ml &mrl) &mrr).
 Qed.
 
-(* rotation.left.balance *)
+(* Tree.Avl.rotation.left.balance *)
 Theorem balance
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced l -> Balanced r ->
@@ -3136,7 +3175,7 @@ Proof.
                 &brr)).
 Qed.
 
-(* rotation.left.growth *)
+(* Tree.Avl.rotation.left.growth *)
 Theorem growth
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured r -> Balanced r -> height r = ++ (++ (height l)) ->
@@ -3303,13 +3342,13 @@ Proof.
           ipso (disjoin (refl _), _).
 Qed.
 
-End left. (* rotation.left *)
+End left. (* Tree.Avl.rotation.left *)
 
-End rotation. (* rotation *)
+End rotation. (* Tree.Avl.rotation *)
 
-Module balancing. (* balancing *)
+Module balancing. (* Tree.Avl.balancing *)
 
-(* balancing.measurement *)
+(* Tree.Avl.balancing.measurement *)
 Theorem measurement
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Measured (balance l a r).
@@ -3326,7 +3365,7 @@ Qed.
 (* The heights of [l] and [r] may be up to two apart, as they are just
  * after one of them grew or shrank by one.
  *)
-(* balancing.balance *)
+(* Tree.Avl.balancing.balance *)
 Theorem balance
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
@@ -3379,7 +3418,7 @@ Proof.
       ipso (conjoin &rel, (conjoin &bl, &br)).
 Qed.
 
-(* balancing.membership *)
+(* Tree.Avl.balancing.membership *)
 Theorem membership
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (Tree.Avl.balance l a r))
@@ -3394,7 +3433,7 @@ Proof.
     + ipso (Biconditional.reflexivity _).
 Qed.
 
-(* balancing.order *)
+(* Tree.Avl.balancing.order *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -3410,7 +3449,7 @@ Proof.
     + ipso &o.
 Qed.
 
-(* balancing.size *)
+(* Tree.Avl.balancing.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A),
       Tree.Binary.size (convert.into.tree (Tree.Avl.balance l a r)) = Tree.Binary.size (convert.into.tree (node l a r)).
@@ -3424,13 +3463,13 @@ Proof.
     + quod idem est.
 Qed.
 
-Module shrinkage. (* balancing.shrinkage *)
+Module shrinkage. (* Tree.Avl.balancing.shrinkage *)
 
 (* [h] is the height the left subtree had before it lost one level or none,
  * and [l] is what it became: the result is as high as a node over the old
  * subtree and [r], or one lower.
  *)
-(* balancing.shrinkage.left *)
+(* Tree.Avl.balancing.shrinkage.left *)
 Lemma left
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (h : Nat0),
       Measured r -> Balanced r ->
@@ -3597,7 +3636,7 @@ Proof.
 Qed.
 
 (* The mirror of [balancing.shrinkage.left], for the right subtree. *)
-(* balancing.shrinkage.right *)
+(* Tree.Avl.balancing.shrinkage.right *)
 Lemma right
   : forall {A : Type} (l : Avl A) (a : A) (r : Avl A) (h : Nat0),
       Measured l -> Balanced l ->
@@ -3760,16 +3799,16 @@ Proof.
               ipso (disjoin _, (refl _)).
 Qed.
 
-End shrinkage. (* balancing.shrinkage *)
+End shrinkage. (* Tree.Avl.balancing.shrinkage *)
 
-End balancing. (* balancing *)
+End balancing. (* Tree.Avl.balancing *)
 
-Module insertion. (* insertion *)
+Module insertion. (* Tree.Avl.insertion *)
 
 (* This law asks for no ordered tree: [insert] adds [a] and loses nothing
  * on any tree.
  *)
-(* insertion.membership *)
+(* Tree.Avl.insertion.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -3870,9 +3909,9 @@ Proof.
       ipso (Biconditional.transitivity &bm &shift).
 Qed.
 
-Module preservation. (* insertion.preservation *)
+Module preservation. (* Tree.Avl.insertion.preservation *)
 
-(* insertion.preservation.measurement *)
+(* Tree.Avl.insertion.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Measured (insert cmp a t).
@@ -3894,7 +3933,7 @@ Proof.
       ipso (balancing.measurement &l &b (insert &cmp &a &r) &ml &mr').
 Qed.
 
-(* insertion.preservation.order *)
+(* Tree.Avl.insertion.preservation.order *)
 Theorem order
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -3988,7 +4027,7 @@ Qed.
  * apart from its sibling, which is what the height bound says, and the
  * height bound reads the rotation laws, which need that subtree balanced.
  *)
-(* insertion.preservation.invariance *)
+(* Tree.Avl.insertion.preservation.invariance *)
 Lemma invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
@@ -4409,7 +4448,7 @@ Proof.
                         ex &t2 quodlibet.
 Qed.
 
-(* insertion.preservation.balance *)
+(* Tree.Avl.insertion.preservation.balance *)
 Theorem balance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t -> Balanced (insert cmp a t).
@@ -4419,9 +4458,9 @@ Proof.
   ipso &kept.
 Qed.
 
-End preservation. (* insertion.preservation *)
+End preservation. (* Tree.Avl.insertion.preservation *)
 
-(* insertion.growth *)
+(* Tree.Avl.insertion.growth *)
 Theorem growth
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
@@ -4435,9 +4474,9 @@ Qed.
 (* [contains] and [insert] walk the same path, so the size laws read the
  * tree's shape alone and ask for no ordered tree.
  *)
-Module size. (* insertion.size *)
+Module size. (* Tree.Avl.insertion.size *)
 
-(* insertion.size.growth *)
+(* Tree.Avl.insertion.size.growth *)
 Theorem growth
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = false ->
@@ -4483,7 +4522,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* insertion.size.invariance *)
+(* Tree.Avl.insertion.size.invariance *)
 Theorem invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = true ->
@@ -4512,15 +4551,15 @@ Proof.
       quod idem est.
 Qed.
 
-End size. (* insertion.size *)
+End size. (* Tree.Avl.insertion.size *)
 
-End insertion. (* insertion *)
+End insertion. (* Tree.Avl.insertion *)
 
-Module extraction. (* extraction *)
+Module extraction. (* Tree.Avl.extraction *)
 
-Module absence. (* extraction.absence *)
+Module absence. (* Tree.Avl.extraction.absence *)
 
-(* extraction.absence.specification *)
+(* Tree.Avl.extraction.absence.specification *)
 Theorem specification
   : forall {A : Type} (t : Avl A), pop t = None <-> t = Tree.Avl.Leaf.
 Proof.
@@ -4542,12 +4581,12 @@ Proof.
     quod idem est.
 Qed.
 
-End absence. (* extraction.absence *)
+End absence. (* Tree.Avl.extraction.absence *)
 
 (* This law asks for no ordered tree: on any tree, the element taken out
  * and the tree that is left hold what the tree held.
  *)
-(* extraction.membership *)
+(* Tree.Avl.extraction.membership *)
 Theorem membership
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       pop t = Some (Product.introduction m rest) ->
@@ -4608,7 +4647,7 @@ Qed.
 (* Transitivity is the one property of [lt] this law reads, so it takes
  * that alone and no comparison.
  *)
-(* extraction.minimality *)
+(* Tree.Avl.extraction.minimality *)
 Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -4686,10 +4725,10 @@ Proof.
       ipso &done.
 Qed.
 
-Module preservation. (* extraction.preservation *)
+Module preservation. (* Tree.Avl.extraction.preservation *)
 
 (* What is left of the left subtree was in it, so it is still below [a]. *)
-(* extraction.preservation.order *)
+(* Tree.Avl.extraction.preservation.order *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -4743,7 +4782,7 @@ Proof.
       ipso (balancing.order &transitive &l' &a &r &on).
 Qed.
 
-(* extraction.preservation.measurement *)
+(* Tree.Avl.extraction.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> pop t = Some (Product.introduction m rest) -> Measured rest.
@@ -4776,7 +4815,7 @@ Qed.
  * induction, as for [insert]: the height bound keeps the two subtrees of
  * each rebuilt node within [balance]'s reach.
  *)
-(* extraction.preservation.invariance *)
+(* Tree.Avl.extraction.preservation.invariance *)
 Lemma invariance
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
@@ -4843,7 +4882,7 @@ Proof.
         ipso (balancing.shrinkage.left &l' &a &r (height &l) &mr &br &rel &g).
 Qed.
 
-(* extraction.preservation.balance *)
+(* Tree.Avl.extraction.preservation.balance *)
 Theorem balance
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
@@ -4854,9 +4893,9 @@ Proof.
   ipso &kept.
 Qed.
 
-End preservation. (* extraction.preservation *)
+End preservation. (* Tree.Avl.extraction.preservation *)
 
-(* extraction.shrinkage *)
+(* Tree.Avl.extraction.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
@@ -4867,7 +4906,7 @@ Proof.
   ipso &shrunk.
 Qed.
 
-(* extraction.size *)
+(* Tree.Avl.extraction.size *)
 Theorem size
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
       pop t = Some (Product.introduction m rest) ->
@@ -4908,11 +4947,11 @@ Proof.
       quod idem est.
 Qed.
 
-End extraction. (* extraction *)
+End extraction. (* Tree.Avl.extraction *)
 
-Module joining. (* joining *)
+Module joining. (* Tree.Avl.joining *)
 
-(* joining.membership *)
+(* Tree.Avl.joining.membership *)
 Theorem membership
   : forall {A : Type} (l : Avl A) (r : Avl A) (b : A),
       Tree.Binary.Contains b (convert.into.tree (join l r))
@@ -4951,7 +4990,7 @@ Proof.
         ipso &now.
 Qed.
 
-(* joining.size *)
+(* Tree.Avl.joining.size *)
 Theorem size
   : forall {A : Type} (l : Avl A) (r : Avl A),
       Tree.Binary.size (convert.into.tree (join l r))
@@ -4984,12 +5023,12 @@ Proof.
     quod idem est.
 Qed.
 
-Module preservation. (* joining.preservation *)
+Module preservation. (* Tree.Avl.joining.preservation *)
 
 (* [b] stands between the two trees: every element of [l] is below it, and
  * every element of [r] above it.
  *)
-(* joining.preservation.order *)
+(* Tree.Avl.joining.preservation.order *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
@@ -5032,7 +5071,7 @@ Proof.
     ipso (balancing.order &transitive &l &m &r' &on).
 Qed.
 
-(* joining.preservation.measurement *)
+(* Tree.Avl.joining.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Measured (join l r).
@@ -5050,7 +5089,7 @@ Qed.
 (* The two trees are within one level of each other, as the subtrees of a
  * balanced node are.
  *)
-(* joining.preservation.balance *)
+(* Tree.Avl.joining.preservation.balance *)
 Theorem balance
   : forall {A : Type} (l : Avl A) (r : Avl A),
       Measured l -> Measured r -> Balanced l -> Balanced r ->
@@ -5089,13 +5128,13 @@ Proof.
     ipso (balancing.balance &l &m &r' &ml &mr' &bl &br' &near).
 Qed.
 
-End preservation. (* joining.preservation *)
+End preservation. (* Tree.Avl.joining.preservation *)
 
-End joining. (* joining *)
+End joining. (* Tree.Avl.joining *)
 
-Module removal. (* removal *)
+Module removal. (* Tree.Avl.removal *)
 
-(* removal.membership *)
+(* Tree.Avl.removal.membership *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -5266,9 +5305,9 @@ Proof.
       ipso (Biconditional.transitivity &bm &shift).
 Qed.
 
-Module preservation. (* removal.preservation *)
+Module preservation. (* Tree.Avl.removal.preservation *)
 
-(* removal.preservation.order *)
+(* Tree.Avl.removal.preservation.order *)
 Theorem order
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
@@ -5350,7 +5389,7 @@ Proof.
           &l &c (remove &cmp &a &r) &on).
 Qed.
 
-(* removal.preservation.measurement *)
+(* Tree.Avl.removal.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Measured (remove cmp a t).
@@ -5376,7 +5415,7 @@ Qed.
  * induction, as for [insert]: the height bound keeps the two subtrees of
  * each rebuilt node within [balance]'s reach.
  *)
-(* removal.preservation.invariance *)
+(* Tree.Avl.removal.preservation.invariance *)
 Lemma invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
@@ -5474,7 +5513,7 @@ Proof.
         ipso (balancing.shrinkage.right &l &c (remove &cmp &a &r) (height &r) &ml &bl &rel &g).
 Qed.
 
-(* removal.preservation.balance *)
+(* Tree.Avl.removal.preservation.balance *)
 Theorem balance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t -> Balanced (remove cmp a t).
@@ -5484,9 +5523,9 @@ Proof.
   ipso &kept.
 Qed.
 
-End preservation. (* removal.preservation *)
+End preservation. (* Tree.Avl.removal.preservation *)
 
-(* removal.shrinkage *)
+(* Tree.Avl.removal.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       Measured t -> Balanced t ->
@@ -5500,9 +5539,9 @@ Qed.
 (* [contains] and [remove] walk the same path, so the size laws read the
  * tree's shape alone and ask for no ordered tree.
  *)
-Module size. (* removal.size *)
+Module size. (* Tree.Avl.removal.size *)
 
-(* removal.size.shrinkage *)
+(* Tree.Avl.removal.size.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = true ->
@@ -5551,7 +5590,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* removal.size.invariance *)
+(* Tree.Avl.removal.size.invariance *)
 Theorem invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
       contains cmp a t = false ->
@@ -5579,19 +5618,19 @@ Proof.
       quod idem est.
 Qed.
 
-End size. (* removal.size *)
+End size. (* Tree.Avl.removal.size *)
 
-End removal. (* removal *)
+End removal. (* Tree.Avl.removal *)
 
 (* [map] keeps every stored height, and the operations below choose their
  * branch by heights alone, so each of them takes the same branch on a tree
  * and on its image.
  *)
-Module mapping. (* mapping *)
+Module mapping. (* Tree.Avl.mapping *)
 
-Module invariance. (* mapping.invariance *)
+Module invariance. (* Tree.Avl.mapping.invariance *)
 
-(* mapping.invariance.height *)
+(* Tree.Avl.mapping.invariance.height *)
 Theorem height
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), height (map f t) = height t.
 Proof.
@@ -5603,11 +5642,11 @@ Proof.
     quod idem est.
 Qed.
 
-End invariance. (* mapping.invariance *)
+End invariance. (* Tree.Avl.mapping.invariance *)
 
-Module commutation. (* mapping.commutation *)
+Module commutation. (* Tree.Avl.mapping.commutation *)
 
-(* mapping.commutation.construction *)
+(* Tree.Avl.mapping.commutation.construction *)
 Theorem construction
   : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (node l a r) = node (map f l) (f a) (map f r).
@@ -5619,9 +5658,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module rotation. (* mapping.commutation.rotation *)
+Module rotation. (* Tree.Avl.mapping.commutation.rotation *)
 
-(* mapping.commutation.rotation.right *)
+(* Tree.Avl.mapping.commutation.rotation.right *)
 Theorem right
   : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (rotate.right l a r) = rotate.right (map f l) (f a) (map f r).
@@ -5661,7 +5700,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* mapping.commutation.rotation.left *)
+(* Tree.Avl.mapping.commutation.rotation.left *)
 Theorem left
   : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (rotate.left l a r) = rotate.left (map f l) (f a) (map f r).
@@ -5701,9 +5740,9 @@ Proof.
       quod idem est.
 Qed.
 
-End rotation. (* mapping.commutation.rotation *)
+End rotation. (* Tree.Avl.mapping.commutation.rotation *)
 
-(* mapping.commutation.balancing *)
+(* Tree.Avl.mapping.commutation.balancing *)
 Theorem balancing
   : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (a : A) (r : Avl A),
       map f (balance l a r) = balance (map f l) (f a) (map f r).
@@ -5718,7 +5757,7 @@ Proof.
     + ipso (mapping.commutation.construction &f &l &a &r).
 Qed.
 
-(* mapping.commutation.extraction *)
+(* Tree.Avl.mapping.commutation.extraction *)
 Theorem extraction
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
       pop (map f t) = Option.map (Product.bimap f (map f)) (pop t).
@@ -5738,7 +5777,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* mapping.commutation.joining *)
+(* Tree.Avl.mapping.commutation.joining *)
 Theorem joining
   : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (r : Avl A),
       map f (join l r) = join (map f l) (map f r).
@@ -5754,9 +5793,9 @@ Proof.
     ipso (mapping.commutation.balancing &f &l &m &r').
 Qed.
 
-Module conversion. (* mapping.commutation.conversion *)
+Module conversion. (* Tree.Avl.mapping.commutation.conversion *)
 
-(* mapping.commutation.conversion.tree *)
+(* Tree.Avl.mapping.commutation.conversion.tree *)
 Theorem tree
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
       convert.into.tree (map f t) = Tree.Binary.map f (convert.into.tree t).
@@ -5770,13 +5809,13 @@ Proof.
     quod idem est.
 Qed.
 
-End conversion. (* mapping.commutation.conversion *)
+End conversion. (* Tree.Avl.mapping.commutation.conversion *)
 
-End commutation. (* mapping.commutation *)
+End commutation. (* Tree.Avl.mapping.commutation *)
 
-Module preservation. (* mapping.preservation *)
+Module preservation. (* Tree.Avl.mapping.preservation *)
 
-(* mapping.preservation.measurement *)
+(* Tree.Avl.mapping.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), Measured t -> Measured (map f t).
 Proof.
@@ -5794,7 +5833,7 @@ Proof.
     ipso (conjoin &e, (conjoin (&IHl &ml), (&IHr &mr))).
 Qed.
 
-(* mapping.preservation.balance *)
+(* Tree.Avl.mapping.preservation.balance *)
 Theorem balance
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A), Balanced t -> Balanced (map f t).
 Proof.
@@ -5812,7 +5851,7 @@ Proof.
     ipso (conjoin &e, (conjoin (&IHl &bl), (&IHr &br))).
 Qed.
 
-(* mapping.preservation.size *)
+(* Tree.Avl.mapping.preservation.size *)
 Theorem size
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
       Tree.Binary.size (convert.into.tree (map f t)) = Tree.Binary.size (convert.into.tree t).
@@ -5825,7 +5864,7 @@ Qed.
 (* One direction only, as for [Tree.Binary.map]: where [f] sends two
  * elements to one, [f a] is a member through either of them.
  *)
-(* mapping.preservation.membership *)
+(* Tree.Avl.mapping.preservation.membership *)
 Theorem membership
   : forall {A : Type} {B : Type} (f : A -> B) (a : A) (t : Avl A),
       Tree.Binary.Contains a (convert.into.tree t)
@@ -5836,9 +5875,9 @@ Proof.
   ipso (Tree.Binary.mapping.preservation.membership &f &a (convert.into.tree &t) &c).
 Qed.
 
-End preservation. (* mapping.preservation *)
+End preservation. (* Tree.Avl.mapping.preservation *)
 
-(* mapping.composition *)
+(* Tree.Avl.mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (t : Avl A),
       map g (map f t) = map (fun (a : A) . g (f a)) t.
@@ -5852,7 +5891,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* mapping.extensionality *)
+(* Tree.Avl.mapping.extensionality *)
 Theorem extensionality
   : forall {A : Type} {B : Type} (f : A -> B) (g : A -> B) (t : Avl A),
       (forall (a : A), f a = g a) -> map f t = map g t.
@@ -5866,11 +5905,11 @@ Proof.
     quod idem est.
 Qed.
 
-End mapping. (* mapping *)
+End mapping. (* Tree.Avl.mapping *)
 
-Module equality. (* equality *)
+Module equality. (* Tree.Avl.equality *)
 
-(* equality.reflection *)
+(* Tree.Avl.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (t : Avl A) (u : Avl A),
       equal_to Comparable.equal_to t u = true <-> t = u.
@@ -5933,7 +5972,7 @@ Proof.
       ipso &whole.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Tree.Avl.equality *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Avl_comparable

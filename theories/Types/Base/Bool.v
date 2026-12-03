@@ -22,6 +22,7 @@ Inductive T : Type :=
 
 Abbreviation Bool := T.
 
+(* negate *)
 (* [Bool -> Bool] *)
 Definition negate := fun (b : Bool) .
   match b with
@@ -32,6 +33,7 @@ Definition negate := fun (b : Bool) .
 Notation "! b" := (negate b) (only parsing)
   : jw_bool_scope.
 
+(* and *)
 (* [Bool -> Bool -> Bool] *)
 Definition and := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -42,6 +44,7 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 && b2" := (and b1 b2) (only parsing)
   : jw_bool_scope.
 
+(* or *)
 (* [Bool -> Bool -> Bool] *)
 Definition or := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -52,6 +55,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 || b2" := (or b1 b2) (only parsing)
   : jw_bool_scope.
 
+(* xor *)
 (* [Bool -> Bool -> Bool] *)
 Definition xor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -62,6 +66,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 ^^ b2" := (xor b1 b2) (only parsing)
   : jw_bool_scope.
 
+(* equal_to *)
 (* [Bool -> Bool -> Bool] *)
 Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
   match b1, b2 with

@@ -19,6 +19,7 @@ Arguments Sigma.introduction {A} {B} a b.
 
 Abbreviation Sigma := T.
 
+(* induction *)
 (* [forall (A : Type) (B : A -> Type) (P : Sigma A B -> Prop),
  *    (forall (a : A) (b : B a), P (introduction a b)) -> forall (s : Sigma A B), P s]
  *)
@@ -33,12 +34,14 @@ Definition induction
       | Sigma.introduction a b => step a b
       end.
 
+(* witness *)
 (* [forall {A : Type} {B : A -> Type}, Sigma A B -> A] *)
 Definition witness := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
   match s return A with
   | Sigma.introduction a _ => a
   end.
 
+(* evidence *)
 (* [forall {A : Type} {B : A -> Type} (s : Sigma A B), B (witness s)] *)
 Definition evidence := fun {A : Type} {B : A -> Type} (s : Sigma A B) .
   match s return B (witness s) with

@@ -35,6 +35,7 @@ Inductive T : Type :=
 
 Abbreviation Bit := T.
 
+(* flip *)
 (* [Bit -> Bit] *)
 Definition flip := fun (b : Bit) .
   match b with
@@ -45,6 +46,7 @@ Definition flip := fun (b : Bit) .
 Notation "~. b" := (flip b) (only parsing)
   : jw_bit_scope.
 
+(* and *)
 (* [Bit -> Bit -> Bit] *)
 Definition and := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
@@ -55,6 +57,7 @@ Definition and := fun (b1 : Bit) (b2 : Bit) .
 Notation "b1 &. b2" := (and b1 b2) (only parsing)
   : jw_bit_scope.
 
+(* or *)
 (* [Bit -> Bit -> Bit] *)
 Definition or := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
@@ -65,6 +68,7 @@ Definition or := fun (b1 : Bit) (b2 : Bit) .
 Notation "b1 |. b2" := (or b1 b2) (only parsing)
   : jw_bit_scope.
 
+(* xor *)
 (* [Bit -> Bit -> Bit] *)
 Definition xor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
@@ -79,6 +83,7 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+(* convert.into.bool *)
 (* [Bit -> Bool] *)
 Definition bool := fun (b : Bit) .
   match b with
@@ -86,6 +91,7 @@ Definition bool := fun (b : Bit) .
   | One  => true
   end.
 
+(* convert.into.nat0 *)
 (* [Bit -> Nat0] *)
 Definition nat0 := fun (b : Bit) .
   match b with
@@ -105,6 +111,7 @@ Definition fast := fun (b : Bit) .
 
 End nat0. (* convert.into.nat0 *)
 
+(* convert.into.numeral *)
 (* [Bit -> Literal.Unsigned] *)
 Definition numeral := fun (b : Bit) .
   match b with
@@ -116,6 +123,7 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+(* convert.from.bool *)
 (* [Bool -> Bit] *)
 Definition bool := fun (b : Bool) .
   match b with
@@ -124,6 +132,7 @@ Definition bool := fun (b : Bool) .
   end.
 
 (* The literals [0] and [1], one decimal digit each; any other is refused. *)
+(* convert.from.numeral *)
 (* [Literal.Unsigned -> Option Bit] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -141,6 +150,7 @@ End convert. (* convert *)
 (* The carry out and the sum of [carry + a + b], the carry first on both
  * sides.
  *)
+(* add_with_carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition add_with_carry := fun (carry : Bit) (a : Bit) (b : Bit) .
   (or (and a b) (and carry (xor a b)), xor (xor a b) carry)%prod.
@@ -148,10 +158,12 @@ Definition add_with_carry := fun (carry : Bit) (a : Bit) (b : Bit) .
 (* The borrow out and the difference of [a - b - borrow], the borrow first
  * on both sides, as for [add_with_carry].
  *)
+(* sub_with_borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition sub_with_borrow := fun (borrow : Bit) (a : Bit) (b : Bit) .
   (or (and (flip a) b) (and borrow (flip (xor a b))), xor (xor a b) borrow)%prod.
 
+(* equal_to *)
 (* [Bit -> Bit -> Bool] *)
 Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
   match b1, b2 with
