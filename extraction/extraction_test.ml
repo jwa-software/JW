@@ -570,18 +570,18 @@ let json_value =
 
 let () =
   check
-    "Json.convert.into.utf8_string"
-    (string_of_utf8_string (Json.Coq_convert.Coq_into.utf8_string json_value)
+    "Json.convert.into.utf8.string"
+    (string_of_utf8_string (Json.Coq_convert.Coq_into.Coq_utf8.string json_value)
      = {|{"a":[null,true,15e-1,"b"]}|});
   check
-    "Json.convert.into.utf8_string, escapes"
+    "Json.convert.into.utf8.string, escapes"
     (string_of_utf8_string
-       (Json.Coq_convert.Coq_into.utf8_string (Json.String (utf8_string "a\"b\\c\n")))
+       (Json.Coq_convert.Coq_into.Coq_utf8.string (Json.String (utf8_string "a\"b\\c\n")))
      = {|"a\"b\\c\n"|});
   check
-    "Json.convert.into.utf8_string, a character past ASCII"
+    "Json.convert.into.utf8.string, a character past ASCII"
     (string_of_utf8_string
-       (Json.Coq_convert.Coq_into.utf8_string (Json.String (utf8_string "\xc3\xa9")))
+       (Json.Coq_convert.Coq_into.Coq_utf8.string (Json.String (utf8_string "\xc3\xa9")))
      = "\"\xc3\xa9\"");
   check
     "Comparable.equal_to Json.equal_to"
@@ -607,7 +607,8 @@ let () =
    "b" the later stands, in [Json.member] and in the map of the members. *)
 let () =
   match
-    Json.Coq_convert.Coq_from.utf8_string (utf8_string {|{"b":true,"a":null,"b":false}|})
+    Json.Coq_convert.Coq_from.Coq_utf8.string
+      (utf8_string {|{"b":true,"a":null,"b":false}|})
   with
   | Error _ -> check "Json.member, the text read" false
   | Ok j ->
@@ -631,7 +632,7 @@ let () =
 ;;
 
 (* The checks of a reader of JSON text, each named after the reader [name];
-   [Json.convert.from.utf8_string] and [Json.convert.from.utf8_string.fast] answer
+   [Json.convert.from.utf8.string] and [Json.convert.from.utf8.string.fast] answer
    every text alike, so both pass the same ones. *)
 let check_json_reader name read =
   let parsed s = read (utf8_string s) in
@@ -650,8 +651,8 @@ let check_json_reader name read =
     (name ^ ", whitespace")
     (reads " {\t\"a\" :\n[ null , true , 15e-1 , \"b\" ]\r} " json_value);
   check
-    (name ^ " of Json.convert.into.utf8_string")
-    (match read (Json.Coq_convert.Coq_into.utf8_string json_value) with
+    (name ^ " of Json.convert.into.utf8.string")
+    (match read (Json.Coq_convert.Coq_into.Coq_utf8.string json_value) with
      | Ok w -> Comparable.equal_to Json.equal_to w json_value
      | Error _ -> false);
   check
@@ -687,8 +688,10 @@ let check_json_reader name read =
 ;;
 
 let () =
-  check_json_reader "Json.convert.from.utf8_string" Json.Coq_convert.Coq_from.utf8_string;
   check_json_reader
-    "Json.convert.from.utf8_string.fast"
-    Json.Coq_convert.Coq_from.Coq_utf8_string.fast
+    "Json.convert.from.utf8.string"
+    Json.Coq_convert.Coq_from.Coq_utf8.string;
+  check_json_reader
+    "Json.convert.from.utf8.string.fast"
+    Json.Coq_convert.Coq_from.Coq_utf8.Coq_string.fast
 ;;

@@ -46,8 +46,8 @@ Definition coding_text_all_delivers_ascii_conversion_section
   := Ascii.conversion.byte.section.
 
 Definition coding_text_all_delivers_ascii_literal_bytes_section
-  : forall (c : Ascii), Ascii.convert.from.literal_bytes (Ascii.convert.into.literal_bytes c) = Some c
-  := Ascii.conversion.literal_bytes.section.
+  : forall (c : Ascii), Ascii.convert.from.literal.bytes (Ascii.convert.into.literal.bytes c) = Some c
+  := Ascii.conversion.literal.bytes.section.
 
 Definition coding_text_all_reads_ascii_literal
   : Ascii.convert.into.byte "A"%ac = 0x41%byte
@@ -70,22 +70,22 @@ Fail Definition coding_text_all_refuses_ascii_literal_long
   := "ab"%ac.
 
 Definition coding_text_all_decodes_ascii_latin1
-  : Ascii.convert.from.literal_bytes (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
+  : Ascii.convert.from.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
     = Some (Ascii.convert.from.byte 0xe9%byte)
   := Identity.reflexivity _.
 
 Definition coding_text_all_encodes_ascii_latin1
-  : Ascii.convert.into.literal_bytes (Ascii.convert.from.byte 0xe9%byte)
+  : Ascii.convert.into.literal.bytes (Ascii.convert.from.byte 0xe9%byte)
     = (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
 Definition coding_text_all_refuses_ascii_beyond_latin1
-  : Ascii.convert.from.literal_bytes (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
+  : Ascii.convert.from.literal.bytes (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
     = None
   := Identity.reflexivity _.
 
 Definition coding_text_all_refuses_ascii_malformed
-  : Ascii.convert.from.literal_bytes (Literal.Byte.xc3 :: Literal.Byte.x41 :: [])%list = None
+  : Ascii.convert.from.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.x41 :: [])%list = None
   := Identity.reflexivity _.
 
 Definition coding_text_all_delivers_ascii_code_injectivity
@@ -159,37 +159,37 @@ Definition coding_text_all_delivers_ascii_exclusion
   : forall (c : Ascii), Bool.and (Ascii.test.en.upper c) (Ascii.test.en.lower c) = false
   := Ascii.classification.exclusion.
 
-Definition coding_text_all_delivers_ascii_uppercasing_invariance
-  : forall (c : Ascii), Ascii.test.en.lower c = false -> Ascii.to_upper c = c
-  := Ascii.uppercasing.invariance.
+Definition coding_text_all_delivers_ascii_casing_en_upper_invariance
+  : forall (c : Ascii), Ascii.test.en.lower c = false -> Ascii.case.en.upper c = c
+  := Ascii.casing.en.upper.invariance.
 
-Definition coding_text_all_delivers_ascii_uppercasing_idempotence
-  : forall (c : Ascii), Ascii.to_upper (Ascii.to_upper c) = Ascii.to_upper c
-  := Ascii.uppercasing.idempotence.
+Definition coding_text_all_delivers_ascii_casing_en_upper_idempotence
+  : forall (c : Ascii), Ascii.case.en.upper (Ascii.case.en.upper c) = Ascii.case.en.upper c
+  := Ascii.casing.en.upper.idempotence.
 
-Definition coding_text_all_delivers_ascii_uppercasing_absorption
-  : forall (c : Ascii), Ascii.to_upper (Ascii.to_lower c) = Ascii.to_upper c
-  := Ascii.uppercasing.absorption.
+Definition coding_text_all_delivers_ascii_casing_en_upper_absorption
+  : forall (c : Ascii), Ascii.case.en.upper (Ascii.case.en.lower c) = Ascii.case.en.upper c
+  := Ascii.casing.en.upper.absorption.
 
-Definition coding_text_all_delivers_ascii_uppercasing_inversion
-  : forall (c : Ascii), Ascii.test.en.upper c = true -> Ascii.to_upper (Ascii.to_lower c) = c
-  := Ascii.uppercasing.inversion.lowercasing.
+Definition coding_text_all_delivers_ascii_casing_en_upper_inversion
+  : forall (c : Ascii), Ascii.test.en.upper c = true -> Ascii.case.en.upper (Ascii.case.en.lower c) = c
+  := Ascii.casing.en.upper.inversion.lower.
 
-Definition coding_text_all_delivers_ascii_lowercasing_invariance
-  : forall (c : Ascii), Ascii.test.en.upper c = false -> Ascii.to_lower c = c
-  := Ascii.lowercasing.invariance.
+Definition coding_text_all_delivers_ascii_casing_en_lower_invariance
+  : forall (c : Ascii), Ascii.test.en.upper c = false -> Ascii.case.en.lower c = c
+  := Ascii.casing.en.lower.invariance.
 
-Definition coding_text_all_delivers_ascii_lowercasing_idempotence
-  : forall (c : Ascii), Ascii.to_lower (Ascii.to_lower c) = Ascii.to_lower c
-  := Ascii.lowercasing.idempotence.
+Definition coding_text_all_delivers_ascii_casing_en_lower_idempotence
+  : forall (c : Ascii), Ascii.case.en.lower (Ascii.case.en.lower c) = Ascii.case.en.lower c
+  := Ascii.casing.en.lower.idempotence.
 
-Definition coding_text_all_delivers_ascii_lowercasing_absorption
-  : forall (c : Ascii), Ascii.to_lower (Ascii.to_upper c) = Ascii.to_lower c
-  := Ascii.lowercasing.absorption.
+Definition coding_text_all_delivers_ascii_casing_en_lower_absorption
+  : forall (c : Ascii), Ascii.case.en.lower (Ascii.case.en.upper c) = Ascii.case.en.lower c
+  := Ascii.casing.en.lower.absorption.
 
-Definition coding_text_all_delivers_ascii_lowercasing_inversion
-  : forall (c : Ascii), Ascii.test.en.lower c = true -> Ascii.to_lower (Ascii.to_upper c) = c
-  := Ascii.lowercasing.inversion.uppercasing.
+Definition coding_text_all_delivers_ascii_casing_en_lower_inversion
+  : forall (c : Ascii), Ascii.test.en.lower c = true -> Ascii.case.en.lower (Ascii.case.en.upper c) = c
+  := Ascii.casing.en.lower.inversion.upper.
 
 Definition coding_text_all_computes_ascii_classes
   : Ascii.test.digit "7"%ac = true
@@ -202,14 +202,14 @@ Definition coding_text_all_computes_ascii_classes
 
 Definition coding_text_all_computes_ascii_latin1_letter
   : Ascii.test.en.letter (Ascii.convert.from.byte 0xe9%byte) = false
-    /\ Ascii.to_upper (Ascii.convert.from.byte 0xe9%byte) = Ascii.convert.from.byte 0xe9%byte
+    /\ Ascii.case.en.upper (Ascii.convert.from.byte 0xe9%byte) = Ascii.convert.from.byte 0xe9%byte
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_computes_ascii_case
-  : Ascii.to_upper "a"%ac = "A"%ac
-    /\ Ascii.to_upper "A"%ac = "A"%ac
-    /\ Ascii.to_upper "1"%ac = "1"%ac
-    /\ Ascii.to_lower "Q"%ac = "q"%ac
+  : Ascii.case.en.upper "a"%ac = "A"%ac
+    /\ Ascii.case.en.upper "A"%ac = "A"%ac
+    /\ Ascii.case.en.upper "1"%ac = "1"%ac
+    /\ Ascii.case.en.lower "Q"%ac = "q"%ac
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
@@ -227,8 +227,8 @@ Definition coding_text_all_delivers_ascii_string_conversion_section
   := Ascii.String.conversion.list.section.
 
 Definition coding_text_all_delivers_ascii_string_literal_bytes_section
-  : forall (s : Ascii.String), Ascii.String.convert.from.literal_bytes (Ascii.String.convert.into.literal_bytes s) = Some s
-  := Ascii.String.conversion.literal_bytes.section.
+  : forall (s : Ascii.String), Ascii.String.convert.from.literal.bytes (Ascii.String.convert.into.literal.bytes s) = Some s
+  := Ascii.String.conversion.literal.bytes.section.
 
 Definition coding_text_all_delivers_ascii_string_concatenation_associativity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String), ((s ++ t) ++ u = s ++ (t ++ u))%a
@@ -243,27 +243,27 @@ Definition coding_text_all_delivers_ascii_string_length_additivity
       Ascii.String.length (s ++ t)%a = (Ascii.String.length s + Ascii.String.length t)%n0
   := Ascii.String.length.additivity.over.concatenation.
 
-Definition coding_text_all_delivers_ascii_string_uppercasing_length
-  : forall (s : Ascii.String), Ascii.String.length (Ascii.String.to_upper s) = Ascii.String.length s
-  := Ascii.String.uppercasing.preservation.length.
+Definition coding_text_all_delivers_ascii_string_casing_en_upper_length
+  : forall (s : Ascii.String), Ascii.String.length (Ascii.String.case.en.upper s) = Ascii.String.length s
+  := Ascii.String.casing.en.upper.preservation.length.
 
-Definition coding_text_all_delivers_ascii_string_uppercasing_distributivity
+Definition coding_text_all_delivers_ascii_string_casing_en_upper_distributivity
   : forall (s : Ascii.String) (t : Ascii.String),
-      (Ascii.String.to_upper (s ++ t) = Ascii.String.to_upper s ++ Ascii.String.to_upper t)%a
-  := Ascii.String.uppercasing.distributivity.over.concatenation.
+      (Ascii.String.case.en.upper (s ++ t) = Ascii.String.case.en.upper s ++ Ascii.String.case.en.upper t)%a
+  := Ascii.String.casing.en.upper.distributivity.over.concatenation.
 
-Definition coding_text_all_delivers_ascii_string_lowercasing_length
-  : forall (s : Ascii.String), Ascii.String.length (Ascii.String.to_lower s) = Ascii.String.length s
-  := Ascii.String.lowercasing.preservation.length.
+Definition coding_text_all_delivers_ascii_string_casing_en_lower_length
+  : forall (s : Ascii.String), Ascii.String.length (Ascii.String.case.en.lower s) = Ascii.String.length s
+  := Ascii.String.casing.en.lower.preservation.length.
 
-Definition coding_text_all_delivers_ascii_string_lowercasing_distributivity
+Definition coding_text_all_delivers_ascii_string_casing_en_lower_distributivity
   : forall (s : Ascii.String) (t : Ascii.String),
-      (Ascii.String.to_lower (s ++ t) = Ascii.String.to_lower s ++ Ascii.String.to_lower t)%a
-  := Ascii.String.lowercasing.distributivity.over.concatenation.
+      (Ascii.String.case.en.lower (s ++ t) = Ascii.String.case.en.lower s ++ Ascii.String.case.en.lower t)%a
+  := Ascii.String.casing.en.lower.distributivity.over.concatenation.
 
 Definition coding_text_all_computes_ascii_string_case
-  : Ascii.String.to_upper "Hello, World"%a = "HELLO, WORLD"%a
-    /\ Ascii.String.to_lower "Hello, World"%a = "hello, world"%a
+  : Ascii.String.case.en.upper "Hello, World"%a = "HELLO, WORLD"%a
+    /\ Ascii.String.case.en.lower "Hello, World"%a = "hello, world"%a
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_delivers_ascii_string_indexing_specification
@@ -359,24 +359,24 @@ Definition coding_text_all_computes_ascii_string_concatenation
   := Identity.reflexivity _.
 
 Definition coding_text_all_decodes_ascii_string_latin1
-  : Ascii.String.convert.from.literal_bytes
+  : Ascii.String.convert.from.literal.bytes
       (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: Literal.Byte.x21 :: [])%list
     = Some (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: "!"%ac :: [])%list)
   := Identity.reflexivity _.
 
 Definition coding_text_all_encodes_ascii_string_latin1
-  : Ascii.String.convert.into.literal_bytes (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
+  : Ascii.String.convert.into.literal.bytes (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
     = (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
 Definition coding_text_all_refuses_ascii_string_beyond_latin1
-  : Ascii.String.convert.from.literal_bytes
+  : Ascii.String.convert.from.literal.bytes
       (Literal.Byte.x61 :: Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
     = None
   := Identity.reflexivity _.
 
 Definition coding_text_all_refuses_ascii_string_truncated
-  : Ascii.String.convert.from.literal_bytes (Literal.Byte.x61 :: Literal.Byte.xc3 :: [])%list = None
+  : Ascii.String.convert.from.literal.bytes (Literal.Byte.x61 :: Literal.Byte.xc3 :: [])%list = None
   := Identity.reflexivity _.
 
 Definition coding_text_all_delivers_utf8
@@ -396,8 +396,8 @@ Definition coding_text_all_delivers_utf8_bytes_injectivity
   := @Utf8.conversion.bytes.injectivity.
 
 Definition coding_text_all_delivers_utf8_literal_bytes_section
-  : forall (c : Utf8), Utf8.convert.from.literal_bytes (Utf8.convert.into.literal_bytes c) = Some c
-  := Utf8.conversion.literal_bytes.section.
+  : forall (c : Utf8), Utf8.convert.from.literal.bytes (Utf8.convert.into.literal.bytes c) = Some c
+  := Utf8.conversion.literal.bytes.section.
 
 Definition coding_text_all_reads_utf8_literal
   : Utf8.convert.into.bytes "A"%utf8c = (0x41%byte :: [])%list
@@ -444,12 +444,12 @@ Definition coding_text_all_decodes_utf8_last
   := Identity.reflexivity _.
 
 Definition coding_text_all_decodes_utf8_literal_bytes
-  : Utf8.convert.from.literal_bytes (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
+  : Utf8.convert.from.literal.bytes (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
     = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
   := Identity.reflexivity _.
 
 Definition coding_text_all_encodes_utf8_literal_bytes
-  : Utf8.convert.into.literal_bytes (Utf8.TwoBytes 0xc3%byte 0xa9%byte I)
+  : Utf8.convert.into.literal.bytes (Utf8.TwoBytes 0xc3%byte 0xa9%byte I)
     = (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
@@ -510,8 +510,8 @@ Definition coding_text_all_delivers_utf8_string_bytes_injectivity
   := @Utf8.String.conversion.bytes.injectivity.
 
 Definition coding_text_all_delivers_utf8_string_literal_bytes_section
-  : forall (s : Utf8.String), Utf8.String.convert.from.literal_bytes (Utf8.String.convert.into.literal_bytes s) = Some s
-  := Utf8.String.conversion.literal_bytes.section.
+  : forall (s : Utf8.String), Utf8.String.convert.from.literal.bytes (Utf8.String.convert.into.literal.bytes s) = Some s
+  := Utf8.String.conversion.literal.bytes.section.
 
 Definition coding_text_all_delivers_utf8_string_concatenation_associativity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String), ((s ++ t) ++ u = s ++ (t ++ u))%utf8
@@ -567,7 +567,7 @@ Definition coding_text_all_computes_utf8_string_length
   := Identity.reflexivity _.
 
 Definition coding_text_all_decodes_utf8_string_literal_bytes
-  : Utf8.String.convert.from.literal_bytes (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
+  : Utf8.String.convert.from.literal.bytes (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
     = Some (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
   := Identity.reflexivity _.
 
@@ -611,33 +611,33 @@ Definition coding_text_all_refuses_utf8_convert_into_ascii_beyond_latin1
     /\ Utf8.convert.into.ascii (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition coding_text_all_delivers_utf8_string_ascii_retraction
-  : forall (s : Ascii.String), Utf8.String.convert.into.ascii_string (Utf8.String.convert.from.ascii_string s) = Some s
-  := Utf8.String.conversion.ascii.retraction.
+Definition coding_text_all_delivers_utf8_string_ascii_string_retraction
+  : forall (s : Ascii.String), Utf8.String.convert.into.ascii.string (Utf8.String.convert.from.ascii.string s) = Some s
+  := Utf8.String.conversion.ascii.string.retraction.
 
-Definition coding_text_all_delivers_utf8_string_ascii_inversion
+Definition coding_text_all_delivers_utf8_string_ascii_string_inversion
   : forall (t : Utf8.String) (s : Ascii.String),
-      Utf8.String.convert.into.ascii_string t = Some s -> Utf8.String.convert.from.ascii_string s = t
-  := Utf8.String.conversion.ascii.inversion.
+      Utf8.String.convert.into.ascii.string t = Some s -> Utf8.String.convert.from.ascii.string s = t
+  := Utf8.String.conversion.ascii.string.inversion.
 
-Definition coding_text_all_delivers_utf8_string_ascii_length
-  : forall (s : Ascii.String), Utf8.String.length (Utf8.String.convert.from.ascii_string s) = Ascii.String.length s
-  := Utf8.String.conversion.ascii.preservation.length.
+Definition coding_text_all_delivers_utf8_string_ascii_string_length
+  : forall (s : Ascii.String), Utf8.String.length (Utf8.String.convert.from.ascii.string s) = Ascii.String.length s
+  := Utf8.String.conversion.ascii.string.preservation.length.
 
 Definition coding_text_all_computes_utf8_string_convert_from_ascii_string
-  : Utf8.String.convert.from.ascii_string "ab"%a = "ab"%utf8
-    /\ Utf8.String.convert.from.ascii_string (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
+  : Utf8.String.convert.from.ascii.string "ab"%a = "ab"%utf8
+    /\ Utf8.String.convert.from.ascii.string (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
       = Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_computes_utf8_string_convert_into_ascii_string
-  : Utf8.String.convert.into.ascii_string
+  : Utf8.String.convert.into.ascii.string
       (Utf8.String.convert.from.list ("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
     = Some (Ascii.String.convert.from.list ("h"%ac :: Ascii.convert.from.byte 0xe9%byte :: [])%list)
   := Identity.reflexivity _.
 
 Definition coding_text_all_refuses_utf8_string_convert_into_ascii_string_beyond_latin1
-  : Utf8.String.convert.into.ascii_string
+  : Utf8.String.convert.into.ascii.string
       (Utf8.String.convert.from.list ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list)
     = None
   := Identity.reflexivity _.
@@ -758,45 +758,45 @@ Definition coding_text_all_delivers_utf8_ascii_classification_lower
   : forall (a : Ascii), Utf8.test.en.lower (Utf8.convert.from.ascii a) = Ascii.test.en.lower a
   := Utf8.conversion.ascii.classification.lower.
 
-Definition coding_text_all_delivers_utf8_ascii_uppercasing
-  : forall (a : Ascii), Utf8.to_upper (Utf8.convert.from.ascii a) = Utf8.convert.from.ascii (Ascii.to_upper a)
-  := Utf8.conversion.ascii.uppercasing.
+Definition coding_text_all_delivers_utf8_ascii_casing_en_upper
+  : forall (a : Ascii), Utf8.case.en.upper (Utf8.convert.from.ascii a) = Utf8.convert.from.ascii (Ascii.case.en.upper a)
+  := Utf8.conversion.ascii.casing.en.upper.
 
-Definition coding_text_all_delivers_utf8_ascii_lowercasing
-  : forall (a : Ascii), Utf8.to_lower (Utf8.convert.from.ascii a) = Utf8.convert.from.ascii (Ascii.to_lower a)
-  := Utf8.conversion.ascii.lowercasing.
+Definition coding_text_all_delivers_utf8_ascii_casing_en_lower
+  : forall (a : Ascii), Utf8.case.en.lower (Utf8.convert.from.ascii a) = Utf8.convert.from.ascii (Ascii.case.en.lower a)
+  := Utf8.conversion.ascii.casing.en.lower.
 
-Definition coding_text_all_delivers_utf8_uppercasing_invariance
-  : forall (c : Utf8), Utf8.test.en.lower c = false -> Utf8.to_upper c = c
-  := Utf8.uppercasing.invariance.
+Definition coding_text_all_delivers_utf8_casing_en_upper_invariance
+  : forall (c : Utf8), Utf8.test.en.lower c = false -> Utf8.case.en.upper c = c
+  := Utf8.casing.en.upper.invariance.
 
-Definition coding_text_all_delivers_utf8_uppercasing_idempotence
-  : forall (c : Utf8), Utf8.to_upper (Utf8.to_upper c) = Utf8.to_upper c
-  := Utf8.uppercasing.idempotence.
+Definition coding_text_all_delivers_utf8_casing_en_upper_idempotence
+  : forall (c : Utf8), Utf8.case.en.upper (Utf8.case.en.upper c) = Utf8.case.en.upper c
+  := Utf8.casing.en.upper.idempotence.
 
-Definition coding_text_all_delivers_utf8_uppercasing_absorption
-  : forall (c : Utf8), Utf8.to_upper (Utf8.to_lower c) = Utf8.to_upper c
-  := Utf8.uppercasing.absorption.
+Definition coding_text_all_delivers_utf8_casing_en_upper_absorption
+  : forall (c : Utf8), Utf8.case.en.upper (Utf8.case.en.lower c) = Utf8.case.en.upper c
+  := Utf8.casing.en.upper.absorption.
 
-Definition coding_text_all_delivers_utf8_uppercasing_inversion
-  : forall (c : Utf8), Utf8.test.en.upper c = true -> Utf8.to_upper (Utf8.to_lower c) = c
-  := Utf8.uppercasing.inversion.lowercasing.
+Definition coding_text_all_delivers_utf8_casing_en_upper_inversion
+  : forall (c : Utf8), Utf8.test.en.upper c = true -> Utf8.case.en.upper (Utf8.case.en.lower c) = c
+  := Utf8.casing.en.upper.inversion.lower.
 
-Definition coding_text_all_delivers_utf8_lowercasing_invariance
-  : forall (c : Utf8), Utf8.test.en.upper c = false -> Utf8.to_lower c = c
-  := Utf8.lowercasing.invariance.
+Definition coding_text_all_delivers_utf8_casing_en_lower_invariance
+  : forall (c : Utf8), Utf8.test.en.upper c = false -> Utf8.case.en.lower c = c
+  := Utf8.casing.en.lower.invariance.
 
-Definition coding_text_all_delivers_utf8_lowercasing_idempotence
-  : forall (c : Utf8), Utf8.to_lower (Utf8.to_lower c) = Utf8.to_lower c
-  := Utf8.lowercasing.idempotence.
+Definition coding_text_all_delivers_utf8_casing_en_lower_idempotence
+  : forall (c : Utf8), Utf8.case.en.lower (Utf8.case.en.lower c) = Utf8.case.en.lower c
+  := Utf8.casing.en.lower.idempotence.
 
-Definition coding_text_all_delivers_utf8_lowercasing_absorption
-  : forall (c : Utf8), Utf8.to_lower (Utf8.to_upper c) = Utf8.to_lower c
-  := Utf8.lowercasing.absorption.
+Definition coding_text_all_delivers_utf8_casing_en_lower_absorption
+  : forall (c : Utf8), Utf8.case.en.lower (Utf8.case.en.upper c) = Utf8.case.en.lower c
+  := Utf8.casing.en.lower.absorption.
 
-Definition coding_text_all_delivers_utf8_lowercasing_inversion
-  : forall (c : Utf8), Utf8.test.en.lower c = true -> Utf8.to_lower (Utf8.to_upper c) = c
-  := Utf8.lowercasing.inversion.uppercasing.
+Definition coding_text_all_delivers_utf8_casing_en_lower_inversion
+  : forall (c : Utf8), Utf8.test.en.lower c = true -> Utf8.case.en.lower (Utf8.case.en.upper c) = c
+  := Utf8.casing.en.lower.inversion.upper.
 
 Definition coding_text_all_computes_utf8_classes
   : Utf8.test.digit "7"%utf8c = true
@@ -808,42 +808,42 @@ Definition coding_text_all_computes_utf8_classes
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition coding_text_all_computes_utf8_case
-  : Utf8.to_upper "a"%utf8c = "A"%utf8c
-    /\ Utf8.to_upper "1"%utf8c = "1"%utf8c
-    /\ Utf8.to_lower "Q"%utf8c = "q"%utf8c
+  : Utf8.case.en.upper "a"%utf8c = "A"%utf8c
+    /\ Utf8.case.en.upper "1"%utf8c = "1"%utf8c
+    /\ Utf8.case.en.lower "Q"%utf8c = "q"%utf8c
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition coding_text_all_computes_utf8_case_beyond_ascii
-  : Utf8.to_upper (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
-    /\ Utf8.to_lower (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
+  : Utf8.case.en.upper (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = Utf8.TwoBytes 0xc3%byte 0xa9%byte I
+    /\ Utf8.case.en.lower (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
       = Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition coding_text_all_delivers_utf8_string_uppercasing_length
-  : forall (s : Utf8.String), Utf8.String.length (Utf8.String.to_upper s) = Utf8.String.length s
-  := Utf8.String.uppercasing.preservation.length.
+Definition coding_text_all_delivers_utf8_string_casing_en_upper_length
+  : forall (s : Utf8.String), Utf8.String.length (Utf8.String.case.en.upper s) = Utf8.String.length s
+  := Utf8.String.casing.en.upper.preservation.length.
 
-Definition coding_text_all_delivers_utf8_string_uppercasing_distributivity
+Definition coding_text_all_delivers_utf8_string_casing_en_upper_distributivity
   : forall (s : Utf8.String) (t : Utf8.String),
-      (Utf8.String.to_upper (s ++ t) = Utf8.String.to_upper s ++ Utf8.String.to_upper t)%utf8
-  := Utf8.String.uppercasing.distributivity.over.concatenation.
+      (Utf8.String.case.en.upper (s ++ t) = Utf8.String.case.en.upper s ++ Utf8.String.case.en.upper t)%utf8
+  := Utf8.String.casing.en.upper.distributivity.over.concatenation.
 
-Definition coding_text_all_delivers_utf8_string_lowercasing_length
-  : forall (s : Utf8.String), Utf8.String.length (Utf8.String.to_lower s) = Utf8.String.length s
-  := Utf8.String.lowercasing.preservation.length.
+Definition coding_text_all_delivers_utf8_string_casing_en_lower_length
+  : forall (s : Utf8.String), Utf8.String.length (Utf8.String.case.en.lower s) = Utf8.String.length s
+  := Utf8.String.casing.en.lower.preservation.length.
 
-Definition coding_text_all_delivers_utf8_string_lowercasing_distributivity
+Definition coding_text_all_delivers_utf8_string_casing_en_lower_distributivity
   : forall (s : Utf8.String) (t : Utf8.String),
-      (Utf8.String.to_lower (s ++ t) = Utf8.String.to_lower s ++ Utf8.String.to_lower t)%utf8
-  := Utf8.String.lowercasing.distributivity.over.concatenation.
+      (Utf8.String.case.en.lower (s ++ t) = Utf8.String.case.en.lower s ++ Utf8.String.case.en.lower t)%utf8
+  := Utf8.String.casing.en.lower.distributivity.over.concatenation.
 
 Definition coding_text_all_computes_utf8_string_case
-  : Utf8.String.to_upper "Hello, World"%utf8 = "HELLO, WORLD"%utf8
-    /\ Utf8.String.to_lower "Hello, World"%utf8 = "hello, world"%utf8
+  : Utf8.String.case.en.upper "Hello, World"%utf8 = "HELLO, WORLD"%utf8
+    /\ Utf8.String.case.en.lower "Hello, World"%utf8 = "hello, world"%utf8
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_computes_utf8_string_case_beyond_ascii
-  : Utf8.String.to_upper
+  : Utf8.String.case.en.upper
       (Utf8.String.convert.from.list ("a"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list)
     = Utf8.String.convert.from.list ("A"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte I :: [])%list
   := Identity.reflexivity _.

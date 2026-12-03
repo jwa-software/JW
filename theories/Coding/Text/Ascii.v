@@ -42,12 +42,14 @@ Definition byte := fun (c : Ascii) .
   | Ascii.introduction b => b
   end.
 
-(* The UTF-8 bytes of [c], as the table at [convert.from.literal_bytes] lays
+Module literal. (* convert.into.literal *)
+
+(* The UTF-8 bytes of [c], as the table at [convert.from.literal.bytes] lays
  * them out.
  *)
-(* convert.into.literal_bytes *)
+(* convert.into.literal.bytes *)
 (* [Ascii -> List Literal.Byte] *)
-Definition literal_bytes := fun (c : Ascii) .
+Definition bytes := fun (c : Ascii) .
   match c with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
       Byte.convert.into.literal_byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
@@ -58,6 +60,8 @@ Definition literal_bytes := fun (c : Ascii) .
       :: []
   end.
 
+End literal. (* convert.into.literal *)
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
@@ -65,6 +69,8 @@ Module from. (* convert.from *)
 (* convert.from.byte *)
 (* [Byte -> Ascii] *)
 Definition byte := fun (b : Byte) . Ascii.introduction b.
+
+Module literal. (* convert.from.literal *)
 
 (* Reads the UTF-8 bytes of a string literal as one character:
  *
@@ -78,9 +84,9 @@ Definition byte := fun (b : Byte) . Ascii.introduction b.
  *   1 b6 b5 b4 b3 b2 b1 b0   two bytes   1  1  0  0  0  0  1  b6
  *                                        1  0  b5 b4 b3 b2 b1 b0
  *)
-(* convert.from.literal_bytes *)
+(* convert.from.literal.bytes *)
 (* [List Literal.Byte -> Option Ascii] *)
-Definition literal_bytes := fun (l : List Literal.Byte) .
+Definition bytes := fun (l : List Literal.Byte) .
   match l with
   | s :: [] =>
       match Byte.convert.from.literal_byte s with
@@ -97,6 +103,8 @@ Definition literal_bytes := fun (l : List Literal.Byte) .
       end
   | _ => None
   end.
+
+End literal. (* convert.from.literal *)
 
 End from. (* convert.from *)
 
@@ -209,12 +217,17 @@ Definition whitespace := fun (c : Ascii) .
 
 End test. (* test *)
 
+Module case. (* case *)
+
+(* The case maps of the English alphabet, which change only its letters. *)
+Module en. (* case.en *)
+
 (* A lower case letter turned upper case by clearing the bit 0x20 that tells
  * the two cases apart; any other character unchanged.
  *)
-(* to_upper *)
+(* case.en.upper *)
 (* [Ascii -> Ascii] *)
-Definition to_upper := fun (c : Ascii) .
+Definition upper := fun (c : Ascii) .
   match test.en.lower c with
   | true  => convert.from.byte (Byte.and (convert.into.byte c) 0xdf%byte)
   | false => c
@@ -223,13 +236,17 @@ Definition to_upper := fun (c : Ascii) .
 (* An upper case letter turned lower case by setting the bit 0x20; any other
  * character unchanged.
  *)
-(* to_lower *)
+(* case.en.lower *)
 (* [Ascii -> Ascii] *)
-Definition to_lower := fun (c : Ascii) .
+Definition lower := fun (c : Ascii) .
   match test.en.upper c with
   | true  => convert.from.byte (Byte.or (convert.into.byte c) 0x20%byte)
   | false => c
   end.
+
+End en. (* case.en *)
+
+End case. (* case *)
 
 Local Open Scope jw_ascii_scope.
 
@@ -278,24 +295,26 @@ Qed.
 
 End code. (* conversion.code *)
 
-Module literal_bytes. (* conversion.literal_bytes *)
+Module literal. (* conversion.literal *)
+
+Module bytes. (* conversion.literal.bytes *)
 
 (* Every character prints as a literal that reads back. *)
-(* conversion.literal_bytes.section *)
-Theorem section : forall (c : Ascii), convert.from.literal_bytes (convert.into.literal_bytes c) = Some c.
+(* conversion.literal.bytes.section *)
+Theorem section : forall (c : Ascii), convert.from.literal.bytes (convert.into.literal.bytes c) = Some c.
 Proof.
   intros c.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl convert.into.literal_bytes, convert.from.literal_bytes in |- *.
+  - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
       (Byte.conversion.literal_byte.section
         (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl convert.into.literal_bytes, convert.from.literal_bytes in |- *.
+  - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
       (Byte.conversion.literal_byte.section
         (Byte.introduction 1 1 0 0 0 0 1 &b6)),
@@ -306,7 +325,9 @@ Proof.
     quod idem est.
 Qed.
 
-End literal_bytes. (* conversion.literal_bytes *)
+End bytes. (* conversion.literal.bytes *)
+
+End literal. (* conversion.literal *)
 
 End conversion. (* conversion *)
 
@@ -529,20 +550,24 @@ Qed.
 
 End classification. (* classification *)
 
-Module uppercasing. (* uppercasing *)
+Module casing. (* casing *)
 
-(* uppercasing.invariance *)
-Theorem invariance : forall (c : Ascii), test.en.lower c = false -> to_upper c = c.
+Module en. (* casing.en *)
+
+Module upper. (* casing.en.upper *)
+
+(* casing.en.upper.invariance *)
+Theorem invariance : forall (c : Ascii), test.en.lower c = false -> case.en.upper c = c.
 Proof.
   intros c h.
-  simpl to_upper in |- *.
+  simpl case.en.upper in |- *.
   leibniz &h in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* uppercasing.idempotence *)
-Theorem idempotence : forall (c : Ascii), to_upper (to_upper c) = to_upper c.
+(* casing.en.upper.idempotence *)
+Theorem idempotence : forall (c : Ascii), case.en.upper (case.en.upper c) = case.en.upper c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -555,16 +580,16 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_upper, test.en.lower, convert.from.byte in |- *;
+    simpl case.en.upper, test.en.lower, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-(* Turning a character lower case first changes nothing [to_upper] makes of
+(* Turning a character lower case first changes nothing [case.en.upper] makes of
  * it.
  *)
-(* uppercasing.absorption *)
-Theorem absorption : forall (c : Ascii), to_upper (to_lower c) = to_upper c.
+(* casing.en.upper.absorption *)
+Theorem absorption : forall (c : Ascii), case.en.upper (case.en.lower c) = case.en.upper c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -577,43 +602,43 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_upper, to_lower, test.en.lower, test.en.upper, convert.from.byte in |- *;
+    simpl case.en.upper, case.en.lower, test.en.lower, test.en.upper, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-Module inversion. (* uppercasing.inversion *)
+Module inversion. (* casing.en.upper.inversion *)
 
-(* uppercasing.inversion.lowercasing *)
-Theorem lowercasing : forall (c : Ascii), test.en.upper c = true -> to_upper (to_lower c) = c.
+(* casing.en.upper.inversion.lower *)
+Theorem lower : forall (c : Ascii), test.en.upper c = true -> case.en.upper (case.en.lower c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
   match (Bool.conjunction.identity (test.en.lower &c)) with | l _ end.
   leibniz &l in &x.
-  leibniz (uppercasing.absorption &c) in |- *.
-  ipso (uppercasing.invariance &c &x).
+  leibniz (casing.en.upper.absorption &c) in |- *.
+  ipso (casing.en.upper.invariance &c &x).
 Qed.
 
-End inversion. (* uppercasing.inversion *)
+End inversion. (* casing.en.upper.inversion *)
 
-End uppercasing. (* uppercasing *)
+End upper. (* casing.en.upper *)
 
-Module lowercasing. (* lowercasing *)
+Module lower. (* casing.en.lower *)
 
-(* lowercasing.invariance *)
-Theorem invariance : forall (c : Ascii), test.en.upper c = false -> to_lower c = c.
+(* casing.en.lower.invariance *)
+Theorem invariance : forall (c : Ascii), test.en.upper c = false -> case.en.lower c = c.
 Proof.
   intros c h.
-  simpl to_lower in |- *.
+  simpl case.en.lower in |- *.
   leibniz &h in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* lowercasing.idempotence *)
-Theorem idempotence : forall (c : Ascii), to_lower (to_lower c) = to_lower c.
+(* casing.en.lower.idempotence *)
+Theorem idempotence : forall (c : Ascii), case.en.lower (case.en.lower c) = case.en.lower c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -626,16 +651,16 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_lower, test.en.upper, convert.from.byte in |- *;
+    simpl case.en.lower, test.en.upper, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-(* Turning a character upper case first changes nothing [to_lower] makes of
+(* Turning a character upper case first changes nothing [case.en.lower] makes of
  * it.
  *)
-(* lowercasing.absorption *)
-Theorem absorption : forall (c : Ascii), to_lower (to_upper c) = to_lower c.
+(* casing.en.lower.absorption *)
+Theorem absorption : forall (c : Ascii), case.en.lower (case.en.upper c) = case.en.lower c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -648,28 +673,32 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_lower, to_upper, test.en.upper, test.en.lower, convert.from.byte in |- *;
+    simpl case.en.lower, case.en.upper, test.en.upper, test.en.lower, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
 
-Module inversion. (* lowercasing.inversion *)
+Module inversion. (* casing.en.lower.inversion *)
 
-(* lowercasing.inversion.uppercasing *)
-Theorem uppercasing : forall (c : Ascii), test.en.lower c = true -> to_lower (to_upper c) = c.
+(* casing.en.lower.inversion.upper *)
+Theorem upper : forall (c : Ascii), test.en.lower c = true -> case.en.lower (case.en.upper c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
   match (Bool.conjunction.identity (test.en.upper &c)) with | _ r end.
   leibniz &r in &x.
-  leibniz (lowercasing.absorption &c) in |- *.
-  ipso (lowercasing.invariance &c &x).
+  leibniz (casing.en.lower.absorption &c) in |- *.
+  ipso (casing.en.lower.invariance &c &x).
 Qed.
 
-End inversion. (* lowercasing.inversion *)
+End inversion. (* casing.en.lower.inversion *)
 
-End lowercasing. (* lowercasing *)
+End lower. (* casing.en.lower *)
+
+End en. (* casing.en *)
+
+End casing. (* casing *)
 
 Local Close Scope jw_ascii_scope.
 
@@ -683,31 +712,43 @@ Abbreviation String := T.
 
 Local Open Scope jw_list_scope.
 
+Module list. (* String.list *)
+
+Module from. (* String.list.from *)
+
+Module literal. (* String.list.from.literal *)
+
 (* Reads the UTF-8 bytes of a string literal as characters, one at a time, by
- * [Ascii.convert.from.literal_bytes]:
+ * [Ascii.convert.from.literal.bytes]:
  *
  *   Some cs   every character reads, from one byte or else from two
  *   None      otherwise
  *)
-(* String.list_from_literal_bytes *)
+(* String.list.from.literal.bytes *)
 (* [List Literal.Byte -> Option (List Ascii)] *)
-Fixpoint list_from_literal_bytes (l : List Literal.Byte) : Option (List Ascii) :=
+Fixpoint bytes (l : List Literal.Byte) : Option (List Ascii) :=
   match l with
   | [] => Some []
   | s :: rest =>
-      match Ascii.convert.from.literal_bytes (s :: []) with
-      | Some c => Option.map (List.Cons c) (list_from_literal_bytes rest)
+      match Ascii.convert.from.literal.bytes (s :: []) with
+      | Some c => Option.map (List.Cons c) (bytes rest)
       | None =>
           match rest with
           | [] => None
           | s2 :: rest' =>
-              match Ascii.convert.from.literal_bytes (s :: s2 :: []) with
-              | Some c => Option.map (List.Cons c) (list_from_literal_bytes rest')
+              match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+              | Some c => Option.map (List.Cons c) (bytes rest')
               | None => None
               end
           end
       end
   end.
+
+End literal. (* String.list.from.literal *)
+
+End from. (* String.list.from *)
+
+End list. (* String.list *)
 
 Module convert. (* String.convert *)
 
@@ -720,16 +761,20 @@ Definition list := fun (s : String) .
   | Ascii.String.introduction l => l
   end.
 
+Module literal. (* String.convert.into.literal *)
+
 (* The UTF-8 bytes of [s], each character's bytes by
- * [Ascii.convert.into.literal_bytes].
+ * [Ascii.convert.into.literal.bytes].
  *)
-(* String.convert.into.literal_bytes *)
+(* String.convert.into.literal.bytes *)
 (* [String -> List Literal.Byte] *)
-Definition literal_bytes := fun (s : String) .
+Definition bytes := fun (s : String) .
   List.fold.right
-    (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
+    (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
     []
     (convert.into.list s).
+
+End literal. (* String.convert.into.literal *)
 
 End into. (* String.convert.into *)
 
@@ -739,10 +784,14 @@ Module from. (* String.convert.from *)
 (* [List Ascii -> String] *)
 Definition list := fun (l : List Ascii) . Ascii.String.introduction l.
 
-(* String.convert.from.literal_bytes *)
+Module literal. (* String.convert.from.literal *)
+
+(* String.convert.from.literal.bytes *)
 (* [List Literal.Byte -> Option String] *)
-Definition literal_bytes := fun (l : List Literal.Byte) .
-  Option.map Ascii.String.introduction (list_from_literal_bytes l).
+Definition bytes := fun (l : List Literal.Byte) .
+  Option.map Ascii.String.introduction (list.from.literal.bytes l).
+
+End literal. (* String.convert.from.literal *)
 
 End from. (* String.convert.from *)
 
@@ -764,17 +813,25 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* [String -> Nat0] *)
 Definition length := fun (s : String) . List.length (convert.into.list s).
 
-(* Every character of [s] by [Ascii.to_upper]. *)
-(* String.to_upper *)
-(* [String -> String] *)
-Definition to_upper := fun (s : String) .
-  Ascii.String.introduction (List.map Ascii.to_upper (convert.into.list s)).
+Module case. (* String.case *)
 
-(* Every character of [s] by [Ascii.to_lower]. *)
-(* String.to_lower *)
+Module en. (* String.case.en *)
+
+(* Every character of [s] by [Ascii.case.en.upper]. *)
+(* String.case.en.upper *)
 (* [String -> String] *)
-Definition to_lower := fun (s : String) .
-  Ascii.String.introduction (List.map Ascii.to_lower (convert.into.list s)).
+Definition upper := fun (s : String) .
+  Ascii.String.introduction (List.map Ascii.case.en.upper (convert.into.list s)).
+
+(* Every character of [s] by [Ascii.case.en.lower]. *)
+(* String.case.en.lower *)
+(* [String -> String] *)
+Definition lower := fun (s : String) .
+  Ascii.String.introduction (List.map Ascii.case.en.lower (convert.into.list s)).
+
+End en. (* String.case.en *)
+
+End case. (* String.case *)
 
 (* The character at position [i], counting from 0, and [None] from [length s]
  * on.
@@ -871,22 +928,24 @@ Qed.
 
 End list. (* String.conversion.list *)
 
-Module literal_bytes. (* String.conversion.literal_bytes *)
+Module literal. (* String.conversion.literal *)
+
+Module bytes. (* String.conversion.literal.bytes *)
 
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
-(* String.conversion.literal_bytes.prefix *)
+(* String.conversion.literal.bytes.prefix *)
 Lemma prefix
   : forall (c : Ascii) (rest : List Literal.Byte),
-      list_from_literal_bytes (Ascii.convert.into.literal_bytes c ++ rest)
-      = Option.map (List.Cons c) (list_from_literal_bytes rest).
+      list.from.literal.bytes (Ascii.convert.into.literal.bytes c ++ rest)
+      = Option.map (List.Cons c) (list.from.literal.bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - simpl Ascii.convert.into.literal_bytes in |- *.
+  - simpl Ascii.convert.into.literal.bytes in |- *.
     let x := Byte.convert.into.literal_byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
@@ -898,7 +957,7 @@ Proof.
     leibniz &hx in |- *.
     simpl in |- *.
     quod idem est.
-  - simpl Ascii.convert.into.literal_bytes in |- *.
+  - simpl Ascii.convert.into.literal.bytes in |- *.
     let x1 :=
       Byte.convert.into.literal_byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
@@ -923,16 +982,16 @@ Proof.
 Qed.
 
 (* Every string prints as a literal that reads back. *)
-(* String.conversion.literal_bytes.section *)
-Theorem section : forall (s : String), convert.from.literal_bytes (convert.into.literal_bytes s) = Some s.
+(* String.conversion.literal.bytes.section *)
+Theorem section : forall (s : String), convert.from.literal.bytes (convert.into.literal.bytes s) = Some s.
 Proof.
   intros s.
   match &s with | introduction l end.
   lemma characters
     : forall (cs : List Ascii),
-        list_from_literal_bytes
+        list.from.literal.bytes
           (List.fold.right
-            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] cs)
         = Some cs.
   {
@@ -942,11 +1001,11 @@ Proof.
       quod idem est.
     - lemma unfolding
         : List.fold.right
-            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] (&c :: &cs')
-          = Ascii.convert.into.literal_bytes &c
+          = Ascii.convert.into.literal.bytes &c
             ++ List.fold.right
-                (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
+                (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
                 [] &cs'.
       {
         simpl in |- *.
@@ -954,22 +1013,24 @@ Proof.
       }
       leibniz
         &unfolding,
-        (conversion.literal_bytes.prefix &c
+        (conversion.literal.bytes.prefix &c
           (List.fold.right
-            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
+            (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal.bytes c ++ bytes)
             [] &cs')),
         &IH
         in |- *.
       simpl in |- *.
       quod idem est.
   }
-  simpl convert.from.literal_bytes, convert.into.literal_bytes, convert.into.list in |- *.
+  simpl convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list in |- *.
   leibniz (&characters &l) in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-End literal_bytes. (* String.conversion.literal_bytes *)
+End bytes. (* String.conversion.literal.bytes *)
+
+End literal. (* String.conversion.literal *)
 
 End conversion. (* String.conversion *)
 
@@ -1030,81 +1091,89 @@ End additivity. (* String.length.additivity *)
 
 End length. (* String.length *)
 
-Module uppercasing. (* String.uppercasing *)
+Module casing. (* String.casing *)
 
-Module preservation. (* String.uppercasing.preservation *)
+Module en. (* String.casing.en *)
 
-(* String.uppercasing.preservation.length *)
-Theorem length : forall (s : String), length (to_upper s) = length s.
+Module upper. (* String.casing.en.upper *)
+
+Module preservation. (* String.casing.en.upper.preservation *)
+
+(* String.casing.en.upper.preservation.length *)
+Theorem length : forall (s : String), length (case.en.upper s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, to_upper, convert.into.list in |- *.
-  ipso (List.mapping.preservation.length Ascii.to_upper &l).
+  simpl length, case.en.upper, convert.into.list in |- *.
+  ipso (List.mapping.preservation.length Ascii.case.en.upper &l).
 Qed.
 
-End preservation. (* String.uppercasing.preservation *)
+End preservation. (* String.casing.en.upper.preservation *)
 
-Module distributivity. (* String.uppercasing.distributivity *)
+Module distributivity. (* String.casing.en.upper.distributivity *)
 
-Module over. (* String.uppercasing.distributivity.over *)
+Module over. (* String.casing.en.upper.distributivity.over *)
 
-(* String.uppercasing.distributivity.over.concatenation *)
+(* String.casing.en.upper.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : String) (t : String), (to_upper (s ++ t) = to_upper s ++ to_upper t)%a.
+  : forall (s : String) (t : String), (case.en.upper (s ++ t) = case.en.upper s ++ case.en.upper t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl to_upper, concat, convert.into.list in |- *.
+  simpl case.en.upper, concat, convert.into.list in |- *.
   ipso
     (congru Ascii.String.introduction,
-      (List.mapping.distributivity.over.concatenation Ascii.to_upper &l1 &l2)).
+      (List.mapping.distributivity.over.concatenation Ascii.case.en.upper &l1 &l2)).
 Qed.
 
-End over. (* String.uppercasing.distributivity.over *)
+End over. (* String.casing.en.upper.distributivity.over *)
 
-End distributivity. (* String.uppercasing.distributivity *)
+End distributivity. (* String.casing.en.upper.distributivity *)
 
-End uppercasing. (* String.uppercasing *)
+End upper. (* String.casing.en.upper *)
 
-Module lowercasing. (* String.lowercasing *)
+Module lower. (* String.casing.en.lower *)
 
-Module preservation. (* String.lowercasing.preservation *)
+Module preservation. (* String.casing.en.lower.preservation *)
 
-(* String.lowercasing.preservation.length *)
-Theorem length : forall (s : String), length (to_lower s) = length s.
+(* String.casing.en.lower.preservation.length *)
+Theorem length : forall (s : String), length (case.en.lower s) = length s.
 Proof.
   intros s.
   match &s with | introduction l end.
-  simpl length, to_lower, convert.into.list in |- *.
-  ipso (List.mapping.preservation.length Ascii.to_lower &l).
+  simpl length, case.en.lower, convert.into.list in |- *.
+  ipso (List.mapping.preservation.length Ascii.case.en.lower &l).
 Qed.
 
-End preservation. (* String.lowercasing.preservation *)
+End preservation. (* String.casing.en.lower.preservation *)
 
-Module distributivity. (* String.lowercasing.distributivity *)
+Module distributivity. (* String.casing.en.lower.distributivity *)
 
-Module over. (* String.lowercasing.distributivity.over *)
+Module over. (* String.casing.en.lower.distributivity.over *)
 
-(* String.lowercasing.distributivity.over.concatenation *)
+(* String.casing.en.lower.distributivity.over.concatenation *)
 Theorem concatenation
-  : forall (s : String) (t : String), (to_lower (s ++ t) = to_lower s ++ to_lower t)%a.
+  : forall (s : String) (t : String), (case.en.lower (s ++ t) = case.en.lower s ++ case.en.lower t)%a.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  simpl to_lower, concat, convert.into.list in |- *.
+  simpl case.en.lower, concat, convert.into.list in |- *.
   ipso
     (congru Ascii.String.introduction,
-      (List.mapping.distributivity.over.concatenation Ascii.to_lower &l1 &l2)).
+      (List.mapping.distributivity.over.concatenation Ascii.case.en.lower &l1 &l2)).
 Qed.
 
-End over. (* String.lowercasing.distributivity.over *)
+End over. (* String.casing.en.lower.distributivity.over *)
 
-End distributivity. (* String.lowercasing.distributivity *)
+End distributivity. (* String.casing.en.lower.distributivity *)
 
-End lowercasing. (* String.lowercasing *)
+End lower. (* String.casing.en.lower *)
+
+End en. (* String.casing.en *)
+
+End casing. (* String.casing *)
 
 Module indexing. (* String.indexing *)
 
@@ -1256,7 +1325,7 @@ Export (notations) Ascii.
 (* A character is written as a string of one character under its key,
  * ["A"%ac], and a closed one prints back so.
  *)
-String Notation Ascii.T Ascii.convert.from.literal_bytes Ascii.convert.into.literal_bytes
+String Notation Ascii.T Ascii.convert.from.literal.bytes Ascii.convert.into.literal.bytes
   : jw_ascii_scope.
 
 Bind Scope jw_ascii_scope with Ascii.T.
@@ -1269,7 +1338,7 @@ Export (notations) Ascii.String.
 (* A string is written as a string literal under its key, ["abc"%a], and a
  * closed one prints back so.
  *)
-String Notation Ascii.String.T Ascii.String.convert.from.literal_bytes Ascii.String.convert.into.literal_bytes
+String Notation Ascii.String.T Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
   : jw_ascii_str_scope.
 
 Bind Scope jw_ascii_str_scope with Ascii.String.T.
