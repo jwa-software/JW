@@ -20,15 +20,16 @@ The library lives under `theories/`, **one directory per layer**. Each layer:
 | `JW.Tactic` | The tactic language: Ltac2 with Rocq's tactic syntax hidden, and the tactics that name no definition of the library | -- |
 | `JW.Core` | Base definitions, notations, the connectives and equality, the instance hint database and the minimal lemmas everything else shares; in `Core.Tactic`, the tactics that apply these laws: the rules of inference by name, the laws of `=` as terms, witnesses | Tactic |
 | `JW.Algebra` | Algebraic structures, from semigroups to rings, and their theory | Tactic, Core |
-| `JW.Relation` | Orders, well-founded and equivalence relations | Tactic, Core |
+| `JW.Relation` | Orders, lattices, well-founded and equivalence relations | Tactic, Core, Algebra |
 | `JW.Types` | The types and their theory: the base types, the type formers, the type classes they instantiate, the numbers, the collections, the literals, and the operations derived from algebraic structures | Tactic, Core, Algebra, Relation |
 | `JW.Coding` | The encodings of values: numbers in fixed widths, characters in ASCII and UTF-8, a day as a Gregorian or ISO week date, a value as JSON text, and the structures a program knows by name, tuples and arrays | Tactic, Core, Algebra, Relation, Types |
-| `JW.Axioms` | Classical logic: the axiom `Classical.excluded.middle`, the laws that follow from it, and the tactic `dne` | Tactic, Core |
+| `JW.Axioms` | Classical logic: the axiom `Classical.excluded.middle`, the laws that follow from it, among them the completeness of two lattices, and the tactic `dne` | Tactic, Core, Algebra, Relation, Types |
 | `JW.All` | `From JW Require Import All` brings in every layer except Axioms | every layer but Axioms |
 
 **`Axioms` is the only layer that may introduce axioms**, and no other layer depends on it, so everything else stays axiom-free under `Print Assumptions`. Import it explicitly, with `From JW Require Import Axioms.All`, when a development needs it.
 
 - **One axiom.** `Classical.excluded.middle` states `forall (P : Prop), P \/ ~ P`; the rest is proved from it: `Classical.negation.double.elimination` (`~ ~ A -> A`), `Classical.Peirce` (`((A -> B) -> A) -> A`), `Classical.De.Morgan.conjunction` (`~ (A /\ B) -> ~ A \/ ~ B`) and `Classical.De.Morgan.universal` (`~ (forall x, P x) -> forsome x, ~ P x`), the halves of De Morgan that `Core` leaves out, `Classical.contraposition.converse` (`(~ B -> ~ A) -> A -> B`) and `Classical.conditional.disjunction` (`(A -> B) <-> ~ A \/ B`).
+- **Two complete lattices.** `Classical.completeness.bool` and `Classical.completeness.divisibility` prove `Bool` and divisibility on `Nat0` complete lattices by the excluded middle; they are theorems, not instances, and a proof passes them by name. See [Lattice](lattice.md).
 - **The tactic `dne`** applies `Classical.negation.double.elimination`, and exists only where `Axioms` is imported.
 - **A proof says whether it is classical.** `Print Assumptions Classical.Peirce` lists `Classical.excluded.middle`; `Print Assumptions Negation.triple.reduction` says `Closed under the global context`.
 
@@ -53,7 +54,7 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 |:---|:---|
 | `Core/Deduction/` | The connectives, `Verum`, `Falsum`, `forsome` and the syllogisms |
 | `Types/Base/` | The types built from no other type: `Empty`, `Unit`, `Bool`, `Comparison`, `Kleene3` |
-| `Types/Collection/` | `List`, `List.Plus`, `List.Heterogeneous` and `List.Fixed`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, `Tree.Avl`, the balanced search tree, and `Tree.Heap`, the leftist heap, with `Tree.Heap.Min` and `Tree.Heap.Max`; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Sorted.Annotated`, and `Bag.Sorted` in `Bag.v`, a bag held as a sorted map of counts |
+| `Types/Collection/` | `List`, `List.Plus`, `List.Heterogeneous` and `List.Fixed`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, `Tree.Avl`, the balanced search tree, and `Tree.Heap`, the leftist heap, with `Tree.Heap.Min` and `Tree.Heap.Max`; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, with `Menge.Predicate`, a set given by the proposition its members satisfy, `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Sorted.Annotated`, and `Bag.Sorted` in `Bag.v`, a bag held as a sorted map of counts |
 | `Types/Derived/` | Operations derived from an algebraic structure: `Power`, an element combined with itself under an operation, and `Support`, whether a value of a semiring differs from `zero` |
 | `Types/Former/` | The type formers, which build a type from other types: `Option`, `Product`, `Coproduct`, `Result`, `Assignment`, the dependent `Sigma`, and `Assert`, the proposition a `Bool` reads as |
 | `Types/Literal/` | `Literal`, the reader behind `Number Notation` and `String Notation`, and `DEC` and `HEX`, the digit types a number literal is read into, which `Literal` joins over both bases; `Literal.Byte` is the byte a string literal arrives in |

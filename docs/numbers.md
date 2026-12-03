@@ -71,6 +71,8 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 | `Coprime a b` | `coprime a b` | `coprimality.reflection` | `Nat0.coprime 8 15` is `true` |
 
 - **`Coprime a b` states `gcd a b = 1`**, and `coprime` tests it.
+- **`Nat0.lcm a b` is the least common multiple**, `0` when either is `0`: `Nat0.lcm 4 6` is `12`. `Nat0.lcm.left.divisibility` and `Nat0.lcm.right.divisibility` state that `a` and `b` divide it, `Nat0.lcm.universality` that it divides every common multiple, and `Nat0.lcm.product` states `gcd a b * lcm a b = a * b`, beside `Nat0.lcm.commutativity` and `Nat0.lcm.zero` (`lcm a 0 = 0`). `Nat0.lcm.distributivity.gcd` states `gcd a (lcm b c) = lcm (gcd a b) (gcd a c)`.
+- **Divisibility is a lattice**, with `gcd` as its meet and `lcm` as its join, from `1` up to `0`: the theorems `Nat0.lattice.divisibility`, `Nat0.lattice.divisibility.bounded` and `Nat0.lattice.divisibility.distributive`. They are not instances, so the lattice found for `Nat0` stays the one of `<=`, `Nat0_min_max_bounded_below_lattice` from `0` (`Nat0.order.minimum`, `0 <= n`), and a proof passes divisibility by name. See [Lattice](lattice.md).
 - **Zero divides zero alone**: `Nat0.divides 0 0` is `true`, `Nat0.divides 0 7` is `false`.
 - **A positive divisor divides when it leaves no remainder**: `Nat0.divisibility.remainder` states `Divides (+ d) n <-> n %. d = 0`.
 - **No number is both even and odd**: `parity.exclusion` states `~ (Even n /\ Odd n)`, beside `parity.totality`, `Even n \/ Odd n`.

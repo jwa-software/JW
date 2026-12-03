@@ -22,9 +22,9 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A relation is a function into `Prop`.** `R : A -> A -> Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.LessThan 3 5`, written `(3 < 5)%n0`.
 - **A class is about a relation, not about a type.** `<` and `<=` on `Nat0` are two relations, and the table gives them different rows.
 - **A field is read behind the name of its class:** `Transitive.transitivity`, `Total.totality`.
-- **The seven properties have no instance of their own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, and the classes of [Order](order.md) for the `<` and `<=` of every type with an `Ordered` instance. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
+- **The seven properties have no instance of their own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of every type with an `Ordered` instance, and the preorder `Order.Pre`, which every [Lattice](lattice.md) holds, for the order of a lattice such as `Menge.Sorted.Included`. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
 
-`From JW Require Import Relation.All` brings the classes. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.All` brings the classes, and with them the orders of [Order](order.md) and the lattices of [Lattice](lattice.md), which are built from them. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -32,7 +32,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** A proof often needs a value related to itself: `5 <= 5`, `x = x`. Not every relation gives that: `5 < 5` does not hold.
 - **The class.** `Reflexive R` has one field, `Reflexive.reflexivity`: `R x x`.
-- **Instances.** `Equivalence` holds it for `=` and `<->`, and the order of an `Ordered` type for `<=`.
+- **Instances.** `Equivalence` holds it for `=` and `<->`, the order of an `Ordered` type for `<=`, and `Order.Pre` for the order of every lattice.
 - **In a proof.** `Reflexive.reflexivity n` proves `n <= n`, and `n = n`.
 - **What it does not say.** Anything of two different values.
 
@@ -52,7 +52,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** Facts are chained: from `3 < 5` and `5 < 9` follows `3 < 9`, with no second look at `5`. Not every relation chains: `4` is one more than `3`, `5` is one more than `4`, and `5` is not one more than `3`.
 - **The class.** `Transitive R` has one field, `Transitive.transitivity`: `R x y -> R y z -> R x z`.
-- **Instances.** `Equivalence` holds it for `=` and `<->`, and the orders of an `Ordered` type for `<` and `<=`.
+- **Instances.** `Equivalence` holds it for `=` and `<->`, the orders of an `Ordered` type for `<` and `<=`, and `Order.Pre` for the order of every lattice.
 - **In a proof.** `Transitive.transitivity l m n` takes a proof of `l < m` and one of `m < n`, and proves `l < n`.
 - **What it does not say.** That the chain can be read backward; that is `Symmetric`.
 
