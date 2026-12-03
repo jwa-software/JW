@@ -157,46 +157,57 @@ Abbreviation min := (Ordered.min compare).
 (* [Ascii -> Ascii -> Ascii] *)
 Abbreviation max := (Ordered.max compare).
 
+Module test. (* test *)
+
 (* The digits [0] to [9], codes 0x30 to 0x39. *)
-(* is_digit *)
+(* test.digit *)
 (* [Ascii -> Bool] *)
-Definition is_digit := fun (c : Ascii) .
+Definition digit := fun (c : Ascii) .
   Bool.and
     (less_than_or_equal_to (convert.from.byte 0x30%byte) c)
     (less_than_or_equal_to c (convert.from.byte 0x39%byte)).
 
+(* The letters of the English alphabet, [A] to [Z] in either case; other
+ * alphabets have letters of their own.
+ *)
+Module en. (* test.en *)
+
 (* The upper case letters [A] to [Z], codes 0x41 to 0x5a. *)
-(* is_upper *)
+(* test.en.upper *)
 (* [Ascii -> Bool] *)
-Definition is_upper := fun (c : Ascii) .
+Definition upper := fun (c : Ascii) .
   Bool.and
     (less_than_or_equal_to (convert.from.byte 0x41%byte) c)
     (less_than_or_equal_to c (convert.from.byte 0x5a%byte)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
-(* is_lower *)
+(* test.en.lower *)
 (* [Ascii -> Bool] *)
-Definition is_lower := fun (c : Ascii) .
+Definition lower := fun (c : Ascii) .
   Bool.and
     (less_than_or_equal_to (convert.from.byte 0x61%byte) c)
     (less_than_or_equal_to c (convert.from.byte 0x7a%byte)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
-(* is_letter *)
+(* test.en.letter *)
 (* [Ascii -> Bool] *)
-Definition is_letter := fun (c : Ascii) . Bool.or (is_upper c) (is_lower c).
+Definition letter := fun (c : Ascii) . Bool.or (test.en.upper c) (test.en.lower c).
+
+End en. (* test.en *)
 
 (* The space, code 0x20, and the controls tab, line feed, vertical tab, form
  * feed and carriage return, codes 0x09 to 0x0d.
  *)
-(* is_whitespace *)
+(* test.whitespace *)
 (* [Ascii -> Bool] *)
-Definition is_whitespace := fun (c : Ascii) .
+Definition whitespace := fun (c : Ascii) .
   Bool.or
     (equal_to c (convert.from.byte 0x20%byte))
     (Bool.and
       (less_than_or_equal_to (convert.from.byte 0x09%byte) c)
       (less_than_or_equal_to c (convert.from.byte 0x0d%byte))).
+
+End test. (* test *)
 
 (* A lower case letter turned upper case by clearing the bit 0x20 that tells
  * the two cases apart; any other character unchanged.
@@ -204,7 +215,7 @@ Definition is_whitespace := fun (c : Ascii) .
 (* to_upper *)
 (* [Ascii -> Ascii] *)
 Definition to_upper := fun (c : Ascii) .
-  match is_lower c with
+  match test.en.lower c with
   | true  => convert.from.byte (Byte.and (convert.into.byte c) 0xdf%byte)
   | false => c
   end.
@@ -215,7 +226,7 @@ Definition to_upper := fun (c : Ascii) .
 (* to_lower *)
 (* [Ascii -> Ascii] *)
 Definition to_lower := fun (c : Ascii) .
-  match is_upper c with
+  match test.en.upper c with
   | true  => convert.from.byte (Byte.or (convert.into.byte c) 0x20%byte)
   | false => c
   end.
@@ -395,10 +406,10 @@ Module digit. (* classification.digit *)
 (* classification.digit.specification *)
 Theorem specification
   : forall (c : Ascii),
-      is_digit c = true <-> convert.from.byte 0x30%byte <= c /\ c <= convert.from.byte 0x39%byte.
+      test.digit c = true <-> convert.from.byte 0x30%byte <= c /\ c <= convert.from.byte 0x39%byte.
 Proof.
   intros c.
-  simpl is_digit in |- *.
+  simpl test.digit in |- *.
   ipso (classification.range.specification (convert.from.byte 0x30%byte) (convert.from.byte 0x39%byte) &c).
 Qed.
 
@@ -409,10 +420,10 @@ Module upper. (* classification.upper *)
 (* classification.upper.specification *)
 Theorem specification
   : forall (c : Ascii),
-      is_upper c = true <-> convert.from.byte 0x41%byte <= c /\ c <= convert.from.byte 0x5a%byte.
+      test.en.upper c = true <-> convert.from.byte 0x41%byte <= c /\ c <= convert.from.byte 0x5a%byte.
 Proof.
   intros c.
-  simpl is_upper in |- *.
+  simpl test.en.upper in |- *.
   ipso (classification.range.specification (convert.from.byte 0x41%byte) (convert.from.byte 0x5a%byte) &c).
 Qed.
 
@@ -423,10 +434,10 @@ Module lower. (* classification.lower *)
 (* classification.lower.specification *)
 Theorem specification
   : forall (c : Ascii),
-      is_lower c = true <-> convert.from.byte 0x61%byte <= c /\ c <= convert.from.byte 0x7a%byte.
+      test.en.lower c = true <-> convert.from.byte 0x61%byte <= c /\ c <= convert.from.byte 0x7a%byte.
 Proof.
   intros c.
-  simpl is_lower in |- *.
+  simpl test.en.lower in |- *.
   ipso (classification.range.specification (convert.from.byte 0x61%byte) (convert.from.byte 0x7a%byte) &c).
 Qed.
 
@@ -436,12 +447,12 @@ Module letter. (* classification.letter *)
 
 (* classification.letter.specification *)
 Theorem specification
-  : forall (c : Ascii), is_letter c = true <-> is_upper c = true \/ is_lower c = true.
+  : forall (c : Ascii), test.en.letter c = true <-> test.en.upper c = true \/ test.en.lower c = true.
 Proof.
   intros c.
-  simpl is_letter in |- *.
+  simpl test.en.letter in |- *.
   simpl Bool.or in |- *.
-  match (is_upper &c) with | | end.
+  match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
       ipso (disjoin e, _).
@@ -463,13 +474,13 @@ Module whitespace. (* classification.whitespace *)
 (* classification.whitespace.specification *)
 Theorem specification
   : forall (c : Ascii),
-      is_whitespace c = true
+      test.whitespace c = true
       <-> c = convert.from.byte 0x20%byte \/ (convert.from.byte 0x09%byte <= c /\ c <= convert.from.byte 0x0d%byte).
 Proof.
   intros c.
   let proof r :=
     classification.range.specification (convert.from.byte 0x09%byte) (convert.from.byte 0x0d%byte) &c.
-  simpl is_whitespace in |- *.
+  simpl test.whitespace in |- *.
   simpl Bool.or in |- *.
   match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
   - let proof s :=
@@ -498,7 +509,7 @@ End whitespace. (* classification.whitespace *)
 
 (* No character is both upper and lower case. *)
 (* classification.exclusion *)
-Theorem exclusion : forall (c : Ascii), Bool.and (is_upper c) (is_lower c) = false.
+Theorem exclusion : forall (c : Ascii), Bool.and (test.en.upper c) (test.en.lower c) = false.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -511,7 +522,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_upper, is_lower in |- *;
+    simpl test.en.upper, test.en.lower in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -521,7 +532,7 @@ End classification. (* classification *)
 Module uppercasing. (* uppercasing *)
 
 (* uppercasing.invariance *)
-Theorem invariance : forall (c : Ascii), is_lower c = false -> to_upper c = c.
+Theorem invariance : forall (c : Ascii), test.en.lower c = false -> to_upper c = c.
 Proof.
   intros c h.
   simpl to_upper in |- *.
@@ -544,7 +555,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_upper, is_lower, convert.from.byte in |- *;
+    simpl to_upper, test.en.lower, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -566,7 +577,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_upper, to_lower, is_lower, is_upper, convert.from.byte in |- *;
+    simpl to_upper, to_lower, test.en.lower, test.en.upper, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -574,12 +585,12 @@ Qed.
 Module inversion. (* uppercasing.inversion *)
 
 (* uppercasing.inversion.lowercasing *)
-Theorem lowercasing : forall (c : Ascii), is_upper c = true -> to_upper (to_lower c) = c.
+Theorem lowercasing : forall (c : Ascii), test.en.upper c = true -> to_upper (to_lower c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.conjunction.identity (is_lower &c)) with | l _ end.
+  match (Bool.conjunction.identity (test.en.lower &c)) with | l _ end.
   leibniz &l in &x.
   leibniz (uppercasing.absorption &c) in |- *.
   ipso (uppercasing.invariance &c &x).
@@ -592,7 +603,7 @@ End uppercasing. (* uppercasing *)
 Module lowercasing. (* lowercasing *)
 
 (* lowercasing.invariance *)
-Theorem invariance : forall (c : Ascii), is_upper c = false -> to_lower c = c.
+Theorem invariance : forall (c : Ascii), test.en.upper c = false -> to_lower c = c.
 Proof.
   intros c h.
   simpl to_lower in |- *.
@@ -615,7 +626,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_lower, is_upper, convert.from.byte in |- *;
+    simpl to_lower, test.en.upper, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -637,7 +648,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl to_lower, to_upper, is_upper, is_lower, convert.from.byte in |- *;
+    simpl to_lower, to_upper, test.en.upper, test.en.lower, convert.from.byte in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -645,12 +656,12 @@ Qed.
 Module inversion. (* lowercasing.inversion *)
 
 (* lowercasing.inversion.uppercasing *)
-Theorem uppercasing : forall (c : Ascii), is_lower c = true -> to_lower (to_upper c) = c.
+Theorem uppercasing : forall (c : Ascii), test.en.lower c = true -> to_lower (to_upper c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.conjunction.identity (is_upper &c)) with | _ r end.
+  match (Bool.conjunction.identity (test.en.upper &c)) with | _ r end.
   leibniz &r in &x.
   leibniz (lowercasing.absorption &c) in |- *.
   ipso (lowercasing.invariance &c &x).

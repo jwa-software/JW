@@ -28,7 +28,7 @@ Module Map. (* Map *)
 
 (* A map from keys to values kept in the order [cmp] decides on the keys: an
  * AVL tree of pairs of a key and its value, together with the proof that
- * the tree of its keys passes [Tree.Avl.is_valid], so that no key occurs twice.
+ * the tree of its keys passes [Tree.Avl.test.valid], so that no key occurs twice.
  *)
 Module Sorted. (* Map.Sorted *)
 
@@ -38,7 +38,7 @@ Module Sorted. (* Map.Sorted *)
 Inductive T {K : Type} (cmp : K -> K -> Comparison) (V : Type) : Type :=
   | introduction
       : forall (t : Tree.Avl (Product K V)),
-          Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) -> T cmp V.
+          Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) -> T cmp V.
 
 Arguments introduction {K} {cmp} {V} t p.
 
@@ -149,8 +149,8 @@ Theorem validity
   : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered cmp lt ->
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (insert cmp k v t))).
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (insert cmp k v t))).
 Proof.
   intros K V cmp lt C k v t p.
   leibniz (tree.insertion.projection &C &k &v &t) in |- *.
@@ -370,8 +370,8 @@ Theorem validity
   : forall {K : Type} {V : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
       Ordered cmp lt ->
       forall (k : K) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (remove cmp k t))).
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (remove cmp k t))).
 Proof.
   intros K V cmp lt C k t p.
   leibniz (tree.removal.projection &cmp &k &t) in |- *.
@@ -666,8 +666,8 @@ Qed.
 Theorem validity
   : forall {K : Type} {V : Type} {W : Type} (cmp : K -> K -> Comparison) (f : V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t))).
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t))).
 Proof.
   intros K V W cmp f t p.
   leibniz (tree.mapping.projection &f &t) in |- *.
@@ -1835,8 +1835,8 @@ Qed.
 Theorem validity
   : forall {K : Type} {V : Type} {W : Type} (cmp : K -> K -> Comparison) (g : K -> V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t))).
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (revalue g) t))).
 Proof.
   intros K V W cmp g t p.
   leibniz (revaluation.projection &g &t) in |- *.

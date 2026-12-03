@@ -117,23 +117,34 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* is_true *)
+(* The constructors are qualified here, since past [test.true] a bare [true]
+ * in a pattern would bind a variable.
+ *)
+Module test. (* test *)
+
+(* test.true *)
 (* [Kleene3 -> Bool] *)
-Definition is_true := fun (v : Kleene3) .
+Definition true := fun (v : Kleene3) .
   match v with
-  | true    => Bool.true
-  | unknown => Bool.false
-  | false   => Bool.false
+  | Kleene3.true    => Bool.true
+  | Kleene3.unknown => Bool.false
+  | Kleene3.false   => Bool.false
   end.
 
-(* is_not_false *)
+Module not. (* test.not *)
+
+(* test.not.false *)
 (* [Kleene3 -> Bool] *)
-Definition is_not_false := fun (v : Kleene3) .
+Definition false := fun (v : Kleene3) .
   match v with
-  | true    => Bool.true
-  | unknown => Bool.true
-  | false   => Bool.false
+  | Kleene3.true    => Bool.true
+  | Kleene3.unknown => Bool.true
+  | Kleene3.false   => Bool.false
   end.
+
+End not. (* test.not *)
+
+End test. (* test *)
 
 (* The truth order, [false] below [unknown] below [true], read as the answer
  * of a three-way comparison.
@@ -928,12 +939,12 @@ End unknown. (* conversion.unknown *)
 
 End conversion. (* conversion *)
 
-Module test. (* test *)
+Module testing. (* testing *)
 
-Module truth. (* test.truth *)
+Module truth. (* testing.truth *)
 
-(* test.truth.specification *)
-Theorem specification : forall (v : Kleene3), is_true v = Bool.true <-> v = true.
+(* testing.truth.specification *)
+Theorem specification : forall (v : Kleene3), test.true v = Bool.true <-> v = true.
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; divide et impera; intro e.
@@ -945,44 +956,44 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-(* test.truth.conversion *)
-Theorem conversion : forall (b : Bool), is_true (convert.from.bool b) = b.
+(* testing.truth.conversion *)
+Theorem conversion : forall (b : Bool), test.true (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* test.truth.conjunction *)
+(* testing.truth.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      is_true (v1 && v2) = Bool.and (is_true v1) (is_true v2).
+      test.true (v1 && v2) = Bool.and (test.true v1) (test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* test.truth.disjunction *)
+(* testing.truth.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      is_true (v1 || v2) = Bool.or (is_true v1) (is_true v2).
+      test.true (v1 || v2) = Bool.or (test.true v1) (test.true v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* test.truth.negation *)
-Theorem negation : forall (v : Kleene3), is_true (! v) = Bool.negate (is_not_false v).
+(* testing.truth.negation *)
+Theorem negation : forall (v : Kleene3), test.true (! v) = Bool.negate (test.not.false v).
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End truth. (* test.truth *)
+End truth. (* testing.truth *)
 
-Module falsity. (* test.falsity *)
+Module falsity. (* testing.falsity *)
 
-(* test.falsity.specification *)
-Theorem specification : forall (v : Kleene3), is_not_false v = Bool.false <-> v = false.
+(* testing.falsity.specification *)
+Theorem specification : forall (v : Kleene3), test.not.false v = Bool.false <-> v = false.
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; divide et impera; intro e.
@@ -994,42 +1005,42 @@ Proof.
   - quod idem est.
 Qed.
 
-(* test.falsity.conversion *)
-Theorem conversion : forall (b : Bool), is_not_false (convert.from.bool b) = b.
+(* testing.falsity.conversion *)
+Theorem conversion : forall (b : Bool), test.not.false (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* test.falsity.conjunction *)
+(* testing.falsity.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      is_not_false (v1 && v2) = Bool.and (is_not_false v1) (is_not_false v2).
+      test.not.false (v1 && v2) = Bool.and (test.not.false v1) (test.not.false v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* test.falsity.disjunction *)
+(* testing.falsity.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      is_not_false (v1 || v2) = Bool.or (is_not_false v1) (is_not_false v2).
+      test.not.false (v1 || v2) = Bool.or (test.not.false v1) (test.not.false v2).
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* test.falsity.negation *)
-Theorem negation : forall (v : Kleene3), is_not_false (! v) = Bool.negate (is_true v).
+(* testing.falsity.negation *)
+Theorem negation : forall (v : Kleene3), test.not.false (! v) = Bool.negate (test.true v).
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End falsity. (* test.falsity *)
+End falsity. (* testing.falsity *)
 
-(* test.weakening *)
-Theorem weakening : forall (v : Kleene3), is_true v = Bool.true -> is_not_false v = Bool.true.
+(* testing.weakening *)
+Theorem weakening : forall (v : Kleene3), test.true v = Bool.true -> test.not.false v = Bool.true.
 Proof.
   intros v e.
   match &v with | | | end.
@@ -1041,15 +1052,15 @@ Proof.
     ex &e quodlibet.
 Qed.
 
-(* test.absorption *)
+(* testing.absorption *)
 Theorem absorption
-  : forall (v : Kleene3), Bool.and (is_not_false v) (is_true v) = is_true v.
+  : forall (v : Kleene3), Bool.and (test.not.false v) (test.true v) = test.true v.
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End test. (* test *)
+End testing. (* testing *)
 
 Module truth. (* truth *)
 

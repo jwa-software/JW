@@ -345,13 +345,17 @@ Definition Odd := fun (n : Integer) .
 (* [Integer -> Integer -> Bool] *)
 Definition divides := fun (d : Integer) (n : Integer) . Nat0.divides (abs d) (abs n).
 
-(* is_even *)
-(* [Integer -> Bool] *)
-Definition is_even := fun (n : Integer) . Nat0.is_even (abs n).
+Module test. (* test *)
 
-(* is_odd *)
+(* test.even *)
 (* [Integer -> Bool] *)
-Definition is_odd := fun (n : Integer) . Nat0.is_odd (abs n).
+Definition even := fun (n : Integer) . Nat0.test.even (abs n).
+
+(* test.odd *)
+(* [Integer -> Bool] *)
+Definition odd := fun (n : Integer) . Nat0.test.odd (abs n).
+
+End test. (* test *)
 
 (* Coprime *)
 (* [Integer -> Integer -> Prop] *)
@@ -2254,10 +2258,10 @@ Proof.
 Qed.
 
 (* parity.even.reflection *)
-Theorem reflection : forall (n : Integer), is_even n = true <-> Even n.
+Theorem reflection : forall (n : Integer), test.even n = true <-> Even n.
 Proof.
   intros n.
-  simpl is_even in |- *.
+  simpl test.even in |- *.
   ipso (Biconditional.transitivity
           (Nat0.parity.even.reflection (abs n))
           (Biconditional.symmetry (parity.even.magnitude n))).
@@ -2375,10 +2379,10 @@ Proof.
 Qed.
 
 (* parity.odd.reflection *)
-Theorem reflection : forall (n : Integer), is_odd n = true <-> Odd n.
+Theorem reflection : forall (n : Integer), test.odd n = true <-> Odd n.
 Proof.
   intros n.
-  simpl is_odd in |- *.
+  simpl test.odd in |- *.
   ipso (Biconditional.transitivity
           (Nat0.parity.odd.reflection (abs n))
           (Biconditional.symmetry (parity.odd.magnitude n))).

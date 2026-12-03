@@ -60,21 +60,25 @@ Definition unwrap := fun {A : Type} (o : Option A) .
   | Some a => fun (_ : ~ (Some a = None)) . a
   end.
 
-(* is_some *)
+Module test. (* test *)
+
+(* test.some *)
 (* [forall {A : Type}, Option A -> Bool] *)
-Definition is_some := fun {A : Type} (o : Option A) .
+Definition some := fun {A : Type} (o : Option A) .
   match o with
   | None   => false
   | Some _ => true
   end.
 
-(* is_none *)
+(* test.none *)
 (* [forall {A : Type}, Option A -> Bool] *)
-Definition is_none := fun {A : Type} (o : Option A) .
+Definition none := fun {A : Type} (o : Option A) .
   match o with
   | None   => true
   | Some _ => false
   end.
+
+End test. (* test *)
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
 (* equal_to *)
@@ -226,7 +230,7 @@ Module some. (* classification.some *)
 
 (* classification.some.specification *)
 Theorem specification
-  : forall {A : Type} (o : Option A), is_some o = true <-> forsome (a : A), o = Some a.
+  : forall {A : Type} (o : Option A), test.some o = true <-> forsome (a : A), o = Some a.
 Proof.
   intros A o.
   divide et impera.
@@ -249,7 +253,7 @@ Module none. (* classification.none *)
 
 (* classification.none.specification *)
 Theorem specification
-  : forall {A : Type} (o : Option A), is_none o = true <-> o = None.
+  : forall {A : Type} (o : Option A), test.none o = true <-> o = None.
 Proof.
   intros A o.
   divide et impera.

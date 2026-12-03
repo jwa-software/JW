@@ -53,11 +53,12 @@ Definition years_in_century : Nat.Fast := 100.
 Definition years_in_quadricentennium : Nat.Fast := 400.
 
 (* A year divisible by 4 is a leap year, except one divisible by 100 and not
- * by 400.
+ * by 400. [days_in_month] reads this test and [test.valid] reads
+ * [days_in_month], so it stands here and [test] takes it by abbreviation.
  *)
-(* is_leap *)
+(* leap *)
 (* [Year -> Bool] *)
-Definition is_leap := fun (y : Year) .
+Definition leap := fun (y : Year) .
   (Nat0.Fast.equal_to (y %. years_in_quadrennium) 0%nat0_fast
     && (! Nat0.Fast.equal_to (y %. years_in_century) 0%nat0_fast
           || Nat0.Fast.equal_to (y %. years_in_quadricentennium) 0%nat0_fast))%bool.
@@ -68,7 +69,7 @@ Definition days_in_month := fun (y : Year) (m : Month) .
   match m with
   | Month.January   => 31
   | Month.February  =>
-      match is_leap y with
+      match leap y with
       | true  => 29
       | false => 28
       end
@@ -84,18 +85,25 @@ Definition days_in_month := fun (y : Year) (m : Month) .
   | Month.December  => 31
   end.
 
+Module test. (* test *)
+
+(* [Year -> Bool] *)
+Abbreviation leap := Date.leap.
+
 (* A day is a [Nat.Fast], never 0, so the only check is the length of its month. *)
-(* is_valid *)
+(* test.valid *)
 (* [Year -> Month -> Day -> Bool] *)
-Definition is_valid := fun (y : Year) (m : Month) (d : Day) .
+Definition valid := fun (y : Year) (m : Month) (d : Day) .
   Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_month y m).
+
+End test. (* test *)
 
 (* The year, the month and the day of the month, with the proof that the
  * month has that day, so no other value can be built.
  *)
 Inductive T : Type :=
   | introduction
-    : forall (y : Year) (m : Month) (d : Day), Assert (is_valid y m d) -> T.
+    : forall (y : Year) (m : Month) (d : Day), Assert (test.valid y m d) -> T.
 
 Abbreviation Date := T.
 
@@ -124,7 +132,7 @@ Definition day := fun (x : Date) .
 (* make *)
 (* [Year -> Month -> Day -> Option Date] *)
 Definition make := fun (y : Year) (m : Month) (d : Day) .
-  Assert.guard (is_valid y m d) (Date.introduction y m d).
+  Assert.guard (test.valid y m d) (Date.introduction y m d).
 
 (* The lengths of the periods the leap rule repeats over. Each period's leap
  * year is its last year, so a period that is not complete has no leap day.
@@ -142,7 +150,7 @@ Definition days_in_leap_year : Nat.Fast := (days_in_common_year + 1)%nat_fast.
 (* days_in_year *)
 (* [Year -> Nat.Fast] *)
 Definition days_in_year := fun (y : Year) .
-  match is_leap y with
+  match test.leap y with
   | true  => days_in_leap_year
   | false => days_in_common_year
   end.
@@ -484,7 +492,7 @@ Local Open Scope jw_nat_fast_scope.
 Local Open Scope jw_nat_fast_decimal_scope.
 
 (* leap.periodicity *)
-Theorem periodicity : forall (y : Year), is_leap (y + 400) = is_leap y.
+Theorem periodicity : forall (y : Year), test.leap (y + 400) = test.leap y.
 Proof.
   intro y.
   lemma four : (y + 400) %. 4 = y %. 4.
@@ -517,7 +525,7 @@ Proof.
     }
     ipso (Nat0.Fast.modulo.sum.right.invariance y 400 400 &zero).
   }
-  simpl is_leap in |- *.
+  simpl test.leap in |- *.
   simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
   leibniz &four, &hundred, &four_hundred in |- *.
   quod idem est.
@@ -541,7 +549,7 @@ Proof.
   lemma lower : Ordered.less_than_or_equal_to Nat.Fast.compare 28 (days_in_month y m) = true.
   {
     simpl days_in_month, Ordered.less_than_or_equal_to, Nat.Fast.compare in |- *.
-    match (is_leap &y) with | | end;
+    match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -550,7 +558,7 @@ Proof.
   lemma upper : Ordered.less_than_or_equal_to Nat.Fast.compare (days_in_month y m) 31 = true.
   {
     simpl days_in_month, Ordered.less_than_or_equal_to, Nat.Fast.compare in |- *.
-    match (is_leap &y) with | | end;
+    match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -609,7 +617,7 @@ Proof.
   intro y.
   simpl days_before_month, days_in_month, days_in_year in |- *.
   simpl days_in_leap_year, days_in_common_year in |- *.
-  match (is_leap &y) with | | end;
+  match (test.leap &y) with | | end;
     simpl in |- *; simpl Nat.Fast.add in |- *; simpl in |- *; quod idem est.
 Qed.
 
@@ -626,7 +634,7 @@ Proof.
   {
     simpl days_before_month, days_in_month, days_in_year, Ordered.less_than_or_equal_to, Nat0.Fast.compare
       in |- *.
-    match (is_leap &y) with | | end;
+    match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -662,7 +670,7 @@ Proof.
     simpl Month.compare in |- *.
     simpl days_before_month, days_in_month, Nat.Fast.compare, Ordered.less_than_or_equal_to, Nat0.Fast.compare
       in |- *.
-    match (is_leap &y) with | | end;
+    match (test.leap &y) with | | end;
       match &m1 with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -682,13 +690,13 @@ Qed.
 Module validity. (* month.validity *)
 
 (* month.validity.minimum *)
-Theorem minimum : forall (y : Year) (m : Month), Assert (is_valid y m 1).
+Theorem minimum : forall (y : Year) (m : Month), Assert (test.valid y m 1).
 Proof.
   intros y m.
-  lemma facto : is_valid y m 1 = true.
+  lemma facto : test.valid y m 1 = true.
   {
-    simpl is_valid, days_in_month, Ordered.less_than_or_equal_to, Nat.Fast.compare in |- *.
-    match (is_leap &y) with | | end;
+    simpl test.valid, days_in_month, Ordered.less_than_or_equal_to, Nat.Fast.compare in |- *.
+    match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -698,13 +706,13 @@ Proof.
 Qed.
 
 (* month.validity.maximum *)
-Theorem maximum : forall (y : Year) (m : Month), Assert (is_valid y m (days_in_month y m)).
+Theorem maximum : forall (y : Year) (m : Month), Assert (test.valid y m (days_in_month y m)).
 Proof.
   intros y m.
-  lemma facto : is_valid y m (days_in_month y m) = true.
+  lemma facto : test.valid y m (days_in_month y m) = true.
   {
-    simpl is_valid, days_in_month, Ordered.less_than_or_equal_to, Nat.Fast.compare in |- *.
-    match (is_leap &y) with | | end;
+    simpl test.valid, days_in_month, Ordered.less_than_or_equal_to, Nat.Fast.compare in |- *.
+    match (test.leap &y) with | | end;
       match &m with
       | January | February | March | April | May | June
       | July | August | September | October | November | December
@@ -717,7 +725,7 @@ Qed.
 (* month.validity.clamping *)
 Theorem clamping
   : forall (y : Year) (m : Month) (n : Day),
-      Assert (is_valid y m (Nat.Fast.min n (days_in_month y m))).
+      Assert (test.valid y m (Nat.Fast.min n (days_in_month y m))).
 Proof.
   intros y m n.
   let proof below :=
@@ -726,7 +734,7 @@ Proof.
     modus aequans
       (Ordered.order.reflection (Nat.Fast.min &n (days_in_month &y &m)) (days_in_month &y &m)),
       &below.
-  simpl is_valid in |- *.
+  simpl test.valid in |- *.
   ipso (modus aequans (Assert.specification _), &checked).
 Qed.
 
@@ -849,18 +857,18 @@ Theorem dichotomy : forall (y : Year), days_in_year y = 365 \/ days_in_year y = 
 Proof.
   intro y.
   simpl days_in_year in |- *.
-  match (is_leap &y) with | | end.
+  match (test.leap &y) with | | end.
   - ipso (disjoin _, (refl 366)).
   - ipso (disjoin (refl 365), _).
 Qed.
 
 (* year.length.specification *)
-Theorem specification : forall (y : Year), days_in_year y = 366 <-> is_leap y = true.
+Theorem specification : forall (y : Year), days_in_year y = 366 <-> test.leap y = true.
 Proof.
   intro y.
   simpl days_in_year in |- *.
   simpl days_in_leap_year, days_in_common_year in |- *.
-  match (is_leap &y) with | | end.
+  match (test.leap &y) with | | end.
   - divide et impera.
     + intro e.
       quod idem est.
@@ -1130,7 +1138,7 @@ Proof.
     }
     lemma length : days_in_year y = 366.
     {
-      simpl days_in_year, days_in_leap_year, days_in_common_year, is_leap in |- *.
+      simpl days_in_year, days_in_leap_year, days_in_common_year, test.leap in |- *.
       simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
       leibniz &y4, &y100, &y400 in |- *.
       simpl Ordered.equal_to, Nat0.Fast.compare in |- *.
@@ -1217,7 +1225,7 @@ Proof.
       }
       lemma length : days_in_year y = 365.
       {
-        simpl days_in_year, days_in_leap_year, days_in_common_year, is_leap in |- *.
+        simpl days_in_year, days_in_leap_year, days_in_common_year, test.leap in |- *.
         simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
         leibniz &y4, &y100, &y400 in |- *.
         match (n %. 400) with | | p end;
@@ -1302,7 +1310,7 @@ Proof.
         }
         lemma length : days_in_year y = 366.
         {
-          simpl days_in_year, days_in_leap_year, days_in_common_year, is_leap in |- *.
+          simpl days_in_year, days_in_leap_year, days_in_common_year, test.leap in |- *.
           simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
           leibniz &y4, &y100 in |- *.
           match (n %. 100) with | | p end;
@@ -1359,7 +1367,7 @@ Proof.
         }
         lemma length : days_in_year y = 365.
         {
-          simpl days_in_year, days_in_leap_year, days_in_common_year, is_leap in |- *.
+          simpl days_in_year, days_in_leap_year, days_in_common_year, test.leap in |- *.
           simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
           leibniz &y4 in |- *.
           match (n %. 4) with | | p end;
@@ -1598,17 +1606,17 @@ Qed.
 Theorem validity
   : forall (y : Year) (days : Days),
       days < days_in_year y
-      -> Assert (is_valid y (month_after_days y days) (day_of_month_after_days y days)).
+      -> Assert (test.valid y (month_after_days y days) (day_of_month_after_days y days)).
 Proof.
   intros y days h.
   match (calendar.boundedness &y &days &h) with | started before end.
   lemma facto
     : Assert
-        (is_valid y (month_after_days y days)
+        (test.valid y (month_after_days y days)
           (Nat0.Fast.successor
               (Nat0.Fast.saturating_sub days (days_before_month y (month_after_days y days))))).
   {
-    simpl is_valid in |- *.
+    simpl test.valid in |- *.
     let m := month_after_days y days in &started, &before |- *.
     let proof m := &m.
     let c := days_before_month y m in &started, &before |- *.
@@ -1650,7 +1658,7 @@ Theorem validity
   : forall (y : Year) (d : Day),
       Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (days_in_year y))
       -> Assert
-          (is_valid y
+          (test.valid y
               (month_after_days y (Nat0.Fast.saturating_sub d 1))
               (day_of_month_after_days y (Nat0.Fast.saturating_sub d 1))).
 Proof.
@@ -1690,11 +1698,11 @@ End ordinal. (* calendar.ordinal *)
 (* calendar.inversion *)
 Theorem inversion
   : forall (y : Year) (m : Month) (d : Day),
-      Assert (is_valid y m d)
+      Assert (test.valid y m d)
       -> calendar_date_after_days y (days_before_month y m + Nat0.Fast.saturating_sub d 1) = (m, d).
 Proof.
   intros y m d a.
-  simpl is_valid in &a.
+  simpl test.valid in &a.
   let proof t := modus aequans (Assert.specification _), &a.
   let proof b := modus aequans (Ordered.order.reflection &d (days_in_month &y &m)), &t.
   lemma fits : (d : Nat0.Fast) <= days_in_month y m.
@@ -2117,9 +2125,9 @@ Proof.
     - match &full with | four_years rest end.
       match &rest with | last_day third end.
       leibniz &last_day, &third in |- *.
-      lemma leap : is_leap (Nat0.Fast.successor ((((400 * q400) + (100 * c)) + (4 * q4)) + 3)) = true.
+      lemma leap : test.leap (Nat0.Fast.successor ((((400 * q400) + (100 * c)) + (4 * q4)) + 3)) = true.
       {
-        simpl is_leap in |- *.
+        simpl test.leap in |- *.
         simpl years_in_quadrennium, years_in_century, years_in_quadricentennium in |- *.
         leibniz (Nat0.Fast.successor.specification ((((400 * q400) + (100 * c)) + (4 * q4)) + 3))
           in |- *.
@@ -2650,7 +2658,7 @@ Proof.
   leibniz (ordinal.decomposition &d) in |- *.
   match &d with | introduction y m d a end.
   simpl year, month, day in |- *.
-  simpl is_valid in &a.
+  simpl test.valid in &a.
   let proof t := modus aequans (Assert.specification _), &a.
   let proof b := modus aequans (Ordered.order.reflection &d (days_in_month &y &m)), &t.
   lemma widened : (d : Nat0.Fast) <= days_in_month y m.
@@ -2782,7 +2790,7 @@ Proof.
   intro d.
   match &d with | introduction y m d a end.
   simpl year, month, day in |- *.
-  simpl is_valid in &a.
+  simpl test.valid in &a.
   let proof t := modus aequans (Assert.specification _), &a.
   let proof b := modus aequans (Ordered.order.reflection &d (days_in_month &y &m)), &t.
   match &b with | e | s end.

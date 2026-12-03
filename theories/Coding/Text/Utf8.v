@@ -24,18 +24,20 @@ Local Unset Elimination Schemes.
 Module Utf8. (* Utf8 *)
 
 (* The constructors below take only bytes that spell a character, so the
- * checks they assert come first. Each follows a rule of the grammar of UTF-8
- * in RFC 3629, section 4, written below as the bits of each byte, most
- * significant first, with x for a bit of the character's code.
+ * checks they assert come first, and [test] takes them by alias. Each follows
+ * a rule of the grammar of UTF-8 in RFC 3629, section 4, written below as the
+ * bits of each byte, most significant first, with x for a bit of the
+ * character's code.
  *)
+Module bytes. (* bytes *)
 
 (* A continuation byte:
  *
  *   10xxxxxx
  *)
-(* is_tail *)
+(* bytes.tail *)
 (* [Byte -> Bool] *)
-Definition is_tail := fun (x : Byte) .
+Definition tail := fun (x : Byte) .
   match x with
   | Byte.introduction 1 0 _ _ _ _ _ _ => true
   | _ => false
@@ -45,9 +47,9 @@ Definition is_tail := fun (x : Byte) .
  *
  *   0xxxxxxx
  *)
-(* is_one_byte *)
+(* bytes.one *)
 (* [Byte -> Bool] *)
-Definition is_one_byte := fun (x : Byte) .
+Definition one := fun (x : Byte) .
   match x with
   | Byte.introduction 0 _ _ _ _ _ _ _ => true
   | _ => false
@@ -59,12 +61,12 @@ Definition is_one_byte := fun (x : Byte) .
  *
  * except a first byte 1100000x, which would spell U+0000 to U+007F again.
  *)
-(* is_two_bytes *)
+(* bytes.two *)
 (* [Byte -> Byte -> Bool] *)
-Definition is_two_bytes := fun (x : Byte) (y : Byte) .
+Definition two := fun (x : Byte) (y : Byte) .
   match x with
   | Byte.introduction 1 1 0 0 0 0 0 _ => false
-  | Byte.introduction 1 1 0 _ _ _ _ _ => is_tail y
+  | Byte.introduction 1 1 0 _ _ _ _ _ => bytes.tail y
   | _ => false
   end.
 
@@ -76,22 +78,22 @@ Definition is_two_bytes := fun (x : Byte) (y : Byte) .
  * U+07FF again, and 101xxxxx after 11101101, which would spell the
  * surrogates U+D800 to U+DFFF.
  *)
-(* is_three_bytes *)
+(* bytes.three *)
 (* [Byte -> Byte -> Byte -> Bool] *)
-Definition is_three_bytes := fun (x : Byte) (y : Byte) (z : Byte) .
+Definition three := fun (x : Byte) (y : Byte) (z : Byte) .
   match x with
   | Byte.introduction 1 1 1 0 0 0 0 0 =>
       match y with
-      | Byte.introduction 1 0 1 _ _ _ _ _ => is_tail z
+      | Byte.introduction 1 0 1 _ _ _ _ _ => bytes.tail z
       | _ => false
       end
   | Byte.introduction 1 1 1 0 1 1 0 1 =>
       match y with
-      | Byte.introduction 1 0 0 _ _ _ _ _ => is_tail z
+      | Byte.introduction 1 0 0 _ _ _ _ _ => bytes.tail z
       | _ => false
       end
   | Byte.introduction 1 1 1 0 _ _ _ _ =>
-      Bool.and (is_tail y) (is_tail z)
+      Bool.and (bytes.tail y) (bytes.tail z)
   | _ => false
   end.
 
@@ -103,26 +105,28 @@ Definition is_three_bytes := fun (x : Byte) (y : Byte) (z : Byte) .
  * which would spell U+0000 to U+FFFF again, and one past 1000xxxx after
  * 11110100, which would pass U+10FFFF.
  *)
-(* is_four_bytes *)
+(* bytes.four *)
 (* [Byte -> Byte -> Byte -> Byte -> Bool] *)
-Definition is_four_bytes := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
+Definition four := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
   match x with
   | Byte.introduction 1 1 1 1 0 0 0 0 =>
       match y with
       | Byte.introduction 1 0 0 0 _ _ _ _ => false
-      | Byte.introduction 1 0 _ _ _ _ _ _ => Bool.and (is_tail z) (is_tail w)
+      | Byte.introduction 1 0 _ _ _ _ _ _ => Bool.and (bytes.tail z) (bytes.tail w)
       | _ => false
       end
   | Byte.introduction 1 1 1 1 0 1 0 0 =>
       match y with
       | Byte.introduction 1 0 0 0 _ _ _ _ =>
-          Bool.and (is_tail z) (is_tail w)
+          Bool.and (bytes.tail z) (bytes.tail w)
       | _ => false
       end
   | Byte.introduction 1 1 1 1 0 0 _ _ =>
-      Bool.and (is_tail y) (Bool.and (is_tail z) (is_tail w))
+      Bool.and (bytes.tail y) (Bool.and (bytes.tail z) (bytes.tail w))
   | _ => false
   end.
+
+End bytes. (* bytes *)
 
 (* A Unicode character, U+0000 to U+10FFFF without the surrogates U+D800 to
  * U+DFFF, held as the one to four bytes UTF-8 spells it with, first byte
@@ -130,10 +134,10 @@ Definition is_four_bytes := fun (x : Byte) (y : Byte) (z : Byte) (w : Byte) .
  * so no other value can be built.
  *)
 Inductive T : Type :=
-  | OneByte    : forall (x : Byte), Assert (is_one_byte x) -> T
-  | TwoBytes   : forall (x : Byte) (y : Byte), Assert (is_two_bytes x y) -> T
-  | ThreeBytes : forall (x : Byte) (y : Byte) (z : Byte), Assert (is_three_bytes x y z) -> T
-  | FourBytes  : forall (x : Byte) (y : Byte) (z : Byte) (w : Byte), Assert (is_four_bytes x y z w) -> T.
+  | OneByte    : forall (x : Byte), Assert (bytes.one x) -> T
+  | TwoBytes   : forall (x : Byte) (y : Byte), Assert (bytes.two x y) -> T
+  | ThreeBytes : forall (x : Byte) (y : Byte) (z : Byte), Assert (bytes.three x y z) -> T
+  | FourBytes  : forall (x : Byte) (y : Byte) (z : Byte) (w : Byte), Assert (bytes.four x y z w) -> T.
 
 Abbreviation Utf8 := T.
 
@@ -324,10 +328,10 @@ Module from. (* convert.from *)
 (* [List Byte -> Option Utf8] *)
 Definition bytes := fun (l : List Byte) .
   match l with
-  | x :: [] => Assert.guard (is_one_byte x) (Utf8.OneByte x)
-  | x :: y :: [] => Assert.guard (is_two_bytes x y) (Utf8.TwoBytes x y)
-  | x :: y :: z :: [] => Assert.guard (is_three_bytes x y z) (Utf8.ThreeBytes x y z)
-  | x :: y :: z :: w :: [] => Assert.guard (is_four_bytes x y z w) (Utf8.FourBytes x y z w)
+  | x :: [] => Assert.guard (bytes.one x) (Utf8.OneByte x)
+  | x :: y :: [] => Assert.guard (bytes.two x y) (Utf8.TwoBytes x y)
+  | x :: y :: z :: [] => Assert.guard (bytes.three x y z) (Utf8.ThreeBytes x y z)
+  | x :: y :: z :: w :: [] => Assert.guard (bytes.four x y z w) (Utf8.FourBytes x y z w)
   | _ => None
   end.
 
@@ -423,68 +427,89 @@ Abbreviation min := (Ordered.min compare).
 (* [Utf8 -> Utf8 -> Utf8] *)
 Abbreviation max := (Ordered.max compare).
 
+Module test. (* test *)
+
+Module bytes := bytes.
+
 (* The digits [0] to [9], U+0030 to U+0039. *)
-(* is_digit *)
+(* test.digit *)
 (* [Utf8 -> Bool] *)
-Definition is_digit := fun (c : Utf8) .
+Definition digit := fun (c : Utf8) .
   Bool.and
     (less_than_or_equal_to (Utf8.OneByte 0x30%byte I) c)
     (less_than_or_equal_to c (Utf8.OneByte 0x39%byte I)).
 
+(* The letters of the English alphabet, [A] to [Z] in either case; other
+ * alphabets have letters of their own.
+ *)
+Module en. (* test.en *)
+
 (* The upper case letters [A] to [Z], U+0041 to U+005A. *)
-(* is_upper *)
+(* test.en.upper *)
 (* [Utf8 -> Bool] *)
-Definition is_upper := fun (c : Utf8) .
+Definition upper := fun (c : Utf8) .
   Bool.and
     (less_than_or_equal_to (Utf8.OneByte 0x41%byte I) c)
     (less_than_or_equal_to c (Utf8.OneByte 0x5a%byte I)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
-(* is_lower *)
+(* test.en.lower *)
 (* [Utf8 -> Bool] *)
-Definition is_lower := fun (c : Utf8) .
+Definition lower := fun (c : Utf8) .
   Bool.and
     (less_than_or_equal_to (Utf8.OneByte 0x61%byte I) c)
     (less_than_or_equal_to c (Utf8.OneByte 0x7a%byte I)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
-(* is_letter *)
+(* test.en.letter *)
 (* [Utf8 -> Bool] *)
-Definition is_letter := fun (c : Utf8) . Bool.or (is_upper c) (is_lower c).
+Definition letter := fun (c : Utf8) . Bool.or (test.en.upper c) (test.en.lower c).
+
+End en. (* test.en *)
 
 (* The space, U+0020, and the controls tab, line feed, vertical tab, form
  * feed and carriage return, U+0009 to U+000D.
  *)
-(* is_whitespace *)
+(* test.whitespace *)
 (* [Utf8 -> Bool] *)
-Definition is_whitespace := fun (c : Utf8) .
+Definition whitespace := fun (c : Utf8) .
   Bool.or
     (equal_to c (Utf8.OneByte 0x20%byte I))
     (Bool.and
       (less_than_or_equal_to (Utf8.OneByte 0x09%byte I) c)
       (less_than_or_equal_to c (Utf8.OneByte 0x0d%byte I))).
 
+Module c0. (* test.c0 *)
+
 (* [c] is a C0 control, U+0000 to U+001F, the control set of ISO/IEC 6429
  * below the space.
  *)
-(* is_c0_control *)
+(* test.c0.control *)
 (* [Utf8 -> Bool] *)
-Definition is_c0_control := fun (c : Utf8) .
+Definition control := fun (c : Utf8) .
   match c with
   | Utf8.OneByte (Byte.introduction 0 0 0 _ _ _ _ _) _ => true
   | _                                                  => false
   end.
 
+End c0. (* test.c0 *)
+
+Module code. (* test.code *)
+
 (* [c] is the one code unit [b]: a character of one byte, that byte. A
  * character of more bytes is told apart by its constructor alone.
  *)
-(* is_code_unit *)
+(* test.code.unit *)
 (* [Utf8 -> Byte -> Bool] *)
-Definition is_code_unit := fun (c : Utf8) (b : Byte) .
+Definition unit := fun (c : Utf8) (b : Byte) .
   match c with
   | Utf8.OneByte x _ => Byte.equal_to x b
   | _                => false
   end.
+
+End code. (* test.code *)
+
+End test. (* test *)
 
 (* A character up to U+00FF turned upper case by [Ascii.to_upper], which
  * changes the ASCII lower case letters alone; any other character unchanged.
@@ -523,14 +548,14 @@ Proof.
   | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
   end.
   - simpl convert.into.bytes, convert.from.bytes in |- *.
-    ipso (Assert.guarding.evaluation (is_one_byte &x) (Utf8.OneByte &x) &p).
+    ipso (Assert.guarding.evaluation (test.bytes.one &x) (Utf8.OneByte &x) &p).
   - simpl convert.into.bytes, convert.from.bytes in |- *.
-    ipso (Assert.guarding.evaluation (is_two_bytes &x &y) (Utf8.TwoBytes &x &y) &p).
+    ipso (Assert.guarding.evaluation (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p).
   - simpl convert.into.bytes, convert.from.bytes in |- *.
-    ipso (Assert.guarding.evaluation (is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &p).
+    ipso (Assert.guarding.evaluation (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p).
   - simpl convert.into.bytes, convert.from.bytes in |- *.
     ipso
-      (Assert.guarding.evaluation (is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p).
+      (Assert.guarding.evaluation (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p).
 Qed.
 
 (* The only bytes that read as a character are its own. *)
@@ -544,14 +569,14 @@ Proof.
     ex &h quodlibet.
   - match &l1 with | Nil | Cons y l2 end.
     + simpl convert.from.bytes in &h.
-      let proof k := Assert.guarding.inversion (is_one_byte &x) (Utf8.OneByte &x) &c &h.
+      let proof k := Assert.guarding.inversion (test.bytes.one &x) (Utf8.OneByte &x) &c &h.
       match &k with | p e end.
       leibniz <- &e in |- *.
       simpl convert.into.bytes in |- *.
       quod idem est.
     + match &l2 with | Nil | Cons z l3 end.
       * simpl convert.from.bytes in &h.
-        let proof k := Assert.guarding.inversion (is_two_bytes &x &y) (Utf8.TwoBytes &x &y) &c &h.
+        let proof k := Assert.guarding.inversion (test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &c &h.
         match &k with | p e end.
         leibniz <- &e in |- *.
         simpl convert.into.bytes in |- *.
@@ -560,7 +585,7 @@ Proof.
         -- simpl convert.from.bytes in &h.
           let proof k :=
             Assert.guarding.inversion
-              (is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
+              (test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &c &h.
           match &k with | p e end.
           leibniz <- &e in |- *.
           simpl convert.into.bytes in |- *.
@@ -569,7 +594,7 @@ Proof.
           ++ simpl convert.from.bytes in &h.
               let proof k :=
                 Assert.guarding.inversion
-                  (is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
+                  (test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &c &h.
               match &k with | p e end.
               leibniz <- &e in |- *.
               simpl convert.into.bytes in |- *.
@@ -675,7 +700,7 @@ Module classification. (* conversion.ascii.classification *)
  * character is.
  *)
 (* conversion.ascii.classification.upper *)
-Theorem upper : forall (a : Ascii), is_upper (convert.from.ascii a) = Ascii.is_upper a.
+Theorem upper : forall (a : Ascii), test.en.upper (convert.from.ascii a) = Ascii.test.en.upper a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -688,7 +713,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_upper, Ascii.is_upper, Ordered.less_than_or_equal_to in |- *;
+    simpl test.en.upper, Ascii.test.en.upper, Ordered.less_than_or_equal_to in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -697,7 +722,7 @@ Qed.
  * character is.
  *)
 (* conversion.ascii.classification.lower *)
-Theorem lower : forall (a : Ascii), is_lower (convert.from.ascii a) = Ascii.is_lower a.
+Theorem lower : forall (a : Ascii), test.en.lower (convert.from.ascii a) = Ascii.test.en.lower a.
 Proof.
   intros a.
   match &a with | introduction b end.
@@ -710,7 +735,7 @@ Proof.
     match &b2 with | Zero | One end;
     match &b1 with | Zero | One end;
     match &b0 with | Zero | One end;
-    simpl is_lower, Ascii.is_lower, Ordered.less_than_or_equal_to in |- *;
+    simpl test.en.lower, Ascii.test.en.lower, Ordered.less_than_or_equal_to in |- *;
     simpl in |- *;
     quod idem est.
 Qed.
@@ -1049,10 +1074,10 @@ Module digit. (* classification.digit *)
 (* classification.digit.specification *)
 Theorem specification
   : forall (c : Utf8),
-      is_digit c = true <-> Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I.
+      test.digit c = true <-> Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I.
 Proof.
   intros c.
-  simpl is_digit in |- *.
+  simpl test.digit in |- *.
   ipso
     (classification.range.specification
       (Utf8.OneByte 0x30%byte I) (Utf8.OneByte 0x39%byte I) &c).
@@ -1065,10 +1090,10 @@ Module upper. (* classification.upper *)
 (* classification.upper.specification *)
 Theorem specification
   : forall (c : Utf8),
-      is_upper c = true <-> Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I.
+      test.en.upper c = true <-> Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I.
 Proof.
   intros c.
-  simpl is_upper in |- *.
+  simpl test.en.upper in |- *.
   ipso
     (classification.range.specification
       (Utf8.OneByte 0x41%byte I) (Utf8.OneByte 0x5a%byte I) &c).
@@ -1081,10 +1106,10 @@ Module lower. (* classification.lower *)
 (* classification.lower.specification *)
 Theorem specification
   : forall (c : Utf8),
-      is_lower c = true <-> Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I.
+      test.en.lower c = true <-> Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I.
 Proof.
   intros c.
-  simpl is_lower in |- *.
+  simpl test.en.lower in |- *.
   ipso
     (classification.range.specification
       (Utf8.OneByte 0x61%byte I) (Utf8.OneByte 0x7a%byte I) &c).
@@ -1096,12 +1121,12 @@ Module letter. (* classification.letter *)
 
 (* classification.letter.specification *)
 Theorem specification
-  : forall (c : Utf8), is_letter c = true <-> is_upper c = true \/ is_lower c = true.
+  : forall (c : Utf8), test.en.letter c = true <-> test.en.upper c = true \/ test.en.lower c = true.
 Proof.
   intros c.
-  simpl is_letter in |- *.
+  simpl test.en.letter in |- *.
   simpl Bool.or in |- *.
-  match (is_upper &c) with | | end.
+  match (test.en.upper &c) with | | end.
   - divide et impera.
     + intro e.
       ipso (disjoin e, _).
@@ -1123,7 +1148,7 @@ Module whitespace. (* classification.whitespace *)
 (* classification.whitespace.specification *)
 Theorem specification
   : forall (c : Utf8),
-      is_whitespace c = true
+      test.whitespace c = true
       <-> c = Utf8.OneByte 0x20%byte I
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I).
 Proof.
@@ -1131,7 +1156,7 @@ Proof.
   let proof r :=
     classification.range.specification
       (Utf8.OneByte 0x09%byte I) (Utf8.OneByte 0x0d%byte I) &c.
-  simpl is_whitespace in |- *.
+  simpl test.whitespace in |- *.
   simpl Bool.or in |- *.
   match (equal_to &c (Utf8.OneByte 0x20%byte I)) with | | end |- e.
   - let proof s :=
@@ -1162,11 +1187,11 @@ End whitespace. (* classification.whitespace *)
  * between [a] and [Z], and [Z] comes before [a].
  *)
 (* classification.exclusion *)
-Theorem exclusion : forall (c : Utf8), Bool.and (is_upper c) (is_lower c) = false.
+Theorem exclusion : forall (c : Utf8), Bool.and (test.en.upper c) (test.en.lower c) = false.
 Proof.
   intros c.
-  match (is_upper &c) with | | end |- u.
-  - match (is_lower &c) with | | end |- l.
+  match (test.en.upper &c) with | | end |- u.
+  - match (test.en.lower &c) with | | end |- l.
     + let proof s := modus aequans (classification.upper.specification &c), &u.
       let proof t := modus aequans (classification.lower.specification &c), &l.
       match &s with | _ high end.
@@ -1194,7 +1219,7 @@ End classification. (* classification *)
 Module uppercasing. (* uppercasing *)
 
 (* uppercasing.invariance *)
-Theorem invariance : forall (c : Utf8), is_lower c = false -> to_upper c = c.
+Theorem invariance : forall (c : Utf8), test.en.lower c = false -> to_upper c = c.
 Proof.
   intros c h.
   match (convert.into.ascii &c) with | | a end |- e.
@@ -1264,12 +1289,12 @@ Qed.
 Module inversion. (* uppercasing.inversion *)
 
 (* uppercasing.inversion.lowercasing *)
-Theorem lowercasing : forall (c : Utf8), is_upper c = true -> to_upper (to_lower c) = c.
+Theorem lowercasing : forall (c : Utf8), test.en.upper c = true -> to_upper (to_lower c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.conjunction.identity (is_lower &c)) with | l _ end.
+  match (Bool.conjunction.identity (test.en.lower &c)) with | l _ end.
   leibniz &l in &x.
   leibniz (uppercasing.absorption &c) in |- *.
   ipso (uppercasing.invariance &c &x).
@@ -1282,7 +1307,7 @@ End uppercasing. (* uppercasing *)
 Module lowercasing. (* lowercasing *)
 
 (* lowercasing.invariance *)
-Theorem invariance : forall (c : Utf8), is_upper c = false -> to_lower c = c.
+Theorem invariance : forall (c : Utf8), test.en.upper c = false -> to_lower c = c.
 Proof.
   intros c h.
   match (convert.into.ascii &c) with | | a end |- e.
@@ -1352,12 +1377,12 @@ Qed.
 Module inversion. (* lowercasing.inversion *)
 
 (* lowercasing.inversion.uppercasing *)
-Theorem uppercasing : forall (c : Utf8), is_lower c = true -> to_lower (to_upper c) = c.
+Theorem uppercasing : forall (c : Utf8), test.en.lower c = true -> to_lower (to_upper c) = c.
 Proof.
   intros c h.
   let proof x := classification.exclusion &c.
   leibniz &h in &x.
-  match (Bool.conjunction.identity (is_upper &c)) with | _ r end.
+  match (Bool.conjunction.identity (test.en.upper &c)) with | _ r end.
   leibniz &r in &x.
   leibniz (lowercasing.absorption &c) in |- *.
   ipso (lowercasing.invariance &c &x).
@@ -1662,14 +1687,14 @@ Proof.
   | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
   end.
   - let proof one
-      : Assert.guard (Utf8.is_one_byte &x) (Utf8.OneByte &x) = Some (Utf8.OneByte &x &p)
-      := Assert.guarding.evaluation (Utf8.is_one_byte &x) (Utf8.OneByte &x) &p.
+      : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = Some (Utf8.OneByte &x &p)
+      := Assert.guarding.evaluation (Utf8.test.bytes.one &x) (Utf8.OneByte &x) &p.
     simpl in |- *.
     leibniz &one in |- *.
     simpl in |- *.
     quod idem est.
   (* The first byte, 110xxxxx, reads as no character on its own. *)
-  - lemma one : Assert.guard (Utf8.is_one_byte &x) (Utf8.OneByte &x) = None.
+  - lemma one : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
@@ -1679,15 +1704,15 @@ Proof.
         quod idem est.
     }
     let proof two
-      : Assert.guard (Utf8.is_two_bytes &x &y) (Utf8.TwoBytes &x &y)
+      : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y)
         = Some (Utf8.TwoBytes &x &y &p)
-      := Assert.guarding.evaluation (Utf8.is_two_bytes &x &y) (Utf8.TwoBytes &x &y) &p.
+      := Assert.guarding.evaluation (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p.
     simpl in |- *.
     leibniz &one, &two in |- *.
     simpl in |- *.
     quod idem est.
   (* The first byte, 1110xxxx, reads as no character alone or with one more. *)
-  - lemma one : Assert.guard (Utf8.is_one_byte &x) (Utf8.OneByte &x) = None.
+  - lemma one : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
@@ -1696,7 +1721,7 @@ Proof.
       - simpl in |- *.
         quod idem est.
     }
-    lemma two : Assert.guard (Utf8.is_two_bytes &x &y) (Utf8.TwoBytes &x &y) = None.
+    lemma two : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
@@ -1712,10 +1737,10 @@ Proof.
             quod idem est.
     }
     let proof three
-      : Assert.guard (Utf8.is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z)
+      : Assert.guard (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z)
         = Some (Utf8.ThreeBytes &x &y &z &p)
       := Assert.guarding.evaluation
-        (Utf8.is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) &p.
+        (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p.
     simpl in |- *.
     leibniz &one, &two, &three in |- *.
     simpl in |- *.
@@ -1723,7 +1748,7 @@ Proof.
   (* The first byte, 11110xxx, reads as no character alone or with one or two
    * more.
    *)
-  - lemma one : Assert.guard (Utf8.is_one_byte &x) (Utf8.OneByte &x) = None.
+  - lemma one : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
@@ -1732,7 +1757,7 @@ Proof.
       - simpl in |- *.
         quod idem est.
     }
-    lemma two : Assert.guard (Utf8.is_two_bytes &x &y) (Utf8.TwoBytes &x &y) = None.
+    lemma two : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
@@ -1748,7 +1773,7 @@ Proof.
             quod idem est.
     }
     lemma three
-      : Assert.guard (Utf8.is_three_bytes &x &y &z) (Utf8.ThreeBytes &x &y &z) = None.
+      : Assert.guard (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) = None.
     {
       match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match &b7 with | Zero | One end.
@@ -1767,10 +1792,10 @@ Proof.
               quod idem est.
     }
     let proof four
-      : Assert.guard (Utf8.is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w)
+      : Assert.guard (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w)
         = Some (Utf8.FourBytes &x &y &z &w &p)
       := Assert.guarding.evaluation
-        (Utf8.is_four_bytes &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p.
+        (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p.
     simpl in |- *.
     leibniz &one, &two, &three, &four in |- *.
     simpl in |- *.

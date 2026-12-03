@@ -20,7 +20,7 @@ Local Unset Elimination Schemes.
 Module Menge. (* Menge *)
 
 (* A set of elements kept in the order [cmp] decides: an AVL tree together
- * with the proof that it passes [Tree.Avl.is_valid], so that every value of the
+ * with the proof that it passes [Tree.Avl.test.valid], so that every value of the
  * type is measured, balanced and ordered, and no law needs those premises.
  *)
 Module Sorted. (* Menge.Sorted *)
@@ -29,7 +29,7 @@ Module Sorted. (* Menge.Sorted *)
  * so two sets with the same tree are the same set.
  *)
 Inductive T {A : Type} (cmp : A -> A -> Comparison) : Type :=
-  | introduction : forall (t : Tree.Avl A), Assert (Tree.Avl.is_valid cmp t) -> T cmp.
+  | introduction : forall (t : Tree.Avl A), Assert (Tree.Avl.test.valid cmp t) -> T cmp.
 
 Arguments introduction {A} {cmp} t p.
 

@@ -31,7 +31,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - `specification`: `convert.into.integer x = Some n` holds exactly when `x` is `n`;
 - `failure`: when the answer is `None`.
 
-Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.is_some o` and `Option.is_none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `is_some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `is_none o = true <-> o = None`.
+Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.test.some o` and `Option.test.none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `test.some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `test.none o = true <-> o = None`.
 
 ---
 
@@ -66,8 +66,8 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 | Proposition | Test | Law | Example |
 |:---|:---|:---|:---|
 | `Divides d n` | `divides d n` | `divisibility.reflection` | `Nat0.divides 3 12` is `true` |
-| `Even n` | `is_even n` | `parity.even.reflection` | `Nat0.is_even 7` is `false` |
-| `Odd n` | `is_odd n` | `parity.odd.reflection` | `Integer.is_odd (-7)` is `true` |
+| `Even n` | `test.even n` | `parity.even.reflection` | `Nat0.test.even 7` is `false` |
+| `Odd n` | `test.odd n` | `parity.odd.reflection` | `Integer.test.odd (-7)` is `true` |
 | `Coprime a b` | `coprime a b` | `coprimality.reflection` | `Nat0.coprime 8 15` is `true` |
 
 - **`Coprime a b` states `gcd a b = 1`**, and `coprime` tests it.
@@ -84,15 +84,15 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 | Proposition | Test | Law | Example |
 |:---|:---|:---|:---|
-| `Prime p`: `1 < p` and every divisor is `1` or `p` | `is_prime p` | `primality.reflection` | `Nat0.is_prime 13` is `true` |
-| `Composite n`: some divisor `d` with `1 < d < n` | `is_composite n` | `compositeness.reflection` | `Nat0.is_composite 9` is `true` |
+| `Prime p`: `1 < p` and every divisor is `1` or `p` | `test.prime p` | `primality.reflection` | `Nat0.test.prime 13` is `true` |
+| `Composite n`: some divisor `d` with `1 < d < n` | `test.composite n` | `compositeness.reflection` | `Nat0.test.composite 9` is `true` |
 
-- **The tests divide by trial.** `Nat0.trial n d` asks whether one of `2` to `d + 1` divides `n`, and `Nat0.trial.specification` states it; `is_prime` and `is_composite` try every number from `2` to one below `n`. `0` and `1` are neither prime nor composite.
+- **The tests divide by trial.** `Nat0.trial n d` asks whether one of `2` to `d + 1` divides `n`, and `Nat0.trial.specification` states it; `test.prime` and `test.composite` try every number from `2` to one below `n`. `0` and `1` are neither prime nor composite.
 - **A divisor of a positive number is no larger than it**: `Nat0.divisibility.bound` states `Divides d (+ n) -> d <= + n`, which is why trying up to `n - 1` is enough.
 - **Above one, every number is one or the other**: `Nat0.primality.dichotomy` states `1 < n -> Prime n \/ Composite n`.
 - **Two is the one even prime**: `Nat0.primality.parity` states `Prime p -> Even p -> p = 2`.
 - **A prime shares nothing with what it does not divide**: `Nat0.primality.coprimality` states `Prime p -> ~ Divides p n -> Coprime p n`.
-- **Trial division is slow on these unary numbers**: checking `is_prime 997 = true` by reflexivity takes about two minutes, so the tests suit small numbers.
+- **Trial division is slow on these unary numbers**: checking `test.prime 997 = true` by reflexivity takes about two minutes, so the tests suit small numbers.
 
 ---
 

@@ -359,31 +359,31 @@ Definition coding_all_delivers_json_error_induction
   := Json.Error.induction.
 
 Definition coding_all_delivers_json_classification_null_specification
-  : forall (j : Json), Json.is_null j = true <-> j = Json.Null
+  : forall (j : Json), Json.test.null j = true <-> j = Json.Null
   := Json.classification.null.specification.
 
 Definition coding_all_delivers_json_classification_boolean_specification
-  : forall (j : Json), Json.is_boolean j = true <-> forsome (b : Bool), j = Json.Boolean b
+  : forall (j : Json), Json.test.boolean j = true <-> forsome (b : Bool), j = Json.Boolean b
   := Json.classification.boolean.specification.
 
 Definition coding_all_delivers_json_classification_number_specification
   : forall (j : Json),
-      Json.is_number j = true
+      Json.test.number j = true
       <-> forsome (mantissa : Bin.Signed) (exponent : Bin.Signed),
             j = Json.Number mantissa exponent
   := Json.classification.number.specification.
 
 Definition coding_all_delivers_json_classification_string_specification
-  : forall (j : Json), Json.is_string j = true <-> forsome (s : Utf8.String), j = Json.String s
+  : forall (j : Json), Json.test.string j = true <-> forsome (s : Utf8.String), j = Json.String s
   := Json.classification.string.specification.
 
 Definition coding_all_delivers_json_classification_array_specification
-  : forall (j : Json), Json.is_array j = true <-> forsome (l : List Json), j = Json.Array l
+  : forall (j : Json), Json.test.array j = true <-> forsome (l : List Json), j = Json.Array l
   := Json.classification.array.specification.
 
 Definition coding_all_delivers_json_classification_object_specification
   : forall (j : Json),
-      Json.is_object j = true <-> forsome (l : List (Utf8.String * Json)), j = Json.Object l
+      Json.test.object j = true <-> forsome (l : List (Utf8.String * Json)), j = Json.Object l
   := Json.classification.object.specification.
 
 Definition coding_all_delivers_json_boolean_injectivity
@@ -445,7 +445,7 @@ Definition coding_all_computes_json_member
   := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
 Definition coding_all_delivers_json_member_absence
-  : forall (name : Utf8.String) (j : Json), Json.is_object j = false -> Json.member name j = None
+  : forall (name : Utf8.String) (j : Json), Json.test.object j = false -> Json.member name j = None
   := Json.member.absence.
 
 Definition coding_all_delivers_json_member_projection
@@ -505,52 +505,52 @@ Definition coding_all_delivers_json_selection_index
       Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth l i
   := Json.selection.index.
 
-Definition coding_all_delivers_json_is_null_of_null
-  : Json.is_null Json.Null = true
+Definition coding_all_delivers_json_test_null_of_null
+  : Json.test.null Json.Null = true
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_null_of_a_boolean
-  : Json.is_null (Json.Boolean false) = false
+Definition coding_all_delivers_json_test_null_of_a_boolean
+  : Json.test.null (Json.Boolean false) = false
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_boolean_of_a_boolean
-  : Json.is_boolean (Json.Boolean false) = true
+Definition coding_all_delivers_json_test_boolean_of_a_boolean
+  : Json.test.boolean (Json.Boolean false) = true
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_boolean_of_null
-  : Json.is_boolean Json.Null = false
+Definition coding_all_delivers_json_test_boolean_of_null
+  : Json.test.boolean Json.Null = false
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_number_of_a_number
-  : Json.is_number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed) = true
+Definition coding_all_delivers_json_test_number_of_a_number
+  : Json.test.number (Json.Number 15%nat_fast_decimal (- 1%nat0_fast_decimal)%b_signed) = true
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_number_of_a_string
-  : Json.is_number (Json.String "1"%utf8) = false
+Definition coding_all_delivers_json_test_number_of_a_string
+  : Json.test.number (Json.String "1"%utf8) = false
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_string_of_a_string
-  : Json.is_string (Json.String "b"%utf8) = true
+Definition coding_all_delivers_json_test_string_of_a_string
+  : Json.test.string (Json.String "b"%utf8) = true
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_string_of_an_array
-  : Json.is_string (Json.Array []%list) = false
+Definition coding_all_delivers_json_test_string_of_an_array
+  : Json.test.string (Json.Array []%list) = false
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_array_of_an_array
-  : Json.is_array (Json.Array []%list) = true
+Definition coding_all_delivers_json_test_array_of_an_array
+  : Json.test.array (Json.Array []%list) = true
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_array_of_an_object
-  : Json.is_array (Json.Object []%list) = false
+Definition coding_all_delivers_json_test_array_of_an_object
+  : Json.test.array (Json.Object []%list) = false
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_object_of_an_object
-  : Json.is_object (Json.Object []%list) = true
+Definition coding_all_delivers_json_test_object_of_an_object
+  : Json.test.object (Json.Object []%list) = true
   := Identity.reflexivity _.
 
-Definition coding_all_delivers_json_is_object_of_an_array
-  : Json.is_object (Json.Array []%list) = false
+Definition coding_all_delivers_json_test_object_of_an_array
+  : Json.test.object (Json.Array []%list) = false
   := Identity.reflexivity _.
 
 Definition coding_all_delivers_json_boolean_of_a_boolean
@@ -731,7 +731,7 @@ Definition coding_all_delivers_json_fuel_concatenation
   := Json.fuel.concatenation.
 
 Definition coding_all_delivers_json_reading_whitespace_consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = (p ++ List.drop_while Json.is_whitespace l)%list
+  : forall (l : List Utf8), forsome (p : List Utf8), l = (p ++ List.drop_while Json.test.whitespace l)%list
   := Json.reading.whitespace.consumption.
 
 Definition coding_all_delivers_json_reading_literal_consumption
@@ -920,7 +920,7 @@ Definition coding_all_computes_json_read_value_with_fuel_of_no_fuel
   := Identity.reflexivity _.
 
 Definition coding_all_computes_list_drop_while_json_whitespace
-  : List.drop_while Json.is_whitespace
+  : List.drop_while Json.test.whitespace
       (Utf8.String.convert.into.list " "%utf8
         ++ Utf8.convert.from.ascii (Ascii.convert.from.byte 0x09%byte) :: Utf8.String.convert.into.list "x"%utf8)%list
     = Utf8.String.convert.into.list "x"%utf8

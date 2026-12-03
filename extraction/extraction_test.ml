@@ -316,19 +316,21 @@ let () =
   in
   check "U8.add" (int_of_nat0 (U8.Coq_convert.Coq_into.nat0 sum) = 44);
   check
-    "Nat0.divides, Nat0.is_even, Nat0.is_odd, Nat0.coprime"
+    "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.coprime"
     (Nat0.divides (nat0 3) (nat0 12)
      && (not (Nat0.divides (nat0 5) (nat0 12)))
-     && Nat0.is_even (nat0 6)
-     && Nat0.is_odd (nat0 7)
+     && Nat0.Coq_test.even (nat0 6)
+     && Nat0.Coq_test.odd (nat0 7)
      && Nat0.coprime (nat0 8) (nat0 15)
      && not (Nat0.coprime (nat0 6) (nat0 9)));
   check
-    "Nat0.is_prime, Nat0.is_composite"
-    (Stdlib.List.filter (fun k -> Nat0.is_prime (nat0 k)) (Stdlib.List.init 20 Fun.id)
+    "Nat0.test.prime, Nat0.test.composite"
+    (Stdlib.List.filter
+       (fun k -> Nat0.Coq_test.prime (nat0 k))
+       (Stdlib.List.init 20 Fun.id)
      = [ 2; 3; 5; 7; 11; 13; 17; 19 ]
      && Stdlib.List.filter
-          (fun k -> Nat0.is_composite (nat0 k))
+          (fun k -> Nat0.Coq_test.composite (nat0 k))
           (Stdlib.List.init 10 Fun.id)
         = [ 4; 6; 8; 9 ]);
   check
@@ -342,10 +344,10 @@ let () =
     if k < 0 then Integer.negate x else x
   in
   check
-    "Integer.divides, Integer.is_odd, Integer.coprime"
+    "Integer.divides, Integer.test.odd, Integer.coprime"
     (Integer.divides (integer (-3)) (integer 12)
-     && Integer.is_odd (integer (-7))
-     && (not (Integer.is_even (integer (-7))))
+     && Integer.Coq_test.odd (integer (-7))
+     && (not (Integer.Coq_test.even (integer (-7))))
      && Integer.coprime (integer (-8)) (integer 15));
   check
     "Kleene3.and"
@@ -365,11 +367,11 @@ let () =
     (Option.bind (Some true) (fun b -> if b then None else Some b) = None
      && Option.bind (Some false) (fun b -> Some (not b)) = Some true);
   check
-    "Option.is_some, Option.is_none"
-    (Option.is_some (Some true)
-     && (not (Option.is_some None))
-     && Option.is_none None
-     && not (Option.is_none (Some true)));
+    "Option.test.some, Option.test.none"
+    (Option.Coq_test.some (Some true)
+     && (not (Option.Coq_test.some None))
+     && Option.Coq_test.none None
+     && not (Option.Coq_test.none (Some true)));
   check "list" (ints (List.concat [ nat0 1 ] [ nat0 2; nat0 3 ]) = [ 1; 2; 3 ]);
   check
     "List.convert.from.option"
@@ -409,11 +411,11 @@ let () =
              (Ok true)
              (Error true)));
   check
-    "Date.is_leap"
-    ((not (Date.is_leap (bin 1900)))
-     && Date.is_leap (bin 2000)
-     && (not (Date.is_leap (bin 2023)))
-     && Date.is_leap (bin 2024));
+    "Date.test.leap"
+    ((not (Date.leap (bin 1900)))
+     && Date.leap (bin 2000)
+     && (not (Date.leap (bin 2023)))
+     && Date.leap (bin 2024));
   check "Date.day_number 0001-01-01" (day_number 1 Month.January 1 = 0);
   check "Date.day_number 1970-01-01" (day_number 1970 Month.January 1 = 719162);
   check "Date.day_number 2000-01-01" (day_number 2000 Month.January 1 = 730119);
