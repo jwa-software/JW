@@ -506,11 +506,11 @@ Definition types_collection_all_computes_list_bind
 
 Definition types_collection_all_delivers_list_monad
   : List Nat0
-  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.inc n)).
+  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.increment n)).
 
 Definition types_collection_all_delivers_list_conversion_option_membership
   : forall (A : Type) (o : Option A) (a : A),
-      (List.convert.from.option o contains_member a)%list <-> o = Some a
+      (List.convert.from.option o contains_member a)%container <-> o = Some a
   := @List.conversion.option.membership.
 
 Definition types_collection_all_computes_list_convert_from_option
@@ -540,6 +540,11 @@ Definition types_collection_all_computes_list_reverse_fast
 Definition types_collection_all_delivers_list_reversal_fast_specification
   : forall (A : Type) (l : List A), List.reverse.fast l = List.reverse l
   := @List.reversal.fast.specification.
+
+Definition types_collection_all_delivers_list_counting_replication
+  : forall (A : Type) (p : A -> Bool) (n : Nat0) (a : A),
+      List.count p (List.replicate n a) = Support.iverson Nat0.Zero n (p a)
+  := @List.counting.replication.
 
 Definition types_collection_all_delivers_list_counting_additivity_over_concatenation
   : forall (A : Type) (p : A -> Bool) (l1 : List A) (l2 : List A),
@@ -1383,7 +1388,7 @@ Definition types_collection_all_delivers_menge_sorted_conversion_list_appending
 Definition types_collection_all_delivers_menge_sorted_conversion_list_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (l : List A),
-      Menge.Sorted.contains a (Menge.Sorted.convert.from.list cmp l) = true <-> (l contains_member a)%list
+      Menge.Sorted.contains a (Menge.Sorted.convert.from.list cmp l) = true <-> (l contains_member a)%container
   := @Menge.Sorted.conversion.list.membership.
 
 Definition types_collection_all_computes_menge_sorted_operations
@@ -1416,13 +1421,13 @@ Definition types_collection_all_delivers_menge_sorted_insertion_iteration_member
       Menge.Sorted.contains a
         (List.fold.left (fun (u : Menge.Sorted cmp) (b : A) . Menge.Sorted.insert b u) s0 k)
       = true
-      <-> Menge.Sorted.contains a s0 = true \/ (k contains_member a)%list
+      <-> Menge.Sorted.contains a s0 = true \/ (k contains_member a)%container
   := @Menge.Sorted.insertion.iteration.membership.
 
 Definition types_collection_all_delivers_menge_sorted_conversion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
-      Menge.Sorted.contains a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%list
+      Menge.Sorted.contains a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%container
   := @Menge.Sorted.conversion.membership.
 
 Definition types_collection_all_delivers_menge_sorted_filtering_membership
@@ -1477,6 +1482,148 @@ Definition types_collection_all_delivers_menge_sorted_inclusion_reflection
       Menge.Sorted.includes s t = true
       <-> (forall (x : A), Menge.Sorted.contains x s = true -> Menge.Sorted.contains x t = true)
   := @Menge.Sorted.inclusion.reflection.
+
+Definition types_collection_all_computes_bag_sorted_count
+  : Bag.Sorted.count 1%n0
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = 2%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_size
+  : Bag.Sorted.size
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = 3%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_convert_into_list
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.convert.from.list Nat0.compare (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
+    = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_intersection
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.intersection
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 3%n0 :: [])%list))
+    = (1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_difference
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.difference
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_includes
+  : Bag.Sorted.includes
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_includes_refusal
+  : Bag.Sorted.includes
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: [])%list)
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
+    = false
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_contains
+  : Bag.Sorted.contains 2%n0
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = true
+    /\ Bag.Sorted.contains 3%n0
+         (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+       = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_bag_sorted_distinct
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.distinct
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_filter
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.filter Nat0.test.even
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
+    = (2%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_bag_sorted_membership_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp),
+      Bag.Sorted.contains a x = true <-> ~ (Bag.Sorted.count a x = Nat0.Zero)
+  := @Bag.Sorted.membership.specification.
+
+Definition types_collection_all_delivers_bag_sorted_distinct_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.distinct x)
+      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bag.Sorted.contains u x)
+  := @Bag.Sorted.distinct.specification.
+
+Definition types_collection_all_delivers_bag_sorted_filtering_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (p : K -> Bool) (x : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.filter p x)
+      = Support.iverson Nat0.Zero (Bag.Sorted.count u x) (p u)
+  := @Bag.Sorted.filtering.specification.
+
+Definition types_collection_all_delivers_bag_sorted_membership_reflection
+  : forall (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp),
+      Assert (Bag.Sorted.contains a x) <-> Bag.Sorted.Contains a x
+  := @Bag.Sorted.membership.reflection.
+
+Definition types_collection_all_delivers_bag_sorted_union_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.union x y)
+      = (Bag.Sorted.count u x + Bag.Sorted.count u y)%n0
+  := @Bag.Sorted.union.specification.
+
+Definition types_collection_all_delivers_bag_sorted_intersection_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.intersection x y)
+      = Nat0.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+  := @Bag.Sorted.intersection.specification.
+
+Definition types_collection_all_delivers_bag_sorted_inclusion_reflection
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp),
+      Bag.Sorted.includes x y = true
+      <-> (forall (a : K), (Bag.Sorted.count a x <= Bag.Sorted.count a y)%n0)
+  := @Bag.Sorted.inclusion.reflection.
+
+Definition types_collection_all_delivers_bag_sorted_size_insertion
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (a : K) (x : Bag.Sorted cmp),
+      Bag.Sorted.size (Bag.Sorted.insert a x) = Nat0.increment (Bag.Sorted.size x)
+  := @Bag.Sorted.size.insertion.
+
+Definition types_collection_all_delivers_bag_sorted_insertion_congruence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (a : K) (x : Bag.Sorted cmp) (x' : Bag.Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (Bag.Sorted.insert a x) (Bag.Sorted.insert a x')
+  := @Bag.Sorted.insertion.congruence.
+
+Definition types_collection_all_delivers_bag_sorted_conversion_from_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (l : List K) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.convert.from.list cmp l)
+      = List.count (fun (b : K) . Ordered.equal_to cmp b u) l
+  := @Bag.Sorted.conversion.from.specification.
+
+Definition types_collection_all_delivers_bag_sorted_conversion_into_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (u : K),
+      List.count (fun (b : K) . Ordered.equal_to cmp b u) (Bag.Sorted.convert.into.list x)
+      = Bag.Sorted.count u x
+  := @Bag.Sorted.conversion.into.specification.
 
 Definition types_collection_all_delivers_map_sorted
   : Map.Sorted Nat0.compare Bool
@@ -1766,7 +1913,7 @@ Definition types_collection_all_delivers_map_sorted_keys_length
 Definition types_collection_all_delivers_map_sorted_keys_membership
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
-      Map.Sorted.contains k m = true <-> (Map.Sorted.keys m contains_member k)%list
+      Map.Sorted.contains k m = true <-> (Map.Sorted.keys m contains_member k)%container
   := @Map.Sorted.keys.membership.
 
 Definition types_collection_all_delivers_map_sorted_values_length
@@ -1852,7 +1999,7 @@ Definition types_collection_all_delivers_map_sorted_conversion_retrieval
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.find k m = Some v
-      <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%list
+      <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%container
   := @Map.Sorted.conversion.retrieval.
 
 Definition types_collection_all_delivers_map_sorted_filtering_retrieval
@@ -1863,7 +2010,7 @@ Definition types_collection_all_delivers_map_sorted_filtering_retrieval
   := @Map.Sorted.filtering.retrieval.
 
 Definition types_collection_all_computes_list_summation
-  : List.summation Nat0.add Nat0.Zero Nat0.inc (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
+  : List.summation Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
   := Identity.reflexivity _.
 
 Definition types_collection_all_delivers_list_summation_catamorphism
@@ -2000,7 +2147,7 @@ Definition types_collection_all_delivers_list_sortedness_uniqueness
       (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
       forall (l1 : List A) (l2 : List A),
         List.Sorted lt l1 -> List.Sorted lt l2 ->
-        (forall (a : A), (l1 contains_member a <-> l2 contains_member a)%list) ->
+        (forall (a : A), (l1 contains_member a <-> l2 contains_member a)%container) ->
         l1 = l2
   := @List.sortedness.uniqueness.
 
@@ -2011,7 +2158,7 @@ Definition types_collection_all_delivers_list_sortedness_filtering
 
 Definition types_collection_all_delivers_map_sorted_insertion_iteration_absence
   : forall (k : Nat0) (m0 : Map.Sorted Nat0.compare Bool) (l : List (Product Nat0 Bool)),
-      (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%list) ->
+      (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%container) ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -2027,7 +2174,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
           Ordered.less_than Nat0.compare (Product.first p) (Product.first q))
         l ->
-      (l contains_member (Product.introduction k v))%list ->
+      (l contains_member (Product.introduction k v))%container ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
