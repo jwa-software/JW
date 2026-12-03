@@ -2,9 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* [Tuple] is a list whose every place has a type of its own; [Array] is a
- * list of a fixed length, every element of one type. Each is the name a
- * program knows for a type of [List]: [List.Heterogeneous] and [List.Fixed].
+(* The structures a program knows by name: [Tuple] and [Array] are
+ * [List.Heterogeneous] and [List.Fixed], [Stack] is [List] reached at its
+ * head, [Queue] and [Queue.DE] hold two lists each, and [Queue.Priority] is
+ * [Tree.Heap].
  *)
 
 From JW Require Export Core.All.
@@ -15,10 +16,13 @@ From JW Require Export Core.All.
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Unit.
 From JW Require Export Types.Collection.List.
+From JW Require Export Types.Collection.Tree.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.
 
 From JW Require Export Coding.Structure.Array.
+From JW Require Export Coding.Structure.Queue.
+From JW Require Export Coding.Structure.Stack.
 From JW Require Export Coding.Structure.Tuple.

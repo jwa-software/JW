@@ -1,0 +1,721 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Core.All.
+From JW Require Import Types.Collection.List.
+From JW Require Import Types.Collection.Tree.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+
+Local Unset Elimination Schemes.
+
+Module Queue. (* Queue *)
+
+(* A queue is a front list, read from its head, and a rear list, held
+ * reversed, so that both ends are reached at a head.
+ *)
+Inductive T (A : Type) : Type :=
+  | introduction : List A -> List A -> T A.
+
+Arguments introduction {A} front rear.
+
+Abbreviation Queue := T.
+
+Local Open Scope jw_list_scope.
+Local Open Scope jw_product_scope.
+
+(* The eliminator that [match ... per] takes, written out. *)
+(* induction *)
+Definition induction
+  : forall (A : Type) (P : Queue A -> Prop),
+      (forall (front : List A) (rear : List A), P (Queue.introduction front rear)) ->
+      (forall (q : Queue A), P q)
+  := fun (A : Type) (P : Queue A -> Prop)
+      (step : forall (front : List A) (rear : List A), P (Queue.introduction front rear))
+      (q : Queue A) .
+      match q with
+      | Queue.introduction front rear => step front rear
+      end.
+
+(* empty *)
+(* [forall {A : Type}, Queue A] *)
+Definition empty := fun {A : Type} . Queue.introduction (A := A) [] [].
+
+(* A front list left empty takes the rear list, reversed, so that the front
+ * is empty only when the whole queue is.
+ *)
+(* balance *)
+(* [forall {A : Type}, Queue A -> Queue A] *)
+Definition balance := fun {A : Type} (q : Queue A) .
+  match q with
+  | Queue.introduction [] rear => Queue.introduction (List.reverse.fast rear) []
+  | Queue.introduction _ _     => q
+  end.
+
+(* [a] goes onto the rear list, at its head. *)
+(* push *)
+(* [forall {A : Type}, A -> Queue A -> Queue A] *)
+Definition push := fun {A : Type} (a : A) (q : Queue A) .
+  match q with
+  | Queue.introduction front rear => balance (Queue.introduction front (a :: rear))
+  end.
+
+(* The head of the front list and the queue left; a front list that is empty
+ * while the rear is not, which [balance] never leaves, is read reversed.
+ *)
+(* pop *)
+(* [forall {A : Type}, Queue A -> Option (A * Queue A)] *)
+Definition pop := fun {A : Type} (q : Queue A) .
+  match q return Option (A * Queue A) with
+  | Queue.introduction (a :: front) rear => Some (a, balance (Queue.introduction front rear))
+  | Queue.introduction [] rear           =>
+      match List.reverse.fast rear with
+      | []         => None
+      | a :: front => Some (a, Queue.introduction front [])
+      end
+  end.
+
+(* The element [pop] would take, read in place. *)
+(* top *)
+(* [forall {A : Type}, Queue A -> Option A] *)
+Definition top := fun {A : Type} (q : Queue A) .
+  match q with
+  | Queue.introduction (a :: _) _ => Some a
+  | Queue.introduction [] rear    => List.head (List.reverse.fast rear)
+  end.
+
+Module convert. (* convert *)
+
+Module into. (* convert.into *)
+
+(* The elements in the order [pop] takes them. *)
+(* convert.into.list *)
+(* [forall {A : Type}, Queue A -> List A] *)
+Definition list := fun {A : Type} (q : Queue A) .
+  match q with
+  | Queue.introduction front rear => front ++ List.reverse.fast rear
+  end.
+
+End into. (* convert.into *)
+
+End convert. (* convert *)
+
+Module empty. (* empty *)
+
+(* empty.conversion *)
+Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
+Proof.
+  intros A.
+  simpl in |- *.
+  simpl List.reverse.fast in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End empty. (* empty *)
+
+Module balancing. (* balancing *)
+
+(* balancing.conversion *)
+Theorem conversion
+  : forall {A : Type} (q : Queue A), convert.into.list (balance q) = convert.into.list q.
+Proof.
+  intros A q.
+  match &q with | front rear end.
+  match &front with | | a front' end.
+  - simpl in |- *.
+    simpl List.reverse.fast at 2 in |- *.
+    simpl in |- *.
+    leibniz (List.concatenation.right.identity (List.reverse.fast &rear)) in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+End balancing. (* balancing *)
+
+Module pushing. (* pushing *)
+
+(* pushing.conversion *)
+Theorem conversion
+  : forall {A : Type} (a : A) (q : Queue A),
+      convert.into.list (push a q) = List.append (convert.into.list q) a.
+Proof.
+  intros A a q.
+  match &q with | front rear end.
+  let proof e : push &a (Queue.introduction &front &rear)
+                  = balance (Queue.introduction &front (&a :: &rear))
+    := Identity.reflexivity _.
+  leibniz &e in |- *.
+  leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
+  simpl in |- *.
+  leibniz
+    (List.reversal.fast.specification (&a :: &rear)),
+    (List.reversal.fast.specification &rear)
+    in |- *.
+  simpl in |- *.
+  simpl List.append in |- *.
+  leibniz (List.concatenation.associativity &front (List.reverse &rear) (&a :: [])) in |- *.
+  quod idem est.
+Qed.
+
+End pushing. (* pushing *)
+
+Module popping. (* popping *)
+
+(* popping.conversion *)
+Theorem conversion
+  : forall {A : Type} (q : Queue A),
+      Option.map (Product.map_second convert.into.list) (pop q)
+      = List.pop (convert.into.list q).
+Proof.
+  intros A q.
+  match &q with | front rear end.
+  match &front with | | a front' end.
+  - simpl in |- *.
+    match (List.reverse.fast &rear) with | | a front end.
+    + simpl in |- *.
+      quod idem est.
+    + simpl in |- *.
+      simpl List.reverse.fast in |- *.
+      simpl in |- *.
+      leibniz (List.concatenation.right.identity &front) in |- *.
+      quod idem est.
+  - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
+    let proof e
+      : Option.map (Product.map_second convert.into.list)
+          (pop (Queue.introduction (&a :: &front') &rear))
+        = Some (&a, convert.into.list (balance (Queue.introduction &front' &rear)))
+      := Identity.reflexivity _.
+    leibniz &e in |- *.
+    leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End popping. (* popping *)
+
+Module top. (* top *)
+
+(* top.conversion *)
+Theorem conversion
+  : forall {A : Type} (q : Queue A), top q = List.head (convert.into.list q).
+Proof.
+  intros A q.
+  match &q with | front rear end.
+  match &front with | | a front' end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+End top. (* top *)
+
+(* [DE] is the double-ended queue, the deque: a front list and a rear list,
+ * held reversed, so that both ends are reached at a head.
+ *)
+Module DE. (* Queue.DE *)
+
+Inductive T (A : Type) : Type :=
+  | introduction : List A -> List A -> T A.
+
+Arguments introduction {A} front rear.
+
+Abbreviation DE := T.
+
+(* The eliminator that [match ... per] takes, written out. *)
+(* DE.induction *)
+Definition induction
+  : forall (A : Type) (P : DE A -> Prop),
+      (forall (front : List A) (rear : List A), P (DE.introduction front rear)) ->
+      (forall (d : DE A), P d)
+  := fun (A : Type) (P : DE A -> Prop)
+      (step : forall (front : List A) (rear : List A), P (DE.introduction front rear))
+      (d : DE A) .
+      match d with
+      | DE.introduction front rear => step front rear
+      end.
+
+(* DE.empty *)
+(* [forall {A : Type}, DE A] *)
+Definition empty := fun {A : Type} . DE.introduction (A := A) [] [].
+
+(* A side left empty while the other holds two or more elements takes half
+ * of the other, so that each end is again at a head of a list.
+ *)
+(* DE.balance *)
+(* [forall {A : Type}, DE A -> DE A] *)
+Definition balance := fun {A : Type} (d : DE A) .
+  match d with
+  | DE.introduction front rear =>
+      match front, rear with
+      | [], _ :: _ :: _ =>
+          let k := Nat0.divide (List.length rear) (Nat.Successor Nat.One) in
+          DE.introduction (List.reverse.fast (List.drop k rear)) (List.take k rear)
+      | _ :: _ :: _, [] =>
+          let k := Nat0.divide (List.length front) (Nat.Successor Nat.One) in
+          DE.introduction (List.take k front) (List.reverse.fast (List.drop k front))
+      | _, _ => d
+      end
+  end.
+
+Module push. (* DE.push *)
+
+(* DE.push.front *)
+(* [forall {A : Type}, A -> DE A -> DE A] *)
+Definition front := fun {A : Type} (a : A) (d : DE A) .
+  match d with
+  | DE.introduction f r => balance (DE.introduction (a :: f) r)
+  end.
+
+(* DE.push.rear *)
+(* [forall {A : Type}, A -> DE A -> DE A] *)
+Definition rear := fun {A : Type} (a : A) (d : DE A) .
+  match d with
+  | DE.introduction f r => balance (DE.introduction f (a :: r))
+  end.
+
+End push. (* DE.push *)
+
+Module pop. (* DE.pop *)
+
+(* A side that is empty while the other is not, which [balance] leaves only
+ * with one element, is read from the other side reversed.
+ *)
+(* DE.pop.front *)
+(* [forall {A : Type}, DE A -> Option (A * DE A)] *)
+Definition front := fun {A : Type} (d : DE A) .
+  match d return Option (A * DE A) with
+  | DE.introduction (a :: f) r => Some (a, balance (DE.introduction f r))
+  | DE.introduction [] r       =>
+      match List.reverse.fast r with
+      | []     => None
+      | a :: f => Some (a, balance (DE.introduction f []))
+      end
+  end.
+
+(* DE.pop.rear *)
+(* [forall {A : Type}, DE A -> Option (A * DE A)] *)
+Definition rear := fun {A : Type} (d : DE A) .
+  match d return Option (A * DE A) with
+  | DE.introduction f (a :: r) => Some (a, balance (DE.introduction f r))
+  | DE.introduction f []       =>
+      match List.reverse.fast f with
+      | []     => None
+      | a :: r => Some (a, balance (DE.introduction [] r))
+      end
+  end.
+
+End pop. (* DE.pop *)
+
+Module top. (* DE.top *)
+
+(* DE.top.front *)
+(* [forall {A : Type}, DE A -> Option A] *)
+Definition front := fun {A : Type} (d : DE A) .
+  match d with
+  | DE.introduction (a :: _) _ => Some a
+  | DE.introduction [] r       => List.head (List.reverse.fast r)
+  end.
+
+(* DE.top.rear *)
+(* [forall {A : Type}, DE A -> Option A] *)
+Definition rear := fun {A : Type} (d : DE A) .
+  match d with
+  | DE.introduction _ (a :: _) => Some a
+  | DE.introduction f []       => List.head (List.reverse.fast f)
+  end.
+
+End top. (* DE.top *)
+
+Module convert. (* DE.convert *)
+
+Module into. (* DE.convert.into *)
+
+(* The elements from the front end to the rear end. *)
+(* DE.convert.into.list *)
+(* [forall {A : Type}, DE A -> List A] *)
+Definition list := fun {A : Type} (d : DE A) .
+  match d with
+  | DE.introduction f r => f ++ List.reverse.fast r
+  end.
+
+End into. (* DE.convert.into *)
+
+End convert. (* DE.convert *)
+
+Module empty. (* DE.empty *)
+
+(* DE.empty.conversion *)
+Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
+Proof.
+  intros A.
+  simpl in |- *.
+  simpl List.reverse.fast in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End empty. (* DE.empty *)
+
+Module balancing. (* DE.balancing *)
+
+Module rear. (* DE.balancing.rear *)
+
+(* DE.balancing.rear.conversion *)
+Lemma conversion
+  : forall {A : Type} (k : Nat0) (l : List A),
+      convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
+      = convert.into.list (DE.introduction [] l).
+Proof.
+  intros A k l.
+  simpl in |- *.
+  leibniz
+    (List.reversal.fast.specification (List.drop &k &l)),
+    (List.reversal.fast.specification (List.take &k &l)),
+    (List.reversal.fast.specification &l)
+    in |- *.
+  let proof r
+    := List.reversal.antidistributivity.over.concatenation (List.take &k &l) (List.drop &k &l).
+  leibniz (List.splitting.decomposition &l &k) in &r.
+  ipso &r.
+Qed.
+
+End rear. (* DE.balancing.rear *)
+
+Module front. (* DE.balancing.front *)
+
+(* DE.balancing.front.conversion *)
+Lemma conversion
+  : forall {A : Type} (k : Nat0) (l : List A),
+      convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
+      = convert.into.list (DE.introduction l []).
+Proof.
+  intros A k l.
+  simpl in |- *.
+  let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+  leibniz &z, (List.concatenation.right.identity &l) in |- *.
+  leibniz (List.reversal.fast.specification (List.drop &k &l)) in |- *.
+  leibniz (List.reversal.fast.specification (List.reverse (List.drop &k &l))) in |- *.
+  leibniz (List.reversal.involution (List.drop &k &l)) in |- *.
+  ipso (List.splitting.decomposition &l &k).
+Qed.
+
+End front. (* DE.balancing.front *)
+
+(* DE.balancing.conversion *)
+Theorem conversion
+  : forall {A : Type} (d : DE A), convert.into.list (balance d) = convert.into.list d.
+Proof.
+  intros A d.
+  match &d with | f r end.
+  match &f with | | a f1 end.
+  - match &r with | | b r1 end.
+    + simpl in |- *.
+      quod idem est.
+    + match &r1 with | | c r2 end.
+      * simpl in |- *.
+        quod idem est.
+      * ipso (balancing.rear.conversion _ (&b :: &c :: &r2)).
+  - match &f1 with | | a' f2 end.
+    + simpl in |- *.
+      quod idem est.
+    + match &r with | | b r1 end.
+      * ipso (balancing.front.conversion _ (&a :: &a' :: &f2)).
+      * simpl in |- *.
+        quod idem est.
+Qed.
+
+End balancing. (* DE.balancing *)
+
+Module pushing. (* DE.pushing *)
+
+Module front. (* DE.pushing.front *)
+
+(* DE.pushing.front.conversion *)
+Theorem conversion
+  : forall {A : Type} (a : A) (d : DE A),
+      convert.into.list (push.front a d) = a :: convert.into.list d.
+Proof.
+  intros A a d.
+  match &d with | f r end.
+  let proof e : push.front &a (DE.introduction &f &r) = balance (DE.introduction (&a :: &f) &r)
+    := Identity.reflexivity _.
+  leibniz &e in |- *.
+  leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End front. (* DE.pushing.front *)
+
+Module rear. (* DE.pushing.rear *)
+
+(* DE.pushing.rear.conversion *)
+Theorem conversion
+  : forall {A : Type} (a : A) (d : DE A),
+      convert.into.list (push.rear a d) = List.append (convert.into.list d) a.
+Proof.
+  intros A a d.
+  match &d with | f r end.
+  let proof e : push.rear &a (DE.introduction &f &r) = balance (DE.introduction &f (&a :: &r))
+    := Identity.reflexivity _.
+  leibniz &e in |- *.
+  leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
+  simpl in |- *.
+  leibniz
+    (List.reversal.fast.specification (&a :: &r)),
+    (List.reversal.fast.specification &r)
+    in |- *.
+  simpl in |- *.
+  simpl List.append in |- *.
+  leibniz (List.concatenation.associativity &f (List.reverse &r) (&a :: [])) in |- *.
+  quod idem est.
+Qed.
+
+End rear. (* DE.pushing.rear *)
+
+End pushing. (* DE.pushing *)
+
+Module popping. (* DE.popping *)
+
+Module front. (* DE.popping.front *)
+
+(* DE.popping.front.conversion *)
+Theorem conversion
+  : forall {A : Type} (d : DE A),
+      Option.map (Product.map_second convert.into.list) (pop.front d)
+      = List.pop (convert.into.list d).
+Proof.
+  intros A d.
+  match &d with | f r end.
+  match &f with | | a f' end.
+  - let proof e
+      : pop.front (DE.introduction [] &r)
+        = match List.reverse.fast &r with
+          | []     => None
+          | a :: f => Some (a, balance (DE.introduction f []))
+          end
+      := Identity.reflexivity _.
+    let proof e' : convert.into.list (DE.introduction [] &r) = List.reverse.fast &r
+      := Identity.reflexivity _.
+    leibniz &e, &e' in |- *.
+    match (List.reverse.fast &r) with | | a f end.
+    + simpl in |- *.
+      quod idem est.
+    + let proof g
+        : Option.map (Product.map_second convert.into.list)
+            (Some (&a, balance (DE.introduction &f [])))
+          = Some (&a, convert.into.list (balance (DE.introduction &f [])))
+        := Identity.reflexivity _.
+      leibniz &g in |- *.
+      leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
+      simpl in |- *.
+      let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+      leibniz &z, (List.concatenation.right.identity &f) in |- *.
+      quod idem est.
+  - let proof g
+      : Option.map (Product.map_second convert.into.list)
+          (pop.front (DE.introduction (&a :: &f') &r))
+        = Some (&a, convert.into.list (balance (DE.introduction &f' &r)))
+      := Identity.reflexivity _.
+    leibniz &g in |- *.
+    leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End front. (* DE.popping.front *)
+
+Module rear. (* DE.popping.rear *)
+
+(* The rear end is the front end of the reversed list. *)
+(* DE.popping.rear.conversion *)
+Theorem conversion
+  : forall {A : Type} (d : DE A),
+      Option.map
+        (Product.map_second (fun (d' : DE A) . List.reverse (convert.into.list d')))
+        (pop.rear d)
+      = List.pop (List.reverse (convert.into.list d)).
+Proof.
+  intros A d.
+  match &d with | f r end.
+  match &r with | | a r' end.
+  - let proof e
+      : pop.rear (DE.introduction &f [])
+        = match List.reverse.fast &f with
+          | []     => None
+          | a :: r => Some (a, balance (DE.introduction [] r))
+          end
+      := Identity.reflexivity _.
+    let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
+      := Identity.reflexivity _.
+    let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+    leibniz &e, &e', &z, (List.concatenation.right.identity &f) in |- *.
+    leibniz (List.reversal.fast.specification &f) in |- *.
+    match (List.reverse &f) with | | a r end.
+    + simpl in |- *.
+      quod idem est.
+    + let proof g
+        : Option.map
+            (Product.map_second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+            (Some (&a, balance (DE.introduction [] &r)))
+          = Some (&a, List.reverse (convert.into.list (balance (DE.introduction [] &r))))
+        := Identity.reflexivity _.
+      leibniz &g in |- *.
+      leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
+      simpl in |- *.
+      leibniz (List.reversal.fast.specification &r), (List.reversal.involution &r) in |- *.
+      quod idem est.
+  - let proof g
+      : Option.map
+          (Product.map_second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+          (pop.rear (DE.introduction &f (&a :: &r')))
+        = Some (&a, List.reverse (convert.into.list (balance (DE.introduction &f &r'))))
+      := Identity.reflexivity _.
+    leibniz &g in |- *.
+    leibniz (balancing.conversion (DE.introduction &f &r')) in |- *.
+    let proof h : convert.into.list (DE.introduction &f &r') = &f ++ List.reverse.fast &r'
+      := Identity.reflexivity _.
+    let proof h'
+      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse.fast (&a :: &r')
+      := Identity.reflexivity _.
+    leibniz &h, &h' in |- *.
+    leibniz
+      (List.reversal.fast.specification &r'),
+      (List.reversal.fast.specification (&a :: &r'))
+      in |- *.
+    leibniz (List.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
+    let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
+      := Identity.reflexivity _.
+    leibniz &s in |- *.
+    leibniz
+      (List.reversal.antidistributivity.over.concatenation
+        &f (List.append (List.reverse &r') &a))
+      in |- *.
+    leibniz (List.appending.reversal (List.reverse &r') &a) in |- *.
+    leibniz (List.reversal.involution &r') in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End rear. (* DE.popping.rear *)
+
+End popping. (* DE.popping *)
+
+(* The laws of [top.front] and [top.rear], under a noun of their own since
+ * [top] names the module of those two operations.
+ *)
+Module retrieval. (* DE.retrieval *)
+
+Module front. (* DE.retrieval.front *)
+
+(* DE.retrieval.front.conversion *)
+Theorem conversion
+  : forall {A : Type} (d : DE A), top.front d = List.head (convert.into.list d).
+Proof.
+  intros A d.
+  match &d with | f r end.
+  match &f with | | a f' end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+End front. (* DE.retrieval.front *)
+
+Module rear. (* DE.retrieval.rear *)
+
+(* DE.retrieval.rear.conversion *)
+Theorem conversion
+  : forall {A : Type} (d : DE A), top.rear d = List.last (convert.into.list d).
+Proof.
+  intros A d.
+  match &d with | f r end.
+  simpl List.last in |- *.
+  match &r with | | a r' end.
+  - let proof e : top.rear (DE.introduction &f []) = List.head (List.reverse.fast &f)
+      := Identity.reflexivity _.
+    let proof e' : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
+      := Identity.reflexivity _.
+    let proof z : List.reverse.fast (@List.Nil &A) = [] := Identity.reflexivity _.
+    leibniz &e, &e', &z, (List.concatenation.right.identity &f) in |- *.
+    leibniz (List.reversal.fast.specification &f) in |- *.
+    quod idem est.
+  - let proof e : top.rear (DE.introduction &f (&a :: &r')) = Some &a
+      := Identity.reflexivity _.
+    let proof e'
+      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse.fast (&a :: &r')
+      := Identity.reflexivity _.
+    let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
+      := Identity.reflexivity _.
+    leibniz &e, &e', (List.reversal.fast.specification (&a :: &r')), &s in |- *.
+    leibniz
+      (List.reversal.antidistributivity.over.concatenation
+        &f (List.append (List.reverse &r') &a))
+      in |- *.
+    leibniz (List.appending.reversal (List.reverse &r') &a) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End rear. (* DE.retrieval.rear *)
+
+End retrieval. (* DE.retrieval *)
+
+End DE. (* Queue.DE *)
+
+Abbreviation DE := DE.T.
+
+(* [Priority] is the name programs give [Tree.Heap]: [Min] takes the least
+ * element first, [Max] the greatest. Each name below is that type's own
+ * given again, so a law of the one is a law of the other.
+ *)
+Module Priority. (* Queue.Priority *)
+
+Abbreviation T := Tree.Heap.T.
+
+Abbreviation Priority := T.
+
+Abbreviation Leaf := Tree.Heap.Leaf.
+
+Abbreviation Node := Tree.Heap.Node.
+
+Abbreviation empty := Tree.Heap.Leaf.
+
+Abbreviation induction := Tree.Heap.induction.
+
+Abbreviation rank := Tree.Heap.rank.
+
+Abbreviation node := Tree.Heap.node.
+
+Abbreviation top := Tree.Heap.top.
+
+Abbreviation All := Tree.Heap.All.
+
+Abbreviation Ranked := Tree.Heap.Ranked.
+
+Module convert := Tree.Heap.convert.
+
+Module quantification := Tree.Heap.quantification.
+
+Module conversion := Tree.Heap.conversion.
+
+Module construction := Tree.Heap.construction.
+
+Module Min := Tree.Heap.Min.
+
+Module Max := Tree.Heap.Max.
+
+End Priority. (* Queue.Priority *)
+
+Abbreviation Priority := Priority.T.
+
+End Queue. (* Queue *)
+
+Abbreviation Queue := Queue.T.
