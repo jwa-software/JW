@@ -11,8 +11,11 @@ From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Import Tactic.SIMPL.
+From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
+From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
@@ -2247,6 +2250,416 @@ End nat. (* narrowing.nat *)
 End narrowing. (* narrowing *)
 
 Local Close Scope jw_rational_scope.
+
+Module Fast. (* Rational.Fast *)
+
+(* A fraction in lowest terms on the binary numbers, a [Bin.Signed] over a [Nat.Fast]: the
+ * shape of [Rational], made to compute. The proof is a [Bool] check under [Assert], whose
+ * proofs are all equal, so two values with the same numerator and denominator are one value.
+ *)
+Inductive T : Type :=
+  | introduction
+      : forall (n : Bin.Signed) (d : Nat.Fast),
+          Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d)) -> T.
+
+Abbreviation Fast := T.
+
+(* Fast.numerator *)
+(* [Fast -> Bin.Signed] *)
+Definition numerator := fun (x : Fast) .
+  match x with
+  | Rational.Fast.introduction n _ _ => n
+  end.
+
+(* Fast.denominator *)
+(* [Fast -> Nat.Fast] *)
+Definition denominator := fun (x : Fast) .
+  match x with
+  | Rational.Fast.introduction _ d _ => d
+  end.
+
+(* The check computes to [true] on zero and on one over one, so [Verum]'s proof [I] is the
+ * proof.
+ *)
+(* Fast.Zero *)
+(* [Fast] *)
+Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity I.
+
+(* Fast.One *)
+(* [Fast] *)
+Definition One :=
+  Rational.Fast.introduction (Bin.Signed.Positive Nat.Fast.Unity) Nat.Fast.Unity I.
+
+Module making. (* Fast.making *)
+
+(* What [make] builds is in lowest terms: [n] and [d] divided by their greatest common
+ * divisor [g] share no divisor but one.
+ *)
+(* Fast.making.irreducibility *)
+Theorem irreducibility
+  : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
+      Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
+      (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d' ->
+      Assert (Nat0.Fast.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d')).
+Proof.
+  intros n d g d' eg ed.
+  congru Nat0.Fast.convert.into.nat0, &eg |- cg.
+  leibniz (Nat0.Fast.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+          (Bin.Signed.conversion.magnitude &n) in &cg.
+  simpl Nat0.Fast.convert.into.nat0 in &cg.
+  leibniz (Nat0.gcd.nat.specification
+            (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
+          in &cg.
+  let proof common := Nat0.positive.injectivity &cg.
+  congru Nat0.Fast.convert.into.nat0, &ed |- cd.
+  leibniz (Nat0.Fast.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
+  simpl Nat0.Fast.convert.into.nat0 in &cd.
+  let proof exact
+    := Nat0.divide.nat.exact.specification
+         (Nat.Fast.convert.into.nat &d)
+         (Nat0.gcd.nat (Integer.abs (Bin.Signed.convert.into.integer &n))
+           (Nat.Fast.convert.into.nat &d))
+         (Nat0.gcd.nat.right.divisibility
+           (Integer.abs (Bin.Signed.convert.into.integer &n)) (Nat.Fast.convert.into.nat &d)).
+  leibniz <- &common in &cd.
+  leibniz &cd in &exact.
+  let proof quotient := Nat0.positive.injectivity &exact.
+  let proof lowest
+    := Integer.division.exhaustiveness
+         (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
+  leibniz &quotient in &lowest.
+  leibniz &common in &lowest.
+  lemma truth
+    : Nat0.Fast.coprime (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive &d') = true.
+  {
+    leibniz (Nat0.Fast.conversion.coprime
+              (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive &d')),
+            (Bin.Signed.conversion.magnitude (&n /. &g)%b),
+            (Bin.Signed.conversion.division &n &g) in |- *.
+    simpl Nat0.Fast.convert.into.nat0 in |- *.
+    lemma coprime
+      : Nat0.Coprime
+          (Integer.abs (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z)
+          (Nat0.Positive (Nat.Fast.convert.into.nat &d')).
+    {
+      simpl Nat0.Coprime in |- *.
+      leibniz (Nat0.gcd.nat.specification
+                (Nat.Fast.convert.into.nat &d')
+                (Integer.abs
+                  (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z)),
+              &lowest in |- *.
+      quod idem est.
+    }
+    ipso (modus aequans (Nat0.coprimality.reflection _ _), &coprime).
+  }
+  ipso (modus aequans (Assert.specification _), &truth).
+Qed.
+
+End making. (* Fast.making *)
+
+(* [n] over [d], both divided by their greatest common divisor [g]. Both [g] and [d] divided
+ * by [g] are positive, as [d] is, so the two [Zero] branches are never taken.
+ *)
+(* Fast.make *)
+(* [Bin.Signed -> Nat.Fast -> Fast] *)
+Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
+  match Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) as c
+    return Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = c -> Fast
+  with
+  | Nat0.Fast.Zero       =>
+      fun (_ : Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Zero) .
+        Zero
+  | Nat0.Fast.Positive g =>
+      fun (eg : Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g) .
+        match (Nat0.Fast.Positive d /. g)%nat0_fast as c
+          return (Nat0.Fast.Positive d /. g)%nat0_fast = c -> Fast
+        with
+        | Nat0.Fast.Zero        =>
+            fun (_ : (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Zero) . Zero
+        | Nat0.Fast.Positive d' =>
+            fun (ed : (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d') .
+              Rational.Fast.introduction (n /. g)%b d' (making.irreducibility n d g d' eg ed)
+        end (Identity.reflexivity (Nat0.Fast.Positive d /. g)%nat0_fast)
+  end (Identity.reflexivity (Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d))).
+
+Module convert. (* Fast.convert *)
+
+Module into. (* Fast.convert.into *)
+
+(* The same fraction as a [Rational]. [Rational.make] leaves a pair in lowest terms as it is,
+ * so no proof has to be carried over.
+ *)
+(* Fast.convert.into.rational *)
+(* [Fast -> Rational] *)
+Definition rational := fun (x : Fast) .
+  Rational.make
+    (Bin.Signed.convert.into.integer (numerator x)) (Nat.Fast.convert.into.nat (denominator x)).
+
+Module bin. (* Fast.convert.into.bin *)
+
+(* The numerator, when the denominator is one. *)
+(* Fast.convert.into.bin.signed *)
+(* [Fast -> Option Bin.Signed] *)
+Definition signed := fun (x : Fast) .
+  match denominator x with
+  | Nat.Fast.Unity        => Some (numerator x)
+  | Nat.Fast.AppendZero _ => None
+  | Nat.Fast.AppendOne _  => None
+  end.
+
+End bin. (* Fast.convert.into.bin *)
+
+End into. (* Fast.convert.into *)
+
+Module from. (* Fast.convert.from *)
+
+Module bin. (* Fast.convert.from.bin *)
+
+(* Fast.convert.from.bin.signed *)
+(* [Bin.Signed -> Fast] *)
+Definition signed := fun (n : Bin.Signed) . make n Nat.Fast.Unity.
+
+End bin. (* Fast.convert.from.bin *)
+
+End from. (* Fast.convert.from *)
+
+End convert. (* Fast.convert *)
+
+(* The laws state this type against [Rational] through [convert.into.rational]. *)
+Module conversion. (* Fast.conversion *)
+
+(* Fast.conversion.numerator *)
+Theorem numerator
+  : forall (x : Fast),
+      Bin.Signed.convert.into.integer (numerator x)
+      = Rational.numerator (convert.into.rational x).
+Proof.
+  intro x.
+  match &x with | n d p end.
+  simpl convert.into.rational in |- *.
+  simpl Fast.numerator, Fast.denominator in |- *.
+  modus aequans (Assert.specification _), &p |- truth.
+  leibniz (Nat0.Fast.conversion.coprime (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+          (Bin.Signed.conversion.magnitude &n) in &truth.
+  simpl Nat0.Fast.convert.into.nat0 in &truth.
+  modus aequans (Nat0.coprimality.reflection _ _), &truth |- coprime.
+  simpl Nat0.Coprime in &coprime.
+  leibniz (Nat0.gcd.nat.specification
+            (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
+          in &coprime.
+  let proof lowest := Nat0.positive.injectivity &coprime.
+  let proof retraction
+    := Rational.making.retraction
+         (Rational.introduction
+           (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d) &lowest).
+  simpl Rational.numerator, Rational.denominator in &retraction.
+  leibniz &retraction in |- *.
+  simpl Rational.numerator in |- *.
+  quod idem est.
+Qed.
+
+(* Fast.conversion.denominator *)
+Theorem denominator
+  : forall (x : Fast),
+      Nat.Fast.convert.into.nat (denominator x)
+      = Rational.denominator (convert.into.rational x).
+Proof.
+  intro x.
+  match &x with | n d p end.
+  simpl convert.into.rational in |- *.
+  simpl Fast.numerator, Fast.denominator in |- *.
+  modus aequans (Assert.specification _), &p |- truth.
+  leibniz (Nat0.Fast.conversion.coprime (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+          (Bin.Signed.conversion.magnitude &n) in &truth.
+  simpl Nat0.Fast.convert.into.nat0 in &truth.
+  modus aequans (Nat0.coprimality.reflection _ _), &truth |- coprime.
+  simpl Nat0.Coprime in &coprime.
+  leibniz (Nat0.gcd.nat.specification
+            (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
+          in &coprime.
+  let proof lowest := Nat0.positive.injectivity &coprime.
+  let proof retraction
+    := Rational.making.retraction
+         (Rational.introduction
+           (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d) &lowest).
+  simpl Rational.numerator, Rational.denominator in &retraction.
+  leibniz &retraction in |- *.
+  simpl Rational.denominator in |- *.
+  quod idem est.
+Qed.
+
+(* Fast.conversion.injectivity *)
+Theorem injectivity
+  : forall {x : Fast} {y : Fast}, convert.into.rational x = convert.into.rational y -> x = y.
+Proof.
+  intros x y e.
+  congru Rational.numerator, &e |- en.
+  congru Rational.denominator, &e |- ed.
+  leibniz <- (conversion.numerator &x), <- (conversion.numerator &y) in &en.
+  leibniz <- (conversion.denominator &x), <- (conversion.denominator &y) in &ed.
+  let proof sn := Bin.Signed.conversion.injectivity &en.
+  let proof sd := Nat.Fast.conversion.injectivity &ed.
+  match &x with | n1 d1 p1 end.
+  match &y with | n2 d2 p2 end.
+  simpl Fast.numerator in &sn.
+  simpl Fast.denominator in &sd.
+  match &sn with end.
+  match &sd with end.
+  leibniz (Assert.uniqueness _ &p1 &p2) in |- *.
+  quod idem est.
+Qed.
+
+(* Fast.conversion.making *)
+Theorem making
+  : forall (n : Bin.Signed) (d : Nat.Fast),
+      convert.into.rational (make n d)
+      = Rational.make (Bin.Signed.convert.into.integer n) (Nat.Fast.convert.into.nat d).
+Proof.
+  intros n d.
+  (* [make] matches on the greatest common divisor and on the quotient with each equation
+   * kept for the proof, so the case split is over a variable standing for each.
+   *)
+  lemma outer
+    : forall (c : Nat0.Fast)
+        (eg : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c),
+        convert.into.rational
+          (match c as c'
+             return Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d) = c' -> Fast
+           with
+           | Nat0.Fast.Zero       =>
+               fun (_ : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
+                        = Nat0.Fast.Zero) .
+                 Zero
+           | Nat0.Fast.Positive g =>
+               fun (eg' : Nat0.Fast.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)
+                          = Nat0.Fast.Positive g) .
+                 match (Nat0.Fast.Positive &d /. g)%nat0_fast as c'
+                   return (Nat0.Fast.Positive &d /. g)%nat0_fast = c' -> Fast
+                 with
+                 | Nat0.Fast.Zero        =>
+                     fun (_ : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Zero) . Zero
+                 | Nat0.Fast.Positive d' =>
+                     fun (ed : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Positive d') .
+                       Rational.Fast.introduction (&n /. g)%b d'
+                         (Rational.Fast.making.irreducibility &n &d g d' eg' ed)
+                 end (Identity.reflexivity (Nat0.Fast.Positive &d /. g)%nat0_fast)
+           end eg)
+        = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
+  {
+  intro c.
+  match &c with | | g end; intro eg.
+  - congru Nat0.Fast.convert.into.nat0, &eg |- cg.
+    leibniz (Nat0.Fast.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+            (Bin.Signed.conversion.magnitude &n) in &cg.
+    simpl Nat0.Fast.convert.into.nat0 in &cg.
+    leibniz (Nat0.gcd.nat.specification
+              (Nat.Fast.convert.into.nat &d) (Integer.abs (Bin.Signed.convert.into.integer &n)))
+            in &cg.
+    ex &cg quodlibet.
+  - congru Nat0.Fast.convert.into.nat0, &eg |- cg.
+    leibniz (Nat0.Fast.conversion.gcd (Bin.Signed.abs &n) (Nat0.Fast.Positive &d)),
+            (Bin.Signed.conversion.magnitude &n) in &cg.
+    simpl Nat0.Fast.convert.into.nat0 in &cg.
+    let proof below
+      := Nat0.gcd.right.divisibility
+           (Integer.abs (Bin.Signed.convert.into.integer &n))
+           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
+    leibniz &cg in &below.
+    let proof above
+      := Nat0.gcd.left.divisibility
+           (Integer.abs (Bin.Signed.convert.into.integer &n))
+           (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
+    leibniz &cg in &above.
+    lemma inner
+      : forall (c : Nat0.Fast) (ed : (Nat0.Fast.Positive &d /. &g)%nat0_fast = c),
+          convert.into.rational
+            (match c as c'
+               return (Nat0.Fast.Positive &d /. &g)%nat0_fast = c' -> Fast
+             with
+             | Nat0.Fast.Zero        =>
+                 fun (_ : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Zero) . Zero
+             | Nat0.Fast.Positive d' =>
+                 fun (ed' : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Positive d') .
+                   Rational.Fast.introduction (&n /. &g)%b d'
+                     (Rational.Fast.making.irreducibility &n &d &g d' &eg ed')
+             end ed)
+          = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
+    {
+    intro c.
+    match &c with | | d' end; intro ed.
+    + congru Nat0.Fast.convert.into.nat0, &ed |- cd.
+      leibniz (Nat0.Fast.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
+      simpl Nat0.Fast.convert.into.nat0 in &cd.
+      let proof f
+        := Nat0.division.nat.quotient.positivity
+             (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &g) &below &cd.
+      ex &f quodlibet.
+    + congru Nat0.Fast.convert.into.nat0, &ed |- cd.
+      leibniz (Nat0.Fast.conversion.division (Nat0.Fast.Positive &d) &g) in &cd.
+      simpl Nat0.Fast.convert.into.nat0 in &cd.
+      simpl convert.into.rational in |- *.
+      simpl Fast.numerator, Fast.denominator in |- *.
+      leibniz (Bin.Signed.conversion.division &n &g) in |- *.
+      let proof whole
+        := Nat0.division.exactness
+             (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat.Fast.convert.into.nat &g)
+             &below.
+      leibniz &cd in &whole.
+      simpl Nat0.mul in &whole.
+      let proof product := Nat0.positive.injectivity &whole.
+      leibniz (Nat.multiplication.commutativity
+                (Nat.Fast.convert.into.nat &d') (Nat.Fast.convert.into.nat &g)) in &product.
+      let proof part
+        := Integer.division.exactness
+             (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &g) &above.
+      leibniz (Integer.multiplication.commutativity
+                (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
+                (Integer.Positive (Nat.Fast.convert.into.nat &g))) in &part.
+      let proof scaling
+        := Rational.making.invariance
+             (Bin.Signed.convert.into.integer &n /. Nat.Fast.convert.into.nat &g)%z
+             (Nat.Fast.convert.into.nat &d')
+             (Nat.Fast.convert.into.nat &g).
+      leibniz &part, &product in &scaling.
+      ipso (symm &scaling).
+    }
+    ipso (&inner _ (Identity.reflexivity _)).
+  }
+  ipso (&outer _ (Identity.reflexivity _)).
+Qed.
+
+(* Fast.conversion.embedding *)
+Theorem embedding
+  : forall (n : Bin.Signed),
+      convert.into.rational (convert.from.bin.signed n)
+      = Rational.convert.from.integer (Bin.Signed.convert.into.integer n).
+Proof.
+  intro n.
+  simpl convert.from.bin.signed, Rational.convert.from.integer in |- *.
+  ipso (conversion.making &n Nat.Fast.Unity).
+Qed.
+
+(* The laws [mutatis mutandis] reads: from here on a statement of this type is moved into
+ * [Rational] and proved by [Rational]'s laws.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+  fun () =>
+    (constr:(@Rational.Fast.convert.into.rational), constr:(@Rational.Fast.conversion.injectivity))
+    :: known ().
+
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:(@Rational.Fast.conversion.numerator)
+    :: constr:(@Rational.Fast.conversion.denominator)
+    :: constr:(@Rational.Fast.conversion.making)
+    :: constr:(@Rational.Fast.conversion.embedding)
+    :: known ().
+
+End conversion. (* Fast.conversion *)
+
+End Fast. (* Rational.Fast *)
+
+Abbreviation Fast := Fast.T.
 
 End Rational. (* Rational *)
 

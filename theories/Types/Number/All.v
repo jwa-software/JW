@@ -2,10 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* The seven number types; the three binary ones arrive through their own
- * umbrella.
- *)
-
 From JW Require Export Core.All.
 
 (* The types the number types name, so that a file that imports this
@@ -16,6 +12,7 @@ From JW Require Export Relation.Induced.
 From JW Require Export Relation.WF.
 From JW Require Export Types.Base.Bool.
 From JW Require Export Types.Base.Comparison.
+From JW Require Export Types.Former.Assert.
 From JW Require Export Types.Former.Option.
 
 From JW Require Export Types.Literal.Literal.

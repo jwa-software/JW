@@ -212,6 +212,9 @@ Delimit Scope jw_nat0_fast_decimal_scope with nat0_fast_decimal.
 Declare Scope jw_bin_signed_scope.
 Delimit Scope jw_bin_signed_scope with b.
 
+Declare Scope jw_rational_fast_scope.
+Delimit Scope jw_rational_fast_scope with q_fast.
+
 (* The order of [Date], delimited but not opened, so that its [<] and the
   numbers' [<] can share a file: [(x1 < x2)%date]. *)
 Declare Scope jw_date_scope.
