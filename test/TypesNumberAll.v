@@ -1831,13 +1831,9 @@ Definition types_number_all_computes_rational_fast_make
   := conjoin (Identity.reflexivity _),
        (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
-Theorem types_number_all_delivers_rational_fast_make_zero
-  : Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal = Rational.Fast.Zero.
-Proof.
-  ipso (@Rational.Fast.conversion.injectivity
-          (Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal) Rational.Fast.Zero
-          (Identity.reflexivity _)).
-Qed.
+Definition types_number_all_computes_rational_fast_make_zero
+  : Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal = Rational.Fast.Zero
+  := Identity.reflexivity _.
 
 Definition types_number_all_computes_rational_fast_constants
   : Rational.Fast.numerator Rational.Fast.Zero = Bin.Signed.Zero
@@ -2117,3 +2113,38 @@ Definition types_number_all_delivers_rational_fast_comparison_antisymmetry
   : forall (x : Rational.Fast) (y : Rational.Fast),
       Rational.Fast.compare x y = Comparison.transpose (Rational.Fast.compare y x)
   := Rational.Fast.comparison.antisymmetry.
+
+Definition types_number_all_computes_rational_fast_literal
+  : 1.5%q_fast
+    = Rational.Fast.make (Bin.Signed.Positive 3%nat_fast_decimal) 2%nat_fast_decimal
+    /\ (-0.25)%q_fast
+      = Rational.Fast.make (Bin.Signed.Negative 1%nat_fast_decimal) 4%nat_fast_decimal
+    /\ 15e-1%q_fast = 1.5%q_fast
+    /\ 7%q_fast = Rational.Fast.convert.from.bin.signed (Bin.Signed.Positive 7%nat_fast_decimal)
+  := conjoin (Identity.reflexivity _),
+       (conjoin (Identity.reflexivity _),
+         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Definition types_number_all_computes_rational_fast_convert_from_scientific
+  : Rational.Fast.convert.from.scientific 1111%b (-1)%b = 1.5%q_fast
+    /\ Rational.Fast.convert.from.scientific 101%b 10%b = 500%q_fast
+    /\ Rational.Fast.convert.from.scientific 111%b 0%b = 7%q_fast
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_number_all_computes_rational_fast_literal_arithmetic
+  : (0.5 + 0.25)%q_fast = 0.75%q_fast
+    /\ (0.1 * 0.1)%q_fast = 0.01%q_fast
+    /\ (1 - 2.5)%q_fast = (-1.5)%q_fast
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_number_all_computes_rational_fast_convert_into_numeral
+  : Rational.Fast.convert.into.numeral 0.05%q_fast
+    = Some
+        (Literal.Fractional.DEC
+          (Literal.DEC.Fractional.Point
+            (Literal.DEC.Signed.Positive (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
+            (Literal.DEC.Unsigned.Zero (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End))))
+    /\ Rational.Fast.convert.into.numeral
+        (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 3%nat_fast_decimal)
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
