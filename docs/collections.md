@@ -11,6 +11,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 |:---|:---|:---|
 | `List A` | Any number of elements of type `A`, in order | `(1 :: 2 :: 3 :: [])%list`, `[]%list` (empty) |
 | `List.Plus A` | One element or more, in order | `(1 :: 2 :: [3])%list_plus`, `[1]%list_plus` |
+| `List.Heterogeneous types` | One element of each type in `types`, in order: the n-ary product | `(1 :: true :: [])%list_heterogeneous` |
+| `List.Fixed n A` | Exactly `n` elements of type `A`, in order | `(1 :: 2 :: [])%list_heterogeneous`, as a `List.Fixed 2 Nat0` |
 | `Tree.Binary A` | A leaf, which holds nothing, or a node: one element between two subtrees | `Tree.Binary.Node Tree.Binary.Leaf 1 Tree.Binary.Leaf` |
 | `Tree.Avl A` | A binary tree that stores at each node the height of the subtree there | `Tree.Avl.Node Tree.Avl.Leaf 1 Tree.Avl.Leaf 1` |
 | `Menge.Sorted cmp` | A set of elements in the order `cmp` decides, held in an AVL tree with the proof of its rules | `Menge.Sorted.insert 1 (Menge.Sorted.empty Nat0.compare)` |
@@ -18,7 +20,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 `Tree.Bst` is a module beside them and not a type of its own: it holds the rule that makes a `Tree.Binary` a search tree, and the operations that follow that rule. `Map.Annotated` is one too: it reads a `Map.Sorted` whose values lie in a semiring.
 
-`From JW Require Import Types.Collection.All` brings the six types, `Tree.Bst`, `Map.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Ordered`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semi.Ring` and `Semi.Ring.Homomorphism`, come with `Types.All`. The examples on this page take their numbers in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open.
+`From JW Require Import Types.Collection.All` brings the eight types, `Tree.Bst`, `Map.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Ordered`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semi.Ring` and `Semi.Ring.Homomorphism`, come with `Types.All`. The examples on this page take their numbers in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open.
 
 ---
 
@@ -56,6 +58,29 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **Laws:** `List.Plus.concatenation.associativity`, `List.Plus.length.additivity.over.concatenation`, `List.Plus.membership.distributivity.over.concatenation`, `List.Plus.reversal.involution`, `List.Plus.mapping.identity` and `List.Plus.mapping.composition`; and, for a `le` that is total and transitive, `List.Plus.maximum.bound` and `List.Plus.minimum.bound`.
 - **`List.Plus.convert.into.list` gives the same elements as a `List`**, and the `conversion` laws carry each operation to `List`'s: `List.Plus.conversion.distributivity.over.concatenation`, `List.Plus.conversion.length`, `List.Plus.conversion.membership`, and `List.Plus.conversion.maximum`, which states `List.maximum_of le (convert.into.list x) = Some (maximum_of le x)`, with `List.Plus.conversion.minimum` beside it.
 - **Induction:** `match x with | One a | Cons a (x' by IH) end per List.Plus.induction`.
+
+---
+
+## List.Heterogeneous
+
+`List.Heterogeneous types` holds one element of each type in the list `types`, in order: the n-ary product, nested `Product`s ending in `Unit`. `List.Heterogeneous (Nat0 :: Bool :: [])` is `Product Nat0 (Product Bool Unit)`.
+
+- **Written as** `(1 :: true :: [])%list_heterogeneous`, in `jw_list_heterogeneous_scope`; the type list is read as a `List Type` without help.
+- **Operations:** `List.Heterogeneous.get x i`, the element at place `i` as an `Option` whose type `List.Heterogeneous.Element types i` follows from `i`; `List.Heterogeneous.concat`, of type `Heterogeneous types1 -> Heterogeneous types2 -> Heterogeneous (types1 ++ types2)`; and `List.Heterogeneous.split`, its inverse.
+- **Laws:** `List.Heterogeneous.splitting.inversion.concatenation` and `List.Heterogeneous.concatenation.inversion.splitting` make `concat` and `split` an isomorphism; `List.Heterogeneous.retrieval.first` and `List.Heterogeneous.retrieval.boundary` read the first place and the place past the end; `convert.into.product` and `convert.from.product` link two places with `Product`.
+- **Access is by place.** There is no `Container` instance: the places have different types, so there is no one type to ask membership in. Equality on a given type list comes from the instances of `Product` and `Unit`.
+
+---
+
+## List.Fixed
+
+`List.Fixed n A` holds exactly `n` elements of type `A`. It is `Unit` for no element, and otherwise `List.Fixed.Plus k A`, a list of `k` elements with `k` a `Nat` and so at least one, named after `List.Plus`.
+
+- **Operations:** `List.Fixed.get`, `List.Fixed.map`, `List.Fixed.equal_to`, `List.Fixed.convert.into.list`, and `List.Fixed.convert.from.list n`, which gives `None` for a list of any other length.
+- **Laws:** `List.Fixed.conversion.list.retraction`, `.length`, `.injectivity` and `.naturality`; `List.Fixed.mapping.identity` and `.composition`; `List.Fixed.equality.reflection`.
+- **Instances:** `List_Fixed_comparable`, and for `List.Fixed n` the three interfaces below.
+
+In `Coding/Structure/`, **`Tuple` and `Array` are the names a program knows** for `List.Heterogeneous` and `List.Fixed`. Each repeats its type's names as abbreviations and module aliases, so a law or instance of the one is one of the other, and adds operations of its own: `Tuple.first` and `Tuple.rest`, with `Tuple.projection.surjectivity`; `Array.make n a` and `Array.set x i b`, with `Array.making.conversion`, `Array.setting.retrieval` and `Array.setting.independence`.
 
 ---
 
@@ -168,7 +193,7 @@ A map whose values lie in a semiring reads as a function on all keys: the value 
 
 ## Interfaces
 
-Each interface is a class over a container `F : Type -> Type`, and `List`, `List.Plus` and `Tree.Binary` each have an instance of all three; `Tree.Avl`, `Menge.Sorted` and `Map.Sorted` have none, and reach `Tree.Binary`'s through `Tree.Avl.convert.into.tree`, a set after `Menge.Sorted.convert.into.avl` and a map after `Map.Sorted.convert.into.avl`. `Functor` and `Monad` have a section each after this one.
+Each interface is a class over a container `F : Type -> Type`, and `List`, `List.Plus` and `Tree.Binary` each have an instance of all three, as does `List.Fixed n`, whose count is `n`; `Tree.Avl`, `Menge.Sorted` and `Map.Sorted` have none, and reach `Tree.Binary`'s through `Tree.Avl.convert.into.tree`, a set after `Menge.Sorted.convert.into.avl` and a map after `Map.Sorted.convert.into.avl`. `Functor` and `Monad` have a section each after this one.
 
 | Class | What it holds | `List` | `List.Plus` | `Tree.Binary` |
 |:---|:---|:---|:---|:---|
