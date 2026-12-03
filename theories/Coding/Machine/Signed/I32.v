@@ -18,6 +18,7 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -1601,7 +1602,14 @@ Lemma difference
       = convert.from.nat0.fast a + - convert.from.nat0.fast b.
 Proof.
   intros a b.
-  let proof e := congru convert.from.nat0.fast, (Bin.Signed.difference.specification &a &b).
+  lemma balanced
+    : (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast a b) + b
+      = Bin.Signed.ramp (Bin.Signed.negate (Bin.Signed.sub.nat0.fast a b)) + a)%nat0_fast.
+  {
+    mutatis mutandis in |- *.
+    ipso (Integer.difference.nat0.specification _ _).
+  }
+  let proof e := congru convert.from.nat0.fast, &balanced.
   leibniz
     (reinterpretation.reduction.additivity (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast &a &b)) &b),
     (reinterpretation.reduction.additivity
@@ -1766,13 +1774,30 @@ Proof.
       in |- *.
     quod idem est.
   }
+  lemma additivity
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+        (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
+        = Bin.Signed.sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast)%b_signed.
+  {
+    intros m n i j.
+    mutatis mutandis in |- *.
+    ipso (Integer.difference.nat0.additivity _ _ _ _).
+  }
+  lemma invariance
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+        (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
+  {
+    intros m n i j equal.
+    mutatis mutandis in &equal |- *.
+    ipso (Integer.difference.nat0.invariance &equal).
+  }
   simpl convert.into.bin.signed in |- *.
   leibniz
-    (Bin.Signed.difference.additivity
+    (&additivity
       (reinterpret.unsigned &x) (modulus * Bit.convert.into.nat0.fast (bit.sign &x))%nat0_fast
       (reinterpret.unsigned &y) (modulus * Bit.convert.into.nat0.fast (bit.sign &y))%nat0_fast)
     in |- *.
-  ipso (Bin.Signed.difference.invariance &balance).
+  ipso (&invariance _ _ _ _ &balance).
 Qed.
 
 Module shifting. (* conversion.shifting *)
@@ -1975,6 +2000,23 @@ Proof.
       in |- *.
     quod idem est.
   }
+  lemma additivity
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+        (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
+        = Bin.Signed.sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast)%b_signed.
+  {
+    intros m n i j.
+    mutatis mutandis in |- *.
+    ipso (Integer.difference.nat0.additivity _ _ _ _).
+  }
+  lemma invariance
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+        (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
+  {
+    intros m n i j equal.
+    mutatis mutandis in &equal |- *.
+    ipso (Integer.difference.nat0.invariance &equal).
+  }
   leibniz &shifted in |- *.
   simpl convert.into.bin.signed, bit.sign in |- *.
   leibniz
@@ -1986,7 +2028,7 @@ Proof.
             (Byte.introduction &x16 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
             (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
         (modulus * Bit.convert.into.nat0.fast &x31)%nat0_fast)),
-    (Bin.Signed.difference.additivity
+    (&additivity
       (reinterpret.unsigned
         (I32.introduction (Byte.introduction &x31 &x31 &x30 &x29 &x28 &x27 &x26 &x25)
           (Byte.introduction &x24 &x23 &x22 &x21 &x20 &x19 &x18 &x17)
@@ -2000,7 +2042,7 @@ Proof.
           (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1)))
       (modulus * Bit.convert.into.nat0.fast &x31)%nat0_fast),
     (&embedding (Bit.convert.into.nat0.fast &x0)),
-    (Bin.Signed.difference.additivity
+    (&additivity
       (reinterpret.unsigned
         (I32.introduction (Byte.introduction &x31 &x31 &x30 &x29 &x28 &x27 &x26 &x25)
           (Byte.introduction &x24 &x23 &x22 &x21 &x20 &x19 &x18 &x17)
@@ -2016,7 +2058,7 @@ Proof.
         + modulus * Bit.convert.into.nat0.fast &x31)%nat0_fast
       (Bit.convert.into.nat0.fast &x0) 0%nat0_fast)
     in |- *.
-  ipso (Bin.Signed.difference.invariance &balance).
+  ipso (&invariance _ _ _ _ &balance).
 Qed.
 
 End right. (* conversion.shifting.right *)
@@ -2111,7 +2153,15 @@ Proof.
       quod idem est.
     }
     leibniz &whole in &e.
-    let proof sp := Bin.Signed.difference.specification (reinterpret.unsigned &x) modulus.
+    lemma sp
+      : (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast (reinterpret.unsigned x) modulus) + modulus
+        = Bin.Signed.ramp
+            (Bin.Signed.negate (Bin.Signed.sub.nat0.fast (reinterpret.unsigned x) modulus))
+          + reinterpret.unsigned x)%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      ipso (Integer.difference.nat0.specification _ _).
+    }
     leibniz &e in &sp.
     simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
     match (Nat0.Fast.addition.identity (reinterpret.unsigned &x)) with | left _ end.
@@ -2154,7 +2204,15 @@ Proof.
     }
     leibniz &whole in &e.
     let proof big := reinterpretation.sign.set &x &s.
-    let proof sp := Bin.Signed.difference.specification (reinterpret.unsigned &x) modulus.
+    lemma sp
+      : (Bin.Signed.ramp (Bin.Signed.sub.nat0.fast (reinterpret.unsigned x) modulus) + modulus
+        = Bin.Signed.ramp
+            (Bin.Signed.negate (Bin.Signed.sub.nat0.fast (reinterpret.unsigned x) modulus))
+          + reinterpret.unsigned x)%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      ipso (Integer.difference.nat0.specification _ _).
+    }
     leibniz &e in &sp.
     simpl Bin.Signed.ramp, Bin.Signed.negate in &sp.
     match (Nat0.Fast.addition.identity modulus) with | left _ end.
@@ -2393,8 +2451,16 @@ Proof.
     leibniz (Nat0.Fast.addition.commutativity k p), &ek, &left in |- *.
     quod idem est.
   }
+  lemma invariance
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
+        (a + d = c + b)%nat0_fast -> Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d.
+  {
+    intros m n i j equal.
+    mutatis mutandis in &equal |- *.
+    ipso (Integer.difference.nat0.invariance &equal).
+  }
   simpl convert.into.bin.signed in |- *.
-  leibniz &valuek, &sign, &whole, (Bin.Signed.difference.invariance &swap) in |- *.
+  leibniz &valuek, &sign, &whole, (&invariance _ _ _ _ &swap) in |- *.
   simpl Bin.Signed.sub.nat0.fast in |- *.
   quod idem est.
 Qed.
@@ -2544,7 +2610,15 @@ Proof.
               (Nat0.division.quotient.boundedness _ _) &smaller).
       }
       simpl Bin.Signed.divide in |- *.
-      leibniz (Bin.Signed.negation.involution (Bin.Signed.convert.from.nat0.fast (p /. &d)%nat0_fast)) in |- *.
+      lemma involution
+        : Bin.Signed.negate
+            (Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (p /. d)%nat0_fast))
+          = Bin.Signed.convert.from.nat0.fast (p /. d)%nat0_fast.
+      {
+        mutatis mutandis in |- *.
+        ipso (Integer.negation.involution _).
+      }
+      leibniz &involution in |- *.
       ipso (conversion.retraction.nonnegative (p /. &d)%nat0_fast &below).
     - simpl Bin.Signed.divide, Bin.Signed.negate in |- *.
       ipso &origin.
