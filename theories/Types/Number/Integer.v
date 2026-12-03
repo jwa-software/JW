@@ -76,14 +76,6 @@ Definition abs := fun (x : Integer) .
   | + p => Nat0.Positive p
   end.
 
-(* The bars of the magnitude, in parentheses: a bare [| x |] would be read
- * as the opening of a [match] arm, and [|| x ||] would take the [||] of
- * [Bool.or] away, both of them everywhere and not only where this scope is
- * open.
- *)
-Notation "(| x |)" := (abs x) (only parsing)
-  : jw_integer_scope.
-
 (* [Integer -> Nat0] *)
 Definition ramp := fun (x : Integer) .
   match x with
@@ -327,20 +319,20 @@ Definition Odd := fun (n : Integer) .
  * about the magnitudes.
  *)
 (* [Integer -> Integer -> Bool] *)
-Definition divides := fun (d : Integer) (n : Integer) . Nat0.divides (| d |) (| n |).
+Definition divides := fun (d : Integer) (n : Integer) . Nat0.divides (abs d) (abs n).
 
 (* [Integer -> Bool] *)
-Definition is_even := fun (n : Integer) . Nat0.is_even (| n |).
+Definition is_even := fun (n : Integer) . Nat0.is_even (abs n).
 
 (* [Integer -> Bool] *)
-Definition is_odd := fun (n : Integer) . Nat0.is_odd (| n |).
+Definition is_odd := fun (n : Integer) . Nat0.is_odd (abs n).
 
 (* [Integer -> Integer -> Prop] *)
 Definition Coprime := fun (a : Integer) (b : Integer) .
-  Nat0.gcd (| a |) (| b |) = Nat0.Positive Nat.One.
+  Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
 
 (* [Integer -> Integer -> Bool] *)
-Definition coprime := fun (a : Integer) (b : Integer) . Nat0.coprime (| a |) (| b |).
+Definition coprime := fun (a : Integer) (b : Integer) . Nat0.coprime (abs a) (abs b).
 
 Module magnitude. (* magnitude *)
 
@@ -1604,7 +1596,7 @@ Qed.
 (* multiplication.magnitude *)
 Theorem magnitude
   : forall (m : Integer) (n : Integer),
-      (| m * n |) = ((| m |) * (| n |))%n0.
+      abs (m * n) = (abs m * abs n)%n0.
 Proof.
   intros m n.
   match m with | m' | | m' end; match n with | n' | | n' end; simpl in |- *; quod idem est.
@@ -1853,7 +1845,7 @@ Module division. (* division *)
 (* division.magnitude *)
 Theorem magnitude
   : forall (x : Integer) (d : Nat),
-      (| x /. d |) = ((| x |) /. d)%n0.
+      abs (x /. d) = (abs x /. d)%n0.
 Proof.
   intros x d.
   match x with | p | | p end.
@@ -1872,7 +1864,7 @@ Qed.
 (* division.exactness *)
 Theorem exactness
   : forall (x : Integer) (d : Nat),
-      Nat0.Divides d (| x |)
+      Nat0.Divides d (abs x)
       -> (x /. d) * (+ d) = x.
 Proof.
   intros x d h.
@@ -1903,15 +1895,15 @@ Qed.
 Theorem exhaustiveness
   : forall (x : Integer) (d : Nat),
       Nat0.gcd.nat
-        (| x /. (Nat0.gcd.nat (| x |) d) |)
+        (abs (x /. (Nat0.gcd.nat (abs x) d)))
         (Nat0.divide.nat.safe
-          d (Nat0.gcd.nat (| x |) d)
-          (Nat0.gcd.nat.right.divisibility (| x |) d))
+          d (Nat0.gcd.nat (abs x) d)
+          (Nat0.gcd.nat.right.divisibility (abs x) d))
       = Nat.One.
 Proof.
   intros x d.
-  leibniz (division.magnitude x (Nat0.gcd.nat (| x |) d)) in |- *.
-  ipso (Nat0.gcd.nat.exhaustiveness (| x |) d).
+  leibniz (division.magnitude x (Nat0.gcd.nat (abs x) d)) in |- *.
+  ipso (Nat0.gcd.nat.exhaustiveness (abs x) d).
 Qed.
 
 (* division.invariance *)
@@ -2023,7 +2015,7 @@ End multiplication. (* divisibility.multiplication *)
 
 (* divisibility.magnitude *)
 Theorem magnitude
-  : forall (d : Integer) (n : Integer), Divides d n <-> Nat0.Divides (| d |) (| n |).
+  : forall (d : Integer) (n : Integer), Divides d n <-> Nat0.Divides (abs d) (abs n).
 Proof.
   intros d n.
   divide et impera.
@@ -2031,7 +2023,7 @@ Proof.
     simpl Divides in h.
     match h with | k hk end.
     simpl Nat0.Divides in |- *.
-    exists (| k |).
+    exists (abs k).
     leibniz <- hk in |- *.
     ipso (multiplication.magnitude d k).
   - intro h.
@@ -2071,7 +2063,7 @@ Proof.
   intros d n.
   simpl divides in |- *.
   ipso (Biconditional.transitivity
-          (Nat0.divisibility.reflection (| d |) (| n |))
+          (Nat0.divisibility.reflection (abs d) (abs n))
           (Biconditional.symmetry (divisibility.magnitude d n))).
 Qed.
 
@@ -2226,7 +2218,7 @@ Qed.
 End addition. (* parity.even.addition *)
 
 (* parity.even.magnitude *)
-Theorem magnitude : forall (n : Integer), Even n <-> Nat0.Even (| n |).
+Theorem magnitude : forall (n : Integer), Even n <-> Nat0.Even (abs n).
 Proof.
   intros n.
   simpl Even, Nat0.Even in |- *.
@@ -2239,7 +2231,7 @@ Proof.
   intros n.
   simpl is_even in |- *.
   ipso (Biconditional.transitivity
-          (Nat0.parity.even.reflection (| n |))
+          (Nat0.parity.even.reflection (abs n))
           (Biconditional.symmetry (parity.even.magnitude n))).
 Qed.
 
@@ -2338,19 +2330,19 @@ End addition. (* parity.odd.addition *)
  * decides it.
  *)
 (* parity.odd.magnitude *)
-Theorem magnitude : forall (n : Integer), Odd n <-> Nat0.Odd (| n |).
+Theorem magnitude : forall (n : Integer), Odd n <-> Nat0.Odd (abs n).
 Proof.
   intros n.
   divide et impera.
   - intro h.
-    match (Nat0.parity.totality (| n |)) with | ev | od end.
+    match (Nat0.parity.totality (abs n)) with | ev | od end.
     + match (parity.even.magnitude n) with | _ back end.
       ex (parity.exclusion n (conjoin (back ev), h)) quodlibet.
     + ipso od.
   - intro h.
     match (parity.totality n) with | ev | od end.
     + match (parity.even.magnitude n) with | forth _ end.
-      ex (Nat0.parity.exclusion (| n |) (conjoin (forth ev), h)) quodlibet.
+      ex (Nat0.parity.exclusion (abs n) (conjoin (forth ev), h)) quodlibet.
     + ipso od.
 Qed.
 
@@ -2360,7 +2352,7 @@ Proof.
   intros n.
   simpl is_odd in |- *.
   ipso (Biconditional.transitivity
-          (Nat0.parity.odd.reflection (| n |))
+          (Nat0.parity.odd.reflection (abs n))
           (Biconditional.symmetry (parity.odd.magnitude n))).
 Qed.
 
@@ -2376,7 +2368,7 @@ Theorem reflection
 Proof.
   intros a b.
   simpl coprime, Coprime in |- *.
-  ipso (Nat0.coprimality.reflection (| a |) (| b |)).
+  ipso (Nat0.coprimality.reflection (abs a) (abs b)).
 Qed.
 
 End coprimality. (* coprimality *)
