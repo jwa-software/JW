@@ -37,11 +37,11 @@ Definition relation_all_delivers_well_founded_recursion
   := fun (A : Type) (R : A -> A -> Prop) (w : WF R) .
       WF.recursion (fun (x : A) (_ : forall (y : A), R y x -> Verum) . I).
 
-Definition relation_all_delivers_induced
+Definition relation_all_delivers_well_founded_induced_preservation
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
       WF R -> WF (Induced R f)
   := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
-      WF.induced R f.
+      WF.induced.preservation R f.
 
 Definition relation_all_delivers_induced_rules
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) (y : A) (x : A),
@@ -113,7 +113,7 @@ Definition relation_all_delivers_closure
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
       (~ R m n <-> Closure.Reflexive R n m) /\ Order.Total (Closure.Reflexive R)
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A) .
-      conjoin (Closure.Reflexive.negation m n), Closure_total_order.
+      conjoin (Closure.Reflexive.negation m n), Closure_Reflexive_total_order.
 
 Definition relation_all_delivers_induced_reflexivity
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
@@ -281,10 +281,10 @@ Definition relation_all_delivers_lattice_bounded_below_laws
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (bottom : A) (B : Lattice.Bounded.Below le meet join bottom) (a : A) .
       conjoin
-        (Lattice.Bounded.Below.minimum a),
+        (Lattice.Bounded.Below.bottom a),
         (conjoin
-          (Lattice.Bounded.Below.meeting.annihilation a),
-          (Lattice.Bounded.Below.joining.identity a)).
+          (Lattice.Bounded.Below.meeting.right.annihilation a),
+          (Lattice.Bounded.Below.joining.right.identity a)).
 
 Definition relation_all_delivers_lattice_bounded_above
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
@@ -303,10 +303,10 @@ Definition relation_all_delivers_lattice_bounded_above_laws
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (top : A) (B : Lattice.Bounded.Above le meet join top) (a : A) .
       conjoin
-        (Lattice.Bounded.Above.maximum a),
+        (Lattice.Bounded.Above.top a),
         (conjoin
-          (Lattice.Bounded.Above.meeting.identity a),
-          (Lattice.Bounded.Above.joining.annihilation a)).
+          (Lattice.Bounded.Above.meeting.right.identity a),
+          (Lattice.Bounded.Above.joining.right.annihilation a)).
 
 Definition relation_all_delivers_lattice_bounded
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
@@ -332,8 +332,8 @@ Definition relation_all_delivers_lattice_distributive_laws
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (D : Lattice.Distributive le meet join) (a : A) (b : A) (c : A) .
       conjoin
-        (Lattice.Distributive.meeting.distributivity.over.joining a b c),
-        (Lattice.Distributive.joining.distributivity.over.meeting a b c).
+        (Lattice.Distributive.meeting.left.distributivity.over.joining a b c),
+        (Lattice.Distributive.joining.left.distributivity.over.meeting a b c).
 
 Definition relation_all_delivers_lattice_infimum
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)

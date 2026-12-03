@@ -17,7 +17,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 | `Lattice.Complete le meet join` | `Lattice le meet join` | `infimum`, `supremum`, of every set |
 
 - **The order, the meet and the join are parameters.** A class names them; it does not compute them. So one type can carry two lattices: `Nat0` is a lattice under `<=` with `Nat0.min` and `Nat0.max`, and under `Nat0.Divides` with `Nat0.gcd` and `Nat0.lcm`.
-- **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Lattice.infimum`, `Lattice.Bounded.Below.minimum`.
+- **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Lattice.infimum`, `Lattice.Bounded.Below.bottom`.
 - **A class gives the laws of the classes it holds.** With a `Lattice.Distributive` in hand, every law of `Lattice` is found without being asked for.
 
 `From JW Require Import Relation.Lattice` brings the six classes and their laws, and `Relation.All` exports it. An instance comes with the file of its type, `Bool_and_or_lattice` with `Bool`. The examples on this page are in `Nat0`, under the key `%n0`, and in `Bool`.
@@ -125,25 +125,25 @@ Definition absorption_of_numbers
 
 - **The problem.** Some lattices have a value below every other: `false` among the booleans, `0` among the numbers under `<=`, the empty set among the sets. Some have one above every other: `true`, or `0` under divisibility, since every number divides `0`. A proof about such a value needs its laws: `Bool.and a false` is `false`, and `Bool.or a false` is `a`.
 - **The classes.**
-  - `Lattice.Bounded.Below le meet join bottom` holds `Lattice le meet join` and adds `Lattice.Bounded.Below.minimum`: `le bottom a` for every `a`.
-  - `Lattice.Bounded.Above le meet join top` holds `Lattice le meet join` and adds `Lattice.Bounded.Above.maximum`: `le a top` for every `a`.
+  - `Lattice.Bounded.Below le meet join bottom` holds `Lattice le meet join` and adds `Lattice.Bounded.Below.bottom`: `le bottom a` for every `a`.
+  - `Lattice.Bounded.Above le meet join top` holds `Lattice le meet join` and adds `Lattice.Bounded.Above.top`: `le a top` for every `a`.
   - `Lattice.Bounded le meet join bottom top` holds both, as its fields `Lattice.Bounded.below` and `Lattice.Bounded.above`, as `Order.Total` holds `Order.Partial`.
 - **Laws.** Each stands under the class whose bound it needs. A bound swallows one operation and leaves the other unchanged, as `0` does a product and a sum (`Nat0.multiplication.annihilation`, `Nat0.addition.identity`), and the laws take those names:
 
 | Law | States |
 |:---|:---|
-| `Lattice.Bounded.Below.meeting.annihilation` | `Equivalent (meet a bottom) bottom` |
-| `Lattice.Bounded.Below.joining.identity` | `Equivalent (join a bottom) a` |
-| `Lattice.Bounded.Above.meeting.identity` | `Equivalent (meet a top) a` |
-| `Lattice.Bounded.Above.joining.annihilation` | `Equivalent (join a top) top` |
+| `Lattice.Bounded.Below.meeting.right.annihilation` | `Equivalent (meet a bottom) bottom` |
+| `Lattice.Bounded.Below.joining.right.identity` | `Equivalent (join a bottom) a` |
+| `Lattice.Bounded.Above.meeting.right.identity` | `Equivalent (meet a top) a` |
+| `Lattice.Bounded.Above.joining.right.annihilation` | `Equivalent (join a top) top` |
 
 - **Instances.**
   - `Bool_and_or_bounded_lattice`: `Bool`, from `false` to `true`.
   - `Kleene3_min_max_bounded_lattice`: `Kleene3` in the truth order, from `Kleene3.false` to `Kleene3.true` (`Kleene3.truth.bottom`, `Kleene3.truth.top`).
-  - `Nat0_min_max_bounded_below_lattice`: `Nat0` under `<=`, from `0` (`Nat0.order.minimum`).
+  - `Nat0_min_max_bounded_below_lattice`: `Nat0` under `<=`, from `0` (`Nat0.order.bottom`).
   - `Menge_Sorted_intersection_union_bounded_below_lattice` and `Bag_Sorted_intersection_supremum_bounded_below_lattice`: from the empty set and the empty bag (`Menge.Sorted.inclusion.bottom`, `Bag.Sorted.inclusion.bottom`).
   - The theorem `Nat0.lattice.divisibility.bounded`: divisibility, from `1` to `0` (`Nat0.divisibility.bottom`, `Nat0.divisibility.top`).
-- **In a proof.** `Lattice.Bounded.Below.meeting.annihilation a` proves `Lattice.Equivalent (Bool.and a false) false`, the instance found from the type. The divisibility theorem is passed through the field that holds the class of the law: `Lattice.Bounded.Below.meeting.annihilation (B := Lattice.Bounded.below (T := Nat0.lattice.divisibility.bounded)) a` proves that `Nat0.gcd a 1` and `1` are equivalent under divisibility, and `Lattice.equivalence.antisymmetry` turns that into `Nat0.gcd a 1 = 1`.
+- **In a proof.** `Lattice.Bounded.Below.meeting.right.annihilation a` proves `Lattice.Equivalent (Bool.and a false) false`, the instance found from the type. The divisibility theorem is passed through the field that holds the class of the law: `Lattice.Bounded.Below.meeting.right.annihilation (B := Lattice.Bounded.below (T := Nat0.lattice.divisibility.bounded)) a` proves that `Nat0.gcd a 1` and `1` are equivalent under divisibility, and `Lattice.equivalence.antisymmetry` turns that into `Nat0.gcd a 1 = 1`.
 - **What it does not say.** That a bound exists. `Nat0` under `<=` has no greatest number, and the sets and bags have no greatest set, so these three are bounded below only.
 
 ---
@@ -153,13 +153,13 @@ Definition absorption_of_numbers
 - **The problem.** `Bool.and a (Bool.or b c)` is `Bool.or (Bool.and a b) (Bool.and a c)`, and `Nat0.min a (Nat0.max b c)` is `Nat0.max (Nat0.min a b) (Nat0.min a c)`. Not every lattice has this law, so it is a class of its own.
 - **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`.
 - **Laws.**
-  - `Lattice.Distributive.meeting.distributivity.over.joining` is the field as a law: `meet` distributes over `join`.
-  - `Lattice.Distributive.joining.distributivity.over.meeting` is the other way: `Lattice.Equivalent (join a (meet b c)) (meet (join a b) (join a c))`. It is proved from the first, so an instance gives one law and gets both.
+  - `Lattice.Distributive.meeting.left.distributivity.over.joining` is the field as a law: `meet` distributes over `join`.
+  - `Lattice.Distributive.joining.left.distributivity.over.meeting` is the other way: `Lattice.Equivalent (join a (meet b c)) (meet (join a b) (join a c))`. It is proved from the first, so an instance gives one law and gets both.
 - **Instances.**
   - `Ordered_min_max_distributive_lattice`: every ordered type, since in a total order `min` distributes over `max`.
   - `Bool_and_or_distributive_lattice`, `Menge_Sorted_intersection_union_distributive_lattice` and `Bag_Sorted_intersection_supremum_distributive_lattice`.
-  - The theorem `Nat0.lattice.divisibility.distributive`, from `Nat0.lcm.distributivity.gcd`: `Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)`. It is passed as `(D := Nat0.lattice.divisibility.distributive)`.
-- **In a proof.** `Lattice.equivalence.antisymmetry` and `Lattice.Distributive.meeting.distributivity.over.joining m n k` together prove the equation for `Nat0.min` and `Nat0.max` above; on sets, where there is no partial order, the law stays an equivalence: each side is included in the other.
+  - The theorem `Nat0.lattice.divisibility.distributive`, from `Nat0.lcm.left.distributivity.gcd`: `Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)`. It is passed as `(D := Nat0.lattice.divisibility.distributive)`.
+- **In a proof.** `Lattice.equivalence.antisymmetry` and `Lattice.Distributive.meeting.left.distributivity.over.joining m n k` together prove the equation for `Nat0.min` and `Nat0.max` above; on sets, where there is no partial order, the law stays an equivalence: each side is included in the other.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent, and a lattice may be either, both or neither.
 
 ---
@@ -191,8 +191,8 @@ Definition absorption_of_numbers
 - **The instance.** `Menge_Predicate_intersection_union_complete_lattice`: the infimum of a set of sets holds the elements in every member, and the supremum the elements in some member. Both are constructive.
 - **Complete only classically.** The infimum of a set of booleans is `false` exactly when `false` is in the set, and no constructive proof can ask that of an arbitrary set; divisibility on `Nat0` needs the least number of a set in the same way. Both are complete lattices by the excluded middle, so they are theorems of the `Axioms` layer, in `Axioms/Classical.v`, and never instances:
   - `Classical.completeness.bool`: `Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or`.
-  - `Classical.completeness.divisibility`: `Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm`.
-  - They exist only where `JW.Axioms` is imported, and a proof passes them by name, as it passes `Nat0.lattice.divisibility`: `Lattice.Complete.infimum (T := Classical.completeness.bool)`, `Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.divisibility)`.
+  - `Classical.completeness.nat0.divisibility`: `Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm`.
+  - They exist only where `JW.Axioms` is imported, and a proof passes them by name, as it passes `Nat0.lattice.divisibility`: `Lattice.Complete.infimum (T := Classical.completeness.bool)`, `Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.nat0.divisibility)`.
 - **What it does not say.** That the lattice is bounded or distributive: `Lattice.Complete` holds neither class. The supremum of the empty set is below every value, so a complete lattice has a least value, but only inside a `forsome`.
 
 ---

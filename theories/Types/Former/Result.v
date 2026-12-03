@@ -35,13 +35,17 @@ Definition map := fun {A : Type} {B : Type} {E : Type} (f : A -> B) (r : Result 
   | Result.Error e => Result.Error e
   end.
 
-(* map_error *)
+Module map. (* map *)
+
+(* map.error *)
 (* [forall {A : Type} {E : Type} {F : Type}, (E -> F) -> Result A E -> Result A F] *)
-Definition map_error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : Result A E) .
+Definition error := fun {A : Type} {E : Type} {F : Type} (g : E -> F) (r : Result A E) .
   match r return Result A F with
   | Result.Ok a    => Result.Ok a
   | Result.Error e => Result.Error (g e)
   end.
+
+End map. (* map *)
 
 (* The value handed on to [f], which may fail in turn; an error stays as it
  * is.
@@ -54,14 +58,18 @@ Definition bind := fun {A : Type} {B : Type} {E : Type} (r : Result A E) (f : A 
   | Result.Error e => Result.Error e
   end.
 
+Module unwrap. (* unwrap *)
+
 (* The value held, or [d] when there is an error. *)
-(* unwrap_or *)
+(* unwrap.or *)
 (* [forall {A : Type} {E : Type}, A -> Result A E -> A] *)
-Definition unwrap_or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
+Definition or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
   match r with
   | Result.Ok a    => a
   | Result.Error _ => d
   end.
+
+End unwrap. (* unwrap *)
 
 Module test. (* test *)
 
@@ -195,17 +203,17 @@ Module error. (* mapping.error *)
 
 (* mapping.error.identity *)
 Theorem identity
-  : forall {A : Type} {E : Type} (r : Result A E), map_error (fun (e : E) . e) r = r.
+  : forall {A : Type} {E : Type} (r : Result A E), map.error (fun (e : E) . e) r = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; simpl map_error in |- *; quod idem est.
+  match &r with | a | e end; simpl map.error in |- *; quod idem est.
 Qed.
 
 (* mapping.error.composition *)
 Theorem composition
   : forall {A : Type} {E : Type} {F : Type} {G : Type} (f : E -> F) (g : F -> G)
       (r : Result A E),
-      map_error g (map_error f r) = map_error (fun (e : E) . g (f e)) r.
+      map.error g (map.error f r) = map.error (fun (e : E) . g (f e)) r.
 Proof.
   intros A E F G f g r.
   match &r with | a | e end; simpl in |- *; quod idem est.
@@ -255,27 +263,31 @@ Qed.
 
 End binding. (* binding *)
 
-Module defaulting. (* defaulting *)
+Module unwrapping. (* unwrapping *)
 
-(* defaulting.retraction *)
+Module or. (* unwrapping.or *)
+
+(* unwrapping.or.retraction *)
 Theorem retraction
-  : forall {A : Type} {E : Type} (d : A) (a : A), unwrap_or d (@Result.Ok A E a) = a.
+  : forall {A : Type} {E : Type} (d : A) (a : A), unwrap.or d (@Result.Ok A E a) = a.
 Proof.
   intros A E d a.
-  simpl unwrap_or in |- *.
+  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
-(* defaulting.fallback *)
+(* unwrapping.or.fallback *)
 Theorem fallback
-  : forall {A : Type} {E : Type} (d : A) (e : E), unwrap_or d (@Result.Error A E e) = d.
+  : forall {A : Type} {E : Type} (d : A) (e : E), unwrap.or d (@Result.Error A E e) = d.
 Proof.
   intros A E d e.
-  simpl unwrap_or in |- *.
+  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
-End defaulting. (* defaulting *)
+End or. (* unwrapping.or *)
+
+End unwrapping. (* unwrapping *)
 
 Module classification. (* classification *)
 

@@ -164,7 +164,7 @@ End Closure. (* Closure *)
  * instances below are built from.
  *)
 
-Instance Closure_partial_order
+Instance Closure_Reflexive_partial_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R},
       Order.Partial (Closure.Reflexive R) :=
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} .
@@ -176,10 +176,10 @@ Instance Closure_partial_order
       ; Order.Partial.antisymmetry :=
           {| Antisymmetric.antisymmetry := Closure.Reflexive.antisymmetry |} |}).
 
-Instance Closure_total_order
+Instance Closure_Reflexive_total_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R},
       Order.Total (Closure.Reflexive R) :=
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} .
-    ({| Order.Total.partial := Closure_partial_order
+    ({| Order.Total.partial := Closure_Reflexive_partial_order
       ; Order.Total.totality :=
           {| Total.totality := Closure.Reflexive.totality |} |}).

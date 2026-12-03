@@ -81,7 +81,7 @@ Definition coding_structure_all_computes_queue_convert_into_list
 
 Definition coding_structure_all_delivers_queue_popping_conversion
   : forall (A : Type) (q : Queue A),
-      Option.map (Product.map_second Queue.convert.into.list) (Queue.pop q)
+      Option.map (Product.map.second Queue.convert.into.list) (Queue.pop q)
       = List.pop (Queue.convert.into.list q)
   := @Queue.popping.conversion.
 

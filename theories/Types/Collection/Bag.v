@@ -73,7 +73,7 @@ Definition insert
 Definition remove
   := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (a : K) (x : Sorted cmp) .
-  Map.Sorted.insert a (Nat0.saturating_sub (count a x) (Nat0.Positive Nat.One)) x.
+  Map.Sorted.insert a (Nat0.sub.saturating (count a x) (Nat0.Positive Nat.One)) x.
 
 (* The number of elements, each counted as often as it occurs. *)
 (* Bag.Sorted.size *)
@@ -117,19 +117,7 @@ Definition supremum
 Definition difference := fun {K : Type} {cmp : K -> K -> Comparison}
                           (x : Sorted cmp) (y : Sorted cmp) .
   Map.Sorted.Annotated.scale
-    (fun (c : Nat0) (n : Nat0) . Nat0.saturating_sub n c) (fun (k : K) . count k y) x.
-
-(* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
- * away.
- *)
-(* Bag.Sorted.includes *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Bool]
- *)
-Definition includes
-  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
-      (x : Sorted cmp) (y : Sorted cmp) .
-  Map.Sorted.Annotated.coincides Nat0.Zero (difference x y) (empty cmp).
+    (fun (c : Nat0) (n : Nat0) . Nat0.sub.saturating n c) (fun (k : K) . count k y) x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
 (* Bag.Sorted.Included *)
@@ -144,11 +132,27 @@ Definition Included := fun {K : Type} {cmp : K -> K -> Comparison} (x : Sorted c
 Definition Contains := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
   ~ (count a x = Nat0.Zero).
 
+Module test. (* Bag.Sorted.test *)
+
 (* Whether [a] occurs in [x] at least once. *)
-(* Bag.Sorted.contains *)
+(* Bag.Sorted.test.member *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison}, K -> Sorted cmp -> Bool] *)
-Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
+Definition member := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
   Support.test Nat0.Zero (count a x).
+
+(* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
+ * away.
+ *)
+(* Bag.Sorted.test.included *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Bool]
+ *)
+Definition included
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) .
+  Map.Sorted.Annotated.test.coincident Nat0.Zero (difference x y) (empty cmp).
+
+End test. (* Bag.Sorted.test *)
 
 (* Each element of [x] once. *)
 (* Bag.Sorted.distinct *)
@@ -271,7 +275,7 @@ Proof.
   - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
     leibniz &d in |- *.
     simpl Support.iverson in |- *.
-    leibniz (Nat0.increment.specification (count &u &x)) in |- *.
+    leibniz (Nat0.incrementation.specification (count &u &x)) in |- *.
     leibniz (Nat0.addition.commutativity (Nat0.Positive Nat.One) (count &u &x)) in |- *.
     quod idem est.
   - simpl Support.iverson in |- *.
@@ -307,17 +311,17 @@ Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (a : K) (x : Sorted cmp) (u : K),
       count u (remove a x)
-      = Nat0.saturating_sub (count u x)
+      = Nat0.sub.saturating (count u x)
           (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to cmp a u)).
 Proof.
   intros K cmp lt C a x u.
   let proof e
     : count &u (remove &a &x)
       = Support.iverson (count &u &x)
-          (Nat0.saturating_sub (count &a &x) (Nat0.Positive Nat.One))
+          (Nat0.sub.saturating (count &a &x) (Nat0.Positive Nat.One))
           (Ordered.equal_to &cmp &a &u)
     := Map.Sorted.Annotated.annotation.insertion Nat0.Zero &a
-         (Nat0.saturating_sub (count &a &x) (Nat0.Positive Nat.One)) &u &x.
+         (Nat0.sub.saturating (count &a &x) (Nat0.Positive Nat.One)) &u &x.
   leibniz &e in |- *.
   match (Ordered.equal_to &cmp &a &u) with | | end |- c.
   - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
@@ -358,7 +362,7 @@ Theorem specification
       count u (union x y) = count u x + count u y.
 Proof.
   intros K cmp lt C x y u.
-  ipso (@Map.Sorted.Annotated.add.specification &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &x &y &u).
+  ipso (@Map.Sorted.Annotated.addition.specification &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &x &y &u).
 Qed.
 
 (* Bag.Sorted.union.congruence *)
@@ -371,7 +375,7 @@ Theorem congruence
 Proof.
   intros K cmp lt C x x' y y' hx hy.
   ipso
-    (@Map.Sorted.Annotated.add.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _
+    (@Map.Sorted.Annotated.addition.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _
       &x &x' &y &y' &hx &hy).
 Qed.
 
@@ -456,7 +460,9 @@ Theorem specification
       count u (supremum x y) = Nat0.max (count u x) (count u y).
 Proof.
   intros K cmp lt C x y u.
-  ipso (@Map.Sorted.Annotated.add.specification &K &cmp &lt &C Nat0 Nat0.max Nat0.Zero _ &x &y &u).
+  ipso
+    (@Map.Sorted.Annotated.addition.specification
+      &K &cmp &lt &C Nat0 Nat0.max Nat0.Zero _ &x &y &u).
 Qed.
 
 (* Bag.Sorted.supremum.congruence *)
@@ -513,10 +519,12 @@ Proof.
       (Ordered.maximum.universality (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
 Qed.
 
-Module distributivity. (* Bag.Sorted.supremum.distributivity *)
+Module left. (* Bag.Sorted.supremum.left *)
+
+Module distributivity. (* Bag.Sorted.supremum.left.distributivity *)
 
 (* Count by count, this is [min] distributing over [max] in [Nat0]. *)
-(* Bag.Sorted.supremum.distributivity.intersection *)
+(* Bag.Sorted.supremum.left.distributivity.intersection *)
 Local Lemma intersection
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (x : Sorted cmp) (y : Sorted cmp) (z : Sorted cmp),
@@ -535,7 +543,7 @@ Proof.
       (intersection.specification &x &z &u)
       in |- *.
     let proof d :=
-      Lattice.Distributive.meeting.distributivity.over.joining
+      Lattice.Distributive.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
     simpl Lattice.Equivalent in &d.
     match &d with | forth _ end.
@@ -549,14 +557,16 @@ Proof.
       (intersection.specification &x &z &u)
       in |- *.
     let proof d :=
-      Lattice.Distributive.meeting.distributivity.over.joining
+      Lattice.Distributive.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
     simpl Lattice.Equivalent in &d.
     match &d with | _ back end.
     ipso &back.
 Qed.
 
-End distributivity. (* Bag.Sorted.supremum.distributivity *)
+End distributivity. (* Bag.Sorted.supremum.left.distributivity *)
+
+End left. (* Bag.Sorted.supremum.left *)
 
 End supremum. (* Bag.Sorted.supremum *)
 
@@ -566,11 +576,11 @@ Module difference. (* Bag.Sorted.difference *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (x : Sorted cmp) (y : Sorted cmp) (u : K),
-      count u (difference x y) = Nat0.saturating_sub (count u x) (count u y).
+      count u (difference x y) = Nat0.sub.saturating (count u x) (count u y).
 Proof.
   intros K cmp lt C x y u.
   ipso
-    (scaling (fun (c : Nat0) (n : Nat0) . Nat0.saturating_sub n c) (fun (k : &K) . count k &y)
+    (scaling (fun (c : Nat0) (n : Nat0) . Nat0.sub.saturating n c) (fun (k : &K) . count k &y)
       &u &x (fun (c : Nat0) . Identity.reflexivity Nat0.Zero)).
 Qed.
 
@@ -605,13 +615,13 @@ Module inclusion. (* Bag.Sorted.inclusion *)
 Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (x : Sorted cmp) (y : Sorted cmp),
-      includes x y = true <-> (forall (a : K), count a x <= count a y).
+      test.included x y = true <-> (forall (a : K), count a x <= count a y).
 Proof.
   intros K cmp lt C x y.
   let proof r
-    : includes &x &y = true
+    : test.included &x &y = true
       <-> Map.Sorted.Annotated.Coincident Nat0.Zero (difference &x &y) (empty &cmp)
-    := Map.Sorted.Annotated.coincides.reflection Nat0.Zero (difference &x &y) (empty &cmp).
+    := Map.Sorted.Annotated.coincidence.reflection Nat0.Zero (difference &x &y) (empty &cmp).
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
@@ -664,7 +674,7 @@ Proof.
   simpl Included in |- *.
   intro a.
   leibniz (emptiness.specification &cmp &a) in |- *.
-  ipso (Nat0.order.minimum (count &a &x)).
+  ipso (Nat0.order.bottom (count &a &x)).
 Qed.
 
 End inclusion. (* Bag.Sorted.inclusion *)
@@ -674,21 +684,21 @@ Module membership. (* Bag.Sorted.membership *)
 (* Bag.Sorted.membership.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp),
-      contains a x = true <-> ~ (count a x = Nat0.Zero).
+      test.member a x = true <-> ~ (count a x = Nat0.Zero).
 Proof.
   intros K cmp a x.
-  ipso (Support.test.reflection Nat0.Zero (count &a &x)).
+  ipso (Support.testing.reflection Nat0.Zero (count &a &x)).
 Qed.
 
 (* Bag.Sorted.membership.reflection *)
 Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp),
-      Assert (contains a x) <-> Contains a x.
+      Assert (test.member a x) <-> Contains a x.
 Proof.
   intros K cmp a x.
   ipso
     (Biconditional.transitivity
-      (Assert.specification (contains &a &x)) (membership.specification &a &x)).
+      (Assert.specification (test.member &a &x)) (membership.specification &a &x)).
 Qed.
 
 End membership. (* Bag.Sorted.membership *)
@@ -699,11 +709,11 @@ Module distinct. (* Bag.Sorted.distinct *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) (u : K),
       count u (distinct x)
-      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (contains u x).
+      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (test.member u x).
 Proof.
   intros K cmp x u.
   ipso
-    (Map.Sorted.Annotated.map.specification Nat0.Zero Nat0.Zero
+    (Map.Sorted.Annotated.mapping.specification Nat0.Zero Nat0.Zero
       (fun (n : Nat0) .
         Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
       &u &x (Identity.reflexivity Nat0.Zero)).
@@ -717,7 +727,7 @@ Theorem congruence
 Proof.
   intros K cmp x x' h.
   ipso
-    (Map.Sorted.Annotated.map.congruence Nat0.Zero Nat0.Zero
+    (Map.Sorted.Annotated.mapping.congruence Nat0.Zero Nat0.Zero
       (fun (n : Nat0) .
         Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
       &x &x' (Identity.reflexivity Nat0.Zero) &h).
@@ -821,7 +831,7 @@ Proof.
     := @Map.Sorted.Annotated.sum.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ _ _ &k.
   leibniz &s, (size.additivity (singleton &cmp &a) &x) in |- *.
   let proof o : size (singleton &cmp &a) = Nat0.Positive Nat.One := Identity.reflexivity _.
-  leibniz &o, (Nat0.increment.specification (size &x)) in |- *.
+  leibniz &o, (Nat0.incrementation.specification (size &x)) in |- *.
   quod idem est.
 Qed.
 
@@ -973,7 +983,7 @@ End Bag. (* Bag *)
         (@Bag.Sorted.supremum K cmp lt C) (Bag.Sorted.empty cmp) :=
   fun (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt) .
     ({| Lattice.Bounded.Below.lattice := Bag_Sorted_intersection_supremum_lattice
-      ; Lattice.Bounded.Below.minimum := Bag.Sorted.inclusion.bottom |}).
+      ; Lattice.Bounded.Below.bottom := Bag.Sorted.inclusion.bottom |}).
 
 #[export] Instance Bag_Sorted_intersection_supremum_distributive_lattice
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt},
@@ -982,4 +992,4 @@ End Bag. (* Bag *)
   fun (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt) .
     ({| Lattice.Distributive.lattice := Bag_Sorted_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
-          @Bag.Sorted.supremum.distributivity.intersection K cmp lt C |}).
+          @Bag.Sorted.supremum.left.distributivity.intersection K cmp lt C |}).

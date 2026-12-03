@@ -22,9 +22,9 @@ Definition test := fun {A : Type} {C : Comparable A}
                      (zero : A) (x : A) .
   Bool.negate (Comparable.equal_to x zero).
 
-Module test. (* test *)
+Module testing. (* testing *)
 
-(* test.reflection *)
+(* testing.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = true <-> ~ (x = zero).
@@ -46,7 +46,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* test.refutation *)
+(* testing.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = false <-> x = zero.
@@ -72,7 +72,7 @@ Qed.
  * The sum keeps a value in the support by [conicality], the product by
  * [integrality].
  *)
-(* test.homomorphism *)
+(* testing.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
@@ -89,77 +89,77 @@ Proof.
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
-          let proof nx := modus aequans (test.reflection &zero &x), &cx.
+          let proof nx := modus aequans (testing.reflection &zero &x), &cx.
           ex (&nx &hx) quodlibet.
         }
-        ipso (modus aequans (test.reflection &zero (&add &x &y)), &n).
+        ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
       * lemma n : ~ (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
-          let proof nx := modus aequans (test.reflection &zero &x), &cx.
+          let proof nx := modus aequans (testing.reflection &zero &x), &cx.
           ex (&nx &hx) quodlibet.
         }
-        ipso (modus aequans (test.reflection &zero (&add &x &y)), &n).
+        ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
       * lemma n : ~ (&add &x &y = &zero).
         {
           intro e.
           match (Semi.Ring.Conical.conicality &x &y &e) with | _ hy end.
-          let proof ny := modus aequans (test.reflection &zero &y), &cy.
+          let proof ny := modus aequans (testing.reflection &zero &y), &cy.
           ex (&ny &hy) quodlibet.
         }
-        ipso (modus aequans (test.reflection &zero (&add &x &y)), &n).
-      * let proof zx := modus aequans (test.refutation &zero &x), &cx.
-        let proof zy := modus aequans (test.refutation &zero &y), &cy.
+        ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
+      * let proof zx := modus aequans (testing.refutation &zero &x), &cx.
+        let proof zy := modus aequans (testing.refutation &zero &y), &cy.
         lemma z : &add &x &y = &zero.
         {
           leibniz &zx, &zy in |- *.
           match (Monoid.identity (op := &add) &zero) with | l _ end.
           ipso &l.
         }
-        ipso (modus aequans (test.refutation &zero (&add &x &y)), &z).
-    + ipso (modus aequans (test.refutation &zero &zero), (Identity.reflexivity &zero)).
+        ipso (modus aequans (testing.refutation &zero (&add &x &y)), &z).
+    + ipso (modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero)).
   - divide et impera.
     + intros x y.
       match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
       * lemma n : ~ (&mul &x &y = &zero).
         {
           intro e.
-          let proof nx := modus aequans (test.reflection &zero &x), &cx.
-          let proof ny := modus aequans (test.reflection &zero &y), &cy.
+          let proof nx := modus aequans (testing.reflection &zero &x), &cx.
+          let proof ny := modus aequans (testing.reflection &zero &y), &cy.
           match (Semi.Ring.Integral.integrality &x &y &e) with | hx | hy end.
           - ex (&nx &hx) quodlibet.
           - ex (&ny &hy) quodlibet.
         }
-        ipso (modus aequans (test.reflection &zero (&mul &x &y)), &n).
-      * let proof zy := modus aequans (test.refutation &zero &y), &cy.
+        ipso (modus aequans (testing.reflection &zero (&mul &x &y)), &n).
+      * let proof zy := modus aequans (testing.refutation &zero &y), &cy.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zy in |- *.
           match (Semi.Ring.annihilation &x) with | _ r end.
           ipso &r.
         }
-        ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
-      * let proof zx := modus aequans (test.refutation &zero &x), &cx.
+        ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
+      * let proof zx := modus aequans (testing.refutation &zero &x), &cx.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
           match (Semi.Ring.annihilation &y) with | l _ end.
           ipso &l.
         }
-        ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
-      * let proof zx := modus aequans (test.refutation &zero &x), &cx.
+        ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
+      * let proof zx := modus aequans (testing.refutation &zero &x), &cx.
         lemma z : &mul &x &y = &zero.
         {
           leibniz &zx in |- *.
           match (Semi.Ring.annihilation &y) with | l _ end.
           ipso &l.
         }
-        ipso (modus aequans (test.refutation &zero (&mul &x &y)), &z).
-    + ipso (modus aequans (test.reflection &zero &one), &h).
+        ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
+    + ipso (modus aequans (testing.reflection &zero &one), &h).
 Qed.
 
-End test. (* test *)
+End testing. (* testing *)
 
 (* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a
  * semiring.
@@ -202,7 +202,7 @@ Proof.
   intros A add zero mul one S C x.
   simpl indicator in |- *.
   match (test &zero &x) with | | end |- c.
-  - let proof nx := modus aequans (test.reflection &zero &x), &c.
+  - let proof nx := modus aequans (testing.reflection &zero &x), &c.
     simpl iverson in |- *.
     divide et impera.
     + intro e.
@@ -213,7 +213,7 @@ Proof.
       ipso &r.
     + intro e.
       ex (&nx &e) quodlibet.
-  - let proof zx := modus aequans (test.refutation &zero &x), &c.
+  - let proof zx := modus aequans (testing.refutation &zero &x), &c.
     simpl iverson in |- *.
     divide et impera.
     + intro e.
@@ -246,7 +246,7 @@ Proof.
     + simpl indicator in |- *.
       match (test &zero &one) with | | end |- d.
       * ipso (Identity.reflexivity &one).
-      * let proof z := modus aequans (test.refutation &zero &one), &d.
+      * let proof z := modus aequans (testing.refutation &zero &one), &d.
         ipso &z.
     + match (Monoid.identity (op := &mul) &one) with | l _ end.
       ipso &l.
@@ -259,7 +259,7 @@ Proof.
     leibniz &i in |- *.
     divide et impera.
     + simpl indicator in |- *.
-      let proof t := modus aequans (test.refutation &zero &zero), (Identity.reflexivity &zero).
+      let proof t := modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero).
       leibniz &t in |- *.
       ipso (Identity.reflexivity &zero).
     + match (Semi.Ring.annihilation &zero) with | l _ end.

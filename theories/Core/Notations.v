@@ -171,8 +171,8 @@ Delimit Scope jw_ascii_scope with ac.
 (* [Ascii.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%a].
  *)
-Declare Scope jw_ascii_str_scope.
-Delimit Scope jw_ascii_str_scope with a.
+Declare Scope jw_ascii_string_scope.
+Delimit Scope jw_ascii_string_scope with a.
 
 (* [Utf8] characters, delimited but not opened: ["A"%utf8c]. *)
 Declare Scope jw_utf8_scope.
@@ -181,8 +181,8 @@ Delimit Scope jw_utf8_scope with utf8c.
 (* [Utf8.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%utf8].
  *)
-Declare Scope jw_utf8_str_scope.
-Delimit Scope jw_utf8_str_scope with utf8.
+Declare Scope jw_utf8_string_scope.
+Delimit Scope jw_utf8_string_scope with utf8.
 
 (* One scope per numeral type, delimited but not opened, so that [+] and [*]
   name that type's operations only under its delimiter: [(m + n)%n],

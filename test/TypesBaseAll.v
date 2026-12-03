@@ -32,18 +32,18 @@ Definition types_base_all_delivers_bool_and_or_distributive_lattice
   : Lattice.Distributive Bool.LessThanOrEqualTo Bool.and Bool.or
   := _.
 
-Definition types_base_all_delivers_bool_lattice_meeting_annihilation
+Definition types_base_all_delivers_bool_lattice_meeting_right_annihilation
   : forall (a : Bool), Lattice.Equivalent (Bool.and a false) false
-  := Lattice.Bounded.Below.meeting.annihilation.
+  := Lattice.Bounded.Below.meeting.right.annihilation.
 
-Definition types_base_all_delivers_bool_lattice_joining_annihilation
+Definition types_base_all_delivers_bool_lattice_joining_right_annihilation
   : forall (a : Bool), Lattice.Equivalent (Bool.or a true) true
-  := Lattice.Bounded.Above.joining.annihilation.
+  := Lattice.Bounded.Above.joining.right.annihilation.
 
 Definition types_base_all_delivers_bool_lattice_distributivity
   : forall (a : Bool) (b : Bool) (c : Bool),
       Lattice.Equivalent (Bool.and a (Bool.or b c)) (Bool.or (Bool.and a b) (Bool.and a c))
-  := Lattice.Distributive.meeting.distributivity.over.joining.
+  := Lattice.Distributive.meeting.left.distributivity.over.joining.
 
 Definition types_base_all_delivers_bool_conjunction_idempotence
   : forall (b : Bool), Bool.and b b = b
@@ -142,13 +142,13 @@ Definition types_base_all_delivers_kleene3_min_max_bounded_lattice
       Kleene3.false Kleene3.true
   := _.
 
-Definition types_base_all_delivers_kleene3_lattice_meeting_identity
+Definition types_base_all_delivers_kleene3_lattice_meeting_right_identity
   : forall (v : Kleene3), Lattice.Equivalent (Kleene3.min v Kleene3.true) v
-  := Lattice.Bounded.Above.meeting.identity.
+  := Lattice.Bounded.Above.meeting.right.identity.
 
-Definition types_base_all_delivers_kleene3_lattice_joining_identity
+Definition types_base_all_delivers_kleene3_lattice_joining_right_identity
   : forall (v : Kleene3), Lattice.Equivalent (Kleene3.max v Kleene3.false) v
-  := Lattice.Bounded.Below.joining.identity.
+  := Lattice.Bounded.Below.joining.right.identity.
 
 Definition types_base_all_delivers_kleene3_conjunction_minimum
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3 = Kleene3.min v1 v2
@@ -160,7 +160,7 @@ Definition types_base_all_delivers_kleene3_disjunction_maximum
 
 Definition types_base_all_delivers_kleene3_kleene_condition
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && ! v1 <= v2 || ! v2)%k3
-  := Kleene3.negation.kleene.
+  := Kleene3.negation.Kleene.
 
 Definition types_base_all_delivers_kleene3_information_bottom
   : forall (v : Kleene3), (Kleene3.unknown [= v)%k3

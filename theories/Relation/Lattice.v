@@ -445,14 +445,16 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
   (bottom : A) : Prop :=
   { lattice
     :: Lattice le meet join
-  ; minimum
+  ; bottom
     : forall (a : A), le bottom a }.
 
 Abbreviation Below := T.
 
 Module meeting. (* Bounded.Below.meeting *)
 
-(* Bounded.Below.meeting.annihilation *)
+Module right. (* Bounded.Below.meeting.right *)
+
+(* Bounded.Below.meeting.right.annihilation *)
 Theorem annihilation
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {bottom : A} {B : Below le meet join bottom} (a : A),
@@ -464,14 +466,18 @@ Proof.
   - ipso (Lattice.meeting.right.intensivity &a &bottom).
   - ipso
       (Lattice.meeting.universality &a &bottom &bottom
-        (Lattice.Bounded.Below.minimum &a) (Reflexive.reflexivity &bottom)).
+        (Lattice.Bounded.Below.bottom &a) (Reflexive.reflexivity &bottom)).
 Qed.
+
+End right. (* Bounded.Below.meeting.right *)
 
 End meeting. (* Bounded.Below.meeting *)
 
 Module joining. (* Bounded.Below.joining *)
 
-(* Bounded.Below.joining.identity *)
+Module right. (* Bounded.Below.joining.right *)
+
+(* Bounded.Below.joining.right.identity *)
 Theorem identity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {bottom : A} {B : Below le meet join bottom} (a : A),
@@ -482,9 +488,11 @@ Proof.
   divide et impera.
   - ipso
       (Lattice.joining.universality &a &bottom &a
-        (Reflexive.reflexivity &a) (Lattice.Bounded.Below.minimum &a)).
+        (Reflexive.reflexivity &a) (Lattice.Bounded.Below.bottom &a)).
   - ipso (Lattice.joining.left.extensivity &a &bottom).
 Qed.
+
+End right. (* Bounded.Below.joining.right *)
 
 End joining. (* Bounded.Below.joining *)
 
@@ -499,14 +507,16 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
   (top : A) : Prop :=
   { lattice
     :: Lattice le meet join
-  ; maximum
+  ; top
     : forall (a : A), le a top }.
 
 Abbreviation Above := T.
 
 Module meeting. (* Bounded.Above.meeting *)
 
-(* Bounded.Above.meeting.identity *)
+Module right. (* Bounded.Above.meeting.right *)
+
+(* Bounded.Above.meeting.right.identity *)
 Theorem identity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {top : A} {B : Above le meet join top} (a : A),
@@ -518,14 +528,18 @@ Proof.
   - ipso (Lattice.meeting.left.intensivity &a &top).
   - ipso
       (Lattice.meeting.universality &a &top &a
-        (Reflexive.reflexivity &a) (Lattice.Bounded.Above.maximum &a)).
+        (Reflexive.reflexivity &a) (Lattice.Bounded.Above.top &a)).
 Qed.
+
+End right. (* Bounded.Above.meeting.right *)
 
 End meeting. (* Bounded.Above.meeting *)
 
 Module joining. (* Bounded.Above.joining *)
 
-(* Bounded.Above.joining.annihilation *)
+Module right. (* Bounded.Above.joining.right *)
+
+(* Bounded.Above.joining.right.annihilation *)
 Theorem annihilation
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {top : A} {B : Above le meet join top} (a : A),
@@ -536,9 +550,11 @@ Proof.
   divide et impera.
   - ipso
       (Lattice.joining.universality &a &top &top
-        (Lattice.Bounded.Above.maximum &a) (Reflexive.reflexivity &top)).
+        (Lattice.Bounded.Above.top &a) (Reflexive.reflexivity &top)).
   - ipso (Lattice.joining.right.extensivity &a &top).
 Qed.
+
+End right. (* Bounded.Above.joining.right *)
 
 End joining. (* Bounded.Above.joining *)
 
@@ -574,11 +590,13 @@ Abbreviation Distributive := T.
 
 Module meeting. (* Distributive.meeting *)
 
-Module distributivity. (* Distributive.meeting.distributivity *)
+Module left. (* Distributive.meeting.left *)
 
-Module over. (* Distributive.meeting.distributivity.over *)
+Module distributivity. (* Distributive.meeting.left.distributivity *)
 
-(* Distributive.meeting.distributivity.over.joining *)
+Module over. (* Distributive.meeting.left.distributivity.over *)
+
+(* Distributive.meeting.left.distributivity.over.joining *)
 Theorem joining
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {D : Distributive le meet join} (a : A) (b : A) (c : A),
@@ -588,22 +606,26 @@ Proof.
   ipso (Lattice.Distributive.distributivity &a &b &c).
 Qed.
 
-End over. (* Distributive.meeting.distributivity.over *)
+End over. (* Distributive.meeting.left.distributivity.over *)
 
-End distributivity. (* Distributive.meeting.distributivity *)
+End distributivity. (* Distributive.meeting.left.distributivity *)
+
+End left. (* Distributive.meeting.left *)
 
 End meeting. (* Distributive.meeting *)
 
 Module joining. (* Distributive.joining *)
 
-Module distributivity. (* Distributive.joining.distributivity *)
+Module left. (* Distributive.joining.left *)
 
-Module over. (* Distributive.joining.distributivity.over *)
+Module distributivity. (* Distributive.joining.left.distributivity *)
+
+Module over. (* Distributive.joining.left.distributivity.over *)
 
 (* [join a (meet b c)] is below the right side in every lattice. The way back
  * distributes [meet (join a b)] over [join a c], then [meet c] over [join a b].
  *)
-(* Distributive.joining.distributivity.over.meeting *)
+(* Distributive.joining.left.distributivity.over.meeting *)
 Theorem meeting
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {D : Distributive le meet join} (a : A) (b : A) (c : A),
@@ -619,10 +641,10 @@ Proof.
         (Lattice.meeting.monotonicity &b (&join &a &b) &c (&join &a &c)
           (Lattice.joining.right.extensivity &a &b) (Lattice.joining.right.extensivity &a &c))).
   - let proof outer :=
-      Lattice.Distributive.meeting.distributivity.over.joining (&join &a &b) &a &c.
+      Lattice.Distributive.meeting.left.distributivity.over.joining (&join &a &b) &a &c.
     simpl Equivalent in &outer.
     match &outer with | outer_below _ end.
-    let proof inner := Lattice.Distributive.meeting.distributivity.over.joining &c &a &b.
+    let proof inner := Lattice.Distributive.meeting.left.distributivity.over.joining &c &a &b.
     simpl Equivalent in &inner.
     match &inner with | inner_below _ end.
     let proof term_a : &meet (&join &a &b) &a [= &join &a (&meet &b &c) :=
@@ -652,9 +674,11 @@ Proof.
           (&join &a (&meet &b &c)) &term_a &term_c)).
 Qed.
 
-End over. (* Distributive.joining.distributivity.over *)
+End over. (* Distributive.joining.left.distributivity.over *)
 
-End distributivity. (* Distributive.joining.distributivity *)
+End distributivity. (* Distributive.joining.left.distributivity *)
+
+End left. (* Distributive.joining.left *)
 
 End joining. (* Distributive.joining *)
 

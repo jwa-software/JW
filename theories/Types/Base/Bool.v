@@ -628,12 +628,12 @@ Instance Bool_or_and_idempotent_semiring
   : Lattice.Bounded Bool.LessThanOrEqualTo Bool.and Bool.or false true :=
   {| Lattice.Bounded.below :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
-      ; Lattice.Bounded.Below.minimum :=
+      ; Lattice.Bounded.Below.bottom :=
           fun (b : Bool) (h : false = true) .
             Falsum.elimination (b = true) (Bool.distinctness.backward h) |}
   ; Lattice.Bounded.above :=
       {| Lattice.Bounded.Above.lattice := Bool_and_or_lattice
-      ; Lattice.Bounded.Above.maximum :=
+      ; Lattice.Bounded.Above.top :=
           fun (b : Bool) (_ : b = true) . Identity.reflexivity true |} |}.
 
 #[export] Instance Bool_and_or_distributive_lattice

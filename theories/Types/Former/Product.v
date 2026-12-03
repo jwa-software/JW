@@ -66,36 +66,40 @@ Definition swap := fun {A : Type} {B : Type} (p : Product A B) .
   | (a, b) => (b, a)
   end.
 
-(* map_first *)
+Module map. (* map *)
+
+(* map.first *)
 (* [forall {A : Type} {B : Type} {C : Type},
  *    (A -> C) -> Product A B -> Product C B]
  *)
-Definition map_first := fun {A : Type} {B : Type} {C : Type}
-                          (f : A -> C) (p : Product A B) .
+Definition first := fun {A : Type} {B : Type} {C : Type}
+                      (f : A -> C) (p : Product A B) .
   match p return Product C B with
   | (a, b) => (f a, b)
   end.
 
-(* map_second *)
+(* map.second *)
 (* [forall {A : Type} {B : Type} {C : Type},
  *    (B -> C) -> Product A B -> Product A C]
  *)
-Definition map_second := fun {A : Type} {B : Type} {C : Type}
-                          (f : B -> C) (p : Product A B) .
+Definition second := fun {A : Type} {B : Type} {C : Type}
+                      (f : B -> C) (p : Product A B) .
   match p return Product A C with
   | (a, b) => (a, f b)
   end.
 
-(* bimap *)
+(* map.both *)
 (* [forall {A : Type} {B : Type} {C : Type} {D : Type},
  *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
  *)
-Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
-                      (f : A -> C) (g : B -> D)
-                      (p : Product A B) .
+Definition both := fun {A : Type} {B : Type} {C : Type} {D : Type}
+                    (f : A -> C) (g : B -> D)
+                    (p : Product A B) .
   match p return Product C D with
   | (a, b) => (f a, g b)
   end.
+
+End map. (* map *)
 
 (* curry *)
 (* [forall {A : Type} {B : Type} {C : Type}, (Product A B -> C) -> A -> B -> C] *)
@@ -111,13 +115,13 @@ Definition uncurry := fun {A : Type} {B : Type} {C : Type}
   | (a, b) => f a b
   end.
 
-(* direct_product *)
+(* direct *)
 (* [forall {A : Type} {B : Type},
  *    (A -> A -> A) -> (B -> B -> B) -> Product A B -> Product A B -> Product A B]
  *)
-Definition direct_product := fun {A : Type} {B : Type}
-                              (f1 : A -> A -> A) (f2 : B -> B -> B)
-                              (p1 : Product A B) (p2 : Product A B) .
+Definition direct := fun {A : Type} {B : Type}
+                      (f1 : A -> A -> A) (f2 : B -> B -> B)
+                      (p1 : Product A B) (p2 : Product A B) .
   match p1, p2 return Product A B with
   | (a1, b1), (a2, b2) => (f1 a1 a2, f2 b1 b2)
   end.
@@ -160,9 +164,9 @@ Qed.
 
 End introduction. (* introduction *)
 
-Module swap. (* swap *)
+Module swapping. (* swapping *)
 
-(* swap.involution *)
+(* swapping.involution *)
 Theorem involution
   : forall {A : Type} {B : Type} (p : Product A B), swap (swap p) = p.
 Proof.
@@ -172,7 +176,7 @@ Proof.
   quod idem est.
 Qed.
 
-End swap. (* swap *)
+End swapping. (* swapping *)
 
 Module mapping. (* mapping *)
 
@@ -180,7 +184,7 @@ Module first. (* mapping.first *)
 
 (* mapping.first.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B), map_first (fun (a : A) . a) p = p.
+  : forall {A : Type} {B : Type} (p : Product A B), map.first (fun (a : A) . a) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -191,7 +195,7 @@ Qed.
 (* mapping.first.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : C -> D) (p : Product A B),
-      map_first g (map_first f p) = map_first (fun (a : A) . g (f a)) p.
+      map.first g (map.first f p) = map.first (fun (a : A) . g (f a)) p.
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -205,7 +209,7 @@ Module second. (* mapping.second *)
 
 (* mapping.second.identity *)
 Theorem identity
-  : forall {A : Type} {B : Type} (p : Product A B), map_second (fun (b : B) . b) p = p.
+  : forall {A : Type} {B : Type} (p : Product A B), map.second (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -216,7 +220,7 @@ Qed.
 (* mapping.second.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : B -> C) (g : C -> D) (p : Product A B),
-      map_second g (map_second f p) = map_second (fun (b : B) . g (f b)) p.
+      map.second g (map.second f p) = map.second (fun (b : B) . g (f b)) p.
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -229,7 +233,7 @@ End second. (* mapping.second *)
 (* mapping.commutativity *)
 Theorem commutativity
   : forall {A : Type} {B : Type} {C : Type} {D : Type} (f : A -> C) (g : B -> D) (p : Product A B),
-      map_first f (map_second g p) = map_second g (map_first f p).
+      map.first f (map.second g p) = map.second g (map.first f p).
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -242,7 +246,7 @@ Module both. (* mapping.both *)
 (* mapping.both.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (p : Product A B),
-      bimap (fun (a : A) . a) (fun (b : B) . b) p = p.
+      map.both (fun (a : A) . a) (fun (b : B) . b) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -254,7 +258,7 @@ Qed.
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
-      bimap g1 g2 (bimap f1 f2 p) = bimap (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
+      map.both g1 g2 (map.both f1 f2 p) = map.both (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) p.
 Proof.
   intros A B C D E F f1 f2 g1 g2 p.
   match p with | a b end.
@@ -266,7 +270,7 @@ Qed.
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (p : Product A B),
-      bimap f g p = map_first f (map_second g p).
+      map.both f g p = map.first f (map.second g p).
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -326,8 +330,8 @@ Theorem associativity
       Semi.Group f1 ->
       Semi.Group f2 ->
       forall (p1 : Product A B) (p2 : Product A B) (p3 : Product A B),
-        direct_product f1 f2 (direct_product f1 f2 p1 p2) p3
-      = direct_product f1 f2 p1 (direct_product f1 f2 p2 p3).
+        direct f1 f2 (direct f1 f2 p1 p2) p3
+      = direct f1 f2 p1 (direct f1 f2 p2 p3).
 Proof.
   intros A B f1 f2 SA SB p1 p2 p3.
   match p1 with | a1 b1 end.
@@ -348,7 +352,7 @@ Lemma identity
       Monoid f1 eA ->
       Monoid f2 eB ->
       forall (p : Product A B),
-        direct_product f1 f2 (eA, eB) p = p.
+        direct f1 f2 (eA, eB) p = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   match p with | a b end.
@@ -371,7 +375,7 @@ Lemma identity
       Monoid f1 eA ->
       Monoid f2 eB ->
       forall (p : Product A B),
-      direct_product f1 f2 p (eA, eB) = p.
+      direct f1 f2 p (eA, eB) = p.
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   match p with | a b end.
@@ -392,8 +396,8 @@ Theorem identity
       Monoid f1 eA ->
       Monoid f2 eB ->
       forall (p : Product A B),
-        (direct_product f1 f2 (eA, eB) p = p)
-      /\ (direct_product f1 f2 p (eA, eB) = p).
+        (direct f1 f2 (eA, eB) p = p)
+      /\ (direct f1 f2 p (eA, eB) = p).
 Proof.
   intros A B f1 eA f2 eB MA MB p.
   divide et impera.
@@ -407,7 +411,7 @@ Theorem commutativity
       Commutative f1 ->
       Commutative f2 ->
       forall (p1 : Product A B) (p2 : Product A B),
-        direct_product f1 f2 p1 p2 = direct_product f1 f2 p2 p1.
+        direct f1 f2 p1 p2 = direct f1 f2 p2 p1.
 Proof.
   intros A B f1 f2 CA CB p1 p2.
   match p1 with | a1 b1 end.
@@ -514,13 +518,13 @@ Notation "'pi_2'" := Product.second (only parsing)
   : jw_product_scope.
 
 (* [Product A] is a functor in its second component, for every [A]. [B] and
- * [C] are bound first because the type arguments of [map_second] are
+ * [C] are bound first because the type arguments of [map.second] are
  * maximally inserted, as in [Types.Former.Option].
  *)
 Instance Product_functor
   : forall (A : Type), Functor (Product A) :=
   fun (A : Type) .
-    ({| Functor.map         := fun (B : Type) (C : Type) . Product.map_second
+    ({| Functor.map         := fun (B : Type) (C : Type) . Product.map.second
       ; Functor.identity    := @Product.mapping.second.identity A
       ; Functor.composition := @Product.mapping.second.composition A |}).
 
@@ -529,7 +533,7 @@ Instance Product_semigroup
       (B : Type) (opB : B -> B -> B),
       Semi.Group opA ->
       Semi.Group opB ->
-      Semi.Group (Product.direct_product opA opB) :=
+      Semi.Group (Product.direct opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
     (B : Type) (opB : B -> B -> B)
     (SA : Semi.Group opA)
@@ -542,7 +546,7 @@ Instance Product_monoid
       (B : Type) (opB : B -> B -> B) (eB : B),
       Monoid opA eA ->
       Monoid opB eB ->
-      Monoid (Product.direct_product opA opB) (eA, eB) :=
+      Monoid (Product.direct opA opB) (eA, eB) :=
   fun (A : Type) (opA : A -> A -> A) (eA : A)
     (B : Type) (opB : B -> B -> B) (eB : B)
     (MA : Monoid opA eA)
@@ -555,7 +559,7 @@ Instance Product_commutative
       (B : Type) (opB : B -> B -> B),
       Commutative opA ->
       Commutative opB ->
-      Commutative (Product.direct_product opA opB) :=
+      Commutative (Product.direct opA opB) :=
   fun (A : Type) (opA : A -> A -> A)
     (B : Type) (opB : B -> B -> B)
     (CA : Commutative opA)

@@ -148,13 +148,13 @@ Proof.
   ipso facto.
 Qed.
 
-Module hedberg. (* hedberg *)
+Module Hedberg. (* Hedberg *)
 
 (* [forall {A : Type},
  *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
  *    forall (x : A) (y : A), x = y -> x = y]
  *)
-(* hedberg.decided *)
+(* Hedberg.decided *)
 Local Definition decided
   :=
   fun {A : Type}
@@ -165,15 +165,15 @@ Local Definition decided
     | disjoin _, r => let falsum: Falsum := (r e) in Falsum.elimination (x = y) falsum
     end.
 
-(* hedberg.constancy *)
+(* Hedberg.constancy *)
 Local Theorem constancy
   : forall {A : Type}
       (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
       (x : A) (y : A) (p : x = y) (q : x = y),
-      hedberg.decided decide x y p = hedberg.decided decide x y q.
+      Hedberg.decided decide x y p = Hedberg.decided decide x y q.
 Proof.
   intros A decide x y p q.
-  simpl hedberg.decided in |- *.
+  simpl Hedberg.decided in |- *.
   match (decide x y) with | r | n end.
   - quod idem est.
   - simpl (~ _) in n.
@@ -181,22 +181,22 @@ Proof.
     ex falso quodlibet.
 Qed.
 
-(* hedberg.retraction *)
+(* Hedberg.retraction *)
 Local Theorem retraction
   : forall {A : Type}
       (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
       (x : A) (y : A) (e : x = y),
       transitivity
-        (symmetry (hedberg.decided decide x x (reflexivity x)))
-        (hedberg.decided decide x y e)
+        (symmetry (Hedberg.decided decide x x (reflexivity x)))
+        (Hedberg.decided decide x y e)
       = e.
 Proof.
   intros A decide x y p.
   match p with end.
-  ipso (cancellation (hedberg.decided decide x x (reflexivity x))).
+  ipso (cancellation (Hedberg.decided decide x x (reflexivity x))).
 Qed.
 
-(* hedberg.uniqueness *)
+(* Hedberg.uniqueness *)
 Theorem uniqueness
   : forall {A : Type},
       (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
@@ -204,11 +204,11 @@ Theorem uniqueness
 Proof.
   intros A decide x y p q.
 
-  let proof rp := hedberg.retraction decide x y p.
-  let proof rq := hedberg.retraction decide x y q.
-  let proof c  := hedberg.constancy  decide x y p q.
+  let proof rp := Hedberg.retraction decide x y p.
+  let proof rq := Hedberg.retraction decide x y q.
+  let proof c  := Hedberg.constancy  decide x y p q.
 
-  let base := hedberg.decided decide x x (reflexivity x)
+  let base := Hedberg.decided decide x x (reflexivity x)
   in *.
 
   let proof step := congruence (fun (e : x = y) . transitivity (symmetry base) e) c.
@@ -216,7 +216,7 @@ Proof.
   ipso (transitivity rp' (transitivity step rq)).
 Qed.
 
-End hedberg. (* hedberg *)
+End Hedberg. (* Hedberg *)
 
 End Identity.
 

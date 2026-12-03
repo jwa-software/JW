@@ -135,12 +135,6 @@ End from. (* Menge.Sorted.convert.from *)
 
 End convert. (* Menge.Sorted.convert *)
 
-(* The search of [Tree.Avl.contains] on the tree inside; it needs no proof. *)
-(* Menge.Sorted.contains *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Sorted cmp -> Bool] *)
-Definition contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : Sorted cmp) .
-  Tree.Avl.contains cmp a (convert.into.avl s).
-
 (* The number of elements. *)
 (* Menge.Sorted.size *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Nat0] *)
@@ -157,6 +151,25 @@ Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) 
 Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B -> A -> B)
                     (z : B) (s : Sorted cmp) .
   List.fold.left f z (convert.into.list s).
+
+Module test. (* Menge.Sorted.test *)
+
+(* The search of [Tree.Avl.test.member] on the tree inside; it needs no proof. *)
+(* Menge.Sorted.test.member *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Sorted cmp -> Bool] *)
+Definition member := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : Sorted cmp) .
+  Tree.Avl.test.member cmp a (convert.into.avl s).
+
+(* Whether every element of [s] is in [t], asked of the elements in order;
+ * [test.included s t] reads as [test.member a s] does, the container last.
+ *)
+(* Menge.Sorted.test.included *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
+Definition included := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
+                        (t : Sorted cmp) .
+  fold (fun (b : Bool) (a : A) . Bool.and b (test.member a t)) true s.
+
+End test. (* Menge.Sorted.test *)
 
 (* The elements that pass [p], gathered into a set of their own. *)
 (* Menge.Sorted.filter *)
@@ -185,7 +198,7 @@ Definition union
 Definition intersection
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
-  filter (fun (a : A) . contains a t) s.
+  filter (fun (a : A) . test.member a t) s.
 
 (* Menge.Sorted.difference *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
@@ -194,23 +207,14 @@ Definition intersection
 Definition difference
   := fun {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) .
-  filter (fun (a : A) . Bool.negate (contains a t)) s.
-
-(* Whether every element of [s] is in [t], asked of the elements in order;
- * [includes s t] reads as [contains a s] does, the container last.
- *)
-(* Menge.Sorted.includes *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Bool] *)
-Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
-                        (t : Sorted cmp) .
-  fold (fun (b : Bool) (a : A) . Bool.and b (contains a t)) true s.
+  filter (fun (a : A) . Bool.negate (test.member a t)) s.
 
 (* Every element of [s] is in [t]. *)
 (* Menge.Sorted.Included *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Prop] *)
 Definition Included := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
                         (t : Sorted cmp) .
-  forall (a : A), contains a s = true -> contains a t = true.
+  forall (a : A), test.member a s = true -> test.member a t = true.
 
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
@@ -225,10 +229,10 @@ Definition equal_to := fun {A : Type} {cmp : A -> A -> Comparison} (tester : A -
 
 (* Menge.Sorted.emptiness *)
 Theorem emptiness
-  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A), contains a (empty cmp) = false.
+  : forall {A : Type} (cmp : A -> A -> Comparison) (a : A), test.member a (empty cmp) = false.
 Proof.
   intros A cmp a.
-  simpl contains, convert.into.avl, empty in |- *.
+  simpl test.member, convert.into.avl, empty in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
@@ -243,7 +247,7 @@ Module insertion. (* Menge.Sorted.insertion *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (b : A) (s : Sorted cmp),
-      contains b (insert a s) = true <-> b = a \/ contains b s = true.
+      test.member b (insert a s) = true <-> b = a \/ test.member b s = true.
 Proof.
   intros A cmp lt C a b s.
   match &s with | introduction t p end.
@@ -255,8 +259,8 @@ Proof.
   let proof added := Tree.Avl.insertion.membership &C &a &b &t.
   let proof before := Tree.Avl.search.specification &C &b &t &o.
   lemma shown
-    : Tree.Avl.contains &cmp &b (Tree.Avl.insert &cmp &a &t) = true
-      <-> &b = &a \/ Tree.Avl.contains &cmp &b &t = true.
+    : Tree.Avl.test.member &cmp &b (Tree.Avl.insert &cmp &a &t) = true
+      <-> &b = &a \/ Tree.Avl.test.member &cmp &b &t = true.
   {
     divide et impera.
     - intro h.
@@ -285,8 +289,8 @@ Module iteration. (* Menge.Sorted.insertion.iteration *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s0 : Sorted cmp) (k : List A),
-      contains a (List.fold.left (fun (u : Sorted cmp) (b : A) . insert b u) s0 k) = true
-      <-> contains a s0 = true \/ (k contains_member a)%list.
+      test.member a (List.fold.left (fun (u : Sorted cmp) (b : A) . insert b u) s0 k) = true
+      <-> test.member a s0 = true \/ (k contains_member a)%list.
 Proof.
   intros A cmp lt C a s0 k.
   let ins := fun (u : Sorted &cmp) (b : &A) . insert b u.
@@ -339,11 +343,11 @@ Module size. (* Menge.Sorted.insertion.size *)
 Theorem growth
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      contains a s = false -> size (insert a s) = (++ (size s))%n0.
+      test.member a s = false -> size (insert a s) = (++ (size s))%n0.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, insert, convert.into.avl in |- *.
+  simpl test.member, size, insert, convert.into.avl in |- *.
   ipso (Tree.Avl.insertion.size.growth &cmp &a &t).
 Qed.
 
@@ -351,11 +355,11 @@ Qed.
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      contains a s = true -> size (insert a s) = size s.
+      test.member a s = true -> size (insert a s) = size s.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, insert, convert.into.avl in |- *.
+  simpl test.member, size, insert, convert.into.avl in |- *.
   ipso (Tree.Avl.insertion.size.invariance &cmp &a &t).
 Qed.
 
@@ -373,7 +377,7 @@ Module removal. (* Menge.Sorted.removal *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (b : A) (s : Sorted cmp),
-      contains b (remove a s) = true <-> contains b s = true /\ ~ (b = a).
+      test.member b (remove a s) = true <-> test.member b s = true /\ ~ (b = a).
 Proof.
   intros A cmp lt C a b s.
   match &s with | introduction t p end.
@@ -385,8 +389,8 @@ Proof.
   let proof removed := Tree.Avl.removal.membership &C &a &b &t &o.
   let proof before := Tree.Avl.search.specification &C &b &t &o.
   lemma shown
-    : Tree.Avl.contains &cmp &b (Tree.Avl.remove &cmp &a &t) = true
-      <-> Tree.Avl.contains &cmp &b &t = true /\ ~ (&b = &a).
+    : Tree.Avl.test.member &cmp &b (Tree.Avl.remove &cmp &a &t) = true
+      <-> Tree.Avl.test.member &cmp &b &t = true /\ ~ (&b = &a).
   {
     divide et impera.
     - intro h.
@@ -409,11 +413,11 @@ Module size. (* Menge.Sorted.removal.size *)
 Theorem shrinkage
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      contains a s = true -> (++ (size (remove a s)))%n0 = size s.
+      test.member a s = true -> (++ (size (remove a s)))%n0 = size s.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, remove, convert.into.avl in |- *.
+  simpl test.member, size, remove, convert.into.avl in |- *.
   ipso (Tree.Avl.removal.size.shrinkage &cmp &a &t).
 Qed.
 
@@ -421,11 +425,11 @@ Qed.
 Theorem invariance
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      contains a s = false -> size (remove a s) = size s.
+      test.member a s = false -> size (remove a s) = size s.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
-  simpl contains, size, remove, convert.into.avl in |- *.
+  simpl test.member, size, remove, convert.into.avl in |- *.
   ipso (Tree.Avl.removal.size.invariance &cmp &a &t).
 Qed.
 
@@ -468,7 +472,7 @@ Qed.
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      contains a s = true <-> (convert.into.list s contains_member a)%list.
+      test.member a s = true <-> (convert.into.list s contains_member a)%list.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
@@ -517,7 +521,7 @@ Qed.
 Theorem membership
   : forall {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (l : List A),
-      contains a (convert.from.list cmp l) = true <-> (l contains_member a)%list.
+      test.member a (convert.from.list cmp l) = true <-> (l contains_member a)%list.
 Proof.
   intros A cmp lt C a l.
   let proof g := insertion.iteration.membership &a (empty &cmp) &l.
@@ -543,7 +547,7 @@ Module filtering. (* Menge.Sorted.filtering *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (p : A -> Bool) (b : A) (s : Sorted cmp),
-      contains b (filter p s) = true <-> contains b s = true /\ p b = true.
+      test.member b (filter p s) = true <-> test.member b s = true /\ p b = true.
 Proof.
   intros A cmp lt C p b s.
   let proof built := conversion.list.membership &cmp &b (List.filter &p (convert.into.list &s)).
@@ -596,11 +600,11 @@ Proof.
       leibniz &step in |- *.
       lemma grow : (size (insert &b &s0) <= ++ (size &s0))%n0.
       {
-        match (contains &b &s0) with | | end |- c.
+        match (test.member &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (size &s0))).
+              (Nat0.incrementation.order.extensivity (size &s0))).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
       }
@@ -610,8 +614,8 @@ Proof.
         : (List.length &k' + ++ (size &s0) = ++ (List.length &k') + size &s0)%n0.
       {
         leibniz
-          (Nat0.increment.specification (size &s0)),
-          (Nat0.increment.specification (List.length &k')),
+          (Nat0.incrementation.specification (size &s0)),
+          (Nat0.incrementation.specification (List.length &k')),
           <- (Nat0.addition.associativity (List.length &k') 1%n0 (size &s0)),
           (Nat0.addition.commutativity (List.length &k') 1%n0)
           in |- *.
@@ -632,14 +636,14 @@ Proof.
       match (&p &a) with | | end |- c.
       + simpl in |- *.
         leibniz
-          (Nat0.increment.specification (List.length (List.filter &p &l'))),
-          (Nat0.increment.specification (List.length &l'))
+          (Nat0.incrementation.specification (List.length (List.filter &p &l'))),
+          (Nat0.incrementation.specification (List.length &l'))
           in |- *.
         ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
       + ipso
           (Closure.Reflexive.transitivity _ _ _ &IH
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (List.length &l')))).
+              (Nat0.incrementation.order.extensivity (List.length &l')))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
   lemma z : size (empty &cmp) = 0%n0.
@@ -666,7 +670,7 @@ Module union. (* Menge.Sorted.union *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
-      contains b (union s t) = true <-> contains b s = true \/ contains b t = true.
+      test.member b (union s t) = true <-> test.member b s = true \/ test.member b t = true.
 Proof.
   intros A cmp lt C b s t.
   let proof g := insertion.iteration.membership &b &s (convert.into.list &t).
@@ -737,13 +741,13 @@ Proof.
       leibniz &step in |- *.
       lemma grow : (size &s0 <= size (insert &b &s0))%n0.
       {
-        match (contains &b &s0) with | | end |- c.
+        match (test.member &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso
             (Closure.Reflexive.inclusion _ _
-              (Nat0.increment.order.extensivity (size &s0))).
+              (Nat0.incrementation.order.extensivity (size &s0))).
       }
       ipso (Closure.Reflexive.transitivity _ _ _ &grow (&IH (insert &b &s0))).
   }
@@ -760,10 +764,10 @@ Module intersection. (* Menge.Sorted.intersection *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
-      contains b (intersection s t) = true <-> contains b s = true /\ contains b t = true.
+      test.member b (intersection s t) = true <-> test.member b s = true /\ test.member b t = true.
 Proof.
   intros A cmp lt C b s t.
-  ipso (filtering.membership (fun (a : &A) . contains a &t) &b &s).
+  ipso (filtering.membership (fun (a : &A) . test.member a &t) &b &s).
 Qed.
 
 (* Menge.Sorted.intersection.infimum *)
@@ -791,12 +795,14 @@ Proof.
     ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &c), (&ut &a &c))).
 Qed.
 
-Module distributivity. (* Menge.Sorted.intersection.distributivity *)
+Module left. (* Menge.Sorted.intersection.left *)
 
-Module over. (* Menge.Sorted.intersection.distributivity.over *)
+Module distributivity. (* Menge.Sorted.intersection.left.distributivity *)
+
+Module over. (* Menge.Sorted.intersection.left.distributivity.over *)
 
 (* Each side holds an element exactly when [s] holds it and [t] or [u] does. *)
-(* Menge.Sorted.intersection.distributivity.over.union *)
+(* Menge.Sorted.intersection.left.distributivity.over.union *)
 Local Lemma union
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) (u : Sorted cmp),
@@ -832,9 +838,11 @@ Proof.
           (conjoin &cs, (modus aequans (union.membership &a &t &u), (disjoin _, &cu)))).
 Qed.
 
-End over. (* Menge.Sorted.intersection.distributivity.over *)
+End over. (* Menge.Sorted.intersection.left.distributivity.over *)
 
-End distributivity. (* Menge.Sorted.intersection.distributivity *)
+End distributivity. (* Menge.Sorted.intersection.left.distributivity *)
+
+End left. (* Menge.Sorted.intersection.left *)
 
 Module size. (* Menge.Sorted.intersection.size *)
 
@@ -845,7 +853,7 @@ Theorem bound
       (size (intersection s t) <= size s)%n0.
 Proof.
   intros A cmp lt C s t.
-  ipso (filtering.size.bound (fun (a : &A) . contains a &t) &s).
+  ipso (filtering.size.bound (fun (a : &A) . test.member a &t) &s).
 Qed.
 
 End size. (* Menge.Sorted.intersection.size *)
@@ -858,11 +866,11 @@ Module difference. (* Menge.Sorted.difference *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (b : A) (s : Sorted cmp) (t : Sorted cmp),
-      contains b (difference s t) = true <-> contains b s = true /\ contains b t = false.
+      test.member b (difference s t) = true <-> test.member b s = true /\ test.member b t = false.
 Proof.
   intros A cmp lt C b s t.
-  let proof f := filtering.membership (fun (a : &A) . Bool.negate (contains a &t)) &b &s.
-  match (contains &b &t) with | | end |- c.
+  let proof f := filtering.membership (fun (a : &A) . Bool.negate (test.member a &t)) &b &s.
+  match (test.member &b &t) with | | end |- c.
   - divide et impera.
     + intro h.
       modus aequans &f, &h |- both.
@@ -880,7 +888,7 @@ Proof.
       ipso (conjoin &cs, (refl Bool.false)).
     + intro h.
       match &h with | cs e end.
-      lemma n : Bool.negate (contains &b &t) = true.
+      lemma n : Bool.negate (test.member &b &t) = true.
       {
         leibniz &c in |- *.
         simpl in |- *.
@@ -901,14 +909,14 @@ Module inclusion. (* Menge.Sorted.inclusion *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
-      includes s t = true <-> (forall (x : A), contains x s = true -> contains x t = true).
+      test.included s t = true <-> (forall (x : A), test.member x s = true -> test.member x t = true).
 Proof.
   intros A cmp lt C s t.
-  let all := fun (b : Bool) (a : &A) . Bool.and b (contains a &t).
+  let all := fun (b : Bool) (a : &A) . Bool.and b (test.member a &t).
   lemma general
     : forall (k : List &A) (b0 : Bool),
         List.fold.left &all b0 k = true
-        <-> b0 = true /\ (forall (x : &A), (k contains_member x)%list -> contains x &t = true).
+        <-> b0 = true /\ (forall (x : &A), (k contains_member x)%list -> test.member x &t = true).
   {
     intro k.
     match &k with | | a k' by IH end per List.induction.
@@ -916,7 +924,7 @@ Proof.
       simpl in |- *.
       divide et impera.
       + intro e.
-        lemma none : forall (x : &A), Falsum -> contains x &t = true.
+        lemma none : forall (x : &A), Falsum -> test.member x &t = true.
         {
           intros x f.
           ex &f quodlibet.
@@ -934,7 +942,7 @@ Proof.
       }
       leibniz &step in |- *.
       let proof i := &IH (&all &b0 &a).
-      let proof both := Bool.conjunction.truth.specification &b0 (contains &a &t).
+      let proof both := Bool.conjunction.truth.specification &b0 (test.member &a &t).
       divide et impera.
       + intro h.
         modus aequans &i, &h |- h'.
@@ -942,7 +950,7 @@ Proof.
         modus aequans &both, &head |- parts.
         match &parts with | e ta end.
         lemma every
-          : forall (x : &A), ((&a :: &k') contains_member x)%list -> contains x &t = true.
+          : forall (x : &A), ((&a :: &k') contains_member x)%list -> test.member x &t = true.
         {
           intros x m.
           match &m with | xa | mk end.
@@ -956,14 +964,14 @@ Proof.
         let proof ta := &every &a (disjoin (refl &a), _).
         modus aequans &both, (conjoin &e, &ta) |- head.
         lemma rest
-          : forall (x : &A), (&k' contains_member x)%list -> contains x &t = true.
+          : forall (x : &A), (&k' contains_member x)%list -> test.member x &t = true.
         {
           intros x m.
           ipso (&every &x (disjoin _, &m)).
         }
         ipso (modus aequans &i, (conjoin &head, &rest)).
   }
-  simpl includes, fold in |- *.
+  simpl test.included, fold in |- *.
   let &all in |- *.
   let proof g := &general (convert.into.list &s) Bool.true.
   divide et impera.
@@ -974,7 +982,7 @@ Proof.
     ipso (&every &x (modus aequans (conversion.membership &x &s), &c)).
   - intro h.
     lemma every
-      : forall (x : &A), (convert.into.list &s contains_member x)%list -> contains x &t = true.
+      : forall (x : &A), (convert.into.list &s contains_member x)%list -> test.member x &t = true.
     {
       intros x m.
       ipso (&h &x (modus aequans (conversion.membership &x &s), &m)).
@@ -1215,7 +1223,7 @@ Existing Instance Menge.Sorted.Sorted_comparable.
         (@Menge.Sorted.union A cmp lt C) (Menge.Sorted.empty cmp) :=
   fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt) .
     ({| Lattice.Bounded.Below.lattice := Menge_Sorted_intersection_union_lattice
-      ; Lattice.Bounded.Below.minimum := Menge.Sorted.inclusion.bottom |}).
+      ; Lattice.Bounded.Below.bottom := Menge.Sorted.inclusion.bottom |}).
 
 #[export] Instance Menge_Sorted_intersection_union_distributive_lattice
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} {C : Ordered cmp lt},
@@ -1224,7 +1232,7 @@ Existing Instance Menge.Sorted.Sorted_comparable.
   fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt) .
     ({| Lattice.Distributive.lattice := Menge_Sorted_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
-          Menge.Sorted.intersection.distributivity.over.union |}).
+          Menge.Sorted.intersection.left.distributivity.over.union |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound. Two sets with the same members are equivalent, not equal.

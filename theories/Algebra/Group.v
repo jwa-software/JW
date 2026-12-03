@@ -310,7 +310,7 @@ Instance Group_cancellative
   fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group op e inv) .
     ({| Cancellative.cancellativity := Group.cancellativity |}).
 
-Instance AbelianGroup_abelian_monoid
+Instance Group_Abelian_abelian_monoid
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A},
       Group.Abelian op e inv -> Monoid.Abelian op e :=
   fun {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} (G : Group.Abelian op e inv) .

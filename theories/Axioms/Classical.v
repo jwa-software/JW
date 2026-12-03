@@ -186,10 +186,12 @@ Proof.
       ; Lattice.Complete.supremum := &supremum |}).
 Qed.
 
+Module nat0. (* completeness.nat0 *)
+
 (* Divisibility makes [Nat0] a complete lattice; this rests on the excluded middle, which
  * finds a least number with a property that some number has.
  *)
-(* completeness.divisibility *)
+(* completeness.nat0.divisibility *)
 Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
 Proof.
   lemma least
@@ -276,7 +278,7 @@ Proof.
             {
               intros c h.
               ipso
-                (Nat0.gcd.universality &a (Nat0.Positive &p) &c
+                (Nat0.gcd.universality (Nat0.Positive &p) &a &c
                   (&greatest &c &h) (&h &a &member)).
             }
             ex
@@ -340,7 +342,7 @@ Proof.
             {
               intros a member.
               ipso
-                (Nat0.gcd.universality &c (Nat0.Positive &p) &a
+                (Nat0.gcd.universality (Nat0.Positive &p) &c &a
                   (&upper &a &member) (&h &a &member)).
             }
             ex
@@ -376,6 +378,8 @@ Proof.
       ; Lattice.Complete.infimum := &infimum
       ; Lattice.Complete.supremum := &supremum |}).
 Qed.
+
+End nat0. (* completeness.nat0 *)
 
 End completeness. (* completeness *)
 

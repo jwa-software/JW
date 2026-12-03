@@ -29,7 +29,7 @@ The library lives under `theories/`, **one directory per layer**. Each layer:
 **`Axioms` is the only layer that may introduce axioms**, and no other layer depends on it, so everything else stays axiom-free under `Print Assumptions`. Import it explicitly, with `From JW Require Import Axioms.All`, when a development needs it.
 
 - **One axiom.** `Classical.excluded.middle` states `forall (P : Prop), P \/ ~ P`; the rest is proved from it: `Classical.negation.double.elimination` (`~ ~ A -> A`), `Classical.Peirce` (`((A -> B) -> A) -> A`), `Classical.De.Morgan.conjunction` (`~ (A /\ B) -> ~ A \/ ~ B`) and `Classical.De.Morgan.universal` (`~ (forall x, P x) -> forsome x, ~ P x`), the halves of De Morgan that `Core` leaves out, `Classical.contraposition.converse` (`(~ B -> ~ A) -> A -> B`) and `Classical.conditional.disjunction` (`(A -> B) <-> ~ A \/ B`).
-- **Two complete lattices.** `Classical.completeness.bool` and `Classical.completeness.divisibility` prove `Bool` and divisibility on `Nat0` complete lattices by the excluded middle; they are theorems, not instances, and a proof passes them by name. See [Lattice](lattice.md).
+- **Two complete lattices.** `Classical.completeness.bool` and `Classical.completeness.nat0.divisibility` prove `Bool` and divisibility on `Nat0` complete lattices by the excluded middle; they are theorems, not instances, and a proof passes them by name. See [Lattice](lattice.md).
 - **The tactic `dne`** applies `Classical.negation.double.elimination`, and exists only where `Axioms` is imported.
 - **A proof says whether it is classical.** `Print Assumptions Classical.Peirce` lists `Classical.excluded.middle`; `Print Assumptions Negation.triple.reduction` says `Closed under the global context`.
 

@@ -44,18 +44,18 @@ Definition axioms_all_delivers_completeness_bool_infimum
   : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Infimum S m
   := Lattice.Complete.infimum (T := Classical.completeness.bool).
 
-Definition axioms_all_delivers_completeness_divisibility
+Definition axioms_all_delivers_completeness_nat0_divisibility
   : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm
-  := Classical.completeness.divisibility.
+  := Classical.completeness.nat0.divisibility.
 
-Definition axioms_all_delivers_completeness_divisibility_knaster_tarski
+Definition axioms_all_delivers_completeness_nat0_divisibility_knaster_tarski
   : forall (f : Nat0 -> Nat0),
       Lattice.Monotone (L := Nat0.lattice.divisibility) f
       -> forsome (x : Nat0),
           Lattice.Fixed (L := Nat0.lattice.divisibility) f x
           /\ (forall (y : Nat0),
                 Lattice.Fixed (L := Nat0.lattice.divisibility) f y -> Nat0.Divides x y)
-  := Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.divisibility).
+  := Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.nat0.divisibility).
 
 Theorem axioms_all_delivers_dne
   : forall (A : Prop), ~ ~ A -> A.
