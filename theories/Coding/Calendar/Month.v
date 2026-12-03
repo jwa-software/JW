@@ -35,9 +35,17 @@ Abbreviation Month := T.
 (* A month's place is written in decimal. *)
 Local Open Scope jw_nat_fast_decimal_scope.
 
-(* months_in_year *)
+Module months. (* months *)
+
+Module in'. (* months.in' *)
+
+(* months.in'.year *)
 (* [Nat.Fast] *)
-Definition months_in_year : Nat.Fast := 12.
+Definition year : Nat.Fast := 12.
+
+End in'. (* months.in' *)
+
+End months. (* months *)
 
 Module convert. (* convert *)
 
@@ -217,9 +225,11 @@ Definition LessThan := fun (m1 : Month) (m2 : Month) .
 
 Module conversion. (* conversion *)
 
-Module bin. (* conversion.bin *)
+Module nat. (* conversion.nat *)
 
-(* conversion.bin.retraction *)
+Module fast. (* conversion.nat.fast *)
+
+(* conversion.nat.fast.retraction *)
 Theorem retraction : forall (m : Month), convert.from.nat.fast (convert.into.nat.fast m) = Some m.
 Proof.
   intro m.
@@ -232,7 +242,7 @@ Qed.
 (* Every [n] that [convert.from.nat.fast] does not map to a month is refused within
  * four bits, so the case analysis on [n] ends there.
  *)
-(* conversion.bin.specification *)
+(* conversion.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m <-> convert.into.nat.fast m = n.
 Proof.
@@ -327,24 +337,28 @@ Proof.
           ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
-    ipso (conversion.bin.retraction &m).
+    ipso (conversion.nat.fast.retraction &m).
 Qed.
 
-(* conversion.bin.injectivity *)
+(* conversion.nat.fast.injectivity *)
 Theorem injectivity
   : forall {m1 : Month} {m2 : Month}, convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru convert.from.nat.fast, &e |- f.
-  leibniz (conversion.bin.retraction &m1), (conversion.bin.retraction &m2) in &f.
+  leibniz (conversion.nat.fast.retraction &m1), (conversion.nat.fast.retraction &m2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End bin. (* conversion.bin *)
+End fast. (* conversion.nat.fast *)
 
-Module bin0. (* conversion.bin0 *)
+End nat. (* conversion.nat *)
 
-(* conversion.bin0.retraction *)
+Module nat0. (* conversion.nat0 *)
+
+Module fast. (* conversion.nat0.fast *)
+
+(* conversion.nat0.fast.retraction *)
 Theorem retraction : forall (m : Month), convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
 Proof.
   intro m.
@@ -357,7 +371,7 @@ Qed.
 (* Every [k] that [convert.from.nat0.fast] does not map to a month is refused within
  * four bits, so the case analysis on [k] ends there.
  *)
-(* conversion.bin0.specification *)
+(* conversion.nat0.fast.specification *)
 Theorem specification
   : forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m <-> convert.into.nat0.fast m = k.
 Proof.
@@ -450,20 +464,22 @@ Proof.
               ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
-    ipso (conversion.bin0.retraction &m).
+    ipso (conversion.nat0.fast.retraction &m).
 Qed.
 
-(* conversion.bin0.injectivity *)
+(* conversion.nat0.fast.injectivity *)
 Theorem injectivity
   : forall {m1 : Month} {m2 : Month}, convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
   congru convert.from.nat0.fast, &e |- f.
-  leibniz (conversion.bin0.retraction &m1), (conversion.bin0.retraction &m2) in &f.
+  leibniz (conversion.nat0.fast.retraction &m1), (conversion.nat0.fast.retraction &m2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End bin0. (* conversion.bin0 *)
+End fast. (* conversion.nat0.fast *)
+
+End nat0. (* conversion.nat0 *)
 
 End conversion. (* conversion *)
 
@@ -533,7 +549,7 @@ Proof.
   - ipso &strict.
   - divide et impera.
     + intro c.
-      ipso (conversion.bin.injectivity (modus aequans &equality, &c)).
+      ipso (conversion.nat.fast.injectivity (modus aequans &equality, &c)).
     + intro e.
       ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.

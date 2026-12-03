@@ -350,12 +350,12 @@ Definition types_number_all_delivers_well_founded_magnitude
       Accessible (Induced Nat0.LessThan Integer.abs) x
   := fun (x : Integer) . WF.accessibility x.
 
-Definition types_number_all_delivers_divide_nat_safe
+Definition types_number_all_delivers_divide_nat_exact
   : forall (d : Nat) (g : Nat)
       (h : Nat0.Divides (Nat0.Positive g) (Nat0.Positive d)),
-      Nat0.Positive (Nat0.divide.nat.safe d g h)
+      Nat0.Positive (Nat0.divide.nat.exact d g h)
       = Nat0.divide (Nat0.Positive d) g
-  := Nat0.divide.nat.safe.specification.
+  := Nat0.divide.nat.exact.specification.
 
 Definition types_number_all_delivers_gcd_nat_left_divisibility
   : forall (a : Nat0) (q : Nat),
@@ -416,7 +416,7 @@ Definition types_number_all_delivers_gcd_nat_left_distributivity_multiplication
           (Nat0.mul (Nat0.Positive k) a) (Nat.mul k q)
   := Nat0.gcd.nat.left.distributivity.multiplication.
 
-Definition types_number_all_delivers_divide_nat_safe_congruence
+Definition types_number_all_delivers_divide_nat_exact_congruence
   : forall (d1 : Nat) (g1 : Nat)
       (h1 : Nat0.Divides
               (Nat0.Positive g1) (Nat0.Positive d1))
@@ -425,9 +425,9 @@ Definition types_number_all_delivers_divide_nat_safe_congruence
               (Nat0.Positive g2) (Nat0.Positive d2)),
       Nat0.divide (Nat0.Positive d1) g1
       = Nat0.divide (Nat0.Positive d2) g2
-      -> Nat0.divide.nat.safe d1 g1 h1
-        = Nat0.divide.nat.safe d2 g2 h2
-  := Nat0.divide.nat.safe.congruence.
+      -> Nat0.divide.nat.exact d1 g1 h1
+        = Nat0.divide.nat.exact d2 g2 h2
+  := Nat0.divide.nat.exact.congruence.
 
 Definition types_number_all_delivers_division_exactness
   : forall (n : Nat0) (d : Nat),
@@ -439,7 +439,7 @@ Definition types_number_all_delivers_gcd_nat_exhaustiveness
   : forall (a : Nat0) (q : Nat),
       Nat0.gcd.nat
         (Nat0.divide a (Nat0.gcd.nat a q))
-        (Nat0.divide.nat.safe q (Nat0.gcd.nat a q)
+        (Nat0.divide.nat.exact q (Nat0.gcd.nat a q)
           (Nat0.gcd.nat.right.divisibility a q))
       = Nat.One
   := Nat0.gcd.nat.exhaustiveness.
@@ -479,7 +479,7 @@ Definition types_number_all_delivers_integer_division_exhaustiveness
       Nat0.gcd.nat
         (Integer.abs
           (Integer.divide x (Nat0.gcd.nat (Integer.abs x) d)))
-        (Nat0.divide.nat.safe d
+        (Nat0.divide.nat.exact d
           (Nat0.gcd.nat (Integer.abs x) d)
           (Nat0.gcd.nat.right.divisibility (Integer.abs x) d))
       = Nat.One
@@ -536,18 +536,18 @@ Definition types_number_all_delivers_rational_inverse
   : Rational -> Option Rational
   := Rational.inverse.
 
-Definition types_number_all_delivers_rational_make_invariance
+Definition types_number_all_delivers_rational_making_invariance
   : forall (n : Integer) (d : Nat) (k : Nat),
       Rational.make (Integer.mul (Integer.Positive k) n) (Nat.mul k d)
       = Rational.make n d
-  := Rational.make.invariance.
+  := Rational.making.invariance.
 
-Definition types_number_all_delivers_rational_make_proportionality
+Definition types_number_all_delivers_rational_making_proportionality
   : forall (a : Integer) (b : Nat),
       Integer.mul (Rational.numerator (Rational.make a b)) (Integer.convert.from.nat b)
       = Integer.mul a
           (Integer.convert.from.nat (Rational.denominator (Rational.make a b)))
-  := Rational.make.proportionality.
+  := Rational.making.proportionality.
 
 Definition types_number_all_delivers_rational_irreducibility
   : forall (x : Rational),
@@ -564,12 +564,12 @@ Definition types_number_all_delivers_rational_extensionality
       -> x = y
   := Rational.extensionality.
 
-Definition types_number_all_delivers_rational_make_characterisation
+Definition types_number_all_delivers_rational_making_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.make a b = Rational.make c d
       <-> Integer.mul a (Integer.convert.from.nat d)
           = Integer.mul c (Integer.convert.from.nat b)
-  := Rational.make.characterisation.
+  := Rational.making.characterisation.
 
 Definition types_number_all_delivers_rational_zero
   : Rational
@@ -579,35 +579,35 @@ Definition types_number_all_delivers_rational_one
   : Rational
   := Rational.One.
 
-Definition types_number_all_delivers_rational_make_retraction
+Definition types_number_all_delivers_rational_making_retraction
   : forall (x : Rational),
       Rational.make (Rational.numerator x) (Rational.denominator x) = x
-  := Rational.make.retraction.
+  := Rational.making.retraction.
 
-Definition types_number_all_delivers_rational_make_annihilation
+Definition types_number_all_delivers_rational_making_annihilation
   : forall (b : Nat), Rational.make Integer.Zero b = Rational.Zero
-  := Rational.make.annihilation.
+  := Rational.making.annihilation.
 
-Definition types_number_all_delivers_rational_make_addition_homomorphism
+Definition types_number_all_delivers_rational_making_addition_homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.add (Rational.make a b) (Rational.make c d)
       = Rational.make
           (Integer.add (Integer.mul a (Integer.convert.from.nat d))
                       (Integer.mul c (Integer.convert.from.nat b)))
           (Nat.mul b d)
-  := Rational.make.addition.homomorphism.
+  := Rational.making.addition.homomorphism.
 
-Definition types_number_all_delivers_rational_make_multiplication_homomorphism
+Definition types_number_all_delivers_rational_making_multiplication_homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.mul (Rational.make a b) (Rational.make c d)
       = Rational.make (Integer.mul a c) (Nat.mul b d)
-  := Rational.make.multiplication.homomorphism.
+  := Rational.making.multiplication.homomorphism.
 
-Definition types_number_all_delivers_rational_make_negation_homomorphism
+Definition types_number_all_delivers_rational_making_negation_homomorphism
   : forall (a : Integer) (b : Nat),
       Rational.negate (Rational.make a b)
       = Rational.make (Integer.negate a) b
-  := Rational.make.negation.homomorphism.
+  := Rational.making.negation.homomorphism.
 
 Definition types_number_all_delivers_rational_addition_associativity
   : forall (x : Rational) (y : Rational) (z : Rational),
@@ -690,12 +690,12 @@ Definition types_number_all_delivers_rational_order_strict_transitivity
       (x < y -> y < z -> x < z)%q
   := Rational.order.strict.transitivity.
 
-Definition types_number_all_delivers_rational_make_order_strict_characterisation
+Definition types_number_all_delivers_rational_making_order_strict_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.LessThan (Rational.make a b) (Rational.make c d)
       <-> Integer.LessThan (Integer.mul a (Integer.convert.from.nat d))
                           (Integer.mul c (Integer.convert.from.nat b))
-  := Rational.make.order.strict.characterisation.
+  := Rational.making.order.strict.characterisation.
 
 Definition types_number_all_delivers_rational_addition_order_strict_monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
@@ -981,8 +981,8 @@ Definition types_number_all_delivers_nat_fast_subtraction
 
 Definition types_number_all_delivers_nat_fast_saturating_subtraction
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (Nat.Fast.saturating_sub a b)
-      = Nat.saturating_sub (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
+      Nat.Fast.convert.into.nat (Nat.Fast.sub.saturating a b)
+      = Nat.sub.saturating (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
   := Nat.Fast.conversion.subtraction.saturating.
 
 Definition types_number_all_delivers_nat_fast_multiplication_computes
@@ -1027,17 +1027,17 @@ Definition types_number_all_delivers_nat0_fast_sejunction_irreflexivity
   : forall (n : Nat0.Fast), (n ^^ n)%nat0_fast = Nat0.Fast.Zero
   := Nat0.Fast.sejunction.irreflexivity.
 
-Definition types_number_all_delivers_nat0_fast_shift_retraction
+Definition types_number_all_delivers_nat0_fast_shifting_retraction
   : forall (n : Nat0.Fast) (k : Nat0),
-      Nat0.Fast.shift_right (Nat0.Fast.shift_left n k) k = n
-  := Nat0.Fast.shift.retraction.
+      Nat0.Fast.shift.right (Nat0.Fast.shift.left n k) k = n
+  := Nat0.Fast.shifting.retraction.
 
-Definition types_number_all_delivers_nat0_fast_left_shift
+Definition types_number_all_delivers_nat0_fast_conversion_left_shifting
   : forall (n : Nat0.Fast) (k : Nat0),
-      Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift_left n k)
+      Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
       = (Nat0.Fast.convert.into.nat0 n
         * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0
-  := Nat0.Fast.conversion.left.shift.
+  := Nat0.Fast.conversion.left.shifting.
 
 Definition types_number_all_delivers_nat0_fast_conjunction_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
@@ -1058,12 +1058,12 @@ Definition types_number_all_delivers_nat0_fast_sejunction_computes
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_nat0_fast_shift_computes
-  : Nat0.Fast.shift_left (Nat.Fast.Unity :: 1)%nat_fast (Nat.Successor Nat.One)
+  : Nat0.Fast.shift.left (Nat.Fast.Unity :: 1)%nat_fast (Nat.Successor Nat.One)
     = (Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_nat0_fast_bit_computes
-  : Nat0.Fast.test_bit (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast
+  : Nat0.Fast.test.bit (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast
                             Nat.One
     = true
   := Identity.reflexivity _.
@@ -1095,14 +1095,14 @@ Definition types_number_all_delivers_nat0_fast_well_founded
   : forall (n : Nat0.Fast), Accessible Nat0.Fast.LessThan n
   := fun (n : Nat0.Fast) . WF.accessibility n.
 
-Definition types_number_all_delivers_nat0_fast_narrowing_base_specification
+Definition types_number_all_delivers_nat0_fast_narrowing_nat_fast_specification
   : forall (n : Nat0.Fast) (p : Nat.Fast), Nat0.Fast.convert.into.nat.fast n = Some p <-> n = p
-  := Nat0.Fast.narrowing.base.specification.
+  := Nat0.Fast.narrowing.nat.fast.specification.
 
-Definition types_number_all_delivers_nat0_fast_narrowing_base_failure
+Definition types_number_all_delivers_nat0_fast_narrowing_nat_fast_failure
   : forall (n : Nat0.Fast),
       Nat0.Fast.convert.into.nat.fast n = None <-> n = Nat0.Fast.Zero
-  := Nat0.Fast.narrowing.base.failure.
+  := Nat0.Fast.narrowing.nat.fast.failure.
 
 Definition types_number_all_delivers_nat0_fast_literal
   : (1011 + 1)%nat0_fast = 1100%nat0_fast
@@ -1144,8 +1144,8 @@ Definition types_number_all_delivers_bin_signed_addition
 
 Definition types_number_all_delivers_bin_signed_difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
-      Bin.Signed.convert.into.integer (Bin.Signed.b_difference p q)
-      = Integer.nat_difference (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q)
+      Bin.Signed.convert.into.integer (Bin.Signed.sub.nat.fast p q)
+      = Integer.sub.nat (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q)
   := Bin.Signed.conversion.difference.
 
 Definition types_number_all_delivers_bin_signed_order
@@ -1256,10 +1256,10 @@ Definition types_number_all_delivers_nat0_fast_gcd_commutativity
   : forall (a : Nat0.Fast) (b : Nat0.Fast), Nat0.Fast.gcd a b = Nat0.Fast.gcd b a
   := Nat0.Fast.gcd.commutativity.
 
-Definition types_number_all_delivers_nat0_fast_shift_quotient
+Definition types_number_all_delivers_nat0_fast_shifting_quotient
   : forall (n : Nat0.Fast) (k : Nat.Fast),
-      Nat0.Fast.shift_right n (Nat.Fast.convert.into.nat k) = (n /. (10 ^ k)%nat_fast)%nat0_fast
-  := Nat0.Fast.shift.right.quotient.
+      Nat0.Fast.shift.right n (Nat.Fast.convert.into.nat k) = (n /. (10 ^ k)%nat_fast)%nat0_fast
+  := Nat0.Fast.shifting.right.quotient.
 
 Definition types_number_all_delivers_nat_fast_literal
   : (1011 + 1)%nat_fast = 1100%nat_fast
@@ -1360,10 +1360,10 @@ Definition types_number_all_delivers_modulo_product_absorption
       (((a %. d) * b) %. d = (a * b) %. d)%nat0_fast
   := Nat0.Fast.modulo.product.left.absorption.
 
-Definition types_number_all_delivers_shift_left_multiplication
+Definition types_number_all_delivers_shifting_left_multiplication
   : forall (n : Nat0.Fast) (k : Nat0),
-      Nat0.Fast.shift_left n k = (n * Nat0.Fast.shift_left 1 k)%nat0_fast
-  := Nat0.Fast.shift.left.multiplication.
+      Nat0.Fast.shift.left n k = (n * Nat0.Fast.shift.left 1 k)%nat0_fast
+  := Nat0.Fast.shifting.left.multiplication.
 
 Definition types_number_all_delivers_decimal_reading_computes
   : Nat0.Fast.convert.from.dec 0%nat0_fast
@@ -1450,7 +1450,7 @@ Definition types_number_all_computes_nat0_fast_dec_section
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_nat0_subtraction_saturating_zero_specification
-  : forall (m : Nat0) (n : Nat0), Nat0.saturating_sub m n = Nat0.Zero <-> (m <= n)%n0
+  : forall (m : Nat0) (n : Nat0), Nat0.sub.saturating m n = Nat0.Zero <-> (m <= n)%n0
   := Nat0.subtraction.saturating.zero.specification.
 
 Definition types_number_all_computes_nat0_increment

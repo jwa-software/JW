@@ -474,7 +474,7 @@ End order. (* order *)
 
 (* [lt] is a strict total order. Declared ahead of [minimum] and [maximum],
  * whose proofs need them; the [<=] of [lt] is then an [Order.Total] by
- * [Closure_total_order].
+ * [Closure_Reflexive_total_order].
  *)
 
 Section Strict.

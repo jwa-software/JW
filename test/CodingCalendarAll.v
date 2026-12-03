@@ -12,19 +12,19 @@ Definition coding_calendar_all_delivers_month
 
 Definition coding_calendar_all_delivers_month_conversion_nat_fast_retraction
   : forall (m : Month), Month.convert.from.nat.fast (Month.convert.into.nat.fast m) = Some m
-  := Month.conversion.bin.retraction.
+  := Month.conversion.nat.fast.retraction.
 
 Definition coding_calendar_all_delivers_month_conversion_nat_fast_specification
   : forall (n : Nat.Fast) (m : Month), Month.convert.from.nat.fast n = Some m <-> Month.convert.into.nat.fast m = n
-  := Month.conversion.bin.specification.
+  := Month.conversion.nat.fast.specification.
 
 Definition coding_calendar_all_delivers_month_conversion_nat0_fast_retraction
   : forall (m : Month), Month.convert.from.nat0.fast (Month.convert.into.nat0.fast m) = Some m
-  := Month.conversion.bin0.retraction.
+  := Month.conversion.nat0.fast.retraction.
 
 Definition coding_calendar_all_delivers_month_conversion_nat0_fast_specification
   : forall (k : Nat0.Fast) (m : Month), Month.convert.from.nat0.fast k = Some m <-> Month.convert.into.nat0.fast m = k
-  := Month.conversion.bin0.specification.
+  := Month.conversion.nat0.fast.specification.
 
 Definition coding_calendar_all_delivers_month_succession_forward_inverse
   : forall (m : Month), Month.prev (Month.next m) = m
@@ -80,19 +80,19 @@ Definition coding_calendar_all_delivers_weekday
 
 Definition coding_calendar_all_delivers_weekday_conversion_nat_fast_retraction
   : forall (w : Weekday), Weekday.convert.from.nat.fast (Weekday.convert.into.nat.fast w) = Some w
-  := Weekday.conversion.bin.retraction.
+  := Weekday.conversion.nat.fast.retraction.
 
 Definition coding_calendar_all_delivers_weekday_conversion_nat_fast_specification
   : forall (n : Nat.Fast) (w : Weekday), Weekday.convert.from.nat.fast n = Some w <-> Weekday.convert.into.nat.fast w = n
-  := Weekday.conversion.bin.specification.
+  := Weekday.conversion.nat.fast.specification.
 
 Definition coding_calendar_all_delivers_weekday_conversion_nat0_fast_retraction
   : forall (w : Weekday), Weekday.convert.from.nat0.fast (Weekday.convert.into.nat0.fast w) = Some w
-  := Weekday.conversion.bin0.retraction.
+  := Weekday.conversion.nat0.fast.retraction.
 
 Definition coding_calendar_all_delivers_weekday_conversion_nat0_fast_specification
   : forall (k : Nat0.Fast) (w : Weekday), Weekday.convert.from.nat0.fast k = Some w <-> Weekday.convert.into.nat0.fast w = k
-  := Weekday.conversion.bin0.specification.
+  := Weekday.conversion.nat0.fast.specification.
 
 Definition coding_calendar_all_delivers_weekday_succession_forward_inverse
   : forall (w : Weekday), Weekday.prev (Weekday.next w) = w
@@ -146,64 +146,64 @@ Definition coding_calendar_all_computes_date_leap_2024
   : Date.test.leap 2024 = true
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_days_in_common_year
-  : Date.days_in_common_year = 365
+Definition coding_calendar_all_computes_date_days_in_year_common
+  : Date.days.in'.year.common = 365
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_days_in_quadrennium
-  : Date.days_in_quadrennium = 1461
+  : Date.days.in'.quadrennium = 1461
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_days_in_century
-  : Date.days_in_century = 36524
+  : Date.days.in'.century = 36524
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_days_in_quadricentennium
-  : Date.days_in_quadricentennium = 146097
+  : Date.days.in'.quadricentennium = 146097
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_0001_01_01
-  : Date.day_number (Date.introduction 1 Month.January 1 I) = 0%nat0_fast_decimal
+  : Date.day.number (Date.introduction 1 Month.January 1 I) = 0%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_0004_12_31
-  : Date.day_number (Date.introduction 4 Month.December 31 I) = 1460%nat0_fast_decimal
+  : Date.day.number (Date.introduction 4 Month.December 31 I) = 1460%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_0100_12_31
-  : Date.day_number (Date.introduction 100 Month.December 31 I) = 36523%nat0_fast_decimal
+  : Date.day.number (Date.introduction 100 Month.December 31 I) = 36523%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_0400_12_31
-  : Date.day_number (Date.introduction 400 Month.December 31 I) = 146096%nat0_fast_decimal
+  : Date.day.number (Date.introduction 400 Month.December 31 I) = 146096%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_1970_01_01
-  : Date.day_number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
+  : Date.day.number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_2000_01_01
-  : Date.day_number (Date.introduction 2000 Month.January 1 I) = 730119%nat0_fast_decimal
+  : Date.day.number (Date.introduction 2000 Month.January 1 I) = 730119%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_2024_02_29
-  : Date.day_number (Date.introduction 2024 Month.February 29 I) = 738944%nat0_fast_decimal
+  : Date.day.number (Date.introduction 2024 Month.February 29 I) = 738944%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_number_9999_12_31
-  : Date.day_number (Date.introduction 9999 Month.December 31 I) = 3652058%nat0_fast_decimal
+  : Date.day.number (Date.introduction 9999 Month.December 31 I) = 3652058%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_days_before_year_2001
-  : Date.days_before_year 2001 = 730485%nat0_fast_decimal
+  : Date.days.before.year 2001 = 730485%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_days_before_year_10000
-  : Date.days_before_year 10000 = 3652059%nat0_fast_decimal
+  : Date.days.before.year 10000 = 3652059%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_day_of_year_2024_12_31
-  : Date.day_of_year (Date.introduction 2024 Month.December 31 I) = 366
+  : Date.day.of'.year (Date.introduction 2024 Month.December 31 I) = 366
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_make
@@ -232,85 +232,85 @@ Definition coding_calendar_all_delivers_date_leap_periodicity
   : forall (y : Nat.Fast), Date.test.leap (y + 400%nat_fast_decimal)%nat_fast = Date.test.leap y
   := Date.leap.periodicity.
 
-Definition coding_calendar_all_delivers_date_month_length_boundedness
+Definition coding_calendar_all_delivers_date_months_length_boundedness
   : forall (y : Nat.Fast) (m : Month),
-      (28%nat_fast_decimal <= Date.days_in_month y m
-        /\ Date.days_in_month y m <= 31%nat_fast_decimal)%nat_fast
-  := Date.month.length.boundedness.
+      (28%nat_fast_decimal <= Date.days.in'.month y m
+        /\ Date.days.in'.month y m <= 31%nat_fast_decimal)%nat_fast
+  := Date.months.length.boundedness.
 
-Definition coding_calendar_all_delivers_date_month_succession
+Definition coding_calendar_all_delivers_date_months_succession
   : forall (y : Nat.Fast) (m : Month),
       ~ (m = Month.December)
-      -> Date.days_before_month y (Month.next m)
-        = (Date.days_before_month y m + Date.days_in_month y m)%nat0_fast
-  := Date.month.succession.
+      -> Date.days.before.month y (Month.next m)
+        = (Date.days.before.month y m + Date.days.in'.month y m)%nat0_fast
+  := Date.months.succession.
 
-Definition coding_calendar_all_delivers_date_month_completion
+Definition coding_calendar_all_delivers_date_months_completion
   : forall (y : Nat.Fast),
-      (Date.days_before_month y Month.December + 31%nat_fast_decimal)%nat0_fast
-      = Date.days_in_year y
-  := Date.month.completion.
+      (Date.days.before.month y Month.December + 31%nat_fast_decimal)%nat0_fast
+      = Date.days.in'.year y
+  := Date.months.completion.
 
-Definition coding_calendar_all_delivers_date_month_boundedness
+Definition coding_calendar_all_delivers_date_months_boundedness
   : forall (y : Nat.Fast) (m : Month),
-      (Date.days_before_month y m + Date.days_in_month y m <= Date.days_in_year y)%nat0_fast
-  := Date.month.boundedness.
+      (Date.days.before.month y m + Date.days.in'.month y m <= Date.days.in'.year y)%nat0_fast
+  := Date.months.boundedness.
 
 Definition coding_calendar_all_delivers_date_year_length_dichotomy
-  : forall (y : Nat.Fast), Date.days_in_year y = 365 \/ Date.days_in_year y = 366
+  : forall (y : Nat.Fast), Date.days.in'.year y = 365 \/ Date.days.in'.year y = 366
   := Date.year.length.dichotomy.
 
 Definition coding_calendar_all_delivers_date_year_length_specification
-  : forall (y : Nat.Fast), Date.days_in_year y = 366 <-> Date.test.leap y = true
+  : forall (y : Nat.Fast), Date.days.in'.year y = 366 <-> Date.test.leap y = true
   := Date.year.length.specification.
 
 Definition coding_calendar_all_delivers_date_ordinal_decomposition
   : forall (x : Date),
-      (Date.day_of_year x : Nat0.Fast)
-      = (Date.days_before_month (Date.year x) (Date.month x) + Date.day x)%nat0_fast
+      (Date.day.of'.year x : Nat0.Fast)
+      = (Date.days.before.month (Date.year x) (Date.month x) + Date.day x)%nat0_fast
   := Date.ordinal.decomposition.
 
 Definition coding_calendar_all_delivers_date_ordinal_boundedness
-  : forall (x : Date), (Date.day_of_year x <= Date.days_in_year (Date.year x))%nat0_fast
+  : forall (x : Date), (Date.day.of'.year x <= Date.days.in'.year (Date.year x))%nat0_fast
   := Date.ordinal.boundedness.
 
 Definition coding_calendar_all_delivers_date_year_antecedence_translation
   : forall (y : Nat.Fast) (k : Nat.Fast),
-      Date.years_before (y + k)%nat_fast = (Date.years_before y + k)%nat0_fast
+      Date.years.before (y + k)%nat_fast = (Date.years.before y + k)%nat0_fast
   := Date.year.antecedence.translation.
 
 Definition coding_calendar_all_delivers_date_year_periodicity
   : forall (y : Nat.Fast),
-      Date.days_before_year (y + 400%nat_fast_decimal)%nat_fast
-      = (Date.days_before_year y + Date.days_in_quadricentennium)%nat0_fast
+      Date.days.before.year (y + 400%nat_fast_decimal)%nat_fast
+      = (Date.days.before.year y + Date.days.in'.quadricentennium)%nat0_fast
   := Date.year.periodicity.
 
 Definition coding_calendar_all_delivers_date_year_antecedence_restoration
-  : forall (y : Nat.Fast), (Date.years_before y + 1%nat_fast_decimal)%nat0_fast = y
+  : forall (y : Nat.Fast), (Date.years.before y + 1%nat_fast_decimal)%nat0_fast = y
   := Date.year.antecedence.restoration.
 
 Definition coding_calendar_all_delivers_date_year_succession
   : forall (y : Nat.Fast),
-      Date.days_before_year (y + 1)%nat_fast
-      = (Date.days_before_year y + Date.days_in_year y)%nat0_fast
+      Date.days.before.year (y + 1)%nat_fast
+      = (Date.days.before.year y + Date.days.in'.year y)%nat0_fast
   := Date.year.succession.
 
 Definition coding_calendar_all_delivers_date_year_monotonicity
   : forall (y : Nat.Fast) (k : Nat.Fast),
-      (Date.days_before_year y + Date.days_in_year y
-        <= Date.days_before_year (y + k)%nat_fast)%nat0_fast
+      (Date.days.before.year y + Date.days.in'.year y
+        <= Date.days.before.year (y + k)%nat_fast)%nat0_fast
   := Date.year.monotonicity.
 
-Definition coding_calendar_all_delivers_date_month_monotonicity
+Definition coding_calendar_all_delivers_date_months_monotonicity
   : forall (y : Nat.Fast) (m1 : Month) (m2 : Month),
       Month.compare m1 m2 = Comparison.Less
-      -> (Date.days_before_month y m1 + Date.days_in_month y m1
-          <= Date.days_before_month y m2)%nat0_fast
-  := Date.month.monotonicity.
+      -> (Date.days.before.month y m1 + Date.days.in'.month y m1
+          <= Date.days.before.month y m2)%nat0_fast
+  := Date.months.monotonicity.
 
 Definition coding_calendar_all_delivers_date_validity_boundedness
   : forall (x : Date),
-      (Date.day x <= Date.days_in_month (Date.year x) (Date.month x))%nat0_fast
+      (Date.day x <= Date.days.in'.month (Date.year x) (Date.month x))%nat0_fast
   := Date.validity.boundedness.
 
 Definition coding_calendar_all_delivers_date_antisymmetry
@@ -324,22 +324,22 @@ Definition coding_calendar_all_delivers_date_separation
 
 Definition coding_calendar_all_delivers_date_number_decomposition
   : forall (x : Date),
-      (Date.day_number x + 1%nat_fast_decimal)%nat0_fast
-      = (Date.days_before_year (Date.year x) + Date.day_of_year x)%nat0_fast
+      (Date.day.number x + 1%nat_fast_decimal)%nat0_fast
+      = (Date.days.before.year (Date.year x) + Date.day.of'.year x)%nat0_fast
   := Date.number.decomposition.
 
 Definition coding_calendar_all_delivers_date_number_comparison
   : forall (x1 : Date) (x2 : Date),
-      Date.compare x1 x2 = Nat0.Fast.compare (Date.day_number x1) (Date.day_number x2)
+      Date.compare x1 x2 = Nat0.Fast.compare (Date.day.number x1) (Date.day.number x2)
   := Date.number.comparison.
 
 Definition coding_calendar_all_delivers_date_number_order
   : forall (x1 : Date) (x2 : Date),
-      (x1 < x2)%date <-> (Date.day_number x1 < Date.day_number x2)%nat0_fast
+      (x1 < x2)%date <-> (Date.day.number x1 < Date.day.number x2)%nat0_fast
   := Date.number.order.
 
 Definition coding_calendar_all_delivers_date_number_injectivity
-  : forall (x1 : Date) (x2 : Date), Date.day_number x1 = Date.day_number x2 -> x1 = x2
+  : forall (x1 : Date) (x2 : Date), Date.day.number x1 = Date.day.number x2 -> x1 = x2
   := @Date.number.injectivity.
 
 Definition coding_calendar_all_delivers_date_ordered
@@ -348,141 +348,141 @@ Definition coding_calendar_all_delivers_date_ordered
 
 Definition coding_calendar_all_delivers_date_calendar_boundedness
   : forall (y : Nat.Fast) (days : Nat0.Fast),
-      (days < Date.days_in_year y)%nat0_fast
-      -> (Date.days_before_month y (Date.month_after_days y days) <= days)%nat0_fast
+      (days < Date.days.in'.year y)%nat0_fast
+      -> (Date.days.before.month y (Date.month.after.days y days) <= days)%nat0_fast
         /\ (days
-            < Date.days_before_month y (Date.month_after_days y days)
-              + Date.days_in_month y (Date.month_after_days y days))%nat0_fast
+            < Date.days.before.month y (Date.month.after.days y days)
+              + Date.days.in'.month y (Date.month.after.days y days))%nat0_fast
   := Date.calendar.boundedness.
 
 Definition coding_calendar_all_delivers_date_calendar_validity
   : forall (y : Nat.Fast) (days : Nat0.Fast),
-      (days < Date.days_in_year y)%nat0_fast
+      (days < Date.days.in'.year y)%nat0_fast
       -> Assert
-          (Date.test.valid y (Date.month_after_days y days) (Date.day_of_month_after_days y days))
+          (Date.test.valid y (Date.month.after.days y days) (Date.day.after.days y days))
   := Date.calendar.validity.
 
 Definition coding_calendar_all_delivers_date_calendar_ordinal_validity
   : forall (y : Nat.Fast) (d : Nat.Fast),
-      Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (Date.days_in_year y))
+      Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (Date.days.in'.year y))
       -> Assert
           (Date.test.valid y
-              (Date.month_after_days y (Nat0.Fast.saturating_sub d 1))
-              (Date.day_of_month_after_days y (Nat0.Fast.saturating_sub d 1)))
+              (Date.month.after.days y (Nat0.Fast.sub.saturating d 1))
+              (Date.day.after.days y (Nat0.Fast.sub.saturating d 1)))
   := Date.calendar.ordinal.validity.
 
 Definition coding_calendar_all_delivers_date_calendar_inversion
   : forall (y : Nat.Fast) (m : Month) (d : Nat.Fast),
       Assert (Date.test.valid y m d)
-      -> Date.calendar_date_after_days y
-          (Date.days_before_month y m + Nat0.Fast.saturating_sub d 1)%nat0_fast
+      -> Date.calendar y
+          (Date.days.before.month y m + Nat0.Fast.sub.saturating d 1)%nat0_fast
         = (m, d)%prod
   := Date.calendar.inversion.
 
 Definition coding_calendar_all_delivers_date_calendar_reconstruction
   : forall (y : Nat.Fast) (days : Nat0.Fast),
-      (days < Date.days_in_year y)%nat0_fast
-      -> (Date.days_before_month y (Date.month_after_days y days)
-            + Nat0.Fast.saturating_sub (Date.day_of_month_after_days y days) 1)%nat0_fast
+      (days < Date.days.in'.year y)%nat0_fast
+      -> (Date.days.before.month y (Date.month.after.days y days)
+            + Nat0.Fast.sub.saturating (Date.day.after.days y days) 1)%nat0_fast
         = days
   := Date.calendar.reconstruction.
 
-Definition coding_calendar_all_delivers_date_division_boundedness
+Definition coding_calendar_all_delivers_date_division_year_boundedness
   : forall (n : Nat0.Fast),
-      (Product.second (Date.div_year n)
-        < Date.days_in_year (Nat0.Fast.successor (Product.first (Date.div_year n))))%nat0_fast
-  := Date.division.boundedness.
+      (Product.second (Date.div.year n)
+        < Date.days.in'.year (Nat0.Fast.successor (Product.first (Date.div.year n))))%nat0_fast
+  := Date.division.year.boundedness.
 
-Definition coding_calendar_all_delivers_date_division_reconstruction
+Definition coding_calendar_all_delivers_date_division_year_reconstruction
   : forall (n : Nat0.Fast),
-      (Date.days_before_year (Nat0.Fast.successor (Product.first (Date.div_year n)))
-        + Product.second (Date.div_year n))%nat0_fast
+      (Date.days.before.year (Nat0.Fast.successor (Product.first (Date.div.year n)))
+        + Product.second (Date.div.year n))%nat0_fast
       = n
-  := Date.division.reconstruction.
+  := Date.division.year.reconstruction.
 
 Definition coding_calendar_all_delivers_date_ordinal_section
-  : forall (x : Date), Date.convert.from.day_of_year (Date.year x) (Date.day_of_year x) = Some x
+  : forall (x : Date), Date.convert.from.ordinal (Date.year x) (Date.day.of'.year x) = Some x
   := Date.ordinal.section.
 
 Definition coding_calendar_all_delivers_date_number_retraction
-  : forall (n : Nat0.Fast), Date.day_number (Date.convert.from.day_number n) = n
+  : forall (n : Nat0.Fast), Date.day.number (Date.convert.from.days n) = n
   := Date.number.retraction.
 
 Definition coding_calendar_all_delivers_date_number_section
-  : forall (x : Date), Date.convert.from.day_number (Date.day_number x) = x
+  : forall (x : Date), Date.convert.from.days (Date.day.number x) = x
   := Date.number.section.
 
-Definition coding_calendar_all_delivers_date_weekday_totality
-  : forall (n : Nat0.Fast), ~ (Weekday.convert.from.nat0.fast (Nat0.Fast.modulo n Weekday.days_in_week) = None)
-  := Date.weekday.totality.
+Definition coding_calendar_all_delivers_date_weekdays_totality
+  : forall (n : Nat0.Fast), ~ (Weekday.convert.from.nat0.fast (Nat0.Fast.modulo n Weekday.days.in'.week) = None)
+  := Date.weekdays.totality.
 
-Definition coding_calendar_all_delivers_date_weekday_succession
+Definition coding_calendar_all_delivers_date_weekdays_succession
   : forall (n : Nat0.Fast),
-      Date.weekday_of_day_number (n + 1%nat_fast_decimal)%nat0_fast
-      = Weekday.next (Date.weekday_of_day_number n)
-  := Date.weekday.succession.
+      Date.weekday.of'.day.number (n + 1%nat_fast_decimal)%nat0_fast
+      = Weekday.next (Date.weekday.of'.day.number n)
+  := Date.weekdays.succession.
 
-Definition coding_calendar_all_delivers_date_weekday_periodicity
+Definition coding_calendar_all_delivers_date_weekdays_periodicity
   : forall (n : Nat0.Fast),
-      Date.weekday_of_day_number (n + Weekday.days_in_week)%nat0_fast = Date.weekday_of_day_number n
-  := Date.weekday.periodicity.
+      Date.weekday.of'.day.number (n + Weekday.days.in'.week)%nat0_fast = Date.weekday.of'.day.number n
+  := Date.weekdays.periodicity.
 
-Definition coding_calendar_all_delivers_date_weekday_quadricentennium_periodicity
+Definition coding_calendar_all_delivers_date_weekdays_quadricentennium_periodicity
   : forall (n : Nat0.Fast),
-      Date.weekday_of_day_number (n + Date.days_in_quadricentennium)%nat0_fast
-      = Date.weekday_of_day_number n
-  := Date.weekday.quadricentennium.periodicity.
+      Date.weekday.of'.day.number (n + Date.days.in'.quadricentennium)%nat0_fast
+      = Date.weekday.of'.day.number n
+  := Date.weekdays.quadricentennium.periodicity.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_0
-  : Date.compare (Date.convert.from.day_number 0%nat0_fast_decimal) (Date.introduction 1 Month.January 1 I)
+Definition coding_calendar_all_computes_date_convert_from_days_0
+  : Date.compare (Date.convert.from.days 0%nat0_fast_decimal) (Date.introduction 1 Month.January 1 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_1460
-  : Date.compare (Date.convert.from.day_number 1460%nat0_fast_decimal) (Date.introduction 4 Month.December 31 I)
+Definition coding_calendar_all_computes_date_convert_from_days_1460
+  : Date.compare (Date.convert.from.days 1460%nat0_fast_decimal) (Date.introduction 4 Month.December 31 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_36523
+Definition coding_calendar_all_computes_date_convert_from_days_36523
   : Date.compare
-      (Date.convert.from.day_number 36523%nat0_fast_decimal) (Date.introduction 100 Month.December 31 I)
+      (Date.convert.from.days 36523%nat0_fast_decimal) (Date.introduction 100 Month.December 31 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_146096
+Definition coding_calendar_all_computes_date_convert_from_days_146096
   : Date.compare
-      (Date.convert.from.day_number 146096%nat0_fast_decimal) (Date.introduction 400 Month.December 31 I)
+      (Date.convert.from.days 146096%nat0_fast_decimal) (Date.introduction 400 Month.December 31 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_738944
+Definition coding_calendar_all_computes_date_convert_from_days_738944
   : Date.compare
-      (Date.convert.from.day_number 738944%nat0_fast_decimal) (Date.introduction 2024 Month.February 29 I)
+      (Date.convert.from.days 738944%nat0_fast_decimal) (Date.introduction 2024 Month.February 29 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_739940
+Definition coding_calendar_all_computes_date_convert_from_days_739940
   : Date.compare
-      (Date.convert.from.day_number 739940%nat0_fast_decimal) (Date.introduction 2026 Month.November 21 I)
+      (Date.convert.from.days 739940%nat0_fast_decimal) (Date.introduction 2026 Month.November 21 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_number_3652058
+Definition coding_calendar_all_computes_date_convert_from_days_3652058
   : Date.compare
-      (Date.convert.from.day_number 3652058%nat0_fast_decimal) (Date.introduction 9999 Month.December 31 I)
+      (Date.convert.from.days 3652058%nat0_fast_decimal) (Date.introduction 9999 Month.December 31 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_of_year_2024_60
-  : Option.map Date.day_number (Date.convert.from.day_of_year 2024 60) = Some 738944%nat0_fast_decimal
+Definition coding_calendar_all_computes_date_convert_from_ordinal_2024_60
+  : Option.map Date.day.number (Date.convert.from.ordinal 2024 60) = Some 738944%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_of_year_2024_366
-  : Option.map Date.day_number (Date.convert.from.day_of_year 2024 366) = Some 739250%nat0_fast_decimal
+Definition coding_calendar_all_computes_date_convert_from_ordinal_2024_366
+  : Option.map Date.day.number (Date.convert.from.ordinal 2024 366) = Some 739250%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_convert_from_day_of_year_refusal_2023_366
-  : Option.map Date.day_number (Date.convert.from.day_of_year 2023 366) = None
+Definition coding_calendar_all_computes_date_convert_from_ordinal_refusal_2023_366
+  : Option.map Date.day.number (Date.convert.from.ordinal 2023 366) = None
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_weekday_0001_01_01
@@ -512,193 +512,193 @@ Definition coding_calendar_all_delivers_date_extensionality
   := Date.extensionality.
 
 Definition coding_calendar_all_delivers_date_year_antecedence_section
-  : forall (y : Nat.Fast), Nat0.Fast.successor (Date.years_before y) = y
+  : forall (y : Nat.Fast), Nat0.Fast.successor (Date.years.before y) = y
   := Date.year.antecedence.section.
 
-Definition coding_calendar_all_delivers_date_month_validity_minimum
+Definition coding_calendar_all_delivers_date_months_validity_minimum
   : forall (y : Nat.Fast) (m : Month), Assert (Date.test.valid y m 1)
-  := Date.month.validity.minimum.
+  := Date.months.validity.minimum.
 
-Definition coding_calendar_all_delivers_date_month_validity_maximum
-  : forall (y : Nat.Fast) (m : Month), Assert (Date.test.valid y m (Date.days_in_month y m))
-  := Date.month.validity.maximum.
+Definition coding_calendar_all_delivers_date_months_validity_maximum
+  : forall (y : Nat.Fast) (m : Month), Assert (Date.test.valid y m (Date.days.in'.month y m))
+  := Date.months.validity.maximum.
 
-Definition coding_calendar_all_delivers_date_month_validity_clamping
+Definition coding_calendar_all_delivers_date_months_validity_clamping
   : forall (y : Nat.Fast) (m : Month) (n : Nat.Fast),
-      Assert (Date.test.valid y m (Nat.Fast.min n (Date.days_in_month y m)))
-  := Date.month.validity.clamping.
+      Assert (Date.test.valid y m (Nat.Fast.min n (Date.days.in'.month y m)))
+  := Date.months.validity.clamping.
 
-Definition coding_calendar_all_delivers_date_month_totality
-  : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months_in_year)%nat0_fast = None)
-  := Date.month.totality.
+Definition coding_calendar_all_delivers_date_months_totality
+  : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months.in'.year)%nat0_fast = None)
+  := Date.months.totality.
 
 Definition coding_calendar_all_delivers_date_first_month_specification
   : forall (d : Date),
-      Date.year (Date.first_day_of_month d) = Date.year d
-      /\ Date.month (Date.first_day_of_month d) = Date.month d
-      /\ Date.day (Date.first_day_of_month d) = 1
+      Date.year (Date.month's.first.day d) = Date.year d
+      /\ Date.month (Date.month's.first.day d) = Date.month d
+      /\ Date.day (Date.month's.first.day d) = 1
   := Date.first.month.specification.
 
 Definition coding_calendar_all_delivers_date_first_month_decomposition
   : forall (d : Date),
-      Date.day_number (Date.first_day_of_month d)
-      = (Date.days_before_year (Date.year d) + Date.days_before_month (Date.year d) (Date.month d))%nat0_fast
+      Date.day.number (Date.month's.first.day d)
+      = (Date.days.before.year (Date.year d) + Date.days.before.month (Date.year d) (Date.month d))%nat0_fast
   := Date.first.month.decomposition.
 
 Definition coding_calendar_all_delivers_date_first_month_order
-  : forall (d : Date), (Date.day_number (Date.first_day_of_month d) <= Date.day_number d)%nat0_fast
+  : forall (d : Date), (Date.day.number (Date.month's.first.day d) <= Date.day.number d)%nat0_fast
   := Date.first.month.order.
 
 Definition coding_calendar_all_delivers_date_first_year_specification
   : forall (d : Date),
-      Date.year (Date.first_day_of_year d) = Date.year d
-      /\ Date.month (Date.first_day_of_year d) = Month.January
-      /\ Date.day (Date.first_day_of_year d) = 1
+      Date.year (Date.year's.first.day d) = Date.year d
+      /\ Date.month (Date.year's.first.day d) = Month.January
+      /\ Date.day (Date.year's.first.day d) = 1
   := Date.first.year.specification.
 
 Definition coding_calendar_all_delivers_date_first_year_decomposition
-  : forall (d : Date), Date.day_number (Date.first_day_of_year d) = Date.days_before_year (Date.year d)
+  : forall (d : Date), Date.day.number (Date.year's.first.day d) = Date.days.before.year (Date.year d)
   := Date.first.year.decomposition.
 
 Definition coding_calendar_all_delivers_date_first_year_order
-  : forall (d : Date), (Date.day_number (Date.first_day_of_year d) <= Date.day_number d)%nat0_fast
+  : forall (d : Date), (Date.day.number (Date.year's.first.day d) <= Date.day.number d)%nat0_fast
   := Date.first.year.order.
 
 Definition coding_calendar_all_delivers_date_last_month_specification
   : forall (d : Date),
-      Date.year (Date.last_day_of_month d) = Date.year d
-      /\ Date.month (Date.last_day_of_month d) = Date.month d
-      /\ Date.day (Date.last_day_of_month d) = Date.days_in_month (Date.year d) (Date.month d)
+      Date.year (Date.month's.last.day d) = Date.year d
+      /\ Date.month (Date.month's.last.day d) = Date.month d
+      /\ Date.day (Date.month's.last.day d) = Date.days.in'.month (Date.year d) (Date.month d)
   := Date.last.month.specification.
 
 Definition coding_calendar_all_delivers_date_last_month_decomposition
   : forall (d : Date),
-      (Date.day_number (Date.last_day_of_month d) + 1
-        = Date.days_before_year (Date.year d)
-          + (Date.days_before_month (Date.year d) (Date.month d)
-            + Date.days_in_month (Date.year d) (Date.month d)))%nat0_fast
+      (Date.day.number (Date.month's.last.day d) + 1
+        = Date.days.before.year (Date.year d)
+          + (Date.days.before.month (Date.year d) (Date.month d)
+            + Date.days.in'.month (Date.year d) (Date.month d)))%nat0_fast
   := Date.last.month.decomposition.
 
 Definition coding_calendar_all_delivers_date_last_month_order
-  : forall (d : Date), (Date.day_number d <= Date.day_number (Date.last_day_of_month d))%nat0_fast
+  : forall (d : Date), (Date.day.number d <= Date.day.number (Date.month's.last.day d))%nat0_fast
   := Date.last.month.order.
 
 Definition coding_calendar_all_delivers_date_last_year_specification
   : forall (d : Date),
-      Date.year (Date.last_day_of_year d) = Date.year d
-      /\ Date.month (Date.last_day_of_year d) = Month.December
-      /\ Date.day (Date.last_day_of_year d) = 31
+      Date.year (Date.year's.last.day d) = Date.year d
+      /\ Date.month (Date.year's.last.day d) = Month.December
+      /\ Date.day (Date.year's.last.day d) = 31
   := Date.last.year.specification.
 
 Definition coding_calendar_all_delivers_date_last_year_decomposition
   : forall (d : Date),
-      (Date.day_number (Date.last_day_of_year d) + 1
-        = Date.days_before_year (Date.year d) + Date.days_in_year (Date.year d))%nat0_fast
+      (Date.day.number (Date.year's.last.day d) + 1
+        = Date.days.before.year (Date.year d) + Date.days.in'.year (Date.year d))%nat0_fast
   := Date.last.year.decomposition.
 
 Definition coding_calendar_all_delivers_date_last_year_order
-  : forall (d : Date), (Date.day_number d <= Date.day_number (Date.last_day_of_year d))%nat0_fast
+  : forall (d : Date), (Date.day.number d <= Date.day.number (Date.year's.last.day d))%nat0_fast
   := Date.last.year.order.
 
-Definition coding_calendar_all_delivers_date_addition_specification
+Definition coding_calendar_all_delivers_date_addition_days_specification
   : forall (x : Date) (k : Nat0.Fast),
-      Date.day_number (Date.add_days x k) = (Date.day_number x + k)%nat0_fast
-  := Date.addition.specification.
+      Date.day.number (Date.add.days x k) = (Date.day.number x + k)%nat0_fast
+  := Date.addition.days.specification.
 
-Definition coding_calendar_all_delivers_date_addition_identity
-  : forall (x : Date), Date.add_days x 0%nat0_fast = x
-  := Date.addition.identity.
+Definition coding_calendar_all_delivers_date_addition_days_identity
+  : forall (x : Date), Date.add.days x 0%nat0_fast = x
+  := Date.addition.days.identity.
 
-Definition coding_calendar_all_delivers_date_addition_associativity
+Definition coding_calendar_all_delivers_date_addition_days_associativity
   : forall (x : Date) (k : Nat0.Fast) (l : Nat0.Fast),
-      Date.add_days (Date.add_days x k) l = Date.add_days x (k + l)%nat0_fast
-  := Date.addition.associativity.
+      Date.add.days (Date.add.days x k) l = Date.add.days x (k + l)%nat0_fast
+  := Date.addition.days.associativity.
 
-Definition coding_calendar_all_delivers_date_addition_month_specification
+Definition coding_calendar_all_delivers_date_addition_months_specification
   : forall (d : Date) (k : Nat0.Fast),
-      Date.month_number (Date.add_months d k) = (Date.month_number d + k)%nat0_fast
-      /\ Date.day (Date.add_months d k)
+      Date.month.number (Date.add.months d k) = (Date.month.number d + k)%nat0_fast
+      /\ Date.day (Date.add.months d k)
         = Nat.Fast.min (Date.day d)
-            (Date.days_in_month (Date.year (Date.add_months d k)) (Date.month (Date.add_months d k)))
-  := Date.addition.month.specification.
+            (Date.days.in'.month (Date.year (Date.add.months d k)) (Date.month (Date.add.months d k)))
+  := Date.addition.months.specification.
 
-Definition coding_calendar_all_delivers_date_addition_month_preservation
+Definition coding_calendar_all_delivers_date_addition_months_preservation
   : forall (d : Date) (k : Nat0.Fast),
       (Date.day d
-        <= Date.days_in_month (Date.year (Date.add_months d k))
-          (Date.month (Date.add_months d k)))%nat_fast
-      -> Date.day (Date.add_months d k) = Date.day d
-  := Date.addition.month.preservation.
+        <= Date.days.in'.month (Date.year (Date.add.months d k))
+          (Date.month (Date.add.months d k)))%nat_fast
+      -> Date.day (Date.add.months d k) = Date.day d
+  := Date.addition.months.preservation.
 
-Definition coding_calendar_all_delivers_date_addition_month_identity
-  : forall (d : Date), Date.add_months d 0%nat0_fast = d
-  := Date.addition.month.identity.
+Definition coding_calendar_all_delivers_date_addition_months_identity
+  : forall (d : Date), Date.add.months d 0%nat0_fast = d
+  := Date.addition.months.identity.
 
-Definition coding_calendar_all_delivers_date_addition_year_specification
+Definition coding_calendar_all_delivers_date_addition_years_specification
   : forall (d : Date) (k : Nat0.Fast),
-      (Date.year (Date.add_years d k) : Nat0.Fast) = (Date.year d + k)%nat0_fast
-      /\ Date.month (Date.add_years d k) = Date.month d
-      /\ Date.day (Date.add_years d k)
-        = Nat.Fast.min (Date.day d) (Date.days_in_month (Date.year (Date.add_years d k)) (Date.month d))
-  := Date.addition.year.specification.
+      (Date.year (Date.add.years d k) : Nat0.Fast) = (Date.year d + k)%nat0_fast
+      /\ Date.month (Date.add.years d k) = Date.month d
+      /\ Date.day (Date.add.years d k)
+        = Nat.Fast.min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
+  := Date.addition.years.specification.
 
-Definition coding_calendar_all_delivers_date_addition_year_preservation
+Definition coding_calendar_all_delivers_date_addition_years_preservation
   : forall (d : Date) (k : Nat0.Fast),
-      (Date.day d <= Date.days_in_month (Date.year (Date.add_years d k)) (Date.month d))%nat_fast
-      -> Date.day (Date.add_years d k) = Date.day d
-  := Date.addition.year.preservation.
+      (Date.day d <= Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))%nat_fast
+      -> Date.day (Date.add.years d k) = Date.day d
+  := Date.addition.years.preservation.
 
-Definition coding_calendar_all_delivers_date_addition_year_identity
-  : forall (d : Date), Date.add_years d 0%nat0_fast = d
-  := Date.addition.year.identity.
+Definition coding_calendar_all_delivers_date_addition_years_identity
+  : forall (d : Date), Date.add.years d 0%nat0_fast = d
+  := Date.addition.years.identity.
 
-Definition coding_calendar_all_delivers_date_addition_year_reduction
+Definition coding_calendar_all_delivers_date_addition_years_reduction
   : forall (d : Date) (k : Nat0.Fast),
-      Date.add_years d k = Date.add_months d (k * Month.months_in_year)%nat0_fast
-  := Date.addition.year.reduction.
+      Date.add.years d k = Date.add.months d (k * Month.months.in'.year)%nat0_fast
+  := Date.addition.years.reduction.
 
 Definition coding_calendar_all_delivers_date_subtraction_inversion_addition
-  : forall (x : Date) (k : Nat0.Fast), Date.subtract_days (Date.add_days x k) k = Some x
+  : forall (x : Date) (k : Nat0.Fast), Date.sub.days (Date.add.days x k) k = Some x
   := Date.subtraction.inversion.addition.
 
 Definition coding_calendar_all_delivers_date_subtraction_specification
   : forall (x : Date) (k : Nat0.Fast) (y : Date),
-      Date.subtract_days x k = Some y <-> Date.add_days y k = x
+      Date.sub.days x k = Some y <-> Date.add.days y k = x
   := Date.subtraction.specification.
 
 Definition coding_calendar_all_delivers_date_subtraction_failure
   : forall (x : Date) (k : Nat0.Fast),
-      Date.subtract_days x k = None <-> (Date.day_number x < k)%nat0_fast
+      Date.sub.days x k = None <-> (Date.day.number x < k)%nat0_fast
   := Date.subtraction.failure.
 
 Definition coding_calendar_all_delivers_date_succession_specification
-  : forall (x : Date), Date.day_number (Date.next_day x) = (Date.day_number x + 1)%nat0_fast
+  : forall (x : Date), Date.day.number (Date.next.day x) = (Date.day.number x + 1)%nat0_fast
   := Date.succession.specification.
 
 Definition coding_calendar_all_delivers_date_succession_inversion
-  : forall (x : Date) (y : Date), Date.previous_day x = Some y <-> Date.next_day y = x
+  : forall (x : Date) (y : Date), Date.previous.day x = Some y <-> Date.next.day y = x
   := Date.succession.inversion.
 
 Definition coding_calendar_all_delivers_date_succession_origin
   : forall (d : Date),
-      Date.previous_day d = None <-> (Date.year d = 1 /\ d = Date.first_day_of_year d)
+      Date.previous.day d = None <-> (Date.year d = 1 /\ d = Date.year's.first.day d)
   := Date.succession.origin.
 
 Definition coding_calendar_all_delivers_date_difference_specification
-  : forall (x : Date) (k : Nat0.Fast), Date.days_between x (Date.add_days x k) = k
+  : forall (x : Date) (k : Nat0.Fast), Date.between.days x (Date.add.days x k) = k
   := Date.difference.specification.
 
 Definition coding_calendar_all_delivers_date_unix_addition
   : forall (d : Date) (k : Nat0.Fast),
-      Date.unix_day (Date.add_days d k) = (Date.unix_day d + k)%b_signed
+      Date.convert.into.unix.day (Date.add.days d k) = (Date.convert.into.unix.day d + k)%b_signed
   := Date.unix.addition.
 
 Definition coding_calendar_all_delivers_date_unix_section
-  : forall (d : Date), Date.convert.from.unix_day (Date.unix_day d) = Some d
+  : forall (d : Date), Date.convert.from.unix.day (Date.convert.into.unix.day d) = Some d
   := Date.unix.section.
 
 Definition coding_calendar_all_delivers_date_unix_specification
-  : forall (u : Bin.Signed) (d : Date), Date.convert.from.unix_day u = Some d <-> Date.unix_day d = u
+  : forall (u : Bin.Signed) (d : Date), Date.convert.from.unix.day u = Some d <-> Date.convert.into.unix.day d = u
   := Date.unix.specification.
 
 Definition coding_calendar_all_computes_date_less_than_or_equal_to
@@ -707,168 +707,168 @@ Definition coding_calendar_all_computes_date_less_than_or_equal_to
 
 Definition coding_calendar_all_computes_date_next_day_2023_12_31
   : Date.compare
-      (Date.next_day (Date.introduction 2023 Month.December 31 I))
+      (Date.next.day (Date.introduction 2023 Month.December 31 I))
       (Date.introduction 2024 Month.January 1 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_days_2024_02_28
   : Date.compare
-      (Date.add_days (Date.introduction 2024 Month.February 28 I) 1%nat0_fast_decimal)
+      (Date.add.days (Date.introduction 2024 Month.February 28 I) 1%nat0_fast_decimal)
       (Date.introduction 2024 Month.February 29 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_subtract_days_2024_03_01
-  : Option.map Date.day_number
-      (Date.subtract_days (Date.introduction 2024 Month.March 1 I) 1%nat0_fast_decimal)
+Definition coding_calendar_all_computes_date_sub_days_2024_03_01
+  : Option.map Date.day.number
+      (Date.sub.days (Date.introduction 2024 Month.March 1 I) 1%nat0_fast_decimal)
     = Some 738944%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_previous_day_refusal_0001_01_01
-  : Date.previous_day (Date.introduction 1 Month.January 1 I) = None
+  : Date.previous.day (Date.introduction 1 Month.January 1 I) = None
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_days_between_2000_01_01_2024_02_29
-  : Date.days_between
+Definition coding_calendar_all_computes_date_between_days_2000_01_01_2024_02_29
+  : Date.between.days
       (Date.introduction 2000 Month.January 1 I) (Date.introduction 2024 Month.February 29 I)
     = 8825%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_days_between_2024_02_29_2000_01_01
-  : Date.days_between
+Definition coding_calendar_all_computes_date_between_days_2024_02_29_2000_01_01
+  : Date.between.days
       (Date.introduction 2024 Month.February 29 I) (Date.introduction 2000 Month.January 1 I)
     = (- 8825%nat0_fast_decimal)%b_signed
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_first_day_of_month_2024_07_15
+Definition coding_calendar_all_computes_date_months_first_day_2024_07_15
   : Date.compare
-      (Date.first_day_of_month (Date.introduction 2024 Month.July 15 I))
+      (Date.month's.first.day (Date.introduction 2024 Month.July 15 I))
       (Date.introduction 2024 Month.July 1 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_last_day_of_month_2024_02_10
+Definition coding_calendar_all_computes_date_months_last_day_2024_02_10
   : Date.compare
-      (Date.last_day_of_month (Date.introduction 2024 Month.February 10 I))
+      (Date.month's.last.day (Date.introduction 2024 Month.February 10 I))
       (Date.introduction 2024 Month.February 29 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_last_day_of_month_2023_02_10
+Definition coding_calendar_all_computes_date_months_last_day_2023_02_10
   : Date.compare
-      (Date.last_day_of_month (Date.introduction 2023 Month.February 10 I))
+      (Date.month's.last.day (Date.introduction 2023 Month.February 10 I))
       (Date.introduction 2023 Month.February 28 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_first_day_of_year_2024_07_15
+Definition coding_calendar_all_computes_date_years_first_day_2024_07_15
   : Date.compare
-      (Date.first_day_of_year (Date.introduction 2024 Month.July 15 I))
+      (Date.year's.first.day (Date.introduction 2024 Month.July 15 I))
       (Date.introduction 2024 Month.January 1 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_last_day_of_year_2024_07_15
+Definition coding_calendar_all_computes_date_years_last_day_2024_07_15
   : Date.compare
-      (Date.last_day_of_year (Date.introduction 2024 Month.July 15 I))
+      (Date.year's.last.day (Date.introduction 2024 Month.July 15 I))
       (Date.introduction 2024 Month.December 31 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_month_number_2024_03_15
-  : Date.month_number (Date.introduction 2024 Month.March 15 I) = 24278%nat0_fast_decimal
+  : Date.month.number (Date.introduction 2024 Month.March 15 I) = 24278%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_2024_01_31
   : Date.compare
-      (Date.add_months (Date.introduction 2024 Month.January 31 I) 1%nat0_fast_decimal)
+      (Date.add.months (Date.introduction 2024 Month.January 31 I) 1%nat0_fast_decimal)
       (Date.introduction 2024 Month.February 29 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_2023_01_31
   : Date.compare
-      (Date.add_months (Date.introduction 2023 Month.January 31 I) 1%nat0_fast_decimal)
+      (Date.add.months (Date.introduction 2023 Month.January 31 I) 1%nat0_fast_decimal)
       (Date.introduction 2023 Month.February 28 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_2024_03_15
   : Date.compare
-      (Date.add_months (Date.introduction 2024 Month.March 15 I) 11%nat0_fast_decimal)
+      (Date.add.months (Date.introduction 2024 Month.March 15 I) 11%nat0_fast_decimal)
       (Date.introduction 2025 Month.February 15 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_stepwise_2024_01_31
   : Date.compare
-      (Date.add_months
-        (Date.add_months (Date.introduction 2024 Month.January 31 I) 1%nat0_fast_decimal) 1%nat0_fast_decimal)
+      (Date.add.months
+        (Date.add.months (Date.introduction 2024 Month.January 31 I) 1%nat0_fast_decimal) 1%nat0_fast_decimal)
       (Date.introduction 2024 Month.March 29 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_months_whole_2024_01_31
   : Date.compare
-      (Date.add_months (Date.introduction 2024 Month.January 31 I) 2%nat0_fast_decimal)
+      (Date.add.months (Date.introduction 2024 Month.January 31 I) 2%nat0_fast_decimal)
       (Date.introduction 2024 Month.March 31 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_years_2024_02_29
   : Date.compare
-      (Date.add_years (Date.introduction 2024 Month.February 29 I) 1%nat0_fast_decimal)
+      (Date.add.years (Date.introduction 2024 Month.February 29 I) 1%nat0_fast_decimal)
       (Date.introduction 2025 Month.February 28 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_add_years_2024_02_29_by_4
   : Date.compare
-      (Date.add_years (Date.introduction 2024 Month.February 29 I) 4%nat0_fast_decimal)
+      (Date.add.years (Date.introduction 2024 Month.February 29 I) 4%nat0_fast_decimal)
       (Date.introduction 2028 Month.February 29 I)
     = Comparison.Equal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_unix_epoch
-  : Date.day_number Date.unix_epoch = 719162%nat0_fast_decimal
+Definition coding_calendar_all_computes_date_epoch_unix
+  : Date.day.number Date.epoch.unix = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_unix_day_1970_01_01
-  : Date.unix_day (Date.introduction 1970 Month.January 1 I) = 0%b_signed
+Definition coding_calendar_all_computes_date_convert_into_unix_day_1970_01_01
+  : Date.convert.into.unix.day (Date.introduction 1970 Month.January 1 I) = 0%b_signed
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_unix_day_2000_01_01
-  : Date.unix_day (Date.introduction 2000 Month.January 1 I) = 10957%nat0_fast_decimal
+Definition coding_calendar_all_computes_date_convert_into_unix_day_2000_01_01
+  : Date.convert.into.unix.day (Date.introduction 2000 Month.January 1 I) = 10957%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_date_unix_day_0001_01_01
-  : Date.unix_day (Date.introduction 1 Month.January 1 I) = (- 719162%nat0_fast_decimal)%b_signed
+Definition coding_calendar_all_computes_date_convert_into_unix_day_0001_01_01
+  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 I) = (- 719162%nat0_fast_decimal)%b_signed
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_unix_day_0
-  : Option.map Date.day_number (Date.convert.from.unix_day 0%b_signed) = Some 719162%nat0_fast_decimal
+  : Option.map Date.day.number (Date.convert.from.unix.day 0%b_signed) = Some 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_unix_day_refusal
-  : Date.convert.from.unix_day (- 719163%nat0_fast_decimal)%b_signed = None
+  : Date.convert.from.unix.day (- 719163%nat0_fast_decimal)%b_signed = None
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_delivers_date_weekday_specification
+Definition coding_calendar_all_delivers_date_weekdays_specification
   : forall (n : Nat0.Fast),
-      Weekday.convert.into.nat0.fast (Date.weekday_of_day_number n) = (n %. Weekday.days_in_week)%nat0_fast
-  := Date.weekday.specification.
+      Weekday.convert.into.nat0.fast (Date.weekday.of'.day.number n) = (n %. Weekday.days.in'.week)%nat0_fast
+  := Date.weekdays.specification.
 
 Definition coding_calendar_all_delivers_date_number_boundedness
   : forall (d : Date),
-      (Date.days_before_year (Date.year d) <= Date.day_number d
-        /\ Date.day_number d < Date.days_before_year (Date.year d + 1)%nat_fast)%nat0_fast
+      (Date.days.before.year (Date.year d) <= Date.day.number d
+        /\ Date.day.number d < Date.days.before.year (Date.year d + 1)%nat_fast)%nat0_fast
   := Date.number.boundedness.
 
 Definition coding_calendar_all_delivers_date_year_uniqueness
   : forall (y1 : Nat.Fast) (y2 : Nat.Fast) (n : Nat0.Fast),
-      (Date.days_before_year y1 <= n)%nat0_fast -> (n < Date.days_before_year (y1 + 1)%nat_fast)%nat0_fast
-      -> (Date.days_before_year y2 <= n)%nat0_fast -> (n < Date.days_before_year (y2 + 1)%nat_fast)%nat0_fast
+      (Date.days.before.year y1 <= n)%nat0_fast -> (n < Date.days.before.year (y1 + 1)%nat_fast)%nat0_fast
+      -> (Date.days.before.year y2 <= n)%nat0_fast -> (n < Date.days.before.year (y2 + 1)%nat_fast)%nat0_fast
       -> y1 = y2
   := @Date.year.uniqueness.
 
@@ -878,65 +878,65 @@ Definition coding_calendar_all_delivers_iso_week_date
 
 Definition coding_calendar_all_delivers_iso_week_date_january_decomposition
   : forall (y : Nat.Fast),
-      Date.day_number (IsoWeekDate.january_4th y) = (Date.days_before_year y + 3%nat0_fast_decimal)%nat0_fast
+      Date.day.number (IsoWeekDate.year's.january.fourth y) = (Date.days.before.year y + 3%nat0_fast_decimal)%nat0_fast
   := IsoWeekDate.january.decomposition.
 
 Definition coding_calendar_all_delivers_iso_week_date_january_succession
   : forall (y : Nat.Fast),
-      Date.day_number (IsoWeekDate.january_4th (y + 1)%nat_fast)
-      = (Date.day_number (IsoWeekDate.january_4th y) + Date.days_in_year y)%nat0_fast
+      Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast)
+      = (Date.day.number (IsoWeekDate.year's.january.fourth y) + Date.days.in'.year y)%nat0_fast
   := IsoWeekDate.january.succession.
 
 Definition coding_calendar_all_delivers_iso_week_date_january_weekday
   : forall (y : Nat.Fast),
-      (Date.day_number (IsoWeekDate.january_4th y) %. Weekday.days_in_week)%nat0_fast
+      (Date.day.number (IsoWeekDate.year's.january.fourth y) %. Weekday.days.in'.week)%nat0_fast
       = Weekday.convert.into.nat0.fast
           (Weekday.next (Weekday.next (Weekday.next
-            (Date.weekday_of_day_number (Date.days_before_year y)))))
+            (Date.weekday.of'.day.number (Date.days.before.year y)))))
   := IsoWeekDate.january.weekday.
 
 Definition coding_calendar_all_delivers_iso_week_date_start_decomposition
   : forall (y : Nat.Fast),
-      IsoWeekDate.week_one_start y
-      = (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week
-        * Weekday.days_in_week)%nat0_fast
+      IsoWeekDate.year's.start y
+      = (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week
+        * Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.start.decomposition.
 
 Definition coding_calendar_all_delivers_iso_week_date_start_weekday
-  : forall (y : Nat.Fast), Date.weekday_of_day_number (IsoWeekDate.week_one_start y) = Weekday.Monday
+  : forall (y : Nat.Fast), Date.weekday.of'.day.number (IsoWeekDate.year's.start y) = Weekday.Monday
   := IsoWeekDate.start.weekday.
 
 Definition coding_calendar_all_delivers_iso_week_date_start_boundedness
   : forall (y : Nat.Fast),
-      (IsoWeekDate.week_one_start y <= Date.day_number (IsoWeekDate.january_4th y)
-        /\ Date.day_number (IsoWeekDate.january_4th y)
-          < IsoWeekDate.week_one_start y + Weekday.days_in_week)%nat0_fast
+      (IsoWeekDate.year's.start y <= Date.day.number (IsoWeekDate.year's.january.fourth y)
+        /\ Date.day.number (IsoWeekDate.year's.january.fourth y)
+          < IsoWeekDate.year's.start y + Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.start.boundedness.
 
 Definition coding_calendar_all_delivers_iso_week_date_year_length_dichotomy
   : forall (y : Nat.Fast),
-      IsoWeekDate.weeks_in_year y = 52%nat0_fast_decimal \/ IsoWeekDate.weeks_in_year y = 53%nat0_fast_decimal
+      IsoWeekDate.weeks.in'.year y = 52%nat0_fast_decimal \/ IsoWeekDate.weeks.in'.year y = 53%nat0_fast_decimal
   := IsoWeekDate.year.length.dichotomy.
 
 Definition coding_calendar_all_delivers_iso_week_date_year_length_specification
   : forall (y : Nat.Fast),
-      IsoWeekDate.weeks_in_year y = 53%nat0_fast_decimal
-      <-> (Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Thursday
+      IsoWeekDate.weeks.in'.year y = 53%nat0_fast_decimal
+      <-> (Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Thursday
           \/ (Date.test.leap y = true
-              /\ Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Wednesday))
+              /\ Date.weekday.of'.day.number (Date.days.before.year y) = Weekday.Wednesday))
   := IsoWeekDate.year.length.specification.
 
 Definition coding_calendar_all_delivers_iso_week_date_year_length_carry
   : forall (y : Nat.Fast),
-      (Date.day_number (IsoWeekDate.january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
-        = Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week
-          + IsoWeekDate.weeks_in_year y)%nat0_fast
+      (Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
+        = Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week
+          + IsoWeekDate.weeks.in'.year y)%nat0_fast
   := IsoWeekDate.year.length.carry.
 
 Definition coding_calendar_all_delivers_iso_week_date_year_succession
   : forall (y : Nat.Fast),
-      IsoWeekDate.week_one_start (y + 1)%nat_fast
-      = (IsoWeekDate.week_one_start y + IsoWeekDate.weeks_in_year y * Weekday.days_in_week)%nat0_fast
+      IsoWeekDate.year's.start (y + 1)%nat_fast
+      = (IsoWeekDate.year's.start y + IsoWeekDate.weeks.in'.year y * Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.year.succession.
 
 Definition coding_calendar_all_delivers_iso_week_date_extensionality
@@ -951,19 +951,19 @@ Definition coding_calendar_all_delivers_iso_week_date_week_boundedness
   : forall (k : Nat0.Fast),
       let y :=
         Date.year
-          (Date.convert.from.day_number
-            (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
-      (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
-        /\ k < Date.day_number (IsoWeekDate.january_4th (y + 1)%nat_fast) /. Weekday.days_in_week)%nat0_fast
+          (Date.convert.from.days
+            (k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday)%nat0_fast) in
+      (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week <= k
+        /\ k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week)%nat0_fast
   := IsoWeekDate.week.boundedness.
 
 Definition coding_calendar_all_delivers_iso_week_date_week_location
   : forall (y : Nat.Fast) (k : Nat0.Fast),
-      (Date.day_number (IsoWeekDate.january_4th y) /. Weekday.days_in_week <= k
-        -> k < Date.day_number (IsoWeekDate.january_4th (y + 1)%nat_fast) /. Weekday.days_in_week
-        -> Date.days_before_year y <= k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday
-          /\ k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday
-            < Date.days_before_year (y + 1)%nat_fast)%nat0_fast
+      (Date.day.number (IsoWeekDate.year's.january.fourth y) /. Weekday.days.in'.week <= k
+        -> k < Date.day.number (IsoWeekDate.year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
+        -> Date.days.before.year y <= k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
+          /\ k * Weekday.days.in'.week + Weekday.convert.into.nat0.fast Weekday.Thursday
+            < Date.days.before.year (y + 1)%nat_fast)%nat0_fast
   := IsoWeekDate.week.location.
 
 Definition coding_calendar_all_delivers_iso_week_date_conversion_date_retraction
@@ -982,25 +982,25 @@ Definition coding_calendar_all_delivers_iso_week_date_weekday_agreement_backward
   : forall (x : IsoWeekDate), Date.weekday (IsoWeekDate.convert.into.date x) = IsoWeekDate.weekday x
   := IsoWeekDate.weekday.agreement.backward.
 
-Definition coding_calendar_all_computes_iso_week_date_week_one_start_2025
-  : IsoWeekDate.week_one_start 2025
-    = Date.day_number (Date.introduction 2024 Month.December 30 I)
+Definition coding_calendar_all_computes_iso_week_date_years_start_2025
+  : IsoWeekDate.year's.start 2025
+    = Date.day.number (Date.introduction 2024 Month.December 30 I)
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_iso_week_date_weeks_in_year_2015
-  : IsoWeekDate.weeks_in_year 2015 = 53%nat0_fast_decimal
+  : IsoWeekDate.weeks.in'.year 2015 = 53%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_iso_week_date_weeks_in_year_2020
-  : IsoWeekDate.weeks_in_year 2020 = 53%nat0_fast_decimal
+  : IsoWeekDate.weeks.in'.year 2020 = 53%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_iso_week_date_weeks_in_year_2024
-  : IsoWeekDate.weeks_in_year 2024 = 52%nat0_fast_decimal
+  : IsoWeekDate.weeks.in'.year 2024 = 52%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_iso_week_date_weeks_in_year_2026
-  : IsoWeekDate.weeks_in_year 2026 = 53%nat0_fast_decimal
+  : IsoWeekDate.weeks.in'.year 2026 = 53%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_iso_week_date_test_valid_refusal_2024_53

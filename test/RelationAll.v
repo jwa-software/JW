@@ -36,11 +36,11 @@ Definition relation_all_delivers_well_founded_recursion
   := fun (A : Type) (R : A -> A -> Prop) (w : WF R) .
       WF.recursion (fun (x : A) (_ : forall (y : A), R y x -> Verum) . I).
 
-Definition relation_all_delivers_induced
+Definition relation_all_delivers_well_founded_induced_preservation
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),
       WF R -> WF (Induced R f)
   := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
-      WF.induced R f.
+      WF.induced.preservation R f.
 
 Definition relation_all_delivers_induced_rules
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) (y : A) (x : A),
@@ -112,7 +112,7 @@ Definition relation_all_delivers_closure
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
       (~ R m n <-> Closure.Reflexive R n m) /\ Order.Total (Closure.Reflexive R)
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A) .
-      conjoin (Closure.Reflexive.negation m n), Closure_total_order.
+      conjoin (Closure.Reflexive.negation m n), Closure_Reflexive_total_order.
 
 Definition relation_all_delivers_induced_reflexivity
   : forall (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop),

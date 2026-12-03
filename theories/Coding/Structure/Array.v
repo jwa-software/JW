@@ -39,12 +39,12 @@ Module equality := List.Fixed.equality.
 
 Module make. (* make *)
 
-(* make.plus *)
+(* make.nat *)
 (* [forall {A : Type} (k : Nat), A -> List.Fixed.Plus k A] *)
-Fixpoint plus {A : Type} (k : Nat) (a : A) : List.Fixed.Plus k A :=
+Fixpoint nat {A : Type} (k : Nat) (a : A) : List.Fixed.Plus k A :=
   match k return List.Fixed.Plus k A with
   | Nat.One          => Product.introduction a Unit.introduction
-  | Nat.Successor k' => Product.introduction a (plus k' a)
+  | Nat.Successor k' => Product.introduction a (nat k' a)
   end.
 
 End make. (* make *)
@@ -57,7 +57,7 @@ Definition make
   := fun (n : Nat0) {A : Type} (a : A) .
        match n return Array n A with
        | Nat0.Zero       => Unit.introduction
-       | Nat0.Positive k => make.plus k a
+       | Nat0.Positive k => make.nat k a
        end.
 
 Module set. (* set *)
@@ -105,12 +105,12 @@ Definition set
 
 Module making. (* making *)
 
-Module plus. (* making.plus *)
+Module nat. (* making.nat *)
 
-(* making.plus.conversion *)
+(* making.nat.conversion *)
 Lemma conversion
   : forall {A : Type} (k : Nat) (a : A),
-      List.Fixed.Plus.convert.into.list (make.plus k a) = List.replicate_positive k a.
+      List.Fixed.Plus.convert.into.list (make.nat k a) = List.replicate.nat k a.
 Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.
@@ -121,7 +121,7 @@ Proof.
     quod idem est.
 Qed.
 
-End plus. (* making.plus *)
+End nat. (* making.nat *)
 
 (* making.conversion *)
 Theorem conversion
@@ -133,7 +133,7 @@ Proof.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
-    ipso (making.plus.conversion &k &a).
+    ipso (making.nat.conversion &k &a).
 Qed.
 
 End making. (* making *)

@@ -43,7 +43,7 @@ Qed.
 (* Each property below passes from [R] to [Induced R f], since a law of
  * [Induced R f] at [x] and [y] is the law of [R] at [f x] and [f y].
  * Antisymmetry does not pass unless [f] is injective. They are theorems
- * rather than instances, as [WF.induced] is.
+ * rather than instances, as [WF.induced.preservation] is.
  *)
 
 (* reflexivity *)

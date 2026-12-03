@@ -88,22 +88,24 @@ Proof.
   ipso (Accessible.recursion &descent &b &a).
 Defined.
 
-End induced. (* induced *)
-
-(* If [R] is well founded, so is [Induced R f]. *)
-(* induced *)
-Theorem induced
+(* If [R] is well founded, so is [Induced R f]. The class's field is written
+ * [WF.accessibility], since [accessibility] here is the theorem above.
+ *)
+(* induced.preservation *)
+Theorem preservation
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       WF R -> WF (Induced R f).
 Proof.
   intros A B R f W.
-  ipso {| accessibility :=
+  ipso {| WF.accessibility :=
             fun (x : A) .
               Accessible.introduction
                 (fun (y : A) (s : Induced R f y x) .
-                    induced.accessibility (accessibility (f x)) y
+                    induced.accessibility (WF.accessibility (f x)) y
                                           (Induced.elimination s)) |}.
 Defined.
+
+End induced. (* induced *)
 
 End WF. (* WF *)
 

@@ -227,25 +227,31 @@ Definition right := fun (x : Byte) (k : Nat0) .
 
 End shift. (* shift *)
 
+Module append. (* append *)
+
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past two significant digits is refused.
  *)
-(* append_digit *)
+(* append.digit *)
 (* [Option Byte -> Bit -> Bit -> Bit -> Bit -> Option Byte] *)
-Definition append_digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some (Byte.introduction 0 0 0 0 x3 x2 x1 x0) =>
       Some (Byte.introduction x3 x2 x1 x0 d3 d2 d1 d0)
   | _ => None
   end.
 
+End append. (* append *)
+
+Module digit. (* digit *)
+
 (* The hexadecimal digit of four bits, the most significant first, before
  * the digits [rest].
  *)
-(* hex_digit *)
+(* digit.hex *)
 (* [Bit -> Bit -> Bit -> Bit -> Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
-Definition hex_digit :=
+Definition hex :=
   fun (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) (rest : Literal.HEX.Unsigned) .
     match d3, d2, d1, d0 with
     | 0%bit, 0%bit, 0%bit, 0%bit => Literal.HEX.Unsigned.Zero     rest
@@ -266,6 +272,8 @@ Definition hex_digit :=
     | 1%bit, 1%bit, 1%bit, 1%bit => Literal.HEX.Unsigned.Fifteen  rest
     end.
 
+End digit. (* digit *)
+
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
@@ -277,14 +285,16 @@ Definition numeral := fun (x : Byte) .
   match x with
   | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
       Literal.Unsigned.HEX
-        (hex_digit x7 x6 x5 x4
-          (hex_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))
+        (digit.hex x7 x6 x5 x4
+          (digit.hex x3 x2 x1 x0 Literal.HEX.Unsigned.End))
   end.
 
+Module literal. (* convert.into.literal *)
+
 (* The literal byte of [x], written in hexadecimal beside its bits. *)
-(* convert.into.literal_byte *)
+(* convert.into.literal.byte *)
 (* [Byte -> Literal.Byte] *)
-Definition literal_byte := fun (x : Byte) .
+Definition byte := fun (x : Byte) .
   match x with
   | Byte.introduction 0 0 0 0 0 0 0 0 => 0x00%literal_byte
   | Byte.introduction 0 0 0 0 0 0 0 1 => 0x01%literal_byte
@@ -544,6 +554,8 @@ Definition literal_byte := fun (x : Byte) .
   | Byte.introduction 1 1 1 1 1 1 1 1 => 0xff%literal_byte
   end.
 
+End literal. (* convert.into.literal *)
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
@@ -556,37 +568,37 @@ Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
   | Literal.HEX.Unsigned.End         =>
       x
   | Literal.HEX.Unsigned.Zero h'     =>
-      hex (append_digit x 0 0 0 0) h'
+      hex (append.digit x 0 0 0 0) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hex (append_digit x 0 0 0 1) h'
+      hex (append.digit x 0 0 0 1) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hex (append_digit x 0 0 1 0) h'
+      hex (append.digit x 0 0 1 0) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hex (append_digit x 0 0 1 1) h'
+      hex (append.digit x 0 0 1 1) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hex (append_digit x 0 1 0 0) h'
+      hex (append.digit x 0 1 0 0) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hex (append_digit x 0 1 0 1) h'
+      hex (append.digit x 0 1 0 1) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hex (append_digit x 0 1 1 0) h'
+      hex (append.digit x 0 1 1 0) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hex (append_digit x 0 1 1 1) h'
+      hex (append.digit x 0 1 1 1) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hex (append_digit x 1 0 0 0) h'
+      hex (append.digit x 1 0 0 0) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hex (append_digit x 1 0 0 1) h'
+      hex (append.digit x 1 0 0 1) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hex (append_digit x 1 0 1 0) h'
+      hex (append.digit x 1 0 1 0) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hex (append_digit x 1 0 1 1) h'
+      hex (append.digit x 1 0 1 1) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hex (append_digit x 1 1 0 0) h'
+      hex (append.digit x 1 1 0 0) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hex (append_digit x 1 1 0 1) h'
+      hex (append.digit x 1 1 0 1) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hex (append_digit x 1 1 1 0) h'
+      hex (append.digit x 1 1 1 0) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hex (append_digit x 1 1 1 1) h'
+      hex (append.digit x 1 1 1 1) h'
   end.
 
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
@@ -600,10 +612,12 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
   end.
 
+Module literal. (* convert.from.literal *)
+
 (* The byte of the literal byte [s]. *)
-(* convert.from.literal_byte *)
+(* convert.from.literal.byte *)
 (* [Literal.Byte -> Byte] *)
-Definition literal_byte := fun (s : Literal.Byte) .
+Definition byte := fun (s : Literal.Byte) .
   match s with
   | 0x00%literal_byte => Byte.introduction 0 0 0 0 0 0 0 0
   | 0x01%literal_byte => Byte.introduction 0 0 0 0 0 0 0 1
@@ -862,6 +876,8 @@ Definition literal_byte := fun (s : Literal.Byte) .
   | 0xfe%literal_byte => Byte.introduction 1 1 1 1 1 1 1 0
   | 0xff%literal_byte => Byte.introduction 1 1 1 1 1 1 1 1
   end.
+
+End literal. (* convert.from.literal *)
 
 End from. (* convert.from *)
 
@@ -1312,15 +1328,17 @@ End rotation. (* rotation *)
 
 Module conversion. (* conversion *)
 
-Module literal_byte. (* conversion.literal_byte *)
+Module literal. (* conversion.literal *)
 
-(* Each law is named by what [convert.into.literal_byte] is: [retraction] when
- * it undoes [convert.from.literal_byte], [section] when
- * [convert.from.literal_byte] undoes it.
+Module byte. (* conversion.literal.byte *)
+
+(* Each law is named by what [convert.into.literal.byte] is: [retraction] when
+ * it undoes [convert.from.literal.byte], [section] when
+ * [convert.from.literal.byte] undoes it.
  *)
-(* conversion.literal_byte.section *)
+(* conversion.literal.byte.section *)
 Theorem section
-  : forall (x : Byte), convert.from.literal_byte (convert.into.literal_byte x) = x.
+  : forall (x : Byte), convert.from.literal.byte (convert.into.literal.byte x) = x.
 Proof.
   intros x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1335,9 +1353,9 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-(* conversion.literal_byte.retraction *)
+(* conversion.literal.byte.retraction *)
 Theorem retraction
-  : forall (s : Literal.Byte), convert.into.literal_byte (convert.from.literal_byte s) = s.
+  : forall (s : Literal.Byte), convert.into.literal.byte (convert.from.literal.byte s) = s.
 Proof.
   intros s.
   match &s with
@@ -1361,26 +1379,28 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-End literal_byte. (* conversion.literal_byte *)
+Module mapping. (* conversion.literal.byte.mapping *)
 
-Module literal_bytes. (* conversion.literal_bytes *)
-
-(* [conversion.literal_byte.section] for every byte of a list. *)
-(* conversion.literal_bytes.section *)
+(* [conversion.literal.byte.section] for every byte of a list. *)
+(* conversion.literal.byte.mapping.section *)
 Theorem section
   : forall (l : List Byte),
-      List.map convert.from.literal_byte (List.map convert.into.literal_byte l) = l.
+      List.map convert.from.literal.byte (List.map convert.into.literal.byte l) = l.
 Proof.
   intros l.
   match &l with | Nil | Cons x (l' by IH) end per List.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz (conversion.literal_byte.section &x), &IH in |- *.
+    leibniz (conversion.literal.byte.section &x), &IH in |- *.
     quod idem est.
 Qed.
 
-End literal_bytes. (* conversion.literal_bytes *)
+End mapping. (* conversion.literal.byte.mapping *)
+
+End byte. (* conversion.literal.byte *)
+
+End literal. (* conversion.literal *)
 
 End conversion. (* conversion *)
 
