@@ -761,7 +761,7 @@ Proof.
       (conversion.difference.extension &a &b),
       (conversion.difference.extension &c &d)
       in |- *.
-    ipso (Integer.difference.nat0.well_definedness &f).
+    ipso (Integer.difference.nat0.invariance &f).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -1787,7 +1787,8 @@ Proof.
   {
     leibniz (conversion.multiplication (+ &q) &x), (conversion.multiplication (+ &q) &y) in |- *.
     ipso (Integer.multiplication.left.order.strict.monotonicity
-            (Nat.Fast.convert.into.nat &q) (convert.into.integer &x) (convert.into.integer &y) &g).
+            (Nat.Fast.convert.into.nat &q) (convert.into.integer &x) (convert.into.integer &y)
+            (Integer.order.sign.positivity (Nat.Fast.convert.into.nat &q)) &g).
   }
   ipso (modus aequans (conversion.order ((+ &q) * &x) ((+ &q) * &y)), &image).
 Qed.
