@@ -775,13 +775,15 @@ Fixpoint Ordered {A : Type} (lt : A -> A -> Prop) (t : Tree.Binary A) : Prop :=
       /\ Ordered lt r
   end.
 
+Module test. (* Tree.Bst.test *)
+
 (* The test that a tree is ordered by [cmp], answered as a [Bool]: at every
  * node each element of the left subtree compares [Less] with the node's, and
  * the node's compares [Less] with each element of the right subtree.
  *)
-(* Tree.Bst.is_ordered *)
+(* Tree.Bst.test.ordered *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Tree.Binary A -> Bool] *)
-Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) : Bool :=
+Fixpoint ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) : Bool :=
   match t with
   | Tree.Binary.Leaf       => true
   | Tree.Binary.Node l a r =>
@@ -803,8 +805,10 @@ Fixpoint is_ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) 
               | Comparison.Greater => false
               end)
             r)
-          (Bool.and (is_ordered cmp l) (is_ordered cmp r)))
+          (Bool.and (ordered cmp l) (ordered cmp r)))
   end.
+
+End test. (* Tree.Bst.test *)
 
 (* [cmp a b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
@@ -894,7 +898,7 @@ Module order. (* Tree.Bst.order *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
-      forall (t : Tree.Binary A), Assert (is_ordered cmp t) <-> Ordered lt t.
+      forall (t : Tree.Binary A), Assert (test.ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
   (* The test at each node answers [true] exactly for [Less], which is [lt]. *)
@@ -1882,22 +1886,24 @@ Fixpoint Balanced {A : Type} (t : Avl A) : Prop :=
 Definition Ordered := fun {A : Type} (lt : A -> A -> Prop) (t : Avl A) .
   Tree.Bst.Ordered lt (convert.into.tree t).
 
+Module test. (* Tree.Avl.test *)
+
 (* The test that a tree is [Measured], answered as a [Bool]. *)
-(* Tree.Avl.is_measured *)
+(* Tree.Avl.test.measured *)
 (* [forall {A : Type}, Avl A -> Bool] *)
-Fixpoint is_measured {A : Type} (t : Avl A) : Bool :=
+Fixpoint measured {A : Type} (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r h =>
       Bool.and
         (Nat0.equal_to h (++ (Nat0.max (height l) (height r))))
-        (Bool.and (is_measured l) (is_measured r))
+        (Bool.and (measured l) (measured r))
   end.
 
 (* The test that a tree is [Balanced], answered as a [Bool]. *)
-(* Tree.Avl.is_balanced *)
+(* Tree.Avl.test.balanced *)
 (* [forall {A : Type}, Avl A -> Bool] *)
-Fixpoint is_balanced {A : Type} (t : Avl A) : Bool :=
+Fixpoint balanced {A : Type} (t : Avl A) : Bool :=
   match t with
   | Tree.Avl.Leaf         => true
   | Tree.Avl.Node l _ r _ =>
@@ -1905,24 +1911,26 @@ Fixpoint is_balanced {A : Type} (t : Avl A) : Bool :=
         (Bool.or
           (Nat0.equal_to (height l) (height r))
           (Bool.or (Nat0.equal_to (height l) (++ (height r))) (Nat0.equal_to (height r) (++ (height l)))))
-        (Bool.and (is_balanced l) (is_balanced r))
+        (Bool.and (balanced l) (balanced r))
   end.
 
 (* The test that a tree is ordered by [cmp], read on the tree without its
  * heights.
  *)
-(* Tree.Avl.is_ordered *)
+(* Tree.Avl.test.ordered *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Avl A -> Bool] *)
-Definition is_ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
-  Tree.Bst.is_ordered cmp (convert.into.tree t).
+Definition ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
+  Tree.Bst.test.ordered cmp (convert.into.tree t).
 
 (* The three tests at once: a tree that passes is one that [insert] and
  * [remove] keep in shape.
  *)
-(* Tree.Avl.is_valid *)
+(* Tree.Avl.test.valid *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Avl A -> Bool] *)
-Definition is_valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
-  Bool.and (is_measured t) (Bool.and (is_balanced t) (is_ordered cmp t)).
+Definition valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
+  Bool.and (test.measured t) (Bool.and (test.balanced t) (test.ordered cmp t)).
+
+End test. (* Tree.Avl.test *)
 
 (* The same shape and the same stored heights, and [tester] passes the two
  * elements at each node. [tester] is bound outside the [fix], so the
@@ -2126,7 +2134,7 @@ Qed.
 
 (* Tree.Avl.measurement.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : Avl A), Assert (is_measured t) <-> Measured t.
+  : forall {A : Type} (t : Avl A), Assert (test.measured t) <-> Measured t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -2166,7 +2174,7 @@ Module equilibrium. (* Tree.Avl.equilibrium *)
 
 (* Tree.Avl.equilibrium.reflection *)
 Theorem reflection
-  : forall {A : Type} (t : Avl A), Assert (is_balanced t) <-> Balanced t.
+  : forall {A : Type} (t : Avl A), Assert (test.balanced t) <-> Balanced t.
 Proof.
   intros A t.
   lemma equation
@@ -2254,7 +2262,7 @@ Module order. (* Tree.Avl.order *)
 Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
-      forall (t : Avl A), Assert (is_ordered cmp t) <-> Ordered lt t.
+      forall (t : Avl A), Assert (test.ordered cmp t) <-> Ordered lt t.
 Proof.
   intros A cmp lt C t.
   ipso (Tree.Bst.order.reflection &C (convert.into.tree &t)).
@@ -2269,13 +2277,13 @@ Theorem reflection
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
       forall (t : Avl A),
-        Assert (is_valid cmp t) <-> Measured t /\ Balanced t /\ Ordered lt t.
+        Assert (test.valid cmp t) <-> Measured t /\ Balanced t /\ Ordered lt t.
 Proof.
   intros A cmp lt C t.
   let proof qm := measurement.reflection &t.
   let proof qb := equilibrium.reflection &t.
   let proof qo := order.reflection &C &t.
-  simpl is_valid in |- *.
+  simpl test.valid in |- *.
   divide et impera.
   - intro w.
     modus aequans (Assert.conjunction _ _), &w |- w1.

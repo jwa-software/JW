@@ -21,17 +21,25 @@ Abbreviation Sized := T.
 
 Local Open Scope jw_bool_scope.
 
-(* is_empty *)
+Module test. (* test *)
+
+(* test.empty *)
 (* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
-Definition is_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) .
+Definition empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) .
   match cardinality x with
   | Nat0.Zero       => true
   | Nat0.Positive _ => false
   end.
 
-(* is_not_empty *)
+Module not. (* test.not *)
+
+(* test.not.empty *)
 (* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
-Definition is_not_empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) . ! is_empty x.
+Definition empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) . ! test.empty x.
+
+End not. (* test.not *)
+
+End test. (* test *)
 
 Module emptiness. (* emptiness *)
 
@@ -39,10 +47,10 @@ Module emptiness. (* emptiness *)
 Theorem reflection
   : forall {F : Type -> Type} {S : Sized F} {A : Type}
       (x : F A),
-      Assert (is_empty x) <-> cardinality x = Nat0.Zero.
+      Assert (test.empty x) <-> cardinality x = Nat0.Zero.
 Proof.
   intros F S A x.
-  simpl is_empty in |- *.
+  simpl test.empty in |- *.
   match (cardinality x) with | | p end |- c; divide et impera; simpl in |- *.
   - intro h.
     quod idem est.
@@ -61,11 +69,11 @@ Module inhabitation. (* inhabitation *)
 (* inhabitation.reflection *)
 Theorem reflection
   : forall {F : Type -> Type} {S : Sized F} {A : Type} (x : F A),
-      Assert (is_not_empty x) <-> ~ (cardinality x = Nat0.Zero).
+      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Zero).
 Proof.
   intros F S A x.
-  simpl is_not_empty in |- *.
-  let proof n := Assert.negation (is_empty x).
+  simpl test.not.empty in |- *.
+  let proof n := Assert.negation (test.empty x).
   let proof c := Negation.congruence (emptiness.reflection x).
   ipso (Biconditional.transitivity n c).
 Qed.

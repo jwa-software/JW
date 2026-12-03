@@ -63,21 +63,25 @@ Definition unwrap_or := fun {A : Type} {E : Type} (d : A) (r : Result A E) .
   | Result.Error _ => d
   end.
 
-(* is_ok *)
+Module test. (* test *)
+
+(* test.ok *)
 (* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
-Definition is_ok := fun {A : Type} {E : Type} (r : Result A E) .
+Definition ok := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
   | Result.Ok _    => true
   | Result.Error _ => false
   end.
 
-(* is_error *)
+(* test.error *)
 (* [forall {A : Type} {E : Type}, Result A E -> Bool] *)
-Definition is_error := fun {A : Type} {E : Type} (r : Result A E) .
+Definition error := fun {A : Type} {E : Type} (r : Result A E) .
   match r with
   | Result.Ok _    => false
   | Result.Error _ => true
   end.
+
+End test. (* test *)
 
 Module convert. (* convert *)
 
@@ -280,7 +284,7 @@ Module ok. (* classification.ok *)
 (* classification.ok.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
-      is_ok r = true <-> forsome (a : A), r = Result.Ok a.
+      test.ok r = true <-> forsome (a : A), r = Result.Ok a.
 Proof.
   intros A E r.
   divide et impera.
@@ -304,7 +308,7 @@ Module error. (* classification.error *)
 (* classification.error.specification *)
 Theorem specification
   : forall {A : Type} {E : Type} (r : Result A E),
-      is_error r = true <-> forsome (e : E), r = Result.Error e.
+      test.error r = true <-> forsome (e : E), r = Result.Error e.
 Proof.
   intros A E r.
   divide et impera.

@@ -322,14 +322,6 @@ Definition divides := fun (d : Nat0) (n : Nat0) .
   | + p => equal_to (n %. p) 0
   end.
 
-(* is_even *)
-(* [Nat0 -> Bool] *)
-Definition is_even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
-
-(* is_odd *)
-(* [Nat0 -> Bool] *)
-Definition is_odd := fun (n : Nat0) . equal_to (n %. (Nat.Successor Nat.One)) (+ Nat.One).
-
 (* Euclid's algorithm with fuel, so that it is structural and evaluates: each
  * call strips a [Successor]. From [gcd] the second argument never exceeds the
  * fuel, so at fuel [One] it is [+ One], and [+ q] is the right answer there.
@@ -379,10 +371,26 @@ Fixpoint trial (n : Nat0) (d : Nat) : Bool :=
   | Nat.Successor d' => Bool.or (divides (+ (Nat.Successor d)) n) (trial n d')
   end.
 
-(* [d + 2] is prime when none of [2] to [d + 1] divides it. *)
-(* is_prime *)
+(* [n] has a divisor strictly between one and itself, which it names. *)
+(* Composite *)
+(* [Nat0 -> Prop] *)
+Definition Composite := fun (n : Nat0) .
+  forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
+
+Module test. (* test *)
+
+(* test.even *)
 (* [Nat0 -> Bool] *)
-Definition is_prime := fun (n : Nat0) .
+Definition even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
+
+(* test.odd *)
+(* [Nat0 -> Bool] *)
+Definition odd := fun (n : Nat0) . equal_to (n %. (Nat.Successor Nat.One)) (+ Nat.One).
+
+(* [d + 2] is prime when none of [2] to [d + 1] divides it. *)
+(* test.prime *)
+(* [Nat0 -> Bool] *)
+Definition prime := fun (n : Nat0) .
   match n with
   | 0                                   => false
   | + Nat.One                           => false
@@ -390,21 +398,17 @@ Definition is_prime := fun (n : Nat0) .
   | + (Nat.Successor (Nat.Successor d)) => Bool.negate (trial n d)
   end.
 
-(* [n] has a divisor strictly between one and itself, which it names. *)
-(* Composite *)
-(* [Nat0 -> Prop] *)
-Definition Composite := fun (n : Nat0) .
-  forsome (d : Nat0), (+ Nat.One) < d /\ d < n /\ Divides d n.
-
-(* is_composite *)
+(* test.composite *)
 (* [Nat0 -> Bool] *)
-Definition is_composite := fun (n : Nat0) .
+Definition composite := fun (n : Nat0) .
   match n with
   | 0                                   => false
   | + Nat.One                           => false
   | + (Nat.Successor Nat.One)           => false
   | + (Nat.Successor (Nat.Successor d)) => trial n d
   end.
+
+End test. (* test *)
 
 (* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
  * before, so that [p] steps compute both where the recurrence written out
@@ -3598,11 +3602,11 @@ End trial. (* trial *)
 Module compositeness. (* compositeness *)
 
 (* compositeness.reflection *)
-Theorem reflection : forall (n : Nat0), is_composite n = true <-> Composite n.
+Theorem reflection : forall (n : Nat0), test.composite n = true <-> Composite n.
 Proof.
   intros n.
   match n with | | p end.
-  - simpl is_composite in |- *.
+  - simpl test.composite in |- *.
     divide et impera.
     + intro h.
       ex h quodlibet.
@@ -3615,7 +3619,7 @@ Proof.
       match below with | j ej end.
       match k with | | q end; simpl in ej; ex ej quodlibet.
   - match p with | | p' end.
-    + simpl is_composite in |- *.
+    + simpl test.composite in |- *.
       divide et impera.
       * intro h.
         ex h quodlibet.
@@ -3627,7 +3631,7 @@ Proof.
         ex (order.strict.irreflexivity (+ Nat.One) (order.strict.transitivity above below))
           quodlibet.
     + match p' with | | d end.
-      * simpl is_composite in |- *.
+      * simpl test.composite in |- *.
         divide et impera.
         -- intro h.
            ex h quodlibet.
@@ -3650,7 +3654,7 @@ Proof.
                  simpl ( _ < _ )%n in small.
                  match small with | j ej end.
                  match e with | | e' end; simpl in ej; ex ej quodlibet.
-      * simpl is_composite in |- *.
+      * simpl test.composite in |- *.
         divide et impera.
         -- intro h.
            match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with
@@ -3709,11 +3713,11 @@ End compositeness. (* compositeness *)
 Module primality. (* primality *)
 
 (* primality.reflection *)
-Theorem reflection : forall (n : Nat0), is_prime n = true <-> Prime n.
+Theorem reflection : forall (n : Nat0), test.prime n = true <-> Prime n.
 Proof.
   intros n.
   match n with | | p end.
-  - simpl is_prime in |- *.
+  - simpl test.prime in |- *.
     divide et impera.
     + intro h.
       ex h quodlibet.
@@ -3725,7 +3729,7 @@ Proof.
       simpl in e.
       ex e quodlibet.
   - match p with | | p' end.
-    + simpl is_prime in |- *.
+    + simpl test.prime in |- *.
       divide et impera.
       * intro h.
         ex h quodlibet.
@@ -3734,7 +3738,7 @@ Proof.
         match h with | above _ end.
         ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
     + match p' with | | d end.
-      * simpl is_prime in |- *.
+      * simpl test.prime in |- *.
         divide et impera.
         -- intro h.
            simpl Prime in |- *.
@@ -3764,7 +3768,7 @@ Proof.
                          match e with | | e' end; simpl in ej; ex ej quodlibet.
         -- intro h.
            quod idem est.
-      * simpl is_prime in |- *.
+      * simpl test.prime in |- *.
         divide et impera.
         -- intro h.
            match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried.
@@ -3873,9 +3877,9 @@ Proof.
            | forth _
            end.
            ipso (disjoin _, (forth tried)).
-        -- lemma prime : is_prime (+ (Nat.Successor (Nat.Successor d))) = true.
+        -- lemma prime : test.prime (+ (Nat.Successor (Nat.Successor d))) = true.
            {
-             simpl is_prime in |- *.
+             simpl test.prime in |- *.
              leibniz tried in |- *.
              simpl in |- *.
              quod idem est.
@@ -3970,10 +3974,10 @@ Qed.
 End addition. (* parity.even.addition *)
 
 (* parity.even.reflection *)
-Theorem reflection : forall (n : Nat0), is_even n = true <-> Even n.
+Theorem reflection : forall (n : Nat0), test.even n = true <-> Even n.
 Proof.
   intros n.
-  simpl is_even, Even in |- *.
+  simpl test.even, Even in |- *.
   ipso (divisibility.reflection (+ (Nat.Successor Nat.One)) n).
 Qed.
 
@@ -4019,10 +4023,10 @@ Qed.
 End addition. (* parity.odd.addition *)
 
 (* parity.odd.reflection *)
-Theorem reflection : forall (n : Nat0), is_odd n = true <-> Odd n.
+Theorem reflection : forall (n : Nat0), test.odd n = true <-> Odd n.
 Proof.
   intros n.
-  simpl is_odd in |- *.
+  simpl test.odd in |- *.
   divide et impera.
   - intro e.
     modus aequans
@@ -4082,7 +4086,7 @@ Proof.
   modus aequans (divisibility.remainder n (Nat.Successor Nat.One)), he |- zero.
   match (parity.odd.reflection n) with | _ back end.
   let proof o := back ho.
-  simpl is_odd in o.
+  simpl test.odd in o.
   modus aequans
     (Ordered.comparison.equality.reflection (n %. (Nat.Successor Nat.One)) (+ Nat.One)),
     o
