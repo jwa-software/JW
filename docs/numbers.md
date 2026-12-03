@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Numbers
 
-`JW.Types` holds seven number types:
+`JW.Types` holds eight number types:
 
 | Type | Values | Scope key |
 |:---|:---|:---|
@@ -16,6 +16,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Nat.Fast` | from 1, in binary | `%nat_fast` |
 | `Nat0.Fast` | from 0, in binary | `%nat0_fast` |
 | `Bin.Signed` | every integer, in binary | `%b` |
+| `Rational.Fast` | every fraction, a `Bin.Signed` over a `Nat.Fast` | `%q_fast` |
 
 ---
 
@@ -152,3 +153,17 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - **multiplication:** `Nat0.multiplication.left.order.strict.monotonicity` (by a positive factor) and `Nat0.multiplication.left.order.monotonicity`, which needs no premise on the factor;
 - **division:** `Nat0.division.characterization` (`m * d <= n <-> m <= n /. d`);
 - **positional numbers:** for a count `q` of units `k` and a rest `r < k`, `Nat0.order.positional.boundedness` (`q < b -> k * q + r < k * b`) and `Nat0.order.positional.monotonicity` (`q1 < q2 -> k * q1 + r1 < k * q2 + r2`, whatever `r2`).
+
+---
+
+## Rational.Fast
+
+**A fraction on the binary numbers, always in lowest terms.** `Rational.Fast.introduction n d p` takes a `Bin.Signed` numerator `n`, a `Nat.Fast` denominator `d`, never zero by its type, and a proof `p` of `Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d))`: the two share no divisor but one. `Rational.Fast.make n d` divides both by their greatest common divisor, and on a closed value its proof computes to `I`, so `make 2 4` and `make 1 2` are one term and `Identity.reflexivity` compares them.
+
+**It is written in decimal digits**, under its one key: `1.5%q_fast`, `(-0.25)%q_fast`, `7%q_fast`, and `15e-1%q_fast` with an exponent of ten, each read exactly; hexadecimal is refused. A closed value whose denominator has no prime factor but 2 and 5 prints back as a decimal, `(0.5 + 0.25)%q_fast` as `0.75%q_fast`; any other, such as a third, prints as its term.
+
+**`Rational.Fast.convert.from.scientific m e` is `m` times ten to the `e`**, exactly, for the two `Bin.Signed` a `Json.Number` holds: `Rational.Fast.convert.from.scientific 1111%b (-1)%b` is `1.5%q_fast`. `Rational.Fast.convert.from.bin.signed` embeds an integer, and `Rational.Fast.convert.into.bin.signed` gives it back, `None` unless the denominator is one.
+
+**Its arithmetic and order are those of `Rational`**: `negate`, `add`, `sub` and `mul`, written `-`, `+` and `*` under `%q_fast`, `inverse`, which answers `None` at zero, `compare`, `<` and `<=`, and the tests `equal_to`, `less_than`, `min` and `max` of `Ordered`.
+
+**Its laws are `Rational`'s, through `mutatis mutandis`.** `Rational.Fast.convert.into.rational` converts a value, and a conversion law per operation, registered with the tactic, says what the operation becomes in `Rational` (`Rational.Fast.conversion.addition`, `Rational.Fast.conversion.making`, `Rational.Fast.conversion.zero`). The instances are those of `Rational`: `Rational_Fast_ordered`, and `Rational_Fast_ring` with the monoids and groups beneath it.

@@ -7110,6 +7110,11 @@ Definition gcd := fun (a : Fast) (b : Fast) .
   | + q => Euclid.with'.fuel q a (+ q)
   end.
 
+(* Whether [a] and [b] share no divisor but one. *)
+(* Fast.coprime *)
+(* [Fast -> Fast -> Bool] *)
+Definition coprime := fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
+
 Module and. (* Fast.and *)
 
 Module nat. (* Fast.and.nat *)
@@ -8889,6 +8894,19 @@ Proof.
     ipso (conversion.gcd.sufficiency &q &a (+ &q) &enough).
 Qed.
 
+(* Fast.conversion.coprime *)
+Theorem coprime
+  : forall (a : Fast) (b : Fast),
+      coprime a b = Nat0.coprime (convert.into.nat0 a) (convert.into.nat0 b).
+Proof.
+  intros a b.
+  simpl coprime, Nat0.coprime in |- *.
+  leibniz (conversion.comparison.equality (Fast.gcd &a &b) (+ Nat.Fast.Unity)),
+          (conversion.gcd &a &b) in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
 (* Fast.conversion.conjunction *)
 Theorem conjunction
   : forall (m : Fast) (n : Fast),
@@ -9145,6 +9163,7 @@ Qed.
     :: constr:(@Nat0.Fast.conversion.division)
     :: constr:(@Nat0.Fast.conversion.modulo)
     :: constr:(@Nat0.Fast.conversion.gcd)
+    :: constr:(@Nat0.Fast.conversion.coprime)
     :: constr:(@Nat0.Fast.conversion.conjunction)
     :: constr:(@Nat0.Fast.conversion.disjunction)
     :: constr:(@Nat0.Fast.conversion.sejunction)
