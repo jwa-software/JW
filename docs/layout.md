@@ -58,7 +58,7 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 | `Types/Derived/` | Operations derived from an algebraic structure: `Power`, an element combined with itself under an operation, and `Support`, whether a value of a semiring differs from `zero` |
 | `Types/Former/` | The type formers, which build a type from other types: `Option`, `Product`, `Coproduct`, `Result`, `Assignment`, the dependent `Sigma`, and `Assert`, the proposition a `Bool` reads as |
 | `Types/Literal/` | `Literal`, the reader behind `Number Notation` and `String Notation`, and `DEC` and `HEX`, the digit types a number literal is read into, which `Literal` joins over both bases; `Literal.Byte` is the byte a string literal arrives in |
-| `Types/Number/` | `Nat` with `Nat.Fast`, `Nat0` with `Nat0.Fast`, `Integer`, `Rational`; `Types.Number.All` also forwards `Literal` |
+| `Types/Number/` | `Nat` with `Nat.Fast`, `Nat0` with `Nat0.Fast`, `Integer`, `Rational` with `Rational.Fast`; `Types.Number.All` also forwards `Literal` and `Assert` |
 | `Types/Number/Binary/` | `Bin.Signed`, also forwarded by `Types.Number.All` |
 | `Types/Typeclass/` | The type classes of `Types`: `Ordered` and `Comparable`, which order and tell apart the values of a type, `Container`, `Functor`, `Monad` and `Sized`, which describe a container, and `Iterator` and `Iterable`, which walk one; `Types.Collection.All` also forwards the container classes, `Iterator` and `Iterable`, and `Coding.Structure.All` and `Coding.Text.All` forward `Container`, `Iterable` and `Sized` |
 | `Coding/Calendar/` | `Month`, the twelve months, and `Weekday`, the seven days of the week, kept with the calendars rather than in `Types/Base/` |

@@ -100,7 +100,7 @@ Proof.
 Qed.
 ```
 
-**What it refuses:** a place with nothing to move. It does not move beneath `/\`, `->` or a quantifier, so a conjunction is split first, and a fact the binary type needs is stated as a `lemma` whose proof moves it. A conversion and its laws join the tactic by `Ltac2 Set MUTATIS_MUTANDIS.conversions` and `Ltac2 Set MUTATIS_MUTANDIS.laws` in the file that proves them, as `Nat.v`, `Nat0.v` and `Bin.v` do.
+**What it refuses:** a place with nothing to move. It does not move beneath `/\`, `->` or a quantifier, so a conjunction is split first, and a fact the binary type needs is stated as a `lemma` whose proof moves it. A conversion and its laws join the tactic by `Ltac2 Set MUTATIS_MUTANDIS.conversions` and `Ltac2 Set MUTATIS_MUTANDIS.laws` in the file that proves them, as `Nat.v`, `Nat0.v`, `Bin.v` and `Rational.v` do.
 
 ---
 
