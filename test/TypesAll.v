@@ -1350,6 +1350,12 @@ Definition types_all_delivers_list_plus_comparable
       (a : List.Plus A) (b : List.Plus A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
+Definition types_all_delivers_list_fixed_comparable
+  : forall (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A),
+      Comparable.equal_to x y = true <-> x = y
+  := fun (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A) .
+      Comparable.reflection x y.
+
 Definition types_all_delivers_list_heterogeneous_comparable
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
     -> List.Heterogeneous (Nat0 :: Bool :: [])%list -> Bool

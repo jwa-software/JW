@@ -5580,6 +5580,353 @@ End Heterogeneous. (* List.Heterogeneous *)
 
 Abbreviation Heterogeneous := Heterogeneous.T.
 
+Module Fixed. (* List.Fixed *)
+
+Module Plus. (* Fixed.Plus *)
+
+(* A list of exactly [k] elements of [A], [k] a [Nat] and so at least one:
+ * [k] nested [Product]s of [A] ending in [Unit], the values a heterogeneous
+ * list of [k] places of type [A] has. It is computed from [k] itself rather
+ * than from a [List Type], which would put [A] a universe below [List]'s own
+ * operations and leave no room for the instances of [Fixed]. The name is
+ * that of [List.Plus]: one element or more.
+ *)
+(* Fixed.Plus.T *)
+(* [Nat -> Type -> Type] *)
+Fixpoint T (k : Nat) (A : Type) : Type :=
+  match k with
+  | Nat.One          => Product A Unit
+  | Nat.Successor k' => Product A (T k' A)
+  end.
+
+Abbreviation Plus := T.
+
+(* Fixed.Plus.map *)
+(* [forall {A : Type} {B : Type}, (A -> B) -> forall {k : Nat}, Plus k A -> Plus k B] *)
+Fixpoint map {A : Type} {B : Type} (f : A -> B) {k : Nat} : Plus k A -> Plus k B :=
+  match k return Plus k A -> Plus k B with
+  | Nat.One          =>
+      fun (x : Product A Unit) .
+        match x with
+        | Product.introduction a u => Product.introduction (f a) u
+        end
+  | Nat.Successor k' =>
+      fun (x : Product A (Plus k' A)) .
+        match x with
+        | Product.introduction a x' => Product.introduction (f a) (map f (k := k') x')
+        end
+  end.
+
+Module convert. (* Fixed.Plus.convert *)
+
+Module into. (* Fixed.Plus.convert.into *)
+
+(* Fixed.Plus.convert.into.list *)
+(* [forall {A : Type} {k : Nat}, Plus k A -> List A] *)
+Fixpoint list {A : Type} {k : Nat} : Plus k A -> List A :=
+  match k return Plus k A -> List A with
+  | Nat.One          =>
+      fun (x : Product A Unit) .
+        match x with
+        | Product.introduction a _ => a :: []
+        end
+  | Nat.Successor k' =>
+      fun (x : Product A (Plus k' A)) .
+        match x with
+        | Product.introduction a x' => a :: list (k := k') x'
+        end
+  end.
+
+End into. (* Fixed.Plus.convert.into *)
+
+Module from. (* Fixed.Plus.convert.from *)
+
+(* The length is given, since a list of any other length has no answer. *)
+(* Fixed.Plus.convert.from.list *)
+(* [forall {A : Type} (k : Nat), List A -> Option (Plus k A)] *)
+Fixpoint list {A : Type} (k : Nat) (l : List A) : Option (Plus k A) :=
+  match k return Option (Plus k A) with
+  | Nat.One          =>
+      match l with
+      | a :: [] => Some (Product.introduction a Unit.introduction)
+      | _       => None
+      end
+  | Nat.Successor k' =>
+      match l with
+      | []      => None
+      | a :: l' => Option.map (Product.introduction a) (list k' l')
+      end
+  end.
+
+End from. (* Fixed.Plus.convert.from *)
+
+End convert. (* Fixed.Plus.convert *)
+
+Module conversion. (* Fixed.Plus.conversion *)
+
+Module list. (* Fixed.Plus.conversion.list *)
+
+(* Fixed.Plus.conversion.list.retraction *)
+Theorem retraction
+  : forall {A : Type} {k : Nat} (x : Plus k A), convert.from.list k (convert.into.list x) = Some x.
+Proof.
+  intros A k.
+  match k with | | k' by IH end per Nat.induction.
+  - intro x.
+    match &x with | a u end.
+    match &u with | end.
+    simpl in |- *.
+    quod idem est.
+  - intro x.
+    match &x with | a x' end.
+    simpl in |- *.
+    leibniz (&IH &x') in |- *.
+    simpl in |- *.
+    (* The two pairs differ only in how their second type is written,
+     * [Plus k' A] against its unfolding.
+     *)
+    ipso (Identity.reflexivity _).
+Qed.
+
+(* Fixed.Plus.conversion.list.length *)
+Theorem length
+  : forall {A : Type} {k : Nat} (x : Plus k A),
+      List.length (convert.into.list x) = Nat0.Positive k.
+Proof.
+  intros A k.
+  match k with | | k' by IH end per Nat.induction.
+  - intro x.
+    match &x with | a u end.
+    simpl in |- *.
+    quod idem est.
+  - intro x.
+    match &x with | a x' end.
+    simpl in |- *.
+    leibniz (&IH &x') in |- *.
+    simpl in |- *.
+    simpl Nat.inc in |- *.
+    quod idem est.
+Qed.
+
+(* Fixed.Plus.conversion.list.naturality *)
+Theorem naturality
+  : forall {A : Type} {B : Type} (f : A -> B) {k : Nat} (x : Plus k A),
+      convert.into.list (map f x) = List.map f (convert.into.list x).
+Proof.
+  intros A B f k.
+  match k with | | k' by IH end per Nat.induction.
+  - intro x.
+    match &x with | a u end.
+    simpl in |- *.
+    quod idem est.
+  - intro x.
+    match &x with | a x' end.
+    simpl in |- *.
+    leibniz (&IH &x') in |- *.
+    quod idem est.
+Qed.
+
+End list. (* Fixed.Plus.conversion.list *)
+
+End conversion. (* Fixed.Plus.conversion *)
+
+End Plus. (* Fixed.Plus *)
+
+Abbreviation Plus := Plus.T.
+
+(* A list of exactly [n] elements, all of type [A]: [Unit] for none, else a
+ * [Plus].
+ *)
+(* Fixed.T *)
+(* [Nat0 -> Type -> Type] *)
+Definition T := fun (n : Nat0) (A : Type) .
+  match n with
+  | Nat0.Zero       => Unit
+  | Nat0.Positive k => Plus k A
+  end.
+
+Abbreviation Fixed := T.
+
+(* Fixed.map *)
+(* [forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B] *)
+Definition map
+  : forall {n : Nat0} {A : Type} {B : Type}, (A -> B) -> Fixed n A -> Fixed n B
+  := fun {n : Nat0} {A : Type} {B : Type} (f : A -> B) .
+       match n return Fixed n A -> Fixed n B with
+       | Nat0.Zero       => fun (x : Unit) . x
+       | Nat0.Positive k => Plus.map f (k := k)
+       end.
+
+Module convert. (* Fixed.convert *)
+
+Module into. (* Fixed.convert.into *)
+
+(* Fixed.convert.into.list *)
+(* [forall {n : Nat0} {A : Type}, Fixed n A -> List A] *)
+Definition list
+  : forall {n : Nat0} {A : Type}, Fixed n A -> List A
+  := fun {n : Nat0} {A : Type} .
+       match n return Fixed n A -> List A with
+       | Nat0.Zero       => fun (_ : Unit) . []
+       | Nat0.Positive k => Plus.convert.into.list (k := k)
+       end.
+
+End into. (* Fixed.convert.into *)
+
+Module from. (* Fixed.convert.from *)
+
+(* The length is given, since a list of any other length has no answer. *)
+(* Fixed.convert.from.list *)
+(* [forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)] *)
+Definition list
+  : forall (n : Nat0) {A : Type}, List A -> Option (Fixed n A)
+  := fun (n : Nat0) {A : Type} (l : List A) .
+       match n return Option (Fixed n A) with
+       | Nat0.Zero       =>
+           match l with
+           | [] => Some Unit.introduction
+           | _  => None
+           end
+       | Nat0.Positive k => Plus.convert.from.list k l
+       end.
+
+End from. (* Fixed.convert.from *)
+
+End convert. (* Fixed.convert *)
+
+(* Fixed.get *)
+(* [forall {n : Nat0} {A : Type}, Fixed n A -> Nat0 -> Option A] *)
+Definition get := fun {n : Nat0} {A : Type} (x : Fixed n A) (i : Nat0) .
+  nth (convert.into.list x) i.
+
+(* Fixed.equal_to *)
+(* [forall {n : Nat0} {A : Type}, (A -> A -> Bool) -> Fixed n A -> Fixed n A -> Bool] *)
+Definition equal_to := fun {n : Nat0} {A : Type} (tester : A -> A -> Bool) (x : Fixed n A)
+                         (y : Fixed n A) .
+  List.equal_to tester (convert.into.list x) (convert.into.list y).
+
+Module conversion. (* Fixed.conversion *)
+
+Module list. (* Fixed.conversion.list *)
+
+(* Fixed.conversion.list.retraction *)
+Theorem retraction
+  : forall {n : Nat0} {A : Type} (x : Fixed n A),
+      convert.from.list n (convert.into.list x) = Some x.
+Proof.
+  intros n A x.
+  match &n with | | k end.
+  - match &x with | end.
+    simpl in |- *.
+    (* The two sides differ only in how the type under [Some] is written,
+     * [Fixed Nat0.Zero A] against [Unit].
+     *)
+    ipso (Identity.reflexivity _).
+  - simpl in |- *.
+    ipso (Fixed.Plus.conversion.list.retraction &x).
+Qed.
+
+(* Fixed.conversion.list.length *)
+Theorem length
+  : forall {n : Nat0} {A : Type} (x : Fixed n A), List.length (convert.into.list x) = n.
+Proof.
+  intros n A x.
+  match &n with | | k end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    ipso (Fixed.Plus.conversion.list.length &x).
+Qed.
+
+(* Fixed.conversion.list.injectivity *)
+Theorem injectivity
+  : forall {n : Nat0} {A : Type} (x : Fixed n A) (y : Fixed n A),
+      convert.into.list x = convert.into.list y -> x = y.
+Proof.
+  intros n A x y e.
+  let proof hx := Fixed.conversion.list.retraction &x.
+  let proof hy := Fixed.conversion.list.retraction &y.
+  leibniz &e in &hx.
+  leibniz &hy in &hx.
+  ipso (Option.some.injectivity &hx).
+Qed.
+
+(* Fixed.conversion.list.naturality *)
+Theorem naturality
+  : forall {n : Nat0} {A : Type} {B : Type} (f : A -> B) (x : Fixed n A),
+      convert.into.list (map f x) = List.map f (convert.into.list x).
+Proof.
+  intros n A B f x.
+  match &n with | | k end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    ipso (Fixed.Plus.conversion.list.naturality &f &x).
+Qed.
+
+End list. (* Fixed.conversion.list *)
+
+End conversion. (* Fixed.conversion *)
+
+Module mapping. (* Fixed.mapping *)
+
+(* Fixed.mapping.identity *)
+Theorem identity
+  : forall {n : Nat0} {A : Type} (x : Fixed n A), map (fun (a : A) . a) x = x.
+Proof.
+  intros n A x.
+  let proof h := Fixed.conversion.list.naturality (fun (a : A) . a) &x.
+  leibniz (List.mapping.identity (convert.into.list &x)) in &h.
+  ipso (Fixed.conversion.list.injectivity _ _ &h).
+Qed.
+
+(* Fixed.mapping.composition *)
+Theorem composition
+  : forall {n : Nat0} {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C)
+      (x : Fixed n A),
+      map g (map f x) = map (fun (a : A) . g (f a)) x.
+Proof.
+  intros n A B C f g x.
+  let proof h := Fixed.conversion.list.naturality &g (map &f &x).
+  leibniz (Fixed.conversion.list.naturality &f &x) in &h.
+  leibniz (List.mapping.composition &f &g (convert.into.list &x)) in &h.
+  leibniz <- (Fixed.conversion.list.naturality (fun (a : A) . &g (&f a)) &x) in &h.
+  ipso (Fixed.conversion.list.injectivity _ _ &h).
+Qed.
+
+End mapping. (* Fixed.mapping *)
+
+Module equality. (* Fixed.equality *)
+
+(* Fixed.equality.reflection *)
+Theorem reflection
+  : forall {n : Nat0} {A : Type} {C : Comparable A} (x : Fixed n A) (y : Fixed n A),
+      equal_to Comparable.equal_to x y = true <-> x = y.
+Proof.
+  intros n A C x y.
+  simpl equal_to in |- *.
+  let proof h := List.equality.reflection (convert.into.list &x) (convert.into.list &y).
+  divide et impera.
+  - intro t.
+    ipso (Fixed.conversion.list.injectivity &x &y (modus aequans &h, &t)).
+  - intro e.
+    leibniz &e in &h |- *.
+    ipso (modus aequans &h, (Identity.reflexivity (convert.into.list &y))).
+Qed.
+
+End equality. (* Fixed.equality *)
+
+(* A list of a fixed length tells its values apart when its elements do. *)
+Instance List_Fixed_comparable
+  : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
+  fun (n : Nat0) (A : Type) (C : Comparable A) .
+    ({| Comparable.equal_to := equal_to Comparable.equal_to
+      ; Comparable.reflection := equality.reflection |}).
+
+End Fixed. (* List.Fixed *)
+
+Abbreviation Fixed := Fixed.T.
+
 End List. (* List *)
 
 Abbreviation List := List.T.
@@ -5587,6 +5934,8 @@ Abbreviation List := List.T.
 Existing Instance List.List_comparable.
 
 Existing Instance List.Plus.List_Plus_comparable.
+
+Existing Instance List.Fixed.List_Fixed_comparable.
 
 (* Only the notations are exported, not the constructors: [[]] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]
@@ -5631,6 +5980,26 @@ Instance List_sized
 Instance List_container
   : Container List :=
   {| Container.Contains := @List.Contains |}.
+
+Instance List_Fixed_functor
+  : forall {n : Nat0}, Functor (List.Fixed n) :=
+  fun (n : Nat0) .
+    ({| Functor.map         := fun (A : Type) (B : Type) . @List.Fixed.map n A B
+      ; Functor.identity    := @List.Fixed.mapping.identity n
+      ; Functor.composition := @List.Fixed.mapping.composition n |}).
+
+(* The count is the length the type fixes. *)
+Instance List_Fixed_sized
+  : forall {n : Nat0}, Sized (List.Fixed n) :=
+  fun (n : Nat0) .
+    ({| Sized.cardinality := fun (A : Type) (_ : List.Fixed n A) . n |}).
+
+Instance List_Fixed_container
+  : forall {n : Nat0}, Container (List.Fixed n) :=
+  fun (n : Nat0) .
+    ({| Container.Contains :=
+          fun (A : Type) (a : A) (x : List.Fixed n A) .
+            List.Contains a (List.Fixed.convert.into.list x) |}).
 
 (* Only a semigroup, where [List] is a monoid: the identity would be an empty
  * non-empty list.

@@ -111,6 +111,42 @@ Definition types_collection_all_delivers_list_heterogeneous_concatenation
       = z
   := @List.Heterogeneous.concatenation.inversion.splitting.
 
+Definition types_collection_all_delivers_list_fixed
+  : List.Fixed (Nat0.Positive (Nat.Successor Nat.One)) Nat0
+  := (Nat0.Zero :: Nat0.Zero :: [])%list_heterogeneous.
+
+Definition types_collection_all_delivers_list_fixed_get
+  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0 -> Option A
+  := @List.Fixed.get.
+
+Definition types_collection_all_delivers_list_fixed_conversion
+  : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
+      List.Fixed.convert.from.list n (List.Fixed.convert.into.list x) = Some x
+  := @List.Fixed.conversion.list.retraction.
+
+Definition types_collection_all_delivers_list_fixed_length
+  : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
+      List.length (List.Fixed.convert.into.list x) = n
+  := @List.Fixed.conversion.list.length.
+
+Definition types_collection_all_delivers_list_fixed_naturality
+  : forall (n : Nat0) (A : Type) (B : Type) (f : A -> B) (x : List.Fixed n A),
+      List.Fixed.convert.into.list (List.Fixed.map f x)
+      = List.map f (List.Fixed.convert.into.list x)
+  := @List.Fixed.conversion.list.naturality.
+
+Definition types_collection_all_delivers_list_fixed_sized
+  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0
+  := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Sized.cardinality x.
+
+Definition types_collection_all_delivers_list_fixed_container
+  : forall (n : Nat0) (A : Type), A -> List.Fixed n A -> Prop
+  := fun (n : Nat0) (A : Type) (a : A) (x : List.Fixed n A) . Container.Contains a x.
+
+Definition types_collection_all_delivers_list_fixed_functor
+  : forall (n : Nat0) (A : Type), List.Fixed n A -> List.Fixed n A
+  := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (fun (a : A) . a) x.
+
 Definition types_collection_all_delivers_list_indexing_left
   : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0),
       (i < List.length l1)%n0 -> List.nth (l1 ++ l2)%list i = List.nth l1 i
