@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+(* The countdown iterator below proves its own [wf], which no collection needs. *)
+From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Lattice.
 From JW Require Import Types.Collection.All.
 
@@ -637,6 +639,107 @@ Definition types_collection_all_computes_list_convert_from_option
   : List.convert.from.option (Some 7%n0) = (7%n0 :: [])%list
     /\ List.convert.from.option (@None Nat0) = []%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_countdown_next
+  : Nat0 -> Option (Nat0 * Nat0)
+  := fun (n : Nat0) .
+      match n with
+      | Nat0.Zero                       => None
+      | Nat0.Positive Nat.One           => Some (n, Nat0.Zero)%prod
+      | Nat0.Positive (Nat.Successor m) => Some (n, Nat0.Positive m)%prod
+      end.
+
+Theorem types_collection_all_countdown_wf
+  : WF (fun (s' : Nat0) (s : Nat0) .
+          forsome (a : Nat0), types_collection_all_countdown_next s = Some (a, s')%prod).
+Proof.
+  let R := fun (s' : Nat0) (s : Nat0) .
+    forsome (a : Nat0), types_collection_all_countdown_next s = Some (a, s')%prod.
+  lemma zero : Accessible &R Nat0.Zero.
+  {
+    lemma below : forall (y : Nat0), &R y Nat0.Zero -> Accessible &R y.
+    {
+      intros y r.
+      simpl &R in &r.
+      match &r with | a e end.
+      simpl in &e.
+      ex &e quodlibet.
+    }
+    ipso (Accessible.introduction &below).
+  }
+  lemma positive : forall (p : Nat), Accessible &R (Nat0.Positive p).
+  {
+    intros p.
+    match &p with | One | Successor (m by IH) end per Nat.induction.
+    - lemma below : forall (y : Nat0), &R y (Nat0.Positive Nat.One) -> Accessible &R y.
+      {
+        intros y r.
+        simpl &R in &r.
+        match &r with | a e end.
+        simpl in &e.
+        congru (fun (o : Option (Nat0 * Nat0)) .
+                  match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
+        simpl in &e'.
+        leibniz <- &e' in |- *.
+        ipso &zero.
+      }
+      ipso (Accessible.introduction &below).
+    - lemma below
+        : forall (y : Nat0), &R y (Nat0.Positive (Nat.Successor &m)) -> Accessible &R y.
+      {
+        intros y r.
+        simpl &R in &r.
+        match &r with | a e end.
+        simpl in &e.
+        congru (fun (o : Option (Nat0 * Nat0)) .
+                  match o with | Some q => Product.second q | None => Nat0.Zero end), &e |- e'.
+        simpl in &e'.
+        leibniz <- &e' in |- *.
+        ipso &IH.
+      }
+      ipso (Accessible.introduction &below).
+  }
+  ipso {| WF.accessibility :=
+            fun (n : Nat0) .
+              match n with
+              | Nat0.Zero       => &zero
+              | Nat0.Positive p => &positive p
+              end |}.
+Defined.
+
+Definition types_collection_all_countdown
+  : Iterator Nat0 Nat0
+  := {| Iterator.next := types_collection_all_countdown_next;
+        Iterator.wf := types_collection_all_countdown_wf |}.
+
+Definition types_collection_all_computes_list_convert_from_iterator
+  : List.convert.from.iterator (I := types_collection_all_countdown) 3%n0
+    = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
+    /\ List.convert.from.iterator (I := types_collection_all_countdown) 0%n0 = []%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_list_conversion_iterator_exhaustion
+  : forall (S : Type) (A : Type) (I : Iterator S A) (s : S),
+      Iterator.next s = None -> List.convert.from.iterator s = []%list
+  := @List.conversion.iterator.exhaustion.
+
+Definition types_collection_all_delivers_list_conversion_iterator_recurrence
+  : forall (S : Type) (A : Type) (I : Iterator S A) (s : S) (a : A) (s' : S),
+      Iterator.next s = Some (a, s')%prod
+      -> List.convert.from.iterator s = (a :: List.convert.from.iterator s')%list
+  := @List.conversion.iterator.recurrence.
+
+Definition types_collection_all_delivers_list_conversion_iterator_folding
+  : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type) (f : B -> A -> B) (z : B) (s : S),
+      Iterator.fold f z s = List.fold.left f z (List.convert.from.iterator s)
+  := @List.conversion.iterator.folding.
+
+Definition types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
+  : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
+      (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
+      (List.length (List.convert.from.iterator s) < fuel)%nat0_fast
+      -> Iterator.fold.with'.fuel fuel f z s = (Iterator.fold f z s, None)%prod
+  := @List.conversion.iterator.fuel.sufficiency.
 
 Definition types_collection_all_delivers_list_folding_right_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
@@ -2888,3 +2991,126 @@ Definition types_collection_all_delivers_map_sorted_annotated_convolution_specif
                   (fun (k1 : Nat0) . h k1 k2) m1))
             m2)
   := Map.Sorted.Annotated.convolution.specification.
+
+Definition types_collection_all_delivers_interval
+  : Interval Nat0.compare
+  := Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0).
+
+Definition types_collection_all_delivers_interval_bound_induction
+  : forall (A : Type) (P : Interval.Bound A -> Prop),
+      (forall (a : A), P (Interval.Bound.Closed a)) ->
+      (forall (a : A), P (Interval.Bound.Open a)) ->
+      P Interval.Bound.Unbounded ->
+      (forall (b : Interval.Bound A), P b)
+  := Interval.Bound.induction.
+
+Definition types_collection_all_delivers_interval_induction
+  : forall (A : Type) (cmp : A -> A -> Comparison) (P : Interval cmp -> Prop),
+      (forall (inferior : Interval.Bound A) (superior : Interval.Bound A),
+        P (Interval.introduction cmp inferior superior)) ->
+      (forall (i : Interval cmp), P i)
+  := Interval.induction.
+
+Definition types_collection_all_computes_interval_bound_test_inferior
+  : Interval.Bound.test.inferior Nat0.compare (Interval.Bound.Closed 2%n0) 2%n0 = true
+    /\ Interval.Bound.test.inferior Nat0.compare (Interval.Bound.Open 2%n0) 2%n0 = false
+    /\ Interval.Bound.test.inferior Nat0.compare Interval.Bound.Unbounded 0%n0 = true
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_computes_interval_bound_test_superior
+  : Interval.Bound.test.superior Nat0.compare (Interval.Bound.Closed 5%n0) 5%n0 = true
+    /\ Interval.Bound.test.superior Nat0.compare (Interval.Bound.Open 5%n0) 5%n0 = false
+    /\ Interval.Bound.test.superior Nat0.compare Interval.Bound.Unbounded 9%n0 = true
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_computes_interval_inferior
+  : Interval.inferior
+      (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
+    = Interval.Bound.Closed 2%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_interval_superior
+  : Interval.superior
+      (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
+    = Interval.Bound.Open 5%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_interval_test_member
+  : Interval.test.member 2%n0
+      (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
+    = true
+    /\ Interval.test.member 5%n0
+        (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0))
+      = false
+    /\ Interval.test.member 1%n0
+        (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) Interval.Bound.Unbounded)
+      = false
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_delivers_interval_container
+  : forall (A : Type) (cmp : A -> A -> Comparison) (x : A) (i : Interval cmp),
+      Container.Contains x i = Interval.Contains x i
+  := fun (A : Type) (cmp : A -> A -> Comparison) (x : A) (i : Interval cmp) .
+      Identity.reflexivity (Interval.Contains x i).
+
+Theorem types_collection_all_delivers_interval_membership_notation
+  : (Interval.introduction Nat0.compare (Interval.Bound.Closed 2%n0) (Interval.Bound.Open 5%n0)
+      contains_member 3%n0)%container.
+Proof.
+  simpl Container.Contains, Interval_container, Interval.Contains in |- *.
+  simpl in |- *.
+  divide et impera.
+  - simpl (~ _) in |- *.
+    intro e.
+    ex &e quodlibet.
+  - quod idem est.
+Qed.
+
+Definition types_collection_all_delivers_interval_bound_inferiority_reflection
+  : forall (A : Type) (cmp : A -> A -> Comparison) (b : Interval.Bound A) (x : A),
+      Assert (Interval.Bound.test.inferior cmp b x) <-> Interval.Bound.Inferior cmp b x
+  := @Interval.Bound.inferiority.reflection.
+
+Definition types_collection_all_delivers_interval_bound_inferiority_closed_specification
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt)
+      (a : A) (x : A),
+      Interval.Bound.Inferior cmp (Interval.Bound.Closed a) x <-> Closure.Reflexive lt a x
+  := @Interval.Bound.inferiority.closed.specification.
+
+Definition types_collection_all_delivers_interval_bound_inferiority_open_specification
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt)
+      (a : A) (x : A),
+      Interval.Bound.Inferior cmp (Interval.Bound.Open a) x <-> lt a x
+  := @Interval.Bound.inferiority.open.specification.
+
+Definition types_collection_all_delivers_interval_bound_inferiority_unbounded_universality
+  : forall (A : Type) (cmp : A -> A -> Comparison) (x : A),
+      Interval.Bound.Inferior cmp Interval.Bound.Unbounded x
+  := @Interval.Bound.inferiority.unbounded.universality.
+
+Definition types_collection_all_delivers_interval_bound_superiority_reflection
+  : forall (A : Type) (cmp : A -> A -> Comparison) (b : Interval.Bound A) (x : A),
+      Assert (Interval.Bound.test.superior cmp b x) <-> Interval.Bound.Superior cmp b x
+  := @Interval.Bound.superiority.reflection.
+
+Definition types_collection_all_delivers_interval_bound_superiority_closed_specification
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt)
+      (c : A) (x : A),
+      Interval.Bound.Superior cmp (Interval.Bound.Closed c) x <-> Closure.Reflexive lt x c
+  := @Interval.Bound.superiority.closed.specification.
+
+Definition types_collection_all_delivers_interval_bound_superiority_open_specification
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt)
+      (c : A) (x : A),
+      Interval.Bound.Superior cmp (Interval.Bound.Open c) x <-> lt x c
+  := @Interval.Bound.superiority.open.specification.
+
+Definition types_collection_all_delivers_interval_bound_superiority_unbounded_universality
+  : forall (A : Type) (cmp : A -> A -> Comparison) (x : A),
+      Interval.Bound.Superior cmp Interval.Bound.Unbounded x
+  := @Interval.Bound.superiority.unbounded.universality.
+
+Definition types_collection_all_delivers_interval_membership_reflection
+  : forall (A : Type) (cmp : A -> A -> Comparison) (x : A) (i : Interval cmp),
+      Assert (Interval.test.member x i) <-> Interval.Contains x i
+  := @Interval.membership.reflection.
