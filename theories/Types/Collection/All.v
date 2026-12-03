@@ -25,6 +25,7 @@ From JW Require Export Types.Typeclass.Ordered.
  *)
 From JW Require Export Types.Typeclass.Container.
 From JW Require Export Types.Typeclass.Functor.
+From JW Require Export Types.Typeclass.Iterable.
 From JW Require Export Types.Typeclass.Iterator.
 From JW Require Export Types.Typeclass.Monad.
 From JW Require Export Types.Typeclass.Sized.
@@ -34,4 +35,5 @@ From JW Require Export Types.Collection.Interval.
 From JW Require Export Types.Collection.List.
 From JW Require Export Types.Collection.Map.
 From JW Require Export Types.Collection.Menge.
+From JW Require Export Types.Collection.Range.
 From JW Require Export Types.Collection.Tree.
