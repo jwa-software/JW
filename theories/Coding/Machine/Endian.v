@@ -19,6 +19,7 @@ Inductive T : Type :=
 
 Abbreviation Endian := T.
 
+(* equal_to *)
 (* [Endian -> Endian -> Bool] *)
 Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
   match e1, e2 with

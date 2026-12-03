@@ -21,6 +21,7 @@ Abbreviation WF := T.
 (* The function that [step] defines: its answer at [x] comes from [step] and
  * its answers below [x].
  *)
+(* recursion *)
 (* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R},
  *    Induction.Step R P -> (forall (x : A), P x)]
  *)
@@ -90,7 +91,7 @@ Defined.
 End induced. (* induced *)
 
 (* If [R] is well founded, so is [Induced R f]. *)
-(* WF.induced *)
+(* induced *)
 Theorem induced
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       WF R -> WF (Induced R f).

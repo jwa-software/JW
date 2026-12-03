@@ -33,33 +33,39 @@ Abbreviation W32 := T.
 (* The most significant byte; [byte2] to [byte0] follow down in
  * significance.
  *)
+(* byte3 *)
 (* [W32 -> Byte] *)
 Definition byte3 := fun (x : W32) .
   match x with
   | Word.W32.introduction b3 _ _ _ => b3
   end.
 
+(* byte2 *)
 (* [W32 -> Byte] *)
 Definition byte2 := fun (x : W32) .
   match x with
   | Word.W32.introduction _ b2 _ _ => b2
   end.
 
+(* byte1 *)
 (* [W32 -> Byte] *)
 Definition byte1 := fun (x : W32) .
   match x with
   | Word.W32.introduction _ _ b1 _ => b1
   end.
 
+(* byte0 *)
 (* [W32 -> Byte] *)
 Definition byte0 := fun (x : W32) .
   match x with
   | Word.W32.introduction _ _ _ b0 => b0
   end.
 
+(* Zero *)
 (* [W32] *)
 Definition Zero := Word.W32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
 
+(* flip *)
 (* [W32 -> W32] *)
 Definition flip := fun (x : W32) .
   Word.W32.introduction
@@ -69,6 +75,7 @@ Notation "~. x" := (flip x) (only parsing)
   : jw_w32_scope.
 
 (* Byte by byte. *)
+(* and *)
 (* [W32 -> W32 -> W32] *)
 Definition and := fun (x : W32) (y : W32) .
   Word.W32.introduction
@@ -78,6 +85,7 @@ Definition and := fun (x : W32) (y : W32) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w32_scope.
 
+(* or *)
 (* [W32 -> W32 -> W32] *)
 Definition or := fun (x : W32) (y : W32) .
   Word.W32.introduction
@@ -87,6 +95,7 @@ Definition or := fun (x : W32) (y : W32) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w32_scope.
 
+(* xor *)
 (* [W32 -> W32 -> W32] *)
 Definition xor := fun (x : W32) (y : W32) .
   Word.W32.introduction
@@ -256,6 +265,7 @@ End shift. (* shift *)
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past eight significant digits is refused.
  *)
+(* append_digit *)
 (* [Option W32 -> Bit -> Bit -> Bit -> Bit -> Option W32] *)
 Definition append_digit := fun (x : Option W32) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -391,6 +401,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The same bytes in the same places. *)
+(* equal_to *)
 (* [W32 -> W32 -> Bool] *)
 Definition equal_to := fun (x : W32) (y : W32) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
@@ -505,24 +516,35 @@ End rotation. (* rotation *)
  *)
 Module Width <: Word.Width.
 
+(* Width.T *)
 Definition T := T.
+(* Width.bits *)
 Definition bits := 32%n0.
+(* Width.Zero *)
 Definition Zero := Zero.
+(* Width.flip *)
 Definition flip := flip.
+(* Width.and *)
 Definition and := and.
+(* Width.or *)
 Definition or := or.
+(* Width.xor *)
 Definition xor := xor.
 
 Module rotate. (* Width.rotate *)
 
+(* Width.rotate.left *)
 Definition left := rotate.left.
+(* Width.rotate.right *)
 Definition right := rotate.right.
 
 End rotate. (* Width.rotate *)
 
 Module shift. (* Width.shift *)
 
+(* Width.shift.left *)
 Definition left := shift.left.
+(* Width.shift.right *)
 Definition right := shift.right.
 
 End shift. (* Width.shift *)
@@ -531,18 +553,21 @@ Module convert. (* Width.convert *)
 
 Module into. (* Width.convert.into *)
 
+(* Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
 End into. (* Width.convert.into *)
 
 Module from. (* Width.convert.from *)
 
+(* Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
 
 End from. (* Width.convert.from *)
 
 End convert. (* Width.convert *)
 
+(* Width.equal_to *)
 Definition equal_to := equal_to.
 
 Module conversion. (* Width.conversion *)
@@ -633,14 +658,18 @@ Module rotation. (* Width.rotation *)
 
 Module left. (* Width.rotation.left *)
 
+(* Width.rotation.left.period *)
 Definition period := Word.W32.rotation.left.period.
+(* Width.rotation.left.inverse *)
 Definition inverse := Word.W32.rotation.left.inverse.
 
 End left. (* Width.rotation.left *)
 
 Module right. (* Width.rotation.right *)
 
+(* Width.rotation.right.period *)
 Definition period := Word.W32.rotation.right.period.
+(* Width.rotation.right.inverse *)
 Definition inverse := Word.W32.rotation.right.inverse.
 
 End right. (* Width.rotation.right *)

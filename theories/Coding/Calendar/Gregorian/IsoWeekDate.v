@@ -35,18 +35,21 @@ Abbreviation Days := Nat0.Fast (only parsing).
  *)
 
 (* January 4 of [y]: every month has a day 4, so its proof is [I]. *)
+(* january_4th *)
 (* [Year -> Date] *)
 Definition january_4th := fun (y : Year) . Date.introduction y Month.January 4 I.
 
 (* The day number of the Monday of week 1 of ISO year [y]: January 4 less its
  * place in its week.
  *)
+(* week_one_start *)
 (* [Year -> Days] *)
 Definition week_one_start := fun (y : Year) .
   let n := Date.day_number (january_4th y) in
   Nat0.Fast.saturating_sub n (Weekday.convert.into.nat0.fast (Date.weekday_of_day_number n)).
 
 (* The weeks from the start of week 1 of [y] to that of [y + 1]. *)
+(* weeks_in_year *)
 (* [Year -> Nat0.Fast] *)
 Definition weeks_in_year := fun (y : Year) .
   Nat0.Fast.saturating_sub (week_one_start (y + 1)%nat_fast) (week_one_start y) /. Weekday.days_in_week.
@@ -54,6 +57,7 @@ Definition weeks_in_year := fun (y : Year) .
 (* A week is a [Nat.Fast], never 0, so the only check is the number of weeks of
  * its year.
  *)
+(* is_valid *)
 (* [Year -> Week -> Bool] *)
 Definition is_valid := fun (y : Year) (w : Week) . Nat0.Fast.less_than_or_equal_to w (weeks_in_year y).
 
@@ -66,18 +70,21 @@ Inductive T : Type :=
 
 Abbreviation IsoWeekDate := T.
 
+(* year *)
 (* [IsoWeekDate -> Year] *)
 Definition year := fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction y _ _ _ => y
   end.
 
+(* week *)
 (* [IsoWeekDate -> Week] *)
 Definition week := fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction _ w _ _ => w
   end.
 
+(* weekday *)
 (* [IsoWeekDate -> Weekday] *)
 Definition weekday := fun (x : IsoWeekDate) .
   match x with
@@ -942,6 +949,7 @@ Module into. (* convert.into *)
 (* The date of the day: the start of week 1, the whole weeks before the
  * week, and the day's place in its week.
  *)
+(* convert.into.date *)
 (* [IsoWeekDate -> Date] *)
 Definition date := fun (x : IsoWeekDate) .
   Date.convert.from.day_number
@@ -957,6 +965,7 @@ Module from. (* convert.from *)
  * Thursday. It stands below [week.validity] because its constructor takes
  * that proof.
  *)
+(* convert.from.date *)
 (* [Date -> IsoWeekDate] *)
 Definition date := fun (d : Date) .
   let k := Date.day_number d /. Weekday.days_in_week in
@@ -971,6 +980,7 @@ End from. (* convert.from *)
 End convert. (* convert *)
 
 (* The order of the dates the two stand for. *)
+(* compare *)
 (* [IsoWeekDate -> IsoWeekDate -> Comparison] *)
 Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Date.compare (convert.into.date x1) (convert.into.date x2).
@@ -996,6 +1006,7 @@ Abbreviation min := (Ordered.min compare).
 (* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
 Abbreviation max := (Ordered.max compare).
 
+(* LessThan *)
 (* [IsoWeekDate -> IsoWeekDate -> Prop] *)
 Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   (convert.into.date x1 < convert.into.date x2)%date.

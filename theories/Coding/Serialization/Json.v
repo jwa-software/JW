@@ -50,6 +50,7 @@ Local Open Scope jw_list_scope.
  * takes [P] of every element and an object's step [P] of every member's
  * value, each as one [List.All] stated right after the list.
  *)
+(* induction *)
 Definition induction
   : forall (P : Json -> Prop),
       P Json.Null ->
@@ -97,6 +98,7 @@ Definition induction
                   end) l)
         end.
 
+(* is_null *)
 (* [Json -> Bool] *)
 Definition is_null := fun (j : Json) .
   match j with
@@ -104,6 +106,7 @@ Definition is_null := fun (j : Json) .
   | _         => false
   end.
 
+(* is_boolean *)
 (* [Json -> Bool] *)
 Definition is_boolean := fun (j : Json) .
   match j with
@@ -111,6 +114,7 @@ Definition is_boolean := fun (j : Json) .
   | _              => false
   end.
 
+(* is_number *)
 (* [Json -> Bool] *)
 Definition is_number := fun (j : Json) .
   match j with
@@ -118,6 +122,7 @@ Definition is_number := fun (j : Json) .
   | _               => false
   end.
 
+(* is_string *)
 (* [Json -> Bool] *)
 Definition is_string := fun (j : Json) .
   match j with
@@ -125,6 +130,7 @@ Definition is_string := fun (j : Json) .
   | _             => false
   end.
 
+(* is_array *)
 (* [Json -> Bool] *)
 Definition is_array := fun (j : Json) .
   match j with
@@ -132,6 +138,7 @@ Definition is_array := fun (j : Json) .
   | _            => false
   end.
 
+(* is_object *)
 (* [Json -> Bool] *)
 Definition is_object := fun (j : Json) .
   match j with
@@ -139,6 +146,7 @@ Definition is_object := fun (j : Json) .
   | _             => false
   end.
 
+(* boolean *)
 (* [Json -> Option Bool] *)
 Definition boolean := fun (j : Json) .
   match j with
@@ -147,6 +155,7 @@ Definition boolean := fun (j : Json) .
   end.
 
 (* The mantissa first, the exponent of ten second. *)
+(* number *)
 (* [Json -> Option (Bin.Signed * Bin.Signed)] *)
 Definition number := fun (j : Json) .
   match j with
@@ -154,6 +163,7 @@ Definition number := fun (j : Json) .
   | _                             => None
   end.
 
+(* string *)
 (* [Json -> Option Utf8.String] *)
 Definition string := fun (j : Json) .
   match j with
@@ -161,6 +171,7 @@ Definition string := fun (j : Json) .
   | _             => None
   end.
 
+(* array *)
 (* [Json -> Option (List Json)] *)
 Definition array := fun (j : Json) .
   match j with
@@ -168,6 +179,7 @@ Definition array := fun (j : Json) .
   | _            => None
   end.
 
+(* object *)
 (* [Json -> Option (List (Utf8.String * Json))] *)
 Definition object := fun (j : Json) .
   match j with
@@ -179,11 +191,12 @@ Definition object := fun (j : Json) .
  * or [j] is no object. The members are read from the right, so that of two
  * members with one name the later one stands.
  *)
+(* member *)
 (* [Utf8.String -> Json -> Option Json] *)
 Definition member := fun (name : Utf8.String) (j : Json) .
   match j with
   | Json.Object l =>
-      List.fold_right
+      List.fold.right
         (fun (p : Utf8.String * Json) (later : Option Json) .
           match later with
           | Some _ => later
@@ -208,6 +221,7 @@ Inductive T : Type :=
 
 Abbreviation Selector := T.
 
+(* Selector.induction *)
 (* [forall (P : Selector -> Prop),
  *   (forall (name : Utf8.String), P (Name name)) -> (forall (index : Nat0), P (Index index)) ->
  *   forall (s : Selector), P s]
@@ -236,6 +250,7 @@ Abbreviation Path := (List Selector).
 (* The part one selector picks: a member by [member], an element by
  * [List.nth]; [None] when the value has no such part.
  *)
+(* child *)
 (* [Selector -> Json -> Option Json] *)
 Definition child := fun (s : Selector) (j : Json) .
   match s with
@@ -250,6 +265,7 @@ Definition child := fun (s : Selector) (j : Json) .
 (* The part a path picks, one [child] per step; [None] as soon as a step
  * finds nothing.
  *)
+(* select *)
 (* [Path -> Json -> Option Json] *)
 Fixpoint select (p : Path) (j : Json) : Option Json :=
   match p with
@@ -264,6 +280,7 @@ Fixpoint select (p : Path) (j : Json) : Option Json :=
 (* The same term, not the same value: a number in two forms differs from
  * itself, and so does an object from the same members in another order.
  *)
+(* equal_to *)
 (* [Json -> Json -> Bool] *)
 Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   match j, k with
@@ -284,6 +301,7 @@ Local Open Scope jw_bit_scope.
  * escaped, the five that have a short form by it and the others as [\u00xx],
  * and every other character as it is.
  *)
+(* escape *)
 (* [Utf8 -> Utf8.String] *)
 Definition escape := fun (c : Utf8) .
   match c with
@@ -325,10 +343,11 @@ Definition escape := fun (c : Utf8) .
   end.
 
 (* [s] between quotation marks, each character as [escape] writes it. *)
+(* quote *)
 (* [Utf8.String -> Utf8.String] *)
 Definition quote := fun (s : Utf8.String) .
   ("""" ++
-    List.fold_right (fun (c : Utf8) (rest : Utf8.String) . escape c ++ rest) Utf8.String.empty
+    List.fold.right (fun (c : Utf8) (rest : Utf8.String) . escape c ++ rest) Utf8.String.empty
       (Utf8.String.convert.into.list s)
     ++ """")%utf8.
 
@@ -341,6 +360,7 @@ Module generator. (* generator *)
  * object's members in their order, a number as its mantissa followed, when
  * the exponent is not zero, by [e] and the exponent.
  *)
+(* generator.utf8_string *)
 (* [Json -> Utf8.String] *)
 Fixpoint utf8_string (j : Json) : Utf8.String :=
   let signed := fun (n : Bin.Signed) .
@@ -400,6 +420,7 @@ End generator. (* generator *)
 (* [c] is a space, a tab, a line feed or a carriage return, the whitespace
  * RFC 8259 allows between the parts of a text.
  *)
+(* is_whitespace *)
 (* [Utf8 -> Bool] *)
 Definition is_whitespace := fun (c : Utf8) .
   (Utf8.is_code_unit c 0x20%byte || Utf8.is_code_unit c 0x09%byte || Utf8.is_code_unit c 0x0a%byte || Utf8.is_code_unit c 0x0d%byte)%bool.
@@ -422,6 +443,7 @@ Inductive T : Type :=
 
 Abbreviation Error := T.
 
+(* Error.induction *)
 (* [forall (P : Error -> Prop),
  *    P UnexpectedEnd -> P UnexpectedCharacter -> P InvalidEscape -> P LoneSurrogate ->
  *    P ControlCharacter -> P TrailingInput -> P OutOfFuel -> forall (e : Error), P e]
@@ -462,6 +484,7 @@ Abbreviation Error := Error.T.
 (* What follows the characters of [w] at the front of [l], refused at the
  * first character of [l] that differs from [w], or at the end of [l].
  *)
+(* read_literal *)
 (* [List Utf8 -> List Utf8 -> Result (List Utf8) (Error * List Utf8)] *)
 Fixpoint read_literal (w : List Utf8) (l : List Utf8)
   : Result (List Utf8) (Error * List Utf8) :=
@@ -481,6 +504,7 @@ Fixpoint read_literal (w : List Utf8) (l : List Utf8)
 (* The digits at the front of [l], as many as there are, and what follows
  * them.
  *)
+(* read_digits *)
 (* [List Utf8 -> Literal.DEC.Unsigned * List Utf8] *)
 Fixpoint read_digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
   match l with
@@ -495,6 +519,7 @@ Fixpoint read_digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
 (* The integer part of a number at the front of [l]: [0] alone, or digits
  * opening with one from 1.
  *)
+(* read_integer *)
 (* [List Utf8 -> Result (Literal.DEC.Unsigned * List Utf8) (Error * List Utf8)] *)
 Definition read_integer := fun (l : List Utf8) .
   match l with
@@ -514,6 +539,7 @@ Definition read_integer := fun (l : List Utf8) .
 (* The digits after a [.] at the front of [l], or [None] when there is no
  * [.]; a [.] with no digit after it is refused where the digit should be.
  *)
+(* read_fraction *)
 (* [List Utf8 -> Result (Option Literal.DEC.Unsigned * List Utf8) (Error * List Utf8)] *)
 Definition read_fraction := fun (l : List Utf8) .
   match l with
@@ -537,6 +563,7 @@ Definition read_fraction := fun (l : List Utf8) .
  * and digits, or 0 when there is no [e] or [E]; an exponent with no digit is
  * refused where the digit should be.
  *)
+(* read_exponent *)
 (* [List Utf8 -> Result (Bin.Signed * List Utf8) (Error * List Utf8)] *)
 Definition read_exponent := fun (l : List Utf8) .
   let signed := fun (l' : List Utf8) .
@@ -579,6 +606,7 @@ Definition read_exponent := fun (l : List Utf8) .
  * an exponent. The magnitude is every digit read, and the exponent is the one
  * written less the digits after the point, so [1.50] is [150] and [-2].
  *)
+(* read_unsigned *)
 (* [List Utf8 -> Result ((Nat0.Fast * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition read_unsigned := fun (l : List Utf8) .
   let count := fix count (d : Literal.DEC.Unsigned) : Nat0.Fast :=
@@ -619,6 +647,7 @@ Definition read_unsigned := fun (l : List Utf8) .
 (* A number at the front of [l], as RFC 8259 writes one: a [-] or nothing,
  * then [read_unsigned].
  *)
+(* read_number *)
 (* [List Utf8 -> Result ((Bin.Signed * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition read_number := fun (l : List Utf8) .
   let unsigned :=
@@ -639,6 +668,7 @@ Definition read_number := fun (l : List Utf8) .
 (* The UTF-16 code unit four hexadecimal digits spell, the most significant
  * first, as a [\u] escape writes it.
  *)
+(* utf16_code_unit *)
 (* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option Nat0.Fast] *)
 Definition utf16_code_unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
   match Utf8.convert.into.hex h3, Utf8.convert.into.hex h2, Utf8.convert.into.hex h1, Utf8.convert.into.hex h0
@@ -652,6 +682,7 @@ Definition utf16_code_unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8
  * solidus: a quotation mark, a reverse solidus, a solidus or one of the
  * letters [b f n r t], or [None] for any other, [u] included.
  *)
+(* unescape *)
 (* [Utf8 -> Option Utf8] *)
 Definition unescape := fun (e : Utf8) .
   match e with
@@ -673,6 +704,7 @@ Definition unescape := fun (e : Utf8) .
  * is is refused where it stands, and a bad escape or a lone surrogate at its
  * reverse solidus.
  *)
+(* read_characters *)
 (* [List Utf8 -> Result (List Utf8 * List Utf8) (Error * List Utf8)] *)
 Fixpoint read_characters (l : List Utf8)
   : Result (List Utf8 * List Utf8) (Error * List Utf8) :=
@@ -757,6 +789,7 @@ Fixpoint read_characters (l : List Utf8)
 (* A string at the front of [l]: its opening quotation mark, then
  * [read_characters].
  *)
+(* read_string *)
 (* [List Utf8 -> Result (Utf8.String * List Utf8) (Error * List Utf8)] *)
 Definition read_string := fun (l : List Utf8) .
   match l with
@@ -772,6 +805,7 @@ Definition read_string := fun (l : List Utf8) .
  * primitive types of RFC 8259, and what follows it. The first character
  * chooses the reader, so a refusal is the chosen reader's own.
  *)
+(* read_primitive *)
 (* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition read_primitive := fun (l : List Utf8) .
   match l with
@@ -817,6 +851,7 @@ Definition read_primitive := fun (l : List Utf8) .
  * is read here; the elements and members of the others are read by the two
  * readers below, on the same fuel.
  *)
+(* read_value_with_fuel *)
 (* [Nat -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
   : Result (Json * List Utf8) (Error * List Utf8) :=
@@ -934,9 +969,10 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
 (* [base] and two more for each character of [l]. Every fuel from
  * [fuel_for Nat.One l] on is [fuel_for base l] for some [base].
  *)
+(* fuel_for *)
 (* [Nat -> List Utf8 -> Nat] *)
 Definition fuel_for := fun (base : Nat) (l : List Utf8) .
-  List.fold_right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
+  List.fold.right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
 
 Module refusal. (* refusal *)
 
@@ -1400,7 +1436,7 @@ Proof.
         Map.Sorted.insert (Product.first p) (Product.second p) m.
   lemma general
     : forall (k : List (Utf8.String * Json)) (m0 : Map.Sorted Utf8.String.compare Json),
-        Map.Sorted.find &name (List.fold_left &ins m0 k)
+        Map.Sorted.find &name (List.fold.left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
           | None   => Map.Sorted.find &name m0
@@ -1413,7 +1449,7 @@ Proof.
       quod idem est.
     - intro m0.
       lemma step
-        : List.fold_left &ins &m0 (&p :: &k')%list = List.fold_left &ins (&ins &m0 &p) &k'.
+        : List.fold.left &ins &m0 (&p :: &k')%list = List.fold.left &ins (&ins &m0 &p) &k'.
       {
         simpl in |- *.
         quod idem est.
@@ -2791,7 +2827,7 @@ Theorem inversion
   : forall (cs : List Utf8) (l : List Utf8),
       read_characters
         (Utf8.String.convert.into.list
-          (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+          (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
             Utf8.String.empty cs)
           ++ (Utf8.String.convert.into.list """"%utf8 ++ l))
       = Result.Ok (cs, l)%prod.
@@ -2802,20 +2838,20 @@ Proof.
   - lemma step
       : read_characters
           (Utf8.String.convert.into.list
-            (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+            (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
               Utf8.String.empty (&c :: &cs'))
             ++ (Utf8.String.convert.into.list """"%utf8 ++ &l))
         = read_characters
             (Utf8.String.convert.into.list (escape &c)
               ++ (Utf8.String.convert.into.list
-                    (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+                    (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                       Utf8.String.empty &cs')
                   ++ (Utf8.String.convert.into.list """"%utf8 ++ &l))).
     {
       leibniz
         <- (reading.number.composition
               (escape &c)
-              (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+              (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                 Utf8.String.empty &cs')
               (Utf8.String.convert.into.list """"%utf8 ++ &l))
         in |- *.
@@ -2826,7 +2862,7 @@ Proof.
       (reading.character.inversion
         &c
         (Utf8.String.convert.into.list
-          (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+          (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
             Utf8.String.empty &cs')
           ++ (Utf8.String.convert.into.list """"%utf8 ++ &l))),
       &IH
@@ -3205,7 +3241,7 @@ Proof.
       = Result.map (Product.map_first Utf8.String.convert.from.list)
           (read_characters
             ((Utf8.String.convert.into.list
-                (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+                (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                   Utf8.String.empty &cs)
                 ++ Utf8.String.convert.into.list """"%utf8)
               ++ &l)).
@@ -3216,7 +3252,7 @@ Proof.
     &unfolded,
     (List.concatenation.associativity
       (Utf8.String.convert.into.list
-        (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+        (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
           Utf8.String.empty &cs))
       (Utf8.String.convert.into.list """"%utf8)
       &l),
@@ -4749,12 +4785,14 @@ End reading. (* reading *)
 Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Utf8))).
 
 (* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
+(* Suffix *)
 (* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (Error * List Utf8) -> Prop] *)
 Definition Suffix := fun {A : Type} (l : List Utf8)
     (q : Result (A * List Utf8) (Error * List Utf8)) .
   forall (v : A) (r : List Utf8),
     q = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 
+(* measure *)
 (* [Key -> Nat0] *)
 Definition measure := fun (k : Key) .
   match k with
@@ -4764,6 +4802,7 @@ Definition measure := fun (k : Key) .
   end.
 
 (* The answer of each reader with the evidence about what follows it. *)
+(* Answer *)
 (* [Key -> Type] *)
 Definition Answer := fun (k : Key) .
   match k return Type with
@@ -4940,6 +4979,7 @@ End members. (* measure.members *)
 
 End measure. (* measure *)
 
+(* descend_value *)
 (* [forall (l : List Utf8),
  *    (forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) ->
  *    Answer (Coproduct.left l)]
@@ -5026,6 +5066,7 @@ Definition descend_value := fun (l : List Utf8)
         end
   end (reading.whitespace.consumption l).
 
+(* descend_elements *)
 (* [forall (l : List Utf8),
  *    (forall (y : Key),
  *      Induced (<)%n0 measure y (Coproduct.right (Coproduct.left l)) -> Answer y) ->
@@ -5082,6 +5123,7 @@ Definition descend_elements := fun (l : List Utf8)
         end (reading.whitespace.consumption r)
   end (Sigma.evidence s).
 
+(* descend_members *)
 (* [forall (l : List Utf8),
  *    (forall (y : Key),
  *      Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) ->
@@ -5188,6 +5230,7 @@ Definition descend_members := fun (l : List Utf8)
         end (reading.whitespace.consumption r)
   end (reading.string.consumption (List.drop_while is_whitespace l)).
 
+(* descent *)
 (* [Induction.Step (Induced (<)%n0 measure) Answer] *)
 Definition descent := fun (k : Key)
     (recurse : forall (y : Key), Induced (<)%n0 measure y k -> Answer y) .
@@ -5212,6 +5255,7 @@ Definition descent := fun (k : Key)
 (* A value at the front of [l] after its whitespace, and what follows it,
  * read by descent: the answer of [read_value_with_fuel] with no fuel.
  *)
+(* read_value *)
 (* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition read_value := fun (l : List Utf8) .
   Sigma.witness
@@ -5219,6 +5263,7 @@ Definition read_value := fun (l : List Utf8) .
       (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.left l)).
 
+(* read_elements *)
 (* [List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 Definition read_elements := fun (l : List Utf8) .
   Sigma.witness
@@ -5226,6 +5271,7 @@ Definition read_elements := fun (l : List Utf8) .
       (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
       descent (Coproduct.right (Coproduct.left l))).
 
+(* read_members *)
 (* [List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
 Definition read_members := fun (l : List Utf8) .
   Sigma.witness
@@ -5247,6 +5293,7 @@ Module utf8_string. (* convert.from.utf8_string *)
  * point it stopped at. The fuel makes it the faster to compute in Rocq;
  * [convert.from.utf8_string] reads the same text by descent, with no fuel.
  *)
+(* convert.from.utf8_string.fast *)
 (* [Utf8.String -> Result Json (Error * Nat0)] *)
 Definition fast := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
@@ -5266,6 +5313,7 @@ End utf8_string. (* convert.from.utf8_string *)
  * [convert.from.utf8_string.fast] reads it, but by descent: no fuel, so no
  * [Error.OutOfFuel].
  *)
+(* convert.from.utf8_string *)
 (* [Utf8.String -> Result Json (Error * Nat0)] *)
 Definition utf8_string := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in

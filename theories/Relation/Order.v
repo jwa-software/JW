@@ -37,7 +37,7 @@ Abbreviation Strict := T.
 (* From [R x y] and [R y x], transitivity gives [R x x], which irreflexivity
  * refuses.
  *)
-(* Order.Partial.Strict.asymmetry *)
+(* Partial.Strict.asymmetry *)
 Theorem asymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Strict R} (x : A) (y : A),
       R x y -> ~ R y x.

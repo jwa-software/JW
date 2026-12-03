@@ -36,6 +36,7 @@ Abbreviation Integer := T.
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
  * since no constructor carries an [Integer].
  *)
+(* induction *)
 Definition induction
   : forall (P : Integer -> Prop),
       (forall (p : Nat), P (Negative p)) ->
@@ -60,6 +61,7 @@ Local Notation "0"   := Zero (only parsing).
 Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
 Local Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
+(* negate *)
 (* [Integer -> Integer] *)
 Definition negate := fun (x : Integer) .
   match x with
@@ -68,6 +70,7 @@ Definition negate := fun (x : Integer) .
   | + p => - p
   end.
 
+(* abs *)
 (* [Integer -> Nat0] *)
 Definition abs := fun (x : Integer) .
   match x with
@@ -76,6 +79,7 @@ Definition abs := fun (x : Integer) .
   | + p => Nat0.Positive p
   end.
 
+(* ramp *)
 (* [Integer -> Nat0] *)
 Definition ramp := fun (x : Integer) .
   match x with
@@ -87,6 +91,7 @@ Definition ramp := fun (x : Integer) .
 (* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
  * where [Nat] reads none, so [-0] is zero.
  *)
+(* with_sign *)
 (* [Bool -> Literal.Unsigned -> Integer] *)
 Definition with_sign := fun (negative : Bool) (u : Literal.Unsigned) .
   match Nat.convert.from.numeral u, negative with
@@ -102,6 +107,7 @@ Module into. (* convert.into *)
 (* The conversions down: [None] below [0] for [Nat0], and at or below
  * it for [Nat], where [ramp] answers [Nat0.Zero] instead.
  *)
+(* convert.into.nat0 *)
 (* [Integer -> Option Nat0] *)
 Definition nat0 := fun (x : Integer) .
   match x with
@@ -110,6 +116,7 @@ Definition nat0 := fun (x : Integer) .
   | + p => Some (Nat0.Positive p)
   end.
 
+(* convert.into.nat *)
 (* [Integer -> Option Nat] *)
 Definition nat := fun (x : Integer) .
   match x with
@@ -119,6 +126,7 @@ Definition nat := fun (x : Integer) .
   end.
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
+(* convert.into.numeral *)
 (* [Integer -> Literal.Signed] *)
 Definition numeral := fun (x : Integer) .
   match x with
@@ -134,9 +142,11 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+(* convert.from.nat *)
 (* [Nat -> Integer] *)
 Definition nat := fun (n : Nat) . (+ n).
 
+(* convert.from.nat0 *)
 (* [Nat0 -> Integer] *)
 Definition nat0 := fun (n : Nat0) .
   match n return Integer with
@@ -145,6 +155,7 @@ Definition nat0 := fun (n : Nat0) .
   end.
 
 (* The number a signed literal spells, in decimal or hexadecimal. *)
+(* convert.from.numeral *)
 (* [Literal.Signed -> Integer] *)
 Definition numeral := fun (s : Literal.Signed) .
   match s with
@@ -162,6 +173,7 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
+(* nat_difference *)
 (* [Nat -> Nat -> Integer] *)
 Fixpoint nat_difference (p : Nat) (q : Nat) : Integer :=
   match p, q with
@@ -171,6 +183,7 @@ Fixpoint nat_difference (p : Nat) (q : Nat) : Integer :=
   | Nat.Successor p', Nat.Successor q' => nat_difference p' q'
   end.
 
+(* nat0_difference *)
 (* [Nat0 -> Nat0 -> Integer] *)
 Definition nat0_difference := fun (a : Nat0) (b : Nat0) .
   match a, b with
@@ -180,6 +193,7 @@ Definition nat0_difference := fun (a : Nat0) (b : Nat0) .
   | Nat0.Positive p, Nat0.Positive q => nat_difference p q
   end.
 
+(* add *)
 (* [Integer -> Integer -> Integer] *)
 Definition add := fun (m : Integer) (n : Integer) .
   nat0_difference (ramp m + ramp n)%n0
@@ -190,12 +204,14 @@ Notation "m + n" := (add m n) (only parsing)
 
 Local Open Scope jw_integer_scope.
 
+(* sub *)
 (* [Integer -> Integer -> Integer] *)
 Definition sub := fun (m : Integer) (n : Integer) . m + negate n.
 
 Notation "m - n" := (sub m n) (only parsing)
   : jw_integer_scope.
 
+(* mul *)
 (* [Integer -> Integer -> Integer] *)
 Definition mul := fun (m : Integer) (n : Integer) .
   match m with
@@ -220,6 +236,7 @@ Notation "m * n" := (mul m n) (only parsing)
 (* The divisor is a [Nat], so it is never zero and no case is missing: the
  * magnitude is divided and the sign carried over.
  *)
+(* divide *)
 (* [Integer -> Nat -> Integer] *)
 Definition divide := fun (x : Integer) (d : Nat) .
   match x with
@@ -235,6 +252,7 @@ Definition divide := fun (x : Integer) (d : Nat) .
 Notation "m /. n" := (divide m n) (only parsing)
   : jw_integer_scope.
 
+(* LessThan *)
 (* [Integer -> Integer -> Prop] *)
 Definition LessThan := fun (m : Integer) (n : Integer) .
   forsome (k : Nat), m + (+ k) = n.
@@ -242,6 +260,7 @@ Definition LessThan := fun (m : Integer) (n : Integer) .
 Notation "m < n" := (LessThan m n) (only parsing)
   : jw_integer_scope.
 
+(* LessThanOrEqualTo *)
 (* [Integer -> Integer -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -261,6 +280,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_integer_scope.
 
+(* compare *)
 (* [Integer -> Integer -> Comparison] *)
 Definition compare := fun (m : Integer) (n : Integer) .
   match m with
@@ -305,12 +325,15 @@ Abbreviation min := (Ordered.min compare).
 (* [Integer -> Integer -> Integer] *)
 Abbreviation max := (Ordered.max compare).
 
+(* Divides *)
 (* [Integer -> Integer -> Prop] *)
 Definition Divides := fun (d : Integer) (n : Integer) . forsome (k : Integer), d * k = n.
 
+(* Even *)
 (* [Integer -> Prop] *)
 Definition Even := fun (n : Integer) . Divides (+ (Nat.Successor Nat.One)) n.
 
+(* Odd *)
 (* [Integer -> Prop] *)
 Definition Odd := fun (n : Integer) .
   forsome (k : Integer), ((+ (Nat.Successor Nat.One)) * k) + (+ Nat.One) = n.
@@ -318,19 +341,24 @@ Definition Odd := fun (n : Integer) .
 (* Divisibility and parity do not see the sign, so the deciders ask [Nat0]
  * about the magnitudes.
  *)
+(* divides *)
 (* [Integer -> Integer -> Bool] *)
 Definition divides := fun (d : Integer) (n : Integer) . Nat0.divides (abs d) (abs n).
 
+(* is_even *)
 (* [Integer -> Bool] *)
 Definition is_even := fun (n : Integer) . Nat0.is_even (abs n).
 
+(* is_odd *)
 (* [Integer -> Bool] *)
 Definition is_odd := fun (n : Integer) . Nat0.is_odd (abs n).
 
+(* Coprime *)
 (* [Integer -> Integer -> Prop] *)
 Definition Coprime := fun (a : Integer) (b : Integer) .
   Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
 
+(* coprime *)
 (* [Integer -> Integer -> Bool] *)
 Definition coprime := fun (a : Integer) (b : Integer) . Nat0.coprime (abs a) (abs b).
 

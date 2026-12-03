@@ -13,6 +13,7 @@ Module Induced. (* Induced *)
 (* [y] is below [x] under [Induced R f] exactly when [f y] is below [f x]
  * under [R].
  *)
+(* T *)
 (* [forall {A : Type} {B : Type}, (B -> B -> Prop) -> (A -> B) -> A -> A -> Prop] *)
 Definition T :=
   fun {A : Type} {B : Type}
@@ -21,7 +22,7 @@ Definition T :=
 
 Abbreviation Induced := T.
 
-(* Induced.introduction *)
+(* introduction *)
 Theorem introduction
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
       R (f y) (f x) -> Induced R f y x.
@@ -30,7 +31,7 @@ Proof.
   ipso h.
 Qed.
 
-(* Induced.elimination *)
+(* elimination *)
 Theorem elimination
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {y : A} {x : A},
       Induced R f y x -> R (f y) (f x).
@@ -45,7 +46,7 @@ Qed.
  * rather than instances, as [WF.induced] is.
  *)
 
-(* Induced.reflexivity *)
+(* reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Reflexive R -> Reflexive (Induced R f).
@@ -54,7 +55,7 @@ Proof.
   ipso {| Reflexive.reflexivity := fun (x : A) . Reflexive.reflexivity (f x) |}.
 Qed.
 
-(* Induced.irreflexivity *)
+(* irreflexivity *)
 Theorem irreflexivity
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Irreflexive R -> Irreflexive (Induced R f).
@@ -63,7 +64,7 @@ Proof.
   ipso {| Irreflexive.irreflexivity := fun (x : A) . Irreflexive.irreflexivity (f x) |}.
 Qed.
 
-(* Induced.symmetry *)
+(* symmetry *)
 Theorem symmetry
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Symmetric R -> Symmetric (Induced R f).
@@ -74,7 +75,7 @@ Proof.
               Symmetric.symmetry (f x) (f y) (Induced.elimination h) |}.
 Qed.
 
-(* Induced.transitivity *)
+(* transitivity *)
 Theorem transitivity
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       Transitive R -> Transitive (Induced R f).

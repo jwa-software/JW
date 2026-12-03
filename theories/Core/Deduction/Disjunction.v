@@ -153,11 +153,11 @@ Export (notations) Disjunction.
 
 Module Conjunction. (* Conjunction *)
 
-Module distributivity. (* distributivity *)
+Module distributivity. (* Conjunction.distributivity *)
 
-Module over. (* distributivity.over *)
+Module over. (* Conjunction.distributivity.over *)
 
-(* distributivity.over.disjunction *)
+(* Conjunction.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (A : Prop) (B : Prop) (C : Prop), A /\ (B \/ C) <-> (A /\ B) \/ (A /\ C).
 Proof.
@@ -180,8 +180,8 @@ Proof.
       * ipso (disjoin _, c).
 Qed.
 
-End over. (* distributivity.over *)
+End over. (* Conjunction.distributivity.over *)
 
-End distributivity. (* distributivity *)
+End distributivity. (* Conjunction.distributivity *)
 
 End Conjunction. (* Conjunction *)

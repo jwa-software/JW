@@ -28,12 +28,14 @@ Inductive T : Type :=
 
 Abbreviation Byte := T.
 
+(* Zero *)
 (* [Byte] *)
 Definition Zero :=
   Byte.introduction
     0 0 0 0 0 0 0 0.
 
 (* Bit by bit, the most significant first. *)
+(* equal_to *)
 (* [Byte -> Byte -> Bool] *)
 Definition equal_to := fun (x : Byte) (y : Byte) .
   match x, y with
@@ -43,6 +45,7 @@ Definition equal_to := fun (x : Byte) (y : Byte) .
         && (Bit.equal_to x1 y1 && Bit.equal_to x0 y0)))))))%bool
   end.
 
+(* flip *)
 (* [Byte -> Byte] *)
 Definition flip := fun (x : Byte) .
   match x with
@@ -55,6 +58,7 @@ Definition flip := fun (x : Byte) .
 Notation "~. x" := (flip x) (only parsing)
   : jw_byte_scope.
 
+(* and *)
 (* [Byte -> Byte -> Byte] *)
 Definition and := fun (x : Byte) (y : Byte) .
   match x with
@@ -70,6 +74,7 @@ Definition and := fun (x : Byte) (y : Byte) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_byte_scope.
 
+(* or *)
 (* [Byte -> Byte -> Byte] *)
 Definition or := fun (x : Byte) (y : Byte) .
   match x with
@@ -85,6 +90,7 @@ Definition or := fun (x : Byte) (y : Byte) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_byte_scope.
 
+(* xor *)
 (* [Byte -> Byte -> Byte] *)
 Definition xor := fun (x : Byte) (y : Byte) .
   match x with
@@ -225,6 +231,7 @@ End shift. (* shift *)
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past two significant digits is refused.
  *)
+(* append_digit *)
 (* [Option Byte -> Bit -> Bit -> Bit -> Bit -> Option Byte] *)
 Definition append_digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -236,6 +243,7 @@ Definition append_digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit
 (* The hexadecimal digit of four bits, the most significant first, before
  * the digits [rest].
  *)
+(* hex_digit *)
 (* [Bit -> Bit -> Bit -> Bit -> Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
 Definition hex_digit :=
   fun (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) (rest : Literal.HEX.Unsigned) .
@@ -263,6 +271,7 @@ Module convert. (* convert *)
 Module into. (* convert.into *)
 
 (* [x] as a literal of two hexadecimal digits. *)
+(* convert.into.numeral *)
 (* [Byte -> Literal.Unsigned] *)
 Definition numeral := fun (x : Byte) .
   match x with
@@ -273,6 +282,7 @@ Definition numeral := fun (x : Byte) .
   end.
 
 (* The literal byte of [x], written in hexadecimal beside its bits. *)
+(* convert.into.literal_byte *)
 (* [Byte -> Literal.Byte] *)
 Definition literal_byte := fun (x : Byte) .
   match x with
@@ -539,6 +549,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
+(* convert.from.hex *)
 (* [Option Byte -> Literal.HEX.Unsigned -> Option Byte] *)
 Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
   match h with
@@ -581,6 +592,7 @@ Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
  * refused, since a byte is bits and not a number.
  *)
+(* convert.from.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -589,6 +601,7 @@ Definition numeral := fun (u : Literal.Unsigned) .
   end.
 
 (* The byte of the literal byte [s]. *)
+(* convert.from.literal_byte *)
 (* [Literal.Byte -> Byte] *)
 Definition literal_byte := fun (s : Literal.Byte) .
   match s with

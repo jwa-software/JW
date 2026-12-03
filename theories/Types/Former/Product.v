@@ -33,6 +33,7 @@ Notation "( a , b )" := (Product.introduction a b)
   : jw_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
+(* induction *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Product A B -> Prop),
     (forall (a : A) (b : B), P (a, b)) ->
@@ -44,24 +45,28 @@ Definition induction
       | (a, b) => step a b
       end.
 
+(* first *)
 (* [forall {A : Type} {B : Type}, Product A B -> A] *)
 Definition first := fun {A : Type} {B : Type} (p : Product A B) .
   match p return A with
   | (a, _) => a
   end.
 
+(* second *)
 (* [forall {A : Type} {B : Type}, Product A B -> B] *)
 Definition second := fun {A : Type} {B : Type} (p : Product A B) .
   match p return B with
   | (_, b) => b
   end.
 
+(* swap *)
 (* [forall {A : Type} {B : Type}, Product A B -> Product B A] *)
 Definition swap := fun {A : Type} {B : Type} (p : Product A B) .
   match p return Product B A with
   | (a, b) => (b, a)
   end.
 
+(* map_first *)
 (* [forall {A : Type} {B : Type} {C : Type},
  *    (A -> C) -> Product A B -> Product C B]
  *)
@@ -71,6 +76,7 @@ Definition map_first := fun {A : Type} {B : Type} {C : Type}
   | (a, b) => (f a, b)
   end.
 
+(* map_second *)
 (* [forall {A : Type} {B : Type} {C : Type},
  *    (B -> C) -> Product A B -> Product A C]
  *)
@@ -80,6 +86,7 @@ Definition map_second := fun {A : Type} {B : Type} {C : Type}
   | (a, b) => (a, f b)
   end.
 
+(* bimap *)
 (* [forall {A : Type} {B : Type} {C : Type} {D : Type},
  *    (A -> C) -> (B -> D) -> Product A B -> Product C D]
  *)
@@ -90,11 +97,13 @@ Definition bimap := fun {A : Type} {B : Type} {C : Type} {D : Type}
   | (a, b) => (f a, g b)
   end.
 
+(* curry *)
 (* [forall {A : Type} {B : Type} {C : Type}, (Product A B -> C) -> A -> B -> C] *)
 Definition curry := fun {A : Type} {B : Type} {C : Type}
                       (f : Product A B -> C) (a : A) (b : B) .
   f (a, b).
 
+(* uncurry *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> B -> C) -> Product A B -> C] *)
 Definition uncurry := fun {A : Type} {B : Type} {C : Type}
                         (f : A -> B -> C) (p : Product A B) .
@@ -102,6 +111,7 @@ Definition uncurry := fun {A : Type} {B : Type} {C : Type}
   | (a, b) => f a b
   end.
 
+(* direct_product *)
 (* [forall {A : Type} {B : Type},
  *    (A -> A -> A) -> (B -> B -> B) -> Product A B -> Product A B -> Product A B]
  *)
@@ -115,6 +125,7 @@ Definition direct_product := fun {A : Type} {B : Type}
 (* Each component passes its own tester, the first of [tester] for the first
  * components and the second for the second.
  *)
+(* equal_to *)
 (* [forall {A : Type} {B : Type},
  *    Product (A -> A -> Bool) (B -> B -> Bool) -> Product A B -> Product A B -> Bool]
  *)

@@ -28,12 +28,14 @@ Bind Scope jw_assignment_scope with T.
 Notation "[ k := v ]" := (Assignment.introduction k v)
   : jw_assignment_scope.
 
+(* key *)
 (* [forall {K : Type} {V : Type}, Assignment K V -> K] *)
 Definition key := fun {K : Type} {V : Type} (a : Assignment K V) .
   match a with
   | Assignment.introduction k _ => k
   end.
 
+(* value *)
 (* [forall {K : Type} {V : Type}, Assignment K V -> V] *)
 Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
   match a with
@@ -41,6 +43,7 @@ Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
   end.
 
 (* The same key and the same value. *)
+(* equal_to *)
 (* [forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
  *    Assignment K V -> Assignment K V -> Bool]
  *)
@@ -98,12 +101,12 @@ Instance Assignment_comparable
 Module McCarthy. (* Assignment.McCarthy *)
 
 (* [select f k] reads [f] at [k]. *)
-(* Assignment.McCarthy.select *)
+(* McCarthy.select *)
 (* [forall {K : Type} {V : Type}, (K -> V) -> K -> V] *)
 Definition select := fun {K : Type} {V : Type} (f : K -> V) (k : K) . f k.
 
 (* [store f [k := v]] is [f] with [v] at [k]. *)
-(* Assignment.McCarthy.store *)
+(* McCarthy.store *)
 (* [forall {K : Type} {V : Type} {C : Comparable K},
  *    (K -> V) -> Assignment K V -> K -> V]
  *)
@@ -115,7 +118,7 @@ Definition store := fun {K : Type} {V : Type} {C : Comparable K}
   end.
 
 (* Reading [k] after a store at [k] gives the value stored. *)
-(* Assignment.McCarthy.inverse *)
+(* McCarthy.inverse *)
 Theorem inverse
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V),
       select (store f [k := v]) k = v.
@@ -128,7 +131,7 @@ Proof.
 Qed.
 
 (* Storing at [k] leaves every other key as it was. *)
-(* Assignment.McCarthy.preservation *)
+(* McCarthy.preservation *)
 Theorem preservation
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V) (j : K),
       ~ (j = k) -> select (store f [k := v]) j = select f j.
@@ -143,7 +146,7 @@ Proof.
 Qed.
 
 (* A second store at the same key absorbs the first. *)
-(* Assignment.McCarthy.absorption *)
+(* McCarthy.absorption *)
 Theorem absorption
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (a : V) (b : V) (j : K),
       select (store (store f [k := a]) [k := b]) j = select (store f [k := b]) j.
@@ -154,7 +157,7 @@ Proof.
 Qed.
 
 (* Stores at two different keys can be made in either order. *)
-(* Assignment.McCarthy.commutativity *)
+(* McCarthy.commutativity *)
 Theorem commutativity
   : forall {K : Type} {V : Type} {C : Comparable K}
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
@@ -178,7 +181,7 @@ Proof.
 Qed.
 
 (* Storing at [k] the value already there changes nothing. *)
-(* Assignment.McCarthy.identity *)
+(* McCarthy.identity *)
 Theorem identity
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (j : K),
       select (store f [k := select f k]) j = select f j.

@@ -35,6 +35,7 @@ Inductive T : Type :=
 
 Abbreviation Rational := T.
 
+(* make *)
 (* [Integer -> Nat -> Rational] *)
 Definition make := fun (n : Integer) (d : Nat) .
   let n' := Integer.abs n
@@ -47,18 +48,21 @@ Definition make := fun (n : Integer) (d : Nat) .
   in
   Rational.introduction numerator denominator (Integer.division.exhaustiveness n d).
 
+(* numerator *)
 (* [Rational -> Integer] *)
 Definition numerator := fun (x : Rational) .
 match x with
   | Rational.introduction n _ _ => n
 end.
 
+(* denominator *)
 (* [Rational -> Nat] *)
 Definition denominator := fun (x : Rational) .
 match x with
   | Rational.introduction _ d _ => d
 end.
 
+(* Zero *)
 (* [Rational] *)
 Definition Zero :=
   Rational.introduction Integer.Zero Nat.One
@@ -68,6 +72,7 @@ Definition Zero :=
       ((refl Nat0.Zero)
         : (Integer.abs Integer.Zero %. Nat.One)%n0 = Nat0.Zero)).
 
+(* One *)
 (* [Rational] *)
 Definition One :=
   Rational.introduction Nat.One Nat.One
@@ -77,6 +82,7 @@ Definition One :=
       ((refl Nat0.Zero)
         : (Integer.abs Nat.One %. Nat.One)%n0 = Nat0.Zero)).
 
+(* negate *)
 (* [Rational -> Rational] *)
 Definition negate := fun (x : Rational) .
   let n := Integer.negate (numerator x) in
@@ -86,6 +92,7 @@ Definition negate := fun (x : Rational) .
 Notation "- x" := (negate x) (at level 35, right associativity, only parsing)
   : jw_rational_scope.
 
+(* add *)
 (* [Rational -> Rational -> Rational] *)
 Definition add := fun (x : Rational) (y : Rational) .
   let nx := numerator x in
@@ -101,12 +108,14 @@ Definition add := fun (x : Rational) (y : Rational) .
 Notation "x + y" := (add x y) (only parsing)
   : jw_rational_scope.
 
+(* sub *)
 (* [Rational -> Rational -> Rational] *)
 Definition sub := fun (x : Rational) (y : Rational) . let y := negate y in add x y.
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_rational_scope.
 
+(* mul *)
 (* [Rational -> Rational -> Rational] *)
 Definition mul := fun (x : Rational) (y : Rational) .
   let n := (numerator x * numerator y)%z
@@ -119,6 +128,7 @@ Notation "x * y" := (mul x y) (only parsing)
   : jw_rational_scope.
 
 (* x/y -> y/x *)
+(* inverse *)
 (* [Rational -> Option Rational] *)
 Definition inverse := fun (x : Rational) .
   let n := numerator   x in
@@ -129,6 +139,7 @@ Definition inverse := fun (x : Rational) .
   | Integer.Positive n => let d : Integer := d in Some (make d n)
   end.
 
+(* LessThan *)
 (* [Rational -> Rational -> Prop] *)
 Definition LessThan := fun (x : Rational) (y : Rational) .
   (numerator x * denominator y
@@ -137,6 +148,7 @@ Definition LessThan := fun (x : Rational) (y : Rational) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_rational_scope.
 
+(* LessThanOrEqualTo *)
 (* [Rational -> Rational -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -152,6 +164,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_rational_scope.
 
+(* compare *)
 (* [Rational -> Rational -> Comparison] *)
 Definition compare := fun (x : Rational) (y : Rational) .
   Integer.compare
@@ -187,6 +200,7 @@ Module into. (* convert.into *)
  * from there as [Integer.convert.into.nat0] and [Integer.convert.into.nat]
  * go on.
  *)
+(* convert.into.integer *)
 (* [Rational -> Option Integer] *)
 Definition integer := fun (x : Rational) .
   match denominator x with
@@ -194,6 +208,7 @@ Definition integer := fun (x : Rational) .
   | Nat.Successor _ => None
   end.
 
+(* convert.into.nat0 *)
 (* [Rational -> Option Nat0] *)
 Definition nat0 := fun (x : Rational) .
   match convert.into.integer x with
@@ -201,6 +216,7 @@ Definition nat0 := fun (x : Rational) .
   | Some z => Integer.convert.into.nat0 z
   end.
 
+(* convert.into.nat *)
 (* [Rational -> Option Nat] *)
 Definition nat := fun (x : Rational) .
   match convert.into.integer x with
@@ -212,6 +228,7 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+(* convert.from.integer *)
 (* [Integer -> Rational] *)
 Definition integer := fun (n : Integer) . make n Nat.One.
 

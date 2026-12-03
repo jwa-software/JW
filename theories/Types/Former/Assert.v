@@ -12,6 +12,7 @@ From JW Require Import Types.Former.Option.
  * a [Bool] turns each law below into a concrete implication in both
  * directions.
  *)
+(* Assert *)
 (* [Bool -> Prop] *)
 Definition Assert := fun (b : Bool) .
   match b with
@@ -30,6 +31,7 @@ Local Open Scope jw_bool_scope.
  * where its premise holds, so a value that needs a proof of [Assert b] is
  * built from a [b] computed at run time.
  *)
+(* guard *)
 (* [forall {X : Type} (b : Bool), (Assert b -> X) -> Option X] *)
 Definition guard := fun {X : Type} (b : Bool) (f : Assert b -> X) .
   match b as r return (Assert r -> X) -> Option X with
@@ -37,7 +39,7 @@ Definition guard := fun {X : Type} (b : Bool) (f : Assert b -> X) .
   | false => fun (_ : Assert false -> X) . None
   end f.
 
-(* Assert.conjunction *)
+(* conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
       Assert (b1 && b2) <-> Assert b1 /\ Assert b2.
@@ -57,7 +59,7 @@ Proof.
     ipso h.
 Qed.
 
-(* Assert.disjunction *)
+(* disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
       Assert (b1 || b2) <-> Assert b1 \/ Assert b2.
@@ -76,7 +78,7 @@ Proof.
     + ipso h2.
 Qed.
 
-(* Assert.sejunction *)
+(* sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool),
       Assert (b1 ^^ b2) <-> Assert b1 _\/_ Assert b2.
@@ -93,7 +95,7 @@ Proof.
   - match h with | f _ | _ f end; ipso f.
 Qed.
 
-(* Assert.negation *)
+(* negation *)
 Theorem negation
   : forall (b : Bool), Assert (! b) <-> ~ Assert b.
 Proof.
@@ -107,7 +109,7 @@ Proof.
   - ipso I.
 Qed.
 
-(* Assert.specification *)
+(* specification *)
 Theorem specification : forall (b : Bool), Assert b <-> b = true.
 Proof.
   intros b.
@@ -119,7 +121,7 @@ Proof.
 Qed.
 
 (* Two proofs of one [Assert b] are equal: [Verum] has one, [Falsum] none. *)
-(* Assert.uniqueness *)
+(* uniqueness *)
 Theorem uniqueness : forall (b : Bool) (p : Assert b) (q : Assert b), p = q.
 Proof.
   intros b p q.
@@ -132,9 +134,9 @@ Proof.
     ex &p quodlibet.
 Qed.
 
-Module guarding. (* Assert.guarding *)
+Module guarding. (* guarding *)
 
-(* Assert.guarding.evaluation *)
+(* guarding.evaluation *)
 Theorem evaluation
   : forall {X : Type} (b : Bool) (f : Assert b -> X) (p : Assert b), guard b f = Some (f p).
 Proof.
@@ -147,7 +149,7 @@ Proof.
     ex &p quodlibet.
 Qed.
 
-(* Assert.guarding.inversion *)
+(* guarding.inversion *)
 Theorem inversion
   : forall {X : Type} (b : Bool) (f : Assert b -> X) (x : X),
       guard b f = Some x -> forsome (p : Assert b), f p = x.
@@ -161,6 +163,6 @@ Proof.
     ex &h quodlibet.
 Qed.
 
-End guarding. (* Assert.guarding *)
+End guarding. (* guarding *)
 
 End Assert. (* Assert *)

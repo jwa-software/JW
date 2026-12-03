@@ -11,6 +11,7 @@ Module Reflexive. (* Closure.Reflexive *)
 (* [x] is below [y] under the reflexive closure of [R] when it is [y] or below
  * [y] under [R]: the strict order [<] gives [<=].
  *)
+(* Reflexive.T *)
 (* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
 Definition T :=
   fun {A : Type} (R : A -> A -> Prop) (x : A) (y : A) .
@@ -21,7 +22,7 @@ Definition T :=
  *)
 Abbreviation Reflexive := T.
 
-(* Closure.Reflexive.reflexivity *)
+(* Reflexive.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {R : A -> A -> Prop} (x : A),
       Reflexive R x x.
@@ -30,7 +31,7 @@ Proof.
   ipso (disjoin (Identity.reflexivity &x), _).
 Qed.
 
-(* Closure.Reflexive.inclusion *)
+(* Reflexive.inclusion *)
 Theorem inclusion
   : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A),
       R x y -> Reflexive R x y.
@@ -39,7 +40,7 @@ Proof.
   ipso (disjoin _, &h).
 Qed.
 
-(* Closure.Reflexive.transitivity *)
+(* Reflexive.transitivity *)
 Theorem transitivity
   : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} (l : A) (m : A) (n : A),
       Reflexive R l m -> Reflexive R m n -> Reflexive R l n.
@@ -55,12 +56,12 @@ Proof.
     + ipso (disjoin _, (Transitive.transitivity &l &m &n &below1 &below2)).
 Qed.
 
-Module left. (* Closure.Reflexive.left *)
+Module left. (* Reflexive.left *)
 
 (* The closure in the left premise is absorbed: [l <= m] and [m < n] give
  * [l < n].
  *)
-(* Closure.Reflexive.left.absorption *)
+(* Reflexive.left.absorption *)
 Theorem absorption
   : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
       Reflexive R l m -> R m n -> R l n.
@@ -73,14 +74,14 @@ Proof.
   - ipso (Transitive.transitivity &l &m &n &below &k).
 Qed.
 
-End left. (* Closure.Reflexive.left *)
+End left. (* Reflexive.left *)
 
-Module right. (* Closure.Reflexive.right *)
+Module right. (* Reflexive.right *)
 
 (* The closure in the right premise is absorbed: [l < m] and [m <= n] give
  * [l < n].
  *)
-(* Closure.Reflexive.right.absorption *)
+(* Reflexive.right.absorption *)
 Theorem absorption
   : forall {A : Type} {R : A -> A -> Prop} {Tr : Transitive R} {l : A} {m : A} {n : A},
       R l m -> Reflexive R m n -> R l n.
@@ -93,12 +94,12 @@ Proof.
   - ipso (Transitive.transitivity &l &m &n &h &below).
 Qed.
 
-End right. (* Closure.Reflexive.right *)
+End right. (* Reflexive.right *)
 
 (* Of [R x y] and [R y x] asymmetry refuses the pair, so two bounds under the
  * closure leave only [x = y].
  *)
-(* Closure.Reflexive.antisymmetry *)
+(* Reflexive.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} (m : A) (n : A),
       Reflexive R m n -> Reflexive R n m -> m = n.
@@ -112,7 +113,7 @@ Proof.
     + ex (Order.Partial.Strict.asymmetry &m &n &below1 &below2) quodlibet.
 Qed.
 
-(* Closure.Reflexive.totality *)
+(* Reflexive.totality *)
 Theorem totality
   : forall {A : Type} {R : A -> A -> Prop} {Tc : Trichotomous R} (m : A) (n : A),
       Reflexive R m n \/ Reflexive R n m.
@@ -130,7 +131,7 @@ Qed.
  * first leaves [n] below [m] under the closure; irreflexivity and asymmetry
  * give the converse.
  *)
-(* Closure.Reflexive.negation *)
+(* Reflexive.negation *)
 Theorem negation
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R} (m : A) (n : A),
       ~ R m n <-> Reflexive R n m.

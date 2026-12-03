@@ -31,6 +31,12 @@ Delimit Scope jw_list_scope with list.
 Declare Scope jw_list_plus_scope.
 Delimit Scope jw_list_plus_scope with list_plus.
 
+(* The same [::] and [[]] for the heterogeneous list, whose places each have
+ * a type of their own.
+ *)
+Declare Scope jw_list_heterogeneous_scope.
+Delimit Scope jw_list_heterogeneous_scope with list_heterogeneous.
+
 (* The product notations, delimited but not opened. [A * B] is not in it: a
  * type former belongs in [jw_type_scope] beside [->].
  *)

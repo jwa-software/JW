@@ -30,6 +30,7 @@ Arguments Infinity {A}.
 Abbreviation Ring := T.
 
 (* [min] on two finite values; [Infinity] changes nothing. *)
+(* Semi.Ring.add *)
 (* [(A -> A -> A) -> Ring A -> Ring A -> Ring A] *)
 Definition add := fun {A : Type} (min : A -> A -> A) (x : Ring A) (y : Ring A) .
   match x with
@@ -42,6 +43,7 @@ Definition add := fun {A : Type} (min : A -> A -> A) (x : Ring A) (y : Ring A) .
   end.
 
 (* [plus] on two finite values; [Infinity] when either is. *)
+(* Semi.Ring.mul *)
 (* [(A -> A -> A) -> Ring A -> Ring A -> Ring A] *)
 Definition mul := fun {A : Type} (plus : A -> A -> A) (x : Ring A) (y : Ring A) .
   match x with
@@ -53,9 +55,9 @@ Definition mul := fun {A : Type} (plus : A -> A -> A) (x : Ring A) (y : Ring A) 
   | Infinity => Infinity
   end.
 
-Module addition. (* addition *)
+Module addition. (* Semi.Ring.addition *)
 
-(* addition.associativity *)
+(* Semi.Ring.addition.associativity *)
 Theorem associativity
   : forall {A : Type} {min : A -> A -> A} {S : Semi.Group min}
       (x : Ring A) (y : Ring A) (z : Ring A),
@@ -75,7 +77,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* addition.commutativity *)
+(* Semi.Ring.addition.commutativity *)
 Theorem commutativity
   : forall {A : Type} {min : A -> A -> A} {C : Commutative min} (x : Ring A) (y : Ring A),
       add min x y = add min y x.
@@ -89,7 +91,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* addition.identity *)
+(* Semi.Ring.addition.identity *)
 Theorem identity
   : forall {A : Type} {min : A -> A -> A} (x : Ring A),
       add min Infinity x = x /\ add min x Infinity = x.
@@ -98,7 +100,7 @@ Proof.
   match &x with | a | end; simpl in |- *; divide et impera; quod idem est.
 Qed.
 
-(* addition.idempotence *)
+(* Semi.Ring.addition.idempotence *)
 Theorem idempotence
   : forall {A : Type} {min : A -> A -> A} {D : Idempotent min} (x : Ring A),
       add min x x = x.
@@ -113,7 +115,7 @@ Qed.
 (* A sum of finite values is finite, so a sum is [Infinity] only when both
  * terms are.
  *)
-(* addition.conicality *)
+(* Semi.Ring.addition.conicality *)
 Theorem conicality
   : forall {A : Type} {min : A -> A -> A} (x : Ring A) (y : Ring A),
       add min x y = Infinity -> x = Infinity /\ y = Infinity.
@@ -126,11 +128,11 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-End addition. (* addition *)
+End addition. (* Semi.Ring.addition *)
 
-Module multiplication. (* multiplication *)
+Module multiplication. (* Semi.Ring.multiplication *)
 
-(* multiplication.associativity *)
+(* Semi.Ring.multiplication.associativity *)
 Theorem associativity
   : forall {A : Type} {plus : A -> A -> A} {S : Semi.Group plus}
       (x : Ring A) (y : Ring A) (z : Ring A),
@@ -150,7 +152,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* multiplication.commutativity *)
+(* Semi.Ring.multiplication.commutativity *)
 Theorem commutativity
   : forall {A : Type} {plus : A -> A -> A} {C : Commutative plus} (x : Ring A) (y : Ring A),
       mul plus x y = mul plus y x.
@@ -164,7 +166,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* multiplication.identity *)
+(* Semi.Ring.multiplication.identity *)
 Theorem identity
   : forall {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (x : Ring A),
       mul plus (Finite zero) x = x /\ mul plus x (Finite zero) = x.
@@ -177,7 +179,7 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-(* multiplication.annihilation *)
+(* Semi.Ring.multiplication.annihilation *)
 Theorem annihilation
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A),
       mul plus Infinity x = Infinity /\ mul plus x Infinity = Infinity.
@@ -189,7 +191,7 @@ Qed.
 (* A product of finite values is finite, so a product is [Infinity] only
  * when a factor is.
  *)
-(* multiplication.integrality *)
+(* Semi.Ring.multiplication.integrality *)
 Theorem integrality
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A) (y : Ring A),
       mul plus x y = Infinity -> x = Infinity \/ y = Infinity.
@@ -202,14 +204,14 @@ Proof.
   - ipso (disjoin (Identity.reflexivity _), _).
 Qed.
 
-Module distributivity. (* multiplication.distributivity *)
+Module distributivity. (* Semi.Ring.multiplication.distributivity *)
 
-Module over. (* multiplication.distributivity.over *)
+Module over. (* Semi.Ring.multiplication.distributivity.over *)
 
 (* [d] is the one law that ties [plus] to [min]; the other side of it
  * follows by [Commutative plus].
  *)
-(* multiplication.distributivity.over.addition *)
+(* Semi.Ring.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {C : Commutative plus},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
@@ -236,11 +238,11 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-End over. (* multiplication.distributivity.over *)
+End over. (* Semi.Ring.multiplication.distributivity.over *)
 
-End distributivity. (* multiplication.distributivity *)
+End distributivity. (* Semi.Ring.multiplication.distributivity *)
 
-End multiplication. (* multiplication *)
+End multiplication. (* Semi.Ring.multiplication *)
 
 End Ring. (* Tropical.Semi.Ring *)
 
@@ -290,6 +292,7 @@ Instance Tropical_Semi_Ring_mul_monoid
           {| Semi.Group.associativity := Tropical.Semi.Ring.multiplication.associativity |}
       ; Monoid.identity := Tropical.Semi.Ring.multiplication.identity |}).
 
+(* Tropical_Semi_Ring_semiring *)
 (* [min] and [plus] make a semiring once [plus] distributes over [min]. The
  * law is an argument, not a class, so a type gives its own instance from
  * it, as [Nat0] does.
@@ -308,6 +311,7 @@ Definition Tropical_Semi_Ring_semiring
       ; Semi.Ring.distributivity := Tropical.Semi.Ring.multiplication.distributivity.over.addition d
       ; Semi.Ring.annihilation   := Tropical.Semi.Ring.multiplication.annihilation |}).
 
+(* Tropical_Semi_Ring_idempotent_semiring *)
 Definition Tropical_Semi_Ring_idempotent_semiring
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
       {S : Semi.Group min} {C : Commutative min} {D : Idempotent min}
@@ -322,6 +326,7 @@ Definition Tropical_Semi_Ring_idempotent_semiring
     ({| Semi.Ring.Idempotent.semiring   := Tropical_Semi_Ring_semiring d
       ; Semi.Ring.Idempotent.idempotent := Tropical_Semi_Ring_add_idempotent D |}).
 
+(* Tropical_Semi_Ring_conical_semiring *)
 Definition Tropical_Semi_Ring_conical_semiring
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
       {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero},
@@ -334,6 +339,7 @@ Definition Tropical_Semi_Ring_conical_semiring
     ({| Semi.Ring.Conical.semiring   := Tropical_Semi_Ring_semiring d
       ; Semi.Ring.Conical.conicality := Tropical.Semi.Ring.addition.conicality |}).
 
+(* Tropical_Semi_Ring_integral_semiring *)
 Definition Tropical_Semi_Ring_integral_semiring
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {zero : A}
       {S : Semi.Group min} {C : Commutative min} {M : Monoid.Abelian plus zero},

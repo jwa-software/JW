@@ -865,7 +865,7 @@ Definition types_all_delivers_power_n0_idempotence
 
 Definition types_all_delivers_power_n0_replication
   : forall (x : Nat0) (a : Nat0),
-      Power.n0 Nat0.add Nat0.Zero a x = List.fold_right Nat0.add Nat0.Zero (List.replicate a x)
+      Power.n0 Nat0.add Nat0.Zero a x = List.fold.right Nat0.add Nat0.Zero (List.replicate a x)
   := Power.n0.replication.
 
 Definition types_all_delivers_power_n_fast_conversion
@@ -1349,6 +1349,17 @@ Definition types_all_delivers_list_plus_comparable
   := fun (A : Type) (C : Comparable A)
       (a : List.Plus A) (b : List.Plus A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
+
+Definition types_all_delivers_list_fixed_comparable
+  : forall (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A),
+      Comparable.equal_to x y = true <-> x = y
+  := fun (n : Nat0) (A : Type) (C : Comparable A) (x : List.Fixed n A) (y : List.Fixed n A) .
+      Comparable.reflection x y.
+
+Definition types_all_delivers_list_heterogeneous_comparable
+  : List.Heterogeneous (Nat0 :: Bool :: [])%list
+    -> List.Heterogeneous (Nat0 :: Bool :: [])%list -> Bool
+  := Comparable.equal_to.
 
 Definition types_all_delivers_option_comparable
   : forall (A : Type) (C : Comparable A)

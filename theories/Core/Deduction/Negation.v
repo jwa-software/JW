@@ -12,6 +12,7 @@ From JW Require Import Core.Notations.
 From JW Require Import Tactic.All.
 
 (* Negation: a proof of [A] leads to [Falsum]. *)
+(* Negation *)
 (* [Prop -> Prop] *)
 Definition Negation := fun (A : Prop) . A -> Falsum.
 

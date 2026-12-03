@@ -704,7 +704,7 @@ Definition coding_all_delivers_json_reading_characters_inversion
   : forall (cs : List Utf8) (l : List Utf8),
       Json.read_characters
         (Utf8.String.convert.into.list
-          (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
+          (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
             Utf8.String.empty cs)
           ++ (Utf8.String.convert.into.list """"%utf8 ++ l))%list
       = Result.Ok (cs, l)%prod

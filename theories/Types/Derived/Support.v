@@ -16,14 +16,15 @@ From JW Require Import Types.Typeclass.Comparable.
 Module Support. (* Support *)
 
 (* [true] when [x] is not [zero]. *)
+(* test *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> Bool] *)
 Definition test := fun {A : Type} {C : Comparable A}
                      (zero : A) (x : A) .
   Bool.negate (Comparable.equal_to x zero).
 
-Module test. (* Support.test *)
+Module test. (* test *)
 
-(* Support.test.reflection *)
+(* test.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = true <-> ~ (x = zero).
@@ -45,7 +46,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Support.test.refutation *)
+(* test.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (zero : A) (x : A),
       test zero x = false <-> x = zero.
@@ -71,7 +72,7 @@ Qed.
  * The sum keeps a value in the support by [conicality], the product by
  * [integrality].
  *)
-(* Support.test.homomorphism *)
+(* test.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {N : Semi.Ring.Conical add zero mul one} {D : Semi.Ring.Integral add zero mul one}
@@ -158,11 +159,12 @@ Proof.
     + ipso (modus aequans (test.reflection &zero &one), &h).
 Qed.
 
-End test. (* Support.test *)
+End test. (* test *)
 
 (* [one] for [true] and [zero] for [false]: the Iverson bracket, read in a
  * semiring.
  *)
+(* iverson *)
 (* [forall {A : Type}, A -> A -> Bool -> A] *)
 Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
   match b with
@@ -171,24 +173,26 @@ Definition iverson := fun {A : Type} (zero : A) (one : A) (b : Bool) .
   end.
 
 (* [one] where [x] is in the support, [zero] elsewhere. *)
+(* indicator *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
 Definition indicator := fun {A : Type} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (test zero x).
 
-Module complement. (* Support.complement *)
+Module complement. (* complement *)
 
 (* [zero] where [x] is in the support, [one] elsewhere. *)
+(* complement.indicator *)
 (* [forall {A : Type} {C : Comparable A}, A -> A -> A -> A] *)
 Definition indicator := fun {A : Type} {C : Comparable A}
                           (zero : A) (one : A) (x : A) .
   iverson zero one (Bool.negate (test zero x)).
 
-End complement. (* Support.complement *)
+End complement. (* complement *)
 
-Module indicator. (* Support.indicator *)
+Module indicator. (* indicator *)
 
-(* Support.indicator.specification *)
+(* indicator.specification *)
 Theorem specification
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
@@ -221,7 +225,7 @@ Qed.
 (* No [~ (one = zero)] is needed: when [one] is [zero], every indicator is
  * [zero].
  *)
-(* Support.indicator.idempotence *)
+(* indicator.idempotence *)
 Theorem idempotence
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
@@ -262,7 +266,7 @@ Proof.
       ipso &l.
 Qed.
 
-(* Support.indicator.complementarity *)
+(* indicator.complementarity *)
 Theorem complementarity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Semi.Ring add zero mul one} {C : Comparable A}
@@ -285,6 +289,6 @@ Proof.
       ipso &l.
 Qed.
 
-End indicator. (* Support.indicator *)
+End indicator. (* indicator *)
 
 End Support. (* Support *)

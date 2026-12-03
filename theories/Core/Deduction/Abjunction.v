@@ -115,9 +115,9 @@ Export (notations) Abjunction.
  *)
 Module Conditional. (* Conditional *)
 
-Module exclusion. (* exclusion *)
+Module exclusion. (* Conditional.exclusion *)
 
-(* exclusion.abjunction *)
+(* Conditional.exclusion.abjunction *)
 Theorem abjunction
   : forall {A : Prop} {B : Prop}, (A -> B) -> ~ (A -/> B).
 Proof.
@@ -132,6 +132,6 @@ Proof.
   ipso facto.
 Qed.
 
-End exclusion. (* exclusion *)
+End exclusion. (* Conditional.exclusion *)
 
 End Conditional. (* Conditional *)
