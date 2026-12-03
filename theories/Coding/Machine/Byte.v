@@ -11,6 +11,7 @@ From JW Require Import Algebra.Semi.Group.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
@@ -110,59 +111,74 @@ Module rotate. (* rotate *)
 
 Module left. (* rotate.left *)
 
+Module nat. (* rotate.left.nat *)
+
 (* [k] places toward the most significant end, each bit leaving there coming
- * back at the other; one place first, then [k - 1].
+ * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
+ * twice, [k :: 1] twice and then one place.
  *)
-(* rotate.left.nat *)
-(* [Byte -> Nat -> Byte] *)
-Fixpoint nat (x : Byte) (k : Nat) : Byte :=
-  let y :=
-    match x with
-    | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
-        Byte.introduction x6 x5 x4 x3 x2 x1 x0 x7
+(* rotate.left.nat.fast *)
+(* [Byte -> Nat.Fast -> Byte] *)
+Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
+  let place := fun (y : Byte) .
+    match y with
+    | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
+        Byte.introduction y6 y5 y4 y3 y2 y1 y0 y7
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
+
+End nat. (* rotate.left.nat *)
 
 End left. (* rotate.left *)
 
 Module right. (* rotate.right *)
 
+Module nat. (* rotate.right.nat *)
+
 (* [k] places toward the least significant end, each bit leaving there
- * coming back at the other; [k - 1] places first, then one, the reverse of
- * [rotate.left.nat], so that each undoes the other place by place.
+ * coming back at the other; [k :: 1] takes its one place first, the reverse
+ * of [rotate.left.nat.fast], so that each undoes the other.
  *)
-(* rotate.right.nat *)
-(* [Byte -> Nat -> Byte] *)
-Fixpoint nat (x : Byte) (k : Nat) : Byte :=
-  let y :=
-    match k with
-    | Nat.One          => x
-    | Nat.Successor k' => nat x k'
+(* rotate.right.nat.fast *)
+(* [Byte -> Nat.Fast -> Byte] *)
+Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
+  let place := fun (y : Byte) .
+    match y with
+    | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
+        Byte.introduction y0 y7 y6 y5 y4 y3 y2 y1
     end in
-  match y with
-  | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
-      Byte.introduction y0 y7 y6 y5 y4 y3 y2 y1
+  match k with
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
+
+End nat. (* rotate.right.nat *)
 
 End right. (* rotate.right *)
 
+(* A rotation by eight places gives the byte back, so [k] is taken modulo
+ * eight, [1000] in binary digits, first.
+ *)
 (* rotate.left *)
-(* [Byte -> Nat0 -> Byte] *)
-Definition left := fun (x : Byte) (k : Nat0) .
-  match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => left.nat x n
+(* [Byte -> Nat0.Fast -> Byte] *)
+Definition left := fun (x : Byte) (k : Nat0.Fast) .
+  match (k %. 1000%nat_fast)%nat0_fast with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n => left.nat.fast x n
   end.
 
+(* As [rotate.left], [k] taken modulo eight first. *)
 (* rotate.right *)
-(* [Byte -> Nat0 -> Byte] *)
-Definition right := fun (x : Byte) (k : Nat0) .
-  match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => right.nat x n
+(* [Byte -> Nat0.Fast -> Byte] *)
+Definition right := fun (x : Byte) (k : Nat0.Fast) .
+  match (k %. 1000%nat_fast)%nat0_fast with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n => right.nat.fast x n
   end.
 
 End rotate. (* rotate *)
@@ -171,58 +187,80 @@ Module shift. (* shift *)
 
 Module left. (* shift.left *)
 
+Module nat. (* shift.left.nat *)
+
 (* [k] places toward the most significant end, a [0] coming in at the
- * other, in the order of [rotate.left.nat].
+ * other, read off the bits of [k] as [rotate.left.nat.fast].
  *)
-(* shift.left.nat *)
-(* [Byte -> Nat -> Byte] *)
-Fixpoint nat (x : Byte) (k : Nat) : Byte :=
-  let y :=
-    match x with
-    | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
-        Byte.introduction x6 x5 x4 x3 x2 x1 x0 0
+(* shift.left.nat.fast *)
+(* [Byte -> Nat.Fast -> Byte] *)
+Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
+  let place := fun (y : Byte) .
+    match y with
+    | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
+        Byte.introduction y6 y5 y4 y3 y2 y1 y0 0
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
+
+End nat. (* shift.left.nat *)
 
 End left. (* shift.left *)
 
 Module right. (* shift.right *)
 
-(* [k] places toward the least significant end, a [0] coming in at
- * the other; one place first, then [k - 1], as [shift.left.nat].
+Module nat. (* shift.right.nat *)
+
+(* [k] places toward the least significant end, a [0] coming in at the
+ * other, read off the bits of [k]; [k :: 1] takes its one place first.
  *)
-(* shift.right.nat *)
-(* [Byte -> Nat -> Byte] *)
-Fixpoint nat (x : Byte) (k : Nat) : Byte :=
-  let y :=
-    match x with
-    | Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0 =>
-        Byte.introduction 0 x7 x6 x5 x4 x3 x2 x1
+(* shift.right.nat.fast *)
+(* [Byte -> Nat.Fast -> Byte] *)
+Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
+  let place := fun (y : Byte) .
+    match y with
+    | Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0 =>
+        Byte.introduction 0 y7 y6 y5 y4 y3 y2 y1
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
+
+End nat. (* shift.right.nat *)
 
 End right. (* shift.right *)
 
+(* From eight places on, [1000] in binary digits, every bit has left, so the
+ * result is [Zero] without a step.
+ *)
 (* shift.left *)
-(* [Byte -> Nat0 -> Byte] *)
-Definition left := fun (x : Byte) (k : Nat0) .
+(* [Byte -> Nat0.Fast -> Byte] *)
+Definition left := fun (x : Byte) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => left.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 1000%nat_fast with
+      | Comparison.Less => left.nat.fast x n
+      | _               => Zero
+      end
   end.
 
+(* As [shift.left], [Zero] from eight places on. *)
 (* shift.right *)
-(* [Byte -> Nat0 -> Byte] *)
-Definition right := fun (x : Byte) (k : Nat0) .
+(* [Byte -> Nat0.Fast -> Byte] *)
+Definition right := fun (x : Byte) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => right.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 1000%nat_fast with
+      | Comparison.Less => right.nat.fast x n
+      | _               => Zero
+      end
   end.
 
 End shift. (* shift *)
@@ -1258,35 +1296,67 @@ Module rotation. (* rotation *)
 Module left. (* rotation.left *)
 
 (* rotation.left.period *)
-Theorem period : forall (x : Byte), rotate.left x 8%n0 = x.
+Theorem period : forall (x : Byte), rotate.left x 1000%nat0_fast = x.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  simpl rotate.left, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
 (* rotation.left.inverse *)
 Theorem inverse
-  : forall (x : Byte) (k : Nat0), rotate.right (rotate.left x k) k = x.
+  : forall (x : Byte) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 Proof.
-  intros x k.
-  match &k with | Zero | Positive n end.
-  - simpl in |- *.
+  lemma placed
+    : forall (y : Byte),
+        rotate.right.nat.fast (rotate.left.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
+  {
+    intros y.
+    match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+    simpl in |- *.
     quod idem est.
-  - simpl in |- *.
-    extro &x.
-    match n with | One | Successor (n' by IH) end per Nat.induction.
-    + intros x.
-      match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  }
+  lemma undone
+    : forall (n : Nat.Fast) (y : Byte), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &placed.
+    - intros y.
       simpl in |- *.
+      leibniz (&IH (rotate.left.nat.fast &y &n')), (&IH &y) in |- *.
       quod idem est.
-    + intros x.
-      match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-      simpl in |- *.
-      leibniz (&IH (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x7)) in |- *.
-      simpl in |- *.
+    - intros y.
+      lemma unfolding
+        : rotate.right.nat.fast
+            (rotate.left.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+          = rotate.right.nat.fast
+              (rotate.right.nat.fast
+                (rotate.right.nat.fast
+                  (rotate.left.nat.fast
+                    (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')
+                    Nat.Fast.Unity)
+                  Nat.Fast.Unity)
+                &n')
+              &n'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&placed (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')),
+        (&IH (rotate.left.nat.fast &y &n')),
+        (&IH &y)
+        in |- *.
       quod idem est.
+  }
+  intros x k.
+  simpl rotate.left, rotate.right in |- *.
+  match ((&k %. 1000%nat_fast)%nat0_fast) with | Zero | Positive n end.
+  - quod idem est.
+  - ipso (&undone &n &x).
 Qed.
 
 End left. (* rotation.left *)
@@ -1294,32 +1364,67 @@ End left. (* rotation.left *)
 Module right. (* rotation.right *)
 
 (* rotation.right.period *)
-Theorem period : forall (x : Byte), rotate.right x 8%n0 = x.
+Theorem period : forall (x : Byte), rotate.right x 1000%nat0_fast = x.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  simpl rotate.right, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
 (* rotation.right.inverse *)
 Theorem inverse
-  : forall (x : Byte) (k : Nat0), rotate.left (rotate.right x k) k = x.
+  : forall (x : Byte) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 Proof.
-  intros x k.
-  match &k with | Zero | Positive n end.
-  - simpl in |- *.
+  lemma placed
+    : forall (y : Byte),
+        rotate.left.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
+  {
+    intros y.
+    match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+    simpl in |- *.
     quod idem est.
-  - simpl in |- *.
-    match n with | One | Successor (n' by IH) end per Nat.induction.
-    + match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  }
+  lemma undone
+    : forall (n : Nat.Fast) (y : Byte), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &placed.
+    - intros y.
       simpl in |- *.
+      leibniz (&IH (rotate.right.nat.fast &y &n')), (&IH &y) in |- *.
       quod idem est.
-    + simpl in |- *.
-      match (rotate.right.nat &x &n') with
-      | introduction y7 y6 y5 y4 y3 y2 y1 y0
-      end.
-      ipso &IH.
+    - intros y.
+      lemma unfolding
+        : rotate.left.nat.fast
+            (rotate.right.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+          = rotate.left.nat.fast
+              (rotate.left.nat.fast
+                (rotate.left.nat.fast
+                  (rotate.right.nat.fast
+                    (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')
+                    &n')
+                  &n')
+                &n')
+              Nat.Fast.Unity.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')),
+        (&IH (rotate.right.nat.fast &y Nat.Fast.Unity)),
+        (&placed &y)
+        in |- *.
+      quod idem est.
+  }
+  intros x k.
+  simpl rotate.left, rotate.right in |- *.
+  match ((&k %. 1000%nat_fast)%nat0_fast) with | Zero | Positive n end.
+  - quod idem est.
+  - ipso (&undone &n &x).
 Qed.
 
 End right. (* rotation.right *)

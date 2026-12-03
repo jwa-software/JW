@@ -263,10 +263,10 @@ Definition balance := fun {A : Type} (d : DE A) .
   | DE.introduction front rear =>
       match front, rear with
       | [], _ :: _ :: _ =>
-          let k := Nat0.divide (List.length rear) (Nat.Successor Nat.One) in
+          let k := Nat0.Fast.halve (List.length rear) in
           DE.introduction (List.reverse.fast (List.drop k rear)) (List.take k rear)
       | _ :: _ :: _, [] =>
-          let k := Nat0.divide (List.length front) (Nat.Successor Nat.One) in
+          let k := Nat0.Fast.halve (List.length front) in
           DE.introduction (List.take k front) (List.reverse.fast (List.drop k front))
       | _, _ => d
       end
@@ -383,7 +383,7 @@ Module rear. (* DE.balancing.rear *)
 
 (* DE.balancing.rear.conversion *)
 Lemma conversion
-  : forall {A : Type} (k : Nat0) (l : List A),
+  : forall {A : Type} (k : Nat0.Fast) (l : List A),
       convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
       = convert.into.list (DE.introduction [] l).
 Proof.
@@ -406,7 +406,7 @@ Module front. (* DE.balancing.front *)
 
 (* DE.balancing.front.conversion *)
 Lemma conversion
-  : forall {A : Type} (k : Nat0) (l : List A),
+  : forall {A : Type} (k : Nat0.Fast) (l : List A),
       convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
       = convert.into.list (DE.introduction l []).
 Proof.
@@ -670,6 +670,7 @@ Proof.
     let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
     leibniz &e, &e', (List.reversal.fast.specification (&a :: &r')), &s in |- *.
+    leibniz (List.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
       (List.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))

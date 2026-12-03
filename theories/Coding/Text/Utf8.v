@@ -1628,7 +1628,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 
 (* The number of characters, which is not the number of bytes. *)
 (* String.length *)
-(* [String -> Nat0] *)
+(* [String -> Nat0.Fast] *)
 Definition length := fun (s : String) . List.length (convert.into.list s).
 
 (* [c] is a character of [s]. *)
@@ -1660,15 +1660,15 @@ End case. (* String.case *)
  * [length s] on.
  *)
 (* String.get *)
-(* [String -> Nat0 -> Option Utf8] *)
-Definition get := fun (s : String) (i : Nat0) . List.nth (convert.into.list s) i.
+(* [String -> Nat0.Fast -> Option Utf8] *)
+Definition get := fun (s : String) (i : Nat0.Fast) . List.nth (convert.into.list s) i.
 
 (* The [len] characters of [s] from position [start], both counted in
  * characters, fewer where [s] ends sooner.
  *)
 (* String.substring *)
-(* [String -> Nat0 -> Nat0 -> String] *)
-Definition substring := fun (s : String) (start : Nat0) (len : Nat0) .
+(* [String -> Nat0.Fast -> Nat0.Fast -> String] *)
+Definition substring := fun (s : String) (start : Nat0.Fast) (len : Nat0.Fast) .
   Utf8.String.introduction (List.take len (List.drop start (convert.into.list s))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
@@ -2098,7 +2098,7 @@ Module over. (* String.length.additivity.over *)
 (* String.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall (s : String) (t : String),
-      length (s ++ t)%utf8 = (length s + length t)%n0.
+      length (s ++ t)%utf8 = (length s + length t)%nat0_fast.
 Proof.
   intros s t.
   match &s with | introduction l1 end.
@@ -2201,8 +2201,8 @@ Module indexing. (* String.indexing *)
 
 (* String.indexing.specification *)
 Theorem specification
-  : forall (s : String) (i : Nat0),
-      (forsome (c : Utf8), get s i = Some c) <-> (i < length s)%n0.
+  : forall (s : String) (i : Nat0.Fast),
+      (forsome (c : Utf8), get s i = Some c) <-> (i < length s)%nat0_fast.
 Proof.
   intros s i.
   match &s with | introduction l end.
@@ -2214,8 +2214,8 @@ Module left. (* String.indexing.left *)
 
 (* String.indexing.left.invariance *)
 Theorem invariance
-  : forall (s : String) (t : String) (i : Nat0),
-      (i < length s)%n0 -> get (s ++ t)%utf8 i = get s i.
+  : forall (s : String) (t : String) (i : Nat0.Fast),
+      (i < length s)%nat0_fast -> get (s ++ t)%utf8 i = get s i.
 Proof.
   intros s t i h.
   match &s with | introduction l1 end.
@@ -2231,8 +2231,8 @@ Module right. (* String.indexing.right *)
 
 (* String.indexing.right.translation *)
 Theorem translation
-  : forall (s : String) (t : String) (i : Nat0),
-      get (s ++ t)%utf8 (length s + i)%n0 = get t i.
+  : forall (s : String) (t : String) (i : Nat0.Fast),
+      get (s ++ t)%utf8 (length s + i)%nat0_fast = get t i.
 Proof.
   intros s t i.
   match &s with | introduction l1 end.
@@ -2248,7 +2248,7 @@ End indexing. (* String.indexing *)
 Module substring. (* String.substring *)
 
 (* String.substring.identity *)
-Theorem identity : forall (s : String), substring s Nat0.Zero (length s) = s.
+Theorem identity : forall (s : String), substring s Nat0.Fast.Zero (length s) = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -2259,8 +2259,9 @@ Qed.
 
 (* String.substring.length *)
 Theorem length
-  : forall (s : String) (start : Nat0) (len : Nat0),
-      length (substring s start len) = Nat0.min len (Nat0.sub.saturating (length s) start).
+  : forall (s : String) (start : Nat0.Fast) (len : Nat0.Fast),
+      length (substring s start len)
+      = Nat0.Fast.min len (Nat0.Fast.sub.saturating (length s) start).
 Proof.
   intros s start len.
   match &s with | introduction l end.

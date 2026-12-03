@@ -127,9 +127,12 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 **`Nat0.Fast` also has:**
 
 - `Nat0.Fast.gcd`, by Euclid's algorithm; a quotient or a gcd of two 64-bit numbers reduces in the kernel at once;
-- the bitwise `&&`, `||` and `^^`, with `shift.left`, `shift.right` and `test.bit`; `shift.right` is division by a power of two (`Nat0.Fast.shifting.right.quotient`).
+- `Nat0.Fast.test.prime`, by trial division up to the square root, which agrees with `Nat0.test.prime` (`Nat0.Fast.conversion.primality`);
+- the bitwise `&&`, `||` and `^^`, with `shift.left`, `shift.right` and `test.bit`; `shift.right` is division by a power of two (`Nat0.shifting.right.quotient`).
 
-**Their laws are proved through the unary types.** `Nat.Fast.convert.into.nat`, `Nat0.Fast.convert.into.nat0` and `Bin.Signed.convert.into.integer` convert each to its counterpart, and the laws go through them (`Nat0.Fast.conversion.addition`, `Bin.Signed.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `Bin.Signed` is a ring, and its addition an abelian group.
+**Their laws are proved through the unary types.** `Nat.Fast.convert.into.nat`, `Nat0.Fast.convert.into.nat0` and `Bin.Signed.convert.into.integer` convert each to its counterpart, and a conversion law says what each operation becomes there (`Nat0.Fast.conversion.addition`, `Bin.Signed.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `Bin.Signed` is a ring, and its addition an abelian group.
+
+**A statement about `Nat.Fast` or `Nat0.Fast` is proved in `Nat` or `Nat0`.** The tactic `mutatis mutandis` moves it there ([the tactic language](tactic.md)), and the laws of `Nat` and `Nat0` finish it; a concrete value is computed on the binary type, where it stays small.
 
 **`Bin.Signed`'s order meets its arithmetic.** The laws of `<` and `<=` against the operations:
 
@@ -137,14 +140,14 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - **negation and subtraction:** `Bin.Signed.order.negation.strict.reversal` (`x < y <-> - y < - x`), `Bin.Signed.order.negation.reversal` for `<=`, and `Bin.Signed.order.subtraction.{left.monotonicity, right.antitonicity, positivity}`;
 - **the successor:** `Bin.Signed.order.incrementation.{extensivity, specification, adjacency}`, `Bin.Signed.order.decrementation.extensivity` and `Bin.Signed.order.discreteness` (`x < y + 1 <-> x <= y`);
 - **signs:** `Bin.Signed.order.sign.negativity` (`Negative p < 0`) and `Bin.Signed.order.sign.positivity` (`0 < Positive p`), and `Bin.Signed.order.embedding.{preservation, nonnegativity}` for a `Nat0.Fast` read as a `Bin.Signed`;
-- **multiplication:** `Bin.Signed.multiplication.left.order.strict.{monotonicity, reversal}` (by a positive factor, by a negative one), `Bin.Signed.multiplication.left.order.monotonicity`, `Bin.Signed.multiplication.left.negation` and the signs of a product, `Bin.Signed.multiplication.sign.*`; `Nat0.Fast.multiplication.left.order.strict.monotonicity` is the same law for `Nat0.Fast`;
+- **multiplication:** `Bin.Signed.multiplication.left.order.strict.{monotonicity, reversal}` (by a positive factor, by a negative one), `Bin.Signed.multiplication.left.order.monotonicity`, `Bin.Signed.multiplication.left.negation` and the signs of a product, `Bin.Signed.multiplication.sign.*`;
 - **comparison, minimum and maximum:** `Bin.Signed.comparison.{translation, negation}`, `Bin.Signed.minimum.left.distributivity.addition`, `Bin.Signed.maximum.left.distributivity.addition` and `Bin.Signed.minimum.duality`.
 
-**`Nat0.Fast`'s order meets its arithmetic** in the same way, with no sign to track:
+**`Nat0`'s order meets its arithmetic** in the same way, with no sign to track, and serves `Nat0.Fast` through `mutatis mutandis`:
 
-- **the least number:** `Nat0.Fast.order.bottom` (`0 <= n`);
-- **addition:** `Nat0.Fast.addition.right.order.extensivity` (`n <= m + n`), `Nat0.Fast.addition.order.monotonicity` (`m <= n -> k + m <= k + n`), its `cancellation`, `Nat0.Fast.addition.order.strict.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Nat0.Fast.addition.order.accumulation` (both `<=`);
-- **the successor:** `Nat0.Fast.order.succession` (`m < n -> m + 1 <= n`) and `Nat0.Fast.order.discreteness` (`n < 1 -> n = 0`);
-- **multiplication:** `Nat0.Fast.multiplication.left.order.strict.monotonicity` (by a positive factor) and `Nat0.Fast.multiplication.left.order.monotonicity`, which needs no premise on the factor;
-- **division:** `Nat0.Fast.division.characterization` (`m * d <= n <-> m <= n /. d`);
-- **positional numbers:** for a count `q` of units `k` and a rest `r < k`, `Nat0.Fast.order.positional.boundedness` (`q < b -> k * q + r < k * b`) and `Nat0.Fast.order.positional.monotonicity` (`q1 < q2 -> k * q1 + r1 < k * q2 + r2`, whatever `r2`).
+- **the least number:** `Nat0.order.bottom` (`0 <= n`);
+- **addition:** `Nat0.addition.right.order.extensivity` (`n <= m + n`), `Nat0.addition.order.monotonicity` (`m <= n -> k + m <= k + n`), its `cancellation`, `Nat0.addition.order.strict.monotonicity` (`m < n -> k + m < k + n`) and `Nat0.addition.order.accumulation` (`a <= c -> b <= d -> a + b <= c + d`);
+- **the successor:** `Nat0.order.succession` (`m < n -> m + 1 <= n`) and `Nat0.order.discreteness` (`m < n + 1 <-> m <= n`);
+- **multiplication:** `Nat0.multiplication.left.order.strict.monotonicity` (by a positive factor) and `Nat0.multiplication.left.order.monotonicity`, which needs no premise on the factor;
+- **division:** `Nat0.division.characterization` (`m * d <= n <-> m <= n /. d`);
+- **positional numbers:** for a count `q` of units `k` and a rest `r < k`, `Nat0.order.positional.boundedness` (`q < b -> k * q + r < k * b`) and `Nat0.order.positional.monotonicity` (`q1 < q2 -> k * q1 + r1 < k * q2 + r2`, whatever `r2`).

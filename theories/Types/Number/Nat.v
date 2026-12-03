@@ -75,6 +75,9 @@ Notation "m + n" := (add m n) (only parsing)
 Notation "m * n" := (mul m n) (only parsing)
   : jw_nat_scope.
 
+(* square *)
+(* [Nat -> Nat] *)
+Definition square := fun (n : Nat) . n * n.
 
 (* increment *)
 (* [Nat -> Nat] *)
@@ -190,6 +193,17 @@ Definition digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
   | None,   _      => d
   | Some m, None   => Some (m * base)
   | Some m, Some k => Some (m * base + k)
+  end.
+
+(* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
+ * is [true].
+ *)
+(* append.bit *)
+(* [Bool -> Nat -> Nat] *)
+Definition bit := fun (bit : Bool) (n : Nat) .
+  match bit with
+  | true  => S (n + n)
+  | false => n + n
   end.
 
 End append. (* append *)
@@ -2119,8 +2133,8 @@ End convert. (* Fast.convert *)
 
 Module conversion. (* Fast.conversion *)
 
-(* Fast.conversion.successor *)
-Theorem successor
+(* Fast.conversion.incrementation *)
+Theorem incrementation
   : forall (b : Fast), convert.into.nat (++ b) = Nat.Successor (convert.into.nat b).
 Proof.
   intro b.
@@ -2150,7 +2164,7 @@ Proof.
     quod idem est.
   -
     simpl in |- *.
-    leibniz (conversion.successor (convert.from.nat &n')) in |- *.
+    leibniz (Fast.conversion.incrementation (convert.from.nat &n')) in |- *.
     leibniz &IH in |- *.
     quod idem est.
 Qed.
@@ -2222,7 +2236,7 @@ Proof.
       match &carry with | | end.
       *
         simpl in |- *.
-        leibniz (conversion.successor &b') in |- *.
+        leibniz (Fast.conversion.incrementation &b') in |- *.
         simpl in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
@@ -2233,13 +2247,13 @@ Proof.
       match &carry with | | end.
       *
         simpl in |- *.
-        leibniz (conversion.successor &b') in |- *.
+        leibniz (Fast.conversion.incrementation &b') in |- *.
         simpl in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
       *
         simpl in |- *.
-        leibniz (conversion.successor &b') in |- *.
+        leibniz (Fast.conversion.incrementation &b') in |- *.
         simpl in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &b') (convert.into.nat &b')) in |- *.
         quod idem est.
@@ -2250,7 +2264,7 @@ Proof.
       match &carry with | | end.
       *
         simpl in |- *.
-        leibniz (conversion.successor &a') in |- *.
+        leibniz (Fast.conversion.incrementation &a') in |- *.
         leibniz (Nat.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
         simpl in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
@@ -2315,14 +2329,14 @@ Proof.
       match &carry with | | end.
       *
         simpl in |- *.
-        leibniz (conversion.successor &a') in |- *.
+        leibniz (Fast.conversion.incrementation &a') in |- *.
         leibniz (Nat.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
         simpl in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
         quod idem est.
       *
         simpl in |- *.
-        leibniz (conversion.successor &a') in |- *.
+        leibniz (Fast.conversion.incrementation &a') in |- *.
         leibniz (Nat.addition.commutativity (convert.into.nat &a' + convert.into.nat &a')%n Nat.One) in |- *.
         simpl in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &a') (convert.into.nat &a')) in |- *.
@@ -2417,6 +2431,24 @@ Proof.
     leibniz (Nat.multiplication.right.distributivity.over.addition
               (convert.into.nat &b) (convert.into.nat &a') (convert.into.nat &a')) in |- *.
     quod idem est.
+Qed.
+
+(* Fast.conversion.squaring *)
+Theorem squaring
+  : forall (b : Fast), convert.into.nat (square b) = Nat.square (convert.into.nat b).
+Proof.
+  intro b.
+  simpl square, Nat.square in |- *.
+  ipso (conversion.multiplication &b &b).
+Qed.
+
+(* Fast.conversion.appending *)
+Theorem appending
+  : forall (bit : Bool) (b : Fast),
+      convert.into.nat (append.bit bit b) = Nat.append.bit bit (convert.into.nat b).
+Proof.
+  intros bit b.
+  match &bit with | true | false end; simpl in |- *; quod idem est.
 Qed.
 
 (* Fast.conversion.exponentiation *)
@@ -2912,6 +2944,66 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
+Module reflexive. (* Fast.conversion.reflexive *)
+
+(* Fast.conversion.reflexive.order *)
+Theorem order
+  : forall (a : Fast) (b : Fast),
+      LessThanOrEqualTo a b <-> Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
+Proof.
+  intros a b.
+  simpl LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
+  divide et impera.
+  -
+    intro h.
+    match &h with | e | l end.
+    + ipso (disjoin (congru convert.into.nat, &e), _).
+    + ipso (disjoin _, (modus aequans (conversion.order &a &b), &l)).
+  -
+    intro h.
+    match &h with | e | l end.
+    + ipso (disjoin (conversion.injectivity &e), _).
+    + ipso (disjoin _, (modus aequans (conversion.order &a &b), &l)).
+Qed.
+
+End reflexive. (* Fast.conversion.reflexive *)
+
+(* The conversion and the laws with which [mutatis mutandis] moves a statement
+ * about [Nat.Fast] into [Nat], set at the end of [conversion], after the laws
+ * they name, so that every later proof can use the tactic.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+  fun () =>
+    (constr:(@Nat.Fast.convert.into.nat), constr:(@Nat.Fast.conversion.injectivity))
+    :: known ().
+
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:(@Nat.Fast.conversion.incrementation)
+    :: constr:(@Nat.Fast.conversion.addition)
+    :: constr:(@Nat.Fast.conversion.multiplication)
+    :: constr:(@Nat.Fast.conversion.squaring)
+    :: constr:(@Nat.Fast.conversion.appending)
+    (* A literal is written with the constructors, which the law on [append.bit]
+     * does not match as written; computing [into] on them would double the term
+     * at every bit.
+     *)
+    :: constr:(((fun (b : Fast) . Nat.Fast.conversion.appending Bool.false b)
+                : forall (b : Fast),
+                    Nat.Fast.convert.into.nat (Nat.Fast.AppendZero b)
+                    = Nat.append.bit Bool.false (Nat.Fast.convert.into.nat b)))
+    :: constr:(((fun (b : Fast) . Nat.Fast.conversion.appending Bool.true b)
+                : forall (b : Fast),
+                    Nat.Fast.convert.into.nat (Nat.Fast.AppendOne b)
+                    = Nat.append.bit Bool.true (Nat.Fast.convert.into.nat b)))
+    :: constr:(@Nat.Fast.conversion.exponentiation)
+    :: constr:(@Nat.Fast.conversion.comparison)
+    :: constr:(@Nat.Fast.conversion.subtraction)
+    :: constr:(@Nat.Fast.conversion.subtraction.saturating)
+    :: constr:(@Nat.Fast.conversion.order)
+    :: constr:(@Nat.Fast.conversion.reflexive.order)
+    :: known ().
+
 End conversion. (* Fast.conversion *)
 
 Module addition. (* Fast.addition *)
@@ -3035,55 +3127,11 @@ Proof.
     ipso (conversion.injectivity (&r &f)).
 Qed.
 
-Module distributivity. (* Fast.multiplication.distributivity *)
-
-Module over. (* Fast.multiplication.distributivity.over *)
-
-(* Fast.multiplication.distributivity.over.addition *)
-Theorem addition
-  : forall (a : Fast) (b : Fast) (c : Fast),
-      (a * (b + c) = (a * b) + (a * c)) /\ ((b + c) * a = (b * a) + (c * a)).
-Proof.
-  intros a b c.
-  divide et impera.
-  -
-    lemma f : convert.into.nat (&a * (&b + &c)) = convert.into.nat ((&a * &b) + (&a * &c)).
-    {
-      leibniz (conversion.multiplication &a (&b + &c)), (conversion.addition &b &c),
-              (conversion.addition (&a * &b) (&a * &c)),
-              (conversion.multiplication &a &b), (conversion.multiplication &a &c) in |- *.
-      ipso (Nat.multiplication.left.distributivity.over.addition
-              (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c)).
-    }
-    ipso (conversion.injectivity &f).
-  -
-    lemma f : convert.into.nat ((&b + &c) * &a) = convert.into.nat ((&b * &a) + (&c * &a)).
-    {
-      leibniz (conversion.multiplication (&b + &c) &a), (conversion.addition &b &c),
-              (conversion.addition (&b * &a) (&c * &a)),
-              (conversion.multiplication &b &a), (conversion.multiplication &c &a) in |- *.
-      ipso (Nat.multiplication.right.distributivity.over.addition
-              (convert.into.nat &a) (convert.into.nat &b) (convert.into.nat &c)).
-    }
-    ipso (conversion.injectivity &f).
-Qed.
-
-End over. (* Fast.multiplication.distributivity.over *)
-
-End distributivity. (* Fast.multiplication.distributivity *)
-
 End multiplication. (* Fast.multiplication *)
 
 Module order. (* Fast.order *)
 
 Module strict. (* Fast.order.strict *)
-
-(* Fast.order.strict.irreflexivity *)
-Theorem irreflexivity : forall (b : Fast), ~ (b < b).
-Proof.
-  intros b h.
-  ipso (Nat.order.strict.irreflexivity (convert.into.nat &b) (modus aequans (conversion.order &b &b), &h)).
-Qed.
 
 (* Fast.order.strict.transitivity *)
 Theorem transitivity
@@ -3094,23 +3142,6 @@ Proof.
                   (modus aequans (conversion.order &a &b), &h1)
                   (modus aequans (conversion.order &b &c), &h2).
   ipso (modus aequans (conversion.order &a &c), &n).
-Qed.
-
-(* Fast.order.strict.trichotomy *)
-Theorem trichotomy
-  : forall (a : Fast) (b : Fast), (a < b) \/ (a = b) \/ (b < a).
-Proof.
-  intros a b.
-  let proof t := Nat.order.strict.trichotomy (convert.into.nat &a) (convert.into.nat &b).
-  match &t with | lt | rest end.
-  -
-    ipso (disjoin (modus aequans (conversion.order &a &b), &lt), _).
-  -
-    match &rest with | same | gt end.
-    +
-      ipso (disjoin _, (disjoin (conversion.injectivity &same), _)).
-    +
-      ipso (disjoin _, (disjoin _, (modus aequans (conversion.order &b &a), &gt))).
 Qed.
 
 (* Fast.order.strict.wellfoundedness *)

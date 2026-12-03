@@ -91,14 +91,6 @@ Definition bool := fun (b : Bit) .
   | One  => true
   end.
 
-(* convert.into.nat0 *)
-(* [Bit -> Nat0] *)
-Definition nat0 := fun (b : Bit) .
-  match b with
-  | Zero => 0%n0
-  | One  => 1%n0
-  end.
-
 Module nat0. (* convert.into.nat0 *)
 
 (* convert.into.nat0.fast *)
@@ -469,296 +461,12 @@ Proof.
   match b with | Zero | One end; simpl in |- *; quod idem est.
 Qed.
 
-(* conversion.carry *)
-Theorem carry
-  : forall (carry : Bit) (a : Bit) (b : Bit),
-      (convert.into.nat0 carry + convert.into.nat0 a + convert.into.nat0 b
-        = 2 * convert.into.nat0 (pi_1 (add.with'.carry carry a b))%prod
-          + convert.into.nat0 (pi_2 (add.with'.carry carry a b))%prod)%n0.
-Proof.
-  intros carry a b.
-  match &carry with | Zero | One end;
-    match &a with | Zero | One end;
-    match &b with | Zero | One end;
-    simpl in |- *;
-    quod idem est.
-Qed.
-
-Module carry. (* conversion.carry *)
-
-(* An adder of [n + 1] places from one of [n]. If the carry out of [a + b]
- * plus [x] plus [y] is [m * o + s], then [carry] plus [x] and [y] with [a]
- * and [b] appended below is [(2 * m) * o] plus [s] with the sum bit
- * appended below.
- *)
-(* conversion.carry.propagation *)
-Theorem propagation
-  : forall (carry : Bit) (a : Bit) (b : Bit)
-      (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
-      (convert.into.nat0 (pi_1 (add.with'.carry carry a b))%prod + x + y = m * o + s)%n0 ->
-      (convert.into.nat0 carry + (2 * x + convert.into.nat0 a) + (2 * y + convert.into.nat0 b)
-        = (2 * m) * o + (2 * s + convert.into.nat0 (pi_2 (add.with'.carry carry a b))%prod))%n0.
-Proof.
-  intros carry a b x y m o s h.
-  leibniz
-    (Nat0.addition.left.commutativity (convert.into.nat0 &carry) (2 * &x)%n0 (convert.into.nat0 &a)),
-    (Nat0.addition.interchange
-      (2 * &x)%n0 (convert.into.nat0 &carry + convert.into.nat0 &a)%n0 (2 * &y)%n0 (convert.into.nat0 &b)),
-    (conversion.carry &carry &a &b),
-    <- (Nat0.addition.associativity
-      (2 * &x + 2 * &y)%n0
-      (2 * convert.into.nat0 (pi_1 (add.with'.carry &carry &a &b))%prod)%n0
-      (convert.into.nat0 (pi_2 (add.with'.carry &carry &a &b))%prod)),
-    <- (Nat0.multiplication.left.distributivity.over.addition 2%n0 &x &y),
-    <- (Nat0.multiplication.left.distributivity.over.addition
-      2%n0 (&x + &y)%n0 (convert.into.nat0 (pi_1 (add.with'.carry &carry &a &b))%prod)),
-    (Nat0.addition.commutativity
-      (&x + &y)%n0 (convert.into.nat0 (pi_1 (add.with'.carry &carry &a &b))%prod)),
-    <- (Nat0.addition.associativity
-      (convert.into.nat0 (pi_1 (add.with'.carry &carry &a &b))%prod) &x &y),
-    &h,
-    (Nat0.multiplication.left.distributivity.over.addition 2%n0 (&m * &o)%n0 &s),
-    (Nat0.addition.associativity
-      (2 * (&m * &o))%n0 (2 * &s)%n0
-      (convert.into.nat0 (pi_2 (add.with'.carry &carry &a &b))%prod)),
-    <- (Nat0.multiplication.associativity 2%n0 &m &o)
-    in |- *.
-  quod idem est.
-Qed.
-
-(* [a + b] is the carry out plus the sum bit, except when [a] and [b] agree
- * and the sum bit differs from them.
- *)
-(* conversion.carry.conservation *)
-Theorem conservation
-  : forall (carry : Bit) (a : Bit) (b : Bit),
-      and (flip (xor a b)) (xor (pi_2 (add.with'.carry carry a b))%prod a) = Zero ->
-      (convert.into.nat0 a + convert.into.nat0 b
-        = convert.into.nat0 (pi_1 (add.with'.carry carry a b))%prod
-          + convert.into.nat0 (pi_2 (add.with'.carry carry a b))%prod)%n0.
-Proof.
-  intros carry a b h.
-  match &carry with | Zero | One end;
-    match &a with | Zero | One end;
-    match &b with | Zero | One end;
-    simpl in &h.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - ex &h quodlibet.
-  - ex &h quodlibet.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-Qed.
-
-End carry. (* conversion.carry *)
-
-(* conversion.borrow *)
-Theorem borrow
-  : forall (borrow : Bit) (a : Bit) (b : Bit),
-      (convert.into.nat0 a + 2 * convert.into.nat0 (pi_1 (sub.with'.borrow borrow a b))%prod
-        = convert.into.nat0 b + convert.into.nat0 borrow
-          + convert.into.nat0 (pi_2 (sub.with'.borrow borrow a b))%prod)%n0.
-Proof.
-  intros borrow a b.
-  match &borrow with | Zero | One end;
-    match &a with | Zero | One end;
-    match &b with | Zero | One end;
-    simpl in |- *;
-    quod idem est.
-Qed.
-
-Module borrow. (* conversion.borrow *)
-
-(* [conversion.carry.propagation] for a subtractor. If [x] plus [m * o] is
- * [y] plus the borrow out of [a - b] plus [s], then [x] with [a] appended
- * below plus [(2 * m) * o] is [y] with [b] appended below plus [borrow]
- * plus [s] with the difference bit appended below.
- *)
-(* conversion.borrow.propagation *)
-Theorem propagation
-  : forall (borrow : Bit) (a : Bit) (b : Bit)
-      (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
-      (x + m * o = y + convert.into.nat0 (pi_1 (sub.with'.borrow borrow a b))%prod + s)%n0 ->
-      (2 * x + convert.into.nat0 a + (2 * m) * o
-        = 2 * y + convert.into.nat0 b + convert.into.nat0 borrow
-          + (2 * s + convert.into.nat0 (pi_2 (sub.with'.borrow borrow a b))%prod))%n0.
-Proof.
-  intros borrow a b x y m o s h.
-  leibniz
-    (Nat0.multiplication.associativity 2%n0 &m &o),
-    (Nat0.addition.associativity (2 * &x)%n0 (convert.into.nat0 &a) (2 * (&m * &o))%n0),
-    (Nat0.addition.commutativity (convert.into.nat0 &a) (2 * (&m * &o))%n0),
-    <- (Nat0.addition.associativity (2 * &x)%n0 (2 * (&m * &o))%n0 (convert.into.nat0 &a)),
-    <- (Nat0.multiplication.left.distributivity.over.addition 2%n0 &x (&m * &o)%n0),
-    &h,
-    (Nat0.multiplication.left.distributivity.over.addition
-      2%n0 (&y + convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%n0 &s),
-    (Nat0.multiplication.left.distributivity.over.addition
-      2%n0 &y (convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)),
-    (Nat0.addition.associativity
-      (2 * &y)%n0
-      (2 * convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%n0
-      (2 * &s)%n0),
-    (Nat0.addition.commutativity
-      (2 * convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%n0 (2 * &s)%n0),
-    <- (Nat0.addition.associativity
-      (2 * &y)%n0 (2 * &s)%n0
-      (2 * convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%n0),
-    (Nat0.addition.associativity
-      (2 * &y + 2 * &s)%n0
-      (2 * convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%n0
-      (convert.into.nat0 &a)),
-    (Nat0.addition.commutativity
-      (2 * convert.into.nat0 (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%n0 (convert.into.nat0 &a)),
-    (conversion.borrow &borrow &a &b),
-    (Nat0.addition.interchange
-      (2 * &y)%n0 (2 * &s)%n0 (convert.into.nat0 &b + convert.into.nat0 &borrow)%n0
-      (convert.into.nat0 (pi_2 (sub.with'.borrow &borrow &a &b))%prod)),
-    <- (Nat0.addition.associativity (2 * &y)%n0 (convert.into.nat0 &b) (convert.into.nat0 &borrow))
-    in |- *.
-  quod idem est.
-Qed.
-
-End borrow. (* conversion.borrow *)
-
-(* conversion.injectivity *)
-Theorem injectivity
-  : forall {a : Bit} {b : Bit}, convert.into.nat0 a = convert.into.nat0 b -> a = b.
-Proof.
-  intros a b e.
-  match &a with | Zero | One end;
-    match &b with | Zero | One end;
-    simpl in &e.
-  - quod idem est.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - quod idem est.
-Qed.
-
-(* conversion.boundedness *)
-Theorem boundedness : forall (b : Bit), (convert.into.nat0 b < 2)%n0.
-Proof.
-  intros b.
-  simpl Nat0.LessThan in |- *.
-  match &b with | Zero | One end.
-  - exists (Nat.Successor Nat.One).
-    simpl in |- *.
-    quod idem est.
-  - exists Nat.One.
-    simpl in |- *.
-    quod idem est.
-Qed.
-
-Module boundedness. (* conversion.boundedness *)
-
-(* A bit appended below a number less than [m] gives one less than
- * [2 * m].
- *)
-(* conversion.boundedness.propagation *)
-Theorem propagation
-  : forall (h : Nat0) (m : Nat0) (b : Bit),
-      (h < m -> 2 * h + convert.into.nat0 b < 2 * m)%n0.
-Proof.
-  intros h m b e.
-  simpl Nat0.LessThan in &e.
-  match &e with | k ek end.
-  lemma bound : (convert.into.nat0 &b < 2 * Nat0.Positive &k)%n0.
-  {
-    simpl Nat0.LessThan in |- *.
-    match &b with | Zero | One end.
-    - exists (2 * &k)%n.
-      simpl in |- *.
-      quod idem est.
-    - match &k with | One | Successor k' end.
-      + exists Nat.One.
-        simpl in |- *.
-        quod idem est.
-      + exists (&k' + Nat.Successor &k')%n.
-        simpl in |- *.
-        quod idem est.
-  }
-  leibniz
-    <- &ek,
-    (Nat0.multiplication.left.distributivity.over.addition
-      2%n0 &h (Nat0.Positive &k))
-    in |- *.
-  ipso
-    (Nat0.addition.order.strict.monotonicity
-      (2 * &h)%n0 (convert.into.nat0 &b) (2 * Nat0.Positive &k)%n0 &bound).
-Qed.
-
-End boundedness. (* conversion.boundedness *)
-
-(* conversion.halving *)
-Theorem halving
-  : forall (h : Nat0) (b : Bit),
-      (((2 * h + convert.into.nat0 b) /. 2) = h /\ ((2 * h + convert.into.nat0 b) %. 2) = convert.into.nat0 b)%n0.
-Proof.
-  intros h b.
-  lemma witness
-    : (&h * 2 + convert.into.nat0 &b = 2 * &h + convert.into.nat0 &b /\ convert.into.nat0 &b < 2)%n0.
-  {
-    divide et impera.
-    - leibniz (Nat0.multiplication.commutativity &h 2%n0) in |- *.
-      quod idem est.
-    - ipso (conversion.boundedness &b).
-  }
-  ipso
-    (Nat0.division.uniqueness
-      (2 * &h + convert.into.nat0 &b)%n0 2%n &h (convert.into.nat0 &b) &witness).
-Qed.
-
-Module halving. (* conversion.halving *)
-
-(* conversion.halving.injectivity *)
-Theorem injectivity
-  : forall {h : Nat0} {k : Nat0} {a : Bit} {b : Bit},
-      (2 * h + convert.into.nat0 a = 2 * k + convert.into.nat0 b)%n0 -> h = k /\ a = b.
-Proof.
-  intros h k a b e.
-  match (conversion.halving &h &a) with | qa ra end.
-  match (conversion.halving &k &b) with | qb rb end.
-  divide et impera.
-  - leibniz <- &qa, <- &qb, &e in |- *.
-    quod idem est.
-  - lemma facto : convert.into.nat0 &a = convert.into.nat0 &b.
-    {
-      leibniz <- &ra, <- &rb, &e in |- *.
-      quod idem est.
-    }
-    ipso (conversion.injectivity &facto).
-Qed.
-
-End halving. (* conversion.halving *)
-
-(* The laws above for the value in [Nat0.Fast], where [10] is two in binary
- * digits. Each is proved by reading both sides in [Nat0] through
- * [Nat0.Fast.convert.into.nat0], on variables only, so no large number is built.
+(* The value of a bit in [Nat0.Fast], where [10] is two in binary digits. A
+ * law about bits alone is computed in every case; one about numbers too is
+ * read in [Nat0] by [mutatis mutandis], on variables only, so no large number
+ * is built.
  *)
 Module binary. (* conversion.binary *)
-
-(* conversion.binary.base *)
-Lemma base : Nat0.Fast.convert.into.nat0 10%nat0_fast = 2%n0.
-Proof.
-  simpl in |- *.
-  quod idem est.
-Qed.
-
-(* conversion.binary.agreement *)
-Theorem agreement
-  : forall (b : Bit), Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast b) = convert.into.nat0 b.
-Proof.
-  intros b.
-  match &b with | Zero | One end; simpl in |- *; quod idem est.
-Qed.
 
 (* conversion.binary.injectivity *)
 Theorem injectivity
@@ -782,37 +490,21 @@ Theorem carry
           + convert.into.nat0.fast (pi_2 (add.with'.carry carry a b))%prod)%nat0_fast.
 Proof.
   intros carry a b.
-  lemma facto
-    : Nat0.Fast.convert.into.nat0
-        (convert.into.nat0.fast &carry + convert.into.nat0.fast &a + convert.into.nat0.fast &b)%nat0_fast
-      = Nat0.Fast.convert.into.nat0
-          (10 * convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod
-            + convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod)%nat0_fast.
-  {
-    leibniz
-      (Nat0.Fast.conversion.addition
-        (convert.into.nat0.fast &carry + convert.into.nat0.fast &a)%nat0_fast (convert.into.nat0.fast &b)),
-      (Nat0.Fast.conversion.addition (convert.into.nat0.fast &carry) (convert.into.nat0.fast &a)),
-      (Nat0.Fast.conversion.addition
-        (10 * convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod)%nat0_fast
-        (convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod)),
-      (Nat0.Fast.conversion.multiplication
-        10%nat0_fast (convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod)),
-      conversion.binary.base,
-      (conversion.binary.agreement &carry),
-      (conversion.binary.agreement &a),
-      (conversion.binary.agreement &b),
-      (conversion.binary.agreement (pi_1 (add.with'.carry &carry &a &b))%prod),
-      (conversion.binary.agreement (pi_2 (add.with'.carry &carry &a &b))%prod)
-      in |- *.
-    ipso (conversion.carry &carry &a &b).
-  }
-  ipso (Nat0.Fast.conversion.injectivity &facto).
+  mutatis mutandis in |- *.
+  match &carry with | Zero | One end;
+    match &a with | Zero | One end;
+    match &b with | Zero | One end;
+    simpl in |- *;
+    quod idem est.
 Qed.
 
 Module carry. (* conversion.binary.carry *)
 
-(* [conversion.carry.propagation] for the value in [Nat0.Fast]. *)
+(* An adder of [n + 1] places from one of [n]. If the carry out of [a + b]
+ * plus [x] plus [y] is [m * o + s], then [carry] plus [x] and [y] with [a]
+ * and [b] appended below is [(10 * m) * o] plus [s] with the sum bit
+ * appended below.
+ *)
 (* conversion.binary.carry.propagation *)
 Theorem propagation
   : forall (carry : Bit) (a : Bit) (b : Bit)
@@ -824,59 +516,45 @@ Theorem propagation
         = (10 * m) * o
           + (10 * s + convert.into.nat0.fast (pi_2 (add.with'.carry carry a b))%prod))%nat0_fast.
 Proof.
-  intros carry a b x y m o s h.
-  let proof g := congru Nat0.Fast.convert.into.nat0, &h.
-  leibniz
-    (Nat0.Fast.conversion.addition
-      (convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod + &x)%nat0_fast &y),
-    (Nat0.Fast.conversion.addition
-      (convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod) &x),
-    (Nat0.Fast.conversion.addition (&m * &o)%nat0_fast &s),
-    (Nat0.Fast.conversion.multiplication &m &o),
-    (conversion.binary.agreement (pi_1 (add.with'.carry &carry &a &b))%prod)
-    in &g.
-  lemma facto
-    : Nat0.Fast.convert.into.nat0
-        (convert.into.nat0.fast &carry + (10 * &x + convert.into.nat0.fast &a)
-          + (10 * &y + convert.into.nat0.fast &b))%nat0_fast
-      = Nat0.Fast.convert.into.nat0
-          ((10 * &m) * &o
-            + (10 * &s
-              + convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod))%nat0_fast.
+  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    leibniz
-      (Nat0.Fast.conversion.addition
-        (convert.into.nat0.fast &carry + (10 * &x + convert.into.nat0.fast &a))%nat0_fast
-        (10 * &y + convert.into.nat0.fast &b)%nat0_fast),
-      (Nat0.Fast.conversion.addition
-        (convert.into.nat0.fast &carry) (10 * &x + convert.into.nat0.fast &a)%nat0_fast),
-      (Nat0.Fast.conversion.addition (10 * &x)%nat0_fast (convert.into.nat0.fast &a)),
-      (Nat0.Fast.conversion.addition (10 * &y)%nat0_fast (convert.into.nat0.fast &b)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &x),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &y),
-      (Nat0.Fast.conversion.addition
-        ((10 * &m) * &o)%nat0_fast
-        (10 * &s + convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod)%nat0_fast),
-      (Nat0.Fast.conversion.multiplication (10 * &m)%nat0_fast &o),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
-      (Nat0.Fast.conversion.addition
-        (10 * &s)%nat0_fast (convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &s),
-      conversion.binary.base,
-      (conversion.binary.agreement &carry),
-      (conversion.binary.agreement &a),
-      (conversion.binary.agreement &b),
-      (conversion.binary.agreement (pi_2 (add.with'.carry &carry &a &b))%prod)
-      in |- *.
-    ipso
-      (conversion.carry.propagation &carry &a &b
-        (Nat0.Fast.convert.into.nat0 &x) (Nat0.Fast.convert.into.nat0 &y) (Nat0.Fast.convert.into.nat0 &m)
-        (Nat0.Fast.convert.into.nat0 &o) (Nat0.Fast.convert.into.nat0 &s) &g).
+    simpl in |- *.
+    quod idem est.
   }
-  ipso (Nat0.Fast.conversion.injectivity &facto).
+  lemma arithmetic
+    : forall (c : Nat0) (p : Nat0) (q : Nat0) (c' : Nat0) (r : Nat0)
+        (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
+        (c + p + q = 2 * c' + r)%n0 ->
+        (c' + x + y = m * o + s)%n0 ->
+        (c + (2 * x + p) + (2 * y + q) = (2 * m) * o + (2 * s + r))%n0.
+  {
+    intros c p q c' r x y m o s e h.
+    leibniz
+      (Nat0.addition.left.commutativity &c (2 * &x)%n0 &p),
+      (Nat0.addition.interchange (2 * &x)%n0 (&c + &p)%n0 (2 * &y)%n0 &q),
+      &e,
+      <- (Nat0.addition.associativity (2 * &x + 2 * &y)%n0 (2 * &c')%n0 &r),
+      <- (Nat0.multiplication.left.distributivity.over.addition 2%n0 &x &y),
+      <- (Nat0.multiplication.left.distributivity.over.addition 2%n0 (&x + &y)%n0 &c'),
+      (Nat0.addition.commutativity (&x + &y)%n0 &c'),
+      <- (Nat0.addition.associativity &c' &x &y),
+      &h,
+      (Nat0.multiplication.left.distributivity.over.addition 2%n0 (&m * &o)%n0 &s),
+      (Nat0.addition.associativity (2 * (&m * &o))%n0 (2 * &s)%n0 &r),
+      <- (Nat0.multiplication.associativity 2%n0 &m &o)
+      in |- *.
+    quod idem est.
+  }
+  intros carry a b x y m o s h.
+  let proof e := conversion.binary.carry &carry &a &b.
+  mutatis mutandis in &e, &h |- *.
+  leibniz &two in &e |- *.
+  ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
 
-(* [conversion.carry.conservation] for the value in [Nat0.Fast]. *)
+(* [a + b] is the carry out plus the sum bit, except when [a] and [b] agree
+ * and the sum bit differs from them.
+ *)
 (* conversion.binary.carry.conservation *)
 Theorem conservation
   : forall (carry : Bit) (a : Bit) (b : Bit),
@@ -886,25 +564,25 @@ Theorem conservation
           + convert.into.nat0.fast (pi_2 (add.with'.carry carry a b))%prod)%nat0_fast.
 Proof.
   intros carry a b h.
-  lemma facto
-    : Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &a + convert.into.nat0.fast &b)%nat0_fast
-      = Nat0.Fast.convert.into.nat0
-          (convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod
-            + convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod)%nat0_fast.
-  {
-    leibniz
-      (Nat0.Fast.conversion.addition (convert.into.nat0.fast &a) (convert.into.nat0.fast &b)),
-      (Nat0.Fast.conversion.addition
-        (convert.into.nat0.fast (pi_1 (add.with'.carry &carry &a &b))%prod)
-        (convert.into.nat0.fast (pi_2 (add.with'.carry &carry &a &b))%prod)),
-      (conversion.binary.agreement &a),
-      (conversion.binary.agreement &b),
-      (conversion.binary.agreement (pi_1 (add.with'.carry &carry &a &b))%prod),
-      (conversion.binary.agreement (pi_2 (add.with'.carry &carry &a &b))%prod)
-      in |- *.
-    ipso (conversion.carry.conservation &carry &a &b &h).
-  }
-  ipso (Nat0.Fast.conversion.injectivity &facto).
+  mutatis mutandis in |- *.
+  match &carry with | Zero | One end;
+    match &a with | Zero | One end;
+    match &b with | Zero | One end;
+    simpl in &h.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - ex &h quodlibet.
+  - ex &h quodlibet.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
 Qed.
 
 End carry. (* conversion.binary.carry *)
@@ -917,39 +595,21 @@ Theorem borrow
           + convert.into.nat0.fast (pi_2 (sub.with'.borrow borrow a b))%prod)%nat0_fast.
 Proof.
   intros borrow a b.
-  lemma facto
-    : Nat0.Fast.convert.into.nat0
-        (convert.into.nat0.fast &a
-          + 10 * convert.into.nat0.fast (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%nat0_fast
-      = Nat0.Fast.convert.into.nat0
-          (convert.into.nat0.fast &b + convert.into.nat0.fast &borrow
-            + convert.into.nat0.fast (pi_2 (sub.with'.borrow &borrow &a &b))%prod)%nat0_fast.
-  {
-    leibniz
-      (Nat0.Fast.conversion.addition
-        (convert.into.nat0.fast &a)
-        (10 * convert.into.nat0.fast (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%nat0_fast),
-      (Nat0.Fast.conversion.multiplication
-        10%nat0_fast (convert.into.nat0.fast (pi_1 (sub.with'.borrow &borrow &a &b))%prod)),
-      (Nat0.Fast.conversion.addition
-        (convert.into.nat0.fast &b + convert.into.nat0.fast &borrow)%nat0_fast
-        (convert.into.nat0.fast (pi_2 (sub.with'.borrow &borrow &a &b))%prod)),
-      (Nat0.Fast.conversion.addition (convert.into.nat0.fast &b) (convert.into.nat0.fast &borrow)),
-      conversion.binary.base,
-      (conversion.binary.agreement &a),
-      (conversion.binary.agreement &b),
-      (conversion.binary.agreement &borrow),
-      (conversion.binary.agreement (pi_1 (sub.with'.borrow &borrow &a &b))%prod),
-      (conversion.binary.agreement (pi_2 (sub.with'.borrow &borrow &a &b))%prod)
-      in |- *.
-    ipso (conversion.borrow &borrow &a &b).
-  }
-  ipso (Nat0.Fast.conversion.injectivity &facto).
+  mutatis mutandis in |- *.
+  match &borrow with | Zero | One end;
+    match &a with | Zero | One end;
+    match &b with | Zero | One end;
+    simpl in |- *;
+    quod idem est.
 Qed.
 
 Module borrow. (* conversion.binary.borrow *)
 
-(* [conversion.borrow.propagation] for the value in [Nat0.Fast]. *)
+(* [conversion.binary.carry.propagation] for a subtractor. If [x] plus
+ * [m * o] is [y] plus the borrow out of [a - b] plus [s], then [x] with [a]
+ * appended below plus [(10 * m) * o] is [y] with [b] appended below plus
+ * [borrow] plus [s] with the difference bit appended below.
+ *)
 (* conversion.binary.borrow.propagation *)
 Theorem propagation
   : forall (borrow : Bit) (a : Bit) (b : Bit)
@@ -962,56 +622,44 @@ Theorem propagation
           + (10 * s
             + convert.into.nat0.fast (pi_2 (sub.with'.borrow borrow a b))%prod))%nat0_fast.
 Proof.
-  intros borrow a b x y m o s h.
-  let proof g := congru Nat0.Fast.convert.into.nat0, &h.
-  leibniz
-    (Nat0.Fast.conversion.addition &x (&m * &o)%nat0_fast),
-    (Nat0.Fast.conversion.multiplication &m &o),
-    (Nat0.Fast.conversion.addition
-      (&y + convert.into.nat0.fast (pi_1 (sub.with'.borrow &borrow &a &b))%prod)%nat0_fast &s),
-    (Nat0.Fast.conversion.addition
-      &y (convert.into.nat0.fast (pi_1 (sub.with'.borrow &borrow &a &b))%prod)),
-    (conversion.binary.agreement (pi_1 (sub.with'.borrow &borrow &a &b))%prod)
-    in &g.
-  lemma facto
-    : Nat0.Fast.convert.into.nat0
-        (10 * &x + convert.into.nat0.fast &a + (10 * &m) * &o)%nat0_fast
-      = Nat0.Fast.convert.into.nat0
-          (10 * &y + convert.into.nat0.fast &b + convert.into.nat0.fast &borrow
-            + (10 * &s
-              + convert.into.nat0.fast (pi_2 (sub.with'.borrow &borrow &a &b))%prod))%nat0_fast.
+  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    leibniz
-      (Nat0.Fast.conversion.addition
-        (10 * &x + convert.into.nat0.fast &a)%nat0_fast ((10 * &m) * &o)%nat0_fast),
-      (Nat0.Fast.conversion.addition (10 * &x)%nat0_fast (convert.into.nat0.fast &a)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &x),
-      (Nat0.Fast.conversion.multiplication (10 * &m)%nat0_fast &o),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
-      (Nat0.Fast.conversion.addition
-        (10 * &y + convert.into.nat0.fast &b + convert.into.nat0.fast &borrow)%nat0_fast
-        (10 * &s
-          + convert.into.nat0.fast (pi_2 (sub.with'.borrow &borrow &a &b))%prod)%nat0_fast),
-      (Nat0.Fast.conversion.addition
-        (10 * &y + convert.into.nat0.fast &b)%nat0_fast (convert.into.nat0.fast &borrow)),
-      (Nat0.Fast.conversion.addition (10 * &y)%nat0_fast (convert.into.nat0.fast &b)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &y),
-      (Nat0.Fast.conversion.addition
-        (10 * &s)%nat0_fast
-        (convert.into.nat0.fast (pi_2 (sub.with'.borrow &borrow &a &b))%prod)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &s),
-      conversion.binary.base,
-      (conversion.binary.agreement &a),
-      (conversion.binary.agreement &b),
-      (conversion.binary.agreement &borrow),
-      (conversion.binary.agreement (pi_2 (sub.with'.borrow &borrow &a &b))%prod)
-      in |- *.
-    ipso
-      (conversion.borrow.propagation &borrow &a &b
-        (Nat0.Fast.convert.into.nat0 &x) (Nat0.Fast.convert.into.nat0 &y) (Nat0.Fast.convert.into.nat0 &m)
-        (Nat0.Fast.convert.into.nat0 &o) (Nat0.Fast.convert.into.nat0 &s) &g).
+    simpl in |- *.
+    quod idem est.
   }
-  ipso (Nat0.Fast.conversion.injectivity &facto).
+  lemma arithmetic
+    : forall (p : Nat0) (q : Nat0) (w : Nat0) (v : Nat0) (r : Nat0)
+        (x : Nat0) (y : Nat0) (m : Nat0) (o : Nat0) (s : Nat0),
+        (p + 2 * v = q + w + r)%n0 ->
+        (x + m * o = y + v + s)%n0 ->
+        (2 * x + p + (2 * m) * o = 2 * y + q + w + (2 * s + r))%n0.
+  {
+    intros p q w v r x y m o s e h.
+    leibniz
+      (Nat0.multiplication.associativity 2%n0 &m &o),
+      (Nat0.addition.associativity (2 * &x)%n0 &p (2 * (&m * &o))%n0),
+      (Nat0.addition.commutativity &p (2 * (&m * &o))%n0),
+      <- (Nat0.addition.associativity (2 * &x)%n0 (2 * (&m * &o))%n0 &p),
+      <- (Nat0.multiplication.left.distributivity.over.addition 2%n0 &x (&m * &o)%n0),
+      &h,
+      (Nat0.multiplication.left.distributivity.over.addition 2%n0 (&y + &v)%n0 &s),
+      (Nat0.multiplication.left.distributivity.over.addition 2%n0 &y &v),
+      (Nat0.addition.associativity (2 * &y)%n0 (2 * &v)%n0 (2 * &s)%n0),
+      (Nat0.addition.commutativity (2 * &v)%n0 (2 * &s)%n0),
+      <- (Nat0.addition.associativity (2 * &y)%n0 (2 * &s)%n0 (2 * &v)%n0),
+      (Nat0.addition.associativity (2 * &y + 2 * &s)%n0 (2 * &v)%n0 &p),
+      (Nat0.addition.commutativity (2 * &v)%n0 &p),
+      &e,
+      (Nat0.addition.interchange (2 * &y)%n0 (2 * &s)%n0 (&q + &w)%n0 &r),
+      <- (Nat0.addition.associativity (2 * &y)%n0 &q &w)
+      in |- *.
+    quod idem est.
+  }
+  intros borrow a b x y m o s h.
+  let proof e := conversion.binary.borrow &borrow &a &b.
+  mutatis mutandis in &e, &h |- *.
+  leibniz &two in &e |- *.
+  ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
 
 End borrow. (* conversion.binary.borrow *)
@@ -1020,99 +668,113 @@ End borrow. (* conversion.binary.borrow *)
 Theorem boundedness : forall (b : Bit), (convert.into.nat0.fast b < 10)%nat0_fast.
 Proof.
   intros b.
-  lemma facto
-    : (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < Nat0.Fast.convert.into.nat0 10%nat0_fast)%n0.
-  {
-    leibniz conversion.binary.base, (conversion.binary.agreement &b) in |- *.
-    ipso (conversion.boundedness &b).
-  }
-  ipso
-    (modus aequans
-      (Nat0.Fast.conversion.order (convert.into.nat0.fast &b) 10%nat0_fast), &facto).
+  simpl Nat0.Fast.LessThan in |- *.
+  match &b with | Zero | One end.
+  - exists 10%nat_fast.
+    simpl in |- *.
+    quod idem est.
+  - exists 1%nat_fast.
+    simpl in |- *.
+    simpl Nat.Fast.add in |- *.
+    simpl in |- *.
+    quod idem est.
 Qed.
 
 Module boundedness. (* conversion.binary.boundedness *)
 
-(* [conversion.boundedness.propagation] for the value in [Nat0.Fast]. *)
+(* A bit appended below a number less than [m] gives one less than
+ * [10 * m].
+ *)
 (* conversion.binary.boundedness.propagation *)
 Theorem propagation
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (h < m -> 10 * h + convert.into.nat0.fast b < 10 * m)%nat0_fast.
 Proof.
-  intros h m b e.
-  let proof f := modus aequans (Nat0.Fast.conversion.order &h &m), &e.
-  lemma facto
-    : (Nat0.Fast.convert.into.nat0 (10 * &h + convert.into.nat0.fast &b)%nat0_fast
-        < Nat0.Fast.convert.into.nat0 (10 * &m)%nat0_fast)%n0.
+  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma arithmetic
+    : forall (g : Nat0) (n : Nat0) (c : Bit),
+        (g < n -> 2 * g + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast c) < 2 * n)%n0.
+  {
+    intros g n c f.
+    simpl Nat0.LessThan in &f.
+    match &f with | k fk end.
+    lemma bound
+      : (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c) < 2 * Nat0.Positive &k)%n0.
+    {
+      simpl Nat0.LessThan in |- *.
+      match &c with | Zero | One end.
+      - exists (2 * &k)%n.
+        simpl in |- *.
+        quod idem est.
+      - match &k with | One | Successor k' end.
+        + exists Nat.One.
+          simpl in |- *.
+          quod idem est.
+        + exists (&k' + Nat.Successor &k')%n.
+          simpl in |- *.
+          quod idem est.
+    }
     leibniz
-      (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &b)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
-      conversion.binary.base,
-      (conversion.binary.agreement &b)
+      <- &fk,
+      (Nat0.multiplication.left.distributivity.over.addition 2%n0 &g (Nat0.Positive &k))
       in |- *.
     ipso
-      (conversion.boundedness.propagation
-        (Nat0.Fast.convert.into.nat0 &h) (Nat0.Fast.convert.into.nat0 &m) &b &f).
+      (Nat0.addition.order.strict.monotonicity
+        (2 * &g)%n0 (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &c))
+        (2 * Nat0.Positive &k)%n0 &bound).
   }
-  ipso
-    (modus aequans
-      (Nat0.Fast.conversion.order
-        (10 * &h + convert.into.nat0.fast &b)%nat0_fast (10 * &m)%nat0_fast),
-      &facto).
+  intros h m b e.
+  mutatis mutandis in &e |- *.
+  leibniz &two in |- *.
+  ipso (&arithmetic _ _ &b &e).
 Qed.
 
 Module lower. (* conversion.binary.boundedness.lower *)
 
-(* A bit appended below a number at least [m] gives one at least [2 * m]. *)
+(* A bit appended below a number at least [m] gives one at least [10 * m]. *)
 (* conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (m <= h -> 10 * m <= 10 * h + convert.into.nat0.fast b)%nat0_fast.
 Proof.
-  intros h m b e.
-  lemma doubled
-    : (2 * Nat0.Fast.convert.into.nat0 &m <= 2 * Nat0.Fast.convert.into.nat0 &h + convert.into.nat0 &b)%n0.
+  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    lemma padded
-      : (2 * Nat0.Fast.convert.into.nat0 &h <= 2 * Nat0.Fast.convert.into.nat0 &h + convert.into.nat0 &b)%n0.
-    {
-      leibniz
-        (Nat0.addition.commutativity (2 * Nat0.Fast.convert.into.nat0 &h)%n0 (convert.into.nat0 &b))
-        in |- *.
-      ipso
-        (Nat0.addition.right.order.extensivity (convert.into.nat0 &b) (2 * Nat0.Fast.convert.into.nat0 &h)%n0).
-    }
-    match &e with | same | smaller end.
-    - leibniz &same in |- *.
-      ipso &padded.
-    - let proof below := modus aequans (Nat0.Fast.conversion.order &m &h), &smaller.
-      let proof twice
-        := Nat0.multiplication.left.order.strict.monotonicity
-            2%n (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &h) &below.
-      simpl Nat0.LessThanOrEqualTo in |- *.
-      match &padded with | same | above end.
-      + leibniz <- &same in |- *.
-        ipso (disjoin _, &twice).
-      + ipso (disjoin _, (Nat0.order.strict.transitivity &twice &above)).
+    simpl in |- *.
+    quod idem est.
   }
-  leibniz
-    <- (conversion.binary.agreement &b),
-    <- conversion.binary.base,
-    <- (Nat0.Fast.conversion.multiplication 10%nat0_fast &m),
-    <- (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
-    <- (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &b))
-    in &doubled.
-  simpl Nat0.Fast.LessThanOrEqualTo in |- *.
-  match &doubled with | same | smaller end.
-  - ipso (disjoin (Nat0.Fast.conversion.injectivity &same), _).
-  - ipso
-      (disjoin _,
-        (modus aequans
-          (Nat0.Fast.conversion.order
-            (10 * &m)%nat0_fast (10 * &h + convert.into.nat0.fast &b)%nat0_fast),
-          &smaller)).
+  intros h m b e.
+  mutatis mutandis in &e |- *.
+  leibniz &two in |- *.
+  lemma padded
+    : (2 * Nat0.Fast.convert.into.nat0 &h
+        <= 2 * Nat0.Fast.convert.into.nat0 &h
+          + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))%n0.
+  {
+    leibniz
+      (Nat0.addition.commutativity
+        (2 * Nat0.Fast.convert.into.nat0 &h)%n0
+        (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)))
+      in |- *.
+    ipso
+      (Nat0.addition.right.order.extensivity
+        (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))
+        (2 * Nat0.Fast.convert.into.nat0 &h)%n0).
+  }
+  match &e with | same | smaller end.
+  - leibniz &same in |- *.
+    ipso &padded.
+  - let proof twice
+      := Nat0.multiplication.left.order.strict.monotonicity
+          2%n (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &h) &smaller.
+    simpl Nat0.LessThanOrEqualTo in |- *.
+    match &padded with | same | above end.
+    + leibniz <- &same in |- *.
+      ipso (disjoin _, &twice).
+    + ipso (disjoin _, (Nat0.order.strict.transitivity &twice &above)).
 Qed.
 
 End lower. (* conversion.binary.boundedness.lower *)
@@ -1125,22 +787,36 @@ Theorem halving
   : forall (h : Nat0.Fast) (b : Bit),
       Nat0.Fast.halve (10 * h + convert.into.nat0.fast b)%nat0_fast = h.
 Proof.
-  intros h b.
-  lemma facto
-    : Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve (10 * &h + convert.into.nat0.fast &b)%nat0_fast)
-      = Nat0.Fast.convert.into.nat0 &h.
+  lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
   {
-    leibniz
-      (Nat0.Fast.conversion.halving (10 * &h + convert.into.nat0.fast &b)%nat0_fast),
-      (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &b)),
-      (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
-      conversion.binary.base,
-      (conversion.binary.agreement &b)
-      in |- *.
-    match (conversion.halving (Nat0.Fast.convert.into.nat0 &h) &b) with | quotient _ end.
-    ipso &quotient.
+    simpl in |- *.
+    quod idem est.
   }
-  ipso (Nat0.Fast.conversion.injectivity &facto).
+  intros h b.
+  let proof bound := conversion.binary.boundedness &b.
+  mutatis mutandis in &bound |- *.
+  leibniz &two in &bound |- *.
+  simpl Nat0.halve in |- *.
+  lemma witness
+    : (Nat0.Fast.convert.into.nat0 &h * 2 + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
+        = 2 * Nat0.Fast.convert.into.nat0 &h
+          + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b)
+      /\ Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b) < 2)%n0.
+  {
+    divide et impera.
+    - leibniz (Nat0.multiplication.commutativity (Nat0.Fast.convert.into.nat0 &h) 2%n0) in |- *.
+      quod idem est.
+    - ipso &bound.
+  }
+  match (Nat0.division.uniqueness
+          (2 * Nat0.Fast.convert.into.nat0 &h
+            + Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))%n0
+          2%n
+          (Nat0.Fast.convert.into.nat0 &h)
+          (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &b))
+          &witness)
+  with | quotient _ end.
+  ipso &quotient.
 Qed.
 
 Module halving. (* conversion.binary.halving *)
@@ -1152,20 +828,18 @@ Theorem injectivity
       h = k /\ a = b.
 Proof.
   intros h k a b e.
-  let proof f := congru Nat0.Fast.convert.into.nat0, &e.
-  leibniz
-    (Nat0.Fast.conversion.addition (10 * &h)%nat0_fast (convert.into.nat0.fast &a)),
-    (Nat0.Fast.conversion.multiplication 10%nat0_fast &h),
-    (Nat0.Fast.conversion.addition (10 * &k)%nat0_fast (convert.into.nat0.fast &b)),
-    (Nat0.Fast.conversion.multiplication 10%nat0_fast &k),
-    conversion.binary.base,
-    (conversion.binary.agreement &a),
-    (conversion.binary.agreement &b)
-    in &f.
-  match (conversion.halving.injectivity &f) with | values bits end.
+  lemma same : &h = &k.
+  {
+    leibniz <- (conversion.binary.halving &h &a), <- (conversion.binary.halving &k &b), &e in |- *.
+    quod idem est.
+  }
   divide et impera.
-  - ipso (Nat0.Fast.conversion.injectivity &values).
-  - ipso &bits.
+  - ipso &same.
+  - leibniz &same in &e.
+    mutatis mutandis in &e.
+    let proof f := Nat0.addition.left.cancellation &e.
+    let proof g := Nat0.Fast.conversion.injectivity &f.
+    ipso (conversion.binary.injectivity &g).
 Qed.
 
 End halving. (* conversion.binary.halving *)

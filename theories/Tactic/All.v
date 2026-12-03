@@ -3,8 +3,8 @@
  *)
 
 (* The tactic language: Ltac2 with Rocq's own tactic syntax hidden, and the
- * tactics that name no definition of this tree. The tactics built on its
- * logic live in [JW.Tactic].
+ * tactics that name no definition of this library. The tactics that apply
+ * the laws of [Core] live in [JW.Core.Tactic].
  *)
 
 From JW Require Export Tactic.Auxiliary.

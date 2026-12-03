@@ -329,15 +329,32 @@ Proof.
   - ipso (nat.idempotence &x &p).
 Qed.
 
+(* [List.replication.specification] turns [List.replicate] into
+ * [List.replicate.nat], which [nat.replication] is stated with.
+ *)
 (* nat0.replication *)
 Theorem replication
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0),
-      nat0 op e a x = List.fold.right op e (List.replicate a x).
+      nat0 op e a x
+      = List.fold.right op e (List.replicate (Nat0.Fast.convert.from.nat0 a) x).
 Proof.
   intros A op e M x a.
-  match a with | | p end; simpl in |- *.
-  - quod idem est.
-  - ipso (nat.replication &x &p).
+  match a with | | p end.
+  - simpl in |- *.
+    quod idem est.
+  - lemma power : nat0 &op &e (Nat0.Positive &p) &x = nat &op &p &x.
+    {
+      ipso (Identity.reflexivity _).
+    }
+    lemma count
+      : Nat0.Fast.convert.from.nat0 (Nat0.Positive &p)
+        = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &p).
+    {
+      ipso (Identity.reflexivity _).
+    }
+    leibniz &power, &count, (List.replication.specification (Nat.Fast.convert.from.nat &p) &x),
+            (Nat.Fast.conversion.retraction &p) in |- *.
+    ipso (nat.replication &x &p).
 Qed.
 
 (* nat0.specialization *)

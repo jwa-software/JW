@@ -61,11 +61,11 @@ Definition coding_machine_all_delivers_byte_disjunction_idempotence
   := Byte.disjunction.idempotence.
 
 Definition coding_machine_all_delivers_byte_rotation_inverse
-  : forall (x : Byte) (k : Nat0), Byte.rotate.right (Byte.rotate.left x k) k = x
+  : forall (x : Byte) (k : Nat0.Fast), Byte.rotate.right (Byte.rotate.left x k) k = x
   := Byte.rotation.left.inverse.
 
 Definition coding_machine_all_computes_byte_shift_right
-  : Byte.shift.right (Byte.flip Byte.Zero) 3%n0
+  : Byte.shift.right (Byte.flip Byte.Zero) 11%nat0_fast
       = Byte.introduction
           0 0 0 1 1 1 1 1
   := Identity.reflexivity _.
@@ -74,17 +74,10 @@ Definition coding_machine_all_computes_byte_rotate_left
   : Byte.rotate.left
       (Byte.introduction
         1 0 0 0 0 0 0 1)
-      1%n0
+      1%nat0_fast
       = Byte.introduction
           0 0 0 0 0 0 1 1
   := Identity.reflexivity _.
-
-Definition coding_machine_all_delivers_bit_carry
-  : forall (carry : Bit) (a : Bit) (b : Bit),
-      (Bit.convert.into.nat0 carry + Bit.convert.into.nat0 a + Bit.convert.into.nat0 b
-        = 2 * Bit.convert.into.nat0 (pi_1 (Bit.add.with'.carry carry a b))%prod
-          + Bit.convert.into.nat0 (pi_2 (Bit.add.with'.carry carry a b))%prod)%n0
-  := Bit.conversion.carry.
 
 Definition coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
@@ -124,13 +117,13 @@ Definition coding_machine_all_delivers_u8_negation
   := U8.conversion.negation.
 
 Definition coding_machine_all_delivers_u8_left_shift
-  : forall (x : U8) (k : Nat0),
+  : forall (x : U8) (k : Nat0.Fast),
       (U8.convert.into.nat0.fast (U8.shift.left x k)
         = Nat0.Fast.shift.left x k %. U8.modulus)%nat0_fast
   := U8.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u8_right_shift
-  : forall (x : U8) (k : Nat0),
+  : forall (x : U8) (k : Nat0.Fast),
       U8.convert.into.nat0.fast (U8.shift.right x k) = Nat0.Fast.shift.right x k
   := U8.conversion.shifting.right.
 
@@ -152,11 +145,11 @@ Definition coding_machine_all_delivers_u8_distributivity
   := U8.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_computes_u8_reduction
-  : U8.convert.into.nat0 (U8.convert.from.nat0 300%n0) = 44%n0
+  : U8.convert.into.nat0.fast (U8.convert.from.nat0.fast 100101100%nat0_fast) = 101100%nat0_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u8_multiplication
-  : U8.convert.into.nat0 (20 * 13)%u8 = 4%n0
+  : U8.convert.into.nat0.fast (20 * 13)%u8 = 100%nat0_fast
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u8_negation
@@ -220,7 +213,7 @@ Definition coding_machine_all_reads_byte_literal_zero
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_byte_literal_leading_zeros
-  : 0x00F0%byte = Byte.shift.left 0x0F 4%n0
+  : 0x00F0%byte = Byte.shift.left 0x0F 100%nat0_fast
   := Identity.reflexivity _.
 
 Fail Definition coding_machine_all_refuses_byte_literal_decimal
@@ -232,7 +225,7 @@ Fail Definition coding_machine_all_refuses_byte_literal_large
   := 0x1FF%byte.
 
 Definition coding_machine_all_reads_u8_literal
-  : U8.convert.into.nat0 200%u8 = 200%n0
+  : U8.convert.into.nat0.fast 200%u8 = 200%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_u8_literal_hexadecimal
@@ -262,21 +255,6 @@ Definition coding_machine_all_delivers_u8_byte_section
 Theorem coding_machine_all_delivers_coercion_u8_to_nat0_fast
   : forall (x : U8),
       Nat0.Fast.add x x = Nat0.Fast.add (U8.convert.into.nat0.fast x) (U8.convert.into.nat0.fast x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_u8_to_nat0
-  : forall (x : U8), Nat0.add x x = Nat0.add (U8.convert.into.nat0 x) (U8.convert.into.nat0 x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_u8_to_integer
-  : forall (x : U8),
-      Integer.negate x = Integer.negate (Integer.convert.from.nat0 (U8.convert.into.nat0 x)).
 Proof.
   intro x.
   quod idem est.
@@ -358,7 +336,8 @@ Definition coding_machine_all_delivers_i8_distributivity
   := I8.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_reads_i8_literal_bounds
-  : I8.convert.into.integer (-128)%i8 = (-128)%z /\ I8.convert.into.integer 127%i8 = 127%z
+  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b_signed
+    /\ I8.convert.into.bin.signed 127%i8 = 1111111%b_signed
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_i8_wrap
@@ -845,15 +824,11 @@ Definition coding_machine_all_computes_i8_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i8_arithmetic_shift
-  : I8.shift.right (-4) 1%n0 = (-2)%i8 /\ I8.shift.right (-1) 3%n0 = (-1)%i8
+  : I8.shift.right (-4) 1%nat0_fast = (-2)%i8 /\ I8.shift.right (-1) 11%nat0_fast = (-1)%i8
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i8_literal_hexadecimal
   : 0x7F%i8 = 127%i8
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_i8_convert_from_integer
-  : I8.convert.from.integer 200 = (-56)%i8
   := Identity.reflexivity _.
 
 Fail Definition coding_machine_all_refuses_i8_literal_large
@@ -872,15 +847,8 @@ Definition coding_machine_all_delivers_i8_byte_section
   : forall (x : I8), I8.convert.from.byte (I8.convert.into.byte x) = x
   := I8.conversion.byte.section.
 
-Theorem coding_machine_all_delivers_coercion_i8_to_nat_fast
+Theorem coding_machine_all_delivers_coercion_i8_to_bin_signed
   : forall (x : I8), Bin.Signed.negate x = Bin.Signed.negate (I8.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_i8_to_integer
-  : forall (x : I8), Integer.negate x = Integer.negate (I8.convert.into.integer x).
 Proof.
   intro x.
   quod idem est.
@@ -932,7 +900,7 @@ Definition coding_machine_all_binds_w16_scope
   := Word.W16.flipping.involution.
 
 Definition coding_machine_all_delivers_w16_rotation_inverse
-  : forall (x : Word.W16) (k : Nat0), Word.W16.rotate.right (Word.W16.rotate.left x k) k = x
+  : forall (x : Word.W16) (k : Nat0.Fast), Word.W16.rotate.right (Word.W16.rotate.left x k) k = x
   := Word.W16.rotation.left.inverse.
 
 Definition coding_machine_all_reads_w16_literal
@@ -944,11 +912,11 @@ Definition coding_machine_all_computes_w16_conjunction
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w16_shift_left
-  : Word.W16.shift.left 0x0080 1%n0 = 0x0100%w16
+  : Word.W16.shift.left 0x0080 1%nat0_fast = 0x0100%w16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w16_rotate_left
-  : Word.W16.rotate.left 0x8001 1%n0 = 0x0003%w16
+  : Word.W16.rotate.left 0x8001 1%nat0_fast = 0x0003%w16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w16_convert_into_bytes
@@ -1032,13 +1000,13 @@ Definition coding_machine_all_delivers_u16_negation
   := U16.conversion.negation.
 
 Definition coding_machine_all_delivers_u16_left_shift
-  : forall (x : U16) (k : Nat0),
+  : forall (x : U16) (k : Nat0.Fast),
       (U16.convert.into.nat0.fast (U16.shift.left x k)
         = Nat0.Fast.shift.left x k %. U16.modulus)%nat0_fast
   := U16.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u16_right_shift
-  : forall (x : U16) (k : Nat0),
+  : forall (x : U16) (k : Nat0.Fast),
       U16.convert.into.nat0.fast (U16.shift.right x k) = Nat0.Fast.shift.right x k
   := U16.conversion.shifting.right.
 
@@ -1151,21 +1119,6 @@ Proof.
   quod idem est.
 Qed.
 
-Theorem coding_machine_all_delivers_coercion_u16_to_nat0
-  : forall (x : U16), Nat0.add x x = Nat0.add (U16.convert.into.nat0 x) (U16.convert.into.nat0 x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_u16_to_integer
-  : forall (x : U16),
-      Integer.negate x = Integer.negate (Integer.convert.from.nat0 (U16.convert.into.nat0 x)).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
 Definition coding_machine_all_delivers_i16
   : I16
   := I16.One.
@@ -1271,15 +1224,11 @@ Definition coding_machine_all_computes_i16_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i16_arithmetic_shift
-  : I16.shift.right (-4) 1%n0 = (-2)%i16 /\ I16.shift.right (-1) 15%n0 = (-1)%i16
+  : I16.shift.right (-4) 1%nat0_fast = (-2)%i16 /\ I16.shift.right (-1) 1111%nat0_fast = (-1)%i16
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i16_literal_hexadecimal
   : 0x7FFF%i16 = 32767%i16
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_i16_convert_from_integer
-  : I16.convert.from.integer (-1000) = (-1000)%i16
   := Identity.reflexivity _.
 
 Fail Definition coding_machine_all_refuses_i16_literal_large
@@ -1298,15 +1247,8 @@ Definition coding_machine_all_delivers_i16_word_w16_section
   : forall (x : I16), I16.convert.from.word.w16 (I16.convert.into.word.w16 x) = x
   := I16.conversion.word.w16.section.
 
-Theorem coding_machine_all_delivers_coercion_i16_to_nat_fast
+Theorem coding_machine_all_delivers_coercion_i16_to_bin_signed
   : forall (x : I16), Bin.Signed.negate x = Bin.Signed.negate (I16.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_i16_to_integer
-  : forall (x : I16), Integer.negate x = Integer.negate (I16.convert.into.integer x).
 Proof.
   intro x.
   quod idem est.
@@ -1329,7 +1271,7 @@ Definition coding_machine_all_binds_w32_scope
   := Word.W32.flipping.involution.
 
 Definition coding_machine_all_delivers_w32_rotation_inverse
-  : forall (x : Word.W32) (k : Nat0), Word.W32.rotate.left (Word.W32.rotate.right x k) k = x
+  : forall (x : Word.W32) (k : Nat0.Fast), Word.W32.rotate.left (Word.W32.rotate.right x k) k = x
   := Word.W32.rotation.right.inverse.
 
 Definition coding_machine_all_reads_w32_literal
@@ -1341,15 +1283,15 @@ Definition coding_machine_all_computes_w32_conjunction
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_shift_left
-  : Word.W32.shift.left 0x00808080 1%n0 = 0x01010100%w32
+  : Word.W32.shift.left 0x00808080 1%nat0_fast = 0x01010100%w32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_shift_right
-  : Word.W32.shift.right 0x01010100 1%n0 = 0x00808080%w32
+  : Word.W32.shift.right 0x01010100 1%nat0_fast = 0x00808080%w32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_rotate_left
-  : Word.W32.rotate.left 0x80000001 1%n0 = 0x00000003%w32
+  : Word.W32.rotate.left 0x80000001 1%nat0_fast = 0x00000003%w32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w32_convert_into_bytes
@@ -1410,13 +1352,13 @@ Definition coding_machine_all_delivers_u32_negation
   := U32.conversion.negation.
 
 Definition coding_machine_all_delivers_u32_left_shift
-  : forall (x : U32) (k : Nat0),
+  : forall (x : U32) (k : Nat0.Fast),
       (U32.convert.into.nat0.fast (U32.shift.left x k)
         = Nat0.Fast.shift.left x k %. U32.modulus)%nat0_fast
   := U32.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u32_right_shift
-  : forall (x : U32) (k : Nat0),
+  : forall (x : U32) (k : Nat0.Fast),
       U32.convert.into.nat0.fast (U32.shift.right x k) = Nat0.Fast.shift.right x k
   := U32.conversion.shifting.right.
 
@@ -1531,21 +1473,6 @@ Proof.
   quod idem est.
 Qed.
 
-Theorem coding_machine_all_delivers_coercion_u32_to_nat0
-  : forall (x : U32), Nat0.add x x = Nat0.add (U32.convert.into.nat0 x) (U32.convert.into.nat0 x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_u32_to_integer
-  : forall (x : U32),
-      Integer.negate x = Integer.negate (Integer.convert.from.nat0 (U32.convert.into.nat0 x)).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
 Definition coding_machine_all_delivers_i32
   : I32
   := I32.One.
@@ -1651,15 +1578,11 @@ Definition coding_machine_all_computes_i32_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i32_arithmetic_shift
-  : I32.shift.right (-4) 1%n0 = (-2)%i32 /\ I32.shift.right (-1) 31%n0 = (-1)%i32
+  : I32.shift.right (-4) 1%nat0_fast = (-2)%i32 /\ I32.shift.right (-1) 11111%nat0_fast = (-1)%i32
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i32_literal_hexadecimal
   : 0x7FFFFFFF%i32 = 2147483647%i32
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_i32_convert_from_integer
-  : I32.convert.from.integer (-1000) = (-1000)%i32
   := Identity.reflexivity _.
 
 Fail Definition coding_machine_all_refuses_i32_literal_large
@@ -1678,15 +1601,8 @@ Definition coding_machine_all_delivers_i32_word_w32_section
   : forall (x : I32), I32.convert.from.word.w32 (I32.convert.into.word.w32 x) = x
   := I32.conversion.word.w32.section.
 
-Theorem coding_machine_all_delivers_coercion_i32_to_nat_fast
+Theorem coding_machine_all_delivers_coercion_i32_to_bin_signed
   : forall (x : I32), Bin.Signed.negate x = Bin.Signed.negate (I32.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_i32_to_integer
-  : forall (x : I32), Integer.negate x = Integer.negate (I32.convert.into.integer x).
 Proof.
   intro x.
   quod idem est.
@@ -1709,7 +1625,7 @@ Definition coding_machine_all_binds_w64_scope
   := Word.W64.flipping.involution.
 
 Definition coding_machine_all_delivers_w64_rotation_inverse
-  : forall (x : Word.W64) (k : Nat0), Word.W64.rotate.right (Word.W64.rotate.left x k) k = x
+  : forall (x : Word.W64) (k : Nat0.Fast), Word.W64.rotate.right (Word.W64.rotate.left x k) k = x
   := Word.W64.rotation.left.inverse.
 
 Definition coding_machine_all_reads_w64_literal
@@ -1723,11 +1639,11 @@ Definition coding_machine_all_computes_w64_disjunction
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w64_shift_left
-  : Word.W64.shift.left 0x0080808080808080 1%n0 = 0x0101010101010100%w64
+  : Word.W64.shift.left 0x0080808080808080 1%nat0_fast = 0x0101010101010100%w64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w64_rotate_right
-  : Word.W64.rotate.right 0x0000000000000001 1%n0 = 0x8000000000000000%w64
+  : Word.W64.rotate.right 0x0000000000000001 1%nat0_fast = 0x8000000000000000%w64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w64_convert_into_bytes
@@ -1783,13 +1699,13 @@ Definition coding_machine_all_delivers_u64_negation
   := U64.conversion.negation.
 
 Definition coding_machine_all_delivers_u64_left_shift
-  : forall (x : U64) (k : Nat0),
+  : forall (x : U64) (k : Nat0.Fast),
       (U64.convert.into.nat0.fast (U64.shift.left x k)
         = Nat0.Fast.shift.left x k %. U64.modulus)%nat0_fast
   := U64.conversion.shifting.left.
 
 Definition coding_machine_all_delivers_u64_right_shift
-  : forall (x : U64) (k : Nat0),
+  : forall (x : U64) (k : Nat0.Fast),
       U64.convert.into.nat0.fast (U64.shift.right x k) = Nat0.Fast.shift.right x k
   := U64.conversion.shifting.right.
 
@@ -1909,21 +1825,6 @@ Proof.
   quod idem est.
 Qed.
 
-Theorem coding_machine_all_delivers_coercion_u64_to_nat0
-  : forall (x : U64), Nat0.add x x = Nat0.add (U64.convert.into.nat0 x) (U64.convert.into.nat0 x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_u64_to_integer
-  : forall (x : U64),
-      Integer.negate x = Integer.negate (Integer.convert.from.nat0 (U64.convert.into.nat0 x)).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
 Definition coding_machine_all_delivers_i64
   : I64
   := I64.One.
@@ -2033,15 +1934,11 @@ Definition coding_machine_all_computes_i64_signed_comparison
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i64_arithmetic_shift
-  : I64.shift.right (-4) 1%n0 = (-2)%i64 /\ I64.shift.right (-1) 63%n0 = (-1)%i64
+  : I64.shift.right (-4) 1%nat0_fast = (-2)%i64 /\ I64.shift.right (-1) 111111%nat0_fast = (-1)%i64
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_reads_i64_literal_hexadecimal
   : 0x7FFFFFFFFFFFFFFF%i64 = 9223372036854775807%i64
-  := Identity.reflexivity _.
-
-Definition coding_machine_all_computes_i64_convert_from_integer
-  : I64.convert.from.integer (-1000) = (-1000)%i64
   := Identity.reflexivity _.
 
 Fail Definition coding_machine_all_refuses_i64_literal_large
@@ -2060,15 +1957,8 @@ Definition coding_machine_all_delivers_i64_word_w64_section
   : forall (x : I64), I64.convert.from.word.w64 (I64.convert.into.word.w64 x) = x
   := I64.conversion.word.w64.section.
 
-Theorem coding_machine_all_delivers_coercion_i64_to_nat_fast
+Theorem coding_machine_all_delivers_coercion_i64_to_bin_signed
   : forall (x : I64), Bin.Signed.negate x = Bin.Signed.negate (I64.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
-
-Theorem coding_machine_all_delivers_coercion_i64_to_integer
-  : forall (x : I64), Integer.negate x = Integer.negate (I64.convert.into.integer x).
 Proof.
   intro x.
   quod idem est.
@@ -2091,7 +1981,7 @@ Definition coding_machine_all_binds_w128_scope
   := Word.W128.flipping.involution.
 
 Definition coding_machine_all_delivers_w128_rotation_inverse
-  : forall (x : Word.W128) (k : Nat0), Word.W128.rotate.left (Word.W128.rotate.right x k) k = x
+  : forall (x : Word.W128) (k : Nat0.Fast), Word.W128.rotate.left (Word.W128.rotate.right x k) k = x
   := Word.W128.rotation.right.inverse.
 
 Definition coding_machine_all_reads_w128_literal
@@ -2110,11 +2000,11 @@ Definition coding_machine_all_computes_w128_exclusive_disjunction
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w128_shift_right
-  : Word.W128.shift.right 0x80000000000000000000000000000000 127%n0 = 0x1%w128
+  : Word.W128.shift.right 0x80000000000000000000000000000000 1111111%nat0_fast = 0x1%w128
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_w128_rotate_left
-  : Word.W128.rotate.left 0x80000000000000000000000000000001 1%n0 = 0x3%w128
+  : Word.W128.rotate.left 0x80000000000000000000000000000001 1%nat0_fast = 0x3%w128
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w128_bytes_section

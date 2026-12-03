@@ -14,7 +14,7 @@ Definition types_collection_all_delivers_operations
   := fun (A : Type) (l : List A) . (l ++ List.Nil)%list.
 
 Definition types_collection_all_delivers_sized
-  : forall (A : Type) (l : List A), Nat0
+  : forall (A : Type) (l : List A), Nat0.Fast
   := fun (A : Type) (l : List A) . Sized.cardinality l.
 
 Definition types_collection_all_delivers_container
@@ -22,49 +22,49 @@ Definition types_collection_all_delivers_container
   := fun (A : Type) (a : A) . Container.Contains a (a :: [])%list.
 
 Definition types_collection_all_delivers_list_plus
-  : forall (A : Type) (a : A), List.Plus A
+  : forall (A : Type) (a : A), List+ A
   := fun (A : Type) (a : A) . List.Plus.Cons a (List.Plus.One a).
 
 Definition types_collection_all_delivers_list_plus_head
-  : forall (A : Type) (x : List.Plus A), A
-  := fun (A : Type) (x : List.Plus A) . List.Plus.head x.
+  : forall (A : Type) (x : List+ A), A
+  := fun (A : Type) (x : List+ A) . List.Plus.head x.
 
 Definition types_collection_all_delivers_list_plus_last
-  : forall (A : Type) (x : List.Plus A), A
-  := fun (A : Type) (x : List.Plus A) . List.Plus.last x.
+  : forall (A : Type) (x : List+ A), A
+  := fun (A : Type) (x : List+ A) . List.Plus.last x.
 
 Definition types_collection_all_delivers_list_plus_length
-  : forall (A : Type) (x : List.Plus A), Nat
-  := fun (A : Type) (x : List.Plus A) . List.Plus.length x.
+  : forall (A : Type) (x : List+ A), Nat.Fast
+  := fun (A : Type) (x : List+ A) . List.Plus.length x.
 
 Definition types_collection_all_delivers_list_plus_convert_into_list
-  : forall (A : Type) (x : List.Plus A), List A
-  := fun (A : Type) (x : List.Plus A) . List.Plus.convert.into.list x.
+  : forall (A : Type) (x : List+ A), List A
+  := fun (A : Type) (x : List+ A) . List.Plus.convert.into.list x.
 
 Definition types_collection_all_delivers_list_plus_notations
-  : forall (A : Type) (a : A) (x : List.Plus A), List.Plus A
-  := fun (A : Type) (a : A) (x : List.Plus A) .
+  : forall (A : Type) (a : A) (x : List+ A), List+ A
+  := fun (A : Type) (a : A) (x : List+ A) .
       ((a :: x) ++ [a])%list_plus.
 
 Definition types_collection_all_delivers_list_plus_sized
-  : forall (A : Type) (x : List.Plus A), Nat0
-  := fun (A : Type) (x : List.Plus A) . Sized.cardinality x.
+  : forall (A : Type) (x : List+ A), Nat0.Fast
+  := fun (A : Type) (x : List+ A) . Sized.cardinality x.
 
 Definition types_collection_all_delivers_list_plus_container
   : forall (A : Type) (a : A), Prop
   := fun (A : Type) (a : A) . Container.Contains a (List.Plus.One a).
 
 Definition types_collection_all_delivers_list_plus_functor
-  : forall (A : Type) (x : List.Plus A), List.Plus A
-  := fun (A : Type) (x : List.Plus A) . Functor.map (fun (a : A) . a) x.
+  : forall (A : Type) (x : List+ A), List+ A
+  := fun (A : Type) (x : List+ A) . Functor.map (fun (a : A) . a) x.
 
 Definition types_collection_all_delivers_list_plus_extrema
-  : forall (A : Type) (le : A -> A -> Bool) (x : List.Plus A), A
-  := fun (A : Type) (le : A -> A -> Bool) (x : List.Plus A) .
+  : forall (A : Type) (le : A -> A -> Bool) (x : List+ A), A
+  := fun (A : Type) (le : A -> A -> Bool) (x : List+ A) .
       List.Plus.maximum le (List.Plus.One (List.Plus.minimum le x)).
 
 Definition types_collection_all_delivers_list_plus_conversion
-  : forall (A : Type) (le : A -> A -> Bool) (x : List.Plus A),
+  : forall (A : Type) (le : A -> A -> Bool) (x : List+ A),
       List.maximum le (List.Plus.convert.into.list x)
       = Some (List.Plus.maximum le x)
   := @List.Plus.conversion.maximum.
@@ -95,7 +95,7 @@ Definition types_collection_all_delivers_list_heterogeneous_conversion
 
 Definition types_collection_all_delivers_list_heterogeneous_boundary
   : forall (types : List Type) (x : List.Heterogeneous types),
-      List.Heterogeneous.get x (List.length types) = None
+      List.Heterogeneous.get x (Nat0.Fast.convert.into.nat0 (List.length types)) = None
   := @List.Heterogeneous.retrieval.boundary.
 
 Definition types_collection_all_delivers_list_heterogeneous_splitting
@@ -117,7 +117,7 @@ Definition types_collection_all_delivers_list_fixed
   := (Nat0.Zero :: Nat0.Zero :: [])%list_heterogeneous.
 
 Definition types_collection_all_delivers_list_fixed_get
-  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0 -> Option A
+  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0.Fast -> Option A
   := @List.Fixed.get.
 
 Definition types_collection_all_delivers_list_fixed_conversion
@@ -127,7 +127,7 @@ Definition types_collection_all_delivers_list_fixed_conversion
 
 Definition types_collection_all_delivers_list_fixed_length
   : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
-      List.length (List.Fixed.convert.into.list x) = n
+      List.length (List.Fixed.convert.into.list x) = Nat0.Fast.convert.from.nat0 n
   := @List.Fixed.conversion.list.length.
 
 Definition types_collection_all_delivers_list_fixed_naturality
@@ -137,7 +137,7 @@ Definition types_collection_all_delivers_list_fixed_naturality
   := @List.Fixed.conversion.list.naturality.
 
 Definition types_collection_all_delivers_list_fixed_sized
-  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0
+  : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0.Fast
   := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Sized.cardinality x.
 
 Definition types_collection_all_delivers_list_fixed_container
@@ -149,13 +149,13 @@ Definition types_collection_all_delivers_list_fixed_functor
   := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (fun (a : A) . a) x.
 
 Definition types_collection_all_delivers_list_indexing_left
-  : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0),
-      (i < List.length l1)%n0 -> List.nth (l1 ++ l2)%list i = List.nth l1 i
+  : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0.Fast),
+      (i < List.length l1)%nat0_fast -> List.nth (l1 ++ l2)%list i = List.nth l1 i
   := @List.indexing.left.invariance.
 
 Definition types_collection_all_delivers_list_indexing_right
-  : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0),
-      List.nth (l1 ++ l2)%list (List.length l1 + i)%n0 = List.nth l2 i
+  : forall (A : Type) (l1 : List A) (l2 : List A) (i : Nat0.Fast),
+      List.nth (l1 ++ l2)%list (List.length l1 + i)%nat0_fast = List.nth l2 i
   := @List.indexing.right.translation.
 
 Definition types_collection_all_delivers_list_taking_identity
@@ -163,8 +163,40 @@ Definition types_collection_all_delivers_list_taking_identity
   := @List.taking.identity.
 
 Definition types_collection_all_delivers_list_dropping_identity
-  : forall (A : Type) (l : List A), List.drop Nat0.Zero l = l
+  : forall (A : Type) (l : List A), List.drop Nat0.Fast.Zero l = l
   := @List.dropping.identity.
+
+Definition types_collection_all_computes_list_length
+  : List.length (7%n0 :: 8%n0 :: 9%n0 :: [])%list = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_list_nth
+  : List.nth (7%n0 :: 8%n0 :: 9%n0 :: [])%list 2%nat0_fast_decimal = Some 9%n0
+    /\ List.nth (7%n0 :: 8%n0 :: 9%n0 :: [])%list 3%nat0_fast_decimal = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_list_split_at
+  : List.split.at' 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
+    = Product.introduction (7%n0 :: 8%n0 :: [])%list (9%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_list_replicate
+  : List.replicate 5%nat0_fast_decimal Bool.true
+    = (Bool.true :: Bool.true :: Bool.true :: Bool.true :: Bool.true :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_list_replication_specification
+  : forall {A : Type} (q : Nat.Fast) (a : A),
+      List.replicate (Nat0.Fast.Positive q) a
+      = List.replicate.nat (Nat.Fast.convert.into.nat q) a
+  := @List.replication.specification.
+
+Definition types_collection_all_computes_list_range_inclusive
+  : List.range.inclusive 3%nat0_fast_decimal 6%nat0_fast_decimal
+    = (3%nat0_fast_decimal :: 4%nat0_fast_decimal :: 5%nat0_fast_decimal
+        :: 6%nat0_fast_decimal :: [])%list
+    /\ List.range.inclusive 6%nat0_fast_decimal 3%nat0_fast_decimal = []%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_collection_all_delivers_list_cons_injectivity
   : forall (A : Type) (a : A) (b : A) (l : List A) (m : List A),
@@ -224,7 +256,7 @@ Definition types_collection_all_computes_tree_binary_size
           (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf)
           b
           (Tree.Binary.Node Tree.Binary.Leaf c Tree.Binary.Leaf))
-      = 3%n0
+      = 3%nat0_fast_decimal
   := fun (A : Type) (a : A) (b : A) (c : A) . Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_binary_height
@@ -234,7 +266,7 @@ Definition types_collection_all_computes_tree_binary_height
           (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf)
           b
           (Tree.Binary.Node Tree.Binary.Leaf c Tree.Binary.Leaf))
-      = 2%n0
+      = 2%nat0_fast_decimal
   := fun (A : Type) (a : A) (b : A) (c : A) . Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_binary_convert_into_list
@@ -264,7 +296,7 @@ Definition types_collection_all_delivers_tree_binary_quantifiers
       Tree.Binary.All P t /\ Tree.Binary.Any P t.
 
 Definition types_collection_all_delivers_tree_binary_sized
-  : forall (A : Type) (t : Tree.Binary A), Nat0
+  : forall (A : Type) (t : Tree.Binary A), Nat0.Fast
   := fun (A : Type) (t : Tree.Binary A) . Sized.cardinality t.
 
 Definition types_collection_all_delivers_tree_binary_container
@@ -302,7 +334,7 @@ Definition types_collection_all_delivers_tree_binary_conversion_mapping
   := @Tree.Binary.conversion.mapping.
 
 Definition types_collection_all_delivers_tree_binary_height_bound
-  : forall (A : Type) (t : Tree.Binary A), (Tree.Binary.height t <= Tree.Binary.size t)%n0
+  : forall (A : Type) (t : Tree.Binary A), (Tree.Binary.height t <= Tree.Binary.size t)%nat0_fast
   := @Tree.Binary.height.bound.
 
 Definition types_collection_all_delivers_tree_binary_mapping_preservation_height
@@ -452,6 +484,93 @@ Definition types_collection_all_delivers_list_sortedness_mapping
       List.Sorted le (List.map f l) <-> List.Sorted (fun (a : A) (b : A) . le (f a) (f b)) l
   := @List.sortedness.mapping.
 
+Definition types_collection_all_delivers_list_merge
+  : forall (A : Type), (A -> A -> Bool) -> List A -> List A -> List A
+  := @List.merge.
+
+Definition types_collection_all_delivers_list_merging_membership
+  : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
+      (List.merge le l1 l2 contains_member b)%container
+      <-> (l1 contains_member b)%container \/ (l2 contains_member b)%container
+  := @List.merging.membership.
+
+Definition types_collection_all_delivers_list_merging_length
+  : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A),
+      List.length (List.merge le l1 l2) = (List.length l1 + List.length l2)%nat0_fast
+  := @List.merging.length.
+
+Definition types_collection_all_delivers_list_merging_sortedness
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (l1 : List A) (l2 : List A),
+        List.Sorted le l1 -> List.Sorted le l2 -> List.Sorted le (List.merge le l1 l2)
+  := @List.merging.sortedness.
+
+Definition types_collection_all_delivers_list_sort_merge
+  : forall (A : Type), (A -> A -> Bool) -> List A -> List A
+  := @List.sort.merge.
+
+Definition types_collection_all_delivers_list_sort_merge_push
+  : forall (A : Type), (A -> A -> Bool) -> List A -> List (List A) -> List (List A)
+  := @List.sort.merge.push.
+
+Definition types_collection_all_delivers_list_sorting_merge_push_membership
+  : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
+      (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s)
+        contains_member b)%container
+      <-> (l contains_member b)%container
+          \/ (List.fold.right (List.merge le) List.Nil s contains_member b)%container
+  := @List.sorting.merge.push.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_push_length
+  : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A),
+      List.length (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s))
+      = (List.length l + List.length (List.fold.right (List.merge le) List.Nil s))%nat0_fast
+  := @List.sorting.merge.push.length.
+
+Definition types_collection_all_delivers_list_sorting_merge_push_sortedness
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (s : List (List A)) (l : List A),
+        List.Sorted le l -> List.All (List.Sorted le) s
+        -> List.All (List.Sorted le) (List.sort.merge.push le l s)
+  := @List.sorting.merge.push.sortedness.
+
+Definition types_collection_all_delivers_list_sorting_merge_sortedness
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (l : List A), List.Sorted le (List.sort.merge le l)
+  := @List.sorting.merge.sortedness.
+
+Definition types_collection_all_delivers_list_sorting_merge_forward_preservation_membership
+  : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
+      (List.sort.merge le l contains_member a)%container -> (l contains_member a)%container
+  := @List.sorting.merge.forward.preservation.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_backward_preservation_membership
+  : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
+      (l contains_member a)%container -> (List.sort.merge le l contains_member a)%container
+  := @List.sorting.merge.backward.preservation.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_preservation_membership
+  : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
+      (List.sort.merge le l contains_member a)%container <-> (l contains_member a)%container
+  := @List.sorting.merge.preservation.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_preservation_length
+  : forall (A : Type) (le : A -> A -> Bool) (l : List A),
+      List.length (List.sort.merge le l) = List.length l
+  := @List.sorting.merge.preservation.length.
+
+Definition types_collection_all_computes_list_sort_merge
+  : List.sort.merge Nat0.less_than_or_equal_to
+      (5%n0 :: 3%n0 :: 9%n0 :: 1%n0 :: 3%n0 :: 7%n0 :: [])%list
+    = (1%n0 :: 3%n0 :: 3%n0 :: 5%n0 :: 7%n0 :: 9%n0 :: [])%list
+  := Identity.reflexivity _.
+
 Definition types_collection_all_computes_list_fold_left
   : List.fold.left
       (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -543,13 +662,13 @@ Definition types_collection_all_delivers_list_reversal_fast_specification
   := @List.reversal.fast.specification.
 
 Definition types_collection_all_delivers_list_counting_replication
-  : forall (A : Type) (p : A -> Bool) (n : Nat0) (a : A),
-      List.count p (List.replicate n a) = Support.iverson Nat0.Zero n (p a)
+  : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
+      List.count p (List.replicate n a) = Support.iverson Nat0.Fast.Zero n (p a)
   := @List.counting.replication.
 
 Definition types_collection_all_delivers_list_counting_additivity_over_concatenation
   : forall (A : Type) (p : A -> Bool) (l1 : List A) (l2 : List A),
-      List.count p (l1 ++ l2)%list = (List.count p l1 + List.count p l2)%n0
+      List.count p (l1 ++ l2)%list = (List.count p l1 + List.count p l2)%nat0_fast
   := @List.counting.additivity.over.concatenation.
 
 Definition types_collection_all_computes_tree_bst_insert
@@ -702,26 +821,26 @@ Definition types_collection_all_delivers_tree_bst_removal_preservation
 
 Definition types_collection_all_delivers_tree_avl
   : forall (A : Type) (a : A), Tree.Avl A
-  := fun (A : Type) (a : A) . Tree.Avl.Node Tree.Avl.Leaf a Tree.Avl.Leaf 1%n0.
+  := fun (A : Type) (a : A) . Tree.Avl.Node Tree.Avl.Leaf a Tree.Avl.Leaf 1%nat0_fast.
 
 Definition types_collection_all_computes_tree_avl_insert_single_rotation
   : Tree.Avl.insert Nat0.compare 3%n0
       (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf))
     = Tree.Avl.Node
-        (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%n0)
+        (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
         2%n0
-        (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%n0)
-        2%n0
+        (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
+        2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_avl_insert_double_rotation
   : Tree.Avl.insert Nat0.compare 2%n0
       (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf))
     = Tree.Avl.Node
-        (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%n0)
+        (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
         2%n0
-        (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%n0)
-        2%n0
+        (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
+        2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_avl_insert_sorted_height
@@ -732,11 +851,11 @@ Definition types_collection_all_computes_tree_avl_insert_sorted_height
             (Tree.Avl.insert Nat0.compare 4%n0
               (Tree.Avl.insert Nat0.compare 3%n0
                 (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))))))
-    = 3%n0
+    = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_avl_convert_into_tree
-  : Tree.Avl.convert.into.tree (Tree.Avl.Node Tree.Avl.Leaf 5%n0 Tree.Avl.Leaf 1%n0)
+  : Tree.Avl.convert.into.tree (Tree.Avl.Node Tree.Avl.Leaf 5%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
     = Tree.Binary.Node Tree.Binary.Leaf 5%n0 Tree.Binary.Leaf
   := Identity.reflexivity _.
 
@@ -758,14 +877,14 @@ Definition types_collection_all_delivers_tree_avl_rotation_right_measurement
 Definition types_collection_all_delivers_tree_avl_rotation_right_balance
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
-      Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%n0 -> Tree.Avl.Balanced (Tree.Avl.rotate.right l a r)
+      Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%nat0_fast -> Tree.Avl.Balanced (Tree.Avl.rotate.right l a r)
   := @Tree.Avl.rotation.right.balance.
 
 Definition types_collection_all_delivers_tree_avl_rotation_right_growth
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
-      Tree.Avl.Measured l -> Tree.Avl.Balanced l -> Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%n0 ->
+      Tree.Avl.Measured l -> Tree.Avl.Balanced l -> Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%nat0_fast ->
       Tree.Avl.height (Tree.Avl.rotate.right l a r) = Tree.Avl.height l
-      \/ Tree.Avl.height (Tree.Avl.rotate.right l a r) = (++ (Tree.Avl.height l))%n0
+      \/ Tree.Avl.height (Tree.Avl.rotate.right l a r) = (++ (Tree.Avl.height l))%nat0_fast
   := @Tree.Avl.rotation.right.growth.
 
 Definition types_collection_all_delivers_tree_avl_rotation_left_measurement
@@ -776,14 +895,14 @@ Definition types_collection_all_delivers_tree_avl_rotation_left_measurement
 Definition types_collection_all_delivers_tree_avl_rotation_left_balance
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
-      Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%n0 -> Tree.Avl.Balanced (Tree.Avl.rotate.left l a r)
+      Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%nat0_fast -> Tree.Avl.Balanced (Tree.Avl.rotate.left l a r)
   := @Tree.Avl.rotation.left.balance.
 
 Definition types_collection_all_delivers_tree_avl_rotation_left_growth
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
-      Tree.Avl.Measured r -> Tree.Avl.Balanced r -> Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%n0 ->
+      Tree.Avl.Measured r -> Tree.Avl.Balanced r -> Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%nat0_fast ->
       Tree.Avl.height (Tree.Avl.rotate.left l a r) = Tree.Avl.height r
-      \/ Tree.Avl.height (Tree.Avl.rotate.left l a r) = (++ (Tree.Avl.height r))%n0
+      \/ Tree.Avl.height (Tree.Avl.rotate.left l a r) = (++ (Tree.Avl.height r))%nat0_fast
   := @Tree.Avl.rotation.left.growth.
 
 Definition types_collection_all_delivers_tree_avl_balancing_measurement
@@ -795,10 +914,10 @@ Definition types_collection_all_delivers_tree_avl_balancing_balance
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
       Tree.Avl.height l = Tree.Avl.height r
-        \/ Tree.Avl.height l = (++ (Tree.Avl.height r))%n0
-        \/ Tree.Avl.height r = (++ (Tree.Avl.height l))%n0
-        \/ Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%n0
-        \/ Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%n0 ->
+        \/ Tree.Avl.height l = (++ (Tree.Avl.height r))%nat0_fast
+        \/ Tree.Avl.height r = (++ (Tree.Avl.height l))%nat0_fast
+        \/ Tree.Avl.height l = (++ (++ (Tree.Avl.height r)))%nat0_fast
+        \/ Tree.Avl.height r = (++ (++ (Tree.Avl.height l)))%nat0_fast ->
       Tree.Avl.Balanced (Tree.Avl.balance l a r)
   := @Tree.Avl.balancing.balance.
 
@@ -816,7 +935,7 @@ Definition types_collection_all_delivers_tree_avl_insertion_growth
   : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t ->
       Tree.Avl.height (Tree.Avl.insert cmp a t) = Tree.Avl.height t
-      \/ Tree.Avl.height (Tree.Avl.insert cmp a t) = (++ (Tree.Avl.height t))%n0
+      \/ Tree.Avl.height (Tree.Avl.insert cmp a t) = (++ (Tree.Avl.height t))%nat0_fast
   := @Tree.Avl.insertion.growth.
 
 Definition types_collection_all_delivers_tree_avl_ordered
@@ -910,14 +1029,17 @@ Definition types_collection_all_computes_tree_avl_pop_minimum
     = Some
         (Product.introduction
           1%n0
-          (Tree.Avl.Node Tree.Avl.Leaf 2%n0 (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%n0) 2%n0))
+          (Tree.Avl.Node Tree.Avl.Leaf 2%n0
+            (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%nat0_fast_decimal))
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_avl_remove_root
   : Tree.Avl.remove Nat0.compare 2%n0
       (Tree.Avl.insert Nat0.compare 3%n0
         (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))
-    = Tree.Avl.Node (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%n0) 3%n0 Tree.Avl.Leaf 2%n0
+    = Tree.Avl.Node
+        (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 3%n0 Tree.Avl.Leaf
+        2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_avl_remove_rotation
@@ -945,7 +1067,7 @@ Definition types_collection_all_computes_tree_avl_remove_rotation
                       (Tree.Avl.insert Nat0.compare 3%n0
                         (Tree.Avl.insert Nat0.compare 2%n0
                           (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf))))))))))
-      = 3%n0
+      = 3%nat0_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_collection_all_delivers_tree_avl_popping_minimum_absence_specification
@@ -989,7 +1111,7 @@ Definition types_collection_all_delivers_tree_avl_popping_minimum_preservation_b
 Definition types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
-      Tree.Avl.height rest = Tree.Avl.height t \/ (++ (Tree.Avl.height rest))%n0 = Tree.Avl.height t
+      Tree.Avl.height rest = Tree.Avl.height t \/ (++ (Tree.Avl.height rest))%nat0_fast = Tree.Avl.height t
   := @Tree.Avl.popping.minimum.shrinkage.
 
 Definition types_collection_all_delivers_tree_avl_joining_membership
@@ -1016,8 +1138,8 @@ Definition types_collection_all_delivers_tree_avl_joining_preservation_balance
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A),
       Tree.Avl.Measured l -> Tree.Avl.Measured r -> Tree.Avl.Balanced l -> Tree.Avl.Balanced r ->
       Tree.Avl.height l = Tree.Avl.height r
-        \/ Tree.Avl.height l = (++ (Tree.Avl.height r))%n0
-        \/ Tree.Avl.height r = (++ (Tree.Avl.height l))%n0 ->
+        \/ Tree.Avl.height l = (++ (Tree.Avl.height r))%nat0_fast
+        \/ Tree.Avl.height r = (++ (Tree.Avl.height l))%nat0_fast ->
       Tree.Avl.Balanced (Tree.Avl.join l r)
   := @Tree.Avl.joining.preservation.balance.
 
@@ -1050,7 +1172,7 @@ Definition types_collection_all_delivers_tree_avl_removal_shrinkage
   : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t ->
       Tree.Avl.height (Tree.Avl.remove cmp a t) = Tree.Avl.height t
-      \/ (++ (Tree.Avl.height (Tree.Avl.remove cmp a t)))%n0 = Tree.Avl.height t
+      \/ (++ (Tree.Avl.height (Tree.Avl.remove cmp a t)))%nat0_fast = Tree.Avl.height t
   := @Tree.Avl.removal.shrinkage.
 
 Definition types_collection_all_computes_tree_avl_test_valid
@@ -1058,16 +1180,21 @@ Definition types_collection_all_computes_tree_avl_test_valid
       (Tree.Avl.insert Nat0.compare 3%n0
         (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))
     = true
-    /\ Tree.Avl.test.measured (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 7%n0) = false
+    /\ Tree.Avl.test.measured (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 7%nat0_fast_decimal)
+       = false
     /\ Tree.Avl.test.balanced
         (Tree.Avl.Node
-          (Tree.Avl.Node (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%n0) 2%n0 Tree.Avl.Leaf 2%n0)
+          (Tree.Avl.Node
+            (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%n0 Tree.Avl.Leaf
+            2%nat0_fast_decimal)
           3%n0
           Tree.Avl.Leaf
-          3%n0)
+          3%nat0_fast_decimal)
       = false
     /\ Tree.Avl.test.ordered Nat0.compare
-        (Tree.Avl.Node (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%n0) 2%n0 Tree.Avl.Leaf 2%n0)
+        (Tree.Avl.Node
+          (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%n0 Tree.Avl.Leaf
+          2%nat0_fast_decimal)
       = false
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
@@ -1103,20 +1230,21 @@ Definition types_collection_all_delivers_tree_avl_balancing_size
 Definition types_collection_all_delivers_tree_avl_joining_size
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A),
       Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.join l r))
-      = (Tree.Binary.size (Tree.Avl.convert.into.tree l) + Tree.Binary.size (Tree.Avl.convert.into.tree r))%n0
+      = (Tree.Binary.size (Tree.Avl.convert.into.tree l)
+          + Tree.Binary.size (Tree.Avl.convert.into.tree r))%nat0_fast
   := @Tree.Avl.joining.size.
 
 Definition types_collection_all_delivers_tree_avl_insertion_size_growth
   : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (t : Tree.Avl A),
       Tree.Avl.test.member cmp a t = false ->
       Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.insert cmp a t))
-      = (++ (Tree.Binary.size (Tree.Avl.convert.into.tree t)))%n0
+      = (++ (Tree.Binary.size (Tree.Avl.convert.into.tree t)))%nat0_fast
   := @Tree.Avl.insertion.size.growth.
 
 Definition types_collection_all_delivers_tree_avl_removal_size_shrinkage
   : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (t : Tree.Avl A),
       Tree.Avl.test.member cmp a t = true ->
-      (++ (Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.remove cmp a t))))%n0
+      (++ (Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.remove cmp a t))))%nat0_fast
       = Tree.Binary.size (Tree.Avl.convert.into.tree t)
   := @Tree.Avl.removal.size.shrinkage.
 
@@ -1124,13 +1252,14 @@ Definition types_collection_all_computes_tree_avl_insert_present_size
   : Tree.Binary.size
       (Tree.Avl.convert.into.tree
         (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))
-    = 1%n0
+    = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_tree_avl_map
   : Tree.Avl.map (fun (n : Nat0) . (n + 1)%n0)
       (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf))
-    = Tree.Avl.Node Tree.Avl.Leaf 2%n0 (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%n0) 2%n0
+    = Tree.Avl.Node Tree.Avl.Leaf 2%n0
+        (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_delivers_tree_avl_mapping_invariance_height
@@ -1264,7 +1393,7 @@ Definition types_collection_all_delivers_tree_heap_min_merging_counting
   : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (h1 : Tree.Heap A) (h2 : Tree.Heap A),
       List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge le h1 h2))
       = (List.count p (Tree.Heap.convert.into.list h1)
-          + List.count p (Tree.Heap.convert.into.list h2))%n0
+          + List.count p (Tree.Heap.convert.into.list h2))%nat0_fast
   := @Tree.Heap.Min.merging.counting.
 
 Definition types_collection_all_delivers_tree_heap_min_top_minimality
@@ -1374,7 +1503,7 @@ Definition types_collection_all_computes_menge_sorted_remove
         (Menge.Sorted.remove 2%n0
           (Menge.Sorted.insert 2%n0
             (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare)))))
-      = 2%n0
+      = 2%nat0_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_collection_all_delivers_menge_sorted_removal_membership
@@ -1393,7 +1522,7 @@ Definition types_collection_all_delivers_menge_sorted_insertion_size_growth
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.test.member a s = false ->
-      Menge.Sorted.size (Menge.Sorted.insert a s) = (++ (Menge.Sorted.size s))%n0
+      Menge.Sorted.size (Menge.Sorted.insert a s) = (++ (Menge.Sorted.size s))%nat0_fast
   := @Menge.Sorted.insertion.size.growth.
 
 Definition types_collection_all_delivers_menge_sorted_insertion_size_invariance
@@ -1406,7 +1535,7 @@ Definition types_collection_all_delivers_menge_sorted_removal_size_shrinkage
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
       Menge.Sorted.test.member a s = true ->
-      (++ (Menge.Sorted.size (Menge.Sorted.remove a s)))%n0 = Menge.Sorted.size s
+      (++ (Menge.Sorted.size (Menge.Sorted.remove a s)))%nat0_fast = Menge.Sorted.size s
   := @Menge.Sorted.removal.size.shrinkage.
 
 Definition types_collection_all_delivers_menge_sorted_removal_size_invariance
@@ -1492,7 +1621,7 @@ Definition types_collection_all_delivers_menge_sorted_filtering_membership
 Definition types_collection_all_delivers_menge_sorted_filtering_size_bound
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (p : A -> Bool) (s : Menge.Sorted cmp),
-      (Menge.Sorted.size (Menge.Sorted.filter p s) <= Menge.Sorted.size s)%n0
+      (Menge.Sorted.size (Menge.Sorted.filter p s) <= Menge.Sorted.size s)%nat0_fast
   := @Menge.Sorted.filtering.size.bound.
 
 Definition types_collection_all_delivers_menge_sorted_union_membership
@@ -1505,7 +1634,7 @@ Definition types_collection_all_delivers_menge_sorted_union_membership
 Definition types_collection_all_delivers_menge_sorted_union_size_extensivity
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
-      (Menge.Sorted.size s <= Menge.Sorted.size (Menge.Sorted.union s t))%n0
+      (Menge.Sorted.size s <= Menge.Sorted.size (Menge.Sorted.union s t))%nat0_fast
   := @Menge.Sorted.union.size.extensivity.
 
 Definition types_collection_all_delivers_menge_sorted_intersection_membership
@@ -1518,7 +1647,7 @@ Definition types_collection_all_delivers_menge_sorted_intersection_membership
 Definition types_collection_all_delivers_menge_sorted_intersection_size_bound
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
-      (Menge.Sorted.size (Menge.Sorted.intersection s t) <= Menge.Sorted.size s)%n0
+      (Menge.Sorted.size (Menge.Sorted.intersection s t) <= Menge.Sorted.size s)%nat0_fast
   := @Menge.Sorted.intersection.size.bound.
 
 Definition types_collection_all_delivers_menge_sorted_difference_membership
@@ -1783,13 +1912,13 @@ Qed.
 Definition types_collection_all_computes_bag_sorted_count
   : Bag.Sorted.count 1%n0
       (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-    = 2%n0
+    = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_bag_sorted_size
   : Bag.Sorted.size
       (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-    = 3%n0
+    = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_bag_sorted_convert_into_list
@@ -1853,20 +1982,20 @@ Definition types_collection_all_computes_bag_sorted_filter
 
 Definition types_collection_all_delivers_bag_sorted_membership_specification
   : forall (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp),
-      Bag.Sorted.test.member a x = true <-> ~ (Bag.Sorted.count a x = Nat0.Zero)
+      Bag.Sorted.test.member a x = true <-> ~ (Bag.Sorted.count a x = Nat0.Fast.Zero)
   := @Bag.Sorted.membership.specification.
 
 Definition types_collection_all_delivers_bag_sorted_distinct_specification
   : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp) (u : K),
       Bag.Sorted.count u (Bag.Sorted.distinct x)
-      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bag.Sorted.test.member u x)
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Bag.Sorted.test.member u x)
   := @Bag.Sorted.distinct.specification.
 
 Definition types_collection_all_delivers_bag_sorted_filtering_specification
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (p : K -> Bool) (x : Bag.Sorted cmp) (u : K),
       Bag.Sorted.count u (Bag.Sorted.filter p x)
-      = Support.iverson Nat0.Zero (Bag.Sorted.count u x) (p u)
+      = Support.iverson Nat0.Fast.Zero (Bag.Sorted.count u x) (p u)
   := @Bag.Sorted.filtering.specification.
 
 Definition types_collection_all_delivers_bag_sorted_membership_reflection
@@ -1878,34 +2007,34 @@ Definition types_collection_all_delivers_bag_sorted_union_specification
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
       Bag.Sorted.count u (Bag.Sorted.union x y)
-      = (Bag.Sorted.count u x + Bag.Sorted.count u y)%n0
+      = (Bag.Sorted.count u x + Bag.Sorted.count u y)%nat0_fast
   := @Bag.Sorted.union.specification.
 
 Definition types_collection_all_delivers_bag_sorted_intersection_specification
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
       Bag.Sorted.count u (Bag.Sorted.intersection x y)
-      = Nat0.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+      = Nat0.Fast.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
   := @Bag.Sorted.intersection.specification.
 
 Definition types_collection_all_delivers_bag_sorted_inclusion_reflection
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (x : Bag.Sorted cmp) (y : Bag.Sorted cmp),
       Bag.Sorted.test.included x y = true
-      <-> (forall (a : K), (Bag.Sorted.count a x <= Bag.Sorted.count a y)%n0)
+      <-> (forall (a : K), (Bag.Sorted.count a x <= Bag.Sorted.count a y)%nat0_fast)
   := @Bag.Sorted.inclusion.reflection.
 
 Definition types_collection_all_delivers_bag_sorted_size_insertion
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (a : K) (x : Bag.Sorted cmp),
-      Bag.Sorted.size (Bag.Sorted.insert a x) = Nat0.increment (Bag.Sorted.size x)
+      Bag.Sorted.size (Bag.Sorted.insert a x) = Nat0.Fast.increment (Bag.Sorted.size x)
   := @Bag.Sorted.size.insertion.
 
 Definition types_collection_all_delivers_bag_sorted_insertion_congruence
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (a : K) (x : Bag.Sorted cmp) (x' : Bag.Sorted cmp),
-      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Zero (Bag.Sorted.insert a x) (Bag.Sorted.insert a x')
+      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero (Bag.Sorted.insert a x) (Bag.Sorted.insert a x')
   := @Bag.Sorted.insertion.congruence.
 
 Definition types_collection_all_delivers_bag_sorted_conversion_from_specification
@@ -1927,12 +2056,12 @@ Definition types_collection_all_computes_bag_sorted_supremum
       (Bag.Sorted.union
         (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
         (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list))
-    = 2%n0
+    = 2%nat0_fast_decimal
     /\ Bag.Sorted.count 1%n0
         (Bag.Sorted.supremum
           (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
           (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list))
-      = 1%n0
+      = 1%nat0_fast_decimal
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_collection_all_computes_bag_sorted_supremum_convert_into_list
@@ -1947,15 +2076,15 @@ Definition types_collection_all_delivers_bag_sorted_supremum_specification
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
       Bag.Sorted.count u (Bag.Sorted.supremum x y)
-      = Nat0.max (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+      = Nat0.Fast.max (Bag.Sorted.count u x) (Bag.Sorted.count u y)
   := @Bag.Sorted.supremum.specification.
 
 Definition types_collection_all_delivers_bag_sorted_supremum_congruence
   : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (x : Bag.Sorted cmp) (x' : Bag.Sorted cmp) (y : Bag.Sorted cmp) (y' : Bag.Sorted cmp),
-      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
-      Map.Sorted.Annotated.Coincident Nat0.Zero y y' ->
-      Map.Sorted.Annotated.Coincident Nat0.Zero
+      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero y y' ->
+      Map.Sorted.Annotated.Coincident Nat0.Fast.Zero
         (Bag.Sorted.supremum x y) (Bag.Sorted.supremum x' y')
   := @Bag.Sorted.supremum.congruence.
 
@@ -2051,7 +2180,7 @@ Theorem types_collection_all_delivers_bag_sorted_membership_notation
 Proof.
   simpl Container.Contains, Bag_Sorted_container, Bag.Sorted.Contains in |- *.
   intro e.
-  let proof f : 1%n0 = 0%n0 := &e.
+  let proof f : 1%nat0_fast = 0%nat0_fast := &e.
   ex &f quodlibet.
 Qed.
 
@@ -2103,7 +2232,7 @@ Definition types_collection_all_computes_map_sorted_size
       (Map.Sorted.insert 2%n0 false
         (Map.Sorted.insert 3%n0 true
           (Map.Sorted.insert 1%n0 true (Map.Sorted.insert 2%n0 true (Map.Sorted.empty Nat0.compare)))))
-    = 3%n0
+    = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_map_sorted_remove
@@ -2236,7 +2365,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_size_growth
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.test.member k m = false ->
-      Map.Sorted.size (Map.Sorted.insert k v m) = (++ (Map.Sorted.size m))%n0
+      Map.Sorted.size (Map.Sorted.insert k v m) = (++ (Map.Sorted.size m))%nat0_fast
   := @Map.Sorted.insertion.size.growth.
 
 Definition types_collection_all_delivers_map_sorted_insertion_size_invariance
@@ -2261,7 +2390,7 @@ Definition types_collection_all_delivers_map_sorted_removal_size_shrinkage
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
       Map.Sorted.test.member k m = true ->
-      (++ (Map.Sorted.size (Map.Sorted.remove k m)))%n0 = Map.Sorted.size m
+      (++ (Map.Sorted.size (Map.Sorted.remove k m)))%nat0_fast = Map.Sorted.size m
   := @Map.Sorted.removal.size.shrinkage.
 
 Definition types_collection_all_delivers_map_sorted_removal_size_invariance
@@ -2473,10 +2602,10 @@ Definition types_collection_all_delivers_list_summation_catamorphism
   := @List.summation.catamorphism.
 
 Definition types_collection_all_delivers_list_summation_specialization
-  : forall (l : List Nat0),
-      List.summation Nat0.add Nat0.Zero (fun (x : Nat0) . x) l = List.sum l
-      /\ List.summation Nat0.mul (Nat0.Positive Nat.One) (fun (x : Nat0) . x) l = List.product l
-  := fun (l : List Nat0) .
+  : forall (l : List Nat0.Fast),
+      List.summation Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum l
+      /\ List.summation Nat0.Fast.mul 1%nat0_fast (fun (x : Nat0.Fast) . x) l = List.product l
+  := fun (l : List Nat0.Fast) .
       conjoin (List.summation.specialization.sum l), (List.summation.specialization.product l).
 
 Definition types_collection_all_delivers_list_summation_mapping

@@ -138,7 +138,7 @@ End convert. (* Menge.Sorted.convert *)
 
 (* The number of elements. *)
 (* Menge.Sorted.size *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Nat0] *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Nat0.Fast] *)
 Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) .
   Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
@@ -350,7 +350,7 @@ Module size. (* Menge.Sorted.insertion.size *)
 Theorem growth
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      test.member a s = false -> size (insert a s) = (++ (size s))%n0.
+      test.member a s = false -> size (insert a s) = (++ (size s))%nat0_fast.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
@@ -420,7 +420,7 @@ Module size. (* Menge.Sorted.removal.size *)
 Theorem shrinkage
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s : Sorted cmp),
-      test.member a s = true -> (++ (size (remove a s)))%n0 = size s.
+      test.member a s = true -> (++ (size (remove a s)))%nat0_fast = size s.
 Proof.
   intros A cmp lt C a s.
   match &s with | introduction t p end.
@@ -583,13 +583,49 @@ Module size. (* Menge.Sorted.filtering.size *)
 Theorem bound
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (p : A -> Bool) (s : Sorted cmp),
-      (size (filter p s) <= size s)%n0.
+      (size (filter p s) <= size s)%nat0_fast.
 Proof.
   intros A cmp lt C p s.
+  lemma extensivity : forall (n : Nat0.Fast), (n < ++ n)%nat0_fast.
+  {
+    intros n.
+    mutatis mutandis in |- *.
+    ipso (Nat0.incrementation.order.extensivity _).
+  }
+  lemma monotonicity
+    : forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+        (m <= n -> k + m <= k + n)%nat0_fast.
+  {
+    intros k m n h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.addition.order.monotonicity _ _ _ &h).
+  }
+  lemma lift : forall (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> ++ m <= ++ n)%nat0_fast.
+  {
+    intros m n h.
+    mutatis mutandis in &h |- *.
+    leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+            (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in |- *.
+    ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &h).
+  }
+  lemma carry : forall (m : Nat0.Fast) (n : Nat0.Fast), (m + ++ n = ++ m + n)%nat0_fast.
+  {
+    intros m n.
+    mutatis mutandis in |- *.
+    let x := Nat0.Fast.convert.into.nat0 &m in |- *.
+    let y := Nat0.Fast.convert.into.nat0 &n in |- *.
+    leibniz
+      (Nat0.incrementation.specification &y),
+      (Nat0.incrementation.specification &x),
+      <- (Nat0.addition.associativity &x 1%n0 &y),
+      (Nat0.addition.commutativity &x 1%n0)
+      in |- *.
+    quod idem est.
+  }
   lemma built
     : forall (k : List &A) (s0 : Sorted &cmp),
         (size (List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k)
-          <= List.length k + size s0)%n0.
+          <= List.length k + size s0)%nat0_fast.
   {
     intro k.
     match &k with | | b k' by IH end per List.induction.
@@ -605,35 +641,22 @@ Proof.
         quod idem est.
       }
       leibniz &step in |- *.
-      lemma grow : (size (insert &b &s0) <= ++ (size &s0))%n0.
+      lemma grow : (size (insert &b &s0) <= ++ (size &s0))%nat0_fast.
       {
         match (test.member &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
-          ipso
-            (Closure.Reflexive.inclusion _ _
-              (Nat0.incrementation.order.extensivity (size &s0))).
+          ipso (Closure.Reflexive.inclusion _ _ (&extensivity (size &s0))).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
       }
       let proof i := &IH (insert &b &s0).
-      let proof shift := Nat0.addition.order.monotonicity (List.length &k') _ _ &grow.
-      lemma same
-        : (List.length &k' + ++ (size &s0) = ++ (List.length &k') + size &s0)%n0.
-      {
-        leibniz
-          (Nat0.incrementation.specification (size &s0)),
-          (Nat0.incrementation.specification (List.length &k')),
-          <- (Nat0.addition.associativity (List.length &k') 1%n0 (size &s0)),
-          (Nat0.addition.commutativity (List.length &k') 1%n0)
-          in |- *.
-        quod idem est.
-      }
+      let proof shift := &monotonicity (List.length &k') _ _ &grow.
       let proof chain := Closure.Reflexive.transitivity _ _ _ &i &shift.
-      leibniz &same in &chain.
+      leibniz (&carry (List.length &k') (size &s0)) in &chain.
       ipso &chain.
   }
   lemma kept
-    : forall (l : List &A), (List.length (List.filter &p l) <= List.length l)%n0.
+    : forall (l : List &A), (List.length (List.filter &p l) <= List.length l)%nat0_fast.
   {
     intro l.
     match &l with | | a l' by IH end per List.induction.
@@ -642,25 +665,21 @@ Proof.
     - simpl in |- *.
       match (&p &a) with | | end |- c.
       + simpl in |- *.
-        leibniz
-          (Nat0.incrementation.specification (List.length (List.filter &p &l'))),
-          (Nat0.incrementation.specification (List.length &l'))
-          in |- *.
-        ipso (Nat0.addition.order.monotonicity 1%n0 _ _ &IH).
+        ipso (&lift _ _ &IH).
       + ipso
           (Closure.Reflexive.transitivity _ _ _ &IH
-            (Closure.Reflexive.inclusion _ _
-              (Nat0.incrementation.order.extensivity (List.length &l')))).
+            (Closure.Reflexive.inclusion _ _ (&extensivity (List.length &l')))).
   }
   let proof l1 := &built (List.filter &p (convert.into.list &s)) (empty &cmp).
-  lemma z : size (empty &cmp) = 0%n0.
+  lemma z : size (empty &cmp) = 0%nat0_fast.
   {
     simpl size, convert.into.avl, empty in |- *.
     simpl in |- *.
     quod idem est.
   }
   leibniz &z in &l1.
-  match (Nat0.addition.identity (List.length (List.filter &p (convert.into.list &s)))) with | _ r end.
+  match (Nat0.Fast.addition.identity (List.length (List.filter &p (convert.into.list &s))))
+    with | _ r end.
   leibniz &r in &l1.
   let proof l2 := &kept (convert.into.list &s).
   leibniz (conversion.size &s) in &l2.
@@ -725,12 +744,18 @@ Module size. (* Menge.Sorted.union.size *)
 Theorem extensivity
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
-      (size s <= size (union s t))%n0.
+      (size s <= size (union s t))%nat0_fast.
 Proof.
   intros A cmp lt C s t.
+  lemma extensivity : forall (n : Nat0.Fast), (n < ++ n)%nat0_fast.
+  {
+    intros n.
+    mutatis mutandis in |- *.
+    ipso (Nat0.incrementation.order.extensivity _).
+  }
   lemma general
     : forall (k : List &A) (s0 : Sorted &cmp),
-        (size s0 <= size (List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k))%n0.
+        (size s0 <= size (List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k))%nat0_fast.
   {
     intro k.
     match &k with | | b k' by IH end per List.induction.
@@ -746,15 +771,13 @@ Proof.
         quod idem est.
       }
       leibniz &step in |- *.
-      lemma grow : (size &s0 <= size (insert &b &s0))%n0.
+      lemma grow : (size &s0 <= size (insert &b &s0))%nat0_fast.
       {
         match (test.member &b &s0) with | | end |- c.
         - leibniz (insertion.size.invariance &b &s0 &c) in |- *.
           ipso (Closure.Reflexive.reflexivity _).
         - leibniz (insertion.size.growth &b &s0 &c) in |- *.
-          ipso
-            (Closure.Reflexive.inclusion _ _
-              (Nat0.incrementation.order.extensivity (size &s0))).
+          ipso (Closure.Reflexive.inclusion _ _ (&extensivity (size &s0))).
       }
       ipso (Closure.Reflexive.transitivity _ _ _ &grow (&IH (insert &b &s0))).
   }
@@ -857,7 +880,7 @@ Module size. (* Menge.Sorted.intersection.size *)
 Theorem bound
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp),
-      (size (intersection s t) <= size s)%n0.
+      (size (intersection s t) <= size s)%nat0_fast.
 Proof.
   intros A cmp lt C s t.
   ipso (filtering.size.bound (fun (a : &A) . test.member a &t) &s).

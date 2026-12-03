@@ -1,0 +1,389 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Tactic.Auxiliary.
+From JW Require Tactic.LEIBNIZ.
+From JW Require Import Core.Deduction.Biconditional.
+From JW Require Import Core.Deduction.Negation.
+From JW Require Import Core.Identity.
+From JW Require Import Core.Notations.
+From JW Require Import Tactic.Local.
+From JW Require Import Tactic.Ltac.
+From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
+
+(* Mutatis mutandis: a statement about a type with a conversion [into] is
+ * moved into the type [into] lands in. Below, <hypotheses> is a
+ * comma-separated list of names, one or more.
+ *
+ *   mutatis mutandis in <hypotheses>
+ *   mutatis mutandis in <hypotheses> |- *
+ *   mutatis mutandis in |- *
+ *   mutatis mutandis in *
+ *
+ * An equation [x = y] of the type becomes [into x = into y], on the goal by
+ * the injectivity law of [into] and on a hypothesis by [Identity.congruence];
+ * a relation with a law, such as [x < y], becomes what its law says; either
+ * may stand beneath any number of [~]. Then [into] is pushed through every
+ * operation with a law, and through a constructor by computing [into] on it,
+ * until it stands on variables and on terms with no law, which it keeps.
+ *
+ * A place with nothing to move is refused, and [in *] when nothing moves
+ * anywhere. Nothing anywhere may be named [mutatis] or [mutandis].
+ *)
+
+(* Each conversion [into : A -> B] with its injectivity law
+ * [forall {x : A} {y : A}, into x = into y -> x = y]. The file proving them
+ * adds them with [#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known],
+ * so that they hold wherever that file is loaded.
+ *)
+Ltac2 mutable conversions : unit -> (constr * constr) list := fun () => [].
+
+(* The laws, added the same way: equations [into (f x) = g (into x)] and
+ * biconditionals [R x y <-> R' (into x) (into y)]. A law stated in another
+ * shape may be added cast to the statement the tactic is to read.
+ *)
+Ltac2 mutable laws : unit -> constr list := fun () => [].
+
+Ltac2 says (s : string) : message := Message.of_string s.
+
+Ltac2 is_proposition (t : constr) : bool :=
+  Constr.equal (Constr.type t) 'Prop.
+
+(* The number of binders in front of <t>, and the statement below them. *)
+Ltac2 rec peel (n : int) (t : constr) : int * constr :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.Prod _ body => peel (Int.add n 1) body
+  | _ => (n, t)
+  end.
+
+(* A law with the number of its binders and the left side of its statement,
+ * when that statement is an equation, or a biconditional when [equation] is
+ * [false].
+ *)
+Ltac2 left_side (equation : bool) (law : constr) : (constr * int * constr) option :=
+  match peel 0 (Constr.type law) with
+  | (n, body) =>
+      match Constr.Unsafe.kind body with
+      | Constr.Unsafe.App head args =>
+          if equation
+          then
+            if Constr.equal head constr:(@Identity.T)
+            then Some (law, n, Array.get args 1)
+            else None
+          else
+            if Constr.equal head constr:(@Biconditional.T)
+            then Some (law, n, Array.get args 0)
+            else None
+      | _ => None
+      end
+  end.
+
+Ltac2 rec somes (xs : 'a option list) : 'a list :=
+  match xs with
+  | [] => []
+  | x :: rest =>
+      match x with
+      | Some y => y :: somes rest
+      | None => somes rest
+      end
+  end.
+
+Ltac2 of_kind (equation : bool) : (constr * int * constr) list :=
+  somes (List.map (left_side equation) (laws ())).
+
+(* Whether <p>, whose [Rel]s stand for the <n> binders of a law, is <t> as
+ * written once each binder takes a value; the values are kept in <slots>.
+ *)
+Ltac2 rec matches (n : int) (slots : constr option array) (p : constr) (t : constr) : bool :=
+  match Constr.Unsafe.kind p with
+  | Constr.Unsafe.Rel i =>
+      let k := Int.sub n i in
+      if Int.lt k 0
+      then false
+      else
+        match Array.get slots k with
+        | Some u => Constr.equal u t
+        | None => (Array.set slots k (Some t); true)
+        end
+  | Constr.Unsafe.App f args =>
+      match Constr.Unsafe.kind t with
+      | Constr.Unsafe.App g brgs =>
+          if Int.equal (Array.length args) (Array.length brgs)
+          then
+            if matches n slots f g
+            then List.for_all2 (matches n slots) (Array.to_list args) (Array.to_list brgs)
+            else false
+          else false
+      | _ => false
+      end
+  | _ => Constr.equal p t
+  end.
+
+(* <law> put to the values of its binders; [None] when one of them took none. *)
+Ltac2 instance (law : constr) (n : int) (slots : constr option array) : constr option :=
+  let values := Array.to_list slots in
+  if List.for_all (fun s => match s with Some _ => true | None => false end) values
+  then
+    if Int.equal n 0
+    then Some law
+    else
+      Some (Constr.Unsafe.make
+              (Constr.Unsafe.App law
+                (Array.of_list (List.map (fun s => match s with Some x => x | None => law end)
+                                  values))))
+  else None.
+
+(* The first law whose left side is <t>, put to the values that make it so. *)
+Ltac2 rec first_instance (laws : (constr * int * constr) list) (t : constr) : constr option :=
+  match laws with
+  | [] => None
+  | entry :: rest =>
+      match entry with
+      | (law, n, side) =>
+          let slots := Array.make n None in
+          let found := if matches n slots side t then instance law n slots else None in
+          match found with
+          | Some e => Some e
+          | None => first_instance rest t
+          end
+      end
+  end.
+
+(* The first closed subterm of <t>, outermost first, that <found> takes, with
+ * what it gives there.
+ *)
+Ltac2 rec search (found : constr -> 'a option) (t : constr) : 'a option :=
+  let here := if Constr.Unsafe.is_closed t then found t else None in
+  match here with
+  | Some x => Some x
+  | None =>
+      let result := Ref.ref None in
+      Constr.Unsafe.iter
+        (fun c =>
+          match Ref.get result with
+          | None => Ref.set result (search found c)
+          | Some _ => ()
+          end)
+        t;
+      Ref.get result
+  end.
+
+(* The domain [A] of a conversion [into : A -> B]. *)
+Ltac2 domain (into : constr) : constr option :=
+  match Constr.Unsafe.kind (Constr.type into) with
+  | Constr.Unsafe.Prod b _ => Some (Constr.Binder.type b)
+  | _ => None
+  end.
+
+Ltac2 is_conversion (f : constr) : bool :=
+  List.exist (fun c => match c with (into, _) => Constr.equal into f end) (conversions ()).
+
+(* The reduction that unfolds the conversion <c> and no other definition. *)
+Ltac2 unfolding (c : constant) : Std.red_flags :=
+  { Std.rStrength := Std.Norm; Std.rBeta := true; Std.rMatch := true; Std.rFix := true;
+    Std.rCofix := true; Std.rZeta := true; Std.rDelta := false; Std.rConst := [Std.ConstRef c] }.
+
+(* <t> when it is a conversion put to a constructor, with the term the
+ * conversion computes it to.
+ *)
+Ltac2 computed (t : constr) : (constr * constr) option :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App f args =>
+      if Int.equal (Array.length args) 1
+      then
+        if is_conversion f
+        then
+          let argument := Array.get args 0 in
+          let head :=
+            match Constr.Unsafe.kind argument with
+            | Constr.Unsafe.App g _ => g
+            | _ => argument
+            end in
+          match Constr.Unsafe.kind head with
+          | Constr.Unsafe.Constructor _ _ =>
+              match Constr.Unsafe.kind f with
+              | Constr.Unsafe.Constant c _ => Some (t, Std.eval_cbn (unfolding c) t)
+              | _ => None
+              end
+          | _ => None
+          end
+        else None
+      else None
+  | _ => None
+  end.
+
+Ltac2 rec replace (u : constr) (v : constr) (t : constr) : constr :=
+  if Constr.equal t u then v else Constr.Unsafe.map (replace u v) t.
+
+Ltac2 Type place := [ Goal | Premise (ident) ].
+
+Ltac2 statement (p : place) : constr :=
+  match p with
+  | Goal => Control.goal ()
+  | Premise h => Constr.type (Control.hyp h)
+  end.
+
+(* <p> rewritten with the equation <e> by the [leibniz] tactic. *)
+Ltac2 rewrite (p : place) (e : constr) :=
+  match p with
+  | Goal => LEIBNIZ.leibniz_named None preterm:($e) [] true
+  | Premise h => LEIBNIZ.leibniz_named None preterm:($e) [h] false
+  end.
+
+Ltac2 change (p : place) (s : constr) :=
+  match p with
+  | Goal => Std.change None (fun _ => s) Auxiliary.goal
+  | Premise h => Std.change None (fun _ => s) (Auxiliary.type_of h)
+  end.
+
+(* [into] pushed in <p> a step at a time, by a law first and through a
+ * constructor next; [true] once a step was taken. A law whose right side
+ * holds its own left side would never stop, so the steps are counted.
+ *)
+Ltac2 rec push (p : place) (steps : int) (moved : bool) : bool :=
+  if Int.equal steps 0
+  then Local.refuse [says "mutatis mutandis: the laws keep applying without end"]
+  else
+    let s := statement p in
+    match search (first_instance (of_kind true)) s with
+    | Some e => (rewrite p e; push p (Int.sub steps 1) true)
+    | None =>
+        match search computed s with
+        | Some (u, v) => (change p (replace u v s); push p (Int.sub steps 1) true)
+        | None => moved
+        end
+    end.
+
+(* <s> moved, with a proof of the moved statement from <s> and one back. *)
+Ltac2 rec moved (s : constr) : (constr * constr * constr) option :=
+  match Constr.Unsafe.kind s with
+  | Constr.Unsafe.App head args =>
+      if Constr.equal head constr:(Negation)
+      then
+        match moved (Array.get args 0) with
+        | Some (s', forth, back) =>
+            Some (constr:(Negation $s'),
+                  constr:(Negation.contraposition $back),
+                  constr:(Negation.contraposition $forth))
+        | None => None
+        end
+      else if Constr.equal head constr:(@Identity.T)
+      then
+        let a := Array.get args 0 in
+        let x := Array.get args 1 in
+        let y := Array.get args 2 in
+        match List.find_opt
+                (fun c =>
+                  match c with
+                  | (into, _) =>
+                      match domain into with
+                      | Some d => Constr.equal d a
+                      | None => false
+                      end
+                  end)
+                (conversions ()) with
+        | Some (into, injectivity) =>
+            let s' := constr:(Identity.T ($into $x) ($into $y)) in
+            Some (s',
+                  constr:(fun (e : $s) => Identity.congruence $into e),
+                  constr:(fun (e : $s') => $injectivity $x $y e))
+        | None => None
+        end
+      else
+        match first_instance (of_kind false) s with
+        | Some law =>
+            match Constr.Unsafe.kind (Constr.type law) with
+            | Constr.Unsafe.App _ sides =>
+                Some (Array.get sides 1,
+                      constr:(Biconditional.forward.elimination $law),
+                      constr:(Biconditional.backward.elimination $law))
+            | _ => None
+            end
+        | None => None
+        end
+  | _ => None
+  end.
+
+(* The statement of <p> moved, when it is an equation or a relation with a
+ * law; [true] when it was.
+ *)
+Ltac2 move_statement (p : place) : bool :=
+  match moved (statement p) with
+  | Some (s', forth, back) =>
+      match p with
+      | Goal => (Control.refine (fun () => open_constr:($back (_ : $s'))); true)
+      | Premise h =>
+          let proof := Control.hyp h in
+          (Auxiliary.replace_hypothesis h constr:($forth $proof); true)
+      end
+  | None => false
+  end.
+
+Ltac2 move (p : place) : bool :=
+  let relation := move_statement p in
+  let pushed := push p 1000 false in
+  if relation then true else pushed.
+
+Ltac2 check_hypothesis (h : ident) :=
+  match List.find_opt (fun x => match x with (y, _, _) => Ident.equal h y end)
+          (Control.hyps ()) with
+  | None =>
+      Local.refuse [says "mutatis mutandis: "; Message.of_ident h; says " is not in the context"]
+  | Some (_, Some _, _) =>
+      Local.refuse [says "mutatis mutandis: "; Message.of_ident h;
+                    says " is a local definition, which mutatis mutandis does not move"]
+  | Some (_, None, t) =>
+      if is_proposition t
+      then ()
+      else
+        Local.refuse [says "mutatis mutandis: "; Message.of_ident h; says " is not a proposition"]
+  end.
+
+Ltac2 mutatis_mutandis (hypotheses : ident list) (goal : bool) :=
+  Control.enter (fun () =>
+    List.iter
+      (fun h =>
+        check_hypothesis h;
+        if move (Premise h)
+        then ()
+        else
+          Local.refuse [says "mutatis mutandis: "; Message.of_ident h; says " has nothing to move"])
+      hypotheses;
+    if goal
+    then
+      if move Goal
+      then ()
+      else Local.refuse [says "mutatis mutandis: the goal has nothing to move"]
+    else ()).
+
+(* Every hypothesis that is a proposition and the goal; at least one must move. *)
+Ltac2 mutatis_mutandis_everywhere () :=
+  Control.enter (fun () =>
+    let changed :=
+      List.fold_left
+        (fun acc x =>
+          match x with
+          | (h, None, t) =>
+              if is_proposition t then (if move (Premise h) then true else acc) else acc
+          | (_, Some _, _) => acc
+          end)
+        false (Control.hyps ()) in
+    let goal_changed := if is_proposition (Control.goal ()) then move Goal else false in
+    if changed then ()
+    else if goal_changed then ()
+    else
+      Local.refuse
+        [says "mutatis mutandis: nothing moves, neither in the context nor in the goal"]).
+
+Ltac2 Notation "mutatis" "mutandis" "in" hypotheses(list1(context_name, ",")) :=
+  mutatis_mutandis (Local.context_idents "mutatis mutandis" hypotheses) false.
+
+Ltac2 Notation "mutatis" "mutandis" "in" "|-" "*" :=
+  mutatis_mutandis [] true.
+
+Ltac2 Notation "mutatis" "mutandis" "in" hypotheses(list1(context_name, ",")) "|-" "*" :=
+  mutatis_mutandis (Local.context_idents "mutatis mutandis" hypotheses) true.
+
+Ltac2 Notation "mutatis" "mutandis" "in" "*" :=
+  mutatis_mutandis_everywhere ().
