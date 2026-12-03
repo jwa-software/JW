@@ -964,13 +964,13 @@ Definition types_all_delivers_support_indicator_complementarity
 (* The support of the sum is the sum of the supports: [Support.test] is a
  * homomorphism, and [map.homomorphism] carries it through [sum].
  *)
-Definition types_all_delivers_map_annotated_map_homomorphism
+Definition types_all_delivers_map_sorted_annotated_map_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
     forall (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Bool.or false (Map.Annotated.map (Support.test Nat0.Zero) m)
-      = Support.test Nat0.Zero (Map.Annotated.sum Nat0.add Nat0.Zero m)
+      Map.Sorted.Annotated.sum Bool.or false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
+      = Support.test Nat0.Zero (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
-      Map.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
+      Map.Sorted.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
 
 Definition types_all_delivers_group
   : forall (x : Integer),
@@ -1535,8 +1535,8 @@ Definition types_all_delivers_numeral_fractional_comparable
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_map_annotated_coincident_equivalence
+Definition types_all_delivers_map_sorted_annotated_coincident_equivalence
   : forall (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.Coincident zero m1 m2 -> Map.Annotated.Coincident zero m2 m1
+      Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
   := fun (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) .
       Symmetric.symmetry m1 m2.

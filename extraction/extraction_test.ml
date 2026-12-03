@@ -266,17 +266,19 @@ let () =
       (Map.Sorted.Coq_convert.Coq_into.list cmp m)
   in
   check
-    "Map.Annotated.annotation"
-    (int_of_nat0 (Map.Annotated.annotation cmp (nat0 0) (nat0 2) counts) = 5
-     && int_of_nat0 (Map.Annotated.annotation cmp (nat0 0) (nat0 4) counts) = 0);
+    "Map.Sorted.Annotated.annotation"
+    (int_of_nat0 (Map.Sorted.Annotated.annotation cmp (nat0 0) (nat0 2) counts) = 5
+     && int_of_nat0 (Map.Sorted.Annotated.annotation cmp (nat0 0) (nat0 4) counts) = 0);
   let parity k = Nat0.modulo k (Nat.Successor Nat.One) in
-  let by_parity = Map.Annotated.pushforward cmp Nat0.add (nat0 0) cmp parity counts in
-  check "Map.Annotated.pushforward" (numbers by_parity = [ 0, 5; 1, 10 ]);
+  let by_parity =
+    Map.Sorted.Annotated.pushforward cmp Nat0.add (nat0 0) cmp parity counts
+  in
+  check "Map.Sorted.Annotated.pushforward" (numbers by_parity = [ 0, 5; 1, 10 ]);
   check
-    "Map.Annotated.sum"
-    (int_of_nat0 (Map.Annotated.sum cmp Nat0.add (nat0 0) by_parity) = 15);
+    "Map.Sorted.Annotated.sum"
+    (int_of_nat0 (Map.Sorted.Annotated.sum cmp Nat0.add (nat0 0) by_parity) = 15);
   let by_sum =
-    Map.Annotated.convolution
+    Map.Sorted.Annotated.convolution
       cmp
       cmp
       Nat0.add
@@ -288,27 +290,27 @@ let () =
       counts
   in
   check
-    "Map.Annotated.convolution"
+    "Map.Sorted.Annotated.convolution"
     (numbers by_sum = [ 2, 9; 3, 30; 4, 67; 5, 70; 6, 49 ]
-     && int_of_nat0 (Map.Annotated.sum cmp Nat0.add (nat0 0) by_sum) = 225);
+     && int_of_nat0 (Map.Sorted.Annotated.sum cmp Nat0.add (nat0 0) by_sum) = 225);
   let with_zero =
-    Map.Annotated.add
+    Map.Sorted.Annotated.add
       cmp
       Nat0.add
       (nat0 0)
       counts
-      (Map.Annotated.singleton cmp (nat0 4) (nat0 0))
+      (Map.Sorted.Annotated.singleton cmp (nat0 4) (nat0 0))
   in
   let tester = Ordered.equal_to cmp in
   check
-    "Map.Annotated.normalize"
+    "Map.Sorted.Annotated.normalize"
     (numbers with_zero = [ 1, 3; 2, 5; 3, 7; 4, 0 ]
-     && numbers (Map.Annotated.normalize cmp tester (nat0 0) with_zero)
+     && numbers (Map.Sorted.Annotated.normalize cmp tester (nat0 0) with_zero)
         = [ 1, 3; 2, 5; 3, 7 ]);
   check
-    "Map.Annotated.coincides"
-    (Map.Annotated.coincides cmp tester (nat0 0) counts with_zero
-     && not (Map.Annotated.coincides cmp tester (nat0 0) counts by_parity));
+    "Map.Sorted.Annotated.coincides"
+    (Map.Sorted.Annotated.coincides cmp tester (nat0 0) counts with_zero
+     && not (Map.Sorted.Annotated.coincides cmp tester (nat0 0) counts by_parity));
   let sum =
     U8.add
       (U8.Coq_convert.Coq_from.nat0 (nat0 200))
