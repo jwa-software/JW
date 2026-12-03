@@ -437,7 +437,7 @@ Abbreviation max := (Ordered.max compare).
 
 Module test. (* test *)
 
-Module bytes := bytes.
+Module bytes := bytes. (* test.bytes *)
 
 (* The digits [0] to [9], U+0030 to U+0039. *)
 (* test.digit *)
