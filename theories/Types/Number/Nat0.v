@@ -90,6 +90,15 @@ Definition increment := fun (n : Nat0) .
 Notation "++ n" := (increment n) (only parsing)
   : jw_nat0_scope.
 
+(* [n + 1] as a [Nat], which it always is. *)
+(* successor *)
+(* [Nat0 -> Nat] *)
+Definition successor := fun (n : Nat0) .
+  match n with
+  | 0   => Nat.One
+  | + p => Nat.Successor p
+  end.
+
 (* power *)
 (* [Nat0 -> Nat0 -> Nat0] *)
 Definition power := fun (m : Nat0) (n : Nat0) .
@@ -298,6 +307,44 @@ Notation "m %. n" := (modulo m n) (only parsing)
 
 Local Close Scope jw_product_scope.
 
+Module append. (* append *)
+
+(* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
+ * is [true].
+ *)
+(* append.bit *)
+(* [Bool -> Nat0 -> Nat0] *)
+Definition bit := fun (bit : Bool) (n : Nat0) .
+  match bit with
+  | true  => ++ (n + n)
+  | false => n + n
+  end.
+
+End append. (* append *)
+
+(* [n] with its lowest bit dropped. *)
+(* halve *)
+(* [Nat0 -> Nat0] *)
+Definition halve := fun (n : Nat0) . n /. (Nat.Successor Nat.One).
+
+Module shift. (* shift *)
+
+(* [n] with [k] 0s appended, [n * 2 ^ k]. *)
+(* shift.left *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition left := fun (n : Nat0) (k : Nat0) . n * (+ (Nat.Successor Nat.One)) ^ k.
+
+(* [n] with its [k] lowest bits dropped. *)
+(* shift.right *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition right := fun (n : Nat0) (k : Nat0) .
+  match k with
+  | 0    => n
+  | + k' => n /. (Nat.Successor Nat.One ^ k')%n
+  end.
+
+End shift. (* shift *)
+
 (* [d] divides [n] when some multiple of [d] is [n]. It is a partial order:
  * reflexive with [Positive Nat.One], transitive by multiplying the witnesses,
  * antisymmetric since [Nat.One] is the only unit.
@@ -409,6 +456,11 @@ Definition even := fun (n : Nat0) . divides (+ (Nat.Successor Nat.One)) n.
 (* [Nat0 -> Bool] *)
 Definition odd := fun (n : Nat0) . equal_to (n %. (Nat.Successor Nat.One)) (+ Nat.One).
 
+(* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
+(* test.bit *)
+(* [Nat0 -> Nat0 -> Bool] *)
+Definition bit := fun (n : Nat0) (i : Nat0) . test.odd (shift.right n i).
+
 (* [d + 2] is prime when none of [2] to [d + 1] divides it. *)
 (* test.prime *)
 (* [Nat0 -> Bool] *)
@@ -431,6 +483,97 @@ Definition composite := fun (n : Nat0) .
   end.
 
 End test. (* test *)
+
+Module and. (* and *)
+
+Module with'. (* and.with' *)
+
+(* Bit by bit from the lowest, one step for each unit of [bound]; the last
+ * step takes [m] to have no bit above its lowest, so the answer is right
+ * once [m] is at most [bound].
+ *)
+(* and.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Fixpoint fuel (bound : Nat) (m : Nat0) (n : Nat0) : Nat0 :=
+  match m with
+  | 0   => 0
+  | + _ =>
+      match bound with
+      | Nat.One => append.bit (test.bit m 0 && test.bit n 0)%bool 0
+      | Nat.Successor bound' =>
+          append.bit (test.bit m 0 && test.bit n 0)%bool (fuel bound' (halve m) (halve n))
+      end
+  end.
+
+End with'. (* and.with' *)
+
+End and. (* and *)
+
+(* [m] and [n] bit by bit, [m + 1] serving as the fuel. *)
+(* and *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
+
+Notation "m && n" := (and m n) (only parsing)
+  : jw_nat0_scope.
+
+Module or. (* or *)
+
+Module with'. (* or.with' *)
+
+(* As [and.with'.fuel], each bit the disjunction of the two. *)
+(* or.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Fixpoint fuel (bound : Nat) (m : Nat0) (n : Nat0) : Nat0 :=
+  match m with
+  | 0   => n
+  | + _ =>
+      match bound with
+      | Nat.One => append.bit (test.bit m 0 || test.bit n 0)%bool (halve n)
+      | Nat.Successor bound' =>
+          append.bit (test.bit m 0 || test.bit n 0)%bool (fuel bound' (halve m) (halve n))
+      end
+  end.
+
+End with'. (* or.with' *)
+
+End or. (* or *)
+
+(* or *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
+
+Notation "m || n" := (or m n) (only parsing)
+  : jw_nat0_scope.
+
+Module xor. (* xor *)
+
+Module with'. (* xor.with' *)
+
+(* As [and.with'.fuel], each bit the exclusive disjunction of the two. *)
+(* xor.with'.fuel *)
+(* [Nat -> Nat0 -> Nat0 -> Nat0] *)
+Fixpoint fuel (bound : Nat) (m : Nat0) (n : Nat0) : Nat0 :=
+  match m with
+  | 0   => n
+  | + _ =>
+      match bound with
+      | Nat.One => append.bit (test.bit m 0 ^^ test.bit n 0)%bool (halve n)
+      | Nat.Successor bound' =>
+          append.bit (test.bit m 0 ^^ test.bit n 0)%bool (fuel bound' (halve m) (halve n))
+      end
+  end.
+
+End with'. (* xor.with' *)
+
+End xor. (* xor *)
+
+(* xor *)
+(* [Nat0 -> Nat0 -> Nat0] *)
+Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
+
+Notation "m ^^ n" := (xor m n) (only parsing)
+  : jw_nat0_scope.
 
 (* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
  * before, so that [p] steps compute both where the recurrence written out
@@ -4961,6 +5104,1074 @@ End nat. (* narrowing.nat *)
 
 End narrowing. (* narrowing *)
 
+Module successor. (* successor *)
+
+(* successor.specification *)
+Theorem specification : forall (n : Nat0), (+ (successor n)) = n + (+ Nat.One).
+Proof.
+  intro n.
+  match &n with | | p end.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl successor in |- *.
+    simpl in |- *.
+    leibniz (Nat.addition.commutativity &p Nat.One) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End successor. (* successor *)
+
+Module halving. (* halving *)
+
+(* halving.retraction *)
+Theorem retraction
+  : forall (bit : Bool) (n : Nat0), halve (append.bit bit n) = n.
+Proof.
+  intros bit n.
+  lemma twice : &n * (+ (Nat.Successor Nat.One)) = &n + &n.
+  {
+    lemma facto : &n * ((+ Nat.One) + (+ Nat.One)) = &n + &n.
+    {
+      leibniz (multiplication.left.distributivity.over.addition &n (+ Nat.One) (+ Nat.One)),
+        (multiplication.right.identity &n) in |- *.
+      quod idem est.
+    }
+    ipso facto.
+  }
+  simpl halve in |- *.
+  match &bit with | true | false end.
+  -
+    lemma sum : &n * (+ (Nat.Successor Nat.One)) + (+ Nat.One) = append.bit true &n.
+    {
+      leibniz &twice, (addition.commutativity (&n + &n) (+ Nat.One)) in |- *.
+      simpl append.bit in |- *.
+      ipso (incrementation.specification (&n + &n)).
+    }
+    lemma below : (+ Nat.One) < + (Nat.Successor Nat.One).
+    {
+      simpl LessThan in |- *.
+      exists Nat.One.
+      simpl in |- *.
+      quod idem est.
+    }
+    match (division.uniqueness (append.bit true &n) (Nat.Successor Nat.One) &n (+ Nat.One)
+      (conjoin &sum, &below))
+    with | quotient _ end.
+    ipso &quotient.
+  -
+    lemma sum : &n * (+ (Nat.Successor Nat.One)) + 0 = append.bit false &n.
+    {
+      match (addition.identity (&n * (+ (Nat.Successor Nat.One)))) with | _ right end.
+      leibniz &right, &twice in |- *.
+      simpl append.bit in |- *.
+      quod idem est.
+    }
+    match (division.uniqueness (append.bit false &n) (Nat.Successor Nat.One) &n 0
+      (conjoin &sum, (addition.right.order.positivity 0 (Nat.Successor Nat.One))))
+    with | quotient _ end.
+    ipso &quotient.
+Qed.
+
+Module strict. (* halving.strict *)
+
+(* halving.strict.boundedness *)
+Theorem boundedness : forall (p : Nat), halve (+ p) < + p.
+Proof.
+  intro p.
+  let proof r := division.dividend.reconstruction (+ &p) (Nat.Successor Nat.One).
+  simpl halve in |- *.
+  match ((+ &p) /. (Nat.Successor Nat.One)) with | Zero | Positive q end |- e.
+  -
+    ipso (addition.right.order.positivity 0 &p).
+  -
+    lemma twice : (+ &q) * (+ (Nat.Successor Nat.One)) = (+ &q) + (+ &q).
+    {
+      lemma facto : (+ &q) * ((+ Nat.One) + (+ Nat.One)) = (+ &q) + (+ &q).
+      {
+        leibniz (multiplication.left.distributivity.over.addition (+ &q) (+ Nat.One) (+ Nat.One)),
+          (multiplication.right.identity (+ &q)) in |- *.
+        quod idem est.
+      }
+      ipso facto.
+    }
+    leibniz &twice in &r.
+    simpl LessThan in |- *.
+    match ((+ &p) %. (Nat.Successor Nat.One)) with | Zero | Positive s end |- f.
+    +
+      match (addition.identity ((+ &q) + (+ &q))) with | _ right end.
+      leibniz &right in &r.
+      exists &q.
+      ipso &r.
+    +
+      leibniz (addition.associativity (+ &q) (+ &q) (+ &s)) in &r.
+      exists (&q + &s)%n.
+      ipso &r.
+Qed.
+
+End strict. (* halving.strict *)
+
+End halving. (* halving *)
+
+(* The laws of [shift.left] and [shift.right]. *)
+Module shifting. (* shifting *)
+
+(* shifting.retraction *)
+Theorem retraction
+  : forall (n : Nat0) (k : Nat0), shift.right (shift.left n k) k = n.
+Proof.
+  intros n k.
+  match &k with | | k' end.
+  -
+    simpl shift.left, shift.right in |- *.
+    simpl in |- *.
+    ipso (multiplication.right.identity &n).
+  -
+    simpl shift.left, shift.right in |- *.
+    simpl power in |- *.
+    lemma sum
+      : &n * (+ (Nat.Successor Nat.One ^ &k')%n) + 0 = &n * (+ (Nat.Successor Nat.One ^ &k')%n).
+    {
+      match (addition.identity (&n * (+ (Nat.Successor Nat.One ^ &k')%n))) with | _ right end.
+      ipso &right.
+    }
+    match (division.uniqueness (&n * (+ (Nat.Successor Nat.One ^ &k')%n))
+      (Nat.Successor Nat.One ^ &k')%n &n 0
+      (conjoin &sum, (addition.right.order.positivity 0 (Nat.Successor Nat.One ^ &k')%n)))
+    with | quotient _ end.
+    ipso &quotient.
+Qed.
+
+Module left. (* shifting.left *)
+
+(* shifting.left.doubling *)
+Theorem doubling
+  : forall (n : Nat0), shift.left n (+ Nat.One) = (+ (Nat.Successor Nat.One)) * n.
+Proof.
+  intro n.
+  simpl shift.left in |- *.
+  simpl in |- *.
+  ipso (multiplication.commutativity &n (+ (Nat.Successor Nat.One))).
+Qed.
+
+(* shifting.left.successor *)
+Theorem successor
+  : forall (n : Nat0) (k : Nat),
+      shift.left n (+ (Nat.Successor k))
+      = shift.left ((+ (Nat.Successor Nat.One)) * n) (+ k).
+Proof.
+  intros n k.
+  lemma facto
+    : &n * ((+ (Nat.Successor Nat.One)) * (+ (Nat.Successor Nat.One ^ &k)%n))
+      = ((+ (Nat.Successor Nat.One)) * &n) * (+ (Nat.Successor Nat.One ^ &k)%n).
+  {
+    leibniz
+      <- (multiplication.associativity
+            &n (+ (Nat.Successor Nat.One)) (+ (Nat.Successor Nat.One ^ &k)%n)),
+      (multiplication.commutativity &n (+ (Nat.Successor Nat.One)))
+      in |- *.
+    quod idem est.
+  }
+  ipso facto.
+Qed.
+
+(* shifting.left.multiplication *)
+Theorem multiplication
+  : forall (n : Nat0) (k : Nat0), shift.left n k = n * shift.left (+ Nat.One) k.
+Proof.
+  intros n k.
+  simpl shift.left in |- *.
+  leibniz (multiplication.left.identity ((+ (Nat.Successor Nat.One)) ^ &k)) in |- *.
+  quod idem est.
+Qed.
+
+End left. (* shifting.left *)
+
+Module right. (* shifting.right *)
+
+(* shifting.right.successor *)
+Theorem successor
+  : forall (n : Nat0) (i : Nat0), shift.right n (++ i) = shift.right (halve n) i.
+Proof.
+  intros n i.
+  match &i with | | k end.
+  -
+    simpl shift.right, halve, increment in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl shift.right, halve, increment, Nat.increment in |- *.
+    leibniz (division.iteration &n (Nat.Successor Nat.One) (Nat.Successor Nat.One ^ &k)%n) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+(* shifting.right.quotient *)
+Theorem quotient
+  : forall (n : Nat0) (k : Nat), shift.right n (+ k) = n /. (Nat.Successor Nat.One ^ k)%n.
+Proof.
+  intros n k.
+  simpl shift.right in |- *.
+  quod idem est.
+Qed.
+
+End right. (* shifting.right *)
+
+End shifting. (* shifting *)
+
+Module bit. (* bit *)
+
+(* bit.absence *)
+Theorem absence
+  : forall (i : Nat0), test.bit 0 i = false.
+Proof.
+  intro i.
+  simpl test.bit, shift.right in |- *.
+  match &i with | | k end.
+  -
+    simpl test.odd, modulo, div, Ordered.equal_to, compare in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl test.odd, divide, modulo, div, Ordered.equal_to, compare in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+(* bit.parity *)
+Theorem parity
+  : forall (bit : Bool) (n : Nat0), test.bit (append.bit bit n) 0 = bit.
+Proof.
+  intros bit n.
+  lemma twice : &n * (+ (Nat.Successor Nat.One)) = &n + &n.
+  {
+    lemma facto : &n * ((+ Nat.One) + (+ Nat.One)) = &n + &n.
+    {
+      leibniz (multiplication.left.distributivity.over.addition &n (+ Nat.One) (+ Nat.One)),
+        (multiplication.right.identity &n) in |- *.
+      quod idem est.
+    }
+    ipso facto.
+  }
+  simpl test.bit, shift.right, test.odd in |- *.
+  match &bit with | true | false end.
+  -
+    lemma sum : &n * (+ (Nat.Successor Nat.One)) + (+ Nat.One) = append.bit true &n.
+    {
+      leibniz &twice, (addition.commutativity (&n + &n) (+ Nat.One)) in |- *.
+      simpl append.bit in |- *.
+      ipso (incrementation.specification (&n + &n)).
+    }
+    lemma below : (+ Nat.One) < + (Nat.Successor Nat.One).
+    {
+      simpl LessThan in |- *.
+      exists Nat.One.
+      simpl in |- *.
+      quod idem est.
+    }
+    match (division.uniqueness (append.bit true &n) (Nat.Successor Nat.One) &n (+ Nat.One)
+      (conjoin &sum, &below))
+    with | _ remainder end.
+    leibniz &remainder in |- *.
+    simpl Ordered.equal_to, compare in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    lemma sum : &n * (+ (Nat.Successor Nat.One)) + 0 = append.bit false &n.
+    {
+      match (addition.identity (&n * (+ (Nat.Successor Nat.One)))) with | _ right end.
+      leibniz &right, &twice in |- *.
+      simpl append.bit in |- *.
+      quod idem est.
+    }
+    match (division.uniqueness (append.bit false &n) (Nat.Successor Nat.One) &n 0
+      (conjoin &sum, (addition.right.order.positivity 0 (Nat.Successor Nat.One))))
+    with | _ remainder end.
+    leibniz &remainder in |- *.
+    simpl Ordered.equal_to, compare in |- *.
+    quod idem est.
+Qed.
+
+(* bit.successor *)
+Theorem successor
+  : forall (bit : Bool) (n : Nat0) (i : Nat0),
+      test.bit (append.bit bit n) (++ i) = test.bit n i.
+Proof.
+  intros bit n i.
+  simpl test.bit in |- *.
+  leibniz (shifting.right.successor (append.bit &bit &n) &i), (halving.retraction &bit &n) in |- *.
+  quod idem est.
+Qed.
+
+End bit. (* bit *)
+
+Module appending. (* appending *)
+
+(* appending.decomposition *)
+Lemma decomposition : forall (n : Nat0), append.bit (test.bit n 0) (halve n) = n.
+Proof.
+  intro n.
+  let proof r := division.dividend.reconstruction &n (Nat.Successor Nat.One).
+  let proof b := division.remainder.boundedness &n (Nat.Successor Nat.One).
+  lemma twice
+    : (&n /. (Nat.Successor Nat.One)) * (+ (Nat.Successor Nat.One))
+      = (&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One)).
+  {
+    lemma facto
+      : (&n /. (Nat.Successor Nat.One)) * ((+ Nat.One) + (+ Nat.One))
+        = (&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One)).
+    {
+      leibniz
+        (multiplication.left.distributivity.over.addition
+          (&n /. (Nat.Successor Nat.One)) (+ Nat.One) (+ Nat.One)),
+        (multiplication.right.identity (&n /. (Nat.Successor Nat.One)))
+        in |- *.
+      quod idem est.
+    }
+    ipso facto.
+  }
+  leibniz &twice in &r.
+  simpl test.bit, shift.right, test.odd, halve in |- *.
+  match (&n %. (Nat.Successor Nat.One)) with | Zero | Positive p end |- e.
+  -
+    simpl Ordered.equal_to, compare in |- *.
+    simpl append.bit in |- *.
+    match (addition.identity ((&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One))))
+    with | _ right end.
+    leibniz &right in &r.
+    ipso &r.
+  -
+    lemma one : &p = Nat.One.
+    {
+      let proof c := modus aequans (positive.order.embedding &p (Nat.Successor Nat.One)), &b.
+      simpl Nat.LessThan in &c.
+      match &c with | k f end.
+      match &p with | One | Successor p' end.
+      - quod idem est.
+      - simpl in &f.
+        let proof g := Nat.successor.injectivity &f.
+        match &p' with | One | Successor p'' end; simpl in &g; ex &g quodlibet.
+    }
+    leibniz &one in &r |- *.
+    simpl Ordered.equal_to, compare in |- *.
+    simpl in |- *.
+    leibniz
+      (incrementation.specification
+        ((&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One)))),
+      (addition.commutativity
+        (+ Nat.One) ((&n /. (Nat.Successor Nat.One)) + (&n /. (Nat.Successor Nat.One))))
+      in |- *.
+    ipso &r.
+Qed.
+
+(* Every number is [0] or a number with a bit appended, the halved number
+ * being the smaller.
+ *)
+(* appending.induction *)
+Theorem induction
+  : forall (P : Nat0 -> Prop),
+      P 0 ->
+      (forall (bit : Bool) (n : Nat0), P n -> P (append.bit bit n)) ->
+      forall (n : Nat0), P n.
+Proof.
+  intros P zero step n.
+  lemma descent : Induction.Step (<) &P.
+  {
+    intros x below.
+    match &x with | | p end.
+    - ipso &zero.
+    - let proof h
+        := &step (test.bit (+ &p) 0) (halve (+ &p))
+          (&below (halve (+ &p)) (halving.strict.boundedness &p)).
+      leibniz (appending.decomposition (+ &p)) in &h.
+      ipso &h.
+  }
+  ipso (Accessible.recursion &descent &n (order.strict.wellfoundedness &n)).
+Qed.
+
+(* [and], [or] and [xor] run on fuel, and any fuel that covers the first
+ * argument gives the same answer.
+ *)
+Module fuel. (* appending.fuel *)
+
+(* Fuel [One] covers only the number one among the positives. *)
+(* appending.fuel.exhaustion *)
+Lemma exhaustion : forall (p : Nat), + p <= + Nat.One -> p = Nat.One.
+Proof.
+  intros p h.
+  simpl LessThanOrEqualTo in &h.
+  match &h with | e | l end.
+  - ipso (positive.injectivity &e).
+  - simpl LessThan in &l.
+    match &l with | k e end.
+    simpl in &e.
+    let proof f := positive.injectivity &e.
+    match &p with | One | Successor p' end; simpl in &f; ex &f quodlibet.
+Qed.
+
+(* One step keeps the halved argument within the remaining fuel. *)
+(* appending.fuel.bound *)
+Lemma bound
+  : forall (p : Nat) (f : Nat), + p <= + (Nat.Successor f) -> halve (+ p) <= + f.
+Proof.
+  intros p f h.
+  let proof below := Closure.Reflexive.right.absorption (halving.strict.boundedness &p) &h.
+  lemma shifted : halve (+ &p) < (+ &f) + (+ Nat.One).
+  {
+    lemma facto : (+ &f) + (+ Nat.One) = + (Nat.Successor &f).
+    {
+      simpl in |- *.
+      leibniz (Nat.addition.commutativity &f Nat.One) in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    leibniz &facto in |- *.
+    ipso &below.
+  }
+  ipso (modus aequans (order.discreteness (halve (+ &p)) (+ &f)), &shifted).
+Qed.
+
+(* [halve] of one is zero. *)
+(* appending.fuel.halving *)
+Lemma halving : halve (+ Nat.One) = 0.
+Proof.
+  simpl halve, divide, div in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* appending.fuel.conjunction *)
+Lemma conjunction
+  : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
+      m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
+Proof.
+  intro f.
+  match &f with | One | Successor (f' by IH) end per Nat.induction.
+  -
+    intros g m n hf hg.
+    match &m with | | p end.
+    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + leibniz (appending.fuel.exhaustion &p &hf) in |- *.
+      match &g with | | g' end.
+      * quod idem est.
+      * simpl in |- *.
+        leibniz appending.fuel.halving in |- *.
+        match &g' with | | g'' end; simpl in |- *; quod idem est.
+  -
+    intros g m n hf hg.
+    match &m with | | p end.
+    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + match &g with | | g' end.
+      * leibniz (appending.fuel.exhaustion &p &hg) in |- *.
+        simpl in |- *.
+        leibniz appending.fuel.halving in |- *.
+        match &f' with | | f'' end; simpl in |- *; quod idem est.
+      * simpl in |- *.
+        leibniz
+          (&IH &g' (halve (+ &p)) (halve &n)
+            (appending.fuel.bound &p &f' &hf) (appending.fuel.bound &p &g' &hg))
+          in |- *.
+        quod idem est.
+Qed.
+
+(* appending.fuel.disjunction *)
+Lemma disjunction
+  : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
+      m <= + f -> m <= + g -> or.with'.fuel f m n = or.with'.fuel g m n.
+Proof.
+  intro f.
+  match &f with | One | Successor (f' by IH) end per Nat.induction.
+  -
+    intros g m n hf hg.
+    match &m with | | p end.
+    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + leibniz (appending.fuel.exhaustion &p &hf) in |- *.
+      match &g with | | g' end.
+      * quod idem est.
+      * simpl in |- *.
+        leibniz appending.fuel.halving in |- *.
+        match &g' with | | g'' end; simpl in |- *; quod idem est.
+  -
+    intros g m n hf hg.
+    match &m with | | p end.
+    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + match &g with | | g' end.
+      * leibniz (appending.fuel.exhaustion &p &hg) in |- *.
+        simpl in |- *.
+        leibniz appending.fuel.halving in |- *.
+        match &f' with | | f'' end; simpl in |- *; quod idem est.
+      * simpl in |- *.
+        leibniz
+          (&IH &g' (halve (+ &p)) (halve &n)
+            (appending.fuel.bound &p &f' &hf) (appending.fuel.bound &p &g' &hg))
+          in |- *.
+        quod idem est.
+Qed.
+
+(* appending.fuel.sejunction *)
+Lemma sejunction
+  : forall (f : Nat) (g : Nat) (m : Nat0) (n : Nat0),
+      m <= + f -> m <= + g -> xor.with'.fuel f m n = xor.with'.fuel g m n.
+Proof.
+  intro f.
+  match &f with | One | Successor (f' by IH) end per Nat.induction.
+  -
+    intros g m n hf hg.
+    match &m with | | p end.
+    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + leibniz (appending.fuel.exhaustion &p &hf) in |- *.
+      match &g with | | g' end.
+      * quod idem est.
+      * simpl in |- *.
+        leibniz appending.fuel.halving in |- *.
+        match &g' with | | g'' end; simpl in |- *; quod idem est.
+  -
+    intros g m n hf hg.
+    match &m with | | p end.
+    + match &g with | | g' end; simpl in |- *; quod idem est.
+    + match &g with | | g' end.
+      * leibniz (appending.fuel.exhaustion &p &hg) in |- *.
+        simpl in |- *.
+        leibniz appending.fuel.halving in |- *.
+        match &f' with | | f'' end; simpl in |- *; quod idem est.
+      * simpl in |- *.
+        leibniz
+          (&IH &g' (halve (+ &p)) (halve &n)
+            (appending.fuel.bound &p &f' &hf) (appending.fuel.bound &p &g' &hg))
+          in |- *.
+        quod idem est.
+Qed.
+
+(* The fuel [successor m] covers [m]. *)
+(* appending.fuel.sufficiency *)
+Lemma sufficiency : forall (m : Nat0), m <= + (successor m).
+Proof.
+  intro m.
+  leibniz (successor.specification &m), (addition.commutativity &m (+ Nat.One)) in |- *.
+  ipso (addition.right.order.extensivity (+ Nat.One) &m).
+Qed.
+
+(* A bit appended to [m] gives a number that still covers [m]. *)
+(* appending.fuel.extent *)
+Lemma extent : forall (bit : Bool) (m : Nat0), m <= append.bit bit m.
+Proof.
+  intros bit m.
+  match &bit with | true | false end.
+  - simpl append.bit in |- *.
+    leibniz
+      (incrementation.specification (&m + &m)),
+      <- (addition.associativity (+ Nat.One) &m &m)
+      in |- *.
+    ipso (addition.right.order.extensivity ((+ Nat.One) + &m) &m).
+  - simpl append.bit in |- *.
+    ipso (addition.right.order.extensivity &m &m).
+Qed.
+
+(* Only [false] appended to [0] gives [0]. *)
+(* appending.fuel.zero *)
+Lemma zero
+  : forall (bit : Bool) (m : Nat0), append.bit bit m = 0 -> bit = false /\ m = 0.
+Proof.
+  intros bit m e.
+  match &bit with | true | false end.
+  - simpl append.bit in &e.
+    leibniz
+      (incrementation.specification (&m + &m)),
+      (addition.commutativity (+ Nat.One) (&m + &m))
+      in &e.
+    ex (addition.right.identity.absence (&m + &m) Nat.One &e) quodlibet.
+  - simpl append.bit in &e.
+    match (addition.conicality &m &m &e) with | z _ end.
+    ipso (conjoin (Identity.reflexivity false), &z).
+Qed.
+
+End fuel. (* appending.fuel *)
+
+Module distributivity. (* appending.distributivity *)
+
+Module over. (* appending.distributivity.over *)
+
+(* appending.distributivity.over.conjunction *)
+Theorem conjunction
+  : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
+      append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+Proof.
+  intros b c m n.
+  simpl and in |- *.
+  match (append.bit &b &m) with | Zero | Positive p end |- e.
+  -
+    match (appending.fuel.zero &b &m &e) with | first second end.
+    leibniz &first, &second in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    lemma step
+      : and.with'.fuel (successor (+ &p)) (+ &p) (append.bit &c &n)
+        = append.bit (test.bit (+ &p) 0 && test.bit (append.bit &c &n) 0)%bool
+            (and.with'.fuel &p (halve (+ &p)) (halve (append.bit &c &n))).
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma reach : &m <= + &p.
+    {
+      leibniz <- &e in |- *.
+      ipso (appending.fuel.extent &b &m).
+    }
+    leibniz &step, <- &e in |- *.
+    leibniz
+      (bit.parity &b &m), (bit.parity &c &n),
+      (halving.retraction &b &m), (halving.retraction &c &n),
+      (appending.fuel.conjunction (successor &m) &p &m &n (appending.fuel.sufficiency &m) &reach)
+      in |- *.
+    quod idem est.
+Qed.
+
+(* appending.distributivity.over.disjunction *)
+Theorem disjunction
+  : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
+      append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
+Proof.
+  intros b c m n.
+  simpl or in |- *.
+  match (append.bit &b &m) with | Zero | Positive p end |- e.
+  -
+    match (appending.fuel.zero &b &m &e) with | first second end.
+    leibniz &first, &second in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    lemma step
+      : or.with'.fuel (successor (+ &p)) (+ &p) (append.bit &c &n)
+        = append.bit (test.bit (+ &p) 0 || test.bit (append.bit &c &n) 0)%bool
+            (or.with'.fuel &p (halve (+ &p)) (halve (append.bit &c &n))).
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma reach : &m <= + &p.
+    {
+      leibniz <- &e in |- *.
+      ipso (appending.fuel.extent &b &m).
+    }
+    leibniz &step, <- &e in |- *.
+    leibniz
+      (bit.parity &b &m), (bit.parity &c &n),
+      (halving.retraction &b &m), (halving.retraction &c &n),
+      (appending.fuel.disjunction (successor &m) &p &m &n (appending.fuel.sufficiency &m) &reach)
+      in |- *.
+    quod idem est.
+Qed.
+
+(* appending.distributivity.over.sejunction *)
+Theorem sejunction
+  : forall (b : Bool) (c : Bool) (m : Nat0) (n : Nat0),
+      append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
+Proof.
+  intros b c m n.
+  simpl xor in |- *.
+  match (append.bit &b &m) with | Zero | Positive p end |- e.
+  -
+    match (appending.fuel.zero &b &m &e) with | first second end.
+    leibniz &first, &second in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    lemma step
+      : xor.with'.fuel (successor (+ &p)) (+ &p) (append.bit &c &n)
+        = append.bit (test.bit (+ &p) 0 ^^ test.bit (append.bit &c &n) 0)%bool
+            (xor.with'.fuel &p (halve (+ &p)) (halve (append.bit &c &n))).
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma reach : &m <= + &p.
+    {
+      leibniz <- &e in |- *.
+      ipso (appending.fuel.extent &b &m).
+    }
+    leibniz &step, <- &e in |- *.
+    leibniz
+      (bit.parity &b &m), (bit.parity &c &n),
+      (halving.retraction &b &m), (halving.retraction &c &n),
+      (appending.fuel.sejunction (successor &m) &p &m &n (appending.fuel.sufficiency &m) &reach)
+      in |- *.
+    quod idem est.
+Qed.
+
+End over. (* appending.distributivity.over *)
+
+End distributivity. (* appending.distributivity *)
+
+End appending. (* appending *)
+
+Module conjunction. (* conjunction *)
+
+(* conjunction.annihilation *)
+Theorem annihilation
+  : forall (n : Nat0), (0 && n = 0) /\ (n && 0 = 0).
+Proof.
+  intro n.
+  divide et impera.
+  -
+    simpl and in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    match &n with | | b n' by IH end per appending.induction.
+    +
+      simpl and in |- *.
+      simpl in |- *.
+      quod idem est.
+    +
+      lemma zero : append.bit false 0 = 0.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz <- &zero in |- *.
+      leibniz <- (appending.distributivity.over.conjunction &b false &n' 0) in |- *.
+      leibniz &IH, (Bool.conjunction.commutativity &b false) in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+(* conjunction.commutativity *)
+Theorem commutativity
+  : forall (m : Nat0) (n : Nat0), m && n = n && m.
+Proof.
+  intro m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intro n.
+    let proof a := conjunction.annihilation &n.
+    match &a with | l r end.
+    leibniz &l, &r in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      let proof a := conjunction.annihilation (append.bit &b &m').
+      match &a with | l r end.
+      leibniz &r, &l in |- *.
+      quod idem est.
+    +
+      leibniz <- (appending.distributivity.over.conjunction &b &c &m' &n'),
+              <- (appending.distributivity.over.conjunction &c &b &n' &m') in |- *.
+      leibniz (&IH &n'), (Bool.conjunction.commutativity &b &c) in |- *.
+      quod idem est.
+Qed.
+
+(* conjunction.associativity *)
+Theorem associativity
+  : forall (m : Nat0) (n : Nat0) (o : Nat0),
+      (m && n) && o = m && (n && o).
+Proof.
+  intro m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intros n o.
+    simpl and in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    intros n o.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      let proof a := conjunction.annihilation (append.bit &b &m').
+      let proof a' := conjunction.annihilation &o.
+      match &a with | l r end.
+      match &a' with | l' r' end.
+      leibniz &r, &l', &r in |- *.
+      quod idem est.
+    +
+      match &o with | | d o' by _ end per appending.induction.
+      *
+        let proof a := conjunction.annihilation (append.bit &b &m' && append.bit &c &n').
+        let proof a' := conjunction.annihilation (append.bit &c &n').
+        let proof a'' := conjunction.annihilation (append.bit &b &m').
+        match &a with | l r end.
+        match &a' with | l' r' end.
+        match &a'' with | l'' r'' end.
+        leibniz &r, &r', &r'' in |- *.
+        quod idem est.
+      *
+        leibniz <- (appending.distributivity.over.conjunction &b &c &m' &n'),
+                <- (appending.distributivity.over.conjunction (&b && &c)%bool &d (&m' && &n') &o'),
+                <- (appending.distributivity.over.conjunction &c &d &n' &o'),
+                <- (appending.distributivity.over.conjunction &b (&c && &d)%bool &m' (&n' && &o'))
+          in |- *.
+        leibniz (&IH &n' &o'), (Bool.conjunction.associativity &b &c &d) in |- *.
+        quod idem est.
+Qed.
+
+(* conjunction.idempotence *)
+Theorem idempotence
+  : forall (n : Nat0), n && n = n.
+Proof.
+  intro n.
+  match &n with | | b n' by IH end per appending.induction.
+  -
+    simpl and in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    leibniz <- (appending.distributivity.over.conjunction &b &b &n' &n') in |- *.
+    leibniz &IH in |- *.
+    match &b with | | end; simpl in |- *; quod idem est.
+Qed.
+
+End conjunction. (* conjunction *)
+
+Module disjunction. (* disjunction *)
+
+(* disjunction.identity *)
+Theorem identity
+  : forall (n : Nat0), (0 || n = n) /\ (n || 0 = n).
+Proof.
+  intro n.
+  divide et impera.
+  -
+    simpl or in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    match &n with | | b n' by IH end per appending.induction.
+    +
+      simpl or in |- *.
+      simpl in |- *.
+      quod idem est.
+    +
+      lemma zero : append.bit false 0 = 0.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz <- &zero in |- *.
+      leibniz <- (appending.distributivity.over.disjunction &b false &n' 0) in |- *.
+      leibniz &IH, (Bool.disjunction.commutativity &b false) in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+(* disjunction.commutativity *)
+Theorem commutativity
+  : forall (m : Nat0) (n : Nat0), m || n = n || m.
+Proof.
+  intro m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intro n.
+    let proof i := disjunction.identity &n.
+    match &i with | l r end.
+    leibniz &l, &r in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      let proof i := disjunction.identity (append.bit &b &m').
+      match &i with | l r end.
+      leibniz &r, &l in |- *.
+      quod idem est.
+    +
+      leibniz <- (appending.distributivity.over.disjunction &b &c &m' &n'),
+              <- (appending.distributivity.over.disjunction &c &b &n' &m') in |- *.
+      leibniz (&IH &n'), (Bool.disjunction.commutativity &b &c) in |- *.
+      quod idem est.
+Qed.
+
+(* disjunction.associativity *)
+Theorem associativity
+  : forall (m : Nat0) (n : Nat0) (o : Nat0),
+      (m || n) || o = m || (n || o).
+Proof.
+  intro m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intros n o.
+    simpl or in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    intros n o.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      let proof i := disjunction.identity (append.bit &b &m').
+      let proof i' := disjunction.identity &o.
+      match &i with | l r end.
+      match &i' with | l' r' end.
+      leibniz &r, &l' in |- *.
+      quod idem est.
+    +
+      match &o with | | d o' by _ end per appending.induction.
+      *
+        let proof i := disjunction.identity (append.bit &b &m' || append.bit &c &n').
+        let proof i' := disjunction.identity (append.bit &c &n').
+        match &i with | l r end.
+        match &i' with | l' r' end.
+        leibniz &r, &r' in |- *.
+        quod idem est.
+      *
+        leibniz <- (appending.distributivity.over.disjunction &b &c &m' &n'),
+                <- (appending.distributivity.over.disjunction (&b || &c)%bool &d (&m' || &n') &o'),
+                <- (appending.distributivity.over.disjunction &c &d &n' &o'),
+                <- (appending.distributivity.over.disjunction &b (&c || &d)%bool &m' (&n' || &o'))
+          in |- *.
+        leibniz (&IH &n' &o'), (Bool.disjunction.associativity &b &c &d) in |- *.
+        quod idem est.
+Qed.
+
+(* disjunction.idempotence *)
+Theorem idempotence
+  : forall (n : Nat0), n || n = n.
+Proof.
+  intro n.
+  match &n with | | b n' by IH end per appending.induction.
+  -
+    simpl or in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    leibniz <- (appending.distributivity.over.disjunction &b &b &n' &n') in |- *.
+    leibniz &IH in |- *.
+    match &b with | | end; simpl in |- *; quod idem est.
+Qed.
+
+End disjunction. (* disjunction *)
+
+Module sejunction. (* sejunction *)
+
+(* sejunction.identity *)
+Theorem identity
+  : forall (n : Nat0), (0 ^^ n = n) /\ (n ^^ 0 = n).
+Proof.
+  intro n.
+  divide et impera.
+  -
+    simpl xor in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    match &n with | | b n' by IH end per appending.induction.
+    +
+      simpl xor in |- *.
+      simpl in |- *.
+      quod idem est.
+    +
+      lemma zero : append.bit false 0 = 0.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz <- &zero in |- *.
+      leibniz <- (appending.distributivity.over.sejunction &b false &n' 0) in |- *.
+      leibniz &IH, (Bool.sejunction.commutativity &b false) in |- *.
+      simpl in |- *.
+      quod idem est.
+Qed.
+
+(* sejunction.commutativity *)
+Theorem commutativity
+  : forall (m : Nat0) (n : Nat0), m ^^ n = n ^^ m.
+Proof.
+  intro m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intro n.
+    let proof i := sejunction.identity &n.
+    match &i with | l r end.
+    leibniz &l, &r in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      let proof i := sejunction.identity (append.bit &b &m').
+      match &i with | l r end.
+      leibniz &r, &l in |- *.
+      quod idem est.
+    +
+      leibniz <- (appending.distributivity.over.sejunction &b &c &m' &n'),
+              <- (appending.distributivity.over.sejunction &c &b &n' &m') in |- *.
+      leibniz (&IH &n'), (Bool.sejunction.commutativity &b &c) in |- *.
+      quod idem est.
+Qed.
+
+(* sejunction.associativity *)
+Theorem associativity
+  : forall (m : Nat0) (n : Nat0) (o : Nat0),
+      (m ^^ n) ^^ o = m ^^ (n ^^ o).
+Proof.
+  intro m.
+  match &m with | | b m' by IH end per appending.induction.
+  -
+    intros n o.
+    simpl xor in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    intros n o.
+    match &n with | | c n' by _ end per appending.induction.
+    +
+      let proof i := sejunction.identity (append.bit &b &m').
+      let proof i' := sejunction.identity &o.
+      match &i with | l r end.
+      match &i' with | l' r' end.
+      leibniz &r, &l' in |- *.
+      quod idem est.
+    +
+      match &o with | | d o' by _ end per appending.induction.
+      *
+        let proof i := sejunction.identity (append.bit &b &m' ^^ append.bit &c &n').
+        let proof i' := sejunction.identity (append.bit &c &n').
+        match &i with | l r end.
+        match &i' with | l' r' end.
+        leibniz &r, &r' in |- *.
+        quod idem est.
+      *
+        leibniz <- (appending.distributivity.over.sejunction &b &c &m' &n'),
+                <- (appending.distributivity.over.sejunction (&b ^^ &c)%bool &d (&m' ^^ &n') &o'),
+                <- (appending.distributivity.over.sejunction &c &d &n' &o'),
+                <- (appending.distributivity.over.sejunction &b (&c ^^ &d)%bool &m' (&n' ^^ &o'))
+          in |- *.
+        leibniz (&IH &n' &o'), (Bool.sejunction.associativity &b &c &d) in |- *.
+        quod idem est.
+Qed.
+
+(* sejunction.irreflexivity *)
+Theorem irreflexivity
+  : forall (n : Nat0), n ^^ n = 0.
+Proof.
+  intro n.
+  match &n with | | b n' by IH end per appending.induction.
+  -
+    simpl xor in |- *.
+    simpl in |- *.
+    quod idem est.
+  -
+    leibniz <- (appending.distributivity.over.sejunction &b &b &n' &n') in |- *.
+    leibniz &IH, (Bool.sejunction.irreflexivity &b) in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+(* [Group.inverse] for [^^], whose inverse is the identity: both of its sides
+ * are [irreflexivity], as in [Bool.sejunction.inverse].
+ *)
+(* sejunction.inverse *)
+Theorem inverse
+  : forall (n : Nat0), (n ^^ n = 0) /\ (n ^^ n = 0).
+Proof.
+  intros n.
+  divide et impera; ipso (sejunction.irreflexivity &n).
+Qed.
+
+End sejunction. (* sejunction *)
+
 Module Fast. (* Nat0.Fast *)
 
 Import Nat.Fast.Bits.
@@ -6022,6 +7233,31 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
+Module reflexive. (* Fast.conversion.reflexive *)
+
+(* Fast.conversion.reflexive.order *)
+Theorem order
+  : forall (m : Fast) (n : Fast),
+      LessThanOrEqualTo m n
+      <-> Nat0.LessThanOrEqualTo (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  intros m n.
+  simpl LessThanOrEqualTo, Nat0.LessThanOrEqualTo in |- *.
+  divide et impera.
+  -
+    intro h.
+    match &h with | e | l end.
+    + ipso (disjoin (congru convert.into.nat0, &e), _).
+    + ipso (disjoin _, (modus aequans (conversion.order &m &n), &l)).
+  -
+    intro h.
+    match &h with | e | l end.
+    + ipso (disjoin (conversion.injectivity &e), _).
+    + ipso (disjoin _, (modus aequans (conversion.order &m &n), &l)).
+Qed.
+
+End reflexive. (* Fast.conversion.reflexive *)
+
 (* Fast.conversion.appending *)
 Theorem appending
   : forall (bit : Bool) (n : Fast),
@@ -6854,6 +8090,280 @@ Proof.
     }
     simpl gcd in |- *.
     ipso (conversion.gcd.sufficiency &q &a (+ &q) &enough).
+Qed.
+
+(* Fast.conversion.conjunction *)
+Theorem conjunction
+  : forall (m : Fast) (n : Fast),
+      convert.into.nat0 (m && n) = Nat0.and (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  lemma appended
+    : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
+        append.bit (b && c)%bool (m && n) = append.bit b m && append.bit c n.
+  {
+    intros b c m n.
+    match &m with | | p end; match &n with | | q end; match &b with | | end;
+      match &c with | | end; simpl in |- *; quod idem est.
+  }
+  lemma converted
+    : forall (b : Bool) (n : Fast),
+        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
+  {
+    intros b n.
+    ipso (conversion.appending &b &n).
+  }
+  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
+  {
+    simpl in |- *.
+    quod idem est.
+  }
+  intro m.
+  match &m with | | b m' by IH end per Nat0.Fast.induction.
+  -
+    intro n.
+    lemma zero : 0 && &n = 0.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    match (Nat0.conjunction.annihilation (convert.into.nat0 &n)) with | left _ end.
+    leibniz &zero, &nothing, &left in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per Nat0.Fast.induction.
+    +
+      lemma zero : append.bit &b &m' && 0 = 0.
+      {
+        match (append.bit &b &m') with | | p end; simpl in |- *; quod idem est.
+      }
+      match (Nat0.conjunction.annihilation (convert.into.nat0 (append.bit &b &m')))
+      with | _ right end.
+      leibniz &zero, &nothing, &right in |- *.
+      quod idem est.
+    +
+      leibniz <- (&appended &b &c &m' &n'), (&converted (&b && &c)%bool (&m' && &n')), (&IH &n'),
+              (&converted &b &m'), (&converted &c &n'),
+              <- (Nat0.appending.distributivity.over.conjunction
+                    &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
+        in |- *.
+      quod idem est.
+Qed.
+
+(* Fast.conversion.disjunction *)
+Theorem disjunction
+  : forall (m : Fast) (n : Fast),
+      convert.into.nat0 (m || n) = Nat0.or (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  lemma appended
+    : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
+        append.bit (b || c)%bool (m || n) = append.bit b m || append.bit c n.
+  {
+    intros b c m n.
+    match &m with | | p end; match &n with | | q end; match &b with | | end;
+      match &c with | | end; simpl in |- *; quod idem est.
+  }
+  lemma converted
+    : forall (b : Bool) (n : Fast),
+        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
+  {
+    intros b n.
+    ipso (conversion.appending &b &n).
+  }
+  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
+  {
+    simpl in |- *.
+    quod idem est.
+  }
+  intro m.
+  match &m with | | b m' by IH end per Nat0.Fast.induction.
+  -
+    intro n.
+    lemma zero : 0 || &n = &n.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    match (Nat0.disjunction.identity (convert.into.nat0 &n)) with | left _ end.
+    leibniz &zero, &nothing, &left in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per Nat0.Fast.induction.
+    +
+      lemma zero : append.bit &b &m' || 0 = append.bit &b &m'.
+      {
+        match (append.bit &b &m') with | | p end; simpl in |- *; quod idem est.
+      }
+      match (Nat0.disjunction.identity (convert.into.nat0 (append.bit &b &m'))) with | _ right end.
+      leibniz &zero, &nothing, &right in |- *.
+      quod idem est.
+    +
+      leibniz <- (&appended &b &c &m' &n'), (&converted (&b || &c)%bool (&m' || &n')), (&IH &n'),
+              (&converted &b &m'), (&converted &c &n'),
+              <- (Nat0.appending.distributivity.over.disjunction
+                    &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
+        in |- *.
+      quod idem est.
+Qed.
+
+(* Fast.conversion.sejunction *)
+Theorem sejunction
+  : forall (m : Fast) (n : Fast),
+      convert.into.nat0 (m ^^ n) = Nat0.xor (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  lemma appended
+    : forall (b : Bool) (c : Bool) (m : Fast) (n : Fast),
+        append.bit (b ^^ c)%bool (m ^^ n) = append.bit b m ^^ append.bit c n.
+  {
+    intros b c m n.
+    match &m with | | p end; match &n with | | q end; match &b with | | end;
+      match &c with | | end; simpl in |- *; quod idem est.
+  }
+  lemma converted
+    : forall (b : Bool) (n : Fast),
+        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
+  {
+    intros b n.
+    ipso (conversion.appending &b &n).
+  }
+  lemma nothing : convert.into.nat0 0 = Nat0.Zero.
+  {
+    simpl in |- *.
+    quod idem est.
+  }
+  intro m.
+  match &m with | | b m' by IH end per Nat0.Fast.induction.
+  -
+    intro n.
+    lemma zero : 0 ^^ &n = &n.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    match (Nat0.sejunction.identity (convert.into.nat0 &n)) with | left _ end.
+    leibniz &zero, &nothing, &left in |- *.
+    quod idem est.
+  -
+    intro n.
+    match &n with | | c n' by _ end per Nat0.Fast.induction.
+    +
+      lemma zero : append.bit &b &m' ^^ 0 = append.bit &b &m'.
+      {
+        match (append.bit &b &m') with | | p end; simpl in |- *; quod idem est.
+      }
+      match (Nat0.sejunction.identity (convert.into.nat0 (append.bit &b &m'))) with | _ right end.
+      leibniz &zero, &nothing, &right in |- *.
+      quod idem est.
+    +
+      leibniz <- (&appended &b &c &m' &n'), (&converted (&b ^^ &c)%bool (&m' ^^ &n')), (&IH &n'),
+              (&converted &b &m'), (&converted &c &n'),
+              <- (Nat0.appending.distributivity.over.sejunction
+                    &b &c (convert.into.nat0 &m') (convert.into.nat0 &n'))
+        in |- *.
+      quod idem est.
+Qed.
+
+(* Fast.conversion.bit *)
+Theorem bit
+  : forall (n : Fast) (i : Nat0), test.bit n i = Nat0.test.bit (convert.into.nat0 n) i.
+Proof.
+  lemma absent : forall (i : Nat0), test.bit 0 i = false.
+  {
+    intro i.
+    simpl test.bit, shift.right in |- *.
+    match &i with | | k end.
+    -
+      quod idem est.
+    -
+      match &k with | | k' by IH end per Nat.induction.
+      +
+        simpl in |- *.
+        quod idem est.
+      +
+        simpl in |- *.
+        ipso &IH.
+  }
+  lemma lowest : forall (b : Bool) (n : Fast), test.bit (append.bit b n) Nat0.Zero = b.
+  {
+    intros b n.
+    simpl test.bit, shift.right in |- *.
+    match &n with | | p end; match &b with | | end; simpl in |- *; quod idem est.
+  }
+  lemma higher
+    : forall (b : Bool) (n : Fast) (i : Nat0),
+        test.bit (append.bit b n) (Nat0.increment i) = test.bit n i.
+  {
+    intros b n i.
+    lemma shifted : shift.right (append.bit &b &n) (Nat0.increment &i) = shift.right &n &i.
+    {
+      lemma halved : halve (append.bit &b &n) = &n.
+      {
+        match &n with | | p end; match &b with | | end; simpl in |- *; quod idem est.
+      }
+      lemma facto
+        : shift.right (append.bit &b &n) (Nat0.increment &i)
+          = shift.right (halve (append.bit &b &n)) &i.
+      {
+        match &i with | | k end; simpl in |- *; quod idem est.
+      }
+      leibniz &halved in &facto.
+      ipso facto.
+    }
+    simpl test.bit in |- *.
+    leibniz &shifted in |- *.
+    quod idem est.
+  }
+  lemma converted
+    : forall (b : Bool) (n : Fast),
+        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
+  {
+    intros b n.
+    ipso (conversion.appending &b &n).
+  }
+  intro n.
+  match &n with | | b n' by IH end per Nat0.Fast.induction.
+  -
+    intro i.
+    simpl convert.into.nat0 in |- *.
+    leibniz (&absent &i), (Nat0.bit.absence &i) in |- *.
+    quod idem est.
+  -
+    intro i.
+    leibniz (&converted &b &n') in |- *.
+    match &i with | | k end.
+    +
+      leibniz (&lowest &b &n'), (Nat0.bit.parity &b (convert.into.nat0 &n')) in |- *.
+      quod idem est.
+    +
+      match &k with | One | Successor k' end.
+      *
+        lemma raised : Nat0.Positive Nat.One = Nat0.increment Nat0.Zero.
+        {
+          simpl in |- *.
+          quod idem est.
+        }
+        leibniz &raised in |- *.
+        leibniz
+          (&higher &b &n' Nat0.Zero),
+          (Nat0.bit.successor &b (convert.into.nat0 &n') Nat0.Zero),
+          (&IH Nat0.Zero)
+          in |- *.
+        quod idem est.
+      *
+        lemma raised
+          : Nat0.Positive (Nat.Successor &k') = Nat0.increment (Nat0.Positive &k').
+        {
+          simpl Nat0.increment, Nat.increment in |- *.
+          quod idem est.
+        }
+        leibniz &raised in |- *.
+        leibniz
+          (&higher &b &n' (Nat0.Positive &k')),
+          (Nat0.bit.successor &b (convert.into.nat0 &n') (Nat0.Positive &k')),
+          (&IH (Nat0.Positive &k'))
+          in |- *.
+        quod idem est.
 Qed.
 
 End conversion. (* Fast.conversion *)
@@ -9334,3 +10844,50 @@ Instance Nat0_Fast_xor_abelian_group
   : Group.Abelian Nat0.Fast.xor Nat0.Fast.Zero (fun (n : Nat0.Fast) . n) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
    ; Group.Abelian.commutative := Nat0_Fast_xor_commutative |}.
+
+(* The conversion and the laws [mutatis mutandis] moves a statement about
+ * [Nat0.Fast] into [Nat0] with. The laws of [append.bit], [halve] and the
+ * shifts state their right side by what the [Nat0] operation computes, so
+ * they are read at the statement that names the operation.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+  fun () =>
+    (constr:(@Nat0.Fast.convert.into.nat0), constr:(@Nat0.Fast.conversion.injectivity))
+    :: known ().
+
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:(@Nat0.Fast.conversion.successor)
+    :: constr:(@Nat0.Fast.conversion.addition)
+    :: constr:(@Nat0.Fast.conversion.multiplication)
+    :: constr:(@Nat0.Fast.conversion.exponentiation)
+    :: constr:(@Nat0.Fast.conversion.comparison)
+    :: constr:(@Nat0.Fast.conversion.subtraction)
+    :: constr:(@Nat0.Fast.conversion.subtraction.saturating)
+    :: constr:(@Nat0.Fast.conversion.division)
+    :: constr:(@Nat0.Fast.conversion.modulo)
+    :: constr:(@Nat0.Fast.conversion.gcd)
+    :: constr:(@Nat0.Fast.conversion.conjunction)
+    :: constr:(@Nat0.Fast.conversion.disjunction)
+    :: constr:(@Nat0.Fast.conversion.sejunction)
+    :: constr:(@Nat0.Fast.conversion.bit)
+    :: constr:((@Nat0.Fast.conversion.appending
+                : forall (bit : Bool) (n : Nat0.Fast),
+                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.append.bit bit n)
+                    = Nat0.append.bit bit (Nat0.Fast.convert.into.nat0 n)))
+    :: constr:((@Nat0.Fast.conversion.halving
+                : forall (n : Nat0.Fast),
+                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve n)
+                    = Nat0.halve (Nat0.Fast.convert.into.nat0 n)))
+    :: constr:((@Nat0.Fast.conversion.left.shifting
+                : forall (n : Nat0.Fast) (k : Nat0),
+                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
+                    = Nat0.shift.left (Nat0.Fast.convert.into.nat0 n) k))
+    :: constr:((@Nat0.Fast.conversion.right.shifting
+                : forall (n : Nat0.Fast) (k : Nat),
+                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.right n (Nat0.Positive k))
+                    = Nat0.shift.right (Nat0.Fast.convert.into.nat0 n) (Nat0.Positive k)))
+    :: constr:(@Nat0.Fast.conversion.order)
+    :: constr:(@Nat0.Fast.conversion.reflexive.order)
+    :: constr:(@Nat0.Fast.conversion.divisibility)
+    :: known ().

@@ -75,6 +75,9 @@ Notation "m + n" := (add m n) (only parsing)
 Notation "m * n" := (mul m n) (only parsing)
   : jw_nat_scope.
 
+(* square *)
+(* [Nat -> Nat] *)
+Definition square := fun (n : Nat) . n * n.
 
 (* increment *)
 (* [Nat -> Nat] *)
@@ -190,6 +193,17 @@ Definition digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
   | None,   _      => d
   | Some m, None   => Some (m * base)
   | Some m, Some k => Some (m * base + k)
+  end.
+
+(* [n] with [bit] written after its lowest bit: [2n], or [2n + 1] when [bit]
+ * is [true].
+ *)
+(* append.bit *)
+(* [Bool -> Nat -> Nat] *)
+Definition bit := fun (bit : Bool) (n : Nat) .
+  match bit with
+  | true  => S (n + n)
+  | false => n + n
   end.
 
 End append. (* append *)
@@ -2419,6 +2433,24 @@ Proof.
     quod idem est.
 Qed.
 
+(* Fast.conversion.squaring *)
+Theorem squaring
+  : forall (b : Fast), convert.into.nat (square b) = Nat.square (convert.into.nat b).
+Proof.
+  intro b.
+  simpl square, Nat.square in |- *.
+  ipso (conversion.multiplication &b &b).
+Qed.
+
+(* Fast.conversion.appending *)
+Theorem appending
+  : forall (bit : Bool) (b : Fast),
+      convert.into.nat (append.bit bit b) = Nat.append.bit bit (convert.into.nat b).
+Proof.
+  intros bit b.
+  match &bit with | true | false end; simpl in |- *; quod idem est.
+Qed.
+
 (* Fast.conversion.exponentiation *)
 Theorem exponentiation
   : forall (a : Fast) (n : Fast), convert.into.nat (a ^ n) = (convert.into.nat a ^ convert.into.nat n)%n.
@@ -2911,6 +2943,30 @@ Proof.
     }
     ipso (conversion.injectivity &f).
 Qed.
+
+Module reflexive. (* Fast.conversion.reflexive *)
+
+(* Fast.conversion.reflexive.order *)
+Theorem order
+  : forall (a : Fast) (b : Fast),
+      LessThanOrEqualTo a b <-> Nat.LessThanOrEqualTo (convert.into.nat a) (convert.into.nat b).
+Proof.
+  intros a b.
+  simpl LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
+  divide et impera.
+  -
+    intro h.
+    match &h with | e | l end.
+    + ipso (disjoin (congru convert.into.nat, &e), _).
+    + ipso (disjoin _, (modus aequans (conversion.order &a &b), &l)).
+  -
+    intro h.
+    match &h with | e | l end.
+    + ipso (disjoin (conversion.injectivity &e), _).
+    + ipso (disjoin _, (modus aequans (conversion.order &a &b), &l)).
+Qed.
+
+End reflexive. (* Fast.conversion.reflexive *)
 
 End conversion. (* Fast.conversion *)
 
@@ -3422,3 +3478,26 @@ Instance Nat_Fast_min_commutative
 Instance Nat_Fast_max_commutative
   : Commutative Nat.Fast.max :=
   {| Commutative.commutativity := Ordered.maximum.commutativity |}.
+
+(* The conversion and the laws [mutatis mutandis] moves a statement about
+ * [Nat.Fast] into [Nat] with.
+ *)
+#[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
+  fun () =>
+    (constr:(@Nat.Fast.convert.into.nat), constr:(@Nat.Fast.conversion.injectivity))
+    :: known ().
+
+#[global] Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
+  fun () =>
+    constr:(@Nat.Fast.conversion.successor)
+    :: constr:(@Nat.Fast.conversion.addition)
+    :: constr:(@Nat.Fast.conversion.multiplication)
+    :: constr:(@Nat.Fast.conversion.squaring)
+    :: constr:(@Nat.Fast.conversion.appending)
+    :: constr:(@Nat.Fast.conversion.exponentiation)
+    :: constr:(@Nat.Fast.conversion.comparison)
+    :: constr:(@Nat.Fast.conversion.subtraction)
+    :: constr:(@Nat.Fast.conversion.subtraction.saturating)
+    :: constr:(@Nat.Fast.conversion.order)
+    :: constr:(@Nat.Fast.conversion.reflexive.order)
+    :: known ().

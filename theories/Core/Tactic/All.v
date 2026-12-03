@@ -3,7 +3,8 @@
  *)
 
 (* The tactics that apply the laws of [Core]: the rules of inference by name,
- * the laws of [=] as terms, and witnesses.
+ * the laws of [=] as terms, witnesses, and the move of a statement along a
+ * conversion.
  *)
 
 (* [Require Export], not a plain [Require]: a tactic notation reaches a file
@@ -14,6 +15,7 @@ From JW Require Export Core.Tactic.DE_MORGAN.
 From JW Require Export Core.Tactic.DNI.
 From JW Require Export Core.Tactic.EXISTS.
 From JW Require Export Core.Tactic.Join.All.
+From JW Require Export Core.Tactic.MUTATIS_MUTANDIS.
 From JW Require Export Core.Tactic.Modus.All.
 From JW Require Export Core.Tactic.REFL.
 From JW Require Export Core.Tactic.SYMM.
