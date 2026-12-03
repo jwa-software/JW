@@ -10,19 +10,30 @@ From JW Require Export Relation.Total.
 From JW Require Export Relation.Transitive.
 From JW Require Export Relation.Trichotomous.
 
-(* The four orders are read under [Order]: [Order.Partial R] is a partial
- * order, [Order.Total.Strict R] a strict total order. Inside [Module Order]
- * the name [Total] is [Order.Total], so the property of totality is written
- * [Relation.Total.Total].
+(* The orders are read under [Order]: [Order.Pre R] is a preorder,
+ * [Order.Partial R] a partial order, [Order.Total.Strict R] a strict total
+ * order. Inside [Module Order] the name [Total] is [Order.Total], so the
+ * property of totality is written [Relation.Total.Total].
  *)
 Module Order. (* Order *)
+
+Module Pre. (* Order.Pre *)
+
+Class T {A : Type} (R : A -> A -> Prop) : Prop :=
+  { reflexivity  :: Reflexive  R
+  ; transitivity :: Transitive R }.
+
+Abbreviation Pre := T.
+
+End Pre. (* Order.Pre *)
+
+Abbreviation Pre := Pre.T.
 
 Module Partial. (* Order.Partial *)
 
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
-  { reflexivity  :: Reflexive     R
-  ; antisymmetry :: Antisymmetric R
-  ; transitivity :: Transitive    R }.
+  { pre          :: Order.Pre     R
+  ; antisymmetry :: Antisymmetric R }.
 
 Abbreviation Partial := T.
 
@@ -83,9 +94,10 @@ Abbreviation Total := Total.T.
 
 End Order. (* Order *)
 
-#[export] Existing Instance Order.Partial.reflexivity.
+#[export] Existing Instance Order.Pre.reflexivity.
+#[export] Existing Instance Order.Pre.transitivity.
+#[export] Existing Instance Order.Partial.pre.
 #[export] Existing Instance Order.Partial.antisymmetry.
-#[export] Existing Instance Order.Partial.transitivity.
 #[export] Existing Instance Order.Partial.Strict.irreflexivity.
 #[export] Existing Instance Order.Partial.Strict.transitivity.
 #[export] Existing Instance Order.Total.partial.

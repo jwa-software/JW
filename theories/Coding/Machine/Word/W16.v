@@ -30,21 +30,25 @@ Inductive T : Type :=
 
 Abbreviation W16 := T.
 
+Module byte. (* byte *)
+
 (* The most significant byte. *)
-(* high_byte *)
+(* byte.one *)
 (* [W16 -> Byte] *)
-Definition high_byte := fun (x : W16) .
+Definition one := fun (x : W16) .
   match x with
   | Word.W16.introduction h _ => h
   end.
 
 (* The least significant byte. *)
-(* low_byte *)
+(* byte.zero *)
 (* [W16 -> Byte] *)
-Definition low_byte := fun (x : W16) .
+Definition zero := fun (x : W16) .
   match x with
   | Word.W16.introduction _ l => l
   end.
+
+End byte. (* byte *)
 
 (* Zero *)
 (* [W16] *)
@@ -53,7 +57,7 @@ Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 (* flip *)
 (* [W16 -> W16] *)
 Definition flip := fun (x : W16) .
-  Word.W16.introduction (Byte.flip (high_byte x)) (Byte.flip (low_byte x)).
+  Word.W16.introduction (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
 
 Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
@@ -63,7 +67,7 @@ Notation "~. x" := (flip x) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.and (high_byte x) (high_byte y)) (Byte.and (low_byte x) (low_byte y)).
+    (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
 
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w16_scope.
@@ -72,7 +76,7 @@ Notation "x &. y" := (and x y) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.or (high_byte x) (high_byte y)) (Byte.or (low_byte x) (low_byte y)).
+    (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
 
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w16_scope.
@@ -81,7 +85,7 @@ Notation "x |. y" := (or x y) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.xor (high_byte x) (high_byte y)) (Byte.xor (low_byte x) (low_byte y)).
+    (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w16_scope.
@@ -224,13 +228,15 @@ Definition right := fun (x : W16) (k : Nat0) .
 
 End shift. (* shift *)
 
+Module append. (* append *)
+
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past four significant digits is refused.
  *)
-(* append_digit *)
+(* append.digit *)
 (* [Option W16 -> Bit -> Bit -> Bit -> Bit -> Option W16] *)
-Definition append_digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
       (Word.W16.introduction
@@ -243,6 +249,8 @@ Definition append_digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit)
   | _ => None
   end.
 
+End append. (* append *)
+
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
@@ -254,8 +262,8 @@ Module into. (* convert.into *)
 (* [Endian -> W16 -> List Byte] *)
 Definition bytes := fun (e : Endian) (x : W16) .
   match e with
-  | Endian.Little => List.Cons (low_byte x) (List.Cons (high_byte x) List.Nil)
-  | Endian.Big    => List.Cons (high_byte x) (List.Cons (low_byte x) List.Nil)
+  | Endian.Little => List.Cons (byte.zero x) (List.Cons (byte.one x) List.Nil)
+  | Endian.Big    => List.Cons (byte.one x) (List.Cons (byte.zero x) List.Nil)
   end.
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
@@ -267,10 +275,10 @@ Definition numeral := fun (x : W16) .
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       Literal.Unsigned.HEX
-        (Byte.hex_digit x15 x14 x13 x12
-          (Byte.hex_digit x11 x10 x9 x8
-            (Byte.hex_digit x7 x6 x5 x4
-              (Byte.hex_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))))
+        (Byte.digit.hex x15 x14 x13 x12
+          (Byte.digit.hex x11 x10 x9 x8
+            (Byte.digit.hex x7 x6 x5 x4
+              (Byte.digit.hex x3 x2 x1 x0 Literal.HEX.Unsigned.End))))
   end.
 
 End into. (* convert.into *)
@@ -297,37 +305,37 @@ Fixpoint hex (x : Option W16) (h : Literal.HEX.Unsigned) : Option W16 :=
   | Literal.HEX.Unsigned.End         =>
       x
   | Literal.HEX.Unsigned.Zero h'     =>
-      hex (append_digit x 0 0 0 0) h'
+      hex (append.digit x 0 0 0 0) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hex (append_digit x 0 0 0 1) h'
+      hex (append.digit x 0 0 0 1) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hex (append_digit x 0 0 1 0) h'
+      hex (append.digit x 0 0 1 0) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hex (append_digit x 0 0 1 1) h'
+      hex (append.digit x 0 0 1 1) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hex (append_digit x 0 1 0 0) h'
+      hex (append.digit x 0 1 0 0) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hex (append_digit x 0 1 0 1) h'
+      hex (append.digit x 0 1 0 1) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hex (append_digit x 0 1 1 0) h'
+      hex (append.digit x 0 1 1 0) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hex (append_digit x 0 1 1 1) h'
+      hex (append.digit x 0 1 1 1) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hex (append_digit x 1 0 0 0) h'
+      hex (append.digit x 1 0 0 0) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hex (append_digit x 1 0 0 1) h'
+      hex (append.digit x 1 0 0 1) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hex (append_digit x 1 0 1 0) h'
+      hex (append.digit x 1 0 1 0) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hex (append_digit x 1 0 1 1) h'
+      hex (append.digit x 1 0 1 1) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hex (append_digit x 1 1 0 0) h'
+      hex (append.digit x 1 1 0 0) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hex (append_digit x 1 1 0 1) h'
+      hex (append.digit x 1 1 0 1) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hex (append_digit x 1 1 1 0) h'
+      hex (append.digit x 1 1 1 0) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hex (append_digit x 1 1 1 1) h'
+      hex (append.digit x 1 1 1 1) h'
   end.
 
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
@@ -514,9 +522,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-End bytes. (* Width.conversion.bytes *)
-
-(* Width.conversion.zero *)
+(* Width.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
@@ -526,7 +532,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.flipping *)
+(* Width.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
@@ -536,11 +542,11 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.conjunction *)
+(* Width.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip_with Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x1 x0 end.
@@ -548,11 +554,11 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.disjunction *)
+(* Width.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip_with Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x1 x0 end.
@@ -560,11 +566,11 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.sejunction *)
+(* Width.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip_with Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x1 x0 end.
@@ -572,7 +578,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.equality *)
+(* Width.conversion.bytes.equality *)
 Theorem equality
   : forall (x : T) (y : T),
       equal_to x y
@@ -582,6 +588,8 @@ Proof.
   intros x y.
   ipso (Identity.reflexivity (equal_to &x &y)).
 Qed.
+
+End bytes. (* Width.conversion.bytes *)
 
 End conversion. (* Width.conversion *)
 

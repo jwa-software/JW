@@ -44,7 +44,7 @@ Definition make := fun (n : Integer) (d : Nat) .
   in
   let numerator   := (n /. g)%z
   in
-  let denominator := Nat0.divide.nat.safe d g (Nat0.gcd.nat.right.divisibility n' d)
+  let denominator := Nat0.divide.nat.exact d g (Nat0.gcd.nat.right.divisibility n' d)
   in
   Rational.introduction numerator denominator (Integer.division.exhaustiveness n d).
 
@@ -268,9 +268,9 @@ Proof.
 Qed.
 
 
-Module make. (* make *)
+Module making. (* making *)
 
-(* make.retraction *)
+(* making.retraction *)
 Theorem retraction
   : forall (x : Rational), make (numerator x) (denominator x) = x.
 Proof.
@@ -319,13 +319,13 @@ Proof.
   {
     simpl make        in |- *.
     simpl denominator in |- *.
-    let proof c := Nat0.divide.nat.safe.congruence
+    let proof c := Nat0.divide.nat.exact.congruence
                   d (Nat0.gcd.nat (Integer.abs n) d)
                   (Nat0.gcd.nat.right.divisibility (Integer.abs n) d)
                   d Nat.One
                   (Nat0.divisibility.bottom d)
                   same.
-    let proof s := Nat0.divide.nat.safe.specification
+    let proof s := Nat0.divide.nat.exact.specification
                   d Nat.One
                   (Nat0.divisibility.bottom d).
     leibniz undivided in s.
@@ -335,7 +335,7 @@ Proof.
   ipso (extensionality _ _ &top &bottom).
 Qed.
 
-(* make.invariance *)
+(* making.invariance *)
 Theorem invariance
   : forall (n : Integer) (d : Nat) (k : Nat),
       make (k * n)%z (k * d)%n = make n d.
@@ -371,7 +371,7 @@ Proof.
             n (Nat0.gcd.nat (Integer.abs n) d) k).
   }
 
-  lemma bottom : Nat0.divide.nat.safe
+  lemma bottom : Nat0.divide.nat.exact
                 (k * d)%n
                 (Nat0.gcd.nat
                   (Integer.abs (k * n)%z)
@@ -379,7 +379,7 @@ Proof.
                 (Nat0.gcd.nat.right.divisibility
                   (Integer.abs (k * n)%z)
                   (k * d)%n)
-          = Nat0.divide.nat.safe
+          = Nat0.divide.nat.exact
                 d
                 (Nat0.gcd.nat (Integer.abs n) d)
                 (Nat0.gcd.nat.right.divisibility (Integer.abs n) d).
@@ -400,7 +400,7 @@ Proof.
         := &inv.
       ipso inv.
     }
-    ipso (Nat0.divide.nat.safe.congruence _ _ _ _ _ _ &quotients).
+    ipso (Nat0.divide.nat.exact.congruence _ _ _ _ _ _ &quotients).
   }
 
   ipso (extensionality
@@ -409,7 +409,7 @@ Proof.
           &top &bottom).
 Qed.
 
-(* make.proportionality *)
+(* making.proportionality *)
 Theorem proportionality
   : forall (a : Integer) (b : Nat),
       (numerator (make a b) * b)%z
@@ -419,13 +419,13 @@ Proof.
   simpl make in |- *.
   simpl numerator, denominator in |- *.
 
-  lemma bottom : (Nat0.divide.nat.safe
+  lemma bottom : (Nat0.divide.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
                 (Nat0.gcd.nat.right.divisibility (Integer.abs a) b)
               * Nat0.gcd.nat (Integer.abs a) b)%n
           = b.
   {
-    let proof s := Nat0.divide.nat.safe.specification
+    let proof s := Nat0.divide.nat.exact.specification
                   b (Nat0.gcd.nat (Integer.abs a) b)
                   (Nat0.gcd.nat.right.divisibility
                     (Integer.abs a) b).
@@ -440,7 +440,7 @@ Proof.
   }
 
   lemma lifted : Integer.Positive b
-          = (Nat0.divide.nat.safe
+          = (Nat0.divide.nat.exact
                     b (Nat0.gcd.nat (Integer.abs a) b)
                     (Nat0.gcd.nat.right.divisibility
                       (Integer.abs a) b) * Nat0.gcd.nat (Integer.abs a) b)%z.
@@ -463,7 +463,7 @@ Proof.
 
   leibniz lifted in |- *.
   leibniz (Integer.multiplication.commutativity
-            (Nat0.divide.nat.safe
+            (Nat0.divide.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
                 (Nat0.gcd.nat.right.divisibility (Integer.abs a) b))
             (Nat0.gcd.nat (Integer.abs a) b))
@@ -472,7 +472,7 @@ Proof.
                 (Integer.multiplication.associativity
                   (a /. Nat0.gcd.nat (Integer.abs a) b)%z
                   (Nat0.gcd.nat (Integer.abs a) b)
-                  (Nat0.divide.nat.safe
+                  (Nat0.divide.nat.exact
                       b (Nat0.gcd.nat (Integer.abs a) b)
                       (Nat0.gcd.nat.right.divisibility
                         (Integer.abs a) b))).
@@ -481,7 +481,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* make.characterisation *)
+(* making.characterisation *)
 Theorem characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       make a b = make c d
@@ -502,8 +502,8 @@ Proof.
     quod idem est.
   }
 
-  let proof P1 := make.proportionality a b.
-  let proof P2 := make.proportionality c d.
+  let proof P1 := making.proportionality a b.
+  let proof P2 := making.proportionality c d.
 
   (* The third field is the irreducibility of each pair, handed over by the
    * case analysis rather than proved after it.
@@ -677,7 +677,7 @@ Proof.
             &hp &hq).
 Qed.
 
-(* make.annihilation *)
+(* making.annihilation *)
 Theorem annihilation
   : forall (b : Nat), make Integer.Zero b = Zero.
 Proof.
@@ -685,7 +685,7 @@ Proof.
 
   lemma unit : make Integer.Zero Nat.One = Zero.
   {
-    let proof r := make.retraction Zero.
+    let proof r := making.retraction Zero.
     let proof r : make Integer.Zero Nat.One = Zero := &r.
     ipso r.
   }
@@ -698,14 +698,14 @@ Proof.
     quod idem est.
   }
 
-  let proof criterion := make.characterisation Integer.Zero b Integer.Zero Nat.One.
+  let proof criterion := making.characterisation Integer.Zero b Integer.Zero Nat.One.
   modus aequans criterion, cross |- joined.
   ipso (trans joined, unit).
 Qed.
 
-Module addition. (* make.addition *)
+Module addition. (* making.addition *)
 
-(* make.addition.homomorphism *)
+(* making.addition.homomorphism *)
 Theorem homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       (make a b) + (make c d)
@@ -715,8 +715,8 @@ Proof.
   intros a b c d.
   simpl add in |- *.
 
-  let proof P1 := make.proportionality a b.
-  let proof P2 := make.proportionality c d.
+  let proof P1 := making.proportionality a b.
+  let proof P2 := making.proportionality c d.
 
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
@@ -768,7 +768,7 @@ Proof.
     ipso facto.
   }
 
-  let proof criterion := make.characterisation
+  let proof criterion := making.characterisation
                 (p * s' + r * q')%z
                 (q * s)%n
                 (a * d' + c * b')%z
@@ -777,11 +777,11 @@ Proof.
   ipso joined.
 Qed.
 
-End addition. (* make.addition *)
+End addition. (* making.addition *)
 
-Module multiplication. (* make.multiplication *)
+Module multiplication. (* making.multiplication *)
 
-(* make.multiplication.homomorphism *)
+(* making.multiplication.homomorphism *)
 Theorem homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
     (make a b) * (make c d) = make (a * c)%z (b * d)%n.
@@ -789,8 +789,8 @@ Proof.
   intros a b c d.
   simpl mul in |- *.
 
-  let proof P1 := make.proportionality a b.
-  let proof P2 := make.proportionality c d.
+  let proof P1 := making.proportionality a b.
+  let proof P2 := making.proportionality c d.
 
   match (make a b) with | p q I1 end |- E1.
   match (make c d) with | r s I2 end |- E2.
@@ -815,18 +815,18 @@ Proof.
     ipso facto.
   }
 
-  let proof criterion := make.characterisation
+  let proof criterion := making.characterisation
                 (p * r)%z (q * s)%n
                 (a * c)%z (b * d)%n.
   modus aequans criterion, cross |- joined.
   ipso joined.
 Qed.
 
-End multiplication. (* make.multiplication *)
+End multiplication. (* making.multiplication *)
 
-Module negation. (* make.negation *)
+Module negation. (* making.negation *)
 
-(* make.negation.homomorphism *)
+(* making.negation.homomorphism *)
 Theorem homomorphism
   : forall (a : Integer) (b : Nat),
       negate (make a b) = make (Integer.negate a) b.
@@ -834,7 +834,7 @@ Proof.
   intros a b.
   simpl negate in |- *.
 
-  let proof P1 := make.proportionality a b.
+  let proof P1 := making.proportionality a b.
 
   match (make a b) with | p q I1 end |- E1.
   simpl numerator, denominator in P1.
@@ -849,27 +849,27 @@ Proof.
     quod idem est.
   }
 
-  let proof criterion := make.characterisation
+  let proof criterion := making.characterisation
                 (Integer.negate p) q (Integer.negate a) b.
   modus aequans criterion, cross |- joined.
   ipso joined.
 Qed.
 
-End negation. (* make.negation *)
+End negation. (* making.negation *)
 
-Module order. (* make.order *)
+Module order. (* making.order *)
 
-Module strict. (* make.order.strict *)
+Module strict. (* making.order.strict *)
 
-(* make.order.strict.characterisation *)
+(* making.order.strict.characterisation *)
 Theorem characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       LessThan (make a b) (make c d)
       <-> Integer.LessThan (a * d)%z (c * b)%z.
 Proof.
   intros a b c d.
-  let proof P1 := make.proportionality a b.
-  let proof P2 := make.proportionality c d.
+  let proof P1 := making.proportionality a b.
+  let proof P2 := making.proportionality c d.
   simpl ( _ < _ ) in |- *.
   let p := numerator   (make &a &b) in *.
   let q := denominator (make &a &b) in *.
@@ -964,11 +964,11 @@ Proof.
     ipso facto.
 Qed.
 
-End strict. (* make.order.strict *)
+End strict. (* making.order.strict *)
 
-End order. (* make.order *)
+End order. (* making.order *)
 
-End make. (* make *)
+End making. (* making *)
 
 Theorem characterisation
   : forall (x : Rational) (y : Rational),
@@ -977,11 +977,11 @@ Theorem characterisation
         = (numerator y * denominator x)%z.
 Proof.
   intros x y.
-  let proof c := make.characterisation
+  let proof c := making.characterisation
                 (numerator x) (denominator x)
                 (numerator y) (denominator y).
-  leibniz (make.retraction x) in c.
-  leibniz (make.retraction y) in c.
+  leibniz (making.retraction x) in c.
+  leibniz (making.retraction y) in c.
   ipso c.
 Qed.
 
@@ -999,13 +999,13 @@ Proof.
             = (make a b) + ((make c d) + (make e f)).
   {
     intros a b c d e f.
-    leibniz (make.addition.homomorphism a b c d) in |- *.
-    leibniz (make.addition.homomorphism c d e f) in |- *.
-    leibniz (make.addition.homomorphism
+    leibniz (making.addition.homomorphism a b c d) in |- *.
+    leibniz (making.addition.homomorphism c d e f) in |- *.
+    leibniz (making.addition.homomorphism
               (a * d + c * b)%z
               (b * d)%n
               e f) in |- *.
-    leibniz (make.addition.homomorphism
+    leibniz (making.addition.homomorphism
               a b
               (c * f + e * d)%z
               (d * f)%n) in |- *.
@@ -1051,9 +1051,9 @@ Proof.
                 (numerator x) (denominator x)
                 (numerator y) (denominator y)
                 (numerator z) (denominator z).
-  leibniz (make.retraction x) in g.
-  leibniz (make.retraction y) in g.
-  leibniz (make.retraction z) in g.
+  leibniz (making.retraction x) in g.
+  leibniz (making.retraction y) in g.
+  leibniz (making.retraction z) in g.
   ipso g.
 Qed.
 
@@ -1087,7 +1087,7 @@ Proof.
     leibniz (Integer.addition.left.identity
               (numerator x * Nat.One)%z) in |- *.
     leibniz (Integer.multiplication.right.identity (numerator x)) in |- *.
-    ipso (make.retraction x).
+    ipso (making.retraction x).
   }
   ipso facto.
 Qed.
@@ -1100,15 +1100,15 @@ Proof.
   lemma general : forall (a : Integer) (b : Nat), (negate (make a b)) + (make a b) = Zero.
   {
     intros a b.
-    leibniz (make.negation.homomorphism a b) in |- *.
-    leibniz (make.addition.homomorphism (Integer.negate a) b a b) in |- *.
+    leibniz (making.negation.homomorphism a b) in |- *.
+    leibniz (making.addition.homomorphism (Integer.negate a) b a b) in |- *.
     leibniz (Integer.multiplication.left.negation (a) b) in |- *.
     leibniz (Integer.addition.left.inverse (a * b)%z) in |- *.
-    ipso (make.annihilation (b * b)%n).
+    ipso (making.annihilation (b * b)%n).
   }
 
   let proof g := general (numerator x) (denominator x).
-  leibniz (make.retraction x) in g.
+  leibniz (making.retraction x) in g.
   ipso g.
 Qed.
 
@@ -1153,7 +1153,7 @@ Proof.
     leibniz (Integer.addition.right.identity (numerator x)) in |- *.
     match (Nat.multiplication.identity (denominator x)) with | _ unit end.
     leibniz unit in |- *.
-    ipso (make.retraction x).
+    ipso (making.retraction x).
   }
   ipso facto.
 Qed.
@@ -1167,17 +1167,17 @@ Proof.
               add (make a b) (negate (make a b)) = Zero.
   {
     intros a b.
-    leibniz (make.negation.homomorphism a b) in |- *.
-    leibniz (make.addition.homomorphism a b (Integer.negate a) b) in |- *.
+    leibniz (making.negation.homomorphism a b) in |- *.
+    leibniz (making.addition.homomorphism a b (Integer.negate a) b) in |- *.
     leibniz (Integer.multiplication.left.negation
               a b) in |- *.
     leibniz (Integer.addition.right.inverse
               (a * b)%z) in |- *.
-    ipso (make.annihilation (b * b)%n).
+    ipso (making.annihilation (b * b)%n).
   }
 
   let proof g := general (numerator x) (denominator x).
-  leibniz (make.retraction x) in g.
+  leibniz (making.retraction x) in g.
   ipso g.
 Qed.
 
@@ -1267,13 +1267,13 @@ Proof.
   match &x with | a b hx end.
   match &y with | c d hy end.
   simpl ( _ < _ ), numerator, denominator in &h.
-  let proof rz := make.retraction (Rational.introduction &e &f &hz).
-  let proof rx := make.retraction (Rational.introduction &a &b &hx).
-  let proof ry := make.retraction (Rational.introduction &c &d &hy).
+  let proof rz := making.retraction (Rational.introduction &e &f &hz).
+  let proof rx := making.retraction (Rational.introduction &a &b &hx).
+  let proof ry := making.retraction (Rational.introduction &c &d &hy).
   simpl numerator, denominator in &rz, &rx, &ry.
   leibniz <- &rz, <- &rx, <- &ry in |- *.
-  leibniz (make.addition.homomorphism &e &f &a &b),
-          (make.addition.homomorphism &e &f &c &d) in |- *.
+  leibniz (making.addition.homomorphism &e &f &a &b),
+          (making.addition.homomorphism &e &f &c &d) in |- *.
 
   lemma lower
     : ((&e * b + &a * f) * (&f * &d)%n)%z
@@ -1330,7 +1330,7 @@ Proof.
     ipso &shifted.
   }
 
-  modus aequans (make.order.strict.characterisation _ _ _ _), &cross |- facto.
+  modus aequans (making.order.strict.characterisation _ _ _ _), &cross |- facto.
   ipso facto.
 Qed.
 
@@ -1408,11 +1408,11 @@ Proof.
             = (make a b) * ((make c d) * (make e f)).
   {
     intros a b c d e f.
-    leibniz (make.multiplication.homomorphism a b c d) in |- *.
-    leibniz (make.multiplication.homomorphism c d e f) in |- *.
-    leibniz (make.multiplication.homomorphism
+    leibniz (making.multiplication.homomorphism a b c d) in |- *.
+    leibniz (making.multiplication.homomorphism c d e f) in |- *.
+    leibniz (making.multiplication.homomorphism
               (a * c)%z (b * d)%n e f) in |- *.
-    leibniz (make.multiplication.homomorphism
+    leibniz (making.multiplication.homomorphism
               a b (c * e)%z (d * f)%n) in |- *.
     leibniz (Integer.multiplication.associativity a c e) in |- *.
     leibniz (Nat.multiplication.associativity b d f) in |- *.
@@ -1423,9 +1423,9 @@ Proof.
                 (numerator x) (denominator x)
                 (numerator y) (denominator y)
                 (numerator z) (denominator z).
-  leibniz (make.retraction x) in g.
-  leibniz (make.retraction y) in g.
-  leibniz (make.retraction z) in g.
+  leibniz (making.retraction x) in g.
+  leibniz (making.retraction y) in g.
+  leibniz (making.retraction z) in g.
   ipso g.
 Qed.
 
@@ -1440,7 +1440,7 @@ Proof.
     : make (Nat.One * numerator &x)%z (denominator &x) = &x.
   {
     leibniz (Integer.multiplication.left.identity (numerator x)) in |- *.
-    ipso (make.retraction x).
+    ipso (making.retraction x).
   }
   ipso facto.
 Qed.
@@ -1454,7 +1454,7 @@ Proof.
     : make (Integer.Zero * numerator &x)%z (denominator &x) = Zero.
   {
     leibniz (Integer.multiplication.left.annihilation (numerator x)) in |- *.
-    ipso (make.annihilation (denominator x)).
+    ipso (making.annihilation (denominator x)).
   }
   ipso facto.
 Qed.
@@ -1476,14 +1476,14 @@ Proof.
             = ((make a b) * (make c d)) + ((make a b) * (make e f)).
   {
     intros a b c d e f.
-    leibniz (make.addition.homomorphism c d e f) in |- *.
-    leibniz (make.multiplication.homomorphism
+    leibniz (making.addition.homomorphism c d e f) in |- *.
+    leibniz (making.multiplication.homomorphism
               a b
               (c * f + e * d)%z
               (d * f)%n) in |- *.
-    leibniz (make.multiplication.homomorphism a b c d) in |- *.
-    leibniz (make.multiplication.homomorphism a b e f) in |- *.
-    leibniz (make.addition.homomorphism
+    leibniz (making.multiplication.homomorphism a b c d) in |- *.
+    leibniz (making.multiplication.homomorphism a b e f) in |- *.
+    leibniz (making.addition.homomorphism
               (a * c)%z (b * d)%n
               (a * e)%z (b * f)%n) in |- *.
 
@@ -1529,7 +1529,7 @@ Proof.
       leibniz tops in |- *.
       leibniz bots in |- *.
       symm in |- *.
-      ipso (make.invariance
+      ipso (making.invariance
               ((a) * (c * f' + e * d'))%z
               ((b) * (d * f))%n
               (b)).
@@ -1541,9 +1541,9 @@ Proof.
                 (numerator x) (denominator x)
                 (numerator y) (denominator y)
                 (numerator z) (denominator z).
-  leibniz (make.retraction x) in g.
-  leibniz (make.retraction y) in g.
-  leibniz (make.retraction z) in g.
+  leibniz (making.retraction x) in g.
+  leibniz (making.retraction y) in g.
+  leibniz (making.retraction z) in g.
   ipso g.
 Qed.
 
@@ -1574,13 +1574,13 @@ Proof.
     ex &e quodlibet.
   - simpl in &positive.
     ex (Integer.order.strict.irreflexivity Integer.Zero &positive) quodlibet.
-  - let proof rz := make.retraction (Rational.introduction k &f &hz).
-    let proof rx := make.retraction (Rational.introduction &a &b &hx).
-    let proof ry := make.retraction (Rational.introduction &c &d &hy).
+  - let proof rz := making.retraction (Rational.introduction k &f &hz).
+    let proof rx := making.retraction (Rational.introduction &a &b &hx).
+    let proof ry := making.retraction (Rational.introduction &c &d &hy).
     simpl numerator, denominator in &rz, &rx, &ry.
     leibniz <- &rz, <- &rx, <- &ry in |- *.
-    leibniz (make.multiplication.homomorphism k &f &a &b),
-            (make.multiplication.homomorphism k &f &c &d) in |- *.
+    leibniz (making.multiplication.homomorphism k &f &a &b),
+            (making.multiplication.homomorphism k &f &c &d) in |- *.
 
     lemma lower
       : (k * &a * (&f * &d)%n)%z
@@ -1617,7 +1617,7 @@ Proof.
       ipso &scaled.
     }
 
-    modus aequans (make.order.strict.characterisation _ _ _ _), &cross |- facto.
+    modus aequans (making.order.strict.characterisation _ _ _ _), &cross |- facto.
     ipso facto.
 Qed.
 
@@ -1711,12 +1711,12 @@ Proof.
 
   lemma unit : make Nat.One Nat.One = One.
   {
-    let proof r := make.retraction One.
+    let proof r := making.retraction One.
     let proof r : make Nat.One Nat.One = One := &r.
     ipso r.
   }
 
-  let proof r := make.retraction x.
+  let proof r := making.retraction x.
   simpl inverse in e.
   match (numerator x) with | p | | p end |- E.
 
@@ -1726,7 +1726,7 @@ Proof.
     symm in hy.
     leibniz hy in |- *.
     let d := denominator x in *.
-    leibniz (make.multiplication.homomorphism (Integer.Negative p) (d) (Integer.Negative d) (p)) in |- *.
+    leibniz (making.multiplication.homomorphism (Integer.Negative p) (d) (Integer.Negative d) (p)) in |- *.
     lemma facto : make (&p * &d)%n (&d * &p)%n = One.
     {
       lemma cross : ((p * d)%n * Nat.One)%z
@@ -1746,7 +1746,7 @@ Proof.
         ipso facto.
       }
 
-      let proof criterion := make.characterisation
+      let proof criterion := making.characterisation
                     (p * d)%n
                     (d * p)%n
                     Nat.One
@@ -1764,7 +1764,7 @@ Proof.
     symm in hy.
     leibniz hy in |- *.
     let d := denominator x in *.
-    leibniz (make.multiplication.homomorphism
+    leibniz (making.multiplication.homomorphism
               p (d)
               d (p)) in |- *.
     lemma facto : make (&p * &d)%n (&d * &p)%n = One.
@@ -1784,7 +1784,7 @@ Proof.
         ipso facto.
       }
 
-      let proof criterion := make.characterisation
+      let proof criterion := making.characterisation
                     (p * d)%n
                     (d * p)%n
                     Nat.One
@@ -1953,7 +1953,7 @@ Theorem injectivity
 Proof.
   intros m n e.
   simpl convert.from.integer in e.
-  modus aequans (make.characterisation m Nat.One n Nat.One), e |- cross.
+  modus aequans (making.characterisation m Nat.One n Nat.One), e |- cross.
   let proof cross
     : (m * Nat.One)%z = (n * Nat.One)%z
     := &cross.
@@ -1970,7 +1970,7 @@ Theorem addition
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.
-  leibniz (make.addition.homomorphism m Nat.One n Nat.One) in |- *.
+  leibniz (making.addition.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto
     : make (&m + &n)%z Nat.One
       = make (&m * Nat.One + &n * Nat.One)%z
@@ -1995,7 +1995,7 @@ Theorem multiplication
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.
-  leibniz (make.multiplication.homomorphism m Nat.One n Nat.One) in |- *.
+  leibniz (making.multiplication.homomorphism m Nat.One n Nat.One) in |- *.
   lemma facto : make (&m * &n)%z Nat.One = make (&m * &n)%z Nat.One.
   {
     quod idem est.
@@ -2011,7 +2011,7 @@ Theorem order
 Proof.
   intros m n.
   simpl convert.from.integer in |- *.
-  let proof c := make.order.strict.characterisation &m Nat.One &n Nat.One.
+  let proof c := making.order.strict.characterisation &m Nat.One &n Nat.One.
   leibniz (Integer.multiplication.right.identity &m),
           (Integer.multiplication.right.identity &n) in &c.
   ipso (Biconditional.symmetry &c).
@@ -2029,7 +2029,7 @@ Lemma introduction
 Proof.
   intro n.
   simpl convert.from.integer in |- *.
-  ipso (make.retraction
+  ipso (making.retraction
           (Rational.introduction n Nat.One
             (Nat0.gcd.nat.right.annihilation (Integer.abs n)))).
 Qed.

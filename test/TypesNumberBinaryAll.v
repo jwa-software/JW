@@ -85,31 +85,31 @@ Definition types_number_binary_all_delivers_bin_signed_minimum_computes
 
 Definition types_number_binary_all_delivers_difference_additivity
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
-      (Bin.Signed.b0_difference a b + Bin.Signed.b0_difference c d
-        = Bin.Signed.b0_difference (a + c)%nat0_fast (b + d)%nat0_fast)%b_signed
+      (Bin.Signed.sub.nat0.fast a b + Bin.Signed.sub.nat0.fast c d
+        = Bin.Signed.sub.nat0.fast (a + c)%nat0_fast (b + d)%nat0_fast)%b_signed
   := Bin.Signed.difference.additivity.
 
 Definition types_number_binary_all_delivers_difference_invariance
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast),
       (a + d = c + b)%nat0_fast ->
-      Bin.Signed.b0_difference a b = Bin.Signed.b0_difference c d
+      Bin.Signed.sub.nat0.fast a b = Bin.Signed.sub.nat0.fast c d
   := @Bin.Signed.difference.invariance.
 
 Definition types_number_binary_all_delivers_difference_identity
-  : forall (a : Nat0.Fast), Bin.Signed.b0_difference a 0%nat0_fast = a
+  : forall (a : Nat0.Fast), Bin.Signed.sub.nat0.fast a 0%nat0_fast = a
   := Bin.Signed.difference.identity.
 
 Definition types_number_binary_all_delivers_difference_negation
-  : forall (b : Nat0.Fast), Bin.Signed.b0_difference 0%nat0_fast b = (- b)%b_signed
+  : forall (b : Nat0.Fast), Bin.Signed.sub.nat0.fast 0%nat0_fast b = (- b)%b_signed
   := Bin.Signed.difference.negation.
 
 Definition types_number_binary_all_delivers_narrowing_nat0_fast_retraction
   : forall (n : Nat0.Fast), Bin.Signed.convert.into.nat0.fast n = Some n
-  := Bin.Signed.narrowing.bin0.retraction.
+  := Bin.Signed.narrowing.nat0.fast.retraction.
 
 Definition types_number_binary_all_delivers_narrowing_nat0_fast_specification
   : forall (x : Bin.Signed) (n : Nat0.Fast), Bin.Signed.convert.into.nat0.fast x = Some n <-> x = n
-  := Bin.Signed.narrowing.bin0.specification.
+  := Bin.Signed.narrowing.nat0.fast.specification.
 
 Definition types_number_binary_all_delivers_integer
   : Integer
@@ -171,21 +171,21 @@ Definition types_number_binary_all_delivers_bin_signed_order_subtraction_positiv
   : forall (x : Bin.Signed) (y : Bin.Signed), (x < y <-> 0 < y - x)%b_signed
   := Bin.Signed.order.subtraction.positivity.
 
-Definition types_number_binary_all_delivers_bin_signed_order_increment_extensivity
+Definition types_number_binary_all_delivers_bin_signed_order_incrementation_extensivity
   : forall (x : Bin.Signed), (x < x + 1)%b_signed
-  := Bin.Signed.order.increment.extensivity.
+  := Bin.Signed.order.incrementation.extensivity.
 
-Definition types_number_binary_all_delivers_bin_signed_order_increment_specification
+Definition types_number_binary_all_delivers_bin_signed_order_incrementation_specification
   : forall (x : Bin.Signed) (y : Bin.Signed), (x < y <-> x + 1 <= y)%b_signed
-  := Bin.Signed.order.increment.specification.
+  := Bin.Signed.order.incrementation.specification.
 
-Definition types_number_binary_all_delivers_bin_signed_order_increment_adjacency
+Definition types_number_binary_all_delivers_bin_signed_order_incrementation_adjacency
   : forall (x : Bin.Signed) (y : Bin.Signed), (~ (x < y /\ y < x + 1))%b_signed
-  := Bin.Signed.order.increment.adjacency.
+  := Bin.Signed.order.incrementation.adjacency.
 
-Definition types_number_binary_all_delivers_bin_signed_order_decrement_extensivity
+Definition types_number_binary_all_delivers_bin_signed_order_decrementation_extensivity
   : forall (x : Bin.Signed), (x - 1 < x)%b_signed
-  := Bin.Signed.order.decrement.extensivity.
+  := Bin.Signed.order.decrementation.extensivity.
 
 Definition types_number_binary_all_delivers_bin_signed_order_discreteness
   : forall (x : Bin.Signed) (y : Bin.Signed), (x < y + 1 <-> x <= y)%b_signed

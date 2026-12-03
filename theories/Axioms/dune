@@ -7,4 +7,4 @@
 (rocq.theory
  (name JW.Axioms)
  (package rocq-jw)
- (theories Ltac2 JW.Tactic JW.Core))
+ (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation JW.Types))

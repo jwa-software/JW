@@ -66,13 +66,13 @@ Definition relation_closure_delivers_partial_order
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R),
       Order.Partial (Closure.Reflexive R)
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Partial.Strict R) .
-      Closure_partial_order.
+      Closure_Reflexive_partial_order.
 
 Definition relation_closure_delivers_total_order
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R),
       Order.Total (Closure.Reflexive R)
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
-      Closure_total_order.
+      Closure_Reflexive_total_order.
 
 (* The class fields at the closure are found through the two instances. *)
 

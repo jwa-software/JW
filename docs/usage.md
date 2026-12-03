@@ -37,6 +37,8 @@ In a dune project whose `dune-project` declares `(using rocq 0.11)`, list `Ltac2
  (flags :standard -noinit))
 ```
 
+**Classical logic is a layer of its own**, `JW.Axioms`, which no other layer depends on. A theory that uses it lists `JW.Axioms` beside the layers above, since it depends on `JW.Types` and every layer below it. See [Layout](layout.md).
+
 ## 3. Import and prove
 
 A file of that theory imports the layers it needs. This one proves the commutativity of `Nat0` addition from the library's own law, and checks that `U8` addition wraps:

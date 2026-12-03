@@ -130,10 +130,12 @@ Definition right := fun (x : U16) (k : Nat0) .
 
 End shift. (* shift *)
 
+Module append. (* append *)
+
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* append_bit *)
+(* append.bit *)
 (* [Bit -> U16 -> U16] *)
-Definition append_bit := fun (b : Bit) (x : U16) .
+Definition bit := fun (b : Bit) (x : U16) .
   match x with
   | U16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
@@ -141,34 +143,40 @@ Definition append_bit := fun (b : Bit) (x : U16) .
         (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
-(* The carry out and the sum of [carry + x + y], the carry rippling up from
+End append. (* append *)
+
+Module add. (* add *)
+
+Module with'. (* add.with' *)
+
+(* The carry out and the sum of [carried + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* add_with_carry *)
+(* add.with'.carry *)
 (* [Bit -> U16 -> U16 -> Product Bit U16] *)
-Definition add_with_carry := fun (carry : Bit) (x : U16) (y : U16) .
+Definition carry := fun (carried : Bit) (x : U16) (y : U16) .
   match x with
   | U16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
       | U16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
           (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-          let r0 := Bit.add_with_carry carry x0 y0 in
-          let r1 := Bit.add_with_carry (pi_1 r0) x1 y1 in
-          let r2 := Bit.add_with_carry (pi_1 r1) x2 y2 in
-          let r3 := Bit.add_with_carry (pi_1 r2) x3 y3 in
-          let r4 := Bit.add_with_carry (pi_1 r3) x4 y4 in
-          let r5 := Bit.add_with_carry (pi_1 r4) x5 y5 in
-          let r6 := Bit.add_with_carry (pi_1 r5) x6 y6 in
-          let r7 := Bit.add_with_carry (pi_1 r6) x7 y7 in
-          let r8 := Bit.add_with_carry (pi_1 r7) x8 y8 in
-          let r9 := Bit.add_with_carry (pi_1 r8) x9 y9 in
-          let r10 := Bit.add_with_carry (pi_1 r9) x10 y10 in
-          let r11 := Bit.add_with_carry (pi_1 r10) x11 y11 in
-          let r12 := Bit.add_with_carry (pi_1 r11) x12 y12 in
-          let r13 := Bit.add_with_carry (pi_1 r12) x13 y13 in
-          let r14 := Bit.add_with_carry (pi_1 r13) x14 y14 in
-          let r15 := Bit.add_with_carry (pi_1 r14) x15 y15 in
+          let r0 := Bit.add.with'.carry carried x0 y0 in
+          let r1 := Bit.add.with'.carry (pi_1 r0) x1 y1 in
+          let r2 := Bit.add.with'.carry (pi_1 r1) x2 y2 in
+          let r3 := Bit.add.with'.carry (pi_1 r2) x3 y3 in
+          let r4 := Bit.add.with'.carry (pi_1 r3) x4 y4 in
+          let r5 := Bit.add.with'.carry (pi_1 r4) x5 y5 in
+          let r6 := Bit.add.with'.carry (pi_1 r5) x6 y6 in
+          let r7 := Bit.add.with'.carry (pi_1 r6) x7 y7 in
+          let r8 := Bit.add.with'.carry (pi_1 r7) x8 y8 in
+          let r9 := Bit.add.with'.carry (pi_1 r8) x9 y9 in
+          let r10 := Bit.add.with'.carry (pi_1 r9) x10 y10 in
+          let r11 := Bit.add.with'.carry (pi_1 r10) x11 y11 in
+          let r12 := Bit.add.with'.carry (pi_1 r11) x12 y12 in
+          let r13 := Bit.add.with'.carry (pi_1 r12) x13 y13 in
+          let r14 := Bit.add.with'.carry (pi_1 r13) x14 y14 in
+          let r15 := Bit.add.with'.carry (pi_1 r14) x15 y15 in
           (pi_1 r15,
             U16.introduction
               (Byte.introduction
@@ -180,41 +188,49 @@ Definition add_with_carry := fun (carry : Bit) (x : U16) (y : U16) .
       end
   end%prod.
 
+End with'. (* add.with' *)
+
+End add. (* add *)
+
 (* add *)
 (* [U16 -> U16 -> U16] *)
-Definition add := fun (x : U16) (y : U16) . (pi_2 (add_with_carry 0 x y))%prod.
+Definition add := fun (x : U16) (y : U16) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
   : jw_u16_scope.
 
-(* The borrow out and the difference of [x - y - borrow], the borrow
- * rippling up as the carry does in [add_with_carry].
+Module sub. (* sub *)
+
+Module with'. (* sub.with' *)
+
+(* The borrow out and the difference of [x - y - borrowed], the borrow
+ * rippling up as the carry does in [add.with'.carry].
  *)
-(* sub_with_borrow *)
+(* sub.with'.borrow *)
 (* [Bit -> U16 -> U16 -> Product Bit U16] *)
-Definition sub_with_borrow := fun (borrow : Bit) (x : U16) (y : U16) .
+Definition borrow := fun (borrowed : Bit) (x : U16) (y : U16) .
   match x with
   | U16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       match y with
       | U16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
           (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-          let r0 := Bit.sub_with_borrow borrow x0 y0 in
-          let r1 := Bit.sub_with_borrow (pi_1 r0) x1 y1 in
-          let r2 := Bit.sub_with_borrow (pi_1 r1) x2 y2 in
-          let r3 := Bit.sub_with_borrow (pi_1 r2) x3 y3 in
-          let r4 := Bit.sub_with_borrow (pi_1 r3) x4 y4 in
-          let r5 := Bit.sub_with_borrow (pi_1 r4) x5 y5 in
-          let r6 := Bit.sub_with_borrow (pi_1 r5) x6 y6 in
-          let r7 := Bit.sub_with_borrow (pi_1 r6) x7 y7 in
-          let r8 := Bit.sub_with_borrow (pi_1 r7) x8 y8 in
-          let r9 := Bit.sub_with_borrow (pi_1 r8) x9 y9 in
-          let r10 := Bit.sub_with_borrow (pi_1 r9) x10 y10 in
-          let r11 := Bit.sub_with_borrow (pi_1 r10) x11 y11 in
-          let r12 := Bit.sub_with_borrow (pi_1 r11) x12 y12 in
-          let r13 := Bit.sub_with_borrow (pi_1 r12) x13 y13 in
-          let r14 := Bit.sub_with_borrow (pi_1 r13) x14 y14 in
-          let r15 := Bit.sub_with_borrow (pi_1 r14) x15 y15 in
+          let r0 := Bit.sub.with'.borrow borrowed x0 y0 in
+          let r1 := Bit.sub.with'.borrow (pi_1 r0) x1 y1 in
+          let r2 := Bit.sub.with'.borrow (pi_1 r1) x2 y2 in
+          let r3 := Bit.sub.with'.borrow (pi_1 r2) x3 y3 in
+          let r4 := Bit.sub.with'.borrow (pi_1 r3) x4 y4 in
+          let r5 := Bit.sub.with'.borrow (pi_1 r4) x5 y5 in
+          let r6 := Bit.sub.with'.borrow (pi_1 r5) x6 y6 in
+          let r7 := Bit.sub.with'.borrow (pi_1 r6) x7 y7 in
+          let r8 := Bit.sub.with'.borrow (pi_1 r7) x8 y8 in
+          let r9 := Bit.sub.with'.borrow (pi_1 r8) x9 y9 in
+          let r10 := Bit.sub.with'.borrow (pi_1 r9) x10 y10 in
+          let r11 := Bit.sub.with'.borrow (pi_1 r10) x11 y11 in
+          let r12 := Bit.sub.with'.borrow (pi_1 r11) x12 y12 in
+          let r13 := Bit.sub.with'.borrow (pi_1 r12) x13 y13 in
+          let r14 := Bit.sub.with'.borrow (pi_1 r13) x14 y14 in
+          let r15 := Bit.sub.with'.borrow (pi_1 r14) x15 y15 in
           (pi_1 r15,
             U16.introduction
               (Byte.introduction
@@ -226,9 +242,13 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : U16) (y : U16) .
       end
   end%prod.
 
+End with'. (* sub.with' *)
+
+End sub. (* sub *)
+
 (* sub *)
 (* [U16 -> U16 -> U16] *)
-Definition sub := fun (x : U16) (y : U16) . (pi_2 (sub_with_borrow 0 x y))%prod.
+Definition sub := fun (x : U16) (y : U16) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_u16_scope.
@@ -268,13 +288,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module word. (* convert.into.word *)
+
 (* The bits of [x] as a [Word.W16], the same two bytes. *)
-(* convert.into.w16 *)
+(* convert.into.word.w16 *)
 (* [U16 -> Word.W16] *)
 Definition w16 := fun (x : U16) .
   match x with
   | U16.introduction b1 b0 => Word.W16.introduction b1 b0
   end.
+
+End word. (* convert.into.word *)
 
 Module nat0. (* convert.into.nat0 *)
 
@@ -298,10 +322,14 @@ Definition fast := fun (x : U16) .
 
 End nat0. (* convert.into.nat0 *)
 
+Module bin. (* convert.into.bin *)
+
 (* The value as a [Bin.Signed], through [convert.into.nat0.fast]. *)
-(* convert.into.b_signed *)
+(* convert.into.bin.signed *)
 (* [U16 -> Bin.Signed] *)
-Definition b_signed := fun (x : U16) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
+Definition signed := fun (x : U16) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
+
+End bin. (* convert.into.bin *)
 
 (* The value in [Nat0], through [convert.into.nat0.fast]; [Nat0] is unary, so it is
  * for stating and proving, and computing goes through [convert.into.nat0.fast].
@@ -320,11 +348,15 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module word. (* convert.from.word *)
+
 (* The bits of [w] read as a number. *)
-(* convert.from.w16 *)
+(* convert.from.word.w16 *)
 (* [Word.W16 -> U16] *)
 Definition w16 := fun (w : Word.W16) .
-  U16.introduction (Word.W16.high_byte w) (Word.W16.low_byte w).
+  U16.introduction (Word.W16.byte.one w) (Word.W16.byte.zero w).
+
+End word. (* convert.from.word *)
 
 Module nat. (* convert.from.nat *)
 
@@ -334,8 +366,8 @@ Module nat. (* convert.from.nat *)
 Fixpoint fast (p : Nat.Fast) : U16 :=
   match p with
   | Nat.Fast.Unity   => One
-  | (p' :: 0)%nat_fast => append_bit 0 (fast p')
-  | (p' :: 1)%nat_fast => append_bit 1 (fast p')
+  | (p' :: 0)%nat_fast => append.bit 0 (fast p')
+  | (p' :: 1)%nat_fast => append.bit 1 (fast p')
   end.
 
 End nat. (* convert.from.nat *)
@@ -360,15 +392,19 @@ Definition nat := fun (n : Nat) . convert.from.nat.fast (Nat.Fast.convert.from.n
 (* [Nat0 -> U16] *)
 Definition nat0 := fun (n : Nat0) . convert.from.nat0.fast (Nat0.Fast.convert.from.nat0 n).
 
+Module bin. (* convert.from.bin *)
+
 (* [z] modulo 65536 (2^16), a negative [z] counted down from 65536. *)
-(* convert.from.b_signed *)
+(* convert.from.bin.signed *)
 (* [Bin.Signed -> U16] *)
-Definition b_signed := fun (z : Bin.Signed) .
+Definition signed := fun (z : Bin.Signed) .
   match z with
   | Bin.Signed.Negative p => negate (convert.from.nat.fast p)
   | Bin.Signed.Zero       => Zero
   | Bin.Signed.Positive p => convert.from.nat.fast p
   end.
+
+End bin. (* convert.from.bin *)
 
 (* A literal of 0 to 65535, in decimal or hexadecimal, read in binary; any
  * larger is refused.
@@ -397,13 +433,17 @@ End convert. (* convert *)
 Local Coercion convert.into.nat0.fast : T >-> Nat0.Fast.
 Add Printing Coercion convert.into.nat0.fast.
 
+Module mul. (* mul *)
+
+Module with'. (* mul.with' *)
+
 (* The flag and the wrapped product: the flag is set when the product of the
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* mul_with_overflow *)
+(* mul.with'.overflow *)
 (* [U16 -> U16 -> Product Bit U16] *)
-Definition mul_with_overflow := fun (x : U16) (y : U16) .
+Definition overflow := fun (x : U16) (y : U16) .
   (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
           (Nat0.Fast.Positive modulus) with
     | Comparison.Less    => 0%bit
@@ -411,6 +451,10 @@ Definition mul_with_overflow := fun (x : U16) (y : U16) .
     | Comparison.Greater => 1%bit
     end,
     mul x y)%prod.
+
+End with'. (* mul.with' *)
+
+End mul. (* mul *)
 
 (* The quotient through [Nat0.Fast], [None] when [y] is zero. It is at most
  * [x], so it always fits.
@@ -576,8 +620,8 @@ Qed.
 Theorem carry
   : forall (carry : Bit) (x : U16) (y : U16),
       (Bit.convert.into.nat0.fast carry + x + y
-        = modulus * Bit.convert.into.nat0.fast (pi_1 (add_with_carry carry x y))%prod
-          + (pi_2 (add_with_carry carry x y))%prod)%nat0_fast.
+        = modulus * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry carry x y))%prod
+          + (pi_2 (add.with'.carry carry x y))%prod)%nat0_fast.
 Proof.
   intros carry x y.
   match &x with | introduction xb1 xb0 end.
@@ -586,7 +630,7 @@ Proof.
   match &y with | introduction yb1 yb0 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl convert.into.nat0.fast, add_with_carry in |- *.
+  simpl convert.into.nat0.fast, add.with'.carry in |- *.
   ipso
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
@@ -609,9 +653,9 @@ Qed.
 (* conversion.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : U16) (y : U16),
-      (x + modulus * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow borrow x y))%prod
+      (x + modulus * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow x y))%prod
         = y + Bit.convert.into.nat0.fast borrow
-          + (pi_2 (sub_with_borrow borrow x y))%prod)%nat0_fast.
+          + (pi_2 (sub.with'.borrow borrow x y))%prod)%nat0_fast.
 Proof.
   intros borrow x y.
   match &x with | introduction xb1 xb0 end.
@@ -620,7 +664,7 @@ Proof.
   match &y with | introduction yb1 yb0 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl convert.into.nat0.fast, sub_with_borrow in |- *.
+  simpl convert.into.nat0.fast, sub.with'.borrow in |- *.
   ipso
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
@@ -647,7 +691,7 @@ Theorem addition
 Proof.
   intros x y.
   lemma witness
-    : (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod * modulus
+    : (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod * modulus
         + convert.into.nat0.fast (&x + &y)%u16
         = convert.into.nat0.fast &x + convert.into.nat0.fast &y
       /\ convert.into.nat0.fast (&x + &y)%u16 < modulus)%nat0_fast.
@@ -656,7 +700,7 @@ Proof.
     - simpl add in |- *.
       leibniz
         (Nat0.Fast.multiplication.commutativity
-          (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)
           modulus),
         <- (conversion.carry 0 &x &y)
         in |- *.
@@ -666,7 +710,7 @@ Proof.
   }
   match (Nat0.Fast.division.uniqueness
           (convert.into.nat0.fast &x + convert.into.nat0.fast &y)%nat0_fast modulus
-          (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)
           (convert.into.nat0.fast (&x + &y)%u16)
           &witness)
   with | _ facto end.
@@ -680,7 +724,7 @@ Theorem subtraction
 Proof.
   intros x y.
   lemma witness
-    : (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
+    : (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod * modulus
         + convert.into.nat0.fast &x
         = convert.into.nat0.fast (sub &x &y) + convert.into.nat0.fast &y
       /\ convert.into.nat0.fast &x < modulus)%nat0_fast.
@@ -689,11 +733,11 @@ Proof.
     - simpl sub in |- *.
       leibniz
         (Nat0.Fast.multiplication.commutativity
-          (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)
           modulus),
         (Nat0.Fast.addition.commutativity
           (modulus
-            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)%nat0_fast
+            * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)%nat0_fast
           (convert.into.nat0.fast &x)),
         (conversion.borrow 0 &x &y),
         (Nat0.Fast.addition.commutativity
@@ -703,14 +747,14 @@ Proof.
       leibniz
         (Nat0.Fast.addition.commutativity
           (convert.into.nat0.fast &y)
-          (convert.into.nat0.fast (pi_2 (sub_with_borrow 0 &x &y))%prod))
+          (convert.into.nat0.fast (pi_2 (sub.with'.borrow 0 &x &y))%prod))
         in |- *.
       quod idem est.
     - ipso (conversion.boundedness &x).
   }
   match (Nat0.Fast.division.uniqueness
           (convert.into.nat0.fast (sub &x &y) + convert.into.nat0.fast &y)%nat0_fast modulus
-          (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)
           (convert.into.nat0.fast &x)
           &witness)
   with | _ facto end.
@@ -735,7 +779,7 @@ Qed.
 (* conversion.appending *)
 Theorem appending
   : forall (b : Bit) (x : U16),
-      (convert.into.nat0.fast (append_bit b x)
+      (convert.into.nat0.fast (append.bit b x)
         = (10 * x + Bit.convert.into.nat0.fast b) %. modulus)%nat0_fast.
 Proof.
   intros b x.
@@ -745,7 +789,7 @@ Proof.
   lemma witness
     : (Bit.convert.into.nat0.fast &x15 * modulus
         + convert.into.nat0.fast
-            (append_bit &b
+            (append.bit &b
               (U16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         = 10
@@ -754,7 +798,7 @@ Proof.
                   (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
           + Bit.convert.into.nat0.fast &b
       /\ convert.into.nat0.fast
-          (append_bit &b
+          (append.bit &b
             (U16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
         < modulus)%nat0_fast.
@@ -770,7 +814,7 @@ Proof.
         leibniz &sum, &product in |- *.
         quod idem est.
       }
-      simpl convert.into.nat0.fast, append_bit in |- *.
+      simpl convert.into.nat0.fast, append.bit in |- *.
       ipso
         (symm
           (Bit.conversion.binary.appending.propagation _ _ _ _ &b
@@ -792,7 +836,7 @@ Proof.
           &top))))))))))))))))).
     - ipso
         (conversion.boundedness
-          (append_bit &b
+          (append.bit &b
             (U16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
   }
@@ -805,7 +849,7 @@ Proof.
           modulus
           (Bit.convert.into.nat0.fast &x15)
           (convert.into.nat0.fast
-            (append_bit &b
+            (append.bit &b
               (U16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
                 (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
           &witness)
@@ -829,7 +873,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.nat.fast (&p' :: 0)%nat_fast = append_bit 0 (convert.from.nat.fast &p').
+        : convert.from.nat.fast (&p' :: 0)%nat_fast = append.bit 0 (convert.from.nat.fast &p').
       {
         simpl in |- *.
         quod idem est.
@@ -850,7 +894,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.nat.fast (&p' :: 1)%nat_fast = append_bit 1 (convert.from.nat.fast &p').
+        : convert.from.nat.fast (&p' :: 1)%nat_fast = append.bit 1 (convert.from.nat.fast &p').
       {
         simpl in |- *.
         quod idem est.
@@ -901,7 +945,7 @@ Lemma doubling
       (convert.into.nat0.fast (shift.left x 1%n0) = (10 * x) %. modulus)%nat0_fast.
 Proof.
   intros x.
-  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append.bit 0 &x.
   {
     match &x with | introduction xb1 xb0 end.
     match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
@@ -922,7 +966,7 @@ End left. (* conversion.shifting.left *)
 (* conversion.shifting.left *)
 Theorem left
   : forall (x : U16) (k : Nat0),
-      (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift_left x k %. modulus)%nat0_fast.
+      (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k %. modulus)%nat0_fast.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -933,7 +977,7 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Nat0.Fast.shift_left in |- *.
+    simpl Nat0.Fast.shift.left in |- *.
     leibniz
       (Nat0.Fast.modulo.identity
         (convert.into.nat0.fast &x) modulus (conversion.boundedness &x))
@@ -944,7 +988,7 @@ Proof.
     + intros x.
       leibniz
         (conversion.shifting.left.doubling &x),
-        (Nat0.Fast.shift.left.doubling (convert.into.nat0.fast &x))
+        (Nat0.Fast.shifting.left.doubling (convert.into.nat0.fast &x))
         in |- *.
       quod idem est.
     + intros x.
@@ -960,16 +1004,16 @@ Proof.
         &unfolding,
         (&IH (shift.left &x 1%n0)),
         (conversion.shifting.left.doubling &x),
-        (Nat0.Fast.shift.left.multiplication
+        (Nat0.Fast.shifting.left.multiplication
           ((10 * convert.into.nat0.fast &x) %. modulus)%nat0_fast
           (Nat0.Positive &n')),
         (Nat0.Fast.modulo.product.left.absorption
           (10 * convert.into.nat0.fast &x)%nat0_fast
-          (Nat0.Fast.shift_left 1%nat0_fast (Nat0.Positive &n'))
+          (Nat0.Fast.shift.left 1%nat0_fast (Nat0.Positive &n'))
           modulus),
-        <- (Nat0.Fast.shift.left.multiplication
+        <- (Nat0.Fast.shifting.left.multiplication
           (10 * convert.into.nat0.fast &x)%nat0_fast (Nat0.Positive &n')),
-        <- (Nat0.Fast.shift.left.successor (convert.into.nat0.fast &x) &n')
+        <- (Nat0.Fast.shifting.left.successor (convert.into.nat0.fast &x) &n')
         in |- *.
       quod idem est.
 Qed.
@@ -1001,7 +1045,7 @@ End right. (* conversion.shifting.right *)
 (* conversion.shifting.right *)
 Theorem right
   : forall (x : U16) (k : Nat0),
-      convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift_right x k.
+      convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift.right x k.
 Proof.
   intros x k.
   match &k with | Zero | Positive n end.
@@ -1012,14 +1056,14 @@ Proof.
       quod idem est.
     }
     leibniz &unchanged in |- *.
-    simpl Nat0.Fast.shift_right in |- *.
+    simpl Nat0.Fast.shift.right in |- *.
     quod idem est.
   - extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
       leibniz (conversion.shifting.right.halving &x) in |- *.
-      simpl Nat0.Fast.shift_right in |- *.
-      simpl Nat0.Fast.shift_right_nat in |- *.
+      simpl Nat0.Fast.shift.right in |- *.
+      simpl Nat0.Fast.shift.right.nat in |- *.
       quod idem est.
     + intros x.
       lemma unfolding
@@ -1031,11 +1075,11 @@ Proof.
         quod idem est.
       }
       lemma step
-        : Nat0.Fast.shift_right (convert.into.nat0.fast &x) (Nat0.Positive (Nat.Successor &n'))
-          = Nat0.Fast.shift_right
+        : Nat0.Fast.shift.right (convert.into.nat0.fast &x) (Nat0.Positive (Nat.Successor &n'))
+          = Nat0.Fast.shift.right
               (Nat0.Fast.halve (convert.into.nat0.fast &x)) (Nat0.Positive &n').
       {
-        ipso (Nat0.Fast.shift.right.successor (convert.into.nat0.fast &x) (Nat0.Positive &n')).
+        ipso (Nat0.Fast.shifting.right.successor (convert.into.nat0.fast &x) (Nat0.Positive &n')).
       }
       leibniz
         &unfolding,
@@ -1220,52 +1264,60 @@ Proof.
   quod idem est.
 Qed.
 
-Module signed_bin. (* conversion.signed_bin *)
+Module bin. (* conversion.bin *)
 
-(* conversion.signed_bin.section *)
-Theorem section : forall (x : U16), convert.from.b_signed (convert.into.b_signed x) = x.
+Module signed. (* conversion.bin.signed *)
+
+(* conversion.bin.signed.section *)
+Theorem section : forall (x : U16), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
   lemma through
-    : forall (n : Nat0.Fast), convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
+    : forall (n : Nat0.Fast), convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
   {
     intros n.
     match &n with | Zero | Positive p end.
-    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.b_signed, convert.from.nat0.fast in |- *.
+    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.bin.signed, convert.from.nat0.fast in |- *.
       quod idem est.
-    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.b_signed, convert.from.nat0.fast in |- *.
+    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.bin.signed, convert.from.nat0.fast in |- *.
       quod idem est.
   }
-  simpl convert.into.b_signed in |- *.
+  simpl convert.into.bin.signed in |- *.
   leibniz (&through (convert.into.nat0.fast &x)), (conversion.section &x) in |- *.
   quod idem est.
 Qed.
 
-End signed_bin. (* conversion.signed_bin *)
+End signed. (* conversion.bin.signed *)
 
-Module w16. (* conversion.w16 *)
+End bin. (* conversion.bin *)
 
-(* conversion.w16.retraction *)
-Theorem retraction : forall (w : Word.W16), convert.into.w16 (convert.from.w16 w) = w.
+Module word. (* conversion.word *)
+
+Module w16. (* conversion.word.w16 *)
+
+(* conversion.word.w16.retraction *)
+Theorem retraction : forall (w : Word.W16), convert.into.word.w16 (convert.from.word.w16 w) = w.
 Proof.
   intros w.
   match &w with | introduction b1 b0 end.
-  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl convert.from.word.w16, convert.into.word.w16 in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.w16.section *)
-Theorem section : forall (x : U16), convert.from.w16 (convert.into.w16 x) = x.
+(* conversion.word.w16.section *)
+Theorem section : forall (x : U16), convert.from.word.w16 (convert.into.word.w16 x) = x.
 Proof.
   intros x.
   match &x with | introduction b1 b0 end.
-  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl convert.from.word.w16, convert.into.word.w16 in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-End w16. (* conversion.w16 *)
+End w16. (* conversion.word.w16 *)
+
+End word. (* conversion.word *)
 
 End conversion. (* conversion *)
 
@@ -1371,16 +1423,45 @@ Definition sub := sub.
 Definition LessThan := LessThan.
 (* Width.LessThanOrEqualTo *)
 Definition LessThanOrEqualTo := LessThanOrEqualTo.
-(* Width.add_with_carry *)
-Definition add_with_carry := add_with_carry.
-(* Width.sub_with_borrow *)
-Definition sub_with_borrow := sub_with_borrow.
+
+Module add. (* Width.add *)
+
+Module with'. (* Width.add.with' *)
+
+(* Width.add.with'.carry *)
+Definition carry := add.with'.carry.
+
+End with'. (* Width.add.with' *)
+
+End add. (* Width.add *)
+
+Module sub. (* Width.sub *)
+
+Module with'. (* Width.sub.with' *)
+
+(* Width.sub.with'.borrow *)
+Definition borrow := sub.with'.borrow.
+
+End with'. (* Width.sub.with' *)
+
+End sub. (* Width.sub *)
+
 (* Width.compare *)
 Definition compare := compare.
 (* Width.mul *)
 Definition mul := mul.
-(* Width.mul_with_overflow *)
-Definition mul_with_overflow := mul_with_overflow.
+
+Module mul. (* Width.mul *)
+
+Module with'. (* Width.mul.with' *)
+
+(* Width.mul.with'.overflow *)
+Definition overflow := mul.with'.overflow.
+
+End with'. (* Width.mul.with' *)
+
+End mul. (* Width.mul *)
+
 (* Width.modulus *)
 Definition modulus := modulus.
 
@@ -1446,7 +1527,7 @@ Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x + convert.into.nat0.fast y
         = Nat0.Fast.Positive modulus
-          * Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 x y))%prod
+          * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 x y))%prod
           + convert.into.nat0.fast (add x y))%nat0_fast.
 Proof.
   intros x y.
@@ -1461,14 +1542,14 @@ Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x
         + Nat0.Fast.Positive modulus
-            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 x y))%prod
+            * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 x y))%prod
         = convert.into.nat0.fast y + convert.into.nat0.fast (sub x y))%nat0_fast.
 Proof.
   intros x y.
   let proof b
     : (convert.into.nat0.fast &x
         + Nat0.Fast.Positive modulus
-            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod
+            * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod
       = (convert.into.nat0.fast &y + 0) + convert.into.nat0.fast (sub &x &y))%nat0_fast
     := U16.conversion.borrow 0 &x &y.
   match (Nat0.Fast.addition.identity (convert.into.nat0.fast &y)) with | _ r end.
@@ -1482,7 +1563,7 @@ Module multiplication. (* Width.flag.multiplication *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      mul_with_overflow x y
+      mul.with'.overflow x y
       = (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
                 (Nat0.Fast.Positive modulus) with
         | Comparison.Less    => 0%bit
@@ -1492,7 +1573,7 @@ Theorem specification
         mul x y)%prod.
 Proof.
   intros x y.
-  ipso (refl (mul_with_overflow &x &y)).
+  ipso (refl (mul.with'.overflow &x &y)).
 Qed.
 
 End multiplication. (* Width.flag.multiplication *)

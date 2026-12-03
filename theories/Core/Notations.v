@@ -171,8 +171,8 @@ Delimit Scope jw_ascii_scope with ac.
 (* [Ascii.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%a].
  *)
-Declare Scope jw_ascii_str_scope.
-Delimit Scope jw_ascii_str_scope with a.
+Declare Scope jw_ascii_string_scope.
+Delimit Scope jw_ascii_string_scope with a.
 
 (* [Utf8] characters, delimited but not opened: ["A"%utf8c]. *)
 Declare Scope jw_utf8_scope.
@@ -181,8 +181,8 @@ Delimit Scope jw_utf8_scope with utf8c.
 (* [Utf8.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%utf8].
  *)
-Declare Scope jw_utf8_str_scope.
-Delimit Scope jw_utf8_str_scope with utf8.
+Declare Scope jw_utf8_string_scope.
+Delimit Scope jw_utf8_string_scope with utf8.
 
 (* One scope per numeral type, delimited but not opened, so that [+] and [*]
   name that type's operations only under its delimiter: [(m + n)%n],
@@ -222,6 +222,10 @@ Delimit Scope jw_date_scope with date.
 Declare Scope jw_container_scope.
 Delimit Scope jw_container_scope with container.
 
+(* The order of any [Lattice], delimited but not opened: [(a [= b)%lattice]. *)
+Declare Scope jw_lattice_scope.
+Delimit Scope jw_lattice_scope with lattice.
+
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to
@@ -241,6 +245,9 @@ Reserved Notation "x >= y"
   (at level 70, no associativity).
 (* The ASCII spelling of the information order's square [<=]. *)
 Reserved Notation "x [= y"
+  (at level 70, no associativity).
+(* The ASCII spelling of the strict square order, the square [<]. *)
+Reserved Notation "x [[ y"
   (at level 70, no associativity).
 Reserved Notation "x /\ y"
   (at level 80, right associativity).

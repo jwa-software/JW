@@ -162,34 +162,46 @@ Fixpoint sub (m : Nat) (n : Nat) : Option Nat :=
       end
   end.
 
-(* saturating_sub *)
+Module sub. (* sub *)
+
+(* sub.saturating *)
 (* [Nat -> Nat -> Nat] *)
-Definition saturating_sub := fun (m : Nat) (n : Nat) .
+Definition saturating := fun (m : Nat) (n : Nat) .
   match sub m n with
   | Some k => k
   | None   => 1
   end.
 
+End sub. (* sub *)
+
 Local Abbreviation ten := (S (S (S (S (S (S (S (S (S 1))))))))) (only parsing).
 
 Local Abbreviation sixteen := (S (S (S (S (S (S ten)))))) (only parsing).
 
+Module append. (* append *)
+
 (* [n] followed by the digit [d] in base [base]. [None] stands for zero on
  * both sides: a literal's digits may open with 0, and [Nat] has no zero.
  *)
-(* append_digit *)
+(* append.digit *)
 (* [Nat -> Option Nat -> Option Nat -> Option Nat] *)
-Definition append_digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
+Definition digit := fun (base : Nat) (n : Option Nat) (d : Option Nat) .
   match n, d with
   | None,   _      => d
   | Some m, None   => Some (m * base)
   | Some m, Some k => Some (m * base + k)
   end.
 
+End append. (* append *)
+
+Module digit's. (* digit's *)
+
+Module value. (* digit's.value *)
+
 (* The value of the leading digit of [d], [None] for 0 and for no digit. *)
-(* dec_value *)
+(* digit's.value.dec *)
 (* [Literal.DEC.Unsigned -> Option Nat] *)
-Definition dec_value := fun (d : Literal.DEC.Unsigned) .
+Definition dec := fun (d : Literal.DEC.Unsigned) .
   match d with
   | Literal.DEC.Unsigned.End     => None
   | Literal.DEC.Unsigned.Zero _  => None
@@ -205,9 +217,9 @@ Definition dec_value := fun (d : Literal.DEC.Unsigned) .
   end.
 
 (* The value of the leading digit of [h], [None] for 0 and for no digit. *)
-(* hex_value *)
+(* digit's.value.hex *)
 (* [Literal.HEX.Unsigned -> Option Nat] *)
-Definition hex_value := fun (h : Literal.HEX.Unsigned) .
+Definition hex := fun (h : Literal.HEX.Unsigned) .
   match h with
   | Literal.HEX.Unsigned.End        => None
   | Literal.HEX.Unsigned.Zero _     => None
@@ -227,6 +239,10 @@ Definition hex_value := fun (h : Literal.HEX.Unsigned) .
   | Literal.HEX.Unsigned.Fourteen _ => Some (S (S (S (S ten))))
   | Literal.HEX.Unsigned.Fifteen _  => Some (S (S (S (S (S ten)))))
   end.
+
+End value. (* digit's.value *)
+
+End digit's. (* digit's *)
 
 (* [d] with every digit 0, the same length. *)
 (* zeros *)
@@ -265,38 +281,42 @@ Definition carry :=
     | None   => next (zeros d')
     end.
 
+Module increment. (* increment *)
+
 (* [d] plus one, [None] when the carry passes the leading digit: every digit
  * of [d] was 9.
  *)
-(* next_digits *)
+(* increment.dec *)
 (* [Literal.DEC.Unsigned -> Option Literal.DEC.Unsigned] *)
-Fixpoint next_digits (d : Literal.DEC.Unsigned) : Option Literal.DEC.Unsigned :=
+Fixpoint dec (d : Literal.DEC.Unsigned) : Option Literal.DEC.Unsigned :=
   match d with
   | Literal.DEC.Unsigned.End      => None
   | Literal.DEC.Unsigned.Zero d'  =>
-      Some (carry Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One d' (dec d'))
   | Literal.DEC.Unsigned.One d'   =>
-      Some (carry Literal.DEC.Unsigned.One Literal.DEC.Unsigned.Two d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.One Literal.DEC.Unsigned.Two d' (dec d'))
   | Literal.DEC.Unsigned.Two d'   =>
-      Some (carry Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three d' (dec d'))
   | Literal.DEC.Unsigned.Three d' =>
-      Some (carry Literal.DEC.Unsigned.Three Literal.DEC.Unsigned.Four d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Three Literal.DEC.Unsigned.Four d' (dec d'))
   | Literal.DEC.Unsigned.Four d'  =>
-      Some (carry Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five d' (dec d'))
   | Literal.DEC.Unsigned.Five d'  =>
-      Some (carry Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.Six d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.Six d' (dec d'))
   | Literal.DEC.Unsigned.Six d'   =>
-      Some (carry Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven d' (dec d'))
   | Literal.DEC.Unsigned.Seven d' =>
-      Some (carry Literal.DEC.Unsigned.Seven Literal.DEC.Unsigned.Eight d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Seven Literal.DEC.Unsigned.Eight d' (dec d'))
   | Literal.DEC.Unsigned.Eight d' =>
-      Some (carry Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine d' (next_digits d'))
+      Some (carry Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine d' (dec d'))
   | Literal.DEC.Unsigned.Nine d'  =>
-      match next_digits d' with
+      match dec d' with
       | Some e => Some (Literal.DEC.Unsigned.Nine e)
       | None   => None
       end
   end.
+
+End increment. (* increment *)
 
 Module convert. (* convert *)
 
@@ -312,7 +332,7 @@ Fixpoint digits (n : Nat) : Literal.DEC.Unsigned :=
   | 1    => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
   | S n' =>
       let d := digits n' in
-      match next_digits d with
+      match increment.dec d with
       | Some e => e
       | None   => Literal.DEC.Unsigned.One (zeros d)
       end
@@ -333,16 +353,16 @@ Module from. (* convert.from *)
 Fixpoint dec (acc : Option Nat) (d : Literal.DEC.Unsigned) : Option Nat :=
   match d with
   | Literal.DEC.Unsigned.End      => acc
-  | Literal.DEC.Unsigned.Zero d'  => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.One d'   => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Two d'   => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Three d' => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Four d'  => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Five d'  => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Six d'   => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Seven d' => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Eight d' => dec (append_digit ten acc (dec_value d)) d'
-  | Literal.DEC.Unsigned.Nine d'  => dec (append_digit ten acc (dec_value d)) d'
+  | Literal.DEC.Unsigned.Zero d'  => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.One d'   => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Two d'   => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Three d' => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Four d'  => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Five d'  => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Six d'   => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Seven d' => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Eight d' => dec (append.digit ten acc (digit's.value.dec d)) d'
+  | Literal.DEC.Unsigned.Nine d'  => dec (append.digit ten acc (digit's.value.dec d)) d'
   end.
 
 (* [n] with the hexadecimal digits [h] appended, most significant first. *)
@@ -352,37 +372,37 @@ Fixpoint hex (n : Option Nat) (h : Literal.HEX.Unsigned) : Option Nat :=
   match h with
   | Literal.HEX.Unsigned.End         => n
   | Literal.HEX.Unsigned.Zero h'     =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hex (append_digit sixteen n (hex_value h)) h'
+      hex (append.digit sixteen n (digit's.value.hex h)) h'
   end.
 
 (* The number a literal spells, in decimal or hexadecimal; [None] for 0,
@@ -1346,7 +1366,7 @@ Theorem uniqueness
   : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n), p = q.
 Proof.
   intros m n p q.
-  ipso (Identity.hedberg.uniqueness equality.decidability m n p q).
+  ipso (Identity.Hedberg.uniqueness equality.decidability m n p q).
 Qed.
 
 End equality. (* equality *)
@@ -1475,10 +1495,10 @@ Module saturating. (* subtraction.saturating *)
 
 (* subtraction.saturating.truncation *)
 Theorem truncation
-  : forall {m : Nat} {n : Nat}, m <= n -> saturating_sub m n = 1.
+  : forall {m : Nat} {n : Nat}, m <= n -> sub.saturating m n = 1.
 Proof.
   intros m n h.
-  simpl saturating_sub in |- *.
+  simpl sub.saturating in |- *.
   leibniz (subtraction.truncation h) in |- *.
   simpl in |- *.
   quod idem est.
@@ -1488,10 +1508,10 @@ Module inversion. (* subtraction.saturating.inversion *)
 
 (* subtraction.saturating.inversion.addition *)
 Theorem addition
-  : forall (m : Nat) (n : Nat), saturating_sub (m + n) n = m.
+  : forall (m : Nat) (n : Nat), sub.saturating (m + n) n = m.
 Proof.
   intros m n.
-  simpl saturating_sub in |- *.
+  simpl sub.saturating in |- *.
   leibniz (subtraction.inversion.addition m n) in |- *.
   simpl in |- *.
   quod idem est.
@@ -1501,14 +1521,14 @@ End inversion. (* subtraction.saturating.inversion *)
 
 (* subtraction.saturating.specification *)
 Theorem specification
-  : forall {m : Nat} {n : Nat}, n < m -> n + saturating_sub m n = m.
+  : forall {m : Nat} {n : Nat}, n < m -> n + sub.saturating m n = m.
 Proof.
   intros m n h.
   simpl ( _ < _ ) in h.
   match h with
   | k e
   end.
-  simpl saturating_sub in |- *.
+  simpl sub.saturating in |- *.
   leibniz (subtraction.backward.specification e) in |- *.
   simpl in |- *.
   ipso e.
@@ -1585,32 +1605,40 @@ Notation "++ b" := (increment b) (only parsing)
  * is [true]. [Nat0.Fast] carries the same operation on its own type, and
  * takes its arguments in the same order.
  *)
-(* Fast.append_bit *)
+Module append. (* Fast.append *)
+
+(* Fast.append.bit *)
 (* [Bool -> Fast -> Fast] *)
-Definition append_bit := fun (bit : Bool) (b : Fast) .
+Definition bit := fun (bit : Bool) (b : Fast) .
   match bit with
   | true  => b :: 1
   | false => b :: 0
   end.
 
+End append. (* Fast.append *)
+
+Module add. (* Fast.add *)
+
 (* [b] incremented when [bit] is [true] and left alone when it is [false]:
- * a carry added to a number, where [append_bit] writes a bit beside one.
+ * a carry added to a number, where [append.bit] writes a bit beside one.
  *)
-(* Fast.add_carry *)
+(* Fast.add.bit *)
 (* [Bool -> Fast -> Fast] *)
-Definition add_carry := fun (bit : Bool) (b : Fast) .
+Definition bit := fun (bit : Bool) (b : Fast) .
   match bit with
   | true  => increment b
   | false => b
   end.
 
+Module with'. (* Fast.add.with' *)
+
 (* Bit by bit from the least significant end, the carry passed on: [a + b]
- * when [carry] is [false], [a + b + 1] when it is [true]. Each bit is read
+ * when [carried] is [false], [a + b + 1] when it is [true]. Each bit is read
  * once, so a sum costs as many steps as the longer operand has bits.
  *
- * Every case is [append_bit <this bit> <the rest>], so each reads as the
+ * Every case is [append.bit <this bit> <the rest>], so each reads as the
  * arithmetic it stands for rather than as an entry in a table. The bit is
- * [carry] where the two bits taken from [a] and [b] sum to an even number,
+ * [carried] where the two bits taken from [a] and [b] sum to an even number,
  * and its negation where they sum to an odd one. The rest is what is left
  * to add, and takes a carry of its own wherever the column can reach two.
  *
@@ -1619,24 +1647,28 @@ Definition add_carry := fun (bit : Bool) (b : Fast) .
  * would then call [increment] once per digit and a sum would cost the square of
  * its length instead of its length.
  *)
-(* Fast.add_with_carry *)
+(* Fast.add.with'.carry *)
 (* [Bool -> Fast -> Fast -> Fast] *)
-Fixpoint add_with_carry (carry : Bool) (a : Fast) (b : Fast) : Fast :=
+Fixpoint carry (carried : Bool) (a : Fast) (b : Fast) : Fast :=
   match a, b with
-  | Unity, Unity     => append_bit carry Unity
-  | Unity, b' :: 0   => append_bit (Bool.negate carry) (add_carry carry b')
-  | Unity, b' :: 1   => append_bit carry (increment b')
-  | a' :: 0, Unity   => append_bit (Bool.negate carry) (add_carry carry a')
-  | a' :: 0, b' :: 0 => append_bit carry (add_with_carry false a' b')
-  | a' :: 0, b' :: 1 => append_bit (Bool.negate carry) (add_with_carry carry a' b')
-  | a' :: 1, Unity   => append_bit carry (increment a')
-  | a' :: 1, b' :: 0 => append_bit (Bool.negate carry) (add_with_carry carry a' b')
-  | a' :: 1, b' :: 1 => append_bit carry (add_with_carry true a' b')
+  | Unity, Unity     => append.bit carried Unity
+  | Unity, b' :: 0   => append.bit (Bool.negate carried) (add.bit carried b')
+  | Unity, b' :: 1   => append.bit carried (increment b')
+  | a' :: 0, Unity   => append.bit (Bool.negate carried) (add.bit carried a')
+  | a' :: 0, b' :: 0 => append.bit carried (carry false a' b')
+  | a' :: 0, b' :: 1 => append.bit (Bool.negate carried) (carry carried a' b')
+  | a' :: 1, Unity   => append.bit carried (increment a')
+  | a' :: 1, b' :: 0 => append.bit (Bool.negate carried) (carry carried a' b')
+  | a' :: 1, b' :: 1 => append.bit carried (carry true a' b')
   end.
+
+End with'. (* Fast.add.with' *)
+
+End add. (* Fast.add *)
 
 (* Fast.add *)
 (* [Fast -> Fast -> Fast] *)
-Definition add := fun (a : Fast) (b : Fast) . add_with_carry false a b.
+Definition add := fun (a : Fast) (b : Fast) . add.with'.carry false a b.
 
 Notation "a + b" := (add a b) (only parsing)
   : jw_nat_fast_scope.
@@ -1673,7 +1705,7 @@ Fixpoint power (a : Fast) (n : Fast) : Fast :=
 Notation "a ^ n" := (power a n) (only parsing)
   : jw_nat_fast_scope.
 
-Module Difference. (* Difference *)
+Module Difference. (* Nat.Fast.Difference *)
 
 (* Where [a] sits relative to [b], which is all [a - b] can report when only
  * positives exist: less, equal, or greater by this much. [Comparison] gives
@@ -1687,10 +1719,12 @@ Inductive T : Type :=
 
 Abbreviation Difference := T.
 
+Module append. (* Fast.Difference.append *)
+
 (* [2d] for a difference [d]. *)
-(* Fast.Difference.append_zero *)
+(* Fast.Difference.append.zero *)
 (* [Difference -> Difference] *)
-Definition append_zero := fun (d : Difference) .
+Definition zero := fun (d : Difference) .
   match d with
   | Less      => Less
   | Equal     => Equal
@@ -1698,68 +1732,78 @@ Definition append_zero := fun (d : Difference) .
   end.
 
 (* [2d + 1]: from zero it reaches one. *)
-(* Fast.Difference.append_one *)
+(* Fast.Difference.append.one *)
 (* [Difference -> Difference] *)
-Definition append_one := fun (d : Difference) .
+Definition one := fun (d : Difference) .
   match d with
   | Less      => Less
   | Equal     => Greater Unity
   | Greater p => Greater (p :: 1)
   end.
 
-(* [2d], or [2d + 1] when [bit] is [true]: the counterpart of [append_bit] on
+(* [2d], or [2d + 1] when [bit] is [true]: the counterpart of [append.bit] on
  * [Fast], and what lets one arm below answer for both borrows.
  *)
-(* Fast.Difference.append_bit *)
+(* Fast.Difference.append.bit *)
 (* [Bool -> Difference -> Difference] *)
-Definition append_bit := fun (bit : Bool) (d : Difference) .
+Definition bit := fun (bit : Bool) (d : Difference) .
   match bit with
-  | true  => Difference.append_one d
-  | false => Difference.append_zero d
+  | true  => Difference.append.one d
+  | false => Difference.append.zero d
   end.
 
-End Difference. (* Difference *)
+End append. (* Fast.Difference.append *)
+
+End Difference. (* Nat.Fast.Difference *)
 
 Abbreviation Difference := Difference.T.
 
+Module difference. (* Fast.difference *)
+
+Module with'. (* Fast.difference.with' *)
+
 (* Bit by bit from the least significant end, the borrow passed on as
- * [add_with_carry] passes its carry: [a - b] when [borrow] is [false],
+ * [add.with'.carry] passes its carry: [a - b] when [borrowed] is [false],
  * [a - b - 1] when it is [true].
  *
  * Seven of the nine cases answer for both borrows at once, in the shape
- * [Difference.append_bit <this bit> <the rest>] that every case of
- * [add_with_carry] has. Two cannot. At [Unity] against [Unity] the answer is
+ * [Difference.append.bit <this bit> <the rest>] that every case of
+ * [add.with'.carry] has. Two cannot. At [Unity] against [Unity] the answer is
  * [Equal] or [Less], and neither is a bit appended to anything. At [AppendOne]
  * against [Unity] the borrow decides whether the rest is [a'] or [a' - 1],
  * which are answers of different shapes rather than one answer under two
- * bits. Those two keep a [match borrow] of their own.
+ * bits. Those two keep a [match borrowed] of their own.
  *)
-(* Fast.sub_with_borrow *)
+(* Fast.difference.with'.borrow *)
 (* [Bool -> Fast -> Fast -> Difference] *)
-Fixpoint sub_with_borrow (borrow : Bool) (a : Fast) (b : Fast) : Difference :=
+Fixpoint borrow (borrowed : Bool) (a : Fast) (b : Fast) : Difference :=
   match a, b with
   | Unity, Unity     =>
-      match borrow with
+      match borrowed with
       | true  => Difference.Less
       | false => Difference.Equal
       end
   | Unity, _ :: 0    => Difference.Less
   | Unity, _ :: 1    => Difference.Less
-  | a' :: 0, Unity   => Difference.append_bit (Bool.negate borrow) (sub_with_borrow false a' Unity)
-  | a' :: 0, b' :: 0 => Difference.append_bit borrow (sub_with_borrow borrow a' b')
-  | a' :: 0, b' :: 1 => Difference.append_bit (Bool.negate borrow) (sub_with_borrow true a' b')
+  | a' :: 0, Unity   => Difference.append.bit (Bool.negate borrowed) (borrow false a' Unity)
+  | a' :: 0, b' :: 0 => Difference.append.bit borrowed (borrow borrowed a' b')
+  | a' :: 0, b' :: 1 => Difference.append.bit (Bool.negate borrowed) (borrow true a' b')
   | a' :: 1, Unity   =>
-      match borrow with
-      | true  => Difference.append_bit true (sub_with_borrow false a' Unity)
+      match borrowed with
+      | true  => Difference.append.bit true (borrow false a' Unity)
       | false => Difference.Greater (a' :: 0)
       end
-  | a' :: 1, b' :: 0 => Difference.append_bit (Bool.negate borrow) (sub_with_borrow false a' b')
-  | a' :: 1, b' :: 1 => Difference.append_bit borrow (sub_with_borrow borrow a' b')
+  | a' :: 1, b' :: 0 => Difference.append.bit (Bool.negate borrowed) (borrow false a' b')
+  | a' :: 1, b' :: 1 => Difference.append.bit borrowed (borrow borrowed a' b')
   end.
+
+End with'. (* Fast.difference.with' *)
+
+End difference. (* Fast.difference *)
 
 (* Fast.difference *)
 (* [Fast -> Fast -> Difference] *)
-Definition difference := fun (a : Fast) (b : Fast) . sub_with_borrow false a b.
+Definition difference := fun (a : Fast) (b : Fast) . difference.with'.borrow false a b.
 
 (* Fast.LessThan *)
 (* [Fast -> Fast -> Prop] *)
@@ -1826,22 +1870,28 @@ Definition sub := fun (a : Fast) (b : Fast) .
   | _                    => None
   end.
 
-(* [Unity] where [sub] has nothing, as [Nat.saturating_sub] does. *)
-(* Fast.saturating_sub *)
+Module sub. (* Fast.sub *)
+
+(* [Unity] where [sub] has nothing, as [Nat.sub.saturating] does. *)
+(* Fast.sub.saturating *)
 (* [Fast -> Fast -> Fast] *)
-Definition saturating_sub := fun (a : Fast) (b : Fast) .
+Definition saturating := fun (a : Fast) (b : Fast) .
   match sub a b with
   | Some k => k
   | None   => Unity
   end.
 
+End sub. (* Fast.sub *)
+
+Module select. (* Fast.select *)
+
 (* The digit [high] before [rest] when [carry] is set, [low] otherwise. *)
-(* Fast.select_digit *)
+(* Fast.select.digit *)
 (* [Bool -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
  *   -> (Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
  *   -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned]
  *)
-Definition select_digit :=
+Definition digit :=
   fun (carry : Bool)
     (low : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
     (high : Literal.DEC.Unsigned -> Literal.DEC.Unsigned)
@@ -1851,58 +1901,72 @@ Definition select_digit :=
     | false => low rest
     end.
 
-(* The carry out and the digits of twice [d] plus [carry], [d] the most
- * significant digit first: [carry] goes in at the lowest digit and each
+End select. (* Fast.select *)
+
+Module double. (* Fast.double *)
+
+Module dec. (* Fast.double.dec *)
+
+Module with'. (* Fast.double.dec.with' *)
+
+(* The carry out and the digits of twice [d] plus [carried], [d] the most
+ * significant digit first: [carried] goes in at the lowest digit and each
  * digit passes its own carry up.
  *)
-(* Fast.twice_with_carry *)
+(* Fast.double.dec.with'.carry *)
 (* [Bool -> Literal.DEC.Unsigned -> Product Bool Literal.DEC.Unsigned] *)
-Fixpoint twice_with_carry (carry : Bool) (d : Literal.DEC.Unsigned) : Product Bool Literal.DEC.Unsigned :=
+Fixpoint carry (carried : Bool) (d : Literal.DEC.Unsigned) : Product Bool Literal.DEC.Unsigned :=
   match d with
   | Literal.DEC.Unsigned.End
     =>
-      (carry, Literal.DEC.Unsigned.End)
+      (carried, Literal.DEC.Unsigned.End)
   | Literal.DEC.Unsigned.Zero d'
     =>
-      let r := twice_with_carry carry d' in
-      (false, select_digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
+      let r := carry carried d' in
+      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
   | Literal.DEC.Unsigned.One d'
     =>
-      let r := twice_with_carry carry d' in
-      (false, select_digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
+      let r := carry carried d' in
+      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
   | Literal.DEC.Unsigned.Two d'
     =>
-      let r := twice_with_carry carry d' in
-      (false, select_digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
+      let r := carry carried d' in
+      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
   | Literal.DEC.Unsigned.Three d'
     =>
-      let r := twice_with_carry carry d' in
-      (false, select_digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
+      let r := carry carried d' in
+      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
   | Literal.DEC.Unsigned.Four d'
     =>
-      let r := twice_with_carry carry d' in
-      (false, select_digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
+      let r := carry carried d' in
+      (false, select.digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
   | Literal.DEC.Unsigned.Five d'
     =>
-      let r := twice_with_carry carry d' in
-      (true, select_digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
+      let r := carry carried d' in
+      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.One (pi_2 r))
   | Literal.DEC.Unsigned.Six d'
     =>
-      let r := twice_with_carry carry d' in
-      (true, select_digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
+      let r := carry carried d' in
+      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Two Literal.DEC.Unsigned.Three (pi_2 r))
   | Literal.DEC.Unsigned.Seven d'
     =>
-      let r := twice_with_carry carry d' in
-      (true, select_digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
+      let r := carry carried d' in
+      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Four Literal.DEC.Unsigned.Five (pi_2 r))
   | Literal.DEC.Unsigned.Eight d'
     =>
-      let r := twice_with_carry carry d' in
-      (true, select_digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
+      let r := carry carried d' in
+      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Six Literal.DEC.Unsigned.Seven (pi_2 r))
   | Literal.DEC.Unsigned.Nine d'
     =>
-      let r := twice_with_carry carry d' in
-      (true, select_digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
+      let r := carry carried d' in
+      (true, select.digit (pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (pi_2 r))
   end%prod.
+
+End with'. (* Fast.double.dec.with' *)
+
+End dec. (* Fast.double.dec *)
+
+End double. (* Fast.double *)
 
 Module convert. (* Fast.convert *)
 
@@ -1930,18 +1994,22 @@ Definition numeral := fun (b : Fast) .
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
   let grow := fun (r : Product Bool Literal.DEC.Unsigned) .
-    (select_digit (pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
+    (select.digit (pi_1 r) (fun (rest : Literal.DEC.Unsigned) . rest)
       Literal.DEC.Unsigned.One (pi_2 r))%prod in
   match b with
   | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
-  | b' :: 0 => grow (twice_with_carry false (dec b'))
-  | b' :: 1 => grow (twice_with_carry true (dec b'))
+  | b' :: 0 => grow (double.dec.with'.carry false (dec b'))
+  | b' :: 1 => grow (double.dec.with'.carry true (dec b'))
   end.
 
-(* Fast.convert.into.dec_numeral *)
+Module numeral. (* Fast.convert.into.numeral *)
+
+(* Fast.convert.into.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec_numeral := fun (b : Fast) .
+Definition dec := fun (b : Fast) .
   Literal.Unsigned.DEC (convert.into.dec b).
+
+End numeral. (* Fast.convert.into.numeral *)
 
 (* The conversions to and from [Nat], used to state the laws:
  * [convert.into.nat] is unary, so it is for proofs, not for computing.
@@ -2010,12 +2078,14 @@ Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
   | Literal.DEC.Unsigned.Nine d'  => dec (acc * ten + (Unity :: 0 :: 0 :: 1)) d'
   end.
 
+Module numeral. (* Fast.convert.from.numeral *)
+
 (* The number a literal's digits spell in decimal. A [Fast] is never 0, so
  * a literal opening with 0 is refused.
  *)
-(* Fast.convert.from.dec_numeral *)
+(* Fast.convert.from.numeral.dec *)
 (* [Literal.Unsigned -> Option Fast] *)
-Definition dec_numeral := fun (u : Literal.Unsigned) .
+Definition dec := fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
@@ -2032,6 +2102,8 @@ Definition dec_numeral := fun (u : Literal.Unsigned) .
       end
   | Literal.Unsigned.HEX _ => None
   end.
+
+End numeral. (* Fast.convert.from.numeral *)
 
 (* Fast.convert.from.nat *)
 (* [Nat -> Fast] *)
@@ -2126,7 +2198,7 @@ Qed.
 (* Fast.conversion.carry *)
 Lemma carry
   : forall (carry : Bool) (a : Fast) (b : Fast),
-      convert.into.nat (add_with_carry carry a b)
+      convert.into.nat (add.with'.carry carry a b)
       = match carry with
         | true  => Nat.Successor (convert.into.nat a + convert.into.nat b)%n
         | false => (convert.into.nat a + convert.into.nat b)%n
@@ -2193,7 +2265,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
         leibniz (Nat.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
@@ -2202,7 +2274,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
         leibniz (Nat.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
@@ -2213,7 +2285,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry true &a' &b')
+          : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
@@ -2228,7 +2300,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
         leibniz (Nat.addition.right.successor (convert.into.nat &a' + convert.into.nat &a')%n
@@ -2260,7 +2332,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry true &a' &b')
+          : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
@@ -2273,7 +2345,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
+          : convert.into.nat (add.with'.carry false &a' &b') = (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH false &b'.
         leibniz &e in |- *.
         leibniz (Nat.addition.interchange (convert.into.nat &a') (convert.into.nat &a') (convert.into.nat &b') (convert.into.nat &b'))
@@ -2284,7 +2356,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry true &a' &b')
+          : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
@@ -2299,7 +2371,7 @@ Proof.
       *
         simpl in |- *.
         let proof e
-          : convert.into.nat (add_with_carry true &a' &b')
+          : convert.into.nat (add.with'.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' + convert.into.nat &b')%n
           := &IH true &b'.
         leibniz &e in |- *.
@@ -2388,7 +2460,7 @@ Module difference. (* Fast.conversion.difference *)
 
 (* A difference [d] stands for [m - n] when its outcome agrees with [m] and
  * [n]; the lemmas below carry that agreement through the operations
- * [sub_with_borrow] applies to the difference of the rest.
+ * [difference.with'.borrow] applies to the difference of the rest.
  *)
 (* Fast.conversion.difference.doubling *)
 Lemma doubling
@@ -2398,7 +2470,7 @@ Lemma doubling
       | Difference.Equal     => m = n
       | Difference.Greater p => (n + convert.into.nat p)%n = m
       end ->
-      match Difference.append_zero d with
+      match Difference.append.zero d with
       | Difference.Less      => (m + m < n + n)%n
       | Difference.Equal     => (m + m)%n = (n + n)%n
       | Difference.Greater p => (n + n + convert.into.nat p)%n = (m + m)%n
@@ -2438,7 +2510,7 @@ Lemma successor
       | Difference.Equal     => m = n
       | Difference.Greater p => (n + convert.into.nat p)%n = m
       end ->
-      match Difference.append_one d with
+      match Difference.append.one d with
       | Difference.Less      => (Nat.Successor (m + m) < n + n)%n
       | Difference.Equal     => Nat.Successor (m + m)%n = (n + n)%n
       | Difference.Greater p => (n + n + convert.into.nat p)%n = Nat.Successor (m + m)%n
@@ -2537,13 +2609,13 @@ Lemma borrow
   : forall (borrow : Bool) (a : Fast) (b : Fast),
       match borrow with
       | true  =>
-          match sub_with_borrow true a b with
+          match difference.with'.borrow true a b with
           | Difference.Less      => (convert.into.nat a < Nat.Successor (convert.into.nat b))%n
           | Difference.Equal     => convert.into.nat a = Nat.Successor (convert.into.nat b)
           | Difference.Greater p => (Nat.Successor (convert.into.nat b) + convert.into.nat p)%n = convert.into.nat a
           end
       | false =>
-          match sub_with_borrow false a b with
+          match difference.with'.borrow false a b with
           | Difference.Less      => (convert.into.nat a < convert.into.nat b)%n
           | Difference.Equal     => convert.into.nat a = convert.into.nat b
           | Difference.Greater p => (convert.into.nat b + convert.into.nat p)%n = convert.into.nat a
@@ -2607,49 +2679,49 @@ Proof.
       match borrow with | | end.
       *
         ipso (conversion.difference.doubling
-                (sub_with_borrow false &a' Unity) (convert.into.nat &a') Nat.One (&IH false Unity)).
+                (difference.with'.borrow false &a' Unity) (convert.into.nat &a') Nat.One (&IH false Unity)).
       *
         let proof h := conversion.difference.doubling.successor
-                        (sub_with_borrow false &a' Unity) (convert.into.nat &a') Nat.One
+                        (difference.with'.borrow false &a' Unity) (convert.into.nat &a') Nat.One
                         (&IH false Unity).
         ipso (modus aequans
                 (conversion.difference.cancellation
-                  (Difference.append_one (sub_with_borrow false &a' Unity))
+                  (Difference.append.one (difference.with'.borrow false &a' Unity))
                   (convert.into.nat &a' + convert.into.nat &a')%n Nat.One),
                 &h).
     +
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling.successor
-                        (sub_with_borrow true &a' &b') (convert.into.nat &a')
+                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         ipso (modus aequans
                 (conversion.difference.cancellation
-                  (Difference.append_one (sub_with_borrow true &a' &b'))
+                  (Difference.append.one (difference.with'.borrow true &a' &b'))
                   (convert.into.nat &a' + convert.into.nat &a')%n
                   (Nat.Successor (convert.into.nat &b' + convert.into.nat &b')%n)),
                 &h).
       *
         ipso (conversion.difference.doubling
-                (sub_with_borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
+                (difference.with'.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
                 (&IH false &b')).
     +
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling
-                        (sub_with_borrow true &a' &b') (convert.into.nat &a')
+                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling.successor
-                        (sub_with_borrow true &a' &b') (convert.into.nat &a')
+                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         ipso (modus aequans
                 (conversion.difference.cancellation
-                  (Difference.append_one (sub_with_borrow true &a' &b'))
+                  (Difference.append.one (difference.with'.borrow true &a' &b'))
                   (convert.into.nat &a' + convert.into.nat &a')%n
                   (Nat.Successor (convert.into.nat &b' + convert.into.nat &b')%n)),
                 &h).
@@ -2660,7 +2732,7 @@ Proof.
       match borrow with | | end.
       *
         ipso (conversion.difference.doubling.successor
-                (sub_with_borrow false &a' Unity) (convert.into.nat &a') Nat.One (&IH false Unity)).
+                (difference.with'.borrow false &a' Unity) (convert.into.nat &a') Nat.One (&IH false Unity)).
       *
         simpl in |- *.
         quod idem est.
@@ -2668,32 +2740,32 @@ Proof.
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling
-                        (sub_with_borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
+                        (difference.with'.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
                         (&IH false &b').
         ipso (modus aequans
                 (conversion.difference.cancellation
-                  (Difference.append_zero (sub_with_borrow false &a' &b'))
+                  (Difference.append.zero (difference.with'.borrow false &a' &b'))
                   (convert.into.nat &a' + convert.into.nat &a')%n (convert.into.nat &b' + convert.into.nat &b')%n),
                 &h).
       *
         ipso (conversion.difference.doubling.successor
-                (sub_with_borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
+                (difference.with'.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
                 (&IH false &b')).
     +
       match borrow with | | end.
       *
         let proof h := conversion.difference.doubling.successor
-                        (sub_with_borrow true &a' &b') (convert.into.nat &a')
+                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling
-                        (sub_with_borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
+                        (difference.with'.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
                         (&IH false &b').
         ipso (modus aequans
                 (conversion.difference.cancellation
-                  (Difference.append_zero (sub_with_borrow false &a' &b'))
+                  (Difference.append.zero (difference.with'.borrow false &a' &b'))
                   (convert.into.nat &a' + convert.into.nat &a')%n (convert.into.nat &b' + convert.into.nat &b')%n),
                 &h).
 Qed.
@@ -2778,10 +2850,10 @@ Module subtraction. (* Fast.conversion.subtraction *)
 (* Fast.conversion.subtraction.saturating *)
 Theorem saturating
   : forall (a : Fast) (b : Fast),
-      convert.into.nat (saturating_sub a b) = Nat.saturating_sub (convert.into.nat a) (convert.into.nat b).
+      convert.into.nat (sub.saturating a b) = Nat.sub.saturating (convert.into.nat a) (convert.into.nat b).
 Proof.
   intros a b.
-  simpl saturating_sub, Nat.saturating_sub in |- *.
+  simpl sub.saturating, Nat.sub.saturating in |- *.
   let proof e := conversion.subtraction &a &b.
   extro &e.
   match (sub &a &b) with | | k end.
@@ -3054,7 +3126,7 @@ Proof.
               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &b
-          (@WF.accessibility _ _ (WF.induced Nat.LessThan convert.into.nat
+          (@WF.accessibility _ _ (WF.induced.preservation Nat.LessThan convert.into.nat
             {| WF.accessibility := Nat.order.strict.wellfoundedness |}) &b)).
 Defined.
 
@@ -3161,13 +3233,13 @@ Proof.
     match (convert.into.dec &b') with | | d | d | d | d | d | d | d | d | d | d end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl in |- *. match (twice_with_carry false &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (twice_with_carry false &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (twice_with_carry false &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (twice_with_carry false &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry false &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
     + simpl in |- *.
       ipso I.
@@ -3183,13 +3255,13 @@ Proof.
     match (convert.into.dec &b') with | | d | d | d | d | d | d | d | d | d | d end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl in |- *. match (twice_with_carry true &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (twice_with_carry true &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (twice_with_carry true &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
-    + simpl in |- *. match (twice_with_carry true &d) with | o e end.
+    + simpl in |- *. match (double.dec.with'.carry true &d) with | o e end.
       match &o with | | end; simpl in |- *; ipso I.
     + simpl in |- *.
       ipso I.
@@ -3292,7 +3364,7 @@ Export (notations) Nat.Fast.
  *)
 Number Notation Nat.Fast.T Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
   : jw_nat_fast_scope.
-Number Notation Nat.Fast.T Nat.Fast.convert.from.dec_numeral Nat.Fast.convert.into.dec_numeral
+Number Notation Nat.Fast.T Nat.Fast.convert.from.numeral.dec Nat.Fast.convert.into.numeral.dec
   : jw_nat_fast_decimal_scope.
 Number Notation Nat.Fast.T Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
   : jw_nat_fast_scope.

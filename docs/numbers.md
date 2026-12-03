@@ -31,7 +31,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - `specification`: `convert.into.integer x = Some n` holds exactly when `x` is `n`;
 - `failure`: when the answer is `None`.
 
-Take the value out with `Option.unwrap_or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.test.some o` and `Option.test.none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `test.some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `test.none o = true <-> o = None`.
+Take the value out with `Option.unwrap.or d o`, which falls back to `d`, or with `Option.unwrap o h`, where `h` proves `~ (o = None)`: nothing fails at run time, so the proof takes the place of the failure. Chain two such steps with `Option.bind o f`, which hands the value to `f` and passes `None` on: `Option.bind (Integer.convert.into.nat0 x) Nat0.convert.into.nat` is `None` below one. `Option.binding.left.identity`, `Option.binding.right.identity` and `Option.binding.associativity` make `Option` a `Monad`, the instance `Option_monad` (see [Collections](collections.md)). `Option.test.some o` and `Option.test.none o` tell the two constructors apart as a `Bool`; `Option.classification.some.specification` states `test.some o = true <-> forsome a, o = Some a`, and `Option.classification.none.specification` states `test.none o = true <-> o = None`.
 
 ---
 
@@ -47,13 +47,13 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 **Subtraction is written `x - y` on the types where it is total**, `Integer`, `Rational` and `Bin.Signed`: `(3 - 5)%z` is `-2`.
 
 - A chain with a `-` is written grouped, `((1 - 2) - 3)%z`, never `(1 - 2 - 3)%z`, though both parse alike.
-- `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast` keep `sub` by name, since it answers an `Option` that is `None` where the result would not be in the type, beside `saturating_sub` where the type has it.
+- `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast` keep `sub` by name, since it answers an `Option` that is `None` where the result would not be in the type, beside `sub.saturating` where the type has it.
 - The laws are the same in the three types: `subtraction.specification` (`x - y = x + negate y`), `subtraction.inversion.addition` (`(x + y) - y = x`), `addition.inversion.subtraction` (`(x - y) + y = x`) and `subtraction.right.identity` (`x - 0 = x`). `x - x = 0` follows in two steps, `subtraction.specification` and then `addition.right.inverse`.
 - These types spend one constructor per unit, so a `Nat0` or `Integer` literal of 5000 or more stays a call to its parsing function until something computes it, and a `Nat` literal that large, which is built in full, draws a warning.
 
 **`m ^ n` is defined on `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast`**: `(2 ^ 10)%n0` is `1024`, and on `Nat.Fast` and `Nat0.Fast` it squares once per bit of `n`.
 
-- Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.n.fast.specialization` and `Power.n0.fast.specialization` the same for `Nat0`, `Nat.Fast` and `Nat0.Fast`. Every law of `Power` therefore holds for the four `^`.
+- Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.nat.specialization` states `Power.nat Nat.mul k m = Nat.power m k`, and `Power.nat0.specialization`, `Power.nat.fast.specialization` and `Power.nat0.fast.specialization` the same for `Nat0`, `Nat.Fast` and `Nat0.Fast`. Every law of `Power` therefore holds for the four `^`.
 
 **On `Nat0` and `Nat0.Fast`, a sum or a product is `0` only for the obvious reason**: `addition.conicality` turns `m + n = 0` into `m = 0 /\ n = 0`, and `multiplication.integrality` turns `m * n = 0` into `m = 0 \/ n = 0`. They make both types conical and integral semirings, `Nat0_conical_semiring` and `Nat0_integral_semiring`, `Nat0_Fast_conical_semiring` and `Nat0_Fast_integral_semiring` (see [Algebra](algebra.md)). `Nat0` also gives the tropical semiring on `Tropical.Semi.Ring Nat0`, with `Nat0.min` as its sum and `Nat0.add` as its product: `Nat0_tropical_semiring`, with its idempotent, conical and integral variants.
 
@@ -71,6 +71,8 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 | `Coprime a b` | `coprime a b` | `coprimality.reflection` | `Nat0.coprime 8 15` is `true` |
 
 - **`Coprime a b` states `gcd a b = 1`**, and `coprime` tests it.
+- **`Nat0.lcm a b` is the least common multiple**, `0` when either is `0`: `Nat0.lcm 4 6` is `12`. `Nat0.lcm.left.divisibility` and `Nat0.lcm.right.divisibility` state that `a` and `b` divide it, `Nat0.lcm.universality` that it divides every common multiple, and `Nat0.lcm.product` states `gcd a b * lcm a b = a * b`, beside `Nat0.lcm.commutativity`, `Nat0.lcm.left.annihilation` (`lcm 0 a = 0`) and `Nat0.lcm.right.annihilation` (`lcm a 0 = 0`). `Nat0.lcm.left.distributivity.gcd` states `gcd a (lcm b c) = lcm (gcd a b) (gcd a c)`.
+- **Divisibility is a lattice**, with `gcd` as its meet and `lcm` as its join, from `1` up to `0`: the theorems `Nat0.lattice.divisibility`, `Nat0.lattice.divisibility.bounded` and `Nat0.lattice.divisibility.distributive`. They are not instances, so the lattice found for `Nat0` stays the one of `<=`, `Nat0_min_max_bounded_below_lattice` from `0` (`Nat0.order.bottom`, `0 <= n`), and a proof passes divisibility by name. See [Lattice](lattice.md).
 - **Zero divides zero alone**: `Nat0.divides 0 0` is `true`, `Nat0.divides 0 7` is `false`.
 - **A positive divisor divides when it leaves no remainder**: `Nat0.divisibility.remainder` states `Divides (+ d) n <-> n %. d = 0`.
 - **No number is both even and odd**: `parity.exclusion` states `~ (Even n /\ Odd n)`, beside `parity.totality`, `Even n \/ Odd n`.
@@ -125,7 +127,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 **`Nat0.Fast` also has:**
 
 - `Nat0.Fast.gcd`, by Euclid's algorithm; a quotient or a gcd of two 64-bit numbers reduces in the kernel at once;
-- the bitwise `&&`, `||` and `^^`, with `shift_left`, `shift_right` and `test_bit`; `shift_right` is division by a power of two (`Nat0.Fast.shift.right.quotient`).
+- the bitwise `&&`, `||` and `^^`, with `shift.left`, `shift.right` and `test.bit`; `shift.right` is division by a power of two (`Nat0.Fast.shifting.right.quotient`).
 
 **Their laws are proved through the unary types.** `Nat.Fast.convert.into.nat`, `Nat0.Fast.convert.into.nat0` and `Bin.Signed.convert.into.integer` convert each to its counterpart, and the laws go through them (`Nat0.Fast.conversion.addition`, `Bin.Signed.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `Bin.Signed` is a ring, and its addition an abelian group.
 
@@ -133,14 +135,14 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 - **addition:** `Bin.Signed.addition.order.strict.monotonicity` (`y < z -> x + y < x + z`), its `cancellation`, `Bin.Signed.addition.order.monotonicity` for `<=`, `Bin.Signed.addition.order.mixed.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Bin.Signed.addition.order.accumulation` (both `<=`);
 - **negation and subtraction:** `Bin.Signed.order.negation.strict.reversal` (`x < y <-> - y < - x`), `Bin.Signed.order.negation.reversal` for `<=`, and `Bin.Signed.order.subtraction.{left.monotonicity, right.antitonicity, positivity}`;
-- **the successor:** `Bin.Signed.order.increment.{extensivity, specification, adjacency}`, `Bin.Signed.order.decrement.extensivity` and `Bin.Signed.order.discreteness` (`x < y + 1 <-> x <= y`);
+- **the successor:** `Bin.Signed.order.incrementation.{extensivity, specification, adjacency}`, `Bin.Signed.order.decrementation.extensivity` and `Bin.Signed.order.discreteness` (`x < y + 1 <-> x <= y`);
 - **signs:** `Bin.Signed.order.sign.negativity` (`Negative p < 0`) and `Bin.Signed.order.sign.positivity` (`0 < Positive p`), and `Bin.Signed.order.embedding.{preservation, nonnegativity}` for a `Nat0.Fast` read as a `Bin.Signed`;
 - **multiplication:** `Bin.Signed.multiplication.left.order.strict.{monotonicity, reversal}` (by a positive factor, by a negative one), `Bin.Signed.multiplication.left.order.monotonicity`, `Bin.Signed.multiplication.left.negation` and the signs of a product, `Bin.Signed.multiplication.sign.*`; `Nat0.Fast.multiplication.left.order.strict.monotonicity` is the same law for `Nat0.Fast`;
 - **comparison, minimum and maximum:** `Bin.Signed.comparison.{translation, negation}`, `Bin.Signed.minimum.left.distributivity.addition`, `Bin.Signed.maximum.left.distributivity.addition` and `Bin.Signed.minimum.duality`.
 
 **`Nat0.Fast`'s order meets its arithmetic** in the same way, with no sign to track:
 
-- **the least number:** `Nat0.Fast.order.minimum` (`0 <= n`);
+- **the least number:** `Nat0.Fast.order.bottom` (`0 <= n`);
 - **addition:** `Nat0.Fast.addition.right.order.extensivity` (`n <= m + n`), `Nat0.Fast.addition.order.monotonicity` (`m <= n -> k + m <= k + n`), its `cancellation`, `Nat0.Fast.addition.order.strict.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Nat0.Fast.addition.order.accumulation` (both `<=`);
 - **the successor:** `Nat0.Fast.order.succession` (`m < n -> m + 1 <= n`) and `Nat0.Fast.order.discreteness` (`n < 1 -> n = 0`);
 - **multiplication:** `Nat0.Fast.multiplication.left.order.strict.monotonicity` (by a positive factor) and `Nat0.Fast.multiplication.left.order.monotonicity`, which needs no premise on the factor;
