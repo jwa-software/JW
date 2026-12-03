@@ -1801,3 +1801,114 @@ Definition types_number_all_delivers_nat_fast_conversion_reflexive_order
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (a <= b)%nat_fast <-> (Nat.Fast.convert.into.nat a <= Nat.Fast.convert.into.nat b)%n
   := Nat.Fast.conversion.reflexive.order.
+
+Definition types_number_all_computes_nat0_fast_coprime
+  : Nat0.Fast.coprime 4%nat0_fast_decimal 9%nat0_fast_decimal = true
+    /\ Nat0.Fast.coprime 4%nat0_fast_decimal 6%nat0_fast_decimal = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_nat0_fast_conversion_coprime
+  : forall (a : Nat0.Fast) (b : Nat0.Fast),
+      Nat0.Fast.coprime a b
+      = Nat0.coprime (Nat0.Fast.convert.into.nat0 a) (Nat0.Fast.convert.into.nat0 b)
+  := Nat0.Fast.conversion.coprime.
+
+Definition types_number_all_delivers_rational_fast
+  : forall (n : Bin.Signed) (d : Nat.Fast),
+      Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d)) -> Rational.Fast
+  := Rational.Fast.introduction.
+
+Definition types_number_all_computes_rational_fast_make
+  : Rational.Fast.numerator
+      (Rational.Fast.make (Bin.Signed.Positive 4%nat_fast_decimal) 6%nat_fast_decimal)
+    = Bin.Signed.Positive 2%nat_fast_decimal
+    /\ Rational.Fast.denominator
+        (Rational.Fast.make (Bin.Signed.Positive 4%nat_fast_decimal) 6%nat_fast_decimal)
+      = 3%nat_fast_decimal
+    /\ Rational.Fast.numerator
+        (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal)
+      = Bin.Signed.Negative 2%nat_fast_decimal
+  := conjoin (Identity.reflexivity _),
+       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Theorem types_number_all_delivers_rational_fast_make_zero
+  : Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal = Rational.Fast.Zero.
+Proof.
+  ipso (@Rational.Fast.conversion.injectivity
+          (Rational.Fast.make Bin.Signed.Zero 5%nat_fast_decimal) Rational.Fast.Zero
+          (Identity.reflexivity _)).
+Qed.
+
+Definition types_number_all_computes_rational_fast_constants
+  : Rational.Fast.numerator Rational.Fast.Zero = Bin.Signed.Zero
+    /\ Rational.Fast.denominator Rational.Fast.Zero = Nat.Fast.Unity
+    /\ Rational.Fast.numerator Rational.Fast.One = Bin.Signed.Positive Nat.Fast.Unity
+    /\ Rational.Fast.denominator Rational.Fast.One = Nat.Fast.Unity
+  := conjoin (Identity.reflexivity _),
+       (conjoin (Identity.reflexivity _),
+         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Definition types_number_all_computes_rational_fast_convert_into_bin_signed
+  : Rational.Fast.convert.into.bin.signed
+      (Rational.Fast.make (Bin.Signed.Positive 6%nat_fast_decimal) 3%nat_fast_decimal)
+    = Some (Bin.Signed.Positive 2%nat_fast_decimal)
+    /\ Rational.Fast.convert.into.bin.signed
+        (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 2%nat_fast_decimal)
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_computes_rational_fast_convert_from_bin_signed
+  : Rational.Fast.numerator
+      (Rational.Fast.convert.from.bin.signed (Bin.Signed.Negative 5%nat_fast_decimal))
+    = Bin.Signed.Negative 5%nat_fast_decimal
+    /\ Rational.Fast.denominator
+        (Rational.Fast.convert.from.bin.signed (Bin.Signed.Negative 5%nat_fast_decimal))
+      = Nat.Fast.Unity
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_computes_rational_fast_convert_into_rational
+  : Rational.numerator
+      (Rational.Fast.convert.into.rational
+        (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal))
+    = (-2)%z
+    /\ Rational.denominator
+        (Rational.Fast.convert.into.rational
+          (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal))
+      = 3%n
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_rational_fast_making_irreducibility
+  : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
+      Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
+      (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d' ->
+      Assert (Nat0.Fast.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d'))
+  := Rational.Fast.making.irreducibility.
+
+Definition types_number_all_delivers_rational_fast_conversion_numerator
+  : forall (x : Rational.Fast),
+      Bin.Signed.convert.into.integer (Rational.Fast.numerator x)
+      = Rational.numerator (Rational.Fast.convert.into.rational x)
+  := Rational.Fast.conversion.numerator.
+
+Definition types_number_all_delivers_rational_fast_conversion_denominator
+  : forall (x : Rational.Fast),
+      Nat.Fast.convert.into.nat (Rational.Fast.denominator x)
+      = Rational.denominator (Rational.Fast.convert.into.rational x)
+  := Rational.Fast.conversion.denominator.
+
+Definition types_number_all_delivers_rational_fast_conversion_injectivity
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.convert.into.rational x = Rational.Fast.convert.into.rational y -> x = y
+  := @Rational.Fast.conversion.injectivity.
+
+Definition types_number_all_delivers_rational_fast_conversion_making
+  : forall (n : Bin.Signed) (d : Nat.Fast),
+      Rational.Fast.convert.into.rational (Rational.Fast.make n d)
+      = Rational.make (Bin.Signed.convert.into.integer n) (Nat.Fast.convert.into.nat d)
+  := Rational.Fast.conversion.making.
+
+Definition types_number_all_delivers_rational_fast_conversion_embedding
+  : forall (n : Bin.Signed),
+      Rational.Fast.convert.into.rational (Rational.Fast.convert.from.bin.signed n)
+      = Rational.convert.from.integer (Bin.Signed.convert.into.integer n)
+  := Rational.Fast.conversion.embedding.
