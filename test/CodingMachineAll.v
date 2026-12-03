@@ -2435,6 +2435,13 @@ Definition coding_machine_all_computes_f32_round_ties_even_representable
           0 12582912%nat0_fast_decimal (- 22%nat0_fast_decimal)%b_signed I
   := Identity.reflexivity _.
 
+Definition coding_machine_all_computes_f32_add
+  : F32.convert.into.bits
+      (F32.add IEEE754.Rounding.TiesToEven
+        (F32.convert.from.bits 0x3DCCCCCD%u32) (F32.convert.from.bits 0x3E4CCCCD%u32))
+      = 0x3E99999A%u32
+  := Identity.reflexivity _.
+
 Definition coding_machine_all_delivers_f64
   : F64
   := F64.zero.positive.
@@ -2505,4 +2512,61 @@ Definition coding_machine_all_computes_f64_round_ties_away_tie
   : F64.convert.into.representation
       (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b_signed)
       = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b_signed I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_add
+  : F64.convert.into.bits
+      (F64.add IEEE754.Rounding.TiesToEven
+        (F64.convert.from.bits 0x3FB999999999999A%u64)
+        (F64.convert.from.bits 0x3FC999999999999A%u64))
+      = 0x3FD3333333333334%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_add_zero
+  : F64.add IEEE754.Rounding.TiesToEven F64.zero.negative F64.zero.positive = F64.zero.positive
+    /\ F64.add IEEE754.Rounding.TiesToEven F64.zero.negative F64.zero.negative = F64.zero.negative
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_sub_nan
+  : F64.sub IEEE754.Rounding.TiesToEven F64.infinity.positive F64.infinity.positive = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_mul_nan
+  : F64.mul IEEE754.Rounding.TiesToEven F64.zero.positive F64.infinity.positive = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_div
+  : F64.convert.into.bits
+      (F64.div IEEE754.Rounding.TiesToEven
+        (F64.convert.from.bits 0x3FF0000000000000%u64)
+        (F64.convert.from.bits 0x4008000000000000%u64))
+      = 0x3FD5555555555555%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_div_nan
+  : F64.div IEEE754.Rounding.TiesToEven F64.zero.positive F64.zero.positive = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_div_infinity
+  : F64.div IEEE754.Rounding.TiesToEven
+      (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.positive
+      = F64.infinity.positive
+    /\ F64.div IEEE754.Rounding.TiesToEven
+      (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.negative
+      = F64.infinity.negative
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_root_square
+  : F64.convert.into.bits
+      (F64.root.square IEEE754.Rounding.TiesToEven (F64.convert.from.bits 0x4000000000000000%u64))
+      = 0x3FF6A09E667F3BCD%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_root_square_nan
+  : F64.root.square IEEE754.Rounding.TiesToEven (F64.convert.from.bits 0xBFF0000000000000%u64)
+      = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_root_square_zero
+  : F64.root.square IEEE754.Rounding.TiesToEven F64.zero.negative = F64.zero.negative
   := Identity.reflexivity _.

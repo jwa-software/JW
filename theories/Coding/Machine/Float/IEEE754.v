@@ -3,12 +3,14 @@
  *)
 
 From JW Require Import Algebra.Group.
+From JW Require Import Algebra.Ring.
 From JW Require Import Coding.Machine.Bit.
 From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
+From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
@@ -45,6 +47,19 @@ Abbreviation Classification := T.
 End Classification. (* Classification *)
 
 Abbreviation Classification := Classification.T.
+
+(* IEEE 754's rounding-direction attributes that round to the nearest value. *)
+Module Rounding. (* Rounding *)
+
+Inductive T : Type :=
+  | TiesToEven : T
+  | TiesToAway : T.
+
+Abbreviation Rounding := T.
+
+End Rounding. (* Rounding *)
+
+Abbreviation Rounding := Rounding.T.
 
 (* What a binary interchange format of IEEE 754 provides: the widths of its
  * fields, its precision, bias and exponent range, and its bits read as a
@@ -191,6 +206,45 @@ Local Definition scale := fun (u : Bin.Signed) .
   match u with
   | Bin.Signed.Positive r => (10 ^ r)%nat_fast
   | _                     => Nat.Fast.Unity
+  end.
+
+Module root. (* root *)
+
+(* From the root [q] and the remainder [rho] of [c], those of [4 * c + b]:
+ * twice [q], plus one when [4 * q + 1] fits in [4 * rho + b].
+ *)
+(* root.step *)
+(* [Product Nat0.Fast Nat0.Fast -> Nat0.Fast -> Product Nat0.Fast Nat0.Fast] *)
+Local Definition step := fun (x : Product Nat0.Fast Nat0.Fast) (b : Nat0.Fast) .
+  match x with
+  | Product.introduction q rho =>
+      let remainder := (Nat0.Fast.Positive 100%nat_fast * rho + b)%nat0_fast in
+      let trial := (Nat0.Fast.Positive 100%nat_fast * q + 1)%nat0_fast in
+      match Nat0.Fast.less_than remainder trial with
+      | true  => Product.introduction (Nat0.Fast.Positive 10%nat_fast * q)%nat0_fast remainder
+      | false =>
+          Product.introduction
+            (Nat0.Fast.Positive 10%nat_fast * q + 1)%nat0_fast
+            (Nat0.Fast.saturating_sub remainder trial)
+      end
+  end.
+
+End root. (* root *)
+
+(* The integer square root [q] of [n] and the remainder [n - q * q], two bits
+ * of [n] at a time from its leading ones.
+ *)
+(* root *)
+(* [Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
+Local Fixpoint root (n : Nat.Fast) : Product Nat0.Fast Nat0.Fast :=
+  match n with
+  | Nat.Fast.Unity                 => Product.introduction 1%nat0_fast 0%nat0_fast
+  | (Nat.Fast.Unity :: 0)%nat_fast => Product.introduction 1%nat0_fast 1%nat0_fast
+  | (Nat.Fast.Unity :: 1)%nat_fast => Product.introduction 1%nat0_fast 10%nat0_fast
+  | (c :: 0 :: 0)%nat_fast         => root.step (root c) 0%nat0_fast
+  | (c :: 0 :: 1)%nat_fast         => root.step (root c) 1%nat0_fast
+  | (c :: 1 :: 0)%nat_fast         => root.step (root c) 10%nat0_fast
+  | (c :: 1 :: 1)%nat_fast         => root.step (root c) 11%nat0_fast
   end.
 
 (* The value [(-1)^s * n / d * 2^e], the power of two in the numerator or the
@@ -2609,6 +2663,763 @@ Qed.
 
 End closeness. (* closeness *)
 
+(* Sums and products of values [exact s n d e]. *)
+Module combination. (* combination *)
+
+(* combination.negation *)
+Local Lemma negation
+  : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
+      exact (~. s)%bit n d e = Rational.negate (exact s n d e).
+Proof.
+  intros s n d e.
+  match &s with | | end.
+  - ipso (refl _).
+  - lemma facto : exact 1%bit &n &d &e = Rational.negate (exact 0%bit &n &d &e).
+    {
+      ipso (refl _).
+    }
+    leibniz &facto, (Group.inversion.involution (op := Rational.add) (exact 0%bit &n &d &e))
+      in |- *.
+    ipso (refl _).
+Qed.
+
+(* combination.sum *)
+Local Lemma sum
+  : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+      (exact s u v g + exact s u' v g)%q = exact s (u + u')%nat0_fast v g.
+Proof.
+  intros s u u' v g.
+  match &s with | | end.
+  - ipso (distance.sum &u &u' &v &g).
+  - lemma facto
+      : (exact 1%bit &u &v &g + exact 1%bit &u' &v &g)%q
+        = Rational.negate (exact 0%bit &u &v &g + exact 0%bit &u' &v &g)%q.
+    {
+      leibniz
+        (Group.Abelian.inversion.homomorphism (op := Rational.add)
+          (exact 0%bit &u &v &g) (exact 0%bit &u' &v &g))
+        in |- *.
+      ipso (refl _).
+    }
+    leibniz &facto, (distance.sum &u &u' &v &g) in |- *.
+    ipso (refl _).
+Qed.
+
+(* Opposite signs leave the difference of the numerators. *)
+(* combination.cancellation *)
+Local Lemma cancellation
+  : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast)
+      (g : Bin.Signed),
+      u = (u' + c)%nat0_fast -> (exact s u v g + exact (~. s)%bit u' v g)%q = exact s c v g.
+Proof.
+  intros s u u' c v g h.
+  leibniz
+    (combination.negation &s &u' &v &g), &h, <- (combination.sum &s &u' &c &v &g),
+    <- (Rational.subtraction.specification
+      (exact &s &u' &v &g + exact &s &c &v &g)%q (exact &s &u' &v &g)),
+    (difference.cancellation (exact &s &u' &v &g) (exact &s &c &v &g))
+    in |- *.
+  quod idem est.
+Qed.
+
+(* Two values at one exponent and one denominator sum to a value there. *)
+(* combination.closure *)
+Local Lemma closure
+  : forall (s1 : Bit) (u1 : Nat0.Fast) (s2 : Bit) (u2 : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
+      forsome (s : Bit) (u : Nat0.Fast), (exact s1 u1 v g + exact s2 u2 v g)%q = exact s u v g.
+Proof.
+  intros s1 u1 s2 u2 v g.
+  lemma opposite
+    : forall (s : Bit) (a : Nat0.Fast) (b : Nat0.Fast),
+        forsome (t : Bit) (u : Nat0.Fast),
+          (exact s a &v &g + exact (~. s)%bit b &v &g)%q = exact t u &v &g.
+  {
+    intros s a b.
+    match (Nat0.Fast.less_than &a &b) with | | end |- c.
+    - let proof lt
+        := modus aequans (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &c.
+      let proof back
+        := Nat0.Fast.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &lt).
+      exists (~. &s)%bit, (Nat0.Fast.saturating_sub &b &a).
+      leibniz
+        (Rational.addition.commutativity (exact &s &a &v &g) (exact (~. &s)%bit &b &v &g))
+        in |- *.
+      lemma flip : exact &s &a &v &g = exact (~. ~. &s)%bit &a &v &g.
+      {
+        leibniz (Bit.flipping.involution &s) in |- *.
+        quod idem est.
+      }
+      leibniz &flip in |- *.
+      ipso
+        (combination.cancellation
+          (~. &s)%bit &b &a (Nat0.Fast.saturating_sub &b &a) &v &g (symm &back)).
+    - let proof le
+        := modus aequans (Ordered.order.strict.refutation (compare := Nat0.Fast.compare) _ _), &c.
+      let proof back := Nat0.Fast.subtraction.saturating.specification &le.
+      exists &s, (Nat0.Fast.saturating_sub &a &b).
+      ipso (combination.cancellation &s &a &b (Nat0.Fast.saturating_sub &a &b) &v &g (symm &back)).
+  }
+  match &s1 with | | end; match &s2 with | | end.
+  - exists 0%bit, (&u1 + &u2)%nat0_fast.
+    ipso (combination.sum 0%bit &u1 &u2 &v &g).
+  - ipso (opposite 0%bit &u1 &u2).
+  - ipso (opposite 1%bit &u1 &u2).
+  - exists 1%bit, (&u1 + &u2)%nat0_fast.
+    ipso (combination.sum 1%bit &u1 &u2 &v &g).
+Qed.
+
+(* combination.product *)
+Local Lemma product
+  : forall (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
+      (exact s1 n1 d1 e1 * exact s2 n2 d2 e2)%q
+      = exact (s1 ^. s2)%bit (n1 * n2)%nat0_fast (d1 * d2)%nat_fast (e1 + e2)%b_signed.
+Proof.
+  intros s1 n1 d1 e1 s2 n2 d2 e2.
+  lemma magnitude
+    : (exact 0%bit &n1 &d1 &e1 * exact 0%bit &n2 &d2 &e2)%q
+      = exact 0%bit (&n1 * &n2)%nat0_fast (&d1 * &d2)%nat_fast (&e1 + &e2)%b_signed.
+  {
+    lemma integer
+      : forall (a : Nat0.Fast) (b : Nat0.Fast),
+          (Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 a)
+            * Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 b))%z
+          = Integer.convert.from.nat0 (Nat0.Fast.convert.into.nat0 (a * b)%nat0_fast).
+    {
+      intros a b.
+      match &a with | | p end; match &b with | | r end.
+      - ipso (refl _).
+      - ipso (refl _).
+      - ipso (refl _).
+      - simpl in |- *.
+        leibniz (Nat.Fast.conversion.multiplication &p &r) in |- *.
+        quod idem est.
+    }
+    let proof h
+      := Rational.make.multiplication.homomorphism
+        (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &e1) * &n1)%nat0_fast)
+        (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &e1) * &d1)%nat_fast)
+        (Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive (scale &e2) * &n2)%nat0_fast)
+        (Nat.Fast.convert.into.nat (scale (Bin.Signed.negate &e2) * &d2)%nat_fast).
+    leibniz
+      (integer
+        (Nat0.Fast.Positive (scale &e1) * &n1)%nat0_fast
+        (Nat0.Fast.Positive (scale &e2) * &n2)%nat0_fast),
+      <- (Nat.Fast.conversion.multiplication
+        (scale (Bin.Signed.negate &e1) * &d1)%nat_fast
+        (scale (Bin.Signed.negate &e2) * &d2)%nat_fast)
+      in &h.
+    lemma balance
+      : ((Nat0.Fast.Positive (scale &e1) * Nat0.Fast.Positive (scale &e2))
+          * Nat0.Fast.Positive (scale (Bin.Signed.negate (&e1 + &e2)%b_signed))
+        = Nat0.Fast.Positive (scale (&e1 + &e2)%b_signed)
+          * (Nat0.Fast.Positive (scale (Bin.Signed.negate &e1))
+            * Nat0.Fast.Positive (scale (Bin.Signed.negate &e2))))%nat0_fast.
+    {
+      let proof a := congru Nat0.Fast.Positive, (scaling.addition &e1 &e2).
+      let proof b
+        : (Nat0.Fast.Positive (scale (&e1 + &e2)%b_signed)
+            * (Nat0.Fast.Positive (scale (Bin.Signed.negate &e1))
+              * Nat0.Fast.Positive (scale (Bin.Signed.negate &e2)))
+          = Nat0.Fast.Positive (scale (Bin.Signed.negate (&e1 + &e2)%b_signed))
+            * (Nat0.Fast.Positive (scale &e1) * Nat0.Fast.Positive (scale &e2)))%nat0_fast
+        := &a.
+      leibniz
+        &b,
+        (Nat0.Fast.multiplication.commutativity
+          (Nat0.Fast.Positive (scale &e1) * Nat0.Fast.Positive (scale &e2))%nat0_fast
+          (Nat0.Fast.Positive (scale (Bin.Signed.negate (&e1 + &e2)%b_signed))))
+        in |- *.
+      quod idem est.
+    }
+    lemma facto
+      : (((Nat0.Fast.Positive (scale &e1) * &n1) * (Nat0.Fast.Positive (scale &e2) * &n2))
+          * (Nat0.Fast.Positive (scale (Bin.Signed.negate (&e1 + &e2)%b_signed))
+            * (Nat0.Fast.Positive &d1 * Nat0.Fast.Positive &d2))
+        = (Nat0.Fast.Positive (scale (&e1 + &e2)%b_signed) * (&n1 * &n2))
+          * ((Nat0.Fast.Positive (scale (Bin.Signed.negate &e1)) * Nat0.Fast.Positive &d1)
+            * (Nat0.Fast.Positive (scale (Bin.Signed.negate &e2))
+              * Nat0.Fast.Positive &d2)))%nat0_fast.
+    {
+      leibniz
+        (multiplication.interchange
+          (Nat0.Fast.Positive (scale &e1)) &n1 (Nat0.Fast.Positive (scale &e2)) &n2),
+        (multiplication.interchange
+          (Nat0.Fast.Positive (scale &e1) * Nat0.Fast.Positive (scale &e2))%nat0_fast
+          (&n1 * &n2)%nat0_fast
+          (Nat0.Fast.Positive (scale (Bin.Signed.negate (&e1 + &e2)%b_signed)))
+          (Nat0.Fast.Positive &d1 * Nat0.Fast.Positive &d2)%nat0_fast),
+        (multiplication.interchange
+          (Nat0.Fast.Positive (scale (Bin.Signed.negate &e1))) (Nat0.Fast.Positive &d1)
+          (Nat0.Fast.Positive (scale (Bin.Signed.negate &e2))) (Nat0.Fast.Positive &d2)),
+        (multiplication.interchange
+          (Nat0.Fast.Positive (scale (&e1 + &e2)%b_signed)) (&n1 * &n2)%nat0_fast
+          (Nat0.Fast.Positive (scale (Bin.Signed.negate &e1))
+            * Nat0.Fast.Positive (scale (Bin.Signed.negate &e2)))%nat0_fast
+          (Nat0.Fast.Positive &d1 * Nat0.Fast.Positive &d2)%nat0_fast),
+        &balance
+        in |- *.
+      quod idem est.
+    }
+    let proof f
+      := fraction.equality
+        ((Nat0.Fast.Positive (scale &e1) * &n1) * (Nat0.Fast.Positive (scale &e2) * &n2))%nat0_fast
+        ((scale (Bin.Signed.negate &e1) * &d1) * (scale (Bin.Signed.negate &e2) * &d2))%nat_fast
+        (Nat0.Fast.Positive (scale (&e1 + &e2)%b_signed) * (&n1 * &n2))%nat0_fast
+        (scale (Bin.Signed.negate (&e1 + &e2)%b_signed) * (&d1 * &d2))%nat_fast.
+    ipso (trans &h, (modus aequans &f, &facto)).
+  }
+  match &s1 with | | end; match &s2 with | | end.
+  - ipso &magnitude.
+  - lemma facto : exact 1%bit &n2 &d2 &e2 = Rational.negate (exact 0%bit &n2 &d2 &e2).
+    {
+      ipso (refl _).
+    }
+    leibniz
+      &facto,
+      (Ring.multiplication.right.negation (mul := Rational.mul)
+        (exact 0%bit &n1 &d1 &e1) (exact 0%bit &n2 &d2 &e2)),
+      &magnitude
+      in |- *.
+    ipso (refl _).
+  - lemma facto : exact 1%bit &n1 &d1 &e1 = Rational.negate (exact 0%bit &n1 &d1 &e1).
+    {
+      ipso (refl _).
+    }
+    leibniz
+      &facto,
+      (Ring.multiplication.left.negation (mul := Rational.mul)
+        (exact 0%bit &n1 &d1 &e1) (exact 0%bit &n2 &d2 &e2)),
+      &magnitude
+      in |- *.
+    ipso (refl _).
+  - lemma facto1 : exact 1%bit &n1 &d1 &e1 = Rational.negate (exact 0%bit &n1 &d1 &e1).
+    {
+      ipso (refl _).
+    }
+    lemma facto2 : exact 1%bit &n2 &d2 &e2 = Rational.negate (exact 0%bit &n2 &d2 &e2).
+    {
+      ipso (refl _).
+    }
+    leibniz
+      &facto1, &facto2,
+      (Ring.multiplication.left.negation (mul := Rational.mul)
+        (exact 0%bit &n1 &d1 &e1) (Rational.negate (exact 0%bit &n2 &d2 &e2))),
+      (Ring.multiplication.right.negation (mul := Rational.mul)
+        (exact 0%bit &n1 &d1 &e1) (exact 0%bit &n2 &d2 &e2)),
+      (Group.inversion.involution (op := Rational.add)
+        (exact 0%bit &n1 &d1 &e1 * exact 0%bit &n2 &d2 &e2)%q),
+      &magnitude
+      in |- *.
+    ipso (refl _).
+Qed.
+
+(* A positive numerator gives a value that is not zero. *)
+(* combination.nonvanishing *)
+Local Lemma nonvanishing
+  : forall (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
+      ~ (exact s (Nat0.Fast.Positive a) d e = Rational.Zero).
+Proof.
+  intros s a d e.
+  simpl (~ _) in |- *.
+  intro h.
+  match &s with | | end.
+  - let proof p := value.positivity &a &d &e.
+    leibniz &h in &p.
+    ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
+  - let proof p := value.negativity &a &d &e.
+    leibniz &h in &p.
+    ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
+Qed.
+
+End combination. (* combination *)
+
+(* Laws of [root], the integer square root with its remainder. *)
+Module extraction. (* extraction *)
+
+(* From a root [q] of [n] with remainder [rho], [root.step] gives a root of
+ * [4 * n + b] with its remainder, for a digit [b] below 4.
+ *)
+(* extraction.step *)
+Local Lemma step
+  : forall (q : Nat0.Fast) (rho : Nat0.Fast) (n : Nat0.Fast) (b : Nat0.Fast) (q' : Nat0.Fast)
+      (rho' : Nat0.Fast),
+      (q * q + rho = n)%nat0_fast
+      -> (rho <= q + q)%nat0_fast
+      -> (b <= 11)%nat0_fast
+      -> root.step (Product.introduction q rho) b = Product.introduction q' rho'
+      -> (q' * q' + rho' = Nat0.Fast.Positive 100%nat_fast * n + b)%nat0_fast
+        /\ (rho' <= q' + q')%nat0_fast.
+Proof.
+  intros q rho n b q' rho' hn hr hb e.
+  lemma unfolded
+    : root.step (Product.introduction &q &rho) &b
+      = match
+          Nat0.Fast.less_than
+            (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+            (Nat0.Fast.Positive 100%nat_fast * &q + 1)%nat0_fast
+        with
+        | true  =>
+            Product.introduction
+              (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
+              (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+        | false =>
+            Product.introduction
+              (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast
+              (Nat0.Fast.saturating_sub
+                (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+                (Nat0.Fast.Positive 100%nat_fast * &q + 1)%nat0_fast)
+        end.
+  {
+    ipso (refl _).
+  }
+  leibniz &unfolded in &e.
+  lemma square
+    : ((Nat0.Fast.Positive 10%nat_fast * &q) * (Nat0.Fast.Positive 10%nat_fast * &q)
+      = Nat0.Fast.Positive 100%nat_fast * (&q * &q))%nat0_fast.
+  {
+    leibniz
+      (multiplication.interchange
+        (Nat0.Fast.Positive 10%nat_fast) &q (Nat0.Fast.Positive 10%nat_fast) &q)
+      in |- *.
+    ipso (refl _).
+  }
+  lemma total
+    : (Nat0.Fast.Positive 100%nat_fast * (&q * &q) + (Nat0.Fast.Positive 100%nat_fast * &rho + &b)
+      = Nat0.Fast.Positive 100%nat_fast * &n + &b)%nat0_fast.
+  {
+    match
+      (Nat0.Fast.multiplication.distributivity.over.addition
+        (Nat0.Fast.Positive 100%nat_fast) (&q * &q)%nat0_fast &rho)
+      with | spread _ end.
+    leibniz
+      <- (Nat0.Fast.addition.associativity
+        (Nat0.Fast.Positive 100%nat_fast * (&q * &q))%nat0_fast
+        (Nat0.Fast.Positive 100%nat_fast * &rho)%nat0_fast &b),
+      <- &spread, &hn
+      in |- *.
+    quod idem est.
+  }
+  lemma four
+    : (Nat0.Fast.Positive 100%nat_fast * &q
+      = Nat0.Fast.Positive 10%nat_fast * &q + Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast.
+  {
+    match
+      (Nat0.Fast.multiplication.distributivity.over.addition
+        &q (Nat0.Fast.Positive 10%nat_fast) (Nat0.Fast.Positive 10%nat_fast))
+      with | _ spread end.
+    ipso &spread.
+  }
+  match
+    (Nat0.Fast.less_than
+      (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+      (Nat0.Fast.Positive 100%nat_fast * &q + 1)%nat0_fast)
+    with | | end |- c.
+  - let proof e
+      : Product.introduction
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
+          (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+        = Product.introduction &q' &rho'
+      := &e.
+    match (Product.introduction.injectivity &e) with | qe re end.
+    leibniz <- &qe, <- &re in |- *.
+    divide et impera.
+    + leibniz &square in |- *.
+      ipso &total.
+    + let proof below
+        := modus aequans
+          (Ordered.order.strict.reflection (compare := Nat0.Fast.compare) _ _), &c.
+      let proof up := Nat0.Fast.order.succession _ _ &below.
+      leibniz
+        (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast 1%nat0_fast),
+        (Nat0.Fast.addition.commutativity
+          (Nat0.Fast.Positive 100%nat_fast * &q)%nat0_fast 1%nat0_fast)
+        in &up.
+      let proof cut := Nat0.Fast.addition.order.cancellation _ _ _ &up.
+      leibniz &four in &cut.
+      ipso &cut.
+  - let proof e
+      : Product.introduction
+          (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast
+          (Nat0.Fast.saturating_sub
+            (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+            (Nat0.Fast.Positive 100%nat_fast * &q + 1)%nat0_fast)
+        = Product.introduction &q' &rho'
+      := &e.
+    match (Product.introduction.injectivity &e) with | qe re end.
+    leibniz <- &qe, <- &re in |- *.
+    let proof fits
+      := modus aequans
+        (Ordered.order.strict.refutation (compare := Nat0.Fast.compare) _ _), &c.
+    let proof rest := Nat0.Fast.subtraction.saturating.specification &fits.
+    lemma squared
+      : ((Nat0.Fast.Positive 10%nat_fast * &q + 1) * (Nat0.Fast.Positive 10%nat_fast * &q + 1)
+        = Nat0.Fast.Positive 100%nat_fast * (&q * &q)
+          + (Nat0.Fast.Positive 100%nat_fast * &q + 1))%nat0_fast.
+    {
+      match
+        (Nat0.Fast.multiplication.distributivity.over.addition
+          (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast 1%nat0_fast)
+        with | _ outer end.
+      match
+        (Nat0.Fast.multiplication.distributivity.over.addition
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast 1%nat0_fast)
+        with | inner _ end.
+      match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast)
+        with | one _ end.
+      match (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast)
+        with | _ unit end.
+      leibniz
+        &outer, &inner, &one, &unit,
+        (Nat0.Fast.addition.associativity
+          (Nat0.Fast.Positive 10%nat_fast * &q * (Nat0.Fast.Positive 10%nat_fast * &q))%nat0_fast
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
+          (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast),
+        <- (Nat0.Fast.addition.associativity
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast
+          (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast 1%nat0_fast),
+        &square, <- &four
+        in |- *.
+      quod idem est.
+    }
+    divide et impera.
+    + leibniz
+        &squared,
+        (Nat0.Fast.addition.associativity
+          (Nat0.Fast.Positive 100%nat_fast * (&q * &q))%nat0_fast
+          (Nat0.Fast.Positive 100%nat_fast * &q + 1)%nat0_fast
+          (Nat0.Fast.saturating_sub
+            (Nat0.Fast.Positive 100%nat_fast * &rho + &b)%nat0_fast
+            (Nat0.Fast.Positive 100%nat_fast * &q + 1)%nat0_fast)),
+        &rest
+        in |- *.
+      ipso &total.
+    + lemma bound
+        : (Nat0.Fast.Positive 100%nat_fast * &rho + &b
+          <= (Nat0.Fast.Positive 100%nat_fast * &q + 1)
+            + ((Nat0.Fast.Positive 10%nat_fast * &q + 1)
+              + (Nat0.Fast.Positive 10%nat_fast * &q + 1)))%nat0_fast.
+      {
+        match
+          (Nat0.Fast.multiplication.distributivity.over.addition
+            (Nat0.Fast.Positive 100%nat_fast) &q &q)
+          with | spread _ end.
+        leibniz
+          (Nat0.Fast.addition.interchange
+            (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast 1%nat0_fast
+            (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast 1%nat0_fast),
+          <- &four,
+          (Nat0.Fast.addition.interchange
+            (Nat0.Fast.Positive 100%nat_fast * &q)%nat0_fast 1%nat0_fast
+            (Nat0.Fast.Positive 100%nat_fast * &q)%nat0_fast (1 + 1)%nat0_fast),
+          <- &spread
+          in |- *.
+        let proof wide
+          := Nat0.Fast.multiplication.left.order.monotonicity
+            (Nat0.Fast.Positive 100%nat_fast) _ _ &hr.
+        ipso (Nat0.Fast.addition.order.accumulation _ _ _ _ &wide &hb).
+      }
+      leibniz <- &rest in &bound.
+      ipso (Nat0.Fast.addition.order.cancellation _ _ _ &bound).
+Qed.
+
+(* [root n] is [q] with [q * q + rho = n] and [rho <= 2 * q], so that
+ * [q * q <= n < (q + 1) * (q + 1)].
+ *)
+(* extraction.specification *)
+Local Lemma specification
+  : forall (n : Nat.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
+      root n = Product.introduction q rho
+      -> (q * q + rho = Nat0.Fast.Positive n)%nat0_fast /\ (rho <= q + q)%nat0_fast.
+Proof.
+  lemma lift
+    : forall (c : Nat.Fast) (b : Nat0.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
+        (forall (q0 : Nat0.Fast) (rho0 : Nat0.Fast),
+          root c = Product.introduction q0 rho0
+          -> (q0 * q0 + rho0 = Nat0.Fast.Positive c)%nat0_fast /\ (rho0 <= q0 + q0)%nat0_fast)
+        -> (b <= 11)%nat0_fast
+        -> root.step (root c) b = Product.introduction q rho
+        -> (q * q + rho = Nat0.Fast.Positive 100%nat_fast * Nat0.Fast.Positive c + b)%nat0_fast
+          /\ (rho <= q + q)%nat0_fast.
+  {
+    intros c b q rho spec hb e.
+    match (root &c) with | q0 rho0 end |- r.
+    match (&spec &q0 &rho0 (refl _)) with | hn hr end.
+    ipso (extraction.step &q0 &rho0 (Nat0.Fast.Positive &c) &b &q &rho &hn &hr &hb &e).
+  }
+  lemma triple
+    : forall (c : Nat.Fast),
+        (forall (q : Nat0.Fast) (rho : Nat0.Fast),
+          root c = Product.introduction q rho
+          -> (q * q + rho = Nat0.Fast.Positive c)%nat0_fast /\ (rho <= q + q)%nat0_fast)
+        /\ (forall (q : Nat0.Fast) (rho : Nat0.Fast),
+              root (c :: 0)%nat_fast = Product.introduction q rho
+              -> (q * q + rho = Nat0.Fast.Positive (c :: 0)%nat_fast)%nat0_fast
+                /\ (rho <= q + q)%nat0_fast)
+        /\ (forall (q : Nat0.Fast) (rho : Nat0.Fast),
+              root (c :: 1)%nat_fast = Product.introduction q rho
+              -> (q * q + rho = Nat0.Fast.Positive (c :: 1)%nat_fast)%nat0_fast
+                /\ (rho <= q + q)%nat0_fast).
+  {
+    intro c.
+    match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
+    - divide et impera.
+      + intros q rho e.
+        let proof e : Product.introduction 1%nat0_fast 0%nat0_fast = Product.introduction &q &rho
+          := &e.
+        match (Product.introduction.injectivity &e) with | qe re end.
+        leibniz <- &qe, <- &re in |- *.
+        ipso (conjoin (refl _), (Nat0.Fast.order.minimum _)).
+      + divide et impera.
+        * intros q rho e.
+          let proof e : Product.introduction 1%nat0_fast 1%nat0_fast = Product.introduction &q &rho
+            := &e.
+          match (Product.introduction.injectivity &e) with | qe re end.
+          leibniz <- &qe, <- &re in |- *.
+          lemma less : (1 < 1 + 1)%nat0_fast.
+          {
+            simpl Nat0.Fast.LessThan in |- *.
+            exists Nat.Fast.Unity.
+            ipso (refl _).
+          }
+          ipso (conjoin (refl _), (Closure.Reflexive.inclusion _ _ &less)).
+        * intros q rho e.
+          let proof e
+            : Product.introduction 1%nat0_fast 10%nat0_fast = Product.introduction &q &rho
+            := &e.
+          match (Product.introduction.injectivity &e) with | qe re end.
+          leibniz <- &qe, <- &re in |- *.
+          ipso (conjoin (refl _), (Closure.Reflexive.reflexivity _)).
+    - match &IH with | s rest end.
+      match &rest with | s0 _ end.
+      divide et impera.
+      + ipso &s0.
+      + divide et impera.
+        * intros q rho e.
+          let proof e : root.step (root &c') 0%nat0_fast = Product.introduction &q &rho := &e.
+          match (lift &c' 0%nat0_fast &q &rho &s (Nat0.Fast.order.minimum _) &e) with | x y end.
+          ipso (conjoin &x, &y).
+        * intros q rho e.
+          let proof e : root.step (root &c') 1%nat0_fast = Product.introduction &q &rho := &e.
+          lemma digit : (1 <= 11)%nat0_fast.
+          {
+            lemma less : (1 < 11)%nat0_fast.
+            {
+              simpl Nat0.Fast.LessThan in |- *.
+              exists 10%nat_fast.
+              ipso (refl _).
+            }
+            ipso (Closure.Reflexive.inclusion _ _ &less).
+          }
+          match (lift &c' 1%nat0_fast &q &rho &s &digit &e) with | x y end.
+          ipso (conjoin &x, &y).
+    - match &IH with | s rest end.
+      match &rest with | _ s1 end.
+      divide et impera.
+      + ipso &s1.
+      + divide et impera.
+        * intros q rho e.
+          let proof e : root.step (root &c') 10%nat0_fast = Product.introduction &q &rho := &e.
+          lemma digit : (10 <= 11)%nat0_fast.
+          {
+            lemma less : (10 < 11)%nat0_fast.
+            {
+              simpl Nat0.Fast.LessThan in |- *.
+              exists Nat.Fast.Unity.
+              ipso (refl _).
+            }
+            ipso (Closure.Reflexive.inclusion _ _ &less).
+          }
+          match (lift &c' 10%nat0_fast &q &rho &s &digit &e) with | x y end.
+          ipso (conjoin &x, &y).
+        * intros q rho e.
+          let proof e : root.step (root &c') 11%nat0_fast = Product.introduction &q &rho := &e.
+          match (lift &c' 11%nat0_fast &q &rho &s (Closure.Reflexive.reflexivity _) &e)
+            with | x y end.
+          ipso (conjoin &x, &y).
+  }
+  intros n q rho e.
+  match (triple &n) with | s _ end.
+  ipso (&s &q &rho &e).
+Qed.
+
+(* No [u] up to the root [q] of [n] has a square above [n]. *)
+(* extraction.lower *)
+Local Lemma lower
+  : forall (q : Nat0.Fast) (rho : Nat0.Fast) (n : Nat0.Fast) (u : Nat0.Fast),
+      (q * q + rho = n)%nat0_fast -> (u <= q)%nat0_fast -> (u * u <= n)%nat0_fast.
+Proof.
+  intros q rho n u h le.
+  let proof a := Nat0.Fast.multiplication.left.order.monotonicity &u _ _ &le.
+  let proof b := Nat0.Fast.multiplication.left.order.monotonicity &q _ _ &le.
+  leibniz (Nat0.Fast.multiplication.commutativity &q &u) in &b.
+  let proof c := Nat0.Fast.addition.right.order.extensivity &rho (&q * &q)%nat0_fast.
+  leibniz (Nat0.Fast.addition.commutativity &rho (&q * &q)%nat0_fast), &h in &c.
+  ipso (Closure.Reflexive.transitivity _ _ _ (Closure.Reflexive.transitivity _ _ _ &a &b) &c).
+Qed.
+
+(* Every [u] above the root [q] of [n] has a square above [n]. *)
+(* extraction.upper *)
+Local Lemma upper
+  : forall (q : Nat0.Fast) (rho : Nat0.Fast) (n : Nat0.Fast) (u : Nat0.Fast),
+      (q * q + rho = n)%nat0_fast
+      -> (rho <= q + q)%nat0_fast
+      -> (q < u)%nat0_fast
+      -> (n < u * u)%nat0_fast.
+Proof.
+  intros q rho n u h hr lt.
+  let proof next := Nat0.Fast.order.succession _ _ &lt.
+  let proof a := Nat0.Fast.multiplication.left.order.monotonicity (&q + 1)%nat0_fast _ _ &next.
+  let proof b := Nat0.Fast.multiplication.left.order.monotonicity &u _ _ &next.
+  leibniz (Nat0.Fast.multiplication.commutativity &u (&q + 1)%nat0_fast) in &b.
+  let proof square := Closure.Reflexive.transitivity _ _ _ &a &b.
+  lemma expansion
+    : ((&q + 1) * (&q + 1) = &q * &q + ((&q + &q) + 1))%nat0_fast.
+  {
+    match (Nat0.Fast.multiplication.distributivity.over.addition (&q + 1)%nat0_fast &q 1%nat0_fast)
+      with | left _ end.
+    match (Nat0.Fast.multiplication.distributivity.over.addition &q &q 1%nat0_fast)
+      with | _ right end.
+    match (Nat0.Fast.multiplication.identity &q) with | one _ end.
+    match (Nat0.Fast.multiplication.identity (&q + 1)%nat0_fast) with | _ unit end.
+    leibniz
+      &left, &right, &one, &unit,
+      (Nat0.Fast.addition.associativity (&q * &q)%nat0_fast &q (&q + 1)%nat0_fast),
+      <- (Nat0.Fast.addition.associativity &q &q 1%nat0_fast)
+      in |- *.
+    quod idem est.
+  }
+  leibniz &expansion in &square.
+  let proof wide := Nat0.Fast.addition.order.monotonicity (&q * &q)%nat0_fast _ _ &hr.
+  leibniz &h in &wide.
+  lemma step : ((&q + &q) < (&q + &q) + 1)%nat0_fast.
+  {
+    simpl Nat0.Fast.LessThan in |- *.
+    exists Nat.Fast.Unity.
+    ipso (refl _).
+  }
+  let proof gap
+    := Nat0.Fast.addition.order.strict.monotonicity
+      (&q * &q)%nat0_fast _ (&q * &q)%nat0_fast _ (Closure.Reflexive.reflexivity _) &step.
+  ipso
+    (Closure.Reflexive.right.absorption (Closure.Reflexive.left.absorption &wide &gap) &square).
+Qed.
+
+End extraction. (* extraction *)
+
+(* Laws of the nearer of two values. *)
+Module nearness. (* nearness *)
+
+(* When [r] is no farther from [c] than [w], their sum is at most [c + c] for
+ * [w] below [r] and at least [c + c] for [w] above it.
+ *)
+(* nearness.midpoint *)
+Local Lemma midpoint
+  : forall (c : Rational) (r : Rational) (w : Rational),
+      (abs (c - r)%q <= abs (c - w)%q)%q
+      -> ((w < r)%q -> (r + w <= c + c)%q) /\ ((r < w)%q -> (c + c <= r + w)%q).
+Proof.
+  intros c r w near.
+  lemma lift : forall (x : Rational) (y : Rational) (z : Rational), (x < y)%q -> (x + z < y + z)%q.
+  {
+    intros x y z h.
+    let proof s := Rational.addition.order.strict.monotonicity &z &x &y &h.
+    leibniz (Rational.addition.commutativity &z &x), (Rational.addition.commutativity &z &y) in &s.
+    ipso &s.
+  }
+  lemma shift
+    : forall (x : Rational) (y : Rational) (z : Rational), (x <= y)%q -> (x + z <= y + z)%q.
+  {
+    intros x y z h.
+    simpl Rational.LessThanOrEqualTo, Closure.Reflexive in &h.
+    match &h with | same | less end.
+    - leibniz &same in |- *.
+      ipso (Closure.Reflexive.reflexivity _).
+    - ipso (Closure.Reflexive.inclusion _ _ (&lift &x &y &z &less)).
+  }
+  divide et impera.
+  - intro below.
+    match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &r)
+      with | cr | rest end.
+    + leibniz (distance.below &c &r &cr) in &near.
+      match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &w)
+        with | cw | rest' end.
+      * leibniz (distance.below &c &w &cw) in &near.
+        let proof d := difference.monotonicity &w &r &c &below.
+        ex
+          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
+            (Closure.Reflexive.left.absorption &near &d))
+          quodlibet.
+      * match &rest' with | cw | wc end.
+        --  leibniz <- &cw, (distance.point &c) in &near.
+            let proof p := difference.positivity &c &r &cr.
+            ex
+              (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
+                (Closure.Reflexive.left.absorption &near &p))
+              quodlibet.
+        --  leibniz (distance.above &w &c &wc) in &near.
+            let proof s := &shift _ _ (&c + &w)%q &near.
+            leibniz
+              <- (Rational.addition.associativity (&r - &c)%q &c &w),
+              (Rational.addition.inversion.subtraction &r &c),
+              (Rational.addition.commutativity &c &w),
+              <- (Rational.addition.associativity (&c - &w)%q &w &c),
+              (Rational.addition.inversion.subtraction &c &w)
+              in &s.
+            ipso &s.
+    + match &rest with | cr | rc end.
+      * leibniz <- &cr in &below |- *.
+        let proof s := Rational.addition.order.strict.monotonicity &c &w &c &below.
+        ipso (Closure.Reflexive.inclusion _ _ &s).
+      * let proof wc := Rational.order.strict.transitivity _ _ _ &below &rc.
+        let proof s1 := Rational.addition.order.strict.monotonicity &r &w &c &wc.
+        let proof s2 := &lift &r &c &c &rc.
+        ipso (Closure.Reflexive.inclusion _ _ (Rational.order.strict.transitivity _ _ _ &s1 &s2)).
+  - intro above.
+    match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &r)
+      with | cr | rest end.
+    + let proof cw := Rational.order.strict.transitivity _ _ _ &cr &above.
+      let proof s1 := &lift &c &r &c &cr.
+      let proof s2 := Rational.addition.order.strict.monotonicity &r &c &w &cw.
+      ipso (Closure.Reflexive.inclusion _ _ (Rational.order.strict.transitivity _ _ _ &s1 &s2)).
+    + match &rest with | cr | rc end.
+      * leibniz <- &cr in &above |- *.
+        let proof s := Rational.addition.order.strict.monotonicity &c &c &w &above.
+        ipso (Closure.Reflexive.inclusion _ _ &s).
+      * leibniz (distance.above &r &c &rc) in &near.
+        match (Ordered.order.strict.trichotomy (compare := Rational.compare) &c &w)
+          with | cw | rest' end.
+        --  leibniz (distance.below &c &w &cw) in &near.
+            let proof s := &shift _ _ (&r + &c)%q &near.
+            leibniz
+              <- (Rational.addition.associativity (&c - &r)%q &r &c),
+              (Rational.addition.inversion.subtraction &c &r),
+              (Rational.addition.commutativity &r &c),
+              <- (Rational.addition.associativity (&w - &c)%q &c &r),
+              (Rational.addition.inversion.subtraction &w &c),
+              (Rational.addition.commutativity &w &r)
+              in &s.
+            ipso &s.
+        --  match &rest' with | cw | wc end.
+            ++  leibniz <- &cw, (distance.point &c) in &near.
+                let proof p := difference.positivity &r &c &rc.
+                ex
+                  (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
+                    (Closure.Reflexive.left.absorption &near &p))
+                  quodlibet.
+            ++  leibniz (distance.above &w &c &wc) in &near.
+                let proof d := difference.antitonicity &r &w &c &above.
+                ex
+                  (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
+                    (Closure.Reflexive.left.absorption &near &d))
+                  quodlibet.
+Qed.
+
+End nearness. (* nearness *)
+
 (* A number of a format [F]: its bits, read as IEEE 754 reads them, and the
  * laws of that reading.
  *)
@@ -3158,6 +3969,187 @@ Definition away := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed)
 End ties. (* Laws.round.ties *)
 
 End round. (* Laws.round *)
+
+(* Laws.round *)
+(* [Rounding -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
+Definition round := fun (m : Rounding) .
+  match m with
+  | Rounding.TiesToEven => round.ties.even
+  | Rounding.TiesToAway => round.ties.away
+  end.
+
+(* The sign bit flipped, a NaN's included. *)
+(* Laws.negate *)
+(* [T -> T] *)
+Definition negate := fun (x : T) .
+  convert.from.representation
+    (match convert.into.representation x with
+      | Representation.Zero s         => Representation.Zero (~. s)%bit
+      | Representation.Infinity s     => Representation.Infinity (~. s)%bit
+      | Representation.NaN s n a      => Representation.NaN (~. s)%bit n a
+      | Representation.Finite s n e a => Representation.Finite (~. s)%bit n e a
+      end).
+
+(* The sign bit cleared, a NaN's included. *)
+(* Laws.abs *)
+(* [T -> T] *)
+Definition abs := fun (x : T) .
+  convert.from.representation
+    (match convert.into.representation x with
+      | Representation.Zero _         => Representation.Zero 0%bit
+      | Representation.Infinity _     => Representation.Infinity 0%bit
+      | Representation.NaN _ n a      => Representation.NaN 0%bit n a
+      | Representation.Finite _ n e a => Representation.Finite 0%bit n e a
+      end).
+
+Module add. (* Laws.add *)
+
+(* The sum of [(-1)^sx * mx * 2^ex] and [(-1)^sy * my * 2^ey], both read at
+ * the lower exponent, rounded once; equal magnitudes of opposite signs give
+ * [+0].
+ *)
+(* Laws.add.finite *)
+(* [Rounding -> Bit -> Nat0.Fast -> Bin.Signed -> Bit -> Nat0.Fast -> Bin.Signed -> T] *)
+Local Definition finite :=
+  fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+    (ey : Bin.Signed) .
+  let e  := Bin.Signed.min ex ey in
+  let ax := (Nat0.Fast.Positive (scale (ex - e)%b_signed) * mx)%nat0_fast in
+  let ay := (Nat0.Fast.Positive (scale (ey - e)%b_signed) * my)%nat0_fast in
+  match Bit.equal_to sx sy with
+  | true  => round m sx (ax + ay)%nat0_fast Nat.Fast.Unity e
+  | false =>
+      match Nat0.Fast.compare ax ay with
+      | Comparison.Less    => round m sy (Nat0.Fast.saturating_sub ay ax) Nat.Fast.Unity e
+      | Comparison.Equal   => round m sx (Nat0.Fast.saturating_sub ax ay) Nat.Fast.Unity e
+      | Comparison.Greater => round m sx (Nat0.Fast.saturating_sub ax ay) Nat.Fast.Unity e
+      end
+  end.
+
+End add. (* Laws.add *)
+
+(* A NaN operand or infinities of opposite signs give [nan.quiet], an
+ * infinity otherwise wins, two zeros give [-0] only when both are [-0], and a
+ * zero leaves the other operand's value.
+ *)
+(* Laws.add *)
+(* [Rounding -> T -> T -> T] *)
+Definition add := fun (m : Rounding) (x : T) (y : T) .
+  match convert.into.representation x, convert.into.representation y with
+  | Representation.NaN _ _ _, _ => nan.quiet
+  | _, Representation.NaN _ _ _ => nan.quiet
+  | Representation.Infinity sx, Representation.Infinity sy =>
+      match Bit.equal_to sx sy with
+      | true  => x
+      | false => nan.quiet
+      end
+  | Representation.Infinity _, _ => x
+  | _, Representation.Infinity _ => y
+  | Representation.Zero sx, Representation.Zero sy =>
+      convert.from.representation (Representation.Zero (sx &. sy)%bit)
+  | Representation.Zero _, Representation.Finite sy my ey _ => round m sy my Nat.Fast.Unity ey
+  | Representation.Finite sx mx ex _, Representation.Zero _ => round m sx mx Nat.Fast.Unity ex
+  | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>
+      add.finite m sx mx ex sy my ey
+  end.
+
+(* Laws.sub *)
+(* [Rounding -> T -> T -> T] *)
+Definition sub := fun (m : Rounding) (x : T) (y : T) . add m x (negate y).
+
+(* A NaN operand, zero by infinity and infinity by zero give [nan.quiet];
+ * otherwise the sign is the xor of the signs, and an infinity or a zero
+ * operand gives an infinity or a zero.
+ *)
+(* Laws.mul *)
+(* [Rounding -> T -> T -> T] *)
+Definition mul := fun (m : Rounding) (x : T) (y : T) .
+  match convert.into.representation x, convert.into.representation y with
+  | Representation.NaN _ _ _, _ => nan.quiet
+  | _, Representation.NaN _ _ _ => nan.quiet
+  | Representation.Infinity _, Representation.Zero _ => nan.quiet
+  | Representation.Zero _, Representation.Infinity _ => nan.quiet
+  | Representation.Infinity sx, Representation.Infinity sy =>
+      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+  | Representation.Infinity sx, Representation.Finite sy _ _ _ =>
+      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+  | Representation.Finite sx _ _ _, Representation.Infinity sy =>
+      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+  | Representation.Zero sx, Representation.Zero sy =>
+      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+  | Representation.Zero sx, Representation.Finite sy _ _ _ =>
+      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+  | Representation.Finite sx _ _ _, Representation.Zero sy =>
+      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+  | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>
+      round m (sx ^. sy)%bit (mx * my)%nat0_fast Nat.Fast.Unity (ex + ey)%b_signed
+  end.
+
+(* A NaN operand, two zeros and two infinities give [nan.quiet]; otherwise
+ * the sign is the xor of the signs, an infinity or a zero divisor gives an
+ * infinity, and a zero or an infinite divisor a zero. A finite significand is
+ * never zero, so the branch for one reads it as a zero divisor.
+ *)
+(* Laws.div *)
+(* [Rounding -> T -> T -> T] *)
+Definition div := fun (m : Rounding) (x : T) (y : T) .
+  match convert.into.representation x, convert.into.representation y with
+  | Representation.NaN _ _ _, _ => nan.quiet
+  | _, Representation.NaN _ _ _ => nan.quiet
+  | Representation.Infinity _, Representation.Infinity _ => nan.quiet
+  | Representation.Zero _, Representation.Zero _ => nan.quiet
+  | Representation.Infinity sx, Representation.Zero sy =>
+      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+  | Representation.Infinity sx, Representation.Finite sy _ _ _ =>
+      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+  | Representation.Finite sx _ _ _, Representation.Zero sy =>
+      convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+  | Representation.Zero sx, Representation.Infinity sy =>
+      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+  | Representation.Finite sx _ _ _, Representation.Infinity sy =>
+      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+  | Representation.Zero sx, Representation.Finite sy _ _ _ =>
+      convert.from.representation (Representation.Zero (sx ^. sy)%bit)
+  | Representation.Finite sx mx ex _, Representation.Finite sy my ey _ =>
+      match my with
+      | Nat0.Fast.Zero       =>
+          convert.from.representation (Representation.Infinity (sx ^. sy)%bit)
+      | Nat0.Fast.Positive b => round m (sx ^. sy)%bit mx b (ex - ey)%b_signed
+      end
+  end.
+
+Module root. (* Laws.root *)
+
+(* A NaN, [-inf] and a negative nonzero value give [nan.quiet], and a zero
+ * or [+inf] is its own root. A positive value is [n * 4^k] for
+ * [k = -(bias + t)], one below the least exponent, and its root is [q * 2^k]
+ * for the root [q] of [n] when no remainder is left, and lies strictly
+ * between [q * 2^k] and [(q + 1) * 2^k] otherwise, where [(q + 1/2) * 2^k]
+ * stands for it; a finite significand is never zero, so its branch gives [x].
+ *)
+(* Laws.root.square *)
+(* [Rounding -> T -> T] *)
+Definition square := fun (m : Rounding) (x : T) .
+  match convert.into.representation x with
+  | Representation.Zero _              => x
+  | Representation.Infinity Bit.Zero   => x
+  | Representation.Infinity Bit.One    => nan.quiet
+  | Representation.NaN _ _ _           => nan.quiet
+  | Representation.Finite Bit.One _ _ _ => nan.quiet
+  | Representation.Finite Bit.Zero mx ex _ =>
+      let k := Bin.Signed.Negative (F.bias + F.width.significand.trailing)%nat_fast in
+      match mx with
+      | Nat0.Fast.Zero       => x
+      | Nat0.Fast.Positive b =>
+          match IEEE754.root (scale (ex - k - k)%b_signed * b)%nat_fast with
+          | Product.introduction q Nat0.Fast.Zero => round m 0%bit q Nat.Fast.Unity k
+          | Product.introduction q (Nat0.Fast.Positive _) =>
+              round m 0%bit (Nat0.Fast.Positive 10%nat_fast * q + 1)%nat0_fast 10%nat_fast k
+          end
+      end
+  end.
+
+End root. (* Laws.root *)
 
 (* Laws.doubling *)
 Local Lemma doubling : forall (b : Nat.Fast), (b + b = b :: 0)%nat_fast.
@@ -6123,8 +7115,8 @@ Local Lemma proximity
       (z : T) (r : Rational) (w : Rational),
       convert.into.rational (convert.from.representation (round.nearest up s a d e)) = Some r
       -> convert.into.rational z = Some w
-      -> (abs (exact s a d e - r)%q <= abs (exact s a d e - w)%q)%q
-        /\ (abs (exact s a d e - r)%q = abs (exact s a d e - w)%q
+      -> (IEEE754.abs (exact s a d e - r)%q <= IEEE754.abs (exact s a d e - w)%q)%q
+        /\ (IEEE754.abs (exact s a d e - r)%q = IEEE754.abs (exact s a d e - w)%q
           -> w = r
             \/ (((round.quotient up a d (e - round.quantum a d e)%b_signed
                   = (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b_signed * a)%nat_fast
@@ -6144,13 +7136,13 @@ Local Lemma proximity
                       /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b_signed) *
                         d)%nat_fast)%nat0_fast
                   = true))
-              /\ (abs w
+              /\ (IEEE754.abs w
                   = exact 0%bit
                       (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b_signed * a)%nat_fast
                         /. (scale (Bin.Signed.negate (e - round.quantum a d e)%b_signed) *
                           d)%nat_fast)%nat0_fast
                       Nat.Fast.Unity (round.quantum a d e)
-                \/ abs w
+                \/ IEEE754.abs w
                   = exact 0%bit
                       (++ (Nat0.Fast.Positive (scale (e - round.quantum a d e)%b_signed *
                         a)%nat_fast
@@ -6367,7 +7359,7 @@ Proof.
         ipso (disjoin (trans (value.zero &sz &y &g), (symm (value.zero &s &y &g))), _).
       * match &tie with | rt vq end.
         lemma av
-          : abs (exact &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
+          : IEEE754.abs (exact &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
             = exact 0%bit &v Nat.Fast.Unity &g.
         {
           leibniz (distance.magnitude &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g) in |- *.
@@ -6385,9 +7377,9 @@ Proof.
             ipso (disjoin _, (conjoin &h1, (&h3 &rt))).
         }
         lemma which
-          : abs (exact &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
+          : IEEE754.abs (exact &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
               = exact 0%bit &Q Nat.Fast.Unity &k
-            \/ abs (exact &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
+            \/ IEEE754.abs (exact &sz (&v * Nat0.Fast.Positive &y)%nat0_fast &y &g)
               = exact 0%bit (++ &Q)%nat0_fast Nat.Fast.Unity &k.
         {
           leibniz &av in |- *.
@@ -6741,7 +7733,7 @@ Theorem nearest
             (w : Rational),
             convert.into.rational (f s n d e) = Some r
             -> convert.into.rational z = Some w
-            -> (abs (exact s n d e - r)%q <= abs (exact s n d e - w)%q)%q.
+            -> (IEEE754.abs (exact s n d e - r)%q <= IEEE754.abs (exact s n d e - w)%q)%q.
 Proof.
   intros f h s n d e z r w hr hw.
   match &n with | | a end.
@@ -6764,10 +7756,10 @@ Qed.
 Local Lemma bound
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (r : Rational),
-      (exact 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= abs (exact s a d e))%q
+      (exact 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= IEEE754.abs (exact s a d e))%q
       -> convert.into.rational (convert.from.representation (round.nearest up s a d e)) = Some r
-      -> (abs (r - exact s a d e)%q
-          <= abs (exact s a d e)
+      -> (IEEE754.abs (r - exact s a d e)%q
+          <= IEEE754.abs (exact s a d e)
             * exact 0%bit 1%nat0_fast Nat.Fast.Unity (Bin.Signed.negate F.precision))%q.
 Proof.
   intros up s a d e r hn hr.
@@ -6985,10 +7977,11 @@ Theorem error
   : forall (f : Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T),
       f = round.ties.even \/ f = round.ties.away
       -> forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
-            (exact 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= abs (exact s n d e))%q
+            (exact 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum
+              <= IEEE754.abs (exact s n d e))%q
             -> convert.into.rational (f s n d e) = Some r
-            -> (abs (r - exact s n d e)%q
-                <= abs (exact s n d e)
+            -> (IEEE754.abs (r - exact s n d e)%q
+                <= IEEE754.abs (exact s n d e)
                  * exact 0%bit 1%nat0_fast Nat.Fast.Unity (Bin.Signed.negate F.precision))%q.
 Proof.
   intros f h s n d e r hn hr.
@@ -7285,7 +8278,7 @@ Theorem parity
       -> convert.into.rational (round.ties.even s n d e) = Some r
       -> convert.into.rational z = Some w
       -> ~ (w = r)
-      -> abs (exact s n d e - r)%q = abs (exact s n d e - w)%q
+      -> IEEE754.abs (exact s n d e - r)%q = IEEE754.abs (exact s n d e - w)%q
       -> forsome (h : Nat0.Fast), m = (Nat0.Fast.Positive 10%nat_fast * h)%nat0_fast.
 Proof.
   intros s n d e z r w s' m e' a hrep hr hw ne h.
@@ -7323,8 +8316,8 @@ Theorem magnitude
       (w : Rational),
       convert.into.rational (round.ties.away s n d e) = Some r
       -> convert.into.rational z = Some w
-      -> abs (exact s n d e - r)%q = abs (exact s n d e - w)%q
-      -> (abs w <= abs r)%q.
+      -> IEEE754.abs (exact s n d e - r)%q = IEEE754.abs (exact s n d e - w)%q
+      -> (IEEE754.abs w <= IEEE754.abs r)%q.
 Proof.
   intros s n d e z r w hr hw h.
   match &n with | | a end.
@@ -7343,7 +8336,7 @@ Proof.
         ex &f0 quodlibet.
       * match &up with | mq _ end.
         let proof ar
-          := trans (congru abs, (rounding.result _ &s &a &d &e &r &hr)),
+          := trans (congru IEEE754.abs, (rounding.result _ &s &a &d &e &r &hr)),
             (distance.magnitude &s _ Nat.Fast.Unity _).
         leibniz &ar, &mq in |- *.
         match &which with | lw | hw' end.
@@ -7358,5 +8351,1884 @@ End away. (* Laws.rounding.ties.away *)
 End ties. (* Laws.rounding.ties *)
 
 End rounding. (* Laws.rounding *)
+
+(* Each test read off the kind of the representation. *)
+Module testing. (* Laws.testing *)
+
+(* Laws.testing.nan *)
+Local Lemma nan
+  : forall (x : T),
+      test.nan x
+      = match convert.into.representation x with
+        | Representation.NaN _ _ _ => true
+        | _                        => false
+        end.
+Proof.
+  intro x.
+  simpl test.nan, classify in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end.
+  - match &s with | | end; ipso (refl _).
+  - match &s with | | end; ipso (refl _).
+  - match (Representation.test.quiet &p) with | | end; ipso (refl _).
+  - match (Representation.test.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
+Qed.
+
+(* Laws.testing.infinite *)
+Local Lemma infinite
+  : forall (x : T),
+      test.infinite x
+      = match convert.into.representation x with
+        | Representation.Infinity _ => true
+        | _                         => false
+        end.
+Proof.
+  intro x.
+  simpl test.infinite, classify in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end.
+  - match &s with | | end; ipso (refl _).
+  - match &s with | | end; ipso (refl _).
+  - match (Representation.test.quiet &p) with | | end; ipso (refl _).
+  - match (Representation.test.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
+Qed.
+
+(* Laws.testing.zero *)
+Local Lemma zero
+  : forall (x : T),
+      test.zero x
+      = match convert.into.representation x with
+        | Representation.Zero _ => true
+        | _                     => false
+        end.
+Proof.
+  intro x.
+  simpl test.zero, classify in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end.
+  - match &s with | | end; ipso (refl _).
+  - match &s with | | end; ipso (refl _).
+  - match (Representation.test.quiet &p) with | | end; ipso (refl _).
+  - match (Representation.test.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
+Qed.
+
+(* Laws.testing.finite *)
+Local Lemma finite
+  : forall (x : T),
+      test.finite x
+      = match convert.into.representation x with
+        | Representation.Zero _         => true
+        | Representation.Finite _ _ _ _ => true
+        | _                             => false
+        end.
+Proof.
+  intro x.
+  simpl test.finite, classify in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end.
+  - match &s with | | end; ipso (refl _).
+  - match &s with | | end; ipso (refl _).
+  - match (Representation.test.quiet &p) with | | end; ipso (refl _).
+  - match (Representation.test.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
+Qed.
+
+End testing. (* Laws.testing *)
+
+(* Laws of [negate]. *)
+Module negation. (* Laws.negation *)
+
+(* Laws.negation.representation *)
+Local Lemma representation
+  : forall (x : T),
+      convert.into.representation (negate x)
+      = match convert.into.representation x with
+        | Representation.Zero s         => Representation.Zero (~. s)%bit
+        | Representation.Infinity s     => Representation.Infinity (~. s)%bit
+        | Representation.NaN s n a      => Representation.NaN (~. s)%bit n a
+        | Representation.Finite s n e a => Representation.Finite (~. s)%bit n e a
+        end.
+Proof.
+  intro x.
+  simpl negate in |- *.
+  ipso (conversion.representation.retraction _).
+Qed.
+
+(* Laws.negation.involution *)
+Local Lemma involution : forall (x : T), negate (negate x) = x.
+Proof.
+  intro x.
+  lemma inner : convert.into.representation (negate (negate &x)) = convert.into.representation &x.
+  {
+    leibniz (negation.representation (negate &x)), (negation.representation &x) in |- *.
+    match (convert.into.representation &x) with | s | s | s p a | s n e a end;
+      leibniz (Bit.flipping.involution &s) in |- *; quod idem est.
+  }
+  let proof f := congru convert.from.representation, &inner.
+  leibniz
+    (conversion.representation.section (negate (negate &x))), (conversion.representation.section &x)
+    in &f.
+  ipso &f.
+Qed.
+
+(* Laws.negation.nan *)
+Local Lemma nan : forall (x : T), test.nan (negate x) = test.nan x.
+Proof.
+  intro x.
+  leibniz (testing.nan (negate &x)), (testing.nan &x), (negation.representation &x) in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end; ipso (refl _).
+Qed.
+
+(* Laws.negation.infinity *)
+Local Lemma infinity : forall (x : T), test.infinite (negate x) = test.infinite x.
+Proof.
+  intro x.
+  leibniz (testing.infinite (negate &x)), (testing.infinite &x), (negation.representation &x)
+    in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end; ipso (refl _).
+Qed.
+
+(* Laws.negation.finiteness *)
+Local Lemma finiteness : forall (x : T), test.finite (negate x) = test.finite x.
+Proof.
+  intro x.
+  leibniz (testing.finite (negate &x)), (testing.finite &x), (negation.representation &x) in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end; ipso (refl _).
+Qed.
+
+(* Laws.negation.sign *)
+Local Lemma sign : forall (x : T), test.sign.minus (negate x) = Bool.negate (test.sign.minus x).
+Proof.
+  intro x.
+  simpl test.sign.minus in |- *.
+  leibniz (negation.representation &x) in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end;
+    match &s with | | end; ipso (refl _).
+Qed.
+
+(* Laws.negation.rational *)
+Local Lemma rational
+  : forall (x : T) (v : Rational),
+      convert.into.rational x = Some v
+      -> convert.into.rational (negate x) = Some (Rational.negate v).
+Proof.
+  intros x v h.
+  let proof r := negation.representation &x.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end |- c.
+  - leibniz (narrowing.rational.zero &x &s &c) in &h.
+    let proof w := Option.some.injectivity &h.
+    leibniz
+      <- &w, (narrowing.rational.zero (negate &x) (~. &s)%bit &r),
+      (Group.inversion.identity (op := Rational.add) (inv := Rational.negate))
+      in |- *.
+    quod idem est.
+  - simpl convert.into.rational in &h.
+    leibniz &c in &h.
+    simpl in &h.
+    ex &h quodlibet.
+  - simpl convert.into.rational in &h.
+    leibniz &c in &h.
+    simpl in &h.
+    ex &h quodlibet.
+  - leibniz (narrowing.rational.finite &x &s &n &e &a &c) in &h.
+    let proof w := Option.some.injectivity &h.
+    leibniz
+      <- &w, (narrowing.rational.finite (negate &x) (~. &s)%bit &n &e &a &r),
+      (combination.negation &s &n Nat.Fast.Unity &e)
+      in |- *.
+    quod idem est.
+Qed.
+
+End negation. (* Laws.negation *)
+
+(* One value rounds alike however it is written, in either rounding. *)
+(* Laws.coincidence *)
+Local Lemma coincidence
+  : forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
+      (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
+      exact s1 n1 d1 e1 = exact s2 n2 d2 e2 -> round m s1 n1 d1 e1 = round m s2 n2 d2 e2.
+Proof.
+  intros m s1 n1 d1 e1 s2 n2 d2 e2 h.
+  match &m with | | end.
+  - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
+  - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
+Qed.
+
+(* Two numbers of one representation are one number. *)
+(* Laws.determination *)
+Local Lemma determination
+  : forall (x : T) (y : T), convert.into.representation x = convert.into.representation y -> x = y.
+Proof.
+  intros x y h.
+  let proof f := congru convert.from.representation, &h.
+  leibniz (conversion.representation.section &x), (conversion.representation.section &y) in &f.
+  ipso &f.
+Qed.
+
+(* Two signs [Bit.equal_to] finds equal are one sign, and two it finds
+ * different are a sign and its flip.
+ *)
+(* Laws.signs *)
+Local Lemma signs
+  : forall (a : Bit) (b : Bit),
+      (Bit.equal_to a b = true -> b = a) /\ (Bit.equal_to a b = false -> b = (~. a)%bit).
+Proof.
+  intros a b.
+  match &a with | | end; match &b with | | end; divide et impera; intro h.
+  - ipso (refl _).
+  - simpl in &h.
+    ex &h quodlibet.
+  - simpl in &h.
+    ex &h quodlibet.
+  - ipso (refl _).
+  - simpl in &h.
+    ex &h quodlibet.
+  - ipso (refl _).
+  - ipso (refl _).
+  - simpl in &h.
+    ex &h quodlibet.
+Qed.
+
+Module addition. (* Laws.addition *)
+
+(* Laws.addition.unfolding *)
+Local Lemma unfolding
+  : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+      (ey : Bin.Signed),
+      add.finite m sx mx ex sy my ey
+      = match Bit.equal_to sx sy with
+        | true  =>
+            round m sx
+              ((Nat0.Fast.Positive (scale (ex - Bin.Signed.min ex ey)%b_signed) * mx)
+                + (Nat0.Fast.Positive (scale (ey - Bin.Signed.min ex ey)%b_signed) * my))%nat0_fast
+              Nat.Fast.Unity (Bin.Signed.min ex ey)
+        | false =>
+            match
+              Nat0.Fast.compare
+                (Nat0.Fast.Positive (scale (ex - Bin.Signed.min ex ey)%b_signed) * mx)%nat0_fast
+                (Nat0.Fast.Positive (scale (ey - Bin.Signed.min ex ey)%b_signed) * my)%nat0_fast
+            with
+            | Comparison.Less    =>
+                round m sy
+                  (Nat0.Fast.saturating_sub
+                    (Nat0.Fast.Positive (scale (ey - Bin.Signed.min ex ey)%b_signed) * my)
+                    (Nat0.Fast.Positive (scale (ex - Bin.Signed.min ex ey)%b_signed) * mx)
+                  )%nat0_fast
+                  Nat.Fast.Unity (Bin.Signed.min ex ey)
+            | Comparison.Equal   =>
+                round m sx
+                  (Nat0.Fast.saturating_sub
+                    (Nat0.Fast.Positive (scale (ex - Bin.Signed.min ex ey)%b_signed) * mx)
+                    (Nat0.Fast.Positive (scale (ey - Bin.Signed.min ex ey)%b_signed) * my)
+                  )%nat0_fast
+                  Nat.Fast.Unity (Bin.Signed.min ex ey)
+            | Comparison.Greater =>
+                round m sx
+                  (Nat0.Fast.saturating_sub
+                    (Nat0.Fast.Positive (scale (ex - Bin.Signed.min ex ey)%b_signed) * mx)
+                    (Nat0.Fast.Positive (scale (ey - Bin.Signed.min ex ey)%b_signed) * my)
+                  )%nat0_fast
+                  Nat.Fast.Unity (Bin.Signed.min ex ey)
+            end
+        end.
+Proof.
+  intros m sx mx ex sy my ey.
+  ipso (refl _).
+Qed.
+
+(* The sum [add.finite] gives is [round m] of the exact sum, at the lower
+ * exponent.
+ *)
+(* Laws.addition.alignment *)
+Local Lemma alignment
+  : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+      (ey : Bin.Signed),
+      forsome (s : Bit) (n : Nat0.Fast),
+        add.finite m sx mx ex sy my ey = round m s n Nat.Fast.Unity (Bin.Signed.min ex ey)
+        /\ exact s n Nat.Fast.Unity (Bin.Signed.min ex ey)
+          = (exact sx mx Nat.Fast.Unity ex + exact sy my Nat.Fast.Unity ey)%q.
+Proof.
+  intros m sx mx ex sy my ey.
+  lemma rescale
+    : forall (s : Bit) (k : Nat0.Fast) (f : Bin.Signed),
+        (Bin.Signed.min &ex &ey <= f)%b_signed
+        -> exact s k Nat.Fast.Unity f
+          = exact s (Nat0.Fast.Positive (scale (f - Bin.Signed.min &ex &ey)%b_signed) * k)%nat0_fast
+              Nat.Fast.Unity (Bin.Signed.min &ex &ey).
+  {
+    intros s k f h.
+    let proof r
+      := distance.rescaling &s &k Nat.Fast.Unity (&f - Bin.Signed.min &ex &ey)%b_signed
+        (Bin.Signed.min &ex &ey).
+    leibniz
+      (Bin.Signed.addition.inversion.subtraction &f (Bin.Signed.min &ex &ey)),
+      (scaling.negation (&f - Bin.Signed.min &ex &ey)%b_signed (subtraction.nonnegativity _ _ &h))
+      in &r.
+    ipso &r.
+  }
+  let proof vx
+    := rescale &sx &mx &ex
+      (Ordered.minimum.left.projection (compare := Bin.Signed.compare) &ex &ey).
+  let proof vy
+    := rescale &sy &my &ey
+      (Ordered.minimum.right.projection (compare := Bin.Signed.compare) &ex &ey).
+  leibniz &vx, &vy, (addition.unfolding &m &sx &mx &ex &sy &my &ey) in |- *.
+  let e := Bin.Signed.min &ex &ey in |- *.
+  let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b_signed) * &mx)%nat0_fast in |- *.
+  let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b_signed) * &my)%nat0_fast in |- *.
+  match (Bit.equal_to &sx &sy) with | | end |- c.
+  - match (signs &sx &sy) with | alike _ end.
+    leibniz (&alike &c) in |- *.
+    exists &sx, (&ax + &ay)%nat0_fast.
+    ipso (conjoin (refl _), (symm (combination.sum &sx &ax &ay Nat.Fast.Unity &e))).
+  - match (signs &sx &sy) with | _ unlike end.
+    leibniz (&unlike &c) in |- *.
+    match (Nat0.Fast.compare &ax &ay) with | | | end |- d.
+    + let proof lt
+        := modus aequans
+          (Ordered.comparison.strict.specification (compare := Nat0.Fast.compare) _ _), &d.
+      let proof back
+        := Nat0.Fast.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &lt).
+      exists (~. &sx)%bit, (Nat0.Fast.saturating_sub &ay &ax).
+      lemma twice : exact &sx &ax Nat.Fast.Unity &e = exact (~. ~. &sx)%bit &ax Nat.Fast.Unity &e.
+      {
+        leibniz (Bit.flipping.involution &sx) in |- *.
+        quod idem est.
+      }
+      leibniz
+        (Rational.addition.commutativity
+          (exact &sx &ax Nat.Fast.Unity &e) (exact (~. &sx)%bit &ay Nat.Fast.Unity &e)),
+        &twice
+        in |- *.
+      ipso
+        (conjoin
+          (refl _),
+          (symm
+            (combination.cancellation
+              (~. &sx)%bit &ay &ax (Nat0.Fast.saturating_sub &ay &ax) Nat.Fast.Unity &e
+              (symm &back)))).
+    + let proof same
+        := modus aequans
+          (Ordered.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &d.
+      let proof le : (&ay <= &ax)%nat0_fast := disjoin (symm &same), _.
+      let proof back := Nat0.Fast.subtraction.saturating.specification &le.
+      exists &sx, (Nat0.Fast.saturating_sub &ax &ay).
+      ipso
+        (conjoin
+          (refl _),
+          (symm
+            (combination.cancellation
+              &sx &ax &ay (Nat0.Fast.saturating_sub &ax &ay) Nat.Fast.Unity &e (symm &back)))).
+    + let proof gt
+        := modus aequans
+          (Ordered.comparison.strict.transposition.specification
+            (compare := Nat0.Fast.compare) _ _),
+          &d.
+      let proof back
+        := Nat0.Fast.subtraction.saturating.specification (Closure.Reflexive.inclusion _ _ &gt).
+      exists &sx, (Nat0.Fast.saturating_sub &ax &ay).
+      ipso
+        (conjoin
+          (refl _),
+          (symm
+            (combination.cancellation
+              &sx &ax &ay (Nat0.Fast.saturating_sub &ax &ay) Nat.Fast.Unity &e (symm &back)))).
+Qed.
+
+(* The sum of finite numbers whose exact sum [q] is not zero is [q] rounded
+ * once, whichever [exact s n d e] writes [q].
+ *)
+(* Laws.addition.specification *)
+Theorem specification
+  : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
+      (d : Nat.Fast) (e : Bin.Signed),
+      convert.into.rational x = Some vx
+      -> convert.into.rational y = Some vy
+      -> exact s n d e = (vx + vy)%q
+      -> ~ ((vx + vy)%q = Rational.Zero)
+      -> add m x y = round m s n d e.
+Proof.
+  intros m x y vx vy s n d e hx hy hq hz.
+  simpl add in |- *.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wx, <- &wy, (Rational.addition.left.identity Rational.Zero) in &hz.
+      ex (&hz (refl _)) quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wx, (Rational.addition.left.identity &vy), <- &wy in &hq.
+      ipso (coincidence &m &sy &my Nat.Fast.Unity &ey &s &n &d &e (symm &hq)).
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wy, (Rational.addition.right.identity &vx), <- &wx in &hq.
+      ipso (coincidence &m &sx &mx Nat.Fast.Unity &ex &s &n &d &e (symm &hq)).
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      match (addition.alignment &m &sx &mx &ex &sy &my &ey) with | s' rest end.
+      match &rest with | n' both end.
+      match &both with | f v end.
+      leibniz <- &wx, <- &wy, <- &v in &hq.
+      ipso
+        (trans
+          &f,
+          (coincidence &m &s' &n' Nat.Fast.Unity (Bin.Signed.min &ex &ey) &s &n &d &e (symm &hq))).
+Qed.
+
+(* A NaN operand, and infinities of opposite signs, give [nan.quiet]. *)
+(* Laws.addition.nan *)
+Theorem nan
+  : forall (m : Rounding) (x : T) (y : T),
+      test.nan x = true
+      \/ test.nan y = true
+      \/ (test.infinite x = true /\ test.infinite y = true
+        /\ ~ (test.sign.minus x = test.sign.minus y))
+      -> add m x y = nan.quiet.
+Proof.
+  intros m x y h.
+  simpl add in |- *.
+  match &h with | nx | rest end.
+  - leibniz (testing.nan &x) in &nx.
+    match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+    + ex &nx quodlibet.
+    + ex &nx quodlibet.
+    + ipso (refl _).
+    + ex &nx quodlibet.
+  - match &rest with | ny | both end.
+    + leibniz (testing.nan &y) in &ny.
+      match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+      * ex &ny quodlibet.
+      * ex &ny quodlibet.
+      * match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end;
+          ipso (refl _).
+      * ex &ny quodlibet.
+    + match &both with | ix rest' end.
+      match &rest' with | iy differ end.
+      leibniz (testing.infinite &x) in &ix.
+      leibniz (testing.infinite &y) in &iy.
+      simpl test.sign.minus in &differ.
+      match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+      * ex &ix quodlibet.
+      * match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+        --  ex &iy quodlibet.
+        --  match &sx with | | end; match &sy with | | end.
+            ++  ex (&differ (refl _)) quodlibet.
+            ++  ipso (refl _).
+            ++  ipso (refl _).
+            ++  ex (&differ (refl _)) quodlibet.
+        --  ex &iy quodlibet.
+        --  ex &iy quodlibet.
+      * ex &ix quodlibet.
+      * ex &ix quodlibet.
+Qed.
+
+(* An infinity plus a finite number or plus itself is that infinity, on
+ * either side.
+ *)
+(* Laws.addition.infinity *)
+Theorem infinity
+  : forall (m : Rounding) (x : T) (y : T),
+      test.infinite x = true -> test.finite y = true \/ y = x -> add m x y = x /\ add m y x = x.
+Proof.
+  intros m x y hx hy.
+  leibniz (testing.infinite &x) in &hx.
+  simpl add in |- *.
+  match &hy with | fy | same end.
+  - leibniz (testing.finite &y) in &fy.
+    match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+    + ex &hx quodlibet.
+    + match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+      * ipso (conjoin (refl _), (refl _)).
+      * ex &fy quodlibet.
+      * ex &fy quodlibet.
+      * ipso (conjoin (refl _), (refl _)).
+    + ex &hx quodlibet.
+    + ex &hx quodlibet.
+  - leibniz &same in |- *.
+    match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+    + ex &hx quodlibet.
+    + match &sx with | | end; ipso (conjoin (refl _), (refl _)).
+    + ex &hx quodlibet.
+    + ex &hx quodlibet.
+Qed.
+
+(* An exact sum of zero is [-0] when both operands are negative and [+0]
+ * otherwise.
+ *)
+(* Laws.addition.zero *)
+Theorem zero
+  : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
+      convert.into.rational x = Some vx
+      -> convert.into.rational y = Some vy
+      -> (vx + vy)%q = Rational.Zero
+      -> add m x y
+        = match (test.sign.minus x && test.sign.minus y)%bool with
+          | true  => zero.negative
+          | false => zero.positive
+          end.
+Proof.
+  intros m x y vx vy hx hy hz.
+  simpl add, test.sign.minus in |- *.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wx, (Rational.addition.left.identity &vy), <- &wy in &hz.
+      match (rounding.unpacking &my &ey &ay) with | py _ end.
+      match &my with | | b end.
+      * ex (Nat0.Fast.order.strict.irreflexivity _ &py) quodlibet.
+      * ex (combination.nonvanishing &sy &b Nat.Fast.Unity &ey &hz) quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (rounding.unpacking &mx &ex &ax) with | px _ end.
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wy, (Rational.addition.right.identity &vx), <- &wx in &hz.
+      match &mx with | | a end.
+      * ex (Nat0.Fast.order.strict.irreflexivity _ &px) quodlibet.
+      * ex (combination.nonvanishing &sx &a Nat.Fast.Unity &ex &hz) quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wx, <- &wy in &hz.
+      match (addition.alignment &m &sx &mx &ex &sy &my &ey) with | s' rest end.
+      match &rest with | n' both end.
+      match &both with | f v end.
+      let proof hn := trans &v, &hz.
+      lemma vanishing : add.finite &m &sx &mx &ex &sy &my &ey = zero.positive.
+      {
+        match &n' with | | c end.
+        - leibniz &f in |- *.
+          match &m with | | end; ipso (refl _).
+        - ex (combination.nonvanishing &s' &c Nat.Fast.Unity (Bin.Signed.min &ex &ey) &hn)
+            quodlibet.
+      }
+      match (rounding.unpacking &my &ey &ay) with | py _ end.
+      match &mx with | | a end.
+      * ex (Nat0.Fast.order.strict.irreflexivity _ &px) quodlibet.
+      * match &my with | | b end.
+        --  ex (Nat0.Fast.order.strict.irreflexivity _ &py) quodlibet.
+        --  match &sx with | | end; match &sy with | | end.
+            ++  ipso &vanishing.
+            ++  ipso &vanishing.
+            ++  ipso &vanishing.
+            ++  let proof below
+                  := Rational.addition.order.strict.monotonicity
+                    (exact 1%bit (Nat0.Fast.Positive &a) Nat.Fast.Unity &ex) _ _
+                    (value.negativity &b Nat.Fast.Unity &ey).
+                leibniz
+                  (Rational.addition.right.identity
+                    (exact 1%bit (Nat0.Fast.Positive &a) Nat.Fast.Unity &ex)),
+                  &hz
+                  in &below.
+                let proof under
+                  := Rational.order.strict.transitivity _ _ _ &below
+                    (value.negativity &a Nat.Fast.Unity &ex).
+                ex (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &under)
+                  quodlibet.
+Qed.
+
+(* [add.finite] is symmetric in its two operands. *)
+(* Laws.addition.symmetry *)
+Local Lemma symmetry
+  : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
+      (ey : Bin.Signed),
+      add.finite m sx mx ex sy my ey = add.finite m sy my ey sx mx ex.
+Proof.
+  intros m sx mx ex sy my ey.
+  leibniz
+    (addition.unfolding &m &sx &mx &ex &sy &my &ey),
+    (addition.unfolding &m &sy &my &ey &sx &mx &ex),
+    (Ordered.minimum.commutativity (compare := Bin.Signed.compare) &ey &ex)
+    in |- *.
+  let e := Bin.Signed.min &ex &ey in |- *.
+  let ax := (Nat0.Fast.Positive (scale (&ex - &e)%b_signed) * &mx)%nat0_fast in |- *.
+  let ay := (Nat0.Fast.Positive (scale (&ey - &e)%b_signed) * &my)%nat0_fast in |- *.
+  leibniz
+    (Ordered.antisymmetry (compare := Nat0.Fast.compare) &ay &ax),
+    (Nat0.Fast.addition.commutativity &ay &ax)
+    in |- *.
+  lemma null
+    : Nat0.Fast.compare &ax &ay = Comparison.Equal
+      -> Nat0.Fast.saturating_sub &ax &ay = 0%nat0_fast
+        /\ Nat0.Fast.saturating_sub &ay &ax = 0%nat0_fast.
+  {
+    intro c.
+    let proof same
+      := modus aequans
+        (Ordered.comparison.equality.specification (compare := Nat0.Fast.compare) _ _), &c.
+    leibniz <- &same in |- *.
+    let proof z : Nat0.Fast.saturating_sub &ax &ax = 0%nat0_fast
+      := Nat0.Fast.subtraction.saturating.inversion.addition 0%nat0_fast &ax.
+    ipso (conjoin &z, &z).
+  }
+  match &sx with | | end; match &sy with | | end.
+  - ipso (refl _).
+  - match (Nat0.Fast.compare &ax &ay) with | | | end |- c.
+    + ipso (refl _).
+    + match (&null (refl _)) with | z1 z2 end.
+      leibniz &z1, &z2 in |- *.
+      match &m with | | end; ipso (refl _).
+    + ipso (refl _).
+  - match (Nat0.Fast.compare &ax &ay) with | | | end |- c.
+    + ipso (refl _).
+    + match (&null (refl _)) with | z1 z2 end.
+      leibniz &z1, &z2 in |- *.
+      match &m with | | end; ipso (refl _).
+    + ipso (refl _).
+  - ipso (refl _).
+Qed.
+
+(* Laws.addition.commutativity *)
+Theorem commutativity : forall (m : Rounding) (x : T) (y : T), add m x y = add m y x.
+Proof.
+  intros m x y.
+  simpl add in |- *.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+  - leibniz (Bit.conjunction.commutativity &sx &sy) in |- *.
+    quod idem est.
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - match &sx with | | end; match &sy with | | end.
+    + ipso (determination &x &y (trans &rx, (symm &ry))).
+    + ipso (refl _).
+    + ipso (refl _).
+    + ipso (determination &x &y (trans &rx, (symm &ry))).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (addition.symmetry &m &sx &mx &ex &sy &my &ey).
+Qed.
+
+End addition. (* Laws.addition *)
+
+Module subtraction. (* Laws.subtraction *)
+
+(* The difference of finite numbers whose exact difference [q] is not zero
+ * is [q] rounded once, whichever [exact s n d e] writes [q].
+ *)
+(* Laws.subtraction.specification *)
+Theorem specification
+  : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
+      (d : Nat.Fast) (e : Bin.Signed),
+      convert.into.rational x = Some vx
+      -> convert.into.rational y = Some vy
+      -> exact s n d e = (vx - vy)%q
+      -> ~ ((vx - vy)%q = Rational.Zero)
+      -> sub m x y = round m s n d e.
+Proof.
+  intros m x y vx vy s n d e hx hy hq hz.
+  simpl sub in |- *.
+  leibniz (Rational.subtraction.specification &vx &vy) in &hq, &hz.
+  ipso
+    (addition.specification
+      &m &x (negate &y) &vx (Rational.negate &vy) &s &n &d &e &hx (negation.rational &y &vy &hy)
+      &hq &hz).
+Qed.
+
+(* A NaN operand, and infinities of one sign, give [nan.quiet]. *)
+(* Laws.subtraction.nan *)
+Theorem nan
+  : forall (m : Rounding) (x : T) (y : T),
+      test.nan x = true
+      \/ test.nan y = true
+      \/ (test.infinite x = true /\ test.infinite y = true
+        /\ test.sign.minus x = test.sign.minus y)
+      -> sub m x y = nan.quiet.
+Proof.
+  intros m x y h.
+  simpl sub in |- *.
+  leibniz <- (negation.nan &y), <- (negation.infinity &y) in &h.
+  match &h with | nx | rest end.
+  - ipso (addition.nan &m &x (negate &y) (disjoin &nx, _)).
+  - match &rest with | ny | both end.
+    + ipso (addition.nan &m &x (negate &y) (disjoin _, (disjoin &ny, _))).
+    + match &both with | ix rest' end.
+      match &rest' with | iy same end.
+      lemma contrary : forall (b : Bool), ~ (b = Bool.negate b).
+      {
+        intro b.
+        simpl (~ _) in |- *.
+        match &b with | | end; intro e; simpl in &e; ex &e quodlibet.
+      }
+      lemma differ : ~ (test.sign.minus &x = test.sign.minus (negate &y)).
+      {
+        leibniz (negation.sign &y), &same in |- *.
+        ipso (&contrary (test.sign.minus &y)).
+      }
+      ipso
+        (addition.nan &m &x (negate &y)
+          (disjoin _, (disjoin _, (conjoin &ix, (conjoin &iy, &differ))))).
+Qed.
+
+(* An infinity less a finite number or less its own negation is that
+ * infinity, and a finite number or the negation less it is its negation.
+ *)
+(* Laws.subtraction.infinity *)
+Theorem infinity
+  : forall (m : Rounding) (x : T) (y : T),
+      test.infinite x = true
+      -> test.finite y = true \/ y = negate x
+      -> sub m x y = x /\ sub m y x = negate x.
+Proof.
+  intros m x y hx hy.
+  simpl sub in |- *.
+  lemma nx : test.infinite (negate &x) = true.
+  {
+    leibniz (negation.infinity &x) in |- *.
+    ipso &hx.
+  }
+  match &hy with | fy | same end.
+  - lemma ny : test.finite (negate &y) = true.
+    {
+      leibniz (negation.finiteness &y) in |- *.
+      ipso &fy.
+    }
+    match (addition.infinity &m &x (negate &y) &hx (disjoin &ny, _)) with | first _ end.
+    match (addition.infinity &m (negate &x) &y &nx (disjoin &fy, _)) with | _ second end.
+    ipso (conjoin &first, &second).
+  - lemma back : negate &y = &x.
+    {
+      leibniz &same, (negation.involution &x) in |- *.
+      quod idem est.
+    }
+    match (addition.infinity &m &x (negate &y) &hx (disjoin _, &back)) with | first _ end.
+    match (addition.infinity &m (negate &x) &y &nx (disjoin _, &same)) with | _ second end.
+    ipso (conjoin &first, &second).
+Qed.
+
+(* An exact difference of zero is [-0] when the first operand is negative
+ * and the second positive, and [+0] otherwise.
+ *)
+(* Laws.subtraction.zero *)
+Theorem zero
+  : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
+      convert.into.rational x = Some vx
+      -> convert.into.rational y = Some vy
+      -> (vx - vy)%q = Rational.Zero
+      -> sub m x y
+        = match (test.sign.minus x && ! test.sign.minus y)%bool with
+          | true  => zero.negative
+          | false => zero.positive
+          end.
+Proof.
+  intros m x y vx vy hx hy hz.
+  simpl sub in |- *.
+  leibniz (Rational.subtraction.specification &vx &vy) in &hz.
+  leibniz <- (negation.sign &y) in |- *.
+  ipso
+    (addition.zero &m &x (negate &y) &vx (Rational.negate &vy) &hx (negation.rational &y &vy &hy)
+      &hz).
+Qed.
+
+End subtraction. (* Laws.subtraction *)
+
+Module multiplication. (* Laws.multiplication *)
+
+(* The product of finite numbers whose exact product [q] is not zero is [q]
+ * rounded once, whichever [exact s n d e] writes [q].
+ *)
+(* Laws.multiplication.specification *)
+Theorem specification
+  : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
+      (d : Nat.Fast) (e : Bin.Signed),
+      convert.into.rational x = Some vx
+      -> convert.into.rational y = Some vy
+      -> exact s n d e = (vx * vy)%q
+      -> ~ ((vx * vy)%q = Rational.Zero)
+      -> mul m x y = round m s n d e.
+Proof.
+  intros m x y vx vy s n d e hx hy hq hz.
+  simpl mul in |- *.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    leibniz <- &wx, (Rational.multiplication.left.annihilation &vy) in &hz.
+    ex (&hz (refl _)) quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wy, (Rational.multiplication.right.annihilation &vx) in &hz.
+      ex (&hz (refl _)) quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      let proof p
+        : (exact &sx &mx Nat.Fast.Unity &ex * exact &sy &my Nat.Fast.Unity &ey)%q
+          = exact (&sx ^. &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b_signed
+        := combination.product &sx &mx Nat.Fast.Unity &ex &sy &my Nat.Fast.Unity &ey.
+      leibniz <- &wx, <- &wy, &p in &hq.
+      ipso (coincidence &m _ _ _ _ &s &n &d &e (symm &hq)).
+Qed.
+
+(* A NaN operand, and zero by infinity either way, give [nan.quiet]. *)
+(* Laws.multiplication.nan *)
+Theorem nan
+  : forall (m : Rounding) (x : T) (y : T),
+      test.nan x = true
+      \/ test.nan y = true
+      \/ (test.zero x = true /\ test.infinite y = true)
+      \/ (test.infinite x = true /\ test.zero y = true)
+      -> mul m x y = nan.quiet.
+Proof.
+  intros m x y h.
+  simpl mul in |- *.
+  leibniz
+    (testing.nan &x), (testing.nan &y), (testing.zero &x), (testing.zero &y),
+    (testing.infinite &x), (testing.infinite &y)
+    in &h.
+  lemma none
+    : forall (a : Prop) (b : Prop) (c : Prop) (d : Prop),
+        ~ a -> ~ b -> ~ c -> ~ d -> a \/ b \/ c \/ d -> forall (P : Prop), P.
+  {
+    intros a b c d na nb nc nd hh P.
+    match &hh with | ha | rest end.
+    - ex (&na &ha) quodlibet.
+    - match &rest with | hb | rest' end.
+      + ex (&nb &hb) quodlibet.
+      + match &rest' with | hc | hd end.
+        * ex (&nc &hc) quodlibet.
+        * ex (&nd &hd) quodlibet.
+  }
+  lemma differ : ~ (false = true).
+  {
+    simpl (~ _) in |- *.
+    intro f.
+    ex &f quodlibet.
+  }
+  lemma first : forall (A : Prop), ~ (false = true /\ A).
+  {
+    intro A.
+    simpl (~ _) in |- *.
+    intro f.
+    match &f with | g _ end.
+    ex &g quodlibet.
+  }
+  lemma second : forall (A : Prop), ~ (A /\ false = true).
+  {
+    intro A.
+    simpl (~ _) in |- *.
+    intro f.
+    match &f with | _ g end.
+    ex &g quodlibet.
+  }
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+  - ipso (none _ _ _ _ &differ &differ (second _) (first _) &h _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (second _) (first _) &h _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (second _) &h _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (second _) &h _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (first _) &h _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (first _) &h _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (first _) &h _).
+Qed.
+
+(* An infinite operand by a nonzero one that is no NaN gives the infinity
+ * of the xor of the signs.
+ *)
+(* Laws.multiplication.infinity *)
+Theorem infinity
+  : forall (m : Rounding) (x : T) (y : T),
+      test.infinite x = true \/ test.infinite y = true
+      -> test.nan x = false
+      -> test.nan y = false
+      -> test.zero x = false
+      -> test.zero y = false
+      -> mul m x y
+        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+          | true  => infinity.negative
+          | false => infinity.positive
+          end.
+Proof.
+  intros m x y hi nx ny zx zy.
+  simpl mul, test.sign.minus in |- *.
+  leibniz (testing.infinite &x), (testing.infinite &y) in &hi.
+  leibniz (testing.nan &x) in &nx.
+  leibniz (testing.nan &y) in &ny.
+  leibniz (testing.zero &x) in &zx.
+  leibniz (testing.zero &y) in &zy.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - ex &zx quodlibet.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + ex &zy quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &ny quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+  - ex &nx quodlibet.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + ex &zy quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &ny quodlibet.
+    + match &hi with | a | b end.
+      * ex &a quodlibet.
+      * ex &b quodlibet.
+Qed.
+
+(* A zero operand by a finite one gives the zero of the xor of the signs. *)
+(* Laws.multiplication.zero *)
+Theorem zero
+  : forall (m : Rounding) (x : T) (y : T),
+      test.zero x = true \/ test.zero y = true
+      -> test.finite x = true
+      -> test.finite y = true
+      -> mul m x y
+        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+          | true  => zero.negative
+          | false => zero.positive
+          end.
+Proof.
+  intros m x y hz fx fy.
+  simpl mul, test.sign.minus in |- *.
+  leibniz (testing.zero &x), (testing.zero &y) in &hz.
+  leibniz (testing.finite &x) in &fx.
+  leibniz (testing.finite &y) in &fy.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &fy quodlibet.
+    + ex &fy quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+  - ex &fx quodlibet.
+  - ex &fx quodlibet.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &fy quodlibet.
+    + ex &fy quodlibet.
+    + match &hz with | a | b end.
+      * ex &a quodlibet.
+      * ex &b quodlibet.
+Qed.
+
+(* Laws.multiplication.commutativity *)
+Theorem commutativity : forall (m : Rounding) (x : T) (y : T), mul m x y = mul m y x.
+Proof.
+  intros m x y.
+  simpl mul in |- *.
+  lemma zeros
+    : forall (a : Bit) (b : Bit),
+        convert.from.representation (Representation.Zero (a ^. b)%bit)
+        = convert.from.representation (Representation.Zero (b ^. a)%bit).
+  {
+    intros a b.
+    leibniz (Bit.sejunction.commutativity &a &b) in |- *.
+    quod idem est.
+  }
+  lemma infinities
+    : forall (a : Bit) (b : Bit),
+        convert.from.representation (Representation.Infinity (a ^. b)%bit)
+        = convert.from.representation (Representation.Infinity (b ^. a)%bit).
+  {
+    intros a b.
+    leibniz (Bit.sejunction.commutativity &a &b) in |- *.
+    quod idem est.
+  }
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+  - ipso (&zeros &sx &sy).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (&zeros &sx &sy).
+  - ipso (refl _).
+  - ipso (&infinities &sx &sy).
+  - ipso (refl _).
+  - ipso (&infinities &sx &sy).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (&zeros &sx &sy).
+  - ipso (&infinities &sx &sy).
+  - ipso (refl _).
+  - lemma swap
+      : round &m (&sx ^. &sy)%bit (&mx * &my)%nat0_fast Nat.Fast.Unity (&ex + &ey)%b_signed
+        = round &m (&sy ^. &sx)%bit (&my * &mx)%nat0_fast Nat.Fast.Unity (&ey + &ex)%b_signed.
+    {
+      leibniz
+        (Bit.sejunction.commutativity &sx &sy),
+        (Nat0.Fast.multiplication.commutativity &mx &my),
+        (Bin.Signed.addition.commutativity &ex &ey)
+        in |- *.
+      quod idem est.
+    }
+    ipso &swap.
+Qed.
+
+End multiplication. (* Laws.multiplication *)
+
+Module division. (* Laws.division *)
+
+(* The quotient of finite numbers whose exact quotient [q], [vx] times the
+ * inverse of [vy], is not zero is [q] rounded once, whichever
+ * [exact s n d e] writes [q].
+ *)
+(* Laws.division.specification *)
+Theorem specification
+  : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (iy : Rational) (s : Bit)
+      (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
+      convert.into.rational x = Some vx
+      -> convert.into.rational y = Some vy
+      -> Rational.inverse vy = Some iy
+      -> exact s n d e = (vx * iy)%q
+      -> ~ ((vx * iy)%q = Rational.Zero)
+      -> div m x y = round m s n d e.
+Proof.
+  intros m x y vx vy iy s n d e hx hy hi hq hz.
+  simpl div in |- *.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - leibniz (narrowing.rational.zero &x &sx &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    leibniz <- &wx, (Rational.multiplication.left.annihilation &iy) in &hz.
+    ex (&hz (refl _)) quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + leibniz (narrowing.rational.zero &y &sy &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      leibniz <- &wy in &hi.
+      let proof hi : None = Some &iy := &hi.
+      ex &hi quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + simpl convert.into.rational in &hy.
+      leibniz &ry in &hy.
+      simpl in &hy.
+      ex &hy quodlibet.
+    + leibniz (narrowing.rational.finite &y &sy &my &ey &ay &ry) in &hy.
+      let proof wy := Option.some.injectivity &hy.
+      match (rounding.unpacking &my &ey &ay) with | py _ end.
+      match &my with | | b end.
+      * ex (Nat0.Fast.order.strict.irreflexivity _ &py) quodlibet.
+      * lemma back : ((&sx ^. &sy) ^. &sy)%bit = &sx.
+        {
+          match &sx with | | end; match &sy with | | end; ipso (refl _).
+        }
+        let proof p
+          : (exact (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b_signed
+              * exact &sy (Nat0.Fast.Positive &b) Nat.Fast.Unity &ey)%q
+            = exact ((&sx ^. &sy) ^. &sy)%bit (&mx * Nat0.Fast.Positive &b)%nat0_fast
+                (&b * Nat.Fast.Unity)%nat_fast ((&ex - &ey) + &ey)%b_signed
+          := combination.product
+            (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b_signed
+            &sy (Nat0.Fast.Positive &b) Nat.Fast.Unity &ey.
+        match (Nat.Fast.multiplication.identity &b) with | _ unit end.
+        let proof widened
+          : exact &sx (&mx * Nat0.Fast.Positive &b)%nat0_fast &b &ex
+            = exact &sx &mx Nat.Fast.Unity &ex
+          := symm (distance.expansion &sx &mx Nat.Fast.Unity &ex &b).
+        leibniz
+          &back, &unit, (Bin.Signed.addition.inversion.subtraction &ex &ey), &widened, &wx, &wy
+          in &p.
+        let proof one := Rational.inverse.specification _ _ &hi.
+        lemma quotient : exact (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b_signed = (&vx * &iy)%q.
+        {
+          leibniz
+            <- &p,
+            (Rational.multiplication.associativity
+              (exact (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b_signed) &vy &iy),
+            &one, (Rational.multiplication.right.identity
+              (exact (&sx ^. &sy)%bit &mx &b (&ex - &ey)%b_signed))
+            in |- *.
+          quod idem est.
+        }
+        ipso (coincidence &m _ _ _ _ &s &n &d &e (trans &quotient, (symm &hq))).
+Qed.
+
+(* A NaN operand, two zeros and two infinities give [nan.quiet]. *)
+(* Laws.division.nan *)
+Theorem nan
+  : forall (m : Rounding) (x : T) (y : T),
+      test.nan x = true
+      \/ test.nan y = true
+      \/ (test.zero x = true /\ test.zero y = true)
+      \/ (test.infinite x = true /\ test.infinite y = true)
+      -> div m x y = nan.quiet.
+Proof.
+  intros m x y h.
+  simpl div in |- *.
+  leibniz
+    (testing.nan &x), (testing.nan &y), (testing.zero &x), (testing.zero &y),
+    (testing.infinite &x), (testing.infinite &y)
+    in &h.
+  lemma none
+    : forall (a : Prop) (b : Prop) (c : Prop) (d : Prop),
+        ~ a -> ~ b -> ~ c -> ~ d -> a \/ b \/ c \/ d -> forall (P : Prop), P.
+  {
+    intros a b c d na nb nc nd hh P.
+    match &hh with | ha | rest end.
+    - ex (&na &ha) quodlibet.
+    - match &rest with | hb | rest' end.
+      + ex (&nb &hb) quodlibet.
+      + match &rest' with | hc | hd end.
+        * ex (&nc &hc) quodlibet.
+        * ex (&nd &hd) quodlibet.
+  }
+  lemma differ : ~ (false = true).
+  {
+    simpl (~ _) in |- *.
+    intro f.
+    ex &f quodlibet.
+  }
+  lemma first : forall (A : Prop), ~ (false = true /\ A).
+  {
+    intro A.
+    simpl (~ _) in |- *.
+    intro f.
+    match &f with | g _ end.
+    ex &g quodlibet.
+  }
+  lemma second : forall (A : Prop), ~ (A /\ false = true).
+  {
+    intro A.
+    simpl (~ _) in |- *.
+    intro f.
+    match &f with | _ g end.
+    ex &g quodlibet.
+  }
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx;
+    match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (second _) (first _) &h _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (second _) (first _) &h _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (second _) &h _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (second _) &h _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (first _) &h _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (first _) &h _).
+  - ipso (refl _).
+  - ipso (none _ _ _ _ &differ &differ (first _) (first _) &h _).
+Qed.
+
+(* An infinity over a finite number, and a nonzero number that is no NaN
+ * over a zero, give the infinity of the xor of the signs.
+ *)
+(* Laws.division.infinity *)
+Theorem infinity
+  : forall (m : Rounding) (x : T) (y : T),
+      test.nan x = false
+      -> test.zero x = false
+      -> test.finite y = true
+      -> test.infinite x = true \/ test.zero y = true
+      -> div m x y
+        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+          | true  => infinity.negative
+          | false => infinity.positive
+          end.
+Proof.
+  intros m x y nx zx fy h.
+  simpl div, test.sign.minus in |- *.
+  leibniz (testing.nan &x) in &nx.
+  leibniz (testing.zero &x) in &zx.
+  leibniz (testing.finite &y) in &fy.
+  leibniz (testing.infinite &x), (testing.zero &y) in &h.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - ex &zx quodlibet.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &fy quodlibet.
+    + ex &fy quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+  - ex &nx quodlibet.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &fy quodlibet.
+    + ex &fy quodlibet.
+    + match &h with | a | b end.
+      * ex &a quodlibet.
+      * ex &b quodlibet.
+Qed.
+
+(* A zero over a nonzero number that is no NaN, and a finite number over an
+ * infinity, give the zero of the xor of the signs.
+ *)
+(* Laws.division.zero *)
+Theorem zero
+  : forall (m : Rounding) (x : T) (y : T),
+      test.finite x = true
+      -> test.nan y = false
+      -> test.zero y = false
+      -> test.zero x = true \/ test.infinite y = true
+      -> div m x y
+        = match (test.sign.minus x ^^ test.sign.minus y)%bool with
+          | true  => zero.negative
+          | false => zero.positive
+          end.
+Proof.
+  intros m x y fx ny zy h.
+  simpl div, test.sign.minus in |- *.
+  leibniz (testing.finite &x) in &fx.
+  leibniz (testing.nan &y) in &ny.
+  leibniz (testing.zero &y) in &zy.
+  leibniz (testing.zero &x), (testing.infinite &y) in &h.
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + ex &zy quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &ny quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+  - ex &fx quodlibet.
+  - ex &fx quodlibet.
+  - match (convert.into.representation &y) with | sy | sy | sy py ay | sy my ey ay end |- ry.
+    + ex &zy quodlibet.
+    + match &sx with | | end; match &sy with | | end; ipso (refl _).
+    + ex &ny quodlibet.
+    + match &h with | a | b end.
+      * ex &a quodlibet.
+      * ex &b quodlibet.
+Qed.
+
+End division. (* Laws.division *)
+
+(* The laws of [root.square], the square root. *)
+Module radication. (* Laws.radication *)
+
+Module square. (* Laws.radication.square *)
+
+(* Every finite value is a whole multiple of [2^(emin - t)]. *)
+(* Laws.radication.square.grid *)
+Local Lemma grid
+  : forall (z : T) (w : Rational),
+      convert.into.rational z = Some w
+      -> forsome (s : Bit) (u : Nat0.Fast),
+            w
+            = exact s u Nat.Fast.Unity (F.exponent.minimum - F.width.significand.trailing)%b_signed.
+Proof.
+  intros z w h.
+  match (rounding.finiteness &z &w &h) with | sz rest end.
+  match &rest with | mz rest1 end.
+  match &rest1 with | ez both end.
+  match &both with | value rest2 end.
+  match &rest2 with | _ rest3 end.
+  match &rest3 with | low _ end.
+  let proof r
+    := distance.rescaling
+      &sz &mz Nat.Fast.Unity (&ez - (F.exponent.minimum - F.width.significand.trailing))%b_signed
+      (F.exponent.minimum - F.width.significand.trailing)%b_signed.
+  leibniz
+    (Bin.Signed.addition.inversion.subtraction
+      &ez (F.exponent.minimum - F.width.significand.trailing)%b_signed),
+    (scaling.negation
+      (&ez - (F.exponent.minimum - F.width.significand.trailing))%b_signed
+      (subtraction.nonnegativity _ _ &low))
+    in &r.
+  exists &sz,
+    (Nat0.Fast.Positive
+      (scale (&ez - (F.exponent.minimum - F.width.significand.trailing))%b_signed) * &mz)%nat0_fast.
+  leibniz &value in |- *.
+  ipso &r.
+Qed.
+
+(* A NaN, a negative infinity and a negative nonzero value give
+ * [nan.quiet].
+ *)
+(* Laws.radication.square.nan *)
+Theorem nan
+  : forall (m : Rounding) (x : T),
+      test.nan x = true \/ (test.sign.minus x = true /\ test.zero x = false)
+      -> root.square m x = nan.quiet.
+Proof.
+  intros m x h.
+  leibniz (testing.nan &x), (testing.zero &x) in &h.
+  simpl test.sign.minus in &h.
+  simpl root.square in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end |- rx.
+  - match &h with | f | g end.
+    + ex &f quodlibet.
+    + match &g with | _ g' end.
+      ex &g' quodlibet.
+  - match &s with | | end.
+    + match &h with | f | g end.
+      * ex &f quodlibet.
+      * match &g with | g' _ end.
+        let proof g' : false = true := &g'.
+        ex &g' quodlibet.
+    + ipso (refl _).
+  - ipso (refl _).
+  - match &s with | | end.
+    + match &h with | f | g end.
+      * ex &f quodlibet.
+      * match &g with | g' _ end.
+        let proof g' : false = true := &g'.
+        ex &g' quodlibet.
+    + ipso (refl _).
+Qed.
+
+(* Laws.radication.square.infinity *)
+Theorem infinity : forall (m : Rounding), root.square m infinity.positive = infinity.positive.
+Proof.
+  intro m.
+  lemma r : convert.into.representation infinity.positive = Representation.Infinity 0%bit.
+  {
+    ipso (conversion.representation.retraction _).
+  }
+  simpl root.square in |- *.
+  leibniz &r in |- *.
+  ipso (refl _).
+Qed.
+
+(* A zero, [+0] or [-0], is its own root. *)
+(* Laws.radication.square.zero *)
+Theorem zero : forall (m : Rounding) (x : T), test.zero x = true -> root.square m x = x.
+Proof.
+  intros m x h.
+  leibniz (testing.zero &x) in &h.
+  simpl root.square in |- *.
+  match (convert.into.representation &x) with | s | s | s p a | s n e a end |- rx.
+  - ipso (refl _).
+  - ex &h quodlibet.
+  - ex &h quodlibet.
+  - ex &h quodlibet.
+Qed.
+
+(* A finite result [r] of a finite [x] that is not negative is a nearest
+ * value to the square root of [x]: a finite [w] below [r] leaves [r + w] at
+ * most twice the root, and one above [r] at least twice the root, compared on
+ * squares with [4 * x], [exact 0 1 1 2] being 4.
+ *)
+(* Laws.radication.square.specification *)
+Theorem specification
+  : forall (m : Rounding) (x : T) (vx : Rational) (r : Rational) (z : T) (w : Rational),
+      convert.into.rational x = Some vx
+      -> (Rational.Zero <= vx)%q
+      -> convert.into.rational (root.square m x) = Some r
+      -> convert.into.rational z = Some w
+      -> ((w < r)%q
+          -> (r + w < Rational.Zero)%q
+            \/ ((r + w) * (r + w) <= exact 0%bit 1%nat0_fast Nat.Fast.Unity 10%b_signed * vx)%q)
+        /\ ((r < w)%q
+          -> (exact 0%bit 1%nat0_fast Nat.Fast.Unity 10%b_signed * vx <= (r + w) * (r + w))%q).
+Proof.
+  intros m x vx r z w hx hn hr hz.
+  lemma compare
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (g : Bin.Signed),
+        (a <= b)%nat0_fast -> (exact 0%bit a Nat.Fast.Unity g <= exact 0%bit b Nat.Fast.Unity g)%q.
+  {
+    intros a b g h.
+    match (Nat0.Fast.multiplication.identity &a) with | _ ia end.
+    match (Nat0.Fast.multiplication.identity &b) with | _ ib end.
+    lemma p
+      : (&a * Nat0.Fast.Positive Nat.Fast.Unity
+        <= &b * Nat0.Fast.Positive Nat.Fast.Unity)%nat0_fast.
+    {
+      leibniz &ia, &ib in |- *.
+      ipso &h.
+    }
+    ipso (distance.comparison &a Nat.Fast.Unity &b Nat.Fast.Unity &g &p).
+  }
+  lemma reading
+    : forall (a : Nat0.Fast) (b : Nat0.Fast) (g : Bin.Signed),
+        (exact 0%bit a Nat.Fast.Unity g <= exact 0%bit b Nat.Fast.Unity g)%q -> (a <= b)%nat0_fast.
+  {
+    intros a b g h.
+    match (Nat0.Fast.multiplication.identity &a) with | _ ia end.
+    match (Nat0.Fast.multiplication.identity &b) with | _ ib end.
+    simpl Rational.LessThanOrEqualTo, Closure.Reflexive in &h.
+    match &h with | same | less end.
+    - let proof e := modus aequans (value.equality &a Nat.Fast.Unity &b Nat.Fast.Unity &g), &same.
+      leibniz &ia, &ib in &e.
+      leibniz &e in |- *.
+      ipso (Closure.Reflexive.reflexivity _).
+    - let proof l := modus aequans (value.order &a Nat.Fast.Unity &b Nat.Fast.Unity &g), &less.
+      leibniz &ia, &ib in &l.
+      ipso (Closure.Reflexive.inclusion _ _ &l).
+  }
+  match (convert.into.representation &x) with | sx | sx | sx px ax | sx mx ex ax end |- rx.
+  - lemma same : root.square &m &x = &x.
+    {
+      simpl root.square in |- *.
+      leibniz &rx in |- *.
+      ipso (refl _).
+    }
+    leibniz &same in &hr.
+    leibniz (narrowing.rational.zero &x &sx &rx) in &hx, &hr.
+    let proof wx := Option.some.injectivity &hx.
+    let proof wr := Option.some.injectivity &hr.
+    leibniz
+      <- &wx, <- &wr, (Rational.addition.left.identity &w),
+      (Rational.multiplication.right.annihilation
+        (exact 0%bit 1%nat0_fast Nat.Fast.Unity 10%b_signed))
+      in |- *.
+    divide et impera.
+    + intro lt.
+      ipso (disjoin &lt, _).
+    + intro gt.
+      let proof p
+        := Rational.multiplication.left.order.strict.monotonicity &w Rational.Zero &w &gt &gt.
+      leibniz (Rational.multiplication.right.annihilation &w) in &p.
+      ipso (Closure.Reflexive.inclusion _ _ &p).
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - simpl convert.into.rational in &hx.
+    leibniz &rx in &hx.
+    simpl in &hx.
+    ex &hx quodlibet.
+  - leibniz (narrowing.rational.finite &x &sx &mx &ex &ax &rx) in &hx.
+    let proof wx := Option.some.injectivity &hx.
+    match (rounding.unpacking &mx &ex &ax) with | px rest end.
+    match &rest with | _ rest1 end.
+    match &rest1 with | low _ end.
+    match &mx with | | b end.
+    + ex (Nat0.Fast.order.strict.irreflexivity _ &px) quodlibet.
+    + match &sx with | | end.
+      * let k := Bin.Signed.Negative (F.bias + F.width.significand.trailing)%nat_fast.
+        lemma base
+          : (F.exponent.minimum - F.width.significand.trailing)%b_signed = (1 + &k)%b_signed.
+        {
+          leibniz F.exponent.minimum.specification, F.exponent.maximum.specification in |- *.
+          ipso
+            (Bin.Signed.addition.associativity
+              1%b_signed (Bin.Signed.Negative F.bias)
+              (Bin.Signed.Negative F.width.significand.trailing)).
+        }
+        match (radication.square.grid _ _ &hr) with | sr rest2 end.
+        match &rest2 with | ur vr end.
+        match (radication.square.grid _ _ &hz) with | sw rest3 end.
+        match &rest3 with | uw vw end.
+        match
+          (combination.closure &sr &ur &sw &uw Nat.Fast.Unity
+            (F.exponent.minimum - F.width.significand.trailing)%b_signed)
+          with | s rest4 end.
+        match &rest4 with | u sum end.
+        lemma total
+          : (&r + &w)%q
+            = exact &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k.
+        {
+          leibniz &vr, &vw, &sum, &base in |- *.
+          ipso (distance.rescaling &s &u Nat.Fast.Unity 1%b_signed &k).
+        }
+        lemma room : (0 <= &ex - &k - &k)%b_signed.
+        {
+          leibniz &base in &low.
+          simpl Bin.Signed.LessThanOrEqualTo, Closure.Reflexive in &low.
+          lemma one : (1 <= &ex - &k)%b_signed.
+          {
+            match &low with | same | less end.
+            - leibniz <- &same, (Bin.Signed.subtraction.inversion.addition 1%b_signed &k) in |- *.
+              ipso (Closure.Reflexive.reflexivity _).
+            - let proof l := Bin.Signed.order.subtraction.left.monotonicity &k _ _ &less.
+              leibniz (Bin.Signed.subtraction.inversion.addition 1%b_signed &k) in &l.
+              ipso (Closure.Reflexive.inclusion _ _ &l).
+          }
+          lemma negative : (&k < 1)%b_signed.
+          {
+            ipso
+              (Bin.Signed.order.strict.transitivity
+                (Bin.Signed.order.sign.negativity _)
+                (Bin.Signed.order.sign.positivity Nat.Fast.Unity)).
+          }
+          ipso
+            (subtraction.nonnegativity _ _
+              (Closure.Reflexive.inclusion _ _
+                (Closure.Reflexive.right.absorption &negative &one))).
+        }
+        let proof r0
+          := distance.rescaling
+            0%bit (Nat0.Fast.Positive &b) Nat.Fast.Unity (&ex - &k - &k)%b_signed
+            (&k + &k)%b_signed.
+        lemma back : ((&ex - &k - &k) + (&k + &k))%b_signed = &ex.
+        {
+          leibniz
+            <- (Bin.Signed.addition.associativity (&ex - &k - &k)%b_signed &k &k),
+            (Bin.Signed.addition.inversion.subtraction (&ex - &k)%b_signed &k),
+            (Bin.Signed.addition.inversion.subtraction &ex &k)
+            in |- *.
+          quod idem est.
+        }
+        leibniz &back, (scaling.negation (&ex - &k - &k)%b_signed &room), &wx in &r0.
+        lemma four
+          : (exact 0%bit 1%nat0_fast Nat.Fast.Unity 10%b_signed * &vx)%q
+            = exact 0%bit
+                (Nat0.Fast.Positive 100%nat_fast
+                  * Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed * &b)%nat_fast)%nat0_fast
+                Nat.Fast.Unity (&k + &k)%b_signed.
+        {
+          leibniz
+            &r0,
+            (combination.product
+              0%bit 1%nat0_fast Nat.Fast.Unity 10%b_signed
+              0%bit
+              (Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed)
+                * Nat0.Fast.Positive &b)%nat0_fast
+              (Nat.Fast.Unity * Nat.Fast.Unity)%nat_fast (&k + &k)%b_signed)
+            in |- *.
+          ipso
+            (distance.rescaling
+              0%bit (Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed * &b)%nat_fast)
+              Nat.Fast.Unity 10%b_signed (&k + &k)%b_signed).
+        }
+        lemma square
+          : ((&r + &w) * (&r + &w))%q
+            = exact 0%bit
+                (Nat0.Fast.Positive 100%nat_fast * (&u * &u))%nat0_fast Nat.Fast.Unity
+                (&k + &k)%b_signed.
+        {
+          leibniz
+            &total,
+            (combination.product
+              &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k
+              &s (Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast Nat.Fast.Unity &k),
+            (Bit.sejunction.irreflexivity &s),
+            (multiplication.interchange
+              (Nat0.Fast.Positive 10%nat_fast) &u (Nat0.Fast.Positive 10%nat_fast) &u)
+            in |- *.
+          ipso (refl _).
+        }
+        lemma unfolded
+          : root.square &m &x
+            = match IEEE754.root (scale (&ex - &k - &k)%b_signed * &b)%nat_fast with
+              | Product.introduction q Nat0.Fast.Zero => round &m 0%bit q Nat.Fast.Unity &k
+              | Product.introduction q (Nat0.Fast.Positive _) =>
+                  round &m 0%bit (Nat0.Fast.Positive 10%nat_fast * q + 1)%nat0_fast 10%nat_fast &k
+              end.
+        {
+          simpl root.square in |- *.
+          leibniz &rx in |- *.
+          ipso (refl _).
+        }
+        leibniz &unfolded in &hr.
+        match (IEEE754.root (scale (&ex - &k - &k)%b_signed * &b)%nat_fast) with | q rho end |- c.
+        match (extraction.specification _ &q &rho &c) with | hq hb end.
+        lemma bracket
+          : forsome (cc : Rational) (A : Nat0.Fast),
+              (IEEE754.abs (cc - &r)%q <= IEEE754.abs (cc - &w)%q)%q
+              /\ (cc + cc)%q = exact 0%bit A Nat.Fast.Unity &k
+              /\ (0 < A)%nat0_fast
+              /\ ((Nat0.Fast.Positive 10%nat_fast * &u <= A)%nat0_fast
+                -> (&u * &u
+                  <= Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed * &b)%nat_fast)%nat0_fast)
+              /\ ((A <= Nat0.Fast.Positive 10%nat_fast * &u)%nat0_fast
+                -> (Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed * &b)%nat_fast
+                  <= &u * &u)%nat0_fast).
+        {
+          match &rho with | | p end.
+          - let proof hr
+              : convert.into.rational (round &m 0%bit &q Nat.Fast.Unity &k) = Some &r
+              := &hr.
+            lemma near
+              : (IEEE754.abs (exact 0%bit &q Nat.Fast.Unity &k - &r)%q
+                <= IEEE754.abs (exact 0%bit &q Nat.Fast.Unity &k - &w)%q)%q.
+            {
+              match &m with | | end.
+              - ipso
+                  (rounding.nearest round.ties.even (disjoin (refl _), _)
+                    0%bit &q Nat.Fast.Unity &k &z &r &w &hr &hz).
+              - ipso
+                  (rounding.nearest round.ties.away (disjoin _, (refl _))
+                    0%bit &q Nat.Fast.Unity &k &z &r &w &hr &hz).
+            }
+            exists (exact 0%bit &q Nat.Fast.Unity &k), (&q + &q)%nat0_fast.
+            divide et impera.
+            + ipso &near.
+            + divide et impera.
+              * ipso (combination.sum 0%bit &q &q Nat.Fast.Unity &k).
+              * divide et impera.
+                --  match &q with | | c' end.
+                    ++  let proof hq
+                          : Nat0.Fast.Zero
+                            = Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed * &b)%nat_fast
+                          := &hq.
+                        ex &hq quodlibet.
+                    ++  ipso (positive.order (&c' + &c')%nat_fast).
+                --  divide et impera.
+                    ++  intro le.
+                        leibniz <- (rounding.twice &q) in &le.
+                        let proof uq
+                          := multiplication.left.order.cancellation
+                            (Nat0.Fast.Positive 10%nat_fast) _ _ (positive.order 10%nat_fast) &le.
+                        ipso (extraction.lower &q 0%nat0_fast _ &u &hq &uq).
+                    ++  intro le.
+                        leibniz <- (rounding.twice &q) in &le.
+                        let proof qu
+                          := multiplication.left.order.cancellation
+                            (Nat0.Fast.Positive 10%nat_fast) _ _ (positive.order 10%nat_fast) &le.
+                        simpl Nat0.Fast.LessThanOrEqualTo, Closure.Reflexive in &qu.
+                        match &qu with | same | less end.
+                        **  match (Nat0.Fast.addition.identity (&q * &q)%nat0_fast) with | _ i end.
+                            leibniz &i, &same in &hq.
+                            leibniz <- &hq in |- *.
+                            ipso (Closure.Reflexive.reflexivity _).
+                        **  ipso
+                              (Closure.Reflexive.inclusion _ _
+                                (extraction.upper &q 0%nat0_fast _ &u &hq &hb &less)).
+          - let proof hr
+              : convert.into.rational
+                  (round &m 0%bit
+                    (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k)
+                = Some &r
+              := &hr.
+            lemma near
+              : (IEEE754.abs
+                  (exact 0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k
+                    - &r)%q
+                <= IEEE754.abs
+                  (exact 0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k
+                    - &w)%q)%q.
+            {
+              match &m with | | end.
+              - ipso
+                  (rounding.nearest round.ties.even (disjoin (refl _), _)
+                    0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k
+                    &z &r &w &hr &hz).
+              - ipso
+                  (rounding.nearest round.ties.away (disjoin _, (refl _))
+                    0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k
+                    &z &r &w &hr &hz).
+            }
+            exists
+              (exact 0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k),
+              (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast.
+            divide et impera.
+            + ipso &near.
+            + divide et impera.
+              * let proof doubled
+                  := combination.sum
+                    0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast
+                    (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast 10%nat_fast &k.
+                let proof spread
+                  := distance.expansion
+                    0%bit (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast Nat.Fast.Unity &k
+                    10%nat_fast.
+                leibniz
+                  (Nat0.Fast.multiplication.commutativity
+                    (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast
+                    (Nat0.Fast.Positive 10%nat_fast)),
+                  (rounding.twice (Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast)
+                  in &spread.
+                ipso (trans &doubled, (symm &spread)).
+              * divide et impera.
+                --  leibniz <- (increment.extension (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast)
+                      in |- *.
+                    ipso (increment.positivity _).
+                --  divide et impera.
+                    ++  intro le.
+                        lemma uq : (&u <= &q)%nat0_fast.
+                        {
+                          match
+                            (Ordered.order.strict.trichotomy (compare := Nat0.Fast.compare) &u &q)
+                            with | lt | rest5 end.
+                          - ipso (Closure.Reflexive.inclusion _ _ &lt).
+                          - match &rest5 with | same | gt end.
+                            + leibniz &same in |- *.
+                              ipso (Closure.Reflexive.reflexivity _).
+                            + let proof next := Nat0.Fast.order.succession _ _ &gt.
+                              let proof wide
+                                := Nat0.Fast.multiplication.left.order.monotonicity
+                                  (Nat0.Fast.Positive 10%nat_fast) _ _ &next.
+                              match
+                                (Nat0.Fast.multiplication.distributivity.over.addition
+                                  (Nat0.Fast.Positive 10%nat_fast) &q 1%nat0_fast)
+                                with | spread _ end.
+                              match
+                                (Nat0.Fast.multiplication.identity (Nat0.Fast.Positive 10%nat_fast))
+                                with | _ unit end.
+                              leibniz &spread, &unit in &wide.
+                              lemma gap : (1 < Nat0.Fast.Positive 10%nat_fast)%nat0_fast.
+                              {
+                                simpl Nat0.Fast.LessThan in |- *.
+                                exists Nat.Fast.Unity.
+                                ipso (refl _).
+                              }
+                              let proof wider
+                                := Nat0.Fast.addition.order.strict.monotonicity
+                                  (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast _
+                                  (Nat0.Fast.Positive 10%nat_fast * &q)%nat0_fast _
+                                  (Closure.Reflexive.reflexivity _) &gap.
+                              let proof loop
+                                := Closure.Reflexive.right.absorption
+                                  (Closure.Reflexive.right.absorption &wider &wide) &le.
+                              ex (Nat0.Fast.order.strict.irreflexivity _ &loop) quodlibet.
+                        }
+                        ipso (extraction.lower &q (Nat0.Fast.Positive &p) _ &u &hq &uq).
+                    ++  intro le.
+                        lemma step
+                          : (Nat0.Fast.Positive 10%nat_fast * &q
+                            < Nat0.Fast.Positive 10%nat_fast * &q + 1)%nat0_fast.
+                        {
+                          simpl Nat0.Fast.LessThan in |- *.
+                          exists Nat.Fast.Unity.
+                          ipso (refl _).
+                        }
+                        let proof qu
+                          := multiplication.left.order.strict.cancellation _ _ _
+                            (Closure.Reflexive.right.absorption &step &le).
+                        ipso
+                          (Closure.Reflexive.inclusion _ _
+                            (extraction.upper &q (Nat0.Fast.Positive &p) _ &u &hq &hb &qu)).
+        }
+        match &bracket with | cc rest5 end.
+        match &rest5 with | A rest6 end.
+        match &rest6 with | near rest7 end.
+        match &rest7 with | twice rest8 end.
+        match &rest8 with | pos rest9 end.
+        match &rest9 with | lower upper end.
+        match (nearness.midpoint &cc &r &w &near) with | left right end.
+        divide et impera.
+        --  intro lt.
+            let proof mid := &left &lt.
+            leibniz &total, &twice in &mid.
+            match &s with | | end.
+            ++  let proof le := &reading _ _ _ &mid.
+                let proof sq := Nat0.Fast.multiplication.left.order.monotonicity
+                  (Nat0.Fast.Positive 100%nat_fast) _ _ (&lower &le).
+                leibniz &square, &four in |- *.
+                ipso (disjoin _, (&compare _ _ _ &sq)).
+            ++  match &u with | | c' end.
+                **  leibniz &square, &four in |- *.
+                    let proof zero
+                      := value.zero
+                        0%bit Nat.Fast.Unity (&k + &k)%b_signed.
+                    let proof nonnegative
+                      := distance.nonnegativity
+                        (Nat0.Fast.Positive 100%nat_fast
+                          * Nat0.Fast.Positive (scale (&ex - &k - &k)%b_signed * &b)%nat_fast
+                        )%nat0_fast
+                        Nat.Fast.Unity (&k + &k)%b_signed.
+                    leibniz <- &zero in &nonnegative.
+                    ipso (disjoin _, &nonnegative).
+                **  leibniz &total in |- *.
+                    ipso (disjoin (value.negativity (10 * &c')%nat_fast Nat.Fast.Unity &k), _).
+        --  intro gt.
+            let proof mid := &right &gt.
+            leibniz &total, &twice in &mid.
+            match &s with | | end.
+            ++  let proof le := &reading _ _ _ &mid.
+                let proof sq := Nat0.Fast.multiplication.left.order.monotonicity
+                  (Nat0.Fast.Positive 100%nat_fast) _ _ (&upper &le).
+                leibniz &square, &four in |- *.
+                ipso (&compare _ _ _ &sq).
+            ++  match &A with | | a' end.
+                **  ex (Nat0.Fast.order.strict.irreflexivity _ &pos) quodlibet.
+                **  let proof above := value.positivity &a' Nat.Fast.Unity &k.
+                    let proof up := Closure.Reflexive.right.absorption &above &mid.
+                    match &u with | | c' end.
+                    --- let proof zero : exact 1%bit 0%nat0_fast Nat.Fast.Unity &k = Rational.Zero
+                          := value.zero 1%bit Nat.Fast.Unity &k.
+                        let proof up
+                          : (Rational.Zero < exact 1%bit 0%nat0_fast Nat.Fast.Unity &k)%q
+                          := &up.
+                        leibniz &zero in &up.
+                        ex
+                          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &up)
+                          quodlibet.
+                    --- let proof under := value.negativity (10 * &c')%nat_fast Nat.Fast.Unity &k.
+                        let proof loop := Rational.order.strict.transitivity _ _ _ &up &under.
+                        ex
+                          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &loop)
+                          quodlibet.
+      * let proof neg := value.negativity &b Nat.Fast.Unity &ex.
+        leibniz <- &wx in &hn.
+        ex
+          (Ordered.order.strict.irreflexivity (compare := Rational.compare) _
+            (Closure.Reflexive.right.absorption &neg &hn))
+          quodlibet.
+Qed.
+
+End square. (* Laws.radication.square *)
+
+End radication. (* Laws.radication *)
 
 End Laws.

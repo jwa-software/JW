@@ -6408,6 +6408,21 @@ Proof.
   ipso (conversion.injectivity &f).
 Qed.
 
+(* Fast.addition.interchange *)
+Theorem interchange
+  : forall (a : Fast) (b : Fast) (c : Fast) (d : Fast), (a + b) + (c + d) = (a + c) + (b + d).
+Proof.
+  intros a b c d.
+  leibniz
+    (Fast.addition.associativity &a &b (&c + &d)),
+    <- (Fast.addition.associativity &b &c &d),
+    (Fast.addition.commutativity &b &c),
+    (Fast.addition.associativity &c &b &d),
+    <- (Fast.addition.associativity &a &c (&b + &d))
+    in |- *.
+  quod idem est.
+Qed.
+
 (* Fast.addition.identity *)
 Theorem identity
   : forall (n : Fast), (0 + n = n) /\ (n + 0 = n).
