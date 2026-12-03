@@ -169,7 +169,7 @@ Module popping. (* popping *)
 (* popping.conversion *)
 Theorem conversion
   : forall {A : Type} (q : Queue A),
-      Option.map (Product.map_second convert.into.list) (pop q)
+      Option.map (Product.map.second convert.into.list) (pop q)
       = List.pop (convert.into.list q).
 Proof.
   intros A q.
@@ -186,7 +186,7 @@ Proof.
       quod idem est.
   - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
     let proof e
-      : Option.map (Product.map_second convert.into.list)
+      : Option.map (Product.map.second convert.into.list)
           (pop (Queue.introduction (&a :: &front') &rear))
         = Some (&a, convert.into.list (balance (Queue.introduction &front' &rear)))
       := Identity.reflexivity _.
@@ -488,7 +488,7 @@ Module front. (* DE.popping.front *)
 (* DE.popping.front.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
-      Option.map (Product.map_second convert.into.list) (pop.front d)
+      Option.map (Product.map.second convert.into.list) (pop.front d)
       = List.pop (convert.into.list d).
 Proof.
   intros A d.
@@ -508,7 +508,7 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + let proof g
-        : Option.map (Product.map_second convert.into.list)
+        : Option.map (Product.map.second convert.into.list)
             (Some (&a, balance (DE.introduction &f [])))
           = Some (&a, convert.into.list (balance (DE.introduction &f [])))
         := Identity.reflexivity _.
@@ -519,7 +519,7 @@ Proof.
       leibniz &z, (List.concatenation.right.identity &f) in |- *.
       quod idem est.
   - let proof g
-      : Option.map (Product.map_second convert.into.list)
+      : Option.map (Product.map.second convert.into.list)
           (pop.front (DE.introduction (&a :: &f') &r))
         = Some (&a, convert.into.list (balance (DE.introduction &f' &r)))
       := Identity.reflexivity _.
@@ -538,7 +538,7 @@ Module rear. (* DE.popping.rear *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
       Option.map
-        (Product.map_second (fun (d' : DE A) . List.reverse (convert.into.list d')))
+        (Product.map.second (fun (d' : DE A) . List.reverse (convert.into.list d')))
         (pop.rear d)
       = List.pop (List.reverse (convert.into.list d)).
 Proof.
@@ -562,7 +562,7 @@ Proof.
       quod idem est.
     + let proof g
         : Option.map
-            (Product.map_second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+            (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
             (Some (&a, balance (DE.introduction [] &r)))
           = Some (&a, List.reverse (convert.into.list (balance (DE.introduction [] &r))))
         := Identity.reflexivity _.
@@ -573,7 +573,7 @@ Proof.
       quod idem est.
   - let proof g
       : Option.map
-          (Product.map_second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
+          (Product.map.second (fun (d' : DE &A) . List.reverse (convert.into.list d')))
           (pop.rear (DE.introduction &f (&a :: &r')))
         = Some (&a, List.reverse (convert.into.list (balance (DE.introduction &f &r'))))
       := Identity.reflexivity _.

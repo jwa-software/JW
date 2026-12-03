@@ -696,7 +696,7 @@ Definition coding_all_delivers_json_reading_number_inversion
 Definition coding_all_delivers_json_reading_character_inversion
   : forall (c : Utf8) (l : List Utf8),
       Json.read_characters (Utf8.String.convert.into.list (Json.escape c) ++ l)%list
-      = Result.map (Product.map_first (fun (s : List Utf8) . (c :: s)%list))
+      = Result.map (Product.map.first (fun (s : List Utf8) . (c :: s)%list))
           (Json.read_characters l)
   := Json.reading.character.inversion.
 

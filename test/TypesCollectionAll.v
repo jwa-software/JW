@@ -1159,7 +1159,7 @@ Definition types_collection_all_delivers_tree_avl_mapping_commutation_balancing
 
 Definition types_collection_all_delivers_tree_avl_mapping_commutation_extraction
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Avl A),
-      Tree.Avl.pop (Tree.Avl.map f t) = Option.map (Product.bimap f (Tree.Avl.map f)) (Tree.Avl.pop t)
+      Tree.Avl.pop (Tree.Avl.map f t) = Option.map (Product.map.both f (Tree.Avl.map f)) (Tree.Avl.pop t)
   := @Tree.Avl.mapping.commutation.extraction.
 
 Definition types_collection_all_delivers_tree_avl_mapping_commutation_joining
@@ -1950,14 +1950,14 @@ Definition types_collection_all_delivers_tree_avl_mapping_extensionality
 
 Definition types_collection_all_delivers_map_sorted_tree_mapping_projection
   : forall (K : Type) (V : Type) (W : Type) (f : V -> W) (t : Tree.Avl (Product K V)),
-      Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t) = Tree.Avl.map Product.first t
+      Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t) = Tree.Avl.map Product.first t
   := @Map.Sorted.tree.mapping.projection.
 
 Definition types_collection_all_delivers_map_sorted_tree_mapping_validity
   : forall (K : Type) (V : Type) (W : Type) (cmp : K -> K -> Comparison) (f : V -> W)
       (t : Tree.Avl (Product K V)),
       Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t)))
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map.second f) t)))
   := @Map.Sorted.tree.mapping.validity.
 
 Definition types_collection_all_delivers_map_sorted_mapping_search

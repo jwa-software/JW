@@ -360,8 +360,8 @@ let () =
   check "bool" (Bool.coq_and true false = false && Bool.coq_or false true = true);
   check
     "option"
-    (int_of_nat0 (Option.unwrap_or (nat0 0) (Some (nat0 5))) = 5
-     && int_of_nat0 (Option.unwrap_or (nat0 7) None) = 7);
+    (int_of_nat0 (Option.Coq_unwrap.coq_or (nat0 0) (Some (nat0 5))) = 5
+     && int_of_nat0 (Option.Coq_unwrap.coq_or (nat0 7) None) = 7);
   check "product" (int_of_nat0 (Product.first (nat0 1, nat0 2)) = 1);
   check "product, second" (int_of_nat0 (Product.second (nat0 1, nat0 2)) = 2);
   check
@@ -390,17 +390,17 @@ let () =
     "Stdlib.Result.is_ok"
     (Stdlib.Result.is_ok (Result.Coq_convert.Coq_from.option 0 (Some true)));
   check
-    "Result.map, Result.map_error"
+    "Result.map, Result.map.error"
     (Result.map not (Ok true) = Ok false
-     && Result.map_error not (Error true : (bool, bool) result) = Error false);
+     && Result.Coq_map.error not (Error true : (bool, bool) result) = Error false);
   check
     "Result.bind"
     (Result.bind (Ok true) (fun b -> if b then Error "refused" else Ok b)
      = Error "refused");
   check
-    "Result.convert.into.option, Result.unwrap_or"
+    "Result.convert.into.option, Result.unwrap.or"
     (Result.Coq_convert.Coq_into.option (Error 1 : (bool, int) result) = None
-     && Result.unwrap_or false (Error 1) = false);
+     && Result.Coq_unwrap.coq_or false (Error 1) = false);
   check
     "Comparable.equal_to Result.equal_to"
     (Comparable.equal_to

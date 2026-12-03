@@ -38,14 +38,18 @@ Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) 
   | Some a => f a
   end.
 
+Module unwrap. (* unwrap *)
+
 (* The value held, or [d] when there is none. *)
-(* unwrap_or *)
+(* unwrap.or *)
 (* [forall {A : Type}, A -> Option A -> A] *)
-Definition unwrap_or := fun {A : Type} (d : A) (o : Option A) .
+Definition or := fun {A : Type} (d : A) (o : Option A) .
   match o with
   | None   => d
   | Some a => a
   end.
+
+End unwrap. (* unwrap *)
 
 (* The value held, given a proof that there is one: at [None] the proof
  * refutes [None = None], so no call reaches that branch and it answers by
@@ -165,29 +169,29 @@ Qed.
 
 End binding. (* binding *)
 
-Module defaulting. (* defaulting *)
+Module unwrapping. (* unwrapping *)
 
-(* defaulting.retraction *)
+Module or. (* unwrapping.or *)
+
+(* unwrapping.or.retraction *)
 Theorem retraction
-  : forall {A : Type} (d : A) (a : A), unwrap_or d (Some a) = a.
+  : forall {A : Type} (d : A) (a : A), unwrap.or d (Some a) = a.
 Proof.
   intros A d a.
-  simpl unwrap_or in |- *.
+  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
-(* defaulting.fallback *)
+(* unwrapping.or.fallback *)
 Theorem fallback
-  : forall {A : Type} (d : A), unwrap_or d None = d.
+  : forall {A : Type} (d : A), unwrap.or d None = d.
 Proof.
   intros A d.
-  simpl unwrap_or in |- *.
+  simpl unwrap.or in |- *.
   quod idem est.
 Qed.
 
-End defaulting. (* defaulting *)
-
-Module unwrapping. (* unwrapping *)
+End or. (* unwrapping.or *)
 
 (* unwrapping.retraction *)
 Theorem retraction
