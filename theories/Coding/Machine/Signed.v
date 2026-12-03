@@ -419,9 +419,17 @@ Proof.
       (W.reinterpretation.reduction (&m * &n)%nat0_fast),
       (W.reinterpretation.multiplication (W.convert.from.nat0.fast &m) (W.convert.from.nat0.fast &n)),
       (W.reinterpretation.reduction &m),
-      (W.reinterpretation.reduction &n),
-      (Nat0.Fast.modulo.product.left.absorption &m (&n %. W.modulus)%nat0_fast W.modulus),
-      (Nat0.Fast.modulo.product.right.absorption &m &n W.modulus)
+      (W.reinterpretation.reduction &n)
+      in |- *.
+    mutatis mutandis in |- *.
+    leibniz
+      (Nat0.modulo.product.left.absorption
+        (Nat0.Fast.convert.into.nat0 &m)
+        (Nat0.Fast.convert.into.nat0 &n %. Nat.Fast.convert.into.nat W.modulus)%n0
+        (Nat.Fast.convert.into.nat W.modulus)),
+      (Nat0.modulo.product.right.absorption
+        (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)
+        (Nat.Fast.convert.into.nat W.modulus))
       in |- *.
     quod idem est.
   }

@@ -998,9 +998,9 @@ Definition types_number_all_delivers_nat_fast_section
   : forall (b : Nat.Fast), Nat.Fast.convert.from.nat (Nat.Fast.convert.into.nat b) = b
   := Nat.Fast.conversion.section.
 
-Definition types_number_all_delivers_nat_fast_successor
+Definition types_number_all_delivers_nat_fast_incrementation
   : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (++ b)%nat_fast = Nat.Successor (Nat.Fast.convert.into.nat b)
-  := Nat.Fast.conversion.successor.
+  := Nat.Fast.conversion.incrementation.
 
 Definition types_number_all_delivers_nat_fast_addition
   : forall (a : Nat.Fast) (b : Nat.Fast),
@@ -1070,15 +1070,6 @@ Definition types_number_all_delivers_nat0_fast_conjunction_commutativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m && n)%nat0_fast = (n && m)%nat0_fast
   := Nat0.Fast.conjunction.commutativity.
-
-Definition types_number_all_delivers_nat0_fast_sejunction_irreflexivity
-  : forall (n : Nat0.Fast), (n ^^ n)%nat0_fast = Nat0.Fast.Zero
-  := Nat0.Fast.sejunction.irreflexivity.
-
-Definition types_number_all_delivers_nat0_fast_shifting_retraction
-  : forall (n : Nat0.Fast) (k : Nat0),
-      Nat0.Fast.shift.right (Nat0.Fast.shift.left n k) k = n
-  := Nat0.Fast.shifting.retraction.
 
 Definition types_number_all_delivers_nat0_fast_conversion_left_shifting
   : forall (n : Nat0.Fast) (k : Nat0),
@@ -1295,20 +1286,6 @@ Definition types_number_all_delivers_nat0_fast_multiplication_integrality
       (m * n)%nat0_fast = Nat0.Fast.Zero -> m = Nat0.Fast.Zero \/ n = Nat0.Fast.Zero
   := Nat0.Fast.multiplication.integrality.
 
-Definition types_number_all_delivers_nat0_fast_division_specification
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
-      ((n /. d) * d + (n %. d) = n /\ (n %. d) < d)%nat0_fast
-  := Nat0.Fast.division.specification.
-
-Definition types_number_all_delivers_nat0_fast_gcd_commutativity
-  : forall (a : Nat0.Fast) (b : Nat0.Fast), Nat0.Fast.gcd a b = Nat0.Fast.gcd b a
-  := Nat0.Fast.gcd.commutativity.
-
-Definition types_number_all_delivers_nat0_fast_shifting_quotient
-  : forall (n : Nat0.Fast) (k : Nat.Fast),
-      Nat0.Fast.shift.right n (Nat.Fast.convert.into.nat k) = (n /. (10 ^ k)%nat_fast)%nat0_fast
-  := Nat0.Fast.shifting.right.quotient.
-
 Definition types_number_all_delivers_nat_fast_literal
   : (1011 + 1)%nat_fast = 1100%nat_fast
   := Identity.reflexivity _.
@@ -1362,57 +1339,6 @@ Definition types_number_all_computes_nat_fast_comparison
   : Nat.Fast.compare (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast = Comparison.Greater
   := Identity.reflexivity _.
 
-Definition types_number_all_delivers_modulo_identity
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
-      (n < Nat0.Fast.Positive d -> n %. d = n)%nat0_fast
-  := Nat0.Fast.modulo.identity.
-
-Definition types_number_all_delivers_modulo_sum_absorption
-  : forall (a : Nat0.Fast) (b : Nat0.Fast) (d : Nat.Fast),
-      (((a %. d) + b) %. d = (a + b) %. d)%nat0_fast
-  := Nat0.Fast.modulo.sum.left.absorption.
-
-Definition types_number_all_delivers_modulo_sum_invariance
-  : forall (a : Nat0.Fast) (b : Nat0.Fast) (d : Nat.Fast),
-      (b %. d = 0 -> (a + b) %. d = a %. d)%nat0_fast
-  := Nat0.Fast.modulo.sum.right.invariance.
-
-Definition types_number_all_delivers_division_translation
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
-      ((n + Nat0.Fast.Positive d) /. d = (n /. d) + 1)%nat0_fast
-  := Nat0.Fast.division.translation.
-
-Definition types_number_all_delivers_division_succession_interior
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
-      ((n %. d) + 1 < Nat0.Fast.Positive d
-        -> ((n + 1) /. d = n /. d) /\ ((n + 1) %. d = (n %. d) + 1))%nat0_fast
-  := Nat0.Fast.division.succession.interior.
-
-Definition types_number_all_delivers_division_succession_carry
-  : forall (n : Nat0.Fast) (d : Nat.Fast),
-      ((n %. d) + 1 = Nat0.Fast.Positive d
-        -> ((n + 1) /. d = (n /. d) + 1) /\ ((n + 1) %. d = 0))%nat0_fast
-  := Nat0.Fast.division.succession.carry.
-
-Definition types_number_all_delivers_modulo_nesting
-  : forall (n : Nat0.Fast) (d : Nat.Fast) (k : Nat.Fast),
-      ((n %. (d * k)%nat_fast) %. d = n %. d)%nat0_fast
-  := Nat0.Fast.modulo.nesting.
-
-Definition types_number_all_delivers_order_succession
-  : forall (m : Nat0.Fast) (n : Nat0.Fast), (m < n -> m + 1 <= n)%nat0_fast
-  := Nat0.Fast.order.succession.
-
-Definition types_number_all_delivers_modulo_product_absorption
-  : forall (a : Nat0.Fast) (b : Nat0.Fast) (d : Nat.Fast),
-      (((a %. d) * b) %. d = (a * b) %. d)%nat0_fast
-  := Nat0.Fast.modulo.product.left.absorption.
-
-Definition types_number_all_delivers_shifting_left_multiplication
-  : forall (n : Nat0.Fast) (k : Nat0),
-      Nat0.Fast.shift.left n k = (n * Nat0.Fast.shift.left 1 k)%nat0_fast
-  := Nat0.Fast.shifting.left.multiplication.
-
 Definition types_number_all_delivers_decimal_reading_computes
   : Nat0.Fast.convert.from.dec 0%nat0_fast
       (Literal.DEC.Unsigned.Two
@@ -1427,43 +1353,6 @@ Definition types_number_all_delivers_decimal_printing_computes
         (Literal.DEC.Unsigned.Five
           (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End))
   := Identity.reflexivity _.
-
-Definition types_number_all_delivers_addition_order_monotonicity
-  : forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> k + m <= k + n)%nat0_fast
-  := Nat0.Fast.addition.order.monotonicity.
-
-Definition types_number_all_delivers_addition_order_cancellation
-  : forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (k + m <= k + n -> m <= n)%nat0_fast
-  := Nat0.Fast.addition.order.cancellation.
-
-Definition types_number_all_delivers_order_discreteness
-  : forall (n : Nat0.Fast), (n < 1 -> n = 0)%nat0_fast
-  := Nat0.Fast.order.discreteness.
-
-Definition types_number_all_delivers_order_bottom
-  : forall (n : Nat0.Fast), (0 <= n)%nat0_fast
-  := Nat0.Fast.order.bottom.
-
-Definition types_number_all_delivers_addition_order_accumulation
-  : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast), (a <= c -> b <= d -> a + b <= c + d)%nat0_fast
-  := Nat0.Fast.addition.order.accumulation.
-
-Definition types_number_all_delivers_multiplication_left_order_monotonicity
-  : forall (k : Nat0.Fast) (m : Nat0.Fast) (n : Nat0.Fast), (m <= n -> k * m <= k * n)%nat0_fast
-  := Nat0.Fast.multiplication.left.order.monotonicity.
-
-Definition types_number_all_delivers_order_positional_boundedness
-  : forall (k : Nat0.Fast) (q : Nat0.Fast) (b : Nat0.Fast) (r : Nat0.Fast), (q < b -> r < k -> k * q + r < k * b)%nat0_fast
-  := Nat0.Fast.order.positional.boundedness.
-
-Definition types_number_all_delivers_order_positional_monotonicity
-  : forall (k : Nat0.Fast) (q1 : Nat0.Fast) (r1 : Nat0.Fast) (q2 : Nat0.Fast) (r2 : Nat0.Fast),
-      (q1 < q2 -> r1 < k -> k * q1 + r1 < k * q2 + r2)%nat0_fast
-  := Nat0.Fast.order.positional.monotonicity.
-
-Definition types_number_all_delivers_division_characterization
-  : forall (m : Nat0.Fast) (n : Nat0.Fast) (d : Nat.Fast), (m * Nat0.Fast.Positive d <= n <-> m <= n /. d)%nat0_fast
-  := Nat0.Fast.division.characterization.
 
 (* The types the operations above take and return, named rather than merely
  * produced: a client who cannot write them cannot state anything about them.
@@ -1703,6 +1592,24 @@ Definition types_number_all_delivers_nat0_fast_conversion_reflexive_order
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m <= n)%nat0_fast <-> (Nat0.Fast.convert.into.nat0 m <= Nat0.Fast.convert.into.nat0 n)%n0
   := Nat0.Fast.conversion.reflexive.order.
+
+Definition types_number_all_delivers_nat0_fast_conversion_primality
+  : forall (n : Nat0.Fast),
+      Nat0.Fast.test.prime n = Nat0.test.prime (Nat0.Fast.convert.into.nat0 n)
+  := Nat0.Fast.conversion.primality.
+
+Definition types_number_all_computes_nat0_fast_test_prime
+  : Nat0.Fast.test.prime 0%nat0_fast_decimal = false
+    /\ Nat0.Fast.test.prime 1%nat0_fast_decimal = false
+    /\ Nat0.Fast.test.prime 91%nat0_fast_decimal = false
+    /\ Nat0.Fast.test.prime 97%nat0_fast_decimal = true
+    /\ Nat0.Fast.test.prime 65537%nat0_fast_decimal = true
+    /\ Nat0.Fast.test.prime 4294967297%nat0_fast_decimal = false
+  := conjoin (Identity.reflexivity _),
+    (conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _),
+          (conjoin (Identity.reflexivity _), (Identity.reflexivity _))))).
 
 Definition types_number_all_delivers_nat_fast_conversion_squaring
   : forall (b : Nat.Fast),

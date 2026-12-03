@@ -573,12 +573,9 @@ Proof.
       quod idem est.
     - ipso (conversion.boundedness (&x + &y)).
   }
-  match (Nat0.Fast.division.uniqueness
-          (convert.into.nat0.fast &x + convert.into.nat0.fast &y)%nat0_fast modulus
-          (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)
-          (convert.into.nat0.fast (&x + &y)%u8)
-          &witness)
-  with | _ facto end.
+  match &witness with | sum below end.
+  mutatis mutandis in &sum, &below |- *.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
   ipso &facto.
 Qed.
 
@@ -617,12 +614,9 @@ Proof.
       quod idem est.
     - ipso (conversion.boundedness &x).
   }
-  match (Nat0.Fast.division.uniqueness
-          (convert.into.nat0.fast (sub &x &y) + convert.into.nat0.fast &y)%nat0_fast modulus
-          (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)
-          (convert.into.nat0.fast &x)
-          &witness)
-  with | _ facto end.
+  match &witness with | sum below end.
+  mutatis mutandis in &sum, &below |- *.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
   ipso facto.
 Qed.
 
@@ -692,17 +686,9 @@ Proof.
           (append.bit &b
             (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))).
   }
-  match (Nat0.Fast.division.uniqueness
-          (10 * convert.into.nat0.fast
-                  (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-            + Bit.convert.into.nat0.fast &b)%nat0_fast
-          modulus
-          (Bit.convert.into.nat0.fast &x7)
-          (convert.into.nat0.fast
-            (append.bit &b
-              (U8.introduction (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))))
-          &witness)
-  with | _ facto end.
+  match &witness with | sum below end.
+  mutatis mutandis in &sum, &below |- *.
+  match (Nat0.division.uniqueness _ _ _ _ (conjoin &sum, &below)) with | _ facto end.
   ipso &facto.
 Qed.
 
@@ -717,6 +703,23 @@ Proof.
     simpl in |- *.
     quod idem est.
   - simpl convert.from.nat0.fast in |- *.
+    lemma absorption
+      : forall (a : Nat0.Fast) (b : Nat0.Fast),
+          (((10 * (a %. modulus)) + b) %. modulus = ((10 * a) + b) %. modulus)%nat0_fast.
+    {
+      intros a b.
+      mutatis mutandis in |- *.
+      let t := Nat0.Positive (Nat.append.bit Bool.false 1) in |- *.
+      let u := Nat.Fast.convert.into.nat modulus in |- *.
+      let a' := Nat0.Fast.convert.into.nat0 &a in |- *.
+      let b' := Nat0.Fast.convert.into.nat0 &b in |- *.
+      leibniz
+        <- (Nat0.modulo.sum.left.absorption (&t * (&a' %. &u))%n0 &b' &u),
+        (Nat0.modulo.product.right.absorption &t &a' &u),
+        (Nat0.modulo.sum.left.absorption (&t * &a')%n0 &b' &u)
+        in |- *.
+      quod idem est.
+    }
     match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
     + simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
       simpl in |- *.
@@ -731,14 +734,7 @@ Proof.
         &unfolding,
         (conversion.appending 0 (convert.from.nat.fast &p')),
         &IH,
-        <- (Nat0.Fast.modulo.sum.left.absorption
-          (10 * (Nat0.Fast.Positive &p' %. modulus))%nat0_fast
-          (Bit.convert.into.nat0.fast 0) modulus),
-        (Nat0.Fast.modulo.product.right.absorption
-          10%nat0_fast (Nat0.Fast.Positive &p') modulus),
-        (Nat0.Fast.modulo.sum.left.absorption
-          (10 * Nat0.Fast.Positive &p')%nat0_fast
-          (Bit.convert.into.nat0.fast 0) modulus)
+        (&absorption (Nat0.Fast.Positive &p') (Bit.convert.into.nat0.fast 0))
         in |- *.
       simpl in |- *.
       quod idem est.
@@ -752,14 +748,7 @@ Proof.
         &unfolding,
         (conversion.appending 1 (convert.from.nat.fast &p')),
         &IH,
-        <- (Nat0.Fast.modulo.sum.left.absorption
-          (10 * (Nat0.Fast.Positive &p' %. modulus))%nat0_fast
-          (Bit.convert.into.nat0.fast 1) modulus),
-        (Nat0.Fast.modulo.product.right.absorption
-          10%nat0_fast (Nat0.Fast.Positive &p') modulus),
-        (Nat0.Fast.modulo.sum.left.absorption
-          (10 * Nat0.Fast.Positive &p')%nat0_fast
-          (Bit.convert.into.nat0.fast 1) modulus)
+        (&absorption (Nat0.Fast.Positive &p') (Bit.convert.into.nat0.fast 1))
         in |- *.
       simpl in |- *.
       simpl Nat.Fast.add in |- *.
@@ -774,12 +763,10 @@ Proof.
   lemma facto
     : convert.into.nat0.fast (convert.from.nat0.fast (convert.into.nat0.fast &x)) = convert.into.nat0.fast &x.
   {
-    leibniz
-      (conversion.reduction (convert.into.nat0.fast &x)),
-      (Nat0.Fast.modulo.identity
-        (convert.into.nat0.fast &x) modulus (conversion.boundedness &x))
-      in |- *.
-    quod idem est.
+    leibniz (conversion.reduction (convert.into.nat0.fast &x)) in |- *.
+    let proof bound := conversion.boundedness &x.
+    mutatis mutandis in &bound |- *.
+    ipso (Nat0.modulo.identity _ _ &bound).
   }
   ipso (conversion.injectivity &facto).
 Qed.
@@ -826,17 +813,20 @@ Proof.
     }
     leibniz &unchanged in |- *.
     simpl Nat0.Fast.shift.left in |- *.
-    leibniz
-      (Nat0.Fast.modulo.identity
-        (convert.into.nat0.fast &x) modulus (conversion.boundedness &x))
-      in |- *.
-    quod idem est.
-  - extro &x.
+    let proof bound := conversion.boundedness &x.
+    mutatis mutandis in &bound |- *.
+    ipso (symm (Nat0.modulo.identity _ _ &bound)).
+  - lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    extro &x.
     match n with | One | Successor (n' by IH) end per Nat.induction.
     + intros x.
-      leibniz
-        (conversion.shifting.left.doubling &x),
-        (Nat0.Fast.shifting.left.doubling (convert.into.nat0.fast &x))
+      leibniz (conversion.shifting.left.doubling &x) in |- *.
+      mutatis mutandis in |- *.
+      leibniz &two, (Nat0.shifting.left.doubling (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)))
         in |- *.
       quod idem est.
     + intros x.
@@ -848,20 +838,18 @@ Proof.
         simpl in |- *.
         quod idem est.
       }
+      leibniz &unfolding, (&IH (shift.left &x 1%n0)), (conversion.shifting.left.doubling &x)
+        in |- *.
+      mutatis mutandis in |- *.
+      leibniz &two in |- *.
+      let u := Nat.Fast.convert.into.nat modulus in |- *.
+      let a := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
       leibniz
-        &unfolding,
-        (&IH (shift.left &x 1%n0)),
-        (conversion.shifting.left.doubling &x),
-        (Nat0.Fast.shifting.left.multiplication
-          ((10 * convert.into.nat0.fast &x) %. modulus)%nat0_fast
-          (Nat0.Positive &n')),
-        (Nat0.Fast.modulo.product.left.absorption
-          (10 * convert.into.nat0.fast &x)%nat0_fast
-          (Nat0.Fast.shift.left 1%nat0_fast (Nat0.Positive &n'))
-          modulus),
-        <- (Nat0.Fast.shifting.left.multiplication
-          (10 * convert.into.nat0.fast &x)%nat0_fast (Nat0.Positive &n')),
-        <- (Nat0.Fast.shifting.left.successor (convert.into.nat0.fast &x) &n')
+        (Nat0.shifting.left.multiplication ((2 * &a) %. &u)%n0 (Nat0.Positive &n')),
+        (Nat0.modulo.product.left.absorption
+          (2 * &a)%n0 (Nat0.shift.left (Nat0.Positive Nat.One) (Nat0.Positive &n')) &u),
+        <- (Nat0.shifting.left.multiplication (2 * &a)%n0 (Nat0.Positive &n')),
+        <- (Nat0.shifting.left.successor &a &n')
         in |- *.
       quod idem est.
 Qed.
@@ -925,7 +913,8 @@ Proof.
           = Nat0.Fast.shift.right
               (Nat0.Fast.halve (convert.into.nat0.fast &x)) (Nat0.Positive &n').
       {
-        ipso (Nat0.Fast.shifting.right.successor (convert.into.nat0.fast &x) (Nat0.Positive &n')).
+        mutatis mutandis in |- *.
+        ipso (Nat0.shifting.right.successor _ (Nat0.Positive &n')).
       }
       leibniz
         &unfolding,
@@ -958,12 +947,9 @@ Proof.
     : ((10 * convert.into.nat0.fast &p) %. modulus
         = (10 * (convert.into.nat0.fast &x * &h)) %. modulus)%nat0_fast.
   {
-    leibniz
-      &e,
-      (Nat0.Fast.modulo.product.right.absorption
-        10%nat0_fast (convert.into.nat0.fast &x * &h)%nat0_fast modulus)
-      in |- *.
-    quod idem est.
+    leibniz &e in |- *.
+    mutatis mutandis in |- *.
+    ipso (Nat0.modulo.product.right.absorption _ _ _).
   }
   lemma regrouped
     : (convert.into.nat0.fast &x * (10 * &h) = 10 * (convert.into.nat0.fast &x * &h))%nat0_fast.
@@ -974,6 +960,14 @@ Proof.
       (Nat0.Fast.multiplication.associativity 10%nat0_fast (convert.into.nat0.fast &x) &h)
       in |- *.
     quod idem est.
+  }
+  lemma absorbed
+    : forall (a : Nat0.Fast) (c : Nat0.Fast),
+        (((a %. modulus) + c) %. modulus = (a + c) %. modulus)%nat0_fast.
+  {
+    intros a c.
+    mutatis mutandis in |- *.
+    ipso (Nat0.modulo.sum.left.absorption _ _ _).
   }
   match &b with | Zero | One end.
   - lemma facto
@@ -988,8 +982,7 @@ Proof.
         (conversion.addition (shift.left &p 1%n0) Zero),
         (conversion.shifting.left.doubling &p),
         conversion.zero,
-        (Nat0.Fast.modulo.sum.left.absorption
-          (10 * convert.into.nat0.fast &p)%nat0_fast 0%nat0_fast modulus),
+        (&absorbed (10 * convert.into.nat0.fast &p)%nat0_fast 0%nat0_fast),
         &right,
         &doubled
         in |- *.
@@ -1011,9 +1004,7 @@ Proof.
         (conversion.addition (shift.left &p 1%n0) &x),
         (conversion.shifting.left.doubling &p),
         &doubled,
-        (Nat0.Fast.modulo.sum.left.absorption
-          (10 * (convert.into.nat0.fast &x * &h))%nat0_fast (convert.into.nat0.fast &x)
-          modulus)
+        (&absorbed (10 * (convert.into.nat0.fast &x * &h))%nat0_fast (convert.into.nat0.fast &x))
         in |- *.
       simpl Bit.convert.into.nat0.fast in |- *.
       leibniz &spread, &right, &regrouped in |- *.
@@ -1062,18 +1053,24 @@ Proof.
   intros x y d e.
   lemma below : ((x /. &d) < modulus)%nat0_fast.
   {
-    match (Nat0.Fast.division.quotient.boundedness x &d) with | same | smaller end.
+    let proof bound := conversion.boundedness &x.
+    mutatis mutandis in &bound |- *.
+    match (Nat0.division.quotient.boundedness
+            (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)) (Nat.Fast.convert.into.nat &d))
+    with | same | smaller end.
     - leibniz &same in |- *.
-      ipso (conversion.boundedness &x).
-    - ipso (Nat0.Fast.order.strict.transitivity &smaller (conversion.boundedness &x)).
+      ipso &bound.
+    - ipso (Nat0.order.strict.transitivity &smaller &bound).
+  }
+  lemma unchanged : (((x /. &d) %. modulus) = (x /. &d))%nat0_fast.
+  {
+    mutatis mutandis in &below |- *.
+    ipso (Nat0.modulo.identity _ _ &below).
   }
   simpl divide in |- *.
   leibniz &e in |- *.
   simpl Option.map in |- *.
-  leibniz
-    (conversion.reduction (x /. &d)%nat0_fast),
-    (Nat0.Fast.modulo.identity (x /. &d)%nat0_fast modulus &below)
-    in |- *.
+  leibniz (conversion.reduction (x /. &d)%nat0_fast), &unchanged in |- *.
   quod idem est.
 Qed.
 
@@ -1086,18 +1083,23 @@ Proof.
   intros x y d e.
   lemma below : ((x %. &d) < modulus)%nat0_fast.
   {
-    match (Nat0.Fast.division.specification x &d) with | _ smaller end.
     let proof bound := conversion.boundedness &y.
     leibniz &e in &bound.
-    ipso (Nat0.Fast.order.strict.transitivity &smaller &bound).
+    mutatis mutandis in &bound |- *.
+    match (Nat0.division.specification
+            (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)) (Nat.Fast.convert.into.nat &d))
+    with | _ smaller end.
+    ipso (Nat0.order.strict.transitivity &smaller &bound).
+  }
+  lemma unchanged : (((x %. &d) %. modulus) = (x %. &d))%nat0_fast.
+  {
+    mutatis mutandis in &below |- *.
+    ipso (Nat0.modulo.identity _ _ &below).
   }
   simpl modulo in |- *.
   leibniz &e in |- *.
   simpl Option.map in |- *.
-  leibniz
-    (conversion.reduction (x %. &d)%nat0_fast),
-    (Nat0.Fast.modulo.identity (x %. &d)%nat0_fast modulus &below)
-    in |- *.
+  leibniz (conversion.reduction (x %. &d)%nat0_fast), &unchanged in |- *.
   quod idem est.
 Qed.
 

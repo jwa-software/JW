@@ -98,16 +98,18 @@ Proof.
     leibniz
       (W.conversion.addition (&x + &y) &z),
       (W.conversion.addition &x &y),
-      (Nat0.Fast.modulo.sum.left.absorption
-        (W.convert.into.nat0.fast &x + W.convert.into.nat0.fast &y)%nat0_fast (W.convert.into.nat0.fast &z)
-        W.modulus),
       (W.conversion.addition &x (&y + &z)),
-      (W.conversion.addition &y &z),
-      (Nat0.Fast.modulo.sum.right.absorption
-        (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y + W.convert.into.nat0.fast &z)%nat0_fast
-        W.modulus),
-      (Nat0.Fast.addition.associativity
-        (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y) (W.convert.into.nat0.fast &z))
+      (W.conversion.addition &y &z)
+      in |- *.
+    mutatis mutandis in |- *.
+    let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
+    let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
+    let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
+    let d := Nat.Fast.convert.into.nat W.modulus in |- *.
+    leibniz
+      (Nat0.modulo.sum.left.absorption (&a + &b)%n0 &c &d),
+      (Nat0.modulo.sum.right.absorption &a (&b + &c)%n0 &d),
+      (Nat0.addition.associativity &a &b &c)
       in |- *.
     quod idem est.
   }
@@ -139,14 +141,13 @@ Proof.
     lemma facto : W.convert.into.nat0.fast (W.Zero + &x) = W.convert.into.nat0.fast &x.
     {
       match (Nat0.Fast.addition.identity (W.convert.into.nat0.fast &x)) with | left _ end.
-      leibniz
-        (W.conversion.addition W.Zero &x),
-        W.conversion.zero,
-        &left,
-        (Nat0.Fast.modulo.identity
-          (W.convert.into.nat0.fast &x) W.modulus (W.conversion.boundedness &x))
-        in |- *.
-      quod idem est.
+      leibniz (W.conversion.addition W.Zero &x), W.conversion.zero, &left in |- *.
+      let proof bound := W.conversion.boundedness &x.
+      mutatis mutandis in &bound |- *.
+      ipso
+        (Nat0.modulo.identity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+          (Nat.Fast.convert.into.nat W.modulus) &bound).
     }
     ipso (W.conversion.injectivity &facto).
   }
@@ -261,16 +262,18 @@ Proof.
     leibniz
       (W.conversion.multiplication (&x * &y) &z),
       (W.conversion.multiplication &x &y),
-      (Nat0.Fast.modulo.product.left.absorption
-        (W.convert.into.nat0.fast &x * W.convert.into.nat0.fast &y)%nat0_fast (W.convert.into.nat0.fast &z)
-        W.modulus),
       (W.conversion.multiplication &x (&y * &z)),
-      (W.conversion.multiplication &y &z),
-      (Nat0.Fast.modulo.product.right.absorption
-        (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y * W.convert.into.nat0.fast &z)%nat0_fast
-        W.modulus),
-      (Nat0.Fast.multiplication.associativity
-        (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y) (W.convert.into.nat0.fast &z))
+      (W.conversion.multiplication &y &z)
+      in |- *.
+    mutatis mutandis in |- *.
+    let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
+    let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
+    let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
+    let d := Nat.Fast.convert.into.nat W.modulus in |- *.
+    leibniz
+      (Nat0.modulo.product.left.absorption (&a * &b)%n0 &c &d),
+      (Nat0.modulo.product.right.absorption &a (&b * &c)%n0 &d),
+      (Nat0.multiplication.associativity &a &b &c)
       in |- *.
     quod idem est.
   }
@@ -302,14 +305,13 @@ Proof.
     lemma facto : W.convert.into.nat0.fast (W.One * &x) = W.convert.into.nat0.fast &x.
     {
       match (Nat0.Fast.multiplication.identity (W.convert.into.nat0.fast &x)) with | left _ end.
-      leibniz
-        (W.conversion.multiplication W.One &x),
-        W.conversion.one,
-        &left,
-        (Nat0.Fast.modulo.identity
-          (W.convert.into.nat0.fast &x) W.modulus (W.conversion.boundedness &x))
-        in |- *.
-      quod idem est.
+      leibniz (W.conversion.multiplication W.One &x), W.conversion.one, &left in |- *.
+      let proof bound := W.conversion.boundedness &x.
+      mutatis mutandis in &bound |- *.
+      ipso
+        (Nat0.modulo.identity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+          (Nat.Fast.convert.into.nat W.modulus) &bound).
     }
     ipso (W.conversion.injectivity &facto).
   }
@@ -334,13 +336,9 @@ Proof.
         exists W.modulus.
         ipso (refl (Nat0.Fast.Positive W.modulus)).
       }
-      leibniz
-        (W.conversion.multiplication &x W.Zero),
-        W.conversion.zero,
-        &r,
-        (Nat0.Fast.modulo.identity 0%nat0_fast W.modulus &positive)
-        in |- *.
-      quod idem est.
+      leibniz (W.conversion.multiplication &x W.Zero), W.conversion.zero, &r in |- *.
+      mutatis mutandis in &positive |- *.
+      ipso (Nat0.modulo.identity Nat0.Zero (Nat.Fast.convert.into.nat W.modulus) &positive).
     }
     ipso (W.conversion.injectivity &facto).
   }
@@ -363,26 +361,24 @@ Proof.
   intros x y z.
   lemma facto : W.convert.into.nat0.fast (&x * (&y + &z)) = W.convert.into.nat0.fast ((&x * &y) + (&x * &z)).
   {
-    match (Nat0.Fast.multiplication.distributivity.over.addition
-            (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y) (W.convert.into.nat0.fast &z))
-    with | spread _ end.
     leibniz
       (W.conversion.multiplication &x (&y + &z)),
       (W.conversion.addition &y &z),
-      (Nat0.Fast.modulo.product.right.absorption
-        (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y + W.convert.into.nat0.fast &z)%nat0_fast
-        W.modulus),
-      &spread,
       (W.conversion.addition (&x * &y) (&x * &z)),
       (W.conversion.multiplication &x &y),
-      (W.conversion.multiplication &x &z),
-      (Nat0.Fast.modulo.sum.left.absorption
-        (W.convert.into.nat0.fast &x * W.convert.into.nat0.fast &y)%nat0_fast
-        ((W.convert.into.nat0.fast &x * W.convert.into.nat0.fast &z) %. W.modulus)%nat0_fast
-        W.modulus),
-      (Nat0.Fast.modulo.sum.right.absorption
-        (W.convert.into.nat0.fast &x * W.convert.into.nat0.fast &y)%nat0_fast
-        (W.convert.into.nat0.fast &x * W.convert.into.nat0.fast &z)%nat0_fast W.modulus)
+      (W.conversion.multiplication &x &z)
+      in |- *.
+    mutatis mutandis in |- *.
+    let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in |- *.
+    let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in |- *.
+    let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z) in |- *.
+    let d := Nat.Fast.convert.into.nat W.modulus in |- *.
+    match (Nat0.multiplication.distributivity.over.addition &a &b &c) with | spread _ end.
+    leibniz
+      (Nat0.modulo.product.right.absorption &a (&b + &c)%n0 &d),
+      &spread,
+      (Nat0.modulo.sum.left.absorption (&a * &b)%n0 ((&a * &c) %. &d)%n0 &d),
+      (Nat0.modulo.sum.right.absorption (&a * &b)%n0 (&a * &c)%n0 &d)
       in |- *.
     quod idem est.
   }
