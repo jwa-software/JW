@@ -18,3 +18,18 @@ Abbreviation Container := T.
 End Container. (* Container *)
 
 Abbreviation Container := Container.T.
+
+(* [contains_member] and [belongs_to] are the same proposition with the
+ * arguments swapped, so no law is stated for them.
+ *)
+Notation "c 'contains_member' a" := (Container.Contains a c)
+  : jw_container_scope.
+
+Notation "a 'belongs_to' c" := (Container.Contains a c) (only parsing)
+  : jw_container_scope.
+
+Notation "c 'does_not_contain_member' a" := (~ (Container.Contains a c))
+  : jw_container_scope.
+
+Notation "a 'does_not_belong_to' c" := (~ (Container.Contains a c)) (only parsing)
+  : jw_container_scope.

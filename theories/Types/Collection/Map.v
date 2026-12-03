@@ -20,9 +20,12 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
+
+Local Open Scope jw_container_scope.
 
 Module Map. (* Map *)
 
