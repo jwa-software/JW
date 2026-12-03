@@ -168,12 +168,13 @@ Instance Closure_partial_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R},
       Order.Partial (Closure.Reflexive R) :=
   fun {A : Type} {R : A -> A -> Prop} {S : Order.Partial.Strict R} .
-    ({| Order.Partial.reflexivity :=
-          {| Reflexive.reflexivity := Closure.Reflexive.reflexivity |}
+    ({| Order.Partial.pre :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := Closure.Reflexive.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := Closure.Reflexive.transitivity |} |}
       ; Order.Partial.antisymmetry :=
-          {| Antisymmetric.antisymmetry := Closure.Reflexive.antisymmetry |}
-      ; Order.Partial.transitivity :=
-          {| Transitive.transitivity := Closure.Reflexive.transitivity |} |}).
+          {| Antisymmetric.antisymmetry := Closure.Reflexive.antisymmetry |} |}).
 
 Instance Closure_total_order
   : forall {A : Type} {R : A -> A -> Prop} {S : Order.Total.Strict R},

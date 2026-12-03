@@ -1347,9 +1347,10 @@ Instance Kleene3_or_idempotent
 
 Instance Kleene3_information_partial_order
   : Order.Partial Kleene3.InformationLessThanOrEqualTo :=
-  {| Order.Partial.reflexivity :=
-      {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
-   ; Order.Partial.antisymmetry :=
-      {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |}
-   ; Order.Partial.transitivity :=
-      {| Transitive.transitivity := @Kleene3.information.transitivity |} |}.
+  {| Order.Partial.pre :=
+      {| Order.Pre.reflexivity :=
+          {| Reflexive.reflexivity := Kleene3.information.reflexivity |}
+      ; Order.Pre.transitivity :=
+          {| Transitive.transitivity := @Kleene3.information.transitivity |} |}
+  ; Order.Partial.antisymmetry :=
+      {| Antisymmetric.antisymmetry := @Kleene3.information.antisymmetry |} |}.

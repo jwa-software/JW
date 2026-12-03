@@ -2,19 +2,20 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Algebra.All.
 From JW Require Import Relation.All.
 
 Definition relation_all_delivers
   : forall (A : Type) (R : A -> A -> Prop),
       Reflexive R -> Irreflexive R -> Symmetric R
       -> Antisymmetric R -> Transitive R -> Total R -> Trichotomous R
-      -> Equivalence R -> Order.Partial.Strict R -> Order.Total.Strict R
+      -> Equivalence R -> Order.Pre R -> Order.Partial.Strict R -> Order.Total.Strict R
       -> Order.Partial R -> Order.Total R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
       (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
       (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
-      (_ : Equivalence R) (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R)
-      (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
+      (_ : Equivalence R) (_ : Order.Pre R) (_ : Order.Partial.Strict R)
+      (_ : Order.Total.Strict R) (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
 
 Definition relation_all_delivers_well_founded
   : forall (A : Type) (R : A -> A -> Prop), WF R -> Verum
@@ -137,3 +138,128 @@ Definition relation_all_delivers_induced_transitivity
       Transitive R -> Transitive (Induced R f)
   := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) .
       Induced.transitivity R f.
+
+Definition relation_all_delivers_lattice
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice le meet join -> Order.Pre le
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) . Lattice.pre.
+
+Definition relation_all_delivers_lattice_below
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A),
+      (a [= b)%lattice = le a b
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) .
+      Identity.reflexivity (le a b).
+
+Definition relation_all_delivers_lattice_strictly_below
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A),
+      (a [[ b)%lattice = (a [= b /\ ~ (b [= a))%lattice
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) .
+      Identity.reflexivity (Lattice.StrictlyBelow a b).
+
+Definition relation_all_delivers_lattice_equivalent
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A),
+      Lattice.Equivalent a b = (a [= b /\ b [= a)%lattice
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) .
+      Identity.reflexivity (Lattice.Equivalent a b).
+
+Definition relation_all_delivers_lattice_bounds
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      (meet a b [= a /\ meet a b [= b)%lattice
+      /\ (a [= join a b /\ b [= join a b)%lattice
+      /\ ((c [= a)%lattice -> (c [= b)%lattice -> (c [= meet a b)%lattice)
+      /\ ((a [= c)%lattice -> (b [= c)%lattice -> (join a b [= c)%lattice)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A) .
+      conjoin
+        (conjoin (Lattice.meeting.left.intensivity a b), (Lattice.meeting.right.intensivity a b)),
+        (conjoin
+          (conjoin (Lattice.joining.left.extensivity a b), (Lattice.joining.right.extensivity a b)),
+          (conjoin (Lattice.meeting.universality a b c), (Lattice.joining.universality a b c))).
+
+Definition relation_all_delivers_lattice_meeting_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A),
+      Lattice.Equivalent (meet a b) (meet b a)
+      /\ Lattice.Equivalent (meet (meet a b) c) (meet a (meet b c))
+      /\ Lattice.Equivalent (meet a a) a
+      /\ ((a [= a')%lattice -> (b [= b')%lattice -> (meet a b [= meet a' b')%lattice)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A) .
+      conjoin
+        (Lattice.meeting.commutativity a b),
+        (conjoin
+          (Lattice.meeting.associativity a b c),
+          (conjoin (Lattice.meeting.idempotence a), (Lattice.meeting.monotonicity a a' b b'))).
+
+Definition relation_all_delivers_lattice_joining_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A),
+      Lattice.Equivalent (join a b) (join b a)
+      /\ Lattice.Equivalent (join (join a b) c) (join a (join b c))
+      /\ Lattice.Equivalent (join a a) a
+      /\ ((a [= a')%lattice -> (b [= b')%lattice -> (join a b [= join a' b')%lattice)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A) .
+      conjoin
+        (Lattice.joining.commutativity a b),
+        (conjoin
+          (Lattice.joining.associativity a b c),
+          (conjoin (Lattice.joining.idempotence a), (Lattice.joining.monotonicity a a' b b'))).
+
+Definition relation_all_delivers_lattice_absorption
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A),
+      Lattice.Equivalent (meet a (join a b)) a /\ Lattice.Equivalent (join a (meet a b)) a
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) .
+      conjoin (Lattice.absorption.meeting a b), (Lattice.absorption.joining a b).
+
+Definition relation_all_delivers_lattice_equivalence
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A),
+      Lattice.Equivalent a a
+      /\ (Lattice.Equivalent a b -> Lattice.Equivalent b a)
+      /\ (Lattice.Equivalent a b -> Lattice.Equivalent b c -> Lattice.Equivalent a c)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (a : A) (b : A) (c : A) .
+      conjoin
+        (Lattice.equivalence.reflexivity a),
+        (conjoin (Lattice.equivalence.symmetry a b), (Lattice.equivalence.transitivity a b c)).
+
+Definition relation_all_delivers_lattice_antisymmetry
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (P : Order.Partial le) (a : A) (b : A),
+      Lattice.Equivalent a b -> a = b
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (P : Order.Partial le) . Lattice.equivalence.antisymmetry.
+
+Definition relation_all_delivers_lattice_instances
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice le meet join -> Order.Partial le
+      -> (Semi.Group meet /\ Commutative meet /\ Idempotent meet)
+      /\ (Semi.Group join /\ Commutative join /\ Idempotent join)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (P : Order.Partial le) .
+      conjoin
+        (conjoin
+          Lattice_meet_semi_group,
+          (conjoin Lattice_meet_commutative, Lattice_meet_idempotent)),
+        (conjoin
+          Lattice_join_semi_group,
+          (conjoin Lattice_join_commutative, Lattice_join_idempotent)).
+
+Definition relation_all_delivers_lattice_equalities
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (P : Order.Partial le) (a : A) (b : A),
+      meet a b = meet b a /\ join a a = a
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (P : Order.Partial le) (a : A) (b : A) .
+      conjoin (Commutative.commutativity a b), (Idempotent.idempotence a).

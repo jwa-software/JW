@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Order
 
-An order is a relation that says which of two values comes first. `Relation/Order.v` names four kinds of order as classes, read under `Order`, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Ordered.v` holds the class through which the data types get their orders:
+An order is a relation that says which of two values comes first. `Relation/Order.v` names five kinds of order as classes, read under `Order`, the preorder `Order.Pre` among them, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Ordered.v` holds the class through which the data types get their orders:
 
 | Class | Holds | An example |
 |:---|:---|:---|
@@ -17,10 +17,10 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 
 - **An order comes in two forms.** `<=` admits equal values and `<` does not. The first two classes describe the one form, the next two the other.
 - **A name is the order and its adjectives.** `Order.Partial` is a partial order, and the strict form sits inside the other: `Order.Partial.Strict` is a strict partial order. Inside `Relation/Order.v` the property `Total` is written `Relation.Total.Total`, since `Total` there is `Order.Total`.
-- **None of the four adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
-- **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all four order classes.
+- **None of the five adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
+- **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all five order classes.
 
-`From JW Require Import Relation.Order` brings the four classes, `Relation.Closure` the four with the reflexive closure, and `Types.Typeclass.Ordered` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.Order` brings the five classes, `Relation.Closure` the five with the reflexive closure, and `Types.Typeclass.Ordered` the sixth. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -89,7 +89,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 
 ## Ordered
 
-- **The problem.** The four classes above are propositions: they state that two values compare, and compute nothing. A program has to decide: `Nat0.compare 3 5` answers `Comparison.Less`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
+- **The problem.** The five classes above are propositions: they state that two values compare, and compute nothing. A program has to decide: `Nat0.compare 3 5` answers `Comparison.Less`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
 - **The class.** `Ordered compare lt` joins a function `compare : A -> A -> Comparison`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater`, to a relation `lt`. It has three fields: `Ordered.transitivity` of `lt`; `Ordered.specification`, `(compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)`; and `Ordered.antisymmetry`, `compare m n = Comparison.transpose (compare n m)`, the answer turned round when the arguments are.
 - **What follows from the three fields.** The `<=` of `lt` is its reflexive closure, `Closure.Reflexive lt m n`, which is `m = n \/ lt m n`. `Ordered.equal_to`, `Ordered.less_than_or_equal_to`, `Ordered.less_than`, `Ordered.greater_than_or_equal_to` and `Ordered.greater_than` answer a `Bool`, and `Ordered.min` and `Ordered.max` pick one of two values. **Every type with an instance names all seven as its own**: `Nat0.equal_to 5 5`, `Nat0.less_than_or_equal_to 3 5`, `Nat0.less_than 3 5`, `Nat0.greater_than_or_equal_to 5 3` and `Nat0.greater_than 5 3` are `true`, `Nat0.min 3 5` is `3`, and `Nat0.max 3 5` is `5`.
 - **The two tests that read from the right are the other two turned round.** `Ordered.order.strict.transposition` states `Ordered.greater_than compare m n = Ordered.less_than compare n m`, and `Ordered.order.transposition` states `Ordered.greater_than_or_equal_to compare m n = Ordered.less_than_or_equal_to compare n m`.

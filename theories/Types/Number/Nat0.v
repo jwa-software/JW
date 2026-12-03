@@ -8661,12 +8661,13 @@ Instance Nat0_tropical_integral_semiring
 
 Instance Nat0_divides_partial_order
   : Order.Partial Nat0.Divides :=
-  {| Order.Partial.reflexivity :=
-      {| Reflexive.reflexivity := Nat0.divisibility.reflexivity |}
-   ; Order.Partial.antisymmetry :=
-      {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |}
-   ; Order.Partial.transitivity :=
-      {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}.
+  {| Order.Partial.pre :=
+      {| Order.Pre.reflexivity :=
+          {| Reflexive.reflexivity := Nat0.divisibility.reflexivity |}
+      ; Order.Pre.transitivity :=
+          {| Transitive.transitivity := @Nat0.divisibility.transitivity |} |}
+  ; Order.Partial.antisymmetry :=
+      {| Antisymmetric.antisymmetry := @Nat0.divisibility.antisymmetry |} |}.
 
 Export (notations) Nat0.Fast.
 
