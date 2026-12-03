@@ -18,7 +18,6 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -117,62 +116,88 @@ Module shift. (* shift *)
 
 Module left. (* shift.left *)
 
-(* [k] places toward the most significant end, a 0 coming in at the
- * other; one place first, then [k - 1].
+Module nat. (* shift.left.nat *)
+
+(* [k] places toward the most significant end, a 0 coming in at the other,
+ * read off the bits of [k]: [k :: 0] shifts by [k] twice, [k :: 1] twice and
+ * then one place.
  *)
-(* shift.left.nat *)
-(* [I16 -> Nat -> I16] *)
-Fixpoint nat (x : I16) (k : Nat) : I16 :=
-  let y :=
-    match x with
-    | I16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        I16.introduction (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
+(* shift.left.nat.fast *)
+(* [I16 -> Nat.Fast -> I16] *)
+Fixpoint fast (x : I16) (k : Nat.Fast) : I16 :=
+  let place := fun (y : I16) .
+    match y with
+    | I16.introduction (Byte.introduction _ y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+        I16.introduction (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity     => place x
+  | (k' :: 0)%nat_fast => fast (fast x k') k'
+  | (k' :: 1)%nat_fast => place (fast (fast x k') k')
   end.
+
+End nat. (* shift.left.nat *)
 
 End left. (* shift.left *)
 
+(* From sixteen places on, [10000] in binary digits, every bit has left, so
+ * the result is [Zero] without a step.
+ *)
 (* shift.left *)
-(* [I16 -> Nat0 -> I16] *)
-Definition left := fun (x : I16) (k : Nat0) .
+(* [I16 -> Nat0.Fast -> I16] *)
+Definition left := fun (x : I16) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => left.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 10000%nat_fast with
+      | Comparison.Less => left.nat.fast x n
+      | _               => Zero
+      end
   end.
 
 Module right. (* shift.right *)
 
+Module nat. (* shift.right.nat *)
+
 (* [k] places toward the least significant end, the sign bit copied in at
- * the other; one place first, then [k - 1].
+ * the other, read off the bits of [k]: [k :: 0] shifts by [k] twice, [k :: 1]
+ * one place first and then [k] twice.
  *)
-(* shift.right.nat *)
-(* [I16 -> Nat -> I16] *)
-Fixpoint nat (x : I16) (k : Nat) : I16 :=
-  let y :=
-    match x with
-    | I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        I16.introduction (Byte.introduction x15 x15 x14 x13 x12 x11 x10 x9)
-          (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
+(* shift.right.nat.fast *)
+(* [I16 -> Nat.Fast -> I16] *)
+Fixpoint fast (x : I16) (k : Nat.Fast) : I16 :=
+  let place := fun (y : I16) .
+    match y with
+    | I16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+        I16.introduction (Byte.introduction y15 y15 y14 y13 y12 y11 y10 y9)
+          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity     => place x
+  | (k' :: 0)%nat_fast => fast (fast x k') k'
+  | (k' :: 1)%nat_fast => fast (fast (place x) k') k'
   end.
+
+End nat. (* shift.right.nat *)
 
 End right. (* shift.right *)
 
+(* From fifteen places on, [1111] in binary digits, every bit is a copy of the
+ * sign bit, so a larger [k] shifts by fifteen.
+ *)
 (* shift.right *)
-(* [I16 -> Nat0 -> I16] *)
-Definition right := fun (x : I16) (k : Nat0) .
+(* [I16 -> Nat0.Fast -> I16] *)
+Definition right := fun (x : I16) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => right.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 1111%nat_fast with
+      | Comparison.Greater => right.nat.fast x 1111%nat_fast
+      | _                  => right.nat.fast x n
+      end
   end.
 
 End shift. (* shift *)
@@ -345,7 +370,7 @@ Notation "- x" := (negate x)
 (* [I16 -> I16 -> I16] *)
 Definition mul := fun (x : I16) (y : I16) .
   let step := fun (p : I16) (b : Bit) .
-    add (shift.left p 1%n0)
+    add (shift.left p 1%nat0_fast)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -388,14 +413,6 @@ Definition signed := fun (x : I16) .
     (reinterpret.unsigned x) (modulus * Bit.convert.into.nat0.fast (bit.sign x))%nat0_fast.
 
 End bin. (* convert.into.bin *)
-
-(* The value in [Integer], through [convert.into.bin.signed]. [Integer] is
- * unary, so it is for stating and proving; computing goes through
- * [convert.into.bin.signed].
- *)
-(* convert.into.integer *)
-(* [I16 -> Integer] *)
-Definition integer := fun (x : I16) . Bin.Signed.convert.into.integer (convert.into.bin.signed x).
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
 (* convert.into.numeral *)
@@ -456,14 +473,6 @@ Definition fast := fun (n : Nat0.Fast) .
 
 End nat0. (* convert.from.nat0 *)
 
-(* convert.from.nat *)
-(* [Nat -> I16] *)
-Definition nat := fun (n : Nat) . convert.from.nat.fast (Nat.Fast.convert.from.nat n).
-
-(* convert.from.nat0 *)
-(* [Nat0 -> I16] *)
-Definition nat0 := fun (n : Nat0) . convert.from.nat0.fast (Nat0.Fast.convert.from.nat0 n).
-
 Module bin. (* convert.from.bin *)
 
 (* [z] modulo 65536 into the range -32768 to 32767: its positive part less its
@@ -475,16 +484,6 @@ Definition signed := fun (z : Bin.Signed) .
   add (convert.from.nat0.fast (Bin.Signed.ramp z)) (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
 End bin. (* convert.from.bin *)
-
-(* [x] modulo 65536 into the range -32768 to 32767. *)
-(* convert.from.integer *)
-(* [Integer -> I16] *)
-Definition integer := fun (x : Integer) .
-  match x with
-  | Integer.Negative p => negate (convert.from.nat p)
-  | Integer.Zero       => Zero
-  | Integer.Positive p => convert.from.nat p
-  end.
 
 (* A literal of -32768 to 32767, in decimal or hexadecimal, read in binary; any
  * wider is refused.
@@ -1046,11 +1045,11 @@ Module left. (* reinterpretation.shifting.left *)
 (* reinterpretation.shifting.left.doubling *)
 Lemma doubling
   : forall (x : I16),
-      (reinterpret.unsigned (shift.left x 1%n0)
+      (reinterpret.unsigned (shift.left x 1%nat0_fast)
         = (10 * reinterpret.unsigned x) %. modulus)%nat0_fast.
 Proof.
   intros x.
-  lemma appended : shift.left &x 1%n0 = append.bit 0 &x.
+  lemma appended : shift.left &x 1%nat0_fast = append.bit 0 &x.
   {
     match &x with | introduction xb1 xb0 end.
     match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
@@ -1078,7 +1077,7 @@ Lemma step
   : forall (x : I16) (p : I16) (h : Nat0.Fast) (b : Bit),
       (reinterpret.unsigned p = (reinterpret.unsigned x * h) %. modulus)%nat0_fast ->
       reinterpret.unsigned
-        (add (shift.left p 1%n0)
+        (add (shift.left p 1%nat0_fast)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -1115,7 +1114,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : reinterpret.unsigned (add (shift.left &p 1%n0) Zero)
+      : reinterpret.unsigned (add (shift.left &p 1%nat0_fast) Zero)
         = ((reinterpret.unsigned &x * (10 * &h + Bit.convert.into.nat0.fast 0))
             %. modulus)%nat0_fast.
     {
@@ -1123,7 +1122,7 @@ Proof.
       with | _ right end.
       match (Nat0.Fast.addition.identity (10 * &h)%nat0_fast) with | _ right' end.
       leibniz
-        (reinterpretation.addition (shift.left &p 1%n0) Zero),
+        (reinterpretation.addition (shift.left &p 1%nat0_fast) Zero),
         (reinterpretation.shifting.left.doubling &p),
         reinterpretation.zero,
         (&absorbed (10 * reinterpret.unsigned &p)%nat0_fast 0%nat0_fast),
@@ -1136,7 +1135,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : reinterpret.unsigned (add (shift.left &p 1%n0) &x)
+      : reinterpret.unsigned (add (shift.left &p 1%nat0_fast) &x)
         = ((reinterpret.unsigned &x * (10 * &h + Bit.convert.into.nat0.fast 1))
             %. modulus)%nat0_fast.
     {
@@ -1145,7 +1144,7 @@ Proof.
               (reinterpret.unsigned &x) (10 * &h)%nat0_fast 1%nat0_fast)
       with | spread _ end.
       leibniz
-        (reinterpretation.addition (shift.left &p 1%n0) &x),
+        (reinterpretation.addition (shift.left &p 1%nat0_fast) &x),
         (reinterpretation.shifting.left.doubling &p),
         &doubled,
         (&absorbed (10 * (reinterpret.unsigned &x * &h))%nat0_fast (reinterpret.unsigned &x))
@@ -1540,14 +1539,14 @@ Theorem halving
       = (10
           * shift.right
             (I16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-              (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%n0
+              (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0)) 1%nat0_fast
           + Bit.convert.into.nat0.fast x0)%b_signed.
 Proof.
   intros x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0.
   lemma shifted
     : shift.right
         (I16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
-          (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%n0
+          (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)) 1%nat0_fast
       = I16.introduction (Byte.introduction &x15 &x15 &x14 &x13 &x12 &x11 &x10 &x9)
         (Byte.introduction &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1).
   {
@@ -2705,13 +2704,10 @@ Number Notation I16.T I16.convert.from.numeral I16.convert.into.numeral
 Bind Scope jw_i16_scope with I16.T.
 
 (* An [I16] stands wherever a [Bin.Signed] is expected, read as its value in
- * two's complement, and wherever an [Integer] is, through that value; each
- * conversion is printed where it happened.
+ * two's complement; the conversion is printed where it happened.
  *)
 Coercion I16.convert.into.bin.signed : I16 >-> Bin.Signed.
 Add Printing Coercion I16.convert.into.bin.signed.
-Coercion I16.convert.into.integer : I16 >-> Integer.
-Add Printing Coercion I16.convert.into.integer.
 
 Existing Instance I16.I16_ordered.
 

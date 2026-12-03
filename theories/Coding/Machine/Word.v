@@ -25,7 +25,7 @@ Module Type Width.
 Parameter Inline T : Type.
 
 (* The number of bits, after which a rotation comes back. *)
-Parameter Inline bits : Nat0.
+Parameter Inline bits : Nat0.Fast.
 
 Parameter Inline Zero : T.
 Parameter Inline flip : T -> T.
@@ -35,15 +35,15 @@ Parameter Inline xor : T -> T -> T.
 
 Module rotate. (* Width.rotate *)
 
-Parameter Inline left : T -> Nat0 -> T.
-Parameter Inline right : T -> Nat0 -> T.
+Parameter Inline left : T -> Nat0.Fast -> T.
+Parameter Inline right : T -> Nat0.Fast -> T.
 
 End rotate. (* Width.rotate *)
 
 Module shift. (* Width.shift *)
 
-Parameter Inline left : T -> Nat0 -> T.
-Parameter Inline right : T -> Nat0 -> T.
+Parameter Inline left : T -> Nat0.Fast -> T.
+Parameter Inline right : T -> Nat0.Fast -> T.
 
 End shift. (* Width.shift *)
 
@@ -114,7 +114,7 @@ Module left. (* Width.rotation.left *)
 
 Parameter period : forall (x : T), rotate.left x bits = x.
 
-Parameter inverse : forall (x : T) (k : Nat0), rotate.right (rotate.left x k) k = x.
+Parameter inverse : forall (x : T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 
 End left. (* Width.rotation.left *)
 
@@ -122,7 +122,7 @@ Module right. (* Width.rotation.right *)
 
 Parameter period : forall (x : T), rotate.right x bits = x.
 
-Parameter inverse : forall (x : T) (k : Nat0), rotate.left (rotate.right x k) k = x.
+Parameter inverse : forall (x : T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 
 End right. (* Width.rotation.right *)
 

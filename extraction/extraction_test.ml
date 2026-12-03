@@ -194,7 +194,7 @@ let () =
   check
     "Menge.Sorted.remove"
     (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp t) = [ 1; 3 ]);
-  check "Menge.Sorted.size" (int_of_nat0 (Menge.Sorted.size cmp t) = 2);
+  check "Menge.Sorted.size" (int_of_bin0 (Menge.Sorted.size cmp t) = 2);
   let u = Menge.Sorted.Coq_convert.Coq_from.list cmp [ nat0 3; nat0 1; nat0 3; nat0 2 ] in
   check
     "Menge.Sorted.convert.from.list"
@@ -242,7 +242,7 @@ let () =
   check "Map.Sorted.test.member, absent" (not (Map.Sorted.Coq_test.member cmp (nat0 4) m));
   let n = Map.Sorted.remove cmp (nat0 2) m in
   check "Map.Sorted.remove" (pairs n = [ 1, true; 3, true ]);
-  check "Map.Sorted.size" (int_of_nat0 (Map.Sorted.size cmp n) = 2);
+  check "Map.Sorted.size" (int_of_bin0 (Map.Sorted.size cmp n) = 2);
   check "Map.Sorted.keys" (ints (Map.Sorted.keys cmp m) = [ 1; 2; 3 ]);
   check "Map.Sorted.values" (Map.Sorted.values cmp m = [ true; false; true ]);
   check
@@ -254,7 +254,7 @@ let () =
   check
     "Map.Sorted.map, the values"
     (Map.Sorted.values cmp negated = [ false; true; false ]);
-  check "Map.Sorted.map, the size" (int_of_nat0 (Map.Sorted.size cmp negated) = 3);
+  check "Map.Sorted.map, the size" (int_of_bin0 (Map.Sorted.size cmp negated) = 3);
   let kept = Map.Sorted.filter cmp (fun _ b -> b) negated in
   check "Map.Sorted.filter" (ints (Map.Sorted.keys cmp kept) = [ 2 ]);
   let counts =
@@ -317,10 +317,10 @@ let () =
     );
   let sum =
     U8.add
-      (U8.Coq_convert.Coq_from.nat0 (nat0 200))
-      (U8.Coq_convert.Coq_from.nat0 (nat0 100))
+      (U8.Coq_convert.Coq_from.Coq_nat0.fast (bin0 200))
+      (U8.Coq_convert.Coq_from.Coq_nat0.fast (bin0 100))
   in
-  check "U8.add" (int_of_nat0 (U8.Coq_convert.Coq_into.nat0 sum) = 44);
+  check "U8.add" (int_of_bin0 (U8.Coq_convert.Coq_into.Coq_nat0.fast sum) = 44);
   check
     "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.coprime"
     (Nat0.divides (nat0 3) (nat0 12)
@@ -588,14 +588,14 @@ let () =
     "Json.select"
     (match
        Json.select
-         [ Json.Selector.Name (utf8_string "a"); Json.Selector.Index (nat0 3) ]
+         [ Json.Selector.Name (utf8_string "a"); Json.Selector.Index (bin0 3) ]
          json_value
      with
      | Some v -> Comparable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
      | None -> false);
   check
     "Json.select, no such part"
-    (Json.select [ Json.Selector.Index (nat0 0) ] json_value = None)
+    (Json.select [ Json.Selector.Index (bin0 0) ] json_value = None)
 ;;
 
 (* An object read from text, looked up by name: of the two members named
@@ -639,7 +639,7 @@ let check_json_reader name read =
   let refused s =
     match parsed s with
     | Ok _ -> None
-    | Error (reason, position) -> Some (reason, int_of_nat0 position)
+    | Error (reason, position) -> Some (reason, int_of_bin0 position)
   in
   check name (reads {|{"a":[null,true,15e-1,"b"]}|} json_value);
   check

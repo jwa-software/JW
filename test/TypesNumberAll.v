@@ -47,6 +47,10 @@ Definition types_number_all_delivers_nat0_multiplication_integrality
       (m * n)%n0 = Nat0.Zero -> m = Nat0.Zero \/ n = Nat0.Zero
   := Nat0.multiplication.integrality.
 
+Definition types_number_all_delivers_nat0_exponentiation_addition_homomorphism
+  : forall (m : Nat0) (a : Nat0) (b : Nat0), (m ^ (a + b) = m ^ a * m ^ b)%n0
+  := Nat0.exponentiation.addition.homomorphism.
+
 Definition types_number_all_delivers_gcd_zero
   : forall (a : Nat0), Nat0.gcd a Nat0.Zero = a
   := Nat0.gcd.zero.
@@ -1072,10 +1076,9 @@ Definition types_number_all_delivers_nat0_fast_conjunction_commutativity
   := Nat0.Fast.conjunction.commutativity.
 
 Definition types_number_all_delivers_nat0_fast_conversion_left_shifting
-  : forall (n : Nat0.Fast) (k : Nat0),
+  : forall (n : Nat0.Fast) (k : Nat0.Fast),
       Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
-      = (Nat0.Fast.convert.into.nat0 n
-        * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0
+      = Nat0.shift.left (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 k)
   := Nat0.Fast.conversion.left.shifting.
 
 Definition types_number_all_delivers_nat0_fast_conjunction_computes
@@ -1097,13 +1100,13 @@ Definition types_number_all_delivers_nat0_fast_sejunction_computes
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_nat0_fast_shift_computes
-  : Nat0.Fast.shift.left (Nat.Fast.Unity :: 1)%nat_fast (Nat.Successor Nat.One)
+  : Nat0.Fast.shift.left (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast
     = (Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_nat0_fast_bit_computes
   : Nat0.Fast.test.bit (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast
-                            Nat.One
+                            Nat.Fast.Unity
     = true
   := Identity.reflexivity _.
 
@@ -1469,6 +1472,11 @@ Definition types_number_all_delivers_nat0_shifting_left_multiplication
   : forall (n : Nat0) (k : Nat0), Nat0.shift.left n k = (n * Nat0.shift.left 1 k)%n0
   := Nat0.shifting.left.multiplication.
 
+Definition types_number_all_delivers_nat0_shifting_left_additivity
+  : forall (n : Nat0) (a : Nat0) (b : Nat0),
+      Nat0.shift.left n (a + b)%n0 = Nat0.shift.left (Nat0.shift.left n a) b
+  := Nat0.shifting.left.additivity.
+
 Definition types_number_all_delivers_nat0_shifting_right_successor
   : forall (n : Nat0) (i : Nat0),
       Nat0.shift.right n (Nat0.increment i) = Nat0.shift.right (Nat0.halve n) i
@@ -1477,6 +1485,11 @@ Definition types_number_all_delivers_nat0_shifting_right_successor
 Definition types_number_all_delivers_nat0_shifting_right_quotient
   : forall (n : Nat0) (k : Nat), Nat0.shift.right n (Nat0.Positive k) = (n /. (2 ^ k)%n)%n0
   := Nat0.shifting.right.quotient.
+
+Definition types_number_all_delivers_nat0_shifting_right_additivity
+  : forall (n : Nat0) (a : Nat0) (b : Nat0),
+      Nat0.shift.right n (a + b)%n0 = Nat0.shift.right (Nat0.shift.right n a) b
+  := Nat0.shifting.right.additivity.
 
 Definition types_number_all_delivers_nat0_bit_absence
   : forall (i : Nat0), Nat0.test.bit 0%n0 i = false
@@ -1584,8 +1597,9 @@ Definition types_number_all_delivers_nat0_fast_conversion_sejunction
   := Nat0.Fast.conversion.sejunction.
 
 Definition types_number_all_delivers_nat0_fast_conversion_bit
-  : forall (n : Nat0.Fast) (i : Nat0),
-      Nat0.Fast.test.bit n i = Nat0.test.bit (Nat0.Fast.convert.into.nat0 n) i
+  : forall (n : Nat0.Fast) (i : Nat0.Fast),
+      Nat0.Fast.test.bit n i
+      = Nat0.test.bit (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 i)
   := Nat0.Fast.conversion.bit.
 
 Definition types_number_all_delivers_nat0_fast_conversion_reflexive_order
@@ -1597,6 +1611,24 @@ Definition types_number_all_delivers_nat0_fast_conversion_primality
   : forall (n : Nat0.Fast),
       Nat0.Fast.test.prime n = Nat0.test.prime (Nat0.Fast.convert.into.nat0 n)
   := Nat0.Fast.conversion.primality.
+
+Definition types_number_all_delivers_nat0_fast_conversion_comparison_equality
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.equal_to m n
+      = Nat0.equal_to (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
+  := Nat0.Fast.conversion.comparison.equality.
+
+Definition types_number_all_delivers_nat0_fast_conversion_minimum
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.convert.into.nat0 (Nat0.Fast.min m n)
+      = Nat0.min (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
+  := Nat0.Fast.conversion.minimum.
+
+Definition types_number_all_delivers_nat0_fast_conversion_maximum
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.convert.into.nat0 (Nat0.Fast.max m n)
+      = Nat0.max (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
+  := Nat0.Fast.conversion.maximum.
 
 Definition types_number_all_computes_nat0_fast_test_prime
   : Nat0.Fast.test.prime 0%nat0_fast_decimal = false

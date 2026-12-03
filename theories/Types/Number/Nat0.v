@@ -1328,6 +1328,62 @@ End distributivity. (* multiplication.distributivity *)
 
 End multiplication. (* multiplication *)
 
+Module exponentiation. (* exponentiation *)
+
+Module addition. (* exponentiation.addition *)
+
+(* exponentiation.addition.homomorphism *)
+Theorem homomorphism
+  : forall (m : Nat0) (a : Nat0) (b : Nat0), m ^ (a + b) = m ^ a * m ^ b.
+Proof.
+  lemma split
+    : forall (x : Nat) (i : Nat) (j : Nat), (x ^ (i + j) = x ^ i * x ^ j)%n.
+  {
+    intros x i j.
+    match i with | | i' by IH end per Nat.induction.
+    -
+      simpl in |- *.
+      quod idem est.
+    -
+      simpl in |- *.
+      leibniz &IH, <- (Nat.multiplication.associativity &x (&x ^ &i')%n (&x ^ &j)%n) in |- *.
+      quod idem est.
+  }
+  intros m a b.
+  match &m with | | x end; match &a with | | p end; match &b with | | q end.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    match (Nat.multiplication.identity (&x ^ &p)%n) with | _ r end.
+    leibniz &r in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    leibniz (&split &x &p &q) in |- *.
+    quod idem est.
+Qed.
+
+End addition. (* exponentiation.addition *)
+
+End exponentiation. (* exponentiation *)
+
 Module order. (* order *)
 
 Module strict. (* order.strict *)
@@ -5776,6 +5832,20 @@ Proof.
   quod idem est.
 Qed.
 
+(* shifting.left.additivity *)
+Theorem additivity
+  : forall (n : Nat0) (a : Nat0) (b : Nat0), shift.left n (a + b) = shift.left (shift.left n a) b.
+Proof.
+  intros n a b.
+  simpl shift.left in |- *.
+  leibniz
+    (exponentiation.addition.homomorphism (+ (Nat.Successor Nat.One)) &a &b),
+    <- (multiplication.associativity
+         &n ((+ (Nat.Successor Nat.One)) ^ &a) ((+ (Nat.Successor Nat.One)) ^ &b))
+    in |- *.
+  quod idem est.
+Qed.
+
 End left. (* shifting.left *)
 
 Module right. (* shifting.right *)
@@ -5804,6 +5874,32 @@ Proof.
   intros n k.
   simpl shift.right in |- *.
   quod idem est.
+Qed.
+
+(* shifting.right.additivity *)
+Theorem additivity
+  : forall (n : Nat0) (a : Nat0) (b : Nat0),
+      shift.right n (a + b) = shift.right (shift.right n a) b.
+Proof.
+  intros n a b.
+  match &a with | | p end; match &b with | | q end.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    quod idem est.
+  -
+    simpl in |- *.
+    leibniz
+      (division.iteration &n (Nat.Successor Nat.One ^ &p)%n (Nat.Successor Nat.One ^ &q)%n),
+      <- (positive.injectivity
+           (simpl (exponentiation.addition.homomorphism (+ (Nat.Successor Nat.One)) (+ &p) (+ &q))))
+      in |- *.
+    quod idem est.
 Qed.
 
 End right. (* shifting.right *)
@@ -7137,44 +7233,60 @@ Module shift. (* Fast.shift *)
 
 Module left. (* Fast.shift.left *)
 
-(* Fast.shift.left.nat *)
-(* [Fast -> Nat -> Fast] *)
-Fixpoint nat (n : Fast) (k : Nat) : Fast :=
+Module nat. (* Fast.shift.left.nat *)
+
+(* [n] with [k] 0s appended, read off the bits of [k]: [k :: 0] appends [k]
+ * twice, [k :: 1] twice and one more.
+ *)
+(* Fast.shift.left.nat.fast *)
+(* [Fast -> Nat.Fast -> Fast] *)
+Fixpoint fast (n : Fast) (k : Nat.Fast) : Fast :=
   match k with
-  | Nat.One          => append.bit false n
-  | Nat.Successor k' => append.bit false (nat n k')
+  | Nat.Fast.Unity     => append.bit false n
+  | (k' :: 0)%nat_fast => fast (fast n k') k'
+  | (k' :: 1)%nat_fast => append.bit false (fast (fast n k') k')
   end.
+
+End nat. (* Fast.shift.left.nat *)
 
 End left. (* Fast.shift.left *)
 
 (* [n] with [k] 0s appended, [n * 2 ^ k]. *)
 (* Fast.shift.left *)
-(* [Fast -> Nat0 -> Fast] *)
-Definition left := fun (n : Fast) (k : Nat0) .
+(* [Fast -> Fast -> Fast] *)
+Definition left := fun (n : Fast) (k : Fast) .
   match k with
-  | Nat0.Zero        => n
-  | Nat0.Positive k' => shift.left.nat n k'
+  | 0    => n
+  | + k' => shift.left.nat.fast n k'
   end.
 
 Module right. (* Fast.shift.right *)
 
-(* Fast.shift.right.nat *)
-(* [Fast -> Nat -> Fast] *)
-Fixpoint nat (n : Fast) (k : Nat) : Fast :=
+Module nat. (* Fast.shift.right.nat *)
+
+(* [n] with its [k] lowest bits dropped, read off the bits of [k]: [k :: 0]
+ * drops [k] twice, [k :: 1] one first and then [k] twice.
+ *)
+(* Fast.shift.right.nat.fast *)
+(* [Fast -> Nat.Fast -> Fast] *)
+Fixpoint fast (n : Fast) (k : Nat.Fast) : Fast :=
   match k with
-  | Nat.One          => halve n
-  | Nat.Successor k' => nat (halve n) k'
+  | Nat.Fast.Unity     => halve n
+  | (k' :: 0)%nat_fast => fast (fast n k') k'
+  | (k' :: 1)%nat_fast => fast (fast (halve n) k') k'
   end.
+
+End nat. (* Fast.shift.right.nat *)
 
 End right. (* Fast.shift.right *)
 
 (* [n] with its [k] lowest bits dropped. *)
 (* Fast.shift.right *)
-(* [Fast -> Nat0 -> Fast] *)
-Definition right := fun (n : Fast) (k : Nat0) .
+(* [Fast -> Fast -> Fast] *)
+Definition right := fun (n : Fast) (k : Fast) .
   match k with
-  | Nat0.Zero        => n
-  | Nat0.Positive k' => shift.right.nat n k'
+  | 0    => n
+  | + k' => shift.right.nat.fast n k'
   end.
 
 End shift. (* Fast.shift *)
@@ -7221,8 +7333,8 @@ Module test. (* Fast.test *)
 
 (* Bit [i] of [n], [true] for 1, counted from 0 at the lowest bit. *)
 (* Fast.test.bit *)
-(* [Fast -> Nat0 -> Bool] *)
-Definition bit := fun (n : Fast) (i : Nat0) .
+(* [Fast -> Fast -> Bool] *)
+Definition bit := fun (n : Fast) (i : Fast) .
   match shift.right n i with
   | 0              => false
   | + Nat.Fast.Unity  => true
@@ -7576,6 +7688,45 @@ Proof.
     ipso (Nat.Fast.conversion.comparison &p &q).
 Qed.
 
+Module comparison. (* Fast.conversion.comparison *)
+
+(* Fast.conversion.comparison.equality *)
+Theorem equality
+  : forall (m : Fast) (n : Fast),
+      equal_to m n = Nat0.equal_to (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  intros m n.
+  simpl Ordered.equal_to in |- *.
+  leibniz (conversion.comparison &m &n) in |- *.
+  quod idem est.
+Qed.
+
+End comparison. (* Fast.conversion.comparison *)
+
+(* Fast.conversion.minimum *)
+Theorem minimum
+  : forall (m : Fast) (n : Fast),
+      convert.into.nat0 (min m n) = Nat0.min (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  intros m n.
+  simpl Ordered.min in |- *.
+  leibniz (conversion.comparison &m &n) in |- *.
+  match (Nat0.compare (convert.into.nat0 &m) (convert.into.nat0 &n)) with | | | end;
+    quod idem est.
+Qed.
+
+(* Fast.conversion.maximum *)
+Theorem maximum
+  : forall (m : Fast) (n : Fast),
+      convert.into.nat0 (max m n) = Nat0.max (convert.into.nat0 m) (convert.into.nat0 n).
+Proof.
+  intros m n.
+  simpl Ordered.max in |- *.
+  leibniz (conversion.comparison &m &n) in |- *.
+  match (Nat0.compare (convert.into.nat0 &m) (convert.into.nat0 &n)) with | | | end;
+    quod idem est.
+Qed.
+
 (* Fast.conversion.subtraction *)
 Theorem subtraction
   : forall (m : Fast) (n : Fast),
@@ -7917,55 +8068,105 @@ Module left. (* Fast.conversion.left *)
 
 (* Fast.conversion.left.shifting *)
 Theorem shifting
-  : forall (n : Fast) (k : Nat0),
+  : forall (n : Fast) (k : Fast),
       convert.into.nat0 (shift.left n k)
-      = (convert.into.nat0 n
-        * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0.
+      = Nat0.shift.left (convert.into.nat0 n) (convert.into.nat0 k).
 Proof.
+  lemma doubling
+    : forall (a : Nat0), (a * Nat0.Positive (Nat.Successor Nat.One) = a + a)%n0.
+  {
+    intro a.
+    lemma facto : (&a * (Nat0.Positive Nat.One + Nat0.Positive Nat.One) = &a + &a)%n0.
+    {
+      leibniz
+        (Nat0.multiplication.left.distributivity.over.addition
+          &a (Nat0.Positive Nat.One) (Nat0.Positive Nat.One)),
+        (Nat0.multiplication.right.identity &a)
+        in |- *.
+      quod idem est.
+    }
+    ipso facto.
+  }
+  lemma appended
+    : forall (p : Nat.Fast) (m : Fast),
+        convert.into.nat0 (shift.left.nat.fast m p)
+        = (convert.into.nat0 m
+          * Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat p)%n)%n0.
+  {
+    intro p.
+    match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
+    -
+      intro m.
+      simpl in |- *.
+      leibniz (conversion.appending false &m) in |- *.
+      simpl in |- *.
+      ipso (&doubling (convert.into.nat0 &m)).
+    -
+      intro m.
+      simpl in |- *.
+      leibniz
+        (&IH (shift.left.nat.fast &m &p')),
+        (&IH &m),
+        (Nat0.multiplication.associativity
+          (convert.into.nat0 &m)
+          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n)
+          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n))
+        in |- *.
+      simpl Nat0.mul at 2 in |- *.
+      leibniz
+        <- (simpl
+             (Nat0.exponentiation.addition.homomorphism
+               (Nat0.Positive (Nat.Successor Nat.One))
+               (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+               (Nat0.Positive (Nat.Fast.convert.into.nat &p'))))
+        in |- *.
+      quod idem est.
+    -
+      intro m.
+      simpl in |- *.
+      leibniz (conversion.appending false (shift.left.nat.fast (shift.left.nat.fast &m &p') &p'))
+        in |- *.
+      simpl in |- *.
+      leibniz
+        (&IH (shift.left.nat.fast &m &p')),
+        (&IH &m),
+        (Nat0.multiplication.associativity
+          (convert.into.nat0 &m)
+          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n)
+          (Nat0.Positive (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n))
+        in |- *.
+      simpl in |- *.
+      leibniz
+        <- (simpl
+             (Nat0.exponentiation.addition.homomorphism
+               (Nat0.Positive (Nat.Successor Nat.One))
+               (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+               (Nat0.Positive (Nat.Fast.convert.into.nat &p')))),
+        <- (Nat0.multiplication.left.distributivity.over.addition
+              (convert.into.nat0 &m)
+              (Nat0.Positive
+                (Nat.Successor Nat.One
+                  ^ (Nat.Fast.convert.into.nat &p' + Nat.Fast.convert.into.nat &p'))%n)
+              (Nat0.Positive
+                (Nat.Successor Nat.One
+                  ^ (Nat.Fast.convert.into.nat &p' + Nat.Fast.convert.into.nat &p'))%n))
+        in |- *.
+      simpl in |- *.
+      quod idem est.
+  }
   intros n k.
-  match k with | | k' end.
+  simpl Nat0.shift.left in |- *.
+  match k with | | p end.
   -
-    simpl shift.left, Nat0.power in |- *.
-    let proof i := Nat0.multiplication.identity (convert.into.nat0 &n).
-    match &i with | l r end.
+    simpl shift.left in |- *.
+    simpl in |- *.
+    match (Nat0.multiplication.identity (convert.into.nat0 &n)) with | _ r end.
     leibniz &r in |- *.
     quod idem est.
   -
     simpl shift.left in |- *.
-    match n with | | p end.
-    +
-      match k' with | | k'' by IH end per Nat.induction.
-      *
-        simpl in |- *.
-        quod idem est.
-      *
-        simpl in |- *.
-        simpl in &IH.
-        leibniz (conversion.appending false (shift.left.nat 0 &k'')) in |- *.
-        simpl in |- *.
-        leibniz &IH in |- *.
-        simpl in |- *.
-        quod idem est.
-    +
-      match k' with | | k'' by IH end per Nat.induction.
-      *
-        simpl in |- *.
-        leibniz (Nat.multiplication.commutativity
-                  (Nat.Fast.convert.into.nat &p) (Nat.Successor Nat.One)) in |- *.
-        simpl in |- *.
-        quod idem est.
-      *
-        simpl in |- *.
-        simpl in &IH.
-        leibniz (conversion.appending false (shift.left.nat (+ &p) &k'')) in |- *.
-        simpl in |- *.
-        leibniz &IH in |- *.
-        simpl in |- *.
-        leibniz (Nat.multiplication.left.distributivity.over.addition
-                  (Nat.Fast.convert.into.nat &p)
-                  (Nat.power (Nat.Successor Nat.One) &k'')
-                  (Nat.power (Nat.Successor Nat.One) &k'')) in |- *.
-        quod idem est.
+    simpl in |- *.
+    ipso (&appended &p &n).
 Qed.
 
 End left. (* Fast.conversion.left *)
@@ -7974,34 +8175,75 @@ Module right. (* Fast.conversion.right *)
 
 (* Fast.conversion.right.shifting *)
 Theorem shifting
-  : forall (n : Fast) (k : Nat),
+  : forall (n : Fast) (k : Fast),
       convert.into.nat0 (shift.right n k)
-      = (convert.into.nat0 n /. (Nat.Successor Nat.One ^ k)%n)%n0.
+      = Nat0.shift.right (convert.into.nat0 n) (convert.into.nat0 k).
 Proof.
+  lemma dropped
+    : forall (p : Nat.Fast) (m : Fast),
+        convert.into.nat0 (shift.right.nat.fast m p)
+        = (convert.into.nat0 m /. (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat p)%n)%n0.
+  {
+    intro p.
+    match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
+    -
+      intro m.
+      simpl in |- *.
+      ipso (conversion.halving &m).
+    -
+      intro m.
+      simpl in |- *.
+      leibniz
+        (&IH (shift.right.nat.fast &m &p')),
+        (&IH &m),
+        (Nat0.division.iteration (convert.into.nat0 &m)
+          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n
+          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+        <- (Nat0.positive.injectivity
+             (simpl
+               (Nat0.exponentiation.addition.homomorphism
+                 (Nat0.Positive (Nat.Successor Nat.One))
+                 (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+                 (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
+        in |- *.
+      quod idem est.
+    -
+      intro m.
+      simpl in |- *.
+      leibniz
+        (&IH (shift.right.nat.fast (halve &m) &p')),
+        (&IH (halve &m)),
+        (conversion.halving &m),
+        (Nat0.division.iteration (convert.into.nat0 &m)
+          (Nat.Successor Nat.One)
+          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+        (Nat0.division.iteration (convert.into.nat0 &m)
+          (Nat.Successor Nat.One * Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n
+          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+        (Nat.multiplication.associativity
+          (Nat.Successor Nat.One)
+          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n
+          (Nat.Successor Nat.One ^ Nat.Fast.convert.into.nat &p')%n),
+        <- (Nat0.positive.injectivity
+             (simpl
+               (Nat0.exponentiation.addition.homomorphism
+                 (Nat0.Positive (Nat.Successor Nat.One))
+                 (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
+                 (Nat0.Positive (Nat.Fast.convert.into.nat &p')))))
+        in |- *.
+      simpl in |- *.
+      quod idem est.
+  }
   intros n k.
-  extro &n.
-  match k with | | k' by IH end per Nat.induction.
+  match k with | | p end.
   -
-    intro n.
-    simpl shift.right, shift.right.nat, Nat.power in |- *.
-    ipso (conversion.halving &n).
+    simpl shift.right in |- *.
+    simpl in |- *.
+    quod idem est.
   -
-    intro n.
-    lemma unfolding : shift.right &n (Nat.Successor &k') = shift.right (halve &n) k'.
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    lemma power
-      : (Nat.Successor Nat.One ^ Nat.Successor &k')%n
-        = (Nat.Successor Nat.One * Nat.Successor Nat.One ^ &k')%n.
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    leibniz &unfolding, (&IH (halve &n)), (conversion.halving &n), &power in |- *.
-    ipso (Nat0.division.iteration
-      (convert.into.nat0 &n) (Nat.Successor Nat.One) (Nat.Successor Nat.One ^ &k')%n).
+    simpl shift.right in |- *.
+    simpl in |- *.
+    ipso (&dropped &p &n).
 Qed.
 
 End right. (* Fast.conversion.right *)
@@ -8821,112 +9063,66 @@ Qed.
 
 (* Fast.conversion.bit *)
 Theorem bit
-  : forall (n : Fast) (i : Nat0), test.bit n i = Nat0.test.bit (convert.into.nat0 n) i.
+  : forall (n : Fast) (i : Fast),
+      test.bit n i = Nat0.test.bit (convert.into.nat0 n) (convert.into.nat0 i).
 Proof.
-  lemma absent : forall (i : Nat0), test.bit 0 i = false.
+  lemma parity
+    : forall (s : Fast),
+        match s with
+        | 0                   => false
+        | + Nat.Fast.Unity    => true
+        | + (_ :: 0)%nat_fast => false
+        | + (_ :: 1)%nat_fast => true
+        end
+        = Nat0.test.bit (convert.into.nat0 s) Nat0.Zero.
   {
-    intro i.
-    simpl test.bit, shift.right in |- *.
-    match &i with | | k end.
+    intro s.
+    match s with | | p end.
     -
-      quod idem est.
+      simpl in |- *.
+      ipso (Nat0.bit.absence Nat0.Zero).
     -
-      match &k with | | k' by IH end per Nat.induction.
+      match p with | | q | q end.
       +
-        simpl in |- *.
-        quod idem est.
+        lemma appended
+          : convert.into.nat0 (+ Nat.Fast.Unity) = Nat0.append.bit true (convert.into.nat0 0).
+        {
+          ipso (conversion.appending true 0).
+        }
+        leibniz &appended in |- *.
+        ipso (Nat0.bit.parity true (convert.into.nat0 0)).
       +
-        simpl in |- *.
-        ipso &IH.
-  }
-  lemma lowest : forall (b : Bool) (n : Fast), test.bit (append.bit b n) Nat0.Zero = b.
-  {
-    intros b n.
-    simpl test.bit, shift.right in |- *.
-    match &n with | | p end; match &b with | | end; simpl in |- *; quod idem est.
-  }
-  lemma higher
-    : forall (b : Bool) (n : Fast) (i : Nat0),
-        test.bit (append.bit b n) (Nat0.increment i) = test.bit n i.
-  {
-    intros b n i.
-    lemma shifted : shift.right (append.bit &b &n) (Nat0.increment &i) = shift.right &n &i.
-    {
-      lemma halved : halve (append.bit &b &n) = &n.
-      {
-        match &n with | | p end; match &b with | | end; simpl in |- *; quod idem est.
-      }
-      lemma facto
-        : shift.right (append.bit &b &n) (Nat0.increment &i)
-          = shift.right (halve (append.bit &b &n)) &i.
-      {
-        match &i with | | k end; simpl in |- *; quod idem est.
-      }
-      leibniz &halved in &facto.
-      ipso facto.
-    }
-    simpl test.bit in |- *.
-    leibniz &shifted in |- *.
-    quod idem est.
-  }
-  lemma converted
-    : forall (b : Bool) (n : Fast),
-        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
-  {
-    intros b n.
-    ipso (conversion.appending &b &n).
-  }
-  intro n.
-  match &n with | | b n' by IH end per Nat0.Fast.induction.
-  -
-    intro i.
-    simpl convert.into.nat0 in |- *.
-    leibniz (&absent &i), (Nat0.bit.absence &i) in |- *.
-    quod idem est.
-  -
-    intro i.
-    leibniz (&converted &b &n') in |- *.
-    match &i with | | k end.
-    +
-      leibniz (&lowest &b &n'), (Nat0.bit.parity &b (convert.into.nat0 &n')) in |- *.
-      quod idem est.
-    +
-      match &k with | One | Successor k' end.
-      *
-        lemma raised : Nat0.Positive Nat.One = Nat0.increment Nat0.Zero.
+        lemma appended
+          : convert.into.nat0 (+ (&q :: 0)%nat_fast)
+            = Nat0.append.bit false (convert.into.nat0 (+ &q)).
         {
-          simpl in |- *.
-          quod idem est.
+          ipso (conversion.appending false (+ &q)).
         }
-        leibniz &raised in |- *.
-        leibniz
-          (&higher &b &n' Nat0.Zero),
-          (Nat0.bit.successor &b (convert.into.nat0 &n') Nat0.Zero),
-          (&IH Nat0.Zero)
-          in |- *.
-        quod idem est.
-      *
-        lemma raised
-          : Nat0.Positive (Nat.Successor &k') = Nat0.increment (Nat0.Positive &k').
+        leibniz &appended in |- *.
+        ipso (Nat0.bit.parity false (convert.into.nat0 (+ &q))).
+      +
+        lemma appended
+          : convert.into.nat0 (+ (&q :: 1)%nat_fast)
+            = Nat0.append.bit true (convert.into.nat0 (+ &q)).
         {
-          simpl Nat0.increment, Nat.increment in |- *.
-          quod idem est.
+          ipso (conversion.appending true (+ &q)).
         }
-        leibniz &raised in |- *.
-        leibniz
-          (&higher &b &n' (Nat0.Positive &k')),
-          (Nat0.bit.successor &b (convert.into.nat0 &n') (Nat0.Positive &k')),
-          (&IH (Nat0.Positive &k'))
-          in |- *.
-        quod idem est.
+        leibniz &appended in |- *.
+        ipso (Nat0.bit.parity true (convert.into.nat0 (+ &q))).
+  }
+  intros n i.
+  simpl test.bit in |- *.
+  leibniz (&parity (shift.right &n &i)), (conversion.right.shifting &n &i) in |- *.
+  simpl Nat0.test.bit in |- *.
+  simpl in |- *.
+  quod idem est.
 Qed.
 
 (* The conversion and the laws with which [mutatis mutandis] moves a statement
  * about [Nat0.Fast] into [Nat0], set inside [conversion], after the laws they
  * name, so that every later proof can use the tactic, [primality] too. The laws of
- * [append.bit], [halve] and the shifts state their right side by what the
- * [Nat0] operation computes, so they are read at the statement that names the
- * operation.
+ * [append.bit] and [halve] state their right side by what the [Nat0] operation
+ * computes, so they are read at the statement that names the operation.
  *)
 #[global] Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
@@ -8941,6 +9137,9 @@ Qed.
     :: constr:(@Nat0.Fast.conversion.multiplication)
     :: constr:(@Nat0.Fast.conversion.exponentiation)
     :: constr:(@Nat0.Fast.conversion.comparison)
+    :: constr:(@Nat0.Fast.conversion.comparison.equality)
+    :: constr:(@Nat0.Fast.conversion.minimum)
+    :: constr:(@Nat0.Fast.conversion.maximum)
     :: constr:(@Nat0.Fast.conversion.subtraction)
     :: constr:(@Nat0.Fast.conversion.subtraction.saturating)
     :: constr:(@Nat0.Fast.conversion.division)
@@ -8958,14 +9157,8 @@ Qed.
                 : forall (n : Fast),
                     Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve n)
                     = Nat0.halve (Nat0.Fast.convert.into.nat0 n)))
-    :: constr:((@Nat0.Fast.conversion.left.shifting
-                : forall (n : Fast) (k : Nat0),
-                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
-                    = Nat0.shift.left (Nat0.Fast.convert.into.nat0 n) k))
-    :: constr:((@Nat0.Fast.conversion.right.shifting
-                : forall (n : Fast) (k : Nat),
-                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.right n (Nat0.Positive k))
-                    = Nat0.shift.right (Nat0.Fast.convert.into.nat0 n) (Nat0.Positive k)))
+    :: constr:(@Nat0.Fast.conversion.left.shifting)
+    :: constr:(@Nat0.Fast.conversion.right.shifting)
     :: constr:(@Nat0.Fast.conversion.order)
     :: constr:(@Nat0.Fast.conversion.reflexive.order)
     :: constr:(@Nat0.Fast.conversion.divisibility)

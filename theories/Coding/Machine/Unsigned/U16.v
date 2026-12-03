@@ -70,62 +70,85 @@ Module shift. (* shift *)
 
 Module left. (* shift.left *)
 
-(* [k] places toward the most significant end, a 0 coming in at the
- * other; one place first, then [k - 1].
+Module nat. (* shift.left.nat *)
+
+(* [k] places toward the most significant end, a 0 coming in at the other,
+ * read off the bits of [k]: [k :: 0] shifts by [k] twice, [k :: 1] twice and
+ * then one place.
  *)
-(* shift.left.nat *)
-(* [U16 -> Nat -> U16] *)
-Fixpoint nat (x : U16) (k : Nat) : U16 :=
-  let y :=
-    match x with
-    | U16.introduction (Byte.introduction _ x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
-        U16.introduction (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
+(* shift.left.nat.fast *)
+(* [U16 -> Nat.Fast -> U16] *)
+Fixpoint fast (x : U16) (k : Nat.Fast) : U16 :=
+  let place := fun (y : U16) .
+    match y with
+    | U16.introduction (Byte.introduction _ y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+        U16.introduction (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity     => place x
+  | (k' :: 0)%nat_fast => fast (fast x k') k'
+  | (k' :: 1)%nat_fast => place (fast (fast x k') k')
   end.
+
+End nat. (* shift.left.nat *)
 
 End left. (* shift.left *)
 
+(* From sixteen places on, [10000] in binary digits, every bit has left, so
+ * the result is [Zero] without a step.
+ *)
 (* shift.left *)
-(* [U16 -> Nat0 -> U16] *)
-Definition left := fun (x : U16) (k : Nat0) .
+(* [U16 -> Nat0.Fast -> U16] *)
+Definition left := fun (x : U16) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => left.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 10000%nat_fast with
+      | Comparison.Less => left.nat.fast x n
+      | _               => Zero
+      end
   end.
 
 Module right. (* shift.right *)
 
-(* [k] places toward the least significant end, a 0 coming in at the
- * other; one place first, then [k - 1].
+Module nat. (* shift.right.nat *)
+
+(* [k] places toward the least significant end, a 0 coming in at the other,
+ * read off the bits of [k]; [k :: 1] takes its one place first.
  *)
-(* shift.right.nat *)
-(* [U16 -> Nat -> U16] *)
-Fixpoint nat (x : U16) (k : Nat) : U16 :=
-  let y :=
-    match x with
-    | U16.introduction (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 _) =>
-        U16.introduction (Byte.introduction 0 x15 x14 x13 x12 x11 x10 x9)
-          (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
+(* shift.right.nat.fast *)
+(* [U16 -> Nat.Fast -> U16] *)
+Fixpoint fast (x : U16) (k : Nat.Fast) : U16 :=
+  let place := fun (y : U16) .
+    match y with
+    | U16.introduction (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 _) =>
+        U16.introduction (Byte.introduction 0 y15 y14 y13 y12 y11 y10 y9)
+          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity     => place x
+  | (k' :: 0)%nat_fast => fast (fast x k') k'
+  | (k' :: 1)%nat_fast => fast (fast (place x) k') k'
   end.
+
+End nat. (* shift.right.nat *)
 
 End right. (* shift.right *)
 
+(* As [shift.left], [Zero] from sixteen places on. *)
 (* shift.right *)
-(* [U16 -> Nat0 -> U16] *)
-Definition right := fun (x : U16) (k : Nat0) .
+(* [U16 -> Nat0.Fast -> U16] *)
+Definition right := fun (x : U16) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => right.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 10000%nat_fast with
+      | Comparison.Less => right.nat.fast x n
+      | _               => Zero
+      end
   end.
 
 End shift. (* shift *)
@@ -269,7 +292,7 @@ Notation "- x" := (negate x)
 (* [U16 -> U16 -> U16] *)
 Definition mul := fun (x : U16) (y : U16) .
   let step := fun (p : U16) (b : Bit) .
-    add (shift.left p 1%n0)
+    add (shift.left p 1%nat0_fast)
       match b with
       | 0%bit => Zero
       | 1%bit => x
@@ -331,13 +354,6 @@ Definition signed := fun (x : U16) . Bin.Signed.convert.from.nat0.fast (convert.
 
 End bin. (* convert.into.bin *)
 
-(* The value in [Nat0], through [convert.into.nat0.fast]; [Nat0] is unary, so it is
- * for stating and proving, and computing goes through [convert.into.nat0.fast].
- *)
-(* convert.into.nat0 *)
-(* [U16 -> Nat0] *)
-Definition nat0 := fun (x : U16) . Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast x).
-
 (* [x] as a literal, in decimal. *)
 (* convert.into.numeral *)
 (* [U16 -> Literal.Unsigned] *)
@@ -383,14 +399,6 @@ Definition fast := fun (n : Nat0.Fast) .
   end.
 
 End nat0. (* convert.from.nat0 *)
-
-(* convert.from.nat *)
-(* [Nat -> U16] *)
-Definition nat := fun (n : Nat) . convert.from.nat.fast (Nat.Fast.convert.from.nat n).
-
-(* convert.from.nat0 *)
-(* [Nat0 -> U16] *)
-Definition nat0 := fun (n : Nat0) . convert.from.nat0.fast (Nat0.Fast.convert.from.nat0 n).
 
 Module bin. (* convert.from.bin *)
 
@@ -926,10 +934,10 @@ Module left. (* conversion.shifting.left *)
 (* conversion.shifting.left.doubling *)
 Lemma doubling
   : forall (x : U16),
-      (convert.into.nat0.fast (shift.left x 1%n0) = (10 * x) %. modulus)%nat0_fast.
+      (convert.into.nat0.fast (shift.left x 1%nat0_fast) = (10 * x) %. modulus)%nat0_fast.
 Proof.
   intros x.
-  lemma appended : shift.left &x 1%n0 = append.bit 0 &x.
+  lemma appended : shift.left &x 1%nat0_fast = append.bit 0 &x.
   {
     match &x with | introduction xb1 xb0 end.
     match &xb1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
@@ -949,14 +957,169 @@ End left. (* conversion.shifting.left *)
 
 (* conversion.shifting.left *)
 Theorem left
-  : forall (x : U16) (k : Nat0),
+  : forall (x : U16) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k %. modulus)%nat0_fast.
 Proof.
+  lemma additivity
+    : forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
+        Nat0.Fast.shift.left v (Nat0.Fast.Positive (i + j)%nat_fast)
+        = Nat0.Fast.shift.left
+            (Nat0.Fast.shift.left v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
+  {
+    intros v i j.
+    mutatis mutandis in |- *.
+    ipso
+      (Nat0.shifting.left.additivity
+        (Nat0.Fast.convert.into.nat0 &v)
+        (Nat0.Positive (Nat.Fast.convert.into.nat &i))
+        (Nat0.Positive (Nat.Fast.convert.into.nat &j))).
+  }
+  lemma absorbed
+    : forall (y : Nat0.Fast) (j : Nat0.Fast),
+        (Nat0.Fast.shift.left (y %. modulus) j %. modulus
+          = Nat0.Fast.shift.left y j %. modulus)%nat0_fast.
+  {
+    intros y j.
+    mutatis mutandis in |- *.
+    let u := Nat.Fast.convert.into.nat modulus in |- *.
+    leibniz
+      (Nat0.shifting.left.multiplication
+        (Nat0.Fast.convert.into.nat0 &y %. &u)%n0 (Nat0.Fast.convert.into.nat0 &j)),
+      (Nat0.modulo.product.left.absorption
+        (Nat0.Fast.convert.into.nat0 &y)
+        (Nat0.shift.left (Nat0.Positive Nat.One) (Nat0.Fast.convert.into.nat0 &j)) &u),
+      <- (Nat0.shifting.left.multiplication
+           (Nat0.Fast.convert.into.nat0 &y) (Nat0.Fast.convert.into.nat0 &j))
+      in |- *.
+    quod idem est.
+  }
+  lemma once
+    : forall (y : U16),
+        (convert.into.nat0.fast (shift.left.nat.fast y Nat.Fast.Unity)
+          = Nat0.Fast.shift.left y 1 %. modulus)%nat0_fast.
+  {
+    intros y.
+    lemma unfolding : shift.left.nat.fast &y Nat.Fast.Unity = shift.left &y 1%nat0_fast.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma doubled : forall (v : Nat0.Fast), (Nat0.Fast.shift.left v 1 = 10 * v)%nat0_fast.
+    {
+      intros v.
+      match &v with | Zero | Positive p end; simpl in |- *; quod idem est.
+    }
+    leibniz
+      &unfolding,
+      (conversion.shifting.left.doubling &y),
+      (&doubled (convert.into.nat0.fast &y))
+      in |- *.
+    quod idem est.
+  }
+  lemma placed
+    : forall (n : Nat.Fast) (y : U16),
+        (convert.into.nat0.fast (shift.left.nat.fast y n)
+          = Nat0.Fast.shift.left y (Nat0.Fast.Positive n) %. modulus)%nat0_fast.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &once.
+    - intros y.
+      lemma unfolding
+        : shift.left.nat.fast &y (&n' :: 0)%nat_fast
+          = shift.left.nat.fast (shift.left.nat.fast &y &n') &n'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      lemma doubled
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.left v (Nat0.Fast.Positive (&n' :: 0)%nat_fast)
+            = Nat0.Fast.shift.left
+                (Nat0.Fast.shift.left v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
+      {
+        intros v.
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (shift.left.nat.fast &y &n')),
+        (&IH &y),
+        (&absorbed
+          (Nat0.Fast.shift.left (convert.into.nat0.fast &y) (Nat0.Fast.Positive &n'))
+          (Nat0.Fast.Positive &n')),
+        (&doubled (convert.into.nat0.fast &y))
+        in |- *.
+      quod idem est.
+    - intros y.
+      lemma unfolding
+        : shift.left.nat.fast &y (&n' :: 1)%nat_fast
+          = shift.left.nat.fast
+              (shift.left.nat.fast (shift.left.nat.fast &y &n') &n') Nat.Fast.Unity.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      lemma tripled
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.left v (Nat0.Fast.Positive (&n' :: 1)%nat_fast)
+            = Nat0.Fast.shift.left
+                (Nat0.Fast.shift.left
+                  (Nat0.Fast.shift.left v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n'))
+                1%nat0_fast.
+      {
+        intros v.
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&once (shift.left.nat.fast (shift.left.nat.fast &y &n') &n')),
+        (&IH (shift.left.nat.fast &y &n')),
+        (&IH &y),
+        (&absorbed
+          (Nat0.Fast.shift.left (convert.into.nat0.fast &y) (Nat0.Fast.Positive &n'))
+          (Nat0.Fast.Positive &n')),
+        (&absorbed
+          (Nat0.Fast.shift.left
+            (Nat0.Fast.shift.left (convert.into.nat0.fast &y) (Nat0.Fast.Positive &n'))
+            (Nat0.Fast.Positive &n'))
+          1%nat0_fast),
+        (&tripled (convert.into.nat0.fast &y))
+        in |- *.
+      quod idem est.
+  }
+  lemma emptied
+    : forall (y : U16),
+        convert.into.nat0.fast (shift.left.nat.fast y 10000%nat_fast) = 0%nat0_fast.
+  {
+    intros y.
+    match &y with | introduction yb1 yb0 end.
+    match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
+    match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma vanishing : forall (j : Nat0.Fast), (Nat0.Fast.shift.left 0 j %. modulus = 0)%nat0_fast.
+  {
+    intros j.
+    lemma zero : (Nat0.Fast.shift.left 0 &j = 0)%nat0_fast.
+    {
+      mutatis mutandis in |- *.
+      simpl Nat0.shift.left in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    leibniz &zero in |- *.
+    simpl Nat0.Fast.modulo, Nat0.Fast.div in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
   intros x k.
   match &k with | Zero | Positive n end.
-  - lemma unchanged : shift.left &x 0%n0 = &x.
+  - lemma unchanged : shift.left &x 0%nat0_fast = &x.
     {
-      match &x with | introduction xb1 xb0 end.
       simpl in |- *.
       quod idem est.
     }
@@ -965,40 +1128,49 @@ Proof.
     let proof bound := conversion.boundedness &x.
     mutatis mutandis in &bound |- *.
     ipso (symm (Nat0.modulo.identity _ _ &bound)).
-  - lemma two : Nat.append.bit Bool.false 1 = Nat.Successor Nat.One.
-    {
-      simpl in |- *.
-      quod idem est.
-    }
-    extro &x.
-    match n with | One | Successor (n' by IH) end per Nat.induction.
-    + intros x.
-      leibniz (conversion.shifting.left.doubling &x) in |- *.
-      mutatis mutandis in |- *.
-      leibniz &two, (Nat0.shifting.left.doubling (Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x)))
-        in |- *.
-      quod idem est.
-    + intros x.
-      lemma unfolding
-        : shift.left &x (Nat0.Positive (Nat.Successor &n'))
-          = shift.left (shift.left &x 1%n0) (Nat0.Positive &n').
+  - match (Nat.Fast.compare &n 10000%nat_fast) with | | | end |- c.
+    + lemma reduced : shift.left &x (Nat0.Fast.Positive &n) = shift.left.nat.fast &x &n.
       {
-        match &x with | introduction xb1 xb0 end.
+        simpl in |- *.
+        leibniz &c in |- *.
         simpl in |- *.
         quod idem est.
       }
-      leibniz &unfolding, (&IH (shift.left &x 1%n0)), (conversion.shifting.left.doubling &x)
-        in |- *.
-      mutatis mutandis in |- *.
-      leibniz &two in |- *.
-      let u := Nat.Fast.convert.into.nat modulus in |- *.
-      let a := Nat0.Fast.convert.into.nat0 (convert.into.nat0.fast &x) in |- *.
+      leibniz &reduced in |- *.
+      ipso (&placed &n &x).
+    + lemma cleared : shift.left &x (Nat0.Fast.Positive &n) = Zero.
+      {
+        simpl in |- *.
+        leibniz &c in |- *.
+        simpl in |- *.
+        quod idem est.
+      }
+      match (Nat.Fast.comparison.specification &n 10000%nat_fast) with | _ equality end.
+      modus aequans &equality, &c |- e.
+      leibniz &cleared, conversion.zero, &e, <- (&placed 10000%nat_fast &x), (&emptied &x) in |- *.
+      quod idem est.
+    + lemma cleared : shift.left &x (Nat0.Fast.Positive &n) = Zero.
+      {
+        simpl in |- *.
+        leibniz &c in |- *.
+        simpl in |- *.
+        quod idem est.
+      }
+      modus aequans (Ordered.comparison.strict.transposition.specification &n 10000%nat_fast), &c
+        |- below.
+      simpl Nat.Fast.LessThan in &below.
+      match &below with | j e end.
       leibniz
-        (Nat0.shifting.left.multiplication ((2 * &a) %. &u)%n0 (Nat0.Positive &n')),
-        (Nat0.modulo.product.left.absorption
-          (2 * &a)%n0 (Nat0.shift.left (Nat0.Positive Nat.One) (Nat0.Positive &n')) &u),
-        <- (Nat0.shifting.left.multiplication (2 * &a)%n0 (Nat0.Positive &n')),
-        <- (Nat0.shifting.left.successor &a &n')
+        &cleared,
+        conversion.zero,
+        <- &e,
+        (&additivity (convert.into.nat0.fast &x) 10000%nat_fast &j),
+        <- (&absorbed
+              (Nat0.Fast.shift.left (convert.into.nat0.fast &x) (Nat0.Fast.Positive 10000%nat_fast))
+              (Nat0.Fast.Positive &j)),
+        <- (&placed 10000%nat_fast &x),
+        (&emptied &x),
+        (&vanishing (Nat0.Fast.Positive &j))
         in |- *.
       quod idem est.
 Qed.
@@ -1008,7 +1180,7 @@ Module right. (* conversion.shifting.right *)
 (* conversion.shifting.right.halving *)
 Lemma halving
   : forall (x : U16),
-      convert.into.nat0.fast (shift.right x 1%n0) = Nat0.Fast.halve x.
+      convert.into.nat0.fast (shift.right x 1%nat0_fast) = Nat0.Fast.halve x.
 Proof.
   intros x.
   match &x with | introduction xb1 xb0 end.
@@ -1021,7 +1193,7 @@ Proof.
           (shift.right
             (U16.introduction (Byte.introduction &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8)
               (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
-            1%n0))
+            1%nat0_fast))
         &x0)).
 Qed.
 
@@ -1029,49 +1201,200 @@ End right. (* conversion.shifting.right *)
 
 (* conversion.shifting.right *)
 Theorem right
-  : forall (x : U16) (k : Nat0),
+  : forall (x : U16) (k : Nat0.Fast),
       convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift.right x k.
 Proof.
+  lemma additivity
+    : forall (v : Nat0.Fast) (i : Nat.Fast) (j : Nat.Fast),
+        Nat0.Fast.shift.right v (Nat0.Fast.Positive (i + j)%nat_fast)
+        = Nat0.Fast.shift.right
+            (Nat0.Fast.shift.right v (Nat0.Fast.Positive i)) (Nat0.Fast.Positive j).
+  {
+    intros v i j.
+    mutatis mutandis in |- *.
+    ipso
+      (Nat0.shifting.right.additivity
+        (Nat0.Fast.convert.into.nat0 &v)
+        (Nat0.Positive (Nat.Fast.convert.into.nat &i))
+        (Nat0.Positive (Nat.Fast.convert.into.nat &j))).
+  }
+  lemma once
+    : forall (y : U16),
+        convert.into.nat0.fast (shift.right.nat.fast y Nat.Fast.Unity)
+        = Nat0.Fast.shift.right y 1%nat0_fast.
+  {
+    intros y.
+    lemma unfolding : shift.right.nat.fast &y Nat.Fast.Unity = shift.right &y 1%nat0_fast.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma halved
+      : forall (v : Nat0.Fast), Nat0.Fast.shift.right v 1%nat0_fast = Nat0.Fast.halve v.
+    {
+      intros v.
+      simpl in |- *.
+      quod idem est.
+    }
+    leibniz
+      &unfolding,
+      (conversion.shifting.right.halving &y),
+      (&halved (convert.into.nat0.fast &y))
+      in |- *.
+    quod idem est.
+  }
+  lemma placed
+    : forall (n : Nat.Fast) (y : U16),
+        convert.into.nat0.fast (shift.right.nat.fast y n)
+        = Nat0.Fast.shift.right y (Nat0.Fast.Positive n).
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &once.
+    - intros y.
+      lemma unfolding
+        : shift.right.nat.fast &y (&n' :: 0)%nat_fast
+          = shift.right.nat.fast (shift.right.nat.fast &y &n') &n'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      lemma doubled
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.right v (Nat0.Fast.Positive (&n' :: 0)%nat_fast)
+            = Nat0.Fast.shift.right
+                (Nat0.Fast.shift.right v (Nat0.Fast.Positive &n')) (Nat0.Fast.Positive &n').
+      {
+        intros v.
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (shift.right.nat.fast &y &n')),
+        (&IH &y),
+        (&doubled (convert.into.nat0.fast &y))
+        in |- *.
+      quod idem est.
+    - intros y.
+      lemma unfolding
+        : shift.right.nat.fast &y (&n' :: 1)%nat_fast
+          = shift.right.nat.fast
+              (shift.right.nat.fast (shift.right.nat.fast &y Nat.Fast.Unity) &n') &n'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      lemma tripled
+        : forall (v : Nat0.Fast),
+            Nat0.Fast.shift.right v (Nat0.Fast.Positive (&n' :: 1)%nat_fast)
+            = Nat0.Fast.shift.right
+                (Nat0.Fast.shift.right
+                  (Nat0.Fast.shift.right v 1%nat0_fast) (Nat0.Fast.Positive &n'))
+                (Nat0.Fast.Positive &n').
+      {
+        intros v.
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (shift.right.nat.fast (shift.right.nat.fast &y Nat.Fast.Unity) &n')),
+        (&IH (shift.right.nat.fast &y Nat.Fast.Unity)),
+        (&once &y),
+        (&tripled (convert.into.nat0.fast &y))
+        in |- *.
+      quod idem est.
+  }
+  lemma emptied
+    : forall (y : U16),
+        convert.into.nat0.fast (shift.right.nat.fast y 10000%nat_fast) = 0%nat0_fast.
+  {
+    intros y.
+    match &y with | introduction yb1 yb0 end.
+    match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
+    match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma vanishing
+    : forall (j : Nat.Fast), Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive j) = 0%nat0_fast.
+  {
+    intro j.
+    match j with | Unity | AppendZero (j' by IH) | AppendOne (j' by IH) end per Nat.Fast.induction.
+    - simpl in |- *.
+      quod idem est.
+    - lemma doubled
+        : Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive (&j' :: 0)%nat_fast)
+          = Nat0.Fast.shift.right
+              (Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive &j')) (Nat0.Fast.Positive &j').
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz &doubled, &IH in |- *.
+      ipso &IH.
+    - lemma tripled
+        : Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive (&j' :: 1)%nat_fast)
+          = Nat0.Fast.shift.right
+              (Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive &j')) (Nat0.Fast.Positive &j').
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz &tripled, &IH in |- *.
+      ipso &IH.
+  }
   intros x k.
   match &k with | Zero | Positive n end.
-  - lemma unchanged : shift.right &x 0%n0 = &x.
+  - lemma unchanged : shift.right &x 0%nat0_fast = &x.
     {
-      match &x with | introduction xb1 xb0 end.
       simpl in |- *.
       quod idem est.
     }
     leibniz &unchanged in |- *.
     simpl Nat0.Fast.shift.right in |- *.
     quod idem est.
-  - extro &x.
-    match n with | One | Successor (n' by IH) end per Nat.induction.
-    + intros x.
-      leibniz (conversion.shifting.right.halving &x) in |- *.
-      simpl Nat0.Fast.shift.right in |- *.
-      simpl Nat0.Fast.shift.right.nat in |- *.
-      quod idem est.
-    + intros x.
-      lemma unfolding
-        : shift.right &x (Nat0.Positive (Nat.Successor &n'))
-          = shift.right (shift.right &x 1%n0) (Nat0.Positive &n').
+  - match (Nat.Fast.compare &n 10000%nat_fast) with | | | end |- c.
+    + lemma reduced : shift.right &x (Nat0.Fast.Positive &n) = shift.right.nat.fast &x &n.
       {
-        match &x with | introduction xb1 xb0 end.
+        simpl in |- *.
+        leibniz &c in |- *.
         simpl in |- *.
         quod idem est.
       }
-      lemma step
-        : Nat0.Fast.shift.right (convert.into.nat0.fast &x) (Nat0.Positive (Nat.Successor &n'))
-          = Nat0.Fast.shift.right
-              (Nat0.Fast.halve (convert.into.nat0.fast &x)) (Nat0.Positive &n').
+      leibniz &reduced in |- *.
+      ipso (&placed &n &x).
+    + lemma cleared : shift.right &x (Nat0.Fast.Positive &n) = Zero.
       {
-        mutatis mutandis in |- *.
-        ipso (Nat0.shifting.right.successor _ (Nat0.Positive &n')).
+        simpl in |- *.
+        leibniz &c in |- *.
+        simpl in |- *.
+        quod idem est.
       }
+      match (Nat.Fast.comparison.specification &n 10000%nat_fast) with | _ equality end.
+      modus aequans &equality, &c |- e.
+      leibniz &cleared, conversion.zero, &e, <- (&placed 10000%nat_fast &x), (&emptied &x) in |- *.
+      quod idem est.
+    + lemma cleared : shift.right &x (Nat0.Fast.Positive &n) = Zero.
+      {
+        simpl in |- *.
+        leibniz &c in |- *.
+        simpl in |- *.
+        quod idem est.
+      }
+      modus aequans (Ordered.comparison.strict.transposition.specification &n 10000%nat_fast), &c
+        |- below.
+      simpl Nat.Fast.LessThan in &below.
+      match &below with | j e end.
       leibniz
-        &unfolding,
-        (&IH (shift.right &x 1%n0)),
-        (conversion.shifting.right.halving &x),
-        &step
+        &cleared,
+        conversion.zero,
+        <- &e,
+        (&additivity (convert.into.nat0.fast &x) 10000%nat_fast &j),
+        <- (&placed 10000%nat_fast &x),
+        (&emptied &x),
+        (&vanishing &j)
         in |- *.
       quod idem est.
 Qed.
@@ -1086,7 +1409,7 @@ Lemma step
   : forall (x : U16) (p : U16) (h : Nat0.Fast) (b : Bit),
       (convert.into.nat0.fast p = (x * h) %. modulus)%nat0_fast ->
       convert.into.nat0.fast
-        (add (shift.left p 1%n0)
+        (add (shift.left p 1%nat0_fast)
           match b with
           | 0%bit => Zero
           | 1%bit => x
@@ -1122,7 +1445,7 @@ Proof.
   }
   match &b with | Zero | One end.
   - lemma facto
-      : convert.into.nat0.fast (add (shift.left &p 1%n0) Zero)
+      : convert.into.nat0.fast (add (shift.left &p 1%nat0_fast) Zero)
         = ((convert.into.nat0.fast &x * (10 * &h + Bit.convert.into.nat0.fast 0))
             %. modulus)%nat0_fast.
     {
@@ -1130,7 +1453,7 @@ Proof.
       with | _ right end.
       match (Nat0.Fast.addition.identity (10 * &h)%nat0_fast) with | _ right' end.
       leibniz
-        (conversion.addition (shift.left &p 1%n0) Zero),
+        (conversion.addition (shift.left &p 1%nat0_fast) Zero),
         (conversion.shifting.left.doubling &p),
         conversion.zero,
         (&absorbed (10 * convert.into.nat0.fast &p)%nat0_fast 0%nat0_fast),
@@ -1143,7 +1466,7 @@ Proof.
     }
     ipso facto.
   - lemma facto
-      : convert.into.nat0.fast (add (shift.left &p 1%n0) &x)
+      : convert.into.nat0.fast (add (shift.left &p 1%nat0_fast) &x)
         = ((convert.into.nat0.fast &x * (10 * &h + Bit.convert.into.nat0.fast 1))
             %. modulus)%nat0_fast.
     {
@@ -1152,7 +1475,7 @@ Proof.
               (convert.into.nat0.fast &x) (10 * &h)%nat0_fast 1%nat0_fast)
       with | spread _ end.
       leibniz
-        (conversion.addition (shift.left &p 1%n0) &x),
+        (conversion.addition (shift.left &p 1%nat0_fast) &x),
         (conversion.shifting.left.doubling &p),
         &doubled,
         (&absorbed (10 * (convert.into.nat0.fast &x * &h))%nat0_fast (convert.into.nat0.fast &x))
@@ -1612,14 +1935,11 @@ Number Notation U16.T U16.convert.from.numeral U16.convert.into.numeral
 
 Bind Scope jw_u16_scope with U16.T.
 
-(* A [U16] stands wherever a [Nat0.Fast] is expected, read as its value,
- * and wherever a [Nat0] is, through that value; each conversion is printed
- * where it happened.
+(* A [U16] stands wherever a [Nat0.Fast] is expected, read as its value; the
+ * conversion is printed where it happened.
  *)
 Coercion U16.convert.into.nat0.fast : U16 >-> Nat0.Fast.
 Add Printing Coercion U16.convert.into.nat0.fast.
-Coercion U16.convert.into.nat0 : U16 >-> Nat0.
-Add Printing Coercion U16.convert.into.nat0.
 
 Existing Instance U16.U16_ordered.
 

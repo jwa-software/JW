@@ -1846,17 +1846,17 @@ Proof.
 Qed.
 
 Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
-  : forall (n : Nat0.Fast) (k : Nat),
-      Nat0.Fast.shift.right (Nat0.Fast.shift.left n (Nat0.Positive k)) (Nat0.Positive k) = n.
+  : forall (n : Nat0.Fast) (k : Nat0.Fast),
+      Nat0.Fast.shift.right (Nat0.Fast.shift.left n k) k = n.
 Proof.
   intros n k.
   mutatis mutandis in |- *.
-  ipso (Nat0.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Positive &k)).
+  ipso (Nat0.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
 Qed.
 
 Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
   : forall (b : Bool) (n : Nat0.Fast),
-      Nat0.Fast.test.bit (Nat0.Fast.append.bit b n) Nat0.Zero = b.
+      Nat0.Fast.test.bit (Nat0.Fast.append.bit b n) Nat0.Fast.Zero = b.
 Proof.
   intros b n.
   mutatis mutandis in |- *.
@@ -1875,12 +1875,13 @@ Proof.
 Qed.
 
 Theorem core_tactic_all_delivers_mutatis_mutandis_keeping_a_term_with_no_law
-  : forall (m : Nat0.Fast) (n : Nat0.Fast), Nat0.Fast.max m n = Nat0.Fast.max m n.
+  : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.Euclid.with'.fuel k m n = Nat0.Fast.Euclid.with'.fuel k m n.
 Proof.
-  intros m n.
+  intros k m n.
   mutatis mutandis in |- *.
   lazy_match! goal with
-  | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.max _ _) = _ ] => ()
+  | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.Euclid.with'.fuel _ _ _) = _ ] => ()
   end.
   quod idem est.
 Qed.
