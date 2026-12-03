@@ -697,7 +697,7 @@ Definition list := fun (s : String) .
  *)
 (* [String -> List Literal.Byte] *)
 Definition literal_bytes := fun (s : String) .
-  List.fold_right
+  List.fold.right
     (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
     []
     (convert.into.list s).
@@ -890,7 +890,7 @@ Proof.
   lemma characters
     : forall (cs : List Ascii),
         list_from_literal_bytes
-          (List.fold_right
+          (List.fold.right
             (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
             [] cs)
         = Some cs.
@@ -900,11 +900,11 @@ Proof.
     - simpl in |- *.
       quod idem est.
     - lemma unfolding
-        : List.fold_right
+        : List.fold.right
             (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
             [] (&c :: &cs')
           = Ascii.convert.into.literal_bytes &c
-            ++ List.fold_right
+            ++ List.fold.right
                 (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
                 [] &cs'.
       {
@@ -914,7 +914,7 @@ Proof.
       leibniz
         &unfolding,
         (conversion.literal_bytes.prefix &c
-          (List.fold_right
+          (List.fold.right
             (fun (c : Ascii) (bytes : List Literal.Byte) . Ascii.convert.into.literal_bytes c ++ bytes)
             [] &cs')),
         &IH

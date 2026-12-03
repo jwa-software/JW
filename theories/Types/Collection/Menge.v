@@ -119,7 +119,7 @@ Module from. (* convert.from *)
 Definition list
   := fun {A : Type} (cmp : A -> A -> Comparison) {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (l : List A) .
-  List.fold_left (fun (s : Sorted cmp) (a : A) . insert a s) (empty cmp) l.
+  List.fold.left (fun (s : Sorted cmp) (a : A) . insert a s) (empty cmp) l.
 
 End from. (* convert.from *)
 
@@ -136,14 +136,14 @@ Definition size := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) 
   Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl s)).
 
 (* [f] applied to the elements in order, the accumulator first, as
- * [List.fold_left] takes it.
+ * [List.fold.left] takes it.
  *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {B : Type},
  *   (B -> A -> B) -> B -> Sorted cmp -> B]
  *)
 Definition fold := fun {A : Type} {cmp : A -> A -> Comparison} {B : Type} (f : B -> A -> B)
                     (z : B) (s : Sorted cmp) .
-  List.fold_left f z (convert.into.list s).
+  List.fold.left f z (convert.into.list s).
 
 (* The elements that pass [p], gathered into a set of their own. *)
 (* [forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
@@ -259,7 +259,7 @@ Module iteration. (* insertion.iteration *)
 Theorem membership
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
       {C : Ordered cmp lt} (a : A) (s0 : Sorted cmp) (k : List A),
-      contains a (List.fold_left (fun (u : Sorted cmp) (b : A) . insert b u) s0 k) = true
+      contains a (List.fold.left (fun (u : Sorted cmp) (b : A) . insert b u) s0 k) = true
       <-> contains a s0 = true \/ (k contains_member a)%list.
 Proof.
   intros A cmp lt C a s0 k.
@@ -278,7 +278,7 @@ Proof.
       * ex &f quodlibet.
   - intro s0.
     lemma step
-      : List.fold_left &ins &s0 (&b :: &k')%list = List.fold_left &ins (&ins &s0 &b) &k'.
+      : List.fold.left &ins &s0 (&b :: &k')%list = List.fold.left &ins (&ins &s0 &b) &k'.
     {
       simpl in |- *.
       quod idem est.
@@ -551,7 +551,7 @@ Proof.
   intros A cmp lt C p s.
   lemma built
     : forall (k : List &A) (s0 : Sorted &cmp),
-        (size (List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k)
+        (size (List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k)
           <= List.length k + size s0)%n0.
   {
     intro k.
@@ -561,8 +561,8 @@ Proof.
       ipso (Closure.Reflexive.reflexivity (size &s0)).
     - intro s0.
       lemma step
-        : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
-          = List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) (insert &b &s0) &k'.
+        : List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
+          = List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) (insert &b &s0) &k'.
       {
         simpl in |- *.
         quod idem est.
@@ -669,7 +669,7 @@ Proof.
   intros A cmp lt C s t.
   lemma general
     : forall (k : List &A) (s0 : Sorted &cmp),
-        (size s0 <= size (List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k))%n0.
+        (size s0 <= size (List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) s0 k))%n0.
   {
     intro k.
     match &k with | | b k' by IH end per List.induction.
@@ -678,8 +678,8 @@ Proof.
       ipso (Closure.Reflexive.reflexivity (size &s0)).
     - intro s0.
       lemma step
-        : List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
-          = List.fold_left (fun (u : Sorted &cmp) (c : &A) . insert c u) (insert &b &s0) &k'.
+        : List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) &s0 (&b :: &k')%list
+          = List.fold.left (fun (u : Sorted &cmp) (c : &A) . insert c u) (insert &b &s0) &k'.
       {
         simpl in |- *.
         quod idem est.
@@ -787,7 +787,7 @@ Proof.
   let all := fun (b : Bool) (a : &A) . Bool.and b (contains a &t).
   lemma general
     : forall (k : List &A) (b0 : Bool),
-        List.fold_left &all b0 k = true
+        List.fold.left &all b0 k = true
         <-> b0 = true /\ (forall (x : &A), (k contains_member x)%list -> contains x &t = true).
   {
     intro k.
@@ -807,7 +807,7 @@ Proof.
         ipso &e.
     - intro b0.
       lemma step
-        : List.fold_left &all &b0 (&a :: &k')%list = List.fold_left &all (&all &b0 &a) &k'.
+        : List.fold.left &all &b0 (&a :: &k')%list = List.fold.left &all (&all &b0 &a) &k'.
       {
         simpl in |- *.
         quod idem est.

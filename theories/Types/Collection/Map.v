@@ -740,7 +740,7 @@ Module from. (* convert.from *)
 Definition list
   := fun {K : Type} (cmp : K -> K -> Comparison) {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (l : List (Product K V)) .
-  List.fold_left
+  List.fold.left
     (fun (m : Sorted cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
     (empty cmp) l.
 
@@ -779,14 +779,14 @@ Definition values := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m :
   List.map Product.second (convert.into.list m).
 
 (* [f] applied to each key and its value in the order of the keys, the
- * accumulator first, as [List.fold_left] takes it.
+ * accumulator first, as [List.fold.left] takes it.
  *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : Type},
  *   (B -> K -> V -> B) -> B -> Sorted cmp V -> B]
  *)
 Definition fold := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} {B : Type}
                     (f : B -> K -> V -> B) (z : B) (m : Sorted cmp V) .
-  List.fold_left
+  List.fold.left
     (fun (acc : B) (p : Product K V) . f acc (Product.first p) (Product.second p))
     z (convert.into.list m).
 
@@ -1022,7 +1022,7 @@ Theorem absence
       {C : Ordered cmp lt} (k : K) (m0 : Sorted cmp V) (l : List (Product K V)),
       (forall (v : V), ~ (l contains_member (Product.introduction k v))%list) ->
       find k
-        (List.fold_left
+        (List.fold.left
           (fun (m : Sorted cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
           m0 l)
       = find k m0.
@@ -1077,7 +1077,7 @@ Theorem presence
         l ->
       (l contains_member (Product.introduction k v))%list ->
       find k
-        (List.fold_left
+        (List.fold.left
           (fun (m : Sorted cmp V) (p : Product K V) . insert (Product.first p) (Product.second p) m)
           m0 l)
       = Some v.
@@ -1565,7 +1565,7 @@ Proof.
   lemma general
     : forall (l : List (Product &K &V)) (acc : Sorted &cmp &V),
         find &k
-          (List.fold_left
+          (List.fold.left
             (fun (a : Sorted &cmp &V) (q : Product &K &V) .
               match &p (Product.first q) (Product.second q) with
               | true  => a
@@ -2164,7 +2164,7 @@ Proof.
     : forall (l : List (Product &K &V)) (acc : Map.Sorted &cmp' &A),
         Map.Sorted.contains &u acc = true ->
         Map.Sorted.contains &u
-          (List.fold_left
+          (List.fold.left
             (fun (acc0 : Map.Sorted &cmp' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
                 (&plus (annotation &zero (&h (Product.first p)) acc0)
@@ -2193,7 +2193,7 @@ Proof.
     : forall (l : List (Product &K &V)) (acc : Map.Sorted &cmp' &A),
         (forsome (p : Product &K &V), (l contains_member p)%list /\ &h (Product.first p) = &u) ->
         Map.Sorted.contains &u
-          (List.fold_left
+          (List.fold.left
             (fun (acc0 : Map.Sorted &cmp' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
                 (&plus (annotation &zero (&h (Product.first p)) acc0)
@@ -2376,7 +2376,7 @@ Proof.
   lemma general
     : forall (l : List (Product &K &V)) (acc : Map.Sorted &cmp' &A),
         annotation &zero &u
-          (List.fold_left
+          (List.fold.left
             (fun (acc0 : Map.Sorted &cmp' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
                 (&plus (annotation &zero (&h (Product.first p)) acc0)
@@ -2920,7 +2920,7 @@ Proof.
     : forall (l : List (Product &K &V)) (acc : Map.Sorted &cmp' &A),
         sum &plus &zero
           (scale &times &f
-            (List.fold_left
+            (List.fold.left
               (fun (acc0 : Map.Sorted &cmp' &A) (p : Product &K &V) .
                 Map.Sorted.insert (&h (Product.first p))
                   (&plus (annotation &zero (&h (Product.first p)) acc0)
@@ -3062,7 +3062,7 @@ Proof.
   lemma general
     : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &cmp' &A),
         sum &plus &zero
-          (List.fold_left
+          (List.fold.left
             (fun (acc0 : Map.Sorted &cmp' &A) (p : Product &K1 &A) .
               accumulate &plus &zero (&h (Product.first p))
                 (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
@@ -3329,7 +3329,7 @@ Proof.
   lemma general
     : forall (l : List (Product &K1 &A)) (acc : Map.Sorted &cmp' &A),
         annotation &zero &u
-          (List.fold_left
+          (List.fold.left
             (fun (acc0 : Map.Sorted &cmp' &A) (p : Product &K1 &A) .
               accumulate &plus &zero (&h (Product.first p))
                 (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)

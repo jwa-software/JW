@@ -183,7 +183,7 @@ Definition object := fun (j : Json) .
 Definition member := fun (name : Utf8.String) (j : Json) .
   match j with
   | Json.Object l =>
-      List.fold_right
+      List.fold.right
         (fun (p : Utf8.String * Json) (later : Option Json) .
           match later with
           | Some _ => later
@@ -328,7 +328,7 @@ Definition escape := fun (c : Utf8) .
 (* [Utf8.String -> Utf8.String] *)
 Definition quote := fun (s : Utf8.String) .
   ("""" ++
-    List.fold_right (fun (c : Utf8) (rest : Utf8.String) . escape c ++ rest) Utf8.String.empty
+    List.fold.right (fun (c : Utf8) (rest : Utf8.String) . escape c ++ rest) Utf8.String.empty
       (Utf8.String.convert.into.list s)
     ++ """")%utf8.
 
@@ -936,7 +936,7 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
  *)
 (* [Nat -> List Utf8 -> Nat] *)
 Definition fuel_for := fun (base : Nat) (l : List Utf8) .
-  List.fold_right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
+  List.fold.right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
 
 Module refusal. (* refusal *)
 
@@ -1400,7 +1400,7 @@ Proof.
         Map.Sorted.insert (Product.first p) (Product.second p) m.
   lemma general
     : forall (k : List (Utf8.String * Json)) (m0 : Map.Sorted Utf8.String.compare Json),
-        Map.Sorted.find &name (List.fold_left &ins m0 k)
+        Map.Sorted.find &name (List.fold.left &ins m0 k)
         = match member &name (Json.Object k) with
           | Some v => Some v
           | None   => Map.Sorted.find &name m0
@@ -1413,7 +1413,7 @@ Proof.
       quod idem est.
     - intro m0.
       lemma step
-        : List.fold_left &ins &m0 (&p :: &k')%list = List.fold_left &ins (&ins &m0 &p) &k'.
+        : List.fold.left &ins &m0 (&p :: &k')%list = List.fold.left &ins (&ins &m0 &p) &k'.
       {
         simpl in |- *.
         quod idem est.
@@ -2791,7 +2791,7 @@ Theorem inversion
   : forall (cs : List Utf8) (l : List Utf8),
       read_characters
         (Utf8.String.convert.into.list
-          (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+          (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
             Utf8.String.empty cs)
           ++ (Utf8.String.convert.into.list """"%utf8 ++ l))
       = Result.Ok (cs, l)%prod.
@@ -2802,20 +2802,20 @@ Proof.
   - lemma step
       : read_characters
           (Utf8.String.convert.into.list
-            (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+            (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
               Utf8.String.empty (&c :: &cs'))
             ++ (Utf8.String.convert.into.list """"%utf8 ++ &l))
         = read_characters
             (Utf8.String.convert.into.list (escape &c)
               ++ (Utf8.String.convert.into.list
-                    (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+                    (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                       Utf8.String.empty &cs')
                   ++ (Utf8.String.convert.into.list """"%utf8 ++ &l))).
     {
       leibniz
         <- (reading.number.composition
               (escape &c)
-              (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+              (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                 Utf8.String.empty &cs')
               (Utf8.String.convert.into.list """"%utf8 ++ &l))
         in |- *.
@@ -2826,7 +2826,7 @@ Proof.
       (reading.character.inversion
         &c
         (Utf8.String.convert.into.list
-          (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+          (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
             Utf8.String.empty &cs')
           ++ (Utf8.String.convert.into.list """"%utf8 ++ &l))),
       &IH
@@ -3205,7 +3205,7 @@ Proof.
       = Result.map (Product.map_first Utf8.String.convert.from.list)
           (read_characters
             ((Utf8.String.convert.into.list
-                (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+                (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
                   Utf8.String.empty &cs)
                 ++ Utf8.String.convert.into.list """"%utf8)
               ++ &l)).
@@ -3216,7 +3216,7 @@ Proof.
     &unfolded,
     (List.concatenation.associativity
       (Utf8.String.convert.into.list
-        (List.fold_right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
+        (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
           Utf8.String.empty &cs))
       (Utf8.String.convert.into.list """"%utf8)
       &l),

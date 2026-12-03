@@ -1424,7 +1424,7 @@ Definition list := fun (s : String) .
 (* The UTF-8 bytes of [s], each character's bytes in turn. *)
 (* [String -> List Byte] *)
 Definition bytes := fun (s : String) .
-  List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
+  List.fold.right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (convert.into.list s).
 
 (* The UTF-8 bytes of [s], which are its own bytes. *)
 (* [String -> List Literal.Byte] *)
@@ -1736,7 +1736,7 @@ Proof.
   lemma characters
     : forall (cs : List Utf8),
         list_from_bytes
-          (List.fold_right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] cs)
+          (List.fold.right (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] cs)
         = Some cs.
   {
     intros cs.
@@ -1744,10 +1744,10 @@ Proof.
     - simpl in |- *.
       quod idem est.
     - lemma unfolding
-        : List.fold_right
+        : List.fold.right
             (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] (&c :: &cs')
           = Utf8.convert.into.bytes &c
-            ++ List.fold_right
+            ++ List.fold.right
               (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs'.
       {
         simpl in |- *.
@@ -1756,7 +1756,7 @@ Proof.
       leibniz
         &unfolding,
         (conversion.bytes.prefix &c
-          (List.fold_right
+          (List.fold.right
             (fun (c : Utf8) (bytes : List Byte) . Utf8.convert.into.bytes c ++ bytes) [] &cs')),
         &IH
         in |- *.
