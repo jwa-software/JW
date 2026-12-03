@@ -15,7 +15,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Rational` | every fraction | `%q` |
 | `Nat.Fast` | from 1, in binary | `%nat_fast` |
 | `Nat0.Fast` | from 0, in binary | `%nat0_fast` |
-| `Bin.Signed` | every integer, in binary | `%b_signed` |
+| `Bin.Signed` | every integer, in binary | `%b` |
 
 ---
 
@@ -48,7 +48,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 - A chain with a `-` is written grouped, `((1 - 2) - 3)%z`, never `(1 - 2 - 3)%z`, though both parse alike.
 - `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast` keep `sub` by name, since it answers an `Option` that is `None` where the result would not be in the type, beside `sub.saturating` where the type has it.
-- The laws are the same in the three types: `subtraction.specification` (`x - y = x + negate y`), `subtraction.inversion.addition` (`(x + y) - y = x`), `addition.inversion.subtraction` (`(x - y) + y = x`) and `subtraction.right.identity` (`x - 0 = x`). `x - x = 0` follows in two steps, `subtraction.specification` and then `addition.right.inverse`.
+- The laws are the same on `Integer` and `Rational`, and reach `Bin.Signed` through `mutatis mutandis`: `subtraction.specification` (`x - y = x + negate y`), `subtraction.inversion.addition` (`(x + y) - y = x`), `addition.inversion.subtraction` (`(x - y) + y = x`) and `subtraction.right.identity` (`x - 0 = x`). `x - x = 0` follows in two steps, `subtraction.specification` and then `addition.right.inverse`.
 - These types spend one constructor per unit, so a `Nat0` or `Integer` literal of 5000 or more stays a call to its parsing function until something computes it, and a `Nat` literal that large, which is built in full, draws a warning.
 
 **`m ^ n` is defined on `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast`**: `(2 ^ 10)%n0` is `1024`, and on `Nat.Fast` and `Nat0.Fast` it squares once per bit of `n`.
@@ -115,14 +115,14 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 **They compute.** A `Nat.Fast` is `Unity` with bits appended at the low end, `b :: 0` for a 0 and `b :: 1` for a 1 (the constructors `AppendZero` and `AppendOne`), written after `Import Nat.Fast.Bits.`, which `Nat` does not export, since there a list `x :: 1 :: l` would read `x :: 1` as a bit; `Nat0.Fast` adds zero, and `Bin.Signed` adds a sign. Their arithmetic works bit by bit, so `(10 ^ 11001000)%nat0_fast`, two to the power two hundred, reduces in the kernel at once, where a `Nat` that large could not even be written out.
 
-**They are written in binary digits**: `1011%nat_fast`, `1011%nat0_fast` and `1011%b_signed` are eleven, and `(-1011)%b_signed` is minus eleven. A closed value prints the same way. Any other digit is refused, and so is a `Nat.Fast` literal opening with 0. The short key `%b_signed` goes to `Bin.Signed` because only its literals can carry a sign.
+**They are written in binary digits**: `1011%nat_fast`, `1011%nat0_fast` and `1011%b` are eleven, and `(-1011)%b` is minus eleven. A closed value prints the same way. Any other digit is refused, and so is a `Nat.Fast` literal opening with 0. The short key `%b` goes to `Bin.Signed` because only its literals can carry a sign.
 
 **`Nat.Fast` and `Nat0.Fast` also read decimal digits**, under a key of their own: `2024%nat_fast_decimal` is the same term as `11111101000%nat_fast`, and `738944%nat0_fast_decimal` the same as `10110100011010000000%nat0_fast`. A `Nat.Fast` literal opening with 0 is refused here too. A closed value still prints in binary, unless the decimal scope is open.
 
 **Division takes a `Nat.Fast` divisor, which is never zero:**
 
 - `(1011 /. 11%nat_fast)%nat0_fast` is three, and `(1011 %. 11%nat_fast)%nat0_fast` is two;
-- `Bin.Signed` divides the magnitude and keeps the sign, so `((-1011) /. 11%nat_fast)%b_signed` is minus three, and it has no remainder, as `Integer` has none.
+- `Bin.Signed` divides the magnitude and keeps the sign, so `((-1011) /. 11%nat_fast)%b` is minus three, and it has no remainder, as `Integer` has none.
 
 **`Nat0.Fast` also has:**
 
@@ -132,16 +132,17 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 **Their laws are proved through the unary types.** `Nat.Fast.convert.into.nat`, `Nat0.Fast.convert.into.nat0` and `Bin.Signed.convert.into.integer` convert each to its counterpart, and a conversion law says what each operation becomes there (`Nat0.Fast.conversion.addition`, `Bin.Signed.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `Bin.Signed` is a ring, and its addition an abelian group.
 
-**A statement about `Nat.Fast` or `Nat0.Fast` is proved in `Nat` or `Nat0`.** The tactic `mutatis mutandis` moves it there ([the tactic language](tactic.md)), and the laws of `Nat` and `Nat0` finish it; a concrete value is computed on the binary type, where it stays small.
+**A statement about `Nat.Fast`, `Nat0.Fast` or `Bin.Signed` is proved in `Nat`, `Nat0` or `Integer`.** The tactic `mutatis mutandis` moves it there ([the tactic language](tactic.md)), and the laws of `Nat`, `Nat0` and `Integer` finish it; a concrete value is computed on the binary type, where it stays small.
 
-**`Bin.Signed`'s order meets its arithmetic.** The laws of `<` and `<=` against the operations:
+**`Integer`'s order meets its arithmetic**, and serves `Bin.Signed` through `mutatis mutandis`. The laws of `<` and `<=` against the operations:
 
-- **addition:** `Bin.Signed.addition.order.strict.monotonicity` (`y < z -> x + y < x + z`), its `cancellation`, `Bin.Signed.addition.order.monotonicity` for `<=`, `Bin.Signed.addition.order.mixed.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Bin.Signed.addition.order.accumulation` (both `<=`);
-- **negation and subtraction:** `Bin.Signed.order.negation.strict.reversal` (`x < y <-> - y < - x`), `Bin.Signed.order.negation.reversal` for `<=`, and `Bin.Signed.order.subtraction.{left.monotonicity, right.antitonicity, positivity}`;
-- **the successor:** `Bin.Signed.order.incrementation.{extensivity, specification, adjacency}`, `Bin.Signed.order.decrementation.extensivity` and `Bin.Signed.order.discreteness` (`x < y + 1 <-> x <= y`);
-- **signs:** `Bin.Signed.order.sign.negativity` (`Negative p < 0`) and `Bin.Signed.order.sign.positivity` (`0 < Positive p`), and `Bin.Signed.order.embedding.{preservation, nonnegativity}` for a `Nat0.Fast` read as a `Bin.Signed`;
-- **multiplication:** `Bin.Signed.multiplication.left.order.strict.{monotonicity, reversal}` (by a positive factor, by a negative one), `Bin.Signed.multiplication.left.order.monotonicity`, `Bin.Signed.multiplication.left.negation` and the signs of a product, `Bin.Signed.multiplication.sign.*`;
-- **comparison, minimum and maximum:** `Bin.Signed.comparison.{translation, negation}`, `Bin.Signed.minimum.left.distributivity.addition`, `Bin.Signed.maximum.left.distributivity.addition` and `Bin.Signed.minimum.duality`.
+- **addition:** `Integer.addition.order.strict.monotonicity` (`y < z -> x + y < x + z`), its `cancellation`, `Integer.addition.order.monotonicity` for `<=`, `Integer.addition.order.mixed.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Integer.addition.order.accumulation` (both `<=`);
+- **negation and subtraction:** `Integer.order.negation.strict.reversal` (`x < y <-> - y < - x`), `Integer.order.negation.reversal` for `<=`, and `Integer.order.subtraction.{left.monotonicity, right.antitonicity, positivity}`;
+- **the successor:** `Integer.order.incrementation.{extensivity, specification, adjacency}`, `Integer.order.decrementation.extensivity` and `Integer.order.discreteness` (`x < y + 1 <-> x <= y`);
+- **signs:** `Integer.order.sign.negativity` (`- p < 0`) and `Integer.order.sign.positivity` (`0 < + p`), and `Integer.order.embedding.{preservation, nonnegativity}` for a `Nat0` read as an `Integer`;
+- **multiplication:** `Integer.multiplication.left.order.strict.{monotonicity, reversal}` (by a positive factor, by a negative one), `Integer.multiplication.left.order.monotonicity`, `Integer.multiplication.left.negation` and the signs of a product, `Integer.multiplication.sign.*`;
+- **comparison, minimum and maximum:** `Integer.comparison.{translation, negation}`, `Integer.minimum.left.distributivity.addition`, `Integer.maximum.left.distributivity.addition` and `Integer.minimum.duality`;
+- **differences of two `Nat0`:** `Integer.difference.nat0.{additivity, invariance, specification, right.identity, left.negation}`, the laws of `Integer.sub.nat0`, which `Bin.Signed.sub.nat0.fast` meets through `mutatis mutandis`.
 
 **`Nat0`'s order meets its arithmetic** in the same way, with no sign to track, and serves `Nat0.Fast` through `mutatis mutandis`:
 

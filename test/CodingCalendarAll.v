@@ -690,7 +690,7 @@ Definition coding_calendar_all_delivers_date_difference_specification
 
 Definition coding_calendar_all_delivers_date_unix_addition
   : forall (d : Date) (k : Nat0.Fast),
-      Date.convert.into.unix.day (Date.add.days d k) = (Date.convert.into.unix.day d + k)%b_signed
+      Date.convert.into.unix.day (Date.add.days d k) = (Date.convert.into.unix.day d + k)%b
   := Date.unix.addition.
 
 Definition coding_calendar_all_delivers_date_unix_section
@@ -738,7 +738,7 @@ Definition coding_calendar_all_computes_date_between_days_2000_01_01_2024_02_29
 Definition coding_calendar_all_computes_date_between_days_2024_02_29_2000_01_01
   : Date.between.days
       (Date.introduction 2024 Month.February 29 I) (Date.introduction 2000 Month.January 1 I)
-    = (- 8825%nat0_fast_decimal)%b_signed
+    = (- 8825%nat0_fast_decimal)%b
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_months_first_day_2024_07_15
@@ -835,7 +835,7 @@ Definition coding_calendar_all_computes_date_epoch_unix
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_into_unix_day_1970_01_01
-  : Date.convert.into.unix.day (Date.introduction 1970 Month.January 1 I) = 0%b_signed
+  : Date.convert.into.unix.day (Date.introduction 1970 Month.January 1 I) = 0%b
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_into_unix_day_2000_01_01
@@ -843,15 +843,15 @@ Definition coding_calendar_all_computes_date_convert_into_unix_day_2000_01_01
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_into_unix_day_0001_01_01
-  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 I) = (- 719162%nat0_fast_decimal)%b_signed
+  : Date.convert.into.unix.day (Date.introduction 1 Month.January 1 I) = (- 719162%nat0_fast_decimal)%b
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_unix_day_0
-  : Option.map Date.day.number (Date.convert.from.unix.day 0%b_signed) = Some 719162%nat0_fast_decimal
+  : Option.map Date.day.number (Date.convert.from.unix.day 0%b) = Some 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_convert_from_unix_day_refusal
-  : Date.convert.from.unix.day (- 719163%nat0_fast_decimal)%b_signed = None
+  : Date.convert.from.unix.day (- 719163%nat0_fast_decimal)%b = None
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_delivers_date_weekdays_specification
