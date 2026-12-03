@@ -533,6 +533,19 @@ Definition types_collection_all_delivers_list_folding_left_reversal
       List.fold.left f z l = List.fold.right (fun (a : A) (b : B) . f b a) z (List.reverse l)
   := @List.folding.left.reversal.
 
+Definition types_collection_all_computes_list_reverse_fast
+  : List.reverse.fast (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_list_reversal_fast_specification
+  : forall (A : Type) (l : List A), List.reverse.fast l = List.reverse l
+  := @List.reversal.fast.specification.
+
+Definition types_collection_all_delivers_list_counting_additivity_over_concatenation
+  : forall (A : Type) (p : A -> Bool) (l1 : List A) (l2 : List A),
+      List.count p (l1 ++ l2)%list = (List.count p l1 + List.count p l2)%n0
+  := @List.counting.additivity.over.concatenation.
+
 Definition types_collection_all_computes_tree_bst_insert
   : Tree.Bst.insert Nat0.compare 3%n0
       (Tree.Binary.Node
@@ -1175,6 +1188,77 @@ Definition types_collection_all_delivers_tree_avl_mapping_preservation_membershi
       Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
       -> Tree.Binary.Contains (f a) (Tree.Avl.convert.into.tree (Tree.Avl.map f t))
   := @Tree.Avl.mapping.preservation.membership.
+
+Definition types_collection_all_computes_tree_heap_min_pop
+  : Option.map Product.first
+      (Tree.Heap.Min.pop Nat0.less_than_or_equal_to
+        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
+          (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0
+            (Tree.Heap.Min.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
+    = Some 1%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_tree_heap_max_pop
+  : Option.map Product.first
+      (Tree.Heap.Max.pop Nat0.less_than_or_equal_to
+        (Tree.Heap.Max.push Nat0.less_than_or_equal_to 2%n0
+          (Tree.Heap.Max.push Nat0.less_than_or_equal_to 1%n0
+            (Tree.Heap.Max.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf))))
+    = Some 3%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_tree_heap_top
+  : Tree.Heap.top
+      (Tree.Heap.Min.merge Nat0.less_than_or_equal_to
+        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 4%n0 Tree.Heap.Leaf)
+        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0 Tree.Heap.Leaf))
+    = Some 2%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_tree_heap_min_merging_preservation_order
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (h1 : Tree.Heap A) (h2 : Tree.Heap A),
+        Tree.Heap.Min.Ordered le h1 -> Tree.Heap.Min.Ordered le h2
+        -> Tree.Heap.Min.Ordered le (Tree.Heap.Min.merge le h1 h2)
+  := @Tree.Heap.Min.merging.preservation.order.
+
+Definition types_collection_all_delivers_tree_heap_min_merging_preservation_rank
+  : forall (A : Type) (le : A -> A -> Bool) (h1 : Tree.Heap A) (h2 : Tree.Heap A),
+      Tree.Heap.Ranked h1 -> Tree.Heap.Ranked h2 -> Tree.Heap.Ranked (Tree.Heap.Min.merge le h1 h2)
+  := @Tree.Heap.Min.merging.preservation.rank.
+
+Definition types_collection_all_delivers_tree_heap_min_merging_counting
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (h1 : Tree.Heap A) (h2 : Tree.Heap A),
+      List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge le h1 h2))
+      = (List.count p (Tree.Heap.convert.into.list h1)
+          + List.count p (Tree.Heap.convert.into.list h2))%n0
+  := @Tree.Heap.Min.merging.counting.
+
+Definition types_collection_all_delivers_tree_heap_min_top_minimality
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      forall (h : Tree.Heap A) (m : A),
+        Tree.Heap.Min.Ordered le h -> Tree.Heap.top h = Some m
+        -> Tree.Heap.All (fun (b : A) . le m b = true) h
+  := @Tree.Heap.Min.top.minimality.
+
+Definition types_collection_all_delivers_tree_heap_min_popping_counting
+  : forall (A : Type) (le : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A)
+      (h' : Tree.Heap A),
+      Tree.Heap.Min.pop le h = Some (Product.introduction a h')
+      -> List.count p (Tree.Heap.convert.into.list h)
+         = List.count p (a :: Tree.Heap.convert.into.list h')%list
+  := @Tree.Heap.Min.popping.counting.
+
+Definition types_collection_all_delivers_tree_heap_max_top_maximality
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      forall (h : Tree.Heap A) (m : A),
+        Tree.Heap.Max.Ordered le h -> Tree.Heap.top h = Some m
+        -> Tree.Heap.All (fun (b : A) . le b m = true) h
+  := @Tree.Heap.Max.top.maximality.
 
 Definition types_collection_all_delivers_menge_sorted
   : Menge.Sorted Nat0.compare
