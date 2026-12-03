@@ -409,14 +409,14 @@ Definition types_collection_all_delivers_tree_bst_search_specification
         Tree.Bst.Ordered lt t -> (Tree.Bst.contains cmp a t = true <-> Tree.Binary.Contains a t)
   := @Tree.Bst.search.specification.
 
-Definition types_collection_all_computes_tree_bst_is_ordered
-  : Tree.Bst.is_ordered Nat0.compare
+Definition types_collection_all_computes_tree_bst_test_ordered
+  : Tree.Bst.test.ordered Nat0.compare
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Bst.is_ordered Nat0.compare
+    /\ Tree.Bst.test.ordered Nat0.compare
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf)
           5%n0
@@ -427,7 +427,7 @@ Definition types_collection_all_computes_tree_bst_is_ordered
 Definition types_collection_all_delivers_tree_bst_order_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered cmp lt ->
-      forall (t : Tree.Binary A), Assert (Tree.Bst.is_ordered cmp t) <-> Tree.Bst.Ordered lt t
+      forall (t : Tree.Binary A), Assert (Tree.Bst.test.ordered cmp t) <-> Tree.Bst.Ordered lt t
   := @Tree.Bst.order.reflection.
 
 Definition types_collection_all_delivers_tree_bst_order_sortedness
@@ -1047,20 +1047,20 @@ Definition types_collection_all_delivers_tree_avl_removal_shrinkage
       \/ (++ (Tree.Avl.height (Tree.Avl.remove cmp a t)))%n0 = Tree.Avl.height t
   := @Tree.Avl.removal.shrinkage.
 
-Definition types_collection_all_computes_tree_avl_is_valid
-  : Tree.Avl.is_valid Nat0.compare
+Definition types_collection_all_computes_tree_avl_test_valid
+  : Tree.Avl.test.valid Nat0.compare
       (Tree.Avl.insert Nat0.compare 3%n0
         (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))
     = true
-    /\ Tree.Avl.is_measured (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 7%n0) = false
-    /\ Tree.Avl.is_balanced
+    /\ Tree.Avl.test.measured (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 7%n0) = false
+    /\ Tree.Avl.test.balanced
         (Tree.Avl.Node
           (Tree.Avl.Node (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%n0) 2%n0 Tree.Avl.Leaf 2%n0)
           3%n0
           Tree.Avl.Leaf
           3%n0)
       = false
-    /\ Tree.Avl.is_ordered Nat0.compare
+    /\ Tree.Avl.test.ordered Nat0.compare
         (Tree.Avl.Node (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%n0) 2%n0 Tree.Avl.Leaf 2%n0)
       = false
   := conjoin (Identity.reflexivity _),
@@ -1068,24 +1068,24 @@ Definition types_collection_all_computes_tree_avl_is_valid
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition types_collection_all_delivers_tree_avl_measurement_reflection
-  : forall (A : Type) (t : Tree.Avl A), Assert (Tree.Avl.is_measured t) <-> Tree.Avl.Measured t
+  : forall (A : Type) (t : Tree.Avl A), Assert (Tree.Avl.test.measured t) <-> Tree.Avl.Measured t
   := @Tree.Avl.measurement.reflection.
 
 Definition types_collection_all_delivers_tree_avl_equilibrium_reflection
-  : forall (A : Type) (t : Tree.Avl A), Assert (Tree.Avl.is_balanced t) <-> Tree.Avl.Balanced t
+  : forall (A : Type) (t : Tree.Avl A), Assert (Tree.Avl.test.balanced t) <-> Tree.Avl.Balanced t
   := @Tree.Avl.equilibrium.reflection.
 
 Definition types_collection_all_delivers_tree_avl_order_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered cmp lt ->
-      forall (t : Tree.Avl A), Assert (Tree.Avl.is_ordered cmp t) <-> Tree.Avl.Ordered lt t
+      forall (t : Tree.Avl A), Assert (Tree.Avl.test.ordered cmp t) <-> Tree.Avl.Ordered lt t
   := @Tree.Avl.order.reflection.
 
 Definition types_collection_all_delivers_tree_avl_validity_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered cmp lt ->
       forall (t : Tree.Avl A),
-        Assert (Tree.Avl.is_valid cmp t) <-> Tree.Avl.Measured t /\ Tree.Avl.Balanced t /\ Tree.Avl.Ordered lt t
+        Assert (Tree.Avl.test.valid cmp t) <-> Tree.Avl.Measured t /\ Tree.Avl.Balanced t /\ Tree.Avl.Ordered lt t
   := @Tree.Avl.validity.reflection.
 
 Definition types_collection_all_delivers_tree_avl_balancing_size
@@ -1555,8 +1555,8 @@ Definition types_collection_all_delivers_map_sorted_tree_insertion_validity
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
       Ordered cmp lt ->
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Map.Sorted.tree.insert cmp k v t)))
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Map.Sorted.tree.insert cmp k v t)))
   := @Map.Sorted.tree.insertion.validity.
 
 Definition types_collection_all_delivers_map_sorted_tree_removal_projection
@@ -1569,8 +1569,8 @@ Definition types_collection_all_delivers_map_sorted_tree_removal_validity
   : forall (K : Type) (V : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop),
       Ordered cmp lt ->
       forall (k : K) (t : Tree.Avl (Product K V)),
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-        Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Map.Sorted.tree.remove cmp k t)))
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+        Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Map.Sorted.tree.remove cmp k t)))
   := @Map.Sorted.tree.removal.validity.
 
 Definition types_collection_all_delivers_map_sorted_tree_insertion_membership
@@ -1809,8 +1809,8 @@ Definition types_collection_all_delivers_map_sorted_tree_mapping_projection
 Definition types_collection_all_delivers_map_sorted_tree_mapping_validity
   : forall (K : Type) (V : Type) (W : Type) (cmp : K -> K -> Comparison) (f : V -> W)
       (t : Tree.Avl (Product K V)),
-      Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first t)) ->
-      Assert (Tree.Avl.is_valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t)))
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first t)) ->
+      Assert (Tree.Avl.test.valid cmp (Tree.Avl.map Product.first (Tree.Avl.map (Product.map_second f) t)))
   := @Map.Sorted.tree.mapping.validity.
 
 Definition types_collection_all_delivers_map_sorted_mapping_search

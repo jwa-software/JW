@@ -63,19 +63,19 @@ Definition types_all_delivers_option_unwrapping_irrelevance
 
 Definition types_all_delivers_option_classification_some_specification
   : forall (A : Type) (o : Option A),
-      Option.is_some o = true <-> forsome (a : A), o = Some a
+      Option.test.some o = true <-> forsome (a : A), o = Some a
   := @Option.classification.some.specification.
 
 Definition types_all_delivers_option_classification_none_specification
-  : forall (A : Type) (o : Option A), Option.is_none o = true <-> o = None
+  : forall (A : Type) (o : Option A), Option.test.none o = true <-> o = None
   := @Option.classification.none.specification.
 
-Definition types_all_computes_option_is_some
-  : Option.is_some (Some true) = true /\ Option.is_some (@None Bool) = false
+Definition types_all_computes_option_test_some
+  : Option.test.some (Some true) = true /\ Option.test.some (@None Bool) = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_all_computes_option_is_none
-  : Option.is_none (Some true) = false /\ Option.is_none (@None Bool) = true
+Definition types_all_computes_option_test_none
+  : Option.test.none (Some true) = false /\ Option.test.none (@None Bool) = true
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition types_all_delivers_option_unwrap_or_of_a_value
@@ -152,12 +152,12 @@ Definition types_all_delivers_result_defaulting_fallback
 
 Definition types_all_delivers_result_classification_ok_specification
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.is_ok r = true <-> forsome (a : A), r = Result.Ok a
+      Result.test.ok r = true <-> forsome (a : A), r = Result.Ok a
   := @Result.classification.ok.specification.
 
 Definition types_all_delivers_result_classification_error_specification
   : forall (A : Type) (E : Type) (r : Result A E),
-      Result.is_error r = true <-> forsome (e : E), r = Result.Error e
+      Result.test.error r = true <-> forsome (e : E), r = Result.Error e
   := @Result.classification.error.specification.
 
 Definition types_all_delivers_result_conversion_option_retraction
@@ -221,12 +221,12 @@ Definition types_all_computes_result_unwrap_or
   : Result.unwrap_or false (@Result.Error Bool Nat0 Nat0.Zero) = false
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_is_ok
-  : Result.is_ok (@Result.Ok Bool Nat0 true) = true
+Definition types_all_computes_result_test_ok
+  : Result.test.ok (@Result.Ok Bool Nat0 true) = true
   := Identity.reflexivity _.
 
-Definition types_all_computes_result_is_error
-  : Result.is_error (@Result.Ok Bool Nat0 true) = false
+Definition types_all_computes_result_test_error
+  : Result.test.error (@Result.Ok Bool Nat0 true) = false
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_convert_into_option

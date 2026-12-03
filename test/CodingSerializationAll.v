@@ -11,8 +11,8 @@ Definition coding_serialization_all_delivers_json
   : Json
   := Json.Null.
 
-Definition coding_serialization_all_computes_json_is_null
-  : Json.is_null Json.Null = true
+Definition coding_serialization_all_computes_json_test_null
+  : Json.test.null Json.Null = true
   := Identity.reflexivity _.
 
 Definition coding_serialization_all_delivers_json_reading

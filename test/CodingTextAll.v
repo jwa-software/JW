@@ -127,40 +127,40 @@ Definition coding_text_all_computes_ascii_min
 
 Definition coding_text_all_delivers_ascii_digit_specification
   : forall (c : Ascii),
-      Ascii.is_digit c = true
+      Ascii.test.digit c = true
       <-> (Ascii.convert.from.byte 0x30%byte <= c /\ c <= Ascii.convert.from.byte 0x39%byte)%ac
   := Ascii.classification.digit.specification.
 
 Definition coding_text_all_delivers_ascii_upper_specification
   : forall (c : Ascii),
-      Ascii.is_upper c = true
+      Ascii.test.en.upper c = true
       <-> (Ascii.convert.from.byte 0x41%byte <= c /\ c <= Ascii.convert.from.byte 0x5a%byte)%ac
   := Ascii.classification.upper.specification.
 
 Definition coding_text_all_delivers_ascii_lower_specification
   : forall (c : Ascii),
-      Ascii.is_lower c = true
+      Ascii.test.en.lower c = true
       <-> (Ascii.convert.from.byte 0x61%byte <= c /\ c <= Ascii.convert.from.byte 0x7a%byte)%ac
   := Ascii.classification.lower.specification.
 
 Definition coding_text_all_delivers_ascii_letter_specification
   : forall (c : Ascii),
-      Ascii.is_letter c = true <-> Ascii.is_upper c = true \/ Ascii.is_lower c = true
+      Ascii.test.en.letter c = true <-> Ascii.test.en.upper c = true \/ Ascii.test.en.lower c = true
   := Ascii.classification.letter.specification.
 
 Definition coding_text_all_delivers_ascii_whitespace_specification
   : forall (c : Ascii),
-      Ascii.is_whitespace c = true
+      Ascii.test.whitespace c = true
       <-> c = Ascii.convert.from.byte 0x20%byte
           \/ (Ascii.convert.from.byte 0x09%byte <= c /\ c <= Ascii.convert.from.byte 0x0d%byte)%ac
   := Ascii.classification.whitespace.specification.
 
 Definition coding_text_all_delivers_ascii_exclusion
-  : forall (c : Ascii), Bool.and (Ascii.is_upper c) (Ascii.is_lower c) = false
+  : forall (c : Ascii), Bool.and (Ascii.test.en.upper c) (Ascii.test.en.lower c) = false
   := Ascii.classification.exclusion.
 
 Definition coding_text_all_delivers_ascii_uppercasing_invariance
-  : forall (c : Ascii), Ascii.is_lower c = false -> Ascii.to_upper c = c
+  : forall (c : Ascii), Ascii.test.en.lower c = false -> Ascii.to_upper c = c
   := Ascii.uppercasing.invariance.
 
 Definition coding_text_all_delivers_ascii_uppercasing_idempotence
@@ -172,11 +172,11 @@ Definition coding_text_all_delivers_ascii_uppercasing_absorption
   := Ascii.uppercasing.absorption.
 
 Definition coding_text_all_delivers_ascii_uppercasing_inversion
-  : forall (c : Ascii), Ascii.is_upper c = true -> Ascii.to_upper (Ascii.to_lower c) = c
+  : forall (c : Ascii), Ascii.test.en.upper c = true -> Ascii.to_upper (Ascii.to_lower c) = c
   := Ascii.uppercasing.inversion.lowercasing.
 
 Definition coding_text_all_delivers_ascii_lowercasing_invariance
-  : forall (c : Ascii), Ascii.is_upper c = false -> Ascii.to_lower c = c
+  : forall (c : Ascii), Ascii.test.en.upper c = false -> Ascii.to_lower c = c
   := Ascii.lowercasing.invariance.
 
 Definition coding_text_all_delivers_ascii_lowercasing_idempotence
@@ -188,20 +188,20 @@ Definition coding_text_all_delivers_ascii_lowercasing_absorption
   := Ascii.lowercasing.absorption.
 
 Definition coding_text_all_delivers_ascii_lowercasing_inversion
-  : forall (c : Ascii), Ascii.is_lower c = true -> Ascii.to_lower (Ascii.to_upper c) = c
+  : forall (c : Ascii), Ascii.test.en.lower c = true -> Ascii.to_lower (Ascii.to_upper c) = c
   := Ascii.lowercasing.inversion.uppercasing.
 
 Definition coding_text_all_computes_ascii_classes
-  : Ascii.is_digit "7"%ac = true
-    /\ Ascii.is_digit "a"%ac = false
-    /\ Ascii.is_whitespace " "%ac = true
-    /\ Ascii.is_whitespace (Ascii.convert.from.byte 0x0a%byte) = true
+  : Ascii.test.digit "7"%ac = true
+    /\ Ascii.test.digit "a"%ac = false
+    /\ Ascii.test.whitespace " "%ac = true
+    /\ Ascii.test.whitespace (Ascii.convert.from.byte 0x0a%byte) = true
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition coding_text_all_computes_ascii_latin1_letter
-  : Ascii.is_letter (Ascii.convert.from.byte 0xe9%byte) = false
+  : Ascii.test.en.letter (Ascii.convert.from.byte 0xe9%byte) = false
     /\ Ascii.to_upper (Ascii.convert.from.byte 0xe9%byte) = Ascii.convert.from.byte 0xe9%byte
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
@@ -718,44 +718,44 @@ Definition coding_text_all_computes_utf8_min
 
 Definition coding_text_all_delivers_utf8_digit_specification
   : forall (c : Utf8),
-      Utf8.is_digit c = true
+      Utf8.test.digit c = true
       <-> (Utf8.OneByte 0x30%byte I <= c /\ c <= Utf8.OneByte 0x39%byte I)%utf8c
   := Utf8.classification.digit.specification.
 
 Definition coding_text_all_delivers_utf8_upper_specification
   : forall (c : Utf8),
-      Utf8.is_upper c = true
+      Utf8.test.en.upper c = true
       <-> (Utf8.OneByte 0x41%byte I <= c /\ c <= Utf8.OneByte 0x5a%byte I)%utf8c
   := Utf8.classification.upper.specification.
 
 Definition coding_text_all_delivers_utf8_lower_specification
   : forall (c : Utf8),
-      Utf8.is_lower c = true
+      Utf8.test.en.lower c = true
       <-> (Utf8.OneByte 0x61%byte I <= c /\ c <= Utf8.OneByte 0x7a%byte I)%utf8c
   := Utf8.classification.lower.specification.
 
 Definition coding_text_all_delivers_utf8_letter_specification
   : forall (c : Utf8),
-      Utf8.is_letter c = true <-> Utf8.is_upper c = true \/ Utf8.is_lower c = true
+      Utf8.test.en.letter c = true <-> Utf8.test.en.upper c = true \/ Utf8.test.en.lower c = true
   := Utf8.classification.letter.specification.
 
 Definition coding_text_all_delivers_utf8_whitespace_specification
   : forall (c : Utf8),
-      Utf8.is_whitespace c = true
+      Utf8.test.whitespace c = true
       <-> c = Utf8.OneByte 0x20%byte I
         \/ (Utf8.OneByte 0x09%byte I <= c /\ c <= Utf8.OneByte 0x0d%byte I)%utf8c
   := Utf8.classification.whitespace.specification.
 
 Definition coding_text_all_delivers_utf8_exclusion
-  : forall (c : Utf8), Bool.and (Utf8.is_upper c) (Utf8.is_lower c) = false
+  : forall (c : Utf8), Bool.and (Utf8.test.en.upper c) (Utf8.test.en.lower c) = false
   := Utf8.classification.exclusion.
 
 Definition coding_text_all_delivers_utf8_ascii_classification_upper
-  : forall (a : Ascii), Utf8.is_upper (Utf8.convert.from.ascii a) = Ascii.is_upper a
+  : forall (a : Ascii), Utf8.test.en.upper (Utf8.convert.from.ascii a) = Ascii.test.en.upper a
   := Utf8.conversion.ascii.classification.upper.
 
 Definition coding_text_all_delivers_utf8_ascii_classification_lower
-  : forall (a : Ascii), Utf8.is_lower (Utf8.convert.from.ascii a) = Ascii.is_lower a
+  : forall (a : Ascii), Utf8.test.en.lower (Utf8.convert.from.ascii a) = Ascii.test.en.lower a
   := Utf8.conversion.ascii.classification.lower.
 
 Definition coding_text_all_delivers_utf8_ascii_uppercasing
@@ -767,7 +767,7 @@ Definition coding_text_all_delivers_utf8_ascii_lowercasing
   := Utf8.conversion.ascii.lowercasing.
 
 Definition coding_text_all_delivers_utf8_uppercasing_invariance
-  : forall (c : Utf8), Utf8.is_lower c = false -> Utf8.to_upper c = c
+  : forall (c : Utf8), Utf8.test.en.lower c = false -> Utf8.to_upper c = c
   := Utf8.uppercasing.invariance.
 
 Definition coding_text_all_delivers_utf8_uppercasing_idempotence
@@ -779,11 +779,11 @@ Definition coding_text_all_delivers_utf8_uppercasing_absorption
   := Utf8.uppercasing.absorption.
 
 Definition coding_text_all_delivers_utf8_uppercasing_inversion
-  : forall (c : Utf8), Utf8.is_upper c = true -> Utf8.to_upper (Utf8.to_lower c) = c
+  : forall (c : Utf8), Utf8.test.en.upper c = true -> Utf8.to_upper (Utf8.to_lower c) = c
   := Utf8.uppercasing.inversion.lowercasing.
 
 Definition coding_text_all_delivers_utf8_lowercasing_invariance
-  : forall (c : Utf8), Utf8.is_upper c = false -> Utf8.to_lower c = c
+  : forall (c : Utf8), Utf8.test.en.upper c = false -> Utf8.to_lower c = c
   := Utf8.lowercasing.invariance.
 
 Definition coding_text_all_delivers_utf8_lowercasing_idempotence
@@ -795,14 +795,14 @@ Definition coding_text_all_delivers_utf8_lowercasing_absorption
   := Utf8.lowercasing.absorption.
 
 Definition coding_text_all_delivers_utf8_lowercasing_inversion
-  : forall (c : Utf8), Utf8.is_lower c = true -> Utf8.to_lower (Utf8.to_upper c) = c
+  : forall (c : Utf8), Utf8.test.en.lower c = true -> Utf8.to_lower (Utf8.to_upper c) = c
   := Utf8.lowercasing.inversion.uppercasing.
 
 Definition coding_text_all_computes_utf8_classes
-  : Utf8.is_digit "7"%utf8c = true
-    /\ Utf8.is_digit "a"%utf8c = false
-    /\ Utf8.is_whitespace " "%utf8c = true
-    /\ Utf8.is_letter (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = false
+  : Utf8.test.digit "7"%utf8c = true
+    /\ Utf8.test.digit "a"%utf8c = false
+    /\ Utf8.test.whitespace " "%utf8c = true
+    /\ Utf8.test.en.letter (Utf8.TwoBytes 0xc3%byte 0xa9%byte I) = false
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).

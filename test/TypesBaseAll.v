@@ -169,72 +169,72 @@ Definition types_base_all_delivers_kleene3_conversion_unknown_specification
   := Kleene3.conversion.unknown.specification.
 
 Definition types_base_all_delivers_kleene3_test_truth_specification
-  : forall (v : Kleene3), Kleene3.is_true v = true <-> v = Kleene3.true
-  := Kleene3.test.truth.specification.
+  : forall (v : Kleene3), Kleene3.test.true v = true <-> v = Kleene3.true
+  := Kleene3.testing.truth.specification.
 
 Definition types_base_all_delivers_kleene3_test_falsity_specification
-  : forall (v : Kleene3), Kleene3.is_not_false v = false <-> v = Kleene3.false
-  := Kleene3.test.falsity.specification.
+  : forall (v : Kleene3), Kleene3.test.not.false v = false <-> v = Kleene3.false
+  := Kleene3.testing.falsity.specification.
 
 Definition types_base_all_delivers_kleene3_test_weakening
-  : forall (v : Kleene3), Kleene3.is_true v = true -> Kleene3.is_not_false v = true
-  := Kleene3.test.weakening.
+  : forall (v : Kleene3), Kleene3.test.true v = true -> Kleene3.test.not.false v = true
+  := Kleene3.testing.weakening.
 
 Definition types_base_all_delivers_kleene3_test_absorption
   : forall (v : Kleene3),
-      Bool.and (Kleene3.is_not_false v) (Kleene3.is_true v) = Kleene3.is_true v
-  := Kleene3.test.absorption.
+      Bool.and (Kleene3.test.not.false v) (Kleene3.test.true v) = Kleene3.test.true v
+  := Kleene3.testing.absorption.
 
 Definition types_base_all_delivers_kleene3_test_truth_conversion
-  : forall (b : Bool), Kleene3.is_true (Kleene3.convert.from.bool b) = b
-  := Kleene3.test.truth.conversion.
+  : forall (b : Bool), Kleene3.test.true (Kleene3.convert.from.bool b) = b
+  := Kleene3.testing.truth.conversion.
 
 Definition types_base_all_delivers_kleene3_test_falsity_conversion
-  : forall (b : Bool), Kleene3.is_not_false (Kleene3.convert.from.bool b) = b
-  := Kleene3.test.falsity.conversion.
+  : forall (b : Bool), Kleene3.test.not.false (Kleene3.convert.from.bool b) = b
+  := Kleene3.testing.falsity.conversion.
 
 Definition types_base_all_delivers_kleene3_test_truth_conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.is_true (v1 && v2)%k3 = Bool.and (Kleene3.is_true v1) (Kleene3.is_true v2)
-  := Kleene3.test.truth.conjunction.
+      Kleene3.test.true (v1 && v2)%k3 = Bool.and (Kleene3.test.true v1) (Kleene3.test.true v2)
+  := Kleene3.testing.truth.conjunction.
 
 Definition types_base_all_delivers_kleene3_test_truth_disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.is_true (v1 || v2)%k3 = Bool.or (Kleene3.is_true v1) (Kleene3.is_true v2)
-  := Kleene3.test.truth.disjunction.
+      Kleene3.test.true (v1 || v2)%k3 = Bool.or (Kleene3.test.true v1) (Kleene3.test.true v2)
+  := Kleene3.testing.truth.disjunction.
 
 Definition types_base_all_delivers_kleene3_test_falsity_conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.is_not_false (v1 && v2)%k3
-      = Bool.and (Kleene3.is_not_false v1) (Kleene3.is_not_false v2)
-  := Kleene3.test.falsity.conjunction.
+      Kleene3.test.not.false (v1 && v2)%k3
+      = Bool.and (Kleene3.test.not.false v1) (Kleene3.test.not.false v2)
+  := Kleene3.testing.falsity.conjunction.
 
 Definition types_base_all_delivers_kleene3_test_falsity_disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
-      Kleene3.is_not_false (v1 || v2)%k3
-      = Bool.or (Kleene3.is_not_false v1) (Kleene3.is_not_false v2)
-  := Kleene3.test.falsity.disjunction.
+      Kleene3.test.not.false (v1 || v2)%k3
+      = Bool.or (Kleene3.test.not.false v1) (Kleene3.test.not.false v2)
+  := Kleene3.testing.falsity.disjunction.
 
 Definition types_base_all_delivers_kleene3_test_truth_negation
   : forall (v : Kleene3),
-      Kleene3.is_true (! v)%k3 = Bool.negate (Kleene3.is_not_false v)
-  := Kleene3.test.truth.negation.
+      Kleene3.test.true (! v)%k3 = Bool.negate (Kleene3.test.not.false v)
+  := Kleene3.testing.truth.negation.
 
 Definition types_base_all_delivers_kleene3_test_falsity_negation
   : forall (v : Kleene3),
-      Kleene3.is_not_false (! v)%k3 = Bool.negate (Kleene3.is_true v)
-  := Kleene3.test.falsity.negation.
+      Kleene3.test.not.false (! v)%k3 = Bool.negate (Kleene3.test.true v)
+  := Kleene3.testing.falsity.negation.
 
 Definition types_base_all_computes_kleene3_convert_into_bool_unknown
   : Kleene3.convert.into.bool Kleene3.unknown = Option.None
   := Identity.reflexivity _.
 
-Definition types_base_all_computes_kleene3_is_true_unknown
-  : Kleene3.is_true Kleene3.unknown = false
+Definition types_base_all_computes_kleene3_test_true_unknown
+  : Kleene3.test.true Kleene3.unknown = false
   := Identity.reflexivity _.
 
-Definition types_base_all_computes_kleene3_is_not_false_unknown
-  : Kleene3.is_not_false Kleene3.unknown = true
+Definition types_base_all_computes_kleene3_test_not_false_unknown
+  : Kleene3.test.not.false Kleene3.unknown = true
   := Identity.reflexivity _.
 
 Definition types_base_all_delivers_unit

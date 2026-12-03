@@ -131,19 +131,19 @@ Definition coding_calendar_all_delivers_date
   := Date.introduction 2024 Month.February 29 I.
 
 Definition coding_calendar_all_computes_date_leap_1900
-  : Date.is_leap 1900 = false
+  : Date.test.leap 1900 = false
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_leap_2000
-  : Date.is_leap 2000 = true
+  : Date.test.leap 2000 = true
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_leap_2023
-  : Date.is_leap 2023 = false
+  : Date.test.leap 2023 = false
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_leap_2024
-  : Date.is_leap 2024 = true
+  : Date.test.leap 2024 = true
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_date_days_in_common_year
@@ -229,7 +229,7 @@ Definition coding_calendar_all_computes_date_compare
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_delivers_date_leap_periodicity
-  : forall (y : Nat.Fast), Date.is_leap (y + 400%nat_fast_decimal)%nat_fast = Date.is_leap y
+  : forall (y : Nat.Fast), Date.test.leap (y + 400%nat_fast_decimal)%nat_fast = Date.test.leap y
   := Date.leap.periodicity.
 
 Definition coding_calendar_all_delivers_date_month_length_boundedness
@@ -261,7 +261,7 @@ Definition coding_calendar_all_delivers_date_year_length_dichotomy
   := Date.year.length.dichotomy.
 
 Definition coding_calendar_all_delivers_date_year_length_specification
-  : forall (y : Nat.Fast), Date.days_in_year y = 366 <-> Date.is_leap y = true
+  : forall (y : Nat.Fast), Date.days_in_year y = 366 <-> Date.test.leap y = true
   := Date.year.length.specification.
 
 Definition coding_calendar_all_delivers_date_ordinal_decomposition
@@ -359,21 +359,21 @@ Definition coding_calendar_all_delivers_date_calendar_validity
   : forall (y : Nat.Fast) (days : Nat0.Fast),
       (days < Date.days_in_year y)%nat0_fast
       -> Assert
-          (Date.is_valid y (Date.month_after_days y days) (Date.day_of_month_after_days y days))
+          (Date.test.valid y (Date.month_after_days y days) (Date.day_of_month_after_days y days))
   := Date.calendar.validity.
 
 Definition coding_calendar_all_delivers_date_calendar_ordinal_validity
   : forall (y : Nat.Fast) (d : Nat.Fast),
       Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (Date.days_in_year y))
       -> Assert
-          (Date.is_valid y
+          (Date.test.valid y
               (Date.month_after_days y (Nat0.Fast.saturating_sub d 1))
               (Date.day_of_month_after_days y (Nat0.Fast.saturating_sub d 1)))
   := Date.calendar.ordinal.validity.
 
 Definition coding_calendar_all_delivers_date_calendar_inversion
   : forall (y : Nat.Fast) (m : Month) (d : Nat.Fast),
-      Assert (Date.is_valid y m d)
+      Assert (Date.test.valid y m d)
       -> Date.calendar_date_after_days y
           (Date.days_before_month y m + Nat0.Fast.saturating_sub d 1)%nat0_fast
         = (m, d)%prod
@@ -516,16 +516,16 @@ Definition coding_calendar_all_delivers_date_year_antecedence_section
   := Date.year.antecedence.section.
 
 Definition coding_calendar_all_delivers_date_month_validity_minimum
-  : forall (y : Nat.Fast) (m : Month), Assert (Date.is_valid y m 1)
+  : forall (y : Nat.Fast) (m : Month), Assert (Date.test.valid y m 1)
   := Date.month.validity.minimum.
 
 Definition coding_calendar_all_delivers_date_month_validity_maximum
-  : forall (y : Nat.Fast) (m : Month), Assert (Date.is_valid y m (Date.days_in_month y m))
+  : forall (y : Nat.Fast) (m : Month), Assert (Date.test.valid y m (Date.days_in_month y m))
   := Date.month.validity.maximum.
 
 Definition coding_calendar_all_delivers_date_month_validity_clamping
   : forall (y : Nat.Fast) (m : Month) (n : Nat.Fast),
-      Assert (Date.is_valid y m (Nat.Fast.min n (Date.days_in_month y m)))
+      Assert (Date.test.valid y m (Nat.Fast.min n (Date.days_in_month y m)))
   := Date.month.validity.clamping.
 
 Definition coding_calendar_all_delivers_date_month_totality
@@ -922,7 +922,7 @@ Definition coding_calendar_all_delivers_iso_week_date_year_length_specification
   : forall (y : Nat.Fast),
       IsoWeekDate.weeks_in_year y = 53%nat0_fast_decimal
       <-> (Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Thursday
-          \/ (Date.is_leap y = true
+          \/ (Date.test.leap y = true
               /\ Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Wednesday))
   := IsoWeekDate.year.length.specification.
 
@@ -1003,8 +1003,8 @@ Definition coding_calendar_all_computes_iso_week_date_weeks_in_year_2026
   : IsoWeekDate.weeks_in_year 2026 = 53%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition coding_calendar_all_computes_iso_week_date_is_valid_refusal_2024_53
-  : IsoWeekDate.is_valid 2024 53 = false
+Definition coding_calendar_all_computes_iso_week_date_test_valid_refusal_2024_53
+  : IsoWeekDate.test.valid 2024 53 = false
   := Identity.reflexivity _.
 
 Definition coding_calendar_all_computes_iso_week_date_convert_from_date_2024_12_30

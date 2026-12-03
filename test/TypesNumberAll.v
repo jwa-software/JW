@@ -77,11 +77,11 @@ Definition types_number_all_delivers_nat0_divisibility_reflection
   := Nat0.divisibility.reflection.
 
 Definition types_number_all_delivers_nat0_parity_even_reflection
-  : forall (n : Nat0), Nat0.is_even n = true <-> Nat0.Even n
+  : forall (n : Nat0), Nat0.test.even n = true <-> Nat0.Even n
   := Nat0.parity.even.reflection.
 
 Definition types_number_all_delivers_nat0_parity_odd_reflection
-  : forall (n : Nat0), Nat0.is_odd n = true <-> Nat0.Odd n
+  : forall (n : Nat0), Nat0.test.odd n = true <-> Nat0.Odd n
   := Nat0.parity.odd.reflection.
 
 Definition types_number_all_delivers_nat0_parity_exclusion
@@ -102,10 +102,10 @@ Definition types_number_all_computes_nat0_divides
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
 
 Definition types_number_all_computes_nat0_parity
-  : Nat0.is_even 6%n0 = true
-    /\ Nat0.is_even 7%n0 = false
-    /\ Nat0.is_odd 7%n0 = true
-    /\ Nat0.is_odd 0%n0 = false
+  : Nat0.test.even 6%n0 = true
+    /\ Nat0.test.even 7%n0 = false
+    /\ Nat0.test.odd 7%n0 = true
+    /\ Nat0.test.odd 0%n0 = false
   := conjoin (Identity.reflexivity _),
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
@@ -130,22 +130,22 @@ Definition types_number_all_delivers_nat0_trial_specification
   := Nat0.trial.specification.
 
 Definition types_number_all_delivers_nat0_primality_reflection
-  : forall (n : Nat0), Nat0.is_prime n = true <-> Nat0.Prime n
+  : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Prime n
   := Nat0.primality.reflection.
 
-Definition types_number_all_computes_nat0_is_prime
-  : Nat0.is_prime 0%n0 = false
-    /\ Nat0.is_prime 1%n0 = false
-    /\ Nat0.is_prime 2%n0 = true
-    /\ Nat0.is_prime 9%n0 = false
-    /\ Nat0.is_prime 13%n0 = true
+Definition types_number_all_computes_nat0_test_prime
+  : Nat0.test.prime 0%n0 = false
+    /\ Nat0.test.prime 1%n0 = false
+    /\ Nat0.test.prime 2%n0 = true
+    /\ Nat0.test.prime 9%n0 = false
+    /\ Nat0.test.prime 13%n0 = true
   := conjoin (Identity.reflexivity _),
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
        (conjoin (Identity.reflexivity _), (Identity.reflexivity _)))).
 
 Definition types_number_all_delivers_nat0_compositeness_reflection
-  : forall (n : Nat0), Nat0.is_composite n = true <-> Nat0.Composite n
+  : forall (n : Nat0), Nat0.test.composite n = true <-> Nat0.Composite n
   := Nat0.compositeness.reflection.
 
 Definition types_number_all_delivers_nat0_primality_dichotomy
@@ -163,11 +163,11 @@ Definition types_number_all_delivers_nat0_primality_coprimality
       Nat0.Prime p -> ~ (Nat0.Divides p n) -> Nat0.Coprime p n
   := Nat0.primality.coprimality.
 
-Definition types_number_all_computes_nat0_is_composite
-  : Nat0.is_composite 1%n0 = false
-    /\ Nat0.is_composite 2%n0 = false
-    /\ Nat0.is_composite 9%n0 = true
-    /\ Nat0.is_composite 13%n0 = false
+Definition types_number_all_computes_nat0_test_composite
+  : Nat0.test.composite 1%n0 = false
+    /\ Nat0.test.composite 2%n0 = false
+    /\ Nat0.test.composite 9%n0 = true
+    /\ Nat0.test.composite 13%n0 = false
   := conjoin (Identity.reflexivity _),
      (conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
@@ -232,7 +232,7 @@ Definition types_number_all_delivers_integer_parity_even_magnitude
   := Integer.parity.even.magnitude.
 
 Definition types_number_all_delivers_integer_parity_even_reflection
-  : forall (n : Integer), Integer.is_even n = true <-> Integer.Even n
+  : forall (n : Integer), Integer.test.even n = true <-> Integer.Even n
   := Integer.parity.even.reflection.
 
 Definition types_number_all_delivers_integer_parity_odd_magnitude
@@ -240,7 +240,7 @@ Definition types_number_all_delivers_integer_parity_odd_magnitude
   := Integer.parity.odd.magnitude.
 
 Definition types_number_all_delivers_integer_parity_odd_reflection
-  : forall (n : Integer), Integer.is_odd n = true <-> Integer.Odd n
+  : forall (n : Integer), Integer.test.odd n = true <-> Integer.Odd n
   := Integer.parity.odd.reflection.
 
 Definition types_number_all_delivers_integer_parity_exclusion
@@ -253,8 +253,8 @@ Definition types_number_all_delivers_integer_coprimality_reflection
 
 Definition types_number_all_computes_integer_deciders
   : Integer.divides (-3)%z 12%z = true
-    /\ Integer.is_odd (-7)%z = true
-    /\ Integer.is_even (-7)%z = false
+    /\ Integer.test.odd (-7)%z = true
+    /\ Integer.test.even (-7)%z = false
     /\ Integer.coprime (-8)%z 15%z = true
   := conjoin (Identity.reflexivity _),
      (conjoin (Identity.reflexivity _),
