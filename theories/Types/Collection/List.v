@@ -7,6 +7,8 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
+From JW Require Import Relation.Induction.
+From JW Require Import Relation.WF.
 From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Import Tactic.SIMPL.
 From JW Require Import Types.Base.Bool.
@@ -20,6 +22,7 @@ From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterator.
 From JW Require Import Types.Typeclass.Monad.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
@@ -673,6 +676,12 @@ Definition option := fun {A : Type} (o : Option A) .
   | None   => []
   | Some a => a :: []
   end.
+
+(* The elements in the order [Iterator.next] yields them from [s]. *)
+(* List.convert.from.iterator *)
+(* [forall {S : Type} {A : Type} {I : Iterator S A}, S -> List A] *)
+Definition iterator := fun {S : Type} {A : Type} {I : Iterator S A} (s : S) .
+  WF.recursion (W := Iterator.wf) (Iterator.fold.step [] (fun (a : A) (l : List A) . a :: l)) s.
 
 End from. (* List.convert.from *)
 
@@ -2632,7 +2641,7 @@ Qed.
 
 End partitioning. (* List.partitioning *)
 
-(* The last law stated about a pair; nothing below spells one. *)
+(* The last law that spells a pair bare; a pair below takes the delimiter [%prod]. *)
 Local Close Scope jw_product_scope.
 
 Module indexing. (* List.indexing *)
@@ -5177,6 +5186,259 @@ Proof.
 Qed.
 
 End option. (* List.conversion.option *)
+
+Module iterator. (* List.conversion.iterator *)
+
+(* List.conversion.iterator.exhaustion *)
+Theorem exhaustion
+  : forall {S : Type} {A : Type} {I : Iterator S A} (s : S),
+      Iterator.next s = None -> convert.from.iterator s = [].
+Proof.
+  intros S A I s e.
+  simpl convert.from.iterator in |- *.
+  leibniz (Iterator.unfolding [] (fun (a : &A) (l : List &A) . a :: l) &s), &e in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* List.conversion.iterator.recurrence *)
+Theorem recurrence
+  : forall {S : Type} {A : Type} {I : Iterator S A} (s : S) (a : A) (s' : S),
+      Iterator.next s = Some (a, s')%prod ->
+      convert.from.iterator s = a :: convert.from.iterator s'.
+Proof.
+  intros S A I s a s' e.
+  simpl convert.from.iterator in |- *.
+  leibniz (Iterator.unfolding [] (fun (a : &A) (l : List &A) . a :: l) &s), &e in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* List.conversion.iterator.folding *)
+Theorem folding
+  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S),
+      Iterator.fold f z s = fold.left f z (convert.from.iterator s).
+Proof.
+  intros S A I B f z s.
+  lemma step
+    : Induction.Step
+        (fun (x' : &S) (x : &S) . forsome (a : &A), Iterator.next x = Some (a, x')%prod)
+        (fun (x : &S) .
+          forall (y : &B), Iterator.fold &f y x = fold.left &f y (convert.from.iterator x)).
+  {
+    simpl Induction.Step in |- *.
+    intros x recurse y.
+    match (Iterator.next &x) with | | p end |- e.
+    - leibniz (Iterator.folding.exhaustion &f &y &x &e),
+              (conversion.iterator.exhaustion &x &e) in |- *.
+      simpl in |- *.
+      quod idem est.
+    - match &p with | a x' end.
+      leibniz (Iterator.folding.recurrence &f &y &x &a &x' &e),
+              (conversion.iterator.recurrence &x &a &x' &e) in |- *.
+      simpl in |- *.
+      ipso (&recurse &x' (Exists.introduction &a (refl (Some (&a, &x')%prod))) (&f &y &a)).
+  }
+  ipso (WF.recursion (W := Iterator.wf) &step &s &z).
+Qed.
+
+Module fuel. (* List.conversion.iterator.fuel *)
+
+(* List.conversion.iterator.fuel.sufficiency *)
+Theorem sufficiency
+  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+      (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
+      length (convert.from.iterator s) < fuel ->
+      Iterator.fold.with'.fuel fuel f z s = (Iterator.fold f z s, None)%prod.
+Proof.
+  intros S A I B fuel f z s h.
+  mutatis mutandis in &h.
+  lemma step
+    : forall (x : &S) (a : &A) (x' : &S),
+        Iterator.next x = Some (a, x')%prod ->
+        Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
+        = (Nat.One + Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))%n0.
+  {
+    intros x a x' e.
+    leibniz (conversion.iterator.recurrence &x &a &x' &e) in |- *.
+    leibniz <- (Nat0.incrementation.specification
+                  (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))) in |- *.
+    ipso (Nat0.Fast.conversion.incrementation (length (convert.from.iterator &x'))).
+  }
+  lemma doubling
+    : forall (b : Nat.Fast),
+        Nat0.Positive (Nat.Fast.convert.into.nat (Nat.Fast.AppendZero b))
+        = (Nat.Fast.convert.into.nat b + Nat.Fast.convert.into.nat b)%n0.
+  {
+    intros b.
+    let proof c
+      : Nat.Fast.convert.into.nat (Nat.Fast.AppendZero &b)
+        = Nat.append.bit Bool.false (Nat.Fast.convert.into.nat &b)
+      := Nat.Fast.conversion.appending Bool.false &b.
+    leibniz &c in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma succession
+    : forall (b : Nat.Fast),
+        Nat0.Positive (Nat.Fast.convert.into.nat (Nat.Fast.AppendOne b))
+        = (Nat.One + (Nat.Fast.convert.into.nat b + Nat.Fast.convert.into.nat b))%n0.
+  {
+    intros b.
+    let proof c
+      : Nat.Fast.convert.into.nat (Nat.Fast.AppendOne &b)
+        = Nat.append.bit Bool.true (Nat.Fast.convert.into.nat &b)
+      := Nat.Fast.conversion.appending Bool.true &b.
+    leibniz &c in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma consumption
+    : forall (n : Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
+        Iterator.fold.with'.fuel n &f y x = (y', Some x')%prod ->
+        (Nat.Fast.convert.into.nat n
+          + Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x')))%n0
+        = Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x)).
+  {
+    intros n.
+    match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
+    - intros y x y' x' e.
+      simpl in &e.
+      match (Iterator.next &x) with | | p end |- en.
+      + congru Product.second, &e |- e'.
+        simpl in &e'.
+        ex &e' quodlibet.
+      + match &p with | a x1 end.
+        congru Product.second, &e |- e'.
+        simpl in &e'.
+        let proof same := Option.some.injectivity &e'.
+        leibniz <- &same in |- *.
+        leibniz (&step &x &a &x1 &en) in |- *.
+        simpl in |- *.
+        quod idem est.
+    - intros y x y' x' e.
+      simpl in &e.
+      match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
+      match &o with | | x1 end.
+      + congru Product.second, &e |- e'.
+        simpl in &e'.
+        ex &e' quodlibet.
+      + let proof h1 := &IH &y &x &y1 &x1 &e1.
+        let proof h2 := &IH &y1 &x1 &y' &x' &e.
+        leibniz (&doubling &b),
+                (Nat0.addition.associativity
+                  (Nat.Fast.convert.into.nat &b)
+                  (Nat.Fast.convert.into.nat &b)
+                  (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))),
+                &h2, &h1 in |- *.
+        quod idem est.
+    - intros y x y' x' e.
+      simpl in &e.
+      match (Iterator.next &x) with | | p end |- en.
+      + congru Product.second, &e |- e'.
+        simpl in &e'.
+        ex &e' quodlibet.
+      + match &p with | a x0 end.
+        match (Iterator.fold.with'.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
+        match &o with | | x1 end.
+        * congru Product.second, &e |- e'.
+          simpl in &e'.
+          ex &e' quodlibet.
+        * let proof h1 := &IH (&f &y &a) &x0 &y1 &x1 &e1.
+          let proof h2 := &IH &y1 &x1 &y' &x' &e.
+          leibniz (&succession &b), (&step &x &a &x0 &en),
+                  (Nat0.addition.associativity
+                    Nat.One
+                    (Nat.Fast.convert.into.nat &b + Nat.Fast.convert.into.nat &b)%n0
+                    (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))),
+                  (Nat0.addition.associativity
+                    (Nat.Fast.convert.into.nat &b)
+                    (Nat.Fast.convert.into.nat &b)
+                    (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x')))),
+                  &h2, &h1 in |- *.
+          quod idem est.
+  }
+  lemma main
+    : forall (n : Nat.Fast) (y : &B) (x : &S),
+        (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator x))
+          < Nat.Fast.convert.into.nat n)%n0 ->
+        Iterator.fold.with'.fuel n &f y x = (Iterator.fold &f y x, None)%prod.
+  {
+    intros n.
+    match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
+    - intros y x hx.
+      simpl in |- *.
+      match (Iterator.next &x) with | | p end |- en.
+      + leibniz (Iterator.folding.exhaustion &f &y &x &en) in |- *.
+        quod idem est.
+      + match &p with | a x1 end.
+        leibniz (&step &x &a &x1 &en) in &hx.
+        let proof below
+          := Nat0.addition.order.strict.cancellation
+                Nat.One
+                (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                0%n0
+                &hx.
+        simpl ( _ < _ )%n0 in &below.
+        match &below with | k e end.
+        match (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1))) with | | q end;
+          simpl in &e; ex &e quodlibet.
+    - intros y x hx.
+      simpl in |- *.
+      leibniz (&doubling &b) in &hx.
+      match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
+      let proof r := Iterator.folding.fuel.resumption &b &f &y &x.
+      leibniz &e1 in &r.
+      match &o with | | x1 end.
+      + leibniz &r in |- *.
+        quod idem est.
+      + let proof c := &consumption &b &y &x &y1 &x1 &e1.
+        leibniz <- &c in &hx.
+        let proof below
+          := Nat0.addition.order.strict.cancellation
+                (Nat.Fast.convert.into.nat &b)
+                (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                (Nat.Fast.convert.into.nat &b)
+                &hx.
+        leibniz &r in |- *.
+        ipso (&IH &y1 &x1 &below).
+    - intros y x hx.
+      simpl in |- *.
+      match (Iterator.next &x) with | | p end |- en.
+      + leibniz (Iterator.folding.exhaustion &f &y &x &en) in |- *.
+        quod idem est.
+      + match &p with | a x0 end.
+        leibniz (&succession &b), (&step &x &a &x0 &en) in &hx.
+        let proof hx0
+          := Nat0.addition.order.strict.cancellation
+                Nat.One
+                (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x0)))
+                (Nat.Fast.convert.into.nat &b + Nat.Fast.convert.into.nat &b)%n0
+                &hx.
+        leibniz (Iterator.folding.recurrence &f &y &x &a &x0 &en) in |- *.
+        match (Iterator.fold.with'.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
+        let proof r := Iterator.folding.fuel.resumption &b &f (&f &y &a) &x0.
+        leibniz &e1 in &r.
+        match &o with | | x1 end.
+        * leibniz &r in |- *.
+          quod idem est.
+        * let proof c := &consumption &b (&f &y &a) &x0 &y1 &x1 &e1.
+          leibniz <- &c in &hx0.
+          let proof below
+            := Nat0.addition.order.strict.cancellation
+                  (Nat.Fast.convert.into.nat &b)
+                  (Nat0.Fast.convert.into.nat0 (length (convert.from.iterator &x1)))
+                  (Nat.Fast.convert.into.nat &b)
+                  &hx0.
+          leibniz &r in |- *.
+          ipso (&IH &y1 &x1 &below).
+  }
+  ipso (&main &fuel &z &s &h).
+Qed.
+
+End fuel. (* List.conversion.iterator.fuel *)
+
+End iterator. (* List.conversion.iterator *)
 
 End conversion. (* List.conversion *)
 
