@@ -243,6 +243,28 @@ Definition coding_text_all_delivers_ascii_string_length_additivity
       Ascii.String.length (s ++ t)%a = (Ascii.String.length s + Ascii.String.length t)%n0
   := Ascii.String.length.additivity.over.concatenation.
 
+Definition coding_text_all_delivers_ascii_string_contains
+  : forall (c : Ascii) (s : Ascii.String),
+      Ascii.String.Contains c s = List.Contains c (Ascii.String.convert.into.list s)
+  := fun (c : Ascii) (s : Ascii.String) .
+      Identity.reflexivity (List.Contains c (Ascii.String.convert.into.list s)).
+
+Definition coding_text_all_delivers_ascii_string_sized
+  : forall (s : Ascii.String), Sized.cardinality s = Ascii.String.length s
+  := fun (s : Ascii.String) . Identity.reflexivity (Ascii.String.length s).
+
+Definition coding_text_all_delivers_ascii_string_container
+  : forall (c : Ascii) (s : Ascii.String), Container.Contains c s = Ascii.String.Contains c s
+  := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (Ascii.String.Contains c s).
+
+Theorem coding_text_all_delivers_ascii_string_membership_notation
+  : ("abc"%a contains_member "b"%ac)%container.
+Proof.
+  simpl Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl "b"%ac), _)).
+Qed.
+
 Definition coding_text_all_delivers_ascii_string_casing_en_upper_length
   : forall (s : Ascii.String), Ascii.String.length (Ascii.String.case.en.upper s) = Ascii.String.length s
   := Ascii.String.casing.en.upper.preservation.length.
@@ -525,6 +547,28 @@ Definition coding_text_all_delivers_utf8_string_length_additivity
   : forall (s : Utf8.String) (t : Utf8.String),
       Utf8.String.length (s ++ t)%utf8 = (Utf8.String.length s + Utf8.String.length t)%n0
   := Utf8.String.length.additivity.over.concatenation.
+
+Definition coding_text_all_delivers_utf8_string_contains
+  : forall (c : Utf8) (s : Utf8.String),
+      Utf8.String.Contains c s = List.Contains c (Utf8.String.convert.into.list s)
+  := fun (c : Utf8) (s : Utf8.String) .
+      Identity.reflexivity (List.Contains c (Utf8.String.convert.into.list s)).
+
+Definition coding_text_all_delivers_utf8_string_sized
+  : forall (s : Utf8.String), Sized.cardinality s = Utf8.String.length s
+  := fun (s : Utf8.String) . Identity.reflexivity (Utf8.String.length s).
+
+Definition coding_text_all_delivers_utf8_string_container
+  : forall (c : Utf8) (s : Utf8.String), Container.Contains c s = Utf8.String.Contains c s
+  := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (Utf8.String.Contains c s).
+
+Theorem coding_text_all_delivers_utf8_string_membership_notation
+  : ("abc"%utf8 contains_member "b"%utf8c)%container.
+Proof.
+  simpl Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl "b"%utf8c), _)).
+Qed.
 
 Definition coding_text_all_reads_utf8_string_literal
   : Utf8.String.convert.into.list "ab"%utf8 = ("a"%utf8c :: "b"%utf8c :: [])%list

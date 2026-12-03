@@ -24,7 +24,9 @@ From JW Require Export Types.Former.Assert.
 From JW Require Export Types.Former.Option.
 From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Number.Nat0.
+From JW Require Export Types.Typeclass.Container.
 From JW Require Export Types.Typeclass.Ordered.
+From JW Require Export Types.Typeclass.Sized.
 
 From JW Require Export Coding.Text.Ascii.
 From JW Require Export Coding.Text.Utf8.

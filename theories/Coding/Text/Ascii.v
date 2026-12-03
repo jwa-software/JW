@@ -15,7 +15,9 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
+From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -813,6 +815,11 @@ Notation "s ++ t" := (concat s t) (only parsing)
 (* [String -> Nat0] *)
 Definition length := fun (s : String) . List.length (convert.into.list s).
 
+(* [c] is a character of [s]. *)
+(* String.Contains *)
+(* [Ascii -> String -> Prop] *)
+Definition Contains := fun (c : Ascii) (s : String) . List.Contains c (convert.into.list s).
+
 Module case. (* String.case *)
 
 Module en. (* String.case.en *)
@@ -1350,3 +1357,11 @@ Instance Ascii_String_concat_monoid
   {| Monoid.semigroup :=
       {| Semi.Group.associativity := Ascii.String.concatenation.associativity |}
    ; Monoid.identity := Ascii.String.concatenation.identity |}.
+
+Instance Ascii_String_sized
+  : Sized Ascii.String :=
+  {| Sized.cardinality := Ascii.String.length |}.
+
+Instance Ascii_String_container
+  : Container Ascii.String Ascii :=
+  {| Container.Contains := Ascii.String.Contains |}.

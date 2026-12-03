@@ -168,7 +168,7 @@ Definition absorption_of_numbers
 
 - **The problem.** `Menge.Sorted` keeps its elements in a tree, so it is finite and asks of a value whether it is a member. The even numbers, or the numbers a rule reaches, fit in no tree: such a set is known only by the proposition its members satisfy.
 - **The type.** `Menge.Predicate A`, in `Types/Collection/Menge.v` beside `Menge.Sorted`, is `A -> Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `fun (n : Nat0) . n = 0%n0` is the set that holds `0`.
-  - `Menge.Predicate.Member a s`: `a` is in `s`, which is `s a`.
+  - `Menge.Predicate.Contains a s`: `a` is in `s`, which is `s a`.
   - `Menge.Predicate.Included s t`: every member of `s` is in `t`.
   - `Menge.Predicate.intersection s t` and `Menge.Predicate.union s t`: the elements in both, and in either.
 - **Laws.** `Menge.Predicate.intersection.membership` and `Menge.Predicate.union.membership` state what the two operations hold. `Menge.Predicate.intersection.infimum`, `Menge.Predicate.union.supremum`, `Menge.Predicate.inclusion.reflexivity` and `Menge.Predicate.inclusion.transitivity` make the lattice.
@@ -218,7 +218,7 @@ Definition rule
   := fun (s : Menge.Predicate Nat0) .
       Menge.Predicate.union
         (fun (n : Nat0) . n = 0%n0)
-        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0).
+        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0).
 ```
 
 1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.
