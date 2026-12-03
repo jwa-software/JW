@@ -21,6 +21,7 @@ From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -1747,6 +1748,30 @@ Proof.
 Qed.
 
 End equality. (* Map.Sorted.equality *)
+
+(* A map walks as the list of its pairs in the order of their keys. *)
+Instance Map_Sorted_iterable
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
+      Iterable (Sorted cmp V) (Product K V) :=
+  fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) .
+    ({| Iterable.State := List (Product K V)
+      ; Iterable.seed := fun (m : Sorted cmp V) . convert.into.list m
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List (Product K V)) . List.pop l
+           ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Map.Sorted.iteration *)
+
+(* Map.Sorted.iteration.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V),
+      List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
+Proof.
+  intros K cmp V m.
+  ipso (List.conversion.iterator.identity (convert.into.list &m)).
+Qed.
+
+End iteration. (* Map.Sorted.iteration *)
 
 (* A map tells its values apart when its pairs do. *)
 Instance Sorted_comparable
@@ -3905,6 +3930,8 @@ Abbreviation Sorted := Sorted.T.
 End Map. (* Map *)
 
 Existing Instance Map.Sorted.Sorted_comparable.
+
+Existing Instance Map.Sorted.Map_Sorted_iterable.
 
 Instance Map_Sorted_sized
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sized (Map.Sorted cmp V) :=

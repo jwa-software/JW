@@ -257,6 +257,15 @@ Definition coding_text_all_delivers_ascii_string_container
   : forall (c : Ascii) (s : Ascii.String), Container.Contains c s = Ascii.String.Contains c s
   := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (Ascii.String.Contains c s).
 
+Definition coding_text_all_computes_ascii_string_iterable
+  : List.convert.from.iterator (Iterable.seed "ab"%a) = ("a"%ac :: "b"%ac :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_text_all_delivers_ascii_string_iteration_specification
+  : forall (s : Ascii.String),
+      List.convert.from.iterator (Iterable.seed s) = Ascii.String.convert.into.list s
+  := Ascii.String.iteration.specification.
+
 Theorem coding_text_all_delivers_ascii_string_membership_notation
   : ("abc"%a contains_member "b"%ac)%container.
 Proof.
@@ -561,6 +570,15 @@ Definition coding_text_all_delivers_utf8_string_sized
 Definition coding_text_all_delivers_utf8_string_container
   : forall (c : Utf8) (s : Utf8.String), Container.Contains c s = Utf8.String.Contains c s
   := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (Utf8.String.Contains c s).
+
+Definition coding_text_all_computes_utf8_string_iterable
+  : List.convert.from.iterator (Iterable.seed "ab"%utf8) = ("a"%utf8c :: "b"%utf8c :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_text_all_delivers_utf8_string_iteration_specification
+  : forall (s : Utf8.String),
+      List.convert.from.iterator (Iterable.seed s) = Utf8.String.convert.into.list s
+  := Utf8.String.iteration.specification.
 
 Theorem coding_text_all_delivers_utf8_string_membership_notation
   : ("abc"%utf8 contains_member "b"%utf8c)%container.

@@ -16,6 +16,7 @@ From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -1320,6 +1321,26 @@ Instance Ascii_String_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
+(* A string walks as the list of its characters, the first character first. *)
+Instance Ascii_String_iterable
+  : Iterable String Ascii :=
+  {| Iterable.State := List Ascii
+   ; Iterable.seed := fun (s : String) . convert.into.list s
+   ; Iterable.iterator :=
+       {| Iterator.next := fun (l : List Ascii) . List.pop l ; Iterator.wf := List.wf |} |}.
+
+Module iteration. (* String.iteration *)
+
+(* String.iteration.specification *)
+Theorem specification
+  : forall (s : String), List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+Proof.
+  intros s.
+  ipso (List.conversion.iterator.identity (convert.into.list &s)).
+Qed.
+
+End iteration. (* String.iteration *)
+
 End String. (* Ascii.String *)
 
 Abbreviation String := String.T.
@@ -1352,6 +1373,8 @@ String Notation Ascii.String.T Ascii.String.convert.from.literal.bytes Ascii.Str
 Bind Scope jw_ascii_string_scope with Ascii.String.T.
 
 Existing Instance Ascii.String.Ascii_String_ordered.
+
+Existing Instance Ascii.String.Ascii_String_iterable.
 
 Instance Ascii_String_concat_monoid
   : Monoid Ascii.String.concat Ascii.String.empty :=

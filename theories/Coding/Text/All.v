@@ -25,6 +25,7 @@ From JW Require Export Types.Former.Option.
 From JW Require Export Types.Literal.Literal.
 From JW Require Export Types.Number.Nat0.
 From JW Require Export Types.Typeclass.Container.
+From JW Require Export Types.Typeclass.Iterable.
 From JW Require Export Types.Typeclass.Ordered.
 From JW Require Export Types.Typeclass.Sized.
 

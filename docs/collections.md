@@ -20,10 +20,13 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Menge.Predicate A` | A set of elements of type `A` given by the proposition its members satisfy, which may be infinite | `fun (n : Nat0) . n = 0` |
 | `Map.Sorted cmp V` | A map from keys to values of type `V`, the keys in the order `cmp` decides, held in an AVL tree of pairs with the proof of its rules | `Map.Sorted.insert 1 true (Map.Sorted.empty Nat0.compare)` |
 | `Bag.Sorted cmp` | A bag, or multiset: each element some number of times, held as a `Map.Sorted cmp Nat0.Fast` of counts | `Bag.Sorted.convert.from.list Nat0.compare (1 :: 2 :: 1 :: [])` |
+| `Interval cmp` | The values between two ends, each closed, open or unbounded, in the order `cmp` decides | `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) (Interval.Bound.Open 5)` |
+| `Range step steps cmp` | The values from one end up to the other, the upper end left out, one in every `stride` steps of `step` | `Range.introduction step steps Nat0.Fast.compare 2 8 3` |
+| `Range.Inclusive step steps cmp` | The same with the upper end included | `Range.Inclusive.introduction step steps Nat0.Fast.compare 2 8 3` |
 
 `Tree.Bst` is a module beside them and not a type of its own: it holds the rule that makes a `Tree.Binary` a search tree, and the operations that follow that rule. `Map.Sorted.Annotated` is one too: it reads a `Map.Sorted` whose values lie in a semiring.
 
-`From JW Require Import Types.Collection.All` brings the eleven types, `Tree.Bst`, `Map.Sorted.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Ordered`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Sorted.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semi.Ring` and `Semi.Ring.Homomorphism`, come with `Types.All`, and so does the class `Lattice` of the sets and the bags, from `Relation.Lattice`. The examples on this page take their elements in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open. Every count, length, size, position, height and rank is a binary `Nat0.Fast` (a `Nat.Fast` where it cannot be zero), written here in decimal digits; the laws are stated on these numbers and proved by `mutatis mutandis`, which moves a statement into `Nat0` (see [Tactics](tactic.md)).
+`From JW Require Import Types.Collection.All` brings the fourteen types, `Tree.Bst`, `Map.Sorted.Annotated`, the interfaces, and what their operations and laws name: the types `Nat0`, `Nat`, `Bool`, `Option`, `Product` and `Comparison`, the class `Ordered`, `Support`, whose `Support.iverson` the laws of `List.summation` and `Map.Sorted.Annotated` name, and `Assert`, which reads a `Bool` as a proposition. The classes of `Algebra` those laws take, such as `Semi.Ring` and `Semi.Ring.Homomorphism`, come with `Types.All`, and so does the class `Lattice` of the sets and the bags, from `Relation.Lattice`. The examples on this page take their elements in `Nat0` and are written with `jw_list_scope` and `jw_nat0_scope` open. Every count, length, size, position, height and rank is a binary `Nat0.Fast` (a `Nat.Fast` where it cannot be zero), written here in decimal digits; the laws are stated on these numbers and proved by `mutatis mutandis`, which moves a statement into `Nat0` (see [Tactics](tactic.md)).
 
 ---
 
@@ -238,6 +241,32 @@ A bag, or multiset, holds each element some number of times, as a set holds it o
 
 ---
 
+## Interval
+
+`Interval cmp` holds the values between an `inferior` and a `superior` end, in the order `cmp` decides. Each end is an `Interval.Bound A`: `Interval.Bound.Closed a` holds `a`, `Interval.Bound.Open a` stops short of `a`, and `Interval.Bound.Unbounded` has no value. Below, `i` is `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) (Interval.Bound.Open 5)`, the values from `2` up to `5`, `5` left out.
+
+- **The order is in the type.** No end holds `cmp`, so `Interval Nat0.compare` is one type and every interval of it is read by the same order. `Interval.inferior i` is `Interval.Bound.Closed 2`, and `Interval.superior i` is `Interval.Bound.Open 5`.
+- **Membership is a test and a proposition.** `Interval.test.member 2 i` is `true` and `Interval.test.member 5 i` is `false`. `Interval.Contains x i` states that both ends admit `x`, `Interval.Bound.Inferior cmp (inferior i) x /\ Interval.Bound.Superior cmp (superior i) x`, and `Interval.membership.reflection` states `Assert (test.member x i) <-> Contains x i`.
+- **Each end is read alone.** `Interval.Bound.test.inferior cmp b x` and `Interval.Bound.test.superior cmp b x` test one end, and `Interval.Bound.inferiority.reflection` and `Interval.Bound.superiority.reflection` state them as `Inferior` and `Superior`. For an `Ordered cmp lt`, `Interval.Bound.inferiority.closed.specification` states `Inferior cmp (Closed a) x <-> Closure.Reflexive lt a x`, `Interval.Bound.inferiority.open.specification` states `Inferior cmp (Open a) x <-> lt a x`, and `Interval.Bound.inferiority.unbounded.universality` states that `Unbounded` admits every `x`; the `superiority` laws state the same of the superior end.
+- **An interval is not walked.** It knows no step from one value to the next, so it has `Interval_container` alone; `Range`, below, is the interval that walks.
+- **Induction:** `Interval.induction` and `Interval.Bound.induction` are the eliminators that `match ... per` takes.
+
+---
+
+## Range and Range.Inclusive
+
+`Range step steps cmp` holds the values from `inferior` up to `superior`, `superior` left out, one in every `stride` steps. Its three arguments fix how its values are walked and read: `step : A -> A` gives the value after another, `steps a b : Nat0.Fast` counts the `step`s from `a` to `b`, and `cmp` is the order that membership reads. `Range.Inclusive step steps cmp` is the same with `superior` included. Below, the values are `Nat0.Fast` numbers, `step` is `Nat0.Fast.increment`, `steps a b` is `Nat0.Fast.sub.saturating b a`, `cmp` is `Nat0.Fast.compare`, and `r` is `Range.introduction step steps cmp 2 8 3`.
+
+- **The fields:** `Range.inferior r` is `2`, `Range.superior r` is `8`, and `Range.stride r` is `3`, a `Nat.Fast` and so never zero.
+- **The walk is an iterator.** Its state holds the value to give next, the `step`s left and the stride. `Range.next step` gives the value and goes a stride on, by `Range.advance step n a`, which applies `step` `n` times as the `n`-th power of `step` under composition, built on the bits of `n` by `Power.nat0.fast`. `Range.iterator step` is the walk as an `Iterator`, and `Range.wf` its well-foundedness: each step spends at least one of the `step`s left, so the walk ends after `steps inferior superior` steps whatever `step` does.
+- **`convert.into.list` is the walk.** `Range.convert.into.list r` is `2 :: 5 :: []`, and the inclusive range with the same fields gives `2 :: 5 :: 8 :: []`, its walk taking one step more.
+- **Membership.** `Range.Contains x r` states that `x` is `inferior` advanced by a multiple of `stride` below `steps inferior superior`: some `j` with `j * stride < steps inferior superior` and `x = advance step (j * stride) inferior`. `Range.Inclusive.Contains` takes `<=` in place of `<`. `Range.conversion.list.membership` states `List.Contains x (convert.into.list r) <-> Contains x r`, and `Range.conversion.iterator.membership` the same of any state of the walk. `Range.test.member x r` compares `x` with each value by `cmp`: `Range.test.member 5 r` is `true` and `Range.test.member 8 r` is `false`, where the inclusive range answers `true`. `Range.membership.reflection` states `Assert (test.member x r) <-> Contains x r` for a `cmp` that answers `Comparison.Equal` exactly on equal values.
+- **`step` and `steps` need not agree.** `Contains` is stated through `advance` and `steps` as they are, so the laws hold for any pair; a `steps` that miscounts gives a range whose `Contains` reads the same miscount.
+- **Instances:** `Range_container` and `Range_Inclusive_container`, which read `Contains`, and `Range_iterable` and `Range_Inclusive_iterable`, below.
+- **Induction:** `Range.induction` and `Range.Inclusive.induction` are the eliminators that `match ... per` takes.
+
+---
+
 ## Stack, Queue and Queue.DE
 
 `Coding/Structure/` holds, beside `Tuple` and `Array`, the structures that a program takes its elements from at an end. Each has `convert.into.list`, and its laws state each operation against `List`. `From JW Require Import Coding.Structure.All` brings them.
@@ -258,6 +287,7 @@ A bag, or multiset, holds each element some number of times, as a set holds it o
 |:---|:---|
 | `Sized C` | `Sized.cardinality : C -> Nat0.Fast`, the number of elements |
 | `Container C A` | `Container.Contains : A -> C -> Prop`, with `A` the type of the elements |
+| `Iterable C A` | `Iterable.seed : C -> Iterable.State`, the start of an `Iterator` over the elements; see [Iterator and Iterable](#iterator-and-iterable) |
 
 Every collection type states its membership as a proposition `<Type>.Contains a c`, the element first, and its `Container` instance reads it. Each type below has both instances, named after the type with its dots as underscores, such as `Tree_Avl_sized` and `Tree_Avl_container`, except `Menge.Predicate A`, which may be infinite and has `Container` alone:
 
@@ -284,6 +314,19 @@ Every collection type states its membership as a proposition `<Type>.Contains a 
 - **`Sized` derives emptiness.** `Sized.test.empty` and `Sized.test.not.empty` answer a `Bool` for every `x : C` of a `Sized C`, and `Sized.emptiness.reflection` states `Assert (test.empty x) <-> cardinality x = Nat0.Fast.Zero`.
 - **`Sized` and `Container` state no law.** A count alone, or a relation alone, constrains nothing; a law that relates one of them to another operation is the container's own, as `List.length.additivity.over.concatenation` is.
 - **One membership notation serves every container.** In `jw_container_scope`, under the key `%container`, `c contains_member a` and `a belongs_to c` are `Container.Contains a c`, and `c does_not_contain_member a` and `a does_not_belong_to c` its negation: `(t contains_member 2)%container` holds of the tree `t` above, `(s contains_member 2)%container` of the set `s` of `Menge.Sorted`, and `("abc"%a contains_member "b"%ac)%container` of a string.
+
+---
+
+## Iterator and Iterable
+
+- **The problem.** A loop over the elements of a collection is written once for each collection: a fold over a list, another over a tree, another over a set. A function written once for all of them needs one name for taking the next element. Rocq accepts a recursion only when it ends, so that name has to come with a proof that the elements run out.
+- **`Iterator S A`** is a state of `S` that yields elements of `A` one at a time. `Iterator.next : S -> Option (A * S)` gives the next element and the state after it, or `None` when nothing is left, and `Iterator.wf` is the proof that `next` cannot step forever: the relation of a state to the one before it is well founded (`WF`). `Iterator.fold f z s` folds the elements from the left, the accumulator first, by `WF.recursion` along `Iterator.wf`; `Iterator.folding.exhaustion` and `Iterator.folding.recurrence` unfold it by one step. `Iterator.fold.with'.fuel bound f z s` makes at most `bound` calls of `next` and answers the state where it stopped, and `Iterator.folding.fuel.resumption` states that the fold resumed from there is the whole fold.
+- **An iterator lists its elements.** `List.convert.from.iterator s` is the elements in the order `next` gives them. `List.conversion.iterator.exhaustion` and `List.conversion.iterator.recurrence` unfold it, `List.conversion.iterator.folding` states `Iterator.fold f z s = List.fold.left f z (List.convert.from.iterator s)`, and `List.conversion.iterator.fuel.sufficiency` states that fuel above the number of elements finishes the fold.
+- **`Iterable C A`** gives a collection the starting state of an iterator: `Iterable.State` is the type of the states, `Iterable.seed : C -> State` the state a collection starts from, and `Iterable.iterator` the iterator, an instance in turn. `Iterator.fold Nat0.add 0 (Iterable.seed c)` adds the elements of any iterable `c`.
+- **A collection walks through its list.** Each `Iterable` instance seeds the iterator with the type's `convert.into.list`, a `Tree.Avl` through `Tree.Avl.convert.into.tree`, and walks the list by `List.pop`; a list is its own seed. `List.iterator` is that walk, `List.wf` its well-foundedness, each `pop` leaving a shorter list, and `List.conversion.iterator.identity` states `List.convert.from.iterator (I := List.iterator) l = l`. Each type states its walk in an `iteration.specification` law: `Menge.Sorted.iteration.specification` is `List.convert.from.iterator (Iterable.seed s) = Menge.Sorted.convert.into.list s`. A range walks itself, by `Range.iterator`, with no list between.
+- **Instances:** `List_iterable`, `List_Plus_iterable`, `List_Fixed_iterable`, `List_Fixed_Plus_iterable`, `Tree_Binary_iterable`, `Tree_Avl_iterable`, `Tree_Heap_iterable`, `Menge_Sorted_iterable`, `Map_Sorted_iterable`, whose elements are the pairs `K * V` in the order of the keys, `Bag_Sorted_iterable`, each element as often as it occurs, `Queue_iterable`, `Queue_DE_iterable`, `Ascii_String_iterable`, `Utf8_String_iterable`, `Range_iterable` and `Range_Inclusive_iterable`. `Stack`, `Array` and `Queue.Priority` have those of `List`, `List.Fixed` and `Tree.Heap` as they stand. `Menge.Predicate` and `Interval` have none, since neither can list its elements, and `List.Heterogeneous` has none, its places having different types.
+- **An iterator is not an instance.** `List.iterator` and `Range.iterator` are definitions: an instance of `Iterator (List A) A` would make every state that is a list walk so. A walk is named with `(I := List.iterator)`, or reached through an `Iterable` instance.
+- **What it does not say.** The order of a walk is the type's own: `Iterable` states no law, and each `iteration.specification` ties the walk to `convert.into.list`.
 
 ---
 

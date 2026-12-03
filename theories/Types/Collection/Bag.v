@@ -16,6 +16,7 @@ From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -979,6 +980,28 @@ End into. (* Bag.Sorted.conversion.into *)
 
 End conversion. (* Bag.Sorted.conversion *)
 
+(* A bag walks as the list of its elements, each as many times as it occurs. *)
+Instance Bag_Sorted_iterable
+  : forall {K : Type} {cmp : K -> K -> Comparison}, Iterable (Sorted cmp) K :=
+  fun (K : Type) (cmp : K -> K -> Comparison) .
+    ({| Iterable.State := List K
+      ; Iterable.seed := fun (x : Sorted cmp) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List K) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Bag.Sorted.iteration *)
+
+(* Bag.Sorted.iteration.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp),
+      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+Proof.
+  intros K cmp x.
+  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+Qed.
+
+End iteration. (* Bag.Sorted.iteration *)
+
 End Sorted. (* Bag.Sorted *)
 
 Abbreviation Sorted := Sorted.T.
@@ -989,6 +1012,8 @@ End Bag. (* Bag *)
  * of a bag and a map of counts those of a map.
  *)
 #[export] Typeclasses Opaque Bag.Sorted.T.
+
+Existing Instance Bag.Sorted.Bag_Sorted_iterable.
 
 (* The count is [Bag.Sorted.size], every element counted as often as it occurs. *)
 Instance Bag_Sorted_sized
