@@ -218,7 +218,7 @@ Proof.
         lemma d : ~ (Nat0.Positive &p' = Nat0.Positive &q').
         {
           intro e.
-          ipso (&ne (congru (fun (m : Nat0) . Nat0.inc m), &e)).
+          ipso (&ne (congru (fun (m : Nat0) . Nat0.increment m), &e)).
         }
         ipso (&IH &x' (Nat0.Positive &p') (Nat0.Positive &q') &b &d).
 Qed.

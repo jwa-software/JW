@@ -78,15 +78,15 @@ Notation "m * n" := (mul m n) (only parsing)
 
 Local Open Scope jw_nat0_scope.
 
-(* inc *)
+(* increment *)
 (* [Nat0 -> Nat0] *)
-Definition inc := fun (n : Nat0) .
+Definition increment := fun (n : Nat0) .
   match n with
   | 0   => + Nat.One
-  | + p => + (Nat.inc p)
+  | + p => + (Nat.increment p)
   end.
 
-Notation "++ n" := (inc n) (only parsing)
+Notation "++ n" := (increment n) (only parsing)
   : jw_nat0_scope.
 
 (* power *)
@@ -484,7 +484,7 @@ Proof.
   intros n.
   match n with | | p end; simpl in |- *.
   - quod idem est.
-  - simpl Nat.inc in |- *.
+  - simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -494,13 +494,13 @@ Proof.
   intros m n e.
   match &m with | | p end; match &n with | | q end; simpl in &e.
   - quod idem est.
-  - simpl Nat.inc in &e.
+  - simpl Nat.increment in &e.
     let proof e' := positive.injectivity &e.
     ex &e' quodlibet.
-  - simpl Nat.inc in &e.
+  - simpl Nat.increment in &e.
     let proof e' := positive.injectivity &e.
     ex &e' quodlibet.
-  - simpl Nat.inc in &e.
+  - simpl Nat.increment in &e.
     let proof e' := Nat.successor.injectivity (positive.injectivity &e).
     leibniz &e' in |- *.
     quod idem est.
@@ -517,7 +517,7 @@ Proof.
   match &n with | | p end; simpl in |- *.
   - quod idem est.
   - leibniz (Nat.addition.commutativity &p Nat.One) in |- *.
-    simpl Nat.inc in |- *.
+    simpl Nat.increment in |- *.
     simpl in |- *.
     quod idem est.
 Qed.
@@ -531,7 +531,7 @@ Proof.
   - exists Nat.One.
     simpl in |- *.
     quod idem est.
-  - exists (Nat.inc &p).
+  - exists (Nat.increment &p).
     simpl in |- *.
     quod idem est.
 Qed.
@@ -1745,6 +1745,35 @@ Proof.
                 .cancellation k' m' n') in |- *.
       quod idem est.
 Qed.
+
+Module zero. (* subtraction.saturating.zero *)
+
+(* subtraction.saturating.zero.specification *)
+Theorem specification
+  : forall (m : Nat0) (n : Nat0), saturating_sub m n = 0 <-> m <= n.
+Proof.
+  intros m n.
+  divide et impera.
+  - intro z.
+    match (compare &m &n) with | | | end |- c.
+    + modus aequans (comparison.strict.specification &m &n), &c |- l.
+      ipso (disjoin _, &l).
+    + modus aequans (comparison.equality.specification &m &n), &c |- e.
+      ipso (disjoin &e, _).
+    + let proof t := comparison.antisymmetry &n &m.
+      leibniz &c in &t.
+      simpl in &t.
+      modus aequans (comparison.strict.specification &n &m), &t |- l.
+      let proof s := @subtraction.saturating.specification &m &n (disjoin _, &l).
+      leibniz &z in &s.
+      match (addition.identity &n) with | _ r end.
+      leibniz &r in &s.
+      ex (order.strict.distinction &l &s) quodlibet.
+  - intro h.
+    ipso (subtraction.saturating.truncation &h).
+Qed.
+
+End zero. (* subtraction.saturating.zero *)
 
 End saturating. (* subtraction.saturating *)
 
@@ -4555,15 +4584,15 @@ Notation "m * n" := (mul m n) (only parsing)
 
 Local Open Scope jw_nat0_fast_scope.
 
-(* Fast.inc *)
+(* Fast.increment *)
 (* [Fast -> Fast] *)
-Definition inc := fun (n : Fast) .
+Definition increment := fun (n : Fast) .
   match n with
   | 0   => + Nat.Fast.Unity
   | + p => + (Nat.Fast.increment p)
   end.
 
-Notation "++ n" := (inc n) (only parsing)
+Notation "++ n" := (increment n) (only parsing)
   : jw_nat0_fast_scope.
 
 (* [n + 1] as a [Nat.Fast], which it always is. *)
@@ -5140,7 +5169,7 @@ Module conversion. (* Fast.conversion *)
 (* Fast.conversion.successor *)
 Theorem successor
   : forall (n : Fast),
-      convert.into.nat0 (++ n) = Nat0.inc (convert.into.nat0 n).
+      convert.into.nat0 (++ n) = Nat0.increment (convert.into.nat0 n).
 Proof.
   intro n.
   match n with | | p end.
@@ -5150,7 +5179,7 @@ Proof.
   -
     simpl in |- *.
     leibniz (Nat.Fast.conversion.successor &p) in |- *.
-    simpl Nat.inc in |- *.
+    simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -5492,7 +5521,7 @@ Theorem appending
   : forall (bit : Bool) (n : Fast),
       convert.into.nat0 (append_bit bit n)
       = match bit with
-        | true  => Nat0.inc (convert.into.nat0 n + convert.into.nat0 n)%n0
+        | true  => Nat0.increment (convert.into.nat0 n + convert.into.nat0 n)%n0
         | false => (convert.into.nat0 n + convert.into.nat0 n)%n0
         end.
 Proof.
@@ -5510,7 +5539,7 @@ Proof.
     match bit with | | end.
     +
       simpl in |- *.
-      simpl Nat.inc in |- *.
+      simpl Nat.increment in |- *.
       quod idem est.
     +
       simpl in |- *.
@@ -5833,7 +5862,7 @@ Proof.
     simpl Product.first, Product.second in |- *.
     let proof a
       : convert.into.nat0 (append_bit true &q)
-        = Nat0.inc (convert.into.nat0 &q + convert.into.nat0 &q)%n0
+        = Nat0.increment (convert.into.nat0 &q + convert.into.nat0 &q)%n0
       := conversion.appending true &q.
     leibniz &a in |- *.
     divide et impera.
@@ -8138,7 +8167,7 @@ Module right. (* Fast.shift.right *)
 (* Fast.shift.right.successor *)
 Theorem successor
   : forall (n : Fast) (i : Nat0),
-      shift_right n (Nat0.inc i) = shift_right (halve n) i.
+      shift_right n (Nat0.increment i) = shift_right (halve n) i.
 Proof.
   intros n i.
   match i with | | k end.
@@ -8211,7 +8240,7 @@ Qed.
 (* Fast.bit.successor *)
 Theorem successor
   : forall (bit : Bool) (n : Fast) (i : Nat0),
-      test_bit (append_bit bit n) (Nat0.inc i) = test_bit n i.
+      test_bit (append_bit bit n) (Nat0.increment i) = test_bit n i.
 Proof.
   intros bit n i.
   simpl test_bit in |- *.

@@ -6,7 +6,7 @@ open JW
 
 (* The extracted numbers are unary, so OCaml integers go in and come out
    through these conversions. *)
-let rec nat0 k = if k = 0 then Nat0.Zero else Nat0.inc (nat0 (k - 1))
+let rec nat0 k = if k = 0 then Nat0.Zero else Nat0.increment (nat0 (k - 1))
 
 let rec int_of_nat = function
   | Nat.One -> 1

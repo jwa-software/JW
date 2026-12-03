@@ -3599,7 +3599,7 @@ Proof.
                 in |- *.
               leibniz &q in &gr.
               match &gr with | u | u end.
-              ** ipso (disjoin _, (congru Nat0.inc, &u)).
+              ** ipso (disjoin _, (congru Nat0.increment, &u)).
               ** ipso (disjoin &u, _).
     + simpl node in |- *.
       simpl in |- *.
@@ -3688,7 +3688,7 @@ Proof.
             in |- *.
           leibniz &q in &gr.
           match &gr with | u | u end.
-          ++ ipso (disjoin _, (congru Nat0.inc, &u)).
+          ++ ipso (disjoin _, (congru Nat0.increment, &u)).
           ++ ipso (disjoin &u, _).
       * match &g with | k | k end.
         -- leibniz &k, &q in &e1.

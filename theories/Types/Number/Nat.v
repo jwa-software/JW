@@ -76,11 +76,11 @@ Notation "m * n" := (mul m n) (only parsing)
   : jw_nat_scope.
 
 
-(* inc *)
+(* increment *)
 (* [Nat -> Nat] *)
-Definition inc := fun (n : Nat) . S n.
+Definition increment := fun (n : Nat) . S n.
 
-Notation "++ n" := (inc n) (only parsing)
+Notation "++ n" := (increment n) (only parsing)
   : jw_nat_scope.
 
 (* LessThan *)
