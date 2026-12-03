@@ -74,7 +74,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - **Zero divides zero alone**: `Nat0.divides 0 0` is `true`, `Nat0.divides 0 7` is `false`.
 - **A positive divisor divides when it leaves no remainder**: `Nat0.divisibility.remainder` states `Divides (+ d) n <-> n %. d = 0`.
 - **No number is both even and odd**: `parity.exclusion` states `~ (Even n /\ Odd n)`, beside `parity.totality`, `Even n \/ Odd n`.
-- **`Integer` asks `Nat0` about the magnitudes**, since neither divisibility nor parity sees the sign: `Integer.divisibility.magnitude` states `Divides d n <-> Nat0.Divides (| d |) (| n |)`, and `Integer.parity.even.magnitude` and `Integer.parity.odd.magnitude` state the same for `Even` and `Odd`; `Integer.Coprime a b` is `Nat0.gcd (| a |) (| b |) = 1`.
+- **`Integer` asks `Nat0` about the magnitudes**, since neither divisibility nor parity sees the sign: `Integer.divisibility.magnitude` states `Divides d n <-> Nat0.Divides (abs d) (abs n)`, and `Integer.parity.even.magnitude` and `Integer.parity.odd.magnitude` state the same for `Even` and `Odd`; `Integer.Coprime a b` is `Nat0.gcd (abs a) (abs b) = 1`.
 
 ---
 
