@@ -500,11 +500,8 @@ End inversion. (* difference.nat.right.inversion *)
 
 End right. (* difference.nat.right *)
 
-(* "Well-definedness" keeps its underscore: it is one fixed technical term,
- * not a modifier in front of a noun.
- *)
-(* difference.nat.well_definedness *)
-Lemma well_definedness
+(* difference.nat.invariance *)
+Lemma invariance
   : forall {p : Nat} {q : Nat} {r : Nat} {s : Nat},
       (p + s)%n = (r + q)%n -> sub.nat p q = sub.nat r s.
 Proof.
@@ -760,6 +757,13 @@ Qed.
 
 End inversion. (* difference.nat0.left.inversion *)
 
+(* difference.nat0.left.negation *)
+Theorem negation : forall (b : Nat0), sub.nat0 Nat0.Zero b = negate (convert.from.nat0 b).
+Proof.
+  intro b.
+  match &b with | | q end; simpl in |- *; quod idem est.
+Qed.
+
 End left. (* difference.nat0.left *)
 
 Module right. (* difference.nat0.right *)
@@ -781,10 +785,17 @@ Qed.
 
 End inversion. (* difference.nat0.right.inversion *)
 
+(* difference.nat0.right.identity *)
+Theorem identity : forall (a : Nat0), sub.nat0 a Nat0.Zero = convert.from.nat0 a.
+Proof.
+  intro a.
+  match &a with | | p end; simpl in |- *; quod idem est.
+Qed.
+
 End right. (* difference.nat0.right *)
 
 (* difference.nat0.specification *)
-Lemma specification
+Theorem specification
   : forall (a : Nat0) (b : Nat0),
       (ramp (sub.nat0 a b) + b)%n0
       = (ramp (negate (sub.nat0 a b)) + a)%n0.
@@ -801,8 +812,8 @@ Proof.
     ipso (difference.nat.specification p q).
 Qed.
 
-(* difference.nat0.well_definedness *)
-Lemma well_definedness
+(* difference.nat0.invariance *)
+Theorem invariance
   : forall {a : Nat0} {b : Nat0} {c : Nat0} {d : Nat0},
       (a + d)%n0 = (c + b)%n0 ->
       sub.nat0 a b = sub.nat0 c d.
@@ -853,7 +864,7 @@ Proof.
     + simpl in h.
       let proof e := Nat0.positive.injectivity h.
       simpl in |- *.
-      ipso (difference.nat.well_definedness e).
+      ipso (difference.nat.invariance e).
 Qed.
 
 (* difference.nat0.negation *)
@@ -903,7 +914,7 @@ Proof.
               (a + c)%n0) in |- *.
     quod idem est.
   }
-  ipso (@difference.nat0.well_definedness
+  ipso (@difference.nat0.invariance
           (ramp (sub.nat0 a b) + ramp (sub.nat0 c d))%n0
           (ramp (negate (sub.nat0 a b))
             + ramp (negate (sub.nat0 c d)))%n0
@@ -1204,7 +1215,86 @@ Proof.
   quod idem est.
 Qed.
 
+(* Adding [negate x] to both sides takes [x] away again. *)
+(* addition.order.strict.cancellation *)
+Theorem cancellation : forall (x : Integer) (y : Integer) (z : Integer), x + y < x + z -> y < z.
+Proof.
+  intros x y z h.
+  let proof s := addition.order.strict.monotonicity (negate &x) (&x + &y) (&x + &z) &h.
+  leibniz
+    <- (addition.associativity (negate &x) &x &y),
+    <- (addition.associativity (negate &x) &x &z),
+    (addition.left.inverse &x),
+    (addition.left.identity &y),
+    (addition.left.identity &z)
+    in &s.
+  ipso &s.
+Qed.
+
 End strict. (* addition.order.strict *)
+
+(* addition.order.monotonicity *)
+Theorem monotonicity : forall (x : Integer) (y : Integer) (z : Integer), y <= z -> x + y <= x + z.
+Proof.
+  intros x y z h.
+  match &h with | e | smaller end.
+  - leibniz &e in |- *.
+    ipso (disjoin (refl (&x + &z)), _).
+  - ipso (disjoin _, (addition.order.strict.monotonicity &x &y &z &smaller)).
+Qed.
+
+Module mixed. (* addition.order.mixed *)
+
+(* [a + b] is [a + d] less a gap, and [a + d] is [c + d] less another, so the
+ * two gaps added are the gap of [a + b] below [c + d].
+ *)
+(* addition.order.mixed.monotonicity *)
+Theorem monotonicity
+  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
+      a <= c -> b < d -> a + b < c + d.
+Proof.
+  intros a b c d h k.
+  let proof first := addition.order.strict.monotonicity &a &b &d &k.
+  match &h with | e | smaller end.
+  - leibniz <- &e in |- *.
+    ipso &first.
+  - simpl ( _ < _ ) in &smaller, &first |- *.
+    match &smaller with | p ep end.
+    match &first with | q eq end.
+    exists (&q + &p)%n.
+    lemma facto : (&a + &b) + ((+ &q) + (+ &p)) = &c + &d.
+    {
+      leibniz
+        <- (addition.associativity (&a + &b) (+ &q) (+ &p)),
+        &eq,
+        (addition.associativity &a &d (+ &p)),
+        (addition.commutativity &d (+ &p)),
+        <- (addition.associativity &a (+ &p) &d),
+        &ep
+        in |- *.
+      quod idem est.
+    }
+    ipso facto.
+Qed.
+
+End mixed. (* addition.order.mixed *)
+
+(* Equal right summands leave the left ones' order; a smaller right one makes
+ * the sum smaller by [addition.order.mixed.monotonicity].
+ *)
+(* addition.order.accumulation *)
+Theorem accumulation
+  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
+      a <= c -> b <= d -> a + b <= c + d.
+Proof.
+  intros a b c d h k.
+  match &k with | e | smaller end.
+  - leibniz &e in |- *.
+    let proof s := addition.order.monotonicity &d &a &c &h.
+    leibniz (addition.commutativity &d &a), (addition.commutativity &d &c) in &s.
+    ipso &s.
+  - ipso (disjoin _, (addition.order.mixed.monotonicity &a &b &c &d &h &smaller)).
+Qed.
 
 End order. (* addition.order *)
 
@@ -1251,6 +1341,321 @@ Qed.
 End right. (* subtraction.right *)
 
 End subtraction. (* subtraction *)
+
+Module order. (* order *)
+
+Module strict. (* order.strict *)
+
+(* order.strict.irreflexivity *)
+Theorem irreflexivity : forall (n : Integer), ~ (n < n).
+Proof.
+  intros n.
+  simpl (~ _) in |- *.
+  intro h.
+  simpl ( _ < _ ) in h.
+  match h with | k e end.
+  let proof e' := trans e, (symm (addition.right.identity n)).
+  let proof f := addition.left.cancellation e'.
+  ex f quodlibet.
+Qed.
+
+(* order.strict.transitivity *)
+Theorem transitivity
+  : forall {l : Integer} {m : Integer} {n : Integer},
+      l < m -> m < n -> l < n.
+Proof.
+  intros l m n h1 h2.
+  simpl ( _ < _ ) in h1, h2.
+  match h1 with | k1 e1 end.
+  match h2 with | k2 e2 end.
+  simpl ( _ < _ ) in |- *.
+  exists (k1 + k2)%n.
+  lemma facto : &l + ((+ &k1) + (+ &k2)) = &n.
+  {
+    leibniz <- (addition.associativity l (+ k1) (+ k2)) in |- *.
+    leibniz e1 in |- *.
+    ipso e2.
+  }
+  ipso facto.
+Qed.
+
+End strict. (* order.strict *)
+
+Module sign. (* order.sign *)
+
+(* [- p] plus [+ p] is 0. *)
+(* order.sign.negativity *)
+Theorem negativity : forall (p : Nat), - p < 0.
+Proof.
+  intro p.
+  simpl ( _ < _ ) in |- *.
+  exists &p.
+  ipso (addition.left.inverse (+ &p)).
+Qed.
+
+(* order.sign.positivity *)
+Theorem positivity : forall (p : Nat), 0 < + p.
+Proof.
+  intro p.
+  simpl ( _ < _ ) in |- *.
+  exists &p.
+  simpl add in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+End sign. (* order.sign *)
+
+Module negation. (* order.negation *)
+
+Module strict. (* order.negation.strict *)
+
+(* Adding [negate x + negate y] to both sides of [x < y] leaves
+ * [negate y < negate x].
+ *)
+(* order.negation.strict.reversal *)
+Theorem reversal : forall (x : Integer) (y : Integer), x < y <-> negate y < negate x.
+Proof.
+  intros x y.
+  lemma forward : forall (a : Integer) (b : Integer), a < b -> negate b < negate a.
+  {
+    intros a b h.
+    let proof s := addition.order.strict.monotonicity (negate &a + negate &b) &a &b &h.
+    leibniz
+      (addition.associativity (negate &a) (negate &b) &a),
+      (addition.associativity (negate &a) (negate &b) &b),
+      (addition.commutativity (negate &b) &a),
+      <- (addition.associativity (negate &a) &a (negate &b)),
+      (addition.left.inverse &a),
+      (addition.left.inverse &b),
+      (addition.left.identity (negate &b)),
+      (addition.right.identity (negate &a))
+      in &s.
+    ipso &s.
+  }
+  divide et impera.
+  - ipso (&forward &x &y).
+  - intro h.
+    let proof s := &forward (negate &y) (negate &x) &h.
+    leibniz (negation.involution &x), (negation.involution &y) in &s.
+    ipso &s.
+Qed.
+
+End strict. (* order.negation.strict *)
+
+(* Equal sides stay equal, and a strict order reverses by
+ * [order.negation.strict.reversal].
+ *)
+(* order.negation.reversal *)
+Theorem reversal : forall (x : Integer) (y : Integer), x <= y -> negate y <= negate x.
+Proof.
+  intros x y h.
+  match &h with | e | smaller end.
+  - leibniz &e in |- *.
+    ipso (disjoin (refl (negate &y)), _).
+  - ipso (disjoin _, (modus aequans (order.negation.strict.reversal &x &y), &smaller)).
+Qed.
+
+End negation. (* order.negation *)
+
+Module subtraction. (* order.subtraction *)
+
+Module left. (* order.subtraction.left *)
+
+(* order.subtraction.left.monotonicity *)
+Theorem monotonicity : forall (x : Integer) (y : Integer) (z : Integer), y < z -> y - x < z - x.
+Proof.
+  intros x y z h.
+  leibniz (subtraction.specification &y &x), (subtraction.specification &z &x) in |- *.
+  leibniz (addition.commutativity &y (negate &x)), (addition.commutativity &z (negate &x)) in |- *.
+  ipso (addition.order.strict.monotonicity (negate &x) &y &z &h).
+Qed.
+
+End left. (* order.subtraction.left *)
+
+Module right. (* order.subtraction.right *)
+
+(* order.subtraction.right.antitonicity *)
+Theorem antitonicity : forall (x : Integer) (y : Integer) (z : Integer), y < z -> x - z < x - y.
+Proof.
+  intros x y z h.
+  leibniz (subtraction.specification &x &z), (subtraction.specification &x &y) in |- *.
+  ipso (addition.order.strict.monotonicity &x (negate &z) (negate &y)
+          (modus aequans (order.negation.strict.reversal &y &z), &h)).
+Qed.
+
+End right. (* order.subtraction.right *)
+
+(* order.subtraction.positivity *)
+Theorem positivity : forall (x : Integer) (y : Integer), x < y <-> 0 < y - x.
+Proof.
+  intros x y.
+  leibniz (subtraction.specification &y &x) in |- *.
+  divide et impera.
+  - intro h.
+    let proof s := addition.order.strict.monotonicity (negate &x) &x &y &h.
+    leibniz (addition.left.inverse &x), (addition.commutativity (negate &x) &y) in &s.
+    ipso &s.
+  - intro h.
+    let proof s := addition.order.strict.monotonicity &x 0 (&y + negate &x) &h.
+    leibniz
+      (addition.right.identity &x),
+      (addition.commutativity &y (negate &x)),
+      <- (addition.associativity &x (negate &x) &y),
+      (addition.right.inverse &x),
+      (addition.left.identity &y)
+      in &s.
+    ipso &s.
+Qed.
+
+End subtraction. (* order.subtraction *)
+
+Module incrementation. (* order.incrementation *)
+
+(* order.incrementation.extensivity *)
+Theorem extensivity : forall (x : Integer), x < x + (+ Nat.One).
+Proof.
+  intro x.
+  simpl ( _ < _ ) in |- *.
+  exists Nat.One.
+  quod idem est.
+Qed.
+
+(* A difference [k] is [1] or the successor of another, [j]; [1] gives
+ * [x + 1 = y], the successor gives [(x + 1) + j = y].
+ *)
+(* order.incrementation.specification *)
+Theorem specification : forall (x : Integer) (y : Integer), x < y <-> x + (+ Nat.One) <= y.
+Proof.
+  intros x y.
+  divide et impera.
+  - intro h.
+    simpl ( _ < _ ) in &h.
+    match &h with | k e end.
+    match &k with | One | Successor j end.
+    + ipso (disjoin &e, _).
+    + lemma facto : (&x + (+ Nat.One)) + (+ &j) = &y.
+      {
+        leibniz (addition.associativity &x (+ Nat.One) (+ &j)) in |- *.
+        ipso &e.
+      }
+      lemma later : &x + (+ Nat.One) < &y.
+      {
+        simpl ( _ < _ ) in |- *.
+        exists &j.
+        ipso facto.
+      }
+      ipso (disjoin _, &later).
+  - intro h.
+    match &h with | e | later end.
+    + leibniz <- &e in |- *.
+      ipso (order.incrementation.extensivity &x).
+    + ipso (order.strict.transitivity (order.incrementation.extensivity &x) &later).
+Qed.
+
+(* order.incrementation.adjacency *)
+Theorem adjacency : forall (x : Integer) (y : Integer), ~ (x < y /\ y < x + (+ Nat.One)).
+Proof.
+  intros x y.
+  simpl (~ _) in |- *.
+  intro h.
+  match &h with | above below end.
+  match (modus aequans (order.incrementation.specification &x &y), &above) with | e | later end.
+  - leibniz <- &e in &below.
+    ipso (order.strict.irreflexivity (&x + (+ Nat.One)) &below).
+  - ipso (order.strict.irreflexivity &y (order.strict.transitivity &below &later)).
+Qed.
+
+End incrementation. (* order.incrementation *)
+
+Module decrementation. (* order.decrementation *)
+
+(* order.decrementation.extensivity *)
+Theorem extensivity : forall (x : Integer), x - (+ Nat.One) < x.
+Proof.
+  intro x.
+  simpl ( _ < _ ) in |- *.
+  exists Nat.One.
+  leibniz
+    (subtraction.specification &x (+ Nat.One)),
+    (addition.associativity &x (negate (+ Nat.One)) (+ Nat.One)),
+    (addition.left.inverse (+ Nat.One)),
+    (addition.right.identity &x)
+    in |- *.
+  quod idem est.
+Qed.
+
+End decrementation. (* order.decrementation *)
+
+(* [x < y + 1] is [x + 1 <= y + 1], and [1] cancels from both sides. *)
+(* order.discreteness *)
+Theorem discreteness : forall (x : Integer) (y : Integer), x < y + (+ Nat.One) <-> x <= y.
+Proof.
+  intros x y.
+  divide et impera.
+  - intro h.
+    match (modus aequans (order.incrementation.specification &x (&y + (+ Nat.One))), &h)
+      with | e | smaller end.
+    + ipso (disjoin (addition.right.cancellation &e), _).
+    + leibniz
+        (addition.commutativity &x (+ Nat.One)),
+        (addition.commutativity &y (+ Nat.One))
+        in &smaller.
+      ipso (disjoin _, (addition.order.strict.cancellation (+ Nat.One) &x &y &smaller)).
+  - intro h.
+    match &h with | e | smaller end.
+    + leibniz &e in |- *.
+      ipso (order.incrementation.extensivity &y).
+    + ipso (order.strict.transitivity &smaller (order.incrementation.extensivity &y)).
+Qed.
+
+Module embedding. (* order.embedding *)
+
+(* Both orders are a positive difference added, and [convert.from.nat0]
+ * carries a sum with a positive [k] to the same sum, case by case.
+ *)
+(* order.embedding.preservation *)
+Theorem preservation
+  : forall (m : Nat0) (n : Nat0),
+      Nat0.LessThan m n <-> LessThan (convert.from.nat0 m) (convert.from.nat0 n).
+Proof.
+  intros m n.
+  lemma additivity
+    : forall (a : Nat0) (k : Nat),
+        convert.from.nat0 (a + Nat0.Positive k)%n0 = convert.from.nat0 a + (+ k).
+  {
+    intros a k.
+    match &a with | | p end; simpl add in |- *; simpl in |- *; quod idem est.
+  }
+  divide et impera.
+  - intro h.
+    simpl Nat0.LessThan in &h.
+    match &h with | k e end.
+    simpl LessThan in |- *.
+    exists &k.
+    leibniz <- (&additivity &m &k), &e in |- *.
+    quod idem est.
+  - intro h.
+    simpl LessThan in &h.
+    match &h with | k e end.
+    simpl Nat0.LessThan in |- *.
+    exists &k.
+    leibniz <- (&additivity &m &k) in &e.
+    ipso (embedding.injectivity &e).
+Qed.
+
+(* order.embedding.nonnegativity *)
+Theorem nonnegativity : forall (n : Nat0), 0 <= convert.from.nat0 n.
+Proof.
+  intro n.
+  match &n with | | p end.
+  - ipso (disjoin (refl 0), _).
+  - ipso (disjoin _, (order.sign.positivity &p)).
+Qed.
+
+End embedding. (* order.embedding *)
+
+End order. (* order *)
 
 Module multiplication. (* multiplication *)
 
@@ -1468,28 +1873,60 @@ Module order. (* multiplication.left.order *)
 
 Module strict. (* multiplication.left.order.strict *)
 
+(* A positive [k] is [+ p], and [+ p] times the gap [d] is the gap [p * d]. *)
 (* multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
-  : forall (p : Nat) (m : Integer) (n : Integer),
-      m < n -> (+ p) * m < (+ p) * n.
+  : forall (k : Integer) (m : Integer) (n : Integer), 0 < k -> m < n -> k * m < k * n.
 Proof.
-  intros p m n h.
-  simpl ( _ < _ ) in h.
-  match h with | d e end.
+  intros k m n hk h.
+  simpl ( _ < _ ) in &hk.
+  match &hk with | p positive end.
+  leibniz <- &positive in |- *.
+  simpl ( _ < _ ) in &h.
+  match &h with | d e end.
   simpl ( _ < _ ) in |- *.
-  exists (p * d)%n.
+  exists (&p * &d)%n.
   lemma facto : ((+ &p) * &m) + ((+ &p) * (+ &d)) = (+ &p) * &n.
   {
-    leibniz <- (multiplication.left.distributivity.over.addition (+ p) m (+ d))
-            in |- *.
-    leibniz -> e
-            in |- *.
+    leibniz <- (multiplication.left.distributivity.over.addition (+ &p) &m (+ &d)) in |- *.
+    leibniz &e in |- *.
     quod idem est.
   }
   ipso facto.
 Qed.
 
+(* [negate k] is positive, and [negate k * m] is [negate (k * m)]. *)
+(* multiplication.left.order.strict.reversal *)
+Theorem reversal
+  : forall (k : Integer) (m : Integer) (n : Integer), k < 0 -> m < n -> k * n < k * m.
+Proof.
+  intros k m n hk h.
+  lemma positive : 0 < negate k.
+  {
+    ipso (modus aequans (order.negation.strict.reversal &k 0), &hk).
+  }
+  let proof s := multiplication.left.order.strict.monotonicity (negate &k) &m &n &positive &h.
+  leibniz (multiplication.left.negation &k &m), (multiplication.left.negation &k &n) in &s.
+  ipso (modus aequans (order.negation.strict.reversal (&k * &n) (&k * &m)), &s).
+Qed.
+
 End strict. (* multiplication.left.order.strict *)
+
+(* multiplication.left.order.monotonicity *)
+Theorem monotonicity
+  : forall (k : Integer) (m : Integer) (n : Integer), 0 <= k -> m <= n -> k * m <= k * n.
+Proof.
+  intros k m n hk h.
+  match &hk with | zero | positive end.
+  - leibniz <- &zero in |- *.
+    leibniz (multiplication.left.annihilation &m), (multiplication.left.annihilation &n) in |- *.
+    ipso (disjoin (refl 0), _).
+  - match &h with | e | smaller end.
+    + leibniz &e in |- *.
+      ipso (disjoin (refl (&k * &n)), _).
+    + ipso (disjoin _,
+              (multiplication.left.order.strict.monotonicity &k &m &n &positive &smaller)).
+Qed.
 
 End order. (* multiplication.left.order *)
 
@@ -1555,6 +1992,16 @@ Proof.
   divide et impera.
   - ipso (multiplication.left.identity  n).
   - ipso (multiplication.right.identity n).
+Qed.
+
+(* multiplication.annihilation *)
+Theorem annihilation
+  : forall (n : Integer), (0 * n = 0) /\ (n * 0 = 0).
+Proof.
+  intro n.
+  divide et impera.
+  - ipso (multiplication.left.annihilation &n).
+  - ipso (multiplication.right.annihilation &n).
 Qed.
 
 Module distributivity. (* multiplication.distributivity *)
@@ -1656,48 +2103,62 @@ Qed.
 
 End positive. (* multiplication.positive *)
 
+Module sign. (* multiplication.sign *)
+
+(* Each sign law multiplies an inequality by the first factor and rewrites
+ * [x * 0] to [0].
+ *)
+(* multiplication.sign.positivity *)
+Theorem positivity : forall (x : Integer) (y : Integer), 0 < x -> 0 < y -> 0 < x * y.
+Proof.
+  intros x y hx hy.
+  let proof s := multiplication.left.order.strict.monotonicity &x 0 &y &hx &hy.
+  leibniz (multiplication.right.annihilation &x) in &s.
+  ipso &s.
+Qed.
+
+Module negation. (* multiplication.sign.negation *)
+
+(* multiplication.sign.negation.positivity *)
+Theorem positivity : forall (x : Integer) (y : Integer), x < 0 -> y < 0 -> 0 < x * y.
+Proof.
+  intros x y hx hy.
+  let proof s := multiplication.left.order.strict.reversal &x &y 0 &hx &hy.
+  leibniz (multiplication.right.annihilation &x) in &s.
+  ipso &s.
+Qed.
+
+End negation. (* multiplication.sign.negation *)
+
+Module left. (* multiplication.sign.left *)
+
+(* multiplication.sign.left.negativity *)
+Theorem negativity : forall (x : Integer) (y : Integer), x < 0 -> 0 < y -> x * y < 0.
+Proof.
+  intros x y hx hy.
+  let proof s := multiplication.left.order.strict.reversal &x 0 &y &hx &hy.
+  leibniz (multiplication.right.annihilation &x) in &s.
+  ipso &s.
+Qed.
+
+End left. (* multiplication.sign.left *)
+
+Module right. (* multiplication.sign.right *)
+
+(* multiplication.sign.right.negativity *)
+Theorem negativity : forall (x : Integer) (y : Integer), 0 < x -> y < 0 -> x * y < 0.
+Proof.
+  intros x y hx hy.
+  let proof s := multiplication.left.order.strict.monotonicity &x &y 0 &hx &hy.
+  leibniz (multiplication.right.annihilation &x) in &s.
+  ipso &s.
+Qed.
+
+End right. (* multiplication.sign.right *)
+
+End sign. (* multiplication.sign *)
+
 End multiplication. (* multiplication *)
-
-Module order. (* order *)
-
-Module strict. (* order.strict *)
-
-(* order.strict.irreflexivity *)
-Theorem irreflexivity : forall (n : Integer), ~ (n < n).
-Proof.
-  intros n.
-  simpl (~ _) in |- *.
-  intro h.
-  simpl ( _ < _ ) in h.
-  match h with | k e end.
-  let proof e' := trans e, (symm (addition.right.identity n)).
-  let proof f := addition.left.cancellation e'.
-  ex f quodlibet.
-Qed.
-
-(* order.strict.transitivity *)
-Theorem transitivity
-  : forall {l : Integer} {m : Integer} {n : Integer},
-      l < m -> m < n -> l < n.
-Proof.
-  intros l m n h1 h2.
-  simpl ( _ < _ ) in h1, h2.
-  match h1 with | k1 e1 end.
-  match h2 with | k2 e2 end.
-  simpl ( _ < _ ) in |- *.
-  exists (k1 + k2)%n.
-  lemma facto : &l + ((+ &k1) + (+ &k2)) = &n.
-  {
-    leibniz <- (addition.associativity l (+ k1) (+ k2)) in |- *.
-    leibniz e1 in |- *.
-    ipso e2.
-  }
-  ipso facto.
-Qed.
-
-End strict. (* order.strict *)
-
-End order. (* order *)
 
 Module comparison. (* comparison *)
 
@@ -1878,7 +2339,142 @@ Proof.
   - ipso (comparison.equality.specification m n).
 Qed.
 
+(* Adding [z] on the left keeps each of the three answers: [<] by
+ * [addition.order.strict.monotonicity], [=] by rewriting, [>] by the first
+ * read backwards.
+ *)
+(* comparison.translation *)
+Theorem translation
+  : forall (z : Integer) (x : Integer) (y : Integer), compare (z + x) (z + y) = compare x y.
+Proof.
+  intros z x y.
+  match (compare &x &y) with | | | end |- c.
+  - match (comparison.specification &x &y) with | strict _ end.
+    match (comparison.specification (&z + &x) (&z + &y)) with | shifted _ end.
+    let proof smaller := modus aequans &strict, &c.
+    ipso (modus aequans &shifted, (addition.order.strict.monotonicity &z &x &y &smaller)).
+  - match (comparison.specification &x &y) with | _ equality end.
+    leibniz (modus aequans &equality, &c) in |- *.
+    match (comparison.specification (&z + &y) (&z + &y)) with | _ same end.
+    ipso (modus aequans &same, (refl (&z + &y))).
+  - lemma reversed : compare y x = Comparison.Less.
+    {
+      leibniz (comparison.antisymmetry &y &x), &c in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    match (comparison.specification &y &x) with | strict_reversed _ end.
+    match (comparison.specification (&z + &y) (&z + &x)) with | shifted_reversed _ end.
+    let proof below :=
+      modus aequans &shifted_reversed,
+        (addition.order.strict.monotonicity &z &y &x (modus aequans &strict_reversed, &reversed)).
+    leibniz (comparison.antisymmetry (&z + &x) (&z + &y)), &below in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+(* Negation reverses each of the three answers, by
+ * [order.negation.strict.reversal].
+ *)
+(* comparison.negation *)
+Theorem negation : forall (x : Integer) (y : Integer), compare (negate x) (negate y) = compare y x.
+Proof.
+  intros x y.
+  match (compare &y &x) with | | | end |- c.
+  - match (comparison.specification &y &x) with | strict _ end.
+    match (comparison.specification (negate &x) (negate &y)) with | negated _ end.
+    let proof smaller := modus aequans &strict, &c.
+    ipso (modus aequans &negated,
+          (modus aequans (order.negation.strict.reversal &y &x), &smaller)).
+  - match (comparison.specification &y &x) with | _ equality end.
+    leibniz (modus aequans &equality, &c) in |- *.
+    match (comparison.specification (negate &x) (negate &x)) with | _ same end.
+    ipso (modus aequans &same, (refl (negate &x))).
+  - lemma reversed : compare x y = Comparison.Less.
+    {
+      leibniz (comparison.antisymmetry &x &y), &c in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    match (comparison.specification &x &y) with | strict_reversed _ end.
+    match (comparison.specification (negate &y) (negate &x)) with | negated_reversed _ end.
+    let proof below :=
+      modus aequans &negated_reversed,
+        (modus aequans (order.negation.strict.reversal &x &y),
+          (modus aequans &strict_reversed, &reversed)).
+    leibniz (comparison.antisymmetry (negate &x) (negate &y)), &below in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
 End comparison. (* comparison *)
+
+Module minimum. (* minimum *)
+
+Module left. (* minimum.left *)
+
+Module distributivity. (* minimum.left.distributivity *)
+
+(* Both sides choose by [compare x y], once [comparison.translation] takes
+ * [z] out of the right side's comparison.
+ *)
+(* minimum.left.distributivity.addition *)
+Theorem addition
+  : forall (z : Integer) (x : Integer) (y : Integer), z + min x y = min (z + x) (z + y).
+Proof.
+  intros z x y.
+  simpl Ordered.min in |- *.
+  leibniz (comparison.translation &z &x &y) in |- *.
+  match (compare &x &y) with | | | end; quod idem est.
+Qed.
+
+End distributivity. (* minimum.left.distributivity *)
+
+End left. (* minimum.left *)
+
+(* [negate] reverses [compare], so the smaller of two values turns into the
+ * greater of their negations.
+ *)
+(* minimum.duality *)
+Theorem duality : forall (x : Integer) (y : Integer), negate (min x y) = max (negate x) (negate y).
+Proof.
+  intros x y.
+  simpl Ordered.min, Ordered.max in |- *.
+  leibniz (comparison.negation &x &y), (comparison.antisymmetry &y &x) in |- *.
+  match (compare &x &y) with | | | end |- c.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (comparison.specification &x &y) with | _ equality end.
+    leibniz (modus aequans &equality, &c) in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+End minimum. (* minimum *)
+
+Module maximum. (* maximum *)
+
+Module left. (* maximum.left *)
+
+Module distributivity. (* maximum.left.distributivity *)
+
+(* maximum.left.distributivity.addition *)
+Theorem addition
+  : forall (z : Integer) (x : Integer) (y : Integer), z + max x y = max (z + x) (z + y).
+Proof.
+  intros z x y.
+  simpl Ordered.max in |- *.
+  leibniz (comparison.translation &z &x &y) in |- *.
+  match (compare &x &y) with | | | end; quod idem est.
+Qed.
+
+End distributivity. (* maximum.left.distributivity *)
+
+End left. (* maximum.left *)
+
+End maximum. (* maximum *)
 
 Module division. (* division *)
 

@@ -1837,6 +1837,22 @@ Proof.
           (Nat0.Fast.convert.into.nat0 &o)).
 Qed.
 
+Theorem core_tactic_all_delivers_mutatis_mutandis_on_the_signed_order
+  : forall (x : Bin.Signed) (y : Bin.Signed), (x < y -> - y < - x)%b.
+Proof.
+  intros x y h.
+  mutatis mutandis in &h |- *.
+  ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &h).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_signed_operations
+  : forall (x : Bin.Signed) (y : Bin.Signed), ((x - y) + y)%b = x.
+Proof.
+  intros x y.
+  mutatis mutandis in |- *.
+  ipso (Integer.addition.inversion.subtraction _ _).
+Qed.
+
 Theorem core_tactic_all_delivers_mutatis_mutandis_through_halving_and_appending
   : forall (b : Bool) (n : Nat0.Fast), Nat0.Fast.halve (Nat0.Fast.append.bit b n) = n.
 Proof.

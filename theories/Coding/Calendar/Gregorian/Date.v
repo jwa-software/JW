@@ -11,6 +11,7 @@ From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
@@ -2879,7 +2880,7 @@ Module unix. (* convert.from.unix *)
 (* convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
 Definition day := fun (u : Bin.Signed) .
-  Option.map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b_signed).
+  Option.map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b).
 
 End unix. (* convert.from.unix *)
 
@@ -4669,9 +4670,9 @@ Proof.
     leibniz &zero, (Nat0.Fast.addition.commutativity (day.number &x) &k) in |- *.
     quod idem est.
   }
-  leibniz (Bin.Signed.difference.invariance &balanced) in |- *.
-  rm &balanced.
-  match &k with | | p end; simpl in |- *; quod idem est.
+  mutatis mutandis in &balanced |- *.
+  leibniz (Integer.difference.nat0.invariance &balanced) in |- *.
+  ipso (Integer.difference.nat0.right.identity _).
 Qed.
 
 End difference. (* difference *)
@@ -4680,16 +4681,21 @@ Module unix. (* unix *)
 
 (* unix.addition *)
 Theorem addition
-  : forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b_signed.
+  : forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b.
 Proof.
   intros d k.
   simpl convert.into.unix.day, between.days in |- *.
   leibniz (addition.days.specification &d &k) in |- *.
-  leibniz <- (Bin.Signed.difference.identity &k) in |- *.
+  mutatis mutandis in |- *.
+  leibniz <- (Integer.difference.nat0.right.identity (Nat0.Fast.convert.into.nat0 &k)) in |- *.
   leibniz
-    (Bin.Signed.difference.additivity (day.number &d) (day.number epoch.unix) &k 0%nat0_fast)
+    (Integer.difference.nat0.additivity
+      (Nat0.Fast.convert.into.nat0 (day.number &d))
+      (Nat0.Fast.convert.into.nat0 (day.number epoch.unix))
+      (Nat0.Fast.convert.into.nat0 &k) Nat0.Zero)
     in |- *.
-  match (Nat0.Fast.addition.identity (day.number epoch.unix)) with | _ vanishing end.
+  match (Nat0.addition.identity (Nat0.Fast.convert.into.nat0 (day.number epoch.unix)))
+    with | _ vanishing end.
   leibniz &vanishing in |- *.
   quod idem est.
 Qed.
@@ -4701,19 +4707,19 @@ Qed.
 Theorem section : forall (d : Date), convert.from.unix.day (convert.into.unix.day d) = Some d.
 Proof.
   intro d.
-  lemma shifted : (convert.into.unix.day d + day.number epoch.unix)%b_signed = day.number d.
+  lemma shifted : (convert.into.unix.day d + day.number epoch.unix)%b = day.number d.
   {
     simpl convert.into.unix.day, between.days in |- *.
-    leibniz <- (Bin.Signed.difference.identity (day.number epoch.unix)) in |- *.
-    leibniz
-      (Bin.Signed.difference.additivity
-        (day.number &d) (day.number epoch.unix) (day.number epoch.unix) 0%nat0_fast)
-      in |- *.
-    match (Nat0.Fast.addition.identity (day.number epoch.unix)) with | _ vanishing end.
+    mutatis mutandis in |- *.
+    let e := Nat0.Fast.convert.into.nat0 (day.number epoch.unix) in |- *.
+    let n := Nat0.Fast.convert.into.nat0 (day.number &d) in |- *.
+    leibniz <- (Integer.difference.nat0.right.identity &e) in |- *.
+    leibniz (Integer.difference.nat0.additivity &n &e &e Nat0.Zero) in |- *.
+    match (Nat0.addition.identity &e) with | _ vanishing end.
     leibniz &vanishing in |- *.
-    match (Nat0.Fast.addition.identity (day.number &d + day.number epoch.unix)) with | _ balanced end.
-    leibniz (Bin.Signed.difference.invariance &balanced) in |- *.
-    ipso (Bin.Signed.difference.identity (day.number &d)).
+    match (Nat0.addition.identity (&n + &e)%n0) with | _ balanced end.
+    leibniz (Integer.difference.nat0.invariance &balanced) in |- *.
+    ipso (Integer.difference.nat0.right.identity &n).
   }
   simpl convert.from.unix.day in |- *.
   leibniz &shifted, (Bin.Signed.narrowing.nat0.fast.retraction (day.number &d)) in |- *.
@@ -4736,7 +4742,7 @@ Proof.
   divide et impera.
   -
     simpl convert.from.unix.day in |- *.
-    match (Bin.Signed.convert.into.nat0.fast (&u + day.number epoch.unix)%b_signed) with | | n end |- e.
+    match (Bin.Signed.convert.into.nat0.fast (&u + day.number epoch.unix)%b) with | | n end |- e.
     +
       intro h.
       simpl in &h.
@@ -4746,33 +4752,30 @@ Proof.
       let proof same := Option.some.injectivity &h.
       leibniz <- &same in |- *.
       lemma facto
-        : convert.into.unix.day (convert.from.days n) = (n + (- day.number epoch.unix))%b_signed.
+        : convert.into.unix.day (convert.from.days n) = (n + (- day.number epoch.unix))%b.
       {
         simpl convert.into.unix.day, between.days in |- *.
         leibniz (number.retraction &n) in |- *.
+        mutatis mutandis in |- *.
+        let e := Nat0.Fast.convert.into.nat0 (day.number epoch.unix) in |- *.
+        let m := Nat0.Fast.convert.into.nat0 &n in |- *.
         leibniz
-          <- (Bin.Signed.difference.identity &n),
-          <- (Bin.Signed.difference.negation (day.number epoch.unix))
+          <- (Integer.difference.nat0.right.identity &m),
+          <- (Integer.difference.nat0.left.negation &e)
           in |- *.
-        leibniz (Bin.Signed.difference.additivity &n 0%nat0_fast 0%nat0_fast (day.number epoch.unix)) in |- *.
-        match (Nat0.Fast.addition.identity &n) with | _ right_zero end.
-        match (Nat0.Fast.addition.identity (day.number epoch.unix)) with | left_zero _ end.
+        leibniz (Integer.difference.nat0.additivity &m Nat0.Zero Nat0.Zero &e) in |- *.
+        match (Nat0.addition.identity &m) with | _ right_zero end.
+        match (Nat0.addition.identity &e) with | left_zero _ end.
         leibniz &right_zero, &left_zero in |- *.
         quod idem est.
       }
       leibniz &facto in |- *.
       modus aequans
-        (Bin.Signed.narrowing.nat0.fast.specification (&u + day.number epoch.unix)%b_signed &n), &e
+        (Bin.Signed.narrowing.nat0.fast.specification (&u + day.number epoch.unix)%b &n), &e
         |- g.
       leibniz <- &g in |- *.
-      leibniz
-        (Bin.Signed.addition.associativity
-          &u (Bin.Signed.convert.from.nat0.fast (day.number epoch.unix))
-          (Bin.Signed.negate (Bin.Signed.convert.from.nat0.fast (day.number epoch.unix)))),
-        (Bin.Signed.addition.right.inverse (Bin.Signed.convert.from.nat0.fast (day.number epoch.unix))),
-        (Bin.Signed.addition.right.identity &u)
-        in |- *.
-      quod idem est.
+      mutatis mutandis in |- *.
+      ipso (Integer.subtraction.inversion.addition _ _).
   -
     intro e.
     leibniz <- &e in |- *.

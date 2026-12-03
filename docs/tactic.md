@@ -78,7 +78,7 @@ The proof is read as written first; when both readings fail, the error is the fi
 
 ## Moving a statement into the unary types
 
-**`mutatis mutandis` moves a statement about a binary number into the unary type its conversion lands in**, where the laws are: `Nat.Fast` into `Nat`, `Nat0.Fast` into `Nat0`. It is declared in `Core/Tactic/MUTATIS_MUTANDIS.v`.
+**`mutatis mutandis` moves a statement about a binary number into the unary type its conversion lands in**, where the laws are: `Nat.Fast` into `Nat`, `Nat0.Fast` into `Nat0`, `Bin.Signed` into `Integer`. It is declared in `Core/Tactic/MUTATIS_MUTANDIS.v`.
 
 - `mutatis mutandis in |- *` moves the goal;
 - `mutatis mutandis in &h1, &h2` moves hypotheses;
@@ -100,7 +100,7 @@ Proof.
 Qed.
 ```
 
-**What it refuses:** a place with nothing to move. It does not move beneath `/\`, `->` or a quantifier, so a conjunction is split first, and a fact the binary type needs is stated as a `lemma` whose proof moves it. A conversion and its laws join the tactic by `Ltac2 Set MUTATIS_MUTANDIS.conversions` and `Ltac2 Set MUTATIS_MUTANDIS.laws` in the file that proves them, as `Nat.v` and `Nat0.v` do.
+**What it refuses:** a place with nothing to move. It does not move beneath `/\`, `->` or a quantifier, so a conjunction is split first, and a fact the binary type needs is stated as a `lemma` whose proof moves it. A conversion and its laws join the tactic by `Ltac2 Set MUTATIS_MUTANDIS.conversions` and `Ltac2 Set MUTATIS_MUTANDIS.laws` in the file that proves them, as `Nat.v`, `Nat0.v` and `Bin.v` do.
 
 ---
 

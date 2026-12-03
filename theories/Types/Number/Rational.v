@@ -884,7 +884,9 @@ Proof.
     intros m n k.
     divide et impera.
     - intro h.
-      let proof h' := Integer.multiplication.left.order.strict.monotonicity &k &m &n &h.
+      let proof h' :=
+        Integer.multiplication.left.order.strict.monotonicity
+          k &m &n (Integer.order.sign.positivity &k) &h.
       leibniz (Integer.multiplication.commutativity k &m),
               (Integer.multiplication.commutativity k &n) in &h'.
       ipso &h'.
@@ -895,7 +897,9 @@ Proof.
         * leibniz &equal in &h.
           ex (Integer.order.strict.irreflexivity (&n * k)%z &h)
             quodlibet.
-        * let proof back := Integer.multiplication.left.order.strict.monotonicity &k &n &m &above.
+        * let proof back :=
+            Integer.multiplication.left.order.strict.monotonicity
+              k &n &m (Integer.order.sign.positivity &k) &above.
           leibniz (Integer.multiplication.commutativity k &n),
                   (Integer.multiplication.commutativity k &m) in &back.
           let proof loop := Integer.order.strict.transitivity &h &back.
@@ -1322,6 +1326,7 @@ Proof.
                           (&f * &f)%n
                           (&a * d)%z
                           (&c * b)%z
+                          (Integer.order.sign.positivity (&f * &f)%n)
                           &h.
     let proof shifted := Integer.addition.order.strict.monotonicity
                           (&e * b * (&f * &d)%n)%z
@@ -1612,6 +1617,7 @@ Proof.
                             (&k * &f)%n
                             (&a * d)%z
                             (&c * b)%z
+                            (Integer.order.sign.positivity (&k * &f)%n)
                             &h.
       leibniz <- &lower, <- &upper in &scaled.
       ipso &scaled.
@@ -1865,10 +1871,10 @@ Proof.
 
   let proof S1 := Integer.multiplication.left.order.strict.monotonicity
                 f (a * d)%z
-                  (c * b)%z H1.
+                  (c * b)%z (Integer.order.sign.positivity f) H1.
   let proof S2 := Integer.multiplication.left.order.strict.monotonicity
                 b (c * f)%z
-                  (e * d)%z H2.
+                  (e * d)%z (Integer.order.sign.positivity b) H2.
 
   leibniz bridge    in S1.
   leibniz leftward  in S1.
@@ -1892,7 +1898,7 @@ Proof.
 
     + let proof back := Integer.multiplication.left.order.strict.monotonicity
                     d (e * b)%z
-                      (a * f)%z &gt.
+                      (a * f)%z (Integer.order.sign.positivity d) &gt.
       let proof loop := Integer.order.strict.transitivity chain back.
       let proof ir := Integer.order.strict.irreflexivity
                     (d * (a * f))%z.
