@@ -18,6 +18,7 @@ From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -2335,6 +2336,26 @@ Instance Utf8_String_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
+(* A string walks as the list of its characters, the first character first. *)
+Instance Utf8_String_iterable
+  : Iterable String Utf8 :=
+  {| Iterable.State := List Utf8
+   ; Iterable.seed := fun (s : String) . convert.into.list s
+   ; Iterable.iterator :=
+       {| Iterator.next := fun (l : List Utf8) . List.pop l ; Iterator.wf := List.wf |} |}.
+
+Module iteration. (* String.iteration *)
+
+(* String.iteration.specification *)
+Theorem specification
+  : forall (s : String), List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+Proof.
+  intros s.
+  ipso (List.conversion.iterator.identity (convert.into.list &s)).
+Qed.
+
+End iteration. (* String.iteration *)
+
 End String. (* Utf8.String *)
 
 Abbreviation String := String.T.
@@ -2367,6 +2388,8 @@ String Notation Utf8.String.T Utf8.String.convert.from.literal.bytes Utf8.String
 Bind Scope jw_utf8_string_scope with Utf8.String.T.
 
 Existing Instance Utf8.String.Utf8_String_ordered.
+
+Existing Instance Utf8.String.Utf8_String_iterable.
 
 Instance Utf8_String_concat_monoid
   : Monoid Utf8.String.concat Utf8.String.empty :=

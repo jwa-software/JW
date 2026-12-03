@@ -15,6 +15,7 @@ From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -745,6 +746,28 @@ Proof.
 Qed.
 
 End equality. (* Tree.Binary.equality *)
+
+(* A tree walks as the list of its elements in order. *)
+Instance Tree_Binary_iterable
+  : forall {A : Type}, Iterable (Binary A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (t : Binary A) . convert.into.list t
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Tree.Binary.iteration *)
+
+(* Tree.Binary.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (t : Binary A),
+      List.convert.from.iterator (Iterable.seed t) = convert.into.list t.
+Proof.
+  intros A t.
+  ipso (List.conversion.iterator.identity (convert.into.list &t)).
+Qed.
+
+End iteration. (* Tree.Binary.iteration *)
 
 (* A tree tells its values apart when its elements do. *)
 Instance Binary_comparable
@@ -6165,6 +6188,29 @@ Qed.
 
 End equality. (* Tree.Avl.equality *)
 
+(* A tree walks as the list of its elements in order, its heights left out. *)
+Instance Tree_Avl_iterable
+  : forall {A : Type}, Iterable (Avl A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (t : Avl A) . Tree.Binary.convert.into.list (convert.into.tree t)
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Tree.Avl.iteration *)
+
+(* Tree.Avl.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (t : Avl A),
+      List.convert.from.iterator (Iterable.seed t)
+      = Tree.Binary.convert.into.list (convert.into.tree t).
+Proof.
+  intros A t.
+  ipso (List.conversion.iterator.identity (Tree.Binary.convert.into.list (convert.into.tree &t))).
+Qed.
+
+End iteration. (* Tree.Avl.iteration *)
+
 (* A tree tells its values apart when its elements do. *)
 Instance Avl_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Avl A) :=
@@ -6412,6 +6458,28 @@ Proof.
 Qed.
 
 End construction. (* Tree.Heap.construction *)
+
+(* A heap walks as the list of its elements as the tree holds them. *)
+Instance Tree_Heap_iterable
+  : forall {A : Type}, Iterable (Heap A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (h : Heap A) . convert.into.list h
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Tree.Heap.iteration *)
+
+(* Tree.Heap.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (h : Heap A),
+      List.convert.from.iterator (Iterable.seed h) = convert.into.list h.
+Proof.
+  intros A h.
+  ipso (List.conversion.iterator.identity (convert.into.list &h)).
+Qed.
+
+End iteration. (* Tree.Heap.iteration *)
 
 (* The heap whose root may come first under [le], so that [top] is the least element. *)
 Module Min. (* Tree.Heap.Min *)
@@ -7204,6 +7272,12 @@ End Tree. (* Tree *)
 Existing Instance Tree.Binary.Binary_comparable.
 
 Existing Instance Tree.Avl.Avl_comparable.
+
+Existing Instance Tree.Binary.Tree_Binary_iterable.
+
+Existing Instance Tree.Avl.Tree_Avl_iterable.
+
+Existing Instance Tree.Heap.Tree_Heap_iterable.
 
 Instance Tree_Binary_functor
   : Functor Tree.Binary :=

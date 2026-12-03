@@ -12,6 +12,7 @@ From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Ordered.
 From JW Require Import Types.Typeclass.Sized.
 
@@ -1075,6 +1076,28 @@ Qed.
 
 End equality. (* Menge.Sorted.equality *)
 
+(* A set walks as the list of its elements in order. *)
+Instance Menge_Sorted_iterable
+  : forall {A : Type} {cmp : A -> A -> Comparison}, Iterable (Sorted cmp) A :=
+  fun (A : Type) (cmp : A -> A -> Comparison) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (s : Sorted cmp) . convert.into.list s
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Menge.Sorted.iteration *)
+
+(* Menge.Sorted.iteration.specification *)
+Theorem specification
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp),
+      List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+Proof.
+  intros A cmp s.
+  ipso (List.conversion.iterator.identity (convert.into.list &s)).
+Qed.
+
+End iteration. (* Menge.Sorted.iteration *)
+
 (* A set tells its values apart when its elements do. *)
 Instance Sorted_comparable
   : forall {A : Type} {cmp : A -> A -> Comparison} {C : Comparable A},
@@ -1229,6 +1252,8 @@ Abbreviation Predicate := Predicate.T.
 End Menge. (* Menge *)
 
 Existing Instance Menge.Sorted.Sorted_comparable.
+
+Existing Instance Menge.Sorted.Menge_Sorted_iterable.
 
 Instance Menge_Sorted_sized
   : forall {A : Type} {cmp : A -> A -> Comparison}, Sized (Menge.Sorted cmp) :=

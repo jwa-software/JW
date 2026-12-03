@@ -10,6 +10,7 @@ From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
@@ -223,6 +224,28 @@ Proof.
 Qed.
 
 End retrieval. (* retrieval *)
+
+(* A queue walks as the list of its elements in the order [pop] takes them. *)
+Instance Queue_iterable
+  : forall {A : Type}, Iterable (Queue A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (q : Queue A) . convert.into.list q
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* iteration *)
+
+(* iteration.specification *)
+Theorem specification
+  : forall {A : Type} (q : Queue A),
+      List.convert.from.iterator (Iterable.seed q) = convert.into.list q.
+Proof.
+  intros A q.
+  ipso (List.conversion.iterator.identity (convert.into.list &q)).
+Qed.
+
+End iteration. (* iteration *)
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.
@@ -684,6 +707,28 @@ End rear. (* DE.retrieval.rear *)
 
 End retrieval. (* DE.retrieval *)
 
+(* A deque walks as the list of its elements from the front end to the rear end. *)
+Instance Queue_DE_iterable
+  : forall {A : Type}, Iterable (DE A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (d : DE A) . convert.into.list d
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* DE.iteration *)
+
+(* DE.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (d : DE A),
+      List.convert.from.iterator (Iterable.seed d) = convert.into.list d.
+Proof.
+  intros A d.
+  ipso (List.conversion.iterator.identity (convert.into.list &d)).
+Qed.
+
+End iteration. (* DE.iteration *)
+
 End DE. (* Queue.DE *)
 
 Abbreviation DE := DE.T.
@@ -735,6 +780,10 @@ Abbreviation Priority := Priority.T.
 End Queue. (* Queue *)
 
 Abbreviation Queue := Queue.T.
+
+Existing Instance Queue.Queue_iterable.
+
+Existing Instance Queue.DE.Queue_DE_iterable.
 
 Instance Queue_sized
   : forall {A : Type}, Sized (Queue A) :=

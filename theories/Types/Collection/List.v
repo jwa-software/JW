@@ -7,6 +7,7 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
+From JW Require Import Relation.Accessible.
 From JW Require Import Relation.Induction.
 From JW Require Import Relation.WF.
 From JW Require Import Tactic.EX_FALSO_QUODLIBET.
@@ -22,6 +23,7 @@ From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Functor.
 From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Iterator.
 From JW Require Import Types.Typeclass.Monad.
 From JW Require Import Types.Typeclass.Ordered.
@@ -267,6 +269,74 @@ Definition pop := fun {A : Type} (l : List A) .
   | []      => None
   | a :: l' => Some (a, l')
   end.
+
+(* The well-foundedness of the walk by [pop]: each [pop] leaves a shorter list, and
+ * [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so that a walk computes.
+ *)
+(* List.wf *)
+Theorem wf
+  : forall {A : Type},
+      WF (fun (l' : List A) (l : List A) . forsome (a : A), pop l = Some (a, l')).
+Proof.
+  intros A.
+  lemma decrease
+    : forall (l' : List &A) (l : List &A),
+        (forsome (a : &A), pop l = Some (a, l')) -> (length l' < length l)%nat0_fast.
+  {
+    intros l' l h.
+    match &h with | a e end.
+    match &l with | | b m end.
+    - simpl pop in &e.
+      ex &e quodlibet.
+    - simpl pop in &e.
+      let proof same := Option.some.injectivity &e.
+      congru pi_2, &same |- later.
+      simpl in &later.
+      leibniz <- &later in |- *.
+      simpl length in |- *.
+      mutatis mutandis in |- *.
+      ipso (Nat0.incrementation.order.extensivity _).
+  }
+  lemma reach
+    : forall (b : Nat0.Fast),
+        Accessible (<)%nat0_fast b ->
+        forall (l : List &A),
+          (length l < b)%nat0_fast ->
+          Accessible
+            (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a, l'))
+            l.
+  {
+    lemma descent
+      : Induction.Step (<)%nat0_fast
+          (fun (b : Nat0.Fast) .
+            forall (l : List &A),
+              (length l < b)%nat0_fast ->
+              Accessible
+                (fun (l' : List &A) (l : List &A) . forsome (a : &A), pop l = Some (a, l'))
+                l).
+    {
+      intros b recurse l r.
+      ipso (Accessible.introduction
+              (fun (y : List A) (h : forsome (a : A), pop l = Some (a, y)) .
+                recurse (length l) r y (decrease y l h))).
+    }
+    intros b a.
+    ipso (Accessible.recursion &descent &b &a).
+  }
+  ipso {| WF.accessibility :=
+            fun (l : List A) .
+              Accessible.introduction
+                (fun (y : List A) (h : forsome (a : A), pop l = Some (a, y)) .
+                  reach (length l) (WF.accessibility (length l)) y (decrease y l h)) |}.
+Defined.
+
+(* The walk by [pop] as an iterator. A [Definition], not an instance, so that a state of
+ * type [List A] iterates only where an [Iterable] instance names it.
+ *)
+(* List.iterator *)
+(* [forall {A : Type}, Iterator (List A) A] *)
+Definition iterator := fun {A : Type} .
+  ({| Iterator.next := @pop A ; Iterator.wf := @wf A |} : Iterator (List A) A).
 
 (* List.zip *)
 (* [forall {A : Type} {B : Type}, List A -> List B -> List (A * B)] *)
@@ -5242,6 +5312,19 @@ Proof.
   ipso (WF.recursion (W := Iterator.wf) &step &s &z).
 Qed.
 
+(* List.conversion.iterator.identity *)
+Theorem identity
+  : forall {A : Type} (l : List A), convert.from.iterator (I := iterator) l = l.
+Proof.
+  intros A l.
+  match &l with | | a l' by IH end per List.induction.
+  - ipso (conversion.iterator.exhaustion (I := iterator) [] (Identity.reflexivity None)).
+  - leibniz (conversion.iterator.recurrence (I := iterator) (&a :: &l') &a &l'
+               (Identity.reflexivity (Some (&a, &l')%prod))) in |- *.
+    leibniz &IH in |- *.
+    quod idem est.
+Qed.
+
 Module fuel. (* List.conversion.iterator.fuel *)
 
 (* List.conversion.iterator.fuel.sufficiency *)
@@ -5441,6 +5524,30 @@ End fuel. (* List.conversion.iterator.fuel *)
 End iterator. (* List.conversion.iterator *)
 
 End conversion. (* List.conversion *)
+
+(* A list is its own starting state, walked by [pop]. Both fields are written as functions,
+ * the iterator not named [iterator], so that the OCaml extraction of the record is a value
+ * that the value restriction leaves polymorphic.
+ *)
+Instance List_iterable
+  : forall {A : Type}, Iterable (List A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (l : List A) . l
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . pop l ; Iterator.wf := wf |} |}).
+
+Module iteration. (* List.iteration *)
+
+(* List.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (l : List A), convert.from.iterator (Iterable.seed l) = l.
+Proof.
+  intros A l.
+  ipso (conversion.iterator.identity &l).
+Qed.
+
+End iteration. (* List.iteration *)
 
 Module equality. (* List.equality *)
 
@@ -6467,6 +6574,28 @@ Qed.
 
 End equality. (* List.Plus.equality *)
 
+(* A non-empty list walks as the list it forgets into. *)
+Instance List_Plus_iterable
+  : forall {A : Type}, Iterable (Plus A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Plus A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* List.Plus.iteration *)
+
+(* List.Plus.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (x : Plus A),
+      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+Proof.
+  intros A x.
+  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+Qed.
+
+End iteration. (* List.Plus.iteration *)
+
 (* A list tells its values apart when its elements do. *)
 Instance List_Plus_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Plus A) :=
@@ -6896,6 +7025,28 @@ End list. (* List.Fixed.Plus.conversion.list *)
 
 End conversion. (* List.Fixed.Plus.conversion *)
 
+(* A list of a fixed length walks as the list it converts into. *)
+Instance List_Fixed_Plus_iterable
+  : forall {k : Nat} {A : Type}, Iterable (Plus k A) A :=
+  fun (k : Nat) (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Plus k A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* List.Fixed.Plus.iteration *)
+
+(* List.Fixed.Plus.iteration.specification *)
+Theorem specification
+  : forall {k : Nat} {A : Type} (x : Plus k A),
+      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+Proof.
+  intros k A x.
+  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+Qed.
+
+End iteration. (* List.Fixed.Plus.iteration *)
+
 End Plus. (* List.Fixed.Plus *)
 
 Abbreviation Plus := Plus.T.
@@ -7083,6 +7234,28 @@ Qed.
 
 End equality. (* List.Fixed.equality *)
 
+(* A list of a fixed length walks as the list it converts into. *)
+Instance List_Fixed_iterable
+  : forall {n : Nat0} {A : Type}, Iterable (Fixed n A) A :=
+  fun (n : Nat0) (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (x : Fixed n A) . convert.into.list x
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* List.Fixed.iteration *)
+
+(* List.Fixed.iteration.specification *)
+Theorem specification
+  : forall {n : Nat0} {A : Type} (x : Fixed n A),
+      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+Proof.
+  intros n A x.
+  ipso (List.conversion.iterator.identity (convert.into.list &x)).
+Qed.
+
+End iteration. (* List.Fixed.iteration *)
+
 (* A list of a fixed length tells its values apart when its elements do. *)
 Instance List_Fixed_comparable
   : forall {n : Nat0} {A : Type} {C : Comparable A}, Comparable (Fixed n A) :=
@@ -7107,6 +7280,14 @@ Existing Instance List.Fixed.List_Fixed_comparable.
 Existing Instance List.List_container.
 
 Existing Instance List.Plus.List_Plus_container.
+
+Existing Instance List.List_iterable.
+
+Existing Instance List.Plus.List_Plus_iterable.
+
+Existing Instance List.Fixed.List_Fixed_iterable.
+
+Existing Instance List.Fixed.Plus.List_Fixed_Plus_iterable.
 
 (* Only the notations are exported, not the constructors: [[]] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]
