@@ -53,7 +53,7 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 |:---|:---|
 | `Core/Deduction/` | The connectives, `Verum`, `Falsum`, `forsome` and the syllogisms |
 | `Types/Base/` | The types built from no other type: `Empty`, `Unit`, `Bool`, `Comparison`, `Kleene3` |
-| `Types/Collection/` | `List`, `List.Plus`, `List.Heterogeneous` and `List.Fixed`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, and `Tree.Avl`, the balanced search tree; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Annotated` |
+| `Types/Collection/` | `List`, `List.Plus`, `List.Heterogeneous` and `List.Fixed`, the tree family in `Tree.v`: `Tree.Binary`, `Tree.Bst`, the search tree over `Tree.Binary`, `Tree.Avl`, the balanced search tree, and `Tree.Heap`, the leftist heap, with `Tree.Heap.Min` and `Tree.Heap.Max`; `Menge.Sorted` in `Menge.v`, a set held in an AVL tree, and `Map.Sorted` in `Map.v`, a map held in an AVL tree of pairs, with `Map.Annotated` |
 | `Types/Derived/` | Operations derived from an algebraic structure: `Power`, an element combined with itself under an operation, and `Support`, whether a value of a semiring differs from `zero` |
 | `Types/Former/` | The type formers, which build a type from other types: `Option`, `Product`, `Coproduct`, `Result`, `Assignment`, the dependent `Sigma`, and `Assert`, the proposition a `Bool` reads as |
 | `Types/Literal/` | `Literal`, the reader behind `Number Notation` and `String Notation`, and `DEC` and `HEX`, the digit types a number literal is read into, which `Literal` joins over both bases; `Literal.Byte` is the byte a string literal arrives in |
@@ -67,5 +67,5 @@ In `Core`, `Types` and `Coding`, whose `dune` files carry `(include_subdirs qual
 | `Coding/Machine/Signed/` | The signed integers `I8` to `I64`, each an instance of `Signed` |
 | `Coding/Machine/Unsigned/` | The unsigned integers `U8` to `U64`, each an instance of `Unsigned` |
 | `Coding/Serialization/` | The formats a value is written in as text and read back from: `Json` |
-| `Coding/Structure/` | The structures a program knows by name: `Tuple`, which is `List.Heterogeneous`, and `Array`, which is `List.Fixed`, each with operations of its own |
+| `Coding/Structure/` | The structures a program knows by name: `Tuple`, which is `List.Heterogeneous`, and `Array`, which is `List.Fixed`, each with operations of its own; `Stack`, which is `List` reached at its head; `Queue` and `Queue.DE`, the double-ended queue, each held as two lists; and `Queue.Priority`, which is `Tree.Heap` |
 | `Coding/Text/` | The text types: `Ascii` and `Ascii.String`, `Utf8` and `Utf8.String` |

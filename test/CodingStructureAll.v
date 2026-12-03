@@ -54,3 +54,86 @@ Definition coding_structure_all_delivers_array_shared_law
   : forall (n : Nat0) (A : Type) (x : Array n A),
       Array.convert.from.list n (Array.convert.into.list x) = Some x
   := @Array.conversion.list.retraction.
+
+Definition coding_structure_all_delivers_stack_is_the_list
+  : forall (A : Type), Stack A = List A
+  := fun (A : Type) . Identity.reflexivity (Stack A).
+
+Definition coding_structure_all_computes_stack
+  : Stack.top (Stack.push 2%n0 (Stack.push 1%n0 Stack.empty)) = Some 2%n0
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_delivers_stack_popping_inversion_pushing
+  : forall (A : Type) (a : A) (s : Stack A),
+      Stack.pop (Stack.push a s) = Some (Product.introduction a s)
+  := @Stack.popping.inversion.pushing.
+
+Definition coding_structure_all_computes_queue_pop
+  : Option.map Product.first
+      (Queue.pop (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))))
+    = Some 1%n0
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_computes_queue_convert_into_list
+  : Queue.convert.into.list (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty)))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_delivers_queue_popping_conversion
+  : forall (A : Type) (q : Queue A),
+      Option.map (Product.map_second Queue.convert.into.list) (Queue.pop q)
+      = List.pop (Queue.convert.into.list q)
+  := @Queue.popping.conversion.
+
+Definition coding_structure_all_computes_queue_de_convert_into_list
+  : Queue.DE.convert.into.list
+      (Queue.DE.push.rear 3%n0 (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty)))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_computes_queue_de_pop_rear
+  : Option.map Product.first
+      (Queue.DE.pop.rear
+        (Queue.DE.push.front 3%n0
+          (Queue.DE.push.front 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty))))
+    = Some 1%n0
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_computes_queue_de_pop_front
+  : Option.map Product.first
+      (Queue.DE.pop.front
+        (Queue.DE.push.rear 3%n0
+          (Queue.DE.push.rear 2%n0 (Queue.DE.push.rear 1%n0 Queue.DE.empty))))
+    = Some 1%n0
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_delivers_queue_de_pushing_front_conversion
+  : forall (A : Type) (a : A) (d : Queue.DE A),
+      Queue.DE.convert.into.list (Queue.DE.push.front a d)
+      = (a :: Queue.DE.convert.into.list d)%list
+  := @Queue.DE.pushing.front.conversion.
+
+Definition coding_structure_all_delivers_queue_de_retrieval_rear_conversion
+  : forall (A : Type) (d : Queue.DE A),
+      Queue.DE.top.rear d = List.last (Queue.DE.convert.into.list d)
+  := @Queue.DE.retrieval.rear.conversion.
+
+Definition coding_structure_all_delivers_queue_priority_is_the_heap
+  : forall (A : Type), Queue.Priority A = Tree.Heap A
+  := fun (A : Type) . Identity.reflexivity (Queue.Priority A).
+
+Definition coding_structure_all_computes_queue_priority_max
+  : Queue.Priority.top
+      (Queue.Priority.Max.push Nat0.less_than_or_equal_to 2%n0
+        (Queue.Priority.Max.push Nat0.less_than_or_equal_to 3%n0
+          (Queue.Priority.Max.push Nat0.less_than_or_equal_to 1%n0 Queue.Priority.empty)))
+    = Some 3%n0
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_delivers_queue_priority_shared_law
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      forall (h : Queue.Priority A) (m : A),
+        Queue.Priority.Min.Ordered le h -> Queue.Priority.top h = Some m
+        -> Queue.Priority.All (fun (b : A) . le m b = true) h
+  := @Tree.Heap.Min.top.minimality.

@@ -125,8 +125,8 @@ Fixpoint bind {A : Type} {B : Type} (l : List A) (f : A -> List B) : List B :=
   end.
 
 (* [reverse] moves each element to the end of the reversed rest. Quadratic,
- * and the simplest shape for the proofs below; an accumulator version can
- * come with a proof that it agrees.
+ * and the simplest shape for the proofs below; [reverse.fast] is the linear
+ * version, proved to agree with it.
  *)
 (* List.reverse *)
 (* [forall {A : Type}, List A -> List A] *)
@@ -161,6 +161,16 @@ Fixpoint left {A : Type} {B : Type} (f : B -> A -> B) (z : B) (l : List A) : B :
   end.
 
 End fold. (* List.fold *)
+
+Module reverse. (* List.reverse *)
+
+(* Each element is put in front of an accumulator, so one pass suffices. *)
+(* List.reverse.fast *)
+(* [forall {A : Type}, List A -> List A] *)
+Definition fast := fun {A : Type} (l : List A) .
+  fold.left (fun (r : List A) (a : A) . a :: r) [] l.
+
+End reverse. (* List.reverse *)
 
 (* Membership, defined by recursion into [Prop]: [Contains a Nil] computes
  * to [Falsum] and [Contains a (Cons b l)] to [a = b \/ Contains a l], so
@@ -1365,6 +1375,27 @@ Proof.
 Qed.
 
 End preservation. (* List.reversal.preservation *)
+
+Module fast. (* List.reversal.fast *)
+
+(* List.reversal.fast.specification *)
+Theorem specification
+  : forall {A : Type} (l : List A), reverse.fast l = reverse l.
+Proof.
+  intros A l.
+  simpl reverse.fast in |- *.
+  leibniz (folding.left.reversal (fun (r : List &A) (a : &A) . a :: r) [] &l) in |- *.
+  simpl in |- *.
+  (* The folded function is [Cons] behind a [fun], and the stated type equates the two. *)
+  let proof c : fold.right (fun (a : &A) (r : List &A) . a :: r) [] (reverse &l)
+                  = reverse &l ++ []
+    := symm (concatenation.catamorphism (reverse &l) []).
+  leibniz &c in |- *.
+  leibniz (concatenation.right.identity (reverse &l)) in |- *.
+  quod idem est.
+Qed.
+
+End fast. (* List.reversal.fast *)
 
 End reversal. (* List.reversal *)
 
@@ -2971,6 +3002,33 @@ Proof.
       quod idem est.
     + ipso IH.
 Qed.
+
+Module additivity. (* List.counting.additivity *)
+
+Module over. (* List.counting.additivity.over *)
+
+(* List.counting.additivity.over.concatenation *)
+Theorem concatenation
+  : forall {A : Type} (p : A -> Bool) (l1 : List A) (l2 : List A),
+      count p (l1 ++ l2) = count p l1 + count p l2.
+Proof.
+  intros A p l1 l2.
+  match &l1 with | | a l1' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    match (&p &a) with | | end.
+    + leibniz &IH in |- *.
+      leibniz (Nat0.increment.specification (count &p &l1' + count &p &l2)) in |- *.
+      leibniz (Nat0.increment.specification (count &p &l1')) in |- *.
+      leibniz (Nat0.addition.associativity Nat.One (count &p &l1') (count &p &l2)) in |- *.
+      quod idem est.
+    + ipso &IH.
+Qed.
+
+End over. (* List.counting.additivity.over *)
+
+End additivity. (* List.counting.additivity *)
 
 Module zero. (* List.counting.zero *)
 

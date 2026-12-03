@@ -1534,3 +1534,9 @@ Definition types_all_delivers_numeral_fractional_comparable
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
+
+Definition types_all_delivers_map_annotated_coincident_equivalence
+  : forall (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
+      Map.Annotated.Coincident zero m1 m2 -> Map.Annotated.Coincident zero m2 m1
+  := fun (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) .
+      Symmetric.symmetry m1 m2.
