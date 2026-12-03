@@ -3,9 +3,10 @@
  *)
 
 (* A machine unit is a value of fixed width, the shape a machine stores and
- * moves: [Bit], [Byte], the words [Word.W16] to [Word.W128], and the integers
+ * moves: [Bit], [Byte], the words [Word.W16] to [Word.W128], the integers
  * [U8] to [U64] and [I8] to [I64], which read one to eight [Byte]s as a
- * number, unsigned or in two's complement.
+ * number, unsigned or in two's complement, and the floating-point numbers
+ * [F32] and [F64], which read a [U32] or a [U64] as IEEE 754 does.
  *)
 
 From JW Require Export Core.All.
@@ -28,6 +29,9 @@ From JW Require Export Types.Typeclass.Ordered.
 From JW Require Export Coding.Machine.Bit.
 From JW Require Export Coding.Machine.Byte.
 From JW Require Export Coding.Machine.Endian.
+From JW Require Export Coding.Machine.Float.IEEE754.
+From JW Require Export Coding.Machine.Float.IEEE754.F32.
+From JW Require Export Coding.Machine.Float.IEEE754.F64.
 From JW Require Export Coding.Machine.Modular.
 From JW Require Export Coding.Machine.Signed.
 From JW Require Export Coding.Machine.Signed.I16.

@@ -2321,3 +2321,121 @@ Definition coding_machine_all_delivers_i64_addition_inversion_subtraction
 Definition coding_machine_all_delivers_i64_subtraction_right_identity
   : forall (x : I64), (x - I64.Zero = x)%i64
   := I64.subtraction.right.identity.
+
+Definition coding_machine_all_delivers_f32
+  : F32
+  := F32.zero.positive.
+
+Definition coding_machine_all_computes_f32_classify_negative_zero
+  : F32.classify (F32.convert.from.bits 0x80000000%u32) = IEEE754.Classification.NegativeZero
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_positive_subnormal
+  : F32.classify (F32.convert.from.bits 0x00000001%u32) = IEEE754.Classification.PositiveSubnormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_positive_normal
+  : F32.classify (F32.convert.from.bits 0x3F800000%u32) = IEEE754.Classification.PositiveNormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_positive_infinity
+  : F32.classify (F32.convert.from.bits 0x7F800000%u32) = IEEE754.Classification.PositiveInfinity
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_quiet_nan
+  : F32.classify (F32.convert.from.bits 0x7FC00000%u32) = IEEE754.Classification.QuietNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_signaling_nan
+  : F32.classify (F32.convert.from.bits 0x7F800001%u32) = IEEE754.Classification.SignalingNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_convert_into_representation
+  : F32.convert.into.representation (F32.convert.from.bits 0x3F800000%u32)
+      = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b_signed I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_nan_quiet
+  : F32.convert.into.bits F32.nan.quiet = 0x7FC00000%u32
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_test_sign_minus
+  : F32.test.sign.minus F32.infinity.negative = true
+    /\ F32.test.sign.minus (F32.convert.from.bits 0xFFC00000%u32) = true
+    /\ F32.test.sign.minus (F32.convert.from.bits 0x7FC00000%u32) = false
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition coding_machine_all_computes_f32_test_nan_signaling
+  : F32.test.nan.signaling (F32.convert.from.bits 0x7F800001%u32) = true
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f32_conversion_representation_retraction
+  : forall (r : F32.Representation),
+      F32.convert.into.representation (F32.convert.from.representation r) = r
+  := F32.conversion.representation.retraction.
+
+Definition coding_machine_all_delivers_f32_conversion_representation_section
+  : forall (x : F32), F32.convert.from.representation (F32.convert.into.representation x) = x
+  := F32.conversion.representation.section.
+
+Definition coding_machine_all_delivers_f32_narrowing_rational_failure
+  : forall (x : F32), F32.convert.into.rational x = None <-> F32.test.finite x = false
+  := F32.narrowing.rational.failure.
+
+Definition coding_machine_all_delivers_f64
+  : F64
+  := F64.zero.positive.
+
+Definition coding_machine_all_computes_f64_classify_negative_zero
+  : F64.classify (F64.convert.from.bits 0x8000000000000000%u64)
+      = IEEE754.Classification.NegativeZero
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_positive_subnormal
+  : F64.classify (F64.convert.from.bits 0x0000000000000001%u64)
+      = IEEE754.Classification.PositiveSubnormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_positive_normal
+  : F64.classify (F64.convert.from.bits 0x3FF0000000000000%u64)
+      = IEEE754.Classification.PositiveNormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_positive_infinity
+  : F64.classify (F64.convert.from.bits 0x7FF0000000000000%u64)
+      = IEEE754.Classification.PositiveInfinity
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_quiet_nan
+  : F64.classify (F64.convert.from.bits 0x7FF8000000000000%u64) = IEEE754.Classification.QuietNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_signaling_nan
+  : F64.classify (F64.convert.from.bits 0x7FF0000000000001%u64)
+      = IEEE754.Classification.SignalingNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_convert_into_representation
+  : F64.convert.into.representation (F64.convert.from.bits 0x3FF0000000000000%u64)
+      = F64.Representation.Finite
+          0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b_signed I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_nan_quiet
+  : F64.convert.into.bits F64.nan.quiet = 0x7FF8000000000000%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_test_sign_minus
+  : F64.test.sign.minus (F64.convert.from.bits 0xFFF8000000000000%u64) = true
+    /\ F64.test.sign.minus (F64.convert.from.bits 0x7FF8000000000000%u64) = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_delivers_f64_conversion_representation_retraction
+  : forall (r : F64.Representation),
+      F64.convert.into.representation (F64.convert.from.representation r) = r
+  := F64.conversion.representation.retraction.
+
+Definition coding_machine_all_delivers_f64_conversion_representation_section
+  : forall (x : F64), F64.convert.from.representation (F64.convert.into.representation x) = x
+  := F64.conversion.representation.section.
