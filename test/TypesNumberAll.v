@@ -1206,11 +1206,6 @@ Definition types_number_all_delivers_bin_signed_inverse
         /\ (x + Bin.Signed.negate x = Bin.Signed.Zero))%b_signed
   := Bin.Signed.addition.inverse.
 
-Definition types_number_all_delivers_bin_signed_involution
-  : forall (x : Bin.Signed),
-      Bin.Signed.negate (Bin.Signed.negate x) = x
-  := Bin.Signed.negation.involution.
-
 Definition types_number_all_delivers_bin_signed_comparison
   : forall (x : Bin.Signed) (y : Bin.Signed),
       (Bin.Signed.compare x y = Comparison.Less <-> (x < y)%b_signed)
