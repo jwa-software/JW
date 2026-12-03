@@ -15,7 +15,7 @@ Module Sized. (* Sized *)
  * belongs to the class of that operation.
  *)
 Class T (C : Type) : Type :=
-  { cardinality : C -> Nat0 }.
+  { cardinality : C -> Nat0.Fast }.
 
 Abbreviation Sized := T.
 
@@ -27,8 +27,8 @@ Module test. (* test *)
 (* [forall {C : Type} {S : Sized C}, C -> Bool] *)
 Definition empty := fun {C : Type} {S : Sized C} (x : C) .
   match cardinality x with
-  | Nat0.Zero       => true
-  | Nat0.Positive _ => false
+  | Nat0.Fast.Zero       => true
+  | Nat0.Fast.Positive _ => false
   end.
 
 Module not. (* test.not *)
@@ -46,7 +46,7 @@ Module emptiness. (* emptiness *)
 (* emptiness.reflection *)
 Theorem reflection
   : forall {C : Type} {S : Sized C} (x : C),
-      Assert (test.empty x) <-> cardinality x = Nat0.Zero.
+      Assert (test.empty x) <-> cardinality x = Nat0.Fast.Zero.
 Proof.
   intros C S x.
   simpl test.empty in |- *.
@@ -68,7 +68,7 @@ Module inhabitation. (* inhabitation *)
 (* inhabitation.reflection *)
 Theorem reflection
   : forall {C : Type} {S : Sized C} (x : C),
-      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Zero).
+      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Fast.Zero).
 Proof.
   intros C S x.
   simpl test.not.empty in |- *.

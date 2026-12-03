@@ -567,23 +567,22 @@ Definition types_all_delivers_division
 
 Definition types_all_delivers_nth
   : Option Bool
-  := List.nth (List.Cons true List.Nil) Nat0.Zero.
+  := List.nth (List.Cons true List.Nil) Nat0.Fast.Zero.
 
 Definition types_all_delivers_split_at
   : List Bool * List Bool
-  := List.split.at' (Nat0.Positive Nat.One) (List.Cons true (List.Cons false List.Nil)).
+  := List.split.at' 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
 
 Definition types_all_delivers_replicate
   : List Bool
-  := List.replicate (Nat0.Positive Nat.One) true.
+  := List.replicate 1%nat0_fast true.
 
 Definition types_all_delivers_list_sum
-  : Nat0
-  := Nat0.add (List.sum (List.Cons (Nat0.Positive Nat.One) List.Nil))
-                    (List.product List.Nil).
+  : Nat0.Fast
+  := Nat0.Fast.add (List.sum (List.Cons 1%nat0_fast List.Nil)) (List.product List.Nil).
 
 Definition types_all_delivers_count
-  : Nat0
+  : Nat0.Fast
   := List.count (fun (b : Bool) . b) (List.Cons true List.Nil).
 
 Definition types_all_delivers_sorting
@@ -642,17 +641,13 @@ Definition types_all_delivers_integer_equal_to
   : Bool
   := Integer.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
-Definition types_all_delivers_range_nat0
-  : List Nat0
-  := List.range.nat0 (Nat0.Positive Nat.One).
-
 Definition types_all_delivers_range
-  : List Nat0
-  := List.range (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One)).
+  : List Nat0.Fast
+  := List.range 1%nat0_fast 2%nat0_fast_decimal.
 
 Definition types_all_delivers_range_inclusive
-  : List Nat0
-  := List.range.inclusive Nat0.Zero (Nat0.Positive Nat.One).
+  : List Nat0.Fast
+  := List.range.inclusive Nat0.Fast.Zero 1%nat0_fast.
 
 Definition types_all_delivers_extrema
   : Option Nat0 * Option Nat0
@@ -660,10 +655,9 @@ Definition types_all_delivers_extrema
     , List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
 
 Definition types_all_delivers_gauss
-  : Nat0.mul (Nat0.Positive (Nat.Successor Nat.One))
-      (List.sum (List.range.nat0 (Nat0.Positive (Nat.Successor Nat.One))))
-    = Nat0.mul (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One))
-  := List.enumeration.nat0.sum.closed.form Nat.One.
+  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
+    = Nat0.Fast.mul 1%nat0_fast 2%nat0_fast_decimal
+  := List.enumeration.sum.closed.form Nat.Fast.Unity.
 
 Definition types_all_delivers_divides
   : Prop
@@ -947,7 +941,8 @@ Definition types_all_delivers_power_nat0_idempotence
 
 Definition types_all_delivers_power_nat0_replication
   : forall (x : Nat0) (a : Nat0),
-      Power.nat0 Nat0.add Nat0.Zero a x = List.fold.right Nat0.add Nat0.Zero (List.replicate a x)
+      Power.nat0 Nat0.add Nat0.Zero a x
+      = List.fold.right Nat0.add Nat0.Zero (List.replicate (Nat0.Fast.convert.from.nat0 a) x)
   := Power.nat0.replication.
 
 Definition types_all_delivers_power_nat_fast_conversion
@@ -1383,18 +1378,39 @@ Definition types_all_delivers_list_comparable
 
 Definition types_all_computes_well_founded_recursion_on_the_length
   : @WF.recursion _ _ (fun (_ : List Nat) . Nat0)
-      (WF.induced.preservation (<)%n0 (@List.length Nat) Nat0_less_than_well_founded)
+      (WF.induced.preservation (<)%n0
+        (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
+        Nat0_less_than_well_founded)
       (fun (l : List Nat)
-        (recurse : forall (y : List Nat), Induced (<)%n0 List.length y l -> Nat0) .
+        (recurse
+          : forall (y : List Nat),
+              Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m)) y l
+              -> Nat0) .
         match l as l0
-          return (forall (y : List Nat), Induced (<)%n0 List.length y l0 -> Nat0) -> Nat0
+          return
+            (forall (y : List Nat),
+              Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m)) y l0
+              -> Nat0)
+            -> Nat0
         with
         | []%list =>
-            fun (_ : forall (y : List Nat), Induced (<)%n0 List.length y []%list -> Nat0) .
+            fun (_ : forall (y : List Nat),
+                  Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
+                    y []%list
+                  -> Nat0) .
               0%n0
         | (c :: l')%list =>
-            fun (r : forall (y : List Nat), Induced (<)%n0 List.length y (c :: l')%list -> Nat0) .
-              Nat0.increment (r l' (Nat0.incrementation.order.extensivity (List.length l')))
+            fun (r : forall (y : List Nat),
+                  Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
+                    y (c :: l')%list
+                  -> Nat0) .
+              Nat0.increment
+                (r l'
+                  (Identity.Leibniz
+                    (fun (n : Nat0) . (Nat0.Fast.convert.into.nat0 (List.length l') < n)%n0)
+                    (Identity.symmetry (Nat0.Fast.conversion.incrementation (List.length l')))
+                    (Nat0.incrementation.order.extensivity
+                      (Nat0.Fast.convert.into.nat0 (List.length l')))))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0
@@ -1425,11 +1441,11 @@ Definition types_all_computes_sigma_witness
 
 Definition types_all_delivers_list_plus_comparable
   : forall (A : Type) (C : Comparable A)
-      (a : List.Plus A) (b : List.Plus A),
+      (a : List+ A) (b : List+ A),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
   := fun (A : Type) (C : Comparable A)
-      (a : List.Plus A) (b : List.Plus A) .
+      (a : List+ A) (b : List+ A) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_list_fixed_comparable

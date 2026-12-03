@@ -56,10 +56,10 @@ Definition types_typeclass_all_delivers_sized_test_not_empty
 
 Definition types_typeclass_all_delivers_sized_emptiness_reflection
   : forall (C : Type) (S : Sized C) (x : C),
-      Assert (Sized.test.empty x) <-> Sized.cardinality x = Nat0.Zero
+      Assert (Sized.test.empty x) <-> Sized.cardinality x = Nat0.Fast.Zero
   := fun (C : Type) (S : Sized C) . @Sized.emptiness.reflection C S.
 
 Definition types_typeclass_all_delivers_sized_inhabitation_reflection
   : forall (C : Type) (S : Sized C) (x : C),
-      Assert (Sized.test.not.empty x) <-> ~ (Sized.cardinality x = Nat0.Zero)
+      Assert (Sized.test.not.empty x) <-> ~ (Sized.cardinality x = Nat0.Fast.Zero)
   := fun (C : Type) (S : Sized C) . @Sized.inhabitation.reflection C S.

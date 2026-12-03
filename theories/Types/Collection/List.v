@@ -68,8 +68,10 @@ Definition induction
         | Cons a l' => step a l' (go l')
         end.
 
-(* [+] and [*] below are [Nat0]'s; the few uses of [Nat] keep its prefix. *)
-Local Open Scope jw_nat0_scope.
+(* [+] and [*] below are [Nat0.Fast]'s; the uses of [Nat0] and [Nat] keep their
+ * prefix or delimiter.
+ *)
+Local Open Scope jw_nat0_fast_scope.
 
 Local Open Scope jw_bool_scope.
 
@@ -99,10 +101,10 @@ Notation "l1 ++ l2" := (concat l1 l2)
 Definition append := fun {A : Type} (l : List A) (a : A) . l ++ (a :: []).
 
 (* List.length *)
-(* [forall {A : Type}, List A -> Nat0] *)
-Fixpoint length {A : Type} (l : List A) : Nat0 :=
+(* [forall {A : Type}, List A -> Nat0.Fast] *)
+Fixpoint length {A : Type} (l : List A) : Nat0.Fast :=
   match l with
-  | []      => Nat0.Zero
+  | []      => Nat0.Fast.Zero
   | _ :: l' => ++ length l'
   end.
 
@@ -319,119 +321,51 @@ Fixpoint partition {A : Type} (p : A -> Bool) (l : List A)
       end
   end.
 
-(* Indexing from [Nat0.Zero]: [nth l i] is the element [i] places from the
- * front, [None] past the end. Recursion is on the list; the index is peeled
- * by one alongside, [Nat0.Positive Nat.One] being the last step before
- * [Nat0.Zero].
+(* Indexing from [Nat0.Fast.Zero]: [nth l i] is the element [i] places from
+ * the front, [None] past the end. Recursion is on the list; each step down it
+ * takes one from the index, a borrow that stops at its lowest 1 bit.
  *)
 (* List.nth *)
-(* [forall {A : Type}, List A -> Nat0 -> Option A] *)
-Fixpoint nth {A : Type} (l : List A) (i : Nat0) : Option A :=
-  match l with
-  | []      => None
-  | a :: l' =>
-      match i with
-      | Nat0.Zero                        => Some a
-      | Nat0.Positive Nat.One            => nth l' Nat0.Zero
-      | Nat0.Positive (Nat.Successor i') => nth l' i'
-      end
-  end.
-
-Module nth. (* List.nth *)
-
-Module nat0. (* List.nth.nat0 *)
-
-(* [nth] with the index in binary: each step down the list takes one from the
- * index, a borrow that stops at its lowest 1 bit.
- *)
-(* List.nth.nat0.fast *)
 (* [forall {A : Type}, List A -> Nat0.Fast -> Option A] *)
-Fixpoint fast {A : Type} (l : List A) (i : Nat0.Fast) : Option A :=
+Fixpoint nth {A : Type} (l : List A) (i : Nat0.Fast) : Option A :=
   match l with
   | []      => None
   | a :: l' =>
       match i with
       | Nat0.Fast.Zero       => Some a
-      | Nat0.Fast.Positive _ =>
-          fast l' (Nat0.Fast.sub.saturating i (Nat0.Fast.Positive Nat.Fast.Unity))
+      | Nat0.Fast.Positive _ => nth l' (Nat0.Fast.sub.saturating i 1)
       end
   end.
-
-End nat0. (* List.nth.nat0 *)
-
-End nth. (* List.nth *)
 
 (* [take n l] is the first [n] elements, all of [l] when there are fewer;
- * [drop n l] is what is left. Both recurse on the list, peeling the count
- * alongside as [nth] does.
+ * [drop n l] is what is left. Both recurse on the list, taking one from the
+ * count at each step, as [nth] does.
  *)
 (* List.take *)
-(* [forall {A : Type}, Nat0 -> List A -> List A] *)
-Fixpoint take {A : Type} (n : Nat0) (l : List A) : List A :=
-  match l with
-  | []      => []
-  | a :: l' =>
-      match n with
-      | Nat0.Zero                        => []
-      | Nat0.Positive Nat.One            => a :: []
-      | Nat0.Positive (Nat.Successor n') => a :: take n' l'
-      end
-  end.
-
-Module take. (* List.take *)
-
-Module nat0. (* List.take.nat0 *)
-
-(* [take] with the count in binary, one taken from it at each element kept. *)
-(* List.take.nat0.fast *)
 (* [forall {A : Type}, Nat0.Fast -> List A -> List A] *)
-Fixpoint fast {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
+Fixpoint take {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
       match n with
       | Nat0.Fast.Zero       => []
-      | Nat0.Fast.Positive _ =>
-          a :: fast (Nat0.Fast.sub.saturating n (Nat0.Fast.Positive Nat.Fast.Unity)) l'
+      | Nat0.Fast.Positive _ => a :: take (Nat0.Fast.sub.saturating n 1) l'
       end
   end.
-
-End nat0. (* List.take.nat0 *)
-
-End take. (* List.take *)
 
 (* List.drop *)
-(* [forall {A : Type}, Nat0 -> List A -> List A] *)
-Fixpoint drop {A : Type} (n : Nat0) (l : List A) : List A :=
-  match l with
-  | []      => []
-  | a :: l' =>
-      match n with
-      | Nat0.Zero                        => a :: l'
-      | Nat0.Positive Nat.One            => l'
-      | Nat0.Positive (Nat.Successor n') => drop n' l'
-      end
-  end.
-
-Module drop. (* List.drop *)
-
-Module nat0. (* List.drop.nat0 *)
-
-(* [drop] with the count in binary, one taken from it at each element dropped. *)
-(* List.drop.nat0.fast *)
 (* [forall {A : Type}, Nat0.Fast -> List A -> List A] *)
-Fixpoint fast {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
+Fixpoint drop {A : Type} (n : Nat0.Fast) (l : List A) : List A :=
   match l with
   | []      => []
   | a :: l' =>
       match n with
       | Nat0.Fast.Zero       => a :: l'
-      | Nat0.Fast.Positive _ =>
-          fast (Nat0.Fast.sub.saturating n (Nat0.Fast.Positive Nat.Fast.Unity)) l'
+      | Nat0.Fast.Positive _ => drop (Nat0.Fast.sub.saturating n 1) l'
       end
   end.
 
-End nat0. (* List.drop.nat0 *)
+Module drop. (* List.drop *)
 
 (* [l] from its first element [p] answers [false] on. *)
 (* List.drop.while *)
@@ -451,30 +385,16 @@ End drop. (* List.drop *)
 Module split. (* List.split *)
 
 (* List.split.at' *)
-(* [forall {A : Type}, Nat0 -> List A -> List A * List A] *)
-Definition at' := fun {A : Type} (n : Nat0) (l : List A) .
-  (take n l, drop n l).
-
-Module at'. (* List.split.at' *)
-
-Module nat0. (* List.split.at'.nat0 *)
-
-(* List.split.at'.nat0.fast *)
 (* [forall {A : Type}, Nat0.Fast -> List A -> List A * List A] *)
-Definition fast := fun {A : Type} (n : Nat0.Fast) (l : List A) .
-  (take.nat0.fast n l, drop.nat0.fast n l).
-
-End nat0. (* List.split.at'.nat0 *)
-
-End at'. (* List.split.at' *)
+Definition at' := fun {A : Type} (n : Nat0.Fast) (l : List A) .
+  (take n l, drop n l).
 
 End split. (* List.split *)
 
 Module replicate. (* List.replicate *)
 
-(* [replicate n a] is [a] repeated [n] times. A count of [Nat0.Zero] gives
- * [Nil]; a positive count recurses on its [Nat], one element per step, since
- * a [Nat0] has no step of its own to recurse on.
+(* [replicate.nat k a] is [a] repeated [k] times, one element for each step
+ * of the unary [k].
  *)
 (* List.replicate.nat *)
 (* [forall {A : Type}, Nat -> A -> List A] *)
@@ -484,34 +404,31 @@ Fixpoint nat {A : Type} (k : Nat) (a : A) : List A :=
   | Nat.Successor k' => a :: nat k' a
   end.
 
-Module nat0. (* List.replicate.nat0 *)
-
-(* The count is walked in unary, by [replicate.nat]: the list is as long as
- * the count, so the walk costs no more than the list.
- *)
-(* List.replicate.nat0.fast *)
-(* [forall {A : Type}, Nat0.Fast -> A -> List A] *)
-Definition fast := fun {A : Type} (n : Nat0.Fast) (a : A) .
-  match n with
-  | Nat0.Fast.Zero       => []
-  | Nat0.Fast.Positive p => replicate.nat (Nat.Fast.convert.into.nat p) a
-  end.
-
-End nat0. (* List.replicate.nat0 *)
-
 End replicate. (* List.replicate *)
 
+(* [replicate n a] is [a] repeated [n] times. [Nat0.Fast.Zero] gives [Nil]; a
+ * positive count is read from its bits, the list for [b :: 0] being the list
+ * for [b] twice and the list for [b :: 1] one more [a] in front of that, so the
+ * steps are as many as the bits.
+ *)
 (* List.replicate *)
-(* [forall {A : Type}, Nat0 -> A -> List A] *)
-Definition replicate := fun {A : Type} (n : Nat0) (a : A) .
+(* [forall {A : Type}, Nat0.Fast -> A -> List A] *)
+Definition replicate := fun {A : Type} (n : Nat0.Fast) (a : A) .
   match n with
-  | Nat0.Zero       => []
-  | Nat0.Positive k => replicate.nat k a
+  | Nat0.Fast.Zero       => []
+  | Nat0.Fast.Positive p =>
+      (fix go (q : Nat.Fast) : List A :=
+        match q with
+        | Nat.Fast.Unity        => a :: []
+        | Nat.Fast.AppendZero b => let r := go b in r ++ r
+        | Nat.Fast.AppendOne b  => let r := go b in a :: (r ++ r)
+        end)
+        p
   end.
 
 (* List.sum *)
-(* [List Nat0 -> Nat0] *)
-Definition sum := fun (l : List Nat0) . fold.right Nat0.add Nat0.Zero l.
+(* [List Nat0.Fast -> Nat0.Fast] *)
+Definition sum := fun (l : List Nat0.Fast) . fold.right Nat0.Fast.add Nat0.Fast.Zero l.
 
 (* The sum of [g x] over the elements [x] of [l], in their order, under any
  * [plus] and [zero]; its laws ask the class the two must belong to.
@@ -526,43 +443,22 @@ Fixpoint summation {X : Type} {A : Type} (plus : A -> A -> A) (zero : A) (g : X 
   end.
 
 (* List.product *)
-(* [List Nat0 -> Nat0] *)
-Definition product := fun (l : List Nat0) .
-  fold.right Nat0.mul Nat.One l.
+(* [List Nat0.Fast -> Nat0.Fast] *)
+Definition product := fun (l : List Nat0.Fast) .
+  fold.right Nat0.Fast.mul 1 l.
 
 (* [count p l] is how many elements [p] answers [true] on. *)
 (* List.count *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> Nat0] *)
-Fixpoint count {A : Type} (p : A -> Bool) (l : List A) : Nat0 :=
+(* [forall {A : Type}, (A -> Bool) -> List A -> Nat0.Fast] *)
+Fixpoint count {A : Type} (p : A -> Bool) (l : List A) : Nat0.Fast :=
   match l with
-  | []      => Nat0.Zero
+  | []      => Nat0.Fast.Zero
   | a :: l' =>
       match p a with
       | true  => ++ count p l'
       | false => count p l'
       end
   end.
-
-Module count. (* List.count *)
-
-Module nat0. (* List.count.nat0 *)
-
-(* [count] with the count kept in binary. *)
-(* List.count.nat0.fast *)
-(* [forall {A : Type}, (A -> Bool) -> List A -> Nat0.Fast] *)
-Fixpoint fast {A : Type} (p : A -> Bool) (l : List A) : Nat0.Fast :=
-  match l with
-  | []      => Nat0.Fast.Zero
-  | a :: l' =>
-      match p a with
-      | true  => Nat0.Fast.increment (fast p l')
-      | false => fast p l'
-      end
-  end.
-
-End nat0. (* List.count.nat0 *)
-
-End count. (* List.count *)
 
 (* Insertion sort, relative to a comparison [le] that answers [true] when
  * its first argument may come first. [insert] walks past every element
@@ -660,68 +556,36 @@ Fixpoint Sorted {A : Type} (le : A -> A -> Bool) (l : List A) : Prop :=
 
 Module range. (* List.range *)
 
-(* List.range.nat *)
-(* [Nat -> List Nat0] *)
-Fixpoint nat (p : Nat) : List Nat0 :=
-  match p with
-  | Nat.One          => Nat0.Zero :: []
-  | Nat.Successor p' => append (nat p') p'
-  end.
-
-(* List.range.nat0 *)
-(* [Nat0 -> List Nat0] *)
-Definition nat0 := fun (n : Nat0) .
-  match n with
-  | Nat0.Zero       => []
-  | Nat0.Positive p => range.nat p
-  end.
-
 (* [range.inclusive start stop] reaches [stop] itself: it is [range] run one
- * further, as [enumeration.inclusive.specification] states, and is written
- * on [range.nat0] as [range] is.
+ * further, as [enumeration.inclusive.specification] states, and is written as
+ * [range] is.
  *)
 (* List.range.inclusive *)
-(* [Nat0 -> Nat0 -> List Nat0] *)
-Definition inclusive := fun (start : Nat0) (stop : Nat0) .
-  map (Nat0.add start) (range.nat0 (Nat0.sub.saturating (Nat0.increment stop) start)).
-
-Module inclusive. (* List.range.inclusive *)
-
-Module nat0. (* List.range.inclusive.nat0 *)
-
-(* [range.inclusive] in binary, each number the one before it incremented.
- * The count is walked in unary: the list is as long as the count, so the walk
- * costs no more than the list.
- *)
-(* List.range.inclusive.nat0.fast *)
 (* [Nat0.Fast -> Nat0.Fast -> List Nat0.Fast] *)
-Definition fast := fun (start : Nat0.Fast) (stop : Nat0.Fast) .
-  match Nat0.Fast.sub.saturating (Nat0.Fast.increment stop) start with
-  | Nat0.Fast.Zero       => []
-  | Nat0.Fast.Positive k =>
-      (fix go (j : Nat) (n : Nat0.Fast) : List Nat0.Fast :=
-        match j with
-        | Nat.One          => n :: []
-        | Nat.Successor j' => n :: go j' (Nat0.Fast.increment n)
-        end)
-        (Nat.Fast.convert.into.nat k) start
-  end.
-
-End nat0. (* List.range.inclusive.nat0 *)
-
-End inclusive. (* List.range.inclusive *)
+Definition inclusive := fun (start : Nat0.Fast) (stop : Nat0.Fast) .
+  (fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+    match l with
+    | []      => []
+    | _ :: l' => n :: go l' (++ n)
+    end)
+    (replicate (Nat0.Fast.sub.saturating (++ stop) start) Unit.introduction) start.
 
 End range. (* List.range *)
 
-(* [range start stop] counts up from [start] and stops before [stop]: it
- * shifts as many numbers as separate the two. The subtraction is truncated,
- * so a [stop] at or below [start] leaves nothing to shift and the range is
- * empty.
+(* [range start stop] counts up from [start] and stops before [stop]: a walk
+ * down a list as long as the difference of the two, each number the one
+ * before it incremented. The subtraction is truncated, so a [stop] at or below
+ * [start] leaves nothing to walk and the range is empty.
  *)
 (* List.range *)
-(* [Nat0 -> Nat0 -> List Nat0] *)
-Definition range := fun (start : Nat0) (stop : Nat0) .
-  map (Nat0.add start) (range.nat0 (Nat0.sub.saturating stop start)).
+(* [Nat0.Fast -> Nat0.Fast -> List Nat0.Fast] *)
+Definition range := fun (start : Nat0.Fast) (stop : Nat0.Fast) .
+  (fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+    match l with
+    | []      => []
+    | _ :: l' => n :: go l' (++ n)
+    end)
+    (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start.
 
 (* [le a b] answers whether [a] may precede [b]; it is the comparison
  * [insert] and [sort.insertion] take. The maximum of a list is the later of
@@ -959,41 +823,6 @@ End concatenation. (* List.concatenation *)
 
 Module length. (* List.length *)
 
-(* [length.nat0.fast] stands in this law module, since an operation module
- * [length] would clash with it.
- *)
-Module nat0. (* List.length.nat0 *)
-
-(* [length] counted in binary. *)
-(* List.length.nat0.fast *)
-(* [forall {A : Type}, List A -> Nat0.Fast] *)
-Fixpoint fast {A : Type} (l : List A) : Nat0.Fast :=
-  match l with
-  | []      => Nat0.Fast.Zero
-  | _ :: l' => Nat0.Fast.increment (fast l')
-  end.
-
-Module fast. (* List.length.nat0.fast *)
-
-(* List.length.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (l : List A),
-      Nat0.Fast.convert.into.nat0 (length.nat0.fast l) = length l.
-Proof.
-  intros A l.
-  match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    mutatis mutandis in |- *.
-    leibniz &IH in |- *.
-    quod idem est.
-Qed.
-
-End fast. (* List.length.nat0.fast *)
-
-End nat0. (* List.length.nat0 *)
-
 (* length.additivity.over.concatenation *)
 Module additivity. (* List.length.additivity *)
 
@@ -1010,12 +839,12 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    leibniz (Nat0.incrementation.specification (length l1' + length l2))
-      in |- *.
-    leibniz (Nat0.incrementation.specification (length l1'))
-      in |- *.
-    leibniz (Nat0.addition.associativity Nat.One (length l1') (length l2))
-      in |- *.
+    mutatis mutandis in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
+    let y := Nat0.Fast.convert.into.nat0 (length &l2) in |- *.
+    leibniz (Nat0.incrementation.specification (&x + &y)%n0),
+            (Nat0.incrementation.specification &x),
+            (Nat0.addition.associativity Nat.One &x &y) in |- *.
     quod idem est.
 Qed.
 
@@ -1027,8 +856,8 @@ End additivity. (* List.length.additivity *)
 Theorem catamorphism
   : forall {A : Type} (l : List A),
       length l
-      = fold.right (fun (_ : A) (n : Nat0) . (++ n))
-                  Nat0.Zero
+      = fold.right (fun (_ : A) (n : Nat0.Fast) . (++ n))
+                  Nat0.Fast.Zero
                   l.
 Proof.
   intros A l.
@@ -1055,9 +884,12 @@ Proof.
   lemma cons : length (&a :: &r) = ++ length &r.
   { ipso (Identity.reflexivity _). }
   leibniz &cons in |- *.
-  let proof below := Nat0.incrementation.order.extensivity (length &r).
-  let proof within := Nat0.addition.right.order.extensivity (length &q) (++ length &r).
-  simpl ( _ <= _ ) in &within.
+  mutatis mutandis in |- *.
+  let x := Nat0.Fast.convert.into.nat0 (length &r) in |- *.
+  let y := Nat0.Fast.convert.into.nat0 (length &q) in |- *.
+  let proof below := Nat0.incrementation.order.extensivity &x.
+  let proof within := Nat0.addition.right.order.extensivity &y (++ &x)%n0.
+  simpl ( _ <= _ )%n0 in &within.
   match &within with | same | smaller end.
   - leibniz <- &same in |- *.
     ipso &below.
@@ -1668,8 +1500,10 @@ Proof.
   leibniz (appending.specification l a) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
   simpl in |- *.
-  leibniz (Nat0.incrementation.specification (length l)) in |- *.
-  leibniz (Nat0.addition.commutativity Nat.One (length l)) in |- *.
+  mutatis mutandis in |- *.
+  let x := Nat0.Fast.convert.into.nat0 (length &l) in |- *.
+  leibniz (Nat0.incrementation.specification &x) in |- *.
+  leibniz (Nat0.addition.commutativity Nat.One &x) in |- *.
   quod idem est.
 Qed.
 
@@ -2524,31 +2358,36 @@ End inversion. (* List.zipping.inversion *)
 (* List.zipping.length *)
 Theorem length
   : forall {A : Type} {B : Type} (l1 : List A) (l2 : List B),
-      length (zip l1 l2) = Nat0.min (length l1) (length l2).
+      length (zip l1 l2) = Nat0.Fast.min (length l1) (length l2).
 Proof.
   intros A B l1.
   match l1 with | | a l1' by IH end per List.induction.
   - intros l2.
     match l2 with | | b l2' end.
     + simpl in |- *.
-      simpl Ordered.min, Nat0.compare in |- *.
+      simpl Ordered.min, Nat0.Fast.compare in |- *.
       quod idem est.
     + simpl in |- *.
-      leibniz (Nat0.minimum.left.annihilation (++ length l2')) in |- *.
+      mutatis mutandis in |- *.
+      leibniz (Nat0.minimum.left.annihilation
+                (++ Nat0.Fast.convert.into.nat0 (length l2'))%n0) in |- *.
       quod idem est.
   - intros l2.
     match l2 with | | b l2' end.
     + simpl in |- *.
-      leibniz (Nat0.minimum.right.annihilation (++ length l1')) in |- *.
+      mutatis mutandis in |- *.
+      leibniz (Nat0.minimum.right.annihilation
+                (++ Nat0.Fast.convert.into.nat0 (length l1'))%n0) in |- *.
       quod idem est.
     + simpl in |- *.
       leibniz (IH l2') in |- *.
-      leibniz (Nat0.incrementation.specification
-                (Nat0.min (length l1') (length l2'))) in |- *.
-      leibniz (Nat0.minimum.left.distributivity.addition
-                Nat.One (length l1') (length l2')) in |- *.
-      leibniz (Nat0.incrementation.specification (length l1')) in |- *.
-      leibniz (Nat0.incrementation.specification (length l2')) in |- *.
+      mutatis mutandis in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
+      leibniz (Nat0.incrementation.specification (Nat0.min &x &y)) in |- *.
+      leibniz (Nat0.minimum.left.distributivity.addition Nat.One &x &y) in |- *.
+      leibniz (Nat0.incrementation.specification &x) in |- *.
+      leibniz (Nat0.incrementation.specification &y) in |- *.
       quod idem est.
 Qed.
 
@@ -2732,25 +2571,33 @@ Proof.
       quod idem est.
     + simpl in e.
       let proof e' := symm e.
-      leibniz (Nat0.incrementation.specification (length l2')) in e'.
-      leibniz (Nat0.addition.commutativity Nat.One (length l2')) in e'.
-      let proof h := Nat0.addition.right.identity.absence (length l2') Nat.One.
+      mutatis mutandis in &e'.
+      let y := Nat0.Fast.convert.into.nat0 (length &l2') in &e'.
+      leibniz (Nat0.incrementation.specification &y) in e'.
+      leibniz (Nat0.addition.commutativity Nat.One &y) in e'.
+      let proof h := Nat0.addition.right.identity.absence &y Nat.One.
       simpl (~ _) in h.
       modus ponens h, e' |- f.
       ex f quodlibet.
   - intros l2 e.
     match l2 with | | b l2' end.
     + simpl in e.
-      leibniz (Nat0.incrementation.specification (length l1')) in e.
-      leibniz (Nat0.addition.commutativity Nat.One (length l1')) in e.
-      let proof h := Nat0.addition.right.identity.absence (length l1') Nat.One.
+      mutatis mutandis in &e.
+      let x := Nat0.Fast.convert.into.nat0 (length &l1') in &e.
+      leibniz (Nat0.incrementation.specification &x) in e.
+      leibniz (Nat0.addition.commutativity Nat.One &x) in e.
+      let proof h := Nat0.addition.right.identity.absence &x Nat.One.
       simpl (~ _) in h.
       modus ponens h, e |- f.
       ex f quodlibet.
     + simpl in e.
-      leibniz (Nat0.incrementation.specification (length l1')) in e.
-      leibniz (Nat0.incrementation.specification (length l2')) in e.
+      mutatis mutandis in &e.
+      leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l1')))
+        in e.
+      leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (length l2')))
+        in e.
       let proof e' := Nat0.addition.left.cancellation e.
+      let proof e' := Nat0.Fast.conversion.injectivity &e'.
       let proof IH' := IH l2' e'.
       simpl unzip in IH'.
       let proof e'' := Product.introduction.injectivity IH'.
@@ -2791,15 +2638,16 @@ Local Close Scope jw_product_scope.
 Module indexing. (* List.indexing *)
 
 (* [nth] answers exactly for the indices below the length. Each step of the
- * index is one step of the list, so the halves lift [IH] through
- * [Nat0.Positive Nat.One] added on both sides of the order.
+ * list takes one from the index, so a positive index is written as one more
+ * than what is left of it, and the halves lift [IH] through the increment on
+ * both sides of the order.
  *)
 
 Module forward. (* List.indexing.forward *)
 
 (* List.indexing.forward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {i : Nat0},
+  : forall {A : Type} {l : List A} {i : Nat0.Fast},
       (forsome (a : A), nth l i = Some a) -> i < length l.
 Proof.
   intros A l.
@@ -2809,23 +2657,36 @@ Proof.
     simpl in e.
     ex e quodlibet.
   - intros i h.
-    match i with | | i' end.
+    match i with | | p end.
     + simpl in |- *.
-      leibniz (Nat0.incrementation.specification (length l')) in |- *.
-      leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
-      ipso (Nat0.addition.right.order.positivity (length l') Nat.One).
-    + match i' with | | i'' end.
-      * simpl in h.
-        let proof lt := IH Nat0.Zero h.
-        simpl in |- *.
-        leibniz (Nat0.incrementation.specification (length l')) in |- *.
-        ipso (Nat0.addition.order.strict.monotonicity Nat.One Nat0.Zero (length l') lt).
-      * simpl in h.
-        let proof lt := IH i'' h.
-        simpl in |- *.
-        leibniz (Nat0.incrementation.specification (length l')) in |- *.
-        ipso (Nat0.addition.order.strict.monotonicity
-                Nat.One i'' (length l') lt).
+      mutatis mutandis in |- *.
+      ipso (Nat0.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 (length l'))).
+    + lemma step
+        : forall (q : Nat.Fast),
+            Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
+      {
+        intros q.
+        mutatis mutandis in |- *.
+        match (Nat.Fast.convert.into.nat &q) with | | r end.
+        - simpl in |- *.
+          quod idem est.
+        - simpl in |- *.
+          simpl Nat.increment in |- *.
+          quod idem est.
+      }
+      lemma lift : forall (m : Nat0.Fast) (n : Nat0.Fast), m < n -> ++ m < ++ n.
+      {
+        intros m n lt.
+        mutatis mutandis in &lt |- *.
+        leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+                (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in |- *.
+        ipso (Nat0.addition.order.strict.monotonicity Nat.One _ _ &lt).
+      }
+      simpl in h.
+      let proof lt := IH _ h.
+      leibniz (&step &p) in |- *.
+      simpl in |- *.
+      ipso (&lift _ _ &lt).
 Qed.
 
 End forward. (* List.indexing.forward *)
@@ -2834,43 +2695,58 @@ Module backward. (* List.indexing.backward *)
 
 (* List.indexing.backward.specification *)
 Lemma specification
-  : forall {A : Type} {l : List A} {i : Nat0},
+  : forall {A : Type} {l : List A} {i : Nat0.Fast},
       i < length l -> forsome (a : A), nth l i = Some a.
 Proof.
   intros A l.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
     simpl in h.
+    mutatis mutandis in &h.
     simpl ( _ < _ )%n0 in h.
     match h with | k e end.
-    let proof r := Nat0.addition.right.identity.absence i k.
+    let proof r := Nat0.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
     simpl (~ _) in r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
-    match i with | | i' end.
+    match i with | | p end.
     + simpl in |- *.
       exists b.
       quod idem est.
-    + match i' with | | i'' end.
-      * simpl in h.
-        leibniz (Nat0.incrementation.specification (length l')) in h.
-        let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (length l') h.
-        simpl in |- *.
-        ipso (IH Nat0.Zero lt).
-      * simpl in h.
-        leibniz (Nat0.incrementation.specification (length l')) in h.
-        let proof lt := Nat0.addition.order.strict.cancellation
-                      Nat.One i'' (length l') h.
-        simpl in |- *.
-        ipso (IH i'' lt).
+    + lemma step
+        : forall (q : Nat.Fast),
+            Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
+      {
+        intros q.
+        mutatis mutandis in |- *.
+        match (Nat.Fast.convert.into.nat &q) with | | r end.
+        - simpl in |- *.
+          quod idem est.
+        - simpl in |- *.
+          simpl Nat.increment in |- *.
+          quod idem est.
+      }
+      lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
+      {
+        intros m n lt.
+        mutatis mutandis in &lt |- *.
+        leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+                (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
+        ipso (Nat0.addition.order.strict.cancellation Nat.One _ _ &lt).
+      }
+      leibniz (&step &p) in &h.
+      simpl in h.
+      let proof lt := &lower _ _ &h.
+      simpl in |- *.
+      ipso (IH _ lt).
 Qed.
 
 End backward. (* List.indexing.backward *)
 
 (* List.indexing.specification *)
 Theorem specification
-  : forall {A : Type} (l : List A) (i : Nat0),
+  : forall {A : Type} (l : List A) (i : Nat0.Fast),
       (forsome (a : A), nth l i = Some a) <-> i < length l.
 Proof.
   intros A l i.
@@ -2882,14 +2758,31 @@ Qed.
 (* One step past the head is one step of the index. *)
 (* List.indexing.increment *)
 Lemma increment
-  : forall {A : Type} (a : A) (l : List A) (i : Nat0), nth (a :: l) (++ i) = nth l i.
+  : forall {A : Type} (a : A) (l : List A) (i : Nat0.Fast), nth (a :: l) (++ i) = nth l i.
 Proof.
   intros A a l i.
-  match i with | | p end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
+  lemma back : Nat0.Fast.sub.saturating (++ &i) 1 = &i.
+  {
+    mutatis mutandis in |- *.
+    leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &i)),
+            (Nat0.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &i)) in |- *.
+    ipso (Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &i) Nat.One).
+  }
+  lemma positive : forsome (q : Nat.Fast), ++ &i = Nat0.Fast.Positive q.
+  {
+    match &i with | | p end.
+    - exists Nat.Fast.Unity.
+      simpl in |- *.
+      quod idem est.
+    - exists (Nat.Fast.increment &p).
+      simpl in |- *.
+      quod idem est.
+  }
+  match &positive with | introduction q e end.
+  leibniz &e in &back |- *.
+  simpl in |- *.
+  leibniz &back in |- *.
+  quod idem est.
 Qed.
 
 Module left. (* List.indexing.left *)
@@ -2897,35 +2790,50 @@ Module left. (* List.indexing.left *)
 (* An index below the length of [l1] reads [l1], whatever follows it. *)
 (* List.indexing.left.invariance *)
 Theorem invariance
-  : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0),
+  : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
       i < length l1 -> nth (l1 ++ l2) i = nth l1 i.
 Proof.
   intros A l1 l2.
   match l1 with | | b l' by IH end per List.induction.
   - intros i h.
     simpl in h.
+    mutatis mutandis in &h.
     simpl ( _ < _ )%n0 in h.
     match h with | k e end.
-    let proof r := Nat0.addition.right.identity.absence i k.
+    let proof r := Nat0.addition.right.identity.absence (Nat0.Fast.convert.into.nat0 i) k.
     simpl (~ _) in r.
     modus ponens r, e |- f.
     ex f quodlibet.
   - intros i h.
-    match i with | | i' end.
+    match i with | | p end.
     + simpl in |- *.
       quod idem est.
-    + match i' with | | i'' end.
-      * simpl in h.
-        leibniz (Nat0.incrementation.specification (length l')) in h.
-        let proof lt := Nat0.addition.order.strict.cancellation Nat.One Nat0.Zero (length l') h.
-        simpl in |- *.
-        ipso (IH Nat0.Zero lt).
-      * simpl in h.
-        leibniz (Nat0.incrementation.specification (length l')) in h.
-        let proof lt := Nat0.addition.order.strict.cancellation
-                      Nat.One i'' (length l') h.
-        simpl in |- *.
-        ipso (IH i'' lt).
+    + lemma step
+        : forall (q : Nat.Fast),
+            Nat0.Fast.Positive q = ++ Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1.
+      {
+        intros q.
+        mutatis mutandis in |- *.
+        match (Nat.Fast.convert.into.nat &q) with | | r end.
+        - simpl in |- *.
+          quod idem est.
+        - simpl in |- *.
+          simpl Nat.increment in |- *.
+          quod idem est.
+      }
+      lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), ++ m < ++ n -> m < n.
+      {
+        intros m n lt.
+        mutatis mutandis in &lt |- *.
+        leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
+                (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)) in &lt.
+        ipso (Nat0.addition.order.strict.cancellation Nat.One _ _ &lt).
+      }
+      leibniz (&step &p) in &h.
+      simpl in h.
+      let proof lt := &lower _ _ &h.
+      simpl in |- *.
+      ipso (IH _ lt).
 Qed.
 
 End left. (* List.indexing.left *)
@@ -2935,7 +2843,7 @@ Module right. (* List.indexing.right *)
 (* An index past [l1] reads [l2], moved down by the length of [l1]. *)
 (* List.indexing.right.translation *)
 Theorem translation
-  : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0),
+  : forall {A : Type} (l1 : List A) (l2 : List A) (i : Nat0.Fast),
       nth (l1 ++ l2) (length l1 + i) = nth l2 i.
 Proof.
   intros A l1 l2 i.
@@ -2944,10 +2852,13 @@ Proof.
     quod idem est.
   - lemma shift : (++ length &l') + &i = ++ (length &l' + &i).
     {
+      mutatis mutandis in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 &i in |- *.
       leibniz
-        (Nat0.incrementation.specification (length l')),
-        (Nat0.incrementation.specification (length l' + i)),
-        (Nat0.addition.associativity (Nat0.Positive Nat.One) (length l') i)
+        (Nat0.incrementation.specification &x),
+        (Nat0.incrementation.specification (&x + &y)%n0),
+        (Nat0.addition.associativity (Nat0.Positive Nat.One) &x &y)
         in |- *.
       quod idem est.
     }
@@ -2961,107 +2872,91 @@ Qed.
 
 End right. (* List.indexing.right *)
 
-Module nat0. (* List.indexing.nat0 *)
+End indexing. (* List.indexing *)
 
-Module fast. (* List.indexing.nat0.fast *)
+Module taking. (* List.taking *)
 
-(* List.indexing.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (l : List A) (i : Nat0.Fast),
-      nth.nat0.fast l i = nth l (Nat0.Fast.convert.into.nat0 i).
+(* One more to take past the head is one more element kept. *)
+(* List.taking.increment *)
+Lemma increment
+  : forall {A : Type} (a : A) (l : List A) (n : Nat0.Fast), take (++ n) (a :: l) = a :: take n l.
+Proof.
+  intros A a l n.
+  lemma back : Nat0.Fast.sub.saturating (++ &n) 1 = &n.
+  {
+    mutatis mutandis in |- *.
+    leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &n)),
+            (Nat0.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &n)) in |- *.
+    ipso (Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &n) Nat.One).
+  }
+  lemma positive : forsome (q : Nat.Fast), ++ &n = Nat0.Fast.Positive q.
+  {
+    match &n with | | p end.
+    - exists Nat.Fast.Unity.
+      simpl in |- *.
+      quod idem est.
+    - exists (Nat.Fast.increment &p).
+      simpl in |- *.
+      quod idem est.
+  }
+  match &positive with | introduction q e end.
+  leibniz &e in &back |- *.
+  simpl in |- *.
+  leibniz &back in |- *.
+  quod idem est.
+Qed.
+
+(* List.taking.length *)
+Theorem length
+  : forall {A : Type} (l : List A) (n : Nat0.Fast),
+      length (take n l) = Nat0.Fast.min n (length l).
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction.
-  - intros i.
-    simpl in |- *.
-    quod idem est.
-  - intros i.
-    match &i with | | p end.
-    + simpl in |- *.
-      quod idem est.
-    + lemma step
-        : Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive &p)
-          = ++ Nat0.Fast.convert.into.nat0
-                (Nat0.Fast.sub.saturating
-                  (Nat0.Fast.Positive &p) (Nat0.Fast.Positive Nat.Fast.Unity)).
+  lemma peel : forall (n : Nat0.Fast), n = 0 \/ forsome (j : Nat0.Fast), n = ++ j.
+  {
+    intros n.
+    match &n with | | p end.
+    - ipso (disjoin (refl Nat0.Fast.Zero), _).
+    - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
       {
+        exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
         mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &p) with | | q end.
+        match (Nat.Fast.convert.into.nat &p) with | | r end.
         - simpl in |- *.
           quod idem est.
         - simpl in |- *.
           simpl Nat.increment in |- *.
           quod idem est.
       }
-      leibniz &step in |- *.
-      let i' := Nat0.Fast.sub.saturating
-                  (Nat0.Fast.Positive &p) (Nat0.Fast.Positive Nat.Fast.Unity) in |- *.
-      leibniz (indexing.increment &a &l' (Nat0.Fast.convert.into.nat0 &i')) in |- *.
-      simpl in |- *.
-      ipso (&IH &i').
-Qed.
-
-End fast. (* List.indexing.nat0.fast *)
-
-End nat0. (* List.indexing.nat0 *)
-
-End indexing. (* List.indexing *)
-
-Module taking. (* List.taking *)
-
-(* List.taking.length *)
-Theorem length
-  : forall {A : Type} (l : List A) (n : Nat0),
-      length (take n l) = Nat0.min n (length l).
-Proof.
-  intros A l.
+      ipso (disjoin _, facto).
+  }
   match l with | | a l' by IH end per List.induction.
   - intros n.
     simpl in |- *.
-    leibniz (Nat0.minimum.right.annihilation n) in |- *.
+    mutatis mutandis in |- *.
+    leibniz (Nat0.minimum.right.annihilation (Nat0.Fast.convert.into.nat0 n)) in |- *.
     quod idem est.
   - intros n.
-    match n with | | n' end.
-    + simpl in |- *.
-      leibniz (Nat0.minimum.left.annihilation (++ length l')) in |- *.
+    match (&peel &n) with | zero | positive end.
+    + leibniz &zero in |- *.
+      simpl in |- *.
+      mutatis mutandis in |- *.
+      leibniz (Nat0.minimum.left.annihilation
+                (++ Nat0.Fast.convert.into.nat0 (length l'))%n0) in |- *.
       quod idem est.
-    + match n' with | | n'' end.
-      * simpl in |- *.
-        leibniz (Nat0.incrementation.specification (length l')) in |- *.
-        leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
-        modus aequans
-          (Ordered.minimum.specification (Nat0.Positive Nat.One)
-            (length l' + Nat.One)),
-          (Nat0.addition.right.order.extensivity
-            (length l') Nat.One) |- e.
-        leibniz e in |- *.
-        quod idem est.
-      * simpl in |- *.
-        leibniz (IH n'') in |- *.
-        leibniz (Nat0.incrementation.specification
-                  (Nat0.min n'' (length l'))) in |- *.
-        leibniz (Nat0.minimum.left.distributivity.addition
-                  Nat.One n'' (length l')) in |- *.
-        lemma facto
-          : Nat0.min (Nat.Successor &n'') (Nat.One + length &l')
-          = Nat0.min (Nat.Successor &n'') (++ length &l').
-        {
-          leibniz (Nat0.incrementation.specification (length l')) in |- *.
-          quod idem est.
-        }
-        ipso facto.
-Qed.
-
-(* One more to take past the head is one more element kept. *)
-(* List.taking.increment *)
-Lemma increment
-  : forall {A : Type} (a : A) (l : List A) (n : Nat0), take (++ n) (a :: l) = a :: take n l.
-Proof.
-  intros A a l n.
-  match n with | | p end.
-  - match l with | | b l' end; simpl in |- *; quod idem est.
-  - simpl in |- *.
-    quod idem est.
+    + match &positive with | introduction j e end.
+      leibniz &e in |- *.
+      leibniz (taking.increment &a &l' &j) in |- *.
+      simpl in |- *.
+      leibniz (IH &j) in |- *.
+      mutatis mutandis in |- *.
+      let x := Nat0.Fast.convert.into.nat0 &j in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+      leibniz (Nat0.incrementation.specification (Nat0.min &x &y)),
+              (Nat0.minimum.left.distributivity.addition Nat.One &x &y),
+              (Nat0.incrementation.specification &x),
+              (Nat0.incrementation.specification &y) in |- *.
+      quod idem est.
 Qed.
 
 (* Taking as many as there are keeps them all. *)
@@ -3080,152 +2975,96 @@ Proof.
     ipso facto.
 Qed.
 
-Module nat0. (* List.taking.nat0 *)
-
-Module fast. (* List.taking.nat0.fast *)
-
-(* List.taking.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (n : Nat0.Fast) (l : List A),
-      take.nat0.fast n l = take (Nat0.Fast.convert.into.nat0 n) l.
-Proof.
-  intros A n l.
-  extro &n.
-  match &l with | | a l' by IH end per List.induction.
-  - intros n.
-    simpl in |- *.
-    quod idem est.
-  - intros n.
-    match &n with | | p end.
-    + simpl in |- *.
-      quod idem est.
-    + lemma step
-        : Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive &p)
-          = ++ Nat0.Fast.convert.into.nat0
-                (Nat0.Fast.sub.saturating
-                  (Nat0.Fast.Positive &p) (Nat0.Fast.Positive Nat.Fast.Unity)).
-      {
-        mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &p) with | | q end.
-        - simpl in |- *.
-          quod idem est.
-        - simpl in |- *.
-          simpl Nat.increment in |- *.
-          quod idem est.
-      }
-      leibniz &step in |- *.
-      let n' := Nat0.Fast.sub.saturating
-                  (Nat0.Fast.Positive &p) (Nat0.Fast.Positive Nat.Fast.Unity) in |- *.
-      leibniz (taking.increment &a &l' (Nat0.Fast.convert.into.nat0 &n')) in |- *.
-      simpl in |- *.
-      ipso (congru (Cons &a), (&IH &n')).
-Qed.
-
-End fast. (* List.taking.nat0.fast *)
-
-End nat0. (* List.taking.nat0 *)
-
 End taking. (* List.taking *)
 
 Module dropping. (* List.dropping *)
 
 (* List.dropping.length *)
 Theorem length
-  : forall {A : Type} (l : List A) (n : Nat0),
-      length (drop n l) = Nat0.sub.saturating (length l) n.
+  : forall {A : Type} (l : List A) (n : Nat0.Fast),
+      length (drop n l) = Nat0.Fast.sub.saturating (length l) n.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
-  - intros n.
-    simpl in |- *.
-    quod idem est.
-  - intros n.
-    match n with | | n' end.
-    + simpl in |- *.
-      leibniz (Nat0.subtraction.saturating.right.identity (++ length l')) in |- *.
-      quod idem est.
-    + match n' with | | n'' end.
-      * simpl in |- *.
-        leibniz (Nat0.incrementation.specification (length l')) in |- *.
-        leibniz (Nat0.addition.commutativity Nat.One (length l')) in |- *.
-        leibniz (Nat0.subtraction.saturating.inversion.addition
-                  (length l') Nat.One) in |- *.
-        quod idem est.
-      * simpl in |- *.
-        leibniz (IH n'') in |- *.
-        leibniz (Nat0.incrementation.specification (length l')) in |- *.
-        lemma facto
-          : Nat0.sub.saturating (length &l') n''
-            = Nat0.sub.saturating (Nat.One + length &l')
-                                        (Nat.One + n'').
-        {
-          leibniz (Nat0.subtraction.saturating.cancellation
-                    Nat.One (length l') n'') in |- *.
-          quod idem est.
-        }
-        ipso facto.
-Qed.
-
-(* Dropping none keeps them all. *)
-(* List.dropping.identity *)
-Theorem identity : forall {A : Type} (l : List A), drop Nat0.Zero l = l.
-Proof.
-  intros A l.
-  match l with | | a l' end; simpl in |- *; quod idem est.
-Qed.
-
-Module nat0. (* List.dropping.nat0 *)
-
-Module fast. (* List.dropping.nat0.fast *)
-
-(* List.dropping.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (n : Nat0.Fast) (l : List A),
-      drop.nat0.fast n l = drop (Nat0.Fast.convert.into.nat0 n) l.
-Proof.
-  intros A n l.
-  extro &n.
-  match &l with | | a l' by IH end per List.induction.
-  - intros n.
-    simpl in |- *.
-    quod idem est.
-  - intros n.
+  lemma peel : forall (n : Nat0.Fast), n = 0 \/ forsome (j : Nat0.Fast), n = ++ j.
+  {
+    intros n.
     match &n with | | p end.
-    + simpl in |- *.
-      quod idem est.
-    + lemma step
-        : Nat0.Fast.convert.into.nat0 (Nat0.Fast.Positive &p)
-          = ++ Nat0.Fast.convert.into.nat0
-                (Nat0.Fast.sub.saturating
-                  (Nat0.Fast.Positive &p) (Nat0.Fast.Positive Nat.Fast.Unity)).
+    - ipso (disjoin (refl Nat0.Fast.Zero), _).
+    - lemma facto : forsome (j : Nat0.Fast), Nat0.Fast.Positive &p = ++ j.
       {
+        exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1).
         mutatis mutandis in |- *.
-        match (Nat.Fast.convert.into.nat &p) with | | q end.
+        match (Nat.Fast.convert.into.nat &p) with | | r end.
         - simpl in |- *.
           quod idem est.
         - simpl in |- *.
           simpl Nat.increment in |- *.
           quod idem est.
       }
-      leibniz &step in |- *.
-      let n' := Nat0.Fast.sub.saturating
-                  (Nat0.Fast.Positive &p) (Nat0.Fast.Positive Nat.Fast.Unity) in |- *.
-      lemma past : forall (k : Nat0), drop (++ k) (&a :: &l') = drop k &l'.
-      {
-        intros k.
-        match &k with | | q end.
-        - match &l' with | | b l'' end; simpl in |- *; quod idem est.
-        - simpl in |- *.
-          quod idem est.
-      }
-      leibniz (&past (Nat0.Fast.convert.into.nat0 &n')) in |- *.
+      ipso (disjoin _, facto).
+  }
+  lemma past : forall (b : A) (m : List A) (k : Nat0.Fast), drop (++ k) (b :: m) = drop k m.
+  {
+    intros b m k.
+    lemma back : Nat0.Fast.sub.saturating (++ &k) 1 = &k.
+    {
+      mutatis mutandis in |- *.
+      leibniz (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 &k)),
+              (Nat0.addition.commutativity Nat.One (Nat0.Fast.convert.into.nat0 &k)) in |- *.
+      ipso
+        (Nat0.subtraction.saturating.inversion.addition (Nat0.Fast.convert.into.nat0 &k) Nat.One).
+    }
+    lemma positive : forsome (q : Nat.Fast), ++ &k = Nat0.Fast.Positive q.
+    {
+      match &k with | | p end.
+      - exists Nat.Fast.Unity.
+        simpl in |- *.
+        quod idem est.
+      - exists (Nat.Fast.increment &p).
+        simpl in |- *.
+        quod idem est.
+    }
+    match &positive with | introduction q e end.
+    leibniz &e in &back |- *.
+    simpl in |- *.
+    leibniz &back in |- *.
+    quod idem est.
+  }
+  match l with | | a l' by IH end per List.induction.
+  - intros n.
+    match &n with | | p end;
+      simpl in |- *;
+      simpl Nat0.Fast.sub.saturating, Nat0.Fast.sub in |- *;
+      quod idem est.
+  - intros n.
+    match (&peel &n) with | zero | positive end.
+    + leibniz &zero in |- *.
       simpl in |- *.
-      ipso (&IH &n').
+      mutatis mutandis in |- *.
+      leibniz (Nat0.subtraction.saturating.right.identity
+                (++ Nat0.Fast.convert.into.nat0 (length l'))%n0) in |- *.
+      quod idem est.
+    + match &positive with | introduction j e end.
+      leibniz &e in |- *.
+      leibniz (&past &a &l' &j) in |- *.
+      leibniz (IH &j) in |- *.
+      simpl in |- *.
+      mutatis mutandis in |- *.
+      let x := Nat0.Fast.convert.into.nat0 &j in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (length &l') in |- *.
+      leibniz (Nat0.incrementation.specification &x),
+              (Nat0.incrementation.specification &y),
+              (Nat0.subtraction.saturating.cancellation Nat.One &y &x) in |- *.
+      quod idem est.
 Qed.
 
-End fast. (* List.dropping.nat0.fast *)
-
-End nat0. (* List.dropping.nat0 *)
+(* Dropping none keeps them all. *)
+(* List.dropping.identity *)
+Theorem identity : forall {A : Type} (l : List A), drop Nat0.Fast.Zero l = l.
+Proof.
+  intros A l.
+  match l with | | a l' end; simpl in |- *; quod idem est.
+Qed.
 
 Module while. (* List.dropping.while *)
 
@@ -3260,7 +3099,7 @@ Module splitting. (* List.splitting *)
 
 (* List.splitting.decomposition *)
 Theorem decomposition
-  : forall {A : Type} (l : List A) (n : Nat0),
+  : forall {A : Type} (l : List A) (n : Nat0.Fast),
       take n l ++ drop n l = l.
 Proof.
   intros A l.
@@ -3269,96 +3108,94 @@ Proof.
     simpl in |- *.
     quod idem est.
   - intros n.
-    match n with | | n' end.
+    match n with | | p end.
     + simpl in |- *.
       quod idem est.
-    + match n' with | | n'' end.
-      * simpl in |- *.
-        quod idem est.
-      * simpl in |- *.
-        leibniz (IH n'') in |- *.
-        quod idem est.
+    + simpl in |- *.
+      leibniz (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) in |- *.
+      quod idem est.
 Qed.
-
-Module at'. (* List.splitting.at' *)
-
-Module nat0. (* List.splitting.at'.nat0 *)
-
-Module fast. (* List.splitting.at'.nat0.fast *)
-
-(* List.splitting.at'.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (n : Nat0.Fast) (l : List A),
-      split.at'.nat0.fast n l = split.at' (Nat0.Fast.convert.into.nat0 n) l.
-Proof.
-  intros A n l.
-  simpl split.at'.nat0.fast, split.at' in |- *.
-  leibniz (taking.nat0.fast.specification &n &l), (dropping.nat0.fast.specification &n &l)
-    in |- *.
-  quod idem est.
-Qed.
-
-End fast. (* List.splitting.at'.nat0.fast *)
-
-End nat0. (* List.splitting.at'.nat0 *)
-
-End at'. (* List.splitting.at' *)
 
 End splitting. (* List.splitting *)
 
 Module replication. (* List.replication *)
 
-Module nat. (* List.replication.nat *)
-
-(* List.replication.nat.length *)
-Lemma length
-  : forall {A : Type} (k : Nat) (a : A), length (replicate.nat k a) = k.
+(* [replicate] reads its count from the bits; [replicate.nat] walks it in unary. *)
+(* List.replication.specification *)
+Theorem specification
+  : forall {A : Type} (q : Nat.Fast) (a : A),
+      replicate (Nat0.Fast.Positive q) a = replicate.nat (Nat.Fast.convert.into.nat q) a.
 Proof.
-  intros A k a.
-  match k with | | k' by IH end per Nat.induction.
+  intros A q a.
+  lemma split
+    : forall (m : Nat) (k : Nat),
+        replicate.nat (m + k)%n &a = concat (replicate.nat m &a) (replicate.nat k &a).
+  {
+    intros m k.
+    match m with | | m' by IH end per Nat.induction.
+    - simpl in |- *.
+      quod idem est.
+    - simpl in |- *.
+      leibniz &IH in |- *.
+      quod idem est.
+  }
+  simpl replicate in |- *.
+  match q with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end
+    per Nat.Fast.induction.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
-    leibniz IH in |- *.
+    leibniz (&split (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &b)), &IH
+      in |- *.
+    quod idem est.
+  - simpl in |- *.
+    leibniz (&split (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &b)), &IH
+      in |- *.
+    quod idem est.
+Qed.
+
+(* The list for [b :: 0] is the list for [b] twice, and the list for [b :: 1]
+ * one element more, so the length follows the bits.
+ *)
+(* List.replication.length *)
+Theorem length
+  : forall {A : Type} (n : Nat0.Fast) (a : A), length (replicate n a) = n.
+Proof.
+  intros A n a.
+  lemma even
+    : forall (r : List A) (q : Nat.Fast),
+        length r = Nat0.Fast.Positive q
+        -> length (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
+  {
+    intros r q e.
+    leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
+    mutatis mutandis in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  lemma odd
+    : forall (r : List A) (q : Nat.Fast),
+        length r = Nat0.Fast.Positive q
+        -> length (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
+  {
+    intros r q e.
+    simpl in |- *.
+    leibniz (length.additivity.over.concatenation &r &r), &e in |- *.
+    mutatis mutandis in |- *.
     simpl in |- *.
     simpl Nat.increment in |- *.
     quod idem est.
-Qed.
-
-End nat. (* List.replication.nat *)
-
-(* List.replication.length *)
-Theorem length
-  : forall {A : Type} (n : Nat0) (a : A), length (replicate n a) = n.
-Proof.
-  intros A n a.
-  match n with | | k end.
+  }
+  match n with | | p end.
   - simpl in |- *.
     quod idem est.
-  - simpl in |- *.
-    ipso (replication.nat.length k a).
+  - simpl replicate in |- *.
+    match p with | Unity | AppendZero (p' by IH) | AppendOne (p' by IH) end per Nat.Fast.induction.
+    + simpl in |- *.
+      quod idem est.
+    + ipso (&even _ _ &IH).
+    + ipso (&odd _ _ &IH).
 Qed.
-
-Module nat0. (* List.replication.nat0 *)
-
-Module fast. (* List.replication.nat0.fast *)
-
-(* List.replication.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (n : Nat0.Fast) (a : A),
-      replicate.nat0.fast n a = replicate (Nat0.Fast.convert.into.nat0 n) a.
-Proof.
-  intros A n a.
-  match &n with | | p end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    quod idem est.
-Qed.
-
-End fast. (* List.replication.nat0.fast *)
-
-End nat0. (* List.replication.nat0 *)
 
 End replication. (* List.replication *)
 
@@ -3370,7 +3207,7 @@ Module over. (* List.sum.additivity.over *)
 
 (* List.sum.additivity.over.concatenation *)
 Theorem concatenation
-  : forall (l1 : List Nat0) (l2 : List Nat0),
+  : forall (l1 : List Nat0.Fast) (l2 : List Nat0.Fast),
       sum (l1 ++ l2) = sum l1 + sum l2.
 Proof.
   intros l1 l2.
@@ -3380,8 +3217,9 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    leibniz (Nat0.addition.associativity
-              a (fold.right Nat0.add Nat0.Zero l1') (fold.right Nat0.add Nat0.Zero l2))
+    leibniz (Nat0.Fast.addition.associativity
+              a (fold.right Nat0.Fast.add Nat0.Fast.Zero l1')
+              (fold.right Nat0.Fast.add Nat0.Fast.Zero l2))
       in |- *.
     quod idem est.
 Qed.
@@ -3394,47 +3232,13 @@ End sum. (* List.sum *)
 
 Module product. (* List.product *)
 
-(* [product.nat0.fast] stands in this law module, since an operation module
- * [product] would clash with it.
- *)
-Module nat0. (* List.product.nat0 *)
-
-(* [product] of numbers in binary. *)
-(* List.product.nat0.fast *)
-(* [List Nat0.Fast -> Nat0.Fast] *)
-Definition fast := fun (l : List Nat0.Fast) .
-  fold.right Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) l.
-
-Module fast. (* List.product.nat0.fast *)
-
-(* List.product.nat0.fast.specification *)
-Theorem specification
-  : forall (l : List Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (product.nat0.fast l)
-      = product (map Nat0.Fast.convert.into.nat0 l).
-Proof.
-  intros l.
-  simpl product.nat0.fast, product in |- *.
-  match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    mutatis mutandis in |- *.
-    leibniz &IH in |- *.
-    quod idem est.
-Qed.
-
-End fast. (* List.product.nat0.fast *)
-
-End nat0. (* List.product.nat0 *)
-
 Module multiplicativity. (* List.product.multiplicativity *)
 
 Module over. (* List.product.multiplicativity.over *)
 
 (* List.product.multiplicativity.over.concatenation *)
 Theorem concatenation
-  : forall (l1 : List Nat0) (l2 : List Nat0),
+  : forall (l1 : List Nat0.Fast) (l2 : List Nat0.Fast),
       product (l1 ++ l2) = product l1 * product l2.
 Proof.
   intros l1 l2.
@@ -3442,21 +3246,20 @@ Proof.
   match l1 with | | a l1' by IH end per List.induction.
   - leibniz (concatenation.left.identity l2) in |- *.
     lemma facto
-      : fold.right Nat0.mul Nat.One &l2
-        = Nat.One
-          * fold.right Nat0.mul Nat.One &l2.
+      : fold.right Nat0.Fast.mul 1 &l2
+        = 1 * fold.right Nat0.Fast.mul 1 &l2.
     {
-      leibniz (Nat0.multiplication.left.identity
-                (fold.right Nat0.mul Nat.One l2))
-        in |- *.
+      match (Nat0.Fast.multiplication.identity (fold.right Nat0.Fast.mul 1 &l2)) with
+      | left _ end.
+      leibniz &left in |- *.
       quod idem est.
     }
     ipso facto.
   - simpl in |- *.
     leibniz IH in |- *.
-    leibniz (Nat0.multiplication.associativity
-              a (fold.right Nat0.mul Nat.One l1')
-              (fold.right Nat0.mul Nat.One l2)) in |- *.
+    leibniz (Nat0.Fast.multiplication.associativity
+              a (fold.right Nat0.Fast.mul 1 l1')
+              (fold.right Nat0.Fast.mul 1 l2)) in |- *.
     quod idem est.
 Qed.
 
@@ -3500,9 +3303,12 @@ Proof.
   - simpl in |- *.
     match (&p &a) with | | end.
     + leibniz &IH in |- *.
-      leibniz (Nat0.incrementation.specification (count &p &l1' + count &p &l2)) in |- *.
-      leibniz (Nat0.incrementation.specification (count &p &l1')) in |- *.
-      leibniz (Nat0.addition.associativity Nat.One (count &p &l1') (count &p &l2)) in |- *.
+      mutatis mutandis in |- *.
+      let x := Nat0.Fast.convert.into.nat0 (count &p &l1') in |- *.
+      let y := Nat0.Fast.convert.into.nat0 (count &p &l2) in |- *.
+      leibniz (Nat0.incrementation.specification (&x + &y)%n0),
+              (Nat0.incrementation.specification &x),
+              (Nat0.addition.associativity Nat.One &x &y) in |- *.
       quod idem est.
     + ipso &IH.
 Qed.
@@ -3511,34 +3317,87 @@ End over. (* List.counting.additivity.over *)
 
 End additivity. (* List.counting.additivity *)
 
+(* The list for [b :: 0] is the list for [b] twice, and the list for [b :: 1]
+ * one element more, so the count follows the bits, all or none of them
+ * counted.
+ *)
 (* List.counting.replication *)
 Theorem replication
-  : forall {A : Type} (p : A -> Bool) (n : Nat0) (a : A),
-      count p (replicate n a) = Support.iverson Nat0.Zero n (p a).
+  : forall {A : Type} (p : A -> Bool) (n : Nat0.Fast) (a : A),
+      count p (replicate n a) = Support.iverson Nat0.Fast.Zero n (p a).
 Proof.
   intros A p n a.
-  match &n with | | k end.
-  - simpl in |- *.
-    match (&p &a) with | | end.
+  match (&p &a) with | | end |- c.
+  - simpl Support.iverson in |- *.
+    lemma even
+      : forall (r : List A) (q : Nat.Fast),
+          count &p r = Nat0.Fast.Positive q
+          -> count &p (r ++ r) = Nat0.Fast.Positive (Nat.Fast.AppendZero q).
+    {
+      intros r q e.
+      leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
+      mutatis mutandis in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma odd
+      : forall (r : List A) (q : Nat.Fast),
+          count &p r = Nat0.Fast.Positive q
+          -> count &p (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
+    {
+      intros r q e.
+      simpl in |- *.
+      leibniz &c in |- *.
+      simpl in |- *.
+      leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
+      mutatis mutandis in |- *.
+      simpl in |- *.
+      simpl Nat.increment in |- *.
+      quod idem est.
+    }
+    match &n with | | k end.
     + simpl in |- *.
       quod idem est.
-    + simpl in |- *.
-      quod idem est.
-  - simpl replicate in |- *.
-    match &k with | | k' by IH end per Nat.induction.
-    + simpl in |- *.
-      match (&p &a) with | | end.
+    + simpl replicate in |- *.
+      match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
+        per Nat.Fast.induction.
       * simpl in |- *.
-        quod idem est.
-      * simpl in |- *.
-        quod idem est.
-    + simpl in |- *.
-      match (&p &a) with | | end |- c.
-      * leibniz &IH in |- *.
+        leibniz &c in |- *.
         simpl in |- *.
-        simpl Nat.increment in |- *.
         quod idem est.
-      * ipso &IH.
+      * ipso (&even _ _ &IH).
+      * ipso (&odd _ _ &IH).
+  - simpl Support.iverson in |- *.
+    lemma even
+      : forall (r : List A), count &p r = 0 -> count &p (r ++ r) = 0.
+    {
+      intros r e.
+      leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    lemma odd
+      : forall (r : List A), count &p r = 0 -> count &p (&a :: (r ++ r)) = 0.
+    {
+      intros r e.
+      simpl in |- *.
+      leibniz &c in |- *.
+      leibniz (counting.additivity.over.concatenation &p &r &r), &e in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    match &n with | | k end.
+    + simpl in |- *.
+      quod idem est.
+    + simpl replicate in |- *.
+      match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
+        per Nat.Fast.induction.
+      * simpl in |- *.
+        leibniz &c in |- *.
+        simpl in |- *.
+        quod idem est.
+      * ipso (&even _ &IH).
+      * ipso (&odd _ &IH).
 Qed.
 
 Module zero. (* List.counting.zero *)
@@ -3546,7 +3405,7 @@ Module zero. (* List.counting.zero *)
 (* List.counting.zero.specification *)
 Theorem specification
   : forall {A : Type} (p : A -> Bool) (l : List A),
-      count p l = Nat0.Zero <-> All (fun (a : A) . p a = false) l.
+      count p l = Nat0.Fast.Zero <-> All (fun (a : A) . p a = false) l.
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction.
@@ -3560,9 +3419,11 @@ Proof.
     match (p a) with | | end.
     + divide et impera.
       * intro e.
-        leibniz (Nat0.incrementation.specification (count p l')) in e.
-        leibniz (Nat0.addition.commutativity Nat.One (count p l')) in e.
-        let proof r := Nat0.addition.right.identity.absence (count p l') Nat.One.
+        mutatis mutandis in &e.
+        let x := Nat0.Fast.convert.into.nat0 (count &p &l') in &e.
+        leibniz (Nat0.incrementation.specification &x) in e.
+        leibniz (Nat0.addition.commutativity Nat.One &x) in e.
+        let proof r := Nat0.addition.right.identity.absence &x Nat.One.
         simpl (~ _) in r.
         modus ponens r, e |- f.
         ex f quodlibet.
@@ -3579,31 +3440,6 @@ Proof.
 Qed.
 
 End zero. (* List.counting.zero *)
-
-Module nat0. (* List.counting.nat0 *)
-
-Module fast. (* List.counting.nat0.fast *)
-
-(* List.counting.nat0.fast.specification *)
-Theorem specification
-  : forall {A : Type} (p : A -> Bool) (l : List A),
-      Nat0.Fast.convert.into.nat0 (count.nat0.fast p l) = count p l.
-Proof.
-  intros A p l.
-  match &l with | | a l' by IH end per List.induction.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    match (&p &a) with | | end.
-    + mutatis mutandis in |- *.
-      leibniz &IH in |- *.
-      quod idem est.
-    + ipso &IH.
-Qed.
-
-End fast. (* List.counting.nat0.fast *)
-
-End nat0. (* List.counting.nat0 *)
 
 End counting. (* List.counting *)
 
@@ -4039,7 +3875,7 @@ Proof.
   - intros l2.
     match &l2 with | | c l2' by IH2 end per List.induction.
     + simpl in |- *.
-      match (Nat0.addition.identity (++ length &l1')) with | _ r end.
+      match (Nat0.Fast.addition.identity (++ length &l1')) with | _ r end.
       leibniz &r in |- *.
       quod idem est.
     + simpl in |- *.
@@ -4048,18 +3884,22 @@ Proof.
         let proof h := &IH1 (&c :: &l2').
         simpl in &h.
         leibniz &h in |- *.
-        leibniz (Nat0.incrementation.specification (length &l1' + ++ length &l2')) in |- *.
-        leibniz (Nat0.incrementation.specification (length &l1')) in |- *.
-        leibniz (Nat0.addition.associativity
-                  (Nat0.Positive Nat.One) (length &l1') (++ length &l2'))
+        mutatis mutandis in |- *.
+        let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
+        let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
+        leibniz (Nat0.incrementation.specification (&x + ++ &y)%n0),
+                (Nat0.incrementation.specification &x),
+                (Nat0.addition.associativity (Nat0.Positive Nat.One) &x (++ &y)%n0)
           in |- *.
         quod idem est.
       * simpl in &IH2 |- *.
         leibniz &IH2 in |- *.
-        leibniz (Nat0.incrementation.specification (++ length &l1' + length &l2')) in |- *.
-        leibniz (Nat0.incrementation.specification (length &l2')) in |- *.
-        ipso (Nat0.addition.left.commutativity
-                (Nat0.Positive Nat.One) (++ length &l1') (length &l2')).
+        mutatis mutandis in |- *.
+        let x := Nat0.Fast.convert.into.nat0 (length &l1') in |- *.
+        let y := Nat0.Fast.convert.into.nat0 (length &l2') in |- *.
+        leibniz (Nat0.incrementation.specification (++ &x + &y)%n0),
+                (Nat0.incrementation.specification &y) in |- *.
+        ipso (Nat0.addition.left.commutativity (Nat0.Positive Nat.One) (++ &x)%n0 &y).
 Qed.
 
 (* List.merging.sortedness *)
@@ -4318,7 +4158,7 @@ Proof.
         (merging.length
           &le (&d :: &m') (fold.right (List.merge &le) [] &s'))
         in |- *.
-      ipso (Nat0.addition.associativity
+      ipso (Nat0.Fast.addition.associativity
               (length &l) (length (&d :: &m'))
               (length (fold.right (List.merge &le) [] &s'))).
 Qed.
@@ -4517,7 +4357,13 @@ Proof.
               (&a :: []))
       in |- *.
     leibniz &IH in |- *.
-    ipso (symm (Nat0.incrementation.specification (length &l'))).
+    lemma one : length (&a :: []) = 1.
+    { ipso (Identity.reflexivity _). }
+    lemma cons : length (&a :: &l') = ++ length &l'.
+    { ipso (Identity.reflexivity _). }
+    leibniz &one, &cons in |- *.
+    mutatis mutandis in |- *.
+    ipso (symm (Nat0.incrementation.specification (Nat0.Fast.convert.into.nat0 (length &l')))).
 Qed.
 
 End preservation. (* List.sorting.merge.preservation *)
@@ -4531,343 +4377,317 @@ End sorting. (* List.sorting *)
  *)
 Module enumeration. (* List.enumeration *)
 
-Module nat. (* List.enumeration.nat *)
-
-(* List.enumeration.nat.length *)
-Lemma length
-  : forall (p : Nat), length (range.nat p) = p.
-Proof.
-  intros p.
-  match p with | | p' by IH end per Nat.induction.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    leibniz (appending.length (range.nat p') p') in |- *.
-    leibniz IH in |- *.
-    simpl in |- *.
-    simpl Nat.increment in |- *.
-    quod idem est.
-Qed.
-
-Module forward. (* List.enumeration.nat.forward *)
-
-(* List.enumeration.nat.forward.membership *)
-Lemma membership
-  : forall {p : Nat} {i : Nat0},
-      range.nat p contains_member i -> i < p.
-Proof.
-  intros p.
-  match p with | | p' by IH end per Nat.induction.
-  - intros i h.
-    simpl in h.
-    match h with | e | f end.
-    + leibniz e in |- *.
-      simpl ( _ < _ )%n0 in |- *.
-      exists Nat.One.
-      simpl in |- *.
-      quod idem est.
-    + ex f quodlibet.
-  - intros i h.
-    simpl in h.
-    modus aequans
-      (membership
-        .distributivity
-        .over
-        .concatenation
-          (i) (range.nat p') (Nat0.Positive p' :: [])),
-      h |- h'.
-    lemma facto : &i < Nat.One + p'.
-    {
-      leibniz (Nat0.addition.commutativity Nat.One p') in |- *.
-      lemma below : i <= p'.
-      {
-        simpl ( _ <= _ )%n0 in |- *.
-        match h' with | h1 | h2 end.
-        + ipso (disjoin _, (IH i h1)).
-        + simpl in h2.
-          match h2 with | e | f end.
-          * ipso (disjoin e, _).
-          * ex f quodlibet.
-      }
-      ipso (modus aequans
-            (Nat0.order.discreteness i p'),
-            below).
-    }
-    ipso facto.
-Qed.
-
-End forward. (* List.enumeration.nat.forward *)
-
-Module backward. (* List.enumeration.nat.backward *)
-
-(* List.enumeration.nat.backward.membership *)
-Lemma membership
-  : forall {p : Nat} {i : Nat0},
-      i < p -> range.nat p contains_member i.
-Proof.
-  intros p.
-  match p with | | p' by IH end per Nat.induction.
-  - intros i h.
-    simpl ( _ < _ )%n0 in h.
-    match h with | k e end.
-    match i with | | q end.
-    + simpl in |- *.
-      ipso (disjoin (refl Nat0.Zero), _).
-    + simpl in e.
-      let proof e' := Nat0.positive.injectivity e.
-      match q with | | q' end; simpl in e'; ex e' quodlibet.
-  - intros i h.
-    let proof h : i < Nat.One + p' := &h.
-    leibniz (Nat0.addition.commutativity Nat.One p') in h.
-    modus aequans (Nat0.order.discreteness i p'), h |- h'.
-    simpl in |- *.
-    lemma side : range.nat p' contains_member i
-                  \/ (Nat0.Positive p' :: []) contains_member i.
-    {
-      simpl ( _ <= _ )%n0 in h'.
-      match h' with | e | lt end.
-      + lemma singleton : (Nat0.Positive &p' :: []) contains_member &i.
-        {
-          simpl in |- *.
-          ipso (disjoin e, _).
-        }
-        ipso (disjoin _, &singleton).
-      + ipso (disjoin (IH i lt), _).
-    }
-    ipso (modus aequans
-            (membership.distributivity.over.concatenation
-                i (range.nat p') (Nat0.Positive p' :: [])),
-          side).
-Qed.
-
-End backward. (* List.enumeration.nat.backward *)
-
-End nat. (* List.enumeration.nat *)
-
-Module nat0. (* List.enumeration.nat0 *)
-
-(* List.enumeration.nat0.length *)
-Theorem length : forall (n : Nat0), length (range.nat0 n) = n.
-Proof.
-  intros n.
-  match n with | | p end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    ipso (enumeration.nat.length p).
-Qed.
-
-Module membership. (* List.enumeration.nat0.membership *)
-
-(* List.enumeration.nat0.membership.specification *)
-Theorem specification
-  : forall (n : Nat0) (i : Nat0),
-      range.nat0 n contains_member i <-> i < n.
-Proof.
-  intros n i.
-  match n with | | p end.
-  - simpl in |- *.
-    divide et impera.
-    + intro f.
-      ex f quodlibet.
-    + intro h.
-      simpl ( _ < _ )%n0 in h.
-      match h with | k e end.
-      let proof r := Nat0.addition.right.identity.absence i k.
-      simpl (~ _) in r.
-      modus ponens r, e |- f.
-      ex f quodlibet.
-  - simpl in |- *.
-    divide et impera.
-    + ipso (@enumeration.nat.forward.membership  p i).
-    + ipso (@enumeration.nat.backward.membership p i).
-Qed.
-
-End membership. (* List.enumeration.nat0.membership *)
-
-Module sum. (* List.enumeration.nat0.sum *)
-
-Module closed. (* List.enumeration.nat0.sum.closed *)
-
-(* [sum (range n)] without walking the list: [n * (n + Nat.One) / Two], with
- * both sides multiplied by two since there is no division. It is stated on
- * [range.nat0]; another start gives a different sum.
- *)
-(* List.enumeration.nat0.sum.closed.form *)
-Theorem form
-  : forall (p : Nat),
-      Nat.Successor Nat.One
-      * sum (range.nat0 (Nat.Successor p))
-      = p * Nat.Successor p.
-Proof.
-  intros p.
-  match p with | | p' by IH end per Nat.induction.
-  - simpl sum in |- *.
-    simpl in |- *.
-    quod idem est.
-  - lemma facto
-      : Nat.Successor Nat.One
-        * sum (append (range.nat0 (Nat.Successor &p'))
-                      (Nat.Successor &p'))
-        = Nat.Successor &p'
-          * Nat.Successor (Nat.Successor &p').
-    {
-      leibniz (appending.specification
-                (range.nat0 (Nat.Successor p'))
-                (Nat.Successor p')) in |- *.
-      leibniz (sum.additivity.over.concatenation
-                (range.nat0 (Nat.Successor p'))
-                (Nat0.Positive (Nat.Successor p') :: []))
-        in |- *.
-      lemma facto
-        : Nat.Successor Nat.One
-          * (sum (range.nat0 (Nat.Successor &p'))
-            + Nat.Successor &p')
-          = Nat.Successor &p'
-            * Nat.Successor (Nat.Successor &p').
-      {
-        leibniz (Nat0.multiplication.left.distributivity.over.addition
-                  (Nat.Successor Nat.One)
-                  (sum (range.nat0 (Nat.Successor p')))
-                  (Nat.Successor p')) in |- *.
-        leibniz IH in |- *.
-        leibniz <- (Nat0.multiplication.right.distributivity.over.addition
-                      (Nat.Successor p') p' (Nat.Successor Nat.One))
-          in |- *.
-        lemma facto
-          : (&p' + Nat.Successor Nat.One)%n
-            * Nat.Successor &p'
-            = Nat.Successor &p'
-              * Nat.Successor (Nat.Successor &p').
-        {
-          leibniz (Nat.addition.commutativity p' (Nat.Successor Nat.One)) in |- *.
-          lemma facto
-            : Nat.Successor (Nat.Successor &p')
-              * Nat.Successor &p'
-              = Nat.Successor &p'
-                * Nat.Successor (Nat.Successor &p').
-          {
-            leibniz (Nat0.multiplication.commutativity
-                      (Nat.Successor p') (Nat.Successor (Nat.Successor p'))) in |- *.
-            quod idem est.
-          }
-          ipso facto.
-        }
-        ipso facto.
-      }
-      ipso facto.
-    }
-    ipso facto.
-Qed.
-
-End closed. (* List.enumeration.nat0.sum.closed *)
-
-End sum. (* List.enumeration.nat0.sum *)
-
-End nat0. (* List.enumeration.nat0 *)
-
+(* The range walks a list as long as it, so its length is that list's. *)
 (* List.enumeration.length *)
 Theorem length
-  : forall (start : Nat0) (stop : Nat0),
-      length (range start stop) = Nat0.sub.saturating stop start.
+  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
+      length (range start stop) = Nat0.Fast.sub.saturating stop start.
 Proof.
   intros start stop.
+  lemma walk
+    : forall (l : List Unit) (n : Nat0.Fast),
+        length
+          ((fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+            match l with
+            | []      => []
+            | _ :: l' => n :: go l' (++ n)
+            end)
+            l n)
+        = length l.
+  {
+    intros l.
+    match &l with | | u l' by IH end per List.induction.
+    - intros n.
+      simpl in |- *.
+      quod idem est.
+    - intros n.
+      simpl in |- *.
+      leibniz (&IH (++ &n)) in |- *.
+      quod idem est.
+  }
   simpl range in |- *.
-  leibniz (mapping.preservation.length
-            (Nat0.add start)
-            (range.nat0 (Nat0.sub.saturating stop start))) in |- *.
-  ipso (enumeration.nat0.length (Nat0.sub.saturating stop start)).
+  leibniz (&walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start)
+    in |- *.
+  ipso (replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction).
 Qed.
 
 Module membership. (* List.enumeration.membership *)
 
+(* The walk from [n] down [k] elements holds the numbers from [n] up to
+ * [n + k], not reaching it.
+ *)
 (* List.enumeration.membership.specification *)
 Theorem specification
-  : forall (start : Nat0) (stop : Nat0) (i : Nat0),
+  : forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
       range start stop contains_member i <-> start <= i /\ i < stop.
 Proof.
   intros start stop i.
-  simpl range in |- *.
-  match (Closure.Reflexive.totality start stop) with | below | above end.
-  - let proof reach := Nat0.subtraction.saturating.specification below.
-    divide et impera.
-    + intro h.
-      modus aequans
-        (mapping.membership.specification
-          (Nat0.add start) i
-          (range.nat0 (Nat0.sub.saturating stop start))),
-        h |- w.
-      match w with | j c end.
-      match c with | m e end.
-      modus aequans
-        (enumeration.nat0.membership.specification
-          (Nat0.sub.saturating stop start) j),
-        m |- lt.
+  lemma next : forall (m : Nat0.Fast), m < ++ m.
+  {
+    intros m.
+    mutatis mutandis in |- *.
+    ipso (Nat0.incrementation.order.extensivity _).
+  }
+  lemma shift : forall (m : Nat0.Fast) (k : Nat0.Fast), ++ m + k = m + ++ k.
+  {
+    intros m k.
+    mutatis mutandis in |- *.
+    let x := Nat0.Fast.convert.into.nat0 &m in |- *.
+    let y := Nat0.Fast.convert.into.nat0 &k in |- *.
+    leibniz (Nat0.incrementation.specification &x),
+            (Nat0.incrementation.specification &y),
+            (Nat0.addition.associativity Nat.One &x &y) in |- *.
+    ipso (Nat0.addition.left.commutativity Nat.One &x &y).
+  }
+  lemma succession : forall (m : Nat0.Fast) (k : Nat0.Fast), m < k -> ++ m <= k.
+  {
+    intros m k h.
+    mutatis mutandis in &h |- *.
+    let x := Nat0.Fast.convert.into.nat0 &m in &h |- *.
+    leibniz (Nat0.incrementation.specification &x),
+            (Nat0.addition.commutativity Nat.One &x) in |- *.
+    ipso (Nat0.order.succession _ _ &h).
+  }
+  lemma walk
+    : forall (l : List Unit) (n : Nat0.Fast) (j : Nat0.Fast),
+        (fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+          match l with
+          | []      => []
+          | _ :: l' => n :: go l' (++ n)
+          end)
+          l n
+          contains_member j
+        <-> n <= j /\ j < n + List.length l.
+  {
+    intros l.
+    match &l with | | u l' by IH end per List.induction.
+    - intros n j.
+      simpl in |- *.
       divide et impera.
-      * leibniz e in |- *.
-        leibniz (Nat0.addition.commutativity start j) in |- *.
-        ipso (Nat0.addition.right.order.extensivity j start).
-      * leibniz e in |- *.
-        leibniz <- reach in |- *.
-        ipso (Nat0.addition.order.strict.monotonicity
-                start j (Nat0.sub.saturating stop start) lt).
-    + intro c.
-      match c with | low high end.
-      let proof step := Nat0.subtraction.saturating.specification low.
-      lemma inside : Nat0.sub.saturating i start
-                      < Nat0.sub.saturating stop start.
-      {
-        lemma shifted : &start + Nat0.sub.saturating &i &start
-                          < &start + Nat0.sub.saturating &stop &start.
-        {
-          leibniz step in |- *.
-          leibniz reach in |- *.
-          ipso high.
-        }
-        ipso (Nat0.addition.order.strict.cancellation &start _ _ &shifted).
-      }
-      lemma witness : forsome (j : Nat0),
-                range.nat0 (Nat0.sub.saturating stop start) contains_member j
-                /\ i = (start + j)%n0.
-      {
-        exists (Nat0.sub.saturating i start).
-        divide et impera.
-        * ipso (modus aequans
-                  (enumeration.nat0.membership.specification
-                      (Nat0.sub.saturating stop start)
-                      (Nat0.sub.saturating i start)),
-                inside).
-        * symm in step.
-          ipso step.
-      }
-      ipso (modus aequans
-              (mapping.membership.specification
-                  (Nat0.add start) i
-                  (range.nat0 (Nat0.sub.saturating stop start))),
-            witness).
-  - let proof empty := Nat0.subtraction.saturating.truncation above.
-    leibniz empty in |- *.
+      + intro f.
+        ex &f quodlibet.
+      + intro c.
+        match &c with | low high end.
+        mutatis mutandis in &low, &high.
+        match (Nat0.addition.identity (Nat0.Fast.convert.into.nat0 &n)) with | _ r end.
+        leibniz &r in &high.
+        let proof loop := Closure.Reflexive.right.absorption &high &low.
+        ex (Nat0.order.strict.irreflexivity _ &loop) quodlibet.
+    - intros n j.
+      simpl in |- *.
+      divide et impera.
+      + intro h.
+        match &h with | e | m end.
+        * leibniz &e in |- *.
+          lemma above : &n < &n + ++ List.length &l'.
+          {
+            mutatis mutandis in |- *.
+            let x := Nat0.Fast.convert.into.nat0 &n in |- *.
+            let k := Nat0.Fast.convert.into.nat0 (List.length &l') in |- *.
+            let proof up := Nat0.addition.order.strict.monotonicity
+                              &x Nat0.Zero (++ &k)%n0 (Nat0.incrementation.order.positivity &k).
+            match (Nat0.addition.identity &x) with | _ r end.
+            leibniz &r in &up.
+            ipso &up.
+          }
+          ipso (conjoin (Closure.Reflexive.reflexivity &n), &above).
+        * modus aequans (&IH (++ &n) &j), &m |- c.
+          match &c with | low high end.
+          divide et impera.
+          -- ipso (Closure.Reflexive.inclusion _ _
+                    (Closure.Reflexive.right.absorption (&next &n) &low)).
+          -- leibniz (&shift &n (List.length &l')) in &high.
+             ipso &high.
+      + intro c.
+        match &c with | low high end.
+        match &low with | e | lt end.
+        * ipso (disjoin (symm &e), _).
+        * leibniz <- (&shift &n (List.length &l')) in &high.
+          ipso
+            (disjoin _, (modus aequans (&IH (++ &n) &j), (conjoin (&succession _ _ &lt), &high))).
+  }
+  simpl range in |- *.
+  let proof w
+    := &walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start &i.
+  leibniz (replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) in &w.
+  match (Closure.Reflexive.totality &start &stop) with | below | above end.
+  - lemma reach : &start + Nat0.Fast.sub.saturating &stop &start = &stop.
+    {
+      let proof le : &start <= &stop := &below.
+      mutatis mutandis in &le |- *.
+      ipso (Nat0.subtraction.saturating.specification &le).
+    }
+    leibniz &reach in &w.
+    ipso &w.
+  - lemma empty : Nat0.Fast.sub.saturating &stop &start = 0.
+    {
+      let proof le : &stop <= &start := &above.
+      mutatis mutandis in &le |- *.
+      ipso (Nat0.subtraction.saturating.truncation &le).
+    }
+    leibniz &empty in |- *.
     simpl in |- *.
     divide et impera.
     + intro f.
-      ex f quodlibet.
+      ex &f quodlibet.
     + intro c.
-      match c with | low high end.
-      let proof reached := Closure.Reflexive.transitivity stop start i above low.
-      match reached with | e | lt end.
-      * leibniz e in high.
-        ipso (Nat0.order.strict.irreflexivity i high).
-      * ipso (Order.Partial.Strict.asymmetry i stop high lt).
+      match &c with | low high end.
+      let proof reached := Closure.Reflexive.transitivity &stop &start &i &above &low.
+      match &reached with | e | lt end.
+      * leibniz &e in &high.
+        ex (Irreflexive.irreflexivity &i &high) quodlibet.
+      * ex (Order.Partial.Strict.asymmetry &i &stop &high &lt) quodlibet.
 Qed.
 
 End membership. (* List.enumeration.membership *)
+
+Module sum. (* List.enumeration.sum *)
+
+Module closed. (* List.enumeration.sum.closed *)
+
+(* [sum (range 0 n)] without walking the list: [n * (n - 1) / 2], with both
+ * sides multiplied by two since there is no division. It is stated from [0];
+ * another start gives a different sum.
+ *)
+(* List.enumeration.sum.closed.form *)
+Theorem form
+  : forall (p : Nat.Fast),
+      2%nat0_fast_decimal * sum (range 0 (Nat.Fast.increment p))
+      = p * Nat.Fast.increment p.
+Proof.
+  intros p.
+  lemma arithmetic
+    : forall (x : Nat0) (f : Nat0) (k : Nat0),
+        (f + f + k = k * ((++ x + ++ x) + k)
+         -> (x + f) + (x + f) + ++ k = ++ k * ((x + x) + ++ k))%n0.
+  {
+    intros x f k h.
+    leibniz (Nat0.incrementation.specification &x) in &h.
+    leibniz (Nat0.incrementation.specification &k) in |- *.
+    lemma inner
+      : (((Nat.One + &x) + (Nat.One + &x)) + &k
+         = Nat.One + ((&x + &x) + (Nat.One + &k)))%n0.
+    {
+      leibniz (Nat0.addition.interchange Nat.One &x Nat.One &x),
+              (Nat0.addition.associativity (Nat.One + Nat.One)%n0 (&x + &x)%n0 &k),
+              (Nat0.addition.associativity Nat.One Nat.One ((&x + &x) + &k)%n0),
+              (Nat0.addition.left.commutativity (&x + &x)%n0 Nat.One &k) in |- *.
+      quod idem est.
+    }
+    leibniz &inner in &h.
+    let e := ((&x + &x) + (Nat.One + &k))%n0 in &h |- *.
+    leibniz (Nat0.multiplication.left.distributivity.over.addition &k Nat.One &e),
+            (Nat0.multiplication.right.identity &k),
+            (Nat0.addition.commutativity &k (&k * &e)%n0) in &h.
+    let proof double := Nat0.addition.right.cancellation &h.
+    leibniz (Nat0.multiplication.right.distributivity.over.addition &e Nat.One &k),
+            (Nat0.multiplication.left.identity &e),
+            <- &double in |- *.
+    leibniz (Nat0.addition.interchange &x &f &x &f) in |- *.
+    simpl &e in |- *.
+    leibniz (Nat0.addition.associativity (&x + &x)%n0 (&f + &f)%n0 (Nat.One + &k)%n0),
+            (Nat0.addition.associativity (&x + &x)%n0 (Nat.One + &k)%n0 (&f + &f)%n0),
+            (Nat0.addition.commutativity (&f + &f)%n0 (Nat.One + &k)%n0) in |- *.
+    quod idem est.
+  }
+  lemma gauss
+    : forall (l : List Unit) (n : Nat0.Fast),
+        fold.right Nat0.Fast.add 0
+          ((fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+            match l with
+            | []      => []
+            | _ :: l' => n :: go l' (++ n)
+            end)
+            l n)
+        + fold.right Nat0.Fast.add 0
+            ((fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+              match l with
+              | []      => []
+              | _ :: l' => n :: go l' (++ n)
+              end)
+              l n)
+        + List.length l
+        = List.length l * ((n + n) + List.length l).
+  {
+    intros l.
+    match &l with | | u l' by IH end per List.induction.
+    - intros n.
+      simpl in |- *.
+      quod idem est.
+    - intros n.
+      let proof h := &IH (++ &n).
+      simpl in |- *.
+      mutatis mutandis in &h |- *.
+      ipso (&arithmetic _ _ _ &h).
+  }
+  lemma twice : forall (s : Nat0.Fast), 2%nat0_fast_decimal * s = s + s.
+  {
+    intros s.
+    lemma two : 2%nat0_fast_decimal = 1 + 1.
+    {
+      mutatis mutandis in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    leibniz &two in |- *.
+    match (Nat0.Fast.multiplication.distributivity.over.addition &s 1 1) with | _ right end.
+    leibniz &right in |- *.
+    match (Nat0.Fast.multiplication.identity &s) with | left _ end.
+    leibniz &left in |- *.
+    quod idem est.
+  }
+  lemma cancellation
+    : forall (s : Nat0.Fast) (q : Nat.Fast),
+        s + s + Nat.Fast.increment q = Nat.Fast.increment q * Nat.Fast.increment q
+        -> s + s = q * Nat.Fast.increment q.
+  {
+    intros s q h.
+    mutatis mutandis in &h |- *.
+    let y := Nat0.Positive (Nat.Fast.convert.into.nat &q) in |- *.
+    let proof i
+      : (Nat0.Positive (Nat.Successor (Nat.Fast.convert.into.nat &q)) = Nat.One + &y)%n0
+      := Nat0.incrementation.specification &y.
+    leibniz &i in &h |- *.
+    leibniz (Nat0.multiplication.right.distributivity.over.addition
+              (Nat.One + &y)%n0 Nat.One &y),
+            (Nat0.multiplication.left.identity (Nat.One + &y)%n0),
+            (Nat0.addition.commutativity (Nat.One + &y)%n0 (&y * (Nat.One + &y))%n0) in &h.
+    ipso (Nat0.addition.right.cancellation &h).
+  }
+  lemma whole : Nat0.Fast.sub.saturating (Nat.Fast.increment &p) 0 = Nat.Fast.increment &p.
+  {
+    mutatis mutandis in |- *.
+    ipso (Nat0.subtraction.saturating.right.identity _).
+  }
+  simpl sum, range in |- *.
+  leibniz &whole in |- *.
+  let proof g := &gauss (replicate (Nat.Fast.increment &p) Unit.introduction) 0.
+  leibniz (replication.length (Nat.Fast.increment &p) Unit.introduction) in &g.
+  match (Nat0.Fast.addition.identity 0) with | zero _ end.
+  match (Nat0.Fast.addition.identity (Nat.Fast.increment &p)) with | left _ end.
+  leibniz &zero, &left in &g.
+  leibniz (&twice
+            (fold.right Nat0.Fast.add 0
+              ((fix go (l : List Unit) (n : Nat0.Fast) : List Nat0.Fast :=
+                match l with
+                | []      => []
+                | _ :: l' => n :: go l' (++ n)
+                end)
+                (replicate (Nat.Fast.increment &p) Unit.introduction) 0)))
+    in |- *.
+  ipso (&cancellation _ _ &g).
+Qed.
+
+End closed. (* List.enumeration.sum.closed *)
+
+End sum. (* List.enumeration.sum *)
 
 Module inclusive. (* List.enumeration.inclusive *)
 
 (* List.enumeration.inclusive.specification *)
 Theorem specification
-  : forall (start : Nat0) (stop : Nat0),
-      range.inclusive start stop = range start (Nat0.increment stop).
+  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
+      range.inclusive start stop = range start (++ stop).
 Proof.
   intros start stop.
   simpl range.inclusive, range in |- *.
@@ -4876,168 +4696,57 @@ Qed.
 
 (* List.enumeration.inclusive.length *)
 Theorem length
-  : forall (start : Nat0) (stop : Nat0),
+  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
       List.length (range.inclusive start stop)
-      = Nat0.sub.saturating (Nat0.increment stop) start.
+      = Nat0.Fast.sub.saturating (++ stop) start.
 Proof.
   intros start stop.
   leibniz (enumeration.inclusive.specification start stop) in |- *.
-  ipso (enumeration.length start (Nat0.increment stop)).
+  ipso (enumeration.length start (++ stop)).
 Qed.
 
 Module membership. (* List.enumeration.inclusive.membership *)
 
 (* List.enumeration.inclusive.membership.specification *)
 Theorem specification
-  : forall (start : Nat0) (stop : Nat0) (i : Nat0),
+  : forall (start : Nat0.Fast) (stop : Nat0.Fast) (i : Nat0.Fast),
       range.inclusive start stop contains_member i <-> start <= i /\ i <= stop.
 Proof.
   intros start stop i.
+  lemma lower : forall (m : Nat0.Fast) (n : Nat0.Fast), m < ++ n -> m <= n.
+  {
+    intros m n h.
+    mutatis mutandis in &h |- *.
+    let x := Nat0.Fast.convert.into.nat0 &n in &h |- *.
+    leibniz (Nat0.incrementation.specification &x),
+            (Nat0.addition.commutativity Nat.One &x) in &h.
+    ipso (modus aequans (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h).
+  }
+  lemma upper : forall (m : Nat0.Fast) (n : Nat0.Fast), m <= n -> m < ++ n.
+  {
+    intros m n h.
+    mutatis mutandis in &h |- *.
+    let x := Nat0.Fast.convert.into.nat0 &n in &h |- *.
+    leibniz (Nat0.incrementation.specification &x),
+            (Nat0.addition.commutativity Nat.One &x) in |- *.
+    ipso (modus aequans (Nat0.order.discreteness (Nat0.Fast.convert.into.nat0 &m) &x), &h).
+  }
   leibniz (enumeration.inclusive.specification start stop) in |- *.
-  leibniz (Nat0.incrementation.specification stop) in |- *.
-  leibniz (Nat0.addition.commutativity
-            Nat.One stop) in |- *.
   divide et impera.
   - intro h.
-    modus aequans
-      (enumeration.membership.specification
-        start (stop + Nat.One) i),
-      h |- c.
+    modus aequans (enumeration.membership.specification start (++ stop) i), h |- c.
     match c with | low high end.
-    divide et impera.
-    + ipso low.
-    + ipso (modus aequans (Nat0.order.discreteness i stop), high).
+    ipso (conjoin low, (&lower _ _ high)).
   - intro c.
     match c with | low high end.
-    lemma bounds : start <= i /\ i < stop + Nat.One.
+    lemma bounds : start <= i /\ i < ++ stop.
     {
-      divide et impera.
-      + ipso low.
-      + ipso (modus aequans (Nat0.order.discreteness i stop), high).
+      ipso (conjoin low, (&upper _ _ high)).
     }
-    ipso (modus aequans
-            (enumeration.membership.specification
-                start (stop + Nat.One) i),
-          bounds).
+    ipso (modus aequans (enumeration.membership.specification start (++ stop) i), bounds).
 Qed.
 
 End membership. (* List.enumeration.inclusive.membership *)
-
-Module nat0. (* List.enumeration.inclusive.nat0 *)
-
-Module fast. (* List.enumeration.inclusive.nat0.fast *)
-
-(* The walk puts each number in front and [range.nat] puts it at the end, so
- * the proof first shows [range.nat] built from the front.
- *)
-(* List.enumeration.inclusive.nat0.fast.specification *)
-Theorem specification
-  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
-      map Nat0.Fast.convert.into.nat0 (range.inclusive.nat0.fast start stop)
-      = range.inclusive (Nat0.Fast.convert.into.nat0 start) (Nat0.Fast.convert.into.nat0 stop).
-Proof.
-  intros start stop.
-  lemma shift
-    : forall (x : Nat0) (j : Nat),
-        map (Nat0.add x) (range.nat (Nat.Successor j))
-        = x :: map (Nat0.add (++ x)) (range.nat j).
-  {
-    intros x j.
-    match &j with | | j' by IH end per Nat.induction.
-    - simpl in |- *.
-      match (Nat0.addition.identity &x) with | _ rx end.
-      match (Nat0.addition.identity (++ &x)) with | _ ry end.
-      leibniz &rx, &ry in |- *.
-      leibniz (Nat0.incrementation.specification &x) in |- *.
-      leibniz (Nat0.addition.commutativity (Nat0.Positive Nat.One) &x) in |- *.
-      quod idem est.
-    - lemma unfolding
-        : range.nat (Nat.Successor (Nat.Successor &j'))
-          = append (range.nat (Nat.Successor &j')) (Nat0.Positive (Nat.Successor &j')).
-      {
-        simpl in |- *.
-        quod idem est.
-      }
-      lemma unfolding'
-        : range.nat (Nat.Successor &j') = append (range.nat &j') (Nat0.Positive &j').
-      {
-        simpl in |- *.
-        quod idem est.
-      }
-      leibniz &unfolding in |- *.
-      leibniz (appending.specification
-                (range.nat (Nat.Successor &j')) (Nat0.Positive (Nat.Successor &j')))
-        in |- *.
-      leibniz (mapping.distributivity.over.concatenation
-                (Nat0.add &x)
-                (range.nat (Nat.Successor &j')) (Nat0.Positive (Nat.Successor &j') :: []))
-        in |- *.
-      leibniz &IH in |- *.
-      leibniz &unfolding' in |- *.
-      leibniz (appending.specification (range.nat &j') (Nat0.Positive &j')) in |- *.
-      leibniz (mapping.distributivity.over.concatenation
-                (Nat0.add (++ &x)) (range.nat &j') (Nat0.Positive &j' :: []))
-        in |- *.
-      lemma final
-        : (++ &x) + Nat0.Positive &j' = &x + Nat0.Positive (Nat.Successor &j').
-      {
-        leibniz (Nat0.incrementation.specification &x) in |- *.
-        leibniz (Nat0.addition.commutativity (Nat0.Positive Nat.One) &x) in |- *.
-        leibniz (Nat0.addition.associativity &x (Nat0.Positive Nat.One) (Nat0.Positive &j'))
-          in |- *.
-        simpl in |- *.
-        quod idem est.
-      }
-      simpl in |- *.
-      leibniz &final in |- *.
-      quod idem est.
-  }
-  lemma walk
-    : forall (j : Nat) (n : Nat0.Fast),
-        map Nat0.Fast.convert.into.nat0
-          ((fix go (j : Nat) (n : Nat0.Fast) : List Nat0.Fast :=
-            match j with
-            | Nat.One          => n :: []
-            | Nat.Successor j' => n :: go j' (Nat0.Fast.increment n)
-            end)
-            j n)
-        = map (Nat0.add (Nat0.Fast.convert.into.nat0 n)) (range.nat j).
-  {
-    intros j.
-    match &j with | | j' by IH end per Nat.induction.
-    - intros n.
-      simpl in |- *.
-      match (Nat0.addition.identity (Nat0.Fast.convert.into.nat0 &n)) with | _ r end.
-      leibniz &r in |- *.
-      quod idem est.
-    - intros n.
-      leibniz (&shift (Nat0.Fast.convert.into.nat0 &n) &j') in |- *.
-      simpl in |- *.
-      leibniz (&IH (Nat0.Fast.increment &n)) in |- *.
-      mutatis mutandis in |- *.
-      quod idem est.
-  }
-  lemma difference
-    : Nat0.sub.saturating
-        (Nat0.increment (Nat0.Fast.convert.into.nat0 &stop)) (Nat0.Fast.convert.into.nat0 &start)
-      = Nat0.Fast.convert.into.nat0
-          (Nat0.Fast.sub.saturating (Nat0.Fast.increment &stop) &start).
-  {
-    mutatis mutandis in |- *.
-    quod idem est.
-  }
-  simpl range.inclusive.nat0.fast, range.inclusive in |- *.
-  leibniz &difference in |- *.
-  match (Nat0.Fast.sub.saturating (Nat0.Fast.increment &stop) &start) with | | k end.
-  - simpl in |- *.
-    quod idem est.
-  - simpl in |- *.
-    ipso (&walk (Nat.Fast.convert.into.nat &k) &start).
-Qed.
-
-End fast. (* List.enumeration.inclusive.nat0.fast *)
-
-End nat0. (* List.enumeration.inclusive.nat0 *)
 
 End inclusive. (* List.enumeration.inclusive *)
 
@@ -5822,26 +5531,27 @@ Proof.
 Qed.
 
 (* [sum] and [product] are the summation of the elements themselves, under
- * the addition and under the multiplication of [Nat0], so the laws above
+ * the addition and under the multiplication of [Nat0.Fast], so the laws above
  * hold of both.
  *)
 Module specialization. (* List.summation.specialization *)
 
 (* List.summation.specialization.sum *)
 Theorem sum
-  : forall (l : List Nat0), summation Nat0.add Nat0.Zero (fun (x : Nat0) . x) l = List.sum l.
+  : forall (l : List Nat0.Fast),
+      summation Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum l.
 Proof.
   intro l.
-  ipso (summation.catamorphism Nat0.add Nat0.Zero (fun (x : Nat0) . x) &l).
+  ipso (summation.catamorphism Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) &l).
 Qed.
 
 (* List.summation.specialization.product *)
 Theorem product
-  : forall (l : List Nat0),
-      summation Nat0.mul (Nat0.Positive Nat.One) (fun (x : Nat0) . x) l = List.product l.
+  : forall (l : List Nat0.Fast),
+      summation Nat0.Fast.mul 1 (fun (x : Nat0.Fast) . x) l = List.product l.
 Proof.
   intro l.
-  ipso (summation.catamorphism Nat0.mul (Nat0.Positive Nat.One) (fun (x : Nat0) . x) &l).
+  ipso (summation.catamorphism Nat0.Fast.mul 1 (fun (x : Nat0.Fast) . x) &l).
 Qed.
 
 End specialization. (* List.summation.specialization *)
@@ -5858,7 +5568,7 @@ Module Plus. (* List.Plus *)
  * The name is that of the Kleene plus. Over an alphabet [A], [A*] (the
  * Kleene star) is every word of zero letters or more, and [A+] every word
  * of one letter or more, the empty word left out. [List A] is the first,
- * so the type of the second is [List.Plus A].
+ * so the type of the second is [List.Plus A], written [List+ A].
  *)
 Inductive T (A : Type) : Type :=
   | One  : A -> T A
@@ -5920,15 +5630,15 @@ Fixpoint last {A : Type} (x : Plus A) : A :=
   | Cons _ x' => last x'
   end.
 
-(* The count is a [Nat] rather than a [Nat0]: no value of this type
+(* The count is a [Nat.Fast] rather than a [Nat0.Fast]: no value of this type
  * holds nothing, so the zero would name a case that cannot arise.
  *)
 (* List.Plus.length *)
-(* [forall {A : Type}, Plus A -> Nat] *)
-Fixpoint length {A : Type} (x : Plus A) : Nat :=
+(* [forall {A : Type}, Plus A -> Nat.Fast] *)
+Fixpoint length {A : Type} (x : Plus A) : Nat.Fast :=
   match x with
-  | One  _    => Nat.One
-  | Cons _ x' => Nat.Successor (length x')
+  | One  _    => Nat.Fast.Unity
+  | Cons _ x' => Nat.Fast.increment (length x')
   end.
 
 Module convert. (* List.Plus.convert *)
@@ -6071,14 +5781,18 @@ Module over. (* List.Plus.length.additivity.over *)
 (* List.Plus.length.additivity.over.concatenation *)
 Theorem concatenation
   : forall {A : Type} (x : Plus A) (y : Plus A),
-      length (x ++ y) = (length x + length y)%n.
+      length (x ++ y) = (length x + length y)%nat_fast.
 Proof.
   intros A x y.
   match x with | a | a x' by IH end per Plus.induction.
   - simpl in |- *.
+    mutatis mutandis in |- *.
+    simpl in |- *.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
+    mutatis mutandis in |- *.
+    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -6375,7 +6089,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    simpl Nat0.increment, Nat.increment in |- *.
+    simpl in |- *.
     quod idem est.
 Qed.
 
@@ -6501,6 +6215,9 @@ Instance List_Plus_comparable
 End Plus. (* List.Plus *)
 
 Abbreviation Plus := Plus.T.
+
+(* [List+ A] is [List.Plus A], written as the Kleene plus of [List]. *)
+Notation "'List+'" := Plus.
 
 Module Heterogeneous. (* List.Heterogeneous *)
 
@@ -6679,7 +6396,8 @@ Qed.
 
 (* List.Heterogeneous.retrieval.boundary *)
 Theorem boundary
-  : forall {types : List Type} (x : Heterogeneous types), get x (length types) = None.
+  : forall {types : List Type} (x : Heterogeneous types),
+      get x (Nat0.Fast.convert.into.nat0 (length types)) = None.
 Proof.
   intro types.
   match types with | | A types' by IH end per List.induction.
@@ -6688,8 +6406,14 @@ Proof.
     quod idem est.
   - intro x.
     match &x with | a x' end.
-    simpl in |- *.
-    match (length &types') with | | p end.
+    lemma cons
+      : Nat0.Fast.convert.into.nat0 (length (&A :: &types'))
+        = Nat0.increment (Nat0.Fast.convert.into.nat0 (length &types')).
+    {
+      ipso (Nat0.Fast.conversion.incrementation (length &types')).
+    }
+    leibniz &cons in |- *.
+    match (Nat0.Fast.convert.into.nat0 (length &types')) with | | p end.
     + simpl in |- *.
       ipso (&IH &x').
     + simpl in |- *.
@@ -6872,7 +6596,7 @@ Qed.
 (* List.Fixed.Plus.conversion.list.length *)
 Theorem length
   : forall {A : Type} {k : Nat} (x : Plus k A),
-      List.length (convert.into.list x) = Nat0.Positive k.
+      List.length (convert.into.list x) = Nat.Fast.convert.from.nat k.
 Proof.
   intros A k.
   match k with | | k' by IH end per Nat.induction.
@@ -6885,7 +6609,6 @@ Proof.
     simpl in |- *.
     leibniz (&IH &x') in |- *.
     simpl in |- *.
-    simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -6976,8 +6699,8 @@ End from. (* List.Fixed.convert.from *)
 End convert. (* List.Fixed.convert *)
 
 (* List.Fixed.get *)
-(* [forall {n : Nat0} {A : Type}, Fixed n A -> Nat0 -> Option A] *)
-Definition get := fun {n : Nat0} {A : Type} (x : Fixed n A) (i : Nat0) .
+(* [forall {n : Nat0} {A : Type}, Fixed n A -> Nat0.Fast -> Option A] *)
+Definition get := fun {n : Nat0} {A : Type} (x : Fixed n A) (i : Nat0.Fast) .
   nth (convert.into.list x) i.
 
 (* List.Fixed.equal_to *)
@@ -7009,7 +6732,8 @@ Qed.
 
 (* List.Fixed.conversion.list.length *)
 Theorem length
-  : forall {n : Nat0} {A : Type} (x : Fixed n A), List.length (convert.into.list x) = n.
+  : forall {n : Nat0} {A : Type} (x : Fixed n A),
+      List.length (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
   match &n with | | k end.
@@ -7169,11 +6893,11 @@ Instance List_Fixed_functor
       ; Functor.identity    := @List.Fixed.mapping.identity n
       ; Functor.composition := @List.Fixed.mapping.composition n |}).
 
-(* The count is the length the type fixes. *)
+(* The count is the length the type fixes, in binary. *)
 Instance List_Fixed_sized
   : forall {n : Nat0} {A : Type}, Sized (List.Fixed n A) :=
   fun (n : Nat0) (A : Type) .
-    ({| Sized.cardinality := fun (_ : List.Fixed n A) . n |}).
+    ({| Sized.cardinality := fun (_ : List.Fixed n A) . Nat0.Fast.convert.from.nat0 n |}).
 
 Instance List_Fixed_container
   : forall {n : Nat0} {A : Type}, Container (List.Fixed n A) A :=
@@ -7196,13 +6920,13 @@ Instance List_Plus_functor
    ; Functor.identity    := @List.Plus.mapping.identity
    ; Functor.composition := @List.Plus.mapping.composition |}.
 
-(* The count is a [Nat], which [Sized] takes as the positive case of a
- * [Nat0]: the class has to admit an empty container, this type
+(* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
+ * [Nat0.Fast]: the class has to admit an empty container, this type
  * never is one.
  *)
 Instance List_Plus_sized
-  : forall {A : Type}, Sized (List.Plus A) :=
+  : forall {A : Type}, Sized (List+ A) :=
   fun (A : Type) .
     ({| Sized.cardinality :=
-          fun (x : List.Plus A) .
+          fun (x : List+ A) .
             List.Plus.length x |}).

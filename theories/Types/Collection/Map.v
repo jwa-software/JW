@@ -795,7 +795,7 @@ Definition Contains := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k
 
 (* The number of keys. *)
 (* Map.Sorted.size *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sorted cmp V -> Nat0] *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sorted cmp V -> Nat0.Fast] *)
 Definition size := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (m : Sorted cmp V) .
   Tree.Binary.size (Tree.Avl.convert.into.tree (convert.into.avl m)).
 
@@ -1005,7 +1005,7 @@ Module size. (* Map.Sorted.insertion.size *)
 Theorem growth
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (v : V) (m : Sorted cmp V),
-      test.member k m = false -> size (insert k v m) = (++ (size m))%n0.
+      test.member k m = false -> size (insert k v m) = (++ (size m))%nat0_fast.
 Proof.
   intros K cmp V lt C k v m e.
   leibniz (membership.projection &k &m) in &e.
@@ -1210,7 +1210,7 @@ Module size. (* Map.Sorted.removal.size *)
 Theorem shrinkage
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (m : Sorted cmp V),
-      test.member k m = true -> (++ (size (remove k m)))%n0 = size m.
+      test.member k m = true -> (++ (size (remove k m)))%nat0_fast = size m.
 Proof.
   intros K cmp V lt C k m e.
   leibniz (membership.projection &k &m) in &e.

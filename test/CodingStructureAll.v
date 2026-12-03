@@ -37,16 +37,16 @@ Definition coding_structure_all_delivers_array_is_the_fixed_list
 
 Definition coding_structure_all_delivers_array_making
   : forall (n : Nat0) (A : Type) (a : A),
-      Array.convert.into.list (Array.make n a) = List.replicate n a
+      Array.convert.into.list (Array.make n a) = List.replicate (Nat0.Fast.convert.from.nat0 n) a
   := @Array.making.conversion.
 
 Definition coding_structure_all_delivers_array_setting_retrieval
-  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0) (b : A),
+  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (b : A),
       Array.get (Array.set x i b) i = Option.map (fun (_ : A) . b) (Array.get x i)
   := @Array.setting.retrieval.
 
 Definition coding_structure_all_delivers_array_setting_independence
-  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0) (j : Nat0) (b : A),
+  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
       ~ (i = j) -> Array.get (Array.set x i b) j = Array.get x j
   := @Array.setting.independence.
 
