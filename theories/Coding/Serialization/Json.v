@@ -229,23 +229,24 @@ Module Selector. (* Selector *)
 
 Inductive T : Type :=
   | Name  : Utf8.String -> T
-  | Index : Nat0 -> T.
+  | Index : Nat0.Fast -> T.
 
 Abbreviation Selector := T.
 
 (* Selector.induction *)
 (* [forall (P : Selector -> Prop),
- *   (forall (name : Utf8.String), P (Name name)) -> (forall (index : Nat0), P (Index index)) ->
+ *   (forall (name : Utf8.String), P (Name name)) ->
+ *   (forall (index : Nat0.Fast), P (Index index)) ->
  *   forall (s : Selector), P s]
  *)
 Definition induction
   : forall (P : Selector -> Prop),
       (forall (name : Utf8.String), P (Selector.Name name)) ->
-      (forall (index : Nat0), P (Selector.Index index)) ->
+      (forall (index : Nat0.Fast), P (Selector.Index index)) ->
       forall (s : Selector), P s
   := fun (P : Selector -> Prop)
       (by_name : forall (name : Utf8.String), P (Selector.Name name))
-      (by_index : forall (index : Nat0), P (Selector.Index index))
+      (by_index : forall (index : Nat0.Fast), P (Selector.Index index))
       (s : Selector) .
       match s with
       | Selector.Name name   => by_name name
@@ -866,24 +867,74 @@ Definition primitive := fun (l : List Utf8) .
       end
   end.
 
-(* A value at the front of [l] after its whitespace, and what follows the
- * value. Each call takes one [Nat.Successor] off [fuel] and refuses at
- * [Nat.One]; a text that ends before its value is refused as cut short
- * first, so that refusal is the same on every fuel. An empty array or object
- * is read here; the elements and members of the others are read by the two
- * readers below, on the same fuel.
+(* The three readers that call one another, each on what is left of a text:
+ * a value, the elements of an array after its opening bracket, and the
+ * members of an object after its opening brace.
  *)
-(* read.value *)
-(* [Nat -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
-Fixpoint value (fuel : Nat) (l : List Utf8)
-  : Result (Json * List Utf8) (Error * List Utf8) :=
-  let l' := List.drop.while test.whitespace l in
-  match l' with
-  | []     => Result.Error (Error.UnexpectedEnd, [])%prod
-  | c :: r =>
-      match fuel with
-      | Nat.One             => Result.Error (Error.OutOfFuel, c :: r)%prod
-      | Nat.Successor fuel' =>
+Module Readers. (* read.Readers *)
+
+Inductive T : Type :=
+  | introduction
+    : forall (value : List Utf8 -> Result (Json * List Utf8) (Error * List Utf8))
+        (elements : List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8))
+        (members : List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)),
+        T.
+
+Abbreviation Readers := T.
+
+(* read.Readers.value *)
+(* [Readers -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
+Definition value := fun (R : Readers) .
+  match R with
+  | read.Readers.introduction v _ _ => v
+  end.
+
+(* read.Readers.elements *)
+(* [Readers -> List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
+Definition elements := fun (R : Readers) .
+  match R with
+  | read.Readers.introduction _ e _ => e
+  end.
+
+(* read.Readers.members *)
+(* [Readers -> List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
+Definition members := fun (R : Readers) .
+  match R with
+  | read.Readers.introduction _ _ m => m
+  end.
+
+End Readers. (* read.Readers *)
+
+Abbreviation Readers := Readers.T.
+
+(* The readers with no fuel left: each refuses with [OutOfFuel] where it
+ * stands, but a text that ends before its value is refused as cut short, as
+ * on every fuel.
+ *)
+(* read.exhausted *)
+(* [Readers] *)
+Definition exhausted : Readers :=
+  read.Readers.introduction
+    (fun (l : List Utf8) .
+      match List.drop.while test.whitespace l with
+      | []     => Result.Error (Error.UnexpectedEnd, [])%prod
+      | c :: r => Result.Error (Error.OutOfFuel, c :: r)%prod
+      end)
+    (fun (l : List Utf8) . Result.Error (Error.OutOfFuel, l)%prod)
+    (fun (l : List Utf8) . Result.Error (Error.OutOfFuel, l)%prod).
+
+(* The three readers on one more unit of fuel, each calling the readers of
+ * [R] for what it reads next.
+ *)
+(* read.step *)
+(* [Readers -> Readers] *)
+Definition step := fun (R : Readers) .
+  read.Readers.introduction
+    (fun (l : List Utf8) .
+      let l' := List.drop.while test.whitespace l in
+      match l' with
+      | []     => Result.Error (Error.UnexpectedEnd, [])%prod
+      | c :: r =>
           match Utf8.test.code.unit c 0x5b%byte with
           | true  =>
               match List.drop.while test.whitespace r with
@@ -892,7 +943,7 @@ Fixpoint value (fuel : Nat) (l : List Utf8)
                   match Utf8.test.code.unit d 0x5d%byte with
                   | true  => Result.Ok (Json.Array [], r')%prod
                   | false =>
-                      Result.map (Product.map.first Json.Array) (elements fuel' r)
+                      Result.map (Product.map.first Json.Array) (read.Readers.elements R r)
                   end
               end
           | false =>
@@ -905,26 +956,15 @@ Fixpoint value (fuel : Nat) (l : List Utf8)
                       | true  => Result.Ok (Json.Object [], r')%prod
                       | false =>
                           Result.map (Product.map.first Json.Object)
-                            (members fuel' r)
+                            (read.Readers.members R r)
                       end
                   end
               | false => read.primitive l'
               end
           end
-      end
-  end
-
-(* The elements of an array after its opening bracket, each followed by a
- * comma or by the closing bracket, and what follows that bracket.
- *)
-(* read.elements *)
-(* [Nat -> List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
-with elements (fuel : Nat) (l : List Utf8)
-  : Result (List Json * List Utf8) (Error * List Utf8) :=
-  match fuel with
-  | Nat.One             => Result.Error (Error.OutOfFuel, l)%prod
-  | Nat.Successor fuel' =>
-      match value fuel' l with
+      end)
+    (fun (l : List Utf8) .
+      match read.Readers.value R l with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction v r) =>
           match List.drop.while test.whitespace r with
@@ -933,7 +973,7 @@ with elements (fuel : Nat) (l : List Utf8)
               match Utf8.test.code.unit c 0x2c%byte with
               | true  =>
                   Result.map (Product.map.first (fun (vs : List Json) . v :: vs))
-                    (elements fuel' r')
+                    (read.Readers.elements R r')
               | false =>
                   match Utf8.test.code.unit c 0x5d%byte with
                   | true  => Result.Ok (v :: [], r')%prod
@@ -941,20 +981,8 @@ with elements (fuel : Nat) (l : List Utf8)
                   end
               end
           end
-      end
-  end
-
-(* The members of an object after its opening brace, each a name, a colon and
- * a value followed by a comma or by the closing brace, and what follows that
- * brace.
- *)
-(* read.members *)
-(* [Nat -> List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
-with members (fuel : Nat) (l : List Utf8)
-  : Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8) :=
-  match fuel with
-  | Nat.One             => Result.Error (Error.OutOfFuel, l)%prod
-  | Nat.Successor fuel' =>
+      end)
+    (fun (l : List Utf8) .
       match read.string (List.drop.while test.whitespace l) with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction n r) =>
@@ -964,7 +992,7 @@ with members (fuel : Nat) (l : List Utf8)
               match Utf8.test.code.unit c 0x3a%byte with
               | false => Result.Error (Error.UnexpectedCharacter, c :: r')%prod
               | true  =>
-                  match value fuel' r' with
+                  match read.Readers.value R r' with
                   | Result.Error e                         => Result.Error e
                   | Result.Ok (Product.introduction v r'') =>
                       match List.drop.while test.whitespace r'' with
@@ -975,7 +1003,7 @@ with members (fuel : Nat) (l : List Utf8)
                               Result.map
                                 (Product.map.first
                                   (fun (ms : List (Utf8.String * Json)) . (n, v)%prod :: ms))
-                                (members fuel' r''')
+                                (read.Readers.members R r''')
                           | false =>
                               match Utf8.test.code.unit d 0x7d%byte with
                               | true  => Result.Ok ((n, v)%prod :: [], r''')%prod
@@ -987,18 +1015,56 @@ with members (fuel : Nat) (l : List Utf8)
                   end
               end
           end
-      end
+      end).
+
+(* [read.step] taken [fuel] times from [R], read off the bits of [fuel]:
+ * [b :: 0] takes the steps of [b] twice, [b :: 1] one more.
+ *)
+(* read.iterate *)
+(* [Nat.Fast -> Readers -> Readers] *)
+Fixpoint iterate (fuel : Nat.Fast) (R : Readers) : Readers :=
+  match fuel with
+  | Nat.Fast.Unity        => read.step R
+  | Nat.Fast.AppendZero b => iterate b (iterate b R)
+  | Nat.Fast.AppendOne b  => read.step (iterate b (iterate b R))
   end.
+
+(* A value at the front of [l] after its whitespace, and what follows the
+ * value. The readers on [fuel] are [read.step] taken [fuel] times from
+ * [read.exhausted]. An empty array or object is read here; the elements and
+ * members of the others are read by the two readers below, on the same fuel.
+ *)
+(* read.value *)
+(* [Nat.Fast -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
+Definition value := fun (fuel : Nat.Fast) (l : List Utf8) .
+  read.Readers.value (read.iterate fuel read.exhausted) l.
+
+(* The elements of an array after its opening bracket, each followed by a
+ * comma or by the closing bracket, and what follows that bracket.
+ *)
+(* read.elements *)
+(* [Nat.Fast -> List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
+Definition elements := fun (fuel : Nat.Fast) (l : List Utf8) .
+  read.Readers.elements (read.iterate fuel read.exhausted) l.
+
+(* The members of an object after its opening brace, each a name, a colon and
+ * a value followed by a comma or by the closing brace, and what follows that
+ * brace.
+ *)
+(* read.members *)
+(* [Nat.Fast -> List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
+Definition members := fun (fuel : Nat.Fast) (l : List Utf8) .
+  read.Readers.members (read.iterate fuel read.exhausted) l.
 
 End read. (* read *)
 
 (* [base] and two more for each character of [l]. Every fuel from
- * [fuel Nat.One l] on is [fuel base l] for some [base].
+ * [fuel 1 l] on is [fuel base l] for some [base].
  *)
 (* fuel *)
-(* [Nat -> List Utf8 -> Nat] *)
-Definition fuel := fun (base : Nat) (l : List Utf8) .
-  List.fold.right (fun (_ : Utf8) (n : Nat) . Nat.Successor (Nat.Successor n)) base l.
+(* [Nat.Fast -> List Utf8 -> Nat.Fast] *)
+Definition fuel := fun (base : Nat.Fast) (l : List Utf8) .
+  List.fold.right (fun (_ : Utf8) (n : Nat.Fast) . (++ (++ n))%nat_fast) base l.
 
 Module refusal. (* refusal *)
 
@@ -1610,7 +1676,7 @@ Qed.
 
 (* selection.index *)
 Theorem index
-  : forall (i : Nat0) (l : List Json),
+  : forall (i : Nat0.Fast) (l : List Json),
       select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
 Proof.
   intros i l.
@@ -1754,8 +1820,8 @@ Module fuel. (* fuel *)
 
 (* fuel.unfolding *)
 Theorem unfolding
-  : forall (f : Nat) (c : Utf8) (l : List Utf8),
-      fuel f (c :: l) = Nat.Successor (Nat.Successor (fuel f l)).
+  : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
+      fuel f (c :: l) = (++ (++ (fuel f l)))%nat_fast.
 Proof.
   intros f c l.
   ipso (Identity.reflexivity _).
@@ -1763,19 +1829,19 @@ Qed.
 
 (* fuel.successor *)
 Theorem successor
-  : forall (f : Nat) (l : List Utf8),
-      fuel (Nat.Successor f) l = Nat.Successor (fuel f l).
+  : forall (f : Nat.Fast) (l : List Utf8),
+      fuel (++ f)%nat_fast l = (++ (fuel f l))%nat_fast.
 Proof.
   intros f l.
   match &l with | | c l' by IH end per List.induction.
   - ipso (Identity.reflexivity _).
-  - leibniz (fuel.unfolding (Nat.Successor &f) &c &l'), (fuel.unfolding &f &c &l'), &IH in |- *.
+  - leibniz (fuel.unfolding (++ &f)%nat_fast &c &l'), (fuel.unfolding &f &c &l'), &IH in |- *.
     quod idem est.
 Qed.
 
 (* fuel.concatenation *)
 Theorem concatenation
-  : forall (f : Nat) (p : List Utf8) (r : List Utf8),
+  : forall (f : Nat.Fast) (p : List Utf8) (r : List Utf8),
       fuel f (p ++ r) = fuel (fuel f p) r.
 Proof.
   intros f p r.
@@ -1783,12 +1849,90 @@ Proof.
   - ipso (Identity.reflexivity _).
   - lemma step
       : fuel &f ((&c :: &p') ++ &r)
-        = Nat.Successor (Nat.Successor (fuel &f (&p' ++ &r))).
+        = (++ (++ (fuel &f (&p' ++ &r))))%nat_fast.
     { ipso (Identity.reflexivity _). }
     leibniz &step, &IH, (fuel.unfolding &f &c &p') in |- *.
-    leibniz (fuel.successor (Nat.Successor (fuel &f &p')) &r) in |- *.
+    leibniz (fuel.successor (++ (fuel &f &p'))%nat_fast &r) in |- *.
     leibniz (fuel.successor (fuel &f &p') &r) in |- *.
     quod idem est.
+Qed.
+
+(* One more unit of fuel is one more [read.step]. *)
+(* fuel.succession *)
+Theorem succession
+  : forall (f : Nat.Fast),
+      read.iterate (++ f)%nat_fast read.exhausted = read.step (read.iterate f read.exhausted).
+Proof.
+  lemma commutation
+    : forall (b : Nat.Fast) (R : read.Readers),
+        read.iterate b (read.step R) = read.step (read.iterate b R).
+  {
+    intro b.
+    match &b with | | b' by IH | b' by IH end per Nat.Fast.induction.
+    - intro R.
+      ipso (Identity.reflexivity _).
+    - intro R.
+      lemma facto
+        : read.iterate &b' (read.iterate &b' (read.step &R))
+          = read.step (read.iterate &b' (read.iterate &b' &R)).
+      {
+        leibniz (&IH &R), (&IH (read.iterate &b' &R)) in |- *.
+        quod idem est.
+      }
+      ipso facto.
+    - intro R.
+      lemma facto
+        : read.step (read.iterate &b' (read.iterate &b' (read.step &R)))
+          = read.step (read.step (read.iterate &b' (read.iterate &b' &R))).
+      {
+        leibniz (&IH &R), (&IH (read.iterate &b' &R)) in |- *.
+        quod idem est.
+      }
+      ipso facto.
+  }
+  lemma general
+    : forall (f : Nat.Fast) (R : read.Readers),
+        read.iterate (++ f)%nat_fast R = read.step (read.iterate f R).
+  {
+    intro f.
+    match &f with | | f' by IH | f' by IH end per Nat.Fast.induction.
+    - intro R.
+      ipso (Identity.reflexivity _).
+    - intro R.
+      ipso (Identity.reflexivity _).
+    - intro R.
+      lemma facto
+        : read.iterate (++ &f')%nat_fast (read.iterate (++ &f')%nat_fast &R)
+          = read.step (read.step (read.iterate &f' (read.iterate &f' &R))).
+      {
+        leibniz
+          (&IH &R), (&IH (read.step (read.iterate &f' &R))),
+          (&commutation &f' (read.iterate &f' &R))
+          in |- *.
+        quod idem est.
+      }
+      ipso facto.
+  }
+  intro f.
+  ipso (&general &f read.exhausted).
+Qed.
+
+(* Whatever the fuel, the readers that [read.iterate] gives are one [read.step]. *)
+(* fuel.decomposition *)
+Theorem decomposition
+  : forall (g : Nat.Fast) (R : read.Readers),
+      forsome (R' : read.Readers), read.iterate g R = read.step R'.
+Proof.
+  intro g.
+  match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
+  - intro R.
+    exists &R.
+    ipso (Identity.reflexivity _).
+  - intro R.
+    ipso (&IH (read.iterate &g' &R)).
+  - intro R.
+    exists (read.iterate &g' (read.iterate &g' &R)).
+    ipso (Identity.reflexivity _).
 Qed.
 
 End fuel. (* fuel *)
@@ -3471,8 +3615,8 @@ Module elements. (* reading.elements *)
 
 (* reading.elements.unfolding *)
 Lemma unfolding
-  : forall (n : Nat) (l : List Utf8),
-      read.elements (Nat.Successor n) l
+  : forall (n : Nat.Fast) (l : List Utf8),
+      read.elements (++ n)%nat_fast l
       = match read.value n l with
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction v r) =>
@@ -3493,6 +3637,8 @@ Lemma unfolding
         end.
 Proof.
   intros n l.
+  simpl read.elements at 1 in |- *.
+  leibniz (fuel.succession &n) in |- *.
   ipso (Identity.reflexivity _).
 Qed.
 
@@ -3504,7 +3650,7 @@ Lemma inversion
   : forall (vs : List Json),
       List.All
         (fun (a : Json) .
-          forall (f : Nat) (l : List Utf8),
+          forall (f : Nat.Fast) (l : List Utf8),
             read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
             read.fraction l = Result.Ok (None, l)%prod ->
             read.exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
@@ -3513,17 +3659,17 @@ Lemma inversion
             = Result.Ok (a, l)%prod)
         vs ->
       forall (a : Json),
-        (forall (f : Nat) (l : List Utf8),
+        (forall (f : Nat.Fast) (l : List Utf8),
           read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
           read.fraction l = Result.Ok (None, l)%prod ->
           read.exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
           read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string a) ++ l))
             (Utf8.String.convert.into.list (generator.utf8.string a) ++ l)
           = Result.Ok (a, l)%prod) ->
-        forall (f : Nat) (l : List Utf8) (X : List Utf8),
+        forall (f : Nat.Fast) (l : List Utf8) (X : List Utf8),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Array (a :: vs))) ++ l
           = Utf8.OneByte 0x5b%byte I :: X ->
-          read.elements (Nat.Successor (fuel f X)) X
+          read.elements (++ (fuel f X))%nat_fast X
           = Result.Ok (a :: vs, l)%prod.
 Proof.
   intro vs.
@@ -3581,7 +3727,8 @@ Proof.
         in |- *.
       ipso
         (congru (Result.map (Product.map.first (fun (vs : List Json) . &a :: vs))),
-          (&IH &all' &b &Pb (Nat.Successor (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a))))
+          (&IH &all' &b &Pb
+            (++ (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a))))%nat_fast
             &l &X' &H0)).
 Qed.
 
@@ -3591,8 +3738,8 @@ Module members. (* reading.members *)
 
 (* reading.members.unfolding *)
 Lemma unfolding
-  : forall (n : Nat) (l : List Utf8),
-      read.members (Nat.Successor n) l
+  : forall (n : Nat.Fast) (l : List Utf8),
+      read.members (++ n)%nat_fast l
       = match read.string (List.drop.while test.whitespace l) with
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction s r) =>
@@ -3629,6 +3776,8 @@ Lemma unfolding
         end.
 Proof.
   intros n l.
+  simpl read.members at 1 in |- *.
+  leibniz (fuel.succession &n) in |- *.
   ipso (Identity.reflexivity _).
 Qed.
 
@@ -3637,9 +3786,9 @@ Qed.
  *)
 (* reading.members.step *)
 Lemma step
-  : forall (n : Utf8.String) (w : Json) (N : Nat) (R : List Utf8),
+  : forall (n : Utf8.String) (w : Json) (N : Nat.Fast) (R : List Utf8),
       read.value N (Utf8.String.convert.into.list (generator.utf8.string w) ++ R) = Result.Ok (w, R)%prod ->
-      read.members (Nat.Successor N)
+      read.members (++ N)%nat_fast
         (Utf8.String.convert.into.list (quote n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string w) ++ R))
       = match List.drop.while test.whitespace R with
         | []        => Result.Error (Error.UnexpectedEnd, [])%prod
@@ -3686,7 +3835,7 @@ Lemma inversion
   : forall (ms : List (Utf8.String * Json)),
       List.All
         (fun (p : Utf8.String * Json) .
-          forall (f : Nat) (l : List Utf8),
+          forall (f : Nat.Fast) (l : List Utf8),
             read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
             read.fraction l = Result.Ok (None, l)%prod ->
             read.exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
@@ -3696,17 +3845,17 @@ Lemma inversion
             = Result.Ok (Product.second p, l)%prod)
         ms ->
       forall (n : Utf8.String) (w : Json),
-        (forall (f : Nat) (l : List Utf8),
+        (forall (f : Nat.Fast) (l : List Utf8),
           read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
           read.fraction l = Result.Ok (None, l)%prod ->
           read.exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
           read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string w) ++ l))
             (Utf8.String.convert.into.list (generator.utf8.string w) ++ l)
           = Result.Ok (w, l)%prod) ->
-        forall (f : Nat) (l : List Utf8) (X : List Utf8),
+        forall (f : Nat.Fast) (l : List Utf8) (X : List Utf8),
           Utf8.String.convert.into.list (generator.utf8.string (Json.Object ((n, w)%prod :: ms))) ++ l
           = Utf8.OneByte 0x7b%byte I :: X ->
-          read.members (Nat.Successor (fuel f X)) X
+          read.members (++ (fuel f X))%nat_fast X
           = Result.Ok ((n, w)%prod :: ms, l)%prod.
 Proof.
   intro ms.
@@ -3741,11 +3890,11 @@ Proof.
           (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l)),
         <- (fuel.successor (fuel &f (Utf8.String.convert.into.list (quote &n)))
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l)),
-        <- (fuel.successor (Nat.Successor (fuel &f (Utf8.String.convert.into.list (quote &n))))
+        <- (fuel.successor (++ (fuel &f (Utf8.String.convert.into.list (quote &n))))%nat_fast
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ "}"%utf8c :: &l))
         in |- *.
       ipso
-        (&Pw (Nat.Successor (Nat.Successor (fuel &f (Utf8.String.convert.into.list (quote &n)))))
+        (&Pw (++ (++ (fuel &f (Utf8.String.convert.into.list (quote &n)))))%nat_fast
           ("}"%utf8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
           (Identity.reflexivity _)).
     }
@@ -3790,11 +3939,11 @@ Proof.
             (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
           <- (fuel.successor (fuel &f (Utf8.String.convert.into.list (quote &n)))
               (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X'')),
-          <- (fuel.successor (Nat.Successor (fuel &f (Utf8.String.convert.into.list (quote &n))))
+          <- (fuel.successor (++ (fuel &f (Utf8.String.convert.into.list (quote &n))))%nat_fast
               (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X''))
           in |- *.
         ipso
-          (&Pw (Nat.Successor (Nat.Successor (fuel &f (Utf8.String.convert.into.list (quote &n)))))
+          (&Pw (++ (++ (fuel &f (Utf8.String.convert.into.list (quote &n)))))%nat_fast
             (","%utf8c :: &X'') (Identity.reflexivity _) (Identity.reflexivity _)
             (Identity.reflexivity _)).
       }
@@ -3802,12 +3951,12 @@ Proof.
         : fuel &f
             (Utf8.String.convert.into.list (quote &n)
               ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8.string &w) ++ ","%utf8c :: &X''))
-          = Nat.Successor
+          = (++
               (fuel
-                (Nat.Successor (Nat.Successor (Nat.Successor
+                (++ (++ (++
                   (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
                     (Utf8.String.convert.into.list (generator.utf8.string &w))))))
-                &X'').
+                &X''))%nat_fast.
       {
         leibniz
           (fuel.concatenation &f (Utf8.String.convert.into.list (quote &n))
@@ -3822,14 +3971,14 @@ Proof.
           in |- *.
         leibniz
           (fuel.successor
-            (Nat.Successor (Nat.Successor
+            (++ (++
               (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
-                (Utf8.String.convert.into.list (generator.utf8.string &w)))))
+                (Utf8.String.convert.into.list (generator.utf8.string &w)))))%nat_fast
             &X''),
           (fuel.successor
-            (Nat.Successor
+            (++
               (fuel (fuel &f (Utf8.String.convert.into.list (quote &n)))
-                (Utf8.String.convert.into.list (generator.utf8.string &w))))
+                (Utf8.String.convert.into.list (generator.utf8.string &w))))%nat_fast
             &X''),
           (fuel.successor
             (fuel (fuel &f (Utf8.String.convert.into.list (quote &n))) (Utf8.String.convert.into.list (generator.utf8.string &w)))
@@ -3844,7 +3993,7 @@ Proof.
             (Product.map.first
               (fun (ms : List (Utf8.String * Json)) . (&n, &w)%prod :: ms))),
           (trans
-            (congru (fun (N : Nat) . read.members N &X''), &remaining),
+            (congru (fun (N : Nat.Fast) . read.members N &X''), &remaining),
             (&IH &all' &k &u &Pu _ &l &X'' &H0))).
 Qed.
 
@@ -3854,8 +4003,8 @@ Module value. (* reading.value *)
 
 (* reading.value.unfolding *)
 Lemma unfolding
-  : forall (n : Nat) (l : List Utf8),
-      read.value (Nat.Successor n) l
+  : forall (n : Nat.Fast) (l : List Utf8),
+      read.value (++ n)%nat_fast l
       = match List.drop.while test.whitespace l with
         | []     => Result.Error (Error.UnexpectedEnd, [])%prod
         | c :: r =>
@@ -3889,13 +4038,15 @@ Lemma unfolding
         end.
 Proof.
   intros n l.
+  simpl read.value at 1 in |- *.
+  leibniz (fuel.succession &n) in |- *.
   ipso (Identity.reflexivity _).
 Qed.
 
 (* The three readers of a fuel at once, as each calls the others. *)
 (* reading.value.consumption *)
 Theorem consumption
-  : forall (f : Nat),
+  : forall (f : Nat.Fast),
       (forall (l : List Utf8) (v : Json) (r : List Utf8),
         read.value f l = Result.Ok (v, r)%prod ->
         forsome (p : List Utf8), l = p ++ r)
@@ -3906,9 +4057,18 @@ Theorem consumption
             read.members f l = Result.Ok (ms, r)%prod ->
             forsome (p : List Utf8), l = p ++ r).
 Proof.
-  intro f.
-  match &f with | | f' by IH end per Nat.induction.
-  - divide et impera.
+  lemma base
+    : (forall (l : List Utf8) (v : Json) (r : List Utf8),
+        read.Readers.value read.exhausted l = Result.Ok (v, r)%prod ->
+        forsome (p : List Utf8), l = p ++ r)
+      /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+            read.Readers.elements read.exhausted l = Result.Ok (vs, r)%prod ->
+            forsome (p : List Utf8), l = p ++ r)
+      /\ (forall (l : List Utf8) (ms : List (Utf8.String * Json)) (r : List Utf8),
+            read.Readers.members read.exhausted l = Result.Ok (ms, r)%prod ->
+            forsome (p : List Utf8), l = p ++ r).
+  {
+    divide et impera.
     + intros l v r e.
       simpl in &e.
       match (List.drop.while test.whitespace &l) with | | c r0 end.
@@ -3921,7 +4081,30 @@ Proof.
       * intros l ms r e.
         simpl in &e.
         ex &e quodlibet.
-  - match &IH with | IV IEM end.
+  }
+  lemma step
+    : forall (R : read.Readers),
+        ((forall (l : List Utf8) (v : Json) (r : List Utf8),
+           read.Readers.value R l = Result.Ok (v, r)%prod ->
+           forsome (p : List Utf8), l = p ++ r)
+         /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+               read.Readers.elements R l = Result.Ok (vs, r)%prod ->
+               forsome (p : List Utf8), l = p ++ r)
+         /\ (forall (l : List Utf8) (ms : List (Utf8.String * Json)) (r : List Utf8),
+               read.Readers.members R l = Result.Ok (ms, r)%prod ->
+               forsome (p : List Utf8), l = p ++ r)) ->
+        (forall (l : List Utf8) (v : Json) (r : List Utf8),
+          read.Readers.value (read.step R) l = Result.Ok (v, r)%prod ->
+          forsome (p : List Utf8), l = p ++ r)
+        /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+              read.Readers.elements (read.step R) l = Result.Ok (vs, r)%prod ->
+              forsome (p : List Utf8), l = p ++ r)
+        /\ (forall (l : List Utf8) (ms : List (Utf8.String * Json)) (r : List Utf8),
+              read.Readers.members (read.step R) l = Result.Ok (ms, r)%prod ->
+              forsome (p : List Utf8), l = p ++ r).
+  {
+    intros R IH.
+    match &IH with | IV IEM end.
     match &IEM with | IE IM end.
     divide et impera.
     + intros l v r e.
@@ -3944,7 +4127,7 @@ Proof.
                     (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
                       (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
                         (Exists.introduction (&d :: []) (Identity.reflexivity _))))).
-              ** match (read.elements &f' &r0) with | q | g end |- E.
+              ** match (read.Readers.elements &R &r0) with | q | g end |- E.
                 { match &q with | vs r2 end.
                   simpl in &e.
                   match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
@@ -3969,7 +4152,7 @@ Proof.
                       (List.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
                         (List.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
                           (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
-                match (read.members &f' &r0) with | q | g end |- E.
+                match (read.Readers.members &R &r0) with | q | g end |- E.
                 { match &q with | ms r2 end.
                   simpl in &e.
                   match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
@@ -3987,7 +4170,7 @@ Proof.
     + divide et impera.
       * intros l vs r e.
         simpl in &e.
-        match (read.value &f' &l) with | q | g end |- E.
+        match (read.Readers.value &R &l) with | q | g end |- E.
         { match &q with | v r0 end.
           let proof w := &IV &l &v &r0 &E.
           let proof w0 := reading.whitespace.consumption &r0.
@@ -3996,7 +4179,7 @@ Proof.
           let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
           match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
-          -- match (read.elements &f' &r1) with | q' | g end |- E'.
+          -- match (read.Readers.elements &R &r1) with | q' | g end |- E'.
             { match &q' with | vs' r2 end.
               simpl in &e.
               match (Product.introduction.injectivity (Result.ok.injectivity &e)) with | _ er end.
@@ -4033,7 +4216,7 @@ Proof.
             := List.concatenation.suffix.transitivity &l &r0 &r1 &a0
                 (List.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
           match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
-          -- match (read.value &f' &r1) with | q' | g end |- Ev.
+          -- match (read.Readers.value &R &r1) with | q' | g end |- Ev.
             { match &q' with | v r2 end.
               let proof a2
                 := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
@@ -4046,7 +4229,7 @@ Proof.
                 := List.concatenation.suffix.transitivity &l &r2 &r3 &a2
                     (List.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
               match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
-              ++ match (read.members &f' &r3) with | q'' | g end |- Em.
+              ++ match (read.Readers.members &R &r3) with | q'' | g end |- Em.
                 { match &q'' with | ms' r4 end.
                   simpl in &e.
                   match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
@@ -4066,6 +4249,39 @@ Proof.
             ex &e quodlibet.
           -- ex &e quodlibet. }
         ex &e quodlibet.
+  }
+  lemma iteration
+    : forall (g : Nat.Fast) (R : read.Readers),
+        ((forall (l : List Utf8) (v : Json) (r : List Utf8),
+           read.Readers.value R l = Result.Ok (v, r)%prod ->
+           forsome (p : List Utf8), l = p ++ r)
+         /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+               read.Readers.elements R l = Result.Ok (vs, r)%prod ->
+               forsome (p : List Utf8), l = p ++ r)
+         /\ (forall (l : List Utf8) (ms : List (Utf8.String * Json)) (r : List Utf8),
+               read.Readers.members R l = Result.Ok (ms, r)%prod ->
+               forsome (p : List Utf8), l = p ++ r)) ->
+        (forall (l : List Utf8) (v : Json) (r : List Utf8),
+          read.Readers.value (read.iterate g R) l = Result.Ok (v, r)%prod ->
+          forsome (p : List Utf8), l = p ++ r)
+        /\ (forall (l : List Utf8) (vs : List Json) (r : List Utf8),
+              read.Readers.elements (read.iterate g R) l = Result.Ok (vs, r)%prod ->
+              forsome (p : List Utf8), l = p ++ r)
+        /\ (forall (l : List Utf8) (ms : List (Utf8.String * Json)) (r : List Utf8),
+              read.Readers.members (read.iterate g R) l = Result.Ok (ms, r)%prod ->
+              forsome (p : List Utf8), l = p ++ r).
+  {
+    intro g.
+    match &g with | | g' by IH | g' by IH end per Nat.Fast.induction.
+    - intros R h.
+      ipso (&step &R &h).
+    - intros R h.
+      ipso (&IH (read.iterate &g' &R) (&IH &R &h)).
+    - intros R h.
+      ipso (&step (read.iterate &g' (read.iterate &g' &R)) (&IH (read.iterate &g' &R) (&IH &R &h))).
+  }
+  intro f.
+  ipso (&iteration &f read.exhausted &base).
 Qed.
 
 Module opening. (* reading.value.opening *)
@@ -4075,13 +4291,18 @@ Module opening. (* reading.value.opening *)
  *)
 (* reading.value.opening.array *)
 Lemma array
-  : forall (v : Json) (Y : List Utf8) (n : Nat),
-      read.value (Nat.Successor n)
+  : forall (v : Json) (Y : List Utf8) (n : Nat.Fast),
+      read.value (++ n)%nat_fast
         (Utf8.OneByte 0x5b%byte I :: (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y))
       = Result.map (Product.map.first Json.Array)
           (read.elements n (Utf8.String.convert.into.list (generator.utf8.string v) ++ Y)).
 Proof.
   intros v Y n.
+  leibniz
+    (reading.value.unfolding &n
+      (Utf8.OneByte 0x5b%byte I
+        :: (Utf8.String.convert.into.list (generator.utf8.string &v) ++ &Y)))
+    in |- *.
   match &v with | | b | m x | s | l | l end.
   - ipso (Identity.reflexivity _).
   - match &b with | | end; ipso (Identity.reflexivity _).
@@ -4135,11 +4356,12 @@ Qed.
 
 (* reading.value.opening.object *)
 Lemma object
-  : forall (n : Nat) (X : List Utf8),
-      read.value (Nat.Successor n) (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
+  : forall (n : Nat.Fast) (X : List Utf8),
+      read.value (++ n)%nat_fast (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
       = Result.map (Product.map.first Json.Object) (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
+  leibniz (reading.value.unfolding &n (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: &X)) in |- *.
   ipso (Identity.reflexivity _).
 Qed.
 
@@ -4148,7 +4370,7 @@ End opening. (* reading.value.opening *)
 (* A number is read by [read.number], whatever its first character. *)
 (* reading.value.number *)
 Lemma number
-  : forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat) (l : List Utf8),
+  : forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l))
         (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l)
       = match read.number (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l) with
@@ -4158,6 +4380,14 @@ Lemma number
         end.
 Proof.
   intros m x f l.
+  match
+    (fuel.decomposition
+      (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Number &m &x)) ++ &l))
+      read.exhausted)
+  with | introduction R e end.
+  simpl read.value in |- *.
+  leibniz &e in |- *.
+  rm &e.
   match &m with | p | | p end.
   - match &x with | q | | q end; ipso (Identity.reflexivity _).
   - match &x with | q | | q end; ipso (Identity.reflexivity _).
@@ -4201,12 +4431,12 @@ Proof.
 Qed.
 
 (* [read.value] reads back every value [generator.utf8.string] writes, on
- * any fuel from [fuel Nat.One] on, when no digit, point or exponent
- * follows the text.
+ * any fuel from [fuel 1] on, when no digit, point or exponent follows the
+ * text.
  *)
 (* reading.value.inversion *)
 Theorem inversion
-  : forall (v : Json) (f : Nat) (l : List Utf8),
+  : forall (v : Json) (f : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
       read.fraction l = Result.Ok (None, l)%prod ->
       read.exponent l = Result.Ok (Bin.Signed.Zero, l)%prod ->
@@ -4217,8 +4447,23 @@ Proof.
   intro v.
   match &v with | | b | m x | s | vs all | ms all end per Json.induction.
   - intros f l hd hf he.
+    match
+      (fuel.decomposition
+        (fuel &f (Utf8.String.convert.into.list (generator.utf8.string Json.Null) ++ &l))
+        read.exhausted)
+    with | introduction R e end.
+    simpl read.value in |- *.
+    leibniz &e in |- *.
     ipso (Identity.reflexivity _).
   - intros f l hd hf he.
+    match
+      (fuel.decomposition
+        (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Boolean &b)) ++ &l))
+        read.exhausted)
+    with | introduction R e end.
+    simpl read.value in |- *.
+    leibniz &e in |- *.
+    rm &e.
     match &b with | | end; ipso (Identity.reflexivity _).
   - intros f l hd hf he.
     leibniz (reading.value.number &m &x &f &l), (reading.number.inversion &m &x &l &hd &hf &he)
@@ -4231,12 +4476,28 @@ Proof.
           (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)) ++ &l)
         = Result.map (Product.map.first Json.String)
             (read.string (Utf8.String.convert.into.list (quote &s) ++ &l)).
-    { ipso (Identity.reflexivity _). }
+    {
+      match
+        (fuel.decomposition
+          (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)) ++ &l))
+          read.exhausted)
+      with | introduction R e end.
+      simpl read.value in |- *.
+      leibniz &e in |- *.
+      ipso (Identity.reflexivity _).
+    }
     leibniz &string, (reading.string.inversion &s &l) in |- *.
     ipso (Identity.reflexivity _).
   - intros f l hd hf he.
     match &vs with | | a vs' end.
-    + ipso (Identity.reflexivity _).
+    + match
+        (fuel.decomposition
+          (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Array [])) ++ &l))
+          read.exhausted)
+      with | introduction R e end.
+      simpl read.value in |- *.
+      leibniz &e in |- *.
+      ipso (Identity.reflexivity _).
     + match &all with | Pa all' end.
       match (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&a :: &vs'))) ++ &l) with
       | | c X end |- H.
@@ -4254,14 +4515,22 @@ Proof.
         leibniz &eY in |- *.
         leibniz
           (reading.value.opening.array &a &Y
-            (Nat.Successor (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a) ++ &Y))))
+            (++
+              (fuel &f (Utf8.String.convert.into.list (generator.utf8.string &a) ++ &Y)))%nat_fast)
           in |- *.
         leibniz <- &eY in |- *.
         leibniz (reading.elements.inversion &vs' &all' &a &Pa &f &l &X &H0) in |- *.
         ipso (Identity.reflexivity _).
   - intros f l hd hf he.
     match &ms with | | p ms' end.
-    + ipso (Identity.reflexivity _).
+    + match
+        (fuel.decomposition
+          (fuel &f (Utf8.String.convert.into.list (generator.utf8.string (Json.Object [])) ++ &l))
+          read.exhausted)
+      with | introduction R e end.
+      simpl read.value in |- *.
+      leibniz &e in |- *.
+      ipso (Identity.reflexivity _).
     + match &p with | n w end.
       match &all with | Pw all' end.
       match (Utf8.String.convert.into.list (generator.utf8.string (Json.Object ((&n, &w)%prod :: &ms'))) ++ &l)
@@ -4278,7 +4547,7 @@ Proof.
           leibniz <- &ex in &H0 |- *.
           leibniz (fuel.unfolding &f (Utf8.OneByte 0x7b%byte I) (""""%utf8c :: &X1)) in |- *.
           leibniz
-            (reading.value.opening.object (Nat.Successor (fuel &f (""""%utf8c :: &X1))) &X1)
+            (reading.value.opening.object (++ (fuel &f (""""%utf8c :: &X1)))%nat_fast &X1)
             in |- *.
           leibniz
             (reading.members.inversion &ms' &all' &n &w &Pw &f &l (""""%utf8c :: &X1) &H0)
@@ -4286,8 +4555,8 @@ Proof.
           ipso (Identity.reflexivity _).
 Qed.
 
-(* Each reader gives one answer on every fuel from [fuel Nat.One s] on;
- * the three hold together, each reader calling the others on a suffix.
+(* Each reader gives one answer on every fuel from [fuel 1 s] on; the
+ * three hold together, each reader calling the others on a suffix.
  *)
 Module invariance. (* reading.value.invariance *)
 
@@ -4295,23 +4564,23 @@ Module invariance. (* reading.value.invariance *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat) (g : Nat),
+        (forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
-        /\ (forall (f : Nat) (g : Nat),
-              read.elements (Nat.Successor (fuel f s)) s
-              = read.elements (Nat.Successor (fuel g s)) s)
-        /\ (forall (f : Nat) (g : Nat),
-              read.members (Nat.Successor (fuel f s)) s
-              = read.members (Nat.Successor (fuel g s)) s)) ->
-      forall (f : Nat) (g : Nat),
+        /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+              read.elements (++ (fuel f s))%nat_fast s
+              = read.elements (++ (fuel g s))%nat_fast s)
+        /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+              read.members (++ (fuel f s))%nat_fast s
+              = read.members (++ (fuel g s))%nat_fast s)) ->
+      forall (f : Nat.Fast) (g : Nat.Fast),
         read.value (fuel f (c0 :: l0)) (c0 :: l0)
         = read.value (fuel g (c0 :: l0)) (c0 :: l0).
 Proof.
   intros c0 l0 IH f g.
   leibniz (fuel.unfolding &f &c0 &l0), (fuel.unfolding &g &c0 &l0) in |- *.
   leibniz
-    (reading.value.unfolding (Nat.Successor (fuel &f &l0)) (&c0 :: &l0)),
-    (reading.value.unfolding (Nat.Successor (fuel &g &l0)) (&c0 :: &l0))
+    (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)),
+    (reading.value.unfolding (++ (fuel &g &l0))%nat_fast (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
@@ -4330,17 +4599,17 @@ Qed.
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat) (g : Nat),
+        (forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
-        /\ (forall (f : Nat) (g : Nat),
-              read.elements (Nat.Successor (fuel f s)) s
-              = read.elements (Nat.Successor (fuel g s)) s)
-        /\ (forall (f : Nat) (g : Nat),
-              read.members (Nat.Successor (fuel f s)) s
-              = read.members (Nat.Successor (fuel g s)) s)) ->
-      forall (f : Nat) (g : Nat),
-        read.elements (Nat.Successor (fuel f (c0 :: l0))) (c0 :: l0)
-        = read.elements (Nat.Successor (fuel g (c0 :: l0))) (c0 :: l0).
+        /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+              read.elements (++ (fuel f s))%nat_fast s
+              = read.elements (++ (fuel g s))%nat_fast s)
+        /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+              read.members (++ (fuel f s))%nat_fast s
+              = read.members (++ (fuel g s))%nat_fast s)) ->
+      forall (f : Nat.Fast) (g : Nat.Fast),
+        read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
+        = read.elements (++ (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH f g.
   leibniz
@@ -4366,7 +4635,7 @@ Proof.
       leibniz (fuel.concatenation &f &q0 &r'), (fuel.concatenation &g &q0 &r') in |- *.
       leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
       leibniz <- (fuel.successor (fuel &g &q0) &r') in |- *.
-      leibniz (&E (Nat.Successor (fuel &f &q0)) (Nat.Successor (fuel &g &q0))) in |- *.
+      leibniz (&E (++ (fuel &f &q0))%nat_fast (++ (fuel &g &q0))%nat_fast) in |- *.
       quod idem est.
   - quod idem est.
 Qed.
@@ -4375,17 +4644,17 @@ Qed.
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat) (g : Nat),
+        (forall (f : Nat.Fast) (g : Nat.Fast),
           read.value (fuel f s) s = read.value (fuel g s) s)
-        /\ (forall (f : Nat) (g : Nat),
-              read.elements (Nat.Successor (fuel f s)) s
-              = read.elements (Nat.Successor (fuel g s)) s)
-        /\ (forall (f : Nat) (g : Nat),
-              read.members (Nat.Successor (fuel f s)) s
-              = read.members (Nat.Successor (fuel g s)) s)) ->
-      forall (f : Nat) (g : Nat),
-        read.members (Nat.Successor (fuel f (c0 :: l0))) (c0 :: l0)
-        = read.members (Nat.Successor (fuel g (c0 :: l0))) (c0 :: l0).
+        /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+              read.elements (++ (fuel f s))%nat_fast s
+              = read.elements (++ (fuel g s))%nat_fast s)
+        /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+              read.members (++ (fuel f s))%nat_fast s
+              = read.members (++ (fuel g s))%nat_fast s)) ->
+      forall (f : Nat.Fast) (g : Nat.Fast),
+        read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
+        = read.members (++ (fuel g (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH f g.
   leibniz
@@ -4410,19 +4679,19 @@ Proof.
       leibniz (fuel.concatenation &f &q0 &r'), (fuel.concatenation &g &q0 &r') in |- *.
       leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
       leibniz <- (fuel.successor (fuel &g &q0) &r') in |- *.
-      leibniz <- (fuel.successor (Nat.Successor (fuel &f &q0)) &r') in |- *.
-      leibniz <- (fuel.successor (Nat.Successor (fuel &g &q0)) &r') in |- *.
+      leibniz <- (fuel.successor (++ (fuel &f &q0))%nat_fast &r') in |- *.
+      leibniz <- (fuel.successor (++ (fuel &g &q0))%nat_fast &r') in |- *.
       leibniz
-        (&V (Nat.Successor (Nat.Successor (fuel &g &q0)))
-          (Nat.Successor (Nat.Successor (fuel &f &q0))))
+        (&V (++ (++ (fuel &g &q0)))%nat_fast
+          (++ (++ (fuel &f &q0)))%nat_fast)
         in |- *.
       match
-        (read.value (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &r')
+        (read.value (fuel (++ (++ (fuel &f &q0)))%nat_fast &r')
           &r')
       with | q' | e end |- Ev.
       * match &q' with | v r2 end.
         match (reading.value.consumption
-                (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &r'))
+                (fuel (++ (++ (fuel &f &q0)))%nat_fast &r'))
         with | CV _ end.
         let proof cv := &CV &r' &v &r2 &Ev.
         let proof w2 := reading.whitespace.consumption &r2.
@@ -4440,29 +4709,29 @@ Proof.
           match &EM with | _ M end.
           leibniz &e1 in |- *.
           leibniz
-            (fuel.concatenation (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1
+            (fuel.concatenation (++ (++ (fuel &f &q0)))%nat_fast &q1
                 (&d :: &r3)),
-            (fuel.concatenation (Nat.Successor (Nat.Successor (fuel &g &q0))) &q1
+            (fuel.concatenation (++ (++ (fuel &g &q0)))%nat_fast &q1
                 (&d :: &r3))
             in |- *.
           leibniz
-            (fuel.unfolding (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1)
+            (fuel.unfolding (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1)
                 &d &r3),
-            (fuel.unfolding (fuel (Nat.Successor (Nat.Successor (fuel &g &q0))) &q1)
+            (fuel.unfolding (fuel (++ (++ (fuel &g &q0)))%nat_fast &q1)
                 &d &r3)
             in |- *.
           leibniz
             <- (fuel.successor
-                  (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1) &r3),
+                  (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1) &r3),
             <- (fuel.successor
-                  (fuel (Nat.Successor (Nat.Successor (fuel &g &q0))) &q1) &r3)
+                  (fuel (++ (++ (fuel &g &q0)))%nat_fast &q1) &r3)
             in |- *.
           leibniz
             (&M
-              (Nat.Successor
-                (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1))
-              (Nat.Successor
-                (fuel (Nat.Successor (Nat.Successor (fuel &g &q0))) &q1)))
+              (++
+                (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1))%nat_fast
+              (++
+                (fuel (++ (++ (fuel &g &q0)))%nat_fast &q1))%nat_fast)
             in |- *.
           quod idem est.
       * quod idem est.
@@ -4474,14 +4743,14 @@ End invariance. (* reading.value.invariance *)
 (* reading.value.invariance *)
 Lemma invariance
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-      (forall (f : Nat) (g : Nat),
+      (forall (f : Nat.Fast) (g : Nat.Fast),
         read.value (fuel f s) s = read.value (fuel g s) s)
-      /\ (forall (f : Nat) (g : Nat),
-            read.elements (Nat.Successor (fuel f s)) s
-            = read.elements (Nat.Successor (fuel g s)) s)
-      /\ (forall (f : Nat) (g : Nat),
-            read.members (Nat.Successor (fuel f s)) s
-            = read.members (Nat.Successor (fuel g s)) s).
+      /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+            read.elements (++ (fuel f s))%nat_fast s
+            = read.elements (++ (fuel g s))%nat_fast s)
+      /\ (forall (f : Nat.Fast) (g : Nat.Fast),
+            read.members (++ (fuel f s))%nat_fast s
+            = read.members (++ (fuel g s))%nat_fast s).
 Proof.
   intro l.
   match &l with | | c0 l0 by IH end per List.induction.
@@ -4492,11 +4761,29 @@ Proof.
       leibniz <- &e in |- *.
       divide et impera.
       * intros f g.
-        match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
+        match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
+        match (fuel.decomposition (fuel &g []) read.exhausted) with | introduction R' d' end.
+        simpl read.value in |- *.
+        leibniz &d, &d' in |- *.
+        simpl in |- *.
+        quod idem est.
       * divide et impera.
         -- intros f g.
-          match &f with | | f' end; match &g with | | g' end; simpl in |- *; quod idem est.
+          leibniz
+            (reading.elements.unfolding (fuel &f []) []),
+            (reading.elements.unfolding (fuel &g []) [])
+            in |- *.
+          match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
+          match (fuel.decomposition (fuel &g []) read.exhausted) with | introduction R' d' end.
+          simpl read.value in |- *.
+          leibniz &d, &d' in |- *.
+          simpl in |- *.
+          quod idem est.
         -- intros f g.
+          leibniz
+            (reading.members.unfolding (fuel &f []) []),
+            (reading.members.unfolding (fuel &g []) [])
+            in |- *.
           simpl in |- *.
           quod idem est.
     + simpl in &e.
@@ -4516,18 +4803,18 @@ Proof.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
 
-(* Every fuel from [fuel Nat.One l] on gives the answer that one gives,
- * so a text it refuses is refused on any fuel.
+(* Every fuel from [fuel 1 l] on gives the answer that one gives, so a
+ * text it refuses is refused on any fuel.
  *)
 (* reading.value.sufficiency *)
 Theorem sufficiency
-  : forall (f : Nat) (l : List Utf8),
-      read.value (fuel f l) l = read.value (fuel Nat.One l) l.
+  : forall (f : Nat.Fast) (l : List Utf8),
+      read.value (fuel f l) l = read.value (fuel 1%nat_fast l) l.
 Proof.
   intros f l.
   match (reading.value.invariance &l &l (Exists.introduction [] (Identity.reflexivity _))) with
   | V _ end.
-  ipso (&V &f Nat.One).
+  ipso (&V &f 1%nat_fast).
 Qed.
 
 (* None of the three readers refuses for want of fuel on a fuel of
@@ -4539,22 +4826,22 @@ Module inexhaustibility. (* reading.value.inexhaustibility *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat) (r : List Utf8),
+        (forall (f : Nat.Fast) (r : List Utf8),
           ~ (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel, r)%prod))
-        /\ (forall (f : Nat) (r : List Utf8),
-              ~ (read.elements (Nat.Successor (fuel f s)) s
+        /\ (forall (f : Nat.Fast) (r : List Utf8),
+              ~ (read.elements (++ (fuel f s))%nat_fast s
                 = Result.Error (Error.OutOfFuel, r)%prod))
-        /\ (forall (f : Nat) (r : List Utf8),
-              ~ (read.members (Nat.Successor (fuel f s)) s
+        /\ (forall (f : Nat.Fast) (r : List Utf8),
+              ~ (read.members (++ (fuel f s))%nat_fast s
                 = Result.Error (Error.OutOfFuel, r)%prod))) ->
-      forall (f : Nat) (r : List Utf8),
+      forall (f : Nat.Fast) (r : List Utf8),
         ~ (read.value (fuel f (c0 :: l0)) (c0 :: l0)
           = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH f r e.
   leibniz (fuel.unfolding &f &c0 &l0) in &e.
-  leibniz (reading.value.unfolding (Nat.Successor (fuel &f &l0)) (&c0 :: &l0)) in &e.
+  leibniz (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
   match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r0 end.
   - ex (refusal.reason &e) quodlibet.
@@ -4568,7 +4855,7 @@ Proof.
       * ex (refusal.reason &e) quodlibet.
       * match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
         -- ex &e quodlibet.
-        -- match (read.elements (Nat.Successor (fuel (fuel &f &q0) &r0)) &r0)
+        -- match (read.elements (++ (fuel (fuel &f &q0) &r0))%nat_fast &r0)
           with | q | g end |- Ee.
           ++ simpl in &e.
             ex &e quodlibet.
@@ -4580,7 +4867,7 @@ Proof.
         -- ex (refusal.reason &e) quodlibet.
         -- match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
           ++ ex &e quodlibet.
-          ++ match (read.members (Nat.Successor (fuel (fuel &f &q0) &r0)) &r0)
+          ++ match (read.members (++ (fuel (fuel &f &q0) &r0))%nat_fast &r0)
             with | q | g end |- Em.
             ** simpl in &e.
               ex &e quodlibet.
@@ -4594,17 +4881,17 @@ Qed.
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat) (r : List Utf8),
+        (forall (f : Nat.Fast) (r : List Utf8),
           ~ (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel, r)%prod))
-        /\ (forall (f : Nat) (r : List Utf8),
-              ~ (read.elements (Nat.Successor (fuel f s)) s
+        /\ (forall (f : Nat.Fast) (r : List Utf8),
+              ~ (read.elements (++ (fuel f s))%nat_fast s
                 = Result.Error (Error.OutOfFuel, r)%prod))
-        /\ (forall (f : Nat) (r : List Utf8),
-              ~ (read.members (Nat.Successor (fuel f s)) s
+        /\ (forall (f : Nat.Fast) (r : List Utf8),
+              ~ (read.members (++ (fuel f s))%nat_fast s
                 = Result.Error (Error.OutOfFuel, r)%prod))) ->
-      forall (f : Nat) (r : List Utf8),
-        ~ (read.elements (Nat.Successor (fuel f (c0 :: l0))) (c0 :: l0)
+      forall (f : Nat.Fast) (r : List Utf8),
+        ~ (read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
           = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH f r e.
@@ -4627,14 +4914,14 @@ Proof.
         leibniz (fuel.concatenation &f &q0 &r') in &e.
         leibniz <- (fuel.successor (fuel &f &q0) &r') in &e.
         match
-          (read.elements (Nat.Successor (fuel (Nat.Successor (fuel &f &q0)) &r'))
+          (read.elements (++ (fuel (++ (fuel &f &q0))%nat_fast &r'))%nat_fast
             &r')
         with | q' | g end |- Ee.
         -- simpl in &e.
           ex &e quodlibet.
         -- simpl in &e.
           leibniz (Result.error.injectivity &e) in &Ee.
-          ipso (&E (Nat.Successor (fuel &f &q0)) &r &Ee).
+          ipso (&E (++ (fuel &f &q0))%nat_fast &r &Ee).
       * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
         -- ex &e quodlibet.
         -- ex (refusal.reason &e) quodlibet.
@@ -4646,17 +4933,17 @@ Qed.
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (f : Nat) (r : List Utf8),
+        (forall (f : Nat.Fast) (r : List Utf8),
           ~ (read.value (fuel f s) s
             = Result.Error (Error.OutOfFuel, r)%prod))
-        /\ (forall (f : Nat) (r : List Utf8),
-              ~ (read.elements (Nat.Successor (fuel f s)) s
+        /\ (forall (f : Nat.Fast) (r : List Utf8),
+              ~ (read.elements (++ (fuel f s))%nat_fast s
                 = Result.Error (Error.OutOfFuel, r)%prod))
-        /\ (forall (f : Nat) (r : List Utf8),
-              ~ (read.members (Nat.Successor (fuel f s)) s
+        /\ (forall (f : Nat.Fast) (r : List Utf8),
+              ~ (read.members (++ (fuel f s))%nat_fast s
                 = Result.Error (Error.OutOfFuel, r)%prod))) ->
-      forall (f : Nat) (r : List Utf8),
-        ~ (read.members (Nat.Successor (fuel f (c0 :: l0))) (c0 :: l0)
+      forall (f : Nat.Fast) (r : List Utf8),
+        ~ (read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0)
           = Result.Error (Error.OutOfFuel, r)%prod).
 Proof.
   intros c0 l0 IH f r e.
@@ -4679,15 +4966,15 @@ Proof.
         leibniz (fuel.unfolding &f &c0 &l0), &e0 in &e.
         leibniz (fuel.concatenation &f &q0 &r') in &e.
         leibniz <- (fuel.successor (fuel &f &q0) &r') in &e.
-        leibniz <- (fuel.successor (Nat.Successor (fuel &f &q0)) &r') in &e.
+        leibniz <- (fuel.successor (++ (fuel &f &q0))%nat_fast &r') in &e.
         match
-          (read.value (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &r')
+          (read.value (fuel (++ (++ (fuel &f &q0)))%nat_fast &r')
             &r')
         with | q' | g end |- Ev.
         -- match &q' with | v r2 end.
           match
             (reading.value.consumption
-              (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &r'))
+              (fuel (++ (++ (fuel &f &q0)))%nat_fast &r'))
           with | CV _ end.
           let proof cv := &CV &r' &v &r2 &Ev.
           let proof w2 := reading.whitespace.consumption &r2.
@@ -4706,24 +4993,24 @@ Proof.
               match &EM with | _ M end.
               leibniz &e1 in &e.
               leibniz
-                (fuel.concatenation (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1
+                (fuel.concatenation (++ (++ (fuel &f &q0)))%nat_fast &q1
                   (&d :: &r3))
                 in &e.
               leibniz
-                (fuel.unfolding (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1)
+                (fuel.unfolding (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1)
                   &d &r3)
                 in &e.
               leibniz
                 <- (fuel.successor
-                    (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1) &r3)
+                    (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1) &r3)
                 in &e.
               match
                 (read.members
-                  (Nat.Successor
+                  (++
                     (fuel
-                      (Nat.Successor
-                        (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1))
-                      &r3))
+                      (++
+                        (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1))%nat_fast
+                      &r3))%nat_fast
                   &r3)
               with | q'' | g end |- Em.
               --- simpl in &e.
@@ -4732,14 +5019,14 @@ Proof.
                 leibniz (Result.error.injectivity &e) in &Em.
                 ipso
                   (&M
-                    (Nat.Successor
-                      (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &q1))
+                    (++
+                      (fuel (++ (++ (fuel &f &q0)))%nat_fast &q1))%nat_fast
                     &r &Em).
             ** match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
               --- ex &e quodlibet.
               --- ex (refusal.reason &e) quodlibet.
         -- leibniz (Result.error.injectivity &e) in &Ev.
-          ipso (&V (Nat.Successor (Nat.Successor (fuel &f &q0))) &r &Ev).
+          ipso (&V (++ (++ (fuel &f &q0)))%nat_fast &r &Ev).
       * ex (refusal.reason &e) quodlibet.
   - leibniz (Result.error.injectivity &e) in &Es.
     ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (&c0 :: &l0)) &r &Es).
@@ -4750,14 +5037,14 @@ End inexhaustibility. (* reading.value.inexhaustibility *)
 (* reading.value.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-      (forall (f : Nat) (r : List Utf8),
+      (forall (f : Nat.Fast) (r : List Utf8),
         ~ (read.value (fuel f s) s
           = Result.Error (Error.OutOfFuel, r)%prod))
-      /\ (forall (f : Nat) (r : List Utf8),
-            ~ (read.elements (Nat.Successor (fuel f s)) s
+      /\ (forall (f : Nat.Fast) (r : List Utf8),
+            ~ (read.elements (++ (fuel f s))%nat_fast s
               = Result.Error (Error.OutOfFuel, r)%prod))
-      /\ (forall (f : Nat) (r : List Utf8),
-            ~ (read.members (Nat.Successor (fuel f s)) s
+      /\ (forall (f : Nat.Fast) (r : List Utf8),
+            ~ (read.members (++ (fuel f s))%nat_fast s
               = Result.Error (Error.OutOfFuel, r)%prod)).
 Proof.
   intro l.
@@ -4769,11 +5056,21 @@ Proof.
       leibniz <- &e in |- *.
       divide et impera.
       * intros f r e'.
-        match &f with | | f' end; simpl in &e'; ex (refusal.reason &e') quodlibet.
+        match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
+        simpl read.value in &e'.
+        leibniz &d in &e'.
+        simpl in &e'.
+        ex (refusal.reason &e') quodlibet.
       * divide et impera.
         -- intros f r e'.
-          match &f with | | f' end; simpl in &e'; ex (refusal.reason &e') quodlibet.
+          leibniz (reading.elements.unfolding (fuel &f []) []) in &e'.
+          match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
+          simpl read.value in &e'.
+          leibniz &d in &e'.
+          simpl in &e'.
+          ex (refusal.reason &e') quodlibet.
         -- intros f r e'.
+          leibniz (reading.members.unfolding (fuel &f []) []) in &e'.
           simpl in &e'.
           ex (refusal.reason &e') quodlibet.
     + simpl in &e.
@@ -4822,9 +5119,13 @@ Definition Suffix := fun {A : Type} (l : List Utf8)
 (* [Key -> Nat0] *)
 Definition measure := fun (k : Key) .
   match k with
-  | Coproduct.left l                    => (List.length l + List.length l)%n0
-  | Coproduct.right (Coproduct.left l)  => (++ (List.length l + List.length l))%n0
-  | Coproduct.right (Coproduct.right l) => (List.length l + List.length l)%n0
+  | Coproduct.left l                    =>
+      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
+  | Coproduct.right (Coproduct.left l)  =>
+      (++ (Nat0.Fast.convert.into.nat0 (List.length l)
+           + Nat0.Fast.convert.into.nat0 (List.length l)))%n0
+  | Coproduct.right (Coproduct.right l) =>
+      (Nat0.Fast.convert.into.nat0 (List.length l) + Nat0.Fast.convert.into.nat0 (List.length l))%n0
   end.
 
 (* The answer of each reader with the evidence about what follows it. *)
@@ -4913,9 +5214,9 @@ Lemma elements
       Induced (<)%n0 measure (Coproduct.right (Coproduct.left r)) (Coproduct.left l).
 Proof.
   intros l c r h.
-  ipso
-    (Induced.introduction
-      (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h))).
+  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  mutatis mutandis in &shorter.
+  ipso (Induced.introduction (Nat0.order.doubling _ _ &shorter)).
 Qed.
 
 (* measure.value.members *)
@@ -4925,11 +5226,15 @@ Lemma members
       Induced (<)%n0 measure (Coproduct.right (Coproduct.right r)) (Coproduct.left l).
 Proof.
   intros l c r h.
+  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  mutatis mutandis in &shorter.
   ipso
     (Induced.introduction
       (Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
-        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
+        (Nat0.incrementation.order.extensivity
+          (Nat0.Fast.convert.into.nat0 (List.length &r)
+           + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+        (Nat0.order.doubling _ _ &shorter))).
 Qed.
 
 End value. (* measure.value *)
@@ -4944,7 +5249,9 @@ Proof.
   intros l.
   ipso
     (Induced.introduction
-      (Nat0.incrementation.order.extensivity (List.length &l + List.length &l)%n0)).
+      (Nat0.incrementation.order.extensivity
+        (Nat0.Fast.convert.into.nat0 (List.length &l)
+         + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)).
 Qed.
 
 (* measure.elements.elements *)
@@ -4955,15 +5262,23 @@ Lemma elements
         (Coproduct.right (Coproduct.left r)) (Coproduct.right (Coproduct.left l)).
 Proof.
   intros l c r h.
+  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  mutatis mutandis in &shorter.
   let proof double
     := Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
-        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)).
+        (Nat0.incrementation.order.extensivity
+          (Nat0.Fast.convert.into.nat0 (List.length &r)
+           + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+        (Nat0.order.doubling _ _ &shorter).
   let proof raised
     := Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One) _ _ &double.
   leibniz
-    <- (Nat0.incrementation.specification (List.length &r + List.length &r)%n0),
-    <- (Nat0.incrementation.specification (List.length &l + List.length &l)%n0)
+    <- (Nat0.incrementation.specification
+          (Nat0.Fast.convert.into.nat0 (List.length &r)
+           + Nat0.Fast.convert.into.nat0 (List.length &r))%n0),
+    <- (Nat0.incrementation.specification
+          (Nat0.Fast.convert.into.nat0 (List.length &l)
+           + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)
     in &raised.
   ipso (Induced.introduction &raised).
 Qed.
@@ -4979,11 +5294,15 @@ Lemma value
       Induced (<)%n0 measure (Coproduct.left r) (Coproduct.right (Coproduct.right l)).
 Proof.
   intros l c r h.
+  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  mutatis mutandis in &shorter.
   ipso
     (Induced.introduction
       (Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
-        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
+        (Nat0.incrementation.order.extensivity
+          (Nat0.Fast.convert.into.nat0 (List.length &r)
+           + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+        (Nat0.order.doubling _ _ &shorter))).
 Qed.
 
 (* measure.members.members *)
@@ -4994,11 +5313,15 @@ Lemma members
         (Coproduct.right (Coproduct.right r)) (Coproduct.right (Coproduct.right l)).
 Proof.
   intros l c r h.
+  let proof shorter := List.length.suffix.strictness &l &c &r &h.
+  mutatis mutandis in &shorter.
   ipso
     (Induced.introduction
       (Nat0.order.strict.transitivity
-        (Nat0.incrementation.order.extensivity (List.length &r + List.length &r)%n0)
-        (Nat0.order.doubling _ _ (List.length.suffix.strictness &l &c &r &h)))).
+        (Nat0.incrementation.order.extensivity
+          (Nat0.Fast.convert.into.nat0 (List.length &r)
+           + Nat0.Fast.convert.into.nat0 (List.length &r))%n0)
+        (Nat0.order.doubling _ _ &shorter))).
 Qed.
 
 End members. (* measure.members *)
@@ -5330,11 +5653,11 @@ Module string. (* convert.from.utf8.string *)
  * [convert.from.utf8.string] reads the same text by descent, with no fuel.
  *)
 (* convert.from.utf8.string.fast *)
-(* [Utf8.String -> Result Json (Error * Nat0)] *)
+(* [Utf8.String -> Result Json (Error * Nat0.Fast)] *)
 Definition fast := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
-  let position := fun (r : List Utf8) . Nat0.sub.saturating (List.length l) (List.length r) in
-  match read.value (fuel Nat.One l) l with
+  let position := fun (r : List Utf8) . Nat0.Fast.sub.saturating (List.length l) (List.length r) in
+  match read.value (fuel 1%nat_fast l) l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
       match List.drop.while test.whitespace r with
@@ -5350,10 +5673,10 @@ End string. (* convert.from.utf8.string *)
  * [Error.OutOfFuel].
  *)
 (* convert.from.utf8.string *)
-(* [Utf8.String -> Result Json (Error * Nat0)] *)
+(* [Utf8.String -> Result Json (Error * Nat0.Fast)] *)
 Definition string := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
-  let position := fun (r : List Utf8) . Nat0.sub.saturating (List.length l) (List.length r) in
+  let position := fun (r : List Utf8) . Nat0.Fast.sub.saturating (List.length l) (List.length r) in
   match descend.value l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
@@ -5381,25 +5704,25 @@ Module agreement. (* descent.agreement *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat.Fast),
           Sigma.witness (Accessible.recursion descend.step (Coproduct.left s) a)
           = read.value (fuel f s) s)
         /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
-              (f : Nat),
+              (f : Nat.Fast),
               Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.left s)) a)
-              = read.elements (Nat.Successor (fuel f s)) s)
+              = read.elements (++ (fuel f s))%nat_fast s)
         /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
-              (f : Nat),
+              (f : Nat.Fast),
               Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.right s)) a)
-              = read.members (Nat.Successor (fuel f s)) s)) ->
-      forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left (c0 :: l0))) (f : Nat),
+              = read.members (++ (fuel f s))%nat_fast s)) ->
+      forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left (c0 :: l0))) (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step (Coproduct.left (c0 :: l0)) a)
         = read.value (fuel f (c0 :: l0)) (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
   leibniz (Accessible.recursion.unfolding descend.step (Coproduct.left (&c0 :: &l0)) &a) in |- *.
   leibniz (fuel.unfolding &f &c0 &l0) in |- *.
-  leibniz (reading.value.unfolding (Nat.Successor (fuel &f &l0)) (&c0 :: &l0)) in |- *.
+  leibniz (reading.value.unfolding (++ (fuel &f &l0))%nat_fast (&c0 :: &l0)) in |- *.
   simpl descend.step at 1 in |- *.
   simpl descend.step.value in |- *.
   let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
@@ -5463,21 +5786,21 @@ Qed.
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat.Fast),
           Sigma.witness (Accessible.recursion descend.step (Coproduct.left s) a)
           = read.value (fuel f s) s)
         /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
-              (f : Nat),
+              (f : Nat.Fast),
               Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.left s)) a)
-              = read.elements (Nat.Successor (fuel f s)) s)
+              = read.elements (++ (fuel f s))%nat_fast s)
         /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
-              (f : Nat),
+              (f : Nat.Fast),
               Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.right s)) a)
-              = read.members (Nat.Successor (fuel f s)) s)) ->
+              = read.members (++ (fuel f s))%nat_fast s)) ->
       forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left (c0 :: l0))))
-        (f : Nat),
+        (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.left (c0 :: l0))) a)
-        = read.elements (Nat.Successor (fuel f (c0 :: l0))) (c0 :: l0).
+        = read.elements (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
   let proof V := descent.agreement.value &c0 &l0 &IH.
@@ -5522,7 +5845,7 @@ Proof.
         match &EM with | E _ end.
         lemma supply
           : fuel &f (&c0 :: &l0)
-            = Nat.Successor (fuel (Nat.Successor (fuel &f &q0)) &r').
+            = (++ (fuel (++ (fuel &f &q0))%nat_fast &r'))%nat_fast.
         {
           leibniz (fuel.unfolding &f &c0 &l0), &e0 in |- *.
           leibniz (fuel.concatenation &f &q0 &r') in |- *.
@@ -5536,7 +5859,7 @@ Proof.
             (Accessible.descend &a
               (measure.elements.elements (&c0 :: &l0) &c &r'
                 (List.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &hr &w)))
-            (Nat.Successor (fuel &f &q0)))
+            (++ (fuel &f &q0))%nat_fast)
           in |- *.
         quod idem est.
       * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
@@ -5556,23 +5879,23 @@ Qed.
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
-        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+        (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat.Fast),
           Sigma.witness (Accessible.recursion descend.step (Coproduct.left s) a)
           = read.value (fuel f s) s)
         /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
-              (f : Nat),
+              (f : Nat.Fast),
               Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.left s)) a)
-              = read.elements (Nat.Successor (fuel f s)) s)
+              = read.elements (++ (fuel f s))%nat_fast s)
         /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
-              (f : Nat),
+              (f : Nat.Fast),
               Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.right s)) a)
-              = read.members (Nat.Successor (fuel f s)) s)) ->
+              = read.members (++ (fuel f s))%nat_fast s)) ->
       forall
         (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right (c0 :: l0))))
-        (f : Nat),
+        (f : Nat.Fast),
         Sigma.witness
           (Accessible.recursion descend.step (Coproduct.right (Coproduct.right (c0 :: l0))) a)
-        = read.members (Nat.Successor (fuel f (c0 :: l0))) (c0 :: l0).
+        = read.members (++ (fuel f (c0 :: l0)))%nat_fast (c0 :: l0).
 Proof.
   intros c0 l0 IH a f.
   leibniz
@@ -5608,18 +5931,18 @@ Proof.
         match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
         lemma supply
           : fuel &f (&c0 :: &l0)
-            = fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &r'.
+            = fuel (++ (++ (fuel &f &q0)))%nat_fast &r'.
         {
           leibniz (fuel.unfolding &f &c0 &l0), &e0 in |- *.
           leibniz (fuel.concatenation &f &q0 &r') in |- *.
           leibniz <- (fuel.successor (fuel &f &q0) &r') in |- *.
-          leibniz <- (fuel.successor (Nat.Successor (fuel &f &q0)) &r') in |- *.
+          leibniz <- (fuel.successor (++ (fuel &f &q0))%nat_fast &r') in |- *.
           quod idem est.
         }
         leibniz &supply in |- *.
         leibniz
           <- (&V (Accessible.descend &a (measure.members.value (&c0 :: &l0) &c &r' &hc))
-              (Nat.Successor (Nat.Successor (fuel &f &q0))))
+              (++ (++ (fuel &f &q0)))%nat_fast)
           in |- *.
         match
           (Accessible.recursion descend.step (Coproduct.left &r')
@@ -5665,25 +5988,25 @@ Proof.
                     (&e &v &r'' (Identity.reflexivity _)) &w2.
               match &hp with | introduction p3 e3 end.
               lemma supply'
-                : fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &r'
-                  = Nat.Successor
+                : fuel (++ (++ (fuel &f &q0)))%nat_fast &r'
+                  = (++
                       (fuel
-                        (Nat.Successor
-                          (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &p3))
-                        &r''').
+                        (++
+                          (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3))%nat_fast
+                        &r'''))%nat_fast.
               {
                 leibniz &e3 in |- *.
                 leibniz
-                  (fuel.concatenation (Nat.Successor (Nat.Successor (fuel &f &q0))) &p3
+                  (fuel.concatenation (++ (++ (fuel &f &q0)))%nat_fast &p3
                     (&d :: &r'''))
                   in |- *.
                 leibniz
                   (fuel.unfolding
-                    (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &p3) &d &r''')
+                    (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3) &d &r''')
                   in |- *.
                 leibniz
                   <- (fuel.successor
-                      (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &p3) &r''')
+                      (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3) &r''')
                   in |- *.
                 quod idem est.
               }
@@ -5691,8 +6014,8 @@ Proof.
               leibniz &supply' in |- *.
               leibniz
                 (&M (Accessible.descend &a (measure.members.members (&c0 :: &l0) &d &r''' &hd))
-                  (Nat.Successor
-                    (fuel (Nat.Successor (Nat.Successor (fuel &f &q0))) &p3)))
+                  (++
+                    (fuel (++ (++ (fuel &f &q0)))%nat_fast &p3))%nat_fast)
                 in |- *.
               quod idem est.
             ** match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
@@ -5718,17 +6041,17 @@ End agreement. (* descent.agreement *)
 (* descent.agreement *)
 Lemma agreement
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
-      (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat),
+      (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat.Fast),
         Sigma.witness (Accessible.recursion descend.step (Coproduct.left s) a)
         = read.value (fuel f s) s)
       /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.left s)))
-            (f : Nat),
+            (f : Nat.Fast),
             Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.left s)) a)
-            = read.elements (Nat.Successor (fuel f s)) s)
+            = read.elements (++ (fuel f s))%nat_fast s)
       /\ (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.right (Coproduct.right s)))
-            (f : Nat),
+            (f : Nat.Fast),
             Sigma.witness (Accessible.recursion descend.step (Coproduct.right (Coproduct.right s)) a)
-            = read.members (Nat.Successor (fuel f s)) s).
+            = read.members (++ (fuel f s))%nat_fast s).
 Proof.
   intro l.
   match &l with | | c0 l0 by IH end per List.induction.
@@ -5740,7 +6063,11 @@ Proof.
       divide et impera.
       * intros a f.
         leibniz (Accessible.recursion.unfolding descend.step (Coproduct.left []) &a) in |- *.
-        match &f with | | f' end; simpl in |- *; quod idem est.
+        match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
+        simpl read.value in |- *.
+        leibniz &d in |- *.
+        simpl in |- *.
+        quod idem est.
       * divide et impera.
         -- intros a f.
           leibniz
@@ -5752,11 +6079,17 @@ Proof.
             (Accessible.recursion.unfolding descend.step (Coproduct.left [])
               (Accessible.descend &a (measure.elements.value [])))
             in |- *.
-          match &f with | | f' end; simpl in |- *; quod idem est.
+          leibniz (reading.elements.unfolding (fuel &f []) []) in |- *.
+          match (fuel.decomposition (fuel &f []) read.exhausted) with | introduction R d end.
+          simpl read.value in |- *.
+          leibniz &d in |- *.
+          simpl in |- *.
+          quod idem est.
         -- intros a f.
           leibniz
             (Accessible.recursion.unfolding descend.step (Coproduct.right (Coproduct.right [])) &a)
             in |- *.
+          leibniz (reading.members.unfolding (fuel &f []) []) in |- *.
           simpl in |- *.
           quod idem est.
     + simpl in &e.
@@ -5793,13 +6126,14 @@ Proof.
   lemma unfolded
     : convert.from.utf8.string.fast (convert.into.utf8.string &v)
       = match
-          read.value (fuel Nat.One (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
+          read.value (fuel 1%nat_fast (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
             (Utf8.String.convert.into.list (convert.into.utf8.string &v))
         with
         | Result.Error (Product.introduction e r) =>
             Result.Error
               (e,
-                Nat0.sub.saturating (List.length (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
+                Nat0.Fast.sub.saturating
+                  (List.length (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
                   (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
             match List.drop.while test.whitespace r with
@@ -5807,7 +6141,8 @@ Proof.
             | c :: r' =>
                 Result.Error
                   (Error.TrailingInput,
-                    Nat0.sub.saturating (List.length (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
+                    Nat0.Fast.sub.saturating
+                      (List.length (Utf8.String.convert.into.list (convert.into.utf8.string &v)))
                       (List.length (c :: r')))%prod
             end
         end.
@@ -5815,7 +6150,7 @@ Proof.
   leibniz &unfolded in |- *.
   leibniz <- (List.concatenation.right.identity (Utf8.String.convert.into.list (convert.into.utf8.string &v))) in |- *.
   leibniz
-    (reading.value.inversion &v Nat.One [] (Identity.reflexivity _) (Identity.reflexivity _)
+    (reading.value.inversion &v 1%nat_fast [] (Identity.reflexivity _) (Identity.reflexivity _)
       (Identity.reflexivity _))
     in |- *.
   ipso (Identity.reflexivity _).
@@ -5826,25 +6161,29 @@ Qed.
  *)
 (* conversion.utf8.string.fast.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (s : Utf8.String) (n : Nat0),
+  : forall (s : Utf8.String) (n : Nat0.Fast),
       ~ (convert.from.utf8.string.fast s = Result.Error (Error.OutOfFuel, n)%prod).
 Proof.
   intros s n e.
   lemma unfolded
     : convert.from.utf8.string.fast &s
       = match
-          read.value (fuel Nat.One (Utf8.String.convert.into.list &s)) (Utf8.String.convert.into.list &s)
+          read.value (fuel 1%nat_fast (Utf8.String.convert.into.list &s))
+            (Utf8.String.convert.into.list &s)
         with
         | Result.Error (Product.introduction e r) =>
             Result.Error
-              (e, Nat0.sub.saturating (List.length (Utf8.String.convert.into.list &s)) (List.length r))%prod
+              (e,
+                Nat0.Fast.sub.saturating
+                  (List.length (Utf8.String.convert.into.list &s)) (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
             match List.drop.while test.whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
                   (Error.TrailingInput,
-                    Nat0.sub.saturating (List.length (Utf8.String.convert.into.list &s))
+                    Nat0.Fast.sub.saturating
+                      (List.length (Utf8.String.convert.into.list &s))
                       (List.length (c :: r')))%prod
             end
         end.
@@ -5856,7 +6195,9 @@ Proof.
   with
   | V _
   end.
-  match (read.value (fuel Nat.One (Utf8.String.convert.into.list &s)) (Utf8.String.convert.into.list &s))
+  match
+    (read.value (fuel 1%nat_fast (Utf8.String.convert.into.list &s))
+      (Utf8.String.convert.into.list &s))
   with | q | g end |- E.
   - match &q with | w r end.
     match (List.drop.while test.whitespace &r) with | | c r' end.
@@ -5864,7 +6205,7 @@ Proof.
     + ex (refusal.reason &e) quodlibet.
   - match &g with | a r end.
     leibniz (refusal.reason &e) in &E.
-    ipso (&V Nat.One &r &E).
+    ipso (&V 1%nat_fast &r &E).
 Qed.
 
 End fast. (* conversion.utf8.string.fast *)
@@ -5882,14 +6223,15 @@ Proof.
   end.
   lemma value
     : descend.value (Utf8.String.convert.into.list &s)
-      = read.value (fuel Nat.One (Utf8.String.convert.into.list &s)) (Utf8.String.convert.into.list &s).
+      = read.value (fuel 1%nat_fast (Utf8.String.convert.into.list &s))
+          (Utf8.String.convert.into.list &s).
   {
     ipso
       (&V
         (@WF.accessibility _ _
           (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
           (Coproduct.left (Utf8.String.convert.into.list &s)))
-        Nat.One).
+        1%nat_fast).
   }
   simpl convert.from.utf8.string, convert.from.utf8.string.fast in |- *.
   leibniz &value in |- *.
@@ -5908,7 +6250,7 @@ Qed.
 (* The descent runs on no fuel, so no text is refused for want of it. *)
 (* conversion.utf8.string.inexhaustibility *)
 Theorem inexhaustibility
-  : forall (s : Utf8.String) (n : Nat0),
+  : forall (s : Utf8.String) (n : Nat0.Fast),
       ~ (convert.from.utf8.string s = Result.Error (Error.OutOfFuel, n)%prod).
 Proof.
   intros s n e.
