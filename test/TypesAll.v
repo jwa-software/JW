@@ -1061,6 +1061,47 @@ Definition types_all_delivers_ring
       /\ Integer.mul (Integer.add y z) x = Integer.add (Integer.mul y x) (Integer.mul z x)
   := Ring.distributivity.
 
+Definition types_all_delivers_rational_fast_ordered
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.compare x y = Comparison.transpose (Rational.Fast.compare y x)
+  := Ordered.antisymmetry.
+
+Definition types_all_delivers_rational_fast_add_monoid
+  : forall (x : Rational.Fast),
+      Rational.Fast.add Rational.Fast.Zero x = x /\ Rational.Fast.add x Rational.Fast.Zero = x
+  := Monoid.identity.
+
+Definition types_all_delivers_rational_fast_add_commutative
+  : forall (x : Rational.Fast) (y : Rational.Fast), Rational.Fast.add x y = Rational.Fast.add y x
+  := Commutative.commutativity.
+
+Definition types_all_delivers_rational_fast_mul_monoid
+  : forall (x : Rational.Fast),
+      Rational.Fast.mul Rational.Fast.One x = x /\ Rational.Fast.mul x Rational.Fast.One = x
+  := Monoid.identity.
+
+Definition types_all_delivers_rational_fast_mul_commutative
+  : forall (x : Rational.Fast) (y : Rational.Fast), Rational.Fast.mul x y = Rational.Fast.mul y x
+  := Commutative.commutativity.
+
+Definition types_all_delivers_rational_fast_add_group
+  : forall (x : Rational.Fast),
+      Rational.Fast.add (Rational.Fast.negate x) x = Rational.Fast.Zero
+      /\ Rational.Fast.add x (Rational.Fast.negate x) = Rational.Fast.Zero
+  := Group.inverse.
+
+Definition types_all_delivers_rational_fast_add_abelian_group
+  : Commutative Rational.Fast.add
+  := Group.Abelian.commutative.
+
+Definition types_all_delivers_rational_fast_ring
+  : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
+      Rational.Fast.mul x (Rational.Fast.add y z)
+      = Rational.Fast.add (Rational.Fast.mul x y) (Rational.Fast.mul x z)
+      /\ Rational.Fast.mul (Rational.Fast.add y z) x
+         = Rational.Fast.add (Rational.Fast.mul y x) (Rational.Fast.mul z x)
+  := Ring.distributivity.
+
 Definition types_all_delivers_semiring_from_ring
   : forall (x : Integer),
       Integer.mul Integer.Zero x = Integer.Zero

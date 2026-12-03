@@ -1912,3 +1912,208 @@ Definition types_number_all_delivers_rational_fast_conversion_embedding
       Rational.Fast.convert.into.rational (Rational.Fast.convert.from.bin.signed n)
       = Rational.convert.from.integer (Bin.Signed.convert.into.integer n)
   := Rational.Fast.conversion.embedding.
+
+Definition types_number_all_delivers_rational_fast_conversion_zero
+  : Rational.Fast.convert.into.rational Rational.Fast.Zero = Rational.Zero
+  := Rational.Fast.conversion.zero.
+
+Definition types_number_all_delivers_rational_fast_conversion_one
+  : Rational.Fast.convert.into.rational Rational.Fast.One = Rational.One
+  := Rational.Fast.conversion.one.
+
+Definition types_number_all_rational_fast_half
+  : Rational.Fast
+  := Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 2%nat_fast_decimal.
+
+Definition types_number_all_rational_fast_third
+  : Rational.Fast
+  := Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 3%nat_fast_decimal.
+
+Definition types_number_all_computes_rational_fast_addition
+  : Rational.Fast.numerator
+      (types_number_all_rational_fast_half + types_number_all_rational_fast_third)%q_fast
+    = Bin.Signed.Positive 5%nat_fast_decimal
+    /\ Rational.Fast.denominator
+        (types_number_all_rational_fast_half + types_number_all_rational_fast_third)%q_fast
+      = 6%nat_fast_decimal
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_computes_rational_fast_subtraction
+  : Rational.Fast.numerator
+      (types_number_all_rational_fast_half - types_number_all_rational_fast_third)%q_fast
+    = Bin.Signed.Positive 1%nat_fast_decimal
+    /\ Rational.Fast.denominator
+        (types_number_all_rational_fast_half - types_number_all_rational_fast_third)%q_fast
+      = 6%nat_fast_decimal
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_computes_rational_fast_multiplication
+  : Rational.Fast.numerator
+      (Rational.Fast.make (Bin.Signed.Positive 2%nat_fast_decimal) 3%nat_fast_decimal
+        * Rational.Fast.make (Bin.Signed.Positive 3%nat_fast_decimal) 4%nat_fast_decimal)%q_fast
+    = Bin.Signed.Positive 1%nat_fast_decimal
+    /\ Rational.Fast.denominator
+        (Rational.Fast.make (Bin.Signed.Positive 2%nat_fast_decimal) 3%nat_fast_decimal
+          * Rational.Fast.make (Bin.Signed.Positive 3%nat_fast_decimal) 4%nat_fast_decimal)%q_fast
+      = 2%nat_fast_decimal
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_computes_rational_fast_negation
+  : Rational.Fast.numerator (- types_number_all_rational_fast_half)%q_fast
+    = Bin.Signed.Negative 1%nat_fast_decimal
+    /\ Rational.Fast.denominator (- types_number_all_rational_fast_half)%q_fast
+      = 2%nat_fast_decimal
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_computes_rational_fast_inverse
+  : Option.map Rational.Fast.numerator
+      (Rational.Fast.inverse
+        (Rational.Fast.make (Bin.Signed.Negative 2%nat_fast_decimal) 3%nat_fast_decimal))
+    = Some (Bin.Signed.Negative 3%nat_fast_decimal)
+    /\ Option.map Rational.Fast.denominator
+        (Rational.Fast.inverse
+          (Rational.Fast.make (Bin.Signed.Negative 2%nat_fast_decimal) 3%nat_fast_decimal))
+      = Some 2%nat_fast_decimal
+    /\ Rational.Fast.inverse Rational.Fast.Zero = None
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_number_all_computes_rational_fast_comparison
+  : Rational.Fast.compare types_number_all_rational_fast_third types_number_all_rational_fast_half
+    = Comparison.Less
+    /\ Rational.Fast.compare
+        types_number_all_rational_fast_half
+        (Rational.Fast.make (Bin.Signed.Positive 2%nat_fast_decimal) 4%nat_fast_decimal)
+      = Comparison.Equal
+    /\ Rational.Fast.less_than
+        types_number_all_rational_fast_third types_number_all_rational_fast_half
+      = true
+    /\ Rational.Fast.denominator
+        (Rational.Fast.max types_number_all_rational_fast_third types_number_all_rational_fast_half)
+      = 2%nat_fast_decimal
+  := conjoin (Identity.reflexivity _),
+       (conjoin (Identity.reflexivity _),
+         (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Definition types_number_all_delivers_rational_fast_conversion_negation
+  : forall (x : Rational.Fast),
+      Rational.Fast.convert.into.rational (- x)%q_fast
+      = Rational.negate (Rational.Fast.convert.into.rational x)
+  := Rational.Fast.conversion.negation.
+
+Definition types_number_all_delivers_rational_fast_conversion_addition
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.convert.into.rational (x + y)%q_fast
+      = Rational.add (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.addition.
+
+Definition types_number_all_delivers_rational_fast_conversion_subtraction
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.convert.into.rational (x - y)%q_fast
+      = Rational.sub (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.subtraction.
+
+Definition types_number_all_delivers_rational_fast_conversion_multiplication
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.convert.into.rational (x * y)%q_fast
+      = Rational.mul (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.multiplication.
+
+Definition types_number_all_delivers_rational_fast_conversion_inverse
+  : forall (x : Rational.Fast),
+      Option.map Rational.Fast.convert.into.rational (Rational.Fast.inverse x)
+      = Rational.inverse (Rational.Fast.convert.into.rational x)
+  := Rational.Fast.conversion.inverse.
+
+Definition types_number_all_delivers_rational_fast_conversion_comparison
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.compare x y
+      = Rational.compare
+          (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.comparison.
+
+Definition types_number_all_delivers_rational_fast_conversion_comparison_equality
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.equal_to x y
+      = Rational.equal_to
+          (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.comparison.equality.
+
+Definition types_number_all_delivers_rational_fast_conversion_minimum
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.convert.into.rational (Rational.Fast.min x y)
+      = Rational.min (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.minimum.
+
+Definition types_number_all_delivers_rational_fast_conversion_maximum
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.convert.into.rational (Rational.Fast.max x y)
+      = Rational.max (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.maximum.
+
+Definition types_number_all_delivers_rational_fast_conversion_order
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      (x < y)%q_fast
+      <-> Rational.LessThan
+            (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.order.
+
+Definition types_number_all_delivers_rational_fast_conversion_reflexive_order
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      (x <= y)%q_fast
+      <-> Rational.LessThanOrEqualTo
+            (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+  := Rational.Fast.conversion.reflexive.order.
+
+Definition types_number_all_delivers_rational_fast_addition_associativity
+  : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
+      ((x + y) + z = x + (y + z))%q_fast
+  := Rational.Fast.addition.associativity.
+
+Definition types_number_all_delivers_rational_fast_addition_commutativity
+  : forall (x : Rational.Fast) (y : Rational.Fast), (x + y = y + x)%q_fast
+  := Rational.Fast.addition.commutativity.
+
+Definition types_number_all_delivers_rational_fast_addition_identity
+  : forall (x : Rational.Fast),
+      (Rational.Fast.Zero + x = x)%q_fast /\ (x + Rational.Fast.Zero = x)%q_fast
+  := Rational.Fast.addition.identity.
+
+Definition types_number_all_delivers_rational_fast_addition_inverse
+  : forall (x : Rational.Fast),
+      ((- x) + x = Rational.Fast.Zero)%q_fast /\ (x + (- x) = Rational.Fast.Zero)%q_fast
+  := Rational.Fast.addition.inverse.
+
+Definition types_number_all_delivers_rational_fast_multiplication_associativity
+  : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
+      ((x * y) * z = x * (y * z))%q_fast
+  := Rational.Fast.multiplication.associativity.
+
+Definition types_number_all_delivers_rational_fast_multiplication_commutativity
+  : forall (x : Rational.Fast) (y : Rational.Fast), (x * y = y * x)%q_fast
+  := Rational.Fast.multiplication.commutativity.
+
+Definition types_number_all_delivers_rational_fast_multiplication_identity
+  : forall (x : Rational.Fast),
+      (Rational.Fast.One * x = x)%q_fast /\ (x * Rational.Fast.One = x)%q_fast
+  := Rational.Fast.multiplication.identity.
+
+Definition types_number_all_delivers_rational_fast_multiplication_distributivity_over_addition
+  : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
+      (x * (y + z) = (x * y) + (x * z))%q_fast /\ ((y + z) * x = (y * x) + (z * x))%q_fast
+  := Rational.Fast.multiplication.distributivity.over.addition.
+
+Definition types_number_all_delivers_rational_fast_order_strict_transitivity
+  : forall (x : Rational.Fast) (y : Rational.Fast) (z : Rational.Fast),
+      (x < y)%q_fast -> (y < z)%q_fast -> (x < z)%q_fast
+  := Rational.Fast.order.strict.transitivity.
+
+Definition types_number_all_delivers_rational_fast_comparison_specification
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      (Rational.Fast.compare x y = Comparison.Less <-> (x < y)%q_fast)
+      /\ (Rational.Fast.compare x y = Comparison.Equal <-> x = y)
+  := Rational.Fast.comparison.specification.
+
+Definition types_number_all_delivers_rational_fast_comparison_antisymmetry
+  : forall (x : Rational.Fast) (y : Rational.Fast),
+      Rational.Fast.compare x y = Comparison.transpose (Rational.Fast.compare y x)
+  := Rational.Fast.comparison.antisymmetry.
