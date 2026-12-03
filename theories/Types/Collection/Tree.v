@@ -847,21 +847,25 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary
 
 Local Open Scope jw_product_scope.
 
+Module pop. (* Tree.Bst.pop *)
+
 (* The smallest element of an ordered tree is its leftmost one.
- * [pop_minimum] answers with it and with the tree that is left, and with
+ * [pop.minimum] answers with it and with the tree that is left, and with
  * [None] on a leaf.
  *)
-(* Tree.Bst.pop_minimum *)
+(* Tree.Bst.pop.minimum *)
 (* [forall {A : Type}, Tree.Binary A -> Option (A * Tree.Binary A)] *)
-Fixpoint pop_minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A) :=
+Fixpoint minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A) :=
   match t with
   | Tree.Binary.Leaf       => None
   | Tree.Binary.Node l a r =>
-      match pop_minimum l with
+      match minimum l with
       | None         => Some (a, r)
       | Some (m, l') => Some (m, Tree.Binary.Node l' a r)
       end
   end.
+
+End pop. (* Tree.Bst.pop *)
 
 (* One tree out of two, for an [l] that lies wholly below [r]: the smallest
  * element of [r] becomes the root, the one element that may stand between
@@ -870,7 +874,7 @@ Fixpoint pop_minimum {A : Type} (t : Tree.Binary A) : Option (A * Tree.Binary A)
 (* Tree.Bst.join *)
 (* [forall {A : Type}, Tree.Binary A -> Tree.Binary A -> Tree.Binary A] *)
 Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
-  match pop_minimum r with
+  match pop.minimum r with
   | None         => l
   | Some (m, r') => Tree.Binary.Node l m r'
   end.
@@ -1303,13 +1307,15 @@ Qed.
 
 End insertion. (* Tree.Bst.insertion *)
 
-Module extraction. (* Tree.Bst.extraction *)
+Module popping. (* Tree.Bst.popping *)
 
-Module absence. (* Tree.Bst.extraction.absence *)
+Module minimum. (* Tree.Bst.popping.minimum *)
 
-(* Tree.Bst.extraction.absence.specification *)
+Module absence. (* Tree.Bst.popping.minimum.absence *)
+
+(* Tree.Bst.popping.minimum.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : Tree.Binary A), pop_minimum t = None <-> t = Tree.Binary.Leaf.
+  : forall {A : Type} (t : Tree.Binary A), pop.minimum t = None <-> t = Tree.Binary.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -1317,7 +1323,7 @@ Proof.
     + intro e.
       quod idem est.
     + simpl in |- *.
-      match (pop_minimum &l) with | None | Some p end |- found.
+      match (pop.minimum &l) with | None | Some p end |- found.
       * intro e.
         ex &e quodlibet.
       * match &p with | m l' end.
@@ -1329,15 +1335,15 @@ Proof.
     quod idem est.
 Qed.
 
-End absence. (* Tree.Bst.extraction.absence *)
+End absence. (* Tree.Bst.popping.minimum.absence *)
 
 (* This law asks for no ordered tree: on any tree, the element taken out
  * and the tree that is left hold what the tree held.
  *)
-(* Tree.Bst.extraction.membership *)
+(* Tree.Bst.popping.minimum.membership *)
 Theorem membership
   : forall {A : Type} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      pop_minimum t = Some (m, rest) ->
+      pop.minimum t = Some (m, rest) ->
       forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest.
 Proof.
   intros A t.
@@ -1347,9 +1353,9 @@ Proof.
     ex &e quodlibet.
   - intros m rest.
     simpl in |- *.
-    match (pop_minimum &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
-      modus aequans (extraction.absence.specification &l), &found |- empty.
+      modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz &empty in |- *.
       leibniz <- &am, <- &rr in |- *.
@@ -1388,12 +1394,12 @@ Qed.
 (* Transitivity is the one property of [lt] this law reads, so it takes
  * that alone and no comparison.
  *)
-(* Tree.Bst.extraction.minimality *)
+(* Tree.Bst.popping.minimum.minimality *)
 Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-        Ordered lt t -> pop_minimum t = Some (m, rest) ->
+        Ordered lt t -> pop.minimum t = Some (m, rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) rest.
 Proof.
   intros A lt transitive t.
@@ -1407,7 +1413,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (pop_minimum &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz <- &am, <- &rr in |- *.
@@ -1424,7 +1430,7 @@ Proof.
       lemma inside : Tree.Binary.Contains &m' &l.
       {
         modus aequans
-          (extraction.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
+          (popping.minimum.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
           |- member.
         ipso &member.
       }
@@ -1441,10 +1447,10 @@ Proof.
       ipso (conjoin &smaller, (conjoin &ma, &beyond)).
 Qed.
 
-(* Tree.Bst.extraction.preservation *)
+(* Tree.Bst.popping.minimum.preservation *)
 Theorem preservation
   : forall {A : Type} {lt : A -> A -> Prop} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Ordered lt t -> pop_minimum t = Some (m, rest) -> Ordered lt rest.
+      Ordered lt t -> pop.minimum t = Some (m, rest) -> Ordered lt rest.
 Proof.
   intros A lt t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction.
@@ -1457,7 +1463,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (pop_minimum &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz <- &rr in |- *.
@@ -1475,7 +1481,7 @@ Proof.
       lemma every : forall (x : &A), Tree.Binary.Contains x &l' -> &lt x &a.
       {
         intros x member.
-        modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member) |- inside.
+        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (disjoin _, &member) |- inside.
         ipso (&each &x &inside).
       }
       let proof after
@@ -1486,7 +1492,9 @@ Proof.
       ipso (conjoin &smaller, (conjoin &above, (conjoin &kept, &upper))).
 Qed.
 
-End extraction. (* Tree.Bst.extraction *)
+End minimum. (* Tree.Bst.popping.minimum *)
+
+End popping. (* Tree.Bst.popping *)
 
 Module joining. (* Tree.Bst.joining *)
 
@@ -1497,8 +1505,8 @@ Theorem membership
 Proof.
   intros A l r b.
   simpl join in |- *.
-  match (pop_minimum &r) with | None | Some p end |- found.
-  - modus aequans (extraction.absence.specification &r), &found |- empty.
+  match (pop.minimum &r) with | None | Some p end |- found.
+  - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
     simpl in |- *.
     divide et impera.
@@ -1510,7 +1518,7 @@ Proof.
       * ex &f quodlibet.
   - match &p with | m r' end.
     simpl in |- *.
-    let proof spec := extraction.membership &r &m &r' &found &b.
+    let proof spec := popping.minimum.membership &r &m &r' &found &b.
     divide et impera.
     + intro h.
       match &h with | inside | rest end.
@@ -1537,14 +1545,14 @@ Theorem preservation
 Proof.
   intros A lt transitive b l r below above lower upper.
   simpl join in |- *.
-  match (pop_minimum &r) with | None | Some p end |- found.
+  match (pop.minimum &r) with | None | Some p end |- found.
   - ipso &lower.
   - match &p with | m r' end.
     simpl in |- *.
     lemma inside : Tree.Binary.Contains &m &r.
     {
       modus aequans
-        (extraction.membership &r &m &r' &found &m), (disjoin (refl &m), _)
+        (popping.minimum.membership &r &m &r' &found &m), (disjoin (refl &m), _)
         |- member.
       ipso &member.
     }
@@ -1558,8 +1566,8 @@ Proof.
         (Tree.Binary.quantification.all.monotonicity
           (fun (x : &A) (xb : &lt x &b) . &transitive x &b &m xb &bm) &below).
     }
-    let proof larger := extraction.minimality &transitive &r &m &r' &upper &found.
-    let proof kept := extraction.preservation &r &m &r' &upper &found.
+    let proof larger := popping.minimum.minimality &transitive &r &m &r' &upper &found.
+    let proof kept := popping.minimum.preservation &r &m &r' &upper &found.
     ipso (conjoin &smaller, (conjoin &larger, (conjoin &lower, &kept))).
 Qed.
 
@@ -2038,22 +2046,26 @@ Fixpoint insert {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Av
       end
   end.
 
+Module pop. (* Tree.Avl.pop *)
+
 (* The first element in order, the leftmost one, paired with the tree that
  * is left, each node on the way back up rebalanced; [None] on a leaf. On an
  * [Ordered] tree the first element is the smallest, by
- * [extraction.minimality].
+ * [popping.minimum.minimality].
  *)
-(* Tree.Avl.pop *)
+(* Tree.Avl.pop.minimum *)
 (* [forall {A : Type}, Avl A -> Option (Product A (Avl A))] *)
-Fixpoint pop {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
+Fixpoint minimum {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
   match t with
   | Tree.Avl.Leaf         => None
   | Tree.Avl.Node l a r _ =>
-      match pop l with
+      match minimum l with
       | None                             => Some (Product.introduction a r)
       | Some (Product.introduction m l') => Some (Product.introduction m (balance l' a r))
       end
   end.
+
+End pop. (* Tree.Avl.pop *)
 
 (* One tree out of two, for an [l] that lies wholly below [r]: the smallest
  * element of [r] becomes the root, the one element that may stand between
@@ -2062,7 +2074,7 @@ Fixpoint pop {A : Type} (t : Avl A) : Option (Product A (Avl A)) :=
 (* Tree.Avl.join *)
 (* [forall {A : Type}, Avl A -> Avl A -> Avl A] *)
 Definition join := fun {A : Type} (l : Avl A) (r : Avl A) .
-  match pop r with
+  match pop.minimum r with
   | None                             => l
   | Some (Product.introduction m r') => balance l m r'
   end.
@@ -4563,13 +4575,15 @@ End size. (* Tree.Avl.insertion.size *)
 
 End insertion. (* Tree.Avl.insertion *)
 
-Module extraction. (* Tree.Avl.extraction *)
+Module popping. (* Tree.Avl.popping *)
 
-Module absence. (* Tree.Avl.extraction.absence *)
+Module minimum. (* Tree.Avl.popping.minimum *)
 
-(* Tree.Avl.extraction.absence.specification *)
+Module absence. (* Tree.Avl.popping.minimum.absence *)
+
+(* Tree.Avl.popping.minimum.absence.specification *)
 Theorem specification
-  : forall {A : Type} (t : Avl A), pop t = None <-> t = Tree.Avl.Leaf.
+  : forall {A : Type} (t : Avl A), pop.minimum t = None <-> t = Tree.Avl.Leaf.
 Proof.
   intros A t.
   divide et impera.
@@ -4577,7 +4591,7 @@ Proof.
     + intro e.
       quod idem est.
     + simpl in |- *.
-      match (pop &l) with | None | Some p end |- found.
+      match (pop.minimum &l) with | None | Some p end |- found.
       * intro e.
         ex &e quodlibet.
       * match &p with | m l' end.
@@ -4589,15 +4603,15 @@ Proof.
     quod idem est.
 Qed.
 
-End absence. (* Tree.Avl.extraction.absence *)
+End absence. (* Tree.Avl.popping.minimum.absence *)
 
 (* This law asks for no ordered tree: on any tree, the element taken out
  * and the tree that is left hold what the tree held.
  *)
-(* Tree.Avl.extraction.membership *)
+(* Tree.Avl.popping.minimum.membership *)
 Theorem membership
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      pop t = Some (Product.introduction m rest) ->
+      pop.minimum t = Some (Product.introduction m rest) ->
       forall (b : A),
         Tree.Binary.Contains b (convert.into.tree t) <-> b = m \/ Tree.Binary.Contains b (convert.into.tree rest).
 Proof.
@@ -4608,9 +4622,9 @@ Proof.
     ex &e quodlibet.
   - intros m rest.
     simpl in |- *.
-    match (pop &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
-      modus aequans (extraction.absence.specification &l), &found |- empty.
+      modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz &empty in |- *.
       leibniz <- &am, <- &rr in |- *.
@@ -4655,12 +4669,12 @@ Qed.
 (* Transitivity is the one property of [lt] this law reads, so it takes
  * that alone and no comparison.
  *)
-(* Tree.Avl.extraction.minimality *)
+(* Tree.Avl.popping.minimum.minimality *)
 Theorem minimality
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Avl A) (m : A) (rest : Avl A),
-        Ordered lt t -> pop t = Some (Product.introduction m rest) ->
+        Ordered lt t -> pop.minimum t = Some (Product.introduction m rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) (convert.into.tree rest).
 Proof.
   intros A lt transitive t.
@@ -4675,7 +4689,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (pop &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz <- &am, <- &rr in |- *.
@@ -4692,7 +4706,7 @@ Proof.
       lemma inside : Tree.Binary.Contains &m' (convert.into.tree &l).
       {
         modus aequans
-          (extraction.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
+          (popping.minimum.membership &l &m' &l' &found &m'), (disjoin (refl &m'), _)
           |- member.
         ipso &member.
       }
@@ -4733,15 +4747,15 @@ Proof.
       ipso &done.
 Qed.
 
-Module preservation. (* Tree.Avl.extraction.preservation *)
+Module preservation. (* Tree.Avl.popping.minimum.preservation *)
 
 (* What is left of the left subtree was in it, so it is still below [a]. *)
-(* Tree.Avl.extraction.preservation.order *)
+(* Tree.Avl.popping.minimum.preservation.order *)
 Theorem order
   : forall {A : Type} {lt : A -> A -> Prop},
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Avl A) (m : A) (rest : Avl A),
-        Ordered lt t -> pop t = Some (Product.introduction m rest) -> Ordered lt rest.
+        Ordered lt t -> pop.minimum t = Some (Product.introduction m rest) -> Ordered lt rest.
 Proof.
   intros A lt transitive t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -4755,7 +4769,7 @@ Proof.
     match &o1 with | above o2 end.
     match &o2 with | lower upper end.
     simpl in |- *.
-    match (pop &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz <- &rr in |- *.
@@ -4773,7 +4787,7 @@ Proof.
       lemma every : forall (x : &A), Tree.Binary.Contains x (convert.into.tree &l') -> &lt x &a.
       {
         intros x member.
-        modus aequans (extraction.membership &l &m' &l' &found &x), (disjoin _, &member)
+        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (disjoin _, &member)
           |- inside.
         ipso (&each &x &inside).
       }
@@ -4790,10 +4804,10 @@ Proof.
       ipso (balancing.order &transitive &l' &a &r &on).
 Qed.
 
-(* Tree.Avl.extraction.preservation.measurement *)
+(* Tree.Avl.popping.minimum.preservation.measurement *)
 Theorem measurement
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> pop t = Some (Product.introduction m rest) -> Measured rest.
+      Measured t -> pop.minimum t = Some (Product.introduction m rest) -> Measured rest.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -4805,7 +4819,7 @@ Proof.
     match &m0 with | _ m' end.
     match &m' with | ml mr end.
     simpl in |- *.
-    match (pop &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz <- &rr in |- *.
@@ -4819,14 +4833,14 @@ Proof.
       ipso (balancing.measurement &l' &a &r &ml' &mr).
 Qed.
 
-(* The balance of what [pop] leaves and its height are proved by one
+(* The balance of what [pop.minimum] leaves and its height are proved by one
  * induction, as for [insert]: the height bound keeps the two subtrees of
  * each rebuilt node within [balance]'s reach.
  *)
-(* Tree.Avl.extraction.preservation.invariance *)
+(* Tree.Avl.popping.minimum.preservation.invariance *)
 Lemma invariance
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
+      Measured t -> Balanced t -> pop.minimum t = Some (Product.introduction m rest) ->
       Balanced rest /\ (height rest = height t \/ ++ (height rest) = height t).
 Proof.
   intros A t.
@@ -4842,9 +4856,9 @@ Proof.
     match &b0 with | rel b' end.
     match &b' with | bl br end.
     simpl in |- *.
-    match (pop &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e'.
-      modus aequans (extraction.absence.specification &l), &found |- empty.
+      modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.introduction.injectivity (Option.some.injectivity &e')) with | am rr end.
       leibniz <- &rr in |- *.
       divide et impera.
@@ -4859,7 +4873,7 @@ Proof.
       intro e'.
       match (Product.introduction.injectivity (Option.some.injectivity &e')) with | mm nr end.
       leibniz <- &nr in |- *.
-      let proof ml' := extraction.preservation.measurement &l &m'' &l' &ml &found.
+      let proof ml' := popping.minimum.preservation.measurement &l &m'' &l' &ml &found.
       let proof ih
         := &IHl &m'' &l' &ml &bl (refl (Some (Product.introduction &m'' &l'))).
       match &ih with | bl' g end.
@@ -4890,34 +4904,34 @@ Proof.
         ipso (balancing.shrinkage.left &l' &a &r (height &l) &mr &br &rel &g).
 Qed.
 
-(* Tree.Avl.extraction.preservation.balance *)
+(* Tree.Avl.popping.minimum.preservation.balance *)
 Theorem balance
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
+      Measured t -> Balanced t -> pop.minimum t = Some (Product.introduction m rest) ->
       Balanced rest.
 Proof.
   intros A t m rest mt bt e.
-  match (extraction.preservation.invariance &t &m &rest &mt &bt &e) with | kept _ end.
+  match (popping.minimum.preservation.invariance &t &m &rest &mt &bt &e) with | kept _ end.
   ipso &kept.
 Qed.
 
-End preservation. (* Tree.Avl.extraction.preservation *)
+End preservation. (* Tree.Avl.popping.minimum.preservation *)
 
-(* Tree.Avl.extraction.shrinkage *)
+(* Tree.Avl.popping.minimum.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      Measured t -> Balanced t -> pop t = Some (Product.introduction m rest) ->
+      Measured t -> Balanced t -> pop.minimum t = Some (Product.introduction m rest) ->
       height rest = height t \/ ++ (height rest) = height t.
 Proof.
   intros A t m rest mt bt e.
-  match (extraction.preservation.invariance &t &m &rest &mt &bt &e) with | _ shrunk end.
+  match (popping.minimum.preservation.invariance &t &m &rest &mt &bt &e) with | _ shrunk end.
   ipso &shrunk.
 Qed.
 
-(* Tree.Avl.extraction.size *)
+(* Tree.Avl.popping.minimum.size *)
 Theorem size
   : forall {A : Type} (t : Avl A) (m : A) (rest : Avl A),
-      pop t = Some (Product.introduction m rest) ->
+      pop.minimum t = Some (Product.introduction m rest) ->
       ++ (Tree.Binary.size (convert.into.tree rest)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A t.
@@ -4927,9 +4941,9 @@ Proof.
     ex &e quodlibet.
   - intros m rest.
     simpl in |- *.
-    match (pop &l) with | None | Some p end |- found.
+    match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      modus aequans (extraction.absence.specification &l), &found |- empty.
+      modus aequans (popping.minimum.absence.specification &l), &found |- empty.
       match (Product.introduction.injectivity (Option.some.injectivity &e)) with | am rr end.
       leibniz &empty, <- &rr in |- *.
       simpl in |- *.
@@ -4955,7 +4969,9 @@ Proof.
       quod idem est.
 Qed.
 
-End extraction. (* Tree.Avl.extraction *)
+End minimum. (* Tree.Avl.popping.minimum *)
+
+End popping. (* Tree.Avl.popping *)
 
 Module joining. (* Tree.Avl.joining *)
 
@@ -4967,8 +4983,8 @@ Theorem membership
 Proof.
   intros A l r b.
   simpl join in |- *.
-  match (pop &r) with | None | Some p end |- found.
-  - modus aequans (extraction.absence.specification &r), &found |- empty.
+  match (pop.minimum &r) with | None | Some p end |- found.
+  - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
     simpl in |- *.
     divide et impera.
@@ -4982,7 +4998,7 @@ Proof.
     let proof bm := balancing.membership &l &m &r' &b.
     simpl node in &bm.
     simpl in &bm.
-    let proof spec := extraction.membership &r &m &r' &found &b.
+    let proof spec := popping.minimum.membership &r &m &r' &found &b.
     divide et impera.
     + intro h.
       modus aequans &bm, &h |- h'.
@@ -5006,15 +5022,15 @@ Theorem size
 Proof.
   intros A l r.
   simpl join in |- *.
-  match (pop &r) with | None | Some p end |- found.
-  - modus aequans (extraction.absence.specification &r), &found |- empty.
+  match (pop.minimum &r) with | None | Some p end |- found.
+  - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
     simpl in |- *.
     match (Nat0.addition.identity (Tree.Binary.size (convert.into.tree &l))) with | _ ri end.
     leibniz &ri in |- *.
     quod idem est.
   - match &p with | m r' end.
-    let proof spec := extraction.size &r &m &r' &found.
+    let proof spec := popping.minimum.size &r &m &r' &found.
     leibniz (balancing.size &l &m &r') in |- *.
     simpl node in |- *.
     simpl in |- *.
@@ -5047,13 +5063,13 @@ Theorem order
 Proof.
   intros A lt transitive b l r below above lower upper.
   simpl join in |- *.
-  match (pop &r) with | None | Some p end |- found.
+  match (pop.minimum &r) with | None | Some p end |- found.
   - ipso &lower.
   - match &p with | m r' end.
     lemma inside : Tree.Binary.Contains &m (convert.into.tree &r).
     {
       modus aequans
-        (extraction.membership &r &m &r' &found &m), (disjoin (refl &m), _)
+        (popping.minimum.membership &r &m &r' &found &m), (disjoin (refl &m), _)
         |- member.
       ipso &member.
     }
@@ -5068,8 +5084,8 @@ Proof.
         (Tree.Binary.quantification.all.monotonicity
           (fun (x : &A) (xb : &lt x &b) . &transitive x &b &m xb &bm) &below).
     }
-    let proof larger := extraction.minimality &transitive &r &m &r' &upper &found.
-    let proof kept := extraction.preservation.order &transitive &r &m &r' &upper &found.
+    let proof larger := popping.minimum.minimality &transitive &r &m &r' &upper &found.
+    let proof kept := popping.minimum.preservation.order &transitive &r &m &r' &upper &found.
     lemma on : Ordered &lt (node &l &m &r').
     {
       simpl Ordered, node in |- *.
@@ -5086,12 +5102,12 @@ Theorem measurement
 Proof.
   intros A l r ml mr.
   simpl join in |- *.
-  match (pop &r) with | None | Some p end |- found.
+  match (pop.minimum &r) with | None | Some p end |- found.
   - ipso &ml.
   - match &p with | m r' end.
     ipso
       (balancing.measurement &l &m &r'
-        &ml (extraction.preservation.measurement &r &m &r' &mr &found)).
+        &ml (popping.minimum.preservation.measurement &r &m &r' &mr &found)).
 Qed.
 
 (* The two trees are within one level of each other, as the subtrees of a
@@ -5106,11 +5122,11 @@ Theorem balance
 Proof.
   intros A l r ml mr bl br rel.
   simpl join in |- *.
-  match (pop &r) with | None | Some p end |- found.
+  match (pop.minimum &r) with | None | Some p end |- found.
   - ipso &bl.
   - match &p with | m r' end.
-    let proof mr' := extraction.preservation.measurement &r &m &r' &mr &found.
-    let proof inv := extraction.preservation.invariance &r &m &r' &mr &br &found.
+    let proof mr' := popping.minimum.preservation.measurement &r &m &r' &mr &found.
+    let proof inv := popping.minimum.preservation.invariance &r &m &r' &mr &br &found.
     match &inv with | br' g end.
     lemma near
       : height &l = height &r'
@@ -5478,15 +5494,15 @@ Proof.
       * ipso (joining.preservation.balance &l &r &ml &mr &bl &br &rel).
       * leibniz &e in |- *.
         simpl join in |- *.
-        match (pop &r) with | None | Some p end |- found.
-        -- modus aequans (extraction.absence.specification &r), &found |- empty.
+        match (pop.minimum &r) with | None | Some p end |- found.
+        -- modus aequans (popping.minimum.absence.specification &r), &found |- empty.
           leibniz &empty in |- *.
           let proof z : height (@Tree.Avl.Leaf &A) = Nat0.Zero := refl _.
           leibniz &z in |- *.
           leibniz (Nat0.maximum.right.identity (height &l)) in |- *.
           ipso (disjoin _, (refl _)).
         -- match &p with | m r' end.
-          let proof inv := extraction.preservation.invariance &r &m &r' &mr &br &found.
+          let proof inv := popping.minimum.preservation.invariance &r &m &r' &mr &br &found.
           match &inv with | br' g end.
           ipso (balancing.shrinkage.right &l &m &r' (height &r) &ml &bl &rel &g).
     (* [a] is removed from the right subtree. *)
@@ -5765,10 +5781,12 @@ Proof.
     + ipso (mapping.commutation.construction &f &l &a &r).
 Qed.
 
-(* Tree.Avl.mapping.commutation.extraction *)
-Theorem extraction
+Module popping. (* Tree.Avl.mapping.commutation.popping *)
+
+(* Tree.Avl.mapping.commutation.popping.minimum *)
+Theorem minimum
   : forall {A : Type} {B : Type} (f : A -> B) (t : Avl A),
-      pop (map f t) = Option.map (Product.map.both f (map f)) (pop t).
+      pop.minimum (map f t) = Option.map (Product.map.both f (map f)) (pop.minimum t).
 Proof.
   intros A B f t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
@@ -5776,7 +5794,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz &IHl in |- *.
-    match (pop &l) with | | p end.
+    match (pop.minimum &l) with | | p end.
     + simpl in |- *.
       quod idem est.
     + match &p with | introduction m l' end.
@@ -5785,6 +5803,8 @@ Proof.
       quod idem est.
 Qed.
 
+End popping. (* Tree.Avl.mapping.commutation.popping *)
+
 (* Tree.Avl.mapping.commutation.joining *)
 Theorem joining
   : forall {A : Type} {B : Type} (f : A -> B) (l : Avl A) (r : Avl A),
@@ -5792,8 +5812,8 @@ Theorem joining
 Proof.
   intros A B f l r.
   simpl join in |- *.
-  leibniz (mapping.commutation.extraction &f &r) in |- *.
-  match (pop &r) with | | p end.
+  leibniz (mapping.commutation.popping.minimum &f &r) in |- *.
+  match (pop.minimum &r) with | | p end.
   - simpl in |- *.
     quod idem est.
   - match &p with | introduction m r' end.

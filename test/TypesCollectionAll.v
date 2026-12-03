@@ -60,12 +60,12 @@ Definition types_collection_all_delivers_list_plus_functor
 Definition types_collection_all_delivers_list_plus_extrema
   : forall (A : Type) (le : A -> A -> Bool) (x : List.Plus A), A
   := fun (A : Type) (le : A -> A -> Bool) (x : List.Plus A) .
-      List.Plus.maximum_of le (List.Plus.One (List.Plus.minimum_of le x)).
+      List.Plus.maximum le (List.Plus.One (List.Plus.minimum le x)).
 
 Definition types_collection_all_delivers_list_plus_conversion
   : forall (A : Type) (le : A -> A -> Bool) (x : List.Plus A),
-      List.maximum_of le (List.Plus.convert.into.list x)
-      = Some (List.Plus.maximum_of le x)
+      List.maximum le (List.Plus.convert.into.list x)
+      = Some (List.Plus.maximum le x)
   := @List.Plus.conversion.maximum.
 
 Definition types_collection_all_delivers_list_heterogeneous
@@ -458,7 +458,7 @@ Definition types_collection_all_computes_list_fold_left
   := Identity.reflexivity _.
 
 Definition types_collection_all_computes_list_zip_with
-  : List.zip_with Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
+  : List.zip.with' Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
     = (11%n0 :: 22%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -466,13 +466,13 @@ Definition types_collection_all_delivers_list_zipping_associativity
   : forall (A : Type) (f : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
       forall (l : List A) (m : List A) (n : List A),
-        List.zip_with f (List.zip_with f l m) n = List.zip_with f l (List.zip_with f m n)
+        List.zip.with' f (List.zip.with' f l m) n = List.zip.with' f l (List.zip.with' f m n)
   := @List.zipping.associativity.
 
 Definition types_collection_all_delivers_list_zipping_left_identity
   : forall (A : Type) (f : A -> A -> A) (g : A -> A),
       (forall (a : A), f (g a) a = a) ->
-      forall (l : List A), List.zip_with f (List.map g l) l = l
+      forall (l : List A), List.zip.with' f (List.map g l) l = l
   := @List.zipping.left.identity.
 
 Definition types_collection_all_delivers_list_mapping_involution
@@ -609,7 +609,7 @@ Definition types_collection_all_delivers_tree_binary_quantification_all_monotoni
   := @Tree.Binary.quantification.all.monotonicity.
 
 Definition types_collection_all_computes_tree_bst_pop_minimum
-  : Tree.Bst.pop_minimum
+  : Tree.Bst.pop.minimum
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
@@ -645,29 +645,29 @@ Definition types_collection_all_computes_tree_bst_remove_in_order
     = (3%n0 :: 8%n0 :: [])%list
   := Identity.reflexivity _.
 
-Definition types_collection_all_delivers_tree_bst_extraction_absence_specification
-  : forall (A : Type) (t : Tree.Binary A), Tree.Bst.pop_minimum t = None <-> t = Tree.Binary.Leaf
-  := @Tree.Bst.extraction.absence.specification.
+Definition types_collection_all_delivers_tree_bst_popping_minimum_absence_specification
+  : forall (A : Type) (t : Tree.Binary A), Tree.Bst.pop.minimum t = None <-> t = Tree.Binary.Leaf
+  := @Tree.Bst.popping.minimum.absence.specification.
 
-Definition types_collection_all_delivers_tree_bst_extraction_membership
+Definition types_collection_all_delivers_tree_bst_popping_minimum_membership
   : forall (A : Type) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Tree.Bst.pop_minimum t = Some (Product.introduction m rest) ->
+      Tree.Bst.pop.minimum t = Some (Product.introduction m rest) ->
       forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest
-  := @Tree.Bst.extraction.membership.
+  := @Tree.Bst.popping.minimum.membership.
 
-Definition types_collection_all_delivers_tree_bst_extraction_minimality
+Definition types_collection_all_delivers_tree_bst_popping_minimum_minimality
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-        Tree.Bst.Ordered lt t -> Tree.Bst.pop_minimum t = Some (Product.introduction m rest) ->
+        Tree.Bst.Ordered lt t -> Tree.Bst.pop.minimum t = Some (Product.introduction m rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) rest
-  := @Tree.Bst.extraction.minimality.
+  := @Tree.Bst.popping.minimum.minimality.
 
-Definition types_collection_all_delivers_tree_bst_extraction_preservation
+Definition types_collection_all_delivers_tree_bst_popping_minimum_preservation
   : forall (A : Type) (lt : A -> A -> Prop) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Tree.Bst.Ordered lt t -> Tree.Bst.pop_minimum t = Some (Product.introduction m rest) ->
+      Tree.Bst.Ordered lt t -> Tree.Bst.pop.minimum t = Some (Product.introduction m rest) ->
       Tree.Bst.Ordered lt rest
-  := @Tree.Bst.extraction.preservation.
+  := @Tree.Bst.popping.minimum.preservation.
 
 Definition types_collection_all_delivers_tree_bst_joining_membership
   : forall (A : Type) (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
@@ -902,8 +902,8 @@ Definition types_collection_all_delivers_tree_avl_insertion_preservation_order
       forall (a : A) (t : Tree.Avl A), Tree.Avl.Ordered lt t -> Tree.Avl.Ordered lt (Tree.Avl.insert cmp a t)
   := @Tree.Avl.insertion.preservation.order.
 
-Definition types_collection_all_computes_tree_avl_pop
-  : Tree.Avl.pop
+Definition types_collection_all_computes_tree_avl_pop_minimum
+  : Tree.Avl.pop.minimum
       (Tree.Avl.insert Nat0.compare 3%n0
         (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)))
     = Some
@@ -947,49 +947,49 @@ Definition types_collection_all_computes_tree_avl_remove_rotation
       = 3%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_collection_all_delivers_tree_avl_extraction_absence_specification
-  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.pop t = None <-> t = Tree.Avl.Leaf
-  := @Tree.Avl.extraction.absence.specification.
+Definition types_collection_all_delivers_tree_avl_popping_minimum_absence_specification
+  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.pop.minimum t = None <-> t = Tree.Avl.Leaf
+  := @Tree.Avl.popping.minimum.absence.specification.
 
-Definition types_collection_all_delivers_tree_avl_extraction_membership
+Definition types_collection_all_delivers_tree_avl_popping_minimum_membership
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.pop t = Some (Product.introduction m rest) ->
+      Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
       forall (b : A),
         Tree.Binary.Contains b (Tree.Avl.convert.into.tree t) <-> b = m \/ Tree.Binary.Contains b (Tree.Avl.convert.into.tree rest)
-  := @Tree.Avl.extraction.membership.
+  := @Tree.Avl.popping.minimum.membership.
 
-Definition types_collection_all_delivers_tree_avl_extraction_minimality
+Definition types_collection_all_delivers_tree_avl_popping_minimum_minimality
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-        Tree.Avl.Ordered lt t -> Tree.Avl.pop t = Some (Product.introduction m rest) ->
+        Tree.Avl.Ordered lt t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
         Tree.Binary.All (fun (b : A) . lt m b) (Tree.Avl.convert.into.tree rest)
-  := @Tree.Avl.extraction.minimality.
+  := @Tree.Avl.popping.minimum.minimality.
 
-Definition types_collection_all_delivers_tree_avl_extraction_preservation_order
+Definition types_collection_all_delivers_tree_avl_popping_minimum_preservation_order
   : forall (A : Type) (lt : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), lt x y -> lt y z -> lt x z) ->
       forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-        Tree.Avl.Ordered lt t -> Tree.Avl.pop t = Some (Product.introduction m rest) ->
+        Tree.Avl.Ordered lt t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
         Tree.Avl.Ordered lt rest
-  := @Tree.Avl.extraction.preservation.order.
+  := @Tree.Avl.popping.minimum.preservation.order.
 
-Definition types_collection_all_delivers_tree_avl_extraction_preservation_measurement
+Definition types_collection_all_delivers_tree_avl_popping_minimum_preservation_measurement
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.pop t = Some (Product.introduction m rest) -> Tree.Avl.Measured rest
-  := @Tree.Avl.extraction.preservation.measurement.
+      Tree.Avl.Measured t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) -> Tree.Avl.Measured rest
+  := @Tree.Avl.popping.minimum.preservation.measurement.
 
-Definition types_collection_all_delivers_tree_avl_extraction_preservation_balance
+Definition types_collection_all_delivers_tree_avl_popping_minimum_preservation_balance
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop t = Some (Product.introduction m rest) ->
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
       Tree.Avl.Balanced rest
-  := @Tree.Avl.extraction.preservation.balance.
+  := @Tree.Avl.popping.minimum.preservation.balance.
 
-Definition types_collection_all_delivers_tree_avl_extraction_shrinkage
+Definition types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop t = Some (Product.introduction m rest) ->
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.pop.minimum t = Some (Product.introduction m rest) ->
       Tree.Avl.height rest = Tree.Avl.height t \/ (++ (Tree.Avl.height rest))%n0 = Tree.Avl.height t
-  := @Tree.Avl.extraction.shrinkage.
+  := @Tree.Avl.popping.minimum.shrinkage.
 
 Definition types_collection_all_delivers_tree_avl_joining_membership
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A) (b : A),
@@ -1157,10 +1157,10 @@ Definition types_collection_all_delivers_tree_avl_mapping_commutation_balancing
       Tree.Avl.map f (Tree.Avl.balance l a r) = Tree.Avl.balance (Tree.Avl.map f l) (f a) (Tree.Avl.map f r)
   := @Tree.Avl.mapping.commutation.balancing.
 
-Definition types_collection_all_delivers_tree_avl_mapping_commutation_extraction
+Definition types_collection_all_delivers_tree_avl_mapping_commutation_popping_minimum
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Avl A),
-      Tree.Avl.pop (Tree.Avl.map f t) = Option.map (Product.map.both f (Tree.Avl.map f)) (Tree.Avl.pop t)
-  := @Tree.Avl.mapping.commutation.extraction.
+      Tree.Avl.pop.minimum (Tree.Avl.map f t) = Option.map (Product.map.both f (Tree.Avl.map f)) (Tree.Avl.pop.minimum t)
+  := @Tree.Avl.mapping.commutation.popping.minimum.
 
 Definition types_collection_all_delivers_tree_avl_mapping_commutation_joining
   : forall (A : Type) (B : Type) (f : A -> B) (l : Tree.Avl A) (r : Tree.Avl A),
@@ -2183,33 +2183,33 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
       = Some v
   := Map.Sorted.insertion.iteration.presence.
 
-Definition types_collection_all_delivers_map_sorted_annotated_normalize_coincidence
+Definition types_collection_all_delivers_map_sorted_annotated_normalization_coincidence
   : forall (m : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.Coincident Nat0.Zero (Map.Sorted.Annotated.normalize Nat0.Zero m) m
-  := Map.Sorted.Annotated.normalize.coincidence Nat0.Zero.
+  := Map.Sorted.Annotated.normalization.coincidence Nat0.Zero.
 
-Definition types_collection_all_delivers_map_sorted_annotated_normalize_support
+Definition types_collection_all_delivers_map_sorted_annotated_normalization_support
   : forall (m : Map.Sorted Nat0.compare Nat0) (k : Nat0),
       Map.Sorted.contains k (Map.Sorted.Annotated.normalize Nat0.Zero m)
       = Support.test Nat0.Zero (Map.Sorted.Annotated.annotation Nat0.Zero k m)
-  := Map.Sorted.Annotated.normalize.support Nat0.Zero.
+  := Map.Sorted.Annotated.normalization.support Nat0.Zero.
 
-Definition types_collection_all_delivers_map_sorted_annotated_normalize_canonicity
+Definition types_collection_all_delivers_map_sorted_annotated_normalization_canonicity
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2 ->
       Map.Sorted.Annotated.normalize Nat0.Zero m1 = Map.Sorted.Annotated.normalize Nat0.Zero m2
-  := Map.Sorted.Annotated.normalize.canonicity Nat0.Zero.
+  := Map.Sorted.Annotated.normalization.canonicity Nat0.Zero.
 
-Definition types_collection_all_delivers_map_sorted_annotated_normalize_idempotence
+Definition types_collection_all_delivers_map_sorted_annotated_normalization_idempotence
   : forall (m : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.normalize Nat0.Zero (Map.Sorted.Annotated.normalize Nat0.Zero m)
       = Map.Sorted.Annotated.normalize Nat0.Zero m
-  := Map.Sorted.Annotated.normalize.idempotence Nat0.Zero.
+  := Map.Sorted.Annotated.normalization.idempotence Nat0.Zero.
 
-Definition types_collection_all_delivers_map_sorted_annotated_coincides_reflection
+Definition types_collection_all_delivers_map_sorted_annotated_coincidence_reflection
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.coincides Nat0.Zero m1 m2 = true <-> Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2
-  := Map.Sorted.Annotated.coincides.reflection Nat0.Zero.
+  := Map.Sorted.Annotated.coincidence.reflection Nat0.Zero.
 
 Definition types_collection_all_delivers_map_sorted_annotated_coincidence_symmetry
   : forall (K : Type) (cmp : K -> K -> Comparison) (A : Type) (zero : A)
@@ -2247,11 +2247,11 @@ Definition types_collection_all_delivers_map_sorted_annotated_sum_splitting
               m))
   := Map.Sorted.Annotated.sum.splitting.
 
-Definition types_collection_all_delivers_map_sorted_annotated_add_specification
+Definition types_collection_all_delivers_map_sorted_annotated_addition_specification
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) (u : Nat0),
       Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.add Nat0.add Nat0.Zero m1 m2)
       = Nat0.add (Map.Sorted.Annotated.annotation Nat0.Zero u m1) (Map.Sorted.Annotated.annotation Nat0.Zero u m2)
-  := Map.Sorted.Annotated.add.specification.
+  := Map.Sorted.Annotated.addition.specification.
 
 Definition types_collection_all_delivers_map_sorted_annotated_sum_congruence
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),

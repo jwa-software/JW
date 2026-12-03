@@ -110,7 +110,7 @@ Module plus. (* making.plus *)
 (* making.plus.conversion *)
 Lemma conversion
   : forall {A : Type} (k : Nat) (a : A),
-      List.Fixed.Plus.convert.into.list (make.plus k a) = List.replicate_positive k a.
+      List.Fixed.Plus.convert.into.list (make.plus k a) = List.replicate.nat k a.
 Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.

@@ -974,7 +974,7 @@ Definition coding_machine_all_delivers_w16_bytes_injectivity
 Definition coding_machine_all_delivers_w16_conversion_conjunction
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
       Word.W16.convert.into.bytes e (x &. y)%w16
-      = List.zip_with Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
+      = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
   := Word.W16.conversion.conjunction.
 
 (* Each width, and so each architecture's name for it, is a [Word.Width]. *)

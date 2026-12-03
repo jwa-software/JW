@@ -609,7 +609,7 @@ Qed.
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip_with Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.
@@ -621,7 +621,7 @@ Qed.
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip_with Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.
@@ -633,7 +633,7 @@ Qed.
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip_with Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x3 x2 x1 x0 end.

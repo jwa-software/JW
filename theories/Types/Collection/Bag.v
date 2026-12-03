@@ -340,7 +340,7 @@ Theorem specification
       count u (union x y) = count u x + count u y.
 Proof.
   intros K cmp lt C x y u.
-  ipso (@Map.Sorted.Annotated.add.specification &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &x &y &u).
+  ipso (@Map.Sorted.Annotated.addition.specification &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &x &y &u).
 Qed.
 
 (* Bag.Sorted.union.congruence *)
@@ -353,7 +353,7 @@ Theorem congruence
 Proof.
   intros K cmp lt C x x' y y' hx hy.
   ipso
-    (@Map.Sorted.Annotated.add.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _
+    (@Map.Sorted.Annotated.addition.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _
       &x &x' &y &y' &hx &hy).
 Qed.
 
@@ -449,7 +449,7 @@ Proof.
   let proof r
     : includes &x &y = true
       <-> Map.Sorted.Annotated.Coincident Nat0.Zero (difference &x &y) (empty &cmp)
-    := Map.Sorted.Annotated.coincides.reflection Nat0.Zero (difference &x &y) (empty &cmp).
+    := Map.Sorted.Annotated.coincidence.reflection Nat0.Zero (difference &x &y) (empty &cmp).
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
@@ -508,7 +508,7 @@ Theorem specification
 Proof.
   intros K cmp x u.
   ipso
-    (Map.Sorted.Annotated.map.specification Nat0.Zero Nat0.Zero
+    (Map.Sorted.Annotated.mapping.specification Nat0.Zero Nat0.Zero
       (fun (n : Nat0) .
         Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
       &u &x (Identity.reflexivity Nat0.Zero)).
@@ -522,7 +522,7 @@ Theorem congruence
 Proof.
   intros K cmp x x' h.
   ipso
-    (Map.Sorted.Annotated.map.congruence Nat0.Zero Nat0.Zero
+    (Map.Sorted.Annotated.mapping.congruence Nat0.Zero Nat0.Zero
       (fun (n : Nat0) .
         Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
       &x &x' (Identity.reflexivity Nat0.Zero) &h).

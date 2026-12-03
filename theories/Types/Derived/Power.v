@@ -121,7 +121,7 @@ Qed.
 (* n.replication *)
 Theorem replication
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat),
-      n op a x = List.fold.right op e (List.replicate_positive a x).
+      n op a x = List.fold.right op e (List.replicate.nat a x).
 Proof.
   intros A op e M x a.
   match a with | | a' by IH end per Nat.induction.

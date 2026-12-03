@@ -571,7 +571,7 @@ Definition types_all_delivers_nth
 
 Definition types_all_delivers_split_at
   : List Bool * List Bool
-  := List.split_at (Nat0.Positive Nat.One) (List.Cons true (List.Cons false List.Nil)).
+  := List.split.at' (Nat0.Positive Nat.One) (List.Cons true (List.Cons false List.Nil)).
 
 Definition types_all_delivers_replicate
   : List Bool
@@ -588,8 +588,8 @@ Definition types_all_delivers_count
 
 Definition types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted Nat0.less_than_or_equal_to (List.insertion_sort Nat0.less_than_or_equal_to l)
-  := List.sorting.sortedness
+      List.Sorted Nat0.less_than_or_equal_to (List.sort.insertion Nat0.less_than_or_equal_to l)
+  := List.sorting.insertion.sortedness
       (fun (m : Nat0) (n : Nat0) .
           Biconditional.backward.elimination
             (Disjunction.congruence
@@ -642,9 +642,9 @@ Definition types_all_delivers_integer_equal_to
   : Bool
   := Integer.equal_to (Integer.Negative Nat.One) (Integer.negate (Integer.Positive Nat.One)).
 
-Definition types_all_delivers_range_from_zero
+Definition types_all_delivers_range_nat0
   : List Nat0
-  := List.range_from_zero (Nat0.Positive Nat.One).
+  := List.range.nat0 (Nat0.Positive Nat.One).
 
 Definition types_all_delivers_range
   : List Nat0
@@ -652,18 +652,18 @@ Definition types_all_delivers_range
 
 Definition types_all_delivers_range_inclusive
   : List Nat0
-  := List.range_inclusive Nat0.Zero (Nat0.Positive Nat.One).
+  := List.range.inclusive Nat0.Zero (Nat0.Positive Nat.One).
 
 Definition types_all_delivers_extrema
   : Option Nat0 * Option Nat0
-  := (List.maximum_of Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil)
-    , List.minimum_of Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
+  := (List.maximum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil)
+    , List.minimum Nat0.less_than_or_equal_to (List.Cons Nat0.Zero List.Nil))%prod.
 
 Definition types_all_delivers_gauss
   : Nat0.mul (Nat0.Positive (Nat.Successor Nat.One))
-      (List.sum (List.range_from_zero (Nat0.Positive (Nat.Successor Nat.One))))
+      (List.sum (List.range.nat0 (Nat0.Positive (Nat.Successor Nat.One))))
     = Nat0.mul (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One))
-  := List.range.from_zero.sum.closed_form Nat.One.
+  := List.enumeration.nat0.sum.closed_form Nat.One.
 
 Definition types_all_delivers_divides
   : Prop
@@ -962,15 +962,15 @@ Definition types_all_delivers_support_indicator_complementarity
   := Support.indicator.complementarity.
 
 (* The support of the sum is the sum of the supports: [Support.test] is a
- * homomorphism, and [map.homomorphism] carries it through [sum].
+ * homomorphism, and [mapping.homomorphism] carries it through [sum].
  *)
-Definition types_all_delivers_map_sorted_annotated_map_homomorphism
+Definition types_all_delivers_map_sorted_annotated_mapping_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
     forall (m : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.sum Bool.or false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
       = Support.test Nat0.Zero (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
-      Map.Sorted.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.testing.homomorphism n).
+      Map.Sorted.Annotated.mapping.homomorphism (Support.test Nat0.Zero) m (Support.testing.homomorphism n).
 
 Definition types_all_delivers_group
   : forall (x : Integer),

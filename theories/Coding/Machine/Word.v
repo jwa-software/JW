@@ -88,17 +88,17 @@ Parameter flipping
 Parameter conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip_with Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 
 Parameter disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip_with Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 
 Parameter sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip_with Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 
 Parameter equality
   : forall (x : T) (y : T),
@@ -200,7 +200,7 @@ Qed.
 Theorem conjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x &. y)
-      = List.zip_with Byte.and (W.convert.into.bytes e x) (W.convert.into.bytes e y).
+      = List.zip.with' Byte.and (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
   ipso (W.conversion.conjunction &e &x &y).
@@ -210,7 +210,7 @@ Qed.
 Theorem disjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x |. y)
-      = List.zip_with Byte.or (W.convert.into.bytes e x) (W.convert.into.bytes e y).
+      = List.zip.with' Byte.or (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
   ipso (W.conversion.disjunction &e &x &y).
@@ -220,7 +220,7 @@ Qed.
 Theorem sejunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x ^. y)
-      = List.zip_with Byte.xor (W.convert.into.bytes e x) (W.convert.into.bytes e y).
+      = List.zip.with' Byte.xor (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
   ipso (W.conversion.sejunction &e &x &y).

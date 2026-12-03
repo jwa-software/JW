@@ -2083,45 +2083,6 @@ Qed.
 
 End annotation. (* Map.Sorted.Annotated.annotation *)
 
-Module coincidence. (* Map.Sorted.Annotated.coincidence *)
-
-(* Map.Sorted.Annotated.coincidence.reflexivity *)
-Theorem reflexivity
-  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A) (m : Sorted cmp A),
-      Coincident zero m m.
-Proof.
-  intros K cmp A zero m.
-  simpl Coincident in |- *.
-  intro k.
-  quod idem est.
-Qed.
-
-(* Map.Sorted.Annotated.coincidence.symmetry *)
-Theorem symmetry
-  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A)
-      (m1 : Sorted cmp A) (m2 : Sorted cmp A),
-      Coincident zero m1 m2 -> Coincident zero m2 m1.
-Proof.
-  intros K cmp A zero m1 m2 h.
-  simpl Coincident in &h |- *.
-  intro k.
-  ipso (&h &k).
-Qed.
-
-(* Map.Sorted.Annotated.coincidence.transitivity *)
-Theorem transitivity
-  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A)
-      (m1 : Sorted cmp A) (m2 : Sorted cmp A) (m3 : Sorted cmp A),
-      Coincident zero m1 m2 -> Coincident zero m2 m3 -> Coincident zero m1 m3.
-Proof.
-  intros K cmp A zero m1 m2 m3 h12 h23.
-  simpl Coincident in &h12, &h23 |- *.
-  intro k.
-  ipso (Identity.transitivity (&h12 &k) (&h23 &k)).
-Qed.
-
-End coincidence. (* Map.Sorted.Annotated.coincidence *)
-
 Module singleton. (* Map.Sorted.Annotated.singleton *)
 
 (* Map.Sorted.Annotated.singleton.specification *)
@@ -2310,9 +2271,9 @@ Qed.
 
 End membership. (* Map.Sorted.Annotated.membership *)
 
-Module scale. (* Map.Sorted.Annotated.scale *)
+Module scaling. (* Map.Sorted.Annotated.scaling *)
 
-(* Map.Sorted.Annotated.scale.specification *)
+(* Map.Sorted.Annotated.scaling.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -2333,7 +2294,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.scale.congruence *)
+(* Map.Sorted.Annotated.scaling.congruence *)
 Theorem congruence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -2344,11 +2305,11 @@ Proof.
   intros K cmp lt C A plus zero times one S f m1 m2 h.
   simpl Coincident in &h |- *.
   intro k.
-  leibniz (scale.specification &f &k &m1), (scale.specification &f &k &m2), (&h &k) in |- *.
+  leibniz (scaling.specification &f &k &m1), (scaling.specification &f &k &m2), (&h &k) in |- *.
   quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.scale.conversion *)
+(* Map.Sorted.Annotated.scaling.conversion *)
 Theorem conversion
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (times : A -> A -> A) (f : K -> A)
       (m : Sorted cmp A),
@@ -2368,11 +2329,11 @@ Proof.
   quod idem est.
 Qed.
 
-End scale. (* Map.Sorted.Annotated.scale *)
+End scaling. (* Map.Sorted.Annotated.scaling *)
 
-Module accumulate. (* Map.Sorted.Annotated.accumulate *)
+Module accumulation. (* Map.Sorted.Annotated.accumulation *)
 
-(* Map.Sorted.Annotated.accumulate.specification *)
+(* Map.Sorted.Annotated.accumulation.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {A : Type}
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
@@ -2443,11 +2404,11 @@ Proof.
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
 
-End accumulate. (* Map.Sorted.Annotated.accumulate *)
+End accumulation. (* Map.Sorted.Annotated.accumulation *)
 
-Module add. (* Map.Sorted.Annotated.add *)
+Module addition. (* Map.Sorted.Annotated.addition *)
 
-(* Map.Sorted.Annotated.add.specification *)
+(* Map.Sorted.Annotated.addition.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -2457,11 +2418,11 @@ Proof.
   intros K cmp lt C A plus zero M m1 m2 u.
   leibniz (annotation.expansion (plus := &plus) &u &m2) in |- *.
   ipso
-    (accumulate.specification (plus := &plus)
+    (accumulation.specification (plus := &plus)
       (fun (k : &K) . k) (fun (_ : &K) (a : &A) . a) &m2 &m1 &u).
 Qed.
 
-(* Map.Sorted.Annotated.add.congruence *)
+(* Map.Sorted.Annotated.addition.congruence *)
 Theorem congruence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -2474,12 +2435,12 @@ Proof.
   simpl Coincident in &h1, &h2 |- *.
   intro k.
   leibniz
-    (add.specification &m1 &m2 &k), (add.specification &m1' &m2' &k), (&h1 &k), (&h2 &k)
+    (addition.specification &m1 &m2 &k), (addition.specification &m1' &m2' &k), (&h1 &k), (&h2 &k)
     in |- *.
   quod idem est.
 Qed.
 
-End add. (* Map.Sorted.Annotated.add *)
+End addition. (* Map.Sorted.Annotated.addition *)
 
 Module sum. (* Map.Sorted.Annotated.sum *)
 
@@ -2613,7 +2574,7 @@ Theorem scaling
 Proof.
   intros K cmp A plus zero M times f m.
   leibniz (sum.expansion (scale &times &f &m)) in |- *.
-  leibniz (scale.conversion &times &f &m) in |- *.
+  leibniz (scaling.conversion &times &f &m) in |- *.
   ipso
     (List.summation.mapping &plus &zero Product.second
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Map.Sorted.convert.into.list &m)).
@@ -2706,7 +2667,7 @@ Proof.
         = &plus (annotation &zero k &m1) (annotation &zero k &m2).
   {
     intros k _.
-    ipso (add.specification &m1 &m2 k).
+    ipso (addition.specification &m1 &m2 k).
   }
   leibniz
     (sum.representation &m1 (Map.Sorted.keys (add &plus &zero &m1 &m2)) &sL &in1),
@@ -2866,9 +2827,9 @@ Proof.
   {
     intros k _.
     leibniz
-      (scale.specification (plus := &plus) &f k
+      (scaling.specification (plus := &plus) &f k
         (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)),
-      (scale.specification (plus := &plus) &f k &acc)
+      (scaling.specification (plus := &plus) &f k &acc)
       in |- *.
     leibniz (annotation.insertion &zero &u (&plus (annotation &zero &u &acc) &w) k &acc) in |- *.
     match (Ordered.equal_to &cmp &u k) with | | end |- c.
@@ -3145,9 +3106,9 @@ Qed.
 
 End sum. (* Map.Sorted.Annotated.sum *)
 
-Module map. (* Map.Sorted.Annotated.map *)
+Module mapping. (* Map.Sorted.Annotated.mapping *)
 
-(* Map.Sorted.Annotated.map.specification *)
+(* Map.Sorted.Annotated.mapping.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} {B : Type} (zero : A) (zero' : B)
       (g : A -> B) (k : K) (m : Sorted cmp A),
@@ -3163,7 +3124,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.map.congruence *)
+(* Map.Sorted.Annotated.mapping.congruence *)
 Theorem congruence
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} {B : Type} (zero : A) (zero' : B)
       (g : A -> B) (m1 : Sorted cmp A) (m2 : Sorted cmp A),
@@ -3173,13 +3134,13 @@ Proof.
   simpl Coincident in &h |- *.
   intro k.
   leibniz
-    (map.specification &zero &zero' &g &k &m1 &e), (map.specification &zero &zero' &g &k &m2 &e),
+    (mapping.specification &zero &zero' &g &k &m1 &e), (mapping.specification &zero &zero' &g &k &m2 &e),
     (&h &k)
     in |- *.
   quod idem est.
 Qed.
 
-(* Map.Sorted.Annotated.map.homomorphism *)
+(* Map.Sorted.Annotated.mapping.homomorphism *)
 Theorem homomorphism
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} {B : Type}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
@@ -3203,7 +3164,7 @@ Proof.
         &ha)).
 Qed.
 
-End map. (* Map.Sorted.Annotated.map *)
+End mapping. (* Map.Sorted.Annotated.mapping *)
 
 Module pushforward. (* Map.Sorted.Annotated.pushforward *)
 
@@ -3242,7 +3203,7 @@ Proof.
   {
     simpl pushforward in |- *.
     leibniz
-      (accumulate.specification (plus := &plus) &h (fun (_ : &K) (a : &A) . a) &m
+      (accumulation.specification (plus := &plus) &h (fun (_ : &K) (a : &A) . a) &m
         (Map.Sorted.empty &cmp') &u)
       in |- *.
     leibniz (annotation.emptiness &cmp' &zero &u) in |- *.
@@ -3292,7 +3253,7 @@ Proof.
     (sum.congruence
       (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &cmp' (&h k) &u)) &m1)
       (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &cmp' (&h k) &u)) &m2)
-      (scale.congruence
+      (scaling.congruence
         (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &cmp' (&h k) &u)) &m1 &m2 &c)).
 Qed.
 
@@ -3389,7 +3350,7 @@ Proof.
             (accumulate &plus &zero (&h (Product.first &p))
               (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc).
       leibniz
-        (accumulate.specification (plus := &plus) (&h (Product.first &p))
+        (accumulation.specification (plus := &plus) (&h (Product.first &p))
           (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 acc &u)
         in &i.
       ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
@@ -3587,7 +3548,7 @@ Proof.
           (fun (k2 : &K2) .
             annotation &zero &u (pushforward &plus &zero &cmp' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2')
-        (scale.congruence
+        (scaling.congruence
           (fun (k2 : &K2) .
             annotation &zero &u (pushforward &plus &zero &cmp' (fun (k1 : &K1) . &h k1 k2) &m1))
           &m2 &m2' &c2))
@@ -3619,12 +3580,12 @@ Qed.
 
 End convolution. (* Map.Sorted.Annotated.convolution *)
 
-Module normalize. (* Map.Sorted.Annotated.normalize *)
+Module normalization. (* Map.Sorted.Annotated.normalization *)
 
 (* The pairs [normalize] keeps are those whose value is the annotation and is
  * not [zero].
  *)
-(* Map.Sorted.Annotated.normalize.membership *)
+(* Map.Sorted.Annotated.normalization.membership *)
 Theorem membership
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3672,7 +3633,7 @@ Proof.
       ipso (modus aequans &f, &both).
 Qed.
 
-(* Map.Sorted.Annotated.normalize.presence *)
+(* Map.Sorted.Annotated.normalization.presence *)
 Theorem presence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3688,7 +3649,7 @@ Proof.
         (fun (p : Product &K &A) . Support.test &zero (Product.second p))
         (Map.Sorted.convert.into.list &m) (Map.Sorted.conversion.order &m).
   let proof c
-    := modus aequans (normalize.membership &zero &m &k (annotation &zero &k &m)),
+    := modus aequans (normalization.membership &zero &m &k (annotation &zero &k &m)),
         (conjoin (Identity.reflexivity (annotation &zero &k &m)), &t).
   ipso
     (Map.Sorted.insertion.iteration.presence &k (annotation &zero &k &m) (Map.Sorted.empty &cmp)
@@ -3697,7 +3658,7 @@ Proof.
       &s &c).
 Qed.
 
-(* Map.Sorted.Annotated.normalize.absence *)
+(* Map.Sorted.Annotated.normalization.absence *)
 Theorem absence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3715,7 +3676,7 @@ Proof.
     intro v.
     simpl (~ _) in |- *.
     intro c.
-    match (modus aequans (normalize.membership &zero &m &k v), &c) with | a tv end.
+    match (modus aequans (normalization.membership &zero &m &k v), &c) with | a tv end.
     leibniz &a, &tv in &t.
     ex &t quodlibet.
   }
@@ -3728,7 +3689,7 @@ Proof.
       (Map.Sorted.emptiness &cmp &A &k)).
 Qed.
 
-(* Map.Sorted.Annotated.normalize.coincidence *)
+(* Map.Sorted.Annotated.normalization.coincidence *)
 Theorem coincidence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3740,16 +3701,16 @@ Proof.
   intro k.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
   - simpl annotation at 1 in |- *.
-    leibniz (normalize.presence &zero &m &k &t) in |- *.
+    leibniz (normalization.presence &zero &m &k &t) in |- *.
     ipso (Identity.reflexivity (annotation &zero &k &m)).
   - simpl annotation at 1 in |- *.
-    leibniz (normalize.absence &zero &m &k &t) in |- *.
+    leibniz (normalization.absence &zero &m &k &t) in |- *.
     ipso
       (Identity.symmetry
         (modus aequans (Support.testing.refutation &zero (annotation &zero &k &m)), &t)).
 Qed.
 
-(* Map.Sorted.Annotated.normalize.support *)
+(* Map.Sorted.Annotated.normalization.support *)
 Theorem support
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3759,10 +3720,10 @@ Proof.
   intros K cmp lt C A D zero m k.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
   - simpl Map.Sorted.contains in |- *.
-    leibniz (normalize.presence &zero &m &k &t) in |- *.
+    leibniz (normalization.presence &zero &m &k &t) in |- *.
     ipso (Identity.reflexivity true).
   - simpl Map.Sorted.contains in |- *.
-    leibniz (normalize.absence &zero &m &k &t) in |- *.
+    leibniz (normalization.absence &zero &m &k &t) in |- *.
     ipso (Identity.reflexivity false).
 Qed.
 
@@ -3770,7 +3731,7 @@ Qed.
  * lists are equal by [List.sortedness.uniqueness], and so are the maps built
  * from them.
  *)
-(* Map.Sorted.Annotated.normalize.canonicity *)
+(* Map.Sorted.Annotated.normalization.canonicity *)
 Theorem canonicity
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3790,8 +3751,8 @@ Proof.
   {
     intro p.
     match &p with | introduction k v end.
-    let proof r1 := normalize.membership &zero &m1 &k &v.
-    let proof r2 := normalize.membership &zero &m2 &k &v.
+    let proof r1 := normalization.membership &zero &m1 &k &v.
+    let proof r2 := normalization.membership &zero &m2 &k &v.
     divide et impera.
     - intro c.
       match (modus aequans &r1, &c) with | a t end.
@@ -3849,7 +3810,7 @@ Proof.
   ipso (congru (Map.Sorted.convert.from.list &cmp), &lists).
 Qed.
 
-(* Map.Sorted.Annotated.normalize.idempotence *)
+(* Map.Sorted.Annotated.normalization.idempotence *)
 Theorem idempotence
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3857,14 +3818,49 @@ Theorem idempotence
       normalize zero (normalize zero m) = normalize zero m.
 Proof.
   intros K cmp lt C A D zero m.
-  ipso (normalize.canonicity &zero (normalize &zero &m) &m (normalize.coincidence &zero &m)).
+  ipso (normalization.canonicity &zero (normalize &zero &m) &m (normalization.coincidence &zero &m)).
 Qed.
 
-End normalize. (* Map.Sorted.Annotated.normalize *)
+End normalization. (* Map.Sorted.Annotated.normalization *)
 
-Module coincides. (* Map.Sorted.Annotated.coincides *)
+Module coincidence. (* Map.Sorted.Annotated.coincidence *)
 
-(* Map.Sorted.Annotated.coincides.reflection *)
+(* Map.Sorted.Annotated.coincidence.reflexivity *)
+Theorem reflexivity
+  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A) (m : Sorted cmp A),
+      Coincident zero m m.
+Proof.
+  intros K cmp A zero m.
+  simpl Coincident in |- *.
+  intro k.
+  quod idem est.
+Qed.
+
+(* Map.Sorted.Annotated.coincidence.symmetry *)
+Theorem symmetry
+  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A)
+      (m1 : Sorted cmp A) (m2 : Sorted cmp A),
+      Coincident zero m1 m2 -> Coincident zero m2 m1.
+Proof.
+  intros K cmp A zero m1 m2 h.
+  simpl Coincident in &h |- *.
+  intro k.
+  ipso (&h &k).
+Qed.
+
+(* Map.Sorted.Annotated.coincidence.transitivity *)
+Theorem transitivity
+  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A)
+      (m1 : Sorted cmp A) (m2 : Sorted cmp A) (m3 : Sorted cmp A),
+      Coincident zero m1 m2 -> Coincident zero m2 m3 -> Coincident zero m1 m3.
+Proof.
+  intros K cmp A zero m1 m2 m3 h12 h23.
+  simpl Coincident in &h12, &h23 |- *.
+  intro k.
+  ipso (Identity.transitivity (&h12 &k) (&h23 &k)).
+Qed.
+
+(* Map.Sorted.Annotated.coincidence.reflection *)
 Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
@@ -3879,16 +3875,16 @@ Proof.
   - intro t.
     let proof e := modus aequans &r, &t.
     let proof c1
-      := coincidence.symmetry &zero (normalize &zero &m1) &m1 (normalize.coincidence &zero &m1).
+      := coincidence.symmetry &zero (normalize &zero &m1) &m1 (normalization.coincidence &zero &m1).
     leibniz &e in &c1.
     ipso
       (coincidence.transitivity &zero &m1 (normalize &zero &m2) &m2 &c1
-        (normalize.coincidence &zero &m2)).
+        (normalization.coincidence &zero &m2)).
   - intro c.
-    ipso (modus aequans &r, (normalize.canonicity &zero &m1 &m2 &c)).
+    ipso (modus aequans &r, (normalization.canonicity &zero &m1 &m2 &c)).
 Qed.
 
-End coincides. (* Map.Sorted.Annotated.coincides *)
+End coincidence. (* Map.Sorted.Annotated.coincidence *)
 
 End Annotated. (* Map.Sorted.Annotated *)
 

@@ -425,7 +425,7 @@ End generator. (* generator *)
 (* The parser reads a list of characters and hands back what follows the part
  * it read, or a refusal: its reason and the rest of the list from the point it
  * stopped at. It tests a character it looks for by [Utf8.test.code.unit], skips
- * whitespace by [List.drop_while test.whitespace], and reads the words [null],
+ * whitespace by [List.drop.while test.whitespace], and reads the words [null],
  * [true] and [false] by [read_literal].
  *)
 
@@ -859,7 +859,7 @@ Definition read_primitive := fun (l : List Utf8) .
 (* [Nat -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
   : Result (Json * List Utf8) (Error * List Utf8) :=
-  let l' := List.drop_while test.whitespace l in
+  let l' := List.drop.while test.whitespace l in
   match l' with
   | []     => Result.Error (Error.UnexpectedEnd, [])%prod
   | c :: r =>
@@ -868,7 +868,7 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
       | Nat.Successor fuel' =>
           match Utf8.test.code.unit c 0x5b%byte with
           | true  =>
-              match List.drop_while test.whitespace r with
+              match List.drop.while test.whitespace r with
               | []      => Result.Error (Error.UnexpectedEnd, [])%prod
               | d :: r' =>
                   match Utf8.test.code.unit d 0x5d%byte with
@@ -880,7 +880,7 @@ Fixpoint read_value_with_fuel (fuel : Nat) (l : List Utf8)
           | false =>
               match Utf8.test.code.unit c 0x7b%byte with
               | true  =>
-                  match List.drop_while test.whitespace r with
+                  match List.drop.while test.whitespace r with
                   | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                   | d :: r' =>
                       match Utf8.test.code.unit d 0x7d%byte with
@@ -908,7 +908,7 @@ with read_elements_with_fuel (fuel : Nat) (l : List Utf8)
       match read_value_with_fuel fuel' l with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction v r) =>
-          match List.drop_while test.whitespace r with
+          match List.drop.while test.whitespace r with
           | []      => Result.Error (Error.UnexpectedEnd, [])%prod
           | c :: r' =>
               match Utf8.test.code.unit c 0x2c%byte with
@@ -935,10 +935,10 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
   match fuel with
   | Nat.One             => Result.Error (Error.OutOfFuel, l)%prod
   | Nat.Successor fuel' =>
-      match read_string (List.drop_while test.whitespace l) with
+      match read_string (List.drop.while test.whitespace l) with
       | Result.Error e                       => Result.Error e
       | Result.Ok (Product.introduction n r) =>
-          match List.drop_while test.whitespace r with
+          match List.drop.while test.whitespace r with
           | []      => Result.Error (Error.UnexpectedEnd, [])%prod
           | c :: r' =>
               match Utf8.test.code.unit c 0x3a%byte with
@@ -947,7 +947,7 @@ with read_members_with_fuel (fuel : Nat) (l : List Utf8)
                   match read_value_with_fuel fuel' r' with
                   | Result.Error e                         => Result.Error e
                   | Result.Ok (Product.introduction v r'') =>
-                      match List.drop_while test.whitespace r'' with
+                      match List.drop.while test.whitespace r'' with
                       | []        => Result.Error (Error.UnexpectedEnd, [])%prod
                       | d :: r''' =>
                           match Utf8.test.code.unit d 0x2c%byte with
@@ -1781,7 +1781,7 @@ Module whitespace. (* reading.whitespace *)
 
 (* reading.whitespace.consumption *)
 Theorem consumption
-  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ List.drop_while test.whitespace l.
+  : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ List.drop.while test.whitespace l.
 Proof.
   intro l.
   ipso (List.dropping.while.suffix test.whitespace l).
@@ -3454,7 +3454,7 @@ Lemma unfolding
       = match read_value_with_fuel n l with
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction v r) =>
-            match List.drop_while test.whitespace r with
+            match List.drop.while test.whitespace r with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | c :: r' =>
                 match Utf8.test.code.unit c 0x2c%byte with
@@ -3571,10 +3571,10 @@ Module members. (* reading.members *)
 Lemma unfolding
   : forall (n : Nat) (l : List Utf8),
       read_members_with_fuel (Nat.Successor n) l
-      = match read_string (List.drop_while test.whitespace l) with
+      = match read_string (List.drop.while test.whitespace l) with
         | Result.Error e                       => Result.Error e
         | Result.Ok (Product.introduction s r) =>
-            match List.drop_while test.whitespace r with
+            match List.drop.while test.whitespace r with
             | []      => Result.Error (Error.UnexpectedEnd, [])%prod
             | c :: r' =>
                 match Utf8.test.code.unit c 0x3a%byte with
@@ -3583,7 +3583,7 @@ Lemma unfolding
                     match read_value_with_fuel n r' with
                     | Result.Error e                         => Result.Error e
                     | Result.Ok (Product.introduction v r'') =>
-                        match List.drop_while test.whitespace r'' with
+                        match List.drop.while test.whitespace r'' with
                         | []        => Result.Error (Error.UnexpectedEnd, [])%prod
                         | d :: r''' =>
                             match Utf8.test.code.unit d 0x2c%byte with
@@ -3619,7 +3619,7 @@ Lemma step
       read_value_with_fuel N (Utf8.String.convert.into.list (generator.utf8_string w) ++ R) = Result.Ok (w, R)%prod ->
       read_members_with_fuel (Nat.Successor N)
         (Utf8.String.convert.into.list (quote n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string w) ++ R))
-      = match List.drop_while test.whitespace R with
+      = match List.drop.while test.whitespace R with
         | []        => Result.Error (Error.UnexpectedEnd, [])%prod
         | d :: r''' =>
             match Utf8.test.code.unit d 0x2c%byte with
@@ -3642,7 +3642,7 @@ Proof.
       (Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string &w) ++ &R)))
     in |- *.
   lemma skipped
-    : List.drop_while test.whitespace
+    : List.drop.while test.whitespace
         (Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string &w) ++ &R))
       = Utf8.String.convert.into.list (quote &n) ++ ":"%utf8c :: (Utf8.String.convert.into.list (generator.utf8_string &w) ++ &R).
   { ipso (Identity.reflexivity _). }
@@ -3834,12 +3834,12 @@ Module value. (* reading.value *)
 Lemma unfolding
   : forall (n : Nat) (l : List Utf8),
       read_value_with_fuel (Nat.Successor n) l
-      = match List.drop_while test.whitespace l with
+      = match List.drop.while test.whitespace l with
         | []     => Result.Error (Error.UnexpectedEnd, [])%prod
         | c :: r =>
             match Utf8.test.code.unit c 0x5b%byte with
             | true  =>
-                match List.drop_while test.whitespace r with
+                match List.drop.while test.whitespace r with
                 | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                 | d :: r' =>
                     match Utf8.test.code.unit d 0x5d%byte with
@@ -3851,7 +3851,7 @@ Lemma unfolding
             | false =>
                 match Utf8.test.code.unit c 0x7b%byte with
                 | true  =>
-                    match List.drop_while test.whitespace r with
+                    match List.drop.while test.whitespace r with
                     | []      => Result.Error (Error.UnexpectedEnd, [])%prod
                     | d :: r' =>
                         match Utf8.test.code.unit d 0x7d%byte with
@@ -3861,7 +3861,7 @@ Lemma unfolding
                               (read_members_with_fuel n r)
                         end
                     end
-                | false => read_primitive (List.drop_while test.whitespace l)
+                | false => read_primitive (List.drop.while test.whitespace l)
                 end
             end
         end.
@@ -3889,7 +3889,7 @@ Proof.
   - divide et impera.
     + intros l v r e.
       simpl in &e.
-      match (List.drop_while test.whitespace &l) with | | c r0 end.
+      match (List.drop.while test.whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
       * ex &e quodlibet.
     + divide et impera.
@@ -3905,13 +3905,13 @@ Proof.
     + intros l v r e.
       simpl in &e.
       let proof w := reading.whitespace.consumption &l.
-      match (List.drop_while test.whitespace &l) with | | c r0 end.
+      match (List.drop.while test.whitespace &l) with | | c r0 end.
       * ex &e quodlibet.
       * let proof w1 : forsome (q : List Utf8), &c :: &r0 = q ++ &r0
           := Exists.introduction (&c :: []) (Identity.reflexivity _).
         match (Utf8.test.code.unit &c 0x5b%byte) with | | end.
         -- let proof w0 := reading.whitespace.consumption &r0.
-          match (List.drop_while test.whitespace &r0) with | | d r1 end.
+          match (List.drop.while test.whitespace &r0) with | | d r1 end.
           ++ ex &e quodlibet.
           ++ match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
               ** match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
@@ -3936,7 +3936,7 @@ Proof.
                 ex &e quodlibet.
         -- match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
           ++ let proof w0 := reading.whitespace.consumption &r0.
-              match (List.drop_while test.whitespace &r0) with | | d r1 end.
+              match (List.drop.while test.whitespace &r0) with | | d r1 end.
               ** ex &e quodlibet.
               ** match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
                 { match (Product.introduction.injectivity (Result.ok.injectivity &e)) with
@@ -3969,7 +3969,7 @@ Proof.
         { match &q with | v r0 end.
           let proof w := &IV &l &v &r0 &E.
           let proof w0 := reading.whitespace.consumption &r0.
-          match (List.drop_while test.whitespace &r0) with | | c r1 end.
+          match (List.drop.while test.whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
           let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
@@ -3997,13 +3997,13 @@ Proof.
       * intros l ms r e.
         simpl in &e.
         let proof w := reading.whitespace.consumption &l.
-        match (read_string (List.drop_while test.whitespace &l)) with | q | g end |- Es.
+        match (read_string (List.drop.while test.whitespace &l)) with | q | g end |- Es.
         { match &q with | n r0 end.
           let proof a0
-            := List.concatenation.suffix.transitivity &l (List.drop_while test.whitespace &l) &r0 &w
-                (reading.string.consumption (List.drop_while test.whitespace &l) &n &r0 &Es).
+            := List.concatenation.suffix.transitivity &l (List.drop.while test.whitespace &l) &r0 &w
+                (reading.string.consumption (List.drop.while test.whitespace &l) &n &r0 &Es).
           let proof w0 := reading.whitespace.consumption &r0.
-          match (List.drop_while test.whitespace &r0) with | | c r1 end.
+          match (List.drop.while test.whitespace &r0) with | | c r1 end.
           { ex &e quodlibet. }
           let proof w1 : forsome (q : List Utf8), &c :: &r1 = q ++ &r1
             := Exists.introduction (&c :: []) (Identity.reflexivity _).
@@ -4016,7 +4016,7 @@ Proof.
               let proof a2
                 := List.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
               let proof w2 := reading.whitespace.consumption &r2.
-              match (List.drop_while test.whitespace &r2) with | | d r3 end.
+              match (List.drop.while test.whitespace &r2) with | | d r3 end.
               { ex &e quodlibet. }
               let proof w3 : forsome (q : List Utf8), &d :: &r3 = q ++ &r3
                 := Exists.introduction (&d :: []) (Identity.reflexivity _).
@@ -4292,7 +4292,7 @@ Proof.
     (reading.value.unfolding (Nat.Successor (fuel_for &g &l0)) (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (List.drop_while test.whitespace (&c0 :: &l0)) with | | c r end.
+  match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
   - quod idem est.
   - match (List.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
     match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
@@ -4332,7 +4332,7 @@ Proof.
     match (reading.value.consumption (fuel_for &f (&c0 :: &l0))) with | CV _ end.
     let proof cv := &CV (&c0 :: &l0) &v &r &Ev.
     let proof w := reading.whitespace.consumption &r.
-    match (List.drop_while test.whitespace &r) with | | c r' end.
+    match (List.drop.while test.whitespace &r) with | | c r' end.
     + quod idem est.
     + match
         (List.concatenation.suffix.descent &c0 &l0 &c &r'
@@ -4371,13 +4371,13 @@ Proof.
     (reading.members.unfolding (fuel_for &g (&c0 :: &l0)) (&c0 :: &l0))
     in |- *.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (read_string (List.drop_while test.whitespace (&c0 :: &l0))) with | q | e end |- Es.
+  match (read_string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | e end |- Es.
   - match &q with | n r end.
     let proof a0
-      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop_while test.whitespace (&c0 :: &l0)) &r
-          &w (reading.string.consumption (List.drop_while test.whitespace (&c0 :: &l0)) &n &r &Es).
+      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r
+          &w (reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) &n &r &Es).
     let proof w0 := reading.whitespace.consumption &r.
-    match (List.drop_while test.whitespace &r) with | | c r' end.
+    match (List.drop.while test.whitespace &r) with | | c r' end.
     + quod idem est.
     + match
         (List.concatenation.suffix.descent &c0 &l0 &c &r'
@@ -4404,7 +4404,7 @@ Proof.
         with | CV _ end.
         let proof cv := &CV &r' &v &r2 &Ev.
         let proof w2 := reading.whitespace.consumption &r2.
-        match (List.drop_while test.whitespace &r2) with | | d r3 end.
+        match (List.drop.while test.whitespace &r2) with | | d r3 end.
         -- quod idem est.
         -- match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
           | introduction q1 e1 end.
@@ -4534,7 +4534,7 @@ Proof.
   leibniz (fuel.unfolding &f &c0 &l0) in &e.
   leibniz (reading.value.unfolding (Nat.Successor (fuel_for &f &l0)) (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (List.drop_while test.whitespace (&c0 :: &l0)) with | | c r0 end.
+  match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r0 end.
   - ex (refusal.reason &e) quodlibet.
   - match (List.concatenation.suffix.descent &c0 &l0 &c &r0 &w) with | introduction q0 e0 end.
     match (&IH &r0 (Exists.introduction &q0 &e0)) with | _ EM end.
@@ -4542,7 +4542,7 @@ Proof.
     leibniz &e0 in &e.
     leibniz (fuel.concatenation &f &q0 &r0) in &e.
     match (Utf8.test.code.unit &c 0x5b%byte) with | | end.
-    + match (List.drop_while test.whitespace &r0) with | | d r1 end.
+    + match (List.drop.while test.whitespace &r0) with | | d r1 end.
       * ex (refusal.reason &e) quodlibet.
       * match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
         -- ex &e quodlibet.
@@ -4554,7 +4554,7 @@ Proof.
             leibniz (Result.error.injectivity &e) in &Ee.
             ipso (&E (fuel_for &f &q0) &r &Ee).
     + match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
-      * match (List.drop_while test.whitespace &r0) with | | d r1 end.
+      * match (List.drop.while test.whitespace &r0) with | | d r1 end.
         -- ex (refusal.reason &e) quodlibet.
         -- match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
           ++ ex &e quodlibet.
@@ -4592,7 +4592,7 @@ Proof.
     match (reading.value.consumption (fuel_for &f (&c0 :: &l0))) with | CV _ end.
     let proof cv := &CV (&c0 :: &l0) &v &r0 &Ev.
     let proof w := reading.whitespace.consumption &r0.
-    match (List.drop_while test.whitespace &r0) with | | c r' end.
+    match (List.drop.while test.whitespace &r0) with | | c r' end.
     + ex (refusal.reason &e) quodlibet.
     + match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
       * match
@@ -4640,13 +4640,13 @@ Proof.
   intros c0 l0 IH f r e.
   leibniz (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
   let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (read_string (List.drop_while test.whitespace (&c0 :: &l0))) with | q | g end |- Es.
+  match (read_string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | g end |- Es.
   - match &q with | n r0 end.
     let proof a0
-      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop_while test.whitespace (&c0 :: &l0)) &r0
-          &w (reading.string.consumption (List.drop_while test.whitespace (&c0 :: &l0)) &n &r0 &Es).
+      := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r0
+          &w (reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) &n &r0 &Es).
     let proof w0 := reading.whitespace.consumption &r0.
-    match (List.drop_while test.whitespace &r0) with | | c r' end.
+    match (List.drop.while test.whitespace &r0) with | | c r' end.
     + ex (refusal.reason &e) quodlibet.
     + match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
       * match
@@ -4669,7 +4669,7 @@ Proof.
           with | CV _ end.
           let proof cv := &CV &r' &v &r2 &Ev.
           let proof w2 := reading.whitespace.consumption &r2.
-          match (List.drop_while test.whitespace &r2) with | | d r3 end.
+          match (List.drop.while test.whitespace &r2) with | | d r3 end.
           ++ ex (refusal.reason &e) quodlibet.
           ++ match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
             ** match (List.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
@@ -4720,7 +4720,7 @@ Proof.
           ipso (&V (Nat.Successor (Nat.Successor (fuel_for &f &q0))) &r &Ev).
       * ex (refusal.reason &e) quodlibet.
   - leibniz (Result.error.injectivity &e) in &Es.
-    ipso (reading.string.inexhaustibility (List.drop_while test.whitespace (&c0 :: &l0)) &r &Es).
+    ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (&c0 :: &l0)) &r &Es).
 Qed.
 
 End inexhaustibility. (* reading.value.inexhaustibility *)
@@ -4990,7 +4990,7 @@ End measure. (* measure *)
  *)
 Definition descend_value := fun (l : List Utf8)
     (recurse : forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) .
-  match List.drop_while test.whitespace l as m
+  match List.drop.while test.whitespace l as m
     return
       (forsome (p : List Utf8), l = p ++ m) ->
       Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5005,7 +5005,7 @@ Definition descend_value := fun (l : List Utf8)
                       (Exists.introduction (c :: []) (Identity.reflexivity _)) in
         match Utf8.test.code.unit c 0x5b%byte with
         | true =>
-            match List.drop_while test.whitespace r as m
+            match List.drop.while test.whitespace r as m
               return
                 (forsome (p : List Utf8), r = p ++ m) ->
                 Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5035,7 +5035,7 @@ Definition descend_value := fun (l : List Utf8)
         | false =>
             match Utf8.test.code.unit c 0x7b%byte with
             | true =>
-                match List.drop_while test.whitespace r as m
+                match List.drop.while test.whitespace r as m
                   return
                     (forsome (p : List Utf8), r = p ++ m) ->
                     Sigma (Result (Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5090,7 +5090,7 @@ Definition descend_elements := fun (l : List Utf8)
   | Result.Ok (Product.introduction v r) =>
       fun (h : Suffix l (Result.Ok (v, r)%prod)) .
         let hr := h v r (Identity.reflexivity _) in
-        match List.drop_while test.whitespace r as m
+        match List.drop.while test.whitespace r as m
           return
             (forsome (p : List Utf8), r = p ++ m) ->
             Sigma (Result (List Json * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5137,19 +5137,19 @@ Definition descend_members := fun (l : List Utf8)
     (recurse
       : forall (y : Key),
           Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) .
-  match read_string (List.drop_while test.whitespace l) as q
+  match read_string (List.drop.while test.whitespace l) as q
     return
-      Suffix (List.drop_while test.whitespace l) q ->
+      Suffix (List.drop.while test.whitespace l) q ->
       Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
   with
   | Result.Error e =>
-      fun (_ : Suffix (List.drop_while test.whitespace l) (Result.Error e)) .
+      fun (_ : Suffix (List.drop.while test.whitespace l) (Result.Error e)) .
         Sigma.introduction (Result.Error e) (suffix.refusal l e)
   | Result.Ok (Product.introduction n r) =>
-      fun (h : Suffix (List.drop_while test.whitespace l) (Result.Ok (n, r)%prod)) .
-        let hr := List.concatenation.suffix.transitivity l (List.drop_while test.whitespace l) r
+      fun (h : Suffix (List.drop.while test.whitespace l) (Result.Ok (n, r)%prod)) .
+        let hr := List.concatenation.suffix.transitivity l (List.drop.while test.whitespace l) r
                     (reading.whitespace.consumption l) (h n r (Identity.reflexivity _)) in
-        match List.drop_while test.whitespace r as m
+        match List.drop.while test.whitespace r as m
           return
             (forsome (p : List Utf8), r = p ++ m) ->
             Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
@@ -5183,7 +5183,7 @@ Definition descend_members := fun (l : List Utf8)
                       fun (h' : Suffix r' (Result.Ok (v, r'')%prod)) .
                         let hv := List.concatenation.suffix.transitivity l r' r'' below
                                     (h' v r'' (Identity.reflexivity _)) in
-                        match List.drop_while test.whitespace r'' as m
+                        match List.drop.while test.whitespace r'' as m
                           return
                             (forsome (p : List Utf8), r'' = p ++ m) ->
                             Sigma
@@ -5232,7 +5232,7 @@ Definition descend_members := fun (l : List Utf8)
                   end (Sigma.evidence s)
               end
         end (reading.whitespace.consumption r)
-  end (reading.string.consumption (List.drop_while test.whitespace l)).
+  end (reading.string.consumption (List.drop.while test.whitespace l)).
 
 (* descent *)
 (* [Induction.Step (Induced (<)%n0 measure) Answer] *)
@@ -5305,7 +5305,7 @@ Definition fast := fun (s : Utf8.String) .
   match read_value_with_fuel (fuel_for Nat.One l) l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
-      match List.drop_while test.whitespace r with
+      match List.drop.while test.whitespace r with
       | []      => Result.Ok v
       | c :: r' => Result.Error (Error.TrailingInput, position (c :: r'))%prod
       end
@@ -5325,7 +5325,7 @@ Definition utf8_string := fun (s : Utf8.String) .
   match read_value l with
   | Result.Error (Product.introduction e r) => Result.Error (e, position r)%prod
   | Result.Ok (Product.introduction v r)    =>
-      match List.drop_while test.whitespace r with
+      match List.drop.while test.whitespace r with
       | []      => Result.Ok v
       | c :: r' => Result.Error (Error.TrailingInput, position (c :: r'))%prod
       end
@@ -5371,7 +5371,7 @@ Proof.
   let w := reading.whitespace.consumption (&c0 :: &l0) in |- *.
   let proof w := &w.
   extro &w.
-  match (List.drop_while test.whitespace (&c0 :: &l0)) with | | c r end.
+  match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
   - intro w.
     simpl Sigma.witness at 1 in |- *.
     quod idem est.
@@ -5389,7 +5389,7 @@ Proof.
     + let w' := reading.whitespace.consumption &r in |- *.
       let proof w' := &w'.
       extro &w'.
-      match (List.drop_while test.whitespace &r) with | | d r' end.
+      match (List.drop.while test.whitespace &r) with | | d r' end.
       * intro w'.
         simpl Sigma.witness at 1 in |- *.
         quod idem est.
@@ -5407,7 +5407,7 @@ Proof.
       * let w' := reading.whitespace.consumption &r in |- *.
         let proof w' := &w'.
         extro &w'.
-        match (List.drop_while test.whitespace &r) with | | d r' end.
+        match (List.drop.while test.whitespace &r) with | | d r' end.
         -- intro w'.
           simpl Sigma.witness at 1 in |- *.
           quod idem est.
@@ -5469,7 +5469,7 @@ Proof.
     let w := reading.whitespace.consumption &r in |- *.
     let proof w := &w.
     extro &w.
-    match (List.drop_while test.whitespace &r) with | | c r' end.
+    match (List.drop.while test.whitespace &r) with | | c r' end.
     + intro w.
       simpl Sigma.witness at 1 in |- *.
       quod idem est.
@@ -5547,22 +5547,22 @@ Proof.
   leibniz (reading.members.unfolding (fuel_for &f (&c0 :: &l0)) (&c0 :: &l0)) in |- *.
   simpl descent at 1 in |- *.
   simpl descend_members in |- *.
-  let w := reading.string.consumption (List.drop_while test.whitespace (&c0 :: &l0)) in |- *.
+  let w := reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) in |- *.
   let proof w := &w.
   extro &w.
-  match (read_string (List.drop_while test.whitespace (&c0 :: &l0))) with | q | g end.
+  match (read_string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | g end.
   - match &q with | n r end.
     intro w.
     let w' := reading.whitespace.consumption &r in |- *.
     let proof w' := &w'.
     extro &w'.
-    match (List.drop_while test.whitespace &r) with | | c r' end.
+    match (List.drop.while test.whitespace &r) with | | c r' end.
     + intro w'.
       simpl Sigma.witness at 1 in |- *.
       quod idem est.
     + intro w'.
       let hr
-        := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop_while test.whitespace (&c0 :: &l0)) &r
+        := List.concatenation.suffix.transitivity (&c0 :: &l0) (List.drop.while test.whitespace (&c0 :: &l0)) &r
             (reading.whitespace.consumption (&c0 :: &l0))
             (&w &n &r (Identity.reflexivity (Result.Ok (&n, &r)%prod)))
         in |- *.
@@ -5602,7 +5602,7 @@ Proof.
           let w2 := reading.whitespace.consumption &r'' in |- *.
           let proof w2 := &w2.
           extro &w2.
-          match (List.drop_while test.whitespace &r'') with | | d r''' end.
+          match (List.drop.while test.whitespace &r'') with | | d r''' end.
           ++ intro w2.
             simpl Sigma.witness at 1 in |- *.
             quod idem est.
@@ -5766,7 +5766,7 @@ Proof.
                 Nat0.sub.saturating (List.length (Utf8.String.convert.into.list (convert.into.utf8_string &v)))
                   (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
-            match List.drop_while test.whitespace r with
+            match List.drop.while test.whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
@@ -5803,7 +5803,7 @@ Proof.
             Result.Error
               (e, Nat0.sub.saturating (List.length (Utf8.String.convert.into.list &s)) (List.length r))%prod
         | Result.Ok (Product.introduction w r) =>
-            match List.drop_while test.whitespace r with
+            match List.drop.while test.whitespace r with
             | []      => Result.Ok w
             | c :: r' =>
                 Result.Error
@@ -5823,7 +5823,7 @@ Proof.
   match (read_value_with_fuel (fuel_for Nat.One (Utf8.String.convert.into.list &s)) (Utf8.String.convert.into.list &s))
   with | q | g end |- E.
   - match &q with | w r end.
-    match (List.drop_while test.whitespace &r) with | | c r' end.
+    match (List.drop.while test.whitespace &r) with | | c r' end.
     + ex &e quodlibet.
     + ex (refusal.reason &e) quodlibet.
   - match &g with | a r end.
