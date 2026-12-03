@@ -3,6 +3,7 @@
  *)
 
 From JW Require Import Core.All.
+From JW Require Import Relation.Lattice.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
@@ -203,6 +204,13 @@ Definition difference
 Definition includes := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
                         (t : Sorted cmp) .
   fold (fun (b : Bool) (a : A) . Bool.and b (contains a t)) true s.
+
+(* Every element of [s] is in [t]. *)
+(* Menge.Sorted.Included *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, Sorted cmp -> Sorted cmp -> Prop] *)
+Definition Included := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp)
+                        (t : Sorted cmp) .
+  forall (a : A), contains a s = true -> contains a t = true.
 
 (* The same tree inside: two sets of the same elements in trees of two
  * shapes are two values.
@@ -675,6 +683,30 @@ Proof.
     + ipso (modus aequans &g, (disjoin _, (modus aequans &held, &ct))).
 Qed.
 
+(* Menge.Sorted.union.supremum *)
+Theorem supremum
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) (u : Sorted cmp),
+      Included (union s t) u <-> (Included s u /\ Included t u).
+Proof.
+  intros A cmp lt C s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intros a c.
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin &c, _))).
+    + intros a c.
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin _, &c))).
+  - intro h.
+    match &h with | su tu end.
+    intros a c.
+    modus aequans (union.membership &a &s &t), &c |- d.
+    match &d with | cs | ct end.
+    + ipso (&su &a &cs).
+    + ipso (&tu &a &ct).
+Qed.
+
 Module size. (* Menge.Sorted.union.size *)
 
 (* No insert loses an element, so the union holds at least what [s] holds. *)
@@ -732,6 +764,31 @@ Theorem membership
 Proof.
   intros A cmp lt C b s t.
   ipso (filtering.membership (fun (a : &A) . contains a &t) &b &s).
+Qed.
+
+(* Menge.Sorted.intersection.infimum *)
+Theorem infimum
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered cmp lt} (s : Sorted cmp) (t : Sorted cmp) (u : Sorted cmp),
+      Included u (intersection s t) <-> (Included u s /\ Included u t).
+Proof.
+  intros A cmp lt C s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intros a c.
+      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
+      match &both with | cs _ end.
+      ipso &cs.
+    + intros a c.
+      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
+      match &both with | _ ct end.
+      ipso &ct.
+  - intro h.
+    match &h with | us ut end.
+    intros a c.
+    ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &c), (&ut &a &c))).
 Qed.
 
 Module size. (* Menge.Sorted.intersection.size *)
@@ -880,6 +937,28 @@ Proof.
     ipso (modus aequans &g, (conjoin (refl Bool.true), &every)).
 Qed.
 
+(* Menge.Sorted.inclusion.reflexivity *)
+Theorem reflexivity
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp), Included s s.
+Proof.
+  intros A cmp s.
+  simpl Included in |- *.
+  intros a c.
+  ipso &c.
+Qed.
+
+(* Menge.Sorted.inclusion.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {cmp : A -> A -> Comparison} (s : Sorted cmp) (t : Sorted cmp)
+      (u : Sorted cmp),
+      Included s t -> Included t u -> Included s u.
+Proof.
+  intros A cmp s t u st tu.
+  simpl Included in &st, &tu |- *.
+  intros a c.
+  ipso (&tu &a (&st &a &c)).
+Qed.
+
 End inclusion. (* Menge.Sorted.inclusion *)
 
 Module equality. (* Menge.Sorted.equality *)
@@ -917,3 +996,19 @@ Abbreviation Sorted := Sorted.T.
 End Menge. (* Menge *)
 
 Existing Instance Menge.Sorted.Sorted_comparable.
+
+(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
+ * bound.
+ *)
+#[export] Instance Menge_Sorted_intersection_union_lattice
+  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop} {C : Ordered cmp lt},
+      Lattice (@Menge.Sorted.Included A cmp) (@Menge.Sorted.intersection A cmp lt C)
+        (@Menge.Sorted.union A cmp lt C) :=
+  fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt) .
+    ({| Lattice.pre :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := Menge.Sorted.inclusion.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := Menge.Sorted.inclusion.transitivity |} |}
+      ; Lattice.infimum := Menge.Sorted.intersection.infimum
+      ; Lattice.supremum := Menge.Sorted.union.supremum |}).

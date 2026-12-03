@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Relation.Lattice.
 From JW Require Import Types.Collection.All.
 
 Definition types_collection_all_delivers
@@ -1483,6 +1484,48 @@ Definition types_collection_all_delivers_menge_sorted_inclusion_reflection
       <-> (forall (x : A), Menge.Sorted.contains x s = true -> Menge.Sorted.contains x t = true)
   := @Menge.Sorted.inclusion.reflection.
 
+Definition types_collection_all_delivers_menge_sorted_inclusion_reflexivity
+  : forall (A : Type) (cmp : A -> A -> Comparison) (s : Menge.Sorted cmp),
+      Menge.Sorted.Included s s
+  := @Menge.Sorted.inclusion.reflexivity.
+
+Definition types_collection_all_delivers_menge_sorted_inclusion_transitivity
+  : forall (A : Type) (cmp : A -> A -> Comparison) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp)
+      (u : Menge.Sorted cmp),
+      Menge.Sorted.Included s t -> Menge.Sorted.Included t u -> Menge.Sorted.Included s u
+  := @Menge.Sorted.inclusion.transitivity.
+
+Definition types_collection_all_delivers_menge_sorted_intersection_infimum
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp) (u : Menge.Sorted cmp),
+      Menge.Sorted.Included u (Menge.Sorted.intersection s t)
+      <-> (Menge.Sorted.Included u s /\ Menge.Sorted.Included u t)
+  := @Menge.Sorted.intersection.infimum.
+
+Definition types_collection_all_delivers_menge_sorted_union_supremum
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp) (u : Menge.Sorted cmp),
+      Menge.Sorted.Included (Menge.Sorted.union s t) u
+      <-> (Menge.Sorted.Included s u /\ Menge.Sorted.Included t u)
+  := @Menge.Sorted.union.supremum.
+
+Definition types_collection_all_delivers_menge_sorted_intersection_union_lattice
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp) (u : Menge.Sorted cmp),
+      Menge.Sorted.Included u (Menge.Sorted.intersection s t)
+      <-> (Menge.Sorted.Included u s /\ Menge.Sorted.Included u t)
+  := fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt) .
+      Lattice.infimum.
+
+Definition types_collection_all_delivers_menge_sorted_lattice_meeting_commutativity
+  : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (C : Ordered cmp lt) (s : Menge.Sorted cmp) (t : Menge.Sorted cmp),
+      Menge.Sorted.Included (Menge.Sorted.intersection s t) (Menge.Sorted.intersection t s)
+      /\ Menge.Sorted.Included (Menge.Sorted.intersection t s) (Menge.Sorted.intersection s t)
+  := fun (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered cmp lt)
+      (s : Menge.Sorted cmp) (t : Menge.Sorted cmp) .
+      Lattice.meeting.commutativity s t.
+
 Definition types_collection_all_computes_bag_sorted_count
   : Bag.Sorted.count 1%n0
       (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
@@ -1624,6 +1667,75 @@ Definition types_collection_all_delivers_bag_sorted_conversion_into_specificatio
       List.count (fun (b : K) . Ordered.equal_to cmp b u) (Bag.Sorted.convert.into.list x)
       = Bag.Sorted.count u x
   := @Bag.Sorted.conversion.into.specification.
+
+Definition types_collection_all_computes_bag_sorted_supremum
+  : Bag.Sorted.count 1%n0
+      (Bag.Sorted.union
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list))
+    = 2%n0
+    /\ Bag.Sorted.count 1%n0
+        (Bag.Sorted.supremum
+          (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
+          (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list))
+      = 1%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_bag_sorted_supremum_convert_into_list
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.supremum
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 3%n0 :: [])%list))
+    = (1%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_bag_sorted_supremum_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.supremum x y)
+      = Nat0.max (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+  := @Bag.Sorted.supremum.specification.
+
+Definition types_collection_all_delivers_bag_sorted_supremum_congruence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (x' : Bag.Sorted cmp) (y : Bag.Sorted cmp) (y' : Bag.Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero y y' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero
+        (Bag.Sorted.supremum x y) (Bag.Sorted.supremum x' y')
+  := @Bag.Sorted.supremum.congruence.
+
+Definition types_collection_all_delivers_bag_sorted_supremum_characterization
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (z : Bag.Sorted cmp),
+      Bag.Sorted.Included (Bag.Sorted.supremum x y) z
+      <-> (Bag.Sorted.Included x z /\ Bag.Sorted.Included y z)
+  := @Bag.Sorted.supremum.characterization.
+
+Definition types_collection_all_delivers_bag_sorted_intersection_infimum
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (z : Bag.Sorted cmp),
+      Bag.Sorted.Included z (Bag.Sorted.intersection x y)
+      <-> (Bag.Sorted.Included z x /\ Bag.Sorted.Included z y)
+  := @Bag.Sorted.intersection.infimum.
+
+Definition types_collection_all_delivers_bag_sorted_inclusion_reflexivity
+  : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp), Bag.Sorted.Included x x
+  := @Bag.Sorted.inclusion.reflexivity.
+
+Definition types_collection_all_delivers_bag_sorted_inclusion_transitivity
+  : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp) (y : Bag.Sorted cmp)
+      (z : Bag.Sorted cmp),
+      Bag.Sorted.Included x y -> Bag.Sorted.Included y z -> Bag.Sorted.Included x z
+  := @Bag.Sorted.inclusion.transitivity.
+
+Definition types_collection_all_delivers_bag_sorted_intersection_supremum_lattice
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (z : Bag.Sorted cmp),
+      Bag.Sorted.Included (Bag.Sorted.supremum x y) z
+      <-> (Bag.Sorted.Included x z /\ Bag.Sorted.Included y z)
+  := fun (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt) .
+      Lattice.supremum.
 
 Definition types_collection_all_delivers_map_sorted
   : Map.Sorted Nat0.compare Bool
