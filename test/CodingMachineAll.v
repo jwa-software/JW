@@ -2383,6 +2383,58 @@ Definition coding_machine_all_delivers_f32_narrowing_rational_failure
   : forall (x : F32), F32.convert.into.rational x = None <-> F32.test.finite x = false
   := F32.narrowing.rational.failure.
 
+Definition coding_machine_all_computes_f32_round_ties_even_tie
+  : F32.convert.into.representation
+      (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b_signed I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_round_ties_away_tie
+  : F32.convert.into.representation
+      (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b_signed I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_round_ties_even_underflow
+  : F32.round.ties.even
+      0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b_signed
+      = F32.zero.positive
+    /\ F32.round.ties.even
+      1 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b_signed
+      = F32.zero.negative
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f32_round_ties_away_underflow
+  : F32.convert.into.representation
+      (F32.round.ties.away
+        0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b_signed)
+      = F32.Representation.Finite 0 1%nat0_fast (- 149%nat0_fast_decimal)%b_signed I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_round_overflow
+  : F32.round.ties.even
+      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      = F32.infinity.positive
+    /\ F32.round.ties.away
+      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      = F32.infinity.positive
+    /\ F32.round.ties.even
+      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      = F32.infinity.negative
+    /\ F32.round.ties.away
+      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      = F32.infinity.negative
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Definition coding_machine_all_computes_f32_round_ties_even_representable
+  : F32.convert.into.representation
+      (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      = F32.Representation.Finite
+          0 12582912%nat0_fast_decimal (- 22%nat0_fast_decimal)%b_signed I
+  := Identity.reflexivity _.
+
 Definition coding_machine_all_delivers_f64
   : F64
   := F64.zero.positive.
@@ -2439,3 +2491,18 @@ Definition coding_machine_all_delivers_f64_conversion_representation_retraction
 Definition coding_machine_all_delivers_f64_conversion_representation_section
   : forall (x : F64), F64.convert.from.representation (F64.convert.into.representation x) = x
   := F64.conversion.representation.section.
+
+Definition coding_machine_all_computes_f64_round_ties_even_tie
+  : F64.convert.into.representation
+      (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b_signed I
+    /\ F64.convert.into.representation
+      (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b_signed I
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_round_ties_away_tie
+  : F64.convert.into.representation
+      (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b_signed I
+  := Identity.reflexivity _.
