@@ -306,6 +306,19 @@ Definition types_collection_all_delivers_tree_binary_container
   := fun (A : Type) (a : A) .
       Container.Contains a (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf).
 
+Definition types_collection_all_computes_tree_binary_iterable
+  : List.convert.from.iterator
+      (Iterable.seed
+        (Tree.Binary.Node (Tree.Binary.Node Tree.Binary.Leaf 1%n0 Tree.Binary.Leaf) 2%n0
+          (Tree.Binary.Node Tree.Binary.Leaf 3%n0 Tree.Binary.Leaf)))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_tree_binary_iteration_specification
+  : forall (A : Type) (t : Tree.Binary A),
+      List.convert.from.iterator (Iterable.seed t) = Tree.Binary.convert.into.list t
+  := @Tree.Binary.iteration.specification.
+
 Definition types_collection_all_delivers_tree_binary_functor
   : forall (A : Type) (t : Tree.Binary A), Tree.Binary A
   := fun (A : Type) (t : Tree.Binary A) . Functor.map (fun (a : A) . a) t.
@@ -740,6 +753,58 @@ Definition types_collection_all_delivers_list_conversion_iterator_fuel_sufficien
       (List.length (List.convert.from.iterator s) < fuel)%nat0_fast
       -> Iterator.fold.with'.fuel fuel f z s = (Iterator.fold f z s, None)%prod
   := @List.conversion.iterator.fuel.sufficiency.
+
+Definition types_collection_all_delivers_list_wf
+  : forall (A : Type),
+      WF (fun (l' : List A) (l : List A) . forsome (a : A), List.pop l = Some (a, l')%prod)
+  := @List.wf.
+
+Definition types_collection_all_delivers_list_iterator
+  : forall (A : Type), Iterator (List A) A
+  := @List.iterator.
+
+Definition types_collection_all_computes_list_iterator
+  : List.convert.from.iterator (I := List.iterator) (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Iterator.fold (I := List.iterator)
+        (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+      = 6%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_list_conversion_iterator_identity
+  : forall (A : Type) (l : List A), List.convert.from.iterator (I := List.iterator) l = l
+  := @List.conversion.iterator.identity.
+
+Definition types_collection_all_computes_list_iterable
+  : List.convert.from.iterator (Iterable.seed (1%n0 :: 2%n0 :: [])%list) = (1%n0 :: 2%n0 :: [])%list
+    /\ Iterator.fold
+        (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0 (Iterable.seed (1%n0 :: 2%n0 :: [])%list)
+      = 3%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_list_iteration_specification
+  : forall (A : Type) (l : List A), List.convert.from.iterator (Iterable.seed l) = l
+  := @List.iteration.specification.
+
+Definition types_collection_all_computes_list_plus_iterable
+  : List.convert.from.iterator (Iterable.seed (List.Plus.Cons 1%n0 (List.Plus.One 2%n0)))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_list_plus_iteration_specification
+  : forall (A : Type) (x : List+ A),
+      List.convert.from.iterator (Iterable.seed x) = List.Plus.convert.into.list x
+  := @List.Plus.iteration.specification.
+
+Definition types_collection_all_delivers_list_fixed_iteration_specification
+  : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
+      List.convert.from.iterator (Iterable.seed x) = List.Fixed.convert.into.list x
+  := @List.Fixed.iteration.specification.
+
+Definition types_collection_all_delivers_list_fixed_plus_iteration_specification
+  : forall (k : Nat) (A : Type) (x : List.Fixed.Plus k A),
+      List.convert.from.iterator (Iterable.seed x) = List.Fixed.Plus.convert.into.list x
+  := @List.Fixed.Plus.iteration.specification.
 
 Definition types_collection_all_delivers_list_folding_right_composition_over_concatenation
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (l1 : List A) (l2 : List A),
@@ -1443,6 +1508,20 @@ Definition types_collection_all_delivers_tree_avl_container
   : forall (A : Type) (a : A) (t : Tree.Avl A), Container.Contains a t = Tree.Avl.Contains a t
   := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (Tree.Avl.Contains a t).
 
+Definition types_collection_all_computes_tree_avl_iterable
+  : List.convert.from.iterator
+      (Iterable.seed
+        (Tree.Avl.insert Nat0.compare 2%n0
+          (Tree.Avl.insert Nat0.compare 1%n0 (Tree.Avl.insert Nat0.compare 3%n0 Tree.Avl.Leaf))))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_tree_avl_iteration_specification
+  : forall (A : Type) (t : Tree.Avl A),
+      List.convert.from.iterator (Iterable.seed t)
+      = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree t)
+  := @Tree.Avl.iteration.specification.
+
 Theorem types_collection_all_delivers_tree_avl_membership_notation
   : (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)
       contains_member 2%n0)%container.
@@ -1538,6 +1617,11 @@ Definition types_collection_all_delivers_tree_heap_sized
 Definition types_collection_all_delivers_tree_heap_container
   : forall (A : Type) (a : A) (h : Tree.Heap A), Container.Contains a h = Tree.Heap.Contains a h
   := fun (A : Type) (a : A) (h : Tree.Heap A) . Identity.reflexivity (Tree.Heap.Contains a h).
+
+Definition types_collection_all_delivers_tree_heap_iteration_specification
+  : forall (A : Type) (h : Tree.Heap A),
+      List.convert.from.iterator (Iterable.seed h) = Tree.Heap.convert.into.list h
+  := @Tree.Heap.iteration.specification.
 
 Theorem types_collection_all_delivers_tree_heap_membership_notation
   : (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
@@ -1867,6 +1951,17 @@ Definition types_collection_all_delivers_menge_sorted_container
       Container.Contains a s = Menge.Sorted.Contains a s
   := fun (A : Type) (cmp : A -> A -> Comparison) (a : A) (s : Menge.Sorted cmp) .
       Identity.reflexivity (Menge.Sorted.Contains a s).
+
+Definition types_collection_all_computes_menge_sorted_iterable
+  : List.convert.from.iterator
+      (Iterable.seed (Menge.Sorted.convert.from.list Nat0.compare (3%n0 :: 1%n0 :: 2%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_menge_sorted_iteration_specification
+  : forall (A : Type) (cmp : A -> A -> Comparison) (s : Menge.Sorted cmp),
+      List.convert.from.iterator (Iterable.seed s) = Menge.Sorted.convert.into.list s
+  := @Menge.Sorted.iteration.specification.
 
 Definition types_collection_all_delivers_menge_sorted_membership_notation
   : (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare))
@@ -2277,6 +2372,17 @@ Definition types_collection_all_delivers_bag_sorted_container
   := fun (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp) .
       Identity.reflexivity (Bag.Sorted.Contains a x).
 
+Definition types_collection_all_computes_bag_sorted_iterable
+  : List.convert.from.iterator
+      (Iterable.seed (Bag.Sorted.convert.from.list Nat0.compare (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_bag_sorted_iteration_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp),
+      List.convert.from.iterator (Iterable.seed x) = Bag.Sorted.convert.into.list x
+  := @Bag.Sorted.iteration.specification.
+
 Theorem types_collection_all_delivers_bag_sorted_membership_notation
   : (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list
       contains_member 2%n0)%container.
@@ -2617,6 +2723,18 @@ Definition types_collection_all_delivers_map_sorted_container
       Container.Contains k m = Map.Sorted.Contains k m
   := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : Map.Sorted cmp V) .
       Identity.reflexivity (Map.Sorted.Contains k m).
+
+Definition types_collection_all_computes_map_sorted_iterable
+  : List.convert.from.iterator
+      (Iterable.seed
+        (Map.Sorted.insert 2%n0 false (Map.Sorted.insert 1%n0 true (Map.Sorted.empty Nat0.compare))))
+    = ((1%n0, true)%prod :: (2%n0, false)%prod :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_map_sorted_iteration_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : Map.Sorted cmp V),
+      List.convert.from.iterator (Iterable.seed m) = Map.Sorted.convert.into.list m
+  := @Map.Sorted.iteration.specification.
 
 Definition types_collection_all_delivers_map_sorted_membership_notation
   : (Map.Sorted.insert 2%n0 0%n0 (Map.Sorted.insert 1%n0 5%n0 (Map.Sorted.empty Nat0.compare))
@@ -3114,3 +3232,154 @@ Definition types_collection_all_delivers_interval_membership_reflection
   : forall (A : Type) (cmp : A -> A -> Comparison) (x : A) (i : Interval cmp),
       Assert (Interval.test.member x i) <-> Interval.Contains x i
   := @Interval.membership.reflection.
+
+Definition types_collection_all_range
+  : Range Nat0.Fast.increment
+      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a) Nat0.Fast.compare
+  := Range.introduction Nat0.Fast.increment
+      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a) Nat0.Fast.compare
+      2%nat0_fast_decimal 8%nat0_fast_decimal 3%nat_fast_decimal.
+
+Definition types_collection_all_range_inclusive
+  : Range.Inclusive Nat0.Fast.increment
+      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a) Nat0.Fast.compare
+  := Range.Inclusive.introduction Nat0.Fast.increment
+      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a) Nat0.Fast.compare
+      2%nat0_fast_decimal 8%nat0_fast_decimal 3%nat_fast_decimal.
+
+Definition types_collection_all_delivers_range_induction
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (P : Range step steps cmp -> Prop),
+      (forall (inferior : A) (superior : A) (stride : Nat.Fast),
+        P (Range.introduction step steps cmp inferior superior stride)) ->
+      (forall (r : Range step steps cmp), P r)
+  := Range.induction.
+
+Definition types_collection_all_computes_range_fields
+  : Range.inferior types_collection_all_range = 2%nat0_fast_decimal
+    /\ Range.superior types_collection_all_range = 8%nat0_fast_decimal
+    /\ Range.stride types_collection_all_range = 3%nat_fast_decimal
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_computes_range_advance
+  : Range.advance Nat0.Fast.increment 3%nat0_fast_decimal 2%nat0_fast_decimal
+    = 5%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_range_convert_into_list
+  : Range.convert.into.list types_collection_all_range
+    = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_range_test_member
+  : Range.test.member 5%nat0_fast_decimal types_collection_all_range = true
+    /\ Range.test.member 8%nat0_fast_decimal types_collection_all_range = false
+    /\ Range.test.member 3%nat0_fast_decimal types_collection_all_range = false
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_delivers_range_wf
+  : forall (A : Type) (step : A -> A),
+      WF (fun (s' : A * Nat0.Fast * Nat.Fast) (s : A * Nat0.Fast * Nat.Fast) .
+            forsome (a : A), Range.next step s = Some (a, s')%prod)
+  := @Range.wf.
+
+Definition types_collection_all_delivers_range_iterator
+  : forall (A : Type), (A -> A) -> Iterator (A * Nat0.Fast * Nat.Fast) A
+  := @Range.iterator.
+
+Definition types_collection_all_delivers_range_conversion_iterator_membership
+  : forall (A : Type) (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
+      List.Contains x (List.convert.from.iterator (I := Range.iterator step) ((c, k), d)%prod)
+      <-> forsome (j : Nat0.Fast),
+            (j * Nat0.Fast.Positive d < k)%nat0_fast
+            /\ x = Range.advance step (j * Nat0.Fast.Positive d)%nat0_fast c
+  := @Range.conversion.iterator.membership.
+
+Definition types_collection_all_delivers_range_conversion_list_membership
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range step steps cmp),
+      List.Contains x (Range.convert.into.list r) <-> Range.Contains x r
+  := @Range.conversion.list.membership.
+
+Definition types_collection_all_delivers_range_membership_reflection
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range step steps cmp),
+      (forall (y : A) (z : A), cmp y z = Comparison.Equal <-> y = z) ->
+      Assert (Range.test.member x r) <-> Range.Contains x r
+  := @Range.membership.reflection.
+
+Definition types_collection_all_delivers_range_container
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range step steps cmp),
+      Container.Contains x r = Range.Contains x r
+  := fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range step steps cmp) .
+      Identity.reflexivity (Range.Contains x r).
+
+Definition types_collection_all_computes_range_iterable
+  : List.convert.from.iterator (Iterable.seed types_collection_all_range)
+    = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_range_iteration_specification
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (r : Range step steps cmp),
+      List.convert.from.iterator (Iterable.seed r) = Range.convert.into.list r
+  := @Range.iteration.specification.
+
+Definition types_collection_all_delivers_range_inclusive_induction
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (P : Range.Inclusive step steps cmp -> Prop),
+      (forall (inferior : A) (superior : A) (stride : Nat.Fast),
+        P (Range.Inclusive.introduction step steps cmp inferior superior stride)) ->
+      (forall (r : Range.Inclusive step steps cmp), P r)
+  := Range.Inclusive.induction.
+
+Definition types_collection_all_computes_range_inclusive_fields
+  : Range.Inclusive.inferior types_collection_all_range_inclusive = 2%nat0_fast_decimal
+    /\ Range.Inclusive.superior types_collection_all_range_inclusive = 8%nat0_fast_decimal
+    /\ Range.Inclusive.stride types_collection_all_range_inclusive = 3%nat_fast_decimal
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_computes_range_inclusive_convert_into_list
+  : Range.Inclusive.convert.into.list types_collection_all_range_inclusive
+    = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: 8%nat0_fast_decimal :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_range_inclusive_test_member
+  : Range.Inclusive.test.member 8%nat0_fast_decimal types_collection_all_range_inclusive = true
+    /\ Range.Inclusive.test.member 9%nat0_fast_decimal types_collection_all_range_inclusive
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_range_inclusive_conversion_list_membership
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range.Inclusive step steps cmp),
+      List.Contains x (Range.Inclusive.convert.into.list r) <-> Range.Inclusive.Contains x r
+  := @Range.Inclusive.conversion.list.membership.
+
+Definition types_collection_all_delivers_range_inclusive_membership_reflection
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range.Inclusive step steps cmp),
+      (forall (y : A) (z : A), cmp y z = Comparison.Equal <-> y = z) ->
+      Assert (Range.Inclusive.test.member x r) <-> Range.Inclusive.Contains x r
+  := @Range.Inclusive.membership.reflection.
+
+Definition types_collection_all_delivers_range_inclusive_container
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range.Inclusive step steps cmp),
+      Container.Contains x r = Range.Inclusive.Contains x r
+  := fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (x : A) (r : Range.Inclusive step steps cmp) .
+      Identity.reflexivity (Range.Inclusive.Contains x r).
+
+Definition types_collection_all_computes_range_inclusive_iterable
+  : List.convert.from.iterator (Iterable.seed types_collection_all_range_inclusive)
+    = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: 8%nat0_fast_decimal :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_range_inclusive_iteration_specification
+  : forall (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (cmp : A -> A -> Comparison) (r : Range.Inclusive step steps cmp),
+      List.convert.from.iterator (Iterable.seed r) = Range.Inclusive.convert.into.list r
+  := @Range.Inclusive.iteration.specification.
