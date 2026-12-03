@@ -13,6 +13,7 @@ From JW Require Export Relation.Equivalence.
 From JW Require Export Relation.Induced.
 From JW Require Export Relation.Induction.
 From JW Require Export Relation.Irreflexive.
+From JW Require Export Relation.Lattice.
 From JW Require Export Relation.Order.
 From JW Require Export Relation.Reflexive.
 From JW Require Export Relation.Symmetric.

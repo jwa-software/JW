@@ -222,6 +222,10 @@ Delimit Scope jw_date_scope with date.
 Declare Scope jw_container_scope.
 Delimit Scope jw_container_scope with container.
 
+(* The order of any [Lattice], delimited but not opened: [(a [= b)%lattice]. *)
+Declare Scope jw_lattice_scope.
+Delimit Scope jw_lattice_scope with lattice.
+
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to
@@ -241,6 +245,9 @@ Reserved Notation "x >= y"
   (at level 70, no associativity).
 (* The ASCII spelling of the information order's square [<=]. *)
 Reserved Notation "x [= y"
+  (at level 70, no associativity).
+(* The ASCII spelling of the strict square order, the square [<]. *)
+Reserved Notation "x [[ y"
   (at level 70, no associativity).
 Reserved Notation "x /\ y"
   (at level 80, right associativity).

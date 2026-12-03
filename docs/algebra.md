@@ -36,7 +36,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
 - **The class.** `Semi.Group op` has one law, `Semi.Group.associativity`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, the class below it, which states no law: an `op : A -> A -> A` is closed on `A` by its type, so every operation is a magma, through the instance `Operation_magma`, and a `Semi.Group` instance never gives that field by hand.
-- **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well.
+- **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well, and so are the meet and the join of every [lattice](lattice.md) whose order is a partial order, by `Lattice_meet_semi_group` and `Lattice_join_semi_group`.
 - **In a proof.** `Semi.Group.associativity x y z` is that equation for the operation of the goal.
 - **Laws.** `Semi.Group.reassociation w x y z` regroups four operands around the middle two: `op (op w x) (op y z) = op w (op (op x y) z)`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`; and a value that `Nat0.min` leaves every number unchanged with would have to be at least every number. These two operations are semigroups and not monoids.
@@ -79,7 +79,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** `2 + 3` and `3 + 2` are both `5`: the operands change places. Not every operation allows it: `(5 - 3)%z` is `2`, and `(3 - 5)%z` is `-2`.
 - **The class.** `Commutative op` has one field, `Commutative.commutativity`: `op x y = op y x`.
-- **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; and the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`.
+- **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`; and the meet and the join of every lattice whose order is a partial order, by `Lattice_meet_commutative` and `Lattice_join_commutative`.
 - **In a proof.** `Commutative.commutativity x y` is that equation for the operation of the goal.
 - **Laws.** Each one asks for a `Semi.Group op` instance as well, which every `Monoid.Abelian` and `Group.Abelian` gives.
   - `Commutative.left.commutativity x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
@@ -93,7 +93,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** `max 3 3` is `3`, and `true || true` is `true`: an operand combined with itself comes back unchanged. `3 + 3` is `6`, so not every operation allows it.
 - **The class.** `Idempotent op` has one field, `Idempotent.idempotence`: `op x x = x`.
-- **Instances.** `min` and `max` of every type with an `Ordered` instance, by the two instances `Ordered_min_idempotent` and `Ordered_max_idempotent` in `Types.Typeclass.Ordered`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; and the `and` and `or` of `Bool`, `Bit`, `Byte`, `Nat0.Fast` and `Kleene3`, as `Bool_and_idempotent`. `xor` has none: `true ^^ true` is `false`.
+- **Instances.** `min` and `max` of every type with an `Ordered` instance, by the two instances `Ordered_min_idempotent` and `Ordered_max_idempotent` in `Types.Typeclass.Ordered`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; the `and` and `or` of `Bool`, `Bit`, `Byte`, `Nat0.Fast` and `Kleene3`, as `Bool_and_idempotent`; and the meet and the join of every lattice whose order is a partial order, by `Lattice_meet_idempotent` and `Lattice_join_idempotent`. `xor` has none: `true ^^ true` is `false`.
 - **In a proof.** `Idempotent.idempotence x` is that equation for the operation of the goal.
 - **What it does not say.** Anything else. It holds no other class: an idempotent monoid is a `Monoid op e` together with an `Idempotent op`, as a commutative one is a `Monoid op e` together with a `Commutative op`.
 

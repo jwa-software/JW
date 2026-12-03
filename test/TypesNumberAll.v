@@ -68,6 +68,54 @@ Definition types_number_all_delivers_gcd_nat_computes
   : Nat0.gcd.nat 6%n0 4%n = 2%n
   := Identity.reflexivity _.
 
+Definition types_number_all_delivers_lcm_computes
+  : Nat0.lcm 4%n0 6%n0 = 12%n0
+  := Identity.reflexivity _.
+
+Definition types_number_all_delivers_lcm_left_annihilation_computes
+  : Nat0.lcm 0%n0 5%n0 = 0%n0
+  := Identity.reflexivity _.
+
+Definition types_number_all_delivers_lcm_left_annihilation
+  : forall (a : Nat0), Nat0.lcm Nat0.Zero a = Nat0.Zero
+  := Nat0.lcm.left.annihilation.
+
+Definition types_number_all_delivers_lcm_right_annihilation
+  : forall (a : Nat0), Nat0.lcm a Nat0.Zero = Nat0.Zero
+  := Nat0.lcm.right.annihilation.
+
+Definition types_number_all_delivers_lcm_divisibility
+  : forall (a : Nat0) (b : Nat0), Nat0.Divides a (Nat0.lcm a b) /\ Nat0.Divides b (Nat0.lcm a b)
+  := fun (a : Nat0) (b : Nat0) .
+      conjoin (Nat0.lcm.left.divisibility a b), (Nat0.lcm.right.divisibility a b).
+
+Definition types_number_all_delivers_lcm_universality
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Nat0.Divides a c -> Nat0.Divides b c -> Nat0.Divides (Nat0.lcm a b) c
+  := Nat0.lcm.universality.
+
+Definition types_number_all_delivers_lcm_commutativity
+  : forall (a : Nat0) (b : Nat0), Nat0.lcm a b = Nat0.lcm b a
+  := Nat0.lcm.commutativity.
+
+Definition types_number_all_delivers_lcm_product
+  : forall (a : Nat0) (b : Nat0), (Nat0.gcd a b * Nat0.lcm a b)%n0 = (a * b)%n0
+  := Nat0.lcm.product.
+
+Definition types_number_all_delivers_lcm_left_distributivity_gcd
+  : forall (a : Nat0) (b : Nat0) (c : Nat0),
+      Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)
+  := Nat0.lcm.left.distributivity.gcd.
+
+Definition types_number_all_delivers_lcm_left_distributivity_gcd_computes
+  : Nat0.gcd 12%n0 (Nat0.lcm 8%n0 18%n0) = 12%n0
+    /\ Nat0.lcm (Nat0.gcd 12%n0 8%n0) (Nat0.gcd 12%n0 18%n0) = 12%n0
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_nat0_order_bottom
+  : forall (n : Nat0), (0 <= n)%n0
+  := Nat0.order.bottom.
+
 Definition types_number_all_delivers_nat0_divisibility_remainder
   : forall (n : Nat0) (d : Nat), Nat0.Divides (Nat0.Positive d) n <-> Nat0.modulo n d = Nat0.Zero
   := Nat0.divisibility.remainder.
@@ -329,7 +377,7 @@ Definition types_number_all_delivers_gcd_left_right_divisibility
         (Nat0.gcd.left.divisibility a b), (Nat0.gcd.right.divisibility a b).
 
 Definition types_number_all_delivers_gcd_universality
-  : forall (b : Nat0) (a : Nat0) (d : Nat0),
+  : forall (a : Nat0) (b : Nat0) (d : Nat0),
       Nat0.Divides d a ->
       Nat0.Divides d b -> Nat0.Divides d (Nat0.gcd a b)
   := Nat0.gcd.universality.
@@ -1392,9 +1440,9 @@ Definition types_number_all_delivers_order_discreteness
   : forall (n : Nat0.Fast), (n < 1 -> n = 0)%nat0_fast
   := Nat0.Fast.order.discreteness.
 
-Definition types_number_all_delivers_order_minimum
+Definition types_number_all_delivers_order_bottom
   : forall (n : Nat0.Fast), (0 <= n)%nat0_fast
-  := Nat0.Fast.order.minimum.
+  := Nat0.Fast.order.bottom.
 
 Definition types_number_all_delivers_addition_order_accumulation
   : forall (a : Nat0.Fast) (b : Nat0.Fast) (c : Nat0.Fast) (d : Nat0.Fast), (a <= c -> b <= d -> a + b <= c + d)%nat0_fast

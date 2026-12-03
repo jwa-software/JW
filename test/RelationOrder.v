@@ -6,11 +6,24 @@ From JW Require Import Relation.Order.
 
 Definition relation_order_delivers
   : forall (A : Type) (R : A -> A -> Prop),
-      Order.Partial.Strict R -> Order.Total.Strict R -> Order.Partial R -> Order.Total R
-      -> ~ Falsum -> Verum
+      Order.Pre R -> Order.Partial.Strict R -> Order.Total.Strict R -> Order.Partial R
+      -> Order.Total R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
-      (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R) (_ : Order.Partial R)
-      (_ : Order.Total R) (_ : ~ Falsum) . I.
+      (_ : Order.Pre R) (_ : Order.Partial.Strict R) (_ : Order.Total.Strict R)
+      (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . I.
+
+Definition relation_order_delivers_preorder_reflexivity
+  : forall (A : Type) (R : A -> A -> Prop) (p : Order.Pre R) (x : A), R x x
+  := fun (A : Type) (R : A -> A -> Prop) (p : Order.Pre R) . Reflexive.reflexivity.
+
+Definition relation_order_delivers_preorder_transitivity
+  : forall (A : Type) (R : A -> A -> Prop) (p : Order.Pre R) (x : A) (y : A) (z : A),
+      R x y -> R y z -> R x z
+  := fun (A : Type) (R : A -> A -> Prop) (p : Order.Pre R) . Transitive.transitivity.
+
+Definition relation_order_delivers_partial_order_preorder
+  : forall (A : Type) (R : A -> A -> Prop), Order.Partial R -> Order.Pre R
+  := fun (A : Type) (R : A -> A -> Prop) (p : Order.Partial R) . Order.Partial.pre.
 
 Definition relation_order_delivers_trichotomy
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (x : A) (y : A),

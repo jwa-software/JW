@@ -71,6 +71,8 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 | `Coprime a b` | `coprime a b` | `coprimality.reflection` | `Nat0.coprime 8 15` is `true` |
 
 - **`Coprime a b` states `gcd a b = 1`**, and `coprime` tests it.
+- **`Nat0.lcm a b` is the least common multiple**, `0` when either is `0`: `Nat0.lcm 4 6` is `12`. `Nat0.lcm.left.divisibility` and `Nat0.lcm.right.divisibility` state that `a` and `b` divide it, `Nat0.lcm.universality` that it divides every common multiple, and `Nat0.lcm.product` states `gcd a b * lcm a b = a * b`, beside `Nat0.lcm.commutativity`, `Nat0.lcm.left.annihilation` (`lcm 0 a = 0`) and `Nat0.lcm.right.annihilation` (`lcm a 0 = 0`). `Nat0.lcm.left.distributivity.gcd` states `gcd a (lcm b c) = lcm (gcd a b) (gcd a c)`.
+- **Divisibility is a lattice**, with `gcd` as its meet and `lcm` as its join, from `1` up to `0`: the theorems `Nat0.lattice.divisibility`, `Nat0.lattice.divisibility.bounded` and `Nat0.lattice.divisibility.distributive`. They are not instances, so the lattice found for `Nat0` stays the one of `<=`, `Nat0_min_max_bounded_below_lattice` from `0` (`Nat0.order.bottom`, `0 <= n`), and a proof passes divisibility by name. See [Lattice](lattice.md).
 - **Zero divides zero alone**: `Nat0.divides 0 0` is `true`, `Nat0.divides 0 7` is `false`.
 - **A positive divisor divides when it leaves no remainder**: `Nat0.divisibility.remainder` states `Divides (+ d) n <-> n %. d = 0`.
 - **No number is both even and odd**: `parity.exclusion` states `~ (Even n /\ Odd n)`, beside `parity.totality`, `Even n \/ Odd n`.
@@ -140,7 +142,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 **`Nat0.Fast`'s order meets its arithmetic** in the same way, with no sign to track:
 
-- **the least number:** `Nat0.Fast.order.minimum` (`0 <= n`);
+- **the least number:** `Nat0.Fast.order.bottom` (`0 <= n`);
 - **addition:** `Nat0.Fast.addition.right.order.extensivity` (`n <= m + n`), `Nat0.Fast.addition.order.monotonicity` (`m <= n -> k + m <= k + n`), its `cancellation`, `Nat0.Fast.addition.order.strict.monotonicity` (`a <= c -> b < d -> a + b < c + d`) and `Nat0.Fast.addition.order.accumulation` (both `<=`);
 - **the successor:** `Nat0.Fast.order.succession` (`m < n -> m + 1 <= n`) and `Nat0.Fast.order.discreteness` (`n < 1 -> n = 0`);
 - **multiplication:** `Nat0.Fast.multiplication.left.order.strict.monotonicity` (by a positive factor) and `Nat0.Fast.multiplication.left.order.monotonicity`, which needs no premise on the factor;

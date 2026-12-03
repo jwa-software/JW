@@ -5,29 +5,40 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Order
 
-An order is a relation that says which of two values comes first. `Relation/Order.v` names four kinds of order as classes, read under `Order`, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Ordered.v` holds the class through which the data types get their orders:
+An order is a relation that says which of two values comes first. `Relation/Order.v` names five kinds of order as classes, read under `Order`, the preorder `Order.Pre` among them, each built from the properties of [Relations](relations.md), and `Types/Typeclass/Ordered.v` holds the class through which the data types get their orders:
 
 | Class | Holds | An example |
 |:---|:---|:---|
-| `Order.Partial R` | `Reflexive R`, `Antisymmetric R` and `Transitive R` | "divides" on `Nat0` |
+| `Order.Pre R` | `Reflexive R` and `Transitive R` | `Menge.Sorted.Included`, inclusion of sets held as trees |
+| `Order.Partial R` | `Order.Pre R` and `Antisymmetric R` | "divides" on `Nat0` |
 | `Order.Total R` | `Order.Partial R` and `Total R` | `<=` on `Nat0` |
 | `Order.Partial.Strict R` | `Irreflexive R` and `Transitive R` | `<` on `Nat0` |
 | `Order.Total.Strict R` | `Order.Partial.Strict R` and `Trichotomous R` | `<` on `Nat0` |
 | `Ordered compare lt` | a function `compare` that decides the strict order `lt` | the order of every number, character and string type |
 
-- **An order comes in two forms.** `<=` admits equal values and `<` does not. The first two classes describe the one form, the next two the other.
+- **An order comes in two forms.** `<=` admits equal values and `<` does not. The first three classes describe the one form, the next two the other.
 - **A name is the order and its adjectives.** `Order.Partial` is a partial order, and the strict form sits inside the other: `Order.Partial.Strict` is a strict partial order. Inside `Relation/Order.v` the property `Total` is written `Relation.Total.Total`, since `Total` there is `Order.Total`.
-- **None of the four adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
-- **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all four order classes.
+- **None of the five adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
+- **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all five order classes.
 
-`From JW Require Import Relation.Order` brings the four classes, `Relation.Closure` the four with the reflexive closure, and `Types.Typeclass.Ordered` the fifth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.Order` brings the five classes, `Relation.Closure` the five with the reflexive closure, and `Types.Typeclass.Ordered` the sixth. The examples on this page are in `Nat0`, under the key `%n0`.
+
+---
+
+## Order.Pre
+
+- **The problem.** Two values can each be below the other and still be two values. `Menge.Sorted.intersection s t` and `Menge.Sorted.intersection t s` hold the same elements, so each is included in the other, but they may be two trees. Inclusion is reflexive and transitive, and not antisymmetric.
+- **The class.** `Order.Pre R` holds `Reflexive R` and `Transitive R`, as its fields `Order.Pre.reflexivity` and `Order.Pre.transitivity`.
+- **Instances.** None of its own. Every `Order.Partial` holds one, and so does every lattice, whose order is a preorder: the inclusions `Menge.Sorted.Included`, `Bag.Sorted.Included` and `Menge.Predicate.Included` among them. See [Lattice](lattice.md).
+- **In a proof.** With an `Order.Pre R` in hand, `Reflexive.reflexivity` and `Transitive.transitivity` are found from it.
+- **What it does not say.** That two values each below the other are equal; that is `Order.Partial`. [Lattice](lattice.md) states such a pair as `Lattice.Equivalent`.
 
 ---
 
 ## Order.Partial
 
 - **The problem.** Some values are comparable and some are not. `2` divides `6`, and neither of `2` and `3` divides the other. A proof about such a relation still chains facts and still closes `x = y` from two bounds; it needs a name for exactly that much.
-- **The class.** `Order.Partial R` holds `Reflexive R`, `Antisymmetric R` and `Transitive R`.
+- **The class.** `Order.Partial R` holds `Order.Pre R` and `Antisymmetric R`, as its fields `Order.Partial.pre` and `Order.Partial.antisymmetry`, so `Reflexive R` and `Transitive R` come through the preorder.
 - **Instances.** `Nat0_divides_partial_order` for `Nat0.Divides`, and `Kleene3_information_partial_order` for the information order of [`Kleene3`](base.md), where `true` and `false` are not comparable. Every `Order.Total` holds one as well.
 - **In a proof.** `Reflexive.reflexivity n` proves `Nat0.Divides n n`, and `Antisymmetric.antisymmetry m n` takes the two divisibilities and proves `m = n`.
 - **What it does not say.** That two values compare. `Nat0.Divides` has no `Total` instance, so a proof by the two cases `x` divides `y` or `y` divides `x` is not available.
@@ -89,7 +100,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 
 ## Ordered
 
-- **The problem.** The four classes above are propositions: they state that two values compare, and compute nothing. A program has to decide: `Nat0.compare 3 5` answers `Comparison.Less`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
+- **The problem.** The five classes above are propositions: they state that two values compare, and compute nothing. A program has to decide: `Nat0.compare 3 5` answers `Comparison.Less`. The answer and the proposition must agree, or a proof about `<` says nothing about what the program does.
 - **The class.** `Ordered compare lt` joins a function `compare : A -> A -> Comparison`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater`, to a relation `lt`. It has three fields: `Ordered.transitivity` of `lt`; `Ordered.specification`, `(compare m n = Comparison.Less <-> lt m n) /\ (compare m n = Comparison.Equal <-> m = n)`; and `Ordered.antisymmetry`, `compare m n = Comparison.transpose (compare n m)`, the answer turned round when the arguments are.
 - **What follows from the three fields.** The `<=` of `lt` is its reflexive closure, `Closure.Reflexive lt m n`, which is `m = n \/ lt m n`. `Ordered.equal_to`, `Ordered.less_than_or_equal_to`, `Ordered.less_than`, `Ordered.greater_than_or_equal_to` and `Ordered.greater_than` answer a `Bool`, and `Ordered.min` and `Ordered.max` pick one of two values. **Every type with an instance names all seven as its own**: `Nat0.equal_to 5 5`, `Nat0.less_than_or_equal_to 3 5`, `Nat0.less_than 3 5`, `Nat0.greater_than_or_equal_to 5 3` and `Nat0.greater_than 5 3` are `true`, `Nat0.min 3 5` is `3`, and `Nat0.max 3 5` is `5`.
 - **The two tests that read from the right are the other two turned round.** `Ordered.order.strict.transposition` states `Ordered.greater_than compare m n = Ordered.less_than compare n m`, and `Ordered.order.transposition` states `Ordered.greater_than_or_equal_to compare m n = Ordered.less_than_or_equal_to compare n m`.
@@ -102,7 +113,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 | `Ordered.less_than compare m n` | `lt m n` (`Ordered.order.strict.reflection`) | `Closure.Reflexive lt n m` (`Ordered.order.strict.refutation`) |
 
 - **The strict test is the complement of the other.** `Ordered.order.strict.complement` states `Ordered.less_than compare m n = Bool.negate (Ordered.less_than_or_equal_to compare n m)`. In the laws, a bare `lt` is the order relation the instance decides, so the test is written `Ordered.less_than`.
-- **Instances.** One per ordered type: `Nat_ordered`, `Nat0.Nat0_ordered`, `Integer_ordered`, `Rational_ordered` and those of the binary numbers; `U8.U8_ordered` to `I64.I64_ordered`; `Ascii.Ascii_ordered`, `Ascii.String.Ascii_String_ordered`, `Utf8.Utf8_ordered` and `Utf8.String.Utf8_String_ordered`; `Kleene3.Kleene3_ordered`; `Month.Month_ordered`, `Weekday.Weekday_ordered`, `Date.Date_ordered` and `IsoWeekDate.IsoWeekDate_ordered`. From any of them the instances `Ordered.Ordered_strict_partial_order` and `Ordered.Ordered_strict_total_order` give the two strict classes of `<`, and `Closure_Reflexive_partial_order` and `Closure_Reflexive_total_order` the other two of `<=`, so every property of [Relations](relations.md) is found for that type's `<` and `<=`; and `Ordered_min_idempotent` and `Ordered_max_idempotent` make its `min` and `max` `Idempotent`. See [Algebra](algebra.md).
+- **Instances.** One per ordered type: `Nat_ordered`, `Nat0.Nat0_ordered`, `Integer_ordered`, `Rational_ordered` and those of the binary numbers; `U8.U8_ordered` to `I64.I64_ordered`; `Ascii.Ascii_ordered`, `Ascii.String.Ascii_String_ordered`, `Utf8.Utf8_ordered` and `Utf8.String.Utf8_String_ordered`; `Kleene3.Kleene3_ordered`; `Month.Month_ordered`, `Weekday.Weekday_ordered`, `Date.Date_ordered` and `IsoWeekDate.IsoWeekDate_ordered`. From any of them the instances `Ordered.Ordered_strict_partial_order` and `Ordered.Ordered_strict_total_order` give the two strict classes of `<`, and `Closure_Reflexive_partial_order` and `Closure_Reflexive_total_order` the other two of `<=`, so every property of [Relations](relations.md) is found for that type's `<` and `<=`; and `Ordered_min_idempotent` and `Ordered_max_idempotent` make its `min` and `max` `Idempotent`. See [Algebra](algebra.md). `Ordered_min_max_lattice` and `Ordered_min_max_distributive_lattice` make `min` and `max` the meet and the join of a distributive lattice under `<=`. See [Lattice](lattice.md).
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.comparison.strict.specification 3 5` states `Nat0.compare 3 5 = Comparison.Less <-> 3 < 5`, and the left side holds by computation. `Ordered.order.reflection` does the same for `less_than_or_equal_to` and `<=`, and `Ordered.comparison.equality.reflection` for `equal_to` and `=`. The laws of `min` and `max` are under `Ordered.minimum` and `Ordered.maximum`: `Ordered.maximum.universality` proves `max m n <= k` from `m <= k` and `n <= k`.
 - **Mixing `<` and `<=`.** The laws of `Closure.Reflexive`, in its section above, serve every instance, and `Types.Typeclass.Ordered` re-exports them: `Closure.Reflexive.left.absorption` gives `l < n` from `l <= m` and `m < n`, and `Closure.Reflexive.right.absorption` from `l < m` and `m <= n`; `Closure.Reflexive.inclusion` turns `m < n` into `m <= n`, and `Closure.Reflexive.negation` is `~ (m < n) <-> n <= m`. The two absorption laws infer their points from the premises.
 - **What it does not say.** Anything of an order that is not total. `Nat0.Divides` has no `Ordered` instance: no `compare` could answer for `2` and `3`. And a container gets no instance by itself: `List.compare cmp` compares two lists, and its laws, such as `List.comparison.specification`, take `Ordered cmp lt` as a premise.

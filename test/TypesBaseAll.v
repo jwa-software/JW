@@ -2,11 +2,48 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+(* [Relation.Lattice] names the class and its notation, which the umbrella does
+ * not export; the [Bool] instance under guard comes from the umbrella.
+ *)
+From JW Require Import Relation.Lattice.
 From JW Require Import Types.Base.All.
 
 Definition types_base_all_delivers_bool
   : Bool
   := true.
+
+Definition types_base_all_delivers_bool_lattice
+  : forall (a : Bool) (b : Bool), (Bool.and a b [= a /\ a [= Bool.or a b)%lattice
+  := fun (a : Bool) (b : Bool) .
+      conjoin (Lattice.meeting.left.intensivity a b), (Lattice.joining.left.extensivity a b).
+
+Definition types_base_all_delivers_bool_lattice_order
+  : (false [= true)%lattice /\ ~ (true [= false)%lattice
+  := conjoin
+      (fun (_ : false = true) . Identity.reflexivity true),
+      (fun (h : (true [= false)%lattice) .
+        Bool.distinctness.backward (h (Identity.reflexivity true))).
+
+Definition types_base_all_delivers_bool_and_or_bounded_lattice
+  : Lattice.Bounded Bool.LessThanOrEqualTo Bool.and Bool.or false true
+  := _.
+
+Definition types_base_all_delivers_bool_and_or_distributive_lattice
+  : Lattice.Distributive Bool.LessThanOrEqualTo Bool.and Bool.or
+  := _.
+
+Definition types_base_all_delivers_bool_lattice_meeting_right_annihilation
+  : forall (a : Bool), Lattice.Equivalent (Bool.and a false) false
+  := Lattice.Bounded.Below.meeting.right.annihilation.
+
+Definition types_base_all_delivers_bool_lattice_joining_right_annihilation
+  : forall (a : Bool), Lattice.Equivalent (Bool.or a true) true
+  := Lattice.Bounded.Above.joining.right.annihilation.
+
+Definition types_base_all_delivers_bool_lattice_distributivity
+  : forall (a : Bool) (b : Bool) (c : Bool),
+      Lattice.Equivalent (Bool.and a (Bool.or b c)) (Bool.or (Bool.and a b) (Bool.and a c))
+  := Lattice.Distributive.meeting.left.distributivity.over.joining.
 
 Definition types_base_all_delivers_bool_conjunction_idempotence
   : forall (b : Bool), Bool.and b b = b
@@ -91,6 +128,35 @@ Definition types_base_all_delivers_kleene3_truth_strict_transitivity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 < v2)%k3 -> (v2 < v3)%k3 -> (v1 < v3)%k3
   := @Kleene3.truth.strict.transitivity.
+
+Definition types_base_all_delivers_kleene3_truth_bottom
+  : forall (v : Kleene3), (Kleene3.false <= v)%k3
+  := Kleene3.truth.bottom.
+
+Definition types_base_all_delivers_kleene3_truth_top
+  : forall (v : Kleene3), (v <= Kleene3.true)%k3
+  := Kleene3.truth.top.
+
+Definition types_base_all_delivers_kleene3_min_max_bounded_lattice
+  : Lattice.Bounded Kleene3.TruthLessThanOrEqualTo Kleene3.min Kleene3.max
+      Kleene3.false Kleene3.true
+  := _.
+
+Definition types_base_all_delivers_kleene3_lattice_meeting_right_identity
+  : forall (v : Kleene3), Lattice.Equivalent (Kleene3.min v Kleene3.true) v
+  := Lattice.Bounded.Above.meeting.right.identity.
+
+Definition types_base_all_delivers_kleene3_lattice_joining_right_identity
+  : forall (v : Kleene3), Lattice.Equivalent (Kleene3.max v Kleene3.false) v
+  := Lattice.Bounded.Below.joining.right.identity.
+
+Definition types_base_all_delivers_kleene3_conjunction_minimum
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && v2)%k3 = Kleene3.min v1 v2
+  := Kleene3.conjunction.minimum.
+
+Definition types_base_all_delivers_kleene3_disjunction_maximum
+  : forall (v1 : Kleene3) (v2 : Kleene3), (v1 || v2)%k3 = Kleene3.max v1 v2
+  := Kleene3.disjunction.maximum.
 
 Definition types_base_all_delivers_kleene3_kleene_condition
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && ! v1 <= v2 || ! v2)%k3
