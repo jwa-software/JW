@@ -9,6 +9,8 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -102,6 +104,12 @@ Definition list := fun {A : Type} (q : Queue A) .
 End into. (* convert.into *)
 
 End convert. (* convert *)
+
+(* [a] is an element of [q], read on the list of its elements. *)
+(* Contains *)
+(* [forall {A : Type}, A -> Queue A -> Prop] *)
+Definition Contains := fun {A : Type} (a : A) (q : Queue A) .
+  List.Contains a (convert.into.list q).
 
 Module empty. (* empty *)
 
@@ -348,6 +356,12 @@ Definition list := fun {A : Type} (d : DE A) .
 End into. (* DE.convert.into *)
 
 End convert. (* DE.convert *)
+
+(* [a] is an element of [d], read on the list of its elements. *)
+(* DE.Contains *)
+(* [forall {A : Type}, A -> DE A -> Prop] *)
+Definition Contains := fun {A : Type} (a : A) (d : DE A) .
+  List.Contains a (convert.into.list d).
 
 Module empty. (* DE.empty *)
 
@@ -720,3 +734,21 @@ Abbreviation Priority := Priority.T.
 End Queue. (* Queue *)
 
 Abbreviation Queue := Queue.T.
+
+Instance Queue_sized
+  : forall {A : Type}, Sized (Queue A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality := fun (q : Queue A) . List.length (Queue.convert.into.list q) |}).
+
+Instance Queue_container
+  : forall {A : Type}, Container (Queue A) A :=
+  fun (A : Type) . ({| Container.Contains := @Queue.Contains A |}).
+
+Instance Queue_DE_sized
+  : forall {A : Type}, Sized (Queue.DE A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality := fun (d : Queue.DE A) . List.length (Queue.DE.convert.into.list d) |}).
+
+Instance Queue_DE_container
+  : forall {A : Type}, Container (Queue.DE A) A :=
+  fun (A : Type) . ({| Container.Contains := @Queue.DE.Contains A |}).

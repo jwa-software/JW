@@ -21,6 +21,8 @@ From JW Require Export Types.Former.Option.
 From JW Require Export Types.Former.Product.
 From JW Require Export Types.Number.Nat.
 From JW Require Export Types.Number.Nat0.
+From JW Require Export Types.Typeclass.Container.
+From JW Require Export Types.Typeclass.Sized.
 
 From JW Require Export Coding.Structure.Array.
 From JW Require Export Coding.Structure.Queue.

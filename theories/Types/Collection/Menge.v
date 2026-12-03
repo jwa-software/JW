@@ -13,6 +13,7 @@ From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
+From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -170,6 +171,12 @@ Definition included := fun {A : Type} {cmp : A -> A -> Comparison} (s : Sorted c
   fold (fun (b : Bool) (a : A) . Bool.and b (test.member a t)) true s.
 
 End test. (* Menge.Sorted.test *)
+
+(* [a] is an element of [s], which [test.member] decides. *)
+(* Menge.Sorted.Contains *)
+(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Sorted cmp -> Prop] *)
+Definition Contains := fun {A : Type} {cmp : A -> A -> Comparison} (a : A) (s : Sorted cmp) .
+  test.member a s = true.
 
 (* The elements that pass [p], gathered into a set of their own. *)
 (* Menge.Sorted.filter *)
@@ -1069,40 +1076,40 @@ Definition T := fun (A : Type) . A -> Prop.
 Abbreviation Predicate := T.
 
 (* [a] is in [s]. *)
-(* Menge.Predicate.Member *)
+(* Menge.Predicate.Contains *)
 (* [forall {A : Type}, A -> Predicate A -> Prop] *)
-Definition Member := fun {A : Type} (a : A) (s : Predicate A) . s a.
+Definition Contains := fun {A : Type} (a : A) (s : Predicate A) . s a.
 
 (* Every member of [s] is in [t]. *)
 (* Menge.Predicate.Included *)
 (* [forall {A : Type}, Predicate A -> Predicate A -> Prop] *)
 Definition Included := fun {A : Type} (s : Predicate A) (t : Predicate A) .
-  forall (a : A), Member a s -> Member a t.
+  forall (a : A), Contains a s -> Contains a t.
 
 (* The elements in [s] or in [t]. *)
 (* Menge.Predicate.union *)
 (* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
 Definition union
   : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Member a s \/ Member a t.
+  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s \/ Contains a t.
 
 (* The elements in both [s] and [t]. *)
 (* Menge.Predicate.intersection *)
 (* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
 Definition intersection
   : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
-  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Member a s /\ Member a t.
+  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Contains a s /\ Contains a t.
 
 Module union. (* Menge.Predicate.union *)
 
 (* Menge.Predicate.union.membership *)
 Theorem membership
   : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Member b (union s t) <-> Member b s \/ Member b t.
+      Contains b (union s t) <-> Contains b s \/ Contains b t.
 Proof.
   intros A b s t.
   simpl union in |- *.
-  ipso (Biconditional.reflexivity (Member &b &s \/ Member &b &t)).
+  ipso (Biconditional.reflexivity (Contains &b &s \/ Contains &b &t)).
 Qed.
 
 (* Menge.Predicate.union.supremum *)
@@ -1135,11 +1142,11 @@ Module intersection. (* Menge.Predicate.intersection *)
 (* Menge.Predicate.intersection.membership *)
 Theorem membership
   : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
-      Member b (intersection s t) <-> Member b s /\ Member b t.
+      Contains b (intersection s t) <-> Contains b s /\ Contains b t.
 Proof.
   intros A b s t.
   simpl intersection in |- *.
-  ipso (Biconditional.reflexivity (Member &b &s /\ Member &b &t)).
+  ipso (Biconditional.reflexivity (Contains &b &s /\ Contains &b &t)).
 Qed.
 
 (* Menge.Predicate.intersection.infimum *)
@@ -1199,6 +1206,20 @@ Abbreviation Predicate := Predicate.T.
 End Menge. (* Menge *)
 
 Existing Instance Menge.Sorted.Sorted_comparable.
+
+Instance Menge_Sorted_sized
+  : forall {A : Type} {cmp : A -> A -> Comparison}, Sized (Menge.Sorted cmp) :=
+  fun (A : Type) (cmp : A -> A -> Comparison) .
+    ({| Sized.cardinality := @Menge.Sorted.size A cmp |}).
+
+Instance Menge_Sorted_container
+  : forall {A : Type} {cmp : A -> A -> Comparison}, Container (Menge.Sorted cmp) A :=
+  fun (A : Type) (cmp : A -> A -> Comparison) .
+    ({| Container.Contains := @Menge.Sorted.Contains A cmp |}).
+
+Instance Menge_Predicate_container
+  : forall {A : Type}, Container (Menge.Predicate A) A :=
+  fun (A : Type) . ({| Container.Contains := @Menge.Predicate.Contains A |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
  * bound.
@@ -1262,30 +1283,30 @@ Existing Instance Menge.Sorted.Sorted_comparable.
       ; Lattice.Complete.infimum :=
           fun (S : Menge.Predicate A -> Prop) .
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Infimum S m)
-              (fun (a : A) . forall (s : Menge.Predicate A), S s -> Menge.Predicate.Member a s)
+              (fun (a : A) . forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
                 Biconditional.introduction
-                  (fun (h : forall (a : A), Menge.Predicate.Member a c
-                          -> forall (s : Menge.Predicate A), S s -> Menge.Predicate.Member a s)
-                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Member a c) .
+                  (fun (h : forall (a : A), Menge.Predicate.Contains a c
+                          -> forall (s : Menge.Predicate A), S s -> Menge.Predicate.Contains a s)
+                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a c) .
                     h a m s e)
                   (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included c s)
-                      (a : A) (m : Menge.Predicate.Member a c) (s : Menge.Predicate A) (e : S s) .
+                      (a : A) (m : Menge.Predicate.Contains a c) (s : Menge.Predicate A) (e : S s) .
                     h s e a m))
       ; Lattice.Complete.supremum :=
           fun (S : Menge.Predicate A -> Prop) .
             Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Supremum S m)
-              (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Member a s)
+              (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
               (fun (c : Menge.Predicate A) .
                 Biconditional.introduction
                   (fun (h : forall (a : A),
-                          (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Member a s)
-                          -> Menge.Predicate.Member a c)
-                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Member a s) .
+                          (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s)
+                          -> Menge.Predicate.Contains a c)
+                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Contains a s) .
                     h a (Exists.introduction s (conjoin e, m)))
                   (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
                       (a : A)
-                      (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Member a s) .
+                      (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Contains a s) .
                     match m with
                     | Exists.introduction s (Conjunction.introduction e n) => h s e a n
                     end)) |}).

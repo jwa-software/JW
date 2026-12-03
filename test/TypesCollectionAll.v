@@ -1195,6 +1195,31 @@ Definition types_collection_all_delivers_tree_avl_mapping_preservation_membershi
       -> Tree.Binary.Contains (f a) (Tree.Avl.convert.into.tree (Tree.Avl.map f t))
   := @Tree.Avl.mapping.preservation.membership.
 
+Definition types_collection_all_delivers_tree_avl_contains
+  : forall (A : Type) (a : A) (t : Tree.Avl A),
+      Tree.Avl.Contains a t = Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+  := fun (A : Type) (a : A) (t : Tree.Avl A) .
+      Identity.reflexivity (Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)).
+
+Definition types_collection_all_delivers_tree_avl_sized
+  : forall (A : Type) (t : Tree.Avl A),
+      Sized.cardinality t = Tree.Binary.size (Tree.Avl.convert.into.tree t)
+  := fun (A : Type) (t : Tree.Avl A) .
+      Identity.reflexivity (Tree.Binary.size (Tree.Avl.convert.into.tree t)).
+
+Definition types_collection_all_delivers_tree_avl_container
+  : forall (A : Type) (a : A) (t : Tree.Avl A), Container.Contains a t = Tree.Avl.Contains a t
+  := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (Tree.Avl.Contains a t).
+
+Theorem types_collection_all_delivers_tree_avl_membership_notation
+  : (Tree.Avl.insert Nat0.compare 2%n0 (Tree.Avl.insert Nat0.compare 1%n0 Tree.Avl.Leaf)
+      contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin _, (disjoin _, (disjoin (refl 2%n0), _)))).
+Qed.
+
 Definition types_collection_all_computes_tree_heap_min_pop
   : Option.map Product.first
       (Tree.Heap.Min.pop Nat0.less_than_or_equal_to
@@ -1265,6 +1290,32 @@ Definition types_collection_all_delivers_tree_heap_max_top_maximality
         Tree.Heap.Max.Ordered le h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . le b m = true) h
   := @Tree.Heap.Max.top.maximality.
+
+Definition types_collection_all_delivers_tree_heap_contains
+  : forall (A : Type) (a : A) (h : Tree.Heap A),
+      Tree.Heap.Contains a h = List.Contains a (Tree.Heap.convert.into.list h)
+  := fun (A : Type) (a : A) (h : Tree.Heap A) .
+      Identity.reflexivity (List.Contains a (Tree.Heap.convert.into.list h)).
+
+Definition types_collection_all_delivers_tree_heap_sized
+  : forall (A : Type) (h : Tree.Heap A),
+      Sized.cardinality h = List.length (Tree.Heap.convert.into.list h)
+  := fun (A : Type) (h : Tree.Heap A) .
+      Identity.reflexivity (List.length (Tree.Heap.convert.into.list h)).
+
+Definition types_collection_all_delivers_tree_heap_container
+  : forall (A : Type) (a : A) (h : Tree.Heap A), Container.Contains a h = Tree.Heap.Contains a h
+  := fun (A : Type) (a : A) (h : Tree.Heap A) . Identity.reflexivity (Tree.Heap.Contains a h).
+
+Theorem types_collection_all_delivers_tree_heap_membership_notation
+  : (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
+      (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0 Tree.Heap.Leaf)
+      contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin (refl 2%n0), _).
+Qed.
 
 Definition types_collection_all_delivers_menge_sorted
   : Menge.Sorted Nat0.compare
@@ -1567,15 +1618,38 @@ Definition types_collection_all_delivers_menge_sorted_lattice_distributivity
       (s : Menge.Sorted cmp) (t : Menge.Sorted cmp) (u : Menge.Sorted cmp) .
       Lattice.Distributive.meeting.left.distributivity.over.joining s t u.
 
+Definition types_collection_all_delivers_menge_sorted_contains
+  : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (s : Menge.Sorted cmp),
+      Menge.Sorted.Contains a s = (Menge.Sorted.test.member a s = true)
+  := fun (A : Type) (cmp : A -> A -> Comparison) (a : A) (s : Menge.Sorted cmp) .
+      Identity.reflexivity (Menge.Sorted.test.member a s = true).
+
+Definition types_collection_all_delivers_menge_sorted_sized
+  : forall (A : Type) (cmp : A -> A -> Comparison) (s : Menge.Sorted cmp),
+      Sized.cardinality s = Menge.Sorted.size s
+  := fun (A : Type) (cmp : A -> A -> Comparison) (s : Menge.Sorted cmp) .
+      Identity.reflexivity (Menge.Sorted.size s).
+
+Definition types_collection_all_delivers_menge_sorted_container
+  : forall (A : Type) (cmp : A -> A -> Comparison) (a : A) (s : Menge.Sorted cmp),
+      Container.Contains a s = Menge.Sorted.Contains a s
+  := fun (A : Type) (cmp : A -> A -> Comparison) (a : A) (s : Menge.Sorted cmp) .
+      Identity.reflexivity (Menge.Sorted.Contains a s).
+
+Definition types_collection_all_delivers_menge_sorted_membership_notation
+  : (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare))
+      contains_member 2%n0)%container
+  := Identity.reflexivity true.
+
 Definition types_collection_all_delivers_menge_predicate
   : forall (A : Type) (a : A) (s : A -> Prop),
-      Menge.Predicate.Member a s = s a
+      Menge.Predicate.Contains a s = s a
   := fun (A : Type) (a : A) (s : A -> Prop) . Identity.reflexivity (s a).
 
 Definition types_collection_all_delivers_menge_predicate_union_membership
   : forall (A : Type) (b : A) (s : Menge.Predicate A) (t : Menge.Predicate A),
-      Menge.Predicate.Member b (Menge.Predicate.union s t)
-      <-> Menge.Predicate.Member b s \/ Menge.Predicate.Member b t
+      Menge.Predicate.Contains b (Menge.Predicate.union s t)
+      <-> Menge.Predicate.Contains b s \/ Menge.Predicate.Contains b t
   := @Menge.Predicate.union.membership.
 
 Definition types_collection_all_delivers_menge_predicate_union_supremum
@@ -1586,8 +1660,8 @@ Definition types_collection_all_delivers_menge_predicate_union_supremum
 
 Definition types_collection_all_delivers_menge_predicate_intersection_membership
   : forall (A : Type) (b : A) (s : Menge.Predicate A) (t : Menge.Predicate A),
-      Menge.Predicate.Member b (Menge.Predicate.intersection s t)
-      <-> Menge.Predicate.Member b s /\ Menge.Predicate.Member b t
+      Menge.Predicate.Contains b (Menge.Predicate.intersection s t)
+      <-> Menge.Predicate.Contains b s /\ Menge.Predicate.Contains b t
   := @Menge.Predicate.intersection.membership.
 
 Definition types_collection_all_delivers_menge_predicate_intersection_infimum
@@ -1634,23 +1708,23 @@ Theorem types_collection_all_delivers_menge_predicate_knaster_tarski_minimum
         (fun (s : Menge.Predicate Nat0) .
           Menge.Predicate.union
             (fun (n : Nat0) . n = 0%n0)
-            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0))
+            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0))
         x
-      /\ (forall (n : Nat0), Menge.Predicate.Member n x).
+      /\ (forall (n : Nat0), Menge.Predicate.Contains n x).
 Proof.
   lemma monotone
     : Lattice.Monotone
         (fun (s : Menge.Predicate Nat0) .
           Menge.Predicate.union
             (fun (n : Nat0) . n = 0%n0)
-            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0)).
+            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0)).
   {
     simpl Lattice.Monotone in |- *.
     intros s t st.
     simpl Lattice.Below in &st |- *.
     simpl Menge.Predicate.Included in &st |- *.
     intros n h.
-    simpl Menge.Predicate.union, Menge.Predicate.Member in &h |- *.
+    simpl Menge.Predicate.union, Menge.Predicate.Contains in &h |- *.
     match &h with | z | successor end.
     - ipso (disjoin &z, _).
     - match &successor with | m both end.
@@ -1668,13 +1742,13 @@ Proof.
     simpl Menge.Predicate.Included in &into.
     lemma step
       : forall (n : Nat0),
-          n = 0%n0 \/ (forsome (m : Nat0), Menge.Predicate.Member m &x /\ n = (++ m)%n0)
-          -> Menge.Predicate.Member n &x.
+          n = 0%n0 \/ (forsome (m : Nat0), Menge.Predicate.Contains m &x /\ n = (++ m)%n0)
+          -> Menge.Predicate.Contains n &x.
     {
       intros n h.
       ipso (&into &n &h).
     }
-    lemma zero : Menge.Predicate.Member 0%n0 &x.
+    lemma zero : Menge.Predicate.Contains 0%n0 &x.
     {
       ipso (&step 0%n0 (disjoin (refl 0%n0), _)).
     }
@@ -1688,6 +1762,22 @@ Proof.
       * ipso
           (&step (Nat0.Positive (Nat.Successor &p'))
             (disjoin _, (Exists.introduction (Nat0.Positive &p') (conjoin &IH, (refl _))))).
+Qed.
+
+Definition types_collection_all_delivers_menge_predicate_container
+  : forall (A : Type) (a : A) (s : Menge.Predicate A),
+      Container.Contains a s = Menge.Predicate.Contains a s
+  := fun (A : Type) (a : A) (s : Menge.Predicate A) .
+      Identity.reflexivity (Menge.Predicate.Contains a s).
+
+Theorem types_collection_all_delivers_menge_predicate_membership_notation
+  : (Menge.Predicate.union (fun (n : Nat0) . n = 1%n0) (fun (n : Nat0) . n = 2%n0)
+      contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Menge_Predicate_container, Menge.Predicate.Contains in |- *.
+  simpl Menge.Predicate.union in |- *.
+  simpl Menge.Predicate.Contains in |- *.
+  ipso (disjoin _, (refl 2%n0)).
 Qed.
 
 Definition types_collection_all_computes_bag_sorted_count
@@ -1942,6 +2032,28 @@ Definition types_collection_all_delivers_bag_sorted_lattice_distributivity
   := fun (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
       (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (z : Bag.Sorted cmp) .
       Lattice.Distributive.joining.left.distributivity.over.meeting x y z.
+
+Definition types_collection_all_delivers_bag_sorted_sized
+  : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp),
+      Sized.cardinality x = Bag.Sorted.size x
+  := fun (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp) .
+      Identity.reflexivity (Bag.Sorted.size x).
+
+Definition types_collection_all_delivers_bag_sorted_container
+  : forall (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp),
+      Container.Contains a x = Bag.Sorted.Contains a x
+  := fun (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp) .
+      Identity.reflexivity (Bag.Sorted.Contains a x).
+
+Theorem types_collection_all_delivers_bag_sorted_membership_notation
+  : (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list
+      contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Bag_Sorted_container, Bag.Sorted.Contains in |- *.
+  intro e.
+  let proof f : 1%n0 = 0%n0 := &e.
+  ex &f quodlibet.
+Qed.
 
 Definition types_collection_all_delivers_map_sorted
   : Map.Sorted Nat0.compare Bool
@@ -2255,6 +2367,29 @@ Definition types_collection_all_computes_map_sorted_map
                 (Map.Sorted.insert 2%n0 true (Map.Sorted.empty Nat0.compare))))))
       = (false :: true :: false :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_map_sorted_contains
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : Map.Sorted cmp V),
+      Map.Sorted.Contains k m = (Map.Sorted.test.member k m = true)
+  := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : Map.Sorted cmp V) .
+      Identity.reflexivity (Map.Sorted.test.member k m = true).
+
+Definition types_collection_all_delivers_map_sorted_sized
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : Map.Sorted cmp V),
+      Sized.cardinality m = Map.Sorted.size m
+  := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) (m : Map.Sorted cmp V) .
+      Identity.reflexivity (Map.Sorted.size m).
+
+Definition types_collection_all_delivers_map_sorted_container
+  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : Map.Sorted cmp V),
+      Container.Contains k m = Map.Sorted.Contains k m
+  := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) (k : K) (m : Map.Sorted cmp V) .
+      Identity.reflexivity (Map.Sorted.Contains k m).
+
+Definition types_collection_all_delivers_map_sorted_membership_notation
+  : (Map.Sorted.insert 2%n0 0%n0 (Map.Sorted.insert 1%n0 5%n0 (Map.Sorted.empty Nat0.compare))
+      contains_member 2%n0)%container
+  := Identity.reflexivity true.
 
 Definition types_collection_all_delivers_tree_avl_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (t : Tree.Avl A),

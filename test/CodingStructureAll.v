@@ -85,6 +85,28 @@ Definition coding_structure_all_delivers_queue_popping_conversion
       = List.pop (Queue.convert.into.list q)
   := @Queue.popping.conversion.
 
+Definition coding_structure_all_delivers_queue_contains
+  : forall (A : Type) (a : A) (q : Queue A),
+      Queue.Contains a q = List.Contains a (Queue.convert.into.list q)
+  := fun (A : Type) (a : A) (q : Queue A) .
+      Identity.reflexivity (List.Contains a (Queue.convert.into.list q)).
+
+Definition coding_structure_all_delivers_queue_sized
+  : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (Queue.convert.into.list q)
+  := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (Queue.convert.into.list q)).
+
+Definition coding_structure_all_delivers_queue_container
+  : forall (A : Type) (a : A) (q : Queue A), Container.Contains a q = Queue.Contains a q
+  := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (Queue.Contains a q).
+
+Theorem coding_structure_all_delivers_queue_membership_notation
+  : (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty) contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Queue_container, Queue.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl 2%n0), _)).
+Qed.
+
 Definition coding_structure_all_computes_queue_de_convert_into_list
   : Queue.DE.convert.into.list
       (Queue.DE.push.rear 3%n0 (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty)))
@@ -117,6 +139,31 @@ Definition coding_structure_all_delivers_queue_de_retrieval_rear_conversion
   : forall (A : Type) (d : Queue.DE A),
       Queue.DE.top.rear d = List.last (Queue.DE.convert.into.list d)
   := @Queue.DE.retrieval.rear.conversion.
+
+Definition coding_structure_all_delivers_queue_de_contains
+  : forall (A : Type) (a : A) (d : Queue.DE A),
+      Queue.DE.Contains a d = List.Contains a (Queue.DE.convert.into.list d)
+  := fun (A : Type) (a : A) (d : Queue.DE A) .
+      Identity.reflexivity (List.Contains a (Queue.DE.convert.into.list d)).
+
+Definition coding_structure_all_delivers_queue_de_sized
+  : forall (A : Type) (d : Queue.DE A),
+      Sized.cardinality d = List.length (Queue.DE.convert.into.list d)
+  := fun (A : Type) (d : Queue.DE A) .
+      Identity.reflexivity (List.length (Queue.DE.convert.into.list d)).
+
+Definition coding_structure_all_delivers_queue_de_container
+  : forall (A : Type) (a : A) (d : Queue.DE A), Container.Contains a d = Queue.DE.Contains a d
+  := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (Queue.DE.Contains a d).
+
+Theorem coding_structure_all_delivers_queue_de_membership_notation
+  : (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)
+      contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl 2%n0), _)).
+Qed.
 
 Definition coding_structure_all_delivers_queue_priority_is_the_heap
   : forall (A : Type), Queue.Priority A = Tree.Heap A

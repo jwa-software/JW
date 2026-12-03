@@ -22,6 +22,7 @@ From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
+From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -785,6 +786,13 @@ Definition member := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k :
 
 End test. (* Map.Sorted.test *)
 
+(* [k] is a key of [m], which [test.member] decides. *)
+(* Map.Sorted.Contains *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> Sorted cmp V -> Prop] *)
+Definition Contains := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
+                        (m : Sorted cmp V) .
+  test.member k m = true.
+
 (* The number of keys. *)
 (* Map.Sorted.size *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sorted cmp V -> Nat0] *)
@@ -860,12 +868,6 @@ Definition equal_to := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type}
                     (m1 : Sorted cmp V) (m2 : Sorted cmp V) .
   Tree.Avl.equal_to tester (convert.into.avl m1) (convert.into.avl m2).
 
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   Sorted cmp V -> Sorted cmp V -> Bool]
- *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type},
- *   Sorted cmp V -> Sorted cmp V -> Bool]
- *)
 (* The keys of every map are ordered, read off its proof. *)
 (* Map.Sorted.order *)
 Theorem order
@@ -3903,6 +3905,17 @@ Abbreviation Sorted := Sorted.T.
 End Map. (* Map *)
 
 Existing Instance Map.Sorted.Sorted_comparable.
+
+Instance Map_Sorted_sized
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Sized (Map.Sorted cmp V) :=
+  fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) .
+    ({| Sized.cardinality := @Map.Sorted.size K cmp V |}).
+
+(* A map contains its keys. *)
+Instance Map_Sorted_container
+  : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, Container (Map.Sorted cmp V) K :=
+  fun (K : Type) (cmp : K -> K -> Comparison) (V : Type) .
+    ({| Container.Contains := @Map.Sorted.Contains K cmp V |}).
 
 Instance Map_Sorted_Annotated_Coincident_equivalence
   : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A),

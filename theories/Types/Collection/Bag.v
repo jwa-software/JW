@@ -15,7 +15,9 @@ From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
+From JW Require Import Types.Typeclass.Sized.
 
 (* A bag, or multiset, holds each element some number of times. *)
 Module Bag. (* Bag *)
@@ -959,6 +961,22 @@ End Sorted. (* Bag.Sorted *)
 Abbreviation Sorted := Sorted.T.
 
 End Bag. (* Bag *)
+
+(* Instance search does not unfold a bag into the map it is, so that a bag finds the instances
+ * of a bag and a map of counts those of a map.
+ *)
+#[export] Typeclasses Opaque Bag.Sorted.T.
+
+(* The count is [Bag.Sorted.size], every element counted as often as it occurs. *)
+Instance Bag_Sorted_sized
+  : forall {K : Type} {cmp : K -> K -> Comparison}, Sized (Bag.Sorted cmp) :=
+  fun (K : Type) (cmp : K -> K -> Comparison) .
+    ({| Sized.cardinality := @Bag.Sorted.size K cmp |}).
+
+Instance Bag_Sorted_container
+  : forall {K : Type} {cmp : K -> K -> Comparison}, Container (Bag.Sorted cmp) K :=
+  fun (K : Type) (cmp : K -> K -> Comparison) .
+    ({| Container.Contains := @Bag.Sorted.Contains K cmp |}).
 
 (* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.

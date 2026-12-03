@@ -188,8 +188,8 @@ Fixpoint Contains {A : Type} (a : A) (l : List A) : Prop :=
  * instance stands here rather than with the others.
  *)
 Instance List_container
-  : Container List :=
-  {| Container.Contains := @Contains |}.
+  : forall {A : Type}, Container (List A) A :=
+  fun (A : Type) . ({| Container.Contains := @Contains A |}).
 
 Local Open Scope jw_container_scope.
 
@@ -4935,8 +4935,8 @@ Fixpoint Contains {A : Type} (a : A) (x : Plus A) : Prop :=
 
 (* As for [List], the laws below read membership through [Container]. *)
 Instance List_Plus_container
-  : Container Plus :=
-  {| Container.Contains := @Contains |}.
+  : forall {A : Type}, Container (Plus A) A :=
+  fun (A : Type) . ({| Container.Contains := @Contains A |}).
 
 Local Open Scope jw_container_scope.
 
@@ -6107,8 +6107,8 @@ Instance List_monad
    ; Monad.associativity := @List.binding.associativity |}.
 
 Instance List_sized
-  : Sized List :=
-  {| Sized.cardinality := @List.length |}.
+  : forall {A : Type}, Sized (List A) :=
+  fun (A : Type) . ({| Sized.cardinality := @List.length A |}).
 
 Instance List_Fixed_functor
   : forall {n : Nat0}, Functor (List.Fixed n) :=
@@ -6119,15 +6119,15 @@ Instance List_Fixed_functor
 
 (* The count is the length the type fixes. *)
 Instance List_Fixed_sized
-  : forall {n : Nat0}, Sized (List.Fixed n) :=
-  fun (n : Nat0) .
-    ({| Sized.cardinality := fun (A : Type) (_ : List.Fixed n A) . n |}).
+  : forall {n : Nat0} {A : Type}, Sized (List.Fixed n A) :=
+  fun (n : Nat0) (A : Type) .
+    ({| Sized.cardinality := fun (_ : List.Fixed n A) . n |}).
 
 Instance List_Fixed_container
-  : forall {n : Nat0}, Container (List.Fixed n) :=
-  fun (n : Nat0) .
+  : forall {n : Nat0} {A : Type}, Container (List.Fixed n A) A :=
+  fun (n : Nat0) (A : Type) .
     ({| Container.Contains :=
-          fun (A : Type) (a : A) (x : List.Fixed n A) .
+          fun (a : A) (x : List.Fixed n A) .
             List.Contains a (List.Fixed.convert.into.list x) |}).
 
 (* Only a semigroup, where [List] is a monoid: the identity would be an empty
@@ -6149,7 +6149,8 @@ Instance List_Plus_functor
  * never is one.
  *)
 Instance List_Plus_sized
-  : Sized List.Plus :=
-  {| Sized.cardinality :=
-      fun (A : Type) (x : List.Plus A) .
-        List.Plus.length x |}.
+  : forall {A : Type}, Sized (List.Plus A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality :=
+          fun (x : List.Plus A) .
+            List.Plus.length x |}).

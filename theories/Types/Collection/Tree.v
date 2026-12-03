@@ -1857,6 +1857,12 @@ End into. (* Tree.Avl.convert.into *)
 
 End convert. (* Tree.Avl.convert *)
 
+(* [a] is an element of [t], read on the tree without its heights. *)
+(* Tree.Avl.Contains *)
+(* [forall {A : Type}, A -> Avl A -> Prop] *)
+Definition Contains := fun {A : Type} (a : A) (t : Avl A) .
+  Tree.Binary.Contains a (convert.into.tree t).
+
 (* Every stored height is right: at each node, one above the higher of the
  * heights its two subtrees store. A tree built by hand may store any number,
  * so this is a proposition about a tree, not a property of the type; with
@@ -6099,6 +6105,12 @@ End into. (* Tree.Heap.convert.into *)
 
 End convert. (* Tree.Heap.convert *)
 
+(* [a] is an element of [h], read on the list of its elements. *)
+(* Tree.Heap.Contains *)
+(* [forall {A : Type}, A -> Heap A -> Prop] *)
+Definition Contains := fun {A : Type} (a : A) (h : Heap A) .
+  List.Contains a (convert.into.list h).
+
 (* Tree.Heap.All *)
 (* [forall {A : Type}, (A -> Prop) -> Heap A -> Prop] *)
 Fixpoint All {A : Type} (P : A -> Prop) (h : Heap A) : Prop :=
@@ -7023,9 +7035,29 @@ Instance Tree_Binary_functor
    ; Functor.composition := Tree.Binary.mapping.composition |}.
 
 Instance Tree_Binary_sized
-  : Sized Tree.Binary :=
-  {| Sized.cardinality := @Tree.Binary.size |}.
+  : forall {A : Type}, Sized (Tree.Binary A) :=
+  fun (A : Type) . ({| Sized.cardinality := @Tree.Binary.size A |}).
 
 Instance Tree_Binary_container
-  : Container Tree.Binary :=
-  {| Container.Contains := @Tree.Binary.Contains |}.
+  : forall {A : Type}, Container (Tree.Binary A) A :=
+  fun (A : Type) . ({| Container.Contains := @Tree.Binary.Contains A |}).
+
+Instance Tree_Avl_sized
+  : forall {A : Type}, Sized (Tree.Avl A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality :=
+          fun (t : Tree.Avl A) . Tree.Binary.size (Tree.Avl.convert.into.tree t) |}).
+
+Instance Tree_Avl_container
+  : forall {A : Type}, Container (Tree.Avl A) A :=
+  fun (A : Type) . ({| Container.Contains := @Tree.Avl.Contains A |}).
+
+Instance Tree_Heap_sized
+  : forall {A : Type}, Sized (Tree.Heap A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality :=
+          fun (h : Tree.Heap A) . List.length (Tree.Heap.convert.into.list h) |}).
+
+Instance Tree_Heap_container
+  : forall {A : Type}, Container (Tree.Heap A) A :=
+  fun (A : Type) . ({| Container.Contains := @Tree.Heap.Contains A |}).
