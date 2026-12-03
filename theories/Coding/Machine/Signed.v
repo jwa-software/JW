@@ -1162,8 +1162,8 @@ Qed.
  * one end by less than the modulus and [wrapping.upper] or [wrapping.lower]
  * brings it back.
  *)
-(* Laws.overflow.addition.wrap *)
-Theorem wrap
+(* Laws.overflow.addition.wrapping *)
+Theorem wrapping
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add.with'.overflow x y))%prod = 1%bit
       -> W.convert.into.bin.signed (x + y) = (W.convert.into.bin.signed x + W.convert.into.bin.signed y - Bin.Signed.Positive W.modulus)%b_signed

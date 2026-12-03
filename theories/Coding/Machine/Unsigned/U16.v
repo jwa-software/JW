@@ -288,13 +288,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module word. (* convert.into.word *)
+
 (* The bits of [x] as a [Word.W16], the same two bytes. *)
-(* convert.into.w16 *)
+(* convert.into.word.w16 *)
 (* [U16 -> Word.W16] *)
 Definition w16 := fun (x : U16) .
   match x with
   | U16.introduction b1 b0 => Word.W16.introduction b1 b0
   end.
+
+End word. (* convert.into.word *)
 
 Module nat0. (* convert.into.nat0 *)
 
@@ -344,11 +348,15 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module word. (* convert.from.word *)
+
 (* The bits of [w] read as a number. *)
-(* convert.from.w16 *)
+(* convert.from.word.w16 *)
 (* [Word.W16 -> U16] *)
 Definition w16 := fun (w : Word.W16) .
-  U16.introduction (Word.W16.byte.high w) (Word.W16.byte.low w).
+  U16.introduction (Word.W16.byte.one w) (Word.W16.byte.zero w).
+
+End word. (* convert.from.word *)
 
 Module nat. (* convert.from.nat *)
 
@@ -1283,29 +1291,33 @@ End signed. (* conversion.bin.signed *)
 
 End bin. (* conversion.bin *)
 
-Module w16. (* conversion.w16 *)
+Module word. (* conversion.word *)
 
-(* conversion.w16.retraction *)
-Theorem retraction : forall (w : Word.W16), convert.into.w16 (convert.from.w16 w) = w.
+Module w16. (* conversion.word.w16 *)
+
+(* conversion.word.w16.retraction *)
+Theorem retraction : forall (w : Word.W16), convert.into.word.w16 (convert.from.word.w16 w) = w.
 Proof.
   intros w.
   match &w with | introduction b1 b0 end.
-  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl convert.from.word.w16, convert.into.word.w16 in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.w16.section *)
-Theorem section : forall (x : U16), convert.from.w16 (convert.into.w16 x) = x.
+(* conversion.word.w16.section *)
+Theorem section : forall (x : U16), convert.from.word.w16 (convert.into.word.w16 x) = x.
 Proof.
   intros x.
   match &x with | introduction b1 b0 end.
-  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl convert.from.word.w16, convert.into.word.w16 in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-End w16. (* conversion.w16 *)
+End w16. (* conversion.word.w16 *)
+
+End word. (* conversion.word *)
 
 End conversion. (* conversion *)
 

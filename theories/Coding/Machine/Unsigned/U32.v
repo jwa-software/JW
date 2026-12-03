@@ -363,13 +363,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module word. (* convert.into.word *)
+
 (* The bits of [x] as a [Word.W32], the same four bytes. *)
-(* convert.into.w32 *)
+(* convert.into.word.w32 *)
 (* [U32 -> Word.W32] *)
 Definition w32 := fun (x : U32) .
   match x with
   | U32.introduction b3 b2 b1 b0 => Word.W32.introduction b3 b2 b1 b0
   end.
+
+End word. (* convert.into.word *)
 
 Module nat0. (* convert.into.nat0 *)
 
@@ -427,13 +431,17 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module word. (* convert.from.word *)
+
 (* The bits of [w] read as a number. *)
-(* convert.from.w32 *)
+(* convert.from.word.w32 *)
 (* [Word.W32 -> U32] *)
 Definition w32 := fun (w : Word.W32) .
   match w with
   | Word.W32.introduction b3 b2 b1 b0 => U32.introduction b3 b2 b1 b0
   end.
+
+End word. (* convert.from.word *)
 
 Module nat. (* convert.from.nat *)
 
@@ -1502,27 +1510,31 @@ End signed. (* conversion.bin.signed *)
 
 End bin. (* conversion.bin *)
 
-Module w32. (* conversion.w32 *)
+Module word. (* conversion.word *)
 
-(* conversion.w32.retraction *)
-Theorem retraction : forall (w : Word.W32), convert.into.w32 (convert.from.w32 w) = w.
+Module w32. (* conversion.word.w32 *)
+
+(* conversion.word.w32.retraction *)
+Theorem retraction : forall (w : Word.W32), convert.into.word.w32 (convert.from.word.w32 w) = w.
 Proof.
   intros w.
   match &w with | introduction b3 b2 b1 b0 end.
-  simpl convert.from.w32, convert.into.w32 in |- *.
+  simpl convert.from.word.w32, convert.into.word.w32 in |- *.
   quod idem est.
 Qed.
 
-(* conversion.w32.section *)
-Theorem section : forall (x : U32), convert.from.w32 (convert.into.w32 x) = x.
+(* conversion.word.w32.section *)
+Theorem section : forall (x : U32), convert.from.word.w32 (convert.into.word.w32 x) = x.
 Proof.
   intros x.
   match &x with | introduction b3 b2 b1 b0 end.
-  simpl convert.from.w32, convert.into.w32 in |- *.
+  simpl convert.from.word.w32, convert.into.word.w32 in |- *.
   quod idem est.
 Qed.
 
-End w32. (* conversion.w32 *)
+End w32. (* conversion.word.w32 *)
+
+End word. (* conversion.word *)
 
 End conversion. (* conversion *)
 

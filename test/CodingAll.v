@@ -891,7 +891,7 @@ Definition coding_all_computes_json_read_string_of_escapes
 Definition coding_all_computes_json_read_string_of_a_surrogate_pair
   : Result.convert.into.option (Json.read.string (Utf8.String.convert.into.list ("""\uD83D" ++ "\uDE00""")%utf8))
     = Option.map (fun (c : Utf8) . (Utf8.String.convert.from.list (c :: [])%list, []%list)%prod)
-        (Utf8.convert.from.code (U32.convert.from.nat0.fast 11111011000000000%nat0_fast))
+        (Utf8.convert.from.u32 (U32.convert.from.nat0.fast 11111011000000000%nat0_fast))
   := Identity.reflexivity _.
 
 Definition coding_all_computes_json_read_string_of_a_lone_surrogate

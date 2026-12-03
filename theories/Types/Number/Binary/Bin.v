@@ -2158,7 +2158,7 @@ Add Printing Coercion Bin.Signed.convert.from.nat0.fast.
  *)
 Instance Bin_Signed_magnitude_well_founded
   : WF (Induced (<)%nat0_fast Bin.Signed.abs) :=
-  WF.induced (<)%nat0_fast Bin.Signed.abs
+  WF.induced.preservation (<)%nat0_fast Bin.Signed.abs
     Nat0_Fast_less_than_well_founded.
 
 Instance Bin_Signed_ordered

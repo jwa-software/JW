@@ -350,12 +350,12 @@ Definition types_number_all_delivers_well_founded_magnitude
       Accessible (Induced Nat0.LessThan Integer.abs) x
   := fun (x : Integer) . WF.accessibility x.
 
-Definition types_number_all_delivers_divide_nat_safe
+Definition types_number_all_delivers_divide_nat_exact
   : forall (d : Nat) (g : Nat)
       (h : Nat0.Divides (Nat0.Positive g) (Nat0.Positive d)),
-      Nat0.Positive (Nat0.divide.nat.safe d g h)
+      Nat0.Positive (Nat0.divide.nat.exact d g h)
       = Nat0.divide (Nat0.Positive d) g
-  := Nat0.divide.nat.safe.specification.
+  := Nat0.divide.nat.exact.specification.
 
 Definition types_number_all_delivers_gcd_nat_left_divisibility
   : forall (a : Nat0) (q : Nat),
@@ -416,7 +416,7 @@ Definition types_number_all_delivers_gcd_nat_left_distributivity_multiplication
           (Nat0.mul (Nat0.Positive k) a) (Nat.mul k q)
   := Nat0.gcd.nat.left.distributivity.multiplication.
 
-Definition types_number_all_delivers_divide_nat_safe_congruence
+Definition types_number_all_delivers_divide_nat_exact_congruence
   : forall (d1 : Nat) (g1 : Nat)
       (h1 : Nat0.Divides
               (Nat0.Positive g1) (Nat0.Positive d1))
@@ -425,9 +425,9 @@ Definition types_number_all_delivers_divide_nat_safe_congruence
               (Nat0.Positive g2) (Nat0.Positive d2)),
       Nat0.divide (Nat0.Positive d1) g1
       = Nat0.divide (Nat0.Positive d2) g2
-      -> Nat0.divide.nat.safe d1 g1 h1
-        = Nat0.divide.nat.safe d2 g2 h2
-  := Nat0.divide.nat.safe.congruence.
+      -> Nat0.divide.nat.exact d1 g1 h1
+        = Nat0.divide.nat.exact d2 g2 h2
+  := Nat0.divide.nat.exact.congruence.
 
 Definition types_number_all_delivers_division_exactness
   : forall (n : Nat0) (d : Nat),
@@ -439,7 +439,7 @@ Definition types_number_all_delivers_gcd_nat_exhaustiveness
   : forall (a : Nat0) (q : Nat),
       Nat0.gcd.nat
         (Nat0.divide a (Nat0.gcd.nat a q))
-        (Nat0.divide.nat.safe q (Nat0.gcd.nat a q)
+        (Nat0.divide.nat.exact q (Nat0.gcd.nat a q)
           (Nat0.gcd.nat.right.divisibility a q))
       = Nat.One
   := Nat0.gcd.nat.exhaustiveness.
@@ -479,7 +479,7 @@ Definition types_number_all_delivers_integer_division_exhaustiveness
       Nat0.gcd.nat
         (Integer.abs
           (Integer.divide x (Nat0.gcd.nat (Integer.abs x) d)))
-        (Nat0.divide.nat.safe d
+        (Nat0.divide.nat.exact d
           (Nat0.gcd.nat (Integer.abs x) d)
           (Nat0.gcd.nat.right.divisibility (Integer.abs x) d))
       = Nat.One
@@ -1032,12 +1032,12 @@ Definition types_number_all_delivers_nat0_fast_shifting_retraction
       Nat0.Fast.shift.right (Nat0.Fast.shift.left n k) k = n
   := Nat0.Fast.shifting.retraction.
 
-Definition types_number_all_delivers_nat0_fast_left_shift
+Definition types_number_all_delivers_nat0_fast_conversion_left_shifting
   : forall (n : Nat0.Fast) (k : Nat0),
       Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
       = (Nat0.Fast.convert.into.nat0 n
         * Nat0.Positive (Nat.Successor Nat.One) ^ k)%n0
-  := Nat0.Fast.conversion.left.shift.
+  := Nat0.Fast.conversion.left.shifting.
 
 Definition types_number_all_delivers_nat0_fast_conjunction_computes
   : ((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast

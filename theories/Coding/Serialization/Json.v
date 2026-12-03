@@ -733,7 +733,7 @@ Fixpoint characters (l : List Utf8)
   let prepend := fun (c : Utf8) (l' : List Utf8) .
     Result.map (Product.map.first (fun (s : List Utf8) . c :: s)) (characters l') in
   let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
-    match Utf8.convert.from.code (U32.convert.from.nat0.fast u) with
+    match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
     | Some c => prepend c l'
     | None   => Result.Error (Error.LoneSurrogate, l)%prod
     end in
@@ -2200,60 +2200,10 @@ Qed.
 
 End fraction. (* reading.fraction *)
 
-Module number. (* reading.number *)
-
-(* reading.number.unsigned *)
-Lemma unsigned
-  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
-      read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
-      read.fraction r = Result.Ok (None, r)%prod ->
-      read.exponent r = Result.Ok (x, l)%prod ->
-      read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.Ok ((Nat0.Fast.Positive p, x), l)%prod.
-Proof.
-  intros p r x l hd hf he.
-  let proof hi := reading.integer.inversion &p &r &hd.
-  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &p).
-  simpl in &value.
-  simpl read.number.unsigned in |- *.
-  leibniz &hi in |- *.
-  simpl in |- *.
-  leibniz &hf in |- *.
-  simpl in |- *.
-  leibniz &he in |- *.
-  simpl in |- *.
-  leibniz &value in |- *.
-  quod idem est.
-Qed.
-
-(* A text that opens with a digit is read with no sign. *)
-(* reading.number.positivity *)
-Lemma positivity
-  : forall (p : Nat.Fast) (r : List Utf8),
-      read.number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
-      = Result.map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
-          (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
-Proof.
-  intros p r.
-  let proof positive := Nat.Fast.dec.leading.positivity &p.
-  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-  - ex &positive quodlibet.
-  - ex &positive quodlibet.
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-  - ipso (Identity.reflexivity _).
-Qed.
-
-Module exponent. (* reading.number.exponent *)
+Module exponent. (* reading.exponent *)
 
 (* An exponent [e] and the digits of a [Nat.Fast] is read as that [Nat.Fast]. *)
-(* reading.number.exponent.positive *)
+(* reading.exponent.positive *)
 Lemma positive
   : forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2308,7 +2258,7 @@ Proof.
 Qed.
 
 (* An exponent [e-] and the digits of a [Nat.Fast] is read as its negation. *)
-(* reading.number.exponent.negative *)
+(* reading.exponent.negative *)
 Lemma negative
   : forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2351,7 +2301,7 @@ Proof.
   - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
 Qed.
 
-(* reading.number.exponent.consumption *)
+(* reading.exponent.consumption *)
 Lemma consumption
   : forall (l : List Utf8) (x : Bin.Signed) (r : List Utf8),
       read.exponent l = Result.Ok (x, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2408,7 +2358,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* reading.number.exponent.inexhaustibility *)
+(* reading.exponent.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.exponent l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2430,7 +2380,57 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-End exponent. (* reading.number.exponent *)
+End exponent. (* reading.exponent *)
+
+Module number. (* reading.number *)
+
+(* reading.number.unsigned *)
+Lemma unsigned
+  : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
+      read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
+      read.fraction r = Result.Ok (None, r)%prod ->
+      read.exponent r = Result.Ok (x, l)%prod ->
+      read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
+      = Result.Ok ((Nat0.Fast.Positive p, x), l)%prod.
+Proof.
+  intros p r x l hd hf he.
+  let proof hi := reading.integer.inversion &p &r &hd.
+  let proof value := Nat0.Fast.dec.section (Nat0.Fast.Positive &p).
+  simpl in &value.
+  simpl read.number.unsigned in |- *.
+  leibniz &hi in |- *.
+  simpl in |- *.
+  leibniz &hf in |- *.
+  simpl in |- *.
+  leibniz &he in |- *.
+  simpl in |- *.
+  leibniz &value in |- *.
+  quod idem est.
+Qed.
+
+(* A text that opens with a digit is read with no sign. *)
+(* reading.number.positivity *)
+Lemma positivity
+  : forall (p : Nat.Fast) (r : List Utf8),
+      read.number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
+      = Result.map (Product.map.first (Product.map.first Bin.Signed.convert.from.nat0.fast))
+          (read.number.unsigned (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)).
+Proof.
+  intros p r.
+  let proof positive := Nat.Fast.dec.leading.positivity &p.
+  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex &positive quodlibet.
+  - ex &positive quodlibet.
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+Qed.
 
 (* A [0] is read as the magnitude 0. *)
 (* reading.number.zero *)
@@ -2555,7 +2555,7 @@ Proof.
               Utf8.String.convert.into.list ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
                 ++ &l)%prod
       := Identity.reflexivity _.
-    let proof heq := reading.number.exponent.negative &q &l &hd.
+    let proof heq := reading.exponent.negative &q &l &hd.
     match &m with | p | | p end.
     + lemma text
         : Utf8.String.convert.into.list
@@ -2639,7 +2639,7 @@ Proof.
             (None,
               Utf8.String.convert.into.list ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 ++ &l)%prod
       := Identity.reflexivity _.
-    let proof heq := reading.number.exponent.positive &q &l &hd.
+    let proof heq := reading.exponent.positive &q &l &hd.
     match &m with | p | | p end.
     + lemma text
         : Utf8.String.convert.into.list
@@ -2713,7 +2713,7 @@ Proof.
             (reading.integer.consumption &l &i &l1 &E1)
             (List.concatenation.suffix.transitivity &l1 &l2 &l3
               (reading.fraction.consumption &l1 &f &l2 &E2)
-              (reading.number.exponent.consumption &l2 &x &l3 &E3))).
+              (reading.exponent.consumption &l2 &x &l3 &E3))).
       * ex &e quodlibet.
     + ex &e quodlibet.
   - ex &e quodlibet.
@@ -2736,7 +2736,7 @@ Proof.
         -- ex &e quodlibet.
         -- ex &e quodlibet.
       * leibniz (Result.error.injectivity &e) in &E3.
-        ipso (reading.number.exponent.inexhaustibility &l2 &r &E3).
+        ipso (reading.exponent.inexhaustibility &l2 &r &E3).
     + leibniz (Result.error.injectivity &e) in &E2.
       ipso (reading.fraction.inexhaustibility &l1 &r &E2).
   - leibniz (Result.error.injectivity &e) in &E1.
@@ -5292,7 +5292,7 @@ Definition step := fun (k : Key)
 Definition value := fun (l : List Utf8) .
   Sigma.witness
     (@WF.recursion Key (Induced (<)%n0 measure) Answer
-      (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
+      (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
       descend.step (Coproduct.left l)).
 
 (* descend.elements *)
@@ -5300,7 +5300,7 @@ Definition value := fun (l : List Utf8) .
 Definition elements := fun (l : List Utf8) .
   Sigma.witness
     (@WF.recursion Key (Induced (<)%n0 measure) Answer
-      (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
+      (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
       descend.step (Coproduct.right (Coproduct.left l))).
 
 (* descend.members *)
@@ -5308,7 +5308,7 @@ Definition elements := fun (l : List Utf8) .
 Definition members := fun (l : List Utf8) .
   Sigma.witness
     (@WF.recursion Key (Induced (<)%n0 measure) Answer
-      (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
+      (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
       descend.step (Coproduct.right (Coproduct.right l))).
 
 End descend. (* descend *)
@@ -5887,7 +5887,7 @@ Proof.
     ipso
       (&V
         (@WF.accessibility _ _
-          (WF.induced (<)%n0 measure Nat0_less_than_well_founded)
+          (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
           (Coproduct.left (Utf8.String.convert.into.list &s)))
         Nat.One).
   }

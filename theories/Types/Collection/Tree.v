@@ -808,26 +808,26 @@ Fixpoint ordered {A : Type} (cmp : A -> A -> Comparison) (t : Tree.Binary A) : B
           (Bool.and (ordered cmp l) (ordered cmp r)))
   end.
 
-End test. (* Tree.Bst.test *)
-
 (* [cmp a b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)
-(* Tree.Bst.contains *)
+(* Tree.Bst.test.member *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> A -> Tree.Binary A -> Bool] *)
-Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A) : Bool :=
+Fixpoint member {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Tree.Binary A) : Bool :=
   match t with
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>
       match cmp a b with
-      | Comparison.Less    => contains cmp a l
+      | Comparison.Less    => member cmp a l
       | Comparison.Equal   => true
-      | Comparison.Greater => contains cmp a r
+      | Comparison.Greater => member cmp a r
       end
   end.
 
-(* [insert] walks the path [contains] walks and puts [a] at the leaf it
+End test. (* Tree.Bst.test *)
+
+(* [insert] walks the path [test.member] walks and puts [a] at the leaf it
  * ends on. An element the tree already holds is not added again, so the
  * tree holds each element once.
  *)
@@ -879,7 +879,7 @@ Definition join := fun {A : Type} (l : Tree.Binary A) (r : Tree.Binary A) .
   | Some (m, r') => Tree.Binary.Node l m r'
   end.
 
-(* [remove] walks the path [contains] walks. Where it finds [a], the node
+(* [remove] walks the path [test.member] walks. Where it finds [a], the node
  * goes and its two subtrees are joined.
  *)
 (* Tree.Bst.remove *)
@@ -1048,7 +1048,7 @@ Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
       forall (a : A) (t : Tree.Binary A),
-        Ordered lt t -> (contains cmp a t = true <-> Tree.Binary.Contains a t).
+        Ordered lt t -> (test.member cmp a t = true <-> Tree.Binary.Contains a t).
 Proof.
   intros A cmp lt C a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
@@ -1938,6 +1938,23 @@ Definition ordered := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
 Definition valid := fun {A : Type} (cmp : A -> A -> Comparison) (t : Avl A) .
   Bool.and (test.measured t) (Bool.and (test.balanced t) (test.ordered cmp t)).
 
+(* [cmp a b] picks one subtree at each node, so the search follows one path
+ * from the root down. Its answer is the tree's membership only where the
+ * tree is [Ordered].
+ *)
+(* Tree.Avl.test.member *)
+(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Bool] *)
+Fixpoint member {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Bool :=
+  match t with
+  | Tree.Avl.Leaf         => false
+  | Tree.Avl.Node l b r _ =>
+      match cmp a b with
+      | Comparison.Less    => member cmp a l
+      | Comparison.Equal   => true
+      | Comparison.Greater => member cmp a r
+      end
+  end.
+
 End test. (* Tree.Avl.test *)
 
 (* The same shape and the same stored heights, and [tester] passes the two
@@ -2009,23 +2026,6 @@ Definition balance := fun {A : Type} (l : Avl A) (a : A) (r : Avl A) .
       match Nat0.equal_to (height r) (++ (++ (height l))) with
       | true  => rotate.left l a r
       | false => node l a r
-      end
-  end.
-
-(* [cmp a b] picks one subtree at each node, so the search follows one path
- * from the root down. Its answer is the tree's membership only where the
- * tree is [Ordered].
- *)
-(* Tree.Avl.contains *)
-(* [forall {A : Type}, (A -> A -> Comparison) -> A -> Avl A -> Bool] *)
-Fixpoint contains {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A) : Bool :=
-  match t with
-  | Tree.Avl.Leaf         => false
-  | Tree.Avl.Node l b r _ =>
-      match cmp a b with
-      | Comparison.Less    => contains cmp a l
-      | Comparison.Equal   => true
-      | Comparison.Greater => contains cmp a r
       end
   end.
 
@@ -2324,10 +2324,10 @@ Theorem specification
   : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
       Ordered.T cmp lt ->
       forall (a : A) (t : Avl A),
-        Ordered lt t -> (contains cmp a t = true <-> Tree.Binary.Contains a (convert.into.tree t)).
+        Ordered lt t -> (test.member cmp a t = true <-> Tree.Binary.Contains a (convert.into.tree t)).
 Proof.
   intros A cmp lt C a t.
-  lemma same : contains &cmp &a &t = Tree.Bst.contains &cmp &a (convert.into.tree &t).
+  lemma same : test.member &cmp &a &t = Tree.Bst.test.member &cmp &a (convert.into.tree &t).
   {
     match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
     - simpl in |- *.
@@ -4491,7 +4491,7 @@ Proof.
   ipso &grown.
 Qed.
 
-(* [contains] and [insert] walk the same path, so the size laws read the
+(* [test.member] and [insert] walk the same path, so the size laws read the
  * tree's shape alone and ask for no ordered tree.
  *)
 Module size. (* Tree.Avl.insertion.size *)
@@ -4499,7 +4499,7 @@ Module size. (* Tree.Avl.insertion.size *)
 (* Tree.Avl.insertion.size.growth *)
 Theorem growth
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
-      contains cmp a t = false ->
+      test.member cmp a t = false ->
       Tree.Binary.size (convert.into.tree (insert cmp a t)) = ++ (Tree.Binary.size (convert.into.tree t)).
 Proof.
   intros A cmp a t.
@@ -4545,7 +4545,7 @@ Qed.
 (* Tree.Avl.insertion.size.invariance *)
 Theorem invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
-      contains cmp a t = true ->
+      test.member cmp a t = true ->
       Tree.Binary.size (convert.into.tree (insert cmp a t)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
@@ -5560,7 +5560,7 @@ Proof.
   ipso &shrunk.
 Qed.
 
-(* [contains] and [remove] walk the same path, so the size laws read the
+(* [test.member] and [remove] walk the same path, so the size laws read the
  * tree's shape alone and ask for no ordered tree.
  *)
 Module size. (* Tree.Avl.removal.size *)
@@ -5568,7 +5568,7 @@ Module size. (* Tree.Avl.removal.size *)
 (* Tree.Avl.removal.size.shrinkage *)
 Theorem shrinkage
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
-      contains cmp a t = true ->
+      test.member cmp a t = true ->
       ++ (Tree.Binary.size (convert.into.tree (remove cmp a t))) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A cmp a t.
@@ -5617,7 +5617,7 @@ Qed.
 (* Tree.Avl.removal.size.invariance *)
 Theorem invariance
   : forall {A : Type} (cmp : A -> A -> Comparison) (a : A) (t : Avl A),
-      contains cmp a t = false ->
+      test.member cmp a t = false ->
       Tree.Binary.size (convert.into.tree (remove cmp a t)) = Tree.Binary.size (convert.into.tree t).
 Proof.
   intros A cmp a t.

@@ -515,13 +515,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module word. (* convert.into.word *)
+
 (* The bits of [x] as a [Word.W64], the same eight bytes. *)
-(* convert.into.w64 *)
+(* convert.into.word.w64 *)
 (* [U64 -> Word.W64] *)
 Definition w64 := fun (x : U64) .
   match x with
   | U64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0
   end.
+
+End word. (* convert.into.word *)
 
 Module nat0. (* convert.into.nat0 *)
 
@@ -596,13 +600,17 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module word. (* convert.from.word *)
+
 (* The bits of [w] read as a number. *)
-(* convert.from.w64 *)
+(* convert.from.word.w64 *)
 (* [Word.W64 -> U64] *)
 Definition w64 := fun (w : Word.W64) .
   match w with
   | Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => U64.introduction b7 b6 b5 b4 b3 b2 b1 b0
   end.
+
+End word. (* convert.from.word *)
 
 Module nat. (* convert.from.nat *)
 
@@ -1943,27 +1951,31 @@ End signed. (* conversion.bin.signed *)
 
 End bin. (* conversion.bin *)
 
-Module w64. (* conversion.w64 *)
+Module word. (* conversion.word *)
 
-(* conversion.w64.retraction *)
-Theorem retraction : forall (w : Word.W64), convert.into.w64 (convert.from.w64 w) = w.
+Module w64. (* conversion.word.w64 *)
+
+(* conversion.word.w64.retraction *)
+Theorem retraction : forall (w : Word.W64), convert.into.word.w64 (convert.from.word.w64 w) = w.
 Proof.
   intros w.
   match &w with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  simpl convert.from.w64, convert.into.w64 in |- *.
+  simpl convert.from.word.w64, convert.into.word.w64 in |- *.
   quod idem est.
 Qed.
 
-(* conversion.w64.section *)
-Theorem section : forall (x : U64), convert.from.w64 (convert.into.w64 x) = x.
+(* conversion.word.w64.section *)
+Theorem section : forall (x : U64), convert.from.word.w64 (convert.into.word.w64 x) = x.
 Proof.
   intros x.
   match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  simpl convert.from.w64, convert.into.w64 in |- *.
+  simpl convert.from.word.w64, convert.into.word.w64 in |- *.
   quod idem est.
 Qed.
 
-End w64. (* conversion.w64 *)
+End w64. (* conversion.word.w64 *)
+
+End word. (* conversion.word *)
 
 End conversion. (* conversion *)
 

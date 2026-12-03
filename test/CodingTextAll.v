@@ -88,9 +88,9 @@ Definition coding_text_all_refuses_ascii_malformed
   : Ascii.convert.from.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.x41 :: [])%list = None
   := Identity.reflexivity _.
 
-Definition coding_text_all_delivers_ascii_code_injectivity
-  : forall (x : Ascii) (y : Ascii), Ascii.code x = Ascii.code y -> x = y
-  := @Ascii.conversion.code.injectivity.
+Definition coding_text_all_delivers_ascii_conversion_u8_injectivity
+  : forall (x : Ascii) (y : Ascii), Ascii.convert.into.u8 x = Ascii.convert.into.u8 y -> x = y
+  := @Ascii.conversion.u8.injectivity.
 
 Definition coding_text_all_delivers_ascii_order_transitivity
   : forall (x : Ascii) (y : Ascii) (z : Ascii), (x < y)%ac -> (y < z)%ac -> (x < z)%ac
@@ -111,8 +111,8 @@ Definition coding_text_all_delivers_ascii_ordered
   : forall (x : Ascii) (y : Ascii), (x < y)%ac \/ x = y \/ (y < x)%ac
   := Ordered.order.strict.trichotomy.
 
-Definition coding_text_all_computes_ascii_code
-  : Ascii.code "A"%ac = U8.convert.from.byte 0x41%byte
+Definition coding_text_all_computes_ascii_convert_into_u8
+  : Ascii.convert.into.u8 "A"%ac = U8.convert.from.byte 0x41%byte
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_ascii_compare
@@ -350,7 +350,7 @@ Definition coding_text_all_reads_ascii_string_literal_quote
   : Ascii.String.convert.into.list "a""b"%a = ("a"%ac :: """"%ac :: "b"%ac :: [])%list
   := Identity.reflexivity _.
 
-Definition coding_text_all_binds_ascii_str_scope
+Definition coding_text_all_binds_ascii_string_scope
   : Ascii.String.length "four" = 4%n0
   := Identity.reflexivity _.
 
@@ -538,7 +538,7 @@ Definition coding_text_all_reads_utf8_string_literal_quote
   : Utf8.String.convert.into.list "a""b"%utf8 = ("a"%utf8c :: """"%utf8c :: "b"%utf8c :: [])%list
   := Identity.reflexivity _.
 
-Definition coding_text_all_binds_utf8_str_scope
+Definition coding_text_all_binds_utf8_string_scope
   : Utf8.String.length "four" = 4%n0
   := Identity.reflexivity _.
 
@@ -642,50 +642,50 @@ Definition coding_text_all_refuses_utf8_string_convert_into_ascii_string_beyond_
     = None
   := Identity.reflexivity _.
 
-Definition coding_text_all_delivers_utf8_code_encoding
-  : forall (c : Utf8), Utf8.encode (Utf8.code c) = Utf8.convert.into.bytes c
-  := Utf8.conversion.code.encoding.
+Definition coding_text_all_delivers_utf8_conversion_u32_encoding
+  : forall (c : Utf8), Utf8.encode (Utf8.convert.into.u32 c) = Utf8.convert.into.bytes c
+  := Utf8.conversion.u32.encoding.
 
-Definition coding_text_all_delivers_utf8_code_decoding
+Definition coding_text_all_delivers_utf8_conversion_u32_decoding
   : forall (u : U32), ~ (Utf8.encode u = []%list) -> Utf8.decode (Utf8.encode u) = u
-  := Utf8.conversion.code.decoding.
+  := Utf8.conversion.u32.decoding.
 
-Definition coding_text_all_delivers_utf8_code_section
-  : forall (c : Utf8), Utf8.convert.from.code (Utf8.code c) = Some c
-  := Utf8.conversion.code.section.
+Definition coding_text_all_delivers_utf8_conversion_u32_section
+  : forall (c : Utf8), Utf8.convert.from.u32 (Utf8.convert.into.u32 c) = Some c
+  := Utf8.conversion.u32.section.
 
-Definition coding_text_all_delivers_utf8_code_inversion
-  : forall (u : U32) (c : Utf8), Utf8.convert.from.code u = Some c -> Utf8.code c = u
-  := Utf8.conversion.code.inversion.
+Definition coding_text_all_delivers_utf8_conversion_u32_inversion
+  : forall (u : U32) (c : Utf8), Utf8.convert.from.u32 u = Some c -> Utf8.convert.into.u32 c = u
+  := Utf8.conversion.u32.inversion.
 
-Definition coding_text_all_delivers_utf8_code_injectivity
-  : forall (c : Utf8) (d : Utf8), Utf8.code c = Utf8.code d -> c = d
-  := @Utf8.conversion.code.injectivity.
+Definition coding_text_all_delivers_utf8_conversion_u32_injectivity
+  : forall (c : Utf8) (d : Utf8), Utf8.convert.into.u32 c = Utf8.convert.into.u32 d -> c = d
+  := @Utf8.conversion.u32.injectivity.
 
-Definition coding_text_all_computes_utf8_code
-  : Utf8.code "A"%utf8c = 0x41%u32
-    /\ Utf8.code (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = 0x20ac%u32
+Definition coding_text_all_computes_utf8_convert_into_u32
+  : Utf8.convert.into.u32 "A"%utf8c = 0x41%u32
+    /\ Utf8.convert.into.u32 (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I) = 0x20ac%u32
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition coding_text_all_computes_utf8_code_last
-  : Utf8.code (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte I) = 0x10ffff%u32
+Definition coding_text_all_computes_utf8_convert_into_u32_last
+  : Utf8.convert.into.u32 (Utf8.FourBytes 0xf4%byte 0x8f%byte 0xbf%byte 0xbf%byte I) = 0x10ffff%u32
   := Identity.reflexivity _.
 
-Definition coding_text_all_computes_utf8_convert_from_code
-  : Utf8.convert.from.code 0x41%u32 = Some "A"%utf8c
-    /\ Utf8.convert.from.code 0x20ac%u32 = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
+Definition coding_text_all_computes_utf8_convert_from_u32
+  : Utf8.convert.from.u32 0x41%u32 = Some "A"%utf8c
+    /\ Utf8.convert.from.u32 0x20ac%u32 = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I)
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition coding_text_all_computes_utf8_code_round_trip_last
-  : Option.map Utf8.code (Utf8.convert.from.code 0x10ffff%u32) = Some 0x10ffff%u32
+Definition coding_text_all_computes_utf8_u32_round_trip_last
+  : Option.map Utf8.convert.into.u32 (Utf8.convert.from.u32 0x10ffff%u32) = Some 0x10ffff%u32
   := Identity.reflexivity _.
 
-Definition coding_text_all_refuses_utf8_convert_from_code_surrogate
-  : Utf8.convert.from.code 0xd800%u32 = None /\ Utf8.convert.from.code 0xdfff%u32 = None
+Definition coding_text_all_refuses_utf8_convert_from_u32_surrogate
+  : Utf8.convert.from.u32 0xd800%u32 = None /\ Utf8.convert.from.u32 0xdfff%u32 = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition coding_text_all_refuses_utf8_convert_from_code_beyond_last
-  : Utf8.convert.from.code 0x110000%u32 = None /\ Utf8.convert.from.code 0xffffffff%u32 = None
+Definition coding_text_all_refuses_utf8_convert_from_u32_beyond_last
+  : Utf8.convert.from.u32 0x110000%u32 = None /\ Utf8.convert.from.u32 0xffffffff%u32 = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_delivers_utf8_order_transitivity

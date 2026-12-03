@@ -186,8 +186,10 @@ let () =
   check
     "Menge.Sorted.convert.into.list"
     (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp s) = [ 1; 2; 3 ]);
-  check "Menge.Sorted.contains" (Menge.Sorted.contains cmp (nat0 2) s);
-  check "Menge.Sorted.contains, absent" (not (Menge.Sorted.contains cmp (nat0 4) s));
+  check "Menge.Sorted.test.member" (Menge.Sorted.Coq_test.member cmp (nat0 2) s);
+  check
+    "Menge.Sorted.test.member, absent"
+    (not (Menge.Sorted.Coq_test.member cmp (nat0 4) s));
   let t = Menge.Sorted.remove cmp (nat0 2) s in
   check
     "Menge.Sorted.remove"
@@ -211,8 +213,8 @@ let () =
     "Menge.Sorted.difference"
     (ints (Menge.Sorted.Coq_convert.Coq_into.list cmp (Menge.Sorted.difference cmp u v))
      = [ 1; 2 ]);
-  check "Menge.Sorted.includes" (Menge.Sorted.includes cmp t u);
-  check "Menge.Sorted.includes, not" (not (Menge.Sorted.includes cmp v u));
+  check "Menge.Sorted.test.included" (Menge.Sorted.Coq_test.included cmp t u);
+  check "Menge.Sorted.test.included, not" (not (Menge.Sorted.Coq_test.included cmp v u));
   let m =
     Map.Sorted.insert
       cmp
@@ -236,8 +238,8 @@ let () =
   check "Map.Sorted.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
   check "Map.Sorted.find" (Map.Sorted.find cmp (nat0 2) m = Some false);
   check "Map.Sorted.find, absent" (Map.Sorted.find cmp (nat0 4) m = None);
-  check "Map.Sorted.contains" (Map.Sorted.contains cmp (nat0 3) m);
-  check "Map.Sorted.contains, absent" (not (Map.Sorted.contains cmp (nat0 4) m));
+  check "Map.Sorted.test.member" (Map.Sorted.Coq_test.member cmp (nat0 3) m);
+  check "Map.Sorted.test.member, absent" (not (Map.Sorted.Coq_test.member cmp (nat0 4) m));
   let n = Map.Sorted.remove cmp (nat0 2) m in
   check "Map.Sorted.remove" (pairs n = [ 1, true; 3, true ]);
   check "Map.Sorted.size" (int_of_nat0 (Map.Sorted.size cmp n) = 2);
@@ -308,9 +310,11 @@ let () =
      && numbers (Map.Sorted.Annotated.normalize cmp tester (nat0 0) with_zero)
         = [ 1, 3; 2, 5; 3, 7 ]);
   check
-    "Map.Sorted.Annotated.coincides"
-    (Map.Sorted.Annotated.coincides cmp tester (nat0 0) counts with_zero
-     && not (Map.Sorted.Annotated.coincides cmp tester (nat0 0) counts by_parity));
+    "Map.Sorted.Annotated.test.coincident"
+    (Map.Sorted.Annotated.Coq_test.coincident cmp tester (nat0 0) counts with_zero
+     && not
+          (Map.Sorted.Annotated.Coq_test.coincident cmp tester (nat0 0) counts by_parity)
+    );
   let sum =
     U8.add
       (U8.Coq_convert.Coq_from.nat0 (nat0 200))

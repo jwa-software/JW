@@ -2317,11 +2317,13 @@ Proof.
       quod idem est.
 Qed.
 
-(* The laws below are those of [zip.with']: each lifts a law of [f] to lists,
- * element by element. Where the lists differ in length, both sides stop
- * with the shortest, so no law asks for lists of one length.
+(* The laws of [zip.with']: each lifts a law of [f] to lists, element by
+ * element. Where the lists differ in length, both sides stop with the
+ * shortest, so no law asks for lists of one length.
  *)
-(* List.zipping.associativity *)
+Module with'. (* List.zipping.with' *)
+
+(* List.zipping.with'.associativity *)
 Theorem associativity
   : forall {A : Type} (f : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
@@ -2345,7 +2347,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* List.zipping.commutativity *)
+(* List.zipping.with'.commutativity *)
 Theorem commutativity
   : forall {A : Type} {B : Type} (f : A -> A -> B),
       (forall (a : A) (b : A), f a b = f b a) ->
@@ -2365,7 +2367,7 @@ Proof.
 Qed.
 
 (* [f] applied to each element and to that element under [g]. *)
-(* List.zipping.diagonal *)
+(* List.zipping.with'.diagonal *)
 Theorem diagonal
   : forall {A : Type} {B : Type} (f : A -> A -> B) (g : A -> B),
       (forall (a : A), f a a = g a) ->
@@ -2380,12 +2382,12 @@ Proof.
     quod idem est.
 Qed.
 
-Module left. (* List.zipping.left *)
+Module left. (* List.zipping.with'.left *)
 
 (* With [g a] an identity of [f] on the left of [a], the list under [g]
  * zipped on the left changes nothing.
  *)
-(* List.zipping.left.identity *)
+(* List.zipping.with'.left.identity *)
 Theorem identity
   : forall {A : Type} (f : A -> A -> A) (g : A -> A),
       (forall (a : A), f (g a) a = a) ->
@@ -2400,7 +2402,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* List.zipping.left.distributivity *)
+(* List.zipping.with'.left.distributivity *)
 Theorem distributivity
   : forall {A : Type} (f : A -> A -> A) (g : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f a (g b c) = g (f a b) (f a c)) ->
@@ -2424,11 +2426,11 @@ Proof.
         quod idem est.
 Qed.
 
-End left. (* List.zipping.left *)
+End left. (* List.zipping.with'.left *)
 
-Module right. (* List.zipping.right *)
+Module right. (* List.zipping.with'.right *)
 
-(* List.zipping.right.identity *)
+(* List.zipping.with'.right.identity *)
 Theorem identity
   : forall {A : Type} (f : A -> A -> A) (g : A -> A),
       (forall (a : A), f a (g a) = a) ->
@@ -2443,7 +2445,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* List.zipping.right.distributivity *)
+(* List.zipping.with'.right.distributivity *)
 Theorem distributivity
   : forall {A : Type} (f : A -> A -> A) (g : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f (g b c) a = g (f b a) (f c a)) ->
@@ -2466,7 +2468,9 @@ Proof.
         quod idem est.
 Qed.
 
-End right. (* List.zipping.right *)
+End right. (* List.zipping.with'.right *)
+
+End with'. (* List.zipping.with' *)
 
 End zipping. (* List.zipping *)
 
@@ -3747,12 +3751,14 @@ End membership. (* List.enumeration.nat0.membership *)
 
 Module sum. (* List.enumeration.nat0.sum *)
 
+Module closed. (* List.enumeration.nat0.sum.closed *)
+
 (* [sum (range n)] without walking the list: [n * (n + Nat.One) / Two], with
  * both sides multiplied by two since there is no division. It is stated on
  * [range.nat0]; another start gives a different sum.
  *)
-(* List.enumeration.nat0.sum.closed_form *)
-Theorem closed_form
+(* List.enumeration.nat0.sum.closed.form *)
+Theorem form
   : forall (p : Nat),
       Nat.Successor Nat.One
       * sum (range.nat0 (Nat.Successor p))
@@ -3817,6 +3823,8 @@ Proof.
     }
     ipso facto.
 Qed.
+
+End closed. (* List.enumeration.nat0.sum.closed *)
 
 End sum. (* List.enumeration.nat0.sum *)
 

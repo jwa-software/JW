@@ -108,29 +108,33 @@ Definition difference := fun {K : Type} {cmp : K -> K -> Comparison}
   Map.Sorted.Annotated.scale
     (fun (c : Nat0) (n : Nat0) . Nat0.sub.saturating n c) (fun (k : K) . count k y) x.
 
-(* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
- * away.
- *)
-(* Bag.Sorted.includes *)
-(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
- *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Bool]
- *)
-Definition includes
-  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
-      (x : Sorted cmp) (y : Sorted cmp) .
-  Map.Sorted.Annotated.coincides Nat0.Zero (difference x y) (empty cmp).
-
 (* [a] occurs in [x] at least once. *)
 (* Bag.Sorted.Contains *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison}, K -> Sorted cmp -> Prop] *)
 Definition Contains := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
   ~ (count a x = Nat0.Zero).
 
+Module test. (* Bag.Sorted.test *)
+
 (* Whether [a] occurs in [x] at least once. *)
-(* Bag.Sorted.contains *)
+(* Bag.Sorted.test.member *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison}, K -> Sorted cmp -> Bool] *)
-Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
+Definition member := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
   Support.test Nat0.Zero (count a x).
+
+(* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
+ * away.
+ *)
+(* Bag.Sorted.test.included *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Bool]
+ *)
+Definition included
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) .
+  Map.Sorted.Annotated.test.coincident Nat0.Zero (difference x y) (empty cmp).
+
+End test. (* Bag.Sorted.test *)
 
 (* Each element of [x] once. *)
 (* Bag.Sorted.distinct *)
@@ -443,11 +447,11 @@ Module inclusion. (* Bag.Sorted.inclusion *)
 Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       (x : Sorted cmp) (y : Sorted cmp),
-      includes x y = true <-> (forall (a : K), count a x <= count a y).
+      test.included x y = true <-> (forall (a : K), count a x <= count a y).
 Proof.
   intros K cmp lt C x y.
   let proof r
-    : includes &x &y = true
+    : test.included &x &y = true
       <-> Map.Sorted.Annotated.Coincident Nat0.Zero (difference &x &y) (empty &cmp)
     := Map.Sorted.Annotated.coincidence.reflection Nat0.Zero (difference &x &y) (empty &cmp).
   divide et impera.
@@ -479,7 +483,7 @@ Module membership. (* Bag.Sorted.membership *)
 (* Bag.Sorted.membership.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp),
-      contains a x = true <-> ~ (count a x = Nat0.Zero).
+      test.member a x = true <-> ~ (count a x = Nat0.Zero).
 Proof.
   intros K cmp a x.
   ipso (Support.testing.reflection Nat0.Zero (count &a &x)).
@@ -488,12 +492,12 @@ Qed.
 (* Bag.Sorted.membership.reflection *)
 Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp),
-      Assert (contains a x) <-> Contains a x.
+      Assert (test.member a x) <-> Contains a x.
 Proof.
   intros K cmp a x.
   ipso
     (Biconditional.transitivity
-      (Assert.specification (contains &a &x)) (membership.specification &a &x)).
+      (Assert.specification (test.member &a &x)) (membership.specification &a &x)).
 Qed.
 
 End membership. (* Bag.Sorted.membership *)
@@ -504,7 +508,7 @@ Module distinct. (* Bag.Sorted.distinct *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) (u : K),
       count u (distinct x)
-      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (contains u x).
+      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (test.member u x).
 Proof.
   intros K cmp x u.
   ipso

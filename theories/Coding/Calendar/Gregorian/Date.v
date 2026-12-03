@@ -2097,11 +2097,13 @@ End quotient. (* division.clamped.quotient *)
 
 End clamped. (* division.clamped *)
 
+Module year. (* division.year *)
+
 (* Only the last day of a quadrennium reaches day 365 of its year, and that
  * year is leap: it ends a quadrennium, and when it also ends a century, the
  * century is the last of a quadricentennium.
  *)
-(* division.boundedness *)
+(* division.year.boundedness *)
 Theorem boundedness
   : forall (n : Days),
       pi_2 (div.year n) < days.in'.year (Nat0.Fast.successor (pi_1 (div.year n))).
@@ -2359,7 +2361,7 @@ Qed.
 (* The year that [div.year] finds, taken apart by [days.before.year], gives
  * back the quotients it was built from, since each one is below its limit.
  *)
-(* division.reconstruction *)
+(* division.year.reconstruction *)
 Theorem reconstruction
   : forall (n : Days),
       days.before.year (Nat0.Fast.successor (pi_1 (div.year n))) + pi_2 (div.year n) = n.
@@ -2581,6 +2583,8 @@ Proof.
   ipso facto.
 Qed.
 
+End year. (* division.year *)
+
 End division. (* division *)
 
 Module epoch. (* epoch *)
@@ -2621,7 +2625,7 @@ End into. (* convert.into *)
 Module from. (* convert.from *)
 
 (* The date of day number [n]. It stands below [calendar.validity] and
- * [division.boundedness] because its constructor takes their proofs.
+ * [division.year.boundedness] because its constructor takes their proofs.
  *)
 (* convert.from.days *)
 (* [Days -> Date] *)
@@ -2632,7 +2636,7 @@ Definition days := fun (n : Days) .
     (month.after.days y days)
     (day.after.days y days)
     (calendar.validity y days
-    (division.boundedness n)).
+    (division.year.boundedness n)).
 
 (* The date that is day [d] of year [y], ISO 8601's ordinal date, [None] when
  * the year has fewer than [d] days. It stands below [calendar.ordinal.validity]
@@ -3241,7 +3245,7 @@ Qed.
 
 (* The days before the month and the day give back the days of the year
  * before the date, by [calendar.reconstruction]; with the days before the
- * year they give back [n], by [division.reconstruction].
+ * year they give back [n], by [division.year.reconstruction].
  *)
 (* number.retraction *)
 Theorem retraction : forall (n : Days), day.number (convert.from.days n) = n.
@@ -3260,8 +3264,8 @@ Proof.
         (days.before.year &y) (days.before.month &y (month.after.days &y &days))
         (Nat0.Fast.sub.saturating (day.after.days &y &days) 1))
       in |- *.
-    leibniz (calendar.reconstruction &y &days (division.boundedness &n)) in |- *.
-    ipso (division.reconstruction &n).
+    leibniz (calendar.reconstruction &y &days (division.year.boundedness &n)) in |- *.
+    ipso (division.year.reconstruction &n).
   }
   ipso facto.
 Qed.
@@ -3762,7 +3766,9 @@ End last. (* last *)
 
 Module addition. (* addition *)
 
-(* addition.specification *)
+Module days. (* addition.days *)
+
+(* addition.days.specification *)
 Theorem specification
   : forall (x : Date) (k : Days), day.number (add.days x k) = day.number x + k.
 Proof.
@@ -3771,20 +3777,20 @@ Proof.
   ipso (number.retraction (day.number &x + &k)).
 Qed.
 
-(* addition.identity *)
+(* addition.days.identity *)
 Theorem identity : forall (x : Date), add.days x 0%nat0_fast = x.
 Proof.
   intro x.
   lemma facto : day.number (add.days x 0%nat0_fast) = day.number x.
   {
     match (Nat0.Fast.addition.identity (day.number &x)) with | _ zero end.
-    leibniz (addition.specification &x 0%nat0_fast), &zero in |- *.
+    leibniz (addition.days.specification &x 0%nat0_fast), &zero in |- *.
     quod idem est.
   }
   ipso (number.injectivity &facto).
 Qed.
 
-(* addition.associativity *)
+(* addition.days.associativity *)
 Theorem associativity
   : forall (x : Date) (k : Days) (l : Days), add.days (add.days x k) l = add.days x (k + l).
 Proof.
@@ -3792,21 +3798,23 @@ Proof.
   lemma facto : day.number (add.days (add.days x k) l) = day.number (add.days x (k + l)).
   {
     leibniz
-      (addition.specification (add.days &x &k) &l),
-      (addition.specification &x &k),
-      (addition.specification &x (&k + &l))
+      (addition.days.specification (add.days &x &k) &l),
+      (addition.days.specification &x &k),
+      (addition.days.specification &x (&k + &l))
       in |- *.
     ipso (Nat0.Fast.addition.associativity (day.number &x) &k &l).
   }
   ipso (number.injectivity &facto).
 Qed.
 
-Module month. (* addition.month *)
+End days. (* addition.days *)
+
+Module months. (* addition.months *)
 
 (* The new year and month are the quotient and the remainder by 12 of the
- * month number, which [division.specification] puts back together.
+ * month number, which [Nat0.Fast.division.specification] puts back together.
  *)
-(* addition.month.specification *)
+(* addition.months.specification *)
 Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       month.number (add.months d k) = month.number d + k
@@ -3846,7 +3854,7 @@ Proof.
   ipso (conjoin &facto, (refl (day (add.months &d &k)))).
 Qed.
 
-(* addition.month.preservation *)
+(* addition.months.preservation *)
 Theorem preservation
   : forall (d : Date) (k : Nat0.Fast),
       (day d <= days.in'.month (year (add.months d k)) (month (add.months d k)))%nat_fast
@@ -3873,7 +3881,7 @@ Qed.
 (* The month number of [d] divides by 12 into the years before it and its
  * month's place, below 12, so every part comes back.
  *)
-(* addition.month.identity *)
+(* addition.months.identity *)
 Theorem identity : forall (d : Date), add.months d 0%nat0_fast = d.
 Proof.
   intro d.
@@ -3947,11 +3955,11 @@ Proof.
   ipso (extensionality (add.months &X 0%nat0_fast) &X &same_year &same_month &same_day).
 Qed.
 
-End month. (* addition.month *)
+End months. (* addition.months *)
 
-Module year. (* addition.year *)
+Module years. (* addition.years *)
 
-(* addition.year.specification *)
+(* addition.years.specification *)
 Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       (year (add.years d k) : Nat0.Fast) = year d + k
@@ -3973,7 +3981,7 @@ Proof.
   ipso (conjoin &facto, (conjoin (refl (month &d)), (refl (day (add.years &d &k))))).
 Qed.
 
-(* addition.year.preservation *)
+(* addition.years.preservation *)
 Theorem preservation
   : forall (d : Date) (k : Nat0.Fast),
       (day d <= days.in'.month (year (add.years d k)) (month d))%nat_fast
@@ -3995,7 +4003,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* addition.year.identity *)
+(* addition.years.identity *)
 Theorem identity : forall (d : Date), add.years d 0%nat0_fast = d.
 Proof.
   intro d.
@@ -4035,7 +4043,7 @@ Qed.
 (* [k] years are [k * 12] months: the month number plus [k * 12] divides by 12
  * into the years before plus [k], with the month's place left over.
  *)
-(* addition.year.reduction *)
+(* addition.years.reduction *)
 Theorem reduction
   : forall (d : Date) (k : Nat0.Fast), add.years d k = add.months d (k * Month.months.in'.year).
 Proof.
@@ -4127,7 +4135,7 @@ Proof.
           &same_year &same_month &same_day).
 Qed.
 
-End year. (* addition.year *)
+End years. (* addition.years *)
 
 End addition. (* addition *)
 
@@ -4140,7 +4148,7 @@ Theorem addition : forall (x : Date) (k : Days), sub.days (add.days x k) k = Som
 Proof.
   intros x k.
   simpl sub.days in |- *.
-  leibniz (addition.specification &x &k) in |- *.
+  leibniz (addition.days.specification &x &k) in |- *.
   lemma below : Nat0.Fast.less_than_or_equal_to k (day.number x + k) = true.
   {
     ipso (modus aequans (Ordered.order.reflection &k (day.number &x + &k)),
@@ -4185,7 +4193,7 @@ Proof.
           = day.number x.
       {
         leibniz
-          (addition.specification (convert.from.days (Nat0.Fast.sub.saturating (day.number &x) &k)) &k),
+          (addition.days.specification (convert.from.days (Nat0.Fast.sub.saturating (day.number &x) &k)) &k),
           (number.retraction (Nat0.Fast.sub.saturating (day.number &x) &k)),
           (Nat0.Fast.addition.commutativity (Nat0.Fast.sub.saturating (day.number &x) &k) &k)
           in |- *.
@@ -4256,7 +4264,7 @@ Theorem specification : forall (x : Date), day.number (next.day x) = day.number 
 Proof.
   intro x.
   simpl next.day in |- *.
-  ipso (addition.specification &x 1).
+  ipso (addition.days.specification &x 1).
 Qed.
 
 (* succession.inversion *)
@@ -4328,7 +4336,7 @@ Theorem specification
 Proof.
   intros x k.
   simpl between.days in |- *.
-  leibniz (addition.specification &x &k) in |- *.
+  leibniz (addition.days.specification &x &k) in |- *.
   lemma balanced : (day.number x + k) + 0%nat0_fast = k + day.number x.
   {
     match (Nat0.Fast.addition.identity (day.number &x + &k)) with | _ zero end.
@@ -4350,7 +4358,7 @@ Theorem addition
 Proof.
   intros d k.
   simpl convert.into.unix.day, between.days in |- *.
-  leibniz (addition.specification &d &k) in |- *.
+  leibniz (addition.days.specification &d &k) in |- *.
   leibniz <- (Bin.Signed.difference.identity &k) in |- *.
   leibniz
     (Bin.Signed.difference.additivity (day.number &d) (day.number epoch.unix) &k 0%nat0_fast)

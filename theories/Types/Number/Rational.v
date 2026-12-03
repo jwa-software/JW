@@ -44,7 +44,7 @@ Definition make := fun (n : Integer) (d : Nat) .
   in
   let numerator   := (n /. g)%z
   in
-  let denominator := Nat0.divide.nat.safe d g (Nat0.gcd.nat.right.divisibility n' d)
+  let denominator := Nat0.divide.nat.exact d g (Nat0.gcd.nat.right.divisibility n' d)
   in
   Rational.introduction numerator denominator (Integer.division.exhaustiveness n d).
 
@@ -319,13 +319,13 @@ Proof.
   {
     simpl make        in |- *.
     simpl denominator in |- *.
-    let proof c := Nat0.divide.nat.safe.congruence
+    let proof c := Nat0.divide.nat.exact.congruence
                   d (Nat0.gcd.nat (Integer.abs n) d)
                   (Nat0.gcd.nat.right.divisibility (Integer.abs n) d)
                   d Nat.One
                   (Nat0.divisibility.bottom d)
                   same.
-    let proof s := Nat0.divide.nat.safe.specification
+    let proof s := Nat0.divide.nat.exact.specification
                   d Nat.One
                   (Nat0.divisibility.bottom d).
     leibniz undivided in s.
@@ -371,7 +371,7 @@ Proof.
             n (Nat0.gcd.nat (Integer.abs n) d) k).
   }
 
-  lemma bottom : Nat0.divide.nat.safe
+  lemma bottom : Nat0.divide.nat.exact
                 (k * d)%n
                 (Nat0.gcd.nat
                   (Integer.abs (k * n)%z)
@@ -379,7 +379,7 @@ Proof.
                 (Nat0.gcd.nat.right.divisibility
                   (Integer.abs (k * n)%z)
                   (k * d)%n)
-          = Nat0.divide.nat.safe
+          = Nat0.divide.nat.exact
                 d
                 (Nat0.gcd.nat (Integer.abs n) d)
                 (Nat0.gcd.nat.right.divisibility (Integer.abs n) d).
@@ -400,7 +400,7 @@ Proof.
         := &inv.
       ipso inv.
     }
-    ipso (Nat0.divide.nat.safe.congruence _ _ _ _ _ _ &quotients).
+    ipso (Nat0.divide.nat.exact.congruence _ _ _ _ _ _ &quotients).
   }
 
   ipso (extensionality
@@ -419,13 +419,13 @@ Proof.
   simpl make in |- *.
   simpl numerator, denominator in |- *.
 
-  lemma bottom : (Nat0.divide.nat.safe
+  lemma bottom : (Nat0.divide.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
                 (Nat0.gcd.nat.right.divisibility (Integer.abs a) b)
               * Nat0.gcd.nat (Integer.abs a) b)%n
           = b.
   {
-    let proof s := Nat0.divide.nat.safe.specification
+    let proof s := Nat0.divide.nat.exact.specification
                   b (Nat0.gcd.nat (Integer.abs a) b)
                   (Nat0.gcd.nat.right.divisibility
                     (Integer.abs a) b).
@@ -440,7 +440,7 @@ Proof.
   }
 
   lemma lifted : Integer.Positive b
-          = (Nat0.divide.nat.safe
+          = (Nat0.divide.nat.exact
                     b (Nat0.gcd.nat (Integer.abs a) b)
                     (Nat0.gcd.nat.right.divisibility
                       (Integer.abs a) b) * Nat0.gcd.nat (Integer.abs a) b)%z.
@@ -463,7 +463,7 @@ Proof.
 
   leibniz lifted in |- *.
   leibniz (Integer.multiplication.commutativity
-            (Nat0.divide.nat.safe
+            (Nat0.divide.nat.exact
                 b (Nat0.gcd.nat (Integer.abs a) b)
                 (Nat0.gcd.nat.right.divisibility (Integer.abs a) b))
             (Nat0.gcd.nat (Integer.abs a) b))
@@ -472,7 +472,7 @@ Proof.
                 (Integer.multiplication.associativity
                   (a /. Nat0.gcd.nat (Integer.abs a) b)%z
                   (Nat0.gcd.nat (Integer.abs a) b)
-                  (Nat0.divide.nat.safe
+                  (Nat0.divide.nat.exact
                       b (Nat0.gcd.nat (Integer.abs a) b)
                       (Nat0.gcd.nat.right.divisibility
                         (Integer.abs a) b))).

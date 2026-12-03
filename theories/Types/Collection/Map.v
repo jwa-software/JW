@@ -771,15 +771,19 @@ Definition find := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K
                     (m : Sorted cmp V) .
   tree.find cmp k (convert.into.avl m).
 
+Module test. (* Map.Sorted.test *)
+
 (* Whether [find] finds a value at the key. *)
-(* Map.Sorted.contains *)
+(* Map.Sorted.test.member *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {V : Type}, K -> Sorted cmp V -> Bool] *)
-Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
-                        (m : Sorted cmp V) .
+Definition member := fun {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K)
+                      (m : Sorted cmp V) .
   match find k m with
   | None   => false
   | Some _ => true
   end.
+
+End test. (* Map.Sorted.test *)
 
 (* The number of keys. *)
 (* Map.Sorted.size *)
@@ -892,17 +896,17 @@ Qed.
 
 Module membership. (* Map.Sorted.membership *)
 
-(* [contains] walks the pairs, and its answer is the search for the key in
+(* [test.member] walks the pairs, and its answer is the search for the key in
  * the tree of the keys.
  *)
 (* Map.Sorted.membership.projection *)
 Theorem projection
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : Sorted cmp V),
-      contains k m = Tree.Avl.contains cmp k (Tree.Avl.map Product.first (convert.into.avl m)).
+      test.member k m = Tree.Avl.test.member cmp k (Tree.Avl.map Product.first (convert.into.avl m)).
 Proof.
   intros K cmp V k m.
   match &m with | introduction t p end.
-  simpl contains, find, convert.into.avl in |- *.
+  simpl test.member, find, convert.into.avl in |- *.
   rm &p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
   - simpl in |- *.
@@ -917,10 +921,10 @@ Qed.
 (* Map.Sorted.membership.specification *)
 Theorem specification
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} (k : K) (m : Sorted cmp V),
-      contains k m = true <-> (forsome (v : V), find k m = Some v).
+      test.member k m = true <-> (forsome (v : V), find k m = Some v).
 Proof.
   intros K cmp V k m.
-  simpl contains in |- *.
+  simpl test.member in |- *.
   match (find &k &m) with | | w end.
   - divide et impera.
     + intro e.
@@ -999,7 +1003,7 @@ Module size. (* Map.Sorted.insertion.size *)
 Theorem growth
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (v : V) (m : Sorted cmp V),
-      contains k m = false -> size (insert k v m) = (++ (size m))%n0.
+      test.member k m = false -> size (insert k v m) = (++ (size m))%n0.
 Proof.
   intros K cmp V lt C k v m e.
   leibniz (membership.projection &k &m) in &e.
@@ -1018,7 +1022,7 @@ Qed.
 Theorem invariance
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (v : V) (m : Sorted cmp V),
-      contains k m = true -> size (insert k v m) = size m.
+      test.member k m = true -> size (insert k v m) = size m.
 Proof.
   intros K cmp V lt C k v m e.
   leibniz (membership.projection &k &m) in &e.
@@ -1204,7 +1208,7 @@ Module size. (* Map.Sorted.removal.size *)
 Theorem shrinkage
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (m : Sorted cmp V),
-      contains k m = true -> (++ (size (remove k m)))%n0 = size m.
+      test.member k m = true -> (++ (size (remove k m)))%n0 = size m.
 Proof.
   intros K cmp V lt C k m e.
   leibniz (membership.projection &k &m) in &e.
@@ -1223,7 +1227,7 @@ Qed.
 Theorem invariance
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (m : Sorted cmp V),
-      contains k m = false -> size (remove k m) = size m.
+      test.member k m = false -> size (remove k m) = size m.
 Proof.
   intros K cmp V lt C k m e.
   leibniz (membership.projection &k &m) in &e.
@@ -1417,7 +1421,7 @@ Qed.
 Theorem membership
   : forall {K : Type} {cmp : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
       {C : Ordered cmp lt} (k : K) (m : Sorted cmp V),
-      contains k m = true <-> (keys m contains_member k)%list.
+      test.member k m = true <-> (keys m contains_member k)%list.
 Proof.
   intros K cmp V lt C k m.
   let proof o
@@ -1975,20 +1979,24 @@ Definition normalize
     (List.filter (fun (p : Product K A) . Support.test zero (Product.second p))
       (Map.Sorted.convert.into.list m)).
 
+Module test. (* Map.Sorted.Annotated.test *)
+
 (* Whether two maps coincide, decided on their normal forms by the tests of
  * the keys and of the values.
  *)
-(* Map.Sorted.Annotated.coincides *)
+(* Map.Sorted.Annotated.test.coincident *)
 (* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
  *   Ordered cmp lt -> forall {A : Type},
  *   Comparable A -> A -> Sorted cmp A -> Sorted cmp A -> Bool]
  *)
-Definition coincides
+Definition coincident
   := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Sorted cmp A) (m2 : Sorted cmp A) .
   Map.Sorted.equal_to (Product.equal_to (Product.introduction (Ordered.equal_to cmp) Comparable.equal_to))
     (normalize zero m1) (normalize zero m2).
+
+End test. (* Map.Sorted.Annotated.test *)
 
 Module annotation. (* Map.Sorted.Annotated.annotation *)
 
@@ -2106,11 +2114,11 @@ Module membership. (* Map.Sorted.Annotated.membership *)
 Theorem insertion
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} (j : K) (k : K) (a : A) (m : Sorted cmp A),
-      j = k \/ Map.Sorted.contains j m = true ->
-      Map.Sorted.contains j (Map.Sorted.insert k a m) = true.
+      j = k \/ Map.Sorted.test.member j m = true ->
+      Map.Sorted.test.member j (Map.Sorted.insert k a m) = true.
 Proof.
   intros K cmp lt C A j k a m h.
-  simpl Map.Sorted.contains in |- *.
+  simpl Map.Sorted.test.member in |- *.
   match (Ordered.equal_to &cmp &j &k) with | | end |- c.
   - let proof e := modus aequans (Ordered.comparison.equality.reflection &j &k), &c.
     leibniz &e in |- *.
@@ -2120,7 +2128,7 @@ Proof.
     leibniz (Map.Sorted.insertion.independence &j &k &a &m &n) in |- *.
     match &h with | e | p end.
     + ex (&n &e) quodlibet.
-    + simpl Map.Sorted.contains in &p.
+    + simpl Map.Sorted.test.member in &p.
       ipso &p.
 Qed.
 
@@ -2128,11 +2136,11 @@ Qed.
 Theorem scaling
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} (times : A -> A -> A) (f : K -> A) (k : K) (m : Sorted cmp A),
-      Map.Sorted.contains k (scale times f m) = Map.Sorted.contains k m.
+      Map.Sorted.test.member k (scale times f m) = Map.Sorted.test.member k m.
 Proof.
   intros K cmp lt C A times f k m.
   match &m with | introduction t p end.
-  simpl Map.Sorted.contains, Map.Sorted.find, scale, Map.Sorted.convert.into.avl in |- *.
+  simpl Map.Sorted.test.member, Map.Sorted.find, scale, Map.Sorted.convert.into.avl in |- *.
   leibniz
     (tree.revaluation.search (fun (k0 : &K) (a : &A) . &times (&f k0) a) &k &t)
     in |- *.
@@ -2149,16 +2157,16 @@ Theorem accumulation
       {K' : Type} {cmp' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
       {C' : Ordered cmp' lt'} (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
       (m : Sorted cmp V) (init : Sorted cmp' A) (u : K'),
-      Map.Sorted.contains u init = true
+      Map.Sorted.test.member u init = true
       \/ (forsome (p : Product K V),
             (Map.Sorted.convert.into.list m contains_member p)%list /\ h (Product.first p) = u) ->
-      Map.Sorted.contains u (accumulate plus zero h g m init) = true.
+      Map.Sorted.test.member u (accumulate plus zero h g m init) = true.
 Proof.
   intros K cmp V A K' cmp' lt' C' plus zero h g m init u hu.
   lemma kept
     : forall (l : List (Product &K &V)) (acc : Sorted &cmp' &A),
-        Map.Sorted.contains &u acc = true ->
-        Map.Sorted.contains &u
+        Map.Sorted.test.member &u acc = true ->
+        Map.Sorted.test.member &u
           (List.fold.left
             (fun (acc0 : Sorted &cmp' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
@@ -2187,7 +2195,7 @@ Proof.
   lemma added
     : forall (l : List (Product &K &V)) (acc : Sorted &cmp' &A),
         (forsome (p : Product &K &V), (l contains_member p)%list /\ &h (Product.first p) = &u) ->
-        Map.Sorted.contains &u
+        Map.Sorted.test.member &u
           (List.fold.left
             (fun (acc0 : Sorted &cmp' &A) (p : Product &K &V) .
               Map.Sorted.insert (&h (Product.first p))
@@ -2244,15 +2252,15 @@ Theorem addition
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} (plus : A -> A -> A) (zero : A) (m1 : Sorted cmp A) (m2 : Sorted cmp A)
       (k : K),
-      Map.Sorted.contains k m1 = true \/ Map.Sorted.contains k m2 = true ->
-      Map.Sorted.contains k (add plus zero m1 m2) = true.
+      Map.Sorted.test.member k m1 = true \/ Map.Sorted.test.member k m2 = true ->
+      Map.Sorted.test.member k (add plus zero m1 m2) = true.
 Proof.
   intros K cmp lt C A plus zero m1 m2 k h.
   match &h with | c1 | c2 end.
   - ipso
       (membership.accumulation &plus &zero (fun (j : &K) . j) (fun (_ : &K) (a : &A) . a)
         &m2 &m1 &k (disjoin &c1, _)).
-  - simpl Map.Sorted.contains in &c2.
+  - simpl Map.Sorted.test.member in &c2.
     match (Map.Sorted.find &k &m2) with | | v end |- f.
     + ex &c2 quodlibet.
     + let proof cp := modus aequans (Map.Sorted.conversion.retrieval &k &v &m2), &f.
@@ -2467,7 +2475,7 @@ Theorem representation
       {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
       (m : Sorted cmp A) (L : List K),
       List.Sorted (Ordered.less_than cmp) L ->
-      (forall (k : K), Map.Sorted.contains k m = true -> (L contains_member k)%list) ->
+      (forall (k : K), Map.Sorted.test.member k m = true -> (L contains_member k)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
   intros K cmp lt C A plus zero M m L sL hL.
@@ -2482,9 +2490,9 @@ Proof.
     intros p cp.
     match &p with | introduction k a end.
     let proof found := modus aequans (Map.Sorted.conversion.retrieval &k &a &m), &cp.
-    lemma present : Map.Sorted.contains &k &m = true.
+    lemma present : Map.Sorted.test.member &k &m = true.
     {
-      simpl Map.Sorted.contains in |- *.
+      simpl Map.Sorted.test.member in |- *.
       leibniz &found in |- *.
       ipso (Identity.reflexivity true).
     }
@@ -2592,7 +2600,7 @@ Proof.
   simpl Coincident in &h.
   let proof sL := Map.Sorted.keys.order (add &plus &zero &m1 &m2).
   lemma in1
-    : forall (k : &K), Map.Sorted.contains k &m1 = true ->
+    : forall (k : &K), Map.Sorted.test.member k &m1 = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
@@ -2601,7 +2609,7 @@ Proof.
         (membership.addition &plus &zero &m1 &m2 k (disjoin &c, _))).
   }
   lemma in2
-    : forall (k : &K), Map.Sorted.contains k &m2 = true ->
+    : forall (k : &K), Map.Sorted.test.member k &m2 = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
@@ -2637,7 +2645,7 @@ Proof.
   intros K cmp lt C A plus zero M m1 m2.
   let proof sL := Map.Sorted.keys.order (add &plus &zero &m1 &m2).
   lemma in1
-    : forall (k : &K), Map.Sorted.contains k &m1 = true ->
+    : forall (k : &K), Map.Sorted.test.member k &m1 = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
@@ -2646,7 +2654,7 @@ Proof.
         (membership.addition &plus &zero &m1 &m2 k (disjoin &c, _))).
   }
   lemma in2
-    : forall (k : &K), Map.Sorted.contains k &m2 = true ->
+    : forall (k : &K), Map.Sorted.test.member k &m2 = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
@@ -2655,7 +2663,7 @@ Proof.
         (membership.addition &plus &zero &m1 &m2 k (disjoin _, &c))).
   }
   lemma in3
-    : forall (k : &K), Map.Sorted.contains k (add &plus &zero &m1 &m2) = true ->
+    : forall (k : &K), Map.Sorted.test.member k (add &plus &zero &m1 &m2) = true ->
         (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
   {
     intros k c.
@@ -2775,7 +2783,7 @@ Proof.
     := Map.Sorted.keys.order (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc).
   lemma inN
     : forall (k : &K),
-        Map.Sorted.contains k
+        Map.Sorted.test.member k
           (scale &times &f (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc))
         = true ->
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)
@@ -2793,7 +2801,7 @@ Proof.
         &c).
   }
   lemma inacc
-    : forall (k : &K), Map.Sorted.contains k (scale &times &f &acc) = true ->
+    : forall (k : &K), Map.Sorted.test.member k (scale &times &f &acc) = true ->
         (Map.Sorted.keys (Map.Sorted.insert &u (&plus (annotation &zero &u &acc) &w) &acc)
           contains_member k)%list.
   {
@@ -3715,14 +3723,14 @@ Theorem support
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m : Sorted cmp A) (k : K),
-      Map.Sorted.contains k (normalize zero m) = Support.test zero (annotation zero k m).
+      Map.Sorted.test.member k (normalize zero m) = Support.test zero (annotation zero k m).
 Proof.
   intros K cmp lt C A D zero m k.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
-  - simpl Map.Sorted.contains in |- *.
+  - simpl Map.Sorted.test.member in |- *.
     leibniz (normalization.presence &zero &m &k &t) in |- *.
     ipso (Identity.reflexivity true).
-  - simpl Map.Sorted.contains in |- *.
+  - simpl Map.Sorted.test.member in |- *.
     leibniz (normalization.absence &zero &m &k &t) in |- *.
     ipso (Identity.reflexivity false).
 Qed.
@@ -3865,10 +3873,10 @@ Theorem reflection
   : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
       {A : Type} {D : Comparable A} (zero : A)
       (m1 : Sorted cmp A) (m2 : Sorted cmp A),
-      coincides zero m1 m2 = true <-> Coincident zero m1 m2.
+      test.coincident zero m1 m2 = true <-> Coincident zero m1 m2.
 Proof.
   intros K cmp lt C A D zero m1 m2.
-  simpl coincides in |- *.
+  simpl test.coincident in |- *.
   let proof r
     := Map.Sorted.equality.reflection (normalize &zero &m1) (normalize &zero &m2).
   divide et impera.

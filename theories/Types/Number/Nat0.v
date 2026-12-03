@@ -2419,8 +2419,8 @@ Module divide. (* divide *)
 Module nat. (* divide.nat *)
 
 (* [forall (d : Nat) (g : Nat), Divides (+ g) (+ d) -> Nat] *)
-(* divide.nat.safe *)
-Definition safe :=
+(* divide.nat.exact *)
+Definition exact :=
   fun (d : Nat) (g : Nat) (h : Divides (+ g) (+ d)) .
     match (+ d) /. g as q
     with (* the Zero branch is never reachable *)
@@ -2428,15 +2428,15 @@ Definition safe :=
     | + q' => fun (_ : ~ ((+ q') = 0)) . q'
     end (division.nat.quotient.positivity d g h).
 
-Module safe. (* divide.nat.safe *)
+Module exact. (* divide.nat.exact *)
 
-(* divide.nat.safe.specification *)
+(* divide.nat.exact.specification *)
 Theorem specification
   : forall (d : Nat) (g : Nat) (h : Divides (+ g) (+ d)),
-      (+ (divide.nat.safe d g h)) = (+ d) /. g.
+      (+ (divide.nat.exact d g h)) = (+ d) /. g.
 Proof.
   intros d g h.
-  simpl divide.nat.safe in |- *.
+  simpl divide.nat.exact in |- *.
   let n
     := division.nat.quotient.positivity d g h in |- *.
   let proof n
@@ -2450,23 +2450,23 @@ Proof.
     quod idem est.
 Qed.
 
-(* divide.nat.safe.congruence *)
+(* divide.nat.exact.congruence *)
 Theorem congruence
   : forall (d1 : Nat) (g1 : Nat) (h1 : Divides (+ g1) (+ d1))
       (d2 : Nat) (g2 : Nat) (h2 : Divides (+ g2) (+ d2)),
       (+ d1) /. g1 = (+ d2) /. g2
-      -> divide.nat.safe d1 g1 h1 = divide.nat.safe d2 g2 h2.
+      -> divide.nat.exact d1 g1 h1 = divide.nat.exact d2 g2 h2.
 Proof.
   intros d1 g1 h1 d2 g2 h2 e.
-  let proof s1 := divide.nat.safe.specification d1 g1 h1.
-  let proof s2 := divide.nat.safe.specification d2 g2 h2.
+  let proof s1 := divide.nat.exact.specification d1 g1 h1.
+  let proof s2 := divide.nat.exact.specification d2 g2 h2.
   leibniz e in s1.
   symm in s2.
   let proof full := trans s1, s2.
   ipso (positive.injectivity full).
 Qed.
 
-End safe. (* divide.nat.safe *)
+End exact. (* divide.nat.exact *)
 
 End nat. (* divide.nat *)
 
@@ -3479,7 +3479,7 @@ Theorem exhaustiveness
   : forall (a : Nat0) (q : Nat),
       gcd.nat
         (a /. (gcd.nat a q))
-        (divide.nat.safe
+        (divide.nat.exact
           q (gcd.nat a q)
           (gcd.nat.right.divisibility a q))
       = Nat.One.
@@ -3498,11 +3498,11 @@ Proof.
     ipso e.
   }
   lemma bottom
-  : (gcd.nat a q * divide.nat.safe q (gcd.nat a q) (gcd.nat.right.divisibility a q))%n
+  : (gcd.nat a q * divide.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))%n
   = q.
   {
     let proof s
-      := divide.nat.safe.specification
+      := divide.nat.exact.specification
             q (gcd.nat a q)
             (gcd.nat.right.divisibility a q).
     let proof e
@@ -3515,13 +3515,13 @@ Proof.
     leibniz
       (Nat.multiplication.commutativity
           (gcd.nat a q)
-          (divide.nat.safe q (gcd.nat a q) (gcd.nat.right.divisibility a q))) in |- *.
+          (divide.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))) in |- *.
     ipso e.
   }
   let proof dist
     := gcd.nat.left.distributivity.multiplication
           (gcd.nat a q)
-          (divide.nat.safe q (gcd.nat a q) (gcd.nat.right.divisibility a q))
+          (divide.nat.exact q (gcd.nat a q) (gcd.nat.right.divisibility a q))
           (a /. (gcd.nat a q)).
   leibniz top, bottom    in dist.
   match (Nat
@@ -3536,7 +3536,7 @@ Proof.
         (gcd.nat a q)
         (gcd.nat
             (a /. (gcd.nat a q))
-            (divide.nat.safe
+            (divide.nat.exact
                 q (gcd.nat a q)
                 (gcd.nat.right.divisibility a q)))
         Nat.One)
@@ -5702,8 +5702,8 @@ Qed.
 
 Module left. (* Fast.conversion.left *)
 
-(* Fast.conversion.left.shift *)
-Theorem shift
+(* Fast.conversion.left.shifting *)
+Theorem shifting
   : forall (n : Fast) (k : Nat0),
       convert.into.nat0 (shift.left n k)
       = (convert.into.nat0 n
@@ -5759,8 +5759,8 @@ End left. (* Fast.conversion.left *)
 
 Module right. (* Fast.conversion.right *)
 
-(* Fast.conversion.right.shift *)
-Theorem shift
+(* Fast.conversion.right.shifting *)
+Theorem shifting
   : forall (n : Fast) (k : Nat),
       convert.into.nat0 (shift.right n k)
       = (convert.into.nat0 n /. (Nat.Successor Nat.One ^ k)%n)%n0.
@@ -6893,7 +6893,7 @@ Proof.
               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &n
-          (@WF.accessibility _ _ (WF.induced Nat0.LessThan convert.into.nat0
+          (@WF.accessibility _ _ (WF.induced.preservation Nat0.LessThan convert.into.nat0
             {| WF.accessibility := Nat0.order.strict.wellfoundedness |}) &n)).
 Defined.
 
@@ -8238,9 +8238,9 @@ Proof.
     match (Nat0.multiplication.identity (Nat0.Positive (Nat.Successor Nat.One) ^ &k)%n0)
     with | unit _ end.
     leibniz
-      (conversion.left.shift &n &k),
+      (conversion.left.shifting &n &k),
       (conversion.multiplication &n (shift.left (+ Nat.Fast.Unity) &k)),
-      (conversion.left.shift (+ Nat.Fast.Unity) &k),
+      (conversion.left.shifting (+ Nat.Fast.Unity) &k),
       &one,
       &unit
       in |- *.
@@ -8284,7 +8284,7 @@ Proof.
     : convert.into.nat0 (shift.right &n (Nat.Fast.convert.into.nat &k))
       = convert.into.nat0 (&n /. (10 ^ &k)%nat_fast).
   {
-    leibniz (conversion.right.shift &n (Nat.Fast.convert.into.nat &k)), (conversion.division &n (10 ^ &k)%nat_fast),
+    leibniz (conversion.right.shifting &n (Nat.Fast.convert.into.nat &k)), (conversion.division &n (10 ^ &k)%nat_fast),
       &power in |- *.
     quod idem est.
   }

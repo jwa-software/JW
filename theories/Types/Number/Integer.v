@@ -1936,7 +1936,7 @@ Theorem exhaustiveness
   : forall (x : Integer) (d : Nat),
       Nat0.gcd.nat
         (abs (x /. (Nat0.gcd.nat (abs x) d)))
-        (Nat0.divide.nat.safe
+        (Nat0.divide.nat.exact
           d (Nat0.gcd.nat (abs x) d)
           (Nat0.gcd.nat.right.divisibility (abs x) d))
       = Nat.One.
@@ -2592,7 +2592,7 @@ Add Printing Coercion Integer.convert.from.nat0.
 
 Instance Integer_magnitude_well_founded
   : WF (Induced (<)%n0 Integer.abs) :=
-  WF.induced (<)%n0 Integer.abs
+  WF.induced.preservation (<)%n0 Integer.abs
     Nat0_less_than_well_founded.
 
 Instance Integer_ordered

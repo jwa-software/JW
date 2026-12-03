@@ -387,18 +387,18 @@ Definition coding_calendar_all_delivers_date_calendar_reconstruction
         = days
   := Date.calendar.reconstruction.
 
-Definition coding_calendar_all_delivers_date_division_boundedness
+Definition coding_calendar_all_delivers_date_division_year_boundedness
   : forall (n : Nat0.Fast),
       (Product.second (Date.div.year n)
         < Date.days.in'.year (Nat0.Fast.successor (Product.first (Date.div.year n))))%nat0_fast
-  := Date.division.boundedness.
+  := Date.division.year.boundedness.
 
-Definition coding_calendar_all_delivers_date_division_reconstruction
+Definition coding_calendar_all_delivers_date_division_year_reconstruction
   : forall (n : Nat0.Fast),
       (Date.days.before.year (Nat0.Fast.successor (Product.first (Date.div.year n)))
         + Product.second (Date.div.year n))%nat0_fast
       = n
-  := Date.division.reconstruction.
+  := Date.division.year.reconstruction.
 
 Definition coding_calendar_all_delivers_date_ordinal_section
   : forall (x : Date), Date.convert.from.ordinal (Date.year x) (Date.day.of'.year x) = Some x
@@ -600,62 +600,62 @@ Definition coding_calendar_all_delivers_date_last_year_order
   : forall (d : Date), (Date.day.number d <= Date.day.number (Date.year's.last.day d))%nat0_fast
   := Date.last.year.order.
 
-Definition coding_calendar_all_delivers_date_addition_specification
+Definition coding_calendar_all_delivers_date_addition_days_specification
   : forall (x : Date) (k : Nat0.Fast),
       Date.day.number (Date.add.days x k) = (Date.day.number x + k)%nat0_fast
-  := Date.addition.specification.
+  := Date.addition.days.specification.
 
-Definition coding_calendar_all_delivers_date_addition_identity
+Definition coding_calendar_all_delivers_date_addition_days_identity
   : forall (x : Date), Date.add.days x 0%nat0_fast = x
-  := Date.addition.identity.
+  := Date.addition.days.identity.
 
-Definition coding_calendar_all_delivers_date_addition_associativity
+Definition coding_calendar_all_delivers_date_addition_days_associativity
   : forall (x : Date) (k : Nat0.Fast) (l : Nat0.Fast),
       Date.add.days (Date.add.days x k) l = Date.add.days x (k + l)%nat0_fast
-  := Date.addition.associativity.
+  := Date.addition.days.associativity.
 
-Definition coding_calendar_all_delivers_date_addition_month_specification
+Definition coding_calendar_all_delivers_date_addition_months_specification
   : forall (d : Date) (k : Nat0.Fast),
       Date.month.number (Date.add.months d k) = (Date.month.number d + k)%nat0_fast
       /\ Date.day (Date.add.months d k)
         = Nat.Fast.min (Date.day d)
             (Date.days.in'.month (Date.year (Date.add.months d k)) (Date.month (Date.add.months d k)))
-  := Date.addition.month.specification.
+  := Date.addition.months.specification.
 
-Definition coding_calendar_all_delivers_date_addition_month_preservation
+Definition coding_calendar_all_delivers_date_addition_months_preservation
   : forall (d : Date) (k : Nat0.Fast),
       (Date.day d
         <= Date.days.in'.month (Date.year (Date.add.months d k))
           (Date.month (Date.add.months d k)))%nat_fast
       -> Date.day (Date.add.months d k) = Date.day d
-  := Date.addition.month.preservation.
+  := Date.addition.months.preservation.
 
-Definition coding_calendar_all_delivers_date_addition_month_identity
+Definition coding_calendar_all_delivers_date_addition_months_identity
   : forall (d : Date), Date.add.months d 0%nat0_fast = d
-  := Date.addition.month.identity.
+  := Date.addition.months.identity.
 
-Definition coding_calendar_all_delivers_date_addition_year_specification
+Definition coding_calendar_all_delivers_date_addition_years_specification
   : forall (d : Date) (k : Nat0.Fast),
       (Date.year (Date.add.years d k) : Nat0.Fast) = (Date.year d + k)%nat0_fast
       /\ Date.month (Date.add.years d k) = Date.month d
       /\ Date.day (Date.add.years d k)
         = Nat.Fast.min (Date.day d) (Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))
-  := Date.addition.year.specification.
+  := Date.addition.years.specification.
 
-Definition coding_calendar_all_delivers_date_addition_year_preservation
+Definition coding_calendar_all_delivers_date_addition_years_preservation
   : forall (d : Date) (k : Nat0.Fast),
       (Date.day d <= Date.days.in'.month (Date.year (Date.add.years d k)) (Date.month d))%nat_fast
       -> Date.day (Date.add.years d k) = Date.day d
-  := Date.addition.year.preservation.
+  := Date.addition.years.preservation.
 
-Definition coding_calendar_all_delivers_date_addition_year_identity
+Definition coding_calendar_all_delivers_date_addition_years_identity
   : forall (d : Date), Date.add.years d 0%nat0_fast = d
-  := Date.addition.year.identity.
+  := Date.addition.years.identity.
 
-Definition coding_calendar_all_delivers_date_addition_year_reduction
+Definition coding_calendar_all_delivers_date_addition_years_reduction
   : forall (d : Date) (k : Nat0.Fast),
       Date.add.years d k = Date.add.months d (k * Month.months.in'.year)%nat0_fast
-  := Date.addition.year.reduction.
+  := Date.addition.years.reduction.
 
 Definition coding_calendar_all_delivers_date_subtraction_inversion_addition
   : forall (x : Date) (k : Nat0.Fast), Date.sub.days (Date.add.days x k) k = Some x

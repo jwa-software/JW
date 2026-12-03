@@ -919,9 +919,11 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-Module left. (* reinterpretation.left *)
+Module shifting. (* reinterpretation.shifting *)
 
-(* reinterpretation.left.doubling *)
+Module left. (* reinterpretation.shifting.left *)
+
+(* reinterpretation.shifting.left.doubling *)
 Lemma doubling
   : forall (x : I8),
       (reinterpret.unsigned (shift.left x 1%n0)
@@ -943,7 +945,9 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* reinterpretation.left *)
+End left. (* reinterpretation.shifting.left *)
+
+End shifting. (* reinterpretation.shifting *)
 
 Module multiplication. (* reinterpretation.multiplication *)
 
@@ -994,7 +998,7 @@ Proof.
       match (Nat0.Fast.addition.identity (10 * &h)%nat0_fast) with | _ right' end.
       leibniz
         (reinterpretation.addition (shift.left &p 1%n0) Zero),
-        (reinterpretation.left.doubling &p),
+        (reinterpretation.shifting.left.doubling &p),
         reinterpretation.zero,
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * reinterpret.unsigned &p)%nat0_fast 0%nat0_fast modulus),
@@ -1017,7 +1021,7 @@ Proof.
       with | spread _ end.
       leibniz
         (reinterpretation.addition (shift.left &p 1%n0) &x),
-        (reinterpretation.left.doubling &p),
+        (reinterpretation.shifting.left.doubling &p),
         &doubled,
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * (reinterpret.unsigned &x * &h))%nat0_fast (reinterpret.unsigned &x)
@@ -1362,12 +1366,14 @@ Proof.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
-Module right. (* conversion.right *)
+Module shifting. (* conversion.shifting *)
+
+Module right. (* conversion.shifting.right *)
 
 (* A shift to the right by one place halves the value, rounding down: the
  * lowest bit is what it drops, and the sign bit copied in keeps the sign.
  *)
-(* conversion.right.halving *)
+(* conversion.shifting.right.halving *)
 Theorem halving
   : forall (x7 : Bit) (x6 : Bit) (x5 : Bit) (x4 : Bit)
       (x3 : Bit) (x2 : Bit) (x1 : Bit) (x0 : Bit),
@@ -1520,7 +1526,9 @@ Proof.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
-End right. (* conversion.right *)
+End right. (* conversion.shifting.right *)
+
+End shifting. (* conversion.shifting *)
 
 Module bin. (* conversion.bin *)
 

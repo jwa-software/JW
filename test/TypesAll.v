@@ -527,7 +527,7 @@ Definition types_all_delivers_less_than_or_equal_to_closure
 
 Definition types_all_delivers_less_than_or_equal_to_total_order
   : Order.Total Nat0.LessThanOrEqualTo
-  := Closure_total_order.
+  := Closure_Reflexive_total_order.
 
 Definition types_all_delivers_less_than_or_equal_to_antisymmetry
   : forall (m : Nat0) (n : Nat0), (m <= n -> n <= m -> m = n)%n0
@@ -663,7 +663,7 @@ Definition types_all_delivers_gauss
   : Nat0.mul (Nat0.Positive (Nat.Successor Nat.One))
       (List.sum (List.range.nat0 (Nat0.Positive (Nat.Successor Nat.One))))
     = Nat0.mul (Nat0.Positive Nat.One) (Nat0.Positive (Nat.Successor Nat.One))
-  := List.enumeration.nat0.sum.closed_form Nat.One.
+  := List.enumeration.nat0.sum.closed.form Nat.One.
 
 Definition types_all_delivers_divides
   : Prop
@@ -820,98 +820,98 @@ Definition types_all_delivers_kleene3_or_idempotent
   : forall (v : Kleene3), Kleene3.or v v = v
   := Idempotent.idempotence.
 
-Definition types_all_computes_power_n
-  : Power.n Nat.max 5%n 3%n = 3%n
+Definition types_all_computes_power_nat
+  : Power.nat Nat.max 5%n 3%n = 3%n
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_n0
-  : Power.n0 Nat0.add Nat0.Zero 3%n0 4%n0 = 12%n0
+Definition types_all_computes_power_nat0
+  : Power.nat0 Nat0.add Nat0.Zero 3%n0 4%n0 = 12%n0
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_n_fast
-  : Power.n.fast Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
+Definition types_all_computes_power_nat_fast
+  : Power.nat.fast Nat.Fast.mul 10%nat_fast_decimal 2%nat_fast_decimal = 1024%nat_fast_decimal
   := Identity.reflexivity _.
 
-Definition types_all_computes_power_n0_fast
-  : Power.n0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
+Definition types_all_computes_power_nat0_fast
+  : Power.nat0.fast Nat0.Fast.add Nat0.Fast.Zero 1000000%nat0_fast_decimal 3%nat0_fast_decimal = 3000000%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Definition types_all_delivers_power_n0_exponent_addition
+Definition types_all_delivers_power_nat0_exponent_addition
   : forall (x : Nat0) (a : Nat0) (b : Nat0),
-      Nat0.mul (Power.n0 Nat0.mul (Nat0.Positive Nat.One) a x)
-               (Power.n0 Nat0.mul (Nat0.Positive Nat.One) b x)
-      = Power.n0 Nat0.mul (Nat0.Positive Nat.One) (a + b)%n0 x
-  := Power.n0.exponent.addition.
+      Nat0.mul (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) a x)
+               (Power.nat0 Nat0.mul (Nat0.Positive Nat.One) b x)
+      = Power.nat0 Nat0.mul (Nat0.Positive Nat.One) (a + b)%n0 x
+  := Power.nat0.exponent.addition.
 
-Definition types_all_delivers_power_n0_exponent_multiplication
+Definition types_all_delivers_power_nat0_exponent_multiplication
   : forall (x : Nat0) (a : Nat0) (b : Nat0),
-      Power.n0 Nat0.add Nat0.Zero b (Power.n0 Nat0.add Nat0.Zero a x)
-      = Power.n0 Nat0.add Nat0.Zero (a * b)%n0 x
-  := Power.n0.exponent.multiplication.
+      Power.nat0 Nat0.add Nat0.Zero b (Power.nat0 Nat0.add Nat0.Zero a x)
+      = Power.nat0 Nat0.add Nat0.Zero (a * b)%n0 x
+  := Power.nat0.exponent.multiplication.
 
-Definition types_all_delivers_power_n0_identity
-  : forall (k : Nat0), Power.n0 Bool.and true k true = true
-  := Power.n0.identity.
+Definition types_all_delivers_power_nat0_identity
+  : forall (k : Nat0), Power.nat0 Bool.and true k true = true
+  := Power.nat0.identity.
 
-Definition types_all_delivers_power_n0_distributivity
+Definition types_all_delivers_power_nat0_distributivity
   : forall (x : Nat0) (y : Nat0) (a : Nat0),
-      Power.n0 Nat0.add Nat0.Zero a (Nat0.add x y)
-      = Nat0.add (Power.n0 Nat0.add Nat0.Zero a x) (Power.n0 Nat0.add Nat0.Zero a y)
-  := Power.n0.distributivity.
+      Power.nat0 Nat0.add Nat0.Zero a (Nat0.add x y)
+      = Nat0.add (Power.nat0 Nat0.add Nat0.Zero a x) (Power.nat0 Nat0.add Nat0.Zero a y)
+  := Power.nat0.distributivity.
 
-Definition types_all_delivers_power_n0_idempotence
-  : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.n0 Bool.or false a x = x
-  := Power.n0.idempotence.
+Definition types_all_delivers_power_nat0_idempotence
+  : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.nat0 Bool.or false a x = x
+  := Power.nat0.idempotence.
 
-Definition types_all_delivers_power_n0_replication
+Definition types_all_delivers_power_nat0_replication
   : forall (x : Nat0) (a : Nat0),
-      Power.n0 Nat0.add Nat0.Zero a x = List.fold.right Nat0.add Nat0.Zero (List.replicate a x)
-  := Power.n0.replication.
+      Power.nat0 Nat0.add Nat0.Zero a x = List.fold.right Nat0.add Nat0.Zero (List.replicate a x)
+  := Power.nat0.replication.
 
-Definition types_all_delivers_power_n_fast_conversion
-  : forall (x : Nat) (k : Nat.Fast), Power.n.fast Nat.add k x = Power.n Nat.add (Nat.Fast.convert.into.nat k) x
-  := Power.n.fast.conversion.
+Definition types_all_delivers_power_nat_fast_conversion
+  : forall (x : Nat) (k : Nat.Fast), Power.nat.fast Nat.add k x = Power.nat Nat.add (Nat.Fast.convert.into.nat k) x
+  := Power.nat.fast.conversion.
 
-Definition types_all_delivers_power_n0_fast_conversion
+Definition types_all_delivers_power_nat0_fast_conversion
   : forall (x : Nat0) (k : Nat0.Fast),
-      Power.n0.fast Nat0.add Nat0.Zero k x = Power.n0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
-  := Power.n0.fast.conversion.
+      Power.nat0.fast Nat0.add Nat0.Zero k x = Power.nat0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
+  := Power.nat0.fast.conversion.
 
-Definition types_all_delivers_power_n_specialization
-  : forall (m : Nat) (k : Nat), Power.n Nat.mul k m = Nat.power m k
-  := Power.n.specialization.
+Definition types_all_delivers_power_nat_specialization
+  : forall (m : Nat) (k : Nat), Power.nat Nat.mul k m = Nat.power m k
+  := Power.nat.specialization.
 
-Definition types_all_delivers_power_n0_specialization
-  : forall (m : Nat0) (k : Nat0), Power.n0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
-  := Power.n0.specialization.
+Definition types_all_delivers_power_nat0_specialization
+  : forall (m : Nat0) (k : Nat0), Power.nat0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k
+  := Power.nat0.specialization.
 
-Definition types_all_delivers_power_n_fast_specialization
-  : forall (m : Nat.Fast) (k : Nat.Fast), Power.n.fast Nat.Fast.mul k m = Nat.Fast.power m k
-  := Power.n.fast.specialization.
+Definition types_all_delivers_power_nat_fast_specialization
+  : forall (m : Nat.Fast) (k : Nat.Fast), Power.nat.fast Nat.Fast.mul k m = Nat.Fast.power m k
+  := Power.nat.fast.specialization.
 
-Definition types_all_delivers_power_n0_fast_specialization
-  : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.n0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
-  := Power.n0.fast.specialization.
+Definition types_all_delivers_power_nat0_fast_specialization
+  : forall (m : Nat0.Fast) (k : Nat0.Fast), Power.nat0.fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k
+  := Power.nat0.fast.specialization.
 
-Definition types_all_delivers_power_n0_support
+Definition types_all_delivers_power_nat0_support
   : forall (x : Bool) (a : Nat0),
-      Power.n0 Bool.or false a x
-      = Power.n0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
-  := Power.n0.support.
+      Power.nat0 Bool.or false a x
+      = Power.nat0 Bool.or false (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x
+  := Power.nat0.support.
 
-Definition types_all_delivers_power_n_fast_idempotence
-  : forall (x : Bool) (k : Nat.Fast), Power.n.fast Bool.or k x = x
-  := Power.n.fast.idempotence.
+Definition types_all_delivers_power_nat_fast_idempotence
+  : forall (x : Bool) (k : Nat.Fast), Power.nat.fast Bool.or k x = x
+  := Power.nat.fast.idempotence.
 
-Definition types_all_delivers_power_n0_fast_idempotence
-  : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.n0.fast Bool.or false a x = x
-  := Power.n0.fast.idempotence.
+Definition types_all_delivers_power_nat0_fast_idempotence
+  : forall (x : Bool) (a : Nat0.Fast), ~ (a = Nat0.Fast.Zero) -> Power.nat0.fast Bool.or false a x = x
+  := Power.nat0.fast.idempotence.
 
-Definition types_all_delivers_power_n0_fast_support
+Definition types_all_delivers_power_nat0_fast_support
   : forall (x : Bool) (a : Nat0.Fast),
-      Power.n0.fast Bool.or false a x
-      = Power.n0.fast Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
-  := Power.n0.fast.support.
+      Power.nat0.fast Bool.or false a x
+      = Power.nat0.fast Bool.or false (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x
+  := Power.nat0.fast.support.
 
 Definition types_all_computes_support_test
   : Support.test Nat0.Zero 7%n0 = true
@@ -1301,7 +1301,7 @@ Definition types_all_delivers_list_comparable
 
 Definition types_all_computes_well_founded_recursion_on_the_length
   : @WF.recursion _ _ (fun (_ : List Nat) . Nat0)
-      (WF.induced (<)%n0 (@List.length Nat) Nat0_less_than_well_founded)
+      (WF.induced.preservation (<)%n0 (@List.length Nat) Nat0_less_than_well_founded)
       (fun (l : List Nat)
         (recurse : forall (y : List Nat), Induced (<)%n0 List.length y l -> Nat0) .
         match l as l0

@@ -283,8 +283,8 @@ End De. (* negation.De *)
  * can only be either [true] or [unknown]; therefore the first is never
  * above the second in the truth order.
  *)
-(* negation.kleene *)
-Theorem kleene : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
+(* negation.Kleene *)
+Theorem Kleene : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
 Proof.
   intros v1 v2.
   match &v1 with | | | end; match &v2 with | | | end; simpl (_ <= _) in |- *;

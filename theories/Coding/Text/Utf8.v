@@ -323,6 +323,11 @@ Definition hex := fun (c : Utf8) .
   | _ => None
   end.
 
+(* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
+(* convert.into.u32 *)
+(* [Utf8 -> U32] *)
+Definition u32 := fun (c : Utf8) . decode (convert.into.bytes c).
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
@@ -372,23 +377,18 @@ Definition ascii := fun (a : Ascii) .
  * U+D800 to U+DFFF, or a code past U+10FFFF, whose bytes from [encode] are
  * refused by [convert.from.bytes].
  *)
-(* convert.from.code *)
+(* convert.from.u32 *)
 (* [U32 -> Option Utf8] *)
-Definition code := fun (u : U32) . convert.from.bytes (encode u).
+Definition u32 := fun (u : U32) . convert.from.bytes (encode u).
 
 End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* The code point of [c], U+0000 to U+10FFFF: the bits its bytes spell. *)
-(* code *)
-(* [Utf8 -> U32] *)
-Definition code := fun (c : Utf8) . decode (convert.into.bytes c).
-
 (* Characters are ordered by their codes. *)
 (* LessThan *)
 (* [Utf8 -> Utf8 -> Prop] *)
-Definition LessThan := fun (x : Utf8) (y : Utf8) . (code x < code y)%u32.
+Definition LessThan := fun (x : Utf8) (y : Utf8) . (convert.into.u32 x < convert.into.u32 y)%u32.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_utf8_scope.
@@ -412,7 +412,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* compare *)
 (* [Utf8 -> Utf8 -> Comparison] *)
-Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (code x) (code y).
+Definition compare := fun (x : Utf8) (y : Utf8) . U32.compare (convert.into.u32 x) (convert.into.u32 y).
 
 (* [Utf8 -> Utf8 -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -795,17 +795,17 @@ End casing. (* conversion.ascii.casing *)
 
 End ascii. (* conversion.ascii *)
 
-Module code. (* conversion.code *)
+Module u32. (* conversion.u32 *)
 
 (* A character's code is written back as its own bytes: UTF-8 spells each
  * code one way. The bits a constructor's proof fixes are settled first and
  * the cases it refutes closed at once, so that only the free bits are split.
  *)
-(* conversion.code.encoding *)
-Theorem encoding : forall (c : Utf8), encode (code c) = convert.into.bytes c.
+(* conversion.u32.encoding *)
+Theorem encoding : forall (c : Utf8), encode (convert.into.u32 c) = convert.into.bytes c.
 Proof.
   intros c.
-  simpl code in |- *.
+  simpl convert.into.u32 in |- *.
   match &c with
   | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
   end.
@@ -891,7 +891,7 @@ Qed.
  * from the most significant down, and each case [encode] has already decided
  * is closed at once: the code read back, or no byte written.
  *)
-(* conversion.code.decoding *)
+(* conversion.u32.decoding *)
 Theorem decoding : forall (u : U32), ~ (encode u = []) -> decode (encode u) = u.
 Proof.
   intros u n.
@@ -965,22 +965,22 @@ Proof.
 Qed.
 
 (* Every character comes back from its code. *)
-(* conversion.code.section *)
-Theorem section : forall (c : Utf8), convert.from.code (code c) = Some c.
+(* conversion.u32.section *)
+Theorem section : forall (c : Utf8), convert.from.u32 (convert.into.u32 c) = Some c.
 Proof.
   intros c.
-  simpl convert.from.code in |- *.
-  leibniz (conversion.code.encoding &c) in |- *.
+  simpl convert.from.u32 in |- *.
+  leibniz (conversion.u32.encoding &c) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
 
 (* The character a code reads as has that code. *)
-(* conversion.code.inversion *)
+(* conversion.u32.inversion *)
 Theorem inversion
-  : forall (u : U32) (c : Utf8), convert.from.code u = Some c -> code c = u.
+  : forall (u : U32) (c : Utf8), convert.from.u32 u = Some c -> convert.into.u32 c = u.
 Proof.
   intros u c h.
-  simpl convert.from.code in &h.
+  simpl convert.from.u32 in &h.
   let proof b := conversion.bytes.inversion (encode &u) &c &h.
   lemma n : ~ (encode &u = []).
   {
@@ -989,21 +989,21 @@ Proof.
     simpl in &h.
     ex &h quodlibet.
   }
-  simpl code in |- *.
+  simpl convert.into.u32 in |- *.
   leibniz &b in |- *.
-  ipso (conversion.code.decoding &u &n).
+  ipso (conversion.u32.decoding &u &n).
 Qed.
 
-(* conversion.code.injectivity *)
-Theorem injectivity : forall {c : Utf8} {d : Utf8}, code c = code d -> c = d.
+(* conversion.u32.injectivity *)
+Theorem injectivity : forall {c : Utf8} {d : Utf8}, convert.into.u32 c = convert.into.u32 d -> c = d.
 Proof.
   intros c d e.
-  congru convert.from.code, &e |- f.
-  leibniz (conversion.code.section &c), (conversion.code.section &d) in &f.
+  congru convert.from.u32, &e |- f.
+  leibniz (conversion.u32.section &c), (conversion.u32.section &d) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End code. (* conversion.code *)
+End u32. (* conversion.u32 *)
 
 End conversion. (* conversion *)
 
@@ -1033,15 +1033,15 @@ Theorem specification
 Proof.
   intros x y.
   simpl compare, LessThan in |- *.
-  let proof s := U32.comparison.specification (code &x) (code &y).
+  let proof s := U32.comparison.specification (convert.into.u32 &x) (convert.into.u32 &y).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
   - divide et impera.
     + intro c.
-      ipso (conversion.code.injectivity (modus aequans &equality, &c)).
+      ipso (conversion.u32.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru code, &e)).
+      ipso (modus aequans &equality, (congru convert.into.u32, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -1050,7 +1050,7 @@ Theorem antisymmetry
 Proof.
   intros x y.
   simpl compare in |- *.
-  ipso (U32.comparison.antisymmetry (code &x) (code &y)).
+  ipso (U32.comparison.antisymmetry (convert.into.u32 &x) (convert.into.u32 &y)).
 Qed.
 
 End comparison. (* comparison *)
@@ -1622,7 +1622,7 @@ Definition concat := fun (s : String) (t : String) .
   Utf8.String.introduction (convert.into.list s ++ convert.into.list t).
 
 Notation "s ++ t" := (concat s t) (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 
 (* The number of characters, which is not the number of bytes. *)
 (* String.length *)
@@ -1678,24 +1678,24 @@ Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Utf8.compare (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 
 (* String.LessThanOrEqualTo *)
 (* [String -> String -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 
 Notation "s > t" := (LessThan t s) (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 Notation "s >= t" := (LessThanOrEqualTo t s) (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 
 (* [String -> String -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -2354,9 +2354,9 @@ Export (notations) Utf8.String.
  * closed one prints back so.
  *)
 String Notation Utf8.String.T Utf8.String.convert.from.literal.bytes Utf8.String.convert.into.literal.bytes
-  : jw_utf8_str_scope.
+  : jw_utf8_string_scope.
 
-Bind Scope jw_utf8_str_scope with Utf8.String.T.
+Bind Scope jw_utf8_string_scope with Utf8.String.T.
 
 Existing Instance Utf8.String.Utf8_String_ordered.
 

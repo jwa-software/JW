@@ -1366,7 +1366,7 @@ Theorem uniqueness
   : forall (m : Nat) (n : Nat) (p : m = n) (q : m = n), p = q.
 Proof.
   intros m n p q.
-  ipso (Identity.hedberg.uniqueness equality.decidability m n p q).
+  ipso (Identity.Hedberg.uniqueness equality.decidability m n p q).
 Qed.
 
 End equality. (* equality *)
@@ -3126,7 +3126,7 @@ Proof.
               &recurse y (Induced.introduction (modus aequans (conversion.order y &x), h)))).
   }
   ipso (Accessible.recursion &descent &b
-          (@WF.accessibility _ _ (WF.induced Nat.LessThan convert.into.nat
+          (@WF.accessibility _ _ (WF.induced.preservation Nat.LessThan convert.into.nat
             {| WF.accessibility := Nat.order.strict.wellfoundedness |}) &b)).
 Defined.
 

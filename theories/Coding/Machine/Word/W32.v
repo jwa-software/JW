@@ -30,36 +30,40 @@ Inductive T : Type :=
 
 Abbreviation W32 := T.
 
-(* The most significant byte; [byte2] to [byte0] follow down in
+Module byte. (* byte *)
+
+(* The most significant byte; [byte.two] to [byte.zero] follow down in
  * significance.
  *)
-(* byte3 *)
+(* byte.three *)
 (* [W32 -> Byte] *)
-Definition byte3 := fun (x : W32) .
+Definition three := fun (x : W32) .
   match x with
   | Word.W32.introduction b3 _ _ _ => b3
   end.
 
-(* byte2 *)
+(* byte.two *)
 (* [W32 -> Byte] *)
-Definition byte2 := fun (x : W32) .
+Definition two := fun (x : W32) .
   match x with
   | Word.W32.introduction _ b2 _ _ => b2
   end.
 
-(* byte1 *)
+(* byte.one *)
 (* [W32 -> Byte] *)
-Definition byte1 := fun (x : W32) .
+Definition one := fun (x : W32) .
   match x with
   | Word.W32.introduction _ _ b1 _ => b1
   end.
 
-(* byte0 *)
+(* byte.zero *)
 (* [W32 -> Byte] *)
-Definition byte0 := fun (x : W32) .
+Definition zero := fun (x : W32) .
   match x with
   | Word.W32.introduction _ _ _ b0 => b0
   end.
+
+End byte. (* byte *)
 
 (* Zero *)
 (* [W32] *)
@@ -69,7 +73,7 @@ Definition Zero := Word.W32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero
 (* [W32 -> W32] *)
 Definition flip := fun (x : W32) .
   Word.W32.introduction
-    (Byte.flip (byte3 x)) (Byte.flip (byte2 x)) (Byte.flip (byte1 x)) (Byte.flip (byte0 x)).
+    (Byte.flip (byte.three x)) (Byte.flip (byte.two x)) (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
 
 Notation "~. x" := (flip x) (only parsing)
   : jw_w32_scope.
@@ -79,8 +83,8 @@ Notation "~. x" := (flip x) (only parsing)
 (* [W32 -> W32 -> W32] *)
 Definition and := fun (x : W32) (y : W32) .
   Word.W32.introduction
-    (Byte.and (byte3 x) (byte3 y)) (Byte.and (byte2 x) (byte2 y))
-    (Byte.and (byte1 x) (byte1 y)) (Byte.and (byte0 x) (byte0 y)).
+    (Byte.and (byte.three x) (byte.three y)) (Byte.and (byte.two x) (byte.two y))
+    (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
 
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w32_scope.
@@ -89,8 +93,8 @@ Notation "x &. y" := (and x y) (only parsing)
 (* [W32 -> W32 -> W32] *)
 Definition or := fun (x : W32) (y : W32) .
   Word.W32.introduction
-    (Byte.or (byte3 x) (byte3 y)) (Byte.or (byte2 x) (byte2 y))
-    (Byte.or (byte1 x) (byte1 y)) (Byte.or (byte0 x) (byte0 y)).
+    (Byte.or (byte.three x) (byte.three y)) (Byte.or (byte.two x) (byte.two y))
+    (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
 
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w32_scope.
@@ -99,8 +103,8 @@ Notation "x |. y" := (or x y) (only parsing)
 (* [W32 -> W32 -> W32] *)
 Definition xor := fun (x : W32) (y : W32) .
   Word.W32.introduction
-    (Byte.xor (byte3 x) (byte3 y)) (Byte.xor (byte2 x) (byte2 y))
-    (Byte.xor (byte1 x) (byte1 y)) (Byte.xor (byte0 x) (byte0 y)).
+    (Byte.xor (byte.three x) (byte.three y)) (Byte.xor (byte.two x) (byte.two y))
+    (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w32_scope.
@@ -112,7 +116,7 @@ Module left. (* rotate.left *)
 (* [k] places toward the most significant end, each bit leaving there coming
  * back at the other; one place first, then [k - 1]. The bit leaving each
  * byte at its top enters the next byte up at its bottom. The step takes its
- * argument apart once, by one pattern: through [byte3] to [byte0] it would
+ * argument apart once, by one pattern: through [byte.three] to [byte.zero] it would
  * do so four times, and [simpl] would copy the previous step into each.
  *)
 (* rotate.left.nat *)
@@ -587,9 +591,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-End bytes. (* Width.conversion.bytes *)
-
-(* Width.conversion.zero *)
+(* Width.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
@@ -599,7 +601,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.flipping *)
+(* Width.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
@@ -609,7 +611,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.conjunction *)
+(* Width.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
@@ -621,7 +623,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.disjunction *)
+(* Width.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
@@ -633,7 +635,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.sejunction *)
+(* Width.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
@@ -645,7 +647,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.equality *)
+(* Width.conversion.bytes.equality *)
 Theorem equality
   : forall (x : T) (y : T),
       equal_to x y
@@ -655,6 +657,8 @@ Proof.
   intros x y.
   ipso (Identity.reflexivity (equal_to &x &y)).
 Qed.
+
+End bytes. (* Width.conversion.bytes *)
 
 End conversion. (* Width.conversion *)
 

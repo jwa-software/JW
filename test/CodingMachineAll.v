@@ -447,12 +447,12 @@ Definition coding_machine_all_delivers_i8_decrementation_exactness
   : forall (x : I8), ~ (x = I8.Min) -> I8.convert.into.bin.signed (x - I8.One)%i8 = (I8.convert.into.bin.signed x - 1)%b_signed
   := I8.decrementation.exactness.
 
-Definition coding_machine_all_delivers_i8_overflow_addition_wrap
+Definition coding_machine_all_delivers_i8_overflow_addition_wrapping
   : forall (x : I8) (y : I8),
       (pi_1 (I8.add.with'.overflow x y))%prod = 1%bit
       -> I8.convert.into.bin.signed (x + y)%i8 = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y - 100000000)%b_signed
         \/ I8.convert.into.bin.signed (x + y)%i8 = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y + 100000000)%b_signed
-  := I8.overflow.addition.wrap.
+  := I8.overflow.addition.wrapping.
 
 Definition coding_machine_all_delivers_i8_overflow_addition_monotonicity
   : forall (x : I8) (y : I8) (z : I8),
@@ -971,11 +971,11 @@ Definition coding_machine_all_delivers_w16_bytes_injectivity
       Word.W16.convert.into.bytes e x = Word.W16.convert.into.bytes e y -> x = y
   := Word.W16.conversion.bytes.injectivity.
 
-Definition coding_machine_all_delivers_w16_conversion_conjunction
+Definition coding_machine_all_delivers_w16_conversion_bytes_conjunction
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
       Word.W16.convert.into.bytes e (x &. y)%w16
       = List.zip.with' Byte.and (Word.W16.convert.into.bytes e x) (Word.W16.convert.into.bytes e y)
-  := Word.W16.conversion.conjunction.
+  := Word.W16.conversion.bytes.conjunction.
 
 (* Each width, and so each architecture's name for it, is a [Word.Width]. *)
 Module coding_machine_all_delivers_word_width_w16 : Word.Width := Word.W16.Width.
@@ -1127,21 +1127,21 @@ Fail Definition coding_machine_all_refuses_u16_literal_long
   : U16
   := 99999999999999999999%u16.
 
-Definition coding_machine_all_computes_u16_convert_into_w16
-  : U16.convert.into.w16 0x1234 = 0x1234%w16
+Definition coding_machine_all_computes_u16_convert_into_word_w16
+  : U16.convert.into.word.w16 0x1234 = 0x1234%w16
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_u16_convert_from_w16
-  : U16.convert.from.w16 0x1234%w16 = 0x1234%u16
+Definition coding_machine_all_computes_u16_convert_from_word_w16
+  : U16.convert.from.word.w16 0x1234%w16 = 0x1234%u16
   := Identity.reflexivity _.
 
-Definition coding_machine_all_delivers_u16_w16_retraction
-  : forall (w : Word.W16), U16.convert.into.w16 (U16.convert.from.w16 w) = w
-  := U16.conversion.w16.retraction.
+Definition coding_machine_all_delivers_u16_word_w16_retraction
+  : forall (w : Word.W16), U16.convert.into.word.w16 (U16.convert.from.word.w16 w) = w
+  := U16.conversion.word.w16.retraction.
 
-Definition coding_machine_all_delivers_u16_w16_section
-  : forall (x : U16), U16.convert.from.w16 (U16.convert.into.w16 x) = x
-  := U16.conversion.w16.section.
+Definition coding_machine_all_delivers_u16_word_w16_section
+  : forall (x : U16), U16.convert.from.word.w16 (U16.convert.into.word.w16 x) = x
+  := U16.conversion.word.w16.section.
 
 Theorem coding_machine_all_delivers_coercion_u16_to_nat0_fast
   : forall (x : U16),
@@ -1290,13 +1290,13 @@ Fail Definition coding_machine_all_refuses_i16_literal_small
   : I16
   := (-32769)%i16.
 
-Definition coding_machine_all_delivers_i16_w16_retraction
-  : forall (w : Word.W16), I16.convert.into.w16 (I16.convert.from.w16 w) = w
-  := I16.conversion.w16.retraction.
+Definition coding_machine_all_delivers_i16_word_w16_retraction
+  : forall (w : Word.W16), I16.convert.into.word.w16 (I16.convert.from.word.w16 w) = w
+  := I16.conversion.word.w16.retraction.
 
-Definition coding_machine_all_delivers_i16_w16_section
-  : forall (x : I16), I16.convert.from.w16 (I16.convert.into.w16 x) = x
-  := I16.conversion.w16.section.
+Definition coding_machine_all_delivers_i16_word_w16_section
+  : forall (x : I16), I16.convert.from.word.w16 (I16.convert.into.word.w16 x) = x
+  := I16.conversion.word.w16.section.
 
 Theorem coding_machine_all_delivers_coercion_i16_to_nat_fast
   : forall (x : I16), Bin.Signed.negate x = Bin.Signed.negate (I16.convert.into.bin.signed x).
@@ -1313,7 +1313,7 @@ Proof.
 Qed.
 
 Definition coding_machine_all_computes_w16_reinterpretation
-  : I16.convert.from.w16 (U16.convert.into.w16 65535) = (-1)%i16
+  : I16.convert.from.word.w16 (U16.convert.into.word.w16 65535) = (-1)%i16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w32
@@ -1507,21 +1507,21 @@ Fail Definition coding_machine_all_refuses_u32_literal_long
   : U32
   := 99999999999999999999%u32.
 
-Definition coding_machine_all_computes_u32_convert_into_w32
-  : U32.convert.into.w32 0x12345678 = 0x12345678%w32
+Definition coding_machine_all_computes_u32_convert_into_word_w32
+  : U32.convert.into.word.w32 0x12345678 = 0x12345678%w32
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_u32_convert_from_w32
-  : U32.convert.from.w32 0x12345678%w32 = 0x12345678%u32
+Definition coding_machine_all_computes_u32_convert_from_word_w32
+  : U32.convert.from.word.w32 0x12345678%w32 = 0x12345678%u32
   := Identity.reflexivity _.
 
-Definition coding_machine_all_delivers_u32_w32_retraction
-  : forall (w : Word.W32), U32.convert.into.w32 (U32.convert.from.w32 w) = w
-  := U32.conversion.w32.retraction.
+Definition coding_machine_all_delivers_u32_word_w32_retraction
+  : forall (w : Word.W32), U32.convert.into.word.w32 (U32.convert.from.word.w32 w) = w
+  := U32.conversion.word.w32.retraction.
 
-Definition coding_machine_all_delivers_u32_w32_section
-  : forall (x : U32), U32.convert.from.w32 (U32.convert.into.w32 x) = x
-  := U32.conversion.w32.section.
+Definition coding_machine_all_delivers_u32_word_w32_section
+  : forall (x : U32), U32.convert.from.word.w32 (U32.convert.into.word.w32 x) = x
+  := U32.conversion.word.w32.section.
 
 Theorem coding_machine_all_delivers_coercion_u32_to_nat0_fast
   : forall (x : U32),
@@ -1670,13 +1670,13 @@ Fail Definition coding_machine_all_refuses_i32_literal_small
   : I32
   := (-2147483649)%i32.
 
-Definition coding_machine_all_delivers_i32_w32_retraction
-  : forall (w : Word.W32), I32.convert.into.w32 (I32.convert.from.w32 w) = w
-  := I32.conversion.w32.retraction.
+Definition coding_machine_all_delivers_i32_word_w32_retraction
+  : forall (w : Word.W32), I32.convert.into.word.w32 (I32.convert.from.word.w32 w) = w
+  := I32.conversion.word.w32.retraction.
 
-Definition coding_machine_all_delivers_i32_w32_section
-  : forall (x : I32), I32.convert.from.w32 (I32.convert.into.w32 x) = x
-  := I32.conversion.w32.section.
+Definition coding_machine_all_delivers_i32_word_w32_section
+  : forall (x : I32), I32.convert.from.word.w32 (I32.convert.into.word.w32 x) = x
+  := I32.conversion.word.w32.section.
 
 Theorem coding_machine_all_delivers_coercion_i32_to_nat_fast
   : forall (x : I32), Bin.Signed.negate x = Bin.Signed.negate (I32.convert.into.bin.signed x).
@@ -1693,7 +1693,7 @@ Proof.
 Qed.
 
 Definition coding_machine_all_computes_w32_reinterpretation
-  : I32.convert.from.w32 (U32.convert.into.w32 4294967295) = (-1)%i32
+  : I32.convert.from.word.w32 (U32.convert.into.word.w32 4294967295) = (-1)%i32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w64
@@ -1885,21 +1885,21 @@ Fail Definition coding_machine_all_refuses_u64_literal_long
   : U64
   := 999999999999999999999999%u64.
 
-Definition coding_machine_all_computes_u64_convert_into_w64
-  : U64.convert.into.w64 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
+Definition coding_machine_all_computes_u64_convert_into_word_w64
+  : U64.convert.into.word.w64 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
   := Identity.reflexivity _.
 
-Definition coding_machine_all_computes_u64_convert_from_w64
-  : U64.convert.from.w64 0x0123456789ABCDEF%w64 = 0x0123456789ABCDEF%u64
+Definition coding_machine_all_computes_u64_convert_from_word_w64
+  : U64.convert.from.word.w64 0x0123456789ABCDEF%w64 = 0x0123456789ABCDEF%u64
   := Identity.reflexivity _.
 
-Definition coding_machine_all_delivers_u64_w64_retraction
-  : forall (w : Word.W64), U64.convert.into.w64 (U64.convert.from.w64 w) = w
-  := U64.conversion.w64.retraction.
+Definition coding_machine_all_delivers_u64_word_w64_retraction
+  : forall (w : Word.W64), U64.convert.into.word.w64 (U64.convert.from.word.w64 w) = w
+  := U64.conversion.word.w64.retraction.
 
-Definition coding_machine_all_delivers_u64_w64_section
-  : forall (x : U64), U64.convert.from.w64 (U64.convert.into.w64 x) = x
-  := U64.conversion.w64.section.
+Definition coding_machine_all_delivers_u64_word_w64_section
+  : forall (x : U64), U64.convert.from.word.w64 (U64.convert.into.word.w64 x) = x
+  := U64.conversion.word.w64.section.
 
 Theorem coding_machine_all_delivers_coercion_u64_to_nat0_fast
   : forall (x : U64),
@@ -2052,13 +2052,13 @@ Fail Definition coding_machine_all_refuses_i64_literal_small
   : I64
   := (-9223372036854775809)%i64.
 
-Definition coding_machine_all_delivers_i64_w64_retraction
-  : forall (w : Word.W64), I64.convert.into.w64 (I64.convert.from.w64 w) = w
-  := I64.conversion.w64.retraction.
+Definition coding_machine_all_delivers_i64_word_w64_retraction
+  : forall (w : Word.W64), I64.convert.into.word.w64 (I64.convert.from.word.w64 w) = w
+  := I64.conversion.word.w64.retraction.
 
-Definition coding_machine_all_delivers_i64_w64_section
-  : forall (x : I64), I64.convert.from.w64 (I64.convert.into.w64 x) = x
-  := I64.conversion.w64.section.
+Definition coding_machine_all_delivers_i64_word_w64_section
+  : forall (x : I64), I64.convert.from.word.w64 (I64.convert.into.word.w64 x) = x
+  := I64.conversion.word.w64.section.
 
 Theorem coding_machine_all_delivers_coercion_i64_to_nat_fast
   : forall (x : I64), Bin.Signed.negate x = Bin.Signed.negate (I64.convert.into.bin.signed x).
@@ -2075,7 +2075,7 @@ Proof.
 Qed.
 
 Definition coding_machine_all_computes_w64_reinterpretation
-  : I64.convert.from.w64 (U64.convert.into.w64 18446744073709551615) = (-1)%i64
+  : I64.convert.from.word.w64 (U64.convert.into.word.w64 18446744073709551615) = (-1)%i64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_w128

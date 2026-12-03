@@ -364,13 +364,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module word. (* convert.into.word *)
+
 (* The bits of [x] as a [Word.W16], the same two bytes. *)
-(* convert.into.w16 *)
+(* convert.into.word.w16 *)
 (* [I16 -> Word.W16] *)
 Definition w16 := fun (x : I16) .
   match x with
   | I16.introduction b1 b0 => Word.W16.introduction b1 b0
   end.
+
+End word. (* convert.into.word *)
 
 Module bin. (* convert.into.bin *)
 
@@ -414,11 +418,15 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module word. (* convert.from.word *)
+
 (* The bits of [w] read in two's complement. *)
-(* convert.from.w16 *)
+(* convert.from.word.w16 *)
 (* [Word.W16 -> I16] *)
 Definition w16 := fun (w : Word.W16) .
-  I16.introduction (Word.W16.byte.high w) (Word.W16.byte.low w).
+  I16.introduction (Word.W16.byte.one w) (Word.W16.byte.zero w).
+
+End word. (* convert.from.word *)
 
 Module nat. (* convert.from.nat *)
 
@@ -1041,9 +1049,11 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-Module left. (* reinterpretation.left *)
+Module shifting. (* reinterpretation.shifting *)
 
-(* reinterpretation.left.doubling *)
+Module left. (* reinterpretation.shifting.left *)
+
+(* reinterpretation.shifting.left.doubling *)
 Lemma doubling
   : forall (x : I16),
       (reinterpret.unsigned (shift.left x 1%n0)
@@ -1066,7 +1076,9 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* reinterpretation.left *)
+End left. (* reinterpretation.shifting.left *)
+
+End shifting. (* reinterpretation.shifting *)
 
 Module multiplication. (* reinterpretation.multiplication *)
 
@@ -1117,7 +1129,7 @@ Proof.
       match (Nat0.Fast.addition.identity (10 * &h)%nat0_fast) with | _ right' end.
       leibniz
         (reinterpretation.addition (shift.left &p 1%n0) Zero),
-        (reinterpretation.left.doubling &p),
+        (reinterpretation.shifting.left.doubling &p),
         reinterpretation.zero,
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * reinterpret.unsigned &p)%nat0_fast 0%nat0_fast modulus),
@@ -1140,7 +1152,7 @@ Proof.
       with | spread _ end.
       leibniz
         (reinterpretation.addition (shift.left &p 1%n0) &x),
-        (reinterpretation.left.doubling &p),
+        (reinterpretation.shifting.left.doubling &p),
         &doubled,
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * (reinterpret.unsigned &x * &h))%nat0_fast (reinterpret.unsigned &x)
@@ -1518,12 +1530,14 @@ Proof.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
-Module right. (* conversion.right *)
+Module shifting. (* conversion.shifting *)
+
+Module right. (* conversion.shifting.right *)
 
 (* A shift to the right by one place halves the value, rounding down: the
  * lowest bit is what it drops, and the sign bit copied in keeps the sign.
  *)
-(* conversion.right.halving *)
+(* conversion.shifting.right.halving *)
 Theorem halving
   : forall (x15 : Bit) (x14 : Bit) (x13 : Bit) (x12 : Bit)
       (x11 : Bit) (x10 : Bit) (x9 : Bit) (x8 : Bit)
@@ -1705,7 +1719,9 @@ Proof.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
-End right. (* conversion.right *)
+End right. (* conversion.shifting.right *)
+
+End shifting. (* conversion.shifting *)
 
 Module bin. (* conversion.bin *)
 
@@ -2184,29 +2200,33 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module w16. (* conversion.w16 *)
+Module word. (* conversion.word *)
 
-(* conversion.w16.retraction *)
-Theorem retraction : forall (w : Word.W16), convert.into.w16 (convert.from.w16 w) = w.
+Module w16. (* conversion.word.w16 *)
+
+(* conversion.word.w16.retraction *)
+Theorem retraction : forall (w : Word.W16), convert.into.word.w16 (convert.from.word.w16 w) = w.
 Proof.
   intros w.
   match &w with | introduction b1 b0 end.
-  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl convert.from.word.w16, convert.into.word.w16 in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.w16.section *)
-Theorem section : forall (x : I16), convert.from.w16 (convert.into.w16 x) = x.
+(* conversion.word.w16.section *)
+Theorem section : forall (x : I16), convert.from.word.w16 (convert.into.word.w16 x) = x.
 Proof.
   intros x.
   match &x with | introduction b1 b0 end.
-  simpl convert.from.w16, convert.into.w16 in |- *.
+  simpl convert.from.word.w16, convert.into.word.w16 in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-End w16. (* conversion.w16 *)
+End w16. (* conversion.word.w16 *)
+
+End word. (* conversion.word *)
 
 End conversion. (* conversion *)
 

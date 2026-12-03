@@ -104,11 +104,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | 738944 | 2024-02-29 | Thursday |
 | 3652058 | 9999-12-31 | Friday |
 
-- **Every date it builds is valid.** The constructor of `Date` takes a proof, so `Date.convert.from.days` stands on two laws: `Date.division.boundedness`, the days of the year before the date are fewer than the year has, and `Date.calendar.validity`, the month and the day found pass `Date.test.valid`. `Date.calendar.ordinal.validity` does the same for `Date.convert.from.ordinal`.
+- **Every date it builds is valid.** The constructor of `Date` takes a proof, so `Date.convert.from.days` stands on two laws: `Date.division.year.boundedness`, the days of the year before the date are fewer than the year has, and `Date.calendar.validity`, the month and the day found pass `Date.test.valid`. `Date.calendar.ordinal.validity` does the same for `Date.convert.from.ordinal`.
 
 ### Round trips
 
-- **From a day number and back.** `Date.number.retraction` states `Date.day.number (Date.convert.from.days n) = n`. It rests on `Date.division.reconstruction` and `Date.calendar.reconstruction`: each step of the division gives its number back.
+- **From a day number and back.** `Date.number.retraction` states `Date.day.number (Date.convert.from.days n) = n`. It rests on `Date.division.year.reconstruction` and `Date.calendar.reconstruction`: each step of the division gives its number back.
 - **From a date and back.** `Date.number.section` states `Date.convert.from.days (Date.day.number x) = x`, and `Date.ordinal.section` states `Date.convert.from.ordinal (Date.year x) (Date.day.of'.year x) = Some x`. `Date.calendar.inversion` finds the month and the day of a valid date back from the days before it.
 
 ### The weekday
@@ -127,7 +127,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 ### Day arithmetic
 
 - **Days after and before.** `Date.add.days x k` is the date `k` days after `x`, and `Date.sub.days x k` the date `k` days before it, `None` before 0001-01-01. `Date.next.day` and `Date.previous.day` step by one day. Each goes through the day number and back.
-- **The laws.** `Date.addition.specification` states `Date.day.number (Date.add.days x k) = Date.day.number x + k`, with `Date.addition.identity` (adding 0) and `Date.addition.associativity`. `Date.subtraction.specification` states that `Date.sub.days x k = Some y` exactly when `Date.add.days y k = x`, and `Date.subtraction.failure` that the answer is `None` exactly when the day number is less than `k`. `Date.succession.inversion` states the same for `Date.previous.day` and `Date.next.day`, and `Date.succession.origin` that only the first day of year 1 has no day before it.
+- **The laws.** `Date.addition.days.specification` states `Date.day.number (Date.add.days x k) = Date.day.number x + k`, with `Date.addition.days.identity` (adding 0) and `Date.addition.days.associativity`. `Date.subtraction.specification` states that `Date.sub.days x k = Some y` exactly when `Date.add.days y k = x`, and `Date.subtraction.failure` that the answer is `None` exactly when the day number is less than `k`. `Date.succession.inversion` states the same for `Date.previous.day` and `Date.next.day`, and `Date.succession.origin` that only the first day of year 1 has no day before it.
 - **The days between.** `Date.between.days x1 x2` is a `Bin.Signed`, negative when `x2` is the earlier date; `Date.difference.specification` states that the days from `x` to `Date.add.days x k` are `k`.
 
 | From | To | `Date.between.days` |
@@ -144,7 +144,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The month number.** `Date.month.number x` counts the months from January of year 1, which is 0.
 - **Months and years after a date.** `Date.add.months x k` and `Date.add.years x k` move the month or the year and hold the day at the length of the month they land in, by `Date.months.validity.clamping`. So January 31 plus one month is February 29 in 2024 and February 28 in 2023, and February 29, 2024 plus one year is February 28, 2025.
-- **The laws.** `Date.addition.month.specification` states `Date.month.number (Date.add.months x k) = Date.month.number x + k`; `Date.addition.month.preservation` states that a day that fits stays; `Date.addition.month.identity` states that 0 months change nothing. `Date.addition.year` has the same three laws, and `Date.addition.year.reduction` states that `k` years are `k * 12` months.
+- **The laws.** `Date.addition.months.specification` states `Date.month.number (Date.add.months x k) = Date.month.number x + k`; `Date.addition.months.preservation` states that a day that fits stays; `Date.addition.months.identity` states that 0 months change nothing. `Date.addition.years` has the same three laws, and `Date.addition.years.reduction` states that `k` years are `k * 12` months.
 - **No associativity.** The day is held at each step, so two steps of one month differ from one step of two months:
 
 | Date | Operation | Result |

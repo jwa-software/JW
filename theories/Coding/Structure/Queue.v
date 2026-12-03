@@ -198,9 +198,10 @@ Qed.
 
 End popping. (* popping *)
 
-Module top. (* top *)
+(* The laws of [top]. *)
+Module retrieval. (* retrieval *)
 
-(* top.conversion *)
+(* retrieval.conversion *)
 Theorem conversion
   : forall {A : Type} (q : Queue A), top q = List.head (convert.into.list q).
 Proof.
@@ -213,7 +214,7 @@ Proof.
     quod idem est.
 Qed.
 
-End top. (* top *)
+End retrieval. (* retrieval *)
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.

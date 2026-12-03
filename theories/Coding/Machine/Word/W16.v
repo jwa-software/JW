@@ -33,17 +33,17 @@ Abbreviation W16 := T.
 Module byte. (* byte *)
 
 (* The most significant byte. *)
-(* byte.high *)
+(* byte.one *)
 (* [W16 -> Byte] *)
-Definition high := fun (x : W16) .
+Definition one := fun (x : W16) .
   match x with
   | Word.W16.introduction h _ => h
   end.
 
 (* The least significant byte. *)
-(* byte.low *)
+(* byte.zero *)
 (* [W16 -> Byte] *)
-Definition low := fun (x : W16) .
+Definition zero := fun (x : W16) .
   match x with
   | Word.W16.introduction _ l => l
   end.
@@ -57,7 +57,7 @@ Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 (* flip *)
 (* [W16 -> W16] *)
 Definition flip := fun (x : W16) .
-  Word.W16.introduction (Byte.flip (byte.high x)) (Byte.flip (byte.low x)).
+  Word.W16.introduction (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
 
 Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
@@ -67,7 +67,7 @@ Notation "~. x" := (flip x) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.and (byte.high x) (byte.high y)) (Byte.and (byte.low x) (byte.low y)).
+    (Byte.and (byte.one x) (byte.one y)) (Byte.and (byte.zero x) (byte.zero y)).
 
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w16_scope.
@@ -76,7 +76,7 @@ Notation "x &. y" := (and x y) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.or (byte.high x) (byte.high y)) (Byte.or (byte.low x) (byte.low y)).
+    (Byte.or (byte.one x) (byte.one y)) (Byte.or (byte.zero x) (byte.zero y)).
 
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w16_scope.
@@ -85,7 +85,7 @@ Notation "x |. y" := (or x y) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.xor (byte.high x) (byte.high y)) (Byte.xor (byte.low x) (byte.low y)).
+    (Byte.xor (byte.one x) (byte.one y)) (Byte.xor (byte.zero x) (byte.zero y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w16_scope.
@@ -262,8 +262,8 @@ Module into. (* convert.into *)
 (* [Endian -> W16 -> List Byte] *)
 Definition bytes := fun (e : Endian) (x : W16) .
   match e with
-  | Endian.Little => List.Cons (byte.low x) (List.Cons (byte.high x) List.Nil)
-  | Endian.Big    => List.Cons (byte.high x) (List.Cons (byte.low x) List.Nil)
+  | Endian.Little => List.Cons (byte.zero x) (List.Cons (byte.one x) List.Nil)
+  | Endian.Big    => List.Cons (byte.one x) (List.Cons (byte.zero x) List.Nil)
   end.
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
@@ -522,9 +522,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-End bytes. (* Width.conversion.bytes *)
-
-(* Width.conversion.zero *)
+(* Width.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
@@ -534,7 +532,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.flipping *)
+(* Width.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
@@ -544,7 +542,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.conjunction *)
+(* Width.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
@@ -556,7 +554,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.disjunction *)
+(* Width.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
@@ -568,7 +566,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.sejunction *)
+(* Width.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
@@ -580,7 +578,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.equality *)
+(* Width.conversion.bytes.equality *)
 Theorem equality
   : forall (x : T) (y : T),
       equal_to x y
@@ -590,6 +588,8 @@ Proof.
   intros x y.
   ipso (Identity.reflexivity (equal_to &x &y)).
 Qed.
+
+End bytes. (* Width.conversion.bytes *)
 
 End conversion. (* Width.conversion *)
 

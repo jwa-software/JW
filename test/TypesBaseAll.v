@@ -94,7 +94,7 @@ Definition types_base_all_delivers_kleene3_truth_strict_transitivity
 
 Definition types_base_all_delivers_kleene3_kleene_condition
   : forall (v1 : Kleene3) (v2 : Kleene3), (v1 && ! v1 <= v2 || ! v2)%k3
-  := Kleene3.negation.kleene.
+  := Kleene3.negation.Kleene.
 
 Definition types_base_all_delivers_kleene3_information_bottom
   : forall (v : Kleene3), (Kleene3.unknown [= v)%k3

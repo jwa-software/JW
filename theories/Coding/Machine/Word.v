@@ -72,8 +72,6 @@ Module bytes. (* Width.conversion.bytes *)
 Parameter section
   : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 
-End bytes. (* Width.conversion.bytes *)
-
 (* [Zero] is a zero byte in every place of a word, so it has as many as
  * [x], whichever word [x] is.
  *)
@@ -105,6 +103,8 @@ Parameter equality
       equal_to x y
       = List.equal_to Byte.equal_to
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+
+End bytes. (* Width.conversion.bytes *)
 
 End conversion. (* Width.conversion *)
 
@@ -175,58 +175,56 @@ Proof.
   ipso (Option.some.injectivity &sx).
 Qed.
 
-End bytes. (* Laws.conversion.bytes *)
-
-(* Laws.conversion.zero *)
+(* Laws.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
       = List.map (fun (b : Byte) . Byte.Zero) (W.convert.into.bytes e x).
 Proof.
   intros e x.
-  ipso (W.conversion.zero &e &x).
+  ipso (W.conversion.bytes.zero &e &x).
 Qed.
 
-(* Laws.conversion.flipping *)
+(* Laws.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e (~. x) = List.map Byte.flip (W.convert.into.bytes e x).
 Proof.
   intros e x.
-  ipso (W.conversion.flipping &e &x).
+  ipso (W.conversion.bytes.flipping &e &x).
 Qed.
 
-(* Laws.conversion.conjunction *)
+(* Laws.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x &. y)
       = List.zip.with' Byte.and (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
-  ipso (W.conversion.conjunction &e &x &y).
+  ipso (W.conversion.bytes.conjunction &e &x &y).
 Qed.
 
-(* Laws.conversion.disjunction *)
+(* Laws.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x |. y)
       = List.zip.with' Byte.or (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
-  ipso (W.conversion.disjunction &e &x &y).
+  ipso (W.conversion.bytes.disjunction &e &x &y).
 Qed.
 
-(* Laws.conversion.sejunction *)
+(* Laws.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x ^. y)
       = List.zip.with' Byte.xor (W.convert.into.bytes e x) (W.convert.into.bytes e y).
 Proof.
   intros e x y.
-  ipso (W.conversion.sejunction &e &x &y).
+  ipso (W.conversion.bytes.sejunction &e &x &y).
 Qed.
 
-(* Laws.conversion.equality *)
+(* Laws.conversion.bytes.equality *)
 Theorem equality
   : forall (x : W.T) (y : W.T),
       W.equal_to x y
@@ -234,8 +232,10 @@ Theorem equality
           (W.convert.into.bytes Endian.Big x) (W.convert.into.bytes Endian.Big y).
 Proof.
   intros x y.
-  ipso (W.conversion.equality &x &y).
+  ipso (W.conversion.bytes.equality &x &y).
 Qed.
+
+End bytes. (* Laws.conversion.bytes *)
 
 End conversion. (* Laws.conversion *)
 
@@ -249,8 +249,8 @@ Proof.
     : W.convert.into.bytes Endian.Big (~. ~. &x) = W.convert.into.bytes Endian.Big &x.
   {
     leibniz
-      (W.conversion.flipping Endian.Big (W.flip &x)),
-      (W.conversion.flipping Endian.Big &x)
+      (W.conversion.bytes.flipping Endian.Big (W.flip &x)),
+      (W.conversion.bytes.flipping Endian.Big &x)
       in |- *.
     ipso
       (List.mapping.involution Byte.flip Byte.flipping.involution
@@ -274,12 +274,12 @@ Proof.
       = W.convert.into.bytes Endian.Big (&x &. (&y &. &z)).
   {
     leibniz
-      (W.conversion.conjunction Endian.Big (W.and &x &y) &z),
-      (W.conversion.conjunction Endian.Big &x &y),
-      (W.conversion.conjunction Endian.Big &x (W.and &y &z)),
-      (W.conversion.conjunction Endian.Big &y &z)
+      (W.conversion.bytes.conjunction Endian.Big (W.and &x &y) &z),
+      (W.conversion.bytes.conjunction Endian.Big &x &y),
+      (W.conversion.bytes.conjunction Endian.Big &x (W.and &y &z)),
+      (W.conversion.bytes.conjunction Endian.Big &y &z)
       in |- *.
-    ipso (List.zipping.associativity Byte.and Byte.conjunction.associativity _ _ _).
+    ipso (List.zipping.with'.associativity Byte.and Byte.conjunction.associativity _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -293,10 +293,10 @@ Proof.
     : W.convert.into.bytes Endian.Big (&x &. &y) = W.convert.into.bytes Endian.Big (&y &. &x).
   {
     leibniz
-      (W.conversion.conjunction Endian.Big &x &y),
-      (W.conversion.conjunction Endian.Big &y &x)
+      (W.conversion.bytes.conjunction Endian.Big &x &y),
+      (W.conversion.bytes.conjunction Endian.Big &y &x)
       in |- *.
-    ipso (List.zipping.commutativity Byte.and Byte.conjunction.commutativity _ _).
+    ipso (List.zipping.with'.commutativity Byte.and Byte.conjunction.commutativity _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -323,14 +323,14 @@ Proof.
       : W.convert.into.bytes Endian.Big (~. W.Zero &. &x) = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
-        (W.conversion.conjunction Endian.Big (W.flip W.Zero) &x),
-        (W.conversion.flipping Endian.Big W.Zero),
-        (W.conversion.zero Endian.Big &x),
+        (W.conversion.bytes.conjunction Endian.Big (W.flip W.Zero) &x),
+        (W.conversion.bytes.flipping Endian.Big W.Zero),
+        (W.conversion.bytes.zero Endian.Big &x),
         (List.mapping.composition
           (fun (b : Byte) . Byte.Zero) Byte.flip (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.zipping.left.identity Byte.and (fun (b : Byte) . Byte.flip Byte.Zero) &on_left
+        (List.zipping.with'.left.identity Byte.and (fun (b : Byte) . Byte.flip Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -338,14 +338,14 @@ Proof.
       : W.convert.into.bytes Endian.Big (&x &. ~. W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
-        (W.conversion.conjunction Endian.Big &x (W.flip W.Zero)),
-        (W.conversion.flipping Endian.Big W.Zero),
-        (W.conversion.zero Endian.Big &x),
+        (W.conversion.bytes.conjunction Endian.Big &x (W.flip W.Zero)),
+        (W.conversion.bytes.flipping Endian.Big W.Zero),
+        (W.conversion.bytes.zero Endian.Big &x),
         (List.mapping.composition
           (fun (b : Byte) . Byte.Zero) Byte.flip (W.convert.into.bytes Endian.Big &x))
         in |- *.
       ipso
-        (List.zipping.right.identity Byte.and (fun (b : Byte) . Byte.flip Byte.Zero) &on_right
+        (List.zipping.with'.right.identity Byte.and (fun (b : Byte) . Byte.flip Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -368,14 +368,14 @@ Proof.
       = W.convert.into.bytes Endian.Big ((&x &. &y) ^. (&x &. &z)).
   {
     leibniz
-      (W.conversion.conjunction Endian.Big &x (W.xor &y &z)),
-      (W.conversion.sejunction Endian.Big &y &z),
-      (W.conversion.sejunction Endian.Big (W.and &x &y) (W.and &x &z)),
-      (W.conversion.conjunction Endian.Big &x &y),
-      (W.conversion.conjunction Endian.Big &x &z)
+      (W.conversion.bytes.conjunction Endian.Big &x (W.xor &y &z)),
+      (W.conversion.bytes.sejunction Endian.Big &y &z),
+      (W.conversion.bytes.sejunction Endian.Big (W.and &x &y) (W.and &x &z)),
+      (W.conversion.bytes.conjunction Endian.Big &x &y),
+      (W.conversion.bytes.conjunction Endian.Big &x &z)
       in |- *.
     ipso
-      (List.zipping.left.distributivity Byte.and Byte.xor
+      (List.zipping.with'.left.distributivity Byte.and Byte.xor
         Byte.conjunction.left.distributivity.over.sejunction _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -404,14 +404,14 @@ Proof.
       = W.convert.into.bytes Endian.Big ((&y &. &x) ^. (&z &. &x)).
   {
     leibniz
-      (W.conversion.conjunction Endian.Big (W.xor &y &z) &x),
-      (W.conversion.sejunction Endian.Big &y &z),
-      (W.conversion.sejunction Endian.Big (W.and &y &x) (W.and &z &x)),
-      (W.conversion.conjunction Endian.Big &y &x),
-      (W.conversion.conjunction Endian.Big &z &x)
+      (W.conversion.bytes.conjunction Endian.Big (W.xor &y &z) &x),
+      (W.conversion.bytes.sejunction Endian.Big &y &z),
+      (W.conversion.bytes.sejunction Endian.Big (W.and &y &x) (W.and &z &x)),
+      (W.conversion.bytes.conjunction Endian.Big &y &x),
+      (W.conversion.bytes.conjunction Endian.Big &z &x)
       in |- *.
     ipso
-      (List.zipping.right.distributivity Byte.and Byte.xor
+      (List.zipping.with'.right.distributivity Byte.and Byte.xor
         Byte.conjunction.right.distributivity.over.sejunction _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -458,12 +458,12 @@ Proof.
       = W.convert.into.bytes Endian.Big (&x |. (&y |. &z)).
   {
     leibniz
-      (W.conversion.disjunction Endian.Big (W.or &x &y) &z),
-      (W.conversion.disjunction Endian.Big &x &y),
-      (W.conversion.disjunction Endian.Big &x (W.or &y &z)),
-      (W.conversion.disjunction Endian.Big &y &z)
+      (W.conversion.bytes.disjunction Endian.Big (W.or &x &y) &z),
+      (W.conversion.bytes.disjunction Endian.Big &x &y),
+      (W.conversion.bytes.disjunction Endian.Big &x (W.or &y &z)),
+      (W.conversion.bytes.disjunction Endian.Big &y &z)
       in |- *.
-    ipso (List.zipping.associativity Byte.or Byte.disjunction.associativity _ _ _).
+    ipso (List.zipping.with'.associativity Byte.or Byte.disjunction.associativity _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -477,10 +477,10 @@ Proof.
     : W.convert.into.bytes Endian.Big (&x |. &y) = W.convert.into.bytes Endian.Big (&y |. &x).
   {
     leibniz
-      (W.conversion.disjunction Endian.Big &x &y),
-      (W.conversion.disjunction Endian.Big &y &x)
+      (W.conversion.bytes.disjunction Endian.Big &x &y),
+      (W.conversion.bytes.disjunction Endian.Big &y &x)
       in |- *.
-    ipso (List.zipping.commutativity Byte.or Byte.disjunction.commutativity _ _).
+    ipso (List.zipping.with'.commutativity Byte.or Byte.disjunction.commutativity _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -507,11 +507,11 @@ Proof.
       : W.convert.into.bytes Endian.Big (W.Zero |. &x) = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
-        (W.conversion.disjunction Endian.Big W.Zero &x),
-        (W.conversion.zero Endian.Big &x)
+        (W.conversion.bytes.disjunction Endian.Big W.Zero &x),
+        (W.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.zipping.left.identity Byte.or (fun (b : Byte) . Byte.Zero) &on_left
+        (List.zipping.with'.left.identity Byte.or (fun (b : Byte) . Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -519,11 +519,11 @@ Proof.
       : W.convert.into.bytes Endian.Big (&x |. W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
-        (W.conversion.disjunction Endian.Big &x W.Zero),
-        (W.conversion.zero Endian.Big &x)
+        (W.conversion.bytes.disjunction Endian.Big &x W.Zero),
+        (W.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.zipping.right.identity Byte.or (fun (b : Byte) . Byte.Zero) &on_right
+        (List.zipping.with'.right.identity Byte.or (fun (b : Byte) . Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -544,12 +544,12 @@ Proof.
       = W.convert.into.bytes Endian.Big (&x ^. (&y ^. &z)).
   {
     leibniz
-      (W.conversion.sejunction Endian.Big (W.xor &x &y) &z),
-      (W.conversion.sejunction Endian.Big &x &y),
-      (W.conversion.sejunction Endian.Big &x (W.xor &y &z)),
-      (W.conversion.sejunction Endian.Big &y &z)
+      (W.conversion.bytes.sejunction Endian.Big (W.xor &x &y) &z),
+      (W.conversion.bytes.sejunction Endian.Big &x &y),
+      (W.conversion.bytes.sejunction Endian.Big &x (W.xor &y &z)),
+      (W.conversion.bytes.sejunction Endian.Big &y &z)
       in |- *.
-    ipso (List.zipping.associativity Byte.xor Byte.sejunction.associativity _ _ _).
+    ipso (List.zipping.with'.associativity Byte.xor Byte.sejunction.associativity _ _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -563,10 +563,10 @@ Proof.
     : W.convert.into.bytes Endian.Big (&x ^. &y) = W.convert.into.bytes Endian.Big (&y ^. &x).
   {
     leibniz
-      (W.conversion.sejunction Endian.Big &x &y),
-      (W.conversion.sejunction Endian.Big &y &x)
+      (W.conversion.bytes.sejunction Endian.Big &x &y),
+      (W.conversion.bytes.sejunction Endian.Big &y &x)
       in |- *.
-    ipso (List.zipping.commutativity Byte.xor Byte.sejunction.commutativity _ _).
+    ipso (List.zipping.with'.commutativity Byte.xor Byte.sejunction.commutativity _ _).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
@@ -593,11 +593,11 @@ Proof.
       : W.convert.into.bytes Endian.Big (W.Zero ^. &x) = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
-        (W.conversion.sejunction Endian.Big W.Zero &x),
-        (W.conversion.zero Endian.Big &x)
+        (W.conversion.bytes.sejunction Endian.Big W.Zero &x),
+        (W.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.zipping.left.identity Byte.xor (fun (b : Byte) . Byte.Zero) &on_left
+        (List.zipping.with'.left.identity Byte.xor (fun (b : Byte) . Byte.Zero) &on_left
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -605,11 +605,11 @@ Proof.
       : W.convert.into.bytes Endian.Big (&x ^. W.Zero) = W.convert.into.bytes Endian.Big &x.
     {
       leibniz
-        (W.conversion.sejunction Endian.Big &x W.Zero),
-        (W.conversion.zero Endian.Big &x)
+        (W.conversion.bytes.sejunction Endian.Big &x W.Zero),
+        (W.conversion.bytes.zero Endian.Big &x)
         in |- *.
       ipso
-        (List.zipping.right.identity Byte.xor (fun (b : Byte) . Byte.Zero) &on_right
+        (List.zipping.with'.right.identity Byte.xor (fun (b : Byte) . Byte.Zero) &on_right
           (W.convert.into.bytes Endian.Big &x)).
     }
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -623,11 +623,11 @@ Proof.
     : W.convert.into.bytes Endian.Big (&x ^. &x) = W.convert.into.bytes Endian.Big W.Zero.
   {
     leibniz
-      (W.conversion.sejunction Endian.Big &x &x),
-      (W.conversion.zero Endian.Big &x)
+      (W.conversion.bytes.sejunction Endian.Big &x &x),
+      (W.conversion.bytes.zero Endian.Big &x)
       in |- *.
     ipso
-      (List.zipping.diagonal Byte.xor (fun (b : Byte) . Byte.Zero)
+      (List.zipping.with'.diagonal Byte.xor (fun (b : Byte) . Byte.Zero)
         Byte.sejunction.irreflexivity (W.convert.into.bytes Endian.Big &x)).
   }
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
@@ -642,7 +642,7 @@ Theorem reflection
   : forall (x : W.T) (y : W.T), W.equal_to x y = true <-> x = y.
 Proof.
   intros x y.
-  leibniz (W.conversion.equality &x &y) in |- *.
+  leibniz (W.conversion.bytes.equality &x &y) in |- *.
   divide et impera.
   - intro e.
     let proof bytes

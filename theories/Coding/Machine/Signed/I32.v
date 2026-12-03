@@ -449,13 +449,17 @@ Module convert. (* convert *)
 
 Module into. (* convert.into *)
 
+Module word. (* convert.into.word *)
+
 (* The bits of [x] as a [Word.W32], the same four bytes. *)
-(* convert.into.w32 *)
+(* convert.into.word.w32 *)
 (* [I32 -> Word.W32] *)
 Definition w32 := fun (x : I32) .
   match x with
   | I32.introduction b3 b2 b1 b0 => Word.W32.introduction b3 b2 b1 b0
   end.
+
+End word. (* convert.into.word *)
 
 Module bin. (* convert.into.bin *)
 
@@ -499,13 +503,17 @@ End into. (* convert.into *)
 
 Module from. (* convert.from *)
 
+Module word. (* convert.from.word *)
+
 (* The bits of [w] read as a number. *)
-(* convert.from.w32 *)
+(* convert.from.word.w32 *)
 (* [Word.W32 -> I32] *)
 Definition w32 := fun (w : Word.W32) .
   match w with
   | Word.W32.introduction b3 b2 b1 b0 => I32.introduction b3 b2 b1 b0
   end.
+
+End word. (* convert.from.word *)
 
 Module nat. (* convert.from.nat *)
 
@@ -1238,9 +1246,11 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-Module left. (* reinterpretation.left *)
+Module shifting. (* reinterpretation.shifting *)
 
-(* reinterpretation.left.doubling *)
+Module left. (* reinterpretation.shifting.left *)
+
+(* reinterpretation.shifting.left.doubling *)
 Lemma doubling
   : forall (x : I32),
       (reinterpret.unsigned (shift.left x 1%n0)
@@ -1265,7 +1275,9 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* reinterpretation.left *)
+End left. (* reinterpretation.shifting.left *)
+
+End shifting. (* reinterpretation.shifting *)
 
 Module multiplication. (* reinterpretation.multiplication *)
 
@@ -1316,7 +1328,7 @@ Proof.
       match (Nat0.Fast.addition.identity (10 * &h)%nat0_fast) with | _ right' end.
       leibniz
         (reinterpretation.addition (shift.left &p 1%n0) Zero),
-        (reinterpretation.left.doubling &p),
+        (reinterpretation.shifting.left.doubling &p),
         reinterpretation.zero,
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * reinterpret.unsigned &p)%nat0_fast 0%nat0_fast modulus),
@@ -1339,7 +1351,7 @@ Proof.
       with | spread _ end.
       leibniz
         (reinterpretation.addition (shift.left &p 1%n0) &x),
-        (reinterpretation.left.doubling &p),
+        (reinterpretation.shifting.left.doubling &p),
         &doubled,
         (Nat0.Fast.modulo.sum.left.absorption
           (10 * (reinterpret.unsigned &x * &h))%nat0_fast (reinterpret.unsigned &x)
@@ -1777,12 +1789,14 @@ Proof.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
-Module right. (* conversion.right *)
+Module shifting. (* conversion.shifting *)
+
+Module right. (* conversion.shifting.right *)
 
 (* A shift to the right by one place halves the value, rounding down: the
  * lowest bit is what it drops, and the sign bit copied in keeps the sign.
  *)
-(* conversion.right.halving *)
+(* conversion.shifting.right.halving *)
 Theorem halving
   : forall (x31 : Bit) (x30 : Bit) (x29 : Bit) (x28 : Bit)
       (x27 : Bit) (x26 : Bit) (x25 : Bit) (x24 : Bit)
@@ -2019,7 +2033,9 @@ Proof.
   ipso (Bin.Signed.difference.invariance &balance).
 Qed.
 
-End right. (* conversion.right *)
+End right. (* conversion.shifting.right *)
+
+End shifting. (* conversion.shifting *)
 
 Module bin. (* conversion.bin *)
 
@@ -2502,27 +2518,31 @@ Qed.
 
 End division. (* conversion.division *)
 
-Module w32. (* conversion.w32 *)
+Module word. (* conversion.word *)
 
-(* conversion.w32.retraction *)
-Theorem retraction : forall (w : Word.W32), convert.into.w32 (convert.from.w32 w) = w.
+Module w32. (* conversion.word.w32 *)
+
+(* conversion.word.w32.retraction *)
+Theorem retraction : forall (w : Word.W32), convert.into.word.w32 (convert.from.word.w32 w) = w.
 Proof.
   intros w.
   match &w with | introduction b3 b2 b1 b0 end.
-  simpl convert.from.w32, convert.into.w32 in |- *.
+  simpl convert.from.word.w32, convert.into.word.w32 in |- *.
   quod idem est.
 Qed.
 
-(* conversion.w32.section *)
-Theorem section : forall (x : I32), convert.from.w32 (convert.into.w32 x) = x.
+(* conversion.word.w32.section *)
+Theorem section : forall (x : I32), convert.from.word.w32 (convert.into.word.w32 x) = x.
 Proof.
   intros x.
   match &x with | introduction b3 b2 b1 b0 end.
-  simpl convert.from.w32, convert.into.w32 in |- *.
+  simpl convert.from.word.w32, convert.into.word.w32 in |- *.
   quod idem est.
 Qed.
 
-End w32. (* conversion.w32 *)
+End w32. (* conversion.word.w32 *)
+
+End word. (* conversion.word *)
 
 End conversion. (* conversion *)
 

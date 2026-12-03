@@ -62,6 +62,11 @@ Definition bytes := fun (c : Ascii) .
 
 End literal. (* convert.into.literal *)
 
+(* The character's code, from 0 to 255, as an unsigned byte. *)
+(* convert.into.u8 *)
+(* [Ascii -> U8] *)
+Definition u8 := fun (c : Ascii) . U8.convert.from.byte (convert.into.byte c).
+
 End into. (* convert.into *)
 
 Module from. (* convert.from *)
@@ -110,15 +115,10 @@ End from. (* convert.from *)
 
 End convert. (* convert *)
 
-(* The character's code, from 0 to 255, as an unsigned byte. *)
-(* code *)
-(* [Ascii -> U8] *)
-Definition code := fun (c : Ascii) . U8.convert.from.byte (convert.into.byte c).
-
 (* Characters are ordered by their codes. *)
 (* LessThan *)
 (* [Ascii -> Ascii -> Prop] *)
-Definition LessThan := fun (x : Ascii) (y : Ascii) . (code x < code y)%u8.
+Definition LessThan := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_ascii_scope.
@@ -142,7 +142,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
 
 (* compare *)
 (* [Ascii -> Ascii -> Comparison] *)
-Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (code x) (code y).
+Definition compare := fun (x : Ascii) (y : Ascii) . U8.compare (convert.into.u8 x) (convert.into.u8 y).
 
 (* [Ascii -> Ascii -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -276,13 +276,13 @@ Qed.
 
 End byte. (* conversion.byte *)
 
-Module code. (* conversion.code *)
+Module u8. (* conversion.u8 *)
 
-(* conversion.code.injectivity *)
-Theorem injectivity : forall {x : Ascii} {y : Ascii}, code x = code y -> x = y.
+(* conversion.u8.injectivity *)
+Theorem injectivity : forall {x : Ascii} {y : Ascii}, convert.into.u8 x = convert.into.u8 y -> x = y.
 Proof.
   intros x y e.
-  simpl code in &e.
+  simpl convert.into.u8 in &e.
   congru U8.convert.into.byte, &e |- f.
   leibniz
     (U8.conversion.byte.retraction (convert.into.byte &x)),
@@ -293,7 +293,7 @@ Proof.
   ipso &g.
 Qed.
 
-End code. (* conversion.code *)
+End u8. (* conversion.u8 *)
 
 Module literal. (* conversion.literal *)
 
@@ -357,15 +357,15 @@ Theorem specification
 Proof.
   intros x y.
   simpl compare, LessThan in |- *.
-  let proof s := U8.comparison.specification (code &x) (code &y).
+  let proof s := U8.comparison.specification (convert.into.u8 &x) (convert.into.u8 &y).
   match &s with | strict equality end.
   divide et impera.
   - ipso &strict.
   - divide et impera.
     + intro c.
-      ipso (conversion.code.injectivity (modus aequans &equality, &c)).
+      ipso (conversion.u8.injectivity (modus aequans &equality, &c)).
     + intro e.
-      ipso (modus aequans &equality, (congru code, &e)).
+      ipso (modus aequans &equality, (congru convert.into.u8, &e)).
 Qed.
 
 (* comparison.antisymmetry *)
@@ -374,7 +374,7 @@ Theorem antisymmetry
 Proof.
   intros x y.
   simpl compare in |- *.
-  ipso (U8.comparison.antisymmetry (code &x) (code &y)).
+  ipso (U8.comparison.antisymmetry (convert.into.u8 &x) (convert.into.u8 &y)).
 Qed.
 
 End comparison. (* comparison *)
@@ -807,7 +807,7 @@ Definition concat := fun (s : String) (t : String) .
   Ascii.String.introduction (convert.into.list s ++ convert.into.list t).
 
 Notation "s ++ t" := (concat s t) (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 
 (* String.length *)
 (* [String -> Nat0] *)
@@ -862,24 +862,24 @@ Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Ascii.compare (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 
 (* String.LessThanOrEqualTo *)
 (* [String -> String -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 
 Notation "s > t" := (LessThan t s) (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 Notation "s >= t" := (LessThanOrEqualTo t s) (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 
 (* [String -> String -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -1339,9 +1339,9 @@ Export (notations) Ascii.String.
  * closed one prints back so.
  *)
 String Notation Ascii.String.T Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
-  : jw_ascii_str_scope.
+  : jw_ascii_string_scope.
 
-Bind Scope jw_ascii_str_scope with Ascii.String.T.
+Bind Scope jw_ascii_string_scope with Ascii.String.T.
 
 Existing Instance Ascii.String.Ascii_String_ordered.
 

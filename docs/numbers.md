@@ -53,7 +53,7 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 
 **`m ^ n` is defined on `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast`**: `(2 ^ 10)%n0` is `1024`, and on `Nat.Fast` and `Nat0.Fast` it squares once per bit of `n`.
 
-- Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.n.specialization` states `Power.n Nat.mul k m = Nat.power m k`, and `Power.n0.specialization`, `Power.n.fast.specialization` and `Power.n0.fast.specialization` the same for `Nat0`, `Nat.Fast` and `Nat0.Fast`. Every law of `Power` therefore holds for the four `^`.
+- Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.nat.specialization` states `Power.nat Nat.mul k m = Nat.power m k`, and `Power.nat0.specialization`, `Power.nat.fast.specialization` and `Power.nat0.fast.specialization` the same for `Nat0`, `Nat.Fast` and `Nat0.Fast`. Every law of `Power` therefore holds for the four `^`.
 
 **On `Nat0` and `Nat0.Fast`, a sum or a product is `0` only for the obvious reason**: `addition.conicality` turns `m + n = 0` into `m = 0 /\ n = 0`, and `multiplication.integrality` turns `m * n = 0` into `m = 0 \/ n = 0`. They make both types conical and integral semirings, `Nat0_conical_semiring` and `Nat0_integral_semiring`, `Nat0_Fast_conical_semiring` and `Nat0_Fast_integral_semiring` (see [Algebra](algebra.md)). `Nat0` also gives the tropical semiring on `Tropical.Semi.Ring Nat0`, with `Nat0.min` as its sum and `Nat0.add` as its product: `Nat0_tropical_semiring`, with its idempotent, conical and integral variants.
 
