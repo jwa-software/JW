@@ -52,11 +52,11 @@ Module literal. (* convert.into.literal *)
 Definition bytes := fun (c : Ascii) .
   match c with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-      Byte.convert.into.literal_byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
+      Byte.convert.into.literal.byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
   | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
-      Byte.convert.into.literal_byte
+      Byte.convert.into.literal.byte
         (Byte.introduction 1 1 0 0 0 0 1 b6)
-      :: Byte.convert.into.literal_byte (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
+      :: Byte.convert.into.literal.byte (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
       :: []
   end.
 
@@ -89,13 +89,13 @@ Module literal. (* convert.from.literal *)
 Definition bytes := fun (l : List Literal.Byte) .
   match l with
   | s :: [] =>
-      match Byte.convert.from.literal_byte s with
+      match Byte.convert.from.literal.byte s with
       | Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0 =>
           Some (Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0))
       | _ => None
       end
   | s1 :: s2 :: [] =>
-      match Byte.convert.from.literal_byte s1, Byte.convert.from.literal_byte s2 with
+      match Byte.convert.from.literal.byte s1, Byte.convert.from.literal.byte s2 with
       | Byte.introduction 1 1 0  0  0  0  1  b6,
         Byte.introduction 1 0 b5 b4 b3 b2 b1 b0 =>
           Some (Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0))
@@ -309,16 +309,16 @@ Proof.
   match &b7 with | Zero | One end.
   - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
-      (Byte.conversion.literal_byte.section
+      (Byte.conversion.literal.byte.section
         (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     simpl in |- *.
     quod idem est.
   - simpl convert.into.literal.bytes, convert.from.literal.bytes in |- *.
     leibniz
-      (Byte.conversion.literal_byte.section
+      (Byte.conversion.literal.byte.section
         (Byte.introduction 1 1 0 0 0 0 1 &b6)),
-      (Byte.conversion.literal_byte.section
+      (Byte.conversion.literal.byte.section
         (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0))
       in |- *.
     simpl in |- *.
@@ -946,11 +946,11 @@ Proof.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
   - simpl Ascii.convert.into.literal.bytes in |- *.
-    let x := Byte.convert.into.literal_byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
+    let x := Byte.convert.into.literal.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
-      : Byte.convert.from.literal_byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
-      := Byte.conversion.literal_byte.section
+      : Byte.convert.from.literal.byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
+      := Byte.conversion.literal.byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
     simpl in |- *.
@@ -959,19 +959,19 @@ Proof.
     quod idem est.
   - simpl Ascii.convert.into.literal.bytes in |- *.
     let x1 :=
-      Byte.convert.into.literal_byte
+      Byte.convert.into.literal.byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
       in |- *.
-    let x2 := Byte.convert.into.literal_byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
+    let x2 := Byte.convert.into.literal.byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx1
-      : Byte.convert.from.literal_byte &x1
+      : Byte.convert.from.literal.byte &x1
         = Byte.introduction 1 1 0 0 0 0 1 &b6
-      := Byte.conversion.literal_byte.section
+      := Byte.conversion.literal.byte.section
           (Byte.introduction 1 1 0 0 0 0 1 &b6).
     let proof hx2
-      : Byte.convert.from.literal_byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
-      := Byte.conversion.literal_byte.section
+      : Byte.convert.from.literal.byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
+      := Byte.conversion.literal.byte.section
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.

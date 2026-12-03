@@ -30,21 +30,25 @@ Inductive T : Type :=
 
 Abbreviation W16 := T.
 
+Module byte. (* byte *)
+
 (* The most significant byte. *)
-(* high_byte *)
+(* byte.high *)
 (* [W16 -> Byte] *)
-Definition high_byte := fun (x : W16) .
+Definition high := fun (x : W16) .
   match x with
   | Word.W16.introduction h _ => h
   end.
 
 (* The least significant byte. *)
-(* low_byte *)
+(* byte.low *)
 (* [W16 -> Byte] *)
-Definition low_byte := fun (x : W16) .
+Definition low := fun (x : W16) .
   match x with
   | Word.W16.introduction _ l => l
   end.
+
+End byte. (* byte *)
 
 (* Zero *)
 (* [W16] *)
@@ -53,7 +57,7 @@ Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 (* flip *)
 (* [W16 -> W16] *)
 Definition flip := fun (x : W16) .
-  Word.W16.introduction (Byte.flip (high_byte x)) (Byte.flip (low_byte x)).
+  Word.W16.introduction (Byte.flip (byte.high x)) (Byte.flip (byte.low x)).
 
 Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
@@ -63,7 +67,7 @@ Notation "~. x" := (flip x) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.and (high_byte x) (high_byte y)) (Byte.and (low_byte x) (low_byte y)).
+    (Byte.and (byte.high x) (byte.high y)) (Byte.and (byte.low x) (byte.low y)).
 
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w16_scope.
@@ -72,7 +76,7 @@ Notation "x &. y" := (and x y) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.or (high_byte x) (high_byte y)) (Byte.or (low_byte x) (low_byte y)).
+    (Byte.or (byte.high x) (byte.high y)) (Byte.or (byte.low x) (byte.low y)).
 
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w16_scope.
@@ -81,7 +85,7 @@ Notation "x |. y" := (or x y) (only parsing)
 (* [W16 -> W16 -> W16] *)
 Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
-    (Byte.xor (high_byte x) (high_byte y)) (Byte.xor (low_byte x) (low_byte y)).
+    (Byte.xor (byte.high x) (byte.high y)) (Byte.xor (byte.low x) (byte.low y)).
 
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w16_scope.
@@ -224,13 +228,15 @@ Definition right := fun (x : W16) (k : Nat0) .
 
 End shift. (* shift *)
 
+Module append. (* append *)
+
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past four significant digits is refused.
  *)
-(* append_digit *)
+(* append.digit *)
 (* [Option W16 -> Bit -> Bit -> Bit -> Bit -> Option W16] *)
-Definition append_digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
+Definition digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
   | Some
       (Word.W16.introduction
@@ -243,6 +249,8 @@ Definition append_digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit)
   | _ => None
   end.
 
+End append. (* append *)
+
 Module convert. (* convert *)
 
 Module into. (* convert.into *)
@@ -254,8 +262,8 @@ Module into. (* convert.into *)
 (* [Endian -> W16 -> List Byte] *)
 Definition bytes := fun (e : Endian) (x : W16) .
   match e with
-  | Endian.Little => List.Cons (low_byte x) (List.Cons (high_byte x) List.Nil)
-  | Endian.Big    => List.Cons (high_byte x) (List.Cons (low_byte x) List.Nil)
+  | Endian.Little => List.Cons (byte.low x) (List.Cons (byte.high x) List.Nil)
+  | Endian.Big    => List.Cons (byte.high x) (List.Cons (byte.low x) List.Nil)
   end.
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
@@ -267,10 +275,10 @@ Definition numeral := fun (x : W16) .
       (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
       (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
       Literal.Unsigned.HEX
-        (Byte.hex_digit x15 x14 x13 x12
-          (Byte.hex_digit x11 x10 x9 x8
-            (Byte.hex_digit x7 x6 x5 x4
-              (Byte.hex_digit x3 x2 x1 x0 Literal.HEX.Unsigned.End))))
+        (Byte.digit.hex x15 x14 x13 x12
+          (Byte.digit.hex x11 x10 x9 x8
+            (Byte.digit.hex x7 x6 x5 x4
+              (Byte.digit.hex x3 x2 x1 x0 Literal.HEX.Unsigned.End))))
   end.
 
 End into. (* convert.into *)
@@ -297,37 +305,37 @@ Fixpoint hex (x : Option W16) (h : Literal.HEX.Unsigned) : Option W16 :=
   | Literal.HEX.Unsigned.End         =>
       x
   | Literal.HEX.Unsigned.Zero h'     =>
-      hex (append_digit x 0 0 0 0) h'
+      hex (append.digit x 0 0 0 0) h'
   | Literal.HEX.Unsigned.One h'      =>
-      hex (append_digit x 0 0 0 1) h'
+      hex (append.digit x 0 0 0 1) h'
   | Literal.HEX.Unsigned.Two h'      =>
-      hex (append_digit x 0 0 1 0) h'
+      hex (append.digit x 0 0 1 0) h'
   | Literal.HEX.Unsigned.Three h'    =>
-      hex (append_digit x 0 0 1 1) h'
+      hex (append.digit x 0 0 1 1) h'
   | Literal.HEX.Unsigned.Four h'     =>
-      hex (append_digit x 0 1 0 0) h'
+      hex (append.digit x 0 1 0 0) h'
   | Literal.HEX.Unsigned.Five h'     =>
-      hex (append_digit x 0 1 0 1) h'
+      hex (append.digit x 0 1 0 1) h'
   | Literal.HEX.Unsigned.Six h'      =>
-      hex (append_digit x 0 1 1 0) h'
+      hex (append.digit x 0 1 1 0) h'
   | Literal.HEX.Unsigned.Seven h'    =>
-      hex (append_digit x 0 1 1 1) h'
+      hex (append.digit x 0 1 1 1) h'
   | Literal.HEX.Unsigned.Eight h'    =>
-      hex (append_digit x 1 0 0 0) h'
+      hex (append.digit x 1 0 0 0) h'
   | Literal.HEX.Unsigned.Nine h'     =>
-      hex (append_digit x 1 0 0 1) h'
+      hex (append.digit x 1 0 0 1) h'
   | Literal.HEX.Unsigned.Ten h'      =>
-      hex (append_digit x 1 0 1 0) h'
+      hex (append.digit x 1 0 1 0) h'
   | Literal.HEX.Unsigned.Eleven h'   =>
-      hex (append_digit x 1 0 1 1) h'
+      hex (append.digit x 1 0 1 1) h'
   | Literal.HEX.Unsigned.Twelve h'   =>
-      hex (append_digit x 1 1 0 0) h'
+      hex (append.digit x 1 1 0 0) h'
   | Literal.HEX.Unsigned.Thirteen h' =>
-      hex (append_digit x 1 1 0 1) h'
+      hex (append.digit x 1 1 0 1) h'
   | Literal.HEX.Unsigned.Fourteen h' =>
-      hex (append_digit x 1 1 1 0) h'
+      hex (append.digit x 1 1 1 0) h'
   | Literal.HEX.Unsigned.Fifteen h'  =>
-      hex (append_digit x 1 1 1 1) h'
+      hex (append.digit x 1 1 1 1) h'
   end.
 
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is

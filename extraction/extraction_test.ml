@@ -54,17 +54,17 @@ let int_of_signed_bin = function
 
 (* A flag and an [I8] result, as OCaml integers. *)
 let i8_flagged (flag, x) =
-  flag = Bit.One, int_of_signed_bin (I8.Coq_convert.Coq_into.b_signed x)
+  flag = Bit.One, int_of_signed_bin (I8.Coq_convert.Coq_into.Coq_bin.signed x)
 ;;
 
-let i8 k = I8.Coq_convert.Coq_from.b_signed (signed_bin k)
+let i8 k = I8.Coq_convert.Coq_from.Coq_bin.signed (signed_bin k)
 
 (* A carry or borrow and a [U8] result, as OCaml integers. *)
 let u8_flagged (flag, x) =
   flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.Coq_nat0.fast x)
 ;;
 
-let u8 k = U8.Coq_convert.Coq_from.b_signed (signed_bin k)
+let u8 k = U8.Coq_convert.Coq_from.Coq_bin.signed (signed_bin k)
 
 (* [2^n - 1] and [2^n] as [Nat.Fast] values, for numbers past OCaml's [int]. *)
 let rec ones n = if n = 1 then Nat.Fast.Unity else Nat.Fast.AppendOne (ones (n - 1))
@@ -497,63 +497,64 @@ let () =
      && int_of_bin0 (IsoWeekDate.weeks_in_year (bin 2024)) = 52
      && int_of_bin0 (IsoWeekDate.weeks_in_year (bin 2026)) = 53);
   check
-    "I8.add_with_overflow 100 27"
-    (i8_flagged (I8.add_with_overflow (i8 100) (i8 27)) = (false, 127));
+    "I8.add.with'.overflow 100 27"
+    (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 100) (i8 27)) = (false, 127));
   check
-    "I8.add_with_overflow 127 1"
-    (i8_flagged (I8.add_with_overflow (i8 127) (i8 1)) = (true, -128));
+    "I8.add.with'.overflow 127 1"
+    (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 127) (i8 1)) = (true, -128));
   check
-    "I8.add_with_overflow (-128) (-1)"
-    (i8_flagged (I8.add_with_overflow (i8 (-128)) (i8 (-1))) = (true, 127));
+    "I8.add.with'.overflow (-128) (-1)"
+    (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 (-128)) (i8 (-1))) = (true, 127));
   check
-    "I8.sub_with_overflow (-128) 1"
-    (i8_flagged (I8.sub_with_overflow (i8 (-128)) (i8 1)) = (true, 127));
+    "I8.sub.with'.overflow (-128) 1"
+    (i8_flagged (I8.Coq_sub.Coq_with'.overflow (i8 (-128)) (i8 1)) = (true, 127));
   check
-    "I8.sub_with_overflow 0 (-128)"
-    (i8_flagged (I8.sub_with_overflow (i8 0) (i8 (-128))) = (true, -128));
+    "I8.sub.with'.overflow 0 (-128)"
+    (i8_flagged (I8.Coq_sub.Coq_with'.overflow (i8 0) (i8 (-128))) = (true, -128));
   check
     "I8.negate (-128)"
-    (int_of_signed_bin (I8.Coq_convert.Coq_into.b_signed (I8.negate (i8 (-128)))) = -128);
+    (int_of_signed_bin (I8.Coq_convert.Coq_into.Coq_bin.signed (I8.negate (i8 (-128))))
+     = -128);
   check
-    "U8.add_with_carry 0 200 100"
-    (u8_flagged (U8.add_with_carry Bit.Zero (u8 200) (u8 100)) = (true, 44));
+    "U8.add.with'.carry 0 200 100"
+    (u8_flagged (U8.Coq_add.Coq_with'.carry Bit.Zero (u8 200) (u8 100)) = (true, 44));
   check
-    "U8.sub_with_borrow 0 3 5"
-    (u8_flagged (U8.sub_with_borrow Bit.Zero (u8 3) (u8 5)) = (true, 254));
+    "U8.sub.with'.borrow 0 3 5"
+    (u8_flagged (U8.Coq_sub.Coq_with'.borrow Bit.Zero (u8 3) (u8 5)) = (true, 254));
   check
-    "U8.add_with_carry 0 100 27"
-    (u8_flagged (U8.add_with_carry Bit.Zero (u8 100) (u8 27)) = (false, 127));
+    "U8.add.with'.carry 0 100 27"
+    (u8_flagged (U8.Coq_add.Coq_with'.carry Bit.Zero (u8 100) (u8 27)) = (false, 127));
   check
-    "U8.mul_with_overflow 16 16"
-    (u8_flagged (U8.mul_with_overflow (u8 16) (u8 16)) = (true, 0));
+    "U8.mul.with'.overflow 16 16"
+    (u8_flagged (U8.Coq_mul.Coq_with'.overflow (u8 16) (u8 16)) = (true, 0));
   check
-    "U8.mul_with_overflow 15 17"
-    (u8_flagged (U8.mul_with_overflow (u8 15) (u8 17)) = (false, 255));
+    "U8.mul.with'.overflow 15 17"
+    (u8_flagged (U8.Coq_mul.Coq_with'.overflow (u8 15) (u8 17)) = (false, 255));
   check
-    "I8.mul_with_overflow 16 8"
-    (i8_flagged (I8.mul_with_overflow (i8 16) (i8 8)) = (true, -128));
+    "I8.mul.with'.overflow 16 8"
+    (i8_flagged (I8.Coq_mul.Coq_with'.overflow (i8 16) (i8 8)) = (true, -128));
   check
-    "I8.mul_with_overflow (-16) 8"
-    (i8_flagged (I8.mul_with_overflow (i8 (-16)) (i8 8)) = (false, -128));
+    "I8.mul.with'.overflow (-16) 8"
+    (i8_flagged (I8.Coq_mul.Coq_with'.overflow (i8 (-16)) (i8 8)) = (false, -128));
   (let flag, sum =
-     I64.add_with_overflow
-       (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive (ones 63)))
-       (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive Nat.Fast.Unity))
+     I64.Coq_add.Coq_with'.overflow
+       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive (ones 63)))
+       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Nat.Fast.Unity))
    in
    check
-     "I64.add_with_overflow 9223372036854775807 1"
+     "I64.add.with'.overflow 9223372036854775807 1"
      (flag = Bit.One
-      && I64.Coq_convert.Coq_into.b_signed sum = Bin.Signed.Negative (power2 63)));
+      && I64.Coq_convert.Coq_into.Coq_bin.signed sum = Bin.Signed.Negative (power2 63)));
   let flag, sum =
-    I64.add_with_overflow
-      (I64.Coq_convert.Coq_from.b_signed
+    I64.Coq_add.Coq_with'.overflow
+      (I64.Coq_convert.Coq_from.Coq_bin.signed
          (Bin.Signed.Positive (Nat.Fast.AppendZero (ones 62))))
-      (I64.Coq_convert.Coq_from.b_signed (Bin.Signed.Positive Nat.Fast.Unity))
+      (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Nat.Fast.Unity))
   in
   check
-    "I64.add_with_overflow 9223372036854775806 1"
+    "I64.add.with'.overflow 9223372036854775806 1"
     (flag = Bit.Zero
-     && I64.Coq_convert.Coq_into.b_signed sum = Bin.Signed.Positive (ones 63))
+     && I64.Coq_convert.Coq_into.Coq_bin.signed sum = Bin.Signed.Positive (ones 63))
 ;;
 
 let json_value =

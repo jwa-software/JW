@@ -177,10 +177,12 @@ Definition right := fun (x : U64) (k : Nat0) .
 
 End shift. (* shift *)
 
+Module append. (* append *)
+
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* append_bit *)
+(* append.bit *)
 (* [Bit -> U64 -> U64] *)
-Definition append_bit := fun (b : Bit) (x : U64) .
+Definition bit := fun (b : Bit) (x : U64) .
   match x with
   | U64.introduction (Byte.introduction _ x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
@@ -200,12 +202,18 @@ Definition append_bit := fun (b : Bit) (x : U64) .
         (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
-(* The carry out and the sum of [carry + x + y], the carry rippling up from
+End append. (* append *)
+
+Module add. (* add *)
+
+Module with'. (* add.with' *)
+
+(* The carry out and the sum of [carried + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* add_with_carry *)
+(* add.with'.carry *)
 (* [Bit -> U64 -> U64 -> Product Bit U64] *)
-Definition add_with_carry := fun (carry : Bit) (x : U64) (y : U64) .
+Definition carry := fun (carried : Bit) (x : U64) (y : U64) .
   match x with
   | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
@@ -224,70 +232,70 @@ Definition add_with_carry := fun (carry : Bit) (x : U64) (y : U64) .
           (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
           (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
           (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-          let r0 := Bit.add_with_carry carry x0 y0 in
-          let r1 := Bit.add_with_carry (pi_1 r0) x1 y1 in
-          let r2 := Bit.add_with_carry (pi_1 r1) x2 y2 in
-          let r3 := Bit.add_with_carry (pi_1 r2) x3 y3 in
-          let r4 := Bit.add_with_carry (pi_1 r3) x4 y4 in
-          let r5 := Bit.add_with_carry (pi_1 r4) x5 y5 in
-          let r6 := Bit.add_with_carry (pi_1 r5) x6 y6 in
-          let r7 := Bit.add_with_carry (pi_1 r6) x7 y7 in
-          let r8 := Bit.add_with_carry (pi_1 r7) x8 y8 in
-          let r9 := Bit.add_with_carry (pi_1 r8) x9 y9 in
-          let r10 := Bit.add_with_carry (pi_1 r9) x10 y10 in
-          let r11 := Bit.add_with_carry (pi_1 r10) x11 y11 in
-          let r12 := Bit.add_with_carry (pi_1 r11) x12 y12 in
-          let r13 := Bit.add_with_carry (pi_1 r12) x13 y13 in
-          let r14 := Bit.add_with_carry (pi_1 r13) x14 y14 in
-          let r15 := Bit.add_with_carry (pi_1 r14) x15 y15 in
-          let r16 := Bit.add_with_carry (pi_1 r15) x16 y16 in
-          let r17 := Bit.add_with_carry (pi_1 r16) x17 y17 in
-          let r18 := Bit.add_with_carry (pi_1 r17) x18 y18 in
-          let r19 := Bit.add_with_carry (pi_1 r18) x19 y19 in
-          let r20 := Bit.add_with_carry (pi_1 r19) x20 y20 in
-          let r21 := Bit.add_with_carry (pi_1 r20) x21 y21 in
-          let r22 := Bit.add_with_carry (pi_1 r21) x22 y22 in
-          let r23 := Bit.add_with_carry (pi_1 r22) x23 y23 in
-          let r24 := Bit.add_with_carry (pi_1 r23) x24 y24 in
-          let r25 := Bit.add_with_carry (pi_1 r24) x25 y25 in
-          let r26 := Bit.add_with_carry (pi_1 r25) x26 y26 in
-          let r27 := Bit.add_with_carry (pi_1 r26) x27 y27 in
-          let r28 := Bit.add_with_carry (pi_1 r27) x28 y28 in
-          let r29 := Bit.add_with_carry (pi_1 r28) x29 y29 in
-          let r30 := Bit.add_with_carry (pi_1 r29) x30 y30 in
-          let r31 := Bit.add_with_carry (pi_1 r30) x31 y31 in
-          let r32 := Bit.add_with_carry (pi_1 r31) x32 y32 in
-          let r33 := Bit.add_with_carry (pi_1 r32) x33 y33 in
-          let r34 := Bit.add_with_carry (pi_1 r33) x34 y34 in
-          let r35 := Bit.add_with_carry (pi_1 r34) x35 y35 in
-          let r36 := Bit.add_with_carry (pi_1 r35) x36 y36 in
-          let r37 := Bit.add_with_carry (pi_1 r36) x37 y37 in
-          let r38 := Bit.add_with_carry (pi_1 r37) x38 y38 in
-          let r39 := Bit.add_with_carry (pi_1 r38) x39 y39 in
-          let r40 := Bit.add_with_carry (pi_1 r39) x40 y40 in
-          let r41 := Bit.add_with_carry (pi_1 r40) x41 y41 in
-          let r42 := Bit.add_with_carry (pi_1 r41) x42 y42 in
-          let r43 := Bit.add_with_carry (pi_1 r42) x43 y43 in
-          let r44 := Bit.add_with_carry (pi_1 r43) x44 y44 in
-          let r45 := Bit.add_with_carry (pi_1 r44) x45 y45 in
-          let r46 := Bit.add_with_carry (pi_1 r45) x46 y46 in
-          let r47 := Bit.add_with_carry (pi_1 r46) x47 y47 in
-          let r48 := Bit.add_with_carry (pi_1 r47) x48 y48 in
-          let r49 := Bit.add_with_carry (pi_1 r48) x49 y49 in
-          let r50 := Bit.add_with_carry (pi_1 r49) x50 y50 in
-          let r51 := Bit.add_with_carry (pi_1 r50) x51 y51 in
-          let r52 := Bit.add_with_carry (pi_1 r51) x52 y52 in
-          let r53 := Bit.add_with_carry (pi_1 r52) x53 y53 in
-          let r54 := Bit.add_with_carry (pi_1 r53) x54 y54 in
-          let r55 := Bit.add_with_carry (pi_1 r54) x55 y55 in
-          let r56 := Bit.add_with_carry (pi_1 r55) x56 y56 in
-          let r57 := Bit.add_with_carry (pi_1 r56) x57 y57 in
-          let r58 := Bit.add_with_carry (pi_1 r57) x58 y58 in
-          let r59 := Bit.add_with_carry (pi_1 r58) x59 y59 in
-          let r60 := Bit.add_with_carry (pi_1 r59) x60 y60 in
-          let r61 := Bit.add_with_carry (pi_1 r60) x61 y61 in
-          let r62 := Bit.add_with_carry (pi_1 r61) x62 y62 in
-          let r63 := Bit.add_with_carry (pi_1 r62) x63 y63 in
+          let r0 := Bit.add.with'.carry carried x0 y0 in
+          let r1 := Bit.add.with'.carry (pi_1 r0) x1 y1 in
+          let r2 := Bit.add.with'.carry (pi_1 r1) x2 y2 in
+          let r3 := Bit.add.with'.carry (pi_1 r2) x3 y3 in
+          let r4 := Bit.add.with'.carry (pi_1 r3) x4 y4 in
+          let r5 := Bit.add.with'.carry (pi_1 r4) x5 y5 in
+          let r6 := Bit.add.with'.carry (pi_1 r5) x6 y6 in
+          let r7 := Bit.add.with'.carry (pi_1 r6) x7 y7 in
+          let r8 := Bit.add.with'.carry (pi_1 r7) x8 y8 in
+          let r9 := Bit.add.with'.carry (pi_1 r8) x9 y9 in
+          let r10 := Bit.add.with'.carry (pi_1 r9) x10 y10 in
+          let r11 := Bit.add.with'.carry (pi_1 r10) x11 y11 in
+          let r12 := Bit.add.with'.carry (pi_1 r11) x12 y12 in
+          let r13 := Bit.add.with'.carry (pi_1 r12) x13 y13 in
+          let r14 := Bit.add.with'.carry (pi_1 r13) x14 y14 in
+          let r15 := Bit.add.with'.carry (pi_1 r14) x15 y15 in
+          let r16 := Bit.add.with'.carry (pi_1 r15) x16 y16 in
+          let r17 := Bit.add.with'.carry (pi_1 r16) x17 y17 in
+          let r18 := Bit.add.with'.carry (pi_1 r17) x18 y18 in
+          let r19 := Bit.add.with'.carry (pi_1 r18) x19 y19 in
+          let r20 := Bit.add.with'.carry (pi_1 r19) x20 y20 in
+          let r21 := Bit.add.with'.carry (pi_1 r20) x21 y21 in
+          let r22 := Bit.add.with'.carry (pi_1 r21) x22 y22 in
+          let r23 := Bit.add.with'.carry (pi_1 r22) x23 y23 in
+          let r24 := Bit.add.with'.carry (pi_1 r23) x24 y24 in
+          let r25 := Bit.add.with'.carry (pi_1 r24) x25 y25 in
+          let r26 := Bit.add.with'.carry (pi_1 r25) x26 y26 in
+          let r27 := Bit.add.with'.carry (pi_1 r26) x27 y27 in
+          let r28 := Bit.add.with'.carry (pi_1 r27) x28 y28 in
+          let r29 := Bit.add.with'.carry (pi_1 r28) x29 y29 in
+          let r30 := Bit.add.with'.carry (pi_1 r29) x30 y30 in
+          let r31 := Bit.add.with'.carry (pi_1 r30) x31 y31 in
+          let r32 := Bit.add.with'.carry (pi_1 r31) x32 y32 in
+          let r33 := Bit.add.with'.carry (pi_1 r32) x33 y33 in
+          let r34 := Bit.add.with'.carry (pi_1 r33) x34 y34 in
+          let r35 := Bit.add.with'.carry (pi_1 r34) x35 y35 in
+          let r36 := Bit.add.with'.carry (pi_1 r35) x36 y36 in
+          let r37 := Bit.add.with'.carry (pi_1 r36) x37 y37 in
+          let r38 := Bit.add.with'.carry (pi_1 r37) x38 y38 in
+          let r39 := Bit.add.with'.carry (pi_1 r38) x39 y39 in
+          let r40 := Bit.add.with'.carry (pi_1 r39) x40 y40 in
+          let r41 := Bit.add.with'.carry (pi_1 r40) x41 y41 in
+          let r42 := Bit.add.with'.carry (pi_1 r41) x42 y42 in
+          let r43 := Bit.add.with'.carry (pi_1 r42) x43 y43 in
+          let r44 := Bit.add.with'.carry (pi_1 r43) x44 y44 in
+          let r45 := Bit.add.with'.carry (pi_1 r44) x45 y45 in
+          let r46 := Bit.add.with'.carry (pi_1 r45) x46 y46 in
+          let r47 := Bit.add.with'.carry (pi_1 r46) x47 y47 in
+          let r48 := Bit.add.with'.carry (pi_1 r47) x48 y48 in
+          let r49 := Bit.add.with'.carry (pi_1 r48) x49 y49 in
+          let r50 := Bit.add.with'.carry (pi_1 r49) x50 y50 in
+          let r51 := Bit.add.with'.carry (pi_1 r50) x51 y51 in
+          let r52 := Bit.add.with'.carry (pi_1 r51) x52 y52 in
+          let r53 := Bit.add.with'.carry (pi_1 r52) x53 y53 in
+          let r54 := Bit.add.with'.carry (pi_1 r53) x54 y54 in
+          let r55 := Bit.add.with'.carry (pi_1 r54) x55 y55 in
+          let r56 := Bit.add.with'.carry (pi_1 r55) x56 y56 in
+          let r57 := Bit.add.with'.carry (pi_1 r56) x57 y57 in
+          let r58 := Bit.add.with'.carry (pi_1 r57) x58 y58 in
+          let r59 := Bit.add.with'.carry (pi_1 r58) x59 y59 in
+          let r60 := Bit.add.with'.carry (pi_1 r59) x60 y60 in
+          let r61 := Bit.add.with'.carry (pi_1 r60) x61 y61 in
+          let r62 := Bit.add.with'.carry (pi_1 r61) x62 y62 in
+          let r63 := Bit.add.with'.carry (pi_1 r62) x63 y63 in
           (pi_1 r63,
             U64.introduction
               (Byte.introduction
@@ -317,19 +325,27 @@ Definition add_with_carry := fun (carry : Bit) (x : U64) (y : U64) .
       end
   end%prod.
 
+End with'. (* add.with' *)
+
+End add. (* add *)
+
 (* add *)
 (* [U64 -> U64 -> U64] *)
-Definition add := fun (x : U64) (y : U64) . (pi_2 (add_with_carry 0 x y))%prod.
+Definition add := fun (x : U64) (y : U64) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
   : jw_u64_scope.
 
-(* The borrow out and the difference of [x - y - borrow], the borrow
- * rippling up as the carry does in [add_with_carry].
+Module sub. (* sub *)
+
+Module with'. (* sub.with' *)
+
+(* The borrow out and the difference of [x - y - borrowed], the borrow
+ * rippling up as the carry does in [add.with'.carry].
  *)
-(* sub_with_borrow *)
+(* sub.with'.borrow *)
 (* [Bit -> U64 -> U64 -> Product Bit U64] *)
-Definition sub_with_borrow := fun (borrow : Bit) (x : U64) (y : U64) .
+Definition borrow := fun (borrowed : Bit) (x : U64) (y : U64) .
   match x with
   | U64.introduction (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
       (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
@@ -348,70 +364,70 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : U64) (y : U64) .
           (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
           (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
           (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-          let r0 := Bit.sub_with_borrow borrow x0 y0 in
-          let r1 := Bit.sub_with_borrow (pi_1 r0) x1 y1 in
-          let r2 := Bit.sub_with_borrow (pi_1 r1) x2 y2 in
-          let r3 := Bit.sub_with_borrow (pi_1 r2) x3 y3 in
-          let r4 := Bit.sub_with_borrow (pi_1 r3) x4 y4 in
-          let r5 := Bit.sub_with_borrow (pi_1 r4) x5 y5 in
-          let r6 := Bit.sub_with_borrow (pi_1 r5) x6 y6 in
-          let r7 := Bit.sub_with_borrow (pi_1 r6) x7 y7 in
-          let r8 := Bit.sub_with_borrow (pi_1 r7) x8 y8 in
-          let r9 := Bit.sub_with_borrow (pi_1 r8) x9 y9 in
-          let r10 := Bit.sub_with_borrow (pi_1 r9) x10 y10 in
-          let r11 := Bit.sub_with_borrow (pi_1 r10) x11 y11 in
-          let r12 := Bit.sub_with_borrow (pi_1 r11) x12 y12 in
-          let r13 := Bit.sub_with_borrow (pi_1 r12) x13 y13 in
-          let r14 := Bit.sub_with_borrow (pi_1 r13) x14 y14 in
-          let r15 := Bit.sub_with_borrow (pi_1 r14) x15 y15 in
-          let r16 := Bit.sub_with_borrow (pi_1 r15) x16 y16 in
-          let r17 := Bit.sub_with_borrow (pi_1 r16) x17 y17 in
-          let r18 := Bit.sub_with_borrow (pi_1 r17) x18 y18 in
-          let r19 := Bit.sub_with_borrow (pi_1 r18) x19 y19 in
-          let r20 := Bit.sub_with_borrow (pi_1 r19) x20 y20 in
-          let r21 := Bit.sub_with_borrow (pi_1 r20) x21 y21 in
-          let r22 := Bit.sub_with_borrow (pi_1 r21) x22 y22 in
-          let r23 := Bit.sub_with_borrow (pi_1 r22) x23 y23 in
-          let r24 := Bit.sub_with_borrow (pi_1 r23) x24 y24 in
-          let r25 := Bit.sub_with_borrow (pi_1 r24) x25 y25 in
-          let r26 := Bit.sub_with_borrow (pi_1 r25) x26 y26 in
-          let r27 := Bit.sub_with_borrow (pi_1 r26) x27 y27 in
-          let r28 := Bit.sub_with_borrow (pi_1 r27) x28 y28 in
-          let r29 := Bit.sub_with_borrow (pi_1 r28) x29 y29 in
-          let r30 := Bit.sub_with_borrow (pi_1 r29) x30 y30 in
-          let r31 := Bit.sub_with_borrow (pi_1 r30) x31 y31 in
-          let r32 := Bit.sub_with_borrow (pi_1 r31) x32 y32 in
-          let r33 := Bit.sub_with_borrow (pi_1 r32) x33 y33 in
-          let r34 := Bit.sub_with_borrow (pi_1 r33) x34 y34 in
-          let r35 := Bit.sub_with_borrow (pi_1 r34) x35 y35 in
-          let r36 := Bit.sub_with_borrow (pi_1 r35) x36 y36 in
-          let r37 := Bit.sub_with_borrow (pi_1 r36) x37 y37 in
-          let r38 := Bit.sub_with_borrow (pi_1 r37) x38 y38 in
-          let r39 := Bit.sub_with_borrow (pi_1 r38) x39 y39 in
-          let r40 := Bit.sub_with_borrow (pi_1 r39) x40 y40 in
-          let r41 := Bit.sub_with_borrow (pi_1 r40) x41 y41 in
-          let r42 := Bit.sub_with_borrow (pi_1 r41) x42 y42 in
-          let r43 := Bit.sub_with_borrow (pi_1 r42) x43 y43 in
-          let r44 := Bit.sub_with_borrow (pi_1 r43) x44 y44 in
-          let r45 := Bit.sub_with_borrow (pi_1 r44) x45 y45 in
-          let r46 := Bit.sub_with_borrow (pi_1 r45) x46 y46 in
-          let r47 := Bit.sub_with_borrow (pi_1 r46) x47 y47 in
-          let r48 := Bit.sub_with_borrow (pi_1 r47) x48 y48 in
-          let r49 := Bit.sub_with_borrow (pi_1 r48) x49 y49 in
-          let r50 := Bit.sub_with_borrow (pi_1 r49) x50 y50 in
-          let r51 := Bit.sub_with_borrow (pi_1 r50) x51 y51 in
-          let r52 := Bit.sub_with_borrow (pi_1 r51) x52 y52 in
-          let r53 := Bit.sub_with_borrow (pi_1 r52) x53 y53 in
-          let r54 := Bit.sub_with_borrow (pi_1 r53) x54 y54 in
-          let r55 := Bit.sub_with_borrow (pi_1 r54) x55 y55 in
-          let r56 := Bit.sub_with_borrow (pi_1 r55) x56 y56 in
-          let r57 := Bit.sub_with_borrow (pi_1 r56) x57 y57 in
-          let r58 := Bit.sub_with_borrow (pi_1 r57) x58 y58 in
-          let r59 := Bit.sub_with_borrow (pi_1 r58) x59 y59 in
-          let r60 := Bit.sub_with_borrow (pi_1 r59) x60 y60 in
-          let r61 := Bit.sub_with_borrow (pi_1 r60) x61 y61 in
-          let r62 := Bit.sub_with_borrow (pi_1 r61) x62 y62 in
-          let r63 := Bit.sub_with_borrow (pi_1 r62) x63 y63 in
+          let r0 := Bit.sub.with'.borrow borrowed x0 y0 in
+          let r1 := Bit.sub.with'.borrow (pi_1 r0) x1 y1 in
+          let r2 := Bit.sub.with'.borrow (pi_1 r1) x2 y2 in
+          let r3 := Bit.sub.with'.borrow (pi_1 r2) x3 y3 in
+          let r4 := Bit.sub.with'.borrow (pi_1 r3) x4 y4 in
+          let r5 := Bit.sub.with'.borrow (pi_1 r4) x5 y5 in
+          let r6 := Bit.sub.with'.borrow (pi_1 r5) x6 y6 in
+          let r7 := Bit.sub.with'.borrow (pi_1 r6) x7 y7 in
+          let r8 := Bit.sub.with'.borrow (pi_1 r7) x8 y8 in
+          let r9 := Bit.sub.with'.borrow (pi_1 r8) x9 y9 in
+          let r10 := Bit.sub.with'.borrow (pi_1 r9) x10 y10 in
+          let r11 := Bit.sub.with'.borrow (pi_1 r10) x11 y11 in
+          let r12 := Bit.sub.with'.borrow (pi_1 r11) x12 y12 in
+          let r13 := Bit.sub.with'.borrow (pi_1 r12) x13 y13 in
+          let r14 := Bit.sub.with'.borrow (pi_1 r13) x14 y14 in
+          let r15 := Bit.sub.with'.borrow (pi_1 r14) x15 y15 in
+          let r16 := Bit.sub.with'.borrow (pi_1 r15) x16 y16 in
+          let r17 := Bit.sub.with'.borrow (pi_1 r16) x17 y17 in
+          let r18 := Bit.sub.with'.borrow (pi_1 r17) x18 y18 in
+          let r19 := Bit.sub.with'.borrow (pi_1 r18) x19 y19 in
+          let r20 := Bit.sub.with'.borrow (pi_1 r19) x20 y20 in
+          let r21 := Bit.sub.with'.borrow (pi_1 r20) x21 y21 in
+          let r22 := Bit.sub.with'.borrow (pi_1 r21) x22 y22 in
+          let r23 := Bit.sub.with'.borrow (pi_1 r22) x23 y23 in
+          let r24 := Bit.sub.with'.borrow (pi_1 r23) x24 y24 in
+          let r25 := Bit.sub.with'.borrow (pi_1 r24) x25 y25 in
+          let r26 := Bit.sub.with'.borrow (pi_1 r25) x26 y26 in
+          let r27 := Bit.sub.with'.borrow (pi_1 r26) x27 y27 in
+          let r28 := Bit.sub.with'.borrow (pi_1 r27) x28 y28 in
+          let r29 := Bit.sub.with'.borrow (pi_1 r28) x29 y29 in
+          let r30 := Bit.sub.with'.borrow (pi_1 r29) x30 y30 in
+          let r31 := Bit.sub.with'.borrow (pi_1 r30) x31 y31 in
+          let r32 := Bit.sub.with'.borrow (pi_1 r31) x32 y32 in
+          let r33 := Bit.sub.with'.borrow (pi_1 r32) x33 y33 in
+          let r34 := Bit.sub.with'.borrow (pi_1 r33) x34 y34 in
+          let r35 := Bit.sub.with'.borrow (pi_1 r34) x35 y35 in
+          let r36 := Bit.sub.with'.borrow (pi_1 r35) x36 y36 in
+          let r37 := Bit.sub.with'.borrow (pi_1 r36) x37 y37 in
+          let r38 := Bit.sub.with'.borrow (pi_1 r37) x38 y38 in
+          let r39 := Bit.sub.with'.borrow (pi_1 r38) x39 y39 in
+          let r40 := Bit.sub.with'.borrow (pi_1 r39) x40 y40 in
+          let r41 := Bit.sub.with'.borrow (pi_1 r40) x41 y41 in
+          let r42 := Bit.sub.with'.borrow (pi_1 r41) x42 y42 in
+          let r43 := Bit.sub.with'.borrow (pi_1 r42) x43 y43 in
+          let r44 := Bit.sub.with'.borrow (pi_1 r43) x44 y44 in
+          let r45 := Bit.sub.with'.borrow (pi_1 r44) x45 y45 in
+          let r46 := Bit.sub.with'.borrow (pi_1 r45) x46 y46 in
+          let r47 := Bit.sub.with'.borrow (pi_1 r46) x47 y47 in
+          let r48 := Bit.sub.with'.borrow (pi_1 r47) x48 y48 in
+          let r49 := Bit.sub.with'.borrow (pi_1 r48) x49 y49 in
+          let r50 := Bit.sub.with'.borrow (pi_1 r49) x50 y50 in
+          let r51 := Bit.sub.with'.borrow (pi_1 r50) x51 y51 in
+          let r52 := Bit.sub.with'.borrow (pi_1 r51) x52 y52 in
+          let r53 := Bit.sub.with'.borrow (pi_1 r52) x53 y53 in
+          let r54 := Bit.sub.with'.borrow (pi_1 r53) x54 y54 in
+          let r55 := Bit.sub.with'.borrow (pi_1 r54) x55 y55 in
+          let r56 := Bit.sub.with'.borrow (pi_1 r55) x56 y56 in
+          let r57 := Bit.sub.with'.borrow (pi_1 r56) x57 y57 in
+          let r58 := Bit.sub.with'.borrow (pi_1 r57) x58 y58 in
+          let r59 := Bit.sub.with'.borrow (pi_1 r58) x59 y59 in
+          let r60 := Bit.sub.with'.borrow (pi_1 r59) x60 y60 in
+          let r61 := Bit.sub.with'.borrow (pi_1 r60) x61 y61 in
+          let r62 := Bit.sub.with'.borrow (pi_1 r61) x62 y62 in
+          let r63 := Bit.sub.with'.borrow (pi_1 r62) x63 y63 in
           (pi_1 r63,
             U64.introduction
               (Byte.introduction
@@ -441,9 +457,13 @@ Definition sub_with_borrow := fun (borrow : Bit) (x : U64) (y : U64) .
       end
   end%prod.
 
+End with'. (* sub.with' *)
+
+End sub. (* sub *)
+
 (* sub *)
 (* [U64 -> U64 -> U64] *)
-Definition sub := fun (x : U64) (y : U64) . (pi_2 (sub_with_borrow 0 x y))%prod.
+Definition sub := fun (x : U64) (y : U64) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_u64_scope.
@@ -550,10 +570,14 @@ Definition fast := fun (x : U64) .
 
 End nat0. (* convert.into.nat0 *)
 
+Module bin. (* convert.into.bin *)
+
 (* The value as a [Bin.Signed], through [convert.into.nat0.fast]. *)
-(* convert.into.b_signed *)
+(* convert.into.bin.signed *)
 (* [U64 -> Bin.Signed] *)
-Definition b_signed := fun (x : U64) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
+Definition signed := fun (x : U64) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
+
+End bin. (* convert.into.bin *)
 
 (* The value in [Nat0], through [convert.into.nat0.fast]; [Nat0] is unary, so it is
  * for stating and proving, and computing goes through [convert.into.nat0.fast].
@@ -588,8 +612,8 @@ Module nat. (* convert.from.nat *)
 Fixpoint fast (p : Nat.Fast) : U64 :=
   match p with
   | Nat.Fast.Unity   => One
-  | (p' :: 0)%nat_fast => append_bit 0 (fast p')
-  | (p' :: 1)%nat_fast => append_bit 1 (fast p')
+  | (p' :: 0)%nat_fast => append.bit 0 (fast p')
+  | (p' :: 1)%nat_fast => append.bit 1 (fast p')
   end.
 
 End nat. (* convert.from.nat *)
@@ -614,17 +638,21 @@ Definition nat := fun (n : Nat) . convert.from.nat.fast (Nat.Fast.convert.from.n
 (* [Nat0 -> U64] *)
 Definition nat0 := fun (n : Nat0) . convert.from.nat0.fast (Nat0.Fast.convert.from.nat0 n).
 
+Module bin. (* convert.from.bin *)
+
 (* [z] modulo 18446744073709551616 (2^64), a negative [z] counted down from
  * 18446744073709551616.
  *)
-(* convert.from.b_signed *)
+(* convert.from.bin.signed *)
 (* [Bin.Signed -> U64] *)
-Definition b_signed := fun (z : Bin.Signed) .
+Definition signed := fun (z : Bin.Signed) .
   match z with
   | Bin.Signed.Negative p => negate (convert.from.nat.fast p)
   | Bin.Signed.Zero       => Zero
   | Bin.Signed.Positive p => convert.from.nat.fast p
   end.
+
+End bin. (* convert.from.bin *)
 
 (* A literal of 0 to 18446744073709551615, in decimal or hexadecimal, read in
  * binary; any larger is refused.
@@ -653,13 +681,17 @@ End convert. (* convert *)
 Local Coercion convert.into.nat0.fast : T >-> Nat0.Fast.
 Add Printing Coercion convert.into.nat0.fast.
 
+Module mul. (* mul *)
+
+Module with'. (* mul.with' *)
+
 (* The flag and the wrapped product: the flag is set when the product of the
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* mul_with_overflow *)
+(* mul.with'.overflow *)
 (* [U64 -> U64 -> Product Bit U64] *)
-Definition mul_with_overflow := fun (x : U64) (y : U64) .
+Definition overflow := fun (x : U64) (y : U64) .
   (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
           (Nat0.Fast.Positive modulus) with
     | Comparison.Less    => 0%bit
@@ -667,6 +699,10 @@ Definition mul_with_overflow := fun (x : U64) (y : U64) .
     | Comparison.Greater => 1%bit
     end,
     mul x y)%prod.
+
+End with'. (* mul.with' *)
+
+End mul. (* mul *)
 
 (* The quotient through [Nat0.Fast], [None] when [y] is zero. It is at most
  * [x], so it always fits.
@@ -950,8 +986,8 @@ Qed.
 Theorem carry
   : forall (carry : Bit) (x : U64) (y : U64),
       (Bit.convert.into.nat0.fast carry + x + y
-        = modulus * Bit.convert.into.nat0.fast (pi_1 (add_with_carry carry x y))%prod
-          + (pi_2 (add_with_carry carry x y))%prod)%nat0_fast.
+        = modulus * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry carry x y))%prod
+          + (pi_2 (add.with'.carry carry x y))%prod)%nat0_fast.
 Proof.
   intros carry x y.
   match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
@@ -972,7 +1008,7 @@ Proof.
   match &yb2 with | introduction y23 y22 y21 y20 y19 y18 y17 y16 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl convert.into.nat0.fast, add_with_carry in |- *.
+  simpl convert.into.nat0.fast, add.with'.carry in |- *.
   ipso
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
     (Bit.conversion.binary.carry.propagation _ _ _ _ _ _ _ _
@@ -1044,9 +1080,9 @@ Qed.
 (* conversion.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : U64) (y : U64),
-      (x + modulus * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow borrow x y))%prod
+      (x + modulus * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow x y))%prod
         = y + Bit.convert.into.nat0.fast borrow
-          + (pi_2 (sub_with_borrow borrow x y))%prod)%nat0_fast.
+          + (pi_2 (sub.with'.borrow borrow x y))%prod)%nat0_fast.
 Proof.
   intros borrow x y.
   match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
@@ -1067,7 +1103,7 @@ Proof.
   match &yb2 with | introduction y23 y22 y21 y20 y19 y18 y17 y16 end.
   match &yb1 with | introduction y15 y14 y13 y12 y11 y10 y9 y8 end.
   match &yb0 with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  simpl convert.into.nat0.fast, sub_with_borrow in |- *.
+  simpl convert.into.nat0.fast, sub.with'.borrow in |- *.
   ipso
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
     (Bit.conversion.binary.borrow.propagation _ _ _ _ _ _ _ _
@@ -1143,7 +1179,7 @@ Theorem addition
 Proof.
   intros x y.
   lemma witness
-    : (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod * modulus
+    : (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod * modulus
         + convert.into.nat0.fast (&x + &y)%u64
         = convert.into.nat0.fast &x + convert.into.nat0.fast &y
       /\ convert.into.nat0.fast (&x + &y)%u64 < modulus)%nat0_fast.
@@ -1152,7 +1188,7 @@ Proof.
     - simpl add in |- *.
       leibniz
         (Nat0.Fast.multiplication.commutativity
-          (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)
           modulus),
         <- (conversion.carry 0 &x &y)
         in |- *.
@@ -1162,7 +1198,7 @@ Proof.
   }
   match (Nat0.Fast.division.uniqueness
           (convert.into.nat0.fast &x + convert.into.nat0.fast &y)%nat0_fast modulus
-          (Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 &x &y))%prod)
           (convert.into.nat0.fast (&x + &y)%u64)
           &witness)
   with | _ facto end.
@@ -1176,7 +1212,7 @@ Theorem subtraction
 Proof.
   intros x y.
   lemma witness
-    : (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod * modulus
+    : (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod * modulus
         + convert.into.nat0.fast &x
         = convert.into.nat0.fast (sub &x &y) + convert.into.nat0.fast &y
       /\ convert.into.nat0.fast &x < modulus)%nat0_fast.
@@ -1185,11 +1221,11 @@ Proof.
     - simpl sub in |- *.
       leibniz
         (Nat0.Fast.multiplication.commutativity
-          (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)
           modulus),
         (Nat0.Fast.addition.commutativity
           (modulus
-            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)%nat0_fast
+            * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)%nat0_fast
           (convert.into.nat0.fast &x)),
         (conversion.borrow 0 &x &y),
         (Nat0.Fast.addition.commutativity
@@ -1199,14 +1235,14 @@ Proof.
       leibniz
         (Nat0.Fast.addition.commutativity
           (convert.into.nat0.fast &y)
-          (convert.into.nat0.fast (pi_2 (sub_with_borrow 0 &x &y))%prod))
+          (convert.into.nat0.fast (pi_2 (sub.with'.borrow 0 &x &y))%prod))
         in |- *.
       quod idem est.
     - ipso (conversion.boundedness &x).
   }
   match (Nat0.Fast.division.uniqueness
           (convert.into.nat0.fast (sub &x &y) + convert.into.nat0.fast &y)%nat0_fast modulus
-          (Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod)
+          (Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod)
           (convert.into.nat0.fast &x)
           &witness)
   with | _ facto end.
@@ -1231,7 +1267,7 @@ Qed.
 (* conversion.appending *)
 Theorem appending
   : forall (b : Bit) (x : U64),
-      (convert.into.nat0.fast (append_bit b x)
+      (convert.into.nat0.fast (append.bit b x)
         = (10 * x + Bit.convert.into.nat0.fast b) %. modulus)%nat0_fast.
 Proof.
   intros b x.
@@ -1247,7 +1283,7 @@ Proof.
   lemma witness
     : (Bit.convert.into.nat0.fast &x63 * modulus
         + convert.into.nat0.fast
-            (append_bit &b
+            (append.bit &b
               (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
                 (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
                 (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1269,7 +1305,7 @@ Proof.
                   (Byte.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0))
           + Bit.convert.into.nat0.fast &b
       /\ convert.into.nat0.fast
-          (append_bit &b
+          (append.bit &b
             (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
               (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
               (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1291,7 +1327,7 @@ Proof.
         leibniz &sum, &product in |- *.
         quod idem est.
       }
-      simpl convert.into.nat0.fast, append_bit in |- *.
+      simpl convert.into.nat0.fast, append.bit in |- *.
       ipso
         (symm
           (Bit.conversion.binary.appending.propagation _ _ _ _ &b
@@ -1361,7 +1397,7 @@ Proof.
           &top))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
     - ipso
         (conversion.boundedness
-          (append_bit &b
+          (append.bit &b
             (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
               (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
               (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1386,7 +1422,7 @@ Proof.
           modulus
           (Bit.convert.into.nat0.fast &x63)
           (convert.into.nat0.fast
-            (append_bit &b
+            (append.bit &b
               (U64.introduction (Byte.introduction &x63 &x62 &x61 &x60 &x59 &x58 &x57 &x56)
                 (Byte.introduction &x55 &x54 &x53 &x52 &x51 &x50 &x49 &x48)
                 (Byte.introduction &x47 &x46 &x45 &x44 &x43 &x42 &x41 &x40)
@@ -1416,7 +1452,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.nat.fast (&p' :: 0)%nat_fast = append_bit 0 (convert.from.nat.fast &p').
+        : convert.from.nat.fast (&p' :: 0)%nat_fast = append.bit 0 (convert.from.nat.fast &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1437,7 +1473,7 @@ Proof.
       simpl in |- *.
       quod idem est.
     + lemma unfolding
-        : convert.from.nat.fast (&p' :: 1)%nat_fast = append_bit 1 (convert.from.nat.fast &p').
+        : convert.from.nat.fast (&p' :: 1)%nat_fast = append.bit 1 (convert.from.nat.fast &p').
       {
         simpl in |- *.
         quod idem est.
@@ -1488,7 +1524,7 @@ Lemma doubling
       (convert.into.nat0.fast (shift.left x 1%n0) = (10 * x) %. modulus)%nat0_fast.
 Proof.
   intros x.
-  lemma appended : shift.left &x 1%n0 = append_bit 0 &x.
+  lemma appended : shift.left &x 1%n0 = append.bit 0 &x.
   {
     match &x with | introduction xb7 xb6 xb5 xb4 xb3 xb2 xb1 xb0 end.
     match &xb7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
@@ -1880,28 +1916,32 @@ Proof.
   quod idem est.
 Qed.
 
-Module signed_bin. (* conversion.signed_bin *)
+Module bin. (* conversion.bin *)
 
-(* conversion.signed_bin.section *)
-Theorem section : forall (x : U64), convert.from.b_signed (convert.into.b_signed x) = x.
+Module signed. (* conversion.bin.signed *)
+
+(* conversion.bin.signed.section *)
+Theorem section : forall (x : U64), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
   lemma through
-    : forall (n : Nat0.Fast), convert.from.b_signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
+    : forall (n : Nat0.Fast), convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
   {
     intros n.
     match &n with | Zero | Positive p end.
-    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.b_signed, convert.from.nat0.fast in |- *.
+    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.bin.signed, convert.from.nat0.fast in |- *.
       quod idem est.
-    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.b_signed, convert.from.nat0.fast in |- *.
+    - simpl Bin.Signed.convert.from.nat0.fast, convert.from.bin.signed, convert.from.nat0.fast in |- *.
       quod idem est.
   }
-  simpl convert.into.b_signed in |- *.
+  simpl convert.into.bin.signed in |- *.
   leibniz (&through (convert.into.nat0.fast &x)), (conversion.section &x) in |- *.
   quod idem est.
 Qed.
 
-End signed_bin. (* conversion.signed_bin *)
+End signed. (* conversion.bin.signed *)
+
+End bin. (* conversion.bin *)
 
 Module w64. (* conversion.w64 *)
 
@@ -2029,16 +2069,45 @@ Definition sub := sub.
 Definition LessThan := LessThan.
 (* Width.LessThanOrEqualTo *)
 Definition LessThanOrEqualTo := LessThanOrEqualTo.
-(* Width.add_with_carry *)
-Definition add_with_carry := add_with_carry.
-(* Width.sub_with_borrow *)
-Definition sub_with_borrow := sub_with_borrow.
+
+Module add. (* Width.add *)
+
+Module with'. (* Width.add.with' *)
+
+(* Width.add.with'.carry *)
+Definition carry := add.with'.carry.
+
+End with'. (* Width.add.with' *)
+
+End add. (* Width.add *)
+
+Module sub. (* Width.sub *)
+
+Module with'. (* Width.sub.with' *)
+
+(* Width.sub.with'.borrow *)
+Definition borrow := sub.with'.borrow.
+
+End with'. (* Width.sub.with' *)
+
+End sub. (* Width.sub *)
+
 (* Width.compare *)
 Definition compare := compare.
 (* Width.mul *)
 Definition mul := mul.
-(* Width.mul_with_overflow *)
-Definition mul_with_overflow := mul_with_overflow.
+
+Module mul. (* Width.mul *)
+
+Module with'. (* Width.mul.with' *)
+
+(* Width.mul.with'.overflow *)
+Definition overflow := mul.with'.overflow.
+
+End with'. (* Width.mul.with' *)
+
+End mul. (* Width.mul *)
+
 (* Width.modulus *)
 Definition modulus := modulus.
 
@@ -2104,7 +2173,7 @@ Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x + convert.into.nat0.fast y
         = Nat0.Fast.Positive modulus
-          * Bit.convert.into.nat0.fast (pi_1 (add_with_carry 0 x y))%prod
+          * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 x y))%prod
           + convert.into.nat0.fast (add x y))%nat0_fast.
 Proof.
   intros x y.
@@ -2119,14 +2188,14 @@ Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x
         + Nat0.Fast.Positive modulus
-            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 x y))%prod
+            * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 x y))%prod
         = convert.into.nat0.fast y + convert.into.nat0.fast (sub x y))%nat0_fast.
 Proof.
   intros x y.
   let proof b
     : (convert.into.nat0.fast &x
         + Nat0.Fast.Positive modulus
-            * Bit.convert.into.nat0.fast (pi_1 (sub_with_borrow 0 &x &y))%prod
+            * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 &x &y))%prod
       = (convert.into.nat0.fast &y + 0) + convert.into.nat0.fast (sub &x &y))%nat0_fast
     := U64.conversion.borrow 0 &x &y.
   match (Nat0.Fast.addition.identity (convert.into.nat0.fast &y)) with | _ r end.
@@ -2140,7 +2209,7 @@ Module multiplication. (* Width.flag.multiplication *)
 
 Theorem specification
   : forall (x : T) (y : T),
-      mul_with_overflow x y
+      mul.with'.overflow x y
       = (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
                 (Nat0.Fast.Positive modulus) with
         | Comparison.Less    => 0%bit
@@ -2150,7 +2219,7 @@ Theorem specification
         mul x y)%prod.
 Proof.
   intros x y.
-  ipso (refl (mul_with_overflow &x &y)).
+  ipso (refl (mul.with'.overflow &x &y)).
 Qed.
 
 End multiplication. (* Width.flag.multiplication *)

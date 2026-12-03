@@ -9,28 +9,28 @@ Definition coding_text_all_delivers_literal_byte
   := Literal.Byte.x41.
 
 Definition coding_text_all_delivers_literal_byte_conversion_section
-  : forall (b : Byte), Byte.convert.from.literal_byte (Byte.convert.into.literal_byte b) = b
-  := Byte.conversion.literal_byte.section.
+  : forall (b : Byte), Byte.convert.from.literal.byte (Byte.convert.into.literal.byte b) = b
+  := Byte.conversion.literal.byte.section.
 
 Definition coding_text_all_delivers_literal_byte_conversion_retraction
-  : forall (s : Literal.Byte), Byte.convert.into.literal_byte (Byte.convert.from.literal_byte s) = s
-  := Byte.conversion.literal_byte.retraction.
+  : forall (s : Literal.Byte), Byte.convert.into.literal.byte (Byte.convert.from.literal.byte s) = s
+  := Byte.conversion.literal.byte.retraction.
 
-Definition coding_text_all_delivers_literal_bytes_section
-  : forall (l : List Byte), List.map Byte.convert.from.literal_byte (List.map Byte.convert.into.literal_byte l) = l
-  := Byte.conversion.literal_bytes.section.
+Definition coding_text_all_delivers_literal_byte_conversion_mapping_section
+  : forall (l : List Byte), List.map Byte.convert.from.literal.byte (List.map Byte.convert.into.literal.byte l) = l
+  := Byte.conversion.literal.byte.mapping.section.
 
 Definition coding_text_all_computes_literal_byte_convert_into_byte
-  : Byte.convert.from.literal_byte Literal.Byte.x41 = 0x41%byte
+  : Byte.convert.from.literal.byte Literal.Byte.x41 = 0x41%byte
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_literal_byte_convert_from_byte
-  : Byte.convert.into.literal_byte 0xc3%byte = Literal.Byte.xc3
+  : Byte.convert.into.literal.byte 0xc3%byte = Literal.Byte.xc3
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_literal_byte_ends
-  : Byte.convert.from.literal_byte Literal.Byte.x00 = Byte.Zero
-    /\ Byte.convert.into.literal_byte 0xff%byte = Literal.Byte.xff
+  : Byte.convert.from.literal.byte Literal.Byte.x00 = Byte.Zero
+    /\ Byte.convert.into.literal.byte 0xff%byte = Literal.Byte.xff
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_delivers_ascii

@@ -251,7 +251,7 @@ Module literal. (* convert.into.literal *)
 (* convert.into.literal.bytes *)
 (* [Utf8 -> List Literal.Byte] *)
 Definition bytes := fun (c : Utf8) .
-  List.map Byte.convert.into.literal_byte (convert.into.bytes c).
+  List.map Byte.convert.into.literal.byte (convert.into.bytes c).
 
 End literal. (* convert.into.literal *)
 
@@ -347,7 +347,7 @@ Module literal. (* convert.from.literal *)
 (* convert.from.literal.bytes *)
 (* [List Literal.Byte -> Option Utf8] *)
 Definition bytes := fun (l : List Literal.Byte) .
-  convert.from.bytes (List.map Byte.convert.from.literal_byte l).
+  convert.from.bytes (List.map Byte.convert.from.literal.byte l).
 
 End literal. (* convert.from.literal *)
 
@@ -641,7 +641,7 @@ Theorem section : forall (c : Utf8), convert.from.literal.bytes (convert.into.li
 Proof.
   intros c.
   simpl convert.from.literal.bytes, convert.into.literal.bytes in |- *.
-  leibniz (Byte.conversion.literal_bytes.section (convert.into.bytes &c)) in |- *.
+  leibniz (Byte.conversion.literal.byte.mapping.section (convert.into.bytes &c)) in |- *.
   ipso (conversion.bytes.section &c).
 Qed.
 
@@ -1539,7 +1539,7 @@ Module literal. (* String.convert.into.literal *)
 (* String.convert.into.literal.bytes *)
 (* [String -> List Literal.Byte] *)
 Definition bytes := fun (s : String) .
-  List.map Byte.convert.into.literal_byte (convert.into.bytes s).
+  List.map Byte.convert.into.literal.byte (convert.into.bytes s).
 
 End literal. (* String.convert.into.literal *)
 
@@ -1574,7 +1574,7 @@ Module literal. (* String.convert.from.literal *)
 (* String.convert.from.literal.bytes *)
 (* [List Literal.Byte -> Option String] *)
 Definition bytes := fun (l : List Literal.Byte) .
-  convert.from.bytes (List.map Byte.convert.from.literal_byte l).
+  convert.from.bytes (List.map Byte.convert.from.literal.byte l).
 
 End literal. (* String.convert.from.literal *)
 
@@ -1938,7 +1938,7 @@ Theorem section : forall (s : String), convert.from.literal.bytes (convert.into.
 Proof.
   intros s.
   simpl convert.from.literal.bytes, convert.into.literal.bytes in |- *.
-  leibniz (Byte.conversion.literal_bytes.section (convert.into.bytes &s)) in |- *.
+  leibniz (Byte.conversion.literal.byte.mapping.section (convert.into.bytes &s)) in |- *.
   ipso (conversion.bytes.section &s).
 Qed.
 
