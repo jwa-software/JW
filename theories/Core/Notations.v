@@ -217,6 +217,11 @@ Delimit Scope jw_bin_signed_scope with b_signed.
 Declare Scope jw_date_scope.
 Delimit Scope jw_date_scope with date.
 
+(* Membership in any [Container], [List] included, in one scope of its own:
+  [(x contains_member a)%container]. *)
+Declare Scope jw_container_scope.
+Delimit Scope jw_container_scope with container.
+
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits
   between [/\] and [\/] as [^^] sits between [&&] and [||], and [!] is to

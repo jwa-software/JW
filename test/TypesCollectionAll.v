@@ -506,11 +506,11 @@ Definition types_collection_all_computes_list_bind
 
 Definition types_collection_all_delivers_list_monad
   : List Nat0
-  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.inc n)).
+  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Monad.unit (Nat0.increment n)).
 
 Definition types_collection_all_delivers_list_conversion_option_membership
   : forall (A : Type) (o : Option A) (a : A),
-      (List.convert.from.option o contains_member a)%list <-> o = Some a
+      (List.convert.from.option o contains_member a)%container <-> o = Some a
   := @List.conversion.option.membership.
 
 Definition types_collection_all_computes_list_convert_from_option
@@ -540,6 +540,11 @@ Definition types_collection_all_computes_list_reverse_fast
 Definition types_collection_all_delivers_list_reversal_fast_specification
   : forall (A : Type) (l : List A), List.reverse.fast l = List.reverse l
   := @List.reversal.fast.specification.
+
+Definition types_collection_all_delivers_list_counting_replication
+  : forall (A : Type) (p : A -> Bool) (n : Nat0) (a : A),
+      List.count p (List.replicate n a) = Support.iverson Nat0.Zero n (p a)
+  := @List.counting.replication.
 
 Definition types_collection_all_delivers_list_counting_additivity_over_concatenation
   : forall (A : Type) (p : A -> Bool) (l1 : List A) (l2 : List A),
@@ -1383,7 +1388,7 @@ Definition types_collection_all_delivers_menge_sorted_conversion_list_appending
 Definition types_collection_all_delivers_menge_sorted_conversion_list_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (l : List A),
-      Menge.Sorted.contains a (Menge.Sorted.convert.from.list cmp l) = true <-> (l contains_member a)%list
+      Menge.Sorted.contains a (Menge.Sorted.convert.from.list cmp l) = true <-> (l contains_member a)%container
   := @Menge.Sorted.conversion.list.membership.
 
 Definition types_collection_all_computes_menge_sorted_operations
@@ -1416,13 +1421,13 @@ Definition types_collection_all_delivers_menge_sorted_insertion_iteration_member
       Menge.Sorted.contains a
         (List.fold.left (fun (u : Menge.Sorted cmp) (b : A) . Menge.Sorted.insert b u) s0 k)
       = true
-      <-> Menge.Sorted.contains a s0 = true \/ (k contains_member a)%list
+      <-> Menge.Sorted.contains a s0 = true \/ (k contains_member a)%container
   := @Menge.Sorted.insertion.iteration.membership.
 
 Definition types_collection_all_delivers_menge_sorted_conversion_membership
   : forall (A : Type) (cmp : A -> A -> Comparison) (lt : A -> A -> Prop)
       (C : Ordered cmp lt) (a : A) (s : Menge.Sorted cmp),
-      Menge.Sorted.contains a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%list
+      Menge.Sorted.contains a s = true <-> (Menge.Sorted.convert.into.list s contains_member a)%container
   := @Menge.Sorted.conversion.membership.
 
 Definition types_collection_all_delivers_menge_sorted_filtering_membership
@@ -1477,6 +1482,148 @@ Definition types_collection_all_delivers_menge_sorted_inclusion_reflection
       Menge.Sorted.includes s t = true
       <-> (forall (x : A), Menge.Sorted.contains x s = true -> Menge.Sorted.contains x t = true)
   := @Menge.Sorted.inclusion.reflection.
+
+Definition types_collection_all_computes_bag_sorted_count
+  : Bag.Sorted.count 1%n0
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = 2%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_size
+  : Bag.Sorted.size
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = 3%n0
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_convert_into_list
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.convert.from.list Nat0.compare (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
+    = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_intersection
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.intersection
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 3%n0 :: [])%list))
+    = (1%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_difference
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.difference
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_includes
+  : Bag.Sorted.includes
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_includes_refusal
+  : Bag.Sorted.includes
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 1%n0 :: [])%list)
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: [])%list)
+    = false
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_contains
+  : Bag.Sorted.contains 2%n0
+      (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    = true
+    /\ Bag.Sorted.contains 3%n0
+         (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+       = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_bag_sorted_distinct
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.distinct
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
+    = (1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_bag_sorted_filter
+  : Bag.Sorted.convert.into.list
+      (Bag.Sorted.filter Nat0.test.even
+        (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
+    = (2%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_bag_sorted_membership_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp),
+      Bag.Sorted.contains a x = true <-> ~ (Bag.Sorted.count a x = Nat0.Zero)
+  := @Bag.Sorted.membership.specification.
+
+Definition types_collection_all_delivers_bag_sorted_distinct_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (x : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.distinct x)
+      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bag.Sorted.contains u x)
+  := @Bag.Sorted.distinct.specification.
+
+Definition types_collection_all_delivers_bag_sorted_filtering_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (p : K -> Bool) (x : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.filter p x)
+      = Support.iverson Nat0.Zero (Bag.Sorted.count u x) (p u)
+  := @Bag.Sorted.filtering.specification.
+
+Definition types_collection_all_delivers_bag_sorted_membership_reflection
+  : forall (K : Type) (cmp : K -> K -> Comparison) (a : K) (x : Bag.Sorted cmp),
+      Assert (Bag.Sorted.contains a x) <-> Bag.Sorted.Contains a x
+  := @Bag.Sorted.membership.reflection.
+
+Definition types_collection_all_delivers_bag_sorted_union_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.union x y)
+      = (Bag.Sorted.count u x + Bag.Sorted.count u y)%n0
+  := @Bag.Sorted.union.specification.
+
+Definition types_collection_all_delivers_bag_sorted_intersection_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.intersection x y)
+      = Nat0.min (Bag.Sorted.count u x) (Bag.Sorted.count u y)
+  := @Bag.Sorted.intersection.specification.
+
+Definition types_collection_all_delivers_bag_sorted_inclusion_reflection
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (y : Bag.Sorted cmp),
+      Bag.Sorted.includes x y = true
+      <-> (forall (a : K), (Bag.Sorted.count a x <= Bag.Sorted.count a y)%n0)
+  := @Bag.Sorted.inclusion.reflection.
+
+Definition types_collection_all_delivers_bag_sorted_size_insertion
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (a : K) (x : Bag.Sorted cmp),
+      Bag.Sorted.size (Bag.Sorted.insert a x) = Nat0.increment (Bag.Sorted.size x)
+  := @Bag.Sorted.size.insertion.
+
+Definition types_collection_all_delivers_bag_sorted_insertion_congruence
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (a : K) (x : Bag.Sorted cmp) (x' : Bag.Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (Bag.Sorted.insert a x) (Bag.Sorted.insert a x')
+  := @Bag.Sorted.insertion.congruence.
+
+Definition types_collection_all_delivers_bag_sorted_conversion_from_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (l : List K) (u : K),
+      Bag.Sorted.count u (Bag.Sorted.convert.from.list cmp l)
+      = List.count (fun (b : K) . Ordered.equal_to cmp b u) l
+  := @Bag.Sorted.conversion.from.specification.
+
+Definition types_collection_all_delivers_bag_sorted_conversion_into_specification
+  : forall (K : Type) (cmp : K -> K -> Comparison) (lt : K -> K -> Prop) (C : Ordered cmp lt)
+      (x : Bag.Sorted cmp) (u : K),
+      List.count (fun (b : K) . Ordered.equal_to cmp b u) (Bag.Sorted.convert.into.list x)
+      = Bag.Sorted.count u x
+  := @Bag.Sorted.conversion.into.specification.
 
 Definition types_collection_all_delivers_map_sorted
   : Map.Sorted Nat0.compare Bool
@@ -1766,7 +1913,7 @@ Definition types_collection_all_delivers_map_sorted_keys_length
 Definition types_collection_all_delivers_map_sorted_keys_membership
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (k : K) (m : Map.Sorted cmp V),
-      Map.Sorted.contains k m = true <-> (Map.Sorted.keys m contains_member k)%list
+      Map.Sorted.contains k m = true <-> (Map.Sorted.keys m contains_member k)%container
   := @Map.Sorted.keys.membership.
 
 Definition types_collection_all_delivers_map_sorted_values_length
@@ -1852,7 +1999,7 @@ Definition types_collection_all_delivers_map_sorted_conversion_retrieval
   : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type) (lt : K -> K -> Prop)
       (C : Ordered cmp lt) (k : K) (v : V) (m : Map.Sorted cmp V),
       Map.Sorted.find k m = Some v
-      <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%list
+      <-> (Map.Sorted.convert.into.list m contains_member (Product.introduction k v))%container
   := @Map.Sorted.conversion.retrieval.
 
 Definition types_collection_all_delivers_map_sorted_filtering_retrieval
@@ -1863,7 +2010,7 @@ Definition types_collection_all_delivers_map_sorted_filtering_retrieval
   := @Map.Sorted.filtering.retrieval.
 
 Definition types_collection_all_computes_list_summation
-  : List.summation Nat0.add Nat0.Zero Nat0.inc (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
+  : List.summation Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
   := Identity.reflexivity _.
 
 Definition types_collection_all_delivers_list_summation_catamorphism
@@ -1901,7 +2048,7 @@ Definition types_collection_all_delivers_list_summation_interchange
   := List.summation.interchange.
 
 (* The counts 3, 5 and 7 at the keys 1, 2 and 3. *)
-Definition types_collection_all_delivers_map_annotated
+Definition types_collection_all_delivers_map_sorted_annotated
   : Map.Sorted Nat0.compare Nat0
   := Map.Sorted.convert.from.list Nat0.compare
       (Product.introduction 1%n0 3%n0
@@ -1909,21 +2056,21 @@ Definition types_collection_all_delivers_map_annotated
         :: Product.introduction 3%n0 7%n0
         :: [])%list.
 
-Definition types_collection_all_computes_map_annotated_annotation
-  : Map.Annotated.annotation Nat0.Zero 2%n0 types_collection_all_delivers_map_annotated = 5%n0
-    /\ Map.Annotated.annotation Nat0.Zero 4%n0 types_collection_all_delivers_map_annotated
+Definition types_collection_all_computes_map_sorted_annotated_annotation
+  : Map.Sorted.Annotated.annotation Nat0.Zero 2%n0 types_collection_all_delivers_map_sorted_annotated = 5%n0
+    /\ Map.Sorted.Annotated.annotation Nat0.Zero 4%n0 types_collection_all_delivers_map_sorted_annotated
       = Nat0.Zero
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
-Definition types_collection_all_computes_map_annotated_singleton
-  : Map.Annotated.annotation Nat0.Zero 7%n0 (Map.Annotated.singleton Nat0.compare 7%n0 4%n0)
+Definition types_collection_all_computes_map_sorted_annotated_singleton
+  : Map.Sorted.Annotated.annotation Nat0.Zero 7%n0 (Map.Sorted.Annotated.singleton Nat0.compare 7%n0 4%n0)
     = 4%n0
   := Identity.reflexivity _.
 
-Definition types_collection_all_computes_map_annotated_add
+Definition types_collection_all_computes_map_sorted_annotated_add
   : Map.Sorted.convert.into.list
-      (Map.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_annotated
-        (Map.Annotated.singleton Nat0.compare 4%n0 1%n0))
+      (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
+        (Map.Sorted.Annotated.singleton Nat0.compare 4%n0 1%n0))
     = (Product.introduction 1%n0 3%n0
         :: Product.introduction 2%n0 5%n0
         :: Product.introduction 3%n0 7%n0
@@ -1931,9 +2078,9 @@ Definition types_collection_all_computes_map_annotated_add
         :: [])%list
   := Identity.reflexivity _.
 
-Definition types_collection_all_computes_map_annotated_scale
+Definition types_collection_all_computes_map_sorted_annotated_scale
   : Map.Sorted.convert.into.list
-      (Map.Annotated.scale Nat0.mul (fun (k : Nat0) . k) types_collection_all_delivers_map_annotated)
+      (Map.Sorted.Annotated.scale Nat0.mul (fun (k : Nat0) . k) types_collection_all_delivers_map_sorted_annotated)
     = (Product.introduction 1%n0 3%n0
         :: Product.introduction 2%n0 10%n0
         :: Product.introduction 3%n0 21%n0
@@ -1941,56 +2088,56 @@ Definition types_collection_all_computes_map_annotated_scale
   := Identity.reflexivity _.
 
 (* The keys 1 and 3 go to 1, the key 2 to 0. *)
-Definition types_collection_all_computes_map_annotated_pushforward
+Definition types_collection_all_computes_map_sorted_annotated_pushforward
   : Map.Sorted.convert.into.list
-      (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare
+      (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare
         (fun (k : Nat0) . Nat0.modulo k (Nat.Successor Nat.One))
-        types_collection_all_delivers_map_annotated)
+        types_collection_all_delivers_map_sorted_annotated)
     = (Product.introduction 0%n0 5%n0 :: Product.introduction 1%n0 10%n0 :: [])%list
   := Identity.reflexivity _.
 
-Definition types_collection_all_computes_map_annotated_sum
-  : Map.Annotated.sum Nat0.add Nat0.Zero types_collection_all_delivers_map_annotated = 15%n0
+Definition types_collection_all_computes_map_sorted_annotated_sum
+  : Map.Sorted.Annotated.sum Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated = 15%n0
   := Identity.reflexivity _.
 
 (* Every two keys go to their sum, with the product of their counts. *)
-Definition types_collection_all_computes_map_annotated_convolution
+Definition types_collection_all_computes_map_sorted_annotated_convolution
   : Map.Sorted.convert.into.list
-      (Map.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
-        types_collection_all_delivers_map_annotated types_collection_all_delivers_map_annotated)
+      (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
+        types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
     = (Product.introduction 2%n0 9%n0
         :: Product.introduction 3%n0 30%n0
         :: Product.introduction 4%n0 67%n0
         :: Product.introduction 5%n0 70%n0
         :: Product.introduction 6%n0 49%n0
         :: [])%list
-    /\ Map.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
-          types_collection_all_delivers_map_annotated types_collection_all_delivers_map_annotated)
+    /\ Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare Nat0.add
+          types_collection_all_delivers_map_sorted_annotated types_collection_all_delivers_map_sorted_annotated)
       = 225%n0
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 (* Adding [0] at the key [4] holds one key more and coincides; the normal
  * form drops it again.
  *)
-Definition types_collection_all_computes_map_annotated_normalize
+Definition types_collection_all_computes_map_sorted_annotated_normalize
   : Map.Sorted.convert.into.list
-      (Map.Annotated.normalize Nat0.Zero
-        (Map.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_annotated
-          (Map.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero)))
+      (Map.Sorted.Annotated.normalize Nat0.Zero
+        (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
+          (Map.Sorted.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero)))
     = (Product.introduction 1%n0 3%n0
         :: Product.introduction 2%n0 5%n0
         :: Product.introduction 3%n0 7%n0
         :: [])%list
   := Identity.reflexivity _.
 
-Definition types_collection_all_computes_map_annotated_coincides
-  : Map.Annotated.coincides Nat0.Zero types_collection_all_delivers_map_annotated
-      (Map.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_annotated
-        (Map.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero))
+Definition types_collection_all_computes_map_sorted_annotated_coincides
+  : Map.Sorted.Annotated.coincides Nat0.Zero types_collection_all_delivers_map_sorted_annotated
+      (Map.Sorted.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_sorted_annotated
+        (Map.Sorted.Annotated.singleton Nat0.compare 4%n0 Nat0.Zero))
     = true
-    /\ Map.Annotated.coincides Nat0.Zero types_collection_all_delivers_map_annotated
-        (Map.Annotated.singleton Nat0.compare 1%n0 3%n0)
+    /\ Map.Sorted.Annotated.coincides Nat0.Zero types_collection_all_delivers_map_sorted_annotated
+        (Map.Sorted.Annotated.singleton Nat0.compare 1%n0 3%n0)
       = false
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
@@ -2000,7 +2147,7 @@ Definition types_collection_all_delivers_list_sortedness_uniqueness
       (forall (a : A) (b : A) (c : A), lt a b = true -> lt b c = true -> lt a c = true) ->
       forall (l1 : List A) (l2 : List A),
         List.Sorted lt l1 -> List.Sorted lt l2 ->
-        (forall (a : A), (l1 contains_member a <-> l2 contains_member a)%list) ->
+        (forall (a : A), (l1 contains_member a <-> l2 contains_member a)%container) ->
         l1 = l2
   := @List.sortedness.uniqueness.
 
@@ -2011,7 +2158,7 @@ Definition types_collection_all_delivers_list_sortedness_filtering
 
 Definition types_collection_all_delivers_map_sorted_insertion_iteration_absence
   : forall (k : Nat0) (m0 : Map.Sorted Nat0.compare Bool) (l : List (Product Nat0 Bool)),
-      (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%list) ->
+      (forall (v : Bool), ~ (l contains_member (Product.introduction k v))%container) ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -2027,7 +2174,7 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
           Ordered.less_than Nat0.compare (Product.first p) (Product.first q))
         l ->
-      (l contains_member (Product.introduction k v))%list ->
+      (l contains_member (Product.introduction k v))%container ->
       Map.Sorted.find k
         (List.fold.left
           (fun (m : Map.Sorted Nat0.compare Bool) (p : Product Nat0 Bool) .
@@ -2036,126 +2183,126 @@ Definition types_collection_all_delivers_map_sorted_insertion_iteration_presence
       = Some v
   := Map.Sorted.insertion.iteration.presence.
 
-Definition types_collection_all_delivers_map_annotated_normalize_coincidence
+Definition types_collection_all_delivers_map_sorted_annotated_normalize_coincidence
   : forall (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.Coincident Nat0.Zero (Map.Annotated.normalize Nat0.Zero m) m
-  := Map.Annotated.normalize.coincidence Nat0.Zero.
+      Map.Sorted.Annotated.Coincident Nat0.Zero (Map.Sorted.Annotated.normalize Nat0.Zero m) m
+  := Map.Sorted.Annotated.normalize.coincidence Nat0.Zero.
 
-Definition types_collection_all_delivers_map_annotated_normalize_support
+Definition types_collection_all_delivers_map_sorted_annotated_normalize_support
   : forall (m : Map.Sorted Nat0.compare Nat0) (k : Nat0),
-      Map.Sorted.contains k (Map.Annotated.normalize Nat0.Zero m)
-      = Support.test Nat0.Zero (Map.Annotated.annotation Nat0.Zero k m)
-  := Map.Annotated.normalize.support Nat0.Zero.
+      Map.Sorted.contains k (Map.Sorted.Annotated.normalize Nat0.Zero m)
+      = Support.test Nat0.Zero (Map.Sorted.Annotated.annotation Nat0.Zero k m)
+  := Map.Sorted.Annotated.normalize.support Nat0.Zero.
 
-Definition types_collection_all_delivers_map_annotated_normalize_canonicity
+Definition types_collection_all_delivers_map_sorted_annotated_normalize_canonicity
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.Coincident Nat0.Zero m1 m2 ->
-      Map.Annotated.normalize Nat0.Zero m1 = Map.Annotated.normalize Nat0.Zero m2
-  := Map.Annotated.normalize.canonicity Nat0.Zero.
+      Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2 ->
+      Map.Sorted.Annotated.normalize Nat0.Zero m1 = Map.Sorted.Annotated.normalize Nat0.Zero m2
+  := Map.Sorted.Annotated.normalize.canonicity Nat0.Zero.
 
-Definition types_collection_all_delivers_map_annotated_normalize_idempotence
+Definition types_collection_all_delivers_map_sorted_annotated_normalize_idempotence
   : forall (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.normalize Nat0.Zero (Map.Annotated.normalize Nat0.Zero m)
-      = Map.Annotated.normalize Nat0.Zero m
-  := Map.Annotated.normalize.idempotence Nat0.Zero.
+      Map.Sorted.Annotated.normalize Nat0.Zero (Map.Sorted.Annotated.normalize Nat0.Zero m)
+      = Map.Sorted.Annotated.normalize Nat0.Zero m
+  := Map.Sorted.Annotated.normalize.idempotence Nat0.Zero.
 
-Definition types_collection_all_delivers_map_annotated_coincides_reflection
+Definition types_collection_all_delivers_map_sorted_annotated_coincides_reflection
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.coincides Nat0.Zero m1 m2 = true <-> Map.Annotated.Coincident Nat0.Zero m1 m2
-  := Map.Annotated.coincides.reflection Nat0.Zero.
+      Map.Sorted.Annotated.coincides Nat0.Zero m1 m2 = true <-> Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2
+  := Map.Sorted.Annotated.coincides.reflection Nat0.Zero.
 
-Definition types_collection_all_delivers_map_annotated_coincidence_symmetry
+Definition types_collection_all_delivers_map_sorted_annotated_coincidence_symmetry
   : forall (K : Type) (cmp : K -> K -> Comparison) (A : Type) (zero : A)
       (m1 : Map.Sorted cmp A) (m2 : Map.Sorted cmp A),
-      Map.Annotated.Coincident zero m1 m2 -> Map.Annotated.Coincident zero m2 m1
-  := @Map.Annotated.coincidence.symmetry.
+      Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
+  := @Map.Sorted.Annotated.coincidence.symmetry.
 
-Definition types_collection_all_delivers_map_annotated_singleton_specification
+Definition types_collection_all_delivers_map_sorted_annotated_singleton_specification
   : forall (k : Nat0) (a : Nat0) (u : Nat0),
-      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.singleton Nat0.compare k a)
+      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.singleton Nat0.compare k a)
       = Support.iverson Nat0.Zero a (Ordered.equal_to Nat0.compare k u)
-  := Map.Annotated.singleton.specification Nat0.compare Nat0.Zero.
+  := Map.Sorted.Annotated.singleton.specification Nat0.compare Nat0.Zero.
 
-Definition types_collection_all_delivers_map_annotated_pushforward_specification
+Definition types_collection_all_delivers_map_sorted_annotated_pushforward_specification
   : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0) (u : Nat0),
-      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
-      = Map.Annotated.sum Nat0.add Nat0.Zero
-          (Map.Annotated.scale Nat0.mul
+      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
+      = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+          (Map.Sorted.Annotated.scale Nat0.mul
             (fun (k : Nat0) .
               Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to Nat0.compare (h k) u))
             m)
-  := Map.Annotated.pushforward.specification.
+  := Map.Sorted.Annotated.pushforward.specification.
 
-Definition types_collection_all_delivers_map_annotated_sum_splitting
+Definition types_collection_all_delivers_map_sorted_annotated_sum_splitting
   : forall (p : Nat0 -> Bool) (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Nat0.add Nat0.Zero m
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m
       = Nat0.add
-          (Map.Annotated.sum Nat0.add Nat0.Zero
-            (Map.Annotated.scale Nat0.mul
+          (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Sorted.Annotated.scale Nat0.mul
               (fun (k : Nat0) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k)) m))
-          (Map.Annotated.sum Nat0.add Nat0.Zero
-            (Map.Annotated.scale Nat0.mul
+          (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+            (Map.Sorted.Annotated.scale Nat0.mul
               (fun (k : Nat0) .
                 Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Bool.negate (p k)))
               m))
-  := Map.Annotated.sum.splitting.
+  := Map.Sorted.Annotated.sum.splitting.
 
-Definition types_collection_all_delivers_map_annotated_add_specification
+Definition types_collection_all_delivers_map_sorted_annotated_add_specification
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) (u : Nat0),
-      Map.Annotated.annotation Nat0.Zero u (Map.Annotated.add Nat0.add Nat0.Zero m1 m2)
-      = Nat0.add (Map.Annotated.annotation Nat0.Zero u m1) (Map.Annotated.annotation Nat0.Zero u m2)
-  := Map.Annotated.add.specification.
+      Map.Sorted.Annotated.annotation Nat0.Zero u (Map.Sorted.Annotated.add Nat0.add Nat0.Zero m1 m2)
+      = Nat0.add (Map.Sorted.Annotated.annotation Nat0.Zero u m1) (Map.Sorted.Annotated.annotation Nat0.Zero u m2)
+  := Map.Sorted.Annotated.add.specification.
 
-Definition types_collection_all_delivers_map_annotated_sum_congruence
+Definition types_collection_all_delivers_map_sorted_annotated_sum_congruence
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.Coincident Nat0.Zero m1 m2 ->
-      Map.Annotated.sum Nat0.add Nat0.Zero m1 = Map.Annotated.sum Nat0.add Nat0.Zero m2
-  := Map.Annotated.sum.congruence.
+      Map.Sorted.Annotated.Coincident Nat0.Zero m1 m2 ->
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1 = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2
+  := Map.Sorted.Annotated.sum.congruence.
 
-Definition types_collection_all_delivers_map_annotated_sum_additivity
+Definition types_collection_all_delivers_map_sorted_annotated_sum_additivity
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Nat0.add Nat0.Zero (Map.Annotated.add Nat0.add Nat0.Zero m1 m2)
-      = Nat0.add (Map.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Annotated.sum Nat0.add Nat0.Zero m2)
-  := Map.Annotated.sum.additivity.
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.add Nat0.add Nat0.Zero m1 m2)
+      = Nat0.add (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
+  := Map.Sorted.Annotated.sum.additivity.
 
-Definition types_collection_all_delivers_map_annotated_sum_homogeneity
+Definition types_collection_all_delivers_map_sorted_annotated_sum_homogeneity
   : forall (a : Nat0) (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Nat0.add Nat0.Zero (Map.Annotated.scale Nat0.mul (fun (_ : Nat0) . a) m)
-      = Nat0.mul a (Map.Annotated.sum Nat0.add Nat0.Zero m)
-  := Map.Annotated.sum.homogeneity.
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.scale Nat0.mul (fun (_ : Nat0) . a) m)
+      = Nat0.mul a (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
+  := Map.Sorted.Annotated.sum.homogeneity.
 
-Definition types_collection_all_delivers_map_annotated_sum_invariance
+Definition types_collection_all_delivers_map_sorted_annotated_sum_invariance
   : forall (h : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Nat0.add Nat0.Zero (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
-      = Map.Annotated.sum Nat0.add Nat0.Zero m
-  := Map.Annotated.sum.invariance.
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h m)
+      = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m
+  := Map.Sorted.Annotated.sum.invariance.
 
-Definition types_collection_all_delivers_map_annotated_sum_multiplicativity
+Definition types_collection_all_delivers_map_sorted_annotated_sum_multiplicativity
   : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0.compare Nat0)
       (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Nat0.add Nat0.Zero
-        (Map.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
-      = Nat0.mul (Map.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Annotated.sum Nat0.add Nat0.Zero m2)
-  := Map.Annotated.sum.multiplicativity.
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
+      = Nat0.mul (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
+  := Map.Sorted.Annotated.sum.multiplicativity.
 
-Definition types_collection_all_delivers_map_annotated_pushforward_composition
+Definition types_collection_all_delivers_map_sorted_annotated_pushforward_composition
   : forall (h1 : Nat0 -> Nat0) (h2 : Nat0 -> Nat0) (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.Coincident Nat0.Zero
-        (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h2
-          (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h1 m))
-        (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare (fun (k : Nat0) . h2 (h1 k)) m)
-  := Map.Annotated.pushforward.composition.
+      Map.Sorted.Annotated.Coincident Nat0.Zero
+        (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h2
+          (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare h1 m))
+        (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare (fun (k : Nat0) . h2 (h1 k)) m)
+  := Map.Sorted.Annotated.pushforward.composition.
 
-Definition types_collection_all_delivers_map_annotated_convolution_specification
+Definition types_collection_all_delivers_map_sorted_annotated_convolution_specification
   : forall (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0.compare Nat0)
       (m2 : Map.Sorted Nat0.compare Nat0) (u : Nat0),
-      Map.Annotated.annotation Nat0.Zero u
-        (Map.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
-      = Map.Annotated.sum Nat0.add Nat0.Zero
-          (Map.Annotated.scale Nat0.mul
+      Map.Sorted.Annotated.annotation Nat0.Zero u
+        (Map.Sorted.Annotated.convolution Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2)
+      = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+          (Map.Sorted.Annotated.scale Nat0.mul
             (fun (k2 : Nat0) .
-              Map.Annotated.annotation Nat0.Zero u
-                (Map.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare
+              Map.Sorted.Annotated.annotation Nat0.Zero u
+                (Map.Sorted.Annotated.pushforward Nat0.add Nat0.Zero Nat0.compare
                   (fun (k1 : Nat0) . h k1 k2) m1))
             m2)
-  := Map.Annotated.convolution.specification.
+  := Map.Sorted.Annotated.convolution.specification.

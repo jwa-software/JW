@@ -182,22 +182,22 @@ Definition types_number_all_delivers_nat0_fibonacci_one
 
 Definition types_number_all_delivers_nat0_fibonacci_recurrence
   : forall (n : Nat0),
-      Nat0.fibonacci (Nat0.inc (Nat0.inc n))
-      = (Nat0.fibonacci (Nat0.inc n) + Nat0.fibonacci n)%n0
+      Nat0.fibonacci (Nat0.increment (Nat0.increment n))
+      = (Nat0.fibonacci (Nat0.increment n) + Nat0.fibonacci n)%n0
   := Nat0.fibonacci.recurrence.
 
 Definition types_number_all_delivers_nat0_fibonacci_monotonicity
-  : forall (n : Nat0), (Nat0.fibonacci n <= Nat0.fibonacci (Nat0.inc n))%n0
+  : forall (n : Nat0), (Nat0.fibonacci n <= Nat0.fibonacci (Nat0.increment n))%n0
   := Nat0.fibonacci.monotonicity.
 
 Definition types_number_all_delivers_nat0_fibonacci_coprimality
-  : forall (n : Nat0), Nat0.Coprime (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.inc n))
+  : forall (n : Nat0), Nat0.Coprime (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.increment n))
   := Nat0.fibonacci.coprimality.
 
 Definition types_number_all_delivers_nat0_fibonacci_addition
   : forall (m : Nat0) (n : Nat0),
-      Nat0.fibonacci (Nat0.inc (m + n)%n0)
-      = (Nat0.fibonacci (Nat0.inc m) * Nat0.fibonacci (Nat0.inc n)
+      Nat0.fibonacci (Nat0.increment (m + n)%n0)
+      = (Nat0.fibonacci (Nat0.increment m) * Nat0.fibonacci (Nat0.increment n)
          + Nat0.fibonacci m * Nat0.fibonacci n)%n0
   := Nat0.fibonacci.addition.
 
@@ -1126,7 +1126,7 @@ Definition types_number_all_delivers_nat0_fast_large_product
   := Identity.reflexivity _.
 
 Theorem types_number_all_delivers_coercion_nat_fast_to_nat0_fast
-  : forall (b : Nat.Fast), Nat0.Fast.inc b = Nat0.Fast.inc (Nat0.Fast.Positive b).
+  : forall (b : Nat.Fast), Nat0.Fast.increment b = Nat0.Fast.increment (Nat0.Fast.Positive b).
 Proof.
   intro b.
   quod idem est.
@@ -1448,3 +1448,11 @@ Definition types_number_all_delivers_nat_fast_dec_leading_positivity
 Definition types_number_all_computes_nat0_fast_dec_section
   : Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec 1111101000%nat0_fast) = 1111101000%nat0_fast
   := Identity.reflexivity _.
+
+Definition types_number_all_delivers_nat0_subtraction_saturating_zero_specification
+  : forall (m : Nat0) (n : Nat0), Nat0.saturating_sub m n = Nat0.Zero <-> (m <= n)%n0
+  := Nat0.subtraction.saturating.zero.specification.
+
+Definition types_number_all_computes_nat0_increment
+  : Nat0.increment 4%n0 = 5%n0 /\ Nat.increment 4%n = 5%n
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).

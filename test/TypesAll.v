@@ -202,8 +202,8 @@ Definition types_all_computes_result_map_of_an_error
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_map_error
-  : Result.map_error Nat0.inc (@Result.Error Bool Nat0 Nat0.Zero)
-    = Result.Error (Nat0.inc Nat0.Zero)
+  : Result.map_error Nat0.increment (@Result.Error Bool Nat0 Nat0.Zero)
+    = Result.Error (Nat0.increment Nat0.Zero)
   := Identity.reflexivity _.
 
 Definition types_all_computes_result_bind
@@ -424,19 +424,19 @@ Definition types_all_delivers_list_functor
 
 Definition types_all_delivers_contains
   : Prop
-  := (List.Cons true List.Nil contains_member true)%list.
+  := (List.Cons true List.Nil contains_member true)%container.
 
 Definition types_all_delivers_belongs_to
   : Prop
-  := (true belongs_to List.Cons true List.Nil)%list.
+  := (true belongs_to List.Cons true List.Nil)%container.
 
 Definition types_all_delivers_does_not_contain_member
   : Prop
-  := (List.Nil does_not_contain_member true)%list.
+  := (List.Nil does_not_contain_member true)%container.
 
 Definition types_all_delivers_does_not_belong_to
   : Prop
-  := (true does_not_belong_to List.Nil)%list.
+  := (true does_not_belong_to List.Nil)%container.
 
 Definition types_all_delivers_nat_order
   : Prop
@@ -964,13 +964,13 @@ Definition types_all_delivers_support_indicator_complementarity
 (* The support of the sum is the sum of the supports: [Support.test] is a
  * homomorphism, and [map.homomorphism] carries it through [sum].
  *)
-Definition types_all_delivers_map_annotated_map_homomorphism
+Definition types_all_delivers_map_sorted_annotated_map_homomorphism
   : ~ (Nat0.Positive Nat.One = Nat0.Zero) ->
     forall (m : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.sum Bool.or false (Map.Annotated.map (Support.test Nat0.Zero) m)
-      = Support.test Nat0.Zero (Map.Annotated.sum Nat0.add Nat0.Zero m)
+      Map.Sorted.Annotated.sum Bool.or false (Map.Sorted.Annotated.map (Support.test Nat0.Zero) m)
+      = Support.test Nat0.Zero (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m)
   := fun (n : ~ (Nat0.Positive Nat.One = Nat0.Zero)) (m : Map.Sorted Nat0.compare Nat0) .
-      Map.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
+      Map.Sorted.Annotated.map.homomorphism (Support.test Nat0.Zero) m (Support.test.homomorphism n).
 
 Definition types_all_delivers_group
   : forall (x : Integer),
@@ -1312,7 +1312,7 @@ Definition types_all_computes_well_founded_recursion_on_the_length
               0%n0
         | (c :: l')%list =>
             fun (r : forall (y : List Nat), Induced (<)%n0 List.length y (c :: l')%list -> Nat0) .
-              Nat0.inc (r l' (Nat0.increment.order.extensivity (List.length l')))
+              Nat0.increment (r l' (Nat0.increment.order.extensivity (List.length l')))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0
@@ -1535,8 +1535,8 @@ Definition types_all_delivers_numeral_fractional_comparable
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
-Definition types_all_delivers_map_annotated_coincident_equivalence
+Definition types_all_delivers_map_sorted_annotated_coincident_equivalence
   : forall (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
-      Map.Annotated.Coincident zero m1 m2 -> Map.Annotated.Coincident zero m2 m1
+      Map.Sorted.Annotated.Coincident zero m1 m2 -> Map.Sorted.Annotated.Coincident zero m2 m1
   := fun (zero : Nat0) (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0) .
       Symmetric.symmetry m1 m2.

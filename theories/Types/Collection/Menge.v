@@ -10,9 +10,12 @@ From JW Require Import Types.Collection.Tree.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
+
+Local Open Scope jw_container_scope.
 
 (* [Menge] is the word Georg Cantor used for a set; [Set] is a keyword of
  * Rocq and names no module.

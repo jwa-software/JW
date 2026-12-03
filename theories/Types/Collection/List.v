@@ -184,19 +184,14 @@ Fixpoint Contains {A : Type} (a : A) (l : List A) : Prop :=
   | b :: l' => a = b \/ Contains a l'
   end.
 
-(* [contains_member] and [belongs_to] are the same proposition with the
- * arguments swapped, so no law is stated for them.
+(* The laws below write membership with the notations of [Container], so the
+ * instance stands here rather than with the others.
  *)
-Notation "l 'contains_member' a" := (Contains a l)
-  : jw_list_scope.
+Instance List_container
+  : Container List :=
+  {| Container.Contains := @Contains |}.
 
-Notation "a 'belongs_to' l" := (Contains a l) (only parsing)
-  : jw_list_scope.
-
-Notation "l 'does_not_contain_member' a" := (~ (Contains a l))
-  : jw_list_scope.
-Notation "a 'does_not_belong_to' l" := (~ (Contains a l)) (only parsing)
-  : jw_list_scope.
+Local Open Scope jw_container_scope.
 
 (* [filter p] keeps the elements [p] answers [true] on, in their order. *)
 (* List.filter *)
@@ -507,7 +502,7 @@ Definition range := fun (start : Nat0) (stop : Nat0) .
 (* List.range_inclusive *)
 (* [Nat0 -> Nat0 -> List Nat0] *)
 Definition range_inclusive := fun (start : Nat0) (stop : Nat0) .
-  range start (Nat0.inc stop).
+  range start (Nat0.increment stop).
 
 (* [le a b] answers whether [a] may precede [b]; it is the comparison
  * [insert] and [insertion_sort] take. The maximum of a list is the later of
@@ -1246,6 +1241,7 @@ Theorem catamorphism
       = fold.right (fun (b : A) (rest : Prop) . a = b \/ rest) Falsum l.
 Proof.
   intros A a l.
+  simpl Container.Contains, List_container in |- *.
   match l with | | b l' by IH end per List.induction.
   - simpl in |- *.
     quod idem est.
@@ -2895,7 +2891,7 @@ Proof.
   - simpl in |- *.
     leibniz IH in |- *.
     simpl in |- *.
-    simpl Nat.inc in |- *.
+    simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -3029,6 +3025,36 @@ Qed.
 End over. (* List.counting.additivity.over *)
 
 End additivity. (* List.counting.additivity *)
+
+(* List.counting.replication *)
+Theorem replication
+  : forall {A : Type} (p : A -> Bool) (n : Nat0) (a : A),
+      count p (replicate n a) = Support.iverson Nat0.Zero n (p a).
+Proof.
+  intros A p n a.
+  match &n with | | k end.
+  - simpl in |- *.
+    match (&p &a) with | | end.
+    + simpl in |- *.
+      quod idem est.
+    + simpl in |- *.
+      quod idem est.
+  - simpl replicate in |- *.
+    match &k with | | k' by IH end per Nat.induction.
+    + simpl in |- *.
+      match (&p &a) with | | end.
+      * simpl in |- *.
+        quod idem est.
+      * simpl in |- *.
+        quod idem est.
+    + simpl in |- *.
+      match (&p &a) with | | end |- c.
+      * leibniz &IH in |- *.
+        simpl in |- *.
+        simpl Nat.increment in |- *.
+        quod idem est.
+      * ipso &IH.
+Qed.
 
 Module zero. (* List.counting.zero *)
 
@@ -3547,7 +3573,7 @@ Proof.
     leibniz (appending.length (range_positive p') p') in |- *.
     leibniz IH in |- *.
     simpl in |- *.
-    simpl Nat.inc in |- *.
+    simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -3866,11 +3892,11 @@ Module inclusive. (* List.range.inclusive *)
 Theorem length
   : forall (start : Nat0) (stop : Nat0),
       List.length (range_inclusive start stop)
-      = Nat0.saturating_sub (Nat0.inc stop) start.
+      = Nat0.saturating_sub (Nat0.increment stop) start.
 Proof.
   intros start stop.
   simpl range_inclusive in |- *.
-  ipso (range.length start (Nat0.inc stop)).
+  ipso (range.length start (Nat0.increment stop)).
 Qed.
 
 Module membership. (* List.range.inclusive.membership *)
@@ -4857,17 +4883,12 @@ Fixpoint Contains {A : Type} (a : A) (x : Plus A) : Prop :=
   | Cons b x' => a = b \/ Contains a x'
   end.
 
-Notation "x 'contains_member' a" := (Contains a x)
-  : jw_list_plus_scope.
+(* As for [List], the laws below read membership through [Container]. *)
+Instance List_Plus_container
+  : Container Plus :=
+  {| Container.Contains := @Contains |}.
 
-Notation "a 'belongs_to' x" := (Contains a x) (only parsing)
-  : jw_list_plus_scope.
-
-Notation "x 'does_not_contain_member' a" := (~ (Contains a x))
-  : jw_list_plus_scope.
-
-Notation "a 'does_not_belong_to' x" := (~ (Contains a x)) (only parsing)
-  : jw_list_plus_scope.
+Local Open Scope jw_container_scope.
 
 (* List.Plus.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Plus A -> Plus B] *)
@@ -5252,7 +5273,7 @@ Proof.
     quod idem est.
   - simpl in |- *.
     leibniz IH in |- *.
-    simpl Nat0.inc, Nat.inc in |- *.
+    simpl Nat0.increment, Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -5762,7 +5783,7 @@ Proof.
     simpl in |- *.
     leibniz (&IH &x') in |- *.
     simpl in |- *.
-    simpl Nat.inc in |- *.
+    simpl Nat.increment in |- *.
     quod idem est.
 Qed.
 
@@ -5995,6 +6016,10 @@ Existing Instance List.Plus.List_Plus_comparable.
 
 Existing Instance List.Fixed.List_Fixed_comparable.
 
+Existing Instance List.List_container.
+
+Existing Instance List.Plus.List_Plus_container.
+
 (* Only the notations are exported, not the constructors: [[]] and [::] are
  * the spellings a file that imports this one wants, while [Nil] and [Cons]
  * are the names a second container would collide with.
@@ -6034,10 +6059,6 @@ Instance List_monad
 Instance List_sized
   : Sized List :=
   {| Sized.cardinality := @List.length |}.
-
-Instance List_container
-  : Container List :=
-  {| Container.Contains := @List.Contains |}.
 
 Instance List_Fixed_functor
   : forall {n : Nat0}, Functor (List.Fixed n) :=
@@ -6082,7 +6103,3 @@ Instance List_Plus_sized
   {| Sized.cardinality :=
       fun (A : Type) (x : List.Plus A) .
         List.Plus.length x |}.
-
-Instance List_Plus_container
-  : Container List.Plus :=
-  {| Container.Contains := @List.Plus.Contains |}.

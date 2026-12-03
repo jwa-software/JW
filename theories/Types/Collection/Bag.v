@@ -1,0 +1,756 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Core.All.
+From JW Require Import Tactic.EX_FALSO_QUODLIBET.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
+From JW Require Import Types.Collection.List.
+From JW Require Import Types.Collection.Map.
+From JW Require Import Types.Derived.Support.
+From JW Require Import Types.Former.Assert.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
+From JW Require Import Types.Typeclass.Ordered.
+
+(* A bag, or multiset, holds each element some number of times. *)
+Module Bag. (* Bag *)
+
+(* A bag of elements kept in the order [cmp] decides: a sorted map from the
+ * elements to [Nat0], read as annotated, so an element the map does not hold
+ * occurs zero times, as one it holds at zero does.
+ *)
+Module Sorted. (* Bag.Sorted *)
+
+(* Bag.Sorted.T *)
+(* [forall {K : Type}, (K -> K -> Comparison) -> Type] *)
+Definition T := fun {K : Type} (cmp : K -> K -> Comparison) . Map.Sorted cmp Nat0.
+
+Abbreviation Sorted := T.
+
+Local Open Scope jw_nat0_scope.
+Local Open Scope jw_list_scope.
+
+(* Bag.Sorted.empty *)
+(* [forall {K : Type} (cmp : K -> K -> Comparison), Sorted cmp] *)
+Definition empty := fun {K : Type} (cmp : K -> K -> Comparison) .
+  @Map.Sorted.empty K cmp Nat0.
+
+(* How many times [a] occurs in [x]. *)
+(* Bag.Sorted.count *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, K -> Sorted cmp -> Nat0] *)
+Definition count := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
+  Map.Sorted.Annotated.annotation Nat0.Zero a x.
+
+(* Bag.Sorted.singleton *)
+(* [forall {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> K -> Sorted cmp]
+ *)
+Definition singleton
+  := fun {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) .
+  Map.Sorted.Annotated.singleton cmp a (Nat0.Positive Nat.One).
+
+(* One occurrence more of [a]. *)
+(* Bag.Sorted.insert *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> K -> Sorted cmp -> Sorted cmp]
+ *)
+Definition insert
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp) .
+  Map.Sorted.insert a (++ count a x) x.
+
+(* One occurrence fewer of [a], and none still where [a] has none. *)
+(* Bag.Sorted.remove *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> K -> Sorted cmp -> Sorted cmp]
+ *)
+Definition remove
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp) .
+  Map.Sorted.insert a (Nat0.saturating_sub (count a x) (Nat0.Positive Nat.One)) x.
+
+(* The number of elements, each counted as often as it occurs. *)
+(* Bag.Sorted.size *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, Sorted cmp -> Nat0] *)
+Definition size := fun {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) .
+  Map.Sorted.Annotated.sum Nat0.add Nat0.Zero x.
+
+(* Each element as often as in [x] and [y] together. *)
+(* Bag.Sorted.union *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Sorted cmp]
+ *)
+Definition union
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) .
+  Map.Sorted.Annotated.add Nat0.add Nat0.Zero x y.
+
+(* Each count of [x] capped at the count in [y], which [scale] hands over as
+ * the first argument.
+ *)
+(* Bag.Sorted.intersection *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, Sorted cmp -> Sorted cmp -> Sorted cmp] *)
+Definition intersection := fun {K : Type} {cmp : K -> K -> Comparison}
+                            (x : Sorted cmp) (y : Sorted cmp) .
+  Map.Sorted.Annotated.scale
+    (fun (c : Nat0) (n : Nat0) . Nat0.min n c) (fun (k : K) . count k y) x.
+
+(* Each count of [x] less the count in [y], down to zero at most. *)
+(* Bag.Sorted.difference *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, Sorted cmp -> Sorted cmp -> Sorted cmp] *)
+Definition difference := fun {K : Type} {cmp : K -> K -> Comparison}
+                          (x : Sorted cmp) (y : Sorted cmp) .
+  Map.Sorted.Annotated.scale
+    (fun (c : Nat0) (n : Nat0) . Nat0.saturating_sub n c) (fun (k : K) . count k y) x.
+
+(* [x] is a sub-bag of [y] when nothing of [x] is left after [y] is taken
+ * away.
+ *)
+(* Bag.Sorted.includes *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> Sorted cmp -> Sorted cmp -> Bool]
+ *)
+Definition includes
+  := fun {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) .
+  Map.Sorted.Annotated.coincides Nat0.Zero (difference x y) (empty cmp).
+
+(* [a] occurs in [x] at least once. *)
+(* Bag.Sorted.Contains *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, K -> Sorted cmp -> Prop] *)
+Definition Contains := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
+  ~ (count a x = Nat0.Zero).
+
+(* Whether [a] occurs in [x] at least once. *)
+(* Bag.Sorted.contains *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, K -> Sorted cmp -> Bool] *)
+Definition contains := fun {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp) .
+  Support.test Nat0.Zero (count a x).
+
+(* Each element of [x] once. *)
+(* Bag.Sorted.distinct *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, Sorted cmp -> Sorted cmp] *)
+Definition distinct := fun {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) .
+  Map.Sorted.Annotated.map
+    (fun (n : Nat0) .
+      Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
+    x.
+
+(* The occurrences of the elements [p] accepts: each count of [x] times one
+ * or zero, which [scale] hands over as the second argument.
+ *)
+(* Bag.Sorted.filter *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, (K -> Bool) -> Sorted cmp -> Sorted cmp] *)
+Definition filter := fun {K : Type} {cmp : K -> K -> Comparison}
+                      (p : K -> Bool) (x : Sorted cmp) .
+  Map.Sorted.Annotated.scale
+    (fun (c : Nat0) (n : Nat0) . Nat0.mul n c)
+    (fun (k : K) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k))
+    x.
+
+Module convert. (* Bag.Sorted.convert *)
+
+Module into. (* Bag.Sorted.convert.into *)
+
+(* Each element as many times as it occurs, the elements in their order. *)
+(* Bag.Sorted.convert.into.list *)
+(* [forall {K : Type} {cmp : K -> K -> Comparison}, Sorted cmp -> List K] *)
+Definition list := fun {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) .
+  List.bind (Map.Sorted.convert.into.list x)
+    (fun (p : Product K Nat0) . List.replicate (Product.second p) (Product.first p)).
+
+End into. (* Bag.Sorted.convert.into *)
+
+Module from. (* Bag.Sorted.convert.from *)
+
+(* Each element of [l] inserted in turn. *)
+(* Bag.Sorted.convert.from.list *)
+(* [forall {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop},
+ *   Ordered cmp lt -> List K -> Sorted cmp]
+ *)
+Definition list
+  := fun {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (l : List K) .
+  List.fold.left (fun (x : Sorted cmp) (a : K) . insert a x) (empty cmp) l.
+
+End from. (* Bag.Sorted.convert.from *)
+
+End convert. (* Bag.Sorted.convert *)
+
+(* [scale] reads each count through [times], so a count of zero stays zero
+ * where [times] keeps zero at zero.
+ *)
+(* Bag.Sorted.scaling *)
+Lemma scaling
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (times : Nat0 -> Nat0 -> Nat0) (f : K -> Nat0) (u : K) (x : Sorted cmp),
+      (forall (c : Nat0), times c Nat0.Zero = Nat0.Zero) ->
+      count u (Map.Sorted.Annotated.scale times f x) = times (f u) (count u x).
+Proof.
+  intros K cmp lt C times f u x z.
+  match &x with | introduction t p end.
+  simpl count, Map.Sorted.Annotated.annotation, Map.Sorted.Annotated.scale, Map.Sorted.find,
+    Map.Sorted.convert.into.avl in |- *.
+  leibniz
+    (Map.Sorted.Annotated.tree.revaluation.search
+      (fun (k0 : &K) (a : Nat0) . &times (&f k0) a) &u &t)
+    in |- *.
+  match (Map.Sorted.tree.find &cmp &u &t) with | | a end.
+  - simpl in |- *.
+    ipso (&z (&f &u)).
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+Module emptiness. (* Bag.Sorted.emptiness *)
+
+(* Bag.Sorted.emptiness.specification *)
+Theorem specification
+  : forall {K : Type} (cmp : K -> K -> Comparison) (u : K), count u (empty cmp) = Nat0.Zero.
+Proof.
+  intros K cmp u.
+  ipso (Map.Sorted.Annotated.annotation.emptiness &cmp Nat0.Zero &u).
+Qed.
+
+End emptiness. (* Bag.Sorted.emptiness *)
+
+Module singleton. (* Bag.Sorted.singleton *)
+
+(* Bag.Sorted.singleton.specification *)
+Theorem specification
+  : forall {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (u : K),
+      count u (singleton cmp a)
+      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to cmp a u).
+Proof.
+  intros K cmp lt C a u.
+  ipso (Map.Sorted.Annotated.singleton.specification &cmp Nat0.Zero &a (Nat0.Positive Nat.One) &u).
+Qed.
+
+End singleton. (* Bag.Sorted.singleton *)
+
+Module insertion. (* Bag.Sorted.insertion *)
+
+(* Bag.Sorted.insertion.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp) (u : K),
+      count u (insert a x)
+      = count u x + Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to cmp a u).
+Proof.
+  intros K cmp lt C a x u.
+  let proof e
+    : count &u (insert &a &x)
+      = Support.iverson (count &u &x) (++ count &a &x) (Ordered.equal_to &cmp &a &u)
+    := Map.Sorted.Annotated.annotation.insertion Nat0.Zero &a (++ count &a &x) &u &x.
+  leibniz &e in |- *.
+  match (Ordered.equal_to &cmp &a &u) with | | end |- c.
+  - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
+    leibniz &d in |- *.
+    simpl Support.iverson in |- *.
+    leibniz (Nat0.increment.specification (count &u &x)) in |- *.
+    leibniz (Nat0.addition.commutativity (Nat0.Positive Nat.One) (count &u &x)) in |- *.
+    quod idem est.
+  - simpl Support.iverson in |- *.
+    match (Nat0.addition.identity (count &u &x)) with | _ r end.
+    ipso &r.
+Qed.
+
+(* Bag.Sorted.insertion.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp) (x' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (insert a x) (insert a x').
+Proof.
+  intros K cmp lt C a x x' h.
+  simpl Map.Sorted.Annotated.Coincident in &h |- *.
+  intro u.
+  lemma g : count &u (insert &a &x) = count &u (insert &a &x').
+  {
+    let proof e : count &u &x = count &u &x' := &h &u.
+    leibniz (insertion.specification &a &x &u), (insertion.specification &a &x' &u), &e in |- *.
+    quod idem est.
+  }
+  ipso &g.
+Qed.
+
+End insertion. (* Bag.Sorted.insertion *)
+
+Module removal. (* Bag.Sorted.removal *)
+
+(* Bag.Sorted.removal.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp) (u : K),
+      count u (remove a x)
+      = Nat0.saturating_sub (count u x)
+          (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to cmp a u)).
+Proof.
+  intros K cmp lt C a x u.
+  let proof e
+    : count &u (remove &a &x)
+      = Support.iverson (count &u &x)
+          (Nat0.saturating_sub (count &a &x) (Nat0.Positive Nat.One))
+          (Ordered.equal_to &cmp &a &u)
+    := Map.Sorted.Annotated.annotation.insertion Nat0.Zero &a
+         (Nat0.saturating_sub (count &a &x) (Nat0.Positive Nat.One)) &u &x.
+  leibniz &e in |- *.
+  match (Ordered.equal_to &cmp &a &u) with | | end |- c.
+  - modus aequans (Ordered.comparison.equality.reflection &a &u), &c |- d.
+    leibniz &d in |- *.
+    simpl Support.iverson in |- *.
+    quod idem est.
+  - simpl Support.iverson in |- *.
+    ipso (Nat0.subtraction.saturating.right.identity (count &u &x)).
+Qed.
+
+(* Bag.Sorted.removal.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp) (x' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (remove a x) (remove a x').
+Proof.
+  intros K cmp lt C a x x' h.
+  simpl Map.Sorted.Annotated.Coincident in &h |- *.
+  intro u.
+  lemma g : count &u (remove &a &x) = count &u (remove &a &x').
+  {
+    let proof e : count &u &x = count &u &x' := &h &u.
+    leibniz (removal.specification &a &x &u), (removal.specification &a &x' &u), &e in |- *.
+    quod idem est.
+  }
+  ipso &g.
+Qed.
+
+End removal. (* Bag.Sorted.removal *)
+
+Module union. (* Bag.Sorted.union *)
+
+(* Bag.Sorted.union.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) (u : K),
+      count u (union x y) = count u x + count u y.
+Proof.
+  intros K cmp lt C x y u.
+  ipso (@Map.Sorted.Annotated.add.specification &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &x &y &u).
+Qed.
+
+(* Bag.Sorted.union.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (x' : Sorted cmp) (y : Sorted cmp) (y' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero y y' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (union x y) (union x' y').
+Proof.
+  intros K cmp lt C x x' y y' hx hy.
+  ipso
+    (@Map.Sorted.Annotated.add.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _
+      &x &x' &y &y' &hx &hy).
+Qed.
+
+End union. (* Bag.Sorted.union *)
+
+Module intersection. (* Bag.Sorted.intersection *)
+
+(* Bag.Sorted.intersection.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) (u : K),
+      count u (intersection x y) = Nat0.min (count u x) (count u y).
+Proof.
+  intros K cmp lt C x y u.
+  ipso
+    (scaling (fun (c : Nat0) (n : Nat0) . Nat0.min n c) (fun (k : &K) . count k &y) &u &x
+      (fun (c : Nat0) . Nat0.minimum.left.annihilation c)).
+Qed.
+
+(* Bag.Sorted.intersection.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (x' : Sorted cmp) (y : Sorted cmp) (y' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero y y' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (intersection x y) (intersection x' y').
+Proof.
+  intros K cmp lt C x x' y y' hx hy.
+  simpl Map.Sorted.Annotated.Coincident in &hx, &hy |- *.
+  intro u.
+  lemma g : count &u (intersection &x &y) = count &u (intersection &x' &y').
+  {
+    let proof ex : count &u &x = count &u &x' := &hx &u.
+    let proof ey : count &u &y = count &u &y' := &hy &u.
+    leibniz
+      (intersection.specification &x &y &u), (intersection.specification &x' &y' &u), &ex, &ey
+      in |- *.
+    quod idem est.
+  }
+  ipso &g.
+Qed.
+
+End intersection. (* Bag.Sorted.intersection *)
+
+Module difference. (* Bag.Sorted.difference *)
+
+(* Bag.Sorted.difference.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp) (u : K),
+      count u (difference x y) = Nat0.saturating_sub (count u x) (count u y).
+Proof.
+  intros K cmp lt C x y u.
+  ipso
+    (scaling (fun (c : Nat0) (n : Nat0) . Nat0.saturating_sub n c) (fun (k : &K) . count k &y)
+      &u &x (fun (c : Nat0) . Identity.reflexivity Nat0.Zero)).
+Qed.
+
+(* Bag.Sorted.difference.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (x' : Sorted cmp) (y : Sorted cmp) (y' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero y y' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (difference x y) (difference x' y').
+Proof.
+  intros K cmp lt C x x' y y' hx hy.
+  simpl Map.Sorted.Annotated.Coincident in &hx, &hy |- *.
+  intro u.
+  lemma g : count &u (difference &x &y) = count &u (difference &x' &y').
+  {
+    let proof ex : count &u &x = count &u &x' := &hx &u.
+    let proof ey : count &u &y = count &u &y' := &hy &u.
+    leibniz
+      (difference.specification &x &y &u), (difference.specification &x' &y' &u), &ex, &ey
+      in |- *.
+    quod idem est.
+  }
+  ipso &g.
+Qed.
+
+End difference. (* Bag.Sorted.difference *)
+
+Module inclusion. (* Bag.Sorted.inclusion *)
+
+(* Bag.Sorted.inclusion.reflection *)
+Theorem reflection
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp),
+      includes x y = true <-> (forall (a : K), count a x <= count a y).
+Proof.
+  intros K cmp lt C x y.
+  let proof r
+    : includes &x &y = true
+      <-> Map.Sorted.Annotated.Coincident Nat0.Zero (difference &x &y) (empty &cmp)
+    := Map.Sorted.Annotated.coincides.reflection Nat0.Zero (difference &x &y) (empty &cmp).
+  divide et impera.
+  - intros i a.
+    modus aequans &r, &i |- k.
+    simpl Map.Sorted.Annotated.Coincident in &k.
+    let proof e : count &a (difference &x &y) = count &a (empty &cmp) := &k &a.
+    leibniz (difference.specification &x &y &a), (emptiness.specification &cmp &a) in &e.
+    ipso (modus aequans (Nat0.subtraction.saturating.zero.specification _ _), &e).
+  - intro l.
+    lemma k : Map.Sorted.Annotated.Coincident Nat0.Zero (difference &x &y) (empty &cmp).
+    {
+      simpl Map.Sorted.Annotated.Coincident in |- *.
+      intro a.
+      lemma g : count &a (difference &x &y) = count &a (empty &cmp).
+      {
+        leibniz (difference.specification &x &y &a), (emptiness.specification &cmp &a) in |- *.
+        ipso (Nat0.subtraction.saturating.truncation (&l &a)).
+      }
+      ipso &g.
+    }
+    ipso (modus aequans &r, &k).
+Qed.
+
+End inclusion. (* Bag.Sorted.inclusion *)
+
+Module membership. (* Bag.Sorted.membership *)
+
+(* Bag.Sorted.membership.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp),
+      contains a x = true <-> ~ (count a x = Nat0.Zero).
+Proof.
+  intros K cmp a x.
+  ipso (Support.test.reflection Nat0.Zero (count &a &x)).
+Qed.
+
+(* Bag.Sorted.membership.reflection *)
+Theorem reflection
+  : forall {K : Type} {cmp : K -> K -> Comparison} (a : K) (x : Sorted cmp),
+      Assert (contains a x) <-> Contains a x.
+Proof.
+  intros K cmp a x.
+  ipso
+    (Biconditional.transitivity
+      (Assert.specification (contains &a &x)) (membership.specification &a &x)).
+Qed.
+
+End membership. (* Bag.Sorted.membership *)
+
+Module distinct. (* Bag.Sorted.distinct *)
+
+(* Bag.Sorted.distinct.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) (u : K),
+      count u (distinct x)
+      = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (contains u x).
+Proof.
+  intros K cmp x u.
+  ipso
+    (Map.Sorted.Annotated.map.specification Nat0.Zero Nat0.Zero
+      (fun (n : Nat0) .
+        Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
+      &u &x (Identity.reflexivity Nat0.Zero)).
+Qed.
+
+(* Bag.Sorted.distinct.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} (x : Sorted cmp) (x' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (distinct x) (distinct x').
+Proof.
+  intros K cmp x x' h.
+  ipso
+    (Map.Sorted.Annotated.map.congruence Nat0.Zero Nat0.Zero
+      (fun (n : Nat0) .
+        Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Support.test Nat0.Zero n))
+      &x &x' (Identity.reflexivity Nat0.Zero) &h).
+Qed.
+
+End distinct. (* Bag.Sorted.distinct *)
+
+Module filtering. (* Bag.Sorted.filtering *)
+
+(* Bag.Sorted.filtering.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (p : K -> Bool) (x : Sorted cmp) (u : K),
+      count u (filter p x) = Support.iverson Nat0.Zero (count u x) (p u).
+Proof.
+  intros K cmp lt C p x u.
+  let proof e
+    : count &u (filter &p &x)
+      = Nat0.mul (count &u &x) (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (&p &u))
+    := scaling
+         (fun (c : Nat0) (n : Nat0) . Nat0.mul n c)
+         (fun (k : &K) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (&p k))
+         &u &x (fun (c : Nat0) . Identity.reflexivity Nat0.Zero).
+  leibniz &e in |- *.
+  match (&p &u) with | | end.
+  - simpl Support.iverson in |- *.
+    ipso (Nat0.multiplication.right.identity (count &u &x)).
+  - simpl Support.iverson in |- *.
+    match (Nat0.multiplication.annihilation (count &u &x)) with | _ r end.
+    ipso &r.
+Qed.
+
+(* Bag.Sorted.filtering.congruence *)
+Theorem congruence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (p : K -> Bool) (x : Sorted cmp) (x' : Sorted cmp),
+      Map.Sorted.Annotated.Coincident Nat0.Zero x x' ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero (filter p x) (filter p x').
+Proof.
+  intros K cmp lt C p x x' h.
+  simpl Map.Sorted.Annotated.Coincident in &h |- *.
+  intro u.
+  lemma g : count &u (filter &p &x) = count &u (filter &p &x').
+  {
+    let proof e : count &u &x = count &u &x' := &h &u.
+    leibniz (filtering.specification &p &x &u), (filtering.specification &p &x' &u), &e in |- *.
+    quod idem est.
+  }
+  ipso &g.
+Qed.
+
+End filtering. (* Bag.Sorted.filtering *)
+
+Module size. (* Bag.Sorted.size *)
+
+(* Bag.Sorted.size.emptiness *)
+Theorem emptiness
+  : forall {K : Type} (cmp : K -> K -> Comparison), size (empty cmp) = Nat0.Zero.
+Proof.
+  intros K cmp.
+  ipso (Map.Sorted.Annotated.sum.emptiness &cmp Nat0.add Nat0.Zero).
+Qed.
+
+(* Bag.Sorted.size.additivity *)
+Theorem additivity
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (y : Sorted cmp),
+      size (union x y) = size x + size y.
+Proof.
+  intros K cmp lt C x y.
+  ipso (@Map.Sorted.Annotated.sum.additivity &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &x &y).
+Qed.
+
+(* Bag.Sorted.size.insertion *)
+Theorem insertion
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (a : K) (x : Sorted cmp),
+      size (insert a x) = ++ size x.
+Proof.
+  intros K cmp lt C a x.
+  (* [insert a x] and the union with [singleton cmp a] differ as maps but
+   * coincide as bags, and coinciding bags have one size.
+   *)
+  lemma k
+    : Map.Sorted.Annotated.Coincident Nat0.Zero (insert &a &x) (union (singleton &cmp &a) &x).
+  {
+    simpl Map.Sorted.Annotated.Coincident in |- *.
+    intro u.
+    lemma g : count &u (insert &a &x) = count &u (union (singleton &cmp &a) &x).
+    {
+      leibniz
+        (insertion.specification &a &x &u),
+        (union.specification (singleton &cmp &a) &x &u),
+        (singleton.specification &cmp &a &u)
+        in |- *.
+      ipso (Nat0.addition.commutativity _ _).
+    }
+    ipso &g.
+  }
+  let proof s : size (insert &a &x) = size (union (singleton &cmp &a) &x)
+    := @Map.Sorted.Annotated.sum.congruence &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ _ _ &k.
+  leibniz &s, (size.additivity (singleton &cmp &a) &x) in |- *.
+  let proof o : size (singleton &cmp &a) = Nat0.Positive Nat.One := Identity.reflexivity _.
+  leibniz &o, (Nat0.increment.specification (size &x)) in |- *.
+  quod idem est.
+Qed.
+
+End size. (* Bag.Sorted.size *)
+
+Module conversion. (* Bag.Sorted.conversion *)
+
+Module from. (* Bag.Sorted.conversion.from *)
+
+(* Inserting the elements of [l] into [x] adds their count to the count in
+ * [x].
+ *)
+(* Bag.Sorted.conversion.from.accumulation *)
+Lemma accumulation
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (u : K) (l : List K) (x : Sorted cmp),
+      count u (List.fold.left (fun (y : Sorted cmp) (a : K) . insert a y) x l)
+      = count u x + List.count (fun (b : K) . Ordered.equal_to cmp b u) l.
+Proof.
+  intros K cmp lt C u l.
+  match &l with | | a l' by IH end per List.induction.
+  - intro x.
+    simpl List.fold.left, List.count in |- *.
+    match (Nat0.addition.identity (count &u &x)) with | _ r end.
+    ipso &r.
+  - intro x.
+    let proof f
+      : List.fold.left (fun (y : Sorted &cmp) (b : &K) . insert b y) &x (&a :: &l')
+        = List.fold.left (fun (y : Sorted &cmp) (b : &K) . insert b y) (insert &a &x) &l'
+      := Identity.reflexivity _.
+    let proof e
+      : List.count (fun (b : &K) . Ordered.equal_to &cmp b &u) (&a :: &l')
+        = List.count (fun (b : &K) . Ordered.equal_to &cmp b &u) (&a :: [])
+          + List.count (fun (b : &K) . Ordered.equal_to &cmp b &u) &l'
+      := List.counting.additivity.over.concatenation _ (&a :: []) &l'.
+    let proof s
+      : List.count (fun (b : &K) . Ordered.equal_to &cmp b &u) (&a :: [])
+        = Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to &cmp &a &u)
+      := List.counting.replication _ (Nat0.Positive Nat.One) &a.
+    leibniz &f, (&IH (insert &a &x)), (insertion.specification &a &x &u), &e, &s in |- *.
+    ipso
+      (Nat0.addition.associativity
+        (count &u &x)
+        (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (Ordered.equal_to &cmp &a &u))
+        (List.count (fun (b : &K) . Ordered.equal_to &cmp b &u) &l')).
+Qed.
+
+(* Bag.Sorted.conversion.from.specification *)
+Theorem specification
+  : forall {K : Type} (cmp : K -> K -> Comparison) {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (l : List K) (u : K),
+      count u (convert.from.list cmp l) = List.count (fun (b : K) . Ordered.equal_to cmp b u) l.
+Proof.
+  intros K cmp lt C l u.
+  simpl convert.from.list in |- *.
+  leibniz
+    (conversion.from.accumulation &u &l (empty &cmp)), (emptiness.specification &cmp &u)
+    in |- *.
+  match (Nat0.addition.identity (List.count (fun (b : &K) . Ordered.equal_to &cmp b &u) &l))
+    with | z _ end.
+  ipso &z.
+Qed.
+
+End from. (* Bag.Sorted.conversion.from *)
+
+Module into. (* Bag.Sorted.conversion.into *)
+
+(* Bag.Sorted.conversion.into.specification *)
+Theorem specification
+  : forall {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered cmp lt}
+      (x : Sorted cmp) (u : K),
+      List.count (fun (b : K) . Ordered.equal_to cmp b u) (convert.into.list x) = count u x.
+Proof.
+  intros K cmp lt C x u.
+  let proof e
+    : count &u &x
+      = List.summation Nat0.add Nat0.Zero
+          (fun (p : Product &K Nat0) .
+            Support.iverson Nat0.Zero (Product.second p)
+              (Ordered.equal_to &cmp (Product.first p) &u))
+          (Map.Sorted.convert.into.list &x)
+    := @Map.Sorted.Annotated.annotation.expansion &K &cmp &lt &C Nat0 Nat0.add Nat0.Zero _ &u &x.
+  leibniz &e in |- *.
+  simpl convert.into.list in |- *.
+  let ps := Map.Sorted.convert.into.list &x in |- *.
+  let proof ps := &ps.
+  extro &ps.
+  intro ps.
+  match &ps with | | q ps' by IH end per List.induction.
+  - simpl in |- *.
+    quod idem est.
+  - let proof b
+      : List.bind (&q :: &ps')
+          (fun (p : Product &K Nat0) . List.replicate (Product.second p) (Product.first p))
+        = List.replicate (Product.second &q) (Product.first &q)
+          ++ List.bind &ps'
+               (fun (p : Product &K Nat0) . List.replicate (Product.second p) (Product.first p))
+      := Identity.reflexivity _.
+    leibniz &b in |- *.
+    leibniz
+      (List.counting.additivity.over.concatenation
+        (fun (b : &K) . Ordered.equal_to &cmp b &u)
+        (List.replicate (Product.second &q) (Product.first &q))
+        (List.bind &ps'
+          (fun (p : Product &K Nat0) . List.replicate (Product.second p) (Product.first p))))
+      in |- *.
+    leibniz &IH in |- *.
+    let proof r
+      : List.count (fun (b : &K) . Ordered.equal_to &cmp b &u)
+          (List.replicate (Product.second &q) (Product.first &q))
+        = Support.iverson Nat0.Zero (Product.second &q)
+            (Ordered.equal_to &cmp (Product.first &q) &u)
+      := List.counting.replication _ (Product.second &q) (Product.first &q).
+    leibniz &r in |- *.
+    simpl List.summation in |- *.
+    quod idem est.
+Qed.
+
+End into. (* Bag.Sorted.conversion.into *)
+
+End conversion. (* Bag.Sorted.conversion *)
+
+End Sorted. (* Bag.Sorted *)
+
+Abbreviation Sorted := Sorted.T.
+
+End Bag. (* Bag *)

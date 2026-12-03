@@ -31,3 +31,15 @@ Definition types_typeclass_all_computes_nat0_equal_to
 Definition types_typeclass_all_delivers_bool_comparable
   : Bool
   := Comparable.equal_to true false.
+
+Definition types_typeclass_all_delivers_container_membership_notation
+  : forall (F : Type -> Type) (C : Container F) (A : Type) (a : A) (c : F A),
+      (c contains_member a)%container <-> (a belongs_to c)%container
+  := fun (F : Type -> Type) (C : Container F) (A : Type) (a : A) (c : F A) .
+      Biconditional.reflexivity (Container.Contains a c).
+
+Definition types_typeclass_all_delivers_container_non_membership_notation
+  : forall (F : Type -> Type) (C : Container F) (A : Type) (a : A) (c : F A),
+      (c does_not_contain_member a)%container <-> (a does_not_belong_to c)%container
+  := fun (F : Type -> Type) (C : Container F) (A : Type) (a : A) (c : F A) .
+      Biconditional.reflexivity (~ (Container.Contains a c)).
