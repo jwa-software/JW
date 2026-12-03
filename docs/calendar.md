@@ -43,7 +43,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ## Date
 
-- **Only a real date can be built.** The constructor `Date.introduction y m d` takes, as its last argument, a proof of `Assert (Date.is_valid y m d)`: the month `m` of the year `y` has a day `d`. For a written date the proof is `I`, and a date that does not exist is a type error, since its `Assert` is `Falsum`:
+- **Only a real date can be built.** The constructor `Date.introduction y m d` takes, as its last argument, a proof of `Assert (Date.test.valid y m d)`: the month `m` of the year `y` has a day `d`. For a written date the proof is `I`, and a date that does not exist is a type error, since its `Assert` is `Falsum`:
 
   ```
   Date.introduction 2024 Month.February 29 I    (* a date *)
@@ -55,8 +55,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ### The leap rule
 
-- **The rule.** A year divisible by 4 is a leap year, except a year divisible by 100 that is not divisible by 400. So 2024 and 2000 are leap years, and 1900 and 2100 are not. `Date.is_leap` computes it.
-- **The rule repeats every 400 years.** `Date.leap.periodicity` states `Date.is_leap (y + 400) = Date.is_leap y`. Four and 100 are not periods: 1896 is a leap year and 1900 is not; 2000 is a leap year and 2100 is not.
+- **The rule.** A year divisible by 4 is a leap year, except a year divisible by 100 that is not divisible by 400. So 2024 and 2000 are leap years, and 1900 and 2100 are not. `Date.test.leap` computes it.
+- **The rule repeats every 400 years.** `Date.leap.periodicity` states `Date.test.leap (y + 400) = Date.test.leap y`. Four and 100 are not periods: 1896 is a leap year and 1900 is not; 2000 is a leap year and 2100 is not.
 - **The lengths.** `Date.days_in_month` gives 28 to 31 days (`Date.month.length.boundedness`), and `Date.days_in_year` gives 365 or 366 (`Date.year.length.dichotomy`), 366 exactly for a leap year (`Date.year.length.specification`).
 
 ### From a date to a day number
@@ -104,7 +104,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | 738944 | 2024-02-29 | Thursday |
 | 3652058 | 9999-12-31 | Friday |
 
-- **Every date it builds is valid.** The constructor of `Date` takes a proof, so `Date.convert.from.day_number` stands on two laws: `Date.division.boundedness`, the days of the year before the date are fewer than the year has, and `Date.calendar.validity`, the month and the day found pass `Date.is_valid`. `Date.calendar.ordinal.validity` does the same for `Date.convert.from.day_of_year`.
+- **Every date it builds is valid.** The constructor of `Date` takes a proof, so `Date.convert.from.day_number` stands on two laws: `Date.division.boundedness`, the days of the year before the date are fewer than the year has, and `Date.calendar.validity`, the month and the day found pass `Date.test.valid`. `Date.calendar.ordinal.validity` does the same for `Date.convert.from.day_of_year`.
 
 ### Round trips
 
@@ -167,7 +167,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ISO 8601 numbers the weeks of a year, Monday first: week 1 is the week that holds January 4, so it holds the year's first Thursday. An ISO year therefore starts on the Monday of that week, which may fall in the last days of December, and ends before the next one.
 
-- **Only a real week can be built.** The constructor `IsoWeekDate.introduction y w d` takes the ISO year `y`, the week `w`, the weekday `d` and a proof of `Assert (IsoWeekDate.is_valid y w)`: the year has a week `w`. For a written value the proof is `I`, as for `Date`.
+- **Only a real week can be built.** The constructor `IsoWeekDate.introduction y w d` takes the ISO year `y`, the week `w`, the weekday `d` and a proof of `Assert (IsoWeekDate.test.valid y w)`: the year has a week `w`. For a written value the proof is `I`, as for `Date`.
 - **The start of an ISO year.** `IsoWeekDate.january_4th y` is January 4 of `y`, and `IsoWeekDate.week_one_start y` is the day number of the Monday of its week. `IsoWeekDate.start.weekday` states that it is a Monday, and `IsoWeekDate.start.boundedness` that January 4 lies in the week it starts.
 - **52 or 53 weeks.** `IsoWeekDate.weeks_in_year y` is the distance from the start of `y` to the start of `y + 1`, in weeks. `IsoWeekDate.year.length.dichotomy` states that it is 52 or 53, and `IsoWeekDate.year.length.specification` that it is 53 exactly when January 1 is a Thursday, or a Wednesday in a leap year. `IsoWeekDate.year.succession` states that the next ISO year starts that many weeks later.
 - **From a date and back.** `IsoWeekDate.convert.from.date` counts the whole weeks of the day number, 0001-01-01 being a Monday, and takes as the ISO year the year of that week's Thursday; `IsoWeekDate.convert.into.date` goes back. `IsoWeekDate.conversion.date.retraction` and `IsoWeekDate.conversion.date.section` state that each undoes the other, and `IsoWeekDate.weekday.agreement` that the weekday is kept.
