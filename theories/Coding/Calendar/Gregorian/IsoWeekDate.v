@@ -54,19 +54,23 @@ Definition week_one_start := fun (y : Year) .
 Definition weeks_in_year := fun (y : Year) .
   Nat0.Fast.saturating_sub (week_one_start (y + 1)%nat_fast) (week_one_start y) /. Weekday.days_in_week.
 
+Module test. (* test *)
+
 (* A week is a [Nat.Fast], never 0, so the only check is the number of weeks of
  * its year.
  *)
-(* is_valid *)
+(* test.valid *)
 (* [Year -> Week -> Bool] *)
-Definition is_valid := fun (y : Year) (w : Week) . Nat0.Fast.less_than_or_equal_to w (weeks_in_year y).
+Definition valid := fun (y : Year) (w : Week) . Nat0.Fast.less_than_or_equal_to w (weeks_in_year y).
+
+End test. (* test *)
 
 (* The ISO year, the week of that year and the day of that week, with the
  * proof that the year has that week.
  *)
 Inductive T : Type :=
   | introduction
-    : forall (y : Year) (w : Week) (d : Weekday), Assert (is_valid y w) -> T.
+    : forall (y : Year) (w : Week) (d : Weekday), Assert (test.valid y w) -> T.
 
 Abbreviation IsoWeekDate := T.
 
@@ -426,7 +430,7 @@ Theorem specification
   : forall (y : Year),
       weeks_in_year y = 53
       <-> (Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Thursday
-          \/ (Date.is_leap y = true
+          \/ (Date.test.leap y = true
               /\ Date.weekday_of_day_number (Date.days_before_year y) = Weekday.Wednesday)).
 Proof.
   intro y.
@@ -448,7 +452,7 @@ Proof.
   extro &weekday.
   match (Date.year.length.dichotomy &y) with | common | leap end.
   -
-    lemma ordinary : ~ (Date.is_leap y = true).
+    lemma ordinary : ~ (Date.test.leap y = true).
     {
       simpl (~ _) in |- *.
       intro l.
@@ -540,7 +544,7 @@ Proof.
         -- match &wednesday with | _ e end.
           ex &e quodlibet.
   -
-    lemma leap_year : Date.is_leap y = true.
+    lemma leap_year : Date.test.leap y = true.
     {
       ipso (modus aequans (Date.year.length.specification &y), &leap).
     }
@@ -907,7 +911,7 @@ Theorem validity
         Date.year
           (Date.convert.from.day_number (k * Weekday.days_in_week + Weekday.convert.into.nat0.fast Weekday.Thursday)) in
       Assert
-        (is_valid y
+        (test.valid y
           (Nat0.Fast.successor
               (Nat0.Fast.saturating_sub k (Date.day_number (january_4th y) /. Weekday.days_in_week)))).
 Proof.
@@ -931,7 +935,7 @@ Proof.
   }
   let proof fits := Nat0.Fast.order.succession _ _ &inner.
   leibniz <- (Nat0.Fast.successor.specification (Nat0.Fast.saturating_sub &k &a)) in &fits.
-  simpl is_valid in |- *.
+  simpl test.valid in |- *.
   let proof checked :=
     modus aequans
       (Ordered.order.reflection
@@ -1087,7 +1091,7 @@ Proof.
   lemma within : Nat0.Fast.Positive w <= weeks_in_year y.
   {
     let proof checked := modus aequans (Assert.specification _), &p.
-    simpl is_valid in &checked.
+    simpl test.valid in &checked.
     ipso (modus aequans (Ordered.order.reflection (Nat0.Fast.Positive &w) (weeks_in_year &y)),
             &checked).
   }
