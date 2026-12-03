@@ -73,7 +73,7 @@ let date y m d = Date.make (bin y) m (bin d)
 
 let day_number y m d =
   match date y m d with
-  | Some x -> int_of_bin0 (Date.day_number x)
+  | Some x -> int_of_bin0 (Date.Coq_day.number x)
   | None -> -1
 ;;
 
@@ -81,10 +81,10 @@ let bin0 k = if k = 0 then Nat0.Fast.Zero else Nat0.Fast.Positive (bin k)
 
 (* A date as its year, month and day, the proof having been erased. *)
 let calendar x = int_of_bin (Date.year x), Date.month x, int_of_bin (Date.day x)
-let from_day_number n = calendar (Date.Coq_convert.Coq_from.day_number (bin0 n))
+let from_days n = calendar (Date.Coq_convert.Coq_from.days (bin0 n))
 
-let from_day_of_year y d =
-  match Date.Coq_convert.Coq_from.day_of_year (bin y) (bin d) with
+let from_ordinal y d =
+  match Date.Coq_convert.Coq_from.ordinal (bin y) (bin d) with
   | Some x -> Some (calendar x)
   | None -> None
 ;;
@@ -98,18 +98,18 @@ let moved f y m d =
 
 let days_between (y1, m1, d1) (y2, m2, d2) =
   match date y1 m1 d1, date y2 m2 d2 with
-  | Some x1, Some x2 -> Some (int_of_signed_bin (Date.days_between x1 x2))
+  | Some x1, Some x2 -> Some (int_of_signed_bin (Date.Coq_between.days x1 x2))
   | _ -> None
 ;;
 
 let unix_day y m d =
   match date y m d with
-  | Some x -> Some (int_of_signed_bin (Date.unix_day x))
+  | Some x -> Some (int_of_signed_bin (Date.Coq_convert.Coq_into.Coq_unix.day x))
   | None -> None
 ;;
 
 let from_unix_day u =
-  match Date.Coq_convert.Coq_from.unix_day (signed_bin u) with
+  match Date.Coq_convert.Coq_from.Coq_unix.day (signed_bin u) with
   | Some x -> Some (calendar x)
   | None -> None
 ;;
@@ -418,68 +418,58 @@ let () =
      && Date.leap (bin 2000)
      && (not (Date.leap (bin 2023)))
      && Date.leap (bin 2024));
-  check "Date.day_number 0001-01-01" (day_number 1 Month.January 1 = 0);
-  check "Date.day_number 1970-01-01" (day_number 1970 Month.January 1 = 719162);
-  check "Date.day_number 2000-01-01" (day_number 2000 Month.January 1 = 730119);
-  check "Date.day_number 2024-02-29" (day_number 2024 Month.February 29 = 738944);
-  check "Date.day_number 9999-12-31" (day_number 9999 Month.December 31 = 3652058);
-  check "Date.convert.from.day_number 0" (from_day_number 0 = (1, Month.January, 1));
+  check "Date.day.number 0001-01-01" (day_number 1 Month.January 1 = 0);
+  check "Date.day.number 1970-01-01" (day_number 1970 Month.January 1 = 719162);
+  check "Date.day.number 2000-01-01" (day_number 2000 Month.January 1 = 730119);
+  check "Date.day.number 2024-02-29" (day_number 2024 Month.February 29 = 738944);
+  check "Date.day.number 9999-12-31" (day_number 9999 Month.December 31 = 3652058);
+  check "Date.convert.from.days 0" (from_days 0 = (1, Month.January, 1));
+  check "Date.convert.from.days 36523" (from_days 36523 = (100, Month.December, 31));
+  check "Date.convert.from.days 146096" (from_days 146096 = (400, Month.December, 31));
+  check "Date.convert.from.days 738944" (from_days 738944 = (2024, Month.February, 29));
+  check "Date.convert.from.days 739940" (from_days 739940 = (2026, Month.November, 21));
+  check "Date.convert.from.days 3652058" (from_days 3652058 = (9999, Month.December, 31));
   check
-    "Date.convert.from.day_number 36523"
-    (from_day_number 36523 = (100, Month.December, 31));
+    "Date.convert.from.ordinal"
+    (from_ordinal 2024 60 = Some (2024, Month.February, 29)
+     && from_ordinal 2024 366 = Some (2024, Month.December, 31)
+     && from_ordinal 2023 366 = None);
   check
-    "Date.convert.from.day_number 146096"
-    (from_day_number 146096 = (400, Month.December, 31));
+    "Date.weekday.of'.day.number"
+    (Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 0) = Weekday.Monday
+     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 719162) = Weekday.Thursday
+     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 146096) = Weekday.Sunday
+     && Date.Coq_weekday.Coq_of'.Coq_day.number (bin0 739940) = Weekday.Saturday);
   check
-    "Date.convert.from.day_number 738944"
-    (from_day_number 738944 = (2024, Month.February, 29));
-  check
-    "Date.convert.from.day_number 739940"
-    (from_day_number 739940 = (2026, Month.November, 21));
-  check
-    "Date.convert.from.day_number 3652058"
-    (from_day_number 3652058 = (9999, Month.December, 31));
-  check
-    "Date.convert.from.day_of_year"
-    (from_day_of_year 2024 60 = Some (2024, Month.February, 29)
-     && from_day_of_year 2024 366 = Some (2024, Month.December, 31)
-     && from_day_of_year 2023 366 = None);
-  check
-    "Date.weekday_of_day_number"
-    (Date.weekday_of_day_number (bin0 0) = Weekday.Monday
-     && Date.weekday_of_day_number (bin0 719162) = Weekday.Thursday
-     && Date.weekday_of_day_number (bin0 146096) = Weekday.Sunday
-     && Date.weekday_of_day_number (bin0 739940) = Weekday.Saturday);
-  check
-    "Date.days_before_year 2001"
-    (int_of_bin0 (Date.days_before_year (bin 2001)) = 730485);
+    "Date.days.before.year 2001"
+    (int_of_bin0 (Date.Coq_days.Coq_before.year (bin 2001)) = 730485);
   check
     "Date.make, refusal"
     (date 2023 Month.February 29 = None
      && date 1900 Month.February 29 = None
      && date 2024 Month.April 31 = None);
   check
-    "Date.add_days 2024-02-28 1"
-    (moved (fun x -> Date.add_days x (bin0 1)) 2024 Month.February 28
+    "Date.add.days 2024-02-28 1"
+    (moved (fun x -> Date.Coq_add.days x (bin0 1)) 2024 Month.February 28
      = Some (2024, Month.February, 29));
   check
-    "Date.days_between 2000-01-01 2024-02-29"
+    "Date.between.days 2000-01-01 2024-02-29"
     (days_between (2000, Month.January, 1) (2024, Month.February, 29) = Some 8825);
   check
-    "Date.add_months 2024-01-31 1"
-    (moved (fun x -> Date.add_months x (bin0 1)) 2024 Month.January 31
+    "Date.add.months 2024-01-31 1"
+    (moved (fun x -> Date.Coq_add.months x (bin0 1)) 2024 Month.January 31
      = Some (2024, Month.February, 29));
   check
-    "Date.add_years 2024-02-29 1"
-    (moved (fun x -> Date.add_years x (bin0 1)) 2024 Month.February 29
+    "Date.add.years 2024-02-29 1"
+    (moved (fun x -> Date.Coq_add.years x (bin0 1)) 2024 Month.February 29
      = Some (2025, Month.February, 28));
   check
-    "Date.unix_day"
+    "Date.convert.into.unix.day"
     (unix_day 1970 Month.January 1 = Some 0
      && unix_day 2000 Month.January 1 = Some 10957
      && unix_day 1 Month.January 1 = Some (-719162));
   check
-    "Date.convert.from.unix_day"
+    "Date.convert.from.unix.day"
     (from_unix_day 0 = Some (1970, Month.January, 1) && from_unix_day (-719163) = None);
   check
     "IsoWeekDate.convert.from.date"
@@ -491,11 +481,11 @@ let () =
     (iso_week_date_round_trip 2024 Month.December 30 = Some (2024, Month.December, 30)
      && iso_week_date_round_trip 2021 Month.January 3 = Some (2021, Month.January, 3));
   check
-    "IsoWeekDate.weeks_in_year"
-    (int_of_bin0 (IsoWeekDate.weeks_in_year (bin 2015)) = 53
-     && int_of_bin0 (IsoWeekDate.weeks_in_year (bin 2020)) = 53
-     && int_of_bin0 (IsoWeekDate.weeks_in_year (bin 2024)) = 52
-     && int_of_bin0 (IsoWeekDate.weeks_in_year (bin 2026)) = 53);
+    "IsoWeekDate.weeks.in'.year"
+    (int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2015)) = 53
+     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2020)) = 53
+     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2024)) = 52
+     && int_of_bin0 (IsoWeekDate.Coq_weeks.Coq_in'.year (bin 2026)) = 53);
   check
     "I8.add.with'.overflow 100 27"
     (i8_flagged (I8.Coq_add.Coq_with'.overflow (i8 100) (i8 27)) = (false, 127));

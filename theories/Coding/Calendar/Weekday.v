@@ -30,9 +30,17 @@ Abbreviation Weekday := T.
 (* A weekday's place is written in decimal. *)
 Local Open Scope jw_nat_fast_decimal_scope.
 
-(* days_in_week *)
+Module days. (* days *)
+
+Module in'. (* days.in' *)
+
+(* days.in'.week *)
 (* [Nat.Fast] *)
-Definition days_in_week : Nat.Fast := 7.
+Definition week : Nat.Fast := 7.
+
+End in'. (* days.in' *)
+
+End days. (* days *)
 
 Module convert. (* convert *)
 
@@ -182,9 +190,11 @@ Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
 
 Module conversion. (* conversion *)
 
-Module bin. (* conversion.bin *)
+Module nat. (* conversion.nat *)
 
-(* conversion.bin.retraction *)
+Module fast. (* conversion.nat.fast *)
+
+(* conversion.nat.fast.retraction *)
 Theorem retraction : forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
 Proof.
   intro w.
@@ -196,7 +206,7 @@ Qed.
 (* Every [n] that [convert.from.nat.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [n] ends there.
  *)
-(* conversion.bin.specification *)
+(* conversion.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w <-> convert.into.nat.fast w = n.
 Proof.
@@ -256,24 +266,28 @@ Proof.
           ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
-    ipso (conversion.bin.retraction &w).
+    ipso (conversion.nat.fast.retraction &w).
 Qed.
 
-(* conversion.bin.injectivity *)
+(* conversion.nat.fast.injectivity *)
 Theorem injectivity
   : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru convert.from.nat.fast, &e |- f.
-  leibniz (conversion.bin.retraction &w1), (conversion.bin.retraction &w2) in &f.
+  leibniz (conversion.nat.fast.retraction &w1), (conversion.nat.fast.retraction &w2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End bin. (* conversion.bin *)
+End fast. (* conversion.nat.fast *)
 
-Module bin0. (* conversion.bin0 *)
+End nat. (* conversion.nat *)
 
-(* conversion.bin0.retraction *)
+Module nat0. (* conversion.nat0 *)
+
+Module fast. (* conversion.nat0.fast *)
+
+(* conversion.nat0.fast.retraction *)
 Theorem retraction : forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
 Proof.
   intro w.
@@ -285,7 +299,7 @@ Qed.
 (* Every [k] that [convert.from.nat0.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [k] ends there.
  *)
-(* conversion.bin0.specification *)
+(* conversion.nat0.fast.specification *)
 Theorem specification
   : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w <-> convert.into.nat0.fast w = k.
 Proof.
@@ -343,20 +357,22 @@ Proof.
           ex &e quodlibet.
   - intro e.
     leibniz <- &e in |- *.
-    ipso (conversion.bin0.retraction &w).
+    ipso (conversion.nat0.fast.retraction &w).
 Qed.
 
-(* conversion.bin0.injectivity *)
+(* conversion.nat0.fast.injectivity *)
 Theorem injectivity
   : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2 -> w1 = w2.
 Proof.
   intros w1 w2 e.
   congru convert.from.nat0.fast, &e |- f.
-  leibniz (conversion.bin0.retraction &w1), (conversion.bin0.retraction &w2) in &f.
+  leibniz (conversion.nat0.fast.retraction &w1), (conversion.nat0.fast.retraction &w2) in &f.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End bin0. (* conversion.bin0 *)
+End fast. (* conversion.nat0.fast *)
+
+End nat0. (* conversion.nat0 *)
 
 End conversion. (* conversion *)
 
@@ -424,7 +440,7 @@ Proof.
   - ipso &strict.
   - divide et impera.
     + intro c.
-      ipso (conversion.bin.injectivity (modus aequans &equality, &c)).
+      ipso (conversion.nat.fast.injectivity (modus aequans &equality, &c)).
     + intro e.
       ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.

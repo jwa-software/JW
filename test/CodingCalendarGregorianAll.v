@@ -25,7 +25,7 @@ Definition coding_calendar_gregorian_all_delivers_iso_week_date
 
 Definition coding_calendar_gregorian_all_delivers_date_order_notation
   : forall (x1 : Date) (x2 : Date),
-      (x1 < x2)%date <-> (Date.day_number x1 < Date.day_number x2)%nat0_fast
+      (x1 < x2)%date <-> (Date.day.number x1 < Date.day.number x2)%nat0_fast
   := Date.number.order.
 
 Definition coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
@@ -33,7 +33,7 @@ Definition coding_calendar_gregorian_all_computes_date_less_than_or_equal_to
   := Disjunction.introduction_right (Identity.reflexivity _).
 
 Definition coding_calendar_gregorian_all_computes_date_day_number
-  : Date.day_number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
+  : Date.day.number (Date.introduction 1970 Month.January 1 I) = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_calendar_gregorian_all_delivers_date_ordered
