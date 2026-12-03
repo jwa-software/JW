@@ -6,6 +6,10 @@ From JW Require Import Algebra.Monoid.
 From JW Require Import Algebra.Semi.Group.
 From JW Require Import Algebra.Semi.Ring.
 From JW Require Import Core.All.
+From JW Require Import Relation.Equivalence.
+From JW Require Import Relation.Reflexive.
+From JW Require Import Relation.Symmetric.
+From JW Require Import Relation.Transitive.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
@@ -3892,3 +3896,14 @@ End Annotated. (* Map.Annotated *)
 End Map. (* Map *)
 
 Existing Instance Map.Sorted.Sorted_comparable.
+
+Instance Map_Annotated_Coincident_equivalence
+  : forall {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A),
+      Equivalence (@Map.Annotated.Coincident K cmp A zero) :=
+  fun {K : Type} {cmp : K -> K -> Comparison} {A : Type} (zero : A) .
+    ({| Equivalence.reflexivity :=
+          {| Reflexive.reflexivity := Map.Annotated.coincidence.reflexivity zero |}
+      ; Equivalence.symmetry :=
+          {| Symmetric.symmetry := Map.Annotated.coincidence.symmetry zero |}
+      ; Equivalence.transitivity :=
+          {| Transitive.transitivity := Map.Annotated.coincidence.transitivity zero |} |}).
