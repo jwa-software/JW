@@ -1218,6 +1218,19 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
+(* Two bits [equal_to] finds different are a bit and its flip. *)
+(* equality.refutation *)
+Theorem refutation
+  : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false <-> b2 = ~. b1.
+Proof.
+  intros b1 b2.
+  match &b1 with | | end; match &b2 with | | end; simpl in |- *.
+  - divide et impera; intro e; ex &e quodlibet.
+  - divide et impera; intro e; quod idem est.
+  - divide et impera; intro e; quod idem est.
+  - divide et impera; intro e; ex &e quodlibet.
+Qed.
+
 End equality. (* equality *)
 
 Instance Bit_comparable

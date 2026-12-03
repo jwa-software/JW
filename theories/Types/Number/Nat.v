@@ -1601,6 +1601,16 @@ Fixpoint increment (b : Fast) : Fast :=
 Notation "++ b" := (increment b) (only parsing)
   : jw_nat_fast_scope.
 
+(* The number of bits of [b], its leading 1 included. *)
+(* Fast.length *)
+(* [Fast -> Fast] *)
+Fixpoint length (b : Fast) : Fast :=
+  match b with
+  | Unity   => Unity
+  | b' :: 0 => ++ (length b')
+  | b' :: 1 => ++ (length b')
+  end.
+
 (* [b] with [bit] written after its lowest bit: [2b], or [2b + 1] when [bit]
  * is [true]. [Nat0.Fast] carries the same operation on its own type, and
  * takes its arguments in the same order.
@@ -2914,6 +2924,27 @@ Qed.
 
 End conversion. (* Fast.conversion *)
 
+Module incrementation. (* Fast.incrementation *)
+
+(* Fast.incrementation.specification *)
+Theorem specification : forall (b : Fast), ++ b = b + Unity.
+Proof.
+  intro b.
+  lemma facto : convert.into.nat (++ &b) = convert.into.nat (&b + Unity).
+  {
+    leibniz
+      (conversion.successor &b),
+      (conversion.addition &b Unity),
+      (Nat.addition.commutativity (convert.into.nat &b) (convert.into.nat Unity))
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  ipso (conversion.injectivity &facto).
+Qed.
+
+End incrementation. (* Fast.incrementation *)
+
 Module addition. (* Fast.addition *)
 
 (* Fast.addition.associativity *)
@@ -2961,6 +2992,19 @@ Proof.
     let proof f := congru convert.into.nat, &e.
     leibniz (conversion.addition &a &b), (conversion.addition &c &b) in &f.
     ipso (conversion.injectivity (&r &f)).
+Qed.
+
+(* Fast.addition.doubling *)
+Theorem doubling : forall (b : Fast), b + b = b :: 0.
+Proof.
+  intro b.
+  lemma facto : convert.into.nat (&b + &b) = convert.into.nat (&b :: 0).
+  {
+    leibniz (conversion.addition &b &b) in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  ipso (conversion.injectivity &facto).
 Qed.
 
 End addition. (* Fast.addition *)
@@ -3133,6 +3177,213 @@ Defined.
 End strict. (* Fast.order.strict *)
 
 End order. (* Fast.order *)
+
+Module exponentiation. (* Fast.exponentiation *)
+
+(* Fast.exponentiation.doubling *)
+Theorem doubling : forall (l : Fast), (Unity :: 0) ^ (++ l) = ((Unity :: 0) ^ l) :: 0.
+Proof.
+  intro l.
+  lemma facto
+    : convert.into.nat ((Unity :: 0) ^ (++ &l)) = convert.into.nat (((Unity :: 0) ^ &l) :: 0).
+  {
+    lemma appended
+      : convert.into.nat (((Unity :: 0) ^ &l) :: 0)
+        = (convert.into.nat ((Unity :: 0) ^ &l)%nat_fast
+          + convert.into.nat ((Unity :: 0) ^ &l)%nat_fast)%n.
+    {
+      simpl in |- *.
+      quod idem est.
+    }
+    leibniz
+      &appended,
+      (conversion.exponentiation (Unity :: 0) (++ &l)),
+      (conversion.exponentiation (Unity :: 0) &l),
+      (conversion.successor &l)
+      in |- *.
+    simpl in |- *.
+    quod idem est.
+  }
+  ipso (conversion.injectivity &facto).
+Qed.
+
+Module addition. (* Fast.exponentiation.addition *)
+
+(* Fast.exponentiation.addition.homomorphism *)
+Theorem homomorphism
+  : forall (b : Fast) (i : Fast) (j : Fast), b ^ (i + j) = b ^ i * b ^ j.
+Proof.
+  intros b i j.
+  lemma split : forall (x : Nat) (k : Nat) (l : Nat), (x ^ k * x ^ l = x ^ (k + l))%n.
+  {
+    intros x k l.
+    match &k with | | k' by IH end per Nat.induction.
+    - simpl in |- *.
+      quod idem est.
+    - simpl in |- *.
+      leibniz (Nat.multiplication.associativity &x (&x ^ &k')%n (&x ^ &l)%n) in |- *.
+      leibniz &IH in |- *.
+      quod idem est.
+  }
+  lemma facto : convert.into.nat (&b ^ (&i + &j)) = convert.into.nat (&b ^ &i * &b ^ &j).
+  {
+    leibniz
+      (conversion.exponentiation &b (&i + &j)),
+      (conversion.addition &i &j),
+      (conversion.multiplication (&b ^ &i) (&b ^ &j)),
+      (conversion.exponentiation &b &i),
+      (conversion.exponentiation &b &j),
+      (&split (convert.into.nat &b) (convert.into.nat &i) (convert.into.nat &j))
+      in |- *.
+    quod idem est.
+  }
+  ipso (conversion.injectivity &facto).
+Qed.
+
+End addition. (* Fast.exponentiation.addition *)
+
+Module order. (* Fast.exponentiation.order *)
+
+(* Fast.exponentiation.order.extensivity *)
+Theorem extensivity : forall (b : Fast) (r : Fast), b <= b ^ r.
+Proof.
+  intros b r.
+  lemma wider : forall (x : Nat) (y : Nat), (x <= x * y)%n.
+  {
+    intros x y.
+    match (Nat.multiplication.identity &x) with | _ unit end.
+    match &y with | One | Successor y' end.
+    - leibniz &unit in |- *.
+      ipso (Closure.Reflexive.reflexivity &x).
+    - lemma above : (Nat.One < Nat.Successor &y')%n.
+      {
+        simpl Nat.LessThan in |- *.
+        exists &y'.
+        ipso (refl _).
+      }
+      let proof g := Nat.multiplication.left.order.monotonicity &x _ _ &above.
+      leibniz &unit in &g.
+      ipso (Closure.Reflexive.inclusion _ _ &g).
+  }
+  lemma raised : (convert.into.nat &b <= convert.into.nat &b ^ convert.into.nat &r)%n.
+  {
+    match (convert.into.nat &r) with | One | Successor k end.
+    - ipso (Closure.Reflexive.reflexivity (convert.into.nat &b)).
+    - ipso (&wider (convert.into.nat &b) (convert.into.nat &b ^ &k)%n).
+  }
+  leibniz <- (conversion.exponentiation &b &r) in &raised.
+  match &raised with | same | less end.
+  - ipso (disjoin (conversion.injectivity &same), _).
+  - ipso (disjoin _, (modus aequans (conversion.order &b (&b ^ &r)), &less)).
+Qed.
+
+End order. (* Fast.exponentiation.order *)
+
+End exponentiation. (* Fast.exponentiation *)
+
+Module length. (* Fast.length *)
+
+(* [b] has [length b] bits: [2^(length b - 1) <= b < 2^(length b)]. *)
+(* Fast.length.boundedness *)
+Theorem boundedness
+  : forall (b : Fast), b < (Unity :: 0) ^ length b /\ (Unity :: 0) ^ length b <= (b :: 0).
+Proof.
+  intro b.
+  lemma doubled : forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
+  {
+    intros x y h.
+    simpl LessThan in &h |- *.
+    match &h with | k e end.
+    exists (&k :: 0).
+    leibniz <- &e in |- *.
+    ipso (refl _).
+  }
+  lemma kept : forall (x : Fast) (y : Fast), x <= y -> (x :: 0) <= (y :: 0).
+  {
+    intros x y h.
+    match &h with | same | less end.
+    - leibniz &same in |- *.
+      ipso (Closure.Reflexive.reflexivity (&y :: 0)).
+    - ipso (Closure.Reflexive.inclusion _ _ (&doubled &x &y &less)).
+  }
+  lemma left : forall (x : Fast) (y : Fast) (z : Fast), x <= y -> y < z -> x < z.
+  {
+    intros x y z h k.
+    match &h with | same | less end.
+    - leibniz &same in |- *.
+      ipso &k.
+    - ipso (order.strict.transitivity &less &k).
+  }
+  lemma right : forall (x : Fast) (y : Fast) (z : Fast), x < y -> y <= z -> x < z.
+  {
+    intros x y z h k.
+    match &k with | same | less end.
+    - leibniz <- &same in |- *.
+      ipso &h.
+    - ipso (order.strict.transitivity &h &less).
+  }
+  lemma tight : forall (c : Fast), ++ c <= (Unity :: 0) ^ length c.
+  {
+    intro c.
+    match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
+    - ipso (Closure.Reflexive.reflexivity (Unity :: 0)).
+    - lemma unfolding : length (&c' :: 0) = ++ (length &c').
+      {
+        ipso (refl _).
+      }
+      leibniz &unfolding, (exponentiation.doubling (length &c')) in |- *.
+      lemma step : (&c' :: 1) < ((++ &c') :: 0).
+      {
+        simpl LessThan in |- *.
+        exists Unity.
+        ipso (refl _).
+      }
+      ipso (Closure.Reflexive.inclusion _ _ (&right _ _ _ &step (&kept _ _ &IH))).
+    - lemma unfolding : length (&c' :: 1) = ++ (length &c').
+      {
+        ipso (refl _).
+      }
+      leibniz &unfolding, (exponentiation.doubling (length &c')) in |- *.
+      ipso (&kept _ _ &IH).
+  }
+  lemma lower : forall (c : Fast), (Unity :: 0) ^ length c <= (c :: 0).
+  {
+    intro c.
+    match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
+    - ipso (Closure.Reflexive.reflexivity (Unity :: 0)).
+    - lemma unfolding : length (&c' :: 0) = ++ (length &c').
+      {
+        ipso (refl _).
+      }
+      leibniz &unfolding, (exponentiation.doubling (length &c')) in |- *.
+      ipso (&kept _ _ &IH).
+    - lemma unfolding : length (&c' :: 1) = ++ (length &c').
+      {
+        ipso (refl _).
+      }
+      leibniz &unfolding, (exponentiation.doubling (length &c')) in |- *.
+      lemma step : ((&c' :: 0) :: 0) < ((&c' :: 1) :: 0).
+      {
+        lemma inner : (&c' :: 0) < (&c' :: 1).
+        {
+          simpl LessThan in |- *.
+          exists Unity.
+          ipso (refl _).
+        }
+        ipso (&doubled _ _ &inner).
+      }
+      ipso (Closure.Reflexive.inclusion _ _ (&left _ _ _ (&kept _ _ &IH) &step)).
+  }
+  lemma below : &b < ++ &b.
+  {
+    simpl LessThan in |- *.
+    exists Unity.
+    ipso (symm (incrementation.specification &b)).
+  }
+  ipso (conjoin (&right _ _ _ &below (&tight &b)), (&lower &b)).
+Qed.
+
+End length. (* Fast.length *)
 
 Module comparison. (* Fast.comparison *)
 

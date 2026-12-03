@@ -24,6 +24,10 @@ Definition types_base_all_delivers_bool_lattice_order
       (fun (h : (true [= false)%lattice) .
         Bool.distinctness.backward (h (Identity.reflexivity true))).
 
+Definition types_base_all_delivers_bool_dichotomy
+  : forall (b : Bool), b = true \/ b = false
+  := Bool.dichotomy.
+
 Definition types_base_all_delivers_bool_and_or_bounded_lattice
   : Lattice.Bounded Bool.LessThanOrEqualTo Bool.and Bool.or false true
   := _.

@@ -111,6 +111,15 @@ Proof.
   - ipso distinctness.backward.
 Qed.
 
+(* dichotomy *)
+Theorem dichotomy : forall (b : Bool), b = true \/ b = false.
+Proof.
+  intro b.
+  match &b with | | end.
+  - ipso (disjoin (refl true), _).
+  - ipso (disjoin _, (refl false)).
+Qed.
+
 Module negation. (* negation *)
 
 (* negation.involution *)

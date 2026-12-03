@@ -51,6 +51,8 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - The laws are the same in the three types: `subtraction.specification` (`x - y = x + negate y`), `subtraction.inversion.addition` (`(x + y) - y = x`), `addition.inversion.subtraction` (`(x - y) + y = x`) and `subtraction.right.identity` (`x - 0 = x`). `x - x = 0` follows in two steps, `subtraction.specification` and then `addition.right.inverse`.
 - These types spend one constructor per unit, so a `Nat0` or `Integer` literal of 5000 or more stays a call to its parsing function until something computes it, and a `Nat` literal that large, which is built in full, draws a warning.
 
+**`Rational.abs x` is the absolute value**, `negate x` below zero and `x` otherwise, a `Rational` again, where `Integer.abs` and `Bin.Signed.abs` answer the unsigned type. `Rational.magnitude.identity` states `0 <= x -> abs x = x`, `Rational.magnitude.nonnegativity` states `0 <= abs x`, and `Rational.negation.magnitude` states `abs (- x) = abs x`.
+
 **`m ^ n` is defined on `Nat`, `Nat0`, `Nat.Fast` and `Nat0.Fast`**: `(2 ^ 10)%n0` is `1024`, and on `Nat.Fast` and `Nat0.Fast` it squares once per bit of `n`.
 
 - Each is the power of [`Types.Derived.Power`](algebra.md) at its multiplication: `Power.nat.specialization` states `Power.nat Nat.mul k m = Nat.power m k`, and `Power.nat0.specialization`, `Power.nat.fast.specialization` and `Power.nat0.fast.specialization` the same for `Nat0`, `Nat.Fast` and `Nat0.Fast`. Every law of `Power` therefore holds for the four `^`.
@@ -124,10 +126,13 @@ Arithmetic is written with each type's notation and scope key, `(a + b)%n`, `(p 
 - `(1011 /. 11%nat_fast)%nat0_fast` is three, and `(1011 %. 11%nat_fast)%nat0_fast` is two;
 - `Bin.Signed` divides the magnitude and keeps the sign, so `((-1011) /. 11%nat_fast)%b_signed` is minus three, and it has no remainder, as `Integer` has none.
 
+**`Nat.Fast.length b` is the number of bits of `b`**, its leading 1 included: `Nat.Fast.length 1011%nat_fast` is `100%nat_fast`, four. `Nat.Fast.length.boundedness` states `b < 10 ^ length b` and `10 ^ length b <= b :: 0`.
+
 **`Nat0.Fast` also has:**
 
 - `Nat0.Fast.gcd`, by Euclid's algorithm; a quotient or a gcd of two 64-bit numbers reduces in the kernel at once;
-- the bitwise `&&`, `||` and `^^`, with `shift.left`, `shift.right` and `test.bit`; `shift.right` is division by a power of two (`Nat0.Fast.shifting.right.quotient`).
+- the bitwise `&&`, `||` and `^^`, with `shift.left`, `shift.right` and `test.bit`; `shift.right` is division by a power of two (`Nat0.Fast.shifting.right.quotient`);
+- `Nat0.Fast.root.square n`, the integer square root of `n` and its remainder, two bits of `n` at a time: `Nat0.Fast.root.square 1010%nat0_fast` is the pair of `11` and `1`, three and one. `Nat0.Fast.radication.square.characterization` states that `u * u <= n` holds exactly when `u` is at most the root.
 
 **Their laws are proved through the unary types.** `Nat.Fast.convert.into.nat`, `Nat0.Fast.convert.into.nat0` and `Bin.Signed.convert.into.integer` convert each to its counterpart, and the laws go through them (`Nat0.Fast.conversion.addition`, `Bin.Signed.conversion.difference`). The algebraic laws and instances are those of `Nat`, `Nat0` and `Integer`: `Bin.Signed` is a ring, and its addition an abelian group.
 

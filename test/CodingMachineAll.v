@@ -28,6 +28,10 @@ Definition coding_machine_all_delivers_bit_distinctness
   : ~ (0%bit = 1%bit) /\ ~ (1%bit = 0%bit)
   := Bit.distinctness.
 
+Definition coding_machine_all_delivers_bit_equality_refutation
+  : forall (b1 : Bit) (b2 : Bit), Bit.equal_to b1 b2 = false <-> b2 = (~. b1)%bit
+  := Bit.equality.refutation.
+
 Definition coding_machine_all_delivers_bit_conversion_retraction
   : forall (b : Bool), Bit.convert.into.bool (Bit.convert.from.bool b) = b
   := Bit.conversion.retraction.
@@ -2382,6 +2386,19 @@ Definition coding_machine_all_delivers_f32_conversion_representation_section
 Definition coding_machine_all_delivers_f32_narrowing_rational_failure
   : forall (x : F32), F32.convert.into.rational x = None <-> F32.test.finite x = false
   := F32.narrowing.rational.failure.
+
+Definition coding_machine_all_delivers_f32_conversion_representation_injectivity
+  : forall (x : F32) (y : F32),
+      F32.convert.into.representation x = F32.convert.into.representation y -> x = y
+  := F32.conversion.representation.injectivity.
+
+Definition coding_machine_all_delivers_f32_negation_involution
+  : forall (x : F32), F32.negate (F32.negate x) = x
+  := F32.negation.involution.
+
+Definition coding_machine_all_delivers_f32_negation_sign
+  : forall (x : F32), F32.test.sign.minus (F32.negate x) = Bool.negate (F32.test.sign.minus x)
+  := F32.negation.sign.
 
 Definition coding_machine_all_computes_f32_round_ties_even_tie
   : F32.convert.into.representation
