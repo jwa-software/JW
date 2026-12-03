@@ -1567,6 +1567,129 @@ Definition types_collection_all_delivers_menge_sorted_lattice_distributivity
       (s : Menge.Sorted cmp) (t : Menge.Sorted cmp) (u : Menge.Sorted cmp) .
       Lattice.Distributive.meeting.distributivity.over.joining s t u.
 
+Definition types_collection_all_delivers_menge_predicate
+  : forall (A : Type) (a : A) (s : A -> Prop),
+      Menge.Predicate.Member a s = s a
+  := fun (A : Type) (a : A) (s : A -> Prop) . Identity.reflexivity (s a).
+
+Definition types_collection_all_delivers_menge_predicate_union_membership
+  : forall (A : Type) (b : A) (s : Menge.Predicate A) (t : Menge.Predicate A),
+      Menge.Predicate.Member b (Menge.Predicate.union s t)
+      <-> Menge.Predicate.Member b s \/ Menge.Predicate.Member b t
+  := @Menge.Predicate.union.membership.
+
+Definition types_collection_all_delivers_menge_predicate_union_supremum
+  : forall (A : Type) (s : Menge.Predicate A) (t : Menge.Predicate A) (u : Menge.Predicate A),
+      Menge.Predicate.Included (Menge.Predicate.union s t) u
+      <-> (Menge.Predicate.Included s u /\ Menge.Predicate.Included t u)
+  := @Menge.Predicate.union.supremum.
+
+Definition types_collection_all_delivers_menge_predicate_intersection_membership
+  : forall (A : Type) (b : A) (s : Menge.Predicate A) (t : Menge.Predicate A),
+      Menge.Predicate.Member b (Menge.Predicate.intersection s t)
+      <-> Menge.Predicate.Member b s /\ Menge.Predicate.Member b t
+  := @Menge.Predicate.intersection.membership.
+
+Definition types_collection_all_delivers_menge_predicate_intersection_infimum
+  : forall (A : Type) (s : Menge.Predicate A) (t : Menge.Predicate A) (u : Menge.Predicate A),
+      Menge.Predicate.Included u (Menge.Predicate.intersection s t)
+      <-> (Menge.Predicate.Included u s /\ Menge.Predicate.Included u t)
+  := @Menge.Predicate.intersection.infimum.
+
+Definition types_collection_all_delivers_menge_predicate_inclusion_reflexivity
+  : forall (A : Type) (s : Menge.Predicate A), Menge.Predicate.Included s s
+  := @Menge.Predicate.inclusion.reflexivity.
+
+Definition types_collection_all_delivers_menge_predicate_inclusion_transitivity
+  : forall (A : Type) (s : Menge.Predicate A) (t : Menge.Predicate A) (u : Menge.Predicate A),
+      Menge.Predicate.Included s t -> Menge.Predicate.Included t u -> Menge.Predicate.Included s u
+  := @Menge.Predicate.inclusion.transitivity.
+
+Definition types_collection_all_delivers_menge_predicate_intersection_union_lattice
+  : forall (A : Type),
+      Lattice (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
+        (@Menge.Predicate.union A)
+  := fun (A : Type) . _.
+
+Definition types_collection_all_delivers_menge_predicate_intersection_union_complete_lattice
+  : forall (A : Type),
+      Lattice.Complete (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
+        (@Menge.Predicate.union A)
+  := fun (A : Type) . _.
+
+Definition types_collection_all_delivers_menge_predicate_lattice_meeting_commutativity
+  : forall (A : Type) (s : Menge.Predicate A) (t : Menge.Predicate A),
+      Lattice.Equivalent (Menge.Predicate.intersection s t) (Menge.Predicate.intersection t s)
+  := fun (A : Type) (s : Menge.Predicate A) (t : Menge.Predicate A) .
+      Lattice.meeting.commutativity s t.
+
+Definition types_collection_all_delivers_menge_predicate_lattice_complete_infimum
+  : forall (A : Type) (S : Menge.Predicate A -> Prop),
+      forsome (m : Menge.Predicate A), Lattice.Infimum S m
+  := fun (A : Type) (S : Menge.Predicate A -> Prop) . Lattice.Complete.infimum S.
+
+Theorem types_collection_all_delivers_menge_predicate_knaster_tarski_minimum
+  : forsome (x : Menge.Predicate Nat0),
+      Lattice.Fixed
+        (fun (s : Menge.Predicate Nat0) .
+          Menge.Predicate.union
+            (fun (n : Nat0) . n = 0%n0)
+            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0))
+        x
+      /\ (forall (n : Nat0), Menge.Predicate.Member n x).
+Proof.
+  lemma monotone
+    : Lattice.Monotone
+        (fun (s : Menge.Predicate Nat0) .
+          Menge.Predicate.union
+            (fun (n : Nat0) . n = 0%n0)
+            (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0)).
+  {
+    simpl Lattice.Monotone in |- *.
+    intros s t st.
+    simpl Lattice.Below in &st |- *.
+    simpl Menge.Predicate.Included in &st |- *.
+    intros n h.
+    simpl Menge.Predicate.union, Menge.Predicate.Member in &h |- *.
+    match &h with | z | successor end.
+    - ipso (disjoin &z, _).
+    - match &successor with | m both end.
+      match &both with | ms e end.
+      ipso (disjoin _, (Exists.introduction &m (conjoin (&st &m &ms), &e))).
+  }
+  match (Lattice.Complete.Knaster.Tarski.minimum _ &monotone) with | x h end.
+  match &h with | fixed _ end.
+  exists &x.
+  divide et impera.
+  - ipso &fixed.
+  - simpl Lattice.Fixed, Lattice.Equivalent in &fixed.
+    match &fixed with | into _ end.
+    simpl Lattice.Below in &into.
+    simpl Menge.Predicate.Included in &into.
+    lemma step
+      : forall (n : Nat0),
+          n = 0%n0 \/ (forsome (m : Nat0), Menge.Predicate.Member m &x /\ n = (++ m)%n0)
+          -> Menge.Predicate.Member n &x.
+    {
+      intros n h.
+      ipso (&into &n &h).
+    }
+    lemma zero : Menge.Predicate.Member 0%n0 &x.
+    {
+      ipso (&step 0%n0 (disjoin (refl 0%n0), _)).
+    }
+    intro n.
+    match &n with | | p end.
+    + ipso &zero.
+    + match &p with | | p' by IH end per Nat.induction.
+      * ipso
+          (&step (Nat0.Positive Nat.One)
+            (disjoin _, (Exists.introduction 0%n0 (conjoin &zero, (refl _))))).
+      * ipso
+          (&step (Nat0.Positive (Nat.Successor &p'))
+            (disjoin _, (Exists.introduction (Nat0.Positive &p') (conjoin &IH, (refl _))))).
+Qed.
+
 Definition types_collection_all_computes_bag_sorted_count
   : Bag.Sorted.count 1%n0
       (Bag.Sorted.convert.from.list Nat0.compare (1%n0 :: 2%n0 :: 1%n0 :: [])%list)

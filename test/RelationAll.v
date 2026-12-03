@@ -334,3 +334,66 @@ Definition relation_all_delivers_lattice_distributive_laws
       conjoin
         (Lattice.Distributive.meeting.distributivity.over.joining a b c),
         (Lattice.Distributive.joining.distributivity.over.meeting a b c).
+
+Definition relation_all_delivers_lattice_infimum
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (S : A -> Prop) (m : A),
+      Lattice.Infimum S m
+      = (forall (c : A), (c [= m)%lattice <-> (forall (a : A), S a -> (c [= a)%lattice))
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (S : A -> Prop) (m : A) .
+      Identity.reflexivity (Lattice.Infimum S m).
+
+Definition relation_all_delivers_lattice_supremum
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (S : A -> Prop) (m : A),
+      Lattice.Supremum S m
+      = (forall (c : A), (m [= c)%lattice <-> (forall (a : A), S a -> (a [= c)%lattice))
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (S : A -> Prop) (m : A) .
+      Identity.reflexivity (Lattice.Supremum S m).
+
+Definition relation_all_delivers_lattice_monotone
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (f : A -> A),
+      Lattice.Monotone f = (forall (a : A) (b : A), (a [= b)%lattice -> (f a [= f b)%lattice)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (f : A -> A) .
+      Identity.reflexivity (Lattice.Monotone f).
+
+Definition relation_all_delivers_lattice_fixed
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (f : A -> A) (x : A),
+      Lattice.Fixed f x = Lattice.Equivalent (f x) x
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (L : Lattice le meet join) (f : A -> A) (x : A) .
+      Identity.reflexivity (Lattice.Fixed f x).
+
+Definition relation_all_delivers_lattice_complete
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
+      Lattice.Complete le meet join -> Lattice le meet join
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (C : Lattice.Complete le meet join) .
+      Lattice.Complete.lattice.
+
+Definition relation_all_delivers_lattice_complete_laws
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (C : Lattice.Complete le meet join) (S : A -> Prop),
+      (forsome (m : A), Lattice.Infimum S m) /\ (forsome (m : A), Lattice.Supremum S m)
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (C : Lattice.Complete le meet join) (S : A -> Prop) .
+      conjoin (Lattice.Complete.infimum S), (Lattice.Complete.supremum S).
+
+Definition relation_all_delivers_lattice_complete_knaster_tarski
+  : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (C : Lattice.Complete le meet join) (f : A -> A),
+      Lattice.Monotone f
+      -> (forsome (x : A),
+            Lattice.Fixed f x /\ (forall (y : A), Lattice.Fixed f y -> (x [= y)%lattice))
+      /\ (forsome (x : A),
+            Lattice.Fixed f x /\ (forall (y : A), Lattice.Fixed f y -> (y [= x)%lattice))
+  := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
+      (C : Lattice.Complete le meet join) (f : A -> A) (monotone : Lattice.Monotone f) .
+      conjoin
+        (Lattice.Complete.Knaster.Tarski.minimum f monotone),
+        (Lattice.Complete.Knaster.Tarski.maximum f monotone).

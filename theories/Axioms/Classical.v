@@ -3,6 +3,12 @@
  *)
 
 From JW Require Import Core.All.
+From JW Require Import Relation.Accessible.
+From JW Require Import Relation.Induction.
+From JW Require Import Relation.Lattice.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
 
 (* Classical logic: one axiom, excluded middle, and what follows from it. *)
 Module Classical. (* Classical *)
@@ -118,5 +124,259 @@ Proof.
 Qed.
 
 End conditional. (* conditional *)
+
+Module completeness. (* completeness *)
+
+(* [Bool] is a complete lattice; this rests on the excluded middle, which says whether
+ * [false] and [true] are in a set.
+ *)
+(* completeness.bool *)
+Theorem bool : Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or.
+Proof.
+  lemma infimum : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Infimum S m.
+  {
+    intro S.
+    simpl Lattice.Infimum in |- *.
+    simpl Lattice.Below in |- *.
+    simpl Bool.LessThanOrEqualTo in |- *.
+    match (excluded.middle (&S false)) with | low | high end.
+    - exists false.
+      intro c.
+      divide et impera.
+      + intros below a member ct.
+        ex (&below &ct) quodlibet.
+      + intro h.
+        ipso (&h false &low).
+    - exists true.
+      intro c.
+      divide et impera.
+      + intros _ a member ct.
+        match &a with | | end.
+        * ipso (refl true).
+        * ex (&high &member) quodlibet.
+      + intros _ ct.
+        ipso (refl true).
+  }
+  lemma supremum : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Supremum S m.
+  {
+    intro S.
+    simpl Lattice.Supremum in |- *.
+    simpl Lattice.Below in |- *.
+    simpl Bool.LessThanOrEqualTo in |- *.
+    match (excluded.middle (&S true)) with | high | low end.
+    - exists true.
+      intro c.
+      divide et impera.
+      + intros above a member truth.
+        ipso (&above (refl true)).
+      + intro h.
+        ipso (&h true &high).
+    - exists false.
+      intro c.
+      divide et impera.
+      + intros _ a member truth.
+        leibniz &truth in &member.
+        ex (&low &member) quodlibet.
+      + intros _ ft.
+        ex &ft quodlibet.
+  }
+  ipso
+    ({| Lattice.Complete.lattice := Bool_and_or_lattice
+      ; Lattice.Complete.infimum := &infimum
+      ; Lattice.Complete.supremum := &supremum |}).
+Qed.
+
+(* Divisibility makes [Nat0] a complete lattice; this rests on the excluded middle, which
+ * finds a least number with a property that some number has.
+ *)
+(* completeness.divisibility *)
+Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
+Proof.
+  lemma least
+    : forall (P : Nat0 -> Prop) (n : Nat0),
+        P n -> forsome (g : Nat0), P g /\ (forall (h : Nat0), P h -> ~ Nat0.LessThan h g).
+  {
+    intros P n pn.
+    match
+      (excluded.middle
+        (forsome (g : Nat0), &P g /\ (forall (h : Nat0), &P h -> ~ Nat0.LessThan h g)))
+    with | found | none end.
+    - ipso &found.
+    - lemma descent : Induction.Step Nat0.LessThan (fun (k : Nat0) . ~ &P k).
+      {
+        intros k below.
+        simpl (~ _) in |- *.
+        intro pk.
+        ipso
+          (&none
+            (Exists.introduction &k
+              (conjoin &pk,
+                (fun (h : Nat0) (ph : &P h) (lt : Nat0.LessThan h &k) . &below h lt ph)))).
+      }
+      ex (Accessible.recursion &descent &n (Nat0.order.strict.wellfoundedness &n) &pn) quodlibet.
+  }
+  lemma positivity : forall (p : Nat), ~ (Nat0.Positive p = Nat0.Zero).
+  {
+    intro p.
+    simpl (~ _) in |- *.
+    intro e.
+    ex &e quodlibet.
+  }
+  lemma nonzero
+    : forall (d : Nat0) (p : Nat), Nat0.Divides d (Nat0.Positive p) -> ~ (d = Nat0.Zero).
+  {
+    intros d p h.
+    simpl (~ _) in |- *.
+    intro z.
+    leibniz &z in &h.
+    simpl Nat0.Divides in &h.
+    match &h with | k e end.
+    simpl in &e.
+    ex &e quodlibet.
+  }
+  lemma infimum
+    : forall (S : Nat0 -> Prop),
+        forsome (m : Nat0), Lattice.Infimum (L := Nat0.lattice.divisibility) S m.
+  {
+    intro S.
+    simpl Lattice.Infimum in |- *.
+    simpl Lattice.Below in |- *.
+    match (excluded.middle (forsome (a : Nat0), &S a /\ ~ (a = Nat0.Zero)))
+    with | some | none end.
+    - match &some with | a0 h0 end.
+      match &h0 with | member0 positive0 end.
+      let proof lower0
+        : forall (c : Nat0), (forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c &a0
+        := fun (c : Nat0) (common : forall (a : Nat0), &S a -> Nat0.Divides c a) .
+          common &a0 &member0.
+      match
+        (&least
+          (fun (g : Nat0) .
+            ~ (g = Nat0.Zero)
+            /\ (forall (c : Nat0),
+                  (forall (a : Nat0), &S a -> Nat0.Divides c a) -> Nat0.Divides c g))
+          &a0 (conjoin &positive0, &lower0))
+      with | g hg end.
+      match &hg with | pg minimal end.
+      match &pg with | positive greatest end.
+      match &g with | | p end.
+      + ex (&positive (refl Nat0.Zero)) quodlibet.
+      + lemma divides : forall (a : Nat0), &S a -> Nat0.Divides (Nat0.Positive &p) a.
+        {
+          intros a member.
+          let proof below := Nat0.gcd.left.divisibility (Nat0.Positive &p) &a.
+          match (Nat0.divisibility.bound _ &p &below) with | e | lt end.
+          - let proof r := Nat0.gcd.right.divisibility (Nat0.Positive &p) &a.
+            leibniz &e in &r.
+            ipso &r.
+          - lemma common
+              : forall (c : Nat0),
+                  (forall (a : Nat0), &S a -> Nat0.Divides c a)
+                  -> Nat0.Divides c (Nat0.gcd (Nat0.Positive &p) &a).
+            {
+              intros c h.
+              ipso
+                (Nat0.gcd.universality &a (Nat0.Positive &p) &c
+                  (&greatest &c &h) (&h &a &member)).
+            }
+            ex
+              (&minimal (Nat0.gcd (Nat0.Positive &p) &a)
+                (conjoin (&nonzero _ &p &below), &common) &lt)
+              quodlibet.
+        }
+        exists (Nat0.Positive &p).
+        intro c.
+        divide et impera.
+        * intros cg a member.
+          ipso (Nat0.divisibility.transitivity &cg (&divides &a &member)).
+        * intro h.
+          ipso (&greatest &c &h).
+    - exists Nat0.Zero.
+      intro c.
+      divide et impera.
+      + intros _ a member.
+        match &a with | | q end.
+        * ipso (Nat0.divisibility.top &c).
+        * ex
+            (&none (Exists.introduction (Nat0.Positive &q) (conjoin &member, (&positivity &q))))
+            quodlibet.
+      + intros _.
+        ipso (Nat0.divisibility.top &c).
+  }
+  lemma supremum
+    : forall (S : Nat0 -> Prop),
+        forsome (m : Nat0), Lattice.Supremum (L := Nat0.lattice.divisibility) S m.
+  {
+    intro S.
+    simpl Lattice.Supremum in |- *.
+    simpl Lattice.Below in |- *.
+    match
+      (excluded.middle
+        (forsome (u : Nat0), (forall (a : Nat0), &S a -> Nat0.Divides a u) /\ ~ (u = Nat0.Zero)))
+    with | some | none end.
+    - match &some with | u0 h0 end.
+      match &h0 with | upper0 positive0 end.
+      match
+        (&least
+          (fun (g : Nat0) . ~ (g = Nat0.Zero) /\ (forall (a : Nat0), &S a -> Nat0.Divides a g))
+          &u0 (conjoin &positive0, &upper0))
+      with | g hg end.
+      match &hg with | pg minimal end.
+      match &pg with | positive upper end.
+      match &g with | | p end.
+      + ex (&positive (refl Nat0.Zero)) quodlibet.
+      + lemma divides
+          : forall (c : Nat0),
+              (forall (a : Nat0), &S a -> Nat0.Divides a c) -> Nat0.Divides (Nat0.Positive &p) c.
+        {
+          intros c h.
+          let proof below := Nat0.gcd.left.divisibility (Nat0.Positive &p) &c.
+          match (Nat0.divisibility.bound _ &p &below) with | e | lt end.
+          - let proof r := Nat0.gcd.right.divisibility (Nat0.Positive &p) &c.
+            leibniz &e in &r.
+            ipso &r.
+          - lemma common
+              : forall (a : Nat0), &S a -> Nat0.Divides a (Nat0.gcd (Nat0.Positive &p) &c).
+            {
+              intros a member.
+              ipso
+                (Nat0.gcd.universality &c (Nat0.Positive &p) &a
+                  (&upper &a &member) (&h &a &member)).
+            }
+            ex
+              (&minimal (Nat0.gcd (Nat0.Positive &p) &c)
+                (conjoin (&nonzero _ &p &below), &common) &lt)
+              quodlibet.
+        }
+        exists (Nat0.Positive &p).
+        intro c.
+        divide et impera.
+        * intros gc a member.
+          ipso (Nat0.divisibility.transitivity (&upper &a &member) &gc).
+        * intro h.
+          ipso (&divides &c &h).
+    - exists Nat0.Zero.
+      intro c.
+      divide et impera.
+      + intros zc a member.
+        simpl Nat0.Divides in &zc.
+        match &zc with | k e end.
+        simpl in &e.
+        leibniz <- &e in |- *.
+        ipso (Nat0.divisibility.top &a).
+      + intro h.
+        match &c with | | q end.
+        * ipso (Nat0.divisibility.reflexivity Nat0.Zero).
+        * ex
+            (&none (Exists.introduction (Nat0.Positive &q) (conjoin &h, (&positivity &q))))
+            quodlibet.
+  }
+  ipso
+    ({| Lattice.Complete.lattice := Nat0.lattice.divisibility
+      ; Lattice.Complete.infimum := &infimum
+      ; Lattice.Complete.supremum := &supremum |}).
+Qed.
+
+End completeness. (* completeness *)
 
 End Classical. (* Classical *)

@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Lattice
 
-A lattice is an order in which any two values have a greatest value below both, their **meet**, and a least value above both, their **join**. `Relation/Lattice.v` states it as a class over a preorder, read under `Lattice`, with two kinds of lattice beside it:
+A lattice is an order in which any two values have a greatest value below both, their **meet**, and a least value above both, their **join**. `Relation/Lattice.v` states it as a class over a preorder, read under `Lattice`, with three kinds of lattice beside it:
 
 | Class | Holds | Adds the law |
 |:---|:---|:---|
@@ -14,12 +14,13 @@ A lattice is an order in which any two values have a greatest value below both, 
 | `Lattice.Bounded.Above le meet join top` | `Lattice le meet join` | `maximum` |
 | `Lattice.Bounded le meet join bottom top` | `Lattice.Bounded.Below` and `Lattice.Bounded.Above` | -- |
 | `Lattice.Distributive le meet join` | `Lattice le meet join` | `distributivity` |
+| `Lattice.Complete le meet join` | `Lattice le meet join` | `infimum`, `supremum`, of every set |
 
 - **The order, the meet and the join are parameters.** A class names them; it does not compute them. So one type can carry two lattices: `Nat0` is a lattice under `<=` with `Nat0.min` and `Nat0.max`, and under `Nat0.Divides` with `Nat0.gcd` and `Nat0.lcm`.
 - **A class is a proposition, and its fields are its laws.** A field is read behind the name of its class: `Lattice.infimum`, `Lattice.Bounded.Below.minimum`.
 - **A class gives the laws of the classes it holds.** With a `Lattice.Distributive` in hand, every law of `Lattice` is found without being asked for.
 
-`From JW Require Import Relation.Lattice` brings the five classes and their laws, and `Relation.All` exports it. An instance comes with the file of its type, `Bool_and_or_lattice` with `Bool`. The examples on this page are in `Nat0`, under the key `%n0`, and in `Bool`.
+`From JW Require Import Relation.Lattice` brings the six classes and their laws, and `Relation.All` exports it. An instance comes with the file of its type, `Bool_and_or_lattice` with `Bool`. The examples on this page are in `Nat0`, under the key `%n0`, and in `Bool`.
 
 ---
 
@@ -83,6 +84,7 @@ Each law takes the lattice as an instance argument, so it is found from the type
 | `Bool_and_or_lattice` | `Bool` | `Bool.LessThanOrEqualTo`: `a = true -> b = true` | `Bool.and` | `Bool.or` |
 | `Menge_Sorted_intersection_union_lattice` | `Menge.Sorted cmp` | `Menge.Sorted.Included` | `Menge.Sorted.intersection` | `Menge.Sorted.union` |
 | `Bag_Sorted_intersection_supremum_lattice` | `Bag.Sorted cmp` | `Bag.Sorted.Included` | `Bag.Sorted.intersection` | `Bag.Sorted.supremum` |
+| `Menge_Predicate_intersection_union_lattice` | `Menge.Predicate A` | `Menge.Predicate.Included` | `Menge.Predicate.intersection` | `Menge.Predicate.union` |
 
 - **Every ordered type is a lattice.** `Ordered_min_max_lattice` serves `Nat0`, `Integer`, the strings, the dates and every other type with an `Ordered` instance; on `Kleene3` it is the truth order, `false` below `unknown` below `true`, whose `min` and `max` are `Kleene3.and` and `Kleene3.or` (`Kleene3.conjunction.minimum`, `Kleene3.disjunction.maximum`).
 - **A bag's join is not its union.** `Bag.Sorted.union` adds the counts of an element, and `Bag.Sorted.supremum` takes the greater one: an element once in each bag is twice in the union and once in the supremum. The supremum is the join of the inclusion of bags.
@@ -159,3 +161,66 @@ Definition absorption_of_numbers
   - The theorem `Nat0.lattice.divisibility.distributive`, from `Nat0.lcm.distributivity.gcd`: `Nat0.gcd a (Nat0.lcm b c) = Nat0.lcm (Nat0.gcd a b) (Nat0.gcd a c)`. It is passed as `(D := Nat0.lattice.divisibility.distributive)`.
 - **In a proof.** `Lattice.equivalence.antisymmetry` and `Lattice.Distributive.meeting.distributivity.over.joining m n k` together prove the equation for `Nat0.min` and `Nat0.max` above; on sets, where there is no partial order, the law stays an equivalence: each side is included in the other.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent, and a lattice may be either, both or neither.
+
+---
+
+## Sets given by a predicate
+
+- **The problem.** `Menge.Sorted` keeps its elements in a tree, so it is finite and asks of a value whether it is a member. The even numbers, or the numbers a rule reaches, fit in no tree: such a set is known only by the proposition its members satisfy.
+- **The type.** `Menge.Predicate A`, in `Types/Collection/Menge.v` beside `Menge.Sorted`, is `A -> Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `fun (n : Nat0) . n = 0%n0` is the set that holds `0`.
+  - `Menge.Predicate.Member a s`: `a` is in `s`, which is `s a`.
+  - `Menge.Predicate.Included s t`: every member of `s` is in `t`.
+  - `Menge.Predicate.intersection s t` and `Menge.Predicate.union s t`: the elements in both, and in either.
+- **Laws.** `Menge.Predicate.intersection.membership` and `Menge.Predicate.union.membership` state what the two operations hold. `Menge.Predicate.intersection.infimum`, `Menge.Predicate.union.supremum`, `Menge.Predicate.inclusion.reflexivity` and `Menge.Predicate.inclusion.transitivity` make the lattice.
+- **The instance.** `Menge_Predicate_intersection_union_lattice` is `Lattice Menge.Predicate.Included Menge.Predicate.intersection Menge.Predicate.union`.
+- **Equivalent, not equal.** `Menge.Predicate.intersection s t` and `Menge.Predicate.intersection t s` have the same members, so each is included in the other and they are `Lattice.Equivalent`. They are two functions, and the library proves no two functions equal from their values, so the order is a preorder, as it is for `Menge.Sorted`.
+
+---
+
+## Lattice.Complete
+
+- **The problem.** A lattice gives the meet and the join of two values, and so of any finite set. Some arguments need them for every set, infinite ones included: the least fixed point of the next section is the meet of an infinite set.
+- **A bound of a set.** `Relation` sits below `Types`, so `Relation/Lattice.v` writes a set as `A -> Prop`, which is what `Menge.Predicate A` unfolds to.
+  - `Lattice.Infimum S m`: for every `c`, `c [= m <-> (forall a, S a -> c [= a)`. `m` is a greatest lower bound of `S`, as `Lattice.infimum` says of `meet a b` for the set of `a` and `b`.
+  - `Lattice.Supremum S m`: for every `c`, `m [= c <-> (forall a, S a -> a [= c)`, a least upper bound.
+  - Under a preorder, two infima of one set are equivalent but may be two values, hence "a" bound and not "the" bound.
+- **The class.** `Lattice.Complete le meet join` holds `Lattice le meet join`, as its field `Lattice.Complete.lattice`, and adds two fields:
+  - `Lattice.Complete.infimum`: `forall S, forsome m, Lattice.Infimum S m`.
+  - `Lattice.Complete.supremum`: `forall S, forsome m, Lattice.Supremum S m`.
+- **Existence, not an operation.** The class says that the bounds exist; nothing computes them, since a set given by a predicate cannot be searched. A proof takes one out of the `forsome` and works with what `Lattice.Infimum` says of it.
+- **The instance.** `Menge_Predicate_intersection_union_complete_lattice`: the infimum of a set of sets holds the elements in every member, and the supremum the elements in some member. Both are constructive.
+- **Complete only classically.** The infimum of a set of booleans is `false` exactly when `false` is in the set, and no constructive proof can ask that of an arbitrary set; divisibility on `Nat0` needs the least number of a set in the same way. Both are complete lattices by the excluded middle, so they are theorems of the `Axioms` layer, in `Axioms/Classical.v`, and never instances:
+  - `Classical.completeness.bool`: `Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or`.
+  - `Classical.completeness.divisibility`: `Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm`.
+  - They exist only where `JW.Axioms` is imported, and a proof passes them by name, as it passes `Nat0.lattice.divisibility`: `Lattice.Complete.infimum (T := Classical.completeness.bool)`, `Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.divisibility)`.
+- **What it does not say.** That the lattice is bounded or distributive: `Lattice.Complete` holds neither class. The supremum of the empty set is below every value, so a complete lattice has a least value, but only inside a `forsome`.
+
+---
+
+## The Knaster-Tarski theorem
+
+- **The problem.** A set defined by a rule, such as "`0` is in it, and so is the successor of each member", is the smallest set that the rule adds nothing to: the least fixed point of the map that applies the rule once. The Knaster-Tarski fixed-point theorem says that such a point exists whenever the map keeps the order.
+- **The definitions.** Both are read through the lattice found for the type, as `[=` is.
+  - `Lattice.Monotone f`: `a [= b -> f a [= f b` for every `a` and `b`.
+  - `Lattice.Fixed f x`: `Lattice.Equivalent (f x) x`. Under a preorder a fixed point is one up to equivalence.
+- **The theorems.** Each takes a monotone `f` on a complete lattice, its class argument named `C`:
+  - `Lattice.Complete.Knaster.Tarski.minimum`: `forsome x, Lattice.Fixed f x /\ (forall y, Lattice.Fixed f y -> x [= y)`, a least fixed point. It is an infimum of the values `a` with `f a [= a`.
+  - `Lattice.Complete.Knaster.Tarski.maximum`: `forsome x, Lattice.Fixed f x /\ (forall y, Lattice.Fixed f y -> y [= x)`, a greatest fixed point, a supremum of the values `a` with `a [= f a`.
+- **Constructive.** The proofs use the order and the bound the class gives, nothing more, so on `Menge.Predicate` the least fixed point comes without an axiom.
+- **In a proof.** The rule above, on sets of `Nat0`:
+
+```
+From JW Require Import Relation.Lattice.
+From JW Require Import Types.Collection.All.
+
+Definition rule
+  : Menge.Predicate Nat0 -> Menge.Predicate Nat0
+  := fun (s : Menge.Predicate Nat0) .
+      Menge.Predicate.union
+        (fun (n : Nat0) . n = 0%n0)
+        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0).
+```
+
+1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.
+2. **Apply the theorem.** `Lattice.Complete.Knaster.Tarski.minimum rule` takes that proof and gives an `x` with `Lattice.Fixed rule x`, least among the fixed points; the complete lattice of `Menge.Predicate Nat0` is found by search.
+3. **Use the fixed point.** `Lattice.Fixed rule x` holds `rule x [= x`: `0` is in `x`, and so is the successor of each member. Induction on the number then shows that `x` holds every number, and the infimum is never computed.

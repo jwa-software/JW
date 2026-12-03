@@ -1049,6 +1049,145 @@ End Sorted. (* Menge.Sorted *)
 
 Abbreviation Sorted := Sorted.T.
 
+(* A set given by the proposition its members satisfy: it may be infinite, and nothing
+ * decides whether a value is a member.
+ *)
+Module Predicate. (* Menge.Predicate *)
+
+(* Menge.Predicate.T *)
+(* [Type -> Type] *)
+Definition T := fun (A : Type) . A -> Prop.
+
+Abbreviation Predicate := T.
+
+(* [a] is in [s]. *)
+(* Menge.Predicate.Member *)
+(* [forall {A : Type}, A -> Predicate A -> Prop] *)
+Definition Member := fun {A : Type} (a : A) (s : Predicate A) . s a.
+
+(* Every member of [s] is in [t]. *)
+(* Menge.Predicate.Included *)
+(* [forall {A : Type}, Predicate A -> Predicate A -> Prop] *)
+Definition Included := fun {A : Type} (s : Predicate A) (t : Predicate A) .
+  forall (a : A), Member a s -> Member a t.
+
+(* The elements in [s] or in [t]. *)
+(* Menge.Predicate.union *)
+(* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
+Definition union
+  : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
+  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Member a s \/ Member a t.
+
+(* The elements in both [s] and [t]. *)
+(* Menge.Predicate.intersection *)
+(* [forall {A : Type}, Predicate A -> Predicate A -> Predicate A] *)
+Definition intersection
+  : forall {A : Type}, Predicate A -> Predicate A -> Predicate A
+  := fun {A : Type} (s : Predicate A) (t : Predicate A) (a : A) . Member a s /\ Member a t.
+
+Module union. (* Menge.Predicate.union *)
+
+(* Menge.Predicate.union.membership *)
+Theorem membership
+  : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
+      Member b (union s t) <-> Member b s \/ Member b t.
+Proof.
+  intros A b s t.
+  simpl union in |- *.
+  ipso (Biconditional.reflexivity (Member &b &s \/ Member &b &t)).
+Qed.
+
+(* Menge.Predicate.union.supremum *)
+Theorem supremum
+  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
+      Included (union s t) u <-> (Included s u /\ Included t u).
+Proof.
+  intros A s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intros a m.
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin &m, _))).
+    + intros a m.
+      ipso (&h &a (modus aequans (union.membership &a &s &t), (disjoin _, &m))).
+  - intro h.
+    match &h with | su tu end.
+    intros a m.
+    modus aequans (union.membership &a &s &t), &m |- d.
+    match &d with | ms | mt end.
+    + ipso (&su &a &ms).
+    + ipso (&tu &a &mt).
+Qed.
+
+End union. (* Menge.Predicate.union *)
+
+Module intersection. (* Menge.Predicate.intersection *)
+
+(* Menge.Predicate.intersection.membership *)
+Theorem membership
+  : forall {A : Type} (b : A) (s : Predicate A) (t : Predicate A),
+      Member b (intersection s t) <-> Member b s /\ Member b t.
+Proof.
+  intros A b s t.
+  simpl intersection in |- *.
+  ipso (Biconditional.reflexivity (Member &b &s /\ Member &b &t)).
+Qed.
+
+(* Menge.Predicate.intersection.infimum *)
+Theorem infimum
+  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
+      Included u (intersection s t) <-> (Included u s /\ Included u t).
+Proof.
+  intros A s t u.
+  simpl Included in |- *.
+  divide et impera.
+  - intro h.
+    divide et impera.
+    + intros a m.
+      modus aequans (intersection.membership &a &s &t), (&h &a &m) |- both.
+      match &both with | ms _ end.
+      ipso &ms.
+    + intros a m.
+      modus aequans (intersection.membership &a &s &t), (&h &a &m) |- both.
+      match &both with | _ mt end.
+      ipso &mt.
+  - intro h.
+    match &h with | us ut end.
+    intros a m.
+    ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &m), (&ut &a &m))).
+Qed.
+
+End intersection. (* Menge.Predicate.intersection *)
+
+Module inclusion. (* Menge.Predicate.inclusion *)
+
+(* Menge.Predicate.inclusion.reflexivity *)
+Theorem reflexivity : forall {A : Type} (s : Predicate A), Included s s.
+Proof.
+  intros A s.
+  simpl Included in |- *.
+  intros a m.
+  ipso &m.
+Qed.
+
+(* Menge.Predicate.inclusion.transitivity *)
+Theorem transitivity
+  : forall {A : Type} (s : Predicate A) (t : Predicate A) (u : Predicate A),
+      Included s t -> Included t u -> Included s u.
+Proof.
+  intros A s t u st tu.
+  simpl Included in &st, &tu |- *.
+  intros a m.
+  ipso (&tu &a (&st &a &m)).
+Qed.
+
+End inclusion. (* Menge.Predicate.inclusion *)
+
+End Predicate. (* Menge.Predicate *)
+
+Abbreviation Predicate := Predicate.T.
+
 End Menge. (* Menge *)
 
 Existing Instance Menge.Sorted.Sorted_comparable.
@@ -1086,3 +1225,59 @@ Existing Instance Menge.Sorted.Sorted_comparable.
     ({| Lattice.Distributive.lattice := Menge_Sorted_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
           Menge.Sorted.intersection.distributivity.over.union |}).
+
+(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
+ * bound. Two sets with the same members are equivalent, not equal.
+ *)
+#[export] Instance Menge_Predicate_intersection_union_lattice
+  : forall {A : Type},
+      Lattice (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
+        (@Menge.Predicate.union A) :=
+  fun (A : Type) .
+    ({| Lattice.pre :=
+          {| Order.Pre.reflexivity :=
+              {| Reflexive.reflexivity := Menge.Predicate.inclusion.reflexivity |}
+          ; Order.Pre.transitivity :=
+              {| Transitive.transitivity := Menge.Predicate.inclusion.transitivity |} |}
+      ; Lattice.infimum := Menge.Predicate.intersection.infimum
+      ; Lattice.supremum := Menge.Predicate.union.supremum |}).
+
+(* The infimum of a set of sets holds the elements in every member, and the supremum those
+ * in some member.
+ *)
+#[export] Instance Menge_Predicate_intersection_union_complete_lattice
+  : forall {A : Type},
+      Lattice.Complete (@Menge.Predicate.Included A) (@Menge.Predicate.intersection A)
+        (@Menge.Predicate.union A) :=
+  fun (A : Type) .
+    ({| Lattice.Complete.lattice := Menge_Predicate_intersection_union_lattice
+      ; Lattice.Complete.infimum :=
+          fun (S : Menge.Predicate A -> Prop) .
+            Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Infimum S m)
+              (fun (a : A) . forall (s : Menge.Predicate A), S s -> Menge.Predicate.Member a s)
+              (fun (c : Menge.Predicate A) .
+                Biconditional.introduction
+                  (fun (h : forall (a : A), Menge.Predicate.Member a c
+                          -> forall (s : Menge.Predicate A), S s -> Menge.Predicate.Member a s)
+                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Member a c) .
+                    h a m s e)
+                  (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included c s)
+                      (a : A) (m : Menge.Predicate.Member a c) (s : Menge.Predicate A) (e : S s) .
+                    h s e a m))
+      ; Lattice.Complete.supremum :=
+          fun (S : Menge.Predicate A -> Prop) .
+            Exists.introduction (P := fun (m : Menge.Predicate A) . Lattice.Supremum S m)
+              (fun (a : A) . forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Member a s)
+              (fun (c : Menge.Predicate A) .
+                Biconditional.introduction
+                  (fun (h : forall (a : A),
+                          (forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Member a s)
+                          -> Menge.Predicate.Member a c)
+                      (s : Menge.Predicate A) (e : S s) (a : A) (m : Menge.Predicate.Member a s) .
+                    h a (Exists.introduction s (conjoin e, m)))
+                  (fun (h : forall (s : Menge.Predicate A), S s -> Menge.Predicate.Included s c)
+                      (a : A)
+                      (m : forsome (s : Menge.Predicate A), S s /\ Menge.Predicate.Member a s) .
+                    match m with
+                    | Exists.introduction s (Conjunction.introduction e n) => h s e a n
+                    end)) |}).

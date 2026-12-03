@@ -4,6 +4,9 @@
 
 From JW Require Import Axioms.All.
 From JW Require Import Core.All.
+From JW Require Import Relation.Lattice.
+From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Number.Nat0.
 
 Definition axioms_all_delivers_excluded_middle
   : forall (P : Prop), P \/ ~ P
@@ -32,6 +35,27 @@ Definition axioms_all_delivers_contraposition_converse
 Definition axioms_all_delivers_conditional_disjunction
   : forall (A : Prop) (B : Prop), (A -> B) <-> ~ A \/ B
   := @Classical.conditional.disjunction.
+
+Definition axioms_all_delivers_completeness_bool
+  : Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or
+  := Classical.completeness.bool.
+
+Definition axioms_all_delivers_completeness_bool_infimum
+  : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Infimum S m
+  := Lattice.Complete.infimum (T := Classical.completeness.bool).
+
+Definition axioms_all_delivers_completeness_divisibility
+  : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm
+  := Classical.completeness.divisibility.
+
+Definition axioms_all_delivers_completeness_divisibility_knaster_tarski
+  : forall (f : Nat0 -> Nat0),
+      Lattice.Monotone (L := Nat0.lattice.divisibility) f
+      -> forsome (x : Nat0),
+          Lattice.Fixed (L := Nat0.lattice.divisibility) f x
+          /\ (forall (y : Nat0),
+                Lattice.Fixed (L := Nat0.lattice.divisibility) f y -> Nat0.Divides x y)
+  := Lattice.Complete.Knaster.Tarski.minimum (C := Classical.completeness.divisibility).
 
 Theorem axioms_all_delivers_dne
   : forall (A : Prop), ~ ~ A -> A.

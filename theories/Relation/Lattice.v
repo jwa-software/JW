@@ -61,6 +61,50 @@ Definition Equivalent :=
     {L : Lattice le meet join} (a : A) (b : A) .
     a [= b /\ b [= a.
 
+(* [m] is a greatest lower bound of the set [S]: a value is below [m] exactly when it is
+ * below every member of [S].
+ *)
+(* Infimum *)
+(* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
+ *    Lattice le meet join -> (A -> Prop) -> A -> Prop]
+ *)
+Definition Infimum :=
+  fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+    {L : Lattice le meet join} (S : A -> Prop) (m : A) .
+    forall (c : A), c [= m <-> (forall (a : A), S a -> c [= a).
+
+(* [m] is a least upper bound of the set [S]: [m] is below a value exactly when every
+ * member of [S] is.
+ *)
+(* Supremum *)
+(* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
+ *    Lattice le meet join -> (A -> Prop) -> A -> Prop]
+ *)
+Definition Supremum :=
+  fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+    {L : Lattice le meet join} (S : A -> Prop) (m : A) .
+    forall (c : A), m [= c <-> (forall (a : A), S a -> a [= c).
+
+(* [f] keeps the order. *)
+(* Monotone *)
+(* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
+ *    Lattice le meet join -> (A -> A) -> Prop]
+ *)
+Definition Monotone :=
+  fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+    {L : Lattice le meet join} (f : A -> A) .
+    forall (a : A) (b : A), a [= b -> f a [= f b.
+
+(* [f] sends [x] to a value equivalent to [x]. *)
+(* Fixed *)
+(* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
+ *    Lattice le meet join -> (A -> A) -> A -> Prop]
+ *)
+Definition Fixed :=
+  fun {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+    {L : Lattice le meet join} (f : A -> A) (x : A) .
+    Equivalent (f x) x.
+
 Module equivalence. (* equivalence *)
 
 (* equivalence.reflexivity *)
@@ -618,6 +662,113 @@ End Distributive. (* Lattice.Distributive *)
 
 Abbreviation Distributive := Distributive.T.
 
+Module Complete. (* Lattice.Complete *)
+
+(* A lattice in which every set has an infimum and a supremum. *)
+Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
+  { lattice
+    :: Lattice le meet join
+  ; infimum
+    : forall (S : A -> Prop), forsome (m : A), Infimum S m
+  ; supremum
+    : forall (S : A -> Prop), forsome (m : A), Supremum S m }.
+
+Abbreviation Complete := T.
+
+Module Knaster. (* Complete.Knaster *)
+
+Module Tarski. (* Complete.Knaster.Tarski *)
+
+(* The Knaster-Tarski fixed-point theorem: a monotone [f] has a least fixed point, an
+ * infimum of the values [a] with [f a [= a].
+ *)
+(* Complete.Knaster.Tarski.minimum *)
+Theorem minimum
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {C : Complete le meet join} (f : A -> A),
+      Monotone f -> forsome (x : A), Fixed f x /\ (forall (y : A), Fixed f y -> x [= y).
+Proof.
+  intros A le meet join C f monotone.
+  match (Lattice.Complete.infimum (fun (a : &A) . &f a [= a)) with | m h end.
+  simpl Infimum in &h.
+  lemma lower : forall (a : &A), &f a [= a -> &m [= a.
+  {
+    ipso (modus aequans (&h &m), (Reflexive.reflexivity &m)).
+  }
+  lemma descent : &f &m [= &m.
+  {
+    lemma bound : forall (a : &A), &f a [= a -> &f &m [= a.
+    {
+      intros a below.
+      ipso
+        (Transitive.transitivity (&f &m) (&f &a) &a
+          (&monotone &m &a (&lower &a &below)) &below).
+    }
+    ipso (modus aequans (&h (&f &m)), &bound).
+  }
+  lemma ascent : &m [= &f &m.
+  {
+    ipso (&lower (&f &m) (&monotone (&f &m) &m &descent)).
+  }
+  exists &m.
+  divide et impera.
+  - simpl Fixed, Equivalent in |- *.
+    ipso (conjoin &descent, &ascent).
+  - intros y fixed.
+    simpl Fixed, Equivalent in &fixed.
+    match &fixed with | below _ end.
+    ipso (&lower &y &below).
+Qed.
+
+(* The Knaster-Tarski fixed-point theorem, dually: a monotone [f] has a greatest fixed
+ * point, a supremum of the values [a] with [a [= f a].
+ *)
+(* Complete.Knaster.Tarski.maximum *)
+Theorem maximum
+  : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
+      {C : Complete le meet join} (f : A -> A),
+      Monotone f -> forsome (x : A), Fixed f x /\ (forall (y : A), Fixed f y -> y [= x).
+Proof.
+  intros A le meet join C f monotone.
+  match (Lattice.Complete.supremum (fun (a : &A) . a [= &f a)) with | m h end.
+  simpl Supremum in &h.
+  lemma upper : forall (a : &A), a [= &f a -> a [= &m.
+  {
+    ipso (modus aequans (&h &m), (Reflexive.reflexivity &m)).
+  }
+  lemma ascent : &m [= &f &m.
+  {
+    lemma bound : forall (a : &A), a [= &f a -> a [= &f &m.
+    {
+      intros a above.
+      ipso
+        (Transitive.transitivity &a (&f &a) (&f &m)
+          &above (&monotone &a &m (&upper &a &above))).
+    }
+    ipso (modus aequans (&h (&f &m)), &bound).
+  }
+  lemma descent : &f &m [= &m.
+  {
+    ipso (&upper (&f &m) (&monotone &m (&f &m) &ascent)).
+  }
+  exists &m.
+  divide et impera.
+  - simpl Fixed, Equivalent in |- *.
+    ipso (conjoin &descent, &ascent).
+  - intros y fixed.
+    simpl Fixed, Equivalent in &fixed.
+    match &fixed with | _ above end.
+    ipso (&upper &y &above).
+Qed.
+
+End Tarski. (* Complete.Knaster.Tarski *)
+
+End Knaster. (* Complete.Knaster *)
+
+End Complete. (* Lattice.Complete *)
+
+Abbreviation Complete := Complete.T.
+
 End Lattice. (* Lattice *)
 
 Abbreviation Lattice := Lattice.T.
@@ -630,6 +781,7 @@ Export (notations) Lattice.
 #[export] Existing Instance Lattice.Bounded.below.
 #[export] Existing Instance Lattice.Bounded.above.
 #[export] Existing Instance Lattice.Distributive.lattice.
+#[export] Existing Instance Lattice.Complete.lattice.
 
 (* Over a partial order, [meet] and [join] are associative, commutative and idempotent. *)
 Section Operations.
