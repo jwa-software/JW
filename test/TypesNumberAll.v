@@ -556,6 +556,154 @@ Definition types_number_all_delivers_integer_multiplication_positive_homomorphis
       = Integer.Positive (Nat.mul m n)
   := Integer.multiplication.positive.homomorphism.
 
+Definition types_number_all_delivers_integer_difference_nat0_invariance
+  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0),
+      (a + d = c + b)%n0 -> Integer.sub.nat0 a b = Integer.sub.nat0 c d
+  := @Integer.difference.nat0.invariance.
+
+Definition types_number_all_delivers_integer_difference_nat0_specification
+  : forall (a : Nat0) (b : Nat0),
+      (Integer.ramp (Integer.sub.nat0 a b) + b
+        = Integer.ramp (Integer.negate (Integer.sub.nat0 a b)) + a)%n0
+  := Integer.difference.nat0.specification.
+
+Definition types_number_all_delivers_integer_difference_nat0_right_identity
+  : forall (a : Nat0), Integer.sub.nat0 a Nat0.Zero = a
+  := Integer.difference.nat0.right.identity.
+
+Definition types_number_all_delivers_integer_difference_nat0_left_negation
+  : forall (b : Nat0), Integer.sub.nat0 Nat0.Zero b = (- b)%z
+  := Integer.difference.nat0.left.negation.
+
+Definition types_number_all_delivers_integer_addition_order_strict_cancellation
+  : forall (x : Integer) (y : Integer) (z : Integer), (x + y < x + z -> y < z)%z
+  := Integer.addition.order.strict.cancellation.
+
+Definition types_number_all_delivers_integer_addition_order_monotonicity
+  : forall (x : Integer) (y : Integer) (z : Integer), (y <= z -> x + y <= x + z)%z
+  := Integer.addition.order.monotonicity.
+
+Definition types_number_all_delivers_integer_addition_order_mixed_monotonicity
+  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
+      (a <= c -> b < d -> a + b < c + d)%z
+  := Integer.addition.order.mixed.monotonicity.
+
+Definition types_number_all_delivers_integer_addition_order_accumulation
+  : forall (a : Integer) (b : Integer) (c : Integer) (d : Integer),
+      (a <= c -> b <= d -> a + b <= c + d)%z
+  := Integer.addition.order.accumulation.
+
+Definition types_number_all_delivers_integer_order_sign_negativity
+  : forall (p : Nat), (Integer.Negative p < Integer.Zero)%z
+  := Integer.order.sign.negativity.
+
+Definition types_number_all_delivers_integer_order_sign_positivity
+  : forall (p : Nat), (Integer.Zero < Integer.Positive p)%z
+  := Integer.order.sign.positivity.
+
+Definition types_number_all_delivers_integer_order_negation_strict_reversal
+  : forall (x : Integer) (y : Integer), (x < y <-> - y < - x)%z
+  := Integer.order.negation.strict.reversal.
+
+Definition types_number_all_delivers_integer_order_negation_reversal
+  : forall (x : Integer) (y : Integer), (x <= y -> - y <= - x)%z
+  := Integer.order.negation.reversal.
+
+Definition types_number_all_delivers_integer_order_subtraction_left_monotonicity
+  : forall (x : Integer) (y : Integer) (z : Integer), (y < z -> y - x < z - x)%z
+  := Integer.order.subtraction.left.monotonicity.
+
+Definition types_number_all_delivers_integer_order_subtraction_right_antitonicity
+  : forall (x : Integer) (y : Integer) (z : Integer), (y < z -> x - z < x - y)%z
+  := Integer.order.subtraction.right.antitonicity.
+
+Definition types_number_all_delivers_integer_order_subtraction_positivity
+  : forall (x : Integer) (y : Integer), (x < y <-> 0 < y - x)%z
+  := Integer.order.subtraction.positivity.
+
+Definition types_number_all_delivers_integer_order_incrementation_extensivity
+  : forall (x : Integer), (x < x + 1)%z
+  := Integer.order.incrementation.extensivity.
+
+Definition types_number_all_delivers_integer_order_incrementation_specification
+  : forall (x : Integer) (y : Integer), (x < y <-> x + 1 <= y)%z
+  := Integer.order.incrementation.specification.
+
+Definition types_number_all_delivers_integer_order_incrementation_adjacency
+  : forall (x : Integer) (y : Integer), (~ (x < y /\ y < x + 1))%z
+  := Integer.order.incrementation.adjacency.
+
+Definition types_number_all_delivers_integer_order_decrementation_extensivity
+  : forall (x : Integer), (x - 1 < x)%z
+  := Integer.order.decrementation.extensivity.
+
+Definition types_number_all_delivers_integer_order_discreteness
+  : forall (x : Integer) (y : Integer), (x < y + 1 <-> x <= y)%z
+  := Integer.order.discreteness.
+
+Definition types_number_all_delivers_integer_order_embedding_preservation
+  : forall (m : Nat0) (n : Nat0), (m < n)%n0 <-> (m < n)%z
+  := Integer.order.embedding.preservation.
+
+Definition types_number_all_delivers_integer_order_embedding_nonnegativity
+  : forall (n : Nat0), (0 <= n)%z
+  := Integer.order.embedding.nonnegativity.
+
+Definition types_number_all_delivers_integer_multiplication_annihilation
+  : forall (n : Integer), (0 * n = 0)%z /\ (n * 0 = 0)%z
+  := Integer.multiplication.annihilation.
+
+Definition types_number_all_delivers_integer_multiplication_left_order_strict_monotonicity
+  : forall (k : Integer) (m : Integer) (n : Integer), (0 < k -> m < n -> k * m < k * n)%z
+  := Integer.multiplication.left.order.strict.monotonicity.
+
+Definition types_number_all_delivers_integer_multiplication_left_order_strict_reversal
+  : forall (k : Integer) (m : Integer) (n : Integer), (k < 0 -> m < n -> k * n < k * m)%z
+  := Integer.multiplication.left.order.strict.reversal.
+
+Definition types_number_all_delivers_integer_multiplication_left_order_monotonicity
+  : forall (k : Integer) (m : Integer) (n : Integer), (0 <= k -> m <= n -> k * m <= k * n)%z
+  := Integer.multiplication.left.order.monotonicity.
+
+Definition types_number_all_delivers_integer_multiplication_sign_positivity
+  : forall (x : Integer) (y : Integer), (0 < x -> 0 < y -> 0 < x * y)%z
+  := Integer.multiplication.sign.positivity.
+
+Definition types_number_all_delivers_integer_multiplication_sign_negation_positivity
+  : forall (x : Integer) (y : Integer), (x < 0 -> y < 0 -> 0 < x * y)%z
+  := Integer.multiplication.sign.negation.positivity.
+
+Definition types_number_all_delivers_integer_multiplication_sign_left_negativity
+  : forall (x : Integer) (y : Integer), (x < 0 -> 0 < y -> x * y < 0)%z
+  := Integer.multiplication.sign.left.negativity.
+
+Definition types_number_all_delivers_integer_multiplication_sign_right_negativity
+  : forall (x : Integer) (y : Integer), (0 < x -> y < 0 -> x * y < 0)%z
+  := Integer.multiplication.sign.right.negativity.
+
+Definition types_number_all_delivers_integer_comparison_translation
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      Integer.compare (z + x)%z (z + y)%z = Integer.compare x y
+  := Integer.comparison.translation.
+
+Definition types_number_all_delivers_integer_comparison_negation
+  : forall (x : Integer) (y : Integer), Integer.compare (- x)%z (- y)%z = Integer.compare y x
+  := Integer.comparison.negation.
+
+Definition types_number_all_delivers_integer_minimum_left_distributivity_addition
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      (z + Integer.min x y)%z = Integer.min (z + x)%z (z + y)%z
+  := Integer.minimum.left.distributivity.addition.
+
+Definition types_number_all_delivers_integer_maximum_left_distributivity_addition
+  : forall (z : Integer) (x : Integer) (y : Integer),
+      (z + Integer.max x y)%z = Integer.max (z + x)%z (z + y)%z
+  := Integer.maximum.left.distributivity.addition.
+
+Definition types_number_all_delivers_integer_minimum_duality
+  : forall (x : Integer) (y : Integer), (- Integer.min x y)%z = Integer.max (- x)%z (- y)%z
+  := Integer.minimum.duality.
+
 Definition types_number_all_delivers_rational_numerator
   : Rational -> Integer
   := Rational.numerator.
@@ -1180,7 +1328,7 @@ Definition types_number_all_delivers_nat_fast
 
 Definition types_number_all_delivers_bin_signed_addition
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      Bin.Signed.convert.into.integer (x + y)%b_signed
+      Bin.Signed.convert.into.integer (x + y)%b
       = (Bin.Signed.convert.into.integer x + Bin.Signed.convert.into.integer y)%z
   := Bin.Signed.conversion.addition.
 
@@ -1192,41 +1340,41 @@ Definition types_number_all_delivers_bin_signed_difference
 
 Definition types_number_all_delivers_bin_signed_order
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      (x < y)%b_signed <-> (Bin.Signed.convert.into.integer x < Bin.Signed.convert.into.integer y)%z
+      (x < y)%b <-> (Bin.Signed.convert.into.integer x < Bin.Signed.convert.into.integer y)%z
   := Bin.Signed.conversion.order.
 
 Definition types_number_all_delivers_bin_signed_associativity
   : forall (x : Bin.Signed) (y : Bin.Signed) (z : Bin.Signed),
-      ((x + y) + z = x + (y + z))%b_signed
+      ((x + y) + z = x + (y + z))%b
   := Bin.Signed.addition.associativity.
 
 Definition types_number_all_delivers_bin_signed_inverse
   : forall (x : Bin.Signed),
       ((Bin.Signed.negate x + x = Bin.Signed.Zero)
-        /\ (x + Bin.Signed.negate x = Bin.Signed.Zero))%b_signed
+        /\ (x + Bin.Signed.negate x = Bin.Signed.Zero))%b
   := Bin.Signed.addition.inverse.
 
 Definition types_number_all_delivers_bin_signed_comparison
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      (Bin.Signed.compare x y = Comparison.Less <-> (x < y)%b_signed)
+      (Bin.Signed.compare x y = Comparison.Less <-> (x < y)%b)
       /\ (Bin.Signed.compare x y = Comparison.Equal <-> x = y)
   := Bin.Signed.comparison.specification.
 
 Definition types_number_all_delivers_bin_signed_literal
-  : (1011 + 1)%b_signed = 1100%b_signed
+  : (1011 + 1)%b = 1100%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin_signed_literal_negative
-  : ((-1011) + 1011)%b_signed = 0%b_signed
+  : ((-1011) + 1011)%b = 0%b
   := Identity.reflexivity _.
 
 Definition types_number_all_delivers_bin_signed_literal_zero
-  : (-0)%b_signed = Bin.Signed.Zero
+  : (-0)%b = Bin.Signed.Zero
   := Identity.reflexivity _.
 
 Fail Definition types_number_all_refuses_bin_signed_literal_digit
   : Bin.Signed
-  := 1021%b_signed.
+  := 1021%b.
 
 Definition types_number_all_delivers_bin_signed_well_founded_magnitude
   : forall (x : Bin.Signed),
@@ -1234,7 +1382,7 @@ Definition types_number_all_delivers_bin_signed_well_founded_magnitude
   := fun (x : Bin.Signed) . WF.accessibility x.
 
 Definition types_number_all_delivers_bin_signed_maximum_computes
-  : Bin.Signed.max 1011%b_signed (-1011)%b_signed = 1011%b_signed
+  : Bin.Signed.max 1011%b (-1011)%b = 1011%b
   := Identity.reflexivity _.
 
 Theorem types_number_all_delivers_coercion_nat_fast_to_nat_fast

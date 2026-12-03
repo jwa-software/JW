@@ -1058,9 +1058,9 @@ Export (notations) Bin.Signed.
 (* What makes the minus of a negative literal parse. [Literal.Signed] lets
  * [convert.from.numeral] receive a sign, but puts none in the grammar: with
  * the prelude off nothing makes [-1011] a term, and without this line
- * [(-1011)%b_signed] is a syntax error at the [-]. Declared outside the
+ * [(-1011)%b] is a syntax error at the [-]. Declared outside the
  * module, where it does not collide with the [Local] [- p] for [Negative].
- * A negative value still prints as [(-1011)%b_signed], from
+ * A negative value still prints as [(-1011)%b], from
  * [convert.into.numeral] below.
  *)
 Notation "- x" := (Bin.Signed.negate x)
@@ -1068,7 +1068,7 @@ Notation "- x" := (Bin.Signed.negate x)
   : jw_bin_signed_scope.
 
 (* A number of the type is written in binary digits under its scope,
- * [1011%b_signed] for eleven and [(-1011)%b_signed] for minus eleven, and a
+ * [1011%b] for eleven and [(-1011)%b] for minus eleven, and a
  * closed one prints that way; a literal with any other digit is refused.
  *)
 Number Notation Bin.Signed.T Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
@@ -1095,7 +1095,7 @@ Instance Bin_Signed_magnitude_well_founded
     Nat0_Fast_less_than_well_founded.
 
 Instance Bin_Signed_ordered
-  : Ordered Bin.Signed.compare (<)%b_signed :=
+  : Ordered Bin.Signed.compare (<)%b :=
   {| Ordered.transitivity  := @Bin.Signed.order.strict.transitivity
    ; Ordered.specification := Bin.Signed.comparison.specification
    ; Ordered.antisymmetry  := Bin.Signed.comparison.antisymmetry |}.

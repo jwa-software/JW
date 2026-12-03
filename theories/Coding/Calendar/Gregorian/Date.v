@@ -2880,7 +2880,7 @@ Module unix. (* convert.from.unix *)
 (* convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
 Definition day := fun (u : Bin.Signed) .
-  Option.map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b_signed).
+  Option.map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b).
 
 End unix. (* convert.from.unix *)
 
@@ -4681,7 +4681,7 @@ Module unix. (* unix *)
 
 (* unix.addition *)
 Theorem addition
-  : forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b_signed.
+  : forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b.
 Proof.
   intros d k.
   simpl convert.into.unix.day, between.days in |- *.
@@ -4707,7 +4707,7 @@ Qed.
 Theorem section : forall (d : Date), convert.from.unix.day (convert.into.unix.day d) = Some d.
 Proof.
   intro d.
-  lemma shifted : (convert.into.unix.day d + day.number epoch.unix)%b_signed = day.number d.
+  lemma shifted : (convert.into.unix.day d + day.number epoch.unix)%b = day.number d.
   {
     simpl convert.into.unix.day, between.days in |- *.
     mutatis mutandis in |- *.
@@ -4742,7 +4742,7 @@ Proof.
   divide et impera.
   -
     simpl convert.from.unix.day in |- *.
-    match (Bin.Signed.convert.into.nat0.fast (&u + day.number epoch.unix)%b_signed) with | | n end |- e.
+    match (Bin.Signed.convert.into.nat0.fast (&u + day.number epoch.unix)%b) with | | n end |- e.
     +
       intro h.
       simpl in &h.
@@ -4752,7 +4752,7 @@ Proof.
       let proof same := Option.some.injectivity &h.
       leibniz <- &same in |- *.
       lemma facto
-        : convert.into.unix.day (convert.from.days n) = (n + (- day.number epoch.unix))%b_signed.
+        : convert.into.unix.day (convert.from.days n) = (n + (- day.number epoch.unix))%b.
       {
         simpl convert.into.unix.day, between.days in |- *.
         leibniz (number.retraction &n) in |- *.
@@ -4771,7 +4771,7 @@ Proof.
       }
       leibniz &facto in |- *.
       modus aequans
-        (Bin.Signed.narrowing.nat0.fast.specification (&u + day.number epoch.unix)%b_signed &n), &e
+        (Bin.Signed.narrowing.nat0.fast.specification (&u + day.number epoch.unix)%b &n), &e
         |- g.
       leibniz <- &g in |- *.
       mutatis mutandis in |- *.

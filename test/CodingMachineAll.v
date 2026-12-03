@@ -136,7 +136,7 @@ Definition coding_machine_all_computes_u8_value
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u8_convert_into_bin_signed
-  : U8.convert.into.bin.signed 200%u8 = 11001000%b_signed
+  : U8.convert.into.bin.signed 200%u8 = 11001000%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u8_distributivity
@@ -193,7 +193,7 @@ Definition coding_machine_all_computes_u8_division_by_zero
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u8_convert_from_bin_signed
-  : U8.convert.from.bin.signed (-1)%b_signed = 255%u8
+  : U8.convert.from.bin.signed (-1)%b = 255%u8
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_bit_literal
@@ -271,7 +271,7 @@ Definition coding_machine_all_computes_i8_modulus
 Definition coding_machine_all_delivers_i8_addition
   : forall (x : I8) (y : I8),
       (pi_1 (I8.add.with'.overflow x y))%prod = 0%bit ->
-      I8.convert.into.bin.signed (x + y)%i8 = (x + y)%b_signed
+      I8.convert.into.bin.signed (x + y)%i8 = (x + y)%b
   := I8.conversion.addition.
 
 Definition coding_machine_all_delivers_i8_section
@@ -283,23 +283,23 @@ Definition coding_machine_all_delivers_i8_reinterpretation_section
   := I8.reinterpretation.section.
 
 Definition coding_machine_all_computes_i8_value
-  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b_signed
+  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i8_convert_from_bin_signed
-  : I8.convert.from.bin.signed 11001000%b_signed = (-56)%i8
+  : I8.convert.from.bin.signed 11001000%b = (-56)%i8
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i8_division_positive
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I8.convert.into.bin.signed (x /. y)%i8 = Some (x /. d)%b_signed
+      I8.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I8.convert.into.bin.signed (x /. y)%i8 = Some (x /. d)%b
   := I8.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i8_division_negative
   : forall (x : I8) (y : I8) (d : Nat.Fast),
       I8.convert.into.bin.signed y = Bin.Signed.Negative d
-      -> ~ (I8.convert.into.bin.signed x = (-10000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map I8.convert.into.bin.signed (x /. y)%i8 = Some (Bin.Signed.negate (x /. d)%b_signed)
+      -> ~ (I8.convert.into.bin.signed x = (-10000000)%b /\ d = Nat.Fast.Unity)
+      -> Option.map I8.convert.into.bin.signed (x /. y)%i8 = Some (Bin.Signed.negate (x /. d)%b)
   := I8.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i8_retraction_nonnegative
@@ -336,8 +336,8 @@ Definition coding_machine_all_delivers_i8_distributivity
   := I8.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_reads_i8_literal_bounds
-  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b_signed
-    /\ I8.convert.into.bin.signed 127%i8 = 1111111%b_signed
+  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b
+    /\ I8.convert.into.bin.signed 127%i8 = 1111111%b
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_i8_wrap
@@ -397,21 +397,21 @@ Definition coding_machine_all_delivers_i8_wrapping_negation
   := I8.wrapping.negation.
 
 Definition coding_machine_all_delivers_i8_wrapping_summation
-  : forall (x : I8) (y : I8), (x + y)%i8 = I8.convert.from.bin.signed (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y)%b_signed
+  : forall (x : I8) (y : I8), (x + y)%i8 = I8.convert.from.bin.signed (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y)%b
   := I8.wrapping.summation.
 
 Definition coding_machine_all_delivers_i8_wrapping_difference
-  : forall (x : I8) (y : I8), (x - y)%i8 = I8.convert.from.bin.signed (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b_signed
+  : forall (x : I8) (y : I8), (x - y)%i8 = I8.convert.from.bin.signed (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b
   := I8.wrapping.difference.
 
 Definition coding_machine_all_delivers_i8_wrapping_upper
   : forall (s : Bin.Signed),
-      (1111111 < s /\ s < 110000000)%b_signed -> I8.convert.into.bin.signed (I8.convert.from.bin.signed s) = (s - 100000000)%b_signed
+      (1111111 < s /\ s < 110000000)%b -> I8.convert.into.bin.signed (I8.convert.from.bin.signed s) = (s - 100000000)%b
   := I8.wrapping.upper.
 
 Definition coding_machine_all_delivers_i8_wrapping_lower
   : forall (s : Bin.Signed),
-      (s < (-10000000) /\ (-110000000) < s)%b_signed -> I8.convert.into.bin.signed (I8.convert.from.bin.signed s) = (s + 100000000)%b_signed
+      (s < (-10000000) /\ (-110000000) < s)%b -> I8.convert.into.bin.signed (I8.convert.from.bin.signed s) = (s + 100000000)%b
   := I8.wrapping.lower.
 
 Definition coding_machine_all_delivers_i8_negation_exactness
@@ -419,18 +419,18 @@ Definition coding_machine_all_delivers_i8_negation_exactness
   := I8.negation.exactness.
 
 Definition coding_machine_all_delivers_i8_incrementation_exactness
-  : forall (x : I8), ~ (x = I8.Max) -> I8.convert.into.bin.signed (x + I8.One)%i8 = (I8.convert.into.bin.signed x + 1)%b_signed
+  : forall (x : I8), ~ (x = I8.Max) -> I8.convert.into.bin.signed (x + I8.One)%i8 = (I8.convert.into.bin.signed x + 1)%b
   := I8.incrementation.exactness.
 
 Definition coding_machine_all_delivers_i8_decrementation_exactness
-  : forall (x : I8), ~ (x = I8.Min) -> I8.convert.into.bin.signed (x - I8.One)%i8 = (I8.convert.into.bin.signed x - 1)%b_signed
+  : forall (x : I8), ~ (x = I8.Min) -> I8.convert.into.bin.signed (x - I8.One)%i8 = (I8.convert.into.bin.signed x - 1)%b
   := I8.decrementation.exactness.
 
 Definition coding_machine_all_delivers_i8_overflow_addition_wrapping
   : forall (x : I8) (y : I8),
       (pi_1 (I8.add.with'.overflow x y))%prod = 1%bit
-      -> I8.convert.into.bin.signed (x + y)%i8 = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y - 100000000)%b_signed
-        \/ I8.convert.into.bin.signed (x + y)%i8 = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y + 100000000)%b_signed
+      -> I8.convert.into.bin.signed (x + y)%i8 = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y - 100000000)%b
+        \/ I8.convert.into.bin.signed (x + y)%i8 = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y + 100000000)%b
   := I8.overflow.addition.wrapping.
 
 Definition coding_machine_all_delivers_i8_overflow_addition_monotonicity
@@ -444,13 +444,13 @@ Definition coding_machine_all_delivers_i8_overflow_subtraction_specification
   : forall (x : I8) (y : I8),
       (pi_1 (I8.sub.with'.overflow x y))%prod = 0%bit
       <-> ((-10000000) <= (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)
-          /\ (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y) <= 1111111)%b_signed
+          /\ (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y) <= 1111111)%b
   := I8.overflow.subtraction.specification.
 
 Definition coding_machine_all_delivers_i8_overflow_subtraction_exactness
   : forall (x : I8) (y : I8),
       (pi_1 (I8.sub.with'.overflow x y))%prod = 0%bit
-      -> I8.convert.into.bin.signed (x - y)%i8 = (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b_signed
+      -> I8.convert.into.bin.signed (x - y)%i8 = (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b
   := I8.overflow.subtraction.exactness.
 
 Definition coding_machine_all_delivers_i8_overflow_subtraction_left_monotonicity
@@ -504,7 +504,7 @@ Definition coding_machine_all_delivers_i16_bound_lower
 Definition coding_machine_all_delivers_i16_overflow_subtraction_exactness
   : forall (x : I16) (y : I16),
       (pi_1 (I16.sub.with'.overflow x y))%prod = 0%bit
-      -> I16.convert.into.bin.signed (x - y)%i16 = (I16.convert.into.bin.signed x - I16.convert.into.bin.signed y)%b_signed
+      -> I16.convert.into.bin.signed (x - y)%i16 = (I16.convert.into.bin.signed x - I16.convert.into.bin.signed y)%b
   := I16.overflow.subtraction.exactness.
 
 Definition coding_machine_all_delivers_i16_incrementation_specification
@@ -532,7 +532,7 @@ Definition coding_machine_all_delivers_i64_overflow_addition_specification
       <-> ((-1000000000000000000000000000000000000000000000000000000000000000)
             <= (I64.convert.into.bin.signed x + I64.convert.into.bin.signed y)
           /\ (I64.convert.into.bin.signed x + I64.convert.into.bin.signed y)
-                <= 111111111111111111111111111111111111111111111111111111111111111)%b_signed
+                <= 111111111111111111111111111111111111111111111111111111111111111)%b
   := I64.overflow.addition.specification.
 
 Definition coding_machine_all_delivers_i64_negation_exactness
@@ -738,34 +738,34 @@ Definition coding_machine_all_delivers_i8_overflow_multiplication_specification
   : forall (x : I8) (y : I8),
       (pi_1 (I8.mul.with'.overflow x y))%prod = 0%bit
       <-> ((-10000000) <= I8.convert.into.bin.signed x * I8.convert.into.bin.signed y
-          /\ I8.convert.into.bin.signed x * I8.convert.into.bin.signed y <= 1111111)%b_signed
+          /\ I8.convert.into.bin.signed x * I8.convert.into.bin.signed y <= 1111111)%b
   := I8.overflow.multiplication.specification.
 
 Definition coding_machine_all_delivers_i8_overflow_multiplication_exactness
   : forall (x : I8) (y : I8),
       (pi_1 (I8.mul.with'.overflow x y))%prod = 0%bit
-      -> I8.convert.into.bin.signed (x * y)%i8 = (I8.convert.into.bin.signed x * I8.convert.into.bin.signed y)%b_signed
+      -> I8.convert.into.bin.signed (x * y)%i8 = (I8.convert.into.bin.signed x * I8.convert.into.bin.signed y)%b
   := I8.overflow.multiplication.exactness.
 
 Definition coding_machine_all_delivers_i8_overflow_multiplication_monotonicity
   : forall (x : I8) (y : I8) (z : I8),
       (pi_1 (I8.mul.with'.overflow x y))%prod = 0%bit
       -> (pi_1 (I8.mul.with'.overflow x z))%prod = 0%bit
-      -> (0 < I8.convert.into.bin.signed x)%b_signed -> (y < z -> x * y < x * z)%i8
+      -> (0 < I8.convert.into.bin.signed x)%b -> (y < z -> x * y < x * z)%i8
   := I8.overflow.multiplication.monotonicity.
 
 Definition coding_machine_all_delivers_i8_wrapping_multiplicativity
-  : forall (a : Bin.Signed) (b : Bin.Signed), I8.convert.from.bin.signed (a * b)%b_signed = (I8.convert.from.bin.signed a * I8.convert.from.bin.signed b)%i8
+  : forall (a : Bin.Signed) (b : Bin.Signed), I8.convert.from.bin.signed (a * b)%b = (I8.convert.from.bin.signed a * I8.convert.from.bin.signed b)%i8
   := I8.wrapping.multiplicativity.
 
 Definition coding_machine_all_delivers_i64_overflow_multiplication_exactness
   : forall (x : I64) (y : I64),
       (pi_1 (I64.mul.with'.overflow x y))%prod = 0%bit
-      -> I64.convert.into.bin.signed (x * y)%i64 = (I64.convert.into.bin.signed x * I64.convert.into.bin.signed y)%b_signed
+      -> I64.convert.into.bin.signed (x * y)%i64 = (I64.convert.into.bin.signed x * I64.convert.into.bin.signed y)%b
   := I64.overflow.multiplication.exactness.
 
 Definition coding_machine_all_delivers_i8_bound_range
-  : forall (x : I8), ((-10000000) <= I8.convert.into.bin.signed x /\ I8.convert.into.bin.signed x <= 1111111)%b_signed
+  : forall (x : I8), ((-10000000) <= I8.convert.into.bin.signed x /\ I8.convert.into.bin.signed x <= 1111111)%b
   := I8.bound.range.
 
 Definition coding_machine_all_delivers_i8_bound_lower
@@ -789,26 +789,26 @@ Proof.
 Qed.
 
 Definition coding_machine_all_delivers_i8_wrapping_additivity
-  : forall (a : Bin.Signed) (b : Bin.Signed), I8.convert.from.bin.signed (a + b)%b_signed = (I8.convert.from.bin.signed a + I8.convert.from.bin.signed b)%i8
+  : forall (a : Bin.Signed) (b : Bin.Signed), I8.convert.from.bin.signed (a + b)%b = (I8.convert.from.bin.signed a + I8.convert.from.bin.signed b)%i8
   := I8.wrapping.additivity.
 
 Definition coding_machine_all_delivers_i8_sign_clear
-  : forall (x : I8), I8.bit.sign x = 0%bit -> (0 <= I8.convert.into.bin.signed x)%b_signed
+  : forall (x : I8), I8.bit.sign x = 0%bit -> (0 <= I8.convert.into.bin.signed x)%b
   := I8.sign.clear.
 
 Definition coding_machine_all_delivers_i8_sign_set
-  : forall (x : I8), I8.bit.sign x = 1%bit -> (I8.convert.into.bin.signed x < 0)%b_signed
+  : forall (x : I8), I8.bit.sign x = 1%bit -> (I8.convert.into.bin.signed x < 0)%b
   := I8.sign.set.
 
 Definition coding_machine_all_delivers_i8_wrapping_retraction
-  : forall (z : Bin.Signed), ((-10000000) <= z /\ z <= 1111111)%b_signed -> I8.convert.into.bin.signed (I8.convert.from.bin.signed z) = z
+  : forall (z : Bin.Signed), ((-10000000) <= z /\ z <= 1111111)%b -> I8.convert.into.bin.signed (I8.convert.from.bin.signed z) = z
   := I8.wrapping.retraction.
 
 Definition coding_machine_all_delivers_i8_overflow_addition_specification
   : forall (x : I8) (y : I8),
       (pi_1 (I8.add.with'.overflow x y))%prod = 0%bit
       <-> ((-10000000) <= (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y)
-          /\ (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y) <= 1111111)%b_signed
+          /\ (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y) <= 1111111)%b
   := I8.overflow.addition.specification.
 
 Definition coding_machine_all_computes_i8_multiplication
@@ -1019,7 +1019,7 @@ Definition coding_machine_all_computes_u16_value
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u16_convert_into_bin_signed
-  : U16.convert.into.bin.signed 50000%u16 = 1100001101010000%b_signed
+  : U16.convert.into.bin.signed 50000%u16 = 1100001101010000%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u16_distributivity
@@ -1076,7 +1076,7 @@ Definition coding_machine_all_computes_u16_division_by_zero
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u16_convert_from_bin_signed
-  : U16.convert.from.bin.signed (-1)%b_signed = 65535%u16
+  : U16.convert.from.bin.signed (-1)%b = 65535%u16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_u16_literal_hexadecimal
@@ -1130,7 +1130,7 @@ Definition coding_machine_all_computes_i16_modulus
 Definition coding_machine_all_delivers_i16_addition
   : forall (x : I16) (y : I16),
       (pi_1 (I16.add.with'.overflow x y))%prod = 0%bit ->
-      I16.convert.into.bin.signed (x + y)%i16 = (x + y)%b_signed
+      I16.convert.into.bin.signed (x + y)%i16 = (x + y)%b
   := I16.conversion.addition.
 
 Definition coding_machine_all_delivers_i16_section
@@ -1142,23 +1142,23 @@ Definition coding_machine_all_delivers_i16_reinterpretation_section
   := I16.reinterpretation.section.
 
 Definition coding_machine_all_computes_i16_value
-  : I16.convert.into.bin.signed (-1000)%i16 = (-1111101000)%b_signed
+  : I16.convert.into.bin.signed (-1000)%i16 = (-1111101000)%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i16_convert_from_bin_signed
-  : I16.convert.from.bin.signed 1001110001000000%b_signed = (-25536)%i16
+  : I16.convert.from.bin.signed 1001110001000000%b = (-25536)%i16
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i16_division_positive
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I16.convert.into.bin.signed (x /. y)%i16 = Some (x /. d)%b_signed
+      I16.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I16.convert.into.bin.signed (x /. y)%i16 = Some (x /. d)%b
   := I16.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i16_division_negative
   : forall (x : I16) (y : I16) (d : Nat.Fast),
       I16.convert.into.bin.signed y = Bin.Signed.Negative d
-      -> ~ (I16.convert.into.bin.signed x = (-1000000000000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map I16.convert.into.bin.signed (x /. y)%i16 = Some (Bin.Signed.negate (x /. d)%b_signed)
+      -> ~ (I16.convert.into.bin.signed x = (-1000000000000000)%b /\ d = Nat.Fast.Unity)
+      -> Option.map I16.convert.into.bin.signed (x /. y)%i16 = Some (Bin.Signed.negate (x /. d)%b)
   := I16.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i16_retraction_nonnegative
@@ -1195,8 +1195,8 @@ Definition coding_machine_all_delivers_i16_distributivity
   := I16.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_reads_i16_literal_bounds
-  : I16.convert.into.bin.signed (-32768)%i16 = (-1000000000000000)%b_signed
-    /\ I16.convert.into.bin.signed 32767%i16 = 111111111111111%b_signed
+  : I16.convert.into.bin.signed (-32768)%i16 = (-1000000000000000)%b
+    /\ I16.convert.into.bin.signed 32767%i16 = 111111111111111%b
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_i16_wrap
@@ -1371,7 +1371,7 @@ Definition coding_machine_all_computes_u32_value
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u32_convert_into_bin_signed
-  : U32.convert.into.bin.signed 3000000000%u32 = 10110010110100000101111000000000%b_signed
+  : U32.convert.into.bin.signed 3000000000%u32 = 10110010110100000101111000000000%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u32_distributivity
@@ -1428,7 +1428,7 @@ Definition coding_machine_all_computes_u32_division_by_zero
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u32_convert_from_bin_signed
-  : U32.convert.from.bin.signed (-1)%b_signed = 4294967295%u32
+  : U32.convert.from.bin.signed (-1)%b = 4294967295%u32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_u32_literal_hexadecimal
@@ -1484,7 +1484,7 @@ Definition coding_machine_all_computes_i32_modulus
 Definition coding_machine_all_delivers_i32_addition
   : forall (x : I32) (y : I32),
       (pi_1 (I32.add.with'.overflow x y))%prod = 0%bit ->
-      I32.convert.into.bin.signed (x + y)%i32 = (x + y)%b_signed
+      I32.convert.into.bin.signed (x + y)%i32 = (x + y)%b
   := I32.conversion.addition.
 
 Definition coding_machine_all_delivers_i32_section
@@ -1496,23 +1496,23 @@ Definition coding_machine_all_delivers_i32_reinterpretation_section
   := I32.reinterpretation.section.
 
 Definition coding_machine_all_computes_i32_value
-  : I32.convert.into.bin.signed (-1000000)%i32 = (-11110100001001000000)%b_signed
+  : I32.convert.into.bin.signed (-1000000)%i32 = (-11110100001001000000)%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i32_convert_from_bin_signed
-  : I32.convert.from.bin.signed 10110010110100000101111000000000%b_signed = (-1294967296)%i32
+  : I32.convert.from.bin.signed 10110010110100000101111000000000%b = (-1294967296)%i32
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i32_division_positive
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I32.convert.into.bin.signed (x /. y)%i32 = Some (x /. d)%b_signed
+      I32.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I32.convert.into.bin.signed (x /. y)%i32 = Some (x /. d)%b
   := I32.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i32_division_negative
   : forall (x : I32) (y : I32) (d : Nat.Fast),
       I32.convert.into.bin.signed y = Bin.Signed.Negative d
-      -> ~ (I32.convert.into.bin.signed x = (-10000000000000000000000000000000)%b_signed /\ d = Nat.Fast.Unity)
-      -> Option.map I32.convert.into.bin.signed (x /. y)%i32 = Some (Bin.Signed.negate (x /. d)%b_signed)
+      -> ~ (I32.convert.into.bin.signed x = (-10000000000000000000000000000000)%b /\ d = Nat.Fast.Unity)
+      -> Option.map I32.convert.into.bin.signed (x /. y)%i32 = Some (Bin.Signed.negate (x /. d)%b)
   := I32.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i32_retraction_nonnegative
@@ -1549,8 +1549,8 @@ Definition coding_machine_all_delivers_i32_distributivity
   := I32.multiplication.distributivity.over.addition.
 
 Definition coding_machine_all_reads_i32_literal_bounds
-  : I32.convert.into.bin.signed (-2147483648)%i32 = (-10000000000000000000000000000000)%b_signed
-    /\ I32.convert.into.bin.signed 2147483647%i32 = 1111111111111111111111111111111%b_signed
+  : I32.convert.into.bin.signed (-2147483648)%i32 = (-10000000000000000000000000000000)%b
+    /\ I32.convert.into.bin.signed 2147483647%i32 = 1111111111111111111111111111111%b
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_i32_wrap
@@ -1720,7 +1720,7 @@ Definition coding_machine_all_computes_u64_value
 
 Definition coding_machine_all_computes_u64_convert_into_bin_signed
   : U64.convert.into.bin.signed 10000000000000000000%u64
-    = 1000101011000111001000110000010010001001111010000000000000000000%b_signed
+    = 1000101011000111001000110000010010001001111010000000000000000000%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_u64_distributivity
@@ -1779,7 +1779,7 @@ Definition coding_machine_all_computes_u64_division_by_zero
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_u64_convert_from_bin_signed
-  : U64.convert.from.bin.signed (-1)%b_signed = 18446744073709551615%u64
+  : U64.convert.from.bin.signed (-1)%b = 18446744073709551615%u64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_reads_u64_literal_hexadecimal
@@ -1836,7 +1836,7 @@ Definition coding_machine_all_computes_i64_modulus
 Definition coding_machine_all_delivers_i64_addition
   : forall (x : I64) (y : I64),
       (pi_1 (I64.add.with'.overflow x y))%prod = 0%bit ->
-      I64.convert.into.bin.signed (x + y)%i64 = (x + y)%b_signed
+      I64.convert.into.bin.signed (x + y)%i64 = (x + y)%b
   := I64.conversion.addition.
 
 Definition coding_machine_all_delivers_i64_section
@@ -1848,25 +1848,25 @@ Definition coding_machine_all_delivers_i64_reinterpretation_section
   := I64.reinterpretation.section.
 
 Definition coding_machine_all_computes_i64_value
-  : I64.convert.into.bin.signed (-1000000000000)%i64 = (-1110100011010100101001010001000000000000)%b_signed
+  : I64.convert.into.bin.signed (-1000000000000)%i64 = (-1110100011010100101001010001000000000000)%b
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_i64_convert_from_bin_signed
-  : I64.convert.from.bin.signed 1000101011000111001000110000010010001001111010000000000000000000%b_signed
+  : I64.convert.from.bin.signed 1000101011000111001000110000010010001001111010000000000000000000%b
     = (-8446744073709551616)%i64
   := Identity.reflexivity _.
 
 Definition coding_machine_all_delivers_i64_division_positive
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I64.convert.into.bin.signed (x /. y)%i64 = Some (x /. d)%b_signed
+      I64.convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map I64.convert.into.bin.signed (x /. y)%i64 = Some (x /. d)%b
   := I64.conversion.division.positive.
 
 Definition coding_machine_all_delivers_i64_division_negative
   : forall (x : I64) (y : I64) (d : Nat.Fast),
       I64.convert.into.bin.signed y = Bin.Signed.Negative d
-      -> ~ (I64.convert.into.bin.signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
+      -> ~ (I64.convert.into.bin.signed x = (-1000000000000000000000000000000000000000000000000000000000000000)%b
             /\ d = Nat.Fast.Unity)
-      -> Option.map I64.convert.into.bin.signed (x /. y)%i64 = Some (Bin.Signed.negate (x /. d)%b_signed)
+      -> Option.map I64.convert.into.bin.signed (x /. y)%i64 = Some (Bin.Signed.negate (x /. d)%b)
   := I64.conversion.division.negative.
 
 Definition coding_machine_all_delivers_i64_retraction_nonnegative
@@ -1904,9 +1904,9 @@ Definition coding_machine_all_delivers_i64_distributivity
 
 Definition coding_machine_all_reads_i64_literal_bounds
   : I64.convert.into.bin.signed (-9223372036854775808)%i64
-      = (-1000000000000000000000000000000000000000000000000000000000000000)%b_signed
+      = (-1000000000000000000000000000000000000000000000000000000000000000)%b
     /\ I64.convert.into.bin.signed 9223372036854775807%i64
-      = 111111111111111111111111111111111111111111111111111111111111111%b_signed
+      = 111111111111111111111111111111111111111111111111111111111111111%b
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_i64_wrap

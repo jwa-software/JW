@@ -690,7 +690,7 @@ Definition unsigned := fun (l : List Utf8) .
               | Some f' =>
                   Result.Ok
                     ((Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec 0%nat0_fast i) f',
-                        (x - Bin.Signed.convert.from.nat0.fast (count f'))%b_signed),
+                        (x - Bin.Signed.convert.from.nat0.fast (count f'))%b),
                       l3)%prod
               end
           end
