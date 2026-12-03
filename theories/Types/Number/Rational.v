@@ -15,6 +15,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
+From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Integer.
 From JW Require Import Types.Number.Nat.
@@ -2358,7 +2359,10 @@ Qed.
 End making. (* Fast.making *)
 
 (* [n] over [d], both divided by their greatest common divisor [g]. Both [g] and [d] divided
- * by [g] are positive, as [d] is, so the two [Zero] branches are never taken.
+ * by [g] are positive, as [d] is, so the two [Zero] branches are never taken. The proof is
+ * matched on the check it proves, so that a closed value computes to [I] in its place: a
+ * term of constructors alone, which a [Number Notation] prints and [Identity.reflexivity]
+ * compares.
  *)
 (* Fast.make *)
 (* [Bin.Signed -> Nat.Fast -> Fast] *)
@@ -2378,7 +2382,13 @@ Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
             fun (_ : (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Zero) . Zero
         | Nat0.Fast.Positive d' =>
             fun (ed : (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d') .
-              Rational.Fast.introduction (n /. g)%b d' (making.irreducibility n d g d' eg ed)
+              Rational.Fast.introduction (n /. g)%b d'
+                (match Nat0.Fast.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d')
+                   as b return Assert b -> Assert b
+                 with
+                 | true  => fun (_ : Assert true) . I
+                 | false => fun (p : Assert false) . p
+                 end (making.irreducibility n d g d' eg ed))
         end (Identity.reflexivity (Nat0.Fast.Positive d /. g)%nat0_fast)
   end (Identity.reflexivity (Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d))).
 
@@ -2510,6 +2520,67 @@ Definition signed := fun (x : Fast) .
 
 End bin. (* Fast.convert.into.bin *)
 
+(* The value as a decimal literal, when it is one. The denominator [d] divides ten to the
+ * number [k] of its bits exactly when its prime factors are two and five, and the value is
+ * then [n * (10^k / d)] over [10^k]: the digits after the point are those of [10^k] plus the
+ * remainder with the leading one dropped, so that their leading zeros stay, and their
+ * trailing zeros are dropped.
+ *)
+(* Fast.convert.into.numeral *)
+(* [Fast -> Option Literal.Fractional] *)
+Definition numeral := fun (x : Fast) .
+  let power
+    := (fix tens (b : Nat.Fast) : Nat.Fast :=
+          match b with
+          | Nat.Fast.Unity         => 1010%nat_fast
+          | Nat.Fast.AppendZero b' => (1010 * tens b')%nat_fast
+          | Nat.Fast.AppendOne b'  => (1010 * tens b')%nat_fast
+          end) (denominator x)
+  in
+  let strip
+    := fix strip (u : Literal.DEC.Unsigned) : Literal.DEC.Unsigned :=
+         match u with
+         | Literal.DEC.Unsigned.End      => Literal.DEC.Unsigned.End
+         | Literal.DEC.Unsigned.Zero u'  =>
+             match strip u' with
+             | Literal.DEC.Unsigned.End => Literal.DEC.Unsigned.End
+             | v                        => Literal.DEC.Unsigned.Zero v
+             end
+         | Literal.DEC.Unsigned.One u'   => Literal.DEC.Unsigned.One (strip u')
+         | Literal.DEC.Unsigned.Two u'   => Literal.DEC.Unsigned.Two (strip u')
+         | Literal.DEC.Unsigned.Three u' => Literal.DEC.Unsigned.Three (strip u')
+         | Literal.DEC.Unsigned.Four u'  => Literal.DEC.Unsigned.Four (strip u')
+         | Literal.DEC.Unsigned.Five u'  => Literal.DEC.Unsigned.Five (strip u')
+         | Literal.DEC.Unsigned.Six u'   => Literal.DEC.Unsigned.Six (strip u')
+         | Literal.DEC.Unsigned.Seven u' => Literal.DEC.Unsigned.Seven (strip u')
+         | Literal.DEC.Unsigned.Eight u' => Literal.DEC.Unsigned.Eight (strip u')
+         | Literal.DEC.Unsigned.Nine u'  => Literal.DEC.Unsigned.Nine (strip u')
+         end
+  in
+  match (Nat0.Fast.Positive power %. denominator x)%nat0_fast with
+  | Nat0.Fast.Positive _ => None
+  | Nat0.Fast.Zero       =>
+      let scaled
+        := (Bin.Signed.abs (numerator x) * (Nat0.Fast.Positive power /. denominator x))%nat0_fast
+      in
+      let integer := Nat0.Fast.convert.into.dec (scaled /. power)%nat0_fast in
+      let fraction
+        := match Nat0.Fast.convert.into.dec (Nat0.Fast.Positive power + scaled %. power)%nat0_fast
+           with
+           | Literal.DEC.Unsigned.One u => strip u
+           | _                          => Literal.DEC.Unsigned.End
+           end
+      in
+      let sign
+        := match numerator x with
+           | Bin.Signed.Negative _ => Literal.DEC.Signed.Negative integer
+           | Bin.Signed.Zero       => Literal.DEC.Signed.Positive integer
+           | Bin.Signed.Positive _ => Literal.DEC.Signed.Positive integer
+           end
+      in
+      Some (Literal.Fractional.DEC (Literal.DEC.Fractional.Point sign fraction))
+  end.
+
 End into. (* Fast.convert.into *)
 
 Module from. (* Fast.convert.from *)
@@ -2521,6 +2592,53 @@ Module bin. (* Fast.convert.from.bin *)
 Definition signed := fun (n : Bin.Signed) . make n Nat.Fast.Unity.
 
 End bin. (* Fast.convert.from.bin *)
+
+(* [m] times ten to the [e], exactly: a positive [e] scales the numerator, a negative one the
+ * denominator.
+ *)
+(* Fast.convert.from.scientific *)
+(* [Bin.Signed -> Bin.Signed -> Fast] *)
+Definition scientific := fun (m : Bin.Signed) (e : Bin.Signed) .
+  match e with
+  | Bin.Signed.Negative p => make m (1010 ^ p)%nat_fast
+  | Bin.Signed.Zero       => convert.from.bin.signed m
+  | Bin.Signed.Positive p =>
+      convert.from.bin.signed (m * Bin.Signed.Positive (1010 ^ p)%nat_fast)%b
+  end.
+
+(* A decimal literal read exactly; hexadecimal is refused. The digits after the point divide
+ * by ten to their number, which is [convert.from.dec 1 f - convert.from.dec 0 f] for the
+ * digits [f], and an exponent multiplies by [convert.from.scientific 1 e].
+ *)
+(* Fast.convert.from.numeral *)
+(* [Literal.Fractional -> Option Fast] *)
+Definition numeral := fun (l : Literal.Fractional) .
+  let magnitude := fun (u : Literal.DEC.Unsigned) (f : Literal.DEC.Unsigned) .
+    Bin.Signed.convert.from.nat0.fast
+      (Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec Nat0.Fast.Zero u) f)
+  in
+  let signed := fun (s : Literal.DEC.Signed) (f : Literal.DEC.Unsigned) .
+    match s with
+    | Literal.DEC.Signed.Positive u => magnitude u f
+    | Literal.DEC.Signed.Negative u => Bin.Signed.negate (magnitude u f)
+    end
+  in
+  let scale := fun (f : Literal.DEC.Unsigned) .
+    match Nat0.Fast.sub.saturating
+            (Nat0.Fast.convert.from.dec (Nat0.Fast.Positive Nat.Fast.Unity) f)
+            (Nat0.Fast.convert.from.dec Nat0.Fast.Zero f) with
+    | Nat0.Fast.Zero       => Nat.Fast.Unity
+    | Nat0.Fast.Positive q => q
+    end
+  in
+  match l with
+  | Literal.Fractional.DEC (Literal.DEC.Fractional.Point s f) => Some (make (signed s f) (scale f))
+  | Literal.Fractional.DEC (Literal.DEC.Fractional.PointExponent s f e) =>
+      Some
+        (mul (make (signed s f) (scale f))
+          (scientific (Bin.Signed.Positive Nat.Fast.Unity) (signed e Literal.DEC.Unsigned.End)))
+  | Literal.Fractional.HEX _ => None
+  end.
 
 End from. (* Fast.convert.from *)
 
@@ -2642,7 +2760,13 @@ Proof.
                  | Nat0.Fast.Positive d' =>
                      fun (ed : (Nat0.Fast.Positive &d /. g)%nat0_fast = Nat0.Fast.Positive d') .
                        Rational.Fast.introduction (&n /. g)%b d'
-                         (Rational.Fast.making.irreducibility &n &d g d' eg' ed)
+                         (match Nat0.Fast.coprime
+                                  (Bin.Signed.abs (&n /. g)%b) (Nat0.Fast.Positive d')
+                            as b return Assert b -> Assert b
+                          with
+                          | true  => fun (_ : Assert true) . I
+                          | false => fun (p : Assert false) . p
+                          end (Rational.Fast.making.irreducibility &n &d g d' eg' ed))
                  end (Identity.reflexivity (Nat0.Fast.Positive &d /. g)%nat0_fast)
            end eg)
         = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
@@ -2682,7 +2806,13 @@ Proof.
              | Nat0.Fast.Positive d' =>
                  fun (ed' : (Nat0.Fast.Positive &d /. &g)%nat0_fast = Nat0.Fast.Positive d') .
                    Rational.Fast.introduction (&n /. &g)%b d'
-                     (Rational.Fast.making.irreducibility &n &d &g d' &eg ed')
+                     (match Nat0.Fast.coprime
+                              (Bin.Signed.abs (&n /. &g)%b) (Nat0.Fast.Positive d')
+                        as b return Assert b -> Assert b
+                      with
+                      | true  => fun (_ : Assert true) . I
+                      | false => fun (p : Assert false) . p
+                      end (Rational.Fast.making.irreducibility &n &d &g d' &eg ed'))
              end ed)
           = Rational.make (Bin.Signed.convert.into.integer &n) (Nat.Fast.convert.into.nat &d).
     {
@@ -3215,6 +3345,13 @@ Instance Rational_ring
       Rational.multiplication.distributivity.over.addition |}.
 
 Export (notations) Rational.Fast.
+
+(* A value is written as a decimal literal under its key, [1.5%q_fast], [(-0.25)%q_fast] or
+ * [15e-1%q_fast], in decimal digits; a closed value prints back so when it is a decimal.
+ *)
+Number Notation Rational.Fast.T Rational.Fast.convert.from.numeral
+  Rational.Fast.convert.into.numeral
+  : jw_rational_fast_scope.
 
 Instance Rational_Fast_ordered
   : Ordered Rational.Fast.compare (<)%q_fast :=
