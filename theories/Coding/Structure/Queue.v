@@ -670,6 +670,7 @@ Proof.
     let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
     leibniz &e, &e', (List.reversal.fast.specification (&a :: &r')), &s in |- *.
+    leibniz (List.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
       (List.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))

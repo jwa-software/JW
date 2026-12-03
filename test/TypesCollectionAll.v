@@ -166,6 +166,110 @@ Definition types_collection_all_delivers_list_dropping_identity
   : forall (A : Type) (l : List A), List.drop Nat0.Zero l = l
   := @List.dropping.identity.
 
+Definition types_collection_all_delivers_list_length_nat0_fast
+  : forall (A : Type), List A -> Nat0.Fast
+  := @List.length.nat0.fast.
+
+Definition types_collection_all_delivers_list_length_nat0_fast_specification
+  : forall (A : Type) (l : List A),
+      Nat0.Fast.convert.into.nat0 (List.length.nat0.fast l) = List.length l
+  := @List.length.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_nth_nat0_fast
+  : forall (A : Type), List A -> Nat0.Fast -> Option A
+  := @List.nth.nat0.fast.
+
+Definition types_collection_all_delivers_list_indexing_nat0_fast_specification
+  : forall (A : Type) (l : List A) (i : Nat0.Fast),
+      List.nth.nat0.fast l i = List.nth l (Nat0.Fast.convert.into.nat0 i)
+  := @List.indexing.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_take_nat0_fast
+  : forall (A : Type), Nat0.Fast -> List A -> List A
+  := @List.take.nat0.fast.
+
+Definition types_collection_all_delivers_list_taking_nat0_fast_specification
+  : forall (A : Type) (n : Nat0.Fast) (l : List A),
+      List.take.nat0.fast n l = List.take (Nat0.Fast.convert.into.nat0 n) l
+  := @List.taking.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_drop_nat0_fast
+  : forall (A : Type), Nat0.Fast -> List A -> List A
+  := @List.drop.nat0.fast.
+
+Definition types_collection_all_delivers_list_dropping_nat0_fast_specification
+  : forall (A : Type) (n : Nat0.Fast) (l : List A),
+      List.drop.nat0.fast n l = List.drop (Nat0.Fast.convert.into.nat0 n) l
+  := @List.dropping.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_split_at_nat0_fast
+  : forall (A : Type), Nat0.Fast -> List A -> Product.T (List A) (List A)
+  := @List.split.at'.nat0.fast.
+
+Definition types_collection_all_delivers_list_splitting_at_nat0_fast_specification
+  : forall (A : Type) (n : Nat0.Fast) (l : List A),
+      List.split.at'.nat0.fast n l = List.split.at' (Nat0.Fast.convert.into.nat0 n) l
+  := @List.splitting.at'.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_replicate_nat0_fast
+  : forall (A : Type), Nat0.Fast -> A -> List A
+  := @List.replicate.nat0.fast.
+
+Definition types_collection_all_delivers_list_replication_nat0_fast_specification
+  : forall (A : Type) (n : Nat0.Fast) (a : A),
+      List.replicate.nat0.fast n a = List.replicate (Nat0.Fast.convert.into.nat0 n) a
+  := @List.replication.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_product_nat0_fast
+  : List Nat0.Fast -> Nat0.Fast
+  := List.product.nat0.fast.
+
+Definition types_collection_all_delivers_list_product_nat0_fast_specification
+  : forall (l : List Nat0.Fast),
+      Nat0.Fast.convert.into.nat0 (List.product.nat0.fast l)
+      = List.product (List.map Nat0.Fast.convert.into.nat0 l)
+  := List.product.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_count_nat0_fast
+  : forall (A : Type), (A -> Bool) -> List A -> Nat0.Fast
+  := @List.count.nat0.fast.
+
+Definition types_collection_all_delivers_list_counting_nat0_fast_specification
+  : forall (A : Type) (p : A -> Bool) (l : List A),
+      Nat0.Fast.convert.into.nat0 (List.count.nat0.fast p l) = List.count p l
+  := @List.counting.nat0.fast.specification.
+
+Definition types_collection_all_delivers_list_range_inclusive_nat0_fast
+  : Nat0.Fast -> Nat0.Fast -> List Nat0.Fast
+  := List.range.inclusive.nat0.fast.
+
+Definition types_collection_all_delivers_list_enumeration_inclusive_nat0_fast_specification
+  : forall (start : Nat0.Fast) (stop : Nat0.Fast),
+      List.map Nat0.Fast.convert.into.nat0 (List.range.inclusive.nat0.fast start stop)
+      = List.range.inclusive (Nat0.Fast.convert.into.nat0 start) (Nat0.Fast.convert.into.nat0 stop)
+  := List.enumeration.inclusive.nat0.fast.specification.
+
+Definition types_collection_all_computes_list_length_nat0_fast
+  : List.length.nat0.fast (7%n0 :: 8%n0 :: 9%n0 :: [])%list = 3%nat0_fast_decimal
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_list_nth_nat0_fast
+  : List.nth.nat0.fast (7%n0 :: 8%n0 :: 9%n0 :: [])%list 2%nat0_fast_decimal = Some 9%n0
+    /\ List.nth.nat0.fast (7%n0 :: 8%n0 :: 9%n0 :: [])%list 3%nat0_fast_decimal = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_list_split_at_nat0_fast
+  : List.split.at'.nat0.fast 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
+    = Product.introduction (7%n0 :: 8%n0 :: [])%list (9%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_list_range_inclusive_nat0_fast
+  : List.range.inclusive.nat0.fast 3%nat0_fast_decimal 6%nat0_fast_decimal
+    = (3%nat0_fast_decimal :: 4%nat0_fast_decimal :: 5%nat0_fast_decimal
+        :: 6%nat0_fast_decimal :: [])%list
+    /\ List.range.inclusive.nat0.fast 6%nat0_fast_decimal 3%nat0_fast_decimal = []%list
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Definition types_collection_all_delivers_list_cons_injectivity
   : forall (A : Type) (a : A) (b : A) (l : List A) (m : List A),
       (a :: l)%list = (b :: m)%list -> a = b /\ l = m
@@ -451,6 +555,93 @@ Definition types_collection_all_delivers_list_sortedness_mapping
   : forall (A : Type) (B : Type) (le : B -> B -> Bool) (f : A -> B) (l : List A),
       List.Sorted le (List.map f l) <-> List.Sorted (fun (a : A) (b : A) . le (f a) (f b)) l
   := @List.sortedness.mapping.
+
+Definition types_collection_all_delivers_list_merge
+  : forall (A : Type), (A -> A -> Bool) -> List A -> List A -> List A
+  := @List.merge.
+
+Definition types_collection_all_delivers_list_merging_membership
+  : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
+      (List.merge le l1 l2 contains_member b)%container
+      <-> (l1 contains_member b)%container \/ (l2 contains_member b)%container
+  := @List.merging.membership.
+
+Definition types_collection_all_delivers_list_merging_length
+  : forall (A : Type) (le : A -> A -> Bool) (l1 : List A) (l2 : List A),
+      List.length (List.merge le l1 l2) = (List.length l1 + List.length l2)%n0
+  := @List.merging.length.
+
+Definition types_collection_all_delivers_list_merging_sortedness
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (l1 : List A) (l2 : List A),
+        List.Sorted le l1 -> List.Sorted le l2 -> List.Sorted le (List.merge le l1 l2)
+  := @List.merging.sortedness.
+
+Definition types_collection_all_delivers_list_sort_merge
+  : forall (A : Type), (A -> A -> Bool) -> List A -> List A
+  := @List.sort.merge.
+
+Definition types_collection_all_delivers_list_sort_merge_push
+  : forall (A : Type), (A -> A -> Bool) -> List A -> List (List A) -> List (List A)
+  := @List.sort.merge.push.
+
+Definition types_collection_all_delivers_list_sorting_merge_push_membership
+  : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
+      (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s)
+        contains_member b)%container
+      <-> (l contains_member b)%container
+          \/ (List.fold.right (List.merge le) List.Nil s contains_member b)%container
+  := @List.sorting.merge.push.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_push_length
+  : forall (A : Type) (le : A -> A -> Bool) (s : List (List A)) (l : List A),
+      List.length (List.fold.right (List.merge le) List.Nil (List.sort.merge.push le l s))
+      = (List.length l + List.length (List.fold.right (List.merge le) List.Nil s))%n0
+  := @List.sorting.merge.push.length.
+
+Definition types_collection_all_delivers_list_sorting_merge_push_sortedness
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (s : List (List A)) (l : List A),
+        List.Sorted le l -> List.All (List.Sorted le) s
+        -> List.All (List.Sorted le) (List.sort.merge.push le l s)
+  := @List.sorting.merge.push.sortedness.
+
+Definition types_collection_all_delivers_list_sorting_merge_sortedness
+  : forall (A : Type) (le : A -> A -> Bool),
+      (forall (a : A) (b : A), le a b = true \/ le b a = true) ->
+      (forall (a : A) (b : A) (c : A), le a b = true -> le b c = true -> le a c = true) ->
+      forall (l : List A), List.Sorted le (List.sort.merge le l)
+  := @List.sorting.merge.sortedness.
+
+Definition types_collection_all_delivers_list_sorting_merge_forward_preservation_membership
+  : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
+      (List.sort.merge le l contains_member a)%container -> (l contains_member a)%container
+  := @List.sorting.merge.forward.preservation.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_backward_preservation_membership
+  : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
+      (l contains_member a)%container -> (List.sort.merge le l contains_member a)%container
+  := @List.sorting.merge.backward.preservation.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_preservation_membership
+  : forall (A : Type) (le : A -> A -> Bool) (a : A) (l : List A),
+      (List.sort.merge le l contains_member a)%container <-> (l contains_member a)%container
+  := @List.sorting.merge.preservation.membership.
+
+Definition types_collection_all_delivers_list_sorting_merge_preservation_length
+  : forall (A : Type) (le : A -> A -> Bool) (l : List A),
+      List.length (List.sort.merge le l) = List.length l
+  := @List.sorting.merge.preservation.length.
+
+Definition types_collection_all_computes_list_sort_merge
+  : List.sort.merge Nat0.less_than_or_equal_to
+      (5%n0 :: 3%n0 :: 9%n0 :: 1%n0 :: 3%n0 :: 7%n0 :: [])%list
+    = (1%n0 :: 3%n0 :: 3%n0 :: 5%n0 :: 7%n0 :: 9%n0 :: [])%list
+  := Identity.reflexivity _.
 
 Definition types_collection_all_computes_list_fold_left
   : List.fold.left
