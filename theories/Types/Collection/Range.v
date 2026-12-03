@@ -117,11 +117,11 @@ Definition next := fun {A : Type} (step : A -> A) (s : A * Nat0.Fast * Nat.Fast)
          d))
   end.
 
-(* Each step of the walk spends at least one of the [step]s left, and [Nat0.Fast]'s [<] is
- * well founded. It ends in [Defined] so that a walk computes.
+(* The well-foundedness of the walk: each step spends at least one of the [step]s left, and
+ * [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so that a walk computes.
  *)
-(* Range.termination *)
-Theorem termination
+(* Range.wf *)
+Theorem wf
   : forall {A : Type} (step : A -> A),
       WF (fun (s' : A * Nat0.Fast * Nat.Fast) (s : A * Nat0.Fast * Nat.Fast) .
             forsome (a : A), next step s = Some (a, s')).
@@ -213,7 +213,7 @@ Defined.
 (* Range.iterator *)
 (* [forall {A : Type}, (A -> A) -> Iterator (A * Nat0.Fast * Nat.Fast) A] *)
 Definition iterator := fun {A : Type} (step : A -> A) .
-  ({| Iterator.next := next step ; Iterator.wf := termination step |}
+  ({| Iterator.next := next step ; Iterator.wf := wf step |}
     : Iterator (A * Nat0.Fast * Nat.Fast) A).
 
 Module convert. (* Range.convert *)
@@ -622,6 +622,30 @@ Qed.
 
 End membership. (* Range.membership *)
 
+(* A range starts its walk at [inferior], with all its [step]s left. *)
+Instance Range_iterable
+  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      {cmp : A -> A -> Comparison}, Iterable (Range step steps cmp) A :=
+  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (cmp : A -> A -> Comparison) .
+    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
+      ; Iterable.seed :=
+          fun (r : Range step steps cmp) . ((inferior r, steps (inferior r) (superior r)), stride r)
+      ; Iterable.iterator := iterator step |}).
+
+Module iteration. (* Range.iteration *)
+
+(* Range.iteration.specification *)
+Theorem specification
+  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      {cmp : A -> A -> Comparison} (r : Range step steps cmp),
+      List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
+Proof.
+  intros A step steps cmp r.
+  ipso (Identity.reflexivity _).
+Qed.
+
+End iteration. (* Range.iteration *)
+
 (* The values from [inferior] up to [superior], [superior] included; [step], [steps], [cmp]
  * and [stride] read as for [Range], and the walk is [Range]'s with one step more.
  *)
@@ -848,6 +872,31 @@ Qed.
 
 End membership. (* Range.Inclusive.membership *)
 
+(* An inclusive range takes one step more, so that [superior] is given too. *)
+Instance Range_Inclusive_iterable
+  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      {cmp : A -> A -> Comparison}, Iterable (Inclusive step steps cmp) A :=
+  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (cmp : A -> A -> Comparison) .
+    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
+      ; Iterable.seed :=
+          fun (r : Inclusive step steps cmp) .
+            ((inferior r, (steps (inferior r) (superior r) + 1)%nat0_fast), stride r)
+      ; Iterable.iterator := Range.iterator step |}).
+
+Module iteration. (* Range.Inclusive.iteration *)
+
+(* Range.Inclusive.iteration.specification *)
+Theorem specification
+  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
+      {cmp : A -> A -> Comparison} (r : Inclusive step steps cmp),
+      List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
+Proof.
+  intros A step steps cmp r.
+  ipso (Identity.reflexivity _).
+Qed.
+
+End iteration. (* Range.Inclusive.iteration *)
+
 End Inclusive. (* Range.Inclusive *)
 
 Abbreviation Inclusive := Inclusive.T.
@@ -868,26 +917,6 @@ Instance Range_Inclusive_container
   fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (cmp : A -> A -> Comparison) .
     ({| Container.Contains := @Range.Inclusive.Contains A step steps cmp |}).
 
-(* A range starts its walk at [inferior], with all its [step]s left. *)
-Instance Range_iterable
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {cmp : A -> A -> Comparison}, Iterable (Range step steps cmp) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (cmp : A -> A -> Comparison) .
-    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
-      ; Iterable.seed :=
-          fun (r : Range step steps cmp) .
-            ((Range.inferior r, steps (Range.inferior r) (Range.superior r)), Range.stride r)
-      ; Iterable.iterator := Range.iterator step |}).
+Existing Instance Range.Range_iterable.
 
-(* An inclusive range takes one step more, so that [superior] is given too. *)
-Instance Range_Inclusive_iterable
-  : forall {A : Type} {step : A -> A} {steps : A -> A -> Nat0.Fast}
-      {cmp : A -> A -> Comparison}, Iterable (Range.Inclusive step steps cmp) A :=
-  fun (A : Type) (step : A -> A) (steps : A -> A -> Nat0.Fast) (cmp : A -> A -> Comparison) .
-    ({| Iterable.State := A * Nat0.Fast * Nat.Fast
-      ; Iterable.seed :=
-          fun (r : Range.Inclusive step steps cmp) .
-            ((Range.Inclusive.inferior r,
-              (steps (Range.Inclusive.inferior r) (Range.Inclusive.superior r) + 1)%nat0_fast),
-             Range.Inclusive.stride r)
-      ; Iterable.iterator := Range.iterator step |}).
+Existing Instance Range.Inclusive.Range_Inclusive_iterable.
