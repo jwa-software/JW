@@ -173,6 +173,21 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | _,            _            => false
     end.
 
+Module test. (* Tree.Binary.test *)
+
+(* Whether [a] is an element of [t], each element tested by [Comparable], in
+ * the order of [Contains].
+ *)
+(* Tree.Binary.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> Binary A -> Bool] *)
+Fixpoint member {A : Type} {C : Comparable A} (a : A) (t : Binary A) : Bool :=
+  match t with
+  | Leaf       => false
+  | Node l b r => (member a l || (Comparable.equal_to a b || member a r))%bool
+  end.
+
+End test. (* Tree.Binary.test *)
+
 Module height. (* Tree.Binary.height *)
 
 (* A path from the root passes one element at each level, so no tree is
@@ -695,6 +710,36 @@ Qed.
 End any. (* Tree.Binary.quantification.any *)
 
 End quantification. (* Tree.Binary.quantification *)
+
+Module membership. (* Tree.Binary.membership *)
+
+(* Tree.Binary.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (t : Binary A),
+      Assert (test.member a t) <-> Contains a t.
+Proof.
+  intros A C a t.
+  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  {
+    intro b.
+    ipso (Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b)).
+  }
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      ex &h quodlibet.
+  - simpl test.member, Contains in |- *.
+    ipso
+      (Biconditional.transitivity (Assert.disjunction _ _)
+        (Disjunction.congruence &IHl
+          (Biconditional.transitivity (Assert.disjunction _ _)
+            (Disjunction.congruence (&head &b) &IHr)))).
+Qed.
+
+End membership. (* Tree.Binary.membership *)
 
 Module equality. (* Tree.Binary.equality *)
 
@@ -6336,6 +6381,16 @@ Fixpoint Ranked {A : Type} (h : Heap A) : Prop :=
   | Node l _ r k => k = (++ rank r) /\ rank r <= rank l /\ Ranked l /\ Ranked r
   end.
 
+Module test. (* Tree.Heap.test *)
+
+(* Whether [a] is an element of [h], read on the list of its elements. *)
+(* Tree.Heap.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> Heap A -> Bool] *)
+Definition member := fun {A : Type} {C : Comparable A} (a : A) (h : Heap A) .
+  List.test.member a (convert.into.list h).
+
+End test. (* Tree.Heap.test *)
+
 Module quantification. (* Tree.Heap.quantification *)
 
 Module all. (* Tree.Heap.quantification.all *)
@@ -6383,6 +6438,20 @@ Proof.
 Qed.
 
 End conversion. (* Tree.Heap.conversion *)
+
+Module membership. (* Tree.Heap.membership *)
+
+(* Tree.Heap.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (h : Heap A),
+      Assert (test.member a h) <-> Contains a h.
+Proof.
+  intros A C a h.
+  simpl test.member, Contains in |- *.
+  ipso (List.membership.reflection &a (convert.into.list &h)).
+Qed.
+
+End membership. (* Tree.Heap.membership *)
 
 Module construction. (* Tree.Heap.construction *)
 
