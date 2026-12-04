@@ -1526,23 +1526,23 @@ Definition types_all_delivers_tree_avl_comparable
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_menge_sorted_comparable
-  : forall (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A)
-      (a : Menge.Sorted cmp) (b : Menge.Sorted cmp),
+  : forall (A : Type) (compare : A -> A -> Comparison) (C : Comparable A)
+      (a : Menge.Sorted compare) (b : Menge.Sorted compare),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (A : Type) (cmp : A -> A -> Comparison) (C : Comparable A)
-      (a : Menge.Sorted cmp) (b : Menge.Sorted cmp) .
+  := fun (A : Type) (compare : A -> A -> Comparison) (C : Comparable A)
+      (a : Menge.Sorted compare) (b : Menge.Sorted compare) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_delivers_map_sorted_comparable
-  : forall (K : Type) (cmp : K -> K -> Comparison) (V : Type)
+  : forall (K : Type) (compare : K -> K -> Comparison) (V : Type)
       (CK : Comparable K) (CV : Comparable V)
-      (a : Map.Sorted cmp V) (b : Map.Sorted cmp V),
+      (a : Map.Sorted compare V) (b : Map.Sorted compare V),
       (Comparable.equal_to a b = true <-> a = b)
       /\ (Comparable.equal_to a b = false <-> ~ (a = b))
-  := fun (K : Type) (cmp : K -> K -> Comparison) (V : Type)
+  := fun (K : Type) (compare : K -> K -> Comparison) (V : Type)
       (CK : Comparable K) (CV : Comparable V)
-      (a : Map.Sorted cmp V) (b : Map.Sorted cmp V) .
+      (a : Map.Sorted compare V) (b : Map.Sorted compare V) .
       conjoin (Comparable.reflection a b), (Comparable.equality.refutation a b).
 
 Definition types_all_computes_map_sorted_equal
