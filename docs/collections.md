@@ -20,6 +20,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 | `Menge.Predicate A` | A set of elements of type `A` given by the proposition its members satisfy, which may be infinite | `fun (n : Nat0) . n = 0` |
 | `Map.Sorted compare V` | A map from keys to values of type `V`, the keys in the order `compare` decides, held in an AVL tree of pairs with the proof of its rules | `Map.Sorted.insert 1 true (Map.Sorted.empty Nat0.compare)` |
 | `Bag.Sorted compare` | A bag, or multiset: each element some number of times, held as a `Map.Sorted compare Nat0.Fast` of counts | `Bag.Sorted.convert.from.list Nat0.compare (1 :: 2 :: 1 :: [])` |
+| `Graph.Directed compare` | A directed graph: vertices in the order `compare` decides and edges between them, held as a `Map.Sorted compare (Menge.Sorted compare)` from each vertex to its successors | `Graph.Directed.insert.edge 1 2 (Graph.Directed.empty Nat0.compare)` |
 | `Interval compare` | The values between two ends, each closed, open or unbounded, in the order `compare` decides | `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) (Interval.Bound.Open 5)` |
 | `Range step steps compare` | The values from one end up to the other, the upper end left out, one in every `stride` steps of `step` | `Range.introduction step steps Nat0.Fast.compare 2 8 3` |
 | `Range.Inclusive step steps compare` | The same with the upper end included | `Range.Inclusive.introduction step steps Nat0.Fast.compare 2 8 3` |
@@ -243,6 +244,21 @@ A bag, or multiset, holds each element some number of times, as a set holds it o
 
 ---
 
+## Graph.Directed
+
+A directed graph has vertices and edges between them, each edge from one vertex to another: an edge from `u` to `v` is not one from `v` to `u`. `Graph.Directed compare` holds it as a `Map.Sorted compare (Menge.Sorted compare)` from each vertex to the set of its successors, the vertices in the order `compare` decides; graph theory calls this way of storing a graph an adjacency list, though no `List` holds it. Below, `g` is the graph that `Graph.Directed.convert.from.list Nat0.compare ((1, 2) :: (2, 3) :: (1, 3) :: [])` builds.
+
+- **The operations.** `Graph.Directed.empty compare` has no vertex. `insert.vertex v g` adds a vertex, `insert.edge u v g` an edge with both its ends as vertices, `remove.edge u v g` one edge, and `remove.vertex v g` a vertex with every edge at it. `Graph.Directed.vertices g` is `1 :: 2 :: 3 :: []`, `Graph.Directed.edges g` is `(1, 2) :: (1, 3) :: (2, 3) :: []`, and `Graph.Directed.successors 1 g` is the set of `2` and `3`.
+- **Two counts.** `Graph.Directed.count.vertices g` is `3`, what graph theory calls the order of the graph, and `Graph.Directed.count.edges g` is `3`, what it calls its size; `Graph.Directed.counting.vertices.specification` ties the first to `List.length (vertices g)`, and `Graph.Directed.counting.vertices.emptiness` states that it is `0` exactly when no vertex is in the graph.
+- **A vertex is a member, an edge a test of its own.** `Graph.Directed.Contains v g` states that `v` is a vertex, decided by `test.member` (`Graph.Directed.membership.reflection`); `Graph.Directed.Edge u v g` that `g` has the edge from `u` to `v`, decided by `test.edge` (`Graph.Directed.adjacency.reflection`): `test.edge 1 2 g` is `true` and `test.edge 2 1 g` is `false`.
+- **Every operation is stated by its vertices and its edges.** For each operation, a `membership` law gives its vertices and an `adjacency` law its edges: `Graph.Directed.insertion.edge.adjacency` states `test.edge x y (insert.edge u v g) = true <-> (x = u /\ y = v) \/ test.edge x y g = true`, and `Graph.Directed.removal.vertex.adjacency` that no edge at `v` is left. `Graph.Directed.vertices.membership`, `Graph.Directed.edges.adjacency` and `Graph.Directed.conversion.list.adjacency` read the two lists and the building from a list.
+- **The operations keep every successor a vertex.** `Graph.Directed.Valid g` states it; the map inside could be written by hand without it, so the type does not hold it and a law that needs it takes it as a premise. `empty`, each operation and `convert.from.list` keep it (`Graph.Directed.emptiness.validity`, `Graph.Directed.insertion.edge.validity`, `Graph.Directed.conversion.list.validity` and the rest).
+- **Two graphs are equivalent when their vertices and edges are.** `Graph.Directed.Equivalent g1 g2`, an `Equivalence` (`Graph_Directed_Equivalent_equivalence`), holds whatever the shapes of the trees, decided by `Graph.Directed.test.equivalent` (`Graph.Directed.equivalence.reflection`): the graph built from the same three edges in another order is equivalent to `g`.
+- **A graph finds the instances of a graph.** Instance search does not unfold `Graph.Directed compare` into the map it is: `Sized.cardinality` of a graph is `count.vertices`, so `Sized.test.empty` asks whether it has no vertex, and its `Container.Contains` is `Graph.Directed.Contains`.
+- **An adjacency matrix is a conversion.** A graph is one type, the map above; a matrix is not a second graph type but a value a graph would be converted into.
+
+---
+
 ## Interval
 
 `Interval compare` holds the values between an `inferior` and a `superior` end, in the order `compare` decides. Each end is an `Interval.Bound A`: `Interval.Bound.Closed a` holds `a`, `Interval.Bound.Open a` stops short of `a`, and `Interval.Bound.Unbounded` has no value. Below, `i` is `Interval.introduction Nat0.compare (Interval.Bound.Closed 2) (Interval.Bound.Open 5)`, the values from `2` up to `5`, `5` left out.
@@ -305,6 +321,7 @@ Every collection type states its membership as a proposition `<Type>.Contains a 
 | `Menge.Predicate A` | none | `Menge.Predicate.Contains` |
 | `Map.Sorted compare V` | `Map.Sorted.size`, the number of keys | `Map.Sorted.Contains`, by key |
 | `Bag.Sorted compare` | `Bag.Sorted.size`, each element as often as it occurs | `Bag.Sorted.Contains` |
+| `Graph.Directed compare` | `Graph.Directed.count.vertices`, the number of vertices | `Graph.Directed.Contains`, by vertex |
 | `Queue A` | `List.length` of `Queue.convert.into.list` | `Queue.Contains` |
 | `Queue.DE A` | `List.length` of `Queue.DE.convert.into.list` | `Queue.DE.Contains` |
 | `Ascii.String` | `Ascii.String.length` | `Ascii.String.Contains` |
