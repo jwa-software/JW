@@ -638,6 +638,16 @@ Proof.
     quod idem est.
 Qed.
 
+(* Nat0.positive.order.positivity *)
+Theorem positivity : forall (n : Nat), 0 < (+ n).
+Proof.
+  intro n.
+  simpl LessThan in |- *.
+  exists &n.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
 End order. (* Nat0.positive.order *)
 
 End positive. (* Nat0.positive *)
@@ -1114,6 +1124,21 @@ Proof.
       ex e quodlibet.
 Qed.
 
+(* Nat0.multiplication.interchange *)
+Theorem interchange
+  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), (a * b) * (c * d) = (a * c) * (b * d).
+Proof.
+  intros a b c d.
+  leibniz
+    (multiplication.associativity &a &b (&c * &d)),
+    <- (multiplication.associativity &b &c &d),
+    (multiplication.commutativity &b &c),
+    (multiplication.associativity &c &b &d),
+    <- (multiplication.associativity &a &c (&b * &d))
+    in |- *.
+  quod idem est.
+Qed.
+
 Module left. (* Nat0.multiplication.left *)
 
 (* Nat0.multiplication.left.identity *)
@@ -1121,6 +1146,51 @@ Lemma identity : forall (n : Nat0), (+ Nat.One) * n = n.
 Proof.
   intros n.
   match n with | | n' end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
+Qed.
+
+(* Nat0.multiplication.left.commutativity *)
+Theorem commutativity : forall (a : Nat0) (b : Nat0) (c : Nat0), a * (b * c) = b * (a * c).
+Proof.
+  intros a b c.
+  leibniz
+    <- (multiplication.associativity &a &b &c),
+    (multiplication.commutativity &a &b),
+    (multiplication.associativity &b &a &c)
+    in |- *.
+  quod idem est.
+Qed.
+
+(* A positive factor is [+ c], and [c * p = c * q] in [Nat] gives [p = q]. *)
+(* Nat0.multiplication.left.cancellation *)
+Theorem cancellation
+  : forall (k : Nat0) (m : Nat0) (n : Nat0), 0 < k -> k * m = k * n -> m = n.
+Proof.
+  intros k m n h e.
+  match &k with | | c end.
+  - match &h with | d f end.
+    simpl in &f.
+    ex &f quodlibet.
+  - match &m with | | p end; match &n with | | q end.
+    + quod idem est.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      ex &e quodlibet.
+    + simpl in &e.
+      let proof g := positive.injectivity &e.
+      leibniz (Nat.multiplication.left.cancellation &g) in |- *.
+      quod idem est.
+Qed.
+
+(* Nat0.multiplication.left.doubling *)
+Theorem doubling : forall (n : Nat0), (+ Nat.Successor Nat.One) * n = n + n.
+Proof.
+  intro n.
+  match &n with | | q end.
   - simpl in |- *.
     quod idem est.
   - simpl in |- *.
@@ -1200,6 +1270,41 @@ Proof.
     quod idem est.
 Qed.
 
+(* A zero factor or a zero [n] leaves nothing below [k * n]; for positive
+ * [m] and [n] the order of [c * p] and [c * q] in [Nat] is that of [p] and [q].
+ *)
+(* Nat0.multiplication.left.order.strict.cancellation *)
+Theorem cancellation : forall (k : Nat0) (m : Nat0) (n : Nat0), k * m < k * n -> m < n.
+Proof.
+  intros k m n l.
+  match &k with | | c end.
+  - match &l with | d e end.
+    simpl in &e.
+    ex &e quodlibet.
+  - match &m with | | p end; match &n with | | q end.
+    + match &l with | d e end.
+      simpl in &e.
+      ex &e quodlibet.
+    + ipso (positive.order.positivity &q).
+    + match &l with | d e end.
+      simpl in &e.
+      ex &e quodlibet.
+    + simpl mul in &l.
+      let proof u := modus aequans (positive.order.embedding (&c * &p)%n (&c * &q)%n), &l.
+      lemma below : (&p < &q)%n.
+      {
+        match (Nat.order.strict.trichotomy &p &q) with | less | rest end.
+        - ipso &less.
+        - match &rest with | same | greater end.
+          + leibniz &same in &u.
+            ex (Nat.order.strict.irreflexivity _ &u) quodlibet.
+          + let proof up := Nat.multiplication.left.order.monotonicity &c &q &p &greater.
+            ex (Nat.order.strict.irreflexivity _ (Nat.order.strict.transitivity &u &up))
+              quodlibet.
+      }
+      ipso (modus aequans (positive.order.embedding &p &q), &below).
+Qed.
+
 End strict. (* Nat0.multiplication.left.order.strict *)
 
 (* Nat0.multiplication.left.order.monotonicity *)
@@ -1217,6 +1322,17 @@ Proof.
       leibniz &zm, &zn in |- *.
       ipso (disjoin (refl 0), _).
     + ipso (disjoin _, (multiplication.left.order.strict.monotonicity &c &m &n &smaller)).
+Qed.
+
+(* Nat0.multiplication.left.order.cancellation *)
+Theorem cancellation
+  : forall (k : Nat0) (m : Nat0) (n : Nat0), 0 < k -> k * m <= k * n -> m <= n.
+Proof.
+  intros k m n h l.
+  simpl ( _ <= _ ) in &l |- *.
+  match &l with | same | less end.
+  - ipso (disjoin (multiplication.left.cancellation &k &m &n &h &same), _).
+  - ipso (disjoin _, (multiplication.left.order.strict.cancellation &k &m &n &less)).
 Qed.
 
 End order. (* Nat0.multiplication.left.order *)
@@ -1820,6 +1936,50 @@ Proof.
   - ipso (comparison.equality.specification
             m n).
 Qed.
+
+Module right. (* Nat0.comparison.right *)
+
+(* A positive factor on the right of both sides leaves a comparison as it is:
+ * [<] by [multiplication.left.order.strict.monotonicity], [=] by rewriting,
+ * [>] by the first read backwards.
+ *)
+(* Nat0.comparison.right.scaling *)
+Theorem scaling
+  : forall (a : Nat0) (b : Nat0) (c : Nat), compare (a * (+ c)) (b * (+ c)) = compare a b.
+Proof.
+  intros a b c.
+  lemma scaled : forall (x : Nat0) (y : Nat0), x < y -> x * (+ &c) < y * (+ &c).
+  {
+    intros x y h.
+    let proof g := multiplication.left.order.strict.monotonicity &c &x &y &h.
+    leibniz
+      (multiplication.commutativity (+ &c) &x), (multiplication.commutativity (+ &c) &y)
+      in &g.
+    ipso &g.
+  }
+  match (compare &a &b) with | | | end |- k.
+  - match (comparison.specification &a &b) with | strict _ end.
+    match (comparison.specification (&a * (+ &c)) (&b * (+ &c))) with | strict' _ end.
+    ipso (modus aequans &strict', (&scaled &a &b (modus aequans &strict, &k))).
+  - match (comparison.specification &a &b) with | _ equality end.
+    leibniz (modus aequans &equality, &k) in |- *.
+    match (comparison.specification (&b * (+ &c)) (&b * (+ &c))) with | _ same end.
+    ipso (modus aequans &same, (refl (&b * (+ &c)))).
+  - lemma reversed : compare &b &a = Comparison.Less.
+    {
+      leibniz (comparison.antisymmetry &b &a), &k in |- *.
+      simpl in |- *.
+      quod idem est.
+    }
+    match (comparison.specification &b &a) with | strict _ end.
+    match (comparison.specification (&b * (+ &c)) (&a * (+ &c))) with | strict' _ end.
+    let proof below := modus aequans &strict', (&scaled &b &a (modus aequans &strict, &reversed)).
+    leibniz (comparison.antisymmetry (&a * (+ &c)) (&b * (+ &c))), &below in |- *.
+    simpl in |- *.
+    quod idem est.
+Qed.
+
+End right. (* Nat0.comparison.right *)
 
 End comparison. (* Nat0.comparison *)
 
@@ -7066,6 +7226,59 @@ Notation "m /. n" := (divide m n) (only parsing)
 Notation "m %. n" := (modulo m n) (only parsing)
   : jw_nat0_fast_scope.
 
+Module root. (* Nat0.Fast.root *)
+
+Module square. (* Nat0.Fast.root.square *)
+
+(* From the root [q] and the remainder [rho] of [c], those of [4 * c + b]:
+ * twice [q], plus one when [4 * q + 1] fits in [4 * rho + b].
+ *)
+(* Nat0.Fast.root.square.step *)
+(* [Product Fast Fast -> Fast -> Product Fast Fast] *)
+Definition step := fun (x : Product Fast Fast) (b : Fast) .
+  match x with
+  | (q, rho) =>
+      let remainder := (+ 100%nat_fast) * rho + b in
+      let trial := (+ 100%nat_fast) * q + (+ Nat.Fast.Unity) in
+      match less_than remainder trial with
+      | true  => ((+ 10%nat_fast) * q, remainder)
+      | false => ((+ 10%nat_fast) * q + (+ Nat.Fast.Unity), sub.saturating remainder trial)
+      end
+  end.
+
+Module nat. (* Nat0.Fast.root.square.nat *)
+
+(* The integer square root [q] of [n] and the remainder [n - q * q], two bits
+ * of [n] at a time from its leading ones.
+ *)
+(* Nat0.Fast.root.square.nat.fast *)
+(* [Nat.Fast -> Product Fast Fast] *)
+Fixpoint fast (n : Nat.Fast) : Product Fast Fast :=
+  match n with
+  | Nat.Fast.Unity                 => (+ Nat.Fast.Unity, 0)
+  | (Nat.Fast.Unity :: 0)%nat_fast => (+ Nat.Fast.Unity, + Nat.Fast.Unity)
+  | (Nat.Fast.Unity :: 1)%nat_fast => (+ Nat.Fast.Unity, + 10%nat_fast)
+  | (c :: 0 :: 0)%nat_fast         => root.square.step (fast c) 0
+  | (c :: 0 :: 1)%nat_fast         => root.square.step (fast c) (+ Nat.Fast.Unity)
+  | (c :: 1 :: 0)%nat_fast         => root.square.step (fast c) (+ 10%nat_fast)
+  | (c :: 1 :: 1)%nat_fast         => root.square.step (fast c) (+ 11%nat_fast)
+  end.
+
+End nat. (* Nat0.Fast.root.square.nat *)
+
+End square. (* Nat0.Fast.root.square *)
+
+(* The integer square root [q] of [n] and the remainder [n - q * q]. *)
+(* Nat0.Fast.root.square *)
+(* [Fast -> Product Fast Fast] *)
+Definition square := fun (n : Fast) .
+  match n with
+  | 0   => (0, 0)
+  | + p => root.square.nat.fast p
+  end.
+
+End root. (* Nat0.Fast.root *)
+
 Local Close Scope jw_product_scope.
 
 (* [d] divides [n] when some multiple of [d] is [n]. *)
@@ -10097,6 +10310,464 @@ Instance Nat0_Fast_ordered
   {| Ordered.transitivity  := @order.strict.transitivity
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry  := comparison.antisymmetry |}.
+
+Local Open Scope jw_product_scope.
+
+Module radication. (* Nat0.Fast.radication *)
+
+Module square. (* Nat0.Fast.radication.square *)
+
+(* From a root [q] of [n] with remainder [rho], [root.square.step] gives a
+ * root of [4 * n + b] with its remainder, for a digit [b] below 4. The
+ * statement names [root.square.step], which has no counterpart in [Nat0], so
+ * each law of [Nat0] it needs is stated for [Fast] in a lemma of its own.
+ *)
+(* Nat0.Fast.radication.square.step *)
+Lemma step
+  : forall (q : Fast) (rho : Fast) (n : Fast) (b : Fast) (q' : Fast) (rho' : Fast),
+      q * q + rho = n
+      -> rho <= q + q
+      -> b <= (+ 11%nat_fast)
+      -> root.square.step (q, rho) b = (q', rho')
+      -> q' * q' + rho' = (+ 100%nat_fast) * n + b /\ rho' <= q' + q'.
+Proof.
+  intros q rho n b q' rho' hn hr hb e.
+  lemma product
+    : forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), (w * x) * (y * z) = (w * y) * (x * z).
+  {
+    intros w x y z.
+    mutatis mutandis in |- *.
+    ipso (Nat0.multiplication.interchange
+            (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
+            (convert.into.nat0 &z)).
+  }
+  lemma sum
+    : forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), (w + x) + (y + z) = (w + y) + (x + z).
+  {
+    intros w x y z.
+    mutatis mutandis in |- *.
+    ipso (Nat0.addition.interchange
+            (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
+            (convert.into.nat0 &z)).
+  }
+  lemma succession : forall (x : Fast) (y : Fast), x < y -> x + (+ Nat.Fast.Unity) <= y.
+  {
+    intros x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.order.succession (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma cancellation : forall (k : Fast) (x : Fast) (y : Fast), k + x <= k + y -> x <= y.
+  {
+    intros k x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.addition.order.cancellation
+            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma saturation : forall (x : Fast) (y : Fast), y <= x -> y + sub.saturating x y = x.
+  {
+    intros x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.subtraction.saturating.specification &h).
+  }
+  lemma scaling : forall (k : Fast) (x : Fast) (y : Fast), x <= y -> k * x <= k * y.
+  {
+    intros k x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.multiplication.left.order.monotonicity
+            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma accumulation
+    : forall (w : Fast) (x : Fast) (y : Fast) (z : Fast), w <= y -> x <= z -> w + x <= y + z.
+  {
+    intros w x y z h k.
+    mutatis mutandis in &h, &k |- *.
+    ipso (Nat0.addition.order.accumulation
+            (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
+            (convert.into.nat0 &z) &h &k).
+  }
+  lemma unfolded
+    : root.square.step (&q, &rho) &b
+      = match
+          less_than ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
+        with
+        | true  => ((+ 10%nat_fast) * &q, (+ 100%nat_fast) * &rho + &b)
+        | false =>
+            ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity),
+              sub.saturating
+                ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
+        end.
+  {
+    ipso (refl _).
+  }
+  leibniz &unfolded in &e.
+  lemma square : ((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q) = (+ 100%nat_fast) * (&q * &q).
+  {
+    leibniz (&product (+ 10%nat_fast) &q (+ 10%nat_fast) &q) in |- *.
+    ipso (refl _).
+  }
+  lemma total
+    : (+ 100%nat_fast) * (&q * &q) + ((+ 100%nat_fast) * &rho + &b) = (+ 100%nat_fast) * &n + &b.
+  {
+    match (multiplication.distributivity.over.addition (+ 100%nat_fast) (&q * &q) &rho)
+      with | spread _ end.
+    leibniz
+      <- (addition.associativity ((+ 100%nat_fast) * (&q * &q)) ((+ 100%nat_fast) * &rho) &b),
+      <- &spread, &hn
+      in |- *.
+    quod idem est.
+  }
+  lemma four : (+ 100%nat_fast) * &q = (+ 10%nat_fast) * &q + (+ 10%nat_fast) * &q.
+  {
+    match (multiplication.distributivity.over.addition &q (+ 10%nat_fast) (+ 10%nat_fast))
+      with | _ spread end.
+    ipso &spread.
+  }
+  match (less_than ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
+    with | | end |- c.
+  - let proof e
+      : ((+ 10%nat_fast) * &q, (+ 100%nat_fast) * &rho + &b) = (&q', &rho')
+      := &e.
+    match (Product.introduction.injectivity &e) with | qe re end.
+    leibniz <- &qe, <- &re in |- *.
+    divide et impera.
+    + leibniz &square in |- *.
+      ipso &total.
+    + let proof below
+        := modus aequans (Ordered.order.strict.reflection (compare := compare) _ _), &c.
+      let proof up := &succession _ _ &below.
+      leibniz
+        (addition.commutativity ((+ 100%nat_fast) * &rho + &b) (+ Nat.Fast.Unity)),
+        (addition.commutativity ((+ 100%nat_fast) * &q) (+ Nat.Fast.Unity))
+        in &up.
+      let proof cut := &cancellation _ _ _ &up.
+      leibniz &four in &cut.
+      ipso &cut.
+  - let proof e
+      : ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity),
+          sub.saturating
+            ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))
+        = (&q', &rho')
+      := &e.
+    match (Product.introduction.injectivity &e) with | qe re end.
+    leibniz <- &qe, <- &re in |- *.
+    let proof fits
+      := modus aequans (Ordered.order.strict.refutation (compare := compare) _ _), &c.
+    let proof rest := &saturation _ _ &fits.
+    lemma squared
+      : ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity)) * ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))
+        = (+ 100%nat_fast) * (&q * &q) + ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)).
+    {
+      match
+        (multiplication.distributivity.over.addition
+          ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity)) ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity))
+        with | _ outer end.
+      match
+        (multiplication.distributivity.over.addition
+          ((+ 10%nat_fast) * &q) ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity))
+        with | inner _ end.
+      match (multiplication.identity ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))) with | one _ end.
+      match (multiplication.identity ((+ 10%nat_fast) * &q)) with | _ unit end.
+      leibniz
+        &outer, &inner, &one, &unit,
+        (addition.associativity
+          (((+ 10%nat_fast) * &q) * ((+ 10%nat_fast) * &q)) ((+ 10%nat_fast) * &q)
+          ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))),
+        <- (addition.associativity
+          ((+ 10%nat_fast) * &q) ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity)),
+        &square, <- &four
+        in |- *.
+      quod idem est.
+    }
+    divide et impera.
+    + leibniz
+        &squared,
+        (addition.associativity
+          ((+ 100%nat_fast) * (&q * &q)) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
+          (sub.saturating
+            ((+ 100%nat_fast) * &rho + &b) ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity)))),
+        &rest
+        in |- *.
+      ipso &total.
+    + lemma bound
+        : (+ 100%nat_fast) * &rho + &b
+          <= ((+ 100%nat_fast) * &q + (+ Nat.Fast.Unity))
+            + (((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))
+              + ((+ 10%nat_fast) * &q + (+ Nat.Fast.Unity))).
+      {
+        match (multiplication.distributivity.over.addition (+ 100%nat_fast) &q &q)
+          with | spread _ end.
+        leibniz
+          (&sum
+            ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity) ((+ 10%nat_fast) * &q) (+ Nat.Fast.Unity)),
+          <- &four,
+          (&sum
+            ((+ 100%nat_fast) * &q) (+ Nat.Fast.Unity)
+            ((+ 100%nat_fast) * &q) ((+ Nat.Fast.Unity) + (+ Nat.Fast.Unity))),
+          <- &spread
+          in |- *.
+        let proof wide := &scaling (+ 100%nat_fast) _ _ &hr.
+        ipso (&accumulation _ _ _ _ &wide &hb).
+      }
+      leibniz <- &rest in &bound.
+      ipso (&cancellation _ _ _ &bound).
+Qed.
+
+Module nat. (* Nat0.Fast.radication.square.nat *)
+
+Module fast. (* Nat0.Fast.radication.square.nat.fast *)
+
+(* [root.square.nat.fast n] is [q] with [q * q + rho = n] and [rho <= 2 * q],
+ * so that [q * q <= n < (q + 1) * (q + 1)].
+ *)
+(* Nat0.Fast.radication.square.nat.fast.specification *)
+Theorem specification
+  : forall (n : Nat.Fast) (q : Fast) (rho : Fast),
+      root.square.nat.fast n = (q, rho) -> q * q + rho = (+ n) /\ rho <= q + q.
+Proof.
+  lemma bottom : forall (x : Fast), 0 <= x.
+  {
+    intro x.
+    mutatis mutandis in |- *.
+    ipso (Nat0.order.bottom (convert.into.nat0 &x)).
+  }
+  lemma lift
+    : forall (c : Nat.Fast) (b : Fast) (q : Fast) (rho : Fast),
+        (forall (q0 : Fast) (rho0 : Fast),
+          root.square.nat.fast c = (q0, rho0) -> q0 * q0 + rho0 = (+ c) /\ rho0 <= q0 + q0)
+        -> b <= (+ 11%nat_fast)
+        -> root.square.step (root.square.nat.fast c) b = (q, rho)
+        -> q * q + rho = (+ 100%nat_fast) * (+ c) + b /\ rho <= q + q.
+  {
+    intros c b q rho spec hb e.
+    match (root.square.nat.fast &c) with | q0 rho0 end |- r.
+    match (&spec &q0 &rho0 (refl _)) with | hn hr end.
+    ipso (radication.square.step &q0 &rho0 (+ &c) &b &q &rho &hn &hr &hb &e).
+  }
+  lemma triple
+    : forall (c : Nat.Fast),
+        (forall (q : Fast) (rho : Fast),
+          root.square.nat.fast c = (q, rho) -> q * q + rho = (+ c) /\ rho <= q + q)
+        /\ (forall (q : Fast) (rho : Fast),
+              root.square.nat.fast (c :: 0)%nat_fast = (q, rho)
+              -> q * q + rho = (+ (c :: 0)%nat_fast) /\ rho <= q + q)
+        /\ (forall (q : Fast) (rho : Fast),
+              root.square.nat.fast (c :: 1)%nat_fast = (q, rho)
+              -> q * q + rho = (+ (c :: 1)%nat_fast) /\ rho <= q + q).
+  {
+    intro c.
+    match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
+    - divide et impera.
+      + intros q rho e.
+        let proof e : (+ Nat.Fast.Unity, 0) = (&q, &rho) := &e.
+        match (Product.introduction.injectivity &e) with | qe re end.
+        leibniz <- &qe, <- &re in |- *.
+        ipso (conjoin (refl _), (&bottom _)).
+      + divide et impera.
+        * intros q rho e.
+          let proof e : (+ Nat.Fast.Unity, + Nat.Fast.Unity) = (&q, &rho) := &e.
+          match (Product.introduction.injectivity &e) with | qe re end.
+          leibniz <- &qe, <- &re in |- *.
+          lemma less : (+ Nat.Fast.Unity) < (+ Nat.Fast.Unity) + (+ Nat.Fast.Unity).
+          {
+            simpl LessThan in |- *.
+            exists Nat.Fast.Unity.
+            ipso (refl _).
+          }
+          ipso (conjoin (refl _), (Closure.Reflexive.inclusion _ _ &less)).
+        * intros q rho e.
+          let proof e : (+ Nat.Fast.Unity, + 10%nat_fast) = (&q, &rho) := &e.
+          match (Product.introduction.injectivity &e) with | qe re end.
+          leibniz <- &qe, <- &re in |- *.
+          ipso (conjoin (refl _), (Closure.Reflexive.reflexivity _)).
+    - match &IH with | s rest end.
+      match &rest with | s0 _ end.
+      divide et impera.
+      + ipso &s0.
+      + divide et impera.
+        * intros q rho e.
+          let proof e : root.square.step (root.square.nat.fast &c') 0 = (&q, &rho) := &e.
+          match (&lift &c' 0 &q &rho &s (&bottom _) &e) with | x y end.
+          ipso (conjoin &x, &y).
+        * intros q rho e.
+          let proof e
+            : root.square.step (root.square.nat.fast &c') (+ Nat.Fast.Unity) = (&q, &rho)
+            := &e.
+          lemma digit : (+ Nat.Fast.Unity) <= (+ 11%nat_fast).
+          {
+            lemma less : (+ Nat.Fast.Unity) < (+ 11%nat_fast).
+            {
+              simpl LessThan in |- *.
+              exists 10%nat_fast.
+              ipso (refl _).
+            }
+            ipso (Closure.Reflexive.inclusion _ _ &less).
+          }
+          match (&lift &c' (+ Nat.Fast.Unity) &q &rho &s &digit &e) with | x y end.
+          ipso (conjoin &x, &y).
+    - match &IH with | s rest end.
+      match &rest with | _ s1 end.
+      divide et impera.
+      + ipso &s1.
+      + divide et impera.
+        * intros q rho e.
+          let proof e
+            : root.square.step (root.square.nat.fast &c') (+ 10%nat_fast) = (&q, &rho)
+            := &e.
+          lemma digit : (+ 10%nat_fast) <= (+ 11%nat_fast).
+          {
+            lemma less : (+ 10%nat_fast) < (+ 11%nat_fast).
+            {
+              simpl LessThan in |- *.
+              exists Nat.Fast.Unity.
+              ipso (refl _).
+            }
+            ipso (Closure.Reflexive.inclusion _ _ &less).
+          }
+          match (&lift &c' (+ 10%nat_fast) &q &rho &s &digit &e) with | x y end.
+          ipso (conjoin &x, &y).
+        * intros q rho e.
+          let proof e
+            : root.square.step (root.square.nat.fast &c') (+ 11%nat_fast) = (&q, &rho)
+            := &e.
+          match (&lift &c' (+ 11%nat_fast) &q &rho &s (Closure.Reflexive.reflexivity _) &e)
+            with | x y end.
+          ipso (conjoin &x, &y).
+  }
+  intros n q rho e.
+  match (&triple &n) with | s _ end.
+  ipso (&s &q &rho &e).
+Qed.
+
+End fast. (* Nat0.Fast.radication.square.nat.fast *)
+
+End nat. (* Nat0.Fast.radication.square.nat *)
+
+(* [u * u <= n] holds exactly up to the root [q] of [n]: [q * q + rho = n]
+ * with [rho <= 2 * q] puts [n] below [(q + 1) * (q + 1)].
+ *)
+(* Nat0.Fast.radication.square.characterization *)
+Theorem characterization
+  : forall (n : Fast) (q : Fast) (rho : Fast) (u : Fast),
+      root.square n = (q, rho) -> (u * u <= n <-> u <= q).
+Proof.
+  intros n q rho u e.
+  lemma bottom : forall (x : Fast), 0 <= x.
+  {
+    intro x.
+    mutatis mutandis in |- *.
+    ipso (Nat0.order.bottom (convert.into.nat0 &x)).
+  }
+  lemma succession : forall (x : Fast) (y : Fast), x < y -> x + (+ Nat.Fast.Unity) <= y.
+  {
+    intros x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.order.succession (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma scaling : forall (k : Fast) (x : Fast) (y : Fast), x <= y -> k * x <= k * y.
+  {
+    intros k x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.multiplication.left.order.monotonicity
+            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma monotone : forall (k : Fast) (x : Fast) (y : Fast), x <= y -> k + x <= k + y.
+  {
+    intros k x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.addition.order.monotonicity
+            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma strict : forall (k : Fast) (x : Fast) (y : Fast), x < y -> k + x < k + y.
+  {
+    intros k x y h.
+    mutatis mutandis in &h |- *.
+    ipso (Nat0.addition.order.strict.monotonicity
+            (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  }
+  lemma extensive : forall (x : Fast) (y : Fast), y <= x + y.
+  {
+    intros x y.
+    mutatis mutandis in |- *.
+    ipso (Nat0.addition.right.order.extensivity (convert.into.nat0 &x) (convert.into.nat0 &y)).
+  }
+  lemma irreflexive : forall (x : Fast), ~ (x < x).
+  {
+    intro x.
+    mutatis mutandis in |- *.
+    ipso (Nat0.order.strict.irreflexivity (convert.into.nat0 &x)).
+  }
+  lemma specified : &q * &q + &rho = &n /\ &rho <= &q + &q.
+  {
+    match &n with | | p end.
+    - let proof e : (0, 0) = (&q, &rho) := &e.
+      match (Product.introduction.injectivity &e) with | qe re end.
+      leibniz <- &qe, <- &re in |- *.
+      ipso (conjoin (refl _), (&bottom _)).
+    - ipso (radication.square.nat.fast.specification &p &q &rho &e).
+  }
+  match &specified with | h hr end.
+  divide et impera.
+  - intro le.
+    match (Ordered.order.strict.trichotomy &u &q) with | below | rest end.
+    + ipso (Closure.Reflexive.inclusion _ _ &below).
+    + match &rest with | same | above end.
+      * leibniz &same in |- *.
+        ipso (Closure.Reflexive.reflexivity &q).
+      * lemma beyond : &n < &u * &u.
+        {
+          let proof next := &succession _ _ &above.
+          let proof a := &scaling (&q + (+ Nat.Fast.Unity)) _ _ &next.
+          let proof b := &scaling &u _ _ &next.
+          leibniz (multiplication.commutativity &u (&q + (+ Nat.Fast.Unity))) in &b.
+          let proof product := Closure.Reflexive.transitivity _ _ _ &a &b.
+          lemma expansion
+            : (&q + (+ Nat.Fast.Unity)) * (&q + (+ Nat.Fast.Unity))
+              = &q * &q + ((&q + &q) + (+ Nat.Fast.Unity)).
+          {
+            match
+              (multiplication.distributivity.over.addition
+                (&q + (+ Nat.Fast.Unity)) &q (+ Nat.Fast.Unity))
+              with | left _ end.
+            match (multiplication.distributivity.over.addition &q &q (+ Nat.Fast.Unity))
+              with | _ right end.
+            match (multiplication.identity &q) with | one _ end.
+            match (multiplication.identity (&q + (+ Nat.Fast.Unity))) with | _ unit end.
+            leibniz
+              &left, &right, &one, &unit,
+              (addition.associativity (&q * &q) &q (&q + (+ Nat.Fast.Unity))),
+              <- (addition.associativity &q &q (+ Nat.Fast.Unity))
+              in |- *.
+            quod idem est.
+          }
+          leibniz &expansion in &product.
+          let proof wide := &monotone (&q * &q) _ _ &hr.
+          leibniz &h in &wide.
+          lemma gap : (&q + &q) < (&q + &q) + (+ Nat.Fast.Unity).
+          {
+            simpl LessThan in |- *.
+            exists Nat.Fast.Unity.
+            ipso (refl _).
+          }
+          let proof wider := &strict (&q * &q) _ _ &gap.
+          ipso
+            (Closure.Reflexive.right.absorption
+              (Closure.Reflexive.left.absorption &wide &wider) &product).
+        }
+        ex (&irreflexive _ (Closure.Reflexive.right.absorption &beyond &le)) quodlibet.
+  - intro le.
+    let proof a := &scaling &u _ _ &le.
+    let proof b := &scaling &q _ _ &le.
+    leibniz (multiplication.commutativity &q &u) in &b.
+    let proof c := &extensive &rho (&q * &q).
+    leibniz (addition.commutativity &rho (&q * &q)), &h in &c.
+    ipso (Closure.Reflexive.transitivity _ _ _ (Closure.Reflexive.transitivity _ _ _ &a &b) &c).
+Qed.
+
+End square. (* Nat0.Fast.radication.square *)
+
+End radication. (* Nat0.Fast.radication *)
+
+Local Close Scope jw_product_scope.
 
 Module maximum. (* Nat0.Fast.maximum *)
 

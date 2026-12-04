@@ -1341,6 +1341,20 @@ Qed.
 
 End right. (* Integer.subtraction.right *)
 
+(* Integer.subtraction.anticommutativity *)
+Theorem anticommutativity : forall (x : Integer) (y : Integer), negate (x - y) = y - x.
+Proof.
+  intros x y.
+  leibniz
+    (subtraction.specification &x &y),
+    (subtraction.specification &y &x),
+    (negation.additivity &x (negate &y)),
+    (negation.involution &y),
+    (addition.commutativity (negate &x) &y)
+    in |- *.
+  quod idem est.
+Qed.
+
 End subtraction. (* Integer.subtraction *)
 
 Module order. (* Integer.order *)
@@ -1507,6 +1521,29 @@ Proof.
       (addition.left.identity &y)
       in &s.
     ipso &s.
+Qed.
+
+(* Integer.order.subtraction.nonnegativity *)
+Theorem nonnegativity : forall (x : Integer) (y : Integer), x <= y <-> 0 <= y - x.
+Proof.
+  intros x y.
+  divide et impera.
+  - intro h.
+    match &h with | same | less end.
+    + leibniz &same, (subtraction.specification &y &y), (addition.right.inverse &y) in |- *.
+      ipso (Closure.Reflexive.reflexivity 0).
+    + ipso
+        (Closure.Reflexive.inclusion _ _
+          (modus aequans (order.subtraction.positivity &x &y), &less)).
+  - intro h.
+    match &h with | same | above end.
+    + let proof r := addition.inversion.subtraction &y &x.
+      leibniz <- &same, (addition.left.identity &x) in &r.
+      leibniz &r in |- *.
+      ipso (Closure.Reflexive.reflexivity &y).
+    + ipso
+        (Closure.Reflexive.inclusion _ _
+          (modus aequans (order.subtraction.positivity &x &y), &above)).
 Qed.
 
 End subtraction. (* Integer.order.subtraction *)
@@ -2373,6 +2410,19 @@ Proof.
     simpl in |- *.
     quod idem est.
 Qed.
+
+Module right. (* Integer.comparison.right *)
+
+(* Integer.comparison.right.translation *)
+Theorem translation
+  : forall (x : Integer) (y : Integer) (z : Integer), compare (x + z) (y + z) = compare x y.
+Proof.
+  intros x y z.
+  leibniz (addition.commutativity &x &z), (addition.commutativity &y &z) in |- *.
+  ipso (comparison.translation &z &x &y).
+Qed.
+
+End right. (* Integer.comparison.right *)
 
 (* Negation reverses each of the three answers, by
  * [order.negation.strict.reversal].
