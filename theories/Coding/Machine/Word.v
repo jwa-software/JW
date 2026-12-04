@@ -20,120 +20,145 @@ From JW Require Import Types.Typeclass.Comparable.
  * byte by byte, and so on. A width proves them by computation, and [Laws]
  * turns them into the laws of the width.
  *)
-Module Type Width.
+Module Type Width. (* Word.Width *)
 
+(* Word.Width.T *)
 Parameter Inline T : Type.
 
 (* The number of bits, after which a rotation comes back. *)
+(* Word.Width.bits *)
 Parameter Inline bits : Nat0.Fast.
 
+(* Word.Width.Zero *)
 Parameter Inline Zero : T.
+(* Word.Width.flip *)
 Parameter Inline flip : T -> T.
+(* Word.Width.and *)
 Parameter Inline and : T -> T -> T.
+(* Word.Width.or *)
 Parameter Inline or : T -> T -> T.
+(* Word.Width.xor *)
 Parameter Inline xor : T -> T -> T.
 
-Module rotate. (* Width.rotate *)
+Module rotate. (* Word.Width.rotate *)
 
+(* Word.Width.rotate.left *)
 Parameter Inline left : T -> Nat0.Fast -> T.
+(* Word.Width.rotate.right *)
 Parameter Inline right : T -> Nat0.Fast -> T.
 
-End rotate. (* Width.rotate *)
+End rotate. (* Word.Width.rotate *)
 
-Module shift. (* Width.shift *)
+Module shift. (* Word.Width.shift *)
 
+(* Word.Width.shift.left *)
 Parameter Inline left : T -> Nat0.Fast -> T.
+(* Word.Width.shift.right *)
 Parameter Inline right : T -> Nat0.Fast -> T.
 
-End shift. (* Width.shift *)
+End shift. (* Word.Width.shift *)
 
-Module convert. (* Width.convert *)
+Module convert. (* Word.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* Word.Width.convert.into *)
 
+(* Word.Width.convert.into.bytes *)
 Parameter Inline bytes : Endian -> T -> List Byte.
 
-End into. (* Width.convert.into *)
+End into. (* Word.Width.convert.into *)
 
-Module from. (* Width.convert.from *)
+Module from. (* Word.Width.convert.from *)
 
+(* Word.Width.convert.from.bytes *)
 Parameter Inline bytes : Endian -> List Byte -> Option T.
 
-End from. (* Width.convert.from *)
+End from. (* Word.Width.convert.from *)
 
-End convert. (* Width.convert *)
+End convert. (* Word.Width.convert *)
 
+(* Word.Width.equal_to *)
 Parameter Inline equal_to : T -> T -> Bool.
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* Word.Width.conversion *)
 
-Module bytes. (* Width.conversion.bytes *)
+Module bytes. (* Word.Width.conversion.bytes *)
 
+(* Word.Width.conversion.bytes.section *)
 Parameter section
   : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 
 (* [Zero] is a zero byte in every place of a word, so it has as many as
  * [x], whichever word [x] is.
  *)
+(* Word.Width.conversion.bytes.zero *)
 Parameter zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
 
+(* Word.Width.conversion.bytes.flipping *)
 Parameter flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
 
+(* Word.Width.conversion.bytes.conjunction *)
 Parameter conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
       = List.zip.with' Byte.and (convert.into.bytes e x) (convert.into.bytes e y).
 
+(* Word.Width.conversion.bytes.disjunction *)
 Parameter disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
       = List.zip.with' Byte.or (convert.into.bytes e x) (convert.into.bytes e y).
 
+(* Word.Width.conversion.bytes.sejunction *)
 Parameter sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
       = List.zip.with' Byte.xor (convert.into.bytes e x) (convert.into.bytes e y).
 
+(* Word.Width.conversion.bytes.equality *)
 Parameter equality
   : forall (x : T) (y : T),
       equal_to x y
       = List.equal_to Byte.equal_to
           (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
-End bytes. (* Width.conversion.bytes *)
+End bytes. (* Word.Width.conversion.bytes *)
 
-End conversion. (* Width.conversion *)
+End conversion. (* Word.Width.conversion *)
 
-Module rotation. (* Width.rotation *)
+Module rotation. (* Word.Width.rotation *)
 
-Module left. (* Width.rotation.left *)
+Module left. (* Word.Width.rotation.left *)
 
+(* Word.Width.rotation.left.period *)
 Parameter period : forall (x : T), rotate.left x bits = x.
 
+(* Word.Width.rotation.left.inverse *)
 Parameter inverse : forall (x : T) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 
-End left. (* Width.rotation.left *)
+End left. (* Word.Width.rotation.left *)
 
-Module right. (* Width.rotation.right *)
+Module right. (* Word.Width.rotation.right *)
 
+(* Word.Width.rotation.right.period *)
 Parameter period : forall (x : T), rotate.right x bits = x.
 
+(* Word.Width.rotation.right.inverse *)
 Parameter inverse : forall (x : T) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 
-End right. (* Width.rotation.right *)
+End right. (* Word.Width.rotation.right *)
 
-End rotation. (* Width.rotation *)
+End rotation. (* Word.Width.rotation *)
 
-End Width.
+End Width. (* Word.Width *)
 
 (* The laws of the bitwise operations, for every width, each proved from the
  * law of [Byte] in every byte.
  *)
-Module Laws (W : Width).
+Module Laws (W : Width). (* Word.Laws *)
 
 Local Notation "~. x" := (W.flip x) (only parsing)
   : jw_word_scope.
@@ -146,14 +171,14 @@ Local Notation "x ^. y" := (W.xor x y) (only parsing)
 #[local] Bind Scope jw_word_scope with W.T.
 Local Open Scope jw_word_scope.
 
-Module conversion. (* Laws.conversion *)
+Module conversion. (* Word.Laws.conversion *)
 
-Module bytes. (* Laws.conversion.bytes *)
+Module bytes. (* Word.Laws.conversion.bytes *)
 
 (* Laid out as bytes in either order and read back in the same order, a
  * word comes back unchanged.
  *)
-(* Laws.conversion.bytes.section *)
+(* Word.Laws.conversion.bytes.section *)
 Theorem section
   : forall (e : Endian) (x : W.T), W.convert.from.bytes e (W.convert.into.bytes e x) = Some x.
 Proof.
@@ -162,7 +187,7 @@ Proof.
 Qed.
 
 (* Two words laid out alike are one word. *)
-(* Laws.conversion.bytes.injectivity *)
+(* Word.Laws.conversion.bytes.injectivity *)
 Theorem injectivity
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e x = W.convert.into.bytes e y -> x = y.
@@ -175,7 +200,7 @@ Proof.
   ipso (Option.some.injectivity &sx).
 Qed.
 
-(* Laws.conversion.bytes.zero *)
+(* Word.Laws.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e W.Zero
@@ -185,7 +210,7 @@ Proof.
   ipso (W.conversion.bytes.zero &e &x).
 Qed.
 
-(* Laws.conversion.bytes.flipping *)
+(* Word.Laws.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : W.T),
       W.convert.into.bytes e (~. x) = List.map Byte.flip (W.convert.into.bytes e x).
@@ -194,7 +219,7 @@ Proof.
   ipso (W.conversion.bytes.flipping &e &x).
 Qed.
 
-(* Laws.conversion.bytes.conjunction *)
+(* Word.Laws.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x &. y)
@@ -204,7 +229,7 @@ Proof.
   ipso (W.conversion.bytes.conjunction &e &x &y).
 Qed.
 
-(* Laws.conversion.bytes.disjunction *)
+(* Word.Laws.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x |. y)
@@ -214,7 +239,7 @@ Proof.
   ipso (W.conversion.bytes.disjunction &e &x &y).
 Qed.
 
-(* Laws.conversion.bytes.sejunction *)
+(* Word.Laws.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : W.T) (y : W.T),
       W.convert.into.bytes e (x ^. y)
@@ -224,7 +249,7 @@ Proof.
   ipso (W.conversion.bytes.sejunction &e &x &y).
 Qed.
 
-(* Laws.conversion.bytes.equality *)
+(* Word.Laws.conversion.bytes.equality *)
 Theorem equality
   : forall (x : W.T) (y : W.T),
       W.equal_to x y
@@ -235,13 +260,13 @@ Proof.
   ipso (W.conversion.bytes.equality &x &y).
 Qed.
 
-End bytes. (* Laws.conversion.bytes *)
+End bytes. (* Word.Laws.conversion.bytes *)
 
-End conversion. (* Laws.conversion *)
+End conversion. (* Word.Laws.conversion *)
 
-Module flipping. (* Laws.flipping *)
+Module flipping. (* Word.Laws.flipping *)
 
-(* Laws.flipping.involution *)
+(* Word.Laws.flipping.involution *)
 Theorem involution : forall (x : W.T), ~. ~. x = x.
 Proof.
   intros x.
@@ -259,11 +284,11 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End flipping. (* Laws.flipping *)
+End flipping. (* Word.Laws.flipping *)
 
-Module conjunction. (* Laws.conjunction *)
+Module conjunction. (* Word.Laws.conjunction *)
 
-(* Laws.conjunction.associativity *)
+(* Word.Laws.conjunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x &. y) &. z = x &. (y &. z).
@@ -284,7 +309,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.conjunction.commutativity *)
+(* Word.Laws.conjunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x &. y = y &. x.
 Proof.
@@ -301,7 +326,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.conjunction.identity *)
+(* Word.Laws.conjunction.identity *)
 Theorem identity
   : forall (x : W.T), (~. W.Zero &. x = x) /\ (x &. ~. W.Zero = x).
 Proof.
@@ -351,13 +376,13 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-Module left. (* Laws.conjunction.left *)
+Module left. (* Word.Laws.conjunction.left *)
 
-Module distributivity. (* Laws.conjunction.left.distributivity *)
+Module distributivity. (* Word.Laws.conjunction.left.distributivity *)
 
-Module over. (* Laws.conjunction.left.distributivity.over *)
+Module over. (* Word.Laws.conjunction.left.distributivity.over *)
 
-(* Laws.conjunction.left.distributivity.over.sejunction *)
+(* Word.Laws.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
@@ -381,19 +406,19 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End over. (* Laws.conjunction.left.distributivity.over *)
+End over. (* Word.Laws.conjunction.left.distributivity.over *)
 
-End distributivity. (* Laws.conjunction.left.distributivity *)
+End distributivity. (* Word.Laws.conjunction.left.distributivity *)
 
-End left. (* Laws.conjunction.left *)
+End left. (* Word.Laws.conjunction.left *)
 
-Module right. (* Laws.conjunction.right *)
+Module right. (* Word.Laws.conjunction.right *)
 
-Module distributivity. (* Laws.conjunction.right.distributivity *)
+Module distributivity. (* Word.Laws.conjunction.right.distributivity *)
 
-Module over. (* Laws.conjunction.right.distributivity.over *)
+Module over. (* Word.Laws.conjunction.right.distributivity.over *)
 
-(* Laws.conjunction.right.distributivity.over.sejunction *)
+(* Word.Laws.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
@@ -417,17 +442,17 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End over. (* Laws.conjunction.right.distributivity.over *)
+End over. (* Word.Laws.conjunction.right.distributivity.over *)
 
-End distributivity. (* Laws.conjunction.right.distributivity *)
+End distributivity. (* Word.Laws.conjunction.right.distributivity *)
 
-End right. (* Laws.conjunction.right *)
+End right. (* Word.Laws.conjunction.right *)
 
-Module distributivity. (* Laws.conjunction.distributivity *)
+Module distributivity. (* Word.Laws.conjunction.distributivity *)
 
-Module over. (* Laws.conjunction.distributivity.over *)
+Module over. (* Word.Laws.conjunction.distributivity.over *)
 
-(* Laws.conjunction.distributivity.over.sejunction *)
+(* Word.Laws.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
@@ -439,15 +464,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
 Qed.
 
-End over. (* Laws.conjunction.distributivity.over *)
+End over. (* Word.Laws.conjunction.distributivity.over *)
 
-End distributivity. (* Laws.conjunction.distributivity *)
+End distributivity. (* Word.Laws.conjunction.distributivity *)
 
-End conjunction. (* Laws.conjunction *)
+End conjunction. (* Word.Laws.conjunction *)
 
-Module disjunction. (* Laws.disjunction *)
+Module disjunction. (* Word.Laws.disjunction *)
 
-(* Laws.disjunction.associativity *)
+(* Word.Laws.disjunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x |. y) |. z = x |. (y |. z).
@@ -468,7 +493,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.disjunction.commutativity *)
+(* Word.Laws.disjunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x |. y = y |. x.
 Proof.
@@ -485,7 +510,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.disjunction.identity *)
+(* Word.Laws.disjunction.identity *)
 Theorem identity
   : forall (x : W.T), (W.Zero |. x = x) /\ (x |. W.Zero = x).
 Proof.
@@ -529,11 +554,11 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End disjunction. (* Laws.disjunction *)
+End disjunction. (* Word.Laws.disjunction *)
 
-Module sejunction. (* Laws.sejunction *)
+Module sejunction. (* Word.Laws.sejunction *)
 
-(* Laws.sejunction.associativity *)
+(* Word.Laws.sejunction.associativity *)
 Theorem associativity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (x ^. y) ^. z = x ^. (y ^. z).
@@ -554,7 +579,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.sejunction.commutativity *)
+(* Word.Laws.sejunction.commutativity *)
 Theorem commutativity
   : forall (x : W.T) (y : W.T), x ^. y = y ^. x.
 Proof.
@@ -571,7 +596,7 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.sejunction.identity *)
+(* Word.Laws.sejunction.identity *)
 Theorem identity
   : forall (x : W.T), (W.Zero ^. x = x) /\ (x ^. W.Zero = x).
 Proof.
@@ -615,7 +640,7 @@ Proof.
     ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-(* Laws.sejunction.irreflexivity *)
+(* Word.Laws.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (x : W.T), x ^. x = W.Zero.
 Proof.
   intros x.
@@ -633,11 +658,11 @@ Proof.
   ipso (conversion.bytes.injectivity Endian.Big _ _ &bytes).
 Qed.
 
-End sejunction. (* Laws.sejunction *)
+End sejunction. (* Word.Laws.sejunction *)
 
-Module equality. (* Laws.equality *)
+Module equality. (* Word.Laws.equality *)
 
-(* Laws.equality.reflection *)
+(* Word.Laws.equality.reflection *)
 Theorem reflection
   : forall (x : W.T) (y : W.T), W.equal_to x y = true <-> x = y.
 Proof.
@@ -663,6 +688,6 @@ Proof.
     ipso (modus aequans &bytes, (Identity.reflexivity (W.convert.into.bytes Endian.Big &x))).
 Qed.
 
-End equality. (* Laws.equality *)
+End equality. (* Word.Laws.equality *)
 
-End Laws.
+End Laws. (* Word.Laws *)

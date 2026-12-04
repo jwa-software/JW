@@ -9,6 +9,7 @@ Module Semi. (* Semi *)
 
 Module Group. (* Semi.Group *)
 
+(* Semi.Group.T *)
 Class T {A : Type} (op : A -> A -> A) : Prop :=
   { magma
     :: Magma op
@@ -17,7 +18,7 @@ Class T {A : Type} (op : A -> A -> A) : Prop :=
 
 Abbreviation Group := T.
 
-(* reassociation *)
+(* Semi.Group.reassociation *)
 Theorem reassociation
   : forall {A : Type} {op : A -> A -> A} {S : Group op} (w : A) (x : A) (y : A) (z : A),
       op (op w x) (op y z) = op w (op (op x y) z).

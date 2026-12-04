@@ -28,6 +28,7 @@ Module Binary. (* Tree.Binary *)
 (* A binary tree is a leaf, which holds nothing, or a node: one element
  * between a left and a right subtree.
  *)
+(* Tree.Binary.T *)
 Inductive T (A : Type) : Type :=
   | Leaf : T A
   | Node : T A -> A -> T A -> T A.
@@ -1821,6 +1822,7 @@ Module Avl. (* Tree.Avl *)
 (* A node holds its left subtree, its element, its right subtree, and last
  * the height of the subtree it roots.
  *)
+(* Tree.Avl.T *)
 Inductive T (A : Type) : Type :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0.Fast -> T A.
@@ -6231,6 +6233,7 @@ Module Heap. (* Tree.Heap *)
 (* A node holds its left subtree, its element, its right subtree, and last
  * its rank.
  *)
+(* Tree.Heap.T *)
 Inductive T (A : Type) : Type :=
   | Leaf : T A
   | Node : T A -> A -> T A -> Nat0.Fast -> T A.

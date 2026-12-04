@@ -33,21 +33,22 @@ Local Unset Elimination Schemes.
 
 Module U8. (* U8 *)
 
+(* U8.T *)
 Inductive T : Type :=
   | introduction : Byte -> T.
 
 Abbreviation U8 := T.
 
 (* The number of values, 256 (2^8), the arithmetic wrapping modulo it. *)
-(* modulus *)
+(* U8.modulus *)
 (* [Nat.Fast] *)
 Definition modulus := 100000000%nat_fast.
 
-(* Zero *)
+(* U8.Zero *)
 (* [U8] *)
 Definition Zero := U8.introduction Byte.Zero.
 
-(* One *)
+(* U8.One *)
 (* [U8] *)
 Definition One :=
   U8.introduction
@@ -55,35 +56,35 @@ Definition One :=
       0 0 0 0 0 0 0 1).
 
 (* The greatest value, 255: every bit set. *)
-(* Max *)
+(* U8.Max *)
 (* [U8] *)
 Definition Max :=
   U8.introduction
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
-Module shift. (* shift *)
+Module shift. (* U8.shift *)
 
-(* shift.left *)
+(* U8.shift.left *)
 (* [U8 -> Nat0.Fast -> U8] *)
 Definition left := fun (x : U8) (k : Nat0.Fast) .
   match x with
   | U8.introduction b => U8.introduction (Byte.shift.left b k)
   end.
 
-(* shift.right *)
+(* U8.shift.right *)
 (* [U8 -> Nat0.Fast -> U8] *)
 Definition right := fun (x : U8) (k : Nat0.Fast) .
   match x with
   | U8.introduction b => U8.introduction (Byte.shift.right b k)
   end.
 
-End shift. (* shift *)
+End shift. (* U8.shift *)
 
-Module append. (* append *)
+Module append. (* U8.append *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* append.bit *)
+(* U8.append.bit *)
 (* [Bit -> U8 -> U8] *)
 Definition bit := fun (b : Bit) (x : U8) .
   match x with
@@ -91,16 +92,16 @@ Definition bit := fun (b : Bit) (x : U8) .
       U8.introduction (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
-End append. (* append *)
+End append. (* U8.append *)
 
-Module add. (* add *)
+Module add. (* U8.add *)
 
-Module with'. (* add.with' *)
+Module with'. (* U8.add.with' *)
 
 (* The carry out and the sum of [carried + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* add.with'.carry *)
+(* U8.add.with'.carry *)
 (* [Bit -> U8 -> U8 -> Product Bit U8] *)
 Definition carry := fun (carried : Bit) (x : U8) (y : U8) .
   match x with
@@ -123,25 +124,25 @@ Definition carry := fun (carried : Bit) (x : U8) (y : U8) .
       end
   end%prod.
 
-End with'. (* add.with' *)
+End with'. (* U8.add.with' *)
 
-End add. (* add *)
+End add. (* U8.add *)
 
-(* add *)
+(* U8.add *)
 (* [U8 -> U8 -> U8] *)
 Definition add := fun (x : U8) (y : U8) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
   : jw_u8_scope.
 
-Module sub. (* sub *)
+Module sub. (* U8.sub *)
 
-Module with'. (* sub.with' *)
+Module with'. (* U8.sub.with' *)
 
 (* The borrow out and the difference of [x - y - borrowed], the borrow
  * rippling up as the carry does in [add.with'.carry].
  *)
-(* sub.with'.borrow *)
+(* U8.sub.with'.borrow *)
 (* [Bit -> U8 -> U8 -> Product Bit U8] *)
 Definition borrow := fun (borrowed : Bit) (x : U8) (y : U8) .
   match x with
@@ -164,11 +165,11 @@ Definition borrow := fun (borrowed : Bit) (x : U8) (y : U8) .
       end
   end%prod.
 
-End with'. (* sub.with' *)
+End with'. (* U8.sub.with' *)
 
-End sub. (* sub *)
+End sub. (* U8.sub *)
 
-(* sub *)
+(* U8.sub *)
 (* [U8 -> U8 -> U8] *)
 Definition sub := fun (x : U8) (y : U8) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
@@ -176,7 +177,7 @@ Notation "x - y" := (sub x y) (only parsing)
   : jw_u8_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
-(* negate *)
+(* U8.negate *)
 (* [U8 -> U8] *)
 Definition negate := fun (x : U8) . sub Zero x.
 
@@ -187,7 +188,7 @@ Notation "- x" := (negate x)
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 256.
  *)
-(* mul *)
+(* U8.mul *)
 (* [U8 -> U8 -> U8] *)
 Definition mul := fun (x : U8) (y : U8) .
   let step := fun (p : U8) (b : Bit) .
@@ -204,23 +205,23 @@ Definition mul := fun (x : U8) (y : U8) .
 Notation "x * y" := (mul x y) (only parsing)
   : jw_u8_scope.
 
-Module convert. (* convert *)
+Module convert. (* U8.convert *)
 
-Module into. (* convert.into *)
+Module into. (* U8.convert.into *)
 
-(* convert.into.byte *)
+(* U8.convert.into.byte *)
 (* [U8 -> Byte] *)
 Definition byte := fun (x : U8) .
   match x with
   | U8.introduction b => b
   end.
 
-Module nat0. (* convert.into.nat0 *)
+Module nat0. (* U8.convert.into.nat0 *)
 
 (* The bits read as a number in base two, the most significant first; [10]
  * is two in binary digits.
  *)
-(* convert.into.nat0.fast *)
+(* U8.convert.into.nat0.fast *)
 (* [U8 -> Nat0.Fast] *)
 Definition fast := fun (x : U8) .
   match x with
@@ -231,35 +232,35 @@ Definition fast := fun (x : U8) .
         + Bit.convert.into.nat0.fast x0)%nat0_fast
   end.
 
-End nat0. (* convert.into.nat0 *)
+End nat0. (* U8.convert.into.nat0 *)
 
-Module bin. (* convert.into.bin *)
+Module bin. (* U8.convert.into.bin *)
 
 (* The value as a [Bin.Signed], through [convert.into.nat0.fast]. *)
-(* convert.into.bin.signed *)
+(* U8.convert.into.bin.signed *)
 (* [U8 -> Bin.Signed] *)
 Definition signed := fun (x : U8) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
 
-End bin. (* convert.into.bin *)
+End bin. (* U8.convert.into.bin *)
 
 (* [x] as a literal, in decimal. *)
-(* convert.into.numeral *)
+(* U8.convert.into.numeral *)
 (* [U8 -> Literal.Unsigned] *)
 Definition numeral := fun (x : U8) .
   Literal.Unsigned.DEC (Nat0.Fast.convert.into.dec (convert.into.nat0.fast x)).
 
-End into. (* convert.into *)
+End into. (* U8.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* U8.convert.from *)
 
-(* convert.from.byte *)
+(* U8.convert.from.byte *)
 (* [Byte -> U8] *)
 Definition byte := fun (b : Byte) . U8.introduction b.
 
-Module nat. (* convert.from.nat *)
+Module nat. (* U8.convert.from.nat *)
 
 (* [p] modulo 256, its bits appended from the most significant. *)
-(* convert.from.nat.fast *)
+(* U8.convert.from.nat.fast *)
 (* [Nat.Fast -> U8] *)
 Fixpoint fast (p : Nat.Fast) : U8 :=
   match p with
@@ -268,11 +269,11 @@ Fixpoint fast (p : Nat.Fast) : U8 :=
   | (p' :: 1)%nat_fast => append.bit 1 (fast p')
   end.
 
-End nat. (* convert.from.nat *)
+End nat. (* U8.convert.from.nat *)
 
-Module nat0. (* convert.from.nat0 *)
+Module nat0. (* U8.convert.from.nat0 *)
 
-(* convert.from.nat0.fast *)
+(* U8.convert.from.nat0.fast *)
 (* [Nat0.Fast -> U8] *)
 Definition fast := fun (n : Nat0.Fast) .
   match n with
@@ -280,12 +281,12 @@ Definition fast := fun (n : Nat0.Fast) .
   | Nat0.Fast.Positive p => convert.from.nat.fast p
   end.
 
-End nat0. (* convert.from.nat0 *)
+End nat0. (* U8.convert.from.nat0 *)
 
-Module bin. (* convert.from.bin *)
+Module bin. (* U8.convert.from.bin *)
 
 (* [z] modulo 256 (2^8), a negative [z] counted down from 256. *)
-(* convert.from.bin.signed *)
+(* U8.convert.from.bin.signed *)
 (* [Bin.Signed -> U8] *)
 Definition signed := fun (z : Bin.Signed) .
   match z with
@@ -294,12 +295,12 @@ Definition signed := fun (z : Bin.Signed) .
   | Bin.Signed.Positive p => convert.from.nat.fast p
   end.
 
-End bin. (* convert.from.bin *)
+End bin. (* U8.convert.from.bin *)
 
 (* A literal of 0 to 255, in decimal or hexadecimal, read in binary; any
  * larger is refused.
  *)
-(* convert.from.numeral *)
+(* U8.convert.from.numeral *)
 (* [Literal.Unsigned -> Option U8] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   let value :=
@@ -313,9 +314,9 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Comparison.Greater => None
   end.
 
-End from. (* convert.from *)
+End from. (* U8.convert.from *)
 
-End convert. (* convert *)
+End convert. (* U8.convert *)
 
 (* From here to the end of the module a [U8] stands where a [Nat0.Fast] is
  * expected, read as its value; the conversion is printed.
@@ -323,15 +324,15 @@ End convert. (* convert *)
 Local Coercion convert.into.nat0.fast : T >-> Nat0.Fast.
 Add Printing Coercion convert.into.nat0.fast.
 
-Module mul. (* mul *)
+Module mul. (* U8.mul *)
 
-Module with'. (* mul.with' *)
+Module with'. (* U8.mul.with' *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* mul.with'.overflow *)
+(* U8.mul.with'.overflow *)
 (* [U8 -> U8 -> Product Bit U8] *)
 Definition overflow := fun (x : U8) (y : U8) .
   (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
@@ -342,14 +343,14 @@ Definition overflow := fun (x : U8) (y : U8) .
     end,
     mul x y)%prod.
 
-End with'. (* mul.with' *)
+End with'. (* U8.mul.with' *)
 
-End mul. (* mul *)
+End mul. (* U8.mul *)
 
 (* The quotient through [Nat0.Fast], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
-(* divide *)
+(* U8.divide *)
 (* [U8 -> U8 -> Option U8] *)
 Definition divide := fun (x : U8) (y : U8) .
   match convert.into.nat0.fast y with
@@ -361,7 +362,7 @@ Notation "x /. y" := (divide x y) (only parsing)
   : jw_u8_scope.
 
 (* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
-(* modulo *)
+(* U8.modulo *)
 (* [U8 -> U8 -> Option U8] *)
 Definition modulo := fun (x : U8) (y : U8) .
   match convert.into.nat0.fast y with
@@ -372,7 +373,7 @@ Definition modulo := fun (x : U8) (y : U8) .
 Notation "x %. y" := (modulo x y) (only parsing)
   : jw_u8_scope.
 
-(* LessThan *)
+(* U8.LessThan *)
 (* [U8 -> U8 -> Prop] *)
 Definition LessThan := fun (x : U8) (y : U8) .
   (convert.into.nat0.fast x < convert.into.nat0.fast y)%nat0_fast.
@@ -380,7 +381,7 @@ Definition LessThan := fun (x : U8) (y : U8) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u8_scope.
 
-(* LessThanOrEqualTo *)
+(* U8.LessThanOrEqualTo *)
 (* [U8 -> U8 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -397,7 +398,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_u8_scope.
 
-(* compare *)
+(* U8.compare *)
 (* [U8 -> U8 -> Comparison] *)
 Definition compare := fun (x : U8) (y : U8) .
   Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -425,23 +426,23 @@ Abbreviation max := (Ordered.max compare).
 
 Local Open Scope jw_u8_scope.
 
-Module conversion. (* conversion *)
+Module conversion. (* U8.conversion *)
 
-(* conversion.zero *)
+(* U8.conversion.zero *)
 Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.one *)
+(* U8.conversion.one *)
 Theorem one : convert.into.nat0.fast One = 1%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.boundedness *)
+(* U8.conversion.boundedness *)
 Theorem boundedness : forall (x : U8), (x < modulus)%nat0_fast.
 Proof.
   intros x.
@@ -459,7 +460,7 @@ Proof.
                   (Bit.conversion.binary.boundedness &x7)))))))).
 Qed.
 
-(* conversion.injectivity *)
+(* U8.conversion.injectivity *)
 Theorem injectivity
   : forall {x : U8} {y : U8}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
 Proof.
@@ -486,7 +487,7 @@ Qed.
  * place one [Bit.conversion.binary.carry.propagation] around the places
  * above it.
  *)
-(* conversion.carry *)
+(* U8.conversion.carry *)
 Theorem carry
   : forall (carry : Bit) (x : U8) (y : U8),
       (Bit.convert.into.nat0.fast carry + x + y
@@ -510,7 +511,7 @@ Proof.
                   (Bit.conversion.binary.carry _ &x7 &y7)))))))).
 Qed.
 
-(* conversion.borrow *)
+(* U8.conversion.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : U8) (y : U8),
       (x + modulus * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow x y))%prod
@@ -534,7 +535,7 @@ Proof.
                   (Bit.conversion.binary.borrow _ &x7 &y7)))))))).
 Qed.
 
-(* conversion.addition *)
+(* U8.conversion.addition *)
 Theorem addition
   : forall (x : U8) (y : U8),
       (convert.into.nat0.fast (x + y)%u8 = (x + y) %. modulus)%nat0_fast.
@@ -564,7 +565,7 @@ Proof.
   ipso &facto.
 Qed.
 
-(* conversion.subtraction *)
+(* U8.conversion.subtraction *)
 Theorem subtraction
   : forall (x : U8) (y : U8),
       ((sub x y + y) %. modulus = x)%nat0_fast.
@@ -605,7 +606,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* conversion.negation *)
+(* U8.conversion.negation *)
 Theorem negation
   : forall (x : U8),
       (((- x)%u8 + x) %. modulus = 0)%nat0_fast.
@@ -620,7 +621,7 @@ Qed.
  * below and the highest bit falls out, one
  * [Bit.conversion.binary.appending.propagation] per place.
  *)
-(* conversion.appending *)
+(* U8.conversion.appending *)
 Theorem appending
   : forall (b : Bit) (x : U8),
       (convert.into.nat0.fast (append.bit b x)
@@ -677,7 +678,7 @@ Proof.
   ipso &facto.
 Qed.
 
-(* conversion.reduction *)
+(* U8.conversion.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
@@ -741,7 +742,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* conversion.section *)
+(* U8.conversion.section *)
 Theorem section : forall (x : U8), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intros x.
@@ -756,11 +757,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module shifting. (* conversion.shifting *)
+Module shifting. (* U8.conversion.shifting *)
 
-Module left. (* conversion.shifting.left *)
+Module left. (* U8.conversion.shifting.left *)
 
-(* conversion.shifting.left.doubling *)
+(* U8.conversion.shifting.left.doubling *)
 Lemma doubling
   : forall (x : U8),
       (convert.into.nat0.fast (shift.left x 1%nat0_fast) = (10 * x) %. modulus)%nat0_fast.
@@ -781,9 +782,9 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* conversion.shifting.left *)
+End left. (* U8.conversion.shifting.left *)
 
-(* conversion.shifting.left *)
+(* U8.conversion.shifting.left *)
 Theorem left
   : forall (x : U8) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k %. modulus)%nat0_fast.
@@ -1013,9 +1014,9 @@ Proof.
       quod idem est.
 Qed.
 
-Module right. (* conversion.shifting.right *)
+Module right. (* U8.conversion.shifting.right *)
 
-(* conversion.shifting.right.halving *)
+(* U8.conversion.shifting.right.halving *)
 Lemma halving
   : forall (x : U8),
       convert.into.nat0.fast (shift.right x 1%nat0_fast) = Nat0.Fast.halve x.
@@ -1033,9 +1034,9 @@ Proof.
         &x0)).
 Qed.
 
-End right. (* conversion.shifting.right *)
+End right. (* U8.conversion.shifting.right *)
 
-(* conversion.shifting.right *)
+(* U8.conversion.shifting.right *)
 Theorem right
   : forall (x : U8) (k : Nat0.Fast),
       convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift.right x k.
@@ -1241,12 +1242,12 @@ Proof.
       quod idem est.
 Qed.
 
-End shifting. (* conversion.shifting *)
+End shifting. (* U8.conversion.shifting *)
 
-Module multiplication. (* conversion.multiplication *)
+Module multiplication. (* U8.conversion.multiplication *)
 
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
-(* conversion.multiplication.step *)
+(* U8.conversion.multiplication.step *)
 Lemma step
   : forall (x : U8) (p : U8) (h : Nat0.Fast) (b : Bit),
       (convert.into.nat0.fast p = (x * h) %. modulus)%nat0_fast ->
@@ -1329,9 +1330,9 @@ Proof.
     ipso facto.
 Qed.
 
-End multiplication. (* conversion.multiplication *)
+End multiplication. (* U8.conversion.multiplication *)
 
-(* conversion.multiplication *)
+(* U8.conversion.multiplication *)
 Theorem multiplication
   : forall (x : U8) (y : U8),
       (convert.into.nat0.fast (x * y)%u8 = (x * y) %. modulus)%nat0_fast.
@@ -1360,7 +1361,7 @@ Proof.
                   (conversion.multiplication.step _ _ _ _ &base)))))))).
 Qed.
 
-(* conversion.division *)
+(* U8.conversion.division *)
 Theorem division
   : forall (x : U8) (y : U8) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
@@ -1390,7 +1391,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.modulo *)
+(* U8.conversion.modulo *)
 Theorem modulo
   : forall (x : U8) (y : U8) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
@@ -1419,11 +1420,11 @@ Proof.
   quod idem est.
 Qed.
 
-Module bin. (* conversion.bin *)
+Module bin. (* U8.conversion.bin *)
 
-Module signed. (* conversion.bin.signed *)
+Module signed. (* U8.conversion.bin.signed *)
 
-(* conversion.bin.signed.section *)
+(* U8.conversion.bin.signed.section *)
 Theorem section : forall (x : U8), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
@@ -1442,13 +1443,13 @@ Proof.
   quod idem est.
 Qed.
 
-End signed. (* conversion.bin.signed *)
+End signed. (* U8.conversion.bin.signed *)
 
-End bin. (* conversion.bin *)
+End bin. (* U8.conversion.bin *)
 
-Module byte. (* conversion.byte *)
+Module byte. (* U8.conversion.byte *)
 
-(* conversion.byte.retraction *)
+(* U8.conversion.byte.retraction *)
 Theorem retraction : forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
 Proof.
   intros b.
@@ -1456,7 +1457,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.byte.section *)
+(* U8.conversion.byte.section *)
 Theorem section : forall (x : U8), convert.from.byte (convert.into.byte x) = x.
 Proof.
   intros x.
@@ -1465,70 +1466,70 @@ Proof.
   quod idem est.
 Qed.
 
-End byte. (* conversion.byte *)
+End byte. (* U8.conversion.byte *)
 
-End conversion. (* conversion *)
+End conversion. (* U8.conversion *)
 
 (* [U8] as a [Modular.Width]: its values are the residues modulo 256, and
  * the laws of addition, subtraction and multiplication are read through them.
  *)
-Module Residue <: Modular.Width.
+Module Residue <: Modular.Width. (* U8.Residue *)
 
-(* Residue.T *)
+(* U8.Residue.T *)
 Definition T := T.
-(* Residue.Zero *)
+(* U8.Residue.Zero *)
 Definition Zero := Zero.
-(* Residue.One *)
+(* U8.Residue.One *)
 Definition One := One.
 
-Module convert. (* Residue.convert *)
+Module convert. (* U8.Residue.convert *)
 
-Module into. (* Residue.convert.into *)
+Module into. (* U8.Residue.convert.into *)
 
-Module nat0. (* Residue.convert.into.nat0 *)
+Module nat0. (* U8.Residue.convert.into.nat0 *)
 
-(* Residue.convert.into.nat0.fast *)
+(* U8.Residue.convert.into.nat0.fast *)
 Definition fast := convert.into.nat0.fast.
 
-End nat0. (* Residue.convert.into.nat0 *)
+End nat0. (* U8.Residue.convert.into.nat0 *)
 
-End into. (* Residue.convert.into *)
+End into. (* U8.Residue.convert.into *)
 
-End convert. (* Residue.convert *)
+End convert. (* U8.Residue.convert *)
 
-(* Residue.add *)
+(* U8.Residue.add *)
 Definition add := add.
-(* Residue.sub *)
+(* U8.Residue.sub *)
 Definition sub := sub.
-(* Residue.negate *)
+(* U8.Residue.negate *)
 Definition negate := negate.
-(* Residue.mul *)
+(* U8.Residue.mul *)
 Definition mul := mul.
-(* Residue.modulus *)
+(* U8.Residue.modulus *)
 Definition modulus := modulus.
 
-Module conversion. (* Residue.conversion *)
+Module conversion. (* U8.Residue.conversion *)
 
-(* Residue.conversion.zero *)
+(* U8.Residue.conversion.zero *)
 Definition zero := U8.conversion.zero.
-(* Residue.conversion.one *)
+(* U8.Residue.conversion.one *)
 Definition one := U8.conversion.one.
-(* Residue.conversion.boundedness *)
+(* U8.Residue.conversion.boundedness *)
 Definition boundedness := U8.conversion.boundedness.
-(* Residue.conversion.injectivity *)
+(* U8.Residue.conversion.injectivity *)
 Definition injectivity := @U8.conversion.injectivity.
-(* Residue.conversion.addition *)
+(* U8.Residue.conversion.addition *)
 Definition addition := U8.conversion.addition.
-(* Residue.conversion.subtraction *)
+(* U8.Residue.conversion.subtraction *)
 Definition subtraction := U8.conversion.subtraction.
-(* Residue.conversion.negation *)
+(* U8.Residue.conversion.negation *)
 Definition negation := U8.conversion.negation.
-(* Residue.conversion.multiplication *)
+(* U8.Residue.conversion.multiplication *)
 Definition multiplication := U8.conversion.multiplication.
 
-End conversion. (* Residue.conversion *)
+End conversion. (* U8.Residue.conversion *)
 
-End Residue.
+End Residue. (* U8.Residue *)
 
 Include Modular.Laws Residue.
 
@@ -1536,86 +1537,87 @@ Include Modular.Laws Residue.
  * modulus, 256. The facts about fixed values are closed computations,
  * checked by the kernel.
  *)
-Module Width <: Unsigned.Width.
+Module Width <: Unsigned.Width. (* U8.Width *)
 
-(* Width.T *)
+(* U8.Width.T *)
 Definition T := T.
-(* Width.Zero *)
+(* U8.Width.Zero *)
 Definition Zero := Zero.
-(* Width.One *)
+(* U8.Width.One *)
 Definition One := One.
-(* Width.Max *)
+(* U8.Width.Max *)
 Definition Max := Max.
 
-Module convert. (* Width.convert *)
+Module convert. (* U8.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* U8.Width.convert.into *)
 
-Module nat0. (* Width.convert.into.nat0 *)
+Module nat0. (* U8.Width.convert.into.nat0 *)
 
-(* Width.convert.into.nat0.fast *)
+(* U8.Width.convert.into.nat0.fast *)
 Definition fast := convert.into.nat0.fast.
 
-End nat0. (* Width.convert.into.nat0 *)
+End nat0. (* U8.Width.convert.into.nat0 *)
 
-End into. (* Width.convert.into *)
+End into. (* U8.Width.convert.into *)
 
-End convert. (* Width.convert *)
+End convert. (* U8.Width.convert *)
 
-(* Width.add *)
+(* U8.Width.add *)
 Definition add := add.
-(* Width.sub *)
+(* U8.Width.sub *)
 Definition sub := sub.
-(* Width.LessThan *)
+(* U8.Width.LessThan *)
 Definition LessThan := LessThan.
-(* Width.LessThanOrEqualTo *)
+(* U8.Width.LessThanOrEqualTo *)
 Definition LessThanOrEqualTo := LessThanOrEqualTo.
 
-Module add. (* Width.add *)
+Module add. (* U8.Width.add *)
 
-Module with'. (* Width.add.with' *)
+Module with'. (* U8.Width.add.with' *)
 
-(* Width.add.with'.carry *)
+(* U8.Width.add.with'.carry *)
 Definition carry := add.with'.carry.
 
-End with'. (* Width.add.with' *)
+End with'. (* U8.Width.add.with' *)
 
-End add. (* Width.add *)
+End add. (* U8.Width.add *)
 
-Module sub. (* Width.sub *)
+Module sub. (* U8.Width.sub *)
 
-Module with'. (* Width.sub.with' *)
+Module with'. (* U8.Width.sub.with' *)
 
-(* Width.sub.with'.borrow *)
+(* U8.Width.sub.with'.borrow *)
 Definition borrow := sub.with'.borrow.
 
-End with'. (* Width.sub.with' *)
+End with'. (* U8.Width.sub.with' *)
 
-End sub. (* Width.sub *)
+End sub. (* U8.Width.sub *)
 
-(* Width.compare *)
+(* U8.Width.compare *)
 Definition compare := compare.
-(* Width.mul *)
+(* U8.Width.mul *)
 Definition mul := mul.
 
-Module mul. (* Width.mul *)
+Module mul. (* U8.Width.mul *)
 
-Module with'. (* Width.mul.with' *)
+Module with'. (* U8.Width.mul.with' *)
 
-(* Width.mul.with'.overflow *)
+(* U8.Width.mul.with'.overflow *)
 Definition overflow := mul.with'.overflow.
 
-End with'. (* Width.mul.with' *)
+End with'. (* U8.Width.mul.with' *)
 
-End mul. (* Width.mul *)
+End mul. (* U8.Width.mul *)
 
-(* Width.modulus *)
+(* U8.Width.modulus *)
 Definition modulus := modulus.
 
-Module order. (* Width.order *)
+Module order. (* U8.Width.order *)
 
-Module strict. (* Width.order.strict *)
+Module strict. (* U8.Width.order.strict *)
 
+(* U8.Width.order.strict.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       LessThan x y <-> Nat0.Fast.LessThan (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -1628,8 +1630,9 @@ Proof.
     ipso &h.
 Qed.
 
-End strict. (* Width.order.strict *)
+End strict. (* U8.Width.order.strict *)
 
+(* U8.Width.order.specification *)
 Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
@@ -1640,19 +1643,20 @@ Proof.
     ipso &h.
 Qed.
 
-End order. (* Width.order *)
+End order. (* U8.Width.order *)
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* U8.Width.conversion *)
 
-(* Width.conversion.zero *)
+(* U8.Width.conversion.zero *)
 Definition zero := U8.conversion.zero.
-(* Width.conversion.one *)
+(* U8.Width.conversion.one *)
 Definition one := U8.conversion.one.
-(* Width.conversion.boundedness *)
+(* U8.Width.conversion.boundedness *)
 Definition boundedness := U8.conversion.boundedness.
-(* Width.conversion.injectivity *)
+(* U8.Width.conversion.injectivity *)
 Definition injectivity := @U8.conversion.injectivity.
 
+(* U8.Width.conversion.comparison *)
 Theorem comparison
   : forall (x : T) (y : T),
       compare x y = Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -1661,15 +1665,16 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
-(* Width.conversion.multiplication *)
+(* U8.Width.conversion.multiplication *)
 Definition multiplication := U8.conversion.multiplication.
 
-End conversion. (* Width.conversion *)
+End conversion. (* U8.Width.conversion *)
 
-Module flag. (* Width.flag *)
+Module flag. (* U8.Width.flag *)
 
-Module addition. (* Width.flag.addition *)
+Module addition. (* U8.Width.flag.addition *)
 
+(* U8.Width.flag.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x + convert.into.nat0.fast y
@@ -1681,10 +1686,11 @@ Proof.
   ipso (U8.conversion.carry 0 &x &y).
 Qed.
 
-End addition. (* Width.flag.addition *)
+End addition. (* U8.Width.flag.addition *)
 
-Module subtraction. (* Width.flag.subtraction *)
+Module subtraction. (* U8.Width.flag.subtraction *)
 
+(* U8.Width.flag.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x
@@ -1704,10 +1710,11 @@ Proof.
   ipso &b.
 Qed.
 
-End subtraction. (* Width.flag.subtraction *)
+End subtraction. (* U8.Width.flag.subtraction *)
 
-Module multiplication. (* Width.flag.multiplication *)
+Module multiplication. (* U8.Width.flag.multiplication *)
 
+(* U8.Width.flag.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -1723,20 +1730,21 @@ Proof.
   ipso (refl (mul.with'.overflow &x &y)).
 Qed.
 
-End multiplication. (* Width.flag.multiplication *)
+End multiplication. (* U8.Width.flag.multiplication *)
 
-End flag. (* Width.flag *)
+End flag. (* U8.Width.flag *)
 
-Module maximum. (* Width.maximum *)
+Module maximum. (* U8.Width.maximum *)
 
+(* U8.Width.maximum.specification *)
 Theorem specification : (convert.into.nat0.fast Max + 1 = Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   ipso (refl (Nat0.Fast.Positive modulus)).
 Qed.
 
-End maximum. (* Width.maximum *)
+End maximum. (* U8.Width.maximum *)
 
-End Width.
+End Width. (* U8.Width *)
 
 Include Unsigned.Laws Width.
 

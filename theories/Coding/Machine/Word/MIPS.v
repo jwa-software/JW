@@ -12,10 +12,10 @@ From JW Require Import Coding.Machine.Word.W64.
  *)
 
 (* The halfword, 16 bits. *)
-Module H := JW.Coding.Machine.Word.W16.Word.W16.
+Module H := JW.Coding.Machine.Word.W16.Word.W16. (* H *)
 
 (* The word, 32 bits. *)
-Module W := JW.Coding.Machine.Word.W32.Word.W32.
+Module W := JW.Coding.Machine.Word.W32.Word.W32. (* W *)
 
 (* The doubleword, 64 bits. *)
-Module D := JW.Coding.Machine.Word.W64.Word.W64.
+Module D := JW.Coding.Machine.Word.W64.Word.W64. (* D *)

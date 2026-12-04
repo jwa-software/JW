@@ -12,6 +12,7 @@ Local Unset Elimination Schemes.
 
 Module Option. (* Option *)
 
+(* Option.T *)
 Inductive T (A : Type) : Type :=
   | None : T A
   | Some : A -> T A.
@@ -21,7 +22,7 @@ Arguments Some {A} a.
 
 Abbreviation Option := T.
 
-(* map *)
+(* Option.map *)
 (* [forall {A : Type} {B : Type}, (A -> B) -> Option A -> Option B] *)
 Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   match o return Option B with
@@ -30,7 +31,7 @@ Definition map := fun {A : Type} {B : Type} (f : A -> B) (o : Option A) .
   end.
 
 (* The value handed on to [f], which may fail in turn; [None] stays [None]. *)
-(* bind *)
+(* Option.bind *)
 (* [forall {A : Type} {B : Type}, Option A -> (A -> Option B) -> Option B] *)
 Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) .
   match o with
@@ -38,10 +39,10 @@ Definition bind := fun {A : Type} {B : Type} (o : Option A) (f : A -> Option B) 
   | Some a => f a
   end.
 
-Module unwrap. (* unwrap *)
+Module unwrap. (* Option.unwrap *)
 
 (* The value held, or [d] when there is none. *)
-(* unwrap.or *)
+(* Option.unwrap.or *)
 (* [forall {A : Type}, A -> Option A -> A] *)
 Definition or := fun {A : Type} (d : A) (o : Option A) .
   match o with
@@ -49,13 +50,13 @@ Definition or := fun {A : Type} (d : A) (o : Option A) .
   | Some a => a
   end.
 
-End unwrap. (* unwrap *)
+End unwrap. (* Option.unwrap *)
 
 (* The value held, given a proof that there is one: at [None] the proof
  * refutes [None = None], so no call reaches that branch and it answers by
  * eliminating [Falsum].
  *)
-(* unwrap *)
+(* Option.unwrap *)
 (* [forall {A : Type} (o : Option A), ~ (o = None) -> A] *)
 Definition unwrap := fun {A : Type} (o : Option A) .
   match o as p return ~ (p = None) -> A with
@@ -64,9 +65,9 @@ Definition unwrap := fun {A : Type} (o : Option A) .
   | Some a => fun (_ : ~ (Some a = None)) . a
   end.
 
-Module test. (* test *)
+Module test. (* Option.test *)
 
-(* test.some *)
+(* Option.test.some *)
 (* [forall {A : Type}, Option A -> Bool] *)
 Definition some := fun {A : Type} (o : Option A) .
   match o with
@@ -74,7 +75,7 @@ Definition some := fun {A : Type} (o : Option A) .
   | Some _ => true
   end.
 
-(* test.none *)
+(* Option.test.none *)
 (* [forall {A : Type}, Option A -> Bool] *)
 Definition none := fun {A : Type} (o : Option A) .
   match o with
@@ -82,10 +83,10 @@ Definition none := fun {A : Type} (o : Option A) .
   | Some _ => false
   end.
 
-End test. (* test *)
+End test. (* Option.test *)
 
 (* Both hold nothing, or both hold values that [tester] passes. *)
-(* equal_to *)
+(* Option.equal_to *)
 (* [forall {A : Type}, (A -> A -> Bool) -> Option A -> Option A -> Bool] *)
 Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) (o2 : Option A) .
   match o1, o2 with
@@ -94,9 +95,9 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) 
   | _,      _      => false
   end.
 
-Module some. (* some *)
+Module some. (* Option.some *)
 
-(* some.injectivity *)
+(* Option.some.injectivity *)
 Theorem injectivity
   : forall {A : Type} {a : A} {b : A}, Some a = Some b -> a = b.
 Proof.
@@ -107,11 +108,11 @@ Proof.
   ipso e'.
 Qed.
 
-End some. (* some *)
+End some. (* Option.some *)
 
-Module mapping. (* mapping *)
+Module mapping. (* Option.mapping *)
 
-(* mapping.identity *)
+(* Option.mapping.identity *)
 Theorem identity
   : forall {A : Type} (o : Option A), map (fun (a : A) . a) o = o.
 Proof.
@@ -119,7 +120,7 @@ Proof.
   match o with | | a end; simpl map in |- *; quod idem est.
 Qed.
 
-(* mapping.composition *)
+(* Option.mapping.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} (f : A -> B) (g : B -> C) (o : Option A),
       map g (map f o) = map (fun (a : A) . g (f a)) o.
@@ -128,13 +129,13 @@ Proof.
   match o with | | a end; simpl in |- *; quod idem est.
 Qed.
 
-End mapping. (* mapping *)
+End mapping. (* Option.mapping *)
 
-Module binding. (* binding *)
+Module binding. (* Option.binding *)
 
-Module left. (* binding.left *)
+Module left. (* Option.binding.left *)
 
-(* binding.left.identity *)
+(* Option.binding.left.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (a : A) (f : A -> Option B), bind (Some a) f = f a.
 Proof.
@@ -143,11 +144,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* binding.left *)
+End left. (* Option.binding.left *)
 
-Module right. (* binding.right *)
+Module right. (* Option.binding.right *)
 
-(* binding.right.identity *)
+(* Option.binding.right.identity *)
 Theorem identity
   : forall {A : Type} (o : Option A), bind o (fun (a : A) . Some a) = o.
 Proof.
@@ -155,9 +156,9 @@ Proof.
   match o with | | a end; simpl bind in |- *; quod idem est.
 Qed.
 
-End right. (* binding.right *)
+End right. (* Option.binding.right *)
 
-(* binding.associativity *)
+(* Option.binding.associativity *)
 Theorem associativity
   : forall {A : Type} {B : Type} {C : Type} (o : Option A) (f : A -> Option B)
       (g : B -> Option C),
@@ -167,13 +168,13 @@ Proof.
   match o with | | a end; simpl in |- *; quod idem est.
 Qed.
 
-End binding. (* binding *)
+End binding. (* Option.binding *)
 
-Module unwrapping. (* unwrapping *)
+Module unwrapping. (* Option.unwrapping *)
 
-Module or. (* unwrapping.or *)
+Module or. (* Option.unwrapping.or *)
 
-(* unwrapping.or.retraction *)
+(* Option.unwrapping.or.retraction *)
 Theorem retraction
   : forall {A : Type} (d : A) (a : A), unwrap.or d (Some a) = a.
 Proof.
@@ -182,7 +183,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* unwrapping.or.fallback *)
+(* Option.unwrapping.or.fallback *)
 Theorem fallback
   : forall {A : Type} (d : A), unwrap.or d None = d.
 Proof.
@@ -191,9 +192,9 @@ Proof.
   quod idem est.
 Qed.
 
-End or. (* unwrapping.or *)
+End or. (* Option.unwrapping.or *)
 
-(* unwrapping.retraction *)
+(* Option.unwrapping.retraction *)
 Theorem retraction
   : forall {A : Type} (a : A) (h : ~ (Some a = None)), unwrap (Some a) h = a.
 Proof.
@@ -202,7 +203,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* unwrapping.restoration *)
+(* Option.unwrapping.restoration *)
 Theorem restoration
   : forall {A : Type} (o : Option A) (h : ~ (o = None)), Some (unwrap o h) = o.
 Proof.
@@ -214,7 +215,7 @@ Proof.
 Qed.
 
 (* The value does not depend on which proof of [~ (o = None)] is given. *)
-(* unwrapping.irrelevance *)
+(* Option.unwrapping.irrelevance *)
 Theorem irrelevance
   : forall {A : Type} (o : Option A) (h1 : ~ (o = None)) (h2 : ~ (o = None)),
       unwrap o h1 = unwrap o h2.
@@ -226,13 +227,13 @@ Proof.
     quod idem est.
 Qed.
 
-End unwrapping. (* unwrapping *)
+End unwrapping. (* Option.unwrapping *)
 
-Module classification. (* classification *)
+Module classification. (* Option.classification *)
 
-Module some. (* classification.some *)
+Module some. (* Option.classification.some *)
 
-(* classification.some.specification *)
+(* Option.classification.some.specification *)
 Theorem specification
   : forall {A : Type} (o : Option A), test.some o = true <-> forsome (a : A), o = Some a.
 Proof.
@@ -251,11 +252,11 @@ Proof.
     quod idem est.
 Qed.
 
-End some. (* classification.some *)
+End some. (* Option.classification.some *)
 
-Module none. (* classification.none *)
+Module none. (* Option.classification.none *)
 
-(* classification.none.specification *)
+(* Option.classification.none.specification *)
 Theorem specification
   : forall {A : Type} (o : Option A), test.none o = true <-> o = None.
 Proof.
@@ -272,13 +273,13 @@ Proof.
     quod idem est.
 Qed.
 
-End none. (* classification.none *)
+End none. (* Option.classification.none *)
 
-End classification. (* classification *)
+End classification. (* Option.classification *)
 
-Module equality. (* equality *)
+Module equality. (* Option.equality *)
 
-(* equality.reflection *)
+(* Option.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {C : Comparable A} (o1 : Option A) (o2 : Option A),
       equal_to Comparable.equal_to o1 o2 = true <-> o1 = o2.
@@ -297,7 +298,7 @@ Proof.
       ipso (modus aequans &r, (some.injectivity &e)).
 Qed.
 
-End equality. (* equality *)
+End equality. (* Option.equality *)
 
 (* An option tells its values apart when the values it holds do. *)
 Instance Option_comparable

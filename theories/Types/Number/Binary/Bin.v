@@ -38,6 +38,7 @@ Module Signed. (* Bin.Signed *)
  * can itself be zero admits both [+ 0] and [- 0], and equality on this type
  * is structural.
  *)
+(* Bin.Signed.T *)
 Inductive T : Type :=
   | Negative : Nat.Fast -> T
   | Zero     : T
@@ -48,7 +49,7 @@ Abbreviation Signed := T.
 (* The eliminator behind the [destruct] tactic, written out: no recursion,
  * since no constructor carries a [Signed].
  *)
-(* Signed.induction *)
+(* Bin.Signed.induction *)
 Definition induction
   : forall (P : Signed -> Prop),
       (forall (p : Nat.Fast), P (Negative p)) ->
@@ -73,7 +74,7 @@ Local Notation "0"   := Zero (only parsing).
 Local Notation "+ p" := (Positive p) (at level 35, right associativity, only parsing).
 Local Notation "- p" := (Negative p) (at level 35, right associativity, only parsing).
 
-(* Signed.negate *)
+(* Bin.Signed.negate *)
 (* [Signed -> Signed] *)
 Definition negate := fun (x : Signed) .
   match x with
@@ -82,7 +83,7 @@ Definition negate := fun (x : Signed) .
   | + p => - p
   end.
 
-(* Signed.abs *)
+(* Bin.Signed.abs *)
 (* [Signed -> Nat0.Fast] *)
 Definition abs := fun (x : Signed) .
   match x with
@@ -92,7 +93,7 @@ Definition abs := fun (x : Signed) .
   end.
 
 (* The positive part, zero below it; [add] is written from it. *)
-(* Signed.ramp *)
+(* Bin.Signed.ramp *)
 (* [Signed -> Nat0.Fast] *)
 Definition ramp := fun (x : Signed) .
   match x with
@@ -101,16 +102,16 @@ Definition ramp := fun (x : Signed) .
   | + p => Nat0.Fast.Positive p
   end.
 
-Module convert. (* Signed.convert *)
+Module convert. (* Bin.Signed.convert *)
 
-Module into. (* Signed.convert.into *)
+Module into. (* Bin.Signed.convert.into *)
 
-Module nat0. (* Signed.convert.into.nat0 *)
+Module nat0. (* Bin.Signed.convert.into.nat0 *)
 
 (* The conversions down: [None] below zero for [Nat0.Fast], and at or below
  * it for [Nat.Fast], which has no zero to answer with.
  *)
-(* Signed.convert.into.nat0.fast *)
+(* Bin.Signed.convert.into.nat0.fast *)
 (* [Signed -> Option Nat0.Fast] *)
 Definition fast := fun (x : Signed) .
   match x with
@@ -119,11 +120,11 @@ Definition fast := fun (x : Signed) .
   | + p => Some (Nat0.Fast.Positive p)
   end.
 
-End nat0. (* Signed.convert.into.nat0 *)
+End nat0. (* Bin.Signed.convert.into.nat0 *)
 
-Module nat. (* Signed.convert.into.nat *)
+Module nat. (* Bin.Signed.convert.into.nat *)
 
-(* Signed.convert.into.nat.fast *)
+(* Bin.Signed.convert.into.nat.fast *)
 (* [Signed -> Option Nat.Fast] *)
 Definition fast := fun (x : Signed) .
   match x with
@@ -132,12 +133,12 @@ Definition fast := fun (x : Signed) .
   | + p => Some p
   end.
 
-End nat. (* Signed.convert.into.nat *)
+End nat. (* Bin.Signed.convert.into.nat *)
 
 (* The bridge to the unary signed type, used to state the laws:
  * [Nat.Fast.convert.into.nat] is unary, so this is for proofs, not for computing.
  *)
-(* Signed.convert.into.integer *)
+(* Bin.Signed.convert.into.integer *)
 (* [Signed -> Integer] *)
 Definition integer := fun (x : Signed) .
   match x with
@@ -149,7 +150,7 @@ Definition integer := fun (x : Signed) .
 (* Zero prints as [0], not [-0]: [Literal.DEC.Signed] has only the two
  * signs, so one of them carries zero.
  *)
-(* Signed.convert.into.numeral *)
+(* Bin.Signed.convert.into.numeral *)
 (* [Signed -> Literal.Signed] *)
 Definition numeral := fun (x : Signed) .
   match x with
@@ -167,21 +168,21 @@ Definition numeral := fun (x : Signed) .
           (Nat.Fast.convert.into.digits p Literal.DEC.Unsigned.End))
   end.
 
-End into. (* Signed.convert.into *)
+End into. (* Bin.Signed.convert.into *)
 
-Module from. (* Signed.convert.from *)
+Module from. (* Bin.Signed.convert.from *)
 
-Module nat. (* Signed.convert.from.nat *)
+Module nat. (* Bin.Signed.convert.from.nat *)
 
-(* Signed.convert.from.nat.fast *)
+(* Bin.Signed.convert.from.nat.fast *)
 (* [Nat.Fast -> Signed] *)
 Definition fast := fun (p : Nat.Fast) . (+ p).
 
-End nat. (* Signed.convert.from.nat *)
+End nat. (* Bin.Signed.convert.from.nat *)
 
-Module nat0. (* Signed.convert.from.nat0 *)
+Module nat0. (* Bin.Signed.convert.from.nat0 *)
 
-(* Signed.convert.from.nat0.fast *)
+(* Bin.Signed.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Signed] *)
 Definition fast := fun (n : Nat0.Fast) .
   match n return Signed with
@@ -189,13 +190,13 @@ Definition fast := fun (n : Nat0.Fast) .
   | Nat0.Fast.Positive p => + p
   end.
 
-End nat0. (* Signed.convert.from.nat0 *)
+End nat0. (* Bin.Signed.convert.from.nat0 *)
 
 (* [Nat0.Fast] reads the magnitude, the sign is applied after. [- 0] reads as
  * zero, this type having one zero and [negate] sending it to itself.
  * Hexadecimal is refused there too, so a literal carries only [0] and [1].
  *)
-(* Signed.convert.from.numeral *)
+(* Bin.Signed.convert.from.numeral *)
 (* [Literal.Signed -> Option Signed] *)
 Definition numeral := fun (s : Literal.Signed) .
   match s with
@@ -207,13 +208,13 @@ Definition numeral := fun (s : Literal.Signed) .
   | Literal.Signed.HEX _ => None
   end.
 
-End from. (* Signed.convert.from *)
+End from. (* Bin.Signed.convert.from *)
 
-End convert. (* Signed.convert *)
+End convert. (* Bin.Signed.convert *)
 
-Module sub. (* Signed.sub *)
+Module sub. (* Bin.Signed.sub *)
 
-Module nat. (* Signed.sub.nat *)
+Module nat. (* Bin.Signed.sub.nat *)
 
 (* [Nat.Fast.difference p q] forgets the magnitude when [p] is the smaller of the two,
  * reporting a bare [Less], so the size of a negative answer has to be fetched
@@ -222,7 +223,7 @@ Module nat. (* Signed.sub.nat *)
  * through to zero. Total, with no unreachable branch, at the price of walking
  * the bits twice.
  *)
-(* Signed.sub.nat.fast *)
+(* Bin.Signed.sub.nat.fast *)
 (* [Nat.Fast -> Nat.Fast -> Signed] *)
 Definition fast := fun (p : Nat.Fast) (q : Nat.Fast) .
   match Nat.Fast.difference p q, Nat.Fast.difference q p with
@@ -231,11 +232,11 @@ Definition fast := fun (p : Nat.Fast) (q : Nat.Fast) .
   | _, _                        => 0
   end.
 
-End nat. (* Signed.sub.nat *)
+End nat. (* Bin.Signed.sub.nat *)
 
-Module nat0. (* Signed.sub.nat0 *)
+Module nat0. (* Bin.Signed.sub.nat0 *)
 
-(* Signed.sub.nat0.fast *)
+(* Bin.Signed.sub.nat0.fast *)
 (* [Nat0.Fast -> Nat0.Fast -> Signed] *)
 Definition fast := fun (a : Nat0.Fast) (b : Nat0.Fast) .
   match a, b with
@@ -245,15 +246,15 @@ Definition fast := fun (a : Nat0.Fast) (b : Nat0.Fast) .
   | Nat0.Fast.Positive p, Nat0.Fast.Positive q => sub.nat.fast p q
   end.
 
-End nat0. (* Signed.sub.nat0 *)
+End nat0. (* Bin.Signed.sub.nat0 *)
 
-End sub. (* Signed.sub *)
+End sub. (* Bin.Signed.sub *)
 
 (* Every value is [ramp x] less [ramp (negate x)], one of which is always
  * zero, so a sum is a single difference of two nonnegative numbers instead of
  * nine sign cases. [Integer.add] is written the same way over [Nat0].
  *)
-(* Signed.add *)
+(* Bin.Signed.add *)
 (* [Signed -> Signed -> Signed] *)
 Definition add := fun (x : Signed) (y : Signed) .
   sub.nat0.fast (ramp x + ramp y)%nat0_fast
@@ -264,7 +265,7 @@ Notation "x + y" := (add x y) (only parsing)
 
 Local Open Scope jw_bin_signed_scope.
 
-(* Signed.sub *)
+(* Bin.Signed.sub *)
 (* [Signed -> Signed -> Signed] *)
 Definition sub := fun (x : Signed) (y : Signed) . x + negate y.
 
@@ -274,7 +275,7 @@ Notation "x - y" := (sub x y) (only parsing)
 (* The magnitudes multiply in [Nat.Fast], and the sign is positive exactly when the
  * two signs agree.
  *)
-(* Signed.mul *)
+(* Bin.Signed.mul *)
 (* [Signed -> Signed -> Signed] *)
 Definition mul := fun (x : Signed) (y : Signed) .
   match x with
@@ -299,7 +300,7 @@ Notation "x * y" := (mul x y) (only parsing)
 (* The divisor is a [Nat.Fast], so it is never zero: the magnitude is divided and
  * the sign carried over, so the quotient rounds toward zero.
  *)
-(* Signed.divide *)
+(* Bin.Signed.divide *)
 (* [Signed -> Nat.Fast -> Signed] *)
 Definition divide := fun (x : Signed) (d : Nat.Fast) .
   match x with
@@ -313,7 +314,7 @@ Notation "x /. y" := (divide x y) (only parsing)
 
 (* The witness is a [Nat.Fast], so it is never zero and [<] is strict.
  *)
-(* Signed.LessThan *)
+(* Bin.Signed.LessThan *)
 (* [Signed -> Signed -> Prop] *)
 Definition LessThan := fun (x : Signed) (y : Signed) .
   forsome (k : Nat.Fast), x + (+ k) = y.
@@ -321,7 +322,7 @@ Definition LessThan := fun (x : Signed) (y : Signed) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_bin_signed_scope.
 
-(* Signed.LessThanOrEqualTo *)
+(* Bin.Signed.LessThanOrEqualTo *)
 (* [Signed -> Signed -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -345,7 +346,7 @@ Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
  * smaller number, so those two arguments reach [Nat.Fast.compare] the other way
  * round.
  *)
-(* Signed.compare *)
+(* Bin.Signed.compare *)
 (* [Signed -> Signed -> Comparison] *)
 Definition compare := fun (x : Signed) (y : Signed) .
   match x with
@@ -393,9 +394,9 @@ Abbreviation max := (Ordered.max compare).
 (* The laws state this type against [Integer] through [convert.into.integer].
  * The signed laws are proved there, so agreement carries them.
  *)
-Module conversion. (* Signed.conversion *)
+Module conversion. (* Bin.Signed.conversion *)
 
-(* Signed.conversion.injectivity *)
+(* Bin.Signed.conversion.injectivity *)
 Theorem injectivity
   : forall {x : Signed} {y : Signed},
       convert.into.integer x = convert.into.integer y -> x = y.
@@ -440,7 +441,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Signed.conversion.comparison *)
+(* Bin.Signed.conversion.comparison *)
 Theorem comparison
   : forall (x : Signed) (y : Signed),
       compare x y = Integer.compare (convert.into.integer x) (convert.into.integer y).
@@ -471,9 +472,9 @@ Proof.
     + ipso (Nat.Fast.conversion.comparison &p &q).
 Qed.
 
-Module comparison. (* Signed.conversion.comparison *)
+Module comparison. (* Bin.Signed.conversion.comparison *)
 
-(* Signed.conversion.comparison.equality *)
+(* Bin.Signed.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Signed) (y : Signed),
       equal_to x y = Integer.equal_to (convert.into.integer x) (convert.into.integer y).
@@ -484,9 +485,9 @@ Proof.
   quod idem est.
 Qed.
 
-End comparison. (* Signed.conversion.comparison *)
+End comparison. (* Bin.Signed.conversion.comparison *)
 
-(* Signed.conversion.minimum *)
+(* Bin.Signed.conversion.minimum *)
 Theorem minimum
   : forall (x : Signed) (y : Signed),
       convert.into.integer (min x y)
@@ -499,7 +500,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Signed.conversion.maximum *)
+(* Bin.Signed.conversion.maximum *)
 Theorem maximum
   : forall (x : Signed) (y : Signed),
       convert.into.integer (max x y)
@@ -517,7 +518,7 @@ Qed.
  * contradicts the order on [Nat], and [Equal] facing [Greater] would need [p + d] to
  * equal [p] in [Nat], which no [Nat.Fast] permits.
  *)
-(* Signed.conversion.difference *)
+(* Bin.Signed.conversion.difference *)
 Theorem difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
       convert.into.integer (sub.nat.fast p q)
@@ -573,7 +574,7 @@ Proof.
               (Nat.Fast.convert.into.nat &p) (Nat.Fast.convert.into.nat &q) (Nat.Fast.convert.into.nat &d)), &forward).
 Qed.
 
-(* Signed.conversion.negation *)
+(* Bin.Signed.conversion.negation *)
 Theorem negation
   : forall (x : Signed),
       convert.into.integer (negate x) = Integer.negate (convert.into.integer x).
@@ -588,7 +589,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Signed.conversion.embedding *)
+(* Bin.Signed.conversion.embedding *)
 Theorem embedding
   : forall (n : Nat0.Fast),
       convert.into.integer (convert.from.nat0.fast n)
@@ -598,10 +599,10 @@ Proof.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-Module difference. (* Signed.conversion.difference *)
+Module difference. (* Bin.Signed.conversion.difference *)
 
 (* [difference] with the zero cases added. *)
-(* Signed.conversion.difference.extension *)
+(* Bin.Signed.conversion.difference.extension *)
 Theorem extension
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.into.integer (sub.nat0.fast a b)
@@ -621,9 +622,9 @@ Proof.
     + ipso (conversion.difference &p &q).
 Qed.
 
-End difference. (* Signed.conversion.difference *)
+End difference. (* Bin.Signed.conversion.difference *)
 
-(* Signed.conversion.addition *)
+(* Bin.Signed.conversion.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x + y) = Integer.add (convert.into.integer x) (convert.into.integer y).
@@ -666,7 +667,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Signed.conversion.subtraction *)
+(* Bin.Signed.conversion.subtraction *)
 Theorem subtraction
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x - y) = Integer.sub (convert.into.integer x) (convert.into.integer y).
@@ -678,7 +679,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Signed.conversion.order *)
+(* Bin.Signed.conversion.order *)
 Theorem order
   : forall (x : Signed) (y : Signed),
       LessThan x y <-> Integer.LessThan (convert.into.integer x) (convert.into.integer y).
@@ -711,9 +712,9 @@ Proof.
     ipso (conversion.injectivity &f).
 Qed.
 
-Module reflexive. (* Signed.conversion.reflexive *)
+Module reflexive. (* Bin.Signed.conversion.reflexive *)
 
-(* Signed.conversion.reflexive.order *)
+(* Bin.Signed.conversion.reflexive.order *)
 Theorem order
   : forall (x : Signed) (y : Signed),
       LessThanOrEqualTo x y
@@ -734,9 +735,9 @@ Proof.
     + ipso (disjoin _, (modus aequans (conversion.order &x &y), &l)).
 Qed.
 
-End reflexive. (* Signed.conversion.reflexive *)
+End reflexive. (* Bin.Signed.conversion.reflexive *)
 
-(* Signed.conversion.multiplication *)
+(* Bin.Signed.conversion.multiplication *)
 Theorem multiplication
   : forall (x : Signed) (y : Signed),
       convert.into.integer (x * y) = Integer.mul (convert.into.integer x) (convert.into.integer y).
@@ -767,7 +768,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Signed.conversion.division *)
+(* Bin.Signed.conversion.division *)
 Theorem division
   : forall (x : Signed) (d : Nat.Fast),
       convert.into.integer (x /. d) = (convert.into.integer x /. Nat.Fast.convert.into.nat d)%z.
@@ -800,7 +801,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Signed.conversion.ramp *)
+(* Bin.Signed.conversion.ramp *)
 Theorem ramp
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (ramp x) = Integer.ramp (convert.into.integer x).
 Proof.
@@ -808,7 +809,7 @@ Proof.
   match &x with | Negative p | Zero | Positive p end; simpl in |- *; quod idem est.
 Qed.
 
-(* Signed.conversion.magnitude *)
+(* Bin.Signed.conversion.magnitude *)
 Theorem magnitude
   : forall (x : Signed), Nat0.Fast.convert.into.nat0 (abs x) = Integer.abs (convert.into.integer x).
 Proof.
@@ -844,22 +845,22 @@ Qed.
     :: constr:(@Bin.Signed.conversion.reflexive.order)
     :: known ().
 
-End conversion. (* Signed.conversion *)
+End conversion. (* Bin.Signed.conversion *)
 
-Module narrowing. (* Signed.narrowing *)
+Module narrowing. (* Bin.Signed.narrowing *)
 
-Module nat0. (* Signed.narrowing.nat0 *)
+Module nat0. (* Bin.Signed.narrowing.nat0 *)
 
-Module fast. (* Signed.narrowing.nat0.fast *)
+Module fast. (* Bin.Signed.narrowing.nat0.fast *)
 
-(* Signed.narrowing.nat0.fast.retraction *)
+(* Bin.Signed.narrowing.nat0.fast.retraction *)
 Theorem retraction : forall (n : Nat0.Fast), convert.into.nat0.fast (convert.from.nat0.fast n) = Some n.
 Proof.
   intro n.
   match &n with | | p end; simpl in |- *; quod idem est.
 Qed.
 
-(* Signed.narrowing.nat0.fast.specification *)
+(* Bin.Signed.narrowing.nat0.fast.specification *)
 Theorem specification : forall (x : Signed) (n : Nat0.Fast), convert.into.nat0.fast x = Some n <-> x = convert.from.nat0.fast n.
 Proof.
   intros x n.
@@ -881,15 +882,15 @@ Proof.
     ipso (narrowing.nat0.fast.retraction &n).
 Qed.
 
-End fast. (* Signed.narrowing.nat0.fast *)
+End fast. (* Bin.Signed.narrowing.nat0.fast *)
 
-End nat0. (* Signed.narrowing.nat0 *)
+End nat0. (* Bin.Signed.narrowing.nat0 *)
 
-End narrowing. (* Signed.narrowing *)
+End narrowing. (* Bin.Signed.narrowing *)
 
-Module addition. (* Signed.addition *)
+Module addition. (* Bin.Signed.addition *)
 
-(* Signed.addition.associativity *)
+(* Bin.Signed.addition.associativity *)
 Theorem associativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x + y) + z = x + (y + z).
@@ -899,7 +900,7 @@ Proof.
   ipso (Integer.addition.associativity _ _ _).
 Qed.
 
-(* Signed.addition.commutativity *)
+(* Bin.Signed.addition.commutativity *)
 Theorem commutativity
   : forall (x : Signed) (y : Signed), x + y = y + x.
 Proof.
@@ -908,7 +909,7 @@ Proof.
   ipso (Integer.addition.commutativity _ _).
 Qed.
 
-(* Signed.addition.identity *)
+(* Bin.Signed.addition.identity *)
 Theorem identity
   : forall (x : Signed), (0 + x = x) /\ (x + 0 = x).
 Proof.
@@ -920,7 +921,7 @@ Proof.
     ipso (Integer.addition.right.identity _).
 Qed.
 
-(* Signed.addition.inverse *)
+(* Bin.Signed.addition.inverse *)
 Theorem inverse
   : forall (x : Signed), (negate x + x = 0) /\ (x + negate x = 0).
 Proof.
@@ -932,13 +933,13 @@ Proof.
     ipso (Integer.addition.right.inverse _).
 Qed.
 
-End addition. (* Signed.addition *)
+End addition. (* Bin.Signed.addition *)
 
-Module order. (* Signed.order *)
+Module order. (* Bin.Signed.order *)
 
-Module strict. (* Signed.order.strict *)
+Module strict. (* Bin.Signed.order.strict *)
 
-(* Signed.order.strict.transitivity *)
+(* Bin.Signed.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : Signed} {y : Signed} {z : Signed},
       x < y -> y < z -> x < z.
@@ -948,13 +949,13 @@ Proof.
   ipso (Integer.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* Signed.order.strict *)
+End strict. (* Bin.Signed.order.strict *)
 
-End order. (* Signed.order *)
+End order. (* Bin.Signed.order *)
 
-Module multiplication. (* Signed.multiplication *)
+Module multiplication. (* Bin.Signed.multiplication *)
 
-(* Signed.multiplication.commutativity *)
+(* Bin.Signed.multiplication.commutativity *)
 Theorem commutativity
   : forall (x : Signed) (y : Signed), x * y = y * x.
 Proof.
@@ -963,7 +964,7 @@ Proof.
   ipso (Integer.multiplication.commutativity _ _).
 Qed.
 
-(* Signed.multiplication.associativity *)
+(* Bin.Signed.multiplication.associativity *)
 Theorem associativity
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x * y) * z = x * (y * z).
@@ -973,7 +974,7 @@ Proof.
   ipso (Integer.multiplication.associativity _ _ _).
 Qed.
 
-(* Signed.multiplication.identity *)
+(* Bin.Signed.multiplication.identity *)
 Theorem identity
   : forall (x : Signed), ((+ Nat.Fast.Unity) * x = x) /\ (x * (+ Nat.Fast.Unity) = x).
 Proof.
@@ -985,11 +986,11 @@ Proof.
     ipso (Integer.multiplication.right.identity _).
 Qed.
 
-Module distributivity. (* Signed.multiplication.distributivity *)
+Module distributivity. (* Bin.Signed.multiplication.distributivity *)
 
-Module over. (* Signed.multiplication.distributivity.over *)
+Module over. (* Bin.Signed.multiplication.distributivity.over *)
 
-(* Signed.multiplication.distributivity.over.addition *)
+(* Bin.Signed.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Signed) (y : Signed) (z : Signed),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -1002,15 +1003,15 @@ Proof.
     ipso (Integer.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 
-End over. (* Signed.multiplication.distributivity.over *)
+End over. (* Bin.Signed.multiplication.distributivity.over *)
 
-End distributivity. (* Signed.multiplication.distributivity *)
+End distributivity. (* Bin.Signed.multiplication.distributivity *)
 
-End multiplication. (* Signed.multiplication *)
+End multiplication. (* Bin.Signed.multiplication *)
 
-Module comparison. (* Signed.comparison *)
+Module comparison. (* Bin.Signed.comparison *)
 
-(* Signed.comparison.antisymmetry *)
+(* Bin.Signed.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Signed) (y : Signed),
       compare x y = Comparison.transpose (compare y x).
@@ -1020,7 +1021,7 @@ Proof.
   ipso (Integer.comparison.antisymmetry _ _).
 Qed.
 
-(* Signed.comparison.specification *)
+(* Bin.Signed.comparison.specification *)
 Theorem specification
   : forall (x : Signed) (y : Signed),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
@@ -1045,7 +1046,7 @@ Proof.
       ipso (modus aequans &equality, &e).
 Qed.
 
-End comparison. (* Signed.comparison *)
+End comparison. (* Bin.Signed.comparison *)
 
 End Signed. (* Bin.Signed *)
 

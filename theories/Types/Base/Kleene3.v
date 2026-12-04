@@ -23,6 +23,7 @@ Module Kleene3. (* Kleene3 *)
 (* The constructors in the truth order, from the greatest to the least:
  * [and] takes the lesser of its arguments and [or] the greater.
  *)
+(* Kleene3.T *)
 Inductive T : Type :=
   | true    : T
   | unknown : T
@@ -30,7 +31,7 @@ Inductive T : Type :=
 
 Abbreviation Kleene3 := T.
 
-(* negate *)
+(* Kleene3.negate *)
 (* [Kleene3 -> Kleene3] *)
 Definition negate := fun (v : Kleene3) .
   match v with
@@ -42,7 +43,7 @@ Definition negate := fun (v : Kleene3) .
 Notation "! v" := (negate v) (only parsing)
   : jw_kleene3_scope.
 
-(* and *)
+(* Kleene3.and *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -59,7 +60,7 @@ Definition and := fun (v1 : Kleene3) (v2 : Kleene3) .
 Notation "v1 && v2" := (and v1 v2) (only parsing)
   : jw_kleene3_scope.
 
-(* or *)
+(* Kleene3.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition or := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -81,18 +82,18 @@ Local Open Scope jw_kleene3_scope.
 (* Kleene's implication, [! v1 || v2]: [implies unknown unknown] is
  * [unknown], not [true], since neither side is known.
  *)
-(* implies *)
+(* Kleene3.implies *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
 Definition implies := fun (v1 : Kleene3) (v2 : Kleene3) . ! v1 || v2.
 
-Module convert. (* convert *)
+Module convert. (* Kleene3.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Kleene3.convert.into *)
 
 (* The decision, when the value is known: the partial inverse of
  * [convert.from.bool].
  *)
-(* convert.into.bool *)
+(* Kleene3.convert.into.bool *)
 (* [Kleene3 -> Option Bool] *)
 Definition bool := fun (v : Kleene3) .
   match v with
@@ -101,12 +102,12 @@ Definition bool := fun (v : Kleene3) .
   | false   => Some Bool.false
   end.
 
-End into. (* convert.into *)
+End into. (* Kleene3.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Kleene3.convert.from *)
 
 (* The known values, [Bool.true] to [true] and [Bool.false] to [false]. *)
-(* convert.from.bool *)
+(* Kleene3.convert.from.bool *)
 (* [Bool -> Kleene3] *)
 Definition bool := fun (b : Bool) .
   match b with
@@ -114,16 +115,16 @@ Definition bool := fun (b : Bool) .
   | Bool.false => false
   end.
 
-End from. (* convert.from *)
+End from. (* Kleene3.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Kleene3.convert *)
 
 (* The constructors are qualified here, since past [test.true] a bare [true]
  * in a pattern would bind a variable.
  *)
-Module test. (* test *)
+Module test. (* Kleene3.test *)
 
-(* test.true *)
+(* Kleene3.test.true *)
 (* [Kleene3 -> Bool] *)
 Definition true := fun (v : Kleene3) .
   match v with
@@ -132,9 +133,9 @@ Definition true := fun (v : Kleene3) .
   | Kleene3.false   => Bool.false
   end.
 
-Module not. (* test.not *)
+Module not. (* Kleene3.test.not *)
 
-(* test.not.false *)
+(* Kleene3.test.not.false *)
 (* [Kleene3 -> Bool] *)
 Definition false := fun (v : Kleene3) .
   match v with
@@ -143,14 +144,14 @@ Definition false := fun (v : Kleene3) .
   | Kleene3.false   => Bool.false
   end.
 
-End not. (* test.not *)
+End not. (* Kleene3.test.not *)
 
-End test. (* test *)
+End test. (* Kleene3.test *)
 
 (* The truth order, [false] below [unknown] below [true], read as the answer
  * of a three-way comparison.
  *)
-(* compare *)
+(* Kleene3.compare *)
 (* [Kleene3 -> Kleene3 -> Comparison] *)
 Definition compare := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -196,7 +197,7 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* The strict truth order, [false < unknown < true]. *)
-(* TruthLessThan *)
+(* Kleene3.TruthLessThan *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition TruthLessThan := fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -219,7 +220,7 @@ Notation "v1 < v2" := (TruthLessThan v1 v2) (only parsing)
   : jw_kleene3_scope.
 
 (* The truth order, [false <= unknown <= true]. *)
-(* TruthLessThanOrEqualTo *)
+(* Kleene3.TruthLessThanOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition TruthLessThanOrEqualTo := Closure.Reflexive TruthLessThan.
 
@@ -239,7 +240,7 @@ Notation "'(<=)'" := TruthLessThanOrEqualTo (only parsing)
 (* The information order: [unknown] lies below the two known values, which
  * are not comparable, so the order is not total.
  *)
-(* InformationLessThanOrEqualTo *)
+(* Kleene3.InformationLessThanOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> Prop] *)
 Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \/ v1 = v2.
@@ -247,20 +248,20 @@ Definition InformationLessThanOrEqualTo := fun (v1 : Kleene3) (v2 : Kleene3) .
 Notation "v1 [= v2" := (InformationLessThanOrEqualTo v1 v2) (only parsing)
   : jw_kleene3_scope.
 
-Module negation. (* negation *)
+Module negation. (* Kleene3.negation *)
 
-(* negation.involution *)
+(* Kleene3.negation.involution *)
 Theorem involution : forall (v : Kleene3), ! ! v = v.
 Proof.
   intros v.
   match v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module De. (* negation.De *)
+Module De. (* Kleene3.negation.De *)
 
-Module Morgan. (* negation.De.Morgan *)
+Module Morgan. (* Kleene3.negation.De.Morgan *)
 
-(* negation.De.Morgan.conjunction *)
+(* Kleene3.negation.De.Morgan.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 && v2) = ! v1 || ! v2.
 Proof.
@@ -268,7 +269,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* negation.De.Morgan.disjunction *)
+(* Kleene3.negation.De.Morgan.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3), ! (v1 || v2) = ! v1 && ! v2.
 Proof.
@@ -276,15 +277,15 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End Morgan. (* negation.De.Morgan *)
+End Morgan. (* Kleene3.negation.De.Morgan *)
 
-End De. (* negation.De *)
+End De. (* Kleene3.negation.De *)
 
 (* [v1 && ! v1] can only be either [false] or [unknown], and [v2 || ! v2]
  * can only be either [true] or [unknown]; therefore the first is never
  * above the second in the truth order.
  *)
-(* negation.Kleene *)
+(* Kleene3.negation.Kleene *)
 Theorem Kleene : forall (v1 : Kleene3) (v2 : Kleene3), v1 && ! v1 <= v2 || ! v2.
 Proof.
   intros v1 v2.
@@ -301,9 +302,9 @@ Proof.
   - ipso (disjoin _, I).
 Qed.
 
-Module truth. (* negation.truth *)
+Module truth. (* Kleene3.negation.truth *)
 
-(* negation.truth.specification *)
+(* Kleene3.negation.truth.specification *)
 Theorem specification : forall (v : Kleene3), ! v = true <-> v = false.
 Proof.
   intros v.
@@ -316,11 +317,11 @@ Proof.
   - quod idem est.
 Qed.
 
-End truth. (* negation.truth *)
+End truth. (* Kleene3.negation.truth *)
 
-Module falsity. (* negation.falsity *)
+Module falsity. (* Kleene3.negation.falsity *)
 
-(* negation.falsity.specification *)
+(* Kleene3.negation.falsity.specification *)
 Theorem specification : forall (v : Kleene3), ! v = false <-> v = true.
 Proof.
   intros v.
@@ -333,11 +334,11 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-End falsity. (* negation.falsity *)
+End falsity. (* Kleene3.negation.falsity *)
 
-Module unknown. (* negation.unknown *)
+Module unknown. (* Kleene3.negation.unknown *)
 
-(* negation.unknown.specification *)
+(* Kleene3.negation.unknown.specification *)
 Theorem specification : forall (v : Kleene3), ! v = unknown <-> v = unknown.
 Proof.
   intros v.
@@ -350,13 +351,13 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-End unknown. (* negation.unknown *)
+End unknown. (* Kleene3.negation.unknown *)
 
-End negation. (* negation *)
+End negation. (* Kleene3.negation *)
 
-Module conjunction. (* conjunction *)
+Module conjunction. (* Kleene3.conjunction *)
 
-(* conjunction.associativity *)
+(* Kleene3.conjunction.associativity *)
 Theorem associativity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 && v2) && v3 = v1 && (v2 && v3).
@@ -369,7 +370,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.commutativity *)
+(* Kleene3.conjunction.commutativity *)
 Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = v2 && v1.
 Proof.
@@ -377,7 +378,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.identity *)
+(* Kleene3.conjunction.identity *)
 Theorem identity
   : forall (v : Kleene3), (true && v = v) /\ (v && true = v).
 Proof.
@@ -390,14 +391,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.idempotence *)
+(* Kleene3.conjunction.idempotence *)
 Theorem idempotence : forall (v : Kleene3), v && v = v.
 Proof.
   intros v.
   match v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.absorption *)
+(* Kleene3.conjunction.absorption *)
 Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && (v1 || v2) = v1.
 Proof.
@@ -405,13 +406,13 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module left. (* conjunction.left *)
+Module left. (* Kleene3.conjunction.left *)
 
-Module distributivity. (* conjunction.left.distributivity *)
+Module distributivity. (* Kleene3.conjunction.left.distributivity *)
 
-Module over. (* conjunction.left.distributivity.over *)
+Module over. (* Kleene3.conjunction.left.distributivity.over *)
 
-(* conjunction.left.distributivity.over.disjunction *)
+(* Kleene3.conjunction.left.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       v1 && (v2 || v3) = (v1 && v2) || (v1 && v3).
@@ -424,19 +425,19 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* conjunction.left.distributivity.over *)
+End over. (* Kleene3.conjunction.left.distributivity.over *)
 
-End distributivity. (* conjunction.left.distributivity *)
+End distributivity. (* Kleene3.conjunction.left.distributivity *)
 
-End left. (* conjunction.left *)
+End left. (* Kleene3.conjunction.left *)
 
-Module right. (* conjunction.right *)
+Module right. (* Kleene3.conjunction.right *)
 
-Module distributivity. (* conjunction.right.distributivity *)
+Module distributivity. (* Kleene3.conjunction.right.distributivity *)
 
-Module over. (* conjunction.right.distributivity.over *)
+Module over. (* Kleene3.conjunction.right.distributivity.over *)
 
-(* conjunction.right.distributivity.over.disjunction *)
+(* Kleene3.conjunction.right.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v2 || v3) && v1 = (v2 && v1) || (v3 && v1).
@@ -449,17 +450,17 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* conjunction.right.distributivity.over *)
+End over. (* Kleene3.conjunction.right.distributivity.over *)
 
-End distributivity. (* conjunction.right.distributivity *)
+End distributivity. (* Kleene3.conjunction.right.distributivity *)
 
-End right. (* conjunction.right *)
+End right. (* Kleene3.conjunction.right *)
 
-Module distributivity. (* conjunction.distributivity *)
+Module distributivity. (* Kleene3.conjunction.distributivity *)
 
-Module over. (* conjunction.distributivity.over *)
+Module over. (* Kleene3.conjunction.distributivity.over *)
 
-(* conjunction.distributivity.over.disjunction *)
+(* Kleene3.conjunction.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 && (v2 || v3) = (v1 && v2) || (v1 && v3))
@@ -471,11 +472,11 @@ Proof.
   - ipso (conjunction.right.distributivity.over.disjunction v1 v2 v3).
 Qed.
 
-End over. (* conjunction.distributivity.over *)
+End over. (* Kleene3.conjunction.distributivity.over *)
 
-End distributivity. (* conjunction.distributivity *)
+End distributivity. (* Kleene3.conjunction.distributivity *)
 
-(* conjunction.minimum *)
+(* Kleene3.conjunction.minimum *)
 Theorem minimum
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = Ordered.min compare v1 v2.
 Proof.
@@ -484,12 +485,12 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module truth. (* conjunction.truth *)
+Module truth. (* Kleene3.conjunction.truth *)
 
 (* [true && v2] and [false && v2] reduce by themselves, so only [unknown]
  * is split on [v2].
  *)
-(* conjunction.truth.specification *)
+(* Kleene3.conjunction.truth.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = true <-> v1 = true /\ v2 = true.
 Proof.
@@ -527,11 +528,11 @@ Proof.
       ex &e quodlibet.
 Qed.
 
-End truth. (* conjunction.truth *)
+End truth. (* Kleene3.conjunction.truth *)
 
-Module falsity. (* conjunction.falsity *)
+Module falsity. (* Kleene3.conjunction.falsity *)
 
-(* conjunction.falsity.specification *)
+(* Kleene3.conjunction.falsity.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 && v2 = false <-> v1 = false \/ v2 = false.
 Proof.
@@ -566,13 +567,13 @@ Proof.
       quod idem est.
 Qed.
 
-End falsity. (* conjunction.falsity *)
+End falsity. (* Kleene3.conjunction.falsity *)
 
-End conjunction. (* conjunction *)
+End conjunction. (* Kleene3.conjunction *)
 
-Module disjunction. (* disjunction *)
+Module disjunction. (* Kleene3.disjunction *)
 
-(* disjunction.associativity *)
+(* Kleene3.disjunction.associativity *)
 Theorem associativity
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 || v2) || v3 = v1 || (v2 || v3).
@@ -585,7 +586,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.commutativity *)
+(* Kleene3.disjunction.commutativity *)
 Theorem commutativity
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = v2 || v1.
 Proof.
@@ -593,7 +594,7 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* disjunction.identity *)
+(* Kleene3.disjunction.identity *)
 Theorem identity
   : forall (v : Kleene3), (false || v = v) /\ (v || false = v).
 Proof.
@@ -606,14 +607,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.idempotence *)
+(* Kleene3.disjunction.idempotence *)
 Theorem idempotence : forall (v : Kleene3), v || v = v.
 Proof.
   intros v.
   match v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* disjunction.absorption *)
+(* Kleene3.disjunction.absorption *)
 Theorem absorption
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || (v1 && v2) = v1.
 Proof.
@@ -621,13 +622,13 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module left. (* disjunction.left *)
+Module left. (* Kleene3.disjunction.left *)
 
-Module distributivity. (* disjunction.left.distributivity *)
+Module distributivity. (* Kleene3.disjunction.left.distributivity *)
 
-Module over. (* disjunction.left.distributivity.over *)
+Module over. (* Kleene3.disjunction.left.distributivity.over *)
 
-(* disjunction.left.distributivity.over.conjunction *)
+(* Kleene3.disjunction.left.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       v1 || (v2 && v3) = (v1 || v2) && (v1 || v3).
@@ -640,19 +641,19 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* disjunction.left.distributivity.over *)
+End over. (* Kleene3.disjunction.left.distributivity.over *)
 
-End distributivity. (* disjunction.left.distributivity *)
+End distributivity. (* Kleene3.disjunction.left.distributivity *)
 
-End left. (* disjunction.left *)
+End left. (* Kleene3.disjunction.left *)
 
-Module right. (* disjunction.right *)
+Module right. (* Kleene3.disjunction.right *)
 
-Module distributivity. (* disjunction.right.distributivity *)
+Module distributivity. (* Kleene3.disjunction.right.distributivity *)
 
-Module over. (* disjunction.right.distributivity.over *)
+Module over. (* Kleene3.disjunction.right.distributivity.over *)
 
-(* disjunction.right.distributivity.over.conjunction *)
+(* Kleene3.disjunction.right.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v2 && v3) || v1 = (v2 || v1) && (v3 || v1).
@@ -665,17 +666,17 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* disjunction.right.distributivity.over *)
+End over. (* Kleene3.disjunction.right.distributivity.over *)
 
-End distributivity. (* disjunction.right.distributivity *)
+End distributivity. (* Kleene3.disjunction.right.distributivity *)
 
-End right. (* disjunction.right *)
+End right. (* Kleene3.disjunction.right *)
 
-Module distributivity. (* disjunction.distributivity *)
+Module distributivity. (* Kleene3.disjunction.distributivity *)
 
-Module over. (* disjunction.distributivity.over *)
+Module over. (* Kleene3.disjunction.distributivity.over *)
 
-(* disjunction.distributivity.over.conjunction *)
+(* Kleene3.disjunction.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3) (v3 : Kleene3),
       (v1 || (v2 && v3) = (v1 || v2) && (v1 || v3))
@@ -687,11 +688,11 @@ Proof.
   - ipso (disjunction.right.distributivity.over.conjunction v1 v2 v3).
 Qed.
 
-End over. (* disjunction.distributivity.over *)
+End over. (* Kleene3.disjunction.distributivity.over *)
 
-End distributivity. (* disjunction.distributivity *)
+End distributivity. (* Kleene3.disjunction.distributivity *)
 
-(* disjunction.maximum *)
+(* Kleene3.disjunction.maximum *)
 Theorem maximum
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = Ordered.max compare v1 v2.
 Proof.
@@ -700,12 +701,12 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module truth. (* disjunction.truth *)
+Module truth. (* Kleene3.disjunction.truth *)
 
 (* [true || v2] and [false || v2] reduce by themselves, so only [unknown]
  * is split on [v2].
  *)
-(* disjunction.truth.specification *)
+(* Kleene3.disjunction.truth.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = true <-> v1 = true \/ v2 = true.
 Proof.
@@ -740,11 +741,11 @@ Proof.
       * ipso &e.
 Qed.
 
-End truth. (* disjunction.truth *)
+End truth. (* Kleene3.disjunction.truth *)
 
-Module falsity. (* disjunction.falsity *)
+Module falsity. (* Kleene3.disjunction.falsity *)
 
-(* disjunction.falsity.specification *)
+(* Kleene3.disjunction.falsity.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3), v1 || v2 = false <-> v1 = false /\ v2 = false.
 Proof.
@@ -782,13 +783,13 @@ Proof.
       ipso &e.
 Qed.
 
-End falsity. (* disjunction.falsity *)
+End falsity. (* Kleene3.disjunction.falsity *)
 
-End disjunction. (* disjunction *)
+End disjunction. (* Kleene3.disjunction *)
 
-Module implication. (* implication *)
+Module implication. (* Kleene3.implication *)
 
-(* implication.contraposition *)
+(* Kleene3.implication.contraposition *)
 Theorem contraposition
   : forall (v1 : Kleene3) (v2 : Kleene3), implies v1 v2 = implies (! v2) (! v1).
 Proof.
@@ -797,11 +798,11 @@ Proof.
   match v1 with | | | end; match v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End implication. (* implication *)
+End implication. (* Kleene3.implication *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Kleene3.conversion *)
 
-(* conversion.injectivity *)
+(* Kleene3.conversion.injectivity *)
 Theorem injectivity : forall {b1 : Bool} {b2 : Bool}, convert.from.bool b1 = convert.from.bool b2 -> b1 = b2.
 Proof.
   intros b1 b2 e.
@@ -814,7 +815,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* conversion.exclusion *)
+(* Kleene3.conversion.exclusion *)
 Theorem exclusion : forall (b : Bool), ~ (convert.from.bool b = unknown).
 Proof.
   intros b.
@@ -823,14 +824,14 @@ Proof.
   match b with | | end; simpl in &e; ex &e quodlibet.
 Qed.
 
-(* conversion.negation *)
+(* Kleene3.conversion.negation *)
 Theorem negation : forall (b : Bool), convert.from.bool (Bool.negate b) = ! convert.from.bool b.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conversion.conjunction *)
+(* Kleene3.conversion.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool),
       convert.from.bool (Bool.and b1 b2) = convert.from.bool b1 && convert.from.bool b2.
@@ -839,7 +840,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conversion.disjunction *)
+(* Kleene3.conversion.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool),
       convert.from.bool (Bool.or b1 b2) = convert.from.bool b1 || convert.from.bool b2.
@@ -848,7 +849,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conversion.implication *)
+(* Kleene3.conversion.implication *)
 Theorem implication
   : forall (b1 : Bool) (b2 : Bool),
       convert.from.bool (Bool.or (Bool.negate b1) b2) = implies (convert.from.bool b1) (convert.from.bool b2).
@@ -858,9 +859,9 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module truth. (* conversion.truth *)
+Module truth. (* Kleene3.conversion.truth *)
 
-(* conversion.truth.specification *)
+(* Kleene3.conversion.truth.specification *)
 Theorem specification : forall (b : Bool), convert.from.bool b = true <-> b = Bool.true.
 Proof.
   intros b.
@@ -871,11 +872,11 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-End truth. (* conversion.truth *)
+End truth. (* Kleene3.conversion.truth *)
 
-Module falsity. (* conversion.falsity *)
+Module falsity. (* Kleene3.conversion.falsity *)
 
-(* conversion.falsity.specification *)
+(* Kleene3.conversion.falsity.specification *)
 Theorem specification : forall (b : Bool), convert.from.bool b = false <-> b = Bool.false.
 Proof.
   intros b.
@@ -886,9 +887,9 @@ Proof.
   - quod idem est.
 Qed.
 
-End falsity. (* conversion.falsity *)
+End falsity. (* Kleene3.conversion.falsity *)
 
-(* conversion.retraction *)
+(* Kleene3.conversion.retraction *)
 Theorem retraction : forall (b : Bool), convert.into.bool (convert.from.bool b) = Some b.
 Proof.
   intros b.
@@ -898,7 +899,7 @@ Qed.
 (* A known [v] gives its decision, which [convert.from.bool] puts back; the
  * other way is [retraction].
  *)
-(* conversion.inversion *)
+(* Kleene3.conversion.inversion *)
 Theorem inversion
   : forall (v : Kleene3) (b : Bool), convert.into.bool v = Some b <-> v = convert.from.bool b.
 Proof.
@@ -921,9 +922,9 @@ Proof.
     ipso (conversion.retraction &b).
 Qed.
 
-Module unknown. (* conversion.unknown *)
+Module unknown. (* Kleene3.conversion.unknown *)
 
-(* conversion.unknown.specification *)
+(* Kleene3.conversion.unknown.specification *)
 Theorem specification : forall (v : Kleene3), convert.into.bool v = None <-> v = unknown.
 Proof.
   intros v.
@@ -936,15 +937,15 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-End unknown. (* conversion.unknown *)
+End unknown. (* Kleene3.conversion.unknown *)
 
-End conversion. (* conversion *)
+End conversion. (* Kleene3.conversion *)
 
-Module testing. (* testing *)
+Module testing. (* Kleene3.testing *)
 
-Module truth. (* testing.truth *)
+Module truth. (* Kleene3.testing.truth *)
 
-(* testing.truth.specification *)
+(* Kleene3.testing.truth.specification *)
 Theorem specification : forall (v : Kleene3), test.true v = Bool.true <-> v = true.
 Proof.
   intros v.
@@ -957,14 +958,14 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-(* testing.truth.conversion *)
+(* Kleene3.testing.truth.conversion *)
 Theorem conversion : forall (b : Bool), test.true (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* testing.truth.conjunction *)
+(* Kleene3.testing.truth.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       test.true (v1 && v2) = Bool.and (test.true v1) (test.true v2).
@@ -973,7 +974,7 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* testing.truth.disjunction *)
+(* Kleene3.testing.truth.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       test.true (v1 || v2) = Bool.or (test.true v1) (test.true v2).
@@ -982,18 +983,18 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* testing.truth.negation *)
+(* Kleene3.testing.truth.negation *)
 Theorem negation : forall (v : Kleene3), test.true (! v) = Bool.negate (test.not.false v).
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End truth. (* testing.truth *)
+End truth. (* Kleene3.testing.truth *)
 
-Module falsity. (* testing.falsity *)
+Module falsity. (* Kleene3.testing.falsity *)
 
-(* testing.falsity.specification *)
+(* Kleene3.testing.falsity.specification *)
 Theorem specification : forall (v : Kleene3), test.not.false v = Bool.false <-> v = false.
 Proof.
   intros v.
@@ -1006,14 +1007,14 @@ Proof.
   - quod idem est.
 Qed.
 
-(* testing.falsity.conversion *)
+(* Kleene3.testing.falsity.conversion *)
 Theorem conversion : forall (b : Bool), test.not.false (convert.from.bool b) = b.
 Proof.
   intros b.
   match &b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* testing.falsity.conjunction *)
+(* Kleene3.testing.falsity.conjunction *)
 Theorem conjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       test.not.false (v1 && v2) = Bool.and (test.not.false v1) (test.not.false v2).
@@ -1022,7 +1023,7 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* testing.falsity.disjunction *)
+(* Kleene3.testing.falsity.disjunction *)
 Theorem disjunction
   : forall (v1 : Kleene3) (v2 : Kleene3),
       test.not.false (v1 || v2) = Bool.or (test.not.false v1) (test.not.false v2).
@@ -1031,16 +1032,16 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* testing.falsity.negation *)
+(* Kleene3.testing.falsity.negation *)
 Theorem negation : forall (v : Kleene3), test.not.false (! v) = Bool.negate (test.true v).
 Proof.
   intros v.
   match &v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End falsity. (* testing.falsity *)
+End falsity. (* Kleene3.testing.falsity *)
 
-(* testing.weakening *)
+(* Kleene3.testing.weakening *)
 Theorem weakening : forall (v : Kleene3), test.true v = Bool.true -> test.not.false v = Bool.true.
 Proof.
   intros v e.
@@ -1053,7 +1054,7 @@ Proof.
     ex &e quodlibet.
 Qed.
 
-(* testing.absorption *)
+(* Kleene3.testing.absorption *)
 Theorem absorption
   : forall (v : Kleene3), Bool.and (test.not.false v) (test.true v) = test.true v.
 Proof.
@@ -1061,13 +1062,13 @@ Proof.
   match &v with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End testing. (* testing *)
+End testing. (* Kleene3.testing *)
 
-Module truth. (* truth *)
+Module truth. (* Kleene3.truth *)
 
-Module strict. (* truth.strict *)
+Module strict. (* Kleene3.truth.strict *)
 
-(* truth.strict.transitivity *)
+(* Kleene3.truth.strict.transitivity *)
 Theorem transitivity
   : forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 < v2 -> v2 < v3 -> v1 < v3.
 Proof.
@@ -1090,9 +1091,9 @@ Proof.
   - match &v1 with | | | end; simpl in &h1; ex &h1 quodlibet.
 Qed.
 
-End strict. (* truth.strict *)
+End strict. (* Kleene3.truth.strict *)
 
-(* truth.bottom *)
+(* Kleene3.truth.bottom *)
 Theorem bottom : forall (v : Kleene3), false <= v.
 Proof.
   intros v.
@@ -1103,7 +1104,7 @@ Proof.
   - ipso (disjoin (refl false), _).
 Qed.
 
-(* truth.top *)
+(* Kleene3.truth.top *)
 Theorem top : forall (v : Kleene3), v <= true.
 Proof.
   intros v.
@@ -1114,14 +1115,14 @@ Proof.
   - ipso (disjoin _, I).
 Qed.
 
-End truth. (* truth *)
+End truth. (* Kleene3.truth *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Kleene3.comparison *)
 
 (* Nine cases in three shapes: [compare] answers [Equal] on the diagonal, [Less]
  * on the three pairs [TruthLessThan] holds of, and [Greater] on the other three.
  *)
-(* comparison.specification *)
+(* Kleene3.comparison.specification *)
 Theorem specification
   : forall (v1 : Kleene3) (v2 : Kleene3),
       (compare v1 v2 = Comparison.Less <-> v1 < v2) /\ (compare v1 v2 = Comparison.Equal <-> v1 = v2).
@@ -1176,7 +1177,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* comparison.antisymmetry *)
+(* Kleene3.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (v1 : Kleene3) (v2 : Kleene3), compare v1 v2 = Comparison.transpose (compare v2 v1).
 Proof.
@@ -1184,7 +1185,7 @@ Proof.
   match &v1 with | | | end; match &v2 with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Kleene3.comparison *)
 
 Instance Kleene3_ordered
   : Ordered compare (<) :=
@@ -1192,9 +1193,9 @@ Instance Kleene3_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry := comparison.antisymmetry |}.
 
-Module information. (* information *)
+Module information. (* Kleene3.information *)
 
-(* information.reflexivity *)
+(* Kleene3.information.reflexivity *)
 Theorem reflexivity : forall (v : Kleene3), v [= v.
 Proof.
   intros v.
@@ -1202,7 +1203,7 @@ Proof.
   ipso (disjoin _, (refl &v)).
 Qed.
 
-(* information.antisymmetry *)
+(* Kleene3.information.antisymmetry *)
 Theorem antisymmetry : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> v2 [= v1 -> v1 = v2.
 Proof.
   intros v1 v2 h1 h2.
@@ -1215,7 +1216,7 @@ Proof.
   - ipso &e1.
 Qed.
 
-(* information.transitivity *)
+(* Kleene3.information.transitivity *)
 Theorem transitivity
   : forall {v1 : Kleene3} {v2 : Kleene3} {v3 : Kleene3}, v1 [= v2 -> v2 [= v3 -> v1 [= v3.
 Proof.
@@ -1227,7 +1228,7 @@ Proof.
     ipso &h2.
 Qed.
 
-(* information.bottom *)
+(* Kleene3.information.bottom *)
 Theorem bottom : forall (v : Kleene3), unknown [= v.
 Proof.
   intros v.
@@ -1235,16 +1236,16 @@ Proof.
   ipso (disjoin (refl unknown), _).
 Qed.
 
-(* information.incomparability *)
+(* Kleene3.information.incomparability *)
 Theorem incomparability : ~ (true [= false) /\ ~ (false [= true).
 Proof.
   divide et impera; simpl (~ _) in |- *; intro h; simpl (_ [= _) in &h;
     match &h with | e | e end; ex &e quodlibet.
 Qed.
 
-Module monotonicity. (* information.monotonicity *)
+Module monotonicity. (* Kleene3.information.monotonicity *)
 
-(* information.monotonicity.negation *)
+(* Kleene3.information.monotonicity.negation *)
 Theorem negation : forall {v1 : Kleene3} {v2 : Kleene3}, v1 [= v2 -> ! v1 [= ! v2.
 Proof.
   intros v1 v2 h.
@@ -1257,7 +1258,7 @@ Proof.
     ipso (disjoin _, (refl (! &v2))).
 Qed.
 
-(* information.monotonicity.conjunction *)
+(* Kleene3.information.monotonicity.conjunction *)
 Theorem conjunction
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> v1 && v2 [= v1' && v2'.
@@ -1287,7 +1288,7 @@ Proof.
     ipso (disjoin _, (refl (&v1' && &v2'))).
 Qed.
 
-(* information.monotonicity.disjunction *)
+(* Kleene3.information.monotonicity.disjunction *)
 Theorem disjunction
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> v1 || v2 [= v1' || v2'.
@@ -1317,7 +1318,7 @@ Proof.
     ipso (disjoin _, (refl (&v1' || &v2'))).
 Qed.
 
-(* information.monotonicity.implication *)
+(* Kleene3.information.monotonicity.implication *)
 Theorem implication
   : forall {v1 : Kleene3} {v1' : Kleene3} {v2 : Kleene3} {v2' : Kleene3},
       v1 [= v1' -> v2 [= v2' -> implies v1 v2 [= implies v1' v2'.
@@ -1328,9 +1329,9 @@ Proof.
     (information.monotonicity.disjunction (information.monotonicity.negation &h1) &h2).
 Qed.
 
-End monotonicity. (* information.monotonicity *)
+End monotonicity. (* Kleene3.information.monotonicity *)
 
-End information. (* information *)
+End information. (* Kleene3.information *)
 
 End Kleene3. (* Kleene3 *)
 

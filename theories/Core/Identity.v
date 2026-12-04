@@ -11,13 +11,14 @@ From JW Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 
-Module Identity.
+Module Identity. (* Identity *)
 
 (* The identity type, which [=] spells: two terms of one type that are the
  * same term. [x] is a parameter and the second argument an index, so the
  * one ctor can only ever produce [Identity A x x]. A proof that [x] equals
  * something will exist only when that something is [x].
  *)
+(* Identity.T *)
 Inductive T (A : Type) (x : A) : A -> Prop :=
   | introduction : T A x x.
 
@@ -47,6 +48,7 @@ Notation "'(=)'" := Identity (only parsing)
  * [core.eq.ind] by position, so this order -- [P] before the proof and
  * [y] after it -- is the order the registration needs.
  *)
+(* Identity.induction *)
 Theorem induction
   : forall {A : Type} (x : A) (P : A -> Prop), P x ->
     forall (y : A), x = y -> P y.
@@ -68,6 +70,7 @@ Proof.
 Defined.
 
 (* Every term equals itself: the reflexivity law of [=]. *)
+(* Identity.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} (x : A), x = x.
 Proof.
@@ -75,6 +78,7 @@ Proof.
   ipso (Identity.introduction x).
 Defined.
 
+(* Identity.symmetry *)
 Theorem symmetry
   : forall {A : Type} {x : A} {y : A}, x = y -> y = x.
 Proof.
@@ -83,6 +87,7 @@ Proof.
   quod idem est.
 Defined.
 
+(* Identity.transitivity *)
 Theorem transitivity
   : forall {A : Type} {x : A} {y : A} {z : A}, x = y -> y = z -> x = z.
 Proof.
@@ -91,6 +96,7 @@ Proof.
   ipso e1.
 Defined.
 
+(* Identity.congruence *)
 Theorem congruence
   : forall {A : Type} {B : Type} {x : A} {y : A} (f : A -> B), x = y -> f x = f y.
 Proof.
@@ -102,6 +108,7 @@ Defined.
 (* Gottfried Leibniz's law: whatever holds of [x] holds of anything equal to
  * [x]. [Defined], so that a term the [leibniz] tactic builds still computes.
  *)
+(* Identity.Leibniz *)
 Theorem Leibniz
   : forall {A : Type} {x : A} {y : A} (P : A -> Prop), x = y -> P x -> P y.
 Proof.
@@ -110,6 +117,7 @@ Proof.
   ipso p.
 Defined.
 
+(* Identity.cancellation *)
 Local Theorem cancellation
   : forall {A : Type} {x : A} {y : A} (r : x = y),
       transitivity (symmetry r) r = reflexivity y.
@@ -148,13 +156,13 @@ Proof.
   ipso facto.
 Qed.
 
-Module Hedberg. (* Hedberg *)
+Module Hedberg. (* Identity.Hedberg *)
 
 (* [forall {A : Type},
  *    (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
  *    forall (x : A) (y : A), x = y -> x = y]
  *)
-(* Hedberg.decided *)
+(* Identity.Hedberg.decided *)
 Local Definition decided
   :=
   fun {A : Type}
@@ -165,7 +173,7 @@ Local Definition decided
     | disjoin _, r => let falsum: Falsum := (r e) in Falsum.elimination (x = y) falsum
     end.
 
-(* Hedberg.constancy *)
+(* Identity.Hedberg.constancy *)
 Local Theorem constancy
   : forall {A : Type}
       (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
@@ -181,7 +189,7 @@ Proof.
     ex falso quodlibet.
 Qed.
 
-(* Hedberg.retraction *)
+(* Identity.Hedberg.retraction *)
 Local Theorem retraction
   : forall {A : Type}
       (decide : forall (x : A) (y : A), x = y \/ ~ (x = y))
@@ -196,7 +204,7 @@ Proof.
   ipso (cancellation (Hedberg.decided decide x x (reflexivity x))).
 Qed.
 
-(* Hedberg.uniqueness *)
+(* Identity.Hedberg.uniqueness *)
 Theorem uniqueness
   : forall {A : Type},
       (forall (x : A) (y : A), x = y \/ ~ (x = y)) ->
@@ -216,9 +224,9 @@ Proof.
   ipso (transitivity rp' (transitivity step rq)).
 Qed.
 
-End Hedberg. (* Hedberg *)
+End Hedberg. (* Identity.Hedberg *)
 
-End Identity.
+End Identity. (* Identity *)
 
 Abbreviation Identity := Identity.T.
 

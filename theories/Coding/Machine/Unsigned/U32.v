@@ -35,21 +35,22 @@ Local Unset Elimination Schemes.
 
 Module U32. (* U32 *)
 
+(* U32.T *)
 Inductive T : Type :=
   | introduction : Byte -> Byte -> Byte -> Byte -> T.
 
 Abbreviation U32 := T.
 
 (* The number of values, 4294967296 (2^32), the arithmetic wrapping modulo it. *)
-(* modulus *)
+(* U32.modulus *)
 (* [Nat.Fast] *)
 Definition modulus := 100000000000000000000000000000000%nat_fast.
 
-(* Zero *)
+(* U32.Zero *)
 (* [U32] *)
 Definition Zero := U32.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
 
-(* One *)
+(* U32.One *)
 (* [U32] *)
 Definition One :=
   U32.introduction
@@ -60,7 +61,7 @@ Definition One :=
       0 0 0 0 0 0 0 1).
 
 (* The greatest value, 4294967295: every bit set. *)
-(* Max *)
+(* U32.Max *)
 (* [U32] *)
 Definition Max :=
   U32.introduction
@@ -73,17 +74,17 @@ Definition Max :=
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
-Module shift. (* shift *)
+Module shift. (* U32.shift *)
 
-Module left. (* shift.left *)
+Module left. (* U32.shift.left *)
 
-Module nat. (* shift.left.nat *)
+Module nat. (* U32.shift.left.nat *)
 
 (* [k] places toward the most significant end, a 0 coming in at the other,
  * read off the bits of [k]: [k :: 0] shifts by [k] twice, [k :: 1] twice and
  * then one place.
  *)
-(* shift.left.nat.fast *)
+(* U32.shift.left.nat.fast *)
 (* [U32 -> Nat.Fast -> U32] *)
 Fixpoint fast (x : U32) (k : Nat.Fast) : U32 :=
   let place := fun (y : U32) .
@@ -103,14 +104,14 @@ Fixpoint fast (x : U32) (k : Nat.Fast) : U32 :=
   | (k' :: 1)%nat_fast => place (fast (fast x k') k')
   end.
 
-End nat. (* shift.left.nat *)
+End nat. (* U32.shift.left.nat *)
 
-End left. (* shift.left *)
+End left. (* U32.shift.left *)
 
 (* From thirty-two places on, [100000] in binary digits, every bit has left,
  * so the result is [Zero] without a step.
  *)
-(* shift.left *)
+(* U32.shift.left *)
 (* [U32 -> Nat0.Fast -> U32] *)
 Definition left := fun (x : U32) (k : Nat0.Fast) .
   match k with
@@ -122,14 +123,14 @@ Definition left := fun (x : U32) (k : Nat0.Fast) .
       end
   end.
 
-Module right. (* shift.right *)
+Module right. (* U32.shift.right *)
 
-Module nat. (* shift.right.nat *)
+Module nat. (* U32.shift.right.nat *)
 
 (* [k] places toward the least significant end, a 0 coming in at the other,
  * read off the bits of [k]; [k :: 1] takes its one place first.
  *)
-(* shift.right.nat.fast *)
+(* U32.shift.right.nat.fast *)
 (* [U32 -> Nat.Fast -> U32] *)
 Fixpoint fast (x : U32) (k : Nat.Fast) : U32 :=
   let place := fun (y : U32) .
@@ -149,12 +150,12 @@ Fixpoint fast (x : U32) (k : Nat.Fast) : U32 :=
   | (k' :: 1)%nat_fast => fast (fast (place x) k') k'
   end.
 
-End nat. (* shift.right.nat *)
+End nat. (* U32.shift.right.nat *)
 
-End right. (* shift.right *)
+End right. (* U32.shift.right *)
 
 (* As [shift.left], [Zero] from thirty-two places on. *)
-(* shift.right *)
+(* U32.shift.right *)
 (* [U32 -> Nat0.Fast -> U32] *)
 Definition right := fun (x : U32) (k : Nat0.Fast) .
   match k with
@@ -166,12 +167,12 @@ Definition right := fun (x : U32) (k : Nat0.Fast) .
       end
   end.
 
-End shift. (* shift *)
+End shift. (* U32.shift *)
 
-Module append. (* append *)
+Module append. (* U32.append *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* append.bit *)
+(* U32.append.bit *)
 (* [Bit -> U32 -> U32] *)
 Definition bit := fun (b : Bit) (x : U32) .
   match x with
@@ -185,16 +186,16 @@ Definition bit := fun (b : Bit) (x : U32) .
         (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
-End append. (* append *)
+End append. (* U32.append *)
 
-Module add. (* add *)
+Module add. (* U32.add *)
 
-Module with'. (* add.with' *)
+Module with'. (* U32.add.with' *)
 
 (* The carry out and the sum of [carried + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* add.with'.carry *)
+(* U32.add.with'.carry *)
 (* [Bit -> U32 -> U32 -> Product Bit U32] *)
 Definition carry := fun (carried : Bit) (x : U32) (y : U32) .
   match x with
@@ -256,25 +257,25 @@ Definition carry := fun (carried : Bit) (x : U32) (y : U32) .
       end
   end%prod.
 
-End with'. (* add.with' *)
+End with'. (* U32.add.with' *)
 
-End add. (* add *)
+End add. (* U32.add *)
 
-(* add *)
+(* U32.add *)
 (* [U32 -> U32 -> U32] *)
 Definition add := fun (x : U32) (y : U32) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
   : jw_u32_scope.
 
-Module sub. (* sub *)
+Module sub. (* U32.sub *)
 
-Module with'. (* sub.with' *)
+Module with'. (* U32.sub.with' *)
 
 (* The borrow out and the difference of [x - y - borrowed], the borrow
  * rippling up as the carry does in [add.with'.carry].
  *)
-(* sub.with'.borrow *)
+(* U32.sub.with'.borrow *)
 (* [Bit -> U32 -> U32 -> Product Bit U32] *)
 Definition borrow := fun (borrowed : Bit) (x : U32) (y : U32) .
   match x with
@@ -336,11 +337,11 @@ Definition borrow := fun (borrowed : Bit) (x : U32) (y : U32) .
       end
   end%prod.
 
-End with'. (* sub.with' *)
+End with'. (* U32.sub.with' *)
 
-End sub. (* sub *)
+End sub. (* U32.sub *)
 
-(* sub *)
+(* U32.sub *)
 (* [U32 -> U32 -> U32] *)
 Definition sub := fun (x : U32) (y : U32) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
@@ -348,7 +349,7 @@ Notation "x - y" := (sub x y) (only parsing)
   : jw_u32_scope.
 
 (* The two's complement: [x] taken from [Zero], wrapping. *)
-(* negate *)
+(* U32.negate *)
 (* [U32 -> U32] *)
 Definition negate := fun (x : U32) . sub Zero x.
 
@@ -359,7 +360,7 @@ Notation "- x" := (negate x)
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 4294967296.
  *)
-(* mul *)
+(* U32.mul *)
 (* [U32 -> U32 -> U32] *)
 Definition mul := fun (x : U32) (y : U32) .
   let step := fun (p : U32) (b : Bit) .
@@ -382,28 +383,28 @@ Definition mul := fun (x : U32) (y : U32) .
 Notation "x * y" := (mul x y) (only parsing)
   : jw_u32_scope.
 
-Module convert. (* convert *)
+Module convert. (* U32.convert *)
 
-Module into. (* convert.into *)
+Module into. (* U32.convert.into *)
 
-Module word. (* convert.into.word *)
+Module word. (* U32.convert.into.word *)
 
 (* The bits of [x] as a [Word.W32], the same four bytes. *)
-(* convert.into.word.w32 *)
+(* U32.convert.into.word.w32 *)
 (* [U32 -> Word.W32] *)
 Definition w32 := fun (x : U32) .
   match x with
   | U32.introduction b3 b2 b1 b0 => Word.W32.introduction b3 b2 b1 b0
   end.
 
-End word. (* convert.into.word *)
+End word. (* U32.convert.into.word *)
 
-Module nat0. (* convert.into.nat0 *)
+Module nat0. (* U32.convert.into.nat0 *)
 
 (* The bits read as a number in base two, the most significant first; [10]
  * is two in binary digits.
  *)
-(* convert.into.nat0.fast *)
+(* U32.convert.into.nat0.fast *)
 (* [U32 -> Nat0.Fast] *)
 Definition fast := fun (x : U32) .
   match x with
@@ -426,43 +427,43 @@ Definition fast := fun (x : U32) .
         + Bit.convert.into.nat0.fast x1) + Bit.convert.into.nat0.fast x0)%nat0_fast
   end.
 
-End nat0. (* convert.into.nat0 *)
+End nat0. (* U32.convert.into.nat0 *)
 
-Module bin. (* convert.into.bin *)
+Module bin. (* U32.convert.into.bin *)
 
 (* The value as a [Bin.Signed], through [convert.into.nat0.fast]. *)
-(* convert.into.bin.signed *)
+(* U32.convert.into.bin.signed *)
 (* [U32 -> Bin.Signed] *)
 Definition signed := fun (x : U32) . Bin.Signed.convert.from.nat0.fast (convert.into.nat0.fast x).
 
-End bin. (* convert.into.bin *)
+End bin. (* U32.convert.into.bin *)
 
 (* [x] as a literal, in decimal. *)
-(* convert.into.numeral *)
+(* U32.convert.into.numeral *)
 (* [U32 -> Literal.Unsigned] *)
 Definition numeral := fun (x : U32) .
   Literal.Unsigned.DEC (Nat0.Fast.convert.into.dec (convert.into.nat0.fast x)).
 
-End into. (* convert.into *)
+End into. (* U32.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* U32.convert.from *)
 
-Module word. (* convert.from.word *)
+Module word. (* U32.convert.from.word *)
 
 (* The bits of [w] read as a number. *)
-(* convert.from.word.w32 *)
+(* U32.convert.from.word.w32 *)
 (* [Word.W32 -> U32] *)
 Definition w32 := fun (w : Word.W32) .
   match w with
   | Word.W32.introduction b3 b2 b1 b0 => U32.introduction b3 b2 b1 b0
   end.
 
-End word. (* convert.from.word *)
+End word. (* U32.convert.from.word *)
 
-Module nat. (* convert.from.nat *)
+Module nat. (* U32.convert.from.nat *)
 
 (* [p] modulo 4294967296, its bits appended from the most significant. *)
-(* convert.from.nat.fast *)
+(* U32.convert.from.nat.fast *)
 (* [Nat.Fast -> U32] *)
 Fixpoint fast (p : Nat.Fast) : U32 :=
   match p with
@@ -471,11 +472,11 @@ Fixpoint fast (p : Nat.Fast) : U32 :=
   | (p' :: 1)%nat_fast => append.bit 1 (fast p')
   end.
 
-End nat. (* convert.from.nat *)
+End nat. (* U32.convert.from.nat *)
 
-Module nat0. (* convert.from.nat0 *)
+Module nat0. (* U32.convert.from.nat0 *)
 
-(* convert.from.nat0.fast *)
+(* U32.convert.from.nat0.fast *)
 (* [Nat0.Fast -> U32] *)
 Definition fast := fun (n : Nat0.Fast) .
   match n with
@@ -483,12 +484,12 @@ Definition fast := fun (n : Nat0.Fast) .
   | Nat0.Fast.Positive p => convert.from.nat.fast p
   end.
 
-End nat0. (* convert.from.nat0 *)
+End nat0. (* U32.convert.from.nat0 *)
 
-Module bin. (* convert.from.bin *)
+Module bin. (* U32.convert.from.bin *)
 
 (* [z] modulo 4294967296 (2^32), a negative [z] counted down from 4294967296. *)
-(* convert.from.bin.signed *)
+(* U32.convert.from.bin.signed *)
 (* [Bin.Signed -> U32] *)
 Definition signed := fun (z : Bin.Signed) .
   match z with
@@ -497,12 +498,12 @@ Definition signed := fun (z : Bin.Signed) .
   | Bin.Signed.Positive p => convert.from.nat.fast p
   end.
 
-End bin. (* convert.from.bin *)
+End bin. (* U32.convert.from.bin *)
 
 (* A literal of 0 to 4294967295, in decimal or hexadecimal, read in binary; any
  * larger is refused.
  *)
-(* convert.from.numeral *)
+(* U32.convert.from.numeral *)
 (* [Literal.Unsigned -> Option U32] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   let value :=
@@ -516,9 +517,9 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Comparison.Greater => None
   end.
 
-End from. (* convert.from *)
+End from. (* U32.convert.from *)
 
-End convert. (* convert *)
+End convert. (* U32.convert *)
 
 (* From here to the end of the module a [U32] stands where a [Nat0.Fast] is
  * expected, read as its value; the conversion is printed.
@@ -526,15 +527,15 @@ End convert. (* convert *)
 Local Coercion convert.into.nat0.fast : T >-> Nat0.Fast.
 Add Printing Coercion convert.into.nat0.fast.
 
-Module mul. (* mul *)
+Module mul. (* U32.mul *)
 
-Module with'. (* mul.with' *)
+Module with'. (* U32.mul.with' *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* mul.with'.overflow *)
+(* U32.mul.with'.overflow *)
 (* [U32 -> U32 -> Product Bit U32] *)
 Definition overflow := fun (x : U32) (y : U32) .
   (match Nat0.Fast.compare (convert.into.nat0.fast x * convert.into.nat0.fast y)%nat0_fast
@@ -545,14 +546,14 @@ Definition overflow := fun (x : U32) (y : U32) .
     end,
     mul x y)%prod.
 
-End with'. (* mul.with' *)
+End with'. (* U32.mul.with' *)
 
-End mul. (* mul *)
+End mul. (* U32.mul *)
 
 (* The quotient through [Nat0.Fast], [None] when [y] is zero. It is at most
  * [x], so it always fits.
  *)
-(* divide *)
+(* U32.divide *)
 (* [U32 -> U32 -> Option U32] *)
 Definition divide := fun (x : U32) (y : U32) .
   match convert.into.nat0.fast y with
@@ -564,7 +565,7 @@ Notation "x /. y" := (divide x y) (only parsing)
   : jw_u32_scope.
 
 (* The remainder through [Nat0.Fast], [None] when [y] is zero. *)
-(* modulo *)
+(* U32.modulo *)
 (* [U32 -> U32 -> Option U32] *)
 Definition modulo := fun (x : U32) (y : U32) .
   match convert.into.nat0.fast y with
@@ -575,7 +576,7 @@ Definition modulo := fun (x : U32) (y : U32) .
 Notation "x %. y" := (modulo x y) (only parsing)
   : jw_u32_scope.
 
-(* LessThan *)
+(* U32.LessThan *)
 (* [U32 -> U32 -> Prop] *)
 Definition LessThan := fun (x : U32) (y : U32) .
   (convert.into.nat0.fast x < convert.into.nat0.fast y)%nat0_fast.
@@ -583,7 +584,7 @@ Definition LessThan := fun (x : U32) (y : U32) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_u32_scope.
 
-(* LessThanOrEqualTo *)
+(* U32.LessThanOrEqualTo *)
 (* [U32 -> U32 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -600,7 +601,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_u32_scope.
 
-(* compare *)
+(* U32.compare *)
 (* [U32 -> U32 -> Comparison] *)
 Definition compare := fun (x : U32) (y : U32) .
   Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -628,23 +629,23 @@ Abbreviation max := (Ordered.max compare).
 
 Local Open Scope jw_u32_scope.
 
-Module conversion. (* conversion *)
+Module conversion. (* U32.conversion *)
 
-(* conversion.zero *)
+(* U32.conversion.zero *)
 Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.one *)
+(* U32.conversion.one *)
 Theorem one : convert.into.nat0.fast One = 1%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* conversion.boundedness *)
+(* U32.conversion.boundedness *)
 Theorem boundedness : forall (x : U32), (x < modulus)%nat0_fast.
 Proof.
   intros x.
@@ -689,7 +690,7 @@ Proof.
     (Bit.conversion.binary.boundedness &x31)))))))))))))))))))))))))))))))).
 Qed.
 
-(* conversion.injectivity *)
+(* U32.conversion.injectivity *)
 Theorem injectivity
   : forall {x : U32} {y : U32}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
 Proof.
@@ -748,7 +749,7 @@ Qed.
  * place one [Bit.conversion.binary.carry.propagation] around the places
  * above it.
  *)
-(* conversion.carry *)
+(* U32.conversion.carry *)
 Theorem carry
   : forall (carry : Bit) (x : U32) (y : U32),
       (Bit.convert.into.nat0.fast carry + x + y
@@ -802,7 +803,7 @@ Proof.
     (Bit.conversion.binary.carry _ &x31 &y31)))))))))))))))))))))))))))))))).
 Qed.
 
-(* conversion.borrow *)
+(* U32.conversion.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : U32) (y : U32),
       (x + modulus * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow x y))%prod
@@ -856,7 +857,7 @@ Proof.
     (Bit.conversion.binary.borrow _ &x31 &y31)))))))))))))))))))))))))))))))).
 Qed.
 
-(* conversion.addition *)
+(* U32.conversion.addition *)
 Theorem addition
   : forall (x : U32) (y : U32),
       (convert.into.nat0.fast (x + y)%u32 = (x + y) %. modulus)%nat0_fast.
@@ -886,7 +887,7 @@ Proof.
   ipso &facto.
 Qed.
 
-(* conversion.subtraction *)
+(* U32.conversion.subtraction *)
 Theorem subtraction
   : forall (x : U32) (y : U32),
       ((sub x y + y) %. modulus = x)%nat0_fast.
@@ -927,7 +928,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* conversion.negation *)
+(* U32.conversion.negation *)
 Theorem negation
   : forall (x : U32),
       (((- x)%u32 + x) %. modulus = 0)%nat0_fast.
@@ -942,7 +943,7 @@ Qed.
  * below and the highest bit falls out, one
  * [Bit.conversion.binary.appending.propagation] per place.
  *)
-(* conversion.appending *)
+(* U32.conversion.appending *)
 Theorem appending
   : forall (b : Bit) (x : U32),
       (convert.into.nat0.fast (append.bit b x)
@@ -1039,7 +1040,7 @@ Proof.
   ipso &facto.
 Qed.
 
-(* conversion.reduction *)
+(* U32.conversion.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
@@ -1103,7 +1104,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* conversion.section *)
+(* U32.conversion.section *)
 Theorem section : forall (x : U32), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 Proof.
   intros x.
@@ -1118,11 +1119,11 @@ Proof.
   ipso (conversion.injectivity &facto).
 Qed.
 
-Module shifting. (* conversion.shifting *)
+Module shifting. (* U32.conversion.shifting *)
 
-Module left. (* conversion.shifting.left *)
+Module left. (* U32.conversion.shifting.left *)
 
-(* conversion.shifting.left.doubling *)
+(* U32.conversion.shifting.left.doubling *)
 Lemma doubling
   : forall (x : U32),
       (convert.into.nat0.fast (shift.left x 1%nat0_fast) = (10 * x) %. modulus)%nat0_fast.
@@ -1146,9 +1147,9 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* conversion.shifting.left *)
+End left. (* U32.conversion.shifting.left *)
 
-(* conversion.shifting.left *)
+(* U32.conversion.shifting.left *)
 Theorem left
   : forall (x : U32) (k : Nat0.Fast),
       (convert.into.nat0.fast (shift.left x k) = Nat0.Fast.shift.left x k %. modulus)%nat0_fast.
@@ -1371,9 +1372,9 @@ Proof.
       quod idem est.
 Qed.
 
-Module right. (* conversion.shifting.right *)
+Module right. (* U32.conversion.shifting.right *)
 
-(* conversion.shifting.right.halving *)
+(* U32.conversion.shifting.right.halving *)
 Lemma halving
   : forall (x : U32),
       convert.into.nat0.fast (shift.right x 1%nat0_fast) = Nat0.Fast.halve x.
@@ -1397,9 +1398,9 @@ Proof.
         &x0)).
 Qed.
 
-End right. (* conversion.shifting.right *)
+End right. (* U32.conversion.shifting.right *)
 
-(* conversion.shifting.right *)
+(* U32.conversion.shifting.right *)
 Theorem right
   : forall (x : U32) (k : Nat0.Fast),
       convert.into.nat0.fast (shift.right x k) = Nat0.Fast.shift.right x k.
@@ -1601,12 +1602,12 @@ Proof.
       quod idem est.
 Qed.
 
-End shifting. (* conversion.shifting *)
+End shifting. (* U32.conversion.shifting *)
 
-Module multiplication. (* conversion.multiplication *)
+Module multiplication. (* U32.conversion.multiplication *)
 
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
-(* conversion.multiplication.step *)
+(* U32.conversion.multiplication.step *)
 Lemma step
   : forall (x : U32) (p : U32) (h : Nat0.Fast) (b : Bit),
       (convert.into.nat0.fast p = (x * h) %. modulus)%nat0_fast ->
@@ -1689,9 +1690,9 @@ Proof.
     ipso facto.
 Qed.
 
-End multiplication. (* conversion.multiplication *)
+End multiplication. (* U32.conversion.multiplication *)
 
-(* conversion.multiplication *)
+(* U32.conversion.multiplication *)
 Theorem multiplication
   : forall (x : U32) (y : U32),
       (convert.into.nat0.fast (x * y)%u32 = (x * y) %. modulus)%nat0_fast.
@@ -1747,7 +1748,7 @@ Proof.
     (conversion.multiplication.step _ _ _ _ &base)))))))))))))))))))))))))))))))).
 Qed.
 
-(* conversion.division *)
+(* U32.conversion.division *)
 Theorem division
   : forall (x : U32) (y : U32) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
@@ -1777,7 +1778,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.modulo *)
+(* U32.conversion.modulo *)
 Theorem modulo
   : forall (x : U32) (y : U32) (d : Nat.Fast),
       convert.into.nat0.fast y = Nat0.Fast.Positive d
@@ -1806,11 +1807,11 @@ Proof.
   quod idem est.
 Qed.
 
-Module bin. (* conversion.bin *)
+Module bin. (* U32.conversion.bin *)
 
-Module signed. (* conversion.bin.signed *)
+Module signed. (* U32.conversion.bin.signed *)
 
-(* conversion.bin.signed.section *)
+(* U32.conversion.bin.signed.section *)
 Theorem section : forall (x : U32), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
@@ -1829,15 +1830,15 @@ Proof.
   quod idem est.
 Qed.
 
-End signed. (* conversion.bin.signed *)
+End signed. (* U32.conversion.bin.signed *)
 
-End bin. (* conversion.bin *)
+End bin. (* U32.conversion.bin *)
 
-Module word. (* conversion.word *)
+Module word. (* U32.conversion.word *)
 
-Module w32. (* conversion.word.w32 *)
+Module w32. (* U32.conversion.word.w32 *)
 
-(* conversion.word.w32.retraction *)
+(* U32.conversion.word.w32.retraction *)
 Theorem retraction : forall (w : Word.W32), convert.into.word.w32 (convert.from.word.w32 w) = w.
 Proof.
   intros w.
@@ -1846,7 +1847,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.word.w32.section *)
+(* U32.conversion.word.w32.section *)
 Theorem section : forall (x : U32), convert.from.word.w32 (convert.into.word.w32 x) = x.
 Proof.
   intros x.
@@ -1855,73 +1856,73 @@ Proof.
   quod idem est.
 Qed.
 
-End w32. (* conversion.word.w32 *)
+End w32. (* U32.conversion.word.w32 *)
 
-End word. (* conversion.word *)
+End word. (* U32.conversion.word *)
 
-End conversion. (* conversion *)
+End conversion. (* U32.conversion *)
 
 (* [U32] as a [Modular.Width]: its values are the residues modulo
  * 4294967296, and the laws of addition, subtraction and multiplication are
  * read through them.
  *)
-Module Residue <: Modular.Width.
+Module Residue <: Modular.Width. (* U32.Residue *)
 
-(* Residue.T *)
+(* U32.Residue.T *)
 Definition T := T.
-(* Residue.Zero *)
+(* U32.Residue.Zero *)
 Definition Zero := Zero.
-(* Residue.One *)
+(* U32.Residue.One *)
 Definition One := One.
 
-Module convert. (* Residue.convert *)
+Module convert. (* U32.Residue.convert *)
 
-Module into. (* Residue.convert.into *)
+Module into. (* U32.Residue.convert.into *)
 
-Module nat0. (* Residue.convert.into.nat0 *)
+Module nat0. (* U32.Residue.convert.into.nat0 *)
 
-(* Residue.convert.into.nat0.fast *)
+(* U32.Residue.convert.into.nat0.fast *)
 Definition fast := convert.into.nat0.fast.
 
-End nat0. (* Residue.convert.into.nat0 *)
+End nat0. (* U32.Residue.convert.into.nat0 *)
 
-End into. (* Residue.convert.into *)
+End into. (* U32.Residue.convert.into *)
 
-End convert. (* Residue.convert *)
+End convert. (* U32.Residue.convert *)
 
-(* Residue.add *)
+(* U32.Residue.add *)
 Definition add := add.
-(* Residue.sub *)
+(* U32.Residue.sub *)
 Definition sub := sub.
-(* Residue.negate *)
+(* U32.Residue.negate *)
 Definition negate := negate.
-(* Residue.mul *)
+(* U32.Residue.mul *)
 Definition mul := mul.
-(* Residue.modulus *)
+(* U32.Residue.modulus *)
 Definition modulus := modulus.
 
-Module conversion. (* Residue.conversion *)
+Module conversion. (* U32.Residue.conversion *)
 
-(* Residue.conversion.zero *)
+(* U32.Residue.conversion.zero *)
 Definition zero := U32.conversion.zero.
-(* Residue.conversion.one *)
+(* U32.Residue.conversion.one *)
 Definition one := U32.conversion.one.
-(* Residue.conversion.boundedness *)
+(* U32.Residue.conversion.boundedness *)
 Definition boundedness := U32.conversion.boundedness.
-(* Residue.conversion.injectivity *)
+(* U32.Residue.conversion.injectivity *)
 Definition injectivity := @U32.conversion.injectivity.
-(* Residue.conversion.addition *)
+(* U32.Residue.conversion.addition *)
 Definition addition := U32.conversion.addition.
-(* Residue.conversion.subtraction *)
+(* U32.Residue.conversion.subtraction *)
 Definition subtraction := U32.conversion.subtraction.
-(* Residue.conversion.negation *)
+(* U32.Residue.conversion.negation *)
 Definition negation := U32.conversion.negation.
-(* Residue.conversion.multiplication *)
+(* U32.Residue.conversion.multiplication *)
 Definition multiplication := U32.conversion.multiplication.
 
-End conversion. (* Residue.conversion *)
+End conversion. (* U32.Residue.conversion *)
 
-End Residue.
+End Residue. (* U32.Residue *)
 
 Include Modular.Laws Residue.
 
@@ -1929,86 +1930,87 @@ Include Modular.Laws Residue.
  * modulus, 4294967296. The facts about fixed values are closed computations,
  * checked by the kernel.
  *)
-Module Width <: Unsigned.Width.
+Module Width <: Unsigned.Width. (* U32.Width *)
 
-(* Width.T *)
+(* U32.Width.T *)
 Definition T := T.
-(* Width.Zero *)
+(* U32.Width.Zero *)
 Definition Zero := Zero.
-(* Width.One *)
+(* U32.Width.One *)
 Definition One := One.
-(* Width.Max *)
+(* U32.Width.Max *)
 Definition Max := Max.
 
-Module convert. (* Width.convert *)
+Module convert. (* U32.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* U32.Width.convert.into *)
 
-Module nat0. (* Width.convert.into.nat0 *)
+Module nat0. (* U32.Width.convert.into.nat0 *)
 
-(* Width.convert.into.nat0.fast *)
+(* U32.Width.convert.into.nat0.fast *)
 Definition fast := convert.into.nat0.fast.
 
-End nat0. (* Width.convert.into.nat0 *)
+End nat0. (* U32.Width.convert.into.nat0 *)
 
-End into. (* Width.convert.into *)
+End into. (* U32.Width.convert.into *)
 
-End convert. (* Width.convert *)
+End convert. (* U32.Width.convert *)
 
-(* Width.add *)
+(* U32.Width.add *)
 Definition add := add.
-(* Width.sub *)
+(* U32.Width.sub *)
 Definition sub := sub.
-(* Width.LessThan *)
+(* U32.Width.LessThan *)
 Definition LessThan := LessThan.
-(* Width.LessThanOrEqualTo *)
+(* U32.Width.LessThanOrEqualTo *)
 Definition LessThanOrEqualTo := LessThanOrEqualTo.
 
-Module add. (* Width.add *)
+Module add. (* U32.Width.add *)
 
-Module with'. (* Width.add.with' *)
+Module with'. (* U32.Width.add.with' *)
 
-(* Width.add.with'.carry *)
+(* U32.Width.add.with'.carry *)
 Definition carry := add.with'.carry.
 
-End with'. (* Width.add.with' *)
+End with'. (* U32.Width.add.with' *)
 
-End add. (* Width.add *)
+End add. (* U32.Width.add *)
 
-Module sub. (* Width.sub *)
+Module sub. (* U32.Width.sub *)
 
-Module with'. (* Width.sub.with' *)
+Module with'. (* U32.Width.sub.with' *)
 
-(* Width.sub.with'.borrow *)
+(* U32.Width.sub.with'.borrow *)
 Definition borrow := sub.with'.borrow.
 
-End with'. (* Width.sub.with' *)
+End with'. (* U32.Width.sub.with' *)
 
-End sub. (* Width.sub *)
+End sub. (* U32.Width.sub *)
 
-(* Width.compare *)
+(* U32.Width.compare *)
 Definition compare := compare.
-(* Width.mul *)
+(* U32.Width.mul *)
 Definition mul := mul.
 
-Module mul. (* Width.mul *)
+Module mul. (* U32.Width.mul *)
 
-Module with'. (* Width.mul.with' *)
+Module with'. (* U32.Width.mul.with' *)
 
-(* Width.mul.with'.overflow *)
+(* U32.Width.mul.with'.overflow *)
 Definition overflow := mul.with'.overflow.
 
-End with'. (* Width.mul.with' *)
+End with'. (* U32.Width.mul.with' *)
 
-End mul. (* Width.mul *)
+End mul. (* U32.Width.mul *)
 
-(* Width.modulus *)
+(* U32.Width.modulus *)
 Definition modulus := modulus.
 
-Module order. (* Width.order *)
+Module order. (* U32.Width.order *)
 
-Module strict. (* Width.order.strict *)
+Module strict. (* U32.Width.order.strict *)
 
+(* U32.Width.order.strict.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       LessThan x y <-> Nat0.Fast.LessThan (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -2021,8 +2023,9 @@ Proof.
     ipso &h.
 Qed.
 
-End strict. (* Width.order.strict *)
+End strict. (* U32.Width.order.strict *)
 
+(* U32.Width.order.specification *)
 Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
@@ -2033,19 +2036,20 @@ Proof.
     ipso &h.
 Qed.
 
-End order. (* Width.order *)
+End order. (* U32.Width.order *)
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* U32.Width.conversion *)
 
-(* Width.conversion.zero *)
+(* U32.Width.conversion.zero *)
 Definition zero := U32.conversion.zero.
-(* Width.conversion.one *)
+(* U32.Width.conversion.one *)
 Definition one := U32.conversion.one.
-(* Width.conversion.boundedness *)
+(* U32.Width.conversion.boundedness *)
 Definition boundedness := U32.conversion.boundedness.
-(* Width.conversion.injectivity *)
+(* U32.Width.conversion.injectivity *)
 Definition injectivity := @U32.conversion.injectivity.
 
+(* U32.Width.conversion.comparison *)
 Theorem comparison
   : forall (x : T) (y : T),
       compare x y = Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
@@ -2054,15 +2058,16 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
-(* Width.conversion.multiplication *)
+(* U32.Width.conversion.multiplication *)
 Definition multiplication := U32.conversion.multiplication.
 
-End conversion. (* Width.conversion *)
+End conversion. (* U32.Width.conversion *)
 
-Module flag. (* Width.flag *)
+Module flag. (* U32.Width.flag *)
 
-Module addition. (* Width.flag.addition *)
+Module addition. (* U32.Width.flag.addition *)
 
+(* U32.Width.flag.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x + convert.into.nat0.fast y
@@ -2074,10 +2079,11 @@ Proof.
   ipso (U32.conversion.carry 0 &x &y).
 Qed.
 
-End addition. (* Width.flag.addition *)
+End addition. (* U32.Width.flag.addition *)
 
-Module subtraction. (* Width.flag.subtraction *)
+Module subtraction. (* U32.Width.flag.subtraction *)
 
+(* U32.Width.flag.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x
@@ -2097,10 +2103,11 @@ Proof.
   ipso &b.
 Qed.
 
-End subtraction. (* Width.flag.subtraction *)
+End subtraction. (* U32.Width.flag.subtraction *)
 
-Module multiplication. (* Width.flag.multiplication *)
+Module multiplication. (* U32.Width.flag.multiplication *)
 
+(* U32.Width.flag.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -2116,20 +2123,21 @@ Proof.
   ipso (refl (mul.with'.overflow &x &y)).
 Qed.
 
-End multiplication. (* Width.flag.multiplication *)
+End multiplication. (* U32.Width.flag.multiplication *)
 
-End flag. (* Width.flag *)
+End flag. (* U32.Width.flag *)
 
-Module maximum. (* Width.maximum *)
+Module maximum. (* U32.Width.maximum *)
 
+(* U32.Width.maximum.specification *)
 Theorem specification : (convert.into.nat0.fast Max + 1 = Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   ipso (refl (Nat0.Fast.Positive modulus)).
 Qed.
 
-End maximum. (* Width.maximum *)
+End maximum. (* U32.Width.maximum *)
 
-End Width.
+End Width. (* U32.Width *)
 
 Include Unsigned.Laws Width.
 

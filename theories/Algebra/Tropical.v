@@ -20,6 +20,7 @@ Module Ring. (* Tropical.Semi.Ring *)
 (* [A] and one more value, [Infinity], which [add] leaves alone and [mul]
  * keeps.
  *)
+(* Tropical.Semi.Ring.T *)
 Inductive T (A : Type) : Type :=
   | Finite : A -> T A
   | Infinity : T A.
@@ -30,7 +31,7 @@ Arguments Infinity {A}.
 Abbreviation Ring := T.
 
 (* [min] on two finite values; [Infinity] changes nothing. *)
-(* Semi.Ring.add *)
+(* Tropical.Semi.Ring.add *)
 (* [(A -> A -> A) -> Ring A -> Ring A -> Ring A] *)
 Definition add := fun {A : Type} (min : A -> A -> A) (x : Ring A) (y : Ring A) .
   match x with
@@ -43,7 +44,7 @@ Definition add := fun {A : Type} (min : A -> A -> A) (x : Ring A) (y : Ring A) .
   end.
 
 (* [plus] on two finite values; [Infinity] when either is. *)
-(* Semi.Ring.mul *)
+(* Tropical.Semi.Ring.mul *)
 (* [(A -> A -> A) -> Ring A -> Ring A -> Ring A] *)
 Definition mul := fun {A : Type} (plus : A -> A -> A) (x : Ring A) (y : Ring A) .
   match x with
@@ -55,9 +56,9 @@ Definition mul := fun {A : Type} (plus : A -> A -> A) (x : Ring A) (y : Ring A) 
   | Infinity => Infinity
   end.
 
-Module addition. (* Semi.Ring.addition *)
+Module addition. (* Tropical.Semi.Ring.addition *)
 
-(* Semi.Ring.addition.associativity *)
+(* Tropical.Semi.Ring.addition.associativity *)
 Theorem associativity
   : forall {A : Type} {min : A -> A -> A} {S : Semi.Group min}
       (x : Ring A) (y : Ring A) (z : Ring A),
@@ -77,7 +78,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Semi.Ring.addition.commutativity *)
+(* Tropical.Semi.Ring.addition.commutativity *)
 Theorem commutativity
   : forall {A : Type} {min : A -> A -> A} {C : Commutative min} (x : Ring A) (y : Ring A),
       add min x y = add min y x.
@@ -91,7 +92,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Semi.Ring.addition.identity *)
+(* Tropical.Semi.Ring.addition.identity *)
 Theorem identity
   : forall {A : Type} {min : A -> A -> A} (x : Ring A),
       add min Infinity x = x /\ add min x Infinity = x.
@@ -100,7 +101,7 @@ Proof.
   match &x with | a | end; simpl in |- *; divide et impera; quod idem est.
 Qed.
 
-(* Semi.Ring.addition.idempotence *)
+(* Tropical.Semi.Ring.addition.idempotence *)
 Theorem idempotence
   : forall {A : Type} {min : A -> A -> A} {D : Idempotent min} (x : Ring A),
       add min x x = x.
@@ -115,7 +116,7 @@ Qed.
 (* A sum of finite values is finite, so a sum is [Infinity] only when both
  * terms are.
  *)
-(* Semi.Ring.addition.conicality *)
+(* Tropical.Semi.Ring.addition.conicality *)
 Theorem conicality
   : forall {A : Type} {min : A -> A -> A} (x : Ring A) (y : Ring A),
       add min x y = Infinity -> x = Infinity /\ y = Infinity.
@@ -128,11 +129,11 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-End addition. (* Semi.Ring.addition *)
+End addition. (* Tropical.Semi.Ring.addition *)
 
-Module multiplication. (* Semi.Ring.multiplication *)
+Module multiplication. (* Tropical.Semi.Ring.multiplication *)
 
-(* Semi.Ring.multiplication.associativity *)
+(* Tropical.Semi.Ring.multiplication.associativity *)
 Theorem associativity
   : forall {A : Type} {plus : A -> A -> A} {S : Semi.Group plus}
       (x : Ring A) (y : Ring A) (z : Ring A),
@@ -152,7 +153,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Semi.Ring.multiplication.commutativity *)
+(* Tropical.Semi.Ring.multiplication.commutativity *)
 Theorem commutativity
   : forall {A : Type} {plus : A -> A -> A} {C : Commutative plus} (x : Ring A) (y : Ring A),
       mul plus x y = mul plus y x.
@@ -166,7 +167,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* Semi.Ring.multiplication.identity *)
+(* Tropical.Semi.Ring.multiplication.identity *)
 Theorem identity
   : forall {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero} (x : Ring A),
       mul plus (Finite zero) x = x /\ mul plus x (Finite zero) = x.
@@ -179,7 +180,7 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-(* Semi.Ring.multiplication.annihilation *)
+(* Tropical.Semi.Ring.multiplication.annihilation *)
 Theorem annihilation
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A),
       mul plus Infinity x = Infinity /\ mul plus x Infinity = Infinity.
@@ -191,7 +192,7 @@ Qed.
 (* A product of finite values is finite, so a product is [Infinity] only
  * when a factor is.
  *)
-(* Semi.Ring.multiplication.integrality *)
+(* Tropical.Semi.Ring.multiplication.integrality *)
 Theorem integrality
   : forall {A : Type} {plus : A -> A -> A} (x : Ring A) (y : Ring A),
       mul plus x y = Infinity -> x = Infinity \/ y = Infinity.
@@ -204,14 +205,14 @@ Proof.
   - ipso (disjoin (Identity.reflexivity _), _).
 Qed.
 
-Module distributivity. (* Semi.Ring.multiplication.distributivity *)
+Module distributivity. (* Tropical.Semi.Ring.multiplication.distributivity *)
 
-Module over. (* Semi.Ring.multiplication.distributivity.over *)
+Module over. (* Tropical.Semi.Ring.multiplication.distributivity.over *)
 
 (* [d] is the one law that ties [plus] to [min]; the other side of it
  * follows by [Commutative plus].
  *)
-(* Semi.Ring.multiplication.distributivity.over.addition *)
+(* Tropical.Semi.Ring.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall {A : Type} {min : A -> A -> A} {plus : A -> A -> A} {C : Commutative plus},
       (forall (a : A) (b : A) (c : A), plus a (min b c) = min (plus a b) (plus a c))
@@ -238,11 +239,11 @@ Proof.
   - divide et impera; quod idem est.
 Qed.
 
-End over. (* Semi.Ring.multiplication.distributivity.over *)
+End over. (* Tropical.Semi.Ring.multiplication.distributivity.over *)
 
-End distributivity. (* Semi.Ring.multiplication.distributivity *)
+End distributivity. (* Tropical.Semi.Ring.multiplication.distributivity *)
 
-End multiplication. (* Semi.Ring.multiplication *)
+End multiplication. (* Tropical.Semi.Ring.multiplication *)
 
 End Ring. (* Tropical.Semi.Ring *)
 

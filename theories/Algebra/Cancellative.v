@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Cancellative. (* Cancellative *)
 
+(* Cancellative.T *)
 Class T {A : Type} (op : A -> A -> A) : Prop :=
   { cancellativity
     : forall (x : A) (y : A) (z : A),

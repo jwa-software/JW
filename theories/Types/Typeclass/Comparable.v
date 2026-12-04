@@ -8,6 +8,7 @@ From JW Require Import Types.Base.Bool.
 Module Comparable. (* Comparable *)
 
 (* [A] is comparable when [equal_to] answers [true] exactly on equal values. *)
+(* Comparable.T *)
 Class T (A : Type) : Type :=
   { equal_to
     : A -> A -> Bool
@@ -17,9 +18,9 @@ Class T (A : Type) : Type :=
 
 Abbreviation Comparable := T.
 
-Module equality. (* equality *)
+Module equality. (* Comparable.equality *)
 
-(* equality.reflexivity *)
+(* Comparable.equality.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {C : Comparable A} (a : A),
       Comparable.equal_to a a = true.
@@ -28,7 +29,7 @@ Proof.
   ipso (modus aequans (Comparable.reflection &a &a), (Identity.reflexivity &a)).
 Qed.
 
-(* equality.refutation *)
+(* Comparable.equality.refutation *)
 Theorem refutation
   : forall {A : Type} {C : Comparable A} (a : A) (b : A),
       Comparable.equal_to a b = false <-> ~ (a = b).
@@ -51,7 +52,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* equality.symmetry *)
+(* Comparable.equality.symmetry *)
 Theorem symmetry
   : forall {A : Type} {C : Comparable A} (a : A) (b : A),
       Comparable.equal_to a b = Comparable.equal_to b a.
@@ -70,7 +71,7 @@ Proof.
   - quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Comparable.equality *)
 
 End Comparable. (* Comparable *)
 

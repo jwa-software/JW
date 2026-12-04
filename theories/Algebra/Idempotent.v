@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Idempotent. (* Idempotent *)
 
+(* Idempotent.T *)
 Class T {A : Type} (op : A -> A -> A) : Prop :=
   { idempotence
     : forall (x : A), op x x = x }.

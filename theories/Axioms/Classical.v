@@ -13,19 +13,19 @@ From JW Require Import Types.Number.Nat0.
 (* Classical logic: one axiom, excluded middle, and what follows from it. *)
 Module Classical. (* Classical *)
 
-Module excluded. (* excluded *)
+Module excluded. (* Classical.excluded *)
 
 (* Every proposition holds or fails. *)
-(* excluded.middle *)
+(* Classical.excluded.middle *)
 Axiom middle : forall (P : Prop), P \/ ~ P.
 
-End excluded. (* excluded *)
+End excluded. (* Classical.excluded *)
 
-Module negation. (* negation *)
+Module negation. (* Classical.negation *)
 
-Module double. (* negation.double *)
+Module double. (* Classical.negation.double *)
 
-(* negation.double.elimination *)
+(* Classical.negation.double.elimination *)
 Theorem elimination : forall {A : Prop}, ~ ~ A -> A.
 Proof.
   intros A h.
@@ -34,11 +34,11 @@ Proof.
   - ex (&h &n) quodlibet.
 Qed.
 
-End double. (* negation.double *)
+End double. (* Classical.negation.double *)
 
-End negation. (* negation *)
+End negation. (* Classical.negation *)
 
-(* Peirce *)
+(* Classical.Peirce *)
 Theorem Peirce : forall {A : Prop} {B : Prop}, ((A -> B) -> A) -> A.
 Proof.
   intros A B h.
@@ -52,12 +52,12 @@ Proof.
     ipso (&h &f).
 Qed.
 
-Module De. (* De *)
+Module De. (* Classical.De *)
 
-Module Morgan. (* De.Morgan *)
+Module Morgan. (* Classical.De.Morgan *)
 
 (* The half of De Morgan for a conjunction that needs the axiom. *)
-(* De.Morgan.conjunction *)
+(* Classical.De.Morgan.conjunction *)
 Theorem conjunction : forall {A : Prop} {B : Prop}, ~ (A /\ B) -> ~ A \/ ~ B.
 Proof.
   intros A B h.
@@ -73,7 +73,7 @@ Proof.
 Qed.
 
 (* De Morgan for [forall]: if not every [x] satisfies [P], some [x] fails it. *)
-(* De.Morgan.universal *)
+(* Classical.De.Morgan.universal *)
 Theorem universal
   : forall (A : Type) (P : A -> Prop), ~ (forall (x : A), P x) -> forsome (x : A), ~ P x.
 Proof.
@@ -88,13 +88,13 @@ Proof.
     ex (&h &all) quodlibet.
 Qed.
 
-End Morgan. (* De.Morgan *)
+End Morgan. (* Classical.De.Morgan *)
 
-End De. (* De *)
+End De. (* Classical.De *)
 
-Module contraposition. (* contraposition *)
+Module contraposition. (* Classical.contraposition *)
 
-(* contraposition.converse *)
+(* Classical.contraposition.converse *)
 Theorem converse : forall {A : Prop} {B : Prop}, (~ B -> ~ A) -> A -> B.
 Proof.
   intros A B h a.
@@ -103,11 +103,11 @@ Proof.
   - ex (&h &nb &a) quodlibet.
 Qed.
 
-End contraposition. (* contraposition *)
+End contraposition. (* Classical.contraposition *)
 
-Module conditional. (* conditional *)
+Module conditional. (* Classical.conditional *)
 
-(* conditional.disjunction *)
+(* Classical.conditional.disjunction *)
 Theorem disjunction : forall {A : Prop} {B : Prop}, (A -> B) <-> ~ A \/ B.
 Proof.
   intros A B.
@@ -123,14 +123,14 @@ Proof.
     + ipso &b.
 Qed.
 
-End conditional. (* conditional *)
+End conditional. (* Classical.conditional *)
 
-Module completeness. (* completeness *)
+Module completeness. (* Classical.completeness *)
 
 (* [Bool] is a complete lattice; this rests on the excluded middle, which says whether
  * [false] and [true] are in a set.
  *)
-(* completeness.bool *)
+(* Classical.completeness.bool *)
 Theorem bool : Lattice.Complete Bool.LessThanOrEqualTo Bool.and Bool.or.
 Proof.
   lemma infimum : forall (S : Bool -> Prop), forsome (m : Bool), Lattice.Infimum S m.
@@ -186,12 +186,12 @@ Proof.
       ; Lattice.Complete.supremum := &supremum |}).
 Qed.
 
-Module nat0. (* completeness.nat0 *)
+Module nat0. (* Classical.completeness.nat0 *)
 
 (* Divisibility makes [Nat0] a complete lattice; this rests on the excluded middle, which
  * finds a least number with a property that some number has.
  *)
-(* completeness.nat0.divisibility *)
+(* Classical.completeness.nat0.divisibility *)
 Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
 Proof.
   lemma least
@@ -379,8 +379,8 @@ Proof.
       ; Lattice.Complete.supremum := &supremum |}).
 Qed.
 
-End nat0. (* completeness.nat0 *)
+End nat0. (* Classical.completeness.nat0 *)
 
-End completeness. (* completeness *)
+End completeness. (* Classical.completeness *)
 
 End Classical. (* Classical *)

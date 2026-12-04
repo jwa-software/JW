@@ -13,13 +13,14 @@ Module Endian. (* Endian *)
 (* The order in which the bytes of a word are laid out: [Little] puts the
  * least significant byte first, [Big] the most significant.
  *)
+(* Endian.T *)
 Inductive T : Type :=
   | Little : T
   | Big : T.
 
 Abbreviation Endian := T.
 
-(* equal_to *)
+(* Endian.equal_to *)
 (* [Endian -> Endian -> Bool] *)
 Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
   match e1, e2 with
@@ -28,9 +29,9 @@ Definition equal_to := fun (e1 : Endian) (e2 : Endian) .
   | _,      _      => false
   end.
 
-Module equality. (* equality *)
+Module equality. (* Endian.equality *)
 
-(* equality.reflection *)
+(* Endian.equality.reflection *)
 Theorem reflection
   : forall (e1 : Endian) (e2 : Endian), equal_to e1 e2 = true <-> e1 = e2.
 Proof.
@@ -42,7 +43,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Endian.equality *)
 
 Instance Endian_comparable
   : Comparable T :=

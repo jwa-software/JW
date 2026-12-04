@@ -16,6 +16,7 @@ Local Unset Elimination Schemes.
 Module Weekday. (* Weekday *)
 
 (* The constructors in the order of the week, [Monday] first. *)
+(* Weekday.T *)
 Inductive T : Type :=
   | Monday    : T
   | Tuesday   : T
@@ -30,26 +31,26 @@ Abbreviation Weekday := T.
 (* A weekday's place is written in decimal. *)
 Local Open Scope jw_nat_fast_decimal_scope.
 
-Module days. (* days *)
+Module days. (* Weekday.days *)
 
-Module in'. (* days.in' *)
+Module in'. (* Weekday.days.in' *)
 
-(* days.in'.week *)
+(* Weekday.days.in'.week *)
 (* [Nat.Fast] *)
 Definition week : Nat.Fast := 7.
 
-End in'. (* days.in' *)
+End in'. (* Weekday.days.in' *)
 
-End days. (* days *)
+End days. (* Weekday.days *)
 
-Module convert. (* convert *)
+Module convert. (* Weekday.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Weekday.convert.into *)
 
-Module nat. (* convert.into.nat *)
+Module nat. (* Weekday.convert.into.nat *)
 
 (* The weekday's place in the week, [Monday] being 1. *)
-(* convert.into.nat.fast *)
+(* Weekday.convert.into.nat.fast *)
 (* [Weekday -> Nat.Fast] *)
 Definition fast := fun (w : Weekday) .
   match w with
@@ -62,12 +63,12 @@ Definition fast := fun (w : Weekday) .
   | Sunday    => 7
   end.
 
-End nat. (* convert.into.nat *)
+End nat. (* Weekday.convert.into.nat *)
 
-Module nat0. (* convert.into.nat0 *)
+Module nat0. (* Weekday.convert.into.nat0 *)
 
 (* The weekday's place in the week counted from 0, [Monday] being 0. *)
-(* convert.into.nat0.fast *)
+(* Weekday.convert.into.nat0.fast *)
 (* [Weekday -> Nat0.Fast] *)
 Definition fast := fun (w : Weekday) .
   match w with
@@ -80,16 +81,16 @@ Definition fast := fun (w : Weekday) .
   | Sunday    => Nat0.Fast.Positive 6
   end.
 
-End nat0. (* convert.into.nat0 *)
+End nat0. (* Weekday.convert.into.nat0 *)
 
-End into. (* convert.into *)
+End into. (* Weekday.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Weekday.convert.from *)
 
-Module nat. (* convert.from.nat *)
+Module nat. (* Weekday.convert.from.nat *)
 
 (* The weekday at a place in the week, [None] past 7. *)
-(* convert.from.nat.fast *)
+(* Weekday.convert.from.nat.fast *)
 (* [Nat.Fast -> Option Weekday] *)
 Definition fast := fun (n : Nat.Fast) .
   match n with
@@ -103,12 +104,12 @@ Definition fast := fun (n : Nat.Fast) .
   | _ => None
   end.
 
-End nat. (* convert.from.nat *)
+End nat. (* Weekday.convert.from.nat *)
 
-Module nat0. (* convert.from.nat0 *)
+Module nat0. (* Weekday.convert.from.nat0 *)
 
 (* The weekday at a place in the week counted from 0, [None] past 6. *)
-(* convert.from.nat0.fast *)
+(* Weekday.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Option Weekday] *)
 Definition fast := fun (k : Nat0.Fast) .
   match k with
@@ -122,14 +123,14 @@ Definition fast := fun (k : Nat0.Fast) .
   | Nat0.Fast.Positive _ => None
   end.
 
-End nat0. (* convert.from.nat0 *)
+End nat0. (* Weekday.convert.from.nat0 *)
 
-End from. (* convert.from *)
+End from. (* Weekday.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Weekday.convert *)
 
 (* The weekday after, [Monday] after [Sunday]. *)
-(* next *)
+(* Weekday.next *)
 (* [Weekday -> Weekday] *)
 Definition next := fun (w : Weekday) .
   match w with
@@ -143,7 +144,7 @@ Definition next := fun (w : Weekday) .
   end.
 
 (* The weekday before, [Sunday] before [Monday]. *)
-(* prev *)
+(* Weekday.prev *)
 (* [Weekday -> Weekday] *)
 Definition prev := fun (w : Weekday) .
   match w with
@@ -157,7 +158,7 @@ Definition prev := fun (w : Weekday) .
   end.
 
 (* The order of the week, [Monday] first, read off the weekdays' places. *)
-(* compare *)
+(* Weekday.compare *)
 (* [Weekday -> Weekday -> Comparison] *)
 Definition compare := fun (w1 : Weekday) (w2 : Weekday) .
   Nat.Fast.compare (convert.into.nat.fast w1) (convert.into.nat.fast w2).
@@ -183,18 +184,18 @@ Abbreviation min := (Ordered.min compare).
 (* [Weekday -> Weekday -> Weekday] *)
 Abbreviation max := (Ordered.max compare).
 
-(* LessThan *)
+(* Weekday.LessThan *)
 (* [Weekday -> Weekday -> Prop] *)
 Definition LessThan := fun (w1 : Weekday) (w2 : Weekday) .
   (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.
 
-Module conversion. (* conversion *)
+Module conversion. (* Weekday.conversion *)
 
-Module nat. (* conversion.nat *)
+Module nat. (* Weekday.conversion.nat *)
 
-Module fast. (* conversion.nat.fast *)
+Module fast. (* Weekday.conversion.nat.fast *)
 
-(* conversion.nat.fast.retraction *)
+(* Weekday.conversion.nat.fast.retraction *)
 Theorem retraction : forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
 Proof.
   intro w.
@@ -206,7 +207,7 @@ Qed.
 (* Every [n] that [convert.from.nat.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [n] ends there.
  *)
-(* conversion.nat.fast.specification *)
+(* Weekday.conversion.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w <-> convert.into.nat.fast w = n.
 Proof.
@@ -269,7 +270,7 @@ Proof.
     ipso (conversion.nat.fast.retraction &w).
 Qed.
 
-(* conversion.nat.fast.injectivity *)
+(* Weekday.conversion.nat.fast.injectivity *)
 Theorem injectivity
   : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2 -> w1 = w2.
 Proof.
@@ -279,15 +280,15 @@ Proof.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End fast. (* conversion.nat.fast *)
+End fast. (* Weekday.conversion.nat.fast *)
 
-End nat. (* conversion.nat *)
+End nat. (* Weekday.conversion.nat *)
 
-Module nat0. (* conversion.nat0 *)
+Module nat0. (* Weekday.conversion.nat0 *)
 
-Module fast. (* conversion.nat0.fast *)
+Module fast. (* Weekday.conversion.nat0.fast *)
 
-(* conversion.nat0.fast.retraction *)
+(* Weekday.conversion.nat0.fast.retraction *)
 Theorem retraction : forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
 Proof.
   intro w.
@@ -299,7 +300,7 @@ Qed.
 (* Every [k] that [convert.from.nat0.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [k] ends there.
  *)
-(* conversion.nat0.fast.specification *)
+(* Weekday.conversion.nat0.fast.specification *)
 Theorem specification
   : forall (k : Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w <-> convert.into.nat0.fast w = k.
 Proof.
@@ -360,7 +361,7 @@ Proof.
     ipso (conversion.nat0.fast.retraction &w).
 Qed.
 
-(* conversion.nat0.fast.injectivity *)
+(* Weekday.conversion.nat0.fast.injectivity *)
 Theorem injectivity
   : forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2 -> w1 = w2.
 Proof.
@@ -370,17 +371,17 @@ Proof.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End fast. (* conversion.nat0.fast *)
+End fast. (* Weekday.conversion.nat0.fast *)
 
-End nat0. (* conversion.nat0 *)
+End nat0. (* Weekday.conversion.nat0 *)
 
-End conversion. (* conversion *)
+End conversion. (* Weekday.conversion *)
 
-Module succession. (* succession *)
+Module succession. (* Weekday.succession *)
 
-Module forward. (* succession.forward *)
+Module forward. (* Weekday.succession.forward *)
 
-(* succession.forward.inverse *)
+(* Weekday.succession.forward.inverse *)
 Theorem inverse : forall (w : Weekday), prev (next w) = w.
 Proof.
   intro w.
@@ -389,11 +390,11 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-End forward. (* succession.forward *)
+End forward. (* Weekday.succession.forward *)
 
-Module backward. (* succession.backward *)
+Module backward. (* Weekday.succession.backward *)
 
-(* succession.backward.inverse *)
+(* Weekday.succession.backward.inverse *)
 Theorem inverse : forall (w : Weekday), next (prev w) = w.
 Proof.
   intro w.
@@ -402,15 +403,15 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-End backward. (* succession.backward *)
+End backward. (* Weekday.succession.backward *)
 
-End succession. (* succession *)
+End succession. (* Weekday.succession *)
 
-Module order. (* order *)
+Module order. (* Weekday.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* Weekday.order.strict *)
 
-(* order.strict.transitivity *)
+(* Weekday.order.strict.transitivity *)
 Theorem transitivity
   : forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
       LessThan w1 w2 -> LessThan w2 w3 -> LessThan w1 w3.
@@ -420,13 +421,13 @@ Proof.
   ipso (Nat.Fast.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* Weekday.order.strict *)
 
-End order. (* order *)
+End order. (* Weekday.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Weekday.comparison *)
 
-(* comparison.specification *)
+(* Weekday.comparison.specification *)
 Theorem specification
   : forall (w1 : Weekday) (w2 : Weekday),
       (compare w1 w2 = Comparison.Less <-> LessThan w1 w2)
@@ -445,7 +446,7 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.
 
-(* comparison.antisymmetry *)
+(* Weekday.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (w1 : Weekday) (w2 : Weekday), compare w1 w2 = Comparison.transpose (compare w2 w1).
 Proof.
@@ -454,7 +455,7 @@ Proof.
   ipso (Nat.Fast.comparison.antisymmetry (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Weekday.comparison *)
 
 Instance Weekday_ordered
   : Ordered compare LessThan :=

@@ -34,77 +34,78 @@ Abbreviation Days := Nat0.Fast (only parsing).
  * asserts come first.
  *)
 
-Module year's. (* year's *)
+Module year's. (* IsoWeekDate.year's *)
 
-Module january. (* year's.january *)
+Module january. (* IsoWeekDate.year's.january *)
 
 (* January 4 of [y]: every month has a day 4, so its proof is [I]. *)
-(* year's.january.fourth *)
+(* IsoWeekDate.year's.january.fourth *)
 (* [Year -> Date] *)
 Definition fourth := fun (y : Year) . Date.introduction y Month.January 4 I.
 
-End january. (* year's.january *)
+End january. (* IsoWeekDate.year's.january *)
 
 (* The day number of the Monday of week 1 of ISO year [y]: January 4 less its
  * place in its week.
  *)
-(* year's.start *)
+(* IsoWeekDate.year's.start *)
 (* [Year -> Days] *)
 Definition start := fun (y : Year) .
   let n := Date.day.number (year's.january.fourth y) in
   Nat0.Fast.sub.saturating n (Weekday.convert.into.nat0.fast (Date.weekday.of'.day.number n)).
 
-End year's. (* year's *)
+End year's. (* IsoWeekDate.year's *)
 
-Module weeks. (* weeks *)
+Module weeks. (* IsoWeekDate.weeks *)
 
-Module in'. (* weeks.in' *)
+Module in'. (* IsoWeekDate.weeks.in' *)
 
 (* The weeks from the start of week 1 of [y] to that of [y + 1]. *)
-(* weeks.in'.year *)
+(* IsoWeekDate.weeks.in'.year *)
 (* [Year -> Nat0.Fast] *)
 Definition year := fun (y : Year) .
   Nat0.Fast.sub.saturating (year's.start (y + 1)%nat_fast) (year's.start y) /. Weekday.days.in'.week.
 
-End in'. (* weeks.in' *)
+End in'. (* IsoWeekDate.weeks.in' *)
 
-End weeks. (* weeks *)
+End weeks. (* IsoWeekDate.weeks *)
 
-Module test. (* test *)
+Module test. (* IsoWeekDate.test *)
 
 (* A week is a [Nat.Fast], never 0, so the only check is the number of weeks of
  * its year.
  *)
-(* test.valid *)
+(* IsoWeekDate.test.valid *)
 (* [Year -> Week -> Bool] *)
 Definition valid := fun (y : Year) (w : Week) . Nat0.Fast.less_than_or_equal_to w (weeks.in'.year y).
 
-End test. (* test *)
+End test. (* IsoWeekDate.test *)
 
 (* The ISO year, the week of that year and the day of that week, with the
  * proof that the year has that week.
  *)
+(* IsoWeekDate.T *)
 Inductive T : Type :=
   | introduction
     : forall (y : Year) (w : Week) (d : Weekday), Assert (test.valid y w) -> T.
 
 Abbreviation IsoWeekDate := T.
 
-(* year *)
+(* IsoWeekDate.year *)
 (* [IsoWeekDate -> Year] *)
 Definition year := fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction y _ _ _ => y
   end.
 
-(* week *)
+(* IsoWeekDate.week *)
 (* [IsoWeekDate -> Week] *)
 Definition week := fun (x : IsoWeekDate) .
   match x with
   | IsoWeekDate.introduction _ w _ _ => w
   end.
 
-(* weekday *)
+(* IsoWeekDate.weekday *)
 (* [IsoWeekDate -> Weekday] *)
 Definition weekday := fun (x : IsoWeekDate) .
   match x with
@@ -114,7 +115,7 @@ Definition weekday := fun (x : IsoWeekDate) .
 (* Two proofs of one validity are equal, so an ISO week date is its year,
  * week and weekday.
  *)
-(* extensionality *)
+(* IsoWeekDate.extensionality *)
 Theorem extensionality
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       year x1 = year x2 -> week x1 = week x2 -> weekday x1 = weekday x2 -> x1 = x2.
@@ -133,9 +134,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module january. (* january *)
+Module january. (* IsoWeekDate.january *)
 
-(* january.decomposition *)
+(* IsoWeekDate.january.decomposition *)
 Theorem decomposition
   : forall (y : Year), Date.day.number (year's.january.fourth y) = Date.days.before.year y + 3.
 Proof.
@@ -158,7 +159,7 @@ Proof.
 Qed.
 
 (* January 4 of the next year is a year's length later. *)
-(* january.succession *)
+(* IsoWeekDate.january.succession *)
 Theorem succession
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) = Date.day.number (year's.january.fourth y) + Date.days.in'.year y.
@@ -180,7 +181,7 @@ Qed.
 (* January 4 is three days after January 1, so its place in its week is that
  * of January 1 moved on three times.
  *)
-(* january.weekday *)
+(* IsoWeekDate.january.weekday *)
 Theorem weekday
   : forall (y : Year),
       Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week
@@ -208,14 +209,14 @@ Proof.
   quod idem est.
 Qed.
 
-End january. (* january *)
+End january. (* IsoWeekDate.january *)
 
-Module start. (* start *)
+Module start. (* IsoWeekDate.start *)
 
 (* The start of week 1 is January 4 with its remainder by 7 taken away, so it
  * is the whole weeks of January 4.
  *)
-(* start.decomposition *)
+(* IsoWeekDate.start.decomposition *)
 Theorem decomposition
   : forall (y : Year),
       year's.start y
@@ -241,7 +242,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* start.weekday *)
+(* IsoWeekDate.start.weekday *)
 Theorem weekday : forall (y : Year), Date.weekday.of'.day.number (year's.start y) = Weekday.Monday.
 Proof.
   intro y.
@@ -265,7 +266,7 @@ Proof.
 Qed.
 
 (* January 4 lies in the week that week 1 starts. *)
-(* start.boundedness *)
+(* IsoWeekDate.start.boundedness *)
 Theorem boundedness
   : forall (y : Year),
       year's.start y <= Date.day.number (year's.january.fourth y)
@@ -304,17 +305,17 @@ Proof.
     ipso (Nat0.addition.order.strict.monotonicity _ _ _ &below).
 Qed.
 
-End start. (* start *)
+End start. (* IsoWeekDate.start *)
 
-Module year. (* year *)
+Module year. (* IsoWeekDate.year *)
 
-Module length. (* year.length *)
+Module length. (* IsoWeekDate.year.length *)
 
 (* January 4 of the next year is a year's length later; a remainder [r] of
  * January 4 by 7 and a length [l] whose sum is [w] weeks and [s] days, [s]
  * under 7, put the next January 4 [w] whole weeks further.
  *)
-(* year.length.quotient *)
+(* IsoWeekDate.year.length.quotient *)
 Lemma quotient
   : forall (y : Year) (w : Nat0.Fast) (s : Nat0.Fast) {r : Nat0.Fast} {l : Nat.Fast},
       Date.day.number (year's.january.fourth y) %. Weekday.days.in'.week = r
@@ -362,7 +363,7 @@ Qed.
 (* The starts of week 1 are the whole weeks of the two January 4ths, so
  * their distance is the difference of those weeks.
  *)
-(* year.length.count *)
+(* IsoWeekDate.year.length.count *)
 Lemma count
   : forall (y : Year) (w : Nat0.Fast),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -403,7 +404,7 @@ Qed.
  * each of the fourteen cases puts the next January 4 52 or 53 whole weeks
  * further.
  *)
-(* year.length.tabulation *)
+(* IsoWeekDate.year.length.tabulation *)
 Lemma tabulation
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -460,7 +461,7 @@ Proof.
                       (&below 4 (Identity.reflexivity _))), _).
 Qed.
 
-(* year.length.dichotomy *)
+(* IsoWeekDate.year.length.dichotomy *)
 Theorem dichotomy : forall (y : Year), weeks.in'.year y = 52 \/ weeks.in'.year y = 53.
 Proof.
   intro y.
@@ -473,7 +474,7 @@ Qed.
  * whose January 1 is a Wednesday: each of the fourteen cases of
  * [tabulation] is checked.
  *)
-(* year.length.specification *)
+(* IsoWeekDate.year.length.specification *)
 Theorem specification
   : forall (y : Year),
       weeks.in'.year y = 53
@@ -678,7 +679,7 @@ Proof.
 Qed.
 
 (* The whole weeks before January 4 grow by the weeks of the year. *)
-(* year.length.carry *)
+(* IsoWeekDate.year.length.carry *)
 Theorem carry
   : forall (y : Year),
       Date.day.number (year's.january.fourth (y + 1)%nat_fast) /. Weekday.days.in'.week
@@ -692,12 +693,12 @@ Proof.
     ipso &long.
 Qed.
 
-End length. (* year.length *)
+End length. (* IsoWeekDate.year.length *)
 
 (* The next ISO year starts its weeks later by the number of weeks of this
  * one.
  *)
-(* year.succession *)
+(* IsoWeekDate.year.succession *)
 Theorem succession
   : forall (y : Year),
       year's.start (y + 1)%nat_fast = year's.start y + weeks.in'.year y * Weekday.days.in'.week.
@@ -713,15 +714,15 @@ Proof.
   ipso &distributed.
 Qed.
 
-End year. (* year *)
+End year. (* IsoWeekDate.year *)
 
-Module week. (* week *)
+Module week. (* IsoWeekDate.week *)
 
 (* Week [k], counted from the week of 0001-01-01, belongs to the ISO year of
  * its Thursday: the Thursday lies in that year, so January 4 of the year is
  * no later than the week, and January 4 of the next year is after it.
  *)
-(* week.boundedness *)
+(* IsoWeekDate.week.boundedness *)
 Theorem boundedness
   : forall (k : Nat0.Fast),
       let y :=
@@ -840,7 +841,7 @@ Qed.
 (* The converse of [boundedness]: a week between the whole weeks of
  * January 4 of [y] and of [y + 1] has its Thursday in [y].
  *)
-(* week.location *)
+(* IsoWeekDate.week.location *)
 Theorem location
   : forall (y : Year) (k : Nat0.Fast),
       Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week <= k
@@ -1003,7 +1004,7 @@ Qed.
 (* The week's place in its ISO year is at most the weeks of that year, by
  * [boundedness] and [year.length.carry].
  *)
-(* week.validity *)
+(* IsoWeekDate.week.validity *)
 Theorem validity
   : forall (k : Nat0.Fast),
       let y :=
@@ -1055,32 +1056,32 @@ Proof.
   ipso (modus aequans (Assert.specification _), &checked).
 Qed.
 
-End week. (* week *)
+End week. (* IsoWeekDate.week *)
 
-Module convert. (* convert *)
+Module convert. (* IsoWeekDate.convert *)
 
-Module into. (* convert.into *)
+Module into. (* IsoWeekDate.convert.into *)
 
 (* The date of the day: the start of week 1, the whole weeks before the
  * week, and the day's place in its week.
  *)
-(* convert.into.date *)
+(* IsoWeekDate.convert.into.date *)
 (* [IsoWeekDate -> Date] *)
 Definition date := fun (x : IsoWeekDate) .
   Date.convert.from.days
     (year's.start (year x) + Nat0.Fast.sub.saturating (week x) 1 * Weekday.days.in'.week
       + Weekday.convert.into.nat0.fast (weekday x)).
 
-End into. (* convert.into *)
+End into. (* IsoWeekDate.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* IsoWeekDate.convert.from *)
 
 (* The ISO week date of [d]: its week has [k] whole weeks before it, counted
  * from the week of 0001-01-01, and its ISO year is the year of that week's
  * Thursday. It stands below [week.validity] because its constructor takes
  * that proof.
  *)
-(* convert.from.date *)
+(* IsoWeekDate.convert.from.date *)
 (* [Date -> IsoWeekDate] *)
 Definition date := fun (d : Date) .
   let k := Date.day.number d /. Weekday.days.in'.week in
@@ -1090,12 +1091,12 @@ Definition date := fun (d : Date) .
     (Nat0.Fast.successor (Nat0.Fast.sub.saturating k (Date.day.number (year's.january.fourth y) /. Weekday.days.in'.week)))
     (Date.weekday d) (week.validity k).
 
-End from. (* convert.from *)
+End from. (* IsoWeekDate.convert.from *)
 
-End convert. (* convert *)
+End convert. (* IsoWeekDate.convert *)
 
 (* The order of the dates the two stand for. *)
-(* compare *)
+(* IsoWeekDate.compare *)
 (* [IsoWeekDate -> IsoWeekDate -> Comparison] *)
 Definition compare := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   Date.compare (convert.into.date x1) (convert.into.date x2).
@@ -1121,19 +1122,19 @@ Abbreviation min := (Ordered.min compare).
 (* [IsoWeekDate -> IsoWeekDate -> IsoWeekDate] *)
 Abbreviation max := (Ordered.max compare).
 
-(* LessThan *)
+(* IsoWeekDate.LessThan *)
 (* [IsoWeekDate -> IsoWeekDate -> Prop] *)
 Definition LessThan := fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   (convert.into.date x1 < convert.into.date x2)%date.
 
-Module conversion. (* conversion *)
+Module conversion. (* IsoWeekDate.conversion *)
 
-Module date. (* conversion.date *)
+Module date. (* IsoWeekDate.conversion.date *)
 
 (* The start of the ISO year and the whole weeks after it give back the whole
  * weeks of the day number, and the weekday its remainder by 7.
  *)
-(* conversion.date.retraction *)
+(* IsoWeekDate.conversion.date.retraction *)
 Theorem retraction : forall (d : Date), convert.into.date (convert.from.date d) = d.
 Proof.
   intro d.
@@ -1206,7 +1207,7 @@ Qed.
  * weeks of the two January 4ths around [x], its Thursday lies in the year of
  * [x], and every part of [x] comes back.
  *)
-(* conversion.date.section *)
+(* IsoWeekDate.conversion.date.section *)
 Theorem section : forall (x : IsoWeekDate), convert.from.date (convert.into.date x) = x.
 Proof.
   intro x.
@@ -1395,7 +1396,7 @@ Proof.
   ipso (extensionality (convert.from.date (convert.into.date &X)) &X &same_year &same_week &same_weekday).
 Qed.
 
-(* conversion.date.injectivity *)
+(* IsoWeekDate.conversion.date.injectivity *)
 Theorem injectivity
   : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate}, convert.into.date x1 = convert.into.date x2 -> x1 = x2.
 Proof.
@@ -1405,16 +1406,16 @@ Proof.
   ipso &f.
 Qed.
 
-End date. (* conversion.date *)
+End date. (* IsoWeekDate.conversion.date *)
 
-End conversion. (* conversion *)
+End conversion. (* IsoWeekDate.conversion *)
 
-Module weekday. (* weekday *)
+Module weekday. (* IsoWeekDate.weekday *)
 
-Module agreement. (* weekday.agreement *)
+Module agreement. (* IsoWeekDate.weekday.agreement *)
 
 (* [convert.from.date] takes the date's weekday as it is. *)
-(* weekday.agreement.forward *)
+(* IsoWeekDate.weekday.agreement.forward *)
 Theorem forward : forall (d : Date), weekday (convert.from.date d) = Date.weekday d.
 Proof.
   intro d.
@@ -1424,22 +1425,22 @@ Qed.
 (* By [conversion.date.section], the weekday of [x] is that of the date
  * [convert.into.date x] read back.
  *)
-(* weekday.agreement.backward *)
+(* IsoWeekDate.weekday.agreement.backward *)
 Theorem backward : forall (x : IsoWeekDate), Date.weekday (convert.into.date x) = weekday x.
 Proof.
   intro x.
   ipso (congru weekday, (conversion.date.section &x)).
 Qed.
 
-End agreement. (* weekday.agreement *)
+End agreement. (* IsoWeekDate.weekday.agreement *)
 
-End weekday. (* weekday *)
+End weekday. (* IsoWeekDate.weekday *)
 
-Module order. (* order *)
+Module order. (* IsoWeekDate.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* IsoWeekDate.order.strict *)
 
-(* order.strict.transitivity *)
+(* IsoWeekDate.order.strict.transitivity *)
 Theorem transitivity
   : forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
       LessThan x1 x2 -> LessThan x2 x3 -> LessThan x1 x3.
@@ -1449,13 +1450,13 @@ Proof.
   ipso (Date.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* IsoWeekDate.order.strict *)
 
-End order. (* order *)
+End order. (* IsoWeekDate.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* IsoWeekDate.comparison *)
 
-(* comparison.specification *)
+(* IsoWeekDate.comparison.specification *)
 Theorem specification
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       (compare x1 x2 = Comparison.Less <-> LessThan x1 x2)
@@ -1474,7 +1475,7 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.date, &e)).
 Qed.
 
-(* comparison.antisymmetry *)
+(* IsoWeekDate.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
       compare x1 x2 = Comparison.transpose (compare x2 x1).
@@ -1484,7 +1485,7 @@ Proof.
   ipso (Date.antisymmetry (convert.into.date &x1) (convert.into.date &x2)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* IsoWeekDate.comparison *)
 
 Instance IsoWeekDate_ordered
   : Ordered compare LessThan :=

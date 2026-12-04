@@ -12,6 +12,7 @@ Module Exists. (* Exists *)
 (* [P] is a predicate, not a binder: [forsome x, p] is [Exists (fun x . p)],
  * so the [x] is bound by the [fun] and [Exists] never binds anything.
  *)
+(* Exists.T *)
 Inductive T (A : Type) (P : A -> Prop) : Prop :=
   | introduction : forall (x : A), P x -> T A P.
 

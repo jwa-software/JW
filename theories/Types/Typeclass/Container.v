@@ -10,6 +10,7 @@ Module Container. (* Container *)
  * is in [c]. It states no law: a law would tie membership to another
  * operation, and so belongs to the class of that operation.
  *)
+(* Container.T *)
 Class T (C : Type) (A : Type) : Type :=
   { Contains : A -> C -> Prop }.
 

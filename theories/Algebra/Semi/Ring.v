@@ -10,6 +10,7 @@ Module Semi. (* Semi *)
 
 Module Ring. (* Semi.Ring *)
 
+(* Semi.Ring.T *)
 Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
@@ -28,7 +29,7 @@ Class T {A : Type}
 
 Abbreviation Ring := T.
 
-(* expansion *)
+(* Semi.Ring.expansion *)
 Theorem expansion
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A}
       {S : Ring add zero mul one} (w : A) (x : A) (y : A) (z : A),
@@ -48,6 +49,7 @@ Module Homomorphism. (* Semi.Ring.Homomorphism *)
  * another. As [Commutative] does, the class names the operations only and
  * holds no [Semi.Ring] of either side.
  *)
+(* Semi.Ring.Homomorphism.T *)
 Class T {A : Type} {B : Type}
         (add  : A -> A -> A) (zero  : A) (mul  : A -> A -> A) (one  : A)
         (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)
@@ -60,7 +62,7 @@ Class T {A : Type} {B : Type}
 
 Abbreviation Homomorphism := T.
 
-(* Homomorphism.identity *)
+(* Semi.Ring.Homomorphism.identity *)
 Theorem identity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {mul : A -> A -> A} {one : A},
       Homomorphism add zero mul one add zero mul one (fun (x : A) . x).
@@ -77,7 +79,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* Homomorphism.composition *)
+(* Semi.Ring.Homomorphism.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type}
       {add   : A -> A -> A} {zero   : A} {mul   : A -> A -> A} {one   : A}
@@ -119,6 +121,7 @@ Module Conical. (* Semi.Ring.Conical *)
 (* A sum is [zero] only when both terms are. A ring is never conical unless
  * trivial: [add x (negate x)] is [zero] for every [x].
  *)
+(* Semi.Ring.Conical.T *)
 Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
@@ -138,6 +141,7 @@ Abbreviation Conical := Conical.T.
 Module Integral. (* Semi.Ring.Integral *)
 
 (* A product is [zero] only when a factor is. *)
+(* Semi.Ring.Integral.T *)
 Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)
@@ -160,6 +164,7 @@ Module Idempotent. (* Semi.Ring.Idempotent *)
  * and [*], [or] and [and] on [Bool]. It is never a ring unless trivial: an
  * inverse [y] of [x] under [add] gives [x = add x (add x y) = add x y = zero].
  *)
+(* Semi.Ring.Idempotent.T *)
 Class T {A : Type}
         (add : A -> A -> A) (zero : A)
         (mul : A -> A -> A) (one  : A)

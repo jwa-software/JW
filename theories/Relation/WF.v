@@ -13,6 +13,7 @@ From JW Require Import Relation.Induction.
 Module WF. (* WF *)
 
 (* [R] is well founded when every point is accessible. *)
+(* WF.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { accessibility : forall (x : A), Accessible R x }.
 
@@ -21,7 +22,7 @@ Abbreviation WF := T.
 (* The function that [step] defines: its answer at [x] comes from [step] and
  * its answers below [x].
  *)
-(* recursion *)
+(* WF.recursion *)
 (* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R},
  *    Induction.Step R P -> (forall (x : A), P x)]
  *)
@@ -30,9 +31,9 @@ Definition recursion :=
     (step : Induction.Step R P) (x : A) .
     (Accessible.recursion step x (accessibility x)).
 
-Module recursion. (* recursion *)
+Module recursion. (* WF.recursion *)
 
-(* recursion.unfolding *)
+(* WF.recursion.unfolding *)
 Theorem unfolding
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {W : WF R}
       {step : Induction.Step R P},
@@ -59,9 +60,9 @@ Proof.
   ipso (extensional &x _ _ &pointwise).
 Qed.
 
-End recursion. (* recursion *)
+End recursion. (* WF.recursion *)
 
-Module induced. (* induced *)
+Module induced. (* WF.induced *)
 
 (* If [f x] is accessible under [R], then [x] is accessible under
  * [Induced R f]. It ends in [Defined] so that it computes.
@@ -70,7 +71,7 @@ Module induced. (* induced *)
  *    (Accessible R b) ->
  *    (forall (x : A), R (f x) b -> Accessible (Induced R f) x)]
  *)
-(* induced.accessibility *)
+(* WF.induced.accessibility *)
 Theorem accessibility
   : forall {A : Type} {B : Type} {R : B -> B -> Prop} {f : A -> B} {b : B},
       (Accessible R b) ->
@@ -91,7 +92,7 @@ Defined.
 (* If [R] is well founded, so is [Induced R f]. The class's field is written
  * [WF.accessibility], since [accessibility] here is the theorem above.
  *)
-(* induced.preservation *)
+(* WF.induced.preservation *)
 Theorem preservation
   : forall {A : Type} {B : Type} (R : B -> B -> Prop) (f : A -> B),
       WF R -> WF (Induced R f).
@@ -105,7 +106,7 @@ Proof.
                                           (Induced.elimination s)) |}.
 Defined.
 
-End induced. (* induced *)
+End induced. (* WF.induced *)
 
 End WF. (* WF *)
 

@@ -32,6 +32,7 @@ Module Rational. (* Rational *)
  * constructor demands. There is no unreduced inhabitant, so a law may speak of
  * every value and not only of what [make] returned.
  *)
+(* Rational.T *)
 Inductive T : Type :=
   | introduction
       : forall (n : Integer) (d : Nat),
@@ -39,7 +40,7 @@ Inductive T : Type :=
 
 Abbreviation Rational := T.
 
-(* make *)
+(* Rational.make *)
 (* [Integer -> Nat -> Rational] *)
 Definition make := fun (n : Integer) (d : Nat) .
   let n' := Integer.abs n
@@ -52,21 +53,21 @@ Definition make := fun (n : Integer) (d : Nat) .
   in
   Rational.introduction numerator denominator (Integer.division.exhaustiveness n d).
 
-(* numerator *)
+(* Rational.numerator *)
 (* [Rational -> Integer] *)
 Definition numerator := fun (x : Rational) .
 match x with
   | Rational.introduction n _ _ => n
 end.
 
-(* denominator *)
+(* Rational.denominator *)
 (* [Rational -> Nat] *)
 Definition denominator := fun (x : Rational) .
 match x with
   | Rational.introduction _ d _ => d
 end.
 
-(* Zero *)
+(* Rational.Zero *)
 (* [Rational] *)
 Definition Zero :=
   Rational.introduction Integer.Zero Nat.One
@@ -76,7 +77,7 @@ Definition Zero :=
       ((refl Nat0.Zero)
         : (Integer.abs Integer.Zero %. Nat.One)%n0 = Nat0.Zero)).
 
-(* One *)
+(* Rational.One *)
 (* [Rational] *)
 Definition One :=
   Rational.introduction Nat.One Nat.One
@@ -86,7 +87,7 @@ Definition One :=
       ((refl Nat0.Zero)
         : (Integer.abs Nat.One %. Nat.One)%n0 = Nat0.Zero)).
 
-(* negate *)
+(* Rational.negate *)
 (* [Rational -> Rational] *)
 Definition negate := fun (x : Rational) .
   let n := Integer.negate (numerator x) in
@@ -96,7 +97,7 @@ Definition negate := fun (x : Rational) .
 Notation "- x" := (negate x) (at level 35, right associativity, only parsing)
   : jw_rational_scope.
 
-(* add *)
+(* Rational.add *)
 (* [Rational -> Rational -> Rational] *)
 Definition add := fun (x : Rational) (y : Rational) .
   let nx := numerator x in
@@ -112,14 +113,14 @@ Definition add := fun (x : Rational) (y : Rational) .
 Notation "x + y" := (add x y) (only parsing)
   : jw_rational_scope.
 
-(* sub *)
+(* Rational.sub *)
 (* [Rational -> Rational -> Rational] *)
 Definition sub := fun (x : Rational) (y : Rational) . let y := negate y in add x y.
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_rational_scope.
 
-(* mul *)
+(* Rational.mul *)
 (* [Rational -> Rational -> Rational] *)
 Definition mul := fun (x : Rational) (y : Rational) .
   let n := (numerator x * numerator y)%z
@@ -132,7 +133,7 @@ Notation "x * y" := (mul x y) (only parsing)
   : jw_rational_scope.
 
 (* x/y -> y/x *)
-(* inverse *)
+(* Rational.inverse *)
 (* [Rational -> Option Rational] *)
 Definition inverse := fun (x : Rational) .
   let n := numerator   x in
@@ -143,7 +144,7 @@ Definition inverse := fun (x : Rational) .
   | Integer.Positive n => let d : Integer := d in Some (make d n)
   end.
 
-(* LessThan *)
+(* Rational.LessThan *)
 (* [Rational -> Rational -> Prop] *)
 Definition LessThan := fun (x : Rational) (y : Rational) .
   (numerator x * denominator y
@@ -152,7 +153,7 @@ Definition LessThan := fun (x : Rational) (y : Rational) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_rational_scope.
 
-(* LessThanOrEqualTo *)
+(* Rational.LessThanOrEqualTo *)
 (* [Rational -> Rational -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -168,7 +169,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_rational_scope.
 
-(* compare *)
+(* Rational.compare *)
 (* [Rational -> Rational -> Comparison] *)
 Definition compare := fun (x : Rational) (y : Rational) .
   Integer.compare
@@ -196,15 +197,15 @@ Abbreviation min := (Ordered.min compare).
 (* [Rational -> Rational -> Rational] *)
 Abbreviation max := (Ordered.max compare).
 
-Module convert. (* convert *)
+Module convert. (* Rational.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Rational.convert.into *)
 
 (* The conversions down: an [Integer] only from a denominator of one, and
  * from there as [Integer.convert.into.nat0] and [Integer.convert.into.nat]
  * go on.
  *)
-(* convert.into.integer *)
+(* Rational.convert.into.integer *)
 (* [Rational -> Option Integer] *)
 Definition integer := fun (x : Rational) .
   match denominator x with
@@ -212,7 +213,7 @@ Definition integer := fun (x : Rational) .
   | Nat.Successor _ => None
   end.
 
-(* convert.into.nat0 *)
+(* Rational.convert.into.nat0 *)
 (* [Rational -> Option Nat0] *)
 Definition nat0 := fun (x : Rational) .
   match convert.into.integer x with
@@ -220,7 +221,7 @@ Definition nat0 := fun (x : Rational) .
   | Some z => Integer.convert.into.nat0 z
   end.
 
-(* convert.into.nat *)
+(* Rational.convert.into.nat *)
 (* [Rational -> Option Nat] *)
 Definition nat := fun (x : Rational) .
   match convert.into.integer x with
@@ -228,20 +229,21 @@ Definition nat := fun (x : Rational) .
   | Some z => Integer.convert.into.nat z
   end.
 
-End into. (* convert.into *)
+End into. (* Rational.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Rational.convert.from *)
 
-(* convert.from.integer *)
+(* Rational.convert.from.integer *)
 (* [Integer -> Rational] *)
 Definition integer := fun (n : Integer) . make n Nat.One.
 
-End from. (* convert.from *)
+End from. (* Rational.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Rational.convert *)
 
 Local Open Scope jw_rational_scope.
 
+(* Rational.extensionality *)
 Theorem extensionality
   : forall (x : Rational) (y : Rational),
       numerator x = numerator y
@@ -260,6 +262,7 @@ Proof.
   quod idem est.
 Qed.
 
+(* Rational.irreducibility *)
 Theorem irreducibility
   : forall (x : Rational),
       Nat0.gcd.nat (Integer.abs (numerator x)) (denominator x)
@@ -272,9 +275,9 @@ Proof.
 Qed.
 
 
-Module making. (* making *)
+Module making. (* Rational.making *)
 
-(* making.retraction *)
+(* Rational.making.retraction *)
 Theorem retraction
   : forall (x : Rational), make (numerator x) (denominator x) = x.
 Proof.
@@ -339,7 +342,7 @@ Proof.
   ipso (extensionality _ _ &top &bottom).
 Qed.
 
-(* making.invariance *)
+(* Rational.making.invariance *)
 Theorem invariance
   : forall (n : Integer) (d : Nat) (k : Nat),
       make (k * n)%z (k * d)%n = make n d.
@@ -413,7 +416,7 @@ Proof.
           &top &bottom).
 Qed.
 
-(* making.proportionality *)
+(* Rational.making.proportionality *)
 Theorem proportionality
   : forall (a : Integer) (b : Nat),
       (numerator (make a b) * b)%z
@@ -485,7 +488,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* making.characterisation *)
+(* Rational.making.characterisation *)
 Theorem characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       make a b = make c d
@@ -681,7 +684,7 @@ Proof.
             &hp &hq).
 Qed.
 
-(* making.annihilation *)
+(* Rational.making.annihilation *)
 Theorem annihilation
   : forall (b : Nat), make Integer.Zero b = Zero.
 Proof.
@@ -707,9 +710,9 @@ Proof.
   ipso (trans joined, unit).
 Qed.
 
-Module addition. (* making.addition *)
+Module addition. (* Rational.making.addition *)
 
-(* making.addition.homomorphism *)
+(* Rational.making.addition.homomorphism *)
 Theorem homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       (make a b) + (make c d)
@@ -781,11 +784,11 @@ Proof.
   ipso joined.
 Qed.
 
-End addition. (* making.addition *)
+End addition. (* Rational.making.addition *)
 
-Module multiplication. (* making.multiplication *)
+Module multiplication. (* Rational.making.multiplication *)
 
-(* making.multiplication.homomorphism *)
+(* Rational.making.multiplication.homomorphism *)
 Theorem homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
     (make a b) * (make c d) = make (a * c)%z (b * d)%n.
@@ -826,11 +829,11 @@ Proof.
   ipso joined.
 Qed.
 
-End multiplication. (* making.multiplication *)
+End multiplication. (* Rational.making.multiplication *)
 
-Module negation. (* making.negation *)
+Module negation. (* Rational.making.negation *)
 
-(* making.negation.homomorphism *)
+(* Rational.making.negation.homomorphism *)
 Theorem homomorphism
   : forall (a : Integer) (b : Nat),
       negate (make a b) = make (Integer.negate a) b.
@@ -859,13 +862,13 @@ Proof.
   ipso joined.
 Qed.
 
-End negation. (* making.negation *)
+End negation. (* Rational.making.negation *)
 
-Module order. (* making.order *)
+Module order. (* Rational.making.order *)
 
-Module strict. (* making.order.strict *)
+Module strict. (* Rational.making.order.strict *)
 
-(* making.order.strict.characterisation *)
+(* Rational.making.order.strict.characterisation *)
 Theorem characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       LessThan (make a b) (make c d)
@@ -972,12 +975,13 @@ Proof.
     ipso facto.
 Qed.
 
-End strict. (* making.order.strict *)
+End strict. (* Rational.making.order.strict *)
 
-End order. (* making.order *)
+End order. (* Rational.making.order *)
 
-End making. (* making *)
+End making. (* Rational.making *)
 
+(* Rational.characterisation *)
 Theorem characterisation
   : forall (x : Rational) (y : Rational),
       x = y
@@ -993,9 +997,9 @@ Proof.
   ipso c.
 Qed.
 
-Module addition. (* addition *)
+Module addition. (* Rational.addition *)
 
-(* addition.associativity *)
+(* Rational.addition.associativity *)
 Theorem associativity
   : forall (x : Rational) (y : Rational) (z : Rational),
       (x + y) + z = x + (y + z).
@@ -1065,7 +1069,7 @@ Proof.
   ipso g.
 Qed.
 
-(* addition.commutativity *)
+(* Rational.addition.commutativity *)
 Theorem commutativity
   : forall (x : Rational) (y : Rational), x + y = y + x.
 Proof.
@@ -1078,9 +1082,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module left. (* addition.left *)
+Module left. (* Rational.addition.left *)
 
-(* addition.left.identity *)
+(* Rational.addition.left.identity *)
 Theorem identity : forall (x : Rational), Zero + x = x.
 Proof.
   intro x.
@@ -1100,7 +1104,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* addition.left.inverse *)
+(* Rational.addition.left.inverse *)
 Theorem inverse : forall (x : Rational), (negate x) + x = Zero.
 Proof.
   intro x.
@@ -1120,7 +1124,7 @@ Proof.
   ipso g.
 Qed.
 
-(* addition.left.cancellation *)
+(* Rational.addition.left.cancellation *)
 Theorem cancellation
   : forall (k : Rational) (m : Rational) (n : Rational),
       k + m = k + n -> m = n.
@@ -1142,11 +1146,11 @@ Proof.
   ipso (trans am, (trans h, an)).
 Qed.
 
-End left. (* addition.left *)
+End left. (* Rational.addition.left *)
 
-Module right. (* addition.right *)
+Module right. (* Rational.addition.right *)
 
-(* addition.right.identity *)
+(* Rational.addition.right.identity *)
 Theorem identity : forall (x : Rational), x + Zero = x.
 Proof.
   intro x.
@@ -1166,7 +1170,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* addition.right.inverse *)
+(* Rational.addition.right.inverse *)
 Theorem inverse : forall (x : Rational), x + (negate x) = Zero.
 Proof.
   intro x.
@@ -1189,7 +1193,7 @@ Proof.
   ipso g.
 Qed.
 
-(* addition.right.cancellation *)
+(* Rational.addition.right.cancellation *)
 Theorem cancellation
   : forall (k : Rational) (m : Rational) (n : Rational),
       add m k = add n k -> m = n.
@@ -1211,9 +1215,9 @@ Proof.
   ipso (trans am, (trans h, an)).
 Qed.
 
-End right. (* addition.right *)
+End right. (* Rational.addition.right *)
 
-(* addition.identity *)
+(* Rational.addition.identity *)
 Theorem identity
   : forall (x : Rational), (Zero + x = x) /\ (x + Zero = x).
 Proof.
@@ -1223,7 +1227,7 @@ Proof.
   - ipso (addition.right.identity x).
 Qed.
 
-(* addition.inverse *)
+(* Rational.addition.inverse *)
 Theorem inverse
   : forall (x : Rational),
       ((negate x) + x = Zero) /\ (x + (negate x) = Zero).
@@ -1234,7 +1238,7 @@ Proof.
   - ipso (addition.right.inverse x).
 Qed.
 
-(* addition.cancellativity *)
+(* Rational.addition.cancellativity *)
 Theorem cancellativity
   : forall (m : Rational) (n : Rational) (k : Rational),
       (m + n = m + k -> n = k) /\ (m + n = k + n -> m = k).
@@ -1245,9 +1249,9 @@ Proof.
   - ipso (addition.right.cancellation n m k).
 Qed.
 
-Module inversion. (* addition.inversion *)
+Module inversion. (* Rational.addition.inversion *)
 
-(* addition.inversion.subtraction *)
+(* Rational.addition.inversion.subtraction *)
 Theorem subtraction
   : forall (x : Rational) (y : Rational), (x - y) + y = x.
 Proof.
@@ -1259,13 +1263,13 @@ Proof.
   ipso (addition.right.identity &x).
 Qed.
 
-End inversion. (* addition.inversion *)
+End inversion. (* Rational.addition.inversion *)
 
-Module order. (* addition.order *)
+Module order. (* Rational.addition.order *)
 
-Module strict. (* addition.order.strict *)
+Module strict. (* Rational.addition.order.strict *)
 
-(* addition.order.strict.monotonicity *)
+(* Rational.addition.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
       x < y -> z + x < z + y.
@@ -1343,15 +1347,15 @@ Proof.
   ipso facto.
 Qed.
 
-End strict. (* addition.order.strict *)
+End strict. (* Rational.addition.order.strict *)
 
-End order. (* addition.order *)
+End order. (* Rational.addition.order *)
 
-End addition. (* addition *)
+End addition. (* Rational.addition *)
 
-Module subtraction. (* subtraction *)
+Module subtraction. (* Rational.subtraction *)
 
-(* subtraction.specification *)
+(* Rational.subtraction.specification *)
 Theorem specification
   : forall (x : Rational) (y : Rational), x - y = x + (negate y).
 Proof.
@@ -1359,9 +1363,9 @@ Proof.
   ipso (refl _).
 Qed.
 
-Module inversion. (* subtraction.inversion *)
+Module inversion. (* Rational.subtraction.inversion *)
 
-(* subtraction.inversion.addition *)
+(* Rational.subtraction.inversion.addition *)
 Theorem addition
   : forall (x : Rational) (y : Rational), (x + y) - y = x.
 Proof.
@@ -1372,15 +1376,15 @@ Proof.
   ipso (addition.right.identity &x).
 Qed.
 
-End inversion. (* subtraction.inversion *)
+End inversion. (* Rational.subtraction.inversion *)
 
-Module right. (* subtraction.right *)
+Module right. (* Rational.subtraction.right *)
 
 (* [x - Zero] is [x + negate Zero], and [negate Zero] reduces to a value
  * whose proof differs from [Zero]'s; reading it through
  * [addition.inversion] instead needs no fact about [negate Zero].
  *)
-(* subtraction.right.identity *)
+(* Rational.subtraction.right.identity *)
 Theorem identity : forall (x : Rational), x - Zero = x.
 Proof.
   intros x.
@@ -1388,13 +1392,13 @@ Proof.
   ipso (addition.inversion.subtraction &x Zero).
 Qed.
 
-End right. (* subtraction.right *)
+End right. (* Rational.subtraction.right *)
 
-End subtraction. (* subtraction *)
+End subtraction. (* Rational.subtraction *)
 
-Module multiplication. (* multiplication *)
+Module multiplication. (* Rational.multiplication *)
 
-(* multiplication.commutativity *)
+(* Rational.multiplication.commutativity *)
 Theorem commutativity
   : forall (x : Rational) (y : Rational), x * y = y * x.
 Proof.
@@ -1405,7 +1409,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* multiplication.associativity *)
+(* Rational.multiplication.associativity *)
 Theorem associativity
   : forall (x : Rational) (y : Rational) (z : Rational),
       (x * y) * z = x * (y * z).
@@ -1438,9 +1442,9 @@ Proof.
   ipso g.
 Qed.
 
-Module left. (* multiplication.left *)
+Module left. (* Rational.multiplication.left *)
 
-(* multiplication.left.identity *)
+(* Rational.multiplication.left.identity *)
 Theorem identity : forall (x : Rational), mul One x = x.
 Proof.
   intro x.
@@ -1454,7 +1458,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* multiplication.left.annihilation *)
+(* Rational.multiplication.left.annihilation *)
 Theorem annihilation : forall (x : Rational), Zero * x = Zero.
 Proof.
   intro x.
@@ -1468,11 +1472,11 @@ Proof.
   ipso facto.
 Qed.
 
-Module distributivity. (* multiplication.left.distributivity *)
+Module distributivity. (* Rational.multiplication.left.distributivity *)
 
-Module over. (* multiplication.left.distributivity.over *)
+Module over. (* Rational.multiplication.left.distributivity.over *)
 
-(* multiplication.left.distributivity.over.addition *)
+(* Rational.multiplication.left.distributivity.over.addition *)
 Theorem addition
   : forall (x : Rational) (y : Rational) (z : Rational),
       x * (y + z) = (x * y) + (x * z).
@@ -1556,15 +1560,15 @@ Proof.
   ipso g.
 Qed.
 
-End over. (* multiplication.left.distributivity.over *)
+End over. (* Rational.multiplication.left.distributivity.over *)
 
-End distributivity. (* multiplication.left.distributivity *)
+End distributivity. (* Rational.multiplication.left.distributivity *)
 
-Module order. (* multiplication.left.order *)
+Module order. (* Rational.multiplication.left.order *)
 
-Module strict. (* multiplication.left.order.strict *)
+Module strict. (* Rational.multiplication.left.order.strict *)
 
-(* multiplication.left.order.strict.monotonicity *)
+(* Rational.multiplication.left.order.strict.monotonicity *)
 Theorem monotonicity
   : forall (z : Rational) (x : Rational) (y : Rational),
       Zero < z -> x < y -> z * x < z * y.
@@ -1631,15 +1635,15 @@ Proof.
     ipso facto.
 Qed.
 
-End strict. (* multiplication.left.order.strict *)
+End strict. (* Rational.multiplication.left.order.strict *)
 
-End order. (* multiplication.left.order *)
+End order. (* Rational.multiplication.left.order *)
 
-End left. (* multiplication.left *)
+End left. (* Rational.multiplication.left *)
 
-Module right. (* multiplication.right *)
+Module right. (* Rational.multiplication.right *)
 
-(* multiplication.right.identity *)
+(* Rational.multiplication.right.identity *)
 Theorem identity : forall (x : Rational), x * One = x.
 Proof.
   intro x.
@@ -1647,7 +1651,7 @@ Proof.
   ipso (multiplication.left.identity x).
 Qed.
 
-(* multiplication.right.annihilation *)
+(* Rational.multiplication.right.annihilation *)
 Theorem annihilation : forall (x : Rational), x * Zero = Zero.
 Proof.
   intro x.
@@ -1655,11 +1659,11 @@ Proof.
   ipso (multiplication.left.annihilation x).
 Qed.
 
-Module distributivity. (* multiplication.right.distributivity *)
+Module distributivity. (* Rational.multiplication.right.distributivity *)
 
-Module over. (* multiplication.right.distributivity.over *)
+Module over. (* Rational.multiplication.right.distributivity.over *)
 
-(* multiplication.right.distributivity.over.addition *)
+(* Rational.multiplication.right.distributivity.over.addition *)
 Theorem addition
   : forall (x : Rational) (y : Rational) (z : Rational),
       (y + z) * x = (y * x) + (z * x).
@@ -1672,13 +1676,13 @@ Proof.
   quod idem est.
 Qed.
 
-End over. (* multiplication.right.distributivity.over *)
+End over. (* Rational.multiplication.right.distributivity.over *)
 
-End distributivity. (* multiplication.right.distributivity *)
+End distributivity. (* Rational.multiplication.right.distributivity *)
 
-End right. (* multiplication.right *)
+End right. (* Rational.multiplication.right *)
 
-(* multiplication.identity *)
+(* Rational.multiplication.identity *)
 Theorem identity
   : forall (x : Rational), (One * x = x) /\ (x * One = x).
 Proof.
@@ -1688,11 +1692,11 @@ Proof.
   - ipso (multiplication.right.identity x).
 Qed.
 
-Module distributivity. (* multiplication.distributivity *)
+Module distributivity. (* Rational.multiplication.distributivity *)
 
-Module over. (* multiplication.distributivity.over *)
+Module over. (* Rational.multiplication.distributivity.over *)
 
-(* multiplication.distributivity.over.addition *)
+(* Rational.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Rational) (y : Rational) (z : Rational),
       (x * (y + z) = (x * y) + (x * z))
@@ -1704,15 +1708,15 @@ Proof.
   - ipso (multiplication.right.distributivity.over.addition x y z).
 Qed.
 
-End over. (* multiplication.distributivity.over *)
+End over. (* Rational.multiplication.distributivity.over *)
 
-End distributivity. (* multiplication.distributivity *)
+End distributivity. (* Rational.multiplication.distributivity *)
 
-End multiplication. (* multiplication *)
+End multiplication. (* Rational.multiplication *)
 
-Module inverse. (* inverse *)
+Module inverse. (* Rational.inverse *)
 
-(* inverse.specification *)
+(* Rational.inverse.specification *)
 Theorem specification
   : forall (x : Rational) (y : Rational),
       inverse x = Some y -> x * y = One.
@@ -1805,13 +1809,13 @@ Proof.
     ipso facto.
 Qed.
 
-End inverse. (* inverse *)
+End inverse. (* Rational.inverse *)
 
-Module order. (* order *)
+Module order. (* Rational.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* Rational.order.strict *)
 
-(* order.strict.transitivity *)
+(* Rational.order.strict.transitivity *)
 Theorem transitivity
   : forall (x : Rational) (y : Rational) (z : Rational),
       x < y -> y < z -> x < z.
@@ -1909,13 +1913,13 @@ Proof.
       ex (ir loop) quodlibet.
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* Rational.order.strict *)
 
-End order. (* order *)
+End order. (* Rational.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Rational.comparison *)
 
-(* comparison.specification *)
+(* Rational.comparison.specification *)
 Theorem specification
   : forall (x : Rational) (y : Rational),
       (compare x y = Comparison.Less <-> x < y)
@@ -1941,7 +1945,7 @@ Proof.
       ipso answer.
 Qed.
 
-(* comparison.antisymmetry *)
+(* Rational.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Rational) (y : Rational),
       compare x y = Comparison.transpose (compare y x).
@@ -1952,11 +1956,11 @@ Proof.
           (numerator y * denominator x)%z).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Rational.comparison *)
 
-Module embedding. (* embedding *)
+Module embedding. (* Rational.embedding *)
 
-(* embedding.injectivity *)
+(* Rational.embedding.injectivity *)
 Theorem injectivity
   : forall {m : Integer} {n : Integer},
       convert.from.integer m = convert.from.integer n -> m = n.
@@ -1972,7 +1976,7 @@ Proof.
   ipso cross.
 Qed.
 
-(* embedding.addition *)
+(* Rational.embedding.addition *)
 Theorem addition
   : forall (m : Integer) (n : Integer),
       convert.from.integer (m + n)%z
@@ -1997,7 +2001,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* embedding.multiplication *)
+(* Rational.embedding.multiplication *)
 Theorem multiplication
   : forall (m : Integer) (n : Integer),
       convert.from.integer (m * n)%z
@@ -2013,7 +2017,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* embedding.order *)
+(* Rational.embedding.order *)
 Theorem order
   : forall (m : Integer) (n : Integer),
       Integer.LessThan m n
@@ -2030,7 +2034,7 @@ Qed.
 (* [make n Nat.One] has nothing to reduce, so the embedded [n] is the
  * rational whose parts are [n] and [Nat.One].
  *)
-(* embedding.introduction *)
+(* Rational.embedding.introduction *)
 Lemma introduction
   : forall (n : Integer),
       convert.from.integer n
@@ -2044,13 +2048,13 @@ Proof.
             (Nat0.gcd.nat.right.annihilation (Integer.abs n)))).
 Qed.
 
-End embedding. (* embedding *)
+End embedding. (* Rational.embedding *)
 
-Module narrowing. (* narrowing *)
+Module narrowing. (* Rational.narrowing *)
 
-Module integer. (* narrowing.integer *)
+Module integer. (* Rational.narrowing.integer *)
 
-(* narrowing.integer.retraction *)
+(* Rational.narrowing.integer.retraction *)
 Theorem retraction
   : forall (n : Integer), convert.into.integer (convert.from.integer n) = Some n.
 Proof.
@@ -2062,7 +2066,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* narrowing.integer.specification *)
+(* Rational.narrowing.integer.specification *)
 Theorem specification
   : forall (x : Rational) (n : Integer),
       convert.into.integer x = Some n <-> x = convert.from.integer n.
@@ -2088,7 +2092,7 @@ Proof.
     ipso (narrowing.integer.retraction n).
 Qed.
 
-(* narrowing.integer.failure *)
+(* Rational.narrowing.integer.failure *)
 Theorem failure
   : forall (x : Rational), convert.into.integer x = None <-> ~ (denominator x = Nat.One).
 Proof.
@@ -2110,11 +2114,11 @@ Proof.
     + quod idem est.
 Qed.
 
-End integer. (* narrowing.integer *)
+End integer. (* Rational.narrowing.integer *)
 
-Module nat0. (* narrowing.nat0 *)
+Module nat0. (* Rational.narrowing.nat0 *)
 
-(* narrowing.nat0.retraction *)
+(* Rational.narrowing.nat0.retraction *)
 Theorem retraction
   : forall (n : Nat0), convert.into.nat0 (convert.from.integer n) = Some n.
 Proof.
@@ -2125,7 +2129,7 @@ Proof.
   ipso (Integer.narrowing.nat0.retraction n).
 Qed.
 
-(* narrowing.nat0.specification *)
+(* Rational.narrowing.nat0.specification *)
 Theorem specification
   : forall (x : Rational) (n : Nat0),
       convert.into.nat0 x = Some n <-> x = convert.from.integer n.
@@ -2145,7 +2149,7 @@ Proof.
     ipso (narrowing.nat0.retraction n).
 Qed.
 
-(* narrowing.nat0.failure *)
+(* Rational.narrowing.nat0.failure *)
 Theorem failure
   : forall (x : Rational),
       convert.into.nat0 x = None
@@ -2178,11 +2182,11 @@ Proof.
         ipso f.
 Qed.
 
-End nat0. (* narrowing.nat0 *)
+End nat0. (* Rational.narrowing.nat0 *)
 
-Module nat. (* narrowing.nat *)
+Module nat. (* Rational.narrowing.nat *)
 
-(* narrowing.nat.retraction *)
+(* Rational.narrowing.nat.retraction *)
 Theorem retraction
   : forall (p : Nat), convert.into.nat (convert.from.integer p) = Some p.
 Proof.
@@ -2193,7 +2197,7 @@ Proof.
   ipso (Integer.narrowing.nat.retraction p).
 Qed.
 
-(* narrowing.nat.specification *)
+(* Rational.narrowing.nat.specification *)
 Theorem specification
   : forall (x : Rational) (p : Nat),
       convert.into.nat x = Some p <-> x = convert.from.integer p.
@@ -2213,7 +2217,7 @@ Proof.
     ipso (narrowing.nat.retraction p).
 Qed.
 
-(* narrowing.nat.failure *)
+(* Rational.narrowing.nat.failure *)
 Theorem failure
   : forall (x : Rational),
       convert.into.nat x = None
@@ -2246,9 +2250,9 @@ Proof.
         ipso f.
 Qed.
 
-End nat. (* narrowing.nat *)
+End nat. (* Rational.narrowing.nat *)
 
-End narrowing. (* narrowing *)
+End narrowing. (* Rational.narrowing *)
 
 Local Close Scope jw_rational_scope.
 
@@ -2258,6 +2262,7 @@ Module Fast. (* Rational.Fast *)
  * shape of [Rational], made to compute. The proof is a [Bool] check under [Assert], whose
  * proofs are all equal, so two values with the same numerator and denominator are one value.
  *)
+(* Rational.Fast.T *)
 Inductive T : Type :=
   | introduction
       : forall (n : Bin.Signed) (d : Nat.Fast),
@@ -2265,14 +2270,14 @@ Inductive T : Type :=
 
 Abbreviation Fast := T.
 
-(* Fast.numerator *)
+(* Rational.Fast.numerator *)
 (* [Fast -> Bin.Signed] *)
 Definition numerator := fun (x : Fast) .
   match x with
   | Rational.Fast.introduction n _ _ => n
   end.
 
-(* Fast.denominator *)
+(* Rational.Fast.denominator *)
 (* [Fast -> Nat.Fast] *)
 Definition denominator := fun (x : Fast) .
   match x with
@@ -2282,21 +2287,21 @@ Definition denominator := fun (x : Fast) .
 (* The check computes to [true] on zero and on one over one, so [Verum]'s proof [I] is the
  * proof.
  *)
-(* Fast.Zero *)
+(* Rational.Fast.Zero *)
 (* [Fast] *)
 Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity I.
 
-(* Fast.One *)
+(* Rational.Fast.One *)
 (* [Fast] *)
 Definition One :=
   Rational.Fast.introduction (Bin.Signed.Positive Nat.Fast.Unity) Nat.Fast.Unity I.
 
-Module making. (* Fast.making *)
+Module making. (* Rational.Fast.making *)
 
 (* What [make] builds is in lowest terms: [n] and [d] divided by their greatest common
  * divisor [g] share no divisor but one.
  *)
-(* Fast.making.irreducibility *)
+(* Rational.Fast.making.irreducibility *)
 Theorem irreducibility
   : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
@@ -2356,7 +2361,7 @@ Proof.
   ipso (modus aequans (Assert.specification _), &truth).
 Qed.
 
-End making. (* Fast.making *)
+End making. (* Rational.Fast.making *)
 
 (* [n] over [d], both divided by their greatest common divisor [g]. Both [g] and [d] divided
  * by [g] are positive, as [d] is, so the two [Zero] branches are never taken. The proof is
@@ -2364,7 +2369,7 @@ End making. (* Fast.making *)
  * term of constructors alone, which a [Number Notation] prints and [Identity.reflexivity]
  * compares.
  *)
-(* Fast.make *)
+(* Rational.Fast.make *)
 (* [Bin.Signed -> Nat.Fast -> Fast] *)
 Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
   match Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) as c
@@ -2392,14 +2397,14 @@ Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
         end (Identity.reflexivity (Nat0.Fast.Positive d /. g)%nat0_fast)
   end (Identity.reflexivity (Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d))).
 
-(* Fast.negate *)
+(* Rational.Fast.negate *)
 (* [Fast -> Fast] *)
 Definition negate := fun (x : Fast) . make (Bin.Signed.negate (numerator x)) (denominator x).
 
 Notation "- x" := (negate x) (at level 35, right associativity, only parsing)
   : jw_rational_fast_scope.
 
-(* Fast.add *)
+(* Rational.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
 Definition add := fun (x : Fast) (y : Fast) .
   make
@@ -2410,14 +2415,14 @@ Definition add := fun (x : Fast) (y : Fast) .
 Notation "x + y" := (add x y) (only parsing)
   : jw_rational_fast_scope.
 
-(* Fast.sub *)
+(* Rational.Fast.sub *)
 (* [Fast -> Fast -> Fast] *)
 Definition sub := fun (x : Fast) (y : Fast) . add x (negate y).
 
 Notation "x - y" := (sub x y) (only parsing)
   : jw_rational_fast_scope.
 
-(* Fast.mul *)
+(* Rational.Fast.mul *)
 (* [Fast -> Fast -> Fast] *)
 Definition mul := fun (x : Fast) (y : Fast) .
   make (numerator x * numerator y)%b (Nat.Fast.mul (denominator x) (denominator y)).
@@ -2428,7 +2433,7 @@ Notation "x * y" := (mul x y) (only parsing)
 (* The numerator and the denominator change places, the sign staying on the numerator; zero
  * has no inverse.
  *)
-(* Fast.inverse *)
+(* Rational.Fast.inverse *)
 (* [Fast -> Option Fast] *)
 Definition inverse := fun (x : Fast) .
   match numerator x with
@@ -2437,7 +2442,7 @@ Definition inverse := fun (x : Fast) .
   | Bin.Signed.Positive p => Some (make (Bin.Signed.Positive (denominator x)) p)
   end.
 
-(* Fast.LessThan *)
+(* Rational.Fast.LessThan *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThan := fun (x : Fast) (y : Fast) .
   (numerator x * Bin.Signed.Positive (denominator y)
@@ -2446,7 +2451,7 @@ Definition LessThan := fun (x : Fast) (y : Fast) .
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_rational_fast_scope.
 
-(* Fast.LessThanOrEqualTo *)
+(* Rational.Fast.LessThanOrEqualTo *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -2465,7 +2470,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_rational_fast_scope.
 
-(* Fast.compare *)
+(* Rational.Fast.compare *)
 (* [Fast -> Fast -> Comparison] *)
 Definition compare := fun (x : Fast) (y : Fast) .
   Bin.Signed.compare
@@ -2493,23 +2498,23 @@ Abbreviation min := (Ordered.min compare).
 (* [Fast -> Fast -> Fast] *)
 Abbreviation max := (Ordered.max compare).
 
-Module convert. (* Fast.convert *)
+Module convert. (* Rational.Fast.convert *)
 
-Module into. (* Fast.convert.into *)
+Module into. (* Rational.Fast.convert.into *)
 
 (* The same fraction as a [Rational]. [Rational.make] leaves a pair in lowest terms as it is,
  * so no proof has to be carried over.
  *)
-(* Fast.convert.into.rational *)
+(* Rational.Fast.convert.into.rational *)
 (* [Fast -> Rational] *)
 Definition rational := fun (x : Fast) .
   Rational.make
     (Bin.Signed.convert.into.integer (numerator x)) (Nat.Fast.convert.into.nat (denominator x)).
 
-Module bin. (* Fast.convert.into.bin *)
+Module bin. (* Rational.Fast.convert.into.bin *)
 
 (* The numerator, when the denominator is one. *)
-(* Fast.convert.into.bin.signed *)
+(* Rational.Fast.convert.into.bin.signed *)
 (* [Fast -> Option Bin.Signed] *)
 Definition signed := fun (x : Fast) .
   match denominator x with
@@ -2518,7 +2523,7 @@ Definition signed := fun (x : Fast) .
   | Nat.Fast.AppendOne _  => None
   end.
 
-End bin. (* Fast.convert.into.bin *)
+End bin. (* Rational.Fast.convert.into.bin *)
 
 (* The value as a decimal literal, when it is one. The denominator [d] divides ten to the
  * number [k] of its bits exactly when its prime factors are two and five, and the value is
@@ -2526,7 +2531,7 @@ End bin. (* Fast.convert.into.bin *)
  * remainder with the leading one dropped, so that their leading zeros stay, and their
  * trailing zeros are dropped.
  *)
-(* Fast.convert.into.numeral *)
+(* Rational.Fast.convert.into.numeral *)
 (* [Fast -> Option Literal.Fractional] *)
 Definition numeral := fun (x : Fast) .
   let power
@@ -2581,22 +2586,22 @@ Definition numeral := fun (x : Fast) .
       Some (Literal.Fractional.DEC (Literal.DEC.Fractional.Point sign fraction))
   end.
 
-End into. (* Fast.convert.into *)
+End into. (* Rational.Fast.convert.into *)
 
-Module from. (* Fast.convert.from *)
+Module from. (* Rational.Fast.convert.from *)
 
-Module bin. (* Fast.convert.from.bin *)
+Module bin. (* Rational.Fast.convert.from.bin *)
 
-(* Fast.convert.from.bin.signed *)
+(* Rational.Fast.convert.from.bin.signed *)
 (* [Bin.Signed -> Fast] *)
 Definition signed := fun (n : Bin.Signed) . make n Nat.Fast.Unity.
 
-End bin. (* Fast.convert.from.bin *)
+End bin. (* Rational.Fast.convert.from.bin *)
 
 (* [m] times ten to the [e], exactly: a positive [e] scales the numerator, a negative one the
  * denominator.
  *)
-(* Fast.convert.from.scientific *)
+(* Rational.Fast.convert.from.scientific *)
 (* [Bin.Signed -> Bin.Signed -> Fast] *)
 Definition scientific := fun (m : Bin.Signed) (e : Bin.Signed) .
   match e with
@@ -2610,7 +2615,7 @@ Definition scientific := fun (m : Bin.Signed) (e : Bin.Signed) .
  * by ten to their number, which is [convert.from.dec 1 f - convert.from.dec 0 f] for the
  * digits [f], and an exponent multiplies by [convert.from.scientific 1 e].
  *)
-(* Fast.convert.from.numeral *)
+(* Rational.Fast.convert.from.numeral *)
 (* [Literal.Fractional -> Option Fast] *)
 Definition numeral := fun (l : Literal.Fractional) .
   let magnitude := fun (u : Literal.DEC.Unsigned) (f : Literal.DEC.Unsigned) .
@@ -2640,14 +2645,14 @@ Definition numeral := fun (l : Literal.Fractional) .
   | Literal.Fractional.HEX _ => None
   end.
 
-End from. (* Fast.convert.from *)
+End from. (* Rational.Fast.convert.from *)
 
-End convert. (* Fast.convert *)
+End convert. (* Rational.Fast.convert *)
 
 (* The laws state this type against [Rational] through [convert.into.rational]. *)
-Module conversion. (* Fast.conversion *)
+Module conversion. (* Rational.Fast.conversion *)
 
-(* Fast.conversion.numerator *)
+(* Rational.Fast.conversion.numerator *)
 Theorem numerator
   : forall (x : Fast),
       Bin.Signed.convert.into.integer (numerator x)
@@ -2677,7 +2682,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Fast.conversion.denominator *)
+(* Rational.Fast.conversion.denominator *)
 Theorem denominator
   : forall (x : Fast),
       Nat.Fast.convert.into.nat (denominator x)
@@ -2707,7 +2712,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Fast.conversion.injectivity *)
+(* Rational.Fast.conversion.injectivity *)
 Theorem injectivity
   : forall {x : Fast} {y : Fast}, convert.into.rational x = convert.into.rational y -> x = y.
 Proof.
@@ -2728,7 +2733,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Fast.conversion.making *)
+(* Rational.Fast.conversion.making *)
 Theorem making
   : forall (n : Bin.Signed) (d : Nat.Fast),
       convert.into.rational (make n d)
@@ -2859,7 +2864,7 @@ Proof.
   ipso (&outer _ (Identity.reflexivity _)).
 Qed.
 
-(* Fast.conversion.embedding *)
+(* Rational.Fast.conversion.embedding *)
 Theorem embedding
   : forall (n : Bin.Signed),
       convert.into.rational (convert.from.bin.signed n)
@@ -2870,19 +2875,19 @@ Proof.
   ipso (conversion.making &n Nat.Fast.Unity).
 Qed.
 
-(* Fast.conversion.zero *)
+(* Rational.Fast.conversion.zero *)
 Theorem zero : convert.into.rational Zero = Rational.Zero.
 Proof.
   ipso (Rational.making.retraction Rational.Zero).
 Qed.
 
-(* Fast.conversion.one *)
+(* Rational.Fast.conversion.one *)
 Theorem one : convert.into.rational One = Rational.One.
 Proof.
   ipso (Rational.making.retraction Rational.One).
 Qed.
 
-(* Fast.conversion.negation *)
+(* Rational.Fast.conversion.negation *)
 Theorem negation
   : forall (x : Fast),
       convert.into.rational (negate x) = Rational.negate (convert.into.rational x).
@@ -2898,7 +2903,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Fast.conversion.addition *)
+(* Rational.Fast.conversion.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast),
       convert.into.rational (add x y)
@@ -2931,7 +2936,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* Fast.conversion.subtraction *)
+(* Rational.Fast.conversion.subtraction *)
 Theorem subtraction
   : forall (x : Fast) (y : Fast),
       convert.into.rational (sub x y)
@@ -2943,7 +2948,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Fast.conversion.multiplication *)
+(* Rational.Fast.conversion.multiplication *)
 Theorem multiplication
   : forall (x : Fast) (y : Fast),
       convert.into.rational (mul x y)
@@ -2966,7 +2971,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Fast.conversion.inverse *)
+(* Rational.Fast.conversion.inverse *)
 Theorem inverse
   : forall (x : Fast),
       Option.map convert.into.rational (inverse x) = Rational.inverse (convert.into.rational x).
@@ -2986,7 +2991,7 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-(* Fast.conversion.comparison *)
+(* Rational.Fast.conversion.comparison *)
 Theorem comparison
   : forall (x : Fast) (y : Fast),
       compare x y = Rational.compare (convert.into.rational x) (convert.into.rational y).
@@ -3005,9 +3010,9 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-Module comparison. (* Fast.conversion.comparison *)
+Module comparison. (* Rational.Fast.conversion.comparison *)
 
-(* Fast.conversion.comparison.equality *)
+(* Rational.Fast.conversion.comparison.equality *)
 Theorem equality
   : forall (x : Fast) (y : Fast),
       equal_to x y
@@ -3019,9 +3024,9 @@ Proof.
   quod idem est.
 Qed.
 
-End comparison. (* Fast.conversion.comparison *)
+End comparison. (* Rational.Fast.conversion.comparison *)
 
-(* Fast.conversion.minimum *)
+(* Rational.Fast.conversion.minimum *)
 Theorem minimum
   : forall (x : Fast) (y : Fast),
       convert.into.rational (min x y)
@@ -3034,7 +3039,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Fast.conversion.maximum *)
+(* Rational.Fast.conversion.maximum *)
 Theorem maximum
   : forall (x : Fast) (y : Fast),
       convert.into.rational (max x y)
@@ -3047,7 +3052,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Fast.conversion.order *)
+(* Rational.Fast.conversion.order *)
 Theorem order
   : forall (x : Fast) (y : Fast),
       LessThan x y <-> Rational.LessThan (convert.into.rational x) (convert.into.rational y).
@@ -3067,9 +3072,9 @@ Proof.
   ipso &b.
 Qed.
 
-Module reflexive. (* Fast.conversion.reflexive *)
+Module reflexive. (* Rational.Fast.conversion.reflexive *)
 
-(* Fast.conversion.reflexive.order *)
+(* Rational.Fast.conversion.reflexive.order *)
 Theorem order
   : forall (x : Fast) (y : Fast),
       LessThanOrEqualTo x y
@@ -3090,7 +3095,7 @@ Proof.
     + ipso (disjoin _, (modus aequans (conversion.order &x &y), &l)).
 Qed.
 
-End reflexive. (* Fast.conversion.reflexive *)
+End reflexive. (* Rational.Fast.conversion.reflexive *)
 
 (* The laws [mutatis mutandis] reads: from here on a statement of this type is moved into
  * [Rational] and proved by [Rational]'s laws.
@@ -3121,7 +3126,7 @@ End reflexive. (* Fast.conversion.reflexive *)
     :: constr:(@Rational.Fast.conversion.reflexive.order)
     :: known ().
 
-End conversion. (* Fast.conversion *)
+End conversion. (* Rational.Fast.conversion *)
 
 Local Open Scope jw_rational_fast_scope.
 
@@ -3129,9 +3134,9 @@ Local Open Scope jw_rational_fast_scope.
  * [mutatis mutandis] and proved there.
  *)
 
-Module addition. (* Fast.addition *)
+Module addition. (* Rational.Fast.addition *)
 
-(* Fast.addition.associativity *)
+(* Rational.Fast.addition.associativity *)
 Theorem associativity
   : forall (x : Fast) (y : Fast) (z : Fast), (x + y) + z = x + (y + z).
 Proof.
@@ -3140,7 +3145,7 @@ Proof.
   ipso (Rational.addition.associativity _ _ _).
 Qed.
 
-(* Fast.addition.commutativity *)
+(* Rational.Fast.addition.commutativity *)
 Theorem commutativity
   : forall (x : Fast) (y : Fast), x + y = y + x.
 Proof.
@@ -3149,7 +3154,7 @@ Proof.
   ipso (Rational.addition.commutativity _ _).
 Qed.
 
-(* Fast.addition.identity *)
+(* Rational.Fast.addition.identity *)
 Theorem identity
   : forall (x : Fast), (Zero + x = x) /\ (x + Zero = x).
 Proof.
@@ -3161,7 +3166,7 @@ Proof.
     ipso (Rational.addition.right.identity _).
 Qed.
 
-(* Fast.addition.inverse *)
+(* Rational.Fast.addition.inverse *)
 Theorem inverse
   : forall (x : Fast), ((- x) + x = Zero) /\ (x + (- x) = Zero).
 Proof.
@@ -3173,11 +3178,11 @@ Proof.
     ipso (Rational.addition.right.inverse _).
 Qed.
 
-End addition. (* Fast.addition *)
+End addition. (* Rational.Fast.addition *)
 
-Module multiplication. (* Fast.multiplication *)
+Module multiplication. (* Rational.Fast.multiplication *)
 
-(* Fast.multiplication.associativity *)
+(* Rational.Fast.multiplication.associativity *)
 Theorem associativity
   : forall (x : Fast) (y : Fast) (z : Fast), (x * y) * z = x * (y * z).
 Proof.
@@ -3186,7 +3191,7 @@ Proof.
   ipso (Rational.multiplication.associativity _ _ _).
 Qed.
 
-(* Fast.multiplication.commutativity *)
+(* Rational.Fast.multiplication.commutativity *)
 Theorem commutativity
   : forall (x : Fast) (y : Fast), x * y = y * x.
 Proof.
@@ -3195,7 +3200,7 @@ Proof.
   ipso (Rational.multiplication.commutativity _ _).
 Qed.
 
-(* Fast.multiplication.identity *)
+(* Rational.Fast.multiplication.identity *)
 Theorem identity
   : forall (x : Fast), (One * x = x) /\ (x * One = x).
 Proof.
@@ -3207,11 +3212,11 @@ Proof.
     ipso (Rational.multiplication.right.identity _).
 Qed.
 
-Module distributivity. (* Fast.multiplication.distributivity *)
+Module distributivity. (* Rational.Fast.multiplication.distributivity *)
 
-Module over. (* Fast.multiplication.distributivity.over *)
+Module over. (* Rational.Fast.multiplication.distributivity.over *)
 
-(* Fast.multiplication.distributivity.over.addition *)
+(* Rational.Fast.multiplication.distributivity.over.addition *)
 Theorem addition
   : forall (x : Fast) (y : Fast) (z : Fast),
       (x * (y + z) = (x * y) + (x * z)) /\ ((y + z) * x = (y * x) + (z * x)).
@@ -3224,17 +3229,17 @@ Proof.
     ipso (Rational.multiplication.right.distributivity.over.addition _ _ _).
 Qed.
 
-End over. (* Fast.multiplication.distributivity.over *)
+End over. (* Rational.Fast.multiplication.distributivity.over *)
 
-End distributivity. (* Fast.multiplication.distributivity *)
+End distributivity. (* Rational.Fast.multiplication.distributivity *)
 
-End multiplication. (* Fast.multiplication *)
+End multiplication. (* Rational.Fast.multiplication *)
 
-Module order. (* Fast.order *)
+Module order. (* Rational.Fast.order *)
 
-Module strict. (* Fast.order.strict *)
+Module strict. (* Rational.Fast.order.strict *)
 
-(* Fast.order.strict.transitivity *)
+(* Rational.Fast.order.strict.transitivity *)
 Theorem transitivity
   : forall (x : Fast) (y : Fast) (z : Fast), x < y -> y < z -> x < z.
 Proof.
@@ -3243,13 +3248,13 @@ Proof.
   ipso (Rational.order.strict.transitivity _ _ _ &h1 &h2).
 Qed.
 
-End strict. (* Fast.order.strict *)
+End strict. (* Rational.Fast.order.strict *)
 
-End order. (* Fast.order *)
+End order. (* Rational.Fast.order *)
 
-Module comparison. (* Fast.comparison *)
+Module comparison. (* Rational.Fast.comparison *)
 
-(* Fast.comparison.specification *)
+(* Rational.Fast.comparison.specification *)
 Theorem specification
   : forall (x : Fast) (y : Fast),
       (compare x y = Comparison.Less <-> x < y) /\ (compare x y = Comparison.Equal <-> x = y).
@@ -3275,7 +3280,7 @@ Proof.
       ipso (modus aequans &equality, &e).
 Qed.
 
-(* Fast.comparison.antisymmetry *)
+(* Rational.Fast.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : Fast) (y : Fast), compare x y = Comparison.transpose (compare y x).
 Proof.
@@ -3284,7 +3289,7 @@ Proof.
   ipso (Rational.comparison.antisymmetry _ _).
 Qed.
 
-End comparison. (* Fast.comparison *)
+End comparison. (* Rational.Fast.comparison *)
 
 Local Close Scope jw_rational_fast_scope.
 

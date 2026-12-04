@@ -10,6 +10,7 @@ Module Iterable. (* Iterable *)
 (* A collection of [C] is iterable over elements of [A] when [seed] turns it into the starting
  * state of an iterator, which then yields its elements.
  *)
+(* Iterable.T *)
 Class T (C : Type) (A : Type) : Type :=
   { State
     : Type

@@ -41,49 +41,49 @@ Abbreviation Days := Nat0.Fast (only parsing).
  * they read: a module stands in one place.
  *)
 
-Module years. (* years *)
+Module years. (* Date.years *)
 
-Module in'. (* years.in' *)
+Module in'. (* Date.years.in' *)
 
 (* The years of each period of the leap rule. *)
-(* years.in'.quadrennium *)
+(* Date.years.in'.quadrennium *)
 (* [Nat.Fast] *)
 Definition quadrennium : Nat.Fast := 4.
 
-(* years.in'.century *)
+(* Date.years.in'.century *)
 (* [Nat.Fast] *)
 Definition century : Nat.Fast := 100.
 
-(* years.in'.quadricentennium *)
+(* Date.years.in'.quadricentennium *)
 (* [Nat.Fast] *)
 Definition quadricentennium : Nat.Fast := 400.
 
-End in'. (* years.in' *)
+End in'. (* Date.years.in' *)
 
 (* The years before [y], the first year being 1. *)
-(* years.before *)
+(* Date.years.before *)
 (* [Year -> Nat0.Fast] *)
 Definition before := fun (y : Year) . Nat0.Fast.sub.saturating y 1.
 
-End years. (* years *)
+End years. (* Date.years *)
 
 (* A year divisible by 4 is a leap year, except one divisible by 100 and not
  * by 400. [days.in'.month] and [days.in'.year] read this test and
  * [test.valid] reads [days.in'.month], so it stands here and [test] takes it
  * by abbreviation.
  *)
-(* leap *)
+(* Date.leap *)
 (* [Year -> Bool] *)
 Definition leap := fun (y : Year) .
   (Nat0.Fast.equal_to (y %. years.in'.quadrennium) 0%nat0_fast
     && (! Nat0.Fast.equal_to (y %. years.in'.century) 0%nat0_fast
           || Nat0.Fast.equal_to (y %. years.in'.quadricentennium) 0%nat0_fast))%bool.
 
-Module days. (* days *)
+Module days. (* Date.days *)
 
-Module in'. (* days.in' *)
+Module in'. (* Date.days.in' *)
 
-(* days.in'.month *)
+(* Date.days.in'.month *)
 (* [Year -> Month -> Nat.Fast] *)
 Definition month := fun (y : Year) (m : Month) .
   match m with
@@ -110,19 +110,19 @@ Definition month := fun (y : Year) (m : Month) .
  * None is zero, so each is a [Nat.Fast] and can divide; it stands for [Days]
  * wherever it is added or multiplied.
  *)
-Module year. (* days.in'.year *)
+Module year. (* Date.days.in'.year *)
 
-(* days.in'.year.common *)
+(* Date.days.in'.year.common *)
 (* [Nat.Fast] *)
 Definition common : Nat.Fast := 365.
 
-(* days.in'.year.leap *)
+(* Date.days.in'.year.leap *)
 (* [Nat.Fast] *)
 Definition leap : Nat.Fast := (days.in'.year.common + 1)%nat_fast.
 
-End year. (* days.in'.year *)
+End year. (* Date.days.in'.year *)
 
-(* days.in'.year *)
+(* Date.days.in'.year *)
 (* [Year -> Nat.Fast] *)
 Definition year := fun (y : Year) .
   match leap y with
@@ -131,7 +131,7 @@ Definition year := fun (y : Year) .
   end.
 
 (* A quadrennium, four years: three common years and a leap year. *)
-(* days.in'.quadrennium *)
+(* Date.days.in'.quadrennium *)
 (* [Nat.Fast] *)
 Definition quadrennium : Nat.Fast :=
   ((3%nat_fast_decimal * days.in'.year.common) + days.in'.year.leap)%nat_fast.
@@ -139,7 +139,7 @@ Definition quadrennium : Nat.Fast :=
 (* A century, 100 years: 25 quadrennia, but the century year is not leap, so
  * the last quadrennium has four common years.
  *)
-(* days.in'.century *)
+(* Date.days.in'.century *)
 (* [Nat.Fast] *)
 Definition century : Nat.Fast :=
   ((24%nat_fast_decimal * days.in'.quadrennium) + (years.in'.quadrennium * days.in'.year.common))%nat_fast.
@@ -147,19 +147,19 @@ Definition century : Nat.Fast :=
 (* A quadricentennium, 400 years: four centuries, and the last year of the
  * fourth is leap after all.
  *)
-(* days.in'.quadricentennium *)
+(* Date.days.in'.quadricentennium *)
 (* [Nat.Fast] *)
 Definition quadricentennium : Nat.Fast := ((4%nat_fast_decimal * days.in'.century) + 1)%nat_fast.
 
-End in'. (* days.in' *)
+End in'. (* Date.days.in' *)
 
-Module before. (* days.before *)
+Module before. (* Date.days.before *)
 
 (* The days before January 1 of [y]: the years before [y] taken apart into
  * whole quadricentennia, then whole centuries, then whole quadrennia, then
  * single years.
  *)
-(* days.before.year *)
+(* Date.days.before.year *)
 (* [Year -> Days] *)
 Definition year := fun (y : Year) .
   let n := years.before y in
@@ -173,7 +173,7 @@ Definition year := fun (y : Year) .
 (* The days of [y] before day 1 of [m], each month's count the one before it
  * plus the length of the month before it.
  *)
-(* days.before.month *)
+(* Date.days.before.month *)
 (* [Year -> Month -> Days] *)
 Definition month := fun (y : Year) (m : Month) .
   let january   := 0%nat0_fast in
@@ -203,47 +203,48 @@ Definition month := fun (y : Year) (m : Month) .
   | Month.December  => december
   end.
 
-End before. (* days.before *)
+End before. (* Date.days.before *)
 
-End days. (* days *)
+End days. (* Date.days *)
 
-Module test. (* test *)
+Module test. (* Date.test *)
 
 (* [Year -> Bool] *)
 Abbreviation leap := Date.leap.
 
 (* A day is a [Nat.Fast], never 0, so the only check is the length of its month. *)
-(* test.valid *)
+(* Date.test.valid *)
 (* [Year -> Month -> Day -> Bool] *)
 Definition valid := fun (y : Year) (m : Month) (d : Day) .
   Ordered.less_than_or_equal_to Nat.Fast.compare d (days.in'.month y m).
 
-End test. (* test *)
+End test. (* Date.test *)
 
 (* The year, the month and the day of the month, with the proof that the
  * month has that day, so no other value can be built.
  *)
+(* Date.T *)
 Inductive T : Type :=
   | introduction
     : forall (y : Year) (m : Month) (d : Day), Assert (test.valid y m d) -> T.
 
 Abbreviation Date := T.
 
-(* year *)
+(* Date.year *)
 (* [Date -> Year] *)
 Definition year := fun (x : Date) .
   match x with
   | Date.introduction y _ _ _ => y
   end.
 
-(* month *)
+(* Date.month *)
 (* [Date -> Month] *)
 Definition month := fun (x : Date) .
   match x with
   | Date.introduction _ m _ _ => m
   end.
 
-(* day *)
+(* Date.day *)
 (* [Date -> Day] *)
 Definition day := fun (x : Date) .
   match x with
@@ -251,35 +252,35 @@ Definition day := fun (x : Date) .
   end.
 
 (* The date, [None] when its month has no such day. *)
-(* make *)
+(* Date.make *)
 (* [Year -> Month -> Day -> Option Date] *)
 Definition make := fun (y : Year) (m : Month) (d : Day) .
   Assert.guard (test.valid y m d) (Date.introduction y m d).
 
-Module div. (* div *)
+Module div. (* Date.div *)
 
-Module clamped. (* div.clamped *)
+Module clamped. (* Date.div.clamped *)
 
-Module at'. (* div.clamped.at' *)
+Module at'. (* Date.div.clamped.at' *)
 
 (* [r] divided by [d], the quotient held at 3: a fourth period may be one day
  * longer than [d], and its last day stays in it.
  *)
-(* div.clamped.at'.three *)
+(* Date.div.clamped.at'.three *)
 (* [Nat0.Fast -> Nat.Fast -> Product Nat0.Fast Nat0.Fast] *)
 Definition three := fun (r : Nat0.Fast) (d : Nat.Fast) .
   let quotient := Nat0.Fast.min (r /. d) 3 in
   (quotient, Nat0.Fast.sub.saturating r (quotient * d)).
 
-End at'. (* div.clamped.at' *)
+End at'. (* Date.div.clamped.at' *)
 
-End clamped. (* div.clamped *)
+End clamped. (* Date.div.clamped *)
 
 (* The whole years before day number [n], and the days of its year before it,
  * counted through the quadricentennia, the centuries, the quadrennia and the
  * years.
  *)
-(* div.year *)
+(* Date.div.year *)
 (* [Days -> Product Nat0.Fast Days] *)
 Definition year := fun (n : Days) .
   let centuries := div.clamped.at'.three (n %. days.in'.quadricentennium) days.in'.century in
@@ -290,12 +291,12 @@ Definition year := fun (n : Days) .
     + pi_1 years,
     pi_2 years).
 
-End div. (* div *)
+End div. (* Date.div *)
 
 (* The month and the day of the month of the date which is [days] days after
  * January 1 of year [y].
  *)
-(* calendar *)
+(* Date.calendar *)
 (* [Year -> Days -> Product Month Day] *)
 Definition calendar := fun (y : Year) (days : Days) .
   let begun := fun (m : Month) . Nat0.Fast.less_than_or_equal_to (days.before.month y m) days in
@@ -346,34 +347,34 @@ Definition calendar := fun (y : Year) (days : Days) .
     end in
   (month, Nat0.Fast.successor (Nat0.Fast.sub.saturating days (days.before.month y month))).
 
-Module month. (* month *)
+Module month. (* Date.month *)
 
 (* The months from January of year 1 to the date's month, January of year 1
  * being 0.
  *)
-(* month.number *)
+(* Date.month.number *)
 (* [Date -> Nat0.Fast] *)
 Definition number := fun (d : Date) .
   years.before (year d) * Month.months.in'.year + Month.convert.into.nat0.fast (month d).
 
-Module after. (* month.after *)
+Module after. (* Date.month.after *)
 
 (* The month in year [y] that holds the date [days] days after January 1. *)
-(* month.after.days *)
+(* Date.month.after.days *)
 (* [Year -> Days -> Month] *)
 Definition days := fun (y : Year) (days : Days) .
   pi_1 (calendar y days).
 
-End after. (* month.after *)
+End after. (* Date.month.after *)
 
-End month. (* month *)
+End month. (* Date.month *)
 
-Module day. (* day *)
+Module day. (* Date.day *)
 
-Module of'. (* day.of' *)
+Module of'. (* Date.day.of' *)
 
 (* The day's place in its year, January 1 being 1. *)
-(* day.of'.year *)
+(* Date.day.of'.year *)
 (* [Date -> Day] *)
 Definition year := fun (x : Date) .
   match days.before.month (year x) (month x) with
@@ -381,38 +382,38 @@ Definition year := fun (x : Date) .
   | Nat0.Fast.Positive p => (p + day x)%nat_fast
   end.
 
-End of'. (* day.of' *)
+End of'. (* Date.day.of' *)
 
 (* The days from 0001-01-01 to the date, 0001-01-01 itself being 0. *)
-(* day.number *)
+(* Date.day.number *)
 (* [Date -> Days] *)
 Definition number := fun (x : Date) .
   days.before.year (year x)
     + days.before.month (year x) (month x)
     + Nat0.Fast.sub.saturating (day x) 1.
 
-Module after. (* day.after *)
+Module after. (* Date.day.after *)
 
 (* The day of the month of the date [days] days after January 1 of year [y]. *)
-(* day.after.days *)
+(* Date.day.after.days *)
 (* [Year -> Days -> Day] *)
 Definition days := fun (y : Year) (days : Days) .
   pi_2 (calendar y days).
 
-End after. (* day.after *)
+End after. (* Date.day.after *)
 
-End day. (* day *)
+End day. (* Date.day *)
 
-Module weekday. (* weekday *)
+Module weekday. (* Date.weekday *)
 
-Module of'. (* weekday.of' *)
+Module of'. (* Date.weekday.of' *)
 
-Module day. (* weekday.of'.day *)
+Module day. (* Date.weekday.of'.day *)
 
 (* The weekday of day number [n], 0001-01-01 being a Monday. The remainder
  * by 7 is below 7, so [Weekday.convert.from.nat0.fast] never gives [None] here.
  *)
-(* weekday.of'.day.number *)
+(* Date.weekday.of'.day.number *)
 (* [Days -> Weekday] *)
 Definition number := fun (n : Days) .
   match Weekday.convert.from.nat0.fast (n %. Weekday.days.in'.week) with
@@ -420,18 +421,18 @@ Definition number := fun (n : Days) .
   | None   => Weekday.Monday
   end.
 
-End day. (* weekday.of'.day *)
+End day. (* Date.weekday.of'.day *)
 
-End of'. (* weekday.of' *)
+End of'. (* Date.weekday.of' *)
 
-End weekday. (* weekday *)
+End weekday. (* Date.weekday *)
 
-(* weekday *)
+(* Date.weekday *)
 (* [Date -> Weekday] *)
 Definition weekday := fun (x : Date) . weekday.of'.day.number (day.number x).
 
 (* The order of time: by year, then by month, then by day. *)
-(* compare *)
+(* Date.compare *)
 (* [Date -> Date -> Comparison] *)
 Definition compare := fun (x1 : Date) (x2 : Date) .
   match Nat.Fast.compare (year x1) (year x2) with
@@ -467,14 +468,14 @@ Abbreviation min := (Ordered.min compare).
 Abbreviation max := (Ordered.max compare).
 
 (* [x1] comes before [x2] in the order of time. *)
-(* LessThan *)
+(* Date.LessThan *)
 (* [Date -> Date -> Prop] *)
 Definition LessThan := fun (x1 : Date) (x2 : Date) . compare x1 x2 = Comparison.Less.
 
 Notation "x1 < x2" := (LessThan x1 x2) (only parsing)
   : jw_date_scope.
 
-(* LessThanOrEqualTo *)
+(* Date.LessThanOrEqualTo *)
 (* [Date -> Date -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -486,7 +487,7 @@ Notation "x1 > x2" := (LessThan x2 x1) (only parsing)
 Notation "x1 >= x2" := (LessThanOrEqualTo x2 x1) (only parsing)
   : jw_date_scope.
 
-(* antisymmetry *)
+(* Date.antisymmetry *)
 Theorem antisymmetry
   : forall (x1 : Date) (x2 : Date), compare x1 x2 = Comparison.transpose (compare x2 x1).
 Proof.
@@ -508,7 +509,7 @@ Qed.
 (* Equal years, months and days make the same date, the proofs of validity
  * being equal by [Assert.uniqueness].
  *)
-(* separation *)
+(* Date.separation *)
 Theorem separation : forall (x1 : Date) (x2 : Date), compare x1 x2 = Comparison.Equal -> x1 = x2.
 Proof.
   intros x1 x2 h.
@@ -537,7 +538,7 @@ Qed.
 (* Two proofs of one validity are equal, so a date is its year, month and
  * day.
  *)
-(* extensionality *)
+(* Date.extensionality *)
 Theorem extensionality
   : forall (x1 : Date) (x2 : Date),
       year x1 = year x2 -> month x1 = month x2 -> day x1 = day x2 -> x1 = x2.
@@ -556,13 +557,13 @@ Proof.
   quod idem est.
 Qed.
 
-Module leap. (* leap *)
+Module leap. (* Date.leap *)
 
 (* The statement adds years, so [+] is read as [Nat.Fast]'s. *)
 Local Open Scope jw_nat_fast_scope.
 Local Open Scope jw_nat_fast_decimal_scope.
 
-(* leap.periodicity *)
+(* Date.leap.periodicity *)
 Theorem periodicity : forall (y : Year), test.leap (y + 400) = test.leap y.
 Proof.
   intro y.
@@ -605,22 +606,22 @@ Proof.
   quod idem est.
 Qed.
 
-End leap. (* leap *)
+End leap. (* Date.leap *)
 
 (* The laws of the months of a year: their lengths, the days before each, the
  * days valid in each and the month of a remainder by 12, under a noun of
  * their own since [month] names the module of [month.number] and
  * [month.after.days].
  *)
-Module months. (* months *)
+Module months. (* Date.months *)
 
-Module length. (* months.length *)
+Module length. (* Date.months.length *)
 
 (* The statement compares days of a month, so [<=] is read as [Nat.Fast]'s. *)
 Local Open Scope jw_nat_fast_scope.
 Local Open Scope jw_nat_fast_decimal_scope.
 
-(* months.length.boundedness *)
+(* Date.months.length.boundedness *)
 Theorem boundedness
   : forall (y : Year) (m : Month), 28 <= days.in'.month y m /\ days.in'.month y m <= 31.
 Proof.
@@ -648,12 +649,12 @@ Proof.
   - ipso (modus aequans (Ordered.order.reflection (days.in'.month &y &m) 31), &upper).
 Qed.
 
-End length. (* months.length *)
+End length. (* Date.months.length *)
 
 (* Each month's count is defined as the one before it plus the length of the
  * month before it, so each case reduces to the same term on both sides.
  *)
-(* months.succession *)
+(* Date.months.succession *)
 Theorem succession
   : forall (y : Year) (m : Month),
       ~ (m = Month.December)
@@ -689,7 +690,7 @@ Proof.
   - ex (&h (refl Month.December)) quodlibet.
 Qed.
 
-(* months.completion *)
+(* Date.months.completion *)
 Theorem completion
   : forall (y : Year), days.before.month y Month.December + 31 = days.in'.year y.
 Proof.
@@ -700,7 +701,7 @@ Proof.
     simpl in |- *; simpl Nat.Fast.add in |- *; simpl in |- *; quod idem est.
 Qed.
 
-(* months.boundedness *)
+(* Date.months.boundedness *)
 Theorem boundedness
   : forall (y : Year) (m : Month),
       days.before.month y m + days.in'.month y m <= days.in'.year y.
@@ -729,7 +730,7 @@ Qed.
  * The check is computed for every pair of months and both kinds of year;
  * a pair that is not in order checks [true].
  *)
-(* months.monotonicity *)
+(* Date.months.monotonicity *)
 Theorem monotonicity
   : forall (y : Year) (m1 : Month) (m2 : Month),
       Month.compare m1 m2 = Comparison.Less
@@ -766,9 +767,9 @@ Proof.
           &facto).
 Qed.
 
-Module validity. (* months.validity *)
+Module validity. (* Date.months.validity *)
 
-(* months.validity.minimum *)
+(* Date.months.validity.minimum *)
 Theorem minimum : forall (y : Year) (m : Month), Assert (test.valid y m 1).
 Proof.
   intros y m.
@@ -784,7 +785,7 @@ Proof.
   ipso (modus aequans (Assert.specification _), &facto).
 Qed.
 
-(* months.validity.maximum *)
+(* Date.months.validity.maximum *)
 Theorem maximum : forall (y : Year) (m : Month), Assert (test.valid y m (days.in'.month y m)).
 Proof.
   intros y m.
@@ -801,7 +802,7 @@ Proof.
 Qed.
 
 (* A day held at the month's length is at most the month's length. *)
-(* months.validity.clamping *)
+(* Date.months.validity.clamping *)
 Theorem clamping
   : forall (y : Year) (m : Month) (n : Day),
       Assert (test.valid y m (Nat.Fast.min n (days.in'.month y m))).
@@ -817,12 +818,12 @@ Proof.
   ipso (modus aequans (Assert.specification _), &checked).
 Qed.
 
-End validity. (* months.validity *)
+End validity. (* Date.months.validity *)
 
 (* The remainder by 12 is one of 0 to 11, pinned from 11 down, and each has
  * its month; so a month always answers it.
  *)
-(* months.totality *)
+(* Date.months.totality *)
 Theorem totality
   : forall (n : Nat0.Fast), ~ (Month.convert.from.nat0.fast (n %. Month.months.in'.year) = None).
 Proof.
@@ -934,13 +935,13 @@ Proof.
   ex &f quodlibet.
 Qed.
 
-End months. (* months *)
+End months. (* Date.months *)
 
-Module year. (* year *)
+Module year. (* Date.year *)
 
-Module length. (* year.length *)
+Module length. (* Date.year.length *)
 
-(* year.length.dichotomy *)
+(* Date.year.length.dichotomy *)
 Theorem dichotomy : forall (y : Year), days.in'.year y = 365 \/ days.in'.year y = 366.
 Proof.
   intro y.
@@ -950,7 +951,7 @@ Proof.
   - ipso (disjoin (refl 365), _).
 Qed.
 
-(* year.length.specification *)
+(* Date.year.length.specification *)
 Theorem specification : forall (y : Year), days.in'.year y = 366 <-> test.leap y = true.
 Proof.
   intro y.
@@ -971,14 +972,14 @@ Proof.
       ex &e quodlibet.
 Qed.
 
-End length. (* year.length *)
+End length. (* Date.year.length *)
 
-Module antecedence. (* year.antecedence *)
+Module antecedence. (* Date.year.antecedence *)
 
 (* Both sides are read in [Nat0], where [y] is [1] or a successor and each
  * case computes.
  *)
-(* year.antecedence.translation *)
+(* Date.year.antecedence.translation *)
 Theorem translation
   : forall (y : Year) (k : Nat.Fast), years.before (y + k)%nat_fast = years.before y + k.
 Proof.
@@ -1011,7 +1012,7 @@ Qed.
 (* Read in [Nat0] as [translation] is, with the [1] put first so that each
  * case computes.
  *)
-(* year.antecedence.restoration *)
+(* Date.year.antecedence.restoration *)
 Theorem restoration : forall (y : Year), years.before y + 1 = y.
 Proof.
   intro y.
@@ -1042,7 +1043,7 @@ Proof.
   ipso (Nat0.Fast.conversion.injectivity &facto).
 Qed.
 
-(* year.antecedence.section *)
+(* Date.year.antecedence.section *)
 Theorem section : forall (y : Year), Nat0.Fast.successor (years.before y) = y.
 Proof.
   intro y.
@@ -1056,12 +1057,12 @@ Proof.
   ipso (Option.some.injectivity (congru Nat0.Fast.convert.into.nat.fast, &e)).
 Qed.
 
-End antecedence. (* year.antecedence *)
+End antecedence. (* Date.year.antecedence *)
 
 (* 400 more years before [y] add one whole quadricentennium and leave the rest
  * of the decomposition as it was.
  *)
-(* year.periodicity *)
+(* Date.year.periodicity *)
 Theorem periodicity
   : forall (y : Year),
       days.before.year (y + 400%nat_fast_decimal)%nat_fast
@@ -1121,7 +1122,7 @@ Qed.
  * quadricentennia, a leap year divisible by 400. Each level of the carry is
  * the one the leap rule reads for [y].
  *)
-(* year.succession *)
+(* Date.year.succession *)
 Theorem succession
   : forall (y : Year),
       days.before.year (y + 1)%nat_fast = days.before.year y + days.in'.year y.
@@ -1536,7 +1537,7 @@ Qed.
  * induction on how many years later, each one adding a year's length by
  * [year.succession].
  *)
-(* year.monotonicity *)
+(* Date.year.monotonicity *)
 Theorem monotonicity
   : forall (y : Year) (k : Nat.Fast),
       days.before.year y + days.in'.year y <= days.before.year (y + k)%nat_fast.
@@ -1613,7 +1614,7 @@ Qed.
 (* A later year begins no earlier than the earlier one ends, by
  * [monotonicity], so two years cannot both hold one day number.
  *)
-(* year.uniqueness *)
+(* Date.year.uniqueness *)
 Theorem uniqueness
   : forall {y1 : Year} {y2 : Year} {n : Days},
       days.before.year y1 <= n -> n < days.before.year (y1 + 1)%nat_fast
@@ -1643,14 +1644,14 @@ Proof.
     + ex (&apart &y2 &y1 &u2 &l1 &greater) quodlibet.
 Qed.
 
-End year. (* year *)
+End year. (* Date.year *)
 
-Module calendar. (* calendar *)
+Module calendar. (* Date.calendar *)
 
 (* The months are tried from December down, so the month found is the last
  * that has begun by the date, and the date comes before the next one begins.
  *)
-(* calendar.boundedness *)
+(* Date.calendar.boundedness *)
 Theorem boundedness
   : forall (y : Year) (days : Days),
       days < days.in'.year y
@@ -1744,7 +1745,7 @@ Proof.
   ipso (&placed Month.January &first (&below _ &february)).
 Qed.
 
-(* calendar.validity *)
+(* Date.calendar.validity *)
 Theorem validity
   : forall (y : Year) (days : Days),
       days < days.in'.year y
@@ -1798,12 +1799,12 @@ Proof.
   ipso facto.
 Qed.
 
-Module ordinal. (* calendar.ordinal *)
+Module ordinal. (* Date.calendar.ordinal *)
 
 (* The day of the year [d] counts from 1, so [d - 1] days of [y] come
  * before it.
  *)
-(* calendar.ordinal.validity *)
+(* Date.calendar.ordinal.validity *)
 Theorem validity
   : forall (y : Year) (d : Day),
       Assert (Ordered.less_than_or_equal_to Nat.Fast.compare d (days.in'.year y))
@@ -1840,12 +1841,12 @@ Proof.
             &earlier &within)).
 Qed.
 
-End ordinal. (* calendar.ordinal *)
+End ordinal. (* Date.calendar.ordinal *)
 
 (* The month search finds the month of a valid date back: no other month
  * holds the days before the date, by [months.monotonicity].
  *)
-(* calendar.inversion *)
+(* Date.calendar.inversion *)
 Theorem inversion
   : forall (y : Year) (m : Month) (d : Day),
       Assert (test.valid y m d)
@@ -1970,7 +1971,7 @@ Qed.
 (* The days before the month the search finds, and the days of that month
  * before the date, are the days the search started from.
  *)
-(* calendar.reconstruction *)
+(* Date.calendar.reconstruction *)
 Theorem reconstruction
   : forall (y : Year) (days : Days),
       days < days.in'.year y
@@ -2010,18 +2011,18 @@ Proof.
   ipso facto.
 Qed.
 
-End calendar. (* calendar *)
+End calendar. (* Date.calendar *)
 
-Module division. (* division *)
+Module division. (* Date.division *)
 
-Module clamped. (* division.clamped *)
+Module clamped. (* Date.division.clamped *)
 
-Module remainder. (* division.clamped.remainder *)
+Module remainder. (* Date.division.clamped.remainder *)
 
 (* The remainder is below [d], except when [r] is [4 * d], the one case the
  * clamp changes.
  *)
-(* division.clamped.remainder.boundedness *)
+(* Date.division.clamped.remainder.boundedness *)
 Lemma boundedness
   : forall (r : Nat0.Fast) (d : Nat.Fast),
       r < (4 * d) + 1
@@ -2143,11 +2144,11 @@ Proof.
     ipso (disjoin _, &facto).
 Qed.
 
-End remainder. (* division.clamped.remainder *)
+End remainder. (* Date.division.clamped.remainder *)
 
-Module dividend. (* division.clamped.dividend *)
+Module dividend. (* Date.division.clamped.dividend *)
 
-(* division.clamped.dividend.reconstruction *)
+(* Date.division.clamped.dividend.reconstruction *)
 Lemma reconstruction
   : forall (r : Nat0.Fast) (d : Nat.Fast),
       (pi_1 (div.clamped.at'.three r d) * d) + pi_2 (div.clamped.at'.three r d) = r.
@@ -2204,11 +2205,11 @@ Proof.
   ipso (Nat0.subtraction.saturating.specification &within).
 Qed.
 
-End dividend. (* division.clamped.dividend *)
+End dividend. (* Date.division.clamped.dividend *)
 
-Module quotient. (* division.clamped.quotient *)
+Module quotient. (* Date.division.clamped.quotient *)
 
-(* division.clamped.quotient.boundedness *)
+(* Date.division.clamped.quotient.boundedness *)
 Lemma boundedness : forall (r : Nat0.Fast) (d : Nat.Fast), pi_1 (div.clamped.at'.three r d) <= 3.
 Proof.
   intros r d.
@@ -2217,17 +2218,17 @@ Proof.
   ipso (@Ordered.minimum.right.projection _ Nat0.Fast.compare Nat0.Fast.LessThan _ (r /. d) 3).
 Qed.
 
-End quotient. (* division.clamped.quotient *)
+End quotient. (* Date.division.clamped.quotient *)
 
-End clamped. (* division.clamped *)
+End clamped. (* Date.division.clamped *)
 
-Module year. (* division.year *)
+Module year. (* Date.division.year *)
 
 (* Only the last day of a quadrennium reaches day 365 of its year, and that
  * year is leap: it ends a quadrennium, and when it also ends a century, the
  * century is the last of a quadricentennium.
  *)
-(* division.year.boundedness *)
+(* Date.division.year.boundedness *)
 Theorem boundedness
   : forall (n : Days),
       pi_2 (div.year n) < days.in'.year (Nat0.Fast.successor (pi_1 (div.year n))).
@@ -2527,7 +2528,7 @@ Qed.
 (* The year that [div.year] finds, taken apart by [days.before.year], gives
  * back the quotients it was built from, since each one is below its limit.
  *)
-(* division.year.reconstruction *)
+(* Date.division.year.reconstruction *)
 Theorem reconstruction
   : forall (n : Days),
       days.before.year (Nat0.Fast.successor (pi_1 (div.year n))) + pi_2 (div.year n) = n.
@@ -2806,51 +2807,51 @@ Proof.
   ipso facto.
 Qed.
 
-End year. (* division.year *)
+End year. (* Date.division.year *)
 
-End division. (* division *)
+End division. (* Date.division *)
 
-Module epoch. (* epoch *)
+Module epoch. (* Date.epoch *)
 
 (* 1970-01-01, the day the Unix day counts from. *)
-(* epoch.unix *)
+(* Date.epoch.unix *)
 (* [Date] *)
 Definition unix : Date :=
   Date.introduction 1970 Month.January 1 (months.validity.minimum 1970 Month.January).
 
-End epoch. (* epoch *)
+End epoch. (* Date.epoch *)
 
-Module between. (* between *)
+Module between. (* Date.between *)
 
 (* The days from [d1] to [d2], negative when [d2] is the earlier. *)
-(* between.days *)
+(* Date.between.days *)
 (* [Date -> Date -> Bin.Signed] *)
 Definition days := fun (d1 : Date) (d2 : Date) .
   Bin.Signed.sub.nat0.fast (day.number d2) (day.number d1).
 
-End between. (* between *)
+End between. (* Date.between *)
 
-Module convert. (* convert *)
+Module convert. (* Date.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Date.convert.into *)
 
-Module unix. (* convert.into.unix *)
+Module unix. (* Date.convert.into.unix *)
 
 (* The days from 1970-01-01 to [d], negative before it. *)
-(* convert.into.unix.day *)
+(* Date.convert.into.unix.day *)
 (* [Date -> Bin.Signed] *)
 Definition day := fun (d : Date) . between.days epoch.unix d.
 
-End unix. (* convert.into.unix *)
+End unix. (* Date.convert.into.unix *)
 
-End into. (* convert.into *)
+End into. (* Date.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Date.convert.from *)
 
 (* The date of day number [n]. It stands below [calendar.validity] and
  * [division.year.boundedness] because its constructor takes their proofs.
  *)
-(* convert.from.days *)
+(* Date.convert.from.days *)
 (* [Days -> Date] *)
 Definition days := fun (n : Days) .
   let y := Nat0.Fast.successor (pi_1 (div.year n)) in
@@ -2865,7 +2866,7 @@ Definition days := fun (n : Days) .
  * the year has fewer than [d] days. It stands below [calendar.ordinal.validity]
  * because its constructor takes that proof.
  *)
-(* convert.from.ordinal *)
+(* Date.convert.from.ordinal *)
 (* [Year -> Day -> Option Date] *)
 Definition ordinal := fun (y : Year) (d : Day) .
   Assert.guard (Ordered.less_than_or_equal_to Nat.Fast.compare d (days.in'.year y))
@@ -2874,24 +2875,24 @@ Definition ordinal := fun (y : Year) (d : Day) .
       Date.introduction y (month.after.days y days) (day.after.days y days)
         (calendar.ordinal.validity y d a)).
 
-Module unix. (* convert.from.unix *)
+Module unix. (* Date.convert.from.unix *)
 
 (* The date of Unix day [u], [None] before 0001-01-01. *)
-(* convert.from.unix.day *)
+(* Date.convert.from.unix.day *)
 (* [Bin.Signed -> Option Date] *)
 Definition day := fun (u : Bin.Signed) .
   Option.map convert.from.days (Bin.Signed.convert.into.nat0.fast (u + day.number epoch.unix)%b).
 
-End unix. (* convert.from.unix *)
+End unix. (* Date.convert.from.unix *)
 
-End from. (* convert.from *)
+End from. (* Date.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Date.convert *)
 
-Module add. (* add *)
+Module add. (* Date.add *)
 
 (* The date [k] days after [x]. *)
-(* add.days *)
+(* Date.add.days *)
 (* [Date -> Days -> Date] *)
 Definition days := fun (x : Date) (k : Days) . convert.from.days (day.number x + k).
 
@@ -2899,7 +2900,7 @@ Definition days := fun (x : Date) (k : Days) . convert.from.days (day.number x +
  * lands in. The remainder by 12 always has a month, so the [None] case never
  * occurs, by [months.totality].
  *)
-(* add.months *)
+(* Date.add.months *)
 (* [Date -> Nat0.Fast -> Date] *)
 Definition months := fun (d : Date) (k : Nat0.Fast) .
   let n := month.number d + k in
@@ -2914,19 +2915,19 @@ Definition months := fun (d : Date) (k : Nat0.Fast) .
 (* The date [k] years after [d], its day held at the length of its month in
  * the new year, so February 29 becomes February 28 in a common year.
  *)
-(* add.years *)
+(* Date.add.years *)
 (* [Date -> Nat0.Fast -> Date] *)
 Definition years := fun (d : Date) (k : Nat0.Fast) .
   let y := Nat0.Fast.successor (years.before (year d) + k) in
   Date.introduction y (month d) (Nat.Fast.min (day d) (days.in'.month y (month d)))
     (months.validity.clamping y (month d) (day d)).
 
-End add. (* add *)
+End add. (* Date.add *)
 
-Module sub. (* sub *)
+Module sub. (* Date.sub *)
 
 (* The date [k] days before [x], [None] when it would fall before 0001-01-01. *)
-(* sub.days *)
+(* Date.sub.days *)
 (* [Date -> Days -> Option Date] *)
 Definition days := fun (x : Date) (k : Days) .
   match Nat0.Fast.less_than_or_equal_to k (day.number x) with
@@ -2934,73 +2935,73 @@ Definition days := fun (x : Date) (k : Days) .
   | false => None
   end.
 
-End sub. (* sub *)
+End sub. (* Date.sub *)
 
-Module next. (* next *)
+Module next. (* Date.next *)
 
-(* next.day *)
+(* Date.next.day *)
 (* [Date -> Date] *)
 Definition day := fun (d : Date) . add.days d 1.
 
-End next. (* next *)
+End next. (* Date.next *)
 
-Module previous. (* previous *)
+Module previous. (* Date.previous *)
 
-(* previous.day *)
+(* Date.previous.day *)
 (* [Date -> Option Date] *)
 Definition day := fun (d : Date) . sub.days d 1.
 
-End previous. (* previous *)
+End previous. (* Date.previous *)
 
-Module month's. (* month's *)
+Module month's. (* Date.month's *)
 
-Module first. (* month's.first *)
+Module first. (* Date.month's.first *)
 
-(* month's.first.day *)
+(* Date.month's.first.day *)
 (* [Date -> Date] *)
 Definition day := fun (d : Date) .
   Date.introduction (year d) (month d) 1 (months.validity.minimum (year d) (month d)).
 
-End first. (* month's.first *)
+End first. (* Date.month's.first *)
 
-Module last. (* month's.last *)
+Module last. (* Date.month's.last *)
 
-(* month's.last.day *)
+(* Date.month's.last.day *)
 (* [Date -> Date] *)
 Definition day := fun (d : Date) .
   Date.introduction (year d) (month d) (days.in'.month (year d) (month d))
     (months.validity.maximum (year d) (month d)).
 
-End last. (* month's.last *)
+End last. (* Date.month's.last *)
 
-End month's. (* month's *)
+End month's. (* Date.month's *)
 
-Module year's. (* year's *)
+Module year's. (* Date.year's *)
 
-Module first. (* year's.first *)
+Module first. (* Date.year's.first *)
 
-(* year's.first.day *)
+(* Date.year's.first.day *)
 (* [Date -> Date] *)
 Definition day := fun (d : Date) .
   Date.introduction (year d) Month.January 1 (months.validity.minimum (year d) Month.January).
 
-End first. (* year's.first *)
+End first. (* Date.year's.first *)
 
-Module last. (* year's.last *)
+Module last. (* Date.year's.last *)
 
-(* year's.last.day *)
+(* Date.year's.last.day *)
 (* [Date -> Date] *)
 Definition day := fun (d : Date) .
   Date.introduction (year d) Month.December (days.in'.month (year d) Month.December)
     (months.validity.maximum (year d) Month.December).
 
-End last. (* year's.last *)
+End last. (* Date.year's.last *)
 
-End year's. (* year's *)
+End year's. (* Date.year's *)
 
-Module ordinal. (* ordinal *)
+Module ordinal. (* Date.ordinal *)
 
-(* ordinal.decomposition *)
+(* Date.ordinal.decomposition *)
 Theorem decomposition
   : forall (d : Date), (day.of'.year d : Nat0.Fast) = days.before.month (year d) (month d) + day d.
 Proof.
@@ -3013,7 +3014,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* ordinal.boundedness *)
+(* Date.ordinal.boundedness *)
 Theorem boundedness : forall (d : Date), day.of'.year d <= days.in'.year (year d).
 Proof.
   intro d.
@@ -3059,7 +3060,7 @@ Qed.
 (* The guard of [convert.from.ordinal] holds by [ordinal.boundedness],
  * and the month search finds the date back by [calendar.inversion].
  *)
-(* ordinal.section *)
+(* Date.ordinal.section *)
 Theorem section : forall (d : Date), convert.from.ordinal (year d) (day.of'.year d) = Some d.
 Proof.
   intro d.
@@ -3145,12 +3146,12 @@ Proof.
   ipso (trans (Assert.guarding.evaluation _ _ &within), (congru Some, &same)).
 Qed.
 
-End ordinal. (* ordinal *)
+End ordinal. (* Date.ordinal *)
 
-Module validity. (* validity *)
+Module validity. (* Date.validity *)
 
 (* The constructor's proof, read as an order between numbers. *)
-(* validity.boundedness *)
+(* Date.validity.boundedness *)
 Theorem boundedness : forall (d : Date), day d <= days.in'.month (year d) (month d).
 Proof.
   intro d.
@@ -3171,14 +3172,14 @@ Proof.
     ipso (disjoin _, &facto).
 Qed.
 
-End validity. (* validity *)
+End validity. (* Date.validity *)
 
-Module number. (* number *)
+Module number. (* Date.number *)
 
 (* One more than the day number counts the days before the year and the
  * days of the year up to and including the date.
  *)
-(* number.decomposition *)
+(* Date.number.decomposition *)
 Theorem decomposition
   : forall (d : Date), day.number d + 1 = days.before.year (year d) + day.of'.year d.
 Proof.
@@ -3205,7 +3206,7 @@ Qed.
 (* The day number lies within its year: from the days before the year up to,
  * not including, the days before the next one.
  *)
-(* number.boundedness *)
+(* Date.number.boundedness *)
 Theorem boundedness
   : forall (d : Date),
       days.before.year (year d) <= day.number d
@@ -3246,7 +3247,7 @@ Qed.
  * earlier month of the same year, its month ends no later than the later
  * month begins; by an earlier day of the same month, it is a smaller day.
  *)
-(* number.monotonicity *)
+(* Date.number.monotonicity *)
 Theorem monotonicity
   : forall (d1 : Date) (d2 : Date), LessThan d1 d2 -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
@@ -3411,7 +3412,7 @@ Proof.
 Qed.
 
 (* Spec law 9: the order of dates is the order of their day numbers. *)
-(* number.comparison *)
+(* Date.number.comparison *)
 Theorem comparison
   : forall (d1 : Date) (d2 : Date),
       compare d1 d2 = Nat0.Fast.compare (day.number d1) (day.number d2).
@@ -3443,7 +3444,7 @@ Proof.
 Qed.
 
 (* Spec law 9, as an order. *)
-(* number.order *)
+(* Date.number.order *)
 Theorem order
   : forall (d1 : Date) (d2 : Date), LessThan d1 d2 <-> Nat0.Fast.LessThan (day.number d1) (day.number d2).
 Proof.
@@ -3459,7 +3460,7 @@ Proof.
 Qed.
 
 (* Spec law 10. *)
-(* number.injectivity *)
+(* Date.number.injectivity *)
 Theorem injectivity
   : forall {d1 : Date} {d2 : Date}, day.number d1 = day.number d2 -> d1 = d2.
 Proof.
@@ -3477,7 +3478,7 @@ Qed.
  * before the date, by [calendar.reconstruction]; with the days before the
  * year they give back [n], by [division.year.reconstruction].
  *)
-(* number.retraction *)
+(* Date.number.retraction *)
 Theorem retraction : forall (n : Days), day.number (convert.from.days n) = n.
 Proof.
   intro n.
@@ -3501,24 +3502,24 @@ Proof.
 Qed.
 
 (* [day.number] is injective, so [retraction] decides it. *)
-(* number.section *)
+(* Date.number.section *)
 Theorem section : forall (x : Date), convert.from.days (day.number x) = x.
 Proof.
   intro x.
   ipso (number.injectivity (number.retraction (day.number &x))).
 Qed.
 
-End number. (* number *)
+End number. (* Date.number *)
 
 (* The laws of [weekday.of'.day.number], under a noun of their own since
  * [weekday] names the module of that operation.
  *)
-Module weekdays. (* weekdays *)
+Module weekdays. (* Date.weekdays *)
 
 (* The remainder by 7 is one of 0 to 6, pinned from 6 down, and each has its
  * weekday; so the [None] case of [weekday.of'.day.number] never occurs.
  *)
-(* weekdays.totality *)
+(* Date.weekdays.totality *)
 Theorem totality
   : forall (n : Days), ~ (Weekday.convert.from.nat0.fast (n %. Weekday.days.in'.week) = None).
 Proof.
@@ -3603,7 +3604,7 @@ Qed.
 (* The weekday's place counted from 0 is the remainder by 7, since its
  * [None] case never occurs.
  *)
-(* weekdays.specification *)
+(* Date.weekdays.specification *)
 Theorem specification
   : forall (n : Days),
       Weekday.convert.into.nat0.fast (weekday.of'.day.number n) = n %. Weekday.days.in'.week.
@@ -3620,7 +3621,7 @@ Qed.
  * weekday follows it; every remainder from 6 on is refused by computing its
  * comparison with 7.
  *)
-(* weekdays.succession *)
+(* Date.weekdays.succession *)
 Theorem succession
   : forall (n : Days),
       weekday.of'.day.number (n + 1) = Weekday.next (weekday.of'.day.number n).
@@ -3743,7 +3744,7 @@ Proof.
     ex &e quodlibet.
 Qed.
 
-(* weekdays.periodicity *)
+(* Date.weekdays.periodicity *)
 Theorem periodicity
   : forall (n : Days),
       weekday.of'.day.number (n + Weekday.days.in'.week) = weekday.of'.day.number n.
@@ -3766,10 +3767,10 @@ Proof.
   quod idem est.
 Qed.
 
-Module quadricentennium. (* weekdays.quadricentennium *)
+Module quadricentennium. (* Date.weekdays.quadricentennium *)
 
 (* A quadricentennium is 20871 whole weeks. *)
-(* weekdays.quadricentennium.periodicity *)
+(* Date.weekdays.quadricentennium.periodicity *)
 Theorem periodicity
   : forall (n : Days),
       weekday.of'.day.number (n + days.in'.quadricentennium) = weekday.of'.day.number n.
@@ -3794,15 +3795,15 @@ Proof.
   quod idem est.
 Qed.
 
-End quadricentennium. (* weekdays.quadricentennium *)
+End quadricentennium. (* Date.weekdays.quadricentennium *)
 
-End weekdays. (* weekdays *)
+End weekdays. (* Date.weekdays *)
 
-Module first. (* first *)
+Module first. (* Date.first *)
 
-Module month. (* first.month *)
+Module month. (* Date.first.month *)
 
-(* first.month.specification *)
+(* Date.first.month.specification *)
 Theorem specification
   : forall (d : Date),
       year (month's.first.day d) = year d
@@ -3813,7 +3814,7 @@ Proof.
   ipso (conjoin (refl (year &d)), (conjoin (refl (month &d)), (refl 1))).
 Qed.
 
-(* first.month.decomposition *)
+(* Date.first.month.decomposition *)
 Theorem decomposition
   : forall (d : Date),
       day.number (month's.first.day d)
@@ -3835,7 +3836,7 @@ Proof.
   ipso &vanishing.
 Qed.
 
-(* first.month.order *)
+(* Date.first.month.order *)
 Theorem order : forall (d : Date), day.number (month's.first.day d) <= day.number d.
 Proof.
   intro d.
@@ -3850,11 +3851,11 @@ Proof.
   ipso (Nat0.addition.right.order.extensivity _ _).
 Qed.
 
-End month. (* first.month *)
+End month. (* Date.first.month *)
 
-Module year. (* first.year *)
+Module year. (* Date.first.year *)
 
-(* first.year.specification *)
+(* Date.first.year.specification *)
 Theorem specification
   : forall (d : Date),
       year (year's.first.day d) = year d
@@ -3865,7 +3866,7 @@ Proof.
   ipso (conjoin (refl (year &d)), (conjoin (refl Month.January), (refl 1))).
 Qed.
 
-(* first.year.decomposition *)
+(* Date.first.year.decomposition *)
 Theorem decomposition
   : forall (d : Date), day.number (year's.first.day d) = days.before.year (year d).
 Proof.
@@ -3888,7 +3889,7 @@ Proof.
   ipso &vanishing.
 Qed.
 
-(* first.year.order *)
+(* Date.first.year.order *)
 Theorem order : forall (d : Date), day.number (year's.first.day d) <= day.number d.
 Proof.
   intro d.
@@ -3908,15 +3909,15 @@ Proof.
   ipso (Nat0.addition.right.order.extensivity _ _).
 Qed.
 
-End year. (* first.year *)
+End year. (* Date.first.year *)
 
-End first. (* first *)
+End first. (* Date.first *)
 
-Module last. (* last *)
+Module last. (* Date.last *)
 
-Module month. (* last.month *)
+Module month. (* Date.last.month *)
 
-(* last.month.specification *)
+(* Date.last.month.specification *)
 Theorem specification
   : forall (d : Date),
       year (month's.last.day d) = year d
@@ -3931,7 +3932,7 @@ Qed.
 (* One more than the day number of the month's last day counts the days
  * through the month.
  *)
-(* last.month.decomposition *)
+(* Date.last.month.decomposition *)
 Theorem decomposition
   : forall (d : Date),
       day.number (month's.last.day d) + 1
@@ -3952,7 +3953,7 @@ Qed.
 (* The day is at most the month's length, so the days through it are at most
  * the days through the month.
  *)
-(* last.month.order *)
+(* Date.last.month.order *)
 Theorem order : forall (d : Date), day.number d <= day.number (month's.last.day d).
 Proof.
   intro d.
@@ -3976,11 +3977,11 @@ Proof.
   ipso (Nat0.addition.order.cancellation _ _ _ &raised).
 Qed.
 
-End month. (* last.month *)
+End month. (* Date.last.month *)
 
-Module year. (* last.year *)
+Module year. (* Date.last.year *)
 
-(* last.year.specification *)
+(* Date.last.year.specification *)
 Theorem specification
   : forall (d : Date),
       year (year's.last.day d) = year d
@@ -3994,7 +3995,7 @@ Qed.
 (* One more than the day number of the year's last day counts the days
  * through the year.
  *)
-(* last.year.decomposition *)
+(* Date.last.year.decomposition *)
 Theorem decomposition
   : forall (d : Date),
       day.number (year's.last.day d) + 1 = days.before.year (year d) + days.in'.year (year d).
@@ -4012,7 +4013,7 @@ Proof.
 Qed.
 
 (* The day's place in its year is at most the year's length. *)
-(* last.year.order *)
+(* Date.last.year.order *)
 Theorem order : forall (d : Date), day.number d <= day.number (year's.last.day d).
 Proof.
   intro d.
@@ -4031,15 +4032,15 @@ Proof.
   ipso (Nat0.addition.order.cancellation _ _ _ &raised).
 Qed.
 
-End year. (* last.year *)
+End year. (* Date.last.year *)
 
-End last. (* last *)
+End last. (* Date.last *)
 
-Module addition. (* addition *)
+Module addition. (* Date.addition *)
 
-Module days. (* addition.days *)
+Module days. (* Date.addition.days *)
 
-(* addition.days.specification *)
+(* Date.addition.days.specification *)
 Theorem specification
   : forall (x : Date) (k : Days), day.number (add.days x k) = day.number x + k.
 Proof.
@@ -4048,7 +4049,7 @@ Proof.
   ipso (number.retraction (day.number &x + &k)).
 Qed.
 
-(* addition.days.identity *)
+(* Date.addition.days.identity *)
 Theorem identity : forall (x : Date), add.days x 0%nat0_fast = x.
 Proof.
   intro x.
@@ -4061,7 +4062,7 @@ Proof.
   ipso (number.injectivity &facto).
 Qed.
 
-(* addition.days.associativity *)
+(* Date.addition.days.associativity *)
 Theorem associativity
   : forall (x : Date) (k : Days) (l : Days), add.days (add.days x k) l = add.days x (k + l).
 Proof.
@@ -4078,14 +4079,14 @@ Proof.
   ipso (number.injectivity &facto).
 Qed.
 
-End days. (* addition.days *)
+End days. (* Date.addition.days *)
 
-Module months. (* addition.months *)
+Module months. (* Date.addition.months *)
 
 (* The new year and month are the quotient and the remainder by 12 of the
  * month number, which [Nat0.division.specification] puts back together.
  *)
-(* addition.months.specification *)
+(* Date.addition.months.specification *)
 Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       month.number (add.months d k) = month.number d + k
@@ -4133,7 +4134,7 @@ Proof.
   ipso (conjoin &facto, (refl (day (add.months &d &k)))).
 Qed.
 
-(* addition.months.preservation *)
+(* Date.addition.months.preservation *)
 Theorem preservation
   : forall (d : Date) (k : Nat0.Fast),
       (day d <= days.in'.month (year (add.months d k)) (month (add.months d k)))%nat_fast
@@ -4160,7 +4161,7 @@ Qed.
 (* The month number of [d] divides by 12 into the years before it and its
  * month's place, below 12, so every part comes back.
  *)
-(* addition.months.identity *)
+(* Date.addition.months.identity *)
 Theorem identity : forall (d : Date), add.months d 0%nat0_fast = d.
 Proof.
   intro d.
@@ -4246,11 +4247,11 @@ Proof.
   ipso (extensionality (add.months &X 0%nat0_fast) &X &same_year &same_month &same_day).
 Qed.
 
-End months. (* addition.months *)
+End months. (* Date.addition.months *)
 
-Module years. (* addition.years *)
+Module years. (* Date.addition.years *)
 
-(* addition.years.specification *)
+(* Date.addition.years.specification *)
 Theorem specification
   : forall (d : Date) (k : Nat0.Fast),
       (year (add.years d k) : Nat0.Fast) = year d + k
@@ -4279,7 +4280,7 @@ Proof.
   ipso (conjoin &facto, (conjoin (refl (month &d)), (refl (day (add.years &d &k))))).
 Qed.
 
-(* addition.years.preservation *)
+(* Date.addition.years.preservation *)
 Theorem preservation
   : forall (d : Date) (k : Nat0.Fast),
       (day d <= days.in'.month (year (add.years d k)) (month d))%nat_fast
@@ -4301,7 +4302,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* addition.years.identity *)
+(* Date.addition.years.identity *)
 Theorem identity : forall (d : Date), add.years d 0%nat0_fast = d.
 Proof.
   intro d.
@@ -4341,7 +4342,7 @@ Qed.
 (* [k] years are [k * 12] months: the month number plus [k * 12] divides by 12
  * into the years before plus [k], with the month's place left over.
  *)
-(* addition.years.reduction *)
+(* Date.addition.years.reduction *)
 Theorem reduction
   : forall (d : Date) (k : Nat0.Fast), add.years d k = add.months d (k * Month.months.in'.year).
 Proof.
@@ -4445,15 +4446,15 @@ Proof.
           &same_year &same_month &same_day).
 Qed.
 
-End years. (* addition.years *)
+End years. (* Date.addition.years *)
 
-End addition. (* addition *)
+End addition. (* Date.addition *)
 
-Module subtraction. (* subtraction *)
+Module subtraction. (* Date.subtraction *)
 
-Module inversion. (* subtraction.inversion *)
+Module inversion. (* Date.subtraction.inversion *)
 
-(* subtraction.inversion.addition *)
+(* Date.subtraction.inversion.addition *)
 Theorem addition : forall (x : Date) (k : Days), sub.days (add.days x k) k = Some x.
 Proof.
   intros x k.
@@ -4482,12 +4483,12 @@ Proof.
   ipso facto.
 Qed.
 
-End inversion. (* subtraction.inversion *)
+End inversion. (* Date.subtraction.inversion *)
 
 (* [sub.days] takes the saturating difference only when [k] is at most
  * the day number, where adding [k] back restores it.
  *)
-(* subtraction.specification *)
+(* Date.subtraction.specification *)
 Theorem specification
   : forall (x : Date) (k : Days) (y : Date), sub.days x k = Some y <-> add.days y k = x.
 Proof.
@@ -4526,7 +4527,7 @@ Proof.
     ipso (subtraction.inversion.addition &y &k).
 Qed.
 
-(* subtraction.failure *)
+(* Date.subtraction.failure *)
 Theorem failure : forall (x : Date) (k : Days), sub.days x k = None <-> day.number x < k.
 Proof.
   intros x k.
@@ -4574,11 +4575,11 @@ Proof.
       ipso (refl (@None Date)).
 Qed.
 
-End subtraction. (* subtraction *)
+End subtraction. (* Date.subtraction *)
 
-Module succession. (* succession *)
+Module succession. (* Date.succession *)
 
-(* succession.specification *)
+(* Date.succession.specification *)
 Theorem specification : forall (x : Date), day.number (next.day x) = day.number x + 1.
 Proof.
   intro x.
@@ -4586,7 +4587,7 @@ Proof.
   ipso (addition.days.specification &x 1).
 Qed.
 
-(* succession.inversion *)
+(* Date.succession.inversion *)
 Theorem inversion : forall (x : Date) (y : Date), previous.day x = Some y <-> next.day y = x.
 Proof.
   intros x y.
@@ -4597,7 +4598,7 @@ Qed.
 (* Only day number 0 has no day before it, and that is the first day of
  * year 1.
  *)
-(* succession.origin *)
+(* Date.succession.origin *)
 Theorem origin
   : forall (d : Date), previous.day d = None <-> (year d = 1 /\ d = year's.first.day d).
 Proof.
@@ -4652,12 +4653,12 @@ Proof.
     ipso (modus aequans (subtraction.failure &d 1), &below).
 Qed.
 
-End succession. (* succession *)
+End succession. (* Date.succession *)
 
-Module difference. (* difference *)
+Module difference. (* Date.difference *)
 
 (* The days from [x] to [k] days later balance as [k] against none. *)
-(* difference.specification *)
+(* Date.difference.specification *)
 Theorem specification
   : forall (x : Date) (k : Days), between.days x (add.days x k) = Bin.Signed.convert.from.nat0.fast k.
 Proof.
@@ -4675,11 +4676,11 @@ Proof.
   ipso (Integer.difference.nat0.right.identity _).
 Qed.
 
-End difference. (* difference *)
+End difference. (* Date.difference *)
 
-Module unix. (* unix *)
+Module unix. (* Date.unix *)
 
-(* unix.addition *)
+(* Date.unix.addition *)
 Theorem addition
   : forall (d : Date) (k : Days), convert.into.unix.day (add.days d k) = (convert.into.unix.day d + k)%b.
 Proof.
@@ -4703,7 +4704,7 @@ Qed.
 (* Adding the epoch's day number back to the Unix day gives the day number,
  * which [Bin.Signed.convert.into.nat0.fast] keeps.
  *)
-(* unix.section *)
+(* Date.unix.section *)
 Theorem section : forall (d : Date), convert.from.unix.day (convert.into.unix.day d) = Some d.
 Proof.
   intro d.
@@ -4734,7 +4735,7 @@ Qed.
 (* A Unix day with a date gives back the day number of that date, and the
  * epoch's day number added and taken away again cancels.
  *)
-(* unix.specification *)
+(* Date.unix.specification *)
 Theorem specification
   : forall (u : Bin.Signed) (d : Date), convert.from.unix.day u = Some d <-> convert.into.unix.day d = u.
 Proof.
@@ -4782,13 +4783,13 @@ Proof.
     ipso (unix.section &d).
 Qed.
 
-End unix. (* unix *)
+End unix. (* Date.unix *)
 
-Module order. (* order *)
+Module order. (* Date.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* Date.order.strict *)
 
-(* order.strict.transitivity *)
+(* Date.order.strict.transitivity *)
 Theorem transitivity
   : forall {x1 : Date} {x2 : Date} {x3 : Date},
       (x1 < x2)%date -> (x2 < x3)%date -> (x1 < x3)%date.
@@ -4799,13 +4800,13 @@ Proof.
   ipso (modus aequans (number.order &x1 &x3), (Nat0.Fast.order.strict.transitivity &n1 &n2)).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* Date.order.strict *)
 
-End order. (* order *)
+End order. (* Date.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Date.comparison *)
 
-(* comparison.specification *)
+(* Date.comparison.specification *)
 Theorem specification
   : forall (x1 : Date) (x2 : Date),
       (compare x1 x2 = Comparison.Less <-> (x1 < x2)%date)
@@ -4827,7 +4828,7 @@ Proof.
               (day.number &x2)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Date.comparison *)
 
 Instance Date_ordered
   : Ordered compare LessThan :=

@@ -39,6 +39,7 @@ Local Unset Elimination Schemes.
 
 Module I64. (* I64 *)
 
+(* I64.T *)
 Inductive T : Type :=
   | introduction : Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> T.
 
@@ -47,18 +48,18 @@ Abbreviation I64 := T.
 (* The number of values, 18446744073709551616 (2^64), the arithmetic wrapping
  * modulo it.
  *)
-(* modulus *)
+(* I64.modulus *)
 (* [Nat.Fast] *)
 Definition modulus := 10000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
-Module reinterpret. (* reinterpret *)
+Module reinterpret. (* I64.reinterpret *)
 
 (* The bits read as a number in base two, the most significant first, from 0
  * to 18446744073709551615. The arithmetic is proved through this value, and
  * [convert.into.bin.signed] takes the signed value from it. [10] is two in
  * binary digits.
  *)
-(* reinterpret.unsigned *)
+(* I64.reinterpret.unsigned *)
 (* [I64 -> Nat0.Fast] *)
 Definition unsigned := fun (x : I64) .
   match x with
@@ -98,26 +99,26 @@ Definition unsigned := fun (x : I64) .
         + Bit.convert.into.nat0.fast x1) + Bit.convert.into.nat0.fast x0)%nat0_fast
   end.
 
-End reinterpret. (* reinterpret *)
+End reinterpret. (* I64.reinterpret *)
 
-Module bit. (* bit *)
+Module bit. (* I64.bit *)
 
 (* The top bit, [1] for a negative value. *)
-(* bit.sign *)
+(* I64.bit.sign *)
 (* [I64 -> Bit] *)
 Definition sign := fun (x : I64) .
   match x with
   | I64.introduction (Byte.introduction x63 _ _ _ _ _ _ _) _ _ _ _ _ _ _ => x63
   end.
 
-End bit. (* bit *)
+End bit. (* I64.bit *)
 
-(* Zero *)
+(* I64.Zero *)
 (* [I64] *)
 Definition Zero := I64.introduction Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero
   Byte.Zero Byte.Zero.
 
-(* One *)
+(* I64.One *)
 (* [I64] *)
 Definition One :=
   I64.introduction
@@ -132,7 +133,7 @@ Definition One :=
       0 0 0 0 0 0 0 1).
 
 (* The least value, -9223372036854775808: only the sign bit set. *)
-(* Min *)
+(* I64.Min *)
 (* [I64] *)
 Definition Min :=
   I64.introduction
@@ -147,7 +148,7 @@ Definition Min :=
     Byte.Zero.
 
 (* The greatest value, 9223372036854775807: every bit but the sign bit set. *)
-(* Max *)
+(* I64.Max *)
 (* [I64] *)
 Definition Max :=
   I64.introduction
@@ -168,17 +169,17 @@ Definition Max :=
     (Byte.introduction
       1 1 1 1 1 1 1 1).
 
-Module shift. (* shift *)
+Module shift. (* I64.shift *)
 
-Module left. (* shift.left *)
+Module left. (* I64.shift.left *)
 
-Module nat. (* shift.left.nat *)
+Module nat. (* I64.shift.left.nat *)
 
 (* [k] places toward the most significant end, a 0 coming in at the other,
  * read off the bits of [k]: [k :: 0] shifts by [k] twice, [k :: 1] twice and
  * then one place.
  *)
-(* shift.left.nat.fast *)
+(* I64.shift.left.nat.fast *)
 (* [I64 -> Nat.Fast -> I64] *)
 Fixpoint fast (x : I64) (k : Nat.Fast) : I64 :=
   let place := fun (y : I64) .
@@ -206,14 +207,14 @@ Fixpoint fast (x : I64) (k : Nat.Fast) : I64 :=
   | (k' :: 1)%nat_fast => place (fast (fast x k') k')
   end.
 
-End nat. (* shift.left.nat *)
+End nat. (* I64.shift.left.nat *)
 
-End left. (* shift.left *)
+End left. (* I64.shift.left *)
 
 (* From sixty-four places on, [1000000] in binary digits, every bit has left,
  * so the result is [Zero] without a step.
  *)
-(* shift.left *)
+(* I64.shift.left *)
 (* [I64 -> Nat0.Fast -> I64] *)
 Definition left := fun (x : I64) (k : Nat0.Fast) .
   match k with
@@ -225,15 +226,15 @@ Definition left := fun (x : I64) (k : Nat0.Fast) .
       end
   end.
 
-Module right. (* shift.right *)
+Module right. (* I64.shift.right *)
 
-Module nat. (* shift.right.nat *)
+Module nat. (* I64.shift.right.nat *)
 
 (* [k] places toward the least significant end, the sign bit copied in at
  * the other, read off the bits of [k]: [k :: 0] shifts by [k] twice, [k :: 1]
  * one place first and then [k] twice.
  *)
-(* shift.right.nat.fast *)
+(* I64.shift.right.nat.fast *)
 (* [I64 -> Nat.Fast -> I64] *)
 Fixpoint fast (x : I64) (k : Nat.Fast) : I64 :=
   let place := fun (y : I64) .
@@ -261,14 +262,14 @@ Fixpoint fast (x : I64) (k : Nat.Fast) : I64 :=
   | (k' :: 1)%nat_fast => fast (fast (place x) k') k'
   end.
 
-End nat. (* shift.right.nat *)
+End nat. (* I64.shift.right.nat *)
 
-End right. (* shift.right *)
+End right. (* I64.shift.right *)
 
 (* From sixty-three places on, [111111] in binary digits, every bit is a copy
  * of the sign bit, so a larger [k] shifts by sixty-three.
  *)
-(* shift.right *)
+(* I64.shift.right *)
 (* [I64 -> Nat0.Fast -> I64] *)
 Definition right := fun (x : I64) (k : Nat0.Fast) .
   match k with
@@ -280,12 +281,12 @@ Definition right := fun (x : I64) (k : Nat0.Fast) .
       end
   end.
 
-End shift. (* shift *)
+End shift. (* I64.shift *)
 
-Module append. (* append *)
+Module append. (* I64.append *)
 
 (* [x] with [b] written after its lowest bit, the highest bit dropped. *)
-(* append.bit *)
+(* I64.append.bit *)
 (* [Bit -> I64 -> I64] *)
 Definition bit := fun (b : Bit) (x : I64) .
   match x with
@@ -307,16 +308,16 @@ Definition bit := fun (b : Bit) (x : I64) .
         (Byte.introduction x6 x5 x4 x3 x2 x1 x0 b)
   end.
 
-End append. (* append *)
+End append. (* I64.append *)
 
-Module add. (* add *)
+Module add. (* I64.add *)
 
-Module with'. (* add.with' *)
+Module with'. (* I64.add.with' *)
 
 (* The carry out and the sum of [carried + x + y], the carry rippling up from
  * the least significant place.
  *)
-(* add.with'.carry *)
+(* I64.add.with'.carry *)
 (* [Bit -> I64 -> I64 -> Product Bit I64] *)
 Definition carry := fun (carried : Bit) (x : I64) (y : I64) .
   match x with
@@ -434,7 +435,7 @@ Definition carry := fun (carried : Bit) (x : I64) (y : I64) .
  * have the same sign and the sum the other, the true sum lying past
  * -9223372036854775808 or 9223372036854775807.
  *)
-(* add.with'.overflow *)
+(* I64.add.with'.overflow *)
 (* [I64 -> I64 -> Product Bit I64] *)
 Definition overflow := fun (x : I64) (y : I64) .
   let flag :=
@@ -443,25 +444,25 @@ Definition overflow := fun (x : I64) (y : I64) .
       (Bit.xor (bit.sign (pi_2 (add.with'.carry 0 x y))%prod) (bit.sign x)) in
   (flag, pi_2 (add.with'.carry 0 x y))%prod.
 
-End with'. (* add.with' *)
+End with'. (* I64.add.with' *)
 
-End add. (* add *)
+End add. (* I64.add *)
 
-(* add *)
+(* I64.add *)
 (* [I64 -> I64 -> I64] *)
 Definition add := fun (x : I64) (y : I64) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
   : jw_i64_scope.
 
-Module sub. (* sub *)
+Module sub. (* I64.sub *)
 
-Module with'. (* sub.with' *)
+Module with'. (* I64.sub.with' *)
 
 (* The borrow out and the difference of [x - y - borrowed], the borrow
  * rippling up as the carry does in [add.with'.carry].
  *)
-(* sub.with'.borrow *)
+(* I64.sub.with'.borrow *)
 (* [Bit -> I64 -> I64 -> Product Bit I64] *)
 Definition borrow := fun (borrowed : Bit) (x : I64) (y : I64) .
   match x with
@@ -579,7 +580,7 @@ Definition borrow := fun (borrowed : Bit) (x : I64) (y : I64) .
  * and [y] have different signs and the difference has the sign of [y], the
  * true difference lying past -9223372036854775808 or 9223372036854775807.
  *)
-(* sub.with'.overflow *)
+(* I64.sub.with'.overflow *)
 (* [I64 -> I64 -> Product Bit I64] *)
 Definition overflow := fun (x : I64) (y : I64) .
   let flag :=
@@ -588,11 +589,11 @@ Definition overflow := fun (x : I64) (y : I64) .
       (Bit.xor (bit.sign (pi_2 (sub.with'.borrow 0 x y))%prod) (bit.sign x)) in
   (flag, pi_2 (sub.with'.borrow 0 x y))%prod.
 
-End with'. (* sub.with' *)
+End with'. (* I64.sub.with' *)
 
-End sub. (* sub *)
+End sub. (* I64.sub *)
 
-(* sub *)
+(* I64.sub *)
 (* [I64 -> I64 -> I64] *)
 Definition sub := fun (x : I64) (y : I64) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
@@ -600,7 +601,7 @@ Notation "x - y" := (sub x y) (only parsing)
   : jw_i64_scope.
 
 (* [x] taken from [Zero], wrapping. *)
-(* negate *)
+(* I64.negate *)
 (* [I64 -> I64] *)
 Definition negate := fun (x : I64) . sub Zero x.
 
@@ -614,7 +615,7 @@ Notation "- x" := (negate x)
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 18446744073709551616.
  *)
-(* mul *)
+(* I64.mul *)
 (* [I64 -> I64 -> I64] *)
 Definition mul := fun (x : I64) (y : I64) .
   let step := fun (p : I64) (b : Bit) .
@@ -645,37 +646,37 @@ Definition mul := fun (x : I64) (y : I64) .
 Notation "x * y" := (mul x y) (only parsing)
   : jw_i64_scope.
 
-Module convert. (* convert *)
+Module convert. (* I64.convert *)
 
-Module into. (* convert.into *)
+Module into. (* I64.convert.into *)
 
-Module word. (* convert.into.word *)
+Module word. (* I64.convert.into.word *)
 
 (* The bits of [x] as a [Word.W64], the same eight bytes. *)
-(* convert.into.word.w64 *)
+(* I64.convert.into.word.w64 *)
 (* [I64 -> Word.W64] *)
 Definition w64 := fun (x : I64) .
   match x with
   | I64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0
   end.
 
-End word. (* convert.into.word *)
+End word. (* I64.convert.into.word *)
 
-Module bin. (* convert.into.bin *)
+Module bin. (* I64.convert.into.bin *)
 
 (* The value in two's complement: the unsigned value, less 18446744073709551616
  * when the sign bit is set.
  *)
-(* convert.into.bin.signed *)
+(* I64.convert.into.bin.signed *)
 (* [I64 -> Bin.Signed] *)
 Definition signed := fun (x : I64) .
   Bin.Signed.sub.nat0.fast
     (reinterpret.unsigned x) (modulus * Bit.convert.into.nat0.fast (bit.sign x))%nat0_fast.
 
-End bin. (* convert.into.bin *)
+End bin. (* I64.convert.into.bin *)
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* convert.into.numeral *)
+(* I64.convert.into.numeral *)
 (* [I64 -> Literal.Signed] *)
 Definition numeral := fun (x : I64) .
   match convert.into.bin.signed x with
@@ -691,28 +692,28 @@ Definition numeral := fun (x : I64) .
         (Literal.DEC.Signed.Positive (Nat0.Fast.convert.into.dec (Nat0.Fast.Positive p)))
   end.
 
-End into. (* convert.into *)
+End into. (* I64.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* I64.convert.from *)
 
-Module word. (* convert.from.word *)
+Module word. (* I64.convert.from.word *)
 
 (* The bits of [w] read as a number. *)
-(* convert.from.word.w64 *)
+(* I64.convert.from.word.w64 *)
 (* [Word.W64 -> I64] *)
 Definition w64 := fun (w : Word.W64) .
   match w with
   | Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 => I64.introduction b7 b6 b5 b4 b3 b2 b1 b0
   end.
 
-End word. (* convert.from.word *)
+End word. (* I64.convert.from.word *)
 
-Module nat. (* convert.from.nat *)
+Module nat. (* I64.convert.from.nat *)
 
 (* The bit pattern of [p] modulo 18446744073709551616, its bits appended from
  * the most significant.
  *)
-(* convert.from.nat.fast *)
+(* I64.convert.from.nat.fast *)
 (* [Nat.Fast -> I64] *)
 Fixpoint fast (p : Nat.Fast) : I64 :=
   match p with
@@ -721,11 +722,11 @@ Fixpoint fast (p : Nat.Fast) : I64 :=
   | (p' :: 1)%nat_fast => append.bit 1 (fast p')
   end.
 
-End nat. (* convert.from.nat *)
+End nat. (* I64.convert.from.nat *)
 
-Module nat0. (* convert.from.nat0 *)
+Module nat0. (* I64.convert.from.nat0 *)
 
-(* convert.from.nat0.fast *)
+(* I64.convert.from.nat0.fast *)
 (* [Nat0.Fast -> I64] *)
 Definition fast := fun (n : Nat0.Fast) .
   match n with
@@ -733,24 +734,24 @@ Definition fast := fun (n : Nat0.Fast) .
   | Nat0.Fast.Positive p => convert.from.nat.fast p
   end.
 
-End nat0. (* convert.from.nat0 *)
+End nat0. (* I64.convert.from.nat0 *)
 
-Module bin. (* convert.from.bin *)
+Module bin. (* I64.convert.from.bin *)
 
 (* [z] modulo 18446744073709551616 into the range -9223372036854775808 to
  * 9223372036854775807: its positive part less its negative part, wrapping.
  *)
-(* convert.from.bin.signed *)
+(* I64.convert.from.bin.signed *)
 (* [Bin.Signed -> I64] *)
 Definition signed := fun (z : Bin.Signed) .
   add (convert.from.nat0.fast (Bin.Signed.ramp z)) (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
-End bin. (* convert.from.bin *)
+End bin. (* I64.convert.from.bin *)
 
 (* A literal of -9223372036854775808 to 9223372036854775807, in decimal or
  * hexadecimal, read in binary; any wider is refused.
  *)
-(* convert.from.numeral *)
+(* I64.convert.from.numeral *)
 (* [Literal.Signed -> Option I64] *)
 Definition numeral := fun (s : Literal.Signed) .
   let positive := fun (v : Nat0.Fast) .
@@ -778,9 +779,9 @@ Definition numeral := fun (s : Literal.Signed) .
       negative (Nat0.Fast.convert.from.hex 0%nat0_fast h)
   end.
 
-End from. (* convert.from *)
+End from. (* I64.convert.from *)
 
-End convert. (* convert *)
+End convert. (* I64.convert *)
 
 (* From here to the end of the module an [I64] stands where a [Bin.Signed] is
  * expected, read as its value; the conversion is printed.
@@ -788,14 +789,14 @@ End convert. (* convert *)
 Local Coercion convert.into.bin.signed : T >-> Bin.Signed.
 Add Printing Coercion convert.into.bin.signed.
 
-Module mul. (* mul *)
+Module mul. (* I64.mul *)
 
-Module with'. (* mul.with' *)
+Module with'. (* I64.mul.with' *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
  * signed values lies outside the range, below [Min] or above [Max].
  *)
-(* mul.with'.overflow *)
+(* I64.mul.with'.overflow *)
 (* [I64 -> I64 -> Product Bit I64] *)
 Definition overflow := fun (x : I64) (y : I64) .
   (match Bin.Signed.compare (convert.into.bin.signed x * convert.into.bin.signed y)%b (convert.into.bin.signed Min) with
@@ -810,15 +811,15 @@ Definition overflow := fun (x : I64) (y : I64) .
     end,
     mul x y)%prod.
 
-End with'. (* mul.with' *)
+End with'. (* I64.mul.with' *)
 
-End mul. (* mul *)
+End mul. (* I64.mul *)
 
 (* The quotient through [Bin.Signed], toward zero, [None] when [y] is zero.
  * [Bin.Signed.divide] takes a positive divisor, so the divisor's sign is
  * matched here; -9223372036854775808 (-2^63) over -1 wraps to itself.
  *)
-(* divide *)
+(* I64.divide *)
 (* [I64 -> I64 -> Option I64] *)
 Definition divide := fun (x : I64) (y : I64) .
   match convert.into.bin.signed y with
@@ -830,14 +831,14 @@ Definition divide := fun (x : I64) (y : I64) .
 Notation "x /. y" := (divide x y) (only parsing)
   : jw_i64_scope.
 
-(* LessThan *)
+(* I64.LessThan *)
 (* [I64 -> I64 -> Prop] *)
 Definition LessThan := fun (x : I64) (y : I64) . (convert.into.bin.signed x < convert.into.bin.signed y)%b.
 
 Notation "x < y" := (LessThan x y) (only parsing)
   : jw_i64_scope.
 
-(* LessThanOrEqualTo *)
+(* I64.LessThanOrEqualTo *)
 (* [I64 -> I64 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
@@ -854,7 +855,7 @@ Notation "'(<)'" := LessThan (only parsing)
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
   : jw_i64_scope.
 
-(* compare *)
+(* I64.compare *)
 (* [I64 -> I64 -> Comparison] *)
 Definition compare := fun (x : I64) (y : I64) . Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
 
@@ -881,23 +882,23 @@ Abbreviation max := (Ordered.max compare).
 
 Local Open Scope jw_i64_scope.
 
-Module reinterpretation. (* reinterpretation *)
+Module reinterpretation. (* I64.reinterpretation *)
 
-(* reinterpretation.zero *)
+(* I64.reinterpretation.zero *)
 Theorem zero : reinterpret.unsigned Zero = 0%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* reinterpretation.one *)
+(* I64.reinterpretation.one *)
 Theorem one : reinterpret.unsigned One = 1%nat0_fast.
 Proof.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* reinterpretation.boundedness *)
+(* I64.reinterpretation.boundedness *)
 Theorem boundedness : forall (x : I64), (reinterpret.unsigned x < modulus)%nat0_fast.
 Proof.
   intros x.
@@ -979,7 +980,7 @@ Proof.
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 Qed.
 
-(* reinterpretation.injectivity *)
+(* I64.reinterpretation.injectivity *)
 Theorem injectivity
   : forall {x : I64} {y : I64}, reinterpret.unsigned x = reinterpret.unsigned y -> x = y.
 Proof.
@@ -1080,7 +1081,7 @@ Qed.
  * place one [Bit.conversion.binary.carry.propagation] around the places
  * above it.
  *)
-(* reinterpretation.carry *)
+(* I64.reinterpretation.carry *)
 Theorem carry
   : forall (carry : Bit) (x : I64) (y : I64),
       (Bit.convert.into.nat0.fast carry + reinterpret.unsigned x + reinterpret.unsigned y
@@ -1175,7 +1176,7 @@ Proof.
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 Qed.
 
-(* reinterpretation.borrow *)
+(* I64.reinterpretation.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (x : I64) (y : I64),
       (reinterpret.unsigned x
@@ -1271,7 +1272,7 @@ Proof.
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 Qed.
 
-(* reinterpretation.addition *)
+(* I64.reinterpretation.addition *)
 Theorem addition
   : forall (x : I64) (y : I64),
       (reinterpret.unsigned (x + y)%i64
@@ -1302,7 +1303,7 @@ Proof.
   ipso &facto.
 Qed.
 
-(* reinterpretation.subtraction *)
+(* I64.reinterpretation.subtraction *)
 Theorem subtraction
   : forall (x : I64) (y : I64),
       ((reinterpret.unsigned (sub x y) + reinterpret.unsigned y) %. modulus
@@ -1344,7 +1345,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* reinterpretation.negation *)
+(* I64.reinterpretation.negation *)
 Theorem negation
   : forall (x : I64),
       ((reinterpret.unsigned (- x)%i64 + reinterpret.unsigned x) %. modulus
@@ -1360,7 +1361,7 @@ Qed.
  * below and the highest bit falls out, one
  * [Bit.conversion.binary.appending.propagation] per place.
  *)
-(* reinterpretation.appending *)
+(* I64.reinterpretation.appending *)
 Theorem appending
   : forall (b : Bit) (x : I64),
       (reinterpret.unsigned (append.bit b x)
@@ -1508,7 +1509,7 @@ Proof.
   ipso &facto.
 Qed.
 
-(* reinterpretation.reduction *)
+(* I64.reinterpretation.reduction *)
 Theorem reduction
   : forall (n : Nat0.Fast),
       reinterpret.unsigned (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
@@ -1572,9 +1573,9 @@ Proof.
       quod idem est.
 Qed.
 
-Module reduction. (* reinterpretation.reduction *)
+Module reduction. (* I64.reinterpretation.reduction *)
 
-(* reinterpretation.reduction.additivity *)
+(* I64.reinterpretation.reduction.additivity *)
 Theorem additivity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       convert.from.nat0.fast (m + n)%nat0_fast = convert.from.nat0.fast m + convert.from.nat0.fast n.
@@ -1603,9 +1604,9 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-End reduction. (* reinterpretation.reduction *)
+End reduction. (* I64.reinterpretation.reduction *)
 
-(* reinterpretation.section *)
+(* I64.reinterpretation.section *)
 Theorem section : forall (x : I64), convert.from.nat0.fast (reinterpret.unsigned x) = x.
 Proof.
   intros x.
@@ -1620,11 +1621,11 @@ Proof.
   ipso (reinterpretation.injectivity &facto).
 Qed.
 
-Module shifting. (* reinterpretation.shifting *)
+Module shifting. (* I64.reinterpretation.shifting *)
 
-Module left. (* reinterpretation.shifting.left *)
+Module left. (* I64.reinterpretation.shifting.left *)
 
-(* reinterpretation.shifting.left.doubling *)
+(* I64.reinterpretation.shifting.left.doubling *)
 Lemma doubling
   : forall (x : I64),
       (reinterpret.unsigned (shift.left x 1%nat0_fast)
@@ -1653,14 +1654,14 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* reinterpretation.shifting.left *)
+End left. (* I64.reinterpretation.shifting.left *)
 
-End shifting. (* reinterpretation.shifting *)
+End shifting. (* I64.reinterpretation.shifting *)
 
-Module multiplication. (* reinterpretation.multiplication *)
+Module multiplication. (* I64.reinterpretation.multiplication *)
 
 (* One step of [mul]: the product so far doubled, plus [x] for a 1. *)
-(* reinterpretation.multiplication.step *)
+(* I64.reinterpretation.multiplication.step *)
 Lemma step
   : forall (x : I64) (p : I64) (h : Nat0.Fast) (b : Bit),
       (reinterpret.unsigned p = (reinterpret.unsigned x * h) %. modulus)%nat0_fast ->
@@ -1744,9 +1745,9 @@ Proof.
     ipso facto.
 Qed.
 
-End multiplication. (* reinterpretation.multiplication *)
+End multiplication. (* I64.reinterpretation.multiplication *)
 
-(* reinterpretation.multiplication *)
+(* I64.reinterpretation.multiplication *)
 Theorem multiplication
   : forall (x : I64) (y : I64),
       (reinterpret.unsigned (x * y)%i64
@@ -1840,9 +1841,9 @@ Proof.
     )))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 Qed.
 
-Module sign. (* reinterpretation.sign *)
+Module sign. (* I64.reinterpretation.sign *)
 
-(* reinterpretation.sign.clear *)
+(* I64.reinterpretation.sign.clear *)
 Theorem clear
   : forall (x : I64),
       bit.sign x = 0%bit
@@ -1937,7 +1938,7 @@ Proof.
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 Qed.
 
-(* reinterpretation.sign.set *)
+(* I64.reinterpretation.sign.set *)
 Theorem set
   : forall (x : I64),
       bit.sign x = 1%bit
@@ -2030,78 +2031,78 @@ Proof.
     ))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
 Qed.
 
-End sign. (* reinterpretation.sign *)
+End sign. (* I64.reinterpretation.sign *)
 
-End reinterpretation. (* reinterpretation *)
+End reinterpretation. (* I64.reinterpretation *)
 
 (* [I64] as a [Modular.Width]: its unsigned values are the residues modulo
  * 18446744073709551616, and the laws of addition, subtraction and
  * multiplication are read through them.
  *)
-Module Residue <: Modular.Width.
+Module Residue <: Modular.Width. (* I64.Residue *)
 
-(* Residue.T *)
+(* I64.Residue.T *)
 Definition T := T.
-(* Residue.Zero *)
+(* I64.Residue.Zero *)
 Definition Zero := Zero.
-(* Residue.One *)
+(* I64.Residue.One *)
 Definition One := One.
 
-Module convert. (* Residue.convert *)
+Module convert. (* I64.Residue.convert *)
 
-Module into. (* Residue.convert.into *)
+Module into. (* I64.Residue.convert.into *)
 
-Module nat0. (* Residue.convert.into.nat0 *)
+Module nat0. (* I64.Residue.convert.into.nat0 *)
 
-(* Residue.convert.into.nat0.fast *)
+(* I64.Residue.convert.into.nat0.fast *)
 Definition fast := reinterpret.unsigned.
 
-End nat0. (* Residue.convert.into.nat0 *)
+End nat0. (* I64.Residue.convert.into.nat0 *)
 
-End into. (* Residue.convert.into *)
+End into. (* I64.Residue.convert.into *)
 
-End convert. (* Residue.convert *)
+End convert. (* I64.Residue.convert *)
 
-(* Residue.add *)
+(* I64.Residue.add *)
 Definition add := add.
-(* Residue.sub *)
+(* I64.Residue.sub *)
 Definition sub := sub.
-(* Residue.negate *)
+(* I64.Residue.negate *)
 Definition negate := negate.
-(* Residue.mul *)
+(* I64.Residue.mul *)
 Definition mul := mul.
-(* Residue.modulus *)
+(* I64.Residue.modulus *)
 Definition modulus := modulus.
 
-Module conversion. (* Residue.conversion *)
+Module conversion. (* I64.Residue.conversion *)
 
-(* Residue.conversion.zero *)
+(* I64.Residue.conversion.zero *)
 Definition zero := I64.reinterpretation.zero.
-(* Residue.conversion.one *)
+(* I64.Residue.conversion.one *)
 Definition one := I64.reinterpretation.one.
-(* Residue.conversion.boundedness *)
+(* I64.Residue.conversion.boundedness *)
 Definition boundedness := I64.reinterpretation.boundedness.
-(* Residue.conversion.injectivity *)
+(* I64.Residue.conversion.injectivity *)
 Definition injectivity := @I64.reinterpretation.injectivity.
-(* Residue.conversion.addition *)
+(* I64.Residue.conversion.addition *)
 Definition addition := I64.reinterpretation.addition.
-(* Residue.conversion.subtraction *)
+(* I64.Residue.conversion.subtraction *)
 Definition subtraction := I64.reinterpretation.subtraction.
-(* Residue.conversion.negation *)
+(* I64.Residue.conversion.negation *)
 Definition negation := I64.reinterpretation.negation.
-(* Residue.conversion.multiplication *)
+(* I64.Residue.conversion.multiplication *)
 Definition multiplication := I64.reinterpretation.multiplication.
 
-End conversion. (* Residue.conversion *)
+End conversion. (* I64.Residue.conversion *)
 
-End Residue.
+End Residue. (* I64.Residue *)
 
 Include Modular.Laws Residue.
 
-Module conversion. (* conversion *)
+Module conversion. (* I64.conversion *)
 
 (* The bit pattern of [a - b] is that of [a] less that of [b]. *)
-(* conversion.difference *)
+(* I64.conversion.difference *)
 Lemma difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.bin.signed (Bin.Signed.sub.nat0.fast a b)
@@ -2153,7 +2154,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.section *)
+(* I64.conversion.section *)
 Theorem section : forall (x : I64), convert.from.bin.signed (convert.into.bin.signed x) = x.
 Proof.
   intros x.
@@ -2200,7 +2201,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.injectivity *)
+(* I64.conversion.injectivity *)
 Theorem injectivity : forall {x : I64} {y : I64}, convert.into.bin.signed x = convert.into.bin.signed y -> x = y.
 Proof.
   intros x y e.
@@ -2211,7 +2212,7 @@ Qed.
 (* Without an overflow, the sign bits of [x] and [y] sum to the carry out of
  * [x + y] and its sign bit.
  *)
-(* conversion.sign *)
+(* I64.conversion.sign *)
 Lemma sign
   : forall (x : I64) (y : I64),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit ->
@@ -2242,7 +2243,7 @@ Proof.
   ipso (Bit.conversion.binary.carry.conservation _ &x63 &y63 &o).
 Qed.
 
-(* conversion.addition *)
+(* I64.conversion.addition *)
 Theorem addition
   : forall (x : I64) (y : I64),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit ->
@@ -2314,14 +2315,14 @@ Proof.
   ipso (&invariance _ _ _ _ &balance).
 Qed.
 
-Module shifting. (* conversion.shifting *)
+Module shifting. (* I64.conversion.shifting *)
 
-Module right. (* conversion.shifting.right *)
+Module right. (* I64.conversion.shifting.right *)
 
 (* A shift to the right by one place halves the value, rounding down: the
  * lowest bit is what it drops, and the sign bit copied in keeps the sign.
  *)
-(* conversion.shifting.right.halving *)
+(* I64.conversion.shifting.right.halving *)
 Theorem halving
   : forall (x63 : Bit) (x62 : Bit) (x61 : Bit) (x60 : Bit)
       (x59 : Bit) (x58 : Bit) (x57 : Bit) (x56 : Bit)
@@ -2684,15 +2685,15 @@ Proof.
   ipso (&invariance _ _ _ _ &balance).
 Qed.
 
-End right. (* conversion.shifting.right *)
+End right. (* I64.conversion.shifting.right *)
 
-End shifting. (* conversion.shifting *)
+End shifting. (* I64.conversion.shifting *)
 
-Module bin. (* conversion.bin *)
+Module bin. (* I64.conversion.bin *)
 
-Module signed. (* conversion.bin.signed *)
+Module signed. (* I64.conversion.bin.signed *)
 
-(* conversion.bin.signed.nonnegative *)
+(* I64.conversion.bin.signed.nonnegative *)
 Lemma nonnegative
   : forall (n : Nat0.Fast), convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n) = convert.from.nat0.fast n.
 Proof.
@@ -2718,7 +2719,7 @@ Proof.
     ipso &right.
 Qed.
 
-(* conversion.bin.signed.negative *)
+(* I64.conversion.bin.signed.negative *)
 Lemma negative : forall (p : Nat.Fast), convert.from.bin.signed (Bin.Signed.Negative p) = - convert.from.nat.fast p.
 Proof.
   intros p.
@@ -2739,13 +2740,13 @@ Proof.
   ipso &left.
 Qed.
 
-End signed. (* conversion.bin.signed *)
+End signed. (* I64.conversion.bin.signed *)
 
-End bin. (* conversion.bin *)
+End bin. (* I64.conversion.bin *)
 
-Module boundedness. (* conversion.boundedness *)
+Module boundedness. (* I64.conversion.boundedness *)
 
-(* conversion.boundedness.positive *)
+(* I64.conversion.boundedness.positive *)
 Theorem positive
   : forall (x : I64) (p : Nat.Fast),
       convert.into.bin.signed x = Bin.Signed.Positive p
@@ -2800,7 +2801,7 @@ Proof.
       quodlibet.
 Qed.
 
-(* conversion.boundedness.negative *)
+(* I64.conversion.boundedness.negative *)
 Theorem negative
   : forall (x : I64) (p : Nat.Fast),
       convert.into.bin.signed x = Bin.Signed.Negative p
@@ -2894,11 +2895,11 @@ Proof.
         ex (Nat0.order.strict.irreflexivity _ &total) quodlibet.
 Qed.
 
-End boundedness. (* conversion.boundedness *)
+End boundedness. (* I64.conversion.boundedness *)
 
-Module retraction. (* conversion.retraction *)
+Module retraction. (* I64.conversion.retraction *)
 
-(* conversion.retraction.nonnegative *)
+(* I64.conversion.retraction.nonnegative *)
 Theorem nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
@@ -2945,7 +2946,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conversion.retraction.negative *)
+(* I64.conversion.retraction.negative *)
 Theorem negative
   : forall (p : Nat.Fast),
       (p <= 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
@@ -3106,11 +3107,11 @@ Proof.
   quod idem est.
 Qed.
 
-End retraction. (* conversion.retraction *)
+End retraction. (* I64.conversion.retraction *)
 
-Module division. (* conversion.division *)
+Module division. (* I64.conversion.division *)
 
-(* conversion.division.positive *)
+(* I64.conversion.division.positive *)
 Theorem positive
   : forall (x : I64) (y : I64) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Positive d -> Option.map convert.into.bin.signed (x /. y)%i64 = Some (x /. d)%b.
@@ -3174,7 +3175,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.division.negative *)
+(* I64.conversion.division.negative *)
 Theorem negative
   : forall (x : I64) (y : I64) (d : Nat.Fast),
       convert.into.bin.signed y = Bin.Signed.Negative d
@@ -3296,13 +3297,13 @@ Proof.
   quod idem est.
 Qed.
 
-End division. (* conversion.division *)
+End division. (* I64.conversion.division *)
 
-Module word. (* conversion.word *)
+Module word. (* I64.conversion.word *)
 
-Module w64. (* conversion.word.w64 *)
+Module w64. (* I64.conversion.word.w64 *)
 
-(* conversion.word.w64.retraction *)
+(* I64.conversion.word.w64.retraction *)
 Theorem retraction : forall (w : Word.W64), convert.into.word.w64 (convert.from.word.w64 w) = w.
 Proof.
   intros w.
@@ -3311,7 +3312,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.word.w64.section *)
+(* I64.conversion.word.w64.section *)
 Theorem section : forall (x : I64), convert.from.word.w64 (convert.into.word.w64 x) = x.
 Proof.
   intros x.
@@ -3320,138 +3321,139 @@ Proof.
   quod idem est.
 Qed.
 
-End w64. (* conversion.word.w64 *)
+End w64. (* I64.conversion.word.w64 *)
 
-End word. (* conversion.word *)
+End word. (* I64.conversion.word *)
 
-End conversion. (* conversion *)
+End conversion. (* I64.conversion *)
 
 (* [I64] as a [Signed.Width]: its operations, the laws above, and its
  * constants, 2^63, 2^64 and 3 * 2^63. The facts about fixed values are closed
  * computations, checked by the kernel.
  *)
-Module Width <: Signed.Width.
+Module Width <: Signed.Width. (* I64.Width *)
 
-(* Width.T *)
+(* I64.Width.T *)
 Definition T := T.
-(* Width.Zero *)
+(* I64.Width.Zero *)
 Definition Zero := Zero.
-(* Width.One *)
+(* I64.Width.One *)
 Definition One := One.
-(* Width.Min *)
+(* I64.Width.Min *)
 Definition Min := Min.
-(* Width.Max *)
+(* I64.Width.Max *)
 Definition Max := Max.
 
-Module convert. (* Width.convert *)
+Module convert. (* I64.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* I64.Width.convert.into *)
 
-Module bin. (* Width.convert.into.bin *)
+Module bin. (* I64.Width.convert.into.bin *)
 
-(* Width.convert.into.bin.signed *)
+(* I64.Width.convert.into.bin.signed *)
 Definition signed := convert.into.bin.signed.
 
-End bin. (* Width.convert.into.bin *)
+End bin. (* I64.Width.convert.into.bin *)
 
-End into. (* Width.convert.into *)
+End into. (* I64.Width.convert.into *)
 
-Module from. (* Width.convert.from *)
+Module from. (* I64.Width.convert.from *)
 
-Module bin. (* Width.convert.from.bin *)
+Module bin. (* I64.Width.convert.from.bin *)
 
-(* Width.convert.from.bin.signed *)
+(* I64.Width.convert.from.bin.signed *)
 Definition signed := convert.from.bin.signed.
 
-End bin. (* Width.convert.from.bin *)
+End bin. (* I64.Width.convert.from.bin *)
 
-Module nat0. (* Width.convert.from.nat0 *)
+Module nat0. (* I64.Width.convert.from.nat0 *)
 
-(* Width.convert.from.nat0.fast *)
+(* I64.Width.convert.from.nat0.fast *)
 Definition fast := convert.from.nat0.fast.
 
-End nat0. (* Width.convert.from.nat0 *)
+End nat0. (* I64.Width.convert.from.nat0 *)
 
-End from. (* Width.convert.from *)
+End from. (* I64.Width.convert.from *)
 
-End convert. (* Width.convert *)
+End convert. (* I64.Width.convert *)
 
-Module reinterpret. (* Width.reinterpret *)
+Module reinterpret. (* I64.Width.reinterpret *)
 
-(* Width.reinterpret.unsigned *)
+(* I64.Width.reinterpret.unsigned *)
 Definition unsigned := reinterpret.unsigned.
 
-End reinterpret. (* Width.reinterpret *)
+End reinterpret. (* I64.Width.reinterpret *)
 
-Module bit. (* Width.bit *)
+Module bit. (* I64.Width.bit *)
 
-(* Width.bit.sign *)
+(* I64.Width.bit.sign *)
 Definition sign := bit.sign.
 
-End bit. (* Width.bit *)
+End bit. (* I64.Width.bit *)
 
-(* Width.add *)
+(* I64.Width.add *)
 Definition add := add.
-(* Width.sub *)
+(* I64.Width.sub *)
 Definition sub := sub.
-(* Width.negate *)
+(* I64.Width.negate *)
 Definition negate := negate.
-(* Width.LessThan *)
+(* I64.Width.LessThan *)
 Definition LessThan := LessThan.
-(* Width.LessThanOrEqualTo *)
+(* I64.Width.LessThanOrEqualTo *)
 Definition LessThanOrEqualTo := LessThanOrEqualTo.
 
-Module add. (* Width.add *)
+Module add. (* I64.Width.add *)
 
-Module with'. (* Width.add.with' *)
+Module with'. (* I64.Width.add.with' *)
 
-(* Width.add.with'.overflow *)
+(* I64.Width.add.with'.overflow *)
 Definition overflow := add.with'.overflow.
 
-End with'. (* Width.add.with' *)
+End with'. (* I64.Width.add.with' *)
 
-End add. (* Width.add *)
+End add. (* I64.Width.add *)
 
-Module sub. (* Width.sub *)
+Module sub. (* I64.Width.sub *)
 
-Module with'. (* Width.sub.with' *)
+Module with'. (* I64.Width.sub.with' *)
 
-(* Width.sub.with'.overflow *)
+(* I64.Width.sub.with'.overflow *)
 Definition overflow := sub.with'.overflow.
 
-End with'. (* Width.sub.with' *)
+End with'. (* I64.Width.sub.with' *)
 
-End sub. (* Width.sub *)
+End sub. (* I64.Width.sub *)
 
-(* Width.compare *)
+(* I64.Width.compare *)
 Definition compare := compare.
-(* Width.mul *)
+(* I64.Width.mul *)
 Definition mul := mul.
 
-Module mul. (* Width.mul *)
+Module mul. (* I64.Width.mul *)
 
-Module with'. (* Width.mul.with' *)
+Module with'. (* I64.Width.mul.with' *)
 
-(* Width.mul.with'.overflow *)
+(* I64.Width.mul.with'.overflow *)
 Definition overflow := mul.with'.overflow.
 
-End with'. (* Width.mul.with' *)
+End with'. (* I64.Width.mul.with' *)
 
-End mul. (* Width.mul *)
+End mul. (* I64.Width.mul *)
 
-(* Width.half *)
+(* I64.Width.half *)
 Definition half :=
   1000000000000000000000000000000000000000000000000000000000000000%nat_fast.
-(* Width.modulus *)
+(* I64.Width.modulus *)
 Definition modulus := modulus.
-(* Width.beyond *)
+(* I64.Width.beyond *)
 Definition beyond :=
   11000000000000000000000000000000000000000000000000000000000000000%nat_fast.
 
-Module order. (* Width.order *)
+Module order. (* I64.Width.order *)
 
-Module strict. (* Width.order.strict *)
+Module strict. (* I64.Width.order.strict *)
 
+(* I64.Width.order.strict.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       LessThan x y <-> Bin.Signed.LessThan (convert.into.bin.signed x) (convert.into.bin.signed y).
@@ -3464,8 +3466,9 @@ Proof.
     ipso &h.
 Qed.
 
-End strict. (* Width.order.strict *)
+End strict. (* I64.Width.order.strict *)
 
+(* I64.Width.order.specification *)
 Theorem specification : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 Proof.
   intros x y.
@@ -3476,13 +3479,14 @@ Proof.
     ipso &h.
 Qed.
 
-End order. (* Width.order *)
+End order. (* I64.Width.order *)
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* I64.Width.conversion *)
 
-(* Width.conversion.section *)
+(* I64.Width.conversion.section *)
 Definition section := I64.conversion.section.
 
+(* I64.Width.conversion.comparison *)
 Theorem comparison
   : forall (x : T) (y : T), compare x y = Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
 Proof.
@@ -3490,13 +3494,14 @@ Proof.
   ipso (refl (compare &x &y)).
 Qed.
 
-(* Width.conversion.addition *)
+(* I64.Width.conversion.addition *)
 Definition addition := I64.conversion.addition.
-(* Width.conversion.difference *)
+(* I64.Width.conversion.difference *)
 Definition difference := I64.conversion.difference.
 
-Module forward. (* Width.conversion.forward *)
+Module forward. (* I64.Width.conversion.forward *)
 
+(* I64.Width.conversion.forward.specification *)
 Theorem specification
   : forall (x : T),
       convert.into.bin.signed x
@@ -3507,10 +3512,11 @@ Proof.
   ipso (refl (convert.into.bin.signed &x)).
 Qed.
 
-End forward. (* Width.conversion.forward *)
+End forward. (* I64.Width.conversion.forward *)
 
-Module backward. (* Width.conversion.backward *)
+Module backward. (* I64.Width.conversion.backward *)
 
+(* I64.Width.conversion.backward.specification *)
 Theorem specification
   : forall (z : Bin.Signed),
       convert.from.bin.signed z
@@ -3521,98 +3527,100 @@ Proof.
   ipso (refl (convert.from.bin.signed &z)).
 Qed.
 
-End backward. (* Width.conversion.backward *)
+End backward. (* I64.Width.conversion.backward *)
 
-Module boundedness. (* Width.conversion.boundedness *)
+Module boundedness. (* I64.Width.conversion.boundedness *)
 
-(* Width.conversion.boundedness.positive *)
+(* I64.Width.conversion.boundedness.positive *)
 Definition positive := I64.conversion.boundedness.positive.
-(* Width.conversion.boundedness.negative *)
+(* I64.Width.conversion.boundedness.negative *)
 Definition negative := I64.conversion.boundedness.negative.
 
-End boundedness. (* Width.conversion.boundedness *)
+End boundedness. (* I64.Width.conversion.boundedness *)
 
-Module retraction. (* Width.conversion.retraction *)
+Module retraction. (* I64.Width.conversion.retraction *)
 
-(* Width.conversion.retraction.nonnegative *)
+(* I64.Width.conversion.retraction.nonnegative *)
 Definition nonnegative := I64.conversion.retraction.nonnegative.
-(* Width.conversion.retraction.negative *)
+(* I64.Width.conversion.retraction.negative *)
 Definition negative := I64.conversion.retraction.negative.
 
-End retraction. (* Width.conversion.retraction *)
+End retraction. (* I64.Width.conversion.retraction *)
 
-End conversion. (* Width.conversion *)
+End conversion. (* I64.Width.conversion *)
 
-Module reinterpretation. (* Width.reinterpretation *)
+Module reinterpretation. (* I64.Width.reinterpretation *)
 
-(* Width.reinterpretation.boundedness *)
+(* I64.Width.reinterpretation.boundedness *)
 Definition boundedness := I64.reinterpretation.boundedness.
-(* Width.reinterpretation.injectivity *)
+(* I64.Width.reinterpretation.injectivity *)
 Definition injectivity := @I64.reinterpretation.injectivity.
-(* Width.reinterpretation.multiplication *)
+(* I64.Width.reinterpretation.multiplication *)
 Definition multiplication := I64.reinterpretation.multiplication.
-(* Width.reinterpretation.reduction *)
+(* I64.Width.reinterpretation.reduction *)
 Definition reduction := I64.reinterpretation.reduction.
 
-Module reduction. (* Width.reinterpretation.reduction *)
+Module reduction. (* I64.Width.reinterpretation.reduction *)
 
-(* Width.reinterpretation.reduction.additivity *)
+(* I64.Width.reinterpretation.reduction.additivity *)
 Definition additivity := I64.reinterpretation.reduction.additivity.
 
+(* I64.Width.reinterpretation.reduction.zero *)
 Theorem zero : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 Proof.
   ipso (refl Zero).
 Qed.
 
-End reduction. (* Width.reinterpretation.reduction *)
+End reduction. (* I64.Width.reinterpretation.reduction *)
 
-End reinterpretation. (* Width.reinterpretation *)
+End reinterpretation. (* I64.Width.reinterpretation *)
 
-Module addition. (* Width.addition *)
+Module addition. (* I64.Width.addition *)
 
-(* Width.addition.associativity *)
+(* I64.Width.addition.associativity *)
 Definition associativity := I64.addition.associativity.
-(* Width.addition.commutativity *)
+(* I64.Width.addition.commutativity *)
 Definition commutativity := I64.addition.commutativity.
-(* Width.addition.identity *)
+(* I64.Width.addition.identity *)
 Definition identity := I64.addition.identity.
-(* Width.addition.inverse *)
+(* I64.Width.addition.inverse *)
 Definition inverse := I64.addition.inverse.
 
-End addition. (* Width.addition *)
+End addition. (* I64.Width.addition *)
 
-Module multiplication. (* Width.multiplication *)
+Module multiplication. (* I64.Width.multiplication *)
 
-(* Width.multiplication.annihilation *)
+(* I64.Width.multiplication.annihilation *)
 Definition annihilation := I64.multiplication.annihilation.
 
-Module left. (* Width.multiplication.left *)
+Module left. (* I64.Width.multiplication.left *)
 
-(* Width.multiplication.left.negation *)
+(* I64.Width.multiplication.left.negation *)
 Definition negation := I64.multiplication.left.negation.
 
-End left. (* Width.multiplication.left *)
+End left. (* I64.Width.multiplication.left *)
 
-Module right. (* Width.multiplication.right *)
+Module right. (* I64.Width.multiplication.right *)
 
-(* Width.multiplication.right.negation *)
+(* I64.Width.multiplication.right.negation *)
 Definition negation := I64.multiplication.right.negation.
 
-End right. (* Width.multiplication.right *)
+End right. (* I64.Width.multiplication.right *)
 
-End multiplication. (* Width.multiplication *)
+End multiplication. (* I64.Width.multiplication *)
 
-Module subtraction. (* Width.subtraction *)
+Module subtraction. (* I64.Width.subtraction *)
 
-(* Width.subtraction.specification *)
+(* I64.Width.subtraction.specification *)
 Definition specification := I64.subtraction.specification.
 
-End subtraction. (* Width.subtraction *)
+End subtraction. (* I64.Width.subtraction *)
 
-Module flag. (* Width.flag *)
+Module flag. (* I64.Width.flag *)
 
-Module addition. (* Width.flag.addition *)
+Module addition. (* I64.Width.flag.addition *)
 
+(* I64.Width.flag.addition.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod
@@ -3623,10 +3631,11 @@ Proof.
   ipso (refl ((pi_1 (add.with'.overflow &x &y))%prod)).
 Qed.
 
-End addition. (* Width.flag.addition *)
+End addition. (* I64.Width.flag.addition *)
 
-Module subtraction. (* Width.flag.subtraction *)
+Module subtraction. (* I64.Width.flag.subtraction *)
 
+(* I64.Width.flag.subtraction.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod
@@ -3636,10 +3645,11 @@ Proof.
   ipso (refl ((pi_1 (sub.with'.overflow &x &y))%prod)).
 Qed.
 
-End subtraction. (* Width.flag.subtraction *)
+End subtraction. (* I64.Width.flag.subtraction *)
 
-Module multiplication. (* Width.flag.multiplication *)
+Module multiplication. (* I64.Width.flag.multiplication *)
 
+(* I64.Width.flag.multiplication.specification *)
 Theorem specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -3659,31 +3669,35 @@ Proof.
   ipso (refl (mul.with'.overflow &x &y)).
 Qed.
 
-End multiplication. (* Width.flag.multiplication *)
+End multiplication. (* I64.Width.flag.multiplication *)
 
-End flag. (* Width.flag *)
+End flag. (* I64.Width.flag *)
 
-Module minimum. (* Width.minimum *)
+Module minimum. (* I64.Width.minimum *)
 
+(* I64.Width.minimum.specification *)
 Theorem specification : convert.into.bin.signed Min = Bin.Signed.Negative half.
 Proof.
   ipso (refl (Bin.Signed.Negative half)).
 Qed.
 
+(* I64.Width.minimum.negation *)
 Theorem negation : negate Min = Min.
 Proof.
   ipso (refl Min).
 Qed.
 
-End minimum. (* Width.minimum *)
+End minimum. (* I64.Width.minimum *)
 
-Module maximum. (* Width.maximum *)
+Module maximum. (* I64.Width.maximum *)
 
+(* I64.Width.maximum.specification *)
 Theorem specification : (convert.into.bin.signed Max + 1 = Bin.Signed.Positive half)%b.
 Proof.
   ipso (refl (Bin.Signed.Positive half)).
 Qed.
 
+(* I64.Width.maximum.positivity *)
 Theorem positivity : (0 < convert.into.bin.signed Max)%b.
 Proof.
   simpl Bin.Signed.LessThan in |- *.
@@ -3691,41 +3705,45 @@ Proof.
   ipso (refl (convert.into.bin.signed Max)).
 Qed.
 
-End maximum. (* Width.maximum *)
+End maximum. (* I64.Width.maximum *)
 
-Module one. (* Width.one *)
+Module one. (* I64.Width.one *)
 
+(* I64.Width.one.specification *)
 Theorem specification : convert.into.bin.signed One = 1%b.
 Proof.
   ipso (refl 1%b).
 Qed.
 
-End one. (* Width.one *)
+End one. (* I64.Width.one *)
 
-Module modulus. (* Width.modulus *)
+Module modulus. (* I64.Width.modulus *)
 
+(* I64.Width.modulus.specification *)
 Theorem specification : (Bin.Signed.Positive modulus = Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
 Proof.
   ipso (refl (Bin.Signed.Positive modulus)).
 Qed.
 
+(* I64.Width.modulus.wrapping *)
 Theorem wrapping : convert.from.bin.signed (Bin.Signed.Positive modulus) = Zero.
 Proof.
   ipso (refl Zero).
 Qed.
 
-End modulus. (* Width.modulus *)
+End modulus. (* I64.Width.modulus *)
 
-Module beyond. (* Width.beyond *)
+Module beyond. (* I64.Width.beyond *)
 
+(* I64.Width.beyond.specification *)
 Theorem specification : (Bin.Signed.Positive beyond = Bin.Signed.Positive modulus + Bin.Signed.Positive half)%b.
 Proof.
   ipso (refl (Bin.Signed.Positive beyond)).
 Qed.
 
-End beyond. (* Width.beyond *)
+End beyond. (* I64.Width.beyond *)
 
-End Width.
+End Width. (* I64.Width *)
 
 Include Signed.Laws Width.
 

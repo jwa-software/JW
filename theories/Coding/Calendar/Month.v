@@ -16,6 +16,7 @@ Local Unset Elimination Schemes.
 Module Month. (* Month *)
 
 (* The constructors in the order of the year. *)
+(* Month.T *)
 Inductive T : Type :=
   | January   : T
   | February  : T
@@ -35,26 +36,26 @@ Abbreviation Month := T.
 (* A month's place is written in decimal. *)
 Local Open Scope jw_nat_fast_decimal_scope.
 
-Module months. (* months *)
+Module months. (* Month.months *)
 
-Module in'. (* months.in' *)
+Module in'. (* Month.months.in' *)
 
-(* months.in'.year *)
+(* Month.months.in'.year *)
 (* [Nat.Fast] *)
 Definition year : Nat.Fast := 12.
 
-End in'. (* months.in' *)
+End in'. (* Month.months.in' *)
 
-End months. (* months *)
+End months. (* Month.months *)
 
-Module convert. (* convert *)
+Module convert. (* Month.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Month.convert.into *)
 
-Module nat. (* convert.into.nat *)
+Module nat. (* Month.convert.into.nat *)
 
 (* The month's place in the year, [January] being 1. *)
-(* convert.into.nat.fast *)
+(* Month.convert.into.nat.fast *)
 (* [Month -> Nat.Fast] *)
 Definition fast := fun (m : Month) .
   match m with
@@ -72,12 +73,12 @@ Definition fast := fun (m : Month) .
   | December  => 12
   end.
 
-End nat. (* convert.into.nat *)
+End nat. (* Month.convert.into.nat *)
 
-Module nat0. (* convert.into.nat0 *)
+Module nat0. (* Month.convert.into.nat0 *)
 
 (* The month's place in the year counted from 0, [January] being 0. *)
-(* convert.into.nat0.fast *)
+(* Month.convert.into.nat0.fast *)
 (* [Month -> Nat0.Fast] *)
 Definition fast := fun (m : Month) .
   match m with
@@ -95,16 +96,16 @@ Definition fast := fun (m : Month) .
   | December  => Nat0.Fast.Positive 11
   end.
 
-End nat0. (* convert.into.nat0 *)
+End nat0. (* Month.convert.into.nat0 *)
 
-End into. (* convert.into *)
+End into. (* Month.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Month.convert.from *)
 
-Module nat. (* convert.from.nat *)
+Module nat. (* Month.convert.from.nat *)
 
 (* The month at a place in the year, [None] past 12. *)
-(* convert.from.nat.fast *)
+(* Month.convert.from.nat.fast *)
 (* [Nat.Fast -> Option Month] *)
 Definition fast := fun (n : Nat.Fast) .
   match n with
@@ -123,12 +124,12 @@ Definition fast := fun (n : Nat.Fast) .
   | _  => None
   end.
 
-End nat. (* convert.from.nat *)
+End nat. (* Month.convert.from.nat *)
 
-Module nat0. (* convert.from.nat0 *)
+Module nat0. (* Month.convert.from.nat0 *)
 
 (* The month at a place in the year counted from 0, [None] past 11. *)
-(* convert.from.nat0.fast *)
+(* Month.convert.from.nat0.fast *)
 (* [Nat0.Fast -> Option Month] *)
 Definition fast := fun (k : Nat0.Fast) .
   match k with
@@ -147,14 +148,14 @@ Definition fast := fun (k : Nat0.Fast) .
   | Nat0.Fast.Positive  _ => None
   end.
 
-End nat0. (* convert.from.nat0 *)
+End nat0. (* Month.convert.from.nat0 *)
 
-End from. (* convert.from *)
+End from. (* Month.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Month.convert *)
 
 (* The month after, [January] after [December]. *)
-(* next *)
+(* Month.next *)
 (* [Month -> Month] *)
 Definition next := fun (m : Month) .
   match m with
@@ -173,7 +174,7 @@ Definition next := fun (m : Month) .
   end.
 
 (* The month before, [December] before [January]. *)
-(* prev *)
+(* Month.prev *)
 (* [Month -> Month] *)
 Definition prev := fun (m : Month) .
   match m with
@@ -192,7 +193,7 @@ Definition prev := fun (m : Month) .
   end.
 
 (* The order of the year, read off the months' places. *)
-(* compare *)
+(* Month.compare *)
 (* [Month -> Month -> Comparison] *)
 Definition compare := fun (m1 : Month) (m2 : Month) .
   Nat.Fast.compare (convert.into.nat.fast m1) (convert.into.nat.fast m2).
@@ -218,18 +219,18 @@ Abbreviation min := (Ordered.min compare).
 (* [Month -> Month -> Month] *)
 Abbreviation max := (Ordered.max compare).
 
-(* LessThan *)
+(* Month.LessThan *)
 (* [Month -> Month -> Prop] *)
 Definition LessThan := fun (m1 : Month) (m2 : Month) .
   (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.
 
-Module conversion. (* conversion *)
+Module conversion. (* Month.conversion *)
 
-Module nat. (* conversion.nat *)
+Module nat. (* Month.conversion.nat *)
 
-Module fast. (* conversion.nat.fast *)
+Module fast. (* Month.conversion.nat.fast *)
 
-(* conversion.nat.fast.retraction *)
+(* Month.conversion.nat.fast.retraction *)
 Theorem retraction : forall (m : Month), convert.from.nat.fast (convert.into.nat.fast m) = Some m.
 Proof.
   intro m.
@@ -242,7 +243,7 @@ Qed.
 (* Every [n] that [convert.from.nat.fast] does not map to a month is refused within
  * four bits, so the case analysis on [n] ends there.
  *)
-(* conversion.nat.fast.specification *)
+(* Month.conversion.nat.fast.specification *)
 Theorem specification
   : forall (n : Nat.Fast) (m : Month), convert.from.nat.fast n = Some m <-> convert.into.nat.fast m = n.
 Proof.
@@ -340,7 +341,7 @@ Proof.
     ipso (conversion.nat.fast.retraction &m).
 Qed.
 
-(* conversion.nat.fast.injectivity *)
+(* Month.conversion.nat.fast.injectivity *)
 Theorem injectivity
   : forall {m1 : Month} {m2 : Month}, convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
 Proof.
@@ -350,15 +351,15 @@ Proof.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End fast. (* conversion.nat.fast *)
+End fast. (* Month.conversion.nat.fast *)
 
-End nat. (* conversion.nat *)
+End nat. (* Month.conversion.nat *)
 
-Module nat0. (* conversion.nat0 *)
+Module nat0. (* Month.conversion.nat0 *)
 
-Module fast. (* conversion.nat0.fast *)
+Module fast. (* Month.conversion.nat0.fast *)
 
-(* conversion.nat0.fast.retraction *)
+(* Month.conversion.nat0.fast.retraction *)
 Theorem retraction : forall (m : Month), convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
 Proof.
   intro m.
@@ -371,7 +372,7 @@ Qed.
 (* Every [k] that [convert.from.nat0.fast] does not map to a month is refused within
  * four bits, so the case analysis on [k] ends there.
  *)
-(* conversion.nat0.fast.specification *)
+(* Month.conversion.nat0.fast.specification *)
 Theorem specification
   : forall (k : Nat0.Fast) (m : Month), convert.from.nat0.fast k = Some m <-> convert.into.nat0.fast m = k.
 Proof.
@@ -467,7 +468,7 @@ Proof.
     ipso (conversion.nat0.fast.retraction &m).
 Qed.
 
-(* conversion.nat0.fast.injectivity *)
+(* Month.conversion.nat0.fast.injectivity *)
 Theorem injectivity
   : forall {m1 : Month} {m2 : Month}, convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
 Proof.
@@ -477,17 +478,17 @@ Proof.
   ipso (Option.some.injectivity &f).
 Qed.
 
-End fast. (* conversion.nat0.fast *)
+End fast. (* Month.conversion.nat0.fast *)
 
-End nat0. (* conversion.nat0 *)
+End nat0. (* Month.conversion.nat0 *)
 
-End conversion. (* conversion *)
+End conversion. (* Month.conversion *)
 
-Module succession. (* succession *)
+Module succession. (* Month.succession *)
 
-Module forward. (* succession.forward *)
+Module forward. (* Month.succession.forward *)
 
-(* succession.forward.inverse *)
+(* Month.succession.forward.inverse *)
 Theorem inverse : forall (m : Month), prev (next m) = m.
 Proof.
   intro m.
@@ -497,11 +498,11 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-End forward. (* succession.forward *)
+End forward. (* Month.succession.forward *)
 
-Module backward. (* succession.backward *)
+Module backward. (* Month.succession.backward *)
 
-(* succession.backward.inverse *)
+(* Month.succession.backward.inverse *)
 Theorem inverse : forall (m : Month), next (prev m) = m.
 Proof.
   intro m.
@@ -511,15 +512,15 @@ Proof.
   end; simpl in |- *; quod idem est.
 Qed.
 
-End backward. (* succession.backward *)
+End backward. (* Month.succession.backward *)
 
-End succession. (* succession *)
+End succession. (* Month.succession *)
 
-Module order. (* order *)
+Module order. (* Month.order *)
 
-Module strict. (* order.strict *)
+Module strict. (* Month.order.strict *)
 
-(* order.strict.transitivity *)
+(* Month.order.strict.transitivity *)
 Theorem transitivity
   : forall {m1 : Month} {m2 : Month} {m3 : Month},
       LessThan m1 m2 -> LessThan m2 m3 -> LessThan m1 m3.
@@ -529,13 +530,13 @@ Proof.
   ipso (Nat.Fast.order.strict.transitivity &h1 &h2).
 Qed.
 
-End strict. (* order.strict *)
+End strict. (* Month.order.strict *)
 
-End order. (* order *)
+End order. (* Month.order *)
 
-Module comparison. (* comparison *)
+Module comparison. (* Month.comparison *)
 
-(* comparison.specification *)
+(* Month.comparison.specification *)
 Theorem specification
   : forall (m1 : Month) (m2 : Month),
       (compare m1 m2 = Comparison.Less <-> LessThan m1 m2)
@@ -554,7 +555,7 @@ Proof.
       ipso (modus aequans &equality, (congru convert.into.nat.fast, &e)).
 Qed.
 
-(* comparison.antisymmetry *)
+(* Month.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (m1 : Month) (m2 : Month), compare m1 m2 = Comparison.transpose (compare m2 m1).
 Proof.
@@ -563,7 +564,7 @@ Proof.
   ipso (Nat.Fast.comparison.antisymmetry (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
 Qed.
 
-End comparison. (* comparison *)
+End comparison. (* Month.comparison *)
 
 Instance Month_ordered
   : Ordered compare LessThan :=
