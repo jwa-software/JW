@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.All.
-From JW Require Import Relation.All.
+From Principia Require Import Algebra.All.
+From Principia Require Import Relation.All.
 
 Definition relation_all_delivers
   : forall (A : Type) (R : A -> A -> Prop),

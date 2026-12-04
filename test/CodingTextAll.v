@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Text.All.
+From Principia Require Import Coding.Text.All.
 
 Definition coding_text_all_delivers_literal_byte
   : Literal.Byte

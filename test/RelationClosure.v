@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Relation.Closure.
+From Principia Require Import Relation.Closure.
 
 Definition relation_closure_delivers
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A),

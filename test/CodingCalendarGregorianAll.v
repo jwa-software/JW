@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Coding.Calendar.Gregorian.All] by importing that umbrella and
+(* Guards [Principia.Coding.Calendar.Gregorian.All] by importing that umbrella and
  * nothing else, so anything it fails to re-export is a build failure here.
  * What [Coding.Calendar.All] forwards from it is guarded separately in
  * [CodingCalendarAll.v].
  *)
-From JW Require Import Coding.Calendar.Gregorian.All.
+From Principia Require Import Coding.Calendar.Gregorian.All.
 
-Local Open Scope jw_nat_fast_decimal_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
 
 Definition coding_calendar_gregorian_all_delivers_types
   : Date -> IsoWeekDate -> Month -> Weekday -> Verum

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-open JW
+open Principia
 
 (* The extracted numbers are unary, so OCaml integers go in and come out
    through these conversions. *)
@@ -167,7 +167,7 @@ let string_of_utf8_string s =
        (Stdlib.List.map char_of_byte (Utf8.String.Coq_convert.Coq_into.bytes s)))
 ;;
 
-(* [JW] has a [List] module of its own, which [open JW] puts in front of
+(* [Principia] has a [List] module of its own, which [open Principia] puts in front of
    OCaml's. *)
 let ints l = Stdlib.List.map int_of_nat0 l
 let check name ok = if not ok then failwith ("extraction test failed: " ^ name)

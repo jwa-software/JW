@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Guards [JW.Types.Typeclass.All] by importing that umbrella and nothing
+(* Guards [Principia.Types.Typeclass.All] by importing that umbrella and nothing
  * else, so anything it fails to re-export is a build failure here.
  *)
-From JW Require Import Types.Typeclass.All.
+From Principia Require Import Types.Typeclass.All.
 
 Definition types_typeclass_all_delivers_container_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
