@@ -20,6 +20,7 @@ Module Interval. (* Interval *)
  *)
 Module Bound. (* Interval.Bound *)
 
+(* Interval.Bound.T *)
 Inductive T (A : Type) : Type :=
   | Closed    : A -> T A
   | Open      : A -> T A
@@ -293,6 +294,7 @@ Abbreviation Bound := Bound.T.
 (* The values between an [inferior] and a [superior] end, in the order [compare] decides. No
  * end holds [compare]: the type fixes the order that membership reads.
  *)
+(* Interval.T *)
 Inductive T {A : Type} (compare : A -> A -> Comparison) : Type :=
   | introduction : Bound A -> Bound A -> T compare.
 

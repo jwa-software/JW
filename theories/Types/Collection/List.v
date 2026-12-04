@@ -36,6 +36,7 @@ Module List. (* List *)
 (* A list is empty, or one element in front of a list. [A] is a parameter:
  * every element has the one type.
  *)
+(* List.T *)
 Inductive T (A : Type) : Type :=
   | Nil  : T A
   | Cons : A -> T A -> T A.
@@ -762,6 +763,7 @@ End convert. (* List.convert *)
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
  *)
+(* List.distinctness *)
 Theorem distinctness
   : forall {A : Type} (a : A) (l : List A), ~ (a :: l = []).
 Proof.
@@ -904,7 +906,6 @@ End concatenation. (* List.concatenation *)
 
 Module length. (* List.length *)
 
-(* length.additivity.over.concatenation *)
 Module additivity. (* List.length.additivity *)
 
 Module over. (* List.length.additivity.over *)
@@ -5941,6 +5942,7 @@ Module Plus. (* List.Plus *)
  * of one letter or more, the empty word left out. [List A] is the first,
  * so the type of the second is [List.Plus A], written [List+ A].
  *)
+(* List.Plus.T *)
 Inductive T (A : Type) : Type :=
   | One  : A -> T A
   | Cons : A -> T A -> T A.

@@ -40,6 +40,7 @@ Module Sorted. (* Map.Sorted *)
 (* The proof is a [Bool] check under [Assert], whose proofs are all equal,
  * so two maps with the same tree are the same map.
  *)
+(* Map.Sorted.T *)
 Inductive T {K : Type} (compare : K -> K -> Comparison) (V : Type) : Type :=
   | introduction
       : forall (t : Tree.Avl (Product K V)),

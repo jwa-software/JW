@@ -17,13 +17,14 @@ Local Unset Elimination Schemes.
 Module Bool. (* Bool *)
 
 (* [true] first: [if] takes the first constructor as its [then] branch. *)
+(* Bool.T *)
 Inductive T : Type :=
   | true  : T
   | false : T.
 
 Abbreviation Bool := T.
 
-(* negate *)
+(* Bool.negate *)
 (* [Bool -> Bool] *)
 Definition negate := fun (b : Bool) .
   match b with
@@ -34,7 +35,7 @@ Definition negate := fun (b : Bool) .
 Notation "! b" := (negate b) (only parsing)
   : jw_bool_scope.
 
-(* and *)
+(* Bool.and *)
 (* [Bool -> Bool -> Bool] *)
 Definition and := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -45,7 +46,7 @@ Definition and := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 && b2" := (and b1 b2) (only parsing)
   : jw_bool_scope.
 
-(* or *)
+(* Bool.or *)
 (* [Bool -> Bool -> Bool] *)
 Definition or := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -56,7 +57,7 @@ Definition or := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 || b2" := (or b1 b2) (only parsing)
   : jw_bool_scope.
 
-(* xor *)
+(* Bool.xor *)
 (* [Bool -> Bool -> Bool] *)
 Definition xor := fun (b1 : Bool) (b2 : Bool) .
   match b1 with
@@ -67,7 +68,7 @@ Definition xor := fun (b1 : Bool) (b2 : Bool) .
 Notation "b1 ^^ b2" := (xor b1 b2) (only parsing)
   : jw_bool_scope.
 
-(* equal_to *)
+(* Bool.equal_to *)
 (* [Bool -> Bool -> Bool] *)
 Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
   match b1, b2 with
@@ -77,15 +78,15 @@ Definition equal_to := fun (b1 : Bool) (b2 : Bool) .
   end.
 
 (* [a] is below [b] when [a] true makes [b] true. *)
-(* LessThanOrEqualTo *)
+(* Bool.LessThanOrEqualTo *)
 (* [Bool -> Bool -> Prop] *)
 Definition LessThanOrEqualTo := fun (a : Bool) (b : Bool) . a = true -> b = true.
 
 Local Open Scope jw_bool_scope.
 
-Module distinctness. (* distinctness *)
+Module distinctness. (* Bool.distinctness *)
 
-(* distinctness.forward *)
+(* Bool.distinctness.forward *)
 Theorem forward : ~ (true = false).
 Proof.
   simpl (~ _) in |- *.
@@ -93,7 +94,7 @@ Proof.
   ex e quodlibet.
 Qed.
 
-(* distinctness.backward *)
+(* Bool.distinctness.backward *)
 Theorem backward : ~ (false = true).
 Proof.
   simpl (~ _) in |- *.
@@ -101,9 +102,9 @@ Proof.
   ex e quodlibet.
 Qed.
 
-End distinctness. (* distinctness *)
+End distinctness. (* Bool.distinctness *)
 
-(* distinctness *)
+(* Bool.distinctness *)
 Theorem distinctness : ~ (true = false) /\ ~ (false = true).
 Proof.
   divide et impera.
@@ -111,23 +112,23 @@ Proof.
   - ipso distinctness.backward.
 Qed.
 
-Module negation. (* negation *)
+Module negation. (* Bool.negation *)
 
-(* negation.involution *)
+(* Bool.negation.involution *)
 Theorem involution : forall (b : Bool), ! ! b = b.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-Module De. (* negation.De *)
+Module De. (* Bool.negation.De *)
 
-Module Morgan. (* negation.De.Morgan *)
+Module Morgan. (* Bool.negation.De.Morgan *)
 
 (* An equation both ways, where [Negation.De.Morgan.conjunction] holds one
  * way only: a [Bool] is already decided.
  *)
-(* negation.De.Morgan.conjunction *)
+(* Bool.negation.De.Morgan.conjunction *)
 Theorem conjunction
   : forall (b1 : Bool) (b2 : Bool), ! (b1 && b2) = ! b1 || ! b2.
 Proof.
@@ -135,7 +136,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* negation.De.Morgan.disjunction *)
+(* Bool.negation.De.Morgan.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool), ! (b1 || b2) = ! b1 && ! b2.
 Proof.
@@ -143,15 +144,15 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End Morgan. (* negation.De.Morgan *)
+End Morgan. (* Bool.negation.De.Morgan *)
 
-End De. (* negation.De *)
+End De. (* Bool.negation.De *)
 
-End negation. (* negation *)
+End negation. (* Bool.negation *)
 
-Module conjunction. (* conjunction *)
+Module conjunction. (* Bool.conjunction *)
 
-(* conjunction.associativity *)
+(* Bool.conjunction.associativity *)
 Theorem associativity
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 && b2) && b3 = b1 && (b2 && b3).
@@ -160,7 +161,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.commutativity *)
+(* Bool.conjunction.commutativity *)
 Theorem commutativity
   : forall (b1 : Bool) (b2 : Bool), b1 && b2 = b2 && b1.
 Proof.
@@ -168,7 +169,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.identity *)
+(* Bool.conjunction.identity *)
 Theorem identity
   : forall (b : Bool), (true && b = b) /\ (b && true = b).
 Proof.
@@ -181,14 +182,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.idempotence *)
+(* Bool.conjunction.idempotence *)
 Theorem idempotence : forall (b : Bool), b && b = b.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.annihilation *)
+(* Bool.conjunction.annihilation *)
 Theorem annihilation
   : forall (b : Bool), (false && b = false) /\ (b && false = false).
 Proof.
@@ -199,7 +200,7 @@ Proof.
   - match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.integrality *)
+(* Bool.conjunction.integrality *)
 Theorem integrality
   : forall (b1 : Bool) (b2 : Bool), b1 && b2 = false -> b1 = false \/ b2 = false.
 Proof.
@@ -212,9 +213,9 @@ Proof.
   - ipso (disjoin (Identity.reflexivity false), _).
 Qed.
 
-Module truth. (* conjunction.truth *)
+Module truth. (* Bool.conjunction.truth *)
 
-(* conjunction.truth.specification *)
+(* Bool.conjunction.truth.specification *)
 Theorem specification
   : forall (b1 : Bool) (b2 : Bool), b1 && b2 = true <-> b1 = true /\ b2 = true.
 Proof.
@@ -245,10 +246,10 @@ Proof.
       ex &e quodlibet.
 Qed.
 
-End truth. (* conjunction.truth *)
+End truth. (* Bool.conjunction.truth *)
 
 (* [c] is below [b1 && b2] exactly when it is below both. *)
-(* conjunction.infimum *)
+(* Bool.conjunction.infimum *)
 Local Lemma infimum
   : forall (b1 : Bool) (b2 : Bool) (c : Bool),
       LessThanOrEqualTo c (b1 && b2) <-> (LessThanOrEqualTo c b1 /\ LessThanOrEqualTo c b2).
@@ -272,13 +273,13 @@ Proof.
     ipso (modus aequans (conjunction.truth.specification &b1 &b2), (conjoin (&h1 &hc), (&h2 &hc))).
 Qed.
 
-Module left. (* conjunction.left *)
+Module left. (* Bool.conjunction.left *)
 
-Module distributivity. (* conjunction.left.distributivity *)
+Module distributivity. (* Bool.conjunction.left.distributivity *)
 
-Module over. (* conjunction.left.distributivity.over *)
+Module over. (* Bool.conjunction.left.distributivity.over *)
 
-(* conjunction.left.distributivity.over.sejunction *)
+(* Bool.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 && (b2 ^^ b3) = (b1 && b2) ^^ (b1 && b3).
@@ -287,7 +288,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.left.distributivity.over.disjunction *)
+(* Bool.conjunction.left.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       b1 && (b2 || b3) = (b1 && b2) || (b1 && b3).
@@ -296,19 +297,19 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End over. (* conjunction.left.distributivity.over *)
+End over. (* Bool.conjunction.left.distributivity.over *)
 
-End distributivity. (* conjunction.left.distributivity *)
+End distributivity. (* Bool.conjunction.left.distributivity *)
 
-End left. (* conjunction.left *)
+End left. (* Bool.conjunction.left *)
 
-Module right. (* conjunction.right *)
+Module right. (* Bool.conjunction.right *)
 
-Module distributivity. (* conjunction.right.distributivity *)
+Module distributivity. (* Bool.conjunction.right.distributivity *)
 
-Module over. (* conjunction.right.distributivity.over *)
+Module over. (* Bool.conjunction.right.distributivity.over *)
 
-(* conjunction.right.distributivity.over.sejunction *)
+(* Bool.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 ^^ b3) && b1 = (b2 && b1) ^^ (b3 && b1).
@@ -317,7 +318,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* conjunction.right.distributivity.over.disjunction *)
+(* Bool.conjunction.right.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b2 || b3) && b1 = (b2 && b1) || (b3 && b1).
@@ -326,17 +327,17 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-End over. (* conjunction.right.distributivity.over *)
+End over. (* Bool.conjunction.right.distributivity.over *)
 
-End distributivity. (* conjunction.right.distributivity *)
+End distributivity. (* Bool.conjunction.right.distributivity *)
 
-End right. (* conjunction.right *)
+End right. (* Bool.conjunction.right *)
 
-Module distributivity. (* conjunction.distributivity *)
+Module distributivity. (* Bool.conjunction.distributivity *)
 
-Module over. (* conjunction.distributivity.over *)
+Module over. (* Bool.conjunction.distributivity.over *)
 
-(* conjunction.distributivity.over.sejunction *)
+(* Bool.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 && (b2 ^^ b3) = (b1 && b2) ^^ (b1 && b3))
@@ -348,7 +349,7 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction b1 b2 b3).
 Qed.
 
-(* conjunction.distributivity.over.disjunction *)
+(* Bool.conjunction.distributivity.over.disjunction *)
 Theorem disjunction
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 && (b2 || b3) = (b1 && b2) || (b1 && b3))
@@ -360,15 +361,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.disjunction b1 b2 b3).
 Qed.
 
-End over. (* conjunction.distributivity.over *)
+End over. (* Bool.conjunction.distributivity.over *)
 
-End distributivity. (* conjunction.distributivity *)
+End distributivity. (* Bool.conjunction.distributivity *)
 
-End conjunction. (* conjunction *)
+End conjunction. (* Bool.conjunction *)
 
-Module disjunction. (* disjunction *)
+Module disjunction. (* Bool.disjunction *)
 
-(* disjunction.associativity *)
+(* Bool.disjunction.associativity *)
 Theorem associativity
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 || b2) || b3 = b1 || (b2 || b3).
@@ -377,14 +378,14 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* disjunction.commutativity *)
+(* Bool.disjunction.commutativity *)
 Theorem commutativity : forall (b1 : Bool) (b2 : Bool), b1 || b2 = b2 || b1.
 Proof.
   intros b1 b2.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* disjunction.identity *)
+(* Bool.disjunction.identity *)
 Theorem identity
   : forall (b : Bool), (false || b = b) /\ (b || false = b).
 Proof.
@@ -397,14 +398,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.idempotence *)
+(* Bool.disjunction.idempotence *)
 Theorem idempotence : forall (b : Bool), b || b = b.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* disjunction.conicality *)
+(* Bool.disjunction.conicality *)
 Theorem conicality
   : forall (b1 : Bool) (b2 : Bool), b1 || b2 = false -> b1 = false /\ b2 = false.
 Proof.
@@ -419,7 +420,7 @@ Proof.
 Qed.
 
 (* [b1 || b2] is below [c] exactly when both are. *)
-(* disjunction.supremum *)
+(* Bool.disjunction.supremum *)
 Local Lemma supremum
   : forall (b1 : Bool) (b2 : Bool) (c : Bool),
       LessThanOrEqualTo (b1 || b2) c <-> (LessThanOrEqualTo b1 c /\ LessThanOrEqualTo b2 c).
@@ -453,11 +454,11 @@ Proof.
       ipso (&h2 &e).
 Qed.
 
-End disjunction. (* disjunction *)
+End disjunction. (* Bool.disjunction *)
 
-Module sejunction. (* sejunction *)
+Module sejunction. (* Bool.sejunction *)
 
-(* sejunction.associativity *)
+(* Bool.sejunction.associativity *)
 Theorem associativity
   : forall (b1 : Bool) (b2 : Bool) (b3 : Bool),
       (b1 ^^ b2) ^^ b3 = b1 ^^ (b2 ^^ b3).
@@ -466,7 +467,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; match b3 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* sejunction.commutativity *)
+(* Bool.sejunction.commutativity *)
 Theorem commutativity
   : forall (b1 : Bool) (b2 : Bool), b1 ^^ b2 = b2 ^^ b1.
 Proof.
@@ -474,7 +475,7 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* sejunction.identity *)
+(* Bool.sejunction.identity *)
 Theorem identity
   : forall (b : Bool), (false ^^ b = b) /\ (b ^^ false = b).
 Proof.
@@ -487,14 +488,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* sejunction.irreflexivity *)
+(* Bool.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (b : Bool), b ^^ b = false.
 Proof.
   intros b.
   match b with | | end; simpl in |- *; quod idem est.
 Qed.
 
-(* sejunction.inverse *)
+(* Bool.sejunction.inverse *)
 Theorem inverse
   : forall (b : Bool), (b ^^ b = false) /\ (b ^^ b = false).
 Proof.
@@ -502,11 +503,11 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity b).
 Qed.
 
-End sejunction. (* sejunction *)
+End sejunction. (* Bool.sejunction *)
 
-Module equality. (* equality *)
+Module equality. (* Bool.equality *)
 
-(* equality.reflection *)
+(* Bool.equality.reflection *)
 Theorem reflection
   : forall (b1 : Bool) (b2 : Bool), equal_to b1 b2 = true <-> b1 = b2.
 Proof.
@@ -518,7 +519,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Bool.equality *)
 
 End Bool. (* Bool *)
 

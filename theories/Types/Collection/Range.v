@@ -33,6 +33,7 @@ Module Range. (* Range *)
  * [step]s. [steps a b] counts the [step]s from [a] to [b], and [compare] is the order that
  * membership reads; the type fixes all three, so two ranges of one type walk alike.
  *)
+(* Range.T *)
 Inductive T {A : Type} (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison)
   : Type :=
   | introduction : A -> A -> Nat.Fast -> T step steps compare.
@@ -651,6 +652,7 @@ End iteration. (* Range.iteration *)
  *)
 Module Inclusive. (* Range.Inclusive *)
 
+(* Range.Inclusive.T *)
 Inductive T {A : Type} (step : A -> A) (steps : A -> A -> Nat0.Fast) (compare : A -> A -> Comparison)
   : Type :=
   | introduction : A -> A -> Nat.Fast -> T step steps compare.

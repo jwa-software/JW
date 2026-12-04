@@ -8,17 +8,18 @@ From JW Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
-Module Unit.
+Module Unit. (* Unit *)
 
 (* The type with exactly one element, the unit of [Product]: [Unit] is to
  * types what [Verum] is to propositions.
  *)
+(* Unit.T *)
 Inductive T : Type :=
   | introduction : T.
 
 Abbreviation Unit := T.
 
-(* induction *)
+(* Unit.induction *)
 (* [forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u] *)
 Definition induction
   : forall (P : Unit -> Prop), P Unit.introduction -> forall (u : Unit), P u
@@ -28,21 +29,22 @@ Definition induction
       end.
 
 (* The one element is equal to itself, so the answer is always [true]. *)
-(* equal_to *)
+(* Unit.equal_to *)
 (* [Unit -> Unit -> Bool] *)
 Definition equal_to := fun (u1 : Unit) (u2 : Unit) . true.
 
 (* Every element is [Unit.introduction]. Rocq does not compute this for an
  * [Inductive], so it is proved.
  *)
+(* Unit.surjectivity *)
 Theorem surjectivity : forall (u : Unit), u = Unit.introduction.
 Proof.
   intros u. match u with end. quod idem est.
 Qed.
 
-Module equality. (* equality *)
+Module equality. (* Unit.equality *)
 
-(* equality.reflection *)
+(* Unit.equality.reflection *)
 Theorem reflection
   : forall (u1 : Unit) (u2 : Unit), equal_to u1 u2 = true <-> u1 = u2.
 Proof.
@@ -51,14 +53,14 @@ Proof.
   divide et impera; intro e; quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Unit.equality *)
 
 Instance Unit_comparable
   : Comparable T :=
   {| Comparable.equal_to := equal_to
    ; Comparable.reflection := equality.reflection |}.
 
-End Unit.
+End Unit. (* Unit *)
 
 Abbreviation Unit := Unit.T.
 

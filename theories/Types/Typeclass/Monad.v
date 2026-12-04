@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Monad. (* Monad *)
 
+(* Monad.T *)
 Class T (F : Type -> Type) : Type :=
   { unit
     : forall {A : Type},

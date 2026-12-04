@@ -13,6 +13,7 @@ Local Open Scope jw_assignment_scope.
 Module Assignment. (* Assignment *)
 
 (* An assignment gives the key [k] the value [v], written [[k := v]]. *)
+(* Assignment.T *)
 Inductive T (K : Type) (V : Type) : Type :=
   | introduction : K -> V -> T K V.
 
@@ -28,14 +29,14 @@ Bind Scope jw_assignment_scope with T.
 Notation "[ k := v ]" := (Assignment.introduction k v)
   : jw_assignment_scope.
 
-(* key *)
+(* Assignment.key *)
 (* [forall {K : Type} {V : Type}, Assignment K V -> K] *)
 Definition key := fun {K : Type} {V : Type} (a : Assignment K V) .
   match a with
   | Assignment.introduction k _ => k
   end.
 
-(* value *)
+(* Assignment.value *)
 (* [forall {K : Type} {V : Type}, Assignment K V -> V] *)
 Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
   match a with
@@ -43,7 +44,7 @@ Definition value := fun {K : Type} {V : Type} (a : Assignment K V) .
   end.
 
 (* The same key and the same value. *)
-(* equal_to *)
+(* Assignment.equal_to *)
 (* [forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V},
  *    Assignment K V -> Assignment K V -> Bool]
  *)
@@ -51,9 +52,9 @@ Definition equal_to := fun {K : Type} {V : Type} {CK : Comparable K} {CV : Compa
                          (a : Assignment K V) (b : Assignment K V) .
   (Comparable.equal_to (key a) (key b) && Comparable.equal_to (value a) (value b))%bool.
 
-Module equality. (* equality *)
+Module equality. (* Assignment.equality *)
 
-(* equality.reflection *)
+(* Assignment.equality.reflection *)
 Theorem reflection
   : forall {K : Type} {V : Type} {CK : Comparable K} {CV : Comparable V}
       (a : Assignment K V) (b : Assignment K V),
@@ -84,7 +85,7 @@ Proof.
     quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Assignment.equality *)
 
 (* Assignments can be told apart when their keys and their values can. *)
 Instance Assignment_comparable
@@ -101,12 +102,12 @@ Instance Assignment_comparable
 Module McCarthy. (* Assignment.McCarthy *)
 
 (* [select f k] reads [f] at [k]. *)
-(* McCarthy.select *)
+(* Assignment.McCarthy.select *)
 (* [forall {K : Type} {V : Type}, (K -> V) -> K -> V] *)
 Definition select := fun {K : Type} {V : Type} (f : K -> V) (k : K) . f k.
 
 (* [store f [k := v]] is [f] with [v] at [k]. *)
-(* McCarthy.store *)
+(* Assignment.McCarthy.store *)
 (* [forall {K : Type} {V : Type} {C : Comparable K},
  *    (K -> V) -> Assignment K V -> K -> V]
  *)
@@ -118,7 +119,7 @@ Definition store := fun {K : Type} {V : Type} {C : Comparable K}
   end.
 
 (* Reading [k] after a store at [k] gives the value stored. *)
-(* McCarthy.inverse *)
+(* Assignment.McCarthy.inverse *)
 Theorem inverse
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V),
       select (store f [k := v]) k = v.
@@ -131,7 +132,7 @@ Proof.
 Qed.
 
 (* Storing at [k] leaves every other key as it was. *)
-(* McCarthy.preservation *)
+(* Assignment.McCarthy.preservation *)
 Theorem preservation
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (v : V) (j : K),
       ~ (j = k) -> select (store f [k := v]) j = select f j.
@@ -146,7 +147,7 @@ Proof.
 Qed.
 
 (* A second store at the same key absorbs the first. *)
-(* McCarthy.absorption *)
+(* Assignment.McCarthy.absorption *)
 Theorem absorption
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (a : V) (b : V) (j : K),
       select (store (store f [k := a]) [k := b]) j = select (store f [k := b]) j.
@@ -157,7 +158,7 @@ Proof.
 Qed.
 
 (* Stores at two different keys can be made in either order. *)
-(* McCarthy.commutativity *)
+(* Assignment.McCarthy.commutativity *)
 Theorem commutativity
   : forall {K : Type} {V : Type} {C : Comparable K}
       (f : K -> V) (k1 : K) (v1 : V) (k2 : K) (v2 : V) (j : K),
@@ -181,7 +182,7 @@ Proof.
 Qed.
 
 (* Storing at [k] the value already there changes nothing. *)
-(* McCarthy.identity *)
+(* Assignment.McCarthy.identity *)
 Theorem identity
   : forall {K : Type} {V : Type} {C : Comparable K} (f : K -> V) (k : K) (j : K),
       select (store f [k := select f k]) j = select f j.

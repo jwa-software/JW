@@ -25,7 +25,7 @@ Module Power. (* Power *)
 (* [x] combined with itself [k] times, [k] counted from one, so no identity
  * is needed.
  *)
-(* nat *)
+(* Power.nat *)
 (* [forall {A : Type}, (A -> A -> A) -> Nat -> A -> A] *)
 Fixpoint nat {A : Type} (op : A -> A -> A) (k : Nat) (x : A) : A :=
   match k with
@@ -34,13 +34,13 @@ Fixpoint nat {A : Type} (op : A -> A -> A) (k : Nat) (x : A) : A :=
   end.
 
 (* [op y y], a function so that [y] is computed once. *)
-(* square *)
+(* Power.square *)
 (* [forall {A : Type}, (A -> A -> A) -> A -> A] *)
 Definition square := fun {A : Type} (op : A -> A -> A) (y : A) . op y y.
 
-Module nat. (* nat *)
+Module nat. (* Power.nat *)
 
-(* nat.identity *)
+(* Power.nat.identity *)
 Theorem identity
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (k : Nat),
       nat op k e = e.
@@ -55,9 +55,9 @@ Proof.
     ipso &l.
 Qed.
 
-Module exponent. (* nat.exponent *)
+Module exponent. (* Power.nat.exponent *)
 
-(* nat.exponent.addition *)
+(* Power.nat.exponent.addition *)
 Theorem addition
   : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
       op (nat op a x) (nat op b x) = nat op (a + b)%n x.
@@ -71,7 +71,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* nat.exponent.multiplication *)
+(* Power.nat.exponent.multiplication *)
 Theorem multiplication
   : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (a : Nat) (b : Nat),
       nat op b (nat op a x) = nat op (a * b)%n x.
@@ -87,9 +87,9 @@ Proof.
     ipso (addition &x &a (&a * &b')%n).
 Qed.
 
-End exponent. (* nat.exponent *)
+End exponent. (* Power.nat.exponent *)
 
-(* nat.distributivity *)
+(* Power.nat.distributivity *)
 Theorem distributivity
   : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (a : Nat),
@@ -104,7 +104,7 @@ Proof.
     ipso (Commutative.interchange &x &y (nat &op &a' &x) (nat &op &a' &y)).
 Qed.
 
-(* nat.idempotence *)
+(* Power.nat.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (a : Nat),
       nat op a x = x.
@@ -118,7 +118,7 @@ Proof.
     ipso (Idempotent.idempotence &x).
 Qed.
 
-(* nat.replication *)
+(* Power.nat.replication *)
 Theorem replication
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat),
       nat op a x = List.fold.right op e (List.replicate.nat a x).
@@ -133,7 +133,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* nat.specialization *)
+(* Power.nat.specialization *)
 Theorem specialization
   : forall (m : Nat) (k : Nat), nat Nat.mul k m = Nat.power m k.
 Proof.
@@ -149,7 +149,7 @@ Qed.
 (* As [nat], squaring once per bit of [k], so that it costs as many steps as
  * [k] has bits.
  *)
-(* nat.fast *)
+(* Power.nat.fast *)
 (* [forall {A : Type}, (A -> A -> A) -> Nat.Fast -> A -> A] *)
 Fixpoint fast {A : Type} (op : A -> A -> A) (k : Nat.Fast) (x : A) : A :=
   match k with
@@ -158,12 +158,12 @@ Fixpoint fast {A : Type} (op : A -> A -> A) (k : Nat.Fast) (x : A) : A :=
   | (k' :: 1)%nat_fast => op x (square op (fast op k' x))
   end.
 
-Module fast. (* nat.fast *)
+Module fast. (* Power.nat.fast *)
 
 (* Squaring regroups the operands, so the agreement with [nat] needs
  * associativity.
  *)
-(* nat.fast.conversion *)
+(* Power.nat.fast.conversion *)
 Theorem conversion
   : forall {A : Type} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : Nat.Fast),
       fast op k x = nat op (Nat.Fast.convert.into.nat k) x.
@@ -187,7 +187,7 @@ Qed.
 (* Unlike [conversion], this needs no associativity: each square of [x] is
  * [x] already.
  *)
-(* nat.fast.idempotence *)
+(* Power.nat.fast.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {I : Idempotent op} (x : A) (k : Nat.Fast),
       fast op k x = x.
@@ -207,7 +207,7 @@ Proof.
     ipso (Idempotent.idempotence &x).
 Qed.
 
-(* nat.fast.specialization *)
+(* Power.nat.fast.specialization *)
 Theorem specialization
   : forall (m : Nat.Fast) (k : Nat.Fast), fast Nat.Fast.mul k m = Nat.Fast.power m k.
 Proof.
@@ -225,14 +225,14 @@ Proof.
     quod idem est.
 Qed.
 
-End fast. (* nat.fast *)
+End fast. (* Power.nat.fast *)
 
-End nat. (* nat *)
+End nat. (* Power.nat *)
 
 (* [x] combined with itself [k] times, [k] counted from zero, and [e] at
  * [0], so a monoid is needed.
  *)
-(* nat0 *)
+(* Power.nat0 *)
 (* [forall {A : Type}, (A -> A -> A) -> A -> Nat0 -> A -> A] *)
 Definition nat0 := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0) (x : A) .
   match k with
@@ -240,9 +240,9 @@ Definition nat0 := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0) (x : A) 
   | Nat0.Positive p => nat op p x
   end.
 
-Module nat0. (* nat0 *)
+Module nat0. (* Power.nat0 *)
 
-(* nat0.identity *)
+(* Power.nat0.identity *)
 Theorem identity
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (k : Nat0),
       nat0 op e k e = e.
@@ -253,9 +253,9 @@ Proof.
   - ipso (nat.identity &p).
 Qed.
 
-Module exponent. (* nat0.exponent *)
+Module exponent. (* Power.nat0.exponent *)
 
-(* nat0.exponent.addition *)
+(* Power.nat0.exponent.addition *)
 Theorem addition
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
@@ -272,7 +272,7 @@ Proof.
   - ipso (nat.exponent.addition &x &p &q).
 Qed.
 
-(* nat0.exponent.multiplication *)
+(* Power.nat0.exponent.multiplication *)
 Theorem multiplication
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0)
       (b : Nat0),
@@ -286,9 +286,9 @@ Proof.
   - ipso (nat.exponent.multiplication &x &p &q).
 Qed.
 
-End exponent. (* nat0.exponent *)
+End exponent. (* Power.nat0.exponent *)
 
-(* nat0.distributivity *)
+(* Power.nat0.distributivity *)
 Theorem distributivity
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} {C : Commutative op}
       (x : A) (y : A) (a : Nat0),
@@ -301,7 +301,7 @@ Proof.
   - ipso (nat.distributivity &x &y &p).
 Qed.
 
-(* nat0.idempotence *)
+(* Power.nat0.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
       ~ (a = Nat0.Zero) -> nat0 op e a x = x.
@@ -318,7 +318,7 @@ Qed.
  * and on [Nat0.Positive p] alike, its test being [Ordered.equal_to
  * Nat0.compare], so each case holds by computation.
  *)
-(* nat0.support *)
+(* Power.nat0.support *)
 Theorem support
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0),
       nat0 op e a x = nat0 op e (Support.indicator Nat0.Zero (Nat0.Positive Nat.One) a) x.
@@ -332,7 +332,7 @@ Qed.
 (* [List.replication.specification] turns [List.replicate] into
  * [List.replicate.nat], which [nat.replication] is stated with.
  *)
-(* nat0.replication *)
+(* Power.nat0.replication *)
 Theorem replication
   : forall {A : Type} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : Nat0),
       nat0 op e a x
@@ -357,7 +357,7 @@ Proof.
     ipso (nat.replication &x &p).
 Qed.
 
-(* nat0.specialization *)
+(* Power.nat0.specialization *)
 Theorem specialization
   : forall (m : Nat0) (k : Nat0),
       nat0 Nat0.mul (Nat0.Positive Nat.One) k m = Nat0.power m k.
@@ -379,7 +379,7 @@ Proof.
 Qed.
 
 (* As [nat0], with the count in binary. *)
-(* nat0.fast *)
+(* Power.nat0.fast *)
 (* [forall {A : Type}, (A -> A -> A) -> A -> Nat0.Fast -> A -> A] *)
 Definition fast := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x : A) .
   match k with
@@ -387,9 +387,9 @@ Definition fast := fun {A : Type} (op : A -> A -> A) (e : A) (k : Nat0.Fast) (x 
   | Nat0.Fast.Positive p => nat.fast op p x
   end.
 
-Module fast. (* nat0.fast *)
+Module fast. (* Power.nat0.fast *)
 
-(* nat0.fast.conversion *)
+(* Power.nat0.fast.conversion *)
 Theorem conversion
   : forall {A : Type} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A) (k : Nat0.Fast),
       fast op e k x = nat0 op e (Nat0.Fast.convert.into.nat0 k) x.
@@ -400,7 +400,7 @@ Proof.
   - ipso (nat.fast.conversion &x &p).
 Qed.
 
-(* nat0.fast.idempotence *)
+(* Power.nat0.fast.idempotence *)
 Theorem idempotence
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
       ~ (a = Nat0.Fast.Zero) -> fast op e a x = x.
@@ -415,7 +415,7 @@ Qed.
 (* As [nat0.support], the indicator of a [Nat0.Fast] reducing on [0] and on
  * [Nat0.Fast.Positive p] alike through [Ordered.equal_to Nat0.Fast.compare].
  *)
-(* nat0.fast.support *)
+(* Power.nat0.fast.support *)
 Theorem support
   : forall {A : Type} {op : A -> A -> A} {e : A} {I : Idempotent op} (x : A) (a : Nat0.Fast),
       fast op e a x = fast op e (Support.indicator Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) a) x.
@@ -426,7 +426,7 @@ Proof.
   - ipso (nat.fast.idempotence &x &p).
 Qed.
 
-(* nat0.fast.specialization *)
+(* Power.nat0.fast.specialization *)
 Theorem specialization
   : forall (m : Nat0.Fast) (k : Nat0.Fast),
       fast Nat0.Fast.mul (Nat0.Fast.Positive Nat.Fast.Unity) k m = Nat0.Fast.power m k.
@@ -456,8 +456,8 @@ Proof.
         ipso (Identity.reflexivity _).
 Qed.
 
-End fast. (* nat0.fast *)
+End fast. (* Power.nat0.fast *)
 
-End nat0. (* nat0 *)
+End nat0. (* Power.nat0 *)
 
 End Power. (* Power *)

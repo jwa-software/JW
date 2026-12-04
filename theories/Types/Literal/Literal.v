@@ -26,6 +26,7 @@ Module Literal. (* Literal *)
 
 Module Unsigned. (* Literal.Unsigned *)
 
+(* Literal.Unsigned.T *)
 Inductive T : Type :=
   | DEC     : Literal.DEC.Unsigned -> T
   | HEX : Literal.HEX.Unsigned -> T.
@@ -33,7 +34,7 @@ Inductive T : Type :=
 Abbreviation Unsigned := T.
 
 (* The same base and the same digits. *)
-(* Unsigned.equal_to *)
+(* Literal.Unsigned.equal_to *)
 (* [Unsigned -> Unsigned -> Bool] *)
 Definition equal_to := fun (u1 : Unsigned) (u2 : Unsigned) .
   match u1, u2 with
@@ -42,9 +43,9 @@ Definition equal_to := fun (u1 : Unsigned) (u2 : Unsigned) .
   | _,                       _                       => false
   end.
 
-Module equality. (* Unsigned.equality *)
+Module equality. (* Literal.Unsigned.equality *)
 
-(* Unsigned.equality.reflection *)
+(* Literal.Unsigned.equality.reflection *)
 Theorem reflection
   : forall (u1 : Unsigned) (u2 : Unsigned), equal_to u1 u2 = true <-> u1 = u2.
 Proof.
@@ -69,7 +70,7 @@ Proof.
           (Identity.reflexivity &h1)).
 Qed.
 
-End equality. (* Unsigned.equality *)
+End equality. (* Literal.Unsigned.equality *)
 
 Instance Unsigned_comparable
   : Comparable T :=
@@ -82,6 +83,7 @@ Abbreviation Unsigned := Unsigned.T.
 
 Module Signed. (* Literal.Signed *)
 
+(* Literal.Signed.T *)
 Inductive T : Type :=
   | DEC     : Literal.DEC.Signed -> T
   | HEX : Literal.HEX.Signed -> T.
@@ -89,7 +91,7 @@ Inductive T : Type :=
 Abbreviation Signed := T.
 
 (* The same base and the same signed digits. *)
-(* Signed.equal_to *)
+(* Literal.Signed.equal_to *)
 (* [Signed -> Signed -> Bool] *)
 Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   match s1, s2 with
@@ -98,9 +100,9 @@ Definition equal_to := fun (s1 : Signed) (s2 : Signed) .
   | _,                     _                     => false
   end.
 
-Module equality. (* Signed.equality *)
+Module equality. (* Literal.Signed.equality *)
 
-(* Signed.equality.reflection *)
+(* Literal.Signed.equality.reflection *)
 Theorem reflection
   : forall (s1 : Signed) (s2 : Signed), equal_to s1 s2 = true <-> s1 = s2.
 Proof.
@@ -125,7 +127,7 @@ Proof.
           (Identity.reflexivity &h1)).
 Qed.
 
-End equality. (* Signed.equality *)
+End equality. (* Literal.Signed.equality *)
 
 Instance Signed_comparable
   : Comparable T :=
@@ -138,6 +140,7 @@ Abbreviation Signed := Signed.T.
 
 Module Fractional. (* Literal.Fractional *)
 
+(* Literal.Fractional.T *)
 Inductive T : Type :=
   | DEC     : Literal.DEC.Fractional -> T
   | HEX : Literal.HEX.Fractional -> T.
@@ -145,7 +148,7 @@ Inductive T : Type :=
 Abbreviation Fractional := T.
 
 (* The same base and the same fractional parts. *)
-(* Fractional.equal_to *)
+(* Literal.Fractional.equal_to *)
 (* [Fractional -> Fractional -> Bool] *)
 Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   match f1, f2 with
@@ -154,9 +157,9 @@ Definition equal_to := fun (f1 : Fractional) (f2 : Fractional) .
   | _,                         _                         => false
   end.
 
-Module equality. (* Fractional.equality *)
+Module equality. (* Literal.Fractional.equality *)
 
-(* Fractional.equality.reflection *)
+(* Literal.Fractional.equality.reflection *)
 Theorem reflection
   : forall (f1 : Fractional) (f2 : Fractional), equal_to f1 f2 = true <-> f1 = f2.
 Proof.
@@ -182,7 +185,7 @@ Proof.
           (Identity.reflexivity &h1)).
 Qed.
 
-End equality. (* Fractional.equality *)
+End equality. (* Literal.Fractional.equality *)
 
 Instance Fractional_comparable
   : Comparable T :=
@@ -200,6 +203,7 @@ Module Byte. (* Literal.Byte *)
  * the type has one argument-free constructor per value, [x00] to [xff] in
  * code order. It is written [0x41%literal_byte].
  *)
+(* Literal.Byte.T *)
 Inductive T : Type :=
   | x00 : T
   | x01 : T
@@ -460,12 +464,12 @@ Inductive T : Type :=
 
 Abbreviation Byte := T.
 
-Module convert. (* Byte.convert *)
+Module convert. (* Literal.Byte.convert *)
 
-Module into. (* Byte.convert.into *)
+Module into. (* Literal.Byte.convert.into *)
 
 (* The two hexadecimal digits of [b], the most significant first. *)
-(* Byte.convert.into.hex *)
+(* Literal.Byte.convert.into.hex *)
 (* [Byte -> Literal.HEX.Unsigned] *)
 Definition hex := fun (b : Byte) .
   match b with
@@ -728,16 +732,16 @@ Definition hex := fun (b : Byte) .
   end.
 
 (* [b] as the literal it is written as. *)
-(* Byte.convert.into.numeral *)
+(* Literal.Byte.convert.into.numeral *)
 (* [Byte -> Literal.Unsigned] *)
 Definition numeral := fun (b : Byte) . Literal.Unsigned.HEX (hex b).
 
-End into. (* Byte.convert.into *)
+End into. (* Literal.Byte.convert.into *)
 
-Module from. (* Byte.convert.from *)
+Module from. (* Literal.Byte.convert.from *)
 
 (* [d] without the zeros at its front. *)
-(* Byte.convert.from.significant *)
+(* Literal.Byte.convert.from.significant *)
 (* [Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
 Fixpoint significant (d : Literal.HEX.Unsigned) : Literal.HEX.Unsigned :=
   match d with
@@ -748,7 +752,7 @@ Fixpoint significant (d : Literal.HEX.Unsigned) : Literal.HEX.Unsigned :=
 (* The byte the hexadecimal digits [d] spell, or [None] past two
  * significant digits.
  *)
-(* Byte.convert.from.hex *)
+(* Literal.Byte.convert.from.hex *)
 (* [Literal.HEX.Unsigned -> Option Byte] *)
 Definition hex := fun (d : Literal.HEX.Unsigned) .
   match significant d with
@@ -1074,7 +1078,7 @@ Definition hex := fun (d : Literal.HEX.Unsigned) .
 (* A literal in hexadecimal, read as the byte it spells; a decimal one is
  * refused, since a byte is bits and not a number.
  *)
-(* Byte.convert.from.numeral *)
+(* Literal.Byte.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -1082,21 +1086,21 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX d => hex d
   end.
 
-End from. (* Byte.convert.from *)
+End from. (* Literal.Byte.convert.from *)
 
-End convert. (* Byte.convert *)
+End convert. (* Literal.Byte.convert *)
 
 (* The same byte. *)
-(* Byte.equal_to *)
+(* Literal.Byte.equal_to *)
 (* [Byte -> Byte -> Bool] *)
 Definition equal_to := fun (b1 : Byte) (b2 : Byte) .
   Literal.HEX.Unsigned.equal_to (convert.into.hex b1) (convert.into.hex b2).
 
-Module conversion. (* Byte.conversion *)
+Module conversion. (* Literal.Byte.conversion *)
 
-Module hex. (* Byte.conversion.hex *)
+Module hex. (* Literal.Byte.conversion.hex *)
 
-(* Byte.conversion.hex.section *)
+(* Literal.Byte.conversion.hex.section *)
 Theorem section : forall (b : Byte), convert.from.hex (convert.into.hex b) = Some b.
 Proof.
   intros b.
@@ -1121,13 +1125,13 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-End hex. (* Byte.conversion.hex *)
+End hex. (* Literal.Byte.conversion.hex *)
 
-End conversion. (* Byte.conversion *)
+End conversion. (* Literal.Byte.conversion *)
 
-Module equality. (* Byte.equality *)
+Module equality. (* Literal.Byte.equality *)
 
-(* Byte.equality.reflection *)
+(* Literal.Byte.equality.reflection *)
 Theorem reflection
   : forall (b1 : Byte) (b2 : Byte), equal_to b1 b2 = true <-> b1 = b2.
 Proof.
@@ -1148,7 +1152,7 @@ Proof.
         (Identity.reflexivity (convert.into.hex &b1))).
 Qed.
 
-End equality. (* Byte.equality *)
+End equality. (* Literal.Byte.equality *)
 
 Instance Literal_Byte_comparable
   : Comparable T :=

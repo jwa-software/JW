@@ -15,6 +15,7 @@ Module Coproduct. (* Coproduct *)
 (* A coproduct holds one [A] or one [B], tagged by which. Both are
  * parameters: the type behind each tag is fixed for the whole coproduct.
  *)
+(* Coproduct.T *)
 Inductive T (A : Type) (B : Type) : Type :=
   | introduction_left  : A -> T A B
   | introduction_right : B -> T A B.
@@ -33,7 +34,7 @@ Abbreviation L     := Coproduct.introduction_left  (only parsing).
 Abbreviation R     := Coproduct.introduction_right (only parsing).
 
 (* The eliminator that [match ... per] takes, written out. *)
-(* induction *)
+(* Coproduct.induction *)
 Definition induction
   : forall (A : Type) (B : Type) (P : Coproduct A B -> Prop),
       (forall (a : A), P (Coproduct.introduction_left a)) ->
@@ -48,7 +49,7 @@ Definition induction
       | Coproduct.introduction_right b => right b
       end.
 
-(* copair *)
+(* Coproduct.copair *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> (B -> C) -> Coproduct A B -> C] *)
 Definition copair := fun {A : Type} {B : Type} {C : Type}
                       (f : A -> C) (g : B -> C) (cp : Coproduct A B) .
@@ -57,7 +58,7 @@ Definition copair := fun {A : Type} {B : Type} {C : Type}
   | Coproduct.right b => g b
   end.
 
-(* swap *)
+(* Coproduct.swap *)
 (* [forall {A : Type} {B : Type}, Coproduct A B -> Coproduct B A] *)
 Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
   match cp return Coproduct B A with
@@ -65,9 +66,9 @@ Definition swap := fun {A : Type} {B : Type} (cp : Coproduct A B) .
   | Coproduct.right b => Coproduct.left  b
   end.
 
-Module map. (* map *)
+Module map. (* Coproduct.map *)
 
-(* map.left *)
+(* Coproduct.map.left *)
 (* [forall {A : Type} {B : Type} {C : Type}, (A -> C) -> Coproduct A B -> Coproduct C B] *)
 Definition left := fun {A : Type} {B : Type} {C : Type}
                     (f : A -> C) (cp : Coproduct A B) .
@@ -76,7 +77,7 @@ Definition left := fun {A : Type} {B : Type} {C : Type}
   | Coproduct.right b => Coproduct.right b
   end.
 
-(* map.right *)
+(* Coproduct.map.right *)
 (* [forall {A : Type} {B : Type} {C : Type}, (B -> C) -> Coproduct A B -> Coproduct A C] *)
 Definition right := fun {A : Type} {B : Type} {C : Type}
                       (f : B -> C) (cp : Coproduct A B) .
@@ -85,7 +86,7 @@ Definition right := fun {A : Type} {B : Type} {C : Type}
   | Coproduct.right b => Coproduct.right (f b)
   end.
 
-(* map.both *)
+(* Coproduct.map.both *)
 (* [forall {A : Type} {B : Type} {C : Type} {D : Type},
  *    (A -> C) -> (B -> D) -> Coproduct A B -> Coproduct C D]
  *)
@@ -96,12 +97,12 @@ Definition both := fun {A : Type} {B : Type} {C : Type} {D : Type}
   | Coproduct.right b => Coproduct.right (g b)
   end.
 
-End map. (* map *)
+End map. (* Coproduct.map *)
 
 (* Both are on one side, and the two values pass that side's tester, the first
  * of [tester] on the left and the second on the right.
  *)
-(* equal_to *)
+(* Coproduct.equal_to *)
 (* [forall {A : Type} {B : Type},
  *    (A -> A -> Bool) * (B -> B -> Bool) -> Coproduct A B -> Coproduct A B -> Bool]
  *)
@@ -119,6 +120,7 @@ Definition equal_to := fun {A : Type} {B : Type}
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
  *)
+(* Coproduct.distinctness *)
 Theorem distinctness
   : forall {A : Type} {B : Type} (a : A) (b : B),
       ~ (Coproduct.left a = Coproduct.right b).
@@ -129,9 +131,9 @@ Proof.
   ex e quodlibet.
 Qed.
 
-Module left. (* left *)
+Module left. (* Coproduct.left *)
 
-(* left.injectivity *)
+(* Coproduct.left.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {a1 : A} {a2 : A},
       (@Coproduct.left A B a1 = @Coproduct.left A B a2) -> (a1 = a2).
@@ -144,11 +146,11 @@ Proof.
   ipso e'.
 Qed.
 
-End left. (* left *)
+End left. (* Coproduct.left *)
 
-Module right. (* right *)
+Module right. (* Coproduct.right *)
 
-(* right.injectivity *)
+(* Coproduct.right.injectivity *)
 Theorem injectivity
   : forall {A : Type} {B : Type} {b1 : B} {b2 : B},
       @Coproduct.right A B b1 = @Coproduct.right A B b2 -> b1 = b2.
@@ -161,11 +163,11 @@ Proof.
   ipso e'.
 Qed.
 
-End right. (* right *)
+End right. (* Coproduct.right *)
 
-Module swapping. (* swapping *)
+Module swapping. (* Coproduct.swapping *)
 
-(* swapping.involution *)
+(* Coproduct.swapping.involution *)
 Theorem involution
   : forall {A : Type} {B : Type} (cp : Coproduct A B), swap (swap cp) = cp.
 Proof.
@@ -173,13 +175,13 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-End swapping. (* swapping *)
+End swapping. (* Coproduct.swapping *)
 
-Module mapping. (* mapping *)
+Module mapping. (* Coproduct.mapping *)
 
-Module left. (* mapping.left *)
+Module left. (* Coproduct.mapping.left *)
 
-(* mapping.left.identity *)
+(* Coproduct.mapping.left.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B), map.left (fun (a : A) . a) cp = cp.
 Proof.
@@ -187,7 +189,7 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-(* mapping.left.composition *)
+(* Coproduct.mapping.left.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : C -> D) (cp : Coproduct A B),
@@ -197,11 +199,11 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-End left. (* mapping.left *)
+End left. (* Coproduct.mapping.left *)
 
-Module right. (* mapping.right *)
+Module right. (* Coproduct.mapping.right *)
 
-(* mapping.right.identity *)
+(* Coproduct.mapping.right.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B), map.right (fun (b : B) . b) cp = cp.
 Proof.
@@ -209,7 +211,7 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-(* mapping.right.composition *)
+(* Coproduct.mapping.right.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : B -> C) (g : C -> D) (cp : Coproduct A B),
@@ -219,9 +221,9 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-End right. (* mapping.right *)
+End right. (* Coproduct.mapping.right *)
 
-(* mapping.commutativity *)
+(* Coproduct.mapping.commutativity *)
 Theorem commutativity
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (cp : Coproduct A B),
@@ -231,9 +233,9 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-Module both. (* mapping.both *)
+Module both. (* Coproduct.mapping.both *)
 
-(* mapping.both.identity *)
+(* Coproduct.mapping.both.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B),
       map.both (fun (a : A) . a) (fun (b : B) . b) cp = cp.
@@ -242,7 +244,7 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-(* mapping.both.composition *)
+(* Coproduct.mapping.both.composition *)
 Theorem composition
   : forall {A : Type} {B : Type} {C : Type} {D : Type} {E : Type} {F : Type}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (cp : Coproduct A B),
@@ -253,7 +255,7 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-(* mapping.both.decomposition *)
+(* Coproduct.mapping.both.decomposition *)
 Theorem decomposition
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> D) (cp : Coproduct A B),
@@ -263,13 +265,13 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-End both. (* mapping.both *)
+End both. (* Coproduct.mapping.both *)
 
-End mapping. (* mapping *)
+End mapping. (* Coproduct.mapping *)
 
-Module copairing. (* copairing *)
+Module copairing. (* Coproduct.copairing *)
 
-(* copairing.identity *)
+(* Coproduct.copairing.identity *)
 Theorem identity
   : forall {A : Type} {B : Type} (cp : Coproduct A B),
       copair Coproduct.left Coproduct.right cp = cp.
@@ -278,7 +280,7 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-(* copairing.naturality *)
+(* Coproduct.copairing.naturality *)
 Theorem naturality
   : forall {A : Type} {B : Type} {C : Type} {D : Type}
       (f : A -> C) (g : B -> C) (h : C -> D) (cp : Coproduct A B),
@@ -288,11 +290,11 @@ Proof.
   match cp with | a | b end; simpl in |- *; quod idem est.
 Qed.
 
-End copairing. (* copairing *)
+End copairing. (* Coproduct.copairing *)
 
-Module equality. (* equality *)
+Module equality. (* Coproduct.equality *)
 
-(* equality.reflection *)
+(* Coproduct.equality.reflection *)
 Theorem reflection
   : forall {A : Type} {B : Type} {CA : Comparable A} {CB : Comparable B}
       (c1 : Coproduct A B) (c2 : Coproduct A B),
@@ -320,7 +322,7 @@ Proof.
       ipso (modus aequans &r, (right.injectivity &e)).
 Qed.
 
-End equality. (* equality *)
+End equality. (* Coproduct.equality *)
 
 (* A coproduct tells its values apart when both sides do. *)
 Instance Coproduct_comparable

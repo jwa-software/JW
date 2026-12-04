@@ -16,6 +16,7 @@ Module Iterator. (* Iterator *)
 (* A state of [S] yields elements of [A] one at a time: [next s] is the next element and the state
  * after it, or [None] when nothing is left.
  *)
+(* Iterator.T *)
 Class T (S : Type) (A : Type) : Type :=
   { next
     : S -> Option (A * S)
@@ -25,12 +26,12 @@ Class T (S : Type) (A : Type) : Type :=
 
 Abbreviation Iterator := T.
 
-Module fold. (* fold *)
+Module fold. (* Iterator.fold *)
 
 (* One step of a recursion along [next]: [base] where [next s] is [None], and [combine a r] where
  * [next s] is [Some (a, s')] and [r] is the answer at [s'].
  *)
-(* fold.step *)
+(* Iterator.fold.step *)
 (* [forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
  *    P -> (A -> P -> P) ->
  *    Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s'))
@@ -49,13 +50,13 @@ Definition step
           fun (e : next s = Some (a, s')) . combine a (recurse s' (Exists.introduction a e))
       end (Identity.reflexivity (next s)).
 
-Module with'. (* fold.with' *)
+Module with'. (* Iterator.fold.with' *)
 
 (* At most [bound] calls of [next], by recursion on the bits of [bound]: [Unity] makes one call,
  * [b :: 0] runs [b] twice, and [b :: 1] makes one call and then runs [b] twice. The answer is
  * [(z', None)] once [next] answers [None], and [(z', Some s')] when the calls run out at [s'].
  *)
-(* fold.with'.fuel *)
+(* Iterator.fold.with'.fuel *)
 (* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type},
  *    Nat.Fast -> (B -> A -> B) -> B -> S -> B * Option S]
  *)
@@ -83,19 +84,19 @@ Fixpoint fuel {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       end
   end.
 
-End with'. (* fold.with' *)
+End with'. (* Iterator.fold.with' *)
 
-End fold. (* fold *)
+End fold. (* Iterator.fold *)
 
 (* From the left, the accumulator first: the elements [a1], [a2] give [f (f z a1) a2]. *)
-(* fold *)
+(* Iterator.fold *)
 (* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}, (B -> A -> B) -> B -> S -> B] *)
 Definition fold :=
   fun {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S) .
     WF.recursion (W := wf)
       (fold.step (fun (b : B) . b) (fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
 
-(* unfolding *)
+(* Iterator.unfolding *)
 Theorem unfolding
   : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type}
       (base : P) (combine : A -> P -> P) (s : S),
@@ -143,9 +144,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module folding. (* folding *)
+Module folding. (* Iterator.folding *)
 
-(* folding.exhaustion *)
+(* Iterator.folding.exhaustion *)
 Theorem exhaustion
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S),
       next s = None -> fold f z s = z.
@@ -160,7 +161,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* folding.recurrence *)
+(* Iterator.folding.recurrence *)
 Theorem recurrence
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
@@ -176,9 +177,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module fuel. (* folding.fuel *)
+Module fuel. (* Iterator.folding.fuel *)
 
-(* folding.fuel.resumption *)
+(* Iterator.folding.fuel.resumption *)
 Theorem resumption
   : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
@@ -218,9 +219,9 @@ Proof.
         ipso (&IH &z' &s').
 Qed.
 
-End fuel. (* folding.fuel *)
+End fuel. (* Iterator.folding.fuel *)
 
-End folding. (* folding *)
+End folding. (* Iterator.folding *)
 
 End Iterator. (* Iterator *)
 

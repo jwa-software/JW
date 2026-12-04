@@ -34,6 +34,7 @@ Module Sorted. (* Menge.Sorted *)
 (* The proof is a [Bool] check under [Assert], whose proofs are all equal,
  * so two sets with the same tree are the same set.
  *)
+(* Menge.Sorted.T *)
 Inductive T {A : Type} (compare : A -> A -> Comparison) : Type :=
   | introduction : forall (t : Tree.Avl A), Assert (Tree.Avl.test.valid compare t) -> T compare.
 
