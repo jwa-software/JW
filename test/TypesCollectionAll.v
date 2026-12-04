@@ -3251,6 +3251,16 @@ Definition types_collection_all_delivers_map_sorted_annotated_sum_congruence
       Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1 = Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2
   := Map.Sorted.Annotated.sum.congruence.
 
+Definition types_collection_all_delivers_map_sorted_annotated_accumulation_congruence
+  : forall (h : Nat0 -> Nat0) (g : Nat0 -> Bool -> Nat0) (m1 : Map.Sorted Nat0.compare Bool)
+      (m2 : Map.Sorted Nat0.compare Bool) (init : Map.Sorted Nat0.compare Nat0),
+      (forall (k : Nat0), g k false = Nat0.Zero) ->
+      Map.Sorted.Annotated.Coincident false m1 m2 ->
+      Map.Sorted.Annotated.Coincident Nat0.Zero
+        (Map.Sorted.Annotated.accumulate Nat0.add Nat0.Zero h g m1 init)
+        (Map.Sorted.Annotated.accumulate Nat0.add Nat0.Zero h g m2 init)
+  := Map.Sorted.Annotated.accumulation.congruence false.
+
 Definition types_collection_all_delivers_map_sorted_annotated_sum_additivity
   : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
       Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.add Nat0.add Nat0.Zero m1 m2)
