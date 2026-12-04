@@ -10689,10 +10689,10 @@ Proof.
     mutatis mutandis in &h, &k |- *.
     let proof right
       := Nat0.addition.order.strict.monotonicity
-           (convert.into.nat0 &a) (convert.into.nat0 &b) (convert.into.nat0 &d) &k.
+          (convert.into.nat0 &a) (convert.into.nat0 &b) (convert.into.nat0 &d) &k.
     let proof left
       := Nat0.addition.order.monotonicity
-           (convert.into.nat0 &d) (convert.into.nat0 &a) (convert.into.nat0 &c) &h.
+          (convert.into.nat0 &d) (convert.into.nat0 &a) (convert.into.nat0 &c) &h.
     leibniz
       (Nat0.addition.commutativity (convert.into.nat0 &d) (convert.into.nat0 &a)),
       (Nat0.addition.commutativity (convert.into.nat0 &d) (convert.into.nat0 &c))
@@ -10766,7 +10766,7 @@ Proof.
           }
           let proof wider
             := &addition_order_strict_monotonicity
-                 (&q * &q) _ (&q * &q) _ (Closure.Reflexive.reflexivity _) &gap.
+                (&q * &q) _ (&q * &q) _ (Closure.Reflexive.reflexivity _) &gap.
           ipso
             (Closure.Reflexive.right.absorption
               (Closure.Reflexive.left.absorption &wide &wider) &product).
