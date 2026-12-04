@@ -3572,3 +3572,70 @@ Definition types_collection_all_delivers_range_inclusive_iteration_specification
       (compare : A -> A -> Comparison) (r : Range.Inclusive step steps compare),
       List.convert.from.iterator (Iterable.seed r) = Range.Inclusive.convert.into.list r
   := @Range.Inclusive.iteration.specification.
+
+Definition types_collection_all_computes_list_test_member
+  : List.test.member 3%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = true
+    /\ List.test.member 4%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_list_membership_reflection
+  : forall (a : Nat0) (l : List Nat0), Assert (List.test.member a l) <-> Container.Contains a l
+  := List.membership.reflection.
+
+Definition types_collection_all_computes_list_plus_test_member
+  : List.Plus.test.member 3%n0 (List.Plus.Cons 1%n0 (List.Plus.One 3%n0)) = true
+    /\ List.Plus.test.member 2%n0 (List.Plus.Cons 1%n0 (List.Plus.One 3%n0)) = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_list_plus_membership_reflection
+  : forall (a : Nat0) (x : List.Plus Nat0),
+      Assert (List.Plus.test.member a x) <-> Container.Contains a x
+  := List.Plus.membership.reflection.
+
+Definition types_collection_all_computes_list_fixed_test_member
+  : List.Fixed.test.member Nat0.Zero types_collection_all_delivers_list_fixed = true
+    /\ List.Fixed.test.member 1%n0 types_collection_all_delivers_list_fixed = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_list_fixed_membership_reflection
+  : forall (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0),
+      Assert (List.Fixed.test.member a x) <-> List.Fixed.Contains a x
+  := fun (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0) . List.Fixed.membership.reflection a x.
+
+Definition types_collection_all_computes_tree_binary_test_member
+  : Tree.Binary.test.member 8%n0
+      (Tree.Binary.Node
+        (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
+        5%n0
+        (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
+    = true
+    /\ Tree.Binary.test.member 3%n0
+        (Tree.Binary.Node
+          (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
+          5%n0
+          (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_tree_binary_membership_reflection
+  : forall (a : Nat0) (t : Tree.Binary Nat0),
+      Assert (Tree.Binary.test.member a t) <-> Tree.Binary.Contains a t
+  := Tree.Binary.membership.reflection.
+
+Definition types_collection_all_computes_tree_heap_test_member
+  : Tree.Heap.test.member 2%n0
+      (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
+        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0
+          (Tree.Heap.Min.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
+    = true
+    /\ Tree.Heap.test.member 4%n0
+        (Tree.Heap.Min.push Nat0.less_than_or_equal_to 2%n0
+          (Tree.Heap.Min.push Nat0.less_than_or_equal_to 1%n0
+            (Tree.Heap.Min.push Nat0.less_than_or_equal_to 3%n0 Tree.Heap.Leaf)))
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_tree_heap_membership_reflection
+  : forall (a : Nat0) (h : Tree.Heap Nat0),
+      Assert (Tree.Heap.test.member a h) <-> Tree.Heap.Contains a h
+  := Tree.Heap.membership.reflection.

@@ -5,10 +5,12 @@
 From JW Require Import Core.All.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Collection.Tree.
+From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Comparable.
 From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Iterable.
 From JW Require Import Types.Typeclass.Sized.
@@ -112,6 +114,16 @@ End convert. (* Queue.convert *)
 (* [forall {A : Type}, A -> Queue A -> Prop] *)
 Definition Contains := fun {A : Type} (a : A) (q : Queue A) .
   List.Contains a (convert.into.list q).
+
+Module test. (* Queue.test *)
+
+(* Whether [a] is an element of [q], read on the list of its elements. *)
+(* Queue.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> Queue A -> Bool] *)
+Definition member := fun {A : Type} {C : Comparable A} (a : A) (q : Queue A) .
+  List.test.member a (convert.into.list q).
+
+End test. (* Queue.test *)
 
 Module empty. (* Queue.empty *)
 
@@ -225,6 +237,20 @@ Proof.
 Qed.
 
 End retrieval. (* Queue.retrieval *)
+
+Module membership. (* Queue.membership *)
+
+(* Queue.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (q : Queue A),
+      Assert (test.member a q) <-> Contains a q.
+Proof.
+  intros A C a q.
+  simpl test.member, Contains in |- *.
+  ipso (List.membership.reflection &a (convert.into.list &q)).
+Qed.
+
+End membership. (* Queue.membership *)
 
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
 Instance Queue_iterable
@@ -387,6 +413,16 @@ End convert. (* Queue.DE.convert *)
 (* [forall {A : Type}, A -> DE A -> Prop] *)
 Definition Contains := fun {A : Type} (a : A) (d : DE A) .
   List.Contains a (convert.into.list d).
+
+Module test. (* Queue.DE.test *)
+
+(* Whether [a] is an element of [d], read on the list of its elements. *)
+(* Queue.DE.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> DE A -> Bool] *)
+Definition member := fun {A : Type} {C : Comparable A} (a : A) (d : DE A) .
+  List.test.member a (convert.into.list d).
+
+End test. (* Queue.DE.test *)
 
 Module empty. (* Queue.DE.empty *)
 
@@ -709,6 +745,20 @@ End rear. (* Queue.DE.retrieval.rear *)
 
 End retrieval. (* Queue.DE.retrieval *)
 
+Module membership. (* Queue.DE.membership *)
+
+(* Queue.DE.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (d : DE A),
+      Assert (test.member a d) <-> Contains a d.
+Proof.
+  intros A C a d.
+  simpl test.member, Contains in |- *.
+  ipso (List.membership.reflection &a (convert.into.list &d)).
+Qed.
+
+End membership. (* Queue.DE.membership *)
+
 (* A deque walks as the list of its elements from the front end to the rear end. *)
 Instance Queue_DE_iterable
   : forall {A : Type}, Iterable (DE A) A :=
@@ -763,11 +813,17 @@ Abbreviation All := Tree.Heap.All.
 
 Abbreviation Ranked := Tree.Heap.Ranked.
 
+Abbreviation Contains := Tree.Heap.Contains.
+
 Module convert := Tree.Heap.convert. (* Queue.Priority.convert *)
+
+Module test := Tree.Heap.test. (* Queue.Priority.test *)
 
 Module quantification := Tree.Heap.quantification. (* Queue.Priority.quantification *)
 
 Module conversion := Tree.Heap.conversion. (* Queue.Priority.conversion *)
+
+Module membership := Tree.Heap.membership. (* Queue.Priority.membership *)
 
 Module construction := Tree.Heap.construction. (* Queue.Priority.construction *)
 

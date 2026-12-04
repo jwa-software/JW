@@ -11,6 +11,7 @@ From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
+From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
 From JW Require Import Types.Number.Nat0.
@@ -823,6 +824,15 @@ Definition length := fun (s : String) . List.length (convert.into.list s).
 (* [Ascii -> String -> Prop] *)
 Definition Contains := fun (c : Ascii) (s : String) . List.Contains c (convert.into.list s).
 
+Module test. (* Ascii.String.test *)
+
+(* Whether [c] is a character of [s]. *)
+(* Ascii.String.test.member *)
+(* [Ascii -> String -> Bool] *)
+Definition member := fun (c : Ascii) (s : String) . List.test.member c (convert.into.list s).
+
+End test. (* Ascii.String.test *)
+
 Module case. (* Ascii.String.case *)
 
 Module en. (* Ascii.String.case.en *)
@@ -1043,6 +1053,18 @@ End bytes. (* Ascii.String.conversion.literal.bytes *)
 End literal. (* Ascii.String.conversion.literal *)
 
 End conversion. (* Ascii.String.conversion *)
+
+Module membership. (* Ascii.String.membership *)
+
+(* Ascii.String.membership.reflection *)
+Theorem reflection : forall (c : Ascii) (s : String), Assert (test.member c s) <-> Contains c s.
+Proof.
+  intros c s.
+  simpl test.member, Contains in |- *.
+  ipso (List.membership.reflection &c (convert.into.list &s)).
+Qed.
+
+End membership. (* Ascii.String.membership *)
 
 Module concatenation. (* Ascii.String.concatenation *)
 

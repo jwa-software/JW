@@ -1639,6 +1639,15 @@ Definition length := fun (s : String) . List.length (convert.into.list s).
 (* [Utf8 -> String -> Prop] *)
 Definition Contains := fun (c : Utf8) (s : String) . List.Contains c (convert.into.list s).
 
+Module test. (* Utf8.String.test *)
+
+(* Whether [c] is a character of [s]. *)
+(* Utf8.String.test.member *)
+(* [Utf8 -> String -> Bool] *)
+Definition member := fun (c : Utf8) (s : String) . List.test.member c (convert.into.list s).
+
+End test. (* Utf8.String.test *)
+
 Module case. (* Utf8.String.case *)
 
 Module en. (* Utf8.String.case.en *)
@@ -2058,6 +2067,18 @@ End string. (* Utf8.String.conversion.ascii.string *)
 End ascii. (* Utf8.String.conversion.ascii *)
 
 End conversion. (* Utf8.String.conversion *)
+
+Module membership. (* Utf8.String.membership *)
+
+(* Utf8.String.membership.reflection *)
+Theorem reflection : forall (c : Utf8) (s : String), Assert (test.member c s) <-> Contains c s.
+Proof.
+  intros c s.
+  simpl test.member, Contains in |- *.
+  ipso (List.membership.reflection &c (convert.into.list &s)).
+Qed.
+
+End membership. (* Utf8.String.membership *)
 
 Module concatenation. (* Utf8.String.concatenation *)
 
