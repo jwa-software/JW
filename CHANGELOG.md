@@ -5,7 +5,15 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.14.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.15.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.15.0 -- 2026-12-04
+
+- refactor!: state the Bin.Signed laws once on Integer through mutatis mutandis, and give Bin.Signed the key %b (#204)
+- feat(collection): add Iterator and Iterable, intervals and ranges, and walk every listable collection through its list (#205)
+- feat(rational): add Rational.Fast, a fraction in lowest terms on the binary numbers, with its arithmetic, laws through mutatis mutandis, and decimal literals (#206)
+- refactor!: name the comparison of every collection compare, as the parameter of Ordered is (#207)
+- docs: write every path comment as the full path from the outermost module of its file (#208)
 
 ## 0.14.0 -- 2026-12-03
 
