@@ -2,6 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Algebra.Commutative.
+From JW Require Import Algebra.Idempotent.
+From JW Require Import Algebra.Monoid.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Typeclass.Comparable.
@@ -93,6 +97,21 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) (o1 : Option A) 
   | None,   None   => true
   | Some a, Some b => tester a b
   | _,      _      => false
+  end.
+
+(* [op] with [None] adjoined as its identity: two values combine by [op], and
+ * [None] leaves the other side as it is.
+ *)
+(* Option.adjoin *)
+(* [forall {A : Type}, (A -> A -> A) -> Option A -> Option A -> Option A] *)
+Definition adjoin := fun {A : Type} (op : A -> A -> A) (o1 : Option A) (o2 : Option A) .
+  match o1 with
+  | None   => o2
+  | Some a =>
+      match o2 with
+      | None   => o1
+      | Some b => Some (op a b)
+      end
   end.
 
 Module some. (* Option.some *)
@@ -300,6 +319,83 @@ Qed.
 
 End equality. (* Option.equality *)
 
+Module adjoining. (* Option.adjoining *)
+
+Module left. (* Option.adjoining.left *)
+
+(* Option.adjoining.left.identity *)
+Theorem identity
+  : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op None o = o.
+Proof.
+  intros A op o.
+  ipso (Identity.reflexivity _).
+Qed.
+
+End left. (* Option.adjoining.left *)
+
+Module right. (* Option.adjoining.right *)
+
+(* Option.adjoining.right.identity *)
+Theorem identity
+  : forall {A : Type} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
+Proof.
+  intros A op o.
+  match &o with | | a end.
+  - ipso (Identity.reflexivity _).
+  - ipso (Identity.reflexivity _).
+Qed.
+
+End right. (* Option.adjoining.right *)
+
+(* Option.adjoining.associativity *)
+Theorem associativity
+  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}
+      (o1 : Option A) (o2 : Option A) (o3 : Option A),
+      adjoin op (adjoin op o1 o2) o3 = adjoin op o1 (adjoin op o2 o3).
+Proof.
+  intros A op S o1 o2 o3.
+  match &o1 with | | a end.
+  - ipso (Identity.reflexivity _).
+  - match &o2 with | | b end.
+    + ipso (Identity.reflexivity _).
+    + match &o3 with | | c end.
+      * ipso (Identity.reflexivity _).
+      * simpl adjoin in |- *.
+        leibniz (Semi.Group.associativity &a &b &c) in |- *.
+        quod idem est.
+Qed.
+
+(* Option.adjoining.commutativity *)
+Theorem commutativity
+  : forall {A : Type} {op : A -> A -> A} {C : Commutative op} (o1 : Option A) (o2 : Option A),
+      adjoin op o1 o2 = adjoin op o2 o1.
+Proof.
+  intros A op C o1 o2.
+  match &o1 with | | a end.
+  - match &o2 with | | b end.
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+  - match &o2 with | | b end.
+    + ipso (Identity.reflexivity _).
+    + simpl adjoin in |- *.
+      leibniz (Commutative.commutativity &a &b) in |- *.
+      quod idem est.
+Qed.
+
+(* Option.adjoining.idempotence *)
+Theorem idempotence
+  : forall {A : Type} {op : A -> A -> A} {D : Idempotent op} (o : Option A), adjoin op o o = o.
+Proof.
+  intros A op D o.
+  match &o with | | a end.
+  - ipso (Identity.reflexivity _).
+  - simpl adjoin in |- *.
+    leibniz (Idempotent.idempotence &a) in |- *.
+    quod idem est.
+Qed.
+
+End adjoining. (* Option.adjoining *)
+
 (* An option tells its values apart when the values it holds do. *)
 Instance Option_comparable
   : forall {A : Type} {C : Comparable A}, Comparable (Option A) :=
@@ -339,3 +435,31 @@ Instance Option_monad
        fun (A : Type) (B : Type) (a : A) (f : A -> Option B) (o : Option A) .
          conjoin (Option.binding.left.identity a f), (Option.binding.right.identity o)
    ; Monad.associativity := @Option.binding.associativity |}.
+
+(* An associative operation with [None] adjoined is a monoid. *)
+Instance Option_adjoin_monoid
+  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op}, Monoid (Option.adjoin op) None :=
+  fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) .
+    ({| Monoid.semigroup :=
+          {| Semi.Group.associativity := @Option.adjoining.associativity A op S |}
+      ; Monoid.identity :=
+          fun (o : Option A) .
+            conjoin (Option.adjoining.left.identity op o),
+              (Option.adjoining.right.identity op o) |}).
+
+Instance Option_adjoin_commutative
+  : forall {A : Type} {op : A -> A -> A} {C : Commutative op}, Commutative (Option.adjoin op) :=
+  fun (A : Type) (op : A -> A -> A) (C : Commutative op) .
+    ({| Commutative.commutativity := @Option.adjoining.commutativity A op C |}).
+
+Instance Option_adjoin_abelian_monoid
+  : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op},
+      Monoid.Abelian (Option.adjoin op) None :=
+  fun (A : Type) (op : A -> A -> A) (S : Semi.Group op) (C : Commutative op) .
+    ({| Monoid.Abelian.monoid := Option_adjoin_monoid
+      ; Monoid.Abelian.commutative := Option_adjoin_commutative |}).
+
+Instance Option_adjoin_idempotent
+  : forall {A : Type} {op : A -> A -> A} {D : Idempotent op}, Idempotent (Option.adjoin op) :=
+  fun (A : Type) (op : A -> A -> A) (D : Idempotent op) .
+    ({| Idempotent.idempotence := @Option.adjoining.idempotence A op D |}).

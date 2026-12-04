@@ -770,6 +770,50 @@ Definition types_all_delivers_ordered_max_idempotent
       (c : Ordered compare lt) .
       Idempotent.idempotence.
 
+Definition types_all_delivers_ordered_min_semigroup_commutative
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt),
+      Semi.Group (Ordered.min compare) /\ Commutative (Ordered.min compare)
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt) .
+      conjoin _, _.
+
+Definition types_all_delivers_ordered_max_semigroup_commutative
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt),
+      Semi.Group (Ordered.max compare) /\ Commutative (Ordered.max compare)
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt) .
+      conjoin _, _.
+
+Definition types_all_delivers_option_adjoin_ordered_min
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt),
+      Monoid.Abelian (Option.adjoin (Ordered.min compare)) None
+      /\ Idempotent (Option.adjoin (Ordered.min compare))
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt) .
+      conjoin _, _.
+
+Definition types_all_delivers_option_adjoin_ordered_max
+  : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt),
+      Monoid.Abelian (Option.adjoin (Ordered.max compare)) None
+      /\ Idempotent (Option.adjoin (Ordered.max compare))
+  := fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop)
+      (c : Ordered compare lt) .
+      conjoin _, _.
+
+Definition types_all_delivers_option_adjoin_rational_add
+  : Monoid.Abelian (Option.adjoin Rational.add) None
+  := _.
+
+Definition types_all_computes_option_adjoin
+  : Option.adjoin (Ordered.min Nat0.compare) (Some 3%n0) (Some 5%n0) = Some 3%n0
+    /\ Option.adjoin (Ordered.max Nat0.compare) None (Some 5%n0) = Some 5%n0
+    /\ Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0) = Some 5%n0
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
 Definition types_all_delivers_ordered_min_max_lattice
   : forall (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop),
       Ordered compare lt
