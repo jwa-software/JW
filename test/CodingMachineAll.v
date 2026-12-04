@@ -28,6 +28,10 @@ Definition coding_machine_all_delivers_bit_distinctness
   : ~ (0%bit = 1%bit) /\ ~ (1%bit = 0%bit)
   := Bit.distinctness.
 
+Definition coding_machine_all_delivers_bit_equality_refutation
+  : forall (b1 : Bit) (b2 : Bit), Bit.equal_to b1 b2 = false <-> b2 = (~. b1)%bit
+  := Bit.equality.refutation.
+
 Definition coding_machine_all_delivers_bit_conversion_retraction
   : forall (b : Bool), Bit.convert.into.bool (Bit.convert.from.bool b) = b
   := Bit.conversion.retraction.
@@ -2211,3 +2215,374 @@ Definition coding_machine_all_delivers_i64_addition_inversion_subtraction
 Definition coding_machine_all_delivers_i64_subtraction_right_identity
   : forall (x : I64), (x - I64.Zero = x)%i64
   := I64.subtraction.right.identity.
+
+Definition coding_machine_all_delivers_f32
+  : F32
+  := F32.zero.positive.
+
+Definition coding_machine_all_computes_f32_classify_negative_zero
+  : F32.classify (F32.convert.from.bits 0x80000000%u32) = IEEE754.Classification.NegativeZero
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_positive_subnormal
+  : F32.classify (F32.convert.from.bits 0x00000001%u32) = IEEE754.Classification.PositiveSubnormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_positive_normal
+  : F32.classify (F32.convert.from.bits 0x3F800000%u32) = IEEE754.Classification.PositiveNormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_positive_infinity
+  : F32.classify (F32.convert.from.bits 0x7F800000%u32) = IEEE754.Classification.PositiveInfinity
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_quiet_nan
+  : F32.classify (F32.convert.from.bits 0x7FC00000%u32) = IEEE754.Classification.QuietNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_classify_signaling_nan
+  : F32.classify (F32.convert.from.bits 0x7F800001%u32) = IEEE754.Classification.SignalingNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_convert_into_representation
+  : F32.convert.into.representation (F32.convert.from.bits 0x3F800000%u32)
+      = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_nan_quiet
+  : F32.convert.into.bits F32.nan.quiet = 0x7FC00000%u32
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_test_sign_minus
+  : F32.test.sign.minus F32.infinity.negative = true
+    /\ F32.test.sign.minus (F32.convert.from.bits 0xFFC00000%u32) = true
+    /\ F32.test.sign.minus (F32.convert.from.bits 0x7FC00000%u32) = false
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition coding_machine_all_computes_f32_test_nan_signaling
+  : F32.test.nan.signaling (F32.convert.from.bits 0x7F800001%u32) = true
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f32_conversion_representation_retraction
+  : forall (r : F32.Representation),
+      F32.convert.into.representation (F32.convert.from.representation r) = r
+  := F32.conversion.representation.retraction.
+
+Definition coding_machine_all_delivers_f32_conversion_representation_section
+  : forall (x : F32), F32.convert.from.representation (F32.convert.into.representation x) = x
+  := F32.conversion.representation.section.
+
+Definition coding_machine_all_delivers_f32_narrowing_rational_failure
+  : forall (x : F32), F32.convert.into.rational x = None <-> F32.test.finite x = false
+  := F32.narrowing.rational.failure.
+
+Definition coding_machine_all_delivers_f32_conversion_representation_injectivity
+  : forall (x : F32) (y : F32),
+      F32.convert.into.representation x = F32.convert.into.representation y -> x = y
+  := F32.conversion.representation.injectivity.
+
+Definition coding_machine_all_delivers_f32_negation_involution
+  : forall (x : F32), F32.negate (F32.negate x) = x
+  := F32.negation.involution.
+
+Definition coding_machine_all_delivers_f32_negation_sign
+  : forall (x : F32), F32.test.sign.minus (F32.negate x) = Bool.negate (F32.test.sign.minus x)
+  := F32.negation.sign.
+
+Definition coding_machine_all_computes_f32_round_ties_even_tie
+  : F32.convert.into.representation
+      (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b)
+      = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_round_ties_away_tie
+  : F32.convert.into.representation
+      (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b)
+      = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_round_ties_even_underflow
+  : F32.round.ties.even
+      0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b
+      = F32.zero.positive
+    /\ F32.round.ties.even
+      1 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b
+      = F32.zero.negative
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f32_round_ties_away_underflow
+  : F32.convert.into.representation
+      (F32.round.ties.away
+        0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b)
+      = F32.Representation.Finite 0 1%nat0_fast (- 149%nat0_fast_decimal)%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_round_overflow
+  : F32.round.ties.even
+      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
+      = F32.infinity.positive
+    /\ F32.round.ties.away
+      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
+      = F32.infinity.positive
+    /\ F32.round.ties.even
+      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
+      = F32.infinity.negative
+    /\ F32.round.ties.away
+      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
+      = F32.infinity.negative
+  := conjoin (Identity.reflexivity _),
+      (conjoin (Identity.reflexivity _),
+        (conjoin (Identity.reflexivity _), (Identity.reflexivity _))).
+
+Definition coding_machine_all_computes_f32_round_ties_even_representable
+  : F32.convert.into.representation
+      (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b)
+      = F32.Representation.Finite
+          0 12582912%nat0_fast_decimal (- 22%nat0_fast_decimal)%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_add
+  : F32.convert.into.bits
+      (F32.add IEEE754.Rounding.TiesToEven
+        (F32.convert.from.bits 0x3DCCCCCD%u32) (F32.convert.from.bits 0x3E4CCCCD%u32))
+      = 0x3E99999A%u32
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f64
+  : F64
+  := F64.zero.positive.
+
+Definition coding_machine_all_computes_f64_classify_negative_zero
+  : F64.classify (F64.convert.from.bits 0x8000000000000000%u64)
+      = IEEE754.Classification.NegativeZero
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_positive_subnormal
+  : F64.classify (F64.convert.from.bits 0x0000000000000001%u64)
+      = IEEE754.Classification.PositiveSubnormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_positive_normal
+  : F64.classify (F64.convert.from.bits 0x3FF0000000000000%u64)
+      = IEEE754.Classification.PositiveNormal
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_positive_infinity
+  : F64.classify (F64.convert.from.bits 0x7FF0000000000000%u64)
+      = IEEE754.Classification.PositiveInfinity
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_quiet_nan
+  : F64.classify (F64.convert.from.bits 0x7FF8000000000000%u64) = IEEE754.Classification.QuietNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_classify_signaling_nan
+  : F64.classify (F64.convert.from.bits 0x7FF0000000000001%u64)
+      = IEEE754.Classification.SignalingNaN
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_convert_into_representation
+  : F64.convert.into.representation (F64.convert.from.bits 0x3FF0000000000000%u64)
+      = F64.Representation.Finite
+          0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_nan_quiet
+  : F64.convert.into.bits F64.nan.quiet = 0x7FF8000000000000%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_test_sign_minus
+  : F64.test.sign.minus (F64.convert.from.bits 0xFFF8000000000000%u64) = true
+    /\ F64.test.sign.minus (F64.convert.from.bits 0x7FF8000000000000%u64) = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_delivers_f64_conversion_representation_retraction
+  : forall (r : F64.Representation),
+      F64.convert.into.representation (F64.convert.from.representation r) = r
+  := F64.conversion.representation.retraction.
+
+Definition coding_machine_all_delivers_f64_conversion_representation_section
+  : forall (x : F64), F64.convert.from.representation (F64.convert.into.representation x) = x
+  := F64.conversion.representation.section.
+
+Definition coding_machine_all_computes_f64_round_ties_even_tie
+  : F64.convert.into.representation
+      (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b)
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b I
+    /\ F64.convert.into.representation
+      (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b I
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_round_ties_away_tie
+  : F64.convert.into.representation
+      (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
+      = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b I
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_add
+  : F64.convert.into.bits
+      (F64.add IEEE754.Rounding.TiesToEven
+        (F64.convert.from.bits 0x3FB999999999999A%u64)
+        (F64.convert.from.bits 0x3FC999999999999A%u64))
+      = 0x3FD3333333333334%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_add_zero
+  : F64.add IEEE754.Rounding.TiesToEven F64.zero.negative F64.zero.positive = F64.zero.positive
+    /\ F64.add IEEE754.Rounding.TiesToEven F64.zero.negative F64.zero.negative = F64.zero.negative
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_sub_nan
+  : F64.sub IEEE754.Rounding.TiesToEven F64.infinity.positive F64.infinity.positive = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_mul_nan
+  : F64.mul IEEE754.Rounding.TiesToEven F64.zero.positive F64.infinity.positive = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_div
+  : F64.convert.into.bits
+      (F64.div IEEE754.Rounding.TiesToEven
+        (F64.convert.from.bits 0x3FF0000000000000%u64)
+        (F64.convert.from.bits 0x4008000000000000%u64))
+      = 0x3FD5555555555555%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_div_nan
+  : F64.div IEEE754.Rounding.TiesToEven F64.zero.positive F64.zero.positive = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_div_infinity
+  : F64.div IEEE754.Rounding.TiesToEven
+      (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.positive
+      = F64.infinity.positive
+    /\ F64.div IEEE754.Rounding.TiesToEven
+      (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.negative
+      = F64.infinity.negative
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_root_square
+  : F64.convert.into.bits
+      (F64.root.square IEEE754.Rounding.TiesToEven (F64.convert.from.bits 0x4000000000000000%u64))
+      = 0x3FF6A09E667F3BCD%u64
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_root_square_nan
+  : F64.root.square IEEE754.Rounding.TiesToEven (F64.convert.from.bits 0xBFF0000000000000%u64)
+      = F64.nan.quiet
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f64_root_square_zero
+  : F64.root.square IEEE754.Rounding.TiesToEven F64.zero.negative = F64.zero.negative
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f32_ordered
+  : forall (x : F32) (y : F32), F32.totalOrder.LessThan x y \/ x = y \/ F32.totalOrder.LessThan y x
+  := Ordered.order.strict.trichotomy.
+
+Definition coding_machine_all_delivers_f64_ordered
+  : forall (x : F64) (y : F64), F64.totalOrder.LessThan x y \/ x = y \/ F64.totalOrder.LessThan y x
+  := Ordered.order.strict.trichotomy.
+
+Definition coding_machine_all_computes_f32_compare_totalOrder_zero
+  : F32.compare.totalOrder F32.zero.negative F32.zero.positive = Comparison.Less
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_compare_totalOrder_nan
+  : F32.compare.totalOrder F32.infinity.positive F32.nan.quiet = Comparison.Less
+    /\ F32.compare.totalOrder
+        (F32.convert.from.bits 0xFFC00000%u32) F32.infinity.negative
+      = Comparison.Less
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f32_compare_totalOrder_numbers
+  : F32.compare.totalOrder
+      (F32.convert.from.bits 0x3F800000%u32) (F32.convert.from.bits 0x40000000%u32)
+      = Comparison.Less
+    /\ F32.compare.totalOrder
+        (F32.convert.from.bits 0xC0000000%u32) (F32.convert.from.bits 0xBF800000%u32)
+      = Comparison.Less
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_compare_totalOrder_zero
+  : F64.compare.totalOrder F64.zero.negative F64.zero.positive = Comparison.Less
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_compare_numeric
+  : F32.compare.numeric F32.zero.negative F32.zero.positive = Some Comparison.Equal
+    /\ F32.compare.numeric F32.nan.quiet F32.nan.quiet = None
+    /\ F32.compare.numeric
+        (F32.convert.from.bits 0x40000000%u32) (F32.convert.from.bits 0x3F800000%u32)
+      = Some Comparison.Greater
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition coding_machine_all_computes_f64_compare_numeric
+  : F64.compare.numeric F64.infinity.negative F64.zero.positive = Some Comparison.Less
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f32_comparison_totalOrder_agreement
+  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+      F32.convert.into.rational x = Some qx
+      -> F32.convert.into.rational y = Some qy
+      -> Rational.Rational.LessThan qx qy
+      -> F32.compare.totalOrder x y = Comparison.Less
+  := F32.comparison.totalOrder.agreement.
+
+Definition coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
+  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+      F32.convert.into.rational x = Some qx
+      -> F32.convert.into.rational y = Some qy
+      -> F32.compare.totalOrder x y = Comparison.Less
+      -> Rational.Rational.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
+  := F32.comparison.totalOrder.monotonicity.
+
+Definition coding_machine_all_delivers_f32_comparison_totalOrder_nan_positive
+  : forall (x : F32),
+      F32.test.nan x = true
+      -> F32.test.sign.minus x = false
+      -> F32.compare.totalOrder F32.infinity.positive x = Comparison.Less
+  := F32.comparison.totalOrder.nan.positive.
+
+Definition coding_machine_all_delivers_f64_comparison_totalOrder_nan_negative
+  : forall (x : F64),
+      F64.test.nan x = true
+      -> F64.test.sign.minus x = true
+      -> F64.compare.totalOrder x F64.infinity.negative = Comparison.Less
+  := F64.comparison.totalOrder.nan.negative.
+
+Definition coding_machine_all_delivers_f32_comparison_numeric_agreement
+  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+      F32.convert.into.rational x = Some qx
+      -> F32.convert.into.rational y = Some qy
+      -> F32.compare.numeric x y = Some (Rational.Rational.compare qx qy)
+  := F32.comparison.numeric.agreement.
+
+Definition coding_machine_all_delivers_f64_comparison_numeric_nan
+  : forall (x : F64) (y : F64),
+      F64.test.nan x = true \/ F64.test.nan y = true -> F64.compare.numeric x y = None
+  := F64.comparison.numeric.nan.
+
+Definition coding_machine_all_delivers_f32_comparison_numeric_reflexivity
+  : forall (x : F32), F32.test.nan x = false -> F32.compare.numeric x x = Some Comparison.Equal
+  := F32.comparison.numeric.reflexivity.
+
+Definition coding_machine_all_delivers_f64_comparison_numeric_antisymmetry
+  : forall (x : F64) (y : F64),
+      F64.compare.numeric x y = Option.map Comparison.transpose (F64.compare.numeric y x)
+  := F64.comparison.numeric.antisymmetry.
+
+Definition coding_machine_all_delivers_f32_comparison_numeric_infinity_positive
+  : forall (x : F32),
+      F32.test.nan x = false
+      -> x = F32.infinity.positive
+        \/ F32.compare.numeric x F32.infinity.positive = Some Comparison.Less
+  := F32.comparison.numeric.infinity.positive.
+
+Definition coding_machine_all_delivers_f64_comparison_numeric_infinity_negative
+  : forall (x : F64),
+      F64.test.nan x = false
+      -> x = F64.infinity.negative
+        \/ F64.compare.numeric F64.infinity.negative x = Some Comparison.Less
+  := F64.comparison.numeric.infinity.negative.

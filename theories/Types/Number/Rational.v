@@ -197,6 +197,16 @@ Abbreviation min := (Ordered.min compare).
 (* [Rational -> Rational -> Rational] *)
 Abbreviation max := (Ordered.max compare).
 
+(* [negate z] below zero, [z] otherwise. *)
+(* Rational.abs *)
+(* [Rational -> Rational] *)
+Definition abs := fun (z : Rational) .
+  match compare z Zero with
+  | Comparison.Less    => negate z
+  | Comparison.Equal   => z
+  | Comparison.Greater => z
+  end.
+
 Module convert. (* Rational.convert *)
 
 Module into. (* Rational.convert.into *)
@@ -1394,6 +1404,29 @@ Qed.
 
 End right. (* Rational.subtraction.right *)
 
+(* [b - a] and [a - b] sum to [Zero], so [a - b] is the inverse of [b - a]. *)
+(* Rational.subtraction.anticommutativity *)
+Theorem anticommutativity : forall (a : Rational) (b : Rational), negate (b - a) = a - b.
+Proof.
+  intros a b.
+  lemma sum : (&b - &a) + (&a - &b) = Zero.
+  {
+    leibniz
+      (subtraction.specification &b &a),
+      (subtraction.specification &a &b),
+      (addition.associativity &b (negate &a) (&a + negate &b)),
+      <- (addition.associativity (negate &a) &a (negate &b)),
+      (addition.left.inverse &a),
+      (addition.left.identity (negate &b)),
+      (addition.right.inverse &b)
+      in |- *.
+    quod idem est.
+  }
+  let proof inverse := addition.right.inverse (&b - &a).
+  leibniz <- &sum in &inverse.
+  ipso (addition.left.cancellation (&b - &a) (negate (&b - &a)) (&a - &b) &inverse).
+Qed.
+
 End subtraction. (* Rational.subtraction *)
 
 Module multiplication. (* Rational.multiplication *)
@@ -1915,6 +1948,95 @@ Qed.
 
 End strict. (* Rational.order.strict *)
 
+Module negation. (* Rational.order.negation *)
+
+Module strict. (* Rational.order.negation.strict *)
+
+(* Adding [negate x + negate y] to both sides of [x < y] gives
+ * [negate y < negate x].
+ *)
+(* Rational.order.negation.strict.reversal *)
+Theorem reversal : forall (x : Rational) (y : Rational), x < y -> negate y < negate x.
+Proof.
+  intros x y h.
+  let proof g := addition.order.strict.monotonicity (negate &x + negate &y) &x &y &h.
+  leibniz
+    (addition.commutativity (negate &x) (negate &y)),
+    (addition.associativity (negate &y) (negate &x) &x),
+    (addition.left.inverse &x),
+    (addition.right.identity (negate &y)),
+    (addition.commutativity (negate &y) (negate &x)),
+    (addition.associativity (negate &x) (negate &y) &y),
+    (addition.left.inverse &y),
+    (addition.right.identity (negate &x))
+    in &g.
+  ipso &g.
+Qed.
+
+End strict. (* Rational.order.negation.strict *)
+
+End negation. (* Rational.order.negation *)
+
+Module subtraction. (* Rational.order.subtraction *)
+
+Module left. (* Rational.order.subtraction.left *)
+
+(* Rational.order.subtraction.left.monotonicity *)
+Theorem monotonicity
+  : forall (x : Rational) (y : Rational) (z : Rational), x < y -> x - z < y - z.
+Proof.
+  intros x y z h.
+  let proof g := addition.order.strict.monotonicity (negate &z) &x &y &h.
+  leibniz
+    (addition.commutativity (negate &z) &x),
+    (addition.commutativity (negate &z) &y),
+    <- (subtraction.specification &x &z),
+    <- (subtraction.specification &y &z)
+    in &g.
+  ipso &g.
+Qed.
+
+End left. (* Rational.order.subtraction.left *)
+
+Module right. (* Rational.order.subtraction.right *)
+
+(* Rational.order.subtraction.right.antitonicity *)
+Theorem antitonicity
+  : forall (x : Rational) (y : Rational) (z : Rational), x < y -> z - y < z - x.
+Proof.
+  intros x y z h.
+  let proof g
+    := addition.order.strict.monotonicity &z _ _ (order.negation.strict.reversal &x &y &h).
+  leibniz <- (subtraction.specification &z &y), <- (subtraction.specification &z &x) in &g.
+  ipso &g.
+Qed.
+
+End right. (* Rational.order.subtraction.right *)
+
+(* Rational.order.subtraction.positivity *)
+Theorem positivity : forall (a : Rational) (b : Rational), a < b <-> Zero < b - a.
+Proof.
+  intros a b.
+  leibniz (subtraction.specification &b &a) in |- *.
+  divide et impera.
+  - intro h.
+    let proof g := addition.order.strict.monotonicity (negate &a) &a &b &h.
+    leibniz (addition.left.inverse &a), (addition.commutativity (negate &a) &b) in &g.
+    ipso &g.
+  - intro h.
+    let proof g := addition.order.strict.monotonicity &a Zero (&b + negate &a) &h.
+    leibniz
+      (addition.right.identity &a),
+      (addition.commutativity &b (negate &a)),
+      <- (addition.associativity &a (negate &a) &b),
+      (addition.right.inverse &a),
+      (addition.left.identity &b)
+      in &g.
+    ipso &g.
+Qed.
+
+End subtraction. (* Rational.order.subtraction *)
+
 End order. (* Rational.order *)
 
 Module comparison. (* Rational.comparison *)
@@ -1957,6 +2079,108 @@ Proof.
 Qed.
 
 End comparison. (* Rational.comparison *)
+
+(* Laws of [abs]. *)
+Module magnitude. (* Rational.magnitude *)
+
+(* Rational.magnitude.identity *)
+Theorem identity : forall (c : Rational), Zero <= c -> abs c = c.
+Proof.
+  intros c h.
+  simpl abs in |- *.
+  match (compare &c Zero) with | | | end |- k.
+  - match (comparison.specification &c Zero) with | strict _ end.
+    let proof l := modus aequans &strict, &k.
+    lemma loop : &c < &c.
+    {
+      match &h with | same | above end.
+      - leibniz &same in &l.
+        ipso &l.
+      - ipso (order.strict.transitivity &c Zero &c &l &above).
+    }
+    simpl ( _ < _ ) in &loop.
+    ex (Integer.order.strict.irreflexivity _ &loop) quodlibet.
+  - quod idem est.
+  - quod idem est.
+Qed.
+
+(* Rational.magnitude.nonnegativity *)
+Theorem nonnegativity : forall (w : Rational), Zero <= abs w.
+Proof.
+  intro w.
+  simpl abs in |- *.
+  match (compare &w Zero) with | | | end |- k.
+  - match (comparison.specification &w Zero) with | strict _ end.
+    let proof up
+      := modus aequans (order.subtraction.positivity &w Zero), (modus aequans &strict, &k).
+    leibniz (subtraction.specification Zero &w), (addition.left.identity (negate &w)) in &up.
+    ipso (Closure.Reflexive.inclusion _ _ &up).
+  - match (comparison.specification &w Zero) with | _ equality end.
+    leibniz (modus aequans &equality, &k) in |- *.
+    ipso (Closure.Reflexive.reflexivity Zero).
+  - lemma less : compare Zero &w = Comparison.Less.
+    {
+      leibniz (comparison.antisymmetry Zero &w), &k in |- *.
+      ipso (refl _).
+    }
+    match (comparison.specification Zero &w) with | strict _ end.
+    ipso (Closure.Reflexive.inclusion _ _ (modus aequans &strict, &less)).
+Qed.
+
+End magnitude. (* Rational.magnitude *)
+
+(* Laws of [negate]. *)
+Module negation. (* Rational.negation *)
+
+(* [negate (negate w)] is [w], and [negate Zero] is [Zero], each by
+ * [addition.left.cancellation].
+ *)
+(* Rational.negation.magnitude *)
+Theorem magnitude : forall (w : Rational), abs (negate w) = abs w.
+Proof.
+  intro w.
+  lemma involution : negate (negate &w) = &w.
+  {
+    lemma both : negate &w + negate (negate &w) = negate &w + &w.
+    {
+      leibniz (addition.right.inverse (negate &w)), (addition.left.inverse &w) in |- *.
+      quod idem est.
+    }
+    ipso (addition.left.cancellation (negate &w) (negate (negate &w)) &w &both).
+  }
+  lemma zero : negate Zero = Zero.
+  {
+    leibniz <- (addition.right.identity (negate Zero)) in |- *.
+    ipso (addition.left.inverse Zero).
+  }
+  match (compare &w Zero) with | | | end |- k.
+  - match (comparison.specification &w Zero) with | strict _ end.
+    let proof up := order.negation.strict.reversal &w Zero (modus aequans &strict, &k).
+    leibniz &zero in &up.
+    leibniz (magnitude.identity (negate &w) (Closure.Reflexive.inclusion _ _ &up)) in |- *.
+    simpl abs in |- *.
+    leibniz &k in |- *.
+    ipso (refl _).
+  - match (comparison.specification &w Zero) with | _ equality end.
+    leibniz (modus aequans &equality, &k), &zero in |- *.
+    quod idem est.
+  - lemma less : compare Zero &w = Comparison.Less.
+    {
+      leibniz (comparison.antisymmetry Zero &w), &k in |- *.
+      ipso (refl _).
+    }
+    match (comparison.specification Zero &w) with | strict _ end.
+    let proof above := modus aequans &strict, &less.
+    let proof down := order.negation.strict.reversal Zero &w &above.
+    leibniz &zero in &down.
+    match (comparison.specification (negate &w) Zero) with | below _ end.
+    leibniz (magnitude.identity &w (Closure.Reflexive.inclusion _ _ &above)) in |- *.
+    simpl abs in |- *.
+    leibniz (modus aequans &below, &down) in |- *.
+    ipso &involution.
+Qed.
+
+End negation. (* Rational.negation *)
 
 Module embedding. (* Rational.embedding *)
 

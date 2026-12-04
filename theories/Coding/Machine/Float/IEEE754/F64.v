@@ -1,0 +1,180 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Coding.Machine.Float.IEEE754.
+From JW Require Import Coding.Machine.Unsigned.U64.
+From JW Require Import Core.All.
+From JW Require Import Types.Number.Binary.Bin.
+From JW Require Import Types.Number.Nat.
+From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Ordered.
+
+Import Nat.Fast.Bits.
+
+(* IEEE 754 binary64: a sign bit, 11 exponent bits and 52 trailing significand
+ * bits, held in a [U64]. In this file the numbers are written in binary
+ * digits: [1011] is 11, [110100] is 52, [110101] is 53 and [1111111111] is
+ * 1023.
+ *)
+
+Module F64. (* F64 *)
+
+(* binary64 as an [IEEE754.Format]. Its facts are closed computations, checked
+ * by the kernel.
+ *)
+Module Format <: IEEE754.Format. (* F64.Format *)
+
+(* F64.Format.Bits *)
+(* [Type] *)
+Definition Bits := U64.
+
+Module width. (* F64.Format.width *)
+
+(* F64.Format.width.exponent *)
+(* [Nat.Fast] *)
+Definition exponent := 1011%nat_fast.
+
+Module significand. (* F64.Format.width.significand *)
+
+(* F64.Format.width.significand.trailing *)
+(* [Nat.Fast] *)
+Definition trailing := 110100%nat_fast.
+
+End significand. (* F64.Format.width.significand *)
+
+End width. (* F64.Format.width *)
+
+(* F64.Format.precision *)
+(* [Nat.Fast] *)
+Definition precision := 110101%nat_fast.
+
+(* F64.Format.bias *)
+(* [Nat.Fast] *)
+Definition bias := 1111111111%nat_fast.
+
+Module exponent. (* F64.Format.exponent *)
+
+(* F64.Format.exponent.maximum *)
+(* [Bin.Signed] *)
+Definition maximum := 1111111111%b.
+
+(* F64.Format.exponent.minimum *)
+(* [Bin.Signed] *)
+Definition minimum := (-1111111110)%b.
+
+Module maximum. (* F64.Format.exponent.maximum *)
+
+(* F64.Format.exponent.maximum.specification *)
+Theorem specification : exponent.maximum = bias.
+Proof.
+  ipso (refl exponent.maximum).
+Qed.
+
+End maximum. (* F64.Format.exponent.maximum *)
+
+Module minimum. (* F64.Format.exponent.minimum *)
+
+(* F64.Format.exponent.minimum.specification *)
+Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
+Proof.
+  ipso (refl exponent.minimum).
+Qed.
+
+End minimum. (* F64.Format.exponent.minimum *)
+
+End exponent. (* F64.Format.exponent *)
+
+Module convert. (* F64.Format.convert *)
+
+Module into. (* F64.Format.convert.into *)
+
+Module nat0. (* F64.Format.convert.into.nat0 *)
+
+(* F64.Format.convert.into.nat0.fast *)
+(* [U64 -> Nat0.Fast] *)
+Definition fast := U64.convert.into.nat0.fast.
+
+End nat0. (* F64.Format.convert.into.nat0 *)
+
+End into. (* F64.Format.convert.into *)
+
+Module from. (* F64.Format.convert.from *)
+
+Module nat0. (* F64.Format.convert.from.nat0 *)
+
+(* F64.Format.convert.from.nat0.fast *)
+(* [Nat0.Fast -> U64] *)
+Definition fast := U64.convert.from.nat0.fast.
+
+End nat0. (* F64.Format.convert.from.nat0 *)
+
+End from. (* F64.Format.convert.from *)
+
+End convert. (* F64.Format.convert *)
+
+(* F64.Format.modulus *)
+(* [Nat.Fast] *)
+Definition modulus := U64.modulus.
+
+Module precision. (* F64.Format.precision *)
+
+(* F64.Format.precision.specification *)
+Theorem specification : precision = (++ width.significand.trailing)%nat_fast.
+Proof.
+  ipso (refl precision).
+Qed.
+
+End precision. (* F64.Format.precision *)
+
+Module bias. (* F64.Format.bias *)
+
+(* F64.Format.bias.specification *)
+Theorem specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
+Proof.
+  ipso (refl (10 ^ width.exponent)%nat_fast).
+Qed.
+
+End bias. (* F64.Format.bias *)
+
+Module modulus. (* F64.Format.modulus *)
+
+(* F64.Format.modulus.specification *)
+Theorem specification
+  : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
+Proof.
+  ipso (refl modulus).
+Qed.
+
+End modulus. (* F64.Format.modulus *)
+
+Module conversion. (* F64.Format.conversion *)
+
+(* F64.Format.conversion.boundedness *)
+Definition boundedness := U64.conversion.boundedness.
+
+(* F64.Format.conversion.reduction *)
+Definition reduction := U64.conversion.reduction.
+
+(* F64.Format.conversion.section *)
+Definition section := U64.conversion.section.
+
+End conversion. (* F64.Format.conversion *)
+
+End Format. (* F64.Format *)
+
+Include IEEE754.Laws Format.
+
+Abbreviation F64 := T.
+
+Instance F64_ordered
+  : Ordered compare.totalOrder totalOrder.LessThan :=
+  {| Ordered.transitivity  := comparison.totalOrder.transitivity
+   ; Ordered.specification := comparison.totalOrder.specification
+   ; Ordered.antisymmetry  := comparison.totalOrder.antisymmetry |}.
+
+End F64. (* F64 *)
+
+Abbreviation F64 := F64.T.
+
+Existing Instance F64.F64_ordered.

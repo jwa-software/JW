@@ -2148,3 +2148,145 @@ Definition types_number_all_computes_rational_fast_convert_into_numeral
         (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 3%nat_fast_decimal)
       = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_nat_exponentiation_order_extensivity
+  : forall (m : Nat) (n : Nat), (m <= m ^ n)%n
+  := Nat.exponentiation.order.extensivity.
+
+Definition types_number_all_delivers_nat_fast_length
+  : Nat.Fast -> Nat.Fast
+  := Nat.Fast.length.
+
+Definition types_number_all_computes_nat_fast_length
+  : Nat.Fast.length 1%nat_fast = 1%nat_fast /\ Nat.Fast.length 1011%nat_fast = 100%nat_fast
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_nat_fast_length_boundedness
+  : forall (b : Nat.Fast),
+      (b < 10 ^ Nat.Fast.length b)%nat_fast /\ (10 ^ Nat.Fast.length b <= (b :: 0))%nat_fast
+  := Nat.Fast.length.boundedness.
+
+Definition types_number_all_delivers_nat0_positive_order_positivity
+  : forall (n : Nat), (0 < Nat0.Positive n)%n0
+  := Nat0.positive.order.positivity.
+
+Definition types_number_all_delivers_nat0_multiplication_interchange
+  : forall (a : Nat0) (b : Nat0) (c : Nat0) (d : Nat0), ((a * b) * (c * d) = (a * c) * (b * d))%n0
+  := Nat0.multiplication.interchange.
+
+Definition types_number_all_delivers_nat0_multiplication_left_commutativity
+  : forall (a : Nat0) (b : Nat0) (c : Nat0), (a * (b * c) = b * (a * c))%n0
+  := Nat0.multiplication.left.commutativity.
+
+Definition types_number_all_delivers_nat0_multiplication_left_cancellation
+  : forall (k : Nat0) (m : Nat0) (n : Nat0), (0 < k)%n0 -> (k * m = k * n)%n0 -> m = n
+  := Nat0.multiplication.left.cancellation.
+
+Definition types_number_all_delivers_nat0_multiplication_left_doubling
+  : forall (n : Nat0), (2 * n = n + n)%n0
+  := Nat0.multiplication.left.doubling.
+
+Definition types_number_all_delivers_nat0_multiplication_left_order_strict_cancellation
+  : forall (k : Nat0) (m : Nat0) (n : Nat0), (k * m < k * n -> m < n)%n0
+  := Nat0.multiplication.left.order.strict.cancellation.
+
+Definition types_number_all_delivers_nat0_multiplication_left_order_cancellation
+  : forall (k : Nat0) (m : Nat0) (n : Nat0), (0 < k -> k * m <= k * n -> m <= n)%n0
+  := Nat0.multiplication.left.order.cancellation.
+
+Definition types_number_all_delivers_nat0_comparison_right_scaling
+  : forall (a : Nat0) (b : Nat0) (c : Nat),
+      Nat0.compare (a * Nat0.Positive c)%n0 (b * Nat0.Positive c)%n0 = Nat0.compare a b
+  := Nat0.comparison.right.scaling.
+
+Definition types_number_all_delivers_nat0_fast_root_square_step
+  : Product Nat0.Fast Nat0.Fast -> Nat0.Fast -> Product Nat0.Fast Nat0.Fast
+  := Nat0.Fast.root.square.step.
+
+Definition types_number_all_delivers_nat0_fast_root_square_nat_fast
+  : Nat.Fast -> Product Nat0.Fast Nat0.Fast
+  := Nat0.Fast.root.square.nat.fast.
+
+Definition types_number_all_delivers_nat0_fast_root_square
+  : Nat0.Fast -> Product Nat0.Fast Nat0.Fast
+  := Nat0.Fast.root.square.
+
+Definition types_number_all_computes_nat0_fast_root_square
+  : Nat0.Fast.root.square 0%nat0_fast = Product.introduction 0%nat0_fast 0%nat0_fast
+    /\ Nat0.Fast.root.square 1010%nat0_fast = Product.introduction 11%nat0_fast 1%nat0_fast
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_nat0_fast_radication_square_step
+  : forall (q : Nat0.Fast) (rho : Nat0.Fast) (n : Nat0.Fast) (b : Nat0.Fast) (q' : Nat0.Fast)
+      (rho' : Nat0.Fast),
+      (q * q + rho = n)%nat0_fast
+      -> (rho <= q + q)%nat0_fast
+      -> (b <= 11)%nat0_fast
+      -> Nat0.Fast.root.square.step (Product.introduction q rho) b = Product.introduction q' rho'
+      -> (q' * q' + rho' = 100 * n + b)%nat0_fast /\ (rho' <= q' + q')%nat0_fast
+  := Nat0.Fast.radication.square.step.
+
+Definition types_number_all_delivers_nat0_fast_radication_square_nat_fast_specification
+  : forall (n : Nat.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
+      Nat0.Fast.root.square.nat.fast n = Product.introduction q rho
+      -> (q * q + rho = n)%nat0_fast /\ (rho <= q + q)%nat0_fast
+  := Nat0.Fast.radication.square.nat.fast.specification.
+
+Definition types_number_all_delivers_nat0_fast_radication_square_characterization
+  : forall (n : Nat0.Fast) (q : Nat0.Fast) (rho : Nat0.Fast) (u : Nat0.Fast),
+      Nat0.Fast.root.square n = Product.introduction q rho -> (u * u <= n <-> u <= q)%nat0_fast
+  := Nat0.Fast.radication.square.characterization.
+
+Definition types_number_all_delivers_integer_subtraction_anticommutativity
+  : forall (x : Integer) (y : Integer), Integer.negate (x - y)%z = (y - x)%z
+  := Integer.subtraction.anticommutativity.
+
+Definition types_number_all_delivers_integer_order_subtraction_nonnegativity
+  : forall (x : Integer) (y : Integer), (x <= y <-> 0 <= y - x)%z
+  := Integer.order.subtraction.nonnegativity.
+
+Definition types_number_all_delivers_integer_comparison_right_translation
+  : forall (x : Integer) (y : Integer) (z : Integer),
+      Integer.compare (x + z)%z (y + z)%z = Integer.compare x y
+  := Integer.comparison.right.translation.
+
+Definition types_number_all_delivers_rational_abs
+  : Rational -> Rational
+  := Rational.abs.
+
+Definition types_number_all_computes_rational_abs
+  : Rational.numerator (Rational.abs (Rational.make (-3)%z 4%n)) = 3%z
+    /\ Rational.numerator (Rational.abs (Rational.make 3%z 4%n)) = 3%z
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_number_all_delivers_rational_subtraction_anticommutativity
+  : forall (a : Rational) (b : Rational), Rational.negate (b - a)%q = (a - b)%q
+  := Rational.subtraction.anticommutativity.
+
+Definition types_number_all_delivers_rational_order_negation_strict_reversal
+  : forall (x : Rational) (y : Rational), (x < y -> - y < - x)%q
+  := Rational.order.negation.strict.reversal.
+
+Definition types_number_all_delivers_rational_order_subtraction_left_monotonicity
+  : forall (x : Rational) (y : Rational) (z : Rational), (x < y -> x - z < y - z)%q
+  := Rational.order.subtraction.left.monotonicity.
+
+Definition types_number_all_delivers_rational_order_subtraction_right_antitonicity
+  : forall (x : Rational) (y : Rational) (z : Rational), (x < y -> z - y < z - x)%q
+  := Rational.order.subtraction.right.antitonicity.
+
+Definition types_number_all_delivers_rational_order_subtraction_positivity
+  : forall (a : Rational) (b : Rational), (a < b <-> Rational.Zero < b - a)%q
+  := Rational.order.subtraction.positivity.
+
+Definition types_number_all_delivers_rational_magnitude_identity
+  : forall (c : Rational), (Rational.Zero <= c)%q -> Rational.abs c = c
+  := Rational.magnitude.identity.
+
+Definition types_number_all_delivers_rational_magnitude_nonnegativity
+  : forall (w : Rational), (Rational.Zero <= Rational.abs w)%q
+  := Rational.magnitude.nonnegativity.
+
+Definition types_number_all_delivers_rational_negation_magnitude
+  : forall (w : Rational), Rational.abs (Rational.negate w) = Rational.abs w
+  := Rational.negation.magnitude.
