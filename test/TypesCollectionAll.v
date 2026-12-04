@@ -1969,6 +1969,87 @@ Definition types_collection_all_delivers_menge_sorted_membership_notation
       contains_member 2%n0)%container
   := Identity.reflexivity true.
 
+Definition types_collection_all_computes_menge_sorted_test_equivalent
+  : Menge.Sorted.test.equivalent
+      (Menge.Sorted.insert 4%n0 (Menge.Sorted.insert 3%n0
+        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare)))))
+      (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 4%n0
+        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare)))))
+    = true
+    /\ Menge.Sorted.test.equivalent
+         (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare))
+         (Menge.Sorted.insert 2%n0 (Menge.Sorted.empty Nat0.compare))
+       = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_menge_sorted_equal_to
+  : Menge.Sorted.equal_to (Ordered.equal_to Nat0.compare)
+      (Menge.Sorted.insert 4%n0 (Menge.Sorted.insert 3%n0
+        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare)))))
+      (Menge.Sorted.insert 3%n0 (Menge.Sorted.insert 4%n0
+        (Menge.Sorted.insert 2%n0 (Menge.Sorted.insert 1%n0 (Menge.Sorted.empty Nat0.compare)))))
+    = false
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_menge_sorted_equivalent_equivalence
+  : Equivalence (@Menge.Sorted.Equivalent Nat0 Nat0.compare)
+  := _.
+
+Definition types_collection_all_delivers_menge_sorted_equivalence_reflection
+  : forall (s : Menge.Sorted Nat0.compare) (t : Menge.Sorted Nat0.compare),
+      Menge.Sorted.test.equivalent s t = true <-> Menge.Sorted.Equivalent s t
+  := Menge.Sorted.equivalence.reflection.
+
+Definition types_collection_all_delivers_menge_sorted_equivalence_lattice
+  : forall (s : Menge.Sorted Nat0.compare) (t : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s t <-> Lattice.Equivalent s t
+  := Menge.Sorted.equivalence.lattice.
+
+Definition types_collection_all_delivers_menge_sorted_insertion_commutation
+  : forall (a : Nat0) (b : Nat0) (s : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent
+        (Menge.Sorted.insert a (Menge.Sorted.insert b s)) (Menge.Sorted.insert b (Menge.Sorted.insert a s))
+  := Menge.Sorted.insertion.commutation.
+
+Definition types_collection_all_delivers_menge_sorted_insertion_congruence
+  : forall (a : Nat0) (s : Menge.Sorted Nat0.compare) (s' : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s s' ->
+      Menge.Sorted.Equivalent (Menge.Sorted.insert a s) (Menge.Sorted.insert a s')
+  := Menge.Sorted.insertion.congruence.
+
+Definition types_collection_all_delivers_menge_sorted_removal_congruence
+  : forall (a : Nat0) (s : Menge.Sorted Nat0.compare) (s' : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s s' ->
+      Menge.Sorted.Equivalent (Menge.Sorted.remove a s) (Menge.Sorted.remove a s')
+  := Menge.Sorted.removal.congruence.
+
+Definition types_collection_all_delivers_menge_sorted_filtering_congruence
+  : forall (p : Nat0 -> Bool) (s : Menge.Sorted Nat0.compare) (s' : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s s' ->
+      Menge.Sorted.Equivalent (Menge.Sorted.filter p s) (Menge.Sorted.filter p s')
+  := Menge.Sorted.filtering.congruence.
+
+Definition types_collection_all_delivers_menge_sorted_union_congruence
+  : forall (s : Menge.Sorted Nat0.compare) (s' : Menge.Sorted Nat0.compare)
+      (t : Menge.Sorted Nat0.compare) (t' : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s s' -> Menge.Sorted.Equivalent t t' ->
+      Menge.Sorted.Equivalent (Menge.Sorted.union s t) (Menge.Sorted.union s' t')
+  := Menge.Sorted.union.congruence.
+
+Definition types_collection_all_delivers_menge_sorted_intersection_congruence
+  : forall (s : Menge.Sorted Nat0.compare) (s' : Menge.Sorted Nat0.compare)
+      (t : Menge.Sorted Nat0.compare) (t' : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s s' -> Menge.Sorted.Equivalent t t' ->
+      Menge.Sorted.Equivalent (Menge.Sorted.intersection s t) (Menge.Sorted.intersection s' t')
+  := Menge.Sorted.intersection.congruence.
+
+Definition types_collection_all_delivers_menge_sorted_difference_congruence
+  : forall (s : Menge.Sorted Nat0.compare) (s' : Menge.Sorted Nat0.compare)
+      (t : Menge.Sorted Nat0.compare) (t' : Menge.Sorted Nat0.compare),
+      Menge.Sorted.Equivalent s s' -> Menge.Sorted.Equivalent t t' ->
+      Menge.Sorted.Equivalent (Menge.Sorted.difference s t) (Menge.Sorted.difference s' t')
+  := Menge.Sorted.difference.congruence.
+
 Definition types_collection_all_delivers_menge_predicate
   : forall (A : Type) (a : A) (s : A -> Prop),
       Menge.Predicate.Contains a s = s a
