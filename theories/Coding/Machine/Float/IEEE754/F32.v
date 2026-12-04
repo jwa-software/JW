@@ -21,145 +21,145 @@ Module F32. (* F32 *)
 (* binary32 as an [IEEE754.Format]. Its facts are closed computations, checked
  * by the kernel.
  *)
-Module Format <: IEEE754.Format.
+Module Format <: IEEE754.Format. (* F32.Format *)
 
-(* Format.Bits *)
+(* F32.Format.Bits *)
 (* [Type] *)
 Definition Bits := U32.
 
-Module width. (* Format.width *)
+Module width. (* F32.Format.width *)
 
-(* Format.width.exponent *)
+(* F32.Format.width.exponent *)
 (* [Nat.Fast] *)
 Definition exponent := 1000%nat_fast.
 
-Module significand. (* Format.width.significand *)
+Module significand. (* F32.Format.width.significand *)
 
-(* Format.width.significand.trailing *)
+(* F32.Format.width.significand.trailing *)
 (* [Nat.Fast] *)
 Definition trailing := 10111%nat_fast.
 
-End significand. (* Format.width.significand *)
+End significand. (* F32.Format.width.significand *)
 
-End width. (* Format.width *)
+End width. (* F32.Format.width *)
 
-(* Format.precision *)
+(* F32.Format.precision *)
 (* [Nat.Fast] *)
 Definition precision := 11000%nat_fast.
 
-(* Format.bias *)
+(* F32.Format.bias *)
 (* [Nat.Fast] *)
 Definition bias := 1111111%nat_fast.
 
-Module exponent. (* Format.exponent *)
+Module exponent. (* F32.Format.exponent *)
 
-(* Format.exponent.maximum *)
+(* F32.Format.exponent.maximum *)
 (* [Bin.Signed] *)
 Definition maximum := 1111111%b.
 
-(* Format.exponent.minimum *)
+(* F32.Format.exponent.minimum *)
 (* [Bin.Signed] *)
 Definition minimum := (-1111110)%b.
 
-Module maximum. (* Format.exponent.maximum *)
+Module maximum. (* F32.Format.exponent.maximum *)
 
-(* Format.exponent.maximum.specification *)
+(* F32.Format.exponent.maximum.specification *)
 Theorem specification : exponent.maximum = bias.
 Proof.
   ipso (refl exponent.maximum).
 Qed.
 
-End maximum. (* Format.exponent.maximum *)
+End maximum. (* F32.Format.exponent.maximum *)
 
-Module minimum. (* Format.exponent.minimum *)
+Module minimum. (* F32.Format.exponent.minimum *)
 
-(* Format.exponent.minimum.specification *)
+(* F32.Format.exponent.minimum.specification *)
 Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
 Proof.
   ipso (refl exponent.minimum).
 Qed.
 
-End minimum. (* Format.exponent.minimum *)
+End minimum. (* F32.Format.exponent.minimum *)
 
-End exponent. (* Format.exponent *)
+End exponent. (* F32.Format.exponent *)
 
-Module convert. (* Format.convert *)
+Module convert. (* F32.Format.convert *)
 
-Module into. (* Format.convert.into *)
+Module into. (* F32.Format.convert.into *)
 
-Module nat0. (* Format.convert.into.nat0 *)
+Module nat0. (* F32.Format.convert.into.nat0 *)
 
-(* Format.convert.into.nat0.fast *)
+(* F32.Format.convert.into.nat0.fast *)
 (* [U32 -> Nat0.Fast] *)
 Definition fast := U32.convert.into.nat0.fast.
 
-End nat0. (* Format.convert.into.nat0 *)
+End nat0. (* F32.Format.convert.into.nat0 *)
 
-End into. (* Format.convert.into *)
+End into. (* F32.Format.convert.into *)
 
-Module from. (* Format.convert.from *)
+Module from. (* F32.Format.convert.from *)
 
-Module nat0. (* Format.convert.from.nat0 *)
+Module nat0. (* F32.Format.convert.from.nat0 *)
 
-(* Format.convert.from.nat0.fast *)
+(* F32.Format.convert.from.nat0.fast *)
 (* [Nat0.Fast -> U32] *)
 Definition fast := U32.convert.from.nat0.fast.
 
-End nat0. (* Format.convert.from.nat0 *)
+End nat0. (* F32.Format.convert.from.nat0 *)
 
-End from. (* Format.convert.from *)
+End from. (* F32.Format.convert.from *)
 
-End convert. (* Format.convert *)
+End convert. (* F32.Format.convert *)
 
-(* Format.modulus *)
+(* F32.Format.modulus *)
 (* [Nat.Fast] *)
 Definition modulus := U32.modulus.
 
-Module precision. (* Format.precision *)
+Module precision. (* F32.Format.precision *)
 
-(* Format.precision.specification *)
+(* F32.Format.precision.specification *)
 Theorem specification : precision = (++ width.significand.trailing)%nat_fast.
 Proof.
   ipso (refl precision).
 Qed.
 
-End precision. (* Format.precision *)
+End precision. (* F32.Format.precision *)
 
-Module bias. (* Format.bias *)
+Module bias. (* F32.Format.bias *)
 
-(* Format.bias.specification *)
+(* F32.Format.bias.specification *)
 Theorem specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
 Proof.
   ipso (refl (10 ^ width.exponent)%nat_fast).
 Qed.
 
-End bias. (* Format.bias *)
+End bias. (* F32.Format.bias *)
 
-Module modulus. (* Format.modulus *)
+Module modulus. (* F32.Format.modulus *)
 
-(* Format.modulus.specification *)
+(* F32.Format.modulus.specification *)
 Theorem specification
   : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
 Proof.
   ipso (refl modulus).
 Qed.
 
-End modulus. (* Format.modulus *)
+End modulus. (* F32.Format.modulus *)
 
-Module conversion. (* Format.conversion *)
+Module conversion. (* F32.Format.conversion *)
 
-(* Format.conversion.boundedness *)
+(* F32.Format.conversion.boundedness *)
 Definition boundedness := U32.conversion.boundedness.
 
-(* Format.conversion.reduction *)
+(* F32.Format.conversion.reduction *)
 Definition reduction := U32.conversion.reduction.
 
-(* Format.conversion.section *)
+(* F32.Format.conversion.section *)
 Definition section := U32.conversion.section.
 
-End conversion. (* Format.conversion *)
+End conversion. (* F32.Format.conversion *)
 
-End Format.
+End Format. (* F32.Format *)
 
 Include IEEE754.Laws Format.
 

@@ -28,8 +28,9 @@ Local Unset Elimination Schemes.
  *)
 
 (* The ten classes of IEEE 754's [class] operation, in its order. *)
-Module Classification. (* Classification *)
+Module Classification. (* IEEE754.Classification *)
 
+(* IEEE754.Classification.T *)
 Inductive T : Type :=
   | SignalingNaN      : T
   | QuietNaN          : T
@@ -44,20 +45,21 @@ Inductive T : Type :=
 
 Abbreviation Classification := T.
 
-End Classification. (* Classification *)
+End Classification. (* IEEE754.Classification *)
 
 Abbreviation Classification := Classification.T.
 
 (* IEEE 754's rounding-direction attributes that round to the nearest value. *)
-Module Rounding. (* Rounding *)
+Module Rounding. (* IEEE754.Rounding *)
 
+(* IEEE754.Rounding.T *)
 Inductive T : Type :=
   | TiesToEven : T
   | TiesToAway : T.
 
 Abbreviation Rounding := T.
 
-End Rounding. (* Rounding *)
+End Rounding. (* IEEE754.Rounding *)
 
 Abbreviation Rounding := Rounding.T.
 
@@ -66,131 +68,131 @@ Abbreviation Rounding := Rounding.T.
  * number below [modulus]. Each [Parameter] is a field that every format fills,
  * not an axiom.
  *)
-Module Type Format.
+Module Type Format. (* IEEE754.Format *)
 
-(* Format.Bits *)
+(* IEEE754.Format.Bits *)
 Parameter Inline Bits : Type.
 
-Module width. (* Format.width *)
+Module width. (* IEEE754.Format.width *)
 
-(* Format.width.exponent *)
+(* IEEE754.Format.width.exponent *)
 Parameter Inline exponent : Nat.Fast.
 
-Module significand. (* Format.width.significand *)
+Module significand. (* IEEE754.Format.width.significand *)
 
-(* Format.width.significand.trailing *)
+(* IEEE754.Format.width.significand.trailing *)
 Parameter Inline trailing : Nat.Fast.
 
-End significand. (* Format.width.significand *)
+End significand. (* IEEE754.Format.width.significand *)
 
-End width. (* Format.width *)
+End width. (* IEEE754.Format.width *)
 
 (* The number of significand bits, the leading one included. *)
-(* Format.precision *)
+(* IEEE754.Format.precision *)
 Parameter Inline precision : Nat.Fast.
 
-(* Format.bias *)
+(* IEEE754.Format.bias *)
 Parameter Inline bias : Nat.Fast.
 
-Module exponent. (* Format.exponent *)
+Module exponent. (* IEEE754.Format.exponent *)
 
-(* Format.exponent.maximum *)
+(* IEEE754.Format.exponent.maximum *)
 Parameter Inline maximum : Bin.Signed.
 
-(* Format.exponent.minimum *)
+(* IEEE754.Format.exponent.minimum *)
 Parameter Inline minimum : Bin.Signed.
 
-Module maximum. (* Format.exponent.maximum *)
+Module maximum. (* IEEE754.Format.exponent.maximum *)
 
-(* Format.exponent.maximum.specification *)
+(* IEEE754.Format.exponent.maximum.specification *)
 Parameter specification : exponent.maximum = bias.
 
-End maximum. (* Format.exponent.maximum *)
+End maximum. (* IEEE754.Format.exponent.maximum *)
 
-Module minimum. (* Format.exponent.minimum *)
+Module minimum. (* IEEE754.Format.exponent.minimum *)
 
-(* Format.exponent.minimum.specification *)
+(* IEEE754.Format.exponent.minimum.specification *)
 Parameter specification : exponent.minimum = (1 - exponent.maximum)%b.
 
-End minimum. (* Format.exponent.minimum *)
+End minimum. (* IEEE754.Format.exponent.minimum *)
 
-End exponent. (* Format.exponent *)
+End exponent. (* IEEE754.Format.exponent *)
 
-Module convert. (* Format.convert *)
+Module convert. (* IEEE754.Format.convert *)
 
-Module into. (* Format.convert.into *)
+Module into. (* IEEE754.Format.convert.into *)
 
-Module nat0. (* Format.convert.into.nat0 *)
+Module nat0. (* IEEE754.Format.convert.into.nat0 *)
 
-(* Format.convert.into.nat0.fast *)
+(* IEEE754.Format.convert.into.nat0.fast *)
 Parameter Inline fast : Bits -> Nat0.Fast.
 
-End nat0. (* Format.convert.into.nat0 *)
+End nat0. (* IEEE754.Format.convert.into.nat0 *)
 
-End into. (* Format.convert.into *)
+End into. (* IEEE754.Format.convert.into *)
 
-Module from. (* Format.convert.from *)
+Module from. (* IEEE754.Format.convert.from *)
 
-Module nat0. (* Format.convert.from.nat0 *)
+Module nat0. (* IEEE754.Format.convert.from.nat0 *)
 
-(* Format.convert.from.nat0.fast *)
+(* IEEE754.Format.convert.from.nat0.fast *)
 Parameter Inline fast : Nat0.Fast -> Bits.
 
-End nat0. (* Format.convert.from.nat0 *)
+End nat0. (* IEEE754.Format.convert.from.nat0 *)
 
-End from. (* Format.convert.from *)
+End from. (* IEEE754.Format.convert.from *)
 
-End convert. (* Format.convert *)
+End convert. (* IEEE754.Format.convert *)
 
 (* The number of bit patterns. *)
-(* Format.modulus *)
+(* IEEE754.Format.modulus *)
 Parameter Inline modulus : Nat.Fast.
 
-Module precision. (* Format.precision *)
+Module precision. (* IEEE754.Format.precision *)
 
-(* Format.precision.specification *)
+(* IEEE754.Format.precision.specification *)
 Parameter specification : precision = (++ width.significand.trailing)%nat_fast.
 
-End precision. (* Format.precision *)
+End precision. (* IEEE754.Format.precision *)
 
-Module bias. (* Format.bias *)
+Module bias. (* IEEE754.Format.bias *)
 
 (* Twice one more than the bias is [2^w]. *)
-(* Format.bias.specification *)
+(* IEEE754.Format.bias.specification *)
 Parameter specification : (10 * (++ bias) = 10 ^ width.exponent)%nat_fast.
 
-End bias. (* Format.bias *)
+End bias. (* IEEE754.Format.bias *)
 
-Module modulus. (* Format.modulus *)
+Module modulus. (* IEEE754.Format.modulus *)
 
 (* A sign bit, [w] exponent bits and [t] trailing significand bits. *)
-(* Format.modulus.specification *)
+(* IEEE754.Format.modulus.specification *)
 Parameter specification
   : modulus = (10 * 10 ^ width.exponent * 10 ^ width.significand.trailing)%nat_fast.
 
-End modulus. (* Format.modulus *)
+End modulus. (* IEEE754.Format.modulus *)
 
-Module conversion. (* Format.conversion *)
+Module conversion. (* IEEE754.Format.conversion *)
 
-(* Format.conversion.boundedness *)
+(* IEEE754.Format.conversion.boundedness *)
 Parameter boundedness
   : forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
 
-(* Format.conversion.reduction *)
+(* IEEE754.Format.conversion.reduction *)
 Parameter reduction
   : forall (n : Nat0.Fast),
       convert.into.nat0.fast (convert.from.nat0.fast n) = (n %. modulus)%nat0_fast.
 
-(* Format.conversion.section *)
+(* IEEE754.Format.conversion.section *)
 Parameter section
   : forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
 
-End conversion. (* Format.conversion *)
+End conversion. (* IEEE754.Format.conversion *)
 
-End Format.
+End Format. (* IEEE754.Format *)
 
 (* [2^u] for a positive [u], and [1] otherwise. *)
-(* scale *)
+(* IEEE754.scale *)
 (* [Bin.Signed -> Nat.Fast] *)
 Local Definition scale := fun (u : Bin.Signed) .
   match u with
@@ -201,7 +203,7 @@ Local Definition scale := fun (u : Bin.Signed) .
 (* The value [(-1)^s * n / d * 2^e], the power of two in the numerator or the
  * denominator by the sign of [e].
  *)
-(* value *)
+(* IEEE754.value *)
 (* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> Rational] *)
 Definition value := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   let magnitude :=
@@ -214,9 +216,9 @@ Definition value := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed
   | Bit.One  => Rational.negate magnitude
   end.
 
-Module scaling. (* scaling *)
+Module scaling. (* IEEE754.scaling *)
 
-(* scaling.power *)
+(* IEEE754.scaling.power *)
 Local Lemma power
   : forall (u : Bin.Signed),
       Nat0.Fast.Positive (scale u) = (Nat0.Fast.Positive 10%nat_fast ^ Bin.Signed.ramp u)%nat0_fast.
@@ -228,7 +230,7 @@ Qed.
 (* The powers of two of a sum and of its parts balance: [2^(u + v)] is
  * [2^u * 2^v].
  *)
-(* scaling.addition *)
+(* IEEE754.scaling.addition *)
 Local Lemma addition
   : forall (u : Bin.Signed) (v : Bin.Signed),
       (scale (u + v)%b * (scale (Bin.Signed.negate u) * scale (Bin.Signed.negate v))
@@ -310,7 +312,7 @@ Proof.
   ipso (&positive_injectivity _ _ &facto).
 Qed.
 
-(* scaling.difference *)
+(* IEEE754.scaling.difference *)
 Local Lemma difference
   : forall (x : Nat.Fast) (y : Nat.Fast),
       (scale (x - y)%b * 10 ^ y = scale (y - x)%b * 10 ^ x)%nat_fast.
@@ -343,7 +345,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* scaling.negation *)
+(* IEEE754.scaling.negation *)
 Local Lemma negation
   : forall (j : Bin.Signed), (0 <= j)%b -> scale (Bin.Signed.negate j) = Nat.Fast.Unity.
 Proof.
@@ -358,15 +360,15 @@ Proof.
   - ipso (refl _).
 Qed.
 
-End scaling. (* scaling *)
+End scaling. (* IEEE754.scaling *)
 
-Module exponent. (* exponent *)
+Module exponent. (* IEEE754.exponent *)
 
 (* With [a < x <= 2a], [d < y <= 2d] and [s * y = t * x], the fraction
  * [t * a / (s * d)] lies in [[1/2, 1)] when [y * a < x * d] and in [[1, 2)]
  * otherwise.
  *)
-(* exponent.estimation *)
+(* IEEE754.exponent.estimation *)
 Local Lemma estimation
   : forall (a : Nat.Fast) (d : Nat.Fast) (x : Nat.Fast) (y : Nat.Fast)
       (s : Nat.Fast) (t : Nat.Fast),
@@ -559,12 +561,12 @@ Proof.
       ipso (&multiplication_left_order_strict_cancellation _ _ _ &raised).
 Qed.
 
-End exponent. (* exponent *)
+End exponent. (* IEEE754.exponent *)
 
 (* A [Rational.make] of binary numbers compares as the cross products do. *)
-Module fraction. (* fraction *)
+Module fraction. (* IEEE754.fraction *)
 
-(* fraction.embedding *)
+(* IEEE754.fraction.embedding *)
 Local Lemma embedding
   : forall (u : Nat0.Fast) (v : Nat.Fast),
       (Nat0.Fast.convert.into.nat0 u * Nat.Fast.convert.into.nat v)%z
@@ -578,7 +580,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* fraction.comparison *)
+(* IEEE754.fraction.comparison *)
 Local Lemma comparison
   : forall (x : Nat0.Fast) (y : Nat0.Fast),
       Integer.compare (Nat0.Fast.convert.into.nat0 x) (Nat0.Fast.convert.into.nat0 y)
@@ -589,7 +591,7 @@ Proof.
   match &x with | | p end; match &y with | | q end; ipso (refl _).
 Qed.
 
-(* fraction.equality *)
+(* IEEE754.fraction.equality *)
 Local Lemma equality
   : forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast),
       Rational.make (Nat0.Fast.convert.into.nat0 u) (Nat.Fast.convert.into.nat v)
@@ -619,7 +621,7 @@ Proof.
     ipso (modus aequans &c, &facto).
 Qed.
 
-(* fraction.order *)
+(* IEEE754.fraction.order *)
 Local Lemma order
   : forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast),
       (Rational.make (Nat0.Fast.convert.into.nat0 u) (Nat.Fast.convert.into.nat v)
@@ -650,14 +652,14 @@ Proof.
     ipso (modus aequans &c, (modus aequans &i, (modus aequans &n, &h))).
 Qed.
 
-End fraction. (* fraction *)
+End fraction. (* IEEE754.fraction *)
 
 (* Two values at one exponent compare as the cross products of their
  * fractions, and a value moves to another exponent with its fraction scaled.
  *)
-Module value. (* value *)
+Module value. (* IEEE754.value *)
 
-(* value.order *)
+(* IEEE754.value.order *)
 Local Lemma order
   : forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast) (g : Bin.Signed),
       (value 0%bit u v g < value 0%bit u' v' g)%q
@@ -731,7 +733,7 @@ Proof.
     ipso (modus aequans &f, (&multiplication_left_order_strict_monotonicity _ _ _ &k &h)).
 Qed.
 
-(* value.equality *)
+(* IEEE754.value.equality *)
 Local Lemma equality
   : forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast) (g : Bin.Signed),
       value 0%bit u v g = value 0%bit u' v' g
@@ -805,7 +807,7 @@ Qed.
 (* [a / d * 2^(t + g)] is [(a * 2^t) / d * 2^g], the power of two [2^t] in
  * the numerator or the denominator by the sign of [t].
  *)
-(* value.scaling *)
+(* IEEE754.value.scaling *)
 Local Lemma scaling
   : forall (n : Nat0.Fast) (d : Nat.Fast) (t : Bin.Signed) (g : Bin.Signed),
       value 0%bit n d (t + g)%b
@@ -906,7 +908,7 @@ Proof.
   ipso (modus aequans &f, &facto).
 Qed.
 
-(* value.zero *)
+(* IEEE754.value.zero *)
 Local Lemma zero
   : forall (s : Bit) (d : Nat.Fast) (e : Bin.Signed), value s 0%nat0_fast d e = Rational.Zero.
 Proof.
@@ -928,7 +930,7 @@ Proof.
     ipso &facto.
 Qed.
 
-(* value.positivity *)
+(* IEEE754.value.positivity *)
 Local Lemma positivity
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed), (Rational.Zero < value 0%bit a d e)%q.
 Proof.
@@ -955,7 +957,7 @@ Proof.
   ipso &g.
 Qed.
 
-(* value.negativity *)
+(* IEEE754.value.negativity *)
 Local Lemma negativity
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed), (value 1%bit a d e < Rational.Zero)%q.
 Proof.
@@ -972,7 +974,7 @@ Proof.
 Qed.
 
 (* Equal values of positive fractions have one sign and one magnitude. *)
-(* value.sign *)
+(* IEEE754.value.sign *)
 Local Lemma sign
   : forall (s1 : Bit) (a1 : Nat.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (a2 : Nat.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
@@ -1013,7 +1015,7 @@ Proof.
       ipso (Rational.addition.right.cancellation _ _ _ &facto).
 Qed.
 
-(* value.monotonicity *)
+(* IEEE754.value.monotonicity *)
 Local Lemma monotonicity
   : forall (u : Bin.Signed) (v : Bin.Signed),
       (u <= v)%b
@@ -1148,14 +1150,14 @@ Proof.
               &facto)).
 Qed.
 
-End value. (* value *)
+End value. (* IEEE754.value *)
 
-Module leading. (* leading *)
+Module leading. (* IEEE754.leading *)
 
 (* The exponent [E] of the leading bit of [a / d * 2^e], computed from the
  * lengths and one comparison, has [2^E <= a / d * 2^e < 2^(E + 1)].
  *)
-(* leading.bounds *)
+(* IEEE754.leading.bounds *)
 Local Lemma bounds
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) (E : Bin.Signed),
       E
@@ -1423,7 +1425,7 @@ Proof.
 Qed.
 
 (* One value has one exponent of its leading bit. *)
-(* leading.uniqueness *)
+(* IEEE754.leading.uniqueness *)
 Local Lemma uniqueness
   : forall (E : Bin.Signed) (E' : Bin.Signed) (M : Rational),
       (value 0%bit 1%nat0_fast Nat.Fast.Unity E <= M)%q
@@ -1475,12 +1477,12 @@ Proof.
     + ex (&apart _ _ &greater &u' &l) quodlibet.
 Qed.
 
-End leading. (* leading *)
+End leading. (* IEEE754.leading *)
 
 (* Sums and products of values [value s n d e]. *)
-Module combination. (* combination *)
+Module combination. (* IEEE754.combination *)
 
-(* combination.negation *)
+(* IEEE754.combination.negation *)
 Local Lemma negation
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
       value (~. s)%bit n d e = Rational.negate (value s n d e).
@@ -1497,7 +1499,7 @@ Proof.
     ipso (refl _).
 Qed.
 
-(* combination.sum *)
+(* IEEE754.combination.sum *)
 Local Lemma sum
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
       (value s u v g + value s u' v g)%q = value s (u + u')%nat0_fast v g.
@@ -1606,7 +1608,7 @@ Proof.
 Qed.
 
 (* Opposite signs leave the difference of the numerators. *)
-(* combination.cancellation *)
+(* IEEE754.combination.cancellation *)
 Local Lemma cancellation
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast)
       (g : Bin.Signed),
@@ -1624,7 +1626,7 @@ Proof.
 Qed.
 
 (* Two values at one exponent and one denominator sum to a value there. *)
-(* combination.closure *)
+(* IEEE754.combination.closure *)
 Local Lemma closure
   : forall (s1 : Bit) (u1 : Nat0.Fast) (s2 : Bit) (u2 : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
       forsome (s : Bit) (u : Nat0.Fast), (value s1 u1 v g + value s2 u2 v g)%q = value s u v g.
@@ -1677,7 +1679,7 @@ Proof.
     ipso (combination.sum 1%bit &u1 &u2 &v &g).
 Qed.
 
-(* combination.product *)
+(* IEEE754.combination.product *)
 Local Lemma product
   : forall (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
@@ -1834,7 +1836,7 @@ Proof.
 Qed.
 
 (* A positive numerator gives a value that is not zero. *)
-(* combination.nonvanishing *)
+(* IEEE754.combination.nonvanishing *)
 Local Lemma nonvanishing
   : forall (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       ~ (value s (Nat0.Fast.Positive a) d e = Rational.Zero).
@@ -1851,14 +1853,14 @@ Proof.
     ipso (Ordered.order.strict.irreflexivity (compare := Rational.compare) _ &p).
 Qed.
 
-End combination. (* combination *)
+End combination. (* IEEE754.combination *)
 
 (* Distances of values [value s u v g] at one exponent [g] and one
  * denominator [v], read off their numerators.
  *)
-Module distance. (* distance *)
+Module distance. (* IEEE754.distance *)
 
-(* distance.nonnegativity *)
+(* IEEE754.distance.nonnegativity *)
 Local Lemma nonnegativity
   : forall (u : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed), (Rational.Zero <= value 0%bit u v g)%q.
 Proof.
@@ -1869,7 +1871,7 @@ Proof.
   - ipso (Closure.Reflexive.inclusion _ _ (value.positivity &p &v &g)).
 Qed.
 
-(* distance.forward *)
+(* IEEE754.distance.forward *)
 Local Lemma forward
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast) (g :
     Bin.Signed),
@@ -1921,7 +1923,7 @@ Proof.
     ipso (Rational.magnitude.identity _ (distance.nonnegativity &c &v &g)).
 Qed.
 
-(* distance.backward *)
+(* IEEE754.distance.backward *)
 Local Lemma backward
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (c : Nat0.Fast) (v : Nat.Fast) (g :
     Bin.Signed),
@@ -1935,7 +1937,7 @@ Proof.
   ipso (distance.forward &s &u &u' &c &v &g &h).
 Qed.
 
-(* distance.opposite *)
+(* IEEE754.distance.opposite *)
 Local Lemma opposite
   : forall (s : Bit) (u : Nat0.Fast) (u' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
       Rational.abs (value s u v g - value (Bit.flip s) u' v g)%q = value 0%bit (u + u')%nat0_fast v g.
@@ -1987,7 +1989,7 @@ Proof.
     ipso (Rational.magnitude.identity _ (distance.nonnegativity _ &v &g)).
 Qed.
 
-(* distance.order *)
+(* IEEE754.distance.order *)
 Local Lemma order
   : forall (c : Nat0.Fast) (c' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
       (c <= c')%nat0_fast -> (value 0%bit c v g <= value 0%bit c' v g)%q.
@@ -2028,7 +2030,7 @@ Proof.
     ipso (disjoin _, (modus aequans (value.order &c &v &c' &v &g), &l)).
 Qed.
 
-(* distance.equality *)
+(* IEEE754.distance.equality *)
 Local Lemma equality
   : forall (c : Nat0.Fast) (c' : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
       value 0%bit c v g = value 0%bit c' v g -> c = c'.
@@ -2060,7 +2062,7 @@ Proof.
 Qed.
 
 (* [value.scaling] for either sign. *)
-(* distance.rescaling *)
+(* IEEE754.distance.rescaling *)
 Local Lemma rescaling
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (t : Bin.Signed) (g : Bin.Signed),
       value s n d (t + g)%b
@@ -2074,7 +2076,7 @@ Proof.
 Qed.
 
 (* A numerator and a denominator multiplied by one number give one value. *)
-(* distance.expansion *)
+(* IEEE754.distance.expansion *)
 Local Lemma expansion
   : forall (s : Bit) (n : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed) (c : Nat.Fast),
       value s n v g = value s (n * Nat0.Fast.Positive c)%nat0_fast (v * c)%nat_fast g.
@@ -2104,7 +2106,7 @@ Proof.
   - ipso (congru Rational.negate, &base).
 Qed.
 
-(* distance.magnitude *)
+(* IEEE754.distance.magnitude *)
 Local Lemma magnitude
   : forall (s : Bit) (u : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed),
       Rational.abs (value s u v g) = value 0%bit u v g.
@@ -2117,7 +2119,7 @@ Proof.
     ipso &n.
 Qed.
 
-(* distance.comparison *)
+(* IEEE754.distance.comparison *)
 Local Lemma comparison
   : forall (u : Nat0.Fast) (v : Nat.Fast) (u' : Nat0.Fast) (v' : Nat.Fast) (g : Bin.Signed),
       (u * Nat0.Fast.Positive v' <= u' * Nat0.Fast.Positive v)%nat0_fast
@@ -2132,7 +2134,7 @@ Proof.
 Qed.
 
 (* Multiplying by [2^-c] multiplies the denominator by [2^c]. *)
-(* distance.contraction *)
+(* IEEE754.distance.contraction *)
 Local Lemma contraction
   : forall (u : Nat0.Fast) (v : Nat.Fast) (g : Bin.Signed) (c : Nat.Fast),
       (value 0%bit u v g
@@ -2168,7 +2170,7 @@ Proof.
   ipso (refl _).
 Qed.
 
-End distance. (* distance *)
+End distance. (* IEEE754.distance *)
 
 (* The value [x / y * 2^g], with [x = t * (q * y + r)], against a value
  * [t * m * 2^g] that rounds [x / (t * y)] to the integer [q] or [q + 1], and
@@ -2177,9 +2179,9 @@ End distance. (* distance *)
  * only when it is the other one, both are zero, or both candidates are as
  * near.
  *)
-Module closeness. (* closeness *)
+Module closeness. (* IEEE754.closeness *)
 
-(* closeness.specification *)
+(* IEEE754.closeness.specification *)
 Local Lemma specification
   : forall (s : Bit) (sz : Bit) (y : Nat.Fast) (g : Bin.Signed) (t : Nat.Fast)
       (q : Nat0.Fast) (r : Nat0.Fast) (r' : Nat.Fast) (m : Nat0.Fast) (w : Nat0.Fast),
@@ -2625,15 +2627,15 @@ Proof.
             ipso (disjoin _, (disjoin _, (conjoin (symm &tie), (disjoin &wz, _)))).
 Qed.
 
-End closeness. (* closeness *)
+End closeness. (* IEEE754.closeness *)
 
 (* Laws of the nearer of two values. *)
-Module nearness. (* nearness *)
+Module nearness. (* IEEE754.nearness *)
 
 (* When [r] is no farther from [c] than [w], their sum is at most [c + c] for
  * [w] below [r] and at least [c + c] for [w] above it.
  *)
-(* nearness.midpoint *)
+(* IEEE754.nearness.midpoint *)
 Local Lemma midpoint
   : forall (c : Rational) (r : Rational) (w : Rational),
       (Rational.abs (c - r)%q <= Rational.abs (c - w)%q)%q
@@ -2775,13 +2777,14 @@ Proof.
                   quodlibet.
 Qed.
 
-End nearness. (* nearness *)
+End nearness. (* IEEE754.nearness *)
 
 (* A number of a format [F]: its bits, read as IEEE 754 reads them, and the
  * laws of that reading.
  *)
-Module Laws (F : Format).
+Module Laws (F : Format). (* IEEE754.Laws *)
 
+(* IEEE754.Laws.T *)
 Inductive T : Type :=
   | introduction : F.Bits -> T.
 
@@ -2789,12 +2792,12 @@ Inductive T : Type :=
  * NaN with its sign and payload, or a finite value [m * 2^e] with its sign,
  * [e] the exponent of the least significant bit of [m].
  *)
-Module Representation. (* Laws.Representation *)
+Module Representation. (* IEEE754.Laws.Representation *)
 
-Module bounds. (* Laws.Representation.bounds *)
+Module bounds. (* IEEE754.Laws.Representation.bounds *)
 
 (* A payload is not zero and has at most [t] bits. *)
-(* Laws.Representation.bounds.payload *)
+(* IEEE754.Laws.Representation.bounds.payload *)
 (* [Nat0.Fast -> Bool] *)
 Definition payload := fun (n : Nat0.Fast) .
   (Nat0.Fast.less_than 0%nat0_fast n
@@ -2803,7 +2806,7 @@ Definition payload := fun (n : Nat0.Fast) .
 (* [m] has exactly [p] bits and [e] runs from [emin - (p - 1)] to
  * [emax - (p - 1)], [p - 1] being [t].
  *)
-(* Laws.Representation.bounds.normal *)
+(* IEEE754.Laws.Representation.bounds.normal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
 Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
   (Nat0.Fast.less_than_or_equal_to (10 ^ F.width.significand.trailing)%nat_fast m
@@ -2814,15 +2817,16 @@ Definition normal := fun (m : Nat0.Fast) (e : Bin.Signed) .
       e (F.exponent.maximum - F.width.significand.trailing)%b)%bool.
 
 (* [m] is positive with fewer than [p] bits and [e] is [emin - (p - 1)]. *)
-(* Laws.Representation.bounds.subnormal *)
+(* IEEE754.Laws.Representation.bounds.subnormal *)
 (* [Nat0.Fast -> Bin.Signed -> Bool] *)
 Definition subnormal := fun (m : Nat0.Fast) (e : Bin.Signed) .
   (Nat0.Fast.less_than 0%nat0_fast m
     && Nat0.Fast.less_than m (10 ^ F.width.significand.trailing)%nat_fast
     && Bin.Signed.equal_to e (F.exponent.minimum - F.width.significand.trailing)%b)%bool.
 
-End bounds. (* Laws.Representation.bounds *)
+End bounds. (* IEEE754.Laws.Representation.bounds *)
 
+(* IEEE754.Laws.Representation.T *)
 Inductive T : Type :=
   | Zero     : Bit -> T
   | Infinity : Bit -> T
@@ -2835,28 +2839,28 @@ Inductive T : Type :=
 
 Abbreviation Representation := T.
 
-Module test. (* Laws.Representation.test *)
+Module test. (* IEEE754.Laws.Representation.test *)
 
-Module bounds := bounds. (* Laws.Representation.test.bounds *)
+Module bounds := bounds. (* IEEE754.Laws.Representation.test.bounds *)
 
 (* The leading bit of a payload of [t] bits is 1: twice the payload reaches
  * [2^t].
  *)
-(* Laws.Representation.test.quiet *)
+(* IEEE754.Laws.Representation.test.quiet *)
 (* [Nat0.Fast -> Bool] *)
 Definition quiet := fun (n : Nat0.Fast) .
   Nat0.Fast.less_than_or_equal_to (10 ^ F.width.significand.trailing)%nat_fast (10 * n)%nat0_fast.
 
-End test. (* Laws.Representation.test *)
+End test. (* IEEE754.Laws.Representation.test *)
 
-End Representation. (* Laws.Representation *)
+End Representation. (* IEEE754.Laws.Representation *)
 
 Abbreviation Representation := Representation.T.
 
-Module field. (* Laws.field *)
+Module field. (* IEEE754.Laws.field *)
 
 (* The sign bit, the highest. *)
-(* Laws.field.sign *)
+(* IEEE754.Laws.field.sign *)
 (* [F.Bits -> Bit] *)
 Local Definition sign := fun (x : F.Bits) .
   match ((F.convert.into.nat0.fast x /. (10 ^ F.width.significand.trailing)%nat_fast)
@@ -2866,28 +2870,28 @@ Local Definition sign := fun (x : F.Bits) .
   end.
 
 (* The biased exponent, the [w] bits below the sign bit. *)
-(* Laws.field.exponent *)
+(* IEEE754.Laws.field.exponent *)
 (* [F.Bits -> Nat0.Fast] *)
 Local Definition exponent := fun (x : F.Bits) .
   ((F.convert.into.nat0.fast x /. (10 ^ F.width.significand.trailing)%nat_fast)
     %. (10 ^ F.width.exponent)%nat_fast)%nat0_fast.
 
-Module significand. (* Laws.field.significand *)
+Module significand. (* IEEE754.Laws.field.significand *)
 
 (* The [t] lowest bits. *)
-(* Laws.field.significand.trailing *)
+(* IEEE754.Laws.field.significand.trailing *)
 (* [F.Bits -> Nat0.Fast] *)
 Local Definition trailing := fun (x : F.Bits) .
   (F.convert.into.nat0.fast x %. (10 ^ F.width.significand.trailing)%nat_fast)%nat0_fast.
 
-End significand. (* Laws.field.significand *)
+End significand. (* IEEE754.Laws.field.significand *)
 
-End field. (* Laws.field *)
+End field. (* IEEE754.Laws.field *)
 
 (* The bits with the sign [s], the biased exponent [exponent] and the trailing
  * significand [trailing].
  *)
-(* Laws.assemble *)
+(* IEEE754.Laws.assemble *)
 (* [Bit -> Nat0.Fast -> Nat0.Fast -> F.Bits] *)
 Local Definition assemble := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
   F.convert.from.nat0.fast
@@ -2900,7 +2904,7 @@ Local Definition assemble := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Na
  * pass the checks and never exceed all ones; the branches for the other case
  * answer a zero or an infinity of the same sign.
  *)
-(* Laws.decode *)
+(* IEEE754.Laws.decode *)
 (* [Bit -> Nat0.Fast -> Nat0.Fast -> Representation] *)
 Local Definition decode := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast) .
   match exponent with
@@ -2951,18 +2955,18 @@ Local Definition decode := fun (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0
       end
   end.
 
-Module convert. (* Laws.convert *)
+Module convert. (* IEEE754.Laws.convert *)
 
-Module into. (* Laws.convert.into *)
+Module into. (* IEEE754.Laws.convert.into *)
 
-(* Laws.convert.into.bits *)
+(* IEEE754.Laws.convert.into.bits *)
 (* [T -> F.Bits] *)
 Definition bits := fun (x : T) .
   match x with
   | Laws.introduction b => b
   end.
 
-(* Laws.convert.into.representation *)
+(* IEEE754.Laws.convert.into.representation *)
 (* [T -> Representation] *)
 Definition representation := fun (x : T) .
   decode
@@ -2973,7 +2977,7 @@ Definition representation := fun (x : T) .
 (* The value of a zero or a finite number, [None] for an infinity or a NaN.
  * The value is unary inside, so this states laws and is not for computing.
  *)
-(* Laws.convert.into.rational *)
+(* IEEE754.Laws.convert.into.rational *)
 (* [T -> Option Rational] *)
 Definition rational := fun (x : T) .
   match convert.into.representation x with
@@ -2998,18 +3002,18 @@ Definition rational := fun (x : T) .
       end
   end.
 
-End into. (* Laws.convert.into *)
+End into. (* IEEE754.Laws.convert.into *)
 
-Module from. (* Laws.convert.from *)
+Module from. (* IEEE754.Laws.convert.from *)
 
-(* Laws.convert.from.bits *)
+(* IEEE754.Laws.convert.from.bits *)
 (* [F.Bits -> T] *)
 Definition bits := fun (b : F.Bits) . Laws.introduction b.
 
 (* A normal value keeps [m] less its leading bit and its biased exponent
  * [e + t + bias]; a subnormal one keeps [m] over an exponent field of 0.
  *)
-(* Laws.convert.from.representation *)
+(* IEEE754.Laws.convert.from.representation *)
 (* [Representation -> T] *)
 Definition representation := fun (r : Representation) .
   match r with
@@ -3031,11 +3035,11 @@ Definition representation := fun (r : Representation) .
       end
   end.
 
-End from. (* Laws.convert.from *)
+End from. (* IEEE754.Laws.convert.from *)
 
-End convert. (* Laws.convert *)
+End convert. (* IEEE754.Laws.convert *)
 
-(* Laws.classify *)
+(* IEEE754.Laws.classify *)
 (* [T -> Classification] *)
 Definition classify := fun (x : T) .
   match convert.into.representation x with
@@ -3063,9 +3067,9 @@ Definition classify := fun (x : T) .
       end
   end.
 
-Module test. (* Laws.test *)
+Module test. (* IEEE754.Laws.test *)
 
-(* Laws.test.zero *)
+(* IEEE754.Laws.test.zero *)
 (* [T -> Bool] *)
 Definition zero := fun (x : T) .
   match classify x with
@@ -3074,7 +3078,7 @@ Definition zero := fun (x : T) .
   | _                           => false
   end.
 
-(* Laws.test.subnormal *)
+(* IEEE754.Laws.test.subnormal *)
 (* [T -> Bool] *)
 Definition subnormal := fun (x : T) .
   match classify x with
@@ -3083,7 +3087,7 @@ Definition subnormal := fun (x : T) .
   | _                                => false
   end.
 
-(* Laws.test.normal *)
+(* IEEE754.Laws.test.normal *)
 (* [T -> Bool] *)
 Definition normal := fun (x : T) .
   match classify x with
@@ -3093,7 +3097,7 @@ Definition normal := fun (x : T) .
   end.
 
 (* Zero, subnormal or normal. *)
-(* Laws.test.finite *)
+(* IEEE754.Laws.test.finite *)
 (* [T -> Bool] *)
 Definition finite := fun (x : T) .
   match classify x with
@@ -3106,7 +3110,7 @@ Definition finite := fun (x : T) .
   | _                                => false
   end.
 
-(* Laws.test.infinite *)
+(* IEEE754.Laws.test.infinite *)
 (* [T -> Bool] *)
 Definition infinite := fun (x : T) .
   match classify x with
@@ -3115,7 +3119,7 @@ Definition infinite := fun (x : T) .
   | _                               => false
   end.
 
-(* Laws.test.nan *)
+(* IEEE754.Laws.test.nan *)
 (* [T -> Bool] *)
 Definition nan := fun (x : T) .
   match classify x with
@@ -3124,9 +3128,9 @@ Definition nan := fun (x : T) .
   | _                           => false
   end.
 
-Module nan. (* Laws.test.nan *)
+Module nan. (* IEEE754.Laws.test.nan *)
 
-(* Laws.test.nan.signaling *)
+(* IEEE754.Laws.test.nan.signaling *)
 (* [T -> Bool] *)
 Definition signaling := fun (x : T) .
   match classify x with
@@ -3134,7 +3138,7 @@ Definition signaling := fun (x : T) .
   | _                           => false
   end.
 
-(* Laws.test.nan.quiet *)
+(* IEEE754.Laws.test.nan.quiet *)
 (* [T -> Bool] *)
 Definition quiet := fun (x : T) .
   match classify x with
@@ -3142,12 +3146,12 @@ Definition quiet := fun (x : T) .
   | _                       => false
   end.
 
-End nan. (* Laws.test.nan *)
+End nan. (* IEEE754.Laws.test.nan *)
 
-Module sign. (* Laws.test.sign *)
+Module sign. (* IEEE754.Laws.test.sign *)
 
 (* The sign bit is 1, a NaN's included, as IEEE 754's isSignMinus reads it. *)
-(* Laws.test.sign.minus *)
+(* IEEE754.Laws.test.sign.minus *)
 (* [T -> Bool] *)
 Definition minus := fun (x : T) .
   match convert.into.representation x with
@@ -3157,45 +3161,45 @@ Definition minus := fun (x : T) .
   | Representation.Finite s _ _ _ => Bit.convert.into.bool s
   end.
 
-End sign. (* Laws.test.sign *)
+End sign. (* IEEE754.Laws.test.sign *)
 
-End test. (* Laws.test *)
+End test. (* IEEE754.Laws.test *)
 
-Module zero. (* Laws.zero *)
+Module zero. (* IEEE754.Laws.zero *)
 
-(* Laws.zero.positive *)
+(* IEEE754.Laws.zero.positive *)
 (* [T] *)
 Definition positive := convert.from.representation (Representation.Zero 0%bit).
 
-(* Laws.zero.negative *)
+(* IEEE754.Laws.zero.negative *)
 (* [T] *)
 Definition negative := convert.from.representation (Representation.Zero 1%bit).
 
-End zero. (* Laws.zero *)
+End zero. (* IEEE754.Laws.zero *)
 
-Module infinity. (* Laws.infinity *)
+Module infinity. (* IEEE754.Laws.infinity *)
 
-(* Laws.infinity.positive *)
+(* IEEE754.Laws.infinity.positive *)
 (* [T] *)
 Definition positive := convert.from.representation (Representation.Infinity 0%bit).
 
-(* Laws.infinity.negative *)
+(* IEEE754.Laws.infinity.negative *)
 (* [T] *)
 Definition negative := convert.from.representation (Representation.Infinity 1%bit).
 
-End infinity. (* Laws.infinity *)
+End infinity. (* IEEE754.Laws.infinity *)
 
-Module nan. (* Laws.nan *)
+Module nan. (* IEEE754.Laws.nan *)
 
 (* The quiet NaN of sign 0 whose payload is its leading bit alone, [2^(t - 1)]. *)
-(* Laws.nan.quiet *)
+(* IEEE754.Laws.nan.quiet *)
 (* [T] *)
 Definition quiet :=
   convert.from.bits
     (assemble 0%bit (F.bias :: 1)%nat_fast
       (Nat0.Fast.halve (10 ^ F.width.significand.trailing)%nat_fast)).
 
-End nan. (* Laws.nan *)
+End nan. (* IEEE754.Laws.nan *)
 
 (* The two modes round to nearest and differ only at a tie, a value
  * exactly halfway between two neighbours: ties.away rounds half away
@@ -3209,13 +3213,13 @@ End nan. (* Laws.nan *)
  *     0.5         1            0
  *    -2.5        -3           -2
  *)
-Module round. (* Laws.round *)
+Module round. (* IEEE754.Laws.round *)
 
 (* The exponent of the leading bit of [a / d * 2^e]: [a / d] lies between
  * [2^(c - 1)] and [2^(c + 1)] for [c] the difference of the lengths, and one
  * comparison tells which side of [2^c] it is on.
  *)
-(* Laws.round.exponent *)
+(* IEEE754.Laws.round.exponent *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 Local Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   match Nat0.Fast.less_than (10 ^ Nat.Fast.length d * a)%nat_fast (10 ^ Nat.Fast.length a * d)%nat_fast with
@@ -3226,7 +3230,7 @@ Local Definition exponent := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) 
 (* The exponent of the least significant bit the result keeps, its quantum:
  * [p] bits from the leading one, and never below the least exponent.
  *)
-(* Laws.round.quantum *)
+(* IEEE754.Laws.round.quantum *)
 (* [Nat.Fast -> Nat.Fast -> Bin.Signed -> Bin.Signed] *)
 Local Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   Bin.Signed.max
@@ -3236,7 +3240,7 @@ Local Definition quantum := fun (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed) .
 (* [x / y] rounded to the nearest integer; at a tie it goes up when [up] says
  * so of the integer below.
  *)
-(* Laws.round.division *)
+(* IEEE754.Laws.round.division *)
 (* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Nat0.Fast] *)
 Local Definition division := fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) .
   match Nat0.Fast.compare (x %. y + x %. y)%nat0_fast y with
@@ -3252,7 +3256,7 @@ Local Definition division := fun (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Na
 (* [a / d * 2^t] rounded to the nearest integer, the power of two in the
  * numerator or the denominator.
  *)
-(* Laws.round.quotient *)
+(* IEEE754.Laws.round.quotient *)
 (* [(Nat0.Fast -> Bool) -> Nat.Fast -> Nat.Fast -> Bin.Signed -> Nat0.Fast] *)
 Local Definition quotient :=
   fun (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (t : Bin.Signed) .
@@ -3262,7 +3266,7 @@ Local Definition quotient :=
  * zero, [2^p] carried to the next exponent, the infinity of that sign past
  * the largest exponent, or the finite value.
  *)
-(* Laws.round.representation *)
+(* IEEE754.Laws.round.representation *)
 (* [Bit -> Nat0.Fast -> Bin.Signed -> Representation] *)
 Local Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) .
   let significand :=
@@ -3295,7 +3299,7 @@ Local Definition representation := fun (s : Bit) (m : Nat0.Fast) (k : Bin.Signed
   end.
 
 (* The value [a / d * 2^e], rounded at its quantum. *)
-(* Laws.round.nearest *)
+(* IEEE754.Laws.round.nearest *)
 (* [(Nat0.Fast -> Bool) -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> Representation] *)
 Local Definition nearest :=
   fun (up : Nat0.Fast -> Bool) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
@@ -3306,10 +3310,10 @@ Local Definition nearest :=
         (round.quotient up a d (e - round.quantum a d e)%b) (round.quantum a d e)
   end.
 
-Module ties. (* Laws.round.ties *)
+Module ties. (* IEEE754.Laws.round.ties *)
 
 (* A tie goes up exactly when the integer below is odd. *)
-(* Laws.round.ties.even *)
+(* IEEE754.Laws.round.ties.even *)
 (* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
 Definition even := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   convert.from.representation
@@ -3324,16 +3328,16 @@ Definition even := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed)
       s n d e).
 
 (* A tie always goes up, away from zero. *)
-(* Laws.round.ties.away *)
+(* IEEE754.Laws.round.ties.away *)
 (* [Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
 Definition away := fun (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) .
   convert.from.representation (round.nearest (fun (_ : Nat0.Fast) . true) s n d e).
 
-End ties. (* Laws.round.ties *)
+End ties. (* IEEE754.Laws.round.ties *)
 
-End round. (* Laws.round *)
+End round. (* IEEE754.Laws.round *)
 
-(* Laws.round *)
+(* IEEE754.Laws.round *)
 (* [Rounding -> Bit -> Nat0.Fast -> Nat.Fast -> Bin.Signed -> T] *)
 Definition round := fun (m : Rounding) .
   match m with
@@ -3342,7 +3346,7 @@ Definition round := fun (m : Rounding) .
   end.
 
 (* The sign bit flipped, a NaN's included. *)
-(* Laws.negate *)
+(* IEEE754.Laws.negate *)
 (* [T -> T] *)
 Definition negate := fun (x : T) .
   convert.from.representation
@@ -3354,7 +3358,7 @@ Definition negate := fun (x : T) .
       end).
 
 (* The sign bit cleared, a NaN's included. *)
-(* Laws.abs *)
+(* IEEE754.Laws.abs *)
 (* [T -> T] *)
 Definition abs := fun (x : T) .
   convert.from.representation
@@ -3365,13 +3369,13 @@ Definition abs := fun (x : T) .
       | Representation.Finite _ n e a => Representation.Finite 0%bit n e a
       end).
 
-Module add. (* Laws.add *)
+Module add. (* IEEE754.Laws.add *)
 
 (* The sum of [(-1)^sx * mx * 2^ex] and [(-1)^sy * my * 2^ey], both read at
  * the lower exponent, rounded once; equal magnitudes of opposite signs give
  * [+0].
  *)
-(* Laws.add.finite *)
+(* IEEE754.Laws.add.finite *)
 (* [Rounding -> Bit -> Nat0.Fast -> Bin.Signed -> Bit -> Nat0.Fast -> Bin.Signed -> T] *)
 Local Definition finite :=
   fun (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
@@ -3389,13 +3393,13 @@ Local Definition finite :=
       end
   end.
 
-End add. (* Laws.add *)
+End add. (* IEEE754.Laws.add *)
 
 (* A NaN operand or infinities of opposite signs give [nan.quiet], an
  * infinity otherwise wins, two zeros give [-0] only when both are [-0], and a
  * zero leaves the other operand's value.
  *)
-(* Laws.add *)
+(* IEEE754.Laws.add *)
 (* [Rounding -> T -> T -> T] *)
 Definition add := fun (m : Rounding) (x : T) (y : T) .
   match convert.into.representation x, convert.into.representation y with
@@ -3416,7 +3420,7 @@ Definition add := fun (m : Rounding) (x : T) (y : T) .
       add.finite m sx mx ex sy my ey
   end.
 
-(* Laws.sub *)
+(* IEEE754.Laws.sub *)
 (* [Rounding -> T -> T -> T] *)
 Definition sub := fun (m : Rounding) (x : T) (y : T) . add m x (negate y).
 
@@ -3424,7 +3428,7 @@ Definition sub := fun (m : Rounding) (x : T) (y : T) . add m x (negate y).
  * otherwise the sign is the xor of the signs, and an infinity or a zero
  * operand gives an infinity or a zero.
  *)
-(* Laws.mul *)
+(* IEEE754.Laws.mul *)
 (* [Rounding -> T -> T -> T] *)
 Definition mul := fun (m : Rounding) (x : T) (y : T) .
   match convert.into.representation x, convert.into.representation y with
@@ -3453,7 +3457,7 @@ Definition mul := fun (m : Rounding) (x : T) (y : T) .
  * infinity, and a zero or an infinite divisor a zero. A finite significand is
  * never zero, so the branch for one reads it as a zero divisor.
  *)
-(* Laws.div *)
+(* IEEE754.Laws.div *)
 (* [Rounding -> T -> T -> T] *)
 Definition div := fun (m : Rounding) (x : T) (y : T) .
   match convert.into.representation x, convert.into.representation y with
@@ -3481,7 +3485,7 @@ Definition div := fun (m : Rounding) (x : T) (y : T) .
       end
   end.
 
-Module root. (* Laws.root *)
+Module root. (* IEEE754.Laws.root *)
 
 (* A NaN, [-inf] and a negative nonzero value give [nan.quiet], and a zero
  * or [+inf] is its own root. A positive value is [n * 4^k] for
@@ -3490,7 +3494,7 @@ Module root. (* Laws.root *)
  * between [q * 2^k] and [(q + 1) * 2^k] otherwise, where [(q + 1/2) * 2^k]
  * stands for it; a finite significand is never zero, so its branch gives [x].
  *)
-(* Laws.root.square *)
+(* IEEE754.Laws.root.square *)
 (* [Rounding -> T -> T] *)
 Definition square := fun (m : Rounding) (x : T) .
   match convert.into.representation x with
@@ -3512,11 +3516,11 @@ Definition square := fun (m : Rounding) (x : T) .
       end
   end.
 
-End root. (* Laws.root *)
+End root. (* IEEE754.Laws.root *)
 
-Module precision. (* Laws.precision *)
+Module precision. (* IEEE754.Laws.precision *)
 
-(* Laws.precision.doubling *)
+(* IEEE754.Laws.precision.doubling *)
 Local Lemma doubling
   : (10 ^ F.precision = (10 ^ F.width.significand.trailing) :: 0)%nat_fast.
 Proof.
@@ -3545,12 +3549,12 @@ Proof.
   ipso (Nat.Fast.conversion.injectivity &facto).
 Qed.
 
-End precision. (* Laws.precision *)
+End precision. (* IEEE754.Laws.precision *)
 
-Module assembly. (* Laws.assembly *)
+Module assembly. (* IEEE754.Laws.assembly *)
 
 (* Below [2^w] and [2^t] the fields are read back as they were written. *)
-(* Laws.assembly.retraction *)
+(* IEEE754.Laws.assembly.retraction *)
 Local Lemma retraction
   : forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
       (exponent < (10 ^ F.width.exponent)%nat_fast)%nat0_fast
@@ -3719,7 +3723,7 @@ Qed.
 (* The bits are below [2 * 2^w * 2^t], so what lies above the exponent field
  * is 0 or 1, the sign bit.
  *)
-(* Laws.assembly.section *)
+(* IEEE754.Laws.assembly.section *)
 Local Lemma section
   : forall (x : F.Bits),
       assemble (field.sign x) (field.exponent x) (field.significand.trailing x) = x.
@@ -3878,14 +3882,14 @@ Proof.
   ipso (F.conversion.section &x).
 Qed.
 
-End assembly. (* Laws.assembly *)
+End assembly. (* IEEE754.Laws.assembly *)
 
 (* The exponent [e] of a normal value and its biased exponent [e + t + bias]
  * meet the bounds at the same places.
  *)
-Module biasing. (* Laws.biasing *)
+Module biasing. (* IEEE754.Laws.biasing *)
 
-(* Laws.biasing.minimum *)
+(* IEEE754.Laws.biasing.minimum *)
 Local Lemma minimum
   : forall (e : Bin.Signed),
       Bin.Signed.less_than_or_equal_to
@@ -3930,7 +3934,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Laws.biasing.maximum *)
+(* IEEE754.Laws.biasing.maximum *)
 Local Lemma maximum
   : forall (e : Bin.Signed),
       Bin.Signed.less_than_or_equal_to
@@ -3987,13 +3991,13 @@ Proof.
   quod idem est.
 Qed.
 
-End biasing. (* Laws.biasing *)
+End biasing. (* IEEE754.Laws.biasing *)
 
-Module conversion. (* Laws.conversion *)
+Module conversion. (* IEEE754.Laws.conversion *)
 
-Module bits. (* Laws.conversion.bits *)
+Module bits. (* IEEE754.Laws.conversion.bits *)
 
-(* Laws.conversion.bits.retraction *)
+(* IEEE754.Laws.conversion.bits.retraction *)
 Theorem retraction : forall (b : F.Bits), convert.into.bits (convert.from.bits b) = b.
 Proof.
   intro b.
@@ -4001,7 +4005,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Laws.conversion.bits.section *)
+(* IEEE754.Laws.conversion.bits.section *)
 Theorem section : forall (x : T), convert.from.bits (convert.into.bits x) = x.
 Proof.
   intro x.
@@ -4011,11 +4015,11 @@ Proof.
   quod idem est.
 Qed.
 
-End bits. (* Laws.conversion.bits *)
+End bits. (* IEEE754.Laws.conversion.bits *)
 
-Module representation. (* Laws.conversion.representation *)
+Module representation. (* IEEE754.Laws.conversion.representation *)
 
-(* Laws.conversion.representation.reading *)
+(* IEEE754.Laws.conversion.representation.reading *)
 Local Lemma reading
   : forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
       (exponent < (10 ^ F.width.exponent)%nat_fast)%nat0_fast
@@ -4033,7 +4037,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Laws.conversion.representation.decoding *)
+(* IEEE754.Laws.conversion.representation.decoding *)
 Local Lemma decoding
   : forall (s : Bit) (exponent : Nat0.Fast) (trailing : Nat0.Fast),
       (exponent < (10 ^ F.width.exponent)%nat_fast)%nat0_fast
@@ -4446,7 +4450,7 @@ Proof.
         quodlibet.
 Qed.
 
-(* Laws.conversion.representation.retraction *)
+(* IEEE754.Laws.conversion.representation.retraction *)
 Theorem retraction
   : forall (r : Representation), convert.into.representation (convert.from.representation r) = r.
 Proof.
@@ -4791,7 +4795,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* Laws.conversion.representation.section *)
+(* IEEE754.Laws.conversion.representation.section *)
 Theorem section
   : forall (x : T), convert.from.representation (convert.into.representation x) = x.
 Proof.
@@ -4832,7 +4836,7 @@ Proof.
 Qed.
 
 (* Two numbers of one representation are one number. *)
-(* Laws.conversion.representation.injectivity *)
+(* IEEE754.Laws.conversion.representation.injectivity *)
 Theorem injectivity
   : forall (x : T) (y : T), convert.into.representation x = convert.into.representation y -> x = y.
 Proof.
@@ -4842,16 +4846,16 @@ Proof.
   ipso &f.
 Qed.
 
-End representation. (* Laws.conversion.representation *)
+End representation. (* IEEE754.Laws.conversion.representation *)
 
-End conversion. (* Laws.conversion *)
+End conversion. (* IEEE754.Laws.conversion *)
 
 (* Each class names the representations it is read from. *)
-Module classification. (* Laws.classification *)
+Module classification. (* IEEE754.Laws.classification *)
 
-Module zero. (* Laws.classification.zero *)
+Module zero. (* IEEE754.Laws.classification.zero *)
 
-(* Laws.classification.zero.positive *)
+(* IEEE754.Laws.classification.zero.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveZero
@@ -4876,7 +4880,7 @@ Proof.
     ipso (refl _).
 Qed.
 
-(* Laws.classification.zero.negative *)
+(* IEEE754.Laws.classification.zero.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeZero
@@ -4901,11 +4905,11 @@ Proof.
     ipso (refl _).
 Qed.
 
-End zero. (* Laws.classification.zero *)
+End zero. (* IEEE754.Laws.classification.zero *)
 
-Module infinity. (* Laws.classification.infinity *)
+Module infinity. (* IEEE754.Laws.classification.infinity *)
 
-(* Laws.classification.infinity.positive *)
+(* IEEE754.Laws.classification.infinity.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveInfinity
@@ -4930,7 +4934,7 @@ Proof.
     ipso (refl _).
 Qed.
 
-(* Laws.classification.infinity.negative *)
+(* IEEE754.Laws.classification.infinity.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeInfinity
@@ -4955,11 +4959,11 @@ Proof.
     ipso (refl _).
 Qed.
 
-End infinity. (* Laws.classification.infinity *)
+End infinity. (* IEEE754.Laws.classification.infinity *)
 
-Module nan. (* Laws.classification.nan *)
+Module nan. (* IEEE754.Laws.classification.nan *)
 
-(* Laws.classification.nan.quiet *)
+(* IEEE754.Laws.classification.nan.quiet *)
 Theorem quiet
   : forall (x : T),
       classify x = Classification.QuietNaN
@@ -5002,7 +5006,7 @@ Proof.
     ipso (refl _).
 Qed.
 
-(* Laws.classification.nan.signaling *)
+(* IEEE754.Laws.classification.nan.signaling *)
 Theorem signaling
   : forall (x : T),
       classify x = Classification.SignalingNaN
@@ -5045,11 +5049,11 @@ Proof.
     ipso (refl _).
 Qed.
 
-End nan. (* Laws.classification.nan *)
+End nan. (* IEEE754.Laws.classification.nan *)
 
-Module normal. (* Laws.classification.normal *)
+Module normal. (* IEEE754.Laws.classification.normal *)
 
-(* Laws.classification.normal.positive *)
+(* IEEE754.Laws.classification.normal.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveNormal
@@ -5094,7 +5098,7 @@ Proof.
     ipso (refl _).
 Qed.
 
-(* Laws.classification.normal.negative *)
+(* IEEE754.Laws.classification.normal.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeNormal
@@ -5139,11 +5143,11 @@ Proof.
     ipso (refl _).
 Qed.
 
-End normal. (* Laws.classification.normal *)
+End normal. (* IEEE754.Laws.classification.normal *)
 
-Module subnormal. (* Laws.classification.subnormal *)
+Module subnormal. (* IEEE754.Laws.classification.subnormal *)
 
-(* Laws.classification.subnormal.positive *)
+(* IEEE754.Laws.classification.subnormal.positive *)
 Theorem positive
   : forall (x : T),
       classify x = Classification.PositiveSubnormal
@@ -5188,7 +5192,7 @@ Proof.
     ipso (refl _).
 Qed.
 
-(* Laws.classification.subnormal.negative *)
+(* IEEE754.Laws.classification.subnormal.negative *)
 Theorem negative
   : forall (x : T),
       classify x = Classification.NegativeSubnormal
@@ -5233,15 +5237,15 @@ Proof.
     ipso (refl _).
 Qed.
 
-End subnormal. (* Laws.classification.subnormal *)
+End subnormal. (* IEEE754.Laws.classification.subnormal *)
 
-End classification. (* Laws.classification *)
+End classification. (* IEEE754.Laws.classification *)
 
-Module narrowing. (* Laws.narrowing *)
+Module narrowing. (* IEEE754.Laws.narrowing *)
 
-Module rational. (* Laws.narrowing.rational *)
+Module rational. (* IEEE754.Laws.narrowing.rational *)
 
-(* Laws.narrowing.rational.failure *)
+(* IEEE754.Laws.narrowing.rational.failure *)
 Theorem failure : forall (x : T), convert.into.rational x = None <-> test.finite x = false.
 Proof.
   intro x.
@@ -5256,7 +5260,7 @@ Proof.
       divide et impera; intro h; ex &h quodlibet.
 Qed.
 
-(* Laws.narrowing.rational.finite *)
+(* IEEE754.Laws.narrowing.rational.finite *)
 Theorem finite
   : forall (x : T) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
@@ -5280,7 +5284,7 @@ Proof.
     match &s with | | end; ipso (refl _).
 Qed.
 
-(* Laws.narrowing.rational.zero *)
+(* IEEE754.Laws.narrowing.rational.zero *)
 Theorem zero
   : forall (x : T) (s : Bit),
       convert.into.representation x = Representation.Zero s
@@ -5292,11 +5296,11 @@ Proof.
   ipso (refl _).
 Qed.
 
-End rational. (* Laws.narrowing.rational *)
+End rational. (* IEEE754.Laws.narrowing.rational *)
 
-End narrowing. (* Laws.narrowing *)
+End narrowing. (* IEEE754.Laws.narrowing *)
 
-(* Laws.guarding *)
+(* IEEE754.Laws.guarding *)
 Local Lemma guarding
   : forall {X : Type} (x : X) (b : Bool) (f : Assert b -> X),
       Option.unwrap.or x (Assert.guard b f) = x
@@ -5311,10 +5315,10 @@ Qed.
 (* The laws both modes satisfy, each stated once for any [f] that is one of
  * them.
  *)
-Module rounding. (* Laws.rounding *)
+Module rounding. (* IEEE754.Laws.rounding *)
 
 (* Every value [round.representation] gives carries the sign [s]. *)
-(* Laws.rounding.representation *)
+(* IEEE754.Laws.rounding.representation *)
 Local Lemma representation
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed),
       test.sign.minus (convert.from.representation (round.representation s m k))
@@ -5359,7 +5363,7 @@ Proof.
     + ipso (refl _).
 Qed.
 
-(* Laws.rounding.signing *)
+(* IEEE754.Laws.rounding.signing *)
 Local Lemma signing
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       test.sign.minus (convert.from.representation (round.nearest up s a d e))
@@ -5370,7 +5374,7 @@ Proof.
   ipso (rounding.representation &s _ _).
 Qed.
 
-(* Laws.rounding.precision *)
+(* IEEE754.Laws.rounding.precision *)
 Local Lemma precision
   : (F.width.significand.trailing + 1)%b = Bin.Signed.Positive F.precision.
 Proof.
@@ -5390,7 +5394,7 @@ Qed.
 (* The quantum is [p] bits below the leading one, or the least exponent
  * above that.
  *)
-(* Laws.rounding.quantum *)
+(* IEEE754.Laws.rounding.quantum *)
 Local Lemma quantum
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (round.quantum a d e = (round.exponent a d e - F.width.significand.trailing)%b
@@ -5428,7 +5432,7 @@ Qed.
 (* At the quantum [k] the value is [x / y * 2^k] with [x / y] below [2^p],
  * and at least [2^(p - 1)] unless [k] is the least exponent.
  *)
-(* Laws.rounding.range *)
+(* IEEE754.Laws.rounding.range *)
 Local Lemma range
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       ((Nat0.Fast.Positive (scale (e - round.quantum a d e)%b) * a)
@@ -5651,7 +5655,7 @@ Proof.
 Qed.
 
 (* [2^p] is twice [2^(p - 1)]. *)
-(* Laws.rounding.binade *)
+(* IEEE754.Laws.rounding.binade *)
 Local Lemma binade
   : (Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
     = Nat0.Fast.Positive 10%nat_fast
@@ -5671,7 +5675,7 @@ Proof.
 Qed.
 
 (* The least exponent is at most the largest. *)
-(* Laws.rounding.span *)
+(* IEEE754.Laws.rounding.span *)
 Local Lemma span
   : (F.exponent.minimum - F.width.significand.trailing
     <= F.exponent.maximum - F.width.significand.trailing)%b.
@@ -5788,7 +5792,7 @@ Qed.
 (* What the assertion of a finite representation says of its significand
  * and exponent.
  *)
-(* Laws.rounding.unpacking *)
+(* IEEE754.Laws.rounding.unpacking *)
 Local Lemma unpacking
   : forall (m : Nat0.Fast) (e : Bin.Signed),
       Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool
@@ -5872,7 +5876,7 @@ Proof.
 Qed.
 
 (* The quantum is never below the least exponent. *)
-(* Laws.rounding.floor *)
+(* IEEE754.Laws.rounding.floor *)
 Local Lemma floor
   : forall (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (F.exponent.minimum - F.width.significand.trailing <= round.quantum a d e)%b.
@@ -5888,7 +5892,7 @@ Proof.
 Qed.
 
 (* A significand and exponent that pass the test are encoded as they are. *)
-(* Laws.rounding.encoding *)
+(* IEEE754.Laws.rounding.encoding *)
 Local Lemma encoding
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed)
       (h : Assert (Representation.test.bounds.normal m k || Representation.test.bounds.subnormal m k)%bool),
@@ -5949,7 +5953,7 @@ Qed.
 (* A positive significand past the largest exponent is an infinity, carried
  * or not.
  *)
-(* Laws.rounding.infinity *)
+(* IEEE754.Laws.rounding.infinity *)
 Local Lemma infinity
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed),
       (0 < m)%nat0_fast
@@ -6047,7 +6051,7 @@ Qed.
 (* The exponent [emax - p] of the threshold is one below the largest
  * exponent of a least significant bit.
  *)
-(* Laws.rounding.halfway *)
+(* IEEE754.Laws.rounding.halfway *)
 Local Lemma halfway
   : (F.exponent.maximum - F.precision)%b
     = (Bin.Signed.negate 1 + (F.exponent.maximum - F.width.significand.trailing))%b.
@@ -6088,7 +6092,7 @@ Qed.
 (* The numerator [2^(p + 1) - 1] of the threshold, one below [2 * 2^p] and
  * at least [2^p].
  *)
-(* Laws.rounding.threshold *)
+(* IEEE754.Laws.rounding.threshold *)
 Local Lemma threshold
   : (1%nat0_fast
       + Nat0.Fast.sub.saturating (Nat0.Fast.Positive ((10 ^ F.precision) :: 0)%nat_fast) 1%nat0_fast
@@ -6171,7 +6175,7 @@ Qed.
 (* A value at or past the threshold [(2^(p + 1) - 1) * 2^(emax - p)] rounds
  * to the infinity of its sign, at a tie rule that goes up from [2^p - 1].
  *)
-(* Laws.rounding.saturation *)
+(* IEEE754.Laws.rounding.saturation *)
 Local Lemma saturation
   : forall (up : Nat0.Fast -> Bool),
       (forall (q : Nat0.Fast),
@@ -6712,7 +6716,7 @@ Qed.
 (* The integer [2^p - 1] below [2^p] is odd, so the rule of [ties.even] goes
  * up from it.
  *)
-(* Laws.rounding.oddness *)
+(* IEEE754.Laws.rounding.oddness *)
 Local Lemma oddness
   : forall (q : Nat0.Fast),
       (++ q)%nat0_fast = Nat0.Fast.Positive (10 ^ F.precision)%nat_fast
@@ -6755,7 +6759,7 @@ Qed.
 (* A value that a finite number has is rounded, at any tie rule, to a
  * finite number of that value.
  *)
-(* Laws.rounding.exactness *)
+(* IEEE754.Laws.rounding.exactness *)
 Local Lemma exactness
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (x : T),
@@ -7104,7 +7108,7 @@ Qed.
 (* A finite value [convert.from.representation] gives back is the value of its
  * significand at its exponent, the carry changing nothing.
  *)
-(* Laws.rounding.reading *)
+(* IEEE754.Laws.rounding.reading *)
 Local Lemma reading
   : forall (s : Bit) (m : Nat0.Fast) (k : Bin.Signed) (r : Rational),
       (m <= Nat0.Fast.Positive (10 ^ F.precision)%nat_fast)%nat0_fast
@@ -7245,7 +7249,7 @@ Qed.
  * divisor: down when the remainder is at most [r'], up when at least, and at
  * a tie as [up] says.
  *)
-(* Laws.rounding.choice *)
+(* IEEE754.Laws.rounding.choice *)
 Local Lemma choice
   : forall (up : Nat0.Fast -> Bool) (x : Nat.Fast) (y : Nat.Fast) (r' : Nat.Fast),
       ((x %. y) + Nat0.Fast.Positive r' = Nat0.Fast.Positive y)%nat0_fast
@@ -7341,7 +7345,7 @@ Proof.
 Qed.
 
 (* The rounded quotient at the quantum is at most [2^p]. *)
-(* Laws.rounding.ceiling *)
+(* IEEE754.Laws.rounding.ceiling *)
 Local Lemma ceiling
   : forall (up : Nat0.Fast -> Bool) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (round.quotient up a d (e - round.quantum a d e)%b
@@ -7441,7 +7445,7 @@ Proof.
 Qed.
 
 (* The value of a finite result is the rounded quotient at the quantum. *)
-(* Laws.rounding.result *)
+(* IEEE754.Laws.rounding.result *)
 Local Lemma result
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (r : Rational),
@@ -7458,7 +7462,7 @@ Qed.
 (* Every finite value is a significand below [2^p] at an exponent no lower
  * than the least, normal unless at the least.
  *)
-(* Laws.rounding.finiteness *)
+(* IEEE754.Laws.rounding.finiteness *)
 Local Lemma finiteness
   : forall (z : T) (w : Rational),
       convert.into.rational z = Some w
@@ -7514,7 +7518,7 @@ Qed.
  * halfway, the rule having decided, between the two neighbours at the
  * quantum, one of which the finite value then is.
  *)
-(* Laws.rounding.proximity *)
+(* IEEE754.Laws.rounding.proximity *)
 Local Lemma proximity
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (z : T) (r : Rational) (w : Rational),
@@ -7942,7 +7946,7 @@ Proof.
 Qed.
 
 (* An exact zero rounds to [+0] whatever its sign. *)
-(* Laws.rounding.zero *)
+(* IEEE754.Laws.rounding.zero *)
 Theorem zero
   : forall (m : Rounding) (s : Bit) (d : Nat.Fast) (e : Bin.Signed),
       round m s 0%nat0_fast d e = zero.positive.
@@ -7954,7 +7958,7 @@ Qed.
 (* A value that is not zero keeps its sign, also when it rounds to zero or
  * overflows.
  *)
-(* Laws.rounding.sign *)
+(* IEEE754.Laws.rounding.sign *)
 Theorem sign
   : forall (m : Rounding) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed),
       test.sign.minus (round m s a d e) = Bit.convert.into.bool s.
@@ -7968,7 +7972,7 @@ Qed.
 (* A value that a finite number already has is returned unchanged, the sign
  * of zero aside.
  *)
-(* Laws.rounding.representability *)
+(* IEEE754.Laws.rounding.representability *)
 Theorem representability
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (x : T),
       convert.into.rational x = Some (value s n d e)
@@ -7986,7 +7990,7 @@ Qed.
 (* A value at or past [(2^(p + 1) - 1) * 2^(emax - p)], which is
  * [2^emax * (2 - 2^-p)], rounds to the infinity of its sign.
  *)
-(* Laws.rounding.overflow *)
+(* IEEE754.Laws.rounding.overflow *)
 Theorem overflow
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
       (value 0%bit
@@ -8041,7 +8045,7 @@ Proof.
             &s &a &d &e &t)).
 Qed.
 
-(* Laws.rounding.null *)
+(* IEEE754.Laws.rounding.null *)
 Local Lemma null
   : forall (m : Rounding) (s : Bit) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
       convert.into.rational (round m s 0%nat0_fast d e) = Some r -> r = Rational.Zero.
@@ -8054,7 +8058,7 @@ Proof.
   ipso (symm (Option.some.injectivity &v)).
 Qed.
 
-(* Laws.rounding.encoded *)
+(* IEEE754.Laws.rounding.encoded *)
 Local Lemma encoded
   : forall (r : Representation) (s : Bit) (m : Nat0.Fast) (e : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e || Representation.test.bounds.subnormal m e)%bool),
@@ -8069,7 +8073,7 @@ Qed.
 (* The significand of a finite result is the rounded quotient, or [2^(p - 1)]
  * when that carried.
  *)
-(* Laws.rounding.significand *)
+(* IEEE754.Laws.rounding.significand *)
 Local Lemma significand
   : forall (s : Bit) (m0 : Nat0.Fast) (k : Bin.Signed) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
       (a : Assert (Representation.test.bounds.normal m e' || Representation.test.bounds.subnormal m e')%bool),
@@ -8181,7 +8185,7 @@ Proof.
 Qed.
 
 (* Every power [2^b] is even. *)
-(* Laws.rounding.evenness *)
+(* IEEE754.Laws.rounding.evenness *)
 Local Lemma evenness
   : forall (b : Nat.Fast),
       forsome (h : Nat0.Fast),
@@ -8208,7 +8212,7 @@ Proof.
 Qed.
 
 (* The rule of [ties.even] leaves an even integer, zero aside. *)
-(* Laws.rounding.balance *)
+(* IEEE754.Laws.rounding.balance *)
 Local Lemma balance
   : forall (q : Nat0.Fast) (m : Nat0.Fast),
       (m = q
@@ -8275,7 +8279,7 @@ Proof.
 Qed.
 
 (* The result, when finite, is a finite value nearest to the exact value. *)
-(* Laws.rounding.nearest *)
+(* IEEE754.Laws.rounding.nearest *)
 Theorem nearest
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T)
       (r : Rational) (w : Rational),
@@ -8305,7 +8309,7 @@ Qed.
 (* In the normal range the result of any tie rule is within [|q| * 2^-p] of
  * the exact value [q].
  *)
-(* Laws.rounding.bound *)
+(* IEEE754.Laws.rounding.bound *)
 Local Lemma bound
   : forall (up : Nat0.Fast -> Bool) (s : Bit) (a : Nat.Fast) (d : Nat.Fast) (e : Bin.Signed)
       (r : Rational),
@@ -8594,7 +8598,7 @@ Qed.
 (* In the normal range the result is within [|q| * 2^-p] of the exact value
  * [q].
  *)
-(* Laws.rounding.error *)
+(* IEEE754.Laws.rounding.error *)
 Theorem error
   : forall (m : Rounding) (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (r : Rational),
       (value 0%bit 1%nat0_fast Nat.Fast.Unity F.exponent.minimum <= Rational.abs (value s n d e))%q
@@ -8620,7 +8624,7 @@ Proof.
 Qed.
 
 (* Two fractions of one value round to one integer. *)
-(* Laws.rounding.proportion *)
+(* IEEE754.Laws.rounding.proportion *)
 Local Lemma proportion
   : forall (up : Nat0.Fast -> Bool) (x1 : Nat.Fast) (y1 : Nat.Fast) (x2 : Nat.Fast) (y2 : Nat.Fast),
       (Nat0.Fast.Positive x1 * Nat0.Fast.Positive y2
@@ -8799,7 +8803,7 @@ Proof.
 Qed.
 
 (* One value rounds alike however it is written. *)
-(* Laws.rounding.coincidence *)
+(* IEEE754.Laws.rounding.coincidence *)
 Local Lemma coincidence
   : forall (up : Nat0.Fast -> Bool) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
@@ -8872,7 +8876,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Laws.rounding.monotonicity *)
+(* IEEE754.Laws.rounding.monotonicity *)
 Theorem monotonicity
   : forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed) (r1 : Rational)
@@ -9011,14 +9015,14 @@ Proof.
       ex &absurd quodlibet.
 Qed.
 
-Module ties. (* Laws.rounding.ties *)
+Module ties. (* IEEE754.Laws.rounding.ties *)
 
-Module even. (* Laws.rounding.ties.even *)
+Module even. (* IEEE754.Laws.rounding.ties.even *)
 
 (* At a tie, a value as near as the result and not its value, the
  * significand of the result is even.
  *)
-(* Laws.rounding.ties.even.parity *)
+(* IEEE754.Laws.rounding.ties.even.parity *)
 Theorem parity
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
       (w : Rational) (s' : Bit) (m : Nat0.Fast) (e' : Bin.Signed)
@@ -9054,12 +9058,12 @@ Proof.
         ipso &e0.
 Qed.
 
-End even. (* Laws.rounding.ties.even *)
+End even. (* IEEE754.Laws.rounding.ties.even *)
 
-Module away. (* Laws.rounding.ties.away *)
+Module away. (* IEEE754.Laws.rounding.ties.away *)
 
 (* At a tie, every value as near as the result is of no larger magnitude. *)
-(* Laws.rounding.ties.away.magnitude *)
+(* IEEE754.Laws.rounding.ties.away.magnitude *)
 Theorem magnitude
   : forall (s : Bit) (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed) (z : T) (r : Rational)
       (w : Rational),
@@ -9111,16 +9115,16 @@ Proof.
             ipso (Closure.Reflexive.reflexivity _).
 Qed.
 
-End away. (* Laws.rounding.ties.away *)
+End away. (* IEEE754.Laws.rounding.ties.away *)
 
-End ties. (* Laws.rounding.ties *)
+End ties. (* IEEE754.Laws.rounding.ties *)
 
-End rounding. (* Laws.rounding *)
+End rounding. (* IEEE754.Laws.rounding *)
 
 (* Each test read off the kind of the representation. *)
-Module testing. (* Laws.testing *)
+Module testing. (* IEEE754.Laws.testing *)
 
-(* Laws.testing.nan *)
+(* IEEE754.Laws.testing.nan *)
 Local Lemma nan
   : forall (x : T),
       test.nan x
@@ -9138,7 +9142,7 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
 Qed.
 
-(* Laws.testing.infinite *)
+(* IEEE754.Laws.testing.infinite *)
 Local Lemma infinite
   : forall (x : T),
       test.infinite x
@@ -9156,7 +9160,7 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
 Qed.
 
-(* Laws.testing.zero *)
+(* IEEE754.Laws.testing.zero *)
 Local Lemma zero
   : forall (x : T),
       test.zero x
@@ -9174,7 +9178,7 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
 Qed.
 
-(* Laws.testing.finite *)
+(* IEEE754.Laws.testing.finite *)
 Local Lemma finite
   : forall (x : T),
       test.finite x
@@ -9193,12 +9197,12 @@ Proof.
   - match (Representation.test.bounds.normal &n &e) with | | end; match &s with | | end; ipso (refl _).
 Qed.
 
-End testing. (* Laws.testing *)
+End testing. (* IEEE754.Laws.testing *)
 
 (* Laws of [negate]. *)
-Module negation. (* Laws.negation *)
+Module negation. (* IEEE754.Laws.negation *)
 
-(* Laws.negation.representation *)
+(* IEEE754.Laws.negation.representation *)
 Local Lemma representation
   : forall (x : T),
       convert.into.representation (negate x)
@@ -9214,7 +9218,7 @@ Proof.
   ipso (conversion.representation.retraction _).
 Qed.
 
-(* Laws.negation.involution *)
+(* IEEE754.Laws.negation.involution *)
 Theorem involution : forall (x : T), negate (negate x) = x.
 Proof.
   intro x.
@@ -9231,7 +9235,7 @@ Proof.
   ipso &f.
 Qed.
 
-(* Laws.negation.nan *)
+(* IEEE754.Laws.negation.nan *)
 Local Lemma nan : forall (x : T), test.nan (negate x) = test.nan x.
 Proof.
   intro x.
@@ -9239,7 +9243,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end; ipso (refl _).
 Qed.
 
-(* Laws.negation.infinity *)
+(* IEEE754.Laws.negation.infinity *)
 Local Lemma infinity : forall (x : T), test.infinite (negate x) = test.infinite x.
 Proof.
   intro x.
@@ -9248,7 +9252,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end; ipso (refl _).
 Qed.
 
-(* Laws.negation.finiteness *)
+(* IEEE754.Laws.negation.finiteness *)
 Local Lemma finiteness : forall (x : T), test.finite (negate x) = test.finite x.
 Proof.
   intro x.
@@ -9256,7 +9260,7 @@ Proof.
   match (convert.into.representation &x) with | s | s | s p a | s n e a end; ipso (refl _).
 Qed.
 
-(* Laws.negation.sign *)
+(* IEEE754.Laws.negation.sign *)
 Theorem sign : forall (x : T), test.sign.minus (negate x) = Bool.negate (test.sign.minus x).
 Proof.
   intro x.
@@ -9266,7 +9270,7 @@ Proof.
     match &s with | | end; ipso (refl _).
 Qed.
 
-(* Laws.negation.rational *)
+(* IEEE754.Laws.negation.rational *)
 Local Lemma rational
   : forall (x : T) (v : Rational),
       convert.into.rational x = Some v
@@ -9299,10 +9303,10 @@ Proof.
     quod idem est.
 Qed.
 
-End negation. (* Laws.negation *)
+End negation. (* IEEE754.Laws.negation *)
 
 (* One value rounds alike however it is written, in either rounding. *)
-(* Laws.coincidence *)
+(* IEEE754.Laws.coincidence *)
 Local Lemma coincidence
   : forall (m : Rounding) (s1 : Bit) (n1 : Nat0.Fast) (d1 : Nat.Fast) (e1 : Bin.Signed)
       (s2 : Bit) (n2 : Nat0.Fast) (d2 : Nat.Fast) (e2 : Bin.Signed),
@@ -9314,11 +9318,11 @@ Proof.
   - ipso (congru convert.from.representation, (rounding.coincidence _ _ _ _ _ _ _ _ _ &h)).
 Qed.
 
-Module addition. (* Laws.addition *)
+Module addition. (* IEEE754.Laws.addition *)
 
-Module finite. (* Laws.addition.finite *)
+Module finite. (* IEEE754.Laws.addition.finite *)
 
-(* Laws.addition.finite.unfolding *)
+(* IEEE754.Laws.addition.finite.unfolding *)
 Local Lemma unfolding
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
@@ -9366,7 +9370,7 @@ Qed.
 (* The sum [add.finite] gives is [round m] of the exact sum, at the lower
  * exponent.
  *)
-(* Laws.addition.finite.alignment *)
+(* IEEE754.Laws.addition.finite.alignment *)
 Local Lemma alignment
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
@@ -9497,7 +9501,7 @@ Proof.
 Qed.
 
 (* [add.finite] is symmetric in its two operands. *)
-(* Laws.addition.finite.commutativity *)
+(* IEEE754.Laws.addition.finite.commutativity *)
 Local Lemma commutativity
   : forall (m : Rounding) (sx : Bit) (mx : Nat0.Fast) (ex : Bin.Signed) (sy : Bit) (my : Nat0.Fast)
       (ey : Bin.Signed),
@@ -9555,12 +9559,12 @@ Proof.
   - ipso (refl _).
 Qed.
 
-End finite. (* Laws.addition.finite *)
+End finite. (* IEEE754.Laws.addition.finite *)
 
 (* The sum of finite numbers whose exact sum [q] is not zero is [q] rounded
  * once, whichever [value s n d e] writes [q].
  *)
-(* Laws.addition.specification *)
+(* IEEE754.Laws.addition.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
       (d : Nat.Fast) (e : Bin.Signed),
@@ -9628,7 +9632,7 @@ Proof.
 Qed.
 
 (* A NaN operand, and infinities of opposite signs, give [nan.quiet]. *)
-(* Laws.addition.nan *)
+(* IEEE754.Laws.addition.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -9677,7 +9681,7 @@ Qed.
 (* An infinity plus a finite number or plus itself is that infinity, on
  * either side.
  *)
-(* Laws.addition.infinity *)
+(* IEEE754.Laws.addition.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.infinite x = true -> test.finite y = true \/ y = x -> add m x y = x /\ add m y x = x.
@@ -9707,7 +9711,7 @@ Qed.
 (* An exact sum of zero is [-0] when both operands are negative and [+0]
  * otherwise.
  *)
-(* Laws.addition.zero *)
+(* IEEE754.Laws.addition.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
       convert.into.rational x = Some vx
@@ -9813,7 +9817,7 @@ Proof.
                   quodlibet.
 Qed.
 
-(* Laws.addition.commutativity *)
+(* IEEE754.Laws.addition.commutativity *)
 Theorem commutativity : forall (m : Rounding) (x : T) (y : T), add m x y = add m y x.
 Proof.
   intros m x y.
@@ -9843,14 +9847,14 @@ Proof.
   - ipso (addition.finite.commutativity &m &sx &mx &ex &sy &my &ey).
 Qed.
 
-End addition. (* Laws.addition *)
+End addition. (* IEEE754.Laws.addition *)
 
-Module subtraction. (* Laws.subtraction *)
+Module subtraction. (* IEEE754.Laws.subtraction *)
 
 (* The difference of finite numbers whose exact difference [q] is not zero
  * is [q] rounded once, whichever [value s n d e] writes [q].
  *)
-(* Laws.subtraction.specification *)
+(* IEEE754.Laws.subtraction.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
       (d : Nat.Fast) (e : Bin.Signed),
@@ -9870,7 +9874,7 @@ Proof.
 Qed.
 
 (* A NaN operand, and infinities of one sign, give [nan.quiet]. *)
-(* Laws.subtraction.nan *)
+(* IEEE754.Laws.subtraction.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -9907,7 +9911,7 @@ Qed.
 (* An infinity less a finite number or less its own negation is that
  * infinity, and a finite number or the negation less it is its negation.
  *)
-(* Laws.subtraction.infinity *)
+(* IEEE754.Laws.subtraction.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.infinite x = true
@@ -9943,7 +9947,7 @@ Qed.
 (* An exact difference of zero is [-0] when the first operand is negative
  * and the second positive, and [+0] otherwise.
  *)
-(* Laws.subtraction.zero *)
+(* IEEE754.Laws.subtraction.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational),
       convert.into.rational x = Some vx
@@ -9964,14 +9968,14 @@ Proof.
       &hz).
 Qed.
 
-End subtraction. (* Laws.subtraction *)
+End subtraction. (* IEEE754.Laws.subtraction *)
 
-Module multiplication. (* Laws.multiplication *)
+Module multiplication. (* IEEE754.Laws.multiplication *)
 
 (* The product of finite numbers whose exact product [q] is not zero is [q]
  * rounded once, whichever [value s n d e] writes [q].
  *)
-(* Laws.multiplication.specification *)
+(* IEEE754.Laws.multiplication.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (s : Bit) (n : Nat0.Fast)
       (d : Nat.Fast) (e : Bin.Signed),
@@ -10022,7 +10026,7 @@ Proof.
 Qed.
 
 (* A NaN operand, and zero by infinity either way, give [nan.quiet]. *)
-(* Laws.multiplication.nan *)
+(* IEEE754.Laws.multiplication.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -10095,7 +10099,7 @@ Qed.
 (* An infinite operand by a nonzero one that is no NaN gives the infinity
  * of the xor of the signs.
  *)
-(* Laws.multiplication.infinity *)
+(* IEEE754.Laws.multiplication.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.infinite x = true \/ test.infinite y = true
@@ -10134,7 +10138,7 @@ Proof.
 Qed.
 
 (* A zero operand by a finite one gives the zero of the xor of the signs. *)
-(* Laws.multiplication.zero *)
+(* IEEE754.Laws.multiplication.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T),
       test.zero x = true \/ test.zero y = true
@@ -10168,7 +10172,7 @@ Proof.
       * ex &b quodlibet.
 Qed.
 
-(* Laws.multiplication.commutativity *)
+(* IEEE754.Laws.multiplication.commutativity *)
 Theorem commutativity : forall (m : Rounding) (x : T) (y : T), mul m x y = mul m y x.
 Proof.
   intros m x y.
@@ -10222,15 +10226,15 @@ Proof.
     ipso &swap.
 Qed.
 
-End multiplication. (* Laws.multiplication *)
+End multiplication. (* IEEE754.Laws.multiplication *)
 
-Module division. (* Laws.division *)
+Module division. (* IEEE754.Laws.division *)
 
 (* The quotient of finite numbers whose exact quotient [q], [vx] times the
  * inverse of [vy], is not zero is [q] rounded once, whichever
  * [value s n d e] writes [q].
  *)
-(* Laws.division.specification *)
+(* IEEE754.Laws.division.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (y : T) (vx : Rational) (vy : Rational) (iy : Rational) (s : Bit)
       (n : Nat0.Fast) (d : Nat.Fast) (e : Bin.Signed),
@@ -10327,7 +10331,7 @@ Proof.
 Qed.
 
 (* A NaN operand, two zeros and two infinities give [nan.quiet]. *)
-(* Laws.division.nan *)
+(* IEEE754.Laws.division.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = true
@@ -10400,7 +10404,7 @@ Qed.
 (* An infinity over a finite number, and a nonzero number that is no NaN
  * over a zero, give the infinity of the xor of the signs.
  *)
-(* Laws.division.infinity *)
+(* IEEE754.Laws.division.infinity *)
 Theorem infinity
   : forall (m : Rounding) (x : T) (y : T),
       test.nan x = false
@@ -10439,7 +10443,7 @@ Qed.
 (* A zero over a nonzero number that is no NaN, and a finite number over an
  * infinity, give the zero of the xor of the signs.
  *)
-(* Laws.division.zero *)
+(* IEEE754.Laws.division.zero *)
 Theorem zero
   : forall (m : Rounding) (x : T) (y : T),
       test.finite x = true
@@ -10475,15 +10479,15 @@ Proof.
       * ex &b quodlibet.
 Qed.
 
-End division. (* Laws.division *)
+End division. (* IEEE754.Laws.division *)
 
 (* The laws of [root.square], the square root. *)
-Module radication. (* Laws.radication *)
+Module radication. (* IEEE754.Laws.radication *)
 
-Module square. (* Laws.radication.square *)
+Module square. (* IEEE754.Laws.radication.square *)
 
 (* Every finite value is a whole multiple of [2^(emin - t)]. *)
-(* Laws.radication.square.grid *)
+(* IEEE754.Laws.radication.square.grid *)
 Local Lemma grid
   : forall (z : T) (w : Rational),
       convert.into.rational z = Some w
@@ -10545,7 +10549,7 @@ Qed.
 (* A NaN, a negative infinity and a negative nonzero value give
  * [nan.quiet].
  *)
-(* Laws.radication.square.nan *)
+(* IEEE754.Laws.radication.square.nan *)
 Theorem nan
   : forall (m : Rounding) (x : T),
       test.nan x = true \/ (test.sign.minus x = true /\ test.zero x = false)
@@ -10577,7 +10581,7 @@ Proof.
     + ipso (refl _).
 Qed.
 
-(* Laws.radication.square.infinity *)
+(* IEEE754.Laws.radication.square.infinity *)
 Theorem infinity : forall (m : Rounding), root.square m infinity.positive = infinity.positive.
 Proof.
   intro m.
@@ -10591,7 +10595,7 @@ Proof.
 Qed.
 
 (* A zero, [+0] or [-0], is its own root. *)
-(* Laws.radication.square.zero *)
+(* IEEE754.Laws.radication.square.zero *)
 Theorem zero : forall (m : Rounding) (x : T), test.zero x = true -> root.square m x = x.
 Proof.
   intros m x h.
@@ -10609,7 +10613,7 @@ Qed.
  * most twice the root, and one above [r] at least twice the root, compared on
  * squares with [4 * x], [value 0 1 1 2] being 4.
  *)
-(* Laws.radication.square.specification *)
+(* IEEE754.Laws.radication.square.specification *)
 Theorem specification
   : forall (m : Rounding) (x : T) (vx : Rational) (r : Rational) (z : T) (w : Rational),
       convert.into.rational x = Some vx
@@ -11270,8 +11274,8 @@ Proof.
           quodlibet.
 Qed.
 
-End square. (* Laws.radication.square *)
+End square. (* IEEE754.Laws.radication.square *)
 
-End radication. (* Laws.radication *)
+End radication. (* IEEE754.Laws.radication *)
 
-End Laws.
+End Laws. (* IEEE754.Laws *)
