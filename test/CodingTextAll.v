@@ -230,6 +230,16 @@ Definition coding_text_all_delivers_ascii_string_literal_bytes_section
   : forall (s : Ascii.String), Ascii.String.convert.from.literal.bytes (Ascii.String.convert.into.literal.bytes s) = Some s
   := Ascii.String.conversion.literal.bytes.section.
 
+Definition coding_text_all_computes_ascii_string_convert_from_dec
+  : Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast) = "12"%a
+    /\ Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 0%nat0_fast) = "0"%a
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_text_all_delivers_ascii_string_conversion_dec_injectivity
+  : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
+      Ascii.String.convert.from.dec d1 = Ascii.String.convert.from.dec d2 -> d1 = d2
+  := @Ascii.String.conversion.dec.injectivity.
+
 Definition coding_text_all_delivers_ascii_string_concatenation_associativity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String), ((s ++ t) ++ u = s ++ (t ++ u))%a
   := Ascii.String.concatenation.associativity.
@@ -543,6 +553,11 @@ Definition coding_text_all_delivers_utf8_string_bytes_injectivity
 Definition coding_text_all_delivers_utf8_string_literal_bytes_section
   : forall (s : Utf8.String), Utf8.String.convert.from.literal.bytes (Utf8.String.convert.into.literal.bytes s) = Some s
   := Utf8.String.conversion.literal.bytes.section.
+
+Definition coding_text_all_delivers_utf8_string_conversion_dec_injectivity
+  : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
+      Utf8.String.convert.from.dec d1 = Utf8.String.convert.from.dec d2 -> d1 = d2
+  := @Utf8.String.conversion.dec.injectivity.
 
 Definition coding_text_all_delivers_utf8_string_concatenation_associativity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String), ((s ++ t) ++ u = s ++ (t ++ u))%utf8

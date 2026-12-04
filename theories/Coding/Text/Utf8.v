@@ -2066,6 +2066,61 @@ End string. (* Utf8.String.conversion.ascii.string *)
 
 End ascii. (* Utf8.String.conversion.ascii *)
 
+Module dec. (* Utf8.String.conversion.dec *)
+
+(* The digits the characters of [s] spell, a character that is no digit passed
+ * over.
+ *)
+(* Utf8.String.conversion.dec.digits *)
+(* [String -> Literal.DEC.Unsigned] *)
+Local Definition digits := fun (s : String) .
+  List.fold.right
+    (fun (c : Utf8) (rest : Literal.DEC.Unsigned) .
+      match Utf8.convert.into.dec c with
+      | Some digit => digit rest
+      | None       => rest
+      end)
+    Literal.DEC.Unsigned.End
+    (convert.into.list s).
+
+(* Utf8.String.conversion.dec.retraction *)
+Local Lemma retraction
+  : forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
+Proof.
+  intros d.
+  simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
+  match &d with
+  | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+    | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  end per Literal.DEC.Unsigned.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+Qed.
+
+(* Two numerals written with the same characters have the same digits. *)
+(* Utf8.String.conversion.dec.injectivity *)
+Theorem injectivity
+  : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
+      convert.from.dec d1 = convert.from.dec d2 -> d1 = d2.
+Proof.
+  intros d1 d2 e.
+  congru conversion.dec.digits, &e |- f.
+  leibniz (conversion.dec.retraction &d1), (conversion.dec.retraction &d2) in &f.
+  ipso &f.
+Qed.
+
+End dec. (* Utf8.String.conversion.dec *)
+
 End conversion. (* Utf8.String.conversion *)
 
 Module membership. (* Utf8.String.membership *)

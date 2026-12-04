@@ -799,6 +799,26 @@ Definition bytes := fun (l : List Literal.Byte) .
 
 End literal. (* Ascii.String.convert.from.literal *)
 
+(* The digits as the characters [0] to [9], the most significant first. *)
+(* Ascii.String.convert.from.dec *)
+(* [Literal.DEC.Unsigned -> String] *)
+Definition dec := fun (d : Literal.DEC.Unsigned) .
+  Ascii.String.introduction
+    ((fix go (d : Literal.DEC.Unsigned) : List Ascii :=
+        match d with
+        | Literal.DEC.Unsigned.End      => []
+        | Literal.DEC.Unsigned.Zero d'  => Ascii.convert.from.byte 0x30%byte :: go d'
+        | Literal.DEC.Unsigned.One d'   => Ascii.convert.from.byte 0x31%byte :: go d'
+        | Literal.DEC.Unsigned.Two d'   => Ascii.convert.from.byte 0x32%byte :: go d'
+        | Literal.DEC.Unsigned.Three d' => Ascii.convert.from.byte 0x33%byte :: go d'
+        | Literal.DEC.Unsigned.Four d'  => Ascii.convert.from.byte 0x34%byte :: go d'
+        | Literal.DEC.Unsigned.Five d'  => Ascii.convert.from.byte 0x35%byte :: go d'
+        | Literal.DEC.Unsigned.Six d'   => Ascii.convert.from.byte 0x36%byte :: go d'
+        | Literal.DEC.Unsigned.Seven d' => Ascii.convert.from.byte 0x37%byte :: go d'
+        | Literal.DEC.Unsigned.Eight d' => Ascii.convert.from.byte 0x38%byte :: go d'
+        | Literal.DEC.Unsigned.Nine d'  => Ascii.convert.from.byte 0x39%byte :: go d'
+        end) d).
+
 End from. (* Ascii.String.convert.from *)
 
 End convert. (* Ascii.String.convert *)
@@ -1051,6 +1071,70 @@ Qed.
 End bytes. (* Ascii.String.conversion.literal.bytes *)
 
 End literal. (* Ascii.String.conversion.literal *)
+
+Module dec. (* Ascii.String.conversion.dec *)
+
+(* The digits the characters of [s] spell, a character that is no digit passed
+ * over.
+ *)
+(* Ascii.String.conversion.dec.digits *)
+(* [String -> Literal.DEC.Unsigned] *)
+Local Definition digits := fun (s : String) .
+  List.fold.right
+    (fun (c : Ascii) (rest : Literal.DEC.Unsigned) .
+      match c with
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 0) => Literal.DEC.Unsigned.Zero rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 0 1) => Literal.DEC.Unsigned.One rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 1 0) => Literal.DEC.Unsigned.Two rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 0 1 1) => Literal.DEC.Unsigned.Three rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 0 0) => Literal.DEC.Unsigned.Four rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 0 1) => Literal.DEC.Unsigned.Five rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 1 0) => Literal.DEC.Unsigned.Six rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 0 1 1 1) => Literal.DEC.Unsigned.Seven rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 1 0 0 0) => Literal.DEC.Unsigned.Eight rest
+      | Ascii.introduction (Byte.introduction 0 0 1 1 1 0 0 1) => Literal.DEC.Unsigned.Nine rest
+      | _                                                      => rest
+      end)
+    Literal.DEC.Unsigned.End
+    (convert.into.list s).
+
+(* Ascii.String.conversion.dec.retraction *)
+Local Lemma retraction
+  : forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
+Proof.
+  intros d.
+  simpl conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
+  match &d with
+  | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+    | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  end per Literal.DEC.Unsigned.induction.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+  - simpl in |- *. leibniz &IH in |- *. quod idem est.
+Qed.
+
+(* Two numerals written with the same characters have the same digits. *)
+(* Ascii.String.conversion.dec.injectivity *)
+Theorem injectivity
+  : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
+      convert.from.dec d1 = convert.from.dec d2 -> d1 = d2.
+Proof.
+  intros d1 d2 e.
+  congru conversion.dec.digits, &e |- f.
+  leibniz (conversion.dec.retraction &d1), (conversion.dec.retraction &d2) in &f.
+  ipso &f.
+Qed.
+
+End dec. (* Ascii.String.conversion.dec *)
 
 End conversion. (* Ascii.String.conversion *)
 
