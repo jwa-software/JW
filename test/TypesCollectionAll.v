@@ -3749,6 +3749,36 @@ Definition types_collection_all_delivers_graph_directed_reachability_reflection
       Assert (Graph.Directed.test.reachable u v g) <-> Graph.Directed.Reachable u v g
   := Graph.Directed.reachability.reflection.
 
+Definition types_collection_all_computes_graph_directed_sort_topological
+  : Graph.Directed.sort.topological types_collection_all_graph_directed
+    = Some (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Graph.Directed.sort.topological
+        (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_graph_directed_test_acyclic
+  : Graph.Directed.test.acyclic types_collection_all_graph_directed = true
+    /\ Graph.Directed.test.acyclic
+        (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
+      = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_graph_directed_sorting_topological_soundness
+  : forall (g : Graph.Directed Nat0.compare) (l : List Nat0),
+      Graph.Directed.sort.topological g = Some l -> Graph.Directed.Topological l g
+  := Graph.Directed.sorting.topological.soundness.
+
+Definition types_collection_all_delivers_graph_directed_sorting_topological_failure
+  : forall (g : Graph.Directed Nat0.compare),
+      Graph.Directed.sort.topological g = None <-> ~ Graph.Directed.Acyclic g
+  := Graph.Directed.sorting.topological.failure.
+
+Definition types_collection_all_delivers_graph_directed_acyclicity_reflection
+  : forall (g : Graph.Directed Nat0.compare),
+      Assert (Graph.Directed.test.acyclic g) <-> Graph.Directed.Acyclic g
+  := Graph.Directed.acyclicity.reflection.
+
 Definition types_collection_all_delivers_graph_directed_equivalence_reflection
   : forall (g1 : Graph.Directed Nat0.compare) (g2 : Graph.Directed Nat0.compare),
       Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
