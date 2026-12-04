@@ -2,7 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From JW Require Import Algebra.Commutative.
 From JW Require Import Algebra.Idempotent.
+From JW Require Import Algebra.Semi.Group.
 From JW Require Import Core.All.
 From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Export Relation.Closure.
@@ -971,6 +973,22 @@ Context
 #[export] Instance Ordered_max_idempotent
   : Idempotent (Ordered.max compare) :=
   {| Idempotent.idempotence := Ordered.maximum.idempotence |}.
+
+#[export] Instance Ordered_min_semigroup
+  : Semi.Group (Ordered.min compare) :=
+  {| Semi.Group.associativity := Ordered.minimum.associativity |}.
+
+#[export] Instance Ordered_max_semigroup
+  : Semi.Group (Ordered.max compare) :=
+  {| Semi.Group.associativity := Ordered.maximum.associativity |}.
+
+#[export] Instance Ordered_min_commutative
+  : Commutative (Ordered.min compare) :=
+  {| Commutative.commutativity := Ordered.minimum.commutativity |}.
+
+#[export] Instance Ordered_max_commutative
+  : Commutative (Ordered.max compare) :=
+  {| Commutative.commutativity := Ordered.maximum.commutativity |}.
 
 (* Under the [<=] of [lt], [min] is the greatest lower bound and [max] the least upper bound. *)
 #[export] Instance Ordered_min_max_lattice
