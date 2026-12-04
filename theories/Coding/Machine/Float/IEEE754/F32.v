@@ -8,6 +8,7 @@ From JW Require Import Core.All.
 From JW Require Import Types.Number.Binary.Bin.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 
@@ -165,6 +166,14 @@ Include IEEE754.Laws Format.
 
 Abbreviation F32 := T.
 
+Instance F32_ordered
+  : Ordered compare.totalOrder totalOrder.LessThan :=
+  {| Ordered.transitivity  := comparison.totalOrder.transitivity
+   ; Ordered.specification := comparison.totalOrder.specification
+   ; Ordered.antisymmetry  := comparison.totalOrder.antisymmetry |}.
+
 End F32. (* F32 *)
 
 Abbreviation F32 := F32.T.
+
+Existing Instance F32.F32_ordered.
