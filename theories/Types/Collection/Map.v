@@ -786,6 +786,20 @@ Definition member := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} 
   | Some _ => true
   end.
 
+(* Whether two maps hold the same pairs, decided on their lists by the tests
+ * of the keys and of the values; the lists are in the order of the keys, so
+ * two trees of one mapping give one list.
+ *)
+(* Map.Sorted.test.equivalent *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop},
+ *   Ordered compare lt -> Comparable V -> Sorted compare V -> Sorted compare V -> Bool]
+ *)
+Definition equivalent
+  := fun {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {D : Comparable V} (m1 : Sorted compare V) (m2 : Sorted compare V) .
+  List.equal_to (Product.equal_to (Product.introduction (Ordered.equal_to compare) Comparable.equal_to))
+    (convert.into.list m1) (convert.into.list m2).
+
 End test. (* Map.Sorted.test *)
 
 (* [k] is a key of [m], which [test.member] decides. *)
@@ -869,6 +883,17 @@ Definition equal_to := fun {K : Type} {compare : K -> K -> Comparison} {V : Type
                     (tester : Product K V -> Product K V -> Bool)
                     (m1 : Sorted compare V) (m2 : Sorted compare V) .
   Tree.Avl.equal_to tester (convert.into.avl m1) (convert.into.avl m2).
+
+(* The same value, or none, at every key: the maps hold one mapping, whatever
+ * the shapes of their trees.
+ *)
+(* Map.Sorted.Equivalent *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+ *   Sorted compare V -> Sorted compare V -> Prop]
+ *)
+Definition Equivalent := fun {K : Type} {compare : K -> K -> Comparison} {V : Type}
+                          (m1 : Sorted compare V) (m2 : Sorted compare V) .
+  forall (k : K), find k m1 = find k m2.
 
 (* The keys of every map are ordered, read off its proof. *)
 (* Map.Sorted.order *)
@@ -999,6 +1024,58 @@ Proof.
       (disjoin _, (conjoin &cj, &ne)) |- ci.
     ipso
       (modus aequans (tree.search.specification &C &j &w (tree.insert &compare &k &v &t) &o'), &ci).
+Qed.
+
+(* Map.Sorted.insertion.congruence *)
+Theorem congruence
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (v : V) (m1 : Sorted compare V) (m2 : Sorted compare V),
+      Equivalent m1 m2 -> Equivalent (insert k v m1) (insert k v m2).
+Proof.
+  intros K compare V lt C k v m1 m2 h.
+  simpl Equivalent in &h |- *.
+  intro j.
+  match (Ordered.equal_to &compare &j &k) with | | end |- t.
+  - let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
+    leibniz &e in |- *.
+    leibniz (insertion.retrieval &k &v &m1), (insertion.retrieval &k &v &m2) in |- *.
+    quod idem est.
+  - let proof ne := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
+    leibniz (insertion.independence &j &k &v &m1 &ne), (insertion.independence &j &k &v &m2 &ne)
+      in |- *.
+    ipso (&h &j).
+Qed.
+
+(* Two insertions at two keys hold one mapping in either order. *)
+(* Map.Sorted.insertion.commutation *)
+Theorem commutation
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (j : K) (k : K) (v : V) (w : V) (m : Sorted compare V),
+      ~ (j = k) -> Equivalent (insert j v (insert k w m)) (insert k w (insert j v m)).
+Proof.
+  intros K compare V lt C j k v w m ne.
+  simpl Equivalent in |- *.
+  intro i.
+  match (Ordered.equal_to &compare &i &j) with | | end |- t.
+  - let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &i &j), &t.
+    leibniz &e in |- *.
+    leibniz (insertion.retrieval &j &v (insert &k &w &m)) in |- *.
+    leibniz (insertion.independence &j &k &w (insert &j &v &m) &ne) in |- *.
+    leibniz (insertion.retrieval &j &v &m) in |- *.
+    quod idem est.
+  - let proof nij := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &i &j), &t.
+    match (Ordered.equal_to &compare &i &k) with | | end |- s.
+    + let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &i &k), &s.
+      leibniz &e in &nij |- *.
+      leibniz (insertion.independence &k &j &v (insert &k &w &m) &nij) in |- *.
+      leibniz (insertion.retrieval &k &w &m), (insertion.retrieval &k &w (insert &j &v &m)) in |- *.
+      quod idem est.
+    + let proof nik := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &i &k), &s.
+      leibniz (insertion.independence &i &j &v (insert &k &w &m) &nij) in |- *.
+      leibniz (insertion.independence &i &k &w &m &nik) in |- *.
+      leibniz (insertion.independence &i &k &w (insert &j &v &m) &nik) in |- *.
+      leibniz (insertion.independence &i &j &v &m &nij) in |- *.
+      quod idem est.
 Qed.
 
 Module size. (* Map.Sorted.insertion.size *)
@@ -1204,6 +1281,25 @@ Proof.
       |- ci.
     ipso
       (modus aequans (tree.search.specification &C &j &w (tree.remove &compare &k &t) &o'), &ci).
+Qed.
+
+(* Map.Sorted.removal.congruence *)
+Theorem congruence
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (k : K) (m1 : Sorted compare V) (m2 : Sorted compare V),
+      Equivalent m1 m2 -> Equivalent (remove k m1) (remove k m2).
+Proof.
+  intros K compare V lt C k m1 m2 h.
+  simpl Equivalent in &h |- *.
+  intro j.
+  match (Ordered.equal_to &compare &j &k) with | | end |- t.
+  - let proof e := modus aequans (@Ordered.comparison.equality.reflection _ &compare &lt &C &j &k), &t.
+    leibniz &e in |- *.
+    leibniz (removal.absence &k &m1), (removal.absence &k &m2) in |- *.
+    quod idem est.
+  - let proof ne := modus aequans (@Ordered.comparison.equality.refutation _ &compare &lt &C &j &k), &t.
+    leibniz (removal.independence &j &k &m1 &ne), (removal.independence &j &k &m2 &ne) in |- *.
+    ipso (&h &j).
 Qed.
 
 Module size. (* Map.Sorted.removal.size *)
@@ -1579,6 +1675,19 @@ Proof.
   ipso (Tree.Avl.mapping.preservation.size (Product.map.second &f) &t).
 Qed.
 
+(* Map.Sorted.mapping.congruence *)
+Theorem congruence
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (m1 : Sorted compare V) (m2 : Sorted compare V),
+      Equivalent m1 m2 -> Equivalent (map f m1) (map f m2).
+Proof.
+  intros K compare V W f m1 m2 h.
+  simpl Equivalent in &h |- *.
+  intro k.
+  leibniz (mapping.search &f &k &m1), (mapping.search &f &k &m2), (&h &k) in |- *.
+  quod idem est.
+Qed.
+
 End mapping. (* Map.Sorted.mapping *)
 
 Module filtering. (* Map.Sorted.filtering *)
@@ -1728,6 +1837,30 @@ Proof.
     ipso (modus aequans &g, (conjoin &fa, &every)).
 Qed.
 
+(* Map.Sorted.filtering.congruence *)
+Theorem congruence
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (p : K -> V -> Bool) (m1 : Sorted compare V) (m2 : Sorted compare V),
+      Equivalent m1 m2 -> Equivalent (filter p m1) (filter p m2).
+Proof.
+  intros K compare V lt C p m1 m2 h.
+  simpl Equivalent in &h |- *.
+  intro k.
+  match (find &k (filter &p &m1)) with | | v end |- f1.
+  - match (find &k (filter &p &m2)) with | | w end |- f2.
+    + quod idem est.
+    + modus aequans (filtering.retrieval &p &k &w &m2), &f2 |- z.
+      match &z with | fw pw end.
+      leibniz <- (&h &k) in &fw.
+      modus aequans (filtering.retrieval &p &k &w &m1), (conjoin &fw, &pw) |- g.
+      ex (trans (symm &f1), &g) quodlibet.
+  - modus aequans (filtering.retrieval &p &k &v &m1), &f1 |- z.
+    match &z with | fv pv end.
+    leibniz (&h &k) in &fv.
+    modus aequans (filtering.retrieval &p &k &v &m2), (conjoin &fv, &pv) |- g.
+    ipso &g.
+Qed.
+
 End filtering. (* Map.Sorted.filtering *)
 
 Module equality. (* Map.Sorted.equality *)
@@ -1749,6 +1882,133 @@ Proof.
 Qed.
 
 End equality. (* Map.Sorted.equality *)
+
+Module equivalence. (* Map.Sorted.equivalence *)
+
+(* Map.Sorted.equivalence.reflexivity *)
+Theorem reflexivity
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (m : Sorted compare V),
+      Equivalent m m.
+Proof.
+  intros K compare V m.
+  simpl Equivalent in |- *.
+  intro k.
+  quod idem est.
+Qed.
+
+(* Map.Sorted.equivalence.symmetry *)
+Theorem symmetry
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type}
+      (m1 : Sorted compare V) (m2 : Sorted compare V),
+      Equivalent m1 m2 -> Equivalent m2 m1.
+Proof.
+  intros K compare V m1 m2 h.
+  simpl Equivalent in &h |- *.
+  intro k.
+  ipso (&h &k).
+Qed.
+
+(* Map.Sorted.equivalence.transitivity *)
+Theorem transitivity
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type}
+      (m1 : Sorted compare V) (m2 : Sorted compare V) (m3 : Sorted compare V),
+      Equivalent m1 m2 -> Equivalent m2 m3 -> Equivalent m1 m3.
+Proof.
+  intros K compare V m1 m2 m3 h12 h23.
+  simpl Equivalent in &h12, &h23 |- *.
+  intro k.
+  ipso (Identity.transitivity (&h12 &k) (&h23 &k)).
+Qed.
+
+(* Two maps of one mapping list the same pairs: each list holds exactly the
+ * pairs [find] finds, in increasing order of their keys, and two sorted
+ * lists of the same members are equal by [List.sortedness.uniqueness].
+ *)
+(* Map.Sorted.equivalence.reflection *)
+Theorem reflection
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {D : Comparable V} (m1 : Sorted compare V) (m2 : Sorted compare V),
+      test.equivalent m1 m2 = true <-> Equivalent m1 m2.
+Proof.
+  intros K compare V lt C D m1 m2.
+  simpl test.equivalent in |- *.
+  let proof r := List.equality.reflection (convert.into.list &m1) (convert.into.list &m2).
+  lemma lists : convert.into.list &m1 = convert.into.list &m2 <-> Equivalent &m1 &m2.
+  {
+    simpl Equivalent in |- *.
+    divide et impera.
+    - intros e k.
+      match (find &k &m1) with | | v end |- f1.
+      + match (find &k &m2) with | | w end |- f2.
+        * quod idem est.
+        * modus aequans (conversion.retrieval &k &w &m2), &f2 |- c2.
+          leibniz <- &e in &c2.
+          modus aequans (conversion.retrieval &k &w &m1), &c2 |- g.
+          ex (trans (symm &f1), &g) quodlibet.
+      + modus aequans (conversion.retrieval &k &v &m1), &f1 |- c1.
+        leibniz &e in &c1.
+        modus aequans (conversion.retrieval &k &v &m2), &c1 |- g.
+        ipso &g.
+    - intro h.
+      lemma same
+        : forall (p : Product &K &V),
+            (convert.into.list &m1 contains_member p)%list
+            <-> (convert.into.list &m2 contains_member p)%list.
+      {
+        intro p.
+        match &p with | introduction k v end.
+        let proof r1 := conversion.retrieval &k &v &m1.
+        let proof r2 := conversion.retrieval &k &v &m2.
+        divide et impera.
+        - intro c.
+          let proof f := modus aequans &r1, &c.
+          leibniz (&h &k) in &f.
+          ipso (modus aequans &r2, &f).
+        - intro c.
+          let proof f := modus aequans &r2, &c.
+          leibniz <- (&h &k) in &f.
+          ipso (modus aequans &r1, &f).
+      }
+      lemma irreflexive
+        : forall (p : Product &K &V),
+            Ordered.less_than &compare (Product.first p) (Product.first p) = false.
+      {
+        intro p.
+        lemma le : Closure.Reflexive &lt (Product.first p) (Product.first p).
+        {
+          simpl Closure.Reflexive in |- *.
+          ipso (disjoin (Identity.reflexivity (Product.first p)), _).
+        }
+        ipso (modus aequans (Ordered.order.strict.refutation (Product.first p) (Product.first p)), &le).
+      }
+      lemma transitive
+        : forall (p : Product &K &V) (q : Product &K &V) (s : Product &K &V),
+            Ordered.less_than &compare (Product.first p) (Product.first q) = true ->
+            Ordered.less_than &compare (Product.first q) (Product.first s) = true ->
+            Ordered.less_than &compare (Product.first p) (Product.first s) = true.
+      {
+        intros p q s pq qs.
+        let proof pq'
+          := modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first q)), &pq.
+        let proof qs'
+          := modus aequans (Ordered.order.strict.reflection (Product.first q) (Product.first s)), &qs.
+        ipso
+          (modus aequans (Ordered.order.strict.reflection (Product.first p) (Product.first s)),
+            (Ordered.transitivity (Product.first p) (Product.first q) (Product.first s) &pq' &qs')).
+      }
+      ipso
+        (List.sortedness.uniqueness
+          (fun (p : Product &K &V) (q : Product &K &V) .
+            Ordered.less_than &compare (Product.first p) (Product.first q))
+          &irreflexive &transitive
+          (convert.into.list &m1) (convert.into.list &m2)
+          (conversion.order &m1) (conversion.order &m2)
+          &same).
+  }
+  ipso (Biconditional.transitivity &r &lists).
+Qed.
+
+End equivalence. (* Map.Sorted.equivalence *)
 
 (* A map walks as the list of its pairs in the order of their keys. *)
 Instance Map_Sorted_iterable
@@ -3944,6 +4204,17 @@ Instance Map_Sorted_container
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type}, Container (Map.Sorted compare V) K :=
   fun (K : Type) (compare : K -> K -> Comparison) (V : Type) .
     ({| Container.Contains := @Map.Sorted.Contains K compare V |}).
+
+Instance Map_Sorted_Equivalent_equivalence
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type},
+      Equivalence (@Map.Sorted.Equivalent K compare V) :=
+  fun {K : Type} {compare : K -> K -> Comparison} {V : Type} .
+    ({| Equivalence.reflexivity :=
+          {| Reflexive.reflexivity := Map.Sorted.equivalence.reflexivity |}
+      ; Equivalence.symmetry :=
+          {| Symmetric.symmetry := Map.Sorted.equivalence.symmetry |}
+      ; Equivalence.transitivity :=
+          {| Transitive.transitivity := Map.Sorted.equivalence.transitivity |} |}).
 
 Instance Map_Sorted_Annotated_Coincident_equivalence
   : forall {K : Type} {compare : K -> K -> Comparison} {A : Type} (zero : A),
