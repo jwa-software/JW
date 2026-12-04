@@ -696,29 +696,31 @@ Fixpoint minimum {A : Type} (le : A -> A -> Bool) (l : List A) : Option A :=
       end
   end.
 
-(* Lexicographic: [[]] before any other list, then the heads by [cmp], the
+(* Lexicographic: [[]] before any other list, then the heads by [compare], the
  * tails only when the heads are equal, so a proper prefix comes first.
+ * [compare] is bound outside the [fix], which recurs as [go], so that the
+ * comparison of the elements does not hide the name of the recursion.
  *)
 (* List.compare *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> List A -> List A -> Comparison] *)
-Fixpoint compare {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List A)
-  : Comparison :=
-  match l, m with
-  | [],      []      => Comparison.Equal
-  | [],      _ :: _  => Comparison.Less
-  | _ :: _,  []      => Comparison.Greater
-  | a :: l', b :: m' =>
-      match cmp a b with
-      | Comparison.Less    => Comparison.Less
-      | Comparison.Equal   => compare cmp l' m'
-      | Comparison.Greater => Comparison.Greater
-      end
-  end.
+Definition compare := fun {A : Type} (compare : A -> A -> Comparison) .
+  fix go (l : List A) (m : List A) : Comparison :=
+    match l, m with
+    | [],      []      => Comparison.Equal
+    | [],      _ :: _  => Comparison.Less
+    | _ :: _,  []      => Comparison.Greater
+    | a :: l', b :: m' =>
+        match compare a b with
+        | Comparison.Less    => Comparison.Less
+        | Comparison.Equal   => go l' m'
+        | Comparison.Greater => Comparison.Greater
+        end
+    end.
 
 (* List.LessThan *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> List A -> List A -> Prop] *)
-Definition LessThan := fun {A : Type} (cmp : A -> A -> Comparison) (l : List A) (m : List A) .
-  compare cmp l m = Comparison.Less.
+Definition LessThan := fun {A : Type} (compare : A -> A -> Comparison) (l : List A) (m : List A) .
+  List.compare compare l m = Comparison.Less.
 
 (* [l] and [m] are as long as each other, and [tester] passes each element of
  * [l] with the element of [m] at its place. [tester] is bound outside the
@@ -4863,7 +4865,7 @@ Proof.
   ipso (modus tollendo ponens (total a b), n).
 Qed.
 
-(* [compare] is the lexicographic comparison; each law below takes the
+(* [List.compare] is the lexicographic comparison; each law below takes the
  * element comparison's [Ordered] as a premise.
  *)
 
@@ -4871,11 +4873,11 @@ Module equality. (* List.comparison.equality *)
 
 (* List.comparison.equality.specification *)
 Lemma specification
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered cmp lt ->
-      forall (l : List A) (m : List A), compare cmp l m = Comparison.Equal <-> l = m.
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
+      forall (l : List A) (m : List A), List.compare compare l m = Comparison.Equal <-> l = m.
 Proof.
-  intros A cmp lt C l.
+  intros A compare lt C l.
   match l with | | a l' by IH end per List.induction.
   - intros m.
     match m with | | b m' end.
@@ -4888,16 +4890,16 @@ Proof.
     + simpl in |- *.
       divide et impera; intro e; ex e quodlibet.
     + simpl in |- *.
-      match (cmp &a &b) with | | | end |- c.
+      match (&compare &a &b) with | | | end |- c.
       * divide et impera.
         -- intro e.
           ex e quodlibet.
         -- intro e.
           match (cons.injectivity &e) with | ab _ end.
-          let proof r := @Ordered.comparison.reflexivity _ cmp lt &C &b.
+          let proof r := @Ordered.comparison.reflexivity _ &compare lt &C &b.
           leibniz &ab, &r in &c.
           ex c quodlibet.
-      * let proof s := @Ordered.specification _ cmp lt &C &a &b.
+      * let proof s := @Ordered.specification _ &compare lt &C &a &b.
         match &s with | _ equal end.
         let proof ab := modus aequans &equal, &c.
         let proof rest := IH &m'.
@@ -4914,7 +4916,7 @@ Proof.
           ex e quodlibet.
         -- intro e.
           match (cons.injectivity &e) with | ab _ end.
-          let proof r := @Ordered.comparison.reflexivity _ cmp lt &C &b.
+          let proof r := @Ordered.comparison.reflexivity _ &compare lt &C &b.
           leibniz &ab, &r in &c.
           ex c quodlibet.
 Qed.
@@ -4923,13 +4925,13 @@ End equality. (* List.comparison.equality *)
 
 (* List.comparison.specification *)
 Theorem specification
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered cmp lt ->
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
       forall (l : List A) (m : List A),
-        (compare cmp l m = Comparison.Less <-> LessThan cmp l m)
-        /\ (compare cmp l m = Comparison.Equal <-> l = m).
+        (List.compare compare l m = Comparison.Less <-> LessThan compare l m)
+        /\ (List.compare compare l m = Comparison.Equal <-> l = m).
 Proof.
-  intros A cmp lt C l m.
+  intros A compare lt C l m.
   divide et impera.
   - simpl LessThan in |- *.
     divide et impera; intro e; ipso &e.
@@ -4938,12 +4940,12 @@ Qed.
 
 (* List.comparison.antisymmetry *)
 Theorem antisymmetry
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered cmp lt ->
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
       forall (l : List A) (m : List A),
-        compare cmp l m = Comparison.transpose (compare cmp m l).
+        List.compare compare l m = Comparison.transpose (List.compare compare m l).
 Proof.
-  intros A cmp lt C l.
+  intros A compare lt C l.
   match l with | | a l' by IH end per List.induction.
   - intros m.
     match m with | | b m' end; simpl in |- *; quod idem est.
@@ -4952,8 +4954,8 @@ Proof.
     + simpl in |- *.
       quod idem est.
     + simpl in |- *.
-      leibniz (@Ordered.antisymmetry _ cmp lt &C &a &b) in |- *.
-      match (cmp &b &a) with | | | end.
+      leibniz (@Ordered.antisymmetry _ &compare lt &C &a &b) in |- *.
+      match (&compare &b &a) with | | | end.
       * simpl in |- *.
         quod idem est.
       * simpl in |- *.
@@ -4964,12 +4966,12 @@ Qed.
 
 (* List.comparison.transitivity *)
 Theorem transitivity
-  : forall {A : Type} {cmp : A -> A -> Comparison} {lt : A -> A -> Prop},
-      Ordered cmp lt ->
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop},
+      Ordered compare lt ->
       forall (l : List A) (m : List A) (n : List A),
-        LessThan cmp l m -> LessThan cmp m n -> LessThan cmp l n.
+        LessThan compare l m -> LessThan compare m n -> LessThan compare l n.
 Proof.
-  intros A cmp lt C l.
+  intros A compare lt C l.
   match l with | | a l' by IH end per List.induction.
   - intros m n h1 h2.
     match n with | | c n' end.
@@ -4994,30 +4996,30 @@ Proof.
         ex h2 quodlibet.
       * simpl LessThan in &h1, &h2 |- *.
         simpl in &h1, &h2 |- *.
-        match (cmp &a &b) with | | | end |- ab.
-        -- match (cmp &b &c) with | | | end |- bc.
-          ++ let proof sab := @Ordered.specification _ cmp lt &C &a &b.
+        match (&compare &a &b) with | | | end |- ab.
+        -- match (&compare &b &c) with | | | end |- bc.
+          ++ let proof sab := @Ordered.specification _ &compare lt &C &a &b.
               match &sab with | lab _ end.
-              let proof sbc := @Ordered.specification _ cmp lt &C &b &c.
+              let proof sbc := @Ordered.specification _ &compare lt &C &b &c.
               match &sbc with | lbc _ end.
-              let proof sac := @Ordered.specification _ cmp lt &C &a &c.
+              let proof sac := @Ordered.specification _ &compare lt &C &a &c.
               match &sac with | lac _ end.
               let proof t :=
-                @Ordered.transitivity _ cmp lt &C &a &b &c
+                @Ordered.transitivity _ &compare lt &C &a &b &c
                   (modus aequans &lab, &ab) (modus aequans &lbc, &bc).
               leibniz (modus aequans &lac, &t) in |- *.
               simpl in |- *.
               quod idem est.
-          ++ let proof sbc := @Ordered.specification _ cmp lt &C &b &c.
+          ++ let proof sbc := @Ordered.specification _ &compare lt &C &b &c.
               match &sbc with | _ ebc end.
               leibniz <- (modus aequans &ebc, &bc), &ab in |- *.
               simpl in |- *.
               quod idem est.
           ++ ex h2 quodlibet.
-        -- let proof sab := @Ordered.specification _ cmp lt &C &a &b.
+        -- let proof sab := @Ordered.specification _ &compare lt &C &a &b.
           match &sab with | _ eab end.
           leibniz (modus aequans &eab, &ab) in |- *.
-          match (cmp &b &c) with | | | end.
+          match (&compare &b &c) with | | | end.
           ++ quod idem est.
           ++ ipso (IH &m' &n' &h1 &h2).
           ++ ex h2 quodlibet.
@@ -5830,15 +5832,15 @@ Qed.
  *)
 (* List.summation.selection *)
 Theorem selection
-  : forall {X : Type} {K : Type} {cmp : K -> K -> Comparison} {lt : K -> K -> Prop}
-      {C : Ordered cmp lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+  : forall {X : Type} {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (key : X -> K) (u : K) (t : X -> Bool) (g : X -> A) (l : List X) (y : X),
       (forall (x : X), t x = true <-> key x = u) ->
-      Sorted (fun (x1 : X) (x2 : X) . Ordered.less_than cmp (key x1) (key x2)) l ->
+      Sorted (fun (x1 : X) (x2 : X) . Ordered.less_than compare (key x1) (key x2)) l ->
       l contains_member y -> key y = u ->
       summation plus zero (fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
-  intros X K cmp lt C A plus zero M key u t g l y ht.
+  intros X K compare lt C A plus zero M key u t g l y ht.
   match &l with | | x l' by IH end per List.induction.
   - intros s c e.
     simpl in &c.
