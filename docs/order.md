@@ -21,7 +21,7 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **None of the five adds a law.** Each is a name for properties held together, so each gives the fields of those properties: `Transitive.transitivity`, `Total.totality`.
 - **`Ordered` is where the orders of the library come from.** One instance of it gives a type its `<`, its `<=`, and all five order classes.
 
-`From JW Require Import Relation.Order` brings the five classes, `Relation.Closure` the five with the reflexive closure, and `Types.Typeclass.Ordered` the sixth. The examples on this page are in `Nat0`, under the key `%n0`.
+`From JW Require Import Relation.Order` brings the five classes, `Relation.Closure` the five with the reflexive and the transitive closure, and `Types.Typeclass.Ordered` the sixth. The examples on this page are in `Nat0`, under the key `%n0`.
 
 ---
 
@@ -95,6 +95,14 @@ An order is a relation that says which of two values comes first. `Relation/Orde
 - **Absorption.** In the two absorption laws the closure in one premise leaves no trace in the conclusion: `l <= m` and `m < n` give `l < n`. `left` and `right` name the premise the closure stands in.
 - **Instances.** `Closure_Reflexive_partial_order` makes the closure of a strict partial order an `Order.Partial`, and `Closure_Reflexive_total_order` the closure of a strict total order an `Order.Total`. `Antisymmetric.antisymmetry` and `Total.totality` are then found at `Closure.Reflexive R` from the strict order alone.
 - **What it does not say.** That `R` is an order. `reflexivity` and `inclusion` hold of every relation, and the other laws hold of every relation with the properties they ask for.
+
+---
+
+## Closure.Transitive
+
+- **The definition.** `Closure.Transitive R x y`, in `Relation/Closure.v`, holds when `y` is reached from `x` in one step of `R` or more. It is an inductive proposition with two constructors: `Closure.Transitive.step` for one step, `R x y`, and `Closure.Transitive.extension` for a step followed by more, `R x y` and `Closure.Transitive R y z`. `Closure.Transitive.induction` is its eliminator.
+- **The laws.** `Closure.Transitive.inclusion` states `R x y -> Closure.Transitive R x y`, and `Closure.Transitive.transitivity` joins two chains; `Closure_Transitive_transitive` makes the closure `Transitive` for every `R`.
+- **With the reflexive closure.** `Closure.Reflexive (Closure.Transitive R)` takes zero steps or more: `Graph.Directed.Reachable` is this closure of a graph's edges.
 
 ---
 
