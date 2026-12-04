@@ -4,9 +4,12 @@
 
 From JW Require Import Core.All.
 From JW Require Import Relation.Equivalence.
+From JW Require Import Relation.Induced.
+From JW Require Import Relation.Induction.
 From JW Require Import Relation.Reflexive.
 From JW Require Import Relation.Symmetric.
 From JW Require Import Relation.Transitive.
+From JW Require Import Relation.WF.
 From JW Require Import Tactic.EX_FALSO_QUODLIBET.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
@@ -16,6 +19,7 @@ From JW Require Import Types.Collection.Menge.
 From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
+From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
 From JW Require Import Types.Typeclass.Container.
 From JW Require Import Types.Typeclass.Ordered.
@@ -163,6 +167,443 @@ End from. (* Graph.Directed.convert.from *)
 
 End convert. (* Graph.Directed.convert *)
 
+(* The vertices of [g] that [s] does not hold, counted. *)
+(* Graph.Directed.unvisited *)
+(* [forall {K : Type} {compare : K -> K -> Comparison},
+ *   Directed compare -> Menge.Sorted compare -> Nat0]
+ *)
+Local Definition unvisited := fun {K : Type} {compare : K -> K -> Comparison}
+                                (g : Directed compare) (s : Menge.Sorted compare) .
+  Nat0.Fast.convert.into.nat0
+    (List.count (fun (v : K) . Bool.negate (Menge.Sorted.test.member v s)) (vertices g)).
+
+(* What every step of the search lowers. *)
+(* Graph.Directed.measure *)
+(* [forall {K : Type} {compare : K -> K -> Comparison},
+ *   Directed compare -> Product (List K) (Menge.Sorted compare) -> Nat0]
+ *)
+Local Definition measure := fun {K : Type} {compare : K -> K -> Comparison}
+                              (g : Directed compare)
+                              (p : Product (List K) (Menge.Sorted compare)) .
+  (Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges g)))
+    * unvisited g (Product.second p)
+  + Nat0.Fast.convert.into.nat0 (List.length (Product.first p)))%n0.
+
+Module measure. (* Graph.Directed.measure *)
+
+(* Graph.Directed.measure.skipping *)
+Local Lemma skipping
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
+      (rest : List K) (s : Menge.Sorted compare),
+      Induced (<)%n0 (measure g) (Product.introduction rest s)
+        (Product.introduction (List.Cons x rest) s).
+Proof.
+  intros K compare g x rest s.
+  lemma less
+    : (measure &g (Product.introduction &rest &s)
+      < measure &g (Product.introduction (List.Cons &x &rest) &s))%n0.
+  {
+    simpl measure, Product.first, Product.second in |- *.
+    let proof one
+      : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
+      := Identity.reflexivity _.
+    leibniz &one, (Nat0.Fast.conversion.incrementation (List.length &rest)) in |- *.
+    ipso (Nat0.addition.order.strict.monotonicity _ _ _ (Nat0.incrementation.order.extensivity _)).
+  }
+  ipso (Induced.introduction &less).
+Qed.
+
+(* Visiting [x] counts one vertex fewer when it is one, and its successors,
+ * fewer than the edges and two, weigh less than a vertex; when it is none it
+ * has no successors.
+ *)
+(* Graph.Directed.measure.visiting *)
+Local Lemma visiting
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
+      (s : Menge.Sorted compare),
+      Menge.Sorted.test.member x s = false ->
+      Induced (<)%n0 (measure g)
+        (Product.introduction
+          (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
+          (Menge.Sorted.insert x s))
+        (Product.introduction (List.Cons x rest) s).
+Proof.
+  intros K compare lt C g x rest s e.
+  lemma increasing
+    : forall (m : Nat0) (n : Nat0), (m < n)%n0 -> (Nat0.increment m < Nat0.increment n)%n0.
+  {
+    intros m n h.
+    leibniz (Nat0.incrementation.specification &m), (Nat0.incrementation.specification &n) in |- *.
+    ipso (Nat0.addition.order.strict.monotonicity _ _ _ &h).
+  }
+  lemma weakly
+    : forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> (Nat0.increment m <= Nat0.increment n)%n0.
+  {
+    intros m n h.
+    leibniz (Nat0.incrementation.specification &m), (Nat0.incrementation.specification &n) in |- *.
+    ipso (Nat0.addition.order.monotonicity _ _ _ &h).
+  }
+  lemma strict
+    : forall (W : Nat0) (U : Nat0) (U' : Nat0) (S : Nat0) (R : Nat0),
+        (U' < U)%n0 -> (S < W)%n0 -> (W * U' + (S + R) < W * U + Nat0.increment R)%n0.
+  {
+    intros W U U' S R less small.
+    let proof a : (&R + &S < &R + &W)%n0 := Nat0.addition.order.strict.monotonicity &R &S &W &small.
+    leibniz (Nat0.addition.commutativity &R &S), (Nat0.addition.commutativity &R &W) in &a.
+    let proof b
+      : (&W * &U' + (&S + &R) < &W * &U' + (&W + &R))%n0
+      := Nat0.addition.order.strict.monotonicity (&W * &U')%n0 _ _ &a.
+    lemma c : (&W * &U' + (&W + &R) = &W * (&U' + (Nat0.Positive Nat.One)) + &R)%n0.
+    {
+      leibniz
+        (Nat0.multiplication.left.distributivity.over.addition &W &U' (Nat0.Positive Nat.One)%n0),
+        (Nat0.multiplication.right.identity &W)
+        in |- *.
+      leibniz (Nat0.addition.associativity (&W * &U')%n0 &W &R) in |- *.
+      quod idem est.
+    }
+    leibniz &c in &b.
+    let proof d := Nat0.order.succession &U' &U &less.
+    let proof f
+      : (&W * (&U' + (Nat0.Positive Nat.One)) <= &W * &U)%n0
+      := Nat0.multiplication.left.order.monotonicity &W _ _ &d.
+    let proof h
+      : (&W * (&U' + (Nat0.Positive Nat.One)) + &R <= &W * &U + &R)%n0
+      := Nat0.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.reflexivity &R).
+    let proof i
+      : (&W * &U + &R < &W * &U + Nat0.increment &R)%n0
+      := Nat0.addition.order.strict.monotonicity _ _ _ (Nat0.incrementation.order.extensivity &R).
+    ipso (Nat0.order.strict.transitivity (Closure.Reflexive.right.absorption &b &h) &i).
+  }
+  lemma weak
+    : forall (W : Nat0) (U : Nat0) (U' : Nat0) (R : Nat0),
+        (U' <= U)%n0 -> (W * U' + (0 + R) < W * U + Nat0.increment R)%n0.
+  {
+    intros W U U' R le.
+    match (Nat0.addition.identity &R) with | z _ end.
+    leibniz &z in |- *.
+    let proof f := Nat0.multiplication.left.order.monotonicity &W _ _ &le.
+    let proof h
+      : (&W * &U' + &R <= &W * &U + &R)%n0
+      := Nat0.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.reflexivity &R).
+    let proof i
+      : (&W * &U + &R < &W * &U + Nat0.increment &R)%n0
+      := Nat0.addition.order.strict.monotonicity _ _ _ (Nat0.incrementation.order.extensivity &R).
+    ipso (Closure.Reflexive.left.absorption &h &i).
+  }
+  lemma monotone
+    : forall (p : &K -> Bool) (p' : &K -> Bool) (l : List &K),
+        (forall (v : &K), p' v = true -> p v = true) ->
+        (Nat0.Fast.convert.into.nat0 (List.count p' l)
+        <= Nat0.Fast.convert.into.nat0 (List.count p l))%n0.
+  {
+    intros p p' l imp.
+    match &l with | | a l' by IH end per List.induction.
+    - ipso (Closure.Reflexive.reflexivity _).
+    - let proof cp
+        : List.count &p (List.Cons &a &l')
+          = match &p &a with
+            | true  => Nat0.Fast.increment (List.count &p &l')
+            | false => List.count &p &l'
+            end
+        := Identity.reflexivity _.
+      let proof cq
+        : List.count &p' (List.Cons &a &l')
+          = match &p' &a with
+            | true  => Nat0.Fast.increment (List.count &p' &l')
+            | false => List.count &p' &l'
+            end
+        := Identity.reflexivity _.
+      leibniz &cp, &cq in |- *.
+      let proof up := Nat0.incrementation.order.extensivity
+        (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
+      leibniz <- (Nat0.Fast.conversion.incrementation (List.count &p &l')) in &up.
+      match (Bool.dichotomy (&p' &a)) with | t' | f' end.
+      + let proof t := &imp &a &t'.
+        leibniz &t', &t in |- *.
+        let proof q := &weakly _ _ &IH.
+        leibniz
+          <- (Nat0.Fast.conversion.incrementation (List.count &p' &l')),
+          <- (Nat0.Fast.conversion.incrementation (List.count &p &l'))
+          in &q.
+        ipso &q.
+      + match (Bool.dichotomy (&p &a)) with | t | f end.
+        * leibniz &f', &t in |- *.
+          ipso (Closure.Reflexive.inclusion _ _ (Closure.Reflexive.left.absorption &IH &up)).
+        * leibniz &f', &f in |- *.
+          ipso &IH.
+  }
+  lemma strictly
+    : forall (p : &K -> Bool) (p' : &K -> Bool) (l : List &K) (w : &K),
+        (forall (v : &K), p' v = true -> p v = true) ->
+        l contains_member w -> p w = true -> p' w = false ->
+        (Nat0.Fast.convert.into.nat0 (List.count p' l)
+        < Nat0.Fast.convert.into.nat0 (List.count p l))%n0.
+  {
+    intros p p' l w imp.
+    match &l with | | a l' by IH end per List.induction.
+    - intros c pw pw'.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      ex &c quodlibet.
+    - intros c pw pw'.
+      let proof cp
+        : List.count &p (List.Cons &a &l')
+          = match &p &a with
+            | true  => Nat0.Fast.increment (List.count &p &l')
+            | false => List.count &p &l'
+            end
+        := Identity.reflexivity _.
+      let proof cq
+        : List.count &p' (List.Cons &a &l')
+          = match &p' &a with
+            | true  => Nat0.Fast.increment (List.count &p' &l')
+            | false => List.count &p' &l'
+            end
+        := Identity.reflexivity _.
+      leibniz &cp, &cq in |- *.
+      let proof up := Nat0.incrementation.order.extensivity
+        (Nat0.Fast.convert.into.nat0 (List.count &p &l')).
+      leibniz <- (Nat0.Fast.conversion.incrementation (List.count &p &l')) in &up.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      match &c with | same | c' end.
+      + leibniz <- &same in |- *.
+        leibniz &pw, &pw' in |- *.
+        let proof m := &monotone &p &p' &l' &imp.
+        ipso (Closure.Reflexive.left.absorption &m &up).
+      + let proof less := &IH &c' &pw &pw'.
+        match (Bool.dichotomy (&p' &a)) with | t' | f' end.
+        * let proof t := &imp &a &t'.
+          leibniz &t', &t in |- *.
+          let proof q := &increasing _ _ &less.
+          leibniz
+            <- (Nat0.Fast.conversion.incrementation (List.count &p' &l')),
+            <- (Nat0.Fast.conversion.incrementation (List.count &p &l'))
+            in &q.
+          ipso &q.
+        * match (Bool.dichotomy (&p &a)) with | t | f end.
+          -- leibniz &f', &t in |- *.
+            ipso (Nat0.order.strict.transitivity &less &up).
+          -- leibniz &f', &f in |- *.
+            ipso &less.
+  }
+  lemma included
+    : forall (l : List &K) (f : &K -> List (Product &K &K)) (y : &K),
+        l contains_member y ->
+        (Nat0.Fast.convert.into.nat0 (List.length (f y))
+        <= Nat0.Fast.convert.into.nat0 (List.length (List.bind l f)))%n0.
+  {
+    intros l f y.
+    match &l with | | a l' by IH end per List.induction.
+    - intro c.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      ex &c quodlibet.
+    - intro c.
+      let proof bd
+        : List.bind (List.Cons &a &l') &f = List.concat (&f &a) (List.bind &l' &f)
+        := Identity.reflexivity _.
+      leibniz
+        &bd,
+        (List.length.additivity.over.concatenation (&f &a) (List.bind &l' &f)),
+        (Nat0.Fast.conversion.addition (List.length (&f &a)) (List.length (List.bind &l' &f)))
+        in |- *.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      match &c with | same | c' end.
+      + leibniz &same in |- *.
+        let proof z
+          := Nat0.addition.right.order.extensivity
+              (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f)))
+              (Nat0.Fast.convert.into.nat0 (List.length (&f &a))).
+        leibniz
+          (Nat0.addition.commutativity
+            (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f)))
+            (Nat0.Fast.convert.into.nat0 (List.length (&f &a))))
+          in &z.
+        ipso &z.
+      + let proof below := &IH &c'.
+        let proof z
+          := Nat0.addition.right.order.extensivity
+              (Nat0.Fast.convert.into.nat0 (List.length (&f &a)))
+              (Nat0.Fast.convert.into.nat0 (List.length (List.bind &l' &f))).
+        ipso (Closure.Reflexive.transitivity _ _ _ &below &z).
+  }
+  lemma kept
+    : forall (v : &K),
+        Bool.negate (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)) = true ->
+        Bool.negate (Menge.Sorted.test.member v &s) = true.
+  {
+    intros v h.
+    match (Bool.dichotomy (Menge.Sorted.test.member &v &s)) with | t | f end.
+    - let proof m := modus aequans (Menge.Sorted.insertion.membership &x &v &s), (disjoin _, &t).
+      leibniz &m in &h.
+      simpl Bool.negate in &h.
+      ex &h quodlibet.
+    - leibniz &f in |- *.
+      ipso (Identity.reflexivity true).
+  }
+  lemma less
+    : (measure &g
+        (Product.introduction
+          (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+          (Menge.Sorted.insert &x &s))
+      < measure &g (Product.introduction (List.Cons &x &rest) &s))%n0.
+  {
+    simpl measure, unvisited, Product.first, Product.second in |- *.
+    let proof one
+      : List.length (List.Cons &x &rest) = Nat0.Fast.increment (List.length &rest)
+      := Identity.reflexivity _.
+    leibniz
+      &one,
+      (Nat0.Fast.conversion.incrementation (List.length &rest)),
+      (List.length.additivity.over.concatenation
+        (Menge.Sorted.convert.into.list (successors &x &g)) &rest),
+      (Nat0.Fast.conversion.addition
+        (List.length (Menge.Sorted.convert.into.list (successors &x &g))) (List.length &rest))
+      in |- *.
+    match (Bool.dichotomy (Map.Sorted.test.member &x &g)) with | t | f end.
+    - let proof inside : vertices &g contains_member &x
+        := modus aequans (Map.Sorted.keys.membership &x &g), &t.
+      lemma px : Bool.negate (Menge.Sorted.test.member &x &s) = true.
+      {
+        leibniz &e in |- *.
+        ipso (Identity.reflexivity true).
+      }
+      lemma px' : Bool.negate (Menge.Sorted.test.member &x (Menge.Sorted.insert &x &s)) = false.
+      {
+        leibniz
+          (modus aequans (Menge.Sorted.insertion.membership &x &x &s), (disjoin (refl &x), _))
+          in |- *.
+        ipso (Identity.reflexivity false).
+      }
+      let proof fewer
+        := &strictly
+            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v &s))
+            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)))
+            (vertices &g) &x &kept &inside &px &px'.
+      let proof within
+        : (Nat0.Fast.convert.into.nat0
+            (List.length
+              (List.map (Product.introduction &x)
+                (Menge.Sorted.convert.into.list (successors &x &g))))
+          <= Nat0.Fast.convert.into.nat0 (count.edges &g))%n0
+        := &included (vertices &g)
+            (fun (w : &K) .
+              List.map (Product.introduction w) (Menge.Sorted.convert.into.list (successors w &g)))
+            &x &inside.
+      leibniz
+        (List.mapping.preservation.length (Product.introduction &x)
+          (Menge.Sorted.convert.into.list (successors &x &g)))
+        in &within.
+      let proof small
+        : (Nat0.Fast.convert.into.nat0
+            (List.length (Menge.Sorted.convert.into.list (successors &x &g)))
+          < Nat0.increment (Nat0.increment (Nat0.Fast.convert.into.nat0 (count.edges &g))))%n0
+        := Closure.Reflexive.left.absorption &within
+            (Nat0.order.strict.transitivity
+              (Nat0.incrementation.order.extensivity _) (Nat0.incrementation.order.extensivity _)).
+      ipso (&strict _ _ _ _ _ &fewer &small).
+    - lemma none : successors &x &g = Menge.Sorted.empty &compare.
+      {
+        simpl Map.Sorted.test.member in &f.
+        simpl successors in |- *.
+        match (Map.Sorted.find &x &g) with | | z end.
+        - simpl Option.unwrap.or in |- *.
+          quod idem est.
+        - ex &f quodlibet.
+      }
+      leibniz &none in |- *.
+      let proof fewer
+        := &monotone
+            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v &s))
+            (fun (v : &K) . Bool.negate (Menge.Sorted.test.member v (Menge.Sorted.insert &x &s)))
+            (vertices &g) &kept.
+      ipso (&weak _ _ _ _ &fewer).
+  }
+  ipso (Induced.introduction &less).
+Qed.
+
+End measure. (* Graph.Directed.measure *)
+
+(* One step of the depth-first search. *)
+(* Graph.Directed.explore *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered compare lt -> forall (g : Directed compare),
+ *   Induction.Step (Induced (<)%n0 (measure g))
+ *     (fun (_ : Product (List K) (Menge.Sorted compare)) . Menge.Sorted compare)]
+ *)
+Local Definition explore
+  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      (g : Directed compare) (p : Product (List K) (Menge.Sorted compare))
+      (recurse
+        : forall (q : Product (List K) (Menge.Sorted compare)),
+            Induced (<)%n0 (measure g) q p -> Menge.Sorted compare) .
+  match p as p0
+    return
+      (forall (q : Product (List K) (Menge.Sorted compare)),
+        Induced (<)%n0 (measure g) q p0 -> Menge.Sorted compare)
+      -> Menge.Sorted compare
+  with
+  | Product.introduction todo s =>
+      match todo as t0
+        return
+          (forall (q : Product (List K) (Menge.Sorted compare)),
+            Induced (<)%n0 (measure g) q (Product.introduction t0 s) -> Menge.Sorted compare)
+          -> Menge.Sorted compare
+      with
+      | List.Nil =>
+          fun (_
+            : forall (q : Product (List K) (Menge.Sorted compare)),
+                Induced (<)%n0 (measure g) q (Product.introduction List.Nil s)
+                -> Menge.Sorted compare) .
+            s
+      | List.Cons x rest =>
+          fun (recurse'
+            : forall (q : Product (List K) (Menge.Sorted compare)),
+                Induced (<)%n0 (measure g) q (Product.introduction (List.Cons x rest) s)
+                -> Menge.Sorted compare) .
+            match Menge.Sorted.test.member x s as b
+              return Menge.Sorted.test.member x s = b -> Menge.Sorted compare
+            with
+            | true  =>
+                fun (_ : Menge.Sorted.test.member x s = true) .
+                  recurse' (Product.introduction rest s) (measure.skipping g x rest s)
+            | false =>
+                fun (e : Menge.Sorted.test.member x s = false) .
+                  recurse'
+                    (Product.introduction
+                      (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
+                      (Menge.Sorted.insert x s))
+                    (measure.visiting g x rest s e)
+            end (Identity.reflexivity (Menge.Sorted.test.member x s))
+      end
+  end recurse.
+
+(* The search from a state to its end: the visited vertices then. *)
+(* Graph.Directed.search *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered compare lt -> Directed compare ->
+ *   Product (List K) (Menge.Sorted compare) -> Menge.Sorted compare]
+ *)
+Local Definition search
+  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      (g : Directed compare) (p : Product (List K) (Menge.Sorted compare)) .
+  @WF.recursion (Product (List K) (Menge.Sorted compare)) (Induced (<)%n0 (measure g))
+    (fun (_ : Product (List K) (Menge.Sorted compare)) . Menge.Sorted compare)
+    (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
+    (explore g) p.
+
+(* The vertices reached from [u], [u] itself included, found by a depth-first
+ * search.
+ *)
+(* Graph.Directed.reachable *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered compare lt -> K -> Directed compare -> Menge.Sorted compare]
+ *)
+Definition reachable
+  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      (u : K) (g : Directed compare) .
+  search g (Product.introduction (List.Cons u List.Nil) (Menge.Sorted.empty compare)).
+
 Module test. (* Graph.Directed.test *)
 
 (* Whether [v] is a vertex of [g]. *)
@@ -192,6 +633,16 @@ Definition equivalent := fun {K : Type} {compare : K -> K -> Comparison} (g1 : D
         b && Menge.Sorted.test.equivalent (successors u g1) (successors u g2))
       true (vertices g1))%bool.
 
+(* Whether [v] is reached from [u], found by a depth-first search. *)
+(* Graph.Directed.test.reachable *)
+(* [forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop},
+ *   Ordered compare lt -> K -> K -> Directed compare -> Bool]
+ *)
+Definition reachable
+  := fun {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
+      (u : K) (v : K) (g : Directed compare) .
+  Menge.Sorted.test.member v (Graph.Directed.reachable u g).
+
 End test. (* Graph.Directed.test *)
 
 (* [v] is a vertex of [g]. *)
@@ -207,6 +658,13 @@ Definition Contains := fun {K : Type} {compare : K -> K -> Comparison} (v : K)
 Definition Edge := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K)
                     (g : Directed compare) .
   test.edge u v g = true.
+
+(* [v] is reached from [u] by zero or more edges. *)
+(* Graph.Directed.Reachable *)
+(* [forall {K : Type} {compare : K -> K -> Comparison}, K -> K -> Directed compare -> Prop] *)
+Definition Reachable := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K)
+                          (g : Directed compare) .
+  Closure.Reflexive (Closure.Transitive (fun (x : K) (y : K) . Edge x y g)) u v.
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
@@ -1155,6 +1613,527 @@ Proof.
 Qed.
 
 End equivalence. (* Graph.Directed.equivalence *)
+
+Module searching. (* Graph.Directed.searching *)
+
+(* Graph.Directed.searching.extensionality *)
+Local Lemma extensionality
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare),
+      Induction.Step.Extensional (explore g).
+Proof.
+  intros K compare lt C g p f1 f2 h.
+  match &p with | introduction todo s end.
+  match &todo with | | x rest end.
+  - simpl explore in |- *.
+    quod idem est.
+  - simpl explore in |- *.
+    lemma both
+      : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
+          match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+          | true  =>
+              fun (_ : Menge.Sorted.test.member &x &s = true) .
+                &f1 (Product.introduction &rest &s) (measure.skipping &g &x &rest &s)
+          | false =>
+              fun (e : Menge.Sorted.test.member &x &s = false) .
+                &f1
+                  (Product.introduction
+                    (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+                    (Menge.Sorted.insert &x &s))
+                  (measure.visiting &g &x &rest &s e)
+          end q
+          = match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+            | true  =>
+                fun (_ : Menge.Sorted.test.member &x &s = true) .
+                  &f2 (Product.introduction &rest &s) (measure.skipping &g &x &rest &s)
+            | false =>
+                fun (e : Menge.Sorted.test.member &x &s = false) .
+                  &f2
+                    (Product.introduction
+                      (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+                      (Menge.Sorted.insert &x &s))
+                    (measure.visiting &g &x &rest &s e)
+            end q.
+    {
+      intros b q.
+      match &b with | | end.
+      - ipso (&h _ _).
+      - ipso (&h _ _).
+    }
+    ipso (&both _ (Identity.reflexivity _)).
+Qed.
+
+(* Graph.Directed.searching.unfolding *)
+Local Lemma unfolding
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (p : Product (List K) (Menge.Sorted compare)),
+      search g p
+      = explore g p
+          (fun (q : Product (List K) (Menge.Sorted compare))
+              (_ : Induced (<)%n0 (measure g) q p) .
+            search g q).
+Proof.
+  intros K compare lt C g p.
+  ipso
+    (WF.recursion.unfolding
+      (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
+      (searching.extensionality &g) &p).
+Qed.
+
+(* Graph.Directed.searching.ending *)
+Local Lemma ending
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (s : Menge.Sorted compare),
+      search g (Product.introduction List.Nil s) = s.
+Proof.
+  intros K compare lt C g s.
+  leibniz (searching.unfolding &g (Product.introduction List.Nil &s)) in |- *.
+  simpl explore in |- *.
+  quod idem est.
+Qed.
+
+(* Graph.Directed.searching.skipping *)
+Local Lemma skipping
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
+      (s : Menge.Sorted compare),
+      Menge.Sorted.test.member x s = true ->
+      search g (Product.introduction (List.Cons x rest) s) = search g (Product.introduction rest s).
+Proof.
+  intros K compare lt C g x rest s t.
+  leibniz (searching.unfolding &g (Product.introduction (List.Cons &x &rest) &s)) in |- *.
+  simpl explore in |- *.
+  lemma convoy
+    : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
+        b = true ->
+        match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+        | true  => fun (_ : Menge.Sorted.test.member &x &s = true) .
+            search &g (Product.introduction &rest &s)
+        | false => fun (_ : Menge.Sorted.test.member &x &s = false) .
+            search &g
+              (Product.introduction
+                (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+                (Menge.Sorted.insert &x &s))
+        end q
+        = search &g (Product.introduction &rest &s).
+  {
+    intros b q bt.
+    match &b with | | end.
+    - quod idem est.
+    - ex &bt quodlibet.
+  }
+  ipso (&convoy _ (Identity.reflexivity _) &t).
+Qed.
+
+(* Graph.Directed.searching.visiting *)
+Local Lemma visiting
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (x : K) (rest : List K)
+      (s : Menge.Sorted compare),
+      Menge.Sorted.test.member x s = false ->
+      search g (Product.introduction (List.Cons x rest) s)
+      = search g
+          (Product.introduction
+            (List.concat (Menge.Sorted.convert.into.list (successors x g)) rest)
+            (Menge.Sorted.insert x s)).
+Proof.
+  intros K compare lt C g x rest s f.
+  leibniz (searching.unfolding &g (Product.introduction (List.Cons &x &rest) &s)) in |- *.
+  simpl explore in |- *.
+  lemma convoy
+    : forall (b : Bool) (q : Menge.Sorted.test.member &x &s = b),
+        b = false ->
+        match b as b' return Menge.Sorted.test.member &x &s = b' -> Menge.Sorted &compare with
+        | true  => fun (_ : Menge.Sorted.test.member &x &s = true) .
+            search &g (Product.introduction &rest &s)
+        | false => fun (_ : Menge.Sorted.test.member &x &s = false) .
+            search &g
+              (Product.introduction
+                (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+                (Menge.Sorted.insert &x &s))
+        end q
+        = search &g
+            (Product.introduction
+              (List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest)
+              (Menge.Sorted.insert &x &s)).
+  {
+    intros b q bf.
+    match &b with | | end.
+    - ex &bf quodlibet.
+    - quod idem est.
+  }
+  ipso (&convoy _ (Identity.reflexivity _) &f).
+Qed.
+
+(* A vertex reached from a reached one by an edge is reached. *)
+(* Graph.Directed.searching.extension *)
+Local Lemma extension
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (u : K) (x : K)
+      (w : K),
+      Reachable u x g -> Edge x w g -> Reachable u w g.
+Proof.
+  intros K compare g u x w r e.
+  simpl Reachable in &r |- *.
+  match &r with | same | path end.
+  - leibniz &same in |- *.
+    ipso (disjoin _, (Closure.Transitive.step _ &x &w &e)).
+  - ipso
+      (disjoin _,
+        (Closure.Transitive.transitivity &u &x &w &path (Closure.Transitive.step _ &x &w &e))).
+Qed.
+
+(* Everything the search visits is reached from [u], when what it starts
+ * from is.
+ *)
+(* Graph.Directed.searching.soundness *)
+Local Lemma soundness
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (u : K)
+      (p : Product (List K) (Menge.Sorted compare)),
+      (forall (v : K), Menge.Sorted.test.member v (Product.second p) = true -> Reachable u v g) ->
+      (forall (v : K), Product.first p contains_member v -> Reachable u v g) ->
+      forall (v : K), Menge.Sorted.test.member v (search g p) = true -> Reachable u v g.
+Proof.
+  intros K compare lt C g u p.
+  lemma step
+    : forall (q : Product (List &K) (Menge.Sorted &compare)),
+        (forall (q' : Product (List &K) (Menge.Sorted &compare)),
+          Induced (<)%n0 (measure &g) q' q ->
+          (forall (v : &K),
+            Menge.Sorted.test.member v (Product.second q') = true -> Reachable &u v &g) ->
+          (forall (v : &K), Product.first q' contains_member v -> Reachable &u v &g) ->
+          forall (v : &K), Menge.Sorted.test.member v (search &g q') = true -> Reachable &u v &g) ->
+        (forall (v : &K),
+          Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
+        (forall (v : &K), Product.first q contains_member v -> Reachable &u v &g) ->
+        forall (v : &K), Menge.Sorted.test.member v (search &g q) = true -> Reachable &u v &g.
+  {
+    intros q IH visited listed v m.
+    match &q with | introduction todo s end.
+    match &todo with | | x rest end.
+    - leibniz (searching.ending &g &s) in &m.
+      ipso (&visited &v &m).
+    - lemma later : forall (w : &K), &rest contains_member w -> Reachable &u w &g.
+      {
+        intros w c.
+        ipso (&listed &w (disjoin _, &c)).
+      }
+      match (Bool.dichotomy (Menge.Sorted.test.member &x &s)) with | t | e end.
+      + leibniz (searching.skipping &g &x &rest &s &t) in &m.
+        ipso (&IH _ (measure.skipping &g &x &rest &s) &visited &later &v &m).
+      + leibniz (searching.visiting &g &x &rest &s &e) in &m.
+        lemma visited'
+          : forall (w : &K),
+              Menge.Sorted.test.member w (Menge.Sorted.insert &x &s) = true -> Reachable &u w &g.
+        {
+          intros w z.
+          modus aequans (Menge.Sorted.insertion.membership &x &w &s), &z |- d.
+          match &d with | same | old end.
+          - leibniz &same in |- *.
+            ipso (&listed &x (disjoin (refl &x), _)).
+          - ipso (&visited &w &old).
+        }
+        lemma listed'
+          : forall (w : &K),
+              List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
+              contains_member w
+              -> Reachable &u w &g.
+        {
+          intros w c.
+          modus aequans
+            (List.membership.distributivity.over.concatenation &w
+              (Menge.Sorted.convert.into.list (successors &x &g)) &rest), &c |- d.
+          match &d with | next | old end.
+          - let proof edge : Edge &x &w &g
+              := modus aequans
+                  (Menge.Sorted.conversion.membership &w (successors &x &g)), &next.
+            ipso (searching.extension &g &u &x &w (&listed &x (disjoin (refl &x), _)) &edge).
+          - ipso (&later &w &old).
+        }
+        ipso (&IH _ (measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
+  }
+  ipso
+    (@WF.recursion (Product (List &K) (Menge.Sorted &compare)) (Induced (<)%n0 (measure &g))
+      (fun (q : Product (List &K) (Menge.Sorted &compare)) .
+        (forall (v : &K),
+          Menge.Sorted.test.member v (Product.second q) = true -> Reachable &u v &g) ->
+        (forall (v : &K), Product.first q contains_member v -> Reachable &u v &g) ->
+        forall (v : &K), Menge.Sorted.test.member v (search &g q) = true -> Reachable &u v &g)
+      (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
+      &step &p).
+Qed.
+
+(* The search keeps what it starts from and ends with a set closed under the
+ * edges, when every visited vertex has its successors visited or still to
+ * visit.
+ *)
+(* Graph.Directed.searching.completeness *)
+Local Lemma completeness
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare)
+      (p : Product (List K) (Menge.Sorted compare)),
+      (forall (w : K) (y : K),
+        Menge.Sorted.test.member w (Product.second p) = true -> Edge w y g ->
+        Menge.Sorted.test.member y (Product.second p) = true
+        \/ Product.first p contains_member y) ->
+      (forall (v : K),
+        Menge.Sorted.test.member v (Product.second p) = true ->
+        Menge.Sorted.test.member v (search g p) = true)
+      /\ (forall (v : K),
+            Product.first p contains_member v -> Menge.Sorted.test.member v (search g p) = true)
+      /\ (forall (w : K) (y : K),
+            Menge.Sorted.test.member w (search g p) = true -> Edge w y g ->
+            Menge.Sorted.test.member y (search g p) = true).
+Proof.
+  intros K compare lt C g p.
+  lemma step
+    : forall (q : Product (List &K) (Menge.Sorted &compare)),
+        (forall (q' : Product (List &K) (Menge.Sorted &compare)),
+          Induced (<)%n0 (measure &g) q' q ->
+          (forall (w : &K) (y : &K),
+            Menge.Sorted.test.member w (Product.second q') = true -> Edge w y &g ->
+            Menge.Sorted.test.member y (Product.second q') = true
+            \/ Product.first q' contains_member y) ->
+          (forall (v : &K),
+            Menge.Sorted.test.member v (Product.second q') = true ->
+            Menge.Sorted.test.member v (search &g q') = true)
+          /\ (forall (v : &K),
+                Product.first q' contains_member v
+                -> Menge.Sorted.test.member v (search &g q') = true)
+          /\ (forall (w : &K) (y : &K),
+                Menge.Sorted.test.member w (search &g q') = true -> Edge w y &g ->
+                Menge.Sorted.test.member y (search &g q') = true)) ->
+        (forall (w : &K) (y : &K),
+          Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
+          Menge.Sorted.test.member y (Product.second q) = true
+          \/ Product.first q contains_member y) ->
+        (forall (v : &K),
+          Menge.Sorted.test.member v (Product.second q) = true ->
+          Menge.Sorted.test.member v (search &g q) = true)
+        /\ (forall (v : &K),
+              Product.first q contains_member v
+              -> Menge.Sorted.test.member v (search &g q) = true)
+        /\ (forall (w : &K) (y : &K),
+              Menge.Sorted.test.member w (search &g q) = true -> Edge w y &g ->
+              Menge.Sorted.test.member y (search &g q) = true).
+  {
+    intros q IH closed.
+    match &q with | introduction todo s end.
+    simpl Product.first, Product.second in &closed |- *.
+    match &todo with | | x rest end.
+    - leibniz (searching.ending &g &s) in |- *.
+      divide et impera.
+      + intros v z.
+        ipso &z.
+      + divide et impera.
+        * intros v c.
+          simpl Container.Contains, List.List_container, List.Contains in &c.
+          ex &c quodlibet.
+        * intros w y z e.
+          let proof d := &closed &w &y &z &e.
+          match &d with | inside | c end.
+          -- ipso &inside.
+          -- simpl Container.Contains, List.List_container, List.Contains in &c.
+            ex &c quodlibet.
+    - match (Bool.dichotomy (Menge.Sorted.test.member &x &s)) with | e | n end.
+      + leibniz (searching.skipping &g &x &rest &s &e) in |- *.
+        lemma closed'
+          : forall (w : &K) (y : &K),
+              Menge.Sorted.test.member w &s = true -> Edge w y &g ->
+              Menge.Sorted.test.member y &s = true \/ &rest contains_member y.
+        {
+          intros w y z f.
+          let proof d := &closed &w &y &z &f.
+          match &d with | inside | c end.
+          - ipso (disjoin &inside, _).
+          - simpl Container.Contains, List.List_container, List.Contains in &c.
+            match &c with | same | later end.
+            + leibniz &same in |- *.
+              ipso (disjoin &e, _).
+            + ipso (disjoin _, &later).
+        }
+        let proof all := &IH _ (measure.skipping &g &x &rest &s) &closed'.
+        match &all with | kept rest' end.
+        match &rest' with | listed closure end.
+        divide et impera.
+        * ipso &kept.
+        * divide et impera.
+          -- intros v c.
+            simpl Container.Contains, List.List_container, List.Contains in &c.
+            match &c with | same | later end.
+            ++ leibniz &same in |- *.
+              ipso (&kept &x &e).
+            ++ ipso (&listed &v &later).
+          -- ipso &closure.
+      + leibniz (searching.visiting &g &x &rest &s &n) in |- *.
+        lemma inserted
+          : forall (w : &K), Menge.Sorted.test.member w (Menge.Sorted.insert &x &s) = true
+              <-> w = &x \/ Menge.Sorted.test.member w &s = true.
+        {
+          intro w.
+          ipso (Menge.Sorted.insertion.membership &x &w &s).
+        }
+        lemma joined
+          : forall (w : &K),
+              List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
+              contains_member w
+              <-> Menge.Sorted.convert.into.list (successors &x &g) contains_member w
+                  \/ &rest contains_member w.
+        {
+          intro w.
+          ipso
+            (List.membership.distributivity.over.concatenation &w
+              (Menge.Sorted.convert.into.list (successors &x &g)) &rest).
+        }
+        lemma closed'
+          : forall (w : &K) (y : &K),
+              Menge.Sorted.test.member w (Menge.Sorted.insert &x &s) = true -> Edge w y &g ->
+              Menge.Sorted.test.member y (Menge.Sorted.insert &x &s) = true
+              \/ List.concat (Menge.Sorted.convert.into.list (successors &x &g)) &rest
+                  contains_member y.
+        {
+          intros w y z f.
+          modus aequans (&inserted &w), &z |- d.
+          match &d with | same | old end.
+          - leibniz &same in &f.
+            let proof next
+              := modus aequans (Menge.Sorted.conversion.membership &y (successors &x &g)), &f.
+            ipso (disjoin _, (modus aequans (&joined &y), (disjoin &next, _))).
+          - let proof d' := &closed &w &y &old &f.
+            match &d' with | inside | c end.
+            + ipso (disjoin (modus aequans (&inserted &y), (disjoin _, &inside)), _).
+            + simpl Container.Contains, List.List_container, List.Contains in &c.
+              match &c with | same | later end.
+              * ipso (disjoin (modus aequans (&inserted &y), (disjoin &same, _)), _).
+              * ipso (disjoin _, (modus aequans (&joined &y), (disjoin _, &later))).
+        }
+        let proof all := &IH _ (measure.visiting &g &x &rest &s &n) &closed'.
+        match &all with | kept rest' end.
+        match &rest' with | listed closure end.
+        divide et impera.
+        * intros v z.
+          ipso (&kept &v (modus aequans (&inserted &v), (disjoin _, &z))).
+        * divide et impera.
+          -- intros v c.
+            simpl Container.Contains, List.List_container, List.Contains in &c.
+            match &c with | same | later end.
+            ++ leibniz &same in |- *.
+              ipso (&kept &x (modus aequans (&inserted &x), (disjoin (refl &x), _))).
+            ++ ipso (&listed &v (modus aequans (&joined &v), (disjoin _, &later))).
+          -- ipso &closure.
+  }
+  ipso
+    (@WF.recursion (Product (List &K) (Menge.Sorted &compare)) (Induced (<)%n0 (measure &g))
+      (fun (q : Product (List &K) (Menge.Sorted &compare)) .
+        (forall (w : &K) (y : &K),
+          Menge.Sorted.test.member w (Product.second q) = true -> Edge w y &g ->
+          Menge.Sorted.test.member y (Product.second q) = true
+          \/ Product.first q contains_member y) ->
+        (forall (v : &K),
+          Menge.Sorted.test.member v (Product.second q) = true ->
+          Menge.Sorted.test.member v (search &g q) = true)
+        /\ (forall (v : &K),
+              Product.first q contains_member v
+              -> Menge.Sorted.test.member v (search &g q) = true)
+        /\ (forall (w : &K) (y : &K),
+              Menge.Sorted.test.member w (search &g q) = true -> Edge w y &g ->
+              Menge.Sorted.test.member y (search &g q) = true))
+      (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
+      &step &p).
+Qed.
+
+End searching. (* Graph.Directed.searching *)
+
+Module reachability. (* Graph.Directed.reachability *)
+
+(* Graph.Directed.reachability.reflection *)
+Theorem reflection
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (u : K) (v : K) (g : Directed compare),
+      Assert (test.reachable u v g) <-> Reachable u v g.
+Proof.
+  intros K compare lt C u v g.
+  lemma nothing
+    : forall (w : &K), Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Falsum.
+  {
+    intros w z.
+    leibniz (Menge.Sorted.emptiness &compare &w) in &z.
+    ex &z quodlibet.
+  }
+  divide et impera.
+  - intro h.
+    let proof m := modus aequans (Assert.specification (test.reachable &u &v &g)), &h.
+    lemma visited
+      : forall (w : &K),
+          Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Reachable &u w &g.
+    {
+      intros w z.
+      ex (&nothing &w &z) quodlibet.
+    }
+    lemma listed
+      : forall (w : &K), (List.Cons &u List.Nil) contains_member w -> Reachable &u w &g.
+    {
+      intros w c.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      match &c with | same | z end.
+      - leibniz &same in |- *.
+        ipso (Closure.Reflexive.reflexivity &u).
+      - ex &z quodlibet.
+    }
+    ipso
+      (searching.soundness &g &u
+        (Product.introduction (List.Cons &u List.Nil) (Menge.Sorted.empty &compare))
+        &visited &listed &v &m).
+  - intro r.
+    lemma closed
+      : forall (w : &K) (y : &K),
+          Menge.Sorted.test.member w (Menge.Sorted.empty &compare) = true -> Edge w y &g ->
+          Menge.Sorted.test.member y (Menge.Sorted.empty &compare) = true
+          \/ (List.Cons &u List.Nil) contains_member y.
+    {
+      intros w y z f.
+      ex (&nothing &w &z) quodlibet.
+    }
+    let proof all
+      := searching.completeness &g
+          (Product.introduction (List.Cons &u List.Nil) (Menge.Sorted.empty &compare)) &closed.
+    match &all with | _ rest end.
+    match &rest with | listed closure end.
+    lemma start : Menge.Sorted.test.member &u (reachable &u &g) = true.
+    {
+      ipso (&listed &u (disjoin (refl &u), _)).
+    }
+    lemma along
+      : forall (a : &K) (b : &K),
+          Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) a b ->
+          Menge.Sorted.test.member a (reachable &u &g) = true ->
+          Menge.Sorted.test.member b (reachable &u &g) = true.
+    {
+      ipso
+        (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
+          (fun (a : &K) (b : &K) .
+            Menge.Sorted.test.member a (reachable &u &g) = true ->
+            Menge.Sorted.test.member b (reachable &u &g) = true)
+          (fun (a : &K) (b : &K) (f : Edge a b &g)
+              (z : Menge.Sorted.test.member a (reachable &u &g) = true) .
+            &closure a b z f)
+          (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
+              (t : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
+              (IH : Menge.Sorted.test.member b (reachable &u &g) = true ->
+                Menge.Sorted.test.member c (reachable &u &g) = true)
+              (z : Menge.Sorted.test.member a (reachable &u &g) = true) .
+            IH (&closure a b z f))).
+    }
+    simpl Reachable in &r.
+    match &r with | same | path end.
+    + leibniz <- &same in |- *.
+      ipso (modus aequans (Assert.specification (test.reachable &u &u &g)), &start).
+    + ipso
+        (modus aequans (Assert.specification (test.reachable &u &v &g)),
+          (&along &u &v &path &start)).
+Qed.
+
+End reachability. (* Graph.Directed.reachability *)
 
 End Directed. (* Graph.Directed *)
 
