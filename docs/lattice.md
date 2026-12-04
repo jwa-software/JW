@@ -82,8 +82,8 @@ Each law takes the lattice as an instance argument, so it is found from the type
 |:---|:---|:---|:---|:---|
 | `Ordered_min_max_lattice` | every type with an `Ordered compare lt` | `Closure.Reflexive lt`, its `<=` | `Ordered.min compare` | `Ordered.max compare` |
 | `Bool_and_or_lattice` | `Bool` | `Bool.LessThanOrEqualTo`: `a = true -> b = true` | `Bool.and` | `Bool.or` |
-| `Menge_Sorted_intersection_union_lattice` | `Menge.Sorted cmp` | `Menge.Sorted.Included` | `Menge.Sorted.intersection` | `Menge.Sorted.union` |
-| `Bag_Sorted_intersection_supremum_lattice` | `Bag.Sorted cmp` | `Bag.Sorted.Included` | `Bag.Sorted.intersection` | `Bag.Sorted.supremum` |
+| `Menge_Sorted_intersection_union_lattice` | `Menge.Sorted compare` | `Menge.Sorted.Included` | `Menge.Sorted.intersection` | `Menge.Sorted.union` |
+| `Bag_Sorted_intersection_supremum_lattice` | `Bag.Sorted compare` | `Bag.Sorted.Included` | `Bag.Sorted.intersection` | `Bag.Sorted.supremum` |
 | `Menge_Predicate_intersection_union_lattice` | `Menge.Predicate A` | `Menge.Predicate.Included` | `Menge.Predicate.intersection` | `Menge.Predicate.union` |
 
 - **Every ordered type is a lattice.** `Ordered_min_max_lattice` serves `Nat0`, `Integer`, the strings, the dates and every other type with an `Ordered` instance; on `Kleene3` it is the truth order, `false` below `unknown` below `true`, whose `min` and `max` are `Kleene3.and` and `Kleene3.or` (`Kleene3.conjunction.minimum`, `Kleene3.disjunction.maximum`).
