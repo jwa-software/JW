@@ -18,279 +18,323 @@ From JW Require Import Types.Typeclass.Ordered.
  * includes are stated with its own operations, such as [I8.add], and
  * [leibniz] can rewrite with them.
  *)
-Module Type Width.
+Module Type Width. (* Signed.Width *)
 
+(* Signed.Width.T *)
 Parameter Inline T : Type.
+(* Signed.Width.Zero *)
 Parameter Inline Zero : T.
+(* Signed.Width.One *)
 Parameter Inline One : T.
+(* Signed.Width.Min *)
 Parameter Inline Min : T.
+(* Signed.Width.Max *)
 Parameter Inline Max : T.
 
-Module convert. (* Width.convert *)
+Module convert. (* Signed.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* Signed.Width.convert.into *)
 
-Module bin. (* Width.convert.into.bin *)
+Module bin. (* Signed.Width.convert.into.bin *)
 
-(* Width.convert.into.bin.signed *)
+(* Signed.Width.convert.into.bin.signed *)
 Parameter Inline signed : T -> Bin.Signed.
 
-End bin. (* Width.convert.into.bin *)
+End bin. (* Signed.Width.convert.into.bin *)
 
-End into. (* Width.convert.into *)
+End into. (* Signed.Width.convert.into *)
 
-Module from. (* Width.convert.from *)
+Module from. (* Signed.Width.convert.from *)
 
-Module bin. (* Width.convert.from.bin *)
+Module bin. (* Signed.Width.convert.from.bin *)
 
-(* Width.convert.from.bin.signed *)
+(* Signed.Width.convert.from.bin.signed *)
 Parameter Inline signed : Bin.Signed -> T.
 
-End bin. (* Width.convert.from.bin *)
+End bin. (* Signed.Width.convert.from.bin *)
 
-Module nat0. (* Width.convert.from.nat0 *)
+Module nat0. (* Signed.Width.convert.from.nat0 *)
 
-(* Width.convert.from.nat0.fast *)
+(* Signed.Width.convert.from.nat0.fast *)
 Parameter Inline fast : Nat0.Fast -> T.
 
-End nat0. (* Width.convert.from.nat0 *)
+End nat0. (* Signed.Width.convert.from.nat0 *)
 
-End from. (* Width.convert.from *)
+End from. (* Signed.Width.convert.from *)
 
-End convert. (* Width.convert *)
+End convert. (* Signed.Width.convert *)
 
-Module reinterpret. (* Width.reinterpret *)
+Module reinterpret. (* Signed.Width.reinterpret *)
 
-(* Width.reinterpret.unsigned *)
+(* Signed.Width.reinterpret.unsigned *)
 Parameter Inline unsigned : T -> Nat0.Fast.
 
-End reinterpret. (* Width.reinterpret *)
+End reinterpret. (* Signed.Width.reinterpret *)
 
-Module bit. (* Width.bit *)
+Module bit. (* Signed.Width.bit *)
 
-(* Width.bit.sign *)
+(* Signed.Width.bit.sign *)
 Parameter Inline sign : T -> Bit.
 
-End bit. (* Width.bit *)
+End bit. (* Signed.Width.bit *)
 
+(* Signed.Width.add *)
 Parameter Inline add : T -> T -> T.
+(* Signed.Width.sub *)
 Parameter Inline sub : T -> T -> T.
+(* Signed.Width.negate *)
 Parameter Inline negate : T -> T.
+(* Signed.Width.LessThan *)
 Parameter Inline LessThan : T -> T -> Prop.
+(* Signed.Width.LessThanOrEqualTo *)
 Parameter Inline LessThanOrEqualTo : T -> T -> Prop.
 
-Module add. (* Width.add *)
+Module add. (* Signed.Width.add *)
 
-Module with'. (* Width.add.with' *)
+Module with'. (* Signed.Width.add.with' *)
 
-(* Width.add.with'.overflow *)
+(* Signed.Width.add.with'.overflow *)
 Parameter Inline overflow : T -> T -> Product Bit T.
 
-End with'. (* Width.add.with' *)
+End with'. (* Signed.Width.add.with' *)
 
-End add. (* Width.add *)
+End add. (* Signed.Width.add *)
 
-Module sub. (* Width.sub *)
+Module sub. (* Signed.Width.sub *)
 
-Module with'. (* Width.sub.with' *)
+Module with'. (* Signed.Width.sub.with' *)
 
-(* Width.sub.with'.overflow *)
+(* Signed.Width.sub.with'.overflow *)
 Parameter Inline overflow : T -> T -> Product Bit T.
 
-End with'. (* Width.sub.with' *)
+End with'. (* Signed.Width.sub.with' *)
 
-End sub. (* Width.sub *)
+End sub. (* Signed.Width.sub *)
 
+(* Signed.Width.compare *)
 Parameter Inline compare : T -> T -> Comparison.
+(* Signed.Width.mul *)
 Parameter Inline mul : T -> T -> T.
 
-Module mul. (* Width.mul *)
+Module mul. (* Signed.Width.mul *)
 
-Module with'. (* Width.mul.with' *)
+Module with'. (* Signed.Width.mul.with' *)
 
-(* Width.mul.with'.overflow *)
+(* Signed.Width.mul.with'.overflow *)
 Parameter Inline overflow : T -> T -> Product Bit T.
 
-End with'. (* Width.mul.with' *)
+End with'. (* Signed.Width.mul.with' *)
 
-End mul. (* Width.mul *)
+End mul. (* Signed.Width.mul *)
 
+(* Signed.Width.half *)
 Parameter Inline half : Nat.Fast.
+(* Signed.Width.modulus *)
 Parameter Inline modulus : Nat.Fast.
+(* Signed.Width.beyond *)
 Parameter Inline beyond : Nat.Fast.
 
-Module order. (* Width.order *)
+Module order. (* Signed.Width.order *)
 
 Local Notation "x < y" := (LessThan x y) (only parsing).
 Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing).
 
-Module strict. (* Width.order.strict *)
+Module strict. (* Signed.Width.order.strict *)
 
+(* Signed.Width.order.strict.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       LessThan x y <-> Bin.Signed.LessThan (convert.into.bin.signed x) (convert.into.bin.signed y).
 
-End strict. (* Width.order.strict *)
+End strict. (* Signed.Width.order.strict *)
 
+(* Signed.Width.order.specification *)
 Parameter specification
   : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 
-End order. (* Width.order *)
+End order. (* Signed.Width.order *)
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* Signed.Width.conversion *)
 
+(* Signed.Width.conversion.section *)
 Parameter section
   : forall (x : T), convert.from.bin.signed (convert.into.bin.signed x) = x.
+(* Signed.Width.conversion.comparison *)
 Parameter comparison
   : forall (x : T) (y : T), compare x y = Bin.Signed.compare (convert.into.bin.signed x) (convert.into.bin.signed y).
+(* Signed.Width.conversion.addition *)
 Parameter addition
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod = 0%bit
       -> convert.into.bin.signed (add x y) = (convert.into.bin.signed x + convert.into.bin.signed y)%b.
+(* Signed.Width.conversion.difference *)
 Parameter difference
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       convert.from.bin.signed (Bin.Signed.sub.nat0.fast a b)
       = add (convert.from.nat0.fast a) (negate (convert.from.nat0.fast b)).
 
-Module forward. (* Width.conversion.forward *)
+Module forward. (* Signed.Width.conversion.forward *)
 
+(* Signed.Width.conversion.forward.specification *)
 Parameter specification
   : forall (x : T),
       convert.into.bin.signed x
       = Bin.Signed.sub.nat0.fast (reinterpret.unsigned x)
           (Nat0.Fast.Positive modulus * Bit.convert.into.nat0.fast (bit.sign x))%nat0_fast.
 
-End forward. (* Width.conversion.forward *)
+End forward. (* Signed.Width.conversion.forward *)
 
-Module backward. (* Width.conversion.backward *)
+Module backward. (* Signed.Width.conversion.backward *)
 
+(* Signed.Width.conversion.backward.specification *)
 Parameter specification
   : forall (z : Bin.Signed),
       convert.from.bin.signed z
       = add (convert.from.nat0.fast (Bin.Signed.ramp z))
           (negate (convert.from.nat0.fast (Bin.Signed.ramp (Bin.Signed.negate z)))).
 
-End backward. (* Width.conversion.backward *)
+End backward. (* Signed.Width.conversion.backward *)
 
-Module boundedness. (* Width.conversion.boundedness *)
+Module boundedness. (* Signed.Width.conversion.boundedness *)
 
+(* Signed.Width.conversion.boundedness.positive *)
 Parameter positive
   : forall (x : T) (p : Nat.Fast),
       convert.into.bin.signed x = Bin.Signed.Positive p
       -> (Nat0.Fast.Positive p < Nat0.Fast.Positive half)%nat0_fast.
+(* Signed.Width.conversion.boundedness.negative *)
 Parameter negative
   : forall (x : T) (p : Nat.Fast),
       convert.into.bin.signed x = Bin.Signed.Negative p
       -> (Nat0.Fast.Positive p <= Nat0.Fast.Positive half)%nat0_fast.
 
-End boundedness. (* Width.conversion.boundedness *)
+End boundedness. (* Signed.Width.conversion.boundedness *)
 
-Module retraction. (* Width.conversion.retraction *)
+Module retraction. (* Signed.Width.conversion.retraction *)
 
+(* Signed.Width.conversion.retraction.nonnegative *)
 Parameter nonnegative
   : forall (n : Nat0.Fast),
       (n < Nat0.Fast.Positive half)%nat0_fast
       -> convert.into.bin.signed (convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n)) = Bin.Signed.convert.from.nat0.fast n.
+(* Signed.Width.conversion.retraction.negative *)
 Parameter negative
   : forall (p : Nat.Fast),
       (Nat0.Fast.Positive p <= Nat0.Fast.Positive half)%nat0_fast
       -> convert.into.bin.signed (convert.from.bin.signed (Bin.Signed.Negative p)) = Bin.Signed.Negative p.
 
-End retraction. (* Width.conversion.retraction *)
+End retraction. (* Signed.Width.conversion.retraction *)
 
-End conversion. (* Width.conversion *)
+End conversion. (* Signed.Width.conversion *)
 
-Module reinterpretation. (* Width.reinterpretation *)
+Module reinterpretation. (* Signed.Width.reinterpretation *)
 
+(* Signed.Width.reinterpretation.boundedness *)
 Parameter boundedness
   : forall (x : T), (reinterpret.unsigned x < Nat0.Fast.Positive modulus)%nat0_fast.
+(* Signed.Width.reinterpretation.injectivity *)
 Parameter injectivity
   : forall {x : T} {y : T}, reinterpret.unsigned x = reinterpret.unsigned y -> x = y.
+(* Signed.Width.reinterpretation.multiplication *)
 Parameter multiplication
   : forall (x : T) (y : T),
       (reinterpret.unsigned (mul x y)
         = (reinterpret.unsigned x * reinterpret.unsigned y) %. modulus)%nat0_fast.
+(* Signed.Width.reinterpretation.reduction *)
 Parameter reduction
   : forall (n : Nat0.Fast),
       (reinterpret.unsigned (convert.from.nat0.fast n) = n %. modulus)%nat0_fast.
 
-Module reduction. (* Width.reinterpretation.reduction *)
+Module reduction. (* Signed.Width.reinterpretation.reduction *)
 
+(* Signed.Width.reinterpretation.reduction.additivity *)
 Parameter additivity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       convert.from.nat0.fast (m + n)%nat0_fast
       = add (convert.from.nat0.fast m) (convert.from.nat0.fast n).
+(* Signed.Width.reinterpretation.reduction.zero *)
 Parameter zero
   : convert.from.nat0.fast Nat0.Fast.Zero = Zero.
 
-End reduction. (* Width.reinterpretation.reduction *)
+End reduction. (* Signed.Width.reinterpretation.reduction *)
 
-End reinterpretation. (* Width.reinterpretation *)
+End reinterpretation. (* Signed.Width.reinterpretation *)
 
-Module addition. (* Width.addition *)
+Module addition. (* Signed.Width.addition *)
 
+(* Signed.Width.addition.associativity *)
 Parameter associativity
   : forall (x : T) (y : T) (z : T), add (add x y) z = add x (add y z).
+(* Signed.Width.addition.commutativity *)
 Parameter commutativity
   : forall (x : T) (y : T), add x y = add y x.
+(* Signed.Width.addition.identity *)
 Parameter identity
   : forall (x : T), (add Zero x = x) /\ (add x Zero = x).
+(* Signed.Width.addition.inverse *)
 Parameter inverse
   : forall (x : T), (add (negate x) x = Zero) /\ (add x (negate x) = Zero).
 
-End addition. (* Width.addition *)
+End addition. (* Signed.Width.addition *)
 
-Module multiplication. (* Width.multiplication *)
+Module multiplication. (* Signed.Width.multiplication *)
 
+(* Signed.Width.multiplication.annihilation *)
 Parameter annihilation
   : forall (x : T), (mul Zero x = Zero) /\ (mul x Zero = Zero).
 
-Module left. (* Width.multiplication.left *)
+Module left. (* Signed.Width.multiplication.left *)
 
+(* Signed.Width.multiplication.left.negation *)
 Parameter negation
   : forall (x : T) (y : T), mul (negate x) y = negate (mul x y).
 
-End left. (* Width.multiplication.left *)
+End left. (* Signed.Width.multiplication.left *)
 
-Module right. (* Width.multiplication.right *)
+Module right. (* Signed.Width.multiplication.right *)
 
+(* Signed.Width.multiplication.right.negation *)
 Parameter negation
   : forall (x : T) (y : T), mul x (negate y) = negate (mul x y).
 
-End right. (* Width.multiplication.right *)
+End right. (* Signed.Width.multiplication.right *)
 
-End multiplication. (* Width.multiplication *)
+End multiplication. (* Signed.Width.multiplication *)
 
-Module subtraction. (* Width.subtraction *)
+Module subtraction. (* Signed.Width.subtraction *)
 
+(* Signed.Width.subtraction.specification *)
 Parameter specification
   : forall (x : T) (y : T), sub x y = add x (negate y).
 
-End subtraction. (* Width.subtraction *)
+End subtraction. (* Signed.Width.subtraction *)
 
-Module flag. (* Width.flag *)
+Module flag. (* Signed.Width.flag *)
 
-Module addition. (* Width.flag.addition *)
+Module addition. (* Signed.Width.flag.addition *)
 
+(* Signed.Width.flag.addition.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       (pi_1 (add.with'.overflow x y))%prod
       = Bit.and (Bit.flip (Bit.xor (bit.sign x) (bit.sign y)))
           (Bit.xor (bit.sign (add x y)) (bit.sign x)).
 
-End addition. (* Width.flag.addition *)
+End addition. (* Signed.Width.flag.addition *)
 
-Module subtraction. (* Width.flag.subtraction *)
+Module subtraction. (* Signed.Width.flag.subtraction *)
 
+(* Signed.Width.flag.subtraction.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       (pi_1 (sub.with'.overflow x y))%prod
       = Bit.and (Bit.xor (bit.sign x) (bit.sign y)) (Bit.xor (bit.sign (sub x y)) (bit.sign x)).
 
-End subtraction. (* Width.flag.subtraction *)
+End subtraction. (* Signed.Width.flag.subtraction *)
 
-Module multiplication. (* Width.flag.multiplication *)
+Module multiplication. (* Signed.Width.flag.multiplication *)
 
+(* Signed.Width.flag.multiplication.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -306,57 +350,65 @@ Parameter specification
         end,
         mul x y)%prod.
 
-End multiplication. (* Width.flag.multiplication *)
+End multiplication. (* Signed.Width.flag.multiplication *)
 
-End flag. (* Width.flag *)
+End flag. (* Signed.Width.flag *)
 
-Module minimum. (* Width.minimum *)
+Module minimum. (* Signed.Width.minimum *)
 
+(* Signed.Width.minimum.specification *)
 Parameter specification
   : convert.into.bin.signed Min = Bin.Signed.Negative half.
+(* Signed.Width.minimum.negation *)
 Parameter negation
   : negate Min = Min.
 
-End minimum. (* Width.minimum *)
+End minimum. (* Signed.Width.minimum *)
 
-Module maximum. (* Width.maximum *)
+Module maximum. (* Signed.Width.maximum *)
 
+(* Signed.Width.maximum.specification *)
 Parameter specification
   : (convert.into.bin.signed Max + 1 = Bin.Signed.Positive half)%b.
+(* Signed.Width.maximum.positivity *)
 Parameter positivity
   : (0 < convert.into.bin.signed Max)%b.
 
-End maximum. (* Width.maximum *)
+End maximum. (* Signed.Width.maximum *)
 
-Module one. (* Width.one *)
+Module one. (* Signed.Width.one *)
 
+(* Signed.Width.one.specification *)
 Parameter specification
   : convert.into.bin.signed One = 1%b.
 
-End one. (* Width.one *)
+End one. (* Signed.Width.one *)
 
-Module modulus. (* Width.modulus *)
+Module modulus. (* Signed.Width.modulus *)
 
+(* Signed.Width.modulus.specification *)
 Parameter specification
   : (Bin.Signed.Positive modulus = Bin.Signed.Positive half + Bin.Signed.Positive half)%b.
+(* Signed.Width.modulus.wrapping *)
 Parameter wrapping
   : convert.from.bin.signed (Bin.Signed.Positive modulus) = Zero.
 
-End modulus. (* Width.modulus *)
+End modulus. (* Signed.Width.modulus *)
 
-Module beyond. (* Width.beyond *)
+Module beyond. (* Signed.Width.beyond *)
 
+(* Signed.Width.beyond.specification *)
 Parameter specification
   : (Bin.Signed.Positive beyond = Bin.Signed.Positive modulus + Bin.Signed.Positive half)%b.
 
-End beyond. (* Width.beyond *)
+End beyond. (* Signed.Width.beyond *)
 
-End Width.
+End Width. (* Signed.Width *)
 
 (* The laws of the bounds, of overflow, of negation, of the successor, of the
  * order and of the comparison, for every width.
  *)
-Module Laws (W : Width).
+Module Laws (W : Width). (* Signed.Laws *)
 
 Local Notation "x + y" := (W.add x y) (only parsing)
   : jw_signed_scope.
@@ -375,6 +427,7 @@ Local Notation "x <= y" := (W.LessThanOrEqualTo x y) (only parsing)
 Local Open Scope jw_signed_scope.
 
 (* A value is fixed by its [Bin.Signed] reading. *)
+(* Signed.Laws.injectivity *)
 Lemma injectivity : forall {x : W.T} {y : W.T}, W.convert.into.bin.signed x = W.convert.into.bin.signed y -> x = y.
 Proof.
   intros x y e.
@@ -383,6 +436,7 @@ Proof.
 Qed.
 
 (* The least value is at most the greatest. *)
+(* Signed.Laws.ordered *)
 Lemma ordered : (Bin.Signed.Negative W.half <= W.convert.into.bin.signed W.Max)%b.
 Proof.
   let proof positive := W.maximum.positivity.
@@ -391,6 +445,7 @@ Proof.
 Qed.
 
 (* [- (- x)] is [- (- x) + (- x + x)], and the first two add up to zero. *)
+(* Signed.Laws.involution *)
 Lemma involution : forall (x : W.T), (- (- x)) = x.
 Proof.
   intro x.
@@ -406,6 +461,7 @@ Proof.
 Qed.
 
 (* Both sides have the unsigned reading [(m * n) %. W.modulus]. *)
+(* Signed.Laws.multiplicativity *)
 Lemma multiplicativity
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       W.convert.from.nat0.fast (m * n)%nat0_fast
@@ -437,12 +493,12 @@ Proof.
   ipso (W.reinterpretation.injectivity &facto).
 Qed.
 
-Module bound. (* Laws.bound *)
+Module bound. (* Signed.Laws.bound *)
 
 (* The bounds of [W.conversion.boundedness.positive] and
  * [W.conversion.boundedness.negative], read in [Bin.Signed]'s order.
  *)
-(* Laws.bound.range *)
+(* Signed.Laws.bound.range *)
 Theorem range
   : forall (x : W.T), (Bin.Signed.Negative W.half <= W.convert.into.bin.signed x /\ W.convert.into.bin.signed x <= W.convert.into.bin.signed W.Max)%b.
 Proof.
@@ -492,7 +548,7 @@ Proof.
       ipso (modus aequans (Integer.order.discreteness _ _), &facto).
 Qed.
 
-(* Laws.bound.lower *)
+(* Signed.Laws.bound.lower *)
 Theorem lower : forall (x : W.T), W.Min <= x.
 Proof.
   intro x.
@@ -512,7 +568,7 @@ Proof.
     ipso (modus aequans (W.order.specification W.Min &x), (disjoin _, &facto)).
 Qed.
 
-(* Laws.bound.upper *)
+(* Signed.Laws.bound.upper *)
 Theorem upper : forall (x : W.T), x <= W.Max.
 Proof.
   intro x.
@@ -523,12 +579,12 @@ Proof.
           (disjoin _, (modus aequans (W.order.strict.specification &x W.Max), &smaller))).
 Qed.
 
-End bound. (* Laws.bound *)
+End bound. (* Signed.Laws.bound *)
 
-Module sign. (* Laws.sign *)
+Module sign. (* Signed.Laws.sign *)
 
 (* A clear sign bit leaves the reading the unsigned value itself. *)
-(* Laws.sign.clear *)
+(* Signed.Laws.sign.clear *)
 Theorem clear : forall (x : W.T), W.bit.sign x = 0%bit -> (0 <= W.convert.into.bin.signed x)%b.
 Proof.
   intros x s.
@@ -552,7 +608,7 @@ Proof.
 Qed.
 
 (* A set sign bit takes the modulus from an unsigned value below it. *)
-(* Laws.sign.set *)
+(* Signed.Laws.sign.set *)
 Theorem set : forall (x : W.T), W.bit.sign x = 1%bit -> (W.convert.into.bin.signed x < 0)%b.
 Proof.
   intros x s.
@@ -589,15 +645,15 @@ Proof.
   ipso &shifted.
 Qed.
 
-End sign. (* Laws.sign *)
+End sign. (* Signed.Laws.sign *)
 
-Module wrapping. (* Laws.wrapping *)
+Module wrapping. (* Signed.Laws.wrapping *)
 
 (* [Bin.Signed.add] is the difference of the summed positive parts and the
  * summed negative parts, and [convert.from.bin.signed] carries a difference and
  * a sum over; what is left is regrouping the four parts.
  *)
-(* Laws.wrapping.additivity *)
+(* Signed.Laws.wrapping.additivity *)
 Theorem additivity
   : forall (a : Bin.Signed) (b : Bin.Signed), W.convert.from.bin.signed (a + b)%b = W.convert.from.bin.signed a + W.convert.from.bin.signed b.
 Proof.
@@ -660,7 +716,7 @@ Qed.
 (* [convert.from.bin.signed a] plus [convert.from.bin.signed (- a)] is
  * [convert.from.bin.signed 0], so the second is the inverse of the first.
  *)
-(* Laws.wrapping.negation *)
+(* Signed.Laws.wrapping.negation *)
 Theorem negation : forall (a : Bin.Signed), W.convert.from.bin.signed (Bin.Signed.negate a) = - W.convert.from.bin.signed a.
 Proof.
   intro a.
@@ -695,7 +751,7 @@ Proof.
   ipso &right_identity.
 Qed.
 
-(* Laws.wrapping.summation *)
+(* Signed.Laws.wrapping.summation *)
 Theorem summation
   : forall (x : W.T) (y : W.T), x + y = W.convert.from.bin.signed (W.convert.into.bin.signed x + W.convert.into.bin.signed y)%b.
 Proof.
@@ -708,7 +764,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Laws.wrapping.difference *)
+(* Signed.Laws.wrapping.difference *)
 Theorem difference
   : forall (x : W.T) (y : W.T), x - y = W.convert.from.bin.signed (W.convert.into.bin.signed x - W.convert.into.bin.signed y)%b.
 Proof.
@@ -729,7 +785,7 @@ Qed.
  * the signs out as [Bin.Signed.mul] does, and [W.convert.from.nat0.fast] is
  * multiplicative.
  *)
-(* Laws.wrapping.multiplicativity *)
+(* Signed.Laws.wrapping.multiplicativity *)
 Theorem multiplicativity
   : forall (a : Bin.Signed) (b : Bin.Signed), W.convert.from.bin.signed (a * b)%b = W.convert.from.bin.signed a * W.convert.from.bin.signed b.
 Proof.
@@ -872,7 +928,7 @@ Qed.
 (* [W.conversion.retraction.nonnegative] and [W.conversion.retraction.negative]
  * together, their bounds read in [Bin.Signed]'s order.
  *)
-(* Laws.wrapping.retraction *)
+(* Signed.Laws.wrapping.retraction *)
 Theorem retraction
   : forall (z : Bin.Signed),
       (Bin.Signed.Negative W.half <= z /\ z <= W.convert.into.bin.signed W.Max)%b -> W.convert.into.bin.signed (W.convert.from.bin.signed z) = z.
@@ -934,7 +990,7 @@ Qed.
  * modulus changes nothing that [convert.from.bin.signed] gives, and moves a
  * value just past either end back into range.
  *)
-(* Laws.wrapping.upper *)
+(* Signed.Laws.wrapping.upper *)
 Theorem upper
   : forall (s : Bin.Signed),
       (W.convert.into.bin.signed W.Max < s /\ s < Bin.Signed.Positive W.beyond)%b
@@ -1024,7 +1080,7 @@ Proof.
   ipso (wrapping.retraction (&s - Bin.Signed.Positive W.modulus)%b (conjoin &low, &high)).
 Qed.
 
-(* Laws.wrapping.lower *)
+(* Signed.Laws.wrapping.lower *)
 Theorem lower
   : forall (s : Bin.Signed),
       (s < Bin.Signed.Negative W.half /\ Bin.Signed.Negative W.beyond < s)%b
@@ -1108,11 +1164,11 @@ Proof.
   ipso (wrapping.retraction (&s + Bin.Signed.Positive W.modulus)%b (conjoin &low, &high)).
 Qed.
 
-End wrapping. (* Laws.wrapping *)
+End wrapping. (* Signed.Laws.wrapping *)
 
-Module overflow. (* Laws.overflow *)
+Module overflow. (* Signed.Laws.overflow *)
 
-Module addition. (* Laws.overflow.addition *)
+Module addition. (* Signed.Laws.overflow.addition *)
 
 (* Clear flag: the sum is [W.convert.into.bin.signed (W.add x y)], which is in
  * range. Sum in range: [W.add x y] is [W.convert.from.bin.signed] of the
@@ -1120,7 +1176,7 @@ Module addition. (* Laws.overflow.addition *)
  * operands of one sign and a result of the other, which that equation rules
  * out.
  *)
-(* Laws.overflow.addition.specification *)
+(* Signed.Laws.overflow.addition.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add.with'.overflow x y))%prod = 0%bit
@@ -1185,7 +1241,7 @@ Qed.
  * one end by less than the modulus and [wrapping.upper] or [wrapping.lower]
  * brings it back.
  *)
-(* Laws.overflow.addition.wrapping *)
+(* Signed.Laws.overflow.addition.wrapping *)
 Theorem wrapping
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add.with'.overflow x y))%prod = 1%bit
@@ -1302,7 +1358,7 @@ Qed.
 (* Two clear flags make both sums exact, and [Bin.Signed]'s addition keeps the
  * order.
  *)
-(* Laws.overflow.addition.monotonicity *)
+(* Signed.Laws.overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.add.with'.overflow x y))%prod = 0%bit
@@ -1322,9 +1378,9 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&x + &y) (&x + &z)), &s).
 Qed.
 
-End addition. (* Laws.overflow.addition *)
+End addition. (* Signed.Laws.overflow.addition *)
 
-Module subtraction. (* Laws.overflow.subtraction *)
+Module subtraction. (* Signed.Laws.overflow.subtraction *)
 
 (* Difference in range: [W.sub x y] is [W.convert.from.bin.signed] of the
  * [Bin.Signed] difference, so it is exact, and a set flag, which needs
@@ -1333,7 +1389,7 @@ Module subtraction. (* Laws.overflow.subtraction *)
  * modulus, the result wraps to the other sign, and the operands' signs are
  * forced, which sets the flag.
  *)
-(* Laws.overflow.subtraction.specification *)
+(* Signed.Laws.overflow.subtraction.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub.with'.overflow x y))%prod = 0%bit
@@ -1698,7 +1754,7 @@ Proof.
 Qed.
 
 (* A clear flag puts the difference in range, where it is exact. *)
-(* Laws.overflow.subtraction.exactness *)
+(* Signed.Laws.overflow.subtraction.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub.with'.overflow x y))%prod = 0%bit
@@ -1710,9 +1766,9 @@ Proof.
           (modus aequans (overflow.subtraction.specification &x &y), &f)).
 Qed.
 
-Module left. (* Laws.overflow.subtraction.left *)
+Module left. (* Signed.Laws.overflow.subtraction.left *)
 
-(* Laws.overflow.subtraction.left.monotonicity *)
+(* Signed.Laws.overflow.subtraction.left.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.sub.with'.overflow y x))%prod = 0%bit
@@ -1735,11 +1791,11 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&y - &x) (&z - &x)), &s).
 Qed.
 
-End left. (* Laws.overflow.subtraction.left *)
+End left. (* Signed.Laws.overflow.subtraction.left *)
 
-Module right. (* Laws.overflow.subtraction.right *)
+Module right. (* Signed.Laws.overflow.subtraction.right *)
 
-(* Laws.overflow.subtraction.right.antitonicity *)
+(* Signed.Laws.overflow.subtraction.right.antitonicity *)
 Theorem antitonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.sub.with'.overflow x z))%prod = 0%bit
@@ -1762,17 +1818,17 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&x - &z) (&x - &y)), &s).
 Qed.
 
-End right. (* Laws.overflow.subtraction.right *)
+End right. (* Signed.Laws.overflow.subtraction.right *)
 
-End subtraction. (* Laws.overflow.subtraction *)
+End subtraction. (* Signed.Laws.overflow.subtraction *)
 
-Module multiplication. (* Laws.overflow.multiplication *)
+Module multiplication. (* Signed.Laws.overflow.multiplication *)
 
 (* The flag reads [Bin.Signed.compare] of the product against both ends of the
  * range: below the least or above the greatest sets it, anything between
  * clears it.
  *)
-(* Laws.overflow.multiplication.specification *)
+(* Signed.Laws.overflow.multiplication.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul.with'.overflow x y))%prod = 0%bit
@@ -1839,7 +1895,7 @@ Qed.
 (* A clear flag puts the product in range, where [W.convert.from.bin.signed]
  * keeps it.
  *)
-(* Laws.overflow.multiplication.exactness *)
+(* Signed.Laws.overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul.with'.overflow x y))%prod = 0%bit
@@ -1863,7 +1919,7 @@ Qed.
 (* Two clear flags make both products exact, and a positive factor keeps
  * [Bin.Signed]'s order.
  *)
-(* Laws.overflow.multiplication.monotonicity *)
+(* Signed.Laws.overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.mul.with'.overflow x y))%prod = 0%bit
@@ -1886,16 +1942,16 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&x * &y) (&x * &z)), &s).
 Qed.
 
-End multiplication. (* Laws.overflow.multiplication *)
+End multiplication. (* Signed.Laws.overflow.multiplication *)
 
-End overflow. (* Laws.overflow *)
+End overflow. (* Signed.Laws.overflow *)
 
-Module negation. (* Laws.negation *)
+Module negation. (* Signed.Laws.negation *)
 
 (* [W.add (W.negate x) (W.negate y)] undoes [W.add x y], so it is the
  * inverse of [W.add x y].
  *)
-(* Laws.negation.additivity *)
+(* Signed.Laws.negation.additivity *)
 Theorem additivity
   : forall (x : W.T) (y : W.T), (- (x + y)) = - x + - y.
 Proof.
@@ -1923,7 +1979,7 @@ Proof.
 Qed.
 
 (* The least value has no positive counterpart, so its negation wraps to it. *)
-(* Laws.negation.minimum *)
+(* Signed.Laws.negation.minimum *)
 Theorem minimum : - W.Min = W.Min.
 Proof.
   ipso W.minimum.negation.
@@ -1932,7 +1988,7 @@ Qed.
 (* Away from [W.Min], the reading lies above the least, so its negation is in
  * range.
  *)
-(* Laws.negation.exactness *)
+(* Signed.Laws.negation.exactness *)
 Theorem exactness
   : forall (x : W.T), ~ (x = W.Min) -> W.convert.into.bin.signed (- x) = Bin.Signed.negate (W.convert.into.bin.signed x).
 Proof.
@@ -1992,7 +2048,7 @@ Proof.
   ipso (wrapping.retraction (Bin.Signed.negate (W.convert.into.bin.signed &x)) (conjoin &negated_low, &negated_high)).
 Qed.
 
-(* Laws.negation.reversal *)
+(* Signed.Laws.negation.reversal *)
 Theorem reversal
   : forall (x : W.T) (y : W.T),
       ~ (x = W.Min) -> ~ (y = W.Min)
@@ -2026,14 +2082,14 @@ Proof.
     ipso (modus aequans (W.order.strict.specification &x &y), &back).
 Qed.
 
-End negation. (* Laws.negation *)
+End negation. (* Signed.Laws.negation *)
 
-Module incrementation. (* Laws.incrementation *)
+Module incrementation. (* Signed.Laws.incrementation *)
 
 (* Away from [W.Max], the reading is below the greatest, so one more is in
  * range.
  *)
-(* Laws.incrementation.exactness *)
+(* Signed.Laws.incrementation.exactness *)
 Theorem exactness
   : forall (x : W.T), ~ (x = W.Max) -> W.convert.into.bin.signed (x + W.One) = (W.convert.into.bin.signed x + 1)%b.
 Proof.
@@ -2068,7 +2124,7 @@ Proof.
   ipso (wrapping.retraction (W.convert.into.bin.signed &x + 1)%b (conjoin &raised_low, &raised_high)).
 Qed.
 
-(* Laws.incrementation.extensivity *)
+(* Signed.Laws.incrementation.extensivity *)
 Theorem extensivity : forall (x : W.T), ~ (x = W.Max) -> x < x + W.One.
 Proof.
   intros x h.
@@ -2082,7 +2138,7 @@ Proof.
 Qed.
 
 (* [x < y] keeps [x] below [W.Max], so [x + 1] is exact and at most [y]. *)
-(* Laws.incrementation.specification *)
+(* Signed.Laws.incrementation.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T), x < y -> x + W.One <= y.
 Proof.
@@ -2115,7 +2171,7 @@ Proof.
           (disjoin _, (modus aequans (W.order.strict.specification (&x + W.One) &y), &smaller))).
 Qed.
 
-(* Laws.incrementation.sufficiency *)
+(* Signed.Laws.incrementation.sufficiency *)
 Theorem sufficiency
   : forall (x : W.T) (y : W.T),
       ~ (x = W.Max) -> x + W.One <= y -> x < y.
@@ -2131,12 +2187,12 @@ Proof.
           (Bin.Signed.order.strict.transitivity &g &l)).
 Qed.
 
-End incrementation. (* Laws.incrementation *)
+End incrementation. (* Signed.Laws.incrementation *)
 
-Module decrementation. (* Laws.decrementation *)
+Module decrementation. (* Signed.Laws.decrementation *)
 
 (* Away from [W.Min], the reading is above the least, so one less is in range. *)
-(* Laws.decrementation.exactness *)
+(* Signed.Laws.decrementation.exactness *)
 Theorem exactness
   : forall (x : W.T), ~ (x = W.Min) -> W.convert.into.bin.signed (x - W.One) = (W.convert.into.bin.signed x - 1)%b.
 Proof.
@@ -2195,7 +2251,7 @@ Proof.
   ipso (wrapping.retraction (W.convert.into.bin.signed &x - 1)%b (conjoin &lowered_low, &lowered_high)).
 Qed.
 
-(* Laws.decrementation.extensivity *)
+(* Signed.Laws.decrementation.extensivity *)
 Theorem extensivity : forall (x : W.T), ~ (x = W.Min) -> x - W.One < x.
 Proof.
   intros x h.
@@ -2208,13 +2264,13 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&x - W.One) &x), &g).
 Qed.
 
-End decrementation. (* Laws.decrementation *)
+End decrementation. (* Signed.Laws.decrementation *)
 
-Module order. (* Laws.order *)
+Module order. (* Signed.Laws.order *)
 
-Module strict. (* Laws.order.strict *)
+Module strict. (* Signed.Laws.order.strict *)
 
-(* Laws.order.strict.transitivity *)
+(* Signed.Laws.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : W.T} {y : W.T} {z : W.T}, x < y -> y < z -> x < z.
 Proof.
@@ -2225,13 +2281,13 @@ Proof.
         (Bin.Signed.order.strict.transitivity &g1 &g2)).
 Qed.
 
-End strict. (* Laws.order.strict *)
+End strict. (* Signed.Laws.order.strict *)
 
-End order. (* Laws.order *)
+End order. (* Signed.Laws.order *)
 
-Module comparison. (* Laws.comparison *)
+Module comparison. (* Signed.Laws.comparison *)
 
-(* Laws.comparison.specification *)
+(* Signed.Laws.comparison.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (W.compare x y = Comparison.Less <-> x < y) /\ (W.compare x y = Comparison.Equal <-> x = y).
@@ -2253,7 +2309,7 @@ Proof.
       ipso (modus aequans &equality, (congru W.convert.into.bin.signed, &e)).
 Qed.
 
-(* Laws.comparison.antisymmetry *)
+(* Signed.Laws.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : W.T) (y : W.T), W.compare x y = Comparison.transpose (W.compare y x).
 Proof.
@@ -2262,6 +2318,6 @@ Proof.
   ipso (Bin.Signed.comparison.antisymmetry (W.convert.into.bin.signed &x) (W.convert.into.bin.signed &y)).
 Qed.
 
-End comparison. (* Laws.comparison *)
+End comparison. (* Signed.Laws.comparison *)
 
-End Laws.
+End Laws. (* Signed.Laws *)

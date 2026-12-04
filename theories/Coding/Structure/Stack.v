@@ -28,9 +28,9 @@ Abbreviation pop := List.pop.
 
 Local Open Scope jw_product_scope.
 
-Module pushing. (* pushing *)
+Module pushing. (* Stack.pushing *)
 
-(* pushing.retrieval *)
+(* Stack.pushing.retrieval *)
 Theorem retrieval : forall {A : Type} (a : A) (s : Stack A), top (push a s) = Some a.
 Proof.
   intros A a s.
@@ -38,13 +38,13 @@ Proof.
   quod idem est.
 Qed.
 
-End pushing. (* pushing *)
+End pushing. (* Stack.pushing *)
 
-Module popping. (* popping *)
+Module popping. (* Stack.popping *)
 
-Module inversion. (* popping.inversion *)
+Module inversion. (* Stack.popping.inversion *)
 
-(* popping.inversion.pushing *)
+(* Stack.popping.inversion.pushing *)
 Theorem pushing : forall {A : Type} (a : A) (s : Stack A), pop (push a s) = Some (a, s).
 Proof.
   intros A a s.
@@ -52,9 +52,9 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* popping.inversion *)
+End inversion. (* Stack.popping.inversion *)
 
-End popping. (* popping *)
+End popping. (* Stack.popping *)
 
 End Stack. (* Stack *)
 

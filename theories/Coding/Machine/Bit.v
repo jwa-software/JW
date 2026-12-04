@@ -29,13 +29,14 @@ Module Bit. (* Bit *)
 (* [Zero] first, by value; an [if] would therefore take [Zero] as its [then]
  * branch, so a branch on a bit goes through [convert.into.bool].
  *)
+(* Bit.T *)
 Inductive T : Type :=
   | Zero : T
   | One  : T.
 
 Abbreviation Bit := T.
 
-(* flip *)
+(* Bit.flip *)
 (* [Bit -> Bit] *)
 Definition flip := fun (b : Bit) .
   match b with
@@ -46,7 +47,7 @@ Definition flip := fun (b : Bit) .
 Notation "~. b" := (flip b) (only parsing)
   : jw_bit_scope.
 
-(* and *)
+(* Bit.and *)
 (* [Bit -> Bit -> Bit] *)
 Definition and := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
@@ -57,7 +58,7 @@ Definition and := fun (b1 : Bit) (b2 : Bit) .
 Notation "b1 &. b2" := (and b1 b2) (only parsing)
   : jw_bit_scope.
 
-(* or *)
+(* Bit.or *)
 (* [Bit -> Bit -> Bit] *)
 Definition or := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
@@ -68,7 +69,7 @@ Definition or := fun (b1 : Bit) (b2 : Bit) .
 Notation "b1 |. b2" := (or b1 b2) (only parsing)
   : jw_bit_scope.
 
-(* xor *)
+(* Bit.xor *)
 (* [Bit -> Bit -> Bit] *)
 Definition xor := fun (b1 : Bit) (b2 : Bit) .
   match b1 with
@@ -79,11 +80,11 @@ Definition xor := fun (b1 : Bit) (b2 : Bit) .
 Notation "b1 ^. b2" := (xor b1 b2) (only parsing)
   : jw_bit_scope.
 
-Module convert. (* convert *)
+Module convert. (* Bit.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Bit.convert.into *)
 
-(* convert.into.bool *)
+(* Bit.convert.into.bool *)
 (* [Bit -> Bool] *)
 Definition bool := fun (b : Bit) .
   match b with
@@ -91,9 +92,9 @@ Definition bool := fun (b : Bit) .
   | One  => true
   end.
 
-Module nat0. (* convert.into.nat0 *)
+Module nat0. (* Bit.convert.into.nat0 *)
 
-(* convert.into.nat0.fast *)
+(* Bit.convert.into.nat0.fast *)
 (* [Bit -> Nat0.Fast] *)
 Definition fast := fun (b : Bit) .
   match b with
@@ -101,9 +102,9 @@ Definition fast := fun (b : Bit) .
   | One  => 1%nat0_fast
   end.
 
-End nat0. (* convert.into.nat0 *)
+End nat0. (* Bit.convert.into.nat0 *)
 
-(* convert.into.numeral *)
+(* Bit.convert.into.numeral *)
 (* [Bit -> Literal.Unsigned] *)
 Definition numeral := fun (b : Bit) .
   match b with
@@ -111,11 +112,11 @@ Definition numeral := fun (b : Bit) .
   | One  => Literal.Unsigned.DEC (Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End)
   end.
 
-End into. (* convert.into *)
+End into. (* Bit.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Bit.convert.from *)
 
-(* convert.from.bool *)
+(* Bit.convert.from.bool *)
 (* [Bool -> Bit] *)
 Definition bool := fun (b : Bool) .
   match b with
@@ -124,7 +125,7 @@ Definition bool := fun (b : Bool) .
   end.
 
 (* The literals [0] and [1], one decimal digit each; any other is refused. *)
-(* convert.from.numeral *)
+(* Bit.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Bit] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -135,43 +136,43 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | _ => None
   end.
 
-End from. (* convert.from *)
+End from. (* Bit.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Bit.convert *)
 
-Module add. (* add *)
+Module add. (* Bit.add *)
 
-Module with'. (* add.with' *)
+Module with'. (* Bit.add.with' *)
 
 (* The carry out and the sum of [carried + a + b], the carry first on both
  * sides.
  *)
-(* add.with'.carry *)
+(* Bit.add.with'.carry *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition carry := fun (carried : Bit) (a : Bit) (b : Bit) .
   (or (and a b) (and carried (xor a b)), xor (xor a b) carried)%prod.
 
-End with'. (* add.with' *)
+End with'. (* Bit.add.with' *)
 
-End add. (* add *)
+End add. (* Bit.add *)
 
-Module sub. (* sub *)
+Module sub. (* Bit.sub *)
 
-Module with'. (* sub.with' *)
+Module with'. (* Bit.sub.with' *)
 
 (* The borrow out and the difference of [a - b - borrowed], the borrow first
  * on both sides, as for [add.with'.carry].
  *)
-(* sub.with'.borrow *)
+(* Bit.sub.with'.borrow *)
 (* [Bit -> Bit -> Bit -> Product Bit Bit] *)
 Definition borrow := fun (borrowed : Bit) (a : Bit) (b : Bit) .
   (or (and (flip a) b) (and borrowed (flip (xor a b))), xor (xor a b) borrowed)%prod.
 
-End with'. (* sub.with' *)
+End with'. (* Bit.sub.with' *)
 
-End sub. (* sub *)
+End sub. (* Bit.sub *)
 
-(* equal_to *)
+(* Bit.equal_to *)
 (* [Bit -> Bit -> Bool] *)
 Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
   match b1, b2 with
@@ -182,9 +183,9 @@ Definition equal_to := fun (b1 : Bit) (b2 : Bit) .
 
 Local Open Scope jw_bit_scope.
 
-Module distinctness. (* distinctness *)
+Module distinctness. (* Bit.distinctness *)
 
-(* distinctness.forward *)
+(* Bit.distinctness.forward *)
 Theorem forward : ~ (Zero = One).
 Proof.
   simpl (~ _) in |- *.
@@ -192,7 +193,7 @@ Proof.
   ex e quodlibet.
 Qed.
 
-(* distinctness.backward *)
+(* Bit.distinctness.backward *)
 Theorem backward : ~ (One = Zero).
 Proof.
   simpl (~ _) in |- *.
@@ -200,9 +201,9 @@ Proof.
   ex e quodlibet.
 Qed.
 
-End distinctness. (* distinctness *)
+End distinctness. (* Bit.distinctness *)
 
-(* distinctness *)
+(* Bit.distinctness *)
 Theorem distinctness : ~ (Zero = One) /\ ~ (One = Zero).
 Proof.
   divide et impera.
@@ -210,20 +211,20 @@ Proof.
   - ipso distinctness.backward.
 Qed.
 
-Module flipping. (* flipping *)
+Module flipping. (* Bit.flipping *)
 
-(* flipping.involution *)
+(* Bit.flipping.involution *)
 Theorem involution : forall (b : Bit), ~. ~. b = b.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
 Qed.
 
-End flipping. (* flipping *)
+End flipping. (* Bit.flipping *)
 
-Module conjunction. (* conjunction *)
+Module conjunction. (* Bit.conjunction *)
 
-(* conjunction.associativity *)
+(* Bit.conjunction.associativity *)
 Theorem associativity
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 &. b2) &. b3 = b1 &. (b2 &. b3).
@@ -236,7 +237,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.commutativity *)
+(* Bit.conjunction.commutativity *)
 Theorem commutativity
   : forall (b1 : Bit) (b2 : Bit), b1 &. b2 = b2 &. b1.
 Proof.
@@ -247,7 +248,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.identity *)
+(* Bit.conjunction.identity *)
 Theorem identity
   : forall (b : Bit), (One &. b = b) /\ (b &. One = b).
 Proof.
@@ -260,20 +261,20 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.idempotence *)
+(* Bit.conjunction.idempotence *)
 Theorem idempotence : forall (b : Bit), b &. b = b.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
 Qed.
 
-Module left. (* conjunction.left *)
+Module left. (* Bit.conjunction.left *)
 
-Module distributivity. (* conjunction.left.distributivity *)
+Module distributivity. (* Bit.conjunction.left.distributivity *)
 
-Module over. (* conjunction.left.distributivity.over *)
+Module over. (* Bit.conjunction.left.distributivity.over *)
 
-(* conjunction.left.distributivity.over.sejunction *)
+(* Bit.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       b1 &. (b2 ^. b3) = (b1 &. b2) ^. (b1 &. b3).
@@ -286,19 +287,19 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* conjunction.left.distributivity.over *)
+End over. (* Bit.conjunction.left.distributivity.over *)
 
-End distributivity. (* conjunction.left.distributivity *)
+End distributivity. (* Bit.conjunction.left.distributivity *)
 
-End left. (* conjunction.left *)
+End left. (* Bit.conjunction.left *)
 
-Module right. (* conjunction.right *)
+Module right. (* Bit.conjunction.right *)
 
-Module distributivity. (* conjunction.right.distributivity *)
+Module distributivity. (* Bit.conjunction.right.distributivity *)
 
-Module over. (* conjunction.right.distributivity.over *)
+Module over. (* Bit.conjunction.right.distributivity.over *)
 
-(* conjunction.right.distributivity.over.sejunction *)
+(* Bit.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b2 ^. b3) &. b1 = (b2 &. b1) ^. (b3 &. b1).
@@ -311,17 +312,17 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* conjunction.right.distributivity.over *)
+End over. (* Bit.conjunction.right.distributivity.over *)
 
-End distributivity. (* conjunction.right.distributivity *)
+End distributivity. (* Bit.conjunction.right.distributivity *)
 
-End right. (* conjunction.right *)
+End right. (* Bit.conjunction.right *)
 
-Module distributivity. (* conjunction.distributivity *)
+Module distributivity. (* Bit.conjunction.distributivity *)
 
-Module over. (* conjunction.distributivity.over *)
+Module over. (* Bit.conjunction.distributivity.over *)
 
-(* conjunction.distributivity.over.sejunction *)
+(* Bit.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 &. (b2 ^. b3) = (b1 &. b2) ^. (b1 &. b3))
@@ -333,15 +334,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction b1 b2 b3).
 Qed.
 
-End over. (* conjunction.distributivity.over *)
+End over. (* Bit.conjunction.distributivity.over *)
 
-End distributivity. (* conjunction.distributivity *)
+End distributivity. (* Bit.conjunction.distributivity *)
 
-End conjunction. (* conjunction *)
+End conjunction. (* Bit.conjunction *)
 
-Module disjunction. (* disjunction *)
+Module disjunction. (* Bit.disjunction *)
 
-(* disjunction.associativity *)
+(* Bit.disjunction.associativity *)
 Theorem associativity
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 |. b2) |. b3 = b1 |. (b2 |. b3).
@@ -354,7 +355,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.commutativity *)
+(* Bit.disjunction.commutativity *)
 Theorem commutativity
   : forall (b1 : Bit) (b2 : Bit), b1 |. b2 = b2 |. b1.
 Proof.
@@ -365,7 +366,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.identity *)
+(* Bit.disjunction.identity *)
 Theorem identity
   : forall (b : Bit), (Zero |. b = b) /\ (b |. Zero = b).
 Proof.
@@ -378,18 +379,18 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.idempotence *)
+(* Bit.disjunction.idempotence *)
 Theorem idempotence : forall (b : Bit), b |. b = b.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
 Qed.
 
-End disjunction. (* disjunction *)
+End disjunction. (* Bit.disjunction *)
 
-Module sejunction. (* sejunction *)
+Module sejunction. (* Bit.sejunction *)
 
-(* sejunction.associativity *)
+(* Bit.sejunction.associativity *)
 Theorem associativity
   : forall (b1 : Bit) (b2 : Bit) (b3 : Bit),
       (b1 ^. b2) ^. b3 = b1 ^. (b2 ^. b3).
@@ -402,7 +403,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* sejunction.commutativity *)
+(* Bit.sejunction.commutativity *)
 Theorem commutativity
   : forall (b1 : Bit) (b2 : Bit), b1 ^. b2 = b2 ^. b1.
 Proof.
@@ -413,7 +414,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* sejunction.identity *)
+(* Bit.sejunction.identity *)
 Theorem identity
   : forall (b : Bit), (Zero ^. b = b) /\ (b ^. Zero = b).
 Proof.
@@ -426,14 +427,14 @@ Proof.
     quod idem est.
 Qed.
 
-(* sejunction.irreflexivity *)
+(* Bit.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (b : Bit), b ^. b = Zero.
 Proof.
   intros b.
   match b with | Zero | One end; simpl in |- *; quod idem est.
 Qed.
 
-(* sejunction.inverse *)
+(* Bit.sejunction.inverse *)
 Theorem inverse
   : forall (b : Bit), (b ^. b = Zero) /\ (b ^. b = Zero).
 Proof.
@@ -441,11 +442,11 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity b).
 Qed.
 
-End sejunction. (* sejunction *)
+End sejunction. (* Bit.sejunction *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Bit.conversion *)
 
-(* conversion.retraction *)
+(* Bit.conversion.retraction *)
 Theorem retraction
   : forall (b : Bool), convert.into.bool (convert.from.bool b) = b.
 Proof.
@@ -453,7 +454,7 @@ Proof.
   match b with | true | false end; simpl in |- *; quod idem est.
 Qed.
 
-(* conversion.section *)
+(* Bit.conversion.section *)
 Theorem section
   : forall (b : Bit), convert.from.bool (convert.into.bool b) = b.
 Proof.
@@ -466,9 +467,9 @@ Qed.
  * read in [Nat0] by [mutatis mutandis], on variables only, so no large number
  * is built.
  *)
-Module binary. (* conversion.binary *)
+Module binary. (* Bit.conversion.binary *)
 
-(* conversion.binary.injectivity *)
+(* Bit.conversion.binary.injectivity *)
 Theorem injectivity
   : forall {a : Bit} {b : Bit}, convert.into.nat0.fast a = convert.into.nat0.fast b -> a = b.
 Proof.
@@ -482,7 +483,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* conversion.binary.carry *)
+(* Bit.conversion.binary.carry *)
 Theorem carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
       (convert.into.nat0.fast carry + convert.into.nat0.fast a + convert.into.nat0.fast b
@@ -498,14 +499,14 @@ Proof.
     quod idem est.
 Qed.
 
-Module carry. (* conversion.binary.carry *)
+Module carry. (* Bit.conversion.binary.carry *)
 
 (* An adder of [n + 1] places from one of [n]. If the carry out of [a + b]
  * plus [x] plus [y] is [m * o + s], then [carry] plus [x] and [y] with [a]
  * and [b] appended below is [(10 * m) * o] plus [s] with the sum bit
  * appended below.
  *)
-(* conversion.binary.carry.propagation *)
+(* Bit.conversion.binary.carry.propagation *)
 Theorem propagation
   : forall (carry : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
@@ -555,7 +556,7 @@ Qed.
 (* [a + b] is the carry out plus the sum bit, except when [a] and [b] agree
  * and the sum bit differs from them.
  *)
-(* conversion.binary.carry.conservation *)
+(* Bit.conversion.binary.carry.conservation *)
 Theorem conservation
   : forall (carry : Bit) (a : Bit) (b : Bit),
       and (flip (xor a b)) (xor (pi_2 (add.with'.carry carry a b))%prod a) = Zero ->
@@ -585,9 +586,9 @@ Proof.
     quod idem est.
 Qed.
 
-End carry. (* conversion.binary.carry *)
+End carry. (* Bit.conversion.binary.carry *)
 
-(* conversion.binary.borrow *)
+(* Bit.conversion.binary.borrow *)
 Theorem borrow
   : forall (borrow : Bit) (a : Bit) (b : Bit),
       (convert.into.nat0.fast a + 10 * convert.into.nat0.fast (pi_1 (sub.with'.borrow borrow a b))%prod
@@ -603,14 +604,14 @@ Proof.
     quod idem est.
 Qed.
 
-Module borrow. (* conversion.binary.borrow *)
+Module borrow. (* Bit.conversion.binary.borrow *)
 
 (* [conversion.binary.carry.propagation] for a subtractor. If [x] plus
  * [m * o] is [y] plus the borrow out of [a - b] plus [s], then [x] with [a]
  * appended below plus [(10 * m) * o] is [y] with [b] appended below plus
  * [borrow] plus [s] with the difference bit appended below.
  *)
-(* conversion.binary.borrow.propagation *)
+(* Bit.conversion.binary.borrow.propagation *)
 Theorem propagation
   : forall (borrow : Bit) (a : Bit) (b : Bit)
       (x : Nat0.Fast) (y : Nat0.Fast) (m : Nat0.Fast) (o : Nat0.Fast)
@@ -662,9 +663,9 @@ Proof.
   ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
 Qed.
 
-End borrow. (* conversion.binary.borrow *)
+End borrow. (* Bit.conversion.binary.borrow *)
 
-(* conversion.binary.boundedness *)
+(* Bit.conversion.binary.boundedness *)
 Theorem boundedness : forall (b : Bit), (convert.into.nat0.fast b < 10)%nat0_fast.
 Proof.
   intros b.
@@ -680,12 +681,12 @@ Proof.
     quod idem est.
 Qed.
 
-Module boundedness. (* conversion.binary.boundedness *)
+Module boundedness. (* Bit.conversion.binary.boundedness *)
 
 (* A bit appended below a number less than [m] gives one less than
  * [10 * m].
  *)
-(* conversion.binary.boundedness.propagation *)
+(* Bit.conversion.binary.boundedness.propagation *)
 Theorem propagation
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (h < m -> 10 * h + convert.into.nat0.fast b < 10 * m)%nat0_fast.
@@ -733,10 +734,10 @@ Proof.
   ipso (&arithmetic _ _ &b &e).
 Qed.
 
-Module lower. (* conversion.binary.boundedness.lower *)
+Module lower. (* Bit.conversion.binary.boundedness.lower *)
 
 (* A bit appended below a number at least [m] gives one at least [10 * m]. *)
-(* conversion.binary.boundedness.lower.propagation *)
+(* Bit.conversion.binary.boundedness.lower.propagation *)
 Theorem propagation
   : forall (h : Nat0.Fast) (m : Nat0.Fast) (b : Bit),
       (m <= h -> 10 * m <= 10 * h + convert.into.nat0.fast b)%nat0_fast.
@@ -777,12 +778,12 @@ Proof.
     + ipso (disjoin _, (Nat0.order.strict.transitivity &twice &above)).
 Qed.
 
-End lower. (* conversion.binary.boundedness.lower *)
+End lower. (* Bit.conversion.binary.boundedness.lower *)
 
-End boundedness. (* conversion.binary.boundedness *)
+End boundedness. (* Bit.conversion.binary.boundedness *)
 
 (* [Nat0.Fast.halve] drops the bit appended last. *)
-(* conversion.binary.halving *)
+(* Bit.conversion.binary.halving *)
 Theorem halving
   : forall (h : Nat0.Fast) (b : Bit),
       Nat0.Fast.halve (10 * h + convert.into.nat0.fast b)%nat0_fast = h.
@@ -819,9 +820,9 @@ Proof.
   ipso &quotient.
 Qed.
 
-Module halving. (* conversion.binary.halving *)
+Module halving. (* Bit.conversion.binary.halving *)
 
-(* conversion.binary.halving.injectivity *)
+(* Bit.conversion.binary.halving.injectivity *)
 Theorem injectivity
   : forall {h : Nat0.Fast} {k : Nat0.Fast} {a : Bit} {b : Bit},
       (10 * h + convert.into.nat0.fast a = 10 * k + convert.into.nat0.fast b)%nat0_fast ->
@@ -842,15 +843,15 @@ Proof.
     ipso (conversion.binary.injectivity &g).
 Qed.
 
-End halving. (* conversion.binary.halving *)
+End halving. (* Bit.conversion.binary.halving *)
 
-Module appending. (* conversion.binary.appending *)
+Module appending. (* Bit.conversion.binary.appending *)
 
 (* A bit [a] appended below [v], written as [c] times [p] plus [t], gives
  * [c] times [10 * p] plus [a] appended below [t]: the top part [c] keeps
  * its place while the rest grows by one bit.
  *)
-(* conversion.binary.appending.propagation *)
+(* Bit.conversion.binary.appending.propagation *)
 Theorem propagation
   : forall (v : Nat0.Fast) (c : Nat0.Fast) (p : Nat0.Fast) (t : Nat0.Fast) (a : Bit),
       v = (c * p + t)%nat0_fast ->
@@ -872,15 +873,15 @@ Proof.
   quod idem est.
 Qed.
 
-End appending. (* conversion.binary.appending *)
+End appending. (* Bit.conversion.binary.appending *)
 
-End binary. (* conversion.binary *)
+End binary. (* Bit.conversion.binary *)
 
-End conversion. (* conversion *)
+End conversion. (* Bit.conversion *)
 
-Module equality. (* equality *)
+Module equality. (* Bit.equality *)
 
-(* equality.reflection *)
+(* Bit.equality.reflection *)
 Theorem reflection
   : forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true <-> b1 = b2.
 Proof.
@@ -892,7 +893,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Bit.equality *)
 
 Instance Bit_comparable
   : Comparable T :=

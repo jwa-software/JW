@@ -34,6 +34,7 @@ Module Json. (* Json *)
  * to the power [x], so one value has several terms. An object lists its
  * members in order and may repeat a name.
  *)
+(* Json.T *)
 Inductive T : Type :=
   | Null    : T
   | Boolean : Bool -> T
@@ -50,7 +51,7 @@ Local Open Scope jw_list_scope.
  * takes [P] of every element and an object's step [P] of every member's
  * value, each as one [List.All] stated right after the list.
  *)
-(* induction *)
+(* Json.induction *)
 Definition induction
   : forall (P : Json -> Prop),
       P Json.Null ->
@@ -98,9 +99,9 @@ Definition induction
                   end) l)
         end.
 
-Module test. (* test *)
+Module test. (* Json.test *)
 
-(* test.null *)
+(* Json.test.null *)
 (* [Json -> Bool] *)
 Definition null := fun (j : Json) .
   match j with
@@ -108,7 +109,7 @@ Definition null := fun (j : Json) .
   | _         => false
   end.
 
-(* test.boolean *)
+(* Json.test.boolean *)
 (* [Json -> Bool] *)
 Definition boolean := fun (j : Json) .
   match j with
@@ -116,7 +117,7 @@ Definition boolean := fun (j : Json) .
   | _              => false
   end.
 
-(* test.number *)
+(* Json.test.number *)
 (* [Json -> Bool] *)
 Definition number := fun (j : Json) .
   match j with
@@ -124,7 +125,7 @@ Definition number := fun (j : Json) .
   | _               => false
   end.
 
-(* test.string *)
+(* Json.test.string *)
 (* [Json -> Bool] *)
 Definition string := fun (j : Json) .
   match j with
@@ -132,7 +133,7 @@ Definition string := fun (j : Json) .
   | _             => false
   end.
 
-(* test.array *)
+(* Json.test.array *)
 (* [Json -> Bool] *)
 Definition array := fun (j : Json) .
   match j with
@@ -140,7 +141,7 @@ Definition array := fun (j : Json) .
   | _            => false
   end.
 
-(* test.object *)
+(* Json.test.object *)
 (* [Json -> Bool] *)
 Definition object := fun (j : Json) .
   match j with
@@ -151,14 +152,14 @@ Definition object := fun (j : Json) .
 (* [c] is a space, a tab, a line feed or a carriage return, the whitespace
  * RFC 8259 allows between the parts of a text.
  *)
-(* test.whitespace *)
+(* Json.test.whitespace *)
 (* [Utf8 -> Bool] *)
 Definition whitespace := fun (c : Utf8) .
   (Utf8.test.code.unit c 0x20%byte || Utf8.test.code.unit c 0x09%byte || Utf8.test.code.unit c 0x0a%byte || Utf8.test.code.unit c 0x0d%byte)%bool.
 
-End test. (* test *)
+End test. (* Json.test *)
 
-(* boolean *)
+(* Json.boolean *)
 (* [Json -> Option Bool] *)
 Definition boolean := fun (j : Json) .
   match j with
@@ -167,7 +168,7 @@ Definition boolean := fun (j : Json) .
   end.
 
 (* The significand first, the exponent of ten second. *)
-(* number *)
+(* Json.number *)
 (* [Json -> Option (Bin.Signed * Bin.Signed)] *)
 Definition number := fun (j : Json) .
   match j with
@@ -175,7 +176,7 @@ Definition number := fun (j : Json) .
   | _                             => None
   end.
 
-(* string *)
+(* Json.string *)
 (* [Json -> Option Utf8.String] *)
 Definition string := fun (j : Json) .
   match j with
@@ -183,7 +184,7 @@ Definition string := fun (j : Json) .
   | _             => None
   end.
 
-(* array *)
+(* Json.array *)
 (* [Json -> Option (List Json)] *)
 Definition array := fun (j : Json) .
   match j with
@@ -191,7 +192,7 @@ Definition array := fun (j : Json) .
   | _            => None
   end.
 
-(* object *)
+(* Json.object *)
 (* [Json -> Option (List (Utf8.String * Json))] *)
 Definition object := fun (j : Json) .
   match j with
@@ -203,7 +204,7 @@ Definition object := fun (j : Json) .
  * or [j] is no object. The members are read from the right, so that of two
  * members with one name the later one stands.
  *)
-(* member *)
+(* Json.member *)
 (* [Utf8.String -> Json -> Option Json] *)
 Definition member := fun (name : Utf8.String) (j : Json) .
   match j with
@@ -225,15 +226,16 @@ Definition member := fun (name : Utf8.String) (j : Json) .
 (* One step of a path: the member of an object with a name, or the element
  * of an array at an index counted from 0.
  *)
-Module Selector. (* Selector *)
+Module Selector. (* Json.Selector *)
 
+(* Json.Selector.T *)
 Inductive T : Type :=
   | Name  : Utf8.String -> T
   | Index : Nat0.Fast -> T.
 
 Abbreviation Selector := T.
 
-(* Selector.induction *)
+(* Json.Selector.induction *)
 (* [forall (P : Selector -> Prop),
  *   (forall (name : Utf8.String), P (Name name)) ->
  *   (forall (index : Nat0.Fast), P (Index index)) ->
@@ -253,7 +255,7 @@ Definition induction
       | Selector.Index index => by_index index
       end.
 
-End Selector. (* Selector *)
+End Selector. (* Json.Selector *)
 
 Abbreviation Selector := Selector.T.
 
@@ -263,7 +265,7 @@ Abbreviation Path := (List Selector).
 (* The part one selector picks: a member by [member], an element by
  * [List.nth]; [None] when the value has no such part.
  *)
-(* child *)
+(* Json.child *)
 (* [Selector -> Json -> Option Json] *)
 Definition child := fun (s : Selector) (j : Json) .
   match s with
@@ -278,7 +280,7 @@ Definition child := fun (s : Selector) (j : Json) .
 (* The part a path picks, one [child] per step; [None] as soon as a step
  * finds nothing.
  *)
-(* select *)
+(* Json.select *)
 (* [Path -> Json -> Option Json] *)
 Fixpoint select (p : Path) (j : Json) : Option Json :=
   match p with
@@ -293,7 +295,7 @@ Fixpoint select (p : Path) (j : Json) : Option Json :=
 (* The same term, not the same value: a number in two forms differs from
  * itself, and so does an object from the same members in another order.
  *)
-(* equal_to *)
+(* Json.equal_to *)
 (* [Json -> Json -> Bool] *)
 Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   match j, k with
@@ -314,7 +316,7 @@ Local Open Scope jw_bit_scope.
  * escaped, the five that have a short form by it and the others as [\u00xx],
  * and every other character as it is.
  *)
-(* escape *)
+(* Json.escape *)
 (* [Utf8 -> Utf8.String] *)
 Definition escape := fun (c : Utf8) .
   match c with
@@ -355,14 +357,14 @@ Definition escape := fun (c : Utf8) .
   | _ => Utf8.String.convert.from.list (c :: [])%list
   end.
 
-Module unescape. (* unescape *)
+Module unescape. (* Json.unescape *)
 
-Module code. (* unescape.code *)
+Module code. (* Json.unescape.code *)
 
 (* The UTF-16 code unit four hexadecimal digits spell, the most significant
  * first, as a [\u] escape writes it.
  *)
-(* unescape.code.unit *)
+(* Json.unescape.code.unit *)
 (* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option Nat0.Fast] *)
 Definition unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
   match Utf8.convert.into.hex h3, Utf8.convert.into.hex h2, Utf8.convert.into.hex h1, Utf8.convert.into.hex h0
@@ -372,15 +374,15 @@ Definition unit := fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
   | _, _, _, _ => None
   end.
 
-End code. (* unescape.code *)
+End code. (* Json.unescape.code *)
 
-End unescape. (* unescape *)
+End unescape. (* Json.unescape *)
 
 (* The character an escape stands for, by the character after its reverse
  * solidus: a quotation mark, a reverse solidus, a solidus or one of the
  * letters [b f n r t], or [None] for any other, [u] included.
  *)
-(* unescape *)
+(* Json.unescape *)
 (* [Utf8 -> Option Utf8] *)
 Definition unescape := fun (e : Utf8) .
   match e with
@@ -396,7 +398,7 @@ Definition unescape := fun (e : Utf8) .
   end.
 
 (* [s] between quotation marks, each character as [escape] writes it. *)
-(* quote *)
+(* Json.quote *)
 (* [Utf8.String -> Utf8.String] *)
 Definition quote := fun (s : Utf8.String) .
   ("""" ++
@@ -407,15 +409,15 @@ Definition quote := fun (s : Utf8.String) .
 (* The generator stands here, before the laws of reading that read its text
  * back; [convert.into] names it again once the readers are defined.
  *)
-Module generator. (* generator *)
+Module generator. (* Json.generator *)
 
-Module utf8. (* generator.utf8 *)
+Module utf8. (* Json.generator.utf8 *)
 
 (* The JSON text of [j], with no whitespace: an array's elements and an
  * object's members in their order, a number as its significand followed, when
  * the exponent is not zero, by [e] and the exponent.
  *)
-(* generator.utf8.string *)
+(* Json.generator.utf8.string *)
 (* [Json -> Utf8.String] *)
 Fixpoint string (j : Json) : Utf8.String :=
   let signed := fun (n : Bin.Signed) .
@@ -463,9 +465,9 @@ Fixpoint string (j : Json) : Utf8.String :=
           end) l)%utf8
   end.
 
-End utf8. (* generator.utf8 *)
+End utf8. (* Json.generator.utf8 *)
 
-End generator. (* generator *)
+End generator. (* Json.generator *)
 
 (* The parser reads a list of characters and hands back what follows the part
  * it read, or a refusal: its reason and the rest of the list from the point it
@@ -474,13 +476,14 @@ End generator. (* generator *)
  * [true] and [false] by [read.literal].
  *)
 
-Module Error. (* Error *)
+Module Error. (* Json.Error *)
 
 (* Why a text is not read as JSON: it ends too soon, holds a character that
  * cannot stand where it does, an escape RFC 8259 does not define, a surrogate
  * without its pair or a control character inside a string, or goes on after
  * its value. [OutOfFuel] is a reader that stops before it is done.
  *)
+(* Json.Error.T *)
 Inductive T : Type :=
   | UnexpectedEnd       : T
   | UnexpectedCharacter : T
@@ -492,7 +495,7 @@ Inductive T : Type :=
 
 Abbreviation Error := T.
 
-(* Error.induction *)
+(* Json.Error.induction *)
 (* [forall (P : Error -> Prop),
  *    P UnexpectedEnd -> P UnexpectedCharacter -> P InvalidEscape -> P LoneSurrogate ->
  *    P ControlCharacter -> P TrailingInput -> P OutOfFuel -> forall (e : Error), P e]
@@ -526,16 +529,16 @@ Definition induction
       | OutOfFuel           => out_of_fuel
       end.
 
-End Error. (* Error *)
+End Error. (* Json.Error *)
 
 Abbreviation Error := Error.T.
 
-Module read. (* read *)
+Module read. (* Json.read *)
 
 (* What follows the characters of [w] at the front of [l], refused at the
  * first character of [l] that differs from [w], or at the end of [l].
  *)
-(* read.literal *)
+(* Json.read.literal *)
 (* [List Utf8 -> List Utf8 -> Result (List Utf8) (Error * List Utf8)] *)
 Fixpoint literal (w : List Utf8) (l : List Utf8)
   : Result (List Utf8) (Error * List Utf8) :=
@@ -555,7 +558,7 @@ Fixpoint literal (w : List Utf8) (l : List Utf8)
 (* The digits at the front of [l], as many as there are, and what follows
  * them.
  *)
-(* read.digits *)
+(* Json.read.digits *)
 (* [List Utf8 -> Literal.DEC.Unsigned * List Utf8] *)
 Fixpoint digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
   match l with
@@ -570,7 +573,7 @@ Fixpoint digits (l : List Utf8) : Literal.DEC.Unsigned * List Utf8 :=
 (* The integer part of a number at the front of [l]: [0] alone, or digits
  * opening with one from 1.
  *)
-(* read.integer *)
+(* Json.read.integer *)
 (* [List Utf8 -> Result (Literal.DEC.Unsigned * List Utf8) (Error * List Utf8)] *)
 Definition integer := fun (l : List Utf8) .
   match l with
@@ -590,7 +593,7 @@ Definition integer := fun (l : List Utf8) .
 (* The digits after a [.] at the front of [l], or [None] when there is no
  * [.]; a [.] with no digit after it is refused where the digit should be.
  *)
-(* read.fraction *)
+(* Json.read.fraction *)
 (* [List Utf8 -> Result (Option Literal.DEC.Unsigned * List Utf8) (Error * List Utf8)] *)
 Definition fraction := fun (l : List Utf8) .
   match l with
@@ -614,7 +617,7 @@ Definition fraction := fun (l : List Utf8) .
  * and digits, or 0 when there is no [e] or [E]; an exponent with no digit is
  * refused where the digit should be.
  *)
-(* read.exponent *)
+(* Json.read.exponent *)
 (* [List Utf8 -> Result (Bin.Signed * List Utf8) (Error * List Utf8)] *)
 Definition exponent := fun (l : List Utf8) .
   let signed := fun (l' : List Utf8) .
@@ -653,13 +656,13 @@ Definition exponent := fun (l : List Utf8) .
       end
   end.
 
-Module number. (* read.number *)
+Module number. (* Json.read.number *)
 
 (* A number with no sign at the front of [l]: an integer part, a fraction and
  * an exponent. The magnitude is every digit read, and the exponent is the one
  * written less the digits after the point, so [1.50] is [150] and [-2].
  *)
-(* read.number.unsigned *)
+(* Json.read.number.unsigned *)
 (* [List Utf8 -> Result ((Nat0.Fast * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition unsigned := fun (l : List Utf8) .
   let count := fix count (d : Literal.DEC.Unsigned) : Nat0.Fast :=
@@ -697,12 +700,12 @@ Definition unsigned := fun (l : List Utf8) .
       end
   end.
 
-End number. (* read.number *)
+End number. (* Json.read.number *)
 
 (* A number at the front of [l], as RFC 8259 writes one: a [-] or nothing,
  * then [read.number.unsigned].
  *)
-(* read.number *)
+(* Json.read.number *)
 (* [List Utf8 -> Result ((Bin.Signed * Bin.Signed) * List Utf8) (Error * List Utf8)] *)
 Definition number := fun (l : List Utf8) .
   let unsigned :=
@@ -727,7 +730,7 @@ Definition number := fun (l : List Utf8) .
  * is is refused where it stands, and a bad escape or a lone surrogate at its
  * reverse solidus.
  *)
-(* read.characters *)
+(* Json.read.characters *)
 (* [List Utf8 -> Result (List Utf8 * List Utf8) (Error * List Utf8)] *)
 Fixpoint characters (l : List Utf8)
   : Result (List Utf8 * List Utf8) (Error * List Utf8) :=
@@ -812,7 +815,7 @@ Fixpoint characters (l : List Utf8)
 (* A string at the front of [l]: its opening quotation mark, then
  * [read.characters].
  *)
-(* read.string *)
+(* Json.read.string *)
 (* [List Utf8 -> Result (Utf8.String * List Utf8) (Error * List Utf8)] *)
 Definition string := fun (l : List Utf8) .
   match l with
@@ -828,7 +831,7 @@ Definition string := fun (l : List Utf8) .
  * primitive types of RFC 8259, and what follows it. The first character
  * chooses the reader, so a refusal is the chosen reader's own.
  *)
-(* read.primitive *)
+(* Json.read.primitive *)
 (* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition primitive := fun (l : List Utf8) .
   match l with
@@ -871,8 +874,9 @@ Definition primitive := fun (l : List Utf8) .
  * a value, the elements of an array after its opening bracket, and the
  * members of an object after its opening brace.
  *)
-Module Readers. (* read.Readers *)
+Module Readers. (* Json.read.Readers *)
 
+(* Json.read.Readers.T *)
 Inductive T : Type :=
   | introduction
     : forall (value : List Utf8 -> Result (Json * List Utf8) (Error * List Utf8))
@@ -882,28 +886,28 @@ Inductive T : Type :=
 
 Abbreviation Readers := T.
 
-(* read.Readers.value *)
+(* Json.read.Readers.value *)
 (* [Readers -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition value := fun (R : Readers) .
   match R with
   | read.Readers.introduction v _ _ => v
   end.
 
-(* read.Readers.elements *)
+(* Json.read.Readers.elements *)
 (* [Readers -> List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 Definition elements := fun (R : Readers) .
   match R with
   | read.Readers.introduction _ e _ => e
   end.
 
-(* read.Readers.members *)
+(* Json.read.Readers.members *)
 (* [Readers -> List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
 Definition members := fun (R : Readers) .
   match R with
   | read.Readers.introduction _ _ m => m
   end.
 
-End Readers. (* read.Readers *)
+End Readers. (* Json.read.Readers *)
 
 Abbreviation Readers := Readers.T.
 
@@ -911,7 +915,7 @@ Abbreviation Readers := Readers.T.
  * stands, but a text that ends before its value is refused as cut short, as
  * on every fuel.
  *)
-(* read.exhausted *)
+(* Json.read.exhausted *)
 (* [Readers] *)
 Definition exhausted : Readers :=
   read.Readers.introduction
@@ -926,7 +930,7 @@ Definition exhausted : Readers :=
 (* The three readers on one more unit of fuel, each calling the readers of
  * [R] for what it reads next.
  *)
-(* read.step *)
+(* Json.read.step *)
 (* [Readers -> Readers] *)
 Definition step := fun (R : Readers) .
   read.Readers.introduction
@@ -1020,7 +1024,7 @@ Definition step := fun (R : Readers) .
 (* [read.step] taken [fuel] times from [R], read off the bits of [fuel]:
  * [b :: 0] takes the steps of [b] twice, [b :: 1] one more.
  *)
-(* read.iterate *)
+(* Json.read.iterate *)
 (* [Nat.Fast -> Readers -> Readers] *)
 Fixpoint iterate (fuel : Nat.Fast) (R : Readers) : Readers :=
   match fuel with
@@ -1034,7 +1038,7 @@ Fixpoint iterate (fuel : Nat.Fast) (R : Readers) : Readers :=
  * [read.exhausted]. An empty array or object is read here; the elements and
  * members of the others are read by the two readers below, on the same fuel.
  *)
-(* read.value *)
+(* Json.read.value *)
 (* [Nat.Fast -> List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition value := fun (fuel : Nat.Fast) (l : List Utf8) .
   read.Readers.value (read.iterate fuel read.exhausted) l.
@@ -1042,7 +1046,7 @@ Definition value := fun (fuel : Nat.Fast) (l : List Utf8) .
 (* The elements of an array after its opening bracket, each followed by a
  * comma or by the closing bracket, and what follows that bracket.
  *)
-(* read.elements *)
+(* Json.read.elements *)
 (* [Nat.Fast -> List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 Definition elements := fun (fuel : Nat.Fast) (l : List Utf8) .
   read.Readers.elements (read.iterate fuel read.exhausted) l.
@@ -1051,25 +1055,25 @@ Definition elements := fun (fuel : Nat.Fast) (l : List Utf8) .
  * a value followed by a comma or by the closing brace, and what follows that
  * brace.
  *)
-(* read.members *)
+(* Json.read.members *)
 (* [Nat.Fast -> List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
 Definition members := fun (fuel : Nat.Fast) (l : List Utf8) .
   read.Readers.members (read.iterate fuel read.exhausted) l.
 
-End read. (* read *)
+End read. (* Json.read *)
 
 (* [base] and two more for each character of [l]. Every fuel from
  * [fuel 1 l] on is [fuel base l] for some [base].
  *)
-(* fuel *)
+(* Json.fuel *)
 (* [Nat.Fast -> List Utf8 -> Nat.Fast] *)
 Definition fuel := fun (base : Nat.Fast) (l : List Utf8) .
   List.fold.right (fun (_ : Utf8) (n : Nat.Fast) . (++ (++ n))%nat_fast) base l.
 
-Module refusal. (* refusal *)
+Module refusal. (* Json.refusal *)
 
 (* A refusal that is one for want of fuel has [OutOfFuel] as its reason. *)
-(* refusal.reason *)
+(* Json.refusal.reason *)
 Lemma reason
   : forall {A : Type} {B : Type} {a : Error} {x : B} {r : B},
       @Result.Error A (Error * B) (a, x)%prod
@@ -1081,13 +1085,13 @@ Proof.
   ipso &ea.
 Qed.
 
-End refusal. (* refusal *)
+End refusal. (* Json.refusal *)
 
-Module classification. (* classification *)
+Module classification. (* Json.classification *)
 
-Module null. (* classification.null *)
+Module null. (* Json.classification.null *)
 
-(* classification.null.specification *)
+(* Json.classification.null.specification *)
 Theorem specification
   : forall (j : Json), test.null j = true <-> j = Json.Null.
 Proof.
@@ -1112,11 +1116,11 @@ Proof.
     quod idem est.
 Qed.
 
-End null. (* classification.null *)
+End null. (* Json.classification.null *)
 
-Module boolean. (* classification.boolean *)
+Module boolean. (* Json.classification.boolean *)
 
-(* classification.boolean.specification *)
+(* Json.classification.boolean.specification *)
 Theorem specification
   : forall (j : Json), test.boolean j = true <-> forsome (b : Bool), j = Json.Boolean b.
 Proof.
@@ -1143,11 +1147,11 @@ Proof.
     quod idem est.
 Qed.
 
-End boolean. (* classification.boolean *)
+End boolean. (* Json.classification.boolean *)
 
-Module number. (* classification.number *)
+Module number. (* Json.classification.number *)
 
-(* classification.number.specification *)
+(* Json.classification.number.specification *)
 Theorem specification
   : forall (j : Json),
       test.number j = true
@@ -1178,11 +1182,11 @@ Proof.
     quod idem est.
 Qed.
 
-End number. (* classification.number *)
+End number. (* Json.classification.number *)
 
-Module string. (* classification.string *)
+Module string. (* Json.classification.string *)
 
-(* classification.string.specification *)
+(* Json.classification.string.specification *)
 Theorem specification
   : forall (j : Json), test.string j = true <-> forsome (s : Utf8.String), j = Json.String s.
 Proof.
@@ -1209,11 +1213,11 @@ Proof.
     quod idem est.
 Qed.
 
-End string. (* classification.string *)
+End string. (* Json.classification.string *)
 
-Module array. (* classification.array *)
+Module array. (* Json.classification.array *)
 
-(* classification.array.specification *)
+(* Json.classification.array.specification *)
 Theorem specification
   : forall (j : Json), test.array j = true <-> forsome (l : List Json), j = Json.Array l.
 Proof.
@@ -1240,11 +1244,11 @@ Proof.
     quod idem est.
 Qed.
 
-End array. (* classification.array *)
+End array. (* Json.classification.array *)
 
-Module object. (* classification.object *)
+Module object. (* Json.classification.object *)
 
-(* classification.object.specification *)
+(* Json.classification.object.specification *)
 Theorem specification
   : forall (j : Json),
       test.object j = true <-> forsome (l : List (Utf8.String * Json)), j = Json.Object l.
@@ -1272,13 +1276,13 @@ Proof.
     quod idem est.
 Qed.
 
-End object. (* classification.object *)
+End object. (* Json.classification.object *)
 
-End classification. (* classification *)
+End classification. (* Json.classification *)
 
-Module boolean. (* boolean *)
+Module boolean. (* Json.boolean *)
 
-(* boolean.injectivity *)
+(* Json.boolean.injectivity *)
 Theorem injectivity
   : forall {b1 : Bool} {b2 : Bool}, Json.Boolean b1 = Json.Boolean b2 -> b1 = b2.
 Proof.
@@ -1288,7 +1292,7 @@ Proof.
   ipso (Option.some.injectivity e').
 Qed.
 
-(* boolean.specification *)
+(* Json.boolean.specification *)
 Theorem specification
   : forall (j : Json) (b : Bool), boolean j = Some b <-> j = Json.Boolean b.
 Proof.
@@ -1315,11 +1319,11 @@ Proof.
     quod idem est.
 Qed.
 
-End boolean. (* boolean *)
+End boolean. (* Json.boolean *)
 
-Module number. (* number *)
+Module number. (* Json.number *)
 
-(* number.injectivity *)
+(* Json.number.injectivity *)
 Theorem injectivity
   : forall {significand1 : Bin.Signed} {exponent1 : Bin.Signed}
       {significand2 : Bin.Signed} {exponent2 : Bin.Signed},
@@ -1332,7 +1336,7 @@ Proof.
   ipso (Product.introduction.injectivity (Option.some.injectivity e')).
 Qed.
 
-(* number.specification *)
+(* Json.number.specification *)
 Theorem specification
   : forall (j : Json) (significand : Bin.Signed) (exponent : Bin.Signed),
       number j = Some (significand, exponent)%prod <-> j = Json.Number significand exponent.
@@ -1363,11 +1367,11 @@ Proof.
     quod idem est.
 Qed.
 
-End number. (* number *)
+End number. (* Json.number *)
 
-Module string. (* string *)
+Module string. (* Json.string *)
 
-(* string.injectivity *)
+(* Json.string.injectivity *)
 Theorem injectivity
   : forall {s1 : Utf8.String} {s2 : Utf8.String}, Json.String s1 = Json.String s2 -> s1 = s2.
 Proof.
@@ -1377,7 +1381,7 @@ Proof.
   ipso (Option.some.injectivity e').
 Qed.
 
-(* string.specification *)
+(* Json.string.specification *)
 Theorem specification
   : forall (j : Json) (s : Utf8.String), string j = Some s <-> j = Json.String s.
 Proof.
@@ -1404,11 +1408,11 @@ Proof.
     quod idem est.
 Qed.
 
-End string. (* string *)
+End string. (* Json.string *)
 
-Module array. (* array *)
+Module array. (* Json.array *)
 
-(* array.injectivity *)
+(* Json.array.injectivity *)
 Theorem injectivity
   : forall {l1 : List Json} {l2 : List Json}, Json.Array l1 = Json.Array l2 -> l1 = l2.
 Proof.
@@ -1418,7 +1422,7 @@ Proof.
   ipso (Option.some.injectivity e').
 Qed.
 
-(* array.specification *)
+(* Json.array.specification *)
 Theorem specification
   : forall (j : Json) (l : List Json), array j = Some l <-> j = Json.Array l.
 Proof.
@@ -1445,11 +1449,11 @@ Proof.
     quod idem est.
 Qed.
 
-End array. (* array *)
+End array. (* Json.array *)
 
-Module object. (* object *)
+Module object. (* Json.object *)
 
-(* object.injectivity *)
+(* Json.object.injectivity *)
 Theorem injectivity
   : forall {l1 : List (Utf8.String * Json)} {l2 : List (Utf8.String * Json)},
       Json.Object l1 = Json.Object l2 -> l1 = l2.
@@ -1460,7 +1464,7 @@ Proof.
   ipso (Option.some.injectivity e').
 Qed.
 
-(* object.specification *)
+(* Json.object.specification *)
 Theorem specification
   : forall (j : Json) (l : List (Utf8.String * Json)), object j = Some l <-> j = Json.Object l.
 Proof.
@@ -1487,11 +1491,11 @@ Proof.
     quod idem est.
 Qed.
 
-End object. (* object *)
+End object. (* Json.object *)
 
-Module member. (* member *)
+Module member. (* Json.member *)
 
-(* member.absence *)
+(* Json.member.absence *)
 Theorem absence
   : forall (name : Utf8.String) (j : Json), test.object j = false -> member name j = None.
 Proof.
@@ -1516,7 +1520,7 @@ Qed.
  * map from the left, so the proof runs over a map [m0] that stands for the
  * members already inserted.
  *)
-(* member.projection *)
+(* Json.member.projection *)
 Theorem projection
   : forall (name : Utf8.String) (l : List (Utf8.String * Json)),
       member name (Json.Object l)
@@ -1597,7 +1601,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* member.retrieval *)
+(* Json.member.retrieval *)
 Theorem retrieval
   : forall (name : Utf8.String) (l : List (Utf8.String * Json)) (v : Json),
       member name (Json.Object (List.append l (name, v)%prod)) = Some v.
@@ -1607,7 +1611,7 @@ Proof.
   ipso (Map.Sorted.conversion.list.retrieval Utf8.String.compare &l &name &v).
 Qed.
 
-(* member.independence *)
+(* Json.member.independence *)
 Theorem independence
   : forall (name : Utf8.String) (l : List (Utf8.String * Json)) (p : Utf8.String * Json),
       ~ (name = Product.first p) ->
@@ -1618,11 +1622,11 @@ Proof.
   ipso (Map.Sorted.conversion.list.independence Utf8.String.compare &l &p &name &ne).
 Qed.
 
-End member. (* member *)
+End member. (* Json.member *)
 
-Module selection. (* selection *)
+Module selection. (* Json.selection *)
 
-(* selection.identity *)
+(* Json.selection.identity *)
 Theorem identity : forall (j : Json), select [] j = Some j.
 Proof.
   intro j.
@@ -1630,14 +1634,14 @@ Proof.
   quod idem est.
 Qed.
 
-Module composition. (* selection.composition *)
+Module composition. (* Json.selection.composition *)
 
-Module over. (* selection.composition.over *)
+Module over. (* Json.selection.composition.over *)
 
 (* A path made of two selects what the second selects in what the first
  * selects.
  *)
-(* selection.composition.over.concatenation *)
+(* Json.selection.composition.over.concatenation *)
 Theorem concatenation
   : forall (p : Path) (q : Path) (j : Json),
       select (p ++ q) j
@@ -1659,11 +1663,11 @@ Proof.
     + ipso (&IH &k).
 Qed.
 
-End over. (* selection.composition.over *)
+End over. (* Json.selection.composition.over *)
 
-End composition. (* selection.composition *)
+End composition. (* Json.selection.composition *)
 
-(* selection.name *)
+(* Json.selection.name *)
 Theorem name
   : forall (n : Utf8.String) (j : Json), select (Selector.Name n :: []) j = member n j.
 Proof.
@@ -1674,7 +1678,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* selection.index *)
+(* Json.selection.index *)
 Theorem index
   : forall (i : Nat0.Fast) (l : List Json),
       select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
@@ -1686,11 +1690,11 @@ Proof.
   - quod idem est.
 Qed.
 
-End selection. (* selection *)
+End selection. (* Json.selection *)
 
-Module equality. (* equality *)
+Module equality. (* Json.equality *)
 
-(* equality.reflection *)
+(* Json.equality.reflection *)
 Theorem reflection
   : forall (j : Json) (k : Json), equal_to j k = true <-> j = k.
 Proof.
@@ -1814,11 +1818,11 @@ Proof.
         ipso (modus aequans &r, (object.injectivity &e)).
 Qed.
 
-End equality. (* equality *)
+End equality. (* Json.equality *)
 
-Module fuel. (* fuel *)
+Module fuel. (* Json.fuel *)
 
-(* fuel.unfolding *)
+(* Json.fuel.unfolding *)
 Theorem unfolding
   : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
       fuel f (c :: l) = (++ (++ (fuel f l)))%nat_fast.
@@ -1827,7 +1831,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* fuel.successor *)
+(* Json.fuel.successor *)
 Theorem successor
   : forall (f : Nat.Fast) (l : List Utf8),
       fuel (++ f)%nat_fast l = (++ (fuel f l))%nat_fast.
@@ -1839,7 +1843,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* fuel.concatenation *)
+(* Json.fuel.concatenation *)
 Theorem concatenation
   : forall (f : Nat.Fast) (p : List Utf8) (r : List Utf8),
       fuel f (p ++ r) = fuel (fuel f p) r.
@@ -1858,7 +1862,7 @@ Proof.
 Qed.
 
 (* One more unit of fuel is one more [read.step]. *)
-(* fuel.succession *)
+(* Json.fuel.succession *)
 Theorem succession
   : forall (f : Nat.Fast),
       read.iterate (++ f)%nat_fast read.exhausted = read.step (read.iterate f read.exhausted).
@@ -1918,7 +1922,7 @@ Proof.
 Qed.
 
 (* Whatever the fuel, the readers that [read.iterate] gives are one [read.step]. *)
-(* fuel.decomposition *)
+(* Json.fuel.decomposition *)
 Theorem decomposition
   : forall (g : Nat.Fast) (R : read.Readers),
       forsome (R' : read.Readers), read.iterate g R = read.step R'.
@@ -1935,17 +1939,17 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-End fuel. (* fuel *)
+End fuel. (* Json.fuel *)
 
 (* A reader that does not refuse hands back a suffix of what it was given,
  * [forsome (p : List Utf8), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
  *)
-Module reading. (* reading *)
+Module reading. (* Json.reading *)
 
-Module whitespace. (* reading.whitespace *)
+Module whitespace. (* Json.reading.whitespace *)
 
-(* reading.whitespace.consumption *)
+(* Json.reading.whitespace.consumption *)
 Theorem consumption
   : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ List.drop.while test.whitespace l.
 Proof.
@@ -1953,11 +1957,11 @@ Proof.
   ipso (List.dropping.while.suffix test.whitespace l).
 Qed.
 
-End whitespace. (* reading.whitespace *)
+End whitespace. (* Json.reading.whitespace *)
 
-Module literal. (* reading.literal *)
+Module literal. (* Json.reading.literal *)
 
-(* reading.literal.consumption *)
+(* Json.reading.literal.consumption *)
 Theorem consumption
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       read.literal w l = Result.Ok r -> forsome (p : List Utf8), l = p ++ r.
@@ -1983,7 +1987,7 @@ Proof.
       * ex &e quodlibet.
 Qed.
 
-(* reading.literal.inexhaustibility *)
+(* Json.reading.literal.inexhaustibility *)
 Theorem inexhaustibility
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       ~ (read.literal w l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2003,14 +2007,14 @@ Proof.
       * ex (refusal.reason &e) quodlibet.
 Qed.
 
-End literal. (* reading.literal *)
+End literal. (* Json.reading.literal *)
 
-Module digits. (* reading.digits *)
+Module digits. (* Json.reading.digits *)
 
 (* [read.digits] reads back the digits [Utf8.String.convert.from.dec] writes,
  * when no digit follows them.
  *)
-(* reading.digits.inversion *)
+(* Json.reading.digits.inversion *)
 Theorem inversion
   : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2035,7 +2039,7 @@ Proof.
   - simpl in &IH |- *. leibniz &IH in |- *. simpl in |- *. quod idem est.
 Qed.
 
-(* reading.digits.consumption *)
+(* Json.reading.digits.consumption *)
 Theorem consumption
   : forall (l : List Utf8), forsome (p : List Utf8), l = p ++ Product.second (read.digits l).
 Proof.
@@ -2061,9 +2065,9 @@ Qed.
 (* A reader that refuses no digits by a [z] that is no value and keeps what
  * follows them otherwise hands back a suffix.
  *)
-Module nonempty. (* reading.digits.nonempty *)
+Module nonempty. (* Json.reading.digits.nonempty *)
 
-(* reading.digits.nonempty.consumption *)
+(* Json.reading.digits.nonempty.consumption *)
 Lemma consumption
   : forall {A : Type} {B : Type} (F : Literal.DEC.Unsigned -> A)
       (z : Result (A * List Utf8) B) (m : List Utf8) (y : A) (r : List Utf8),
@@ -2115,7 +2119,7 @@ Qed.
 (* The refusal of a reader that finds no digit at the front of [m] is no
  * value.
  *)
-(* reading.digits.nonempty.refusal *)
+(* Json.reading.digits.nonempty.refusal *)
 Lemma refusal
   : forall {A : Type} (m : List Utf8) (q : A * List Utf8),
       ~ (match m with
@@ -2132,7 +2136,7 @@ Qed.
 (* A reader that refuses no digits where the digit should be never refuses
  * for want of fuel.
  *)
-(* reading.digits.nonempty.inexhaustibility *)
+(* Json.reading.digits.nonempty.inexhaustibility *)
 Lemma inexhaustibility
   : forall {A : Type} (F : Literal.DEC.Unsigned -> A) (m : List Utf8) (r : List Utf8),
       ~ (match read.digits m with
@@ -2162,16 +2166,16 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-End nonempty. (* reading.digits.nonempty *)
+End nonempty. (* Json.reading.digits.nonempty *)
 
-End digits. (* reading.digits *)
+End digits. (* Json.reading.digits *)
 
-Module integer. (* reading.integer *)
+Module integer. (* Json.reading.integer *)
 
 (* [read.integer] reads back the digits of a [Nat.Fast], when no digit follows
  * them: they open with a digit from 1, so they are not taken for a [0].
  *)
-(* reading.integer.inversion *)
+(* Json.reading.integer.inversion *)
 Theorem inversion
   : forall (p : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2197,7 +2201,7 @@ Proof.
   - simpl in |- *. quod idem est.
 Qed.
 
-(* reading.integer.consumption *)
+(* Json.reading.integer.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
       read.integer l = Result.Ok (i, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2250,7 +2254,7 @@ Proof.
         ipso &d.
 Qed.
 
-(* reading.integer.inexhaustibility *)
+(* Json.reading.integer.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.integer l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2277,11 +2281,11 @@ Proof.
       * ex &e quodlibet.
 Qed.
 
-End integer. (* reading.integer *)
+End integer. (* Json.reading.integer *)
 
-Module fraction. (* reading.fraction *)
+Module fraction. (* Json.reading.fraction *)
 
-(* reading.fraction.consumption *)
+(* Json.reading.fraction.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (f : Option Literal.DEC.Unsigned) (r : List Utf8),
       read.fraction l = Result.Ok (f, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2313,7 +2317,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* reading.fraction.inexhaustibility *)
+(* Json.reading.fraction.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.fraction l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2342,12 +2346,12 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-End fraction. (* reading.fraction *)
+End fraction. (* Json.reading.fraction *)
 
-Module exponent. (* reading.exponent *)
+Module exponent. (* Json.reading.exponent *)
 
 (* An exponent [e] and the digits of a [Nat.Fast] is read as that [Nat.Fast]. *)
-(* reading.exponent.positive *)
+(* Json.reading.exponent.positive *)
 Lemma positive
   : forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2402,7 +2406,7 @@ Proof.
 Qed.
 
 (* An exponent [e-] and the digits of a [Nat.Fast] is read as its negation. *)
-(* reading.exponent.negative *)
+(* Json.reading.exponent.negative *)
 Lemma negative
   : forall (q : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2445,7 +2449,7 @@ Proof.
   - simpl in &value |- *. leibniz &value in |- *. simpl in |- *. quod idem est.
 Qed.
 
-(* reading.exponent.consumption *)
+(* Json.reading.exponent.consumption *)
 Lemma consumption
   : forall (l : List Utf8) (x : Bin.Signed) (r : List Utf8),
       read.exponent l = Result.Ok (x, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2502,7 +2506,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* reading.exponent.inexhaustibility *)
+(* Json.reading.exponent.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.exponent l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2524,11 +2528,11 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-End exponent. (* reading.exponent *)
+End exponent. (* Json.reading.exponent *)
 
-Module number. (* reading.number *)
+Module number. (* Json.reading.number *)
 
-(* reading.number.unsigned *)
+(* Json.reading.number.unsigned *)
 Lemma unsigned
   : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
@@ -2553,7 +2557,7 @@ Proof.
 Qed.
 
 (* A text that opens with a digit is read with no sign. *)
-(* reading.number.positivity *)
+(* Json.reading.number.positivity *)
 Lemma positivity
   : forall (p : Nat.Fast) (r : List Utf8),
       read.number (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) ++ r)
@@ -2577,7 +2581,7 @@ Proof.
 Qed.
 
 (* A [0] is read as the magnitude 0. *)
-(* reading.number.zero *)
+(* Json.reading.number.zero *)
 Lemma zero
   : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.fraction r = Result.Ok (None, r)%prod ->
@@ -2594,10 +2598,10 @@ Proof.
   quod idem est.
 Qed.
 
-Module significand. (* reading.number.significand *)
+Module significand. (* Json.reading.number.significand *)
 
 (* A [-] and the digits of a [Nat.Fast] is read as its negation. *)
-(* reading.number.significand.negative *)
+(* Json.reading.number.significand.negative *)
 Lemma negative
   : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
@@ -2622,7 +2626,7 @@ Proof.
 Qed.
 
 (* The digits of a [Nat.Fast] are read as that [Nat.Fast]. *)
-(* reading.number.significand.positive *)
+(* Json.reading.number.significand.positive *)
 Lemma positive
   : forall (p : Nat.Fast) (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.digits r = (Literal.DEC.Unsigned.End, r)%prod ->
@@ -2639,7 +2643,7 @@ Proof.
 Qed.
 
 (* A [0] is read as the significand 0. *)
-(* reading.number.significand.zero *)
+(* Json.reading.number.significand.zero *)
 Lemma zero
   : forall (r : List Utf8) (x : Bin.Signed) (l : List Utf8),
       read.fraction r = Result.Ok (None, r)%prod ->
@@ -2659,12 +2663,12 @@ Proof.
   quod idem est.
 Qed.
 
-End significand. (* reading.number.significand *)
+End significand. (* Json.reading.number.significand *)
 
 (* The text of [concat s t] followed by [l] is that of [s] followed by that of
  * [t] and [l].
  *)
-(* reading.number.composition *)
+(* Json.reading.number.composition *)
 Lemma composition
   : forall (s : Utf8.String) (t : Utf8.String) (l : List Utf8),
       Utf8.String.convert.into.list (s ++ t)%utf8 ++ l = Utf8.String.convert.into.list s ++ (Utf8.String.convert.into.list t ++ l).
@@ -2673,7 +2677,7 @@ Proof.
   ipso (List.concatenation.associativity (Utf8.String.convert.into.list &s) (Utf8.String.convert.into.list &t) &l).
 Qed.
 
-(* reading.number.inversion *)
+(* Json.reading.number.inversion *)
 Theorem inversion
   : forall (m : Bin.Signed) (x : Bin.Signed) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -2828,9 +2832,9 @@ Proof.
       ipso (reading.number.significand.positive &p _ (Bin.Signed.Positive &q) &l &hdq &hfq &heq).
 Qed.
 
-Module unsigned. (* reading.number.unsigned *)
+Module unsigned. (* Json.reading.number.unsigned *)
 
-(* reading.number.unsigned.consumption *)
+(* Json.reading.number.unsigned.consumption *)
 Lemma consumption
   : forall (l : List Utf8) (n : Nat0.Fast * Bin.Signed) (r : List Utf8),
       read.number.unsigned l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2863,7 +2867,7 @@ Proof.
   - ex &e quodlibet.
 Qed.
 
-(* reading.number.unsigned.inexhaustibility *)
+(* Json.reading.number.unsigned.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.number.unsigned l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2887,9 +2891,9 @@ Proof.
     ipso (reading.integer.inexhaustibility &l &r &E1).
 Qed.
 
-End unsigned. (* reading.number.unsigned *)
+End unsigned. (* Json.reading.number.unsigned *)
 
-(* reading.number.consumption *)
+(* Json.reading.number.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (n : Bin.Signed * Bin.Signed) (r : List Utf8),
       read.number l = Result.Ok (n, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -2927,7 +2931,7 @@ Proof.
         ex &e quodlibet.
 Qed.
 
-(* reading.number.inexhaustibility *)
+(* Json.reading.number.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.number l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -2956,15 +2960,15 @@ Proof.
         ipso (reading.number.unsigned.inexhaustibility (&c :: &l') &r &E).
 Qed.
 
-End number. (* reading.number *)
+End number. (* Json.reading.number *)
 
-Module character. (* reading.character *)
+Module character. (* Json.reading.character *)
 
 (* [read.characters] reads back one character as [escape] writes it. A
  * character of one byte is split into its 128 values, every one of which
  * both sides compute; a longer one is written as it is.
  *)
-(* reading.character.inversion *)
+(* Json.reading.character.inversion *)
 Theorem inversion
   : forall (c : Utf8) (l : List Utf8),
       read.characters (Utf8.String.convert.into.list (escape c) ++ l)
@@ -2985,14 +2989,14 @@ Proof.
   - ipso (Identity.reflexivity _).
 Qed.
 
-End character. (* reading.character *)
+End character. (* Json.reading.character *)
 
-Module characters. (* reading.characters *)
+Module characters. (* Json.reading.characters *)
 
 (* [read.characters] reads back the characters [quote] writes, up to the
  * closing quotation mark.
  *)
-(* reading.characters.inversion *)
+(* Json.reading.characters.inversion *)
 Theorem inversion
   : forall (cs : List Utf8) (l : List Utf8),
       read.characters
@@ -3041,9 +3045,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module consumption. (* reading.characters.consumption *)
+Module consumption. (* Json.reading.characters.consumption *)
 
-(* reading.characters.consumption.prepending *)
+(* Json.reading.characters.consumption.prepending *)
 Lemma prepending
   : forall (c : Utf8) (m : List Utf8) (cs : List Utf8) (r : List Utf8),
       (forall (cs' : List Utf8) (r' : List Utf8),
@@ -3064,7 +3068,7 @@ Proof.
     ex &e quodlibet.
 Qed.
 
-(* reading.characters.consumption.decoding *)
+(* Json.reading.characters.consumption.decoding *)
 Lemma decoding
   : forall (o : Option Utf8) (w : Error * List Utf8) (m : List Utf8) (cs : List Utf8)
       (r : List Utf8),
@@ -3087,7 +3091,7 @@ Qed.
 (* Each way [read.characters] goes on reads on a suffix of [l0], so what it
  * hands back is a suffix of [c0 :: l0] once it is one of that suffix.
  *)
-(* reading.characters.consumption.step *)
+(* Json.reading.characters.consumption.step *)
 Lemma step
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -3200,12 +3204,12 @@ Proof.
         quod idem est.
 Qed.
 
-End consumption. (* reading.characters.consumption *)
+End consumption. (* Json.reading.characters.consumption *)
 
 (* [read.characters] goes on past more than one character at a time, so the
  * induction runs over every suffix of [l] at once.
  *)
-(* reading.characters.consumption *)
+(* Json.reading.characters.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (cs : List Utf8) (r : List Utf8),
       read.characters l = Result.Ok (cs, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -3240,9 +3244,9 @@ Proof.
   ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &cs &r &e).
 Qed.
 
-Module inexhaustibility. (* reading.characters.inexhaustibility *)
+Module inexhaustibility. (* Json.reading.characters.inexhaustibility *)
 
-(* reading.characters.inexhaustibility.prepending *)
+(* Json.reading.characters.inexhaustibility.prepending *)
 Lemma prepending
   : forall (c : Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
@@ -3258,7 +3262,7 @@ Proof.
     ipso (&h &r &e).
 Qed.
 
-(* reading.characters.inexhaustibility.decoding *)
+(* Json.reading.characters.inexhaustibility.decoding *)
 Lemma decoding
   : forall (o : Option Utf8) (x : List Utf8) (m : List Utf8) (r : List Utf8),
       (forall (r' : List Utf8),
@@ -3278,7 +3282,7 @@ Qed.
 (* Each way [read.characters] goes on reads on a suffix of [l0], so it never
  * refuses [c0 :: l0] for want of fuel once no such suffix is.
  *)
-(* reading.characters.inexhaustibility.step *)
+(* Json.reading.characters.inexhaustibility.step *)
 Lemma step
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -3357,9 +3361,9 @@ Proof.
             &e).
 Qed.
 
-End inexhaustibility. (* reading.characters.inexhaustibility *)
+End inexhaustibility. (* Json.reading.characters.inexhaustibility *)
 
-(* reading.characters.inexhaustibility *)
+(* Json.reading.characters.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.characters l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -3394,12 +3398,12 @@ Proof.
   ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &r &e).
 Qed.
 
-End characters. (* reading.characters *)
+End characters. (* Json.reading.characters *)
 
-Module string. (* reading.string *)
+Module string. (* Json.reading.string *)
 
 (* [read.string] reads back a string as [quote] writes it. *)
-(* reading.string.inversion *)
+(* Json.reading.string.inversion *)
 Theorem inversion
   : forall (s : Utf8.String) (l : List Utf8),
       read.string (Utf8.String.convert.into.list (quote s) ++ l) = Result.Ok (s, l)%prod.
@@ -3431,7 +3435,7 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-(* reading.string.consumption *)
+(* Json.reading.string.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (s : Utf8.String) (r : List Utf8),
       read.string l = Result.Ok (s, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -3456,7 +3460,7 @@ Proof.
     + ex &e quodlibet.
 Qed.
 
-(* reading.string.inexhaustibility *)
+(* Json.reading.string.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.string l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -3476,11 +3480,11 @@ Proof.
     + ex (refusal.reason &e) quodlibet.
 Qed.
 
-End string. (* reading.string *)
+End string. (* Json.reading.string *)
 
-Module primitive. (* reading.primitive *)
+Module primitive. (* Json.reading.primitive *)
 
-(* reading.primitive.consumption *)
+(* Json.reading.primitive.consumption *)
 Theorem consumption
   : forall (l : List Utf8) (v : Json) (r : List Utf8),
       read.primitive l = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
@@ -3549,7 +3553,7 @@ Proof.
             ** ipso (&number &e).
 Qed.
 
-(* reading.primitive.inexhaustibility *)
+(* Json.reading.primitive.inexhaustibility *)
 Theorem inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (read.primitive l = Result.Error (Error.OutOfFuel, r)%prod).
@@ -3609,11 +3613,11 @@ Proof.
             ** ipso (&number &e).
 Qed.
 
-End primitive. (* reading.primitive *)
+End primitive. (* Json.reading.primitive *)
 
-Module elements. (* reading.elements *)
+Module elements. (* Json.reading.elements *)
 
-(* reading.elements.unfolding *)
+(* Json.reading.elements.unfolding *)
 Lemma unfolding
   : forall (n : Nat.Fast) (l : List Utf8),
       read.elements (++ n)%nat_fast l
@@ -3645,7 +3649,7 @@ Qed.
 (* The elements of an array read back, given that each element is: [X] is
  * what follows the opening bracket of the array's text.
  *)
-(* reading.elements.inversion *)
+(* Json.reading.elements.inversion *)
 Lemma inversion
   : forall (vs : List Json),
       List.All
@@ -3732,11 +3736,11 @@ Proof.
             &l &X' &H0)).
 Qed.
 
-End elements. (* reading.elements *)
+End elements. (* Json.reading.elements *)
 
-Module members. (* reading.members *)
+Module members. (* Json.reading.members *)
 
-(* reading.members.unfolding *)
+(* Json.reading.members.unfolding *)
 Lemma unfolding
   : forall (n : Nat.Fast) (l : List Utf8),
       read.members (++ n)%nat_fast l
@@ -3784,7 +3788,7 @@ Qed.
 (* One member read, its name and value as [quote] and [generator.utf8.string] write
  * them.
  *)
-(* reading.members.step *)
+(* Json.reading.members.step *)
 Lemma step
   : forall (n : Utf8.String) (w : Json) (N : Nat.Fast) (R : List Utf8),
       read.value N (Utf8.String.convert.into.list (generator.utf8.string w) ++ R) = Result.Ok (w, R)%prod ->
@@ -3830,7 +3834,7 @@ Qed.
 (* The members of an object read back, given that each value is: [X] is what
  * follows the opening brace of the object's text.
  *)
-(* reading.members.inversion *)
+(* Json.reading.members.inversion *)
 Lemma inversion
   : forall (ms : List (Utf8.String * Json)),
       List.All
@@ -3997,11 +4001,11 @@ Proof.
             (&IH &all' &k &u &Pu _ &l &X'' &H0))).
 Qed.
 
-End members. (* reading.members *)
+End members. (* Json.reading.members *)
 
-Module value. (* reading.value *)
+Module value. (* Json.reading.value *)
 
-(* reading.value.unfolding *)
+(* Json.reading.value.unfolding *)
 Lemma unfolding
   : forall (n : Nat.Fast) (l : List Utf8),
       read.value (++ n)%nat_fast l
@@ -4044,7 +4048,7 @@ Proof.
 Qed.
 
 (* The three readers of a fuel at once, as each calls the others. *)
-(* reading.value.consumption *)
+(* Json.reading.value.consumption *)
 Theorem consumption
   : forall (f : Nat.Fast),
       (forall (l : List Utf8) (v : Json) (r : List Utf8),
@@ -4284,12 +4288,12 @@ Proof.
   ipso (&iteration &f read.exhausted &base).
 Qed.
 
-Module opening. (* reading.value.opening *)
+Module opening. (* Json.reading.value.opening *)
 
 (* After the opening bracket of an array that holds [v] first, nothing but
  * its elements is left to read, whatever [v] is.
  *)
-(* reading.value.opening.array *)
+(* Json.reading.value.opening.array *)
 Lemma array
   : forall (v : Json) (Y : List Utf8) (n : Nat.Fast),
       read.value (++ n)%nat_fast
@@ -4354,7 +4358,7 @@ Proof.
       ipso (Identity.reflexivity _).
 Qed.
 
-(* reading.value.opening.object *)
+(* Json.reading.value.opening.object *)
 Lemma object
   : forall (n : Nat.Fast) (X : List Utf8),
       read.value (++ n)%nat_fast (Utf8.OneByte 0x7b%byte I :: """"%utf8c :: X)
@@ -4365,10 +4369,10 @@ Proof.
   ipso (Identity.reflexivity _).
 Qed.
 
-End opening. (* reading.value.opening *)
+End opening. (* Json.reading.value.opening *)
 
 (* A number is read by [read.number], whatever its first character. *)
-(* reading.value.number *)
+(* Json.reading.value.number *)
 Lemma number
   : forall (m : Bin.Signed) (x : Bin.Signed) (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f (Utf8.String.convert.into.list (generator.utf8.string (Json.Number m x)) ++ l))
@@ -4434,7 +4438,7 @@ Qed.
  * any fuel from [fuel 1] on, when no digit, point or exponent follows the
  * text.
  *)
-(* reading.value.inversion *)
+(* Json.reading.value.inversion *)
 Theorem inversion
   : forall (v : Json) (f : Nat.Fast) (l : List Utf8),
       read.digits l = (Literal.DEC.Unsigned.End, l)%prod ->
@@ -4558,9 +4562,9 @@ Qed.
 (* Each reader gives one answer on every fuel from [fuel 1 s] on; the
  * three hold together, each reader calling the others on a suffix.
  *)
-Module invariance. (* reading.value.invariance *)
+Module invariance. (* Json.reading.value.invariance *)
 
-(* reading.value.invariance.value *)
+(* Json.reading.value.invariance.value *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4595,7 +4599,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* reading.value.invariance.elements *)
+(* Json.reading.value.invariance.elements *)
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4640,7 +4644,7 @@ Proof.
   - quod idem est.
 Qed.
 
-(* reading.value.invariance.members *)
+(* Json.reading.value.invariance.members *)
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4738,9 +4742,9 @@ Proof.
   - quod idem est.
 Qed.
 
-End invariance. (* reading.value.invariance *)
+End invariance. (* Json.reading.value.invariance *)
 
-(* reading.value.invariance *)
+(* Json.reading.value.invariance *)
 Lemma invariance
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (f : Nat.Fast) (g : Nat.Fast),
@@ -4806,7 +4810,7 @@ Qed.
 (* Every fuel from [fuel 1 l] on gives the answer that one gives, so a
  * text it refuses is refused on any fuel.
  *)
-(* reading.value.sufficiency *)
+(* Json.reading.value.sufficiency *)
 Theorem sufficiency
   : forall (f : Nat.Fast) (l : List Utf8),
       read.value (fuel f l) l = read.value (fuel 1%nat_fast l) l.
@@ -4820,9 +4824,9 @@ Qed.
 (* None of the three readers refuses for want of fuel on a fuel of
  * [fuel], each calling the others on a suffix.
  *)
-Module inexhaustibility. (* reading.value.inexhaustibility *)
+Module inexhaustibility. (* Json.reading.value.inexhaustibility *)
 
-(* reading.value.inexhaustibility.value *)
+(* Json.reading.value.inexhaustibility.value *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4877,7 +4881,7 @@ Proof.
       * ipso (reading.primitive.inexhaustibility (&c :: &r0) &r &e).
 Qed.
 
-(* reading.value.inexhaustibility.elements *)
+(* Json.reading.value.inexhaustibility.elements *)
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -4929,7 +4933,7 @@ Proof.
     ipso (reading.value.inexhaustibility.value &c0 &l0 &IH &f &r &Ev).
 Qed.
 
-(* reading.value.inexhaustibility.members *)
+(* Json.reading.value.inexhaustibility.members *)
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -5032,9 +5036,9 @@ Proof.
     ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (&c0 :: &l0)) &r &Es).
 Qed.
 
-End inexhaustibility. (* reading.value.inexhaustibility *)
+End inexhaustibility. (* Json.reading.value.inexhaustibility *)
 
-(* reading.value.inexhaustibility *)
+(* Json.reading.value.inexhaustibility *)
 Lemma inexhaustibility
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (f : Nat.Fast) (r : List Utf8),
@@ -5090,9 +5094,9 @@ Proof.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
 
-End value. (* reading.value *)
+End value. (* Json.reading.value *)
 
-End reading. (* reading *)
+End reading. (* Json.reading *)
 
 (* Reading without fuel. The three readers become one descent, on which of
  * them runs and on what: [Coproduct.left l] reads a value of [l],
@@ -5108,14 +5112,14 @@ End reading. (* reading *)
 Local Abbreviation Key := (Coproduct (List Utf8) (Coproduct (List Utf8) (List Utf8))).
 
 (* What follows the answer [q] of a reader given [l] is a suffix of [l]. *)
-(* Suffix *)
+(* Json.Suffix *)
 (* [forall {A : Type}, List Utf8 -> Result (A * List Utf8) (Error * List Utf8) -> Prop] *)
 Definition Suffix := fun {A : Type} (l : List Utf8)
     (q : Result (A * List Utf8) (Error * List Utf8)) .
   forall (v : A) (r : List Utf8),
     q = Result.Ok (v, r)%prod -> forsome (p : List Utf8), l = p ++ r.
 
-(* measure *)
+(* Json.measure *)
 (* [Key -> Nat0] *)
 Definition measure := fun (k : Key) .
   match k with
@@ -5129,7 +5133,7 @@ Definition measure := fun (k : Key) .
   end.
 
 (* The answer of each reader with the evidence about what follows it. *)
-(* Answer *)
+(* Json.Answer *)
 (* [Key -> Type] *)
 Definition Answer := fun (k : Key) .
   match k return Type with
@@ -5141,9 +5145,9 @@ Definition Answer := fun (k : Key) .
       Sigma (Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)) (Suffix l)
   end.
 
-Module suffix. (* suffix *)
+Module suffix. (* Json.suffix *)
 
-(* suffix.refusal *)
+(* Json.suffix.refusal *)
 Lemma refusal
   : forall {A : Type} (l : List Utf8) (w : Error * List Utf8),
       @Suffix A l (Result.Error w).
@@ -5154,7 +5158,7 @@ Proof.
   ex &e quodlibet.
 Qed.
 
-(* suffix.acceptance *)
+(* Json.suffix.acceptance *)
 Lemma acceptance
   : forall {A : Type} (l : List Utf8) (v : A) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ r) -> Suffix l (Result.Ok (v, r)%prod).
@@ -5167,7 +5171,7 @@ Proof.
   ipso &h.
 Qed.
 
-(* suffix.widening *)
+(* Json.suffix.widening *)
 Lemma widening
   : forall {A : Type} (l : List Utf8) (m : List Utf8)
       (q : Result (A * List Utf8) (Error * List Utf8)),
@@ -5179,7 +5183,7 @@ Proof.
   ipso (List.concatenation.suffix.transitivity &l &m &r &h (&s &v &r &e)).
 Qed.
 
-(* suffix.mapping *)
+(* Json.suffix.mapping *)
 Lemma mapping
   : forall {A : Type} {B : Type} (f : A -> B) (l : List Utf8) (m : List Utf8)
       (q : Result (A * List Utf8) (Error * List Utf8)),
@@ -5201,13 +5205,13 @@ Proof.
     ex &e quodlibet.
 Qed.
 
-End suffix. (* suffix *)
+End suffix. (* Json.suffix *)
 
-Module measure. (* measure *)
+Module measure. (* Json.measure *)
 
-Module value. (* measure.value *)
+Module value. (* Json.measure.value *)
 
-(* measure.value.elements *)
+(* Json.measure.value.elements *)
 Lemma elements
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5219,7 +5223,7 @@ Proof.
   ipso (Induced.introduction (Nat0.order.doubling _ _ &shorter)).
 Qed.
 
-(* measure.value.members *)
+(* Json.measure.value.members *)
 Lemma members
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5237,11 +5241,11 @@ Proof.
         (Nat0.order.doubling _ _ &shorter))).
 Qed.
 
-End value. (* measure.value *)
+End value. (* Json.measure.value *)
 
-Module elements. (* measure.elements *)
+Module elements. (* Json.measure.elements *)
 
-(* measure.elements.value *)
+(* Json.measure.elements.value *)
 Lemma value
   : forall (l : List Utf8),
       Induced (<)%n0 measure (Coproduct.left l) (Coproduct.right (Coproduct.left l)).
@@ -5254,7 +5258,7 @@ Proof.
          + Nat0.Fast.convert.into.nat0 (List.length &l))%n0)).
 Qed.
 
-(* measure.elements.elements *)
+(* Json.measure.elements.elements *)
 Lemma elements
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5283,11 +5287,11 @@ Proof.
   ipso (Induced.introduction &raised).
 Qed.
 
-End elements. (* measure.elements *)
+End elements. (* Json.measure.elements *)
 
-Module members. (* measure.members *)
+Module members. (* Json.measure.members *)
 
-(* measure.members.value *)
+(* Json.measure.members.value *)
 Lemma value
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5305,7 +5309,7 @@ Proof.
         (Nat0.order.doubling _ _ &shorter))).
 Qed.
 
-(* measure.members.members *)
+(* Json.measure.members.members *)
 Lemma members
   : forall (l : List Utf8) (c : Utf8) (r : List Utf8),
       (forsome (p : List Utf8), l = p ++ c :: r) ->
@@ -5324,15 +5328,15 @@ Proof.
         (Nat0.order.doubling _ _ &shorter))).
 Qed.
 
-End members. (* measure.members *)
+End members. (* Json.measure.members *)
 
-End measure. (* measure *)
+End measure. (* Json.measure *)
 
-Module descend. (* descend *)
+Module descend. (* Json.descend *)
 
-Module step. (* descend.step *)
+Module step. (* Json.descend.step *)
 
-(* descend.step.value *)
+(* Json.descend.step.value *)
 (* [forall (l : List Utf8),
  *    (forall (y : Key), Induced (<)%n0 measure y (Coproduct.left l) -> Answer y) ->
  *    Answer (Coproduct.left l)]
@@ -5419,7 +5423,7 @@ Definition value := fun (l : List Utf8)
         end
   end (reading.whitespace.consumption l).
 
-(* descend.step.elements *)
+(* Json.descend.step.elements *)
 (* [forall (l : List Utf8),
  *    (forall (y : Key),
  *      Induced (<)%n0 measure y (Coproduct.right (Coproduct.left l)) -> Answer y) ->
@@ -5476,7 +5480,7 @@ Definition elements := fun (l : List Utf8)
         end (reading.whitespace.consumption r)
   end (Sigma.evidence s).
 
-(* descend.step.members *)
+(* Json.descend.step.members *)
 (* [forall (l : List Utf8),
  *    (forall (y : Key),
  *      Induced (<)%n0 measure y (Coproduct.right (Coproduct.right l)) -> Answer y) ->
@@ -5583,9 +5587,9 @@ Definition members := fun (l : List Utf8)
         end (reading.whitespace.consumption r)
   end (reading.string.consumption (List.drop.while test.whitespace l)).
 
-End step. (* descend.step *)
+End step. (* Json.descend.step *)
 
-(* descend.step *)
+(* Json.descend.step *)
 (* [Induction.Step (Induced (<)%n0 measure) Answer] *)
 Definition step := fun (k : Key)
     (recurse : forall (y : Key), Induced (<)%n0 measure y k -> Answer y) .
@@ -5610,7 +5614,7 @@ Definition step := fun (k : Key)
 (* A value at the front of [l] after its whitespace, and what follows it,
  * read by descent: the answer of [read.value] with no fuel.
  *)
-(* descend.value *)
+(* Json.descend.value *)
 (* [List Utf8 -> Result (Json * List Utf8) (Error * List Utf8)] *)
 Definition value := fun (l : List Utf8) .
   Sigma.witness
@@ -5618,7 +5622,7 @@ Definition value := fun (l : List Utf8) .
       (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
       descend.step (Coproduct.left l)).
 
-(* descend.elements *)
+(* Json.descend.elements *)
 (* [List Utf8 -> Result (List Json * List Utf8) (Error * List Utf8)] *)
 Definition elements := fun (l : List Utf8) .
   Sigma.witness
@@ -5626,7 +5630,7 @@ Definition elements := fun (l : List Utf8) .
       (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
       descend.step (Coproduct.right (Coproduct.left l))).
 
-(* descend.members *)
+(* Json.descend.members *)
 (* [List Utf8 -> Result (List (Utf8.String * Json) * List Utf8) (Error * List Utf8)] *)
 Definition members := fun (l : List Utf8) .
   Sigma.witness
@@ -5634,17 +5638,17 @@ Definition members := fun (l : List Utf8) .
       (WF.induced.preservation (<)%n0 measure Nat0_less_than_well_founded)
       descend.step (Coproduct.right (Coproduct.right l))).
 
-End descend. (* descend *)
+End descend. (* Json.descend *)
 
-Module convert. (* convert *)
+Module convert. (* Json.convert *)
 
-Module into := generator. (* convert.into *)
+Module into := generator. (* Json.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Json.convert.from *)
 
-Module utf8. (* convert.from.utf8 *)
+Module utf8. (* Json.convert.from.utf8 *)
 
-Module string. (* convert.from.utf8.string *)
+Module string. (* Json.convert.from.utf8.string *)
 
 (* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
  * whitespace, on a fuel of two for each character of [s] and one more. A
@@ -5652,7 +5656,7 @@ Module string. (* convert.from.utf8.string *)
  * point it stopped at. The fuel makes it the faster to compute in Rocq;
  * [convert.from.utf8.string] reads the same text by descent, with no fuel.
  *)
-(* convert.from.utf8.string.fast *)
+(* Json.convert.from.utf8.string.fast *)
 (* [Utf8.String -> Result Json (Error * Nat0.Fast)] *)
 Definition fast := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
@@ -5666,13 +5670,13 @@ Definition fast := fun (s : Utf8.String) .
       end
   end.
 
-End string. (* convert.from.utf8.string *)
+End string. (* Json.convert.from.utf8.string *)
 
 (* The value of the text [s] as RFC 8259 reads one, as
  * [convert.from.utf8.string.fast] reads it, but by descent: no fuel, so no
  * [Error.OutOfFuel].
  *)
-(* convert.from.utf8.string *)
+(* Json.convert.from.utf8.string *)
 (* [Utf8.String -> Result Json (Error * Nat0.Fast)] *)
 Definition string := fun (s : Utf8.String) .
   let l := Utf8.String.convert.into.list s in
@@ -5686,21 +5690,21 @@ Definition string := fun (s : Utf8.String) .
       end
   end.
 
-End utf8. (* convert.from.utf8 *)
+End utf8. (* Json.convert.from.utf8 *)
 
-End from. (* convert.from *)
+End from. (* Json.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Json.convert *)
 
-Module descent. (* descent *)
+Module descent. (* Json.descent *)
 
 (* The descent gives what the readers on fuel give, on every accessibility
  * proof and every fuel of [fuel]: the three at once, each calling the
  * others on a suffix, as [reading.value.invariance] runs.
  *)
-Module agreement. (* descent.agreement *)
+Module agreement. (* Json.descent.agreement *)
 
-(* descent.agreement.value *)
+(* Json.descent.agreement.value *)
 Lemma value
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -5782,7 +5786,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* descent.agreement.elements *)
+(* Json.descent.agreement.elements *)
 Lemma elements
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -5875,7 +5879,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* descent.agreement.members *)
+(* Json.descent.agreement.members *)
 Lemma members
   : forall (c0 : Utf8) (l0 : List Utf8),
       (forall (s : List Utf8), (forsome (q : List Utf8), l0 = q ++ s) ->
@@ -6036,9 +6040,9 @@ Proof.
     quod idem est.
 Qed.
 
-End agreement. (* descent.agreement *)
+End agreement. (* Json.descent.agreement *)
 
-(* descent.agreement *)
+(* Json.descent.agreement *)
 Lemma agreement
   : forall (l : List Utf8) (s : List Utf8), (forsome (q : List Utf8), l = q ++ s) ->
       (forall (a : Accessible (Induced (<)%n0 measure) (Coproduct.left s)) (f : Nat.Fast),
@@ -6109,17 +6113,17 @@ Proof.
       ipso (&IH &s (Exists.introduction &q' &e')).
 Qed.
 
-End descent. (* descent *)
+End descent. (* Json.descent *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Json.conversion *)
 
-Module utf8. (* conversion.utf8 *)
+Module utf8. (* Json.conversion.utf8 *)
 
-Module string. (* conversion.utf8.string *)
+Module string. (* Json.conversion.utf8.string *)
 
-Module fast. (* conversion.utf8.string.fast *)
+Module fast. (* Json.conversion.utf8.string.fast *)
 
-(* conversion.utf8.string.fast.section *)
+(* Json.conversion.utf8.string.fast.section *)
 Theorem section : forall (v : Json), convert.from.utf8.string.fast (convert.into.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
@@ -6159,7 +6163,7 @@ Qed.
 (* The fuel [convert.from.utf8.string.fast] reads on is always enough: no text is
  * refused for want of it.
  *)
-(* conversion.utf8.string.fast.inexhaustibility *)
+(* Json.conversion.utf8.string.fast.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8.String) (n : Nat0.Fast),
       ~ (convert.from.utf8.string.fast s = Result.Error (Error.OutOfFuel, n)%prod).
@@ -6208,10 +6212,10 @@ Proof.
     ipso (&V 1%nat_fast &r &E).
 Qed.
 
-End fast. (* conversion.utf8.string.fast *)
+End fast. (* Json.conversion.utf8.string.fast *)
 
 (* The descent and the fuel read every text alike. *)
-(* conversion.utf8.string.agreement *)
+(* Json.conversion.utf8.string.agreement *)
 Theorem agreement : forall (s : Utf8.String), convert.from.utf8.string s = convert.from.utf8.string.fast s.
 Proof.
   intro s.
@@ -6238,7 +6242,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* conversion.utf8.string.section *)
+(* Json.conversion.utf8.string.section *)
 Theorem section : forall (v : Json), convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
@@ -6248,7 +6252,7 @@ Proof.
 Qed.
 
 (* The descent runs on no fuel, so no text is refused for want of it. *)
-(* conversion.utf8.string.inexhaustibility *)
+(* Json.conversion.utf8.string.inexhaustibility *)
 Theorem inexhaustibility
   : forall (s : Utf8.String) (n : Nat0.Fast),
       ~ (convert.from.utf8.string s = Result.Error (Error.OutOfFuel, n)%prod).
@@ -6258,11 +6262,11 @@ Proof.
   ipso (conversion.utf8.string.fast.inexhaustibility &s &n &e).
 Qed.
 
-End string. (* conversion.utf8.string *)
+End string. (* Json.conversion.utf8.string *)
 
-End utf8. (* conversion.utf8 *)
+End utf8. (* Json.conversion.utf8 *)
 
-End conversion. (* conversion *)
+End conversion. (* Json.conversion *)
 
 Instance Json_comparable
   : Comparable T :=

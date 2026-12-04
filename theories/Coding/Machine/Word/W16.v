@@ -26,15 +26,16 @@ Module W16. (* Word.W16 *)
  * no byte order of its own; an order comes in only where it is laid out as
  * bytes, by [convert.into.bytes].
  *)
+(* Word.W16.T *)
 Inductive T : Type :=
   | introduction : Byte -> Byte -> T.
 
 Abbreviation W16 := T.
 
-Module byte. (* byte *)
+Module byte. (* Word.W16.byte *)
 
 (* The most significant byte. *)
-(* byte.one *)
+(* Word.W16.byte.one *)
 (* [W16 -> Byte] *)
 Definition one := fun (x : W16) .
   match x with
@@ -42,20 +43,20 @@ Definition one := fun (x : W16) .
   end.
 
 (* The least significant byte. *)
-(* byte.zero *)
+(* Word.W16.byte.zero *)
 (* [W16 -> Byte] *)
 Definition zero := fun (x : W16) .
   match x with
   | Word.W16.introduction _ l => l
   end.
 
-End byte. (* byte *)
+End byte. (* Word.W16.byte *)
 
-(* Zero *)
+(* Word.W16.Zero *)
 (* [W16] *)
 Definition Zero := Word.W16.introduction Byte.Zero Byte.Zero.
 
-(* flip *)
+(* Word.W16.flip *)
 (* [W16 -> W16] *)
 Definition flip := fun (x : W16) .
   Word.W16.introduction (Byte.flip (byte.one x)) (Byte.flip (byte.zero x)).
@@ -64,7 +65,7 @@ Notation "~. x" := (flip x) (only parsing)
   : jw_w16_scope.
 
 (* Byte by byte. *)
-(* and *)
+(* Word.W16.and *)
 (* [W16 -> W16 -> W16] *)
 Definition and := fun (x : W16) (y : W16) .
   Word.W16.introduction
@@ -73,7 +74,7 @@ Definition and := fun (x : W16) (y : W16) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w16_scope.
 
-(* or *)
+(* Word.W16.or *)
 (* [W16 -> W16 -> W16] *)
 Definition or := fun (x : W16) (y : W16) .
   Word.W16.introduction
@@ -82,7 +83,7 @@ Definition or := fun (x : W16) (y : W16) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w16_scope.
 
-(* xor *)
+(* Word.W16.xor *)
 (* [W16 -> W16 -> W16] *)
 Definition xor := fun (x : W16) (y : W16) .
   Word.W16.introduction
@@ -91,18 +92,18 @@ Definition xor := fun (x : W16) (y : W16) .
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w16_scope.
 
-Module rotate. (* rotate *)
+Module rotate. (* Word.W16.rotate *)
 
-Module left. (* rotate.left *)
+Module left. (* Word.W16.rotate.left *)
 
-Module nat. (* rotate.left.nat *)
+Module nat. (* Word.W16.rotate.left.nat *)
 
 (* [k] places toward the most significant end, each bit leaving there coming
  * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
  * twice, [k :: 1] twice and then one place. The bit leaving the low byte at
  * its top enters the high byte at its bottom.
  *)
-(* rotate.left.nat.fast *)
+(* Word.W16.rotate.left.nat.fast *)
 (* [W16 -> Nat.Fast -> W16] *)
 Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   let place := fun (y : W16) .
@@ -120,19 +121,19 @@ Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
 
-End nat. (* rotate.left.nat *)
+End nat. (* Word.W16.rotate.left.nat *)
 
-End left. (* rotate.left *)
+End left. (* Word.W16.rotate.left *)
 
-Module right. (* rotate.right *)
+Module right. (* Word.W16.rotate.right *)
 
-Module nat. (* rotate.right.nat *)
+Module nat. (* Word.W16.rotate.right.nat *)
 
 (* [k] places toward the least significant end, each bit leaving there
  * coming back at the other; [k :: 1] takes its one place first, the reverse
  * of [rotate.left.nat.fast], so that each undoes the other.
  *)
-(* rotate.right.nat.fast *)
+(* Word.W16.rotate.right.nat.fast *)
 (* [W16 -> Nat.Fast -> W16] *)
 Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   let place := fun (y : W16) .
@@ -150,14 +151,14 @@ Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
 
-End nat. (* rotate.right.nat *)
+End nat. (* Word.W16.rotate.right.nat *)
 
-End right. (* rotate.right *)
+End right. (* Word.W16.rotate.right *)
 
 (* A rotation by sixteen places gives the word back, so [k] is taken modulo
  * sixteen, [10000] in binary digits, first.
  *)
-(* rotate.left *)
+(* Word.W16.rotate.left *)
 (* [W16 -> Nat0.Fast -> W16] *)
 Definition left := fun (x : W16) (k : Nat0.Fast) .
   match (k %. 10000%nat_fast)%nat0_fast with
@@ -166,7 +167,7 @@ Definition left := fun (x : W16) (k : Nat0.Fast) .
   end.
 
 (* As [rotate.left], [k] taken modulo sixteen first. *)
-(* rotate.right *)
+(* Word.W16.rotate.right *)
 (* [W16 -> Nat0.Fast -> W16] *)
 Definition right := fun (x : W16) (k : Nat0.Fast) .
   match (k %. 10000%nat_fast)%nat0_fast with
@@ -174,18 +175,18 @@ Definition right := fun (x : W16) (k : Nat0.Fast) .
   | Nat0.Fast.Positive n => right.nat.fast x n
   end.
 
-End rotate. (* rotate *)
+End rotate. (* Word.W16.rotate *)
 
-Module shift. (* shift *)
+Module shift. (* Word.W16.shift *)
 
-Module left. (* shift.left *)
+Module left. (* Word.W16.shift.left *)
 
-Module nat. (* shift.left.nat *)
+Module nat. (* Word.W16.shift.left.nat *)
 
 (* [k] places toward the most significant end, a [0] coming in at the
  * other, read off the bits of [k] as [rotate.left.nat.fast].
  *)
-(* shift.left.nat.fast *)
+(* Word.W16.shift.left.nat.fast *)
 (* [W16 -> Nat.Fast -> W16] *)
 Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   let place := fun (y : W16) .
@@ -203,18 +204,18 @@ Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
 
-End nat. (* shift.left.nat *)
+End nat. (* Word.W16.shift.left.nat *)
 
-End left. (* shift.left *)
+End left. (* Word.W16.shift.left *)
 
-Module right. (* shift.right *)
+Module right. (* Word.W16.shift.right *)
 
-Module nat. (* shift.right.nat *)
+Module nat. (* Word.W16.shift.right.nat *)
 
 (* [k] places toward the least significant end, a [0] coming in at the
  * other, read off the bits of [k]; [k :: 1] takes its one place first.
  *)
-(* shift.right.nat.fast *)
+(* Word.W16.shift.right.nat.fast *)
 (* [W16 -> Nat.Fast -> W16] *)
 Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   let place := fun (y : W16) .
@@ -232,14 +233,14 @@ Fixpoint fast (x : W16) (k : Nat.Fast) : W16 :=
   | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
 
-End nat. (* shift.right.nat *)
+End nat. (* Word.W16.shift.right.nat *)
 
-End right. (* shift.right *)
+End right. (* Word.W16.shift.right *)
 
 (* From sixteen places on, [10000] in binary digits, every bit has left, so
  * the result is [Zero] without a step.
  *)
-(* shift.left *)
+(* Word.W16.shift.left *)
 (* [W16 -> Nat0.Fast -> W16] *)
 Definition left := fun (x : W16) (k : Nat0.Fast) .
   match k with
@@ -252,7 +253,7 @@ Definition left := fun (x : W16) (k : Nat0.Fast) .
   end.
 
 (* As [shift.left], [Zero] from sixteen places on. *)
-(* shift.right *)
+(* Word.W16.shift.right *)
 (* [W16 -> Nat0.Fast -> W16] *)
 Definition right := fun (x : W16) (k : Nat0.Fast) .
   match k with
@@ -264,15 +265,15 @@ Definition right := fun (x : W16) (k : Nat0.Fast) .
       end
   end.
 
-End shift. (* shift *)
+End shift. (* Word.W16.shift *)
 
-Module append. (* append *)
+Module append. (* Word.W16.append *)
 
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past four significant digits is refused.
  *)
-(* append.digit *)
+(* Word.W16.append.digit *)
 (* [Option W16 -> Bit -> Bit -> Bit -> Bit -> Option W16] *)
 Definition digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -287,16 +288,16 @@ Definition digit := fun (x : Option W16) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : 
   | _ => None
   end.
 
-End append. (* append *)
+End append. (* Word.W16.append *)
 
-Module convert. (* convert *)
+Module convert. (* Word.W16.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Word.W16.convert.into *)
 
 (* The two bytes as the order [e] lays them out: the least significant first
  * when it is little-endian, the most significant first when it is big.
  *)
-(* convert.into.bytes *)
+(* Word.W16.convert.into.bytes *)
 (* [Endian -> W16 -> List Byte] *)
 Definition bytes := fun (e : Endian) (x : W16) .
   match e with
@@ -305,7 +306,7 @@ Definition bytes := fun (e : Endian) (x : W16) .
   end.
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
-(* convert.into.numeral *)
+(* Word.W16.convert.into.numeral *)
 (* [W16 -> Literal.Unsigned] *)
 Definition numeral := fun (x : W16) .
   match x with
@@ -319,14 +320,14 @@ Definition numeral := fun (x : W16) .
               (Byte.digit.hex x3 x2 x1 x0 Literal.HEX.Unsigned.End))))
   end.
 
-End into. (* convert.into *)
+End into. (* Word.W16.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Word.W16.convert.from *)
 
 (* The half word the bytes of [l] spell in the order [e], or [None] for a
  * list of any length but two.
  *)
-(* convert.from.bytes *)
+(* Word.W16.convert.from.bytes *)
 (* [Endian -> List Byte -> Option W16] *)
 Definition bytes := fun (e : Endian) (l : List Byte) .
   match e, l with
@@ -336,7 +337,7 @@ Definition bytes := fun (e : Endian) (l : List Byte) .
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* convert.from.hex *)
+(* Word.W16.convert.from.hex *)
 (* [Option W16 -> Literal.HEX.Unsigned -> Option W16] *)
 Fixpoint hex (x : Option W16) (h : Literal.HEX.Unsigned) : Option W16 :=
   match h with
@@ -379,7 +380,7 @@ Fixpoint hex (x : Option W16) (h : Literal.HEX.Unsigned) : Option W16 :=
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
  * refused, since a half word is bits and not a number.
  *)
-(* convert.from.numeral *)
+(* Word.W16.convert.from.numeral *)
 (* [Literal.Unsigned -> Option W16] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -387,23 +388,23 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
   end.
 
-End from. (* convert.from *)
+End from. (* Word.W16.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Word.W16.convert *)
 
 (* The same bytes in the same places. *)
-(* equal_to *)
+(* Word.W16.equal_to *)
 (* [W16 -> W16 -> Bool] *)
 Definition equal_to := fun (x : W16) (y : W16) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Local Open Scope jw_w16_scope.
 
-Module rotation. (* rotation *)
+Module rotation. (* Word.W16.rotation *)
 
-Module left. (* rotation.left *)
+Module left. (* Word.W16.rotation.left *)
 
-(* rotation.left.period *)
+(* Word.W16.rotation.left.period *)
 Theorem period : forall (x : W16), rotate.left x 10000%nat0_fast = x.
 Proof.
   intros x.
@@ -412,7 +413,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* rotation.left.inverse *)
+(* Word.W16.rotation.left.inverse *)
 Theorem inverse
   : forall (x : W16) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 Proof.
@@ -469,11 +470,11 @@ Proof.
   - ipso (&undone &n &x).
 Qed.
 
-End left. (* rotation.left *)
+End left. (* Word.W16.rotation.left *)
 
-Module right. (* rotation.right *)
+Module right. (* Word.W16.rotation.right *)
 
-(* rotation.right.period *)
+(* Word.W16.rotation.right.period *)
 Theorem period : forall (x : W16), rotate.right x 10000%nat0_fast = x.
 Proof.
   intros x.
@@ -482,7 +483,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* rotation.right.inverse *)
+(* Word.W16.rotation.right.inverse *)
 Theorem inverse
   : forall (x : W16) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 Proof.
@@ -539,75 +540,75 @@ Proof.
   - ipso (&undone &n &x).
 Qed.
 
-End right. (* rotation.right *)
+End right. (* Word.W16.rotation.right *)
 
-End rotation. (* rotation *)
+End rotation. (* Word.W16.rotation *)
 
 (* [W16] as a [Word.Width]: its operations, each tied to the bytes by
  * computation, and its rotation laws above. [Word.Laws] gives the laws of
  * the operations from these.
  *)
-Module Width <: Word.Width.
+Module Width <: Word.Width. (* Word.W16.Width *)
 
-(* Width.T *)
+(* Word.W16.Width.T *)
 Definition T := T.
-(* Width.bits *)
+(* Word.W16.Width.bits *)
 Definition bits := 10000%nat0_fast.
-(* Width.Zero *)
+(* Word.W16.Width.Zero *)
 Definition Zero := Zero.
-(* Width.flip *)
+(* Word.W16.Width.flip *)
 Definition flip := flip.
-(* Width.and *)
+(* Word.W16.Width.and *)
 Definition and := and.
-(* Width.or *)
+(* Word.W16.Width.or *)
 Definition or := or.
-(* Width.xor *)
+(* Word.W16.Width.xor *)
 Definition xor := xor.
 
-Module rotate. (* Width.rotate *)
+Module rotate. (* Word.W16.Width.rotate *)
 
-(* Width.rotate.left *)
+(* Word.W16.Width.rotate.left *)
 Definition left := rotate.left.
-(* Width.rotate.right *)
+(* Word.W16.Width.rotate.right *)
 Definition right := rotate.right.
 
-End rotate. (* Width.rotate *)
+End rotate. (* Word.W16.Width.rotate *)
 
-Module shift. (* Width.shift *)
+Module shift. (* Word.W16.Width.shift *)
 
-(* Width.shift.left *)
+(* Word.W16.Width.shift.left *)
 Definition left := shift.left.
-(* Width.shift.right *)
+(* Word.W16.Width.shift.right *)
 Definition right := shift.right.
 
-End shift. (* Width.shift *)
+End shift. (* Word.W16.Width.shift *)
 
-Module convert. (* Width.convert *)
+Module convert. (* Word.W16.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* Word.W16.Width.convert.into *)
 
-(* Width.convert.into.bytes *)
+(* Word.W16.Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
-End into. (* Width.convert.into *)
+End into. (* Word.W16.Width.convert.into *)
 
-Module from. (* Width.convert.from *)
+Module from. (* Word.W16.Width.convert.from *)
 
-(* Width.convert.from.bytes *)
+(* Word.W16.Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
 
-End from. (* Width.convert.from *)
+End from. (* Word.W16.Width.convert.from *)
 
-End convert. (* Width.convert *)
+End convert. (* Word.W16.Width.convert *)
 
-(* Width.equal_to *)
+(* Word.W16.Width.equal_to *)
 Definition equal_to := equal_to.
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* Word.W16.Width.conversion *)
 
-Module bytes. (* Width.conversion.bytes *)
+Module bytes. (* Word.W16.Width.conversion.bytes *)
 
-(* Width.conversion.bytes.section *)
+(* Word.W16.Width.conversion.bytes.section *)
 Theorem section
   : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
@@ -616,7 +617,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.zero *)
+(* Word.W16.Width.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
@@ -626,7 +627,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.flipping *)
+(* Word.W16.Width.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
@@ -636,7 +637,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.conjunction *)
+(* Word.W16.Width.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
@@ -648,7 +649,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.disjunction *)
+(* Word.W16.Width.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
@@ -660,7 +661,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.sejunction *)
+(* Word.W16.Width.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
@@ -672,7 +673,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.equality *)
+(* Word.W16.Width.conversion.bytes.equality *)
 Theorem equality
   : forall (x : T) (y : T),
       equal_to x y
@@ -683,33 +684,33 @@ Proof.
   ipso (Identity.reflexivity (equal_to &x &y)).
 Qed.
 
-End bytes. (* Width.conversion.bytes *)
+End bytes. (* Word.W16.Width.conversion.bytes *)
 
-End conversion. (* Width.conversion *)
+End conversion. (* Word.W16.Width.conversion *)
 
-Module rotation. (* Width.rotation *)
+Module rotation. (* Word.W16.Width.rotation *)
 
-Module left. (* Width.rotation.left *)
+Module left. (* Word.W16.Width.rotation.left *)
 
-(* Width.rotation.left.period *)
+(* Word.W16.Width.rotation.left.period *)
 Definition period := Word.W16.rotation.left.period.
-(* Width.rotation.left.inverse *)
+(* Word.W16.Width.rotation.left.inverse *)
 Definition inverse := Word.W16.rotation.left.inverse.
 
-End left. (* Width.rotation.left *)
+End left. (* Word.W16.Width.rotation.left *)
 
-Module right. (* Width.rotation.right *)
+Module right. (* Word.W16.Width.rotation.right *)
 
-(* Width.rotation.right.period *)
+(* Word.W16.Width.rotation.right.period *)
 Definition period := Word.W16.rotation.right.period.
-(* Width.rotation.right.inverse *)
+(* Word.W16.Width.rotation.right.inverse *)
 Definition inverse := Word.W16.rotation.right.inverse.
 
-End right. (* Width.rotation.right *)
+End right. (* Word.W16.Width.rotation.right *)
 
-End rotation. (* Width.rotation *)
+End rotation. (* Word.W16.Width.rotation *)
 
-End Width.
+End Width. (* Word.W16.Width *)
 
 Include Word.Laws Width.
 

@@ -24,19 +24,20 @@ Local Unset Elimination Schemes.
 Module Byte. (* Byte *)
 
 (* Eight bits, the most significant first, as a binary number is written. *)
+(* Byte.T *)
 Inductive T : Type :=
   | introduction : Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> Bit -> T.
 
 Abbreviation Byte := T.
 
-(* Zero *)
+(* Byte.Zero *)
 (* [Byte] *)
 Definition Zero :=
   Byte.introduction
     0 0 0 0 0 0 0 0.
 
 (* Bit by bit, the most significant first. *)
-(* equal_to *)
+(* Byte.equal_to *)
 (* [Byte -> Byte -> Bool] *)
 Definition equal_to := fun (x : Byte) (y : Byte) .
   match x, y with
@@ -46,7 +47,7 @@ Definition equal_to := fun (x : Byte) (y : Byte) .
         && (Bit.equal_to x1 y1 && Bit.equal_to x0 y0)))))))%bool
   end.
 
-(* flip *)
+(* Byte.flip *)
 (* [Byte -> Byte] *)
 Definition flip := fun (x : Byte) .
   match x with
@@ -59,7 +60,7 @@ Definition flip := fun (x : Byte) .
 Notation "~. x" := (flip x) (only parsing)
   : jw_byte_scope.
 
-(* and *)
+(* Byte.and *)
 (* [Byte -> Byte -> Byte] *)
 Definition and := fun (x : Byte) (y : Byte) .
   match x with
@@ -75,7 +76,7 @@ Definition and := fun (x : Byte) (y : Byte) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_byte_scope.
 
-(* or *)
+(* Byte.or *)
 (* [Byte -> Byte -> Byte] *)
 Definition or := fun (x : Byte) (y : Byte) .
   match x with
@@ -91,7 +92,7 @@ Definition or := fun (x : Byte) (y : Byte) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_byte_scope.
 
-(* xor *)
+(* Byte.xor *)
 (* [Byte -> Byte -> Byte] *)
 Definition xor := fun (x : Byte) (y : Byte) .
   match x with
@@ -107,17 +108,17 @@ Definition xor := fun (x : Byte) (y : Byte) .
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_byte_scope.
 
-Module rotate. (* rotate *)
+Module rotate. (* Byte.rotate *)
 
-Module left. (* rotate.left *)
+Module left. (* Byte.rotate.left *)
 
-Module nat. (* rotate.left.nat *)
+Module nat. (* Byte.rotate.left.nat *)
 
 (* [k] places toward the most significant end, each bit leaving there coming
  * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
  * twice, [k :: 1] twice and then one place.
  *)
-(* rotate.left.nat.fast *)
+(* Byte.rotate.left.nat.fast *)
 (* [Byte -> Nat.Fast -> Byte] *)
 Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   let place := fun (y : Byte) .
@@ -131,19 +132,19 @@ Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
 
-End nat. (* rotate.left.nat *)
+End nat. (* Byte.rotate.left.nat *)
 
-End left. (* rotate.left *)
+End left. (* Byte.rotate.left *)
 
-Module right. (* rotate.right *)
+Module right. (* Byte.rotate.right *)
 
-Module nat. (* rotate.right.nat *)
+Module nat. (* Byte.rotate.right.nat *)
 
 (* [k] places toward the least significant end, each bit leaving there
  * coming back at the other; [k :: 1] takes its one place first, the reverse
  * of [rotate.left.nat.fast], so that each undoes the other.
  *)
-(* rotate.right.nat.fast *)
+(* Byte.rotate.right.nat.fast *)
 (* [Byte -> Nat.Fast -> Byte] *)
 Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   let place := fun (y : Byte) .
@@ -157,14 +158,14 @@ Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
 
-End nat. (* rotate.right.nat *)
+End nat. (* Byte.rotate.right.nat *)
 
-End right. (* rotate.right *)
+End right. (* Byte.rotate.right *)
 
 (* A rotation by eight places gives the byte back, so [k] is taken modulo
  * eight, [1000] in binary digits, first.
  *)
-(* rotate.left *)
+(* Byte.rotate.left *)
 (* [Byte -> Nat0.Fast -> Byte] *)
 Definition left := fun (x : Byte) (k : Nat0.Fast) .
   match (k %. 1000%nat_fast)%nat0_fast with
@@ -173,7 +174,7 @@ Definition left := fun (x : Byte) (k : Nat0.Fast) .
   end.
 
 (* As [rotate.left], [k] taken modulo eight first. *)
-(* rotate.right *)
+(* Byte.rotate.right *)
 (* [Byte -> Nat0.Fast -> Byte] *)
 Definition right := fun (x : Byte) (k : Nat0.Fast) .
   match (k %. 1000%nat_fast)%nat0_fast with
@@ -181,18 +182,18 @@ Definition right := fun (x : Byte) (k : Nat0.Fast) .
   | Nat0.Fast.Positive n => right.nat.fast x n
   end.
 
-End rotate. (* rotate *)
+End rotate. (* Byte.rotate *)
 
-Module shift. (* shift *)
+Module shift. (* Byte.shift *)
 
-Module left. (* shift.left *)
+Module left. (* Byte.shift.left *)
 
-Module nat. (* shift.left.nat *)
+Module nat. (* Byte.shift.left.nat *)
 
 (* [k] places toward the most significant end, a [0] coming in at the
  * other, read off the bits of [k] as [rotate.left.nat.fast].
  *)
-(* shift.left.nat.fast *)
+(* Byte.shift.left.nat.fast *)
 (* [Byte -> Nat.Fast -> Byte] *)
 Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   let place := fun (y : Byte) .
@@ -206,18 +207,18 @@ Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
 
-End nat. (* shift.left.nat *)
+End nat. (* Byte.shift.left.nat *)
 
-End left. (* shift.left *)
+End left. (* Byte.shift.left *)
 
-Module right. (* shift.right *)
+Module right. (* Byte.shift.right *)
 
-Module nat. (* shift.right.nat *)
+Module nat. (* Byte.shift.right.nat *)
 
 (* [k] places toward the least significant end, a [0] coming in at the
  * other, read off the bits of [k]; [k :: 1] takes its one place first.
  *)
-(* shift.right.nat.fast *)
+(* Byte.shift.right.nat.fast *)
 (* [Byte -> Nat.Fast -> Byte] *)
 Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   let place := fun (y : Byte) .
@@ -231,14 +232,14 @@ Fixpoint fast (x : Byte) (k : Nat.Fast) : Byte :=
   | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
 
-End nat. (* shift.right.nat *)
+End nat. (* Byte.shift.right.nat *)
 
-End right. (* shift.right *)
+End right. (* Byte.shift.right *)
 
 (* From eight places on, [1000] in binary digits, every bit has left, so the
  * result is [Zero] without a step.
  *)
-(* shift.left *)
+(* Byte.shift.left *)
 (* [Byte -> Nat0.Fast -> Byte] *)
 Definition left := fun (x : Byte) (k : Nat0.Fast) .
   match k with
@@ -251,7 +252,7 @@ Definition left := fun (x : Byte) (k : Nat0.Fast) .
   end.
 
 (* As [shift.left], [Zero] from eight places on. *)
-(* shift.right *)
+(* Byte.shift.right *)
 (* [Byte -> Nat0.Fast -> Byte] *)
 Definition right := fun (x : Byte) (k : Nat0.Fast) .
   match k with
@@ -263,15 +264,15 @@ Definition right := fun (x : Byte) (k : Nat0.Fast) .
       end
   end.
 
-End shift. (* shift *)
+End shift. (* Byte.shift *)
 
-Module append. (* append *)
+Module append. (* Byte.append *)
 
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past two significant digits is refused.
  *)
-(* append.digit *)
+(* Byte.append.digit *)
 (* [Option Byte -> Bit -> Bit -> Bit -> Bit -> Option Byte] *)
 Definition digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -280,14 +281,14 @@ Definition digit := fun (x : Option Byte) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 :
   | _ => None
   end.
 
-End append. (* append *)
+End append. (* Byte.append *)
 
-Module digit. (* digit *)
+Module digit. (* Byte.digit *)
 
 (* The hexadecimal digit of four bits, the most significant first, before
  * the digits [rest].
  *)
-(* digit.hex *)
+(* Byte.digit.hex *)
 (* [Bit -> Bit -> Bit -> Bit -> Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
 Definition hex :=
   fun (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) (rest : Literal.HEX.Unsigned) .
@@ -310,14 +311,14 @@ Definition hex :=
     | 1%bit, 1%bit, 1%bit, 1%bit => Literal.HEX.Unsigned.Fifteen  rest
     end.
 
-End digit. (* digit *)
+End digit. (* Byte.digit *)
 
-Module convert. (* convert *)
+Module convert. (* Byte.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Byte.convert.into *)
 
 (* [x] as a literal of two hexadecimal digits. *)
-(* convert.into.numeral *)
+(* Byte.convert.into.numeral *)
 (* [Byte -> Literal.Unsigned] *)
 Definition numeral := fun (x : Byte) .
   match x with
@@ -327,10 +328,10 @@ Definition numeral := fun (x : Byte) .
           (digit.hex x3 x2 x1 x0 Literal.HEX.Unsigned.End))
   end.
 
-Module literal. (* convert.into.literal *)
+Module literal. (* Byte.convert.into.literal *)
 
 (* The literal byte of [x], written in hexadecimal beside its bits. *)
-(* convert.into.literal.byte *)
+(* Byte.convert.into.literal.byte *)
 (* [Byte -> Literal.Byte] *)
 Definition byte := fun (x : Byte) .
   match x with
@@ -592,14 +593,14 @@ Definition byte := fun (x : Byte) .
   | Byte.introduction 1 1 1 1 1 1 1 1 => 0xff%literal_byte
   end.
 
-End literal. (* convert.into.literal *)
+End literal. (* Byte.convert.into.literal *)
 
-End into. (* convert.into *)
+End into. (* Byte.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Byte.convert.from *)
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* convert.from.hex *)
+(* Byte.convert.from.hex *)
 (* [Option Byte -> Literal.HEX.Unsigned -> Option Byte] *)
 Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
   match h with
@@ -642,7 +643,7 @@ Fixpoint hex (x : Option Byte) (h : Literal.HEX.Unsigned) : Option Byte :=
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
  * refused, since a byte is bits and not a number.
  *)
-(* convert.from.numeral *)
+(* Byte.convert.from.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -650,10 +651,10 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
   end.
 
-Module literal. (* convert.from.literal *)
+Module literal. (* Byte.convert.from.literal *)
 
 (* The byte of the literal byte [s]. *)
-(* convert.from.literal.byte *)
+(* Byte.convert.from.literal.byte *)
 (* [Literal.Byte -> Byte] *)
 Definition byte := fun (s : Literal.Byte) .
   match s with
@@ -915,18 +916,18 @@ Definition byte := fun (s : Literal.Byte) .
   | 0xff%literal_byte => Byte.introduction 1 1 1 1 1 1 1 1
   end.
 
-End literal. (* convert.from.literal *)
+End literal. (* Byte.convert.from.literal *)
 
-End from. (* convert.from *)
+End from. (* Byte.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Byte.convert *)
 
 Local Open Scope jw_byte_scope.
 
 (* Eight equal fields make equal bytes; each law below is its [Bit]
  * counterpart taken field by field through this.
  *)
-(* congruence *)
+(* Byte.congruence *)
 Lemma congruence
   : forall {a7 : Bit} {a6 : Bit} {a5 : Bit} {a4 : Bit}
       {a3 : Bit} {a2 : Bit} {a1 : Bit} {a0 : Bit}
@@ -943,9 +944,9 @@ Proof.
   quod idem est.
 Qed.
 
-Module flipping. (* flipping *)
+Module flipping. (* Byte.flipping *)
 
-(* flipping.involution *)
+(* Byte.flipping.involution *)
 Theorem involution : forall (x : Byte), ~. ~. x = x.
 Proof.
   intros x.
@@ -959,11 +960,11 @@ Proof.
       (Bit.flipping.involution &x1) (Bit.flipping.involution &x0)).
 Qed.
 
-End flipping. (* flipping *)
+End flipping. (* Byte.flipping *)
 
-Module conjunction. (* conjunction *)
+Module conjunction. (* Byte.conjunction *)
 
-(* conjunction.associativity *)
+(* Byte.conjunction.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x &. y) &. z = x &. (y &. z).
@@ -985,7 +986,7 @@ Proof.
       (Bit.conjunction.associativity &x0 &y0 &z0)).
 Qed.
 
-(* conjunction.commutativity *)
+(* Byte.conjunction.commutativity *)
 Theorem commutativity
   : forall (x : Byte) (y : Byte), x &. y = y &. x.
 Proof.
@@ -1005,7 +1006,7 @@ Proof.
       (Bit.conjunction.commutativity &x0 &y0)).
 Qed.
 
-(* conjunction.identity *)
+(* Byte.conjunction.identity *)
 Theorem identity
   : forall (x : Byte), (~. Zero &. x = x) /\ (x &. ~. Zero = x).
 Proof.
@@ -1020,7 +1021,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* conjunction.idempotence *)
+(* Byte.conjunction.idempotence *)
 Theorem idempotence : forall (x : Byte), x &. x = x.
 Proof.
   intros x.
@@ -1038,13 +1039,13 @@ Proof.
       (Bit.conjunction.idempotence &x0)).
 Qed.
 
-Module left. (* conjunction.left *)
+Module left. (* Byte.conjunction.left *)
 
-Module distributivity. (* conjunction.left.distributivity *)
+Module distributivity. (* Byte.conjunction.left.distributivity *)
 
-Module over. (* conjunction.left.distributivity.over *)
+Module over. (* Byte.conjunction.left.distributivity.over *)
 
-(* conjunction.left.distributivity.over.sejunction *)
+(* Byte.conjunction.left.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : Byte) (y : Byte) (z : Byte),
       x &. (y ^. z) = (x &. y) ^. (x &. z).
@@ -1066,19 +1067,19 @@ Proof.
       (Bit.conjunction.left.distributivity.over.sejunction &x0 &y0 &z0)).
 Qed.
 
-End over. (* conjunction.left.distributivity.over *)
+End over. (* Byte.conjunction.left.distributivity.over *)
 
-End distributivity. (* conjunction.left.distributivity *)
+End distributivity. (* Byte.conjunction.left.distributivity *)
 
-End left. (* conjunction.left *)
+End left. (* Byte.conjunction.left *)
 
-Module right. (* conjunction.right *)
+Module right. (* Byte.conjunction.right *)
 
-Module distributivity. (* conjunction.right.distributivity *)
+Module distributivity. (* Byte.conjunction.right.distributivity *)
 
-Module over. (* conjunction.right.distributivity.over *)
+Module over. (* Byte.conjunction.right.distributivity.over *)
 
-(* conjunction.right.distributivity.over.sejunction *)
+(* Byte.conjunction.right.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : Byte) (y : Byte) (z : Byte),
       (y ^. z) &. x = (y &. x) ^. (z &. x).
@@ -1100,17 +1101,17 @@ Proof.
       (Bit.conjunction.right.distributivity.over.sejunction &x0 &y0 &z0)).
 Qed.
 
-End over. (* conjunction.right.distributivity.over *)
+End over. (* Byte.conjunction.right.distributivity.over *)
 
-End distributivity. (* conjunction.right.distributivity *)
+End distributivity. (* Byte.conjunction.right.distributivity *)
 
-End right. (* conjunction.right *)
+End right. (* Byte.conjunction.right *)
 
-Module distributivity. (* conjunction.distributivity *)
+Module distributivity. (* Byte.conjunction.distributivity *)
 
-Module over. (* conjunction.distributivity.over *)
+Module over. (* Byte.conjunction.distributivity.over *)
 
-(* conjunction.distributivity.over.sejunction *)
+(* Byte.conjunction.distributivity.over.sejunction *)
 Theorem sejunction
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x &. (y ^. z) = (x &. y) ^. (x &. z))
@@ -1122,15 +1123,15 @@ Proof.
   - ipso (conjunction.right.distributivity.over.sejunction &x &y &z).
 Qed.
 
-End over. (* conjunction.distributivity.over *)
+End over. (* Byte.conjunction.distributivity.over *)
 
-End distributivity. (* conjunction.distributivity *)
+End distributivity. (* Byte.conjunction.distributivity *)
 
-End conjunction. (* conjunction *)
+End conjunction. (* Byte.conjunction *)
 
-Module disjunction. (* disjunction *)
+Module disjunction. (* Byte.disjunction *)
 
-(* disjunction.associativity *)
+(* Byte.disjunction.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x |. y) |. z = x |. (y |. z).
@@ -1152,7 +1153,7 @@ Proof.
       (Bit.disjunction.associativity &x0 &y0 &z0)).
 Qed.
 
-(* disjunction.commutativity *)
+(* Byte.disjunction.commutativity *)
 Theorem commutativity
   : forall (x : Byte) (y : Byte), x |. y = y |. x.
 Proof.
@@ -1172,7 +1173,7 @@ Proof.
       (Bit.disjunction.commutativity &x0 &y0)).
 Qed.
 
-(* disjunction.identity *)
+(* Byte.disjunction.identity *)
 Theorem identity
   : forall (x : Byte), (Zero |. x = x) /\ (x |. Zero = x).
 Proof.
@@ -1187,7 +1188,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* disjunction.idempotence *)
+(* Byte.disjunction.idempotence *)
 Theorem idempotence : forall (x : Byte), x |. x = x.
 Proof.
   intros x.
@@ -1205,11 +1206,11 @@ Proof.
       (Bit.disjunction.idempotence &x0)).
 Qed.
 
-End disjunction. (* disjunction *)
+End disjunction. (* Byte.disjunction *)
 
-Module sejunction. (* sejunction *)
+Module sejunction. (* Byte.sejunction *)
 
-(* sejunction.associativity *)
+(* Byte.sejunction.associativity *)
 Theorem associativity
   : forall (x : Byte) (y : Byte) (z : Byte),
       (x ^. y) ^. z = x ^. (y ^. z).
@@ -1231,7 +1232,7 @@ Proof.
       (Bit.sejunction.associativity &x0 &y0 &z0)).
 Qed.
 
-(* sejunction.commutativity *)
+(* Byte.sejunction.commutativity *)
 Theorem commutativity
   : forall (x : Byte) (y : Byte), x ^. y = y ^. x.
 Proof.
@@ -1251,7 +1252,7 @@ Proof.
       (Bit.sejunction.commutativity &x0 &y0)).
 Qed.
 
-(* sejunction.identity *)
+(* Byte.sejunction.identity *)
 Theorem identity
   : forall (x : Byte), (Zero ^. x = x) /\ (x ^. Zero = x).
 Proof.
@@ -1266,7 +1267,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* sejunction.irreflexivity *)
+(* Byte.sejunction.irreflexivity *)
 Theorem irreflexivity : forall (x : Byte), x ^. x = Zero.
 Proof.
   intros x.
@@ -1281,7 +1282,7 @@ Proof.
       (Bit.sejunction.irreflexivity &x1) (Bit.sejunction.irreflexivity &x0)).
 Qed.
 
-(* sejunction.inverse *)
+(* Byte.sejunction.inverse *)
 Theorem inverse
   : forall (x : Byte), (x ^. x = Zero) /\ (x ^. x = Zero).
 Proof.
@@ -1289,13 +1290,13 @@ Proof.
   divide et impera; ipso (sejunction.irreflexivity &x).
 Qed.
 
-End sejunction. (* sejunction *)
+End sejunction. (* Byte.sejunction *)
 
-Module rotation. (* rotation *)
+Module rotation. (* Byte.rotation *)
 
-Module left. (* rotation.left *)
+Module left. (* Byte.rotation.left *)
 
-(* rotation.left.period *)
+(* Byte.rotation.left.period *)
 Theorem period : forall (x : Byte), rotate.left x 1000%nat0_fast = x.
 Proof.
   intros x.
@@ -1304,7 +1305,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* rotation.left.inverse *)
+(* Byte.rotation.left.inverse *)
 Theorem inverse
   : forall (x : Byte) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 Proof.
@@ -1359,11 +1360,11 @@ Proof.
   - ipso (&undone &n &x).
 Qed.
 
-End left. (* rotation.left *)
+End left. (* Byte.rotation.left *)
 
-Module right. (* rotation.right *)
+Module right. (* Byte.rotation.right *)
 
-(* rotation.right.period *)
+(* Byte.rotation.right.period *)
 Theorem period : forall (x : Byte), rotate.right x 1000%nat0_fast = x.
 Proof.
   intros x.
@@ -1372,7 +1373,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* rotation.right.inverse *)
+(* Byte.rotation.right.inverse *)
 Theorem inverse
   : forall (x : Byte) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 Proof.
@@ -1427,21 +1428,21 @@ Proof.
   - ipso (&undone &n &x).
 Qed.
 
-End right. (* rotation.right *)
+End right. (* Byte.rotation.right *)
 
-End rotation. (* rotation *)
+End rotation. (* Byte.rotation *)
 
-Module conversion. (* conversion *)
+Module conversion. (* Byte.conversion *)
 
-Module literal. (* conversion.literal *)
+Module literal. (* Byte.conversion.literal *)
 
-Module byte. (* conversion.literal.byte *)
+Module byte. (* Byte.conversion.literal.byte *)
 
 (* Each law is named by what [convert.into.literal.byte] is: [retraction] when
  * it undoes [convert.from.literal.byte], [section] when
  * [convert.from.literal.byte] undoes it.
  *)
-(* conversion.literal.byte.section *)
+(* Byte.conversion.literal.byte.section *)
 Theorem section
   : forall (x : Byte), convert.from.literal.byte (convert.into.literal.byte x) = x.
 Proof.
@@ -1458,7 +1459,7 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-(* conversion.literal.byte.retraction *)
+(* Byte.conversion.literal.byte.retraction *)
 Theorem retraction
   : forall (s : Literal.Byte), convert.into.literal.byte (convert.from.literal.byte s) = s.
 Proof.
@@ -1484,10 +1485,10 @@ Proof.
     ipso (Identity.reflexivity _).
 Qed.
 
-Module mapping. (* conversion.literal.byte.mapping *)
+Module mapping. (* Byte.conversion.literal.byte.mapping *)
 
 (* [conversion.literal.byte.section] for every byte of a list. *)
-(* conversion.literal.byte.mapping.section *)
+(* Byte.conversion.literal.byte.mapping.section *)
 Theorem section
   : forall (l : List Byte),
       List.map convert.from.literal.byte (List.map convert.into.literal.byte l) = l.
@@ -1501,17 +1502,17 @@ Proof.
     quod idem est.
 Qed.
 
-End mapping. (* conversion.literal.byte.mapping *)
+End mapping. (* Byte.conversion.literal.byte.mapping *)
 
-End byte. (* conversion.literal.byte *)
+End byte. (* Byte.conversion.literal.byte *)
 
-End literal. (* conversion.literal *)
+End literal. (* Byte.conversion.literal *)
 
-End conversion. (* conversion *)
+End conversion. (* Byte.conversion *)
 
-Module equality. (* equality *)
+Module equality. (* Byte.equality *)
 
-(* equality.reflection *)
+(* Byte.equality.reflection *)
 Theorem reflection
   : forall (x : Byte) (y : Byte), equal_to x y = true <-> x = y.
 Proof.
@@ -1564,7 +1565,7 @@ Proof.
     quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Byte.equality *)
 
 Instance Byte_comparable
   : Comparable T :=
