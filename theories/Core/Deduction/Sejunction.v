@@ -20,6 +20,7 @@ Module Sejunction. (* Sejunction *)
  * step reaches [Qed.]: either ctor demands [~ Verum], and no term has that
  * type. Being writable does not make a statement provable.
  *)
+(* Sejunction.T *)
 Inductive T (A : Prop) (B : Prop) : Prop :=
   | introduction_left  : A -> ~ B -> T A B
   | introduction_right : ~ A -> B -> T A B.
@@ -48,6 +49,7 @@ Notation "'sejoin' a , b"
                       (Message.of_string " as in sejoin a, nb or sejoin na, b"))))))))
   (only parsing).
 
+(* Sejunction.commutativity *)
 Theorem commutativity
   : forall {A : Prop} {B : Prop}, A _\/_ B -> B _\/_ A.
 Proof.
@@ -63,14 +65,14 @@ Proof.
   - ipso (sejoin b, na).
 Qed.
 
-Module decomposition. (* decomposition *)
+Module decomposition. (* Sejunction.decomposition *)
 
-Module into. (* decomposition.into *)
+Module into. (* Sejunction.decomposition.into *)
 
 (* A sejunction is one of the two abjunctions: the left side without the
  * right, or the right side without the left.
  *)
-(* decomposition.into.abjunction *)
+(* Sejunction.decomposition.into.abjunction *)
 Theorem abjunction
   : forall (A : Prop) (B : Prop), A _\/_ B <-> (A -/> B) \/ (B -/> A).
 Proof.
@@ -88,13 +90,14 @@ Proof.
       ipso (sejoin na, b).
 Qed.
 
-End into. (* decomposition.into *)
+End into. (* Sejunction.decomposition.into *)
 
-End decomposition. (* decomposition *)
+End decomposition. (* Sejunction.decomposition *)
 
 (* The textbook definition of exclusive disjunction, as a theorem: one of
  * the two holds, and not both.
  *)
+(* Sejunction.specification *)
 Theorem specification
   : forall (A : Prop) (B : Prop), A _\/_ B <-> (A \/ B) /\ ~ (A /\ B).
 Proof.
@@ -122,6 +125,7 @@ Proof.
       ipso (sejoin na, b).
 Qed.
 
+(* Sejunction.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 _\/_ B1 <-> A2 _\/_ B2).
@@ -144,12 +148,12 @@ Proof.
       ipso (sejoin na1, (b21 b2)).
 Qed.
 
-Module weakening. (* weakening *)
+Module weakening. (* Sejunction.weakening *)
 
-Module to. (* weakening.to *)
+Module to. (* Sejunction.weakening.to *)
 
 (* A sejunction is a disjunction that has forgotten which side fails. *)
-(* weakening.to.disjunction *)
+(* Sejunction.weakening.to.disjunction *)
 Theorem disjunction
   : forall {A : Prop} {B : Prop}, A _\/_ B -> A \/ B.
 Proof.
@@ -160,18 +164,18 @@ Proof.
   - ipso (disjoin _, b).
 Qed.
 
-End to. (* weakening.to *)
+End to. (* Sejunction.weakening.to *)
 
-End weakening. (* weakening *)
+End weakening. (* Sejunction.weakening *)
 
 (* Two propositions are incompatible when they cannot both hold. A
  * sejunction is incompatible with the conjunction of its sides and with
  * their biconditional.
  *)
 
-Module exclusion. (* exclusion *)
+Module exclusion. (* Sejunction.exclusion *)
 
-(* exclusion.conjunction *)
+(* Sejunction.exclusion.conjunction *)
 Theorem conjunction
   : forall {A : Prop} {B : Prop}, A _\/_ B -> ~ (A /\ B).
 Proof.
@@ -185,7 +189,7 @@ Proof.
   - ipso (na a).
 Qed.
 
-(* exclusion.biconditional *)
+(* Sejunction.exclusion.biconditional *)
 Theorem biconditional
   : forall {A : Prop} {B : Prop}, A _\/_ B -> ~ (A <-> B).
 Proof.
@@ -205,7 +209,7 @@ Proof.
     ipso facto.
 Qed.
 
-End exclusion. (* exclusion *)
+End exclusion. (* Sejunction.exclusion *)
 
 End Sejunction. (* Sejunction *)
 

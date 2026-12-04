@@ -16,6 +16,7 @@ Notation "A -> B" := (forall (_ : A), B)
  *)
 Module Conditional. (* Conditional *)
 
+(* Conditional.reflexivity *)
 Theorem reflexivity : forall {A : Prop}, A -> A.
 Proof.
   intro A.
@@ -23,6 +24,7 @@ Proof.
   ipso a.
 Qed.
 
+(* Conditional.transitivity *)
 Theorem transitivity
   : forall {A : Prop} {B : Prop} {C : Prop}, (A -> B) -> (B -> C) -> (A -> C).
 Proof.
@@ -39,6 +41,7 @@ Qed.
  * about [->]: weakening, contraction and exchange.
  *)
 
+(* Conditional.weakening *)
 Theorem weakening : forall {A : Prop} {B : Prop}, A -> B -> A.
 Proof.
   intros A B.
@@ -47,6 +50,7 @@ Proof.
   ipso a.
 Qed.
 
+(* Conditional.contraction *)
 Theorem contraction
   : forall {A : Prop} {B : Prop}, (A -> A -> B) -> A -> B.
 Proof.
@@ -57,6 +61,7 @@ Proof.
 Qed.
 
 (* Its own converse: applying it twice restores the order. *)
+(* Conditional.exchange *)
 Theorem exchange
   : forall {A : Prop} {B : Prop} {C : Prop}, (A -> B -> C) -> B -> A -> C.
 Proof.

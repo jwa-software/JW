@@ -10,6 +10,7 @@ Local Unset Elimination Schemes.
 
 Module Biconditional. (* Biconditional *)
 
+(* Biconditional.T *)
 Inductive T (P : Prop) (Q : Prop) : Prop :=
   | introduction : (P -> Q) -> (Q -> P) -> T P Q.
 
@@ -20,12 +21,14 @@ Abbreviation Biconditional := T.
 Notation "P <-> Q" := (Biconditional P Q)
   : jw_type_scope.
 
+(* Biconditional.reflexivity *)
 Theorem reflexivity : forall (P : Prop), P <-> P.
 Proof.
   intro P.
   divide et impera; intro p; ipso p.
 Qed.
 
+(* Biconditional.symmetry *)
 Theorem symmetry
   : forall {P : Prop} {Q : Prop}, (P <-> Q) -> (Q <-> P).
 Proof.
@@ -37,6 +40,7 @@ Proof.
   - ipso pq.
 Qed.
 
+(* Biconditional.transitivity *)
 Theorem transitivity
   : forall {P : Prop} {Q : Prop} {R : Prop},
       (P <-> Q) -> (Q <-> R) -> (P <-> R).
@@ -57,9 +61,9 @@ Proof.
     ipso facto.
 Qed.
 
-Module forward. (* forward *)
+Module forward. (* Biconditional.forward *)
 
-(* forward.elimination *)
+(* Biconditional.forward.elimination *)
 Theorem elimination
   : forall {P : Prop} {Q : Prop}, (P <-> Q) -> P -> Q.
 Proof.
@@ -69,11 +73,11 @@ Proof.
   ipso pq.
 Qed.
 
-End forward. (* forward *)
+End forward. (* Biconditional.forward *)
 
-Module backward. (* backward *)
+Module backward. (* Biconditional.backward *)
 
-(* backward.elimination *)
+(* Biconditional.backward.elimination *)
 Theorem elimination
   : forall {P : Prop} {Q : Prop}, (P <-> Q) -> Q -> P.
 Proof.
@@ -83,8 +87,9 @@ Proof.
   ipso qp.
 Qed.
 
-End backward. (* backward *)
+End backward. (* Biconditional.backward *)
 
+(* Biconditional.congruence *)
 Theorem congruence
   : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
       (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 <-> Q1) <-> (P2 <-> Q2)).
@@ -142,6 +147,7 @@ Export (notations) Biconditional.
  *)
 Module Conditional. (* Conditional *)
 
+(* Conditional.congruence *)
 Theorem congruence
   : forall {P1 : Prop} {P2 : Prop} {Q1 : Prop} {Q2 : Prop},
       (P1 <-> P2) -> (Q1 <-> Q2) -> ((P1 -> Q1) <-> (P2 -> Q2)).

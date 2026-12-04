@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Reflexive. (* Reflexive *)
 
+(* Reflexive.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { reflexivity
     : forall (x : A), R x x }.

@@ -11,6 +11,7 @@ Local Unset Elimination Schemes.
 
 Module Conjunction. (* Conjunction *)
 
+(* Conjunction.T *)
 Inductive T (A : Prop) (B : Prop) : Prop :=
   | introduction : A -> B -> T A B.
 
@@ -24,6 +25,7 @@ Notation "A /\ B" := (Conjunction A B)
 (* [conjoin a, b] : [A /\ B], from [a : A] and [b : B]. *)
 Notation "'conjoin' a , b" := (Conjunction.introduction a b) (only parsing).
 
+(* Conjunction.commutativity *)
 Theorem commutativity
   : forall {A : Prop} {B : Prop}, A /\ B -> B /\ A.
 Proof.
@@ -38,6 +40,7 @@ Proof.
   - ipso a.
 Qed.
 
+(* Conjunction.associativity *)
 Theorem associativity
   : forall (A : Prop) (B : Prop) (C : Prop), (A /\ B) /\ C <-> A /\ (B /\ C).
 Proof.
@@ -64,6 +67,7 @@ Qed.
 (* Currying: a proof from a pair is a proof from the first that returns a
  * proof from the second.
  *)
+(* Conjunction.currying *)
 Theorem currying
   : forall (A : Prop) (B : Prop) (C : Prop), (A /\ B -> C) <-> (A -> B -> C).
 Proof.
@@ -82,6 +86,7 @@ Qed.
 (* The universal property of [/\] as a product: a proof of [B /\ C] from [A]
  * is a pair of proofs from [A], one of [B] and one of [C].
  *)
+(* Conjunction.universality *)
 Theorem universality
   : forall (A : Prop) (B : Prop) (C : Prop),
       (A -> B /\ C) <-> (A -> B) /\ (A -> C).
@@ -100,6 +105,7 @@ Proof.
     + ipso (ac a).
 Qed.
 
+(* Conjunction.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 /\ B1 <-> A2 /\ B2).

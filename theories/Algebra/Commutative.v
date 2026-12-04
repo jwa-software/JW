@@ -7,6 +7,7 @@ From JW Require Import Core.All.
 
 Module Commutative. (* Commutative *)
 
+(* Commutative.T *)
 Class T {A : Type} (op : A -> A -> A) : Prop :=
   { commutativity
     : forall (x : A) (y : A), op x y = op y x }.
@@ -16,9 +17,9 @@ Abbreviation Commutative := T.
 (* Inside [left] and [right] the field is written [Commutative.commutativity],
  * so that it never reads as the law being proved.
  *)
-Module left. (* left *)
+Module left. (* Commutative.left *)
 
-(* left.commutativity *)
+(* Commutative.left.commutativity *)
 Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (z : A),
@@ -33,11 +34,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* left *)
+End left. (* Commutative.left *)
 
-Module right. (* right *)
+Module right. (* Commutative.right *)
 
-(* right.commutativity *)
+(* Commutative.right.commutativity *)
 Theorem commutativity
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (x : A) (y : A) (z : A),
@@ -52,10 +53,10 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* right *)
+End right. (* Commutative.right *)
 
 (* Four operands in two pairs trade their inner members: the medial law. *)
-(* interchange *)
+(* Commutative.interchange *)
 Theorem interchange
   : forall {A : Type} {op : A -> A -> A} {S : Semi.Group op} {C : Commutative op}
       (w : A) (x : A) (y : A) (z : A),

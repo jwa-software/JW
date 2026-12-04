@@ -11,6 +11,7 @@ Local Unset Elimination Schemes.
 Module Accessible. (* Accessible *)
 
 (* [x] is accessible when every [y] with [R y x] is accessible. *)
+(* Accessible.T *)
 Inductive T {A : Type} (R : A -> A -> Prop) (x : A) : Prop :=
   | introduction
     : (forall (y : A), R y x -> T R y) -> T R x.
@@ -20,7 +21,7 @@ Arguments Accessible.introduction {A} {R} {x} descend.
 Abbreviation Accessible := T.
 
 (* If [x] is accessible and [R y x], then [y] is accessible. *)
-(* descend *)
+(* Accessible.descend *)
 (* [forall {A : Type} {R : A -> A -> Prop} {x : A} {y : A},
  *    Accessible R x -> R y x -> Accessible R y]
  *)
@@ -32,7 +33,7 @@ Definition descend :=
     end.
 
 (* The function that [step] defines on the accessible points. *)
-(* recursion *)
+(* Accessible.recursion *)
 (* [forall {A : Type} {R : A -> A -> Prop} {P : A -> Type},
  * Induction.Step R P -> (forall (x : A), Accessible R x -> P x)]
  *)
@@ -45,10 +46,10 @@ Fixpoint recursion
   : P x :=
   step x (fun (y : A) (r : R y x) . recursion step y (descend a r)).
 
-Module recursion. (* recursion *)
+Module recursion. (* Accessible.recursion *)
 
 (* [recursion] unfolds by one [step]. *)
-(* recursion.unfolding *)
+(* Accessible.recursion.unfolding *)
 Theorem unfolding
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type}
       (step : Induction.Step R P)
@@ -66,7 +67,7 @@ Qed.
 (* With an extensional [step], the answer does not depend on the proof of
  * accessibility.
  *)
-(* recursion.independence *)
+(* Accessible.recursion.independence *)
 Theorem independence
   : forall {A : Type} {R : A -> A -> Prop} {P : A -> Type} {step : Induction.Step R P},
       Induction.Step.Extensional step ->
@@ -115,7 +116,7 @@ Proof.
   ipso (recursor &descent &x &a &a &b).
 Qed.
 
-End recursion. (* recursion *)
+End recursion. (* Accessible.recursion *)
 
 End Accessible. (* Accessible *)
 

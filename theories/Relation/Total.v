@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Total. (* Total *)
 
+(* Total.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { totality
     : forall (x : A) (y : A), R x y \/ R y x }.

@@ -10,6 +10,7 @@ Module Magma. (* Magma *)
  * class states no law: [op] is closed on [A] by its type, so every
  * operation is a magma.
  *)
+(* Magma.T *)
 Class T {A : Type} (op : A -> A -> A) : Prop := introduction {}.
 
 Abbreviation Magma := T.

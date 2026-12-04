@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Irreflexive. (* Irreflexive *)
 
+(* Irreflexive.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { irreflexivity
     : forall (x : A), ~ R x x }.

@@ -10,6 +10,7 @@ From JW Require Import Core.All.
 
 Module Group. (* Group *)
 
+(* Group.T *)
 Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :=
   { monoid
     :: Monoid op identity
@@ -18,14 +19,14 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :
 
 Abbreviation Group := T.
 
-Module inversion. (* inversion *)
+Module inversion. (* Group.inversion *)
 
 (* An operand and its inverse, side by side, leave the other operand alone;
  * [outer] and [inner] say where the inverse stands.
  *)
-Module left. (* inversion.left *)
+Module left. (* Group.inversion.left *)
 
-(* inversion.left.outer *)
+(* Group.inversion.left.outer *)
 Theorem outer
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -38,7 +39,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* inversion.left.inner *)
+(* Group.inversion.left.inner *)
 Theorem inner
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -51,11 +52,11 @@ Proof.
   quod idem est.
 Qed.
 
-End left. (* inversion.left *)
+End left. (* Group.inversion.left *)
 
-Module right. (* inversion.right *)
+Module right. (* Group.inversion.right *)
 
-(* inversion.right.outer *)
+(* Group.inversion.right.outer *)
 Theorem outer
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -68,7 +69,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* inversion.right.inner *)
+(* Group.inversion.right.inner *)
 Theorem inner
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -81,12 +82,12 @@ Proof.
   quod idem est.
 Qed.
 
-End right. (* inversion.right *)
+End right. (* Group.inversion.right *)
 
-Module uniqueness. (* inversion.uniqueness *)
+Module uniqueness. (* Group.inversion.uniqueness *)
 
 (* [x] is [op (op x y) (inv y)], which is [op e (inv y)]. *)
-(* inversion.uniqueness.left *)
+(* Group.inversion.uniqueness.left *)
 Theorem left
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       {x : A} {y : A},
@@ -99,7 +100,7 @@ Proof.
 Qed.
 
 (* [y] is [op (inv x) (op x y)], which is [op (inv x) e]. *)
-(* inversion.uniqueness.right *)
+(* Group.inversion.uniqueness.right *)
 Theorem right
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       {x : A} {y : A},
@@ -111,10 +112,10 @@ Proof.
   ipso &i.
 Qed.
 
-End uniqueness. (* inversion.uniqueness *)
+End uniqueness. (* Group.inversion.uniqueness *)
 
 (* A one-sided inverse is an inverse from both sides. *)
-(* inversion.symmetry *)
+(* Group.inversion.symmetry *)
 Theorem symmetry
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -132,7 +133,7 @@ Proof.
     ipso &r.
 Qed.
 
-(* inversion.involution *)
+(* Group.inversion.involution *)
 Theorem involution
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A),
@@ -143,7 +144,7 @@ Proof.
   ipso (inversion.uniqueness.right &l).
 Qed.
 
-(* inversion.identity *)
+(* Group.inversion.identity *)
 Theorem identity
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv},
       inv e = e.
@@ -153,7 +154,7 @@ Proof.
   ipso (inversion.uniqueness.right &l).
 Qed.
 
-(* inversion.injectivity *)
+(* Group.inversion.injectivity *)
 Theorem injectivity
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       {x : A} {y : A},
@@ -164,7 +165,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* inversion.triviality *)
+(* Group.inversion.triviality *)
 Theorem triviality
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A),
@@ -183,7 +184,7 @@ Qed.
 (* [op (op x y) (op (inv y) (inv x))] is [e], so the second factor is the
  * inverse of the first.
  *)
-(* inversion.reversal *)
+(* Group.inversion.reversal *)
 Theorem reversal
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A),
@@ -201,10 +202,10 @@ Proof.
   ipso (inversion.uniqueness.right &product).
 Qed.
 
-End inversion. (* inversion *)
+End inversion. (* Group.inversion *)
 
 (* The field of [Cancellative], so that every group is an instance of it. *)
-(* cancellativity *)
+(* Group.cancellativity *)
 Theorem cancellativity
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (x : A) (y : A) (z : A),
@@ -228,9 +229,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module solution. (* solution *)
+Module solution. (* Group.solution *)
 
-(* solution.left *)
+(* Group.solution.left *)
 Theorem left
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (a : A) (x : A) (b : A),
@@ -246,7 +247,7 @@ Proof.
     ipso (inversion.left.inner &a &b).
 Qed.
 
-(* solution.right *)
+(* Group.solution.right *)
 Theorem right
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Group op e inv}
       (a : A) (x : A) (b : A),
@@ -262,10 +263,11 @@ Proof.
     ipso (inversion.right.inner &a &b).
 Qed.
 
-End solution. (* solution *)
+End solution. (* Group.solution *)
 
 Module Abelian. (* Group.Abelian *)
 
+(* Group.Abelian.T *)
 Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :=
   { group
     :: Group op identity inverse
@@ -274,9 +276,9 @@ Class T {A : Type} (op : A -> A -> A) (identity : A) (inverse : A -> A) : Prop :
 
 Abbreviation Abelian := T.
 
-Module inversion. (* Abelian.inversion *)
+Module inversion. (* Group.Abelian.inversion *)
 
-(* Abelian.inversion.homomorphism *)
+(* Group.Abelian.inversion.homomorphism *)
 Theorem homomorphism
   : forall {A : Type} {op : A -> A -> A} {e : A} {inv : A -> A} {G : Abelian op e inv}
       (x : A) (y : A),
@@ -290,7 +292,7 @@ Proof.
   quod idem est.
 Qed.
 
-End inversion. (* Abelian.inversion *)
+End inversion. (* Group.Abelian.inversion *)
 
 End Abelian. (* Group.Abelian *)
 

@@ -12,6 +12,7 @@ Local Unset Elimination Schemes.
 
 Module Disjunction. (* Disjunction *)
 
+(* Disjunction.T *)
 Inductive T (A : Prop) (B : Prop) : Prop :=
   | introduction_left  : A -> T A B
   | introduction_right : B -> T A B.
@@ -34,6 +35,7 @@ Notation "A \/ B" := (Disjunction A B)
 Notation "'disjoin' a , '_'" := (Disjunction.introduction_left  a) (only parsing).
 Notation "'disjoin' '_' , b" := (Disjunction.introduction_right b) (only parsing).
 
+(* Disjunction.commutativity *)
 Theorem commutativity
   : forall {A : Prop} {B : Prop}, A \/ B -> B \/ A.
 Proof.
@@ -48,6 +50,7 @@ Proof.
   - ipso (disjoin b, _).
 Qed.
 
+(* Disjunction.associativity *)
 Theorem associativity
   : forall (A : Prop) (B : Prop) (C : Prop), (A \/ B) \/ C <-> A \/ (B \/ C).
 Proof.
@@ -67,11 +70,11 @@ Proof.
       * ipso (disjoin _, c).
 Qed.
 
-Module distributivity. (* distributivity *)
+Module distributivity. (* Disjunction.distributivity *)
 
-Module over. (* distributivity.over *)
+Module over. (* Disjunction.distributivity.over *)
 
-(* distributivity.over.conjunction *)
+(* Disjunction.distributivity.over.conjunction *)
 Theorem conjunction
   : forall (A : Prop) (B : Prop) (C : Prop), A \/ (B /\ C) <-> (A \/ B) /\ (A \/ C).
 Proof.
@@ -95,10 +98,11 @@ Proof.
       * ipso (disjoin _, (conjoin b, c)).
 Qed.
 
-End over. (* distributivity.over *)
+End over. (* Disjunction.distributivity.over *)
 
-End distributivity. (* distributivity *)
+End distributivity. (* Disjunction.distributivity *)
 
+(* Disjunction.universality *)
 Theorem universality
   : forall (A : Prop) (B : Prop) (C : Prop), (A \/ B -> C) <-> (A -> C) /\ (B -> C).
 Proof.
@@ -118,6 +122,7 @@ Proof.
     + ipso (bc b).
 Qed.
 
+(* Disjunction.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 \/ B1 <-> A2 \/ B2).
