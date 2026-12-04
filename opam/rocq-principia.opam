@@ -4,13 +4,13 @@ version: "0.16.2"
 synopsis:
   "A layered Rocq library of data structures, algebra, relations and tactics"
 description:
-  "JW is a general-purpose Rocq library organised in layers, each a separate theory under the logical root JW: Tactic, Core, Algebra, Relation, Types, Coding and Axioms. Clients import a layer with From JW Require Import <Layer>.All, or everything but the axiom layer with From JW Require Import All."
+  "Principia is a general-purpose Rocq library organised in layers, each a separate theory under the logical root Principia: Tactic, Core, Algebra, Relation, Types, Coding and Axioms. Clients import a layer with From Principia Require Import <Layer>.All, or everything but the axiom layer with From Principia Require Import All."
 maintainer: ["Junzhe Wang <research@junzhewang.de>"]
 authors: ["Junzhe Wang"]
 license: "PolyForm-Noncommercial-1.0.0"
-tags: ["rocq" "logpath:JW"]
-homepage: "https://github.com/jwa-software/JW"
-bug-reports: "https://github.com/jwa-software/JW/issues"
+tags: ["rocq" "logpath:Principia"]
+homepage: "https://github.com/jwa-software/rocq-principia"
+bug-reports: "https://github.com/jwa-software/rocq-principia/issues"
 depends: [
   "dune" {>= "3.21"}
   "rocq-core" {>= "9.3" & < "9.4~"}
@@ -31,5 +31,5 @@ build: [
     "@doc" {with-doc}
   ]
 ]
-dev-repo: "git+https://github.com/jwa-software/JW.git"
+dev-repo: "git+https://github.com/jwa-software/rocq-principia.git"
 x-maintenance-intent: ["(latest)"]
