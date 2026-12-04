@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.15.6 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.16.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.16.0 -- 2026-12-04
+
+- feat(map)!: prove the congruence of accumulate, and ask only a Monoid of sum and pushforward laws (#222)
 
 ## 0.15.6 -- 2026-12-04
 
