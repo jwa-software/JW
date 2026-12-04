@@ -2,7 +2,7 @@
 (using rocq 0.11)
 
 (name rocq-jw)
-(version 0.15.3)
+(version 0.15.4)
 (generate_opam_files true)
 (opam_file_location inside_opam_directory)
 (formatting (enabled_for dune ocaml))
