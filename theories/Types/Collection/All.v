@@ -31,6 +31,7 @@ From JW Require Export Types.Typeclass.Monad.
 From JW Require Export Types.Typeclass.Sized.
 
 From JW Require Export Types.Collection.Bag.
+From JW Require Export Types.Collection.Graph.
 From JW Require Export Types.Collection.Interval.
 From JW Require Export Types.Collection.List.
 From JW Require Export Types.Collection.Map.

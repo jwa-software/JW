@@ -87,3 +87,18 @@ Definition relation_closure_delivers_total_order_totality
       Closure.Reflexive R m n \/ Closure.Reflexive R n m
   := fun (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) .
       Total.totality.
+
+Definition relation_closure_delivers_transitive_inclusion
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), R x y -> Closure.Transitive R x y
+  := @Closure.Transitive.inclusion.
+
+Definition relation_closure_delivers_transitive_extension
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),
+      R x y -> R y z -> Closure.Transitive R x z
+  := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A) (a : R x y) (b : R y z) .
+      Closure.Transitive.extension R x y z a (Closure.Transitive.step R y z b).
+
+Definition relation_closure_delivers_transitive_transitivity
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),
+      Closure.Transitive R x y -> Closure.Transitive R y z -> Closure.Transitive R x z
+  := fun (A : Type) (R : A -> A -> Prop) . Transitive.transitivity.

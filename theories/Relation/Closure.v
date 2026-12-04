@@ -4,6 +4,8 @@
 
 From JW Require Export Relation.Order.
 
+Local Unset Elimination Schemes.
+
 Module Closure. (* Closure *)
 
 Module Reflexive. (* Closure.Reflexive *)
@@ -158,6 +160,64 @@ End Reflexive. (* Closure.Reflexive *)
 
 Abbreviation Reflexive := Reflexive.T.
 
+(* [y] is reached from [x] in one step of [R] or more. *)
+Module Transitive. (* Closure.Transitive *)
+
+(* Closure.Transitive.T *)
+(* [forall {A : Type}, (A -> A -> Prop) -> A -> A -> Prop] *)
+Inductive T {A : Type} (R : A -> A -> Prop) : A -> A -> Prop :=
+  | step : forall (x : A) (y : A), R x y -> T R x y
+  | extension : forall (x : A) (y : A) (z : A), R x y -> T R y z -> T R x z.
+
+Abbreviation Transitive := T.
+
+(* The eliminator that [match ... per] takes, written out. *)
+(* Closure.Transitive.induction *)
+Definition induction
+  : forall (A : Type) (R : A -> A -> Prop) (P : A -> A -> Prop),
+      (forall (x : A) (y : A), R x y -> P x y) ->
+      (forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) ->
+      forall (x : A) (y : A), T R x y -> P x y
+  := fun (A : Type) (R : A -> A -> Prop) (P : A -> A -> Prop)
+      (base : forall (x : A) (y : A), R x y -> P x y)
+      (more : forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) .
+      fix go (x : A) (y : A) (t : T R x y) {struct t} : P x y :=
+        match t in T _ a b return P a b with
+        | step _ a b r        => base a b r
+        | extension _ a b c r u => more a b c r u (go b c u)
+        end.
+
+(* Closure.Transitive.inclusion *)
+Theorem inclusion
+  : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A),
+      R x y -> Transitive R x y.
+Proof.
+  intros A R x y h.
+  ipso (step &R &x &y &h).
+Qed.
+
+(* Closure.Transitive.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {R : A -> A -> Prop} (x : A) (y : A) (z : A),
+      Transitive R x y -> Transitive R y z -> Transitive R x z.
+Proof.
+  intros A R x y z h1 h2.
+  ipso
+    (Closure.Transitive.induction &A &R
+      (fun (a : &A) (b : &A) . forall (c : &A), Transitive &R b c -> Transitive &R a c)
+      (fun (a : &A) (b : &A) (r : &R a b) (c : &A) (k : Transitive &R b c) .
+        extension &R a b c r k)
+      (fun (a : &A) (b : &A) (d : &A) (r : &R a b) (u : Transitive &R b d)
+          (IH : forall (c : &A), Transitive &R d c -> Transitive &R b c) (c : &A)
+          (k : Transitive &R d c) .
+        extension &R a b c r (IH c k))
+      &x &y &h1 &z &h2).
+Qed.
+
+End Transitive. (* Closure.Transitive *)
+
+Abbreviation Transitive := Transitive.T.
+
 End Closure. (* Closure *)
 
 (* Outside [Module Closure], [Reflexive] is the class again, which the
@@ -183,3 +243,8 @@ Instance Closure_Reflexive_total_order
     ({| Order.Total.partial := Closure_Reflexive_partial_order
       ; Order.Total.totality :=
           {| Total.totality := Closure.Reflexive.totality |} |}).
+
+Instance Closure_Transitive_transitive
+  : forall {A : Type} {R : A -> A -> Prop}, Transitive (Closure.Transitive R) :=
+  fun {A : Type} {R : A -> A -> Prop} .
+    ({| Transitive.transitivity := Closure.Transitive.transitivity |}).

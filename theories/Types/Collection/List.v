@@ -1234,6 +1234,78 @@ Proof.
     quod idem est.
 Qed.
 
+(* List.binding.membership *)
+Theorem membership
+  : forall {A : Type} {B : Type} (l : List A) (f : A -> List B) (b : B),
+      bind l f contains_member b
+      <-> forsome (a : A), l contains_member a /\ f a contains_member b.
+Proof.
+  intros A B l f b.
+  match &l with | | a l' by IH end per List.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ex &h quodlibet.
+    + intro w.
+      match &w with | a c end.
+      match &c with | m _ end.
+      ex &m quodlibet.
+  - simpl bind in |- *.
+    lemma joined
+      : forall (l1 : List &B) (l2 : List &B),
+          l1 ++ l2 contains_member &b <-> l1 contains_member &b \/ l2 contains_member &b.
+    {
+      intros l1 l2.
+      simpl Container.Contains, List_container in |- *.
+      match &l1 with | | c l1' by IHc end per List.induction.
+      - simpl in |- *.
+        divide et impera.
+        + intro h.
+          ipso (disjoin _, &h).
+        + intro h.
+          match &h with | z | h' end.
+          * ex &z quodlibet.
+          * ipso &h'.
+      - simpl in |- *.
+        divide et impera.
+        + intro h.
+          match &h with | e | h' end.
+          * ipso (disjoin (disjoin &e, _), _).
+          * modus aequans &IHc, &h' |- d.
+            match &d with | x | y end.
+            -- ipso (disjoin (disjoin _, &x), _).
+            -- ipso (disjoin _, &y).
+        + intro h.
+          match &h with | x | y end.
+          * match &x with | e | x' end.
+            -- ipso (disjoin &e, _).
+            -- ipso (disjoin _, (modus aequans &IHc, (disjoin &x', _))).
+          * ipso (disjoin _, (modus aequans &IHc, (disjoin _, &y))).
+    }
+    let proof split := &joined (&f &a) (bind &l' &f).
+    divide et impera.
+    + intro h.
+      modus aequans &split, &h |- d.
+      match &d with | here | later end.
+      * exists &a.
+        ipso (conjoin (disjoin (refl &a), _), &here).
+      * modus aequans &IH, &later |- w.
+        match &w with | a' c end.
+        match &c with | m n end.
+        exists &a'.
+        ipso (conjoin (disjoin _, &m), &n).
+    + intro w.
+      match &w with | a' c end.
+      match &c with | m n end.
+      simpl Container.Contains, List_container, Contains in &m.
+      match &m with | e | m' end.
+      * leibniz &e in &n.
+        ipso (modus aequans &split, (disjoin &n, _)).
+      * ipso
+          (modus aequans &split,
+            (disjoin _, (modus aequans &IH, (Exists.introduction &a' (conjoin &m', &n))))).
+Qed.
+
 End binding. (* List.binding *)
 
 Module folding. (* List.folding *)
