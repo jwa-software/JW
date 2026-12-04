@@ -3639,3 +3639,95 @@ Definition types_collection_all_delivers_tree_heap_membership_reflection
   : forall (a : Nat0) (h : Tree.Heap Nat0),
       Assert (Tree.Heap.test.member a h) <-> Tree.Heap.Contains a h
   := Tree.Heap.membership.reflection.
+
+Definition types_collection_all_graph_directed
+  : Graph.Directed Nat0.compare
+  := Graph.Directed.convert.from.list Nat0.compare
+      (Product.introduction 1%n0 2%n0 :: Product.introduction 2%n0 3%n0
+        :: Product.introduction 1%n0 3%n0 :: [])%list.
+
+Definition types_collection_all_computes_graph_directed_vertices
+  : Graph.Directed.vertices types_collection_all_graph_directed = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_graph_directed_edges
+  : Graph.Directed.edges types_collection_all_graph_directed
+    = (Product.introduction 1%n0 2%n0 :: Product.introduction 1%n0 3%n0
+        :: Product.introduction 2%n0 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_graph_directed_count
+  : Graph.Directed.count.vertices types_collection_all_graph_directed = 3%nat0_fast_decimal
+    /\ Graph.Directed.count.edges types_collection_all_graph_directed = 3%nat0_fast_decimal
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_graph_directed_test_edge
+  : Graph.Directed.test.edge 1%n0 2%n0 types_collection_all_graph_directed = true
+    /\ Graph.Directed.test.edge 2%n0 1%n0 types_collection_all_graph_directed = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_graph_directed_remove_vertex
+  : Graph.Directed.edges (Graph.Directed.remove.vertex 2%n0 types_collection_all_graph_directed)
+    = (Product.introduction 1%n0 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_graph_directed_remove_edge
+  : Graph.Directed.edges (Graph.Directed.remove.edge 1%n0 3%n0 types_collection_all_graph_directed)
+    = (Product.introduction 1%n0 2%n0 :: Product.introduction 2%n0 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_graph_directed_test_equivalent
+  : Graph.Directed.test.equivalent types_collection_all_graph_directed
+      (Graph.Directed.convert.from.list Nat0.compare
+        (Product.introduction 1%n0 3%n0 :: Product.introduction 2%n0 3%n0
+          :: Product.introduction 1%n0 2%n0 :: [])%list)
+    = true
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_graph_directed_sized
+  : Sized.test.empty (Graph.Directed.empty Nat0.compare) = true
+    /\ Sized.cardinality types_collection_all_graph_directed = 3%nat0_fast_decimal
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_graph_directed_container
+  : forall (v : Nat0) (g : Graph.Directed Nat0.compare),
+      Container.Contains v g = Graph.Directed.Contains v g
+  := fun (v : Nat0) (g : Graph.Directed Nat0.compare) .
+      Identity.reflexivity (Graph.Directed.Contains v g).
+
+Definition types_collection_all_delivers_graph_directed_equivalence
+  : Equivalence (@Graph.Directed.Equivalent Nat0 Nat0.compare)
+  := _.
+
+Definition types_collection_all_delivers_graph_directed_adjacency_reflection
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare),
+      Assert (Graph.Directed.test.edge u v g) <-> Graph.Directed.Edge u v g
+  := Graph.Directed.adjacency.reflection.
+
+Definition types_collection_all_delivers_graph_directed_insertion_edge_adjacency
+  : forall (u : Nat0) (v : Nat0) (x : Nat0) (y : Nat0) (g : Graph.Directed Nat0.compare),
+      Graph.Directed.test.edge x y (Graph.Directed.insert.edge u v g) = true
+      <-> (x = u /\ y = v) \/ Graph.Directed.test.edge x y g = true
+  := Graph.Directed.insertion.edge.adjacency.
+
+Definition types_collection_all_delivers_graph_directed_removal_vertex_adjacency
+  : forall (v : Nat0) (x : Nat0) (y : Nat0) (g : Graph.Directed Nat0.compare),
+      Graph.Directed.test.edge x y (Graph.Directed.remove.vertex v g) = true
+      <-> Graph.Directed.test.edge x y g = true /\ ~ (x = v) /\ ~ (y = v)
+  := Graph.Directed.removal.vertex.adjacency.
+
+Definition types_collection_all_delivers_graph_directed_edges_adjacency
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare),
+      Graph.Directed.test.edge u v g = true
+      <-> Container.Contains (Product.introduction u v) (Graph.Directed.edges g)
+  := Graph.Directed.edges.adjacency.
+
+Definition types_collection_all_delivers_graph_directed_conversion_list_validity
+  : forall (l : List (Product Nat0 Nat0)),
+      Graph.Directed.Valid (Graph.Directed.convert.from.list Nat0.compare l)
+  := Graph.Directed.conversion.list.validity Nat0.compare.
+
+Definition types_collection_all_delivers_graph_directed_equivalence_reflection
+  : forall (g1 : Graph.Directed Nat0.compare) (g2 : Graph.Directed Nat0.compare),
+      Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
+  := Graph.Directed.equivalence.reflection.
