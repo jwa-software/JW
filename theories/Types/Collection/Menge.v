@@ -3,7 +3,9 @@
  *)
 
 From JW Require Import Core.All.
+From JW Require Import Relation.Equivalence.
 From JW Require Import Relation.Lattice.
+From JW Require Import Relation.Symmetric.
 From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
@@ -172,6 +174,13 @@ Definition included := fun {A : Type} {compare : A -> A -> Comparison} (s : Sort
                         (t : Sorted compare) .
   fold (fun (b : Bool) (a : A) . Bool.and b (test.member a t)) true s.
 
+(* Whether two sets hold the same elements: each is included in the other. *)
+(* Menge.Sorted.test.equivalent *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Sorted compare -> Sorted compare -> Bool] *)
+Definition equivalent := fun {A : Type} {compare : A -> A -> Comparison} (s : Sorted compare)
+                          (t : Sorted compare) .
+  Bool.and (test.included s t) (test.included t s).
+
 End test. (* Menge.Sorted.test *)
 
 (* [a] is an element of [s], which [test.member] decides. *)
@@ -236,6 +245,15 @@ Definition equal_to := fun {A : Type} {compare : A -> A -> Comparison} (tester :
                     (s1 : Sorted compare) (s2 : Sorted compare) .
   Tree.Avl.equal_to tester (convert.into.avl s1) (convert.into.avl s2).
 
+(* The same answer of [test.member] at every element: the sets hold the same
+ * elements, whatever the shapes of their trees.
+ *)
+(* Menge.Sorted.Equivalent *)
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Sorted compare -> Sorted compare -> Prop] *)
+Definition Equivalent := fun {A : Type} {compare : A -> A -> Comparison} (s : Sorted compare)
+                          (t : Sorted compare) .
+  forall (a : A), test.member a s = test.member a t.
+
 (* Menge.Sorted.emptiness *)
 Theorem emptiness
   : forall {A : Type} (compare : A -> A -> Comparison) (a : A), test.member a (empty compare) = false.
@@ -287,6 +305,68 @@ Proof.
         ipso (modus aequans &after, &h1).
   }
   ipso &shown.
+Qed.
+
+(* Menge.Sorted.insertion.congruence *)
+Theorem congruence
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (s : Sorted compare) (s' : Sorted compare),
+      Equivalent s s' -> Equivalent (insert a s) (insert a s').
+Proof.
+  intros A compare lt C a s s' h.
+  simpl Equivalent in &h |- *.
+  intro b.
+  match (test.member &b (insert &a &s)) with | | end |- x.
+  - let proof l := insertion.membership &a &b &s.
+    leibniz (&h &b) in &l.
+    let proof r := insertion.membership &a &b &s'.
+    ipso (modus aequans &r, (modus aequans &l, &x)).
+  - match (test.member &b (insert &a &s')) with | | end |- y.
+    + let proof l := insertion.membership &a &b &s.
+      leibniz (&h &b) in &l.
+      let proof r := insertion.membership &a &b &s'.
+      let proof t := modus aequans &l, (modus aequans &r, &y).
+      ex (trans (symm &x), &t) quodlibet.
+    + quod idem est.
+Qed.
+
+(* Two insertions hold the same elements in either order. *)
+(* Menge.Sorted.insertion.commutation *)
+Theorem commutation
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (b : A) (s : Sorted compare),
+      Equivalent (insert a (insert b s)) (insert b (insert a s)).
+Proof.
+  intros A compare lt C a b s.
+  lemma one
+    : forall (x : &A) (y : &A) (c : &A),
+        test.member c (insert x (insert y &s)) = true -> test.member c (insert y (insert x &s)) = true.
+  {
+    intros x y c m.
+    modus aequans (insertion.membership &x &c (insert &y &s)), &m |- z.
+    match &z with | e | n end.
+    - lemma inner : test.member &c (insert &x &s) = true.
+      {
+        ipso (modus aequans (insertion.membership &x &c &s), (disjoin &e, _)).
+      }
+      ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (disjoin _, &inner)).
+    - modus aequans (insertion.membership &y &c &s), &n |- w.
+      match &w with | e | o end.
+      + ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (disjoin &e, _)).
+      + lemma inner : test.member &c (insert &x &s) = true.
+        {
+          ipso (modus aequans (insertion.membership &x &c &s), (disjoin _, &o)).
+        }
+        ipso (modus aequans (insertion.membership &y &c (insert &x &s)), (disjoin _, &inner)).
+  }
+  simpl Equivalent in |- *.
+  intro c.
+  match (test.member &c (insert &a (insert &b &s))) with | | end |- x.
+  - ipso (&one &a &b &c &x).
+  - match (test.member &c (insert &b (insert &a &s))) with | | end |- y.
+    + let proof t := &one &b &a &c &y.
+      ex (trans (symm &x), &t) quodlibet.
+    + quod idem est.
 Qed.
 
 Module iteration. (* Menge.Sorted.insertion.iteration *)
@@ -414,6 +494,29 @@ Proof.
       ipso (modus aequans &after, &h1).
   }
   ipso &shown.
+Qed.
+
+(* Menge.Sorted.removal.congruence *)
+Theorem congruence
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (a : A) (s : Sorted compare) (s' : Sorted compare),
+      Equivalent s s' -> Equivalent (remove a s) (remove a s').
+Proof.
+  intros A compare lt C a s s' h.
+  simpl Equivalent in &h |- *.
+  intro b.
+  match (test.member &b (remove &a &s)) with | | end |- x.
+  - let proof l := removal.membership &a &b &s.
+    leibniz (&h &b) in &l.
+    let proof r := removal.membership &a &b &s'.
+    ipso (modus aequans &r, (modus aequans &l, &x)).
+  - match (test.member &b (remove &a &s')) with | | end |- y.
+    + let proof l := removal.membership &a &b &s.
+      leibniz (&h &b) in &l.
+      let proof r := removal.membership &a &b &s'.
+      let proof t := modus aequans &l, (modus aequans &r, &y).
+      ex (trans (symm &x), &t) quodlibet.
+    + quod idem est.
 Qed.
 
 Module size. (* Menge.Sorted.removal.size *)
@@ -573,6 +676,29 @@ Proof.
     modus aequans &held, &cs |- ms.
     modus aequans &kept, (conjoin &ms, &pb) |- m.
     ipso (modus aequans &built, &m).
+Qed.
+
+(* Menge.Sorted.filtering.congruence *)
+Theorem congruence
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (p : A -> Bool) (s : Sorted compare) (s' : Sorted compare),
+      Equivalent s s' -> Equivalent (filter p s) (filter p s').
+Proof.
+  intros A compare lt C p s s' h.
+  simpl Equivalent in &h |- *.
+  intro b.
+  match (test.member &b (filter &p &s)) with | | end |- x.
+  - let proof l := filtering.membership &p &b &s.
+    leibniz (&h &b) in &l.
+    let proof r := filtering.membership &p &b &s'.
+    ipso (modus aequans &r, (modus aequans &l, &x)).
+  - match (test.member &b (filter &p &s')) with | | end |- y.
+    + let proof l := filtering.membership &p &b &s.
+      leibniz (&h &b) in &l.
+      let proof r := filtering.membership &p &b &s'.
+      let proof t := modus aequans &l, (modus aequans &r, &y).
+      ex (trans (symm &x), &t) quodlibet.
+    + quod idem est.
 Qed.
 
 Module size. (* Menge.Sorted.filtering.size *)
@@ -739,6 +865,30 @@ Proof.
     + ipso (&tu &a &ct).
 Qed.
 
+(* Menge.Sorted.union.congruence *)
+Theorem congruence
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (s : Sorted compare) (s' : Sorted compare) (t : Sorted compare)
+      (t' : Sorted compare),
+      Equivalent s s' -> Equivalent t t' -> Equivalent (union s t) (union s' t').
+Proof.
+  intros A compare lt C s s' t t' h1 h2.
+  simpl Equivalent in &h1, &h2 |- *.
+  intro b.
+  match (test.member &b (union &s &t)) with | | end |- x.
+  - let proof l := union.membership &b &s &t.
+    leibniz (&h1 &b), (&h2 &b) in &l.
+    let proof r := union.membership &b &s' &t'.
+    ipso (modus aequans &r, (modus aequans &l, &x)).
+  - match (test.member &b (union &s' &t')) with | | end |- y.
+    + let proof l := union.membership &b &s &t.
+      leibniz (&h1 &b), (&h2 &b) in &l.
+      let proof r := union.membership &b &s' &t'.
+      let proof u := modus aequans &l, (modus aequans &r, &y).
+      ex (trans (symm &x), &u) quodlibet.
+    + quod idem est.
+Qed.
+
 Module size. (* Menge.Sorted.union.size *)
 
 (* No insert loses an element, so the union holds at least what [s] holds. *)
@@ -825,6 +975,30 @@ Proof.
     match &h with | us ut end.
     intros a c.
     ipso (modus aequans (intersection.membership &a &s &t), (conjoin (&us &a &c), (&ut &a &c))).
+Qed.
+
+(* Menge.Sorted.intersection.congruence *)
+Theorem congruence
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (s : Sorted compare) (s' : Sorted compare) (t : Sorted compare)
+      (t' : Sorted compare),
+      Equivalent s s' -> Equivalent t t' -> Equivalent (intersection s t) (intersection s' t').
+Proof.
+  intros A compare lt C s s' t t' h1 h2.
+  simpl Equivalent in &h1, &h2 |- *.
+  intro b.
+  match (test.member &b (intersection &s &t)) with | | end |- x.
+  - let proof l := intersection.membership &b &s &t.
+    leibniz (&h1 &b), (&h2 &b) in &l.
+    let proof r := intersection.membership &b &s' &t'.
+    ipso (modus aequans &r, (modus aequans &l, &x)).
+  - match (test.member &b (intersection &s' &t')) with | | end |- y.
+    + let proof l := intersection.membership &b &s &t.
+      leibniz (&h1 &b), (&h2 &b) in &l.
+      let proof r := intersection.membership &b &s' &t'.
+      let proof u := modus aequans &l, (modus aequans &r, &y).
+      ex (trans (symm &x), &u) quodlibet.
+    + quod idem est.
 Qed.
 
 Module left. (* Menge.Sorted.intersection.left *)
@@ -927,6 +1101,30 @@ Proof.
         quod idem est.
       }
       ipso (modus aequans &f, (conjoin &cs, &n)).
+Qed.
+
+(* Menge.Sorted.difference.congruence *)
+Theorem congruence
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (s : Sorted compare) (s' : Sorted compare) (t : Sorted compare)
+      (t' : Sorted compare),
+      Equivalent s s' -> Equivalent t t' -> Equivalent (difference s t) (difference s' t').
+Proof.
+  intros A compare lt C s s' t t' h1 h2.
+  simpl Equivalent in &h1, &h2 |- *.
+  intro b.
+  match (test.member &b (difference &s &t)) with | | end |- x.
+  - let proof l := difference.membership &b &s &t.
+    leibniz (&h1 &b), (&h2 &b) in &l.
+    let proof r := difference.membership &b &s' &t'.
+    ipso (modus aequans &r, (modus aequans &l, &x)).
+  - match (test.member &b (difference &s' &t')) with | | end |- y.
+    + let proof l := difference.membership &b &s &t.
+      leibniz (&h1 &b), (&h2 &b) in &l.
+      let proof r := difference.membership &b &s' &t'.
+      let proof u := modus aequans &l, (modus aequans &r, &y).
+      ex (trans (symm &x), &u) quodlibet.
+    + quod idem est.
 Qed.
 
 End difference. (* Menge.Sorted.difference *)
@@ -1076,6 +1274,140 @@ Proof.
 Qed.
 
 End equality. (* Menge.Sorted.equality *)
+
+Module equivalence. (* Menge.Sorted.equivalence *)
+
+(* Menge.Sorted.equivalence.reflexivity *)
+Theorem reflexivity
+  : forall {A : Type} {compare : A -> A -> Comparison} (s : Sorted compare),
+      Equivalent s s.
+Proof.
+  intros A compare s.
+  simpl Equivalent in |- *.
+  intro a.
+  quod idem est.
+Qed.
+
+(* Menge.Sorted.equivalence.symmetry *)
+Theorem symmetry
+  : forall {A : Type} {compare : A -> A -> Comparison} (s : Sorted compare) (t : Sorted compare),
+      Equivalent s t -> Equivalent t s.
+Proof.
+  intros A compare s t h.
+  simpl Equivalent in &h |- *.
+  intro a.
+  ipso (&h &a).
+Qed.
+
+(* Menge.Sorted.equivalence.transitivity *)
+Theorem transitivity
+  : forall {A : Type} {compare : A -> A -> Comparison}
+      (s : Sorted compare) (t : Sorted compare) (u : Sorted compare),
+      Equivalent s t -> Equivalent t u -> Equivalent s u.
+Proof.
+  intros A compare s t u h1 h2.
+  simpl Equivalent in &h1, &h2 |- *.
+  intro a.
+  ipso (Identity.transitivity (&h1 &a) (&h2 &a)).
+Qed.
+
+(* Each inclusion the test asks is read by [inclusion.reflection]; two sets
+ * included in each other answer [test.member] alike, which a case on that
+ * answer shows.
+ *)
+(* Menge.Sorted.equivalence.reflection *)
+Theorem reflection
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt} (s : Sorted compare) (t : Sorted compare),
+      test.equivalent s t = true <-> Equivalent s t.
+Proof.
+  intros A compare lt C s t.
+  simpl test.equivalent in |- *.
+  let proof c := Bool.conjunction.truth.specification (test.included &s &t) (test.included &t &s).
+  let proof st := inclusion.reflection &s &t.
+  let proof ts := inclusion.reflection &t &s.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - intro e.
+    modus aequans &c, &e |- both.
+    match &both with | ist its end.
+    let proof fst := modus aequans &st, &ist.
+    let proof fts := modus aequans &ts, &its.
+    intro a.
+    match (test.member &a &s) with | | end |- x.
+    + ipso (&fst &a &x).
+    + match (test.member &a &t) with | | end |- y.
+      * let proof u := &fts &a &y.
+        ex (trans (symm &x), &u) quodlibet.
+      * quod idem est.
+  - intro h.
+    lemma ist : test.included &s &t = true.
+    {
+      lemma f : forall (x : &A), test.member x &s = true -> test.member x &t = true.
+      {
+        intros x m.
+        leibniz (&h &x) in &m.
+        ipso &m.
+      }
+      ipso (modus aequans &st, &f).
+    }
+    lemma its : test.included &t &s = true.
+    {
+      lemma f : forall (x : &A), test.member x &t = true -> test.member x &s = true.
+      {
+        intros x m.
+        leibniz <- (&h &x) in &m.
+        ipso &m.
+      }
+      ipso (modus aequans &ts, &f).
+    }
+    ipso (modus aequans &c, (conjoin &ist, &its)).
+Qed.
+
+(* The lattice of the sets under [Included] calls two sets equivalent when
+ * each is below the other; that is the same relation. The instance is an
+ * argument, since the lattice of the sets is declared after this module.
+ *)
+(* Menge.Sorted.equivalence.lattice *)
+Theorem lattice
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop}
+      {C : Ordered compare lt}
+      {L : Lattice (@Included A compare) (@intersection A compare lt C) (@union A compare lt C)}
+      (s : Sorted compare) (t : Sorted compare),
+      Equivalent s t <-> Lattice.Equivalent s t.
+Proof.
+  intros A compare lt C L s t.
+  simpl Lattice.Equivalent in |- *.
+  simpl Lattice.Below in |- *.
+  simpl Included in |- *.
+  simpl Equivalent in |- *.
+  divide et impera.
+  - intro h.
+    lemma st : forall (x : &A), test.member x &s = true -> test.member x &t = true.
+    {
+      intros x m.
+      leibniz (&h &x) in &m.
+      ipso &m.
+    }
+    lemma ts : forall (x : &A), test.member x &t = true -> test.member x &s = true.
+    {
+      intros x m.
+      leibniz <- (&h &x) in &m.
+      ipso &m.
+    }
+    ipso (conjoin &st, &ts).
+  - intro e.
+    match &e with | st ts end.
+    intro a.
+    match (test.member &a &s) with | | end |- x.
+    + ipso (&st &a &x).
+    + match (test.member &a &t) with | | end |- y.
+      * let proof u := &ts &a &y.
+        ex (trans (symm &x), &u) quodlibet.
+      * quod idem est.
+Qed.
+
+End equivalence. (* Menge.Sorted.equivalence *)
 
 (* A set walks as the list of its elements in order. *)
 Instance Menge_Sorted_iterable
@@ -1265,6 +1597,17 @@ Instance Menge_Sorted_container
   : forall {A : Type} {compare : A -> A -> Comparison}, Container (Menge.Sorted compare) A :=
   fun (A : Type) (compare : A -> A -> Comparison) .
     ({| Container.Contains := @Menge.Sorted.Contains A compare |}).
+
+Instance Menge_Sorted_Equivalent_equivalence
+  : forall {A : Type} {compare : A -> A -> Comparison},
+      Equivalence (@Menge.Sorted.Equivalent A compare) :=
+  fun {A : Type} {compare : A -> A -> Comparison} .
+    ({| Equivalence.reflexivity :=
+          {| Reflexive.reflexivity := Menge.Sorted.equivalence.reflexivity |}
+      ; Equivalence.symmetry :=
+          {| Symmetric.symmetry := Menge.Sorted.equivalence.symmetry |}
+      ; Equivalence.transitivity :=
+          {| Transitive.transitivity := Menge.Sorted.equivalence.transitivity |} |}).
 
 Instance Menge_Predicate_container
   : forall {A : Type}, Container (Menge.Predicate A) A :=
