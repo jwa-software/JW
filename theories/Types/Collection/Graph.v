@@ -604,6 +604,117 @@ Definition reachable
       (u : K) (g : Directed compare) .
   search g (Product.introduction (List.Cons u List.Nil) (Menge.Sorted.empty compare)).
 
+(* Whether a vertex of [l] has an edge to [v]. *)
+(* Graph.Directed.entered *)
+(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> K -> List K -> Bool] *)
+Local Fixpoint entered {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+  (l : List K) : Bool :=
+  match l with
+  | List.Nil       => false
+  | List.Cons u l' =>
+      match Menge.Sorted.test.member v (successors u g) with
+      | true  => true
+      | false => entered g v l'
+      end
+  end.
+
+(* The first vertex of [c] that no vertex of [l] has an edge to. *)
+(* Graph.Directed.source *)
+(* [forall {K : Type} {compare : K -> K -> Comparison},
+ *   Directed compare -> List K -> List K -> Option K]
+ *)
+Local Fixpoint source {K : Type} {compare : K -> K -> Comparison} (g : Directed compare)
+  (l : List K) (c : List K) : Option K :=
+  match c with
+  | List.Nil       => None
+  | List.Cons v c' =>
+      match entered g v l with
+      | true  => source g l c'
+      | false => Some v
+      end
+  end.
+
+(* The vertices of [l] other than [s]. *)
+(* Graph.Directed.others *)
+(* [forall {K : Type}, (K -> K -> Comparison) -> K -> List K -> List K] *)
+Local Definition others := fun {K : Type} (compare : K -> K -> Comparison) (s : K) (l : List K) .
+  List.filter (fun (v : K) . Bool.negate (Ordered.equal_to compare v s)) l.
+
+(* The empty list where [l] is empty, [None] otherwise. *)
+(* Graph.Directed.finish *)
+(* [forall {K : Type}, List K -> Option (List K)] *)
+Local Definition finish := fun {K : Type} (l : List K) .
+  match l with
+  | List.Nil      => Some (@List.Nil K)
+  | List.Cons _ _ => None
+  end.
+
+(* The vertices of [l], each before its successors, taken one at a time as a
+ * source of those left, at most [fuel] of them; [None] where no vertex left is a
+ * source, or where [fuel] runs out.
+ *)
+(* Graph.Directed.arrange *)
+(* [forall {K : Type} {compare : K -> K -> Comparison},
+ *   Directed compare -> Nat0 -> List K -> Option (List K)]
+ *)
+Local Definition arrange
+  := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat0)
+      (l : List K) .
+  match fuel with
+  | Nat0.Zero       => finish l
+  | Nat0.Positive p =>
+      (fix go (fuel : Nat) (l : List K) {struct fuel} : Option (List K) :=
+        match l with
+        | List.Nil      => Some List.Nil
+        | List.Cons _ _ =>
+            match source g l l with
+            | None   => None
+            | Some s =>
+                match
+                  match fuel with
+                  | Nat.One             => finish (others compare s l)
+                  | Nat.Successor fuel' => go fuel' (others compare s l)
+                  end
+                with
+                | None       => None
+                | Some order => Some (List.Cons s order)
+                end
+            end
+        end) p l
+  end.
+
+(* [l] has at most [fuel] elements. *)
+(* Graph.Directed.Bounded *)
+(* [forall {K : Type}, List K -> Nat0 -> Prop] *)
+Local Fixpoint Bounded {K : Type} (l : List K) (fuel : Nat0) : Prop :=
+  match l with
+  | List.Nil       => Verum
+  | List.Cons _ l' =>
+      match fuel with
+      | Nat0.Zero       => Falsum
+      | Nat0.Positive p =>
+          Bounded
+            l'
+            match p with
+            | Nat.One             => Nat0.Zero
+            | Nat.Successor fuel' => Nat0.Positive fuel'
+            end
+      end
+  end.
+
+Module sort. (* Graph.Directed.sort *)
+
+(* The vertices, each before its successors, [None] exactly where [g] has a
+ * cycle; found by taking, again and again, a vertex that no vertex left has an
+ * edge to.
+ *)
+(* Graph.Directed.sort.topological *)
+(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Option (List K)] *)
+Definition topological := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+  arrange g (Nat0.Fast.convert.into.nat0 (count.vertices g)) (vertices g).
+
+End sort. (* Graph.Directed.sort *)
+
 Module test. (* Graph.Directed.test *)
 
 (* Whether [v] is a vertex of [g]. *)
@@ -643,6 +754,12 @@ Definition reachable
       (u : K) (v : K) (g : Directed compare) .
   Menge.Sorted.test.member v (Graph.Directed.reachable u g).
 
+(* Whether [g] has no cycle, found by its topological sort. *)
+(* Graph.Directed.test.acyclic *)
+(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Bool] *)
+Definition acyclic := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+  Option.test.some (sort.topological g).
+
 End test. (* Graph.Directed.test *)
 
 (* [v] is a vertex of [g]. *)
@@ -665,6 +782,23 @@ Definition Edge := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : 
 Definition Reachable := fun {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K)
                           (g : Directed compare) .
   Closure.Reflexive (Closure.Transitive (fun (x : K) (y : K) . Edge x y g)) u v.
+
+(* No vertex is reached from itself by one edge or more. *)
+(* Graph.Directed.Acyclic *)
+(* [forall {K : Type} {compare : K -> K -> Comparison}, Directed compare -> Prop] *)
+Definition Acyclic := fun {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) .
+  forall (v : K), ~ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
+
+(* [l] holds every vertex of [g] once, each before its successors. *)
+(* Graph.Directed.Topological *)
+(* [forall {K : Type} {compare : K -> K -> Comparison}, List K -> Directed compare -> Prop] *)
+Definition Topological := fun {K : Type} {compare : K -> K -> Comparison} (l : List K)
+                            (g : Directed compare) .
+  (forall (v : K), l contains_member v <-> Contains v g)
+  /\ (forall (l1 : List K) (v : K) (l2 : List K),
+        l = (l1 ++ v :: l2)%list ->
+        ~ (l2 contains_member v)
+        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
@@ -2134,6 +2268,890 @@ Proof.
 Qed.
 
 End reachability. (* Graph.Directed.reachability *)
+
+Module arranging. (* Graph.Directed.arranging *)
+
+(* Graph.Directed.arranging.origin *)
+Local Lemma origin
+  : forall {K : Type} {compare : K -> K -> Comparison} (u : K) (v : K) (g : Directed compare),
+      Edge u v g -> Contains u g.
+Proof.
+  intros K compare u v g h.
+  simpl Contains, test.member, Map.Sorted.test.member in |- *.
+  simpl Edge, test.edge, successors in &h.
+  match (Map.Sorted.find &u &g) with | | s end.
+  - simpl Option.unwrap.or in &h.
+    leibniz (Menge.Sorted.emptiness &compare &v) in &h.
+    ex &h quodlibet.
+  - quod idem est.
+Qed.
+
+Module entering. (* Graph.Directed.arranging.entering *)
+
+(* Graph.Directed.arranging.entering.absence *)
+Local Lemma absence
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+      (l : List K),
+      entered g v l = false -> forall (u : K), l contains_member u -> ~ Edge u v g.
+Proof.
+  intros K compare g v l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros e u c.
+    simpl Container.Contains, List.List_container, List.Contains in &c.
+    ex &c quodlibet.
+  - simpl entered in |- *.
+    match (Menge.Sorted.test.member &v (successors &x &g)) with | | end |- m.
+    + intro e.
+      ex &e quodlibet.
+    + intros e u c.
+      match &c with | same | later end.
+      * leibniz &same in |- *.
+        simpl (~ _), Edge, test.edge in |- *.
+        intro f.
+        leibniz &m in &f.
+        ex &f quodlibet.
+      * ipso (&IH &e &u &later).
+Qed.
+
+(* Graph.Directed.arranging.entering.presence *)
+Local Lemma presence
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (v : K)
+      (l : List K),
+      entered g v l = true -> forsome (u : K), l contains_member u /\ Edge u v g.
+Proof.
+  intros K compare g v l.
+  match &l with | | x l' by IH end per List.induction.
+  - simpl entered in |- *.
+    intro e.
+    ex &e quodlibet.
+  - simpl entered in |- *.
+    match (Menge.Sorted.test.member &v (successors &x &g)) with | | end |- m.
+    + intro e.
+      exists &x.
+      divide et impera.
+      * ipso (disjoin (refl &x), _).
+      * simpl Edge, test.edge in |- *.
+        ipso &m.
+    + intro e.
+      match (&IH &e) with | introduction u h end.
+      match &h with | inside f end.
+      exists &u.
+      divide et impera.
+      * ipso (disjoin _, &inside).
+      * ipso &f.
+Qed.
+
+End entering. (* Graph.Directed.arranging.entering *)
+
+(* Graph.Directed.arranging.selection *)
+Local Lemma selection
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
+      (c : List K) (s : K),
+      source g l c = Some s -> c contains_member s /\ entered g s l = false.
+Proof.
+  intros K compare g l c s.
+  match &c with | | v c' by IH end per List.induction.
+  - simpl source in |- *.
+    intro e.
+    ex &e quodlibet.
+  - simpl source in |- *.
+    match (entered &g &v &l) with | | end |- n.
+    + intro e.
+      match (&IH &e) with | inside free end.
+      divide et impera.
+      * ipso (disjoin _, &inside).
+      * ipso &free.
+    + intro e.
+      let proof same := Option.some.injectivity &e.
+      leibniz <- &same in |- *.
+      divide et impera.
+      * ipso (disjoin (refl &v), _).
+      * ipso &n.
+Qed.
+
+(* Graph.Directed.arranging.exhaustion *)
+Local Lemma exhaustion
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K)
+      (c : List K),
+      source g l c = None -> forall (v : K), c contains_member v -> entered g v l = true.
+Proof.
+  intros K compare g l c.
+  match &c with | | w c' by IH end per List.induction.
+  - intros e v inside.
+    simpl Container.Contains, List.List_container, List.Contains in &inside.
+    ex &inside quodlibet.
+  - simpl source in |- *.
+    match (entered &g &w &l) with | | end |- n.
+    + intros e v inside.
+      match &inside with | same | later end.
+      * leibniz &same in |- *.
+        ipso &n.
+      * ipso (&IH &e &v &later).
+    + intro e.
+      ex &e quodlibet.
+Qed.
+
+(* Graph.Directed.arranging.exclusion *)
+Local Lemma exclusion
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (s : K) (l : List K) (v : K),
+      others compare s l contains_member v <-> l contains_member v /\ ~ (v = s).
+Proof.
+  intros K compare lt C s l v.
+  simpl others in |- *.
+  let proof f
+    := List.filtering.specification
+        (fun (w : &K) . Bool.negate (Ordered.equal_to &compare w &s)) &v &l.
+  divide et impera.
+  - intro h.
+    modus aequans &f, &h |- d.
+    match &d with | inside kept end.
+    let proof kept' : Bool.negate (Ordered.equal_to &compare &v &s) = true := &kept.
+    divide et impera.
+    + ipso &inside.
+    + match (Ordered.equal_to &compare &v &s) with | | end |- q.
+      * simpl Bool.negate in &kept'.
+        ex &kept' quodlibet.
+      * ipso (modus aequans (Ordered.comparison.equality.refutation &v &s), &q).
+  - intro h.
+    match &h with | inside other end.
+    lemma q : Ordered.equal_to &compare &v &s = false.
+    {
+      ipso (modus aequans (Ordered.comparison.equality.refutation &v &s), &other).
+    }
+    lemma kept : Bool.negate (Ordered.equal_to &compare &v &s) = true.
+    {
+      leibniz &q in |- *.
+      simpl Bool.negate in |- *.
+      quod idem est.
+    }
+    ipso (modus aequans &f, (conjoin &inside, &kept)).
+Qed.
+
+Module bounding. (* Graph.Directed.arranging.bounding *)
+
+(* Graph.Directed.arranging.bounding.length *)
+Local Lemma length
+  : forall {K : Type} (l : List K), Bounded l (Nat0.Fast.convert.into.nat0 (List.length l)).
+Proof.
+  intros K l.
+  match &l with | | x l' by IH end per List.induction.
+  - ipso I.
+  - lemma step
+      : Nat0.Fast.convert.into.nat0 (List.length (&x :: &l')%list)
+        = Nat0.increment (Nat0.Fast.convert.into.nat0 (List.length &l')).
+    {
+      ipso (Nat0.Fast.conversion.incrementation (List.length &l')).
+    }
+    leibniz &step in |- *.
+    match (Nat0.Fast.convert.into.nat0 (List.length &l')) with | | p end |- e.
+    + ipso &IH.
+    + ipso &IH.
+Qed.
+
+(* Graph.Directed.arranging.bounding.extension *)
+Local Lemma extension
+  : forall {K : Type} (l : List K) (fuel : Nat0),
+      Bounded l fuel -> Bounded l (Nat0.increment fuel).
+Proof.
+  intros K l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros fuel h.
+    ipso I.
+  - intros fuel h.
+    match &fuel with | | p end.
+    + simpl Bounded in &h.
+      ex &h quodlibet.
+    + match &p with | | p' end.
+      * ipso (&IH Nat0.Zero &h).
+      * ipso (&IH (Nat0.Positive &p') &h).
+Qed.
+
+(* Graph.Directed.arranging.bounding.filtering *)
+Local Lemma filtering
+  : forall {K : Type} (p : K -> Bool) (l : List K) (fuel : Nat0),
+      Bounded l fuel -> Bounded (List.filter p l) fuel.
+Proof.
+  intros K p l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros fuel h.
+    ipso I.
+  - intros fuel h.
+    match &fuel with | | q end.
+    + simpl Bounded in &h.
+      ex &h quodlibet.
+    + simpl List.filter in |- *.
+      match (&p &x) with | | end |- e.
+      * match &q with | | q' end.
+        -- ipso (&IH Nat0.Zero &h).
+        -- ipso (&IH (Nat0.Positive &q') &h).
+      * match &q with | | q' end.
+        -- ipso (arranging.bounding.extension (List.filter &p &l') Nat0.Zero (&IH Nat0.Zero &h)).
+        -- ipso
+            (arranging.bounding.extension (List.filter &p &l') (Nat0.Positive &q')
+              (&IH (Nat0.Positive &q') &h)).
+Qed.
+
+(* [x :: l] without one of its vertices is bounded where [l] is. *)
+(* Graph.Directed.arranging.bounding.strictness *)
+Local Lemma strictness
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (s : K) (l : List K) (x : K) (fuel : Nat0),
+      (x :: l)%list contains_member s -> Bounded l fuel ->
+      Bounded (others compare s (x :: l)%list) fuel.
+Proof.
+  intros K compare lt C s l.
+  match &l with | | y l' by IH end per List.induction.
+  - intros x fuel c b.
+    simpl others, List.filter in |- *.
+    match (Ordered.equal_to &compare &x &s) with | | end |- q.
+    + ipso I.
+    + match &c with | same | z end.
+      * let proof other := modus aequans (Ordered.comparison.equality.refutation &x &s), &q.
+        ex (&other (symm &same)) quodlibet.
+      * simpl List.Contains in &z.
+        ex &z quodlibet.
+  - intros x fuel c b.
+    simpl others, List.filter in |- *.
+    match (Ordered.equal_to &compare &x &s) with | | end |- q.
+    + ipso
+        (arranging.bounding.filtering
+          (fun (v : &K) . Bool.negate (Ordered.equal_to &compare v &s)) (&y :: &l')%list &fuel
+          &b).
+    + match &c with | same | later end.
+      * let proof other := modus aequans (Ordered.comparison.equality.refutation &x &s), &q.
+        ex (&other (symm &same)) quodlibet.
+      * match &fuel with | | r end.
+        -- simpl Bounded in &b.
+          ex &b quodlibet.
+        -- match &r with | | r' end.
+          ++ ipso (&IH &y Nat0.Zero &later &b).
+          ++ ipso (&IH &y (Nat0.Positive &r') &later &b).
+Qed.
+
+End bounding. (* Graph.Directed.arranging.bounding *)
+
+Module finishing. (* Graph.Directed.arranging.finishing *)
+
+(* Graph.Directed.arranging.finishing.boundedness *)
+Local Lemma boundedness
+  : forall {K : Type} (l : List K), Bounded l Nat0.Zero -> finish l = None -> Falsum.
+Proof.
+  intros K l b e.
+  match &l with | | x l' end.
+  - simpl finish in &e.
+    ex &e quodlibet.
+  - simpl Bounded in &b.
+    ex &b quodlibet.
+Qed.
+
+(* Graph.Directed.arranging.finishing.emptiness *)
+Local Lemma emptiness
+  : forall {K : Type} (l : List K) (order : List K),
+      finish l = Some order -> l = List.Nil /\ order = List.Nil.
+Proof.
+  intros K l order e.
+  match &l with | | x l' end.
+  - simpl finish in &e.
+    divide et impera.
+    + quod idem est.
+    + ipso (symm (Option.some.injectivity &e)).
+  - simpl finish in &e.
+    ex &e quodlibet.
+Qed.
+
+End finishing. (* Graph.Directed.arranging.finishing *)
+
+Module stepping. (* Graph.Directed.arranging.stepping *)
+
+(* Graph.Directed.arranging.stepping.emptiness *)
+Local Lemma emptiness
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat0),
+      arrange g fuel (@List.Nil K) = Some List.Nil.
+Proof.
+  intros K compare g fuel.
+  match &fuel with | | p end.
+  - ipso (Identity.reflexivity _).
+  - match &p with | | p' end.
+    + ipso (Identity.reflexivity _).
+    + ipso (Identity.reflexivity _).
+Qed.
+
+(* Graph.Directed.arranging.stepping.last *)
+Local Lemma last
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
+      (l : List K),
+      arrange g (Nat0.Positive Nat.One) (x :: l)%list
+      = match source g (x :: l)%list (x :: l)%list with
+        | None   => None
+        | Some s =>
+            match finish (others compare s (x :: l)%list) with
+            | None       => None
+            | Some order => Some (s :: order)%list
+            end
+        end.
+Proof.
+  intros K compare g x l.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* Graph.Directed.arranging.stepping.next *)
+Local Lemma next
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (fuel : Nat)
+      (x : K) (l : List K),
+      arrange g (Nat0.Positive (Nat.Successor fuel)) (x :: l)%list
+      = match source g (x :: l)%list (x :: l)%list with
+        | None   => None
+        | Some s =>
+            match arrange g (Nat0.Positive fuel) (others compare s (x :: l)%list) with
+            | None       => None
+            | Some order => Some (s :: order)%list
+            end
+        end.
+Proof.
+  intros K compare g fuel x l.
+  ipso (Identity.reflexivity _).
+Qed.
+
+End stepping. (* Graph.Directed.arranging.stepping *)
+
+(* Graph.Directed.arranging.emptiness *)
+Local Lemma emptiness
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare),
+      (forall (v : K), @List.Nil K contains_member v <-> @List.Nil K contains_member v)
+      /\ (forall (l1 : List K) (v : K) (l2 : List K),
+            @List.Nil K = (l1 ++ v :: l2)%list ->
+            ~ (l2 contains_member v)
+            /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+Proof.
+  intros K compare g.
+  divide et impera.
+  - intro v.
+    divide et impera.
+    + intro h.
+      ipso &h.
+    + intro h.
+      ipso &h.
+  - intros l1 v l2.
+    match &l1 with | | y l1' end.
+    + simpl List.concat in |- *.
+      intro e.
+      ex &e quodlibet.
+    + simpl List.concat in |- *.
+      intro e.
+      ex &e quodlibet.
+Qed.
+
+(* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
+(* Graph.Directed.arranging.covering *)
+Local Lemma covering
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (s : K) (rest : List K) (l : List K),
+      l contains_member s ->
+      (forall (v : K), rest contains_member v <-> others compare s l contains_member v) ->
+      forall (v : K), (s :: rest)%list contains_member v <-> l contains_member v.
+Proof.
+  intros K compare lt C s rest l inside covered v.
+  divide et impera.
+  - intro h.
+    match &h with | same | later end.
+    + leibniz &same in |- *.
+      ipso &inside.
+    + modus aequans (&covered &v), &later |- o.
+      match (modus aequans (arranging.exclusion &s &l &v), &o) with | i _ end.
+      ipso &i.
+  - intro h.
+    match (Bool.dichotomy (Ordered.equal_to &compare &v &s)) with | q | q end.
+    + ipso (disjoin (modus aequans (Ordered.comparison.equality.reflection &v &s), &q), _).
+    + let proof other := modus aequans (Ordered.comparison.equality.refutation &v &s), &q.
+      let proof o := modus aequans (arranging.exclusion &s &l &v), (conjoin &h, &other).
+      ipso (disjoin _, (modus aequans (&covered &v), &o)).
+Qed.
+
+(* A source [s] of [l] put before a sound order of the rest keeps every vertex
+ * once and before its successors.
+ *)
+(* Graph.Directed.arranging.ordering *)
+Local Lemma ordering
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (s : K) (rest : List K) (l : List K),
+      (forall (u : K), l contains_member u -> ~ Edge u s g) ->
+      (forall (v : K), rest contains_member v <-> others compare s l contains_member v) ->
+      (forall (v : K), (s :: rest)%list contains_member v <-> l contains_member v) ->
+      (forall (l1 : List K) (v : K) (l2 : List K),
+        rest = (l1 ++ v :: l2)%list ->
+        ~ (l2 contains_member v)
+        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)) ->
+      forall (l1 : List K) (v : K) (l2 : List K),
+        (s :: rest)%list = (l1 ++ v :: l2)%list ->
+        ~ (l2 contains_member v)
+        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g).
+Proof.
+  intros K compare lt C g s rest l blocked covered coverage ordered l1 v l2.
+  match &l1 with | | y l1' end.
+  - simpl List.concat in |- *.
+    intro e.
+    match (List.cons.injectivity &e) with | sv rl end.
+    leibniz <- &sv in |- *.
+    leibniz <- &rl in |- *.
+    divide et impera.
+    + simpl (~ _) in |- *.
+      intro c.
+      modus aequans (&covered &s), &c |- o.
+      match (modus aequans (arranging.exclusion &s &l &s), &o) with | _ other end.
+      ex (&other (refl &s)) quodlibet.
+    + intros u c.
+      ipso (&blocked &u (modus aequans (&coverage &u), &c)).
+  - intro e.
+    let proof e' : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list := &e.
+    match (List.cons.injectivity &e') with | _ rl end.
+    ipso (&ordered &l1' &v &l2 &rl).
+Qed.
+
+(* A source [s] of [l] put before a sound order of the rest is a sound order of
+ * [l].
+ *)
+(* Graph.Directed.arranging.placing *)
+Local Lemma placing
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (l : List K) (s : K) (rest : List K),
+      source g l l = Some s ->
+      (forall (v : K), rest contains_member v <-> others compare s l contains_member v) ->
+      (forall (l1 : List K) (v : K) (l2 : List K),
+        rest = (l1 ++ v :: l2)%list ->
+        ~ (l2 contains_member v)
+        /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)) ->
+      (forall (v : K), (s :: rest)%list contains_member v <-> l contains_member v)
+      /\ (forall (l1 : List K) (v : K) (l2 : List K),
+            (s :: rest)%list = (l1 ++ v :: l2)%list ->
+            ~ (l2 contains_member v)
+            /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+Proof.
+  intros K compare lt C g l s rest choice covered ordered.
+  match (arranging.selection &g &l &l &s &choice) with | inside free end.
+  let proof blocked := arranging.entering.absence &g &s &l &free.
+  let proof coverage := arranging.covering &s &rest &l &inside &covered.
+  divide et impera.
+  - ipso &coverage.
+  - ipso (arranging.ordering &g &s &rest &l &blocked &covered &coverage &ordered).
+Qed.
+
+(* What [arrange] answers holds the vertices of [l], each once and before its
+ * successors.
+ *)
+(* Graph.Directed.arranging.soundness *)
+Local Lemma soundness
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K)
+      (order : List K),
+      arrange g fuel l = Some order ->
+      (forall (v : K), order contains_member v <-> l contains_member v)
+      /\ (forall (l1 : List K) (v : K) (l2 : List K),
+            order = (l1 ++ v :: l2)%list ->
+            ~ (l2 contains_member v)
+            /\ (forall (u : K), (v :: l2)%list contains_member u -> ~ Edge u v g)).
+Proof.
+  intros K compare lt C g fuel.
+  match &fuel with | | p end.
+  - intros l order.
+    match &l with | | x l' end.
+    + intro e.
+      let proof e' : Some (@List.Nil &K) = Some &order := &e.
+      leibniz <- (Option.some.injectivity &e') in |- *.
+      ipso (arranging.emptiness &g).
+    + intro e.
+      let proof e' : @None (List &K) = Some &order := &e.
+      ex &e' quodlibet.
+  - match &p with | | q by IH end per Nat.induction.
+    + intros l order.
+      match &l with | | x l' end.
+      * intro e.
+        leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in &e.
+        leibniz <- (Option.some.injectivity &e) in |- *.
+        ipso (arranging.emptiness &g).
+      * leibniz (arranging.stepping.last &g &x &l') in |- *.
+        match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
+        -- intro e.
+          ex &e quodlibet.
+        -- match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
+          ++ intro e.
+            ex &e quodlibet.
+          ++ intro e.
+            leibniz <- (Option.some.injectivity &e) in |- *.
+            match (arranging.finishing.emptiness (others &compare &s (&x :: &l')%list) &rest &r)
+              with | none empty end.
+            leibniz &empty in |- *.
+            match (arranging.emptiness &g) with | _ ordered end.
+            lemma covered
+              : forall (v : &K),
+                  @List.Nil &K contains_member v
+                  <-> others &compare &s (&x :: &l')%list contains_member v.
+            {
+              intro v.
+              leibniz &none in |- *.
+              divide et impera.
+              - intro h.
+                ipso &h.
+              - intro h.
+                ipso &h.
+            }
+            ipso (arranging.placing &g (&x :: &l')%list &s List.Nil &choice &covered &ordered).
+    + intros l order.
+      match &l with | | x l' end.
+      * intro e.
+        leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in &e.
+        leibniz <- (Option.some.injectivity &e) in |- *.
+        ipso (arranging.emptiness &g).
+      * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
+        match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
+        -- intro e.
+          ex &e quodlibet.
+        -- match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
+            with | | rest end |- r.
+          ++ intro e.
+            ex &e quodlibet.
+          ++ intro e.
+            leibniz <- (Option.some.injectivity &e) in |- *.
+            match (&IH (others &compare &s (&x :: &l')%list) &rest &r) with | covered ordered end.
+            ipso (arranging.placing &g (&x :: &l')%list &s &rest &choice &covered &ordered).
+Qed.
+
+(* Where every vertex of [l] has a vertex of [l] before it on a path, some vertex
+ * lies on a cycle.
+ *)
+(* Graph.Directed.arranging.cycle *)
+Local Lemma cycle
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (l : List K),
+      (forsome (w : K), l contains_member w) ->
+      (forall (m : K), l contains_member m ->
+        forsome (u : K),
+          l contains_member u /\ Closure.Transitive (fun (x : K) (y : K) . Edge x y g) u m) ->
+      forsome (v : K), Closure.Transitive (fun (x : K) (y : K) . Edge x y g) v v.
+Proof.
+  intros K compare g l.
+  match &l with | | x l' by IH end per List.induction.
+  - intros w all.
+    match &w with | introduction w' inside end.
+    simpl Container.Contains, List.List_container, List.Contains in &inside.
+    ex &inside quodlibet.
+  - intros w all.
+    match (&all &x (disjoin (refl &x), _)) with | introduction u h end.
+    match &h with | inside t end.
+    match &inside with | same | later end.
+    + leibniz &same in &t.
+      exists &x.
+      ipso &t.
+    + lemma all'
+        : forall (m : &K), &l' contains_member m ->
+            forsome (p : &K),
+              &l' contains_member p
+              /\ Closure.Transitive (fun (a : &K) (b : &K) . Edge a b &g) p m.
+      {
+        intros m c.
+        match (&all m (disjoin _, &c)) with | introduction p hp end.
+        match &hp with | pin tp end.
+        match &pin with | px | pl end.
+        - leibniz &px in &tp.
+          exists &u.
+          divide et impera.
+          + ipso &later.
+          + ipso (Closure.Transitive.transitivity &u &x &m &t &tp).
+        - exists &p.
+          divide et impera.
+          + ipso &pl.
+          + ipso &tp.
+      }
+      ipso (&IH (Exists.introduction &u &later) &all').
+Qed.
+
+(* Where no vertex of [x :: l] is a source of it, [g] has a cycle. *)
+(* Graph.Directed.arranging.stuck *)
+Local Lemma stuck
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (x : K)
+      (l : List K),
+      Acyclic g -> source g (x :: l)%list (x :: l)%list = None -> Falsum.
+Proof.
+  intros K compare g x l a choice.
+  let proof none := arranging.exhaustion &g (&x :: &l)%list (&x :: &l)%list &choice.
+  lemma all
+    : forall (m : &K), (&x :: &l)%list contains_member m ->
+        forsome (u : &K),
+          (&x :: &l)%list contains_member u
+          /\ Closure.Transitive (fun (p : &K) (q : &K) . Edge p q &g) u m.
+  {
+    intros m c.
+    match (arranging.entering.presence &g m (&x :: &l)%list (&none m &c))
+      with | introduction u h end.
+    match &h with | inside edge end.
+    exists &u.
+    divide et impera.
+    - ipso &inside.
+    - ipso (Closure.Transitive.inclusion &u &m &edge).
+  }
+  match (arranging.cycle &g (&x :: &l)%list (Exists.introduction &x (disjoin (refl &x), _)) &all)
+    with | introduction v t end.
+  ex (&a &v &t) quodlibet.
+Qed.
+
+(* Without a cycle, and with [fuel] no less than the length of [l], [arrange]
+ * never gives [None].
+ *)
+(* Graph.Directed.arranging.completeness *)
+Local Lemma completeness
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (fuel : Nat0) (l : List K),
+      Acyclic g -> Bounded l fuel -> arrange g fuel l = None -> Falsum.
+Proof.
+  intros K compare lt C g fuel.
+  match &fuel with | | p end.
+  - intros l a b e.
+    ipso (arranging.finishing.boundedness &l &b &e).
+  - match &p with | | q by IH end per Nat.induction.
+    + intros l a b.
+      match &l with | | x l' end.
+      * leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in |- *.
+        intro e.
+        ex &e quodlibet.
+      * leibniz (arranging.stepping.last &g &x &l') in |- *.
+        match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
+        -- intro e.
+          ipso (arranging.stuck &g &x &l' &a &choice).
+        -- match (finish (others &compare &s (&x :: &l')%list)) with | | rest end |- r.
+          ++ intro e.
+            match (arranging.selection &g (&x :: &l')%list (&x :: &l')%list &s &choice)
+              with | inside _ end.
+            ipso
+              (arranging.finishing.boundedness (others &compare &s (&x :: &l')%list)
+                (arranging.bounding.strictness &s &l' &x Nat0.Zero &inside &b) &r).
+          ++ intro e.
+            ex &e quodlibet.
+    + intros l a b.
+      match &l with | | x l' end.
+      * leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in |- *.
+        intro e.
+        ex &e quodlibet.
+      * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
+        match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
+        -- intro e.
+          ipso (arranging.stuck &g &x &l' &a &choice).
+        -- match (arrange &g (Nat0.Positive &q) (others &compare &s (&x :: &l')%list))
+            with | | rest end |- r.
+          ++ intro e.
+            match (arranging.selection &g (&x :: &l')%list (&x :: &l')%list &s &choice)
+              with | inside _ end.
+            ipso
+              (&IH (others &compare &s (&x :: &l')%list) &a
+                (arranging.bounding.strictness &s &l' &x (Nat0.Positive &q) &inside &b) &r).
+          ++ intro e.
+            ex &e quodlibet.
+Qed.
+
+(* A graph with a topological order has no cycle. *)
+(* Graph.Directed.arranging.acyclicity *)
+Local Lemma acyclicity
+  : forall {K : Type} {compare : K -> K -> Comparison} (g : Directed compare) (order : List K),
+      Topological order g -> Acyclic g.
+Proof.
+  intros K compare g order h.
+  match &h with | covered ordered end.
+  lemma split
+    : forall (a : &K) (l : List &K),
+        l contains_member a -> forsome (q : List &K), forsome (r : List &K), l = (q ++ a :: r)%list.
+  {
+    intros a l.
+    match &l with | | y l' by IH end per List.induction.
+    - intro c.
+      simpl Container.Contains, List.List_container, List.Contains in &c.
+      ex &c quodlibet.
+    - intro c.
+      match &c with | same | later end.
+      + exists (@List.Nil &K), &l'.
+        leibniz &same in |- *.
+        simpl List.concat in |- *.
+        quod idem est.
+      + match (&IH &later) with | introduction q h' end.
+        match &h' with | introduction r e end.
+        exists (&y :: &q)%list, &r.
+        leibniz &e in |- *.
+        simpl List.concat in |- *.
+        quod idem est.
+  }
+  lemma regroup
+    : forall (q : List &K) (a : &K) (r : List &K) (b : &K) (l2 : List &K),
+        ((q ++ a :: r) ++ b :: l2)%list = (q ++ a :: (r ++ b :: l2))%list.
+  {
+    intros q a r b l2.
+    leibniz (List.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list) in |- *.
+    simpl List.concat in |- *.
+    quod idem est.
+  }
+  lemma before
+    : forall (a : &K) (b : &K), Edge a b &g ->
+        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ b :: l2)%list -> l1 contains_member a.
+  {
+    intros a b f l1 l2 e.
+    let proof inside := modus aequans (&covered &a), (arranging.origin &a &b &g &f).
+    leibniz &e in &inside.
+    modus aequans (List.membership.distributivity.over.concatenation &a &l1 (&b :: &l2)%list),
+      &inside |- d.
+    match &d with | left | right end.
+    - ipso &left.
+    - match (&ordered &l1 &b &l2 &e) with | _ none end.
+      ex (&none &a &right &f) quodlibet.
+  }
+  lemma beyond
+    : forall (a : &K) (b : &K) (c : &K), Edge a b &g ->
+        (forall (l1 : List &K) (l2 : List &K),
+          &order = (l1 ++ c :: l2)%list -> l1 contains_member b) ->
+        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ c :: l2)%list -> l1 contains_member a.
+  {
+    intros a b c f IH l1 l2 e.
+    match (&split &b &l1 (&IH &l1 &l2 &e)) with | introduction q h' end.
+    match &h' with | introduction r e' end.
+    lemma whole : &order = (&q ++ &b :: (&r ++ &c :: &l2))%list.
+    {
+      leibniz &e, &e' in |- *.
+      ipso (&regroup &q &b &r &c &l2).
+    }
+    let proof ina := &before &a &b &f &q (&r ++ &c :: &l2)%list &whole.
+    leibniz &e' in |- *.
+    ipso
+      (modus aequans (List.membership.distributivity.over.concatenation &a &q (&b :: &r)%list),
+        (disjoin &ina, _)).
+  }
+  lemma earlier
+    : forall (a : &K) (b : &K),
+        Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) a b ->
+        forall (l1 : List &K) (l2 : List &K), &order = (l1 ++ b :: l2)%list -> l1 contains_member a.
+  {
+    ipso
+      (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
+        (fun (a : &K) (b : &K) .
+          forall (l1 : List &K) (l2 : List &K),
+            &order = (l1 ++ b :: l2)%list -> l1 contains_member a)
+        &before
+        (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
+            (_ : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
+            (IH : forall (l1 : List &K) (l2 : List &K),
+              &order = (l1 ++ c :: l2)%list -> l1 contains_member b) .
+          &beyond a b c f IH)).
+  }
+  simpl Acyclic in |- *.
+  intro v.
+  simpl (~ _) in |- *.
+  intro t.
+  lemma vertex : Contains &v &g.
+  {
+    ipso
+      (Closure.Transitive.induction &K (fun (x : &K) (y : &K) . Edge x y &g)
+        (fun (a : &K) (_ : &K) . Contains a &g)
+        (fun (a : &K) (b : &K) (f : Edge a b &g) . arranging.origin a b &g f)
+        (fun (a : &K) (b : &K) (c : &K) (f : Edge a b &g)
+            (_ : Closure.Transitive (fun (x : &K) (y : &K) . Edge x y &g) b c)
+            (_ : Contains b &g) .
+          arranging.origin a b &g f)
+        &v &v &t).
+  }
+  let proof inside := modus aequans (&covered &v), &vertex.
+  match (&split &v &order &inside) with | introduction l1 h1 end.
+  match &h1 with | introduction l2 e end.
+  match (&split &v &l1 (&earlier &v &v &t &l1 &l2 &e)) with | introduction q h2 end.
+  match &h2 with | introduction r e' end.
+  lemma whole : &order = (&q ++ &v :: (&r ++ &v :: &l2))%list.
+  {
+    leibniz &e, &e' in |- *.
+    ipso (&regroup &q &v &r &v &l2).
+  }
+  match (&ordered &q &v (&r ++ &v :: &l2)%list &whole) with | once _ end.
+  simpl (~ _) in &once.
+  ipso
+    (&once
+      (modus aequans (List.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
+        (disjoin _, (disjoin (refl &v), _)))).
+Qed.
+
+End arranging. (* Graph.Directed.arranging *)
+
+Module sorting. (* Graph.Directed.sorting *)
+
+Module topological. (* Graph.Directed.sorting.topological *)
+
+(* Graph.Directed.sorting.topological.soundness *)
+Theorem soundness
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare) (l : List K),
+      sort.topological g = Some l -> Topological l g.
+Proof.
+  intros K compare lt C g l e.
+  match
+    (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g) &l &e)
+    with | covered ordered end.
+  simpl Topological in |- *.
+  divide et impera.
+  - intro v.
+    divide et impera.
+    + intro h.
+      ipso (modus aequans (vertices.membership &v &g), (modus aequans (&covered &v), &h)).
+    + intro h.
+      ipso (modus aequans (&covered &v), (modus aequans (vertices.membership &v &g), &h)).
+  - ipso &ordered.
+Qed.
+
+(* Graph.Directed.sorting.topological.failure *)
+Theorem failure
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare),
+      sort.topological g = None <-> ~ Acyclic g.
+Proof.
+  intros K compare lt C g.
+  divide et impera.
+  - intro e.
+    simpl (~ _) in |- *.
+    intro a.
+    lemma start : Bounded (vertices &g) (Nat0.Fast.convert.into.nat0 (count.vertices &g)).
+    {
+      leibniz (counting.vertices.specification &g) in |- *.
+      ipso (arranging.bounding.length (vertices &g)).
+    }
+    ipso
+      (arranging.completeness &g (Nat0.Fast.convert.into.nat0 (count.vertices &g)) (vertices &g)
+        &a &start &e).
+  - intro n.
+    match (sort.topological &g) with | | l end |- e.
+    + quod idem est.
+    + ex (&n (arranging.acyclicity &g &l (sorting.topological.soundness &g &l &e))) quodlibet.
+Qed.
+
+End topological. (* Graph.Directed.sorting.topological *)
+
+End sorting. (* Graph.Directed.sorting *)
+
+Module acyclicity. (* Graph.Directed.acyclicity *)
+
+(* Graph.Directed.acyclicity.reflection *)
+Theorem reflection
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (g : Directed compare),
+      Assert (test.acyclic g) <-> Acyclic g.
+Proof.
+  intros K compare lt C g.
+  simpl test.acyclic, Option.test.some in |- *.
+  match (sort.topological &g) with | | l end |- e.
+  - divide et impera.
+    + intro h.
+      simpl Assert in &h.
+      ex &h quodlibet.
+    + intro a.
+      let proof n := modus aequans (sorting.topological.failure &g), &e.
+      ex (&n &a) quodlibet.
+  - divide et impera.
+    + intro h.
+      ipso (arranging.acyclicity &g &l (sorting.topological.soundness &g &l &e)).
+    + intro a.
+      ipso (modus aequans (Assert.specification true), (refl true)).
+Qed.
+
+End acyclicity. (* Graph.Directed.acyclicity *)
 
 End Directed. (* Graph.Directed *)
 
