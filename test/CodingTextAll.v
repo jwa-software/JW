@@ -987,3 +987,23 @@ Definition coding_text_all_computes_utf8_string_compare
 Definition coding_text_all_computes_utf8_string_min
   : Utf8.String.min "pear"%utf8 "peach"%utf8 = "peach"%utf8
   := Identity.reflexivity _.
+
+Definition coding_text_all_computes_ascii_string_test_member
+  : Ascii.String.test.member "b"%ac "abc"%a = true
+    /\ Ascii.String.test.member "B"%ac "abc"%a = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_text_all_delivers_ascii_string_membership_reflection
+  : forall (c : Ascii) (s : Ascii.String),
+      Assert (Ascii.String.test.member c s) <-> Ascii.String.Contains c s
+  := Ascii.String.membership.reflection.
+
+Definition coding_text_all_computes_utf8_string_test_member
+  : Utf8.String.test.member "b"%utf8c "abc"%utf8 = true
+    /\ Utf8.String.test.member "B"%utf8c "abc"%utf8 = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_text_all_delivers_utf8_string_membership_reflection
+  : forall (c : Utf8) (s : Utf8.String),
+      Assert (Utf8.String.test.member c s) <-> Utf8.String.Contains c s
+  := Utf8.String.membership.reflection.

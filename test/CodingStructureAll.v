@@ -208,3 +208,45 @@ Definition coding_structure_all_delivers_queue_priority_shared_law
         Queue.Priority.Min.Ordered le h -> Queue.Priority.top h = Some m
         -> Queue.Priority.All (fun (b : A) . le m b = true) h
   := @Tree.Heap.Min.top.minimality.
+
+Definition coding_structure_all_computes_queue_test_member
+  : Queue.test.member (C := Comparable.Bool_comparable) Bool.false
+      (Queue.push Bool.true (Queue.push Bool.false Queue.empty))
+    = Bool.true
+    /\ Queue.test.member (C := Comparable.Bool_comparable) Bool.false
+        (Queue.push Bool.true (Queue.push Bool.true Queue.empty))
+      = Bool.false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_structure_all_delivers_queue_membership_reflection
+  : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (q : Queue A),
+      Assert.Assert (Queue.test.member a q) <-> Queue.Contains a q
+  := @Queue.membership.reflection.
+
+Definition coding_structure_all_computes_queue_de_test_member
+  : Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
+      (Queue.DE.push.front Bool.true (Queue.DE.push.rear Bool.false Queue.DE.empty))
+    = Bool.true
+    /\ Queue.DE.test.member (C := Comparable.Bool_comparable) Bool.false
+        (Queue.DE.push.front Bool.true (Queue.DE.push.rear Bool.true Queue.DE.empty))
+      = Bool.false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_structure_all_computes_queue_priority_test_member
+  : Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.true
+      (Queue.Priority.node Queue.Priority.empty Bool.true Queue.Priority.empty)
+    = Bool.true
+    /\ Queue.Priority.test.member (C := Comparable.Bool_comparable) Bool.false
+        (Queue.Priority.node Queue.Priority.empty Bool.true Queue.Priority.empty)
+      = Bool.false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_structure_all_delivers_queue_priority_membership_reflection
+  : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (h : Queue.Priority A),
+      Assert.Assert (Queue.Priority.test.member a h) <-> Queue.Priority.Contains a h
+  := @Queue.Priority.membership.reflection.
+
+Definition coding_structure_all_delivers_queue_de_membership_reflection
+  : forall (A : Type) (C : Comparable.Comparable.T A) (a : A) (d : Queue.DE A),
+      Assert.Assert (Queue.DE.test.member a d) <-> Queue.DE.Contains a d
+  := @Queue.DE.membership.reflection.
