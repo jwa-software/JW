@@ -76,6 +76,34 @@ The proof is read as written first; when both readings fail, the error is the fi
 
 ---
 
+## Moving a statement into the unary types
+
+**`mutatis mutandis` moves a statement about a binary number into the unary type its conversion lands in**, where the laws are: `Nat.Fast` into `Nat`, `Nat0.Fast` into `Nat0`, `Bin.Signed` into `Integer`. It is declared in `Core/Tactic/MUTATIS_MUTANDIS.v`.
+
+- `mutatis mutandis in |- *` moves the goal;
+- `mutatis mutandis in &h1, &h2` moves hypotheses;
+- `mutatis mutandis in &h1, &h2 |- *` moves both;
+- `mutatis mutandis in *` moves every place where something moves.
+
+**What moves:**
+
+1. An equation `x = y` becomes `into x = into y`, and a relation with a conversion law, such as `x < y` or `x <= y`, becomes the relation of the unary type; either may stand beneath any number of `~`.
+2. `into` is then pushed through every operation with a law (`+`, `*`, `/.`, `%.`, `&&`, `shift.left`, ...) and through every constructor, until it stands on variables and on terms with no law, which it keeps.
+3. A literal becomes its bits: `10%nat0_fast` becomes `Nat0.Positive (Nat.append.bit false 1)`.
+
+```
+Goal forall (a : Nat0.Fast) (d : Nat.Fast), (a < Nat0.Fast.Positive d -> a %. d = a)%nat0_fast.
+Proof.
+  intros a d h.
+  mutatis mutandis in &h |- *.
+  ipso (Nat0.modulo.identity _ _ &h).
+Qed.
+```
+
+**What it refuses:** a place with nothing to move. It does not move beneath `/\`, `->` or a quantifier, so a conjunction is split first, and a fact the binary type needs is stated as a `lemma` whose proof moves it. A conversion and its laws join the tactic by `Ltac2 Set MUTATIS_MUTANDIS.conversions` and `Ltac2 Set MUTATIS_MUTANDIS.laws` in the file that proves them, as `Nat.v`, `Nat0.v`, `Bin.v` and `Rational.v` do.
+
+---
+
 ## Principles
 
 1. **Nothing is reduced on your behalf.**

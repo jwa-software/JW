@@ -21,7 +21,7 @@ Module Syllogism. (* Syllogism *)
 (* Barbara: every M is P, every S is M, so every S is P. The name's three
  * [a]s are the three universal affirmative propositions.
  *)
-(* Barbara *)
+(* Syllogism.Barbara *)
 Theorem Barbara
   : forall {A : Type} {S : A -> Prop} {M : A -> Prop} {P : A -> Prop},
       (forall (x : A), M x -> P x) ->

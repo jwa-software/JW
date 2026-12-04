@@ -15,6 +15,7 @@ Module Abjunction. (* Abjunction *)
 (* Abjunction is material nonimplication: [A] holds and [B] does not, the
  * one case in which [A -> B] fails.
  *)
+(* Abjunction.T *)
 Inductive T (A : Prop) (B : Prop) : Prop :=
   | introduction : A -> ~ B -> T A B.
 
@@ -28,12 +29,12 @@ Notation "A -/> B" := (Abjunction A B)
 (* [abjoin a, nb] : [A -/> B], from [a : A] and [nb : ~ B]. *)
 Notation "'abjoin' a , nb" := (Abjunction.introduction a nb) (only parsing).
 
-Module exclusion. (* exclusion *)
+Module exclusion. (* Abjunction.exclusion *)
 
 (* Two propositions are incompatible when they cannot both hold: an
  * abjunction and the conditional between the same two sides.
  *)
-(* exclusion.conditional *)
+(* Abjunction.exclusion.conditional *)
 Theorem conditional
   : forall {A : Prop} {B : Prop}, A -/> B -> ~ (A -> B).
 Proof.
@@ -47,11 +48,11 @@ Proof.
   ipso facto.
 Qed.
 
-End exclusion. (* exclusion *)
+End exclusion. (* Abjunction.exclusion *)
 
-Module negation. (* negation *)
+Module negation. (* Abjunction.negation *)
 
-(* negation.specification *)
+(* Abjunction.negation.specification *)
 Theorem specification
   : forall (A : Prop) (B : Prop), ~ (A -/> B) <-> (A -> ~ ~ B).
 Proof.
@@ -69,8 +70,9 @@ Proof.
     ipso (f a nb).
 Qed.
 
-End negation. (* negation *)
+End negation. (* Abjunction.negation *)
 
+(* Abjunction.congruence *)
 Theorem congruence
   : forall {A1 : Prop} {A2 : Prop} {B1 : Prop} {B2 : Prop},
       (A1 <-> A2) -> (B1 <-> B2) -> (A1 -/> B1 <-> A2 -/> B2).

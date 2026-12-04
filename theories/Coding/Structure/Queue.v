@@ -9,6 +9,9 @@ From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
 From JW Require Import Types.Number.Nat0.
+From JW Require Import Types.Typeclass.Container.
+From JW Require Import Types.Typeclass.Iterable.
+From JW Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -17,6 +20,7 @@ Module Queue. (* Queue *)
 (* A queue is a front list, read from its head, and a rear list, held
  * reversed, so that both ends are reached at a head.
  *)
+(* Queue.T *)
 Inductive T (A : Type) : Type :=
   | introduction : List A -> List A -> T A.
 
@@ -28,7 +32,7 @@ Local Open Scope jw_list_scope.
 Local Open Scope jw_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
-(* induction *)
+(* Queue.induction *)
 Definition induction
   : forall (A : Type) (P : Queue A -> Prop),
       (forall (front : List A) (rear : List A), P (Queue.introduction front rear)) ->
@@ -40,14 +44,14 @@ Definition induction
       | Queue.introduction front rear => step front rear
       end.
 
-(* empty *)
+(* Queue.empty *)
 (* [forall {A : Type}, Queue A] *)
 Definition empty := fun {A : Type} . Queue.introduction (A := A) [] [].
 
 (* A front list left empty takes the rear list, reversed, so that the front
  * is empty only when the whole queue is.
  *)
-(* balance *)
+(* Queue.balance *)
 (* [forall {A : Type}, Queue A -> Queue A] *)
 Definition balance := fun {A : Type} (q : Queue A) .
   match q with
@@ -56,7 +60,7 @@ Definition balance := fun {A : Type} (q : Queue A) .
   end.
 
 (* [a] goes onto the rear list, at its head. *)
-(* push *)
+(* Queue.push *)
 (* [forall {A : Type}, A -> Queue A -> Queue A] *)
 Definition push := fun {A : Type} (a : A) (q : Queue A) .
   match q with
@@ -66,7 +70,7 @@ Definition push := fun {A : Type} (a : A) (q : Queue A) .
 (* The head of the front list and the queue left; a front list that is empty
  * while the rear is not, which [balance] never leaves, is read reversed.
  *)
-(* pop *)
+(* Queue.pop *)
 (* [forall {A : Type}, Queue A -> Option (A * Queue A)] *)
 Definition pop := fun {A : Type} (q : Queue A) .
   match q return Option (A * Queue A) with
@@ -79,7 +83,7 @@ Definition pop := fun {A : Type} (q : Queue A) .
   end.
 
 (* The element [pop] would take, read in place. *)
-(* top *)
+(* Queue.top *)
 (* [forall {A : Type}, Queue A -> Option A] *)
 Definition top := fun {A : Type} (q : Queue A) .
   match q with
@@ -87,25 +91,31 @@ Definition top := fun {A : Type} (q : Queue A) .
   | Queue.introduction [] rear    => List.head (List.reverse.fast rear)
   end.
 
-Module convert. (* convert *)
+Module convert. (* Queue.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Queue.convert.into *)
 
 (* The elements in the order [pop] takes them. *)
-(* convert.into.list *)
+(* Queue.convert.into.list *)
 (* [forall {A : Type}, Queue A -> List A] *)
 Definition list := fun {A : Type} (q : Queue A) .
   match q with
   | Queue.introduction front rear => front ++ List.reverse.fast rear
   end.
 
-End into. (* convert.into *)
+End into. (* Queue.convert.into *)
 
-End convert. (* convert *)
+End convert. (* Queue.convert *)
 
-Module empty. (* empty *)
+(* [a] is an element of [q], read on the list of its elements. *)
+(* Queue.Contains *)
+(* [forall {A : Type}, A -> Queue A -> Prop] *)
+Definition Contains := fun {A : Type} (a : A) (q : Queue A) .
+  List.Contains a (convert.into.list q).
 
-(* empty.conversion *)
+Module empty. (* Queue.empty *)
+
+(* Queue.empty.conversion *)
 Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
 Proof.
   intros A.
@@ -115,11 +125,11 @@ Proof.
   quod idem est.
 Qed.
 
-End empty. (* empty *)
+End empty. (* Queue.empty *)
 
-Module balancing. (* balancing *)
+Module balancing. (* Queue.balancing *)
 
-(* balancing.conversion *)
+(* Queue.balancing.conversion *)
 Theorem conversion
   : forall {A : Type} (q : Queue A), convert.into.list (balance q) = convert.into.list q.
 Proof.
@@ -135,11 +145,11 @@ Proof.
     quod idem est.
 Qed.
 
-End balancing. (* balancing *)
+End balancing. (* Queue.balancing *)
 
-Module pushing. (* pushing *)
+Module pushing. (* Queue.pushing *)
 
-(* pushing.conversion *)
+(* Queue.pushing.conversion *)
 Theorem conversion
   : forall {A : Type} (a : A) (q : Queue A),
       convert.into.list (push a q) = List.append (convert.into.list q) a.
@@ -162,11 +172,11 @@ Proof.
   quod idem est.
 Qed.
 
-End pushing. (* pushing *)
+End pushing. (* Queue.pushing *)
 
-Module popping. (* popping *)
+Module popping. (* Queue.popping *)
 
-(* popping.conversion *)
+(* Queue.popping.conversion *)
 Theorem conversion
   : forall {A : Type} (q : Queue A),
       Option.map (Product.map.second convert.into.list) (pop q)
@@ -196,12 +206,12 @@ Proof.
     quod idem est.
 Qed.
 
-End popping. (* popping *)
+End popping. (* Queue.popping *)
 
 (* The laws of [top]. *)
-Module retrieval. (* retrieval *)
+Module retrieval. (* Queue.retrieval *)
 
-(* retrieval.conversion *)
+(* Queue.retrieval.conversion *)
 Theorem conversion
   : forall {A : Type} (q : Queue A), top q = List.head (convert.into.list q).
 Proof.
@@ -214,13 +224,36 @@ Proof.
     quod idem est.
 Qed.
 
-End retrieval. (* retrieval *)
+End retrieval. (* Queue.retrieval *)
+
+(* A queue walks as the list of its elements in the order [pop] takes them. *)
+Instance Queue_iterable
+  : forall {A : Type}, Iterable (Queue A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (q : Queue A) . convert.into.list q
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Queue.iteration *)
+
+(* Queue.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (q : Queue A),
+      List.convert.from.iterator (Iterable.seed q) = convert.into.list q.
+Proof.
+  intros A q.
+  ipso (List.conversion.iterator.identity (convert.into.list &q)).
+Qed.
+
+End iteration. (* Queue.iteration *)
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.
  *)
 Module DE. (* Queue.DE *)
 
+(* Queue.DE.T *)
 Inductive T (A : Type) : Type :=
   | introduction : List A -> List A -> T A.
 
@@ -229,7 +262,7 @@ Arguments introduction {A} front rear.
 Abbreviation DE := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
-(* DE.induction *)
+(* Queue.DE.induction *)
 Definition induction
   : forall (A : Type) (P : DE A -> Prop),
       (forall (front : List A) (rear : List A), P (DE.introduction front rear)) ->
@@ -241,53 +274,53 @@ Definition induction
       | DE.introduction front rear => step front rear
       end.
 
-(* DE.empty *)
+(* Queue.DE.empty *)
 (* [forall {A : Type}, DE A] *)
 Definition empty := fun {A : Type} . DE.introduction (A := A) [] [].
 
 (* A side left empty while the other holds two or more elements takes half
  * of the other, so that each end is again at a head of a list.
  *)
-(* DE.balance *)
+(* Queue.DE.balance *)
 (* [forall {A : Type}, DE A -> DE A] *)
 Definition balance := fun {A : Type} (d : DE A) .
   match d with
   | DE.introduction front rear =>
       match front, rear with
       | [], _ :: _ :: _ =>
-          let k := Nat0.divide (List.length rear) (Nat.Successor Nat.One) in
+          let k := Nat0.Fast.halve (List.length rear) in
           DE.introduction (List.reverse.fast (List.drop k rear)) (List.take k rear)
       | _ :: _ :: _, [] =>
-          let k := Nat0.divide (List.length front) (Nat.Successor Nat.One) in
+          let k := Nat0.Fast.halve (List.length front) in
           DE.introduction (List.take k front) (List.reverse.fast (List.drop k front))
       | _, _ => d
       end
   end.
 
-Module push. (* DE.push *)
+Module push. (* Queue.DE.push *)
 
-(* DE.push.front *)
+(* Queue.DE.push.front *)
 (* [forall {A : Type}, A -> DE A -> DE A] *)
 Definition front := fun {A : Type} (a : A) (d : DE A) .
   match d with
   | DE.introduction f r => balance (DE.introduction (a :: f) r)
   end.
 
-(* DE.push.rear *)
+(* Queue.DE.push.rear *)
 (* [forall {A : Type}, A -> DE A -> DE A] *)
 Definition rear := fun {A : Type} (a : A) (d : DE A) .
   match d with
   | DE.introduction f r => balance (DE.introduction f (a :: r))
   end.
 
-End push. (* DE.push *)
+End push. (* Queue.DE.push *)
 
-Module pop. (* DE.pop *)
+Module pop. (* Queue.DE.pop *)
 
 (* A side that is empty while the other is not, which [balance] leaves only
  * with one element, is read from the other side reversed.
  *)
-(* DE.pop.front *)
+(* Queue.DE.pop.front *)
 (* [forall {A : Type}, DE A -> Option (A * DE A)] *)
 Definition front := fun {A : Type} (d : DE A) .
   match d return Option (A * DE A) with
@@ -299,7 +332,7 @@ Definition front := fun {A : Type} (d : DE A) .
       end
   end.
 
-(* DE.pop.rear *)
+(* Queue.DE.pop.rear *)
 (* [forall {A : Type}, DE A -> Option (A * DE A)] *)
 Definition rear := fun {A : Type} (d : DE A) .
   match d return Option (A * DE A) with
@@ -311,11 +344,11 @@ Definition rear := fun {A : Type} (d : DE A) .
       end
   end.
 
-End pop. (* DE.pop *)
+End pop. (* Queue.DE.pop *)
 
-Module top. (* DE.top *)
+Module top. (* Queue.DE.top *)
 
-(* DE.top.front *)
+(* Queue.DE.top.front *)
 (* [forall {A : Type}, DE A -> Option A] *)
 Definition front := fun {A : Type} (d : DE A) .
   match d with
@@ -323,7 +356,7 @@ Definition front := fun {A : Type} (d : DE A) .
   | DE.introduction [] r       => List.head (List.reverse.fast r)
   end.
 
-(* DE.top.rear *)
+(* Queue.DE.top.rear *)
 (* [forall {A : Type}, DE A -> Option A] *)
 Definition rear := fun {A : Type} (d : DE A) .
   match d with
@@ -331,27 +364,33 @@ Definition rear := fun {A : Type} (d : DE A) .
   | DE.introduction f []       => List.head (List.reverse.fast f)
   end.
 
-End top. (* DE.top *)
+End top. (* Queue.DE.top *)
 
-Module convert. (* DE.convert *)
+Module convert. (* Queue.DE.convert *)
 
-Module into. (* DE.convert.into *)
+Module into. (* Queue.DE.convert.into *)
 
 (* The elements from the front end to the rear end. *)
-(* DE.convert.into.list *)
+(* Queue.DE.convert.into.list *)
 (* [forall {A : Type}, DE A -> List A] *)
 Definition list := fun {A : Type} (d : DE A) .
   match d with
   | DE.introduction f r => f ++ List.reverse.fast r
   end.
 
-End into. (* DE.convert.into *)
+End into. (* Queue.DE.convert.into *)
 
-End convert. (* DE.convert *)
+End convert. (* Queue.DE.convert *)
 
-Module empty. (* DE.empty *)
+(* [a] is an element of [d], read on the list of its elements. *)
+(* Queue.DE.Contains *)
+(* [forall {A : Type}, A -> DE A -> Prop] *)
+Definition Contains := fun {A : Type} (a : A) (d : DE A) .
+  List.Contains a (convert.into.list d).
 
-(* DE.empty.conversion *)
+Module empty. (* Queue.DE.empty *)
+
+(* Queue.DE.empty.conversion *)
 Theorem conversion : forall {A : Type}, convert.into.list (@empty A) = [].
 Proof.
   intros A.
@@ -361,15 +400,15 @@ Proof.
   quod idem est.
 Qed.
 
-End empty. (* DE.empty *)
+End empty. (* Queue.DE.empty *)
 
-Module balancing. (* DE.balancing *)
+Module balancing. (* Queue.DE.balancing *)
 
-Module rear. (* DE.balancing.rear *)
+Module rear. (* Queue.DE.balancing.rear *)
 
-(* DE.balancing.rear.conversion *)
+(* Queue.DE.balancing.rear.conversion *)
 Lemma conversion
-  : forall {A : Type} (k : Nat0) (l : List A),
+  : forall {A : Type} (k : Nat0.Fast) (l : List A),
       convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
       = convert.into.list (DE.introduction [] l).
 Proof.
@@ -386,13 +425,13 @@ Proof.
   ipso &r.
 Qed.
 
-End rear. (* DE.balancing.rear *)
+End rear. (* Queue.DE.balancing.rear *)
 
-Module front. (* DE.balancing.front *)
+Module front. (* Queue.DE.balancing.front *)
 
-(* DE.balancing.front.conversion *)
+(* Queue.DE.balancing.front.conversion *)
 Lemma conversion
-  : forall {A : Type} (k : Nat0) (l : List A),
+  : forall {A : Type} (k : Nat0.Fast) (l : List A),
       convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
       = convert.into.list (DE.introduction l []).
 Proof.
@@ -406,9 +445,9 @@ Proof.
   ipso (List.splitting.decomposition &l &k).
 Qed.
 
-End front. (* DE.balancing.front *)
+End front. (* Queue.DE.balancing.front *)
 
-(* DE.balancing.conversion *)
+(* Queue.DE.balancing.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A), convert.into.list (balance d) = convert.into.list d.
 Proof.
@@ -431,13 +470,13 @@ Proof.
         quod idem est.
 Qed.
 
-End balancing. (* DE.balancing *)
+End balancing. (* Queue.DE.balancing *)
 
-Module pushing. (* DE.pushing *)
+Module pushing. (* Queue.DE.pushing *)
 
-Module front. (* DE.pushing.front *)
+Module front. (* Queue.DE.pushing.front *)
 
-(* DE.pushing.front.conversion *)
+(* Queue.DE.pushing.front.conversion *)
 Theorem conversion
   : forall {A : Type} (a : A) (d : DE A),
       convert.into.list (push.front a d) = a :: convert.into.list d.
@@ -452,11 +491,11 @@ Proof.
   quod idem est.
 Qed.
 
-End front. (* DE.pushing.front *)
+End front. (* Queue.DE.pushing.front *)
 
-Module rear. (* DE.pushing.rear *)
+Module rear. (* Queue.DE.pushing.rear *)
 
-(* DE.pushing.rear.conversion *)
+(* Queue.DE.pushing.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (a : A) (d : DE A),
       convert.into.list (push.rear a d) = List.append (convert.into.list d) a.
@@ -478,15 +517,15 @@ Proof.
   quod idem est.
 Qed.
 
-End rear. (* DE.pushing.rear *)
+End rear. (* Queue.DE.pushing.rear *)
 
-End pushing. (* DE.pushing *)
+End pushing. (* Queue.DE.pushing *)
 
-Module popping. (* DE.popping *)
+Module popping. (* Queue.DE.popping *)
 
-Module front. (* DE.popping.front *)
+Module front. (* Queue.DE.popping.front *)
 
-(* DE.popping.front.conversion *)
+(* Queue.DE.popping.front.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
       Option.map (Product.map.second convert.into.list) (pop.front d)
@@ -530,12 +569,12 @@ Proof.
     quod idem est.
 Qed.
 
-End front. (* DE.popping.front *)
+End front. (* Queue.DE.popping.front *)
 
-Module rear. (* DE.popping.rear *)
+Module rear. (* Queue.DE.popping.rear *)
 
 (* The rear end is the front end of the reversed list. *)
-(* DE.popping.rear.conversion *)
+(* Queue.DE.popping.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A),
       Option.map
@@ -604,18 +643,18 @@ Proof.
     quod idem est.
 Qed.
 
-End rear. (* DE.popping.rear *)
+End rear. (* Queue.DE.popping.rear *)
 
-End popping. (* DE.popping *)
+End popping. (* Queue.DE.popping *)
 
 (* The laws of [top.front] and [top.rear], under a noun of their own since
  * [top] names the module of those two operations.
  *)
-Module retrieval. (* DE.retrieval *)
+Module retrieval. (* Queue.DE.retrieval *)
 
-Module front. (* DE.retrieval.front *)
+Module front. (* Queue.DE.retrieval.front *)
 
-(* DE.retrieval.front.conversion *)
+(* Queue.DE.retrieval.front.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A), top.front d = List.head (convert.into.list d).
 Proof.
@@ -628,11 +667,11 @@ Proof.
     quod idem est.
 Qed.
 
-End front. (* DE.retrieval.front *)
+End front. (* Queue.DE.retrieval.front *)
 
-Module rear. (* DE.retrieval.rear *)
+Module rear. (* Queue.DE.retrieval.rear *)
 
-(* DE.retrieval.rear.conversion *)
+(* Queue.DE.retrieval.rear.conversion *)
 Theorem conversion
   : forall {A : Type} (d : DE A), top.rear d = List.last (convert.into.list d).
 Proof.
@@ -656,6 +695,7 @@ Proof.
     let proof s : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
       := Identity.reflexivity _.
     leibniz &e, &e', (List.reversal.fast.specification (&a :: &r')), &s in |- *.
+    leibniz (List.reversal.fast.specification (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
       (List.reversal.antidistributivity.over.concatenation
         &f (List.append (List.reverse &r') &a))
@@ -665,9 +705,31 @@ Proof.
     quod idem est.
 Qed.
 
-End rear. (* DE.retrieval.rear *)
+End rear. (* Queue.DE.retrieval.rear *)
 
-End retrieval. (* DE.retrieval *)
+End retrieval. (* Queue.DE.retrieval *)
+
+(* A deque walks as the list of its elements from the front end to the rear end. *)
+Instance Queue_DE_iterable
+  : forall {A : Type}, Iterable (DE A) A :=
+  fun (A : Type) .
+    ({| Iterable.State := List A
+      ; Iterable.seed := fun (d : DE A) . convert.into.list d
+      ; Iterable.iterator :=
+          {| Iterator.next := fun (l : List A) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+Module iteration. (* Queue.DE.iteration *)
+
+(* Queue.DE.iteration.specification *)
+Theorem specification
+  : forall {A : Type} (d : DE A),
+      List.convert.from.iterator (Iterable.seed d) = convert.into.list d.
+Proof.
+  intros A d.
+  ipso (List.conversion.iterator.identity (convert.into.list &d)).
+Qed.
+
+End iteration. (* Queue.DE.iteration *)
 
 End DE. (* Queue.DE *)
 
@@ -701,17 +763,17 @@ Abbreviation All := Tree.Heap.All.
 
 Abbreviation Ranked := Tree.Heap.Ranked.
 
-Module convert := Tree.Heap.convert.
+Module convert := Tree.Heap.convert. (* Queue.Priority.convert *)
 
-Module quantification := Tree.Heap.quantification.
+Module quantification := Tree.Heap.quantification. (* Queue.Priority.quantification *)
 
-Module conversion := Tree.Heap.conversion.
+Module conversion := Tree.Heap.conversion. (* Queue.Priority.conversion *)
 
-Module construction := Tree.Heap.construction.
+Module construction := Tree.Heap.construction. (* Queue.Priority.construction *)
 
-Module Min := Tree.Heap.Min.
+Module Min := Tree.Heap.Min. (* Queue.Priority.Min *)
 
-Module Max := Tree.Heap.Max.
+Module Max := Tree.Heap.Max. (* Queue.Priority.Max *)
 
 End Priority. (* Queue.Priority *)
 
@@ -720,3 +782,25 @@ Abbreviation Priority := Priority.T.
 End Queue. (* Queue *)
 
 Abbreviation Queue := Queue.T.
+
+Existing Instance Queue.Queue_iterable.
+
+Existing Instance Queue.DE.Queue_DE_iterable.
+
+Instance Queue_sized
+  : forall {A : Type}, Sized (Queue A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality := fun (q : Queue A) . List.length (Queue.convert.into.list q) |}).
+
+Instance Queue_container
+  : forall {A : Type}, Container (Queue A) A :=
+  fun (A : Type) . ({| Container.Contains := @Queue.Contains A |}).
+
+Instance Queue_DE_sized
+  : forall {A : Type}, Sized (Queue.DE A) :=
+  fun (A : Type) .
+    ({| Sized.cardinality := fun (d : Queue.DE A) . List.length (Queue.DE.convert.into.list d) |}).
+
+Instance Queue_DE_container
+  : forall {A : Type}, Container (Queue.DE A) A :=
+  fun (A : Type) . ({| Container.Contains := @Queue.DE.Contains A |}).

@@ -19,6 +19,7 @@ Module Order. (* Order *)
 
 Module Pre. (* Order.Pre *)
 
+(* Order.Pre.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { reflexivity  :: Reflexive  R
   ; transitivity :: Transitive R }.
@@ -31,6 +32,7 @@ Abbreviation Pre := Pre.T.
 
 Module Partial. (* Order.Partial *)
 
+(* Order.Partial.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { pre          :: Order.Pre     R
   ; antisymmetry :: Antisymmetric R }.
@@ -39,6 +41,7 @@ Abbreviation Partial := T.
 
 Module Strict. (* Order.Partial.Strict *)
 
+(* Order.Partial.Strict.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { irreflexivity :: Irreflexive R
   ; transitivity  :: Transitive  R }.
@@ -48,7 +51,7 @@ Abbreviation Strict := T.
 (* From [R x y] and [R y x], transitivity gives [R x x], which irreflexivity
  * refuses.
  *)
-(* Partial.Strict.asymmetry *)
+(* Order.Partial.Strict.asymmetry *)
 Theorem asymmetry
   : forall {A : Type} {R : A -> A -> Prop} {S : Strict R} (x : A) (y : A),
       R x y -> ~ R y x.
@@ -70,6 +73,7 @@ Abbreviation Partial := Partial.T.
 
 Module Total. (* Order.Total *)
 
+(* Order.Total.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { partial  :: Order.Partial        R
   ; totality :: Relation.Total.Total R }.
@@ -78,6 +82,7 @@ Abbreviation Total := T.
 
 Module Strict. (* Order.Total.Strict *)
 
+(* Order.Total.Strict.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { partial    :: Order.Partial.Strict R
   ; trichotomy :: Trichotomous         R }.

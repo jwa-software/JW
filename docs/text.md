@@ -47,13 +47,14 @@ The plugin finds each type by the name it is registered under, and every registr
 
 `Ascii.String` wraps a `List Ascii`, the first character first; `Ascii.String.convert.into.list` and `Ascii.String.convert.from.list` cross between the two, with `conversion.list.retraction` and `conversion.list.section`.
 
-- **Operations:** `Ascii.String.empty`, `Ascii.String.concat`, written `(s ++ t)%a`, and `Ascii.String.length`, a `Nat0`: `("ab" ++ "c")%a` is `"abc"%a`.
+- **Operations:** `Ascii.String.empty`, `Ascii.String.concat`, written `(s ++ t)%a`, and `Ascii.String.length`, a `Nat0.Fast`: `("ab" ++ "c")%a` is `"abc"%a`.
 - **Laws:** `Ascii.String.concatenation.associativity` and `Ascii.String.concatenation.identity` make `concat` and `empty` a monoid, the instance `Ascii_String_concat_monoid`, and `Ascii.String.length.additivity.over.concatenation` states `length (s ++ t) = length s + length t`.
 - **Reading and printing agree:** `Ascii.String.conversion.literal.bytes.section` states `convert.from.literal.bytes (convert.into.literal.bytes s) = Some s` for every string.
 - **Case applies to every character:** `Ascii.String.case.en.upper "Hello, World"` is `"HELLO, WORLD"%a`, and `Ascii.String.case.en.lower` goes the other way; both keep the length and distribute over `++`.
-- **Indexing counts from 0.** `Ascii.String.get s i` is `Some` of the character at position `i` exactly when `i < length s` (`Ascii.String.indexing.specification`), and `None` from there on: `Ascii.String.get "abc" 1%n0` is `Some "b"%ac`.
-- **A substring stops where the string does.** `Ascii.String.substring s start len` takes `len` characters from position `start`, fewer near the end: `Ascii.String.substring "Hello, World" 7%n0 5%n0` is `"World"%a`, and `substring s 0 (length s)` is `s` (`Ascii.String.substring.identity`).
+- **Indexing counts from 0.** `Ascii.String.get s i` is `Some` of the character at position `i`, a `Nat0.Fast`, exactly when `i < length s` (`Ascii.String.indexing.specification`), and `None` from there on: `Ascii.String.get "abc" 1%nat0_fast_decimal` is `Some "b"%ac`.
+- **A substring stops where the string does.** `Ascii.String.substring s start len` takes `len` characters from position `start`, fewer near the end: `Ascii.String.substring "Hello, World" 7%nat0_fast_decimal 5%nat0_fast_decimal` is `"World"%a`, and `substring s 0 (length s)` is `s` (`Ascii.String.substring.identity`).
 - **Strings are ordered lexicographically** by their characters' codes, a proper prefix first: `"Apple" < "apple" < "apply"` and `"app" < "apple"`. `Ascii.String.compare` is `List.compare Ascii.compare`, and the instance `Ascii.String.Ascii_String_ordered` carries the order's laws.
+- **A string is a container of its characters.** `Ascii.String.Contains c s` states that `c` is in `convert.into.list s`, and the instances `Ascii_String_container` and `Ascii_String_sized` read it and `length`: `("abc"%a contains_member "b"%ac)%container` holds, and `Sized.cardinality "abc"%a` is `3`. `Ascii_String_iterable` walks the characters in order. See the interfaces of [Collections](collections.md).
 
 ---
 
@@ -85,7 +86,7 @@ The plugin finds each type by the name it is registered under, and every registr
 
 `Utf8.String` wraps a `List Utf8`, the first character first; `Utf8.String.convert.into.list` and `Utf8.String.convert.from.list` cross between the two, with `conversion.list.retraction` and `conversion.list.section`.
 
-- **Operations:** `Utf8.String.empty`, `Utf8.String.concat`, written `(s ++ t)%utf8`, and `Utf8.String.length`, a `Nat0` that counts characters, not bytes: `("ab" ++ "c")%utf8` is `"abc"%utf8`.
+- **Operations:** `Utf8.String.empty`, `Utf8.String.concat`, written `(s ++ t)%utf8`, and `Utf8.String.length`, a `Nat0.Fast` that counts characters, not bytes: `("ab" ++ "c")%utf8` is `"abc"%utf8`.
 - **Laws:** `Utf8.String.concatenation.associativity` and `Utf8.String.concatenation.identity` make `concat` and `empty` a monoid, the instance `Utf8_String_concat_monoid`, and `Utf8.String.length.additivity.over.concatenation` states `length (s ++ t) = length s + length t`.
 - **The byte conversions:** `Utf8.String.convert.into.bytes` gives each character's bytes in turn, and `Utf8.String.convert.from.bytes` reads a list of bytes as characters, answering `None` when any part of it spells none, a sequence cut short included. The five bytes `C3 A9 E2 82 AC` read as two characters, U+00E9 and U+20AC, of `length` 2. `Utf8.String.conversion.bytes.section` and `Utf8.String.conversion.bytes.injectivity` hold as they do for `Utf8`.
 - **Reading and printing agree:** `Utf8.String.conversion.literal.bytes.section` states `convert.from.literal.bytes (convert.into.literal.bytes s) = Some s` for every string.
@@ -93,5 +94,6 @@ The plugin finds each type by the name it is registered under, and every registr
 - **Decimal digits as text.** `Utf8.String.convert.from.dec` writes `Literal.DEC.Unsigned` as the characters `0` to `9`: `Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec 1111%nat_fast)` is `"15"%utf8`.
 - **Case applies to every character:** `Utf8.String.case.en.upper "Hello, World"` is `"HELLO, WORLD"%utf8`, and `Utf8.String.case.en.lower` goes the other way; both keep the length and distribute over `++`.
 - **Indexing counts characters from 0, not bytes.** `Utf8.String.get s i` is `Some` of the character at position `i` exactly when `i < length s` (`Utf8.String.indexing.specification`), and `None` from there on: in the string of `a`, U+20AC and `b`, position 2 is `b`, though `b` is its fifth byte.
-- **A substring counts characters too, and stops where the string does.** `Utf8.String.substring s start len` takes `len` characters from position `start`, fewer near the end: `Utf8.String.substring "Hello, World" 7%n0 5%n0` is `"World"%utf8`, and `substring s 0 (length s)` is `s` (`Utf8.String.substring.identity`).
+- **A substring counts characters too, and stops where the string does.** `Utf8.String.substring s start len` takes `len` characters from position `start`, fewer near the end: `Utf8.String.substring "Hello, World" 7%nat0_fast_decimal 5%nat0_fast_decimal` is `"World"%utf8`, and `substring s 0 (length s)` is `s` (`Utf8.String.substring.identity`).
 - **Strings are ordered lexicographically** by their characters' codes, a proper prefix first: `"Apple" < "apple"` and `"app" < "apple"`. `Utf8.String.compare` is `List.compare Utf8.compare`, and the instance `Utf8.String.Utf8_String_ordered` carries the order's laws.
+- **A string is a container of its characters.** `Utf8.String.Contains c s` states that `c` is in `convert.into.list s`, and the instances `Utf8_String_container` and `Utf8_String_sized` read it and `length`, which counts characters: `("abc"%utf8 contains_member "b"%utf8c)%container` holds. `Utf8_String_iterable` walks the characters in order. See the interfaces of [Collections](collections.md).

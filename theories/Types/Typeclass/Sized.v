@@ -10,46 +10,46 @@ From JW Require Import Types.Number.Nat0.
 
 Module Sized. (* Sized *)
 
-(* [F] is sized when [cardinality] counts the elements of every [F A]. It
+(* [C] is sized when [cardinality] counts the elements of every [C]. It
  * states no law: a law would tie the count to another operation, and so
  * belongs to the class of that operation.
  *)
-Class T (F : Type -> Type) : Type :=
-  { cardinality : forall {A : Type}, F A -> Nat0 }.
+(* Sized.T *)
+Class T (C : Type) : Type :=
+  { cardinality : C -> Nat0.Fast }.
 
 Abbreviation Sized := T.
 
 Local Open Scope jw_bool_scope.
 
-Module test. (* test *)
+Module test. (* Sized.test *)
 
-(* test.empty *)
-(* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
-Definition empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) .
+(* Sized.test.empty *)
+(* [forall {C : Type} {S : Sized C}, C -> Bool] *)
+Definition empty := fun {C : Type} {S : Sized C} (x : C) .
   match cardinality x with
-  | Nat0.Zero       => true
-  | Nat0.Positive _ => false
+  | Nat0.Fast.Zero       => true
+  | Nat0.Fast.Positive _ => false
   end.
 
-Module not. (* test.not *)
+Module not. (* Sized.test.not *)
 
-(* test.not.empty *)
-(* [forall {F : Type -> Type} {S : Sized F} {A : Type}, F A -> Bool] *)
-Definition empty := fun {F : Type -> Type} {S : Sized F} {A : Type} (x : F A) . ! test.empty x.
+(* Sized.test.not.empty *)
+(* [forall {C : Type} {S : Sized C}, C -> Bool] *)
+Definition empty := fun {C : Type} {S : Sized C} (x : C) . ! test.empty x.
 
-End not. (* test.not *)
+End not. (* Sized.test.not *)
 
-End test. (* test *)
+End test. (* Sized.test *)
 
-Module emptiness. (* emptiness *)
+Module emptiness. (* Sized.emptiness *)
 
-(* emptiness.reflection *)
+(* Sized.emptiness.reflection *)
 Theorem reflection
-  : forall {F : Type -> Type} {S : Sized F} {A : Type}
-      (x : F A),
-      Assert (test.empty x) <-> cardinality x = Nat0.Zero.
+  : forall {C : Type} {S : Sized C} (x : C),
+      Assert (test.empty x) <-> cardinality x = Nat0.Fast.Zero.
 Proof.
-  intros F S A x.
+  intros C S x.
   simpl test.empty in |- *.
   match (cardinality x) with | | p end |- c; divide et impera; simpl in |- *.
   - intro h.
@@ -62,23 +62,23 @@ Proof.
     ex e quodlibet.
 Qed.
 
-End emptiness. (* emptiness *)
+End emptiness. (* Sized.emptiness *)
 
-Module inhabitation. (* inhabitation *)
+Module inhabitation. (* Sized.inhabitation *)
 
-(* inhabitation.reflection *)
+(* Sized.inhabitation.reflection *)
 Theorem reflection
-  : forall {F : Type -> Type} {S : Sized F} {A : Type} (x : F A),
-      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Zero).
+  : forall {C : Type} {S : Sized C} (x : C),
+      Assert (test.not.empty x) <-> ~ (cardinality x = Nat0.Fast.Zero).
 Proof.
-  intros F S A x.
+  intros C S x.
   simpl test.not.empty in |- *.
   let proof n := Assert.negation (test.empty x).
   let proof c := Negation.congruence (emptiness.reflection x).
   ipso (Biconditional.transitivity n c).
 Qed.
 
-End inhabitation. (* inhabitation *)
+End inhabitation. (* Sized.inhabitation *)
 
 End Sized. (* Sized *)
 

@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Transitive. (* Transitive *)
 
+(* Transitive.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { transitivity
     : forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z }.

@@ -13,6 +13,7 @@ Module Comparison. (* Comparison *)
 (* The answer of a three-way comparison,
  * read as "the first argument is ... the second".
  *)
+(* Comparison.T *)
 Inductive T : Type :=
   | Less : T
   | Equal : T
@@ -20,7 +21,7 @@ Inductive T : Type :=
 
 Abbreviation Comparison := T.
 
-(* induction *)
+(* Comparison.induction *)
 (* [forall (P : Comparison -> Prop),
  *    P Less -> P Equal -> P Greater -> forall (c : Comparison), P c]
  *)
@@ -41,7 +42,7 @@ Definition induction
       | Greater => greater
       end.
 
-(* transpose *)
+(* Comparison.transpose *)
 (* [Comparison -> Comparison] *)
 Definition transpose := fun (c : Comparison) .
   match c with
@@ -50,7 +51,7 @@ Definition transpose := fun (c : Comparison) .
   | Greater => Less
   end.
 
-(* equal_to *)
+(* Comparison.equal_to *)
 (* [Comparison -> Comparison -> Bool] *)
 Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   match c1, c2 with
@@ -60,9 +61,9 @@ Definition equal_to := fun (c1 : Comparison) (c2 : Comparison) .
   | _,       _       => false
   end.
 
-Module transposition. (* transposition *)
+Module transposition. (* Comparison.transposition *)
 
-(* transposition.involution *)
+(* Comparison.transposition.involution *)
 Theorem involution
   : forall (c : Comparison), transpose (transpose c) = c.
 Proof.
@@ -70,11 +71,11 @@ Proof.
   match c with | | | end; simpl in |- *; quod idem est.
 Qed.
 
-End transposition. (* transposition *)
+End transposition. (* Comparison.transposition *)
 
-Module equality. (* equality *)
+Module equality. (* Comparison.equality *)
 
-(* equality.reflection *)
+(* Comparison.equality.reflection *)
 Theorem reflection
   : forall (c1 : Comparison) (c2 : Comparison), equal_to c1 c2 = true <-> c1 = c2.
 Proof.
@@ -91,7 +92,7 @@ Proof.
   - divide et impera; intro e; quod idem est.
 Qed.
 
-End equality. (* equality *)
+End equality. (* Comparison.equality *)
 
 Instance Comparison_comparable
   : Comparable T :=

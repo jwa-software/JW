@@ -8,6 +8,7 @@ From JW Require Import Coding.Machine.Endian.
 From JW Require Import Coding.Machine.Word.
 From JW Require Import Core.All.
 From JW Require Import Types.Base.Bool.
+From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Collection.List.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Literal.Literal.
@@ -25,81 +26,82 @@ Module W64. (* Word.W64 *)
  * has no byte order of its own; an order comes in only where it is laid out
  * as bytes, by [convert.into.bytes].
  *)
+(* Word.W64.T *)
 Inductive T : Type :=
   | introduction : Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> Byte -> T.
 
 Abbreviation W64 := T.
 
-Module byte. (* byte *)
+Module byte. (* Word.W64.byte *)
 
 (* The most significant byte; [byte.six] to [byte.zero] follow down in
  * significance.
  *)
-(* byte.seven *)
+(* Word.W64.byte.seven *)
 (* [W64 -> Byte] *)
 Definition seven := fun (x : W64) .
   match x with
   | Word.W64.introduction b7 _ _ _ _ _ _ _ => b7
   end.
 
-(* byte.six *)
+(* Word.W64.byte.six *)
 (* [W64 -> Byte] *)
 Definition six := fun (x : W64) .
   match x with
   | Word.W64.introduction _ b6 _ _ _ _ _ _ => b6
   end.
 
-(* byte.five *)
+(* Word.W64.byte.five *)
 (* [W64 -> Byte] *)
 Definition five := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ b5 _ _ _ _ _ => b5
   end.
 
-(* byte.four *)
+(* Word.W64.byte.four *)
 (* [W64 -> Byte] *)
 Definition four := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ b4 _ _ _ _ => b4
   end.
 
-(* byte.three *)
+(* Word.W64.byte.three *)
 (* [W64 -> Byte] *)
 Definition three := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ b3 _ _ _ => b3
   end.
 
-(* byte.two *)
+(* Word.W64.byte.two *)
 (* [W64 -> Byte] *)
 Definition two := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ b2 _ _ => b2
   end.
 
-(* byte.one *)
+(* Word.W64.byte.one *)
 (* [W64 -> Byte] *)
 Definition one := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ _ b1 _ => b1
   end.
 
-(* byte.zero *)
+(* Word.W64.byte.zero *)
 (* [W64 -> Byte] *)
 Definition zero := fun (x : W64) .
   match x with
   | Word.W64.introduction _ _ _ _ _ _ _ b0 => b0
   end.
 
-End byte. (* byte *)
+End byte. (* Word.W64.byte *)
 
-(* Zero *)
+(* Word.W64.Zero *)
 (* [W64] *)
 Definition Zero :=
   Word.W64.introduction
     Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero Byte.Zero.
 
-(* flip *)
+(* Word.W64.flip *)
 (* [W64 -> W64] *)
 Definition flip := fun (x : W64) .
   Word.W64.introduction
@@ -110,7 +112,7 @@ Notation "~. x" := (flip x) (only parsing)
   : jw_w64_scope.
 
 (* Byte by byte. *)
-(* and *)
+(* Word.W64.and *)
 (* [W64 -> W64 -> W64] *)
 Definition and := fun (x : W64) (y : W64) .
   Word.W64.introduction
@@ -122,7 +124,7 @@ Definition and := fun (x : W64) (y : W64) .
 Notation "x &. y" := (and x y) (only parsing)
   : jw_w64_scope.
 
-(* or *)
+(* Word.W64.or *)
 (* [W64 -> W64 -> W64] *)
 Definition or := fun (x : W64) (y : W64) .
   Word.W64.introduction
@@ -134,7 +136,7 @@ Definition or := fun (x : W64) (y : W64) .
 Notation "x |. y" := (or x y) (only parsing)
   : jw_w64_scope.
 
-(* xor *)
+(* Word.W64.xor *)
 (* [W64 -> W64 -> W64] *)
 Definition xor := fun (x : W64) (y : W64) .
   Word.W64.introduction
@@ -146,201 +148,238 @@ Definition xor := fun (x : W64) (y : W64) .
 Notation "x ^. y" := (xor x y) (only parsing)
   : jw_w64_scope.
 
-Module rotate. (* rotate *)
+Module rotate. (* Word.W64.rotate *)
 
-Module left. (* rotate.left *)
+Module left. (* Word.W64.rotate.left *)
+
+Module nat. (* Word.W64.rotate.left.nat *)
 
 (* [k] places toward the most significant end, each bit leaving there coming
- * back at the other; one place first, then [k - 1]. The bit leaving each
- * byte at its top enters the next byte up at its bottom. The step takes its
- * argument apart once, by one pattern: through [byte.seven] to [byte.zero] it would
+ * back at the other, read off the bits of [k]: [k :: 0] rotates by [k]
+ * twice, [k :: 1] twice and then one place. The bit leaving each byte at its
+ * top enters the next byte up at its bottom. One place takes its argument
+ * apart once, by one pattern: through [byte.seven] to [byte.zero] it would
  * do so eight times, and [simpl] would copy the previous step into each.
  *)
-(* rotate.left.nat *)
-(* [W64 -> Nat -> W64] *)
-Fixpoint nat (x : W64) (k : Nat) : W64 :=
-  let y :=
-    match x with
+(* Word.W64.rotate.left.nat.fast *)
+(* [W64 -> Nat.Fast -> W64] *)
+Fixpoint fast (x : W64) (k : Nat.Fast) : W64 :=
+  let place := fun (y : W64) .
+    match y with
     | Word.W64.introduction
-        (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
-        (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
-        (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
-        (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
-        (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
-        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
-        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+        (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+        (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+        (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+        (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+        (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
         Word.W64.introduction
-          (Byte.introduction x62 x61 x60 x59 x58 x57 x56 x55)
-          (Byte.introduction x54 x53 x52 x51 x50 x49 x48 x47)
-          (Byte.introduction x46 x45 x44 x43 x42 x41 x40 x39)
-          (Byte.introduction x38 x37 x36 x35 x34 x33 x32 x31)
-          (Byte.introduction x30 x29 x28 x27 x26 x25 x24 x23)
-          (Byte.introduction x22 x21 x20 x19 x18 x17 x16 x15)
-          (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 x63)
+          (Byte.introduction y62 y61 y60 y59 y58 y57 y56 y55)
+          (Byte.introduction y54 y53 y52 y51 y50 y49 y48 y47)
+          (Byte.introduction y46 y45 y44 y43 y42 y41 y40 y39)
+          (Byte.introduction y38 y37 y36 y35 y34 y33 y32 y31)
+          (Byte.introduction y30 y29 y28 y27 y26 y25 y24 y23)
+          (Byte.introduction y22 y21 y20 y19 y18 y17 y16 y15)
+          (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 y63)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
 
-End left. (* rotate.left *)
+End nat. (* Word.W64.rotate.left.nat *)
 
-Module right. (* rotate.right *)
+End left. (* Word.W64.rotate.left *)
+
+Module right. (* Word.W64.rotate.right *)
+
+Module nat. (* Word.W64.rotate.right.nat *)
 
 (* [k] places toward the least significant end, each bit leaving there
- * coming back at the other; [k - 1] places first, then one, the reverse of
- * [rotate.left.nat], so that each undoes the other place by place.
+ * coming back at the other; [k :: 1] takes its one place first, the reverse
+ * of [rotate.left.nat.fast], so that each undoes the other.
  *)
-(* rotate.right.nat *)
-(* [W64 -> Nat -> W64] *)
-Fixpoint nat (x : W64) (k : Nat) : W64 :=
-  let y :=
-    match k with
-    | Nat.One          => x
-    | Nat.Successor k' => nat x k'
+(* Word.W64.rotate.right.nat.fast *)
+(* [W64 -> Nat.Fast -> W64] *)
+Fixpoint fast (x : W64) (k : Nat.Fast) : W64 :=
+  let place := fun (y : W64) .
+    match y with
+    | Word.W64.introduction
+        (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+        (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+        (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+        (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+        (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+        (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
+        Word.W64.introduction
+          (Byte.introduction y0 y63 y62 y61 y60 y59 y58 y57)
+          (Byte.introduction y56 y55 y54 y53 y52 y51 y50 y49)
+          (Byte.introduction y48 y47 y46 y45 y44 y43 y42 y41)
+          (Byte.introduction y40 y39 y38 y37 y36 y35 y34 y33)
+          (Byte.introduction y32 y31 y30 y29 y28 y27 y26 y25)
+          (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
+          (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
+          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
     end in
-  match y with
-  | Word.W64.introduction
-      (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
-      (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
-      (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
-      (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
-      (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
-      (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
-      (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
-      (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
-      Word.W64.introduction
-        (Byte.introduction y0 y63 y62 y61 y60 y59 y58 y57)
-        (Byte.introduction y56 y55 y54 y53 y52 y51 y50 y49)
-        (Byte.introduction y48 y47 y46 y45 y44 y43 y42 y41)
-        (Byte.introduction y40 y39 y38 y37 y36 y35 y34 y33)
-        (Byte.introduction y32 y31 y30 y29 y28 y27 y26 y25)
-        (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
-        (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
-        (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
-  end.
-
-End right. (* rotate.right *)
-
-(* rotate.left *)
-(* [W64 -> Nat0 -> W64] *)
-Definition left := fun (x : W64) (k : Nat0) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => left.nat x n
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
 
-(* rotate.right *)
-(* [W64 -> Nat0 -> W64] *)
-Definition right := fun (x : W64) (k : Nat0) .
-  match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => right.nat x n
+End nat. (* Word.W64.rotate.right.nat *)
+
+End right. (* Word.W64.rotate.right *)
+
+(* A rotation by sixty-four places gives the word back, so [k] is taken
+ * modulo sixty-four, [1000000] in binary digits, first.
+ *)
+(* Word.W64.rotate.left *)
+(* [W64 -> Nat0.Fast -> W64] *)
+Definition left := fun (x : W64) (k : Nat0.Fast) .
+  match (k %. 1000000%nat_fast)%nat0_fast with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n => left.nat.fast x n
   end.
 
-End rotate. (* rotate *)
+(* As [rotate.left], [k] taken modulo sixty-four first. *)
+(* Word.W64.rotate.right *)
+(* [W64 -> Nat0.Fast -> W64] *)
+Definition right := fun (x : W64) (k : Nat0.Fast) .
+  match (k %. 1000000%nat_fast)%nat0_fast with
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n => right.nat.fast x n
+  end.
 
-Module shift. (* shift *)
+End rotate. (* Word.W64.rotate *)
 
-Module left. (* shift.left *)
+Module shift. (* Word.W64.shift *)
+
+Module left. (* Word.W64.shift.left *)
+
+Module nat. (* Word.W64.shift.left.nat *)
 
 (* [k] places toward the most significant end, a [0] coming in at the
- * other, in the order of [rotate.left.nat].
+ * other, read off the bits of [k] as [rotate.left.nat.fast].
  *)
-(* shift.left.nat *)
-(* [W64 -> Nat -> W64] *)
-Fixpoint nat (x : W64) (k : Nat) : W64 :=
-  let y :=
-    match x with
+(* Word.W64.shift.left.nat.fast *)
+(* [W64 -> Nat.Fast -> W64] *)
+Fixpoint fast (x : W64) (k : Nat.Fast) : W64 :=
+  let place := fun (y : W64) .
+    match y with
     | Word.W64.introduction
-        (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
-        (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
-        (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
-        (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
-        (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
-        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
-        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+        (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+        (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+        (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+        (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+        (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
         Word.W64.introduction
-          (Byte.introduction x62 x61 x60 x59 x58 x57 x56 x55)
-          (Byte.introduction x54 x53 x52 x51 x50 x49 x48 x47)
-          (Byte.introduction x46 x45 x44 x43 x42 x41 x40 x39)
-          (Byte.introduction x38 x37 x36 x35 x34 x33 x32 x31)
-          (Byte.introduction x30 x29 x28 x27 x26 x25 x24 x23)
-          (Byte.introduction x22 x21 x20 x19 x18 x17 x16 x15)
-          (Byte.introduction x14 x13 x12 x11 x10 x9 x8 x7)
-          (Byte.introduction x6 x5 x4 x3 x2 x1 x0 0)
+          (Byte.introduction y62 y61 y60 y59 y58 y57 y56 y55)
+          (Byte.introduction y54 y53 y52 y51 y50 y49 y48 y47)
+          (Byte.introduction y46 y45 y44 y43 y42 y41 y40 y39)
+          (Byte.introduction y38 y37 y36 y35 y34 y33 y32 y31)
+          (Byte.introduction y30 y29 y28 y27 y26 y25 y24 y23)
+          (Byte.introduction y22 y21 y20 y19 y18 y17 y16 y15)
+          (Byte.introduction y14 y13 y12 y11 y10 y9 y8 y7)
+          (Byte.introduction y6 y5 y4 y3 y2 y1 y0 0)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => place (fast (fast x k') k')
   end.
 
-End left. (* shift.left *)
+End nat. (* Word.W64.shift.left.nat *)
 
-Module right. (* shift.right *)
+End left. (* Word.W64.shift.left *)
 
-(* [k] places toward the least significant end, a [0] coming in at
- * the other; one place first, then [k - 1], as [shift.left.nat].
+Module right. (* Word.W64.shift.right *)
+
+Module nat. (* Word.W64.shift.right.nat *)
+
+(* [k] places toward the least significant end, a [0] coming in at the
+ * other, read off the bits of [k]; [k :: 1] takes its one place first.
  *)
-(* shift.right.nat *)
-(* [W64 -> Nat -> W64] *)
-Fixpoint nat (x : W64) (k : Nat) : W64 :=
-  let y :=
-    match x with
+(* Word.W64.shift.right.nat.fast *)
+(* [W64 -> Nat.Fast -> W64] *)
+Fixpoint fast (x : W64) (k : Nat.Fast) : W64 :=
+  let place := fun (y : W64) .
+    match y with
     | Word.W64.introduction
-        (Byte.introduction x63 x62 x61 x60 x59 x58 x57 x56)
-        (Byte.introduction x55 x54 x53 x52 x51 x50 x49 x48)
-        (Byte.introduction x47 x46 x45 x44 x43 x42 x41 x40)
-        (Byte.introduction x39 x38 x37 x36 x35 x34 x33 x32)
-        (Byte.introduction x31 x30 x29 x28 x27 x26 x25 x24)
-        (Byte.introduction x23 x22 x21 x20 x19 x18 x17 x16)
-        (Byte.introduction x15 x14 x13 x12 x11 x10 x9 x8)
-        (Byte.introduction x7 x6 x5 x4 x3 x2 x1 x0) =>
+        (Byte.introduction y63 y62 y61 y60 y59 y58 y57 y56)
+        (Byte.introduction y55 y54 y53 y52 y51 y50 y49 y48)
+        (Byte.introduction y47 y46 y45 y44 y43 y42 y41 y40)
+        (Byte.introduction y39 y38 y37 y36 y35 y34 y33 y32)
+        (Byte.introduction y31 y30 y29 y28 y27 y26 y25 y24)
+        (Byte.introduction y23 y22 y21 y20 y19 y18 y17 y16)
+        (Byte.introduction y15 y14 y13 y12 y11 y10 y9 y8)
+        (Byte.introduction y7 y6 y5 y4 y3 y2 y1 y0) =>
         Word.W64.introduction
-          (Byte.introduction 0 x63 x62 x61 x60 x59 x58 x57)
-          (Byte.introduction x56 x55 x54 x53 x52 x51 x50 x49)
-          (Byte.introduction x48 x47 x46 x45 x44 x43 x42 x41)
-          (Byte.introduction x40 x39 x38 x37 x36 x35 x34 x33)
-          (Byte.introduction x32 x31 x30 x29 x28 x27 x26 x25)
-          (Byte.introduction x24 x23 x22 x21 x20 x19 x18 x17)
-          (Byte.introduction x16 x15 x14 x13 x12 x11 x10 x9)
-          (Byte.introduction x8 x7 x6 x5 x4 x3 x2 x1)
+          (Byte.introduction 0 y63 y62 y61 y60 y59 y58 y57)
+          (Byte.introduction y56 y55 y54 y53 y52 y51 y50 y49)
+          (Byte.introduction y48 y47 y46 y45 y44 y43 y42 y41)
+          (Byte.introduction y40 y39 y38 y37 y36 y35 y34 y33)
+          (Byte.introduction y32 y31 y30 y29 y28 y27 y26 y25)
+          (Byte.introduction y24 y23 y22 y21 y20 y19 y18 y17)
+          (Byte.introduction y16 y15 y14 y13 y12 y11 y10 y9)
+          (Byte.introduction y8 y7 y6 y5 y4 y3 y2 y1)
     end in
   match k with
-  | Nat.One          => y
-  | Nat.Successor k' => nat y k'
+  | Nat.Fast.Unity         => place x
+  | Nat.Fast.AppendZero k' => fast (fast x k') k'
+  | Nat.Fast.AppendOne k'  => fast (fast (place x) k') k'
   end.
 
-End right. (* shift.right *)
+End nat. (* Word.W64.shift.right.nat *)
 
-(* shift.left *)
-(* [W64 -> Nat0 -> W64] *)
-Definition left := fun (x : W64) (k : Nat0) .
+End right. (* Word.W64.shift.right *)
+
+(* From sixty-four places on, [1000000] in binary digits, every bit has left,
+ * so the result is [Zero] without a step.
+ *)
+(* Word.W64.shift.left *)
+(* [W64 -> Nat0.Fast -> W64] *)
+Definition left := fun (x : W64) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => left.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 1000000%nat_fast with
+      | Comparison.Less => left.nat.fast x n
+      | _               => Zero
+      end
   end.
 
-(* shift.right *)
-(* [W64 -> Nat0 -> W64] *)
-Definition right := fun (x : W64) (k : Nat0) .
+(* As [shift.left], [Zero] from sixty-four places on. *)
+(* Word.W64.shift.right *)
+(* [W64 -> Nat0.Fast -> W64] *)
+Definition right := fun (x : W64) (k : Nat0.Fast) .
   match k with
-  | Nat0.Zero       => x
-  | Nat0.Positive n => right.nat x n
+  | Nat0.Fast.Zero       => x
+  | Nat0.Fast.Positive n =>
+      match Nat.Fast.compare n 1000000%nat_fast with
+      | Comparison.Less => right.nat.fast x n
+      | _               => Zero
+      end
   end.
 
-End shift. (* shift *)
+End shift. (* Word.W64.shift *)
 
-Module append. (* append *)
+Module append. (* Word.W64.append *)
 
 (* [x] with the four bits of a hexadecimal digit shifted in at the least
  * significant end, or [None] when that would push a 1 out at the other, so
  * that a literal past sixteen significant digits is refused.
  *)
-(* append.digit *)
+(* Word.W64.append.digit *)
 (* [Option W64 -> Bit -> Bit -> Bit -> Bit -> Option W64] *)
 Definition digit := fun (x : Option W64) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : Bit) .
   match x with
@@ -367,16 +406,16 @@ Definition digit := fun (x : Option W64) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 : 
   | _ => None
   end.
 
-End append. (* append *)
+End append. (* Word.W64.append *)
 
-Module convert. (* convert *)
+Module convert. (* Word.W64.convert *)
 
-Module into. (* convert.into *)
+Module into. (* Word.W64.convert.into *)
 
 (* The eight bytes as the order [e] lays them out: the least significant
  * first when it is little-endian, the most significant first when it is big.
  *)
-(* convert.into.bytes *)
+(* Word.W64.convert.into.bytes *)
 (* [Endian -> W64 -> List Byte] *)
 Definition bytes := fun (e : Endian) (x : W64) .
   match e, x with
@@ -391,7 +430,7 @@ Definition bytes := fun (e : Endian) (x : W64) .
 (* [x] as a literal of sixteen hexadecimal digits, the most significant
  * byte's first.
  *)
-(* convert.into.numeral *)
+(* Word.W64.convert.into.numeral *)
 (* [W64 -> Literal.Unsigned] *)
 Definition numeral := fun (x : W64) .
   match x with
@@ -424,14 +463,14 @@ Definition numeral := fun (x : W64) .
           Literal.HEX.Unsigned.End))))))))))))))))
   end.
 
-End into. (* convert.into *)
+End into. (* Word.W64.convert.into *)
 
-Module from. (* convert.from *)
+Module from. (* Word.W64.convert.from *)
 
 (* The double word the bytes of [l] spell in the order [e], or [None] for a
  * list of any length but eight.
  *)
-(* convert.from.bytes *)
+(* Word.W64.convert.from.bytes *)
 (* [Endian -> List Byte -> Option W64] *)
 Definition bytes := fun (e : Endian) (l : List Byte) .
   match e, l with
@@ -448,7 +487,7 @@ Definition bytes := fun (e : Endian) (l : List Byte) .
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* convert.from.hex *)
+(* Word.W64.convert.from.hex *)
 (* [Option W64 -> Literal.HEX.Unsigned -> Option W64] *)
 Fixpoint hex (x : Option W64) (h : Literal.HEX.Unsigned) : Option W64 :=
   match h with
@@ -491,7 +530,7 @@ Fixpoint hex (x : Option W64) (h : Literal.HEX.Unsigned) : Option W64 :=
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
  * refused, since a double word is bits and not a number.
  *)
-(* convert.from.numeral *)
+(* Word.W64.convert.from.numeral *)
 (* [Literal.Unsigned -> Option W64] *)
 Definition numeral := fun (u : Literal.Unsigned) .
   match u with
@@ -499,213 +538,239 @@ Definition numeral := fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
   end.
 
-End from. (* convert.from *)
+End from. (* Word.W64.convert.from *)
 
-End convert. (* convert *)
+End convert. (* Word.W64.convert *)
 
 (* The same bytes in the same places. *)
-(* equal_to *)
+(* Word.W64.equal_to *)
 (* [W64 -> W64 -> Bool] *)
 Definition equal_to := fun (x : W64) (y : W64) .
   List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
 
 Local Open Scope jw_w64_scope.
 
-Module rotation. (* rotation *)
+Module rotation. (* Word.W64.rotation *)
 
-Module left. (* rotation.left *)
+Module left. (* Word.W64.rotation.left *)
 
-(* rotation.left.period *)
-Theorem period : forall (x : W64), rotate.left x 64%n0 = x.
+(* Word.W64.rotation.left.period *)
+Theorem period : forall (x : W64), rotate.left x 1000000%nat0_fast = x.
 Proof.
   intros x.
-  match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-  match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-  match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-  match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-  match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-  match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-  match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  simpl rotate.left, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* rotation.left.inverse *)
+(* Word.W64.rotation.left.inverse *)
 Theorem inverse
-  : forall (x : W64) (k : Nat0), rotate.right (rotate.left x k) k = x.
+  : forall (x : W64) (k : Nat0.Fast), rotate.right (rotate.left x k) k = x.
 Proof.
-  intros x k.
-  match &k with | Zero | Positive n end.
-  - simpl in |- *.
+  lemma placed
+    : forall (y : W64),
+        rotate.right.nat.fast (rotate.left.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
+  {
+    intros y.
+    match &y with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
+    match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
+    match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
+    match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
+    match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
+    match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
+    match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
+    match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+    simpl in |- *.
     quod idem est.
-  - simpl in |- *.
-    extro &x.
-    match n with | One | Successor (n' by IH) end per Nat.induction.
-    + intros x.
-      match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-      match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-      match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-      match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-      match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-      match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-      match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-      match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-      match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  }
+  lemma undone
+    : forall (n : Nat.Fast) (y : W64), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &placed.
+    - intros y.
       simpl in |- *.
+      leibniz (&IH (rotate.left.nat.fast &y &n')), (&IH &y) in |- *.
       quod idem est.
-    + intros x.
-      match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-      match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-      match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-      match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-      match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-      match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-      match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-      match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-      match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-      simpl in |- *.
+    - intros y.
+      lemma unfolding
+        : rotate.right.nat.fast
+            (rotate.left.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+          = rotate.right.nat.fast
+              (rotate.right.nat.fast
+                (rotate.right.nat.fast
+                  (rotate.left.nat.fast
+                    (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')
+                    Nat.Fast.Unity)
+                  Nat.Fast.Unity)
+                &n')
+              &n'.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
       leibniz
-        (&IH
-          (Word.W64.introduction
-            (Byte.introduction &x62 &x61 &x60 &x59 &x58 &x57 &x56 &x55)
-            (Byte.introduction &x54 &x53 &x52 &x51 &x50 &x49 &x48 &x47)
-            (Byte.introduction &x46 &x45 &x44 &x43 &x42 &x41 &x40 &x39)
-            (Byte.introduction &x38 &x37 &x36 &x35 &x34 &x33 &x32 &x31)
-            (Byte.introduction &x30 &x29 &x28 &x27 &x26 &x25 &x24 &x23)
-            (Byte.introduction &x22 &x21 &x20 &x19 &x18 &x17 &x16 &x15)
-            (Byte.introduction &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7)
-            (Byte.introduction &x6 &x5 &x4 &x3 &x2 &x1 &x0 &x63)))
+        &unfolding,
+        (&placed (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')),
+        (&IH (rotate.left.nat.fast &y &n')),
+        (&IH &y)
         in |- *.
-      simpl in |- *.
       quod idem est.
+  }
+  intros x k.
+  simpl rotate.left, rotate.right in |- *.
+  match ((&k %. 1000000%nat_fast)%nat0_fast) with | Zero | Positive n end.
+  - quod idem est.
+  - ipso (&undone &n &x).
 Qed.
 
-End left. (* rotation.left *)
+End left. (* Word.W64.rotation.left *)
 
-Module right. (* rotation.right *)
+Module right. (* Word.W64.rotation.right *)
 
-(* rotation.right.period *)
-Theorem period : forall (x : W64), rotate.right x 64%n0 = x.
+(* Word.W64.rotation.right.period *)
+Theorem period : forall (x : W64), rotate.right x 1000000%nat0_fast = x.
 Proof.
   intros x.
-  match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-  match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-  match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-  match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-  match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-  match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-  match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  simpl rotate.right, Nat0.Fast.modulo, Nat0.Fast.div in |- *.
   simpl in |- *.
   quod idem est.
 Qed.
 
-(* rotation.right.inverse *)
+(* Word.W64.rotation.right.inverse *)
 Theorem inverse
-  : forall (x : W64) (k : Nat0), rotate.left (rotate.right x k) k = x.
+  : forall (x : W64) (k : Nat0.Fast), rotate.left (rotate.right x k) k = x.
 Proof.
-  intros x k.
-  match &k with | Zero | Positive n end.
-  - simpl in |- *.
+  lemma placed
+    : forall (y : W64),
+        rotate.left.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) Nat.Fast.Unity = y.
+  {
+    intros y.
+    match &y with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
+    match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
+    match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
+    match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
+    match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
+    match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
+    match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
+    match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+    simpl in |- *.
     quod idem est.
-  - simpl in |- *.
-    match n with | One | Successor (n' by IH) end per Nat.induction.
-    + match &x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-      match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-      match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-      match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-      match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-      match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-      match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-      match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-      match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  }
+  lemma undone
+    : forall (n : Nat.Fast) (y : W64), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
+  {
+    intro n.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    - ipso &placed.
+    - intros y.
       simpl in |- *.
+      leibniz (&IH (rotate.right.nat.fast &y &n')), (&IH &y) in |- *.
       quod idem est.
-    + simpl in |- *.
-      match (rotate.right.nat &x &n') with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
-      match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-      match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-      match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-      match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-      match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-      match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-      match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-      match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-      ipso &IH.
+    - intros y.
+      lemma unfolding
+        : rotate.left.nat.fast
+            (rotate.right.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+          = rotate.left.nat.fast
+              (rotate.left.nat.fast
+                (rotate.left.nat.fast
+                  (rotate.right.nat.fast
+                    (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')
+                    &n')
+                  &n')
+                &n')
+              Nat.Fast.Unity.
+      {
+        simpl in |- *.
+        quod idem est.
+      }
+      leibniz
+        &unfolding,
+        (&IH (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')),
+        (&IH (rotate.right.nat.fast &y Nat.Fast.Unity)),
+        (&placed &y)
+        in |- *.
+      quod idem est.
+  }
+  intros x k.
+  simpl rotate.left, rotate.right in |- *.
+  match ((&k %. 1000000%nat_fast)%nat0_fast) with | Zero | Positive n end.
+  - quod idem est.
+  - ipso (&undone &n &x).
 Qed.
 
-End right. (* rotation.right *)
+End right. (* Word.W64.rotation.right *)
 
-End rotation. (* rotation *)
+End rotation. (* Word.W64.rotation *)
 
 (* [W64] as a [Word.Width]: its operations, each tied to the bytes by
  * computation, and its rotation laws above. [Word.Laws] gives the laws of
  * the operations from these.
  *)
-Module Width <: Word.Width.
+Module Width <: Word.Width. (* Word.W64.Width *)
 
-(* Width.T *)
+(* Word.W64.Width.T *)
 Definition T := T.
-(* Width.bits *)
-Definition bits := 64%n0.
-(* Width.Zero *)
+(* Word.W64.Width.bits *)
+Definition bits := 1000000%nat0_fast.
+(* Word.W64.Width.Zero *)
 Definition Zero := Zero.
-(* Width.flip *)
+(* Word.W64.Width.flip *)
 Definition flip := flip.
-(* Width.and *)
+(* Word.W64.Width.and *)
 Definition and := and.
-(* Width.or *)
+(* Word.W64.Width.or *)
 Definition or := or.
-(* Width.xor *)
+(* Word.W64.Width.xor *)
 Definition xor := xor.
 
-Module rotate. (* Width.rotate *)
+Module rotate. (* Word.W64.Width.rotate *)
 
-(* Width.rotate.left *)
+(* Word.W64.Width.rotate.left *)
 Definition left := rotate.left.
-(* Width.rotate.right *)
+(* Word.W64.Width.rotate.right *)
 Definition right := rotate.right.
 
-End rotate. (* Width.rotate *)
+End rotate. (* Word.W64.Width.rotate *)
 
-Module shift. (* Width.shift *)
+Module shift. (* Word.W64.Width.shift *)
 
-(* Width.shift.left *)
+(* Word.W64.Width.shift.left *)
 Definition left := shift.left.
-(* Width.shift.right *)
+(* Word.W64.Width.shift.right *)
 Definition right := shift.right.
 
-End shift. (* Width.shift *)
+End shift. (* Word.W64.Width.shift *)
 
-Module convert. (* Width.convert *)
+Module convert. (* Word.W64.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* Word.W64.Width.convert.into *)
 
-(* Width.convert.into.bytes *)
+(* Word.W64.Width.convert.into.bytes *)
 Definition bytes := convert.into.bytes.
 
-End into. (* Width.convert.into *)
+End into. (* Word.W64.Width.convert.into *)
 
-Module from. (* Width.convert.from *)
+Module from. (* Word.W64.Width.convert.from *)
 
-(* Width.convert.from.bytes *)
+(* Word.W64.Width.convert.from.bytes *)
 Definition bytes := convert.from.bytes.
 
-End from. (* Width.convert.from *)
+End from. (* Word.W64.Width.convert.from *)
 
-End convert. (* Width.convert *)
+End convert. (* Word.W64.Width.convert *)
 
-(* Width.equal_to *)
+(* Word.W64.Width.equal_to *)
 Definition equal_to := equal_to.
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* Word.W64.Width.conversion *)
 
-Module bytes. (* Width.conversion.bytes *)
+Module bytes. (* Word.W64.Width.conversion.bytes *)
 
-(* Width.conversion.bytes.section *)
+(* Word.W64.Width.conversion.bytes.section *)
 Theorem section
   : forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
 Proof.
@@ -714,7 +779,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.zero *)
+(* Word.W64.Width.conversion.bytes.zero *)
 Theorem zero
   : forall (e : Endian) (x : T),
       convert.into.bytes e Zero = List.map (fun (b : Byte) . Byte.Zero) (convert.into.bytes e x).
@@ -724,7 +789,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.flipping *)
+(* Word.W64.Width.conversion.bytes.flipping *)
 Theorem flipping
   : forall (e : Endian) (x : T),
       convert.into.bytes e (flip x) = List.map Byte.flip (convert.into.bytes e x).
@@ -734,7 +799,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.conjunction *)
+(* Word.W64.Width.conversion.bytes.conjunction *)
 Theorem conjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
@@ -746,7 +811,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.disjunction *)
+(* Word.W64.Width.conversion.bytes.disjunction *)
 Theorem disjunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
@@ -758,7 +823,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.sejunction *)
+(* Word.W64.Width.conversion.bytes.sejunction *)
 Theorem sejunction
   : forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
@@ -770,7 +835,7 @@ Proof.
   match &e with | Little | Big end; ipso (Identity.reflexivity _).
 Qed.
 
-(* Width.conversion.bytes.equality *)
+(* Word.W64.Width.conversion.bytes.equality *)
 Theorem equality
   : forall (x : T) (y : T),
       equal_to x y
@@ -781,33 +846,33 @@ Proof.
   ipso (Identity.reflexivity (equal_to &x &y)).
 Qed.
 
-End bytes. (* Width.conversion.bytes *)
+End bytes. (* Word.W64.Width.conversion.bytes *)
 
-End conversion. (* Width.conversion *)
+End conversion. (* Word.W64.Width.conversion *)
 
-Module rotation. (* Width.rotation *)
+Module rotation. (* Word.W64.Width.rotation *)
 
-Module left. (* Width.rotation.left *)
+Module left. (* Word.W64.Width.rotation.left *)
 
-(* Width.rotation.left.period *)
+(* Word.W64.Width.rotation.left.period *)
 Definition period := Word.W64.rotation.left.period.
-(* Width.rotation.left.inverse *)
+(* Word.W64.Width.rotation.left.inverse *)
 Definition inverse := Word.W64.rotation.left.inverse.
 
-End left. (* Width.rotation.left *)
+End left. (* Word.W64.Width.rotation.left *)
 
-Module right. (* Width.rotation.right *)
+Module right. (* Word.W64.Width.rotation.right *)
 
-(* Width.rotation.right.period *)
+(* Word.W64.Width.rotation.right.period *)
 Definition period := Word.W64.rotation.right.period.
-(* Width.rotation.right.inverse *)
+(* Word.W64.Width.rotation.right.inverse *)
 Definition inverse := Word.W64.rotation.right.inverse.
 
-End right. (* Width.rotation.right *)
+End right. (* Word.W64.Width.rotation.right *)
 
-End rotation. (* Width.rotation *)
+End rotation. (* Word.W64.Width.rotation *)
 
-End Width.
+End Width. (* Word.W64.Width *)
 
 Include Word.Laws Width.
 

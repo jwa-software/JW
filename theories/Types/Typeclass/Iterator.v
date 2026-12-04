@@ -1,0 +1,228 @@
+(* SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ *)
+
+From JW Require Import Core.All.
+From JW Require Import Relation.Induction.
+From JW Require Export Relation.WF.
+From JW Require Import Types.Former.Option.
+From JW Require Import Types.Former.Product.
+From JW Require Import Types.Number.Nat.
+
+Local Open Scope jw_product_scope.
+
+Module Iterator. (* Iterator *)
+
+(* A state of [S] yields elements of [A] one at a time: [next s] is the next element and the state
+ * after it, or [None] when nothing is left.
+ *)
+(* Iterator.T *)
+Class T (S : Type) (A : Type) : Type :=
+  { next
+    : S -> Option (A * S)
+    (* [next] cannot step forever, so [fold] terminates by [WF.recursion]. *)
+  ; wf
+    : WF (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s')) }.
+
+Abbreviation Iterator := T.
+
+Module fold. (* Iterator.fold *)
+
+(* One step of a recursion along [next]: [base] where [next s] is [None], and [combine a r] where
+ * [next s] is [Some (a, s')] and [r] is the answer at [s'].
+ *)
+(* Iterator.fold.step *)
+(* [forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
+ *    P -> (A -> P -> P) ->
+ *    Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s'))
+ *      (fun (_ : S) . P)]
+ *)
+Definition step
+  : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type},
+      P -> (A -> P -> P) ->
+      Induction.Step (fun (s' : S) (s : S) . forsome (a : A), next s = Some (a, s'))
+        (fun (_ : S) . P)
+  := fun {S : Type} {A : Type} {I : Iterator S A} {P : Type} (base : P) (combine : A -> P -> P)
+      (s : S) (recurse : forall (s' : S), (forsome (a : A), next s = Some (a, s')) -> P) .
+      match next s as o return next s = o -> P with
+      | None         => fun (_ : next s = None) . base
+      | Some (a, s') =>
+          fun (e : next s = Some (a, s')) . combine a (recurse s' (Exists.introduction a e))
+      end (Identity.reflexivity (next s)).
+
+Module with'. (* Iterator.fold.with' *)
+
+(* At most [bound] calls of [next], by recursion on the bits of [bound]: [Unity] makes one call,
+ * [b :: 0] runs [b] twice, and [b :: 1] makes one call and then runs [b] twice. The answer is
+ * [(z', None)] once [next] answers [None], and [(z', Some s')] when the calls run out at [s'].
+ *)
+(* Iterator.fold.with'.fuel *)
+(* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type},
+ *    Nat.Fast -> (B -> A -> B) -> B -> S -> B * Option S]
+ *)
+Fixpoint fuel {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+  (bound : Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B * Option S :=
+  match bound with
+  | Nat.Fast.Unity =>
+      match next s with
+      | None         => (z, None)
+      | Some (a, s') => (f z a, Some s')
+      end
+  | Nat.Fast.AppendZero bound' =>
+      match fuel bound' f z s with
+      | (z', None)    => (z', None)
+      | (z', Some s') => fuel bound' f z' s'
+      end
+  | Nat.Fast.AppendOne bound' =>
+      match next s with
+      | None         => (z, None)
+      | Some (a, s') =>
+          match fuel bound' f (f z a) s' with
+          | (z', None)     => (z', None)
+          | (z', Some s'') => fuel bound' f z' s''
+          end
+      end
+  end.
+
+End with'. (* Iterator.fold.with' *)
+
+End fold. (* Iterator.fold *)
+
+(* From the left, the accumulator first: the elements [a1], [a2] give [f (f z a1) a2]. *)
+(* Iterator.fold *)
+(* [forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}, (B -> A -> B) -> B -> S -> B] *)
+Definition fold :=
+  fun {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S) .
+    WF.recursion (W := wf)
+      (fold.step (fun (b : B) . b) (fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
+
+(* Iterator.unfolding *)
+Theorem unfolding
+  : forall {S : Type} {A : Type} {I : Iterator S A} {P : Type}
+      (base : P) (combine : A -> P -> P) (s : S),
+      WF.recursion (W := wf) (fold.step base combine) s
+    = match next s with
+      | None         => base
+      | Some (a, s') => combine a (WF.recursion (W := wf) (fold.step base combine) s')
+      end.
+Proof.
+  intros S A I P base combine s.
+  lemma extensional : Induction.Step.Extensional (fold.step &base &combine).
+  {
+    simpl Induction.Step.Extensional in |- *.
+    intros x f g h.
+    simpl fold.step in |- *.
+    lemma general
+      : forall (o : Option (&A * &S)) (e : next &x = o),
+          match o as o' return next &x = o' -> &P with
+          | None         => fun (_ : next &x = None) . &base
+          | Some (a, s') =>
+              fun (e' : next &x = Some (a, s')) . &combine a (&f s' (Exists.introduction a e'))
+          end e
+        = match o as o' return next &x = o' -> &P with
+          | None         => fun (_ : next &x = None) . &base
+          | Some (a, s') =>
+              fun (e' : next &x = Some (a, s')) . &combine a (&g s' (Exists.introduction a e'))
+          end e.
+    {
+      intros o.
+      match &o with | | p end.
+      - intros e.
+        quod idem est.
+      - match &p with | a s' end.
+        intros e.
+        leibniz (&h &s' (Exists.introduction &a &e)) in |- *.
+        quod idem est.
+    }
+    ipso (&general (next &x) (Identity.reflexivity (next &x))).
+  }
+  leibniz (WF.recursion.unfolding (W := wf) &extensional &s) in |- *.
+  simpl fold.step at 1 in |- *.
+  match (next &s) with | | p end.
+  - quod idem est.
+  - match &p with | a s' end.
+    quod idem est.
+Qed.
+
+Module folding. (* Iterator.folding *)
+
+(* Iterator.folding.exhaustion *)
+Theorem exhaustion
+  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type} (f : B -> A -> B) (z : B) (s : S),
+      next s = None -> fold f z s = z.
+Proof.
+  intros S A I B f z s e.
+  simpl fold in |- *.
+  congru (fun (k : &B -> &B) . k &z),
+    (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
+  simpl in &u.
+  leibniz &u, &e in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+(* Iterator.folding.recurrence *)
+Theorem recurrence
+  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+      (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
+      next s = Some (a, s') -> fold f z s = fold f (f z a) s'.
+Proof.
+  intros S A I B f z s a s' e.
+  simpl fold in |- *.
+  congru (fun (k : &B -> &B) . k &z),
+    (unfolding (fun (b : &B) . b) (fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
+  simpl in &u.
+  leibniz &u, &e in |- *.
+  simpl in |- *.
+  quod idem est.
+Qed.
+
+Module fuel. (* Iterator.folding.fuel *)
+
+(* Iterator.folding.fuel.resumption *)
+Theorem resumption
+  : forall {S : Type} {A : Type} {I : Iterator S A} {B : Type}
+      (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
+      fold f z s
+    = match fold.with'.fuel fuel f z s with
+      | (z', None)    => z'
+      | (z', Some s') => fold f z' s'
+      end.
+Proof.
+  intros S A I B fuel f.
+  match &fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
+  - intros z s.
+    simpl in |- *.
+    match (next &s) with | | p end |- e.
+    + ipso (folding.exhaustion &f &z &s &e).
+    + match &p with | a s' end.
+      ipso (folding.recurrence &f &z &s &a &s' &e).
+  - intros z s.
+    simpl in |- *.
+    let proof h := &IH &z &s.
+    match (fold.with'.fuel &b &f &z &s) with | z' o end.
+    match &o with | | s' end.
+    + ipso &h.
+    + leibniz &h in |- *.
+      ipso (&IH &z' &s').
+  - intros z s.
+    simpl in |- *.
+    match (next &s) with | | p end |- n.
+    + ipso (folding.exhaustion &f &z &s &n).
+    + match &p with | a s1 end.
+      leibniz (folding.recurrence &f &z &s &a &s1 &n) in |- *.
+      let proof h := &IH (&f &z &a) &s1.
+      match (fold.with'.fuel &b &f (&f &z &a) &s1) with | z' o end.
+      match &o with | | s' end.
+      * ipso &h.
+      * leibniz &h in |- *.
+        ipso (&IH &z' &s').
+Qed.
+
+End fuel. (* Iterator.folding.fuel *)
+
+End folding. (* Iterator.folding *)
+
+End Iterator. (* Iterator *)
+
+Abbreviation Iterator := Iterator.T.

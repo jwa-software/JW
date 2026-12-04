@@ -27,19 +27,19 @@ Abbreviation get := List.Fixed.get.
 
 Abbreviation equal_to := List.Fixed.equal_to.
 
-Module Plus := List.Fixed.Plus.
+Module Plus := List.Fixed.Plus. (* Array.Plus *)
 
-Module convert := List.Fixed.convert.
+Module convert := List.Fixed.convert. (* Array.convert *)
 
-Module conversion := List.Fixed.conversion.
+Module conversion := List.Fixed.conversion. (* Array.conversion *)
 
-Module mapping := List.Fixed.mapping.
+Module mapping := List.Fixed.mapping. (* Array.mapping *)
 
-Module equality := List.Fixed.equality.
+Module equality := List.Fixed.equality. (* Array.equality *)
 
-Module make. (* make *)
+Module make. (* Array.make *)
 
-(* make.nat *)
+(* Array.make.nat *)
 (* [forall {A : Type} (k : Nat), A -> List.Fixed.Plus k A] *)
 Fixpoint nat {A : Type} (k : Nat) (a : A) : List.Fixed.Plus k A :=
   match k return List.Fixed.Plus k A with
@@ -47,10 +47,10 @@ Fixpoint nat {A : Type} (k : Nat) (a : A) : List.Fixed.Plus k A :=
   | Nat.Successor k' => Product.introduction a (nat k' a)
   end.
 
-End make. (* make *)
+End make. (* Array.make *)
 
 (* [n] copies of [a]. *)
-(* make *)
+(* Array.make *)
 (* [forall (n : Nat0) {A : Type}, A -> Array n A] *)
 Definition make
   : forall (n : Nat0) {A : Type}, A -> Array n A
@@ -60,54 +60,54 @@ Definition make
        | Nat0.Positive k => make.nat k a
        end.
 
-Module set. (* set *)
+Module set. (* Array.set *)
 
-(* set.plus *)
-(* [forall {A : Type} {k : Nat}, List.Fixed.Plus k A -> Nat0 -> A -> List.Fixed.Plus k A] *)
+(* The place [i] is counted down by one at each element passed. *)
+(* Array.set.plus *)
+(* [forall {A : Type} {k : Nat}, List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A] *)
 Fixpoint plus {A : Type} {k : Nat}
-  : List.Fixed.Plus k A -> Nat0 -> A -> List.Fixed.Plus k A :=
-  match k return List.Fixed.Plus k A -> Nat0 -> A -> List.Fixed.Plus k A with
+  : List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A :=
+  match k return List.Fixed.Plus k A -> Nat0.Fast -> A -> List.Fixed.Plus k A with
   | Nat.One          =>
-      fun (x : Product A Unit) (i : Nat0) (b : A) .
+      fun (x : Product A Unit) (i : Nat0.Fast) (b : A) .
         match x with
         | Product.introduction a u =>
             match i with
-            | Nat0.Zero       => Product.introduction b u
-            | Nat0.Positive _ => Product.introduction a u
+            | Nat0.Fast.Zero       => Product.introduction b u
+            | Nat0.Fast.Positive _ => Product.introduction a u
             end
         end
   | Nat.Successor k' =>
-      fun (x : Product A (List.Fixed.Plus k' A)) (i : Nat0) (b : A) .
+      fun (x : Product A (List.Fixed.Plus k' A)) (i : Nat0.Fast) (b : A) .
         match x with
         | Product.introduction a x' =>
             match i with
-            | Nat0.Zero                        => Product.introduction b x'
-            | Nat0.Positive Nat.One            =>
-                Product.introduction a (plus (k := k') x' Nat0.Zero b)
-            | Nat0.Positive (Nat.Successor i') =>
-                Product.introduction a (plus (k := k') x' i' b)
+            | Nat0.Fast.Zero       => Product.introduction b x'
+            | Nat0.Fast.Positive _ =>
+                Product.introduction a
+                  (plus (k := k') x' (Nat0.Fast.sub.saturating i 1%nat0_fast) b)
             end
         end
   end.
 
-End set. (* set *)
+End set. (* Array.set *)
 
 (* [x] with the element at place [i] made [b]; past the end, [x] itself. *)
-(* set *)
-(* [forall {n : Nat0} {A : Type}, Array n A -> Nat0 -> A -> Array n A] *)
+(* Array.set *)
+(* [forall {n : Nat0} {A : Type}, Array n A -> Nat0.Fast -> A -> Array n A] *)
 Definition set
-  : forall {n : Nat0} {A : Type}, Array n A -> Nat0 -> A -> Array n A
+  : forall {n : Nat0} {A : Type}, Array n A -> Nat0.Fast -> A -> Array n A
   := fun {n : Nat0} {A : Type} .
-       match n return Array n A -> Nat0 -> A -> Array n A with
-       | Nat0.Zero       => fun (x : Unit) (_ : Nat0) (_ : A) . x
+       match n return Array n A -> Nat0.Fast -> A -> Array n A with
+       | Nat0.Zero       => fun (x : Unit) (_ : Nat0.Fast) (_ : A) . x
        | Nat0.Positive k => set.plus (k := k)
        end.
 
-Module making. (* making *)
+Module making. (* Array.making *)
 
-Module nat. (* making.nat *)
+Module nat. (* Array.making.nat *)
 
-(* making.nat.conversion *)
+(* Array.making.nat.conversion *)
 Lemma conversion
   : forall {A : Type} (k : Nat) (a : A),
       List.Fixed.Plus.convert.into.list (make.nat k a) = List.replicate.nat k a.
@@ -121,30 +121,47 @@ Proof.
     quod idem est.
 Qed.
 
-End nat. (* making.nat *)
+End nat. (* Array.making.nat *)
 
-(* making.conversion *)
+(* [List.replication.specification] turns [List.replicate] into
+ * [List.replicate.nat], which [making.nat.conversion] is stated with.
+ *)
+(* Array.making.conversion *)
 Theorem conversion
   : forall (n : Nat0) {A : Type} (a : A),
-      List.Fixed.convert.into.list (make n a) = List.replicate n a.
+      List.Fixed.convert.into.list (make n a)
+      = List.replicate (Nat0.Fast.convert.from.nat0 n) a.
 Proof.
   intros n A a.
   match &n with | | k end.
   - simpl in |- *.
     quod idem est.
-  - simpl in |- *.
+  - lemma made
+      : List.Fixed.convert.into.list (make (Nat0.Positive &k) &a)
+        = List.Fixed.Plus.convert.into.list (make.nat &k &a).
+    {
+      ipso (Identity.reflexivity _).
+    }
+    lemma count
+      : Nat0.Fast.convert.from.nat0 (Nat0.Positive &k)
+        = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &k).
+    {
+      ipso (Identity.reflexivity _).
+    }
+    leibniz &made, &count, (List.replication.specification (Nat.Fast.convert.from.nat &k) &a),
+            (Nat.Fast.conversion.retraction &k) in |- *.
     ipso (making.nat.conversion &k &a).
 Qed.
 
-End making. (* making *)
+End making. (* Array.making *)
 
-Module setting. (* setting *)
+Module setting. (* Array.setting *)
 
-Module plus. (* setting.plus *)
+Module plus. (* Array.setting.plus *)
 
-(* setting.plus.retrieval *)
+(* Array.setting.plus.retrieval *)
 Lemma retrieval
-  : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0) (b : A),
+  : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (b : A),
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) i
       = Option.map (fun (_ : A) . b) (List.nth (List.Fixed.Plus.convert.into.list x) i).
 Proof.
@@ -152,34 +169,42 @@ Proof.
   match k with | | k' by IH end per Nat.induction.
   - intros x i b.
     match &x with | a u end.
-    match &i with | | p end.
-    + simpl in |- *.
-      quod idem est.
-    + match &p with | | p' end.
-      * simpl in |- *.
-        quod idem est.
-      * simpl in |- *.
-        quod idem est.
+    match &i with | | p end; simpl in |- *; quod idem est.
   - intros x i b.
     match &x with | a x' end.
     match &i with | | p end.
     + simpl in |- *.
       quod idem est.
-    + match &p with | | p' end.
-      * simpl in |- *.
-        ipso (&IH &x' Nat0.Zero &b).
-      * simpl in |- *.
-        ipso (&IH &x' (Nat0.Positive &p') &b).
+    + simpl in |- *.
+      ipso (&IH &x' (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
 Qed.
 
-(* setting.plus.independence *)
+(* A positive place is one more than what is left of it after one step, so
+ * two distinct places stay distinct after the step.
+ *)
+(* Array.setting.plus.independence *)
 Lemma independence
-  : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0) (j : Nat0) (b : A),
+  : forall {A : Type} (k : Nat) (x : List.Fixed.Plus k A) (i : Nat0.Fast) (j : Nat0.Fast)
+      (b : A),
       ~ (i = j) ->
       List.nth (List.Fixed.Plus.convert.into.list (set.plus x i b)) j
       = List.nth (List.Fixed.Plus.convert.into.list x) j.
 Proof.
   intros A k.
+  lemma step
+    : forall (q : Nat.Fast),
+        Nat0.Fast.Positive q
+        = Nat0.Fast.increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
+  {
+    intros q.
+    mutatis mutandis in |- *.
+    match (Nat.Fast.convert.into.nat &q) with | | r end.
+    - simpl in |- *.
+      quod idem est.
+    - simpl in |- *.
+      simpl Nat.increment in |- *.
+      quod idem est.
+  }
   match k with | | k' by IH end per Nat.induction.
   - intros x i j b ne.
     match &x with | a u end.
@@ -197,37 +222,31 @@ Proof.
     + ex (&ne (Identity.reflexivity _)) quodlibet.
     + simpl in |- *.
       quod idem est.
-    + match &p with | | p' end; simpl in |- *; quod idem est.
-    + match &p with | | p' end; match &q with | | q' end.
-      * ex (&ne (Identity.reflexivity _)) quodlibet.
-      * simpl in |- *.
-        lemma d : ~ (Nat0.Zero = Nat0.Positive &q').
+    + simpl in |- *.
+      quod idem est.
+    + simpl in |- *.
+      lemma d
+        : ~ (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
+             = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
+      {
+        intro e.
+        lemma same : Nat0.Fast.Positive &p = Nat0.Fast.Positive &q.
         {
-          intro e.
-          ex &e quodlibet.
+          leibniz (&step &p), (&step &q) in |- *.
+          ipso (congru Nat0.Fast.increment, &e).
         }
-        ipso (&IH &x' Nat0.Zero (Nat0.Positive &q') &b &d).
-      * simpl in |- *.
-        lemma d : ~ (Nat0.Positive &p' = Nat0.Zero).
-        {
-          intro e.
-          ex &e quodlibet.
-        }
-        ipso (&IH &x' (Nat0.Positive &p') Nat0.Zero &b &d).
-      * simpl in |- *.
-        lemma d : ~ (Nat0.Positive &p' = Nat0.Positive &q').
-        {
-          intro e.
-          ipso (&ne (congru (fun (m : Nat0) . Nat0.increment m), &e)).
-        }
-        ipso (&IH &x' (Nat0.Positive &p') (Nat0.Positive &q') &b &d).
+        ipso (&ne &same).
+      }
+      ipso
+        (&IH &x' (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast)
+          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast) &b &d).
 Qed.
 
-End plus. (* setting.plus *)
+End plus. (* Array.setting.plus *)
 
-(* setting.retrieval *)
+(* Array.setting.retrieval *)
 Theorem retrieval
-  : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0) (b : A),
+  : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (b : A),
       get (set x i b) i = Option.map (fun (_ : A) . b) (get x i).
 Proof.
   intros n A x i b.
@@ -239,9 +258,9 @@ Proof.
     ipso (setting.plus.retrieval &k &x &i &b).
 Qed.
 
-(* setting.independence *)
+(* Array.setting.independence *)
 Theorem independence
-  : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0) (j : Nat0) (b : A),
+  : forall {n : Nat0} {A : Type} (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
       ~ (i = j) -> get (set x i b) j = get x j.
 Proof.
   intros n A x i j b ne.
@@ -253,7 +272,7 @@ Proof.
     ipso (setting.plus.independence &k &x &i &j &b &ne).
 Qed.
 
-End setting. (* setting *)
+End setting. (* Array.setting *)
 
 End Array. (* Array *)
 

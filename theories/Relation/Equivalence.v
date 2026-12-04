@@ -9,6 +9,7 @@ From JW Require Import Relation.Transitive.
 
 Module Equivalence. (* Equivalence *)
 
+(* Equivalence.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { reflexivity  :: Reflexive  R
   ; symmetry     :: Symmetric  R

@@ -13,6 +13,7 @@ Module Lattice. (* Lattice *)
 (* A preorder [le] in which [meet a b] is the greatest lower bound and
  * [join a b] the least upper bound of [a] and [b].
  *)
+(* Lattice.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
   { pre
     :: Order.Pre le
@@ -24,7 +25,7 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
 Abbreviation Lattice := T.
 
 (* The order [le] of the lattice found for [A]. *)
-(* Below *)
+(* Lattice.Below *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> A -> A -> Prop]
  *)
@@ -39,7 +40,7 @@ Notation "a [= b" := (Below a b) (only parsing)
 Local Open Scope jw_lattice_scope.
 
 (* [a] is below [b], and [b] is not below [a]. *)
-(* StrictlyBelow *)
+(* Lattice.StrictlyBelow *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> A -> A -> Prop]
  *)
@@ -52,7 +53,7 @@ Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
   : jw_lattice_scope.
 
 (* [a] and [b] are each below the other. *)
-(* Equivalent *)
+(* Lattice.Equivalent *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> A -> A -> Prop]
  *)
@@ -64,7 +65,7 @@ Definition Equivalent :=
 (* [m] is a greatest lower bound of the set [S]: a value is below [m] exactly when it is
  * below every member of [S].
  *)
-(* Infimum *)
+(* Lattice.Infimum *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> Prop) -> A -> Prop]
  *)
@@ -76,7 +77,7 @@ Definition Infimum :=
 (* [m] is a least upper bound of the set [S]: [m] is below a value exactly when every
  * member of [S] is.
  *)
-(* Supremum *)
+(* Lattice.Supremum *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> Prop) -> A -> Prop]
  *)
@@ -86,7 +87,7 @@ Definition Supremum :=
     forall (c : A), m [= c <-> (forall (a : A), S a -> a [= c).
 
 (* [f] keeps the order. *)
-(* Monotone *)
+(* Lattice.Monotone *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> A) -> Prop]
  *)
@@ -96,7 +97,7 @@ Definition Monotone :=
     forall (a : A) (b : A), a [= b -> f a [= f b.
 
 (* [f] sends [x] to a value equivalent to [x]. *)
-(* Fixed *)
+(* Lattice.Fixed *)
 (* [forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> A) -> A -> Prop]
  *)
@@ -105,9 +106,9 @@ Definition Fixed :=
     {L : Lattice le meet join} (f : A -> A) (x : A) .
     Equivalent (f x) x.
 
-Module equivalence. (* equivalence *)
+Module equivalence. (* Lattice.equivalence *)
 
-(* equivalence.reflexivity *)
+(* Lattice.equivalence.reflexivity *)
 Theorem reflexivity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A),
@@ -118,7 +119,7 @@ Proof.
   ipso (conjoin (Reflexive.reflexivity &a), (Reflexive.reflexivity &a)).
 Qed.
 
-(* equivalence.symmetry *)
+(* Lattice.equivalence.symmetry *)
 Theorem symmetry
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -130,7 +131,7 @@ Proof.
   ipso (conjoin &ba, &ab).
 Qed.
 
-(* equivalence.transitivity *)
+(* Lattice.equivalence.transitivity *)
 Theorem transitivity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
@@ -147,7 +148,7 @@ Proof.
 Qed.
 
 (* Under a partial order, equivalent values are equal. *)
-(* equivalence.antisymmetry *)
+(* Lattice.equivalence.antisymmetry *)
 Theorem antisymmetry
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} {P : Order.Partial le} (a : A) (b : A),
@@ -159,13 +160,13 @@ Proof.
   ipso (Antisymmetric.antisymmetry &a &b &ab &ba).
 Qed.
 
-End equivalence. (* equivalence *)
+End equivalence. (* Lattice.equivalence *)
 
-Module meeting. (* meeting *)
+Module meeting. (* Lattice.meeting *)
 
-Module left. (* meeting.left *)
+Module left. (* Lattice.meeting.left *)
 
-(* meeting.left.intensivity *)
+(* Lattice.meeting.left.intensivity *)
 Theorem intensivity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -178,11 +179,11 @@ Proof.
   ipso &below_a.
 Qed.
 
-End left. (* meeting.left *)
+End left. (* Lattice.meeting.left *)
 
-Module right. (* meeting.right *)
+Module right. (* Lattice.meeting.right *)
 
-(* meeting.right.intensivity *)
+(* Lattice.meeting.right.intensivity *)
 Theorem intensivity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -195,9 +196,9 @@ Proof.
   ipso &below_b.
 Qed.
 
-End right. (* meeting.right *)
+End right. (* Lattice.meeting.right *)
 
-(* meeting.universality *)
+(* Lattice.meeting.universality *)
 Theorem universality
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
@@ -207,7 +208,7 @@ Proof.
   ipso (modus aequans (Lattice.infimum &a &b &c), (conjoin &ca, &cb)).
 Qed.
 
-(* meeting.commutativity *)
+(* Lattice.meeting.commutativity *)
 Theorem commutativity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -224,7 +225,7 @@ Proof.
         (meeting.right.intensivity &b &a) (meeting.left.intensivity &b &a)).
 Qed.
 
-(* meeting.associativity *)
+(* Lattice.meeting.associativity *)
 Theorem associativity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
@@ -255,7 +256,7 @@ Proof.
         (meeting.universality &a &b (&meet &a (&meet &b &c)) &below_a &below_b) &below_c).
 Qed.
 
-(* meeting.idempotence *)
+(* Lattice.meeting.idempotence *)
 Theorem idempotence
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A),
@@ -268,7 +269,7 @@ Proof.
   - ipso (meeting.universality &a &a &a (Reflexive.reflexivity &a) (Reflexive.reflexivity &a)).
 Qed.
 
-(* meeting.monotonicity *)
+(* Lattice.meeting.monotonicity *)
 Theorem monotonicity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (a' : A) (b : A) (b' : A),
@@ -281,7 +282,7 @@ Proof.
       (Transitive.transitivity (&meet &a &b) &b &b' (meeting.right.intensivity &a &b) &hb)).
 Qed.
 
-(* meeting.absorption *)
+(* Lattice.meeting.absorption *)
 Theorem absorption
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -297,13 +298,13 @@ Proof.
     ipso (meeting.universality &a (&join &a &b) &a (Reflexive.reflexivity &a) &above_a).
 Qed.
 
-End meeting. (* meeting *)
+End meeting. (* Lattice.meeting *)
 
-Module joining. (* joining *)
+Module joining. (* Lattice.joining *)
 
-Module left. (* joining.left *)
+Module left. (* Lattice.joining.left *)
 
-(* joining.left.extensivity *)
+(* Lattice.joining.left.extensivity *)
 Theorem extensivity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -316,11 +317,11 @@ Proof.
   ipso &above_a.
 Qed.
 
-End left. (* joining.left *)
+End left. (* Lattice.joining.left *)
 
-Module right. (* joining.right *)
+Module right. (* Lattice.joining.right *)
 
-(* joining.right.extensivity *)
+(* Lattice.joining.right.extensivity *)
 Theorem extensivity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -333,9 +334,9 @@ Proof.
   ipso &above_b.
 Qed.
 
-End right. (* joining.right *)
+End right. (* Lattice.joining.right *)
 
-(* joining.universality *)
+(* Lattice.joining.universality *)
 Theorem universality
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
@@ -345,7 +346,7 @@ Proof.
   ipso (modus aequans (Lattice.supremum &a &b &c), (conjoin &ac, &bc)).
 Qed.
 
-(* joining.commutativity *)
+(* Lattice.joining.commutativity *)
 Theorem commutativity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -362,7 +363,7 @@ Proof.
         (joining.right.extensivity &a &b) (joining.left.extensivity &a &b)).
 Qed.
 
-(* joining.associativity *)
+(* Lattice.joining.associativity *)
 Theorem associativity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
@@ -393,7 +394,7 @@ Proof.
         &above_a (joining.universality &b &c (&join (&join &a &b) &c) &above_b &above_c)).
 Qed.
 
-(* joining.idempotence *)
+(* Lattice.joining.idempotence *)
 Theorem idempotence
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A),
@@ -406,7 +407,7 @@ Proof.
   - ipso (joining.left.extensivity &a &a).
 Qed.
 
-(* joining.monotonicity *)
+(* Lattice.joining.monotonicity *)
 Theorem monotonicity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (a' : A) (b : A) (b' : A),
@@ -419,7 +420,7 @@ Proof.
       (Transitive.transitivity &b &b' (&join &a' &b') &hb (joining.right.extensivity &a' &b'))).
 Qed.
 
-(* joining.absorption *)
+(* Lattice.joining.absorption *)
 Theorem absorption
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
@@ -434,13 +435,14 @@ Proof.
   - ipso (joining.left.extensivity &a (&meet &a &b)).
 Qed.
 
-End joining. (* joining *)
+End joining. (* Lattice.joining *)
 
 Module Bounded. (* Lattice.Bounded *)
 
 Module Below. (* Lattice.Bounded.Below *)
 
 (* A lattice in which [bottom] is below every value. *)
+(* Lattice.Bounded.Below.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
   (bottom : A) : Prop :=
   { lattice
@@ -450,11 +452,11 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
 
 Abbreviation Below := T.
 
-Module meeting. (* Bounded.Below.meeting *)
+Module meeting. (* Lattice.Bounded.Below.meeting *)
 
-Module right. (* Bounded.Below.meeting.right *)
+Module right. (* Lattice.Bounded.Below.meeting.right *)
 
-(* Bounded.Below.meeting.right.annihilation *)
+(* Lattice.Bounded.Below.meeting.right.annihilation *)
 Theorem annihilation
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {bottom : A} {B : Below le meet join bottom} (a : A),
@@ -469,15 +471,15 @@ Proof.
         (Lattice.Bounded.Below.bottom &a) (Reflexive.reflexivity &bottom)).
 Qed.
 
-End right. (* Bounded.Below.meeting.right *)
+End right. (* Lattice.Bounded.Below.meeting.right *)
 
-End meeting. (* Bounded.Below.meeting *)
+End meeting. (* Lattice.Bounded.Below.meeting *)
 
-Module joining. (* Bounded.Below.joining *)
+Module joining. (* Lattice.Bounded.Below.joining *)
 
-Module right. (* Bounded.Below.joining.right *)
+Module right. (* Lattice.Bounded.Below.joining.right *)
 
-(* Bounded.Below.joining.right.identity *)
+(* Lattice.Bounded.Below.joining.right.identity *)
 Theorem identity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {bottom : A} {B : Below le meet join bottom} (a : A),
@@ -492,9 +494,9 @@ Proof.
   - ipso (Lattice.joining.left.extensivity &a &bottom).
 Qed.
 
-End right. (* Bounded.Below.joining.right *)
+End right. (* Lattice.Bounded.Below.joining.right *)
 
-End joining. (* Bounded.Below.joining *)
+End joining. (* Lattice.Bounded.Below.joining *)
 
 End Below. (* Lattice.Bounded.Below *)
 
@@ -503,6 +505,7 @@ Abbreviation Below := Below.T.
 Module Above. (* Lattice.Bounded.Above *)
 
 (* A lattice in which every value is below [top]. *)
+(* Lattice.Bounded.Above.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
   (top : A) : Prop :=
   { lattice
@@ -512,11 +515,11 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
 
 Abbreviation Above := T.
 
-Module meeting. (* Bounded.Above.meeting *)
+Module meeting. (* Lattice.Bounded.Above.meeting *)
 
-Module right. (* Bounded.Above.meeting.right *)
+Module right. (* Lattice.Bounded.Above.meeting.right *)
 
-(* Bounded.Above.meeting.right.identity *)
+(* Lattice.Bounded.Above.meeting.right.identity *)
 Theorem identity
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {top : A} {B : Above le meet join top} (a : A),
@@ -531,15 +534,15 @@ Proof.
         (Reflexive.reflexivity &a) (Lattice.Bounded.Above.top &a)).
 Qed.
 
-End right. (* Bounded.Above.meeting.right *)
+End right. (* Lattice.Bounded.Above.meeting.right *)
 
-End meeting. (* Bounded.Above.meeting *)
+End meeting. (* Lattice.Bounded.Above.meeting *)
 
-Module joining. (* Bounded.Above.joining *)
+Module joining. (* Lattice.Bounded.Above.joining *)
 
-Module right. (* Bounded.Above.joining.right *)
+Module right. (* Lattice.Bounded.Above.joining.right *)
 
-(* Bounded.Above.joining.right.annihilation *)
+(* Lattice.Bounded.Above.joining.right.annihilation *)
 Theorem annihilation
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {top : A} {B : Above le meet join top} (a : A),
@@ -554,15 +557,16 @@ Proof.
   - ipso (Lattice.joining.right.extensivity &a &top).
 Qed.
 
-End right. (* Bounded.Above.joining.right *)
+End right. (* Lattice.Bounded.Above.joining.right *)
 
-End joining. (* Bounded.Above.joining *)
+End joining. (* Lattice.Bounded.Above.joining *)
 
 End Above. (* Lattice.Bounded.Above *)
 
 Abbreviation Above := Above.T.
 
 (* A lattice with both a least value [bottom] and a greatest value [top]. *)
+(* Lattice.Bounded.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
   (bottom : A) (top : A) : Prop :=
   { below
@@ -579,6 +583,7 @@ Abbreviation Bounded := Bounded.T.
 Module Distributive. (* Lattice.Distributive *)
 
 (* A lattice in which [meet] distributes over [join]. *)
+(* Lattice.Distributive.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
   { lattice
     :: Lattice le meet join
@@ -588,15 +593,15 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
 
 Abbreviation Distributive := T.
 
-Module meeting. (* Distributive.meeting *)
+Module meeting. (* Lattice.Distributive.meeting *)
 
-Module left. (* Distributive.meeting.left *)
+Module left. (* Lattice.Distributive.meeting.left *)
 
-Module distributivity. (* Distributive.meeting.left.distributivity *)
+Module distributivity. (* Lattice.Distributive.meeting.left.distributivity *)
 
-Module over. (* Distributive.meeting.left.distributivity.over *)
+Module over. (* Lattice.Distributive.meeting.left.distributivity.over *)
 
-(* Distributive.meeting.left.distributivity.over.joining *)
+(* Lattice.Distributive.meeting.left.distributivity.over.joining *)
 Theorem joining
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {D : Distributive le meet join} (a : A) (b : A) (c : A),
@@ -606,26 +611,26 @@ Proof.
   ipso (Lattice.Distributive.distributivity &a &b &c).
 Qed.
 
-End over. (* Distributive.meeting.left.distributivity.over *)
+End over. (* Lattice.Distributive.meeting.left.distributivity.over *)
 
-End distributivity. (* Distributive.meeting.left.distributivity *)
+End distributivity. (* Lattice.Distributive.meeting.left.distributivity *)
 
-End left. (* Distributive.meeting.left *)
+End left. (* Lattice.Distributive.meeting.left *)
 
-End meeting. (* Distributive.meeting *)
+End meeting. (* Lattice.Distributive.meeting *)
 
-Module joining. (* Distributive.joining *)
+Module joining. (* Lattice.Distributive.joining *)
 
-Module left. (* Distributive.joining.left *)
+Module left. (* Lattice.Distributive.joining.left *)
 
-Module distributivity. (* Distributive.joining.left.distributivity *)
+Module distributivity. (* Lattice.Distributive.joining.left.distributivity *)
 
-Module over. (* Distributive.joining.left.distributivity.over *)
+Module over. (* Lattice.Distributive.joining.left.distributivity.over *)
 
 (* [join a (meet b c)] is below the right side in every lattice. The way back
  * distributes [meet (join a b)] over [join a c], then [meet c] over [join a b].
  *)
-(* Distributive.joining.left.distributivity.over.meeting *)
+(* Lattice.Distributive.joining.left.distributivity.over.meeting *)
 Theorem meeting
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {D : Distributive le meet join} (a : A) (b : A) (c : A),
@@ -674,13 +679,13 @@ Proof.
           (&join &a (&meet &b &c)) &term_a &term_c)).
 Qed.
 
-End over. (* Distributive.joining.left.distributivity.over *)
+End over. (* Lattice.Distributive.joining.left.distributivity.over *)
 
-End distributivity. (* Distributive.joining.left.distributivity *)
+End distributivity. (* Lattice.Distributive.joining.left.distributivity *)
 
-End left. (* Distributive.joining.left *)
+End left. (* Lattice.Distributive.joining.left *)
 
-End joining. (* Distributive.joining *)
+End joining. (* Lattice.Distributive.joining *)
 
 End Distributive. (* Lattice.Distributive *)
 
@@ -689,6 +694,7 @@ Abbreviation Distributive := Distributive.T.
 Module Complete. (* Lattice.Complete *)
 
 (* A lattice in which every set has an infimum and a supremum. *)
+(* Lattice.Complete.T *)
 Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) : Prop :=
   { lattice
     :: Lattice le meet join
@@ -699,14 +705,14 @@ Class T {A : Type} (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> 
 
 Abbreviation Complete := T.
 
-Module Knaster. (* Complete.Knaster *)
+Module Knaster. (* Lattice.Complete.Knaster *)
 
-Module Tarski. (* Complete.Knaster.Tarski *)
+Module Tarski. (* Lattice.Complete.Knaster.Tarski *)
 
 (* The Knaster-Tarski fixed-point theorem: a monotone [f] has a least fixed point, an
  * infimum of the values [a] with [f a [= a].
  *)
-(* Complete.Knaster.Tarski.minimum *)
+(* Lattice.Complete.Knaster.Tarski.minimum *)
 Theorem minimum
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {C : Complete le meet join} (f : A -> A),
@@ -747,7 +753,7 @@ Qed.
 (* The Knaster-Tarski fixed-point theorem, dually: a monotone [f] has a greatest fixed
  * point, a supremum of the values [a] with [a [= f a].
  *)
-(* Complete.Knaster.Tarski.maximum *)
+(* Lattice.Complete.Knaster.Tarski.maximum *)
 Theorem maximum
   : forall {A : Type} {le : A -> A -> Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {C : Complete le meet join} (f : A -> A),
@@ -785,9 +791,9 @@ Proof.
     ipso (&upper &y &above).
 Qed.
 
-End Tarski. (* Complete.Knaster.Tarski *)
+End Tarski. (* Lattice.Complete.Knaster.Tarski *)
 
-End Knaster. (* Complete.Knaster *)
+End Knaster. (* Lattice.Complete.Knaster *)
 
 End Complete. (* Lattice.Complete *)
 

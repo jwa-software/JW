@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Functor. (* Functor *)
 
+(* Functor.T *)
 Class T (F : Type -> Type) : Type :=
   { map
     : forall {A : Type} {B : Type},

@@ -82,8 +82,8 @@ Each law takes the lattice as an instance argument, so it is found from the type
 |:---|:---|:---|:---|:---|
 | `Ordered_min_max_lattice` | every type with an `Ordered compare lt` | `Closure.Reflexive lt`, its `<=` | `Ordered.min compare` | `Ordered.max compare` |
 | `Bool_and_or_lattice` | `Bool` | `Bool.LessThanOrEqualTo`: `a = true -> b = true` | `Bool.and` | `Bool.or` |
-| `Menge_Sorted_intersection_union_lattice` | `Menge.Sorted cmp` | `Menge.Sorted.Included` | `Menge.Sorted.intersection` | `Menge.Sorted.union` |
-| `Bag_Sorted_intersection_supremum_lattice` | `Bag.Sorted cmp` | `Bag.Sorted.Included` | `Bag.Sorted.intersection` | `Bag.Sorted.supremum` |
+| `Menge_Sorted_intersection_union_lattice` | `Menge.Sorted compare` | `Menge.Sorted.Included` | `Menge.Sorted.intersection` | `Menge.Sorted.union` |
+| `Bag_Sorted_intersection_supremum_lattice` | `Bag.Sorted compare` | `Bag.Sorted.Included` | `Bag.Sorted.intersection` | `Bag.Sorted.supremum` |
 | `Menge_Predicate_intersection_union_lattice` | `Menge.Predicate A` | `Menge.Predicate.Included` | `Menge.Predicate.intersection` | `Menge.Predicate.union` |
 
 - **Every ordered type is a lattice.** `Ordered_min_max_lattice` serves `Nat0`, `Integer`, the strings, the dates and every other type with an `Ordered` instance; on `Kleene3` it is the truth order, `false` below `unknown` below `true`, whose `min` and `max` are `Kleene3.and` and `Kleene3.or` (`Kleene3.conjunction.minimum`, `Kleene3.disjunction.maximum`).
@@ -168,7 +168,7 @@ Definition absorption_of_numbers
 
 - **The problem.** `Menge.Sorted` keeps its elements in a tree, so it is finite and asks of a value whether it is a member. The even numbers, or the numbers a rule reaches, fit in no tree: such a set is known only by the proposition its members satisfy.
 - **The type.** `Menge.Predicate A`, in `Types/Collection/Menge.v` beside `Menge.Sorted`, is `A -> Prop`. It is a definition that unfolds, so a predicate is a set as it stands: `fun (n : Nat0) . n = 0%n0` is the set that holds `0`.
-  - `Menge.Predicate.Member a s`: `a` is in `s`, which is `s a`.
+  - `Menge.Predicate.Contains a s`: `a` is in `s`, which is `s a`.
   - `Menge.Predicate.Included s t`: every member of `s` is in `t`.
   - `Menge.Predicate.intersection s t` and `Menge.Predicate.union s t`: the elements in both, and in either.
 - **Laws.** `Menge.Predicate.intersection.membership` and `Menge.Predicate.union.membership` state what the two operations hold. `Menge.Predicate.intersection.infimum`, `Menge.Predicate.union.supremum`, `Menge.Predicate.inclusion.reflexivity` and `Menge.Predicate.inclusion.transitivity` make the lattice.
@@ -218,7 +218,7 @@ Definition rule
   := fun (s : Menge.Predicate Nat0) .
       Menge.Predicate.union
         (fun (n : Nat0) . n = 0%n0)
-        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Member m s /\ n = (++ m)%n0).
+        (fun (n : Nat0) . forsome (m : Nat0), Menge.Predicate.Contains m s /\ n = (++ m)%n0).
 ```
 
 1. **Prove `Lattice.Monotone rule`.** If `s` is included in `t`, a successor of a member of `s` is a successor of a member of `t`.

@@ -240,8 +240,39 @@ Definition coding_text_all_delivers_ascii_string_concatenation_identity
 
 Definition coding_text_all_delivers_ascii_string_length_additivity
   : forall (s : Ascii.String) (t : Ascii.String),
-      Ascii.String.length (s ++ t)%a = (Ascii.String.length s + Ascii.String.length t)%n0
+      Ascii.String.length (s ++ t)%a = (Ascii.String.length s + Ascii.String.length t)%nat0_fast
   := Ascii.String.length.additivity.over.concatenation.
+
+Definition coding_text_all_delivers_ascii_string_contains
+  : forall (c : Ascii) (s : Ascii.String),
+      Ascii.String.Contains c s = List.Contains c (Ascii.String.convert.into.list s)
+  := fun (c : Ascii) (s : Ascii.String) .
+      Identity.reflexivity (List.Contains c (Ascii.String.convert.into.list s)).
+
+Definition coding_text_all_delivers_ascii_string_sized
+  : forall (s : Ascii.String), Sized.cardinality s = Ascii.String.length s
+  := fun (s : Ascii.String) . Identity.reflexivity (Ascii.String.length s).
+
+Definition coding_text_all_delivers_ascii_string_container
+  : forall (c : Ascii) (s : Ascii.String), Container.Contains c s = Ascii.String.Contains c s
+  := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (Ascii.String.Contains c s).
+
+Definition coding_text_all_computes_ascii_string_iterable
+  : List.convert.from.iterator (Iterable.seed "ab"%a) = ("a"%ac :: "b"%ac :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_text_all_delivers_ascii_string_iteration_specification
+  : forall (s : Ascii.String),
+      List.convert.from.iterator (Iterable.seed s) = Ascii.String.convert.into.list s
+  := Ascii.String.iteration.specification.
+
+Theorem coding_text_all_delivers_ascii_string_membership_notation
+  : ("abc"%a contains_member "b"%ac)%container.
+Proof.
+  simpl Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl "b"%ac), _)).
+Qed.
 
 Definition coding_text_all_delivers_ascii_string_casing_en_upper_length
   : forall (s : Ascii.String), Ascii.String.length (Ascii.String.case.en.upper s) = Ascii.String.length s
@@ -267,33 +298,33 @@ Definition coding_text_all_computes_ascii_string_case
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_delivers_ascii_string_indexing_specification
-  : forall (s : Ascii.String) (i : Nat0),
-      (forsome (c : Ascii), Ascii.String.get s i = Some c) <-> (i < Ascii.String.length s)%n0
+  : forall (s : Ascii.String) (i : Nat0.Fast),
+      (forsome (c : Ascii), Ascii.String.get s i = Some c) <-> (i < Ascii.String.length s)%nat0_fast
   := Ascii.String.indexing.specification.
 
 Definition coding_text_all_delivers_ascii_string_indexing_left
-  : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0),
-      (i < Ascii.String.length s)%n0 -> Ascii.String.get (s ++ t)%a i = Ascii.String.get s i
+  : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0.Fast),
+      (i < Ascii.String.length s)%nat0_fast -> Ascii.String.get (s ++ t)%a i = Ascii.String.get s i
   := Ascii.String.indexing.left.invariance.
 
 Definition coding_text_all_delivers_ascii_string_indexing_right
-  : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0),
-      Ascii.String.get (s ++ t)%a (Ascii.String.length s + i)%n0 = Ascii.String.get t i
+  : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0.Fast),
+      Ascii.String.get (s ++ t)%a (Ascii.String.length s + i)%nat0_fast = Ascii.String.get t i
   := Ascii.String.indexing.right.translation.
 
 Definition coding_text_all_delivers_ascii_string_substring_identity
-  : forall (s : Ascii.String), Ascii.String.substring s Nat0.Zero (Ascii.String.length s) = s
+  : forall (s : Ascii.String), Ascii.String.substring s Nat0.Fast.Zero (Ascii.String.length s) = s
   := Ascii.String.substring.identity.
 
 Definition coding_text_all_delivers_ascii_string_substring_length
-  : forall (s : Ascii.String) (start : Nat0) (len : Nat0),
+  : forall (s : Ascii.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Ascii.String.length (Ascii.String.substring s start len)
-      = Nat0.min len (Nat0.sub.saturating (Ascii.String.length s) start)
+      = Nat0.Fast.min len (Nat0.Fast.sub.saturating (Ascii.String.length s) start)
   := Ascii.String.substring.length.
 
 Definition coding_text_all_computes_ascii_string_get
-  : Ascii.String.get "abc"%a 1%n0 = Some "b"%ac
-    /\ Ascii.String.get "abc"%a 3%n0 = None
+  : Ascii.String.get "abc"%a 1%nat0_fast_decimal = Some "b"%ac
+    /\ Ascii.String.get "abc"%a 3%nat0_fast_decimal = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_delivers_ascii_string_order_transitivity
@@ -332,9 +363,9 @@ Definition coding_text_all_computes_ascii_string_min
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_ascii_string_substring
-  : Ascii.String.substring "Hello, World"%a 7%n0 5%n0 = "World"%a
-    /\ Ascii.String.substring "abc"%a 2%n0 5%n0 = "c"%a
-    /\ Ascii.String.substring "abc"%a 5%n0 1%n0 = ""%a
+  : Ascii.String.substring "Hello, World"%a 7%nat0_fast_decimal 5%nat0_fast_decimal = "World"%a
+    /\ Ascii.String.substring "abc"%a 2%nat0_fast_decimal 5%nat0_fast_decimal = "c"%a
+    /\ Ascii.String.substring "abc"%a 5%nat0_fast_decimal 1%nat0_fast_decimal = ""%a
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
 
@@ -351,7 +382,7 @@ Definition coding_text_all_reads_ascii_string_literal_quote
   := Identity.reflexivity _.
 
 Definition coding_text_all_binds_ascii_string_scope
-  : Ascii.String.length "four" = 4%n0
+  : Ascii.String.length "four" = 4%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_ascii_string_concatenation
@@ -523,8 +554,39 @@ Definition coding_text_all_delivers_utf8_string_concatenation_identity
 
 Definition coding_text_all_delivers_utf8_string_length_additivity
   : forall (s : Utf8.String) (t : Utf8.String),
-      Utf8.String.length (s ++ t)%utf8 = (Utf8.String.length s + Utf8.String.length t)%n0
+      Utf8.String.length (s ++ t)%utf8 = (Utf8.String.length s + Utf8.String.length t)%nat0_fast
   := Utf8.String.length.additivity.over.concatenation.
+
+Definition coding_text_all_delivers_utf8_string_contains
+  : forall (c : Utf8) (s : Utf8.String),
+      Utf8.String.Contains c s = List.Contains c (Utf8.String.convert.into.list s)
+  := fun (c : Utf8) (s : Utf8.String) .
+      Identity.reflexivity (List.Contains c (Utf8.String.convert.into.list s)).
+
+Definition coding_text_all_delivers_utf8_string_sized
+  : forall (s : Utf8.String), Sized.cardinality s = Utf8.String.length s
+  := fun (s : Utf8.String) . Identity.reflexivity (Utf8.String.length s).
+
+Definition coding_text_all_delivers_utf8_string_container
+  : forall (c : Utf8) (s : Utf8.String), Container.Contains c s = Utf8.String.Contains c s
+  := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (Utf8.String.Contains c s).
+
+Definition coding_text_all_computes_utf8_string_iterable
+  : List.convert.from.iterator (Iterable.seed "ab"%utf8) = ("a"%utf8c :: "b"%utf8c :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_text_all_delivers_utf8_string_iteration_specification
+  : forall (s : Utf8.String),
+      List.convert.from.iterator (Iterable.seed s) = Utf8.String.convert.into.list s
+  := Utf8.String.iteration.specification.
+
+Theorem coding_text_all_delivers_utf8_string_membership_notation
+  : ("abc"%utf8 contains_member "b"%utf8c)%container.
+Proof.
+  simpl Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl "b"%utf8c), _)).
+Qed.
 
 Definition coding_text_all_reads_utf8_string_literal
   : Utf8.String.convert.into.list "ab"%utf8 = ("a"%utf8c :: "b"%utf8c :: [])%list
@@ -539,7 +601,7 @@ Definition coding_text_all_reads_utf8_string_literal_quote
   := Identity.reflexivity _.
 
 Definition coding_text_all_binds_utf8_string_scope
-  : Utf8.String.length "four" = 4%n0
+  : Utf8.String.length "four" = 4%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_text_all_computes_utf8_string_concatenation
@@ -563,7 +625,7 @@ Definition coding_text_all_computes_utf8_string_length
   : Option.map Utf8.String.length
       (Utf8.String.convert.from.bytes
         (0xc3%byte :: 0xa9%byte :: 0xe2%byte :: 0x82%byte :: 0xac%byte :: [])%list)
-    = Some 2%n0
+    = Some 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Definition coding_text_all_decodes_utf8_string_literal_bytes
@@ -849,45 +911,45 @@ Definition coding_text_all_computes_utf8_string_case_beyond_ascii
   := Identity.reflexivity _.
 
 Definition coding_text_all_delivers_utf8_string_indexing_specification
-  : forall (s : Utf8.String) (i : Nat0),
-      (forsome (c : Utf8), Utf8.String.get s i = Some c) <-> (i < Utf8.String.length s)%n0
+  : forall (s : Utf8.String) (i : Nat0.Fast),
+      (forsome (c : Utf8), Utf8.String.get s i = Some c) <-> (i < Utf8.String.length s)%nat0_fast
   := Utf8.String.indexing.specification.
 
 Definition coding_text_all_delivers_utf8_string_indexing_left
-  : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0),
-      (i < Utf8.String.length s)%n0 -> Utf8.String.get (s ++ t)%utf8 i = Utf8.String.get s i
+  : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0.Fast),
+      (i < Utf8.String.length s)%nat0_fast -> Utf8.String.get (s ++ t)%utf8 i = Utf8.String.get s i
   := Utf8.String.indexing.left.invariance.
 
 Definition coding_text_all_delivers_utf8_string_indexing_right
-  : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0),
-      Utf8.String.get (s ++ t)%utf8 (Utf8.String.length s + i)%n0 = Utf8.String.get t i
+  : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0.Fast),
+      Utf8.String.get (s ++ t)%utf8 (Utf8.String.length s + i)%nat0_fast = Utf8.String.get t i
   := Utf8.String.indexing.right.translation.
 
 Definition coding_text_all_delivers_utf8_string_substring_identity
-  : forall (s : Utf8.String), Utf8.String.substring s Nat0.Zero (Utf8.String.length s) = s
+  : forall (s : Utf8.String), Utf8.String.substring s Nat0.Fast.Zero (Utf8.String.length s) = s
   := Utf8.String.substring.identity.
 
 Definition coding_text_all_delivers_utf8_string_substring_length
-  : forall (s : Utf8.String) (start : Nat0) (len : Nat0),
+  : forall (s : Utf8.String) (start : Nat0.Fast) (len : Nat0.Fast),
       Utf8.String.length (Utf8.String.substring s start len)
-      = Nat0.min len (Nat0.sub.saturating (Utf8.String.length s) start)
+      = Nat0.Fast.min len (Nat0.Fast.sub.saturating (Utf8.String.length s) start)
   := Utf8.String.substring.length.
 
 Definition coding_text_all_computes_utf8_string_get
   : Utf8.String.get
       (Utf8.String.convert.from.list
         ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: "b"%utf8c :: [])%list)
-      2%n0
+      2%nat0_fast_decimal
     = Some "b"%utf8c
-    /\ Utf8.String.get "abc"%utf8 3%n0 = None
+    /\ Utf8.String.get "abc"%utf8 3%nat0_fast_decimal = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_text_all_computes_utf8_string_substring
-  : Utf8.String.substring "Hello, World"%utf8 7%n0 5%n0 = "World"%utf8
+  : Utf8.String.substring "Hello, World"%utf8 7%nat0_fast_decimal 5%nat0_fast_decimal = "World"%utf8
     /\ Utf8.String.substring
         (Utf8.String.convert.from.list
           ("a"%utf8c :: Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: "b"%utf8c :: [])%list)
-        1%n0 1%n0
+        1%nat0_fast_decimal 1%nat0_fast_decimal
       = Utf8.String.convert.from.list (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte I :: [])%list
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 

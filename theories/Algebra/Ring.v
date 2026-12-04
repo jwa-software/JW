@@ -9,6 +9,7 @@ From JW Require Import Core.All.
 
 Module Ring. (* Ring *)
 
+(* Ring.T *)
 Class T {A : Type}
         (add : A -> A -> A) (zero : A) (negate : A -> A)
         (mul : A -> A -> A) (one : A)
@@ -28,7 +29,7 @@ Abbreviation Ring := T.
  * [mul zero x] is [mul (add zero zero) x], twice itself, and the only
  * value that is twice itself in a group is its identity.
  *)
-(* annihilation *)
+(* Ring.annihilation *)
 Theorem annihilation
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -45,7 +46,7 @@ Proof.
 Qed.
 
 (* [x] is [mul one x], which is [mul zero x], which is [zero]. *)
-(* triviality *)
+(* Ring.triviality *)
 Theorem triviality
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -58,14 +59,14 @@ Proof.
   ipso &a.
 Qed.
 
-Module multiplication. (* multiplication *)
+Module multiplication. (* Ring.multiplication *)
 
-Module left. (* multiplication.left *)
+Module left. (* Ring.multiplication.left *)
 
 (* [add (mul x y) (mul (negate x) y)] is [mul zero y], so the second
  * summand is the inverse of the first.
  *)
-(* multiplication.left.negation *)
+(* Ring.multiplication.left.negation *)
 Theorem negation
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
@@ -83,11 +84,11 @@ Proof.
   ipso (Group.inversion.uniqueness.right &sum).
 Qed.
 
-End left. (* multiplication.left *)
+End left. (* Ring.multiplication.left *)
 
-Module right. (* multiplication.right *)
+Module right. (* Ring.multiplication.right *)
 
-(* multiplication.right.negation *)
+(* Ring.multiplication.right.negation *)
 Theorem negation
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
@@ -105,16 +106,16 @@ Proof.
   ipso (Group.inversion.uniqueness.right &sum).
 Qed.
 
-End right. (* multiplication.right *)
+End right. (* Ring.multiplication.right *)
 
-Module distributivity. (* multiplication.distributivity *)
+Module distributivity. (* Ring.multiplication.distributivity *)
 
-Module over. (* multiplication.distributivity.over *)
+Module over. (* Ring.multiplication.distributivity.over *)
 
 (* Both sides in one law, as [distributivity] has them: each side needs the
  * negation law of the other.
  *)
-(* multiplication.distributivity.over.difference *)
+(* Ring.multiplication.distributivity.over.difference *)
 Theorem difference
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one}
@@ -131,13 +132,13 @@ Proof.
     quod idem est.
 Qed.
 
-End over. (* multiplication.distributivity.over *)
+End over. (* Ring.multiplication.distributivity.over *)
 
-End distributivity. (* multiplication.distributivity *)
+End distributivity. (* Ring.multiplication.distributivity *)
 
-Module negation. (* multiplication.negation *)
+Module negation. (* Ring.multiplication.negation *)
 
-(* multiplication.negation.double *)
+(* Ring.multiplication.negation.double *)
 Theorem double
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A) (y : A),
@@ -152,7 +153,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* multiplication.negation.identity *)
+(* Ring.multiplication.negation.identity *)
 Theorem identity
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one},
@@ -164,15 +165,15 @@ Proof.
   ipso &l.
 Qed.
 
-End negation. (* multiplication.negation *)
+End negation. (* Ring.multiplication.negation *)
 
-End multiplication. (* multiplication *)
+End multiplication. (* Ring.multiplication *)
 
-Module negation. (* negation *)
+Module negation. (* Ring.negation *)
 
-Module specification. (* negation.specification *)
+Module specification. (* Ring.negation.specification *)
 
-(* negation.specification.left *)
+(* Ring.negation.specification.left *)
 Theorem left
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -185,7 +186,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* negation.specification.right *)
+(* Ring.negation.specification.right *)
 Theorem right
   : forall {A : Type} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A} {R : Ring add zero negate mul one} (x : A),
@@ -198,9 +199,9 @@ Proof.
   quod idem est.
 Qed.
 
-End specification. (* negation.specification *)
+End specification. (* Ring.negation.specification *)
 
-End negation. (* negation *)
+End negation. (* Ring.negation *)
 
 End Ring. (* Ring *)
 

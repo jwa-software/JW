@@ -16,113 +16,133 @@ From JW Require Import Types.Typeclass.Ordered.
  * are stated with its own operations, such as [U8.add], and [leibniz] can
  * rewrite with them.
  *)
-Module Type Width.
+Module Type Width. (* Unsigned.Width *)
 
+(* Unsigned.Width.T *)
 Parameter Inline T : Type.
+(* Unsigned.Width.Zero *)
 Parameter Inline Zero : T.
+(* Unsigned.Width.One *)
 Parameter Inline One : T.
+(* Unsigned.Width.Max *)
 Parameter Inline Max : T.
 
-Module convert. (* Width.convert *)
+Module convert. (* Unsigned.Width.convert *)
 
-Module into. (* Width.convert.into *)
+Module into. (* Unsigned.Width.convert.into *)
 
-Module nat0. (* Width.convert.into.nat0 *)
+Module nat0. (* Unsigned.Width.convert.into.nat0 *)
 
-(* Width.convert.into.nat0.fast *)
+(* Unsigned.Width.convert.into.nat0.fast *)
 Parameter Inline fast : T -> Nat0.Fast.
 
-End nat0. (* Width.convert.into.nat0 *)
+End nat0. (* Unsigned.Width.convert.into.nat0 *)
 
-End into. (* Width.convert.into *)
+End into. (* Unsigned.Width.convert.into *)
 
-End convert. (* Width.convert *)
+End convert. (* Unsigned.Width.convert *)
 
+(* Unsigned.Width.add *)
 Parameter Inline add : T -> T -> T.
+(* Unsigned.Width.sub *)
 Parameter Inline sub : T -> T -> T.
+(* Unsigned.Width.LessThan *)
 Parameter Inline LessThan : T -> T -> Prop.
+(* Unsigned.Width.LessThanOrEqualTo *)
 Parameter Inline LessThanOrEqualTo : T -> T -> Prop.
 
-Module add. (* Width.add *)
+Module add. (* Unsigned.Width.add *)
 
-Module with'. (* Width.add.with' *)
+Module with'. (* Unsigned.Width.add.with' *)
 
-(* Width.add.with'.carry *)
+(* Unsigned.Width.add.with'.carry *)
 Parameter Inline carry : Bit -> T -> T -> Product Bit T.
 
-End with'. (* Width.add.with' *)
+End with'. (* Unsigned.Width.add.with' *)
 
-End add. (* Width.add *)
+End add. (* Unsigned.Width.add *)
 
-Module sub. (* Width.sub *)
+Module sub. (* Unsigned.Width.sub *)
 
-Module with'. (* Width.sub.with' *)
+Module with'. (* Unsigned.Width.sub.with' *)
 
-(* Width.sub.with'.borrow *)
+(* Unsigned.Width.sub.with'.borrow *)
 Parameter Inline borrow : Bit -> T -> T -> Product Bit T.
 
-End with'. (* Width.sub.with' *)
+End with'. (* Unsigned.Width.sub.with' *)
 
-End sub. (* Width.sub *)
+End sub. (* Unsigned.Width.sub *)
 
+(* Unsigned.Width.compare *)
 Parameter Inline compare : T -> T -> Comparison.
+(* Unsigned.Width.mul *)
 Parameter Inline mul : T -> T -> T.
 
-Module mul. (* Width.mul *)
+Module mul. (* Unsigned.Width.mul *)
 
-Module with'. (* Width.mul.with' *)
+Module with'. (* Unsigned.Width.mul.with' *)
 
-(* Width.mul.with'.overflow *)
+(* Unsigned.Width.mul.with'.overflow *)
 Parameter Inline overflow : T -> T -> Product Bit T.
 
-End with'. (* Width.mul.with' *)
+End with'. (* Unsigned.Width.mul.with' *)
 
-End mul. (* Width.mul *)
+End mul. (* Unsigned.Width.mul *)
 
+(* Unsigned.Width.modulus *)
 Parameter Inline modulus : Nat.Fast.
 
-Module order. (* Width.order *)
+Module order. (* Unsigned.Width.order *)
 
 Local Notation "x < y" := (LessThan x y) (only parsing).
 Local Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing).
 
-Module strict. (* Width.order.strict *)
+Module strict. (* Unsigned.Width.order.strict *)
 
+(* Unsigned.Width.order.strict.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       LessThan x y <-> Nat0.Fast.LessThan (convert.into.nat0.fast x) (convert.into.nat0.fast y).
 
-End strict. (* Width.order.strict *)
+End strict. (* Unsigned.Width.order.strict *)
 
+(* Unsigned.Width.order.specification *)
 Parameter specification
   : forall (x : T) (y : T), x <= y <-> x = y \/ x < y.
 
-End order. (* Width.order *)
+End order. (* Unsigned.Width.order *)
 
-Module conversion. (* Width.conversion *)
+Module conversion. (* Unsigned.Width.conversion *)
 
+(* Unsigned.Width.conversion.zero *)
 Parameter zero
   : convert.into.nat0.fast Zero = 0%nat0_fast.
+(* Unsigned.Width.conversion.one *)
 Parameter one
   : convert.into.nat0.fast One = 1%nat0_fast.
+(* Unsigned.Width.conversion.boundedness *)
 Parameter boundedness
   : forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+(* Unsigned.Width.conversion.injectivity *)
 Parameter injectivity
   : forall {x : T} {y : T}, convert.into.nat0.fast x = convert.into.nat0.fast y -> x = y.
+(* Unsigned.Width.conversion.comparison *)
 Parameter comparison
   : forall (x : T) (y : T),
       compare x y = Nat0.Fast.compare (convert.into.nat0.fast x) (convert.into.nat0.fast y).
+(* Unsigned.Width.conversion.multiplication *)
 Parameter multiplication
   : forall (x : T) (y : T),
       (convert.into.nat0.fast (mul x y)
         = (convert.into.nat0.fast x * convert.into.nat0.fast y) %. modulus)%nat0_fast.
 
-End conversion. (* Width.conversion *)
+End conversion. (* Unsigned.Width.conversion *)
 
-Module flag. (* Width.flag *)
+Module flag. (* Unsigned.Width.flag *)
 
-Module addition. (* Width.flag.addition *)
+Module addition. (* Unsigned.Width.flag.addition *)
 
+(* Unsigned.Width.flag.addition.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x + convert.into.nat0.fast y
@@ -130,10 +150,11 @@ Parameter specification
           * Bit.convert.into.nat0.fast (pi_1 (add.with'.carry 0 x y))%prod
           + convert.into.nat0.fast (add x y))%nat0_fast.
 
-End addition. (* Width.flag.addition *)
+End addition. (* Unsigned.Width.flag.addition *)
 
-Module subtraction. (* Width.flag.subtraction *)
+Module subtraction. (* Unsigned.Width.flag.subtraction *)
 
+(* Unsigned.Width.flag.subtraction.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       (convert.into.nat0.fast x
@@ -141,10 +162,11 @@ Parameter specification
             * Bit.convert.into.nat0.fast (pi_1 (sub.with'.borrow 0 x y))%prod
         = convert.into.nat0.fast y + convert.into.nat0.fast (sub x y))%nat0_fast.
 
-End subtraction. (* Width.flag.subtraction *)
+End subtraction. (* Unsigned.Width.flag.subtraction *)
 
-Module multiplication. (* Width.flag.multiplication *)
+Module multiplication. (* Unsigned.Width.flag.multiplication *)
 
+(* Unsigned.Width.flag.multiplication.specification *)
 Parameter specification
   : forall (x : T) (y : T),
       mul.with'.overflow x y
@@ -156,23 +178,24 @@ Parameter specification
         end,
         mul x y)%prod.
 
-End multiplication. (* Width.flag.multiplication *)
+End multiplication. (* Unsigned.Width.flag.multiplication *)
 
-End flag. (* Width.flag *)
+End flag. (* Unsigned.Width.flag *)
 
-Module maximum. (* Width.maximum *)
+Module maximum. (* Unsigned.Width.maximum *)
 
+(* Unsigned.Width.maximum.specification *)
 Parameter specification
   : (convert.into.nat0.fast Max + 1 = Nat0.Fast.Positive modulus)%nat0_fast.
 
-End maximum. (* Width.maximum *)
+End maximum. (* Unsigned.Width.maximum *)
 
-End Width.
+End Width. (* Unsigned.Width *)
 
 (* The laws of the bounds, of the carry and the borrow, of the successor, of
  * the order and of the comparison, for every width.
  *)
-Module Laws (W : Width).
+Module Laws (W : Width). (* Unsigned.Laws *)
 
 Local Notation "x + y" := (W.add x y) (only parsing)
   : jw_unsigned_scope.
@@ -188,6 +211,7 @@ Local Notation "x <= y" := (W.LessThanOrEqualTo x y) (only parsing)
 Local Open Scope jw_unsigned_scope.
 
 (* The value keeps the order. *)
+(* Unsigned.Laws.preservation *)
 Lemma preservation
   : forall (x : W.T) (y : W.T),
       W.LessThanOrEqualTo x y
@@ -201,6 +225,7 @@ Proof.
 Qed.
 
 (* The order of the values is the order of the type. *)
+(* Unsigned.Laws.reflection *)
 Lemma reflection
   : forall (x : W.T) (y : W.T),
       Nat0.Fast.LessThanOrEqualTo (W.convert.into.nat0.fast x) (W.convert.into.nat0.fast y)
@@ -214,10 +239,10 @@ Proof.
           (disjoin _, (modus aequans (W.order.strict.specification &x &y), &smaller))).
 Qed.
 
-Module bound. (* Laws.bound *)
+Module bound. (* Unsigned.Laws.bound *)
 
 (* A value above [W.Max] would be at least [W.Max + 1], the modulus. *)
-(* Laws.bound.range *)
+(* Unsigned.Laws.bound.range *)
 Theorem range
   : forall (x : W.T), (W.convert.into.nat0.fast x <= W.convert.into.nat0.fast W.Max)%nat0_fast.
 Proof.
@@ -226,11 +251,16 @@ Proof.
   {
     simpl (~ _) in |- *.
     intro g.
+    let proof spec := W.maximum.specification.
+    let proof bound := W.conversion.boundedness &x.
+    mutatis mutandis in &g, &spec, &bound.
     let proof s :=
-      Nat0.Fast.order.succession (W.convert.into.nat0.fast W.Max) (W.convert.into.nat0.fast &x) &g.
-    leibniz W.maximum.specification in &s.
-    ex (Nat0.Fast.order.strict.irreflexivity (Nat0.Fast.Positive W.modulus)
-          (Closure.Reflexive.left.absorption &s (W.conversion.boundedness &x)))
+      Nat0.order.succession
+        (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max))
+        (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x)) &g.
+    leibniz &spec in &s.
+    ex (Nat0.order.strict.irreflexivity (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))
+          (Closure.Reflexive.left.absorption &s &bound))
       quodlibet.
   }
   ipso (modus aequans
@@ -239,7 +269,7 @@ Proof.
           &above).
 Qed.
 
-(* Laws.bound.lower *)
+(* Unsigned.Laws.bound.lower *)
 Theorem lower : forall (x : W.T), W.Zero <= x.
 Proof.
   intro x.
@@ -259,23 +289,23 @@ Proof.
   ipso (reflection W.Zero &x &low).
 Qed.
 
-(* Laws.bound.upper *)
+(* Unsigned.Laws.bound.upper *)
 Theorem upper : forall (x : W.T), x <= W.Max.
 Proof.
   intro x.
   ipso (reflection &x W.Max (bound.range &x)).
 Qed.
 
-End bound. (* Laws.bound *)
+End bound. (* Unsigned.Laws.bound *)
 
-Module overflow. (* Laws.overflow *)
+Module overflow. (* Unsigned.Laws.overflow *)
 
-Module addition. (* Laws.overflow.addition *)
+Module addition. (* Unsigned.Laws.overflow.addition *)
 
 (* A clear carry leaves the sum as it is, below the modulus; a set one takes
  * the modulus away, so the sum was at least the modulus.
  *)
-(* Laws.overflow.addition.specification *)
+(* Unsigned.Laws.overflow.addition.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add.with'.carry 0 x y))%prod = 0%bit
@@ -305,20 +335,23 @@ Proof.
     + intro e.
       ex &e quodlibet.
     + intro h.
+      mutatis mutandis in &t, &h.
       let proof at_least :=
-        Nat0.Fast.addition.right.order.extensivity
-          (W.convert.into.nat0.fast (&x + &y)) (Nat0.Fast.Positive W.modulus).
+        Nat0.addition.right.order.extensivity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x + &y)))
+          (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus)).
       leibniz
-        (Nat0.Fast.addition.commutativity
-          (W.convert.into.nat0.fast (&x + &y)) (Nat0.Fast.Positive W.modulus)),
+        (Nat0.addition.commutativity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x + &y)))
+          (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))),
         <- &t
         in &at_least.
-      ex (Nat0.Fast.order.strict.irreflexivity (Nat0.Fast.Positive W.modulus)
+      ex (Nat0.order.strict.irreflexivity (Nat0.Positive (Nat.Fast.convert.into.nat W.modulus))
             (Closure.Reflexive.left.absorption &at_least &h))
         quodlibet.
 Qed.
 
-(* Laws.overflow.addition.exactness *)
+(* Unsigned.Laws.overflow.addition.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.add.with'.carry 0 x y))%prod = 0%bit
@@ -336,7 +369,7 @@ Qed.
 (* Two clear carries make both sums exact, and [Nat0.Fast]'s addition keeps
  * the order.
  *)
-(* Laws.overflow.addition.monotonicity *)
+(* Unsigned.Laws.overflow.addition.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.add.with'.carry 0 x y))%prod = 0%bit
@@ -345,28 +378,30 @@ Theorem monotonicity
 Proof.
   intros x y z fy fz h.
   let proof g := modus aequans (W.order.strict.specification &y &z), &h.
-  lemma same : (W.convert.into.nat0.fast x <= W.convert.into.nat0.fast x)%nat0_fast.
+  lemma s
+    : (W.convert.into.nat0.fast x + W.convert.into.nat0.fast y
+      < W.convert.into.nat0.fast x + W.convert.into.nat0.fast z)%nat0_fast.
   {
-    ipso (disjoin (refl (W.convert.into.nat0.fast &x)), _).
+    mutatis mutandis in &g |- *.
+    ipso (Nat0.addition.order.strict.monotonicity
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z)) &g).
   }
-  let proof s :=
-    Nat0.Fast.addition.order.strict.monotonicity
-      (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y) (W.convert.into.nat0.fast &x)
-      (W.convert.into.nat0.fast &z) &same &g.
   leibniz <- (overflow.addition.exactness &x &y &fy), <- (overflow.addition.exactness &x &z &fz)
     in &s.
   ipso (modus aequans (W.order.strict.specification (&x + &y) (&x + &z)), &s).
 Qed.
 
-End addition. (* Laws.overflow.addition *)
+End addition. (* Unsigned.Laws.overflow.addition *)
 
-Module subtraction. (* Laws.overflow.subtraction *)
+Module subtraction. (* Unsigned.Laws.overflow.subtraction *)
 
 (* A clear borrow leaves [x] as [y] plus the difference, so [y <= x]; a set
  * one adds the modulus to [x], which [y] and a difference below the modulus
  * cannot reach when [y <= x].
  *)
-(* Laws.overflow.subtraction.specification *)
+(* Unsigned.Laws.overflow.subtraction.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub.with'.borrow 0 x y))%prod = 0%bit <-> y <= x.
@@ -381,14 +416,19 @@ Proof.
     leibniz &r in &t.
     divide et impera.
     + intro e.
-      let proof g :=
-        Nat0.Fast.addition.right.order.extensivity
-          (W.convert.into.nat0.fast (&x - &y)) (W.convert.into.nat0.fast &y).
-      leibniz
-        (Nat0.Fast.addition.commutativity
-          (W.convert.into.nat0.fast (&x - &y)) (W.convert.into.nat0.fast &y)),
-        <- &t
-        in &g.
+      lemma g : (W.convert.into.nat0.fast y <= W.convert.into.nat0.fast x)%nat0_fast.
+      {
+        leibniz &t in |- *.
+        mutatis mutandis in |- *.
+        leibniz
+          (Nat0.addition.commutativity
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x - &y))))
+          in |- *.
+        ipso (Nat0.addition.right.order.extensivity
+                (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x - &y)))
+                (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))).
+      }
       ipso (reflection &y &x &g).
     + intro h.
       quod idem est.
@@ -402,18 +442,26 @@ Proof.
     + intro e.
       ex &e quodlibet.
     + intro h.
-      let proof g :=
-        Nat0.Fast.addition.order.strict.monotonicity
-          (W.convert.into.nat0.fast &y) (W.convert.into.nat0.fast (&x - &y))
-          (W.convert.into.nat0.fast &x) (Nat0.Fast.Positive W.modulus)
-          (preservation &y &x &h) (W.conversion.boundedness (&x - &y)).
+      let proof le := preservation &y &x &h.
+      let proof lt := W.conversion.boundedness (&x - &y).
+      mutatis mutandis in &t, &le, &lt.
+      let a := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x) in *.
+      let b := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y) in *.
+      let c := Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast (&x - &y)) in *.
+      let m := Nat0.Positive (Nat.Fast.convert.into.nat W.modulus) in *.
+      lemma g : (&b + &c < &a + &m)%n0.
+      {
+        let proof first := Nat0.addition.order.strict.monotonicity &b &c &m &lt.
+        let proof second := Nat0.addition.order.monotonicity &m &b &a &le.
+        leibniz (Nat0.addition.commutativity &m &b), (Nat0.addition.commutativity &m &a)
+          in &second.
+        ipso (Closure.Reflexive.right.absorption &first &second).
+      }
       leibniz <- &t in &g.
-      ex (Nat0.Fast.order.strict.irreflexivity
-            (W.convert.into.nat0.fast &x + Nat0.Fast.Positive W.modulus)%nat0_fast &g)
-        quodlibet.
+      ex (Nat0.order.strict.irreflexivity (&a + &m)%n0 &g) quodlibet.
 Qed.
 
-(* Laws.overflow.subtraction.exactness *)
+(* Unsigned.Laws.overflow.subtraction.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.sub.with'.borrow 0 x y))%prod = 0%bit
@@ -430,14 +478,14 @@ Proof.
   ipso &t.
 Qed.
 
-End subtraction. (* Laws.overflow.subtraction *)
+End subtraction. (* Unsigned.Laws.overflow.subtraction *)
 
-Module multiplication. (* Laws.overflow.multiplication *)
+Module multiplication. (* Unsigned.Laws.overflow.multiplication *)
 
 (* The flag is clear exactly when [Nat0.Fast.compare] puts the product of the
  * values below the modulus.
  *)
-(* Laws.overflow.multiplication.specification *)
+(* Unsigned.Laws.overflow.multiplication.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul.with'.overflow x y))%prod = 0%bit
@@ -478,7 +526,7 @@ Qed.
 (* A clear flag puts the product below the modulus, where the remainder leaves
  * it as it is.
  *)
-(* Laws.overflow.multiplication.exactness *)
+(* Unsigned.Laws.overflow.multiplication.exactness *)
 Theorem exactness
   : forall (x : W.T) (y : W.T),
       (pi_1 (W.mul.with'.overflow x y))%prod = 0%bit
@@ -487,18 +535,18 @@ Theorem exactness
 Proof.
   intros x y f.
   let proof h := modus aequans (overflow.multiplication.specification &x &y), &f.
-  leibniz
-    (W.conversion.multiplication &x &y),
-    (Nat0.Fast.modulo.identity
-      (W.convert.into.nat0.fast &x * W.convert.into.nat0.fast &y)%nat0_fast W.modulus &h)
-    in |- *.
-  quod idem est.
+  leibniz (W.conversion.multiplication &x &y) in |- *.
+  mutatis mutandis in &h |- *.
+  ipso (Nat0.modulo.identity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x)
+            * Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))%n0
+          (Nat.Fast.convert.into.nat W.modulus) &h).
 Qed.
 
 (* Two clear flags make both products exact, and a positive factor keeps the
  * order of [Nat0.Fast].
  *)
-(* Laws.overflow.multiplication.monotonicity *)
+(* Unsigned.Laws.overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : forall (x : W.T) (y : W.T) (z : W.T),
       (pi_1 (W.mul.with'.overflow x y))%prod = 0%bit
@@ -509,9 +557,17 @@ Proof.
   let proof g := modus aequans (W.order.strict.specification &y &z), &h.
   let proof k := modus aequans (W.order.strict.specification W.Zero &x), &hx.
   leibniz W.conversion.zero in &k.
-  let proof s :=
-    Nat0.Fast.multiplication.left.order.strict.monotonicity
-      (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y) (W.convert.into.nat0.fast &z) &k &g.
+  lemma s
+    : (W.convert.into.nat0.fast x * W.convert.into.nat0.fast y
+      < W.convert.into.nat0.fast x * W.convert.into.nat0.fast z)%nat0_fast.
+  {
+    mutatis mutandis in &k, &g |- *.
+    match (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x)) with | | p end.
+    - ex (Nat0.order.strict.irreflexivity 0%n0 &k) quodlibet.
+    - ipso (Nat0.multiplication.left.order.strict.monotonicity &p
+              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y))
+              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &z)) &g).
+  }
   leibniz
     <- (overflow.multiplication.exactness &x &y &fy),
     <- (overflow.multiplication.exactness &x &z &fz)
@@ -519,16 +575,16 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&x * &y) (&x * &z)), &s).
 Qed.
 
-End multiplication. (* Laws.overflow.multiplication *)
+End multiplication. (* Unsigned.Laws.overflow.multiplication *)
 
-End overflow. (* Laws.overflow *)
+End overflow. (* Unsigned.Laws.overflow *)
 
-Module incrementation. (* Laws.incrementation *)
+Module incrementation. (* Unsigned.Laws.incrementation *)
 
 (* Away from [W.Max], the value is below the greatest, so one more is below
  * the modulus and the carry is clear.
  *)
-(* Laws.incrementation.exactness *)
+(* Unsigned.Laws.incrementation.exactness *)
 Theorem exactness
   : forall (x : W.T),
       ~ (x = W.Max) -> (W.convert.into.nat0.fast (x + W.One) = W.convert.into.nat0.fast x + 1)%nat0_fast.
@@ -536,25 +592,21 @@ Proof.
   intros x h.
   match (bound.range &x) with | same | smaller end.
   - ex (&h (W.conversion.injectivity &same)) quodlibet.
-  - lemma unit : (1 <= 1)%nat0_fast.
-    {
-      ipso (disjoin (refl 1%nat0_fast), _).
-    }
-    lemma below
+  - lemma below
       : (W.convert.into.nat0.fast x + W.convert.into.nat0.fast W.One
         < Nat0.Fast.Positive W.modulus)%nat0_fast.
     {
-      leibniz W.conversion.one in |- *.
-      let proof s :=
-        Nat0.Fast.addition.order.strict.monotonicity
-          1%nat0_fast (W.convert.into.nat0.fast &x) 1%nat0_fast (W.convert.into.nat0.fast W.Max)
-          &unit &smaller.
+      leibniz W.conversion.one, <- W.maximum.specification in |- *.
+      mutatis mutandis in &smaller |- *.
       leibniz
-        (Nat0.Fast.addition.commutativity 1%nat0_fast (W.convert.into.nat0.fast &x)),
-        (Nat0.Fast.addition.commutativity 1%nat0_fast (W.convert.into.nat0.fast W.Max)),
-        W.maximum.specification
-        in &s.
-      ipso &s.
+        (Nat0.addition.commutativity (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+          (Nat0.Positive Nat.One)),
+        (Nat0.addition.commutativity (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max))
+          (Nat0.Positive Nat.One))
+        in |- *.
+      ipso (Nat0.addition.order.strict.monotonicity (Nat0.Positive Nat.One)
+              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+              (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max)) &smaller).
     }
     let proof clear := modus aequans (overflow.addition.specification &x W.One), &below.
     let proof e := overflow.addition.exactness &x W.One &clear.
@@ -562,7 +614,7 @@ Proof.
     ipso &e.
 Qed.
 
-(* Laws.incrementation.extensivity *)
+(* Unsigned.Laws.incrementation.extensivity *)
 Theorem extensivity : forall (x : W.T), ~ (x = W.Max) -> x < x + W.One.
 Proof.
   intros x h.
@@ -577,7 +629,7 @@ Proof.
 Qed.
 
 (* [x < y] keeps [x] below [W.Max], so [x + 1] is exact and at most [y]. *)
-(* Laws.incrementation.specification *)
+(* Unsigned.Laws.incrementation.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T), x < y -> x + W.One <= y.
 Proof.
@@ -588,11 +640,19 @@ Proof.
     simpl (~ _) in |- *.
     intro e.
     leibniz &e in &g.
-    ex (Nat0.Fast.order.strict.irreflexivity (W.convert.into.nat0.fast W.Max)
-          (Closure.Reflexive.right.absorption &g (bound.range &y)))
+    let proof r := Closure.Reflexive.right.absorption &g (bound.range &y).
+    mutatis mutandis in &r.
+    ex (Nat0.order.strict.irreflexivity
+          (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast W.Max)) &r)
       quodlibet.
   }
-  let proof s := Nat0.Fast.order.succession (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y) &g.
+  lemma s : (W.convert.into.nat0.fast x + 1 <= W.convert.into.nat0.fast y)%nat0_fast.
+  {
+    mutatis mutandis in &g |- *.
+    ipso (Nat0.order.succession
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+            (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &y)) &g).
+  }
   lemma raised : (W.convert.into.nat0.fast (x + W.One) <= W.convert.into.nat0.fast y)%nat0_fast.
   {
     leibniz (incrementation.exactness &x &below) in |- *.
@@ -601,7 +661,7 @@ Proof.
   ipso (reflection (&x + W.One) &y &raised).
 Qed.
 
-(* Laws.incrementation.sufficiency *)
+(* Unsigned.Laws.incrementation.sufficiency *)
 Theorem sufficiency
   : forall (x : W.T) (y : W.T),
       ~ (x = W.Max) -> x + W.One <= y -> x < y.
@@ -617,14 +677,14 @@ Proof.
           (Nat0.Fast.order.strict.transitivity &g &l)).
 Qed.
 
-End incrementation. (* Laws.incrementation *)
+End incrementation. (* Unsigned.Laws.incrementation *)
 
-Module decrementation. (* Laws.decrementation *)
+Module decrementation. (* Unsigned.Laws.decrementation *)
 
 (* Away from [W.Zero], the value is at least one, so the borrow is clear and
  * one less, plus one, gives the value back.
  *)
-(* Laws.decrementation.exactness *)
+(* Unsigned.Laws.decrementation.exactness *)
 Theorem exactness
   : forall (x : W.T),
       ~ (x = W.Zero)
@@ -639,11 +699,12 @@ Proof.
     - leibniz W.conversion.zero in &larger.
       ipso &larger.
   }
-  let proof s := Nat0.Fast.order.succession 0%nat0_fast (W.convert.into.nat0.fast &x) &above.
   lemma at_least : (W.convert.into.nat0.fast W.One <= W.convert.into.nat0.fast x)%nat0_fast.
   {
     leibniz W.conversion.one in |- *.
-    ipso &s.
+    mutatis mutandis in &above |- *.
+    ipso (Nat0.order.succession 0%n0 (Nat0.Fast.convert.into.nat0 (W.convert.into.nat0.fast &x))
+            &above).
   }
   let proof clear :=
     modus aequans (overflow.subtraction.specification &x W.One), (reflection W.One &x &at_least).
@@ -655,7 +716,7 @@ Proof.
   ipso &e.
 Qed.
 
-(* Laws.decrementation.extensivity *)
+(* Unsigned.Laws.decrementation.extensivity *)
 Theorem extensivity : forall (x : W.T), ~ (x = W.Zero) -> x - W.One < x.
 Proof.
   intros x h.
@@ -670,13 +731,13 @@ Proof.
   ipso (modus aequans (W.order.strict.specification (&x - W.One) &x), &g).
 Qed.
 
-End decrementation. (* Laws.decrementation *)
+End decrementation. (* Unsigned.Laws.decrementation *)
 
-Module order. (* Laws.order *)
+Module order. (* Unsigned.Laws.order *)
 
-Module strict. (* Laws.order.strict *)
+Module strict. (* Unsigned.Laws.order.strict *)
 
-(* Laws.order.strict.transitivity *)
+(* Unsigned.Laws.order.strict.transitivity *)
 Theorem transitivity
   : forall {x : W.T} {y : W.T} {z : W.T}, x < y -> y < z -> x < z.
 Proof.
@@ -687,13 +748,13 @@ Proof.
         (Nat0.Fast.order.strict.transitivity &g1 &g2)).
 Qed.
 
-End strict. (* Laws.order.strict *)
+End strict. (* Unsigned.Laws.order.strict *)
 
-End order. (* Laws.order *)
+End order. (* Unsigned.Laws.order *)
 
-Module comparison. (* Laws.comparison *)
+Module comparison. (* Unsigned.Laws.comparison *)
 
-(* Laws.comparison.specification *)
+(* Unsigned.Laws.comparison.specification *)
 Theorem specification
   : forall (x : W.T) (y : W.T),
       (W.compare x y = Comparison.Less <-> x < y) /\ (W.compare x y = Comparison.Equal <-> x = y).
@@ -716,7 +777,7 @@ Proof.
       ipso (modus aequans &equality, (congru W.convert.into.nat0.fast, &e)).
 Qed.
 
-(* Laws.comparison.antisymmetry *)
+(* Unsigned.Laws.comparison.antisymmetry *)
 Theorem antisymmetry
   : forall (x : W.T) (y : W.T), W.compare x y = Comparison.transpose (W.compare y x).
 Proof.
@@ -725,6 +786,6 @@ Proof.
   ipso (Nat0.Fast.comparison.antisymmetry (W.convert.into.nat0.fast &x) (W.convert.into.nat0.fast &y)).
 Qed.
 
-End comparison. (* Laws.comparison *)
+End comparison. (* Unsigned.Laws.comparison *)
 
-End Laws.
+End Laws. (* Unsigned.Laws *)

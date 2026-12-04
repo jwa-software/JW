@@ -1761,6 +1761,162 @@ Proof.
   ipso &s.
 Qed.
 
+Theorem core_tactic_all_delivers_mutatis_mutandis_in_the_goal
+  : forall (c : Nat0.Fast) (s : Nat0.Fast), (c <= c + s)%nat0_fast.
+Proof.
+  intros c s.
+  mutatis mutandis in |- *.
+  leibniz
+    (Nat0.addition.commutativity (Nat0.Fast.convert.into.nat0 &c) (Nat0.Fast.convert.into.nat0 &s))
+    in |- *.
+  ipso (Nat0.addition.right.order.extensivity
+          (Nat0.Fast.convert.into.nat0 &s) (Nat0.Fast.convert.into.nat0 &c)).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_in_a_hypothesis_and_the_goal
+  : forall (a : Nat.Fast) (b : Nat.Fast) (c : Nat.Fast), (a + b = c -> b + a = c)%nat_fast.
+Proof.
+  intros a b c e.
+  mutatis mutandis in &e |- *.
+  leibniz (Nat.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
+    in |- *.
+  ipso &e.
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_on_an_order
+  : forall (a : Nat.Fast) (b : Nat.Fast), (a < b -> a <= b)%nat_fast.
+Proof.
+  intros a b h.
+  mutatis mutandis in &h |- *.
+  simpl Nat.LessThanOrEqualTo in |- *.
+  ipso (disjoin _, &h).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_several_operations
+  : forall (m : Nat0.Fast) (n : Nat0.Fast) (k : Nat0.Fast), (m < n -> k + m < k + n)%nat0_fast.
+Proof.
+  intros m n k h.
+  mutatis mutandis in &h |- *.
+  ipso (Nat0.addition.order.strict.monotonicity
+          (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
+          (Nat0.Fast.convert.into.nat0 &n) &h).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_beneath_a_negation
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      ~ ((m * n)%nat0_fast = Nat0.Fast.Zero) -> ~ (m = Nat0.Fast.Zero).
+Proof.
+  intros m n h.
+  mutatis mutandis in &h |- *.
+  intro e.
+  leibniz &e in &h.
+  match (Nat0.multiplication.annihilation (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
+  ex (&h &l) quodlibet.
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_everywhere
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
+Proof.
+  intros m n e.
+  mutatis mutandis in *.
+  ipso (symm &e).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_bitwise_operations
+  : forall (m : Nat0.Fast) (n : Nat0.Fast) (o : Nat0.Fast),
+      ((m && n) || o)%nat0_fast = (o || (n && m))%nat0_fast.
+Proof.
+  intros m n o.
+  mutatis mutandis in |- *.
+  leibniz
+    (Nat0.conjunction.commutativity
+      (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n))
+    in |- *.
+  ipso (Nat0.disjunction.commutativity
+          (Nat0.and (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &m))
+          (Nat0.Fast.convert.into.nat0 &o)).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_on_the_signed_order
+  : forall (x : Bin.Signed) (y : Bin.Signed), (x < y -> - y < - x)%b.
+Proof.
+  intros x y h.
+  mutatis mutandis in &h |- *.
+  ipso (modus aequans (Integer.order.negation.strict.reversal _ _), &h).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_signed_operations
+  : forall (x : Bin.Signed) (y : Bin.Signed), ((x - y) + y)%b = x.
+Proof.
+  intros x y.
+  mutatis mutandis in |- *.
+  ipso (Integer.addition.inversion.subtraction _ _).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_halving_and_appending
+  : forall (b : Bool) (n : Nat0.Fast), Nat0.Fast.halve (Nat0.Fast.append.bit b n) = n.
+Proof.
+  intros b n.
+  mutatis mutandis in |- *.
+  ipso (Nat0.halving.retraction &b (Nat0.Fast.convert.into.nat0 &n)).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
+  : forall (n : Nat0.Fast) (k : Nat0.Fast),
+      Nat0.Fast.shift.right (Nat0.Fast.shift.left n k) k = n.
+Proof.
+  intros n k.
+  mutatis mutandis in |- *.
+  ipso (Nat0.shifting.retraction (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &k)).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
+  : forall (b : Bool) (n : Nat0.Fast),
+      Nat0.Fast.test.bit (Nat0.Fast.append.bit b n) Nat0.Fast.Zero = b.
+Proof.
+  intros b n.
+  mutatis mutandis in |- *.
+  ipso (Nat0.bit.parity &b (Nat0.Fast.convert.into.nat0 &n)).
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_through_squaring_and_appending
+  : forall (a : Nat.Fast) (b : Nat.Fast),
+      Nat.Fast.square (Nat.Fast.append.bit false a) = b
+      -> Nat.square (Nat.append.bit false (Nat.Fast.convert.into.nat a))
+        = Nat.Fast.convert.into.nat b.
+Proof.
+  intros a b e.
+  mutatis mutandis in &e.
+  ipso &e.
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_keeping_a_term_with_no_law
+  : forall (k : Nat.Fast) (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.Euclid.with'.fuel k m n = Nat0.Fast.Euclid.with'.fuel k m n.
+Proof.
+  intros k m n.
+  mutatis mutandis in |- *.
+  lazy_match! goal with
+  | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.Euclid.with'.fuel _ _ _) = _ ] => ()
+  end.
+  quod idem est.
+Qed.
+
+Theorem core_tactic_all_delivers_mutatis_mutandis_refusing
+  : forall (m : Nat0.Fast) (x : Nat0), x = x -> m = m.
+Proof.
+  intros m x e.
+  Fail mutatis mutandis in &e.
+  Fail mutatis mutandis in &z.
+  Fail mutatis mutandis in &m.
+  let y := Nat0.add &x &x.
+  Fail mutatis mutandis in &y.
+  mutatis mutandis in |- *.
+  Fail mutatis mutandis in |- *.
+  Fail mutatis mutandis in *.
+  quod idem est.
+Qed.
+
 Module strict.
 
 Ltac2 Set Local.checking := Strict.
@@ -1789,6 +1945,15 @@ Proof.
     ipso &b.
   }
   ipso facto.
+Qed.
+
+Theorem core_tactic_all_delivers_strict_checking_of_mutatis_mutandis
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), m = n -> n = m.
+Proof.
+  intros m n e.
+  Fail mutatis mutandis in e.
+  mutatis mutandis in &e |- *.
+  ipso (symm &e).
 Qed.
 
 End strict.

@@ -5,6 +5,92 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
+The releases 0.7.1 to 0.15.3 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.15.3 -- 2026-12-04
+
+- feat(menge): add Menge.Sorted.Equivalent, the equality of two sets by their elements (#214)
+
+## 0.15.2 -- 2026-12-04
+
+- feat(map): add Map.Sorted.Equivalent, the equality of two maps as mappings (#212)
+
+## 0.15.1 -- 2026-12-04
+
+- feat: order List and Product lexicographically by Ordered instances (#210)
+
+## 0.15.0 -- 2026-12-04
+
+- refactor!: state the Bin.Signed laws once on Integer through mutatis mutandis, and give Bin.Signed the key %b (#204)
+- feat(collection): add Iterator and Iterable, intervals and ranges, and walk every listable collection through its list (#205)
+- feat(rational): add Rational.Fast, a fraction in lowest terms on the binary numbers, with its arithmetic, laws through mutatis mutandis, and decimal literals (#206)
+- refactor!: name the comparison of every collection compare, as the parameter of Ordered is (#207)
+- docs: write every path comment as the full path from the outermost module of its file (#208)
+
+## 0.14.0 -- 2026-12-03
+
+- refactor!: state every law once on the unary numbers through mutatis mutandis, and compute on the fast numbers (#202)
+
+## 0.13.0 -- 2026-12-03
+
+- refactor!: name every Bool test of a type <Type>.test.x instead of is_x (#197)
+- feat!: add Bag.Sorted over Map.Sorted.Annotated, one membership notation on Container, and increment for inc (#198)
+- refactor!: name every operation in layers by what it is, its family and its siblings (#200)
+- feat(lattice)!: add lattices over a preorder, with bounded, distributive and complete lattices and the Knaster-Tarski theorem (#199)
+- refactor(container)!: take the collection's own type in Container and Sized, name each membership Contains, and give every collection both instances (#201)
+
+## 0.12.1 -- 2026-12-03
+
+- feat: add the leftist heap Tree.Heap, Stack and the queues, List.reverse.fast, and the Equivalence instance of Map.Annotated.Coincident (#196)
+
+## 0.12.0 -- 2026-12-03
+
+- feat!: add classical logic to the Axioms layer and rename the constructive dne to tnr (#192)
+- refactor!: give every tactic its own file, name the layers Tactic and Core.Tactic, and let ipso and the modi take an equation flipped (#193)
+- refactor!: write the magnitude of an integer as abs and remove the bar notation (#194)
+- feat!: add List.Heterogeneous and List.Fixed with Tuple and Array under Coding.Structure, name the folds List.fold.left and List.fold.right, and annotate every path (#195)
+
+## 0.11.0 -- 2026-12-03
+
+- refactor!: spell out the constructors of Comparison and Bin and name the operations of Bin (#190)
+- refactor!: move Bin and Bin0 into Nat and Nat0 as Nat.Fast and Nat0.Fast, and name SignedBin Bin.Signed (#191)
+
+## 0.10.0 -- 2026-12-03
+
+- refactor!: write length l in place of (|| l ||) (#185)
+- refactor!: name the De Morgan laws De.Morgan and make the strings Ascii.String and Utf8.String (#186)
+- refactor!: name the layer Tactic, name the algebra variants Monoid.Abelian, Group.Abelian and Ring.Semi, and add Magma and Ring.Semi.Idempotent (#187)
+- refactor!: name the byte of a string literal Literal.Byte, move the general helpers of Json to Utf8 and List, and shorten decimal and hexadecimal to dec and hex (#188)
+- refactor!: name the semigroup and the semiring Semi.Group and Semi.Ring, split Positive into Conical and Integral, and add Tropical.Semi.Ring (#189)
+
+## 0.9.1 -- 2026-12-03
+
+- feat: add Assignment, written [k := v], with the store and select of McCarthy (#183)
+- docs: rewrite the comments in plain words (#184)
+
+## 0.9.0 -- 2026-12-03
+
+- refactor!: name the words by their width, take the byte order out of them and prove their laws once (#179)
+- refactor!: read number literals into Literal.DEC and Literal.HEX in place of Numeral (#180)
+- refactor!: name the class of containers Container in place of Membership (#181)
+- refactor!: move the non-empty list into List.v as List.Plus, after the Kleene plus (#182)
+
+## 0.8.1 -- 2026-12-03
+
+- refactor: write the orders of one type as symbols and of two types by name (#178)
+
+## 0.8.0 -- 2026-12-03
+
+- refactor!: derive the general order laws of Ordered from the Relation layer (#173)
+- refactor: define the less-or-equal of every ordered type as the reflexive closure of its order (#174)
+- refactor!: name the non-strict order LessThanOrEqual (#175)
+- refactor!: spell out the Bool tests of an ordered type (#176)
+- refactor!: end the equality tests and the non-strict orders in to (#177)
+
+## 0.7.1 -- 2026-12-03
+
+- feat(relation): prove the order laws of the reflexive closure and of induced relations (#172)
+
 ## 0.7.0 -- 2026-12-02
 
 ### Changed

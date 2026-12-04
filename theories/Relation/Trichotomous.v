@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Trichotomous. (* Trichotomous *)
 
+(* Trichotomous.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { trichotomy
     : forall (x : A) (y : A), R x y \/ x = y \/ R y x }.

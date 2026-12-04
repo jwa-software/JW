@@ -37,16 +37,16 @@ Definition coding_structure_all_delivers_array_is_the_fixed_list
 
 Definition coding_structure_all_delivers_array_making
   : forall (n : Nat0) (A : Type) (a : A),
-      Array.convert.into.list (Array.make n a) = List.replicate n a
+      Array.convert.into.list (Array.make n a) = List.replicate (Nat0.Fast.convert.from.nat0 n) a
   := @Array.making.conversion.
 
 Definition coding_structure_all_delivers_array_setting_retrieval
-  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0) (b : A),
+  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (b : A),
       Array.get (Array.set x i b) i = Option.map (fun (_ : A) . b) (Array.get x i)
   := @Array.setting.retrieval.
 
 Definition coding_structure_all_delivers_array_setting_independence
-  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0) (j : Nat0) (b : A),
+  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
       ~ (i = j) -> Array.get (Array.set x i b) j = Array.get x j
   := @Array.setting.independence.
 
@@ -85,6 +85,39 @@ Definition coding_structure_all_delivers_queue_popping_conversion
       = List.pop (Queue.convert.into.list q)
   := @Queue.popping.conversion.
 
+Definition coding_structure_all_delivers_queue_contains
+  : forall (A : Type) (a : A) (q : Queue A),
+      Queue.Contains a q = List.Contains a (Queue.convert.into.list q)
+  := fun (A : Type) (a : A) (q : Queue A) .
+      Identity.reflexivity (List.Contains a (Queue.convert.into.list q)).
+
+Definition coding_structure_all_delivers_queue_sized
+  : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (Queue.convert.into.list q)
+  := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (Queue.convert.into.list q)).
+
+Definition coding_structure_all_delivers_queue_container
+  : forall (A : Type) (a : A) (q : Queue A), Container.Contains a q = Queue.Contains a q
+  := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (Queue.Contains a q).
+
+Definition coding_structure_all_computes_queue_iterable
+  : List.convert.from.iterator
+      (Iterable.seed (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_delivers_queue_iteration_specification
+  : forall (A : Type) (q : Queue A),
+      List.convert.from.iterator (Iterable.seed q) = Queue.convert.into.list q
+  := @Queue.iteration.specification.
+
+Theorem coding_structure_all_delivers_queue_membership_notation
+  : (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty) contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Queue_container, Queue.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl 2%n0), _)).
+Qed.
+
 Definition coding_structure_all_computes_queue_de_convert_into_list
   : Queue.DE.convert.into.list
       (Queue.DE.push.rear 3%n0 (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty)))
@@ -117,6 +150,44 @@ Definition coding_structure_all_delivers_queue_de_retrieval_rear_conversion
   : forall (A : Type) (d : Queue.DE A),
       Queue.DE.top.rear d = List.last (Queue.DE.convert.into.list d)
   := @Queue.DE.retrieval.rear.conversion.
+
+Definition coding_structure_all_delivers_queue_de_contains
+  : forall (A : Type) (a : A) (d : Queue.DE A),
+      Queue.DE.Contains a d = List.Contains a (Queue.DE.convert.into.list d)
+  := fun (A : Type) (a : A) (d : Queue.DE A) .
+      Identity.reflexivity (List.Contains a (Queue.DE.convert.into.list d)).
+
+Definition coding_structure_all_delivers_queue_de_sized
+  : forall (A : Type) (d : Queue.DE A),
+      Sized.cardinality d = List.length (Queue.DE.convert.into.list d)
+  := fun (A : Type) (d : Queue.DE A) .
+      Identity.reflexivity (List.length (Queue.DE.convert.into.list d)).
+
+Definition coding_structure_all_delivers_queue_de_container
+  : forall (A : Type) (a : A) (d : Queue.DE A), Container.Contains a d = Queue.DE.Contains a d
+  := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (Queue.DE.Contains a d).
+
+Definition coding_structure_all_computes_queue_de_iterable
+  : List.convert.from.iterator
+      (Iterable.seed
+        (Queue.DE.push.rear 3%n0
+          (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty))))
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Definition coding_structure_all_delivers_queue_de_iteration_specification
+  : forall (A : Type) (d : Queue.DE A),
+      List.convert.from.iterator (Iterable.seed d) = Queue.DE.convert.into.list d
+  := @Queue.DE.iteration.specification.
+
+Theorem coding_structure_all_delivers_queue_de_membership_notation
+  : (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)
+      contains_member 2%n0)%container.
+Proof.
+  simpl Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
+  simpl in |- *.
+  ipso (disjoin _, (disjoin (refl 2%n0), _)).
+Qed.
 
 Definition coding_structure_all_delivers_queue_priority_is_the_heap
   : forall (A : Type), Queue.Priority A = Tree.Heap A

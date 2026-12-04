@@ -17,12 +17,12 @@ Inductive Falsum : Prop := .
 
 Register Falsum as core.False.type.
 
-Module Falsum.
+Module Falsum. (* Falsum *)
 
 (* The eliminator that [match ... per] takes, written out. With no ctor the
  * [match] has no branch, and that is the whole proof.
  *)
-(* induction *)
+(* Falsum.induction *)
 (* [forall (P : Falsum -> Prop) (f : Falsum), P f] *)
 Definition induction
   : forall (P : Falsum -> Prop) (f : Falsum), P f
@@ -32,6 +32,7 @@ Definition induction
 (* Ex falso: a proof of [Falsum] proves anything, since there is no case to
  * handle.
  *)
+(* Falsum.elimination *)
 Theorem elimination : forall (A : Prop), Falsum -> A.
 Proof.
   intro A.
@@ -39,7 +40,7 @@ Proof.
   ex f quodlibet.
 Qed.
 
-End Falsum.
+End Falsum. (* Falsum *)
 
 (* [discriminate] closes its goal with the eliminator of the false
  * proposition, which it finds by this registration.

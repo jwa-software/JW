@@ -6,6 +6,7 @@ From JW Require Import Core.All.
 
 Module Symmetric. (* Symmetric *)
 
+(* Symmetric.T *)
 Class T {A : Type} (R : A -> A -> Prop) : Prop :=
   { symmetry
     : forall (x : A) (y : A), R x y -> R y x }.
