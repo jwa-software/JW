@@ -2,18 +2,18 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Calendar.Gregorian.Date.
-From JW Require Import Coding.Calendar.Month.
-From JW Require Import Coding.Calendar.Weekday.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Coding.Calendar.Gregorian.Date.
+From Principia Require Import Coding.Calendar.Month.
+From Principia Require Import Coding.Calendar.Weekday.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -23,8 +23,8 @@ Local Unset Elimination Schemes.
 Module IsoWeekDate. (* IsoWeekDate *)
 
 (* Numbers are written in decimal, as in [Date]. *)
-Local Open Scope jw_nat0_fast_scope.
-Local Open Scope jw_nat_fast_decimal_scope.
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_nat_fast_decimal_scope.
 
 Abbreviation Year := Nat.Fast (only parsing).
 Abbreviation Week := Nat.Fast (only parsing).

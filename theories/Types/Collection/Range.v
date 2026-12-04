@@ -2,30 +2,30 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.WF.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Derived.Power.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Iterator.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.WF.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Derived.Power.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope jw_bool_scope.
-Local Open Scope jw_product_scope.
+Local Open Scope principia_bool_scope.
+Local Open Scope principia_product_scope.
 
 Module Range. (* Range *)
 

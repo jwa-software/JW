@@ -2,29 +2,29 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Unsigned.U32.
-From JW Require Import Coding.Text.Utf8.
-From JW Require Import Core.All.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.WF.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Collection.Map.
-From JW Require Import Types.Former.Coproduct.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Former.Result.
-From JW Require Import Types.Former.Sigma.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Unsigned.U32.
+From Principia Require Import Coding.Text.Utf8.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.WF.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Former.Coproduct.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Former.Result.
+From Principia Require Import Types.Former.Sigma.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -45,7 +45,7 @@ Inductive T : Type :=
 
 Abbreviation Json := T.
 
-Local Open Scope jw_list_scope.
+Local Open Scope principia_list_scope.
 
 (* The eliminator that [match ... per] takes, written out. An array's step
  * takes [P] of every element and an object's step [P] of every member's
@@ -309,7 +309,7 @@ Fixpoint equal_to (j : Json) (k : Json) : Bool :=
   | _,                 _                 => false
   end.
 
-Local Open Scope jw_bit_scope.
+Local Open Scope principia_bit_scope.
 
 (* [c] as RFC 8259 asks a character of a string to be written: the quotation
  * mark, the reverse solidus and the control characters U+0000 to U+001F

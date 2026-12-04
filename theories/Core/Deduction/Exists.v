@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Conditional.
-From JW Require Import Core.Notations.
+From Principia Require Import Core.Deduction.Conditional.
+From Principia Require Import Core.Notations.
 
 Local Unset Elimination Schemes.
 
@@ -25,7 +25,7 @@ Abbreviation Exists := T.
  * one [Exists] each. The comma matches the kernel's [forall x, p].
  *)
 Notation "'forsome' x .. y , p" := (Exists (fun x . .. (Exists (fun y . p)) ..))
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* A witness, then a proof of [P] at it. [false] cannot be the witness here:
  * the second argument would have to prove [false = true].

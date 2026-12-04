@@ -2,26 +2,26 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Cancellative.
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Cancellative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -95,7 +95,7 @@ Definition negate := fun (x : Rational) .
   make n d.
 
 Notation "- x" := (negate x) (at level 35, right associativity, only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 (* Rational.add *)
 (* [Rational -> Rational -> Rational] *)
@@ -111,14 +111,14 @@ Definition add := fun (x : Rational) (y : Rational) .
   make n d.
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 (* Rational.sub *)
 (* [Rational -> Rational -> Rational] *)
 Definition sub := fun (x : Rational) (y : Rational) . let y := negate y in add x y.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 (* Rational.mul *)
 (* [Rational -> Rational -> Rational] *)
@@ -130,7 +130,7 @@ Definition mul := fun (x : Rational) (y : Rational) .
   make n d.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 (* x/y -> y/x *)
 (* Rational.inverse *)
@@ -151,23 +151,23 @@ Definition LessThan := fun (x : Rational) (y : Rational) .
     < numerator y * denominator x)%z.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 (* Rational.LessThanOrEqualTo *)
 (* [Rational -> Rational -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_rational_scope.
+  : principia_rational_scope.
 
 (* Rational.compare *)
 (* [Rational -> Rational -> Comparison] *)
@@ -251,7 +251,7 @@ End from. (* Rational.convert.from *)
 
 End convert. (* Rational.convert *)
 
-Local Open Scope jw_rational_scope.
+Local Open Scope principia_rational_scope.
 
 (* Rational.extensionality *)
 Theorem extensionality
@@ -2478,7 +2478,7 @@ End nat. (* Rational.narrowing.nat *)
 
 End narrowing. (* Rational.narrowing *)
 
-Local Close Scope jw_rational_scope.
+Local Close Scope principia_rational_scope.
 
 Module Fast. (* Rational.Fast *)
 
@@ -2626,7 +2626,7 @@ Definition make := fun (n : Bin.Signed) (d : Nat.Fast) .
 Definition negate := fun (x : Fast) . make (Bin.Signed.negate (numerator x)) (denominator x).
 
 Notation "- x" := (negate x) (at level 35, right associativity, only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 (* Rational.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
@@ -2637,14 +2637,14 @@ Definition add := fun (x : Fast) (y : Fast) .
     (Nat.Fast.mul (denominator x) (denominator y)).
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 (* Rational.Fast.sub *)
 (* [Fast -> Fast -> Fast] *)
 Definition sub := fun (x : Fast) (y : Fast) . add x (negate y).
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 (* Rational.Fast.mul *)
 (* [Fast -> Fast -> Fast] *)
@@ -2652,7 +2652,7 @@ Definition mul := fun (x : Fast) (y : Fast) .
   make (numerator x * numerator y)%b (Nat.Fast.mul (denominator x) (denominator y)).
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 (* The numerator and the denominator change places, the sign staying on the numerator; zero
  * has no inverse.
@@ -2673,26 +2673,26 @@ Definition LessThan := fun (x : Fast) (y : Fast) .
     < numerator y * Bin.Signed.Positive (denominator x))%b.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 (* Rational.Fast.LessThanOrEqualTo *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 (* Rational.Fast.compare *)
 (* [Fast -> Fast -> Comparison] *)
@@ -3352,7 +3352,7 @@ End reflexive. (* Rational.Fast.conversion.reflexive *)
 
 End conversion. (* Rational.Fast.conversion *)
 
-Local Open Scope jw_rational_fast_scope.
+Local Open Scope principia_rational_fast_scope.
 
 (* The laws below are the fields of this type's instances, each moved into [Rational] by
  * [mutatis mutandis] and proved there.
@@ -3515,7 +3515,7 @@ Qed.
 
 End comparison. (* Rational.Fast.comparison *)
 
-Local Close Scope jw_rational_fast_scope.
+Local Close Scope principia_rational_fast_scope.
 
 End Fast. (* Rational.Fast *)
 
@@ -3580,7 +3580,7 @@ Export (notations) Rational.Fast.
  *)
 Number Notation Rational.Fast.T Rational.Fast.convert.from.numeral
   Rational.Fast.convert.into.numeral
-  : jw_rational_fast_scope.
+  : principia_rational_fast_scope.
 
 Instance Rational_Fast_ordered
   : Ordered Rational.Fast.compare (<)%q_fast :=

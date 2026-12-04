@@ -2,22 +2,22 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
@@ -58,7 +58,7 @@ Definition flip := fun (x : Byte) .
   end.
 
 Notation "~. x" := (flip x) (only parsing)
-  : jw_byte_scope.
+  : principia_byte_scope.
 
 (* Byte.and *)
 (* [Byte -> Byte -> Byte] *)
@@ -74,7 +74,7 @@ Definition and := fun (x : Byte) (y : Byte) .
   end.
 
 Notation "x &. y" := (and x y) (only parsing)
-  : jw_byte_scope.
+  : principia_byte_scope.
 
 (* Byte.or *)
 (* [Byte -> Byte -> Byte] *)
@@ -90,7 +90,7 @@ Definition or := fun (x : Byte) (y : Byte) .
   end.
 
 Notation "x |. y" := (or x y) (only parsing)
-  : jw_byte_scope.
+  : principia_byte_scope.
 
 (* Byte.xor *)
 (* [Byte -> Byte -> Byte] *)
@@ -106,7 +106,7 @@ Definition xor := fun (x : Byte) (y : Byte) .
   end.
 
 Notation "x ^. y" := (xor x y) (only parsing)
-  : jw_byte_scope.
+  : principia_byte_scope.
 
 Module rotate. (* Byte.rotate *)
 
@@ -922,7 +922,7 @@ End from. (* Byte.convert.from *)
 
 End convert. (* Byte.convert *)
 
-Local Open Scope jw_byte_scope.
+Local Open Scope principia_byte_scope.
 
 (* Eight equal fields make equal bytes; each law below is its [Bit]
  * counterpart taken field by field through this.
@@ -1584,9 +1584,9 @@ Export (notations) Byte.
  * closed one prints the same way, in two digits.
  *)
 Number Notation Byte.T Byte.convert.from.numeral Byte.convert.into.numeral
-  : jw_byte_scope.
+  : principia_byte_scope.
 
-Bind Scope jw_byte_scope with Byte.T.
+Bind Scope principia_byte_scope with Byte.T.
 
 Instance Byte_and_monoid
   : Monoid Byte.and (Byte.flip Byte.Zero) :=

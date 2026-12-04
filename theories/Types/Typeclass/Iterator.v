@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Relation.Induction.
-From JW Require Export Relation.WF.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Induction.
+From Principia Require Export Relation.WF.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module Iterator. (* Iterator *)
 

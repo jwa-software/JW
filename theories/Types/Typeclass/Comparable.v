@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 
 Module Comparable. (* Comparable *)
 

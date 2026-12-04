@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Tactic.Ltac.
-From JW Require Import Tactic.Local.
+From Principia Require Export Tactic.Ltac.
+From Principia Require Import Tactic.Local.
 From Ltac2 Require Array Constr Control Fresh Ident Int List Message Ref Std.
 
 (* The Ltac2 functions that more than one tactic uses. *)

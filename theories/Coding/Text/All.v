@@ -9,25 +9,25 @@
  * bytes.
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
 (* The types the text types name, so that a file that imports this umbrella
  * can write down what they take and return.
  *)
-From JW Require Export Coding.Machine.Byte.
-From JW Require Export Coding.Machine.Unsigned.U32.
-From JW Require Export Coding.Machine.Unsigned.U8.
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Base.Comparison.
-From JW Require Export Types.Collection.List.
-From JW Require Export Types.Former.Assert.
-From JW Require Export Types.Former.Option.
-From JW Require Export Types.Literal.Literal.
-From JW Require Export Types.Number.Nat0.
-From JW Require Export Types.Typeclass.Container.
-From JW Require Export Types.Typeclass.Iterable.
-From JW Require Export Types.Typeclass.Ordered.
-From JW Require Export Types.Typeclass.Sized.
+From Principia Require Export Coding.Machine.Byte.
+From Principia Require Export Coding.Machine.Unsigned.U32.
+From Principia Require Export Coding.Machine.Unsigned.U8.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Base.Comparison.
+From Principia Require Export Types.Collection.List.
+From Principia Require Export Types.Former.Assert.
+From Principia Require Export Types.Former.Option.
+From Principia Require Export Types.Literal.Literal.
+From Principia Require Export Types.Number.Nat0.
+From Principia Require Export Types.Typeclass.Container.
+From Principia Require Export Types.Typeclass.Iterable.
+From Principia Require Export Types.Typeclass.Ordered.
+From Principia Require Export Types.Typeclass.Sized.
 
-From JW Require Export Coding.Text.Ascii.
-From JW Require Export Coding.Text.Utf8.
+From Principia Require Export Coding.Text.Ascii.
+From Principia Require Export Coding.Text.Utf8.

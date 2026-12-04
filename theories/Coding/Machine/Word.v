@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Endian.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Endian.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
 
 (* What a word of any width provides: its operations, its conversions to and
  * from bytes, and facts about them. Each [Parameter] is a field that every
@@ -161,15 +161,15 @@ End Width. (* Word.Width *)
 Module Laws (W : Width). (* Word.Laws *)
 
 Local Notation "~. x" := (W.flip x) (only parsing)
-  : jw_word_scope.
+  : principia_word_scope.
 Local Notation "x &. y" := (W.and x y) (only parsing)
-  : jw_word_scope.
+  : principia_word_scope.
 Local Notation "x |. y" := (W.or x y) (only parsing)
-  : jw_word_scope.
+  : principia_word_scope.
 Local Notation "x ^. y" := (W.xor x y) (only parsing)
-  : jw_word_scope.
-#[local] Bind Scope jw_word_scope with W.T.
-Local Open Scope jw_word_scope.
+  : principia_word_scope.
+#[local] Bind Scope principia_word_scope with W.T.
+Local Open Scope principia_word_scope.
 
 Module conversion. (* Word.Laws.conversion *)
 

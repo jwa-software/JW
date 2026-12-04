@@ -8,19 +8,19 @@
 
 (* The scope name carries no mechanism; [Bind] below is what makes it apply
   where a type is expected. *)
-Declare Scope jw_type_scope.
-Delimit Scope jw_type_scope with jw_type.
+Declare Scope principia_type_scope.
+Delimit Scope principia_type_scope with principia_type.
 
 (* [Bind] covers type positions, [Open] the ones Rocq cannot classify. *)
-Bind Scope jw_type_scope with Sortclass.
-Open Scope jw_type_scope.
+Bind Scope principia_type_scope with Sortclass.
+Open Scope principia_type_scope.
 
 (* The list notations, delimited but not opened: [[]] is
   the empty list and [++] is [List.concat] only where a file opens the
   scope or writes [(...)%list], so the same spellings stay free for other
   containers in scopes of their own. *)
-Declare Scope jw_list_scope.
-Delimit Scope jw_list_scope with list.
+Declare Scope principia_list_scope.
+Delimit Scope principia_list_scope with list.
 
 (* The same spellings again for the non-empty list, in a scope of its own:
   [a :: x] and [x ++ y] read there as the ctor and the join of that type,
@@ -28,161 +28,161 @@ Delimit Scope jw_list_scope with list.
   or [(...)%list_plus]. The level of each token is reserved once
   below, so the two readings agree on how they parse and differ only in
   what they mean. *)
-Declare Scope jw_list_plus_scope.
-Delimit Scope jw_list_plus_scope with list_plus.
+Declare Scope principia_list_plus_scope.
+Delimit Scope principia_list_plus_scope with list_plus.
 
 (* The same [::] and [[]] for the heterogeneous list, whose places each have
  * a type of their own.
  *)
-Declare Scope jw_list_heterogeneous_scope.
-Delimit Scope jw_list_heterogeneous_scope with list_heterogeneous.
+Declare Scope principia_list_heterogeneous_scope.
+Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 
 (* The product notations, delimited but not opened. [A * B] is not in it: a
- * type former belongs in [jw_type_scope] beside [->].
+ * type former belongs in [principia_type_scope] beside [->].
  *)
-Declare Scope jw_product_scope.
-Delimit Scope jw_product_scope with prod.
+Declare Scope principia_product_scope.
+Delimit Scope principia_product_scope with prod.
 
 (* The assignment [[k := v]], delimited but not opened; [Assignment] binds
  * it to its type, so an argument that takes an assignment needs no
  * delimiter. The brackets keep [:=] apart from the [: T :=] of a typed
  * definition, which a bare [k := v] would capture.
  *)
-Declare Scope jw_assignment_scope.
-Delimit Scope jw_assignment_scope with assignment.
+Declare Scope principia_assignment_scope.
+Delimit Scope principia_assignment_scope with assignment.
 
 (* The [Bool] operations, delimited but not opened. The spellings are
  * contested: [&&] and [||] are what a closed notation elsewhere would take
  * away, and [!] is the boolean negation beside the logical [~], which stays
- * in [jw_type_scope] because a proposition is what the tree is mostly about.
+ * in [principia_type_scope] because a proposition is what the tree is mostly about.
  *)
-Declare Scope jw_bool_scope.
-Delimit Scope jw_bool_scope with bool.
+Declare Scope principia_bool_scope.
+Delimit Scope principia_bool_scope with bool.
 
 (* The [Kleene3] operations, delimited but not opened, under the [Bool]
  * spellings: a [Kleene3] is a truth value too, with one more value between.
  *)
-Declare Scope jw_kleene3_scope.
-Delimit Scope jw_kleene3_scope with k3.
+Declare Scope principia_kleene3_scope.
+Delimit Scope principia_kleene3_scope with k3.
 
 (* The [Bit] operations, delimited but not opened, each spelled with a dot
  * ([~.], [&.], [|.], [^.]) apart from the [Bool] ones: a bit is a binary
  * digit and a [Bool] a truth value.
  *)
-Declare Scope jw_bit_scope.
-Delimit Scope jw_bit_scope with bit.
+Declare Scope principia_bit_scope.
+Delimit Scope principia_bit_scope with bit.
 
 (* The [Byte] operations, the [Bit] ones taken field by field, delimited but
  * not opened under the same spellings.
  *)
-Declare Scope jw_byte_scope.
-Delimit Scope jw_byte_scope with byte.
+Declare Scope principia_byte_scope.
+Delimit Scope principia_byte_scope with byte.
 
 (* The bytes of a string literal, delimited but not opened:
  * [0x41%literal_byte].
  *)
-Declare Scope jw_literal_byte_scope.
-Delimit Scope jw_literal_byte_scope with literal_byte.
+Declare Scope principia_literal_byte_scope.
+Delimit Scope principia_literal_byte_scope with literal_byte.
 
 (* The [U8] arithmetic, delimited but not opened. *)
-Declare Scope jw_u8_scope.
-Delimit Scope jw_u8_scope with u8.
+Declare Scope principia_u8_scope.
+Delimit Scope principia_u8_scope with u8.
 
 (* The [I8] arithmetic, delimited but not opened. *)
-Declare Scope jw_i8_scope.
-Delimit Scope jw_i8_scope with i8.
+Declare Scope principia_i8_scope.
+Delimit Scope principia_i8_scope with i8.
 
 (* The [U16] arithmetic, delimited but not opened. *)
-Declare Scope jw_u16_scope.
-Delimit Scope jw_u16_scope with u16.
+Declare Scope principia_u16_scope.
+Delimit Scope principia_u16_scope with u16.
 
 (* The [I16] arithmetic, delimited but not opened. *)
-Declare Scope jw_i16_scope.
-Delimit Scope jw_i16_scope with i16.
+Declare Scope principia_i16_scope.
+Delimit Scope principia_i16_scope with i16.
 
 (* The [U32] arithmetic, delimited but not opened. *)
-Declare Scope jw_u32_scope.
-Delimit Scope jw_u32_scope with u32.
+Declare Scope principia_u32_scope.
+Delimit Scope principia_u32_scope with u32.
 
 (* The [I32] arithmetic, delimited but not opened. *)
-Declare Scope jw_i32_scope.
-Delimit Scope jw_i32_scope with i32.
+Declare Scope principia_i32_scope.
+Delimit Scope principia_i32_scope with i32.
 
 (* The [U64] arithmetic, delimited but not opened. *)
-Declare Scope jw_u64_scope.
-Delimit Scope jw_u64_scope with u64.
+Declare Scope principia_u64_scope.
+Delimit Scope principia_u64_scope with u64.
 
 (* The [I64] arithmetic, delimited but not opened. *)
-Declare Scope jw_i64_scope.
-Delimit Scope jw_i64_scope with i64.
+Declare Scope principia_i64_scope.
+Delimit Scope principia_i64_scope with i64.
 
 (* The arithmetic of the width that [Signed.Laws] takes, delimited but not
  * opened.
  *)
-Declare Scope jw_signed_scope.
-Delimit Scope jw_signed_scope with signed.
+Declare Scope principia_signed_scope.
+Delimit Scope principia_signed_scope with signed.
 
 (* The arithmetic of the width that [Modular.Laws] takes, delimited but not
  * opened.
  *)
-Declare Scope jw_modular_scope.
-Delimit Scope jw_modular_scope with modular.
+Declare Scope principia_modular_scope.
+Delimit Scope principia_modular_scope with modular.
 
 (* The arithmetic of the width that [Unsigned.Laws] takes, delimited but not
  * opened.
  *)
-Declare Scope jw_unsigned_scope.
-Delimit Scope jw_unsigned_scope with unsigned.
+Declare Scope principia_unsigned_scope.
+Delimit Scope principia_unsigned_scope with unsigned.
 
 (* The bitwise operations of the width that [Word.Laws] takes, delimited but
  * not opened.
  *)
-Declare Scope jw_word_scope.
-Delimit Scope jw_word_scope with word.
+Declare Scope principia_word_scope.
+Delimit Scope principia_word_scope with word.
 
 (* The [Word.W16] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings, and its hexadecimal literals.
  *)
-Declare Scope jw_w16_scope.
-Delimit Scope jw_w16_scope with w16.
+Declare Scope principia_w16_scope.
+Delimit Scope principia_w16_scope with w16.
 
 (* The [Word.W32] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings, and its hexadecimal literals.
  *)
-Declare Scope jw_w32_scope.
-Delimit Scope jw_w32_scope with w32.
+Declare Scope principia_w32_scope.
+Delimit Scope principia_w32_scope with w32.
 
 (* The [Word.W64] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings, and its hexadecimal literals.
  *)
-Declare Scope jw_w64_scope.
-Delimit Scope jw_w64_scope with w64.
+Declare Scope principia_w64_scope.
+Delimit Scope principia_w64_scope with w64.
 
 (* The [Word.W128] operations, the [Byte] ones taken byte by byte, delimited but
  * not opened under the same spellings, and its hexadecimal literals.
  *)
-Declare Scope jw_w128_scope.
-Delimit Scope jw_w128_scope with w128.
+Declare Scope principia_w128_scope.
+Delimit Scope principia_w128_scope with w128.
 
 (* [Ascii] characters, delimited but not opened: ["A"%ac]. *)
-Declare Scope jw_ascii_scope.
-Delimit Scope jw_ascii_scope with ac.
+Declare Scope principia_ascii_scope.
+Delimit Scope principia_ascii_scope with ac.
 
 (* [Ascii.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%a].
  *)
-Declare Scope jw_ascii_string_scope.
-Delimit Scope jw_ascii_string_scope with a.
+Declare Scope principia_ascii_string_scope.
+Delimit Scope principia_ascii_string_scope with a.
 
 (* [Utf8] characters, delimited but not opened: ["A"%utf8c]. *)
-Declare Scope jw_utf8_scope.
-Delimit Scope jw_utf8_scope with utf8c.
+Declare Scope principia_utf8_scope.
+Delimit Scope principia_utf8_scope with utf8c.
 
 (* [Utf8.String] strings and their operations, delimited but not opened:
  * [("ab" ++ "c")%utf8].
  *)
-Declare Scope jw_utf8_string_scope.
-Delimit Scope jw_utf8_string_scope with utf8.
+Declare Scope principia_utf8_string_scope.
+Delimit Scope principia_utf8_string_scope with utf8.
 
 (* One scope per numeral type, delimited but not opened, so that [+] and [*]
   name that type's operations only under its delimiter: [(m + n)%n],
@@ -192,42 +192,42 @@ Delimit Scope jw_utf8_string_scope with utf8.
   A key is short where it is written often: the scope name says which type
   it is for, so the key only has to be unambiguous. The scope name itself
   is never abbreviated, being named for the context it disambiguates. *)
-Declare Scope jw_nat_scope.
-Delimit Scope jw_nat_scope with n.
-Declare Scope jw_nat0_scope.
-Delimit Scope jw_nat0_scope with n0.
-Declare Scope jw_integer_scope.
-Delimit Scope jw_integer_scope with z.
-Declare Scope jw_rational_scope.
-Delimit Scope jw_rational_scope with q.
-Declare Scope jw_nat_fast_scope.
-Delimit Scope jw_nat_fast_scope with nat_fast.
-Declare Scope jw_nat0_fast_scope.
-Delimit Scope jw_nat0_fast_scope with nat0_fast.
-Declare Scope jw_nat_fast_decimal_scope.
-Delimit Scope jw_nat_fast_decimal_scope with nat_fast_decimal.
-Declare Scope jw_nat0_fast_decimal_scope.
-Delimit Scope jw_nat0_fast_decimal_scope with nat0_fast_decimal.
+Declare Scope principia_nat_scope.
+Delimit Scope principia_nat_scope with n.
+Declare Scope principia_nat0_scope.
+Delimit Scope principia_nat0_scope with n0.
+Declare Scope principia_integer_scope.
+Delimit Scope principia_integer_scope with z.
+Declare Scope principia_rational_scope.
+Delimit Scope principia_rational_scope with q.
+Declare Scope principia_nat_fast_scope.
+Delimit Scope principia_nat_fast_scope with nat_fast.
+Declare Scope principia_nat0_fast_scope.
+Delimit Scope principia_nat0_fast_scope with nat0_fast.
+Declare Scope principia_nat_fast_decimal_scope.
+Delimit Scope principia_nat_fast_decimal_scope with nat_fast_decimal.
+Declare Scope principia_nat0_fast_decimal_scope.
+Delimit Scope principia_nat0_fast_decimal_scope with nat0_fast_decimal.
 
-Declare Scope jw_bin_signed_scope.
-Delimit Scope jw_bin_signed_scope with b.
+Declare Scope principia_bin_signed_scope.
+Delimit Scope principia_bin_signed_scope with b.
 
-Declare Scope jw_rational_fast_scope.
-Delimit Scope jw_rational_fast_scope with q_fast.
+Declare Scope principia_rational_fast_scope.
+Delimit Scope principia_rational_fast_scope with q_fast.
 
 (* The order of [Date], delimited but not opened, so that its [<] and the
   numbers' [<] can share a file: [(x1 < x2)%date]. *)
-Declare Scope jw_date_scope.
-Delimit Scope jw_date_scope with date.
+Declare Scope principia_date_scope.
+Delimit Scope principia_date_scope with date.
 
 (* Membership in any [Container], [List] included, in one scope of its own:
   [(x contains_member a)%container]. *)
-Declare Scope jw_container_scope.
-Delimit Scope jw_container_scope with container.
+Declare Scope principia_container_scope.
+Delimit Scope principia_container_scope with container.
 
 (* The order of any [Lattice], delimited but not opened: [(a [= b)%lattice]. *)
-Declare Scope jw_lattice_scope.
-Delimit Scope jw_lattice_scope with lattice.
+Declare Scope principia_lattice_scope.
+Delimit Scope principia_lattice_scope with lattice.
 
 (* Precedence follows the textbook order, [~] tightest and [->] loosest with
   [forsome] beyond them, so a formula reads without parentheses; [_\/_] sits

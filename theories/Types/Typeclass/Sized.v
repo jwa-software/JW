@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Number.Nat0.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Number.Nat0.
 
 Module Sized. (* Sized *)
 
@@ -20,7 +20,7 @@ Class T (C : Type) : Type :=
 
 Abbreviation Sized := T.
 
-Local Open Scope jw_bool_scope.
+Local Open Scope principia_bool_scope.
 
 Module test. (* Sized.test *)
 

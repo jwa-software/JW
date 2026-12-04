@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Algebra.Semi.Ring.
-From JW Require Import Core.All.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Algebra.Semi.Ring.
+From Principia Require Import Core.All.
 
 Local Unset Elimination Schemes.
 

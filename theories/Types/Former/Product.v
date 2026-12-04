@@ -2,19 +2,19 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Functor.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module Product. (* Product *)
 
@@ -33,7 +33,7 @@ Abbreviation Product := T.
  * source that built it.
  *)
 Notation "( a , b )" := (Product.introduction a b)
-  : jw_product_scope.
+  : principia_product_scope.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Product.induction *)
@@ -684,20 +684,20 @@ Existing Instance Product.Product_ordered.
 
 Export (notations) Product.
 
-(* A type former sits in [jw_type_scope] beside [->], so [A * B -> C] needs
+(* A type former sits in [principia_type_scope] beside [->], so [A * B -> C] needs
  * no delimiter.
  *)
 Notation "A * B" := (Product A B)
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* The projections under their textbook names. Each is a keyword standing
  * for the function itself, so [pi_1 p] is ordinary application and
  * [pi_1 (a , b)] computes as [Product.first (a , b)] does.
  *)
 Notation "'pi_1'" := Product.first (only parsing)
-  : jw_product_scope.
+  : principia_product_scope.
 Notation "'pi_2'" := Product.second (only parsing)
-  : jw_product_scope.
+  : principia_product_scope.
 
 (* [Product A] is a functor in its second component, for every [A]. [B] and
  * [C] are bound first because the type arguments of [map.second] are

@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Machine.Float.IEEE754.
-From JW Require Import Coding.Machine.Unsigned.U64.
-From JW Require Import Core.All.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Coding.Machine.Float.IEEE754.
+From Principia Require Import Coding.Machine.Unsigned.U64.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 

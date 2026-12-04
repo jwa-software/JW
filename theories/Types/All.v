@@ -7,14 +7,14 @@
  * derived from algebraic structures.
  *)
 
-From JW Require Export Algebra.All.
-From JW Require Export Core.All.
-From JW Require Export Relation.All.
+From Principia Require Export Algebra.All.
+From Principia Require Export Core.All.
+From Principia Require Export Relation.All.
 
-From JW Require Export Types.Base.All.
-From JW Require Export Types.Collection.All.
-From JW Require Export Types.Derived.All.
-From JW Require Export Types.Former.All.
-From JW Require Export Types.Literal.All.
-From JW Require Export Types.Number.All.
-From JW Require Export Types.Typeclass.All.
+From Principia Require Export Types.Base.All.
+From Principia Require Export Types.Collection.All.
+From Principia Require Export Types.Derived.All.
+From Principia Require Export Types.Former.All.
+From Principia Require Export Types.Literal.All.
+From Principia Require Export Types.Number.All.
+From Principia Require Export Types.Typeclass.All.

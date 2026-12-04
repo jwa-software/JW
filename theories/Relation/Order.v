@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Core.All.
-From JW Require Export Relation.Antisymmetric.
-From JW Require Export Relation.Irreflexive.
-From JW Require Export Relation.Reflexive.
-From JW Require Export Relation.Total.
-From JW Require Export Relation.Transitive.
-From JW Require Export Relation.Trichotomous.
+From Principia Require Export Core.All.
+From Principia Require Export Relation.Antisymmetric.
+From Principia Require Export Relation.Irreflexive.
+From Principia Require Export Relation.Reflexive.
+From Principia Require Export Relation.Total.
+From Principia Require Export Relation.Transitive.
+From Principia Require Export Relation.Trichotomous.
 
 (* The orders are read under [Order]: [Order.Pre R] is a preorder,
  * [Order.Partial R] a partial order, [Order.Total.Strict R] a strict total

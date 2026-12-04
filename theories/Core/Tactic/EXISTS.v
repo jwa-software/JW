@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Exists.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.Local.
-From JW Require Import Tactic.Ltac.
+From Principia Require Import Core.Deduction.Exists.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.Local.
+From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Array Constr Control Int List Message Std.
 
 (* The introduction of [forsome], goal first:

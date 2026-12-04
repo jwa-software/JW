@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; A subdirectory becomes a segment of the module path: Deduction/Conjunction.v
-; is the module JW.Core.Deduction.Conjunction.
+; is the module Principia.Core.Deduction.Conjunction.
 
 (include_subdirs qualified)
 
@@ -10,6 +10,6 @@
 ; so the position of this layer in the stack can be read off this file.
 
 (rocq.theory
- (name JW.Core)
- (package rocq-jw)
- (theories Ltac2 JW.Tactic))
+ (name Principia.Core)
+ (package rocq-principia)
+ (theories Ltac2 Principia.Tactic))

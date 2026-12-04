@@ -10,15 +10,15 @@
 (* [Require Export], not a plain [Require]: a tactic notation reaches a file
  * that requires this one only through [Import].
  *)
-From JW Require Export Core.Tactic.CONGRU.
-From JW Require Export Core.Tactic.DE_MORGAN.
-From JW Require Export Core.Tactic.DNI.
-From JW Require Export Core.Tactic.EXISTS.
-From JW Require Export Core.Tactic.Join.All.
-From JW Require Export Core.Tactic.MUTATIS_MUTANDIS.
-From JW Require Export Core.Tactic.Modus.All.
-From JW Require Export Core.Tactic.REFL.
-From JW Require Export Core.Tactic.SYMM.
-From JW Require Export Core.Tactic.Syllogism.All.
-From JW Require Export Core.Tactic.TNR.
-From JW Require Export Core.Tactic.TRANS.
+From Principia Require Export Core.Tactic.CONGRU.
+From Principia Require Export Core.Tactic.DE_MORGAN.
+From Principia Require Export Core.Tactic.DNI.
+From Principia Require Export Core.Tactic.EXISTS.
+From Principia Require Export Core.Tactic.Join.All.
+From Principia Require Export Core.Tactic.MUTATIS_MUTANDIS.
+From Principia Require Export Core.Tactic.Modus.All.
+From Principia Require Export Core.Tactic.REFL.
+From Principia Require Export Core.Tactic.SYMM.
+From Principia Require Export Core.Tactic.Syllogism.All.
+From Principia Require Export Core.Tactic.TNR.
+From Principia Require Export Core.Tactic.TRANS.

@@ -5,6 +5,12 @@
 ; Print Assumptions stays clean wherever a client does not import it.
 
 (rocq.theory
- (name JW.Axioms)
- (package rocq-jw)
- (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation JW.Types))
+ (name Principia.Axioms)
+ (package rocq-principia)
+ (theories
+  Ltac2
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation
+  Principia.Types))

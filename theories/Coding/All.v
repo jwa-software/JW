@@ -10,10 +10,10 @@
 (* Every coding is a value of a type in [Types], so a file that imports this
  * umbrella gets that layer too.
  *)
-From JW Require Export Types.All.
+From Principia Require Export Types.All.
 
-From JW Require Export Coding.Calendar.All.
-From JW Require Export Coding.Machine.All.
-From JW Require Export Coding.Serialization.All.
-From JW Require Export Coding.Structure.All.
-From JW Require Export Coding.Text.All.
+From Principia Require Export Coding.Calendar.All.
+From Principia Require Export Coding.Machine.All.
+From Principia Require Export Coding.Serialization.All.
+From Principia Require Export Coding.Structure.All.
+From Principia Require Export Coding.Text.All.

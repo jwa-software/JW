@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Ring.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Ring.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Typeclass.Comparable.
 
 (* Whether a value of a semiring differs from [zero], and the two values that
  * carry the answer back into the semiring. [zero] and [one] are arguments,

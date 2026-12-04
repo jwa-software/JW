@@ -2,16 +2,16 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope jw_bool_scope.
+Local Open Scope principia_bool_scope.
 
 Module Interval. (* Interval *)
 

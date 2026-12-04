@@ -1,11 +1,18 @@
 ; SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-; Named after the logical root itself, so its one module is JW.All rather
-; than JW.All.All. JW.Axioms is deliberately absent: importing
+; Named after the logical root itself, so its one module is Principia.All rather
+; than Principia.All.All. Principia.Axioms is deliberately absent: importing
 ; everything must not pull in axioms, see theories/Axioms/dune.
 
 (rocq.theory
- (name JW)
- (package rocq-jw)
- (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation JW.Types JW.Coding))
+ (name Principia)
+ (package rocq-principia)
+ (theories
+  Ltac2
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation
+  Principia.Types
+  Principia.Coding))

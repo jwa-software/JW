@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
-From JW Require Export Types.Base.Comparison.
-From JW Require Export Types.Former.Option.
-From JW Require Export Types.Number.Nat.
-From JW Require Export Types.Typeclass.Ordered.
+From Principia Require Export Types.Base.Comparison.
+From Principia Require Export Types.Former.Option.
+From Principia Require Export Types.Number.Nat.
+From Principia Require Export Types.Typeclass.Ordered.
 
-From JW Require Export Coding.Calendar.Gregorian.All.
-From JW Require Export Coding.Calendar.Month.
-From JW Require Export Coding.Calendar.Weekday.
+From Principia Require Export Coding.Calendar.Gregorian.All.
+From Principia Require Export Coding.Calendar.Month.
+From Principia Require Export Coding.Calendar.Weekday.

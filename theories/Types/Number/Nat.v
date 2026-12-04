@@ -2,23 +2,23 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Cancellative.
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.WF.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Cancellative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.WF.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -34,7 +34,7 @@ Inductive T : Type :=
 
 Abbreviation Nat := T.
 
-Local Open Scope jw_nat_scope.
+Local Open Scope principia_nat_scope.
 
 (* Nat.induction *)
 Definition induction
@@ -72,9 +72,9 @@ Fixpoint mul (m : Nat) (n : Nat) : Nat :=
   end.
 
 Notation "m + n" := (add m n) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 Notation "m * n" := (mul m n) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 (* Nat.square *)
 (* [Nat -> Nat] *)
@@ -85,32 +85,32 @@ Definition square := fun (n : Nat) . n * n.
 Definition increment := fun (n : Nat) . S n.
 
 Notation "++ n" := (increment n) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 (* Nat.LessThan *)
 (* [Nat -> Nat -> Prop] *)
 Definition LessThan := fun (m : Nat) (n : Nat) . forsome (k : Nat), m + k = n.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 Notation "m < n" := (LessThan m n) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 (* Nat.LessThanOrEqualTo *)
 (* [Nat -> Nat -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 Notation "m > n" := ( n < m ) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 (* Nat.power *)
 (* [Nat -> Nat -> Nat] *)
@@ -121,7 +121,7 @@ Fixpoint power (m : Nat) (n : Nat) : Nat :=
   end.
 
 Notation "m ^ n" := (power m n) (only parsing)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
 (* Nat.compare *)
 (* [Nat -> Nat -> Comparison] *)
@@ -1611,15 +1611,15 @@ Abbreviation Fast := T.
 Module Bits. (* Nat.Fast.Bits *)
 
 Notation "b :: 0" := (AppendZero b)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 Notation "b :: 1" := (AppendOne b)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 End Bits. (* Nat.Fast.Bits *)
 
 Import Bits.
 
-Local Open Scope jw_nat_fast_scope.
+Local Open Scope principia_nat_fast_scope.
 
 (* Nat.Fast.induction *)
 Definition induction
@@ -1649,7 +1649,7 @@ Fixpoint increment (b : Fast) : Fast :=
   end.
 
 Notation "++ b" := (increment b) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 (* The number of bits of [b], its leading 1 included. *)
 (* Nat.Fast.length *)
@@ -1731,7 +1731,7 @@ End add. (* Nat.Fast.add *)
 Definition add := fun (a : Fast) (b : Fast) . add.with'.carry false a b.
 
 Notation "a + b" := (add a b) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 (* Shift and add: [2a * b] is [a * b] shifted, [(2a + 1) * b] adds [b]. *)
 (* Nat.Fast.mul *)
@@ -1744,7 +1744,7 @@ Fixpoint mul (a : Fast) (b : Fast) : Fast :=
   end.
 
 Notation "a * b" := (mul a b) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 (* Nat.Fast.square *)
 (* [Fast -> Fast] *)
@@ -1763,7 +1763,7 @@ Fixpoint power (a : Fast) (n : Fast) : Fast :=
   end.
 
 Notation "a ^ n" := (power a n) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 Module Difference. (* Nat.Fast.Difference *)
 
@@ -1871,26 +1871,26 @@ Definition difference := fun (a : Fast) (b : Fast) . difference.with'.borrow fal
 Definition LessThan := fun (a : Fast) (b : Fast) . forsome (k : Fast), a + k = b.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 Notation "a < b" := (LessThan a b) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 (* Nat.Fast.LessThanOrEqualTo *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 Notation "a <= b" := (LessThanOrEqualTo a b) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 Notation "a > b" := (b < a) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 Notation "a >= b" := (LessThanOrEqualTo b a) (only parsing)
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 (* Nat.Fast.compare *)
 (* [Fast -> Fast -> Comparison] *)
@@ -3487,9 +3487,9 @@ Export (notations) Nat.
  * 5000 or more draws a warning.
  *)
 Number Notation Nat.T Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
-  : jw_nat_scope.
+  : principia_nat_scope.
 
-Bind Scope jw_nat_scope with Nat.T.
+Bind Scope principia_nat_scope with Nat.T.
 
 Instance Nat_less_than_well_founded
   : WF (<)%n :=
@@ -3555,11 +3555,11 @@ Export (notations) Nat.Fast.
  * prints in binary unless the decimal scope is open.
  *)
 Number Notation Nat.Fast.T Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 Number Notation Nat.Fast.T Nat.Fast.convert.from.numeral.dec Nat.Fast.convert.into.numeral.dec
-  : jw_nat_fast_decimal_scope.
+  : principia_nat_fast_decimal_scope.
 Number Notation Nat.Fast.T Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
-  : jw_nat_fast_scope.
+  : principia_nat_fast_scope.
 
 Instance Nat_Fast_less_than_well_founded
   : WF (<)%nat_fast :=

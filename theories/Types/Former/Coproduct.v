@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Functor.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Functor.
 
 Local Unset Elimination Schemes.
 
@@ -339,7 +339,7 @@ Abbreviation Coproduct := Coproduct.T.
 Existing Instance Coproduct.Coproduct_comparable.
 
 Notation "A + B" := (Coproduct A B)
-  : jw_type_scope.
+  : principia_type_scope.
 
 Instance Coproduct_functor
   : forall (A : Type), Functor (Coproduct A) :=

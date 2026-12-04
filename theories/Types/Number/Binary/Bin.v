@@ -2,26 +2,26 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Cancellative.
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.WF.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Cancellative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.WF.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -261,16 +261,16 @@ Definition add := fun (x : Signed) (y : Signed) .
                           (ramp (negate x) + ramp (negate y))%nat0_fast.
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
-Local Open Scope jw_bin_signed_scope.
+Local Open Scope principia_bin_signed_scope.
 
 (* Bin.Signed.sub *)
 (* [Signed -> Signed -> Signed] *)
 Definition sub := fun (x : Signed) (y : Signed) . x + negate y.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* The magnitudes multiply in [Nat.Fast], and the sign is positive exactly when the
  * two signs agree.
@@ -295,7 +295,7 @@ Definition mul := fun (x : Signed) (y : Signed) .
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* The divisor is a [Nat.Fast], so it is never zero: the magnitude is divided and
  * the sign carried over, so the quotient rounds toward zero.
@@ -310,7 +310,7 @@ Definition divide := fun (x : Signed) (d : Nat.Fast) .
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* The witness is a [Nat.Fast], so it is never zero and [<] is strict.
  *)
@@ -320,27 +320,27 @@ Definition LessThan := fun (x : Signed) (y : Signed) .
   forsome (k : Nat.Fast), x + (+ k) = y.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* Bin.Signed.LessThanOrEqualTo *)
 (* [Signed -> Signed -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* The reversed spellings name no new relation: [x > y] is [y < x] with the
  * arguments the other way round, so no law is stated for them.
  *)
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* Between two negatives the order reverses, the larger magnitude being the
  * smaller number, so those two arguments reach [Nat.Fast.compare] the other way
@@ -1066,14 +1066,14 @@ Export (notations) Bin.Signed.
  *)
 Notation "- x" := (Bin.Signed.negate x)
   (at level 35, right associativity, only parsing)
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* A number of the type is written in binary digits under its scope,
  * [1011%b] for eleven and [(-1011)%b] for minus eleven, and a
  * closed one prints that way; a literal with any other digit is refused.
  *)
 Number Notation Bin.Signed.T Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
-  : jw_bin_signed_scope.
+  : principia_bin_signed_scope.
 
 (* A [Nat.Fast] stands wherever a [Bin.Signed] is expected, read as its [Positive],
  * and a [Nat0.Fast] through [convert.from.nat0.fast]; both are printed where

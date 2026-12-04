@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Biconditional.
-From JW Require Import Core.Deduction.Conditional.
-From JW Require Import Core.Deduction.Conjunction.
-From JW Require Import Core.Deduction.Disjunction.
-From JW Require Import Core.Deduction.Exists.
-From JW Require Import Core.Deduction.Falsum.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.All.
+From Principia Require Import Core.Deduction.Biconditional.
+From Principia Require Import Core.Deduction.Conditional.
+From Principia Require Import Core.Deduction.Conjunction.
+From Principia Require Import Core.Deduction.Disjunction.
+From Principia Require Import Core.Deduction.Exists.
+From Principia Require Import Core.Deduction.Falsum.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.All.
 
 (* Negation: a proof of [A] leads to [Falsum]. *)
 (* Negation *)
@@ -17,7 +17,7 @@ From JW Require Import Tactic.All.
 Definition Negation := fun (A : Prop) . A -> Falsum.
 
 Notation "~ A" := (Negation A)
-  : jw_type_scope.
+  : principia_type_scope.
 
 Module Negation. (* Negation *)
 

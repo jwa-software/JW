@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Export Tactic.Ltac.
+From Principia Require Export Tactic.Ltac.
 From Ltac2 Require Control Std.
 
 (* divide et impera    turns a goal whose type has one constructor into one

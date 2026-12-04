@@ -2,23 +2,23 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Relation.Lattice.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Collection.Map.
-From JW Require Import Types.Derived.Support.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Derived.Support.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 (* A bag, or multiset, holds each element some number of times. *)
 Module Bag. (* Bag *)
@@ -35,8 +35,8 @@ Definition T := fun {K : Type} (compare : K -> K -> Comparison) . Map.Sorted com
 
 Abbreviation Sorted := T.
 
-Local Open Scope jw_nat0_fast_scope.
-Local Open Scope jw_list_scope.
+Local Open Scope principia_nat0_fast_scope.
+Local Open Scope principia_list_scope.
 
 (* Bag.Sorted.empty *)
 (* [forall {K : Type} (compare : K -> K -> Comparison), Sorted compare] *)

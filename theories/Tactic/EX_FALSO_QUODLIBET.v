@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Tactic.Auxiliary.
-From JW Require Export Tactic.Ltac.
-From JW Require Import Tactic.Local.
+From Principia Require Tactic.Auxiliary.
+From Principia Require Export Tactic.Ltac.
+From Principia Require Import Tactic.Local.
 From Ltac2 Require Array Constr Control Ind Int Message Std.
 
 (* Ex falso quodlibet: from what cannot exist, anything.

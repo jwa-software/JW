@@ -2,25 +2,25 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Relation.Equivalence.
-From JW Require Import Relation.Lattice.
-From JW Require Import Relation.Symmetric.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Collection.Tree.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Equivalence.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Tree.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope jw_container_scope.
+Local Open Scope principia_container_scope.
 
 (* [Menge] is the word Georg Cantor used for a set; [Set] is a keyword of
  * Rocq and names no module.

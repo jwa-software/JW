@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Unit.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Unit.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
 
 Module Array. (* Array *)
 

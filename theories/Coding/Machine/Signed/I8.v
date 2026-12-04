@@ -2,26 +2,26 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Modular.
-From JW Require Import Coding.Machine.Signed.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Modular.
+From Principia Require Import Coding.Machine.Signed.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Import Nat.Fast.Bits.
 
@@ -222,7 +222,7 @@ End add. (* I8.add *)
 Definition add := fun (x : I8) (y : I8) . (pi_2 (add.with'.carry 0 x y))%prod.
 
 Notation "x + y" := (add x y) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 Module sub. (* I8.sub *)
 
@@ -276,7 +276,7 @@ End sub. (* I8.sub *)
 Definition sub := fun (x : I8) (y : I8) . (pi_2 (sub.with'.borrow 0 x y))%prod.
 
 Notation "x - y" := (sub x y) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 (* [x] taken from [Zero], wrapping. *)
 (* I8.negate *)
@@ -288,7 +288,7 @@ Definition negate := fun (x : I8) . sub Zero x.
  *)
 Notation "- x" := (negate x)
   (at level 35, right associativity, only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 (* [y]'s bits from the most significant, each step doubling the product so
  * far and adding [x] for a 1, all modulo 256.
@@ -308,7 +308,7 @@ Definition mul := fun (x : I8) (y : I8) .
   end.
 
 Notation "x * y" := (mul x y) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 Module convert. (* I8.convert *)
 
@@ -478,31 +478,31 @@ Definition divide := fun (x : I8) (y : I8) .
   end.
 
 Notation "x /. y" := (divide x y) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 (* I8.LessThan *)
 (* [I8 -> I8 -> Prop] *)
 Definition LessThan := fun (x : I8) (y : I8) . (convert.into.bin.signed x < convert.into.bin.signed y)%b.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 (* I8.LessThanOrEqualTo *)
 (* [I8 -> I8 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_i8_scope.
+  : principia_i8_scope.
 
 (* I8.compare *)
 (* [I8 -> I8 -> Comparison] *)
@@ -529,7 +529,7 @@ Abbreviation min := (Ordered.min compare).
 (* [I8 -> I8 -> I8] *)
 Abbreviation max := (Ordered.max compare).
 
-Local Open Scope jw_i8_scope.
+Local Open Scope principia_i8_scope.
 
 Module reinterpretation. (* I8.reinterpretation *)
 
@@ -2572,9 +2572,9 @@ Export (notations) I8.
  * in decimal.
  *)
 Number Notation I8.T I8.convert.from.numeral I8.convert.into.numeral
-  : jw_i8_scope.
+  : principia_i8_scope.
 
-Bind Scope jw_i8_scope with I8.T.
+Bind Scope principia_i8_scope with I8.T.
 
 (* An [I8] stands wherever a [Bin.Signed] is expected, read as its value in
  * two's complement; the conversion is printed where it happened.

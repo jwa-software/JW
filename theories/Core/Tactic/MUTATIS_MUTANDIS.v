@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Tactic.Auxiliary.
-From JW Require Tactic.LEIBNIZ.
-From JW Require Import Core.Deduction.Biconditional.
-From JW Require Import Core.Deduction.Negation.
-From JW Require Import Core.Identity.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.Local.
-From JW Require Import Tactic.Ltac.
+From Principia Require Tactic.Auxiliary.
+From Principia Require Tactic.LEIBNIZ.
+From Principia Require Import Core.Deduction.Biconditional.
+From Principia Require Import Core.Deduction.Negation.
+From Principia Require Import Core.Identity.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.Local.
+From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Array Constr Control Ident Int List Message Ref Std.
 
 (* Mutatis mutandis: a statement about a type with a conversion [into] is

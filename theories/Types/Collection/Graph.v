@@ -2,30 +2,30 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Relation.Equivalence.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.Reflexive.
-From JW Require Import Relation.Symmetric.
-From JW Require Import Relation.Transitive.
-From JW Require Import Relation.WF.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Collection.Map.
-From JW Require Import Types.Collection.Menge.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Core.All.
+From Principia Require Import Relation.Equivalence.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.Reflexive.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Relation.Transitive.
+From Principia Require Import Relation.WF.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Collection.Map.
+From Principia Require Import Types.Collection.Menge.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
-Local Open Scope jw_container_scope.
+Local Open Scope principia_container_scope.
 
 (* A graph is a set of vertices and the edges between them. *)
 Module Graph. (* Graph *)

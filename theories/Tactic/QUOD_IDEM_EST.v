@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Tactic.Auxiliary.
-From JW Require Export Tactic.Ltac.
+From Principia Require Tactic.Auxiliary.
+From Principia Require Export Tactic.Ltac.
 From Ltac2 Require Array Constr Control Int Message Std.
 
 (* quod idem est    closes a goal <a> = <b> whose two sides are the same term

@@ -7,10 +7,10 @@
  * two, [Comparison] and [Kleene3] three.
  *)
 
-From JW Require Export Core.All.
+From Principia Require Export Core.All.
 
-From JW Require Export Types.Base.Bool.
-From JW Require Export Types.Base.Comparison.
-From JW Require Export Types.Base.Empty.
-From JW Require Export Types.Base.Kleene3.
-From JW Require Export Types.Base.Unit.
+From Principia Require Export Types.Base.Bool.
+From Principia Require Export Types.Base.Comparison.
+From Principia Require Export Types.Base.Empty.
+From Principia Require Export Types.Base.Kleene3.
+From Principia Require Export Types.Base.Unit.

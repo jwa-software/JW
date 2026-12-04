@@ -2,25 +2,25 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Unsigned.U32.
-From JW Require Import Coding.Text.Ascii.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Unsigned.U32.
+From Principia Require Import Coding.Text.Ascii.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -145,7 +145,7 @@ Inductive T : Type :=
 
 Abbreviation Utf8 := T.
 
-Local Open Scope jw_list_scope.
+Local Open Scope principia_list_scope.
 
 (* The code the bits of one to four UTF-8 bytes spell, their marker bits read
  * past: 0xxxxxxx gives xxxxxxx, 110xxxxx 10yyyyyy gives xxxxxyyyyyy, and so on
@@ -395,24 +395,24 @@ End convert. (* Utf8.convert *)
 Definition LessThan := fun (x : Utf8) (y : Utf8) . (convert.into.u32 x < convert.into.u32 y)%u32.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 
 (* Utf8.LessThanOrEqualTo *)
 (* [Utf8 -> Utf8 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 
 (* Utf8.compare *)
 (* [Utf8 -> Utf8 -> Comparison] *)
@@ -554,7 +554,7 @@ End en. (* Utf8.case.en *)
 
 End case. (* Utf8.case *)
 
-Local Open Scope jw_utf8_scope.
+Local Open Scope principia_utf8_scope.
 
 Module conversion. (* Utf8.conversion *)
 
@@ -1433,11 +1433,11 @@ End en. (* Utf8.casing.en *)
 
 End casing. (* Utf8.casing *)
 
-Local Close Scope jw_utf8_scope.
+Local Close Scope principia_utf8_scope.
 
 (* [Utf8.String.convert.from.dec] below writes its digits as character literals. *)
 String Notation T convert.from.literal.bytes convert.into.literal.bytes
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 
 Module String. (* Utf8.String *)
 
@@ -1448,7 +1448,7 @@ Inductive T : Type :=
 
 Abbreviation String := T.
 
-Local Open Scope jw_list_scope.
+Local Open Scope principia_list_scope.
 
 Module list. (* Utf8.String.list *)
 
@@ -1627,7 +1627,7 @@ Definition concat := fun (s : String) (t : String) .
   Utf8.String.introduction (convert.into.list s ++ convert.into.list t).
 
 Notation "s ++ t" := (concat s t) (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
@@ -1697,24 +1697,24 @@ Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Utf8.compare (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 
 (* Utf8.String.LessThanOrEqualTo *)
 (* [String -> String -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 
 Notation "s > t" := (LessThan t s) (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 Notation "s >= t" := (LessThanOrEqualTo t s) (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 
 (* [String -> String -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -2448,9 +2448,9 @@ Export (notations) Utf8.
  * ["A"%utf8c], and a closed one prints back so.
  *)
 String Notation Utf8.T Utf8.convert.from.literal.bytes Utf8.convert.into.literal.bytes
-  : jw_utf8_scope.
+  : principia_utf8_scope.
 
-Bind Scope jw_utf8_scope with Utf8.T.
+Bind Scope principia_utf8_scope with Utf8.T.
 
 Existing Instance Utf8.Utf8_ordered.
 
@@ -2461,9 +2461,9 @@ Export (notations) Utf8.String.
  * closed one prints back so.
  *)
 String Notation Utf8.String.T Utf8.String.convert.from.literal.bytes Utf8.String.convert.into.literal.bytes
-  : jw_utf8_string_scope.
+  : principia_utf8_string_scope.
 
-Bind Scope jw_utf8_string_scope with Utf8.String.T.
+Bind Scope principia_utf8_string_scope with Utf8.String.T.
 
 Existing Instance Utf8.String.Utf8_String_ordered.
 

@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Tactic.Auxiliary.
-From JW Require Export Tactic.Ltac.
-From JW Require Import Tactic.Local.
+From Principia Require Tactic.Auxiliary.
+From Principia Require Export Tactic.Ltac.
+From Principia Require Import Tactic.Local.
 
 (* extro <H>    put <H> back into the goal, the reverse of [intro]
  *

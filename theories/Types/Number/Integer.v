@@ -2,25 +2,25 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Cancellative.
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Ring.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.WF.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Cancellative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Ring.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.WF.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -209,16 +209,16 @@ Definition add := fun (m : Integer) (n : Integer) .
                           (ramp (negate m) + ramp (negate n))%n0.
 
 Notation "m + n" := (add m n) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
-Local Open Scope jw_integer_scope.
+Local Open Scope principia_integer_scope.
 
 (* Integer.sub *)
 (* [Integer -> Integer -> Integer] *)
 Definition sub := fun (m : Integer) (n : Integer) . m + negate n.
 
 Notation "m - n" := (sub m n) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* Integer.mul *)
 (* [Integer -> Integer -> Integer] *)
@@ -240,7 +240,7 @@ Definition mul := fun (m : Integer) (n : Integer) .
   end.
 
 Notation "m * n" := (mul m n) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* The divisor is a [Nat], so it is never zero and no case is missing: the
  * magnitude is divided and the sign carried over.
@@ -259,7 +259,7 @@ Definition divide := fun (x : Integer) (d : Nat) .
  * remainder on this type needs a sign convention, and none is chosen.
  *)
 Notation "m /. n" := (divide m n) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* Integer.LessThan *)
 (* [Integer -> Integer -> Prop] *)
@@ -267,27 +267,27 @@ Definition LessThan := fun (m : Integer) (n : Integer) .
   forsome (k : Nat), m + (+ k) = n.
 
 Notation "m < n" := (LessThan m n) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* Integer.LessThanOrEqualTo *)
 (* [Integer -> Integer -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
  * arguments the other way round, so no law is stated for them.
  *)
 Notation "m > n" := (LessThan n m) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* Integer.compare *)
 (* [Integer -> Integer -> Comparison] *)
@@ -3220,7 +3220,7 @@ Export (notations) Integer.
  *)
 Notation "- x" := (Integer.negate x)
   (at level 35, right associativity, only parsing)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [3%z], [(-3)%z] or [0x1F%z], and a closed one prints in decimal.
@@ -3228,9 +3228,9 @@ Notation "- x" := (Integer.negate x)
  * digits, until something computes it.
  *)
 Number Notation Integer.T Integer.convert.from.numeral Integer.convert.into.numeral (abstract after 5000)
-  : jw_integer_scope.
+  : principia_integer_scope.
 
-Bind Scope jw_integer_scope with Integer.T.
+Bind Scope principia_integer_scope with Integer.T.
 
 Coercion Integer.Positive : Nat >-> Integer.
 Coercion Integer.convert.from.nat0 : Nat0 >-> Integer.

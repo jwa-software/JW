@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Syllogism.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.Local.
-From JW Require Import Tactic.Ltac.
+From Principia Require Import Core.Deduction.Syllogism.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.Local.
+From Principia Require Import Tactic.Ltac.
 From Ltac2 Require Control Std.
 
 (* barbara <Hmp>, <Hsm>    forall x, M x -> P x,

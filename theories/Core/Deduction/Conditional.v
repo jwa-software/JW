@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.All.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.All.
 
 (* Conditional is the conditional, [if A then B]. [->] is the kernel's
  * non-dependent [forall], which this line only gives a spelling.
  *)
 Notation "A -> B" := (forall (_ : A), B)
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* No type is declared for [->], so the module carries the connective's
  * name by itself; its laws read [Conditional.transitivity].

@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Conditional.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.All.
+From Principia Require Import Core.Deduction.Conditional.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.All.
 
 (* The syllogisms of traditional logic, each under the mediaeval name that
  * encodes its form. [S], [M] and [P] are the minor, middle and major terms,

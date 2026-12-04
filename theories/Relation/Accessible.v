@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Relation.Induction.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Relation.Induction.
 
 Local Unset Elimination Schemes.
 

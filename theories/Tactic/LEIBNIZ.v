@@ -2,9 +2,9 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Tactic.Auxiliary.
-From JW Require Export Tactic.Ltac.
-From JW Require Import Tactic.Local.
+From Principia Require Tactic.Auxiliary.
+From Principia Require Export Tactic.Ltac.
+From Principia Require Import Tactic.Local.
 From Ltac2 Require Array Bool Constr Control Ident Int List Message Std.
 
 (* Leibniz's law, x = y, P x |- P y: what is equal may be put for what it

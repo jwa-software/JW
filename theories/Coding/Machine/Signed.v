@@ -2,15 +2,15 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Number.Binary.Bin.
-From JW Require Import Types.Number.Integer.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Number.Binary.Bin.
+From Principia Require Import Types.Number.Integer.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Ordered.
 
 (* What a signed fixed-width integer in two's complement provides: its
  * operations, its constants, and facts about them. Each [Parameter] is a field
@@ -411,20 +411,20 @@ End Width. (* Signed.Width *)
 Module Laws (W : Width). (* Signed.Laws *)
 
 Local Notation "x + y" := (W.add x y) (only parsing)
-  : jw_signed_scope.
+  : principia_signed_scope.
 Local Notation "x - y" := (W.sub x y) (only parsing)
-  : jw_signed_scope.
+  : principia_signed_scope.
 Local Notation "x * y" := (W.mul x y) (only parsing)
-  : jw_signed_scope.
+  : principia_signed_scope.
 Local Notation "- x" := (W.negate x)
   (at level 35, right associativity, only parsing)
-  : jw_signed_scope.
+  : principia_signed_scope.
 Local Notation "x < y" := (W.LessThan x y) (only parsing)
-  : jw_signed_scope.
+  : principia_signed_scope.
 Local Notation "x <= y" := (W.LessThanOrEqualTo x y) (only parsing)
-  : jw_signed_scope.
-#[local] Bind Scope jw_signed_scope with W.T.
-Local Open Scope jw_signed_scope.
+  : principia_signed_scope.
+#[local] Bind Scope principia_signed_scope with W.T.
+Local Open Scope principia_signed_scope.
 
 (* A value is fixed by its [Bin.Signed] reading. *)
 (* Signed.Laws.injectivity *)

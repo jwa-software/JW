@@ -2,31 +2,31 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Cancellative.
-From JW Require Import Algebra.Commutative.
-From JW Require Import Algebra.Group.
-From JW Require Import Algebra.Idempotent.
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Algebra.Semi.Ring.
-From JW Require Import Algebra.Tropical.
-From JW Require Import Core.All.
-From JW Require Import Tactic.EX_FALSO_QUODLIBET.
-From JW Require Import Tactic.SIMPL.
-From JW Require Import Relation.Accessible.
-From JW Require Import Relation.Induced.
-From JW Require Import Relation.Induction.
-From JW Require Import Relation.Lattice.
-From JW Require Import Relation.Order.
-From JW Require Import Relation.WF.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Former.Product.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Ordered.
+From Principia Require Import Algebra.Cancellative.
+From Principia Require Import Algebra.Commutative.
+From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Idempotent.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Algebra.Semi.Ring.
+From Principia Require Import Algebra.Tropical.
+From Principia Require Import Core.All.
+From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
+From Principia Require Import Tactic.SIMPL.
+From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Induced.
+From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.Lattice.
+From Principia Require Import Relation.Order.
+From Principia Require Import Relation.WF.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Former.Product.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Ordered.
 
 Local Unset Elimination Schemes.
 
@@ -74,11 +74,11 @@ Definition mul := fun (m : Nat0) (n : Nat0) .
   end.
 
 Notation "m + n" := (add m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 Notation "m * n" := (mul m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
-Local Open Scope jw_nat0_scope.
+Local Open Scope principia_nat0_scope.
 
 (* Nat0.increment *)
 (* [Nat0 -> Nat0] *)
@@ -89,7 +89,7 @@ Definition increment := fun (n : Nat0) .
   end.
 
 Notation "++ n" := (increment n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 (* [n + 1] as a [Nat], which it always is. *)
 (* Nat0.successor *)
@@ -113,7 +113,7 @@ Definition power := fun (m : Nat0) (n : Nat0) .
   end.
 
 Notation "m ^ n" := (power m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 (* Nat0.LessThan *)
 (* [Nat0 -> Nat0 -> Prop] *)
@@ -121,27 +121,27 @@ Definition LessThan := fun (m : Nat0) (n : Nat0) .
   forsome (k : Nat), m + (+ k) = n.
 
 Notation "m < n" := (LessThan m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 (* Nat0.LessThanOrEqualTo *)
 (* [Nat0 -> Nat0 -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
  * arguments the other way round, so no law is stated for them.
  *)
 Notation "m > n" := (LessThan n m) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 (* Nat0.compare *)
 (* [Nat0 -> Nat0 -> Comparison] *)
@@ -254,7 +254,7 @@ End convert. (* Nat0.convert *)
  * the remainder reaches the divisor. The divisor is a [Nat], so it is never
  * zero. The result is the pair of quotient and remainder.
  *)
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module div. (* Nat0.div *)
 
@@ -302,11 +302,11 @@ Definition modulo := fun (n : Nat0) (divisor : Nat) . pi_2 (div n divisor).
  * never next to the one that ends a command or separates a binder.
  *)
 Notation "m /. n" := (divide m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 Notation "m %. n" := (modulo m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 Module append. (* Nat0.append *)
 
@@ -516,7 +516,7 @@ End and. (* Nat0.and *)
 Definition and := fun (m : Nat0) (n : Nat0) . and.with'.fuel (successor m) m n.
 
 Notation "m && n" := (and m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 Module or. (* Nat0.or *)
 
@@ -545,7 +545,7 @@ End or. (* Nat0.or *)
 Definition or := fun (m : Nat0) (n : Nat0) . or.with'.fuel (successor m) m n.
 
 Notation "m || n" := (or m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 Module xor. (* Nat0.xor *)
 
@@ -574,7 +574,7 @@ End xor. (* Nat0.xor *)
 Definition xor := fun (m : Nat0) (n : Nat0) . xor.with'.fuel (successor m) m n.
 
 Notation "m ^^ n" := (xor m n) (only parsing)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
 (* The pair of Fibonacci numbers [p] and [p + 1], each step from the one
  * before, so that [p] steps compute both where the recurrence written out
@@ -2390,7 +2390,7 @@ End subtraction. (* Nat0.subtraction *)
 
 Module division. (* Nat0.division *)
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module nat. (* Nat0.division.nat *)
 
@@ -2589,7 +2589,7 @@ End quotient. (* Nat0.division.nat.quotient *)
 
 End nat. (* Nat0.division.nat *)
 
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 Module dividend. (* Nat0.division.dividend *)
 
@@ -3802,7 +3802,7 @@ End divisibility. (* Nat0.divisibility *)
 
 Module gcd. (* Nat0.gcd *)
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 (* Nat0.gcd.zero *)
 Theorem zero : forall (a : Nat0), gcd a 0 = a.
@@ -4415,7 +4415,7 @@ Qed.
 
 End nat. (* Nat0.gcd.nat *)
 
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 End gcd. (* Nat0.gcd *)
 
@@ -6970,11 +6970,11 @@ Definition mul := fun (m : Fast) (n : Fast) .
   end.
 
 Notation "m + n" := (add m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 Notation "m * n" := (mul m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
-Local Open Scope jw_nat0_fast_scope.
+Local Open Scope principia_nat0_fast_scope.
 
 (* Nat0.Fast.increment *)
 (* [Fast -> Fast] *)
@@ -6985,7 +6985,7 @@ Definition increment := fun (n : Fast) .
   end.
 
 Notation "++ n" := (increment n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 (* [n + 1] as a [Nat.Fast], which it always is. *)
 (* Nat0.Fast.successor *)
@@ -7009,7 +7009,7 @@ Definition power := fun (m : Fast) (n : Fast) .
   end.
 
 Notation "m ^ n" := (power m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 (* Nat0.Fast.LessThan *)
 (* [Fast -> Fast -> Prop] *)
@@ -7017,24 +7017,24 @@ Definition LessThan := fun (m : Fast) (n : Fast) .
   forsome (k : Nat.Fast), m + (+ k) = n.
 
 Notation "m < n" := (LessThan m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 (* Nat0.Fast.LessThanOrEqualTo *)
 (* [Fast -> Fast -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 Notation "m > n" := (LessThan n m) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 (* Nat0.Fast.compare *)
 (* [Fast -> Fast -> Comparison] *)
@@ -7165,7 +7165,7 @@ Definition halve := fun (n : Fast) .
   | + (p :: 1)%nat_fast => + p
   end.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module div. (* Nat0.Fast.div *)
 
@@ -7222,9 +7222,9 @@ Definition divide := fun (n : Fast) (d : Nat.Fast) . pi_1 (div n d).
 Definition modulo := fun (n : Fast) (d : Nat.Fast) . pi_2 (div n d).
 
 Notation "m /. n" := (divide m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 Notation "m %. n" := (modulo m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 Module root. (* Nat0.Fast.root *)
 
@@ -7279,7 +7279,7 @@ Definition square := fun (n : Fast) .
 
 End root. (* Nat0.Fast.root *)
 
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 (* [d] divides [n] when some multiple of [d] is [n]. *)
 (* Nat0.Fast.Divides *)
@@ -7369,7 +7369,7 @@ Definition and := fun (m : Fast) (n : Fast) .
   end.
 
 Notation "m && n" := (and m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 Module or. (* Nat0.Fast.or *)
 
@@ -7408,7 +7408,7 @@ Definition or := fun (m : Fast) (n : Fast) .
   end.
 
 Notation "m || n" := (or m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 Module xor. (* Nat0.Fast.xor *)
 
@@ -7447,7 +7447,7 @@ Definition xor := fun (m : Fast) (n : Fast) .
   end.
 
 Notation "m ^^ n" := (xor m n) (only parsing)
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 Module shift. (* Nat0.Fast.shift *)
 
@@ -8468,7 +8468,7 @@ Qed.
 
 End right. (* Nat0.Fast.conversion.right *)
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module division. (* Nat0.Fast.conversion.division *)
 
@@ -8721,7 +8721,7 @@ Qed.
 
 End division. (* Nat0.Fast.conversion.division *)
 
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 (* Nat0.Fast.conversion.division *)
 Theorem division
@@ -10311,7 +10311,7 @@ Instance Nat0_Fast_ordered
    ; Ordered.specification := comparison.specification
    ; Ordered.antisymmetry  := comparison.antisymmetry |}.
 
-Local Open Scope jw_product_scope.
+Local Open Scope principia_product_scope.
 
 Module radication. (* Nat0.Fast.radication *)
 
@@ -10786,7 +10786,7 @@ End square. (* Nat0.Fast.radication.square *)
 
 End radication. (* Nat0.Fast.radication *)
 
-Local Close Scope jw_product_scope.
+Local Close Scope principia_product_scope.
 
 Module maximum. (* Nat0.Fast.maximum *)
 
@@ -11346,9 +11346,9 @@ Export (notations) Nat0.
  * 5000 constructors, until something computes it.
  *)
 Number Notation Nat0.T Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
-  : jw_nat0_scope.
+  : principia_nat0_scope.
 
-Bind Scope jw_nat0_scope with Nat0.T.
+Bind Scope principia_nat0_scope with Nat0.T.
 
 (* A [Nat] stands wherever a [Nat0] is expected, read as its
  * [Positive], and the conversion is printed where it happened.
@@ -11482,11 +11482,11 @@ Export (notations) Nat0.Fast.
  * decimal scope is open.
  *)
 Number Notation Nat0.Fast.T Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 Number Notation Nat0.Fast.T Nat0.Fast.convert.from.numeral.dec Nat0.Fast.convert.into.numeral.dec
-  : jw_nat0_fast_decimal_scope.
+  : principia_nat0_fast_decimal_scope.
 Number Notation Nat0.Fast.T Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
-  : jw_nat0_fast_scope.
+  : principia_nat0_fast_scope.
 
 (* A [Nat.Fast] stands wherever a [Nat0.Fast] is expected, read as its
  * [Positive], and the conversion is printed where it happened.

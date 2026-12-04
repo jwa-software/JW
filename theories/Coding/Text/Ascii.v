@@ -2,24 +2,24 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Algebra.Monoid.
-From JW Require Import Algebra.Semi.Group.
-From JW Require Import Coding.Machine.Bit.
-From JW Require Import Coding.Machine.Byte.
-From JW Require Import Coding.Machine.Unsigned.U8.
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Base.Comparison.
-From JW Require Import Types.Collection.List.
-From JW Require Import Types.Former.Assert.
-From JW Require Import Types.Former.Option.
-From JW Require Import Types.Literal.Literal.
-From JW Require Import Types.Number.Nat0.
-From JW Require Import Types.Typeclass.Comparable.
-From JW Require Import Types.Typeclass.Container.
-From JW Require Import Types.Typeclass.Iterable.
-From JW Require Import Types.Typeclass.Ordered.
-From JW Require Import Types.Typeclass.Sized.
+From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Semi.Group.
+From Principia Require Import Coding.Machine.Bit.
+From Principia Require Import Coding.Machine.Byte.
+From Principia Require Import Coding.Machine.Unsigned.U8.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Base.Comparison.
+From Principia Require Import Types.Collection.List.
+From Principia Require Import Types.Former.Assert.
+From Principia Require Import Types.Former.Option.
+From Principia Require Import Types.Literal.Literal.
+From Principia Require Import Types.Number.Nat0.
+From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Sized.
 
 Local Unset Elimination Schemes.
 
@@ -34,7 +34,7 @@ Inductive T : Type :=
 
 Abbreviation Ascii := T.
 
-Local Open Scope jw_list_scope.
+Local Open Scope principia_list_scope.
 
 Module convert. (* Ascii.convert *)
 
@@ -126,24 +126,24 @@ End convert. (* Ascii.convert *)
 Definition LessThan := fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
 
 Notation "x < y" := (LessThan x y) (only parsing)
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 
 (* Ascii.LessThanOrEqualTo *)
 (* [Ascii -> Ascii -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 
 Notation "x > y" := (LessThan y x) (only parsing)
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 
 (* Ascii.compare *)
 (* [Ascii -> Ascii -> Comparison] *)
@@ -253,7 +253,7 @@ End en. (* Ascii.case.en *)
 
 End case. (* Ascii.case *)
 
-Local Open Scope jw_ascii_scope.
+Local Open Scope principia_ascii_scope.
 
 Module conversion. (* Ascii.conversion *)
 
@@ -705,7 +705,7 @@ End en. (* Ascii.casing.en *)
 
 End casing. (* Ascii.casing *)
 
-Local Close Scope jw_ascii_scope.
+Local Close Scope principia_ascii_scope.
 
 Module String. (* Ascii.String *)
 
@@ -716,7 +716,7 @@ Inductive T : Type :=
 
 Abbreviation String := T.
 
-Local Open Scope jw_list_scope.
+Local Open Scope principia_list_scope.
 
 Module list. (* Ascii.String.list *)
 
@@ -833,7 +833,7 @@ Definition concat := fun (s : String) (t : String) .
   Ascii.String.introduction (convert.into.list s ++ convert.into.list t).
 
 Notation "s ++ t" := (concat s t) (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 
 (* Ascii.String.length *)
 (* [String -> Nat0.Fast] *)
@@ -902,24 +902,24 @@ Definition LessThan := fun (s : String) (t : String) .
   List.LessThan Ascii.compare (convert.into.list s) (convert.into.list t).
 
 Notation "s < t" := (LessThan s t) (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 
 (* Ascii.String.LessThanOrEqualTo *)
 (* [String -> String -> Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 Notation "s <= t" := (LessThanOrEqualTo s t) (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 
 Notation "s > t" := (LessThan t s) (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 Notation "s >= t" := (LessThanOrEqualTo t s) (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 
 Notation "'(<)'" := LessThan (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 
 (* [String -> String -> Bool] *)
 Abbreviation equal_to := (Ordered.equal_to compare).
@@ -1463,9 +1463,9 @@ Export (notations) Ascii.
  * ["A"%ac], and a closed one prints back so.
  *)
 String Notation Ascii.T Ascii.convert.from.literal.bytes Ascii.convert.into.literal.bytes
-  : jw_ascii_scope.
+  : principia_ascii_scope.
 
-Bind Scope jw_ascii_scope with Ascii.T.
+Bind Scope principia_ascii_scope with Ascii.T.
 
 Existing Instance Ascii.Ascii_ordered.
 
@@ -1476,9 +1476,9 @@ Export (notations) Ascii.String.
  * closed one prints back so.
  *)
 String Notation Ascii.String.T Ascii.String.convert.from.literal.bytes Ascii.String.convert.into.literal.bytes
-  : jw_ascii_string_scope.
+  : principia_ascii_string_scope.
 
-Bind Scope jw_ascii_string_scope with Ascii.String.T.
+Bind Scope principia_ascii_string_scope with Ascii.String.T.
 
 Existing Instance Ascii.String.Ascii_String_ordered.
 

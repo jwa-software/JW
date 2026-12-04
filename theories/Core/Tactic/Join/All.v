@@ -17,6 +17,6 @@
  * known only from an expected type, so it is written inside [ipso (...)] or
  * [let proof <p> : A \/ B := ...].
  *)
-From JW Require Export Core.Tactic.Join.ABJOIN.
-From JW Require Export Core.Tactic.Join.CONJOIN.
-From JW Require Export Core.Tactic.Join.SEJOIN.
+From Principia Require Export Core.Tactic.Join.ABJOIN.
+From Principia Require Export Core.Tactic.Join.CONJOIN.
+From Principia Require Export Core.Tactic.Join.SEJOIN.

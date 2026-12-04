@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.Deduction.Abjunction.
-From JW Require Import Core.Deduction.Biconditional.
-From JW Require Import Core.Deduction.Conditional.
-From JW Require Import Core.Deduction.Conjunction.
-From JW Require Import Core.Deduction.Disjunction.
-From JW Require Import Core.Deduction.Negation.
-From JW Require Import Core.Notations.
-From JW Require Import Tactic.All.
+From Principia Require Import Core.Deduction.Abjunction.
+From Principia Require Import Core.Deduction.Biconditional.
+From Principia Require Import Core.Deduction.Conditional.
+From Principia Require Import Core.Deduction.Conjunction.
+From Principia Require Import Core.Deduction.Disjunction.
+From Principia Require Import Core.Deduction.Negation.
+From Principia Require Import Core.Notations.
+From Principia Require Import Tactic.All.
 
 Local Unset Elimination Schemes.
 
@@ -31,7 +31,7 @@ Arguments Sejunction.introduction_right {A} {B} na b.
 Abbreviation Sejunction := T.
 
 Notation "A _\/_ B" := (Sejunction A B)
-  : jw_type_scope.
+  : principia_type_scope.
 
 (* [sejoin a, nb] : [A _\/_ B] from [a : A] and [nb : ~ B], and [sejoin na, b]
  * from [na : ~ A] and [b : B]: the types of the two decide the side.

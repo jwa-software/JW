@@ -8,6 +8,6 @@
 ; requires Corelib.Init.Ltac.
 
 (rocq.theory
- (name JW.Tactic)
- (package rocq-jw)
+ (name Principia.Tactic)
+ (package rocq-principia)
  (theories Ltac2))

@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From JW Require Import Core.All.
-From JW Require Import Types.Base.Bool.
-From JW Require Import Types.Typeclass.Comparable.
+From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
+From Principia Require Import Types.Typeclass.Comparable.
 
 Local Unset Elimination Schemes.
 
-Local Open Scope jw_assignment_scope.
+Local Open Scope principia_assignment_scope.
 
 Module Assignment. (* Assignment *)
 
@@ -21,13 +21,13 @@ Arguments Assignment.introduction {K} {V} k v.
 
 Abbreviation Assignment := T.
 
-Bind Scope jw_assignment_scope with T.
+Bind Scope principia_assignment_scope with T.
 
 (* No level on [k] or [v]: with one, this notation and [[ a ]] of [List.Plus]
  * would read the start [[ x] differently, and one of them would stop parsing.
  *)
 Notation "[ k := v ]" := (Assignment.introduction k v)
-  : jw_assignment_scope.
+  : principia_assignment_scope.
 
 (* Assignment.key *)
 (* [forall {K : Type} {V : Type}, Assignment K V -> K] *)

@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 ; A subdirectory becomes a segment of the module path: Number/Integer.v
-; is the module JW.Types.Number.Integer.
+; is the module Principia.Types.Number.Integer.
 
 ; The full dependency closure is listed, not only the direct dependencies,
 ; so the position of this layer in the stack can be read off this file.
@@ -10,6 +10,11 @@
 (include_subdirs qualified)
 
 (rocq.theory
- (name JW.Types)
- (package rocq-jw)
- (theories Ltac2 JW.Tactic JW.Core JW.Algebra JW.Relation))
+ (name Principia.Types)
+ (package rocq-principia)
+ (theories
+  Ltac2
+  Principia.Tactic
+  Principia.Core
+  Principia.Algebra
+  Principia.Relation))
