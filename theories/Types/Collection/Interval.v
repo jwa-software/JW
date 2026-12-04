@@ -50,27 +50,27 @@ Definition induction
       | Bound.Unbounded => unbounded
       end.
 
-(* The inferior end [b] admits [x], in the order of [cmp]: [x] is at least [a] for
+(* The inferior end [b] admits [x], in the order of [compare]: [x] is at least [a] for
  * [Closed a], greater than [a] for [Open a], and anything for [Unbounded].
  *)
 (* Interval.Bound.Inferior *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Bound A -> A -> Prop] *)
-Definition Inferior := fun {A : Type} (cmp : A -> A -> Comparison) (b : Bound A) (x : A) .
+Definition Inferior := fun {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A) .
   match b with
-  | Bound.Closed a  => ~ (cmp a x = Comparison.Greater)
-  | Bound.Open a    => cmp a x = Comparison.Less
+  | Bound.Closed a  => ~ (compare a x = Comparison.Greater)
+  | Bound.Open a    => compare a x = Comparison.Less
   | Bound.Unbounded => Verum
   end.
 
-(* The superior end [b] admits [x], in the order of [cmp]: [x] is at most [c] for
+(* The superior end [b] admits [x], in the order of [compare]: [x] is at most [c] for
  * [Closed c], less than [c] for [Open c], and anything for [Unbounded].
  *)
 (* Interval.Bound.Superior *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Bound A -> A -> Prop] *)
-Definition Superior := fun {A : Type} (cmp : A -> A -> Comparison) (b : Bound A) (x : A) .
+Definition Superior := fun {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A) .
   match b with
-  | Bound.Closed c  => ~ (cmp x c = Comparison.Greater)
-  | Bound.Open c    => cmp x c = Comparison.Less
+  | Bound.Closed c  => ~ (compare x c = Comparison.Greater)
+  | Bound.Open c    => compare x c = Comparison.Less
   | Bound.Unbounded => Verum
   end.
 
@@ -79,20 +79,20 @@ Module test. (* Interval.Bound.test *)
 (* Whether the inferior end [b] admits [x]. *)
 (* Interval.Bound.test.inferior *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Bound A -> A -> Bool] *)
-Definition inferior := fun {A : Type} (cmp : A -> A -> Comparison) (b : Bound A) (x : A) .
+Definition inferior := fun {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A) .
   match b with
-  | Bound.Closed a  => Ordered.less_than_or_equal_to cmp a x
-  | Bound.Open a    => Ordered.less_than cmp a x
+  | Bound.Closed a  => Ordered.less_than_or_equal_to compare a x
+  | Bound.Open a    => Ordered.less_than compare a x
   | Bound.Unbounded => true
   end.
 
 (* Whether the superior end [b] admits [x]. *)
 (* Interval.Bound.test.superior *)
 (* [forall {A : Type}, (A -> A -> Comparison) -> Bound A -> A -> Bool] *)
-Definition superior := fun {A : Type} (cmp : A -> A -> Comparison) (b : Bound A) (x : A) .
+Definition superior := fun {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A) .
   match b with
-  | Bound.Closed c  => Ordered.less_than_or_equal_to cmp x c
-  | Bound.Open c    => Ordered.less_than cmp x c
+  | Bound.Closed c  => Ordered.less_than_or_equal_to compare x c
+  | Bound.Open c    => Ordered.less_than compare x c
   | Bound.Unbounded => true
   end.
 
@@ -102,13 +102,13 @@ Module inferiority. (* Interval.Bound.inferiority *)
 
 (* Interval.Bound.inferiority.reflection *)
 Theorem reflection
-  : forall {A : Type} (cmp : A -> A -> Comparison) (b : Bound A) (x : A),
-      Assert (test.inferior cmp b x) <-> Inferior cmp b x.
+  : forall {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A),
+      Assert (test.inferior compare b x) <-> Inferior compare b x.
 Proof.
-  intros A cmp b x.
+  intros A compare b x.
   match &b with | Closed a | Open a | Unbounded end.
   - simpl test.inferior, Inferior, Ordered.less_than_or_equal_to in |- *.
-    match (&cmp &a &x) with | | | end; simpl in |- *; divide et impera; intro h.
+    match (&compare &a &x) with | | | end; simpl in |- *; divide et impera; intro h.
     + simpl (~ _) in |- *.
       intro e.
       ex &e quodlibet.
@@ -120,7 +120,7 @@ Proof.
     + ex &h quodlibet.
     + ipso (&h (refl Comparison.Greater)).
   - simpl test.inferior, Inferior, Ordered.less_than in |- *.
-    match (&cmp &a &x) with | | | end; simpl in |- *; divide et impera; intro h.
+    match (&compare &a &x) with | | | end; simpl in |- *; divide et impera; intro h.
     + quod idem est.
     + ipso I.
     + ex &h quodlibet.
@@ -137,15 +137,15 @@ Module closed. (* Interval.Bound.inferiority.closed *)
 (* Interval.Bound.inferiority.closed.specification *)
 Theorem specification
   : forall {A : Type}
-      {cmp : A -> A -> Comparison}
+      {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Ordered cmp lt}
+      {C : Ordered compare lt}
       (a : A) (x : A),
-    Inferior cmp (Bound.Closed a) x <-> Closure.Reflexive lt a x.
+    Inferior compare (Bound.Closed a) x <-> Closure.Reflexive lt a x.
 Proof.
-  intros A cmp lt C a x.
+  intros A compare lt C a x.
   simpl Inferior, Closure.Reflexive in |- *.
-  match (&cmp &a &x) with | | | end |- c.
+  match (&compare &a &x) with | | | end |- c.
   - divide et impera.
     + intro n.
       ipso (disjoin _, (modus aequans (Ordered.comparison.strict.specification &a &x), &c)).
@@ -179,13 +179,13 @@ Module open. (* Interval.Bound.inferiority.open *)
 (* Interval.Bound.inferiority.open.specification *)
 Theorem specification
   : forall {A : Type}
-      {cmp : A -> A -> Comparison}
+      {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Ordered cmp lt}
+      {C : Ordered compare lt}
       (a : A) (x : A),
-    Inferior cmp (Bound.Open a) x <-> lt a x.
+    Inferior compare (Bound.Open a) x <-> lt a x.
 Proof.
-  intros A cmp lt C a x.
+  intros A compare lt C a x.
   simpl Inferior in |- *.
   ipso (Ordered.comparison.strict.specification &a &x).
 Qed.
@@ -196,9 +196,9 @@ Module unbounded. (* Interval.Bound.inferiority.unbounded *)
 
 (* Interval.Bound.inferiority.unbounded.universality *)
 Theorem universality
-  : forall {A : Type} (cmp : A -> A -> Comparison) (x : A), Inferior cmp Bound.Unbounded x.
+  : forall {A : Type} (compare : A -> A -> Comparison) (x : A), Inferior compare Bound.Unbounded x.
 Proof.
-  intros A cmp x.
+  intros A compare x.
   simpl Inferior in |- *.
   ipso I.
 Qed.
@@ -207,22 +207,22 @@ End unbounded. (* Interval.Bound.inferiority.unbounded *)
 
 End inferiority. (* Interval.Bound.inferiority *)
 
-(* [Superior cmp (Closed c) x] is [Inferior cmp (Closed x) c], and so for [Open]. *)
+(* [Superior compare (Closed c) x] is [Inferior compare (Closed x) c], and so for [Open]. *)
 Module superiority. (* Interval.Bound.superiority *)
 
 (* Interval.Bound.superiority.reflection *)
 Theorem reflection
-  : forall {A : Type} (cmp : A -> A -> Comparison) (b : Bound A) (x : A),
-      Assert (test.superior cmp b x) <-> Superior cmp b x.
+  : forall {A : Type} (compare : A -> A -> Comparison) (b : Bound A) (x : A),
+      Assert (test.superior compare b x) <-> Superior compare b x.
 Proof.
-  intros A cmp b x.
+  intros A compare b x.
   match &b with | Closed c | Open c | Unbounded end.
   - simpl test.superior, Superior in |- *.
-    let proof r := inferiority.reflection &cmp (Bound.Closed &x) &c.
+    let proof r := inferiority.reflection &compare (Bound.Closed &x) &c.
     simpl test.inferior, Inferior in &r.
     ipso &r.
   - simpl test.superior, Superior in |- *.
-    let proof r := inferiority.reflection &cmp (Bound.Open &x) &c.
+    let proof r := inferiority.reflection &compare (Bound.Open &x) &c.
     simpl test.inferior, Inferior in &r.
     ipso &r.
   - simpl test.superior, Superior in |- *.
@@ -235,15 +235,15 @@ Module closed. (* Interval.Bound.superiority.closed *)
 (* Interval.Bound.superiority.closed.specification *)
 Theorem specification
   : forall {A : Type}
-      {cmp : A -> A -> Comparison}
+      {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Ordered cmp lt}
+      {C : Ordered compare lt}
       (c : A) (x : A),
-    Superior cmp (Bound.Closed c) x <-> Closure.Reflexive lt x c.
+    Superior compare (Bound.Closed c) x <-> Closure.Reflexive lt x c.
 Proof.
-  intros A cmp lt C c x.
+  intros A compare lt C c x.
   simpl Superior in |- *.
-  lemma facto : Inferior &cmp (Bound.Closed &x) &c <-> Closure.Reflexive &lt &x &c.
+  lemma facto : Inferior &compare (Bound.Closed &x) &c <-> Closure.Reflexive &lt &x &c.
   {
     ipso (inferiority.closed.specification &x &c).
   }
@@ -258,13 +258,13 @@ Module open. (* Interval.Bound.superiority.open *)
 (* Interval.Bound.superiority.open.specification *)
 Theorem specification
   : forall {A : Type}
-      {cmp : A -> A -> Comparison}
+      {compare : A -> A -> Comparison}
       {lt : A -> A -> Prop}
-      {C : Ordered cmp lt}
+      {C : Ordered compare lt}
       (c : A) (x : A),
-    Superior cmp (Bound.Open c) x <-> lt x c.
+    Superior compare (Bound.Open c) x <-> lt x c.
 Proof.
-  intros A cmp lt C c x.
+  intros A compare lt C c x.
   simpl Superior in |- *.
   ipso (Ordered.comparison.strict.specification &x &c).
 Qed.
@@ -275,9 +275,9 @@ Module unbounded. (* Interval.Bound.superiority.unbounded *)
 
 (* Interval.Bound.superiority.unbounded.universality *)
 Theorem universality
-  : forall {A : Type} (cmp : A -> A -> Comparison) (x : A), Superior cmp Bound.Unbounded x.
+  : forall {A : Type} (compare : A -> A -> Comparison) (x : A), Superior compare Bound.Unbounded x.
 Proof.
-  intros A cmp x.
+  intros A compare x.
   simpl Superior in |- *.
   ipso I.
 Qed.
@@ -290,58 +290,58 @@ End Bound. (* Interval.Bound *)
 
 Abbreviation Bound := Bound.T.
 
-(* The values between an [inferior] and a [superior] end, in the order [cmp] decides. No
- * end holds [cmp]: the type fixes the order that membership reads.
+(* The values between an [inferior] and a [superior] end, in the order [compare] decides. No
+ * end holds [compare]: the type fixes the order that membership reads.
  *)
-Inductive T {A : Type} (cmp : A -> A -> Comparison) : Type :=
-  | introduction : Bound A -> Bound A -> T cmp.
+Inductive T {A : Type} (compare : A -> A -> Comparison) : Type :=
+  | introduction : Bound A -> Bound A -> T compare.
 
-Arguments introduction {A} cmp inferior superior.
+Arguments introduction {A} compare inferior superior.
 
 Abbreviation Interval := T.
 
 (* The eliminator that [match ... per] takes, written out. *)
 (* Interval.induction *)
 Definition induction
-  : forall (A : Type) (cmp : A -> A -> Comparison) (P : Interval cmp -> Prop),
+  : forall (A : Type) (compare : A -> A -> Comparison) (P : Interval compare -> Prop),
       (forall (inferior : Bound A) (superior : Bound A),
-        P (Interval.introduction cmp inferior superior)) ->
-      forall (i : Interval cmp), P i
-  := fun (A : Type) (cmp : A -> A -> Comparison) (P : Interval cmp -> Prop)
+        P (Interval.introduction compare inferior superior)) ->
+      forall (i : Interval compare), P i
+  := fun (A : Type) (compare : A -> A -> Comparison) (P : Interval compare -> Prop)
       (step : forall (inferior : Bound A) (superior : Bound A),
-        P (Interval.introduction cmp inferior superior))
-      (i : Interval cmp) .
+        P (Interval.introduction compare inferior superior))
+      (i : Interval compare) .
       match i with
       | Interval.introduction _ inferior superior => step inferior superior
       end.
 
 (* Interval.inferior *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, Interval cmp -> Bound A] *)
-Definition inferior := fun {A : Type} {cmp : A -> A -> Comparison} (i : Interval cmp) .
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Interval compare -> Bound A] *)
+Definition inferior := fun {A : Type} {compare : A -> A -> Comparison} (i : Interval compare) .
   match i with
   | Interval.introduction _ b _ => b
   end.
 
 (* Interval.superior *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, Interval cmp -> Bound A] *)
-Definition superior := fun {A : Type} {cmp : A -> A -> Comparison} (i : Interval cmp) .
+(* [forall {A : Type} {compare : A -> A -> Comparison}, Interval compare -> Bound A] *)
+Definition superior := fun {A : Type} {compare : A -> A -> Comparison} (i : Interval compare) .
   match i with
   | Interval.introduction _ _ b => b
   end.
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 (* Interval.Contains *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Interval cmp -> Prop] *)
-Definition Contains := fun {A : Type} {cmp : A -> A -> Comparison} (x : A) (i : Interval cmp) .
-  Bound.Inferior cmp (inferior i) x /\ Bound.Superior cmp (superior i) x.
+(* [forall {A : Type} {compare : A -> A -> Comparison}, A -> Interval compare -> Prop] *)
+Definition Contains := fun {A : Type} {compare : A -> A -> Comparison} (x : A) (i : Interval compare) .
+  Bound.Inferior compare (inferior i) x /\ Bound.Superior compare (superior i) x.
 
 Module test. (* Interval.test *)
 
 (* Whether [x] lies in [i]. *)
 (* Interval.test.member *)
-(* [forall {A : Type} {cmp : A -> A -> Comparison}, A -> Interval cmp -> Bool] *)
-Definition member := fun {A : Type} {cmp : A -> A -> Comparison} (x : A) (i : Interval cmp) .
-  Bound.test.inferior cmp (inferior i) x && Bound.test.superior cmp (superior i) x.
+(* [forall {A : Type} {compare : A -> A -> Comparison}, A -> Interval compare -> Bool] *)
+Definition member := fun {A : Type} {compare : A -> A -> Comparison} (x : A) (i : Interval compare) .
+  Bound.test.inferior compare (inferior i) x && Bound.test.superior compare (superior i) x.
 
 End test. (* Interval.test *)
 
@@ -349,18 +349,18 @@ Module membership. (* Interval.membership *)
 
 (* Interval.membership.reflection *)
 Theorem reflection
-  : forall {A : Type} {cmp : A -> A -> Comparison} (x : A) (i : Interval cmp),
+  : forall {A : Type} {compare : A -> A -> Comparison} (x : A) (i : Interval compare),
       Assert (test.member x i) <-> Contains x i.
 Proof.
-  intros A cmp x i.
+  intros A compare x i.
   simpl test.member, Contains in |- *.
   ipso
     (Biconditional.transitivity
       (Assert.conjunction
-        (Bound.test.inferior &cmp (inferior &i) &x) (Bound.test.superior &cmp (superior &i) &x))
+        (Bound.test.inferior &compare (inferior &i) &x) (Bound.test.superior &compare (superior &i) &x))
       (Conjunction.congruence
-        (Bound.inferiority.reflection &cmp (inferior &i) &x)
-        (Bound.superiority.reflection &cmp (superior &i) &x))).
+        (Bound.inferiority.reflection &compare (inferior &i) &x)
+        (Bound.superiority.reflection &compare (superior &i) &x))).
 Qed.
 
 End membership. (* Interval.membership *)
@@ -370,6 +370,6 @@ End Interval. (* Interval *)
 Abbreviation Interval := Interval.T.
 
 Instance Interval_container
-  : forall {A : Type} {cmp : A -> A -> Comparison}, Container (Interval cmp) A :=
-  fun (A : Type) (cmp : A -> A -> Comparison) .
-    ({| Container.Contains := @Interval.Contains A cmp |}).
+  : forall {A : Type} {compare : A -> A -> Comparison}, Container (Interval compare) A :=
+  fun (A : Type) (compare : A -> A -> Comparison) .
+    ({| Container.Contains := @Interval.Contains A compare |}).

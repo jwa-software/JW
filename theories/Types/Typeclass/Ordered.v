@@ -799,44 +799,44 @@ Local Lemma minimum
       (a : A) (b : A) (c : A),
     min compare a (max compare b c) = max compare (min compare a b) (min compare a c).
 Proof.
-  intros A cmp lt C a b c.
+  intros A compare lt C a b c.
   lemma forth
-    : Closure.Reflexive &lt (min &cmp &a (max &cmp &b &c))
-        (max &cmp (min &cmp &a &b) (min &cmp &a &c)).
+    : Closure.Reflexive &lt (min &compare &a (max &compare &b &c))
+        (max &compare (min &compare &a &b) (min &compare &a &c)).
   {
     match (Closure.Reflexive.totality &b &c) with | bc | cb end.
-    - let proof top : Closure.Reflexive &lt (max &cmp &b &c) &c :=
+    - let proof top : Closure.Reflexive &lt (max &compare &b &c) &c :=
         maximum.universality &c &b &c &bc (Closure.Reflexive.reflexivity &c).
-      let proof below : Closure.Reflexive &lt (min &cmp &a (max &cmp &b &c)) (min &cmp &a &c) :=
-        minimum.universality (min &cmp &a (max &cmp &b &c)) &a &c
-          (minimum.left.projection &a (max &cmp &b &c))
+      let proof below : Closure.Reflexive &lt (min &compare &a (max &compare &b &c)) (min &compare &a &c) :=
+        minimum.universality (min &compare &a (max &compare &b &c)) &a &c
+          (minimum.left.projection &a (max &compare &b &c))
           (Closure.Reflexive.transitivity _ _ _
-            (minimum.right.projection &a (max &cmp &b &c)) &top).
+            (minimum.right.projection &a (max &compare &b &c)) &top).
       ipso
         (Closure.Reflexive.transitivity _ _ _ &below
-          (maximum.right.injection (min &cmp &a &b) (min &cmp &a &c))).
-    - let proof top : Closure.Reflexive &lt (max &cmp &b &c) &b :=
+          (maximum.right.injection (min &compare &a &b) (min &compare &a &c))).
+    - let proof top : Closure.Reflexive &lt (max &compare &b &c) &b :=
         maximum.universality &b &b &c (Closure.Reflexive.reflexivity &b) &cb.
-      let proof below : Closure.Reflexive &lt (min &cmp &a (max &cmp &b &c)) (min &cmp &a &b) :=
-        minimum.universality (min &cmp &a (max &cmp &b &c)) &a &b
-          (minimum.left.projection &a (max &cmp &b &c))
+      let proof below : Closure.Reflexive &lt (min &compare &a (max &compare &b &c)) (min &compare &a &b) :=
+        minimum.universality (min &compare &a (max &compare &b &c)) &a &b
+          (minimum.left.projection &a (max &compare &b &c))
           (Closure.Reflexive.transitivity _ _ _
-            (minimum.right.projection &a (max &cmp &b &c)) &top).
+            (minimum.right.projection &a (max &compare &b &c)) &top).
       ipso
         (Closure.Reflexive.transitivity _ _ _ &below
-          (maximum.left.injection (min &cmp &a &b) (min &cmp &a &c))).
+          (maximum.left.injection (min &compare &a &b) (min &compare &a &c))).
   }
   lemma back
-    : Closure.Reflexive &lt (max &cmp (min &cmp &a &b) (min &cmp &a &c))
-        (min &cmp &a (max &cmp &b &c)).
+    : Closure.Reflexive &lt (max &compare (min &compare &a &b) (min &compare &a &c))
+        (min &compare &a (max &compare &b &c)).
   {
     ipso
-      (maximum.universality (min &cmp &a (max &cmp &b &c)) (min &cmp &a &b) (min &cmp &a &c)
-        (minimum.universality (min &cmp &a &b) &a (max &cmp &b &c)
+      (maximum.universality (min &compare &a (max &compare &b &c)) (min &compare &a &b) (min &compare &a &c)
+        (minimum.universality (min &compare &a &b) &a (max &compare &b &c)
           (minimum.left.projection &a &b)
           (Closure.Reflexive.transitivity _ _ _
             (minimum.right.projection &a &b) (maximum.left.injection &b &c)))
-        (minimum.universality (min &cmp &a &c) &a (max &cmp &b &c)
+        (minimum.universality (min &compare &a &c) &a (max &compare &b &c)
           (minimum.left.projection &a &c)
           (Closure.Reflexive.transitivity _ _ _
             (minimum.right.projection &a &c) (maximum.right.injection &b &c)))).
