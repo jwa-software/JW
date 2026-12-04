@@ -3779,6 +3779,87 @@ Definition types_collection_all_delivers_graph_directed_acyclicity_reflection
       Assert (Graph.Directed.test.acyclic g) <-> Graph.Directed.Acyclic g
   := Graph.Directed.acyclicity.reflection.
 
+Definition types_collection_all_computes_graph_directed_distances
+  : Map.Sorted.convert.into.list (Graph.Directed.distances 1%n0 types_collection_all_graph_directed)
+    = (Product.introduction 1%n0 0%nat0_fast_decimal
+        :: Product.introduction 2%n0 1%nat0_fast_decimal
+        :: Product.introduction 3%n0 1%nat0_fast_decimal :: [])%list
+  := Identity.reflexivity _.
+
+Definition types_collection_all_computes_graph_directed_path_shortest
+  : Graph.Directed.path.shortest 1%n0 3%n0 types_collection_all_graph_directed
+    = Some (1%n0 :: 3%n0 :: [])%list
+    /\ Graph.Directed.path.shortest 3%n0 1%n0 types_collection_all_graph_directed = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_graph_directed_path_longest
+  : Graph.Directed.path.longest types_collection_all_graph_directed
+    = Some (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Graph.Directed.path.longest
+        (Graph.Directed.insert.edge 3%n0 1%n0 types_collection_all_graph_directed)
+      = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_graph_directed_distances_soundness
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare) (d : Nat0.Fast),
+      Map.Sorted.find v (Graph.Directed.distances u g) = Some d ->
+      forsome (l : List Nat0),
+        Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v
+        /\ List.length l = (++ d)%nat0_fast
+  := Graph.Directed.distances.soundness.
+
+Definition types_collection_all_delivers_graph_directed_distances_minimality
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare) (d : Nat0.Fast)
+      (l : List Nat0),
+      Map.Sorted.find v (Graph.Directed.distances u g) = Some d ->
+      Graph.Directed.Walk l g -> List.head l = Some u -> List.last l = Some v ->
+      (d < List.length l)%nat0_fast
+  := Graph.Directed.distances.minimality.
+
+Definition types_collection_all_delivers_graph_directed_distances_failure
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare),
+      Map.Sorted.find v (Graph.Directed.distances u g) = None
+      <-> ~ (forsome (l : List Nat0),
+              Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v)
+  := Graph.Directed.distances.failure.
+
+Definition types_collection_all_delivers_graph_directed_paths_shortest_soundness
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare) (l : List Nat0),
+      Graph.Directed.path.shortest u v g = Some l ->
+      Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v
+  := Graph.Directed.paths.shortest.soundness.
+
+Definition types_collection_all_delivers_graph_directed_paths_shortest_minimality
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare) (l : List Nat0)
+      (l' : List Nat0),
+      Graph.Directed.path.shortest u v g = Some l ->
+      Graph.Directed.Walk l' g -> List.head l' = Some u -> List.last l' = Some v ->
+      (List.length l <= List.length l')%nat0_fast
+  := Graph.Directed.paths.shortest.minimality.
+
+Definition types_collection_all_delivers_graph_directed_paths_shortest_failure
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare),
+      Graph.Directed.path.shortest u v g = None
+      <-> ~ (forsome (l : List Nat0),
+              Graph.Directed.Walk l g /\ List.head l = Some u /\ List.last l = Some v)
+  := Graph.Directed.paths.shortest.failure.
+
+Definition types_collection_all_delivers_graph_directed_paths_longest_soundness
+  : forall (g : Graph.Directed Nat0.compare) (l : List Nat0),
+      Graph.Directed.path.longest g = Some l -> Graph.Directed.Walk l g
+  := Graph.Directed.paths.longest.soundness.
+
+Definition types_collection_all_delivers_graph_directed_paths_longest_maximality
+  : forall (g : Graph.Directed Nat0.compare) (l : List Nat0) (l' : List Nat0),
+      Graph.Directed.path.longest g = Some l -> Graph.Directed.Walk l' g ->
+      (List.length l' <= List.length l)%nat0_fast
+  := Graph.Directed.paths.longest.maximality.
+
+Definition types_collection_all_delivers_graph_directed_paths_longest_failure
+  : forall (g : Graph.Directed Nat0.compare),
+      Graph.Directed.path.longest g = None <-> ~ Graph.Directed.Acyclic g
+  := Graph.Directed.paths.longest.failure.
+
 Definition types_collection_all_delivers_graph_directed_equivalence_reflection
   : forall (g1 : Graph.Directed Nat0.compare) (g2 : Graph.Directed Nat0.compare),
       Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
