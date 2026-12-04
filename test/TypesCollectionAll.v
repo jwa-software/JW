@@ -4,6 +4,7 @@
 
 (* The countdown iterator below proves its own [wf], which no collection needs. *)
 From JW Require Import Relation.Accessible.
+From JW Require Import Relation.Equivalence.
 From JW Require Import Relation.Lattice.
 From JW Require Import Types.Collection.All.
 
@@ -2464,6 +2465,70 @@ Definition types_collection_all_computes_map_sorted_find_product_key
              (Map.Sorted.empty (Product.compare Nat0.compare Nat0.compare))))
        = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_map_sorted_test_equivalent
+  : Map.Sorted.test.equivalent
+      (Map.Sorted.insert 4%n0 40%n0 (Map.Sorted.insert 3%n0 30%n0
+        (Map.Sorted.insert 2%n0 20%n0 (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty Nat0.compare)))))
+      (Map.Sorted.insert 3%n0 30%n0 (Map.Sorted.insert 4%n0 40%n0
+        (Map.Sorted.insert 2%n0 20%n0 (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty Nat0.compare)))))
+    = true
+    /\ Map.Sorted.test.equivalent
+         (Map.Sorted.insert 1%n0 10%n0 (Map.Sorted.empty Nat0.compare))
+         (Map.Sorted.insert 1%n0 20%n0 (Map.Sorted.empty Nat0.compare))
+       = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_map_sorted_equal_to
+  : Map.Sorted.equal_to
+      (Product.equal_to (Product.introduction (Ordered.equal_to Nat0.compare) Bool.equal_to))
+      (Map.Sorted.insert 4%n0 true (Map.Sorted.insert 3%n0 true
+        (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 true (Map.Sorted.empty Nat0.compare)))))
+      (Map.Sorted.insert 3%n0 true (Map.Sorted.insert 4%n0 true
+        (Map.Sorted.insert 2%n0 true (Map.Sorted.insert 1%n0 true (Map.Sorted.empty Nat0.compare)))))
+    = false
+  := Identity.reflexivity _.
+
+Definition types_collection_all_delivers_map_sorted_equivalent_equivalence
+  : Equivalence (@Map.Sorted.Equivalent Nat0 Nat0.compare Bool)
+  := _.
+
+Definition types_collection_all_delivers_map_sorted_equivalence_reflection
+  : forall (m1 : Map.Sorted Nat0.compare Nat0) (m2 : Map.Sorted Nat0.compare Nat0),
+      Map.Sorted.test.equivalent m1 m2 = true <-> Map.Sorted.Equivalent m1 m2
+  := Map.Sorted.equivalence.reflection.
+
+Definition types_collection_all_delivers_map_sorted_insertion_commutation
+  : forall (j : Nat0) (k : Nat0) (v : Bool) (w : Bool) (m : Map.Sorted Nat0.compare Bool),
+      ~ (j = k) ->
+      Map.Sorted.Equivalent
+        (Map.Sorted.insert j v (Map.Sorted.insert k w m)) (Map.Sorted.insert k w (Map.Sorted.insert j v m))
+  := Map.Sorted.insertion.commutation.
+
+Definition types_collection_all_delivers_map_sorted_insertion_congruence
+  : forall (k : Nat0) (v : Bool) (m1 : Map.Sorted Nat0.compare Bool) (m2 : Map.Sorted Nat0.compare Bool),
+      Map.Sorted.Equivalent m1 m2 ->
+      Map.Sorted.Equivalent (Map.Sorted.insert k v m1) (Map.Sorted.insert k v m2)
+  := Map.Sorted.insertion.congruence.
+
+Definition types_collection_all_delivers_map_sorted_removal_congruence
+  : forall (k : Nat0) (m1 : Map.Sorted Nat0.compare Bool) (m2 : Map.Sorted Nat0.compare Bool),
+      Map.Sorted.Equivalent m1 m2 ->
+      Map.Sorted.Equivalent (Map.Sorted.remove k m1) (Map.Sorted.remove k m2)
+  := Map.Sorted.removal.congruence.
+
+Definition types_collection_all_delivers_map_sorted_mapping_congruence
+  : forall (f : Bool -> Nat0) (m1 : Map.Sorted Nat0.compare Bool) (m2 : Map.Sorted Nat0.compare Bool),
+      Map.Sorted.Equivalent m1 m2 ->
+      Map.Sorted.Equivalent (Map.Sorted.map f m1) (Map.Sorted.map f m2)
+  := Map.Sorted.mapping.congruence.
+
+Definition types_collection_all_delivers_map_sorted_filtering_congruence
+  : forall (p : Nat0 -> Bool -> Bool) (m1 : Map.Sorted Nat0.compare Bool)
+      (m2 : Map.Sorted Nat0.compare Bool),
+      Map.Sorted.Equivalent m1 m2 ->
+      Map.Sorted.Equivalent (Map.Sorted.filter p m1) (Map.Sorted.filter p m2)
+  := Map.Sorted.filtering.congruence.
 
 Definition types_collection_all_computes_map_sorted_test_member
   : Map.Sorted.test.member 3%n0
