@@ -36,7 +36,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** A sum of three numbers needs no parentheses: `(2 + 3) + 4` and `2 + (3 + 4)` are both `9`. A proof that regroups a sum, a product or a concatenation needs that fact, under one name for every operation.
 - **The class.** `Semi.Group op` has one law, `Semi.Group.associativity`: `op (op x y) z = op x (op y z)`. It holds `Magma op`, the class below it, which states no law: an `op : A -> A -> A` is closed on `A` by its type, so every operation is a magma, through the instance `Operation_magma`, and a `Semi.Group` instance never gives that field by hand.
-- **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`. Every monoid below is a semigroup as well, and so are the meet and the join of every [lattice](lattice.md) whose order is a partial order, by `Lattice_meet_semi_group` and `Lattice_join_semi_group`.
+- **Instances.** `Nat_add_semigroup` for `+` on `Nat`, and `Nat0_min_semigroup` for `Nat0.min`; `min` and `max` of every type with an `Ordered` instance, by `Ordered_min_semigroup` and `Ordered_max_semigroup`. Every monoid below is a semigroup as well, and so are the meet and the join of every [lattice](lattice.md) whose order is a partial order, by `Lattice_meet_semi_group` and `Lattice_join_semi_group`.
 - **In a proof.** `Semi.Group.associativity x y z` is that equation for the operation of the goal.
 - **Laws.** `Semi.Group.reassociation w x y z` regroups four operands around the middle two: `op (op w x) (op y z) = op w (op (op x y) z)`.
 - **What it does not say.** That some value changes nothing. `Nat` starts at `1`, so no `Nat` added to `5` gives `5`; and a value that `Nat0.min` leaves every number unchanged with would have to be at least every number. These two operations are semigroups and not monoids.
@@ -47,7 +47,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** An operation over a whole list needs an answer for the empty list: the sum of no numbers is `0`, the product of none is `1`, the join of no strings is `""`. Each of these values changes nothing where it is used: `0 + 5` and `5 + 0` are both `5`.
 - **The class.** `Monoid op e` holds `Semi.Group op` and adds `Monoid.identity`: `op e x = x /\ op x e = x`, both sides in one field.
-- **Instances.** One type has several. `Nat0_add_monoid` is `+` with `0`, `Nat0_mul_monoid` is `*` with `1`, and `Nat0_max_monoid` is `Nat0.max` with `0`. `Bool_and_monoid` is `Bool.and` with `true`, and `Bool_or_monoid` is `Bool.or` with `false`; `Kleene3_and_monoid` and `Kleene3_or_monoid` are the same on `Kleene3`, with `Kleene3.true` and `Kleene3.false`. `List_concat_monoid` is `++` with `[]`, and `Ascii_String_concat_monoid` and `Utf8_String_concat_monoid` are `++` with `""`.
+- **Instances.** One type has several. `Nat0_add_monoid` is `+` with `0`, `Nat0_mul_monoid` is `*` with `1`, and `Nat0_max_monoid` is `Nat0.max` with `0`. `Bool_and_monoid` is `Bool.and` with `true`, and `Bool_or_monoid` is `Bool.or` with `false`; `Kleene3_and_monoid` and `Kleene3_or_monoid` are the same on `Kleene3`, with `Kleene3.true` and `Kleene3.false`. `List_concat_monoid` is `++` with `[]`, and `Ascii_String_concat_monoid` and `Utf8_String_concat_monoid` are `++` with `""`. `Option_adjoin_monoid` gives every semigroup an identity: `Option.adjoin op` combines two `Some` values by `op`, and `None` leaves the other side as it is, so `Option.adjoin (Ordered.min compare)` is a minimum that has a value, `None`, over no element at all.
 - **In a proof.** `Monoid.identity x` gives the two equations as a conjunction.
 - **Laws.**
   - **The identity is unique.** `Monoid.identity.uniqueness.left`: a value `e'` with `op e' x = x` for every `x` is `e`; `Monoid.identity.uniqueness.right` is the same for `op x e' = x`.
@@ -79,7 +79,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** `2 + 3` and `3 + 2` are both `5`: the operands change places. Not every operation allows it: `(5 - 3)%z` is `2`, and `(3 - 5)%z` is `-2`.
 - **The class.** `Commutative op` has one field, `Commutative.commutativity`: `op x y = op y x`.
-- **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`; and the meet and the join of every lattice whose order is a partial order, by `Lattice_meet_commutative` and `Lattice_join_commutative`.
+- **Instances.** `+` and `*` of the number types and of the fixed-width integers, as `Nat0_add_commutative` and `Nat0_mul_commutative`; `min` and `max`, as `Nat0_min_commutative`, and for every type with an `Ordered` instance by `Ordered_min_commutative` and `Ordered_max_commutative`; `Option.adjoin op` of a commutative `op`, by `Option_adjoin_commutative`; the `and`, `or` and `xor` of `Bool`, `Bit` and `Byte`, as `Bool_and_commutative`; the `and` and `or` of `Kleene3`, as `Kleene3_and_commutative`; and the meet and the join of every lattice whose order is a partial order, by `Lattice_meet_commutative` and `Lattice_join_commutative`.
 - **In a proof.** `Commutative.commutativity x y` is that equation for the operation of the goal.
 - **Laws.** Each one asks for a `Semi.Group op` instance as well, which every `Monoid.Abelian` and `Group.Abelian` gives.
   - `Commutative.left.commutativity x y z`: `op x (op y z) = op y (op x z)`, the two outer operands trade places.
@@ -93,7 +93,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** `max 3 3` is `3`, and `true || true` is `true`: an operand combined with itself comes back unchanged. `3 + 3` is `6`, so not every operation allows it.
 - **The class.** `Idempotent op` has one field, `Idempotent.idempotence`: `op x x = x`.
-- **Instances.** `min` and `max` of every type with an `Ordered` instance, by the two instances `Ordered_min_idempotent` and `Ordered_max_idempotent` in `Types.Typeclass.Ordered`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; the `and` and `or` of `Bool`, `Bit`, `Byte`, `Nat0.Fast` and `Kleene3`, as `Bool_and_idempotent`; and the meet and the join of every lattice whose order is a partial order, by `Lattice_meet_idempotent` and `Lattice_join_idempotent`. `xor` has none: `true ^^ true` is `false`.
+- **Instances.** `min` and `max` of every type with an `Ordered` instance, by the two instances `Ordered_min_idempotent` and `Ordered_max_idempotent` in `Types.Typeclass.Ordered`, so `Nat0`, `Integer`, `Rational`, `U8` and `Date` are among them; the `and` and `or` of `Bool`, `Bit`, `Byte`, `Nat0.Fast` and `Kleene3`, as `Bool_and_idempotent`; and the meet and the join of every lattice whose order is a partial order, by `Lattice_meet_idempotent` and `Lattice_join_idempotent`; and `Option.adjoin op` of an idempotent `op`, by `Option_adjoin_idempotent`. `xor` has none: `true ^^ true` is `false`.
 - **In a proof.** `Idempotent.idempotence x` is that equation for the operation of the goal.
 - **What it does not say.** Anything else. It holds no other class: an idempotent monoid is a `Monoid op e` together with an `Idempotent op`, as a commutative one is a `Monoid op e` together with a `Commutative op`.
 
@@ -103,7 +103,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 - **The problem.** To reorder a sum of several numbers, a proof regroups and swaps, so it needs associativity and commutativity together. "Abelian" is the name for a monoid or a group whose operands change places.
 - **The class.** `Monoid.Abelian op e` holds `Monoid op e` and `Commutative op`, and `Group.Abelian op e inv` holds `Group op e inv` and `Commutative op`. Neither adds a law.
-- **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`.
+- **Instances.** `Nat0_add_abelian_monoid`, and `Integer_add_abelian_group` and `Rational_add_abelian_group`. Each fixed-width integer has an abelian group for its `+`. `Option_adjoin_abelian_monoid` gives `Option.adjoin op` with `None` from a commutative semigroup `op`: instance search composes no `Monoid.Abelian` from a `Monoid` and a `Commutative`, so this one is declared.
 - **In a proof.** The fields of the classes held are found from the one instance: `Monoid.identity`, `Commutative.commutativity`, and `Group.inverse` for a group. The instance `Group_Abelian_abelian_monoid` gives an `Monoid.Abelian op e` from every `Group.Abelian op e inv`.
 - **Laws.** `Group.Abelian.inversion.homomorphism x y`: `inv (op x y) = op (inv x) (inv y)`. With commuting operands the factors keep their order: `-(2 + 3)` is `-2 + -3`.
 - **What it does not say.** That a second operation exists; that is `Semi.Ring` and `Ring`.
