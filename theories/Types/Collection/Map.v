@@ -2774,6 +2774,568 @@ Proof.
   ipso (&general (Map.Sorted.convert.into.list &m) &init).
 Qed.
 
+(* In a list ordered by its keys, the head's key is below every later key. *)
+(* Map.Sorted.Annotated.accumulation.ordering *)
+Local Lemma ordering
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (p : Product K V) (l : List (Product K V))
+      (q : Product K V),
+      List.Sorted
+        (fun (a : Product K V) (b : Product K V) .
+          Ordered.less_than compare (Product.first a) (Product.first b))
+        (p :: l)%list ->
+      (l contains_member q)%list -> lt (Product.first p) (Product.first q).
+Proof.
+  intros K compare lt C V p l q s c.
+  match &s with | a _ end.
+  let proof r
+    := modus aequans
+        (List.quantification.all.specification
+          (fun (b : Product &K &V) .
+            Ordered.less_than &compare (Product.first &p) (Product.first b) = true)
+          &l),
+        &a.
+  ipso
+    (modus aequans (Ordered.order.strict.reflection (Product.first &p) (Product.first &q)),
+      (&r &q &c)).
+Qed.
+
+(* A key below the head's key of a list ordered by its keys is no key of it. *)
+(* Map.Sorted.Annotated.accumulation.absence *)
+Local Lemma absence
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (k : K) (p : Product K V) (l : List (Product K V)),
+      List.Sorted
+        (fun (a : Product K V) (b : Product K V) .
+          Ordered.less_than compare (Product.first a) (Product.first b))
+        (p :: l)%list ->
+      lt k (Product.first p) ->
+      forall (w : V), ~ ((p :: l)%list contains_member Product.introduction k w)%list.
+Proof.
+  intros K compare lt C V k p l s below w.
+  simpl (~ _) in |- *.
+  intro c.
+  match &c with | same | later end.
+  - leibniz <- &same in &below.
+    ex (Ordered.order.strict.irreflexivity &k &below) quodlibet.
+  - let proof above := accumulation.ordering &p &l (Product.introduction &k &w) &s &later.
+    ex
+      (Ordered.order.strict.irreflexivity &k
+        (Ordered.transitivity &k (Product.first &p) &k &below &above))
+      quodlibet.
+Qed.
+
+(* A pair whose value [f] sends to [zero] adds nothing to the sum. *)
+(* Map.Sorted.Annotated.accumulation.dropping *)
+Local Lemma dropping
+  : forall {X : Type} {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (f : X -> A) (x : X) (l : List X),
+      f x = zero -> List.summation plus zero f (x :: l)%list = List.summation plus zero f l.
+Proof.
+  intros X A plus zero M f x l e.
+  lemma step
+    : List.summation &plus &zero &f (&x :: &l)%list
+      = &plus (&f &x) (List.summation &plus &zero &f &l).
+  {
+    ipso (Identity.reflexivity _).
+  }
+  leibniz &step, &e in |- *.
+  match (Monoid.identity (List.summation &plus &zero &f &l)) with | left _ end.
+  ipso &left.
+Qed.
+
+(* Two lists ordered by their keys, that agree on every key they share and hold
+ * [zeroV] at every key only one of them holds, have the same sum under an [f]
+ * that sends [zeroV] to [zero]; walked together, key by key.
+ *)
+(* Map.Sorted.Annotated.accumulation.merging *)
+Local Lemma merging
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
+      {M : Monoid plus zero} (f : Product K V -> A) (l1 : List (Product K V))
+      (l2 : List (Product K V)),
+      (forall (k : K), f (Product.introduction k zeroV) = zero) ->
+      List.Sorted
+        (fun (a : Product K V) (b : Product K V) .
+          Ordered.less_than compare (Product.first a) (Product.first b))
+        l1 ->
+      List.Sorted
+        (fun (a : Product K V) (b : Product K V) .
+          Ordered.less_than compare (Product.first a) (Product.first b))
+        l2 ->
+      (forall (k : K) (v1 : V) (v2 : V),
+        (l1 contains_member Product.introduction k v1)%list ->
+        (l2 contains_member Product.introduction k v2)%list -> v1 = v2) ->
+      (forall (k : K) (v : V),
+        (l1 contains_member Product.introduction k v)%list ->
+        (forall (w : V), ~ (l2 contains_member Product.introduction k w)%list) -> v = zeroV) ->
+      (forall (k : K) (v : V),
+        (l2 contains_member Product.introduction k v)%list ->
+        (forall (w : V), ~ (l1 contains_member Product.introduction k w)%list) -> v = zeroV) ->
+      List.summation plus zero f l1 = List.summation plus zero f l2.
+Proof.
+  intros K compare lt C V zeroV A plus zero M f l1.
+  match &l1 with | | p1 l1' by IH1 end per List.induction.
+  - intro l2.
+    match &l2 with | | p2 l2' by IH2 end per List.induction.
+    + intros z s1 s2 h1 h2 h3.
+      quod idem est.
+    + intros z s1 s2 h1 h2 h3.
+      match &p2 with | introduction k2 v2 end.
+      lemma none
+        : forall (w : &V),
+            ~ (@List.Nil (Product &K &V) contains_member Product.introduction &k2 w)%list.
+      {
+        intro w.
+        simpl (~ _) in |- *.
+        intro c.
+        simpl Container.Contains, List.List_container, List.Contains in &c.
+        ex &c quodlibet.
+      }
+      let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &none.
+      leibniz &v0 in |- *.
+      leibniz (accumulation.dropping &f (Product.introduction &k2 &zeroV) &l2' (&z &k2)) in |- *.
+      match &s2 with | _ s2' end.
+      lemma h1'
+        : forall (k : &K) (a : &V) (b : &V),
+            (@List.Nil (Product &K &V) contains_member Product.introduction k a)%list ->
+            (&l2' contains_member Product.introduction k b)%list -> a = b.
+      {
+        intros k a b ca.
+        simpl Container.Contains, List.List_container, List.Contains in &ca.
+        ex &ca quodlibet.
+      }
+      lemma h2'
+        : forall (k : &K) (v : &V),
+            (@List.Nil (Product &K &V) contains_member Product.introduction k v)%list ->
+            (forall (w : &V), ~ (&l2' contains_member Product.introduction k w)%list) ->
+            v = &zeroV.
+      {
+        intros k v ca.
+        simpl Container.Contains, List.List_container, List.Contains in &ca.
+        ex &ca quodlibet.
+      }
+      lemma h3'
+        : forall (k : &K) (v : &V),
+            (&l2' contains_member Product.introduction k v)%list ->
+            (forall (w : &V),
+              ~ (@List.Nil (Product &K &V) contains_member Product.introduction k w)%list) ->
+            v = &zeroV.
+      {
+        intros k v cb n.
+        ipso (&h3 k v (disjoin _, &cb) &n).
+      }
+      ipso (&IH2 &z &s1 &s2' &h1' &h2' &h3').
+  - intro l2.
+    match &p1 with | introduction k1 v1 end.
+    match &l2 with | | p2 l2' by IH2 end per List.induction.
+    + intros z s1 s2 h1 h2 h3.
+      lemma none
+        : forall (w : &V),
+            ~ (@List.Nil (Product &K &V) contains_member Product.introduction &k1 w)%list.
+      {
+        intro w.
+        simpl (~ _) in |- *.
+        intro c.
+        simpl Container.Contains, List.List_container, List.Contains in &c.
+        ex &c quodlibet.
+      }
+      let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &none.
+      leibniz &v0 in |- *.
+      leibniz (accumulation.dropping &f (Product.introduction &k1 &zeroV) &l1' (&z &k1)) in |- *.
+      match &s1 with | _ s1' end.
+      lemma h1'
+        : forall (k : &K) (a : &V) (b : &V),
+            (&l1' contains_member Product.introduction k a)%list ->
+            (@List.Nil (Product &K &V) contains_member Product.introduction k b)%list -> a = b.
+      {
+        intros k a b ca cb.
+        simpl Container.Contains, List.List_container, List.Contains in &cb.
+        ex &cb quodlibet.
+      }
+      lemma h2'
+        : forall (k : &K) (v : &V),
+            (&l1' contains_member Product.introduction k v)%list ->
+            (forall (w : &V),
+              ~ (@List.Nil (Product &K &V) contains_member Product.introduction k w)%list) ->
+            v = &zeroV.
+      {
+        intros k v ca n.
+        ipso (&h2 k v (disjoin _, &ca) &n).
+      }
+      lemma h3'
+        : forall (k : &K) (v : &V),
+            (@List.Nil (Product &K &V) contains_member Product.introduction k v)%list ->
+            (forall (w : &V), ~ (&l1' contains_member Product.introduction k w)%list) ->
+            v = &zeroV.
+      {
+        intros k v cb.
+        simpl Container.Contains, List.List_container, List.Contains in &cb.
+        ex &cb quodlibet.
+      }
+      ipso (&IH1 List.Nil &z &s1' &s2 &h1' &h2' &h3').
+    + intros z s1 s2 h1 h2 h3.
+      match &p2 with | introduction k2 v2 end.
+      let proof s1c := &s1.
+      match &s1c with | _ s1' end.
+      let proof s2c := &s2.
+      match &s2c with | _ s2' end.
+      match (&compare &k1 &k2) with | | | end |- c.
+      * let proof below := modus aequans (Ordered.comparison.strict.specification &k1 &k2), &c.
+        let proof miss
+          := accumulation.absence &k1 (Product.introduction &k2 &v2) &l2' &s2 &below.
+        let proof v0 := &h2 &k1 &v1 (disjoin (refl _), _) &miss.
+        leibniz &v0 in |- *.
+        leibniz (accumulation.dropping &f (Product.introduction &k1 &zeroV) &l1' (&z &k1)) in |- *.
+        lemma h1'
+          : forall (k : &K) (a : &V) (b : &V),
+              (&l1' contains_member Product.introduction k a)%list ->
+              ((Product.introduction &k2 &v2 :: &l2')%list
+                contains_member Product.introduction k b)%list ->
+              a = b.
+        {
+          intros k a b ca cb.
+          ipso (&h1 k a b (disjoin _, &ca) &cb).
+        }
+        lemma h2'
+          : forall (k : &K) (v : &V),
+              (&l1' contains_member Product.introduction k v)%list ->
+              (forall (w : &V),
+                ~ ((Product.introduction &k2 &v2 :: &l2')%list
+                    contains_member Product.introduction k w)%list) ->
+              v = &zeroV.
+        {
+          intros k v ca n.
+          ipso (&h2 k v (disjoin _, &ca) &n).
+        }
+        lemma h3'
+          : forall (k : &K) (v : &V),
+              ((Product.introduction &k2 &v2 :: &l2')%list
+                contains_member Product.introduction k v)%list ->
+              (forall (w : &V), ~ (&l1' contains_member Product.introduction k w)%list) ->
+              v = &zeroV.
+        {
+          intros k v cb n.
+          lemma n'
+            : forall (w : &V),
+                ~ ((Product.introduction &k1 &v1 :: &l1')%list
+                    contains_member Product.introduction k w)%list.
+          {
+            intro w.
+            simpl (~ _) in |- *.
+            intro ca.
+            match &ca with | same | later end.
+            - match (Product.introduction.injectivity &same) with | kk _ end.
+              leibniz &kk in &cb.
+              ex (&miss &v &cb) quodlibet.
+            - ex (&n &w &later) quodlibet.
+          }
+          ipso (&h3 k v &cb &n').
+        }
+        ipso (&IH1 (Product.introduction &k2 &v2 :: &l2')%list &z &s1' &s2 &h1' &h2' &h3').
+      * let proof same := modus aequans (Ordered.comparison.equality.specification &k1 &k2), &c.
+        leibniz <- &same in &s2, &h1, &h2, &h3 |- *.
+        let proof vv := &h1 &k1 &v1 &v2 (disjoin (refl _), _) (disjoin (refl _), _).
+        leibniz <- &vv in &s2, &h1, &h2, &h3 |- *.
+        lemma step1
+          : List.summation &plus &zero &f (Product.introduction &k1 &v1 :: &l1')%list
+            = &plus (&f (Product.introduction &k1 &v1)) (List.summation &plus &zero &f &l1').
+        {
+          ipso (Identity.reflexivity _).
+        }
+        lemma step2
+          : List.summation &plus &zero &f (Product.introduction &k1 &v1 :: &l2')%list
+            = &plus (&f (Product.introduction &k1 &v1)) (List.summation &plus &zero &f &l2').
+        {
+          ipso (Identity.reflexivity _).
+        }
+        leibniz &step1, &step2 in |- *.
+        lemma h1'
+          : forall (k : &K) (a : &V) (b : &V),
+              (&l1' contains_member Product.introduction k a)%list ->
+              (&l2' contains_member Product.introduction k b)%list -> a = b.
+        {
+          intros k a b ca cb.
+          ipso (&h1 k a b (disjoin _, &ca) (disjoin _, &cb)).
+        }
+        lemma h2'
+          : forall (k : &K) (v : &V),
+              (&l1' contains_member Product.introduction k v)%list ->
+              (forall (w : &V), ~ (&l2' contains_member Product.introduction k w)%list) ->
+              v = &zeroV.
+        {
+          intros k v ca n.
+          lemma n'
+            : forall (w : &V),
+                ~ ((Product.introduction &k1 &v1 :: &l2')%list
+                    contains_member Product.introduction k w)%list.
+          {
+            intro w.
+            simpl (~ _) in |- *.
+            intro cb.
+            match &cb with | same' | later end.
+            - match (Product.introduction.injectivity &same') with | kk _ end.
+              let proof above
+                := accumulation.ordering (Product.introduction &k1 &v1) &l1'
+                    (Product.introduction k &v) &s1 &ca.
+              leibniz &kk in &above.
+              ex (Ordered.order.strict.irreflexivity &k1 &above) quodlibet.
+            - ex (&n &w &later) quodlibet.
+          }
+          ipso (&h2 k v (disjoin _, &ca) &n').
+        }
+        lemma h3'
+          : forall (k : &K) (v : &V),
+              (&l2' contains_member Product.introduction k v)%list ->
+              (forall (w : &V), ~ (&l1' contains_member Product.introduction k w)%list) ->
+              v = &zeroV.
+        {
+          intros k v cb n.
+          lemma n'
+            : forall (w : &V),
+                ~ ((Product.introduction &k1 &v1 :: &l1')%list
+                    contains_member Product.introduction k w)%list.
+          {
+            intro w.
+            simpl (~ _) in |- *.
+            intro ca.
+            match &ca with | same' | later end.
+            - match (Product.introduction.injectivity &same') with | kk _ end.
+              let proof above
+                := accumulation.ordering (Product.introduction &k1 &v1) &l2'
+                    (Product.introduction k &v) &s2 &cb.
+              leibniz &kk in &above.
+              ex (Ordered.order.strict.irreflexivity &k1 &above) quodlibet.
+            - ex (&n &w &later) quodlibet.
+          }
+          ipso (&h3 k v (disjoin _, &cb) &n').
+        }
+        leibniz (&IH1 &l2' &z &s1' &s2' &h1' &h2' &h3') in |- *.
+        quod idem est.
+      * let proof above
+          := modus aequans (Ordered.comparison.strict.transposition.specification &k1 &k2), &c.
+        let proof miss
+          := accumulation.absence &k2 (Product.introduction &k1 &v1) &l1' &s1 &above.
+        let proof v0 := &h3 &k2 &v2 (disjoin (refl _), _) &miss.
+        leibniz &v0 in |- *.
+        leibniz (accumulation.dropping &f (Product.introduction &k2 &zeroV) &l2' (&z &k2)) in |- *.
+        lemma h1'
+          : forall (k : &K) (a : &V) (b : &V),
+              ((Product.introduction &k1 &v1 :: &l1')%list
+                contains_member Product.introduction k a)%list ->
+              (&l2' contains_member Product.introduction k b)%list -> a = b.
+        {
+          intros k a b ca cb.
+          ipso (&h1 k a b &ca (disjoin _, &cb)).
+        }
+        lemma h2'
+          : forall (k : &K) (v : &V),
+              ((Product.introduction &k1 &v1 :: &l1')%list
+                contains_member Product.introduction k v)%list ->
+              (forall (w : &V), ~ (&l2' contains_member Product.introduction k w)%list) ->
+              v = &zeroV.
+        {
+          intros k v ca n.
+          lemma n'
+            : forall (w : &V),
+                ~ ((Product.introduction &k2 &v2 :: &l2')%list
+                    contains_member Product.introduction k w)%list.
+          {
+            intro w.
+            simpl (~ _) in |- *.
+            intro cb.
+            match &cb with | same | later end.
+            - match (Product.introduction.injectivity &same) with | kk _ end.
+              leibniz &kk in &ca.
+              ex (&miss &v &ca) quodlibet.
+            - ex (&n &w &later) quodlibet.
+          }
+          ipso (&h2 k v &ca &n').
+        }
+        lemma h3'
+          : forall (k : &K) (v : &V),
+              (&l2' contains_member Product.introduction k v)%list ->
+              (forall (w : &V),
+                ~ ((Product.introduction &k1 &v1 :: &l1')%list
+                    contains_member Product.introduction k w)%list) ->
+              v = &zeroV.
+        {
+          intros k v cb n.
+          ipso (&h3 k v (disjoin _, &cb) &n).
+        }
+        ipso (&IH2 &z &s1 &s2' &h1' &h2' &h3').
+Qed.
+
+(* A key at a pair of the map's list is annotated with the pair's value. *)
+(* Map.Sorted.Annotated.accumulation.retrieval *)
+Local Lemma retrieval
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Sorted compare V) (k : K) (v : V),
+      (Map.Sorted.convert.into.list m contains_member Product.introduction k v)%list ->
+      annotation zeroV k m = v.
+Proof.
+  intros K compare lt C V zeroV m k v c.
+  simpl annotation in |- *.
+  leibniz (modus aequans (Map.Sorted.conversion.retrieval &k &v &m), &c) in |- *.
+  ipso (Identity.reflexivity _).
+Qed.
+
+(* A key at no pair of the map's list is annotated [zeroV]. *)
+(* Map.Sorted.Annotated.accumulation.vacancy *)
+Local Lemma vacancy
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (zeroV : V) (m : Sorted compare V) (k : K),
+      (forall (w : V),
+        ~ (Map.Sorted.convert.into.list m contains_member Product.introduction k w)%list) ->
+      annotation zeroV k m = zeroV.
+Proof.
+  intros K compare lt C V zeroV m k n.
+  simpl annotation in |- *.
+  match (Map.Sorted.find &k &m) with | | w end |- f.
+  - quod idem est.
+  - ex (&n &w (modus aequans (Map.Sorted.conversion.retrieval &k &w &m), &f)) quodlibet.
+Qed.
+
+(* Pairing each key of a sorted list with a value keeps the list sorted by its
+ * keys.
+ *)
+(* Map.Sorted.Annotated.accumulation.pairing *)
+Local Lemma pairing
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} (a : K -> V) (L : List K),
+      List.Sorted (Ordered.less_than compare) L ->
+      List.Sorted
+        (fun (p : Product K V) (q : Product K V) .
+          Ordered.less_than compare (Product.first p) (Product.first q))
+        (List.map (fun (k : K) . Product.introduction k (a k)) L).
+Proof.
+  intros K compare V a L.
+  lemma all
+    : forall (x : &K) (l : List &K),
+        List.All (fun (b : &K) . Ordered.less_than &compare x b = true) l ->
+        List.All
+          (fun (q : Product &K &V) . Ordered.less_than &compare x (Product.first q) = true)
+          (List.map (fun (k : &K) . Product.introduction k (&a k)) l).
+  {
+    intros x l.
+    match &l with | | y l' by IH end per List.induction.
+    - intro h.
+      ipso I.
+    - intro h.
+      match &h with | hy hl end.
+      ipso (conjoin &hy, (&IH &hl)).
+  }
+  match &L with | | x L' by IH end per List.induction.
+  - intro s.
+    ipso I.
+  - intro s.
+    match &s with | hx sL' end.
+    ipso (conjoin (&all &x &L' &hx), (&IH &sL')).
+Qed.
+
+(* Coinciding maps have one sum over their lists of pairs under an [f] that sends
+ * [zeroV] to [zero].
+ *)
+(* Map.Sorted.Annotated.accumulation.coincidence *)
+Local Lemma coincidence
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (zeroV : V) {A : Type} {plus : A -> A -> A} {zero : A}
+      {M : Monoid plus zero} (f : Product K V -> A) (m1 : Sorted compare V)
+      (m2 : Sorted compare V),
+      (forall (k : K), f (Product.introduction k zeroV) = zero) ->
+      Coincident zeroV m1 m2 ->
+      List.summation plus zero f (Map.Sorted.convert.into.list m1)
+      = List.summation plus zero f (Map.Sorted.convert.into.list m2).
+Proof.
+  intros K compare lt C V zeroV A plus zero M f m1 m2 z e.
+  simpl Coincident in &e.
+  let proof value := accumulation.retrieval &zeroV.
+  let proof vacancy := accumulation.vacancy &zeroV.
+  lemma h1
+    : forall (k : &K) (a : &V) (b : &V),
+        (Map.Sorted.convert.into.list &m1 contains_member Product.introduction k a)%list ->
+        (Map.Sorted.convert.into.list &m2 contains_member Product.introduction k b)%list -> a = b.
+  {
+    intros k a b ca cb.
+    leibniz <- (&value &m1 k a &ca), <- (&value &m2 k b &cb) in |- *.
+    ipso (&e k).
+  }
+  lemma h2
+    : forall (k : &K) (v : &V),
+        (Map.Sorted.convert.into.list &m1 contains_member Product.introduction k v)%list ->
+        (forall (w : &V),
+          ~ (Map.Sorted.convert.into.list &m2 contains_member Product.introduction k w)%list) ->
+        v = &zeroV.
+  {
+    intros k v ca n.
+    leibniz <- (&value &m1 k v &ca), (&e k) in |- *.
+    ipso (&vacancy &m2 k &n).
+  }
+  lemma h3
+    : forall (k : &K) (v : &V),
+        (Map.Sorted.convert.into.list &m2 contains_member Product.introduction k v)%list ->
+        (forall (w : &V),
+          ~ (Map.Sorted.convert.into.list &m1 contains_member Product.introduction k w)%list) ->
+        v = &zeroV.
+  {
+    intros k v cb n.
+    leibniz <- (&value &m2 k v &cb), <- (&e k) in |- *.
+    ipso (&vacancy &m1 k &n).
+  }
+  ipso
+    (accumulation.merging &zeroV &f (Map.Sorted.convert.into.list &m1)
+      (Map.Sorted.convert.into.list &m2) &z (Map.Sorted.conversion.order &m1)
+      (Map.Sorted.conversion.order &m2) &h1 &h2 &h3).
+Qed.
+
+(* [accumulate] respects [Coincident] where [g] sends [zeroV] to [zero]. *)
+(* Map.Sorted.Annotated.accumulation.congruence *)
+Theorem congruence
+  : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} {V : Type} (zeroV : V)
+      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
+      {C' : Ordered compare' lt'}
+      (h : K -> K') (g : K -> V -> A)
+      (m1 : Sorted compare V) (m2 : Sorted compare V) (init : Sorted compare' A),
+      (forall (k : K), g k zeroV = zero) ->
+      Coincident zeroV m1 m2 ->
+      Coincident zero (accumulate plus zero h g m1 init) (accumulate plus zero h g m2 init).
+Proof.
+  intros K compare lt C V zeroV A plus zero M K' compare' lt' C' h g m1 m2 init z e.
+  simpl Coincident in |- *.
+  intro u.
+  leibniz
+    (accumulation.specification &h &g &m1 &init &u), (accumulation.specification &h &g &m2 &init &u)
+    in |- *.
+  lemma z'
+    : forall (k : &K),
+        (fun (p : Product &K &V) .
+          Support.iverson &zero (&g (Product.first p) (Product.second p))
+            (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+          (Product.introduction k &zeroV)
+        = &zero.
+  {
+    intro k.
+    lemma reduced
+      : Support.iverson &zero (&g k &zeroV) (Ordered.equal_to &compare' (&h k) &u) = &zero.
+    {
+      leibniz (&z k) in |- *.
+      match (Ordered.equal_to &compare' (&h k) &u) with | | end.
+      - ipso (Identity.reflexivity _).
+      - ipso (Identity.reflexivity _).
+    }
+    ipso &reduced.
+  }
+  leibniz
+    (accumulation.coincidence &zeroV
+      (fun (p : Product &K &V) .
+        Support.iverson &zero (&g (Product.first p) (Product.second p))
+          (Ordered.equal_to &compare' (&h (Product.first p)) &u))
+      &m1 &m2 &z' &e)
+    in |- *.
+  quod idem est.
+Qed.
+
 End accumulation. (* Map.Sorted.Annotated.accumulation *)
 
 Module addition. (* Map.Sorted.Annotated.addition *)
@@ -2834,80 +3396,83 @@ Qed.
 (* Map.Sorted.Annotated.sum.representation *)
 Theorem representation
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
+      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Sorted compare A) (L : List K),
       List.Sorted (Ordered.less_than compare) L ->
       (forall (k : K), Map.Sorted.test.member k m = true -> (L contains_member k)%list) ->
       sum plus zero m = List.summation plus zero (fun (k : K) . annotation zero k m) L.
 Proof.
   intros K compare lt C A plus zero M m L sL hL.
-  lemma each
-    : forall (p : Product &K &A), (Map.Sorted.convert.into.list &m contains_member p)%list ->
-        Product.second p
-        = List.summation &plus &zero
-            (fun (k : &K) .
-              Support.iverson &zero (Product.second p) (Ordered.equal_to &compare (Product.first p) k))
-            &L.
+  lemma origin
+    : forall (k : &K) (b : &A),
+        (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L
+          contains_member Product.introduction k b)%list ->
+        b = annotation &zero k &m.
   {
-    intros p cp.
-    match &p with | introduction k a end.
-    let proof found := modus aequans (Map.Sorted.conversion.retrieval &k &a &m), &cp.
-    lemma present : Map.Sorted.test.member &k &m = true.
+    intros k b cb.
+    modus aequans
+      (List.mapping.membership.specification
+        (fun (j : &K) . Product.introduction j (annotation &zero j &m))
+        (Product.introduction k b) &L), &cb |- d.
+    match &d with | introduction j h end.
+    match &h with | _ e end.
+    match (Product.introduction.injectivity &e) with | kj bj end.
+    leibniz &bj, <- &kj in |- *.
+    quod idem est.
+  }
+  lemma h1
+    : forall (k : &K) (a : &A) (b : &A),
+        (Map.Sorted.convert.into.list &m contains_member Product.introduction k a)%list ->
+        (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L
+          contains_member Product.introduction k b)%list ->
+        a = b.
+  {
+    intros k a b ca cb.
+    leibniz (&origin k b &cb) in |- *.
+    ipso (symm (accumulation.retrieval &zero &m k a &ca)).
+  }
+  lemma h2
+    : forall (k : &K) (a : &A),
+        (Map.Sorted.convert.into.list &m contains_member Product.introduction k a)%list ->
+        (forall (w : &A),
+          ~ (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L
+              contains_member Product.introduction k w)%list) ->
+        a = &zero.
+  {
+    intros k a ca n.
+    lemma present : Map.Sorted.test.member k &m = true.
     {
       simpl Map.Sorted.test.member in |- *.
-      leibniz &found in |- *.
+      leibniz (modus aequans (Map.Sorted.conversion.retrieval k a &m), &ca) in |- *.
       ipso (Identity.reflexivity true).
     }
-    let proof inL := &hL &k &present.
-    lemma ht : forall (j : &K), Ordered.equal_to &compare &k j = true <-> j = &k.
-    {
-      intro j.
-      let proof r := Ordered.comparison.equality.reflection &k j.
-      divide et impera.
-      - intro d.
-        ipso (modus aequans &r, &d).
-      - intro e.
-        ipso (modus aequans &r, &e).
-    }
-    ipso
-      (Identity.symmetry
-        (List.summation.selection (fun (j : &K) . j) &k (fun (j : &K) . Ordered.equal_to &compare &k j)
-          (fun (_ : &K) . &a) &L &k &ht &sL &inL (Identity.reflexivity &k))).
+    let proof mapped
+      := List.mapping.preservation.membership
+          (fun (j : &K) . Product.introduction j (annotation &zero j &m)) k &L (&hL k &present).
+    ex (&n (annotation &zero k &m) &mapped) quodlibet.
   }
-  lemma back
-    : forall (k : &K), (&L contains_member k)%list ->
-        List.summation &plus &zero
-          (fun (p : Product &K &A) .
-            Support.iverson &zero (Product.second p) (Ordered.equal_to &compare (Product.first p) k))
-          (Map.Sorted.convert.into.list &m)
-        = annotation &zero k &m.
+  lemma h3
+    : forall (k : &K) (b : &A),
+        (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L
+          contains_member Product.introduction k b)%list ->
+        (forall (w : &A),
+          ~ (Map.Sorted.convert.into.list &m contains_member Product.introduction k w)%list) ->
+        b = &zero.
   {
-    intros k _.
-    ipso (annotation.expansion k &m).
+    intros k b cb n.
+    leibniz (&origin k b &cb) in |- *.
+    ipso (accumulation.vacancy &zero &m k &n).
   }
   ipso
     (Identity.transitivity
       (sum.expansion &m)
       (Identity.transitivity
-        (List.summation.extensionality &plus &zero Product.second
-          (fun (p : Product &K &A) .
-            List.summation &plus &zero
-              (fun (k : &K) .
-                Support.iverson &zero (Product.second p) (Ordered.equal_to &compare (Product.first p) k))
-              &L)
-          (Map.Sorted.convert.into.list &m) &each)
-        (Identity.transitivity
-          (List.summation.interchange
-            (fun (p : Product &K &A) (k : &K) .
-              Support.iverson &zero (Product.second p) (Ordered.equal_to &compare (Product.first p) k))
-            (Map.Sorted.convert.into.list &m) &L)
-          (List.summation.extensionality &plus &zero
-            (fun (k : &K) .
-              List.summation &plus &zero
-                (fun (p : Product &K &A) .
-                  Support.iverson &zero (Product.second p) (Ordered.equal_to &compare (Product.first p) k))
-                (Map.Sorted.convert.into.list &m))
-            (fun (k : &K) . annotation &zero k &m) &L &back)))).
+        (accumulation.merging &zero Product.second (Map.Sorted.convert.into.list &m)
+          (List.map (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L)
+          (fun (k : &K) . Identity.reflexivity &zero) (Map.Sorted.conversion.order &m)
+          (accumulation.pairing (fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
+        (List.summation.mapping &plus &zero Product.second
+          (fun (j : &K) . Product.introduction j (annotation &zero j &m)) &L))).
 Qed.
 
 (* Map.Sorted.Annotated.sum.emptiness *)
@@ -2950,51 +3515,19 @@ Proof.
       (tree.revalue (fun (k : &K) (a : &A) . &times (&f k) a)) (Map.Sorted.convert.into.list &m)).
 Qed.
 
-(* Over the keys of [add m1 m2], which hold the keys of both. *)
+(* The two lists of pairs differ only by pairs that hold [zero]. *)
 (* Map.Sorted.Annotated.sum.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
-      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid.Abelian plus zero}
+      {A : Type} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m1 : Sorted compare A) (m2 : Sorted compare A),
       Coincident zero m1 m2 -> sum plus zero m1 = sum plus zero m2.
 Proof.
   intros K compare lt C A plus zero M m1 m2 h.
-  simpl Coincident in &h.
-  let proof sL := Map.Sorted.keys.order (add &plus &zero &m1 &m2).
-  lemma in1
-    : forall (k : &K), Map.Sorted.test.member k &m1 = true ->
-        (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
-  {
-    intros k c.
-    ipso
-      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
-        (membership.addition &plus &zero &m1 &m2 k (disjoin &c, _))).
-  }
-  lemma in2
-    : forall (k : &K), Map.Sorted.test.member k &m2 = true ->
-        (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list.
-  {
-    intros k c.
-    ipso
-      (modus aequans (Map.Sorted.keys.membership k (add &plus &zero &m1 &m2)),
-        (membership.addition &plus &zero &m1 &m2 k (disjoin _, &c))).
-  }
-  lemma same
-    : forall (k : &K), (Map.Sorted.keys (add &plus &zero &m1 &m2) contains_member k)%list ->
-        annotation &zero k &m1 = annotation &zero k &m2.
-  {
-    intros k _.
-    ipso (&h k).
-  }
+  leibniz (sum.expansion &m1), (sum.expansion &m2) in |- *.
   ipso
-    (Identity.transitivity
-      (sum.representation &m1 (Map.Sorted.keys (add &plus &zero &m1 &m2)) &sL &in1)
-      (Identity.transitivity
-        (List.summation.extensionality &plus &zero (fun (k : &K) . annotation &zero k &m1)
-          (fun (k : &K) . annotation &zero k &m2) (Map.Sorted.keys (add &plus &zero &m1 &m2))
-          &same)
-        (Identity.symmetry
-          (sum.representation &m2 (Map.Sorted.keys (add &plus &zero &m1 &m2)) &sL &in2)))).
+    (accumulation.coincidence &zero Product.second &m1 &m2
+      (fun (k : &K) . Identity.reflexivity &zero) &h).
 Qed.
 
 (* Map.Sorted.Annotated.sum.additivity *)
@@ -3602,29 +4135,20 @@ Proof.
           (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m))).
 Qed.
 
+(* [pushforward] is an [accumulate] that keeps each value as it is. *)
 (* Map.Sorted.Annotated.pushforward.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {lt : K -> K -> Prop} {C : Ordered compare lt}
       {A : Type} {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
-      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
-      {S : Semi.Ring plus zero times one} (h : K -> K') (m1 : Sorted compare A)
-      (m2 : Sorted compare A),
+      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
+      (h : K -> K') (m1 : Sorted compare A) (m2 : Sorted compare A),
       Coincident zero m1 m2 ->
       Coincident zero (pushforward plus zero compare' h m1) (pushforward plus zero compare' h m2).
 Proof.
-  intros K compare lt C A K' compare' lt' C' plus zero times one S h m1 m2 c.
-  simpl Coincident in |- *.
-  intro u.
-  leibniz
-    (pushforward.specification (times := &times) &h &m1 &u),
-    (pushforward.specification (times := &times) &h &m2 &u)
-    in |- *.
+  intros K compare lt C A K' compare' lt' C' plus zero M h m1 m2 c.
   ipso
-    (sum.congruence
-      (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m1)
-      (scale &times (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m2)
-      (scaling.congruence
-        (fun (k : &K) . Support.iverson &zero &one (Ordered.equal_to &compare' (&h k) &u)) &m1 &m2 &c)).
+    (accumulation.congruence &zero &h (fun (_ : &K) (a : &A) . a) &m1 &m2
+      (Map.Sorted.empty &compare') (fun (k : &K) . Identity.reflexivity &zero) &c).
 Qed.
 
 (* Map.Sorted.Annotated.pushforward.composition *)
@@ -3902,8 +4426,7 @@ Proof.
   {
     intros p _.
     leibniz
-      (pushforward.congruence (times := &times) (fun (k1 : &K1) . &h k1 (Product.first p)) &m1 &m1'
-        &c1 &u)
+      (pushforward.congruence (fun (k1 : &K1) . &h k1 (Product.first p)) &m1 &m1' &c1 &u)
       in |- *.
     quod idem est.
   }
