@@ -1026,6 +1026,35 @@ Proof.
       (modus aequans (tree.search.specification &C &j &w (tree.insert &compare &k &v &t) &o'), &ci).
 Qed.
 
+(* Map.Sorted.insertion.membership *)
+Theorem membership
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (j : K) (k : K) (v : V) (m : Sorted compare V),
+      test.member j (insert k v m) = true <-> j = k \/ test.member j m = true.
+Proof.
+  intros K compare V lt C j k v m.
+  match (Bool.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
+  - let proof same := modus aequans (Ordered.comparison.equality.reflection &j &k), &e.
+    leibniz &same in |- *.
+    simpl test.member in |- *.
+    leibniz (insertion.retrieval &k &v &m) in |- *.
+    divide et impera.
+    + intro h.
+      ipso (disjoin (refl &k), _).
+    + intro h.
+      quod idem est.
+  - let proof different := modus aequans (Ordered.comparison.equality.refutation &j &k), &n.
+    simpl test.member in |- *.
+    leibniz (insertion.independence &j &k &v &m &different) in |- *.
+    divide et impera.
+    + intro h.
+      ipso (disjoin _, &h).
+    + intro h.
+      match &h with | same | found end.
+      * ex (&different &same) quodlibet.
+      * ipso &found.
+Qed.
+
 (* Map.Sorted.insertion.congruence *)
 Theorem congruence
   : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
@@ -1281,6 +1310,35 @@ Proof.
       |- ci.
     ipso
       (modus aequans (tree.search.specification &C &j &w (tree.remove &compare &k &t) &o'), &ci).
+Qed.
+
+(* Map.Sorted.removal.membership *)
+Theorem membership
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {lt : K -> K -> Prop}
+      {C : Ordered compare lt} (j : K) (k : K) (m : Sorted compare V),
+      test.member j (remove k m) = true <-> test.member j m = true /\ ~ (j = k).
+Proof.
+  intros K compare V lt C j k m.
+  match (Bool.dichotomy (Ordered.equal_to &compare &j &k)) with | e | n end.
+  - let proof same := modus aequans (Ordered.comparison.equality.reflection &j &k), &e.
+    leibniz &same in |- *.
+    simpl test.member in |- *.
+    leibniz (removal.absence &k &m) in |- *.
+    divide et impera.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      match &h with | _ different end.
+      ex (&different (refl &k)) quodlibet.
+  - let proof different := modus aequans (Ordered.comparison.equality.refutation &j &k), &n.
+    simpl test.member in |- *.
+    leibniz (removal.independence &j &k &m &different) in |- *.
+    divide et impera.
+    + intro h.
+      ipso (conjoin &h, &different).
+    + intro h.
+      match &h with | found _ end.
+      ipso &found.
 Qed.
 
 (* Map.Sorted.removal.congruence *)
@@ -1600,6 +1658,22 @@ Proof.
     + simpl Option.map in |- *.
       quod idem est.
     + ipso &IHr.
+Qed.
+
+(* Map.Sorted.mapping.membership *)
+Theorem membership
+  : forall {K : Type} {compare : K -> K -> Comparison} {V : Type} {W : Type}
+      (f : V -> W) (k : K) (m : Sorted compare V),
+      test.member k (map f m) = test.member k m.
+Proof.
+  intros K compare V W f k m.
+  simpl test.member in |- *.
+  leibniz (mapping.search &f &k &m) in |- *.
+  match (find &k &m) with | | w end.
+  - simpl in |- *.
+    quod idem est.
+  - simpl in |- *.
+    quod idem est.
 Qed.
 
 (* Map.Sorted.mapping.keys *)
