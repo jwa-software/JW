@@ -5627,6 +5627,15 @@ Instance List_comparable
     ({| Comparable.equal_to := equal_to Comparable.equal_to
       ; Comparable.reflection := equality.reflection |}).
 
+(* A list is ordered lexicographically when its elements are ordered. *)
+Instance List_ordered
+  : forall {A : Type} {compare : A -> A -> Comparison} {lt : A -> A -> Prop} {C : Ordered compare lt},
+      Ordered (List.compare compare) (LessThan compare) :=
+  fun (A : Type) (compare : A -> A -> Comparison) (lt : A -> A -> Prop) (C : Ordered compare lt) .
+    ({| Ordered.transitivity  := comparison.transitivity C
+      ; Ordered.specification := comparison.specification C
+      ; Ordered.antisymmetry  := comparison.antisymmetry C |}).
+
 Module summation. (* List.summation *)
 
 (* List.summation.folding *)
@@ -7276,6 +7285,8 @@ End List. (* List *)
 Abbreviation List := List.T.
 
 Existing Instance List.List_comparable.
+
+Existing Instance List.List_ordered.
 
 Existing Instance List.Plus.List_Plus_comparable.
 

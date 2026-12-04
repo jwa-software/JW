@@ -2422,6 +2422,49 @@ Definition types_collection_all_computes_map_sorted_find
       = None
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
+Definition types_collection_all_delivers_list_ordered
+  : Ordered (List.compare Nat0.compare) (List.LessThan Nat0.compare)
+  := _.
+
+Definition types_collection_all_delivers_product_ordered
+  : Ordered (Product.compare Nat0.compare Nat0.compare) (Product.LessThan Nat0.compare Nat0.compare)
+  := _.
+
+Definition types_collection_all_computes_product_compare
+  : Product.compare Nat0.compare Nat0.compare
+      (Product.introduction 1%n0 5%n0) (Product.introduction 2%n0 0%n0)
+    = Comparison.Less
+    /\ Product.compare Nat0.compare Nat0.compare
+         (Product.introduction 1%n0 5%n0) (Product.introduction 1%n0 3%n0)
+       = Comparison.Greater
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_map_sorted_find_list_key
+  : Map.Sorted.find (1%n0 :: 2%n0 :: [])%list
+      (Map.Sorted.insert (1%n0 :: 2%n0 :: [])%list true
+        (Map.Sorted.insert (1%n0 :: [])%list false
+          (Map.Sorted.empty (List.compare Nat0.compare))))
+    = Some true
+    /\ Map.Sorted.find (2%n0 :: [])%list
+         (Map.Sorted.insert (1%n0 :: 2%n0 :: [])%list true
+           (Map.Sorted.insert (1%n0 :: [])%list false
+             (Map.Sorted.empty (List.compare Nat0.compare))))
+       = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_computes_map_sorted_find_product_key
+  : Map.Sorted.find (Product.introduction 1%n0 2%n0)
+      (Map.Sorted.insert (Product.introduction 1%n0 2%n0) true
+        (Map.Sorted.insert (Product.introduction 2%n0 1%n0) false
+          (Map.Sorted.empty (Product.compare Nat0.compare Nat0.compare))))
+    = Some true
+    /\ Map.Sorted.find (Product.introduction 1%n0 1%n0)
+         (Map.Sorted.insert (Product.introduction 1%n0 2%n0) true
+           (Map.Sorted.insert (Product.introduction 2%n0 1%n0) false
+             (Map.Sorted.empty (Product.compare Nat0.compare Nat0.compare))))
+       = None
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
 Definition types_collection_all_computes_map_sorted_test_member
   : Map.Sorted.test.member 3%n0
       (Map.Sorted.insert 2%n0 false
