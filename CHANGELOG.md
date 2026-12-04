@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.15.3 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.15.4 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.15.4 -- 2026-12-04
+
+- feat(float): add the IEEE 754 floating-point numbers F32 and F64 (#216)
 
 ## 0.15.3 -- 2026-12-04
 
