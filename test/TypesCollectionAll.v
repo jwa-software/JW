@@ -3727,6 +3727,28 @@ Definition types_collection_all_delivers_graph_directed_conversion_list_validity
       Graph.Directed.Valid (Graph.Directed.convert.from.list Nat0.compare l)
   := Graph.Directed.conversion.list.validity Nat0.compare.
 
+Definition types_collection_all_computes_graph_directed_reachable
+  : Menge.Sorted.convert.into.list
+      (Graph.Directed.reachable 1%n0 types_collection_all_graph_directed)
+    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list
+        (Graph.Directed.reachable 3%n0 types_collection_all_graph_directed)
+      = (3%n0 :: [])%list
+    /\ Menge.Sorted.convert.into.list
+        (Graph.Directed.reachable 9%n0 types_collection_all_graph_directed)
+      = (9%n0 :: [])%list
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition types_collection_all_computes_graph_directed_test_reachable
+  : Graph.Directed.test.reachable 1%n0 3%n0 types_collection_all_graph_directed = true
+    /\ Graph.Directed.test.reachable 3%n0 1%n0 types_collection_all_graph_directed = false
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition types_collection_all_delivers_graph_directed_reachability_reflection
+  : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0.compare),
+      Assert (Graph.Directed.test.reachable u v g) <-> Graph.Directed.Reachable u v g
+  := Graph.Directed.reachability.reflection.
+
 Definition types_collection_all_delivers_graph_directed_equivalence_reflection
   : forall (g1 : Graph.Directed Nat0.compare) (g2 : Graph.Directed Nat0.compare),
       Graph.Directed.test.equivalent g1 g2 = true <-> Graph.Directed.Equivalent g1 g2
