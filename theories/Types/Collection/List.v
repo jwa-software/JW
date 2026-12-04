@@ -16,6 +16,7 @@ From JW Require Import Types.Base.Bool.
 From JW Require Import Types.Base.Comparison.
 From JW Require Import Types.Base.Unit.
 From JW Require Import Types.Derived.Support.
+From JW Require Import Types.Former.Assert.
 From JW Require Import Types.Former.Option.
 From JW Require Import Types.Former.Product.
 From JW Require Import Types.Number.Nat.
@@ -760,6 +761,19 @@ End from. (* List.convert.from *)
 
 End convert. (* List.convert *)
 
+Module test. (* List.test *)
+
+(* Whether [a] is an element of [l], each element tested by [Comparable]. *)
+(* List.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> List A -> Bool] *)
+Fixpoint member {A : Type} {C : Comparable A} (a : A) (l : List A) : Bool :=
+  match l with
+  | []      => false
+  | b :: l' => (Comparable.equal_to a b || member a l')%bool
+  end.
+
+End test. (* List.test *)
+
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
  *)
@@ -1416,6 +1430,31 @@ Proof.
   - simpl in |- *.
     leibniz IH in |- *.
     quod idem est.
+Qed.
+
+(* List.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (l : List A),
+      Assert (test.member a l) <-> l contains_member a.
+Proof.
+  intros A C a l.
+  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  {
+    intro b.
+    ipso (Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b)).
+  }
+  simpl Container.Contains, List_container in |- *.
+  match &l with | | b l' by IH end per List.induction.
+  - simpl in |- *.
+    divide et impera.
+    + intro h.
+      ex &h quodlibet.
+    + intro h.
+      ex &h quodlibet.
+  - simpl test.member, List.Contains in |- *.
+    ipso
+      (Biconditional.transitivity (Assert.disjunction _ _)
+        (Disjunction.congruence (&head &b) &IH)).
 Qed.
 
 End membership. (* List.membership *)
@@ -6135,6 +6174,19 @@ Definition equal_to := fun {A : Type} (tester : A -> A -> Bool) .
     | _,         _         => false
     end.
 
+Module test. (* List.Plus.test *)
+
+(* Whether [a] is an element of [x], each element tested by [Comparable]. *)
+(* List.Plus.test.member *)
+(* [forall {A : Type} {C : Comparable A}, A -> Plus A -> Bool] *)
+Fixpoint member {A : Type} {C : Comparable A} (a : A) (x : Plus A) : Bool :=
+  match x with
+  | One  b    => Comparable.equal_to a b
+  | Cons b x' => (Comparable.equal_to a b || member a x')%bool
+  end.
+
+End test. (* List.Plus.test *)
+
 Module concatenation. (* List.Plus.concatenation *)
 
 (* List.Plus.concatenation.associativity *)
@@ -6225,6 +6277,27 @@ Qed.
 End over. (* List.Plus.membership.distributivity.over *)
 
 End distributivity. (* List.Plus.membership.distributivity *)
+
+(* List.Plus.membership.reflection *)
+Theorem reflection
+  : forall {A : Type} {C : Comparable A} (a : A) (x : Plus A),
+      Assert (test.member a x) <-> x contains_member a.
+Proof.
+  intros A C a x.
+  lemma head : forall (b : &A), Assert (Comparable.equal_to &a b) <-> &a = b.
+  {
+    intro b.
+    ipso (Biconditional.transitivity (Assert.specification _) (Comparable.reflection &a b)).
+  }
+  simpl Container.Contains, List_Plus_container in |- *.
+  match &x with | b | b x' by IH end per Plus.induction.
+  - simpl test.member, Plus.Contains in |- *.
+    ipso (&head &b).
+  - simpl test.member, Plus.Contains in |- *.
+    ipso
+      (Biconditional.transitivity (Assert.disjunction _ _)
+        (Disjunction.congruence (&head &b) &IH)).
+Qed.
 
 End membership. (* List.Plus.membership *)
 
@@ -7135,6 +7208,22 @@ Definition equal_to := fun {n : Nat0} {A : Type} (tester : A -> A -> Bool) (x : 
                          (y : Fixed n A) .
   List.equal_to tester (convert.into.list x) (convert.into.list y).
 
+(* [a] is an element of [x], read on the list of its elements. *)
+(* List.Fixed.Contains *)
+(* [forall {n : Nat0} {A : Type}, A -> Fixed n A -> Prop] *)
+Definition Contains := fun {n : Nat0} {A : Type} (a : A) (x : Fixed n A) .
+  List.Contains a (convert.into.list x).
+
+Module test. (* List.Fixed.test *)
+
+(* Whether [a] is an element of [x], read on the list of its elements. *)
+(* List.Fixed.test.member *)
+(* [forall {n : Nat0} {A : Type} {C : Comparable A}, A -> Fixed n A -> Bool] *)
+Definition member := fun {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A) .
+  List.test.member a (convert.into.list x).
+
+End test. (* List.Fixed.test *)
+
 Module conversion. (* List.Fixed.conversion *)
 
 Module list. (* List.Fixed.conversion.list *)
@@ -7198,6 +7287,20 @@ Qed.
 End list. (* List.Fixed.conversion.list *)
 
 End conversion. (* List.Fixed.conversion *)
+
+Module membership. (* List.Fixed.membership *)
+
+(* List.Fixed.membership.reflection *)
+Theorem reflection
+  : forall {n : Nat0} {A : Type} {C : Comparable A} (a : A) (x : Fixed n A),
+      Assert (test.member a x) <-> Contains a x.
+Proof.
+  intros n A C a x.
+  simpl test.member, Contains in |- *.
+  ipso (List.membership.reflection &a (convert.into.list &x)).
+Qed.
+
+End membership. (* List.Fixed.membership *)
 
 Module mapping. (* List.Fixed.mapping *)
 
@@ -7360,9 +7463,7 @@ Instance List_Fixed_sized
 Instance List_Fixed_container
   : forall {n : Nat0} {A : Type}, Container (List.Fixed n A) A :=
   fun (n : Nat0) (A : Type) .
-    ({| Container.Contains :=
-          fun (a : A) (x : List.Fixed n A) .
-            List.Contains a (List.Fixed.convert.into.list x) |}).
+    ({| Container.Contains := @List.Fixed.Contains n A |}).
 
 (* Only a semigroup, where [List] is a monoid: the identity would be an empty
  * non-empty list.
