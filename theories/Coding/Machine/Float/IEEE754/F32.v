@@ -55,11 +55,11 @@ Module exponent. (* Format.exponent *)
 
 (* Format.exponent.maximum *)
 (* [Bin.Signed] *)
-Definition maximum := 1111111%b_signed.
+Definition maximum := 1111111%b.
 
 (* Format.exponent.minimum *)
 (* [Bin.Signed] *)
-Definition minimum := (-1111110)%b_signed.
+Definition minimum := (-1111110)%b.
 
 Module maximum. (* Format.exponent.maximum *)
 
@@ -74,7 +74,7 @@ End maximum. (* Format.exponent.maximum *)
 Module minimum. (* Format.exponent.minimum *)
 
 (* Format.exponent.minimum.specification *)
-Theorem specification : exponent.minimum = (1 - exponent.maximum)%b_signed.
+Theorem specification : exponent.minimum = (1 - exponent.maximum)%b.
 Proof.
   ipso (refl exponent.minimum).
 Qed.

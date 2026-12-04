@@ -2246,7 +2246,7 @@ Definition coding_machine_all_computes_f32_classify_signaling_nan
 
 Definition coding_machine_all_computes_f32_convert_into_representation
   : F32.convert.into.representation (F32.convert.from.bits 0x3F800000%u32)
-      = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b_signed I
+      = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f32_nan_quiet
@@ -2292,44 +2292,44 @@ Definition coding_machine_all_delivers_f32_negation_sign
 
 Definition coding_machine_all_computes_f32_round_ties_even_tie
   : F32.convert.into.representation
-      (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b_signed)
-      = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b_signed I
+      (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b)
+      = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f32_round_ties_away_tie
   : F32.convert.into.representation
-      (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b_signed)
-      = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b_signed I
+      (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b)
+      = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f32_round_ties_even_underflow
   : F32.round.ties.even
-      0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b_signed
+      0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b
       = F32.zero.positive
     /\ F32.round.ties.even
-      1 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b_signed
+      1 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b
       = F32.zero.negative
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_f32_round_ties_away_underflow
   : F32.convert.into.representation
       (F32.round.ties.away
-        0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b_signed)
-      = F32.Representation.Finite 0 1%nat0_fast (- 149%nat0_fast_decimal)%b_signed I
+        0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b)
+      = F32.Representation.Finite 0 1%nat0_fast (- 149%nat0_fast_decimal)%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f32_round_overflow
   : F32.round.ties.even
-      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
       = F32.infinity.positive
     /\ F32.round.ties.away
-      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      0 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
       = F32.infinity.positive
     /\ F32.round.ties.even
-      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
       = F32.infinity.negative
     /\ F32.round.ties.away
-      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b_signed
+      1 (2%nat0_fast_decimal ^ 128%nat0_fast_decimal)%nat0_fast 1%nat_fast 0%b
       = F32.infinity.negative
   := conjoin (Identity.reflexivity _),
       (conjoin (Identity.reflexivity _),
@@ -2337,9 +2337,9 @@ Definition coding_machine_all_computes_f32_round_overflow
 
 Definition coding_machine_all_computes_f32_round_ties_even_representable
   : F32.convert.into.representation
-      (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b_signed)
+      (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b)
       = F32.Representation.Finite
-          0 12582912%nat0_fast_decimal (- 22%nat0_fast_decimal)%b_signed I
+          0 12582912%nat0_fast_decimal (- 22%nat0_fast_decimal)%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f32_add
@@ -2385,7 +2385,7 @@ Definition coding_machine_all_computes_f64_classify_signaling_nan
 Definition coding_machine_all_computes_f64_convert_into_representation
   : F64.convert.into.representation (F64.convert.from.bits 0x3FF0000000000000%u64)
       = F64.Representation.Finite
-          0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b_signed I
+          0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f64_nan_quiet
@@ -2408,17 +2408,17 @@ Definition coding_machine_all_delivers_f64_conversion_representation_section
 
 Definition coding_machine_all_computes_f64_round_ties_even_tie
   : F64.convert.into.representation
-      (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b_signed)
-      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b_signed I
+      (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b)
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b I
     /\ F64.convert.into.representation
-      (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b_signed)
-      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b_signed I
+      (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b I
   := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
 
 Definition coding_machine_all_computes_f64_round_ties_away_tie
   : F64.convert.into.representation
-      (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b_signed)
-      = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b_signed I
+      (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
+      = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b I
   := Identity.reflexivity _.
 
 Definition coding_machine_all_computes_f64_add
