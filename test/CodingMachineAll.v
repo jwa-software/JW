@@ -2477,3 +2477,112 @@ Definition coding_machine_all_computes_f64_root_square_nan
 Definition coding_machine_all_computes_f64_root_square_zero
   : F64.root.square IEEE754.Rounding.TiesToEven F64.zero.negative = F64.zero.negative
   := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f32_ordered
+  : forall (x : F32) (y : F32), F32.totalOrder.LessThan x y \/ x = y \/ F32.totalOrder.LessThan y x
+  := Ordered.order.strict.trichotomy.
+
+Definition coding_machine_all_delivers_f64_ordered
+  : forall (x : F64) (y : F64), F64.totalOrder.LessThan x y \/ x = y \/ F64.totalOrder.LessThan y x
+  := Ordered.order.strict.trichotomy.
+
+Definition coding_machine_all_computes_f32_compare_totalOrder_zero
+  : F32.compare.totalOrder F32.zero.negative F32.zero.positive = Comparison.Less
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_compare_totalOrder_nan
+  : F32.compare.totalOrder F32.infinity.positive F32.nan.quiet = Comparison.Less
+    /\ F32.compare.totalOrder
+        (F32.convert.from.bits 0xFFC00000%u32) F32.infinity.negative
+      = Comparison.Less
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f32_compare_totalOrder_numbers
+  : F32.compare.totalOrder
+      (F32.convert.from.bits 0x3F800000%u32) (F32.convert.from.bits 0x40000000%u32)
+      = Comparison.Less
+    /\ F32.compare.totalOrder
+        (F32.convert.from.bits 0xC0000000%u32) (F32.convert.from.bits 0xBF800000%u32)
+      = Comparison.Less
+  := conjoin (Identity.reflexivity _), (Identity.reflexivity _).
+
+Definition coding_machine_all_computes_f64_compare_totalOrder_zero
+  : F64.compare.totalOrder F64.zero.negative F64.zero.positive = Comparison.Less
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_computes_f32_compare_numeric
+  : F32.compare.numeric F32.zero.negative F32.zero.positive = Some Comparison.Equal
+    /\ F32.compare.numeric F32.nan.quiet F32.nan.quiet = None
+    /\ F32.compare.numeric
+        (F32.convert.from.bits 0x40000000%u32) (F32.convert.from.bits 0x3F800000%u32)
+      = Some Comparison.Greater
+  := conjoin (Identity.reflexivity _), (conjoin (Identity.reflexivity _), (Identity.reflexivity _)).
+
+Definition coding_machine_all_computes_f64_compare_numeric
+  : F64.compare.numeric F64.infinity.negative F64.zero.positive = Some Comparison.Less
+  := Identity.reflexivity _.
+
+Definition coding_machine_all_delivers_f32_comparison_totalOrder_agreement
+  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+      F32.convert.into.rational x = Some qx
+      -> F32.convert.into.rational y = Some qy
+      -> Rational.Rational.LessThan qx qy
+      -> F32.compare.totalOrder x y = Comparison.Less
+  := F32.comparison.totalOrder.agreement.
+
+Definition coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
+  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+      F32.convert.into.rational x = Some qx
+      -> F32.convert.into.rational y = Some qy
+      -> F32.compare.totalOrder x y = Comparison.Less
+      -> Rational.Rational.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
+  := F32.comparison.totalOrder.monotonicity.
+
+Definition coding_machine_all_delivers_f32_comparison_totalOrder_nan_positive
+  : forall (x : F32),
+      F32.test.nan x = true
+      -> F32.test.sign.minus x = false
+      -> F32.compare.totalOrder F32.infinity.positive x = Comparison.Less
+  := F32.comparison.totalOrder.nan.positive.
+
+Definition coding_machine_all_delivers_f64_comparison_totalOrder_nan_negative
+  : forall (x : F64),
+      F64.test.nan x = true
+      -> F64.test.sign.minus x = true
+      -> F64.compare.totalOrder x F64.infinity.negative = Comparison.Less
+  := F64.comparison.totalOrder.nan.negative.
+
+Definition coding_machine_all_delivers_f32_comparison_numeric_agreement
+  : forall (x : F32) (y : F32) (qx : Rational.Rational.T) (qy : Rational.Rational.T),
+      F32.convert.into.rational x = Some qx
+      -> F32.convert.into.rational y = Some qy
+      -> F32.compare.numeric x y = Some (Rational.Rational.compare qx qy)
+  := F32.comparison.numeric.agreement.
+
+Definition coding_machine_all_delivers_f64_comparison_numeric_nan
+  : forall (x : F64) (y : F64),
+      F64.test.nan x = true \/ F64.test.nan y = true -> F64.compare.numeric x y = None
+  := F64.comparison.numeric.nan.
+
+Definition coding_machine_all_delivers_f32_comparison_numeric_reflexivity
+  : forall (x : F32), F32.test.nan x = false -> F32.compare.numeric x x = Some Comparison.Equal
+  := F32.comparison.numeric.reflexivity.
+
+Definition coding_machine_all_delivers_f64_comparison_numeric_antisymmetry
+  : forall (x : F64) (y : F64),
+      F64.compare.numeric x y = Option.map Comparison.transpose (F64.compare.numeric y x)
+  := F64.comparison.numeric.antisymmetry.
+
+Definition coding_machine_all_delivers_f32_comparison_numeric_infinity_positive
+  : forall (x : F32),
+      F32.test.nan x = false
+      -> x = F32.infinity.positive
+        \/ F32.compare.numeric x F32.infinity.positive = Some Comparison.Less
+  := F32.comparison.numeric.infinity.positive.
+
+Definition coding_machine_all_delivers_f64_comparison_numeric_infinity_negative
+  : forall (x : F64),
+      F64.test.nan x = false
+      -> x = F64.infinity.negative
+        \/ F64.compare.numeric F64.infinity.negative x = Some Comparison.Less
+  := F64.comparison.numeric.infinity.negative.
