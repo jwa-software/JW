@@ -249,9 +249,12 @@ Instance Closure_Transitive_transitive
   fun {A : Type} {R : A -> A -> Prop} .
     ({| Transitive.transitivity := Closure.Transitive.transitivity |}).
 
-(* The laws [euclid] joins the steps of an order with. *)
+(* What [euclid] reads a step of an order by, and the laws it joins two such
+ * steps with.
+ *)
 #[global] Ltac2 Set EUCLID.orders := fun () =>
   Some {
+    EUCLID.strict_order := constr:(@Order.Partial.Strict.T);
     EUCLID.closure := constr:(@Closure.Reflexive.T);
     EUCLID.transitivity := constr:(@Transitive.transitivity);
     EUCLID.closed_transitivity := constr:(@Closure.Reflexive.transitivity);
