@@ -1913,12 +1913,20 @@ Proof.
     = (&n + (&m + &l))%n   per Nat.addition.commutativity (&m + &l)%n &n).
 Qed.
 
-Example core_tactic_all_delivers_euclid_backward
+Example core_tactic_all_delivers_euclid_flipped
   : forall (l : Nat) (m : Nat) (n : Nat), (l + (m + n) = (l + m) + n)%n.
 Proof.
   intros l m n.
   euclid (&l + (&m + &n))%n
-    = ((&l + &m) + &n)%n   per <- Nat.addition.associativity &l &m &n.
+    = ((&l + &m) + &n)%n   per Nat.addition.associativity &l &m &n.
+Qed.
+
+Example core_tactic_all_delivers_euclid_flipped_where_both_sides_occur
+  : forall (m : Nat) (n : Nat), m = n -> (m + n = m + m)%n.
+Proof.
+  intros m n e.
+  euclid (&m + &n)%n
+    = (&m + &m)%n   per &e.
 Qed.
 
 Example core_tactic_all_delivers_euclid_list
@@ -1936,7 +1944,7 @@ Proof.
   intros m n p e f.
   euclid (&m + &m)%n
     = (&n + &n)%n   per &e
-    = (&p + &p)%n   per <- &f.
+    = (&p + &p)%n   per &f.
 Qed.
 
 Example core_tactic_all_delivers_euclid_step_as_written
@@ -1973,7 +1981,7 @@ Example core_tactic_all_delivers_euclid_refusing
 Proof.
   intros m n e.
   Fail euclid (&m + &n)%n
-    = (&n + &m)%n   per Nat.addition.commutativity &n &m.
+    = (&n + &m)%n   per Nat.addition.associativity &m &n &n.
   Fail euclid (&m + &n)%n
     = (&n + &m)%n   per &e, Nat.addition.commutativity &m &n.
   Fail euclid (&m + &n)%n

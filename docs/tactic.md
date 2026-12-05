@@ -141,7 +141,7 @@ Qed.
 ```
 
 - **A step is a relation, the formula it reaches, and its reason after `per`.** Neither the formula nor the reason takes parentheses.
-- **A step with `=` rewrites.** Its reason is an equation, and the step holds when the formula before it, with the equation's left side replaced by its right, is the formula written. `<- <e>` replaces the right side by the left, several reasons separated by commas are used in turn, and `per definitionem` says that the two formulas are the same by computation.
+- **A step with `=` rewrites.** Its reason is an equation, and the step holds when the formula before it, with one side of the equation replaced by the other, is the formula written. The equation is read as written or the other way round, whichever gives the step, since the formula the step reaches is written down. Several reasons separated by commas are used in turn, and `per definitionem` says that the two formulas are the same by computation.
 - **A step with an order or a connective is proved by its reason**: `<` and `<=`, `>` and `>=`, `->` and `<->`. Steps of `<` and `<=` together state `<`, as `squeezed` does; steps of `->` and `<->` together state `->`.
 - **The chain has three forms.** Alone, it closes the goal. Ended by `|- <p>`, it adds what it states to the context as `<p>`. Inside a term it is a term: `let proof h : a < c := euclid ...`, `ipso (euclid ...)`.
 - **Any relation with an infix symbol can be given steps.** The file that defines the relation declares them, as `theories/Relation/Lattice.v` does for the order of a lattice, `[=` and `[[`; two steps of one relation join by its instance of `Transitive`.

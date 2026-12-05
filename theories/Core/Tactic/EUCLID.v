@@ -50,15 +50,18 @@ Local Unset Elimination Schemes.
  * <reasons> of a step with [=] is one reason, or several separated by commas
  * and used in turn:
  *
- *   <j>             the equation <j> proves, its left side replaced by its
- *                   right side in the formula before
- *   <- <j>          the same, the right side replaced by the left
+ *   <j>             the equation <j> proves, one of its sides replaced by
+ *                   the other in the formula before
  *   definitionem    the two formulas are the same by computation; it stands
  *                   alone
  *
  * Such a step holds when the formula before it, rewritten by its reasons, is
  * the formula written: the two are compared as written, nothing reduced. A
  * single <j> that proves the step itself, up to computation, holds as well.
+ * An equation is read as written, its left side replaced by its right, and
+ * the other way round where that reading does not give the step: the
+ * formula a step reaches is written, so the direction is no choice left to
+ * the tactic.
  * A step with any other relation takes that one form only: its reason is
  * the proof of the step.
  *
@@ -107,8 +110,7 @@ Arguments Related {A} _.
 (* One reason of a step, as it was written. *)
 (* EUCLID.Reason *)
 Inductive Reason : Type :=
-  | forward    : forall {P : Prop} (_ : P), Reason
-  | backward   : forall {P : Prop} (_ : P), Reason
+  | proof      : forall {P : Prop} (_ : P), Reason
   | definition : Reason.
 
 (* What follows a [per]: the reasons of the step it closes, then the steps
@@ -133,11 +135,9 @@ Inductive Chain : Type :=
 
 End EUCLID. (* EUCLID *)
 
-Notation "j" := (EUCLID.forward j)
+Notation "j" := (EUCLID.proof j)
   (in custom euclid_reason at level 69, j constr at level 69, only parsing).
-Notation "<- j" := (EUCLID.backward j)
-  (in custom euclid_reason at level 69, j constr at level 69, only parsing).
-(* At the level of the two above, so that the word is read before a term is
+(* At the level of the one above, so that the word is read before a term is
  * tried.
  *)
 #[warnings="-closed-notation-not-level-0"]
@@ -227,7 +227,7 @@ Ltac2 Type relation :=
   [ Equal | Less | LessEqual | Greater | GreaterEqual | Conditional | Biconditional
   | Related (constr) ].
 
-Ltac2 Type reason := [ Forward (constr) | Backward (constr) | Computation ].
+Ltac2 Type reason := [ Proved (constr) | Computation ].
 
 Ltac2 malformed (c : constr) :=
   Local.refuse [says "euclid: "; Message.of_constr c; says " is not a chain as euclid reads one"].
@@ -253,8 +253,7 @@ Ltac2 read_relation (c : constr) : relation :=
 
 Ltac2 read_reason (c : constr) : reason :=
   let (head, arguments) := taken_apart c in
-  if Constr.equal head constr:(@EUCLID.forward) then Forward (Array.get arguments 1)
-  else if Constr.equal head constr:(@EUCLID.backward) then Backward (Array.get arguments 1)
+  if Constr.equal head constr:(@EUCLID.proof) then Proved (Array.get arguments 1)
   else if Constr.equal head constr:(EUCLID.definition) then Computation
   else malformed c.
 
@@ -291,8 +290,7 @@ Ltac2 at_step (index : int) : message :=
 
 Ltac2 reason_message (r : reason) : message :=
   match r with
-  | Forward j => Message.of_constr j
-  | Backward j => Message.concat (says "<- ") (Message.of_constr j)
+  | Proved j => Message.of_constr j
   | Computation => says "definitionem"
   end.
 
@@ -324,34 +322,63 @@ Ltac2 equation_of (index : int) (j : constr) : constr * constr * constr :=
 Ltac2 Type outcome := [ Rewritten (constr, constr) | Absent (message) ].
 
 (* <current> with one side of the equation <j> put for the other, and the
- * proof that <current> equals it; [Absent] when that side does not occur.
+ * proof that <current> equals it. The equation is read as written where its
+ * left side occurs, and the other way round where only its right side does;
+ * where the formula to reach is known, in <wanted>, the reading that reaches
+ * it is taken. [Absent] when neither side occurs.
  *)
 Ltac2 rewrite_once
-  (index : int) (ty : constr) (current : constr) (forward : bool) (j : constr) : outcome :=
+  (index : int) (ty : constr) (current : constr) (wanted : constr option) (j : constr) : outcome :=
   let (t, l, r) := equation_of index j in
-  let from := if forward then l else r in
-  let to := if forward then r else l in
-  match LEIBNIZ.rewritten t from to current with
-  | Some (motive, after) =>
-      if LEIBNIZ.well_typed motive
-      then
-        let e := if forward then j else constr:(@Identity.symmetry $t $l $r $j) in
-        Rewritten after constr:(@Identity.congruence $t $ty $from $to $motive $e)
-      else
-        Local.refuse [at_step index; says "putting "; Message.of_constr to; says " for ";
-                      Message.of_constr from; says " in "; Message.of_constr current;
-                      says " does not give a well-typed formula"]
+  let read (forward : bool) : (constr * constr) option :=
+    let from := if forward then l else r in
+    let to := if forward then r else l in
+    match LEIBNIZ.rewritten t from to current with
+    | Some (motive, after) =>
+        if LEIBNIZ.well_typed motive
+        then
+          let e := if forward then j else constr:(@Identity.symmetry $t $l $r $j) in
+          Some (after, constr:(@Identity.congruence $t $ty $from $to $motive $e))
+        else
+          Local.refuse [at_step index; says "putting "; Message.of_constr to; says " for ";
+                        Message.of_constr from; says " in "; Message.of_constr current;
+                        says " does not give a well-typed formula"]
+    | None => None
+    end in
+  let reaches (found : (constr * constr) option) : bool :=
+    match found with
+    | Some (after, _) =>
+        match wanted with
+        | Some w => Constr.equal after w
+        | None => false
+        end
+    | None => false
+    end in
+  let as_written := read true in
+  let chosen :=
+    match as_written with
+    | Some _ =>
+        if reaches as_written
+        then as_written
+        else
+          let flipped := read false in
+          if reaches flipped then flipped else as_written
+    | None => read false
+    end in
+  match chosen with
+  | Some (after, p) => Rewritten after p
   | None =>
-      Absent (Message.concat (Message.of_constr from)
-               (Message.concat (says " does not occur in ") (Message.of_constr current)))
+      Absent (Message.concat (says "neither side of ")
+               (Message.concat (Message.of_constr (Constr.type j))
+                 (Message.concat (says " occurs in ") (Message.of_constr current))))
   end.
 
 (* <current> rewritten by each reason in turn, with the proof that <left>
- * equals the result.
+ * equals the result. The last reason has to reach <right>.
  *)
 Ltac2 rec rewrite_all
-  (index : int) (ty : constr) (left : constr) (current : constr) (proof : constr option)
-  (reasons : reason list) : outcome :=
+  (index : int) (ty : constr) (left : constr) (right : constr) (current : constr)
+  (proof : constr option) (reasons : reason list) : outcome :=
   match reasons with
   | [] =>
       match proof with
@@ -359,10 +386,14 @@ Ltac2 rec rewrite_all
       | None => Absent (says "no reason is given")
       end
   | r :: rest =>
+      let wanted :=
+        match rest with
+        | [] => Some right
+        | _ => None
+        end in
       let once :=
         match r with
-        | Forward j => rewrite_once index ty current true j
-        | Backward j => rewrite_once index ty current false j
+        | Proved j => rewrite_once index ty current wanted j
         | Computation =>
             Local.refuse [at_step index; says "definitionem stands alone, with no other reason"]
         end in
@@ -373,7 +404,7 @@ Ltac2 rec rewrite_all
             | Some q => constr:(@Identity.transitivity $ty $left $current $after $q $p)
             | None => p
             end in
-          rewrite_all index ty left after (Some joined) rest
+          rewrite_all index ty left right after (Some joined) rest
       | Absent m => Absent m
       end
   end.
@@ -385,6 +416,19 @@ Ltac2 proves (j : constr) (statement : constr) : bool :=
   Control.once_plus
     (fun () => let _ := constr:($j : $statement) in true)
     (fun _ => false).
+
+(* <j> as a proof of <statement>, up to computation, as written or the other
+ * way round.
+ *)
+Ltac2 proof_of_step (j : constr) (statement : constr) : constr option :=
+  if proves j statement
+  then Some j
+  else
+    Control.once_plus
+      (fun () =>
+        let flipped := constr:(Identity.symmetry $j) in
+        if proves flipped statement then Some flipped else None)
+      (fun _ => None).
 
 (* The proof of [<left> = <right>] the reasons give: the rewriting first,
  * which compares as written, and then the one reason taken as the proof of
@@ -404,17 +448,18 @@ Ltac2 equal_step
   | _ =>
       let as_written (m : message) :=
         match reasons with
-        | [Forward j] =>
-            if proves j statement
-            then j
-            else
-              Local.refuse [at_step index; Message.of_constr j; says " does not prove ";
-                            Message.of_constr statement; says ": "; m]
+        | [Proved j] =>
+            match proof_of_step j statement with
+            | Some p => p
+            | None =>
+                Local.refuse [at_step index; Message.of_constr j; says " does not prove ";
+                              Message.of_constr statement; says ": "; m]
+            end
         | _ =>
             Local.refuse [at_step index; says "the reasons "; reasons_message reasons;
                           says " do not prove "; Message.of_constr statement; says ": "; m]
         end in
-      match rewrite_all index ty left left None reasons with
+      match rewrite_all index ty left right left None reasons with
       | Rewritten after p =>
           if Constr.equal after right
           then p
@@ -503,7 +548,7 @@ Ltac2 order_step
   let symbol := if strict then "<" else "<=" in
   let j :=
     match reasons with
-    | [Forward j] => j
+    | [Proved j] => j
     | _ =>
         Local.refuse [at_step index; says "a step with an order takes one reason, the proof of ";
                       says "the step, and "; reasons_message reasons; says " is not one"]
@@ -562,7 +607,7 @@ Ltac2 order_step
  *)
 Ltac2 proved_step (index : int) (statement : constr) (reasons : reason list) : constr :=
   match reasons with
-  | [Forward j] =>
+  | [Proved j] =>
       if proves j statement
       then j
       else
