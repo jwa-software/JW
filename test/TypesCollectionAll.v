@@ -3287,6 +3287,36 @@ Example types_collection_all_delivers_map_sorted_annotated_sum_multiplicativity
       = Nat0.mul (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m1) (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero m2)
   := Map.Sorted.Annotated.sum.multiplicativity.
 
+Example types_collection_all_delivers_map_sorted_annotated_sum_weighting_convolution
+  : forall (f : Nat0 -> Nat0) (h : Nat0 -> Nat0 -> Nat0) (m1 : Map.Sorted Nat0.compare Nat0)
+      (m2 : Map.Sorted Nat0.compare Nat0),
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Sorted.Annotated.scale Nat0.mul f
+          (Map.Sorted.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.compare h m1 m2))
+      = List.summation Nat0.add Nat0.Zero
+          (fun (p1 : Product Nat0 Nat0) .
+            List.summation Nat0.add Nat0.Zero
+              (fun (p2 : Product Nat0 Nat0) .
+                Nat0.mul (f (h (Product.first p1) (Product.first p2)))
+                  (Nat0.mul (Product.second p1) (Product.second p2)))
+              (Map.Sorted.convert.into.list m2))
+          (Map.Sorted.convert.into.list m1)
+  := Map.Sorted.Annotated.sum.weighting.convolution.
+
+Example types_collection_all_delivers_map_sorted_annotated_sum_weighting
+  : forall (f : Nat0 -> Nat0) (h : Nat0 -> Nat0) (g : Nat0 -> Nat0 -> Nat0)
+      (m : Map.Sorted Nat0.compare Nat0) (init : Map.Sorted Nat0.compare Nat0),
+      Map.Sorted.Annotated.sum Nat0.add Nat0.Zero
+        (Map.Sorted.Annotated.scale Nat0.mul f
+          (Map.Sorted.Annotated.accumulate Nat0.add Nat0.Zero h g m init))
+      = Nat0.add
+          (Map.Sorted.Annotated.sum Nat0.add Nat0.Zero (Map.Sorted.Annotated.scale Nat0.mul f init))
+          (List.summation Nat0.add Nat0.Zero
+            (fun (p : Product Nat0 Nat0) .
+              Nat0.mul (f (h (Product.first p))) (g (Product.first p) (Product.second p)))
+            (Map.Sorted.convert.into.list m))
+  := Map.Sorted.Annotated.sum.weighting.
+
 Example types_collection_all_delivers_map_sorted_annotated_sum_monotonicity
   : forall (R : Nat0 -> Nat0 -> Prop) (m1 : Map.Sorted Nat0.compare Nat0)
       (m2 : Map.Sorted Nat0.compare Nat0),

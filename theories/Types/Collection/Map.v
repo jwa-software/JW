@@ -4032,6 +4032,96 @@ Proof.
   quod idem est.
 Qed.
 
+Module weighting. (* Map.Sorted.Annotated.sum.weighting *)
+
+(* The weighted sum after [convolve]: every two pairs add the product of
+ * their annotations, weighted by [f] at the key they went to.
+ *)
+(* Map.Sorted.Annotated.sum.weighting.convolution *)
+Theorem convolution
+  : forall {K1 : Type} {compare1 : K1 -> K1 -> Comparison} {K2 : Type}
+      {compare2 : K2 -> K2 -> Comparison} {A : Type}
+      {K' : Type} {compare' : K' -> K' -> Comparison} {lt' : K' -> K' -> Prop}
+      {C' : Ordered compare' lt'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
+      {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K1 -> K2 -> K')
+      (m1 : Sorted compare1 A) (m2 : Sorted compare2 A),
+      sum plus zero (scale times f (convolve plus zero times compare' h m1 m2))
+      = List.summation plus zero
+          (fun (p1 : Product K1 A) .
+            List.summation plus zero
+              (fun (p2 : Product K2 A) .
+                times (f (h (Product.first p1) (Product.first p2)))
+                  (times (Product.second p1) (Product.second p2)))
+              (Map.Sorted.convert.into.list m2))
+          (Map.Sorted.convert.into.list m1).
+Proof.
+  intros K1 compare1 K2 compare2 A K' compare' lt' C' plus zero times one S f h m1 m2.
+  lemma general
+    : forall (l : List (Product &K1 &A)) (acc : Sorted &compare' &A),
+        sum &plus &zero
+          (scale &times &f
+            (List.fold.left
+              (fun (acc0 : Sorted &compare' &A) (p : Product &K1 &A) .
+                accumulate &plus &zero (&h (Product.first p))
+                  (fun (_ : &K2) (b : &A) . &times (Product.second p) b) &m2 acc0)
+              acc l))
+        = &plus (sum &plus &zero (scale &times &f acc))
+            (List.summation &plus &zero
+              (fun (p1 : Product &K1 &A) .
+                List.summation &plus &zero
+                  (fun (p2 : Product &K2 &A) .
+                    &times (&f (&h (Product.first p1) (Product.first p2)))
+                      (&times (Product.second p1) (Product.second p2)))
+                  (Map.Sorted.convert.into.list &m2))
+              l).
+  {
+    intro l.
+    match &l with | | p l' by IH end per List.induction.
+    - intro acc.
+      match (Monoid.identity (op := &plus) (sum &plus &zero (scale &times &f &acc))) with | _ r end.
+      ipso &r.
+    - intro acc.
+      let proof i
+        := &IH
+            (accumulate &plus &zero (&h (Product.first &p))
+              (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 &acc).
+      leibniz
+        (sum.weighting (plus := &plus) &f (&h (Product.first &p))
+          (fun (_ : &K2) (b : &A) . &times (Product.second &p) b) &m2 &acc)
+        in &i.
+      ipso (Identity.transitivity &i (Semi.Group.associativity (op := &plus) _ _ _)).
+  }
+  lemma whole
+    : sum &plus &zero (scale &times &f (convolve &plus &zero &times &compare' &h &m1 &m2))
+      = &plus &zero
+          (List.summation &plus &zero
+            (fun (p1 : Product &K1 &A) .
+              List.summation &plus &zero
+                (fun (p2 : Product &K2 &A) .
+                  &times (&f (&h (Product.first p1) (Product.first p2)))
+                    (&times (Product.second p1) (Product.second p2)))
+                (Map.Sorted.convert.into.list &m2))
+            (Map.Sorted.convert.into.list &m1)).
+  {
+    ipso (&general (Map.Sorted.convert.into.list &m1) (Map.Sorted.empty &compare')).
+  }
+  leibniz &whole in |- *.
+  match
+    (Monoid.identity (op := &plus)
+      (List.summation &plus &zero
+        (fun (p1 : Product &K1 &A) .
+          List.summation &plus &zero
+            (fun (p2 : Product &K2 &A) .
+              &times (&f (&h (Product.first p1) (Product.first p2)))
+                (&times (Product.second p1) (Product.second p2)))
+            (Map.Sorted.convert.into.list &m2))
+        (Map.Sorted.convert.into.list &m1)))
+    with | z _ end.
+  ipso &z.
+Qed.
+
+End weighting. (* Map.Sorted.Annotated.sum.weighting *)
+
 (* A relation that [plus] keeps holds between two sums when it holds between
  * the annotations at every key.
  *)
