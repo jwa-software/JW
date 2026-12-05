@@ -788,8 +788,11 @@ Proof.
           in |- *.
         ipso (Identity.reflexivity (&k * Weekday.days.in'.week + Weekday.days.in'.week)).
       }
-      let proof v := Closure.Reflexive.left.absorption &u &short.
-      let proof g := Closure.Reflexive.left.absorption &t &v.
+      euclid &k * Weekday.days.in'.week + Weekday.days.in'.week
+        <= Date.days.before.year &y + 3                               per &t
+        <= &k * Weekday.days.in'.week + 3 + 3                         per &u
+        <  &k * Weekday.days.in'.week + Weekday.days.in'.week         per &short
+        |- g.
       mutatis mutandis in &g.
       ex (Nat0.order.strict.irreflexivity _ &g) quodlibet.
     +

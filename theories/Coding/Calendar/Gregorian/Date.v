@@ -1594,12 +1594,10 @@ Proof.
         <= days.before.year ((y + Nat.Fast.convert.from.nat n') + 1)%nat_fast.
     {
       leibniz (year.succession (&y + Nat.Fast.convert.from.nat &n')%nat_fast) in |- *.
-      ipso (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-              (days.before.year &y + days.in'.year &y)
-              (days.before.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast)
-              (days.before.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast
-                + days.in'.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast)
-              &IH &extended).
+      euclid days.before.year &y + days.in'.year &y
+        <= days.before.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast   per &IH
+        <= days.before.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast
+             + days.in'.year (&y + Nat.Fast.convert.from.nat &n')%nat_fast  per &extended.
     }
     lemma facto
       : days.before.year y + days.in'.year y
@@ -1632,8 +1630,11 @@ Proof.
     match &h with | k e end.
     let proof m := year.monotonicity &a &k.
     leibniz <- (year.succession &a), &e in &m.
-    let proof f := Closure.Reflexive.right.absorption &ua &m.
-    let proof g := Closure.Reflexive.right.absorption &f &lb.
+    euclid &n
+      <  days.before.year (&a + 1)%nat_fast   per &ua
+      <= days.before.year &b                  per &m
+      <= &n                                   per &lb
+      |- g.
     mutatis mutandis in &g.
     ex (Nat0.order.strict.irreflexivity _ &g) quodlibet.
   }
@@ -1835,10 +1836,11 @@ Proof.
     exists 1.
     ipso (year.antecedence.restoration &d).
   }
-  ipso (calendar.validity &y (Nat0.Fast.sub.saturating d 1)
-          (@Closure.Reflexive.right.absorption _ Nat0.Fast.LessThan _
-            (Nat0.Fast.sub.saturating d 1) (Nat0.Fast.Positive &d) (Nat0.Fast.Positive (days.in'.year &y))
-            &earlier &within)).
+  euclid Nat0.Fast.sub.saturating d 1
+    <  Nat0.Fast.Positive &d                    per &earlier
+    <= Nat0.Fast.Positive (days.in'.year &y)    per &within
+    |- inside.
+  ipso (calendar.validity &y (Nat0.Fast.sub.saturating d 1) &inside).
 Qed.
 
 End ordinal. (* Date.calendar.ordinal *)
@@ -1886,30 +1888,29 @@ Proof.
   }
   lemma upper : c + s < c + days.in'.month y m.
   {
-    let proof below :=
-      @Closure.Reflexive.right.absorption _ Nat0.Fast.LessThan _
-        &s (Nat0.Fast.Positive &d) (Nat0.Fast.Positive (days.in'.month &y &m)) &earlier &fits.
+    euclid &s
+      <  Nat0.Fast.Positive &d                        per &earlier
+      <= Nat0.Fast.Positive (days.in'.month &y &m)    per &fits
+      |- below.
     mutatis mutandis in &below |- *.
     ipso (Nat0.addition.order.strict.monotonicity _ _ _ &below).
   }
   lemma inside : c + s < days.in'.year y.
   {
-    ipso (@Closure.Reflexive.right.absorption _ Nat0.Fast.LessThan _
-            (&c + &s) (&c + days.in'.month &y &m) (Nat0.Fast.Positive (days.in'.year &y))
-            &upper (months.boundedness &y &m)).
+    euclid &c + &s
+      <  &c + days.in'.month &y &m                per &upper
+      <= Nat0.Fast.Positive (days.in'.year &y)    per months.boundedness &y &m.
   }
   match (calendar.boundedness &y (&c + &s) &inside) with | started before end.
   lemma same : month.after.days y (c + s) = m.
   {
     match (Month.compare &m (month.after.days &y (&c + &s))) with | | | end |- order.
     - let proof through := months.monotonicity &y &m (month.after.days &y (&c + &s)) &order.
-      let proof reached :=
-        @Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-          (days.before.month &y &m + days.in'.month &y &m)
-          (days.before.month &y (month.after.days &y (&c + &s)))
-          (&c + &s)
-          &through &started.
-      let proof loop := Closure.Reflexive.left.absorption &reached &upper.
+      euclid days.before.month &y &m + days.in'.month &y &m
+        <= days.before.month &y (month.after.days &y (&c + &s))   per &through
+        <= &c + &s                                                per &started
+        <  &c + days.in'.month &y &m                              per &upper
+        |- loop.
       mutatis mutandis in &loop.
       ex (Nat0.order.strict.irreflexivity _ &loop) quodlibet.
     - match (Month.comparison.specification &m (month.after.days &y (&c + &s)))
@@ -1923,13 +1924,13 @@ Proof.
         quod idem est.
       }
       let proof through := months.monotonicity &y (month.after.days &y (&c + &s)) &m &reversed.
-      let proof reached :=
-        @Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-          (days.before.month &y (month.after.days &y (&c + &s))
-            + days.in'.month &y (month.after.days &y (&c + &s)))
-          &c (&c + &s)
-          &through &lower.
-      let proof loop := Closure.Reflexive.left.absorption &reached &before.
+      euclid days.before.month &y (month.after.days &y (&c + &s))
+               + days.in'.month &y (month.after.days &y (&c + &s))
+        <= &c         per &through
+        <= &c + &s    per &lower
+        <  days.before.month &y (month.after.days &y (&c + &s))
+             + days.in'.month &y (month.after.days &y (&c + &s))   per &before
+        |- loop.
       mutatis mutandis in &loop.
       ex (Nat0.order.strict.irreflexivity _ &loop) quodlibet.
   }
@@ -2119,10 +2120,12 @@ Proof.
     }
     lemma equal : r = 4 * d.
     {
+      euclid 4 * d
+        <= (r /. d) * d   per &scaled
+        <= r              per &widened
+        |- above.
       ipso (@Closure.Reflexive.antisymmetry _ Nat0.Fast.LessThan _ r (4 * d)
-              (&discreteness r (4 * d) &h)
-              (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-                (4 * d) ((r /. d) * d) r &scaled &widened)).
+              (&discreteness r (4 * d) &h) &above).
     }
     lemma split : 4 * d = d + (3 * d).
     {
@@ -2197,9 +2200,9 @@ Proof.
   }
   lemma within : q * d <= r.
   {
-    ipso
-      (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-        (&q * d) ((r /. d) * d) r &scaled &widened).
+    euclid &q * d
+      <= (r /. d) * d   per &scaled
+      <= r              per &widened.
   }
   mutatis mutandis in &within |- *.
   ipso (Nat0.subtraction.saturating.specification &within).
@@ -2559,8 +2562,9 @@ Proof.
       exists 1.
       quod idem est.
     }
-    ipso (@Closure.Reflexive.left.absorption _ Nat0.Fast.LessThan _
-            &a &b (&b + 1) &h &step).
+    euclid &a
+      <= &b       per &h
+      <  &b + 1   per &step.
   }
   lemma recombined
     : forall (m : Nat0.Fast) (d : Nat.Fast), (((m /. d) * d) + (m %. d) = m)%nat0_fast.
@@ -2671,14 +2675,11 @@ Proof.
             ipso (Nat0.order.succession _ _ &greater).
           }
           let proof h := &scaled days.in'.quadrennium (24 + 1) &q4 &g.
-          let proof chain :=
-            @Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-              ((24 + 1) * days.in'.quadrennium) (&q4 * days.in'.quadrennium)
-              (Nat0.Fast.Positive days.in'.century)
-              &h
-              (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-                (&q4 * days.in'.quadrennium) &r100 (Nat0.Fast.Positive days.in'.century)
-                &part &century_bounded).
+          euclid (24 + 1) * days.in'.quadrennium
+            <= &q4 * days.in'.quadrennium             per &h
+            <= &r100                                  per &part
+            <= Nat0.Fast.Positive days.in'.century    per &century_bounded
+            |- chain.
           let proof t :=
             modus aequans
               (Ordered.order.reflection
@@ -3049,11 +3050,9 @@ Proof.
       }
       ipso (disjoin _, &strict).
   }
-  ipso (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-          (days.before.month &y &m + d)
-          (days.before.month &y &m + days.in'.month &y &m)
-          (days.in'.year &y)
-          &shifted (months.boundedness &y &m)).
+  euclid days.before.month &y &m + d
+    <= days.before.month &y &m + days.in'.month &y &m   per &shifted
+    <= Nat0.Fast.Positive (days.in'.year &y)            per months.boundedness &y &m.
 Qed.
 
 (* The guard of [convert.from.ordinal] holds by [ordinal.boundedness],
@@ -3329,13 +3328,10 @@ Proof.
         leibniz &plus_zero in &s.
         ipso &s.
       }
-      ipso (Closure.Reflexive.left.absorption
-              (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-                (days.before.year &y1 + day.of'.year (introduction &y1 &m1 &d1 &a1))
-                (days.before.year &y1 + days.in'.year &y1)
-                (days.before.year &y2)
-                &first &second)
-              &third).
+      euclid days.before.year &y1 + day.of'.year (introduction &y1 &m1 &d1 &a1)
+        <= days.before.year &y1 + days.in'.year &y1                             per &first
+        <= days.before.year &y2                                                 per &second
+        <  days.before.year &y2 + day.of'.year (introduction &y2 &m2 &d2 &a2)   per &third.
     - match (Nat.Fast.comparison.specification &y1 &y2) with | _ year_equality end.
       let proof ey := modus aequans &year_equality, &cy.
       match &ey with | end.
@@ -3381,13 +3377,10 @@ Proof.
             leibniz &plus_zero in &s.
             ipso &s.
           }
-          ipso (Closure.Reflexive.left.absorption
-                  (@Closure.Reflexive.transitivity _ Nat0.Fast.LessThan _
-                    (days.before.month &y1 &m1 + d1)
-                    (days.before.month &y1 &m1 + days.in'.month &y1 &m1)
-                    (days.before.month &y1 &m2)
-                    &first (months.monotonicity &y1 &m1 &m2 &cm))
-                  &third).
+          euclid days.before.month &y1 &m1 + d1
+            <= days.before.month &y1 &m1 + days.in'.month &y1 &m1   per &first
+            <= days.before.month &y1 &m2            per months.monotonicity &y1 &m1 &m2 &cm
+            <  days.before.month &y1 &m2 + d2                       per &third.
         + match (Month.comparison.specification &m1 &m2) with | _ month_equality end.
           let proof em := modus aequans &month_equality, &cm.
           match &em with | end.
