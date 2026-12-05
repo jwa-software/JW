@@ -140,6 +140,36 @@ Example types_number_all_delivers_nat0_parity_exclusion
   : forall (n : Nat0), ~ (Nat0.Even n /\ Nat0.Odd n)
   := Nat0.parity.exclusion.
 
+Example types_number_all_delivers_nat0_odd
+  : forall (n : Nat0),
+      Nat0.Odd n
+      = (forsome (k : Nat0),
+          (Nat0.Positive (Nat.Successor Nat.One) * k + Nat0.Positive Nat.One)%n0 = n)
+  := fun (n : Nat0) . Identity.reflexivity _.
+
+Example types_number_all_delivers_integer_odd
+  : forall (n : Integer),
+      Integer.Odd n
+      = (forsome (k : Integer),
+          (Integer.Positive (Nat.Successor Nat.One) * k + Integer.Positive Nat.One)%z = n)
+  := fun (n : Integer) . Identity.reflexivity _.
+
+Example types_number_all_delivers_nat0_addition_left_identity
+  : forall (n : Nat0), (Nat0.Zero + n)%n0 = n
+  := Nat0.addition.left.identity.
+
+Example types_number_all_delivers_nat0_addition_right_identity
+  : forall (n : Nat0), (n + Nat0.Zero)%n0 = n
+  := Nat0.addition.right.identity.
+
+Example types_number_all_delivers_nat_multiplication_left_identity
+  : forall (n : Nat), (Nat.One * n)%n = n
+  := Nat.multiplication.left.identity.
+
+Example types_number_all_delivers_nat_multiplication_right_identity
+  : forall (n : Nat), (n * Nat.One)%n = n
+  := Nat.multiplication.right.identity.
+
 Example types_number_all_delivers_nat0_coprimality_reflection
   : forall (a : Nat0) (b : Nat0), Nat0.coprime a b = true <-> Nat0.Coprime a b
   := Nat0.coprimality.reflection.
